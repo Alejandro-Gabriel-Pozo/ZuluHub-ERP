@@ -204,6 +204,14 @@ export const FICHA_DE_PRESUPUESTO = {
       fuente: DE_LAS_REFERENCIAS,
     },
     "presupuestos.referencia.descargar": { usos: [DEL_PRESUPUESTO], fuente: DE_LAS_REFERENCIAS },
+    "presupuestos.referencia.pregunta_quitar": {
+      usos: [DEL_PRESUPUESTO],
+      fuente: {
+        decidio: "El dueño, 24/12/2026: «¿Quitar este archivo del presupuesto?» (DEC-VEN-138)",
+        donde:
+          "arquitectura/decisiones/registro/DEC-VEN-138.json del repositorio de código; falta asentarlo en Pedernal-docs",
+      },
+    },
     "presupuestos.referencia.archivo_grande": {
       usos: [DEL_PRESUPUESTO],
       fuente: {
