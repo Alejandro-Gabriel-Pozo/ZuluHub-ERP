@@ -16,7 +16,7 @@ import {
 } from "./ventas-apoyo";
 
 /**
- * DEC-SAL-021, condición (e): el stock de un plato anulado se trata IGUAL en la mesa sin dividir y en una cuenta de una mesa dividida. La misma historia por los dos caminos (dos gaseosas enviadas y una se anula)
+ * DEC-SAL-023, condición (e): el stock de un plato anulado se trata IGUAL en la mesa sin dividir y en una cuenta de una mesa dividida. La misma historia por los dos caminos (dos gaseosas enviadas y una se anula)
  * descuenta lo mismo: una sola.
  */
 const base = inject("baseDePruebas");

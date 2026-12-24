@@ -165,7 +165,7 @@ describe.each([390, 1280])("mesa dividida (%i px)", (ancho) => {
 });
 
 describe("mesa dividida: a qué cuenta se escribe", () => {
-  it("«Anular» un plato enviado va a la cuenta elegida; la parte de un plato compartido no lo ofrece (DEC-SAL-021)", async () => {
+  it("«Anular» un plato enviado va a la cuenta elegida; la parte de un plato compartido no lo ofrece (DEC-SAL-023)", async () => {
     const a = acciones();
     await render(
       pantalla(
