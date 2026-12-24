@@ -278,3 +278,47 @@ describe("armar el movimiento anulable a partir de lo guardado", () => {
     );
   });
 });
+
+describe("desde la puerta común de Caja: lista de permitidos por origen", () => {
+  const conAlta = (origenTipo: string | null) => ({
+    desdeCaja: { alta: { origenTipo, origenId: origenTipo === null ? null : "origen-1" } },
+  });
+  const ingreso: MovimientoAnulable = { ...egreso, clase: "INGRESO_MANUAL" };
+
+  it.each(["PAGO_A_PROVEEDOR", "REINTEGRO_DE_PROVEEDOR", "CAJA_FUERTE", "UN_ORIGEN_NUEVO", ""])(
+    "un ingreso o egreso nacido en «%s» no se anula desde Caja, y la consulta lo dice",
+    (origenTipo) => {
+      for (const movimiento of [egreso, ingreso]) {
+        const c = {
+          movimiento,
+          actor: { personaId: OPERADOR, puedeAnularDeOtros: true },
+          ...conAlta(origenTipo),
+        };
+        expect(anular(c)).toEqual({
+          ok: false,
+          error: { codigo: "MOVIMIENTO_CON_ORIGEN", origenTipo, origenId: "origen-1" },
+        });
+        expect(motivoNoAnulable(entrada(c))).toBe("CON_ORIGEN");
+      }
+    },
+  );
+
+  it("sin constancia del alta falla cerrado", () => {
+    expect(anular({ desdeCaja: { alta: null } })).toEqual({
+      ok: false,
+      error: { codigo: "MOVIMIENTO_CON_ORIGEN", origenTipo: "DESCONOCIDO", origenId: "" },
+    });
+  });
+
+  it.each([null, "SALIDA_DE_DINERO"])("lo cargado en Caja (%s) se anula", (origenTipo) => {
+    expect(anular(conAlta(origenTipo)).ok).toBe(true);
+    expect(motivoNoAnulable(entrada(conAlta(origenTipo)))).toBeNull();
+  });
+
+  it("un ajuste se anula sin mirar la constancia; quien anula desde donde nació no pasa la lista", () => {
+    expect(
+      anular({ movimiento: { ...egreso, clase: "AJUSTE" }, desdeCaja: { alta: null } }).ok,
+    ).toBe(true);
+    expect(anular({ movimiento: ingreso }).ok).toBe(true);
+  });
+});
