@@ -12,6 +12,8 @@ export type PropsDeCuentasDeLaMesaDividida = Readonly<{
   puedeCobrar: boolean;
   /** La línea que se lee junto a «Cobrar» apagado cuando falta enviar (DEC-SAL-017). */
   enviarAntesDeCobrar: string;
+  /** La que se lee cuando lo único que falta son los platos en espera (DEC-SAL-020). */
+  pedirAntesDeCobrar: string;
   /** La cuenta que se está operando: sus platos se ven abajo, con sus acciones, y acá no se repiten. */
   elegida: string | null;
   ocupado: boolean;
@@ -21,7 +23,7 @@ export type PropsDeCuentasDeLaMesaDividida = Readonly<{
 const faltaEnviar = (c: CuentaHijaArmada): boolean => !c.cobrada && c.hayParaEnviar;
 
 /**
- * Las cuentas de una mesa dividida (SAL-E2, S9): «Cuenta N · importe · Pendiente» o «Cobrada», y «Cobrar» en cada una que está lista (sin cobrar y con todos sus platos enviados); con platos «Para enviar», apagado y con lo que hay que hacer; solo en espera, apagado sin texto (como en la mesa sin dividir). Cada cuenta se
+ * Las cuentas de una mesa dividida (SAL-E2, S9): «Cuenta N · importe · Pendiente» o «Cobrada», y «Cobrar» en cada una que está lista (sin cobrar y con todos sus platos enviados); con platos «Para enviar», apagado y con lo que hay que hacer; solo en espera, apagado con que hay que pedirlos o sacarlos. Cada cuenta se
  * cobra sola, con su ticket; al cobrar la última la mesa queda libre. Sin textos propios: todos llegan resueltos.
  */
 export function CuentasDeLaMesaDividida({
@@ -29,6 +31,7 @@ export function CuentasDeLaMesaDividida({
   textos,
   puedeCobrar,
   enviarAntesDeCobrar,
+  pedirAntesDeCobrar,
   elegida,
   ocupado,
   alCobrar,
@@ -45,7 +48,13 @@ export function CuentasDeLaMesaDividida({
           {puedeCobrar && (c.cobrable || faltaEnviar(c) || (!c.cobrada && c.hayEnEspera)) ? (
             <Boton
               deshabilitado={ocupado || !c.cobrable}
-              motivo={faltaEnviar(c) ? enviarAntesDeCobrar : undefined}
+              motivo={
+                faltaEnviar(c)
+                  ? enviarAntesDeCobrar
+                  : !c.cobrada && c.hayEnEspera
+                    ? pedirAntesDeCobrar
+                    : undefined
+              }
               alTocar={() => {
                 alCobrar(c);
               }}
