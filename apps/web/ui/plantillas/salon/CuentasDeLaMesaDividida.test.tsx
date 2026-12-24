@@ -32,7 +32,7 @@ const cuentas = [
   hija(3, { cobrable: false }),
 ];
 
-const SIN_ENVIAR = "Enviá el pedido a la cocina para poder cobrar.";
+const SIN_ENVIAR = "Hay productos sin enviar. Envialos o sacalos para poder cobrar.";
 
 const montar = (
   puedeCobrar = true,
@@ -47,6 +47,7 @@ const montar = (
       <CuentasDeLaMesaDividida
         cuentas={de}
         enviarAntesDeCobrar={SIN_ENVIAR}
+        pedirAntesDeCobrar="Hay platos en espera. Pedí que salgan o sacalos para poder cobrar."
         elegida={elegida}
         textos={textosDeDividir()}
         puedeCobrar={puedeCobrar}
@@ -97,7 +98,7 @@ describe("CuentasDeLaMesaDividida", () => {
     await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
   });
 
-  it("con platos «Para enviar», «Cobrar» se ve apagado con lo que hay que hacer (DEC-SAL-017); solo en espera, apagado sin texto; la cobrada no ofrece nada", async () => {
+  it("«Cobrar» apagado dice qué hacer: enviar (DEC-SAL-017) o pedir los que esperan (DEC-SAL-020); la cobrada no ofrece nada", async () => {
     const m = montar(true, false, [
       hija(1, { cobrada: true, cobrable: false, hayParaEnviar: true }),
       hija(2, { cobrable: false, hayParaEnviar: true }),
@@ -109,9 +110,22 @@ describe("CuentasDeLaMesaDividida", () => {
     await expect.element(botones.nth(0)).toBeDisabled();
     await expect.element(botones.nth(0)).toHaveAccessibleDescription(SIN_ENVIAR);
     await expect.element(botones.nth(1)).toBeDisabled();
-    await expect.element(botones.nth(1)).toHaveAccessibleDescription("");
+    await expect
+      .element(botones.nth(1))
+      .toHaveAccessibleDescription(
+        "Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.",
+      );
     expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(1);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("el título de la cuenta queda arriba, a la altura de «Cobrar», aunque el motivo ocupe varios renglones", async () => {
+    const m = montar(true, false, [hija(2, { cobrable: false, hayParaEnviar: true })]);
+    await render(m.vista);
+    const titulo = page.getByText("Cuenta 2 · $ 100,00 · Pendiente").element();
+    const boton = page.getByRole("button", { name: "Cobrar" }).element();
+    const arriba = (e: Element) => e.getBoundingClientRect().top;
+    expect(Math.abs(arriba(titulo) - arriba(boton))).toBeLessThan(1);
   });
 
   it("la cuenta que se está operando no repite sus platos en la lista", async () => {

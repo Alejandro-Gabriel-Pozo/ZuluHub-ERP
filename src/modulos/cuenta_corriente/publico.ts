@@ -22,6 +22,19 @@ export {
   type TxDeFacturaACuenta,
 } from "./casos-de-uso/cargar-factura";
 export {
+  crearRepositorioDeComprobantesACuenta,
+  type RepositorioDeComprobantesACuenta,
+  type TicketSinFacturar,
+} from "./persistencia/repositorio-de-comprobantes-a-cuenta";
+export {
+  cargarComprobanteACuentaEnTx,
+  revertirCargoDeComprobanteEnTx,
+  type ErrorAlCargarComprobanteACuenta,
+  type ErrorAlRevertirElCargo,
+  type TxDeComprobanteACuenta,
+} from "./casos-de-uso/cargar-comprobante-cargado";
+export { ORIGEN_DEL_CARGO_DE_COMPROBANTE_CARGADO } from "./dominio/cargo-de-comprobante-cargado";
+export {
   CLASE_DEL_CARGO_DE_FACTURA,
   ORIGEN_DEL_CARGO_DE_FACTURA,
   claveDelCargoDeFactura,

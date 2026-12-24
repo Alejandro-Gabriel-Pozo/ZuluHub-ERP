@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
@@ -128,6 +129,42 @@ describe.skipIf(base === null)(
       expect(await vigentes(cobro as string)).toBe(0);
     });
 
+    /** Una anulación escrita por fuera del caso de uso (sin el disparador del alta, que exige el contexto firmado): acá se prueba SOLO la regla de 0250. */
+    const anularPorSql = async (cobroId: string) => {
+      await dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
+      try {
+        await dueno.query(
+          `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, cuenta_de_cobro_id, importe, motivo, anula_a, clave_idempotencia, huella, registrado_por, registrado_en)
+           select empresa_id, sesion_id, 'ANULACION', medio_de_pago_id, cuenta_de_cobro_id, -importe, 'x', id, $2, $3, registrado_por, now() from movimiento_caja where id = $1`,
+          [cobroId, claveNueva(), "a".repeat(64)],
+        );
+      } finally {
+        await dueno.query("alter table movimiento_caja enable trigger movimiento_caja_alta");
+      }
+    };
+
+    it("LA BASE (0250, DEC-CAJ-143): anular por fuera del caso de uso un cobro facturado se rechaza; lo anulado antes de la regla queda como está", async () => {
+      const w = await mundo();
+      const acto = await ingresar(w, ["500.00"]);
+      const [cobro] = await cobrosDe(acto);
+      const c = await comprobante(w);
+      valor(await vincular(w, c.id, cobro as string, "500.00"));
+      await expect(anularPorSql(cobro as string)).rejects.toMatchObject({
+        constraint: "movimiento_caja_anulacion_de_cobro_facturado",
+      });
+      expect(await anulaciones(w)).toBe(0);
+      // Revertir, anular como se podía antes y volver a aplicar: la fila queda y la regla vuelve a regir.
+      const leer = (nombre: string) => readFileSync(nombre, "utf8");
+      await dueno.query(
+        `begin; ${leer("migraciones/reversiones/0250_revertir_no_anular_ingreso_aplicado.sql")}; commit;`,
+      );
+      await anularPorSql(cobro as string);
+      await dueno.query(
+        `begin; ${leer("migraciones/0250_no_anular_ingreso_aplicado.sql")}; commit;`,
+      );
+      expect(await anulaciones(w)).toBe(1);
+    });
+
     it("DEVOLVER (T1a, DEC-CVC-029): un ingreso con un cobro vinculado no se devuelve y no escribe nada; desvinculado, sí", async () => {
       const w = await mundo();
       const acto = await ingresar(w, ["500.00"]);
@@ -202,6 +239,37 @@ describe.skipIf(base === null)(
             expect((rv as { ok: boolean }).ok).toBe(true);
           }
         }
+      }
+    });
+
+    it("CONCURRENCIA EN LA BASE (0250): una anulación por fuera del caso de uso, sin confirmar, contra un vínculo en otra conexión: nunca quedan las dos cosas", async () => {
+      const w = await mundo();
+      const acto = await ingresar(w, ["500.00"]);
+      const [cobro] = await cobrosDe(acto);
+      const c = await comprobante(w);
+      const otra = new pg.Client({ connectionString: propia.base.dueno });
+      await otra.connect();
+      await dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
+      try {
+        await otra.query("begin");
+        await otra.query(
+          `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, cuenta_de_cobro_id, importe, motivo, anula_a, clave_idempotencia, huella, registrado_por, registrado_en)
+           select empresa_id, sesion_id, 'ANULACION', medio_de_pago_id, cuenta_de_cobro_id, -importe, 'x', id, $2, $3, registrado_por, now() from movimiento_caja where id = $1`,
+          [cobro, claveNueva(), "a".repeat(64)],
+        );
+        const vinculo = vincular(w, c.id, cobro as string, "500.00");
+        // Si el vínculo no espera a la anulación, confirma primero; si espera, el `commit` lo libera.
+        await Promise.race([vinculo, new Promise((listo) => setTimeout(listo, 1000))]);
+        const confirmada = await otra.query("commit").then(
+          () => true,
+          () => false,
+        );
+        const vinculado = (await vinculo).ok;
+        expect([confirmada, vinculado].filter(Boolean)).toHaveLength(1);
+        expect((await anulaciones(w)) + (await vigentes(cobro as string))).toBe(1);
+      } finally {
+        await otra.end();
+        await dueno.query("alter table movimiento_caja enable trigger movimiento_caja_alta");
       }
     });
 

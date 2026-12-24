@@ -153,6 +153,33 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
     await sinViolacionesDeAxe();
   });
 
+  it("el formulario vacío no se corre de costado a 360 px, ni con letra de 24 px a 390", async () => {
+    try {
+      for (const [ancho, letra] of [
+        [360, ""],
+        [390, "24px"],
+      ] as const) {
+        await pagina.setViewportSize({ width: ancho, height: 800 });
+        await ir("/compras/gastos/nuevo");
+        await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
+        expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
+      }
+      // Con letra de 24 px a 360 un número de factura de 8 cifras se ve entero.
+      await pagina.setViewportSize({ width: 360, height: 800 });
+      await ir("/compras/gastos/nuevo");
+      await pagina.evaluate(`document.documentElement.style.fontSize = "24px"`);
+      const numero = pagina.getByLabel("Número");
+      await numero.fill("88888888");
+      const sobra = await numero.evaluate((e) => {
+        const campo = e as unknown as { scrollWidth: number; clientWidth: number };
+        return campo.scrollWidth - campo.clientWidth;
+      });
+      expect(sobra).toBeLessThanOrEqual(0);
+    } finally {
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
+  });
+
   it("«Guardar» con un doble clic real deja UN gasto, UNA auditoría y UN cargo con 3.000 y 2.000 por sucursal; abre la ficha «A pagar» y aparece en la lista", async () => {
     await cargarElGasto("60", "40");
     await pagina.waitForURL(/\/compras\/gastos\/[0-9a-f-]{36}$/);

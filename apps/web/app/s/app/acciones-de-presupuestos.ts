@@ -10,6 +10,8 @@ import {
   guardarElReemplazo,
   guardarLaEdicion,
   guardarUnPresupuestoNuevo,
+  registrarReferenciaDesdeElDetalle,
+  type PedidoDeReferenciaFijado,
   responderDesdeLaHoja,
 } from "../../../servidor/presupuestos";
 import type { ResultadoDeHoja } from "../../../ui/patrones/HojaDeAccionConMotivo.cliente";
@@ -88,4 +90,13 @@ export async function firmarPresupuestoAccion(
   void previo;
   void datos;
   return firmarDesdeElDetalle(presupuestoId, versionEsperada);
+}
+
+export async function registrarReferenciaAccion(
+  fijado: PedidoDeReferenciaFijado,
+  previo: ResultadoDeHoja,
+  datos: FormData,
+): Promise<ResultadoDeHoja> {
+  void previo;
+  return registrarReferenciaDesdeElDetalle(fijado, datos);
 }

@@ -81,6 +81,8 @@ export type ErrorDeVentas =
   /** DEC-STK-011: con el control de existencia negativa en `AVISAR`, la venta dejaría existencias en negativo y la persona no confirmó. No se escribió nada (ni número, ni ticket, ni cobro, ni stock): se reenvía el mismo pedido confirmando. */
   | ExistenciaNegativaSinConfirmar
   | "TICKET_NO_FACTURABLE"
+  /** 0242: el ticket está incluido en una factura cargada vigente: primero se anula la factura. */
+  | "TICKET_EN_FACTURA_CARGADA"
   | "IDENTIFICADOR_INVALIDO"
   | "CLAVE_INVALIDA"
   | "CLAVE_REUTILIZADA"
@@ -115,6 +117,7 @@ export type ErrorDeVentas =
   /** CC-5: una venta a cuenta de total 0 no existe (un cargo de cero no entra al libro): `venderACuenta` la rechaza antes de abrir nada, con o sin la confirmación de cortesía. */
   | "VENTA_A_CERO_A_CUENTA"
   | "CUENTA_NO_ABIERTA"
+  | "UNICO_PLATO_DE_LA_CUENTA"
   | "CUENTA_CERRADA"
   | "LINEA_ID_EN_USO"
   /** 0165: el período del renglón no es válido (fechas que no existen, `desde` después de `hasta`, fuera del rango de la base). */

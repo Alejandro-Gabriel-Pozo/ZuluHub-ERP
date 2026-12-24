@@ -762,6 +762,11 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
     await formulario.getByRole("button", { name: "Guardar", exact: true }).click();
     await guardado;
+    // La entrada de la «102», con documento, ya dejó la ficha de «Pérez, Ana» (DEC-RES-105): Clientes avisa el posible duplicado y no escribe hasta «Guardar igual».
+    expect(await sinCliente(nueva)).toBe(1);
+    const igual = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await formulario.getByRole("button", { name: "Guardar igual" }).click();
+    await igual;
 
     // Al guardar vuelve a la reserva (pasando por la página que vincula): todas sus habitaciones quedan con el cliente creado.
     await pagina.waitForURL(`${mundo.url}/reservas/reserva?id=${nueva}`);
@@ -779,7 +784,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         "select count(*)::text as n from parte where empresa_id = $1 and nombre = 'Pérez, Ana'",
         [mundo.empresa],
       ),
-    ).toBe(1);
+      // La de la entrada con documento y la que se acaba de crear.
+    ).toBe(2);
     expect(
       await contar(
         `select count(*)::text as n from auditoria_empresa a join estadia e on e.id::text = a.entidad_id
@@ -922,7 +928,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const quitar = pagina.getByRole("dialog", { name: /^Quitar · Habitación 301 · / });
     await quitar.getByLabel("Motivo", { exact: true }).fill("Error de carga");
     await quitar.getByRole("button", { name: "Quitar" }).click();
-    await total("150,00").waitFor();
+    // Con una noche sin precio, la suma se anuncia como parcial.
+    const parcial = principal.getByRole("row", { name: "Total parcial $ 150,00" });
+    await parcial.waitFor();
     await filas.first().getByRole("button", { name: "Copiar" }).click();
     await total("300,00").waitFor();
     expect(
@@ -931,6 +939,25 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         [mundo.empresa],
       ),
     ).toBe(2);
+    // «Poner precio» a mano a la noche que se quedó sin él, con DOBLE toque: un solo pacto.
+    await filas.last().getByRole("button", { name: "Quitar" }).click();
+    await quitar.getByLabel("Motivo", { exact: true }).fill("Se cobra aparte");
+    await quitar.getByRole("button", { name: "Quitar" }).click();
+    await parcial.waitFor();
+    await principal.getByRole("button", { name: "Poner precio" }).click();
+    const ponerPrecio = pagina.getByRole("dialog", { name: "Poner precio · Habitación 301" });
+    await ponerPrecio.getByLabel("Total de las noches sin precio").fill("150");
+    // El reparto lo muestra el servidor antes de dejar guardar.
+    await ponerPrecio.getByText("1 noche", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await ponerPrecio.getByRole("button", { name: "Guardar" }).dblclick();
+    await total("300,00").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'PRECIO_PACTADO'",
+        [mundo.empresa],
+      ),
+    ).toBe(3);
     // La cortesía de una noche, con DOBLE toque: queda una y figura en «Cortesías».
     await filas.first().getByRole("button", { name: "Dar una noche de cortesía" }).click();
     const cortesia = pagina.getByRole("dialog", {
@@ -946,6 +973,20 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
       .getByRole("main")
       .getByRole("row", { name: /1 noche$/ })
       .waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Sin precio»: desde el menú se llega a las habitaciones sin precio y de ahí a la reserva", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Sin precio", exact: true }).click();
+    await pagina.waitForURL("**/reservas/sin-precio");
+    await pagina.goto(`${mundo.url}/reservas/sin-precio`);
+    await pagina.waitForLoadState("networkidle");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("main").getByRole("link", { name: "Ver reserva" }).first().click();
+    await pagina.waitForURL(/\/reservas\/reserva\?id=/);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

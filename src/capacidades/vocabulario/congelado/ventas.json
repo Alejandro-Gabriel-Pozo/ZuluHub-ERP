@@ -442,6 +442,19 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "ventas.error.ticket_en_factura": {
+    "porDefecto": "El ticket está en una factura. Primero anulá la factura.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
+    }
+  },
   "ventas.error.ticket_con_factura_vigente": {
     "porDefecto": "Primero acreditá la factura con una nota de crédito"
   },

@@ -53,7 +53,7 @@ const CLASES_DEL_INFORME = [
 ];
 
 /** «Hoy» para el repo REAL: el día de la última renovación de sus vencimientos (`creada` no puede ser futura). */
-const AHORA_DEL_REPO_REAL = new Date("2026-12-21T12:00:00Z");
+const AHORA_DEL_REPO_REAL = new Date("2026-12-24T12:00:00Z");
 
 /** Corre el guardián sobre el repo real con rutas y archivos de más (en memoria). */
 function sobreElRepo(
@@ -224,7 +224,7 @@ describeConGit("el repositorio real alterado en memoria falla", () => {
   });
 
   it("el reloj vence las exclusiones de clase del repositorio", () => {
-    const r = sobreElRepo({}, [], { ahora: new Date("2027-02-01T00:00:00Z") });
+    const r = sobreElRepo({}, [], { ahora: new Date("2027-03-01T00:00:00Z") });
     // Vencen las dos exclusiones de clase (y las brechas de la batería de evasión que haya, que también vencen).
     expect(codigos(r).filter((codigo) => codigo.startsWith("excepcion-"))).toEqual([
       "excepcion-vencida",

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-140",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "«Plantilla de presupuesto B»: el permiso presupuestos.configurar_documento vuelve a solo gerente.",
+  "que_cambia": "Deja de ser delegable: al pasar el cargo y el titular a solo gerente no le quedaba ningún dato delegable. La opción A era dejarlo delegable solo para ver. Lo construye Presupuestos en 0252. Sin construir.",
+  "donde": "Dueño 24/12/2026 (vía Padre), cita literal en el acta A-71; el alcance y las opciones, según el orquestador."
+}

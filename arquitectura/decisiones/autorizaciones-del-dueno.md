@@ -677,6 +677,12 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Cita: «A. Con motivo obligatorio y registro de quién y cuándo.» y «058 sí, con dos cambios»
 - Origen: transmitidas por el orquestador; asentadas en DEC-RES-058 y DEC-RES-065 (el reporte lo ven gerente y administrador, delegable).
 
+## A-64. Tickets en las facturas cargadas y campo «Cliente»
+
+- Fecha: 23/12/2026
+- Cita: «1 A» y «Sí, construilo ahora»
+- Origen: transmitidas por el orquestador; la pregunta de los tickets sin facturar y sus condiciones, y el campo «Cliente» en «Cargar comprobante» y al corregir (DEC-VEN-131).
+
 ## A-65. Hoja de decisiones del 23/12: diez puntos y el criterio de mensajes con el cliente adelante
 
 - Fecha: 23/12/2026
@@ -739,3 +745,121 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 
 - Notas del orquestador: SUPUESTO vigente (el dueño indicó que su respuesta alcanza: es un sistema de gestión, no contable): el sistema guarda los tres importes (impreso, computable con tope neto por alícuota y excedente no computable) y el Libro IVA usa el computable; si el contador pide otra regla, se cambia sin tocar los datos guardados. El texto «Revisá el neto, la alícuota y el IVA» NO está aprobado para usar: es un texto propuesto sin usar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-69. Hoja 8: cargar consumos a la habitación, factura de la estadía, ficha del huésped y cuenta sin consumo
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 A, 2 A, 3 A y permisos A, 4 A, 5 A, 6 A.»
+- Condiciones y textos, tal como se transmitieron (lo que va entre «» es del dueño; el resto, resumen del orquestador):
+  - General, cargar a la habitación: «Solo a una estadía con entrada registrada y sin salida. El mozo ve habitación y titular antes de confirmar. Si la salida se registra al mismo tiempo, pasa una sola cosa primero: o el consumo entra en el saldo, o se rechaza con «La habitación {número} ya registró la salida. Cobrá este consumo en el momento.» Lo garantiza la base de datos. Un doble clic no carga dos veces. Un ticket cargado a la habitación no se puede cobrar también en la caja del bar. No cuenta como dinero en la caja del bar. Entra a caja cuando se cobra la estadía. Si el huésped cambia de habitación, los consumos siguen a la estadía.»
+  - Punto 1: «La firma es respaldo, no requisito: si falla la impresora, el consumo se carga igual.»
+  - Punto 2: «Sin tope, pero con un «sí o no» por estadía: «Permite cargar consumos a la habitación». Viene en sí. Sirve cuando paga una agencia o empresa, o cuando el huésped no deja garantía. Si está en no, el mozo ve que se cobra en el momento.»
+  - Punto 3 (A y permisos A: «Cargar consumos a la habitación» para recepción u operador, gerente y administrador, y «Ajustar la cuenta de la estadía» para gerente y administrador, delegables): «Si la estadía o el ticket ya se facturó, el ajuste a favor va con su nota de crédito. Sin ella no se completa, salvo permiso explícito con motivo, como definí el 17/12. El ajuste señala qué consumo corrige y nunca supera lo que queda de ese consumo, tampoco con dos usuarios a la vez. El informe de ventas del bar muestra el ajuste, para no contar una venta que no fue. El consumo era de otra mesa: la pantalla recuerda cargarlo donde corresponde. El stock no se descuenta dos veces. Antes de la salida, anular el ticket pide motivo y queda registrado quién lo hizo.»
+  - Punto 4: «Una sola factura como valor de fábrica por empresa, con estas salidas: en cada estadía se puede separar: alojamiento a un responsable y consumos a otro. Turista extranjero con factura T: el alojamiento y el desayuno van con reintegro. Los consumos van aparte o como excedente sin reintegro, según lo que confirme el contador. Cada ticket está en una sola factura vigente, garantizado por la base de datos. Si la factura se anula, el ticket vuelve a quedar pendiente. «No aparece como pendiente por separado» no puede ocultarlo: figura dentro de la estadía pendiente de facturar.»
+  - Punto 5: «La ficha se busca y se crea al registrar la entrada o al recibir el primer pago, no con cada reserva. Así no quedan fichas de quienes no vinieron. Se busca por tipo y número de documento, y país si es pasaporte, siempre dentro de la misma empresa. Dos personas a la vez no pueden crear la misma ficha dos veces. Si ya existe, se propone y no se pisan sus datos sin confirmar. Quien paga puede no ser el huésped: se puede elegir una empresa o agencia. Un huésped sin documento no queda trabado: rige lo de QH-12. Crear la ficha no habilita cuenta corriente.»
+  - Punto 6, resumen del orquestador: «Cerrar cuenta sin consumo» con el permiso nuevo (salon.cerrar_sin_consumo, gerente y administrador) y los cuatro textos de la hoja: botón «Cerrar cuenta sin consumo»; aviso «Se anulan los platos de esta cuenta y no se cobra nada.»; «Motivo»; confirmar «Cerrar sin cobrar». Del dueño: «Se rechaza también si la cuenta tiene un cobro parcial. Primero se devuelve. Si alguien agrega un plato o cobra mientras se cierra, pasa una sola acción. El stock se trata igual que al anular un plato hoy. El mensaje del último plato agrega la salida: «Si no hay nada para cobrar, pedile a alguien con el permiso «Cerrar cuenta sin consumo».» Un reporte muestra las cuentas cerradas sin consumo por usuario y día, igual que las cortesías.»
+  - Plato compartido: «La advertencia del plato compartido: de acuerdo con ese texto.» El texto: «Esta parte queda sin cobrar: no la paga ninguna cuenta.»
+- Alcance, anotado por el orquestador: la línea «Hoy en el hotel los consumos se anotan así: [COMPLETAR]» quedó sin completar; no es una decisión.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-70. Hoja 9: «Poner precio», Caja, gasto repartido, plantilla de presupuestos y salida con datos sin guardar
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 ok, 2 A, 3 otro texto, 4 A, 5 ok, 6 ok, 7 A, 8 ver abajo, 9 A, 10 A, 11 A, 12 A con una condición, 13 B, 14 sí y nombre A, 15 con confirmación, 16 PR aparte, 17 sí, 18 bajarlo a secundario, 19: 1 y 2 como están, cambiar el 3.»
+- Condiciones y textos, tal como los dijo:
+  - «3. Texto: «No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «Crear tarifas» que la cargue.» Si la persona puede ajustar el precio, se agrega: «También podés escribir el precio a mano.»»
+  - «4. Además, antes de guardar se ve el reparto: cantidad de noches, importe de cada una y total. Si las noches sin precio cambiaron mientras tanto, se avisa y no se guarda.»
+  - «7. Quien no tiene el permiso de cortesía ve el texto de la 2, con el nombre de ese permiso.»
+  - «8. Primero aclarame a qué se refiere: - Si es el renglón del desayuno dentro de una noche con precio: mostrar «Desayuno incluido» en ese renglón. - Si es la noche entera en $ 0: no puede existir por un desayuno incluido. Solo vale como cortesía, con permiso y motivo, o como promoción identificada. Decime cuántas hay, sin tocarlas.»
+  - «12. Condición: que el permiso de anular pagos de Compras sea de fábrica solo de gerente y administrador. Si lo tiene el empleado, va la B. En los dos casos pide motivo, queda registrado y no se puede anular dos veces.»
+  - «13. La regla sigue por ahora. Texto: «La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.» Es provisorio hasta que exista el campo de IVA impreso.»
+  - «14. El cargo también es solo del gerente, porque se imprime junto a la firma. Entonces ese permiso deja de ser delegable. Si hay otros datos de la plantilla que sí se delegan, van con otro permiso. Decime si alguien ya lo tiene delegado antes de cambiarlo.»
+  - «15. Confirmar, porque solo es reversible si la persona conserva el archivo. Texto: «¿Quitar este archivo del presupuesto?» El archivo no se borra: queda guardado, con quién lo quitó y cuándo.»
+  - «17. Si quien mira no puede firmar, no queda ningún botón lleno. «Anular» sigue pidiendo confirmación.»
+  - «18. Sigue pidiendo confirmación.»
+  - «19. El punto 3 cambia: si hay datos sin guardar, avisa antes de salir, también con el botón «atrás» del navegador o del celular. Empezar por los formularios de dinero, reservas y compras. El punto 1 queda así por ahora; anotá como mejora conservar los filtros.»
+- Cierre del dueño: «Esto habilita a seguir con #1309, pero NO es ningún «mergeá» ni autoriza migrar.»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El punto 8 queda abierto: no se asienta una decisión sobre «Desayuno incluido».
+  - Sobre la condición del 12: verificó que de fábrica el permiso es solo de ADMINISTRADOR y GERENTE; va la A.
+  - El nombre del permiso del punto 14 es «Cambiar los datos de cobro y de firma de presupuestos» y reemplaza lo anterior sobre que el cargo era delegable.
+- Enunciados de los puntos (resumen del orquestador, no es cita del dueño):
+  - 1: textos fijos «Poner precio», «A mano», «Total parcial».
+  - 2: sin permiso se reusa «No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{permiso}».»
+  - 5: el precio a mano se carga como concepto «alojamiento» (supuesto).
+  - 6: la noche entera en $ 0 se muestra «$ 0,00 · Cortesía».
+  - Los puntos 1 a 7 («Poner precio») los asienta Reservas en DEC-RES-099 y DEC-RES-100 (#1309).
+  - 10: franja «Mesas con cuenta abierta» del Cierre del día, con el texto «Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.» (DEC-CAJ-148; la sigue Caja).
+  - 11: el enlace del cobro abre la ficha del ticket.
+  - 12: A, el permiso de anular pagos de Compras queda como está.
+  - 16: el control vacío con archivo cargado va en un PR aparte de Presupuestos.
+  - 18: el botón «Desactivar» de la ficha de usuario baja a secundario y sigue con confirmación (DEC-PAN-140).
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-71. Plantilla de presupuestos: el permiso de configurar el documento vuelve a solo gerente
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «Plantilla de presupuesto B»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La pregunta fue si `presupuestos.configurar_documento`, que queda sin ningún dato delegable al pasar el cargo y el titular a solo gerente, se deja delegable solo para ver (A) o vuelve a solo gerente (B).
+  - Alcance: `configurar_documento` vuelve a solo gerente; lo construye Presupuestos en 0252 (DEC-VEN-140).
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-72. Hoja 10: desayuno incluido, alta rápida, ficha del huésped, datos sin guardar, ajustar imputación y archivo del presupuesto
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 A, 2 A, 3 A, 4 A (textos) y A (iPhone), 5 A, 6 A (control) y A (Quitar)»
+- Anotaciones del orquestador (no son palabras del dueño), qué es cada A:
+  - 1: «Desayuno incluido»: bajo cada noche que incluye algo se lee «{producto} incluido», con el nombre del producto. Hay 0 noches en $ 0 en las tres bases reales (DEC-RES-106).
+  - 2: una ficha de alta rápida puede ser responsable de una cuenta si tiene documento cargado; hoy lo rechaza la base (migración 0214) y cambiarlo requiere una migración nueva (número a asignar) o una marca de atajo, después de llegar a main (DEC-CLI-005).
+  - 3: sin documento no se crea ficha; con documento se crea al entrar o al cargarlo con el huésped en la casa (DEC-RES-105, confirmada).
+  - 4: textos «Hay cambios sin guardar» (ya existente), «Si salís ahora se pierde lo que escribiste.», «Seguir editando» y «Salir sin guardar»; en Safari de iPhone y iPad no hay aviso (límite escrito) y no se conserva borrador (DEC-PAN-141).
+  - 5: «Ajustar imputación» de Compras: la misma regla y el mismo texto de la diferencia entre sucursales que al cargar un gasto (DEC-COM-240).
+  - 6: con archivo cargado se oculta el control vacío del navegador (cambiar es «Quitar» con confirmación más «Adjuntar», sin texto nuevo); «Quitar» pregunta «¿Quitar este archivo del presupuesto?» solo si hay archivo (DEC-VEN-141).
+- Respuesta aparte, el mismo día, sobre la flecha de «Volver»:
+  - Cita: «con la palabra visible»
+  - La pregunta del orquestador fue «¿< Volver con la palabra visible o solo la flecha?» (DEC-PAN-142, complementa DEC-PAN-132).
+- Sobre «Emitir factura» y las diferencias, cita del dueño: «ok dale por ahora que no choquen»
+- Anotaciones del orquestador sobre la flecha (no son palabras del dueño):
+  - «Emitir factura» (2 rutas) y `/compras/diferencias/[id]` quedan sin flecha por ahora: habría dos «Volver» con sentido distinto y ya tienen salida propia.
+  - Cambiar la flecha de Emitir (vuelve un paso) es una idea futura que necesita el OK del dueño.
+- Anotación del orquestador (no es palabra del dueño en esta hoja): DEC-COM-229, el aviso «La factura tiene diferencias sin resolver.» al pagar, pasa a CONFIRMADA sin cambiar su contenido: la decisión ya estaba citada en la entrada («Un aviso, sin bloqueo. Si tres vías») y el texto lo aceptó el orquestador (fila 173).
+- Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-73. Hoja 11: valor anterior del huésped, cocina, dividir la cuenta, adjuntos, trazabilidad, flechas «Volver», declarar pago y deudas del Guardián
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «1 A, 2 A, 3 A, 4 A, 5 A (texto del aviso ok), 6 A, 7 A (orden 6, 7, 5, 4), 8 B, 9 A, 10 A, 11 A (el plan con fecha de cierre por ítem)»
+- Anotaciones del orquestador (no son palabras del dueño), qué es cada letra:
+  - 1: del huésped se guarda el valor anterior de documento, teléfono y correo y se puede ver (reponer es reescribirlo a mano), con quién lo cambió y cuándo; se vacía al anonimizar (DEC-RES-107).
+  - 2: lo ve solo gerente o administrador, con un permiso nuevo (DEC-RES-108).
+  - 3: se construye después de main, con las demás migraciones.
+  - 4: en la nota de cocina y en «sale ahora / después» queda solo que cambió, quién y cuándo, sin el texto anterior (DEC-SAL-024).
+  - 5: dividir la cuenta no se deshace (reafirma DEC-SAL-016) y antes de confirmar se avisa «Esto no se deshace. Si te equivocás, corregí plato por plato.» (DEC-SAL-025).
+  - 6: adjuntos de factura: «empleado» es el rol Empleado, que ve y descarga; quien carga la factura (gerente, administrador, operador) sube. PENDIENTE: no se asienta como decisión y el orquestador lo vuelve a preguntar (ver la nota siguiente).
+  - 7: trazabilidad después de main, en este orden: cargas por script que firman como gerente, registro de acceso por grupo, historial de ingresos y descargas (DEC-AUD-007).
+  - 8: no hay pantalla «quién hizo qué» por ahora (DEC-PAN-143).
+  - 9: las flechas propias (ficha de mesa, cobro, ticket del cliente, mesas, impresoras, clientes) también llevan la palabra «Volver», en un PR aparte (DEC-PAN-144).
+  - 10: sin el módulo Caja se puede declarar un pago que no pasa por la caja (transferencia, cheque); el efectivo lo sigue pidiendo (DEC-COM-241).
+  - 11: las deudas del Guardián que vencen el 20/01 se renuevan por 90 días como máximo, con plan y fecha de cierre por ítem (DEC-CI-015).
+- Nota de Registro sobre el punto 6: en el sistema el rol que se muestra como «Empleado» es el mismo «operador», y de fábrica tiene el permiso de cargar facturas, con el que hoy también adjunta (DEC-COM-192). La descripción dice a la vez que el Empleado solo ve y descarga (como DEC-COM-203, «sin subir ni borrar») y que el operador sube. No se modificó DEC-COM-192 ni DEC-COM-203 hasta aclararlo.
+- Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-74. Adjuntos de factura: el Empleado sube y anula
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «A. El Empleado puede subir y anular archivos de una factura, igual que Gerente y Administrador. Condiciones (si algo ya está hecho, decime dónde): - Anular no borra: el archivo queda visible como «Anulado», con quién, cuándo y motivo, y se puede seguir abriendo. - Anular el archivo no cambia la factura, ni la deuda, ni los pagos. - El Empleado solo llega a facturas de sus sucursales. Lo valida el servidor, también al descargar. - Un doble clic no sube el archivo dos veces ni lo anula dos veces. - Pagar la factura sigue pidiendo el permiso de pagos.»
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde el punto 6 de la hoja 11, que había quedado pendiente en A-73. «Empleado» es el rol OPERADOR.
+  - DEC-COM-203 queda corregida en «sin subir ni borrar» (DEC-COM-242). De DEC-COM-192 no cambia quién puede: rige el permiso de cargar la factura y el alcance por sucursales; adjuntar a un pago sigue pidiendo pagar.
+  - Lo nuevo respecto de lo construido: los archivos anulados hoy no se listan ni se bajan; pasan a listarse como «Anulado» y a poder abrirse (DEC-COM-243).
+- Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

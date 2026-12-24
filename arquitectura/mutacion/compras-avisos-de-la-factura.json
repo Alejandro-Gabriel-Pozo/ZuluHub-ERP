@@ -1,0 +1,7 @@
+{
+  "grupo": "compras (avisos de la factura)",
+  "archivos": "src/modulos/compras/dominio/avisos-de-la-factura.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/compras",
+  "nivel": "CRITICO"
+}

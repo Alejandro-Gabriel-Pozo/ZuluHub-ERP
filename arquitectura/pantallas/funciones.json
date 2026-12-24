@@ -1963,7 +1963,15 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos"
     },
+    "presupuestos.obtenerArchivoDeReferencia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
     "presupuestos.obtenerPdfDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.registrarReferenciaDePresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
     },
@@ -1980,6 +1988,10 @@
       "ruta": "web:/s/app/presupuestos/plantilla"
     },
     "presupuestos.verPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.verReferenciasDePresupuesto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/presupuestos/[id]"
     },
@@ -2764,6 +2776,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
+    "venta_sin_emision.clienteParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.clientesParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.ticketsParaIncluir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
     "venta_sin_emision.facturasParaUnaNota": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/cargar"
@@ -2807,6 +2831,18 @@
     "reservas.pactarPrecio": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.opcionesDePrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.repartoDelPrecioAMano": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.estadiasSinPrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/sin-precio"
     },
     "reservas.precioDeLaEstadia": {
       "estado": "CON_PANTALLA",

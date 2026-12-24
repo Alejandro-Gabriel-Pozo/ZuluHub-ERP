@@ -5,6 +5,7 @@ import type { ClaveDeTexto } from "../../../src/capacidades/vocabulario/catalogo
 import { texto } from "../../../src/capacidades/vocabulario/vocabulario";
 import { dependenciasDeSesion, empresaDelPedido } from "../servidor/sesion";
 import { destinosDeModulos } from "../servidor/modulos";
+import { VolverDeLaPantalla } from "../ui/navegacion/VolverDeLaPantalla.cliente";
 import { sucursalDelPedido } from "../servidor/sucursal-elegida";
 import { armarLaSucursalDeLaBarra } from "../ui/patrones/modelo-de-sucursal-de-la-barra";
 import { elegirSucursalDeLaBarraAccion } from "../app/s/app/acciones-de-sucursal";
@@ -72,6 +73,7 @@ export async function pantallaDeOperacion(
         {...(armada === null
           ? {}
           : { sucursal: { armada, accion: elegirSucursalDeLaBarraAccion } })}
+        volver={<VolverDeLaPantalla />}
       >
         {titulado ? resultado.cuerpo : resultado}
       </ArmazonDeOperacion>

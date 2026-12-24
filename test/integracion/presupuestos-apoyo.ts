@@ -39,8 +39,16 @@ const EN_ORDEN = [
     reversion: archivoDe("reversiones", "_revertir_emision_de_presupuesto.sql"),
   },
   {
+    migracion: archivoDe(".", "_referencia_de_presupuesto.sql"),
+    reversion: archivoDe("reversiones", "_revertir_referencia_de_presupuesto.sql"),
+  },
+  {
     migracion: archivoDe(".", "_respuesta_sin_envio.sql"),
     reversion: archivoDe("reversiones", "_revertir_respuesta_sin_envio.sql"),
+  },
+  {
+    migracion: archivoDe(".", "_datos_de_cobro_solo_gerente.sql"),
+    reversion: archivoDe("reversiones", "_revertir_datos_de_cobro_solo_gerente.sql"),
   },
 ];
 const juntos = async (archivos: readonly string[]) =>

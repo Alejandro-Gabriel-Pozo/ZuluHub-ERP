@@ -7,7 +7,7 @@ import {
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { nochesDe } from "../../../primitivas/tiempo/noches";
 import { repartirEnNoches } from "../../../primitivas/tiempo/repartir-en-noches";
 import type { ClaveDeRenglon } from "../../tarifas/publico";
@@ -142,6 +142,22 @@ export function seCopiaElPrecioDeLaNoche(renglones: readonly RenglonParaCopiar[]
 }
 
 /**
+ * ¿Alguna noche queda en $ 0 sin que nadie haya dado la cortesía? Es decir: tiene renglones, todos en cero, y ninguno dice por qué. Una noche sin renglones es «sin precio», no una noche gratis.
+ */
+export function hayNocheGratisSinMotivo(
+  renglones: readonly Readonly<{
+    noche: string;
+    importe: string;
+    motivoDeCortesia: string | null;
+  }>[],
+): boolean {
+  const conJustificacion = new Set(
+    renglones.filter((r) => !esCero(r.importe) || r.motivoDeCortesia !== null).map((r) => r.noche),
+  );
+  return renglones.some((r) => !conJustificacion.has(r.noche));
+}
+
+/**
  * Las noches que la tarifa puede pactar: las que cobran algo. Una noche cuyo total es cero no se pacta a la tarifa (DEC-RES-090): queda sin precio y se regala solo con la cortesía, con su permiso y
  * su motivo. Un concepto en cero (un incluido) sigue valiendo si la noche cobra otro. Los importes de la tarifa nunca son negativos, así que «total cero» es «ningún concepto cobra».
  */
@@ -152,9 +168,59 @@ export function sinNochesEnCero<R extends Readonly<{ noche: string; importe: str
   return renglones.filter((r) => cobran.has(r.noche));
 }
 
+/** La suma exacta de unos importes, como texto decimal de dos decimales; sin ninguno, «0.00». */
+export function sumaDeImportes(importes: readonly string[]): string {
+  return importeATexto(
+    importes.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)),
+  );
+}
+
+export type TotalDeUnaNoche = Readonly<{ noche: string; total: string }>;
+
+/** Lo que cobra cada noche, en orden de fecha. */
+export function totalesPorNoche(
+  renglones: readonly Readonly<{ noche: string; importe: string }>[],
+): readonly TotalDeUnaNoche[] {
+  return [...new Set(renglones.map((r) => r.noche))].sort().map((noche) => ({
+    noche,
+    total: sumaDeImportes(renglones.filter((r) => r.noche === noche).map((r) => r.importe)),
+  }));
+}
+
+/** ¿Lo visto es exactamente lo que se va a guardar? Las mismas noches, cada una una vez y con el mismo importe (ambos en la forma canónica de dos decimales). */
+export function mismasNoches(
+  visto: readonly TotalDeUnaNoche[],
+  actual: readonly TotalDeUnaNoche[],
+): boolean {
+  const porNoche = new Map(visto.map((v) => [v.noche, v.total]));
+  return (
+    visto.length === actual.length &&
+    porNoche.size === visto.length &&
+    actual.every((a) => porNoche.get(a.noche) === a.total)
+  );
+}
+
+/** Lo que se vio, como llega de afuera: cada noche con una fecha real y su importe, que queda en la forma canónica. */
+export function leerLoVisto(
+  visto: unknown,
+): Resultado<readonly TotalDeUnaNoche[], "IMPORTE_INVALIDO" | "FECHA_INVALIDA"> {
+  if (!Array.isArray(visto)) return err("IMPORTE_INVALIDO");
+  const salida: TotalDeUnaNoche[] = [];
+  for (const { noche, total } of visto as readonly Readonly<{
+    noche: unknown;
+    total: unknown;
+  }>[]) {
+    if (typeof noche !== "string" || !fechaCivilDesdeTexto(noche).ok) return err("FECHA_INVALIDA");
+    const importe = importePactadoDeLaEstadia(total);
+    if (!importe.ok || importe.valor === null) return err("IMPORTE_INVALIDO");
+    salida.push({ noche, total: importe.valor });
+  }
+  return ok(salida);
+}
+
 /** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */
 export function sumaMenorQue(importes: readonly string[], referencia: readonly string[]): boolean {
   const total = (lista: readonly string[]) =>
-    lista.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)).unidades;
+    importeDesdeTexto(ARS, sumaDeImportes(lista)).unidades;
   return total(importes) < total(referencia);
 }

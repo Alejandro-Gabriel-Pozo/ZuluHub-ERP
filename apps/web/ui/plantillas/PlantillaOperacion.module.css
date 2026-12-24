@@ -35,6 +35,9 @@
 }
 
 .titulo {
+  /* Un título sin espacios (un correo largo) se parte en vez de ensanchar la página. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   margin: 0;
   font-family: var(--tipo-familia-titulos);
   font-size: var(--tipo-tamano-grande);

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-148",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La franja «Mesas con cuenta abierta» del Cierre del día dice: «Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.»",
+  "que_cambia": "Texto nuevo de la franja. Lo construye Caja. Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 9 (vía Padre), punto 10 («10 A»); el texto de la opción A, según el orquestador. Acta A-70."
+}

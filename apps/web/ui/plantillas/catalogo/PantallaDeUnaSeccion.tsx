@@ -33,13 +33,6 @@ export function PantallaDeUnaSeccion({
 }: PropsDePantallaDeUnaSeccion) {
   return (
     <div className={estilos["raiz"]}>
-      <a
-        className={estilos["volver"]}
-        href={seccion.volver.href}
-        aria-label={seccion.volver.etiqueta}
-      >
-        <span aria-hidden="true">‹</span>
-      </a>
       {seccion.marca === null ? null : <Insignia tono="aviso">{seccion.marca}</Insignia>}
       <div className={estilos["acciones"]}>
         {seccion.nombre.href === null ? (

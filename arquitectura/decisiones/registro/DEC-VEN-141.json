@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-141",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con archivo cargado en el presupuesto no se muestra el control vacío del navegador. La confirmación de «Quitar» aparece solo si hay archivo.",
+  "que_cambia": "Para cambiar el archivo: «Quitar», con su confirmación (DEC-VEN-138), y «Adjuntar»; sin texto nuevo. Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 10 (vía Padre), punto 6 («6 A (control) y A (Quitar)»); la descripción de la opción, según el orquestador. Acta A-72."
+}

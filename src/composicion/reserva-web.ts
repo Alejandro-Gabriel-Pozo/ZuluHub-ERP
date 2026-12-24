@@ -78,6 +78,17 @@ export type HabitacionDeLaReserva = Readonly<{
       conceptos: readonly Readonly<{ id: string; producto: string | null; importe: string }>[];
     }>[];
     total: string | null;
+    /** Con qué se puede poner precio a las noches sin él; `null` si no falta ninguna, la estadía está cerrada o no se pudo leer. */
+    opciones: Readonly<{
+      faltaParaLasTarifas: "estadias.pactar_precio" | "tarifas.ver" | null;
+      tarifas: readonly Readonly<{
+        tarifaId: string;
+        nombre: string;
+        noches: readonly Readonly<{ noche: string; total: string }>[];
+        total: string;
+      }>[];
+      hayConcepto: boolean;
+    }> | null;
   }> | null;
 }>;
 
@@ -168,9 +179,16 @@ export async function verLaReserva(
         d.consultas().precioDeLaEstadia(contexto, { estadiaId: e.id }),
       );
       if (precio === null) continue;
+      const faltan =
+        (e.estado === "CONFIRMADA" || e.estado === "EN_CASA") &&
+        precio.noches.some((n) => n.total === null);
+      const opciones = faltan
+        ? await parte(d, () => d.consultas().opcionesDePrecio(contexto, { estadiaId: e.id }))
+        : null;
       const nombreDelProducto = new Map(precio.productos.map((p) => [p.id, p.nombre]));
       precios.set(e.id, {
         total: precio.total,
+        opciones,
         noches: precio.noches.map((n) => ({
           ...n,
           conceptos: precio.renglones

@@ -405,5 +405,75 @@
     "fuente": {
       "decision": "DEC-VEN-127"
     }
+  },
+  "presupuestos.referencia.orden_de_compra": {
+    "porDefecto": "Orden de compra",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-129"
+    }
+  },
+  "presupuestos.referencia.expediente": {
+    "porDefecto": "Expediente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-129"
+    }
+  },
+  "presupuestos.referencia.archivo": {
+    "porDefecto": "Archivo adjunto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-129"
+    }
+  },
+  "presupuestos.referencia.adjuntar": {
+    "porDefecto": "Adjuntar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-129"
+    }
+  },
+  "presupuestos.referencia.quitar": {
+    "porDefecto": "Quitar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-129"
+    }
+  },
+  "presupuestos.referencia.marcar_sin_archivo": {
+    "porDefecto": "Confirmar sin archivo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-129"
+    }
+  },
+  "presupuestos.referencia.marcado_sin_archivo": {
+    "porDefecto": "Confirmado sin archivo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-129"
+    }
+  },
+  "presupuestos.referencia.descargar": {
+    "porDefecto": "Descargar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-129"
+    }
+  },
+  "presupuestos.referencia.pregunta_quitar": {
+    "porDefecto": "¿Quitar este archivo del presupuesto?",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-138"
+    }
+  },
+  "presupuestos.referencia.archivo_grande": {
+    "porDefecto": "El archivo supera el límite de 3,5 MB.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-VEN-133"
+    }
   }
 }

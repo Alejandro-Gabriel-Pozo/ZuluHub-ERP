@@ -403,10 +403,20 @@ describe.skipIf(base === null)(
       await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
       expect(await contar("linea_cuenta")).toBe(lineas + 1);
       // La Cuenta 2 no se puede cobrar hasta enviar; la 1 sí.
-      await pagina.getByText("Enviá el pedido a la cocina para poder cobrar.").waitFor();
+      await pagina
+        .getByText("Hay productos sin enviar. Envialos o sacalos para poder cobrar.")
+        .waitFor();
       const cobrar = pagina.getByRole("button", { name: "Cobrar", exact: true });
       expect(await cobrar.nth(0).isEnabled()).toBe(true);
       expect(await cobrar.nth(1).isDisabled()).toBe(true);
+      // Dejado para después, «Cobrar» sigue apagado y lo que se lee es otra cosa (DEC-SAL-020); vuelve a «Sale ahora».
+      await pagina.getByRole("button", { name: /^Sale ahora\./ }).click();
+      await pagina
+        .getByText("Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.")
+        .waitFor();
+      expect(await cobrar.nth(1).isDisabled()).toBe(true);
+      await pagina.getByRole("button", { name: /^Sale después\./ }).click();
+      await pagina.getByRole("button", { name: /^Sale ahora\./ }).waitFor();
       for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
         await pagina.setViewportSize(tamano);
         await pagina.getByRole("button", { name: "Enviar a cocina" }).waitFor();
@@ -423,6 +433,19 @@ describe.skipIf(base === null)(
       await pagina.getByText("Cobrado", { exact: true }).waitFor();
       await pagina.getByRole("button", { name: "Volver a las cuentas", exact: true }).click();
       await pagina.getByText("Cuenta 2 · $ 1.000,00 · Cobrada").waitFor();
+      await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
+
+      // El único plato de la Cuenta 1 no se anula (DEC-SAL-023): se dice qué hacer y la cuenta queda igual.
+      await pagina.getByRole("button", { name: "Anular" }).click();
+      const anular = pagina.getByRole("dialog");
+      await anular.getByLabel("Motivo", { exact: true }).fill("Se arrepintió");
+      await anular.getByRole("button", { name: "Anular" }).click();
+      await anular
+        .getByText(
+          "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este.",
+        )
+        .waitFor();
+      await anular.getByRole("button", { name: "Cancelar" }).click();
       await pagina.getByText("Cuenta 1 · $ 800,00 · Pendiente").waitFor();
       expect(vigilante.tomar()).toEqual([]);
     });

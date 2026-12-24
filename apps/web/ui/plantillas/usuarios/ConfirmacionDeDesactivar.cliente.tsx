@@ -31,7 +31,8 @@ export function ConfirmacionDeDesactivar({ accion, textos }: PropsDeConfirmacion
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
   return (
     <>
-      <Boton variante="peligro" ancho="completo" alTocar={() => setAbierta(true)}>
+      {/* En la ficha es secundario (dueño, hoja 9 punto 18); el que confirma, dentro del cuadro, sigue siendo de peligro. */}
+      <Boton variante="secundaria" ancho="completo" alTocar={() => setAbierta(true)}>
         {textos.boton}
       </Boton>
       <Superposicion

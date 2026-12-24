@@ -223,6 +223,62 @@ export function firmarUnPresupuesto(
   return correr(d, () => d.casosDeUso().firmarPresupuesto(contexto, pedido), idDe);
 }
 
+/** La orden de compra y el expediente que rigen: la situación y el número que se vio (para que dos personas no se pisen). Sin claves de archivo ni personas. */
+export function verLasReferencias(
+  d: DependenciasDePresupuestosWeb,
+  contexto: ContextoOperativo,
+  presupuestoId: string,
+) {
+  const enPantalla = (
+    r: Readonly<{ situacion: string; numero: number }> | null,
+  ): Readonly<{ situacion: "ARCHIVO" | "CONFIRMADA" | "SIN_CARGAR"; version: number }> => ({
+    situacion:
+      r?.situacion === "ARCHIVO" || r?.situacion === "CONFIRMADA" ? r.situacion : "SIN_CARGAR",
+    version: r?.numero ?? 0,
+  });
+  return correr(
+    d,
+    () => d.consultas().verReferenciasDePresupuesto(contexto, { presupuestoId }),
+    (v) => ({
+      ordenDeCompra: enPantalla(v.ordenDeCompra),
+      expediente: enPantalla(v.expediente),
+    }),
+  );
+}
+
+/** Adjuntar, confirmar sin archivo o quitar. El id del intento lo fija la página: un doble clic es una sola fila. */
+export function registrarUnaReferencia(
+  d: DependenciasDePresupuestosWeb,
+  contexto: ContextoOperativo,
+  pedido: Readonly<{
+    id: string;
+    presupuestoId: string;
+    clase: string;
+    situacion: string;
+    versionEsperada: number;
+    bytes?: Uint8Array | undefined;
+  }>,
+) {
+  return correr(
+    d,
+    () => d.casosDeUso().registrarReferenciaDePresupuesto(contexto, pedido),
+    () => ({ presupuestoId: pedido.presupuestoId }),
+  );
+}
+
+/** El enlace de 60 s del archivo que rige. */
+export function obtenerElArchivoDeReferencia(
+  d: DependenciasDePresupuestosWeb,
+  contexto: ContextoOperativo,
+  pedido: Readonly<{ presupuestoId: string; clase: string }>,
+) {
+  return correr(
+    d,
+    () => d.consultas().obtenerArchivoDeReferencia(contexto, pedido),
+    (x) => x,
+  );
+}
+
 /** El PDF: el firmado (enlace de 60 s) o el borrador (bytes), según lo que haya. */
 export function obtenerElPdfDePresupuesto(
   d: DependenciasDePresupuestosWeb,

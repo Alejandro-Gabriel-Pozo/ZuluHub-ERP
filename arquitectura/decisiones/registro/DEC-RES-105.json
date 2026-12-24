@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-105",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "SUPUESTO: la ficha se crea al registrar la entrada o al cargar el documento; sin documento no se crea ninguna (queda para el primer cobro) y la entrada no se traba.",
+  "que_cambia": "Documento nuevo: crea y vincula; existente: propone; pasaporte sin país: sin ficha. Evita una ficha por entrada que nadie puede unir ni borrar. Revertir es barato en código; lo no creado se vincula después con «Vincular cliente».",
+  "donde": "Dueño 24/12/2026, hoja 10 (vía Padre), punto 3 («3 A»), acta A-72. Antes: hoja 8 punto 5 (acta A-69)."
+}

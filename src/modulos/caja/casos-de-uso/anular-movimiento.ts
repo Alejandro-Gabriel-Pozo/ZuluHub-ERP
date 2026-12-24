@@ -45,7 +45,9 @@ type ErrorPropio =
   | ErrorDeEgresoDeEfectivo
   | "CLAVE_REUTILIZADA"
   | "MOVIMIENTO_NO_ENCONTRADO"
-  | "MOVIMIENTO_CON_DEVOLUCION";
+  | "MOVIMIENTO_CON_DEVOLUCION"
+  /** La base frenó la anulación de un pago o un reintegro de proveedor vigente (0251): se anula desde Compras. */
+  | "MOVIMIENTO_DE_COMPRAS";
 
 export type ErrorAlAnularMovimientoDeCaja =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDeAlcance | ErrorDePersistencia;
@@ -57,6 +59,7 @@ const RESTRICCIONES_ADMITIDAS = [
   "MOVIMIENTO_YA_ANULADO",
   // La pata de caja de un traspaso a la caja fuerte se anula desde la fuerte (0215): sola rompería el par.
   "MOVIMIENTO_NO_ANULABLE",
+  "MOVIMIENTO_DE_COMPRAS",
 ] as const;
 
 /**
@@ -65,7 +68,7 @@ const RESTRICCIONES_ADMITIDAS = [
  * (`movimientos_caja.anular`, permitido en solo lectura), la empresa opera, el movimiento (con alcance sobre la sucursal de su sesión),
  * validación (clave y motivo), idempotencia (la clave, ANTES de mirar el estado: repetir la anulación devuelve lo hecho) y las reglas del
  * dominio: solo ingreso, egreso o ajuste de una sesión `ABIERTA`, una sola vez (`MOVIMIENTO_YA_ANULADO`: dos anulaciones a la vez dejan una),
- * nunca un cobro (`MOVIMIENTO_CON_ORIGEN`) ni el egreso de una devolución (`MOVIMIENTO_CON_DEVOLUCION`: se anula con `anularDevolucion`). El operador anula SOLO lo que cargó él (se compara `registrado_por` con la persona del contexto
+ * nunca un cobro ni un ingreso o egreso que nació en otra operación (pago o reintegro de un proveedor, caja fuerte: `MOVIMIENTO_CON_ORIGEN`; se anula donde nació) ni el egreso de una devolución (`MOVIMIENTO_CON_DEVOLUCION`: se anula con `anularDevolucion`). El operador anula SOLO lo que cargó él (se compara `registrado_por` con la persona del contexto
  * firmado, nunca con un dato de la pantalla); gerente y administrador, cualquiera (`movimientos_caja.anular_de_otros`). La anulación y su
  * auditoría `MOVIMIENTO_ANULADO` van en la misma transacción.
  */
@@ -123,7 +126,10 @@ export function armarAnularMovimientoDeCaja({ transacciones, reglas }: Dependenc
               tx.autorizacion.delActor(contexto),
             )
           ).ok;
+          // De dónde nació: esta puerta solo anula lo cargado en Caja (lista en el dominio). Se lee y se decide en esta misma transacción, antes de escribir.
+          const altas = await tx.movimientos.altasDe(empresaId, [original.id]);
           const anulada = await anularMovimientoEnTx(tx, contexto, previo.valor.persona, {
+            desdeCaja: { alta: altas.get(original.id) ?? null },
             original,
             claveDeIdempotencia: clave.valor,
             huella,

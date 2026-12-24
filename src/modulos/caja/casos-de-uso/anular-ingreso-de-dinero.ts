@@ -71,12 +71,14 @@ const RESTRICCIONES_ADMITIDAS = [
   "CLAVE_DE_IDEMPOTENCIA_INVALIDA",
   "MOTIVO_INVALIDO",
   "MOVIMIENTO_YA_ANULADO",
+  "COBRO_CON_FACTURA_VINCULADA",
+  "INGRESO_DE_CUENTA_CORRIENTE",
 ] as const;
 
 /**
  * Anular un ingreso de dinero el mismo día (PR-E1; dueño, 18/11/2026, «B = a»): TODOS sus cobros o ninguno, con la misma anulación espejo de siempre (`anularMovimientoEnTx`: mismo medio y
  * cuenta, importe opuesto, motivo obligatorio), en una transacción serializable. Exige `movimientos_caja.anular` (con la regla de siempre: el operador anula solo lo que cargó él;
- * gerente y administrador, cualquiera, con `movimientos_caja.anular_de_otros`) y que la sesión del ingreso siga ABIERTA con su jornada abierta (lo exige la base). Es la ÚNICA puerta por la
+ * gerente y administrador, cualquiera, con `movimientos_caja.anular_de_otros`; si algún cobro fue en EFECTIVO, además `devoluciones.registrar`, DEC-CAJ-143) y que la sesión del ingreso siga ABIERTA con su jornada abierta (lo exige la base). Es la ÚNICA puerta por la
  * que se anula un cobro con origen `caja.movimiento_de_dinero` (`anulaUnIngresoDeDinero`): la anulación genérica sigue rechazando todo cobro, y un cobro de ticket no se anula desde Caja.
  * CERRADURA Y PISO DE CERO (DEC-CAJ-104): cada espejo de un cobro en efectivo SACA plata, así que `anularMovimientoEnTx` toma la sesión `FOR UPDATE` y rechaza con `CAJA_SIN_EFECTIVO_SUFICIENTE`
  * si dejaría el efectivo por debajo de cero; dos anulaciones a la vez (o una y un egreso) se serializan y quedan UNA. Idempotencia por clave y huella ANTES de mirar el estado (repetir devuelve lo
@@ -111,8 +113,14 @@ export function armarAnularIngresoDeDinero({ transacciones, reglas }: Dependenci
               tx.autorizacion.delActor(contexto),
             )
           ).ok;
+          const puedeDevolver = (
+            await exigirAccion(reglas, "devoluciones.registrar", () =>
+              tx.autorizacion.delActor(contexto),
+            )
+          ).ok;
           return anularIngresoDeDineroEnTx(tx, contexto, previo.valor.persona, entrada, {
             puedeAnularDeOtros,
+            puedeDevolver,
             desdeElLibro: false,
           });
         },
@@ -135,8 +143,15 @@ export async function anularIngresoDeDineroEnTx(
   contexto: ContextoOperativo,
   persona: PersonaId,
   entrada: EntradaDeAnularIngresoDeDinero,
-  opciones: Readonly<{ puedeAnularDeOtros: boolean; desdeElLibro: boolean }>,
-): Promise<Resultado<SalidaDeAnularIngresoDeDinero, ErrorPropio | ErrorDeAlcance>> {
+  opciones: Readonly<{
+    puedeAnularDeOtros: boolean;
+    /** Tiene el permiso de devolver: sin él no se anula un ingreso en efectivo (DEC-CAJ-143). */
+    puedeDevolver: boolean;
+    desdeElLibro: boolean;
+  }>,
+): Promise<
+  Resultado<SalidaDeAnularIngresoDeDinero, ErrorPropio | ErrorDeAlcance | MotivoDeRechazo>
+> {
   const { empresaId } = contexto;
   const clave = exigirClave(entrada.claveDeIdempotencia);
   if (!clave.ok) return clave;
@@ -204,6 +219,11 @@ export async function anularIngresoDeDineroEnTx(
     if (!sinAsiento.ok) return sinAsiento;
   }
 
+  // Anular un ingreso en efectivo saca plata de la caja en los papeles: pide el permiso de devolver, sin excepción por error de carga (DEC-CAJ-143). Antes de escribir.
+  if (!opciones.puedeDevolver && (await tieneEfectivo(tx, empresaId, originales))) {
+    return err("SIN_PERMISO");
+  }
+
   const { puedeAnularDeOtros } = opciones;
   const anulaciones: string[] = [];
   for (const [i, original] of originales.entries()) {
@@ -234,4 +254,18 @@ export async function anularIngresoDeDineroEnTx(
     },
   });
   return ok({ anulaciones, importe: importeAJson(acto.importe), yaExistia: false });
+}
+
+/** ¿Algún cobro del ingreso fue en efectivo? (un medio que no se encuentra es una base rota: falla cerrado). */
+async function tieneEfectivo(
+  tx: TxDeCaja,
+  empresa: ContextoOperativo["empresaId"],
+  originales: readonly MovimientoConSesion[],
+): Promise<boolean> {
+  for (const original of originales) {
+    const medio = await tx.mediosDePago.obtener(empresa, original.medioDePagoId);
+    if (medio === null) throw new Error("invariante rota: un cobro sin su medio de pago");
+    if (medio.tipo === "EFECTIVO") return true;
+  }
+  return false;
 }

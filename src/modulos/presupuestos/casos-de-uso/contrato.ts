@@ -7,6 +7,7 @@ import type { AlmacenDeArchivos } from "../../../puertos/almacen-de-archivos";
 import type { DocumentoDePresupuesto, Membrete } from "../dominio/documento";
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { RepositorioDeEmisiones } from "../persistencia/repositorio-de-emisiones";
+import type { RepositorioDeReferencias } from "../persistencia/repositorio-de-referencias";
 import type { RepositorioDePlantillas } from "../persistencia/repositorio-de-plantillas";
 import type { RepositorioDePresupuestos } from "../persistencia/repositorio-de-presupuestos";
 
@@ -21,6 +22,7 @@ export type TxDePresupuestos = LecturaDeEstados &
     presupuestos: RepositorioDePresupuestos;
     plantillasDePresupuesto: RepositorioDePlantillas;
     emisionesDePresupuesto: RepositorioDeEmisiones;
+    referenciasDePresupuesto: RepositorioDeReferencias;
     membreteDePresupuesto: LecturaDelMembrete;
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */

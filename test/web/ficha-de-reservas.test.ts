@@ -12,6 +12,7 @@ import {
   FICHA_DE_TIPOS_DE_HABITACION,
 } from "../../src/capacidades/pantallas/ficha-de-reservas";
 import { FICHA_DE_CORTESIAS } from "../../src/capacidades/pantallas/ficha-de-cortesias";
+import { FICHA_DE_SIN_PRECIO } from "../../src/capacidades/pantallas/ficha-de-sin-precio";
 import { FICHA_DE_TARIFAS } from "../../src/capacidades/pantallas/ficha-de-tarifas";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 import { TEXTOS_DE_RESERVAS } from "../../src/capacidades/vocabulario/catalogo-reservas";
@@ -31,6 +32,7 @@ const FICHAS = [
   ["cargar-reserva", FICHA_DE_CARGAR_RESERVA],
   ["tarifas", FICHA_DE_TARIFAS],
   ["cortesias", FICHA_DE_CORTESIAS],
+  ["sin-precio", FICHA_DE_SIN_PRECIO],
 ] as const;
 
 describe.each(FICHAS)("ficha de la pantalla «%s»", (claveDeFila, ficha) => {
@@ -97,7 +99,7 @@ describe("ficha de la pantalla «reserva»", () => {
     expect(acciones).toContain(ficha.acceso);
     for (const b of ficha.botones) if ("envia" in b.hace) expect(acciones).toContain(b.hace.envia);
     // DEC-RES-049: «Editar», «Cambiar producto» y «Vincular cliente» envían `estadias.editar` (como «Crear cliente…»); «Reprogramar», `estadias.reprogramar`.
-    // El precio de una noche: «Editar» y «Quitar» ajustan; «Copiar» pacta.
+    // El precio de una noche: «Editar» y «Quitar» ajustan; «Copiar» y «Poner precio» pactan.
     expect(ficha.botones.map((b) => ("envia" in b.hace ? b.hace.envia : null)).sort()).toEqual([
       "estadias.ajustar_precio",
       "estadias.ajustar_precio",
@@ -108,6 +110,7 @@ describe("ficha de la pantalla «reserva»", () => {
       "estadias.editar",
       "estadias.editar",
       "estadias.marcar_no_show",
+      "estadias.pactar_precio",
       "estadias.pactar_precio",
       "estadias.registrar_entrada",
       "estadias.registrar_salida",
