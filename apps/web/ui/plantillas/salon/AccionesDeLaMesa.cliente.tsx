@@ -16,7 +16,7 @@ export type PropsDeAccionesDeLaMesa = Readonly<{
   puedeCobrar: boolean;
   /** «Cobrar» queda apagado mientras haya platos para enviar o que esperan, sin platos o sin un total en pesos. */
   cobrarApagado: boolean;
-  /** Hay platos para enviar o que esperan: junto a «Cobrar» apagado se lee qué hacer (DEC-SAL-017). Los otros motivos siguen sin texto. */
+  /** Hay platos «Para enviar»: junto a «Cobrar» apagado se lee qué hacer (DEC-SAL-017). Los otros motivos, también los platos que esperan (ahí no hay «Enviar a cocina»), siguen sin texto. */
   faltaEnviar: boolean;
   alCobrar: () => void;
   /** «Liberar mesa» solo en una mesa sin platos. */
