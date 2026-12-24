@@ -16,6 +16,7 @@ import ts from "typescript";
  * `RUTAS_DE_CUENTA.roles`) se resuelven dentro de plantillas, y lo no resoluble vale «cualquier cosa» (`/caja/${id}` → `/caja/*`). Una
  * dirección que vive en una constante solo cuenta si esa constante se usa (directa o por otra constante que se usa) desde código: una ruta
  * declarada y nunca usada NO es un enlace. Un enlace al mismo archivo de la página no cuenta.
+ * La tabla de «Volver» (`TABLAS_QUE_NO_ENLAZAN`) tampoco: nombra TODAS las pantallas, y si contara ninguna quedaría sin acceso.
  *
  * Límites que NO ve (alarma para errores honestos, no un límite de seguridad): que el enlace esté a la vista para quien tiene permiso
  * (el servidor decide); un enlace armado con partes que no son literales ni constantes (`ruta + sufijo` calculado: vale «cualquier cosa»
@@ -250,6 +251,9 @@ export function leerCodigoDeEnlaces(raiz: string): Fuente[] {
     .sort((a, b) => (a.archivo < b.archivo ? -1 : 1));
 }
 
+/** Archivos que nombran pantallas sin llevar a ellas. Lista exacta: sumar uno afloja la regla. */
+export const TABLAS_QUE_NO_ENLAZAN: readonly string[] = ["apps/web/ui/navegacion/volver.ts"];
+
 const desenvolver = (nodo: ts.Expression): ts.Expression => {
   let actual = nodo;
   while (
@@ -450,6 +454,7 @@ export function direccionesDeEnlaces(
       salida.push({ app: "plataforma", archivo, segmentos: finales, alFinal });
   };
   for (const { archivo, sf } of parseados) {
+    if (TABLAS_QUE_NO_ENLAZAN.includes(archivo)) continue;
     const ver = (n: ts.Node, adentroDeDatoMuerto: boolean): void => {
       let muerto = adentroDeDatoMuerto;
       if (

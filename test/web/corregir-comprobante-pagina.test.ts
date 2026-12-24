@@ -32,6 +32,8 @@ const mundo = vi.hoisted(
 );
 vi.mock("next/cache", () => ({ revalidatePath: (r: string) => mundo.revalidadas.push(r) }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   redirect: (r: string) => {
     mundo.redirigidas.push(r);
   },
