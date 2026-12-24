@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-055",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Estadía: una sola factura como valor de fábrica por empresa; en cada estadía se puede separar alojamiento a un responsable y consumos a otro.",
+  "que_cambia": "Cada ticket está en una sola factura vigente (la base); si se anula, vuelve a pendiente, visible dentro de la estadía pendiente de facturar. Factura T: alojamiento y desayuno con reintegro; consumos aparte o sin reintegro (DEC-FIS-056).",
+  "donde": "Dueño 24/12/2026, hoja 8 (vía Padre), punto 4. Respuesta: «1 A, 2 A, 3 A y permisos A, 4 A, 5 A, 6 A.» Texto completo: acta A-69."
+}
