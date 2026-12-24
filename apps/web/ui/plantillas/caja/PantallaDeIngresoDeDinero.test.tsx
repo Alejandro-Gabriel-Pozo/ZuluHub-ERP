@@ -6,6 +6,7 @@ import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { GENERICO, INESPERADO } from "./ayudas-de-pruebas";
 import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import type { IngresoListado } from "./modelo-de-ingreso-de-dinero";
+import { importesAlLadoYALaDerecha } from "./renglones-con-letra-grande";
 import { PantallaDeIngresoDeDinero } from "./PantallaDeIngresoDeDinero";
 
 /**
@@ -395,4 +396,143 @@ describe("«Devolver» sin permiso en la pantalla entera (DEC-PAN-138)", () => {
       expect(await violacionesDeAccesibilidad()).toEqual([]);
     },
   );
+});
+
+describe("«Anular» un ingreso en efectivo sin el permiso de devolver (DEC-CAJ-143)", () => {
+  const MOTIVO =
+    "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Devolver dinero de un cobro».";
+  const EFECTIVO = [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }];
+  const sinPermiso = (acciones: ReturnType<typeof armar>["acciones"], cajas = [CAJA]) => (
+    <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
+      {pantalla(acciones, cajas)}
+    </ProveedorDelPermisoDeDevolver>
+  );
+  const motivosVisibles = () =>
+    page
+      .getByText(MOTIVO)
+      .elements()
+      .filter((e) => e.getClientRects().length > 0);
+
+  it.each([390, 1280])(
+    "a %i px: en la lista, apagado el de efectivo (también mixto) y activo el de transferencia",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      const ingresos = [
+        listado({ id: "efectivo", medios: EFECTIVO }),
+        listado({ id: "mixto", medios: [...listado().medios, ...EFECTIVO] }),
+        listado({ id: "transferencia" }),
+      ];
+      await render(sinPermiso(armar().acciones, [{ ...CAJA, ingresos }]));
+      const anular = page.getByRole("button", { name: "Anular", exact: true }).elements();
+      expect(anular.map((b) => (b as HTMLButtonElement).disabled)).toEqual([true, true, false]);
+      await expect.element(anular[0] as HTMLElement).toHaveAccessibleDescription(MOTIVO);
+      await expect.element(anular[2] as HTMLElement).not.toHaveAccessibleDescription(MOTIVO);
+      expect(motivosVisibles()).toHaveLength(1);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
+
+  it("con la hoja «Anular» de una transferencia abierta, el motivo no queda pegado a ella: pasa a la tarjeta siguiente", async () => {
+    const ingresos = [
+      listado({ id: "transferencia" }),
+      listado({ id: "efectivo", medios: EFECTIVO }),
+    ];
+    await render(sinPermiso(armar().acciones, [{ ...CAJA, ingresos }]));
+    await userEvent.click(
+      page.getByRole("button", { name: "Anular", exact: true }).elements()[0] as HTMLElement,
+    );
+    await expect.element(page.getByRole("button", { name: "Cancelar" }).last()).toBeVisible();
+    const tarjetas = enLaLista().element().querySelectorAll("li");
+    expect(motivosVisibles()).toHaveLength(1);
+    expect(tarjetas[0]?.textContent).not.toContain(MOTIVO);
+    expect(tarjetas[1]?.textContent).toContain(MOTIVO);
+  });
+
+  it("recién registrado en efectivo: «Anular» apagado con el motivo, una sola vez aunque haya lista", async () => {
+    const ingresos = [listado({ id: "otro", medios: EFECTIVO })];
+    await render(sinPermiso(armar().acciones, [{ ...CAJA, ingresos }]));
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "m-ef");
+    await userEvent.fill(page.getByLabelText("Importe"), "800");
+    await userEvent.fill(page.getByLabelText("Por qué se cobró"), "Seña");
+    await userEvent.fill(page.getByLabelText("Quién pagó"), "Persona de ejemplo");
+    await userEvent.click(boton("Registrar ingreso"));
+    await expect.element(page.getByText("Ingreso registrado")).toBeVisible();
+    const anular = page.getByRole("button", { name: "Anular", exact: true }).elements();
+    expect(anular).toHaveLength(2);
+    for (const b of anular) {
+      await expect.element(b as HTMLElement).toBeDisabled();
+      await expect.element(b as HTMLElement).toHaveAccessibleDescription(MOTIVO);
+    }
+    expect(motivosVisibles()).toHaveLength(1);
+  });
+});
+
+describe("el aviso de la hoja «Anular» según quién mira (DEC-CAJ-145)", () => {
+  const abrirAnular = async (permitida: boolean) => {
+    await render(
+      <ProveedorDelPermisoDeDevolver permiso={{ permitida, motivo: permitida ? null : "x" }}>
+        {pantalla(armar().acciones, [{ ...CAJA, ingresos: [listado()] }])}
+      </ProveedorDelPermisoDeDevolver>,
+    );
+    await boton("Anular").click();
+  };
+  const PRIMERA = "Anular es solo si el dinero nunca entró o se registró mal.";
+
+  it("quien puede devolver: que use «Devolver»", async () => {
+    await abrirAnular(true);
+    await expect
+      .element(page.getByText(`${PRIMERA} Si le devolvés plata al cliente, usá «Devolver».`))
+      .toBeVisible();
+  });
+
+  it("quien no puede: a quién pedírselo, con el nombre del permiso del catálogo", async () => {
+    await abrirAnular(false);
+    await expect
+      .element(
+        page.getByText(
+          `${PRIMERA} Si hay que devolverle plata al cliente, pedíselo a alguien con el permiso «Devolver dinero de un cobro».`,
+        ),
+      )
+      .toBeVisible();
+    expect(document.body.textContent).not.toContain("usá «Devolver»");
+  });
+});
+
+describe("«Ingreso de dinero» con letra grande", () => {
+  it.each([360, 390])(
+    "a %i px y 24 px: un importe largo recién registrado y la lista no corren la página de costado",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      document.documentElement.style.fontSize = "24px";
+      try {
+        const ingresos = [listado({ importe: { monto: "1234567.89" } })];
+        await render(pantalla(armar().acciones, [{ ...CAJA, ingresos }]));
+        await userEvent.selectOptions(page.getByLabelText("Medio"), "m-tr");
+        await userEvent.selectOptions(page.getByLabelText("Cuenta de cobro"), "cu-1");
+        await userEvent.fill(page.getByLabelText("Importe"), "1234567,89");
+        await userEvent.fill(page.getByLabelText("Por qué se cobró"), "Seña");
+        await userEvent.fill(page.getByLabelText("Quién pagó"), "Persona de ejemplo");
+        await userEvent.click(boton("Registrar ingreso"));
+        await expect.element(page.getByText("Ingreso registrado")).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+});
+
+describe("la lista de ingresos: el importe queda a la derecha", () => {
+  it("a 390 px con letra normal y un medio de nombre largo", async () => {
+    await page.viewport(390, 1400);
+    const medios = [
+      {
+        medioTipo: "TRANSFERENCIA",
+        medioNombre: "Transferencia o depósito en la cuenta corriente",
+        cuentaNombre: "Banco de la Provincia, sucursal centro",
+      },
+    ];
+    await render(pantalla(armar().acciones, [{ ...CAJA, ingresos: [listado({ medios })] }]));
+    importesAlLadoYALaDerecha();
+  });
 });

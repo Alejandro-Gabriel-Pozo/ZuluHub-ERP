@@ -763,6 +763,11 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
     await formulario.getByRole("button", { name: "Guardar", exact: true }).click();
     await guardado;
+    // La entrada de la «102», con documento, ya dejó la ficha de «Pérez, Ana» (DEC-RES-105): Clientes avisa el posible duplicado y no escribe hasta «Guardar igual».
+    expect(await sinCliente(nueva)).toBe(1);
+    const igual = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await formulario.getByRole("button", { name: "Guardar igual" }).click();
+    await igual;
 
     // Al guardar vuelve a la reserva (pasando por la página que vincula): todas sus habitaciones quedan con el cliente creado.
     await pagina.waitForURL(`${mundo.url}/reservas/reserva?id=${nueva}`);
@@ -780,7 +785,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         "select count(*)::text as n from parte where empresa_id = $1 and nombre = 'Pérez, Ana'",
         [mundo.empresa],
       ),
-    ).toBe(1);
+      // La de la entrada con documento y la que se acaba de crear.
+    ).toBe(2);
     expect(
       await contar(
         `select count(*)::text as n from auditoria_empresa a join estadia e on e.id::text = a.entidad_id

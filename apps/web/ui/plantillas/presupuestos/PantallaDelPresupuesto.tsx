@@ -10,6 +10,11 @@ import {
   tonoDelEstado,
   type EstadoEnPantalla,
 } from "./modelo-de-presupuestos";
+import {
+  BloqueDeReferencia,
+  type AccionesDeReferencia,
+  type ReferenciaEnPantalla,
+} from "./BloqueDeReferencias.cliente";
 import estilos from "./Presupuestos.module.css";
 
 export type FichaEnPantalla = Readonly<{
@@ -55,8 +60,14 @@ const linea = (rotulo: string, valor: string | null) =>
 export function PantallaDelPresupuesto({
   ficha,
   acciones,
+  referencias,
 }: Readonly<{
   ficha: FichaEnPantalla;
+  referencias: readonly Readonly<{
+    clase: "ORDEN_DE_COMPRA" | "EXPEDIENTE";
+    referencia: ReferenciaEnPantalla;
+    acciones: AccionesDeReferencia | null;
+  }>[];
   acciones: Readonly<{
     firmar: AccionConMotivo;
     anular: AccionConMotivo;
@@ -111,6 +122,9 @@ export function PantallaDelPresupuesto({
         <Texto como="span">{t("presupuestos.campo.total")}</Texto>
         <Texto como="span">{importeVisible(ficha.total)}</Texto>
       </div>
+      {referencias.map((r) => (
+        <BloqueDeReferencia key={r.clase} presupuestoId={ficha.id} {...r} />
+      ))}
       <AccionesDelPresupuesto
         id={ficha.id}
         estado={ficha.estado}

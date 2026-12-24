@@ -170,9 +170,9 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
   // Gasto repartido con la diferencia fuera del tope (DEC-COM-232): la diferencia la arma el servidor.
   "compras.error.diferencia_no_se_reparte": {
     porDefecto:
-      "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total.",
+      "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
     marcadores: ["importe"],
-    largoMaximo: 140,
+    largoMaximo: 200,
     usos: [
       {
         como: "FUNCION",
