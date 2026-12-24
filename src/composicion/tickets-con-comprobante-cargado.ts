@@ -1,4 +1,5 @@
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
+import { crearRepositorioDeComprobantesACuenta } from "../modulos/cuenta_corriente/publico";
 import { crearRepositoriosDeVentaSinEmision } from "../modulos/venta_sin_emision/publico";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
 
@@ -14,8 +15,12 @@ export function armarTicketsConComprobanteCargado(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): TicketsConComprobanteCargado {
   const { vinculosDeCobros } = crearRepositoriosDeVentaSinEmision(db);
+  const incluidos = crearRepositorioDeComprobantesACuenta(db);
   return {
-    deLosTickets: (empresa, ticketIds) =>
-      vinculosDeCobros.ticketsConVinculoVigente(empresa, ticketIds),
+    async deLosTickets(empresa, ticketIds) {
+      const porCobro = await vinculosDeCobros.ticketsConVinculoVigente(empresa, ticketIds);
+      const enFactura = await incluidos.ticketsEnFactura(empresa, ticketIds);
+      return new Set([...porCobro, ...enFactura]);
+    },
   };
 }

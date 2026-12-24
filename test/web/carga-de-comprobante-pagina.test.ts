@@ -63,6 +63,8 @@ vi.mock("../../apps/web/servidor/ventas-cargadas", () => ({
   },
 }));
 vi.mock("../../apps/web/app/s/app/acciones-de-ventas-cargadas", () => ({
+  buscarClientesAccion: () => Promise.resolve({ error: null, clientes: [] }),
+  buscarTicketsAccion: { bind: () => () => Promise.resolve({ error: null, tickets: [] }) },
   buscarFacturasAccion: {
     bind: (...ligadas: unknown[]) => {
       mundo.ligadasDeLaBusqueda.push(ligadas);

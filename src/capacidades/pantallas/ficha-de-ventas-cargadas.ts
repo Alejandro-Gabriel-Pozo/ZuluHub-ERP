@@ -12,7 +12,6 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  * Sin permiso nuevo: las tres se ven con `ventas_cargadas.ver` (los tres roles, DEC-CVC-034; el operador las ve de SOLO LECTURA); las escrituras y sus formularios solo con `ventas_cargadas.administrar_puntos_de_venta` o
  * `ventas_cargadas.administrar_conceptos` (gerente y administrador; sin ellas no se dibujan). El módulo es `disponible` desde el 09/12/2026 (DEC-CVC-043): solo lo ve la empresa que lo activa desde la consola; sin eso el servidor lo rechaza y la entrada del menú no se ofrece.
  * La comprueba `test/web/ficha-de-ventas-cargadas.test.ts`. Previene: un botón o un texto que nadie aprobó y una ruta o una fila de menú que se mueve sin que la ficha lo note.
- *
  * SUPUESTOS DE 3b-2 (DEC-CVC-038 y DEC-CVC-039): la lista vacía no lleva texto (S-4); los filtros actúan al cambiar (S-2); el detalle muestra el medio de pago guardado, sin cobros vinculados (S-5); los tres tipos nuevos (tique
  * factura A, tique y factura T) se rotulan con el nombre oficial de ARCA y muestran SOLO el total (S-6, pendiente del dueño); el punto de venta se escribe en cinco dígitos, como Facturación; un comprobante pendiente de
  * completar no lleva marca de estado (no hay texto aprobado); el detalle no muestra el CAE ni el neto y el IVA (la ficha §3 no los lista) ni «Anulado por…» (sin texto aprobado).
@@ -97,6 +96,7 @@ export const FICHA_DE_VENTAS_CARGADAS = {
     "apps/web/app/s/app/(operacion)/ventas-cargadas/puntos-de-venta/page.tsx",
     "apps/web/app/s/app/acciones-de-ventas-cargadas.ts",
     "apps/web/servidor/ofertas-de-venta_sin_emision.ts",
+    "apps/web/servidor/clientes-de-ventas-cargadas.ts",
     "apps/web/servidor/ventas-cargadas.ts",
     "apps/web/ui/plantillas/ventas-cargadas/FiltrosDeLaLista.cliente.tsx",
     "apps/web/ui/plantillas/ventas-cargadas/FormularioDeAltaDePunto.cliente.tsx",

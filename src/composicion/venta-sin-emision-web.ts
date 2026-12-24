@@ -47,6 +47,8 @@ export type DependenciasDeVentaSinEmisionWeb = Readonly<{
     | "listarConceptosDeVentaCargada"
     | "emisoresParaElegir"
     | "cuitsParaImportar"
+    | "clienteParaCargar"
+    | "detalleDelComprobanteCargado"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;

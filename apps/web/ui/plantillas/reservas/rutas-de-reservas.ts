@@ -12,6 +12,7 @@ export const RUTA_DE_RESERVA = "/reservas/reserva";
 export const RUTA_DE_TARIFAS = "/reservas/tarifas";
 export const RUTA_DE_LA_TARIFA = "/reservas/tarifas/tarifa";
 export const RUTA_DE_CORTESIAS = "/reservas/cortesias";
+export const RUTA_DE_SIN_PRECIO = "/reservas/sin-precio";
 
 /** La dirección de la tarifa con ese id. La página lo valida. */
 export const rutaDeLaTarifa = (tarifaId: string): string =>

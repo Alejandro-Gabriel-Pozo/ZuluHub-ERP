@@ -677,6 +677,12 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 - Cita: «A. Con motivo obligatorio y registro de quién y cuándo.» y «058 sí, con dos cambios»
 - Origen: transmitidas por el orquestador; asentadas en DEC-RES-058 y DEC-RES-065 (el reporte lo ven gerente y administrador, delegable).
 
+## A-64. Tickets en las facturas cargadas y campo «Cliente»
+
+- Fecha: 23/12/2026
+- Cita: «1 A» y «Sí, construilo ahora»
+- Origen: transmitidas por el orquestador; la pregunta de los tickets sin facturar y sus condiciones, y el campo «Cliente» en «Cargar comprobante» y al corregir (DEC-VEN-131).
+
 ## A-65. Hoja de decisiones del 23/12: diez puntos y el criterio de mensajes con el cliente adelante
 
 - Fecha: 23/12/2026

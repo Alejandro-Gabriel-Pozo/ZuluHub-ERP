@@ -214,6 +214,14 @@ describe("catalogoDePerillas", () => {
         modulo: "cuenta_corriente",
       },
       {
+        perilla: "cargar_facturas_cargadas_a_cuenta",
+        tipo: "INTERRUPTOR",
+        ambito: "EMPRESA",
+        valorBase: { tipo: "INTERRUPTOR", encendida: false },
+        requiere: null,
+        modulo: "cuenta_corriente",
+      },
+      {
         perilla: "composiciones_con_perdida",
         tipo: "INTERRUPTOR",
         ambito: "EMPRESA",
