@@ -338,14 +338,17 @@ describe.skipIf(base === null)("caja fuerte", () => {
         motivo: "Error",
       }),
     ).toEqual({ ok: false, error: "CAJA_FUERTE_SIN_SALDO_SUFICIENTE" });
-    // La pata de caja no se puede anular sola: rompería el par.
+    // La pata de caja no se puede anular sola: rompería el par (nació en la caja fuerte).
     expect(
       await casos().anularMovimientoDeCaja(ctxEn(m), {
         claveDeIdempotencia: claveNueva(),
         movimientoId: t.movimientoDeCajaId,
         motivo: "Error",
       }),
-    ).toEqual({ ok: false, error: "MOVIMIENTO_NO_ANULABLE" });
+    ).toMatchObject({
+      ok: false,
+      error: { codigo: "MOVIMIENTO_CON_ORIGEN", origenTipo: "CAJA_FUERTE" },
+    });
     const [inicial] = await filas<{ id: string }>(
       "select id from movimiento_de_caja_fuerte where caja_fuerte_id = $1 and clase = 'SALDO_INICIAL'",
       [fuerte],
