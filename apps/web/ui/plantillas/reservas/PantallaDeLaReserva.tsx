@@ -1,6 +1,7 @@
 import { Aviso } from "../../componentes/Aviso";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { VentanaDeVincularLaFicha } from "./VentanaDeVincularLaFicha.cliente";
 import { AccionesDeLaHabitacion, type AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
 import { PrecioDeLaHabitacion } from "./PrecioDeLaHabitacion";
 import type { AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
@@ -22,6 +23,7 @@ export function PantallaDeLaReserva({
   precios = {},
   poner = {},
   repartos = {},
+  vincularFicha,
 }: Readonly<{
   reserva: ReservaArmada;
   acciones: Readonly<Record<string, AccionesLigadas>>;
@@ -33,6 +35,8 @@ export function PantallaDeLaReserva({
   poner?: Readonly<Record<string, AccionDeFormulario>>;
   /** El reparto de un total a mano, por estadía. */
   repartos?: Readonly<Record<string, VerElReparto>>;
+  /** Vincular con la ficha que ya tiene el documento, ya ligada. */
+  vincularFicha?: AccionDeFormulario | undefined;
 }>) {
   return (
     <div className={estilos["raiz"]}>
@@ -61,6 +65,14 @@ export function PantallaDeLaReserva({
           >
             {reserva.aviso.texto}
           </Aviso>
+        )}
+        {reserva.ficha?.tipo === "DESACTIVADA" ? (
+          <p className={estilos["suave"]}>{reserva.ficha.texto}</p>
+        ) : null}
+        {reserva.ficha?.tipo !== "VINCULAR" || vincularFicha === undefined ? null : (
+          <div className={estilos["acciones"]}>
+            <VentanaDeVincularLaFicha ficha={reserva.ficha} accion={vincularFicha} />
+          </div>
         )}
       </section>
       <section aria-labelledby="reserva-habitaciones" className={estilos["seccion"]}>
