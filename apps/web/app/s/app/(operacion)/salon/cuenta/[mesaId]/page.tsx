@@ -80,8 +80,10 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
     }
     const mesa = armarLaMesa({}, ficha.dato);
     const conCuenta = mesa.modo === "CON_CUENTA";
-    const venta = conCuenta ? await cargarLaVentaRapida(contexto) : null;
-    const promociones = conCuenta ? await cargarLasPromocionesParaVender(contexto) : null;
+    // En una mesa dividida también se agrega y se envía, sobre una cuenta sin cobrar (DEC-SAL-016); unir, dividir y cambiar de mesa siguen siendo solo de la mesa con una cuenta.
+    const conPedido = conCuenta || mesa.cuentasHijas.some((c) => !c.cobrada);
+    const venta = conPedido ? await cargarLaVentaRapida(contexto) : null;
+    const promociones = conPedido ? await cargarLasPromocionesParaVender(contexto) : null;
     const catalogo =
       venta?.ok === true && !venta.dato.incompleta
         ? {
@@ -106,25 +108,14 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
         ? await cargarElMapaDeMesas({ filtro: "LIBRES" })
         : null;
     // Lo que la persona puede hacer con la cocina: solo ayudas que apagan o quitan botones (el servidor decide cada acción).
-    // «Cobrar» de cada cuenta de una mesa dividida (SAL-E2) también se ofrece sin ser una mesa de una sola cuenta.
-    const cobrarHijas = mesa.cuentasHijas.length > 0 && (await puedeCobrarLaMesa(contexto));
-    const cocina = conCuenta
-      ? {
-          enviar: await puedeEnviarAComandas(contexto),
-          imprimir: await puedeImprimir(contexto),
-          reimprimir: await puedeReimprimir(contexto),
-          cobrar: await puedeCobrarLaMesa(contexto),
-          unir: await puedeUnirMesas(contexto),
-          dividir: await puedeDividirCuentas(contexto),
-        }
-      : {
-          enviar: false,
-          imprimir: false,
-          reimprimir: false,
-          cobrar: cobrarHijas,
-          unir: false,
-          dividir: false,
-        };
+    const cocina = {
+      enviar: conPedido && (await puedeEnviarAComandas(contexto)),
+      imprimir: conPedido && (await puedeImprimir(contexto)),
+      reimprimir: conCuenta && (await puedeReimprimir(contexto)),
+      cobrar: (conCuenta || mesa.cuentasHijas.length > 0) && (await puedeCobrarLaMesa(contexto)),
+      unir: conCuenta && (await puedeUnirMesas(contexto)),
+      dividir: conCuenta && (await puedeDividirCuentas(contexto)),
+    };
     // Las mesas a las que se puede unir esta: solo si se ofrece unir; si no se pudo leer el mapa, no se ofrece.
     const mapa = cocina.unir ? await cargarElMapaDeMesas({ filtro: "TODAS" }) : null;
     const paraUnir = mapa?.ok === true ? mesasParaUnir({}, mapa.dato.mesas, mesaId) : null;
@@ -134,7 +125,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
       ficha.dato,
       deLaSucursal.ok ? deLaSucursal.dato.mesas : [],
     );
-    const configurarImpresoras = conCuenta && (await puedeAdministrarImpresoras(contexto));
+    const configurarImpresoras = conPedido && (await puedeAdministrarImpresoras(contexto));
     return conTitulo(
       mesa.titulo,
       <>

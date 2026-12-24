@@ -84,7 +84,7 @@ export function useCocinaDeLaMesa(
     /** «Enviar a cocina»: todo lo que sale ahora y todavía no se envió. */
     enviar: (titulo: (numero: number) => string) => {
       if (cuentaId === null) return;
-      const i = intento(intentoDelEnvio, "ENVIAR");
+      const i = intento(intentoDelEnvio, JSON.stringify(["ENVIAR", cuentaId]));
       void ejecutar(
         acciones.enviar,
         { envioId: i.id, cuentaId, claveIdempotencia: i.clave },
@@ -94,7 +94,7 @@ export function useCocinaDeLaMesa(
     /** «Pedir que salga»: algunos platos (sus ids) o todos los que esperan. */
     pedirQueSalga: (lineaIds: readonly string[] | "TODAS", titulo: (numero: number) => string) => {
       if (cuentaId === null) return;
-      const i = intento(intentoDelEnvio, JSON.stringify(["SALGA", lineaIds]));
+      const i = intento(intentoDelEnvio, JSON.stringify(["SALGA", cuentaId, lineaIds]));
       void ejecutar(
         acciones.pedirQueSalga,
         { envioId: i.id, cuentaId, lineaIds, claveIdempotencia: i.clave },
