@@ -6,6 +6,7 @@ import type { Respuesta } from "../../../../../src/capacidades/experiencia/respu
 import { horaParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Insignia } from "../../componentes/Insignia";
+import { Texto } from "../../primitivas/Texto";
 import { AvisosDelEnvio } from "../configuracion-fiscal/AvisosDelEnvio";
 import { useEnvioDeCaja } from "../caja/useEnvioDeCaja";
 import {
@@ -111,15 +112,17 @@ export function FranjaDelServicio({
       />
       {mesas === null ? null : (
         <div role="alert">
-          <p className={estilos["suave"]}>{textos.mesasAbiertas}</p>
           {mesas.length === 0 ? (
-            <p className={estilos["suave"]}>{textos.mesasAbiertasSinLista}</p>
+            <Texto>{textos.mesasAbiertasSinLista}</Texto>
           ) : (
-            <ul className={estilos["mesas"]}>
-              {mesas.map((mesa, posicion) => (
-                <li key={`${mesa}-${String(posicion)}`}>{mesa}</li>
-              ))}
-            </ul>
+            <>
+              <p className={estilos["suave"]}>{textos.mesasAbiertas}</p>
+              <ul className={estilos["mesas"]}>
+                {mesas.map((mesa, posicion) => (
+                  <li key={`${mesa}-${String(posicion)}`}>{mesa}</li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
       )}

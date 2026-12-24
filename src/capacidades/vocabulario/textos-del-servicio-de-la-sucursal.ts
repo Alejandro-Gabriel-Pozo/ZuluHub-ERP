@@ -86,7 +86,7 @@ export const TEXTOS_DEL_SERVICIO = {
     ],
     fuente: { decision: "DEC-VEN-010" },
   },
-  // Debajo del encabezado cuando no hay ninguna mesa para nombrar: quien cierra el servicio no ve el salón.
+  // En lugar del encabezado cuando no hay ninguna mesa para nombrar: quien cierra el servicio no ve el salón.
   "ventas.servicio.mesas_abiertas_sin_lista": {
     porDefecto:
       "Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.",
