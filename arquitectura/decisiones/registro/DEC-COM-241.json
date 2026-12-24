@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-241",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Sin el módulo Caja se puede declarar el pago con medios que no pasan por la caja (transferencia, cheque); en efectivo sigue pidiendo el módulo.",
+  "que_cambia": "Aplica a «Declarar pago». Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 11 (vía Padre), punto 10 («10 A»); la descripción de la opción, según el orquestador. Acta A-73."
+}
