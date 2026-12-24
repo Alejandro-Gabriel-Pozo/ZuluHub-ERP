@@ -155,13 +155,15 @@ describe.skipIf(base === null)(
       pantallaLimpia();
     });
 
-    it("paso 3: cerrar SIN reconocer lo que hay que reconocer es el genérico del servidor y no cierra nada", async () => {
+    it("paso 3: cerrar SIN reconocer dice qué falta (DEC-CAJ-144) y no cierra nada", async () => {
       await boton("Hay que reconocer").click();
       await titulo("Hay que reconocer").waitFor();
       await pagina.getByRole("group", { name: "Conciliación por medio · 1" }).waitFor();
       await sinViolacionesDeAxe();
       await boton("Cerrar el día").click();
-      await pagina.getByText("Esta acción no está permitida").waitFor();
+      await pagina
+        .getByText("Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.")
+        .waitFor();
       expect(
         (
           await filas<{ estado: string }>(
