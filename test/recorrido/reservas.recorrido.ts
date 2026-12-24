@@ -913,8 +913,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await total("200,00").waitFor();
     await filas.first().getByRole("button", { name: "Editar" }).click();
     const editar = pagina.getByRole("dialog", { name: /^Editar · Habitación 301 · / });
-    // La empresa del recorrido no tiene el catálogo, así que el concepto sale sin nombre.
-    await editar.getByLabel("Importe · No disponible").fill("150");
+    // La empresa del recorrido no tiene el catálogo y aun así ve el nombre de lo cobrado (DEC-RES-081).
+    await editar.getByLabel("Importe · Alojamiento").fill("150");
     await editar.getByLabel("Motivo", { exact: true }).fill("Temporada");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await editar.getByRole("button", { name: "Guardar" }).dblclick();
