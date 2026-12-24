@@ -621,7 +621,7 @@ describe("PantallaDeLaReserva", () => {
             codigo: "FISCAL_VERSION_DESACTUALIZADA",
             clave: "error.fiscal_version_desactualizada",
             presentacion: "AVISO",
-          } as ErrorPublico,
+          } satisfies ErrorPublico,
         }),
       );
       await page.viewport(390, 420);
