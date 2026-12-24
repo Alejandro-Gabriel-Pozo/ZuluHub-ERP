@@ -14,9 +14,7 @@ export default async function PaginaDeLaPlantillaDePresupuesto() {
     const respuesta = await cargarLaPlantilla(contexto);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const vigente = respuesta.dato;
-    // Solo si no hay titular guardado se propone la razón social.
-    const propuesto =
-      (vigente?.datos.titular ?? "") === "" ? await cargarElTitularPropuesto(contexto) : "";
+    const propuesto = await cargarElTitularPropuesto(contexto, vigente !== null);
     return (
       <FormularioDeLaPlantilla
         key={vigente?.version ?? 0}

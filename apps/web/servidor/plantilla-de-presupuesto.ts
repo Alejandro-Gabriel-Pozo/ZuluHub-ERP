@@ -32,8 +32,8 @@ export type FijadoPorLaPagina = Readonly<{
 export const cargarLaPlantilla = (contexto: ContextoOperativo) =>
   verLaPlantilla(dependencias, contexto);
 
-export const cargarElTitularPropuesto = (contexto: ContextoOperativo) =>
-  proponerElTitular(dependencias, contexto);
+export const cargarElTitularPropuesto = (contexto: ContextoOperativo, hayPlantilla: boolean) =>
+  proponerElTitular(dependencias, contexto, hayPlantilla);
 
 async function imagenElegida(datos: FormData, campo: string): Promise<ImagenElegida | null> {
   const archivo = datos.get(campo);

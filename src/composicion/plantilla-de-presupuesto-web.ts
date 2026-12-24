@@ -30,11 +30,15 @@ export function verLaPlantilla(d: DependenciasDePresupuestosWeb, contexto: Conte
   );
 }
 
-/** La razón social que se propone como titular cuando la plantilla no tiene uno; `""` si no hay o no se puede leer. */
+/**
+ * La razón social que se propone como titular SOLO mientras no hay ninguna plantilla guardada (DEC-VEN-136: se puede borrar, y borrado queda borrado); `""` en otro caso o si no se puede leer.
+ */
 export async function proponerElTitular(
   d: DependenciasDePresupuestosWeb,
   contexto: ContextoOperativo,
+  hayPlantilla: boolean,
 ): Promise<string> {
+  if (hayPlantilla) return "";
   const r = await correr(
     d,
     () => d.consultas().verTitularPropuesto(contexto),
