@@ -161,7 +161,6 @@ describe("armarUnaSeccion", () => {
     expect(s).toEqual({
       id: A,
       titulo: "Cafés",
-      volver: { href: "/catalogo/secciones", etiqueta: "Volver a la lista" },
       marca: null,
       nombre: { texto: "Nombre", href: `/catalogo/secciones/${A}/nombre` },
       estado: { reactivar: false, texto: "Desactivar", apagado: false },
@@ -220,13 +219,11 @@ describe("armarUnaSeccion", () => {
   it("usa el diccionario si se lo dan", () => {
     const s = armarUnaSeccion(dato(CAFES), true, {
       "catalogo.accion.desactivar": "Apagar",
-      "catalogo.seccion.volver_a_la_lista": "Atrás",
       "catalogo.seccion.agregar_producto": "Sumar",
       "catalogo.accion.quitar": "Sacar",
       "catalogo.seccion.quitar_producto": "Sacar {nombre} de acá",
     });
     expect(s.estado.texto).toBe("Apagar");
-    expect(s.volver.etiqueta).toBe("Atrás");
     expect(s.agregar.texto).toBe("Sumar");
     expect(s.quitar.texto).toBe("Sacar");
     expect(s.productos[0]?.etiquetaDeQuitar).toBe("Sacar Cortado de acá");
@@ -344,11 +341,10 @@ describe("el formulario del nombre", () => {
     });
   });
 
-  it("«Guardar», «Cancelar» (a la lista) y la vuelta a la lista son los textos aprobados", () => {
+  it("«Guardar» y «Cancelar» (a la lista) son los textos aprobados", () => {
     const f = armarElFormularioDeSeccion(null, true);
     expect(f.guardar).toBe("Guardar");
     expect(f.cancelar).toEqual({ href: "/catalogo/secciones", texto: "Cancelar" });
-    expect(f.volver).toEqual({ href: "/catalogo/secciones", etiqueta: "Volver a la lista" });
   });
 
   it("solo con permiso se puede guardar; todo lo que no sea exactamente true cierra", () => {

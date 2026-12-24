@@ -74,6 +74,15 @@ describe.skipIf(base === null)("recorrido de «Volver» (caja y catálogo)", () 
     await volverA("/catalogo/productos");
   });
 
+  it("catálogo: en «Nueva sección» queda una sola flecha, la del título, y vuelve a la lista", async () => {
+    await porElMenu("/catalogo/secciones");
+    await pagina.getByRole("link", { name: "Nueva sección", exact: true }).click();
+    await pagina.waitForURL(`${mundo.url}/catalogo/secciones/nueva`);
+    await volver().waitFor();
+    expect(await pagina.getByRole("link", { name: /Volver/ }).count()).toBe(1);
+    await volverA("/catalogo/secciones");
+  });
+
   it("al cargar la dirección directamente, la flecha ya viene con el destino correcto", async () => {
     const respuesta = await pagina.goto(`${mundo.url}/catalogo/productos/${productoId}/precios`);
     expect(await respuesta?.text()).toContain(`href="/catalogo/productos/${productoId}"`);

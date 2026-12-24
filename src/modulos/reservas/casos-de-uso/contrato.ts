@@ -1,5 +1,6 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { RepositorioDeProductos } from "../../catalogo/publico";
+import type { TxDeClientes } from "../../clientes/publico";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
@@ -36,6 +37,8 @@ export type TxDeReservas = LecturaDeEstados &
     tarifas: TxDeTarifas["tarifas"];
     /** Lo implementa este módulo para `tarifas` (vincular sucursales). */
     tiposPorSucursal: TiposPorSucursal;
+    /** El directorio de clientes, para la ficha del huésped al registrar la entrada (solo por su puerto de `clientes`). */
+    partes: TxDeClientes["partes"];
     /** UN producto por id, para nombrar lo que ya figura en una estadía (DEC-RES-081): nunca el catálogo. */
     productos: Pick<RepositorioDeProductos, "obtener">;
     auditoria: Auditoria;
