@@ -3,7 +3,11 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { GENERICO, INESPERADO } from "./ayudas-de-pruebas";
-import { renglonesSinPisarseNiSalirse } from "./renglones-con-letra-grande";
+import {
+  importesAlLadoYALaDerecha,
+  renglonesSinPisarseNiSalirse,
+} from "./renglones-con-letra-grande";
+import estilos from "./PantallaDeCaja.module.css";
 import { PantallaDeSalidaDeDinero } from "./PantallaDeSalidaDeDinero";
 
 /**
@@ -382,4 +386,19 @@ describe("renglones con letra grande", () => {
       }
     },
   );
+});
+
+describe("el importe queda a la derecha", () => {
+  it("a 390 px con letra normal y una categoría larga", async () => {
+    await page.viewport(390, 1400);
+    await render(pantalla(armar().acciones));
+    await cargar();
+    await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
+    await expect.element(page.getByText("Salida registrada")).toBeVisible();
+    const rotulo = document.querySelector(`.${estilos["importe"] ?? ""}`)?.previousElementSibling;
+    if (rotulo === null || rotulo === undefined) throw new Error("falta la categoría");
+    rotulo.textContent =
+      "Gasto menor de limpieza y descartables para el evento del salón principal";
+    importesAlLadoYALaDerecha();
+  });
 });

@@ -6,6 +6,7 @@ import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { GENERICO, INESPERADO } from "./ayudas-de-pruebas";
 import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import type { IngresoListado } from "./modelo-de-ingreso-de-dinero";
+import { importesAlLadoYALaDerecha } from "./renglones-con-letra-grande";
 import { PantallaDeIngresoDeDinero } from "./PantallaDeIngresoDeDinero";
 
 /**
@@ -519,4 +520,19 @@ describe("«Ingreso de dinero» con letra grande", () => {
       }
     },
   );
+});
+
+describe("la lista de ingresos: el importe queda a la derecha", () => {
+  it("a 390 px con letra normal y un medio de nombre largo", async () => {
+    await page.viewport(390, 1400);
+    const medios = [
+      {
+        medioTipo: "TRANSFERENCIA",
+        medioNombre: "Transferencia o depósito en la cuenta corriente",
+        cuentaNombre: "Banco de la Provincia, sucursal centro",
+      },
+    ];
+    await render(pantalla(armar().acciones, [{ ...CAJA, ingresos: [listado({ medios })] }]));
+    importesAlLadoYALaDerecha();
+  });
 });
