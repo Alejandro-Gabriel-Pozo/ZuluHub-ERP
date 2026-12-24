@@ -22,4 +22,9 @@ export const TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS = {
     undefined,
     { decision: "DEC-VEN-126" },
   ),
+  "roles.accion.presupuestos.cambiar_datos_de_cobro": nombreDeAccionDeRol(
+    "Cambiar el CBU y el alias de presupuestos",
+    undefined,
+    { decision: "DEC-VEN-135" },
+  ),
 } as const;

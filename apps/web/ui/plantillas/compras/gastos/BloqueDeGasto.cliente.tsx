@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { REGLA_DE_PORCENTAJE_DE_LA_PARTE } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
@@ -7,6 +8,7 @@ import { CampoDeDocumento } from "../../../componentes/CampoDeDocumento";
 import { CampoImporte } from "../../../componentes/CampoImporte";
 import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
+import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
@@ -25,6 +27,7 @@ import {
 import type { TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import {
   SIN_SUCURSAL,
+  conElImporteEnPesos,
   conRenglon,
   huellaDelGasto,
   idSiguienteDeRenglon,
@@ -46,6 +49,8 @@ export type PropsDeBloqueDeGasto = Readonly<{
   cuentas: FacturaCotizada | null;
   /** El servidor rechazó el último intento por falta del motivo de la diferencia con el total del papel (COM-02b): el campo aparece aunque la cotización todavía no lo avise. */
   pideElMotivo?: boolean;
+  /** El intento que el alta rechazó con el mismo aviso que está junto al total: cada rechazo nuevo lo trae a la vista. `null` si no hubo. */
+  rechazadoPorRepartir?: object | null;
   /** El proveedor elegido todavía no tiene CUIT: el primer gasto lo pide acá y queda guardado en su ficha. */
   pideCuit: boolean;
   textos: TextosDeNuevaCompra;
@@ -67,6 +72,7 @@ export function BloqueDeGasto({
   sucursales,
   cuentas,
   pideElMotivo = false,
+  rechazadoPorRepartir = null,
   pideCuit,
   textos,
   deGastos,
@@ -77,6 +83,11 @@ export function BloqueDeGasto({
     alCambiar({ ...gasto, ...cambios });
   };
   const discrimina = discriminaIva(gasto.tipo);
+  // Con varias sucursales «Guardar» queda lejos del aviso: sin esto el botón parece no andar. `nearest` no mueve nada si ya se ve entero.
+  const aviso = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (rechazadoPorRepartir !== null) aviso.current?.scrollIntoView({ block: "nearest" });
+  }, [rechazadoPorRepartir]);
   const repartir = (clave: string, porcentaje: string) => {
     cambiar({ porcentajes: { ...gasto.porcentajes, [clave]: porcentaje } });
   };
@@ -261,17 +272,23 @@ export function BloqueDeGasto({
         {cuentas === null ? null : (
           <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
         )}
-        <CampoDelMotivoDeLaDiferencia
-          motivo={gasto.motivo}
-          huella={huellaDelGasto(gasto)}
-          estado={cuentas?.diferenciaDelTotal.estado ?? null}
-          pideElServidor={pideElMotivo}
-          alCambiar={(motivo) => {
-            cambiar({ motivo });
-          }}
-          etiqueta={textos.motivoDeLaDiferencia}
-          textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
-        />
+        {cuentas?.rechazo ? (
+          <div ref={aviso}>
+            <ErrorDelDetalle error={conElImporteEnPesos(cuentas.rechazo)} />
+          </div>
+        ) : (
+          <CampoDelMotivoDeLaDiferencia
+            motivo={gasto.motivo}
+            huella={huellaDelGasto(gasto)}
+            estado={cuentas?.diferenciaDelTotal.estado ?? null}
+            pideElServidor={pideElMotivo}
+            alCambiar={(motivo) => {
+              cambiar({ motivo });
+            }}
+            etiqueta={textos.motivoDeLaDiferencia}
+            textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
+          />
+        )}
       </fieldset>
       <fieldset className={estilos["remito"]} disabled={deshabilitado}>
         <legend>{deGastos.porcentaje}</legend>

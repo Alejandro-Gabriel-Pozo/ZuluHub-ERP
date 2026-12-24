@@ -38,6 +38,15 @@ export function movimientoAnulableDe(
   return { ...base, clase, origen };
 }
 
+/** De dónde nació un ingreso o egreso «manual», según la constancia de su alta: `origenTipo` nulo = lo cargó una persona en Caja. */
+export type AltaDelMovimiento = Readonly<{ origenTipo: string | null; origenId: string | null }>;
+
+/**
+ * Los orígenes que SÍ se anulan desde Caja (lista de permitidos: uno nuevo nace cerrado). La salida de dinero se anula desde su pantalla por esa puerta. Lo demás (pago o reintegro de un proveedor, caja
+ * fuerte) se anula donde nació: solo en Caja movería la plata y dejaría la operación vigente.
+ */
+export const ORIGENES_ANULABLES_DESDE_CAJA: readonly string[] = ["SALIDA_DE_DINERO"];
+
 export type EntradaDeAnulacion = Readonly<{
   movimiento: MovimientoAnulable;
   /** Ya existe una anulación de este movimiento. */
@@ -54,6 +63,11 @@ export type EntradaDeAnulacion = Readonly<{
    * excepción a «nunca un cobro»: la base ya la abre para ese origen (`movimiento_caja_validar_alta`, 0091 AVISO 3). Un cobro de ticket sigue sin poder anularse desde Caja. Ausente = la regla de siempre.
    */
   anulaUnIngresoDeDinero?: boolean | undefined;
+  /**
+   * Lo pasa la puerta común de Caja (y la consulta que ofrece «Anular»): la constancia del alta, o `null` si no la hay (falla cerrado). Quien anula desde donde el movimiento nació (Compras, caja fuerte,
+   * devolución) no lo pasa.
+   */
+  desdeCaja?: Readonly<{ alta: AltaDelMovimiento | null }> | undefined;
 }>;
 
 export type ErrorDeAnulacion =
@@ -82,6 +96,22 @@ function impedimentoDeAnulacion(entrada: EntradaDeAnulacion): Impedimento | null
       origenTipo: movimiento.origen.tipo,
       origenId: movimiento.origen.id,
     };
+  }
+  if (
+    entrada.desdeCaja !== undefined &&
+    (movimiento.clase === "INGRESO_MANUAL" || movimiento.clase === "EGRESO_MANUAL")
+  ) {
+    const { alta } = entrada.desdeCaja;
+    if (
+      alta === null ||
+      (alta.origenTipo !== null && !ORIGENES_ANULABLES_DESDE_CAJA.includes(alta.origenTipo))
+    ) {
+      return {
+        codigo: "MOVIMIENTO_CON_ORIGEN",
+        origenTipo: alta?.origenTipo ?? "DESCONOCIDO",
+        origenId: alta?.origenId ?? "",
+      };
+    }
   }
   if (movimiento.clase !== "COBRO" && !CLASES_ANULABLES.includes(movimiento.clase)) {
     return "MOVIMIENTO_NO_ANULABLE";

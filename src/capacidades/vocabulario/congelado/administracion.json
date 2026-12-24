@@ -467,6 +467,19 @@
       "decision": "DEC-VEN-126"
     }
   },
+  "roles.accion.presupuestos.cambiar_datos_de_cobro": {
+    "porDefecto": "Cambiar el CBU y el alias de presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-135"
+    }
+  },
   "roles.accion.usuarios.invitar": {
     "porDefecto": "Invitar usuarios",
     "usos": [
