@@ -722,3 +722,20 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - Supuestos: «Sin precio» reemplaza a «sin tarifa»; el aviso al guardar una tarifa lista todo lo que queda sin precio en el grupo; «Poner precio» la construye Reservas con su texto de «quién puede pactar»; el tope de 5.000 lo trata Tarifas.
   - Regla para Reservas: «No se enciende para un cliente real hasta que un recepcionista sin permisos de gerente complete un check-out entero: cuenta de la estadía, consumos a la habitación, cobro del alojamiento y salida. También tiene que estar "Poner precio". Usuario 0 repite la prueba al final.»
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
+
+## A-68. IVA de la factura de compra, corregir el costo y cuenta previa de mesas
+
+- Fecha: 24/12/2026
+- Fecha en hora de Argentina.
+- Cita: «PARTE 2: 1 A pero no ahora, 2 sí con cambios en d, e y f.» (el punto 2, textos de rechazo de «Devolver» un ingreso, lo asienta Caja; acá van los puntos 1 y 3 y el B6 de la hoja 4).
+- Condiciones y textos, tal como se transmitieron:
+  - IVA de la factura de compra: «1. A, como requisito antes de que un cliente real cargue facturas de compra. No construir nada ahora. Condiciones para cuando se haga:» «Se guarda siempre el IVA impreso, y la deuda es el total del papel.» «Si el impreso se aparta del calculado más que la tolerancia, avisa y pide motivo, para atajar errores de tipeo. No deja sin salida.» «El reparto entre sucursales sigue la regla del mayor resto.» «Mientras tanto, solo el camino 1. Nunca retocar el neto ni cargar IVA como "Otro tributo".»
+  - Corregir el costo: «3. De acuerdo. Confirma que "Corregir el costo" sigue siendo requisito antes del primer cliente real.»
+  - Cuenta previa de mesas (B6 de la hoja 4): «B6 A» y «HDN tiene platos cargados».
+  - Consulta pendiente al contador, anotada por el orquestador: art. 12 de la ley de IVA (crédito limitado al neto por alícuota): si el IVA impreso es mayor, ¿el excedente se registra como IVA no computable?; ¿y si es menor?
+- Respuesta del dueño a la consulta del IVA impreso: **respuesta provisoria, sujeta al contador. No construir todavía.** Literal:
+
+  > 1. Impreso mayor que el calculado: Se guardan tres importes: IVA impreso, crédito computable (tope: neto por alícuota) y excedente no computable. En el ejemplo: 21.002,50 / 21.000,00 / 2,50. El excedente es costo o gasto, nunca "Otro tributo". La deuda es el total del papel. Libro IVA: "Impuesto Liquidado" = IVA impreso. "Crédito Fiscal Computable" queda abierto: la especificación de ARCA exige que sea idéntico al impreso si no hay prorrateo, y el art. 12 pone un tope. Lo define el contador. 2. Impreso menor: se computa solo lo impreso, nunca el calculado. 3. Tolerancia, criterio interno: por alícuota, $1 o 0,01 % del IVA calculado, lo que sea mayor. Es configurable. Dentro de ella no se pide motivo, pero se guarda igual el impreso. Fuera de ella, avisa "Revisá el neto, la alícuota y el IVA" y deja seguir con motivo. 4. Sucursales: neto, IVA computable y no computable se reparten con el mismo porcentaje y la regla del mayor resto. La suma da exactamente el papel. En el Libro IVA la factura figura una sola vez.
+
+- Notas del orquestador: SUPUESTO vigente (el dueño indicó que su respuesta alcanza: es un sistema de gestión, no contable): el sistema guarda los tres importes (impreso, computable con tope neto por alícuota y excedente no computable) y el Libro IVA usa el computable; si el contador pide otra regla, se cambia sin tocar los datos guardados. El texto «Revisá el neto, la alícuota y el IVA» NO está aprobado para usar: es un texto propuesto sin usar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió. No es un «mergeá» ni autoriza migrar.
