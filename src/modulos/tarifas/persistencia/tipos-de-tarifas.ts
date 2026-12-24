@@ -156,8 +156,12 @@ export interface RepositorioDeTarifas {
     reglas: readonly Omit<AltaDeRegla, "id">[],
   ): Promise<readonly string[]>;
   tarifaPorId(empresa: EmpresaId, id: string): Promise<Tarifa | null>;
-  /** La tarifa tomada `FOR UPDATE`: toda escritura sobre ella o sus partes se serializa acá. */
-  bloquearTarifa(empresa: EmpresaId, id: string): Promise<Tarifa | null>;
+  /**
+   * La tarifa tomada `FOR NO KEY UPDATE`: toda escritura sobre ella o sus partes se serializa acá. No es `FOR UPDATE` porque ese también frena a quien solo la referencia (un renglón pactado
+   * por recepción), y un guardado grande dura minutos.
+   * `EN_GUARDADO`: otra escritura la tiene tomada y se agotó la espera; la transacción quedó abortada y solo admite revertirse.
+   */
+  bloquearTarifa(empresa: EmpresaId, id: string): Promise<Tarifa | null | "EN_GUARDADO">;
   /** `null` si la versión no es la esperada. */
   cambiarTarifa(
     empresa: EmpresaId,

@@ -119,8 +119,17 @@ export function crearRepositorioDeTarifas(db: Kysely<TarifasDb>): RepositorioDeT
     },
     async bloquearTarifa(empresa, id) {
       if (!ES_UUID.test(id)) return null;
-      const fila = await tarifas(empresa).where("id", "=", id).forUpdate().executeTakeFirst();
-      return fila === undefined ? null : aTarifa(fila);
+      try {
+        const fila = await tarifas(empresa)
+          .where("id", "=", id)
+          .forNoKeyUpdate()
+          .executeTakeFirst();
+        return fila === undefined ? null : aTarifa(fila);
+      } catch (error) {
+        // Solo la espera agotada DE ESTA tarifa (55P03): quien la tiene es otro guardado de ella. Todo lo demás se propaga.
+        if ((error as { code?: unknown }).code === "55P03") return "EN_GUARDADO";
+        throw error;
+      }
     },
     async cambiarTarifa(empresa, id, versionEsperada, cambio) {
       const fila = await db
