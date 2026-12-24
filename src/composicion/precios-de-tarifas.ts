@@ -17,7 +17,11 @@ import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
  */
 export type LecturasParaLaGrilla = Pick<
   ConsultasDeReservas,
-  "listarTiposDeHabitacion" | "listarHabitaciones" | "listarArmados" | "armadosDeLasHabitaciones"
+  | "listarTiposDeHabitacion"
+  | "listarHabitaciones"
+  | "listarArmados"
+  | "armadosDeLasHabitaciones"
+  | "listarTiposDeEmpresa"
 >;
 
 export type TiposDeLaGrilla = Readonly<{
@@ -25,6 +29,8 @@ export type TiposDeLaGrilla = Readonly<{
   /** El nombre de cada armado y de cada tipo, por id: también los desactivados, que una regla puede nombrar. */
   armados: ReadonlyMap<string, string>;
   nombresDeTipos: ReadonlyMap<string, string>;
+  /** El tipo de la empresa de cada tipo de la sucursal (`null` sin asignar). */
+  tipoDeEmpresaDe: ReadonlyMap<string, string | null>;
 }>;
 
 export type CasillaParaLaPantalla = CasillaDePrecio &
@@ -57,6 +63,7 @@ export async function tiposParaLaGrilla(
   return ok({
     armados: nombres,
     nombresDeTipos: new Map(tipos.valor.map((t) => [t.tipo.id, t.tipo.nombre])),
+    tipoDeEmpresaDe: new Map(tipos.valor.map((t) => [t.tipo.id, t.tipo.tipoDeEmpresaId])),
     tipos: tipos.valor.flatMap((t) => {
       if (!t.tipo.activa) return [];
       // La que rige y la ya cargada para más adelante: los precios se cargan antes de que haga falta. Sin ninguna, el tipo todavía no se puede vender.

@@ -66,6 +66,7 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "ajustarPrecio"
     | "quitarRenglones"
     | "copiarPrecioPactado"
+    | "pactarPrecio"
   >;
   consultas: () => Pick<
     ConsultasDeReservas,

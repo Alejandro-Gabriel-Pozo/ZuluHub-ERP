@@ -1185,6 +1185,94 @@
     },
     "marcadores": ["tipos"]
   },
+  "reservas.tarifas.sucursales_vinculadas": {
+    "porDefecto": "Sucursales vinculadas",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.vincular_sucursales": {
+    "porDefecto": "Vincular sucursales",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.vincular": {
+    "porDefecto": "Vincular",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.desvincular": {
+    "porDefecto": "Desvincular",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.queda_como_esta": {
+    "porDefecto": "Queda como está y se edita por separado.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.compartida": {
+    "porDefecto": "Compartida",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.tarifas.se_aplica": {
+    "porDefecto": "Se aplica a {n} sucursales.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["n"]
+  },
+  "reservas.tarifas.faltan_precios_de": {
+    "porDefecto": "Faltan precios: {sucursal}: {tipos}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["sucursal", "tipos"]
+  },
+  "reservas.tarifas.asigna_tipo": {
+    "porDefecto": "Asigná un tipo de la empresa a: {tipos}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["tipos"]
+  },
+  "reservas.tarifas.ya_tiene": {
+    "porDefecto": "{sucursal} ya tiene una tarifa con ese nombre.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    },
+    "marcadores": ["sucursal"]
+  },
+  "reservas.error.demasiadas_sucursales": {
+    "porDefecto": "Se pueden vincular hasta 10 sucursales.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-077"
+    }
+  },
+  "reservas.error.demasiados_precios": {
+    "porDefecto": "Son demasiados precios para guardar de una vez. Cargalos en partes.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-087"
+    }
+  },
   "reservas.tarifas.feriados": {
     "porDefecto": "Feriados",
     "usos": ["DE_FICHA"],

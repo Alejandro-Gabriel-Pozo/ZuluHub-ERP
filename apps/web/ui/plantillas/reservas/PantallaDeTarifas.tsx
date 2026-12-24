@@ -59,6 +59,7 @@ export function PantallaDeTarifas({
             <div className={estilos["cabecera"]}>
               <a href={fila.href}>{fila.nombre}</a>
               {fila.pausada === null ? null : <span>{fila.pausada}</span>}
+              {fila.compartida === null ? null : <span>{fila.compartida}</span>}
             </div>
             <p className={estilos["detalle"]}>{fila.detalle}</p>
           </li>

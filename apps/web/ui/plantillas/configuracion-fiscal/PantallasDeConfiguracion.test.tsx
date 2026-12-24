@@ -211,3 +211,12 @@ describe("las filas y el teclado", () => {
     expect(document.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1);
   });
 });
+
+describe("puntos de venta: un solo botón lleno", () => {
+  it("es «Nuevo punto de venta»; «Traer desde ARCA» es secundario", async () => {
+    await render(puntos());
+    expect(
+      [...document.querySelectorAll('[data-variante="primaria"]')].map((e) => e.textContent),
+    ).toEqual(["Nuevo punto de venta"]);
+  });
+});

@@ -3,6 +3,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import {
   leerElPedidoDeAjustarElPrecio,
   leerElPedidoDeCopiarElPrecio,
+  leerElPedidoDeDarLaCortesia,
   leerElPedidoDeQuitarElPrecio,
 } from "./entradas-del-precio";
 import { accionDeReservas, traducirErrorAlModificarLaEstadia } from "./errores-de-reservas";
@@ -80,5 +81,37 @@ export function copiarElPrecio(
 ): Promise<Respuesta<Hecho>> {
   return sobreLaEstadia(d, contexto, sucursalId, crudo, leerElPedidoDeCopiarElPrecio, (p) =>
     d.casosDeUso().copiarPrecioPactado(contexto, p),
+  );
+}
+
+/**
+ * Regala UNA noche, con motivo (`estadias.dar_cortesia`). Si la noche tiene precio, sus conceptos pasan a cero; si no lo tiene, se pacta en cero solo esa noche. En los dos casos queda la misma
+ * constancia: quién, cuándo y por qué.
+ */
+export function darLaCortesia(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Hecho>> {
+  return sobreLaEstadia(d, contexto, sucursalId, crudo, leerElPedidoDeDarLaCortesia, (p) =>
+    p.renglonIds.length === 0
+      ? d.casosDeUso().pactarPrecio(contexto, {
+          id: p.id,
+          estadiaId: p.estadiaId,
+          noche: p.noche,
+          total: "0",
+          motivoDeCortesia: p.motivo,
+        })
+      : d.casosDeUso().ajustarPrecio(contexto, {
+          id: p.id,
+          estadiaId: p.estadiaId,
+          cambios: p.renglonIds.map((renglonId) => ({
+            renglonId,
+            importe: "0",
+            motivoDeCortesia: p.motivo,
+          })),
+          motivo: p.motivo,
+        }),
   );
 }

@@ -68,12 +68,14 @@ export type NocheDeLaTarjeta = Readonly<{
   editar: boolean;
   quitar: boolean;
   copiar: boolean;
+  cortesia: boolean;
 }>;
 
 export type TextosDelPrecio = Readonly<{
   editar: string;
   quitar: string;
   copiar: string;
+  cortesia: string;
   importe: string;
   motivo: string;
   guardar: string;

@@ -72,6 +72,8 @@ export type HabitacionDeLaReserva = Readonly<{
     noches: readonly Readonly<{
       noche: string;
       total: string | null;
+      /** La noche no tiene precio o cobra algo: se puede regalar. */
+      regalable: boolean;
       /** Los conceptos de la noche; `producto` es `null` si no se pudo nombrar. El id hace de versión al cambiarlo. */
       conceptos: readonly Readonly<{ id: string; producto: string | null; importe: string }>[];
     }>[];
