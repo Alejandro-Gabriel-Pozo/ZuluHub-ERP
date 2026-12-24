@@ -170,6 +170,50 @@ describe("armarAsiento", () => {
   });
 });
 
+describe("los bordes de armarAsiento", () => {
+  const tipoDe = (largo: number) => `compras.${"a".repeat(largo - "compras.".length)}`;
+
+  it("el tipo de origen y el de referencia son `modulo.hecho` entero: sin nada antes ni después, y hasta 80 caracteres", () => {
+    for (const tipo of ["1compras.factura", "compras.factura1", tipoDe(81)]) {
+      expect(error({ origen: { tipo, id: U(2) } })).toBe("ORIGEN_INVALIDO");
+      expect(error({ referencia: { tipo, id: U(5) } })).toBe("REFERENCIA_INVALIDA");
+    }
+    expect(error({ origen: { tipo: tipoDe(80), id: U(2) } })).toBeNull();
+    expect(error({ referencia: { tipo: tipoDe(80), id: U(5) } })).toBeNull();
+  });
+
+  it("la referencia válida queda en el pedido; sin referencia, las dos vacías", () => {
+    const con = armarAsiento(base({ referencia: { tipo: "compras.pago", id: U(5) } }));
+    expect(con.ok && [con.valor.referenciaTipo, con.valor.referenciaId]).toEqual([
+      "compras.pago",
+      U(5),
+    ]);
+    const sin = armarAsiento(base());
+    expect(sin.ok && [sin.valor.referenciaTipo, sin.valor.referenciaId]).toEqual([null, null]);
+  });
+
+  it("otra moneda es MONEDA_NO_ADMITIDA y un detalle fuera de la lista, DETALLE_INVALIDO", () => {
+    const enDolares = { ...imp("100.00"), moneda: "USD" as typeof ARS };
+    expect(error({ importe: enDolares })).toBe("MONEDA_NO_ADMITIDA");
+    expect(detalleDesdeTexto("con <etiqueta>")).toEqual({ ok: false, error: "DETALLE_INVALIDO" });
+  });
+
+  it("las huellas guardadas no cambian: si cambiaran, un reintento de algo ya escrito dejaría de reconocerse", () => {
+    const r = armarAsiento(base());
+    expect(r.ok && r.valor.huella).toBe(
+      "56968ae7aeddf1f7eb403317b5af70cab5555a8e23e1ac70ef2e6408ef0b2098",
+    );
+    expect(
+      huellaDeImputacion(U(9), "A_PAGAR", [
+        { saldanteId: U(1), saldadoId: U(2), importe: imp("10.00") },
+      ]),
+    ).toBe("12c7085041f52ef44b82a63110b265950365edf063683f9415f1421e3ab64ebd");
+    expect(huellaDeAnulacion(U(1), "Anulo")).toBe(
+      "484d62b71e28b7cfa21d306d7055f38ab5ec0051c53a35c242835c817ecb0752",
+    );
+  });
+});
+
 describe("las huellas de la imputación y de la anulación", () => {
   const renglones = [
     { saldanteId: U(1), saldadoId: U(2), importe: imp("10.00") },

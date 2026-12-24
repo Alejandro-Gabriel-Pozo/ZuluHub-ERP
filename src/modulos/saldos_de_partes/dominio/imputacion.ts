@@ -21,12 +21,16 @@ export type ErrorDeReparto = "IMPORTE_SUPERA_LO_ADEUDADO" | "IMPORTE_INVALIDO";
 
 function comparar(a: CargoAbierto, b: CargoAbierto): number {
   if (a.venceEl !== b.venceEl) {
+    // Stryker disable next-line ConditionalExpression: `null < texto` es falso, así que la comparación de abajo también devuelve 1.
     if (a.venceEl === null) return 1;
     if (b.venceEl === null) return -1;
+    // Stryker disable next-line EqualityOperator: los iguales no llegan acá.
     return a.venceEl < b.venceEl ? -1 : 1;
   }
   const dias = a.registradoEn.getTime() - b.registradoEn.getTime();
+  // Stryker disable next-line EqualityOperator: el cero no llega acá.
   if (dias !== 0) return dias < 0 ? -1 : 1;
+  // Stryker disable next-line EqualityOperator,ConditionalExpression: `sort` solo mira si es negativo y los ids no se repiten; que salga -1 cuando corresponde lo fija la prueba «por id».
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
@@ -41,6 +45,7 @@ export function repartirLoMasAntiguo(
     if (falta.unidades === 0n) break;
     if (cargo.pendiente.moneda !== importe.moneda) return err("IMPORTE_INVALIDO");
     if (cargo.pendiente.unidades <= 0n) continue;
+    // Stryker disable next-line EqualityOperator: si son iguales, los dos importes valen lo mismo.
     const toma = cargo.pendiente.unidades < falta.unidades ? cargo.pendiente : falta;
     reparto.push({ cargoId: cargo.id, importe: toma });
     falta = restar(falta, toma);

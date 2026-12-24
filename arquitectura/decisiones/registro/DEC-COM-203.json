@@ -3,8 +3,8 @@
   "fecha": "2026-12-18",
   "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "El empleado ve y descarga todos los adjuntos de las facturas que ya ve; solo lectura y descarga, sin subir ni borrar",
   "que_cambia": "Incluye la factura anulada y el comprobante de transferencia que está adjunto a la factura. No incluye pagos a cuenta sueltos ni facturas que el empleado no ve en su pantalla: ahí recibe el mismo error que ante algo que no existe. Sin almacén configurado, el genérico",
-  "donde": "Dueño 18/12/2026 (vía Padre), a si el empleado ve todos los adjuntos de sus facturas, solo descarga: «si estoy de acuerdo»; guarda-de-adjuntos.ts y adjuntos-de-factura-web.ts"
+  "donde": "Corregida por DEC-COM-242 (dueño, 24/12/2026): el Empleado sí sube y anula; lo de ver y descargar sigue. Dueño 18/12/2026 (vía Padre), a si el empleado ve todos los adjuntos de sus facturas, solo descarga: «si estoy de acuerdo»; guarda-de-adjuntos.ts y adjuntos-de-factura-web.ts"
 }
