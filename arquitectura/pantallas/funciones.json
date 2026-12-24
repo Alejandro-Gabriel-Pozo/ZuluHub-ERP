@@ -2394,16 +2394,12 @@
       "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.vincularTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
-      "tramo": "B3",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.desvincularTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Tarifa compartida (B2): sin pantalla hasta que la propagacion de cambios (B3) este mergeada.",
-      "tramo": "B3",
-      "vence": "2027-02-28"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cargarFeriado": {
       "estado": "CON_PANTALLA",

@@ -14,12 +14,14 @@ import {
   agregarReglaAccion,
   agregarTemporadaAccion,
   darDeBajaTemporadaAccion,
+  desvincularAccion,
   editarTarifaAccion,
   guardarPreciosAccion,
   pausarTarifaAccion,
   quitarConceptoAccion,
   quitarReglaAccion,
   reactivarTarifaAccion,
+  vincularAccion,
 } from "../../../../acciones-de-tarifas";
 
 // `/reservas/tarifas/tarifa?id=<tarifa>` (maqueta aprobada: DEC-RES-077). De la dirección solo viene el id: uno mal escrito, inexistente o de otra sucursal u otra empresa sale como el genérico,
@@ -45,6 +47,11 @@ export default async function PaginaDeLaTarifa({
       <PantallaDeLaTarifa
         tarifa={tarifa}
         nuevaClave={nuevaClaveDeReservas}
+        accionesDeVinculos={{
+          vincular: (clave) => vincularAccion.bind(null, clave, tarifa.id, tarifa.version),
+          desvincular: (miembroId, versionDelMiembro) =>
+            desvincularAccion.bind(null, tarifa.id, miembroId, versionDelMiembro),
+        }}
         acciones={{
           editar: editarTarifaAccion.bind(null, tarifa.id, tarifa.version),
           agregarConcepto: (clave) =>
