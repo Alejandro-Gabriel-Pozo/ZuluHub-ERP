@@ -372,6 +372,24 @@ describe("pantalla «Salida de dinero»", () => {
     expect(anular).toHaveBeenCalledTimes(1);
   });
 
+  it("la hoja «Anular» toma el foco en «Motivo»; al cancelar vuelve a «Anular» y al anular queda en la tarjeta: nunca cae al principio", async () => {
+    await render(pantalla(armar().acciones));
+    await cargar();
+    tocar(page.getByRole("button", { name: "Registrar salida" }));
+    await expect.element(page.getByText("Salida registrada")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Anular" }));
+    await expect.element(page.getByLabelText("Motivo")).toHaveFocus();
+    await userEvent.click(page.getByRole("button", { name: "Cancelar" }));
+    await expect.element(page.getByRole("button", { name: "Anular" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.fill(page.getByLabelText("Motivo"), "Error de carga");
+    await userEvent.click(page.getByRole("button", { name: "Anular" }));
+    await expect.element(page.getByText("Anulado")).toBeVisible();
+    await vi.waitFor(() => {
+      expect(document.activeElement?.textContent).toContain("Salida registrada");
+    });
+  });
+
   it("«Registrar salida» en el resultado vuelve al formulario vacío y la nueva salida lleva otra clave", async () => {
     const { registrar, acciones } = armar();
     await render(pantalla(acciones));

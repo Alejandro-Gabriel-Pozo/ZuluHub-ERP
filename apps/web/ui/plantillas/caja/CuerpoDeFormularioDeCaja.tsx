@@ -1,4 +1,4 @@
-import { useRef, type ReactNode, type SyntheticEvent } from "react";
+import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { AvisoDeCambiosSinGuardar } from "../../patrones/AvisoDeCambiosSinGuardar.cliente";
@@ -27,6 +27,8 @@ export type PropsDeCuerpoDeFormularioDeCaja = Readonly<{
   motivoQueNoPuede: string | undefined;
   /** Hay datos escritos sin guardar: salir de la pantalla avisa (`AvisoDeCambiosSinGuardar`). Sin decirlo, no avisa. */
   conCambiosSinGuardar?: boolean;
+  /** La hoja que reemplaza a un botón toma el foco en su primer campo al abrirse. */
+  enfocarAlAbrir?: boolean;
 }>;
 
 /**
@@ -48,8 +50,12 @@ export function CuerpoDeFormularioDeCaja({
   rechazo,
   motivoQueNoPuede,
   conCambiosSinGuardar = false,
+  enfocarAlAbrir = false,
 }: PropsDeCuerpoDeFormularioDeCaja) {
   const formulario = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (enfocarAlAbrir) formulario.current?.querySelector<HTMLElement>("input")?.focus();
+  }, [enfocarAlAbrir]);
   function enviar(evento: SyntheticEvent): void {
     evento.preventDefault();
     if (!puedeEnviar) return;

@@ -263,6 +263,35 @@ describe("pantalla «Ingreso de dinero»", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it.each(["recién registrado", "de la lista"])(
+    "la hoja «Anular» (%s) toma el foco en «Motivo»; al cancelar vuelve a «Anular» y al anular queda en la tarjeta",
+    async (cual) => {
+      const a = armar();
+      const deLaLista = cual === "de la lista";
+      await render(pantalla(a.acciones, deLaLista ? [{ ...CAJA, ingresos: [listado()] }] : [CAJA]));
+      if (!deLaLista) {
+        await cargar();
+        tocar(boton("Registrar ingreso"));
+        await expect.element(page.getByText("Ingreso registrado")).toBeVisible();
+      }
+      await boton("Anular").click();
+      await expect.element(page.getByLabelText("Motivo").last()).toHaveFocus();
+      // En la lista hay además el «Cancelar» del formulario: el de la hoja es el último.
+      await page.getByRole("button", { name: "Cancelar", exact: true }).last().click();
+      await expect.element(boton("Anular")).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      await userEvent.fill(page.getByLabelText("Motivo").last(), "Era de otro día");
+      await boton("Anular").click();
+      await vi.waitFor(() => {
+        expect(a.anular).toHaveBeenCalledTimes(1);
+        expect(document.activeElement?.textContent).toContain(
+          deLaLista ? "Anular" : "Ingreso registrado",
+        );
+        expect(document.activeElement).not.toBe(document.body);
+      });
+    },
+  );
+
   it("desde la lista: «Anular» pide motivo, un doble toque es una anulación de ESE ingreso y vuelve a leer la pantalla", async () => {
     const a = armar();
     await render(pantalla(a.acciones, [{ ...CAJA, ingresos: [listado()] }] as never));

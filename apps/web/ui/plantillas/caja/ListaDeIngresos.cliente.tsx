@@ -17,6 +17,7 @@ import {
 } from "./modelo-de-ingreso-de-dinero";
 import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import estilos from "./PantallaDeCaja.module.css";
+import { useFocoAlCerrarLaHoja } from "./useFocoAlCerrarLaHoja";
 
 /**
  * Los ingresos de la sesión abierta, cada uno con «Devolver» y «Anular» (el anulado queda visible, marcado, sin ninguno de los dos), y lo devuelto cuando hubo. Quién puede y si todavía se puede lo decide
@@ -46,6 +47,7 @@ export function ListaDeIngresos({
     hoja: "anular" | "devolver";
   }> | null>(null);
   const permisoDeDevolver = usePermisoDeDevolver();
+  const foco = useFocoAlCerrarLaHoja();
   const idPropio = useId();
   const idDelMotivo = motivoYaEscritoEn ?? idPropio;
   if (ingresos.length === 0) return null;
@@ -62,7 +64,12 @@ export function ListaDeIngresos({
   return (
     <ul className={estilos["lista"]} aria-label={texto({}, "caja.ingreso.titulo")}>
       {ingresos.map((ingreso) => (
-        <li key={ingreso.id} className={estilos["tarjeta"]}>
+        <li
+          key={ingreso.id}
+          ref={foco.tarjeta(ingreso.id)}
+          tabIndex={-1}
+          className={estilos["tarjeta"]}
+        >
           <div className={estilos["renglon"]}>
             <span className={estilos["suave"]}>{mediosDelIngresoListado(ingreso)}</span>
             <span className={estilos["importe"]}>{formatearImporte(ingreso.importe.monto)}</span>
@@ -109,8 +116,14 @@ export function ListaDeIngresos({
             <HojaDeAnularElIngreso
               movimientoDeDineroId={ingreso.id}
               anular={anular}
-              alAnular={hecho}
-              alCancelar={cerrar}
+              alAnular={() => {
+                foco.alAnular(ingreso.id);
+                hecho();
+              }}
+              alCancelar={() => {
+                foco.alCancelar(ingreso.id);
+                cerrar();
+              }}
             />
           ) : (
             <HojaDeDevolverElIngreso
