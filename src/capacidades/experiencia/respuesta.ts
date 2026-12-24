@@ -131,12 +131,10 @@ const AVISOS_DE_CLIENTES = Object.fromEntries(
 const AVISOS_DE_USUARIOS = Object.fromEntries(
   Object.entries(CLAVES_DE_ERRORES_DE_USUARIOS).map(([codigo, clave]) => [codigo, aviso(clave)]),
 ) as Readonly<Record<CodigoDeUsuarios, DefinicionDeCodigo>>;
-
 /** Los códigos de compras N1 y N2 (`respuesta-de-compras.ts`): cada uno es un aviso con su texto `compras.error.*`. */
 const AVISOS_DE_COMPRAS = Object.fromEntries(
   Object.entries(CLAVES_DE_ERRORES_DE_COMPRAS).map(([codigo, clave]) => [codigo, aviso(clave)]),
 ) as Readonly<Record<CodigoDeCompras, DefinicionDeCodigo>>;
-
 /** Los códigos de la ficha de datos de un producto (`respuesta-de-catalogo.ts`): cada uno es un aviso con su texto (`catalogo.error.*`, salvo el del precio vigente, `catalogo.precio.vigente_ahora`). */
 const AVISOS_DE_CATALOGO = Object.fromEntries(
   Object.entries(CLAVES_DE_ERRORES_DE_CATALOGO).map(([codigo, clave]) => [codigo, aviso(clave)]),
@@ -194,8 +192,7 @@ export const CODIGOS_PUBLICOS: Readonly<Record<CodigoPublico, DefinicionDeCodigo
   ...AVISOS_DE_USUARIOS,
   ...avisosDe(CLAVES_DE_ERRORES_DE_SALON), // la pantalla «Mesas» (`respuesta-de-salon.ts`)
   ...avisosDe(CLAVES_DE_ERRORES_DE_RESERVAS), // las pantallas de Reservas (`respuesta-de-reservas.ts`)
-  // El almacén de archivos falta o falla: un solo texto para todo lo que adjunta (DEC-PAN-145).
-  ADJUNTOS_NO_DISPONIBLES: aviso("error.adjuntos_no_disponibles"),
+  ADJUNTOS_NO_DISPONIBLES: aviso("error.adjuntos_no_disponibles"), // DEC-PAN-145
   ...avisosDe(CLAVES_DE_ERRORES_DE_VENTAS), // ventas (`respuesta-de-ventas.ts`)
   ...AVISOS_DE_STOCK,
   ...AVISOS_DE_RECETAS,
