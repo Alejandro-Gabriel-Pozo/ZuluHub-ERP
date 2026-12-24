@@ -28,9 +28,12 @@ export const TEXTOS_DE_LA_RESERVA = {
   "reservas.reserva.poner_precio": delDueño("Poner precio"),
   "reservas.reserva.precio_a_mano": delDueño("A mano"),
   "reservas.reserva.total_parcial": delDueño("Total parcial"),
-  "reservas.reserva.falta_tarifa": conPermiso(
-    "No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «{permiso}» que la cargue.",
-  ),
+  "reservas.reserva.falta_tarifa": {
+    ...conPermiso(
+      "No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «{permiso}» que la cargue.",
+    ),
+    largoMaximo: 120,
+  },
   "reservas.reserva.tambien_a_mano": delDueño("También podés escribir el precio a mano."),
   "reservas.reserva.total_sin_precio": delDueño("Total de las noches sin precio"),
   "reservas.reserva.cero_es_cortesia": delDueño(

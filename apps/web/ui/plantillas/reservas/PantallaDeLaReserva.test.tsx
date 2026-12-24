@@ -632,6 +632,7 @@ describe("PantallaDeLaReserva", () => {
           reserva={armarLaReserva(dos, { copiarPrecio: true })}
           acciones={{}}
           poner={{ e1: accion, e2: accion }}
+          repartos={{ e1: verElReparto, e2: verElReparto }}
         />,
       );
       for (const n of ["101", "102"]) {

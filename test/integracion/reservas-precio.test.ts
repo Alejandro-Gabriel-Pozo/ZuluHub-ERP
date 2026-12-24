@@ -1513,6 +1513,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         total: "0.00",
         motivoDeCortesia: "x",
         noche: null,
+        visto: null,
       };
       expect(accionDelPrecio(cero)).toBe("estadias.dar_cortesia");
       expect(accionDelPrecio({ ...cero, total: "0.01" })).toBe("estadias.ajustar_precio");
