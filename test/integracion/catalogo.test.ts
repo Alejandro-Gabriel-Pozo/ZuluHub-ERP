@@ -280,6 +280,7 @@ const TABLAS_DE_NEGOCIO = [
   "vinculo_de_cobro_de_venta_cargada", // 0157
   "comprobante_cargado_a_cuenta", // 0242
   "ticket_de_comprobante_cargado", // 0242
+  "cuenta_cerrada_sin_consumo", // 0249
   "lote_de_importacion", // 0166
   "categoria_de_recurso", // 0168
   "capacidad_de_categoria", // 0168
@@ -732,6 +733,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "vinculo_de_cobro_de_venta_cargada:SELECT", // 0157
           "comprobante_cargado_a_cuenta:SELECT", // 0242
           "ticket_de_comprobante_cargado:SELECT", // 0242
+          "cuenta_cerrada_sin_consumo:SELECT", // 0249
           "vinculo_de_diferencia:SELECT",
           "cobertura_de_documento:SELECT",
           "devolucion_a_proveedor:SELECT",
@@ -3001,6 +3003,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "importe_cubierto",
             "vinculado_por",
           ].map((c) => `vinculo_de_cobro_de_venta_cargada.${c}`),
+          // 0249: el registro de una cuenta cerrada sin consumo (la jornada la pone la base).
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "cuenta_id",
+            "moneda",
+            "importe",
+            "motivo",
+            "cerrada_por",
+            "cerrada_en",
+          ].map((c) => `cuenta_cerrada_sin_consumo.${c}`),
           // 0242: el cargo en cuenta corriente de un comprobante cargado
           ...[
             "empresa_id",

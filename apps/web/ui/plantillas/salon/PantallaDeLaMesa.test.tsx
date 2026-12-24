@@ -14,6 +14,7 @@ import type { ProductoDeLaVenta } from "../venta/modelo-de-venta-rapida";
 import { textosDeLaVenta } from "../venta/modelo-de-venta-rapida";
 import { PantallaDeLaMesa, type PropsDePantallaDeLaMesa } from "./PantallaDeLaMesa.cliente";
 import { textosDeDividir } from "./textos-de-dividir";
+import type { CierreHecho } from "./useCerrarSinConsumo.cliente";
 import { armarLaCapacidadDeLaMesa, type CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 import {
   armarLaMesa,
@@ -152,6 +153,9 @@ const accionesFalsas = () => ({
   cambiarDeMesa: accionFalsa(),
   unir: accionFalsa(),
   dividir: accionFalsa(),
+  cerrarSinConsumo: vi.fn<(pedido: unknown) => Promise<Respuesta<CierreHecho>>>(() =>
+    Promise.resolve({ ok: true, dato: { avisos: [], yaExistia: false } }),
+  ),
   enviar: vi.fn<(pedido: unknown) => Promise<Respuesta<Envio>>>(() =>
     Promise.resolve(envioHecho()),
   ),
@@ -209,6 +213,7 @@ const pantalla = (
       cobrar: true,
       unir: true,
       dividir: true,
+      cerrarSinConsumo: false,
     }}
     rutaDeImpresoras={null}
     mesasParaUnir={null}
@@ -1000,6 +1005,7 @@ describe("PantallaDeLaMesa", () => {
             cobrar: false,
             unir: false,
             dividir: false,
+            cerrarSinConsumo: false,
           },
         }),
       );
@@ -1033,6 +1039,7 @@ describe("PantallaDeLaMesa", () => {
         cobrar: false,
         unir: false,
         dividir: false,
+        cerrarSinConsumo: false,
       },
     };
 
@@ -1105,6 +1112,7 @@ describe("PantallaDeLaMesa", () => {
             cobrar: false,
             unir: false,
             dividir: false,
+            cerrarSinConsumo: false,
           },
         }),
       );

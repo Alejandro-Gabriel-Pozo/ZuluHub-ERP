@@ -218,6 +218,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "salon.cambiar_mesa"
       | "salon.unir"
       | "salon.dividir"
+      | "salon.cerrar_sin_consumo"
       | "tickets.cobrar"
       | "tickets.corregir"
       | "cuenta_corriente.ver"

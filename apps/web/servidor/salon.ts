@@ -16,6 +16,10 @@ import {
   type MapaParaLaPantalla,
 } from "../../../src/composicion/cuenta-de-mesa-web";
 import {
+  cerrarLaCuentaSinConsumo,
+  type DependenciasDeSinConsumoWeb,
+} from "../../../src/composicion/sin-consumo-web";
+import {
   dividirLaCuenta,
   type DependenciasDeDividirCuentaWeb,
 } from "../../../src/composicion/dividir-cuenta-web";
@@ -72,6 +76,11 @@ const dependencias: DependenciasDeMesasWeb = {
 const dependenciasDeLaCuenta: DependenciasDeCuentaDeMesaWeb = {
   casosDeUso: web.casosDeUsoDeSalon,
   consultas: web.consultasDeSalon,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+const dependenciasDeSinConsumo: DependenciasDeSinConsumoWeb = {
+  casosDeUso: web.casosDeUsoDeSalon,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -256,6 +265,12 @@ export const agregarPromocionAlPedidoDeLaMesaDelSalon = (crudo: unknown) =>
 export const liberarLaMesaDelSalon = (crudo: unknown) =>
   enLaSucursal((contexto, sucursal) =>
     liberarLaMesa(dependenciasDeLaCuenta, contexto, sucursal, crudo),
+  );
+
+/** «Cerrar cuenta sin consumo» (`{ cuentaId, motivo, lineasVistas }`). */
+export const cerrarSinConsumoLaCuentaDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) =>
+    cerrarLaCuentaSinConsumo(dependenciasDeSinConsumo, contexto, sucursal, crudo),
   );
 
 /** «Cambiar de mesa» (`{ cuentaId, mesaDestinoId }`). */
