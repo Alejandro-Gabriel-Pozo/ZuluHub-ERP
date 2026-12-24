@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DESFASE_DE_ARGENTINA_EN_MS,
   diaCivilEnArgentina,
+  inicioDelDiaEnArgentina,
   instanteIsoEnArgentina,
 } from "./instante-en-argentina";
 
@@ -34,5 +35,22 @@ describe("diaCivilEnArgentina", () => {
 
   it("el desfase es de tres horas", () => {
     expect(DESFASE_DE_ARGENTINA_EN_MS).toBe(10_800_000);
+  });
+});
+
+describe("inicioDelDiaEnArgentina", () => {
+  it("las 00:00 de Argentina son las 03:00 UTC del mismo día, también en el cambio de año", () => {
+    expect(inicioDelDiaEnArgentina("2027-01-01").toISOString()).toBe("2027-01-01T03:00:00.000Z");
+  });
+
+  it("las 23:30 de Argentina del día anterior quedan antes del comienzo", () => {
+    expect(new Date("2026-12-31T23:30:00-03:00") < inicioDelDiaEnArgentina("2027-01-01")).toBe(
+      true,
+    );
+    expect(diaCivilEnArgentina(inicioDelDiaEnArgentina("2027-01-01"))).toBe("2027-01-01");
+  });
+
+  it("una fecha que no lo es da un instante inválido", () => {
+    expect(Number.isNaN(inicioDelDiaEnArgentina("ayer").getTime())).toBe(true);
   });
 });

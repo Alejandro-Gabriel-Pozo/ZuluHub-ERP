@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-141",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Aviso de datos sin guardar: «Hay cambios sin guardar», «Si salís ahora se pierde lo que escribiste.», «Seguir editando», «Salir sin guardar». En Safari de iPhone y iPad no hay aviso.",
+  "que_cambia": "Fija los textos y el límite del aviso de DEC-PAN-139; no se conserva borrador. «Hay cambios sin guardar» ya existía. Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 10 (vía Padre), punto 4 («4 A (textos) y A (iPhone)»); la descripción de la opción, según el orquestador. Acta A-72."
+}
