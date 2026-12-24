@@ -481,7 +481,7 @@ describe("sin permiso para devolver (DEC-PAN-138)", () => {
   );
 
   it("a 390 px el pie fijo no tapa el final de la ficha", async () => {
-    await page.viewport(390, 844);
+    await page.viewport(390, 560);
     const { elemento } = armar(HOJA);
     await render(
       <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>

@@ -87,5 +87,5 @@
 
 /* Con «Devolver» el pie fijo apila tres botones (imprimir, devolver, anular): lugar de más para que el último renglón de la ficha no quede debajo de él. */
 .reservaDelPie {
-  padding-bottom: calc(3 * (var(--objetivo-minimo) + var(--espacio-3)));
+  padding-bottom: calc(3 * (var(--objetivo-minimo) + var(--espacio-3)) + var(--espacio-4));
 }
