@@ -83,6 +83,17 @@ const facturaC = facturaArmada(
   {},
   contextoDeEmision({ emisor: emisorInstantaneo({ condicionIva: "MONOTRIBUTO" }) }),
 );
+describe("la fecha de creación del PDF es el comienzo del día de emisión en Argentina", () => {
+  it("la emisión del 31/12 es el 31/12 a las 03:00 UTC, no el 30 ni las 00:00 UTC", () => {
+    const m = modeloDe(facturaB);
+    const entrada = entradaDelPdf({
+      ...m,
+      fiscal: { ...m.fiscal, fecha: "2026-12-31" as Modelo["fiscal"]["fecha"] },
+    });
+    expect(entrada.creadoEn.toISOString()).toBe("2026-12-31T03:00:00.000Z");
+  });
+});
+
 const facturaEnProduccion = facturaArmada(
   consumidorFinal,
   [renglon("1210.00", "1", "21", null, "Torta")],
