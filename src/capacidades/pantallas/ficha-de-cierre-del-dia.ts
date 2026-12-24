@@ -245,6 +245,14 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "cierre.medio_correcto": { usos: ["campo de la hoja «Corregir medio»"], fuente: DEL_DUENO },
     "cierre.corregido_por": { usos: ["línea de un cobro corregido"], fuente: DEL_DUENO },
     "cierre.ticket_numero": { usos: ["línea «Cobrado contra el ticket»"], fuente: DEL_DUENO },
+    "salon.texto.admin_mesa_numero": {
+      usos: ["cada mesa con cuenta abierta, bajo «Cuentas abiertas sin cobrar»"],
+      fuente: REUSADO,
+    },
+    "salon.texto.grupo_salon": {
+      usos: ["enlace al salón bajo «Cuentas abiertas sin cobrar»"],
+      fuente: REUSADO,
+    },
     "cierre.diferencia_por_anulacion_de_la_mesa": {
       usos: [
         "línea «Cobrado contra el ticket» de un ticket anulado de una mesa (con el número de la mesa)",

@@ -1007,3 +1007,38 @@ describe("cerrar sin reconocer (DEC-CAJ-144)", () => {
     });
   });
 });
+
+describe("lo que impide cerrar dice cuáles (DEC-PAN-138)", () => {
+  it.each([390, 1280])(
+    "a %i px: las mesas abiertas y el enlace al salón, sin violaciones de accesibilidad",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      await render(
+        pantalla(
+          modeloDe({
+            mesasAbiertas: [4, 12],
+            controles: [
+              {
+                modulo: "ventas",
+                clave: "ventas.cuentas_abiertas",
+                severidad: "BLOQUEA",
+                cantidad: 2,
+                reconocido: false,
+                reconocidoPor: null,
+                reconocidoEn: null,
+                texto: null,
+              },
+            ],
+          }),
+        ),
+      );
+      const grupo = page.getByRole("group", { name: "Cuentas abiertas sin cobrar · 2" });
+      await expect.element(grupo.getByText("Mesa 4")).toBeVisible();
+      await expect.element(grupo.getByText("Mesa 12")).toBeVisible();
+      await expect
+        .element(grupo.getByRole("link", { name: "Salón" }))
+        .toHaveAttribute("href", "/salon");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
+});
