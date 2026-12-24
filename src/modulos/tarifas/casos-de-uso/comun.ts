@@ -57,21 +57,6 @@ export async function exigirLaSucursal(
   return exigirSucursal(alcance, aSucursalId(sucursalId));
 }
 
-/** La tarifa tomada `FOR UPDATE` (toda escritura sobre ella o sus partes se serializa acá) y con su sucursal en el alcance de quien actúa. */
-export async function tarifaBloqueada(
-  tx: TxDeTarifas,
-  contexto: ContextoOperativo,
-  tarifaId: string,
-): Promise<R<Tarifa>> {
-  const tarifa = await tx.tarifas.bloquearTarifa(contexto.empresaId, tarifaId);
-  if (tarifa === null) return err("TARIFA_NO_ENCONTRADA");
-  const alcance = await exigirLaSucursal(tx, contexto, tarifa.sucursalId);
-  if (!alcance.ok) return alcance;
-  // Vinculada: no se edita hasta que exista la propagación (B3); la base lo impide igual (0237).
-  if (tarifa.compartidaId !== null) return err("TARIFA_COMPARTIDA");
-  return ok(tarifa);
-}
-
 export type GrupoDeTarifas = Readonly<{ tarifa: Tarifa; miembros: readonly Tarifa[] }>;
 
 /**
@@ -129,7 +114,7 @@ export async function cerrarCargaDelGrupo(
  * Cierra una carga sobre la tarifa: sube su versión si es la esperada. Así dos ediciones de la misma tarifa a la vez no se pisan: la segunda, aunque haya esperado el bloqueo, encuentra
  * otra versión y recibe `VERSION_DESACTUALIZADA` sin dejar nada escrito (la transacción se revierte entera).
  */
-export async function cerrarCarga(
+async function cerrarCarga(
   tx: TxDeTarifas,
   contexto: ContextoOperativo,
   tarifa: Tarifa,

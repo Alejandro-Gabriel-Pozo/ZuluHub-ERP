@@ -4,12 +4,12 @@ import type { Concepto, Tarifa } from "../persistencia/repositorio-de-tarifas";
 import { COBRO_DE_LA_CLAVE, type CobroDeConcepto } from "../dominio/cotizar";
 import { esCobroDeConcepto, esRolDeConcepto } from "../dominio/tarifas";
 import {
-  cerrarCarga,
+  cerrarCargaDelGrupo,
   dejarConstancia,
   esId,
   esVersion,
   prepararCaso,
-  tarifaBloqueada,
+  grupoBloqueado,
   type R,
 } from "./comun";
 import type { DependenciasDeTarifas, TxDeTarifas } from "./contrato";
@@ -53,9 +53,9 @@ export function armarAgregarConcepto(dependencias: DependenciasDeTarifas) {
         async (tx): Promise<R<SalidaDeConcepto & Readonly<{ yaExistia: boolean }>>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
           if (!previo.ok) return previo;
-          const actual = await tarifaBloqueada(tx, contexto, entrada.tarifaId);
-          if (!actual.ok) return actual;
-          const tarifa = actual.valor;
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
+          if (!grupo.ok) return grupo;
+          const { tarifa, miembros } = grupo.valor;
           const existente = await tx.tarifas.conceptoPorId(contexto.empresaId, entrada.id);
           if (existente !== null) {
             const mismo =
@@ -68,7 +68,12 @@ export function armarAgregarConcepto(dependencias: DependenciasDeTarifas) {
               ? ok({ tarifa, concepto: existente, yaExistia: true })
               : err("CLAVE_REUTILIZADA");
           }
-          const cerrada = await cerrarCarga(tx, contexto, tarifa, entrada.versionEsperada);
+          const cerrada = await cerrarCargaDelGrupo(
+            tx,
+            contexto,
+            grupo.valor,
+            entrada.versionEsperada,
+          );
           if (!cerrada.ok) return cerrada;
           const concepto = await tx.tarifas.insertarConcepto(contexto.empresaId, {
             id: entrada.id,
@@ -94,6 +99,33 @@ export function armarAgregarConcepto(dependencias: DependenciasDeTarifas) {
               incluido,
             },
           });
+          for (const otra of miembros) {
+            if (otra.id === tarifa.id) continue;
+            const [suyo] = await tx.tarifas.copiarConceptos(contexto.empresaId, [
+              {
+                sucursalId: otra.sucursalId,
+                tarifaId: otra.id,
+                productoId: entrada.productoId,
+                rol,
+                cobro,
+                incluido,
+                cargadoEn: contexto.ahora,
+                cargadoPor: previo.valor.persona,
+              },
+            ]);
+            await dejarConstancia(tx, contexto, previo.valor.persona, {
+              accion: "CONCEPTO_DE_TARIFA_AGREGADO",
+              entidad: "concepto_de_tarifa",
+              entidadId: suyo!,
+              despues: {
+                tarifaId: otra.id,
+                productoId: entrada.productoId,
+                rol,
+                cobro,
+                incluido,
+              },
+            });
+          }
           return ok({ tarifa: cerrada.valor, concepto, yaExistia: false });
         },
       ),
@@ -188,9 +220,9 @@ export function armarQuitarConcepto(dependencias: DependenciasDeTarifas) {
         async (tx): Promise<R<SalidaDeConcepto & Readonly<{ yaEstaba: boolean }>>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
           if (!previo.ok) return previo;
-          const actual = await tarifaBloqueada(tx, contexto, entrada.tarifaId);
-          if (!actual.ok) return actual;
-          const tarifa = actual.valor;
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
+          if (!grupo.ok) return grupo;
+          const { tarifa, miembros } = grupo.valor;
           const concepto = await tx.tarifas.conceptoPorId(contexto.empresaId, entrada.conceptoId);
           if (concepto === null || concepto.tarifaId !== tarifa.id) {
             return err("CONCEPTO_NO_ENCONTRADO");
@@ -202,28 +234,48 @@ export function armarQuitarConcepto(dependencias: DependenciasDeTarifas) {
           if (!quedan.some((c) => c.rol === "BASE" && !esDeMenor(c.cobro))) {
             return err("ULTIMO_CONCEPTO_BASE");
           }
-          const cerrada = await cerrarCarga(tx, contexto, tarifa, entrada.versionEsperada);
+          const cerrada = await cerrarCargaDelGrupo(
+            tx,
+            contexto,
+            grupo.valor,
+            entrada.versionEsperada,
+          );
           if (!cerrada.ok) return cerrada;
           const persona = previo.valor.persona;
-          const retirado = await retirarLoCargado(tx, contexto, tarifa, concepto, persona);
-          const quitado = await tx.tarifas.darDeBajaConcepto(contexto.empresaId, concepto.id, {
-            por: persona,
-            en: contexto.ahora,
-          });
-          if (quitado === null)
-            throw new Error("el concepto no se pudo quitar estando la tarifa tomada");
-          await dejarConstancia(tx, contexto, persona, {
-            accion: "CONCEPTO_DE_TARIFA_QUITADO",
-            entidad: "concepto_de_tarifa",
-            entidadId: concepto.id,
-            antes: { vigente: true },
-            despues: {
-              vigente: false,
-              preciosRetirados: retirado.valores,
-              reglasRetiradas: retirado.reglas,
-            },
-          });
-          return ok({ tarifa: cerrada.valor, concepto: quitado, yaEstaba: false });
+          let quitadoPropio: Concepto | null = null;
+          for (const miembro of miembros) {
+            // En las otras vinculadas es el concepto del mismo producto y lado (0240 garantiza que está).
+            const suyo =
+              miembro.id === tarifa.id
+                ? concepto
+                : (await tx.tarifas.conceptosVigentes(contexto.empresaId, miembro.id)).find(
+                    (c) =>
+                      c.productoId === concepto.productoId &&
+                      esDeMenor(c.cobro) === esDeMenor(concepto.cobro),
+                  );
+            if (suyo === undefined) throw new Error("una vinculada no tiene el mismo concepto");
+            const retirado = await retirarLoCargado(tx, contexto, miembro, suyo, persona);
+            const quitado = await tx.tarifas.darDeBajaConcepto(contexto.empresaId, suyo.id, {
+              por: persona,
+              en: contexto.ahora,
+            });
+            if (quitado === null)
+              throw new Error("el concepto no se pudo quitar estando la tarifa tomada");
+            if (miembro.id === tarifa.id) quitadoPropio = quitado;
+            await dejarConstancia(tx, contexto, persona, {
+              accion: "CONCEPTO_DE_TARIFA_QUITADO",
+              entidad: "concepto_de_tarifa",
+              entidadId: suyo.id,
+              antes: { vigente: true },
+              despues: {
+                vigente: false,
+                preciosRetirados: retirado.valores,
+                reglasRetiradas: retirado.reglas,
+              },
+            });
+          }
+          if (quitadoPropio === null) throw new Error("la tarifa editada no está en su grupo");
+          return ok({ tarifa: cerrada.valor, concepto: quitadoPropio, yaEstaba: false });
         },
       ),
       ["ULTIMO_CONCEPTO_BASE"],
