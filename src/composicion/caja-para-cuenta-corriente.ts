@@ -100,7 +100,12 @@ export function crearCajaParaCuentaCorriente<Tx extends object>(): CajaParaCuent
           movimientoDeDineroId: entrada.ingresoId,
           motivo: entrada.motivo,
         },
-        { puedeAnularDeOtros: true, desdeElLibro: true },
+        {
+          puedeAnularDeOtros: true,
+          // Anular una cobranza a cuenta sigue pidiendo solo su permiso: la regla del efectivo para este camino espera al dueño (DEC-CAJ-143).
+          puedeDevolver: true,
+          desdeElLibro: true,
+        },
       );
       return r.ok
         ? { ok: true, valor: { yaExistia: r.valor.yaExistia } }

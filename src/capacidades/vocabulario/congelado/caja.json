@@ -423,6 +423,49 @@
       "decision": "DEC-CAJ-136"
     }
   },
+  "caja.ingreso.anular_solo_si": {
+    "porDefecto": "Anular es solo si el dinero nunca entró o se registró mal.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx",
+        "nombre": "HojaDeAnularElIngreso"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-145"
+    }
+  },
+  "caja.ingreso.anular_usa_devolver": {
+    "porDefecto": "Si le devolvés plata al cliente, usá «Devolver».",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx",
+        "nombre": "HojaDeAnularElIngreso"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-145"
+    }
+  },
+  "caja.ingreso.anular_pedi_permiso": {
+    "porDefecto": "Si hay que devolverle plata al cliente, pedíselo a alguien con el permiso «{permiso}».",
+    "largoMaximo": 160,
+    "marcadores": ["permiso"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx",
+        "nombre": "HojaDeAnularElIngreso"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-145"
+    }
+  },
   "caja.error.sin_efectivo_suficiente": {
     "porDefecto": "No hay efectivo suficiente en la caja para esta salida.",
     "usos": [
