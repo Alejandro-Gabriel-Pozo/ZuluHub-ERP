@@ -75,7 +75,7 @@ function armar(
 
 const dato = async (r: ReturnType<ReturnType<typeof armar>["leer"]>) => {
   const x = await r;
-  if (!x.ok) throw new Error(`se esperaba un dato y vino ${String(x.error)}`);
+  if (!x.ok) throw new Error(`se esperaba un dato y vino ${JSON.stringify(x.error)}`);
   return x.valor;
 };
 
