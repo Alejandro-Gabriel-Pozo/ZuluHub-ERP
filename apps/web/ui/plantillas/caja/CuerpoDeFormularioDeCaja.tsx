@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
+import { AvisoDeCambiosSinGuardar } from "../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Pila } from "../../primitivas/Pila";
 import { AvisosDelEnvio } from "../configuracion-fiscal/AvisosDelEnvio";
 import estilos from "./PantallaDeCaja.module.css";
@@ -24,6 +25,8 @@ export type PropsDeCuerpoDeFormularioDeCaja = Readonly<{
   rechazo: ErrorPublico | null;
   /** Por qué no se puede enviar ahora (sin conexión o verificando). */
   motivoQueNoPuede: string | undefined;
+  /** Hay datos escritos sin guardar: salir de la pantalla avisa (`AvisoDeCambiosSinGuardar`). Sin decirlo, no avisa. */
+  conCambiosSinGuardar?: boolean;
   /** La hoja que reemplaza a un botón toma el foco en su primer campo al abrirse. */
   enfocarAlAbrir?: boolean;
 }>;
@@ -46,6 +49,7 @@ export function CuerpoDeFormularioDeCaja({
   referenciaIncierta,
   rechazo,
   motivoQueNoPuede,
+  conCambiosSinGuardar = false,
   enfocarAlAbrir = false,
 }: PropsDeCuerpoDeFormularioDeCaja) {
   const formulario = useRef<HTMLFormElement>(null);
@@ -60,34 +64,37 @@ export function CuerpoDeFormularioDeCaja({
     alEnviar();
   }
   return (
-    <form ref={formulario} noValidate onSubmit={enviar}>
-      <Pila separacion={4}>
-        {children}
-        <AvisosDelEnvio
-          enCurso={enCurso}
-          incierto={incierto}
-          referenciaIncierta={referenciaIncierta}
-          rechazo={rechazo}
-        />
-        <div className={estilos["botones"]}>
-          <Boton
-            variante="secundaria"
-            enviando={ocupado}
-            deshabilitado={cancelarApagado && !ocupado}
-            alTocar={alCancelar}
-          >
-            {textoDeCancelar}
-          </Boton>
-          <Boton
-            tipo="submit"
-            enviando={ocupado}
-            deshabilitado={!puedeEnviar && !ocupado}
-            motivo={motivoQueNoPuede}
-          >
-            {textoDeEnviar}
-          </Boton>
-        </div>
-      </Pila>
-    </form>
+    <>
+      <form ref={formulario} noValidate onSubmit={enviar}>
+        <Pila separacion={4}>
+          {children}
+          <AvisosDelEnvio
+            enCurso={enCurso}
+            incierto={incierto}
+            referenciaIncierta={referenciaIncierta}
+            rechazo={rechazo}
+          />
+          <div className={estilos["botones"]}>
+            <Boton
+              variante="secundaria"
+              enviando={ocupado}
+              deshabilitado={cancelarApagado && !ocupado}
+              alTocar={alCancelar}
+            >
+              {textoDeCancelar}
+            </Boton>
+            <Boton
+              tipo="submit"
+              enviando={ocupado}
+              deshabilitado={!puedeEnviar && !ocupado}
+              motivo={motivoQueNoPuede}
+            >
+              {textoDeEnviar}
+            </Boton>
+          </div>
+        </Pila>
+      </form>
+      <AvisoDeCambiosSinGuardar hayCambios={conCambiosSinGuardar} />
+    </>
   );
 }

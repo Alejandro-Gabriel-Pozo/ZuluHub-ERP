@@ -81,6 +81,24 @@ async function cargar(quien = "Persona de ejemplo") {
 const enLaLista = () => page.getByRole("list", { name: "Ingreso de dinero" });
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
+/** ¿El navegador avisaría al salir ahora? (El aviso de datos sin guardar, DEC-PAN-141.) */
+function avisaAlSalir(): boolean {
+  const evento = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(evento);
+  return evento.defaultPrevented;
+}
+
+describe("ingreso de dinero sin guardar", () => {
+  it("vacío no avisa; con algo escrito avisa; «Cancelar» lo apaga", async () => {
+    await render(pantalla(armar().acciones));
+    expect(avisaAlSalir()).toBe(false);
+    await cargar();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.click(boton("Cancelar"));
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+});
+
 describe("pantalla «Ingreso de dinero»", () => {
   it("sin caja abierta: «Abrí la caja para cobrar» y «Abrir caja»", async () => {
     await render(pantalla(armar().acciones, []));

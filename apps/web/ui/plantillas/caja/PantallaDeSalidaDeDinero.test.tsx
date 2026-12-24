@@ -75,6 +75,29 @@ async function cargar() {
   await userEvent.fill(page.getByLabelText("Quién recibió"), "Proveedor de ejemplo");
 }
 
+/** ¿El navegador avisaría al salir ahora? (El aviso de datos sin guardar, DEC-PAN-141.) */
+function avisaAlSalir(): boolean {
+  const evento = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(evento);
+  return evento.defaultPrevented;
+}
+
+describe("salida de dinero sin guardar", () => {
+  it("vacío no avisa; con algo escrito avisa; «Cancelar» lo apaga; registrada, tampoco avisa", async () => {
+    await render(pantalla(armar().acciones));
+    expect(avisaAlSalir()).toBe(false);
+    await userEvent.fill(page.getByLabelText("Motivo"), "Hielo");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.click(page.getByRole("button", { name: "Cancelar" }));
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+    await cargar();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
+    await expect.element(page.getByText("Salida registrada")).toBeVisible();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+});
+
 describe("pantalla «Salida de dinero»", () => {
   it("sin caja abierta: el aviso «Abrí la caja para cobrar» y «Abrir caja» que lleva a la pantalla Caja; es accesible", async () => {
     await render(pantalla(armar().acciones, []));
