@@ -343,19 +343,13 @@ export function cerrarElServicio(
           cerrado: true,
           yaCerrado: cierre.valor.yaCerrado,
         });
-      const error: unknown = cierre.error;
+      const error = cierre.error;
       if (
         typeof error === "object" &&
-        error !== null &&
         "error" in error &&
-        error.error === "SERVICIO_CON_MESAS_ABIERTAS" &&
-        "mesas" in error &&
-        Array.isArray(error.mesas)
+        error.error === "SERVICIO_CON_MESAS_ABIERTAS"
       ) {
-        const { sucursalId, mesas } = error as unknown as Readonly<{
-          sucursalId: string;
-          mesas: readonly CuentaAbiertaDeLaLectura[];
-        }>;
+        const { sucursalId, mesas } = error;
         const rotulos = await rotulosDeLasAbiertas(d, contexto, sucursalId, mesas);
         if (!rotulos.ok) return rotulos;
         return ok<ResultadoDeCerrarElServicio>({ cerrado: false, mesas: rotulos.valor });
