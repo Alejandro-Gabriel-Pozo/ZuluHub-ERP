@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Con platos sin enviar, donde no se puede cobrar se lee «Enviá el pedido a la cocina para poder cobrar.»",
-  "que_cambia": "Matiza D86 (catalogo-salon.ts: el estado comunica el motivo, sin texto) solo en pantallas con el cliente adelante, por DEC-PAN-138. Por construir.",
+  "que_cambia": "Matiza D86 (catalogo-salon.ts: el estado comunica el motivo, sin texto) solo en pantallas con el cliente adelante, por DEC-PAN-138. Construido en la ficha de la mesa, junto a «Cobrar» apagado y solo a quien puede cobrar. SUPUESTO de la sesión: cubre también los platos que «Esperan para después».",
   "donde": "Dueño 23/12/2026 (vía Padre), acta A-66, punto B5."
 }
