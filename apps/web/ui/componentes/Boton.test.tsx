@@ -275,7 +275,9 @@ describe("Boton presionado con el puntero encima", () => {
       const estilo = () => getComputedStyle(boton.element());
       // El fondo cambia con una transición corta: se espera a que termine.
       await vi.waitFor(() => {
-        expect(contraste(aHex(estilo().color), aHex(estilo().backgroundColor))).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contraste(aHex(estilo().color), aHex(estilo().backgroundColor)),
+        ).toBeGreaterThanOrEqual(4.5);
       });
     },
   );
