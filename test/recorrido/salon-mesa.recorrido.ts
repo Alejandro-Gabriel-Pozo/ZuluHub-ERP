@@ -228,7 +228,9 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     );
 
     // Con el plato sin enviar, junto a «Cobrar» apagado se lee qué hacer (DEC-SAL-017).
-    const sinEnviar = pagina.getByText("Enviá el pedido a la cocina para poder cobrar.");
+    const sinEnviar = pagina.getByText(
+      "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
+    );
     await sinEnviar.waitFor();
     expect(await pagina.getByRole("button", { name: "Cobrar" }).isDisabled()).toBe(true);
 
