@@ -72,7 +72,8 @@
 
 .fila {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Dos columnas mientras cada una alcance para un número de 8 cifras; si no (letra grande en el celular), una debajo de la otra. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
   gap: var(--espacio-3);
 }
 

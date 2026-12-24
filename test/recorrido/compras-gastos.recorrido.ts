@@ -164,6 +164,17 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
         await pagina.evaluate(`document.documentElement.style.fontSize = "${letra}"`);
         expect(await pagina.evaluate<number>("document.documentElement.scrollWidth")).toBe(ancho);
       }
+      // Con letra de 24 px a 360 un número de factura de 8 cifras se ve entero.
+      await pagina.setViewportSize({ width: 360, height: 800 });
+      await ir("/compras/gastos/nuevo");
+      await pagina.evaluate(`document.documentElement.style.fontSize = "24px"`);
+      const numero = pagina.getByLabel("Número");
+      await numero.fill("88888888");
+      const sobra = await numero.evaluate((e) => {
+        const campo = e as unknown as { scrollWidth: number; clientWidth: number };
+        return campo.scrollWidth - campo.clientWidth;
+      });
+      expect(sobra).toBeLessThanOrEqual(0);
     } finally {
       await pagina.setViewportSize({ width: 1280, height: 720 });
     }
