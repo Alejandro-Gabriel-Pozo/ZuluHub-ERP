@@ -13,6 +13,7 @@ import {
 import { HojaDeAnularLaSalida } from "./HojaDeAnularLaSalida.cliente";
 import { opcionesDeCategoria, type OpcionDeImputacion } from "./modelo-de-salida-de-dinero";
 import estilos from "./PantallaDeCaja.module.css";
+import { useFocoAlCerrarLaHoja } from "./useFocoAlCerrarLaHoja";
 
 /** Las acciones de servidor de la pantalla (`acciones-de-sesion-de-caja.ts`): reciben el pedido tal cual se armó y devuelven la respuesta ya traducida. */
 export type AccionesDeSalidaDeDinero = Readonly<{
@@ -122,11 +123,12 @@ function ResultadoDeLaSalida({
   alAnular: () => void;
   alOtraSalida: () => void;
 }>) {
+  const foco = useFocoAlCerrarLaHoja();
   const categoria = opcionesDeCategoria(categorias).find(
     (c) => c.valor === salida.valores.categoria,
   );
   return (
-    <div className={estilos["tarjeta"]}>
+    <div ref={foco.tarjeta("resultado")} tabIndex={-1} className={estilos["tarjeta"]}>
       <div className={estilos["renglon"]}>
         <strong>{texto({}, "caja.salida.registrada")}</strong>
         {anulada ? <Insignia tono="aviso">{texto({}, "caja.estado.anulado")}</Insignia> : null}
@@ -143,8 +145,14 @@ function ResultadoDeLaSalida({
         <HojaDeAnularLaSalida
           movimientoId={salida.movimientoId}
           anular={anular}
-          alAnular={alAnular}
-          alCancelar={alCancelarAnular}
+          alAnular={() => {
+            foco.alAnular("resultado");
+            alAnular();
+          }}
+          alCancelar={() => {
+            foco.alCancelar("resultado");
+            alCancelarAnular();
+          }}
         />
       ) : (
         <div className={estilos["botones"]}>
