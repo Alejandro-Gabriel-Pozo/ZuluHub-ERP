@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 import type { ClaveDeOcupacion, Cuando, TipoDeRegla } from "../dominio/cotizar";
 import type { TarifasDb } from "./esquema";
+import { enTandas } from "./en-tandas";
 import {
   ES_UUID,
   type ReglaCargada,
@@ -118,49 +119,53 @@ type DePrecios = Pick<
 export function crearRepositorioDePrecios(db: Kysely<TarifasDb>): DePrecios {
   return {
     async retirarValores(empresa, retiros) {
-      if (retiros.length === 0) return;
-      await db
-        .insertInto("valor_de_tarifa")
-        .values(
-          retiros.map((r) => ({
-            empresa_id: empresa,
-            sucursal_id: r.sucursalId,
-            tarifa_id: r.tarifaId,
-            periodo_id: r.periodoId,
-            categoria_id: r.categoriaId,
-            producto_id: r.productoId,
-            clave_de_ocupacion: r.clave,
-            adultos: r.adultos,
-            armado_id: r.armadoId,
-            importe: null,
-            cargado_por: r.cargadoPor,
-          })),
-        )
-        .execute();
+      await enTandas(retiros, async (tanda) => {
+        await db
+          .insertInto("valor_de_tarifa")
+          .values(
+            tanda.map((r) => ({
+              empresa_id: empresa,
+              sucursal_id: r.sucursalId,
+              tarifa_id: r.tarifaId,
+              periodo_id: r.periodoId,
+              categoria_id: r.categoriaId,
+              producto_id: r.productoId,
+              clave_de_ocupacion: r.clave,
+              adultos: r.adultos,
+              armado_id: r.armadoId,
+              importe: null,
+              cargado_por: r.cargadoPor,
+            })),
+          )
+          .execute();
+        return [];
+      });
     },
     async retirarReglas(empresa, retiros) {
-      if (retiros.length === 0) return;
-      await db
-        .insertInto("regla_de_tarifa")
-        .values(
-          retiros.map((r) => ({
-            empresa_id: empresa,
-            sucursal_id: r.sucursalId,
-            tarifa_id: r.tarifaId,
-            periodo_id: r.periodoId,
-            cuando: r.cuando,
-            dia_de_semana: r.diaDeSemana,
-            producto_id: r.productoId,
-            categoria_id: r.categoriaId,
-            clave_de_ocupacion: r.clave,
-            adultos: r.adultos,
-            armado_id: r.armadoId,
-            tipo_de_regla: null,
-            valor: null,
-            cargada_por: r.cargadaPor,
-          })),
-        )
-        .execute();
+      await enTandas(retiros, async (tanda) => {
+        await db
+          .insertInto("regla_de_tarifa")
+          .values(
+            tanda.map((r) => ({
+              empresa_id: empresa,
+              sucursal_id: r.sucursalId,
+              tarifa_id: r.tarifaId,
+              periodo_id: r.periodoId,
+              cuando: r.cuando,
+              dia_de_semana: r.diaDeSemana,
+              producto_id: r.productoId,
+              categoria_id: r.categoriaId,
+              clave_de_ocupacion: r.clave,
+              adultos: r.adultos,
+              armado_id: r.armadoId,
+              tipo_de_regla: null,
+              valor: null,
+              cargada_por: r.cargadaPor,
+            })),
+          )
+          .execute();
+        return [];
+      });
     },
     async valoresPorId(empresa, ids) {
       const validos = ids.filter((id) => ES_UUID.test(id));
@@ -175,26 +180,28 @@ export function crearRepositorioDePrecios(db: Kysely<TarifasDb>): DePrecios {
       ).map(aValor);
     },
     async insertarValores(empresa, altas) {
-      if (altas.length === 0) return;
-      await db
-        .insertInto("valor_de_tarifa")
-        .values(
-          altas.map((a) => ({
-            id: a.id,
-            empresa_id: empresa,
-            sucursal_id: a.sucursalId,
-            tarifa_id: a.tarifaId,
-            periodo_id: a.periodoId,
-            categoria_id: a.categoriaId,
-            producto_id: a.productoId,
-            clave_de_ocupacion: a.clave,
-            adultos: a.adultos,
-            armado_id: a.armadoId,
-            importe: a.importe,
-            cargado_por: a.cargadoPor,
-          })),
-        )
-        .execute();
+      await enTandas(altas, async (tanda) => {
+        await db
+          .insertInto("valor_de_tarifa")
+          .values(
+            tanda.map((a) => ({
+              id: a.id,
+              empresa_id: empresa,
+              sucursal_id: a.sucursalId,
+              tarifa_id: a.tarifaId,
+              periodo_id: a.periodoId,
+              categoria_id: a.categoriaId,
+              producto_id: a.productoId,
+              clave_de_ocupacion: a.clave,
+              adultos: a.adultos,
+              armado_id: a.armadoId,
+              importe: a.importe,
+              cargado_por: a.cargadoPor,
+            })),
+          )
+          .execute();
+        return [];
+      });
     },
     async valoresVigentes(empresa, tarifaId) {
       if (!ES_UUID.test(tarifaId)) return [];
