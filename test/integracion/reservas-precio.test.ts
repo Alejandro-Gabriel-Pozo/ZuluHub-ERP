@@ -231,6 +231,62 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
     return t.id;
   };
 
+  describe("la lista «Sin precio»", () => {
+    it("trae las habitaciones abiertas con alguna noche sin precio, solo de la sucursal y la empresa de quien mira, con el permiso de pactar", async () => {
+      const h = await habitacion();
+      const reserva = valor(
+        await casos.crearReserva(m.ctx(), {
+          id: id(),
+          habitaciones: [pedido(h.habitacion, { id: id(), entrada: dia(40), salida: dia(42) })],
+        }),
+      );
+      const estadiaId = reserva.estadias[0]?.id as string;
+      const esta = async (ctx = m.ctx()) =>
+        valor(await consultas.estadiasSinPrecio(ctx, { sucursalId: m.sucursal })).filter(
+          (f) => f.estadiaId === estadiaId,
+        );
+      expect(await esta()).toEqual([
+        {
+          estadiaId,
+          reservaId: reserva.reserva.id,
+          habitacion: expect.any(String) as string,
+          titular: "Ana Pérez",
+          entrada: dia(40),
+          salida: dia(42),
+        },
+      ]);
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      expect(await esta(operador())).toHaveLength(1);
+      // Con una sola noche con precio sigue faltando; con las dos, sale de la lista.
+      const todo = valor(await casos.pactarPrecio(m.ctx(), aMano(estadiaId)));
+      expect(await esta()).toEqual([]);
+      valor(
+        await casos.quitarRenglones(m.ctx(), {
+          id: id(),
+          estadiaId,
+          renglonIds: [todo.renglones[0]?.id as string],
+          motivo: "Prueba",
+        }),
+      );
+      expect(await esta()).toHaveLength(1);
+      valor(await casos.cancelarEstadia(m.ctx(), { estadiaId, motivo: "No viaja" }));
+      expect(await esta()).toEqual([]);
+      const soloVer = await personaConRolPropio(dueno, {
+        empresa: m.empresa,
+        sucursal: m.sucursal,
+        acciones: ["estadias.ver"],
+        ahora: ahoraDeLaCorrida(),
+      });
+      expect(error(await consultas.estadiasSinPrecio(soloVer, { sucursalId: m.sucursal }))).toBe(
+        "SIN_PERMISO",
+      );
+      // Otra empresa, aun con el id de la sucursal ajena, no ve ninguna fila.
+      expect(
+        valor(await consultas.estadiasSinPrecio(otra.ctx(), { sucursalId: m.sucursal })),
+      ).toEqual([]);
+    });
+  });
+
   describe("con tarifa: el importe lo calcula el servidor", () => {
     it("recepción pacta al precio de la tarifa: un renglón por noche, y coincide con la cotización", async () => {
       const h = await habitacion();
