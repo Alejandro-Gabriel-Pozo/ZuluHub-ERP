@@ -89,6 +89,22 @@ export type PresupuestosDb = {
     huella: string;
     creada_por: string;
   };
+  referencia_de_presupuesto: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    presupuesto_id: string;
+    clase: string;
+    numero: number;
+    situacion: string;
+    revision: number;
+    tipo_de_contenido: string | null;
+    tamano_en_bytes: number | null;
+    huella_sha256: string | null;
+    clave_del_objeto: string | null;
+    registrada_por: string;
+    registrada_en: Date;
+  };
   emision_de_presupuesto: {
     id: string;
     empresa_id: string;

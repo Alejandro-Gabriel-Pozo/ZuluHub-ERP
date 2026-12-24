@@ -315,6 +315,7 @@ const TABLAS_DE_NEGOCIO = [
   "archivo_de_presupuesto", // 0223
   "plantilla_de_presupuesto", // 0223
   "emision_de_presupuesto", // 0224
+  "referencia_de_presupuesto", // 0225
   "figura_de_salon", // 0171
   "figura_celda", // 0171
   "version_de_conjunto", // 0181
@@ -717,6 +718,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "archivo_de_presupuesto:SELECT", // 0223
           "plantilla_de_presupuesto:SELECT", // 0223
           "emision_de_presupuesto:SELECT", // 0224
+          "referencia_de_presupuesto:SELECT", // 0225
           "figura_de_salon:SELECT", // 0171
           "figura_celda:SELECT", // 0171
           "version_de_conjunto:SELECT", // 0181
@@ -2298,6 +2300,21 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0225: orden de compra y expediente
+          "referencia_de_presupuesto.id",
+          "referencia_de_presupuesto.empresa_id",
+          "referencia_de_presupuesto.sucursal_id",
+          "referencia_de_presupuesto.presupuesto_id",
+          "referencia_de_presupuesto.clase",
+          "referencia_de_presupuesto.numero",
+          "referencia_de_presupuesto.situacion",
+          "referencia_de_presupuesto.revision",
+          "referencia_de_presupuesto.tipo_de_contenido",
+          "referencia_de_presupuesto.tamano_en_bytes",
+          "referencia_de_presupuesto.huella_sha256",
+          "referencia_de_presupuesto.clave_del_objeto",
+          "referencia_de_presupuesto.registrada_por",
+          "referencia_de_presupuesto.registrada_en",
           // 0224: el PDF firmado
           "emision_de_presupuesto.id",
           "emision_de_presupuesto.empresa_id",

@@ -217,6 +217,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0222_tope_de_vinculos_por_total_del_comprobante.sql",
         "0223_plantilla_de_presupuesto.sql",
         "0224_emision_de_presupuesto.sql",
+        "0225_referencia_de_presupuesto.sql",
         "0227_incluidos_copiados_sin_motivo.sql",
         "0230_correccion_de_medio_solo_cobro_vigente.sql",
         "0233_devolucion_cubierta_no_se_anula.sql",
@@ -231,6 +232,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0247_noche_sin_cargo_con_motivo.sql",
         "0248_cuenta_dividida_sin_platos.sql",
         "0250_no_anular_ingreso_aplicado.sql",
+        "0251_no_anular_caja_de_compras_vigente.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -429,6 +431,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0222_tope_de_vinculos_por_total_del_comprobante.sql",
           "0223_plantilla_de_presupuesto.sql",
           "0224_emision_de_presupuesto.sql",
+          "0225_referencia_de_presupuesto.sql",
           "0227_incluidos_copiados_sin_motivo.sql",
           "0230_correccion_de_medio_solo_cobro_vigente.sql",
           "0233_devolucion_cubierta_no_se_anula.sql",
@@ -443,6 +446,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0247_noche_sin_cargo_con_motivo.sql",
           "0248_cuenta_dividida_sin_platos.sql",
           "0250_no_anular_ingreso_aplicado.sql",
+          "0251_no_anular_caja_de_compras_vigente.sql",
         ],
       });
     } finally {
@@ -748,6 +752,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0222_tope_de_vinculos_por_total_del_comprobante.sql",
         "0223_plantilla_de_presupuesto.sql",
         "0224_emision_de_presupuesto.sql",
+        "0225_referencia_de_presupuesto.sql",
         "0227_incluidos_copiados_sin_motivo.sql",
         "0230_correccion_de_medio_solo_cobro_vigente.sql",
         "0233_devolucion_cubierta_no_se_anula.sql",
@@ -762,6 +767,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0247_noche_sin_cargo_con_motivo.sql",
         "0248_cuenta_dividida_sin_platos.sql",
         "0250_no_anular_ingreso_aplicado.sql",
+        "0251_no_anular_caja_de_compras_vigente.sql",
       ]);
     } finally {
       await aparte.destruir();

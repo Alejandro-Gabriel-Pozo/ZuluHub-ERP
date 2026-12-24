@@ -6,6 +6,8 @@ import {
   crearUnPresupuesto,
   editarUnPresupuesto,
   firmarUnPresupuesto,
+  registrarUnaReferencia,
+  verLasReferencias,
   reemplazarUnPresupuesto,
   responderUnPresupuesto,
   verLaListaDePresupuestos,
@@ -136,3 +138,33 @@ export const firmarDesdeElDetalle = (presupuestoId: string, versionEsperada: num
       }),
     ),
   );
+
+export const cargarLasReferencias = (contexto: ContextoOperativo, id: string) =>
+  verLasReferencias(dependencias, contexto, id);
+
+/** Lo que la página deja fijado en cada botón de orden de compra y expediente. */
+export type PedidoDeReferenciaFijado = Readonly<{
+  id: string;
+  presupuestoId: string;
+  clase: "ORDEN_DE_COMPRA" | "EXPEDIENTE";
+  situacion: "ARCHIVO" | "CONFIRMADA" | "SIN_CARGAR";
+  versionEsperada: number;
+}>;
+
+export async function registrarReferenciaDesdeElDetalle(
+  fijado: PedidoDeReferenciaFijado,
+  datos: FormData,
+): Promise<ResultadoDeHoja> {
+  const archivo = datos.get("archivo");
+  const bytes =
+    fijado.situacion === "ARCHIVO" && archivo instanceof File
+      ? new Uint8Array(await archivo.arrayBuffer())
+      : undefined;
+  const respuesta = await conLaEmpresa((contexto) =>
+    registrarUnaReferencia(dependencias, contexto, { ...fijado, bytes }),
+  );
+  if (!respuesta.ok) return { estado: "ERROR", error: respuesta.error };
+  const ruta = rutaDelPresupuesto(fijado.presupuestoId);
+  revalidatePath(ruta);
+  return { estado: "HECHO", ruta };
+}

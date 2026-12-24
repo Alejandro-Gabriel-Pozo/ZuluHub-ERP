@@ -17,6 +17,7 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_ACCION_NO_PERMITIDA: "caja.error.accion_no_permitida",
       CAJA_SERVICIO_ABIERTO: "caja.error.servicio_abierto",
       CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
+      CAJA_SE_ANULA_EN_COMPRAS: "caja.error.se_anula_en_compras",
       CAJA_FUERTE_SIN_SALDO_SUFICIENTE: "caja.fuerte.error.sin_saldo",
       CAJA_FUERTE_SALDO_CAMBIO: "caja.fuerte.error.saldo_cambio",
       CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",

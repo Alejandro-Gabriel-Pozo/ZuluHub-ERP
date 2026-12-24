@@ -45,7 +45,9 @@ type ErrorPropio =
   | ErrorDeEgresoDeEfectivo
   | "CLAVE_REUTILIZADA"
   | "MOVIMIENTO_NO_ENCONTRADO"
-  | "MOVIMIENTO_CON_DEVOLUCION";
+  | "MOVIMIENTO_CON_DEVOLUCION"
+  /** La base frenó la anulación de un pago o un reintegro de proveedor vigente (0251): se anula desde Compras. */
+  | "MOVIMIENTO_DE_COMPRAS";
 
 export type ErrorAlAnularMovimientoDeCaja =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDeAlcance | ErrorDePersistencia;
@@ -57,6 +59,7 @@ const RESTRICCIONES_ADMITIDAS = [
   "MOVIMIENTO_YA_ANULADO",
   // La pata de caja de un traspaso a la caja fuerte se anula desde la fuerte (0215): sola rompería el par.
   "MOVIMIENTO_NO_ANULABLE",
+  "MOVIMIENTO_DE_COMPRAS",
 ] as const;
 
 /**

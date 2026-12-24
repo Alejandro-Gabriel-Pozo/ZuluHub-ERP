@@ -23,6 +23,12 @@ const deFirma = (porDefecto: string) => ({
   fuente: { decision: "DEC-VEN-127" } as const,
 });
 
+/** La orden de compra y el expediente (P6): palabras de DEC-VEN-129. */
+const deReferencia = (porDefecto: string) => ({
+  ...t(porDefecto),
+  fuente: { decision: "DEC-VEN-129" } as const,
+});
+
 export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.menu.titulo": t("Presupuestos"),
   "presupuestos.lista.nuevo": t("Nuevo presupuesto"),
@@ -85,4 +91,17 @@ export const TEXTOS_DE_PRESUPUESTOS = {
   "presupuestos.pdf.borrador": deFirma("BORRADOR – sin firma"),
   "presupuestos.pdf.emitido": { ...deFirma("emitido el {fecha}"), marcadores: ["fecha"] },
   "presupuestos.pdf.datos_bancarios": deFirma("DATOS BANCARIOS"),
+  "presupuestos.referencia.orden_de_compra": deReferencia("Orden de compra"),
+  "presupuestos.referencia.expediente": deReferencia("Expediente"),
+  "presupuestos.referencia.archivo": deReferencia("Archivo adjunto"),
+  "presupuestos.referencia.adjuntar": deReferencia("Adjuntar"),
+  "presupuestos.referencia.quitar": deReferencia("Quitar"),
+  "presupuestos.referencia.marcar_sin_archivo": deReferencia("Confirmar sin archivo"),
+  "presupuestos.referencia.marcado_sin_archivo": deReferencia("Confirmado sin archivo"),
+  "presupuestos.referencia.descargar": deReferencia("Descargar"),
+  // El tope es solo de presupuestos y el mensaje lo dice (dueño, DEC-VEN-133).
+  "presupuestos.referencia.archivo_grande": {
+    ...t("El archivo supera el límite de 3,5 MB."),
+    fuente: { decision: "DEC-VEN-133" } as const,
+  },
 } as const;

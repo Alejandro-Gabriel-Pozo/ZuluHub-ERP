@@ -68,6 +68,13 @@ export const DATOS_DE_PRESUPUESTOS = {
     ponerPor: PREPARAR,
     requiere: REQUIERE,
   },
+  "archivo-de-referencia-del-presupuesto": {
+    ficha: "src/modulos/presupuestos/dominio/referencia.ts",
+    propositos: [DE("El archivo de la orden de compra o del expediente.")],
+    consumidores: ["apps/web/ui/plantillas/presupuestos/BloqueDeReferencias.cliente.tsx"],
+    ponerPor: ["presupuestos.registrar_respuesta"],
+    requiere: REQUIERE,
+  },
   "estado-del-presupuesto": {
     ficha: "src/modulos/presupuestos/dominio/estados.ts",
     propositos: [DE("Filtrar la lista por estado.")],
