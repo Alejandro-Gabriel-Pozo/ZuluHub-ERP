@@ -300,6 +300,42 @@ describe.skipIf(base === null)("compras N3: tomar el costo de la factura", () =>
     ).toEqual({ ok: false, error: "RECEPCION_NO_ENCONTRADA" });
   });
 
+  it("la ficha de la factura dice qué productos tomaron su costo (para avisar antes de anular): ninguno antes, el producto después —aunque se anule la conciliación—, nada de otra empresa ni de otra factura, y nada en una anulada", async () => {
+    const m = await armar();
+    const { r, f, conciliacionId } = await conciliada(m);
+    const otraFactura = await cargarFactura(m, 500);
+    const productos = async (comprobanteId: string) => {
+      const ficha = await c.consultas.fichaDeFacturaSeparada(m.e.gerente, { comprobanteId });
+      if (!ficha.ok || ficha.valor === null) throw new Error("se esperaba la ficha");
+      return ficha.valor.productosConCostoTomado;
+    };
+    expect(await productos(f.comprobanteId)).toEqual([]);
+    valorDe(await tomar(m, r));
+    const nombre = (
+      await c.filas<{ nombre: string }>("select nombre from producto where id = $1", [
+        m.harina.producto,
+      ])
+    )[0]?.nombre;
+    expect(await productos(f.comprobanteId)).toEqual([nombre]);
+    expect(await productos(otraFactura.comprobanteId)).toEqual([]);
+    const ajena = await c.escenario();
+    const deOtro = await c.consultas.fichaDeFacturaSeparada(ajena.gerente, {
+      comprobanteId: f.comprobanteId,
+    });
+    expect(deOtro.ok ? deOtro.valor : deOtro.error).toSatisfy(
+      (v) => v === null || typeof v !== "object",
+    );
+    valorDe(await c.casos.anularConciliacion(m.e.gerente, { conciliacionId }));
+    expect(await productos(f.comprobanteId)).toEqual([nombre]);
+    valorDe(
+      await c.casos.anularFactura(m.e.gerente, {
+        comprobanteId: f.comprobanteId,
+        motivo: "Precio mal cargado",
+      }),
+    );
+    expect(await productos(f.comprobanteId)).toEqual([]);
+  });
+
   it("permisos y alcance: el operador no toma el costo; otra empresa no ve la recepción; una sucursal fuera del alcance se rechaza", async () => {
     const m = await armar();
     const { r } = await conciliada(m);

@@ -60,6 +60,7 @@ afterEach(async () => {
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 const FICHA: FichaDeFacturaParaLaPantalla = {
+  productosConCostoTomado: [],
   comprobanteId: ID,
   proveedor: "Distribuidora Central",
   tipo: "FACTURA_A",

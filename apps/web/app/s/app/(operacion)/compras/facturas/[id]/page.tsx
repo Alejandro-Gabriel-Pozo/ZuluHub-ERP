@@ -64,6 +64,7 @@ export default async function PaginaDelDetalleDeFactura({
           anular={
             <HojaDeAnularFactura
               accion={anularFacturaAccion.bind(null, ficha.dato.comprobanteId)}
+              aviso={textos.avisoDeCostoAlAnular(ficha.dato.productosConCostoTomado)}
               textos={{
                 anular: textos.anular,
                 titulo: textos.tituloDeAnularFactura,
