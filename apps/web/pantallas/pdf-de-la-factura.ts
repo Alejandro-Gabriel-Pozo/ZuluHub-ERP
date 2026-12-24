@@ -1,5 +1,5 @@
 import type { ModeloDeImpresionParaLaPantalla } from "../servidor/facturacion";
-import { DESFASE_DE_ARGENTINA_EN_MS } from "../../../src/primitivas/tiempo/instante-en-argentina";
+import { inicioDelDiaEnArgentina } from "../../../src/primitivas/tiempo/instante-en-argentina";
 import { formatearImporte } from "../ui/patrones/formato-fiscal";
 import {
   ALTO_A4_MM,
@@ -39,8 +39,7 @@ export function entradaDelPdf(m: Modelo) {
       formatearImporte,
       textoDeLaHoja: (k: number, n: number) => textoDeLaHoja({}, k, n),
     },
-    // Las 00:00 de Argentina del día de emisión.
-    creadoEn: new Date(Date.parse(`${m.fiscal.fecha}T00:00:00Z`) + DESFASE_DE_ARGENTINA_EN_MS),
+    creadoEn: inicioDelDiaEnArgentina(m.fiscal.fecha),
   };
 }
 
