@@ -46,6 +46,7 @@ export function HojaDeAnularLaSalida({
       referenciaIncierta={referenciaIncierta}
       rechazo={rechazo}
       motivoQueNoPuede={envio.motivoQueNoPuede}
+      enfocarAlAbrir
     >
       <Campo
         dato="motivo-de-anulacion-de-movimiento-de-caja"
