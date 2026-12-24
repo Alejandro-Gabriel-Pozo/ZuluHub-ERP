@@ -119,6 +119,15 @@ describe("CuentasDeLaMesaDividida", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("el título de la cuenta queda arriba, a la altura de «Cobrar», aunque el motivo ocupe varios renglones", async () => {
+    const m = montar(true, false, [hija(2, { cobrable: false, hayParaEnviar: true })]);
+    await render(m.vista);
+    const titulo = page.getByText("Cuenta 2 · $ 100,00 · Pendiente").element();
+    const boton = page.getByRole("button", { name: "Cobrar" }).element();
+    const arriba = (e: Element) => e.getBoundingClientRect().top;
+    expect(Math.abs(arriba(titulo) - arriba(boton))).toBeLessThan(1);
+  });
+
   it("la cuenta que se está operando no repite sus platos en la lista", async () => {
     const m = montar(true, false, cuentas, "c2");
     await render(m.vista);
