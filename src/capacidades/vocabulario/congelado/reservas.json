@@ -1271,7 +1271,8 @@
     "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-RES-092"
-    }
+    },
+    "largoMaximo": 120
   },
   "reservas.tarifas.feriados": {
     "porDefecto": "Feriados",

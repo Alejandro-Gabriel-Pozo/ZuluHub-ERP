@@ -72,6 +72,7 @@ export const TEXTOS_DE_TARIFAS = {
     ...texto(
       "Son demasiados precios para guardar de una vez. Cargalos en partes: vinculá de a una sucursal.",
     ),
+    largoMaximo: 120,
     fuente: { decision: "DEC-RES-092" },
   },
   "reservas.tarifas.feriados": texto("Feriados"),
