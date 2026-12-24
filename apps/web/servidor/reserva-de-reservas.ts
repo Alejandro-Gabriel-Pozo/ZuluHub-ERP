@@ -45,8 +45,7 @@ export async function cargarLaReserva(
 ): Promise<Respuesta<ReservaParaLaPantalla>> {
   const sucursal = await sucursalDeTrabajo(contexto);
   if (!sucursal.ok) return sucursal;
-  const conNombres = { ...dependencias, catalogo: web.consultasDeCatalogo };
-  return verLaReserva(conNombres, contexto, sucursal.dato, reservaId);
+  return verLaReserva(dependencias, contexto, sucursal.dato, reservaId);
 }
 
 /** Las pantallas que muestran el estado de una estadía: la reserva y el Calendario. */
