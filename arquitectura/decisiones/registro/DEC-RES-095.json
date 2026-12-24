@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-095",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Poner precio después de la salida: solo gerente o administrador (delegable), con motivo, sin comprobante emitido. La base impide cambiar y emitir a la vez. Nunca a $0 por acá.",
+  "que_cambia": "Queda el valor anterior y el nuevo; no se toca caja cerrada; lo cobrado de más queda para devolver o saldo a favor. Con comprobante, nota de crédito.",
+  "donde": "Dueño, 24/12/2026 (hora de Argentina), vía orquestador. Texto literal: autorizaciones-del-dueno.md, acta A-67."
+}
