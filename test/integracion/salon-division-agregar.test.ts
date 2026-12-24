@@ -193,4 +193,23 @@ describe.skipIf(base === null)("salón: agregar a una cuenta de una mesa dividid
     expect(await vigentes(d.uno)).toBe(2);
     expect(valorDe(await cobrar(d.uno, "1100.00")).estado).toBe("COBRADO");
   });
+
+  it("un plato con el que nació la cuenta no se puede quitar y lo agregado sí: la cuenta nunca queda vacía y se sigue pudiendo cobrar", async () => {
+    const d = await mesaDividida();
+    const [original] = await m.filas<{ id: string }>(
+      "select id from linea_cuenta where cuenta_id = $1 and estado = 'VIGENTE'",
+      [d.uno],
+    );
+    const agregada = nuevoId();
+    valorDe(await agregar(d.uno, agregada));
+    expect(
+      await comandas.quitarSinEnviar(e.gerente, {
+        cuentaId: d.uno,
+        lineaId: original?.id as string,
+      }),
+    ).toEqual({ ok: false, error: "LINEA_YA_ENVIADA" });
+    valorDe(await comandas.quitarSinEnviar(e.gerente, { cuentaId: d.uno, lineaId: agregada }));
+    expect(await vigentes(d.uno)).toBe(1);
+    expect(valorDe(await cobrar(d.uno, "1000.00")).estado).toBe("COBRADO");
+  });
 });
