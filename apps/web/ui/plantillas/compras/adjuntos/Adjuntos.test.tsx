@@ -35,7 +35,7 @@ const ADJUNTOS = [
   },
 ] as const;
 
-const escritura = (pedir: PropsDeAdjuntosDeLaFactura["escritura"]) => pedir;
+const escritura = (props: NonNullable<PropsDeAdjuntosDeLaFactura["escritura"]>) => props;
 const conSubida = (
   pedir = vi.fn(() =>
     Promise.resolve({ ok: true as const, dato: { url: "https://almacen.test/x", cabeceras: {} } }),
