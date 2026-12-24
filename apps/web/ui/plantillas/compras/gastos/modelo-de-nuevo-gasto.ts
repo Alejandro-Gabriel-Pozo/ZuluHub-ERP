@@ -116,13 +116,15 @@ export function gastoParaCotizar(gasto: GastoEscrito) {
     })),
     percepciones: percepcionesParaElServidor(gasto.percepciones),
     totalSegunFactura: gasto.totalSegunFactura,
-    seReparte: imputacionesEscritas(gasto).length > 1,
+    // Solo cuando se reparte: el servidor contesta entonces si la diferencia se puede guardar así.
+    ...(imputacionesEscritas(gasto).length > 1 ? { seReparte: true } : {}),
   };
 }
 
 /** La huella de lo que entra en la cuenta del gasto (lo mismo que se cotiza): con otro contenido el motivo de la diferencia ya no vale. */
 export const huellaDelGasto = (gasto: GastoEscrito): string =>
-  huellaDelContenido(gastoParaCotizar(gasto));
+  // Cómo se reparte no cambia la diferencia: el motivo escrito sigue valiendo.
+  huellaDelContenido(gastoParaCotizar({ ...gasto, porcentajes: {} }));
 
 export type PedidoDeGasto = Readonly<{ proveedorId: string; gasto: unknown }>;
 
