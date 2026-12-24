@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-105",
   "fecha": "2026-12-24",
-  "quien": "dueño",
+  "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
-  "decision": "La ficha del huésped se busca y se crea al registrar la entrada, por tipo y número de documento en la empresa; si ya existe se propone sin pisar; sin documento no queda trabado.",
-  "que_cambia": "Registrar la entrada arma la ficha: documento nuevo, crea y vincula; existente, propone; sin documento, alta rápida; pasaporte sin país, entra sin ficha. No habilita cuenta corriente. «Al primer pago» y «paga otro» quedan para el cobro.",
-  "donde": "Dueño, 24/12/2026, vía orquestador; hoja 8, punto 5; cita literal en el acta A-69. El reparto en antes y después de main lo fijó el orquestador."
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la ficha se crea al registrar la entrada o al cargar el documento; sin documento no se crea ninguna (queda para el primer cobro) y la entrada no se traba.",
+  "que_cambia": "Documento nuevo: crea y vincula; existente: propone; pasaporte sin país: sin ficha. Evita una ficha por entrada que nadie puede unir ni borrar. Revertir es barato en código; lo no creado se vincula después con «Vincular cliente».",
+  "donde": "Dueño 24/12/2026, hoja 8 punto 5 (acta A-69): buscar y crear al entrar o cobrar. Que sin documento espere al cobro es recomendación de Reservas, adoptada por el orquestador."
 }

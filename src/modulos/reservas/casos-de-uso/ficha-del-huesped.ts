@@ -6,8 +6,8 @@ import { dejarConstancia, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 
 /**
- * La ficha del huésped al registrar la entrada (DEC-RES-105), en la MISMA transacción que la entrada. La ficha es un cliente (`parte`) del directorio; la crea su puerto (`crearEnTx`), así las
- * reglas de documento y la unicidad por empresa viven una sola vez. NUNCA traba la entrada: lo que no se puede resolver queda como `SIN_FICHA` con su motivo. Nunca pisa datos de una ficha que
+ * La ficha del huésped (DEC-RES-105): al registrar la entrada o al cargar el documento de quien ya está en la casa, en la MISMA transacción que ese cambio. La ficha es un cliente (`parte`) del directorio; la crea su puerto (`crearEnTx`), así las
+ * reglas de documento y la unicidad por empresa viven una sola vez. Sin documento NO se crea (no habría con qué reconocerlo y las fichas no se unen ni se borran). NUNCA traba la entrada: lo que no se puede resolver queda como `SIN_FICHA` con su motivo. Nunca pisa datos de una ficha que
  * ya existe ni la vincula sola: la propone. Concurrencia: dos entradas a la vez con el mismo documento chocan en `parte_documento_uk`; la que pierde se reintenta y recibe la propuesta.
  * Idempotencia: la clave del alta es la estadía, y una estadía ya vinculada no vuelve a escribir.
  */
@@ -17,7 +17,8 @@ export type FichaDelHuesped =
   | Readonly<{ estado: "PROPUESTA"; parteId: string }>
   | Readonly<{
       estado: "SIN_FICHA";
-      motivo: "SIN_PERMISO" | "FALTA_PAIS" | "FICHA_INACTIVA" | "DATOS_INCOMPLETOS";
+      motivo:
+        "SIN_DOCUMENTO" | "SIN_PERMISO" | "FALTA_PAIS" | "FICHA_INACTIVA" | "DATOS_INCOMPLETOS";
     }>;
 
 const sinFicha = (motivo: Extract<FichaDelHuesped, { estado: "SIN_FICHA" }>["motivo"]) =>
@@ -39,9 +40,10 @@ export async function fichaDelHuespedEnTx(
 ): Promise<FichaDelHuesped> {
   const vinculada = fichaYaVinculada(estadia);
   if (vinculada !== null) return vinculada;
-  const conDocumento = estadia.documentoTipo !== null && estadia.documentoNumero !== null;
+  const { documentoTipo, documentoNumero } = estadia;
+  if (documentoTipo === null || documentoNumero === null) return sinFicha("SIN_DOCUMENTO");
   // La estadía no guarda el país, y un pasaporte se identifica por país y número: se crea desde «Crear cliente», donde se carga el país.
-  if (conDocumento && estadia.documentoTipo === "PASAPORTE") return sinFicha("FALTA_PAIS");
+  if (documentoTipo === "PASAPORTE") return sinFicha("FALTA_PAIS");
   // Vincular es «editar la estadía»; el alta de la ficha exige además `partes.crear` (lo pide el puerto).
   const puede = await prepararCaso(tx, contexto, reglas, "estadias.editar");
   if (!puede.ok) return sinFicha("SIN_PERMISO");
@@ -53,10 +55,7 @@ export async function fichaDelHuespedEnTx(
     nombre: estadia.titular,
     telefono: estadia.telefono,
     email: estadia.email,
-    // Sin documento queda como alta rápida (`es_atajo`): se completa después.
-    documento: conDocumento
-      ? { tipo: estadia.documentoTipo, numero: estadia.documentoNumero }
-      : null,
+    documento: { tipo: documentoTipo, numero: documentoNumero },
   });
   if (!alta.ok) {
     const error = alta.error;
@@ -83,4 +82,25 @@ export async function fichaDelHuespedEnTx(
     despues: { parteId, sucursalId: estadia.sucursalId },
   });
   return { estado: "VINCULADA", parteId, nueva: true };
+}
+
+/**
+ * Al corregir los datos: si quien ya está en la casa carga o cambia su documento y no tiene ficha, se arma. Devuelve la estadía vigente (vincular le sube la versión).
+ */
+export async function conLaFichaDelDocumento(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  persona: PersonaId,
+  { antes, despues }: Readonly<{ antes: Estadia; despues: Estadia }>,
+): Promise<Estadia> {
+  const cargoDocumento =
+    despues.documentoTipo !== antes.documentoTipo ||
+    despues.documentoNumero !== antes.documentoNumero;
+  if (despues.estado !== "EN_CASA" || !cargoDocumento) return despues;
+  const ficha = await fichaDelHuespedEnTx(tx, contexto, reglas, persona, despues);
+  if (ficha.estado !== "VINCULADA") return despues;
+  const vigente = await tx.estadias.porId(contexto.empresaId, despues.id);
+  if (vigente === null) throw new Error("reservas: la estadía vinculada no se pudo releer");
+  return vigente;
 }

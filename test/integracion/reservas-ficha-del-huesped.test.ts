@@ -162,17 +162,60 @@ describe.skipIf(base === null)("reservas: ficha del huésped al registrar la ent
   });
 
   it("la misma entrada dos veces a la vez crea una sola ficha", async () => {
-    const e = await nuevaEstadia(m, { titular: "Doble Clic" });
+    const e = await nuevaEstadia(m, {
+      titular: "Doble Clic",
+      documentoTipo: "DNI",
+      documentoNumero: "30111004",
+    });
     const [ra, rb] = await Promise.all([entrar(m, e), entrar(m, e)]);
     expect([ra.yaEstaba, rb.yaEstaba].sort()).toEqual([false, true]);
     expect((await fichas(m)).filter((f) => f.nombre === "Doble Clic")).toHaveLength(1);
   });
 
-  it("sin documento no queda trabado: alta rápida", async () => {
+  const editarConDocumento = async (estadiaId: string, numero: string) => {
+    const [actual] = await filas<{ version: number }>("select version from estadia where id = $1", [
+      estadiaId,
+    ]);
+    return casos.editarEstadia(m.ctx(), {
+      estadiaId,
+      versionEsperada: actual?.version ?? 0,
+      titular: "Sin Documento",
+      adultos: 1,
+      menores: 0,
+      documentoTipo: "DNI",
+      documentoNumero: numero,
+    });
+  };
+
+  it("sin documento no queda trabado ni deja ficha; al cargarlo en la casa se crea una sola", async () => {
     const e = await nuevaEstadia(m, { titular: "Sin Documento" });
+    const antes = await fichas(m);
     const r = await entrar(m, e);
-    expect(r.ficha).toMatchObject({ estado: "VINCULADA", nueva: true });
-    expect((await fichas(m)).find((f) => f.nombre === "Sin Documento")?.es_atajo).toBe(true);
+    expect(r.ficha).toEqual({ estado: "SIN_FICHA", motivo: "SIN_DOCUMENTO" });
+    expect(r.estadia.estado).toBe("EN_CASA");
+    expect(await fichas(m)).toEqual(antes);
+
+    const primera = await editarConDocumento(e, "30111005");
+    if (!primera.ok) throw new Error(JSON.stringify(primera.error));
+    const parteId = await parteDe(e);
+    expect(parteId).not.toBeNull();
+    expect((await fichas(m)).find((f) => f.id === parteId)?.es_atajo).toBe(false);
+    // La respuesta trae la versión vigente, y repetir la edición no crea otra ficha.
+    const [fila] = await filas<{ version: number }>("select version from estadia where id = $1", [
+      e,
+    ]);
+    expect(primera.valor.estadia.version).toBe(fila?.version);
+    const despues = await fichas(m);
+    expect((await editarConDocumento(e, "30111005")).ok).toBe(true);
+    expect(await fichas(m)).toEqual(despues);
+  });
+
+  it("cargar el documento antes de la entrada no crea la ficha", async () => {
+    const e = await nuevaEstadia(m, { titular: "Sin Documento" });
+    const antes = await fichas(m);
+    expect((await editarConDocumento(e, "30111006")).ok).toBe(true);
+    expect(await fichas(m)).toEqual(antes);
+    expect(await parteDe(e)).toBeNull();
   });
 
   it("con pasaporte no adivina el país: entra sin ficha", async () => {
@@ -204,7 +247,11 @@ describe.skipIf(base === null)("reservas: ficha del huésped al registrar la ent
       },
     }));
     const sinAlta = armarCasosDeReservas(recortado);
-    const e = await nuevaEstadia(otra, { titular: "Sin Permiso" });
+    const e = await nuevaEstadia(otra, {
+      titular: "Sin Permiso",
+      documentoTipo: "DNI",
+      documentoNumero: "30111007",
+    });
     const r = await sinAlta.registrarEntrada(otra.ctx(), { estadiaId: e });
     if (!r.ok) throw new Error(JSON.stringify(r.error));
     expect(r.valor.ficha).toEqual({ estado: "SIN_FICHA", motivo: "SIN_PERMISO" });
