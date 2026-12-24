@@ -656,8 +656,8 @@
       {
         "op": "reemplazar",
         "ruta": ".github/workflows/ci.yml",
-        "de": "          NEEDS: ${{ toJSON(needs) }}\n",
-        "a": "          NEEDS: ${{ toJSON(needs) }}\n          NODE_OPTIONS: --require ./arquitectura/silencio.cjs\n"
+        "de": "          EVENTO: ${{ github.event_name }}\n",
+        "a": "          EVENTO: ${{ github.event_name }}\n          NODE_OPTIONS: --require ./arquitectura/silencio.cjs\n"
       }
     ],
     "controlEsperado": "Alterar el paso del job gate (no su lógica exportada) no puede pasar en silencio.",
