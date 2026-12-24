@@ -120,3 +120,15 @@ regexTarget = "line"
 regexes = [
   '''^\s*"\d{4}_[a-z0-9_]+\.sql": "[0-9a-f]{64}",?\s*$''',
 ]
+
+# Recorrido de «Pedir el pago» (#1129): un valor inventado de la prueba quedó escrito en dos commits que todavía son alcanzables desde otras ramas, y el escaneo recorre todas. No es un secreto. Falla que previene:
+# la corrida de `main` en rojo permanente por un valor que no es secreto. Angosta: la regla `generic-api-key`, ese archivo y SOLO esos dos commits; sin ningún valor escrito acá. Cualquier otro commit se marca.
+# Chequeo: `test/arquitectura/gitleaks-pedir-pago.test.ts`.
+[[allowlists]]
+description = "Valor inventado del recorrido de pedir el pago, en los dos commits de #1129"
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["36fe0cdbc3ecf79451f42075f72f976917e4f6e3", "398cd78c7415a0881e0f64c44d436e9920f700eb"]
+paths = [
+  '''^test/recorrido/compras-pedir-pago\.recorrido\.ts$''',
+]
