@@ -112,7 +112,7 @@ export const TEXTOS_DE_CAJA = {
   ...TEXTOS_DE_CAJA_FUERTE,
   ...TEXTOS_DE_MOVIMIENTOS_DE_CAJA,
   ...TEXTOS_DE_INGRESO_DE_DINERO,
-  /** FUENTE PENDIENTE (DEC-CAJ-147): falta la aprobación del dueño; el PR no se mergea antes. */
+  /** La base frenó anular en caja un pago o un reintegro de proveedor vigente (DEC-CAJ-147). */
   "caja.error.se_anula_en_compras": {
     porDefecto:
       "Es de Compras. Anulá ahí el pago o el reintegro, o pedíselo a quien administra Compras.",

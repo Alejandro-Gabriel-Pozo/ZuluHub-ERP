@@ -17,7 +17,7 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   // Motivo que la persona puede corregir (DEC-PAN-122).
   CAJA_SERVICIO_ABIERTO: "caja.error.servicio_abierto",
   CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
-  // DEC-CAJ-147 (texto pendiente del dueño): el movimiento es de un pago o reintegro de proveedor vigente.
+  // DEC-CAJ-147: el movimiento es de un pago o reintegro de proveedor vigente.
   CAJA_SE_ANULA_EN_COMPRAS: "caja.error.se_anula_en_compras",
   CAJA_FUERTE_SIN_SALDO_SUFICIENTE: "caja.fuerte.error.sin_saldo",
   CAJA_FUERTE_SALDO_CAMBIO: "caja.fuerte.error.saldo_cambio",

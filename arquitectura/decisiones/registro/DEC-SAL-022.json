@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-022",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La advertencia del plato compartido dice «Esta parte queda sin cobrar: no la paga ninguna cuenta.»",
+  "que_cambia": "Es el texto que se lee al advertir sobre una parte de un plato compartido que nadie paga.",
+  "donde": "Dueño 24/12/2026, hoja 8 (vía Padre), plato compartido: «de acuerdo con ese texto». Respuesta: «1 A, 2 A, 3 A y permisos A, 4 A, 5 A, 6 A.» Texto completo: acta A-69."
+}

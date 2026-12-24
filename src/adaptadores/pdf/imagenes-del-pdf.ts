@@ -7,6 +7,7 @@ import type { ImagenDelPdf } from "pdfkit";
  * transparencia y escribe cada uno cuando termina: con dos (logo y firma) el orden de los objetos dependía de cuál terminara primero, y los
  * mismos datos daban bytes distintos. Además un PNG con los datos rotos cortaba el PROCESO entero (el error salía de una función de aviso, sin
  * nadie que lo atrape): acá se descomprime antes, y la generación se rechaza.
+ * Parchea un interno de `pdfkit` (`image.decodePixels`): al actualizar `pdfkit` o `png-js`, correr entero `adaptadores/pdf`.
  * Chequeo: `imagenes-del-pdf.test.ts`.
  */
 export async function escribirImagen(doc: PDFDocument, bytes: Uint8Array): Promise<ImagenDelPdf> {

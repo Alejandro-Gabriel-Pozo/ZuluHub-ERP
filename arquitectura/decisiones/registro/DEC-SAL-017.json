@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CORREGIDA",
   "decision": "Con platos sin enviar, donde no se puede cobrar se lee «Hay productos sin enviar. Envialos o sacalos para poder cobrar.»",
-  "que_cambia": "Reemplaza el texto anterior, que pedía enviar el pedido: si el cliente se arrepintió, la salida es sacar, no enviar. Sale solo con platos «Para enviar» y a quien puede cobrar. Solo en espera, «Cobrar» queda apagado sin texto (pregunta abierta).",
+  "que_cambia": "Reemplaza el texto anterior, que pedía enviar el pedido: si el cliente se arrepintió, la salida es sacar, no enviar. Sale solo con platos «Para enviar» y a quien puede cobrar. Solo en espera se lee otro texto (DEC-SAL-020).",
   "donde": "Dueño 24/12/2026 (vía Padre): «B5 A con otro texto» y «B5. Texto: «Hay productos sin enviar. Envialos o sacalos para poder cobrar.»». Antes: acta A-66, punto B5 (23/12)."
 }
