@@ -288,3 +288,13 @@ describe("PantallaDeListaDeCompras: el enlace «Exportar»", () => {
     expect(exportar()).toBeNull();
   });
 });
+
+describe("compras: un solo botón lleno", () => {
+  it("«Aplicar filtros» es secundario", async () => {
+    await render(<PantallaDeListaDeCompras lista={lista([fila(1)])} textos={textosDeCompras()} />);
+    await expect
+      .element(page.getByRole("button", { name: "Aplicar filtros" }))
+      .toHaveAttribute("data-variante", "secundaria");
+    expect(document.querySelectorAll('[data-variante="primaria"]').length).toBeLessThanOrEqual(1);
+  });
+});

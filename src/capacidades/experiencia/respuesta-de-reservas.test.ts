@@ -16,18 +16,40 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_CAPACIDAD_INVALIDA: "reservas.error.capacidad",
       RESERVAS_YA_CARGADO: "reservas.error.ya_cargado",
       RESERVAS_HABITACION_OCUPADA: "reservas.error.habitacion_ocupada",
+      RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE: "reservas.error.tipo_de_empresa_ya_existe",
+      RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL: "reservas.error.tipo_de_empresa_en_la_sucursal",
+      RESERVAS_TIPO_DE_EMPRESA_EN_USO: "reservas.error.tipo_de_empresa_en_uso",
+      RESERVAS_TIPO_CON_PRECIOS_COMPARTIDOS: "reservas.error.tipo_con_precios_compartidos",
       RESERVAS_TARIFA_YA_EXISTE: "reservas.error.tarifa_ya_existe",
+      RESERVAS_FERIADO_YA_EXISTE: "reservas.error.feriado_ya_existe",
       RESERVAS_TARIFA_CAMBIO: "reservas.error.tarifa_cambio",
       RESERVAS_CONCEPTO_YA_ESTA: "reservas.error.concepto_ya_esta",
       RESERVAS_CONCEPTO_BASE: "reservas.error.concepto_base",
       RESERVAS_TEMPORADA_SUPERPUESTA: "reservas.error.temporada_superpuesta",
+      RESERVAS_DEMASIADAS_SUCURSALES: "reservas.error.demasiadas_sucursales",
+      RESERVAS_DEMASIADOS_PRECIOS: "reservas.error.demasiados_precios",
     });
     const texto = (c: ClaveDeTexto) => CATALOGO_DE_TEXTOS[c].porDefecto;
+    expect(texto("reservas.error.demasiadas_sucursales")).toBe(
+      "Se pueden vincular hasta 10 sucursales.",
+    );
+    expect(texto("reservas.error.demasiados_precios")).toBe(
+      "Son demasiados precios para guardar de una vez. Cargalos en partes.",
+    );
     expect(texto("reservas.error.tipo_ya_existe")).toBe("Ya existe un tipo con ese nombre");
     expect(texto("reservas.error.habitacion_ya_existe")).toBe(
       "Ya existe una habitación con ese nombre",
     );
     expect(texto("reservas.error.ya_cargado")).toBe("Ya hay un cambio cargado para ese día");
+    expect(texto("reservas.error.tipo_de_empresa_ya_existe")).toBe(
+      "Ya hay un tipo de la empresa con ese nombre.",
+    );
+    expect(texto("reservas.error.tipo_de_empresa_en_la_sucursal")).toBe(
+      "Otro tipo de esta sucursal ya usa ese tipo de la empresa.",
+    );
+    expect(texto("reservas.error.tipo_de_empresa_en_uso")).toBe(
+      "Hay sucursales que usan este tipo.",
+    );
     expect(texto("reservas.error.habitacion_ocupada")).toBe(
       "La habitación ya está ocupada o bloqueada en esas noches",
     );

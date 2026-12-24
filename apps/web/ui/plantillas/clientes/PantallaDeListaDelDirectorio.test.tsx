@@ -131,3 +131,12 @@ describe("PantallaDeListaDelDirectorio", () => {
     await verificarFoco(page.getByLabelText("Buscar").element() as HTMLElement);
   });
 });
+
+describe("un solo botón lleno", () => {
+  it("es «Nuevo»; «Aplicar filtros» es secundario", async () => {
+    await render(pantalla());
+    expect(
+      [...document.querySelectorAll('[data-variante="primaria"]')].map((e) => e.textContent),
+    ).toEqual(["Nuevo"]);
+  });
+});

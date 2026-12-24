@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
@@ -209,4 +209,41 @@ describe("VentaRapida con cobro", () => {
     await expect.element(page.getByRole("button", { name: /Medialuna/ })).toBeDisabled();
     await expect.element(cobrarBoton()).toBeDisabled();
   });
+});
+
+describe("la barra de la venta en el celular", () => {
+  const caja = (e: Element | null | undefined) => {
+    if (!e) throw new Error("no está en la pantalla");
+    return e.getBoundingClientRect();
+  };
+
+  afterEach(() => {
+    document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+  });
+
+  // La app usa la letra del equipo: se prueba con la que haya y con una ancha (la del corredor de CI), que es la que desbordaba.
+  const LETRAS = ["system-ui", '"DejaVu Sans", Verdana, sans-serif'];
+
+  it.each(
+    LETRAS.flatMap((letra) => ["800.00", "9999999.00", "999999999.00"].map((m) => [m, letra])),
+  )(
+    "con un total de %s y letra %s, el total se ve entero en el mismo renglón que «Ver cuenta» y «Cobrar», sin pisarlos",
+    async (monto, letra) => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", letra);
+      await pantalla({ total: monto });
+      await agregarUna();
+      await expect.element(cobrarBoton()).toBeEnabled();
+      const total = document.querySelector("[data-total]");
+      const verCuenta = caja(document.querySelector('[aria-controls="cuenta-de-la-venta"]'));
+      const cobrar = caja(cobrarBoton().element());
+      const importe = caja(total);
+      expect(total?.scrollWidth).toBeLessThanOrEqual(total?.clientWidth ?? 0);
+      expect(importe.left).toBeGreaterThanOrEqual(verCuenta.right);
+      expect(importe.right).toBeLessThanOrEqual(cobrar.left);
+      // Un solo renglón (DEC-VEN-111): los tres se cruzan en la vertical.
+      expect(verCuenta.bottom).toBeGreaterThan(importe.top);
+      expect(cobrar.bottom).toBeGreaterThan(importe.top);
+      expect(cobrar.right).toBeLessThanOrEqual(window.innerWidth);
+    },
+  );
 });

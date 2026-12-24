@@ -1,3 +1,4 @@
+import { prefijoDeLasTomasDeLaFactura } from "../dominio/costo-de-la-factura";
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
@@ -65,6 +66,8 @@ export interface RepositorioDeCorrecciones {
     recepcionIds: readonly string[],
   ): Promise<readonly CorreccionGuardada[]>;
   insertar(empresa: EmpresaId, alta: AltaDeCorreccion): Promise<boolean>;
+  /** Los productos (sin repetir) de las líneas cuyo costo se tomó de esa factura, aunque su conciliación ya se haya anulado. */
+  productosConCostoTomadoDe(empresa: EmpresaId, comprobanteId: string): Promise<readonly string[]>;
 }
 
 const COLUMNAS = [
@@ -178,6 +181,25 @@ export function crearRepositorioDeCorrecciones(db: Kysely<ComprasDb>): Repositor
         .execute();
       return filas.map(aCorreccion);
     },
+    async productosConCostoTomadoDe(empresa, comprobanteId) {
+      // Un UUID no trae `%` ni `_`: el `like` busca el prefijo y nada más.
+      if (!esUuid(comprobanteId)) return [];
+      const filas = await db
+        .selectFrom("correccion_de_compra as c")
+        .innerJoin("linea_de_recepcion as l", (unir) =>
+          unir
+            .onRef("l.empresa_id", "=", "c.empresa_id")
+            .onRef("l.recepcion_id", "=", "c.recepcion_id")
+            .onRef("l.numero", "=", "c.linea"),
+        )
+        .select("l.producto_id as producto_id")
+        .distinct()
+        .where("c.empresa_id", "=", empresa)
+        .where("c.motivo", "like", `${prefijoDeLasTomasDeLaFactura(comprobanteId)}%`)
+        .execute();
+      return filas.map((f) => f.producto_id);
+    },
+
     async insertar(empresa, alta) {
       const fila = await db
         .insertInto("correccion_de_compra")

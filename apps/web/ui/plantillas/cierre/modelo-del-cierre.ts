@@ -8,6 +8,7 @@ import type { TonoDeEstado } from "../../componentes/Insignia";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { datosDelIngreso, rotuloDeLaCuenta, rotuloDelMovimiento } from "../caja/modelo-de-la-caja";
 import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
+import { detalleDelControl, type EnlaceDelControl } from "./detalle-del-control";
 
 /**
  * El modelo de vista de «Cierre del día» (maqueta aceptada `cierre-del-dia.html`, tres pasos; `Pedernal-docs/11-especificaciones/conceptos/pantalla-cierre-del-dia.md`): de lo que entrega
@@ -28,6 +29,8 @@ export type AccionesDelCierre = Readonly<{
   corregirMedio: boolean;
   /** Declarar el total de un medio y dar el «Conforme general» (la misma acción, `declaraciones_de_total.registrar`). */
   declarar: boolean;
+  /** «Registrar diferencia» en un día cerrado. */
+  registrarDiferencia: boolean;
 }>;
 
 /**
@@ -68,8 +71,10 @@ export type ControlVisto = Readonly<{
   modulo: string;
   rotulo: string;
   cantidad: number;
-  /** Las filas de «Cobrado contra el ticket» («Ticket 7 · Diferencia $ 2.000,00»); vacío en los demás. */
+  /** Las filas de «Cobrado contra el ticket» («Ticket 7 · Diferencia $ 2.000,00») o las mesas abiertas («Mesa 4»); vacío en los demás. */
   detalle: readonly string[];
+  /** Adónde ir a resolverlo; `null` si no hay adónde. */
+  enlace: EnlaceDelControl | null;
   /** Solo con el día cerrado y el control reconocido: «Reconocido por … · …». */
   constancia: string | null;
   /** La observación con que se reconoció (solo cerrada). */
@@ -170,6 +175,8 @@ export type ModeloDelCierre = Readonly<{
   correcciones: readonly CorreccionPosteriorVista[];
   /** Solo con la jornada CERRADA y alguna salida. */
   salidas: SalidasVistas | null;
+  /** Las cajas de un día CERRADO contra las que se puede registrar una diferencia; vacío en cualquier otro estado. */
+  cajasDelDia: CierreParaLaPantalla["cajasDelDia"];
   acciones: AccionesDelCierre;
 }>;
 
@@ -217,13 +224,6 @@ const lineaDeQuien = (
 function armarLosControles(
   cierre: CierreParaLaPantalla,
 ): readonly (ControlVisto & Readonly<{ severidad: string }>)[] | null {
-  const filasDeTicket = (cierre.conciliacion?.cobradoContraTicket ?? []).map((t) =>
-    t.mesaAnulada !== null
-      ? `${texto({}, "cierre.diferencia_por_anulacion_de_la_mesa", { mesa: String(t.mesaAnulada) })} · ${formatearImporte(t.diferencia)}`
-      : t.ticketNumero === null
-        ? `${texto({}, "caja.arqueo.diferencia")} ${formatearImporte(t.diferencia)}`
-        : `${texto({}, "cierre.ticket_numero", { numero: String(t.ticketNumero) })} · ${texto({}, "caja.arqueo.diferencia")} ${formatearImporte(t.diferencia)}`,
-  );
   // Stryker disable next-line ArrayDeclaration: un elemento ajeno sin severidad no entra en ningún grupo (`de` filtra por severidad), así que el arreglo inicial vacío no se distingue de uno con ese elemento.
   const controles: (ControlVisto & Readonly<{ severidad: string }>)[] = [];
   for (const c of cierre.controles) {
@@ -236,7 +236,7 @@ function armarLosControles(
       severidad: c.severidad,
       rotulo: texto({}, clave),
       cantidad: c.cantidad,
-      detalle: c.clave === "caja.cobrado_contra_ticket" ? filasDeTicket : [],
+      ...detalleDelControl(cierre, c.clave),
       constancia: c.reconocido
         ? lineaDeQuien("cierre.reconocido_por", c.reconocidoPor, c.reconocidoEn)
         : null,
@@ -379,6 +379,7 @@ export function armarElModeloDelCierre(
           }))
         : [],
     salidas: estado === "CERRADA" ? armarLasSalidas(cierre.salidas) : null,
+    cajasDelDia: estado === "CERRADA" ? cierre.cajasDelDia : [],
     acciones,
   };
 }

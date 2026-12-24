@@ -1,5 +1,6 @@
-import PDFDocument from "pdfkit";
+import PDFDocument, { type ImagenDelPdf } from "pdfkit";
 import { exigirTextoSoportado } from "./caracteres-del-pdf";
+import { escribirImagen } from "./imagenes-del-pdf";
 import { crearPincel, GROSOR, mm, type Pincel } from "./pincel-del-pdf";
 
 /**
@@ -93,6 +94,7 @@ function bloquesDeLaFirma(
   doc: PDFDocument,
   p: Pincel,
   firma: NonNullable<HojaDePresupuesto["firma"]>,
+  imagen: ImagenDelPdf,
 ): Bloque {
   const lineas = [firma.nombre, firma.cargo, firma.emitido];
   const x = ANCHO - MARGEN - ANCHO_DE_LA_FIRMA;
@@ -100,7 +102,7 @@ function bloquesDeLaFirma(
   return {
     alto: ALTO_DE_LA_FIRMA + altos.reduce((s, a) => s + a, AIRE),
     dibujar: (y) => {
-      doc.image(firma.imagen, x, y, {
+      doc.image(imagen, x, y, {
         fit: [ANCHO_DE_LA_FIRMA, ALTO_DE_LA_FIRMA],
         align: "center",
       });
@@ -157,10 +159,17 @@ export async function generarPdfDelPresupuesto(
     y += AIRE;
   };
 
+  // Antes de dibujar, y de a una: ver `imagenes-del-pdf.ts`.
+  const logo = hoja.logo === null ? null : await escribirImagen(doc, hoja.logo);
+  const firma =
+    hoja.firma === null
+      ? null
+      : { ...hoja.firma, abierta: await escribirImagen(doc, hoja.firma.imagen) };
+
   paginaNueva();
   // El logo, arriba a la izquierda y encima del nombre de quien emite (dueño, como en la factura).
-  if (hoja.logo !== null) {
-    doc.image(hoja.logo, MARGEN, y, { fit: [ANCHO_DEL_LOGO, ALTO_DEL_LOGO] });
+  if (logo !== null) {
+    doc.image(logo, MARGEN, y, { fit: [ANCHO_DEL_LOGO, ALTO_DEL_LOGO] });
     y += ALTO_DEL_LOGO;
     espacio();
   }
@@ -195,9 +204,9 @@ export async function generarPdfDelPresupuesto(
       },
     });
   }
-  if (hoja.firma !== null) {
+  if (firma !== null) {
     espacio();
-    poner(bloquesDeLaFirma(doc, p, hoja.firma));
+    poner(bloquesDeLaFirma(doc, p, firma, firma.abierta));
   }
   doc.end();
   await terminado;

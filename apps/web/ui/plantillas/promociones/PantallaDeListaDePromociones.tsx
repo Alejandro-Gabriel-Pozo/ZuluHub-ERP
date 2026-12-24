@@ -40,36 +40,49 @@ export function PantallaDeListaDePromociones({
         <p>{textos.vacia}</p>
       ) : (
         <div className={estilos["envoltorio"]}>
-          <table className={estilos["tabla"]}>
-            <thead>
-              <tr>
-                <th scope="col">{textos.nombre}</th>
-                <th scope="col" className={estilos["numero"]}>
+          {/* Los roles van escritos: en el celular cada fila se dibuja como tarjeta (`display: grid`) y así la tabla no deja de ser tabla para el lector de pantalla. */}
+          <table className={estilos["tabla"]} role="table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">
+                  {textos.nombre}
+                </th>
+                <th scope="col" role="columnheader" className={estilos["numero"]}>
                   {textos.precio}
                 </th>
-                <th scope="col" className={estilos["numero"]}>
+                <th scope="col" role="columnheader" className={estilos["numero"]}>
                   {textos.lugares}
                 </th>
-                <td />
+                <td role="cell" />
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {filas.map((f) => {
                 const accion = acciones[f.id];
                 return (
-                  <tr key={f.id} data-resaltada={f.id === resaltada}>
-                    <th scope="row">
+                  <tr key={f.id} role="row" data-resaltada={f.id === resaltada}>
+                    <th scope="row" role="rowheader">
                       <div className={estilos["nombre"]}>
                         <span>{f.nombre}</span>
                         {f.marca === null ? null : <Insignia tono="aviso">{f.marca}</Insignia>}
                       </div>
                     </th>
-                    <td className={estilos["numero"]}>{f.precio}</td>
-                    <td className={estilos["numero"]}>{f.lugares}</td>
-                    <td>
+                    <td role="cell" className={estilos["numero"]}>
+                      {f.precio}
+                    </td>
+                    <td role="cell" className={`${estilos["numero"]} ${estilos["lugares"]}`}>
+                      {/* Solo en el celular, donde no se ve el encabezado; el lector de pantalla ya lo lee por la columna. */}
+                      <span className={estilos["rotulo"]} aria-hidden="true">
+                        {textos.lugares}{" "}
+                      </span>
+                      {f.lugares}
+                    </td>
+                    <td role="cell" className={estilos["celdaDeAcciones"]}>
                       <div className={estilos["acciones"]}>
                         {f.hrefDeEditar === null ? null : (
-                          <EnlaceDeAccion href={f.hrefDeEditar}>{textos.editar}</EnlaceDeAccion>
+                          <EnlaceDeAccion href={f.hrefDeEditar} variante="secundaria">
+                            {textos.editar}
+                          </EnlaceDeAccion>
                         )}
                         {accion === undefined ? null : (
                           <FormularioDeEstadoDeSeccion

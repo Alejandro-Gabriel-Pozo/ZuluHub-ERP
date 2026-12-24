@@ -8,7 +8,12 @@ import { crearBaseAparte } from "./entorno";
 import { aplicarLosPresupuestos, revertirLosPresupuestos } from "./presupuestos-apoyo";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
-import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
+import {
+  aplicarLosRenglones,
+  revertirLosRenglones,
+  aplicarLaCompartida,
+  revertirLaCompartida,
+} from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
@@ -607,6 +612,20 @@ describe.skipIf(base === null)(
             "utf8",
           );
           const tarifas = await readFile(join(CARPETA_DE_MIGRACIONES, "0191_tarifas.sql"), "utf8");
+          // Los tipos de la empresa (0234) agregan una columna a los tipos de habitación: se revierten antes de todo.
+          const reversionDeTiposDeEmpresa = await readFile(
+            join(
+              CARPETA_DE_MIGRACIONES,
+              "reversiones/0234_revertir_tipos_de_habitacion_de_empresa.sql",
+            ),
+            "utf8",
+          );
+          const tiposDeEmpresa = await readFile(
+            join(CARPETA_DE_MIGRACIONES, "0234_tipos_de_habitacion_de_empresa.sql"),
+            "utf8",
+          );
+          await c.query(await revertirLaCompartida());
+          await c.query(reversionDeTiposDeEmpresa);
           // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
           await c.query(await revertirLosPresupuestos());
           await c.query(await revertirLosRenglones());
@@ -634,6 +653,8 @@ describe.skipIf(base === null)(
           await c.query(tarifas);
           await c.query(await aplicarLosRenglones());
           await c.query(await aplicarLosPresupuestos());
+          await c.query(tiposDeEmpresa);
+          await c.query(await aplicarLaCompartida());
         } finally {
           await c.end();
           await aparte.destruir();

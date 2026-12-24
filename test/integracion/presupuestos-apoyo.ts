@@ -24,8 +24,29 @@ const MIGRACION = archivoDe(".", "_presupuestos.sql");
 const REVERSION = archivoDe("reversiones", "_revertir_presupuestos.sql");
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
-export const revertirLosPresupuestos = () => leer(REVERSION);
-export const aplicarLosPresupuestos = () => leer(MIGRACION);
+/**
+ * Quitar y volver a poner los presupuestos (0218) junto con lo que cuelga de `presupuesto`: la emisión firmada (0224), la marca de aceptado vencido (0220) y la respuesta sin envío (0236). Se revierte del último al primero y se
+ * aplica al revés. Una migración nueva que apunte a `presupuesto` se suma acá: si no, la reversión de 0218 falla en quien use estos ayudantes.
+ */
+const EN_ORDEN = [
+  { migracion: MIGRACION, reversion: REVERSION },
+  {
+    migracion: archivoDe(".", "_aceptar_presupuesto_vencido.sql"),
+    reversion: archivoDe("reversiones", "_revertir_aceptar_presupuesto_vencido.sql"),
+  },
+  {
+    migracion: archivoDe(".", "_emision_de_presupuesto.sql"),
+    reversion: archivoDe("reversiones", "_revertir_emision_de_presupuesto.sql"),
+  },
+  {
+    migracion: archivoDe(".", "_respuesta_sin_envio.sql"),
+    reversion: archivoDe("reversiones", "_revertir_respuesta_sin_envio.sql"),
+  },
+];
+const juntos = async (archivos: readonly string[]) =>
+  (await Promise.all(archivos.map(leer))).join("\n");
+export const revertirLosPresupuestos = () => juntos(EN_ORDEN.map((x) => x.reversion).reverse());
+export const aplicarLosPresupuestos = () => juntos(EN_ORDEN.map((x) => x.migracion));
 
 const HUELLA = "a".repeat(64);
 export const AHORA = "2026-12-22T12:00:00Z";
@@ -137,9 +158,6 @@ export async function darDeAlta(
   acepta(await insertar(s, "presupuesto_renglon", renglon(mundo, id)));
   return id;
 }
-
-export const revertirLaEmision = () =>
-  leer(archivoDe("reversiones", "_revertir_emision_de_presupuesto.sql"));
 
 /** La plantilla (una vez por empresa) y la emisión de la revisión vigente: sin ellas la base no deja pasar a ENVIADO (0224). Todo inventado; no hay PDF real. */
 export async function sembrarEmision(

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
-import type { PestanasArmadas } from "./modelo-de-reservas";
+import type { PestanasArmadas } from "./modelo-de-pestanas";
 import type { ListaDeTarifasArmada } from "./modelo-de-tarifas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
@@ -16,6 +16,7 @@ export function PantallaDeTarifas({
   nuevaClave,
   pestanas = null,
   error,
+  feriados = null,
 }: Readonly<{
   /** `null` si no se pudo listar (entonces va `error`). */
   lista: ListaDeTarifasArmada | null;
@@ -23,6 +24,8 @@ export function PantallaDeTarifas({
   nuevaClave: () => string;
   pestanas?: PestanasArmadas | null;
   error?: ReactNode;
+  /** La sección de «Feriados» ya armada. */
+  feriados?: ReactNode;
 }>) {
   if (lista === null) {
     return (
@@ -56,11 +59,13 @@ export function PantallaDeTarifas({
             <div className={estilos["cabecera"]}>
               <a href={fila.href}>{fila.nombre}</a>
               {fila.pausada === null ? null : <span>{fila.pausada}</span>}
+              {fila.compartida === null ? null : <span>{fila.compartida}</span>}
             </div>
             <p className={estilos["detalle"]}>{fila.detalle}</p>
           </li>
         ))}
       </ul>
+      {feriados}
     </div>
   );
 }

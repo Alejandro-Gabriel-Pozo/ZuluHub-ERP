@@ -8,7 +8,6 @@ import {
   HORAS_POR_DEFECTO,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-habitaciones";
 import {
-  armarLasPestanas,
   armarLosTipos,
   diaSiguiente,
   fechaDeReservas,
@@ -18,6 +17,7 @@ import {
   type OfertasDeLaPantalla,
   type TipoDeLaLista,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-reservas";
+import { armarLasPestanas } from "../../apps/web/ui/plantillas/reservas/modelo-de-pestanas";
 
 /**
  * El modelo de «Tipos de habitación» y «Habitaciones» (PR-RES-1, maqueta aprobada: DEC-RES-030): qué renglón ve cada tipo y cada habitación, qué botones salen según las acciones de la persona y
@@ -25,6 +25,7 @@ import {
  */
 
 const TODAS: OfertasDeLaPantalla = {
+  editarTiposDeEmpresa: true,
   crearTipo: true,
   editarTipo: true,
   desactivarTipo: true,
@@ -69,6 +70,7 @@ const tipo = (cambios: Partial<TipoDeLaLista> = {}): TipoDeLaLista => ({
   capacidad: DOBLE,
   proximaCapacidad: null,
   habitaciones: 3,
+  tipoDeEmpresaId: null,
   ...cambios,
 });
 const habitacion = (cambios: Partial<HabitacionDeLaLista> = {}): HabitacionDeLaLista => ({
@@ -109,6 +111,7 @@ describe("«Tipos de habitación»", () => {
     const lista = armarLosTipos(
       {
         hoy: "2026-12-11",
+        tiposDeEmpresa: [],
         tipos: [
           tipo({
             proximaCapacidad: {
@@ -140,6 +143,7 @@ describe("«Tipos de habitación»", () => {
       {
         hoy: "2026-12-11",
         tipos: [tipo({ activo: false, encuadre: "LOCACION", habitaciones: 1 })],
+        tiposDeEmpresa: [],
       },
       TODAS,
     ).filas;
@@ -150,7 +154,7 @@ describe("«Tipos de habitación»", () => {
 
   it("sin acciones solo se lista: ningún botón", () => {
     const lista = armarLosTipos(
-      { hoy: "2026-12-11", tipos: [tipo(), tipo({ id: "t2", activo: false })] },
+      { hoy: "2026-12-11", tipos: [tipo(), tipo({ id: "t2", activo: false })], tiposDeEmpresa: [] },
       {},
     );
     expect(lista.agregar).toBeNull();
@@ -163,7 +167,7 @@ describe("«Tipos de habitación»", () => {
 
   it("con desactivar y sin reactivar, el desactivado no ofrece botón de estado", () => {
     const [activo, inactivo] = armarLosTipos(
-      { hoy: "2026-12-11", tipos: [tipo(), tipo({ id: "t2", activo: false })] },
+      { hoy: "2026-12-11", tipos: [tipo(), tipo({ id: "t2", activo: false })], tiposDeEmpresa: [] },
       { desactivarTipo: true },
     ).filas;
     expect(activo?.estado?.reactivar).toBe(false);
@@ -270,16 +274,20 @@ describe("pestañas de Reservas", () => {
     armados: true,
     camas: true,
     tarifas: true,
+    cortesias: true,
   };
-  const SOLO = (...claves: ("tipos" | "habitaciones" | "armados" | "camas" | "tarifas")[]) => ({
+  const SOLO = (
+    ...claves: ("tipos" | "habitaciones" | "armados" | "camas" | "tarifas" | "cortesias")[]
+  ) => ({
     tipos: claves.includes("tipos"),
     habitaciones: claves.includes("habitaciones"),
     armados: claves.includes("armados"),
     camas: claves.includes("camas"),
     tarifas: claves.includes("tarifas"),
+    cortesias: claves.includes("cortesias"),
   });
 
-  it("con las cinco pantallas a la vista: las cinco pestañas, con la actual marcada", () => {
+  it("con las seis pantallas a la vista: las seis pestañas, con la actual marcada", () => {
     const desdeTipos = armarLasPestanas("tipos", TODAS_LAS_PANTALLAS);
     expect(desdeTipos).toEqual({
       etiqueta: "Reservas",
@@ -289,6 +297,7 @@ describe("pestañas de Reservas", () => {
         { href: "/reservas/armados", texto: "Armados", actual: false },
         { href: "/reservas/camas", texto: "Camas", actual: false },
         { href: "/reservas/tarifas", texto: "Tarifas", actual: false },
+        { href: "/reservas/cortesias", texto: "Cortesías", actual: false },
       ],
     });
     for (const [actual, posicion] of [
@@ -296,9 +305,10 @@ describe("pestañas de Reservas", () => {
       ["armados", 2],
       ["camas", 3],
       ["tarifas", 4],
+      ["cortesias", 5],
     ] as const) {
       expect(armarLasPestanas(actual, TODAS_LAS_PANTALLAS)?.items.map((i) => i.actual)).toEqual(
-        [0, 1, 2, 3, 4].map((i) => i === posicion),
+        [0, 1, 2, 3, 4, 5].map((i) => i === posicion),
       );
     }
   });
@@ -321,5 +331,33 @@ describe("pestañas de Reservas", () => {
 
   it("la pantalla actual figura aunque el permiso de verla no llegue (la página ya pasó por su guard)", () => {
     expect(armarLasPestanas("tipos", SOLO("habitaciones"))?.items).toHaveLength(2);
+  });
+});
+
+describe("armarLosTipos: los tipos de la empresa", () => {
+  const datos = {
+    hoy: "2026-12-11",
+    tipos: [tipo({ tipoDeEmpresaId: "e1" }), tipo({ id: "t2" })],
+    tiposDeEmpresa: [{ id: "e1", nombre: "Doble", version: 2 }],
+  };
+
+  it("cada tipo de la sucursal dice a cuál corresponde y la ventana lo ofrece elegido", () => {
+    const lista = armarLosTipos(datos, TODAS);
+    expect(lista.filas.map((f) => f.deEmpresa)).toEqual([
+      "Tipo de la empresa: Doble",
+      "Sin tipo de la empresa",
+    ]);
+    expect(lista.filas.map((f) => f.editar?.tipoDeEmpresa?.valor)).toEqual(["e1", ""]);
+    expect(lista.deEmpresa.filas.map((f) => [f.nombre, f.editar?.texto, f.baja?.texto])).toEqual([
+      ["Doble", "Editar", "Dar de baja"],
+    ]);
+  });
+
+  it("sin el permiso de la lista no hay botones de la empresa; sin tipos de empresa no hay selector", () => {
+    const sinPermiso = armarLosTipos(datos, { ...TODAS, editarTiposDeEmpresa: false });
+    expect(sinPermiso.deEmpresa.agregar).toBeNull();
+    expect(sinPermiso.deEmpresa.filas.map((f) => [f.editar, f.baja])).toEqual([[null, null]]);
+    const sinTipos = armarLosTipos({ ...datos, tiposDeEmpresa: [] }, TODAS);
+    expect(sinTipos.filas.map((f) => f.editar?.tipoDeEmpresa)).toEqual([null, null]);
   });
 });

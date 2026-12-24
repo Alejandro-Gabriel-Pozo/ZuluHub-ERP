@@ -1,10 +1,12 @@
 import { errorDeCodigo } from "../../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { cobroDeLaPagina } from "../../../../../../../../servidor/cobrar";
+import { accionesDeLaPantallaDeCaja } from "../../../../../../../../servidor/ofertas-de-caja";
 import { clientesParaVenderDeLaPagina } from "../../../../../../../../servidor/vender-a-cuenta";
 import { puedeCobrarLaMesa } from "../../../../../../../../servidor/ofertas-de-salon";
 import { cargarLaFichaDeLaMesa } from "../../../../../../../../servidor/salon";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
+import { RUTA_DE_LA_CAJA } from "../../../../../../../../ui/plantillas/caja/lista-de-caja";
 import { textosDeCobrar } from "../../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { textosDeVenderACuenta } from "../../../../../../../../ui/plantillas/cobrar/textos-de-vender-a-cuenta";
 import { textosDeDividirEnElCobro } from "../../../../../../../../ui/plantillas/cobrar/textos-de-dividir-en-el-cobro";
@@ -70,6 +72,10 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
         total={aCobrar.total}
         preparado={preparado.dato}
         textos={textosDeCobrar()}
+        // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
+        rutaParaAbrirLaCaja={
+          (await accionesDeLaPantallaDeCaja(contexto)).abrir ? RUTA_DE_LA_CAJA : null
+        }
         textosDeDividir={textosDeDividirEnElCobro()}
         deLaDivision={
           hija === undefined

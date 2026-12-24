@@ -11,6 +11,13 @@
   gap: var(--espacio-3);
 }
 
+/* La orientación se elige una vez: sus botones pesan menos que las mesas y los filtros, sin perder el alto para tocar. */
+.orientacion button {
+  padding: var(--espacio-1) var(--espacio-3);
+  border-width: var(--borde-grosor);
+  font-weight: inherit;
+}
+
 .leyenda {
   display: flex;
   flex-wrap: wrap;

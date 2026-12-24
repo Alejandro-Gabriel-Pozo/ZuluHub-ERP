@@ -112,7 +112,8 @@ function BotonQueEnvia({
 export function AccionesDelPresupuesto({
   id,
   estado,
-  vencido,
+  confirmarAlAceptar,
+  conPdf,
   firmar,
   anular,
   aceptar,
@@ -120,16 +121,29 @@ export function AccionesDelPresupuesto({
 }: Readonly<{
   id: string;
   estado: EstadoEnPantalla;
-  vencido: boolean;
+  confirmarAlAceptar: boolean;
+  conPdf: boolean;
   firmar: AccionConMotivo;
   anular: AccionConMotivo;
   aceptar: AccionConMotivo;
   rechazar: AccionConMotivo;
 }>) {
-  const descargar = (
+  // Uno contestado sin firmar no tiene PDF que descargar.
+  const descargar = conPdf ? (
     <EnlaceDeAccion href={rutaDelPdfDePresupuesto(id)} variante="secundaria">
       {t("presupuestos.accion.descargar")}
     </EnlaceDeAccion>
+  ) : null;
+  // La respuesta se registra sobre uno enviado o, sin firmar, sobre un borrador.
+  const responder = (
+    <>
+      <BotonQueEnvia
+        accion={aceptar}
+        rotulo={t("presupuestos.accion.aceptado")}
+        pregunta={confirmarAlAceptar ? t("presupuestos.aviso.aceptar_vencido") : null}
+      />
+      <HojaConMotivo accion={rechazar} rotulo={t("presupuestos.accion.rechazado")} />
+    </>
   );
   // Uno rechazado conserva su PDF firmado; uno anulado no ofrece nada.
   if (estado === "ANULADO") return null;
@@ -145,19 +159,11 @@ export function AccionesDelPresupuesto({
             {t("presupuestos.accion.ver_borrador")}
           </EnlaceDeAccion>
           <BotonQueEnvia accion={firmar} rotulo={t("presupuestos.accion.emitir_y_enviar")} />
+          {responder}
         </>
       ) : null}
       {estado === "ENVIADO" || estado === "ACEPTADO" ? descargar : null}
-      {estado === "ENVIADO" ? (
-        <>
-          <BotonQueEnvia
-            accion={aceptar}
-            rotulo={t("presupuestos.accion.aceptado")}
-            pregunta={vencido ? t("presupuestos.aviso.aceptar_vencido") : null}
-          />
-          <HojaConMotivo accion={rechazar} rotulo={t("presupuestos.accion.rechazado")} />
-        </>
-      ) : null}
+      {estado === "ENVIADO" ? responder : null}
       {estado === "ENVIADO" || estado === "ACEPTADO" ? (
         <EnlaceDeAccion href={rutaDeReemplazarPresupuesto(id)} variante="secundaria">
           {t("presupuestos.accion.reemplazar")}

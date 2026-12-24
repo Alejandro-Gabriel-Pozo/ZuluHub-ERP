@@ -8,10 +8,12 @@ import {
   errDelRechazo,
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
+import { idDerivado } from "./conjunto-de-opciones";
 import {
   leerElPedidoDeAgregarConcepto,
   leerElPedidoDeAgregarTemporada,
   leerElPedidoDeBajaDeTemporada,
+  leerElPedidoDeCargaDePrecios,
   leerElPedidoDeCrearTarifa,
   leerElPedidoDeEditarTarifa,
   leerElPedidoDeQuitarConcepto,
@@ -23,12 +25,27 @@ import {
   traducirErrorDeReservas,
   traducirErrorDeTarifas,
 } from "./errores-de-reservas";
+import {
+  casillasDeLaTarifa,
+  temporadasConPrecios,
+  tiposParaLaGrilla,
+  type CasillaParaLaPantalla,
+  type LecturasParaLaGrilla,
+  type TemporadaParaLaPantalla,
+} from "./precios-de-tarifas";
+import { aTarifa, type TarifaParaLaPantalla } from "./tarifa-para-la-pantalla";
+import {
+  vinculosDeLaTarifa,
+  type SucursalesParaVinculos,
+  type VinculosParaLaPantalla,
+} from "./vinculos-de-tarifas-web";
 
 /**
  * La pantalla «Tarifas» (T2-2, P1; maqueta aprobada por el dueño, DEC-RES-077): la lista de la sucursal de trabajo, la ficha de una tarifa, el alta con su concepto base, editar y pausar o
- * reactivar. Reglas: la sucursal la fija el servidor (sin sucursal, cierra); una tarifa de otra sucursal se trata como inexistente; el permiso lo decide cada caso de uso. Lista blanca de lo que
+ * reactivar, sus conceptos, sus temporadas y los precios de cada una. Reglas: la sucursal la fija el servidor (sin sucursal, cierra); una tarifa de otra sucursal se trata como inexistente; el permiso lo decide cada caso de uso. Lista blanca de lo que
  * sale hacia la pantalla. Chequeo: `test/integracion/tarifas-web.test.ts`.
  */
+export type { TarifaParaLaPantalla } from "./tarifa-para-la-pantalla";
 export type DependenciasDeTarifasWeb = Readonly<{
   casosDeUso: () => Pick<
     CasosDeUsoDeTarifas,
@@ -40,56 +57,42 @@ export type DependenciasDeTarifasWeb = Readonly<{
     | "quitarConcepto"
     | "agregarPeriodo"
     | "darDeBajaPeriodo"
+    | "cargarValores"
+    | "cargarRegla"
+    | "cargarFeriado"
+    | "darDeBajaFeriado"
+    | "vincularTarifa"
+    | "desvincularTarifa"
   >;
-  consultas: () => Pick<ConsultasDeTarifas, "listarTarifas" | "verTarifa">;
+  consultas: () => Pick<ConsultasDeTarifas, "listarTarifas" | "verTarifa" | "listarFeriados">;
   catalogo: () => Pick<ConsultasDeCatalogo, "productosVendibles">;
+  reservas: () => LecturasParaLaGrilla;
+  sucursales: () => SucursalesParaVinculos;
   respuesta: DependenciasDeRespuesta;
-}>;
-
-export type TarifaParaLaPantalla = Readonly<{
-  id: string;
-  nombre: string;
-  redondeo: string;
-  pausada: boolean;
-  version: number;
 }>;
 
 export type ConceptoParaLaPantalla = Readonly<{
   id: string;
+  productoId: string;
   producto: string;
   rol: string;
   cobro: string;
   incluido: boolean;
 }>;
 
-export type TemporadaParaLaPantalla = Readonly<{ id: string; desde: string; hasta: string }>;
-
 export type FichaDeTarifaParaLaPantalla = TarifaParaLaPantalla &
   Readonly<{
     conceptos: readonly ConceptoParaLaPantalla[];
     temporadas: readonly TemporadaParaLaPantalla[];
+    /** Las casillas de la grilla de precios; `null` si quien mira no puede leer los tipos de habitación. */
+    casillas: readonly CasillaParaLaPantalla[] | null;
+    vinculos: VinculosParaLaPantalla;
   }>;
 
 export type ListaDeTarifasParaLaPantalla = Readonly<{ tarifas: readonly TarifaParaLaPantalla[] }>;
 export type ProductoParaElegir = Readonly<{ id: string; nombre: string }>;
 
-type TarifaLeida = Readonly<{
-  id: string;
-  nombre: string;
-  redondeo: string;
-  estado: string;
-  version: number;
-}>;
-
-const aTarifa = (t: TarifaLeida): TarifaParaLaPantalla => ({
-  id: t.id,
-  nombre: t.nombre,
-  redondeo: t.redondeo,
-  pausada: t.estado === "PAUSADA",
-  version: t.version,
-});
-
-const rechazo = (d: DependenciasDeTarifasWeb, error: unknown): Respuesta<never> =>
+export const rechazo = (d: DependenciasDeTarifasWeb, error: unknown): Respuesta<never> =>
   aRespuesta(
     errDelRechazo(d.respuesta, "reservas", error, traducirErrorDeReservas),
     d.respuesta,
@@ -125,21 +128,34 @@ export async function verLaTarifa(
     if (!r.ok) return rechazo(d, r.error);
     if (r.valor.tarifa.sucursalId !== sucursalId) return respuestaGenericaDeReservas();
     const nombres = new Map(r.valor.productos.map((p) => [p.id, p.nombre]));
+    const grilla = await tiposParaLaGrilla(d.reservas(), contexto, sucursalId);
+    if (!grilla.ok) return rechazo(d, grilla.error);
+    const tipos = grilla.valor;
+    const { conceptos, valores } = r.valor;
+    const vinculos = await vinculosDeLaTarifa(d, contexto, sucursalId, r.valor, tipos);
+    if (!vinculos.ok) return rechazo(d, vinculos.error);
     return {
       ok: true,
       dato: {
         ...aTarifa(r.valor.tarifa),
-        conceptos: r.valor.conceptos.map((c) => ({
+        conceptos: conceptos.map((c) => ({
           id: c.id,
+          productoId: c.productoId,
           // La lectura trae el nombre de cada producto referenciado.
           producto: nombres.get(c.productoId) as string,
           rol: c.rol,
           cobro: c.cobro,
           incluido: c.incluido,
         })),
-        temporadas: r.valor.periodos
-          .filter((p) => p.vigente)
-          .map((p) => ({ id: p.id, desde: p.desde, hasta: p.hasta })),
+        temporadas: temporadasConPrecios(
+          r.valor.periodos,
+          conceptos,
+          valores,
+          r.valor.reglas,
+          tipos,
+        ),
+        casillas: tipos === null ? null : casillasDeLaTarifa(tipos, conceptos),
+        vinculos: vinculos.valor,
       },
     };
   } catch (excepcion) {
@@ -162,7 +178,7 @@ export async function verLosProductosParaTarifas(
 }
 
 /** ¿La tarifa es de la sucursal de trabajo? Si no, la acción sale con el genérico, como si no existiera. */
-async function esDeLaSucursal(
+export async function esDeLaSucursal(
   d: DependenciasDeTarifasWeb,
   contexto: ContextoOperativo,
   sucursalId: string,
@@ -335,6 +351,35 @@ export function darDeBajaLaTemporada(
           })
         : null,
     (s) => ({ temporadaId: s.periodo.id, yaEstaba: s.yaEstaba }),
+    traducirErrorDeTarifas,
+  );
+}
+
+/** Guarda las casillas que cambiaron de una temporada, todas o ninguna. El id de cada fila sale de la clave de la vista y su posición: repetir el mismo envío no escribe de nuevo. */
+export function cargarLosPrecios(
+  d: DependenciasDeTarifasWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ cargados: number; yaExistia: boolean }>>> {
+  return accionDeReservas(
+    d.respuesta,
+    sucursalId,
+    crudo,
+    leerElPedidoDeCargaDePrecios,
+    async (p) =>
+      (await esDeLaSucursal(d, contexto, sucursalId, p.tarifaId))
+        ? d.casosDeUso().cargarValores(contexto, {
+            tarifaId: p.tarifaId,
+            versionEsperada: p.versionEsperada,
+            valores: p.cambios.map((c, posicion) => ({
+              ...c,
+              id: idDerivado(p.claveDeCreacion, posicion),
+              periodoId: p.temporadaId,
+            })),
+          })
+        : null,
+    (s) => ({ cargados: s.cargados.length, yaExistia: s.yaExistia }),
     traducirErrorDeTarifas,
   );
 }

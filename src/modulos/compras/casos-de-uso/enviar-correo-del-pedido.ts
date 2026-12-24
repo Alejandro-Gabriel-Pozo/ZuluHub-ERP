@@ -19,8 +19,16 @@ import {
   type DatosDelMensaje,
   type FacturaDelMensaje,
 } from "../dominio/mensaje-del-pedido";
+import { MOTIVOS_DEL_ENVIO } from "../dominio/motivos-del-envio";
+import { REGLA_VIGENTE, type ReglaDeReparto } from "../dominio/reparto-del-gasto";
 import { repartoDelPedido, type FacturaDelPedido } from "../dominio/reparto-del-pedido";
 import type { TxDeCompras } from "./contrato";
+import {
+  dejarConstancia,
+  descartarSiYaNoCorresponde,
+  type Intento,
+  type LibroDelEnvioDelPedido,
+} from "./descarte-del-envio-del-pedido";
 
 /**
  * Efecto del trabajo `enviar_pedido_de_pago` (ADR-007): lo que encola `enviarPedidoDePago` con datos `{ pedidoId }` y la clave `compras.enviar_pedido_de_pago:<id>`. Corre con el contexto OPERATIVO «de sistema» (sin
@@ -29,27 +37,17 @@ import type { TxDeCompras } from "./contrato";
  *   2. Fuera de la transacción: lee los archivos del almacén (hasta 28 MB en total) y envía con la clave de idempotencia `pedido-de-pago:<id>`: repetir el trabajo no duplica el mail.
  *   3. Transacción: deja constancia del intento (`envio_de_pedido`: ENVIADO con su identificador, o el fallo) y audita. Un pedido tiene a lo sumo UN envío exitoso (la base lo exige).
  * Anular el pedido y enviar a la vez no se cruzan: el paso 1 y el 3 toman el bloqueo del pedido que toma la anulación.
- * Con una factura del pedido ANULADA no sale el correo (ninguna parte: sus importes ya no valen): se mira en el paso 1 y otra vez justo antes de enviar, y queda la constancia y la auditoría. Límite: una anulación
- * confirmada mientras el proveedor ya está recibiendo el correo no lo frena. Límite conocido: si el proceso muere entre el 2 y el 3, el reintento reenvía con la misma clave (el proveedor
- * no duplica dentro de sus 24 horas); pasado ese plazo podría salir un segundo correo, y la constancia lo dejaría a la vista.
+ * Si una factura se anuló, se pagó o se debe menos de lo pedido (`descarte-del-envio-del-pedido.ts`), no sale: se mira en el paso 1 y otra vez justo antes de enviar. Límite: un cambio confirmado mientras el
+ * proveedor ya está recibiendo el correo no lo frena.
  * El token de respuesta, los archivos y el texto del correo NUNCA se guardan en la cola, ni en la auditoría, ni en los errores del trabajo. El motivo de un fallo es siempre un texto fijo de este archivo.
  */
-export type TxDelEnvioDelPedido = Pick<
-  TxDeCompras,
-  | "pedidosDePago"
-  | "comprobantesDeProveedor"
-  | "adjuntosDeCompras"
-  | "recepciones"
-  | "gastos"
-  | "sucursales"
-  | "auditoria"
-  | "empresas"
-  | "tenants"
->;
+export type TxDelEnvioDelPedido = TxDeCompras;
 
 export type DependenciasDelEnvioDelPedido = Readonly<{
   transacciones: Transacciones<TxDelEnvioDelPedido>;
   correo: Correo;
+  /** Para saber cuánto se debe HOY de cada factura del pedido. */
+  libroDeProveedores: LibroDelEnvioDelPedido;
   almacen: Pick<AlmacenDeArchivos, "leer">;
   /**
    * El dominio donde se reciben las respuestas (`p-<token>@<dominio>`, tramo 4). Obligatorio (DEC-COM-199: no se envía sin el tramo de respuestas): el texto pide responder el correo y la respuesta tiene que volver a la app.
@@ -59,12 +57,6 @@ export type DependenciasDelEnvioDelPedido = Readonly<{
   maximoDeIntentos: number;
 }>;
 
-const MOTIVO_ANULADO = "El pedido se anuló antes de enviarse";
-const MOTIVO_DEFINITIVO = "El proveedor de correo no pudo enviarlo";
-const MOTIVO_REINTENTABLE = "El envío falló y se reintenta";
-const MOTIVO_DE_ARCHIVOS = "No se pudieron leer los archivos del pedido";
-const MOTIVO_FACTURA_ANULADA = "Una factura del pedido se anuló antes de enviarse";
-const NOTA_FACTURA_ANULADA = "OMITIDO: FACTURA_ANULADA";
 /** Lo que se lee cuando una factura no tiene sucursal (va a la administración central): la palabra ya aprobada, sin textos nuevos. */
 const SIN_SUCURSAL = "Administración";
 
@@ -84,6 +76,8 @@ type Preparado =
   | Readonly<{
       tipo: "ENVIAR";
       pedidoId: string;
+      proveedorId: string;
+      registradoEn: Date;
       para: string;
       token: string;
       mensaje: Readonly<{ asunto: string; texto: string }>;
@@ -121,7 +115,11 @@ export function crearManejadorDeEnviarPedidoDePago(
     // 1. Leer y decidir.
     const preparado = await d.transacciones.ejecutar(
       { contexto },
-      async (tx): Promise<Resultado<Preparado, "NO_ENCONTRADO" | "NO_OPERA" | "INCOMPLETO">> => {
+      async (
+        tx,
+      ): Promise<
+        Resultado<Preparado, "NO_ENCONTRADO" | "NO_OPERA" | "INCOMPLETO" | "SIN_DEUDA_LEGIBLE">
+      > => {
         const pedido = await tx.pedidosDePago.porId(empresaId, idCrudo);
         if (pedido === null || pedido.anulaA !== null || pedido.numero === null) {
           return err("NO_ENCONTRADO");
@@ -143,7 +141,7 @@ export function crearManejadorDeEnviarPedidoDePago(
               resultado: "FALLO_DEFINITIVO",
               idDelProveedor: null,
               messageId: null,
-              motivo: MOTIVO_ANULADO,
+              motivo: MOTIVOS_DEL_ENVIO.PEDIDO_ANULADO,
             });
           }
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: ANULADO" });
@@ -151,9 +149,14 @@ export function crearManejadorDeEnviarPedidoDePago(
         if (pedido.tokenDeRespuesta === null) return err("INCOMPLETO");
 
         const lineas = await tx.pedidosDePago.lineasDe(empresaId, pedido.id);
-        if (await descartarSiHayFacturaAnulada(tx, empresaId, pedido.id)) {
-          return ok({ tipo: "OMITIDO", nota: NOTA_FACTURA_ANULADA });
-        }
+        const descarte = await descartarSiYaNoCorresponde(
+          tx,
+          contexto,
+          d.libroDeProveedores,
+          pedido,
+        );
+        if (!descarte.ok) return descarte;
+        if (descarte.valor !== null) return ok({ tipo: "OMITIDO", nota: descarte.valor });
         const nombres = new Map<string, string>();
         const nombreDe = async (id: string | null): Promise<string> => {
           if (id === null) return SIN_SUCURSAL;
@@ -172,10 +175,15 @@ export function crearManejadorDeEnviarPedidoDePago(
           if (c === null) return err("INCOMPLETO");
           proveedor ??= { razonSocial: c.proveedorRazonSocial, cuit: c.proveedorCuit };
           let imputaciones: { sucursalId: string | null; porcentaje: string }[];
+          // Solo un gasto reparte entre varias sucursales; el resto va al 100 % y la regla no cambia nada.
+          let regla: ReglaDeReparto = REGLA_VIGENTE;
           if ((await tx.gastos.periodoDe(empresaId, c.id)) !== null) {
-            imputaciones = (await tx.gastos.imputacionVigenteDe(empresaId, c.id)).filas.map(
-              (f) => ({ sucursalId: f.sucursalId, porcentaje: f.porcentaje }),
-            );
+            const vigente = await tx.gastos.imputacionVigenteDe(empresaId, c.id);
+            regla = vigente.regla;
+            imputaciones = vigente.filas.map((f) => ({
+              sucursalId: f.sucursalId,
+              porcentaje: f.porcentaje,
+            }));
           } else {
             const recepcionId = await tx.comprobantesDeProveedor.recepcionIdDe(empresaId, c.id);
             const recepcion =
@@ -186,6 +194,7 @@ export function crearManejadorDeEnviarPedidoDePago(
             comprobanteId: c.id,
             pedido: importeDesdeTexto(ARS, linea.importe),
             imputaciones,
+            regla,
           });
           const repartida = imputaciones.length > 1;
           facturasDelMensaje.push({
@@ -236,6 +245,8 @@ export function crearManejadorDeEnviarPedidoDePago(
         return ok({
           tipo: "ENVIAR",
           pedidoId: pedido.id,
+          proveedorId: pedido.proveedorId,
+          registradoEn: pedido.registradoEn,
           para: pedido.destinatario,
           token: pedido.tokenDeRespuesta,
           mensaje,
@@ -246,6 +257,9 @@ export function crearManejadorDeEnviarPedidoDePago(
     if (!preparado.ok) {
       if (typeof preparado.error !== "string") {
         return falloReintentable(`persistencia: ${preparado.error.tipo}`);
+      }
+      if (preparado.error === "SIN_DEUDA_LEGIBLE") {
+        return falloReintentable("no se pudo leer lo que se debe");
       }
       return preparado.error === "NO_OPERA"
         ? falloReintentable("la empresa no opera todavía")
@@ -266,7 +280,7 @@ export function crearManejadorDeEnviarPedidoDePago(
         const ultimo = trabajo.intentos >= d.maximoDeIntentos;
         await registrar(d, contexto, empresaId, listo.pedidoId, {
           resultado: ultimo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
-          motivo: MOTIVO_DE_ARCHIVOS,
+          motivo: MOTIVOS_DEL_ENVIO.ARCHIVOS,
         });
         return ultimo
           ? falloDefinitivo("no se pudo leer un archivo del pedido")
@@ -275,13 +289,17 @@ export function crearManejadorDeEnviarPedidoDePago(
       bytes += leido.bytes.length;
       adjuntos.push({ nombre: a.nombre, tipoDeContenido: a.tipo, contenido: leido.bytes });
     }
-    // Leer los archivos tarda: la factura se vuelve a mirar justo antes de enviar.
+    // Leer los archivos tarda: las facturas se vuelven a mirar justo antes de enviar.
     const ultimaMirada = await d.transacciones.ejecutar({ contexto }, async (tx) => {
       await tx.pedidosDePago.bloquearElPedido(empresaId, listo.pedidoId);
-      return ok(await descartarSiHayFacturaAnulada(tx, empresaId, listo.pedidoId));
+      return descartarSiYaNoCorresponde(tx, contexto, d.libroDeProveedores, {
+        id: listo.pedidoId,
+        proveedorId: listo.proveedorId,
+        registradoEn: listo.registradoEn,
+      });
     });
     if (!ultimaMirada.ok) return falloReintentable("no se pudo revisar las facturas del pedido");
-    if (ultimaMirada.valor) return { tipo: "HECHO", nota: NOTA_FACTURA_ANULADA };
+    if (ultimaMirada.valor !== null) return { tipo: "HECHO", nota: ultimaMirada.valor };
     const envio = await d.correo.enviar(
       {
         para: listo.para,
@@ -298,7 +316,7 @@ export function crearManejadorDeEnviarPedidoDePago(
       const definitivo = envio.definitivo || trabajo.intentos >= d.maximoDeIntentos;
       await registrar(d, contexto, empresaId, listo.pedidoId, {
         resultado: definitivo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
-        motivo: definitivo ? MOTIVO_DEFINITIVO : MOTIVO_REINTENTABLE,
+        motivo: definitivo ? MOTIVOS_DEL_ENVIO.PROVEEDOR_DE_CORREO : MOTIVOS_DEL_ENVIO.SE_REINTENTA,
       });
       return { tipo: "ERROR", error: `correo: ${envio.motivo}`, definitivo };
     }
@@ -315,63 +333,6 @@ export function crearManejadorDeEnviarPedidoDePago(
       ? { tipo: "HECHO" }
       : falloReintentable("el correo salió pero no se pudo dejar constancia");
   };
-}
-
-/**
- * `true` si alguna factura del pedido está anulada: el correo no se manda. La constancia (FALLO_DEFINITIVO, que además deja anular el pedido desde la factura) y la auditoría se escriben UNA vez: repetir el trabajo no
- * agrega filas. Quien llama ya tiene el bloqueo del pedido.
- */
-async function descartarSiHayFacturaAnulada(
-  tx: TxDelEnvioDelPedido,
-  empresaId: EmpresaId,
-  pedidoId: string,
-): Promise<boolean> {
-  let anulada = false;
-  for (const linea of await tx.pedidosDePago.lineasDe(empresaId, pedidoId)) {
-    const c = await tx.comprobantesDeProveedor.obtener(empresaId, linea.comprobanteId);
-    if (c?.estado === "ANULADO") anulada = true;
-  }
-  if (!anulada) return false;
-  const envios = await tx.pedidosDePago.enviosDe(empresaId, pedidoId);
-  if (!envios.some((e) => e.resultado === "FALLO_DEFINITIVO")) {
-    await dejarConstancia(tx, empresaId, pedidoId, {
-      resultado: "FALLO_DEFINITIVO",
-      motivo: MOTIVO_FACTURA_ANULADA,
-    });
-  }
-  return true;
-}
-
-type Intento = Readonly<{
-  resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
-  idDelProveedor?: string | null;
-  messageId?: string | null;
-  motivo?: string | null;
-}>;
-
-/** La fila del intento y la auditoría, juntas, en la transacción de quien llama. */
-async function dejarConstancia(
-  tx: TxDelEnvioDelPedido,
-  empresaId: EmpresaId,
-  pedidoId: string,
-  hecho: Intento,
-): Promise<void> {
-  const fila = await tx.pedidosDePago.registrarEnvio(empresaId, {
-    pedidoId,
-    resultado: hecho.resultado,
-    idDelProveedor: hecho.idDelProveedor ?? null,
-    messageId: hecho.messageId ?? null,
-    motivo: hecho.motivo ?? null,
-  });
-  await tx.auditoria.registrar({
-    empresaId,
-    actorPersonaId: null,
-    accion:
-      hecho.resultado === "ENVIADO" ? "PEDIDO_DE_PAGO_ENVIADO" : "PEDIDO_DE_PAGO_ENVIO_FALLIDO",
-    entidad: "pedido_de_pago",
-    entidadId: pedidoId,
-    despues: { intento: fila.intento, resultado: hecho.resultado },
-  });
 }
 
 /** Deja la constancia del intento bajo el bloqueo del pedido, en su propia transacción. `false` si no se pudo guardar. */

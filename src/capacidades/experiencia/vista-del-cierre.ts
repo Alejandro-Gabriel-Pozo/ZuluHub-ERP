@@ -106,6 +106,8 @@ export type MedioParaCorregir = Readonly<{
 }>;
 
 export type CierreParaLaPantalla = Readonly<{
+  /** Las mesas con cuenta abierta (impiden cerrar), por número; vacío si no hay o si salón no lo da. */
+  mesasAbiertas: readonly number[];
   /** `AAAA-MM-DD`: la jornada que se opera. */
   fechaDeNegocio: string;
   estado: EstadoConsultado;
@@ -124,6 +126,8 @@ export type CierreParaLaPantalla = Readonly<{
   cobros: Readonly<{ cobros: readonly CobroDelCierre[]; hayMas: boolean }> | null;
   /** Solo con la jornada en cierre y algún cobro corregible. */
   medios: readonly MedioParaCorregir[];
+  /** Solo con la jornada CERRADA: una sesión por caja que trabajó ese día, de donde cuelga una diferencia posterior. Vacío en cualquier otro estado. */
+  cajasDelDia: readonly Readonly<{ sesionId: string; cajaNombre: string }>[];
   /** Solo con la jornada CERRADA: las correcciones que se registraron después, por orden de registro. Vacío en cualquier otro estado. */
   correccionesPosteriores: readonly CorreccionPosteriorDelCierre[];
   /** Solo con la jornada CERRADA y alguna salida; `null` si no. `total` lo suma el servidor sobre todas, sin las anuladas. */

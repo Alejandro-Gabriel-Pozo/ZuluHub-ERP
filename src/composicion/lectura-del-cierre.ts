@@ -15,7 +15,9 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { FECHA_CIVIL_MINIMA } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
+import { cajasDelDia } from "./cajas-del-dia";
 import { correrYTraducir } from "./errores-de-cierre";
+import { mesasDelCierre } from "./mesas-del-cierre";
 import type { Web } from "./web";
 
 /**
@@ -46,6 +48,7 @@ export type DependenciasDeLaLecturaDelCierre = Readonly<{
     | "listarMediosDePago"
     | "listarCuentasDeCobro"
     | "movimientosManualesDeLaJornada"
+    | "sesionesDeLaJornada"
   >;
   consultasDeRubros: () => Pick<ReturnType<Web["consultasDeCompras"]>, "listarNombresDeRubros">;
   consultasDeVentas: () => Pick<ReturnType<Web["consultasDeVentas"]>, "listarTickets">;
@@ -215,40 +218,25 @@ async function cargar(
   const conciliacion = conciliacionLeida === null ? null : exigir(conciliacionLeida);
   const cobros = cobrosLeidos === null ? null : exigir(cobrosLeidos);
 
-  // El número de cada ticket de «Cobrado contra el ticket»: se une con la lista de tickets de la jornada de ventas; sin esa fila, no hay nada que unir ni que pedir.
-  const numerosDeTicket = new Map<string, number>();
-  // De una anulación de una MESA (SAL-F): el número de la mesa del ticket anulado, para decir «Diferencia por anulación de la mesa N». Es un dato de más: si salón no lo da (sin permiso de ver mesas, sin la perilla, una cuenta que no es de una mesa) el
-  // ticket queda como «Ticket N» y NADA falla; una consulta distinta no hace caer el cierre del día por un rótulo.
-  const mesasDeTicket = new Map<string, number>();
-  if (conciliacion !== null && conciliacion.cobradoContraTicket.length > 0) {
-    const tickets = exigir(
-      await d
-        .consultasDeVentas()
-        .listarTickets(contexto, { sucursalId, fechaNegocio: fechaDeNegocio }),
-    );
-    for (const ticket of tickets) numerosDeTicket.set(ticket.ticketId, ticket.numero);
-    const conDiferencia = new Set(conciliacion.cobradoContraTicket.map((t) => t.ticketId));
-    const anulados = tickets.filter((t) => t.estado === "ANULADO" && conDiferencia.has(t.ticketId));
-    if (anulados.length > 0) {
-      const mesas = await d.consultasDeSalon().numerosDeMesaDeCuentas(contexto, {
-        sucursalId,
-        cuentaIds: anulados.map((t) => t.cuentaId),
-      });
-      if (mesas.ok) {
-        const porCuenta = new Map(mesas.valor.map((m) => [m.cuentaId, m.numero]));
-        for (const t of anulados) {
-          const numero = porCuenta.get(t.cuentaId);
-          if (numero !== undefined) mesasDeTicket.set(t.ticketId, numero);
-        }
-      }
-    }
-  }
+  const { numerosDeTicket, mesasDeTicket, mesasAbiertas } = await mesasDelCierre(d, contexto, {
+    ...entrada,
+    cobradoContraTicket: conciliacion?.cobradoContraTicket ?? [],
+    controles: controles.controles,
+    exigir,
+  });
 
-  const paraCorregir =
+  const cajas =
+    jornada.estado === "CERRADA"
+      ? exigir(await cajasDelDia(d.consultasDeCaja(), contexto, entrada))
+      : [];
+  // Los medios se ofrecen para «Corregir medio» (en cierre, con algún cobro corregible) y para «Registrar diferencia» (cerrada, con alguna caja).
+  const conCobroCorregible =
     jornada.estado === "EN_AUDITORIA" &&
     // Stryker disable next-line ConditionalExpression: con la jornada en cierre los cobros siempre se leen (`conDetalle`); la comprobación solo estrecha el tipo.
     cobros !== null &&
-    cobros.cobros.some((c) => c.correccionPosible)
+    cobros.cobros.some((c) => c.correccionPosible);
+  const paraElegir =
+    conCobroCorregible || cajas.length > 0
       ? exigir(await mediosParaElegir(d.consultasDeCaja(), contexto, sucursalId))
       : [];
 
@@ -273,6 +261,7 @@ async function cargar(
 
   return {
     salidas,
+    mesasAbiertas,
     fechaDeNegocio,
     estado: jornada.estado,
     cerradaPor: quien(jornada.cerradaPor),
@@ -344,7 +333,8 @@ async function cargar(
             }),
             hayMas: cobros.siguiente !== null,
           },
-    medios: paraCorregir,
+    medios: paraElegir,
+    cajasDelDia: cajas,
     correccionesPosteriores: (conciliacion?.correccionesPosteriores ?? []).map((c) => ({
       id: c.id,
       importe: monto(c.importe),

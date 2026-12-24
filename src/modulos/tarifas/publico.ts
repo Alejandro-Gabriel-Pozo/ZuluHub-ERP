@@ -9,11 +9,25 @@ export {
 } from "./persistencia/repositorios-de-tarifas";
 export { ERRORES_DE_TARIFAS_POR_RESTRICCION } from "./persistencia/errores-por-restriccion";
 export type { TarifasDb } from "./persistencia/esquema";
-export type { DependenciasDeTarifas, TxDeTarifas } from "./casos-de-uso/contrato";
+export type {
+  AsignacionDeTipo,
+  DependenciasDeTarifas,
+  TiposPorSucursal,
+  TxDeTarifas,
+} from "./casos-de-uso/contrato";
 export type { ErrorDeTarifas } from "./casos-de-uso/errores";
 export { crearCasosDeUsoDeTarifas, type CasosDeUsoDeTarifas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_TARIFAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeTarifas, type ConsultasDeTarifas } from "./consultas/consultas";
 export { DECLARACIONES_DE_CONSULTAS_DE_TARIFAS } from "./consultas/declaraciones";
 export { cotizarEnTx, type EntradaDeCotizar, type ResultadoDeCotizar } from "./consultas/consultas";
-export type { ClaveDeRenglon } from "./dominio/cotizar";
+export type { ClaveDeOcupacion, ClaveDeRenglon, CobroDeConcepto } from "./dominio/cotizar";
+export { MAXIMO_DE_VALORES_POR_CARGA } from "./casos-de-uso/valores";
+export {
+  casillasDe,
+  claveDeCasilla,
+  tiposSinPrecio,
+  type CasillaDePrecio,
+  type TipoParaTarifar,
+  type ValorDeCasilla,
+} from "./dominio/grilla";

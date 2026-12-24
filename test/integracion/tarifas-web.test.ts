@@ -1,3 +1,9 @@
+import { crearAsignacionDeBase } from "./fixtures-identidad";
+import {
+  desvincularLaSucursal,
+  vincularLasSucursales,
+} from "../../src/composicion/acciones-de-vinculos-web";
+import { crearConsultasDeEmpresas } from "../../src/modulos/empresas/publico";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -5,9 +11,16 @@ import type { Respuesta } from "../../src/capacidades/experiencia/respuesta";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
+  agregarElFeriado,
+  darDeBajaElFeriado,
+  verLosFeriados,
+} from "../../src/composicion/feriados-de-tarifas-web";
+import { agregarLaRegla, quitarLaRegla } from "../../src/composicion/reglas-de-tarifas-web";
+import {
   agregarElConcepto,
   agregarLaTemporada,
   cambiarElEstadoDeLaTarifa,
+  cargarLosPrecios,
   crearLaTarifa,
   darDeBajaLaTemporada,
   editarLaTarifa,
@@ -20,11 +33,14 @@ import { crearConsultasDeCatalogo } from "../../src/modulos/catalogo/publico";
 import {
   crearCasosDeUsoDeTarifas,
   crearConsultasDeTarifas,
+  MAXIMO_DE_VALORES_POR_CARGA,
 } from "../../src/modulos/tarifas/publico";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import {
+  armarCasosDeReservas,
+  armarConsultasDeReservas,
   crearEntornoDeReservas,
   crearMundoDeReservas,
   sumarPersonaDeReservas,
@@ -69,7 +85,11 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     entorno = crearEntornoDeReservas(propia.base, 6);
     const casos = crearCasosDeUsoDeTarifas({ transacciones: entorno, reglas: REGLAS });
     const consultas = crearConsultasDeTarifas({ transacciones: entorno, reglas: REGLAS });
+    const reservas = armarConsultasDeReservas(entorno, REGLAS);
+    const empresas = crearConsultasDeEmpresas({ transacciones: entornoBase, reglas: REGLAS });
     d = {
+      sucursales: () => empresas,
+      reservas: () => reservas,
       casosDeUso: () => casos,
       consultas: () => consultas,
       catalogo: () => ({
@@ -124,6 +144,130 @@ describe.skipIf(base === null)("tarifas de la web", () => {
   const nueva = async (nombre?: string) =>
     dato(await crearLaTarifa(d, a.ctx(), a.sucursal, pedido(nombre))).tarifaId;
 
+  const sucursalNueva = async (nombre = nombreUnico("Suc")) =>
+    (
+      await dueno.query<{ id: string }>(
+        "insert into sucursal (empresa_id, nombre) values ($1, $2) returning id",
+        [a.empresa, nombre],
+      )
+    ).rows[0]?.id as string;
+  const vinculosDe = async (tarifaId: string) =>
+    dato(await verLaTarifa(d, a.ctx(), a.sucursal, tarifaId));
+  const vinculo = (tarifaId: string, versionEsperada: number, sucursales: string[]) => ({
+    claveDeCreacion: randomUUID(),
+    tarifaId,
+    versionEsperada,
+    sucursales,
+  });
+  const vinculadasDe = (tarifaId: string) =>
+    contar(
+      "select count(*) as n from tarifa where compartida_id = (select compartida_id from tarifa where id = $1)",
+      [tarifaId],
+    );
+
+  describe("sucursales vinculadas", () => {
+    it("ofrece las otras sucursales de SU empresa; vincular dos veces es una vinculación; desvincular dos veces, una", async () => {
+      const lago = await sucursalNueva();
+      const nombre = nombreUnico("Compartible");
+      const tarifaId = await nueva(nombre);
+      const antes = (await vinculosDe(tarifaId)).vinculos;
+      expect(antes.cantidad).toBe(0);
+      expect(antes.candidatas.map((c) => c.sucursalId)).toContain(lago);
+      expect(antes.candidatas.map((c) => c.sucursalId)).not.toContain(a.sucursal);
+      expect(antes.candidatas.map((c) => c.sucursalId)).not.toContain(b.sucursal);
+
+      const p = vinculo(tarifaId, 1, [lago]);
+      expect(dato(await vincularLasSucursales(d, a.ctx(), a.sucursal, p)).yaExistia).toBe(false);
+      expect(dato(await vincularLasSucursales(d, a.ctx(), a.sucursal, p)).yaExistia).toBe(true);
+      expect(await vinculadasDe(tarifaId)).toBe(2);
+      expect(await contar("select count(*) as n from tarifa where nombre = $1", [nombre])).toBe(2);
+
+      const ficha = await vinculosDe(tarifaId);
+      expect(ficha.compartida).toBe(true);
+      expect(ficha.vinculos.cantidad).toBe(2);
+      const otra = ficha.vinculos.vinculadas.find((v) => v.tarifaId !== tarifaId)!;
+      const sacar = { tarifaId, miembroId: otra.tarifaId, versionEsperada: otra.version };
+      expect(dato(await desvincularLaSucursal(d, a.ctx(), a.sucursal, sacar)).yaEstaba).toBe(false);
+      expect(dato(await desvincularLaSucursal(d, a.ctx(), a.sucursal, sacar)).yaEstaba).toBe(true);
+      expect((await vinculosDe(tarifaId)).vinculos.cantidad).toBe(0);
+    });
+
+    it("dos personas vinculan la misma sucursal a la vez: entra una y la otra recibe el aviso", async () => {
+      for (let vuelta = 0; vuelta < 3; vuelta++) {
+        const destino = await sucursalNueva();
+        const tarifaId = await nueva();
+        const [x, y] = await Promise.all([
+          vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [destino])),
+          vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [destino])),
+        ]);
+        expect([x.ok, y.ok].filter(Boolean)).toHaveLength(1);
+        expect(codigo(x.ok ? y : x)).toBe("RESERVAS_TARIFA_CAMBIO");
+        expect(await vinculadasDe(tarifaId)).toBe(2);
+      }
+    });
+
+    it("el operador no vincula ni desvincula, y una sucursal de otra empresa no entra", async () => {
+      const destino = await sucursalNueva();
+      const tarifaId = await nueva();
+      const p = vinculo(tarifaId, 1, [destino]);
+      expect(codigo(await vincularLasSucursales(d, operador(), a.sucursal, p))).not.toBeNull();
+      expect(
+        codigo(
+          await desvincularLaSucursal(d, operador(), a.sucursal, {
+            tarifaId,
+            miembroId: tarifaId,
+            versionEsperada: 1,
+          }),
+        ),
+      ).not.toBeNull();
+      expect(
+        codigo(
+          await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [b.sucursal])),
+        ),
+      ).not.toBeNull();
+      expect(
+        codigo(await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, []))),
+      ).toBe(GENERICO);
+      expect(
+        await contar(
+          "select count(*) as n from tarifa where compartida_id is not null and id = $1",
+          [tarifaId],
+        ),
+      ).toBe(0);
+    });
+
+    it("recepción con una sucursal cerrada en el grupo sigue viendo la ficha de la suya", async () => {
+      const cerrada = await sucursalNueva();
+      const tarifaId = await nueva();
+      dato(await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [cerrada])));
+      const contexto = await sumarPersonaDeReservas(dueno, a, "OPERADOR");
+      await crearAsignacionDeBase(dueno, a.empresa, contexto().personaId as string, cerrada);
+      await dueno.query("update sucursal set activa = false where id = $1", [cerrada]);
+      try {
+        const ficha = await verLaTarifa(d, contexto(), a.sucursal, tarifaId);
+        expect(codigo(ficha)).toBeNull();
+      } finally {
+        await dueno.query("update sucursal set activa = true where id = $1", [cerrada]);
+      }
+    });
+
+    it("avisa antes de enviar: el nombre ya usado en la sucursal destino", async () => {
+      const destino = await sucursalNueva();
+      const nombre = nombreUnico("Ocupada");
+      const tarifaId = await nueva(nombre);
+      dato(await crearLaTarifa(d, a.ctx(), destino, pedido(nombre.toUpperCase())));
+      const candidata = (await vinculosDe(tarifaId)).vinculos.candidatas.find(
+        (c) => c.sucursalId === destino,
+      );
+      expect(candidata?.nombreOcupado).toBe(true);
+      expect(
+        codigo(
+          await vincularLasSucursales(d, a.ctx(), a.sucursal, vinculo(tarifaId, 1, [destino])),
+        ),
+      ).toBe("RESERVAS_TARIFA_YA_EXISTE");
+    });
+  });
+
   it("el alta repetida con las mismas claves deja una sola tarifa; la lista entrega solo lo permitido", async () => {
     const p = pedido();
     const uno = dato(await crearLaTarifa(d, a.ctx(), a.sucursal, p));
@@ -138,6 +282,7 @@ describe.skipIf(base === null)("tarifas de la web", () => {
       nombre: p.nombre,
       redondeo: "100",
       pausada: false,
+      compartida: false,
       version: 1,
     });
   });
@@ -336,8 +481,8 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     const uno = dato(await agregarLaTemporada(d, a.ctx(), a.sucursal, p));
     const dos = dato(await agregarLaTemporada(d, a.ctx(), a.sucursal, p));
     expect([uno.yaExistia, dos.yaExistia]).toEqual([false, true]);
-    expect(await temporadasDe(tarifaId)).toEqual([
-      { id: p.claveDeCreacion, desde: "2027-01-01", hasta: "2027-03-01" },
+    expect(await temporadasDe(tarifaId)).toMatchObject([
+      { id: p.claveDeCreacion, desde: "2027-01-01", hasta: "2027-03-01", precios: {} },
     ]);
     expect(
       codigo(
@@ -395,5 +540,306 @@ describe.skipIf(base === null)("tarifas de la web", () => {
     expect(catalogo.ok).toBe(false);
     const ajena = dato(await crearLaTarifa(d, a.ctx(), a.sucursal, pedido())).tarifaId;
     expect(codigo(await verLaTarifa(d, b.ctx(), b.sucursal, ajena))).toBe(GENERICO);
+  });
+
+  // --- Precios (P3b) ---------------------------------------------------------
+
+  /** Un tipo de habitación de la sucursal, creado por su caso de uso. */
+  const tipoNuevo = async (maximoAdultos = 2) => {
+    const r = await armarCasosDeReservas(entorno, REGLAS).crearTipoDeHabitacion(a.ctx(), {
+      id: randomUUID(),
+      sucursalId: a.sucursal,
+      nombre: nombreUnico("Tipo"),
+      encuadre: "HOSPEDAJE",
+      capacidad: {
+        maximoAdultos,
+        maximoMenores: 0,
+        plazas: maximoAdultos,
+        plazasEnCamaCompartida: 0,
+        maximoCamasExtra: 0,
+        maximoCunas: 0,
+      },
+    });
+    if (!r.ok) throw new Error(`el tipo no se creó: ${JSON.stringify(r.error)}`);
+    return r.valor.tipo;
+  };
+  /** Una tarifa cuyo concepto base se cobra por cantidad de adultos, con una temporada (versión 2). */
+  const conTemporada = async () => {
+    const alta = { ...pedido(), cobro: "POR_CANTIDAD_DE_ADULTOS" };
+    const tarifaId = dato(await crearLaTarifa(d, a.ctx(), a.sucursal, alta)).tarifaId;
+    const t = temporada(tarifaId, 1);
+    dato(await agregarLaTemporada(d, a.ctx(), a.sucursal, t));
+    return { tarifaId, temporadaId: t.claveDeCreacion };
+  };
+  const celda = (categoriaId: string, adultos: number, importe: string | null = "70000") => ({
+    categoriaId,
+    productoId: alojamiento,
+    clave: "ADULTOS",
+    adultos,
+    armadoId: null,
+    importe,
+  });
+  const carga = (
+    t: Awaited<ReturnType<typeof conTemporada>>,
+    version: number,
+    cambios: ReturnType<typeof celda>[],
+  ) => ({ claveDeCreacion: randomUUID(), ...t, versionEsperada: version, cambios });
+  const filas = (tarifaId: string) =>
+    contar("select count(*) as n from valor_de_tarifa where tarifa_id = $1", [tarifaId]);
+  const temporadaDe = async (tarifaId: string, ctx = a.ctx()) => {
+    const ficha = dato(await verLaTarifa(d, ctx, a.sucursal, tarifaId));
+    return { ...ficha.temporadas[0]!, casillas: ficha.casillas, version: ficha.version };
+  };
+
+  it("guardar, repetir el mismo envío, «sin cargo», retirar y «faltan precios»", async () => {
+    const tipo = await tipoNuevo();
+    const t = await conTemporada();
+    const antes = await temporadaDe(t.tarifaId);
+    expect(antes.sinPrecio).toContain(tipo.nombre);
+    expect(antes.casillas?.filter((c) => c.categoriaId === tipo.id).map((c) => c.adultos)).toEqual([
+      1, 2,
+    ]);
+
+    const p = carga(t, 2, [celda(tipo.id, 1), celda(tipo.id, 2, "0")]);
+    const uno = dato(await cargarLosPrecios(d, a.ctx(), a.sucursal, p));
+    const dos = dato(await cargarLosPrecios(d, a.ctx(), a.sucursal, p));
+    expect([uno, dos]).toEqual([
+      { cargados: 2, yaExistia: false },
+      { cargados: 2, yaExistia: true },
+    ]);
+    expect(await filas(t.tarifaId)).toBe(2);
+    const despues = await temporadaDe(t.tarifaId);
+    expect(despues.version).toBe(3);
+    expect(despues.sinPrecio).not.toContain(tipo.nombre);
+    expect(Object.values(despues.precios).sort()).toEqual(["0.00", "70000.00"]);
+
+    dato(await cargarLosPrecios(d, a.ctx(), a.sucursal, carga(t, 3, [celda(tipo.id, 1, null)])));
+    const retirado = await temporadaDe(t.tarifaId);
+    expect(Object.values(retirado.precios)).toEqual(["0.00"]);
+    expect(retirado.sinPrecio).toContain(tipo.nombre);
+  });
+
+  it("dos personas guardan precios a la vez desde la misma versión: entra una sola", async () => {
+    const tipo = await tipoNuevo();
+    const t = await conTemporada();
+    const r = await Promise.all([
+      cargarLosPrecios(d, a.ctx(), a.sucursal, carga(t, 2, [celda(tipo.id, 1, "100")])),
+      cargarLosPrecios(d, a.ctx(), a.sucursal, carga(t, 2, [celda(tipo.id, 1, "200")])),
+    ]);
+    expect(r.map(codigo).sort()).toEqual(["RESERVAS_TARIFA_CAMBIO", null]);
+    expect(await filas(t.tarifaId)).toBe(1);
+  });
+
+  it("el tope de una carga: uno más se rechaza entero y sin escribir; el tope justo entra", async () => {
+    const t = await conTemporada();
+    const porTipo = 99;
+    const tipos: string[] = [];
+    while (tipos.length * porTipo <= MAXIMO_DE_VALORES_POR_CARGA)
+      tipos.push((await tipoNuevo()).id);
+    const celdas = tipos.flatMap((id) =>
+      Array.from({ length: porTipo }, (_, i) => celda(id, i + 1)),
+    );
+    const demas = carga(t, 2, celdas.slice(0, MAXIMO_DE_VALORES_POR_CARGA + 1));
+    expect(codigo(await cargarLosPrecios(d, a.ctx(), a.sucursal, demas))).toBe(GENERICO);
+    expect(await filas(t.tarifaId)).toBe(0);
+    const justo = carga(t, 2, celdas.slice(0, MAXIMO_DE_VALORES_POR_CARGA));
+    expect(dato(await cargarLosPrecios(d, a.ctx(), a.sucursal, justo)).cargados).toBe(
+      MAXIMO_DE_VALORES_POR_CARGA,
+    );
+    expect(await filas(t.tarifaId)).toBe(MAXIMO_DE_VALORES_POR_CARGA);
+  });
+
+  it("el operador ve los precios pero no los guarda; otra sucursal u otra empresa, tampoco", async () => {
+    const tipo = await tipoNuevo();
+    const t = await conTemporada();
+    const p = carga(t, 2, [celda(tipo.id, 1)]);
+    expect((await temporadaDe(t.tarifaId, operador())).casillas).not.toBeNull();
+    expect((await cargarLosPrecios(d, operador(), a.sucursal, p)).ok).toBe(false);
+    expect(codigo(await cargarLosPrecios(d, a.ctx(), norte, p))).toBe(GENERICO);
+    expect(codigo(await cargarLosPrecios(d, b.ctx(), b.sucursal, p))).toBe(GENERICO);
+    expect(await filas(t.tarifaId)).toBe(0);
+  });
+
+  it("sin permiso para ver los tipos de habitación la ficha sale sin precios, no con error", async () => {
+    const t = await conTemporada();
+    const soloTarifas = await personaConRolPropio(dueno, {
+      empresa: a.empresa,
+      sucursal: a.sucursal,
+      acciones: ["tarifas.ver"],
+      ahora: new Date(),
+    });
+    const vista = await temporadaDe(t.tarifaId, soloTarifas);
+    expect([vista.casillas, vista.sinPrecio]).toEqual([null, []]);
+  });
+
+  // --- Feriados (P4a) --------------------------------------------------------
+
+  const feriado = (fecha: string, nombre = "Feriado") => ({
+    claveDeCreacion: randomUUID(),
+    fecha,
+    nombre,
+  });
+  const feriadosDe = async (sucursal = a.sucursal, ctx = a.ctx()) =>
+    dato(await verLosFeriados(d, ctx, sucursal));
+  const auditados = (accion: string, id: string) =>
+    contar("select count(*) as n from auditoria_empresa where accion = $1 and entidad_id = $2", [
+      accion,
+      id,
+    ]);
+
+  it("feriados: repetir el alta y la baja no duplica; salen por fecha", async () => {
+    const p = feriado("2027-07-09", "Independencia");
+    const uno = dato(await agregarElFeriado(d, a.ctx(), a.sucursal, p));
+    const dos = dato(await agregarElFeriado(d, a.ctx(), a.sucursal, p));
+    expect([uno.yaExistia, dos.yaExistia, dos.feriadoId]).toEqual([false, true, uno.feriadoId]);
+    dato(await agregarElFeriado(d, a.ctx(), a.sucursal, feriado("2027-05-25", "Mayo")));
+    expect((await feriadosDe()).map((f) => [f.fecha, f.nombre])).toEqual([
+      ["2027-05-25", "Mayo"],
+      ["2027-07-09", "Independencia"],
+    ]);
+    const baja = () => darDeBajaElFeriado(d, a.ctx(), a.sucursal, { feriadoId: uno.feriadoId });
+    expect(dato(await baja()).yaEstaba).toBe(false);
+    expect(dato(await baja()).yaEstaba).toBe(true);
+    expect((await feriadosDe()).map((f) => f.fecha)).toEqual(["2027-05-25"]);
+    expect(await auditados("FERIADO_DADO_DE_BAJA", uno.feriadoId)).toBe(1);
+  });
+
+  it("feriados: dos altas a la vez de la misma fecha dejan una, con su texto para la otra", async () => {
+    const r = await Promise.all([
+      agregarElFeriado(d, a.ctx(), a.sucursal, feriado("2027-12-08", "Una")),
+      agregarElFeriado(d, a.ctx(), a.sucursal, feriado("2027-12-08", "Otra")),
+    ]);
+    expect(r.map(codigo).sort()).toEqual(["RESERVAS_FERIADO_YA_EXISTE", null]);
+    expect((await feriadosDe()).filter((f) => f.fecha === "2027-12-08")).toHaveLength(1);
+  });
+
+  it("feriados: el operador los ve pero no cambia; desde otra sucursal u otra empresa no se tocan", async () => {
+    const { feriadoId } = dato(
+      await agregarElFeriado(d, a.ctx(), a.sucursal, feriado("2028-01-01")),
+    );
+    expect((await feriadosDe(a.sucursal, operador())).map((f) => f.id)).toContain(feriadoId);
+    expect((await agregarElFeriado(d, operador(), a.sucursal, feriado("2028-01-02"))).ok).toBe(
+      false,
+    );
+    expect((await darDeBajaElFeriado(d, operador(), a.sucursal, { feriadoId })).ok).toBe(false);
+    expect(codigo(await darDeBajaElFeriado(d, a.ctx(), norte, { feriadoId }))).toBe(GENERICO);
+    expect(codigo(await darDeBajaElFeriado(d, b.ctx(), b.sucursal, { feriadoId }))).toBe(GENERICO);
+    expect((await feriadosDe(norte)).map((f) => f.id)).not.toContain(feriadoId);
+    expect((await feriadosDe(b.sucursal, b.ctx())).map((f) => f.id)).not.toContain(feriadoId);
+    expect((await feriadosDe()).map((f) => f.id)).toContain(feriadoId);
+    expect(codigo(await verLosFeriados(d, a.ctx(), ""))).toBe(GENERICO);
+  });
+
+  // --- Reglas (P4b) ----------------------------------------------------------
+
+  const reglaNueva = (
+    t: Awaited<ReturnType<typeof conTemporada>>,
+    version: number,
+    parcial: Record<string, string> = {},
+  ) => ({
+    claveDeCreacion: randomUUID(),
+    ...t,
+    versionEsperada: version,
+    cuando: "DIA_DE_SEMANA",
+    diaDeSemana: "6",
+    productoId: alojamiento,
+    categoriaId: "",
+    ocupacion: "",
+    tipo: "PORCENTAJE",
+    valor: "-15",
+    ...parcial,
+  });
+  const reglasDe = async (tarifaId: string) => (await temporadaDe(tarifaId)).reglas;
+  const filasDeReglas = (tarifaId: string) =>
+    contar("select count(*) as n from regla_de_tarifa where tarifa_id = $1", [tarifaId]);
+  const combinacionDe = (r: Awaited<ReturnType<typeof reglasDe>>[number]) => ({
+    cuando: r.cuando,
+    diaDeSemana: r.diaDeSemana,
+    productoId: r.productoId,
+    categoriaId: r.categoriaId,
+    clave: r.clave,
+    adultos: r.adultos,
+    armadoId: r.armadoId,
+  });
+
+  it("reglas: el mismo envío dos veces es una; «Quitar» repetido tampoco duplica", async () => {
+    const t = await conTemporada();
+    const p = reglaNueva(t, 2);
+    const uno = dato(await agregarLaRegla(d, a.ctx(), a.sucursal, p));
+    const dos = dato(await agregarLaRegla(d, a.ctx(), a.sucursal, p));
+    expect([uno.yaExistia, dos.yaExistia]).toEqual([false, true]);
+    const reglas = await reglasDe(t.tarifaId);
+    expect(reglas).toMatchObject([{ tipo: "PORCENTAJE", valor: "-15.00", clave: null }]);
+
+    const quitar = {
+      claveDeCreacion: randomUUID(),
+      ...t,
+      versionEsperada: 3,
+      combinacion: combinacionDe(reglas[0]!),
+    };
+    expect(dato(await quitarLaRegla(d, a.ctx(), a.sucursal, quitar)).yaExistia).toBe(false);
+    expect(dato(await quitarLaRegla(d, a.ctx(), a.sucursal, quitar)).yaExistia).toBe(true);
+    expect(await reglasDe(t.tarifaId)).toEqual([]);
+    expect(await filasDeReglas(t.tarifaId)).toBe(2);
+  });
+
+  it("reglas: la ocupación la arma el servidor; el signo y el rango los valida él", async () => {
+    const tipo = await tipoNuevo();
+    const t = await conTemporada();
+    const mandar = (version: number, parcial: Record<string, string>) =>
+      agregarLaRegla(d, a.ctx(), a.sucursal, reglaNueva(t, version, parcial));
+    for (const malo of [
+      { tipo: "PORCENTAJE", valor: "-101" },
+      { tipo: "PORCENTAJE", valor: "1001" },
+      { tipo: "REEMPLAZO", valor: "-5", categoriaId: tipo.id, ocupacion: "2" },
+      { tipo: "REEMPLAZO", valor: "5" },
+      { tipo: "SUMA_FIJA", valor: "--5" },
+    ]) {
+      expect((await mandar(2, malo)).ok, JSON.stringify(Object.values(malo))).toBe(false);
+    }
+    expect(await filasDeReglas(t.tarifaId)).toBe(0);
+    dato(
+      await mandar(2, {
+        tipo: "REEMPLAZO",
+        valor: "90000",
+        categoriaId: tipo.id,
+        ocupacion: "2",
+        cuando: "FERIADO",
+        diaDeSemana: "",
+      }),
+    );
+    expect(await reglasDe(t.tarifaId)).toMatchObject([
+      {
+        cuando: "FERIADO",
+        diaDeSemana: null,
+        clave: "ADULTOS",
+        adultos: 2,
+        tipoDeHabitacion: tipo.nombre,
+        valor: "90000.00",
+      },
+    ]);
+  });
+
+  it("reglas: dos a la vez desde la misma versión, entra una; operador y otra sucursal o empresa, no", async () => {
+    const t = await conTemporada();
+    const r = await Promise.all([
+      agregarLaRegla(d, a.ctx(), a.sucursal, reglaNueva(t, 2, { valor: "10" })),
+      agregarLaRegla(d, a.ctx(), a.sucursal, reglaNueva(t, 2, { valor: "20" })),
+    ]);
+    expect(r.map(codigo).sort()).toEqual(["RESERVAS_TARIFA_CAMBIO", null]);
+    const p = reglaNueva(t, 3, { diaDeSemana: "1" });
+    expect((await agregarLaRegla(d, operador(), a.sucursal, p)).ok).toBe(false);
+    expect(codigo(await agregarLaRegla(d, a.ctx(), norte, p))).toBe(GENERICO);
+    expect(codigo(await agregarLaRegla(d, b.ctx(), b.sucursal, p))).toBe(GENERICO);
+    const [vigente] = await reglasDe(t.tarifaId);
+    const quitar = {
+      claveDeCreacion: randomUUID(),
+      ...t,
+      versionEsperada: 3,
+      combinacion: combinacionDe(vigente!),
+    };
+    expect((await quitarLaRegla(d, operador(), a.sucursal, quitar)).ok).toBe(false);
+    expect(codigo(await quitarLaRegla(d, a.ctx(), norte, quitar))).toBe(GENERICO);
+    expect(await filasDeReglas(t.tarifaId)).toBe(1);
   });
 });

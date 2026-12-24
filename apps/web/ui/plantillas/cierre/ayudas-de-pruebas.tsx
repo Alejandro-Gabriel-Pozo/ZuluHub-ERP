@@ -19,6 +19,7 @@ export const TODO_PERMITIDO: AccionesDelCierre = {
   cerrar: true,
   corregirMedio: true,
   declarar: true,
+  registrarDiferencia: true,
 };
 
 export const NADA_PERMITIDO: AccionesDelCierre = {
@@ -27,6 +28,7 @@ export const NADA_PERMITIDO: AccionesDelCierre = {
   cerrar: false,
   corregirMedio: false,
   declarar: false,
+  registrarDiferencia: false,
 };
 
 export const enPagina = (contenido: ReactNode): ReactNode => (
@@ -83,6 +85,7 @@ const control = (cambios: Record<string, unknown> = {}) => ({
 export const DIA: CierreParaLaPantalla = {
   fechaDeNegocio: "2026-11-09",
   estado: "EN_AUDITORIA",
+  cajasDelDia: [],
   cerradaPor: null,
   cerradaEn: null,
   huella: "huella-del-servidor",
@@ -190,6 +193,7 @@ export const DIA: CierreParaLaPantalla = {
   ],
   correccionesPosteriores: [],
   salidas: null,
+  mesasAbiertas: [],
 };
 
 /** Una «Corrección posterior» de ejemplo: una diferencia de −$ 2.000 en efectivo, registrada por Lucía el 04/12 a las 09:15 (hora de Buenos Aires). */
@@ -217,7 +221,7 @@ export const modeloDe = (
 
 export const BIEN: Respuesta<unknown> = { ok: true, dato: {} };
 
-/** Las seis acciones del servidor como espías; cada una responde bien salvo que la prueba diga otra cosa. */
+/** Las siete acciones del servidor como espías; cada una responde bien salvo que la prueba diga otra cosa. */
 export function servidorSimulado() {
   const nuevo = () =>
     vi.fn<(pedido: unknown) => Promise<Respuesta<unknown>>>(() => Promise.resolve(BIEN));
@@ -228,6 +232,7 @@ export function servidorSimulado() {
     corregir: nuevo(),
     declarar: nuevo(),
     conforme: nuevo(),
+    diferencia: nuevo(),
   };
   return { acciones: acciones satisfies AccionesDelServidorDelCierre, ...acciones };
 }

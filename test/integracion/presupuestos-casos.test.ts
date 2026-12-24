@@ -321,14 +321,6 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
 
   it("registrar dos veces la misma respuesta devuelve yaEstaba sin escribir ni auditar", async () => {
     const p = await crear();
-    const antesDeEnviar = await casos.registrarRespuesta(m.ctx(), {
-      presupuestoId: p.id,
-      versionEsperada: 1,
-      respuesta: "ACEPTADO",
-      motivo: null,
-      confirmaVencido: false,
-    });
-    expect(error(antesDeEnviar)).toBe("ESTADO_NO_LO_PERMITE");
     await enviar(p.id);
     const pedido = {
       presupuestoId: p.id,
@@ -376,6 +368,46 @@ describe.skipIf(base === null)("presupuestos: casos de uso y consultas", () => {
       [p.id],
     );
     expect(constancia.rows[0]?.v).toBe("true");
+  });
+
+  it("un borrador se acepta o se rechaza sin firmar, una sola vez, y queda escrito que no hubo PDF", async () => {
+    const p = await crear();
+    const pedido = {
+      presupuestoId: p.id,
+      versionEsperada: 1,
+      respuesta: "ACEPTADO",
+      motivo: null,
+      confirmaVencido: false,
+    };
+    const [uno, dos] = await Promise.all([
+      casos.registrarRespuesta(m.ctx(), pedido),
+      casos.registrarRespuesta(m.ctx(), pedido),
+    ]);
+    expect([valor(uno).yaEstaba, valor(dos).yaEstaba].sort()).toEqual([false, true]);
+    expect(valor(uno).presupuesto).toMatchObject({ estado: "ACEPTADO", enviado: false });
+    expect(await auditorias("PRESUPUESTO_ACEPTADO", p.id)).toBe(1);
+    const constancia = await dueno.query<{ sin: string; antes: string }>(
+      "select despues->>'sinPdf' as sin, antes->>'estado' as antes from auditoria_empresa where entidad_id = $1 and accion = 'PRESUPUESTO_ACEPTADO'",
+      [p.id],
+    );
+    expect(constancia.rows[0]).toEqual({ sin: "true", antes: "BORRADOR" });
+    const otro = await crear();
+    const rechazo = { ...pedido, presupuestoId: otro.id, respuesta: "RECHAZADO" };
+    expect(valor(await casos.registrarRespuesta(m.ctx(), rechazo)).presupuesto.estado).toBe(
+      "RECHAZADO",
+    );
+    // Vencido en borrador: también pide confirmar, y queda marcado.
+    const viejo = await crear({ contenido: contenido({ validezHasta: "2000-01-01" }) });
+    const ficha = valor(await consultas.verPresupuesto(m.ctx(), { presupuestoId: viejo.id }));
+    expect(ficha.presupuesto).toMatchObject({ vencido: false, confirmarAlAceptar: true });
+    const tarde = { ...pedido, presupuestoId: viejo.id };
+    expect(error(await casos.registrarRespuesta(m.ctx(), tarde))).toBe("FALTA_CONFIRMAR_VENCIDO");
+    valor(await casos.registrarRespuesta(m.ctx(), { ...tarde, confirmaVencido: true }));
+    const fila = await dueno.query(
+      "select estado, aceptado_vencido, enviado_en is null as sin_envio from presupuesto where id = $1",
+      [viejo.id],
+    );
+    expect(fila.rows[0]).toEqual({ estado: "ACEPTADO", aceptado_vencido: true, sin_envio: true });
   });
 
   it("uno vigente se acepta sin preguntar y no queda marcado, aunque el pedido diga que confirma", async () => {

@@ -329,7 +329,7 @@
     }
   },
   "vidriera.libro.desliza": {
-    "porDefecto": "Desliza para ver el menú",
+    "porDefecto": "Deslizá para ver el menú",
     "usos": [
       {
         "como": "FUNCION",
@@ -338,7 +338,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAT-003"
+      "decision": "DEC-CAT-077"
     }
   },
   "vidriera.libro.indice": {

@@ -268,9 +268,7 @@ describe.skipIf(base === null)("recorrido de compras: reemplazar el comprobante"
     const motivo = `Reemplazada por la factura 0001-${String(numero).padStart(8, "0")}`;
     expect(await pagina.getByLabel("Motivo").inputValue()).toBe(motivo);
     // El importe de la nueva (1000) difiere del de la original (1210): el aviso del dueño.
-    await pagina
-      .getByText("El costo del stock no cambia; si hace falta, usá Corregir lo recibido")
-      .waitFor();
+    await pagina.getByText("El costo del stock no cambia").waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("button", { name: "Reemplazar", exact: true }).dblclick();
     await pagina.waitForURL(

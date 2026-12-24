@@ -403,7 +403,11 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // Los 10 de «Diferencias de compra» (DEC-COM-224).
     // Los 4 de «Vincular documento» (DEC-COM-225).
     // Los 4 de las tolerancias (DEC-COM-226) y el aviso al pagar con diferencias (DEC-COM-229).
-    expect(Object.keys(de("compras"))).toHaveLength(395);
+    // Los 2 del aviso de «Otro tributo» del Libro IVA (DEC-COM-233).
+    // La diferencia que no se reparte entre sucursales (DEC-COM-232).
+    // El aviso al anular una factura con productos que tomaron su costo (DEC-COM-236).
+    // Las seis causas por las que no salió el correo de un pedido de pago (DEC-COM-237).
+    expect(Object.keys(de("compras"))).toHaveLength(405);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -530,7 +534,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.motivo.merma": "Merma",
       "stock.motivo.rotura": "Rotura",
       "stock.motivo.vencimiento": "Vencimiento",
-      // Los diecinueve de la pestaña Diferencias observadas (PR-STK-OBS; DEC-STK-023).
+      // Los dieciocho de la pestaña Diferencias observadas (PR-STK-OBS; DEC-STK-023, enmendada por DEC-STK-029).
       "stock.observada.ajustes":
         "Ajustes manuales del período: {cantidad} (declarados por quien los hizo)",
       "stock.observada.aviso":
@@ -542,8 +546,6 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.observada.intervalo_distinto": "Intervalo distinto ({dias} días)",
       "stock.observada.libro_cambio":
         "Hubo movimientos cargados con hora anterior a un conteo: el detalle puede no cerrar",
-      "stock.observada.limite":
-        "Las pruebas demuestran que el cálculo es correcto con datos conocidos. Que detecte robo, porción grande o merma en la vida real solo se sabe con datos reales.",
       "stock.observada.pantalla": "Diferencias observadas",
       "stock.observada.por_dia": "{cantidad} por día",
       "stock.observada.porcentaje": "% del consumo",

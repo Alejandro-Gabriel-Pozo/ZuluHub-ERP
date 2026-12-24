@@ -20,6 +20,17 @@ export const ERRORES_DE_TARIFAS_POR_RESTRICCION: Readonly<Record<string, string>
   tarifa_nace_activa: "NO_TRADUCIDA",
   tarifa_unidad_inmutable: "NO_TRADUCIDA",
   tarifa_inmutable: "NO_TRADUCIDA",
+  // La tarifa compartida (0237).
+  tarifa_compartida_pkey: "NO_TRADUCIDA",
+  tarifa_compartida_id_empresa_uk: "NO_TRADUCIDA",
+  tarifa_compartida_empresa_fkey: "NO_TRADUCIDA",
+  tarifa_compartida_creada_por_fkey: "NO_TRADUCIDA",
+  tarifa_compartida_persona_del_contexto: "NO_TRADUCIDA",
+  tarifa_compartida_fkey: "NO_TRADUCIDA",
+  tarifa_compartida_sucursal_uk: "DESTINOS_INVALIDOS",
+  tarifa_compartida_dispareja: "TARIFA_COMPARTIDA",
+  tarifa_vinculada_tipo_sin_asignar: "TIPOS_SIN_ASIGNAR",
+  tarifa_vinculada_no_se_muda: "NO_TRADUCIDA",
   // El período.
   periodo_de_tarifa_pkey: "NO_TRADUCIDA",
   periodo_id_empresa_tarifa_uk: "NO_TRADUCIDA",

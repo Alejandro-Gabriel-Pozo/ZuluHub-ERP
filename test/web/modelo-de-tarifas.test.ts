@@ -11,16 +11,27 @@ import {
 const TARIFA = {
   id: "t-1",
   temporadas: [
-    { id: "p-1", desde: "2027-01-01", hasta: "2027-03-01" },
-    { id: "p-2", desde: "2027-04-01", hasta: "2027-04-02" },
+    { id: "p-1", desde: "2027-01-01", hasta: "2027-03-01", precios: {}, sinPrecio: [], reglas: [] },
+    {
+      id: "p-2",
+      desde: "2027-04-01",
+      hasta: "2027-04-02",
+      precios: {},
+      sinPrecio: ["Triple"],
+      reglas: [],
+    },
   ],
+  casillas: null,
   nombre: "Rack",
   redondeo: "100",
   pausada: false,
+  compartida: false,
   version: 3,
+  vinculos: { cantidad: 0, vinculadas: [], candidatas: [], sinTipoDeEmpresa: [], faltan: {} },
   conceptos: [
     {
       id: "c-1",
+      productoId: "prod-1",
       producto: "Alojamiento",
       rol: "BASE",
       cobro: "POR_ARMADO",
@@ -28,6 +39,7 @@ const TARIFA = {
     },
     {
       id: "c-2",
+      productoId: "prod-2",
       producto: "Desayuno",
       rol: "ADICIONAL",
       cobro: "POR_PERSONA_ADULTA",

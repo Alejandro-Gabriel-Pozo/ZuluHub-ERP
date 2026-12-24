@@ -23,6 +23,11 @@ export const TEXTOS_DE_LA_RESERVA = {
   "reservas.reserva.registrar_entrada": de("Registrar entrada"),
   "reservas.reserva.registrar_salida": de("Registrar salida"),
   "reservas.reserva.no_se_presento": de("No se presentó"),
+  "reservas.reserva.cancelar_habitacion": {
+    porDefecto: "Cancelar habitación",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-083" },
+  },
   "reservas.reserva.cancelada": de("Cancelada"),
   "reservas.reserva.crear_cliente": {
     porDefecto: "Crear cliente a partir de este huésped",

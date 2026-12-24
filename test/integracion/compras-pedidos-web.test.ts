@@ -1,4 +1,8 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
+import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
+import { crearManejadorDeEnviarPedidoDePago } from "../../src/modulos/compras/publico";
+import { empresaId as comoEmpresaId } from "../../src/primitivas/identificadores/marca";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import {
@@ -94,6 +98,38 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
       "registradoEn",
       "total",
     ]);
+  });
+
+  it("un correo que no salió dice su causa (la que guardó el envío real); otra empresa no la ve", async () => {
+    const { m, pedidoId } = await conPedido();
+    const correo = {
+      ...crearCorreoFalso(),
+      enviar: () =>
+        Promise.resolve({ tipo: "FALLO", definitivo: true, motivo: "rechazado" } as const),
+    };
+    await crearManejadorDeEnviarPedidoDePago({
+      transacciones: c.entorno,
+      correo,
+      libroDeProveedores: crearLibroDeProveedores(),
+      almacen: c.almacen,
+      dominioDeRespuestas: "respuestas.ejemplo.test",
+      maximoDeIntentos: 5,
+    })(
+      {
+        id: nuevoId(),
+        empresaId: comoEmpresaId(m.e.empresa),
+        tipo: "enviar_pedido_de_pago",
+        datos: { pedidoId },
+        intentos: 1,
+      },
+      new Date("2026-12-23T15:00:00.000Z"),
+    );
+    const ficha = await fichaDelPedidoDePago(dependencias(), m.e.gerente, pedidoId);
+    expect(ficha.ok && ficha.dato.envios.map((e) => [e.enviado, e.causa])).toEqual([
+      [false, "PROVEEDOR_DE_CORREO"],
+    ]);
+    const otra = await armarMundo(c);
+    expect((await fichaDelPedidoDePago(dependencias(), otra.e.gerente, pedidoId)).ok).toBe(false);
   });
 
   it("doble toque y dos personas a la vez: un cierre, una auditoría, y repetir no es un error", async () => {

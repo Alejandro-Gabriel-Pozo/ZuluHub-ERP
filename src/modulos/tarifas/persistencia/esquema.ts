@@ -19,6 +19,14 @@ export type TarifasDb = {
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
     version: Generated<number>;
+    compartida_id: Generated<string | null>;
+  };
+  tarifa_compartida: {
+    id: string;
+    empresa_id: string;
+    creada_en: Date;
+    creada_por: string;
+    creado_en: Generated<Date>;
   };
   periodo_de_tarifa: {
     id: string;

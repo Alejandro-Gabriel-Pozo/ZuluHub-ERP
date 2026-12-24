@@ -122,7 +122,7 @@
 
 .precio {
   width: 100%;
-  max-width: 20rem;
+  max-width: 32rem;
   border-collapse: collapse;
 }
 
@@ -138,9 +138,56 @@
 
 .precio th {
   font-weight: inherit;
+  white-space: nowrap;
 }
 
 .precio td {
+  padding: var(--espacio-1) 0 var(--espacio-1) var(--espacio-2);
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+/* La fecha y el importe no se parten; los botones toman el resto y bajan de renglón. */
+.precio th + td {
+  white-space: nowrap;
+}
+
+/* Cada noche separada de la siguiente: que no se toque el botón de otra. */
+.precio tbody tr {
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+}
+
+.precio td,
+.precio th {
+  padding-block: var(--espacio-2);
+}
+
+/* La ventana que abre un botón de la celda no hereda la alineación del importe. */
+.precio .acciones {
+  text-align: start;
+}
+
+/* Celular: fecha e importe en un renglón y los botones abajo, a todo el ancho. Las filas dejan de ser de tabla: por eso llevan los roles escritos. */
+@media (max-width: 30rem) {
+  .precio,
+  .precio tbody,
+  .precio tfoot,
+  .precio caption {
+    display: block;
+  }
+
+  .precio tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .precio td + td {
+    grid-column: 1 / -1;
+    padding-top: 0;
+    padding-left: 0;
+  }
+
+  .precio td + td:empty {
+    display: none;
+  }
 }

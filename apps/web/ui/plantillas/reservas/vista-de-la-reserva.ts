@@ -58,9 +58,35 @@ export type ModificarLaHabitacion = Readonly<{
 }>;
 
 /** El precio de una habitación, ya con formato (DEC-RES-082). */
+export type NocheDeLaTarjeta = Readonly<{
+  /** `AAAA-MM-DD`: la clave con la que la página liga sus acciones. */
+  noche: string;
+  fecha: string;
+  importe: string;
+  /** Los conceptos de la noche, con su importe en texto decimal. */
+  conceptos: readonly Readonly<{ id: string; nombre: string; importe: string }>[];
+  editar: boolean;
+  quitar: boolean;
+  copiar: boolean;
+  cortesia: boolean;
+}>;
+
+export type TextosDelPrecio = Readonly<{
+  editar: string;
+  quitar: string;
+  copiar: string;
+  cortesia: string;
+  importe: string;
+  motivo: string;
+  guardar: string;
+  volver: string;
+  cerrar: string;
+}>;
+
 export type PrecioDeLaTarjeta = Readonly<{
   titulo: string;
-  noches: readonly Readonly<{ fecha: string; importe: string }>[];
+  noches: readonly NocheDeLaTarjeta[];
+  textos: TextosDelPrecio;
   total: Readonly<{ rotulo: string; importe: string }>;
 }>;
 

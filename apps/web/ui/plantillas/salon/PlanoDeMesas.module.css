@@ -56,13 +56,6 @@
   text-decoration: none;
 }
 
-/* La mesa redonda se dibuja con una elipse (SVG): el sistema de diseño no admite esquinas del 50 % (`tokens.test.ts`). */
-.mesa[data-forma="REDONDA"] .contenido {
-  position: relative;
-  border: 0;
-  background: none;
-}
-
 .elipse {
   position: absolute;
   inset: 0;
@@ -117,34 +110,55 @@ a.contenido:focus-visible {
 }
 
 /* El estado de la mesa en el salón (plano vivo): libre = fondo claro y trazo liso; en pedido = trazo punteado; ocupada = fondo de color y trazo grueso; unida = fondo de color y trazo punteado. Se distinguen por el trazo y no solo por el color, y el nombre para el lector de pantalla lleva el estado. */
+.mesa[data-estado="LIBRE"] .contenido {
+  border-color: var(--color-exito);
+}
+
+.mesa[data-estado="LIBRE"] .elipse {
+  stroke: var(--color-exito);
+}
+
 .mesa[data-estado="EN_PEDIDO"] .contenido {
   border-style: dashed;
+  border-color: var(--color-aviso);
   background: var(--color-aviso-suave);
 }
 
 .mesa[data-estado="EN_PEDIDO"] .elipse {
   fill: var(--color-aviso-suave);
+  stroke: var(--color-aviso);
   stroke-dasharray: 6 4;
 }
 
 .mesa[data-estado="OCUPADA"] .contenido {
   border-width: 4px;
+  border-color: var(--color-info);
   background: var(--color-info-suave);
 }
 
 .mesa[data-estado="OCUPADA"] .elipse {
   fill: var(--color-info-suave);
+  stroke: var(--color-info);
   stroke-width: 4px;
 }
 
 .mesa[data-estado="UNIDA"] .contenido {
   border-style: dotted;
+  border-color: var(--color-info);
   background: var(--color-info-suave);
 }
 
 .mesa[data-estado="UNIDA"] .elipse {
   fill: var(--color-info-suave);
+  stroke: var(--color-info);
   stroke-dasharray: 2 4;
+}
+
+/* La mesa redonda se dibuja con una elipse (SVG): el sistema de diseño no admite esquinas del 50 % (`tokens.test.ts`). Va después de los estados: si no, su fondo y su borde dibujan un cuadrado detrás. */
+.mesa[data-forma="REDONDA"] .contenido {
+  position: relative;
+  border: 0;
+  background: none;
 }
 
 /* Las figuras del salón van detrás de las mesas y ocupan todo el marco; no reciben toques. */

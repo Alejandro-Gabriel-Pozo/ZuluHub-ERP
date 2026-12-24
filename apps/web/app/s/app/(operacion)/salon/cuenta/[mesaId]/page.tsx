@@ -57,6 +57,7 @@ import {
   reimprimirDocumentoAccion,
   tomarPedidoAccion,
 } from "../../../../acciones-de-salon";
+import { VolverAlSalon } from "../../../../../../../ui/plantillas/salon/VolverAlSalon.cliente";
 import { cotizarElCarritoAccion } from "../../../../acciones-de-venta-rapida";
 
 type PropsDePagina = Readonly<{ params: Promise<{ mesaId: string }> }>;
@@ -69,7 +70,14 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
   const { mesaId } = await params;
   return pantallaDeOperacion({ titulo: "salon.texto.grupo_salon" }, async ({ contexto }) => {
     const ficha = await cargarLaFichaDeLaMesa({ mesaId });
-    if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
+    if (!ficha.ok) {
+      return (
+        <>
+          <VolverAlSalon />
+          <ErrorDelDetalle error={ficha.error} />
+        </>
+      );
+    }
     const mesa = armarLaMesa({}, ficha.dato);
     const conCuenta = mesa.modo === "CON_CUENTA";
     const venta = conCuenta ? await cargarLaVentaRapida(contexto) : null;

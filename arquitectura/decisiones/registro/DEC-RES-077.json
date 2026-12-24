@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Textos de la pantalla «Tarifas» aprobados como están en la maqueta completa, incluidos «Se cobra», «Concepto base» y la forma de «Faltan precios».",
-  "que_cambia": "Textos reservas.tarifas.* y los errores de tarifa: lista y ficha (P1) y conceptos (P2). No cambia datos.",
+  "que_cambia": "Textos reservas.tarifas.* y los errores de tarifa: lista y ficha (P1), conceptos (P2) y la grilla de precios con sus avisos de sin precio, sin cargo y faltan precios (P3b), los feriados de la sucursal (P4a) y las reglas por día y feriado de cada temporada (P4b). No cambia datos.",
   "donde": "Dueño 23/12/2026 (canal: Padre), tras ver la maqueta: «Los textos estan bien, son lo más claro y generico...»."
 }

@@ -3,8 +3,8 @@
   "fecha": "2026-12-22",
   "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "Tarifas aprobada con cambios: sin precio de Alojamiento la noche queda «sin tarifa»; vacío es sin precio y 0 es sin cargo; con regla de feriado no se suma la del día; «Monto fijo».",
   "que_cambia": "Nunca se cobra solo el desayuno u otro concepto (hoy el cálculo lo haría: a corregir). Temporada muestra «Última noche: 01/01». Si otro guardó antes: «Otra persona cambió esta tarifa. Volvé a abrirla». «Suma fija» pasa a «Monto fijo», que también resta.",
-  "donde": "Mensaje del dueño del 22/12/2026, punto 5: «aprobada con cambios»; «Nunca se cobra solo el desayuno u otro concepto»; «rige solo la del feriado, no se acumulan»; «El resto, bien»; src/modulos/tarifas/dominio/cotizar.ts"
+  "donde": "Noche completa en 0: reemplazada en parte por DEC-RES-090. Mensaje del dueño del 22/12/2026, punto 5: «aprobada con cambios»; src/modulos/tarifas/dominio/cotizar.ts"
 }

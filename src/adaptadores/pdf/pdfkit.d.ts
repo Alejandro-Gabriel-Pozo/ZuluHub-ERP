@@ -27,6 +27,17 @@ declare module "pdfkit" {
     info?: Readonly<{ Title?: string; CreationDate?: Date; ModDate?: Date }>;
   }
 
+  /** Una imagen ya abierta. `image` es el lector de PNG (un JPG no lo tiene). Internos de la versión fijada: los usa `imagenes-del-pdf.ts`. */
+  export interface ImagenDelPdf {
+    readonly width: number;
+    readonly height: number;
+    readonly image?: {
+      readonly imgData: Uint8Array;
+      decodePixels(alTerminar: (pixeles: Uint8Array) => void): void;
+    };
+    embed(documento: PDFDocument): void;
+  }
+
   export default class PDFDocument {
     constructor(opciones?: OpcionesDelDocumento);
     on(evento: "data", escuchar: (trozo: Uint8Array) => void): this;
@@ -46,8 +57,9 @@ declare module "pdfkit" {
     image(imagen: Buffer, x: number, y: number, opciones?: OpcionesDeImagen): this;
     rect(x: number, y: number, ancho: number, alto: number): this;
     /** PNG o JPG; `fit` la achica sin deformar dentro de ese rectángulo. */
+    openImage(bytes: Uint8Array): ImagenDelPdf;
     image(
-      bytes: Uint8Array,
+      imagen: ImagenDelPdf,
       x: number,
       y: number,
       opciones: Readonly<{ fit: readonly [number, number]; align?: "center" | "right" }>,

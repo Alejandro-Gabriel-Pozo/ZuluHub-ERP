@@ -3,6 +3,7 @@ import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias
 import { TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS } from "./textos-de-acciones-de-otros-modulos";
 import { TEXTOS_DE_ACCIONES_DE_PEDIDOS_DE_PAGO } from "./textos-de-acciones-de-pedidos-de-pago";
 import { TEXTOS_DE_ACCIONES_DE_STOCK } from "./textos-de-acciones-de-stock";
+import { TEXTOS_DE_ACCIONES_DE_TIPOS_DE_EMPRESA } from "./textos-de-acciones-de-tipos-de-empresa";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 /**
  * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de
@@ -30,6 +31,7 @@ const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto 
 
 export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ...TEXTOS_DE_ACCIONES_DE_ESTADIAS,
+  ...TEXTOS_DE_ACCIONES_DE_TIPOS_DE_EMPRESA,
   ...TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS,
   "roles.accion.usuarios.invitar": nombre("Invitar usuarios"),
   "roles.accion.usuarios.reenviar_invitacion": nombre("Reenviar una invitación"),

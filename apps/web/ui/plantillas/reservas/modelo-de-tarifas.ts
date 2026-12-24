@@ -7,6 +7,28 @@ import { PASOS_DE_REDONDEO } from "../../../../../src/primitivas/dinero/variacio
 import { fechaCivilDesdeTexto } from "../../../../../src/primitivas/tiempo/fecha-civil";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
 import { nochesEntre } from "../../../../../src/primitivas/tiempo/noches";
+import {
+  armarLosPrecios,
+  textosDeLaGrilla,
+  type CasillaDeLaFicha,
+  type PreciosDeUnConcepto,
+  type TextosDeLaGrilla,
+} from "./modelo-de-precios-de-tarifa";
+import {
+  armarLasReglas,
+  conceptosParaReglas,
+  textosDeReglas,
+  type ConceptoParaRegla,
+  type FilaDeRegla,
+  type ReglaDeLaFicha,
+  type TextosDeReglas,
+} from "./modelo-de-reglas";
+import {
+  armarLosVinculos,
+  avisoDeAlcance,
+  type VinculosArmados,
+  type VinculosDeLaFicha,
+} from "./modelo-de-vinculos";
 import { rutaDeLaTarifa } from "./rutas-de-reservas";
 
 /**
@@ -18,6 +40,7 @@ export type TarifaDeLaLista = Readonly<{
   nombre: string;
   redondeo: string;
   pausada: boolean;
+  compartida: boolean;
   version: number;
 }>;
 
@@ -108,6 +131,8 @@ type FilaDeTarifa = Readonly<{
   /** «Redondeo $ 100». */
   detalle: string;
   pausada: string | null;
+  /** «Compartida»; `null` si no está vinculada. */
+  compartida: string | null;
 }>;
 
 const marcaDePausada = (pausada: boolean, d: DiccionarioResuelto): string | null =>
@@ -146,6 +171,7 @@ export function armarLasTarifas(
       href: rutaDeLaTarifa(t.id),
       detalle: detalleDe(t.redondeo, d),
       pausada: marcaDePausada(t.pausada, d),
+      compartida: t.compartida ? texto(d, "reservas.tarifas.compartida") : null,
     })),
     textos: textosDeTarifas(d),
   };
@@ -153,6 +179,7 @@ export function armarLasTarifas(
 
 type ConceptoDeLaFicha = Readonly<{
   id: string;
+  productoId: string;
   producto: string;
   rol: string;
   cobro: string;
@@ -173,6 +200,17 @@ type FilaDeTemporada = Readonly<{
   /** «Del 01/01/2027 al 01/03/2027 · 59 noches». */
   fechas: string;
   darDeBaja: boolean;
+  /** La grilla de la temporada; `null` sin tipos de habitación o conceptos a tarifar que mostrar. */
+  precios: Readonly<{ conceptos: readonly PreciosDeUnConcepto[]; editar: boolean }> | null;
+  /** «Faltan precios: Triple», o una línea por sucursal en una vinculada; vacío si no falta ninguno. */
+  faltan: readonly string[];
+  /** Las reglas de la temporada; `null` sin nada que mostrar ni que agregar. */
+  reglas: Readonly<{
+    titulo: string;
+    filas: readonly FilaDeRegla[];
+    conceptos: readonly ConceptoParaRegla[];
+    editar: boolean;
+  }> | null;
 }>;
 
 export type TarifaArmada = Readonly<{
@@ -197,6 +235,11 @@ export type TarifaArmada = Readonly<{
   /** «Agregar temporada»; `null` sin la oferta de editar. */
   agregarTemporada: string | null;
   textos: TextosDeTarifas;
+  grilla: TextosDeLaGrilla;
+  textosDeReglas: TextosDeReglas;
+  vinculos: VinculosArmados;
+  /** «Se aplica a 2 sucursales.» en las ventanas de una vinculada; `null` si no lo está. */
+  alcance: string | null;
 }>;
 
 /** «Del … al … · N noches»: `hasta` es el día siguiente a la última noche. Una fecha que no lo es lanza. */
@@ -217,7 +260,16 @@ export function armarLaTarifa(
   t: TarifaDeLaLista &
     Readonly<{
       conceptos: readonly ConceptoDeLaFicha[];
-      temporadas: readonly Readonly<{ id: string; desde: string; hasta: string }>[];
+      temporadas: readonly Readonly<{
+        id: string;
+        desde: string;
+        hasta: string;
+        precios: Readonly<Record<string, string>>;
+        sinPrecio: readonly string[];
+        reglas: readonly ReglaDeLaFicha[];
+      }>[];
+      casillas: readonly CasillaDeLaFicha[] | null;
+      vinculos: VinculosDeLaFicha;
     }>,
   ofertas: OfertasDeTarifas,
   volver: string,
@@ -225,6 +277,7 @@ export function armarLaTarifa(
   d: DiccionarioResuelto = {},
 ): TarifaArmada {
   const textos = textosDeTarifas(d);
+  const paraReglas = conceptosParaReglas(t.casillas ?? [], t.conceptos, d);
   const etiqueta = (opciones: readonly Opcion[], valor: string): string => {
     const hallada = opciones.find((o) => o.valor === valor);
     if (hallada === undefined) throw new RangeError("tarifas: valor de concepto desconocido");
@@ -272,13 +325,44 @@ export function armarLaTarifa(
         : null,
     tituloDeTemporadas: texto(d, "reservas.tarifas.temporadas"),
     sinTemporadas: t.temporadas.length === 0 ? texto(d, "reservas.tarifas.sin_temporadas") : null,
-    temporadas: t.temporadas.map((p) => ({
-      id: p.id,
-      fechas: fechasDeLaTemporada(p.desde, p.hasta, d),
-      darDeBaja: ofertas.editarTarifa === true,
-    })),
+    temporadas: t.temporadas.map((p) => {
+      const conceptos = armarLosPrecios(t.casillas ?? [], p.precios, t.conceptos, d);
+      const filas = armarLasReglas(p.reglas, t.conceptos, paraReglas, d);
+      const editar = ofertas.editarTarifa === true;
+      return {
+        reglas:
+          filas.length === 0 && !(editar && paraReglas.length > 0)
+            ? null
+            : {
+                titulo: texto(d, "reservas.tarifas.reglas"),
+                filas,
+                conceptos: paraReglas,
+                editar,
+              },
+        id: p.id,
+        fechas: fechasDeLaTemporada(p.desde, p.hasta, d),
+        darDeBaja: ofertas.editarTarifa === true,
+        precios:
+          conceptos.length === 0 ? null : { conceptos, editar: ofertas.editarTarifa === true },
+        faltan:
+          t.vinculos.cantidad > 0
+            ? (t.vinculos.faltan[p.id] ?? []).map((f) =>
+                texto(d, "reservas.tarifas.faltan_precios_de", {
+                  sucursal: f.sucursal,
+                  tipos: f.tipos.join(", "),
+                }),
+              )
+            : p.sinPrecio.length === 0
+              ? []
+              : [texto(d, "reservas.tarifas.faltan_precios", { tipos: p.sinPrecio.join(", ") })],
+      };
+    }),
     agregarTemporada:
       ofertas.editarTarifa === true ? texto(d, "reservas.tarifas.agregar_temporada") : null,
     textos,
+    grilla: textosDeLaGrilla(d),
+    textosDeReglas: textosDeReglas(d),
+    vinculos: armarLosVinculos(t.vinculos, ofertas.editarTarifa, d),
+    alcance: avisoDeAlcance(t.vinculos.cantidad, d),
   };
 }

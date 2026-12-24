@@ -10,7 +10,7 @@ import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 
 /**
- * La compensación entre las dos cuentas de una misma parte (C; dueño, 18/12/2026; DEC-CCL-023): una parte que es cliente Y proveedor (EPEN) le debe a la empresa y la empresa le debe a ella; compensar
+ * La compensación entre las dos cuentas de una misma parte (C; dueño, 18/12/2026; DEC-CCL-023): una parte que es cliente Y proveedor le debe a la empresa y la empresa le debe a ella; compensar
  * baja los dos saldos por el MISMO importe, con registro, sin mover caja. Factura contra factura, total o PARCIAL: la diferencia se salda por los circuitos de siempre (cobranza o pago).
  * En el libro son dos asientos con el ORIGEN de la compensación (su clave), uno por sentido, ambos de clase COMPENSACION (−) e imputados a los cargos elegidos de su lado:
  *   · orden 1, A_COBRAR, por lo que baja de lo que la parte le debe a la empresa;

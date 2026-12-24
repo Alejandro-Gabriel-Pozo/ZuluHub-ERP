@@ -1,5 +1,14 @@
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
 
+/** Por qué un correo no salió, como lo entrega el servidor. */
+export type CausaDeNoEnviado =
+  | "PEDIDO_ANULADO"
+  | "PROVEEDOR_DE_CORREO"
+  | "SE_REINTENTA"
+  | "ARCHIVOS"
+  | "FACTURA_ANULADA"
+  | "DEUDA_CAMBIADA";
+
 /** Los textos de «Pedidos de pago» (lista y detalle). Los de anular son los de la factura. */
 export type TextosDePedidos = Readonly<{
   titulo: string;
@@ -12,6 +21,7 @@ export type TextosDePedidos = Readonly<{
   enviado: string;
   sinEnviar: string;
   noSePudoEnviar: string;
+  causas: Readonly<Record<CausaDeNoEnviado, string>>;
   cerrado: string;
   cerrarPedido: string;
   avisoDeCerrar: string;
@@ -33,6 +43,14 @@ export function textosDePedidos(): TextosDePedidos {
     enviado: texto({}, "presupuestos.estado.enviado"),
     sinEnviar: texto({}, "compras.pedidos_de_pago.sin_enviar"),
     noSePudoEnviar: texto({}, "compras.pedidos_de_pago.no_se_pudo_enviar"),
+    causas: {
+      PEDIDO_ANULADO: texto({}, "compras.pedidos_de_pago.causa_pedido_anulado"),
+      PROVEEDOR_DE_CORREO: texto({}, "compras.pedidos_de_pago.causa_proveedor_de_correo"),
+      SE_REINTENTA: texto({}, "compras.pedidos_de_pago.causa_se_reintenta"),
+      ARCHIVOS: texto({}, "compras.pedidos_de_pago.causa_archivos"),
+      FACTURA_ANULADA: texto({}, "compras.pedidos_de_pago.causa_factura_anulada"),
+      DEUDA_CAMBIADA: texto({}, "compras.pedidos_de_pago.causa_deuda_cambiada"),
+    },
     cerrado: texto({}, "ventas.servicio.cerrado"),
     cerrarPedido: texto({}, "compras.pedidos_de_pago.cerrar"),
     avisoDeCerrar: texto({}, "compras.pedidos_de_pago.cerrar_aviso"),

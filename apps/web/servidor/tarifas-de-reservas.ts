@@ -6,6 +6,7 @@ import {
   agregarElConcepto,
   agregarLaTemporada,
   cambiarElEstadoDeLaTarifa as cambiarElEstadoDeLaTarifaWeb,
+  cargarLosPrecios,
   crearLaTarifa,
   darDeBajaLaTemporada,
   editarLaTarifa,
@@ -18,6 +19,17 @@ import {
   type ProductoParaElegir,
   type FichaDeTarifaParaLaPantalla,
 } from "../../../src/composicion/tarifas-web";
+import {
+  agregarElFeriado,
+  darDeBajaElFeriado,
+  verLosFeriados,
+  type FeriadoParaLaPantalla,
+} from "../../../src/composicion/feriados-de-tarifas-web";
+import {
+  desvincularLaSucursal,
+  vincularLasSucursales,
+} from "../../../src/composicion/acciones-de-vinculos-web";
+import { agregarLaRegla, quitarLaRegla } from "../../../src/composicion/reglas-de-tarifas-web";
 import { RUTA_DE_LA_TARIFA, RUTA_DE_TARIFAS } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
@@ -34,6 +46,8 @@ export const dependenciasDeTarifas: DependenciasDeTarifasWeb = {
   casosDeUso: web.casosDeUsoDeTarifas,
   consultas: web.consultasDeTarifas,
   catalogo: web.consultasDeCatalogo,
+  reservas: web.consultasDeReservas,
+  sucursales: web.consultasDeEmpresas,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -181,6 +195,115 @@ export function bajarLaTemporada(
       tarifaId,
       versionEsperada,
       temporadaId,
+    }),
+  );
+}
+
+export function guardarLosPrecios(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  temporadaId: string,
+  cambios: unknown,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    cargarLosPrecios(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      tarifaId,
+      versionEsperada,
+      temporadaId,
+      cambios,
+    }),
+  );
+}
+
+export async function cargarLosFeriados(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<readonly FeriadoParaLaPantalla[]>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLosFeriados(dependenciasDeTarifas, contexto, sucursal.dato) : sucursal;
+}
+
+export function darDeAltaElFeriado(
+  claveDeCreacion: string,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    agregarElFeriado(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      fecha: textoDe(datos, "fecha"),
+      nombre: textoDe(datos, "nombre"),
+    }),
+  );
+}
+
+export function bajarElFeriado(feriadoId: string): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    darDeBajaElFeriado(dependenciasDeTarifas, contexto, sucursalId, { feriadoId }),
+  );
+}
+
+/** Lo que la página liga a cada acción de reglas: la clave de la vista, la tarifa, la versión que se vio y la temporada. */
+export type LigadoDeRegla = Readonly<{
+  claveDeCreacion: string;
+  tarifaId: string;
+  versionEsperada: number;
+  temporadaId: string;
+}>;
+
+export function darDeAltaLaRegla(
+  ligado: LigadoDeRegla,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    agregarLaRegla(dependenciasDeTarifas, contexto, sucursalId, {
+      ...ligado,
+      cuando: textoDe(datos, "cuando"),
+      diaDeSemana: textoDe(datos, "diaDeSemana"),
+      productoId: textoDe(datos, "productoId"),
+      categoriaId: textoDe(datos, "categoriaId"),
+      ocupacion: textoDe(datos, "ocupacion"),
+      tipo: textoDe(datos, "tipo"),
+      valor: textoDe(datos, "valor"),
+    }),
+  );
+}
+
+export function sacarLaRegla(
+  ligado: LigadoDeRegla,
+  combinacion: unknown,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    quitarLaRegla(dependenciasDeTarifas, contexto, sucursalId, { ...ligado, combinacion }),
+  );
+}
+
+export function darDeAltaLosVinculos(
+  claveDeCreacion: string,
+  tarifaId: string,
+  versionEsperada: number,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    vincularLasSucursales(dependenciasDeTarifas, contexto, sucursalId, {
+      claveDeCreacion,
+      tarifaId,
+      versionEsperada,
+      sucursales: datos.getAll("sucursales"),
+    }),
+  );
+}
+
+export function sacarElVinculo(
+  tarifaId: string,
+  miembroId: string,
+  versionEsperada: number,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal((contexto, sucursalId) =>
+    desvincularLaSucursal(dependenciasDeTarifas, contexto, sucursalId, {
+      tarifaId,
+      miembroId,
+      versionEsperada,
     }),
   );
 }

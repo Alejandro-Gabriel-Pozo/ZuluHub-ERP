@@ -11,12 +11,17 @@ import { PantallaDeLaTarifa } from "../../../../../../../ui/plantillas/reservas/
 import { RUTA_DE_TARIFAS } from "../../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import {
   agregarConceptoAccion,
+  agregarReglaAccion,
   agregarTemporadaAccion,
   darDeBajaTemporadaAccion,
+  desvincularAccion,
   editarTarifaAccion,
+  guardarPreciosAccion,
   pausarTarifaAccion,
   quitarConceptoAccion,
+  quitarReglaAccion,
   reactivarTarifaAccion,
+  vincularAccion,
 } from "../../../../acciones-de-tarifas";
 
 // `/reservas/tarifas/tarifa?id=<tarifa>` (maqueta aprobada: DEC-RES-077). De la dirección solo viene el id: uno mal escrito, inexistente o de otra sucursal u otra empresa sale como el genérico,
@@ -42,6 +47,11 @@ export default async function PaginaDeLaTarifa({
       <PantallaDeLaTarifa
         tarifa={tarifa}
         nuevaClave={nuevaClaveDeReservas}
+        accionesDeVinculos={{
+          vincular: (clave) => vincularAccion.bind(null, clave, tarifa.id, tarifa.version),
+          desvincular: (miembroId, versionDelMiembro) =>
+            desvincularAccion.bind(null, tarifa.id, miembroId, versionDelMiembro),
+        }}
         acciones={{
           editar: editarTarifaAccion.bind(null, tarifa.id, tarifa.version),
           agregarConcepto: (clave) =>
@@ -50,6 +60,22 @@ export default async function PaginaDeLaTarifa({
             agregarTemporadaAccion.bind(null, clave, tarifa.id, tarifa.version),
           darDeBajaTemporada: (temporadaId) =>
             darDeBajaTemporadaAccion.bind(null, tarifa.id, tarifa.version, temporadaId),
+          guardarPrecios: (clave, temporadaId) =>
+            guardarPreciosAccion.bind(null, clave, tarifa.id, tarifa.version, temporadaId),
+          agregarRegla: (claveDeCreacion, temporadaId) =>
+            agregarReglaAccion.bind(null, {
+              claveDeCreacion,
+              tarifaId: tarifa.id,
+              versionEsperada: tarifa.version,
+              temporadaId,
+            }),
+          quitarRegla: (claveDeCreacion, temporadaId) =>
+            quitarReglaAccion.bind(null, {
+              claveDeCreacion,
+              tarifaId: tarifa.id,
+              versionEsperada: tarifa.version,
+              temporadaId,
+            }),
           quitarConcepto: (conceptoId) =>
             quitarConceptoAccion.bind(null, tarifa.id, tarifa.version, conceptoId),
           cambiarEstado: (reactivar) =>

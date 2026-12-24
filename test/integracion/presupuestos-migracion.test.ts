@@ -13,7 +13,6 @@ import {
   encabezado,
   insertar,
   renglon,
-  revertirLaEmision,
   revertirLosPresupuestos,
   sembrarEmision,
   seccion,
@@ -347,14 +346,52 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
     });
   });
 
-  it("enviado no se edita, y las transiciones que no existen se rechazan", async () => {
+  it("un borrador se contesta sin firmar (0236), sin quedar marcado como enviado; enviar sigue pidiendo el PDF", async () => {
     await enUnaTx(async (s) => {
-      const id = await darDeAlta(s, mundo, cliente);
+      const contestar = (id: string, estado: string, extra = "") =>
+        s.intentar(
+          `update presupuesto set estado = '${estado}', version = version + 1, respondido_por = $2, respondido_en = $3${extra} where id = $1`,
+          [id, mundo.persona, AHORA],
+        );
+      const aceptado = await darDeAlta(s, mundo, cliente);
+      expect(
+        fallo(await contestar(aceptado, "ACEPTADO", ", enviado_por = $2, enviado_en = $3")),
+      ).toBe("presupuesto_respuesta_sin_envio");
+      acepta(await contestar(aceptado, "ACEPTADO"));
+      const rechazado = await darDeAlta(s, mundo, cliente);
+      acepta(await contestar(rechazado, "RECHAZADO"));
+      // Contestado, ya no se firma, no se envía ni se edita.
+      expect(fallo(await enviar(s, aceptado))).toBe("presupuesto_transicion");
       expect(
         fallo(
           await s.intentar(
-            "update presupuesto set estado = 'ACEPTADO', version = version + 1, respondido_por = $2, respondido_en = $3 where id = $1",
-            [id, mundo.persona, AHORA],
+            "update presupuesto set total = '1', version = version + 1, revision = 2 where id = $1",
+            [aceptado],
+          ),
+        ),
+      ).toBe("presupuesto_solo_borrador_se_edita");
+      acepta(await anular(s, aceptado));
+      const sinPdf = await darDeAlta(s, mundo, cliente);
+      expect(fallo(await enviar(s, sinPdf))).toBe("presupuesto_envio_sin_emision");
+    });
+  });
+
+  it("enviado no se edita, y las transiciones que no existen se rechazan", async () => {
+    await enUnaTx(async (s) => {
+      const id = await darDeAlta(s, mundo, cliente);
+      // Desde BORRADOR se contesta (0236) pero no se vuelve atrás: un aceptado no pasa a rechazado ni a enviado.
+      const otroId = await darDeAlta(s, mundo, cliente);
+      acepta(
+        await s.intentar(
+          "update presupuesto set estado = 'ACEPTADO', version = version + 1, respondido_por = $2, respondido_en = $3 where id = $1",
+          [otroId, mundo.persona, AHORA],
+        ),
+      );
+      expect(
+        fallo(
+          await s.intentar(
+            "update presupuesto set estado = 'RECHAZADO', version = version + 1 where id = $1",
+            [otroId],
           ),
         ),
       ).toBe("presupuesto_transicion");
@@ -445,8 +482,6 @@ describe.skipIf(base === null)("migración de presupuestos (SQL directo)", () =>
     const c = new pg.Client({ connectionString: limpia.base.dueno });
     await c.connect();
     try {
-      // Se revierte primero la emisión (0224), que cuelga del presupuesto.
-      await c.query(await revertirLaEmision());
       await c.query(await revertirLosPresupuestos());
       const { rows } = await c.query(
         "select to_regclass('public.presupuesto') as t, to_regprocedure('public.presupuesto_validar_alta()') as f",
