@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "El informe de anulaciones tiene un permiso propio, «Ver el informe de anulaciones»: de fábrica gerente y administrador, el operador no, y cada uno ve solo sus sucursales.",
   "que_cambia": "Permiso nuevo de ventas. Un rol propio ya creado no lo recibe solo. Informe: líneas, cuentas y tickets anulados, con totales por persona y por producto.",
-  "donde": "Dueño 25/12/2026 (14:22 y 14:31), transmitido por el orquestador: «Sí a los quince y al de roles…». Citas completas en `autorizaciones-del-dueno.md`, A-75."
+  "donde": "Dueño 25/12/2026 (14:22 y 14:31), transmitido por el orquestador: «Sí a los quince y al de roles». Citas completas en `autorizaciones-del-dueno.md`, A-75."
 }
