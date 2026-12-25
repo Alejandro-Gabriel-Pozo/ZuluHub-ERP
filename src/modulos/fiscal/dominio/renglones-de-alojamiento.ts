@@ -19,7 +19,7 @@ import type { CodigoDeAlicuota } from "./alicuota";
 import { LIMITES_DE_COMPROBANTE } from "./comprobante-nuevo";
 
 /**
- * LOS RENGLONES DE LA FACTURA DEL ALOJAMIENTO (PR 2; especificación v3.1 del dueño, DEC-FIS-058; el texto para varias habitaciones es DEC-FIS-059). Puro: recibe las noches ya cargadas, una por habitación y noche, y devuelve el texto, la cantidad (noches × habitaciones),
+ * LOS RENGLONES DE LA FACTURA DEL ALOJAMIENTO (PR 2; especificación v3.1 del dueño, DEC-FIS-058; la frase de la habitación es DEC-FIS-059). Puro: recibe las noches ya cargadas, una por habitación y noche, y devuelve el texto, la cantidad (noches × habitaciones),
  * el precio por noche (IVA incluido) y los datos del renglón. NO reparte plata: usa el importe de cada noche, así la suma de los renglones es la suma de las noches al centavo.
  *  - Va en un renglón cada tramo de noches SEGUIDAS con igual tipo, precio, alícuota, incluidos, clase (dormida o no) y cantidad de habitaciones. Una noche sin cargo (importe 0) no sale.
  *  - Las fechas y el tipo no se cortan con «…»: si el texto no entra, se acorta el nombre del tipo por palabras enteras; si ni así entra, no se arma (`NOMBRE_DEL_TIPO_DEMASIADO_LARGO`).
@@ -83,10 +83,11 @@ const conMinuscula = (texto: string): string =>
   texto.charAt(0).toLocaleLowerCase("es-AR") + texto.slice(1);
 
 /**
- * La frase de la habitación, en UN lugar. Una: «habitación doble». Varias: «2 habitaciones tipo Doble», con el nombre sin tocar: es texto libre y no se pluraliza en un comprobante (DEC-FIS-059, supuesto a confirmar).
+ * La frase de la habitación, en UN lugar para TODOS los renglones (alojamiento, noche no utilizada y, después, promoción y saldo): «1 habitación tipo Doble», «2 habitaciones tipo Doble».
+ * El nombre del tipo no se toca (ni plural ni minúscula): es texto libre (DEC-FIS-059, del dueño).
  */
 export const fraseDeHabitaciones = (cantidad: number, tipo: string): string =>
-  cantidad === 1 ? `habitación ${conMinuscula(tipo)}` : `${cantidad} habitaciones tipo ${tipo}`;
+  `${cantidad} ${cantidad === 1 ? "habitación" : "habitaciones"} tipo ${tipo}`;
 
 /** Los que generan IVA: lo que va en cero (lo incluido) no decide la alícuota de la noche (DEC-FIS-060). */
 const conPlata = (conceptos: readonly ConceptoDeLaNoche[]): ConceptoDeLaNoche[] =>

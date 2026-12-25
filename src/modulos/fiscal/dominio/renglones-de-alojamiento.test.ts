@@ -70,7 +70,7 @@ describe("renglones del alojamiento: el texto", () => {
   it("una habitación, dos noches seguidas: un renglón", () => {
     expect(resumen([noche(1), noche(0)])).toEqual([
       [
-        "Noche de alojamiento, habitación doble, del 24/12 al 26/12/2026, con desayuno",
+        "Noche de alojamiento, 1 habitación tipo Doble, del 24/12 al 26/12/2026, con desayuno",
         "2.0000",
         "100.000000",
       ],
@@ -87,7 +87,7 @@ describe("renglones del alojamiento: el texto", () => {
 
   it("incluidos: ninguno, dos y tres", () => {
     expect(textos([noche(0, { incluidos: [] })])).toEqual([
-      "Noche de alojamiento, habitación doble, del 24/12 al 25/12/2026",
+      "Noche de alojamiento, 1 habitación tipo Doble, del 24/12 al 25/12/2026",
     ]);
     expect(textos([noche(0, { incluidos: ["Desayuno", "Cena"] })])[0]).toMatch(
       /, con desayuno y cena$/,
@@ -99,14 +99,14 @@ describe("renglones del alojamiento: el texto", () => {
 
   it("noches no seguidas: un renglón por tramo; la noche sin cargo no sale ni entra en las fechas", () => {
     expect(textos([noche(0), noche(1, { importe: pesos("0") }), noche(2)])).toEqual([
-      "Noche de alojamiento, habitación doble, del 24/12 al 25/12/2026, con desayuno",
-      "Noche de alojamiento, habitación doble, del 26/12 al 27/12/2026, con desayuno",
+      "Noche de alojamiento, 1 habitación tipo Doble, del 24/12 al 25/12/2026, con desayuno",
+      "Noche de alojamiento, 1 habitación tipo Doble, del 26/12 al 27/12/2026, con desayuno",
     ]);
   });
 
   it("noche cobrada y no dormida: texto propio, sin incluidos, aparte", () => {
     expect(textos([noche(0, { noDormida: true })])).toEqual([
-      "Noche reservada y no utilizada, habitación doble, del 24/12 al 25/12/2026",
+      "Noche reservada y no utilizada, 1 habitación tipo Doble, del 24/12 al 25/12/2026",
     ]);
     expect(textos([noche(0), noche(1, { noDormida: true })])).toHaveLength(2);
   });
@@ -115,8 +115,8 @@ describe("renglones del alojamiento: el texto", () => {
     expect(textos([noche(7), noche(8)])[0]).toContain("del 31/12/2026 al 02/01/2027");
   });
 
-  it("la frase de la habitación: una en minúscula; varias, con el nombre sin pluralizar", () => {
-    expect(fraseDeHabitaciones(1, "Doble")).toBe("habitación doble");
+  it("la frase de la habitación: siempre con la cantidad y el nombre sin tocar", () => {
+    expect(fraseDeHabitaciones(1, "Doble")).toBe("1 habitación tipo Doble");
     expect(fraseDeHabitaciones(2, "Suite con vista")).toBe("2 habitaciones tipo Suite con vista");
   });
 
@@ -170,7 +170,7 @@ describe("renglones del alojamiento: plata y datos", () => {
         "100.000000",
       ],
       [
-        "Noche de alojamiento, habitación doble, del 25/12 al 26/12/2026, con desayuno",
+        "Noche de alojamiento, 1 habitación tipo Doble, del 25/12 al 26/12/2026, con desayuno",
         "1.0000",
         "100.000000",
       ],

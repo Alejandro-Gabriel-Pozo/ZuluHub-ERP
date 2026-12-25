@@ -1,10 +1,10 @@
 {
   "id": "DEC-FIS-060",
   "fecha": "2026-12-25",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Si los conceptos con importe mayor a cero de una habitación y noche tienen IVA distinto, la factura del alojamiento no se emite: no se elige ni se promedia una alícuota.",
-  "que_cambia": "Cómo se factura una noche con productos de IVA distinto.",
-  "donde": "Orquestador, 25/12/2026, reversible. src/modulos/fiscal/dominio/renglones-de-alojamiento.ts"
+  "que_cambia": "Cómo se factura una noche con IVA distinto: se avisa al cargar el producto o la tarifa, sin sugerir cambiar la alícuota; a la salida, la salida se registra y la factura queda pendiente.",
+  "donde": "Dueño 25/12/2026 (vía Padre), respuesta A con dos condiciones. src/modulos/fiscal/dominio/renglones-de-alojamiento.ts. El aviso y la factura pendiente son de PR posteriores."
 }
