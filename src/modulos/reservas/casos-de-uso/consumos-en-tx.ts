@@ -44,7 +44,7 @@ export async function prepararConsumoEnTx(
   if (estadia.estado !== "EN_CASA") return err("ESTADIA_NO_EN_CASA");
   const permite = await tx.cuentasDeEstadia.permiteConsumos(contexto.empresaId, estadia.id);
   if (permite !== true) return err("ESTADIA_SIN_CONSUMOS");
-  // Solo a la cuenta del huésped. Una persona que paga por otra y figura como cliente de la estadía se toma como huésped (SUPUESTO).
+  // Solo a la cuenta del huésped. Una persona que paga por otra y figura como cliente de la estadía se toma como huésped (SUPUESTO, DEC-RES-111).
   const huesped =
     estadia.parteId === null ? null : await tx.partes.obtener(contexto.empresaId, estadia.parteId);
   if (huesped === null || huesped.naturaleza !== "HUMANA" || huesped.esAtajo) {
