@@ -106,10 +106,19 @@
   .dialogo[data-proposito="vistazo"] {
     inset: 0;
     width: min(100% - 2 * var(--espacio-5), 32rem);
-    height: auto;
+    /* Lo que mide su contenido: con `auto` y `inset: 0` el cuadro se estiraba hasta el tope. */
+    height: fit-content;
     max-height: 85dvh;
     margin: auto;
     border-radius: var(--radio-grande);
+  }
+
+  /* Con el alto según el contenido, el tope va también adentro: así se desplaza el cuerpo y la cabecera queda. `vistazo` no: se desplaza el diálogo entero. */
+  .dialogo[data-proposito="elegir"] .contenido,
+  .dialogo[data-proposito="confirmar"] .contenido,
+  .dialogo[data-proposito="editar"] .contenido {
+    height: auto;
+    max-height: 85dvh;
   }
 
   .dialogo[data-proposito="editar"] {

@@ -289,6 +289,63 @@ describe("Superposicion", () => {
     }
   });
 
+  describe("en una pantalla ancha", () => {
+    const CENTRADAS = ["elegir", "confirmar", "editar", "vistazo"] as const;
+
+    it.each(CENTRADAS)(
+      "%s: el cuadro mide lo que su contenido, no se estira",
+      async (proposito) => {
+        await page.viewport(1280, 800);
+        try {
+          await render(<Ejemplo proposito={proposito} />);
+          await abrir();
+          await vi.waitFor(() => {
+            expect(
+              document.querySelector("dialog")?.getBoundingClientRect().height ?? 0,
+            ).toBeLessThan(400);
+          });
+        } finally {
+          await page.viewport(390, 844);
+        }
+      },
+    );
+
+    it.each(CENTRADAS)(
+      "%s: con mucho contenido no pasa de la pantalla y se llega a lo de abajo",
+      async (proposito) => {
+        await page.viewport(1280, 800);
+        try {
+          await render(
+            <Superposicion
+              abierta
+              titulo="Medio de pago"
+              proposito={proposito}
+              cerrable
+              etiquetaDeCerrar="Cerrar"
+              alCerrar={() => undefined}
+            >
+              {Array.from({ length: 60 }, (_, i) => (
+                <p key={i}>Renglón {i}</p>
+              ))}
+              <Boton>Al final</Boton>
+            </Superposicion>,
+          );
+          const caja = () => document.querySelector("dialog")?.getBoundingClientRect();
+          await vi.waitFor(() => {
+            expect(caja()?.bottom ?? 0).toBeLessThanOrEqual(800);
+          });
+          const boton = page.getByRole("button", { name: "Al final" });
+          boton.element().scrollIntoView();
+          await expect.element(boton).toBeInViewport();
+          const del = boton.element().getBoundingClientRect();
+          expect(del.bottom).toBeLessThanOrEqual(caja()?.bottom ?? 0);
+        } finally {
+          await page.viewport(390, 844);
+        }
+      },
+    );
+  });
+
   describe("vistazo (C-2)", () => {
     it("el foco inicial va al título y el fondo (el propio diálogo) lo cierra", async () => {
       const alCerrar = vi.fn();
