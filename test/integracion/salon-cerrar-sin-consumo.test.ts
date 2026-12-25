@@ -437,11 +437,27 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
     ).toEqual({ ok: true, dato: { ...alReves, filas: [], fechasInvertidas: true } });
   });
 
-  it("la reversión quita la tabla y sus funciones y se puede repetir", async () => {
+  it("la reversión FRENA con cuentas registradas y no toca nada; sin ellas quita la tabla y sus funciones y se puede repetir", async () => {
     const sql = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0249_revertir_cuenta_cerrada_sin_consumo.sql"),
       "utf8",
     );
+    const registradas = () => m.contar("select count(*) as n from cuenta_cerrada_sin_consumo", []);
+    const antes = await registradas();
+    expect(antes).toBeGreaterThan(0);
+    await expect(m.dueno.query(sql)).rejects.toMatchObject({ code: "55000" });
+    expect(await registradas()).toBe(antes);
+    expect(
+      await m.contar(
+        "select count(*) as n from pg_proc where proname like 'cuenta_cerrada_sin_consumo_%'",
+        [],
+      ),
+    ).toBe(2);
+    // El caso sin filas, para poder probarlo: esta base es de la prueba y el registro no se deja borrar de otra forma.
+    await m.dueno.query(
+      "alter table cuenta_cerrada_sin_consumo disable trigger cuenta_cerrada_sin_consumo_solo_insercion",
+    );
+    await m.dueno.query("delete from cuenta_cerrada_sin_consumo");
     await m.dueno.query(sql);
     await m.dueno.query(sql);
     expect(
