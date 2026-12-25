@@ -66,7 +66,7 @@ export async function registrarPrecuentaEnTx(
     total: entrada.foto.total,
     pagado: entrada.foto.pagado,
     huella,
-    // «Reimpresión» solo si la cuenta es la misma que en la impresión anterior (SUPUESTO del orquestador, 25/12/2026).
+    // «Reimpresión» solo si la cuenta es la misma que en la impresión anterior (SUPUESTO del orquestador, DEC-VEN-152).
     foto: { ...entrada.foto, reimpresion: ultima?.huella === huella },
     clave: entrada.claveIdempotencia,
     solicitadaPor: persona,
