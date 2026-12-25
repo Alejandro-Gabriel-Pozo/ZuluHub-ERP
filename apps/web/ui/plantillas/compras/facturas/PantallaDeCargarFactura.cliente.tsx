@@ -15,6 +15,7 @@ import { BloqueDeFactura } from "../nueva/BloqueDeFactura.cliente";
 import { irAPorDefecto } from "../nueva/apoyo-de-nueva-compra";
 import {
   FACTURA_VACIA,
+  loEscritoEnLaFactura,
   facturaParaCotizar,
   sinLinea,
   type FacturaCotizada,
@@ -150,8 +151,8 @@ export function PantallaDeCargarFactura({
   const sinGuardar =
     !hecho &&
     hayCambios<Record<string, unknown>>(
-      { proveedor: proveedor?.id ?? "", renglones, factura },
-      { proveedor: "", renglones: [], factura: FACTURA_VACIA },
+      { proveedor: proveedor?.id ?? "", renglones, factura: loEscritoEnLaFactura(factura) },
+      { proveedor: "", renglones: [], factura: loEscritoEnLaFactura(FACTURA_VACIA) },
     );
 
   return (

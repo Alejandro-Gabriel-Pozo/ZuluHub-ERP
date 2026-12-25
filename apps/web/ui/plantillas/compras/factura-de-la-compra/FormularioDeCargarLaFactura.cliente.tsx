@@ -16,6 +16,7 @@ import { irAPorDefecto } from "../nueva/apoyo-de-nueva-compra";
 import { BloqueDeFactura } from "../nueva/BloqueDeFactura.cliente";
 import {
   FACTURA_VACIA,
+  loEscritoEnLaFactura,
   facturaParaCotizar,
   facturaParaElServidor,
   lineasParaAvisar,
@@ -106,7 +107,13 @@ export function FormularioDeCargarLaFactura({
   return (
     <div className={estilos["pantalla"]}>
       <AvisoDeCambiosSinGuardar
-        hayCambios={!hecho && hayCambios<Record<string, unknown>>(factura, FACTURA_VACIA)}
+        hayCambios={
+          !hecho &&
+          hayCambios<Record<string, unknown>>(
+            loEscritoEnLaFactura(factura),
+            loEscritoEnLaFactura(FACTURA_VACIA),
+          )
+        }
       />
       <BloqueDeFactura
         factura={factura}

@@ -1136,6 +1136,14 @@ describe("Nueva compra: «Nuevo producto» desde la compra", () => {
 });
 
 describe("Nueva compra sin guardar", () => {
+  it("con factura, el «Período» escrito y borrado no deja avisando", async () => {
+    await render(pantalla(servidorFalso(), { conFactura: true }));
+    await userEvent.fill(page.getByLabelText("Período"), "2026-11-01");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(page.getByLabelText("Período"), "");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+
   it("sin nada cargado no avisa; con proveedor y producto avisa; deshecho, no", async () => {
     await render(pantalla(servidorFalso()));
     expect(avisaAlSalir()).toBe(false);

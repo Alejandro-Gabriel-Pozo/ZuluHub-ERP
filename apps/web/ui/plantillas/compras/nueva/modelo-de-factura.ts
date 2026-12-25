@@ -103,6 +103,13 @@ export const FACTURA_VACIA: FacturaEscrita = {
   lineas: {},
 };
 
+/** Lo escrito en la factura, para saber si hay algo sin guardar: ni que el período se haya tocado a mano ni las marcas internas del motivo son datos (solo su texto). */
+export const loEscritoEnLaFactura = (factura: FacturaEscrita) => ({
+  ...factura,
+  periodoTocado: false,
+  motivo: factura.motivo.texto,
+});
+
 const esTipoDeFactura = (valor: string): valor is TipoDeFactura =>
   (TIPOS_DE_FACTURA as readonly string[]).includes(valor);
 
