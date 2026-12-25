@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../../componentes/Aviso";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
 import { CampoImporte } from "../../../componentes/CampoImporte";
@@ -107,8 +111,17 @@ export function FormularioDeCargarNota({
   const nombreDelTipo = (tipo: string): string =>
     `${tipo.startsWith("NOTA_CREDITO") ? textos.notaDeCredito : textos.notaDeDebito} ${tipo.slice(-1)}`;
 
+  // Lo escrito contra la nota recién abierta (con la alícuota de la factura ya puesta); ni que el período se haya tocado a mano ni las marcas internas del motivo son datos (solo su texto). Guardada, se apaga antes de salir.
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      { nota: { ...nota, periodoTocado: false, motivo: nota.motivo.texto }, cubiertas },
+      { nota: { ...notaVacia(alicuotasDeLaFactura), motivo: "" }, cubiertas: [] },
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <fieldset className={estilos["remito"]} disabled={!editable}>
         <Selector
           dato="tipo-de-nota-del-proveedor"

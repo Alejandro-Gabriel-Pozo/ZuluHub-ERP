@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { REGLA_DE_CANTIDAD } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Aviso } from "../../../componentes/Aviso";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
@@ -142,8 +146,26 @@ export function PantallaDeDevolver({
     comprar(pedido);
   };
 
+  // Todo arranca vacío. La compra de origen de un producto sin cantidad no sale ni se ve: no cuenta. Registrada, se apaga antes de salir al detalle.
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      {
+        proveedor: proveedor?.id ?? "",
+        depositoElegido,
+        motivoId,
+        cantidades,
+        remito,
+        origenes: Object.fromEntries(
+          Object.entries(origenes).filter(([producto]) => (cantidades[producto] ?? "") !== ""),
+        ),
+      },
+      {},
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <BuscadorEnLista
         dato="proveedor-de-la-devolucion"
         etiqueta={textos.proveedor}

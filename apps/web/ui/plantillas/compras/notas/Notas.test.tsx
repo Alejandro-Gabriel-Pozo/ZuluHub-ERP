@@ -1,8 +1,14 @@
+import { errorDeCodigo } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+  avisaAlSalir,
+} from "../../../pruebas/ayudas";
 import type { ResultadoDeAnularPago } from "../pago/resultado-de-pago";
 import { PantallaDeDetalleDeFactura } from "../facturas/PantallaDeDetalleDeFactura";
 import type { FichaDeFacturaParaLaPantalla } from "../facturas/modelo-de-facturas";
@@ -235,6 +241,38 @@ async function completar() {
 }
 
 describe("«Cargar una nota del proveedor»", () => {
+  it("avisa al salir con datos; recién abierta (con la alícuota puesta) no; guardada, se apaga antes de salir", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(formulario(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await completar();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it.each([
+    [
+      "el rechazo del servidor",
+      errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+      "Esta acción no está permitida",
+    ],
+    [
+      "el resultado incierto",
+      { presentacion: "INESPERADO", codigo: "ERROR_INTERNO", referencia: "PD-1" },
+      "PD-1",
+    ],
+  ])("con %s sigue avisando y no navega", async (_caso, error, seVe) => {
+    const irA = vi.fn();
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false, error } as Salida));
+    await render(formulario(servidor, { irA }));
+    await completar();
+    tocar(boton("Guardar"));
+    await expect.element(page.getByText(seVe)).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
+  });
+
   it("«Guardar» queda apagado hasta completar la nota; la de crédito muestra lo que todavía se puede acreditar y la de débito no; sin violaciones de accesibilidad", async () => {
     const credito = await render(formulario(servidorFalso()));
     await expect.element(boton("Guardar")).toBeDisabled();

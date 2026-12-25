@@ -6,7 +6,12 @@ import {
   type Respuesta,
 } from "../../../../../../src/capacidades/experiencia/respuesta";
 import type { ResultadoDeHoja } from "../../../patrones/HojaDeAccionConMotivo.cliente";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+  avisaAlSalir,
+} from "../../../pruebas/ayudas";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import { PantallaDeAjustarImputacion } from "./PantallaDeAjustarImputacion.cliente";
 import { PantallaDeFichaDeGasto } from "./PantallaDeFichaDeGasto";
@@ -638,6 +643,42 @@ describe("Nuevo gasto", () => {
     await userEvent.type(page.getByLabelText("Casa central"), "60");
     await userEvent.type(page.getByLabelText("Norte"), "40");
   }
+
+  it("avisa al salir con datos; recién abierta no; guardado, se apaga antes de ir a la ficha", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(pantalla(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await cargarElGasto();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it.each([
+    [
+      "el rechazo del servidor",
+      errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+      "Esta acción no está permitida",
+    ],
+    [
+      "el resultado incierto",
+      { presentacion: "INESPERADO", codigo: "ERROR_INTERNO", referencia: "PD-1" },
+      "PD-1",
+    ],
+  ])("con %s sigue avisando y no navega", async (_caso, error, seVe) => {
+    const irA = vi.fn();
+    const servidor = servidorFalso(() =>
+      Promise.resolve({ ok: false, error } as Awaited<
+        ReturnType<Parameters<typeof PantallaDeNuevoGasto>[0]["registrar"]>
+      >),
+    );
+    await render(pantalla(servidor, { irA }));
+    await cargarElGasto();
+    tocar(boton("Guardar"));
+    await expect.element(page.getByText(seVe)).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
+  });
 
   it("el botón «Guardar» está apagado hasta que el gasto está completo; hay una fila de porcentaje por sucursal más «Sin sucursal (administración central)» y no hay stock ni depósito", async () => {
     await render(pantalla(servidorFalso()));

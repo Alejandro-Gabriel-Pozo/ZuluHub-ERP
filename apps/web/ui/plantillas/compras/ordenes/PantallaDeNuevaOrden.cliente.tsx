@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { REGLA_DE_CANTIDAD } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
@@ -138,8 +142,17 @@ export function PantallaDeNuevaOrden({
     editado();
   };
 
+  // Lo escrito contra lo que había al abrir (la sucursal de este dispositivo viene elegida). Guardada, se apaga antes de salir al detalle.
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      { proveedor: proveedor?.id ?? "", sucursalId, entrega, lineas },
+      { proveedor: "", sucursalId: sucursalInicial, entrega: "", lineas: [] },
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
           dato="proveedor-de-la-orden"

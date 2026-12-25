@@ -1,3 +1,4 @@
+import { errorDeCodigo } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -338,6 +339,42 @@ async function cargarLaOrden(cantidad = "10", precio = "") {
 }
 
 describe("Nueva orden", () => {
+  it("avisa al salir con datos; recién abierta (con su sucursal puesta) no; guardada, se apaga antes de ir al detalle", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(nueva(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await cargarLaOrden();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it.each([
+    [
+      "el rechazo del servidor",
+      errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+      "Esta acción no está permitida",
+    ],
+    [
+      "el resultado incierto",
+      { presentacion: "INESPERADO", codigo: "ERROR_INTERNO", referencia: "PD-1" },
+      "PD-1",
+    ],
+  ])("con %s sigue avisando y no navega", async (_caso, error, seVe) => {
+    const irA = vi.fn();
+    const servidor = servidorFalso(() =>
+      Promise.resolve({ ok: false, error } as Awaited<
+        ReturnType<PropsDePantallaDeNuevaOrden["crear"]>
+      >),
+    );
+    await render(nueva(servidor, { irA }));
+    await cargarLaOrden();
+    tocar(boton("Guardar"));
+    await expect.element(page.getByText(seVe)).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
+  });
+
   it("sin proveedor ni líneas «Guardar» está apagado; con proveedor, una línea y su cantidad se enciende", async () => {
     await render(nueva(servidorFalso()));
     await expect.element(boton("Guardar")).toBeDisabled();
