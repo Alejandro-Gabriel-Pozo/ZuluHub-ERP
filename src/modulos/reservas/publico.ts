@@ -18,6 +18,7 @@ export type { ErrorDeReservas } from "./casos-de-uso/errores";
 export {
   anularConsumoEnTx,
   cargarConsumoEnTx,
+  habitacionDeLaEstadiaEnTx,
   prepararConsumoEnTx,
   type ErrorDelConsumo,
   type TxDeConsumo,

@@ -180,7 +180,9 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
 
     /** El papel del ticket para imprimir (K6). Ver `documento-del-ticket.ts`. */
     documentoDelTicket: (contexto: ContextoOperativo, entrada: EntradaDeDocumentoDelTicket) =>
-      leer(contexto, (tx, p) => documentoDelTicket(tx, contexto, p.alcance, entrada)),
+      leer(contexto, (tx, p) =>
+        documentoDelTicket(tx, contexto, p.alcance, entrada, dependencias.habitacionDelTicket),
+      ),
 
     fichaDeCuenta: (contexto: ContextoOperativo, entrada: Readonly<{ cuentaId: string }>) =>
       leer(contexto, async (tx, p) => {

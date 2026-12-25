@@ -47,3 +47,12 @@ export interface CuentaDeEstadiaDeVentas<Tx> {
     entrada: Readonly<{ estadiaId: string; ticketId: string }>,
   ): Promise<Resultado<null, ErrorDelCargoALaHabitacion | ErrorDePersistencia>>;
 }
+
+/** Lo que el papel del ticket necesita saber de la habitación a la que se cargó (lectura). Lo implementa la composición con `reservas`. */
+export interface HabitacionDelTicket<Tx> {
+  datosEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    estadiaId: string,
+  ): Promise<Readonly<{ habitacion: string; titular: string }> | null>;
+}

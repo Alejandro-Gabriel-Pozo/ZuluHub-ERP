@@ -144,3 +144,13 @@ export async function anularConsumoEnTx(
   });
   return ok(null);
 }
+
+/** La habitación y el titular de una estadía, para el papel del ticket cargado a ella (lectura). */
+export async function habitacionDeLaEstadiaEnTx(
+  tx: Pick<TxDeReservas, "estadias">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<Readonly<{ habitacion: string; titular: string }> | null> {
+  const e = await tx.estadias.deLaListaPorId(contexto.empresaId, estadiaId);
+  return e === null ? null : { habitacion: e.habitacion, titular: e.titular };
+}

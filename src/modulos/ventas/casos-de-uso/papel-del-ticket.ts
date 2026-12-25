@@ -12,6 +12,7 @@ export type { ErrorDelPapelDelTicket };
 export function papelDelTicket(
   ficha: FichaDeTicketLeida,
   ancho: PapelEnMm,
+  habitacion?: Readonly<{ habitacion: string; titular: string }>,
 ): Resultado<ModeloDePapel, ErrorDelPapelDelTicket> {
   return documentoDeTicket(
     {
@@ -26,6 +27,7 @@ export function papelDelTicket(
         importe: r.importe,
       })),
       total: ficha.ejemplares[0]?.total ?? ficha.ticket.total,
+      habitacion,
     },
     { ancho },
   );

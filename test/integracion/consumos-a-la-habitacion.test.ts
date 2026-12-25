@@ -221,6 +221,17 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     expect(await h.cuentaDe(estadia)).toMatchObject({ cargos: 1 });
   });
 
+  it("el papel del ticket cargado lleva la habitación, el titular y la firma", async () => {
+    const estadia = await estadiaEnCasa();
+    const venta = valorDe(await vender(pedido(estadia)));
+    const papel = valorDe(
+      await m.consultas.documentoDelTicket(e.gerente, { ticketId: venta.ticketId }),
+    );
+    const textos = papel.lineas.map((l) => l.texto);
+    expect(textos.some((t) => t.startsWith("Habitación ") && t.includes("Ana Pérez"))).toBe(true);
+    expect(textos).toContain("Firma");
+  });
+
   it("la lista para elegir: las de la casa de esa sucursal, con las que no permiten a la vista", async () => {
     const puede = await estadiaEnCasa();
     const sinFicha = await estadiaEnCasa({ conFicha: false });
