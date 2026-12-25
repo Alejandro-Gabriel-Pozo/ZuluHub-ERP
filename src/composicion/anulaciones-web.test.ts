@@ -38,8 +38,10 @@ const INFORME = {
       secreto: "x",
     },
   ],
-  porPersona: [{ quien: PERSONA, anulaciones: 1, importe: "1600.00" }],
-  porProducto: [{ producto: "Medialuna", cantidad: "2.0000", importe: "1600.00" }],
+  porPersona: [{ tipo: "PRODUCTO" as const, quien: PERSONA, anulaciones: 1, importe: "1600.00" }],
+  porProducto: [
+    { tipo: "PRODUCTO" as const, producto: "Medialuna", cantidad: "2.0000", importe: "1600.00" },
+  ],
 };
 
 const conCorreo: Personas = () =>
@@ -82,6 +84,7 @@ describe("anulacionesParaLaPantalla", () => {
         ],
         porPersona: [
           {
+            tipo: "PRODUCTO",
             persona: "ana@ejemplo.com",
             anulaciones: 1,
             importe: { moneda: "ARS", monto: "1600.00" },
@@ -89,6 +92,7 @@ describe("anulacionesParaLaPantalla", () => {
         ],
         porProducto: [
           {
+            tipo: "PRODUCTO",
             producto: "Medialuna",
             cantidad: "2.0000",
             importe: { moneda: "ARS", monto: "1600.00" },

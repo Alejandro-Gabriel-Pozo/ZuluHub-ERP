@@ -8,6 +8,7 @@ import type { TextosDeAnulaciones } from "./textos-de-anulaciones";
  */
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
+type Tipo = "PRODUCTO" | "CUENTA" | "TICKET";
 
 export type InformeDeAnulacionesParaLaPantalla = Readonly<{
   detalle: readonly Readonly<{
@@ -23,11 +24,17 @@ export type InformeDeAnulacionesParaLaPantalla = Readonly<{
     enviada: boolean | null;
   }>[];
   porPersona: readonly Readonly<{
+    tipo: Tipo;
     persona: string | null;
     anulaciones: number;
     importe: Importe;
   }>[];
-  porProducto: readonly Readonly<{ producto: string; cantidad: string; importe: Importe }>[];
+  porProducto: readonly Readonly<{
+    tipo: Tipo;
+    producto: string;
+    cantidad: string;
+    importe: Importe;
+  }>[];
 }>;
 
 export type TablaArmada = Readonly<{
@@ -36,11 +43,16 @@ export type TablaArmada = Readonly<{
   filas: readonly (readonly string[])[];
 }>;
 
+/** Los totales de UN tipo de anulación, con su rótulo («Producto», «Cuenta» o «Ticket»). */
+export type TotalesDeUnTipo = Readonly<{ rotulo: string; tabla: TablaArmada }>;
+
 export type AnulacionesArmadas = Readonly<{
-  porPersona: TablaArmada;
-  porProducto: TablaArmada;
+  porPersona: readonly TotalesDeUnTipo[];
+  porProducto: readonly TotalesDeUnTipo[];
   detalle: TablaArmada;
 }>;
+
+const TIPOS = ["PRODUCTO", "CUENTA", "TICKET"] as const;
 
 /** `null`: no hubo anulaciones en el período. */
 export function armarLasAnulaciones(
@@ -48,25 +60,39 @@ export function armarLasAnulaciones(
   t: TextosDeAnulaciones,
 ): AnulacionesArmadas | null {
   if (informe.detalle.length === 0) return null;
+  const rotulos: Readonly<Record<Tipo, string>> = {
+    PRODUCTO: t.producto,
+    CUENTA: t.cuenta,
+    TICKET: t.ticket,
+  };
+  // Un total por tipo y nunca uno que los junte (DEC-IDE-016). Un tipo sin filas no se dibuja.
+  const porTipo = <F extends Readonly<{ tipo: Tipo }>>(
+    filas: readonly F[],
+    encabezados: readonly string[],
+    celdas: (fila: F) => readonly string[],
+  ): readonly TotalesDeUnTipo[] =>
+    TIPOS.flatMap((tipo) => {
+      const propias = filas.filter((f) => f.tipo === tipo);
+      return propias.length === 0
+        ? []
+        : [
+            {
+              rotulo: rotulos[tipo],
+              tabla: { encabezados, numericas: [false, true, true], filas: propias.map(celdas) },
+            },
+          ];
+    });
   return {
-    porPersona: {
-      encabezados: [t.persona, t.cantidad, t.importe],
-      numericas: [false, true, true],
-      filas: informe.porPersona.map((p) => [
-        p.persona ?? t.sinNombre,
-        String(p.anulaciones),
-        formatearImporte(p.importe.monto),
-      ]),
-    },
-    porProducto: {
-      encabezados: [t.producto, t.cantidad, t.importe],
-      numericas: [false, true, true],
-      filas: informe.porProducto.map((p) => [
-        p.producto,
-        formatearCantidad(p.cantidad),
-        formatearImporte(p.importe.monto),
-      ]),
-    },
+    porPersona: porTipo(informe.porPersona, [t.persona, t.cantidad, t.importe], (p) => [
+      p.persona ?? t.sinNombre,
+      String(p.anulaciones),
+      formatearImporte(p.importe.monto),
+    ]),
+    porProducto: porTipo(informe.porProducto, [t.producto, t.cantidad, t.importe], (p) => [
+      p.producto,
+      formatearCantidad(p.cantidad),
+      formatearImporte(p.importe.monto),
+    ]),
     detalle: {
       encabezados: [
         t.fechaYHora,
@@ -82,7 +108,7 @@ export function armarLasAnulaciones(
       filas: informe.detalle.map((a) => [
         fechaYHoraParaMostrar(a.cuando),
         a.persona ?? t.sinNombre,
-        a.tipo === "CUENTA" ? t.cuenta : a.tipo === "TICKET" ? t.ticket : (a.producto ?? ""),
+        a.tipo === "PRODUCTO" ? (a.producto ?? "") : rotulos[a.tipo],
         a.cantidad === null ? "" : formatearCantidad(a.cantidad),
         formatearImporte(a.importe.monto),
         a.motivo,

@@ -2,8 +2,8 @@ import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
- * LA FICHA DE LA PANTALLA «ANULACIONES» (DDD:174: toda pantalla nueva nace con ficha; DEC-IDE-015). Una ruta (`/ventas/anulaciones`): los filtros (Sucursal, Desde, Hasta y «Aplicar filtros») y los bloques «Por persona» (con su nota),
- * «Por producto» y «Detalle». SOLO LECTURA: ningún botón envía nada. Nunca hay «todas» las sucursales. Solo quien tiene `informe_de_anulaciones.ver` (gerente y administrador). La comprueba `test/web/ficha-de-anulaciones.test.ts`
+ * LA FICHA DE LA PANTALLA «ANULACIONES» (DDD:174: toda pantalla nueva nace con ficha; DEC-IDE-015). Una ruta (`/ventas/anulaciones`): los filtros (Sucursal, Desde, Hasta y «Aplicar filtros») y los bloques «Por persona»,
+ * «Por producto» (los dos con sus totales separados por «Producto», «Cuenta» y «Ticket»; ninguno los suma, DEC-IDE-016) y «Detalle». SOLO LECTURA: ningún botón envía nada. Nunca hay «todas» las sucursales. Solo quien tiene `informe_de_anulaciones.ver` (gerente y administrador). La comprueba `test/web/ficha-de-anulaciones.test.ts`
  * contra el catálogo de textos, el de permisos y la tabla del menú. No crea acciones ni permisos. Previene: un texto o un botón que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
  *
  * Qué NO tiene: ningún texto por motivo de rechazo (período inválido o demasiadas filas salen con el genérico) ni descarga.
@@ -78,12 +78,13 @@ export const FICHA_DE_ANULACIONES = {
     "fiscal.pantalla.listado_rotulo_hasta": reusado("rótulo del filtro «Hasta»"),
     "fiscal.pantalla.listado_aplicar": reusado("botón de los filtros"),
     "ventas.anulaciones.por_persona": propio("título del primer bloque"),
-    "ventas.anulaciones.nota": propio("texto bajo «Por persona»"),
     "ventas.anulaciones.por_producto": propio("título del segundo bloque"),
     "stock.accion.detalle": reusado("título del tercer bloque"),
     "ventas.anulaciones.fecha_y_hora": propio("columna del detalle"),
     "clientes.lista.persona": reusado("columna «Persona»"),
-    "catalogo.opciones.producto": reusado("columna «Producto»"),
+    "catalogo.opciones.producto": reusado(
+      "columna «Producto» y rótulo de los totales de productos",
+    ),
     "ventas.venta.cantidad": reusado(
       "columna «Cantidad» (en «Por persona», cuántas anulaciones registró)",
     ),
@@ -93,8 +94,12 @@ export const FICHA_DE_ANULACIONES = {
     "fiscal.pantalla.listado_rotulo_estado": reusado("columna de «Sin enviar» y «Enviado»"),
     "compras.pedidos_de_pago.sin_enviar": reusado("estado de un producto anulado"),
     "presupuestos.estado.enviado": reusado("estado de un producto anulado"),
-    "ventas.anulaciones.cuenta": propio("columna «Producto» de una cuenta anulada"),
-    "ventas.anulaciones.ticket": propio("columna «Producto» de un ticket anulado"),
+    "ventas.anulaciones.cuenta": propio(
+      "rótulo de los totales de cuentas y columna «Producto» de una cuenta anulada",
+    ),
+    "ventas.anulaciones.ticket": propio(
+      "rótulo de los totales de tickets y columna «Producto» de un ticket anulado",
+    ),
     "salon.texto.admin_mesa_numero": reusado("columna «Mesa o ticket»"),
     "ventas.ticket.numero": reusado("columna «Mesa o ticket»"),
     "catalogo.carta.no_disponible": reusado("la persona cuando no se puede mostrar su correo"),

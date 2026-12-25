@@ -5,6 +5,7 @@ import {
   armarLasAnulaciones,
   type InformeDeAnulacionesParaLaPantalla,
   type TablaArmada,
+  type TotalesDeUnTipo,
 } from "./modelo-de-anulaciones";
 import type { TextosDeAnulaciones } from "./textos-de-anulaciones";
 import estilos from "./Anulaciones.module.css";
@@ -21,57 +22,60 @@ export type PropsDePantallaDeAnulaciones = Readonly<{
   textos: TextosDeAnulaciones;
 }>;
 
-function Bloque({
-  titulo,
-  nota,
-  datos,
-}: {
-  titulo: string;
-  nota?: string | undefined;
-  datos: TablaArmada;
-}) {
+/** Una tabla que se desliza sola (no la página): la zona recibe el foco para moverla con el teclado y lleva el nombre de su bloque. */
+function Tabla({ nombre, datos }: { nombre: string; datos: TablaArmada }) {
+  return (
+    <div className={estilos["contenedor"]} role="region" aria-label={nombre} tabIndex={0}>
+      <table className={estilos["tabla"]}>
+        <thead>
+          <tr>
+            {datos.encabezados.map((e, i) => (
+              <th
+                key={e}
+                scope="col"
+                className={datos.numericas[i] === true ? estilos["numerica"] : undefined}
+              >
+                {e}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {datos.filas.map((fila, f) => (
+            <tr key={f}>
+              {fila.map((celda, i) => (
+                <td
+                  key={i}
+                  className={datos.numericas[i] === true ? estilos["numerica"] : undefined}
+                >
+                  {celda}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Los totales de un bloque, uno por tipo de anulación, cada uno rotulado. */
+function Totales({ titulo, porTipo }: { titulo: string; porTipo: readonly TotalesDeUnTipo[] }) {
   return (
     <section>
       <h2>{titulo}</h2>
-      {nota === undefined ? null : <p>{nota}</p>}
-      {/* La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado. */}
-      <div className={estilos["contenedor"]} role="region" aria-label={titulo} tabIndex={0}>
-        <table className={estilos["tabla"]}>
-          <thead>
-            <tr>
-              {datos.encabezados.map((e, i) => (
-                <th
-                  key={e}
-                  scope="col"
-                  className={datos.numericas[i] === true ? estilos["numerica"] : undefined}
-                >
-                  {e}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {datos.filas.map((fila, f) => (
-              <tr key={f}>
-                {fila.map((celda, i) => (
-                  <td
-                    key={i}
-                    className={datos.numericas[i] === true ? estilos["numerica"] : undefined}
-                  >
-                    {celda}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {porTipo.map(({ rotulo, tabla }) => (
+        <div key={rotulo}>
+          <h3>{rotulo}</h3>
+          <Tabla nombre={`${titulo}: ${rotulo}`} datos={tabla} />
+        </div>
+      ))}
     </section>
   );
 }
 
 /**
- * «Anulaciones» (DEC-IDE-015): los filtros y tres bloques («Por persona», «Por producto», «Detalle»). SOLO LECTURA. La nota de «Por persona» se ve siempre que hay filas. Página de servidor: el formulario de filtros es el único
+ * «Anulaciones» (DEC-IDE-015): los filtros y tres bloques («Por persona», «Por producto», «Detalle»). SOLO LECTURA. Los totales van separados por «Producto», «Cuenta» y «Ticket»: ninguno los suma (DEC-IDE-016). Página de servidor: el formulario de filtros es el único
  * componente de cliente. El `h1` lo pone el armazón.
  */
 export function PantallaDeAnulaciones({
@@ -106,9 +110,12 @@ export function PantallaDeAnulaciones({
         <p>{textos.vacio}</p>
       ) : (
         <>
-          <Bloque titulo={textos.porPersona} nota={textos.nota} datos={armado.porPersona} />
-          <Bloque titulo={textos.porProducto} datos={armado.porProducto} />
-          <Bloque titulo={textos.detalle} datos={armado.detalle} />
+          <Totales titulo={textos.porPersona} porTipo={armado.porPersona} />
+          <Totales titulo={textos.porProducto} porTipo={armado.porProducto} />
+          <section>
+            <h2>{textos.detalle}</h2>
+            <Tabla nombre={textos.detalle} datos={armado.detalle} />
+          </section>
         </>
       )}
     </div>

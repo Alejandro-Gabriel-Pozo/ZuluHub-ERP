@@ -7,10 +7,9 @@ import { PantallaDeAnulaciones } from "./PantallaDeAnulaciones";
 import { textosDeAnulaciones } from "./textos-de-anulaciones";
 
 /**
- * «Anulaciones» en un navegador real: los filtros dentro de un formulario GET que anda sin JavaScript, sin opción «todas»; los tres bloques con sus columnas; la nota de «Por persona»; el estado solo en filas de producto; el período sin
+ * «Anulaciones» en un navegador real: los filtros dentro de un formulario GET que anda sin JavaScript, sin opción «todas»; los tres bloques con sus columnas; los totales separados por «Producto», «Cuenta» y «Ticket»; el estado solo en filas de producto; el período sin
  * anulaciones. Solo lectura. Sin violaciones de accesibilidad (axe).
  */
-const NOTA = "Muestra quién registró la anulación. No indica por sí solo un error.";
 const VACIO = "No hay anulaciones en este período.";
 const pesos = (monto: string) => ({ moneda: "ARS", monto });
 const BASE = { persona: "ana@ejemplo.com", cuando: "2026-12-25T01:30:00.000Z" };
@@ -51,8 +50,15 @@ const INFORME: InformeDeAnulacionesParaLaPantalla = {
       enviada: null,
     },
   ],
-  porPersona: [{ persona: "ana@ejemplo.com", anulaciones: 3, importe: pesos("14100.00") }],
-  porProducto: [{ producto: "Medialuna", cantidad: "2.0000", importe: pesos("1600.00") }],
+  porPersona: [
+    { tipo: "CUENTA", persona: "ana@ejemplo.com", anulaciones: 1, importe: pesos("500.00") },
+    { tipo: "PRODUCTO", persona: "ana@ejemplo.com", anulaciones: 1, importe: pesos("1600.00") },
+    { tipo: "TICKET", persona: "ana@ejemplo.com", anulaciones: 1, importe: pesos("12000.00") },
+  ],
+  porProducto: [
+    { tipo: "PRODUCTO", producto: "Medialuna", cantidad: "2.0000", importe: pesos("1600.00") },
+    { tipo: "TICKET", producto: "Café", cantidad: "3.0000", importe: pesos("12000.00") },
+  ],
 };
 
 const PROPS = {
@@ -67,12 +73,12 @@ const PROPS = {
 };
 
 const celdasDeLaFila = (texto: string) =>
-  [...document.querySelectorAll("tbody tr")]
+  [...document.querySelectorAll('[aria-label="Detalle"] tbody tr')]
     .map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent))
     .find((celdas) => celdas.includes(texto));
 
 describe("PantallaDeAnulaciones", () => {
-  it("los filtros van en un formulario GET, sin opción «todas»; los tres bloques, la nota y las filas; sin violaciones de accesibilidad", async () => {
+  it("los filtros van en un formulario GET, sin opción «todas»; los tres bloques con sus totales separados y las filas; sin violaciones de accesibilidad", async () => {
     await render(<PantallaDeAnulaciones {...PROPS} informe={INFORME} />);
     const formulario = document.querySelector("form");
     expect(formulario?.getAttribute("method")).toBe("get");
@@ -86,7 +92,24 @@ describe("PantallaDeAnulaciones", () => {
     for (const titulo of ["Por persona", "Por producto", "Detalle"]) {
       await expect.element(page.getByRole("heading", { name: titulo })).toBeVisible();
     }
-    await expect.element(page.getByText(NOTA)).toBeVisible();
+    // Un total por tipo, rotulado; ninguno suma los tres (serían $ 14.100,00).
+    const filasDe = (nombre: string) =>
+      [...document.querySelectorAll(`[aria-label="${nombre}"] tbody tr`)].map((tr) =>
+        [...tr.querySelectorAll("td")].map((td) => td.textContent),
+      );
+    expect([...document.querySelectorAll("h3")].map((h) => h.textContent)).toEqual([
+      "Producto",
+      "Cuenta",
+      "Ticket",
+      "Producto",
+      "Ticket",
+    ]);
+    expect(filasDe("Por persona: Producto")).toEqual([["ana@ejemplo.com", "1", "$ 1.600,00"]]);
+    expect(filasDe("Por persona: Cuenta")).toEqual([["ana@ejemplo.com", "1", "$ 500,00"]]);
+    expect(filasDe("Por persona: Ticket")).toEqual([["ana@ejemplo.com", "1", "$ 12.000,00"]]);
+    expect(filasDe("Por producto: Producto")).toEqual([["Medialuna", "2", "$ 1.600,00"]]);
+    expect(filasDe("Por producto: Ticket")).toEqual([["Café", "3", "$ 12.000,00"]]);
+    expect(document.body.textContent).not.toContain("14.100");
     expect(celdasDeLaFila("Se cayó")).toEqual([
       "24/12/2026 22:30",
       "ana@ejemplo.com",

@@ -117,8 +117,11 @@ describe.skipIf(base === null)("recorrido de anulaciones: del menú al informe",
     await pagina.getByRole("link", { name: "Anulaciones", exact: true }).click();
     await pagina.getByRole("heading", { name: "Por persona", level: 2 }).waitFor();
     expect(new URL(pagina.url()).pathname).toBe("/ventas/anulaciones");
-    await pagina.getByText("Muestra quién registró la anulación.", { exact: false }).waitFor();
-    const porProducto = pagina.getByRole("region", { name: "Por producto" });
+    // El ticket anulado está en los totales de «Ticket», no en los de «Producto» ni «Cuenta».
+    expect(await pagina.getByRole("region", { name: /: (Producto|Cuenta)$/ }).count()).toBe(0);
+    const porPersona = pagina.getByRole("region", { name: "Por persona: Ticket" });
+    await porPersona.getByRole("cell", { name: "$ 800,00", exact: true }).waitFor();
+    const porProducto = pagina.getByRole("region", { name: "Por producto: Ticket" });
     await porProducto.getByRole("cell", { name: "Medialuna", exact: true }).waitFor();
     const detalle = pagina.getByRole("region", { name: "Detalle" });
     for (const celda of ["Ticket", "Ticket N.º 1", "Error de carga", "$ 800,00"]) {

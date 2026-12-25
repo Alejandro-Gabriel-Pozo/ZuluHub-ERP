@@ -7,7 +7,7 @@ import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-a
 
 /**
  * El informe de anulaciones contra una base real: entran los productos, cuentas y tickets que anuló una persona (también lo quitado sin enviar), no lo que anula el sistema; una misma venta
- * no se cuenta dos veces; los importes son exactos; lo ven gerente y administrador, nunca el operador, y no se cruza entre sucursales ni empresas. Solo lee.
+ * no se cuenta dos veces; ningún total suma productos, cuentas y tickets; los importes son exactos; lo ven gerente y administrador, nunca el operador, y no se cruza entre sucursales ni empresas. Solo lee.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
@@ -146,8 +146,10 @@ describe.skipIf(base === null)("informe de anulaciones", () => {
       }),
     );
 
-    // Cuenta B: un plato enviado y la cuenta entera anulada.
+    // Cuenta B: tres platos enviados y la cuenta entera anulada.
     const b = await abrirMesa();
+    await agregar(b);
+    await agregar(b);
     await agregar(b);
     await enviar(b);
     valorDe(await m.casos.anularCuenta(e.gerente, { cuentaId: b, motivo: "Se fueron" }));
@@ -166,21 +168,34 @@ describe.skipIf(base === null)("informe de anulaciones", () => {
     if (base !== null) await m.cerrar();
   });
 
-  it("cuatro platos cargados, cuatro platos en el informe: nada se cuenta dos veces ni se pierde", async () => {
+  it("seis platos cargados, seis platos en el informe: nada se cuenta dos veces ni se pierde", async () => {
     const r = valorDe(await pedir());
     expect(r.detalle.map((d) => [d.tipo, d.importe, d.enviada]).sort()).toEqual([
-      ["CUENTA", "1000.00", null],
+      ["CUENTA", "3000.00", null],
       ["PRODUCTO", "1000.00", false],
       ["PRODUCTO", "1000.00", true],
       ["TICKET", "1000.00", null],
     ]);
-    expect(r.porPersona).toEqual([
-      { quien: e.gerente.personaId, anulaciones: 4, importe: "4000.00" },
-    ]);
-    expect(r.porProducto).toHaveLength(1);
-    expect(r.porProducto[0]).toMatchObject({ cantidad: "4.0000", importe: "4000.00" });
     expect(r.detalle.every((d) => d.mesa !== null)).toBe(true);
     expect(r.detalle.find((d) => d.tipo === "TICKET")?.ticket).not.toBeNull();
+  });
+
+  it("las líneas, las cuentas y los tickets anulados tienen totales separados y ninguno los suma entre sí", async () => {
+    const r = valorDe(await pedir());
+    const quien = e.gerente.personaId;
+    // La misma persona y el mismo producto en los tres tipos: tres filas de cada uno, nunca una de $ 6000.
+    expect(r.porPersona).toEqual([
+      { tipo: "CUENTA", quien, anulaciones: 1, importe: "3000.00" },
+      { tipo: "PRODUCTO", quien, anulaciones: 2, importe: "2000.00" },
+      { tipo: "TICKET", quien, anulaciones: 1, importe: "1000.00" },
+    ]);
+    expect(r.porProducto.map((p) => [p.tipo, p.cantidad, p.importe])).toEqual([
+      ["CUENTA", "3.0000", "3000.00"],
+      ["PRODUCTO", "2.0000", "2000.00"],
+      ["TICKET", "1.0000", "1000.00"],
+    ]);
+    expect(new Set(r.porProducto.map((p) => p.producto)).size).toBe(1);
+    expect(Object.keys(r).sort()).toEqual(["detalle", "porPersona", "porProducto"]);
   });
 
   it("lo ve el administrador y no el operador", async () => {

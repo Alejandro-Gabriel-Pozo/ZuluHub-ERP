@@ -13,6 +13,7 @@ import type { VentasDb } from "./esquema";
  *  - TICKET: un ticket anulado. Su importe es el del ejemplar que se anuló, que solo tiene líneas que no estaban anuladas.
  * Afuera: lo que anula el sistema (mesa liberada, unir, dividir) y los traslados, igual que el control del cierre.
  *
+ * NINGÚN TOTAL SUMA LOS TRES TIPOS (dueño, DEC-IDE-016): ni uno general, ni por persona, ni por producto. «Por persona» va por (persona, tipo) y «Por producto» por (tipo, producto): así la misma venta no aparece contada dos veces.
  * Los importes los suma la base en decimal exacto y salen como texto.
  */
 export type TipoDeAnulacion = "PRODUCTO" | "CUENTA" | "TICKET";
@@ -33,8 +34,18 @@ export type AnulacionDelInforme = Readonly<{
 
 export type InformeDeAnulaciones = Readonly<{
   detalle: readonly AnulacionDelInforme[];
-  porPersona: readonly Readonly<{ quien: string; anulaciones: number; importe: string }>[];
-  porProducto: readonly Readonly<{ producto: string; cantidad: string; importe: string }>[];
+  porPersona: readonly Readonly<{
+    tipo: TipoDeAnulacion;
+    quien: string;
+    anulaciones: number;
+    importe: string;
+  }>[];
+  porProducto: readonly Readonly<{
+    tipo: TipoDeAnulacion;
+    producto: string;
+    cantidad: string;
+    importe: string;
+  }>[];
 }>;
 
 /** Más que esto no se muestra: nunca una lista que parezca completa y no lo sea. */
@@ -92,13 +103,13 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
           union all
           select 'TICKET', quien, cuando, null, null, importe, motivo, cuenta_id, numero, null from tickets
         ), renglones as (
-          select producto_id, descripcion, cantidad, importe, cuando from lineas
+          select 'PRODUCTO' as tipo, producto_id, descripcion, cantidad, importe, cuando from lineas
           union all
-          select l.producto_id, l.descripcion, l.cantidad, round(coalesce(l.importe_fijo, l.precio_unitario * l.cantidad), 2), c.cuando
+          select 'CUENTA', l.producto_id, l.descripcion, l.cantidad, round(coalesce(l.importe_fijo, l.precio_unitario * l.cantidad), 2), c.cuando
             from cuentas c
             join linea_cuenta l on l.empresa_id = ${empresa} and l.cuenta_id = c.id and l.estado = 'VIGENTE'
           union all
-          select l.producto_id, l.descripcion, r.cantidad, r.importe, t.cuando
+          select 'TICKET', l.producto_id, l.descripcion, r.cantidad, r.importe, t.cuando
             from tickets t
             join ejemplar_linea r on r.empresa_id = ${empresa} and r.ejemplar_id = t.ejemplar_base_id
             join linea_cuenta l on l.empresa_id = r.empresa_id and l.id = r.linea_cuenta_id
@@ -115,12 +126,14 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
       if (detalle.rows.length > TOPE_DE_FILAS_DEL_INFORME) return null;
 
       const personas = await sql<Fila>`${base}
-        select quien, count(*)::int as anulaciones, sum(importe)::numeric(18,2)::text as importe
-          from bajas group by quien order by sum(importe) desc, quien`.execute(db);
+        select tipo, quien, count(*)::int as anulaciones, sum(importe)::numeric(18,2)::text as importe
+          from bajas group by tipo, quien order by tipo, sum(importe) desc, quien`.execute(db);
       const productos = await sql<Fila>`${base}
-        select (array_agg(descripcion order by cuando desc))[1] as producto, sum(cantidad)::text as cantidad,
+        select tipo, (array_agg(descripcion order by cuando desc))[1] as producto, sum(cantidad)::text as cantidad,
                sum(importe)::numeric(18,2)::text as importe
-          from renglones group by producto_id order by sum(importe) desc, 1`.execute(db);
+          from renglones group by tipo, producto_id order by tipo, sum(importe) desc, 2`.execute(
+        db,
+      );
 
       return {
         detalle: detalle.rows.map((f) => ({
@@ -136,11 +149,13 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
           enviada: f["enviada"] === null ? null : f["enviada"] === true,
         })),
         porPersona: personas.rows.map((f) => ({
+          tipo: f["tipo"] as TipoDeAnulacion,
           quien: texto(f["quien"]),
           anulaciones: Number(f["anulaciones"]),
           importe: texto(f["importe"]),
         })),
         porProducto: productos.rows.map((f) => ({
+          tipo: f["tipo"] as TipoDeAnulacion,
           producto: texto(f["producto"]),
           cantidad: texto(f["cantidad"]),
           importe: texto(f["importe"]),

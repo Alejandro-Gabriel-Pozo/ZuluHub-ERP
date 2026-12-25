@@ -14,12 +14,6 @@ const FUENTE = { decision: "DEC-IDE-015" } as const;
 export const TEXTOS_DEL_INFORME_DE_ANULACIONES = {
   "ventas.anulaciones.por_persona": { porDefecto: "Por persona", usos: USOS, fuente: FUENTE },
   "ventas.anulaciones.por_producto": { porDefecto: "Por producto", usos: USOS, fuente: FUENTE },
-  "ventas.anulaciones.nota": {
-    porDefecto: "Muestra quién registró la anulación. No indica por sí solo un error.",
-    largoMaximo: 100,
-    usos: USOS,
-    fuente: FUENTE,
-  },
   "ventas.anulaciones.fecha_y_hora": { porDefecto: "Fecha y hora", usos: USOS, fuente: FUENTE },
   "ventas.anulaciones.mesa_o_ticket": { porDefecto: "Mesa o ticket", usos: USOS, fuente: FUENTE },
   "ventas.anulaciones.cuenta": { porDefecto: "Cuenta", usos: USOS, fuente: FUENTE },

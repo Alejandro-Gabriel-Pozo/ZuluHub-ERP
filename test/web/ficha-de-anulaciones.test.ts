@@ -37,8 +37,6 @@ describe("ficha de la pantalla «Anulaciones»", () => {
     const aprobados = {
       "ventas.anulaciones.por_persona": "Por persona",
       "ventas.anulaciones.por_producto": "Por producto",
-      "ventas.anulaciones.nota":
-        "Muestra quién registró la anulación. No indica por sí solo un error.",
       "ventas.anulaciones.fecha_y_hora": "Fecha y hora",
       "ventas.anulaciones.mesa_o_ticket": "Mesa o ticket",
       "ventas.anulaciones.cuenta": "Cuenta",

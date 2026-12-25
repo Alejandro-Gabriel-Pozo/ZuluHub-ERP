@@ -39,11 +39,17 @@ export type AnulacionesParaLaPantalla = Readonly<{
     enviada: boolean | null;
   }>[];
   porPersona: readonly Readonly<{
+    tipo: "PRODUCTO" | "CUENTA" | "TICKET";
     persona: string | null;
     anulaciones: number;
     importe: Importe;
   }>[];
-  porProducto: readonly Readonly<{ producto: string; cantidad: string; importe: Importe }>[];
+  porProducto: readonly Readonly<{
+    tipo: "PRODUCTO" | "CUENTA" | "TICKET";
+    producto: string;
+    cantidad: string;
+    importe: Importe;
+  }>[];
 }>;
 
 /** Cuántos días se muestran sin pedir otra cosa, contando hoy. */
@@ -103,12 +109,10 @@ export function anulacionesParaLaPantalla(
     async (entrada) => {
       const informe = await d.consultas().informeDeAnulaciones(contexto, entrada);
       if (!informe.ok) return informe;
-      // En «Por persona» está cada persona del detalle, una sola vez.
-      const correos = await correosDe(
-        d,
-        contexto,
-        informe.valor.porPersona.map((p) => p.quien),
-      );
+      // En «Por persona» están todas las personas del detalle (una vez por tipo de anulación).
+      const correos = await correosDe(d, contexto, [
+        ...new Set(informe.valor.porPersona.map((p) => p.quien)),
+      ]);
       if (!correos.ok) return correos;
       return ok({
         informe: informe.valor,
@@ -129,11 +133,13 @@ export function anulacionesParaLaPantalla(
         enviada: a.enviada,
       })),
       porPersona: informe.porPersona.map((p) => ({
+        tipo: p.tipo,
         persona: correoDe(p.quien),
         anulaciones: p.anulaciones,
         importe: pesos(p.importe),
       })),
       porProducto: informe.porProducto.map((p) => ({
+        tipo: p.tipo,
         producto: p.producto,
         cantidad: p.cantidad,
         importe: pesos(p.importe),
