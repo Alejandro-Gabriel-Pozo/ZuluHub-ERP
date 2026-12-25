@@ -2,12 +2,14 @@
 
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type {
+  CobroReciente,
   CobroYaHecho,
   RepartoMostrado,
 } from "../../../../../src/modulos/cuenta_corriente/publico";
 import {
   buscarCobroDelCliente,
   cobrarDeudaDelCliente,
+  cobroRecienteDeLaDeuda,
   previsualizarDeudaDelCliente,
   type DeudaCobradaParaLaPantalla,
 } from "../../../servidor/cobrar-deuda";
@@ -27,4 +29,8 @@ export async function previsualizarDeudaAccion(
 
 export async function buscarCobroDeDeudaAccion(pedido: unknown): Promise<Respuesta<CobroYaHecho>> {
   return buscarCobroDelCliente(pedido);
+}
+
+export async function cobroRecienteAccion(pedido: unknown): Promise<Respuesta<CobroReciente>> {
+  return cobroRecienteDeLaDeuda(pedido);
 }

@@ -1,7 +1,8 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { RUTA_DE_COBRAR_DEUDA } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
-import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
+import { crearAsignacionDeBase, crearMembresiaDeBase } from "../integracion/fixtures-identidad";
+import { ingresarEn, personaVinculada } from "../integracion/web-apoyo";
 import { abrirElMenuLateral } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { sembrarTicketsACuenta, type TicketsACuentaSembrados } from "./apoyo/tickets-a-cuenta";
@@ -135,6 +136,7 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar deuda", ()
     await pagina.getByRole("textbox", { name: "Importe" }).fill("600");
     await pagina.getByText("$ 100,00", { exact: true }).waitFor();
     await pagina.getByRole("button", { name: "Cobrar $ 500,00", exact: true }).click();
+    await pagina.getByRole("button", { name: "Sí, cobrar", exact: true }).click();
     await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
     expect(await ingresos()).toBe(antes + 2);
     expect(await pendientes()).toEqual(["0.00", "0.00"]);
@@ -178,6 +180,7 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar deuda", ()
     })()`);
     await pagina.getByRole("textbox", { name: "Importe" }).fill("300");
     await pagina.getByRole("button", { name: "Cobrar $ 300,00", exact: true }).click();
+    await pagina.getByRole("button", { name: "Sí, cobrar", exact: true }).click();
     await expect.poll(ingresos).toBe(antes + 1);
     expect(
       await pagina.getByRole("button", { name: "Cobrar $ 300,00", exact: true }).isDisabled(),
@@ -203,15 +206,101 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar deuda", ()
     await pagina.getByRole("textbox", { name: "Importe" }).fill("200");
     const cobrar = pagina.getByRole("button", { name: "Cobrar $ 200,00", exact: true });
     await cobrar.click();
+    await pagina.getByRole("button", { name: "Sí, cobrar", exact: true }).click();
     await expect.poll(() => primera).toBe(false);
     await expect.poll(() => cobrar.isEnabled()).toBe(true);
     expect(await ingresos()).toBe(antes + 1);
     await pagina.getByRole("checkbox").nth(1).check();
     await cobrar.click();
+    await pagina.getByRole("button", { name: "Sí, cobrar", exact: true }).click();
     await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
     expect(await ingresos()).toBe(antes + 2);
     await pagina.unroute("**/caja/cobrar-deuda/**");
     // Los cortes provocados dejan errores de red en la consola: son los buscados.
+    vigilante.tomar();
+  });
+
+  it("aviso de cobro reciente y dos usuarios en el mismo navegador: el intento sin respuesta de uno no lo ve ni lo reintenta el otro", async () => {
+    await sembrarTicketsACuenta(mundo, {
+      precio: "1000.00",
+      cantidad: 1,
+      mismoCliente: { clienteId: sembrado.clienteId, clienteNombre: sembrado.clienteNombre },
+    });
+    const antes = await ingresos();
+    await pagina.goto(`${mundo.url}${RUTA_DE_COBRAR_DEUDA}`);
+    await pagina.waitForLoadState("networkidle");
+    await abrirLaDeuda();
+    const hoja = pagina.url();
+
+    // Al cliente se le cobró recién (los pasos anteriores): avisa, «No, volver» no cobra.
+    await pagina.getByRole("textbox", { name: "Importe" }).fill("100");
+    await pagina.getByRole("button", { name: "Cobrar $ 100,00", exact: true }).click();
+    await pagina.getByText("¿Es otro pago?", { exact: false }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "No, volver", exact: true }).click();
+    expect(await ingresos()).toBe(antes);
+
+    // «Sí, cobrar» con la red cortada antes de llegar: queda un intento sin respuesta guardado en el dispositivo.
+    await pagina.route("**/caja/cobrar-deuda/**", async (ruta) => {
+      const cuerpo = ruta.request().postData() ?? "";
+      if (cuerpo.includes('"cobros"') || cuerpo.includes('"claveIdempotencia"')) {
+        return ruta.abort();
+      }
+      return ruta.continue();
+    });
+    await pagina.getByRole("button", { name: "Cobrar $ 100,00", exact: true }).click();
+    await pagina.getByRole("button", { name: "Sí, cobrar", exact: true }).click();
+    const guardadas = () =>
+      pagina.evaluate<[string, string][]>(`Object.entries({ ...localStorage })`);
+    await expect.poll(async () => (await guardadas()).length).toBe(1);
+    const [nombreDeLaClave, clave] = (await guardadas())[0] as [string, string];
+    // Solo identificadores opacos y la clave: ni nombre, ni correo, ni datos del cliente.
+    expect(nombreDeLaClave).toMatch(
+      /^pedernal:intento-de-cobro:[0-9a-f-]{36}:[0-9a-f-]{36}:[0-9a-f-]{36}$/,
+    );
+    expect(clave).toMatch(/^[0-9a-f-]{36}$/);
+    await pagina.unroute("**/caja/cobrar-deuda/**");
+    expect(await ingresos()).toBe(antes);
+
+    // Entra OTRA persona en el mismo navegador.
+    const otra = await ingresarEn(mundo.mundo, HOST_DEL_RECORRIDO);
+    const segunda = await personaVinculada(mundo.mundo, otra.sesion);
+    await crearMembresiaDeBase(mundo.mundo.dueno, mundo.empresa, segunda, "OPERADOR");
+    const sucursal = (
+      await consulta<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
+        mundo.empresa,
+      ])
+    )[0]?.id as string;
+    await crearAsignacionDeBase(mundo.mundo.dueno, mundo.empresa, segunda, sucursal);
+    const elegida = (await contexto.cookies()).find((c) => c.name === "pd_empresa");
+    await contexto.clearCookies();
+    await contexto.addCookies([
+      ...otra.navegador.cookiesDe(HOST_DEL_RECORRIDO).map((c) => ({
+        name: c.nombre,
+        value: c.valor,
+        domain: HOST_DEL_RECORRIDO,
+        path: "/" as const,
+        httpOnly: true as const,
+        secure: true as const,
+      })),
+      ...(elegida === undefined ? [] : [elegida]),
+    ]);
+    const preguntas: string[] = [];
+    pagina.on("request", (pedido) => {
+      if ((pedido.postData() ?? "").includes(clave)) preguntas.push(pedido.url());
+    });
+    await pagina.goto(hoja);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByText("Total que debe", { exact: true }).waitFor();
+    expect(await pagina.getByText("Cobro registrado", { exact: true }).count()).toBe(0);
+    await pagina.getByRole("textbox", { name: "Importe" }).fill("50");
+    await pagina.getByRole("button", { name: "Cobrar $ 50,00", exact: true }).click();
+    await pagina.getByRole("button", { name: "Sí, cobrar", exact: true }).click();
+    await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
+    expect(preguntas).toEqual([]);
+    expect(await ingresos()).toBe(antes + 1);
+    // El intento de la primera persona sigue guardado, sin tocar.
+    expect(await guardadas()).toEqual([[nombreDeLaClave, clave]]);
     vigilante.tomar();
   });
 });

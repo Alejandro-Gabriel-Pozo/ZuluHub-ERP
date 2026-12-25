@@ -10,6 +10,11 @@ const COBRAR_DEUDA: FuenteDeTexto = {
   donde: "arquitectura/decisiones/registro/DEC-CCL-032.json",
 };
 
+const COBRO_RECIENTE: FuenteDeTexto = {
+  decidio: "el dueño, 25/12/2026 (aviso de cobro reciente; mensajes relevados por el Padre)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-034.json",
+};
+
 export const FICHA_DE_COBRAR_DEUDA = {
   archivos: [
     "apps/web/app/s/app/(operacion)/caja/cobrar-deuda/page.tsx",
@@ -19,6 +24,7 @@ export const FICHA_DE_COBRAR_DEUDA = {
     "apps/web/ui/plantillas/cuenta-corriente/BuscadorDeDeudores.cliente.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/tipos-de-cobrar-deuda.ts",
+    "apps/web/ui/plantillas/cuenta-corriente/AvisoDeCobroReciente.cliente.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/PartesDeCobrarDeuda.cliente.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cobrar-deuda.ts",
     "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
@@ -28,6 +34,12 @@ export const FICHA_DE_COBRAR_DEUDA = {
   titulo: "cuenta_corriente.cobrar_deuda.titulo",
   acceso: "cuenta_corriente.cobrar_a_cuenta",
   botones: [
+    {
+      id: "si-cobrar",
+      texto: "cuenta_corriente.cobrar_deuda.si_cobrar",
+      hace: { envia: "cuenta_corriente.cobrar_a_cuenta" },
+      sinPermiso: "APAGADO",
+    },
     {
       id: "cobrar-deuda",
       texto: "cuenta_corriente.cobrar_deuda.titulo",
@@ -68,6 +80,26 @@ export const FICHA_DE_COBRAR_DEUDA = {
     "cuenta_corriente.cobrar_deuda.tope": {
       usos: ["modelo-de-cobrar-deuda.ts: se quiere cobrar más de lo que debe"],
       fuente: COBRAR_DEUDA,
+    },
+    "cuenta_corriente.cobrar_deuda.ya_cobrado_recien": {
+      usos: ["aviso de cobro de hace menos de un minuto"],
+      fuente: COBRO_RECIENTE,
+    },
+    "cuenta_corriente.cobrar_deuda.ya_cobrado_un_minuto": {
+      usos: ["aviso de cobro de hace un minuto"],
+      fuente: COBRO_RECIENTE,
+    },
+    "cuenta_corriente.cobrar_deuda.ya_cobrado_minutos": {
+      usos: ["aviso de cobro de hace dos a diez minutos"],
+      fuente: COBRO_RECIENTE,
+    },
+    "cuenta_corriente.cobrar_deuda.si_cobrar": {
+      usos: ["botón del aviso que cobra"],
+      fuente: COBRO_RECIENTE,
+    },
+    "cuenta_corriente.cobrar_deuda.no_volver": {
+      usos: ["botón del aviso que vuelve sin cobrar"],
+      fuente: COBRO_RECIENTE,
     },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

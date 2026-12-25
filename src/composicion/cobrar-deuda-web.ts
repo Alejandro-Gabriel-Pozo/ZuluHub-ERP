@@ -1,6 +1,7 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type {
+  CobroReciente,
   CobroYaHecho,
   DeudorEncontrado,
   HojaDeLaDeuda,
@@ -14,6 +15,7 @@ import { presentarLasCajas, presentarLasOpciones, sinAusentes } from "./cobrar-w
 import {
   entradaDeBuscarElCobro,
   entradaDeCobrarDeuda,
+  entradaDeCobroReciente,
   entradaDeLaVistaPreviaDeCobrarDeuda,
 } from "./entradas-de-cobranza-a-cuenta";
 import { traducirErrorDeCobrar } from "./errores-de-cobrar";
@@ -182,4 +184,15 @@ export async function buscarElCobro(
       clienteId: entrada.valor.clienteId,
     }),
   );
+}
+
+/** «¿A este cliente ya se le cobró recién?»: solo para avisar antes de cobrar. */
+export async function cobroRecienteDelCliente(
+  d: DependenciasDeCobrarDeudaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<CobroReciente>> {
+  const entrada = entradaDeCobroReciente(crudo);
+  if (!entrada.ok) return { ok: false, error: GENERICO };
+  return conTraduccion(d, () => d.lecturas().cobroReciente(contexto, entrada.valor));
 }

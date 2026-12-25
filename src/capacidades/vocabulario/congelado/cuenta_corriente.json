@@ -1333,6 +1333,77 @@
       "decision": "DEC-CCL-032"
     }
   },
+  "cuenta_corriente.cobrar_deuda.ya_cobrado_recien": {
+    "porDefecto": "A {nombre} ya se le cobró {importe} recién. ¿Es otro pago?",
+    "marcadores": ["nombre", "importe"],
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-034"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.ya_cobrado_un_minuto": {
+    "porDefecto": "A {nombre} ya se le cobró {importe} hace 1 minuto. ¿Es otro pago?",
+    "marcadores": ["nombre", "importe"],
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-034"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.ya_cobrado_minutos": {
+    "porDefecto": "A {nombre} ya se le cobró {importe} hace {minutos} minutos. ¿Es otro pago?",
+    "marcadores": ["nombre", "importe", "minutos"],
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-034"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.si_cobrar": {
+    "porDefecto": "Sí, cobrar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-034"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.no_volver": {
+    "porDefecto": "No, volver",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-034"
+    }
+  },
   "cuenta_corriente.compensar.titulo": {
     "porDefecto": "Compensar cuentas",
     "usos": [

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-034",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Antes de cobrar, si al cliente se le cobró en los últimos 10 minutos (y quien cobra lo puede ver), se avisa con importe y minutos. Avisa y no traba.",
+  "que_cambia": "Si se quita, solo deja de avisar: el tope, la deuda releída y la clave siguen protegiendo.",
+  "donde": "Mensajes del dueño del 25/12 17:16 y 17:29, relevados por el Padre; casos-de-uso/cobro-reciente.ts"
+}

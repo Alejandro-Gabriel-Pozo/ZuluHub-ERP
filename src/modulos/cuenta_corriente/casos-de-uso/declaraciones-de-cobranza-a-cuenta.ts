@@ -72,4 +72,5 @@ export const DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA = {
   deudaParaCobrar: { accion: "cuenta_corriente.cobrar_a_cuenta" },
   previsualizarCobrarDeuda: { accion: "cuenta_corriente.cobrar_a_cuenta" },
   cobroDeDeudaPorClave: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  cobroReciente: { accion: "cuenta_corriente.cobrar_a_cuenta" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

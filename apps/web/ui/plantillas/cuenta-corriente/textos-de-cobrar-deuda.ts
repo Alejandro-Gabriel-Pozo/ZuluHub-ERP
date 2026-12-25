@@ -26,6 +26,8 @@ export type TextosDeCobrarDeuda = Readonly<{
   factura: string;
   reparto: string;
   seImputa: string;
+  siCobrar: string;
+  noVolver: string;
 }>;
 
 export function textosDeCobrarDeuda(): TextosDeCobrarDeuda {
@@ -51,9 +53,26 @@ export function textosDeCobrarDeuda(): TextosDeCobrarDeuda {
     factura: texto({}, "fiscal.pantalla.tipo_factura"),
     reparto: texto({}, "cuenta_corriente.cobro_a_cuenta.reparto"),
     seImputa: texto({}, "cuenta_corriente.cobro_a_cuenta.se_imputa"),
+    siCobrar: texto({}, "cuenta_corriente.cobrar_deuda.si_cobrar"),
+    noVolver: texto({}, "cuenta_corriente.cobrar_deuda.no_volver"),
   };
 }
 
 /** «No podés cobrar más de lo que debe: $ 1.600,00.» */
 export const topeDeLaDeuda = (importe: string): string =>
   texto({}, "cuenta_corriente.cobrar_deuda.tope", { importe });
+
+/** «A {nombre} ya se le cobró {importe} recién / hace 1 minuto / hace {minutos} minutos. ¿Es otro pago?». */
+export function avisoDeCobroReciente(nombre: string, importe: string, minutos: number): string {
+  if (minutos < 1) {
+    return texto({}, "cuenta_corriente.cobrar_deuda.ya_cobrado_recien", { nombre, importe });
+  }
+  if (minutos === 1) {
+    return texto({}, "cuenta_corriente.cobrar_deuda.ya_cobrado_un_minuto", { nombre, importe });
+  }
+  return texto({}, "cuenta_corriente.cobrar_deuda.ya_cobrado_minutos", {
+    nombre,
+    importe,
+    minutos: String(minutos),
+  });
+}

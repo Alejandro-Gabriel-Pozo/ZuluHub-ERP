@@ -6,6 +6,7 @@ import {
   armarDeudaParaCobrar,
   type DependenciasDeCobrarDeuda,
 } from "./lecturas-de-cobrar-deuda";
+import { armarCobroReciente } from "./cobro-reciente";
 import {
   armarCobrarACuenta,
   armarCobrarDeuda,
@@ -46,6 +47,7 @@ export function crearConsultasDeCobrarDeuda<Tx extends TxDeCobranzaACuenta>(
     deudaParaCobrar: armarDeudaParaCobrar(dependencias),
     previsualizarCobrarDeuda: armarPrevisualizarCobrarDeuda(dependencias),
     cobroDeDeudaPorClave: armarCobroDeDeudaPorClave(dependencias),
+    cobroReciente: armarCobroReciente(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA, unknown>;
 }
 

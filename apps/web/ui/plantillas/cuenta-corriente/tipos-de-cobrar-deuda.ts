@@ -22,3 +22,11 @@ export type CobroEncontrado = Readonly<{
 }>;
 
 export type ElCobro = Readonly<{ entro: false }> | (Readonly<{ entro: true }> & CobroEncontrado);
+
+/** El cobro reciente del cliente que se avisa antes de cobrar; `null` si no hubo. */
+export type RecienCobrado = Readonly<{
+  cobro: Readonly<{
+    importe: Readonly<{ moneda: string; monto: string }>;
+    minutos: number;
+  }> | null;
+}>;

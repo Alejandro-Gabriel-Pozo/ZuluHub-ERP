@@ -10,6 +10,7 @@ import { textosDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-c
 import {
   buscarCobroDeDeudaAccion,
   cobrarDeudaAccion,
+  cobroRecienteAccion,
   previsualizarDeudaAccion,
 } from "../../../../acciones-de-cobrar-deuda";
 
@@ -41,7 +42,9 @@ export default async function PaginaDeCobrarDeuda({ params, searchParams }: Prop
           cobrar={cobrarDeudaAccion}
           previsualizar={previsualizarDeudaAccion}
           buscarElCobro={buscarCobroDeDeudaAccion}
-          intentoDe={`${contexto.empresaId}:${clienteId}`}
+          // Identificadores opacos: otro usuario en el mismo dispositivo no lee ni reintenta el intento ajeno.
+          intentoDe={`${contexto.empresaId}:${contexto.personaId ?? ""}:${clienteId}`}
+          cobroReciente={cobroRecienteAccion}
           ticketId={typeof ticket === "string" ? ticket : undefined}
         />
       );

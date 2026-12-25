@@ -5,6 +5,7 @@ import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
  * medio, importe, movimiento, vuelto, «Sin resultados», «Cobro registrado», «Cobrar {importe}», cancelar, Salón, Mostrador y factura).
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-CCL-032" };
+const DEL_AVISO: FuenteDeTexto = { decision: "DEC-CCL-034" };
 const DE: UsoDeTexto = {
   como: "FUNCION",
   archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
@@ -37,5 +38,37 @@ export const TEXTOS_DE_COBRAR_DEUDA = {
     marcadores: ["importe"],
     usos: [DE] as const,
     fuente: FUENTE,
+  },
+  // El aviso de cobro reciente: textos y botones aprobados por el dueño el 25/12/2026 (DEC-CCL-034).
+  "cuenta_corriente.cobrar_deuda.ya_cobrado_recien": {
+    porDefecto: "A {nombre} ya se le cobró {importe} recién. ¿Es otro pago?",
+    marcadores: ["nombre", "importe"],
+    largoMaximo: 120,
+    usos: [DE] as const,
+    fuente: DEL_AVISO,
+  },
+  "cuenta_corriente.cobrar_deuda.ya_cobrado_un_minuto": {
+    porDefecto: "A {nombre} ya se le cobró {importe} hace 1 minuto. ¿Es otro pago?",
+    marcadores: ["nombre", "importe"],
+    largoMaximo: 120,
+    usos: [DE] as const,
+    fuente: DEL_AVISO,
+  },
+  "cuenta_corriente.cobrar_deuda.ya_cobrado_minutos": {
+    porDefecto: "A {nombre} ya se le cobró {importe} hace {minutos} minutos. ¿Es otro pago?",
+    marcadores: ["nombre", "importe", "minutos"],
+    largoMaximo: 120,
+    usos: [DE] as const,
+    fuente: DEL_AVISO,
+  },
+  "cuenta_corriente.cobrar_deuda.si_cobrar": {
+    porDefecto: "Sí, cobrar",
+    usos: [DE] as const,
+    fuente: DEL_AVISO,
+  },
+  "cuenta_corriente.cobrar_deuda.no_volver": {
+    porDefecto: "No, volver",
+    usos: [DE] as const,
+    fuente: DEL_AVISO,
   },
 } as const;

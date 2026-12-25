@@ -37,8 +37,14 @@ import { cobrarImporte, entraEnLaCaja } from "./textos-de-cobrar-a-cuenta";
 import { topeDeLaDeuda, type TextosDeCobrarDeuda } from "./textos-de-cobrar-deuda";
 
 import { Recibo, useEnvioDeLaDeuda, VistaDelReparto } from "./PartesDeCobrarDeuda.cliente";
-import type { CobroEncontrado, DeudaCobrada, ElCobro } from "./tipos-de-cobrar-deuda";
-export type { DeudaCobrada, ElCobro };
+import { AvisoDeCobroReciente, useAvisoDeCobroReciente } from "./AvisoDeCobroReciente.cliente";
+import type {
+  CobroEncontrado,
+  DeudaCobrada,
+  ElCobro,
+  RecienCobrado,
+} from "./tipos-de-cobrar-deuda";
+export type { DeudaCobrada, ElCobro, RecienCobrado };
 
 const uuid = (): string => crypto.randomUUID();
 
@@ -57,6 +63,8 @@ export type PropsDePantallaDeCobrarDeuda = Readonly<{
   previsualizar: (pedido: unknown) => Promise<Respuesta<RepartoMostrado>>;
   /** «¿Entró el cobro de este intento?»: lo que se pregunta tras un corte o una recarga. */
   buscarElCobro: (pedido: unknown) => Promise<Respuesta<ElCobro>>;
+  /** «¿A este cliente ya se le cobró recién?»: se pregunta al tocar «Cobrar», para avisar. */
+  cobroReciente: (pedido: unknown) => Promise<Respuesta<RecienCobrado>>;
   /** De qué es el intento (empresa y cliente), para conservar su clave hasta saber la respuesta. */
   intentoDe: string;
   esperaDeLaVistaPreviaMs?: number;
@@ -81,6 +89,7 @@ export function PantallaDeCobrarDeuda({
   previsualizar,
   buscarElCobro,
   intentoDe,
+  cobroReciente,
   esperaDeLaVistaPreviaMs = ESPERA_DE_LA_VISTA_PREVIA_MS,
   ticketId,
   nuevoId = uuid,
@@ -110,6 +119,11 @@ export function PantallaDeCobrarDeuda({
     if (deudaCambio) router.refresh();
   }, [deudaCambio, router]);
 
+  const aviso = useAvisoDeCobroReciente({
+    clienteId: hoja.cliente.id,
+    cobroReciente,
+    enviar: envio.enviar,
+  });
   const cuenta = cuentaDeLaDeuda(hoja, pagos);
   const primero = marcadasEnOrden(hoja, marcadas);
   const llave = cuenta.seCobra === null ? null : llaveDeLaVista(hoja, cuenta.seCobra, primero);
@@ -150,7 +164,9 @@ export function PantallaDeCobrarDeuda({
   const medios = hoja.opciones?.medios ?? [];
   const hecho = envio.estado.tipo === "hecho" ? envio.estado : null;
   const verificando = envio.estado.tipo === "averiguando";
-  const congelado = envio.estado.tipo === "enviando" || verificando || hecho !== null;
+  // Mientras se pregunta o se muestra el aviso nada se edita: «Sí, cobrar» manda lo que se veía al tocar «Cobrar».
+  const enElAviso = aviso.preguntando || aviso.pendiente !== null;
+  const congelado = envio.estado.tipo === "enviando" || verificando || hecho !== null || enElAviso;
 
   if (hecho !== null && hecho.yaEstaba) {
     // Un cobro que había entrado: lo que se aplicó, según el servidor.
@@ -231,7 +247,7 @@ export function PantallaDeCobrarDeuda({
     const pedido = pedidoDeCobrarDeuda({ hoja, cajaId, cuenta, marcadas, vista });
     if (pedido === null) return;
     setEnviado({ hoja, pagos });
-    envio.enviar(pedido);
+    aviso.cobrar(pedido);
   };
   const cambiarPago = (claveDeLaFila: string, nuevo: PagoEnEdicion) => {
     setPagos((previos) => previos.map((p) => (p.clave === claveDeLaFila ? nuevo : p)));
@@ -351,13 +367,14 @@ export function PantallaDeCobrarDeuda({
       )}
       {motivoSinPermiso === null ? null : <Aviso tono="aviso">{motivoSinPermiso}</Aviso>}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
-      <div className={estilos["acciones"]}>
+      <AvisoDeCobroReciente aviso={aviso} nombre={hoja.cliente.nombre} textos={textos} />
+      <div className={estilos["acciones"]} hidden={aviso.pendiente !== null}>
         <a className={estilos["secundario"]} href={RUTA_DE_COBRAR_DEUDA}>
           {textos.cancelar}
         </a>
         {!hayDeuda ? null : (
           <Boton
-            deshabilitado={!puede || verificando || !envio.enLinea}
+            deshabilitado={!puede || verificando || !envio.enLinea || aviso.preguntando}
             motivo={
               !envio.enLinea
                 ? textosDeCobrar.noSePuedeEnviar

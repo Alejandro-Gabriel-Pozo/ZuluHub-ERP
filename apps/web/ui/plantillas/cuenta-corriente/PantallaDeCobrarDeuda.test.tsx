@@ -12,6 +12,7 @@ import {
   PantallaDeCobrarDeuda,
   type DeudaCobrada,
   type ElCobro,
+  type RecienCobrado,
 } from "./PantallaDeCobrarDeuda.cliente";
 import type { HojaDeCobrarDeuda, RepartoMostrado } from "./modelo-de-cobrar-deuda";
 import { textosDeCobrarDeuda } from "./textos-de-cobrar-deuda";
@@ -106,6 +107,7 @@ async function pantalla(
     ticketId: string;
     cobrar: Cobrar;
     buscar: Buscar;
+    reciente: (pedido: unknown) => Promise<Respuesta<RecienCobrado>>;
   }> = {},
 ) {
   const cobrar = vi.fn<Cobrar>(o.cobrar ?? (() => Promise.resolve({ ok: true, dato: COBRADA })));
@@ -122,6 +124,7 @@ async function pantalla(
       cobrar={cobrar}
       previsualizar={repartir}
       buscarElCobro={buscar}
+      cobroReciente={o.reciente ?? (() => Promise.resolve({ ok: true, dato: { cobro: null } }))}
       intentoDe={INTENTO}
       ticketId={o.ticketId}
       nuevoId={() => `id-${String(++contador)}`}
@@ -345,5 +348,52 @@ describe("PantallaDeCobrarDeuda", () => {
     await userEvent.fill(importe(), "100");
     await userEvent.click(boton("Cobrar $ 100,00"));
     await expect.element(page.getByText("Cobro registrado")).toBeVisible();
+  });
+
+  const hace = (minutos: number) => () =>
+    Promise.resolve({
+      ok: true as const,
+      dato: { cobro: { importe: { moneda: "ARS", monto: "300.00" }, minutos } },
+    });
+
+  for (const [minutos, cuando] of [
+    [0, "recién"],
+    [1, "hace 1 minuto"],
+    [2, "hace 2 minutos"],
+  ] as const) {
+    it(`cobro de hace ${String(minutos)} minutos: avisa «${cuando}» y «No, volver» no cobra`, async () => {
+      const { cobrar } = await pantalla({ reciente: hace(minutos) });
+      await userEvent.fill(importe(), "100");
+      await userEvent.click(boton("Cobrar $ 100,00"));
+      await expect
+        .element(
+          page.getByText(
+            `A Hotel Patagonia S.A. ya se le cobró $ 300,00 ${cuando}. ¿Es otro pago?`,
+          ),
+        )
+        .toBeVisible();
+      await expect.element(importe()).toBeDisabled();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+      await userEvent.click(boton("No, volver"));
+      await expect.element(importe()).toBeEnabled();
+      expect(cobrar).not.toHaveBeenCalled();
+    });
+  }
+
+  it("«Sí, cobrar» cobra una sola vez lo que se veía; si no se pudo preguntar, cobra igual", async () => {
+    const { cobrar } = await pantalla({ reciente: hace(3) });
+    await userEvent.fill(importe(), "100");
+    await userEvent.click(boton("Cobrar $ 100,00"));
+    await userEvent.dblClick(boton("Sí, cobrar"));
+    await expect.element(page.getByText("Cobro registrado")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(1);
+  });
+
+  it("si no se pudo preguntar por un cobro reciente, cobra igual", async () => {
+    const { cobrar } = await pantalla({ reciente: () => Promise.reject(new Error("sin red")) });
+    await userEvent.fill(importe(), "100");
+    await userEvent.click(boton("Cobrar $ 100,00"));
+    await expect.element(page.getByText("Cobro registrado")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(1);
   });
 });

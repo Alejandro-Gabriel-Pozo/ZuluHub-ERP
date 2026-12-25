@@ -107,3 +107,11 @@ export function entradaDeBuscarElCobro(
 ): Resultado<Readonly<{ claveIdempotencia: string; clienteId: string }>, ErrorDeEntrada> {
   return leer(formaDeBuscarElCobro, crudo);
 }
+
+const formaDeCobroReciente = z.strictObject({ clienteId: identificador });
+
+export function entradaDeCobroReciente(
+  crudo: unknown,
+): Resultado<Readonly<{ clienteId: string }>, ErrorDeEntrada> {
+  return leer(formaDeCobroReciente, crudo);
+}

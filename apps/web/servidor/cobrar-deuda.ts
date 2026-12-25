@@ -5,6 +5,7 @@ import {
   buscarElCobro,
   previsualizarLaDeuda,
   cobrarLaDeuda,
+  cobroRecienteDelCliente,
   hojaDeCobrarDeuda,
   type BusquedaDeDeudores,
   type DependenciasDeCobrarDeudaWeb,
@@ -77,4 +78,8 @@ export function previsualizarDeudaDelCliente(pedido: unknown) {
 
 export function buscarCobroDelCliente(pedido: unknown) {
   return conLaEmpresa((contexto) => buscarElCobro(dependencias, contexto, pedido));
+}
+
+export function cobroRecienteDeLaDeuda(pedido: unknown) {
+  return conLaEmpresa((contexto) => cobroRecienteDelCliente(dependencias, contexto, pedido));
 }

@@ -239,3 +239,4 @@ export type {
   ErrorAlAnularCompensacion,
   SalidaDeAnularCompensacion,
 } from "./casos-de-uso/anular-compensacion";
+export type { CobroReciente } from "./casos-de-uso/cobro-reciente";

@@ -8,6 +8,7 @@ import {
   buscarDeudores,
   buscarElCobro,
   cobrarLaDeuda,
+  cobroRecienteDelCliente,
   previsualizarLaDeuda,
   hojaDeCobrarDeuda,
   type DependenciasDeCobrarDeudaWeb,
@@ -369,5 +370,82 @@ describe.skipIf(base === null)("composición web: cobrar deuda", () => {
       expect(await cobranzas(c)).toBe(1);
       expect((await cargosDe(c))[0]).toEqual({ id: cargo?.id, pendiente: "0.00" });
     }
+  });
+
+  it("cobro reciente: los minutos completos los da el servidor, hasta 10 minutos justos, solo lo que se puede ver y sin cambiar nada", async () => {
+    const c = await cliente(`Reciente ${sufijoUnico()}`);
+    await aCuenta(c);
+    await aCuenta(c);
+    const preguntar = (contexto: ContextoOperativo) =>
+      cobroRecienteDelCliente(d, contexto, { clienteId: c });
+    expect(await preguntar(e.operador)).toEqual({ ok: true, dato: { cobro: null } });
+    expect((await cobrarLaDeuda(d, e.operador, await pedidoDe(c, "300.00"))).ok).toBe(true);
+    const registrado = (
+      await m.filas<{ en: Date }>(
+        "select registrado_en as en from asiento_de_saldo where parte_id = $1 and clase = 'COBRANZA'",
+        [c],
+      )
+    )[0]?.en as Date;
+    const a = (segundos: number): ContextoOperativo => ({
+      ...e.operador,
+      ahora: new Date(registrado.getTime() + segundos * 1000),
+    });
+    for (const [segundos, minutos] of [
+      [59, 0],
+      [60, 1],
+      [61, 1],
+      [120, 2],
+      [600, 10],
+    ] as const) {
+      expect(await preguntar(a(segundos)), String(segundos)).toEqual({
+        ok: true,
+        dato: { cobro: { importe: { moneda: "ARS", monto: "300.00" }, minutos } },
+      });
+    }
+    expect(await preguntar(a(601))).toEqual({ ok: true, dato: { cobro: null } });
+    // Con varios, el más reciente.
+    expect((await cobrarLaDeuda(d, e.operador, await pedidoDe(c, "200.00"))).ok).toBe(true);
+    expect(await preguntar(a(120))).toMatchObject({
+      dato: { cobro: { importe: { monto: "200.00" } } },
+    });
+    // Desde otra empresa el cliente no existe; y preguntar no escribe nada.
+    expect((await preguntar(otra.gerente)).ok).toBe(false);
+    expect(await cobranzas(c)).toBe(2);
+    // Avisar no traba: con el aviso vigente, otro cobro entra.
+    expect((await cobrarLaDeuda(d, e.operador, await pedidoDe(c, "100.00"))).ok).toBe(true);
+  });
+
+  it("cobro reciente: uno hecho en una sucursal que quien mira no ve no cuenta", async () => {
+    const c = await cliente(`Oculto ${sufijoUnico()}`);
+    const enLaOtra = (
+      await m.filas<{ id: string }>("select id from sucursal where id = $1", [e.otraSucursal])
+    )[0]?.id as string;
+    await aCuenta(c);
+    const caja = await m.cajaAbierta(e, { sucursal: e.otraSucursal });
+    const cobrado = await crearCobranzaACuenta({
+      transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+      reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+    }).cobrarACuenta(e.gerente, {
+      claveDeIdempotencia: nuevaClave(),
+      clienteId: c,
+      cajaId: caja.cajaId,
+      cobros: [
+        {
+          medioDePagoId: caja.medios.EFECTIVO as string,
+          cuentaDeCobroId: null,
+          importe: { moneda: "ARS", monto: "5000.00" },
+        },
+      ],
+    });
+    expect(cobrado.ok, JSON.stringify(cobrado)).toBe(true);
+    expect(enLaOtra).toBe(e.otraSucursal);
+    // Lo que quedó a favor lleva la sucursal de la caja que el operador no ve.
+    expect(await cobroRecienteDelCliente(d, e.operador, { clienteId: c })).toEqual({
+      ok: true,
+      dato: { cobro: null },
+    });
+    expect(await cobroRecienteDelCliente(d, e.gerente, { clienteId: c })).toMatchObject({
+      dato: { cobro: { importe: { monto: "5000.00" } } },
+    });
   });
 });
