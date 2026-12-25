@@ -16,6 +16,14 @@ export type EntradaDeInformeDeAnulaciones = Readonly<{
   hasta: string;
 }>;
 
+/** Lo que la persona puede corregir desde los filtros (DEC-PAN-122). */
+export type ErrorDeFiltrosDelInforme =
+  | "FECHA_DESDE_INVALIDA"
+  | "FECHA_HASTA_INVALIDA"
+  | "PERIODO_INVERTIDO"
+  | "PERIODO_DEMASIADO_LARGO"
+  | "DEMASIADAS_ANULACIONES";
+
 /** El período más largo que se pide de una vez, en días (contando los dos extremos). */
 export const DIAS_MAXIMOS_DEL_INFORME = 92;
 

@@ -44,7 +44,10 @@ import {
   type ErrorDeTicketsDelDia,
 } from "./tickets-del-dia";
 import type { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
-import { consultaDeInformeDeAnulaciones } from "./informe-de-anulaciones";
+import {
+  consultaDeInformeDeAnulaciones,
+  type ErrorDeFiltrosDelInforme,
+} from "./informe-de-anulaciones";
 
 export type ErrorDeConsultaDeVentas =
   | MotivoDeRechazo
@@ -60,11 +63,7 @@ export type ErrorDeConsultaDeVentas =
   | "IDENTIFICADOR_INVALIDO"
   | "ENTRADA_INVALIDA"
   | "FECHA_INVALIDA"
-  | "FECHA_DESDE_INVALIDA"
-  | "FECHA_HASTA_INVALIDA"
-  | "PERIODO_INVERTIDO"
-  | "PERIODO_DEMASIADO_LARGO"
-  | "DEMASIADAS_ANULACIONES"
+  | ErrorDeFiltrosDelInforme
   | "CANTIDAD_INVALIDA"
   | "PRODUCTO_SIN_PRECIO"
   | "PRECIO_ABIERTO_NO_PERMITIDO"
