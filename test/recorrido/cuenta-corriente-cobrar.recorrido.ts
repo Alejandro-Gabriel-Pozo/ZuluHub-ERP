@@ -182,21 +182,30 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
       "select count(*)::text as n from cobro where empresa_id = $1",
       [mundo.empresa],
     );
+    let soltar = (): void => undefined;
+    const retenida = new Promise<void>((seguir) => {
+      soltar = seguir;
+    });
+    // La hoja del otro ticket no llega nunca (un 204 no reemplaza la página): queda a la vista la anterior, como con la red lenta.
+    const pedidas: string[] = [];
     await pagina.route("**/cobrar?ticket=*", async (ruta) => {
-      await new Promise((seguir) => setTimeout(seguir, 3000));
-      await ruta.continue();
+      pedidas.push(ruta.request().url());
+      await ruta.fulfill({ status: 204 });
     });
     await selector.selectOption(conPagos.ticketId);
     const cobrar = pagina.getByRole("button", { name: "Cobrar $ 1.000,00", exact: true });
     expect(await cobrar.isDisabled()).toBe(true);
     await cobrar.dblclick({ force: true });
-    await pagina.waitForURL(`**/cobrar?ticket=${conPagos.ticketId}`);
+    expect(pedidas.map((url) => new URL(url).search)).toEqual([`?ticket=${conPagos.ticketId}`]);
+    await pagina.unroute("**/cobrar?ticket=*");
+    await ir(
+      `${RUTA_DE_LA_CUENTA_CORRIENTE}/${sembrado.clienteId}/cobrar?ticket=${conPagos.ticketId}`,
+    );
     await pagina
       .getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", { exact: false })
       .waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(await pagina.getByRole("button", { name: /^Cobrar \$/ }).count()).toBe(0);
-    await pagina.unroute("**/cobrar?ticket=*");
     expect(
       await contar("select count(*)::text as n from cobro where empresa_id = $1", [mundo.empresa]),
     ).toBe(cobrosAntes);
