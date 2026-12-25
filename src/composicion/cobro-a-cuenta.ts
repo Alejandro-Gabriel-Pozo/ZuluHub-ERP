@@ -1,3 +1,4 @@
+import { exigirSucursal } from "../capacidades/permisos/alcance";
 import type { DeclaracionDeCaso } from "../capacidades/permisos/declaracion";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirAcciones } from "../capacidades/permisos/exigir";
@@ -25,7 +26,8 @@ import type { TxDeApp } from "./conexiones";
  * Las lecturas del libro que necesita «Cobrar un ticket a cuenta» (CC-5 B2a): cuál es el cargo pendiente MÁS ANTIGUO de un cliente (con su vencimiento) y cuál es hoy su saldo. Viven en la
  * composición porque cruzan el libro de saldos con el directorio de clientes. Las dos exigen `cuenta_corriente.ver` (se llega a cobrar desde la ficha del cliente; lo aceptó el orquestador y lo lleva al dueño) y filtran por
  * la empresa del contexto: un cliente que no existe, que es de otra empresa o que no es cliente sale igual (`null`). Leen en una transacción de solo lectura y no escriben ni auditan.
- * El «más antiguo» es el de registro más viejo entre los cargos de ventas (originales, sin anular) con algo pendiente (empate por id del asiento): determinista, sin selector. Solo cuentan los cargos que nacieron de un
+ * El «más antiguo» es el de registro más viejo entre los cargos de ventas (originales, sin anular) con algo pendiente (empate por id del asiento): determinista, sin selector. Los cargos que ya tienen pagos aplicados
+ * no se cobran por su ticket (DEC-VEN-142): sin pedir uno, se propone el más viejo sin pagos entre los de sucursales de quien cobra (DEC-VEN-143); si solo quedan con pagos, el más viejo de esos, para que la hoja diga por qué. Solo cuentan los cargos que nacieron de un
  * ticket (`ventas.ticket`): cualquier otro origen futuro no se cobra con esta pantalla. Chequeo: `test/integracion/cobrar-a-cuenta-web.test.ts`.
  */
 
@@ -38,6 +40,17 @@ export type CargoACobrar = Readonly<{
   /** Lo que le falta saldar al cargo (el cobro es por el total del ticket: tiene que coincidir). */
   pendiente: ImporteJson;
   cliente: Readonly<{ id: string; nombre: string | null }>;
+  /** TODOS los tickets pendientes del cliente en las sucursales de quien cobra, del más viejo al más nuevo (para elegir cuál cobrar). */
+  tickets: readonly TicketPendiente[];
+}>;
+
+export type TicketPendiente = Readonly<{
+  ticketId: string;
+  numero: number;
+  canal: "SALON" | "MOSTRADOR";
+  fechaNegocio: string;
+  /** Ya tiene pagos aplicados en la cuenta: no se cobra por el ticket (DEC-VEN-142). */
+  conPagos: boolean;
 }>;
 
 export type ErrorDeCobroACuenta =
@@ -64,11 +77,12 @@ export function crearCobroACuenta(d: DependenciasDeCobroACuenta) {
   const leer = <T>(
     contexto: ContextoOperativo,
     trabajo: (tx: TxDeApp) => Promise<Resultado<T, ErrorDeCobroACuenta>>,
+    acciones: readonly ["cuenta_corriente.ver", ..."ventas.ver"[]] = ["cuenta_corriente.ver"],
   ) =>
     d.transacciones.ejecutar(
       { contexto, aislamiento: "read committed", soloLectura: true },
       async (tx): Promise<Resultado<T, ErrorDeCobroACuenta>> => {
-        const permiso = await exigirAcciones(d.reglas, ["cuenta_corriente.ver"], () =>
+        const permiso = await exigirAcciones(d.reglas, acciones, () =>
           tx.autorizacion.delActor(contexto),
         );
         return permiso.ok ? trabajo(tx) : permiso;
@@ -88,53 +102,83 @@ export function crearCobroACuenta(d: DependenciasDeCobroACuenta) {
       if (entrada.ticketId !== undefined && !UUID.test(entrada.ticketId)) {
         return Promise.resolve(err("IDENTIFICADOR_INVALIDO"));
       }
-      return leer(contexto, async (tx) => {
-        const cliente = await directorio.parteParaOperacion(
-          tx,
-          contexto.empresaId,
-          entrada.clienteId,
-          "CUSTOMER",
-        );
-        if (!cliente.ok) return ok(null);
-        const hoy = hoyEnArgentina(contexto.ahora);
-        if (!hoy.ok) throw new Error("el «hoy» de Argentina no se pudo calcular");
-        // El libro del cliente (con el origen de cada asiento: de ahí sale el ticket). Cargo abierto = el original de un ticket, sin anular y con algo por saldar.
-        const libro = await movimientosDeLasPartes(
-          tx,
-          contexto,
-          [cliente.valor.id],
-          "A_COBRAR",
-          MOVIMIENTOS_MAXIMOS_DEL_CLIENTE,
-        );
-        if (libro.length > MOVIMIENTOS_MAXIMOS_DEL_CLIENTE) return err("CUENTA_DEMASIADO_GRANDE");
-        const delTicket = libro
-          .filter(
-            (c) =>
-              c.naturaleza === "ORIGINAL" &&
-              !c.anulado &&
-              c.pendiente.unidades > 0n &&
-              c.origenTipo === ORIGEN_DEL_CARGO_DE_VENTA &&
-              (entrada.ticketId === undefined || c.origenId === entrada.ticketId),
-          )
-          .sort(
-            (a, b) =>
-              a.registradoEn.getTime() - b.registradoEn.getTime() ||
-              a.asientoId.localeCompare(b.asientoId),
+      return leer(
+        contexto,
+        async (tx) => {
+          const cliente = await directorio.parteParaOperacion(
+            tx,
+            contexto.empresaId,
+            entrada.clienteId,
+            "CUSTOMER",
           );
-        const cargo = delTicket[0];
-        if (cargo === undefined) return ok(null);
-        const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
-          cliente.valor.id,
-        ]);
-        return ok({
-          asientoId: cargo.asientoId,
-          ticketId: cargo.origenId,
-          venceEl: cargo.venceEl,
-          vencida: estaVencida(cargo.venceEl, hoy.valor),
-          pendiente: importeAJson(cargo.pendiente),
-          cliente: { id: cliente.valor.id, nombre: nombres.get(cliente.valor.id) ?? null },
-        });
-      });
+          if (!cliente.ok) return ok(null);
+          const hoy = hoyEnArgentina(contexto.ahora);
+          if (!hoy.ok) throw new Error("el «hoy» de Argentina no se pudo calcular");
+          // El libro del cliente (con el origen de cada asiento: de ahí sale el ticket). Cargo abierto = el original de un ticket, sin anular y con algo por saldar.
+          const libro = await movimientosDeLasPartes(
+            tx,
+            contexto,
+            [cliente.valor.id],
+            "A_COBRAR",
+            MOVIMIENTOS_MAXIMOS_DEL_CLIENTE,
+          );
+          if (libro.length > MOVIMIENTOS_MAXIMOS_DEL_CLIENTE) return err("CUENTA_DEMASIADO_GRANDE");
+          // Todos los cargos de tickets con algo pendiente, del más viejo al más nuevo (empate por id del asiento).
+          const abiertos = libro
+            .filter(
+              (c) =>
+                c.naturaleza === "ORIGINAL" &&
+                !c.anulado &&
+                c.pendiente.unidades > 0n &&
+                c.origenTipo === ORIGEN_DEL_CARGO_DE_VENTA,
+            )
+            .sort(
+              (a, b) =>
+                a.registradoEn.getTime() - b.registradoEn.getTime() ||
+                a.asientoId.localeCompare(b.asientoId),
+            );
+          const resumenes = new Map(
+            (
+              await tx.lecturasDeVentas.resumenDeTickets(
+                contexto.empresaId,
+                abiertos.map((c) => c.origenId),
+              )
+            ).map((t) => [t.id, t]),
+          );
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          const visibles = abiertos.flatMap((c) => {
+            const t = resumenes.get(c.origenId);
+            return t !== undefined && exigirSucursal(alcance, sucursalId(t.sucursalId)).ok
+              ? [{ cargo: c, ticket: t, conPagos: c.pendiente.unidades < c.importe.unidades }]
+              : [];
+          });
+          // Pedido uno, ese (si es de otra sucursal, la lectura del ticket lo rechaza); sin pedir, el que se puede cobrar acá.
+          const cargo =
+            entrada.ticketId === undefined
+              ? (visibles.find((v) => !v.conPagos) ?? visibles[0])?.cargo
+              : abiertos.find((c) => c.origenId === entrada.ticketId);
+          if (cargo === undefined) return ok(null);
+          const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
+            cliente.valor.id,
+          ]);
+          return ok({
+            asientoId: cargo.asientoId,
+            ticketId: cargo.origenId,
+            venceEl: cargo.venceEl,
+            vencida: estaVencida(cargo.venceEl, hoy.valor),
+            pendiente: importeAJson(cargo.pendiente),
+            cliente: { id: cliente.valor.id, nombre: nombres.get(cliente.valor.id) ?? null },
+            tickets: visibles.map((v) => ({
+              ticketId: v.ticket.id,
+              numero: v.ticket.numero,
+              canal: v.ticket.canal,
+              fechaNegocio: v.ticket.fechaNegocio,
+              conPagos: v.conPagos,
+            })),
+          });
+        },
+        ["cuenta_corriente.ver", "ventas.ver"],
+      );
     },
 
     /** El nombre de una sucursal de la empresa (para rotular la caja en la hoja de cobro); `null` si no existe o es de otra empresa. */

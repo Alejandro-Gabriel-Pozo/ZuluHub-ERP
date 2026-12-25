@@ -12,7 +12,7 @@ import {
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
-import { puedeLaAccion } from "./permisos-de-la-persona";
+import { ofertaConNombreDelPermiso, puedeLaAccion } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -68,4 +68,23 @@ export function cobrarACuentaElCliente(
 /** ¿La persona puede cobrar a cuenta? Solo apaga «Cobrar»: el caso de uso vuelve a exigirlo. Sin poder leer los permisos, `false`. */
 export function puedeCobrarACuenta(contexto: ContextoOperativo): Promise<boolean> {
   return puedeLaAccion(contexto, "cuenta_corriente.cobrar_a_cuenta");
+}
+
+/** A dónde sale quien no puede cobrar una venta por su ticket (DEC-VEN-142): a «Cobrar a cuenta» si puede usarla entera; si le falta un permiso, cuál pedir (DEC-PAN-138). */
+export type SalidaALaCuenta = Readonly<{ href: string }> | Readonly<{ motivo: string | null }>;
+
+/** Lo que exige «Cobrar a cuenta»: ver la cuenta (la hoja), cobrar a cuenta y registrar el ingreso en la caja. Ocultar no es autorizar: cada caso de uso vuelve a exigirlo. */
+export async function salidaACobrarALaCuenta(
+  contexto: ContextoOperativo,
+  href: string,
+): Promise<SalidaALaCuenta> {
+  for (const accion of [
+    "cuenta_corriente.ver",
+    "cuenta_corriente.cobrar_a_cuenta",
+    "ingresos_de_dinero.registrar",
+  ] as const) {
+    const oferta = await ofertaConNombreDelPermiso(contexto, accion);
+    if (!oferta.permitida) return { motivo: oferta.motivo };
+  }
+  return { href };
 }

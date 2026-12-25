@@ -628,7 +628,7 @@ Copia de seguridad a demanda, gratis, de la base entera de un cliente (hoy, `cli
 **En Cloudflare (una vez):**
 
 1. Creá la cuenta gratuita de Cloudflare.
-2. **R2 → Create bucket**: un nombre para el bucket (por ejemplo `pedernal-respaldos`), **acceso privado** (no activar «Public access» ni dominio público).
+2. **R2 → Create bucket**: un nombre para el bucket (por ejemplo `pedernal-respaldos`), **acceso privado** (no activar «Public access» ni dominio público). Es un bucket **solo para respaldos**, separado del que usa la aplicación para los comprobantes y adjuntos. Junto a cada copia cifrada queda, sin cifrar, un manifiesto reducido: fecha y hora, tamaño y huellas del archivo, cantidad de migraciones y la última, y filas y huella por tabla. Nada de nombres de personas, mails, CUIT, direcciones ni claves.
 3. **R2 → Manage API tokens → Create API token**: permiso **«Object Read & Write»**, **solo para ese bucket**. Anotá el `Access Key ID`, el `Secret Access Key` (se muestran una sola vez) y el **ID de cuenta**.
 
 **En GitHub (una vez), en el Environment `cliente-hdn` (el mismo de H.2):**
