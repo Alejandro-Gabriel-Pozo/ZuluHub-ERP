@@ -22,7 +22,7 @@ export type TxDeConsumo = Pick<
 export type ErrorDelConsumo =
   | "ESTADIA_NO_ENCONTRADA"
   | "ESTADIA_NO_EN_CASA"
-  /** Apagado por recepción, o la cuenta no puede ser del huésped (sin ficha, agencia o empresa, alta rápida u otro responsable): mismo motivo (dueño, 25/12/2026). */
+  /** Apagado por recepción, o la cuenta no puede ser del huésped (sin cliente, sin documento, agencia o empresa u otro responsable): mismo motivo (dueño, 25/12/2026). */
   | "ESTADIA_SIN_CONSUMOS"
   | "CUENTA_CERRADA"
   | "CARGO_A_HABITACION_RECHAZADO";
@@ -30,14 +30,15 @@ export type ErrorDelConsumo =
 type R<S> = Resultado<S, ErrorDelConsumo | ErrorDePersistencia>;
 
 /**
- * La regla de a quién se le puede cargar (dueño, 25/12/2026): solo a la cuenta del huésped, una persona con ficha (no una agencia o empresa ni un alta rápida) y sin otro responsable.
+ * La regla de a quién se le puede cargar (dueño, 25/12/2026): solo a la cuenta del huésped, una persona (no una agencia o empresa) que HOY tenga documento, de cualquier tipo (DEC-RES-114), y sin otro responsable.
  * Una persona que paga por otra y figura como cliente de la estadía se toma como huésped (SUPUESTO, DEC-RES-111).
  */
 export function esCuentaDelHuesped(
-  huesped: Readonly<{ id: string; naturaleza: string; esAtajo: boolean }> | null,
+  huesped: Readonly<{ id: string; naturaleza: string; documento: object | null }> | null,
   cuenta: Readonly<{ responsableParteId: string }> | null,
 ): boolean {
-  if (huesped === null || huesped.naturaleza !== "HUMANA" || huesped.esAtajo) return false;
+  if (huesped === null || huesped.naturaleza !== "HUMANA" || huesped.documento === null)
+    return false;
   return cuenta === null || cuenta.responsableParteId === huesped.id;
 }
 

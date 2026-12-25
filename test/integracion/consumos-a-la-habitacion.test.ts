@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { ayudantesDeHabitaciones } from "./consumos-apoyo";
+import { ayudantesDeHabitaciones, dniAlAzar } from "./consumos-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { conAppDe } from "./fiscal-apoyo";
 import { fallo } from "./reservas-estadia-cliente-apoyo";
@@ -245,6 +245,87 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     ).toBe("SUCURSAL_FUERA_DE_ALCANCE");
   });
 
+  /** Una estadía en la casa cuyo cliente se puede editar en la base (para ponerle o sacarle el documento). */
+  const conCliente = async () => {
+    const estadia = await estadiaEnCasa();
+    const [f] = await m.filas<{ parte_id: string }>("select parte_id from estadia where id = $1", [
+      estadia,
+    ]);
+    const parteId = f?.parte_id ?? "";
+    const documento = (tipo: string | null, numero: string | null, pais: string | null = null) =>
+      m.dueno.query(
+        "update parte set documento_tipo = $2, documento_numero = $3, documento_pais = $4 where id = $1",
+        [parteId, tipo, numero, pais],
+      );
+    return { estadia, parteId, documento };
+  };
+
+  it("vale el documento de HOY: sin él no se carga, con pasaporte o documento extranjero sí, y lo ya cargado no se toca", async () => {
+    const { estadia, documento } = await conCliente();
+    valorDe(await vender(pedido(estadia)));
+    await documento(null, null);
+    expect(error(await vender(pedido(estadia)))).toBe("ESTADIA_SIN_CONSUMOS");
+    expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
+    await documento("PASAPORTE", `AB${dniAlAzar().slice(0, 6)}`, "BR");
+    valorDe(await vender(pedido(estadia)));
+    await documento("ID_EXTRANJERO", `X${dniAlAzar()}`, "CL");
+    valorDe(await vender(pedido(estadia)));
+    expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 3, saldo: "3000.00" });
+  });
+
+  it("la base lo frena sola: la cuenta y el ticket de un cliente sin documento no entran", async () => {
+    const { estadia, documento } = await conCliente();
+    await documento(null, null);
+    expect(error(await vender(pedido(estadia)))).toBe("ESTADIA_SIN_CONSUMOS");
+    expect(await h.cuentaDe(estadia)).toEqual(nada);
+    expect(await ticketsDe(estadia)).toBe(0);
+  });
+
+  it("sacar el documento A LA VEZ que se carga: entra el consumo completo o no entra nada", async () => {
+    for (let vuelta = 0; vuelta < 3; vuelta += 1) {
+      const { estadia, documento } = await conCliente();
+      const [venta] = await Promise.all([vender(pedido(estadia)), documento(null, null)]);
+      if (venta.ok) {
+        expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
+      } else {
+        expect(venta.error).toBe("ESTADIA_SIN_CONSUMOS");
+        expect(await h.cuentaDe(estadia)).toEqual(nada);
+        expect(await ticketsDe(estadia)).toBe(0);
+      }
+    }
+  });
+
+  it("repetir una carga ya hecha después de sacar el documento devuelve la misma, sin duplicar", async () => {
+    const { estadia, documento } = await conCliente();
+    const p = pedido(estadia);
+    const primera = valorDe(await vender(p));
+    await documento(null, null);
+    expect(valorDe(await vender(p))).toMatchObject({
+      yaEstabaCerrada: true,
+      ticketId: primera.ticketId,
+    });
+    expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
+  });
+
+  it("el conteo de estadías que quedarían sin documento corre como dueño y no escribe", async () => {
+    const sql = await readFile(
+      new URL("../../arquitectura/operaciones/contar-estadias-sin-documento.sql", import.meta.url),
+      "utf8",
+    );
+    const { documento } = await conCliente();
+    const contar = async () => {
+      const r = (await m.dueno.query(sql)) as unknown as { rows: Record<string, string>[] }[];
+      return Number(
+        r.flatMap((x) => x.rows).find((x) => "abiertas_con_cliente_sin_documento" in x)?.[
+          "abiertas_con_cliente_sin_documento"
+        ],
+      );
+    };
+    const antes = await contar();
+    await documento(null, null);
+    expect(await contar()).toBe(antes + 1);
+  });
+
   it("sin el permiso o con Reservas sin abrir no se carga nada", async () => {
     const estadia = await estadiaEnCasa();
     const cerrado = crearCasosDeUsoDeVentas({
@@ -385,9 +466,9 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     const deAgencia = await estadiaEnCasa({ conFicha: false });
     const agencia = randomUUID();
     await m.dueno.query(
-      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
-       values ($1, $2, gen_random_uuid(), 'JURIDICA', $3, $4)`,
-      [agencia, e.empresa, `Agencia ${agencia}`, e.gerente.personaId],
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero, documento_pais)
+       values ($1, $2, gen_random_uuid(), 'JURIDICA', $3, $4, 'ID_EXTRANJERO', $5, 'BR')`,
+      [agencia, e.empresa, `Agencia ${agencia}`, e.gerente.personaId, `AG${dniAlAzar()}`],
     );
     await m.dueno.query("update estadia set parte_id = $2 where id = $1", [deAgencia, agencia]);
     const deOtroResponsable = await estadiaEnCasa();
