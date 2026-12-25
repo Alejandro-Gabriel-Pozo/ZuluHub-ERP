@@ -20,6 +20,8 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 export const TEXTOS_DE_LA_PRECUENTA = {
   noValido: "No válido como factura",
   reimpresion: "Reimpresión",
+  /** Dueño, 25/12/2026 (noche): en vez de «Reimpresión» cuando la cuenta cambió, para no confundir los dos papeles (DEC-VEN-152). */
+  reemplaza: (hora: string) => `Reemplaza a la cuenta de las ${hora}.`,
   atiende: "Atiende",
   total: "Total",
   pagado: "Pagado",
@@ -53,6 +55,8 @@ export type FotoDePrecuenta = Readonly<{
   falta: string;
   /** `true` si la impresión anterior de la cuenta decía lo mismo (mismos renglones y total): el papel sale «Reimpresión». Lo decide quien guarda. */
   reimpresion?: boolean;
+  /** La hora («21:40», de Argentina) de la impresión anterior cuando decía OTRA cosa; `null` si es la primera o la cuenta es la misma. Lo decide quien guarda. */
+  reemplazaALasDe?: string | null;
 }>;
 
 /** Lo que además necesita el papel: se resuelve al armarlo. */
@@ -102,6 +106,9 @@ export function documentoDePrecuenta(
     ...noValido,
     ...(opciones.reimpresion
       ? centrado(TEXTOS_DE_LA_PRECUENTA.reimpresion, columnas, "NEGRITA")
+      : []),
+    ...(typeof foto.reemplazaALasDe === "string"
+      ? centrado(TEXTOS_DE_LA_PRECUENTA.reemplaza(foto.reemplazaALasDe), columnas, "NEGRITA")
       : []),
     SEPARADOR,
   ];

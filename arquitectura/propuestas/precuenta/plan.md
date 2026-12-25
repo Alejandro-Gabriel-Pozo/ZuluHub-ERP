@@ -54,3 +54,7 @@ Con la cuenta mostrada, ¿quitar algo por **otro** motivo que no sea corrección
 «Sí, si además muestra mesa, fecha y hora, y el total bien destacado. Si no entra en el ancho del papel, el nombre del producto pasa a otra línea: nunca se corta un importe.» Y «Sí a los siete» textos: Reimpresión, Atiende, Pagado, Falta pagar, c/u, Toda la mesa, Ver en pantalla (además de los suyos: «Imprimir cuenta», «No válido como factura», «La cuenta cambió desde que se imprimió. Imprimila de nuevo antes de cobrar.»).
 
 Ajuste al construir: el permiso es `impresiones.imprimir` + `ventas.ver`, también para las reimpresiones.
+
+## Agregado del dueño (25/12/2026, noche)
+
+«Reimpresión» sale solo si la cuenta es la misma. «Y si la cuenta cambió, el papel dice «Reemplaza a la cuenta de las {hora}.», para no confundir los dos.» (hora de Argentina de la cuenta impresa anterior). «Atiende» muestra solo el nombre, nunca el correo, cuando exista el «Nombre para mostrar».

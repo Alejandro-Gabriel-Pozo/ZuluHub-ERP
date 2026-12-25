@@ -1,6 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId, type PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { horaParaMostrar } from "../../../primitivas/tiempo/instante-para-mostrar";
 import { idDerivado } from "../../ventas/publico";
 import { huellaDeFotoDePrecuenta } from "../dominio/huella";
 import type { FotoDePrecuenta } from "../dominio/precuenta";
@@ -66,8 +67,15 @@ export async function registrarPrecuentaEnTx(
     total: entrada.foto.total,
     pagado: entrada.foto.pagado,
     huella,
-    // «Reimpresión» solo si la cuenta es la misma que en la impresión anterior (SUPUESTO del orquestador, DEC-VEN-152).
-    foto: { ...entrada.foto, reimpresion: ultima?.huella === huella },
+    // Misma cuenta que la anterior: «Reimpresión». Cambiada: «Reemplaza a la cuenta de las 21:40.», con la hora de aquella (dueño, 25/12/2026; DEC-VEN-152).
+    foto: {
+      ...entrada.foto,
+      reimpresion: ultima?.huella === huella,
+      reemplazaALasDe:
+        ultima === null || ultima.huella === huella
+          ? null
+          : horaParaMostrar(ultima.solicitadaEn.toISOString()),
+    },
     clave: entrada.claveIdempotencia,
     solicitadaPor: persona,
     solicitadaEn: contexto.ahora,

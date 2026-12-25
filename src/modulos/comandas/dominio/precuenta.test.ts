@@ -184,3 +184,24 @@ describe("la precuenta: el papel renglón por renglón", () => {
     });
   });
 });
+
+describe("la precuenta que reemplaza a otra", () => {
+  const texto = (f: FotoDePrecuenta, ancho: 58 | 80) =>
+    papel(ancho, f)
+      .map((l) => l.texto.trim())
+      .join(" ");
+
+  it.each(PAPELES_EN_MM)(
+    "en %i mm dice a las de qué hora reemplaza, sin «Reimpresión»",
+    (ancho) => {
+      const t = texto(foto({ reemplazaALasDe: "21:40" }), ancho);
+      expect(t).toContain("Reemplaza a la cuenta de las 21:40.");
+      expect(t).not.toContain("Reimpresión");
+    },
+  );
+
+  it("la primera (o una igual a la anterior) no dice que reemplaza nada", () => {
+    expect(texto(foto({ reemplazaALasDe: null }), 58)).not.toContain("Reemplaza");
+    expect(texto(foto(), 58)).not.toContain("Reemplaza");
+  });
+});

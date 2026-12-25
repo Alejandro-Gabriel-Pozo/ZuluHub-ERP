@@ -225,11 +225,19 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     const a = await mesa(w, 1);
     valorDe(await imprimir(w, a.cuenta));
     await agregar(w, a.cuenta);
+    const [anterior] = await m.filas<{ hora: string }>(
+      "select to_char(solicitada_en at time zone 'America/Argentina/Buenos_Aires', 'HH24:MI') as hora from precuenta where cuenta_id = $1",
+      [a.cuenta],
+    );
     const cambiada = valorDe(await imprimir(w, a.cuenta));
     expect(cambiada.numero).toBe(2);
-    expect(await papelDe(w, cambiada.precuentaId)).not.toContain("Reimpresión");
+    const reemplazo = (await papelDe(w, cambiada.precuentaId)).join(" ");
+    expect(reemplazo).not.toContain("Reimpresión");
+    expect(reemplazo).toContain(`Reemplaza a la cuenta de las ${anterior?.hora ?? ""}.`);
     const igual = valorDe(await imprimir(w, a.cuenta));
-    expect(await papelDe(w, igual.precuentaId)).toContain("Reimpresión");
+    const repetida = (await papelDe(w, igual.precuentaId)).join(" ");
+    expect(repetida).toContain("Reimpresión");
+    expect(repetida).not.toContain("Reemplaza");
   });
 
   it("abrir la pantalla de cobro dos veces deja una sola marca, con la primera fecha", async () => {
