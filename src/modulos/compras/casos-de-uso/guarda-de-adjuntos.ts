@@ -6,6 +6,7 @@ import { alcanzaParaVerElGasto } from "../dominio/alcance-del-gasto";
 import type { ObjetivoDeAdjunto } from "../persistencia/repositorio-de-adjuntos";
 import { esUuid } from "../dominio/identificadores";
 import { autorizar, exigirAlcanceDelComprobante } from "./comun";
+import { DECLARACIONES_DE_ADJUNTOS } from "./declaraciones-de-adjuntos";
 import type { DependenciasDeCompras, TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 import { alcanceDelPagoExistente } from "./pago-a-cuenta-comun";
@@ -59,12 +60,31 @@ export async function exigirAccesoParaEscribir(
   }
   const comprobante = await tx.comprobantesDeProveedor.obtener(empresaId, objetivo.id);
   if (comprobante === null) return err("COMPROBANTE_NO_ENCONTRADO");
+  return exigirEscrituraSobreFactura(tx, contexto, comprobante, (acciones) =>
+    autorizar(tx, contexto, dependencias.reglas, acciones),
+  );
+}
+
+type Exigir = (
+  acciones: readonly [ClaveAccion, ...ClaveAccion[]],
+) => Promise<Resultado<null, ErrorDeCompras>>;
+
+/** Lo que se le pide a una factura que YA existe para escribir sus adjuntos. Una sola regla: la usan la escritura y la lectura que decide si se muestran «Subir archivo» y «Anular». */
+async function exigirEscrituraSobreFactura(
+  tx: Pick<TxDeCompras, "autorizacion" | "comprobantesDeProveedor" | "recepciones" | "gastos">,
+  contexto: ContextoOperativo,
+  comprobante: Readonly<{ id: string; estado: string }>,
+  exigir: Exigir,
+): Promise<R<null>> {
   if (comprobante.estado === "ANULADO") return err("COMPROBANTE_ANULADO");
-  const esGasto = (await tx.gastos.periodoDe(empresaId, comprobante.id)) !== null;
-  const sumadas = accionesSumadas(objetivo, esGasto, "ESCRIBIR");
-  const [primera, ...resto] = sumadas;
+  const esGasto = (await tx.gastos.periodoDe(contexto.empresaId, comprobante.id)) !== null;
+  const [primera, ...resto] = accionesSumadas(
+    { tipo: "COMPROBANTE", id: comprobante.id },
+    esGasto,
+    "ESCRIBIR",
+  );
   if (primera !== undefined) {
-    const permiso = await autorizar(tx, contexto, dependencias.reglas, [primera, ...resto]);
+    const permiso = await exigir([primera, ...resto]);
     if (!permiso.ok) return permiso;
   }
   const alcance = await exigirAlcanceDelComprobante(tx, contexto, comprobante.id);
@@ -80,6 +100,23 @@ export type LecturaDeObjetivo = Readonly<{
     acciones: readonly [ClaveAccion, ...ClaveAccion[]],
   ) => Promise<Resultado<null, ErrorDeCompras>>;
 }>;
+
+/**
+ * Si quien mira puede subir y anular en esta FACTURA, con la misma regla de la escritura (no autoriza nada: la escritura la vuelve a exigir). Un pago da `false`: hoy no tiene pantalla de adjuntos (deny by default).
+ * SUPUESTO (Padre, 24/12/2026; DEC-COM-245): una factura sin recepción exige todas las sucursales; el Empleado solo ve y baja.
+ */
+export async function puedeEscribirEnLaFactura(
+  lectura: LecturaDeObjetivo,
+  objetivo: ObjetivoDeAdjunto,
+): Promise<boolean> {
+  const { tx, contexto, exigir } = lectura;
+  if (objetivo.tipo !== "COMPROBANTE" || !esUuid(objetivo.id)) return false;
+  const comprobante = await tx.comprobantesDeProveedor.obtener(contexto.empresaId, objetivo.id);
+  if (comprobante === null) return false;
+  const declarada = await exigir([DECLARACIONES_DE_ADJUNTOS.pedirSubidaDeAdjunto.accion]);
+  if (!declarada.ok) return false;
+  return (await exigirEscrituraSobreFactura(tx, contexto, comprobante, exigir)).ok;
+}
 
 /** El permiso y el alcance para VER (listar y bajar) los adjuntos de un objetivo. Las consultas la llaman dentro de su transacción de solo lectura. */
 export async function exigirAccesoParaVer(

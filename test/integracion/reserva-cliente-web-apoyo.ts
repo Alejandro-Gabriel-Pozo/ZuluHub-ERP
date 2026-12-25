@@ -5,12 +5,12 @@ import {
   crearLaCama,
   definirLosArmadosDeLaHabitacion,
 } from "../../src/composicion/armados-web";
-import { crearLaReserva } from "../../src/composicion/cargar-reserva-web";
 import {
   crearElTipo,
   crearLaHabitacion,
   type DependenciasDeReservasWeb,
 } from "../../src/composicion/reservas-web";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { hoyDeNegocio } from "./reloj-de-la-corrida";
 import type { MundoDeReservas } from "./reservas-apoyo";
@@ -103,7 +103,7 @@ export function armarReservador(d: DependenciasDeReservasWeb) {
   ) => {
     const armadoId = await armadoDe(mundo);
     const estadiaIds: string[] = [];
-    const habitaciones: Record<string, unknown>[] = [];
+    const habitaciones: HabitacionSembrada[] = [];
     for (let i = 0; i < cantidad; i += 1) {
       const id = randomUUID();
       estadiaIds.push(id);
@@ -118,19 +118,61 @@ export function armarReservador(d: DependenciasDeReservasWeb) {
         importePactado: "150000",
       });
     }
-    const creada = dato(
-      await crearLaReserva(d, mundo.ctx(), sucursal, {
-        claveDeCreacion: randomUUID(),
-        titular: titular.titular ?? "Pérez, Ana",
-        ...(titular.telefono === undefined ? {} : { telefono: titular.telefono }),
-        ...(titular.email === undefined ? {} : { email: titular.email }),
-        ...(titular.documentoTipo === undefined ? {} : { documentoTipo: titular.documentoTipo }),
-        ...(titular.documentoNumero === undefined
-          ? {}
-          : { documentoNumero: titular.documentoNumero }),
-        habitaciones,
-      }),
-    );
+    const creada = await cargarConImporteSuelto(d, mundo.ctx(), {
+      claveDeCreacion: randomUUID(),
+      titular: titular.titular ?? "Pérez, Ana",
+      ...(titular.telefono === undefined ? {} : { telefono: titular.telefono }),
+      ...(titular.email === undefined ? {} : { email: titular.email }),
+      ...(titular.documentoTipo === undefined ? {} : { documentoTipo: titular.documentoTipo }),
+      ...(titular.documentoNumero === undefined
+        ? {}
+        : { documentoNumero: titular.documentoNumero }),
+      habitaciones,
+    });
     return { reservaId: creada.reservaId, estadiaIds };
   };
+}
+
+export type HabitacionSembrada = Readonly<{
+  id: string;
+  habitacionId: string;
+  entrada: string;
+  salida: string;
+  armadoId: string;
+  adultos: string;
+  menores: string;
+  importePactado: string;
+}>;
+
+/**
+ * Una reserva con «importe suelto», como las cargadas antes de que «Cargar reserva» dejara de pedirlo (DEC-RES-094): se siembra con el caso de uso, que lo sigue aceptando; la entrada de la web ya no
+ * lo lee. Sirve para probar que esas reservas se siguen viendo y que editarlas no les borra el importe.
+ */
+export async function cargarConImporteSuelto(
+  d: DependenciasDeReservasWeb,
+  contexto: ContextoOperativo,
+  pedido: Readonly<{
+    claveDeCreacion: string;
+    titular: string;
+    telefono?: string;
+    email?: string;
+    documentoTipo?: string;
+    documentoNumero?: string;
+    nota?: string;
+    habitaciones: readonly HabitacionSembrada[];
+  }>,
+): Promise<Readonly<{ reservaId: string; numero: number }>> {
+  const { claveDeCreacion, habitaciones, nota, ...huesped } = pedido;
+  const creada = await d.casosDeUso().crearReserva(contexto, {
+    id: claveDeCreacion,
+    nota,
+    habitaciones: habitaciones.map((h) => ({
+      ...huesped,
+      ...h,
+      adultos: Number(h.adultos),
+      menores: Number(h.menores),
+    })),
+  });
+  if (!creada.ok) throw new Error(JSON.stringify(creada.error));
+  return { reservaId: creada.valor.reserva.id, numero: creada.valor.reserva.numero };
 }

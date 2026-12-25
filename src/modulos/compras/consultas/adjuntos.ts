@@ -9,7 +9,7 @@ import type {
   TxDeConsultasDeCompras,
 } from "../casos-de-uso/contrato";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
-import { exigirAccesoParaVer } from "../casos-de-uso/guarda-de-adjuntos";
+import { exigirAccesoParaVer, puedeEscribirEnLaFactura } from "../casos-de-uso/guarda-de-adjuntos";
 import { esUuid } from "../persistencia/filas";
 import { type Lector } from "./comun";
 
@@ -24,6 +24,12 @@ export type AdjuntoDeLista = Readonly<{
   registradoPor: string;
   /** `null` si está vigente. Un adjunto anulado sigue en la lista (dueño, DEC-COM-243): quién (id de persona), cuándo (ISO 8601) y por qué. */
   anulacion: Readonly<{ por: string; en: string; motivo: string }> | null;
+}>;
+
+export type AdjuntosDelObjetivo = Readonly<{
+  adjuntos: readonly AdjuntoDeLista[];
+  /** Solo para mostrar u ocultar «Subir archivo» y «Anular»: la escritura vuelve a decidir. */
+  puedeEscribir: boolean;
 }>;
 
 export type DescargaDeAdjunto = Readonly<{
@@ -63,15 +69,16 @@ export function armarConsultasDeAdjuntos(
       return leer(
         contexto,
         ACCION,
-        async (tx): Promise<Resultado<readonly AdjuntoDeLista[], ErrorDeCompras>> => {
+        async (tx): Promise<Resultado<AdjuntosDelObjetivo, ErrorDeCompras>> => {
           const acceso = await exigirAccesoParaVer(lectura(tx, contexto), entrada.objetivo);
           if (!acceso.ok) return acceso;
           const historia = await tx.adjuntosDeCompras.historiaDe(
             contexto.empresaId,
             entrada.objetivo,
           );
-          return ok(
-            historia.map(({ adjunto: a, anulacion }) => ({
+          return ok({
+            puedeEscribir: await puedeEscribirEnLaFactura(lectura(tx, contexto), entrada.objetivo),
+            adjuntos: historia.map(({ adjunto: a, anulacion }) => ({
               adjuntoId: a.id,
               nombre: a.nombre,
               tipo: a.tipo,
@@ -87,7 +94,7 @@ export function armarConsultasDeAdjuntos(
                       motivo: anulacion.motivo,
                     },
             })),
-          );
+          });
         },
       ).then((r) => (r.ok ? r.valor : r));
     },
