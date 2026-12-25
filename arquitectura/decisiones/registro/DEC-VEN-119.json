@@ -1,11 +1,11 @@
 {
   "id": "DEC-VEN-119",
   "fecha": "2026-12-22",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "SIN_DECISION",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Textos y pasos de las pantallas de Presupuestos: los de la maqueta, más «Quitar sección» como único texto nuevo.",
   "que_cambia": "Son rótulos: cambiar uno es cambiar un texto. Aceptados por delegación (filas 173 y 174).",
-  "donde": "src/capacidades/vocabulario/catalogo-presupuestos.ts",
+  "donde": "Dueño 25/12/2026, hoja 12 (vía Padre): «Técnicas: OK a las 9». src/capacidades/vocabulario/catalogo-presupuestos.ts",
   "motivo": "Solo rótulos: no cambian dinero, permisos ni texto fiscal."
 }

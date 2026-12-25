@@ -610,6 +610,14 @@
       "decision": "DEC-RES-084"
     }
   },
+  "reservas.error.tipo_de_empresa_ajeno": {
+    "porDefecto": "Este tipo lo usan sucursales que no tenés a cargo. Pedíselo a alguien con acceso a todas las sucursales y permiso para editar los tipos.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-086"
+    },
+    "largoMaximo": 160
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],

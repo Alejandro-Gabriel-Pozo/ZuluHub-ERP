@@ -1,5 +1,9 @@
 import { sql, type Kysely } from "kysely";
-import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import {
+  sucursalId,
+  type EmpresaId,
+  type SucursalId,
+} from "../../../primitivas/identificadores/marca";
 import type { ReservasDb } from "./esquema";
 
 export type TipoDeEmpresa = Readonly<{
@@ -37,6 +41,8 @@ export interface RepositorioDeTiposDeEmpresa {
   ): Promise<TipoDeEmpresa | null>;
   /** Si algún tipo de alguna sucursal (activo o dado de baja) lo usa. */
   enUso(empresa: EmpresaId, id: string): Promise<boolean>;
+  /** Las sucursales que tienen algún tipo (activo o dado de baja) que lo usa, sin repetir. */
+  sucursalesQueLoUsan(empresa: EmpresaId, id: string): Promise<readonly SucursalId[]>;
   /** Los activos, por nombre. */
   listar(empresa: EmpresaId): Promise<readonly TipoDeEmpresa[]>;
 }
@@ -99,6 +105,16 @@ export function crearRepositorioDeTiposDeEmpresa(
         .limit(1)
         .executeTakeFirst();
       return fila !== undefined;
+    },
+    async sucursalesQueLoUsan(empresa, id) {
+      const filas = await db
+        .selectFrom("categoria_de_recurso")
+        .select("sucursal_id")
+        .distinct()
+        .where("empresa_id", "=", empresa)
+        .where("tipo_de_empresa_id", "=", id)
+        .execute();
+      return filas.map((f) => sucursalId(f.sucursal_id));
     },
     async listar(empresa) {
       return base(empresa)

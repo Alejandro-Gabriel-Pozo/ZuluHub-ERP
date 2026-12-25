@@ -25,4 +25,12 @@ export const TEXTOS_DE_TIPOS_DE_EMPRESA = {
   "reservas.error.tipo_con_precios_compartidos": deEmpresa(
     "Este tipo tiene precios en una tarifa compartida.",
   ),
+  // Renombrar o dar de baja un tipo que usa una sucursal fuera del alcance: dice a quién pedírselo (DEC-RES-086, texto del dueño).
+  "reservas.error.tipo_de_empresa_ajeno": {
+    ...deEmpresa(
+      "Este tipo lo usan sucursales que no tenés a cargo. Pedíselo a alguien con acceso a todas las sucursales y permiso para editar los tipos.",
+    ),
+    largoMaximo: 160,
+    fuente: { decision: "DEC-RES-086" },
+  },
 } as const;

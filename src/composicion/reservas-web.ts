@@ -14,7 +14,11 @@ import {
   leerElPedidoDeUnaHabitacion,
   leerElPedidoDeUnTipo,
 } from "./entradas-de-reservas";
-import { accionDeReservas, accionDeReservasDeLaEmpresa } from "./errores-de-reservas";
+import {
+  accionDeReservas,
+  accionDeReservasDeLaEmpresa,
+  traducirErrorDeTipoDeEmpresa,
+} from "./errores-de-reservas";
 import type { DependenciasDeReservasWeb } from "./reservas-web-listas";
 import {
   esHabitacionDeLaSucursal,
@@ -171,6 +175,7 @@ export function editarElTipoDeEmpresa(
     leerElPedidoDeEditarTipoDeEmpresa,
     (p) => d.casosDeUso().editarTipoDeEmpresa(contexto, p),
     (s) => ({ tipoDeEmpresaId: s.tipo.id }),
+    traducirErrorDeTipoDeEmpresa,
   );
 }
 
@@ -186,6 +191,7 @@ export function darDeBajaElTipoDeEmpresa(
     leerElPedidoDeUnTipoDeEmpresa,
     (p) => d.casosDeUso().darDeBajaTipoDeEmpresa(contexto, p),
     (s) => ({ tipoDeEmpresaId: s.tipo.id, yaEstaba: s.yaEstaba }),
+    traducirErrorDeTipoDeEmpresa,
   );
 }
 
