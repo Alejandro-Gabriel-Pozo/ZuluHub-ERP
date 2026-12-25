@@ -6,9 +6,13 @@
  * El repositorio es PÚBLICO: el informe público dice qué cambió, nunca cuánto. Todo número que muestre volumen del cliente (filas, tamaño, resultados de los chequeos) y el texto completo de un error van al
  * informe privado, que el workflow cifra antes de subirlo.
  */
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import pg from "pg";
+import { readdir } from "node:fs/promises";
+import {
+  ahoraDeLaBase,
+  correrChequeos,
+  esSuperusuario,
+  sacarFoto,
+} from "../src/adaptadores/postgres/foto-de-ensayo.ts";
 import { PATRON_DE_ARCHIVO } from "../src/adaptadores/postgres/migraciones.ts";
 import { VARIABLE_DE_LA_CADENA, ejecutarMigracion } from "./ejecutar-migracion.ts";
 
@@ -47,129 +51,12 @@ export function exigirDescartable(url: string): void {
   }
 }
 
-type Foto = Readonly<{
-  filas: ReadonlyMap<string, string>;
-  huellas: ReadonlyMap<string, string>;
-  registradas: ReadonlyMap<string, number>;
-  sinValidar: readonly string[];
-  roles: ReadonlyMap<string, string>;
-  bytes: string;
-}>;
-
-async function sacarFoto(url: string): Promise<Foto> {
-  const cliente = new pg.Client({ connectionString: url });
-  await cliente.connect();
-  try {
-    const tablas = await cliente.query<{ esquema: string; tabla: string }>(
-      `SELECT n.nspname AS esquema, c.relname AS tabla FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE c.relkind IN ('r', 'p') AND NOT c.relispartition AND n.nspname NOT IN ('pg_catalog', 'information_schema')
-          AND n.nspname NOT LIKE 'pg\\_%' ORDER BY 1, 2`,
-    );
-    const filas = new Map<string, string>();
-    const huellas = new Map<string, string>();
-    for (const { esquema, tabla } of tablas.rows) {
-      const nombre = `${pg.escapeIdentifier(esquema)}.${pg.escapeIdentifier(tabla)}`;
-      const r = await cliente.query<{ filas: string; huella: string }>(
-        `SELECT count(*)::text AS filas, COALESCE(sum(hashtextextended(t::text, 0)), 0)::text AS huella FROM ${nombre} t`,
-      );
-      filas.set(`${esquema}.${tabla}`, r.rows[0]?.filas ?? "0");
-      huellas.set(`${esquema}.${tabla}`, r.rows[0]?.huella ?? "0");
-    }
-    const hayRegistro = await cliente.query<{ hay: boolean }>(
-      "SELECT to_regclass('public.migracion') IS NOT NULL AS hay",
-    );
-    const registradas = new Map<string, number>();
-    if (hayRegistro.rows[0]?.hay === true) {
-      const r = await cliente.query<{ nombre: string; desde: string }>(
-        "SELECT nombre, (extract(epoch FROM aplicada_en) * 1000)::text AS desde FROM public.migracion",
-      );
-      for (const fila of r.rows) registradas.set(fila.nombre, Number(fila.desde));
-    }
-    const sinValidar = await cliente.query<{ que: string }>(
-      `SELECT 'restricción ' || conrelid::regclass || '.' || conname AS que FROM pg_constraint WHERE NOT convalidated
-       UNION ALL SELECT 'índice ' || indexrelid::regclass FROM pg_index WHERE NOT indisvalid
-       UNION ALL SELECT 'disparador apagado ' || tgrelid::regclass || '.' || tgname FROM pg_trigger WHERE tgenabled = 'D'
-       ORDER BY 1`,
-    );
-    const roles = await cliente.query<{ rol: string; permisos: string }>(
-      `SELECT r.rolname AS rol, (SELECT count(*) FROM information_schema.role_table_grants g WHERE g.grantee = r.rolname)::text AS permisos
-         FROM pg_roles r WHERE r.rolname LIKE 'pedernal\\_%' ORDER BY 1`,
-    );
-    const bytes = await cliente.query<{ bytes: string }>(
-      "SELECT pg_database_size(current_database())::text AS bytes",
-    );
-    return {
-      filas,
-      huellas,
-      registradas,
-      sinValidar: sinValidar.rows.map((f) => f.que),
-      roles: new Map(roles.rows.map((f) => [f.rol, f.permisos])),
-      bytes: bytes.rows[0]?.bytes ?? "0",
-    };
-  } finally {
-    await cliente.end();
-  }
-}
-
-async function unaFila<T extends pg.QueryResultRow>(url: string, sql: string): Promise<T> {
-  const cliente = new pg.Client({ connectionString: url });
-  await cliente.connect();
-  try {
-    const r = await cliente.query<T>(sql);
-    return r.rows[0] as T;
-  } finally {
-    await cliente.end();
-  }
-}
-
-/** Cada chequeo corre en una transacción de SOLO LECTURA y tiene que devolver una fila, una columna, un entero. */
-async function correrChequeos(url: string, carpeta: string) {
-  const archivos = (await readdir(carpeta)).filter((n) => n.endsWith(".sql")).sort();
-  const resultados: { chequeo: string; valor: string | null; error: string | null }[] = [];
-  for (const archivo of archivos) {
-    const sql = await readFile(join(carpeta, archivo), "utf8");
-    const cliente = new pg.Client({ connectionString: url });
-    await cliente.connect();
-    try {
-      await cliente.query("BEGIN TRANSACTION READ ONLY");
-      // Protocolo extendido (`queryMode`, que los tipos de `pg` no declaran): una sola sentencia por consulta, así un `COMMIT;` colado falla.
-      const consulta = {
-        text: sql,
-        rowMode: "array",
-        queryMode: "extended",
-      } as pg.QueryArrayConfig;
-      const r = await cliente.query<unknown[]>(consulta);
-      const celda = r.rows[0]?.[0];
-      const valor = typeof celda === "string" || typeof celda === "number" ? String(celda) : "";
-      const bien = r.rows.length === 1 && r.fields.length === 1 && /^-?\d+$/.test(valor);
-      resultados.push({
-        chequeo: archivo,
-        valor: bien ? valor : null,
-        error: bien ? null : "no devolvió un único número",
-      });
-    } catch (falla) {
-      resultados.push({
-        chequeo: archivo,
-        valor: null,
-        error: falla instanceof Error ? falla.message : "falla",
-      });
-    } finally {
-      await cliente.end();
-    }
-  }
-  return resultados;
-}
-
 const segundos = (ms: number) => `${(Math.max(ms, 0) / 1000).toFixed(1)} s`;
 
 export async function ensayarMigraciones(entrada: EntradaDelEnsayo): Promise<ResultadoDelEnsayo> {
   exigirDescartable(entrada.urlDelSuperusuario);
   exigirDescartable(entrada.urlDelDueno);
-  const dueno = await unaFila<{ superusuario: boolean }>(
-    entrada.urlDelDueno,
-    "SELECT rolsuper AS superusuario FROM pg_roles WHERE rolname = current_user",
-  );
-  if (dueno.superusuario) {
+  if (await esSuperusuario(entrada.urlDelDueno)) {
     throw new ErrorDeEnsayo(
       "el rol con el que se migraría es superusuario: el ensayo no detectaría un permiso que falte",
     );
@@ -192,10 +79,7 @@ export async function ensayarMigraciones(entrada: EntradaDelEnsayo): Promise<Res
   const pendientes = archivos.filter((n) => !antes.registradas.has(n));
   const inicio = Date.now();
   const codigo = await correr("--aplicar");
-  const { fin } = await unaFila<{ fin: string }>(
-    entrada.urlDelSuperusuario,
-    "SELECT (extract(epoch FROM clock_timestamp()) * 1000)::text AS fin",
-  );
+  const fin = await ahoraDeLaBase(entrada.urlDelSuperusuario);
   const total = Date.now() - inicio;
   const lineasDeAplicar = salida.splice(0);
   const despues = await sacarFoto(entrada.urlDelSuperusuario);
@@ -206,7 +90,7 @@ export async function ensayarMigraciones(entrada: EntradaDelEnsayo): Promise<Res
   // La duración sale de la marca de inicio de cada transacción: la de la siguiente marca el final de la anterior.
   const duraciones = aplicadas.map(([nombre, desde], i) => ({
     nombre,
-    ms: (aplicadas[i + 1]?.[1] ?? Number(fin)) - desde,
+    ms: (aplicadas[i + 1]?.[1] ?? fin) - desde,
   }));
 
   await correr("--ver");
