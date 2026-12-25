@@ -189,7 +189,8 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     expect(papel.filter((l) => l === "No válido como factura")).toHaveLength(2);
     expect(papel.some((l) => /^Total\s+300,00$/.test(l))).toBe(true);
     expect(papel).not.toContain("Reimpresión");
-    expect(papel.join("\n")).not.toContain("@");
+    // La persona de prueba no tiene nombre cargado (solo correo): ni el renglón ni nada del correo.
+    expect(papel.join("\n")).not.toMatch(/@|Atiende/);
   });
 
   it("doble clic en «Imprimir cuenta» deja una sola precuenta y un solo trabajo, y devuelve yaExistia", async () => {

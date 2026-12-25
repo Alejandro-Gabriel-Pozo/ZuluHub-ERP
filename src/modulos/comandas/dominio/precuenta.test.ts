@@ -68,6 +68,15 @@ describe.each(PAPELES_EN_MM)("la precuenta en papel de %i mm", (ancho) => {
     expect(grandes.join(" ").replace(/\s+/g, " ")).toBe("Total 999.999.999,00");
   });
 
+  it("sin nombre cargado el renglón «Atiende» no sale", () => {
+    const r = documentoDePrecuenta(
+      foto(),
+      { ...encabezado, atiende: null },
+      { ancho, reimpresion: false },
+    );
+    expect(r.ok && r.valor.lineas.map((l) => l.texto).join("\n")).not.toContain("Atiende");
+  });
+
   it("muestra mesa, fecha y hora, quién atiende y «No válido como factura» arriba y abajo; sin número de comprobante", () => {
     expect(textos.join(" ")).toContain("Mesa 7");
     expect(textos.join(" ")).toContain("25/12/2026 21:40");

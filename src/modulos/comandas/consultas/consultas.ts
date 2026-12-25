@@ -298,8 +298,8 @@ export function crearConsultasDeComandas(dependencias: DependenciasDeConsultasDe
             {
               local: local.nombre,
               fechaYHora: fechaYHora(precuenta.solicitadaEn, z.valor),
-              // Solo lo de antes de la «@»: el papel se lo lleva el cliente y no tiene por qué llevar el correo de nadie.
-              atiende: (await persona(precuenta.foto.atendidaPor)).split("@")[0] ?? "",
+              // Hoy la persona solo tiene correo, y el papel se lo lleva el cliente: sin nombre cargado el renglón no sale (dueño, 25/12/2026).
+              atiende: null,
             },
             { reimpresion: precuenta.numero > 1, ancho: ancho.valor },
           );

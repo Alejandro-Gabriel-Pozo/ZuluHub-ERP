@@ -58,7 +58,8 @@ export type EncabezadoDeLaPrecuenta = Readonly<{
   local: string;
   /** Ya formateada en la zona de la sucursal. */
   fechaYHora: string;
-  atiende: string;
+  /** El nombre cargado de quien atiende; `null` si no tiene: el renglón no sale (nunca se deriva de su correo). */
+  atiende: string | null;
 }>;
 
 export type ErrorDelPapelDeLaPrecuenta = "CANTIDAD_NO_MOSTRABLE" | "IMPORTE_NO_MOSTRABLE";
@@ -93,7 +94,9 @@ export function documentoDePrecuenta(
   const lineas: LineaDePapel[] = [
     ...centrado(encabezado.local, columnas, "NEGRITA"),
     ...dosColumnas(foto.rotulo, encabezado.fechaYHora, columnas, "NORMAL"),
-    ...envolver(`${TEXTOS_DE_LA_PRECUENTA.atiende}: ${encabezado.atiende}`, columnas, "NORMAL"),
+    ...(encabezado.atiende === null
+      ? []
+      : envolver(`${TEXTOS_DE_LA_PRECUENTA.atiende}: ${encabezado.atiende}`, columnas, "NORMAL")),
     ...noValido,
     ...(opciones.reimpresion
       ? centrado(TEXTOS_DE_LA_PRECUENTA.reimpresion, columnas, "NEGRITA")
