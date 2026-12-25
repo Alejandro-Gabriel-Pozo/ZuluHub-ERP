@@ -54,7 +54,8 @@ export function CuerpoDeFormularioDeCaja({
 }: PropsDeCuerpoDeFormularioDeCaja) {
   const formulario = useRef<HTMLFormElement>(null);
   useEffect(() => {
-    if (enfocarAlAbrir) formulario.current?.querySelector<HTMLElement>("input")?.focus();
+    if (enfocarAlAbrir)
+      formulario.current?.querySelector<HTMLElement>("input, select, textarea")?.focus();
   }, [enfocarAlAbrir]);
   function enviar(evento: SyntheticEvent): void {
     evento.preventDefault();

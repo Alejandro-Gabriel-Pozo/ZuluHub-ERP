@@ -146,11 +146,11 @@ function ResultadoDeLaSalida({
           movimientoId={salida.movimientoId}
           anular={anular}
           alAnular={() => {
-            foco.alAnular("resultado");
+            foco.alConfirmar("resultado");
             alAnular();
           }}
           alCancelar={() => {
-            foco.alCancelar("resultado");
+            foco.alCancelar("resultado", "anular");
             alCancelarAnular();
           }}
         />

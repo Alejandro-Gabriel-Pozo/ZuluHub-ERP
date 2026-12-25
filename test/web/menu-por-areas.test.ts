@@ -319,6 +319,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "cuenta_corriente.menu.entrada",
       ],
       ["salon", "ventas", "salon", "salon", "mesas.ver", "/salon", "salon.texto.grupo_salon"],
+      [
+        "cerradas-sin-consumo",
+        "ventas",
+        "salon",
+        "salon",
+        "salon.cerrar_sin_consumo",
+        "/salon/cerradas-sin-consumo",
+        "salon.texto.mesa_cerrar_sin_consumo",
+      ],
       ["mesas", "ventas", "salon", "salon", "mesas.ver", "/salon/mesas", "salon.texto.admin_mesas"],
       [
         "impresoras",
@@ -939,7 +948,7 @@ describe("«Mesas»: la fila declara la función de pago `salon` (X-1b)", () => 
       FILAS_DEL_MENU.filter((f) => f.tipo === "pantalla" && f.perilla === "salon").map(
         (f) => f.clave,
       ),
-    ).toEqual(["salon", "mesas"]);
+    ).toEqual(["salon", "cerradas-sin-consumo", "mesas"]);
   });
   it("con el módulo, la acción y la función encendida aparece", () => {
     expect(claves(armarElMenu([mesas], conFunciones(["salon"]), null))).toEqual([
@@ -974,6 +983,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "cierre-del-dia",
     "cuenta-corriente",
     "salon",
+    "cerradas-sin-consumo",
     "mesas",
     "impresoras",
     "comandas",
@@ -1076,6 +1086,12 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           "salon",
           [
             ["pantalla", "salon", "/salon", "salon.texto.grupo_salon"],
+            [
+              "pantalla",
+              "cerradas-sin-consumo",
+              "/salon/cerradas-sin-consumo",
+              "salon.texto.mesa_cerrar_sin_consumo",
+            ],
             ["pantalla", "mesas", "/salon/mesas", "salon.texto.admin_mesas"],
             ["pantalla", "impresoras", "/salon/impresoras", "comandas.texto.imprimir_impresoras"],
             ["pantalla", "comandas", "/salon/comandas", "comandas.texto.cocina_comandas"],
