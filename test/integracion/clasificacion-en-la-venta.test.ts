@@ -187,7 +187,7 @@ describe.skipIf(base === null)("clasificación comercial en la venta (0047)", ()
         const an = await anularLineaEnTx(tx, e.gerente, persona, {
           cuentaId: cuenta,
           lineaId: linea,
-          motivo: "TRASLADADA",
+          motivoDelSistema: "TRASLADADA",
         });
         if (!an.ok) return an;
         return copiarLineaEnTx(tx, e.gerente, persona, {

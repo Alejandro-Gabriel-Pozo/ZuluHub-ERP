@@ -1,3 +1,4 @@
+import { MOTIVO_DEL_SISTEMA } from "../../ventas/publico";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { Cuenta } from "../../ventas/publico";
@@ -9,10 +10,10 @@ export const ANCLA_DE_MESA = "salon.mesa";
 export const ANCLA_DE_PARTE = "salon.parte";
 
 /** Los motivos internos con los que el salón anula (códigos de máquina, no textos de pantalla; E7 S-5). */
-export const MOTIVO_TRASLADADA = "TRASLADADA";
-export const MOTIVO_UNIDA_COBRADA = "UNIDA_COBRADA";
-export const MOTIVO_DIVISION_COBRADA = "DIVISION_COBRADA";
-export const MOTIVO_MESA_LIBERADA = "MESA_LIBERADA";
+export const MOTIVO_TRASLADADA = MOTIVO_DEL_SISTEMA.TRASLADADA;
+export const MOTIVO_UNIDA_COBRADA = MOTIVO_DEL_SISTEMA.UNIDA_COBRADA;
+export const MOTIVO_DIVISION_COBRADA = MOTIVO_DEL_SISTEMA.DIVISION_COBRADA;
+export const MOTIVO_MESA_LIBERADA = MOTIVO_DEL_SISTEMA.MESA_LIBERADA;
 
 /**
  * Qué es una cuenta para el salón. `MESA`: la cuenta de una mesa, donde se toma el pedido. `HIJA`: una cuenta de una división (se cobra sola).

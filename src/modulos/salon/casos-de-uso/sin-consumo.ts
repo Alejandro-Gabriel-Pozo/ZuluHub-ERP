@@ -9,7 +9,7 @@ import {
   cuentaPorId,
   idDerivado,
   lineasDeCuenta,
-  motivoDeAnulacion,
+  motivoEscritoDeAnulacion,
 } from "../../ventas/publico";
 import { liberarLoQueDepende } from "./cobro";
 import { armarComando, exigirAlcance, exigirUuid } from "./comun";
@@ -65,7 +65,7 @@ async function cerrar(
   const { empresaId } = contexto;
   const ids = exigirUuid(entrada.cuentaId, ...entrada.lineasVistas);
   if (!ids.ok) return ids;
-  const motivo = motivoDeAnulacion(entrada.motivo);
+  const motivo = motivoEscritoDeAnulacion(entrada.motivo);
   if (!motivo.ok) return motivo;
   const cuenta = await cuentaPorId(tx, empresaId, entrada.cuentaId);
   if (cuenta === null) return err("CUENTA_NO_ENCONTRADA");
