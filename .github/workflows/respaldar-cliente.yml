@@ -474,8 +474,11 @@ jobs:
           rm -f "$NOMBRE_BASE.tar.descifrado"
 
           sha_gpg="$(sha256sum "$NOMBRE_BASE.tar.gpg" | cut -d' ' -f1)"
-          jq --arg sha "$sha_gpg" '. + {sha256_del_archivo_cifrado: $sha}' manifiesto.json > manifiesto.json.tmp
-          mv manifiesto.json.tmp manifiesto.json
+          # A R2 va SIN CIFRAR solo este manifiesto reducido (dueño: fechas, tamaños, cantidades y huellas; sin nombres de personas ni de roles, direcciones ni claves). Se arma campo por
+          # campo (lista de permitidos): el completo, con quién aprobó y el rol, ya quedó DENTRO del .tar.gpg.
+          jq --arg sha "$sha_gpg" --argjson tamano "$(stat -c%s "$NOMBRE_BASE.tar.gpg")" \
+            '{hora_art, huella_de_contenido, sha256_del_archivo_cifrado: $sha, tamano_del_archivo_cifrado: $tamano, cantidad_migraciones, ultima_migracion: (.ultima_migracion | {nombre, checksum}), tablas: (.tablas | map_values({filas, huella}))}' \
+            manifiesto.json > manifiesto-para-r2.json
         env:
           HUELLA_CONTENIDO: ${{ steps.identidad.outputs.huella_contenido }}
           NOMBRE_BASE: ${{ steps.identidad.outputs.nombre_base }}
@@ -521,7 +524,7 @@ jobs:
           fi
 
           # El manifiesto va ÚLTIMO: una copia sin manifiesto no existe (la limpieza la reconoce como huérfana y la borra).
-          aws s3 cp manifiesto.json "s3://$PEDERNAL_R2_BUCKET/$PREFIJO.manifiesto.json" \
+          aws s3 cp manifiesto-para-r2.json "s3://$PEDERNAL_R2_BUCKET/$PREFIJO.manifiesto.json" \
             --endpoint-url "$endpoint" --region auto --content-type application/json
 
           echo "Subido a R2: $PREFIJO.tar.gpg (sha-256 $sha_subido, metadato recibido: $recibido)"
