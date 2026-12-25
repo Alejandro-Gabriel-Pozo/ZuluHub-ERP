@@ -100,6 +100,7 @@ const DISPARADORES_DE_IDENTIDAD: Readonly<Record<string, readonly string[]>> = {
   persona_validar_vinculo: ["persona_usuario_auth_inmutable"], // 0010
   invitacion_sin_email_de_admin: ["invitacion_email_de_admin_de_plataforma"], // 0138
   membresia_sin_admin_de_plataforma: ["membresia_persona_no_es_admin_de_plataforma"], // 0138
+  membresia_nombre_para_mostrar_auditar: ["membresia_nombre_para_mostrar_sin_autor"], // 0291
   traspaso_gerencia_validar_alta: [
     "traspaso_entrante_inactivo",
     "traspaso_entrante_es_el_gerente",

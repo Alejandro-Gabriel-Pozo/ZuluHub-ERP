@@ -55,6 +55,14 @@ export interface RepositorioDeMembresias {
     empresa: EmpresaId,
     personas: readonly PersonaId[],
   ): Promise<readonly Readonly<{ personaId: PersonaId; email: Email }>[]>;
+  /**
+   * El «nombre para mostrar» de las personas pedidas EN ESA empresa (membresía activa o apagada). Quien no lo tiene cargado, o no es miembro de ella, no aparece: qué se muestra entonces lo
+   * decide quien lo usa.
+   */
+  nombresParaMostrar(
+    empresa: EmpresaId,
+    personas: readonly PersonaId[],
+  ): Promise<readonly Readonly<{ personaId: PersonaId; nombre: string }>[]>;
   /** Las membresías de la persona (activas o no) en las empresas indicadas. */
   deLaPersonaEn(persona: PersonaId, empresas: readonly EmpresaId[]): Promise<Membresia[]>;
   crear(datos: {
@@ -234,6 +242,23 @@ export function crearRepositorioDeMembresias(db: Kysely<IdentidadDb>): Repositor
         personaId: personaId(fila.persona_id),
         email: aEmail(fila.email),
       }));
+    },
+
+    async nombresParaMostrar(empresa, personas) {
+      if (personas.length === 0) return [];
+      const filas = await db
+        .selectFrom("membresia")
+        .select(["persona_id", "nombre_para_mostrar"])
+        .where("empresa_id", "=", empresa)
+        .where("persona_id", "in", [...personas])
+        .where("nombre_para_mostrar", "is not", null)
+        .orderBy("persona_id")
+        .execute();
+      return filas.flatMap((fila) =>
+        fila.nombre_para_mostrar === null
+          ? []
+          : [{ personaId: personaId(fila.persona_id), nombre: fila.nombre_para_mostrar }],
+      );
     },
 
     async deLaPersonaEn(persona, empresas) {

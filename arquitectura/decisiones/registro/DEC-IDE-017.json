@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-017",
+  "fecha": "2026-12-25",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Nombre para mostrar opcional, por persona y empresa: hasta 40 caracteres, al menos una letra, cambios en el historial. Todavía nadie lo puede cargar desde la aplicación.",
+  "que_cambia": "Si el tope o la forma no sirven, se cambian la primitiva y la restricción de la base. Quién lo carga y la pantalla quedan para otro cambio.",
+  "donde": "Migración 0291 y src/primitivas/texto/nombre-para-mostrar.ts; pedido del dueño del 25/12/2026: «NOMBRE PARA MOSTRAR. Sí, lo quiero: campo opcional en la ficha del usuario»."
+}
