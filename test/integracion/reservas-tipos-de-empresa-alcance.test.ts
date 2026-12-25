@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import {
+  darDeBajaElTipoDeEmpresa,
+  editarElTipoDeEmpresa,
+} from "../../src/composicion/reservas-web";
+import type { DependenciasDeReservasWeb } from "../../src/composicion/reservas-web-listas";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
@@ -176,6 +181,27 @@ describe.skipIf(base === null)("reservas: tipos de la empresa y alcance", () => 
       ok: true,
       valor: { yaEstaba: true },
     });
+  });
+
+  it("la pantalla recibe el aviso que dice a quién pedírselo, al renombrar y al dar de baja", async () => {
+    const tipo = await deEmpresa();
+    await usar(tipo.id, ajena);
+    const web = {
+      casosDeUso: () => casos,
+      respuesta: { registrar: () => undefined },
+    } as unknown as DependenciasDeReservasWeb;
+    for (const respuesta of [
+      await editarElTipoDeEmpresa(web, delegado, renombre(tipo)),
+      await darDeBajaElTipoDeEmpresa(web, delegado, baja(tipo)),
+    ]) {
+      expect(respuesta).toMatchObject({
+        ok: false,
+        error: {
+          codigo: "RESERVAS_TIPO_DE_EMPRESA_AJENO",
+          clave: "reservas.error.tipo_de_empresa_ajeno",
+        },
+      });
+    }
   });
 
   it("con alcance sobre todas se renombra; la baja se rechaza porque está en uso", async () => {
