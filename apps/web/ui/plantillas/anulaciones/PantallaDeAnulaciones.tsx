@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Aviso } from "../../componentes/Aviso";
 import { RUTA_DE_ANULACIONES } from "../venta/rutas-de-venta";
 import { FormularioDeAnulaciones } from "./FormularioDeAnulaciones.cliente";
 import {
@@ -114,7 +115,11 @@ export function PantallaDeAnulaciones({
           aplicar: textos.aplicar,
         }}
       />
-      {sucursales.length === 0 ? <p>{textos.sinSucursal}</p> : null}
+      {sucursales.length === 0 ? (
+        <Aviso tono="info">
+          <p>{textos.sinSucursal}</p>
+        </Aviso>
+      ) : null}
       {error}
       {informe === null ? null : armado === null ? (
         <p>{textos.vacio}</p>

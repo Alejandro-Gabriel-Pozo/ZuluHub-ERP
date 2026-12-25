@@ -192,6 +192,11 @@ describe("PantallaDeAnulaciones", () => {
     await expect
       .element(page.getByText("No tenés ninguna sucursal asignada.", { exact: false }))
       .toBeVisible();
+    // En el mismo recuadro que los demás avisos, no como texto suelto.
+    expect(document.querySelector('[role="status"][data-tono="info"]')?.textContent).toContain(
+      "No tenés ninguna sucursal asignada.",
+    );
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("sin sucursal elegida ofrece elegir una y no muestra ningún informe", async () => {
