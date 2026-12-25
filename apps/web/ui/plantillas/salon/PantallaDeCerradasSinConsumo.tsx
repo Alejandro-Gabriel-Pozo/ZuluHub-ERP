@@ -22,7 +22,7 @@ export function PantallaDeCerradasSinConsumo({
             key={`${cerradas.filtros.periodo.desde}-${cerradas.filtros.periodo.hasta}`}
             {...cerradas.filtros}
           />
-          {cerradas.vacio !== null ? (
+          {cerradas.filtros.error !== undefined ? null : cerradas.vacio !== null ? (
             <Texto>{cerradas.vacio}</Texto>
           ) : (
             <div

@@ -488,6 +488,14 @@ describe.skipIf(base === null)(
       const tabla = pagina.getByRole("table");
       await tabla.waitFor();
       expect(await tabla.getByRole("row").count()).toBeGreaterThanOrEqual(2);
+      // «Desde» posterior a «Hasta»: se dice, el filtro queda y corrigiendo la fecha vuelve el reporte (DEC-PAN-138).
+      const desdeBueno = await pagina.getByLabel("Desde", { exact: true }).inputValue();
+      await pagina.getByLabel("Desde", { exact: true }).fill("2099-01-01");
+      await pagina.getByRole("button", { name: "Aplicar filtros" }).click();
+      await pagina.getByText("La fecha «desde» es posterior a «hasta».").waitFor();
+      await pagina.getByLabel("Desde", { exact: true }).fill(desdeBueno);
+      await pagina.getByRole("button", { name: "Aplicar filtros" }).click();
+      await tabla.waitFor();
       for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
         await pagina.setViewportSize(tamano);
         expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
