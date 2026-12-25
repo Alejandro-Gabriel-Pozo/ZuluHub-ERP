@@ -9,6 +9,7 @@
 --     COMMIT;
 --
 -- Solo borra su propia fila del registro `migracion`, para poder volver a aplicarla. Se puede repetir sin que cambie nada.
+-- Es UN SOLO bloque a propósito: si el freno salta, nada de lo que sigue puede correr, ni siquiera sin transacción (psql sin BEGIN sigue con la sentencia siguiente).
 DO $$
 DECLARE
   v_filas bigint := 0;
@@ -23,15 +24,11 @@ BEGIN
       RAISE EXCEPTION 'hay cuentas cerradas sin consumo (% filas): no se revierte sin decisión del dueño', v_filas USING ERRCODE = '55000';
     END IF;
   END IF;
-END
-$$;
 
-DROP TABLE IF EXISTS cuenta_cerrada_sin_consumo;
-DROP FUNCTION IF EXISTS cuenta_cerrada_sin_consumo_al_insertar();
-DROP FUNCTION IF EXISTS cuenta_cerrada_sin_consumo_quedo_anulada();
+  DROP TABLE IF EXISTS public.cuenta_cerrada_sin_consumo;
+  DROP FUNCTION IF EXISTS public.cuenta_cerrada_sin_consumo_al_insertar();
+  DROP FUNCTION IF EXISTS public.cuenta_cerrada_sin_consumo_quedo_anulada();
 
-DO $$
-BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
     DELETE FROM public.migracion WHERE nombre = '0249_cuenta_cerrada_sin_consumo.sql';
   END IF;
