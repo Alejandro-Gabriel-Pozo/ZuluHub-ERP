@@ -182,6 +182,69 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
       ),
     });
 
+  /** Un ticket a cuenta y el pedido para cobrarlo entero en el mostrador. */
+  const ticketACuenta = async () => {
+    const c = await cliente();
+    const { cuenta } = await cuentaConLinea(m, e, e.gerente);
+    const t = valorDe(
+      await m.casos.cerrarCuenta(e.gerente, {
+        cuentaId: cuenta,
+        ejemplarId: nuevoId(),
+        clienteId: c,
+        totalEsperado: pesos("1000.00"),
+      }),
+    );
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const cobrarTicket = () =>
+      m.casos.cobrar(e.gerente, {
+        claveIdempotencia: nuevaClave(),
+        ticketId: t.ticketId,
+        ejemplarId: t.ejemplarId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios["EFECTIVO"] as string,
+            cuentaDeCobroId: null,
+            importe: pesos("1000.00"),
+          },
+        ],
+      });
+    return { c, t, caja, cobrarTicket };
+  };
+
+  it.each(["1000.00", "400.00"])(
+    "una venta a cuenta con $%s ya pagados desde la cuenta no se cobra otra vez por el ticket: motivo propio, también al repetir, y nada cambia",
+    async (pagado) => {
+      const { c, caja, cobrarTicket } = await ticketACuenta();
+      valorDe(await cobrar(c, [pagado], { caja }));
+      const antes = await foto(e);
+      for (const r of [await cobrarTicket(), await cobrarTicket()]) {
+        expect(r).toEqual({ ok: false, error: "VENTA_CON_PAGOS_EN_CUENTA" });
+      }
+      expect(await foto(e)).toBe(antes);
+    },
+  );
+
+  it("cobrar el ticket y cobrar la cuenta A LA VEZ: la deuda se paga una sola vez y ninguno ve un error de la base", async () => {
+    for (let ronda = 0; ronda < 3; ronda++) {
+      const { c, t, caja, cobrarTicket } = await ticketACuenta();
+      m.armarBarrera(2);
+      const [porTicket, porCuenta] = await Promise.all([
+        cobrarTicket(),
+        cobrar(c, ["1000.00"], { caja }),
+      ]).finally(m.soltarBarrera);
+      expect(porCuenta.ok, `ronda ${ronda}`).toBe(true);
+      if (!porTicket.ok) {
+        expect(porTicket.error).toBe("VENTA_CON_PAGOS_EN_CUENTA");
+      }
+      const aplicado = await m.filas<{ p: string }>(
+        "select s.importe_imputado::text as p from saldo_de_asiento s join asiento_de_saldo a on a.id = s.asiento_id where a.origen_tipo = 'ventas.ticket' and a.origen_id = $1",
+        [t.ticketId],
+      );
+      expect(aplicado).toEqual([{ p: "1000.00" }]);
+    }
+  });
+
   it("DE QUÉ ES cada cobro (hoja 7, punto 3): el cobro a cuenta nombra TODOS los tickets a los que se aplicó, en orden; otra empresa no ve nada", async () => {
     const leer = crearLecturaDeOrigenesDeCobros({
       transacciones: () => m.entorno as never,
@@ -317,6 +380,158 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
       expect(a.ok && b.ok, JSON.stringify({ a, b })).toBe(true);
       expect(await pendiente(cargo)).toBe("0.00");
       expect(await saldo(c)).toBe("-400.00");
+    }
+  });
+
+  /** Un cargo de $`monto` de la sucursal que se pida (un asiento directo en el libro, como el que dejaría una venta de esa sucursal). */
+  const deudaEn = async (clienteId: string, sucursal: string, monto: string): Promise<string> =>
+    valorDe(
+      await (m.entorno as unknown as Transacciones<TxDeApp>).ejecutar(
+        { contexto: e.gerente },
+        (tx) =>
+          registrarAsientoEnTx(tx, e.gerente, {
+            parteId: clienteId,
+            sentido: "A_COBRAR",
+            clase: "CARGO_DE_VENTA_A_CUENTA",
+            importe: importeDesdeTexto(ARS, monto),
+            origen: { tipo: "reservas.prueba", id: randomUUID(), orden: 1 },
+            venceEl: null,
+            clave: randomUUID(),
+            hechoEn: e.gerente.ahora,
+            distribucion: [{ centroDeCosto: sucursal, importe: importeDesdeTexto(ARS, monto) }],
+          }),
+      ),
+    ).asientoId;
+  /** «Cobrar deuda» con el operador, que solo ve la sucursal principal. */
+  const cobrarDeuda = async (
+    clienteId: string,
+    monto: string,
+    o: Partial<{ primero: readonly string[]; clave: string; contexto: ContextoOperativo }> = {},
+  ) => {
+    let caja = cajas.get(e.empresa);
+    if (caja === undefined) {
+      caja = await m.cajaAbierta(e, { fondo: "0.00" });
+      cajas.set(e.empresa, caja);
+    }
+    return casos.cobrarDeuda(o.contexto ?? e.operador, {
+      claveDeIdempotencia: o.clave ?? nuevaClave(),
+      clienteId,
+      cajaId: caja.cajaId,
+      cobros: [
+        {
+          medioDePagoId: caja.medios.EFECTIVO as string,
+          cuentaDeCobroId: null,
+          importe: pesos(monto),
+        },
+      ],
+      ...(o.primero === undefined ? {} : { primero: o.primero }),
+    });
+  };
+
+  it("COBRAR DEUDA: cobra solo lo de las sucursales que ve quien cobra, primero lo marcado, y la otra deuda queda intacta; «Cobrar a cuenta» no cambia", async () => {
+    const c = await cliente();
+    const deOtraSucursal = await deudaEn(c, e.otraSucursal, "5000.00");
+    const viejo = await deudaEn(c, e.sucursal, "1000.00");
+    const nuevo = await deudaEn(c, e.sucursal, "600.00");
+    cajas.set(e.empresa, cajas.get(e.empresa) ?? (await m.cajaAbierta(e, { fondo: "0.00" })));
+    const antes = await foto(e);
+    // «Cobrar a cuenta» sigue rechazando todo, aunque le manden las marcadas.
+    expect(await cobrar(c, ["100.00"], {}, e.operador)).toEqual({
+      ok: false,
+      error: "DEUDA_FUERA_DE_ALCANCE",
+    });
+    // No se cobra más que lo visible ($1600).
+    expect(await cobrarDeuda(c, "1600.01")).toEqual({
+      ok: false,
+      error: "IMPORTE_SUPERA_LO_ADEUDADO",
+    });
+    expect(await foto(e)).toBe(antes);
+
+    const r = valorDe(await cobrarDeuda(c, "700.00", { primero: [nuevo] }));
+    expect(r.imputaciones).toEqual([
+      { cargoId: nuevo, importe: pesos("600.00") },
+      { cargoId: viejo, importe: pesos("100.00") },
+    ]);
+    expect(r.aFavor).toEqual(pesos("0.00"));
+    expect([await pendiente(viejo), await pendiente(nuevo)]).toEqual(["900.00", "0.00"]);
+    expect(valorDe(await cobrarDeuda(c, "900.00")).aFavor).toEqual(pesos("0.00"));
+    expect(await pendiente(deOtraSucursal)).toBe("5000.00");
+    // Ya no queda nada visible: cualquier importe supera lo adeudado y no nace saldo a favor.
+    expect(await cobrarDeuda(c, "1.00")).toEqual({
+      ok: false,
+      error: "IMPORTE_SUPERA_LO_ADEUDADO",
+    });
+    expect((await asientosDe(c)).map((a) => a.clase)).toEqual(["COBRANZA", "COBRANZA"]);
+  });
+
+  it("COBRAR DEUDA: una deuda marcada que ya no está (saldada, de otro cliente, de otra empresa, de una sucursal que no se ve, repetida o inventada) rechaza todo y no escribe", async () => {
+    const c = await cliente();
+    const abierta = await deudaEn(c, e.sucursal, "1000.00");
+    const saldada = await deudaEn(c, e.sucursal, "200.00");
+    valorDe(await cobrarDeuda(c, "200.00", { primero: [saldada] }));
+    const oculta = await deudaEn(c, e.otraSucursal, "300.00");
+    const ajena = await deudaEn(await cliente(), e.sucursal, "300.00");
+    const deOtraEmpresa = await deuda(await cliente(otra), otra);
+    const antes = await foto(e);
+    for (const primero of [
+      [saldada],
+      [ajena],
+      [deOtraEmpresa],
+      [oculta],
+      [randomUUID()],
+      [abierta, abierta],
+      ["no-es-un-id"],
+    ]) {
+      expect(await cobrarDeuda(c, "100.00", { primero })).toEqual({
+        ok: false,
+        error: "DEUDA_CAMBIO",
+      });
+    }
+    expect(await foto(e)).toBe(antes);
+  });
+
+  it("COBRAR DEUDA, IDEMPOTENCIA: el mismo pedido dos veces (seguidas o a la vez) cobra una; con otras deudas marcadas es otra clave reutilizada", async () => {
+    const c = await cliente();
+    const [a, b] = [await deudaEn(c, e.sucursal, "500.00"), await deudaEn(c, e.sucursal, "500.00")];
+    const clave = nuevaClave();
+    const primera = valorDe(await cobrarDeuda(c, "500.00", { clave, primero: [b] }));
+    const antes = await foto(e);
+    const segunda = valorDe(await cobrarDeuda(c, "500.00", { clave, primero: [b] }));
+    expect(segunda).toEqual({ ...primera, yaExistia: true });
+    for (const primero of [[a], [b, a], []]) {
+      expect(await cobrarDeuda(c, "500.00", { clave, primero })).toEqual({
+        ok: false,
+        error: "CLAVE_REUTILIZADA",
+      });
+    }
+    expect(await foto(e)).toBe(antes);
+
+    const otraClave = nuevaClave();
+    const [x, y] = await Promise.all([
+      cobrarDeuda(c, "500.00", { clave: otraClave, primero: [a] }),
+      cobrarDeuda(c, "500.00", { clave: otraClave, primero: [a] }),
+    ]);
+    expect(x.ok && y.ok, JSON.stringify({ x, y })).toBe(true);
+    expect(await asientosDe(c)).toHaveLength(2);
+    expect([await pendiente(a), await pendiente(b)]).toEqual(["0.00", "0.00"]);
+  });
+
+  it("COBRAR DEUDA, CONCURRENCIA: dos cobros a la vez de la misma deuda entera: entra uno solo y no queda saldo a favor", async () => {
+    for (let vuelta = 0; vuelta < 3; vuelta++) {
+      const c = await cliente();
+      const cargo = await deudaEn(c, e.sucursal, "700.00");
+      const primero = vuelta === 0 ? [] : [cargo];
+      const dos = await Promise.all([
+        cobrarDeuda(c, "700.00", { primero }),
+        cobrarDeuda(c, "700.00", { primero }),
+      ]);
+      expect(dos.filter((r) => r.ok)).toHaveLength(1);
+      expect(dos.find((r) => !r.ok)).toEqual({
+        ok: false,
+        error: vuelta === 0 ? "IMPORTE_SUPERA_LO_ADEUDADO" : "DEUDA_CAMBIO",
+      });
+      expect(await pendiente(cargo)).toBe("0.00");
+      expect(await saldo(c)).toBe("0.00");
     }
   });
 

@@ -18,6 +18,7 @@ import {
   cuentaPorId,
   idDerivado,
   lineaPorId,
+  MOTIVO_DEL_SISTEMA,
 } from "../../ventas/publico";
 import { rotuloDeEnvio } from "../dominio/envio";
 import type { Renglon } from "../persistencia/repositorio-de-envios";
@@ -38,7 +39,7 @@ import { DECLARACIONES } from "./declaraciones";
 type R<S> = Resultado<S, ErrorDeComandas>;
 
 /** Los motivos INTERNOS (códigos de máquina, no son textos de pantalla; E7 S-5): quitar un ítem que todavía no se mandó a cocina. */
-export const MOTIVO_SIN_ENVIAR = "SIN_ENVIAR";
+export const MOTIVO_SIN_ENVIAR = MOTIVO_DEL_SISTEMA.SIN_ENVIAR;
 
 export type EntradaDeAnularItemEnviado = Readonly<{
   cuentaId: string;
@@ -324,7 +325,7 @@ async function quitar(
   const anulada = await anularLineaEnTx(tx, contexto, persona.valor, {
     cuentaId: cuenta.id,
     lineaId: linea.id,
-    motivo: MOTIVO_SIN_ENVIAR,
+    motivoDelSistema: MOTIVO_SIN_ENVIAR,
   });
   if (!anulada.ok) return anulada;
   return ok({ yaEstabaQuitada: anulada.valor.yaEstabaAnulada });

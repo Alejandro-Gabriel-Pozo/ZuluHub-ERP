@@ -193,3 +193,4 @@ export type {
   EntradaDeCargoACuenta,
   ErrorDelCargoACuenta,
 } from "./casos-de-uso/puertos-de-cuenta-corriente";
+export { MOTIVO_DEL_SISTEMA, motivoEscritoDeAnulacion } from "./dominio/motivo";
