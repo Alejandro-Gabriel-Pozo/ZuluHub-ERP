@@ -2039,6 +2039,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/comandas"
     },
+    "salon.cerradasSinConsumo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cerradas-sin-consumo"
+    },
     "salon.cerrarSinConsumo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
