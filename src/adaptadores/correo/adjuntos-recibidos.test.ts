@@ -9,7 +9,9 @@ const URL_BUENA = "https://cdn.resend.app/x/attachments/y?signature=z";
 const json = (cuerpo: unknown, estado = 200) =>
   new Response(JSON.stringify(cuerpo), { status: estado });
 const armar = (respuesta: () => Promise<Response>) => {
-  const llamar = vi.fn((_url: string, _opciones?: RequestInit) => respuesta());
+  const llamar = vi.fn<(url: string, opciones?: RequestInit) => Promise<Response>>(() =>
+    respuesta(),
+  );
   return {
     llamar,
     lector: crearLectorDeAdjuntosRecibidos({

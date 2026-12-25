@@ -6,7 +6,6 @@ import {
   TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
   TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
 } from "../modulos/compras/publico";
-import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { ok } from "../primitivas/resultado/resultado";
 import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
 import { leerConfiguracionDeRecepcion } from "./configuracion-de-recepcion";
@@ -65,27 +64,23 @@ export async function encolarAdjuntosPendientes(
     try {
       const r = await conexiones
         .transaccionesDeApp()
-        .ejecutar({ contexto: contextoDeSistema(empresa as EmpresaId, ahora) }, async (tx) => {
+        .ejecutar({ contexto: contextoDeSistema(empresa, ahora) }, async (tx) => {
           let hechas = 0;
           const pendientes = [
             ...(
               await tx.respuestasDePedido.sinRevisar(
-                empresa as EmpresaId,
+                empresa,
                 desde,
                 RESPUESTAS_POR_EMPRESA_Y_PASADA,
               )
             ).map((id) => ({ origen: "RESPUESTA", id })),
             ...(
-              await tx.correosSinPedido.sinRevisar(
-                empresa as EmpresaId,
-                desde,
-                RESPUESTAS_POR_EMPRESA_Y_PASADA,
-              )
+              await tx.correosSinPedido.sinRevisar(empresa, desde, RESPUESTAS_POR_EMPRESA_Y_PASADA)
             ).map((id) => ({ origen: "SIN_PEDIDO", id })),
           ];
           for (const datos of pendientes) {
             const encolado = await tx.trabajos.encolar({
-              empresaId: empresa as EmpresaId,
+              empresaId: empresa,
               tipo: TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
               datos,
               claveDeIdempotencia: claveDelGuardadoDeAdjuntos(datos.id, ahora),

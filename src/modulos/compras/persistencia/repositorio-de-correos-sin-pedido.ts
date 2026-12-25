@@ -69,10 +69,11 @@ export function crearRepositorioDeCorreosSinPedido(
         .select("r.id")
         .where("r.empresa_id", "=", empresa)
         .where("r.recibida_en", ">=", desde)
-        .where(({ not, exists, selectFrom }) =>
-          not(
-            exists(
-              selectFrom("revision_de_adjuntos as v")
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("revision_de_adjuntos as v")
                 .select("v.cantidad")
                 .where("v.empresa_id", "=", empresa)
                 .whereRef("v.correo_id", "=", "r.id"),
