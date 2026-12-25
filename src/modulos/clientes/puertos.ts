@@ -21,6 +21,7 @@ import {
 } from "./dominio/documento";
 import type { NaturalezaDeParte } from "./dominio/estados";
 import type { RolDeParte } from "./dominio/roles";
+import type { CambioDeContacto } from "./persistencia/cambios-de-contacto";
 import { esUuid } from "./persistencia/filas";
 import { TOPE_DE_CANDIDATOS_DE_BUSQUEDA } from "./persistencia/repositorios-de-partes";
 
@@ -46,11 +47,11 @@ export type ParteParaOperacion = Readonly<{
 export type ErrorDeParteParaOperacion =
   "PARTE_NO_ENCONTRADA" | "PARTE_INACTIVA" | "PARTE_SIN_ROL" | "PARTE_ANONIMIZADA";
 
-/** El teléfono y el correo de la ficha, y si cada uno se cambió desde la fecha pedida. */
+/** El teléfono y el correo de la ficha, y qué pasó con cada uno desde la fecha pedida. */
 export type ContactosDeParte = Readonly<{
   email: string | null;
   telefono: string | null;
-  cambiados: Readonly<{ email: boolean; telefono: boolean }>;
+  cambios: Readonly<{ email: CambioDeContacto; telefono: CambioDeContacto }>;
 }>;
 
 /** Un proveedor de la empresa para armar una lista: su id y el nombre para mostrar (`null` si no tiene). */
@@ -119,7 +120,7 @@ export function crearDirectorioDePartes(): DirectorioDePartes {
       return {
         email: parte.email,
         telefono: parte.telefono,
-        cambiados: await tx.partes.contactoCambiadoDesde(empresa, parte.id, cambiadosDesde),
+        cambios: await tx.partes.contactosCambiadosDesde(empresa, parte.id, cambiadosDesde),
       };
     },
     async parteParaOperacion(tx, empresa, parteId, exigirRol) {

@@ -315,10 +315,6 @@ export const FICHA_DE_PROVEEDOR_DE_COMPRAS = {
       usos: [`${USO}textos-de-cuentas.ts`],
       fuente: DE_LA_CUENTA,
     },
-    "compras.cuentas.contacto_reciente": {
-      usos: [`${USO}textos-de-cuentas.ts`],
-      fuente: DE_LA_CUENTA,
-    },
     "compras.cuentas.cuit_distinto": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
     "compras.cuentas.ultimo_pago": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
     "compras.cuentas.sin_chequear": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
@@ -338,6 +334,47 @@ export const FICHA_DE_PROVEEDOR_DE_COMPRAS = {
       fuente: DE_LA_CUENTA,
     },
     "catalogo.accion.guardar": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.contacto_bloqueado": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.contacto_bloqueado_sin_anterior": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.como_se_hablo": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.como_telefono": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.como_whatsapp": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.como_en_persona": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.como_otro": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.nombre_de_quien_atendio": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.fecha_en_que_se_hablo": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.origen_del_contacto": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.origen_factura": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.origen_web": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.origen_en_persona": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.problema_anterior": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeProveedorDeCompras;

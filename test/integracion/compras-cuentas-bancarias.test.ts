@@ -116,6 +116,10 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
       cuentaId,
       medio: "EMAIL",
       contacto,
+      como: "TELEFONO",
+      atendio: "Marta",
+      habladoEl: "2026-10-01",
+      origenDelContacto: "FACTURA",
     });
 
   it("C2: confirmar dos veces (también a la vez) deja una confirmación y una auditoría", async () => {
@@ -128,6 +132,58 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(dos.filter((r) => valorDe(r).yaExistia)).toHaveLength(1);
     expect(await contar(m, "confirmacion_de_cuenta")).toBe(1);
     expect(await c.auditoria(m.e.empresa, "CUENTA_BANCARIA_CONFIRMADA")).toHaveLength(1);
+  });
+
+  it("un contacto cambiado hace poco BLOQUEA a quien lo cambió; vale el anterior, u otra persona; sin origen no hay primera confirmación", async () => {
+    const m = await armarMundo(c);
+    await conContactos(m);
+    const version = Number(
+      (
+        await c.filas<{ version: number }>("select version from parte where id = $1", [m.proveedor])
+      )[0]?.version,
+    );
+    valorDe(
+      await c.clientes.editarParte(m.e.gerente, {
+        parteId: m.proveedor,
+        versionEsperada: version,
+        cambios: { email: "otro@proveedor.test" },
+      }),
+    );
+    const { cuentaId } = valorDe(await cargar(m, 70, 0));
+    expect(codigoDe(await confirmar(m, cuentaId, "otro@proveedor.test"))).toBe(
+      "CONTACTO_RECIEN_CAMBIADO",
+    );
+    const conDatos = (quien: typeof m.e.gerente, contacto: string, origen = "WEB") =>
+      c.casos.confirmarCuentaBancaria(quien, {
+        proveedorId: m.proveedor,
+        cuentaId,
+        medio: "EMAIL",
+        contacto,
+        como: "WHATSAPP",
+        atendio: "Marta",
+        habladoEl: "2026-10-01",
+        origenDelContacto: origen,
+      });
+    expect(codigoDe(await conDatos(m.e.gerente, "ventas@proveedor.test", ""))).toBe(
+      "CUENTA_INVALIDA",
+    );
+    // Otra persona con el permiso puede con el actual; quien lo cambió, con el anterior.
+    expect(codigoDe(await conDatos(m.e.gerente, "ventas@proveedor.test"))).toBe("ok");
+    expect(await contar(m, "confirmacion_de_cuenta", "contacto_anterior")).toBe(1);
+    const nueva = valorDe(await cargar(m, 71, 1)).cuentaId;
+    expect(
+      codigoDe(
+        await c.casos.confirmarCuentaBancaria(m.e.administrador, {
+          proveedorId: m.proveedor,
+          cuentaId: nueva,
+          medio: "EMAIL",
+          contacto: "otro@proveedor.test",
+          como: "TELEFONO",
+          atendio: "Marta",
+          habladoEl: "2026-10-01",
+        }),
+      ),
+    ).toBe("ok");
   });
 
   /** Un mundo con destinatario y una factura con saldo. */

@@ -80,3 +80,35 @@ export function estadoDeLaCuenta(
 export const puedeSalirEnElMail = (
   c: Readonly<{ confirmacion: unknown; problema: unknown }>,
 ): boolean => c.confirmacion !== null && c.problema === null;
+
+export const COMO_SE_HABLO = ["TELEFONO", "WHATSAPP", "EN_PERSONA", "OTRO"] as const;
+export type ComoSeHablo = (typeof COMO_SE_HABLO)[number];
+export const ORIGENES_DEL_CONTACTO = ["FACTURA", "WEB", "EN_PERSONA"] as const;
+export type OrigenDelContacto = (typeof ORIGENES_DEL_CONTACTO)[number];
+
+/** Un contacto de la ficha y lo que pasó con él en el período en que un cambio lo vuelve dudoso. */
+export type ContactoDeLaFicha = Readonly<{
+  actual: string | null;
+  cambiado: boolean;
+  /** Quiénes lo cambiaron en el período. */
+  por: readonly string[];
+  /** El que había antes del período, si quedó guardado. */
+  anterior: string | null;
+}>;
+
+/**
+ * ¿Se puede confirmar con ese dato? (dueño, 25/12/2026: un contacto cambiado en los últimos 30 días BLOQUEA.) Sin cambios, el actual. Cambiado: el anterior, que ya teníamos; o el actual si quien confirma no es
+ * ninguna de las personas que lo cambiaron. `null`: no sirve.
+ */
+export function contactoParaConfirmar(
+  contacto: ContactoDeLaFicha,
+  elegido: string,
+  quienConfirma: string,
+): Readonly<{ anterior: boolean }> | "BLOQUEADO" | null {
+  if (contacto.cambiado && contacto.anterior !== null && elegido === contacto.anterior) {
+    return { anterior: true };
+  }
+  if (contacto.actual === null || elegido !== contacto.actual) return null;
+  if (contacto.cambiado && contacto.por.includes(quienConfirma)) return "BLOQUEADO";
+  return { anterior: false };
+}

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-253",
+  "fecha": "2026-12-25",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos del bloqueo por contacto cambiado y «De dónde salió el contacto» (factura, web, en persona), que se pide en la primera confirmación del proveedor",
+  "que_cambia": "Ficha del proveedor, al confirmar el CBU",
+  "donde": "textos-de-cuentas-bancarias.ts"
+}

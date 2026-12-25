@@ -2,8 +2,12 @@ import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
+import { fechaCivilHastaHoyDesdeTexto } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import {
+  COMO_SE_HABLO,
+  contactoParaConfirmar,
   DIAS_DE_CONTACTO_RECIEN_CAMBIADO,
+  ORIGENES_DEL_CONTACTO,
   LARGO_MAXIMO_DE_QUIEN_AVISO,
   LARGO_MAXIMO_DEL_PROBLEMA,
   leerDatosDeCuenta,
@@ -127,14 +131,21 @@ export type EntradaDeConfirmarCuenta = Readonly<{
   proveedorId: string;
   cuentaId: string;
   medio: MedioDeContacto;
-  /** El teléfono o el mail que se mostraba: tiene que seguir siendo el de la ficha. */
+  /** El teléfono o el mail que se mostraba: tiene que ser el de la ficha (o el anterior, si se cambió hace poco). */
   contacto: string;
+  como: string;
+  /** Nombre de quien atendió. */
+  atendio: string;
+  /** El día en que se habló, `AAAA-MM-DD`; no puede ser futuro. */
+  habladoEl: string;
+  /** De dónde salió el contacto: obligatorio en la primera confirmación del proveedor. */
+  origenDelContacto?: string | undefined;
 }>;
 export type SalidaDeConfirmarCuenta = Readonly<{ yaExistia: boolean }>;
 
 /**
- * CONFIRMAR la cuenta vigente con un contacto de la ficha (nunca respondiendo el mail que pidió el cambio: el contacto sale de la ficha y el servidor lo exige). La puede confirmar quien la cargó (SUPUESTO (DEC-COM-251);
- * queda quién cargó y quién confirmó). Que el contacto se haya cambiado hace poco se avisa y queda en la auditoría; no traba.
+ * CONFIRMAR la cuenta vigente: con quién se habló, cómo y cuándo, por un contacto de la ficha que ya teníamos (nunca respondiendo el mail que pidió el cambio). Un contacto cambiado en los últimos 30 días BLOQUEA
+ * salvo por el anterior o por otra persona que no lo haya cambiado (ver `contactoParaConfirmar`). La puede confirmar quien la cargó.
  */
 export function armarConfirmarCuentaBancaria(dependencias: DependenciasDeCompras) {
   return async function confirmarCuentaBancaria(
@@ -146,6 +157,11 @@ export function armarConfirmarCuentaBancaria(dependencias: DependenciasDeCompras
     const persona = contexto.personaId;
     if (!esUuid(entrada.proveedorId)) return err("PROVEEDOR_NO_ENCONTRADO");
     if (entrada.medio !== "EMAIL" && entrada.medio !== "TELEFONO") return err("CONTACTO_INVALIDO");
+    const como = COMO_SE_HABLO.find((c) => c === entrada.como);
+    const atendio = textoObligatorio(entrada.atendio, LARGO_MAXIMO_DE_QUIEN_AVISO);
+    const habladoEl = fechaCivilHastaHoyDesdeTexto(entrada.habladoEl, contexto.ahora);
+    const origen = ORIGENES_DEL_CONTACTO.find((o) => o === entrada.origenDelContacto) ?? null;
+    if (como === undefined || atendio === null || !habladoEl.ok) return err("CUENTA_INVALIDA");
     return traducir(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -169,14 +185,31 @@ export function armarConfirmarCuentaBancaria(dependencias: DependenciasDeCompras
             entrada.proveedorId,
             desdeContactoReciente(contexto.ahora),
           );
+          if (contactos === null) return err("CONTACTO_INVALIDO");
           const esEmail = entrada.medio === "EMAIL";
-          const deLaFicha = esEmail ? contactos?.email : contactos?.telefono;
-          if (contactos === null || deLaFicha === null || deLaFicha !== entrada.contacto) {
-            return err("CONTACTO_INVALIDO");
-          }
+          const sirve = contactoParaConfirmar(
+            {
+              actual: esEmail ? contactos.email : contactos.telefono,
+              ...(esEmail ? contactos.cambios.email : contactos.cambios.telefono),
+            },
+            entrada.contacto,
+            persona,
+          );
+          if (sirve === null) return err("CONTACTO_INVALIDO");
+          if (sirve === "BLOQUEADO") return err("CONTACTO_RECIEN_CAMBIADO");
+          const primera = !(await tx.cuentasBancarias.tuvoConfirmacion(
+            empresaId,
+            entrada.proveedorId,
+          ));
+          if (primera && origen === null) return err("CUENTA_INVALIDA");
           await tx.cuentasBancarias.confirmar(empresaId, vigente.id, {
             medio: entrada.medio,
             contacto: entrada.contacto,
+            como,
+            atendio,
+            habladoEl: habladoEl.valor,
+            origenDelContacto: origen,
+            contactoAnterior: sirve.anterior,
             por: persona,
           });
           await tx.auditoria.registrar({
@@ -187,9 +220,9 @@ export function armarConfirmarCuentaBancaria(dependencias: DependenciasDeCompras
             entidadId: vigente.id,
             despues: {
               medio: entrada.medio,
-              contactoRecienCambiado: esEmail
-                ? contactos.cambiados.email
-                : contactos.cambiados.telefono,
+              como,
+              habladoEl: habladoEl.valor,
+              contactoAnterior: sirve.anterior,
             },
           });
           return ok({ yaExistia: false });

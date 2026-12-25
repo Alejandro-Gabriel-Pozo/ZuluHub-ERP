@@ -13,7 +13,15 @@ export type TextosDeCuentas = Readonly<{
   confirmar: string;
   conQuien: string;
   confirmadoCon: string;
-  contactoReciente: string;
+  contactoBloqueado: string;
+  contactoBloqueadoSinAnterior: string;
+  comoSeHablo: string;
+  comos: Readonly<Record<"TELEFONO" | "WHATSAPP" | "EN_PERSONA" | "OTRO", string>>;
+  nombreDeQuienAtendio: string;
+  fechaEnQueSeHablo: string;
+  origenDelContacto: string;
+  origenes: Readonly<Record<"FACTURA" | "WEB" | "EN_PERSONA", string>>;
+  problemaAnterior: string;
   cuitDistinto: string;
   ultimoPago: string;
   sinConfirmar: string;
@@ -42,7 +50,24 @@ export function textosDeCuentas(): TextosDeCuentas {
     confirmar: texto({}, "compras.cuentas.chequear"),
     conQuien: texto({}, "compras.cuentas.con_quien"),
     confirmadoCon: texto({}, "compras.cuentas.chequeado_con"),
-    contactoReciente: texto({}, "compras.cuentas.contacto_reciente"),
+    contactoBloqueado: texto({}, "compras.cuentas.contacto_bloqueado"),
+    contactoBloqueadoSinAnterior: texto({}, "compras.cuentas.contacto_bloqueado_sin_anterior"),
+    comoSeHablo: texto({}, "compras.cuentas.como_se_hablo"),
+    comos: {
+      TELEFONO: texto({}, "compras.cuentas.como_telefono"),
+      WHATSAPP: texto({}, "compras.cuentas.como_whatsapp"),
+      EN_PERSONA: texto({}, "compras.cuentas.como_en_persona"),
+      OTRO: texto({}, "compras.cuentas.como_otro"),
+    },
+    nombreDeQuienAtendio: texto({}, "compras.cuentas.nombre_de_quien_atendio"),
+    fechaEnQueSeHablo: texto({}, "compras.cuentas.fecha_en_que_se_hablo"),
+    origenDelContacto: texto({}, "compras.cuentas.origen_del_contacto"),
+    origenes: {
+      FACTURA: texto({}, "compras.cuentas.origen_factura"),
+      WEB: texto({}, "compras.cuentas.origen_web"),
+      EN_PERSONA: texto({}, "compras.cuentas.origen_en_persona"),
+    },
+    problemaAnterior: texto({}, "compras.cuentas.problema_anterior"),
     cuitDistinto: texto({}, "compras.cuentas.cuit_distinto"),
     ultimoPago: texto({}, "compras.cuentas.ultimo_pago"),
     sinConfirmar: texto({}, "compras.cuentas.sin_chequear"),

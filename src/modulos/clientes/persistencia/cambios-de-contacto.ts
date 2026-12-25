@@ -1,0 +1,52 @@
+import { sql, type Kysely } from "kysely";
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { ClientesDb } from "./esquema";
+import { esUuid } from "./filas";
+
+/** Qué pasó con un contacto desde una fecha: si se editó, quiénes lo editaron y qué valor tenía antes (`null` si no quedó guardado). */
+export type CambioDeContacto = Readonly<{
+  cambiado: boolean;
+  por: readonly string[];
+  anterior: string | null;
+}>;
+
+const SIN_CAMBIO: CambioDeContacto = { cambiado: false, por: [], anterior: null };
+
+/**
+ * QUIÉN y CUÁNDO salen de la auditoría (`PARTE_EDITADA`, que existe desde siempre); el VALOR ANTERIOR, de `contacto_anterior_de_parte` (0281). Si hubo más ediciones que valores guardados (un cambio previo a
+ * 0281) el anterior no se conoce. El alta no cuenta; en una parte creada dentro del período, completar un contacto que no tenía tampoco (un proveedor nuevo no es «contacto cambiado»; dueño, 25/12/2026).
+ */
+export async function contactosCambiadosDesde(
+  db: Kysely<ClientesDb>,
+  empresa: EmpresaId,
+  parteId: string,
+  desde: Date,
+): Promise<Readonly<{ email: CambioDeContacto; telefono: CambioDeContacto }>> {
+  if (!esUuid(parteId)) return { email: SIN_CAMBIO, telefono: SIN_CAMBIO };
+  const ediciones = await sql<{ campo: string; persona: string | null }>`
+    select campo, a.actor_persona_id as persona
+      from auditoria_empresa a, jsonb_array_elements_text(a.despues -> 'campos') as campo
+     where a.empresa_id = ${empresa} and a.entidad = 'parte' and a.entidad_id = ${parteId}
+       and a.accion = 'PARTE_EDITADA' and a.creado_en >= ${desde}
+  `.execute(db);
+  const anteriores = await sql<{ medio: string; valor: string | null; nueva: boolean }>`
+    select c.medio, c.valor_anterior as valor, p.creado_en >= ${desde} as nueva
+      from contacto_anterior_de_parte c
+      join parte p on p.id = c.parte_id and p.empresa_id = c.empresa_id
+     where c.empresa_id = ${empresa} and c.parte_id = ${parteId} and c.cambiado_en >= ${desde}
+     order by c.cambiado_en, c.id
+  `.execute(db);
+  const de = (campo: "email" | "telefono", medio: "EMAIL" | "TELEFONO"): CambioDeContacto => {
+    const hechas = ediciones.rows.filter((f) => f.campo === campo);
+    if (hechas.length === 0) return SIN_CAMBIO;
+    const guardados = anteriores.rows.filter((f) => f.medio === medio);
+    const todosGuardados = guardados.length >= hechas.length;
+    if (todosGuardados && guardados.every((g) => g.nueva && g.valor === null)) return SIN_CAMBIO;
+    return {
+      cambiado: true,
+      por: [...new Set(hechas.flatMap((f) => (f.persona === null ? [] : [f.persona])))],
+      anterior: todosGuardados ? (guardados[0]?.valor ?? null) : null,
+    };
+  };
+  return { email: de("email", "EMAIL"), telefono: de("telefono", "TELEFONO") };
+}

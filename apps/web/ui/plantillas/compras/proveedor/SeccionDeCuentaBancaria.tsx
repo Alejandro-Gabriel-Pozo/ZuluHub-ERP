@@ -6,6 +6,7 @@ import {
   HojaDeCargarCbu,
   HojaDeConfirmarCbu,
   HojaDeProblemaDeCbu,
+  type OpcionDeContactoDeLaFicha,
 } from "./FormulariosDeCuentaBancaria.cliente";
 import type { TextosDeCuentas } from "./textos-de-cuentas";
 
@@ -26,7 +27,10 @@ export type CuentaDeLaSeccion =
         confirmadaCon: string | null;
         avisadoPor: string | null;
         detalleDelProblema: string | null;
-        contactos: readonly Readonly<{ medio: string; contacto: string; reciente: boolean }>[];
+        contactos: readonly OpcionDeContactoDeLaFicha[];
+        primeraConfirmacion: boolean;
+        problemaAnterior: string | null;
+        hoy: string;
         ultimoPago: string | null;
       }>;
       acciones: Readonly<{
@@ -64,6 +68,7 @@ export function SeccionDeCuentaBancaria({
       </p>
     );
   const estado = cuenta.tipo === "COMPLETA" ? cuenta.datos.estado : cuenta.estado;
+  const problemaAnterior = cuenta.tipo === "COMPLETA" ? fecha(cuenta.datos.problemaAnterior) : null;
   const ultimoPago = cuenta.tipo === "COMPLETA" ? fecha(cuenta.datos.ultimoPago) : null;
   return (
     <section className={estilos["tarjeta"]}>
@@ -76,6 +81,11 @@ export function SeccionDeCuentaBancaria({
           {renglon(textos.banco, cuenta.datos.banco)}
           {renglon(textos.cbu, cuenta.datos.cbu)}
           {renglon(textos.alias, cuenta.datos.alias)}
+          {problemaAnterior === null ? null : (
+            <p className={estilos["renglon"]} role="status">
+              {textos.problemaAnterior.replace("{fecha}", problemaAnterior)}
+            </p>
+          )}
           {cuenta.datos.cuitNoCoincide ? (
             <p className={estilos["renglon"]} role="status">
               {textos.cuitDistinto}
@@ -102,6 +112,8 @@ export function SeccionDeCuentaBancaria({
               accion={cuenta.acciones.confirmar}
               textos={textos}
               contactos={cuenta.datos.contactos}
+              pideOrigen={cuenta.datos.primeraConfirmacion}
+              hoy={cuenta.datos.hoy}
             />
           )}
           {cuenta.acciones.marcar === null ? null : (

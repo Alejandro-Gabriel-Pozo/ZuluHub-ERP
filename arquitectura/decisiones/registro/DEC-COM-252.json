@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-252",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Un contacto cambiado en los últimos 30 días bloquea la confirmación del CBU: se confirma por el anterior u otra persona. Se anota cómo, con quién y cuándo se habló. CBU repetido con problema: avisa",
+  "que_cambia": "Ficha del proveedor, sección CBU",
+  "donde": "cuenta-bancaria.ts; cuentas-bancarias.ts"
+}

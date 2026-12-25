@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
+import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { crearDirectorioDePartes } from "../../clientes/publico";
 import { estadoDeLaCuenta, type EstadoDeLaCuenta } from "../dominio/cuenta-bancaria";
 import { esUuid } from "../dominio/identificadores";
@@ -29,14 +30,50 @@ export type CuentaBancariaDelProveedor = Readonly<{
   cuenta: CuentaGuardada | null;
   /** El CUIT del titular difiere del de la ficha del proveedor. Avisa; no traba. */
   cuitNoCoincide: boolean;
-  /** Con qué se puede confirmar: los contactos de la ficha; `reciente` marca el editado hace poco. */
-  contactos: readonly Readonly<{
-    medio: "EMAIL" | "TELEFONO";
-    contacto: string;
-    reciente: boolean;
-  }>[];
+  /** Con qué se puede confirmar. `anterior`: el que había antes de un cambio reciente. `bloqueo`: por qué quien mira no puede usar ese. */
+  contactos: readonly OpcionDeContacto[];
+  /** Todavía no tuvo ninguna confirmación: se pide de dónde salió el contacto. */
+  primeraConfirmacion: boolean;
+  /** El día (hora de Argentina) en que ese mismo número ya tuvo un problema antes de esta versión, o `null`. */
+  problemaAnterior: string | null;
   ultimoPago: string | null;
 }>;
+
+export type OpcionDeContacto = Readonly<{
+  medio: "EMAIL" | "TELEFONO";
+  contacto: string;
+  anterior: boolean;
+  bloqueo: "CON_ANTERIOR" | "SIN_ANTERIOR" | null;
+}>;
+
+/** Las opciones de un medio: el actual (bloqueado si quien mira lo cambió hace poco) y el anterior, si quedó guardado. */
+function opcionesDe(
+  medio: "EMAIL" | "TELEFONO",
+  actual: string | null,
+  cambio: Readonly<{ cambiado: boolean; por: readonly string[]; anterior: string | null }>,
+  quienMira: string | null,
+): readonly OpcionDeContacto[] {
+  const bloqueado = cambio.cambiado && quienMira !== null && cambio.por.includes(quienMira);
+  return [
+    ...(actual === null
+      ? []
+      : [
+          {
+            medio,
+            contacto: actual,
+            anterior: false,
+            bloqueo: !bloqueado
+              ? null
+              : cambio.anterior === null
+                ? ("SIN_ANTERIOR" as const)
+                : ("CON_ANTERIOR" as const),
+          },
+        ]),
+    ...(cambio.cambiado && cambio.anterior !== null && cambio.anterior !== actual
+      ? [{ medio, contacto: cambio.anterior, anterior: true, bloqueo: null }]
+      : []),
+  ];
+}
 
 /** La cuenta con sus números, para quien tiene el permiso de la cuenta y alcance sobre todas las sucursales. */
 export async function cuentaBancariaDentro(
@@ -70,28 +107,39 @@ export async function cuentaBancariaDentro(
       cuenta,
       cuitNoCoincide:
         cuenta !== null && cuitDeLaFicha !== null && cuitDeLaFicha !== cuenta.cuitDelTitular,
-      contactos: [
-        ...(contactos?.email == null
+      contactos:
+        contactos === null
           ? []
           : [
-              {
-                medio: "EMAIL" as const,
-                contacto: contactos.email,
-                reciente: contactos.cambiados.email,
-              },
-            ]),
-        ...(contactos?.telefono == null
-          ? []
-          : [
-              {
-                medio: "TELEFONO" as const,
-                contacto: contactos.telefono,
-                reciente: contactos.cambiados.telefono,
-              },
-            ]),
-      ],
+              ...opcionesDe("EMAIL", contactos.email, contactos.cambios.email, contexto.personaId),
+              ...opcionesDe(
+                "TELEFONO",
+                contactos.telefono,
+                contactos.cambios.telefono,
+                contexto.personaId,
+              ),
+            ],
+      primeraConfirmacion: !(await tx.cuentasBancarias.tuvoConfirmacion(empresaId, proveedorId)),
+      problemaAnterior: await diaDelProblemaAnterior(tx, empresaId, cuenta),
       ultimoPago:
         cuenta === null ? null : await tx.cuentasBancarias.ultimoPagoCon(empresaId, cuenta.id),
     });
   });
+}
+
+/** Solo se avisa sobre una versión SIN problema propio cuyo número ya falló antes: el problema de la vigente ya se dice aparte. */
+async function diaDelProblemaAnterior(
+  tx: TxDeConsultasDeCompras,
+  empresaId: ContextoOperativo["empresaId"],
+  cuenta: CuentaGuardada | null,
+): Promise<string | null> {
+  if (cuenta === null || cuenta.problema !== null) return null;
+  const cuando = await tx.cuentasBancarias.problemaAnteriorDe(
+    empresaId,
+    cuenta.proveedorId,
+    cuenta.cbu,
+  );
+  if (cuando === null) return null;
+  const dia = hoyEnArgentina(cuando);
+  return dia.ok ? dia.valor : null;
 }

@@ -40,6 +40,11 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
         <Pila separacion={3}>
           <Texto>{proveedorNombre ?? "—"}</Texto>
           {aviso === null ? null : <Texto>{texto({}, aviso)}</Texto>}
+          {aviso === null ? null : (
+            <EnlaceDeAccion href={rutaDeLaFichaDelProveedor(id)} variante="secundaria">
+              {texto({}, "compras.cuentas.confirmar_ahora")}
+            </EnlaceDeAccion>
+          )}
           {!hayDestinatario ? (
             (await puedeElegirElDestinatario(contexto)) ? (
               <EnlaceDeAccion href={RUTA_DEL_DESTINATARIO_DE_PEDIDOS}>
@@ -53,7 +58,11 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
               accion={pedirPagoAccion.bind(null, id, nuevaClaveDeCuenta())}
               facturas={facturasParaElegir(facturas)}
               rutaDeVuelta={rutaDeLaFichaDelProveedor(id)}
-              textos={textos}
+              textos={
+                aviso === null
+                  ? textos
+                  : { ...textos, guardar: texto({}, "compras.cuentas.enviar_con_pendiente") }
+              }
             />
           )}
         </Pila>,

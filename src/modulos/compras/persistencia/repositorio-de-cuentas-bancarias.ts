@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
-import type { DatosDeCuenta } from "../dominio/cuenta-bancaria";
+import type { ComoSeHablo, DatosDeCuenta, OrigenDelContacto } from "../dominio/cuenta-bancaria";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
@@ -18,6 +18,7 @@ export type CuentaGuardada = DatosDeCuenta &
     confirmacion: Readonly<{
       medio: MedioDeContacto;
       contacto: string;
+      atendio: string | null;
       por: string;
       en: Date;
     }> | null;
@@ -45,8 +46,21 @@ export interface RepositorioDeCuentasBancarias {
   confirmar(
     empresa: EmpresaId,
     cuentaId: string,
-    datos: Readonly<{ medio: MedioDeContacto; contacto: string; por: PersonaId }>,
+    datos: Readonly<{
+      medio: MedioDeContacto;
+      contacto: string;
+      como: ComoSeHablo;
+      atendio: string;
+      habladoEl: string;
+      origenDelContacto: OrigenDelContacto | null;
+      contactoAnterior: boolean;
+      por: PersonaId;
+    }>,
   ): Promise<void>;
+  /** ¿El proveedor tuvo alguna vez una cuenta confirmada? */
+  tuvoConfirmacion(empresa: EmpresaId, proveedorId: string): Promise<boolean>;
+  /** Cuándo se marcó con problema ese mismo número de ese proveedor (la última vez), o `null`. */
+  problemaAnteriorDe(empresa: EmpresaId, proveedorId: string, cbu: string): Promise<Date | null>;
   marcarProblema(
     empresa: EmpresaId,
     cuentaId: string,
@@ -82,6 +96,7 @@ export function crearRepositorioDeCuentasBancarias(
         "c.cargado_en as cargado_en",
         "f.medio as medio",
         "f.contacto as contacto",
+        "f.atendio as atendio",
         "f.confirmado_por as confirmado_por",
         "f.confirmado_en as confirmado_en",
         "p.avisado_por as avisado_por",
@@ -108,7 +123,13 @@ export function crearRepositorioDeCuentasBancarias(
       f.confirmado_por === null ||
       f.confirmado_en === null
         ? null
-        : { medio: f.medio, contacto: f.contacto, por: f.confirmado_por, en: f.confirmado_en },
+        : {
+            medio: f.medio,
+            contacto: f.contacto,
+            atendio: f.atendio,
+            por: f.confirmado_por,
+            en: f.confirmado_en,
+          },
     problema:
       f.avisado_por === null ||
       f.detalle === null ||
@@ -179,9 +200,44 @@ export function crearRepositorioDeCuentasBancarias(
           cuenta_id: cuentaId,
           medio: datos.medio,
           contacto: datos.contacto,
+          como: datos.como,
+          atendio: datos.atendio,
+          hablado_el: datos.habladoEl,
+          origen_del_contacto: datos.origenDelContacto,
+          contacto_anterior: datos.contactoAnterior,
           confirmado_por: datos.por,
         })
         .execute();
+    },
+    async tuvoConfirmacion(empresa, proveedorId) {
+      if (!esUuid(proveedorId)) return false;
+      const fila = await db
+        .selectFrom("confirmacion_de_cuenta as f")
+        .innerJoin("cuenta_bancaria_del_proveedor as c", (unir) =>
+          unir.onRef("c.id", "=", "f.cuenta_id").onRef("c.empresa_id", "=", "f.empresa_id"),
+        )
+        .select("c.id as id")
+        .where("f.empresa_id", "=", empresa)
+        .where("c.proveedor_id", "=", proveedorId)
+        .limit(1)
+        .executeTakeFirst();
+      return fila !== undefined;
+    },
+    async problemaAnteriorDe(empresa, proveedorId, cbu) {
+      if (!esUuid(proveedorId)) return null;
+      const fila = await db
+        .selectFrom("problema_de_cuenta as p")
+        .innerJoin("cuenta_bancaria_del_proveedor as c", (unir) =>
+          unir.onRef("c.id", "=", "p.cuenta_id").onRef("c.empresa_id", "=", "p.empresa_id"),
+        )
+        .select("p.registrado_en as en")
+        .where("p.empresa_id", "=", empresa)
+        .where("c.proveedor_id", "=", proveedorId)
+        .where("c.cbu", "=", cbu)
+        .orderBy("p.registrado_en", "desc")
+        .limit(1)
+        .executeTakeFirst();
+      return fila?.en ?? null;
     },
     async marcarProblema(empresa, cuentaId, datos) {
       await db

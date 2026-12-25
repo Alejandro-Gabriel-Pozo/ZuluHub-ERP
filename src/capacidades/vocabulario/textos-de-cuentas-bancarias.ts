@@ -25,6 +25,17 @@ const USO_AL_CARGAR = [
     nombre: "cargarElAvisoDeCbu",
   },
 ] as const;
+/** La pantalla de «pedir el pago» de un proveedor. */
+const USO_AL_PEDIR = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/app/s/app/(operacion)/compras/proveedores/[id]/pedir-pago/page.tsx",
+    nombre: "PaginaDePedirElPago",
+  },
+] as const;
+/** Lo que el dueño respondió el 25/12 a las 16:21 (DEC-COM-252) y lo que el orquestador propuso y espera su OK (DEC-COM-253). */
+const DUENO_2 = { decision: "DEC-COM-252" } as const;
+const PADRE_2 = { decision: "DEC-COM-253" } as const;
 const DUENO = { decision: "DEC-COM-250" } as const;
 const PADRE = { decision: "DEC-COM-251" } as const;
 
@@ -85,11 +96,6 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     usos: USO,
     fuente: DUENO,
   },
-  "compras.cuentas.contacto_reciente": {
-    porDefecto: "Este contacto se cambió hace poco. Usá uno que ya teníamos.",
-    usos: USO,
-    fuente: DUENO,
-  },
   "compras.cuentas.cuit_distinto": {
     porDefecto: "El CUIT del titular no coincide con el del proveedor. Confirmalo antes de pagar.",
     largoMaximo: 90,
@@ -143,10 +149,11 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     fuente: DUENO,
   },
   "compras.cuentas.con_problema_bloquea": {
-    porDefecto: "Este CBU tiene un problema. Cargá y confirmá el nuevo antes de pedir el pago.",
+    porDefecto:
+      "Este CBU tiene un problema. Cargá el número de nuevo y confirmalo para que salga en el mail.",
     largoMaximo: 87,
     usos: USO_DE_PEDIDOS,
-    fuente: DUENO,
+    fuente: DUENO_2,
   },
   "compras.cuentas.para_resolver": {
     porDefecto: "Para resolver",
@@ -163,5 +170,90 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     porDefecto: "Reenviar",
     usos: USO_DE_PEDIDOS,
     fuente: PADRE,
+  },
+  "compras.cuentas.como_se_hablo": {
+    porDefecto: "Cómo se habló",
+    usos: USO,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.como_telefono": {
+    porDefecto: "Teléfono",
+    usos: USO,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.como_whatsapp": {
+    porDefecto: "WhatsApp",
+    usos: USO,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.como_en_persona": {
+    porDefecto: "En persona",
+    usos: USO,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.como_otro": {
+    porDefecto: "Otro",
+    usos: USO,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.nombre_de_quien_atendio": {
+    porDefecto: "Nombre de quien atendió",
+    usos: USO,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.fecha_en_que_se_hablo": {
+    porDefecto: "Fecha en que se habló",
+    usos: USO,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.contacto_bloqueado": {
+    porDefecto:
+      "El contacto se cambió hace menos de 30 días. Confirmá con el anterior o pedile a otra persona que confirme.",
+    largoMaximo: 117,
+    usos: USO,
+    fuente: PADRE_2,
+  },
+  "compras.cuentas.contacto_bloqueado_sin_anterior": {
+    porDefecto:
+      "El contacto se cambió hace menos de 30 días y no queda guardado el anterior. Pedile a otra persona que confirme.",
+    largoMaximo: 122,
+    usos: USO,
+    fuente: PADRE_2,
+  },
+  "compras.cuentas.origen_del_contacto": {
+    porDefecto: "De dónde salió el contacto",
+    usos: USO,
+    fuente: PADRE_2,
+  },
+  "compras.cuentas.origen_factura": {
+    porDefecto: "Factura",
+    usos: USO,
+    fuente: PADRE_2,
+  },
+  "compras.cuentas.origen_web": {
+    porDefecto: "Web",
+    usos: USO,
+    fuente: PADRE_2,
+  },
+  "compras.cuentas.origen_en_persona": {
+    porDefecto: "En persona",
+    usos: USO,
+    fuente: PADRE_2,
+  },
+  "compras.cuentas.problema_anterior": {
+    porDefecto: "Este CBU ya tuvo un problema el {fecha}.",
+    marcadores: ["fecha"],
+    usos: USO,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.confirmar_ahora": {
+    porDefecto: "Confirmar ahora",
+    usos: USO_AL_PEDIR,
+    fuente: DUENO_2,
+  },
+  "compras.cuentas.enviar_con_pendiente": {
+    porDefecto: "Enviar con CBU pendiente",
+    usos: USO_AL_PEDIR,
+    fuente: DUENO_2,
   },
 } as const;

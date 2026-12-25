@@ -54,6 +54,14 @@ CREATE TABLE confirmacion_de_cuenta (
   cuenta_id      uuid NOT NULL,
   medio          text NOT NULL CONSTRAINT confirmacion_medio_ck CHECK (medio IN ('TELEFONO', 'EMAIL')),
   contacto       text NOT NULL CONSTRAINT confirmacion_contacto_ck CHECK (char_length(contacto) BETWEEN 1 AND 254 AND contacto ~ '^[ -~]+$'),
+  -- La charla (dueño, 25/12/2026): cómo se habló, con quién y qué día. `medio` y `contacto` son el dato de la ficha por el que se hizo.
+  como           text NOT NULL CONSTRAINT confirmacion_como_ck CHECK (como IN ('TELEFONO', 'WHATSAPP', 'EN_PERSONA', 'OTRO')),
+  atendio        text NOT NULL CONSTRAINT confirmacion_atendio_ck CHECK (texto_de_catalogo_valido(atendio, 80)),
+  hablado_el     date NOT NULL,
+  -- De dónde salió el contacto, en la primera confirmación de un proveedor.
+  origen_del_contacto text CONSTRAINT confirmacion_origen_ck CHECK (origen_del_contacto IS NULL OR origen_del_contacto IN ('FACTURA', 'WEB', 'EN_PERSONA')),
+  -- Se habló al dato ANTERIOR de la ficha porque el actual se cambió hace poco.
+  contacto_anterior boolean NOT NULL DEFAULT false,
   confirmado_en  timestamptz NOT NULL DEFAULT now(),
   confirmado_por uuid NOT NULL REFERENCES persona (id),
   CONSTRAINT confirmacion_de_cuenta_pkey PRIMARY KEY (empresa_id, cuenta_id),
@@ -70,6 +78,29 @@ CREATE TABLE problema_de_cuenta (
   CONSTRAINT problema_de_cuenta_pkey PRIMARY KEY (empresa_id, cuenta_id),
   CONSTRAINT problema_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_bancaria_del_proveedor (id, empresa_id)
 );
+
+-- El teléfono o el correo que la ficha tenía ANTES de cada cambio (dueño, 25/12/2026: un contacto recién cambiado no sirve para confirmar; el anterior sí). Es dato personal: anonimizar la parte lo vacía
+-- (por eso tiene UPDATE solo sobre el valor y no es de solo inserción).
+CREATE TABLE contacto_anterior_de_parte (
+  id             uuid NOT NULL DEFAULT uuidv7(),
+  empresa_id     uuid NOT NULL REFERENCES empresa (id),
+  parte_id       uuid NOT NULL,
+  medio          text NOT NULL CONSTRAINT contacto_anterior_medio_ck CHECK (medio IN ('TELEFONO', 'EMAIL')),
+  valor_anterior text CONSTRAINT contacto_anterior_valor_ck CHECK (valor_anterior IS NULL OR char_length(valor_anterior) <= 254),
+  cambiado_en    timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT contacto_anterior_de_parte_pkey PRIMARY KEY (id),
+  CONSTRAINT contacto_anterior_parte_fkey FOREIGN KEY (parte_id, empresa_id) REFERENCES parte (id, empresa_id)
+);
+CREATE INDEX contacto_anterior_de_parte_ix ON contacto_anterior_de_parte (empresa_id, parte_id, cambiado_en);
+REVOKE ALL ON contacto_anterior_de_parte FROM PUBLIC;
+GRANT SELECT ON contacto_anterior_de_parte TO pedernal_app;
+GRANT INSERT (id, empresa_id, parte_id, medio, valor_anterior) ON contacto_anterior_de_parte TO pedernal_app;
+GRANT UPDATE (valor_anterior) ON contacto_anterior_de_parte TO pedernal_app;
+ALTER TABLE contacto_anterior_de_parte ENABLE ROW LEVEL SECURITY;
+ALTER TABLE contacto_anterior_de_parte FORCE ROW LEVEL SECURITY;
+CREATE POLICY contacto_anterior_leer ON contacto_anterior_de_parte FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
+CREATE POLICY contacto_anterior_alta ON contacto_anterior_de_parte FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+CREATE POLICY contacto_anterior_vaciar ON contacto_anterior_de_parte FOR UPDATE TO pedernal_app USING (empresa_id = (SELECT app_empresa_id())) WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND valor_anterior IS NULL);
 
 -- 2. Qué cuenta salió en cada envío y con cuál se pagó.
 CREATE TABLE pedido_cuenta (
@@ -215,7 +246,7 @@ CREATE TRIGGER reenvio_de_pedido_sin_truncate BEFORE TRUNCATE ON reenvio_de_pedi
 REVOKE ALL ON cuenta_bancaria_del_proveedor, confirmacion_de_cuenta, problema_de_cuenta, pedido_cuenta, pago_cuenta, rebote_de_pedido, reenvio_de_pedido FROM PUBLIC;
 GRANT SELECT ON cuenta_bancaria_del_proveedor, confirmacion_de_cuenta, problema_de_cuenta, pedido_cuenta, pago_cuenta, rebote_de_pedido, reenvio_de_pedido TO pedernal_app;
 GRANT INSERT (id, empresa_id, proveedor_id, moneda, version, titular, cuit_titular, banco, cbu, alias, cargado_por) ON cuenta_bancaria_del_proveedor TO pedernal_app;
-GRANT INSERT (empresa_id, cuenta_id, medio, contacto, confirmado_por) ON confirmacion_de_cuenta TO pedernal_app;
+GRANT INSERT (empresa_id, cuenta_id, medio, contacto, como, atendio, hablado_el, origen_del_contacto, contacto_anterior, confirmado_por) ON confirmacion_de_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, cuenta_id, avisado_por, detalle, registrado_por) ON problema_de_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, pedido_id, numero_de_envio, cuenta_id) ON pedido_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, pago_id, cuenta_id) ON pago_cuenta TO pedernal_app;
@@ -238,11 +269,11 @@ ALTER TABLE rebote_de_pedido FORCE ROW LEVEL SECURITY;
 ALTER TABLE reenvio_de_pedido ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reenvio_de_pedido FORCE ROW LEVEL SECURITY;
 CREATE POLICY cuenta_leer ON cuenta_bancaria_del_proveedor FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
-CREATE POLICY cuenta_alta ON cuenta_bancaria_del_proveedor FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+CREATE POLICY cuenta_alta ON cuenta_bancaria_del_proveedor FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND cargado_por = (SELECT app_persona_id()) AND empresa_operable(empresa_id));
 CREATE POLICY confirmacion_leer ON confirmacion_de_cuenta FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
-CREATE POLICY confirmacion_alta ON confirmacion_de_cuenta FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+CREATE POLICY confirmacion_alta ON confirmacion_de_cuenta FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND confirmado_por = (SELECT app_persona_id()) AND empresa_operable(empresa_id));
 CREATE POLICY problema_leer ON problema_de_cuenta FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
-CREATE POLICY problema_alta ON problema_de_cuenta FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+CREATE POLICY problema_alta ON problema_de_cuenta FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND registrado_por = (SELECT app_persona_id()) AND empresa_operable(empresa_id));
 CREATE POLICY pedido_cuenta_leer ON pedido_cuenta FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
 CREATE POLICY pedido_cuenta_alta ON pedido_cuenta FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 CREATE POLICY pago_cuenta_leer ON pago_cuenta FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
@@ -250,7 +281,7 @@ CREATE POLICY pago_cuenta_alta ON pago_cuenta FOR INSERT TO pedernal_app WITH CH
 CREATE POLICY rebote_leer ON rebote_de_pedido FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
 CREATE POLICY rebote_alta ON rebote_de_pedido FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 CREATE POLICY reenvio_leer ON reenvio_de_pedido FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
-CREATE POLICY reenvio_alta ON reenvio_de_pedido FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+CREATE POLICY reenvio_alta ON reenvio_de_pedido FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND pedido_por = (SELECT app_persona_id()) AND empresa_operable(empresa_id));
 
 -- La puerta del aviso de rebote (sin contexto de empresa): cuatro columnas, y solo la fila del identificador que la lectura fija en su transacción.
 GRANT SELECT (empresa_id, pedido_id, numero_de_envio, id_del_proveedor) ON envio_de_pedido TO pedernal_publico;

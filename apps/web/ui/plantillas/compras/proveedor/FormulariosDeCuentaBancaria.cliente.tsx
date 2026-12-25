@@ -137,23 +137,44 @@ export function HojaDeCargarCbu({ accion, textos }: Comunes) {
   );
 }
 
-/** «Confirmar CBU»: se elige el contacto de la ficha con el que se habló. */
+export type OpcionDeContactoDeLaFicha = Readonly<{
+  medio: string;
+  contacto: string;
+  bloqueo: "CON_ANTERIOR" | "SIN_ANTERIOR" | null;
+}>;
+
+/** «Confirmar CBU»: por qué contacto de la ficha, cómo se habló, con quién y qué día. Un contacto cambiado hace poco bloquea (el servidor lo vuelve a exigir). */
 export function HojaDeConfirmarCbu({
   accion,
   textos,
   contactos,
+  pideOrigen,
+  hoy,
 }: Comunes &
   Readonly<{
-    contactos: readonly Readonly<{ medio: string; contacto: string; reciente: boolean }>[];
+    contactos: readonly OpcionDeContactoDeLaFicha[];
+    /** En la primera confirmación del proveedor se pide de dónde salió el contacto. */
+    pideOrigen: boolean;
+    hoy: string;
   }>) {
   const [elegido, setElegido] = useState("");
-  const reciente = contactos.some((c) => `${c.medio}:${c.contacto}` === elegido && c.reciente);
+  const [como, setComo] = useState("");
+  const [atendio, setAtendio] = useState("");
+  const [habladoEl, setHabladoEl] = useState(hoy);
+  const [origen, setOrigen] = useState("");
+  const bloqueo = contactos.find((c) => `${c.medio}:${c.contacto}` === elegido)?.bloqueo ?? null;
+  const completo =
+    [elegido, como, atendio.trim(), habladoEl].every((v) => v !== "") &&
+    (!pideOrigen || origen !== "") &&
+    bloqueo === null;
+  const opciones = (textosDe: Readonly<Record<string, string>>) =>
+    Object.entries(textosDe).map(([valor, etiqueta]) => ({ valor, etiqueta }));
   return (
     <Hoja
       titulo={textos.confirmar}
       accion={accion}
       textos={textos}
-      completo={elegido !== ""}
+      completo={completo}
       campos={
         <>
           <Selector
@@ -168,7 +189,50 @@ export function HojaDeConfirmarCbu({
               etiqueta: c.contacto,
             }))}
           />
-          {reciente ? <p role="status">{textos.contactoReciente}</p> : null}
+          {bloqueo === null ? null : (
+            <p role="status">
+              {bloqueo === "CON_ANTERIOR"
+                ? textos.contactoBloqueado
+                : textos.contactoBloqueadoSinAnterior}
+            </p>
+          )}
+          <Selector
+            dato="como-se-hablo-para-confirmar-el-cbu"
+            etiqueta={textos.comoSeHablo}
+            nombre="como"
+            valor={como}
+            alCambiar={setComo}
+            textoDeElegir="—"
+            opciones={opciones(textos.comos)}
+          />
+          <Campo
+            dato="quien-atendio-al-confirmar-el-cbu"
+            etiqueta={textos.nombreDeQuienAtendio}
+            nombre="atendio"
+            valor={atendio}
+            alCambiar={setAtendio}
+            autoComplete="off"
+          />
+          <Campo
+            dato="fecha-en-que-se-hablo-del-cbu"
+            etiqueta={textos.fechaEnQueSeHablo}
+            nombre="habladoEl"
+            tipo="date"
+            maximo={hoy}
+            valor={habladoEl}
+            alCambiar={setHabladoEl}
+          />
+          {pideOrigen ? (
+            <Selector
+              dato="de-donde-salio-el-contacto-del-proveedor"
+              etiqueta={textos.origenDelContacto}
+              nombre="origenDelContacto"
+              valor={origen}
+              alCambiar={setOrigen}
+              textoDeElegir="—"
+              opciones={opciones(textos.origenes)}
+            />
+          ) : null}
         </>
       }
     />

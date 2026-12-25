@@ -20,7 +20,7 @@ const DEL_PEDIDO = {
 const DE_LA_CUENTA = (para: string) => ({
   para,
   fuente:
-    "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174 (delegación de textos y pantallas); plan de etapa 1 de Pagos: DEC-COM-250 y DEC-COM-251; quién: gerente y administrador (`cuentas_bancarias.gestionar`)",
+    "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174 (delegación de textos y pantallas); plan de etapa 1 de Pagos: DEC-COM-250, DEC-COM-251 y DEC-COM-252; quién: gerente y administrador (`cuentas_bancarias.gestionar`)",
 });
 const DE_LA_FICHA_DEL_PROVEEDOR = {
   consumidores: [
@@ -110,6 +110,28 @@ export const DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO = {
   "que-dijo-sobre-el-cbu": {
     ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
     propositos: [DE_LA_CUENTA("Qué dijo quien avisó del problema del CBU.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "como-se-hablo-para-confirmar-el-cbu": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Cómo se habló con el proveedor al confirmar su CBU.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "quien-atendio-al-confirmar-el-cbu": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Nombre de quien atendió al confirmar el CBU.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "fecha-en-que-se-hablo-del-cbu": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Día en que se habló para confirmar el CBU.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "de-donde-salio-el-contacto-del-proveedor": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [
+      DE_LA_CUENTA("De dónde salió el contacto, en la primera confirmación del proveedor."),
+    ],
     ...DE_LA_FICHA_DEL_PROVEEDOR,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

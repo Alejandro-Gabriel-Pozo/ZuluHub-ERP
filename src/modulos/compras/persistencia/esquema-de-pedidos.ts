@@ -83,6 +83,11 @@ export type EsquemaDePedidos = {
     cuenta_id: SoloAlInsertar<string>;
     medio: SoloAlInsertar<"TELEFONO" | "EMAIL">;
     contacto: SoloAlInsertar<string>;
+    como: SoloAlInsertar<"TELEFONO" | "WHATSAPP" | "EN_PERSONA" | "OTRO">;
+    atendio: SoloAlInsertar<string>;
+    hablado_el: SoloAlInsertar<string>;
+    origen_del_contacto: SoloAlInsertar<"FACTURA" | "WEB" | "EN_PERSONA" | null>;
+    contacto_anterior: SoloAlInsertar<boolean>;
     confirmado_en: DeLaBase<Date>;
     confirmado_por: SoloAlInsertar<string>;
   };

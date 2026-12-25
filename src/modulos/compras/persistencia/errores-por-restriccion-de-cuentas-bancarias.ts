@@ -38,4 +38,7 @@ export const ERRORES_DE_CUENTAS_BANCARIAS_POR_RESTRICCION: Readonly<Record<strin
   envio_de_pedido_enviado_por_numero_uk: "NO_TRADUCIDA",
   cuenta_bancaria_del_proveedor_cargado_por_fkey: "NO_TRADUCIDA",
   cuenta_bancaria_del_proveedor_empresa_id_fkey: "NO_TRADUCIDA",
+  confirmacion_como_ck: "NO_TRADUCIDA",
+  confirmacion_atendio_ck: "NO_TRADUCIDA",
+  confirmacion_origen_ck: "NO_TRADUCIDA",
 };

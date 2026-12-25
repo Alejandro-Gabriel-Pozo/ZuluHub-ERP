@@ -44,6 +44,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_DATOS_FISCALES_SIN_CARGAR: "compras.error.datos_fiscales_sin_cargar",
       COMPRAS_CBU_INVALIDO: "compras.cuentas.cbu_invalido",
       COMPRAS_CBU_CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
+      COMPRAS_CONTACTO_RECIEN_CAMBIADO: "compras.cuentas.contacto_bloqueado",
       COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
     });
     const texto = (c: keyof typeof CLAVES_DE_ERRORES_DE_COMPRAS) =>

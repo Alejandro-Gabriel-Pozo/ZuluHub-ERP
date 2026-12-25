@@ -42,6 +42,7 @@ DROP TABLE public.pedido_cuenta;
 DROP TABLE public.problema_de_cuenta;
 DROP TABLE public.confirmacion_de_cuenta;
 DROP TABLE public.cuenta_bancaria_del_proveedor;
+DROP TABLE public.contacto_anterior_de_parte;
 DROP FUNCTION public.reenvio_de_pedido_validar_alta();
 DROP FUNCTION public.cuenta_bancaria_del_proveedor_validar_persona();
 

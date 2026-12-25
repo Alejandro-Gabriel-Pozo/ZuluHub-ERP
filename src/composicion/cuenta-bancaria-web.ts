@@ -1,7 +1,8 @@
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { EstadoDeLaCuenta } from "../modulos/compras/publico";
+import type { CuentaBancariaDelProveedor, EstadoDeLaCuenta } from "../modulos/compras/publico";
+import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador, leer, texto } from "./entradas-de-facturacion";
@@ -38,15 +39,20 @@ export type CuentaBancariaParaLaFicha = Readonly<{
   confirmadaCon: string | null;
   avisadoPor: string | null;
   detalleDelProblema: string | null;
-  contactos: readonly Readonly<{
-    medio: "EMAIL" | "TELEFONO";
-    contacto: string;
-    reciente: boolean;
-  }>[];
+  contactos: CuentaBancariaDelProveedor["contactos"];
+  primeraConfirmacion: boolean;
+  problemaAnterior: string | null;
+  /** El día de hoy en Argentina: tope de «Fecha en que se habló». */
+  hoy: string;
   ultimoPago: string | null;
 }>;
 
 const forma = z.strictObject({ proveedorId: identificador });
+
+const diaDe = (ahora: Date): string => {
+  const dia = hoyEnArgentina(ahora);
+  return dia.ok ? dia.valor : "";
+};
 
 export function leerLaCuentaBancaria(
   d: DependenciasDeCuentaBancariaWeb,
@@ -72,6 +78,9 @@ export function leerLaCuentaBancaria(
       avisadoPor: c.cuenta?.problema?.avisadoPor ?? null,
       detalleDelProblema: c.cuenta?.problema?.detalle ?? null,
       contactos: c.contactos,
+      primeraConfirmacion: c.primeraConfirmacion,
+      problemaAnterior: c.problemaAnterior,
+      hoy: diaDe(contexto.ahora),
       ultimoPago: c.ultimoPago,
     }),
   );
@@ -134,6 +143,10 @@ const formaDeConfirmar = z.strictObject({
   cuentaId: identificador,
   medio: z.enum(["EMAIL", "TELEFONO"]),
   contacto: texto,
+  como: texto,
+  atendio: texto,
+  habladoEl: texto,
+  origenDelContacto: texto,
 });
 
 export function confirmarLaCuentaBancaria(
