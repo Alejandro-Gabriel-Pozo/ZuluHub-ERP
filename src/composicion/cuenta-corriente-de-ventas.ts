@@ -55,7 +55,12 @@ export function crearCuentaCorrienteDeVentas(
     },
     async cobrarEnTx(tx, contexto, entrada) {
       const r = await cobrarVentaEnTx(comoTxDeCargo(tx), contexto, entrada);
-      return r.ok ? ok(r.valor) : err(codigoDelCargo(r.error));
+      if (r.ok) return ok(r.valor);
+      return err(
+        r.error === "ASIENTO_CON_IMPUTACIONES"
+          ? "VENTA_CON_PAGOS_EN_CUENTA"
+          : codigoDelCargo(r.error),
+      );
     },
     async anularCobranzaEnTx(tx, contexto, entrada) {
       const r = await anularCobranzaDeVentaEnTx(comoTxDeCargo(tx), contexto, entrada);

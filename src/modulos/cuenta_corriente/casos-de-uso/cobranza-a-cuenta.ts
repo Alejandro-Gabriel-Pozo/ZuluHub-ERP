@@ -1,4 +1,5 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
@@ -13,6 +14,7 @@ import {
   type SalidaDeCobrarACuenta,
   type TxDeCobranzaACuenta,
 } from "./cobrar-al-cliente-en-tx";
+import type { AlcanceDeLaDeuda } from "./cargos-para-el-reparto";
 import { prepararCaso, repetirSiOtroGano } from "./comun";
 import { DECLARACIONES_DE_COBRANZA_A_CUENTA } from "./declaraciones-de-cobranza-a-cuenta";
 import type { CajaParaCuentaCorriente } from "./puertos-de-caja";
@@ -41,13 +43,16 @@ export type ErrorAlCobrarACuenta =
  *  6. la auditoría `COBRANZA_A_CUENTA_REGISTRADA`. Todo o nada.
  * El permiso de Caja y los pasos 2 a 6 los hace `cobrarAlClienteEnTx`: acá quedan la acción propia, la empresa, la transacción, el reintento y la traducción de errores.
  */
-export function armarCobrarACuenta<Tx extends TxDeCobranzaACuenta>(
+/** Lo común de cobrar a la deuda: la acción, la empresa, la transacción, el reintento y la traducción de errores. */
+function armarElCobro<Tx extends TxDeCobranzaACuenta>(
   d: DependenciasDeCobranzaACuenta<Tx>,
+  accion: ClaveAccion,
+  alcanceDeLaDeuda: AlcanceDeLaDeuda,
 ) {
-  return async function cobrarACuenta(
+  return async (
     contexto: ContextoOperativo,
     entrada: EntradaDeCobrarACuenta,
-  ): Promise<Resultado<SalidaDeCobrarACuenta, ErrorAlCobrarACuenta>> {
+  ): Promise<Resultado<SalidaDeCobrarACuenta, ErrorAlCobrarACuenta>> => {
     return traducirErroresDelLibro(
       await repetirSiOtroGano(
         () =>
@@ -61,14 +66,17 @@ export function armarCobrarACuenta<Tx extends TxDeCobranzaACuenta>(
                 ErrorAlCobrarAlClienteEnTx | MotivoDeRechazo | EmpresaNoOpera
               >
             > => {
-              const previo = await prepararCaso(
+              const previo = await prepararCaso(tx, contexto, d.reglas, accion);
+              if (!previo.ok) return previo;
+              return cobrarAlClienteEnTx(
+                d,
                 tx,
                 contexto,
-                d.reglas,
-                DECLARACIONES_DE_COBRANZA_A_CUENTA.cobrarACuenta.accion,
+                previo.valor.persona,
+                "A_DEUDA",
+                entrada,
+                alcanceDeLaDeuda,
               );
-              if (!previo.ok) return previo;
-              return cobrarAlClienteEnTx(d, tx, contexto, previo.valor.persona, "A_DEUDA", entrada);
             },
           ),
         UNICAS_DE_LA_COBRANZA,
@@ -76,4 +84,31 @@ export function armarCobrarACuenta<Tx extends TxDeCobranzaACuenta>(
       ERRORES_DEL_LIBRO,
     );
   };
+}
+
+export function armarCobrarACuenta<Tx extends TxDeCobranzaACuenta>(
+  d: DependenciasDeCobranzaACuenta<Tx>,
+) {
+  const cobrar = armarElCobro(
+    d,
+    DECLARACIONES_DE_COBRANZA_A_CUENTA.cobrarACuenta.accion,
+    "TODA_O_NADA",
+  );
+  return async function cobrarACuenta(
+    contexto: ContextoOperativo,
+    { claveDeIdempotencia, clienteId, cajaId, cobros }: EntradaDeCobrarACuenta,
+  ): Promise<Resultado<SalidaDeCobrarACuenta, ErrorAlCobrarACuenta>> {
+    // Campo por campo: «Cobrar a cuenta» no elige deudas (`primero` no pasa).
+    return cobrar(contexto, { claveDeIdempotencia, clienteId, cajaId, cobros });
+  };
+}
+
+/**
+ * Cobrar deuda (DEC-CCL-030): como cobrar a cuenta, con dos diferencias que fija este código y no el pedido: solo cuenta la deuda de las sucursales que ve quien cobra (el resto ni se cobra ni se
+ * toca) y no se cobra más que ese total. Puede marcar qué deudas se saldan primero (`primero`).
+ */
+export function armarCobrarDeuda<Tx extends TxDeCobranzaACuenta>(
+  d: DependenciasDeCobranzaACuenta<Tx>,
+) {
+  return armarElCobro(d, DECLARACIONES_DE_COBRANZA_A_CUENTA.cobrarDeuda.accion, "SOLO_LO_VISIBLE");
 }

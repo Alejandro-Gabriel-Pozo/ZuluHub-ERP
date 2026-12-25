@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-031",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "En «Cobrar deuda» no se cobra más que lo que se debe, y lo controla el servidor al cobrar. El efectivo de más es vuelto; un adelanto lo carga alguien con permiso, por otro camino.",
+  "que_cambia": "Si se permitiera, el excedente quedaría como saldo a favor del cliente, como en «Cobrar a cuenta».",
+  "donde": "Mensaje del dueño del 25/12 13:56, relevado por el Padre: «Sí, con tope, y lo controla el servidor al momento de cobrar»."
+}
