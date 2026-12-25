@@ -20,7 +20,7 @@ $$;
 ALTER TABLE estadia ADD COLUMN permite_consumos boolean NOT NULL DEFAULT true;
 
 ALTER TABLE ticket ADD COLUMN cargado_a_estadia_id uuid;
-ALTER TABLE ticket ADD CONSTRAINT ticket_cargado_a_estadia_fkey
+ALTER TABLE ticket ADD CONSTRAINT ticket_estadia_cargada_fkey
   FOREIGN KEY (cargado_a_estadia_id, empresa_id, sucursal_id) REFERENCES estadia (id, empresa_id, sucursal_id);
 ALTER TABLE ticket ADD CONSTRAINT ticket_habitacion_ck CHECK (
   cargado_a_estadia_id IS NULL

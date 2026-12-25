@@ -273,7 +273,6 @@ export const COLUMNAS_DE_VENTAS = {
     "version",
     "departamento_id", // 0048: la columna se agregó después, va al final
     "servicio_id", // 0119
-    "cargado_a_estadia_id", // 0254
   ],
   ejemplar_grupo: ["empresa_id", "ejemplar_id", "orden", "total", "emisor_id"],
   ejemplar_linea: [
@@ -364,6 +363,7 @@ export const COLUMNAS_DE_VENTAS = {
     // Al final: la columna se agregó con 0107 y el orden es el físico de la tabla.
     "cargado_a_parte_id",
     "servicio_id", // 0119
+    "cargado_a_estadia_id", // 0254
   ],
   ticket_correccion: [
     "id",
