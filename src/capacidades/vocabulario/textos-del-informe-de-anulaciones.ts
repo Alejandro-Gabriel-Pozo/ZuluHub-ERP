@@ -10,8 +10,8 @@ const USOS = [
   },
 ] as const;
 const FUENTE = { decision: "DEC-IDE-015" } as const;
-/** Avisos de error y de «sin sucursal»: los aceptó el orquestador (25/12/2026), no el dueño. */
-const DEL_ORQUESTADOR = { decision: "DEC-PAN-146" } as const;
+/** Avisos de error y de «sin sucursal»: los aprobó el dueño (25/12/2026). */
+const DE_LOS_AVISOS = { decision: "DEC-PAN-146" } as const;
 
 export const TEXTOS_DEL_INFORME_DE_ANULACIONES = {
   "ventas.anulaciones.por_persona": { porDefecto: "Por persona", usos: USOS, fuente: FUENTE },
@@ -26,20 +26,20 @@ export const TEXTOS_DEL_INFORME_DE_ANULACIONES = {
     porDefecto: "El período puede tener hasta 92 días.",
     largoMaximo: 120,
     usos: USOS,
-    fuente: DEL_ORQUESTADOR,
+    fuente: DE_LOS_AVISOS,
   },
   "ventas.anulaciones.demasiadas": {
     porDefecto: "Hay demasiadas anulaciones en este período. Elegí menos días.",
     largoMaximo: 120,
     usos: USOS,
-    fuente: DEL_ORQUESTADOR,
+    fuente: DE_LOS_AVISOS,
   },
   "ventas.anulaciones.sin_sucursal": {
     porDefecto:
       "No tenés ninguna sucursal asignada. Pedile a quien administra tu cuenta que te la asigne.",
     largoMaximo: 160,
     usos: USOS,
-    fuente: DEL_ORQUESTADOR,
+    fuente: DE_LOS_AVISOS,
   },
   "ventas.anulaciones.fecha_y_hora": { porDefecto: "Fecha y hora", usos: USOS, fuente: FUENTE },
   "ventas.anulaciones.mesa_o_ticket": { porDefecto: "Mesa o ticket", usos: USOS, fuente: FUENTE },

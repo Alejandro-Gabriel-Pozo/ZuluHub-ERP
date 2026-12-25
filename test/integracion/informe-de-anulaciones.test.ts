@@ -106,6 +106,7 @@ describe.skipIf(base === null)("informe de anulaciones", () => {
         cantidad: "1",
         motivo: "Se cayó el plato",
         avisoId: nuevoId(),
+        destino: "VOLVIO_O_NO_SE_PREPARO",
       }),
     );
     const sinEnviar = await agregar(a);

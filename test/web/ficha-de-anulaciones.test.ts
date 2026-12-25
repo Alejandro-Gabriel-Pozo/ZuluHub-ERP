@@ -45,8 +45,8 @@ describe("ficha de la pantalla «Anulaciones»", () => {
       "ventas.anulaciones.ticket": "Ticket",
       "ventas.anulaciones.vacio": "No hay anulaciones en este período.",
     } as const;
-    // Los avisos los aceptó el orquestador (DEC-PAN-146); el resto, el dueño (DEC-IDE-015).
-    const delOrquestador = {
+    // Todos los aprobó el dueño: los avisos con DEC-PAN-146 y el resto con DEC-IDE-015.
+    const losAvisos = {
       "ventas.anulaciones.periodo_largo": "El período puede tener hasta 92 días.",
       "ventas.anulaciones.demasiadas":
         "Hay demasiadas anulaciones en este período. Elegí menos días.",
@@ -55,7 +55,7 @@ describe("ficha de la pantalla «Anulaciones»", () => {
     } as const;
     for (const [decision, textos] of [
       ["DEC-IDE-015", aprobados],
-      ["DEC-PAN-146", delOrquestador],
+      ["DEC-PAN-146", losAvisos],
     ] as const) {
       for (const [clave, texto] of Object.entries(textos)) {
         expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
@@ -67,7 +67,7 @@ describe("ficha de la pantalla «Anulaciones»", () => {
     const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       c.startsWith("ventas.anulaciones."),
     );
-    expect(propios.sort()).toEqual(Object.keys({ ...aprobados, ...delOrquestador }).sort());
+    expect(propios.sort()).toEqual(Object.keys({ ...aprobados, ...losAvisos }).sort());
   });
 
   it("es solo lectura y la ve el gerente y el administrador", () => {
