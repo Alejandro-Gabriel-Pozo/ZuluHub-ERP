@@ -18,6 +18,16 @@ export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
       },
     },
   },
+  cobrarDeuda: {
+    accion: "cuenta_corriente.cobrar_a_cuenta",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/cuenta-corriente-cobranza-a-cuenta.test.ts",
+        it: "COBRAR DEUDA, IDEMPOTENCIA: el mismo pedido dos veces (seguidas o a la vez) cobra una; con otras deudas marcadas es otra clave reutilizada",
+      },
+    },
+  },
   anularCobranzaACuenta: {
     accion: "cuenta_corriente.anular_cobranza_a_cuenta",
     repeticion: {

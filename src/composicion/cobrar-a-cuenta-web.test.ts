@@ -31,6 +31,7 @@ const CARGO = {
   vencida: false,
   pendiente: { moneda: "ARS", monto: "1000.00" },
   cliente: { id: CLIENTE, nombre: "Agencia" },
+  tickets: [],
 };
 const TICKET_LEIDO = {
   ticketId: TICKET,
@@ -148,10 +149,12 @@ describe("la hoja de «Cobrar un ticket a cuenta»", () => {
           fechaNegocio: "2026-10-12",
           ejemplarId: EJEMPLAR,
           total: { moneda: "ARS", monto: "1000.00" },
+          conPagos: false,
           venceEl: "2026-12-09",
           vencida: false,
           sucursal: "Centro",
         },
+        tickets: [],
         cajas: [
           {
             cajaId: CAJA,

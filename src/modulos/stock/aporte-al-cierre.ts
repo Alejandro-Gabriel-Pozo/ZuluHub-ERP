@@ -123,6 +123,7 @@ async function protegido<T>(leer: () => Promise<T>): Promise<Resultado<T, ErrorD
 
 export const aporteDeStock: AporteAlCierreDelDia<TxDeAporteDeStock> = {
   modulo: "stock",
+  accionDelDetalle: "stock.ver",
   /** Stock no impide empezar a contar el día. */
   impedimentos() {
     return Promise.resolve(ok([]));

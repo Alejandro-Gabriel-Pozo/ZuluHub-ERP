@@ -221,7 +221,7 @@ async function liberar(
   if (lineas.some((l) => l.estado === "VIGENTE")) return err("MESA_CON_PEDIDO");
   const anulada = await anularCuentaEnTx(tx, contexto, persona, {
     cuentaId: cuenta.id,
-    motivo: MOTIVO_MESA_LIBERADA,
+    motivoDelSistema: MOTIVO_MESA_LIBERADA,
   });
   if (!anulada.ok) return anulada;
   return ok({ yaEstabaLibre: anulada.valor.yaEstabaAnulada });

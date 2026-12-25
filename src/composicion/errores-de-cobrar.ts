@@ -58,6 +58,7 @@ const CODIGO_DE_COBRO_CORREGIBLE = {
   CAJA_EN_CIERRE: "VENTAS_CAJA_EN_CIERRE",
   TICKET_ANULADO: "VENTAS_TICKET_YA_ANULADO",
   TICKET_EN_FACTURA_CARGADA: "VENTAS_TICKET_EN_FACTURA_CARGADA",
+  VENTA_CON_PAGOS_EN_CUENTA: "VENTAS_VENTA_CON_PAGOS_EN_CUENTA",
 } as const satisfies Readonly<Record<string, CodigoDeVentas>>;
 
 function motivoDeCobroCorregible(error: unknown): CodigoDeVentas | null {

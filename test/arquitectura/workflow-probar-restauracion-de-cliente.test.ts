@@ -16,6 +16,11 @@ const ARCHIVO = readFileSync(
   "utf8",
 );
 
+const RESPALDO = readFileSync(
+  join(import.meta.dirname, "../../.github/workflows/respaldar-cliente.yml"),
+  "utf8",
+);
+
 const sinComentarios = (texto: string) =>
   texto
     .split("\n")
@@ -138,6 +143,38 @@ function problemasDe(texto: string): string[] {
     /name: Limpiar el postgres:18 descartable[^\n]*\n\s+if: always\(\)/.test(limpio),
   );
 
+  // El repositorio es público: ni filas, ni huellas, ni el texto de un error en el registro; nada sube sin cifrar.
+  const subidas = [...limpio.matchAll(/^ {10}path: (.*)$/gm)].map((m) => m[1] as string);
+  exigir(
+    "solo-se-suben-archivos-cifrados",
+    subidas.every((r) => r.endsWith(".tar.gpg")) && !/^ {10}path: \|/m.test(limpio),
+  );
+  exigir("sin-diff-de-filas-en-el-registro", !/\bdiff </.test(limpio));
+  const pasos = limpio.split(/\n(?= {6}- )/);
+  exigir(
+    "errores-de-la-base-fuera-del-registro",
+    ["Restaurar en un postgres", "Comprobar que el repositorio lee la copia"].every((n) =>
+      /callar_errores "[a-z ]+"\n/.test(pasos.find((x) => x.includes(n)) ?? ""),
+    ),
+  );
+  const conLaFrase = pasos.filter((x) => x.includes("secrets.PEDERNAL_RESPALDO_FRASE"));
+  exigir(
+    "la-frase-nunca-al-registro",
+    conLaFrase.length > 0 &&
+      conLaFrase.every(
+        (x) =>
+          !/\bset -[a-z]*x|\bprintenv\b|^\s*env\s*($|\|)|echo[^\n]*\$\{?PEDERNAL_RESPALDO_FRASE/m.test(
+            x,
+          ),
+      ),
+  );
+  // El filtro de errores es UNO: el mismo texto que en el respaldo (que es donde se prueba con salidas de ejemplo).
+  const filtro = (yml: string) => /<<'SIN_DATOS'\n([\s\S]*?)\n {10}SIN_DATOS\n/.exec(yml)?.[1];
+  exigir(
+    "mismo-filtro-de-errores-que-el-respaldo",
+    filtro(texto) !== undefined && filtro(texto) === filtro(RESPALDO),
+  );
+
   return problemas;
 }
 
@@ -232,6 +269,28 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
         "name: Limpiar el postgres:18 descartable (corre siempre, haya pasado o no la prueba)\n        if: success()",
       ),
   ],
+  [
+    "solo-se-suben-archivos-cifrados",
+    (t) =>
+      t.replace("path: ${{ runner.temp }}/errores.tar.gpg", "path: ${{ runner.temp }}/errores"),
+  ],
+  [
+    "sin-diff-de-filas-en-el-registro",
+    (t) =>
+      t.replace(
+        "jq -n -r --slurpfile a manifiesto.json",
+        "diff <(jq . manifiesto.json) <(true)\n            jq -n -r --slurpfile a manifiesto.json",
+      ),
+  ],
+  [
+    "errores-de-la-base-fuera-del-registro",
+    (t) => t.replace('callar_errores "restauracion"\n', "true\n"),
+  ],
+  [
+    "la-frase-nunca-al-registro",
+    (t) => t.replace("tar -xf archivo.tar base.dump roles.sql", 'echo "$PEDERNAL_RESPALDO_FRASE"'),
+  ],
+  ["mismo-filtro-de-errores-que-el-respaldo", (t) => t.replace('echo "desconocido"', 'cat "$1"')],
 ];
 
 describe("workflow probar-restauracion-de-cliente.yml", () => {

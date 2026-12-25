@@ -265,7 +265,7 @@ describe.skipIf(base === null)("ventas con stock: la receta se mira al cerrar (B
         const an = await anularLineaEnTx(tx, e.gerente, persona, {
           cuentaId: origen.cuenta,
           lineaId: origen.linea,
-          motivo: "TRASLADADA",
+          motivoDelSistema: "TRASLADADA",
         });
         if (!an.ok) return an;
         for (const [i, copia] of copias.entries()) {
