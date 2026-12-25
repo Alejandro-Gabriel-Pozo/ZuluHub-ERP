@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { digitoVerificadorDeBloque } from "../../src/primitivas/banco/cbu";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { proveedorDeBase } from "../integracion/compras-apoyo";
 import { cuitUnico } from "../integracion/unicos";
@@ -159,6 +160,43 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     expect(await contar("select count(*) as n from cierre_de_pedido where empresa_id = $1")).toBe(
       1,
     );
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("ficha del proveedor → «Cargar CBU» con DOBLE CLIC (una versión) → «Confirmar CBU» → se lee confirmado", async () => {
+    await mundo.mundo.dueno.query("update parte set email = $2 where id = $1", [
+      proveedor,
+      "ventas@ejemplo.test",
+    ]);
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByText("Falta anotar el número del CBU").waitFor();
+    await pagina.getByRole("button", { name: "Cargar CBU", exact: true }).click();
+    const bloque = (digitos: string) => `${digitos}${String(digitoVerificadorDeBloque(digitos))}`;
+    const cbu = `${bloque("0000001")}${bloque("0000000000001")}`;
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Titular", { exact: true }).fill("Distribuidora Central SA");
+    await hoja.getByLabel("CUIT del titular").fill(cuit);
+    await hoja.getByLabel("Banco").fill("Banco de Prueba");
+    await hoja.getByLabel("CBU", { exact: true }).fill(cbu);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await hoja.getByRole("button", { name: "Guardar", exact: true }).dblclick();
+    await pagina.getByText("CBU sin confirmar").waitFor();
+    expect(
+      await contar("select count(*) as n from cuenta_bancaria_del_proveedor where empresa_id = $1"),
+    ).toBe(1);
+
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Confirmar CBU", exact: true }).click();
+    await pagina.getByRole("dialog").getByLabel("Con quién se confirmó").selectOption({
+      label: "ventas@ejemplo.test",
+    });
+    await pagina.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByText("CBU cargado y confirmado").waitFor();
+    expect(
+      await contar("select count(*) as n from confirmacion_de_cuenta where empresa_id = $1"),
+    ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
