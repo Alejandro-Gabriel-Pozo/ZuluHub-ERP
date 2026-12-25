@@ -22,7 +22,7 @@ import { sucursalDelPedido } from "./sucursal-elegida";
  * «Cobrar deuda» (DEC-CCL-030): resuelve QUIÉN y DÓNDE (la sesión, la empresa y la sucursal de la barra, validada contra el alcance; nunca lo que diga el navegador) y llama a
  * `src/composicion/cobrar-deuda-web.ts`. Los permisos los exige cada caso de uso. Cobrar escribe dinero: la clave de idempotencia la genera la pantalla y la repite en cada reintento.
  */
-export type { BusquedaDeDeudores, HojaDeCobrarDeudaParaLaPantalla };
+export type { BusquedaDeDeudores, DeudaCobradaParaLaPantalla, HojaDeCobrarDeudaParaLaPantalla };
 
 const dependencias: DependenciasDeCobrarDeudaWeb = {
   cobranza: () => web.cobranzaACuenta(),

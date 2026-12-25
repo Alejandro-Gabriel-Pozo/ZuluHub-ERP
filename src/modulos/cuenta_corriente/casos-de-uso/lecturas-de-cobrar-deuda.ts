@@ -29,19 +29,16 @@ import {
   movimientosDeLasPartes,
   repartirLoMasAntiguo,
 } from "../../saldos_de_partes/publico";
-import { asientosDeLaCobranza } from "../casos-de-uso/cobrar-al-cliente-en-tx";
-import { repartoDeLaDeuda } from "../casos-de-uso/reparto-de-la-deuda";
-import { cargosParaElReparto } from "../casos-de-uso/cargos-para-el-reparto";
-import type { TxDeCobranzaACuenta } from "../casos-de-uso/cobranza-a-cuenta";
-import { DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA } from "../casos-de-uso/declaraciones-de-cobranza-a-cuenta";
-import type {
-  ApoyoDeLaCompensacion,
-  DocumentoDeUnCargo,
-} from "../casos-de-uso/puertos-de-compensacion";
+import { asientosDeLaCobranza } from "./cobrar-al-cliente-en-tx";
+import { repartoDeLaDeuda } from "./reparto-de-la-deuda";
+import { cargosParaElReparto } from "./cargos-para-el-reparto";
+import type { TxDeCobranzaACuenta } from "./cobranza-a-cuenta";
+import { DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA } from "./declaraciones-de-cobranza-a-cuenta";
+import type { ApoyoDeLaCompensacion, DocumentoDeUnCargo } from "./puertos-de-compensacion";
 import { ORIGEN_DEL_CARGO_DE_VENTA } from "../dominio/cargo-de-venta";
 import { claveDelIngresoDeLaCobranza, creditoAplicable } from "../dominio/cobranza-a-cuenta";
-import { MOVIMIENTOS_MAXIMOS_DEL_CLIENTE } from "../casos-de-uso/saldo-a-favor-del-cliente";
-import { datosDeLosClientes } from "./datos-de-clientes";
+import { MOVIMIENTOS_MAXIMOS_DEL_CLIENTE } from "./saldo-a-favor-del-cliente";
+import { datosDeLosClientes } from "../consultas/datos-de-clientes";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 

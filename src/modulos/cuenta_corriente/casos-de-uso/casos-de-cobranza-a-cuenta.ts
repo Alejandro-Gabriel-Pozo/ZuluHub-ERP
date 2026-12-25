@@ -5,7 +5,7 @@ import {
   armarPrevisualizarCobrarDeuda,
   armarDeudaParaCobrar,
   type DependenciasDeCobrarDeuda,
-} from "../consultas/cobrar-deuda";
+} from "./lecturas-de-cobrar-deuda";
 import {
   armarCobrarACuenta,
   armarCobrarDeuda,

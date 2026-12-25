@@ -160,7 +160,8 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar deuda", ()
     const hoja = pagina.url();
 
     // El pedido LLEGA al servidor y se procesa, pero la respuesta se pierde; después no hay red para preguntar. Se corta en el `fetch` de la página, después de que el servidor contestó.
-    await pagina.evaluate(() => {
+    // Va como texto: corre en la página, y las pruebas se compilan sin los tipos del navegador.
+    await pagina.evaluate(`(() => {
       const original = window.fetch;
       let cortado = false;
       window.fetch = async (...argumentos) => {
@@ -174,7 +175,7 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar deuda", ()
         }
         return respuesta;
       };
-    });
+    })()`);
     await pagina.getByRole("textbox", { name: "Importe" }).fill("300");
     await pagina.getByRole("button", { name: "Cobrar $ 300,00", exact: true }).click();
     await expect.poll(ingresos).toBe(antes + 1);

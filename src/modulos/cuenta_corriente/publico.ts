@@ -162,7 +162,7 @@ export {
   type RepartoMostrado,
   type DeudorEncontrado,
   type HojaDeLaDeuda,
-} from "./consultas/cobrar-deuda";
+} from "./casos-de-uso/lecturas-de-cobrar-deuda";
 export {
   DECLARACIONES_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
