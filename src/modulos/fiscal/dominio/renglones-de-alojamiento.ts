@@ -70,24 +70,14 @@ export type RenglonesDeAlojamiento = Readonly<{
   total: Importe;
 }>;
 
-const PREPOSICIONES = new Set(["a", "al", "con", "de", "del", "en", "para", "por", "sin", "y"]);
-
-/** «doble» → «dobles», «suite con vista» → «suites con vista»: se pluraliza hasta la primera preposición; siglas y números quedan igual. */
-function plural(nombre: string): string {
-  const palabras = nombre.split(" ");
-  const corte = palabras.findIndex((p) => PREPOSICIONES.has(p.toLocaleLowerCase("es-AR")));
-  return palabras
-    .map((p, i) => {
-      if ((corte >= 0 && i >= corte) || !/^\p{L}*\p{Ll}$/u.test(p) || p.endsWith("s")) return p;
-      if (/[aeiouáéó]$/u.test(p)) return `${p}s`;
-      if (p.endsWith("z")) return `${p.slice(0, -1)}ces`;
-      return `${p}es`;
-    })
-    .join(" ");
-}
-
 const conMinuscula = (texto: string): string =>
   texto.charAt(0).toLocaleLowerCase("es-AR") + texto.slice(1);
+
+/**
+ * La frase de la habitación, en UN lugar. Una: «habitación doble». Varias: «2 habitaciones tipo Doble», con el nombre sin tocar: es texto libre y no se pluraliza en un comprobante (DEC-FIS-058, supuesto a confirmar).
+ */
+export const fraseDeHabitaciones = (cantidad: number, tipo: string): string =>
+  cantidad === 1 ? `habitación ${conMinuscula(tipo)}` : `${cantidad} habitaciones tipo ${tipo}`;
 
 /** «con desayuno», «con desayuno y cena», «con desayuno, almuerzo y cena»; vacío sin incluidos. */
 function fraseDeIncluidos(incluidos: readonly string[]): string {
@@ -121,9 +111,7 @@ function descripcionDe(tramo: Tramo): string | null {
   const incluidos = modelo.noDormida ? "" : fraseDeIncluidos(modelo.incluidos);
   const palabras = modelo.tipoVendido.trim().split(/\s+/);
   for (let largo = palabras.length; largo > 0; largo -= 1) {
-    const tipo = conMinuscula(palabras.slice(0, largo).join(" "));
-    const habitacion =
-      habitaciones === 1 ? `habitación ${tipo}` : `${habitaciones} habitaciones ${plural(tipo)}`;
+    const habitacion = fraseDeHabitaciones(habitaciones, palabras.slice(0, largo).join(" "));
     const texto = `${inicio}, ${habitacion}, ${fraseDeFechas(desde, hasta)}${incluidos}`;
     if (texto.length <= LIMITES_DE_COMPROBANTE.descripcion) return texto;
   }

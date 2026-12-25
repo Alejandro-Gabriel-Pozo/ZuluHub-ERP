@@ -6,7 +6,11 @@ import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario
 import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
 import { fechaDeNumeroDeDia, numeroDeDiaCivil } from "../../../primitivas/tiempo/dias";
 import { calcularComprobante } from "./comprobante";
-import { renglonesDeAlojamiento, type NocheDeAlojamiento } from "./renglones-de-alojamiento";
+import {
+  fraseDeHabitaciones,
+  renglonesDeAlojamiento,
+  type NocheDeAlojamiento,
+} from "./renglones-de-alojamiento";
 
 /** `dia` cuenta desde el 24/12/2026. */
 const noche = (dia: number, cambios: Partial<NocheDeAlojamiento> = {}): NocheDeAlojamiento => ({
@@ -43,16 +47,20 @@ const codigo = (noches: readonly NocheDeAlojamiento[]) => {
 describe("renglones del alojamiento: el texto", () => {
   it("una habitación, dos noches seguidas: un renglón", () => {
     expect(resumen([noche(1), noche(0)])).toEqual([
-      ["Noche de alojamiento, habitación doble, del 24/12 al 26/12/2026, con desayuno", "2", "100"],
+      [
+        "Noche de alojamiento, habitación doble, del 24/12 al 26/12/2026, con desayuno",
+        "2.0000",
+        "100.000000",
+      ],
     ]);
   });
 
   it("dos habitaciones iguales: cantidad = habitaciones × noches", () => {
     const dos = [0, 1].flatMap((d) => [noche(d), noche(d, { habitacionId: "h2" })]);
     expect(textos(dos)).toEqual([
-      "Noche de alojamiento, 2 habitaciones dobles, del 24/12 al 26/12/2026, con desayuno",
+      "Noche de alojamiento, 2 habitaciones tipo Doble, del 24/12 al 26/12/2026, con desayuno",
     ]);
-    expect(cantidadATexto(armar(dos).renglones[0]!.cantidad)).toBe("4");
+    expect(cantidadATexto(armar(dos).renglones[0]!.cantidad)).toBe("4.0000");
   });
 
   it("incluidos: ninguno, dos y tres", () => {
@@ -85,11 +93,9 @@ describe("renglones del alojamiento: el texto", () => {
     expect(textos([noche(7), noche(8)])[0]).toContain("del 31/12/2026 al 02/01/2027");
   });
 
-  it("plural hasta la primera preposición", () => {
-    const de = (tipoVendido: string) =>
-      textos([noche(0, { tipoVendido }), noche(0, { tipoVendido, habitacionId: "h2" })])[0];
-    expect(de("Suite con vista")).toContain("2 habitaciones suites con vista,");
-    expect(de("Triple superior")).toContain("2 habitaciones triples superiores,");
+  it("la frase de la habitación: una en minúscula; varias, con el nombre sin pluralizar", () => {
+    expect(fraseDeHabitaciones(1, "Doble")).toBe("habitación doble");
+    expect(fraseDeHabitaciones(2, "Suite con vista")).toBe("2 habitaciones tipo Suite con vista");
   });
 
   it("nombre largo: se acorta el tipo por palabras; fechas e incluidos quedan enteros", () => {
@@ -107,12 +113,20 @@ describe("renglones del alojamiento: el texto", () => {
 });
 
 describe("renglones del alojamiento: plata y datos", () => {
-  it("la suma de los renglones es el total, con precios que difieren en un centavo, en A y en B", () => {
-    const noches = ["66666.67", "66666.67", "66666.66"].map((m, d) =>
+  it("la suma de los renglones es el total, con el reparto guardado de $200.000 en 3 noches (resto en la última, D-30)", () => {
+    const noches = ["66666.66", "66666.66", "66666.680000"].map((m, d) =>
       noche(d, { importe: pesos(m) }),
     );
     const armado = armar(noches);
-    expect(armado.renglones.map((r) => cantidadATexto(r.cantidad))).toEqual(["2", "1"]);
+    expect(
+      armado.renglones.map((r) => [
+        cantidadATexto(r.cantidad),
+        precioUnitarioATexto(r.precioUnitario),
+      ]),
+    ).toEqual([
+      ["2.0000", "66666.660000"],
+      ["1.0000", "66666.680000"],
+    ]);
     expect(importeATexto(armado.total)).toBe("200000.00");
     const calculado = calcularComprobante(
       ARS,
