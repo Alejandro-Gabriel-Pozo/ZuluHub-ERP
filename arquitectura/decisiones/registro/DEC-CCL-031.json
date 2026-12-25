@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-031",
+  "fecha": "2026-12-25",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En «Cobrar deuda» no se puede cobrar más que el total que se ve: no genera saldo a favor. Supuesto a confirmar por el dueño.",
+  "que_cambia": "Si el dueño lo permite, el excedente queda a favor del cliente como en «Cobrar a cuenta».",
+  "donde": "Mensaje del Padre del 25/12; src/modulos/cuenta_corriente/casos-de-uso/cobrar-al-cliente-en-tx.ts."
+}
