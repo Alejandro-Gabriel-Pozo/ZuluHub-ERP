@@ -7,8 +7,9 @@
 DO $$
 BEGIN
   IF to_regclass('public.empresa') IS NULL OR to_regprocedure('public.solo_insercion()') IS NULL OR to_regprocedure('public.fijar_version_y_fecha()') IS NULL
-     OR to_regprocedure('public.app_empresa_id()') IS NULL OR NOT EXISTS (SELECT 1 FROM pg_collation WHERE collname = 'valor_de_lista_nombre_ci') THEN
-    RAISE EXCEPTION '0290 necesita 0001 y 0027 aplicadas antes' USING ERRCODE = '55000';
+     OR to_regprocedure('public.app_empresa_id()') IS NULL OR to_regprocedure('public.plataforma_actor_vigente()') IS NULL
+     OR NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pedernal_plataforma_lectura') OR NOT EXISTS (SELECT 1 FROM pg_collation WHERE collname = 'valor_de_lista_nombre_ci') THEN
+    RAISE EXCEPTION '0290 necesita 0001, 0004, 0027 y 0164 aplicadas antes' USING ERRCODE = '55000';
   END IF;
 END
 $$;
@@ -146,8 +147,14 @@ GRANT SELECT ON motivo_tipo TO pedernal_app, pedernal_plataforma;
 ALTER TABLE motivo_tipo ENABLE ROW LEVEL SECURITY;
 ALTER TABLE motivo_tipo FORCE ROW LEVEL SECURITY;
 CREATE POLICY motivo_tipo_leer ON motivo_tipo FOR SELECT TO pedernal_app, pedernal_plataforma USING (true);
+CREATE POLICY motivo_tipo_plataforma_con_actor ON motivo_tipo AS RESTRICTIVE FOR SELECT TO pedernal_plataforma USING ((SELECT plataforma_actor_vigente()));
+-- El rol de solo lectura de la consola (0164) lee lo mismo que la plataforma: el catálogo del sistema, con las mismas dos políticas.
+GRANT SELECT ON motivo_tipo TO pedernal_plataforma_lectura;
+CREATE POLICY lectura_motivo_tipo_leer ON motivo_tipo FOR SELECT TO pedernal_plataforma_lectura USING (true);
+CREATE POLICY lectura_motivo_tipo_plataforma_con_actor ON motivo_tipo AS RESTRICTIVE FOR SELECT TO pedernal_plataforma_lectura USING ((SELECT plataforma_actor_vigente()));
 
-GRANT SELECT ON motivo TO pedernal_app, pedernal_plataforma;
+-- La plataforma solo SIEMBRA (al crear una empresa): los motivos son configuración del cliente y la consola no los lee.
+GRANT SELECT ON motivo TO pedernal_app;
 GRANT INSERT (id, empresa_id, lista, tipo, texto, orden, creado_por) ON motivo TO pedernal_app;
 GRANT UPDATE (texto, activo, orden) ON motivo TO pedernal_app;
 GRANT INSERT (empresa_id, lista, tipo, texto, fijo) ON motivo TO pedernal_plataforma;
@@ -158,5 +165,5 @@ CREATE POLICY motivo_app_alta ON motivo FOR INSERT TO pedernal_app
   WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 CREATE POLICY motivo_app_cambiar ON motivo FOR UPDATE TO pedernal_app
   USING (empresa_id = (SELECT app_empresa_id())) WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
-CREATE POLICY motivo_plataforma_leer ON motivo FOR SELECT TO pedernal_plataforma USING (true);
 CREATE POLICY motivo_plataforma_sembrar ON motivo FOR INSERT TO pedernal_plataforma WITH CHECK (fijo AND texto = 'Otro');
+CREATE POLICY motivo_plataforma_admin_alta ON motivo AS RESTRICTIVE FOR INSERT TO pedernal_plataforma WITH CHECK ((SELECT admin_plataforma_con_rol(ARRAY['ADMIN'])));
