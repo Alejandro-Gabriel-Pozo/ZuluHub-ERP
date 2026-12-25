@@ -28,6 +28,20 @@ const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000 });
 const monto = (m: string) => ({ moneda: "ARS", monto: m });
 
+/** Las sentencias sueltas de un guion SQL, como las separa psql: por `;`, sin cortar dentro de un bloque `$$…$$` y sin las líneas de comentario. */
+const sentenciasDe = (sql: string): readonly string[] =>
+  sql
+    .replace(/^\s*--.*$/gm, "")
+    .split(/(\$\$[\s\S]*?\$\$|;)/)
+    .reduce<string[]>(
+      (partes, trozo) =>
+        trozo === ";"
+          ? [...partes, ""]
+          : [...partes.slice(0, -1), `${partes.at(-1) ?? ""}${trozo}`],
+      [""],
+    )
+    .filter((sentencia) => sentencia.trim() !== "");
+
 describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
   let m: MundoDeSalon;
   let stock: CasosDeUsoDeStock;
@@ -437,11 +451,43 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
     ).toEqual({ ok: true, dato: { ...alReves, filas: [], fechasInvertidas: true } });
   });
 
-  it("la reversión quita la tabla y sus funciones y se puede repetir", async () => {
+  it("la reversión FRENA con cuentas registradas y no toca nada; sin ellas quita la tabla y sus funciones y se puede repetir", async () => {
     const sql = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0249_revertir_cuenta_cerrada_sin_consumo.sql"),
       "utf8",
     );
+    const registradas = () => m.contar("select count(*) as n from cuenta_cerrada_sin_consumo", []);
+    const antes = await registradas();
+    expect(antes).toBeGreaterThan(0);
+    const intacto = async () => {
+      expect(await registradas()).toBe(antes);
+      expect(
+        await m.contar(
+          "select count(*) as n from pg_proc where proname like 'cuenta_cerrada_sin_consumo_%'",
+          [],
+        ),
+      ).toBe(2);
+      expect(
+        await m.contar(
+          "select count(*) as n from migracion where nombre = '0249_cuenta_cerrada_sin_consumo.sql'",
+          [],
+        ),
+      ).toBe(1);
+    };
+    await expect(m.dueno.query(sql)).rejects.toMatchObject({ code: "55000" });
+    await intacto();
+    // Como la corre psql SIN «BEGIN»: cada sentencia en su propia transacción y, tras el error, sigue con la que viene.
+    const fallos: unknown[] = [];
+    for (const sentencia of sentenciasDe(sql)) {
+      await m.dueno.query(sentencia).catch((error: unknown) => fallos.push(error));
+    }
+    expect(fallos).toEqual([expect.objectContaining({ code: "55000" })]);
+    await intacto();
+    // El caso sin filas, para poder probarlo: esta base es de la prueba y el registro no se deja borrar de otra forma.
+    await m.dueno.query(
+      "alter table cuenta_cerrada_sin_consumo disable trigger cuenta_cerrada_sin_consumo_solo_insercion",
+    );
+    await m.dueno.query("delete from cuenta_cerrada_sin_consumo");
     await m.dueno.query(sql);
     await m.dueno.query(sql);
     expect(

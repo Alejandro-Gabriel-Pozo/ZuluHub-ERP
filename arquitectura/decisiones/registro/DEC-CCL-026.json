@@ -3,8 +3,8 @@
   "fecha": "2026-12-22",
   "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CORREGIDA",
   "decision": "CONDICIONAL: se saca el tope por total de factura en los cobros solo si lo cobrado de más queda como saldo a favor registrado y un doble clic no duplica el cobro; si no, el tope vuelve.",
-  "que_cambia": "La condición no está verificada: según Auditoría no está probada en el cierre de cobros; sí en «Cobrar a cuenta». El dueño aceptó con esa condición; no se confirma hasta verificarla.",
-  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), sección 5: «acepto sacarlo si lo cobrado de más queda como saldo a favor registrado y un doble clic no duplica el cobro. Si no es así, el tope vuelve.»"
+  "que_cambia": "El tope por total de factura VOLVIÓ (migración 0222, PR #1143, DEC-CVC-059): la condición no se cumple en el cierre de cobros, donde el exceso quedaba vinculado sin registrarse como saldo a favor.",
+  "donde": "Dueño 25/12/2026, hoja 12 (vía Padre): «probá en el cierre de cobros que lo cobrado de más queda como saldo a favor registrado, y que ni un doble clic ni dos usuarios a la vez duplican el cobro. Si no se prueba, el tope vuelve en este mismo PR.»"
 }
