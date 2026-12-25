@@ -16,6 +16,7 @@ import {
   ORIGEN_CONCILIACION_DE_TANDA,
   ORIGEN_CORRECCION_DE_RECEPCION,
   ORIGEN_DEVOLUCION_A_PROVEEDOR,
+  ORIGEN_ANULACION_DE_ITEM,
   ORIGEN_EJEMPLAR_DE_TICKET,
   ORIGEN_MANUAL,
   ORIGEN_RECEPCION,
@@ -38,6 +39,7 @@ export const CONTROL_DE_NEGATIVO: ControlDeStock = "stock.existencia_negativa";
 
 /** Lo que identifica un movimiento que viene de otro módulo: el ejemplar de un ticket (ventas), la recepción (compras), la devolución al proveedor (compras) o la orden de producción. */
 const ORIGENES_DE_OTRO_MODULO: readonly string[] = [
+  ORIGEN_ANULACION_DE_ITEM,
   ORIGEN_EJEMPLAR_DE_TICKET,
   ORIGEN_RECEPCION,
   ORIGEN_DEVOLUCION_A_PROVEEDOR,

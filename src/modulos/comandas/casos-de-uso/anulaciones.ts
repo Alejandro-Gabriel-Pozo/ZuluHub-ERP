@@ -20,6 +20,7 @@ import {
   lineaPorId,
 } from "../../ventas/publico";
 import { rotuloDeEnvio } from "../dominio/envio";
+import { anularYRegistrarEnTx, type EntradaDeAnularConRegistro } from "./anulacion-registrada";
 import type { Renglon } from "../persistencia/repositorio-de-envios";
 import {
   exigirAlcance,
@@ -269,11 +270,11 @@ async function anularItem(
   tx: TxDeComandas,
   dependencias: DependenciasDeComandas,
   contexto: ContextoOperativo,
-  entrada: EntradaDeAnularItemEnviado,
+  entrada: EntradaDeAnularConRegistro,
 ): Promise<R<SalidaDeAnularItemEnviado>> {
   const persona = await exigirLoDeclarado(tx, contexto, dependencias, "anularItemEnviado");
   if (!persona.ok) return persona;
-  return anularItemEnviadoEnTx(tx, contexto, persona.valor, entrada);
+  return anularYRegistrarEnTx(tx, contexto, persona.valor, dependencias.stock, entrada);
 }
 
 /** La línea con el resto de una anulación parcial ya hecha (para devolverla al repetir): la que se derivó del aviso. */
@@ -307,7 +308,7 @@ async function renglonDeSalidaDe(
 export function armarAnularItemEnviado(dependencias: DependenciasDeComandas) {
   return async function anularItemEnviado(
     contexto: ContextoOperativo,
-    entrada: EntradaDeAnularItemEnviado,
+    entrada: EntradaDeAnularConRegistro,
   ): Promise<R<SalidaDeAnularItemEnviado>> {
     const resultado = await dependencias.transacciones.ejecutar(
       { contexto, reintentos: REINTENTOS_AL_ANULAR },

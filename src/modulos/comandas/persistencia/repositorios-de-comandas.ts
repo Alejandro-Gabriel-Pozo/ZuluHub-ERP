@@ -1,6 +1,10 @@
 import type { Kysely } from "kysely";
 import type { VentasDb } from "../../ventas/publico";
 import type { ComandasDb } from "./esquema";
+import {
+  crearRepositorioDeAnulaciones,
+  type RepositorioDeAnulaciones,
+} from "./repositorio-de-anulaciones";
 import { crearRepositorioDeEnvios, type RepositorioDeEnvios } from "./repositorio-de-envios";
 import {
   crearRepositorioDeImpresion,
@@ -11,6 +15,7 @@ import {
 export type RepositoriosDeComandas = Readonly<{
   envios: RepositorioDeEnvios;
   impresion: RepositorioDeImpresion;
+  anulacionesPosteriores: RepositorioDeAnulaciones;
 }>;
 
 export function crearRepositoriosDeComandas(db: {
@@ -20,5 +25,6 @@ export function crearRepositoriosDeComandas(db: {
   return {
     envios: crearRepositorioDeEnvios(conexion),
     impresion: crearRepositorioDeImpresion(conexion),
+    anulacionesPosteriores: crearRepositorioDeAnulaciones(conexion),
   };
 }

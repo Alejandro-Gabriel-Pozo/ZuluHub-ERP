@@ -330,6 +330,27 @@ export const FICHA_DE_LA_MESA = {
     },
     "comandas.texto.anulacion_anular": { usos: [USO_DE_LA_PANTALLA], fuente: COMANDA_APROBADA },
     "comandas.texto.anulacion_motivo": { usos: [USO_DE_LA_PANTALLA], fuente: COMANDA_APROBADA },
+    "comandas.texto.anulacion_que_paso": {
+      usos: [USO_DE_LA_PANTALLA],
+      fuente: {
+        decidio: "el dueño, 25/12/2026 (plan B; DEC-VEN-142)",
+        donde: "arquitectura/propuestas/plan-b-anulaciones/plan.md",
+      },
+    },
+    "comandas.texto.anulacion_volvio": {
+      usos: [USO_DE_LA_PANTALLA],
+      fuente: {
+        decidio: "el dueño, 25/12/2026 (plan B; DEC-VEN-142)",
+        donde: "arquitectura/propuestas/plan-b-anulaciones/plan.md",
+      },
+    },
+    "comandas.texto.anulacion_se_perdio": {
+      usos: [USO_DE_LA_PANTALLA],
+      fuente: {
+        decidio: "el dueño, 25/12/2026 (plan B; DEC-VEN-142)",
+        donde: "arquitectura/propuestas/plan-b-anulaciones/plan.md",
+      },
+    },
     "ventas.venta.cantidad": {
       usos: ["cantidad que se anula (hoja de anular un ítem enviado)"],
       fuente: {

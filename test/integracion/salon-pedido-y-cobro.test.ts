@@ -322,6 +322,7 @@ describe.skipIf(base === null)("salón: pedido, envío, cambio de mesa y cobro",
       lineaId: linea,
       cantidad: "1",
       motivo: "Cambió de idea",
+      destino: "VOLVIO_O_NO_SE_PREPARO",
       avisoId,
     };
     const a = valorDe(await m.salon.anularItemEnviado(e.gerente, entrada));

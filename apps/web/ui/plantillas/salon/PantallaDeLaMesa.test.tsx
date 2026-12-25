@@ -917,6 +917,12 @@ describe("PantallaDeLaMesa", () => {
       const confirmar = dialogo.getByRole("button", { name: "Anular", exact: true });
       await expect.element(confirmar).toBeDisabled();
       await userEvent.fill(dialogo.getByLabelText("Motivo"), "Se equivocaron de plato");
+      // Falta decir qué pasó con el producto (plan B): hasta elegirlo, «Anular» sigue apagado.
+      await expect.element(confirmar).toBeDisabled();
+      await expect
+        .element(dialogo.getByRole("radiogroup", { name: "¿Qué pasó con el producto?" }))
+        .toBeVisible();
+      await dialogo.getByRole("radio", { name: "Se perdió o se consumió" }).click();
       await expect.element(confirmar).toBeEnabled();
       tocar(confirmar);
       tocar(confirmar);
@@ -929,6 +935,7 @@ describe("PantallaDeLaMesa", () => {
         lineaId: "c",
         cantidad: "2",
         motivo: "Se equivocaron de plato",
+        destino: "SE_PERDIO",
       });
       expect(String(pedido["avisoId"])).toMatch(/^[0-9a-f-]{36}$/);
       await expect.element(page.getByText("Ítem anulado")).toBeVisible();
@@ -948,11 +955,13 @@ describe("PantallaDeLaMesa", () => {
       const dialogo = page.getByRole("dialog");
       await userEvent.fill(dialogo.getByLabelText("Cantidad"), "1");
       await userEvent.fill(dialogo.getByLabelText("Motivo"), "Uno menos");
+      await dialogo.getByRole("radio", { name: "Volvió al stock o no se preparó" }).click();
       await userEvent.click(dialogo.getByRole("button", { name: "Anular", exact: true }));
       await expect.element(dialogo.getByText("Esta acción no está permitida")).toBeVisible();
       expect(acciones.anular.mock.calls[0]?.[0]).toMatchObject({
         cantidad: "1",
         motivo: "Uno menos",
+        destino: "VOLVIO_O_NO_SE_PREPARO",
       });
       expect(router.refresh).not.toHaveBeenCalled();
       expect(await violacionesDeAccesibilidad()).toEqual([]);

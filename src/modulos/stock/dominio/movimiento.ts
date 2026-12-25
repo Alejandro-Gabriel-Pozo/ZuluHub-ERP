@@ -49,6 +49,8 @@ export function leerCantidad(
 export const ORIGEN_MANUAL = "MANUAL";
 export const ORIGEN_EJEMPLAR_DE_TICKET = "EJEMPLAR_DE_TICKET";
 export const ORIGEN_RECEPCION = "RECEPCION";
+/** Lo anulado después de enviarlo que se perdió o se consumió: una salida por `MERMA`, con la anulación como origen. */
+export const ORIGEN_ANULACION_DE_ITEM = "ANULACION_DE_ITEM";
 /** E9 N4: la devolución de mercadería al proveedor (una salida por devolución). */
 export const ORIGEN_DEVOLUCION_A_PROVEEDOR = "DEVOLUCION_A_PROVEEDOR";
 /** E9 N3: la corrección de lo recibido de una línea de recepción separada (una entrada o una salida por corrección). */

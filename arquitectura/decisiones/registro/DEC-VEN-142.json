@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-142",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Al anular algo ya enviado se registra el importe y se elige «Volvió al stock o no se preparó» o «Se perdió o se consumió». Solo lo segundo se descuenta del stock.",
+  "que_cambia": "Antes no quedaba el importe y lo consumido no salía nunca del stock. No frena por stock negativo ni por falta de depósito. Anulaciones viejas no se convierten.",
+  "donde": "Dueño 25/12/2026 (vía Padre), plan B. migraciones/0260_anulacion_posterior.sql"
+}

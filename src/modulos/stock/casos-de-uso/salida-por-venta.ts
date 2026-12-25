@@ -15,12 +15,17 @@ import {
 import { esUnidadConocida } from "../dominio/composicion";
 import { huellaDeComando } from "../dominio/huella";
 import { MOTIVO_DE_VENTA } from "../dominio/motivos";
-import { ORIGEN_EJEMPLAR_DE_TICKET, type RenglonDeLibro } from "../dominio/movimiento";
+import {
+  ORIGEN_ANULACION_DE_ITEM,
+  ORIGEN_EJEMPLAR_DE_TICKET,
+  type RenglonDeLibro,
+} from "../dominio/movimiento";
 import type { TxDeStock } from "./contrato";
 import { registrarConsumoSinCobertura } from "./cobertura-de-venta";
 import { buscarRepeticion, registrarMovimientoEnTx } from "./movimiento-en-tx";
 import { MAXIMO_DE_RENGLONES, leerConfirmaciones, leerId, leerCantidad } from "./movimientos-comun";
 import type {
+  EntradaDeSalidaPorPerdida,
   EntradaDeSalidaPorVenta,
   SalidaDeSalidaPorVenta,
   TxDeLecturaDeStock,
@@ -199,6 +204,52 @@ export async function registrarSalidaPorVenta(
   reglas: ReglasDeEmpresa,
   entrada: EntradaDeSalidaPorVenta,
 ): Promise<R<SalidaDeSalidaPorVenta>> {
+  return registrarSalidaDeLoPedido(tx, contexto, reglas, entrada, SALIDA_DE_VENTA);
+}
+
+/**
+ * La salida de lo que se anuló después de enviarlo y se perdió o se consumió: la MISMA explosión de receta que una venta (una sola regla), con motivo `MERMA` y la anulación como origen, así
+ * repetirla no descuenta dos veces. No deja el aviso de «se vendió sin receta» (no es una venta).
+ */
+export async function registrarSalidaPorPerdida(
+  tx: TxDeStock,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+  entrada: EntradaDeSalidaPorPerdida,
+): Promise<R<SalidaDeSalidaPorVenta>> {
+  return registrarSalidaDeLoPedido(tx, contexto, reglas, entrada, SALIDA_DE_PERDIDA);
+}
+
+/** Lo que distingue una salida de la otra: de dónde viene, con qué motivo y con qué clave e huella se la reconoce. */
+type IdentidadDeLaSalida = Readonly<{
+  origen: string;
+  motivo: string;
+  clave: (id: string) => string;
+  comando: string;
+  avisaSinCobertura: boolean;
+}>;
+const SALIDA_DE_VENTA: IdentidadDeLaSalida = {
+  origen: ORIGEN_EJEMPLAR_DE_TICKET,
+  motivo: MOTIVO_DE_VENTA,
+  clave: claveDeLaSalidaDeVenta,
+  comando: "salida_por_venta",
+  avisaSinCobertura: true,
+};
+const SALIDA_DE_PERDIDA: IdentidadDeLaSalida = {
+  origen: ORIGEN_ANULACION_DE_ITEM,
+  motivo: "MERMA",
+  clave: (id) => `perdida_${id}`,
+  comando: "salida_por_perdida",
+  avisaSinCobertura: false,
+};
+
+async function registrarSalidaDeLoPedido(
+  tx: TxDeStock,
+  contexto: ContextoOperativo,
+  reglas: ReglasDeEmpresa,
+  entrada: EntradaDeSalidaPorVenta | EntradaDeSalidaPorPerdida,
+  identidad: IdentidadDeLaSalida,
+): Promise<R<SalidaDeSalidaPorVenta>> {
   const estado = await estadoDelModuloDeStock(tx, contexto, reglas);
   if (estado !== "ACTIVO") return err(estado);
   const origen = (typeof entrada.origen === "object" ? entrada.origen : null) as {
@@ -206,13 +257,13 @@ export async function registrarSalidaPorVenta(
     id: unknown;
   } | null;
   const ejemplarId = leerId(origen?.id);
-  if (origen === null || origen.tipo !== ORIGEN_EJEMPLAR_DE_TICKET || ejemplarId === null) {
+  if (origen === null || origen.tipo !== identidad.origen || ejemplarId === null) {
     return err("IDENTIFICADOR_INVALIDO");
   }
-  const referencia = { tipo: ORIGEN_EJEMPLAR_DE_TICKET, id: ejemplarId } as const;
-  const clave = claveDeLaSalidaDeVenta(ejemplarId);
+  const referencia = { tipo: identidad.origen, id: ejemplarId };
+  const clave = identidad.clave(ejemplarId);
   // La huella es la identidad del ejemplar: lo que se vendió no puede cambiar y lo que stock explotó no se vuelve a mirar.
-  const huella = huellaDeComando("salida_por_venta", [ejemplarId], []);
+  const huella = huellaDeComando(identidad.comando, [ejemplarId], []);
 
   const repetido = await buscarRepeticion(tx, contexto, {
     clase: "SALIDA",
@@ -230,11 +281,14 @@ export async function registrarSalidaPorVenta(
   if (!(entrada.hechoEn instanceof Date) || Number.isNaN(entrada.hechoEn.getTime())) {
     return err("IDENTIFICADOR_INVALIDO");
   }
+  // Solo la venta trae la fecha de negocio (la de su ticket); la de una pérdida la fija la base, por reloj (0030).
   const fechaDeNegocio =
-    typeof entrada.fechaDeNegocio === "string"
+    "fechaDeNegocio" in entrada && typeof entrada.fechaDeNegocio === "string"
       ? fechaCivilDesdeTexto(entrada.fechaDeNegocio)
       : null;
-  if (fechaDeNegocio === null || !fechaDeNegocio.ok) return err("IDENTIFICADOR_INVALIDO");
+  if (identidad === SALIDA_DE_VENTA && (fechaDeNegocio === null || !fechaDeNegocio.ok)) {
+    return err("IDENTIFICADOR_INVALIDO");
+  }
   const lineas = leerLineas(entrada.renglones);
   if (!lineas.ok) return lineas;
   const deposito = await cargarDepositoNormal(tx, contexto, entrada.depositoId);
@@ -287,11 +341,13 @@ export async function registrarSalidaPorVenta(
   }
 
   // DEC-STK-026: lo que se vendió sin de dónde descontar queda registrado (para el aviso al cobrar); la venta pasa igual.
-  await registrarConsumoSinCobertura(tx, contexto, {
-    ejemplarId,
-    sucursalId: deposito.valor.sucursalId,
-    avisos: explosion.valor.avisos,
-  });
+  if (identidad.avisaSinCobertura) {
+    await registrarConsumoSinCobertura(tx, contexto, {
+      ejemplarId,
+      sucursalId: deposito.valor.sucursalId,
+      avisos: explosion.valor.avisos,
+    });
+  }
 
   const renglones: RenglonDeLibro[] = explosion.valor.renglones.map((r) => ({
     depositoId: deposito.valor.id,
@@ -309,7 +365,7 @@ export async function registrarSalidaPorVenta(
   }
   const registrado = await registrarMovimientoEnTx(tx, contexto, {
     clase: "SALIDA",
-    motivo: MOTIVO_DE_VENTA,
+    motivo: identidad.motivo,
     detalle: null,
     origen: referencia,
     depositoId: deposito.valor.id,
@@ -319,7 +375,7 @@ export async function registrarSalidaPorVenta(
     clave,
     huella,
     hechoEn: entrada.hechoEn,
-    fechaDeNegocio: fechaDeNegocio.valor,
+    fechaDeNegocio: fechaDeNegocio?.ok === true ? fechaDeNegocio.valor : null,
     renglones,
     confirmaciones: confirmaciones.valor,
   });
