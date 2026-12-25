@@ -83,3 +83,10 @@ export function buscarCobroDelCliente(pedido: unknown) {
 export function cobroRecienteDeLaDeuda(pedido: unknown) {
   return conLaEmpresa((contexto) => cobroRecienteDelCliente(dependencias, contexto, pedido));
 }
+
+/** Lo que exige abrir cada pantalla: con eso se dice qué permiso pedir (DEC-PAN-138). */
+export const PERMISOS_PARA_BUSCAR_DEUDORES = ["cuenta_corriente.cobrar_a_cuenta"] as const;
+export const PERMISOS_PARA_VER_LA_DEUDA = [
+  "cuenta_corriente.cobrar_a_cuenta",
+  "ventas.ver",
+] as const;

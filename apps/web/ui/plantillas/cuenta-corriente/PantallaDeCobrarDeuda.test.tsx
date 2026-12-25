@@ -271,6 +271,7 @@ describe("PantallaDeCobrarDeuda", () => {
   const ENTRO: ElCobro = {
     entro: true,
     total: { moneda: "ARS", monto: "100.00" },
+    fecha: "2026-12-02",
     imputaciones: [
       {
         cargoId: "cargo-1",
@@ -308,6 +309,7 @@ describe("PantallaDeCobrarDeuda", () => {
     await vi.waitFor(() => {
       expect(buscar).toHaveBeenCalledTimes(1);
     });
+    await expect.element(page.getByText("No se pudo cobrar. No se cobró nada.")).toBeVisible();
     await expect.element(boton("Cobrar $ 100,00")).toBeEnabled();
     await userEvent.click(page.getByRole("checkbox").nth(1));
     await userEvent.click(boton("Cobrar $ 100,00"));
@@ -373,6 +375,9 @@ describe("PantallaDeCobrarDeuda", () => {
         )
         .toBeVisible();
       await expect.element(importe()).toBeDisabled();
+      // En el aviso solo quedan sus dos botones.
+      expect(page.getByRole("button", { name: /^Cobrar \$/ }).elements()).toEqual([]);
+      expect(page.getByRole("link", { name: "Cancelar" }).elements()).toEqual([]);
       expect(await violacionesDeAccesibilidad()).toEqual([]);
       await userEvent.click(boton("No, volver"));
       await expect.element(importe()).toBeEnabled();

@@ -303,6 +303,8 @@ export type CobroYaHecho =
   | Readonly<{
       entro: true;
       total: ImporteJson;
+      /** El día (de negocio) en que entró: un cobro viejo no tiene que parecer de recién. */
+      fecha: string;
       imputaciones: readonly Readonly<{
         cargoId: string;
         documento: DocumentoDeUnCargo | null;
@@ -379,6 +381,7 @@ export function armarCobroDeDeudaPorClave<Tx extends TxDeCobranzaACuenta>(
         );
         return ok({
           entro: true as const,
+          fecha: libro.find((l) => l.asientoId === cobranza.id)?.fechaNegocio ?? "",
           total: importeAJson({ ...cobranza.importe, unidades: -cobranza.importe.unidades }),
           imputaciones: pares.map((p) => ({
             cargoId: p.saldadoId,

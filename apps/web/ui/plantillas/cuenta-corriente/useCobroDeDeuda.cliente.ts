@@ -12,6 +12,8 @@ import { useEnLinea } from "../../patrones/useEnLinea";
  */
 export type EstadoDelCobroDeDeuda<R> =
   | Readonly<{ tipo: "reposo" }>
+  /** Se mandó, no hubo respuesta y el servidor dice que no entró: se dice, y se puede volver a cobrar con la misma clave. */
+  | Readonly<{ tipo: "no_entro" }>
   | Readonly<{ tipo: "enviando" }>
   /** No se sabe si entró: se está preguntando. No se puede cobrar. */
   | Readonly<{ tipo: "averiguando" }>
@@ -119,7 +121,7 @@ export function useCobroDeDeuda<R>(opciones: {
     if (intentos === 0 || !enLinea) return;
     const temporizador = setTimeout(() => {
       void averiguar(() => {
-        setEstado({ tipo: "reposo" });
+        setEstado({ tipo: "no_entro" });
       });
     }, esperaEntreVerificacionesMs);
     return () => {
@@ -150,7 +152,7 @@ export function useCobroDeDeuda<R>(opciones: {
             (!respuesta.ok && respuesta.error.presentacion === "INESPERADO")
           ) {
             await averiguar(() => {
-              setEstado({ tipo: "reposo" });
+              setEstado({ tipo: "no_entro" });
             });
           } else if (respuesta.ok) {
             terminar({ tipo: "hecho", valor: respuesta.dato, yaEstaba: false });

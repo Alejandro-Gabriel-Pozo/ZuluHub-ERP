@@ -3,6 +3,8 @@ import {
   leerLaHojaDeLaDeuda,
   permisoParaCobrarDeuda,
 } from "../../../../../../../servidor/cobrar-deuda";
+import { errorConElPermisoQueFalta } from "../../../../../../../servidor/permisos-de-la-persona";
+import { PERMISOS_PARA_VER_LA_DEUDA } from "../../../../../../../servidor/cobrar-deuda";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { textosDeCobrar } from "../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { PantallaDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente";
@@ -28,7 +30,18 @@ export default async function PaginaDeCobrarDeuda({ params, searchParams }: Prop
     { titulo: "cuenta_corriente.cobrar_deuda.titulo" },
     async ({ contexto }) => {
       const respuesta = await leerLaHojaDeLaDeuda(contexto, clienteId);
-      if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
+      if (!respuesta.ok) {
+        return (
+          // Sin permiso se nombra cuál pedir (DEC-PAN-138); cualquier otro error sale como llegó.
+          <ErrorDelDetalle
+            error={await errorConElPermisoQueFalta(
+              contexto,
+              respuesta.error,
+              PERMISOS_PARA_VER_LA_DEUDA,
+            )}
+          />
+        );
+      }
       const permiso = await permisoParaCobrarDeuda(contexto);
       return (
         <PantallaDeCobrarDeuda

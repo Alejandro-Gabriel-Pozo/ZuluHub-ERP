@@ -1,10 +1,10 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
-import { formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./CuentaCorriente.module.css";
 import {
   nombreDeLaDeuda,
@@ -47,8 +47,13 @@ export function Recibo({
   textos,
   children,
 }: Readonly<{ textos: TextosDeCobrarDeuda; children: ReactNode }>) {
+  // El foco va al recibo: el botón que se tocó ya no está.
+  const referencia = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    referencia.current?.focus();
+  }, []);
   return (
-    <div className={estilos["cuerpo"]} role="status">
+    <div className={estilos["cuerpo"]} role="status" ref={referencia} tabIndex={-1}>
       <div className={estilos["encabezado"]}>
         <Insignia tono="exito">{textos.registrado}</Insignia>
       </div>
@@ -83,9 +88,6 @@ export function VistaDelReparto({
             <tr>
               <th scope="col">{textos.movimiento}</th>
               <th scope="col" className={estilos["numerica"]}>
-                {textos.falta}
-              </th>
-              <th scope="col" className={estilos["numerica"]}>
                 {textos.seImputa}
               </th>
             </tr>
@@ -96,9 +98,6 @@ export function VistaDelReparto({
               return (
                 <tr key={i.cargoId}>
                   <td>{deuda === undefined ? SIN_DATO : nombreDeLaDeuda(deuda, textos)}</td>
-                  <td className={estilos["numerica"]}>
-                    {deuda === undefined ? SIN_DATO : formatearImporte(deuda.falta.monto)}
-                  </td>
                   <td className={estilos["numerica"]}>{formatearImporte(i.importe.monto)}</td>
                 </tr>
               );
@@ -107,5 +106,36 @@ export function VistaDelReparto({
         </table>
       </div>
     </section>
+  );
+}
+
+/** Un cobro que ya había entrado y se averiguó después: el día y lo que se aplicó, según el servidor. */
+export function ReciboDeLoQueYaEntro({
+  textos,
+  encontrado,
+}: Readonly<{ textos: TextosDeCobrarDeuda; encontrado: CobroEncontrado }>) {
+  return (
+    <Recibo textos={textos}>
+      <p>{formatearFecha(encontrado.fecha)}</p>
+      <ul className={estilos["ordenes"]}>
+        {encontrado.imputaciones.map((i) => (
+          <li key={i.cargoId}>
+            {i.fecha === null
+              ? SIN_DATO
+              : nombreDeLaDeuda(
+                  {
+                    cargoId: i.cargoId,
+                    documento: i.documento,
+                    fecha: i.fecha,
+                    falta: i.importe,
+                    ticketId: null,
+                  },
+                  textos,
+                )}{" "}
+            {formatearImporte(i.importe.monto)}
+          </li>
+        ))}
+      </ul>
+    </Recibo>
   );
 }

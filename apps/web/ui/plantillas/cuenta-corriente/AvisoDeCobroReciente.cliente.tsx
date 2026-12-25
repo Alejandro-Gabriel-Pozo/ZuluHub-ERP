@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -68,10 +68,16 @@ export function AvisoDeCobroReciente({
   nombre: string | null;
   textos: TextosDeCobrarDeuda;
 }>) {
+  // El foco va al aviso al aparecer, para que se lea y el teclado siga ahí.
+  const referencia = useRef<HTMLDivElement>(null);
+  const abierto = aviso.pendiente !== null;
+  useEffect(() => {
+    if (abierto) referencia.current?.focus();
+  }, [abierto]);
   if (aviso.pendiente === null) return null;
   const { importe, minutos } = aviso.pendiente.cobro;
   return (
-    <>
+    <div ref={referencia} tabIndex={-1} className={estilos["cuerpo"]}>
       <Aviso tono="aviso">
         {avisoDeCobroReciente(nombre ?? SIN_DATO, formatearImporte(importe.monto), minutos)}
       </Aviso>
@@ -81,6 +87,6 @@ export function AvisoDeCobroReciente({
         </Boton>
         <Boton alTocar={aviso.confirmar}>{textos.siCobrar}</Boton>
       </div>
-    </>
+    </div>
   );
 }

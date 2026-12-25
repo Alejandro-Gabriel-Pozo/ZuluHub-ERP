@@ -30,13 +30,17 @@ import {
   type HojaDeCobrarDeuda,
   type RepartoMostrado,
 } from "./modelo-de-cobrar-deuda";
-import { formatearFecha } from "../../patrones/formato-fiscal";
 import { SIN_DATO } from "./modelo-de-cuenta-corriente";
 import { RUTA_DE_COBRAR_DEUDA } from "./rutas-de-cuenta-corriente";
 import { cobrarImporte, entraEnLaCaja } from "./textos-de-cobrar-a-cuenta";
 import { topeDeLaDeuda, type TextosDeCobrarDeuda } from "./textos-de-cobrar-deuda";
 
-import { Recibo, useEnvioDeLaDeuda, VistaDelReparto } from "./PartesDeCobrarDeuda.cliente";
+import {
+  Recibo,
+  useEnvioDeLaDeuda,
+  VistaDelReparto,
+  ReciboDeLoQueYaEntro,
+} from "./PartesDeCobrarDeuda.cliente";
 import { AvisoDeCobroReciente, useAvisoDeCobroReciente } from "./AvisoDeCobroReciente.cliente";
 import type {
   CobroEncontrado,
@@ -169,33 +173,7 @@ export function PantallaDeCobrarDeuda({
   const congelado = envio.estado.tipo === "enviando" || verificando || hecho !== null || enElAviso;
 
   if (hecho !== null && hecho.yaEstaba) {
-    // Un cobro que había entrado: lo que se aplicó, según el servidor.
-    const encontrado = hecho.valor as CobroEncontrado;
-    return (
-      <Recibo textos={textos}>
-        <ul className={estilos["ordenes"]}>
-          {encontrado.imputaciones.map((i) => (
-            <li key={i.cargoId}>
-              {i.fecha === null
-                ? SIN_DATO
-                : i.documento === null
-                  ? formatearFecha(i.fecha)
-                  : nombreDeLaDeuda(
-                      {
-                        cargoId: i.cargoId,
-                        documento: i.documento,
-                        fecha: i.fecha,
-                        falta: i.importe,
-                        ticketId: null,
-                      },
-                      textos,
-                    )}{" "}
-              {formatearImporte(i.importe.monto)}
-            </li>
-          ))}
-        </ul>
-      </Recibo>
-    );
+    return <ReciboDeLoQueYaEntro textos={textos} encontrado={hecho.valor as CobroEncontrado} />;
   }
   const cobrado = hecho === null ? null : (hecho.valor as DeudaCobrada);
 
@@ -268,7 +246,7 @@ export function PantallaDeCobrarDeuda({
       {hoja.hayDeudaEnOtraSucursal ? <Aviso tono="aviso">{textos.otraSucursal}</Aviso> : null}
       {hoja.tieneSaldoAFavor ? <Aviso tono="aviso">{textos.saldoAFavor}</Aviso> : null}
       {!hayDeuda ? null : (
-        <fieldset className={estilos["ordenes"]} disabled={congelado}>
+        <fieldset className={estilos["marcas"]} disabled={congelado}>
           <legend>{textos.quePaga}</legend>
           {hoja.deudas.map((d) => (
             <Casilla
@@ -365,33 +343,38 @@ export function PantallaDeCobrarDeuda({
           ) : null}
         </>
       )}
+      {envio.estado.tipo === "no_entro" ? (
+        <Aviso tono="aviso">{textosDeCobrar.noSePudo}</Aviso>
+      ) : null}
       {motivoSinPermiso === null ? null : <Aviso tono="aviso">{motivoSinPermiso}</Aviso>}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       <AvisoDeCobroReciente aviso={aviso} nombre={hoja.cliente.nombre} textos={textos} />
-      <div className={estilos["acciones"]} hidden={aviso.pendiente !== null}>
-        <a className={estilos["secundario"]} href={RUTA_DE_COBRAR_DEUDA}>
-          {textos.cancelar}
-        </a>
-        {!hayDeuda ? null : (
-          <Boton
-            deshabilitado={!puede || verificando || !envio.enLinea || aviso.preguntando}
-            motivo={
-              !envio.enLinea
-                ? textosDeCobrar.noSePuedeEnviar
-                : verificando
-                  ? textosDeCobrar.verificando
-                  : undefined
-            }
-            enviando={envio.estado.tipo === "enviando"}
-            textoEnviando={textosDeCobrar.enviando}
-            alTocar={alCobrar}
-          >
-            {cuenta.seCobra === null
-              ? textos.titulo
-              : cobrarImporte(formatearImporte(cuenta.seCobra))}
-          </Boton>
-        )}
-      </div>
+      {aviso.pendiente !== null ? null : (
+        <div className={estilos["acciones"]}>
+          <a className={estilos["secundario"]} href={RUTA_DE_COBRAR_DEUDA}>
+            {textos.cancelar}
+          </a>
+          {!hayDeuda ? null : (
+            <Boton
+              deshabilitado={!puede || verificando || !envio.enLinea || aviso.preguntando}
+              motivo={
+                !envio.enLinea
+                  ? textosDeCobrar.noSePuedeEnviar
+                  : verificando
+                    ? textosDeCobrar.verificando
+                    : undefined
+              }
+              enviando={envio.estado.tipo === "enviando"}
+              textoEnviando={textosDeCobrar.enviando}
+              alTocar={alCobrar}
+            >
+              {cuenta.seCobra === null
+                ? textos.titulo
+                : cobrarImporte(formatearImporte(cuenta.seCobra))}
+            </Boton>
+          )}
+        </div>
+      )}
     </div>
   );
 }
