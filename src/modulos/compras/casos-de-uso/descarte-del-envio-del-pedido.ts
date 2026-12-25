@@ -1,5 +1,8 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { ok, err, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { Transacciones } from "../../../puertos/transacciones";
+import { puedeSalirEnElMail } from "../dominio/cuenta-bancaria";
 import { leerImporte } from "../dominio/decimal";
 import { MOTIVOS_DEL_ENVIO, type CausaDelEnvio } from "../dominio/motivos-del-envio";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
@@ -114,4 +117,43 @@ export async function descartarSiYaNoCorresponde(
   }
   const nota: NotaDeDescarte = `OMITIDO: ${causa}`;
   return ok(nota);
+}
+
+type DependenciasDeLaConstancia = Readonly<{ transacciones: Transacciones<TxDeCompras> }>;
+
+/** ¿La cuenta con la que se armó el mail sigue siendo la vigente y puede salir? Sin poder leerlo, no (falla cerrado). */
+export async function sigueValiendo(
+  d: DependenciasDeLaConstancia,
+  contexto: ContextoOperativo,
+  listo: Readonly<{ proveedorId: string; cuentaId: string | null }>,
+): Promise<boolean> {
+  const r = await d.transacciones.ejecutar({ contexto }, async (tx) => {
+    const vigente = await tx.cuentasBancarias.vigente(contexto.empresaId, listo.proveedorId);
+    return ok(vigente !== null && vigente.id === listo.cuentaId && puedeSalirEnElMail(vigente));
+  });
+  return r.ok && r.valor;
+}
+
+/** Deja la constancia del intento bajo el bloqueo del pedido, en su propia transacción. `false` si no se pudo guardar. */
+export async function registrar(
+  d: DependenciasDeLaConstancia,
+  contexto: ContextoOperativo,
+  empresaId: EmpresaId,
+  pedidoId: string,
+  hecho: Intento & Readonly<{ cuentaId?: string | null }>,
+): Promise<boolean> {
+  const r = await d.transacciones.ejecutar({ contexto }, async (tx) => {
+    await dejarConstancia(tx, empresaId, pedidoId, hecho);
+    // Con qué versión de la cuenta salió, en la misma transacción que la constancia.
+    if (hecho.cuentaId !== undefined && hecho.cuentaId !== null) {
+      await tx.pedidosDePago.anotarCuentaDelEnvio(
+        empresaId,
+        pedidoId,
+        hecho.numeroDeEnvio,
+        hecho.cuentaId,
+      );
+    }
+    return ok(null);
+  });
+  return r.ok;
 }

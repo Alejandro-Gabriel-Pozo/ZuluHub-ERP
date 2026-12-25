@@ -25,9 +25,9 @@ import { REGLA_VIGENTE, type ReglaDeReparto } from "../dominio/reparto-del-gasto
 import { repartoDelPedido, type FacturaDelPedido } from "../dominio/reparto-del-pedido";
 import type { TxDeCompras } from "./contrato";
 import {
-  dejarConstancia,
+  registrar,
+  sigueValiendo,
   descartarSiYaNoCorresponde,
-  type Intento,
   type LibroDelEnvioDelPedido,
 } from "./descarte-del-envio-del-pedido";
 
@@ -392,41 +392,4 @@ export function crearManejadorDeEnviarPedidoDePago(
       ? { tipo: "HECHO" }
       : falloReintentable("el correo salió pero no se pudo dejar constancia");
   };
-}
-
-/** ¿La cuenta con la que se armó el mail sigue siendo la vigente y puede salir? Sin poder leerlo, no (falla cerrado). */
-async function sigueValiendo(
-  d: DependenciasDelEnvioDelPedido,
-  contexto: ContextoOperativo,
-  listo: Readonly<{ proveedorId: string; cuentaId: string | null }>,
-): Promise<boolean> {
-  const r = await d.transacciones.ejecutar({ contexto }, async (tx) => {
-    const vigente = await tx.cuentasBancarias.vigente(contexto.empresaId, listo.proveedorId);
-    return ok(vigente !== null && vigente.id === listo.cuentaId && puedeSalirEnElMail(vigente));
-  });
-  return r.ok && r.valor;
-}
-
-/** Deja la constancia del intento bajo el bloqueo del pedido, en su propia transacción. `false` si no se pudo guardar. */
-async function registrar(
-  d: DependenciasDelEnvioDelPedido,
-  contexto: ContextoOperativo,
-  empresaId: EmpresaId,
-  pedidoId: string,
-  hecho: Intento & Readonly<{ cuentaId?: string | null }>,
-): Promise<boolean> {
-  const r = await d.transacciones.ejecutar({ contexto }, async (tx) => {
-    await dejarConstancia(tx, empresaId, pedidoId, hecho);
-    // Con qué versión de la cuenta salió, en la misma transacción que la constancia.
-    if (hecho.cuentaId !== undefined && hecho.cuentaId !== null) {
-      await tx.pedidosDePago.anotarCuentaDelEnvio(
-        empresaId,
-        pedidoId,
-        hecho.numeroDeEnvio,
-        hecho.cuentaId,
-      );
-    }
-    return ok(null);
-  });
-  return r.ok;
 }
