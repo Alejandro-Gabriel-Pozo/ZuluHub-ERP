@@ -7,6 +7,7 @@ import {
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { legibleYTocable } from "../../pruebas/ayudas-de-emision";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import type { PrecuentaImpresa } from "./ImprimirCuenta.cliente";
 import type { TrabajoDeImpresion } from "../../patrones/papel/BotonDeImprimir.cliente";
 import type { PapelParaImprimir } from "../../patrones/papel/hoja-del-papel";
 import { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
@@ -53,6 +54,7 @@ const fichaConPlatos: FichaDeLaMesaDeLaPantalla = {
   numero: 7,
   estado: "EN_PEDIDO",
   unidaAMesa: null,
+  cuentaDeLaDivision: null,
   cuentas: [
     {
       cuentaId: "c1",
@@ -189,6 +191,12 @@ const accionesFalsas = () => ({
       dato: { ancho: 80, lineas: [{ texto: "COMANDA", estilo: "NEGRITA" }] },
     }),
   ),
+  imprimirCuenta: vi.fn<(pedido: unknown) => Promise<Respuesta<PrecuentaImpresa>>>(() =>
+    Promise.resolve({
+      ok: true,
+      dato: { precuentaId: "pre-1", numero: 1, trabajoId: "trabajo-pre-1", sinImpresora: false },
+    }),
+  ),
 });
 type Acciones = ReturnType<typeof accionesFalsas>;
 
@@ -243,6 +251,30 @@ afterEach(async () => {
 });
 
 describe("PantallaDeLaMesa", () => {
+  it("«Imprimir cuenta»: un doble toque es un solo pedido, abre el papel de la precuenta y tocar de nuevo después es otra impresión (clave nueva)", async () => {
+    const acciones = accionesFalsas();
+    const vista = await render(pantalla(fichaConPlatos, acciones));
+    const boton = vista.getByRole("button", { name: "Imprimir cuenta" });
+    const claves = () =>
+      acciones.imprimirCuenta.mock.calls.map(
+        ([p]) => (p as { claveIdempotencia: string }).claveIdempotencia,
+      );
+    await boton.dblClick();
+    await vi.waitFor(() => {
+      expect(acciones.papel).toHaveBeenCalledWith({
+        documentoTipo: "PRECUENTA",
+        documentoId: "pre-1",
+      });
+    });
+    expect(new Set(claves()).size).toBe(1);
+    expect(acciones.papel).toHaveBeenCalledTimes(1);
+    await new Promise((listo) => setTimeout(listo, 1600));
+    await boton.click();
+    await vi.waitFor(() => {
+      expect(new Set(claves()).size).toBe(2);
+    });
+  });
+
   it("mesa libre: «Mesa libre» y «Tomar pedido»; axe y tamaños en 390 y 1280 px", async () => {
     for (const [ancho, alto] of [
       [390, 900],

@@ -105,6 +105,7 @@ const fichaParaLaPantalla = (f: FichaDeMesa): FichaParaLaPantalla => ({
   numero: f.numero,
   estado: f.estado,
   unidaAMesa: f.unidaAMesa,
+  cuentaDeLaDivision: f.cuentaDeLaDivision,
   sillas: f.sillas,
   ocupacion: f.ocupacion === null ? null : { ...f.ocupacion },
   cuentas: f.cuentas.map((c) => ({

@@ -2047,6 +2047,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
     },
+    "salon.imprimirCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "salon.registrarCuentaMostrada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "salon.cambiarDeMesa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]"

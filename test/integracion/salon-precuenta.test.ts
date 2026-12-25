@@ -1,0 +1,368 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import {
+  crearConsultasDeComandas,
+  type TxDeConsultasDeComandas,
+} from "../../src/modulos/comandas/publico";
+import type { Transacciones } from "../../src/puertos/transacciones";
+import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
+import { articuloDeBase } from "./stock-apoyo";
+import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
+
+/**
+ * DEC-VEN-143 y migración 0261, contra la base real: la precuenta («Imprimir cuenta») y la marca «cuenta mostrada». Imprimir no cobra ni cierra nada; el doble clic es una sola impresión y dos a la vez se
+ * numeran; la primera marca de cada origen no se pisa; dividir y unir la heredan; el total de la precuenta es el del ticket; otra empresa no la ve; la base no deja editar, borrar ni inventar marcas ajenas.
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 300_000 });
+const monto = (m: string) => ({ moneda: "ARS", monto: m });
+
+describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () => {
+  let m: MundoDeSalon;
+  let proxima = 0;
+  beforeAll(async () => {
+    if (base === null) return;
+    m = await montarSalon(base);
+  });
+  afterAll(async () => {
+    await m.cerrar();
+  });
+
+  const mundo = async () => {
+    const e: EscenarioDeVentas = await m.escenario();
+    const caja = await m.cajaAbierta(e);
+    const gaseosa = await articuloDeBase(m.dueno, e, { clase: "REVENTA" });
+    await m.precio({
+      empresa: e.empresa,
+      producto: gaseosa.producto,
+      precio: "100",
+      desde: "2026-01-01T00:00:00Z",
+    });
+    return { e, caja, gaseosa };
+  };
+  type Mundo = Awaited<ReturnType<typeof mundo>>;
+
+  const agregar = async ({ e, gaseosa }: Mundo, cuentaId: string) => {
+    const lineaId = nuevoId();
+    valorDe(
+      await m.salon.agregarAlPedido(e.gerente, {
+        cuentaId,
+        lineaId,
+        productoId: gaseosa.producto,
+        opcionIds: [],
+        cantidad: "1",
+      }),
+    );
+    return lineaId;
+  };
+  const enviar = async ({ e }: Mundo, cuentaId: string) =>
+    valorDe(
+      await m.salon.enviarACocina(e.gerente, {
+        envioId: nuevoId(),
+        cuentaId,
+        claveIdempotencia: nuevaClave(),
+      }),
+    );
+  /** Una mesa con `n` gaseosas de $ 100 enviadas. */
+  const mesa = async (w: Mundo, n: number) => {
+    const numero = ++proxima;
+    const mesaId = nuevoId();
+    valorDe(
+      await m.salon.crearMesa(w.e.gerente, {
+        mesaId,
+        sucursalId: w.e.sucursal,
+        numero,
+        forma: "CUADRADA",
+        tamano: "CHICA",
+        sillas: 4,
+        columna: 1 + ((numero - 1) % 7) * 2,
+        fila: 1,
+      }),
+    );
+    const cuenta = valorDe(
+      await m.salon.tomarPedido(w.e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+    ).cuentaId;
+    const lineas: string[] = [];
+    for (let i = 0; i < n; i++) lineas.push(await agregar(w, cuenta));
+    await enviar(w, cuenta);
+    return { cuenta, lineas };
+  };
+  const imprimir = (
+    { e }: Mundo,
+    cuentaId: string,
+    clave: string = nuevaClave(),
+    contexto = e.gerente,
+  ) =>
+    m.salon.imprimirCuenta(contexto, {
+      cuentaId,
+      claveIdempotencia: clave,
+      sucursalDeTrabajo: e.sucursal,
+    });
+  const mostrar = ({ e }: Mundo, cuentaId: string) =>
+    m.salon.registrarCuentaMostrada(e.gerente, { cuentaId, sucursalDeTrabajo: e.sucursal });
+  const precuentas = (cuentaId: string) =>
+    m.filas<{ numero: number; total: string; pagado: string }>(
+      "select numero, total::text as total, pagado::text as pagado from precuenta where cuenta_id = $1 order by numero",
+      [cuentaId],
+    );
+  const marcas = async (cuentaId: string) =>
+    (
+      await m.filas<{ origen: string }>(
+        "select origen from cuenta_mostrada where cuenta_id = $1 order by origen",
+        [cuentaId],
+      )
+    ).map((f) => f.origen);
+  const papelDe = async ({ e }: Mundo, precuentaId: string) => {
+    const consultas = crearConsultasDeComandas({
+      transacciones: m.entorno as unknown as Transacciones<TxDeConsultasDeComandas>,
+      reglas: m.reglas,
+    });
+    const papel = valorDe(
+      await consultas.documentoParaImprimir(e.gerente, {
+        documentoTipo: "PRECUENTA",
+        documentoId: precuentaId,
+        sucursalDeTrabajo: e.sucursal,
+      }),
+    );
+    return papel.lineas.map((l) => l.texto.trim());
+  };
+  const cobrar = async ({ e, caja }: Mundo, cuentaId: string, total: string) =>
+    valorDe(
+      await m.salon.cobrarMesa(e.gerente, {
+        sucursalDeTrabajo: e.sucursal,
+        claveIdempotencia: nuevaClave(),
+        cuentaId,
+        ejemplarId: nuevoId(),
+        totalEsperado: monto(total),
+        cobro: {
+          cajaId: caja.cajaId,
+          cobros: [
+            {
+              medioDePagoId: caja.medios["EFECTIVO"] as string,
+              cuentaDeCobroId: null,
+              importe: monto(total),
+            },
+          ],
+        },
+      }),
+    );
+  const dividir = async (w: Mundo, cuenta: string, lineas: readonly string[]) =>
+    valorDe(
+      await m.salon.dividirCuenta(w.e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: cuenta,
+        partes: 2,
+        asignaciones: lineas.map((lineaId, i) => ({
+          lineaId,
+          forma: "ENTERO" as const,
+          parte: i === 0 ? 1 : 2,
+        })),
+        sucursalDeTrabajo: w.e.sucursal,
+      }),
+    ).cuentas.map((c) => c.cuentaId) as [string, string];
+
+  it("imprimir no cobra ni cierra nada: guarda la foto con su total, crea el trabajo y deja la cuenta como mostrada", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 3);
+    const r = valorDe(await imprimir(w, a.cuenta));
+    expect(r).toMatchObject({ numero: 1, yaExistia: false });
+    expect(await precuentas(a.cuenta)).toEqual([{ numero: 1, total: "300.00", pagado: "0.00" }]);
+    expect(await marcas(a.cuenta)).toEqual(["IMPRESION"]);
+    expect(
+      await m.contar(
+        "select count(*) as n from trabajo_de_impresion where documento_tipo = 'PRECUENTA' and documento_id = $1",
+        [r.precuentaId],
+      ),
+    ).toBe(1);
+    expect(
+      await m.contar("select count(*) as n from ticket where cuenta_id = $1", [a.cuenta]),
+    ).toBe(0);
+    expect(
+      await m.contar(
+        "select count(*) as n from cuenta_consumo where id = $1 and estado = 'ABIERTA'",
+        [a.cuenta],
+      ),
+    ).toBe(1);
+    const papel = await papelDe(w, r.precuentaId);
+    expect(papel.filter((l) => l === "No válido como factura")).toHaveLength(2);
+    expect(papel.some((l) => /^Total\s+300,00$/.test(l))).toBe(true);
+    expect(papel).not.toContain("Reimpresión");
+    expect(papel.join("\n")).not.toContain("@");
+  });
+
+  it("doble clic en «Imprimir cuenta» deja una sola precuenta y un solo trabajo, y devuelve yaExistia", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    const clave = nuevaClave();
+    const dos = await Promise.all([imprimir(w, a.cuenta, clave), imprimir(w, a.cuenta, clave)]);
+    const [uno, otro] = dos.map((r) => valorDe(r));
+    expect(uno?.precuentaId).toBe(otro?.precuentaId);
+    expect([uno?.yaExistia, otro?.yaExistia].sort()).toEqual([false, true]);
+    expect(await precuentas(a.cuenta)).toHaveLength(1);
+    expect(
+      await m.contar("select count(*) as n from trabajo_de_impresion where documento_id = $1", [
+        uno?.precuentaId,
+      ]),
+    ).toBe(1);
+  });
+
+  it("CONCURRENCIA: dos impresiones distintas a la vez quedan numeradas 1 y 2, y la segunda dice «Reimpresión»", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    const dos = (await Promise.all([imprimir(w, a.cuenta), imprimir(w, a.cuenta)])).map((r) =>
+      valorDe(r),
+    );
+    expect((await precuentas(a.cuenta)).map((p) => p.numero)).toEqual([1, 2]);
+    const segunda = dos.find((r) => r.numero === 2);
+    expect(await papelDe(w, segunda?.precuentaId ?? "")).toContain("Reimpresión");
+  });
+
+  it("abrir la pantalla de cobro dos veces deja una sola marca, con la primera fecha", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    valorDe(await mostrar(w, a.cuenta));
+    const primera = await m.filas<{ en: string }>(
+      "select mostrada_en::text as en from cuenta_mostrada where cuenta_id = $1",
+      [a.cuenta],
+    );
+    valorDe(await mostrar(w, a.cuenta));
+    expect(
+      await m.filas("select mostrada_en::text as en from cuenta_mostrada where cuenta_id = $1", [
+        a.cuenta,
+      ]),
+    ).toEqual(primera);
+    expect(await marcas(a.cuenta)).toEqual(["PANTALLA"]);
+  });
+
+  it("si la cuenta cambió desde que se imprimió, avisa; sin cambios o sin impresión, no; y no traba el cobro", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    expect(valorDe(await mostrar(w, a.cuenta)).cambioDesdeQueSeImprimio).toBe(false);
+    valorDe(await imprimir(w, a.cuenta));
+    expect(valorDe(await mostrar(w, a.cuenta)).cambioDesdeQueSeImprimio).toBe(false);
+    await agregar(w, a.cuenta);
+    await enviar(w, a.cuenta);
+    expect(valorDe(await mostrar(w, a.cuenta)).cambioDesdeQueSeImprimio).toBe(true);
+    await cobrar(w, a.cuenta, "200.00");
+  });
+
+  it("el total de la precuenta es el del ticket y el del cobro; cobrar deja la marca COBRO", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 3);
+    valorDe(await imprimir(w, a.cuenta));
+    const venta = await cobrar(w, a.cuenta, "300.00");
+    const [p] = await precuentas(a.cuenta);
+    const [t] = await m.filas<{ total: string }>(
+      "select total::text as total from ticket where id = $1",
+      [venta.ticketId],
+    );
+    const [c] = await m.filas<{ s: string }>(
+      "select coalesce(sum(m.importe), 0)::text as s from cobro c join movimiento_caja m on m.id = c.movimiento_id where c.empresa_id = $1",
+      [w.e.empresa],
+    );
+    expect([p?.total, t?.total, c?.s]).toEqual(["300.00", "300.00", "300.00"]);
+    expect(await marcas(a.cuenta)).toEqual(["COBRO", "IMPRESION"]);
+  });
+
+  it("cobrada sin abrir la pantalla ni imprimir queda solo con COBRO", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    await cobrar(w, a.cuenta, "100.00");
+    expect(await marcas(a.cuenta)).toEqual(["COBRO"]);
+  });
+
+  it("al dividir, cada parte hereda la marca; «Toda la mesa» muestra lo pagado y lo que falta", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 2);
+    valorDe(await mostrar(w, a.cuenta));
+    const [una, otra] = await dividir(w, a.cuenta, a.lineas);
+    expect(await marcas(una)).toEqual(["PANTALLA"]);
+    expect(await marcas(otra)).toEqual(["PANTALLA"]);
+    await cobrar(w, una, "100.00");
+    const r = valorDe(await imprimir(w, a.cuenta));
+    expect(await precuentas(a.cuenta)).toEqual([{ numero: 1, total: "200.00", pagado: "100.00" }]);
+    expect(await marcas(otra)).toEqual(["IMPRESION", "PANTALLA"]);
+    const papel = await papelDe(w, r.precuentaId);
+    expect(papel).toEqual(expect.arrayContaining(["Cuenta 1", "Cuenta 2"]));
+    expect(papel.some((l) => /^Falta pagar\s+100,00$/.test(l))).toBe(true);
+  });
+
+  it("al unir mesas, la cuenta destino hereda la marca de la de origen", async () => {
+    const w = await mundo();
+    const destino = await mesa(w, 1);
+    const origen = await mesa(w, 1);
+    valorDe(await imprimir(w, origen.cuenta));
+    valorDe(
+      await m.salon.unirMesas(w.e.gerente, {
+        sucursalDeTrabajo: w.e.sucursal,
+        unionId: nuevoId(),
+        cuentaDestinoId: destino.cuenta,
+        cuentaOrigenId: origen.cuenta,
+        clave: nuevaClave(),
+      }),
+    );
+    expect(await marcas(destino.cuenta)).toEqual(["IMPRESION"]);
+  });
+
+  it("otra empresa no puede imprimir ni marcar una cuenta ajena, y una cuenta sin platos no se imprime", async () => {
+    const w = await mundo();
+    const ajeno = await mundo();
+    const a = await mesa(w, 1);
+    const r = await imprimir(ajeno, a.cuenta);
+    expect(r.ok).toBe(false);
+    expect(await precuentas(a.cuenta)).toEqual([]);
+    expect(await marcas(a.cuenta)).toEqual([]);
+    const mesaId = nuevoId();
+    valorDe(
+      await m.salon.crearMesa(w.e.gerente, {
+        mesaId,
+        sucursalId: w.e.sucursal,
+        numero: ++proxima,
+        forma: "CUADRADA",
+        tamano: "CHICA",
+        sillas: 4,
+        columna: 1 + ((proxima - 1) % 7) * 2,
+        fila: 3,
+      }),
+    );
+    const vacia = valorDe(
+      await m.salon.tomarPedido(w.e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+    ).cuentaId;
+    expect(await imprimir(w, vacia)).toEqual({ ok: false, error: "CUENTA_SIN_PLATOS" });
+  });
+
+  it("la base: no se edita ni se borra, y nadie inventa una marca heredada", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    valorDe(await imprimir(w, a.cuenta));
+    for (const sentencia of [
+      "update precuenta set total = 0 where cuenta_id = $1",
+      "delete from precuenta where cuenta_id = $1",
+      "delete from cuenta_mostrada where cuenta_id = $1",
+    ]) {
+      await expect(m.dueno.query(sentencia, [a.cuenta])).rejects.toMatchObject({ code: "42501" });
+    }
+    await expect(
+      m.dueno.query(
+        `insert into cuenta_mostrada (empresa_id, cuenta_id, origen, sucursal_id, mostrada_por, mostrada_en, heredada_de)
+         select empresa_id, cuenta_id, 'COBRO', sucursal_id, mostrada_por, mostrada_en, cuenta_id from cuenta_mostrada where cuenta_id = $1`,
+        [a.cuenta],
+      ),
+    ).rejects.toMatchObject({ constraint: "cuenta_mostrada_herencia_invalida" });
+  });
+
+  it("la reversión de 0261 se niega con impresiones guardadas", async () => {
+    const sql = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones", "0261_revertir_precuenta_y_cuenta_mostrada.sql"),
+      "utf8",
+    );
+    await m.dueno.query("begin");
+    try {
+      await expect(m.dueno.query(sql)).rejects.toMatchObject({ code: "55000" });
+    } finally {
+      await m.dueno.query("rollback");
+    }
+  });
+});

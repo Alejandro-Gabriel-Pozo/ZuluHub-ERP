@@ -11,8 +11,15 @@ import { CobroDeLaMesa } from "./CobroDeLaMesa.cliente";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 
 const nunca = () => Promise.reject(new Error("no se llama"));
+const CAMBIO = "La cuenta cambió desde que se imprimió. Imprimila de nuevo antes de cobrar.";
+const registrar = (cambioDesdeQueSeImprimio: boolean) =>
+  vi.fn(() => Promise.resolve({ ok: true as const, dato: { cambioDesdeQueSeImprimio } }));
 
-async function mesa(preparado: CobroPreparado, rutaParaAbrirLaCaja: string | null) {
+async function mesa(
+  preparado: CobroPreparado,
+  rutaParaAbrirLaCaja: string | null,
+  registrarMostrada = registrar(false),
+) {
   await render(
     <CobroDeLaMesa
       mesaId="mesa-1"
@@ -22,7 +29,8 @@ async function mesa(preparado: CobroPreparado, rutaParaAbrirLaCaja: string | nul
       textos={textosDeCobrar()}
       textosDeDividir={textosDeDividirEnElCobro()}
       rutaParaAbrirLaCaja={rutaParaAbrirLaCaja}
-      acciones={{ cobrar: nunca, anular: nunca, imprimir: nunca }}
+      avisoDeCambio={CAMBIO}
+      acciones={{ cobrar: nunca, anular: nunca, imprimir: nunca, registrarMostrada }}
     />,
   );
 }
@@ -62,5 +70,29 @@ describe("CobroDeLaMesa sin la caja lista", () => {
     await mesa({ estado: "NO_PERMITIDO", jornadaAbierta: false }, null);
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(cobrar().last()).toBeDisabled();
+  });
+});
+
+describe("CobroDeLaMesa: la cuenta mostrada", () => {
+  const LISTO = {
+    estado: "LISTO",
+    cajaId: "caja-1",
+    opciones: { medios: [], marcasDeTarjeta: [] },
+  } as const;
+
+  it("al abrirse registra la cuenta como mostrada, sin que nadie toque nada", async () => {
+    const registrarMostrada = registrar(false);
+    await mesa(LISTO, "/caja", registrarMostrada);
+    await vi.waitFor(() => {
+      expect(registrarMostrada).toHaveBeenCalledWith({ cuentaId: "cuenta-1" });
+    });
+    await expect.element(page.getByText(CAMBIO)).not.toBeInTheDocument();
+  });
+
+  it("si cambió desde que se imprimió, avisa y no traba «Cobrar»", async () => {
+    await mesa(LISTO, "/caja", registrar(true));
+    await expect.element(page.getByText(CAMBIO)).toBeVisible();
+    await expect.element(cobrar()).toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 });

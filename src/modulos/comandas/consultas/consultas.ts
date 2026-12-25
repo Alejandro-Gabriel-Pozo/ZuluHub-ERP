@@ -15,6 +15,7 @@ import {
   type ErrorDeCantidadParaPapel,
   type ModeloDePapel,
 } from "../dominio/documento";
+import { documentoDePrecuenta } from "../casos-de-uso/precuentas";
 import {
   tipoDeDocumento,
   usoParaElDocumento,
@@ -268,6 +269,39 @@ export function crearConsultasDeComandas(dependencias: DependenciasDeConsultasDe
               motivo: aviso.motivo,
             },
             { copia, ancho: ancho.valor },
+          );
+        }
+        if (tipo.valor === "PRECUENTA") {
+          const precuenta = await tx.precuentas.porId(empresaId, entrada.documentoId);
+          if (precuenta === null) return err("DOCUMENTO_NO_ENCONTRADO");
+          const alcance = exigirSucursal(p.alcance, sucursalId(precuenta.sucursalId));
+          if (!alcance.ok) return alcance;
+          if (esDeOtraSucursal(entrada.sucursalDeTrabajo, precuenta.sucursalId)) {
+            return err("DOCUMENTO_NO_ENCONTRADO");
+          }
+          const ancho = await anchoDe(
+            tx,
+            contexto,
+            precuenta.sucursalId,
+            "PRECUENTA",
+            entrada.impresoraId,
+          );
+          if (!ancho.ok) return ancho;
+          const z = await zona(precuenta.sucursalId);
+          if (!z.ok) return z;
+          const local = (await tx.sucursales.listar(empresaId)).find(
+            (s) => s.id === precuenta.sucursalId,
+          );
+          if (local === undefined) return err("DOCUMENTO_NO_ENCONTRADO");
+          return documentoDePrecuenta(
+            precuenta.foto,
+            {
+              local: local.nombre,
+              fechaYHora: fechaYHora(precuenta.solicitadaEn, z.valor),
+              // Solo lo de antes de la «@»: el papel se lo lleva el cliente y no tiene por qué llevar el correo de nadie.
+              atiende: (await persona(precuenta.foto.atendidaPor)).split("@")[0] ?? "",
+            },
+            { reimpresion: precuenta.numero > 1, ancho: ancho.valor },
           );
         }
         const ficha = await tx.lecturasDeVentas.fichaDeTicket(empresaId, entrada.documentoId);

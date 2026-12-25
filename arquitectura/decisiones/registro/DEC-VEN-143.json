@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-143",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Precuenta: «Imprimir cuenta» en la cuenta abierta, con «No válido como factura» y sin número de comprobante. Imprimirla o abrir el cobro deja la cuenta como mostrada, con quién y cuándo.",
+  "que_cambia": "No cobra ni cierra la mesa ni toca stock. Si la cuenta cambió desde la impresión, avisa al cobrar y no traba. Permiso: imprimir y ver ventas, sin permiso nuevo. Revertir: quitar el botón.",
+  "donde": "Dueño 25/12/2026 (vía el orquestador); arquitectura/propuestas/precuenta/plan.md; src/modulos/salon/casos-de-uso/precuenta.ts"
+}

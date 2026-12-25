@@ -283,6 +283,7 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           id: mesa.id,
         });
         let unidaAMesa: number | null = null;
+        let cuentaDeLaDivision: string | null = null;
         let cuentasParaMostrar: { id: string; parte: number | null; cobrada: boolean }[] = [];
         if (abierta !== null) {
           const union = await tx.unionesYDivisiones.unionPorOrigen(empresaId, abierta.id);
@@ -290,6 +291,7 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           if (union !== null) {
             unidaAMesa = (await tx.mesas.obtener(empresaId, union.mesaDestinoId))?.numero ?? null;
           } else if (division !== null) {
+            cuentaDeLaDivision = abierta.id;
             for (const parte of await tx.unionesYDivisiones.partesDeDivision(
               empresaId,
               division.id,
@@ -382,6 +384,7 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           estado,
           unidaAMesa,
           cuentas,
+          cuentaDeLaDivision,
           sillas: mesa.sillas,
           ocupacion:
             ocupacion === null

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { TipoDeDocumento } from "./impresion";
+import type { FotoDePrecuenta } from "./precuenta";
 import type { TipoDeEnvio } from "./envio";
 
 /**
@@ -42,5 +43,17 @@ export function huellaDeImpresion(
     entrada.documentoId,
     entrada.impresoraId,
     entrada.esCopia,
+  ]);
+}
+
+/** La huella de LO QUE SE COBRARÍA según una precuenta (renglones y total, sin fecha ni quién): si la de la cuenta de hoy es otra, «La cuenta cambió». */
+export function huellaDeFotoDePrecuenta(
+  foto: Readonly<{ partes: FotoDePrecuenta["partes"]; total: string }>,
+): string {
+  return sha([
+    foto.partes.flatMap((p) =>
+      p.lineas.map((l) => [l.cantidad, l.descripcion, l.detalle, l.importe]),
+    ),
+    foto.total,
   ]);
 }

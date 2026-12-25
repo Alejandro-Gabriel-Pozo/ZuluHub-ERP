@@ -34,6 +34,8 @@ export async function sucursalDelDocumento(
     if (aviso === null) return null;
     return (await cuentaPorId(tx, empresaId, aviso.cuentaId))?.sucursalId ?? null;
   }
+  if (tipo === "PRECUENTA")
+    return (await tx.precuentas.porId(empresaId, documentoId))?.sucursalId ?? null;
   return (await tx.tickets.obtener(empresaId, documentoId as never))?.sucursalId ?? null;
 }
 

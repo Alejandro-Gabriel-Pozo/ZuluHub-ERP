@@ -35,6 +35,7 @@ const ficha = (extra: Partial<FichaDeLaMesaDeLaPantalla> = {}): FichaDeLaMesaDeL
   numero: 7,
   estado: "EN_PEDIDO",
   unidaAMesa: null,
+  cuentaDeLaDivision: null,
   cuentas: [
     {
       cuentaId: "c1",

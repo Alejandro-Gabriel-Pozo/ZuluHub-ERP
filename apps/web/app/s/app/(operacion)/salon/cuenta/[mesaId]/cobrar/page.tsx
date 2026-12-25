@@ -14,7 +14,10 @@ import { textosDeVenderACuenta } from "../../../../../../../../ui/plantillas/cob
 import { textosDeDividirEnElCobro } from "../../../../../../../../ui/plantillas/cobrar/textos-de-dividir-en-el-cobro";
 import { textosDeDividir } from "../../../../../../../../ui/plantillas/salon/textos-de-dividir";
 import { CobroDeLaMesa } from "../../../../../../../../ui/plantillas/salon/CobroDeLaMesa.cliente";
-import { armarLaMesa } from "../../../../../../../../ui/plantillas/salon/modelo-de-la-mesa";
+import {
+  armarLaMesa,
+  textosDeLaMesa,
+} from "../../../../../../../../ui/plantillas/salon/modelo-de-la-mesa";
 import {
   anularElTicketAccion,
   cobrarLaMesaAccion,
@@ -24,6 +27,7 @@ import {
   cerrarLaMesaACuentaAccion,
   verElClienteParaVenderAccion,
 } from "../../../../../acciones-de-vender-a-cuenta";
+import { registrarCuentaMostradaAccion } from "../../../../../acciones-de-salon";
 
 type PropsDePagina = Readonly<{
   params: Promise<{ mesaId: string }>;
@@ -105,7 +109,9 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
             cobrar: cobrarLaMesaAccion,
             anular: anularElTicketAccion,
             imprimir: papelDelTicketAccion,
+            registrarMostrada: registrarCuentaMostradaAccion,
           }}
+          avisoDeCambio={textosDeLaMesa().cuentaCambio}
         />
       </ProveedorDelPermisoDeDevolver>,
     );

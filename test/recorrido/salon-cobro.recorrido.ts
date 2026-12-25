@@ -190,6 +190,32 @@ describe.skipIf(base === null)(
       expect(vigilante.tomar()).toEqual([]);
     });
 
+    it("IMPRIMIR CUENTA: doble toque es UNA precuenta que no cobra ni cierra; al abrir el cobro queda como mostrada y, si se agrega algo, avisa que la cuenta cambió", async () => {
+      const antes = await contar("precuenta");
+      await mesaConPedido(20, 9, 6);
+      await enviarYRecargar();
+      await pagina.getByRole("button", { name: "Imprimir cuenta" }).dblclick();
+      // Sin impresora de tickets en este mundo: se ofrece verla en pantalla.
+      await pagina.getByText("No hay impresoras").waitFor();
+      await pagina.getByRole("button", { name: "Ver en pantalla" }).click();
+      await pagina.getByText("No válido como factura").first().waitFor();
+      expect(await contar("precuenta")).toBe(antes + 1);
+      expect(await cuentasAbiertas()).toBeGreaterThan(0);
+
+      await agregarOtroProducto(/^Café/);
+      await pagina.getByRole("heading", { name: "Para enviar" }).waitFor();
+      await enviarYRecargar();
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.waitForURL(/\/cobrar$/);
+      await pagina
+        .getByText("La cuenta cambió desde que se imprimió. Imprimila de nuevo antes de cobrar.")
+        .waitFor();
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.getByText("Cobrado", { exact: true }).waitFor();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
     it("DOS PESTAÑAS cobrando la misma mesa a la vez: uno cobra, el otro recibe «No se pudo cobrar»; en la base hay UN solo ticket más", async () => {
       await mesaConPedido(8, 5);
       await enviarYRecargar();

@@ -50,6 +50,7 @@ const dividida: FichaDeLaMesaDeLaPantalla = {
   numero: 7,
   estado: "OCUPADA",
   unidaAMesa: null,
+  cuentaDeLaDivision: null,
   cuentas: [
     cuenta(1, [linea("a", "ENVIADA", "Milanesa")]),
     cuenta(2, [linea("b", "ENVIADA", "Flan"), linea("c", "PARA_ENVIAR", "Café")]),
@@ -111,6 +112,7 @@ const acciones = () => ({
   reimprimir: accion(),
   declarar: accion(),
   papel: accion(),
+  imprimirCuenta: vi.fn(),
 });
 
 const pantalla = (

@@ -61,3 +61,13 @@ export {
 } from "./persistencia/repositorios-de-comandas";
 export type { RepositorioDeEnvios } from "./persistencia/repositorio-de-envios";
 export type { RepositorioDeImpresion } from "./persistencia/repositorio-de-impresion";
+
+// La precuenta imprimible (plan B): el salón arma la foto y comandas la guarda y la imprime como cualquier otro documento.
+export {
+  registrarPrecuentaEnTx,
+  type EntradaDeRegistrarPrecuenta,
+  type SalidaDeRegistrarPrecuenta,
+} from "./casos-de-uso/precuentas";
+export type { FotoDePrecuenta, LineaDeLaFoto } from "./dominio/precuenta";
+export { huellaDeFotoDePrecuenta } from "./dominio/huella";
+export { detalleDeCocinaDeConjunto } from "./dominio/envio";
