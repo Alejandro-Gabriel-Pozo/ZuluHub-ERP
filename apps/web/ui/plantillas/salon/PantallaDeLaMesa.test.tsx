@@ -924,6 +924,22 @@ describe("PantallaDeLaMesa", () => {
         .toBeVisible();
       await dialogo.getByRole("radio", { name: "Se perdió o se consumió" }).click();
       await expect.element(confirmar).toBeEnabled();
+      // En escritorio, «Cancelar» y «Anular» tienen la misma altura, y la pregunta el mismo rótulo que «Motivo».
+      await page.viewport(1280, 900);
+      const alto = (el: Element) => Math.round(el.getBoundingClientRect().height);
+      expect(alto(confirmar.element())).toBe(
+        alto(dialogo.getByRole("button", { name: "Cancelar" }).element()),
+      );
+      const opcion = (texto: string) => alto(dialogo.getByText(texto, { exact: true }).element());
+      for (const ancho of [1280, 360]) {
+        await page.viewport(ancho, 900);
+        expect(opcion("Volvió al stock o no se preparó")).toBe(opcion("Se perdió o se consumió"));
+      }
+      await page.viewport(1280, 900);
+      const rotulo = (texto: string) =>
+        getComputedStyle(dialogo.getByText(texto, { exact: true }).element()).fontWeight;
+      expect(rotulo("¿Qué pasó con el producto?")).toBe(rotulo("Motivo"));
+      await page.viewport(414, 896);
       tocar(confirmar);
       tocar(confirmar);
       await vi.waitFor(() => {

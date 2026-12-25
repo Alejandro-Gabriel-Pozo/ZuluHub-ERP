@@ -93,10 +93,11 @@ export function HojaDeAnularItem({
           deshabilitado={ocupado}
         />
         {compartida ? null : (
-          <div role="radiogroup" aria-labelledby={idDeLaPregunta}>
-            <Texto>
-              <span id={idDeLaPregunta}>{textos.quePaso}</span>
-            </Texto>
+          <div className={estilos["pregunta"]} role="radiogroup" aria-labelledby={idDeLaPregunta}>
+            {/* El mismo aspecto de rótulo que «Cantidad» y «Motivo» (`CajaDeCampo`). */}
+            <span id={idDeLaPregunta} className={estilos["rotuloDeLaPregunta"]}>
+              {textos.quePaso}
+            </span>
             <OpcionesExcluyentes
               dato="destino-de-lo-anulado"
               nombre={idDeLaPregunta}
