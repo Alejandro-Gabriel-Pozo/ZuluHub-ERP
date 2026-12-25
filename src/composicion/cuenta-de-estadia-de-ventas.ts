@@ -29,10 +29,8 @@ function comoTxDeConsumo(tx: object): TxDeConsumo {
 
 function traducido<T>(
   r: Resultado<T, ErrorDelConsumo | ErrorDePersistencia>,
-): Resultado<T, ErrorDelCargoALaHabitacion> {
+): Resultado<T, ErrorDelCargoALaHabitacion | ErrorDePersistencia> {
   if (r.ok) return ok(r.valor);
-  // Un fallo de la base se tira como está: la transacción lo revierte y lo trata como cualquier otro.
-  if (typeof r.error !== "string") throw r.error;
   return err(r.error === "CUENTA_CERRADA" ? "CARGO_A_HABITACION_RECHAZADO" : r.error);
 }
 

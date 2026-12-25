@@ -1,6 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 
 /**
  * El puerto que ventas declara para cargar una venta a la habitación de un huésped (DEC-RES-101): tipos PROPIOS, nada importado de `reservas`. Lo implementa la composición, que llama a
@@ -22,7 +23,9 @@ export interface CuentaDeEstadiaDeVentas<Tx> {
     contexto: ContextoOperativo,
     persona: PersonaId,
     entrada: Readonly<{ estadiaId: string; sucursalId: string }>,
-  ): Promise<Resultado<Readonly<{ cuentaId: string }>, ErrorDelCargoALaHabitacion>>;
+  ): Promise<
+    Resultado<Readonly<{ cuentaId: string }>, ErrorDelCargoALaHabitacion | ErrorDePersistencia>
+  >;
   cargarEnTx(
     tx: Tx,
     contexto: ContextoOperativo,
@@ -35,12 +38,12 @@ export interface CuentaDeEstadiaDeVentas<Tx> {
       /** Texto decimal en pesos: el total del ticket. */
       total: string;
     }>,
-  ): Promise<Resultado<null, ErrorDelCargoALaHabitacion>>;
+  ): Promise<Resultado<null, ErrorDelCargoALaHabitacion | ErrorDePersistencia>>;
   /** El inverso del cargo al anular el ticket (solo con el huésped en la casa). */
   anularEnTx(
     tx: Tx,
     contexto: ContextoOperativo,
     persona: PersonaId,
     entrada: Readonly<{ estadiaId: string; ticketId: string }>,
-  ): Promise<Resultado<null, ErrorDelCargoALaHabitacion>>;
+  ): Promise<Resultado<null, ErrorDelCargoALaHabitacion | ErrorDePersistencia>>;
 }
