@@ -74,4 +74,9 @@ export const ERRORES_DE_CUENTAS_BANCARIAS_POR_RESTRICCION: Readonly<Record<strin
   respuesta_pago_pedido_fkey: "NO_TRADUCIDA",
   respuesta_de_pago_sobre_pedido_empresa_id_fkey: "NO_TRADUCIDA",
   respuesta_de_pago_sobre_pedido_respondido_por_fkey: "NO_TRADUCIDA",
+  respuesta_de_pago_a_cuenta_sobre_pedido_pkey: "NO_TRADUCIDA",
+  respuesta_a_cuenta_pago_fkey: "NO_TRADUCIDA",
+  respuesta_a_cuenta_factura_fkey: "NO_TRADUCIDA",
+  respuesta_de_pago_a_cuenta_sobre_pedido_empresa_id_fkey: "NO_TRADUCIDA",
+  respuesta_de_pago_a_cuenta_sobre_pedido_respondido_por_fkey: "NO_TRADUCIDA",
 };

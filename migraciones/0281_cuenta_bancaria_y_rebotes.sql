@@ -163,7 +163,7 @@ CREATE TABLE aviso_de_cambio (
   empresa_id     uuid NOT NULL REFERENCES empresa (id),
   pedido_id      uuid NOT NULL,
   comprobante_id uuid NOT NULL,
-  tipo           text NOT NULL CONSTRAINT aviso_tipo_ck CHECK (tipo IN ('ANULADA', 'NOTA_PARCIAL', 'NOTA_TOTAL', 'PAGADA')),
+  tipo           text NOT NULL CONSTRAINT aviso_tipo_ck CHECK (tipo IN ('ANULADA', 'NOTA_PARCIAL', 'NOTA_TOTAL', 'PAGADA', 'PAGADA_PARCIAL')),
   firma          text NOT NULL CONSTRAINT aviso_firma_ck CHECK (char_length(firma) BETWEEN 1 AND 100),
   importe        numeric(18,2) NOT NULL CONSTRAINT aviso_importe_ck CHECK (importe > 0),
   nuevo          numeric(18,2) NOT NULL CONSTRAINT aviso_nuevo_ck CHECK (nuevo >= 0),
@@ -226,6 +226,29 @@ ALTER TABLE respuesta_de_pago_sobre_pedido ENABLE ROW LEVEL SECURITY;
 ALTER TABLE respuesta_de_pago_sobre_pedido FORCE ROW LEVEL SECURITY;
 CREATE POLICY respuesta_de_pago_leer ON respuesta_de_pago_sobre_pedido FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
 CREATE POLICY respuesta_de_pago_alta ON respuesta_de_pago_sobre_pedido FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND respondido_por = (SELECT app_persona_id()) AND empresa_operable(empresa_id));
+
+--- Lo mismo para un «pago a cuenta»: una fila por cada factura pedida que ese pago imputa.
+CREATE TABLE respuesta_de_pago_a_cuenta_sobre_pedido (
+  empresa_id     uuid NOT NULL REFERENCES empresa (id),
+  pago_id        uuid NOT NULL,
+  comprobante_id uuid NOT NULL,
+  pedido_id      uuid NOT NULL,
+  es_del_pedido  boolean NOT NULL,
+  respondido_en  timestamptz NOT NULL DEFAULT now(),
+  respondido_por uuid NOT NULL REFERENCES persona (id),
+  CONSTRAINT respuesta_de_pago_a_cuenta_sobre_pedido_pkey PRIMARY KEY (empresa_id, pago_id, comprobante_id),
+  CONSTRAINT respuesta_a_cuenta_pago_fkey FOREIGN KEY (pago_id, empresa_id) REFERENCES pago_a_proveedor (id, empresa_id),
+  CONSTRAINT respuesta_a_cuenta_factura_fkey FOREIGN KEY (pedido_id, comprobante_id, empresa_id) REFERENCES pedido_de_pago_factura (pedido_id, comprobante_id, empresa_id)
+);
+CREATE TRIGGER respuesta_a_cuenta_solo_insercion BEFORE UPDATE OR DELETE ON respuesta_de_pago_a_cuenta_sobre_pedido FOR EACH ROW EXECUTE FUNCTION solo_insercion();
+CREATE TRIGGER respuesta_a_cuenta_sin_truncate BEFORE TRUNCATE ON respuesta_de_pago_a_cuenta_sobre_pedido FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
+REVOKE ALL ON respuesta_de_pago_a_cuenta_sobre_pedido FROM PUBLIC;
+GRANT SELECT ON respuesta_de_pago_a_cuenta_sobre_pedido TO pedernal_app;
+GRANT INSERT (empresa_id, pago_id, comprobante_id, pedido_id, es_del_pedido, respondido_por) ON respuesta_de_pago_a_cuenta_sobre_pedido TO pedernal_app;
+ALTER TABLE respuesta_de_pago_a_cuenta_sobre_pedido ENABLE ROW LEVEL SECURITY;
+ALTER TABLE respuesta_de_pago_a_cuenta_sobre_pedido FORCE ROW LEVEL SECURITY;
+CREATE POLICY respuesta_a_cuenta_leer ON respuesta_de_pago_a_cuenta_sobre_pedido FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
+CREATE POLICY respuesta_a_cuenta_alta ON respuesta_de_pago_a_cuenta_sobre_pedido FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND respondido_por = (SELECT app_persona_id()) AND empresa_operable(empresa_id));
 
 -- ---------------------------------------------------------------------------------------------
 -- Invariantes por disparador

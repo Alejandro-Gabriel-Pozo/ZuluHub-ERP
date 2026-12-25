@@ -3698,7 +3698,9 @@
   },
   "roles.lista.personas": {
     "porDefecto": "{n} personas",
-    "marcadores": ["n"],
+    "marcadores": [
+      "n"
+    ],
     "usos": [
       {
         "como": "FUNCION",

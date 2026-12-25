@@ -36,6 +36,7 @@ const CON_ID = new Set([
 ]);
 const TABLAS = [
   "respuesta_de_pago_sobre_pedido",
+  "respuesta_de_pago_a_cuenta_sobre_pedido",
   "aviso_de_cambio",
   "envio_de_aviso",
   "cuenta_bancaria_del_proveedor",

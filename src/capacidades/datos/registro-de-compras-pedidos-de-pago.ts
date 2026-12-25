@@ -144,7 +144,10 @@ export const DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO = {
     propositos: [
       DE_LA_CUENTA("Si el pago que se registra es el del pedido en el que está la factura."),
     ],
-    consumidores: ["apps/web/ui/plantillas/compras/pago/FormularioDeDeclararPago.cliente.tsx"],
+    consumidores: [
+      "apps/web/ui/plantillas/compras/pago/FormularioDeDeclararPago.cliente.tsx",
+      "apps/web/ui/plantillas/compras/cuenta/PreguntasDelPedido.cliente.tsx",
+    ],
     ponerPor: ["comprobantes_de_proveedor.pagar"],
     requiere: { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] },
   },

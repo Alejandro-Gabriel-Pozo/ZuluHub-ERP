@@ -3199,6 +3199,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/nueva"
     },
+    "compras.pedidosActivosDeLasFacturas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
     "compras.pedidoActivoDeLaFactura": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/pago"

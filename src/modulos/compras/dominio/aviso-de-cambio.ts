@@ -4,7 +4,7 @@ import { importeParaMostrar } from "../../../primitivas/dinero/importe-para-most
  * EL AVISO A ADMINISTRACIÓN DE QUE CAMBIÓ UNA FACTURA YA PEDIDA (dueño, 25/12/2026). Qué cambió sale de comparar lo pedido con lo que hoy se debe; los textos son los del dueño, palabra por palabra. El primer
  * renglón va destacado. Puro: sin reloj, sin azar, sin I/O. Los importes van en centavos (`bigint`) y el texto decimal solo para mostrar.
  */
-export type TipoDeCambio = "ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA";
+export type TipoDeCambio = "ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA" | "PAGADA_PARCIAL";
 
 export type SituacionDeUnaLinea = Readonly<{
   /** Lo pedido de esa factura. */
@@ -12,6 +12,8 @@ export type SituacionDeUnaLinea = Readonly<{
   anulada: boolean;
   /** El pago vigente de la factura, si lo hay. `esDelPedido`: el camino normal, no avisa. */
   pago: Readonly<{ id: string; esDelPedido: boolean }> | null;
+  /** Los pagos a cuenta vigentes que imputaron la factura y se declararon fuera del pedido. */
+  pagosACuentaPorFuera?: readonly string[];
   /** Lo acreditado por notas de crédito vigentes. */
   acreditado: bigint;
   /** Lo que se debe hoy de la factura (0 si nada). */
@@ -34,6 +36,16 @@ export function situacionDeLaLinea(s: SituacionDeUnaLinea): ResultadoDeUnaLinea 
     };
   }
   const queda = s.pendiente < s.pedido ? s.pendiente : s.pedido;
+  const porFuera = s.pagosACuentaPorFuera ?? [];
+  if (porFuera.length > 0 && s.pendiente < s.pedido) {
+    return {
+      queda,
+      cambio: {
+        tipo: s.pendiente <= 0n ? "PAGADA" : "PAGADA_PARCIAL",
+        firma: `CUENTA:${porFuera.join(",")}:${s.acreditado.toString()}`,
+      },
+    };
+  }
   if (s.acreditado > 0n && s.pendiente < s.pedido) {
     return {
       queda,
@@ -80,6 +92,8 @@ export function lineaDelCambio(
       return `No pagues ${factura}: quedó cubierta por una nota de crédito.`;
     case "PAGADA":
       return `No pagues ${factura}, de ${pesos(d.importe)}: ya se pagó por otro medio.`;
+    case "PAGADA_PARCIAL":
+      return `Cambió el monto de ${factura}: ahora hay que pagar ${pesos(d.nuevo)}, no ${pesos(d.importe)}, por un pago hecho fuera del pedido.`;
   }
 }
 

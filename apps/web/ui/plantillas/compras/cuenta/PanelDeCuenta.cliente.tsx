@@ -9,7 +9,6 @@ import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
 import { CampoImporte } from "../../../componentes/CampoImporte";
 import { CampoNumero } from "../../../componentes/CampoNumero";
-import { Casilla } from "../../../componentes/Casilla";
 import { OpcionesExcluyentes } from "../../../componentes/OpcionesExcluyentes";
 import { Selector } from "../../../componentes/Selector";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
@@ -41,6 +40,12 @@ import {
   type ModoDeAplicacion,
 } from "./modelo-de-cuenta";
 import { BotonesDeGuardarConReintento } from "./BotonesDeGuardarConReintento.cliente";
+import {
+  pedidosAPreguntar,
+  PreguntasDelPedido,
+  type PedidoDeLasFacturas,
+} from "./PreguntasDelPedido.cliente";
+import { FacturasAElegir } from "./FacturasAElegir.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
@@ -60,6 +65,8 @@ export type PropsDePanelDeCuenta = Readonly<{
   admiteEfectivo: boolean;
   /** Las facturas abiertas del proveedor, de la más antigua a la más nueva. */
   facturas: readonly FacturaAbiertaParaElegir[];
+  /** Los pedidos activos en los que hay facturas abiertas. */
+  pedidos?: readonly PedidoDeLasFacturas[];
   /** Las sucursales entre las que se reparte un anticipo; sin ninguna, el reparto es «Sin sucursal» al 100. */
   sucursales: readonly Readonly<{ id: string; nombre: string }>[];
   textos: TextosDeCuenta;
@@ -80,6 +87,7 @@ export function PanelDeCuenta({
   cajas,
   admiteEfectivo,
   facturas,
+  pedidos = [],
   sucursales,
   textos,
 }: PropsDePanelDeCuenta) {
@@ -95,6 +103,7 @@ export function PanelDeCuenta({
     Readonly<Record<string, Readonly<{ elegida: boolean; importe: string }>>>
   >({});
   const [cajaId, setCajaId] = useState("");
+  const [delPedido, setDelPedido] = useState<Readonly<Record<string, string>>>({});
   const [motivoDeCaja, setMotivoDeCaja] = useState("");
   const filasDelReparto = sucursales.length === 0 ? [SIN_SUCURSAL] : sucursales.map((s) => s.id);
   const [reparto, setReparto] = useState<readonly FilaDeReparto[]>(() =>
@@ -123,9 +132,11 @@ export function PanelDeCuenta({
     importe: elegidas[f.comprobanteId]?.importe ?? "",
   }));
   const escrito = { fecha, filas, retenciones, cajaId, motivoDeCaja };
+  const aPreguntar = tipo === "PAGO" ? pedidosAPreguntar(pedidos, modo, elegidas) : [];
   const listo =
     tipo === "PAGO"
-      ? pagoACuentaListo({ ...escrito, modo, facturas: filasDeFacturas })
+      ? pagoACuentaListo({ ...escrito, modo, facturas: filasDeFacturas }) &&
+        aPreguntar.every((p) => (delPedido[p.pedidoId] ?? "") !== "")
       : anticipoListo({ ...escrito, reparto });
   const resumen = resumenDelPago({ modo, filas, retenciones, facturas: filasDeFacturas });
   const conEfectivo = hayEfectivo(filas);
@@ -199,39 +210,14 @@ export function PanelDeCuenta({
                       { valor: "ELEGIR", etiqueta: textos.elegirFacturas },
                     ]}
                   />
-                  {modo === "ELEGIR"
-                    ? facturas.map((f) => {
-                        const fila = elegidas[f.comprobanteId];
-                        return (
-                          <Pila key={f.comprobanteId} separacion={2}>
-                            <Casilla
-                              dato="factura-elegida-del-pago-a-cuenta"
-                              etiqueta={`${f.nombre} · ${formatearImporte(f.pendiente)}${f.vence === null ? "" : ` · ${textos.vence} ${f.vence}`}`}
-                              marcada={fila?.elegida ?? false}
-                              alCambiar={(marcada) => {
-                                cambiarFactura(f.comprobanteId, {
-                                  elegida: marcada,
-                                  ...(marcada && (fila?.importe ?? "") === ""
-                                    ? { importe: f.pendiente }
-                                    : {}),
-                                });
-                              }}
-                            />
-                            {fila?.elegida === true ? (
-                              <CampoImporte
-                                dato="importe-de-factura-del-pago-a-cuenta"
-                                etiqueta={`${textos.importe} · ${f.nombre}`}
-                                nombre={`factura:${f.comprobanteId}`}
-                                valor={fila.importe}
-                                alCambiar={(importe) => {
-                                  cambiarFactura(f.comprobanteId, { importe });
-                                }}
-                              />
-                            ) : null}
-                          </Pila>
-                        );
-                      })
-                    : null}
+                  {modo === "ELEGIR" ? (
+                    <FacturasAElegir
+                      facturas={facturas}
+                      elegidas={elegidas}
+                      cambiar={cambiarFactura}
+                      textos={textos}
+                    />
+                  ) : null}
                 </>
               ) : null}
               {filas.map((fila, i) => (
@@ -381,6 +367,14 @@ export function PanelDeCuenta({
                   )}
                 </Pila>
               )}
+              <PreguntasDelPedido
+                pedidos={aPreguntar}
+                respuestas={delPedido}
+                alCambiar={(pedidoId, valor) => {
+                  setDelPedido((actuales) => ({ ...actuales, [pedidoId]: valor }));
+                }}
+                textos={textos}
+              />
               {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
               <BotonesDeGuardarConReintento
                 listo={listo}

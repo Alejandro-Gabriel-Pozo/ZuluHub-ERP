@@ -91,7 +91,9 @@
   },
   "salon.texto.plano_editor_aviso_cuenta_abierta": {
     "porDefecto": "La mesa {numero} tiene una cuenta abierta: no se puede mover ni quitar.",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "salon.texto.mesa_tomar_pedido": {
     "porDefecto": "Tomar pedido"
@@ -269,7 +271,9 @@
   },
   "salon.texto.admin_mesa_numero": {
     "porDefecto": "Mesa {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "salon.texto.admin_agregar_mesa": {
     "porDefecto": "Agregar mesa"
@@ -354,7 +358,9 @@
   },
   "salon.error.se_superpone_con_la_mesa": {
     "porDefecto": "Se superpone con la mesa {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "salon.error.unico_plato_de_la_cuenta": {
     "porDefecto": "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este. Si no hay nada para cobrar, pedile a alguien con el permiso «Cerrar cuenta sin consumo».",

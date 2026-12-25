@@ -65,6 +65,7 @@ export type EntradaWebDePagoACuenta = Readonly<{
   retenciones?: Retenciones;
   imputaciones?: readonly Readonly<{ comprobanteId: string; importe: string }>[];
   loMasAntiguo?: true;
+  delPedido?: readonly Readonly<{ pedidoId: string; esElPago: boolean }>[] | undefined;
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
 }>;
 
@@ -75,6 +76,10 @@ const FORMA_DE_PAGAR = z.strictObject({
     .max(100)
     .optional(),
   loMasAntiguo: z.literal(true).optional(),
+  delPedido: z
+    .array(z.strictObject({ pedidoId: identificador, esElPago: z.boolean() }))
+    .max(100)
+    .optional(),
 });
 
 export function entradaDePagoACuenta(

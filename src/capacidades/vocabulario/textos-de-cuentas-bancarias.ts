@@ -43,6 +43,11 @@ const USO_AL_PAGAR = [
     archivo: "apps/web/app/s/app/(operacion)/compras/[id]/pago/page.tsx",
     nombre: "PaginaDeDeclararElPago",
   },
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/cuenta/textos-de-cuenta.ts",
+    nombre: "textosDeCuenta",
+  },
 ] as const;
 const DUENO_3 = { decision: "DEC-COM-255" } as const;
 const DUENO_4 = { decision: "DEC-COM-256" } as const;
@@ -221,12 +226,12 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
       "El contacto se cambió hace menos de 30 días. Confirmá con el contacto anterior o pedile que confirme a otra persona con permiso, que no sea quien lo cambió.",
     largoMaximo: 166,
     usos: USO,
-    fuente: DUENO_3,
+    fuente: PADRE_2,
   },
   "compras.cuentas.contacto_bloqueado_sin_anterior": {
     porDefecto:
-      "El contacto se cambió hace menos de 30 días y no queda guardado el anterior. Pedile a otra persona que confirme.",
-    largoMaximo: 122,
+      "El contacto se cambió hace menos de 30 días y no queda guardado el anterior. Pedile a otra persona con permiso que lo confirme, que no sea quien lo cambió.",
+    largoMaximo: 165,
     usos: USO,
     fuente: PADRE_2,
   },

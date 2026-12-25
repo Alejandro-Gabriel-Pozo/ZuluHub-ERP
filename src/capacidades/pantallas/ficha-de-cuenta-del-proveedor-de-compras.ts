@@ -69,6 +69,9 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
     "apps/web/app/s/app/acciones-de-cuenta-del-proveedor.ts",
     "apps/web/servidor/cuenta-del-proveedor.ts",
     "apps/web/servidor/acciones-de-la-cuenta-del-proveedor.ts",
+    "apps/web/ui/plantillas/compras/cuenta/FacturasAElegir.cliente.tsx",
+    "apps/web/ui/plantillas/compras/cuenta/PreguntasDelPedido.cliente.tsx",
+    "apps/web/servidor/respuestas-sobre-pedidos.ts",
     "apps/web/ui/plantillas/compras/cuenta/FilaDeRetencionDelPanel.cliente.tsx",
     "apps/web/ui/plantillas/compras/cuenta/HojaDeAnularEnLaCuenta.cliente.tsx",
     "apps/web/ui/plantillas/compras/cuenta/PanelDeCuenta.cliente.tsx",
@@ -175,6 +178,9 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    "compras.pagos.es_el_del_pedido": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.pagos.si": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    "compras.pagos.no": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
     "compras.cuenta.pagar_a_cuenta": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
     "compras.cuenta.registrar_anticipo": {
       usos: [`${USO}textos-de-cuenta.ts`],

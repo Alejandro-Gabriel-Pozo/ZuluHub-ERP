@@ -36,6 +36,23 @@ export interface RepositorioDeEnviosDePedido {
   ): Promise<void>;
   /** Lo que se contestó al registrar ese pago sobre ese pedido, o `null` si no se preguntó. */
   elPagoEsDelPedido(empresa: EmpresaId, pagoId: string, pedidoId: string): Promise<boolean | null>;
+  /** Lo contestado al registrar un pago a cuenta, una fila por factura pedida que imputa. */
+  anotarRespuestaDelPagoACuenta(
+    empresa: EmpresaId,
+    respuesta: Readonly<{
+      pagoId: string;
+      comprobanteId: string;
+      pedidoId: string;
+      esDelPedido: boolean;
+      por: PersonaId;
+    }>,
+  ): Promise<void>;
+  /** Los pagos a cuenta vigentes (sin anular) que imputaron esa factura y se declararon fuera del pedido. */
+  pagosACuentaPorFuera(
+    empresa: EmpresaId,
+    pedidoId: string,
+    comprobanteId: string,
+  ): Promise<readonly string[]>;
   /** ¿Algún envío de ese pedido llevó una cuenta? */
   llevoCuenta(empresa: EmpresaId, pedidoId: string): Promise<boolean>;
   /** La cuenta que salió en el último envío del pedido vigente de esa factura, o `null`. */
@@ -144,6 +161,42 @@ export function crearRepositorioDeEnviosDePedido(
         .where("r.pedido_id", "=", pedidoId)
         .executeTakeFirst();
       return fila?.es_del_pedido ?? null;
+    },
+    async anotarRespuestaDelPagoACuenta(empresa, respuesta) {
+      await db
+        .insertInto("respuesta_de_pago_a_cuenta_sobre_pedido")
+        .values({
+          empresa_id: empresa,
+          pago_id: respuesta.pagoId,
+          comprobante_id: respuesta.comprobanteId,
+          pedido_id: respuesta.pedidoId,
+          es_del_pedido: respuesta.esDelPedido,
+          respondido_por: respuesta.por,
+        })
+        .execute();
+    },
+    async pagosACuentaPorFuera(empresa, pedidoId, comprobanteId) {
+      if (!esUuid(pedidoId) || !esUuid(comprobanteId)) return [];
+      const filas = await db
+        .selectFrom("respuesta_de_pago_a_cuenta_sobre_pedido as r")
+        .select("r.pago_id as pago_id")
+        .where("r.empresa_id", "=", empresa)
+        .where("r.pedido_id", "=", pedidoId)
+        .where("r.comprobante_id", "=", comprobanteId)
+        .where("r.es_del_pedido", "=", false)
+        .where(({ not, exists, selectFrom }) =>
+          not(
+            exists(
+              selectFrom("pago_a_proveedor as e")
+                .select("e.id")
+                .where("e.empresa_id", "=", empresa)
+                .whereRef("e.anula_a", "=", "r.pago_id"),
+            ),
+          ),
+        )
+        .orderBy("r.pago_id")
+        .execute();
+      return filas.map((f) => f.pago_id);
     },
     async llevoCuenta(empresa, pedidoId) {
       if (!esUuid(pedidoId)) return false;

@@ -86,6 +86,11 @@ async function repasarUnPedido(
       pedido: pedida,
       anulada: comprobante.estado === "ANULADO",
       pago: pago === null ? null : { id: pago.id, esDelPedido: esDelPedido !== false },
+      pagosACuentaPorFuera: await tx.pedidosDePago.pagosACuentaPorFuera(
+        empresaId,
+        pedidoId,
+        linea.comprobanteId,
+      ),
       acreditado:
         leerImporte(await tx.notasDeCredito.acreditadoDe(empresaId, linea.comprobanteId)) ?? 0n,
       pendiente: pendientes.get(linea.comprobanteId) ?? 0n,

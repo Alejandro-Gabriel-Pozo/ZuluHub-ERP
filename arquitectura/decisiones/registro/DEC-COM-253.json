@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Textos propuestos: bloqueo cuando no quedó guardado el contacto anterior, y el aviso de que el pedido cambió mientras se registraba un pago",
-  "que_cambia": "Ficha del proveedor y pantalla de declarar pago",
-  "donde": "textos-de-cuentas-bancarias.ts"
+  "decision": "SUPUESTOS: comienzo «El contacto se cambió hace menos de 30 días.»; variante sin anterior; aviso de pedido cambiado; aviso de pago parcial fuera del pedido",
+  "que_cambia": "Ficha del proveedor, pago y correo a Administración",
+  "donde": "textos-de-cuentas-bancarias.ts; aviso-de-cambio.ts"
 }

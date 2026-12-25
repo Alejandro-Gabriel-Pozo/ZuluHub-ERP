@@ -34,6 +34,7 @@ DROP INDEX public.envio_de_pedido_proveedor_ix;
 DROP INDEX public.envio_de_pedido_enviado_por_numero_uk;
 ALTER TABLE public.envio_de_pedido DROP COLUMN numero_de_envio;
 ALTER TABLE public.envio_de_pedido DROP COLUMN asunto;
+DROP TABLE public.respuesta_de_pago_a_cuenta_sobre_pedido;
 DROP TABLE public.respuesta_de_pago_sobre_pedido;
 DROP TABLE public.envio_de_aviso;
 DROP TABLE public.aviso_de_cambio;

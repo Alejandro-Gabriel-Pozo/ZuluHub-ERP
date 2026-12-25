@@ -124,7 +124,7 @@ export type EsquemaDePedidos = {
     empresa_id: string;
     pedido_id: SoloAlInsertar<string>;
     comprobante_id: SoloAlInsertar<string>;
-    tipo: SoloAlInsertar<"ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA">;
+    tipo: SoloAlInsertar<"ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA" | "PAGADA_PARCIAL">;
     firma: SoloAlInsertar<string>;
     importe: SoloAlInsertar<string>;
     nuevo: SoloAlInsertar<string>;
@@ -140,6 +140,14 @@ export type EsquemaDePedidos = {
     registrado_en: DeLaBase<Date>;
   };
   /** 0281: si el pago registrado de una factura pedida es el del pedido; solo inserción. */
+  respuesta_de_pago_a_cuenta_sobre_pedido: {
+    empresa_id: SoloAlInsertar<string>;
+    pago_id: SoloAlInsertar<string>;
+    comprobante_id: SoloAlInsertar<string>;
+    pedido_id: SoloAlInsertar<string>;
+    es_del_pedido: SoloAlInsertar<boolean>;
+    respondido_por: SoloAlInsertar<string>;
+  };
   respuesta_de_pago_sobre_pedido: {
     empresa_id: string;
     pago_id: SoloAlInsertar<string>;

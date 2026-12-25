@@ -34,15 +34,22 @@
   },
   "fiscal.pantalla.emitir_renglon_numero": {
     "porDefecto": "Renglón {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "fiscal.pantalla.emitir_quitar_renglon": {
     "porDefecto": "Quitar renglón {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "fiscal.pantalla.emitir_punto_de_venta_con_marca": {
     "porDefecto": "{numero} · {marca}",
-    "marcadores": ["marca", "numero"]
+    "marcadores": [
+      "marca",
+      "numero"
+    ]
   },
   "fiscal.pantalla.emitir_condicion_responsable_inscripto": {
     "porDefecto": "IVA Responsable Inscripto"
@@ -80,7 +87,9 @@
   },
   "fiscal.pantalla.emitir_venta_numero": {
     "porDefecto": "Venta N.º {numero}",
-    "marcadores": ["numero"]
+    "marcadores": [
+      "numero"
+    ]
   },
   "fiscal.pantalla.pendientes_titulo": {
     "porDefecto": "Pendientes de facturar"

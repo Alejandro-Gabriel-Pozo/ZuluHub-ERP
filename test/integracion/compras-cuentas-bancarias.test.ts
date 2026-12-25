@@ -622,6 +622,76 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     ).toEqual({ avisos: 0 });
   });
 
+  it("el pago a cuenta también pregunta: sin respuesta no queda nada; «no» avisa una vez con lo que falta; repetir (también a la vez) no duplica", async () => {
+    const { m, factura } = await listo();
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    await envios(m).correr({ pedidoId });
+    const clave = nuevoId();
+    const pagar = (esElPago?: boolean, pedido = pedidoId) =>
+      c.casos.declararPagoACuenta(m.e.gerente, {
+        clave,
+        proveedorId: m.proveedor,
+        fechaDePago: "2026-10-11",
+        medios: [{ medio: "TRANSFERENCIA", importe: "12050.00" }],
+        imputaciones: [{ comprobanteId: factura, importe: "12050.00" }],
+        ...(esElPago === undefined ? {} : { delPedido: [{ pedidoId: pedido, esElPago }] }),
+      });
+    expect(codigoDe(await pagar())).toBe("PAGO_PIDE_RESPUESTA_DEL_PEDIDO");
+    expect(codigoDe(await pagar(false, nuevoId()))).toBe("PAGO_EL_PEDIDO_CAMBIO");
+    expect(await contar(m, "pago_a_proveedor")).toBe(0);
+    const dos = await Promise.all([pagar(false), pagar(false)]);
+    expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(await contar(m, "pago_a_proveedor")).toBe(1);
+    expect(await contar(m, "respuesta_de_pago_a_cuenta_sobre_pedido")).toBe(1);
+    const repasar = crearRepasoDeFacturasCambiadas({
+      transacciones: c.entorno,
+      libroDeProveedores: crearLibroDeProveedores(),
+    });
+    const sistema = {
+      tipo: "OPERATIVO" as const,
+      empresaId: comoEmpresaId(m.e.empresa),
+      personaId: null,
+      marcaDeEntrada: null,
+      ahora: new Date(),
+    };
+    expect(valorDe(await repasar(sistema))).toEqual({ avisos: 1 });
+    expect(valorDe(await repasar(sistema))).toEqual({ avisos: 0 });
+    expect(await contar(m, "aviso_de_cambio", "tipo = 'PAGADA_PARCIAL' AND nuevo = 50")).toBe(1);
+  });
+
+  it("el pago a cuenta que es el del pedido, o que no toca facturas pedidas, no avisa ni pide respuesta", async () => {
+    const { m, factura } = await listo();
+    const suelta = await gastoDe(c, m, "1000.00", "1210.00");
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    await envios(m).correr({ pedidoId });
+    const pagar = (comprobanteId: string, importe: string, delPedido?: boolean) =>
+      c.casos.declararPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        fechaDePago: "2026-10-11",
+        medios: [{ medio: "OTRO", importe }],
+        imputaciones: [{ comprobanteId, importe }],
+        ...(delPedido === undefined ? {} : { delPedido: [{ pedidoId, esElPago: delPedido }] }),
+      });
+    expect(codigoDe(await pagar(suelta, "1210.00"))).toBe("ok");
+    expect(codigoDe(await pagar(factura, "12100.00", true))).toBe("ok");
+    const repasar = crearRepasoDeFacturasCambiadas({
+      transacciones: c.entorno,
+      libroDeProveedores: crearLibroDeProveedores(),
+    });
+    expect(
+      valorDe(
+        await repasar({
+          tipo: "OPERATIVO",
+          empresaId: comoEmpresaId(m.e.empresa),
+          personaId: null,
+          marcaDeEntrada: null,
+          ahora: new Date(),
+        }),
+      ),
+    ).toEqual({ avisos: 0 });
+  });
+
   it("un pago por transferencia guarda con qué cuenta se hizo", async () => {
     const { m, factura } = await listo();
     await conContactos(m);

@@ -9,6 +9,11 @@ import { exigirAlcanceDeSucursal } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
 
+import {
+  anotarRespuestasDelPagoACuenta,
+  type RespuestaSobreUnPedido,
+} from "./pregunta-del-pedido-a-cuenta";
+
 type R<S> = Resultado<S, ErrorDeCompras>;
 
 /** Lo que paga la línea en efectivo (la única que mueve la caja). */
@@ -77,6 +82,9 @@ export async function escribirElPago(
     sucursalIds: readonly string[];
     porcentajes: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[] | null;
     accion: "PAGO_A_CUENTA_DECLARADO" | "ANTICIPO_REGISTRADO";
+    /** Solo el pago a cuenta: el pedido activo de cada factura candidata y lo contestado. */
+    pedidos?: ReadonlyMap<string, string>;
+    respuestas?: readonly RespuestaSobreUnPedido[];
   }>,
 ): Promise<R<SalidaDeUnPagoACuenta>> {
   const { empresaId } = contexto;
@@ -135,6 +143,16 @@ export async function escribirElPago(
     hechoEn: contexto.ahora,
   });
   if (!enElLibro.ok) return err(enElLibro.error);
+  if (datos.pedidos !== undefined) {
+    const anotadas = await anotarRespuestasDelPagoACuenta(tx, empresaId, {
+      pagoId,
+      por: persona,
+      imputado: enElLibro.valor.imputado,
+      pedidos: datos.pedidos,
+      respuestas: datos.respuestas ?? [],
+    });
+    if (!anotadas.ok) return anotadas;
+  }
   // El alcance sobre lo que quedó asentado (sus centros de costo): un pago que no imputó a ninguna factura, o un saldo sin sucursal, es de quien alcanza TODAS.
   const centros = await dependencias.libroDeProveedores.centrosDeCostoDelPagoACuenta(tx, contexto, {
     pagoId,

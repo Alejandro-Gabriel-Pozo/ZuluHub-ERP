@@ -53,7 +53,7 @@ export type EnvioDeDetalle = Readonly<{
 
 export type AvisoDeDetalle = Readonly<{
   avisoId: string;
-  tipo: "ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA";
+  tipo: "ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA" | "PAGADA_PARCIAL";
   puntoDeVenta: number | null;
   numero: number | null;
   importe: string;
@@ -133,6 +133,11 @@ async function estadoDelEnvio(
   return { correo, numeroDeEnvio, paraResolver };
 }
 
+export type PedidoActivoDeFacturas = Readonly<{
+  pedidoId: string;
+  numero: number;
+  comprobanteIds: readonly string[];
+}>;
 /**
  * Las consultas del pedido de pago a Administración (0196): la lista, el detalle y el destinatario vigente. Piden `pedidos_de_pago.ver` y alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-196): la lista muestra
  * facturas de toda la empresa; falla cerrado). Nada sale de otra empresa y el token de respuesta nunca se devuelve.
@@ -306,6 +311,31 @@ export function armarConsultasDePedidosDePago(
           );
           const pedido = id === null ? null : await tx.pedidosDePago.porId(empresaId, id);
           return ok(pedido?.numero == null ? null : { pedidoId: pedido.id, numero: pedido.numero });
+        },
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** Los pedidos activos en los que están esas facturas. Solo para preguntar al registrar un pago a cuenta. */
+    pedidosActivosDeLasFacturas(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ comprobanteIds: readonly string[] }>,
+    ) {
+      return leer(
+        contexto,
+        ["comprobantes_de_proveedor.pagar"] as const,
+        async (tx): Promise<Resultado<readonly PedidoActivoDeFacturas[], ErrorDeCompras>> => {
+          const { empresaId } = contexto;
+          const porPedido = new Map<string, string[]>();
+          for (const comprobanteId of entrada.comprobanteIds) {
+            const id = await tx.pedidosDePago.pedidoVigenteDeLaFactura(empresaId, comprobanteId);
+            if (id !== null) porPedido.set(id, [...(porPedido.get(id) ?? []), comprobanteId]);
+          }
+          const salida: PedidoActivoDeFacturas[] = [];
+          for (const [pedidoId, comprobanteIds] of porPedido) {
+            const pedido = await tx.pedidosDePago.porId(empresaId, pedidoId);
+            if (pedido?.numero == null) continue;
+            salida.push({ pedidoId, numero: pedido.numero, comprobanteIds });
+          }
+          return ok(salida.sort((a, b) => a.numero - b.numero));
         },
       ).then((r) => (r.ok ? r.valor : r));
     },

@@ -7,6 +7,7 @@ import {
   HOJA_DE_ANULAR_EN_LA_CUENTA,
   HOJA_DE_APLICAR_ANTICIPO,
   PAGAR_A_CUENTA,
+  FACTURAS_A_ELEGIR,
   PANEL_DE_CUENTA,
 } from "./del-pago-a-cuenta-de-compras";
 import type { DefinicionDeDato } from "./tipos-de-datos";
@@ -56,7 +57,7 @@ export const DATOS_DE_COMPRAS_CUENTA = {
         "Qué facturas abiertas del proveedor cancela un pago a cuenta (modo «Elegir facturas»).",
       ),
     ],
-    consumidores: [PANEL_DE_CUENTA],
+    consumidores: [FACTURAS_A_ELEGIR],
     ponerPor: PAGAR_A_CUENTA,
     requiere: REQUIERE_COMPRAS,
   },
@@ -67,7 +68,7 @@ export const DATOS_DE_COMPRAS_CUENTA = {
         "Cuánto de un pago a cuenta se aplica a cada factura elegida; que no pase de lo pendiente ni de lo pagado lo comprueba el servidor.",
       ),
     ],
-    consumidores: [PANEL_DE_CUENTA],
+    consumidores: [FACTURAS_A_ELEGIR],
     ponerPor: PAGAR_A_CUENTA,
     requiere: REQUIERE_COMPRAS,
   },
