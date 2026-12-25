@@ -128,6 +128,15 @@
   overflow-wrap: anywhere;
 }
 
+/* Una fecha no se corta por la mitad; si la tabla no entra, se desplaza dentro de su marco (la página no se ensancha). */
+.tabla .palabrasEnteras {
+  overflow-wrap: break-word;
+}
+
+.marcoDeTabla {
+  overflow-x: auto;
+}
+
 /* Lo que completa el nombre de un control solo para quien lo escucha (no se ve). */
 .soloLector {
   position: absolute;

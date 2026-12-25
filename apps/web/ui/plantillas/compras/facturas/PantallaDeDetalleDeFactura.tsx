@@ -36,6 +36,8 @@ export type PropsDePantallaDeDetalleDeFactura = Readonly<{
   historial?: ReactNode;
   /** «Anular» la factura, ya armado por la página; una anulada no lo muestra. */
   anular?: ReactNode;
+  /** La sección «Adjuntos», ya armada por la página; sin ella (no se pudieron leer) el detalle queda como estaba. */
+  adjuntos?: ReactNode;
 }>;
 
 /**
@@ -53,6 +55,7 @@ export function PantallaDeDetalleDeFactura({
   anticipos,
   historial,
   anular,
+  adjuntos,
 }: PropsDePantallaDeDetalleDeFactura) {
   const f = armarLaFichaDeFactura(ficha, textos, sucursales, acciones);
   return (
@@ -159,6 +162,7 @@ export function PantallaDeDetalleDeFactura({
         </section>
       )}
       {anticipos}
+      {adjuntos}
       {f.anulada ? null : anular}
     </div>
   );

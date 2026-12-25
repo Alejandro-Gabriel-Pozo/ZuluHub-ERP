@@ -362,6 +362,40 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
     ).rejects.toThrow();
   });
 
+  it("el reporte cuenta por jornada y persona las de SU sucursal y período; sin el permiso, de otra empresa o con fechas mal, nada", async () => {
+    const w = await mundo();
+    const ajeno = await mundo();
+    for (let i = 0; i < 2; i++) {
+      const a = await mesa(w, 1);
+      valorDe(await cerrar(w, a.cuenta, a.lineas));
+    }
+    const del = await mesa(w, 1);
+    valorDe(await cerrar(w, del.cuenta, del.lineas, w.e.administrador));
+    const todo = { sucursalId: w.e.sucursal, desde: "2000-01-01", hasta: "2200-01-01" };
+    const reporte = valorDe(await m.consultasDeSalon.cerradasSinConsumo(w.e.gerente, todo));
+    expect(reporte.map((f) => f.cuentas).sort()).toEqual([1, 2]);
+    expect(new Set(reporte.map((f) => f.personaId)).size).toBe(2);
+    expect(reporte.every((f) => /^\d{4}-\d{2}-\d{2}$/.test(f.dia))).toBe(true);
+    expect(
+      valorDe(
+        await m.consultasDeSalon.cerradasSinConsumo(w.e.gerente, {
+          ...todo,
+          desde: "2000-01-01",
+          hasta: "2000-12-31",
+        }),
+      ),
+    ).toEqual([]);
+    expect((await m.consultasDeSalon.cerradasSinConsumo(w.e.operador, todo)).ok).toBe(false);
+    // Otra empresa no ve ninguna: la lectura filtra siempre por la suya.
+    expect(valorDe(await m.consultasDeSalon.cerradasSinConsumo(ajeno.e.gerente, todo))).toEqual([]);
+    expect(
+      await m.consultasDeSalon.cerradasSinConsumo(w.e.gerente, { ...todo, desde: "ayer" }),
+    ).toEqual({
+      ok: false,
+      error: "FILTRO_INVALIDO",
+    });
+  });
+
   it("la reversión quita la tabla y sus funciones y se puede repetir", async () => {
     const sql = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones", "0249_revertir_cuenta_cerrada_sin_consumo.sql"),

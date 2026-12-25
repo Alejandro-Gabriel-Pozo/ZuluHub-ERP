@@ -8,6 +8,7 @@
 
 import { TEXTOS_DE_CUENTA_DEL_PROVEEDOR } from "./textos-de-cuenta-del-proveedor";
 import { TEXTOS_DE_GASTOS } from "./textos-de-gastos";
+import { TEXTOS_DE_ADJUNTOS_DE_FACTURA } from "./textos-de-adjuntos-de-factura";
 import { TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS } from "./textos-de-motivos-corregibles-de-compras";
 import { TEXTOS_DE_SALDOS_DE_PROVEEDORES } from "./textos-de-saldos-de-proveedores";
 import { TEXTOS_DE_PERCEPCIONES } from "./textos-de-percepciones";
@@ -25,6 +26,7 @@ const textos = [
 export const TEXTOS_DE_RUBROS_DE_GASTO = {
   ...TEXTOS_DE_GASTOS,
   ...TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS,
+  ...TEXTOS_DE_ADJUNTOS_DE_FACTURA,
   ...TEXTOS_DE_CUENTA_DEL_PROVEEDOR,
   ...TEXTOS_DE_SALDOS_DE_PROVEEDORES,
   ...TEXTOS_DEL_PERIODO,

@@ -1,6 +1,7 @@
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -478,6 +479,20 @@ describe.skipIf(base === null)(
         .waitFor();
       expect(await contar("cuenta_cerrada_sin_consumo")).toBe(registros + 1);
       expect(await cuentasAbiertas()).toBe(0);
+
+      // El reporte (por jornada y persona) se abre desde el menú y muestra la que se acaba de cerrar.
+      await ir(pagina, "/salon");
+      const menu = await abrirAreaDelMenu(pagina, "Ventas");
+      await menu.getByRole("link", { name: "Cerrar cuenta sin consumo" }).click();
+      await pagina.waitForURL(`${mundo.url}/salon/cerradas-sin-consumo`);
+      const tabla = pagina.getByRole("table");
+      await tabla.waitFor();
+      expect(await tabla.getByRole("row").count()).toBeGreaterThanOrEqual(2);
+      for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
+        await pagina.setViewportSize(tamano);
+        expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      }
+      await pagina.setViewportSize(CELULAR);
       expect(vigilante.tomar()).toEqual([]);
     });
 

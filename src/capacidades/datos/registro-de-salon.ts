@@ -29,7 +29,29 @@ const DE_LA_MESA = (para: string): Proposito => ({
     "Pedernal-docs/11-especificaciones/e7-salon-e-impresion-especificacion.md §3.4 (`crearMesa` y `editarMesa`) y §10, y la maqueta aprobada el 09/11/2026 (`mesas.html`, «Agregar mesa» y «Editar mesa», carpeta de prototipos de Pedernal-docs 10-ux-ui); quién: Gerente y Administrador (el dueño, mesas.*)",
 });
 
+const FILTROS_DE_CERRADAS =
+  "apps/web/ui/plantillas/salon/FormularioDeFiltrosDeCerradas.cliente.tsx";
+const DE_CERRADAS = (para: string): DefinicionDeDato => ({
+  ficha: "src/modulos/salon/consultas/sin-consumo.ts",
+  propositos: [
+    {
+      para,
+      fuente:
+        "arquitectura/decisiones/autorizaciones-del-dueno.md (A-69: cerrar sin consumo y su reporte por usuario y día; DEC-SAL-021); quién: Gerente y Administrador",
+    },
+  ],
+  consumidores: [FILTROS_DE_CERRADAS],
+  ponerPor: ["salon.cerrar_sin_consumo"],
+  requiere: REQUIERE_SALON,
+});
+
 export const DATOS_DE_SALON = {
+  "fecha-desde-de-cerradas-sin-consumo": DE_CERRADAS(
+    "Primera jornada del período del reporte de cuentas cerradas sin consumo; sin fechas, el mes en curso.",
+  ),
+  "fecha-hasta-de-cerradas-sin-consumo": DE_CERRADAS(
+    "Última jornada del período del reporte de cuentas cerradas sin consumo; sin fechas, hoy.",
+  ),
   "numero-de-mesa": {
     ficha: FICHA_DE_LA_MESA,
     propositos: [

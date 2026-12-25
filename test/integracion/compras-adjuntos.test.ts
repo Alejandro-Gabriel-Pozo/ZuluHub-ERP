@@ -82,9 +82,9 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
       m.e.empresa,
     ]);
   const vigentes = async (m: MundoDePagos, o: Objetivo, quien = m.e.gerente) =>
-    leido<readonly { adjuntoId: string; nombre: string; anulacion: unknown }[]>(
+    leido<{ adjuntos: readonly { adjuntoId: string; nombre: string; anulacion: unknown }[] }>(
       await c.consultas.listarAdjuntos(quien, { objetivo: o }),
-    ).filter((a) => a.anulacion === null);
+    ).adjuntos.filter((a) => a.anulacion === null);
 
   it("flujo completo: pedir, subir, confirmar; el archivo queda en su lugar definitivo, auditado, y se lista y se baja sin exponer claves", async () => {
     const m = await armarMundo(c);
