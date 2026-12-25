@@ -1,18 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { BotonIcono } from "../../componentes/BotonIcono";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { RUTA_DEL_SALON } from "./rutas-del-salon";
 
-/** La flecha «‹» de la ficha de la mesa (DEC-PAN-132), como la de la ficha del ticket: vuelve al mapa del salón. Solo navega. */
+/** «‹ Volver» de la ficha de la mesa (DEC-PAN-132 y 144), como la de la ficha del ticket: vuelve al mapa del salón. Solo navega. */
 export function VolverAlSalon() {
   const router = useRouter();
   return (
     <div>
-      <BotonIcono
-        etiqueta={texto({}, "ventas.ticket.volver")}
-        icono="atras"
+      <VolverConPalabra
         alTocar={() => {
           router.push(RUTA_DEL_SALON);
         }}
