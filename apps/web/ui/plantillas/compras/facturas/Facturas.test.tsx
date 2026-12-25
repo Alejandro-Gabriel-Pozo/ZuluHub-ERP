@@ -1,3 +1,4 @@
+import { errorDeCodigo } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -381,6 +382,48 @@ describe("Conciliar", () => {
       {...extra}
     />
   );
+
+  it("la propuesta precargada no avisa; cambiarla sí y volver a ella no; conciliada, se apaga antes de ir a la factura", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(conciliar(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    const norte = page.getByLabelText("A conciliar · Norte · Recepción 9");
+    await expect.element(norte).toHaveValue("1.000");
+    expect(avisaAlSalir()).toBe(false);
+    await userEvent.fill(norte, "600");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(norte, "1000");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+    await userEvent.clear(norte);
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    tocar(boton("Confirmar conciliación"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it.each([
+    [
+      "el rechazo del servidor",
+      errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+      "Esta acción no está permitida",
+    ],
+    [
+      "el resultado incierto",
+      { presentacion: "INESPERADO", codigo: "ERROR_INTERNO", referencia: "PD-1" },
+      "PD-1",
+    ],
+  ])("con %s sigue avisando y no navega", async (_caso, error, seVe) => {
+    const irA = vi.fn();
+    const servidor = servidorFalso(() =>
+      Promise.resolve({ ok: false, error } as Awaited<
+        ReturnType<Parameters<typeof PantallaDeConciliar>[0]["conciliar"]>
+      >),
+    );
+    await render(conciliar(servidor, { irA }));
+    await userEvent.fill(page.getByLabelText("A conciliar · Norte · Recepción 9"), "600");
+    tocar(boton("Confirmar conciliación"));
+    await expect.element(page.getByText(seVe)).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
+  });
 
   it("muestra cada línea de la factura con las líneas recibidas de cada sucursal y la propuesta precargada", async () => {
     await render(conciliar(servidorFalso()));
