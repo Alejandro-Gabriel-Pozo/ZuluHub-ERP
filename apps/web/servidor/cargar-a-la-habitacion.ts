@@ -5,6 +5,7 @@ import {
   listarLasHabitacionesParaCargar,
   venderLaVentaALaHabitacion,
 } from "../../../src/composicion/cargar-a-la-habitacion-web";
+import { totalCargadoAHabitaciones } from "../../../src/composicion/cargado-a-habitaciones-web";
 import type { VentaACuentaParaLaPantalla } from "../../../src/composicion/vender-a-cuenta-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
@@ -96,5 +97,18 @@ export function cerrarLaMesaALaHabitacionDelSalon(
       sucursal.dato,
       pedido,
     );
+  });
+}
+
+/** El total «Cargado a habitaciones» de la jornada que muestra el cierre; `null` si no hay o no se puede leer. */
+export async function cargadoAHabitacionesDeLaPagina(
+  contexto: ContextoOperativo,
+  fechaDeNegocio: string,
+) {
+  const sucursal = await laSucursal(contexto);
+  if (!sucursal.ok) return null;
+  return totalCargadoAHabitaciones({ consultas: web.consultasDeVentas }, contexto, {
+    sucursalId: sucursal.dato,
+    fechaDeNegocio,
   });
 }
