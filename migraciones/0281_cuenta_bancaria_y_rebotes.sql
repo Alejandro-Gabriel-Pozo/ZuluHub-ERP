@@ -147,11 +147,60 @@ CREATE TABLE reenvio_de_pedido (
   CONSTRAINT reenvio_pedido_fkey FOREIGN KEY (pedido_id, empresa_id) REFERENCES pedido_de_pago (id, empresa_id)
 );
 
+-- El asunto con el que salió: el aviso de factura cambiada va con el mismo.
+ALTER TABLE envio_de_pedido ADD COLUMN asunto text CONSTRAINT envio_asunto_ck CHECK (asunto IS NULL OR char_length(asunto) BETWEEN 1 AND 400);
 ALTER TABLE envio_de_pedido ADD COLUMN numero_de_envio integer NOT NULL DEFAULT 1 CONSTRAINT envio_numero_de_envio_ck CHECK (numero_de_envio BETWEEN 1 AND 100);
 CREATE UNIQUE INDEX envio_de_pedido_enviado_por_numero_uk ON envio_de_pedido (empresa_id, pedido_id, numero_de_envio) WHERE resultado = 'ENVIADO';
 DROP INDEX envio_de_pedido_enviado_uk;
 -- El aviso de rebote busca el envío por el identificador del proveedor de correo.
 CREATE INDEX envio_de_pedido_proveedor_ix ON envio_de_pedido (id_del_proveedor) WHERE id_del_proveedor IS NOT NULL;
+
+-- 4. El aviso a administración de que cambió una factura ya pedida: uno por cambio, y cada intento de mandarlo.
+CREATE TABLE aviso_de_cambio (
+  id             uuid NOT NULL DEFAULT uuidv7(),
+  empresa_id     uuid NOT NULL REFERENCES empresa (id),
+  pedido_id      uuid NOT NULL,
+  comprobante_id uuid NOT NULL,
+  tipo           text NOT NULL CONSTRAINT aviso_tipo_ck CHECK (tipo IN ('ANULADA', 'NOTA_PARCIAL', 'NOTA_TOTAL', 'PAGADA')),
+  firma          text NOT NULL CONSTRAINT aviso_firma_ck CHECK (char_length(firma) BETWEEN 1 AND 100),
+  importe        numeric(18,2) NOT NULL CONSTRAINT aviso_importe_ck CHECK (importe > 0),
+  nuevo          numeric(18,2) NOT NULL CONSTRAINT aviso_nuevo_ck CHECK (nuevo >= 0),
+  total          numeric(18,2) NOT NULL CONSTRAINT aviso_total_ck CHECK (total >= 0),
+  moneda         char(3) NOT NULL DEFAULT 'ARS' CONSTRAINT aviso_moneda_ck CHECK (moneda = 'ARS'),
+  retenido       boolean NOT NULL,
+  registrado_en  timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT aviso_de_cambio_pkey PRIMARY KEY (id),
+  CONSTRAINT aviso_de_cambio_id_empresa_uk UNIQUE (id, empresa_id),
+  CONSTRAINT aviso_de_cambio_uno_uk UNIQUE (empresa_id, pedido_id, comprobante_id, firma),
+  CONSTRAINT aviso_pedido_fkey FOREIGN KEY (pedido_id, empresa_id) REFERENCES pedido_de_pago (id, empresa_id),
+  CONSTRAINT aviso_comprobante_fkey FOREIGN KEY (comprobante_id, empresa_id) REFERENCES comprobante_de_proveedor (id, empresa_id)
+);
+CREATE TABLE envio_de_aviso (
+  empresa_id    uuid NOT NULL REFERENCES empresa (id),
+  aviso_id      uuid NOT NULL,
+  intento       integer NOT NULL CONSTRAINT envio_de_aviso_intento_ck CHECK (intento >= 1),
+  resultado     text NOT NULL CONSTRAINT envio_de_aviso_resultado_ck CHECK (resultado IN ('ENVIADO', 'FALLO_DEFINITIVO', 'FALLO_REINTENTABLE')),
+  registrado_en timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT envio_de_aviso_pkey PRIMARY KEY (empresa_id, aviso_id, intento),
+  CONSTRAINT envio_de_aviso_aviso_fkey FOREIGN KEY (aviso_id, empresa_id) REFERENCES aviso_de_cambio (id, empresa_id)
+);
+CREATE UNIQUE INDEX envio_de_aviso_enviado_uk ON envio_de_aviso (empresa_id, aviso_id) WHERE resultado = 'ENVIADO';
+CREATE TRIGGER aviso_de_cambio_solo_insercion BEFORE UPDATE OR DELETE ON aviso_de_cambio FOR EACH ROW EXECUTE FUNCTION solo_insercion();
+CREATE TRIGGER aviso_de_cambio_sin_truncate BEFORE TRUNCATE ON aviso_de_cambio FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
+CREATE TRIGGER envio_de_aviso_solo_insercion BEFORE UPDATE OR DELETE ON envio_de_aviso FOR EACH ROW EXECUTE FUNCTION solo_insercion();
+CREATE TRIGGER envio_de_aviso_sin_truncate BEFORE TRUNCATE ON envio_de_aviso FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
+REVOKE ALL ON aviso_de_cambio, envio_de_aviso FROM PUBLIC;
+GRANT SELECT ON aviso_de_cambio, envio_de_aviso TO pedernal_app;
+GRANT INSERT (empresa_id, pedido_id, comprobante_id, tipo, firma, importe, nuevo, total, retenido) ON aviso_de_cambio TO pedernal_app;
+GRANT INSERT (empresa_id, aviso_id, intento, resultado) ON envio_de_aviso TO pedernal_app;
+ALTER TABLE aviso_de_cambio ENABLE ROW LEVEL SECURITY;
+ALTER TABLE aviso_de_cambio FORCE ROW LEVEL SECURITY;
+ALTER TABLE envio_de_aviso ENABLE ROW LEVEL SECURITY;
+ALTER TABLE envio_de_aviso FORCE ROW LEVEL SECURITY;
+CREATE POLICY aviso_leer ON aviso_de_cambio FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
+CREATE POLICY aviso_alta ON aviso_de_cambio FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+CREATE POLICY envio_de_aviso_leer ON envio_de_aviso FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
+CREATE POLICY envio_de_aviso_alta ON envio_de_aviso FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 
 -- ---------------------------------------------------------------------------------------------
 -- Invariantes por disparador
@@ -260,7 +309,7 @@ GRANT INSERT (empresa_id, pedido_id, numero_de_envio, cuenta_id) ON pedido_cuent
 GRANT INSERT (empresa_id, pago_id, cuenta_id) ON pago_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, pedido_id, numero_de_envio) ON rebote_de_pedido TO pedernal_app;
 GRANT INSERT (empresa_id, pedido_id, numero_de_envio, motivo, destinatario, pedido_por) ON reenvio_de_pedido TO pedernal_app;
-GRANT INSERT (numero_de_envio) ON envio_de_pedido TO pedernal_app;
+GRANT INSERT (numero_de_envio, asunto) ON envio_de_pedido TO pedernal_app;
 
 ALTER TABLE cuenta_bancaria_del_proveedor ENABLE ROW LEVEL SECURITY;
 ALTER TABLE cuenta_bancaria_del_proveedor FORCE ROW LEVEL SECURITY;

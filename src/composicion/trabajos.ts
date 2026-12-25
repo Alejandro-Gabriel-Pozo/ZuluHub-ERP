@@ -15,14 +15,17 @@ import {
   type ProveedorDeEmision,
 } from "../modulos/fiscal/publico";
 import {
+  TRABAJO_AVISAR_CAMBIO_DE_FACTURA,
   TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
   TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
+  crearManejadorDeAvisarCambio,
   crearManejadorDeEnviarPedidoDePago,
 } from "../modulos/compras/publico";
 import {
   armarManejadorDeGuardarAdjuntos,
   encolarAdjuntosPendientes,
 } from "./adjuntos-de-respuestas";
+import { repasarAvisosDeCambio } from "./avisos-de-cambio";
 import { empresaId, type EmpresaId } from "../primitivas/identificadores/marca";
 import { ok } from "../primitivas/resultado/resultado";
 import {
@@ -188,6 +191,12 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
       } catch (error) {
         fallas.push(`adjuntos_de_respuestas:${tipoDeFalla(error)}`);
       }
+      // 0281: las facturas que cambiaron en pedidos ya enviados; si falla, avisa al final como los demás.
+      try {
+        await repasarAvisosDeCambio(conexiones, ahora, EMPRESAS_POR_PASADA_DE_RECONCILIACION);
+      } catch (error) {
+        fallas.push(`avisos_de_cambio:${tipoDeFalla(error)}`);
+      }
       // Los trabajos de cuenta corriente que ya no se pueden hacer se cuentan aparte (no frenan al cron).
       const fallidosDeCuenta = await contarFallidosDeCuenta(conexiones, leidas.valor, ahora);
       if (fallas.length > 0) {
@@ -236,6 +245,17 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
                 libroDeProveedores: crearLibroDeProveedores(),
                 // El almacén se arma la primera vez que un pedido lleva archivos (las variables `PEDERNAL_R2_*` se piden entonces).
                 almacen: { leer: (pedido) => conexiones.almacenDeArchivos().leer(pedido) },
+              }),
+            ),
+          ],
+          [
+            TRABAJO_AVISAR_CAMBIO_DE_FACTURA,
+            diferido(() =>
+              crearManejadorDeAvisarCambio({
+                dominioDeRespuestas: dominioDeRespuestas(),
+                maximoDeIntentos: POLITICA_POR_DEFECTO.maximoDeIntentos,
+                transacciones: conexiones.transaccionesDeApp(),
+                correo: conexiones.correo(),
               }),
             ),
           ],

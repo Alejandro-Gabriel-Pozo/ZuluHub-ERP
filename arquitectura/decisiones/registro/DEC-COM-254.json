@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-254",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Cambió una factura ya pedida: a Administración le llega solo un aviso por cambio, con el asunto del pedido y el primer renglón destacado; si falla se reintenta sin duplicar",
+  "que_cambia": "Correo a Administración y detalle del pedido",
+  "donde": "aviso-de-cambio.ts; detectar-cambios-de-pedidos.ts"
+}

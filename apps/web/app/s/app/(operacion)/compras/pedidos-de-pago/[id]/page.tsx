@@ -19,6 +19,7 @@ import {
   cerrarPedidoAccion,
   enviarDatosDeTransferenciaAccion,
   reenviarPedidoAccion,
+  reintentarAvisoAccion,
 } from "../../../../acciones-de-pedidos-de-pago";
 
 // `/compras/pedidos-de-pago/[id]`: el detalle de un pedido. El id es lo único que viene de la dirección: la empresa y el permiso los decide el servidor. «Anular» y «Cerrar pedido» se ofrecen con el permiso de anular; «Anular», solo si el correo falló (DEC-COM-214), rebotó o el pedido quedó para resolver; «Reenviar», solo si rebotó.
@@ -49,6 +50,17 @@ export default async function PaginaDelPedidoDePago({
           textos={textos}
           acciones={
             <>
+              {(await puedeReenviarPedidos(contexto))
+                ? pedido.dato.avisos
+                    .filter((a) => a.estado === "FALLO")
+                    .map((a) => (
+                      <BotonDeReenviarPedido
+                        key={a.avisoId}
+                        accion={reintentarAvisoAccion.bind(null, id, a.avisoId)}
+                        texto={textos.reenviar}
+                      />
+                    ))
+                : null}
               {enviarDatos ? (
                 <BotonDeReenviarPedido
                   accion={enviarDatosDeTransferenciaAccion.bind(null, id)}

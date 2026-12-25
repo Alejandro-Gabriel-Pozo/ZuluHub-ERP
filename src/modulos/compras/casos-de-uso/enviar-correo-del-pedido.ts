@@ -384,6 +384,7 @@ export function crearManejadorDeEnviarPedidoDePago(
       numeroDeEnvio,
       cuentaId: listo.cuentaId,
       resultado: "ENVIADO",
+      asunto: listo.mensaje.asunto,
       idDelProveedor:
         envio.idDelProveedor !== null && /^[A-Za-z0-9_-]{1,100}$/.test(envio.idDelProveedor)
           ? envio.idDelProveedor

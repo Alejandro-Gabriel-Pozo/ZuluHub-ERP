@@ -270,3 +270,9 @@ export type {
   EntradaDeMarcarProblema,
 } from "./casos-de-uso/cuentas-bancarias";
 export type { EntradaDeReenviarPedido } from "./casos-de-uso/reenviar-pedido-de-pago";
+export {
+  crearRepasoDeFacturasCambiadas,
+  TRABAJO_AVISAR_CAMBIO_DE_FACTURA,
+} from "./casos-de-uso/detectar-cambios-de-pedidos";
+export { crearManejadorDeAvisarCambio } from "./casos-de-uso/enviar-aviso-de-cambio";
+export { lineaDelCambio } from "./dominio/aviso-de-cambio";

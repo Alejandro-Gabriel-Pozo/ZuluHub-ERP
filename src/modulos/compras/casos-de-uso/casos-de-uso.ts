@@ -8,6 +8,7 @@ import {
   armarConfirmarCuentaBancaria,
   armarMarcarCuentaConProblema,
 } from "./cuentas-bancarias";
+import { armarReintentarAvisoDeCambio } from "./enviar-aviso-de-cambio";
 import {
   armarEnviarDatosDeTransferencia,
   armarReenviarPedidoDePago,
@@ -152,6 +153,7 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     marcarCuentaConProblema: armarMarcarCuentaConProblema(dependencias),
     reenviarPedidoDePago: armarReenviarPedidoDePago(dependencias),
     enviarDatosDeTransferencia: armarEnviarDatosDeTransferencia(dependencias),
+    reintentarAvisoDeCambio: armarReintentarAvisoDeCambio(dependencias),
     anularPedidoDePago: armarAnularPedidoDePago(dependencias),
     cerrarPedidoDePago: armarCerrarPedidoDePago(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;

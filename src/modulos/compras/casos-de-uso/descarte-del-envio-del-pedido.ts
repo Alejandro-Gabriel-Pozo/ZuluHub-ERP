@@ -21,6 +21,7 @@ export type Intento = Readonly<{
   resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
   idDelProveedor?: string | null;
   messageId?: string | null;
+  asunto?: string | null;
   motivo?: string | null;
 }>;
 
@@ -41,6 +42,7 @@ export async function dejarConstancia(
     numeroDeEnvio: hecho.numeroDeEnvio,
     resultado: hecho.resultado,
     idDelProveedor: hecho.idDelProveedor ?? null,
+    asunto: hecho.asunto ?? null,
     messageId: hecho.messageId ?? null,
     motivo: hecho.motivo ?? null,
   });

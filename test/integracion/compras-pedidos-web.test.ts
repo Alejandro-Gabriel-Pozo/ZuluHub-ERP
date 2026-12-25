@@ -86,6 +86,7 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
     });
     expect(Object.keys(ficha.dato).sort()).toEqual([
       "anulado",
+      "avisos",
       "cerrado",
       "correo",
       "envios",

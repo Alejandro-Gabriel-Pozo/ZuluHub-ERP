@@ -21,6 +21,7 @@ export type PedidoDeLaFicha = EstadoDelPedido &
       numero: number | null;
       importe: string;
     }>[];
+    avisos?: readonly Readonly<{ avisoId: string; linea: string; estado: string }>[] | undefined;
     envios: readonly Readonly<{
       intento: number;
       enviado: boolean;
@@ -83,6 +84,11 @@ export function PantallaDeDetalleDePedido({
           ))}
         </ul>
       )}
+      {(pedido.avisos ?? []).map((a) => (
+        <p key={a.avisoId} className={estilos["renglon"]} role="status">
+          {a.estado === "FALLO" ? `${a.linea} · ${textos.noSePudoEnviar}` : a.linea}
+        </p>
+      ))}
       {acciones}
     </div>
   );

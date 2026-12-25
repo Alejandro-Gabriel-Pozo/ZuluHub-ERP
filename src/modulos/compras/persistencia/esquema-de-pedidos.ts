@@ -61,6 +61,7 @@ export type EsquemaDePedidos = {
     motivo: SoloAlInsertar<string | null>;
     /** 0281: 1 es el primer envío; 2 en adelante, reenvíos de un pedido rebotado. */
     numero_de_envio: ConDefecto<number>;
+    asunto: ConDefecto<string | null>;
     registrado_en: DeLaBase<Date>;
   };
   /** 0281: la cuenta del proveedor, versionada; solo inserción. */
@@ -114,6 +115,27 @@ export type EsquemaDePedidos = {
     empresa_id: string;
     pedido_id: SoloAlInsertar<string>;
     numero_de_envio: SoloAlInsertar<number>;
+    registrado_en: DeLaBase<Date>;
+  };
+  /** 0281: un aviso de factura cambiada por cambio; solo inserción. */
+  aviso_de_cambio: {
+    id: ConDefecto<string>;
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    comprobante_id: SoloAlInsertar<string>;
+    tipo: SoloAlInsertar<"ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA">;
+    firma: SoloAlInsertar<string>;
+    importe: SoloAlInsertar<string>;
+    nuevo: SoloAlInsertar<string>;
+    total: SoloAlInsertar<string>;
+    retenido: SoloAlInsertar<boolean>;
+    registrado_en: DeLaBase<Date>;
+  };
+  envio_de_aviso: {
+    empresa_id: string;
+    aviso_id: SoloAlInsertar<string>;
+    intento: SoloAlInsertar<number>;
+    resultado: SoloAlInsertar<"ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE">;
     registrado_en: DeLaBase<Date>;
   };
   reenvio_de_pedido: {

@@ -44,6 +44,16 @@ export const DECLARACIONES_DE_CUENTAS_BANCARIAS = {
       },
     },
   },
+  reintentarAvisoDeCambio: {
+    accion: "pedidos_de_pago.enviar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO,
+        it: "C7: cada cambio de una factura pedida se avisa una vez, con el mismo asunto; reintentar un aviso fallido no lo duplica; con respuesta con archivo queda retenido",
+      },
+    },
+  },
   reenviarPedidoDePago: {
     accion: "pedidos_de_pago.enviar",
     repeticion: {

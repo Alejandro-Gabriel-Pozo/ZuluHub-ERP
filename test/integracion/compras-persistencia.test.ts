@@ -35,6 +35,8 @@ const CON_ID = new Set([
   "COMPRA_CON_DEVOLUCIONES",
 ]);
 const TABLAS = [
+  "aviso_de_cambio",
+  "envio_de_aviso",
   "cuenta_bancaria_del_proveedor",
   "confirmacion_de_cuenta",
   "problema_de_cuenta",

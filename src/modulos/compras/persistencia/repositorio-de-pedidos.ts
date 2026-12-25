@@ -122,6 +122,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
   };
   const aEnvio = (f: {
     numero_de_envio: number;
+    asunto: string | null;
     intento: number;
     resultado: EnvioRegistrado["resultado"];
     id_del_proveedor: string | null;
@@ -131,6 +132,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
   }): EnvioRegistrado => ({
     intento: f.intento,
     numeroDeEnvio: f.numero_de_envio,
+    asunto: f.asunto,
     resultado: f.resultado,
     idDelProveedor: f.id_del_proveedor,
     messageId: f.message_id,
@@ -341,9 +343,11 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           message_id: envio.messageId,
           motivo: envio.motivo,
           numero_de_envio: envio.numeroDeEnvio,
+          asunto: envio.asunto ?? null,
         })
         .returning([
           "numero_de_envio",
+          "asunto",
           "intento",
           "resultado",
           "id_del_proveedor",
@@ -360,6 +364,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
         .selectFrom("envio_de_pedido as e")
         .select([
           "e.numero_de_envio as numero_de_envio",
+          "e.asunto as asunto",
           "e.intento as intento",
           "e.resultado as resultado",
           "e.id_del_proveedor as id_del_proveedor",

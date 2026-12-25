@@ -2,7 +2,7 @@ import { causaDelEnvio, type CausaDelEnvio } from "../modulos/compras/publico";
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { etiquetaDelPedido } from "../modulos/compras/publico";
+import { etiquetaDelPedido, lineaDelCambio } from "../modulos/compras/publico";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador, leer } from "./entradas-de-facturacion";
@@ -16,7 +16,10 @@ import type { Web } from "./web";
 export type DependenciasDePedidosDePagoWeb = Readonly<{
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCompras"]>,
-    "cerrarPedidoDePago" | "reenviarPedidoDePago" | "enviarDatosDeTransferencia"
+    | "cerrarPedidoDePago"
+    | "reenviarPedidoDePago"
+    | "enviarDatosDeTransferencia"
+    | "reintentarAvisoDeCambio"
   >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCompras"]>,
@@ -51,6 +54,12 @@ export type PedidoParaLaFicha = PedidoParaLaLista &
       importe: string;
     }>[];
     faltanLosDatos: boolean;
+    /** El primer renglón de cada aviso, con las mismas palabras del mail. */
+    avisos: readonly Readonly<{
+      avisoId: string;
+      linea: string;
+      estado: "ENVIADO" | "EN_COLA" | "FALLO" | "RETENIDO";
+    }>[];
     envios: readonly Readonly<{
       intento: number;
       enviado: boolean;
@@ -116,6 +125,19 @@ export function fichaDelPedidoDePago(
       nota: p.nota,
       motivoDeAnulacion: p.motivoDeAnulacion,
       faltanLosDatos: p.faltanLosDatos,
+      avisos: p.avisos.map((a) => ({
+        avisoId: a.avisoId,
+        estado: a.estado,
+        linea: lineaDelCambio({
+          tipo: a.tipo,
+          numeroDeFactura:
+            a.puntoDeVenta === null || a.numero === null
+              ? null
+              : `${String(a.puntoDeVenta).padStart(4, "0")}-${String(a.numero).padStart(8, "0")}`,
+          importe: a.importe,
+          nuevo: a.nuevo,
+        }),
+      })),
       facturas: p.facturas.map((f) => ({
         comprobanteId: f.comprobanteId,
         tipo: f.tipo,
@@ -178,6 +200,22 @@ export function enviarLosDatosDeTransferencia(
     crudo,
     (entrada) => leer(forma, entrada),
     (entrada) => d.casosDeUso().enviarDatosDeTransferencia(contexto, entrada),
+    (salida) => ({ yaEstaba: salida.yaExistia }),
+  );
+}
+
+const formaDeReintentarAviso = z.strictObject({ avisoId: identificador });
+
+export function reintentarElAviso(
+  d: DependenciasDePedidosDePagoWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    (entrada) => leer(formaDeReintentarAviso, entrada),
+    (entrada) => d.casosDeUso().reintentarAvisoDeCambio(contexto, entrada),
     (salida) => ({ yaEstaba: salida.yaExistia }),
   );
 }

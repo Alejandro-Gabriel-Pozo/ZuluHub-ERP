@@ -118,6 +118,8 @@ const TABLAS_DE_NEGOCIO = [
   "pago_cuenta", // 0281
   "rebote_de_pedido", // 0281
   "reenvio_de_pedido", // 0281
+  "envio_de_aviso", // 0281
+  "aviso_de_cambio", // 0281
   "devolucion_cubierta_por_nota", // 0221
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
@@ -807,6 +809,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pago_cuenta:SELECT", // 0281
           "rebote_de_pedido:SELECT", // 0281
           "reenvio_de_pedido:SELECT", // 0281
+          "envio_de_aviso:SELECT", // 0281
+          "aviso_de_cambio:SELECT", // 0281
           "devolucion_cubierta_por_nota:SELECT", // 0221
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
@@ -2267,6 +2271,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         "reenvio_de_pedido.destinatario",
         "reenvio_de_pedido.pedido_por",
         "envio_de_pedido.numero_de_envio",
+        "aviso_de_cambio.empresa_id",
+        "aviso_de_cambio.pedido_id",
+        "aviso_de_cambio.comprobante_id",
+        "aviso_de_cambio.tipo",
+        "aviso_de_cambio.firma",
+        "aviso_de_cambio.importe",
+        "aviso_de_cambio.nuevo",
+        "aviso_de_cambio.total",
+        "aviso_de_cambio.retenido",
+        "envio_de_aviso.empresa_id",
+        "envio_de_aviso.aviso_id",
+        "envio_de_aviso.intento",
+        "envio_de_aviso.resultado",
+        "envio_de_pedido.asunto",
         ...["cantidad", "correo_id", "empresa_id", "respuesta_id"].map(
           (c) => `revision_de_adjuntos.${c}`,
         ),

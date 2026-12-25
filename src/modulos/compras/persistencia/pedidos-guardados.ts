@@ -55,6 +55,8 @@ export type EnvioRegistrado = Readonly<{
   intento: number;
   /** 1 el primero; 2 en adelante, reenvíos tras un rebote. */
   numeroDeEnvio: number;
+  /** El asunto con el que salió (solo en los enviados). */
+  asunto: string | null;
   resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
   idDelProveedor: string | null;
   messageId: string | null;
@@ -64,6 +66,7 @@ export type EnvioRegistrado = Readonly<{
 
 export type EnvioNuevo = Readonly<{
   pedidoId: string;
+  asunto?: string | null;
   numeroDeEnvio: number;
   resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
   idDelProveedor: string | null;

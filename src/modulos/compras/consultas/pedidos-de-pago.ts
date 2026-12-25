@@ -51,6 +51,17 @@ export type EnvioDeDetalle = Readonly<{
   registradoEn: string;
 }>;
 
+export type AvisoDeDetalle = Readonly<{
+  avisoId: string;
+  tipo: "ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA";
+  puntoDeVenta: number | null;
+  numero: number | null;
+  importe: string;
+  nuevo: string;
+  /** `RETENIDO`: no sale porque Administración ya respondió con un archivo. */
+  estado: "ENVIADO" | "EN_COLA" | "FALLO" | "RETENIDO";
+}>;
+
 export type DetalleDePedido = PedidoDeLista &
   Readonly<{
     facturas: readonly (LineaDePedido &
@@ -65,6 +76,8 @@ export type DetalleDePedido = PedidoDeLista &
     envios: readonly EnvioDeDetalle[];
     /** Salió con «CBU pendiente» y la cuenta ya está confirmada: se ofrece mandar los datos de transferencia. */
     faltanLosDatos: boolean;
+    /** Las facturas del pedido que cambiaron y si el aviso salió. */
+    avisos: readonly AvisoDeDetalle[];
   }>;
 
 const ACCION = ["pedidos_de_pago.ver"] as const;
@@ -108,6 +121,11 @@ async function estadoDelEnvio(
         }
       }
     }
+  }
+  // Un aviso retenido es una alerta: hay que resolverlo a mano.
+  if (!anulado) {
+    const avisos = await tx.avisosDeCambio.delPedido(empresaId, pedidoId);
+    if (avisos.some((a) => a.retenido)) paraResolver = true;
   }
   let correo: PedidoDeLista["correo"] = "EN_COLA";
   if (rebotado) correo = "REBOTADO";
@@ -232,7 +250,25 @@ export function armarConsultasDePedidosDePago(
             vigente.problema === null &&
             vigente.confirmacion !== null &&
             !(await tx.pedidosDePago.llevoCuenta(contexto.empresaId, p.id));
+          const avisos: AvisoDeDetalle[] = [];
+          for (const a of await tx.avisosDeCambio.delPedido(contexto.empresaId, p.id)) {
+            const c = await tx.comprobantesDeProveedor.obtener(contexto.empresaId, a.comprobanteId);
+            let estado: AvisoDeDetalle["estado"] = "EN_COLA";
+            if (a.retenido) estado = "RETENIDO";
+            else if (a.envios.includes("ENVIADO")) estado = "ENVIADO";
+            else if (a.envios.at(-1) === "FALLO_DEFINITIVO") estado = "FALLO";
+            avisos.push({
+              avisoId: a.id,
+              tipo: a.tipo,
+              puntoDeVenta: c?.puntoDeVenta ?? null,
+              numero: c?.numero ?? null,
+              importe: a.importe,
+              nuevo: a.nuevo,
+              estado,
+            });
+          }
           return ok({
+            avisos,
             faltanLosDatos,
             ...aLista(
               p,

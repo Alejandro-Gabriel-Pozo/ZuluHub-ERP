@@ -33,6 +33,9 @@ REVOKE SELECT (empresa_id, pedido_id, numero_de_envio, id_del_proveedor) ON publ
 DROP INDEX public.envio_de_pedido_proveedor_ix;
 DROP INDEX public.envio_de_pedido_enviado_por_numero_uk;
 ALTER TABLE public.envio_de_pedido DROP COLUMN numero_de_envio;
+ALTER TABLE public.envio_de_pedido DROP COLUMN asunto;
+DROP TABLE public.envio_de_aviso;
+DROP TABLE public.aviso_de_cambio;
 CREATE UNIQUE INDEX envio_de_pedido_enviado_uk ON public.envio_de_pedido (empresa_id, pedido_id) WHERE resultado = 'ENVIADO';
 
 DROP TABLE public.reenvio_de_pedido;

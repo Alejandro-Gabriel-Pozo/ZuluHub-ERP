@@ -5,6 +5,8 @@ import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import {
   crearIngestaDeRebote,
+  crearManejadorDeAvisarCambio,
+  crearRepasoDeFacturasCambiadas,
   crearManejadorDeEnviarPedidoDePago,
 } from "../../src/modulos/compras/publico";
 import { empresaId as comoEmpresaId } from "../../src/primitivas/identificadores/marca";
@@ -443,6 +445,84 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     valorDe(await cargar(m, 81, 1));
     expect(codigoDe(await mandar())).toBe("ok");
     expect(await contar(m, "reenvio_de_pedido")).toBe(1);
+  });
+
+  it("C7: cada cambio de una factura pedida se avisa una vez, con el mismo asunto; reintentar un aviso fallido no lo duplica; con respuesta con archivo queda retenido", async () => {
+    const { m, factura } = await listo();
+    const otra = await gastoDe(c, m, "1000.00", "1210.00");
+    const pedidoId =
+      valorDe(
+        await c.casos.enviarPedidoDePago(m.e.gerente, {
+          clave: nuevoId().replaceAll("-", ""),
+          facturas: [factura, otra].map((comprobanteId) => ({ comprobanteId, importe: "100.00" })),
+        }),
+      ).pedidos[0]?.pedidoId ?? "";
+    const { correo, correr } = envios(m);
+    await correr({ pedidoId });
+    const repasar = crearRepasoDeFacturasCambiadas({
+      transacciones: c.entorno,
+      libroDeProveedores: crearLibroDeProveedores(),
+    });
+    const sistema = () => ({
+      tipo: "OPERATIVO" as const,
+      empresaId: comoEmpresaId(m.e.empresa),
+      personaId: null,
+      marcaDeEntrada: null,
+      ahora: new Date(),
+    });
+    expect(valorDe(await repasar(sistema()))).toEqual({ avisos: 0 });
+    valorDe(await c.casos.anularGasto(m.e.gerente, { comprobanteId: factura, motivo: "prueba" }));
+    const dos = await Promise.all([repasar(sistema()), repasar(sistema())]);
+    expect(dos.map((r) => (r.ok ? r.valor.avisos : -1)).sort()).toEqual([0, 1]);
+    expect(await contar(m, "aviso_de_cambio")).toBe(1);
+    expect(await contar(m, "trabajo", "tipo = 'avisar_cambio_de_factura'")).toBe(1);
+    const [fila] = await c.filas<{ id: string }>(
+      "select id from aviso_de_cambio where empresa_id = $1",
+      [m.e.empresa],
+    );
+    const avisoId = fila?.id ?? "";
+
+    const correoDelAviso = crearCorreoFalso();
+    correoDelAviso.fallarLasProximas(1, { definitivo: true, motivo: "rechazado" });
+    const avisar = crearManejadorDeAvisarCambio({
+      transacciones: c.entorno,
+      correo: correoDelAviso,
+      dominioDeRespuestas: "respuestas.hotel.test",
+      maximoDeIntentos: 5,
+    });
+    const trabajo = {
+      id: nuevoId(),
+      tipo: "avisar_cambio_de_factura",
+      empresaId: comoEmpresaId(m.e.empresa),
+      datos: { avisoId },
+      intentos: 1,
+    } as unknown as Parameters<typeof avisar>[0];
+    expect(await avisar(trabajo, new Date())).toMatchObject({ tipo: "ERROR", definitivo: true });
+    const reintentar = () => c.casos.reintentarAvisoDeCambio(m.e.gerente, { avisoId });
+    const reintentos = await Promise.all([reintentar(), reintentar()]);
+    expect(reintentos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(await contar(m, "trabajo", "tipo = 'avisar_cambio_de_factura'")).toBe(2);
+    expect(await avisar(trabajo, new Date())).toEqual({ tipo: "HECHO" });
+    await avisar(trabajo, new Date());
+    expect(correoDelAviso.enviados()).toHaveLength(1);
+    const mensaje = correoDelAviso.enviados()[0]?.mensaje;
+    expect(mensaje?.asunto).toBe(correo.enviados()[0]?.mensaje.asunto);
+    expect(mensaje?.texto).toContain("fue anulada.");
+    expect(mensaje?.texto).toContain("queda en $ 100,00.");
+    expect(mensaje?.html).toContain("font-weight:bold");
+
+    // Con una respuesta que trajo un archivo, el cambio siguiente no sale: queda la alerta.
+    await c.filas(
+      `with r as (insert into respuesta_de_pedido (empresa_id, pedido_id, mensaje_externo, remitente, estado, recibida_en)
+                  values ($1, $2, 'msg-1', 'administracion@hotel.test', 'ASIGNADA', now()) returning id)
+       insert into adjunto_de_respuesta (empresa_id, respuesta_id, id_externo, nombre, incrustado, resultado, tipo_de_contenido, tamano_en_bytes, huella_sha256, clave_del_objeto)
+       select $1, r.id, 'a-1', 'comprobante.pdf', false, 'GUARDADO', 'application/pdf', 10, repeat('a', 64), 'recibidos/' || $1 || '/' || r.id || '/' || repeat('a', 64) from r`,
+      [m.e.empresa, pedidoId],
+    );
+    valorDe(await c.casos.anularGasto(m.e.gerente, { comprobanteId: otra, motivo: "prueba" }));
+    expect(valorDe(await repasar(sistema()))).toEqual({ avisos: 1 });
+    expect(await contar(m, "aviso_de_cambio", "retenido")).toBe(1);
+    expect(await contar(m, "trabajo", "tipo = 'avisar_cambio_de_factura'")).toBe(2);
   });
 
   it("un pago por transferencia guarda con qué cuenta se hizo", async () => {
