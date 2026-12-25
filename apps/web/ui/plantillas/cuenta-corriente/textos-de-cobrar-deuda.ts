@@ -24,6 +24,8 @@ export type TextosDeCobrarDeuda = Readonly<{
   salon: string;
   mostrador: string;
   factura: string;
+  reparto: string;
+  seImputa: string;
 }>;
 
 export function textosDeCobrarDeuda(): TextosDeCobrarDeuda {
@@ -47,6 +49,8 @@ export function textosDeCobrarDeuda(): TextosDeCobrarDeuda {
     salon: texto({}, "salon.texto.grupo_salon"),
     mostrador: texto({}, "navegacion.grupo.mostrador"),
     factura: texto({}, "fiscal.pantalla.tipo_factura"),
+    reparto: texto({}, "cuenta_corriente.cobro_a_cuenta.reparto"),
+    seImputa: texto({}, "cuenta_corriente.cobro_a_cuenta.se_imputa"),
   };
 }
 

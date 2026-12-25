@@ -70,4 +70,6 @@ export const DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA = {
 export const DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA = {
   buscarClientesConDeuda: { accion: "cuenta_corriente.cobrar_a_cuenta" },
   deudaParaCobrar: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  previsualizarCobrarDeuda: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  cobroDeDeudaPorClave: { accion: "cuenta_corriente.cobrar_a_cuenta" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

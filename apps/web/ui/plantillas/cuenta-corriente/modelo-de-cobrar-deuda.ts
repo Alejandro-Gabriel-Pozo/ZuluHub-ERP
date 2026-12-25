@@ -144,19 +144,40 @@ export const quedaDebiendo = (hoja: HojaDeCobrarDeuda, cobrado: Importe): string
     restar(importeDesdeTexto(ARS, hoja.total.monto), importeDesdeTexto(ARS, cobrado.monto)),
   );
 
-/** El pedido para el servidor (`entradas-de-cobranza-a-cuenta.ts`): la clave del intento, el cliente, la caja, los cobros netos y las deudas marcadas en el orden de la lista. */
+export type RepartoMostrado = Readonly<{
+  imputaciones: readonly Readonly<{ cargoId: string; importe: Importe }>[];
+}>;
+
+/** Las marcadas en el orden de la lista: el orden en que se saldan. */
+export const marcadasEnOrden = (
+  hoja: HojaDeCobrarDeuda,
+  marcadas: readonly string[],
+): readonly string[] => hoja.deudas.map((d) => d.cargoId).filter((id) => marcadas.includes(id));
+
+/** De qué es una vista previa: cambia con la deuda, el importe o las marcas, y entonces la anterior ya no vale. */
+export const llaveDeLaVista = (
+  hoja: HojaDeCobrarDeuda,
+  seCobra: string,
+  primero: readonly string[],
+): string =>
+  [
+    seCobra,
+    primero.join(","),
+    hoja.deudas.map((d) => `${d.cargoId}:${d.falta.monto}`).join(","),
+  ].join("|");
+
+/** El pedido para el servidor (`entradas-de-cobranza-a-cuenta.ts`, sin la clave: la pone el envío): el cliente, la caja, los cobros netos, las marcadas en el orden de la lista y el reparto que se mostró. */
 export function pedidoDeCobrarDeuda(entrada: {
-  clave: string;
   hoja: HojaDeCobrarDeuda;
   cajaId: string;
   cuenta: CuentaDeLaDeuda;
   marcadas: readonly string[];
+  vista: RepartoMostrado;
 }): Readonly<Record<string, unknown>> | null {
-  const { clave, hoja, cajaId, cuenta, marcadas } = entrada;
+  const { hoja, cajaId, cuenta, marcadas, vista } = entrada;
   if (cuenta.seCobra === null) return null;
-  const primero = hoja.deudas.map((d) => d.cargoId).filter((id) => marcadas.includes(id));
+  const primero = marcadasEnOrden(hoja, marcadas);
   return {
-    claveIdempotencia: clave,
     clienteId: hoja.cliente.id,
     cajaId,
     cobros: cuenta.entran.map(({ pago, medio, monto }) => ({
@@ -166,6 +187,7 @@ export function pedidoDeCobrarDeuda(entrada: {
       ...datosParaEnviar(pago, medio),
     })),
     ...(primero.length === 0 ? {} : { primero }),
+    esperado: vista.imputaciones.map((i) => ({ cargoId: i.cargoId, monto: i.importe.monto })),
   };
 }
 

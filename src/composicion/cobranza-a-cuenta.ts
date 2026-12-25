@@ -42,6 +42,10 @@ export function crearLecturasDeCobrarDeuda(
     transacciones: d.transacciones,
     reglas: d.reglas,
     apoyo: crearApoyoDeLaCompensacion(),
+    ingresoPorClave: async (tx, empresa, clave) => {
+      const acto = await tx.movimientosDeDinero.porClave(empresa, clave);
+      return acto === null ? null : { ingresoId: acto.id, sucursalId: acto.sucursalId };
+    },
     nombreDeLaSucursal: async (tx, empresa, sucursal) =>
       (await tx.sucursales.obtener(empresa, sucursal))?.nombre ?? null,
   });

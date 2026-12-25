@@ -5,11 +5,15 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { restaurarConexion, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { MedioParaCobrar } from "../cobrar/modelo-de-cobro";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
-import { PantallaDeCobrarDeuda, type DeudaCobrada } from "./PantallaDeCobrarDeuda.cliente";
-import type { HojaDeCobrarDeuda } from "./modelo-de-cobrar-deuda";
+import {
+  PantallaDeCobrarDeuda,
+  type DeudaCobrada,
+  type ElCobro,
+} from "./PantallaDeCobrarDeuda.cliente";
+import type { HojaDeCobrarDeuda, RepartoMostrado } from "./modelo-de-cobrar-deuda";
 import { textosDeCobrarDeuda } from "./textos-de-cobrar-deuda";
 
 /**
@@ -75,6 +79,24 @@ const COBRADA: DeudaCobrada = {
 
 let contador = 0;
 type Cobrar = (pedido: unknown) => Promise<Respuesta<DeudaCobrada>>;
+type Buscar = (pedido: unknown) => Promise<Respuesta<ElCobro>>;
+const INTENTO = "empresa-1:cliente-1";
+const GUARDADA = `pedernal:intento-de-cobro:${INTENTO}`;
+
+/** El servidor de mentira de la vista previa: primero lo marcado y el resto en orden, como el de verdad. */
+const repartir = (pedido: unknown): Promise<Respuesta<RepartoMostrado>> => {
+  const { monto, primero = [] } = pedido as { monto: string; primero?: string[] };
+  let falta = Math.round(Number(monto) * 100);
+  const orden = [...primero, ...["cargo-1", "cargo-2"].filter((id) => !primero.includes(id))];
+  const imputaciones = orden.flatMap((cargoId) => {
+    const toma = Math.min(falta, 100000);
+    falta -= toma;
+    return toma === 0
+      ? []
+      : [{ cargoId, importe: { moneda: "ARS", monto: (toma / 100).toFixed(2) } }];
+  });
+  return Promise.resolve({ ok: true, dato: { imputaciones } });
+};
 
 async function pantalla(
   o: Partial<{
@@ -83,9 +105,13 @@ async function pantalla(
     motivo: string;
     ticketId: string;
     cobrar: Cobrar;
+    buscar: Buscar;
   }> = {},
 ) {
   const cobrar = vi.fn<Cobrar>(o.cobrar ?? (() => Promise.resolve({ ok: true, dato: COBRADA })));
+  const buscar = vi.fn<Buscar>(
+    o.buscar ?? (() => Promise.resolve({ ok: true, dato: { entro: false } })),
+  );
   await render(
     <PantallaDeCobrarDeuda
       hoja={o.hoja ?? HOJA}
@@ -94,12 +120,16 @@ async function pantalla(
       puedeCobrar={o.puedeCobrar ?? true}
       motivoSinPermiso={o.motivo ?? null}
       cobrar={cobrar}
+      previsualizar={repartir}
+      buscarElCobro={buscar}
+      intentoDe={INTENTO}
       ticketId={o.ticketId}
       nuevoId={() => `id-${String(++contador)}`}
       esperaEntreVerificacionesMs={10}
+      esperaDeLaVistaPreviaMs={0}
     />,
   );
-  return { cobrar };
+  return { cobrar, buscar };
 }
 
 const importe = () => page.getByRole("textbox", { name: "Importe" }).first();
@@ -110,6 +140,7 @@ describe("PantallaDeCobrarDeuda", () => {
   afterEach(() => {
     restaurarConexion();
     router.refresh.mockClear();
+    localStorage.clear();
   });
 
   it("arranca con la más antigua marcada, o con la del ticket por el que se llegó", async () => {
@@ -127,7 +158,7 @@ describe("PantallaDeCobrarDeuda", () => {
     const { cobrar } = await pantalla();
     await userEvent.click(page.getByRole("checkbox").nth(1));
     await userEvent.fill(importe(), "1500");
-    await tocar(boton("Cobrar $ 1.500,00"), 2);
+    await userEvent.dblClick(boton("Cobrar $ 1.500,00"));
     await expect.element(page.getByText("Cobro registrado")).toBeVisible();
     expect(cobrar).toHaveBeenCalledTimes(1);
     expect(cobrar.mock.calls[0]?.[0]).toMatchObject({
@@ -204,5 +235,115 @@ describe("PantallaDeCobrarDeuda", () => {
     await userEvent.fill(importe(), "100");
     await expect.element(boton("Cobrar $ 100,00")).toBeDisabled();
     await expect.element(page.getByText("Falta un permiso")).toBeVisible();
+  });
+
+  it("antes de confirmar muestra cuánto va a cada deuda, y el pedido lleva eso mismo", async () => {
+    const { cobrar } = await pantalla();
+    await userEvent.click(page.getByRole("checkbox").nth(0));
+    await userEvent.click(page.getByRole("checkbox").nth(1));
+    await userEvent.fill(importe(), "1500");
+    await expect.element(page.getByText("Cómo se reparte")).toBeVisible();
+    const filas = () =>
+      page
+        .getByRole("row")
+        .elements()
+        .slice(1)
+        .map((f) => f.textContent);
+    expect(filas()[0]).toContain("1042");
+    expect(filas()[1]).toContain("1041");
+    expect(filas()[1]).toContain("500,00");
+    await userEvent.click(boton("Cobrar $ 1.500,00"));
+    await vi.waitFor(() => {
+      expect(cobrar).toHaveBeenCalledTimes(1);
+    });
+    expect(cobrar.mock.calls[0]?.[0]).toMatchObject({
+      primero: ["cargo-2"],
+      esperado: [
+        { cargoId: "cargo-2", monto: "1000.00" },
+        { cargoId: "cargo-1", monto: "500.00" },
+      ],
+    });
+  });
+
+  const ENTRO: ElCobro = {
+    entro: true,
+    total: { moneda: "ARS", monto: "100.00" },
+    imputaciones: [
+      {
+        cargoId: "cargo-1",
+        documento: { tipo: "TICKET", numero: 1041, esDelSalon: true },
+        fecha: "2026-12-02",
+        importe: { moneda: "ARS", monto: "100.00" },
+      },
+    ],
+  };
+
+  it("se cortó la red y el cobro había entrado: lo muestra y no deja cobrar otra vez", async () => {
+    const { cobrar, buscar } = await pantalla({
+      cobrar: () => Promise.reject(new Error("red cortada")),
+      buscar: () => Promise.resolve({ ok: true, dato: ENTRO }),
+    });
+    await userEvent.fill(importe(), "100");
+    await userEvent.click(boton("Cobrar $ 100,00"));
+    await expect.element(page.getByText("Cobro registrado")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(1);
+    expect(buscar).toHaveBeenCalledTimes(1);
+    expect(page.getByRole("button").elements()).toEqual([]);
+    expect(localStorage.getItem(GUARDADA)).toBeNull();
+  });
+
+  it("se cortó la red y no había entrado: recién entonces se puede cobrar, con la misma clave aunque cambie lo marcado", async () => {
+    let veces = 0;
+    const { cobrar, buscar } = await pantalla({
+      cobrar: () =>
+        ++veces === 1
+          ? Promise.reject(new Error("red cortada"))
+          : Promise.resolve({ ok: true, dato: COBRADA }),
+    });
+    await userEvent.fill(importe(), "100");
+    await userEvent.click(boton("Cobrar $ 100,00"));
+    await vi.waitFor(() => {
+      expect(buscar).toHaveBeenCalledTimes(1);
+    });
+    await expect.element(boton("Cobrar $ 100,00")).toBeEnabled();
+    await userEvent.click(page.getByRole("checkbox").nth(1));
+    await userEvent.click(boton("Cobrar $ 100,00"));
+    await expect.element(page.getByText("Cobro registrado")).toBeVisible();
+    const claves = cobrar.mock.calls.map(
+      (c) => (c[0] as { claveIdempotencia: string }).claveIdempotencia,
+    );
+    expect(claves).toHaveLength(2);
+    expect(claves[0]).toBe(claves[1]);
+  });
+
+  it("al volver a abrir con un intento sin respuesta, primero pregunta y mientras tanto no cobra", async () => {
+    localStorage.setItem(GUARDADA, "clave-pendiente");
+    let responder: (r: Respuesta<ElCobro>) => void = () => undefined;
+    const { cobrar, buscar } = await pantalla({
+      buscar: () =>
+        new Promise<Respuesta<ElCobro>>((r) => {
+          responder = r;
+        }),
+    });
+    await expect.element(boton("Cobrar deuda")).toBeDisabled();
+    await expect.element(importe()).toBeDisabled();
+    expect(buscar).toHaveBeenCalledWith({
+      claveIdempotencia: "clave-pendiente",
+      clienteId: "cliente-1",
+    });
+    responder({ ok: true, dato: ENTRO });
+    await expect.element(page.getByText("Cobro registrado")).toBeVisible();
+    expect(cobrar).not.toHaveBeenCalled();
+  });
+
+  it("si la clave ya había entrado con otro contenido, el rechazo muestra el cobro que entró", async () => {
+    await pantalla({
+      cobrar: () =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") }),
+      buscar: () => Promise.resolve({ ok: true, dato: ENTRO }),
+    });
+    await userEvent.fill(importe(), "100");
+    await userEvent.click(boton("Cobrar $ 100,00"));
+    await expect.element(page.getByText("Cobro registrado")).toBeVisible();
   });
 });

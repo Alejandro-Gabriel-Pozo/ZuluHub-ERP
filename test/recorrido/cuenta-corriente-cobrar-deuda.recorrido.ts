@@ -146,4 +146,71 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar deuda", ()
     ).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("corte de red: si el cobro había entrado lo muestra al volver y no cobra dos veces; si no había entrado, se cobra una sola vez aunque cambie lo marcado", async () => {
+    await sembrarTicketsACuenta(mundo, {
+      precio: "1000.00",
+      cantidad: 2,
+      mismoCliente: { clienteId: sembrado.clienteId, clienteNombre: sembrado.clienteNombre },
+    });
+    const antes = await ingresos();
+    await pagina.goto(`${mundo.url}${RUTA_DE_COBRAR_DEUDA}`);
+    await pagina.waitForLoadState("networkidle");
+    await abrirLaDeuda();
+    const hoja = pagina.url();
+
+    // El pedido LLEGA al servidor y se procesa, pero la respuesta se pierde; después no hay red para preguntar. Se corta en el `fetch` de la página, después de que el servidor contestó.
+    await pagina.evaluate(() => {
+      const original = window.fetch;
+      let cortado = false;
+      window.fetch = async (...argumentos) => {
+        if (cortado) throw new TypeError("corte de red");
+        const respuesta = await original(...argumentos);
+        const cuerpo = argumentos[1]?.body;
+        if (typeof cuerpo === "string" && cuerpo.includes('"cobros"')) {
+          await respuesta.text();
+          cortado = true;
+          throw new TypeError("corte de red");
+        }
+        return respuesta;
+      };
+    });
+    await pagina.getByRole("textbox", { name: "Importe" }).fill("300");
+    await pagina.getByRole("button", { name: "Cobrar $ 300,00", exact: true }).click();
+    await expect.poll(ingresos).toBe(antes + 1);
+    expect(
+      await pagina.getByRole("button", { name: "Cobrar $ 300,00", exact: true }).isDisabled(),
+    ).toBe(true);
+    // La persona recarga: la pantalla pregunta primero y muestra el cobro que ya entró.
+    await pagina.goto(hoja);
+    await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(await ingresos()).toBe(antes + 1);
+
+    // Ahora el pedido NO llega: se pregunta, no había entrado, se cambia lo marcado y se cobra una vez.
+    await pagina.goto(hoja);
+    await pagina.waitForLoadState("networkidle");
+    let primera = true;
+    await pagina.route("**/caja/cobrar-deuda/**", async (ruta) => {
+      const pedido = ruta.request();
+      if (primera && (pedido.postData() ?? "").includes('"cobros"')) {
+        primera = false;
+        return ruta.abort();
+      }
+      return ruta.continue();
+    });
+    await pagina.getByRole("textbox", { name: "Importe" }).fill("200");
+    const cobrar = pagina.getByRole("button", { name: "Cobrar $ 200,00", exact: true });
+    await cobrar.click();
+    await expect.poll(() => primera).toBe(false);
+    await expect.poll(() => cobrar.isEnabled()).toBe(true);
+    expect(await ingresos()).toBe(antes + 1);
+    await pagina.getByRole("checkbox").nth(1).check();
+    await cobrar.click();
+    await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
+    expect(await ingresos()).toBe(antes + 2);
+    await pagina.unroute("**/caja/cobrar-deuda/**");
+    // Los cortes provocados dejan errores de red en la consola: son los buscados.
+    vigilante.tomar();
+  });
 });

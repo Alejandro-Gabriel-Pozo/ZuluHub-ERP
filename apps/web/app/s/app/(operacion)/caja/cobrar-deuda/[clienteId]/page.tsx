@@ -7,7 +7,11 @@ import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetall
 import { textosDeCobrar } from "../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { PantallaDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente";
 import { textosDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda";
-import { cobrarDeudaAccion } from "../../../../acciones-de-cobrar-deuda";
+import {
+  buscarCobroDeDeudaAccion,
+  cobrarDeudaAccion,
+  previsualizarDeudaAccion,
+} from "../../../../acciones-de-cobrar-deuda";
 
 type PropsDePagina = Readonly<{
   params: Promise<{ clienteId: string }>;
@@ -35,6 +39,9 @@ export default async function PaginaDeCobrarDeuda({ params, searchParams }: Prop
           puedeCobrar={permiso.puede}
           motivoSinPermiso={permiso.motivo}
           cobrar={cobrarDeudaAccion}
+          previsualizar={previsualizarDeudaAccion}
+          buscarElCobro={buscarCobroDeDeudaAccion}
+          intentoDe={`${contexto.empresaId}:${clienteId}`}
           ticketId={typeof ticket === "string" ? ticket : undefined}
         />
       );

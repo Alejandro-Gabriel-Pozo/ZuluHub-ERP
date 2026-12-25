@@ -6,9 +6,12 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
   importeAJson,
   importeCero,
+  importeDesdeJson,
   sumar,
+  type Importe,
   type ImporteJson,
 } from "../../../primitivas/dinero/importe";
+import { exigirClave } from "../../../primitivas/libro/publico";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { LARGO_MAXIMO_DEL_NOMBRE_O_RAZON_SOCIAL } from "../../../primitivas/texto/nombre-o-razon-social";
 import {
@@ -23,8 +26,11 @@ import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   cargosAbiertosDeLasPartes,
   creditosAbiertos,
+  movimientosDeLasPartes,
   repartirLoMasAntiguo,
 } from "../../saldos_de_partes/publico";
+import { asientosDeLaCobranza } from "../casos-de-uso/cobrar-al-cliente-en-tx";
+import { repartoDeLaDeuda } from "../casos-de-uso/reparto-de-la-deuda";
 import { cargosParaElReparto } from "../casos-de-uso/cargos-para-el-reparto";
 import type { TxDeCobranzaACuenta } from "../casos-de-uso/cobranza-a-cuenta";
 import { DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA } from "../casos-de-uso/declaraciones-de-cobranza-a-cuenta";
@@ -33,7 +39,8 @@ import type {
   DocumentoDeUnCargo,
 } from "../casos-de-uso/puertos-de-compensacion";
 import { ORIGEN_DEL_CARGO_DE_VENTA } from "../dominio/cargo-de-venta";
-import { creditoAplicable } from "../dominio/cobranza-a-cuenta";
+import { claveDelIngresoDeLaCobranza, creditoAplicable } from "../dominio/cobranza-a-cuenta";
+import { MOVIMIENTOS_MAXIMOS_DEL_CLIENTE } from "../casos-de-uso/saldo-a-favor-del-cliente";
 import { datosDeLosClientes } from "./datos-de-clientes";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
@@ -80,6 +87,12 @@ export type DependenciasDeCobrarDeuda<Tx extends TxDeCobranzaACuenta> = Readonly
   transacciones: Transacciones<Tx>;
   reglas: ReglasDeEmpresa;
   apoyo: ApoyoDeLaCompensacion<Tx>;
+  /** El ingreso de caja hecho con esa clave de idempotencia (la del ingreso), o `null`: lo lee la composición en Caja. */
+  ingresoPorClave: (
+    tx: Tx,
+    empresa: EmpresaId,
+    clave: string,
+  ) => Promise<Readonly<{ ingresoId: string; sucursalId: SucursalId }> | null>;
   /** El nombre de una sucursal de la empresa (rotula cada caja), o `null`: lo lee la composición. */
   nombreDeLaSucursal: (tx: Tx, empresa: EmpresaId, sucursal: SucursalId) => Promise<string | null>;
 }>;
@@ -217,6 +230,165 @@ export function armarDeudaParaCobrar<Tx extends TxDeCobranzaACuenta>(
           hayDeudaEnOtraSucursal: todos.length > enOrden.length,
           tieneSaldoAFavor: creditos.some((c) => creditoAplicable(c.clase)),
           sucursal,
+        });
+      },
+    );
+  };
+}
+
+export type RepartoMostrado = Readonly<{
+  imputaciones: readonly Readonly<{ cargoId: string; importe: ImporteJson }>[];
+}>;
+
+export type ErrorAlPrevisualizarCobrarDeuda =
+  | "CLIENTE_NO_ENCONTRADO"
+  | "IMPORTE_INVALIDO"
+  | "DEUDA_CAMBIO"
+  | "IMPORTE_SUPERA_LO_ADEUDADO"
+  | "DEUDA_FUERA_DE_ALCANCE"
+  | MotivoDeRechazo
+  | ErrorDePersistencia;
+
+/** Antes de confirmar: cuánto de `total` iría a cada deuda, con la MISMA función que el cobro (`repartoDeLaDeuda`). Solo lectura. */
+export function armarPrevisualizarCobrarDeuda<Tx extends TxDeCobranzaACuenta>(
+  d: DependenciasDeCobrarDeuda<Tx>,
+) {
+  return async function previsualizarCobrarDeuda(
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ clienteId: string; total: ImporteJson; primero?: readonly string[] }>,
+  ): Promise<Resultado<RepartoMostrado, ErrorAlPrevisualizarCobrarDeuda>> {
+    if (!esUuidCanonico(entrada.clienteId)) return err("CLIENTE_NO_ENCONTRADO");
+    let total: Importe;
+    try {
+      total = importeDesdeJson(entrada.total);
+    } catch {
+      return err("IMPORTE_INVALIDO");
+    }
+    if (total.moneda !== ARS || total.unidades <= 0n) return err("IMPORTE_INVALIDO");
+    return d.transacciones.ejecutar(
+      { contexto, aislamiento: "serializable", soloLectura: true },
+      async (
+        tx,
+      ): Promise<
+        Resultado<RepartoMostrado, Exclude<ErrorAlPrevisualizarCobrarDeuda, ErrorDePersistencia>>
+      > => {
+        const permiso = await exigirAccion(
+          d.reglas,
+          DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA.previsualizarCobrarDeuda.accion,
+          () => tx.autorizacion.delActor(contexto),
+        );
+        if (!permiso.ok) return permiso;
+        if ((await tx.partes.obtener(contexto.empresaId, entrada.clienteId)) === null) {
+          return err("CLIENTE_NO_ENCONTRADO");
+        }
+        const reparto = await repartoDeLaDeuda(
+          tx,
+          contexto,
+          entrada.clienteId,
+          total,
+          entrada.primero ?? [],
+          "SOLO_LO_VISIBLE",
+        );
+        if (!reparto.ok) return reparto;
+        return ok({
+          imputaciones: reparto.valor.imputaciones.map((i) => ({
+            cargoId: i.cargoId,
+            importe: importeAJson(i.importe),
+          })),
+        });
+      },
+    );
+  };
+}
+
+export type CobroYaHecho =
+  | Readonly<{ entro: false }>
+  | Readonly<{
+      entro: true;
+      total: ImporteJson;
+      imputaciones: readonly Readonly<{
+        cargoId: string;
+        documento: DocumentoDeUnCargo | null;
+        fecha: string | null;
+        importe: ImporteJson;
+      }>[];
+    }>;
+
+export type ErrorAlBuscarElCobro =
+  | "CLIENTE_NO_ENCONTRADO"
+  | "CLAVE_DE_IDEMPOTENCIA_INVALIDA"
+  | ErrorDeAlcance
+  | MotivoDeRechazo
+  | ErrorDePersistencia;
+
+/**
+ * «¿Entró un cobro con esta clave?»: lo que la pantalla pregunta cuando no supo la respuesta (corte de red, página recargada) ANTES de dejar cobrar otra vez. `entro: false` no promete que no vaya a
+ * entrar (el pedido puede estar en vuelo): por eso quien reintenta usa la MISMA clave, y el ingreso único por clave impide el segundo cobro. Un cobro de otro cliente o de otra empresa no se cuenta.
+ */
+export function armarCobroDeDeudaPorClave<Tx extends TxDeCobranzaACuenta>(
+  d: DependenciasDeCobrarDeuda<Tx>,
+) {
+  return async function cobroDeDeudaPorClave(
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ claveDeIdempotencia: string; clienteId: string }>,
+  ): Promise<Resultado<CobroYaHecho, ErrorAlBuscarElCobro>> {
+    if (!esUuidCanonico(entrada.clienteId)) return err("CLIENTE_NO_ENCONTRADO");
+    const clave = exigirClave(entrada.claveDeIdempotencia);
+    if (!clave.ok) return err("CLAVE_DE_IDEMPOTENCIA_INVALIDA");
+    return d.transacciones.ejecutar(
+      { contexto, aislamiento: "serializable", soloLectura: true },
+      async (
+        tx,
+      ): Promise<
+        Resultado<CobroYaHecho, "CLIENTE_NO_ENCONTRADO" | ErrorDeAlcance | MotivoDeRechazo>
+      > => {
+        const permiso = await exigirAccion(
+          d.reglas,
+          DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA.cobroDeDeudaPorClave.accion,
+          () => tx.autorizacion.delActor(contexto),
+        );
+        if (!permiso.ok) return permiso;
+        const empresa = contexto.empresaId;
+        const ingreso = await d.ingresoPorClave(
+          tx,
+          empresa,
+          claveDelIngresoDeLaCobranza(clave.valor),
+        );
+        if (ingreso === null) return ok({ entro: false as const });
+        const delAlcance = exigirSucursal(
+          await tx.autorizacion.sucursalesDelActor(contexto),
+          ingreso.sucursalId,
+        );
+        if (!delAlcance.ok) return delAlcance;
+        const { cobranza } = await asientosDeLaCobranza(tx, contexto, ingreso.ingresoId);
+        if (cobranza === null || cobranza.parteId !== entrada.clienteId) {
+          return ok({ entro: false as const });
+        }
+        const pares = (await tx.imputaciones.paresVigentesDe(empresa, cobranza.id)).filter(
+          (p) => p.saldanteId === cobranza.id,
+        );
+        const libro = await movimientosDeLasPartes(
+          tx,
+          contexto,
+          [entrada.clienteId],
+          "A_COBRAR",
+          MOVIMIENTOS_MAXIMOS_DEL_CLIENTE,
+        );
+        const cargos = new Map(libro.map((c) => [c.asientoId, c]));
+        const documentos = await d.apoyo.documentosDeLosCargos(
+          tx,
+          empresa,
+          pares.flatMap((p) => cargos.get(p.saldadoId) ?? []),
+        );
+        return ok({
+          entro: true as const,
+          total: importeAJson({ ...cobranza.importe, unidades: -cobranza.importe.unidades }),
+          imputaciones: pares.map((p) => ({
+            cargoId: p.saldadoId,
+            documento: documentos.get(p.saldadoId) ?? null,
+            fecha: cargos.get(p.saldadoId)?.fechaNegocio ?? null,
+            importe: importeAJson(p.importe),
+          })),
         });
       },
     );

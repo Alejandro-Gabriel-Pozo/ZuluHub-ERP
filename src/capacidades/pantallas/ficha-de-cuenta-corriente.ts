@@ -114,6 +114,7 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
     "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente.tsx",
     "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cobrar-deuda.ts",
     "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+    "apps/web/ui/plantillas/cuenta-corriente/useCobroDeDeuda.cliente.ts",
   ],
   rutas: [
     "/caja/cuenta-corriente",

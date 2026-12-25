@@ -1,6 +1,8 @@
 import { armarAnularCobranzaACuenta } from "./anular-cobranza-a-cuenta";
 import {
   armarBuscarClientesConDeuda,
+  armarCobroDeDeudaPorClave,
+  armarPrevisualizarCobrarDeuda,
   armarDeudaParaCobrar,
   type DependenciasDeCobrarDeuda,
 } from "../consultas/cobrar-deuda";
@@ -42,6 +44,8 @@ export function crearConsultasDeCobrarDeuda<Tx extends TxDeCobranzaACuenta>(
   return {
     buscarClientesConDeuda: armarBuscarClientesConDeuda(dependencias),
     deudaParaCobrar: armarDeudaParaCobrar(dependencias),
+    previsualizarCobrarDeuda: armarPrevisualizarCobrarDeuda(dependencias),
+    cobroDeDeudaPorClave: armarCobroDeDeudaPorClave(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA, unknown>;
 }
 

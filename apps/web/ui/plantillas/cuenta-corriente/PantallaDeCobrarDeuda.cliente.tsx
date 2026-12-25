@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/dinero/limites-de-cobro";
@@ -15,7 +15,6 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { FilaDeCobro } from "../cobrar/FilaDeCobro.cliente";
 import { pagoAdicional, type PagoEnEdicion } from "../cobrar/modelo-de-cobro";
 import type { TextosDeCobrar } from "../cobrar/textos-de-cobrar";
-import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
 import estilos from "./CuentaCorriente.module.css";
 import { cajaInicial } from "./modelo-de-cobranza-a-cuenta";
 import {
@@ -23,19 +22,28 @@ import {
   cuentaDeLaDeuda,
   fechaDeLaCaja,
   lineasDeLoCobrado,
+  llaveDeLaVista,
   marcadasAlAbrir,
+  marcadasEnOrden,
   nombreDeLaDeuda,
   pagoInicialDeLaDeuda,
   pedidoDeCobrarDeuda,
   quedaDebiendo,
   type HojaDeCobrarDeuda,
+  type RepartoMostrado,
 } from "./modelo-de-cobrar-deuda";
+import type { CargoDeLaHoja } from "./modelo-de-compensar";
+import { formatearFecha } from "../../patrones/formato-fiscal";
+import { useCobroDeDeuda } from "./useCobroDeDeuda.cliente";
 import { SIN_DATO } from "./modelo-de-cuenta-corriente";
 import { RUTA_DE_COBRAR_DEUDA } from "./rutas-de-cuenta-corriente";
 import { cobrarImporte, entraEnLaCaja } from "./textos-de-cobrar-a-cuenta";
 import { topeDeLaDeuda, type TextosDeCobrarDeuda } from "./textos-de-cobrar-deuda";
 
 const uuid = (): string => crypto.randomUUID();
+
+/** Cuánto espera la vista previa después del último cambio (no un pedido por tecla). */
+const ESPERA_DE_LA_VISTA_PREVIA_MS = 300;
 
 export type DeudaCobrada = Readonly<{
   total: Readonly<{ moneda: string; monto: string }>;
@@ -46,6 +54,19 @@ export type DeudaCobrada = Readonly<{
   yaExistia: boolean;
 }>;
 
+/** Un cobro que había entrado y se averiguó después: trae el nombre de cada deuda, porque la hoja ya puede no tenerla. */
+export type CobroEncontrado = Readonly<{
+  total: Readonly<{ moneda: string; monto: string }>;
+  imputaciones: readonly Readonly<{
+    cargoId: string;
+    documento: CargoDeLaHoja["documento"];
+    fecha: string | null;
+    importe: Readonly<{ moneda: string; monto: string }>;
+  }>[];
+}>;
+
+export type ElCobro = Readonly<{ entro: false }> | (Readonly<{ entro: true }> & CobroEncontrado);
+
 export type PropsDePantallaDeCobrarDeuda = Readonly<{
   hoja: HojaDeCobrarDeuda;
   textos: TextosDeCobrarDeuda;
@@ -54,6 +75,13 @@ export type PropsDePantallaDeCobrarDeuda = Readonly<{
   puedeCobrar: boolean;
   motivoSinPermiso: string | null;
   cobrar: (pedido: unknown) => Promise<Respuesta<DeudaCobrada>>;
+  /** Cuánto va a cada deuda antes de confirmar: lo calcula el SERVIDOR con la misma función que el cobro. */
+  previsualizar: (pedido: unknown) => Promise<Respuesta<RepartoMostrado>>;
+  /** «¿Entró el cobro de este intento?»: lo que se pregunta tras un corte o una recarga. */
+  buscarElCobro: (pedido: unknown) => Promise<Respuesta<ElCobro>>;
+  /** De qué es el intento (empresa y cliente), para conservar su clave hasta saber la respuesta. */
+  intentoDe: string;
+  esperaDeLaVistaPreviaMs?: number;
   /** El ticket por el que se llegó: su deuda arranca marcada. */
   ticketId?: string | undefined;
   nuevoId?: () => string;
@@ -72,6 +100,10 @@ export function PantallaDeCobrarDeuda({
   puedeCobrar,
   motivoSinPermiso,
   cobrar,
+  previsualizar,
+  buscarElCobro,
+  intentoDe,
+  esperaDeLaVistaPreviaMs = ESPERA_DE_LA_VISTA_PREVIA_MS,
   ticketId,
   nuevoId = uuid,
   esperaEntreVerificacionesMs,
@@ -84,38 +116,100 @@ export function PantallaDeCobrarDeuda({
     const inicial = pagoInicialDeLaDeuda(hoja, nuevoId());
     return inicial === null ? [] : [inicial];
   });
-  const [clave] = useState(nuevoId);
   // Lo que se mandó: el recibo se arma con la deuda y los importes de ESE momento, no con lo que se relea después.
   const [enviado, setEnviado] = useState<Readonly<{
     hoja: HojaDeCobrarDeuda;
     pagos: readonly PagoEnEdicion[];
   }> | null>(null);
-  const { envio, enviar, inesperado } = useEnvioDelPedido<DeudaCobrada>({
-    mandar: cobrar,
-    textos: {
-      sinConexion: textosDeCobrar.noSePuedeEnviar,
-      verificando: textosDeCobrar.verificando,
-    },
+  const { envio, deudaCambio } = useEnvio({
+    intentoDe,
+    clienteId: hoja.cliente.id,
+    cobrar,
+    buscarElCobro,
     esperaEntreVerificacionesMs,
   });
-  const deudaCambio =
-    envio.estado.tipo === "rechazado" && envio.estado.rechazo.codigo === "VENTAS_DEUDA_CAMBIO";
   useEffect(() => {
     if (deudaCambio) router.refresh();
   }, [deudaCambio, router]);
 
+  const cuenta = cuentaDeLaDeuda(hoja, pagos);
+  const primero = marcadasEnOrden(hoja, marcadas);
+  const llave = cuenta.seCobra === null ? null : llaveDeLaVista(hoja, cuenta.seCobra, primero);
+  const [respuestaDeLaVista, setRespuestaDeLaVista] = useState<Readonly<{
+    llave: string;
+    respuesta: Respuesta<RepartoMostrado> | null;
+  }> | null>(null);
+  const pedidoDeVista = useRef(0);
+  const laVista = useRef({ previsualizar, seCobra: cuenta.seCobra, primero });
+  useEffect(() => {
+    laVista.current = { previsualizar, seCobra: cuenta.seCobra, primero };
+  });
+  // La vista previa: al cambiar la llave, una lectura al servidor; solo cuenta la respuesta del último pedido.
+  useEffect(() => {
+    const numero = ++pedidoDeVista.current;
+    if (llave === null) return;
+    const espera = setTimeout(() => {
+      const { previsualizar: leer, seCobra, primero: marcadasAhora } = laVista.current;
+      const anotar = (respuesta: Respuesta<RepartoMostrado> | null) => {
+        if (numero === pedidoDeVista.current) setRespuestaDeLaVista({ llave, respuesta });
+      };
+      void leer({
+        clienteId: hoja.cliente.id,
+        monto: seCobra,
+        ...(marcadasAhora.length === 0 ? {} : { primero: marcadasAhora }),
+      }).then(anotar, () => {
+        anotar(null);
+      });
+    }, esperaDeLaVistaPreviaMs);
+    return () => {
+      clearTimeout(espera);
+    };
+  }, [llave, hoja.cliente.id, esperaDeLaVistaPreviaMs]);
+  const vigente =
+    llave !== null && respuestaDeLaVista?.llave === llave ? respuestaDeLaVista.respuesta : null;
+  const vista = vigente?.ok === true ? vigente.dato : null;
+
   const medios = hoja.opciones?.medios ?? [];
-  const cobrado = envio.estado.tipo === "hecho" ? envio.estado.valor : null;
-  const congelado = envio.enCurso || envio.estado.tipo === "incierto" || cobrado !== null;
+  const hecho = envio.estado.tipo === "hecho" ? envio.estado : null;
+  const verificando = envio.estado.tipo === "averiguando";
+  const congelado = envio.estado.tipo === "enviando" || verificando || hecho !== null;
+
+  if (hecho !== null && hecho.yaEstaba) {
+    // Un cobro que había entrado: lo que se aplicó, según el servidor.
+    const encontrado = hecho.valor as CobroEncontrado;
+    return (
+      <Recibo textos={textos}>
+        <ul className={estilos["ordenes"]}>
+          {encontrado.imputaciones.map((i) => (
+            <li key={i.cargoId}>
+              {i.fecha === null
+                ? SIN_DATO
+                : i.documento === null
+                  ? formatearFecha(i.fecha)
+                  : nombreDeLaDeuda(
+                      {
+                        cargoId: i.cargoId,
+                        documento: i.documento,
+                        fecha: i.fecha,
+                        falta: i.importe,
+                        ticketId: null,
+                      },
+                      textos,
+                    )}{" "}
+              {formatearImporte(i.importe.monto)}
+            </li>
+          ))}
+        </ul>
+      </Recibo>
+    );
+  }
+  const cobrado = hecho === null ? null : (hecho.valor as DeudaCobrada);
 
   if (cobrado !== null && enviado !== null) {
     const recibo = cuentaDeLaDeuda(enviado.hoja, enviado.pagos);
     const deudas = new Map(enviado.hoja.deudas.map((d) => [d.cargoId, d]));
     return (
-      <div className={estilos["cuerpo"]} role="status">
-        <div className={estilos["encabezado"]}>
-          <Insignia tono="exito">{textos.registrado}</Insignia>
-        </div>
+      <Recibo textos={textos}>
         <ul className={estilos["ordenes"]}>
           {lineasDeLoCobrado(recibo).map((l) => (
             <li key={l.clave}>
@@ -147,23 +241,19 @@ export function PantallaDeCobrarDeuda({
             <dd>{formatearImporte(quedaDebiendo(enviado.hoja, cobrado.total))}</dd>
           </div>
         </dl>
-        <div className={estilos["acciones"]}>
-          <EnlaceDeAccion href={RUTA_DE_COBRAR_DEUDA}>{textos.titulo}</EnlaceDeAccion>
-        </div>
-      </div>
+      </Recibo>
     );
   }
 
-  const cuenta = cuentaDeLaDeuda(hoja, pagos);
   const cajaElegida = cajas.some((c) => c.cajaId === cajaId);
-  const puede = puedeCobrar && cajaElegida && cuenta.seCobra !== null;
+  const puede = puedeCobrar && cajaElegida && cuenta.seCobra !== null && vista !== null;
   const hayDeuda = hoja.deudas.length > 0;
   const alCobrar = () => {
-    if (!puede) return;
-    const pedido = pedidoDeCobrarDeuda({ clave, hoja, cajaId, cuenta, marcadas });
+    if (!puede || congelado) return;
+    const pedido = pedidoDeCobrarDeuda({ hoja, cajaId, cuenta, marcadas, vista });
     if (pedido === null) return;
     setEnviado({ hoja, pagos });
-    enviar(pedido);
+    envio.enviar(pedido);
   };
   const cambiarPago = (claveDeLaFila: string, nuevo: PagoEnEdicion) => {
     setPagos((previos) => previos.map((p) => (p.clave === claveDeLaFila ? nuevo : p)));
@@ -272,6 +362,10 @@ export function PantallaDeCobrarDeuda({
           {cuenta.superaLaDeuda ? (
             <Aviso tono="aviso">{topeDeLaDeuda(formatearImporte(hoja.total.monto))}</Aviso>
           ) : null}
+          {vista === null ? null : <VistaDelReparto hoja={hoja} vista={vista} textos={textos} />}
+          {vigente?.ok === false && !cuenta.superaLaDeuda ? (
+            <ErrorDeRespuesta error={vigente.error} />
+          ) : null}
           {cajaElegida ? (
             <p className={estilos["suave"]}>{entraEnLaCaja(fechaDeLaCaja(cajas, cajaId))}</p>
           ) : null}
@@ -279,16 +373,21 @@ export function PantallaDeCobrarDeuda({
       )}
       {motivoSinPermiso === null ? null : <Aviso tono="aviso">{motivoSinPermiso}</Aviso>}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
-      {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={RUTA_DE_COBRAR_DEUDA}>
           {textos.cancelar}
         </a>
         {!hayDeuda ? null : (
           <Boton
-            deshabilitado={!puede || envio.bloqueado}
-            motivo={envio.motivoQueNoPuede}
-            enviando={envio.enCurso}
+            deshabilitado={!puede || verificando || !envio.enLinea}
+            motivo={
+              !envio.enLinea
+                ? textosDeCobrar.noSePuedeEnviar
+                : verificando
+                  ? textosDeCobrar.verificando
+                  : undefined
+            }
+            enviando={envio.estado.tipo === "enviando"}
             textoEnviando={textosDeCobrar.enviando}
             alTocar={alCobrar}
           >
@@ -299,5 +398,98 @@ export function PantallaDeCobrarDeuda({
         )}
       </div>
     </div>
+  );
+}
+
+/** El envío de la pantalla: el cobro y la pregunta «¿entró?», con la clave que se conserva. */
+function useEnvio(p: {
+  intentoDe: string;
+  clienteId: string;
+  cobrar: PropsDePantallaDeCobrarDeuda["cobrar"];
+  buscarElCobro: PropsDePantallaDeCobrarDeuda["buscarElCobro"];
+  esperaEntreVerificacionesMs: number | undefined;
+}) {
+  const envio = useCobroDeDeuda<DeudaCobrada | CobroEncontrado>({
+    intentoDe: p.intentoDe,
+    mandar: p.cobrar,
+    preguntar: async (claveIdempotencia) => {
+      const r = await p.buscarElCobro({ claveIdempotencia, clienteId: p.clienteId });
+      if (!r.ok) return r;
+      return {
+        ok: true,
+        dato: r.dato.entro ? { entro: true, valor: r.dato } : { entro: false },
+      };
+    },
+    esperaEntreVerificacionesMs: p.esperaEntreVerificacionesMs,
+  });
+  const deudaCambio =
+    envio.estado.tipo === "rechazado" && envio.estado.rechazo.codigo === "VENTAS_DEUDA_CAMBIO";
+  return { envio, deudaCambio };
+}
+
+function Recibo({
+  textos,
+  children,
+}: Readonly<{ textos: TextosDeCobrarDeuda; children: ReactNode }>) {
+  return (
+    <div className={estilos["cuerpo"]} role="status">
+      <div className={estilos["encabezado"]}>
+        <Insignia tono="exito">{textos.registrado}</Insignia>
+      </div>
+      {children}
+      <div className={estilos["acciones"]}>
+        <EnlaceDeAccion href={RUTA_DE_COBRAR_DEUDA}>{textos.titulo}</EnlaceDeAccion>
+      </div>
+    </div>
+  );
+}
+
+/** «Cómo se reparte»: lo que el servidor dijo que irá a cada deuda, antes de confirmar. */
+function VistaDelReparto({
+  hoja,
+  vista,
+  textos,
+}: Readonly<{ hoja: HojaDeCobrarDeuda; vista: RepartoMostrado; textos: TextosDeCobrarDeuda }>) {
+  const idDelTitulo = useId();
+  const deudas = new Map(hoja.deudas.map((d) => [d.cargoId, d]));
+  return (
+    <section>
+      <h2 id={idDelTitulo}>{textos.reparto}</h2>
+      {/* La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado y se nombra con su título. */}
+      <div
+        className={estilos["contenedorDeTabla"]}
+        role="region"
+        aria-labelledby={idDelTitulo}
+        tabIndex={0}
+      >
+        <table className={estilos["tabla"]}>
+          <thead>
+            <tr>
+              <th scope="col">{textos.movimiento}</th>
+              <th scope="col" className={estilos["numerica"]}>
+                {textos.falta}
+              </th>
+              <th scope="col" className={estilos["numerica"]}>
+                {textos.seImputa}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {vista.imputaciones.map((i) => {
+              const deuda = deudas.get(i.cargoId);
+              return (
+                <tr key={i.cargoId}>
+                  <td>{deuda === undefined ? SIN_DATO : nombreDeLaDeuda(deuda, textos)}</td>
+                  <td className={estilos["numerica"]}>
+                    {deuda === undefined ? SIN_DATO : formatearImporte(deuda.falta.monto)}
+                  </td>
+                  <td className={estilos["numerica"]}>{formatearImporte(i.importe.monto)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

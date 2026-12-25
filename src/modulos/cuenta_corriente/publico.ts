@@ -157,7 +157,9 @@ export {
 export {
   LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES,
   MINIMO_DE_LA_BUSQUEDA_DE_DEUDORES,
+  type CobroYaHecho,
   type DeudaParaCobrarDelCliente,
+  type RepartoMostrado,
   type DeudorEncontrado,
   type HojaDeLaDeuda,
 } from "./consultas/cobrar-deuda";

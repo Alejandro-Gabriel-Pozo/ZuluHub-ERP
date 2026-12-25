@@ -6,11 +6,14 @@ import {
 } from "../../src/composicion/cobranza-a-cuenta";
 import {
   buscarDeudores,
+  buscarElCobro,
   cobrarLaDeuda,
+  previsualizarLaDeuda,
   hojaDeCobrarDeuda,
   type DependenciasDeCobrarDeudaWeb,
 } from "../../src/composicion/cobrar-deuda-web";
 import type { TxDeApp } from "../../src/composicion/conexiones";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { HUELLA, claveNueva } from "./caja-apoyo";
 import { cuitUnico, sufijoUnico } from "./unicos";
@@ -150,7 +153,12 @@ describe.skipIf(base === null)("composición web: cobrar deuda", () => {
     const c = await cliente(`Cobro ${sufijoUnico()}`);
     await aCuenta(c);
     const caja = await m.cajaAbierta(e);
+    const vista = await previsualizarLaDeuda(d, e.operador, { clienteId: c, monto: "400.00" });
+    const esperado = vista.ok
+      ? vista.dato.imputaciones.map((i) => ({ cargoId: i.cargoId, monto: i.importe.monto }))
+      : [];
     const pedido = {
+      esperado,
       claveIdempotencia: nuevaClave(),
       clienteId: c,
       cajaId: caja.cajaId,
@@ -180,5 +188,175 @@ describe.skipIf(base === null)("composición web: cobrar deuda", () => {
       }),
     ).toMatchObject({ ok: false, error: { codigo: "VENTAS_DEUDA_CAMBIO" } });
     expect(await ingresos()).toBe(1);
+  });
+
+  /** El pedido de cobro tal como lo arma la pantalla: pide la vista previa y manda lo mostrado. */
+  const pedidoDe = async (
+    clienteId: string,
+    monto: string,
+    o: Partial<{
+      primero: readonly string[];
+      caja: Awaited<ReturnType<MundoDeVentas["cajaAbierta"]>>;
+      contexto: ContextoOperativo;
+    }> = {},
+  ) => {
+    const caja = o.caja ?? (await m.cajaAbierta(e));
+    const primero = o.primero === undefined ? {} : { primero: o.primero };
+    const vista = await previsualizarLaDeuda(d, o.contexto ?? e.operador, {
+      clienteId,
+      monto,
+      ...primero,
+    });
+    if (!vista.ok) throw new Error(JSON.stringify(vista));
+    return {
+      claveIdempotencia: nuevaClave(),
+      clienteId,
+      cajaId: caja.cajaId,
+      cobros: [{ medioDePagoId: caja.medios.EFECTIVO as string, cuentaDeCobroId: null, monto }],
+      ...primero,
+      esperado: vista.dato.imputaciones.map((i) => ({
+        cargoId: i.cargoId,
+        monto: i.importe.monto,
+      })),
+    };
+  };
+  const cargosDe = async (clienteId: string) =>
+    (
+      await m.filas<{ id: string; p: string }>(
+        `select a.id, (s.tope - s.importe_imputado)::text as p from asiento_de_saldo a join saldo_de_asiento s on s.asiento_id = a.id
+         where a.parte_id = $1 and a.origen_tipo = 'ventas.ticket' order by a.registrado_en`,
+        [clienteId],
+      )
+    ).map((f) => ({ id: f.id, pendiente: f.p }));
+  const cobranzas = (clienteId: string) =>
+    m.contar(
+      "select count(*) as n from asiento_de_saldo where parte_id = $1 and clase = 'COBRANZA'",
+      [clienteId],
+    );
+
+  it("vista previa = cobro = comprobante: lo marcado primero y el resto a lo más viejo, los mismos importes las tres veces", async () => {
+    const c = await cliente(`Vista ${sufijoUnico()}`);
+    await aCuenta(c);
+    await aCuenta(c);
+    const [viejo, nuevo] = await cargosDe(c);
+    const pedido = await pedidoDe(c, "1300.00", { primero: [nuevo?.id as string] });
+    const mostrado = [
+      { cargoId: nuevo?.id, monto: "1000.00" },
+      { cargoId: viejo?.id, monto: "300.00" },
+    ];
+    expect(pedido.esperado).toEqual(mostrado);
+    const cobrado = await cobrarLaDeuda(d, e.operador, pedido);
+    expect(cobrado.ok, JSON.stringify(cobrado)).toBe(true);
+    if (!cobrado.ok) return;
+    expect(
+      cobrado.dato.imputaciones.map((i) => ({ cargoId: i.cargoId, monto: i.importe.monto })),
+    ).toEqual(mostrado);
+    expect((await cargosDe(c)).map((x) => x.pendiente)).toEqual(["700.00", "0.00"]);
+    // El comprobante que se averigua después dice lo mismo.
+    const despues = await buscarElCobro(d, e.operador, {
+      claveIdempotencia: pedido.claveIdempotencia,
+      clienteId: c,
+    });
+    expect(despues).toMatchObject({ ok: true, dato: { entro: true } });
+    if (!despues.ok || !despues.dato.entro) return;
+    expect(despues.dato.total).toEqual({ moneda: "ARS", monto: "1300.00" });
+    expect(new Map(despues.dato.imputaciones.map((i) => [i.cargoId, i.importe.monto]))).toEqual(
+      new Map(mostrado.map((x) => [x.cargoId as string, x.monto])),
+    );
+    expect(despues.dato.imputaciones.every((i) => i.documento?.tipo === "TICKET")).toBe(true);
+  });
+
+  it("si la deuda cambió desde la vista previa, el reparto ya no es el mostrado: no se cobra", async () => {
+    const c = await cliente(`Cambio ${sufijoUnico()}`);
+    await aCuenta(c);
+    await aCuenta(c);
+    const pedido = await pedidoDe(c, "1200.00");
+    const otro = await cobrarLaDeuda(d, e.gerente, await pedidoDe(c, "500.00"));
+    expect(otro.ok).toBe(true);
+    expect(await cobrarLaDeuda(d, e.operador, pedido)).toMatchObject({
+      ok: false,
+      error: { codigo: "VENTAS_DEUDA_CAMBIO" },
+    });
+    expect(await cobranzas(c)).toBe(1);
+  });
+
+  it("el mismo intento con otro contenido no cobra de nuevo, y la consulta por la clave devuelve el cobro que entró", async () => {
+    const c = await cliente(`Reintento ${sufijoUnico()}`);
+    await aCuenta(c);
+    await aCuenta(c);
+    const [viejo, nuevo] = await cargosDe(c);
+    const caja = await m.cajaAbierta(e);
+    const primero = await pedidoDe(c, "1000.00", { primero: [viejo?.id as string], caja });
+    const consulta = { claveIdempotencia: primero.claveIdempotencia, clienteId: c };
+    expect(await buscarElCobro(d, e.operador, consulta)).toEqual({
+      ok: true,
+      dato: { entro: false },
+    });
+    const otroContenido = await pedidoDe(c, "1000.00", { primero: [nuevo?.id as string], caja });
+    expect((await cobrarLaDeuda(d, e.operador, primero)).ok).toBe(true);
+    const repetido = await cobrarLaDeuda(d, e.operador, {
+      ...otroContenido,
+      claveIdempotencia: primero.claveIdempotencia,
+    });
+    expect(repetido.ok).toBe(false);
+    expect(await cobranzas(c)).toBe(1);
+    expect(await buscarElCobro(d, e.operador, consulta)).toMatchObject({
+      ok: true,
+      dato: { entro: true, imputaciones: [{ cargoId: viejo?.id }] },
+    });
+    // La clave de otro no dice nada: ni para otro cliente ni desde otra empresa.
+    const ajeno = await cliente(`Otro ${sufijoUnico()}`);
+    expect(await buscarElCobro(d, e.operador, { ...consulta, clienteId: ajeno })).toEqual({
+      ok: true,
+      dato: { entro: false },
+    });
+    expect(await buscarElCobro(d, otra.gerente, consulta)).toEqual({
+      ok: true,
+      dato: { entro: false },
+    });
+  });
+
+  it("dos intentos a la vez con la misma clave y otras marcas: entra uno solo", async () => {
+    const c = await cliente(`A la vez ${sufijoUnico()}`);
+    await aCuenta(c);
+    await aCuenta(c);
+    const [viejo, nuevo] = await cargosDe(c);
+    const caja = await m.cajaAbierta(e);
+    const a = await pedidoDe(c, "1000.00", { primero: [viejo?.id as string], caja });
+    const b = await pedidoDe(c, "1000.00", { primero: [nuevo?.id as string], caja });
+    const dos = await Promise.all([
+      cobrarLaDeuda(d, e.operador, a),
+      cobrarLaDeuda(d, e.operador, { ...b, claveIdempotencia: a.claveIdempotencia }),
+    ]);
+    expect(dos.filter((r) => r.ok)).toHaveLength(1);
+    expect(await cobranzas(c)).toBe(1);
+  });
+
+  it("DOS CAJAS y DOS CAJEROS cobran la misma deuda a la vez: entra uno solo y el otro no escribe", async () => {
+    for (let vuelta = 0; vuelta < 3; vuelta++) {
+      const c = await cliente(`Dos cajas ${sufijoUnico()}`);
+      await aCuenta(c);
+      const [cargo] = await cargosDe(c);
+      const [caja1, caja2] = [await m.cajaAbierta(e), await m.cajaAbierta(e)];
+      expect(caja1.cajaId).not.toBe(caja2.cajaId);
+      const uno = await pedidoDe(c, "1000.00", { caja: caja1, contexto: e.operador });
+      const dos = await pedidoDe(c, "1000.00", { caja: caja2, contexto: e.gerente });
+      const movimientos = () =>
+        m.contar("select count(*) as n from movimiento_de_dinero where empresa_id = $1", [
+          e.empresa,
+        ]);
+      const antes = await movimientos();
+      const r = await Promise.all([
+        cobrarLaDeuda(d, e.operador, uno),
+        cobrarLaDeuda(d, e.gerente, dos),
+      ]);
+      expect(
+        r.filter((x) => x.ok),
+        JSON.stringify(r),
+      ).toHaveLength(1);
+      expect(await movimientos()).toBe(antes + 1);
+      expect(await cobranzas(c)).toBe(1);
+      expect((await cargosDe(c))[0]).toEqual({ id: cargo?.id, pendiente: "0.00" });
+    }
   });
 });

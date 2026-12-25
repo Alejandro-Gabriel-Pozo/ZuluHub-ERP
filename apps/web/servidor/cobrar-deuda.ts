@@ -2,6 +2,8 @@ import "server-only";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   buscarDeudores,
+  buscarElCobro,
+  previsualizarLaDeuda,
   cobrarLaDeuda,
   hojaDeCobrarDeuda,
   type BusquedaDeDeudores,
@@ -67,4 +69,12 @@ export async function permisoParaCobrarDeuda(
     if (!oferta.permitida) return { puede: false, motivo: oferta.motivo };
   }
   return { puede: true, motivo: null };
+}
+
+export function previsualizarDeudaDelCliente(pedido: unknown) {
+  return conLaEmpresa((contexto) => previsualizarLaDeuda(dependencias, contexto, pedido));
+}
+
+export function buscarCobroDelCliente(pedido: unknown) {
+  return conLaEmpresa((contexto) => buscarElCobro(dependencias, contexto, pedido));
 }

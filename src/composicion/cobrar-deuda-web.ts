@@ -1,12 +1,21 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { DeudorEncontrado, HojaDeLaDeuda } from "../modulos/cuenta_corriente/publico";
+import type {
+  CobroYaHecho,
+  DeudorEncontrado,
+  HojaDeLaDeuda,
+  RepartoMostrado,
+} from "../modulos/cuenta_corriente/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
 import type { crearCobranzaACuenta, crearLecturasDeCobrarDeuda } from "./cobranza-a-cuenta";
 import type { CajasParaCobrarParaLaPantalla, OpcionesDeCobroParaLaPantalla } from "./cobrar-web";
 import { presentarLasCajas, presentarLasOpciones, sinAusentes } from "./cobrar-web";
-import { entradaDeCobrarDeuda } from "./entradas-de-cobranza-a-cuenta";
+import {
+  entradaDeBuscarElCobro,
+  entradaDeCobrarDeuda,
+  entradaDeLaVistaPreviaDeCobrarDeuda,
+} from "./entradas-de-cobranza-a-cuenta";
 import { traducirErrorDeCobrar } from "./errores-de-cobrar";
 import type { Web } from "./web";
 
@@ -126,6 +135,10 @@ export async function cobrarLaDeuda(
         ...(c.datos === undefined ? {} : { datos: sinAusentes(c.datos) }),
       })),
       ...(e.primero === undefined ? {} : { primero: e.primero }),
+      esperado: e.esperado.map((x) => ({
+        cargoId: x.cargoId,
+        importe: { moneda: MONEDA, monto: x.monto },
+      })),
     });
     if (!cobrado.ok) return cobrado;
     return ok({
@@ -135,4 +148,38 @@ export async function cobrarLaDeuda(
       yaExistia: cobrado.valor.yaExistia,
     });
   });
+}
+
+/** Antes de confirmar: cuánto va a cada deuda. La calcula el servidor con la misma función que el cobro. */
+export async function previsualizarLaDeuda(
+  d: DependenciasDeCobrarDeudaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<RepartoMostrado>> {
+  const entrada = entradaDeLaVistaPreviaDeCobrarDeuda(crudo);
+  if (!entrada.ok) return { ok: false, error: GENERICO };
+  const { clienteId, monto, primero } = entrada.valor;
+  return conTraduccion(d, () =>
+    d.lecturas().previsualizarCobrarDeuda(contexto, {
+      clienteId,
+      total: { moneda: MONEDA, monto },
+      ...(primero === undefined ? {} : { primero }),
+    }),
+  );
+}
+
+/** «¿Entró el cobro de este intento?» (tras un corte o una recarga). */
+export async function buscarElCobro(
+  d: DependenciasDeCobrarDeudaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<CobroYaHecho>> {
+  const entrada = entradaDeBuscarElCobro(crudo);
+  if (!entrada.ok) return { ok: false, error: GENERICO };
+  return conTraduccion(d, () =>
+    d.lecturas().cobroDeDeudaPorClave(contexto, {
+      claveDeIdempotencia: entrada.valor.claveIdempotencia,
+      clienteId: entrada.valor.clienteId,
+    }),
+  );
 }
