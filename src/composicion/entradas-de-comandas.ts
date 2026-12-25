@@ -50,6 +50,7 @@ const FORMA_DE_ANULAR = z.object({
   cantidad: decimal,
   motivo: texto,
   avisoId: identificador,
+  destino: z.enum(["VOLVIO_O_NO_SE_PREPARO", "SE_PERDIO"]),
 });
 const FORMA_DE_CAMBIAR_SALIDA = z.object({
   cuentaId: identificador,

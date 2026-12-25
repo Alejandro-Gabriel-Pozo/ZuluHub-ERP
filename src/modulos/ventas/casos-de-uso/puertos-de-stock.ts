@@ -34,6 +34,12 @@ export type EntradaDeSalidaDeStock = Readonly<{
   confirmoExistenciaNegativa?: boolean | undefined;
 }>;
 
+export type EntradaDePerdidaDeStock = Omit<
+  EntradaDeSalidaDeStock,
+  "origen" | "confirmoExistenciaNegativa" | "fechaDeNegocio"
+> &
+  Readonly<{ origen: Readonly<{ tipo: "ANULACION_DE_ITEM"; id: string }> }>;
+
 /**
  * El rechazo de la salida porque quedaría existencia en negativo y no se confirmó (control en `AVISAR`): tipo PROPIO de ventas, que la composición arma
  * desde el error de stock. Lleva qué artículos quedarían en negativo (el detalle sale al registro y a quien decide, no a la pantalla).
@@ -94,6 +100,12 @@ export type StockDeVentas<Tx = never> = Readonly<{
     tx: Tx,
     contexto: ContextoOperativo,
     entrada: EntradaDeSalidaDeStock,
+  ): Promise<Resultado<SalidaDeStockDeVenta, ErrorDelStock | ExistenciaNegativaSinConfirmar>>;
+  /** Descuenta lo anulado que se perdió o se consumió (una salida por anulación). No frena por existencia negativa: el producto ya no está. */
+  registrarPerdidaEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: EntradaDePerdidaDeStock,
   ): Promise<Resultado<SalidaDeStockDeVenta, ErrorDelStock | ExistenciaNegativaSinConfirmar>>;
   /** Anula la salida de un ejemplar (anular el ticket). No exige el módulo activo: devolver lo ya descontado siempre se puede. */
   revertirSalidaEnTx(
