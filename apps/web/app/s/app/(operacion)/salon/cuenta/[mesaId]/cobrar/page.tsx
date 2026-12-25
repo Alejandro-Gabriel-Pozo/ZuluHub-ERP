@@ -5,7 +5,8 @@ import { ProveedorDelPermisoDeDevolver } from "../../../../../../../../ui/patron
 import { cobroDeLaPagina } from "../../../../../../../../servidor/cobrar";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../../../servidor/ofertas-de-caja";
 import { clientesParaVenderDeLaPagina } from "../../../../../../../../servidor/vender-a-cuenta";
-import { cargaDeLaMesaDeLaPagina } from "../../../../../../../../servidor/cargar-a-la-habitacion";
+import { cerrarLaMesaALaHabitacionAccion } from "../../../../../acciones-de-cargar-a-la-habitacion";
+import { cargaDeLaPagina } from "../../../../../../../../servidor/cargar-a-la-habitacion";
 import { ProveedorDeCargaALaHabitacion } from "../../../../../../../../ui/plantillas/cobrar/useVentaSinCobro.cliente";
 import { puedeCobrarLaMesa } from "../../../../../../../../servidor/ofertas-de-salon";
 import { cargarLaFichaDeLaMesa } from "../../../../../../../../servidor/salon";
@@ -67,7 +68,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
     if (!preparado.ok) return <ErrorDelDetalle error={preparado.error} />;
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor) y hay clientes que elegir.
     const clientes = await clientesParaVenderDeLaPagina(contexto);
-    const carga = await cargaDeLaMesaDeLaPagina(contexto);
+    const carga = await cargaDeLaPagina(contexto, cerrarLaMesaALaHabitacionAccion);
     const t = textosDeDividir();
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     return conTitulo(

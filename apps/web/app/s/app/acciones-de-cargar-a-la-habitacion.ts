@@ -1,10 +1,10 @@
 "use server";
 
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
-import type { VentaACuentaParaLaPantalla } from "../../../../../src/composicion/vender-a-cuenta-web";
 import {
   cerrarLaMesaALaHabitacionDelSalon,
   venderALaHabitacionDelMostrador,
+  type VentaACuentaParaLaPantalla,
 } from "../../../servidor/cargar-a-la-habitacion";
 
 // Las acciones de servidor de «Cargar a la habitación», expuestas a Next. Finas (ADR-015): la cuenta y el ejemplar los genera la pantalla por intento y los repite en cada reintento (repetir devuelve lo

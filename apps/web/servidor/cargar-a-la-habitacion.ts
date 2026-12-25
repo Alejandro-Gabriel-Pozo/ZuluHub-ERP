@@ -8,10 +8,6 @@ import {
 import { totalCargadoAHabitaciones } from "../../../src/composicion/cargado-a-habitaciones-web";
 import type { VentaACuentaParaLaPantalla } from "../../../src/composicion/vender-a-cuenta-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
-import {
-  cerrarLaMesaALaHabitacionAccion,
-  venderLaVentaALaHabitacionAccion,
-} from "../app/s/app/acciones-de-cargar-a-la-habitacion";
 import type { CargaALaHabitacionDelCobro } from "../ui/plantillas/cobrar/modelo-de-cargar-a-la-habitacion";
 import { textosDeCargarALaHabitacion } from "../ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion";
 import { web } from "./composicion";
@@ -44,31 +40,18 @@ async function habitaciones(contexto: ContextoOperativo) {
   return lista.ok ? lista.dato.habitaciones : undefined;
 }
 
-export async function cargaDeLaMesaDeLaPagina(
+/** Lo que el cobro necesita para ofrecer «Cargar a la habitación», con la acción que la página le pasa (mesa o mostrador). */
+export async function cargaDeLaPagina(
   contexto: ContextoOperativo,
+  confirmar: CargaALaHabitacionDelCobro["confirmar"],
 ): Promise<CargaALaHabitacionDelCobro | undefined> {
   const lista = await habitaciones(contexto);
   return lista === undefined
     ? undefined
-    : {
-        habitaciones: lista,
-        confirmar: cerrarLaMesaALaHabitacionAccion,
-        textos: textosDeCargarALaHabitacion(),
-      };
+    : { habitaciones: lista, confirmar, textos: textosDeCargarALaHabitacion() };
 }
 
-export async function cargaDelMostradorDeLaPagina(
-  contexto: ContextoOperativo,
-): Promise<CargaALaHabitacionDelCobro | undefined> {
-  const lista = await habitaciones(contexto);
-  return lista === undefined
-    ? undefined
-    : {
-        habitaciones: lista,
-        confirmar: venderLaVentaALaHabitacionAccion,
-        textos: textosDeCargarALaHabitacion(),
-      };
-}
+export type { VentaACuentaParaLaPantalla };
 
 export function venderALaHabitacionDelMostrador(
   pedido: unknown,

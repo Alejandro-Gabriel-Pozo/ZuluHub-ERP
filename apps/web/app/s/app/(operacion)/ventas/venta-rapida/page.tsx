@@ -3,7 +3,8 @@ import { FranjaDelServicioDeLaPagina } from "../../../../../../pantallas/franja-
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cobroDeLaPagina } from "../../../../../../servidor/cobrar";
 import { clientesParaVenderDeLaPagina } from "../../../../../../servidor/vender-a-cuenta";
-import { cargaDelMostradorDeLaPagina } from "../../../../../../servidor/cargar-a-la-habitacion";
+import { venderLaVentaALaHabitacionAccion } from "../../../acciones-de-cargar-a-la-habitacion";
+import { cargaDeLaPagina } from "../../../../../../servidor/cargar-a-la-habitacion";
 import { ProveedorDeCargaALaHabitacion } from "../../../../../../ui/plantillas/cobrar/useVentaSinCobro.cliente";
 import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
 import { ProveedorDelPermisoDeDevolver } from "../../../../../../ui/patrones/PermisoDeDevolver.cliente";
@@ -46,7 +47,7 @@ export default async function PaginaDeLaVentaRapida() {
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor: sin el permiso, o con el módulo cerrado, la lectura sale en el genérico) y hay clientes que elegir.
     const clientes = await clientesParaVenderDeLaPagina(contexto);
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
-    const carga = await cargaDelMostradorDeLaPagina(contexto);
+    const carga = await cargaDeLaPagina(contexto, venderLaVentaALaHabitacionAccion);
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <ProveedorDeCargaALaHabitacion carga={carga}>
