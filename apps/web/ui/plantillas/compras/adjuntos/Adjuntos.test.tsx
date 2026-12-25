@@ -156,9 +156,48 @@ describe("Adjuntos de una factura", () => {
     }
   });
 
-  it("si la descarga no se puede, se dice", async () => {
+  it("si la descarga no se puede, se dice DENTRO de la tarjeta tocada", async () => {
     await dibujar();
-    await page.getByRole("button", { name: textos.descargar }).first().click();
+    await page.getByRole("button", { name: textos.descargar }).nth(1).click();
     await expect.element(page.getByText(textos.almacenNoDisponible)).toBeVisible();
+    const tarjetas = page.getByRole("listitem").elements();
+    expect(tarjetas[0]?.textContent).not.toContain(textos.almacenNoDisponible);
+    expect(tarjetas[1]?.textContent).toContain(textos.almacenNoDisponible);
+  });
+
+  it("a 390 un nombre, un correo y un motivo largos sin espacios no ensanchan la página", async () => {
+    await page.viewport(390, 844);
+    const largo = "x".repeat(120);
+    await dibujar({
+      adjuntos: [
+        {
+          adjuntoId: "a9",
+          nombre: `${largo}.pdf`,
+          registradoEn: "2026-12-24T12:00:00.000Z",
+          anulacion: { por: `${largo}@hotel.test`, en: "2026-12-24T13:00:00.000Z", motivo: largo },
+        },
+      ],
+    });
+    await expect.element(page.getByText(`${largo}.pdf`)).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+  });
+
+  it("la hoja de «Anular» dice qué archivo se anula", async () => {
+    await dibujar({ escritura: conSubida().props });
+    await page.getByRole("button", { name: textos.anular }).click();
+    await expect.element(page.getByRole("dialog").getByText("Factura.pdf")).toBeVisible();
+  });
+
+  it("tras subir, el foco vuelve al selector de archivo", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response(null, { status: 200 }))),
+    );
+    await dibujar({ escritura: conSubida().props });
+    await elegir();
+    await page.getByRole("button", { name: textos.subir }).click();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(page.getByLabelText(textos.archivo).element()),
+    );
   });
 });

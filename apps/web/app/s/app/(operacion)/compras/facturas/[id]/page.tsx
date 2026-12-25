@@ -55,7 +55,7 @@ export default async function PaginaDelDetalleDeFactura({
       const textos = textosDeFacturas();
       // Si los adjuntos no se pueden leer (sin acceso o sin base), el detalle sale igual sin la sección.
       const adjuntos = await cargarLosAdjuntos(contexto, id);
-      const puedeAdjuntar = acciones.cargar && ficha.dato.estado !== "ANULADA";
+      const puedeAdjuntar = adjuntos.ok && adjuntos.dato.puedeEscribir;
       return conTitulo(
         nombreDeLaFacturaDeLaEmpresa(ficha.dato),
         <PantallaDeDetalleDeFactura
@@ -101,7 +101,7 @@ export default async function PaginaDelDetalleDeFactura({
           adjuntos={
             adjuntos.ok ? (
               <AdjuntosDeLaFactura
-                adjuntos={adjuntos.dato}
+                adjuntos={adjuntos.dato.adjuntos}
                 textos={textosDeAdjuntos()}
                 noPermitido={textosDeCompras().noPermitido}
                 descargar={descargarAdjuntoAccion}
@@ -115,7 +115,7 @@ export default async function PaginaDelDetalleDeFactura({
                         tamanoMaximo: TAMANO_MAXIMO_DE_ARCHIVO_EN_BYTES,
                         aceptar: TIPOS_DE_CONTENIDO_PERMITIDOS.join(","),
                         anular: Object.fromEntries(
-                          adjuntos.dato.map((a) => [
+                          adjuntos.dato.adjuntos.map((a) => [
                             a.adjuntoId,
                             anularAdjuntoAccion.bind(null, ficha.dato.comprobanteId, a.adjuntoId),
                           ]),

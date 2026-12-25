@@ -123,9 +123,9 @@ describe.skipIf(base === null)(
       const { e, factura } = await armar();
       const uno = await adjuntar(e, factura, "Factura 1.pdf", "uno");
       const dos = await adjuntar(e, factura, "Transferencia.pdf", "dos dos");
-      const lista = ok<readonly Record<string, unknown>[]>(
+      const lista = ok<{ adjuntos: readonly Record<string, unknown>[] }>(
         await adjuntosDeLaFactura(d, e.operador, factura),
-      );
+      ).adjuntos;
       expect(lista.map((a) => a["nombre"])).toEqual(["Factura 1.pdf", "Transferencia.pdf"]);
       expect(lista.map((a) => a["adjuntoId"])).toEqual([uno, dos]);
       for (const a of lista) {
@@ -149,10 +149,36 @@ describe.skipIf(base === null)(
       ]);
       for (const r of tres)
         expect(ok<Record<string, unknown>>(r)["nombre"]).toBe("Transferencia.pdf");
-      const gerente = ok<readonly Record<string, unknown>[]>(
+      const gerente = ok<{ adjuntos: readonly Record<string, unknown>[] }>(
         await adjuntosDeLaFactura(d, e.gerente, factura),
-      );
+      ).adjuntos;
       expect(gerente.map((a) => a["adjuntoId"])).toEqual([uno, dos]);
+    });
+
+    it("factura sin recepción: el empleado de una sucursal la ve sin poder escribir; con alcance total sí; y si manda la acción a mano el servidor la rechaza", async () => {
+      const { e, factura } = await armar();
+      const id = await adjuntar(e, factura, "Factura 1.pdf", "uno");
+      const puede = async (quien: typeof e.operador) =>
+        ok<{ puedeEscribir: boolean }>(await adjuntosDeLaFactura(d, quien, factura)).puedeEscribir;
+      expect(await puede(e.operador)).toBe(false);
+      expect(await puede(e.gerente)).toBe(true);
+      const bytes = new TextEncoder().encode("a mano");
+      const pedida = await c.casos.pedirSubidaDeAdjunto(e.operador, {
+        subidaId: nuevoId(),
+        objetivo: { tipo: "COMPROBANTE", id: factura },
+        nombre: "A mano.pdf",
+        tipo: "application/pdf",
+        tamanoEnBytes: bytes.length,
+        huellaSha256: sha(bytes),
+      });
+      expect(pedida).toMatchObject({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+      expect(
+        await c.casos.anularAdjunto(e.operador, { adjuntoId: id, motivo: "A mano" }),
+      ).toMatchObject({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+      valorDe(
+        await c.casos.anularFactura(e.gerente, { comprobanteId: factura, motivo: "Mal cargada" }),
+      );
+      expect(await puede(e.gerente)).toBe(false);
     });
 
     it("un adjunto anulado sigue en la lista con cuándo, por qué y el correo de quien lo anuló, y se sigue bajando (también el empleado)", async () => {
@@ -161,9 +187,9 @@ describe.skipIf(base === null)(
       valorDe(
         await c.casos.anularAdjunto(e.gerente, { adjuntoId: id, motivo: "Se subió por error" }),
       );
-      const lista = ok<readonly Record<string, unknown>[]>(
+      const lista = ok<{ adjuntos: readonly Record<string, unknown>[] }>(
         await adjuntosDeLaFactura(d, e.operador, factura),
-      );
+      ).adjuntos;
       expect(lista).toHaveLength(1);
       const anulacion = lista[0]?.["anulacion"] as Record<string, unknown>;
       expect(Object.keys(anulacion).sort()).toEqual(["en", "motivo", "por"]);
@@ -181,9 +207,9 @@ describe.skipIf(base === null)(
             personasParaMostrar: () => Promise.resolve({ ok: false, error: "SIN_PERMISO" }),
           }) as never,
       };
-      const callada = ok<readonly Record<string, unknown>[]>(
+      const callada = ok<{ adjuntos: readonly Record<string, unknown>[] }>(
         await adjuntosDeLaFactura(sinPersonas, e.operador, factura),
-      );
+      ).adjuntos;
       expect((callada[0]?.["anulacion"] as Record<string, unknown>)["por"]).toBeNull();
     });
 
@@ -193,9 +219,9 @@ describe.skipIf(base === null)(
       valorDe(
         await c.casos.anularFactura(e.gerente, { comprobanteId: factura, motivo: "Mal cargada" }),
       );
-      const lista = ok<readonly Record<string, unknown>[]>(
+      const lista = ok<{ adjuntos: readonly Record<string, unknown>[] }>(
         await adjuntosDeLaFactura(d, e.operador, factura),
-      );
+      ).adjuntos;
       expect(lista.map((a) => a["adjuntoId"])).toEqual([id]);
       expect(
         ok<Record<string, unknown>>(await descargarElAdjunto(d, e.operador, id))["nombre"],
@@ -212,7 +238,8 @@ describe.skipIf(base === null)(
       expect(await adjuntosDeLaFactura(d, e.gerente, factura)).toMatchObject(generico);
       // Quien la cargó la sigue viendo (su detalle también).
       expect(
-        ok<readonly unknown[]>(await adjuntosDeLaFactura(d, e.operador, factura)),
+        ok<{ adjuntos: readonly unknown[] }>(await adjuntosDeLaFactura(d, e.operador, factura))
+          .adjuntos,
       ).toHaveLength(1);
       c.alcances.delete(e.personaDelGerente);
     });

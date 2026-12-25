@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { fechaYHoraParaMostrar } from "../../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { Aviso } from "../../../componentes/Aviso";
@@ -72,6 +72,14 @@ export function AdjuntosDeLaFactura({
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<MotivoDeSubida | null>(null);
   const [vuelta, setVuelta] = useState(0);
+  const abriendo = useRef(false);
+  const [sinBajar, setSinBajar] = useState<string | null>(null);
+  const zona = useRef<HTMLDivElement>(null);
+
+  // Tras subir, el selector se vuelve a montar: el foco vuelve a él y no se pierde.
+  useEffect(() => {
+    if (vuelta > 0) zona.current?.querySelector("input")?.focus();
+  }, [vuelta]);
 
   const subir = async (): Promise<void> => {
     if (ocupado.current || elegido === null || escritura === undefined) return;
@@ -96,11 +104,12 @@ export function AdjuntosDeLaFactura({
   };
 
   const abrir = async (adjuntoId: string): Promise<void> => {
-    if (ocupado.current) return;
-    ocupado.current = true;
+    if (abriendo.current) return;
+    abriendo.current = true;
+    setSinBajar(null);
     const url = await descargar(adjuntoId).catch(() => null);
-    ocupado.current = false;
-    if (url === null) setError("ALMACEN");
+    abriendo.current = false;
+    if (url === null) setSinBajar(adjuntoId);
     else window.location.assign(url);
   };
 
@@ -127,32 +136,42 @@ export function AdjuntosDeLaFactura({
                         .filter((x) => x !== null)
                         .join(" · ")}
                 </span>
-                <Boton variante="secundaria" alTocar={() => void abrir(a.adjuntoId)}>
-                  {textos.descargar}
-                </Boton>
-                {a.anulacion !== null || escritura?.anular[a.adjuntoId] === undefined ? null : (
-                  <HojaDeAccionConMotivo
-                    accion={
-                      escritura.anular[a.adjuntoId] as NonNullable<
-                        (typeof escritura.anular)[string]
-                      >
-                    }
-                    inicial={{ estado: "INICIAL" }}
-                    botonDeAbrir={textos.anular}
-                    botonDeConfirmar={textos.anular}
-                    titulo={textos.anular}
-                    textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
-                    campo={({ valor, alCambiar }) => (
-                      <AreaDeTexto
-                        dato="motivo-de-anulacion-de-compra"
-                        etiqueta={textos.motivo}
-                        nombre="motivo"
-                        valor={valor}
-                        alCambiar={alCambiar}
-                      />
-                    )}
-                  />
-                )}
+                <div className={estilos["acciones"]}>
+                  <Boton variante="secundaria" alTocar={() => void abrir(a.adjuntoId)}>
+                    {textos.descargar}
+                  </Boton>
+                  {a.anulacion !== null || escritura?.anular[a.adjuntoId] === undefined ? null : (
+                    <HojaDeAccionConMotivo
+                      accion={
+                        escritura.anular[a.adjuntoId] as NonNullable<
+                          (typeof escritura.anular)[string]
+                        >
+                      }
+                      inicial={{ estado: "INICIAL" }}
+                      botonDeAbrir={textos.anular}
+                      botonDeConfirmar={textos.anular}
+                      titulo={textos.anular}
+                      textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
+                      campo={({ valor, alCambiar }) => (
+                        <>
+                          <Texto>{a.nombre}</Texto>
+                          <AreaDeTexto
+                            dato="motivo-de-anulacion-de-compra"
+                            etiqueta={textos.motivo}
+                            nombre="motivo"
+                            valor={valor}
+                            alCambiar={alCambiar}
+                          />
+                        </>
+                      )}
+                    />
+                  )}
+                </div>
+                {sinBajar === a.adjuntoId ? (
+                  <Aviso tono="peligro">
+                    <Texto>{textos.almacenNoDisponible}</Texto>
+                  </Aviso>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -163,32 +182,34 @@ export function AdjuntosDeLaFactura({
           </Aviso>
         )}
         {escritura === undefined ? null : (
-          <>
-            <CampoDeArchivo
-              key={vuelta}
-              dato="archivo-adjunto-de-factura"
-              etiqueta={textos.archivo}
-              nombre="archivo"
-              aceptar={escritura.aceptar}
-              deshabilitado={subiendo}
-              alElegir={(archivo) => {
-                setError(null);
-                setElegido(archivo === null ? null : { archivo, subidaId: crypto.randomUUID() });
-              }}
-            />
-            <Boton
-              variante="secundaria"
-              deshabilitado={elegido === null}
-              enviando={subiendo}
-              alTocar={() => void subir()}
-            >
-              {subiendo
-                ? textos.subiendo
-                : error === "NO_SE_PUDO"
-                  ? textos.reintentar
-                  : textos.subir}
-            </Boton>
-          </>
+          <div ref={zona}>
+            <Pila separacion={3}>
+              <CampoDeArchivo
+                key={vuelta}
+                dato="archivo-adjunto-de-factura"
+                etiqueta={textos.archivo}
+                nombre="archivo"
+                aceptar={escritura.aceptar}
+                deshabilitado={subiendo}
+                alElegir={(archivo) => {
+                  setError(null);
+                  setElegido(archivo === null ? null : { archivo, subidaId: crypto.randomUUID() });
+                }}
+              />
+              <Boton
+                variante="secundaria"
+                deshabilitado={elegido === null}
+                enviando={subiendo}
+                alTocar={() => void subir()}
+              >
+                {subiendo
+                  ? textos.subiendo
+                  : error === "NO_SE_PUDO"
+                    ? textos.reintentar
+                    : textos.subir}
+              </Boton>
+            </Pila>
+          </div>
         )}
       </Pila>
     </section>
