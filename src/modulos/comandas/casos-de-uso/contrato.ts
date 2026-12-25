@@ -1,6 +1,7 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Transacciones } from "../../../puertos/transacciones";
-import type { TxDeVentas } from "../../ventas/publico";
+import type { StockParaPerdidas, TxDeVentas } from "../../ventas/publico";
+import type { RepositorioDeAnulaciones } from "../persistencia/repositorio-de-anulaciones";
 import type { RepositorioDeEnvios } from "../persistencia/repositorio-de-envios";
 import type { RepositorioDeImpresion } from "../persistencia/repositorio-de-impresion";
 import type { RepositorioDePrecuentas } from "../persistencia/repositorio-de-precuentas";
@@ -14,6 +15,7 @@ export type TxDeComandas = TxDeVentas &
   Readonly<{
     envios: RepositorioDeEnvios;
     impresion: RepositorioDeImpresion;
+    anulacionesPosteriores: RepositorioDeAnulaciones;
     precuentas: RepositorioDePrecuentas;
   }>;
 
@@ -21,4 +23,6 @@ export type DependenciasDeComandas = Readonly<{
   transacciones: Transacciones<TxDeComandas>;
   /** El catálogo y la matriz rol → acciones con los que el guard autoriza (los pasa la composición). */
   reglas: ReglasDeEmpresa;
+  /** El puerto de stock, para descontar lo anulado que se perdió; sin él (stock apagado) solo queda el registro. */
+  stock?: StockParaPerdidas<TxDeVentas> | undefined;
 }>;

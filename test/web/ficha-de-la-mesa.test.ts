@@ -28,6 +28,7 @@ describe("ficha de la pantalla «Mesa»", () => {
       expect(t.usos.length).toBeGreaterThan(0);
       expect(t.fuente.decidio).toMatch(/dueño/);
       expect(t.fuente.decidio).not.toMatch(/orquestador/i);
+      // Dónde quedó asentada: los documentos del negocio o un plan aprobado guardado en este repositorio.
       expect(t.fuente.donde).toMatch(/Pedernal-docs|arquitectura\/propuestas\/.+\.md/);
     }
   });

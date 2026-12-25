@@ -2,10 +2,10 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
-  anularItemEnviadoEnTx,
+  anularYRegistrarEnTx,
   enviarACocinaEnTx,
   pedirQueSalgaEnTx,
-  type EntradaDeAnularItemEnviado,
+  type EntradaDeAnularConRegistro,
   type EntradaDeEnviarACocina,
   type EntradaDePedirQueSalga,
   type SalidaDeAnularItemEnviado,
@@ -24,7 +24,7 @@ type R<S> = Resultado<S, ErrorDeSalon>;
 /** Lo que manda la pantalla al enviar: el rótulo («Mesa 5») NO viene del cliente, lo arma el servidor desde la mesa. */
 export type EntradaDeEnviarMesa = Omit<EntradaDeEnviarACocina, "rotulo">;
 export type EntradaDePedirQueSalgaMesa = Omit<EntradaDePedirQueSalga, "rotulo">;
-export type EntradaDeAnularItemDeMesa = Omit<EntradaDeAnularItemEnviado, "rotulo">;
+export type EntradaDeAnularItemDeMesa = Omit<EntradaDeAnularConRegistro, "rotulo">;
 
 /** La cuenta del salón de esa entrada, en el alcance de quien pide, y el rótulo de su mesa armado por el servidor. */
 async function cuentaYRotulo(
@@ -87,7 +87,8 @@ export function armarEnvios(dependencias: DependenciasDeSalon) {
       ): Promise<R<SalidaDeAnularItemEnviado>> => {
         const rotulo = await cuentaYRotulo(tx, contexto, entrada.cuentaId);
         if (!rotulo.ok) return rotulo;
-        return anularItemEnviadoEnTx(tx, contexto, persona, { ...entrada, rotulo: rotulo.valor });
+        const pedido = { ...entrada, rotulo: rotulo.valor };
+        return anularYRegistrarEnTx(tx, contexto, persona, dependencias.stock, pedido);
       },
     ),
   };

@@ -15,6 +15,7 @@ import {
   type TipoDeOrigenDeFacturaDeOrigen,
 } from "../dominio/comprobante-emitido";
 import type { CodigoDeAlicuota } from "../dominio/alicuota";
+import type { PeriodoDeServicio } from "../dominio/comprobante-nuevo";
 import { comprobanteId, esUuid, origenId, type PuntoDeVentaId } from "../dominio/identificadores";
 import type { Receptor } from "../dominio/receptor";
 import { traducirErroresDeFiscal } from "../persistencia/traducir";
@@ -37,7 +38,7 @@ import {
  * de su propia transacción: el comprobante, su trabajo de validación, su auditoría y lo que quien llama guarde del vínculo son todo o nada.
  *
  * Es el cuerpo de `emitirComprobanteManual` (`emitirEnTx`) con el origen como dato, y fijos por contrato, no por parámetro: la clase es FACTURA,
- * el concepto PRODUCTOS, sin período de servicio, el precio lleva el IVA incluido (D-85) y sin descuento. Antes de escribir:
+ * el precio lleva el IVA incluido (D-85) y sin descuento, y el concepto lo da el origen: los demás son PRODUCTOS sin período; una estadía (`ESTADIA` o su reemisión) es SERVICIOS con su período. Antes de escribir:
  *  1. Guard (`comprobantes.emitir`, COMPLETA_CIERRA: completa algo ya vendido y se puede aunque el plan haya bajado; la factura libre sigue con
  *     `comprobantes.emitir_manual`). Fiscal lo vuelve a verificar aunque quien llama ya lo haya hecho: un caso de uso no confía en quien lo llama.
  *  2. El origen es de la lista de permitidos y los dos ids (el del origen y el del comprobante) son un uuid.
@@ -76,6 +77,11 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
   condicionDeVenta: readonly string[];
   /** El total que se cobró (ARS); el cálculo de fiscal tiene que igualarlo al centavo. */
   totalEsperado: Importe;
+  /**
+   * El período del servicio (WSFE concepto 2). Obligatorio para `ESTADIA` y `REEMISION_DE_ESTADIA` y prohibido para los demás orígenes (que son productos): qué es cada origen lo fija fiscal, no quien llama. Con letra C no cambia.
+   * `vencimientoDePago` no puede quedar antes de la fecha del comprobante, que se fija al reservar el número (ARCA lo rechaza, error 10036): lo elige quien llama.
+   */
+  servicio?: PeriodoDeServicio;
 }>;
 
 /** Errores propios de esta puerta; el resto son los de emitir (`ErrorPropioAlEmitir`), el guard y la empresa que no opera. */
@@ -104,12 +110,16 @@ export async function emitirFacturaDeOrigenEnTx(
     return err("ORIGEN_INVALIDO");
   }
   if (!esUuid(entrada.comprobanteId)) return err("CLAVE_INVALIDA");
+  // La estadía es un servicio con período y los demás orígenes son productos sin período: la combinación cruzada no es un origen válido.
+  const esServicio =
+    entrada.origen.tipo === "ESTADIA" || entrada.origen.tipo === "REEMISION_DE_ESTADIA";
+  if (esServicio !== (entrada.servicio !== undefined)) return err("ORIGEN_INVALIDO");
   const origen = { tipo: entrada.origen.tipo, id: origenId(entrada.origen.id) };
   const comoManual: EntradaDeComprobanteManual = {
     clave: entrada.comprobanteId,
     puntoDeVentaId: entrada.puntoDeVentaId,
-    concepto: "PRODUCTOS",
-    servicio: null,
+    concepto: esServicio ? "SERVICIOS" : "PRODUCTOS",
+    servicio: entrada.servicio ?? null,
     modoDePrecio: "IVA_INCLUIDO",
     receptor: entrada.receptor,
     renglones: entrada.renglones.map((r) => ({ ...r, descuento: null })),

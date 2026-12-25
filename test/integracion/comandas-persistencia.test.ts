@@ -68,6 +68,13 @@ describe.skipIf(base === null)("comandas: la persistencia contra el esquema real
     );
     const deNota = [...sql0104.matchAll(/CONSTRAINT = '(\w+)'/g)].map((m) => m[1] as string);
     expect(deNota).toEqual(expect.arrayContaining(["renglon_nota_distinta"]));
+    // 0260 (anulaciones posteriores): su disparador de alta lanza su propia restricción.
+    const sql0260 = await readFile(
+      join(import.meta.dirname, "../../migraciones/0260_anulacion_posterior.sql"),
+      "utf8",
+    );
+    const deAnulaciones = [...sql0260.matchAll(/CONSTRAINT = '(\w+)'/g)].map((m) => m[1] as string);
+    expect(deAnulaciones).toEqual(["anulacion_posterior_linea_anulada"]);
     // 0261 (precuenta): su disparador de alta lanza su propia restricción.
     const sql0261 = await readFile(
       join(import.meta.dirname, "../../migraciones/0261_precuenta_y_cuenta_mostrada.sql"),
@@ -81,6 +88,7 @@ describe.skipIf(base === null)("comandas: la persistencia contra el esquema real
       ...rows.map((r) => r.nombre),
       ...deDisparadores,
       ...deNota,
+      ...deAnulaciones,
       ...dePrecuenta,
     ]);
     const traducidas = new Set(Object.keys(ERRORES_DE_COMANDAS_POR_RESTRICCION));

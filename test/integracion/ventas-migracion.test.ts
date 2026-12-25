@@ -49,6 +49,7 @@ const TABLAS_DE_SALON_Y_COMANDAS = [
   "impresora",
   "trabajo_de_impresion",
   "cuenta_cerrada_sin_consumo", // 0249
+  "anulacion_posterior", // 0260
   "cuenta_mostrada", // 0261
   "precuenta", // 0261
   "intento_de_impresion",
@@ -2662,6 +2663,12 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       "reversiones",
       "0242_revertir_comprobante_cargado_a_cuenta.sql",
     );
+    // Y 0260 (anulaciones posteriores) antes que 0038: su tabla apunta a la línea y al aviso.
+    const rutaDe0260 = join(
+      CARPETA_DE_MIGRACIONES,
+      "reversiones",
+      "0260_revertir_anulacion_posterior.sql",
+    );
     // Y 0261 (precuentas y cuentas mostradas) antes que 0038: sus tablas apuntan a la cuenta.
     const rutaDe0261 = join(
       CARPETA_DE_MIGRACIONES,
@@ -2752,6 +2759,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         // Con la confirmación: borra las once tablas.
         await c.query("begin");
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
+        await c.query(await readFile(rutaDe0260, "utf8"));
         await c.query(await readFile(rutaDe0261, "utf8"));
         await c.query(await readFile(rutaDe0249, "utf8"));
         await c.query(await readFile(rutaDe0242, "utf8"));
@@ -2791,6 +2799,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         );
         expect(antes[0]?.n).toBe("1");
         await c.query("begin");
+        await c.query(await readFile(rutaDe0260, "utf8"));
         await c.query(await readFile(rutaDe0261, "utf8"));
         await c.query(await readFile(rutaDe0249, "utf8"));
         await c.query(await readFile(rutaDe0242, "utf8"));

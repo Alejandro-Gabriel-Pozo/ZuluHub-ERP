@@ -1,15 +1,11 @@
 "use client";
 
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
-import { HojaDeAnularItem } from "./HojaDeAnularItem.cliente";
+import { HojaDeAnularItem, type PedidoDeAnular } from "./HojaDeAnularItem.cliente";
 import type { PlatoArmado, TextosDeLaMesa } from "./modelo-de-la-mesa";
 
 /** Anular un ítem enviado con la cocina de la mesa (`useCocinaDeLaMesa().anular`). */
-type AnularConCocina = (
-  pedido: Readonly<{ lineaId: string; cantidad: string; motivo: string }>,
-  titulo: string,
-  alTerminar: () => void,
-) => void;
+type AnularConCocina = (pedido: PedidoDeAnular, titulo: string, alTerminar: () => void) => void;
 
 export type PropsDeAnularEnLaMesa = Readonly<{
   plato: PlatoArmado;
@@ -41,6 +37,9 @@ export function AnularEnLaMesa({
         cancelar: textos.cancelar,
         cerrar: textos.cerrar,
         parteQuedaSinCobrar: textos.parteQuedaSinCobrar,
+        quePaso: textos.quePaso,
+        volvio: textos.volvio,
+        sePerdio: textos.sePerdio,
       }}
       ocupado={ocupado}
       error={error}
