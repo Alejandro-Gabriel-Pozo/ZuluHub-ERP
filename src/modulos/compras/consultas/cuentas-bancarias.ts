@@ -11,7 +11,7 @@ export type { CuentaBancariaDelProveedor, EstadoDeLaCuenta };
 
 /**
  * Las consultas de la cuenta bancaria del proveedor (0281). Los NÚMEROS solo salen con `cuentas_bancarias.gestionar` (y alcance sobre todas las sucursales); el estado y qué proveedores no tienen cuenta los lee
- * quien ve a las partes, para avisar al cargar una factura, sin ningún número.
+ * quien ve las facturas de proveedores, para avisar al cargar una factura, sin ningún número.
  */
 export function armarConsultasDeCuentasBancarias(leer: Lector) {
   return {
@@ -27,12 +27,12 @@ export function armarConsultasDeCuentasBancarias(leer: Lector) {
       contexto: Parameters<Lector>[0],
       entrada: Readonly<{ proveedorId: string }>,
     ) {
-      return leer(contexto, ["partes.ver"] as const, async (tx) =>
+      return leer(contexto, ["comprobantes_de_proveedor.ver"] as const, async (tx) =>
         ok(await estadoDeLaCuentaDentro(tx, contexto, entrada.proveedorId)),
       ).then((r) => (r.ok ? r.valor : r));
     },
     proveedoresConCuentaBancaria(contexto: Parameters<Lector>[0]) {
-      return leer(contexto, ["partes.ver"] as const, async (tx) =>
+      return leer(contexto, ["comprobantes_de_proveedor.ver"] as const, async (tx) =>
         ok(await tx.cuentasBancarias.proveedoresConCuenta(contexto.empresaId)),
       ).then((r) => (r.ok ? r.valor : r));
     },
