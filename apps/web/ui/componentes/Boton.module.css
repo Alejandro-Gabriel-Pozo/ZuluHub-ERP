@@ -83,3 +83,10 @@
   border-color: var(--color-info);
   color: var(--color-texto);
 }
+
+/* Elegido y apagado: los colores de apagado (así no parece que se puede tocar) con borde (así se sigue viendo cuál quedó elegido). */
+.boton[data-variante][aria-pressed="true"]:disabled {
+  background: var(--color-deshabilitado);
+  border-color: var(--color-sobre-deshabilitado);
+  color: var(--color-sobre-deshabilitado);
+}
