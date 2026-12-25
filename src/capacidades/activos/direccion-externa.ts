@@ -76,7 +76,7 @@ export interface DestinoValidado {
   readonly ruta: string;
   /** Siempre `https://` + host + ruta. */
   readonly url: string;
-  readonly variante: VarianteDeFoto | "LOGO" | "ICONO" | "PORTAL";
+  readonly variante: VarianteDeFoto | "LOGO" | "LOGO_PDF" | "ICONO" | "PORTAL";
 }
 
 const CLOUDINARY = PROVEEDORES_DE_IMAGEN.CLOUDINARY;
@@ -294,6 +294,16 @@ export function armarDestinoDeLogo(
   if (!sonPartesValidas(partes)) return err("PARTES_INVALIDAS");
   if (!cuentasDeclaradas.includes(partes.cuenta)) return err("CUENTA_NO_DECLARADA");
   return ok(destinoDe(partes, CLOUDINARY.transformacionDeLogo, "LOGO"));
+}
+
+/** Lo mismo para el logo del PDF de la factura (DEC-FIS-054): el mismo logo, pedido como JPEG sobre fondo blanco (`transformacionDeLogoParaPdf`). Mismas puertas que el logo: partes válidas y cuenta declarada. */
+export function armarDestinoDeLogoParaPdf(
+  partes: PartesDeDireccion,
+  cuentasDeclaradas: readonly string[],
+): Resultado<DestinoValidado, ErrorDeDestino> {
+  if (!sonPartesValidas(partes)) return err("PARTES_INVALIDAS");
+  if (!cuentasDeclaradas.includes(partes.cuenta)) return err("CUENTA_NO_DECLARADA");
+  return ok(destinoDe(partes, CLOUDINARY.transformacionDeLogoParaPdf, "LOGO_PDF"));
 }
 
 /** Lo mismo para el ÍCONO de la pestaña (favicon): el mismo logo, pedido cuadrado (`transformacionDeIcono`). Mismas puertas que el logo: partes válidas y cuenta declarada por la empresa. */

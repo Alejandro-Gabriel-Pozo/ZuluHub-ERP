@@ -2,6 +2,7 @@ import { lookup } from "node:dns/promises";
 import type { IncomingMessage } from "node:http";
 import { request as pedirPorHttps, type RequestOptions } from "node:https";
 import type { DestinoValidado } from "../../capacidades/activos/direccion-externa";
+import { jpegParaPdf } from "../../capacidades/activos/jpeg-para-pdf";
 import { analizarFoto } from "../../capacidades/activos/limpieza";
 import {
   LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL,
@@ -23,6 +24,8 @@ import { err, ok, type Resultado } from "../../primitivas/resultado/resultado";
  *  - Tope de bytes por lo que LLEGA (no por lo que dice `Content-Length`), conexión de a lo sumo `conexionMs`, tiempo total de `totalMs` (cubre también la respuesta que
  *    se cuelga después de los encabezados) y de a lo sumo `simultaneas` pedidos a la vez: el resto se rechaza sin conectar.
  *  - Lo que vuelve: `Content-Type: image/webp`, cabecera RIFF/WEBP real, sin animación, de 1 a 240 de lado; se le quitan EXIF y XMP.
+ *  - El logo del PDF (DEC-FIS-054) es otro perfil con las mismas puertas: `Content-Type: image/jpeg`, JPEG base de 1 o 3 componentes de 1 a 240 de lado (sin progresivo ni CMYK), reconstruido con una lista de
+ *    permitidos (`jpegParaPdf`: sin EXIF, XMP, IPTC, perfil ICC, comentarios ni miniaturas). Los lados se leen de la cabecera y los bytes se cuentan por lo que llega: nada se decodifica para medir.
  * Es la única carpeta (con el adaptador de ARCA) que importa `node:https` y `node:dns`: una regla de arquitectura lo exige (`conexiones-salientes-solo-en-adaptadores`).
  */
 
@@ -60,15 +63,17 @@ export type DependenciasDelTraedor = Readonly<{
   limites: LimitesDelTraedor;
 }>;
 
-const TIPO_ADMITIDO = "image/webp";
+/** El formato que se acepta de vuelta: el WebP de la carta y el JPEG del logo del PDF. */
+type TipoAdmitido = "image/webp" | "image/jpeg";
 
 /** Las ÚNICAS cabeceras que salen: nada de cookies, credenciales ni lo que la persona tenga en su pedido. */
-const CABECERAS_DE_SALIDA = {
-  Accept: TIPO_ADMITIDO,
-  "Accept-Encoding": "identity",
-  "User-Agent": "pedernal-carta/1",
-  Connection: "close",
-} as const;
+const cabecerasDeSalida = (tipo: TipoAdmitido) =>
+  ({
+    Accept: tipo,
+    "Accept-Encoding": "identity",
+    "User-Agent": "pedernal-carta/1",
+    Connection: "close",
+  }) as const;
 
 async function resolverPorDns(host: string): Promise<readonly string[]> {
   const direcciones = await lookup(host, { all: true });
@@ -83,13 +88,25 @@ export const DEPENDENCIAS_DE_PRODUCCION: DependenciasDelTraedor = {
   limites: { ...LIMITES_DEL_TRAEDOR },
 };
 
-/** Lo que distingue lo que se trae: el peso que se acepta, el lado máximo de lo que vuelve y cuánto se espera en total. Lo demás (red, DNS, cabeceras, WebP) es igual para todo. */
-type Perfil = Readonly<{ pesoMaximo: number; ladoMaximo: number; totalMs: number }>;
+/** Lo que distingue lo que se trae: el formato, el peso que se acepta, el lado máximo de lo que vuelve y cuánto se espera en total. Lo demás (red, DNS, cabeceras) es igual para todo. */
+type Perfil = Readonly<{
+  tipo: TipoAdmitido;
+  pesoMaximo: number;
+  ladoMaximo: number;
+  totalMs: number;
+}>;
 
-function validarImagen(
-  bytes: Uint8Array,
-  ladoMaximo: number,
-): Resultado<Uint8Array, ErrorDeTraida> {
+function validarJpeg(bytes: Uint8Array, ladoMaximo: number): Resultado<Uint8Array, ErrorDeTraida> {
+  const limpio = jpegParaPdf(bytes, ladoMaximo);
+  if (limpio.ok) return limpio;
+  const noPermitido =
+    limpio.error === "JPEG_NO_PERMITIDO" || limpio.error === "VARIANTE_NO_ADMITIDA";
+  return err(noPermitido ? "IMAGEN_NO_PERMITIDA" : "NO_ES_UNA_IMAGEN");
+}
+
+function validarImagen(bytes: Uint8Array, perfil: Perfil): Resultado<Uint8Array, ErrorDeTraida> {
+  const { ladoMaximo } = perfil;
+  if (perfil.tipo === "image/jpeg") return validarJpeg(bytes, ladoMaximo);
   const analisis = analizarFoto(bytes);
   if (!analisis.ok) return err("NO_ES_UNA_IMAGEN");
   const { cabecera } = analisis.valor;
@@ -107,6 +124,7 @@ function pedirBytes(
   destino: DestinoValidado,
   direccion: string,
   senal: AbortSignal,
+  tipo: TipoAdmitido,
   pesoMaximo: number,
 ): Promise<Resultado<Uint8Array, ErrorDeTraida>> {
   return new Promise((resolver) => {
@@ -125,7 +143,7 @@ function pedirBytes(
         method: "GET",
         path: destino.ruta,
         servername: destino.host,
-        headers: { Host: destino.host, ...CABECERAS_DE_SALIDA },
+        headers: { Host: destino.host, ...cabecerasDeSalida(tipo) },
         agent: false,
         signal: senal,
       },
@@ -136,7 +154,7 @@ function pedirBytes(
           terminar(err(error));
         };
         if (respuesta.statusCode !== 200) return cortar("ESTADO_INESPERADO");
-        if (String(respuesta.headers["content-type"]).toLowerCase() !== TIPO_ADMITIDO) {
+        if (String(respuesta.headers["content-type"]).toLowerCase() !== tipo) {
           return cortar("TIPO_NO_PERMITIDO");
         }
         const declarado = Number(respuesta.headers["content-length"]);
@@ -211,9 +229,10 @@ export function crearTraedor(d: DependenciasDelTraedor): ImagenesExternas {
         destino,
         direccion.valor,
         control.signal,
+        perfil.tipo,
         perfil.pesoMaximo,
       );
-      return bytes.ok ? validarImagen(bytes.valor, perfil.ladoMaximo) : bytes;
+      return bytes.ok ? validarImagen(bytes.valor, perfil) : bytes;
     } finally {
       clearTimeout(plazo);
       activos -= 1;
@@ -222,12 +241,21 @@ export function crearTraedor(d: DependenciasDelTraedor): ImagenesExternas {
   return {
     traerLogo: (destino) =>
       traer(destino, {
+        tipo: "image/webp",
+        pesoMaximo: d.limites.pesoMaximo,
+        ladoMaximo: LADO_MAXIMO_DE_LOGO_EXTERNO,
+        totalMs: d.limites.totalMs,
+      }),
+    traerLogoParaPdf: (destino) =>
+      traer(destino, {
+        tipo: "image/jpeg",
         pesoMaximo: d.limites.pesoMaximo,
         ladoMaximo: LADO_MAXIMO_DE_LOGO_EXTERNO,
         totalMs: d.limites.totalMs,
       }),
     traerImagenDelPortal: (destino) =>
       traer(destino, {
+        tipo: "image/webp",
         pesoMaximo: d.limites.pesoMaximoDelPortal ?? PESO_MAXIMO_DE_IMAGEN_DEL_PORTAL,
         ladoMaximo: LADO_MAXIMO_DE_IMAGEN_DEL_PORTAL,
         totalMs: d.limites.totalMsDelPortal ?? LIMITES_DEL_TRAEDOR.totalMsDelPortal,

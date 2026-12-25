@@ -128,6 +128,8 @@ describe("dónde no hay flecha", () => {
     "/catalogo/productos",
     "/compras/diferencias/d1",
     "/facturacion/comprobantes/emitir",
+    "/presupuestos/nuevo",
+    "/stock/conteo/revisar",
     "/",
   ])("%s no la lleva", async (ruta) => {
     lugar.ruta = ruta;

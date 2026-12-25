@@ -291,6 +291,38 @@ describe("PantallaDeCobro: la vista", () => {
     expect(c.top).toBeGreaterThan(m.top);
   });
 
+  it("a 390 px con letra de 24 px el importe se ve entero", async () => {
+    const antes = document.documentElement.style.fontSize;
+    try {
+      // La letra de la página (no la del navegador): con una regla `@media` en rem los campos no se apilaban.
+      document.documentElement.style.fontSize = "24px";
+      await hoja();
+      const importe = campo("Importe").element() as HTMLInputElement;
+      await expect.element(campo("Importe")).toHaveValue("1.000,00");
+      expect(importe.scrollWidth).toBeLessThanOrEqual(importe.clientWidth);
+    } finally {
+      document.documentElement.style.fontSize = antes;
+    }
+  });
+
+  it("con letra de 28 px el Total que baja de renglón queda contra la derecha", async () => {
+    const antes = document.documentElement.style.fontSize;
+    try {
+      document.documentElement.style.fontSize = "28px";
+      await hoja({ total: { moneda: "ARS", monto: "1234567.89" } });
+      const total = document.querySelector("[data-total-del-cobro]") as HTMLElement;
+      const caja = total.parentElement as HTMLElement;
+      const rotulo = caja.firstElementChild as HTMLElement;
+      // Bajó de renglón (si no, la prueba no mediría nada).
+      expect(total.getBoundingClientRect().top).toBeGreaterThan(rotulo.getBoundingClientRect().top);
+      const borde =
+        caja.getBoundingClientRect().right - parseFloat(getComputedStyle(caja).paddingRight);
+      expect(Math.abs(total.getBoundingClientRect().right - borde)).toBeLessThan(2);
+    } finally {
+      document.documentElement.style.fontSize = antes;
+    }
+  });
+
   it("un toque en «Cobrar» durante la espera de apertura se ignora", async () => {
     const espera = { current: true };
     const cobrar = vi.fn<Cobrar>(() => Promise.resolve({ ok: true, dato: VENTA }));
