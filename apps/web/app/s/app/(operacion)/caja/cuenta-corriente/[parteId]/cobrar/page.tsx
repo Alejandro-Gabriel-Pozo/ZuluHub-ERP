@@ -8,10 +8,12 @@ import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDet
 import { textosDeCobrar } from "../../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { PantallaDeCobrarACuenta } from "../../../../../../../../ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente";
 import {
+  rutaDeCobranzaACuenta,
   rutaDeCobrarACuenta,
   rutaDeLaFichaDeCuenta,
 } from "../../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { textosDeCobrarACuenta } from "../../../../../../../../ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta";
+import { puedeCobrarACuenta } from "../../../../../../../../servidor/cobranza-a-cuenta";
 import { cobrarElTicketACuentaAccion } from "../../../../../acciones-de-cobrar-a-cuenta";
 
 type PropsDePagina = Readonly<{
@@ -44,6 +46,9 @@ export default async function PaginaDeCobrarACuenta({ params, searchParams }: Pr
         cobrar={cobrarElTicketACuentaAccion}
         hrefDeLaFicha={rutaDeLaFichaDeCuenta(parteId)}
         hrefDeCobrarOtro={rutaDeCobrarACuenta(parteId)}
+        hrefDeCobrarALaCuenta={
+          (await puedeCobrarACuenta(contexto)) ? rutaDeCobranzaACuenta(parteId) : null
+        }
       />
     );
   });

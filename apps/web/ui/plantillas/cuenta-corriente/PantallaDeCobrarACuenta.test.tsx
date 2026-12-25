@@ -84,7 +84,12 @@ const nuevoId = () => `id-${String(++contador)}`;
 type Cobrar = (pedido: unknown) => Promise<Respuesta<TicketCobradoALaCuenta>>;
 
 async function pantalla(
-  o: Partial<{ hoja: HojaParaCobrarALaCuenta; puedeCobrar: boolean; cobrar: Cobrar }> = {},
+  o: Partial<{
+    hoja: HojaParaCobrarALaCuenta;
+    puedeCobrar: boolean;
+    cobrar: Cobrar;
+    hrefDeCobrarALaCuenta: string | null;
+  }> = {},
 ) {
   const cobrar = vi.fn<Cobrar>(o.cobrar ?? (() => Promise.resolve({ ok: true, dato: COBRADO })));
   await render(
@@ -96,6 +101,11 @@ async function pantalla(
       cobrar={cobrar}
       hrefDeLaFicha="/caja/cuenta-corriente/cliente-1"
       hrefDeCobrarOtro="/caja/cuenta-corriente/cliente-1/cobrar"
+      hrefDeCobrarALaCuenta={
+        o.hrefDeCobrarALaCuenta === undefined
+          ? "/caja/cuenta-corriente/cliente-1/cobrar-a-cuenta"
+          : o.hrefDeCobrarALaCuenta
+      }
       nuevoId={nuevoId}
       esperaEntreVerificacionesMs={10}
     />,
@@ -364,6 +374,39 @@ describe("PantallaDeCobrarACuenta: cobrar", () => {
       .element(page.getByText(/El saldo de Turismo Andino S. A. bajó a —\./))
       .toBeVisible();
   });
+
+  it.each([
+    [
+      "con permiso, con el botón a su cuenta",
+      "/caja/cuenta-corriente/cliente-1/cobrar-a-cuenta",
+      1,
+    ],
+    ["sin permiso, sin botón", null, 0],
+  ] as const)(
+    "una venta que ya tiene pagos en la cuenta lo dice (%s)",
+    async (_caso, href, enlaces) => {
+      await pantalla({
+        hrefDeCobrarALaCuenta: href,
+        cobrar: () =>
+          Promise.resolve({
+            ok: false,
+            error: errorDeCodigo("VENTAS_VENTA_CON_PAGOS_EN_CUENTA"),
+          }),
+      });
+      await userEvent.click(boton(COBRAR));
+      await expect
+        .element(
+          page.getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", {
+            exact: false,
+          }),
+        )
+        .toBeVisible();
+      const enlace = page.getByRole("link", { name: textosDeCobrarACuenta().cobrarALaCuenta });
+      expect(enlace.elements()).toHaveLength(enlaces);
+      if (href !== null) await expect.element(enlace).toHaveAttribute("href", href);
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
 
   it("un rechazo del servidor lo dice, no pasa a «Cobrado» y el siguiente intento lleva otra clave", async () => {
     let intento = 0;

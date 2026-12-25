@@ -50,6 +50,8 @@ export type PropsDePantallaDeCobrarACuenta = Readonly<{
   hrefDeLaFicha: string;
   /** «Cobrar otro ticket»: la misma pantalla, que lee el siguiente cargo pendiente. */
   hrefDeCobrarOtro: string;
+  /** La cobranza a cuenta del cliente (cualquier importe): `null` sin `cuenta_corriente.cobrar_a_cuenta` (ayuda: el servidor decide). Solo se ofrece cuando el ticket ya tiene pagos en la cuenta. */
+  hrefDeCobrarALaCuenta: string | null;
   nuevoId?: () => string;
   esperaEntreVerificacionesMs?: number | undefined;
 }>;
@@ -68,6 +70,7 @@ export function PantallaDeCobrarACuenta({
   cobrar,
   hrefDeLaFicha,
   hrefDeCobrarOtro,
+  hrefDeCobrarALaCuenta,
   nuevoId = uuid,
   esperaEntreVerificacionesMs,
 }: PropsDePantallaDeCobrarACuenta) {
@@ -203,6 +206,13 @@ export function PantallaDeCobrarACuenta({
       )}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+      {hrefDeCobrarALaCuenta !== null &&
+      envio.estado.tipo === "rechazado" &&
+      envio.estado.rechazo.codigo === "VENTAS_VENTA_CON_PAGOS_EN_CUENTA" ? (
+        <div className={estilos["acciones"]}>
+          <EnlaceDeAccion href={hrefDeCobrarALaCuenta}>{textos.cobrarALaCuenta}</EnlaceDeAccion>
+        </div>
+      ) : null}
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={hrefDeLaFicha}>
           {textos.cancelar}
