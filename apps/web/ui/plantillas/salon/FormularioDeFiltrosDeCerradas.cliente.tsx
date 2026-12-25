@@ -10,6 +10,7 @@ export function FormularioDeFiltrosDeCerradas({
   accion,
   periodo,
   textos,
+  error,
 }: CerradasArmadas["filtros"]) {
   const [desde, setDesde] = useState(periodo.desde);
   const [hasta, setHasta] = useState(periodo.hasta);
@@ -30,6 +31,7 @@ export function FormularioDeFiltrosDeCerradas({
         tipo="date"
         valor={hasta}
         alCambiar={setHasta}
+        error={error}
       />
     </FormularioDeFiltros>
   );

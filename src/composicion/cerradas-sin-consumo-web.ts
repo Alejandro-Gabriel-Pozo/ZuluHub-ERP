@@ -22,6 +22,8 @@ export type CerradasParaLaPantalla = Readonly<{
   desde: string;
   hasta: string;
   filas: readonly Readonly<{ dia: string; persona: string | null; cuentas: number }>[];
+  /** «Desde» posterior a «Hasta»: no hay reporte, pero el período vuelve para corregirlo (DEC-PAN-138). */
+  fechasInvertidas?: true;
 }>;
 
 export async function verLasCerradasSinConsumo(
@@ -38,6 +40,9 @@ export async function verLasCerradasSinConsumo(
   try {
     const reporte = await d.consultas().cerradasSinConsumo(contexto, { sucursalId, desde, hasta });
     if (!reporte.ok) {
+      if (reporte.error === "FECHAS_INVERTIDAS") {
+        return { ok: true, dato: { desde, hasta, filas: [], fechasInvertidas: true } };
+      }
       return { ok: false, error: errorAPublico(traducirErrorDeSalon(reporte.error), d.respuesta) };
     }
     const miembros =

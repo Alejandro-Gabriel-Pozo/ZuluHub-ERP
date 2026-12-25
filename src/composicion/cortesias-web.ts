@@ -22,6 +22,8 @@ export type CortesiasParaLaPantalla = Readonly<{
   desde: string;
   hasta: string;
   filas: readonly Readonly<{ dia: string; persona: string | null; noches: number }>[];
+  /** «Desde» posterior a «Hasta»: no hay reporte, pero el período vuelve para corregirlo (DEC-PAN-138). */
+  fechasInvertidas?: true;
 }>;
 
 export async function verLasCortesias(
@@ -39,6 +41,9 @@ export async function verLasCortesias(
     const reporte = await d
       .consultas()
       .cortesiasPorUsuarioYDia(contexto, { sucursalId, desde, hasta });
+    if (reporte.ok === false && reporte.error === "FECHAS_INVERTIDAS") {
+      return { ok: true, dato: { desde, hasta, filas: [], fechasInvertidas: true } };
+    }
     if (!reporte.ok) return conError(reporte.error, d);
     const miembros =
       reporte.valor.length === 0 ? null : await d.identidad().listarMiembros(contexto);
