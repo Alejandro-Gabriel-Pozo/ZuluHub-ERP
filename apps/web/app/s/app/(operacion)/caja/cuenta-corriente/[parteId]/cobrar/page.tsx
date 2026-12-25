@@ -2,16 +2,20 @@ import { redirect } from "next/navigation";
 import { pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import {
   leerElTicketACobrar,
+  PERMISOS_PARA_ABRIR_LA_HOJA,
   puedeCobrarTickets,
 } from "../../../../../../../../servidor/cobrar-a-cuenta";
+import { errorConElPermisoQueFalta } from "../../../../../../../../servidor/permisos-de-la-persona";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { textosDeCobrar } from "../../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { PantallaDeCobrarACuenta } from "../../../../../../../../ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente";
 import {
+  rutaDeCobranzaACuenta,
   rutaDeCobrarACuenta,
   rutaDeLaFichaDeCuenta,
 } from "../../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { textosDeCobrarACuenta } from "../../../../../../../../ui/plantillas/cuenta-corriente/textos-de-cobrar-a-cuenta";
+import { salidaACobrarALaCuenta } from "../../../../../../../../servidor/cobranza-a-cuenta";
 import { cobrarElTicketACuentaAccion } from "../../../../../acciones-de-cobrar-a-cuenta";
 
 type PropsDePagina = Readonly<{
@@ -31,7 +35,18 @@ export default async function PaginaDeCobrarACuenta({ params, searchParams }: Pr
       clienteId: parteId,
       ...(typeof ticket === "string" ? { ticketId: ticket } : {}),
     });
-    if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
+    if (!respuesta.ok) {
+      return (
+        // Sin permiso se nombra cuál pedir (DEC-PAN-138); cualquier otro error sale como llegó.
+        <ErrorDelDetalle
+          error={await errorConElPermisoQueFalta(
+            contexto,
+            respuesta.error,
+            PERMISOS_PARA_ABRIR_LA_HOJA,
+          )}
+        />
+      );
+    }
     if (respuesta.dato === null) return redirect(rutaDeLaFichaDeCuenta(parteId));
     return (
       <PantallaDeCobrarACuenta
@@ -44,6 +59,7 @@ export default async function PaginaDeCobrarACuenta({ params, searchParams }: Pr
         cobrar={cobrarElTicketACuentaAccion}
         hrefDeLaFicha={rutaDeLaFichaDeCuenta(parteId)}
         hrefDeCobrarOtro={rutaDeCobrarACuenta(parteId)}
+        salidaALaCuenta={await salidaACobrarALaCuenta(contexto, rutaDeCobranzaACuenta(parteId))}
       />
     );
   });

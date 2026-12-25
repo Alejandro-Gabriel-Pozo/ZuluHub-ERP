@@ -233,6 +233,14 @@ export const TEXTOS_DE_VENTAS = {
     usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-VEN-131" },
   },
+  // Cobrar por el ticket una venta a cuenta que ya tiene pagos aplicados (texto aprobado por el dueño el 25/12/2026).
+  "ventas.error.venta_con_pagos_en_cuenta": {
+    porDefecto:
+      "Esta venta ya tiene pagos en la cuenta corriente del cliente. Cobrá lo que falta desde su cuenta.",
+    largoMaximo: 120,
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-VEN-142" },
+  },
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",
   },
