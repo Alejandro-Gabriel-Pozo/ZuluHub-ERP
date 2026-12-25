@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/dinero/limites-de-cobro";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Casilla } from "../../componentes/Casilla";
-import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
-import { Insignia } from "../../componentes/Insignia";
 import { Selector } from "../../componentes/Selector";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -32,40 +30,20 @@ import {
   type HojaDeCobrarDeuda,
   type RepartoMostrado,
 } from "./modelo-de-cobrar-deuda";
-import type { CargoDeLaHoja } from "./modelo-de-compensar";
 import { formatearFecha } from "../../patrones/formato-fiscal";
-import { useCobroDeDeuda } from "./useCobroDeDeuda.cliente";
 import { SIN_DATO } from "./modelo-de-cuenta-corriente";
 import { RUTA_DE_COBRAR_DEUDA } from "./rutas-de-cuenta-corriente";
 import { cobrarImporte, entraEnLaCaja } from "./textos-de-cobrar-a-cuenta";
 import { topeDeLaDeuda, type TextosDeCobrarDeuda } from "./textos-de-cobrar-deuda";
 
+import { Recibo, useEnvioDeLaDeuda, VistaDelReparto } from "./PartesDeCobrarDeuda.cliente";
+import type { CobroEncontrado, DeudaCobrada, ElCobro } from "./tipos-de-cobrar-deuda";
+export type { DeudaCobrada, ElCobro };
+
 const uuid = (): string => crypto.randomUUID();
 
 /** Cuánto espera la vista previa después del último cambio (no un pedido por tecla). */
 const ESPERA_DE_LA_VISTA_PREVIA_MS = 300;
-
-export type DeudaCobrada = Readonly<{
-  total: Readonly<{ moneda: string; monto: string }>;
-  imputaciones: readonly Readonly<{
-    cargoId: string;
-    importe: Readonly<{ moneda: string; monto: string }>;
-  }>[];
-  yaExistia: boolean;
-}>;
-
-/** Un cobro que había entrado y se averiguó después: trae el nombre de cada deuda, porque la hoja ya puede no tenerla. */
-type CobroEncontrado = Readonly<{
-  total: Readonly<{ moneda: string; monto: string }>;
-  imputaciones: readonly Readonly<{
-    cargoId: string;
-    documento: CargoDeLaHoja["documento"];
-    fecha: string | null;
-    importe: Readonly<{ moneda: string; monto: string }>;
-  }>[];
-}>;
-
-export type ElCobro = Readonly<{ entro: false }> | (Readonly<{ entro: true }> & CobroEncontrado);
 
 export type PropsDePantallaDeCobrarDeuda = Readonly<{
   hoja: HojaDeCobrarDeuda;
@@ -121,7 +99,7 @@ export function PantallaDeCobrarDeuda({
     hoja: HojaDeCobrarDeuda;
     pagos: readonly PagoEnEdicion[];
   }> | null>(null);
-  const { envio, deudaCambio } = useEnvio({
+  const { envio, deudaCambio } = useEnvioDeLaDeuda({
     intentoDe,
     clienteId: hoja.cliente.id,
     cobrar,
@@ -398,98 +376,5 @@ export function PantallaDeCobrarDeuda({
         )}
       </div>
     </div>
-  );
-}
-
-/** El envío de la pantalla: el cobro y la pregunta «¿entró?», con la clave que se conserva. */
-function useEnvio(p: {
-  intentoDe: string;
-  clienteId: string;
-  cobrar: PropsDePantallaDeCobrarDeuda["cobrar"];
-  buscarElCobro: PropsDePantallaDeCobrarDeuda["buscarElCobro"];
-  esperaEntreVerificacionesMs: number | undefined;
-}) {
-  const envio = useCobroDeDeuda<DeudaCobrada | CobroEncontrado>({
-    intentoDe: p.intentoDe,
-    mandar: p.cobrar,
-    preguntar: async (claveIdempotencia) => {
-      const r = await p.buscarElCobro({ claveIdempotencia, clienteId: p.clienteId });
-      if (!r.ok) return r;
-      return {
-        ok: true,
-        dato: r.dato.entro ? { entro: true, valor: r.dato } : { entro: false },
-      };
-    },
-    esperaEntreVerificacionesMs: p.esperaEntreVerificacionesMs,
-  });
-  const deudaCambio =
-    envio.estado.tipo === "rechazado" && envio.estado.rechazo.codigo === "VENTAS_DEUDA_CAMBIO";
-  return { envio, deudaCambio };
-}
-
-function Recibo({
-  textos,
-  children,
-}: Readonly<{ textos: TextosDeCobrarDeuda; children: ReactNode }>) {
-  return (
-    <div className={estilos["cuerpo"]} role="status">
-      <div className={estilos["encabezado"]}>
-        <Insignia tono="exito">{textos.registrado}</Insignia>
-      </div>
-      {children}
-      <div className={estilos["acciones"]}>
-        <EnlaceDeAccion href={RUTA_DE_COBRAR_DEUDA}>{textos.titulo}</EnlaceDeAccion>
-      </div>
-    </div>
-  );
-}
-
-/** «Cómo se reparte»: lo que el servidor dijo que irá a cada deuda, antes de confirmar. */
-function VistaDelReparto({
-  hoja,
-  vista,
-  textos,
-}: Readonly<{ hoja: HojaDeCobrarDeuda; vista: RepartoMostrado; textos: TextosDeCobrarDeuda }>) {
-  const idDelTitulo = useId();
-  const deudas = new Map(hoja.deudas.map((d) => [d.cargoId, d]));
-  return (
-    <section>
-      <h2 id={idDelTitulo}>{textos.reparto}</h2>
-      {/* La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado y se nombra con su título. */}
-      <div
-        className={estilos["contenedorDeTabla"]}
-        role="region"
-        aria-labelledby={idDelTitulo}
-        tabIndex={0}
-      >
-        <table className={estilos["tabla"]}>
-          <thead>
-            <tr>
-              <th scope="col">{textos.movimiento}</th>
-              <th scope="col" className={estilos["numerica"]}>
-                {textos.falta}
-              </th>
-              <th scope="col" className={estilos["numerica"]}>
-                {textos.seImputa}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {vista.imputaciones.map((i) => {
-              const deuda = deudas.get(i.cargoId);
-              return (
-                <tr key={i.cargoId}>
-                  <td>{deuda === undefined ? SIN_DATO : nombreDeLaDeuda(deuda, textos)}</td>
-                  <td className={estilos["numerica"]}>
-                    {deuda === undefined ? SIN_DATO : formatearImporte(deuda.falta.monto)}
-                  </td>
-                  <td className={estilos["numerica"]}>{formatearImporte(i.importe.monto)}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
   );
 }

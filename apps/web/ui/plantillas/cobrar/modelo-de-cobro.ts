@@ -1,12 +1,13 @@
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { MAXIMO_DE_CUOTAS, cuotasDesdeTexto } from "../../../../../src/primitivas/cantidad/cuotas";
-import { FORMA_DEL_IMPORTE } from "../../../../../src/primitivas/dinero/forma-del-importe";
 import {
   TIPO_DE_MEDIO_CON_VUELTO,
   calcularVuelto,
   type Vuelto,
 } from "../../../../../src/primitivas/dinero/vuelto";
+import { esImporteValido, filasQueEntranEnCaja } from "./filas-en-caja";
+export { esImporteValido, filasQueEntranEnCaja };
 import { FORMATO_DE_DNI } from "../../../../../src/primitivas/identificacion-fiscal/documento";
 import { motivoDelCupon } from "../../../../../src/primitivas/texto/cupon-de-pago";
 import { ultimosCuatroDigitosDesdeTexto } from "../../../../../src/primitivas/texto/ultimos-cuatro-digitos";
@@ -184,10 +185,6 @@ export const nombreDelMedio = (medio: MedioParaCobrar): string =>
 
 // ─── El estado del cobro ─────────────────────────────────────────────────────────────────────────────────
 
-/** ¿Es un importe que el servidor aceptaría para UN cobro? Forma de importe y mayor que cero. */
-export const esImporteValido = (importe: string): boolean =>
-  FORMA_DEL_IMPORTE.test(importe) && !esImporteEnCero(importe);
-
 export type EstadoDeUnaFila = Readonly<{
   clave: string;
   importeNoValido: boolean;
@@ -296,30 +293,6 @@ export type EntradaDelPedido = Readonly<{
   confirmaciones?: readonly string[] | undefined;
   sinLineas?: boolean | undefined;
 }>;
-
-/**
- * Qué filas entran en la caja y por cuánto: cada una como se escribió, salvo el efectivo, que se junta en la primera fila de efectivo con el NETO (lo entregado menos el vuelto); con neto cero no va
- * ninguna. `null` si una fila tiene un medio que el servidor no ofreció. Una sola regla para todo lo que cobra con vuelto (mostrador y «Cobrar deuda»).
- */
-export function filasQueEntranEnCaja(
-  pagos: readonly PagoEnEdicion[],
-  medios: readonly MedioParaCobrar[],
-  vuelto: Vuelto,
-): readonly Readonly<{ pago: PagoEnEdicion; medio: MedioParaCobrar; monto: string }>[] | null {
-  const medioDe = (pago: PagoEnEdicion) => medios.find((m) => m.id === pago.medioId);
-  const primeraDeEfectivo = pagos.find((p) => medioDe(p)?.tipo === TIPO_DE_MEDIO_CON_VUELTO);
-  const filas: { pago: PagoEnEdicion; medio: MedioParaCobrar; monto: string }[] = [];
-  for (const pago of pagos) {
-    const medio = medioDe(pago);
-    if (medio === undefined) return null;
-    const esEfectivo = medio.tipo === TIPO_DE_MEDIO_CON_VUELTO;
-    if (esEfectivo && pago !== primeraDeEfectivo) continue;
-    const monto = esEfectivo ? vuelto.netoEnEfectivo : pago.importe;
-    if (!esImporteValido(monto)) continue;
-    filas.push({ pago, medio, monto });
-  }
-  return filas;
-}
 
 /**
  * El pedido de cobro (la forma de `entradas-de-cobrar.ts`, que el servidor vuelve a leer con lista de permitidos). Cada fila va como se escribió, salvo el efectivo: todas las filas de efectivo

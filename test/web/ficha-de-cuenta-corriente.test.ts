@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FILAS_DEL_MENU } from "../../apps/web/ui/navegacion/menu";
+import { FICHA_DE_COBRAR_DEUDA } from "../../src/capacidades/pantallas/ficha-de-cobrar-deuda";
 import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { FICHA_DE_COMPENSAR } from "../../src/capacidades/pantallas/ficha-de-compensar";
@@ -30,7 +31,7 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);
       expect(t.usos.length).toBeGreaterThan(0);
       expect(t.fuente.decidio).toMatch(/dueño/);
-      expect(t.fuente.donde).toMatch(/DEC-CCL-0(0[45689]|1[69]|27|32)/);
+      expect(t.fuente.donde).toMatch(/DEC-CCL-0(0[45689]|1[69]|27)/);
     }
     for (const clave of ficha.reutilizados)
       expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);
@@ -40,10 +41,13 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
     const delCatalogo = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       c.startsWith("cuenta_corriente."),
     );
-    // Los de «Compensar cuentas» viven en su propia ficha (`ficha-de-compensar.ts`, con su prueba aparte).
-    expect(Object.keys({ ...ficha.textos, ...FICHA_DE_COMPENSAR.textos }).sort()).toEqual(
-      delCatalogo.sort(),
-    );
+    // Los de «Compensar cuentas» y «Cobrar deuda» viven en sus propias fichas.
+    const declarados = {
+      ...ficha.textos,
+      ...FICHA_DE_COMPENSAR.textos,
+      ...FICHA_DE_COBRAR_DEUDA.textos,
+    };
+    expect(Object.keys(declarados).sort()).toEqual(delCatalogo.sort());
   });
 
   it("el código de la pantalla solo cita textos declarados", () => {
@@ -63,6 +67,34 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
       modulo: "cuenta_corriente",
       href: RUTA_DE_LA_CUENTA_CORRIENTE,
       etiqueta: "cuenta_corriente.menu.entrada",
+    });
+  });
+});
+
+describe("ficha de «Cobrar deuda»", () => {
+  const deuda = FICHA_DE_COBRAR_DEUDA;
+
+  it("sus archivos existen, sus textos están en el catálogo y solo cita declarados", () => {
+    for (const archivo of deuda.archivos)
+      expect(() => readFileSync(archivo), archivo).not.toThrow();
+    for (const [clave, t] of Object.entries(deuda.textos)) {
+      expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);
+      expect(t.fuente.donde).toContain("DEC-CCL-032");
+    }
+    const conocidos = Object.keys({ ...ficha.textos, ...deuda.textos });
+    const citados = deuda.archivos
+      .filter((a) => a.includes("plantillas/cuenta-corriente/") || a.includes("page.tsx"))
+      .flatMap((a) => claves(readFileSync(a, "utf8")));
+    for (const c of citados) expect(conocidos, c).toContain(c);
+  });
+
+  it("el acceso es el de la fila del menú", () => {
+    const fila = FILAS_DEL_MENU.find((f) => f.tipo === "pantalla" && f.clave === "cobrar-deuda");
+    expect(fila).toMatchObject({
+      accion: deuda.acceso,
+      modulo: "cuenta_corriente",
+      href: deuda.rutas[0],
+      etiqueta: deuda.titulo,
     });
   });
 });

@@ -39,7 +39,7 @@ import {
   type DestinoDelCobro,
 } from "../dominio/cobranza-a-cuenta";
 import type { AlcanceDeLaDeuda } from "./cargos-para-el-reparto";
-import { repartoDeLaDeuda } from "./reparto-de-la-deuda";
+import { esLoQueSeMostro, repartoDeLaDeuda } from "./reparto-de-la-deuda";
 import type { TxDeCuentaCorriente } from "./contrato";
 import type {
   CajaParaCuentaCorriente,
@@ -298,24 +298,6 @@ async function clienteIdentificado(
   if (!roles.some((r) => r.rol === "CUSTOMER" && r.activo)) return err("CLIENTE_NO_IDENTIFICADO");
   const nombre = parte.apellido === null ? parte.nombre : `${parte.nombre} ${parte.apellido}`;
   return ok({ nombre });
-}
-
-/** ¿El reparto que se va a escribir es el que se mostró? Mismos cargos y mismos centavos, sin importar el orden. */
-function esLoQueSeMostro(
-  imputaciones: readonly Readonly<{ cargoId: string; importe: Importe }>[],
-  esperado: NonNullable<EntradaDeCobrarACuenta["esperado"]>,
-): boolean {
-  const mostrado = new Map(
-    esperado.map((e) => [e.cargoId, `${e.importe.moneda} ${e.importe.monto}`]),
-  );
-  return (
-    mostrado.size === esperado.length &&
-    mostrado.size === imputaciones.length &&
-    imputaciones.every((i) => {
-      const enJson = importeAJson(i.importe);
-      return mostrado.get(i.cargoId) === `${enJson.moneda} ${enJson.monto}`;
-    })
-  );
 }
 
 /** La seña no salda deuda ni queda como saldo a favor: todo el total es la seña. */

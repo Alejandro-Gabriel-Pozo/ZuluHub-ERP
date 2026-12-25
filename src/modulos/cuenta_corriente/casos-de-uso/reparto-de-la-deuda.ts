@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { Importe } from "../../../primitivas/dinero/importe";
+import { importeAJson, type Importe, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import type { TxDeSaldos } from "../../saldos_de_partes/publico";
 import { repartirLaCobranza } from "../dominio/cobranza-a-cuenta";
@@ -26,4 +26,25 @@ export async function repartoDeLaDeuda(
     return err("IMPORTE_SUPERA_LO_ADEUDADO" as const);
   }
   return ok({ ...reparto.valor, distribuciones: leidos.valor.distribuciones });
+}
+
+/** El reparto tal como se mostró antes de confirmar. */
+export type RepartoEsperado = readonly Readonly<{ cargoId: string; importe: ImporteJson }>[];
+
+/** ¿El reparto que se va a escribir es el que se mostró? Mismos cargos y mismos centavos, sin importar el orden. */
+export function esLoQueSeMostro(
+  imputaciones: readonly Readonly<{ cargoId: string; importe: Importe }>[],
+  esperado: RepartoEsperado,
+): boolean {
+  const mostrado = new Map(
+    esperado.map((e) => [e.cargoId, `${e.importe.moneda} ${e.importe.monto}`]),
+  );
+  return (
+    mostrado.size === esperado.length &&
+    mostrado.size === imputaciones.length &&
+    imputaciones.every((i) => {
+      const enJson = importeAJson(i.importe);
+      return mostrado.get(i.cargoId) === `${enJson.moneda} ${enJson.monto}`;
+    })
+  );
 }

@@ -109,7 +109,7 @@ export type CuentaDeLaDeuda = Readonly<{
   /** Lo que entrega pasa de lo que debe y no se resuelve con vuelto. */
   superaLaDeuda: boolean;
   /** Las filas que viajan, con su neto. */
-  entran: NonNullable<ReturnType<typeof filasQueEntranEnCaja>>;
+  entran: readonly Readonly<{ pago: PagoEnEdicion; medio: MedioParaCobrar; monto: string }>[];
 }>;
 
 export function cuentaDeLaDeuda(
