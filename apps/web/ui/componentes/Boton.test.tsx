@@ -7,6 +7,7 @@ import {
   verificarFoco,
   violacionesDeAccesibilidad,
 } from "../pruebas/ayudas";
+import { contraste } from "../pruebas/contraste";
 import { Boton } from "./Boton.cliente";
 
 describe("Boton", () => {
@@ -252,4 +253,32 @@ describe("Boton con motivo: el texto del motivo no ensancha el botón", () => {
       document.querySelector("button")?.nextElementSibling?.getBoundingClientRect().width,
     ).toBe(320);
   });
+});
+
+describe("Boton presionado con el puntero encima", () => {
+  const aHex = (color: string) =>
+    `#${[...color.matchAll(/\d+/g)]
+      .slice(0, 3)
+      .map((n) => Number(n[0]).toString(16).padStart(2, "0"))
+      .join("")}`;
+
+  it.each(["primaria", "secundaria", "peligro"] as const)(
+    "la variante %s se sigue leyendo (contraste de 4,5 o más)",
+    async (variante) => {
+      await render(
+        <Boton variante={variante} presionado>
+          Entero
+        </Boton>,
+      );
+      const boton = page.getByRole("button", { name: "Entero" });
+      await userEvent.hover(boton);
+      const estilo = () => getComputedStyle(boton.element());
+      // El fondo cambia con una transición corta: se espera a que termine.
+      await vi.waitFor(() => {
+        expect(
+          contraste(aHex(estilo().color), aHex(estilo().backgroundColor)),
+        ).toBeGreaterThanOrEqual(4.5);
+      });
+    },
+  );
 });
