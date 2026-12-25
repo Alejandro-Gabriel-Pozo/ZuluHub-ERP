@@ -4,7 +4,7 @@ import {
   AvisoDeCambiosSinGuardar,
   hayCambios,
 } from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
-import { FACTURA_VACIA, type FacturaEscrita } from "./modelo-de-factura";
+import { FACTURA_VACIA, loEscritoEnLaFactura, type FacturaEscrita } from "./modelo-de-factura";
 import { REMITO_VACIO, type RemitoEscrito, type RenglonEscrito } from "./modelo-de-nueva-compra";
 import type { PropsDePantallaDeNuevaCompra } from "./props-de-nueva-compra";
 
@@ -30,13 +30,17 @@ export function AvisoDeCompraSinGuardar({
   const sinGuardar =
     !hecho &&
     hayCambios<Record<string, unknown>>(
-      { ...escrito, proveedor: escrito.proveedor?.id ?? "" },
+      {
+        ...escrito,
+        proveedor: escrito.proveedor?.id ?? "",
+        factura: loEscritoEnLaFactura(escrito.factura),
+      },
       {
         proveedor: contraOrden?.proveedor.id ?? "",
         renglones: contraOrden?.renglones ?? [],
         remito: REMITO_VACIO,
         depositoId: "",
-        factura: FACTURA_VACIA,
+        factura: loEscritoEnLaFactura(FACTURA_VACIA),
       },
     );
   return <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />;
