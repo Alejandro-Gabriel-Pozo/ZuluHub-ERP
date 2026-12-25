@@ -1,7 +1,4 @@
-import {
-  LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES,
-  MINIMO_DE_LA_BUSQUEDA_DE_DEUDORES,
-} from "../../../../../../../../src/modulos/cuenta_corriente/publico";
+import { LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES } from "../../../../../../../../src/modulos/cuenta_corriente/publico";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { leerLosDeudores } from "../../../../../../servidor/cobrar-deuda";
 import { errorConElPermisoQueFalta } from "../../../../../../servidor/permisos-de-la-persona";
@@ -41,7 +38,6 @@ export default async function PaginaDeBuscarDeuda({ searchParams }: PropsDePagin
           consulta={consulta}
           clientes={respuesta.dato.corta ? null : respuesta.dato.clientes}
           largoMaximo={LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES}
-          minimo={MINIMO_DE_LA_BUSQUEDA_DE_DEUDORES}
         />
       );
     },

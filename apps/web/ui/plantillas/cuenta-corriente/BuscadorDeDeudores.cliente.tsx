@@ -14,8 +14,6 @@ export type PropsDeBuscadorDeDeudores = Readonly<{
   /** `null` si todavía no se buscó o lo escrito es muy corto. */
   clientes: readonly Readonly<{ clienteId: string; nombre: string }>[] | null;
   largoMaximo: number;
-  /** Cuántas letras pide el servidor: con menos, «Buscar» está apagado. */
-  minimo: number;
 }>;
 
 /** «Buscar cliente» de «Cobrar deuda»: un formulario de búsqueda (lo escrito viaja en la dirección) y los clientes con deuda que responden. Solo el nombre: nada más del cliente. */
@@ -24,7 +22,6 @@ export function BuscadorDeDeudores({
   consulta,
   clientes,
   largoMaximo,
-  minimo,
 }: PropsDeBuscadorDeDeudores) {
   const [texto, setTexto] = useState(consulta);
   return (
@@ -47,9 +44,7 @@ export function BuscadorDeDeudores({
           alCambiar={setTexto}
         />
         <div className={estilos["acciones"]}>
-          <Boton tipo="submit" deshabilitado={texto.trim().length < minimo}>
-            {textos.botonBuscar}
-          </Boton>
+          <Boton tipo="submit">{textos.botonBuscar}</Boton>
         </div>
       </form>
       {clientes === null ? null : clientes.length === 0 ? (
