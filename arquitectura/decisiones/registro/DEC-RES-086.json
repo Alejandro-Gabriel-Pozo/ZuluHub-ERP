@@ -1,9 +1,9 @@
 {
   "id": "DEC-RES-086",
   "fecha": "2026-12-23",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Tipos de habitación de la EMPRESA: permiso delegable sin alcance TODAS, con un límite: no se renombra ni se da de baja uno que use una sucursal fuera del alcance de quien pide.",
   "que_cambia": "«sí, con un límite. Cambiar el nombre o dar de baja un tipo que usan sucursales fuera del alcance de esa persona no se permite, porque les cambia el dato a otros. Crear y asignar en las propias, sí.»",
   "donde": "Dueño 25/12/2026, hoja 12 (vía Padre). Aviso: «Este tipo lo usan sucursales que no tenés a cargo. Pedíselo a alguien con acceso a todas las sucursales y permiso para editar los tipos.» 0234; un tipo de sucursal dado de baja cuenta como uso."
