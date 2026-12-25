@@ -525,9 +525,6 @@ describe.skipIf(base === null)(
       for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
         await pagina.setViewportSize(tamano);
         expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-        await pagina.screenshot({
-          path: `${process.env["CAPTURAS"] ?? "/tmp"}/anular-compartido-${String(tamano.width)}.png`,
-        });
       }
       await pagina.setViewportSize(CELULAR);
       await anular.getByRole("button", { name: "Anular" }).dblclick();
@@ -541,9 +538,6 @@ describe.skipIf(base === null)(
       for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
         await pagina.setViewportSize(tamano);
         expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-        await pagina.screenshot({
-          path: `${process.env["CAPTURAS"] ?? "/tmp"}/cerrar-compartido-${String(tamano.width)}.png`,
-        });
       }
       await cierre.getByRole("button", { name: "Cancelar" }).click();
       await pagina.setViewportSize(CELULAR);
