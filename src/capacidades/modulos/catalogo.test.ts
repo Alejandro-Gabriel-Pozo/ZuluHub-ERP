@@ -24,7 +24,12 @@ describe("el catálogo comercial de módulos", () => {
         requiere: [],
         usaSiExiste: [],
         datosRequeridos: [],
-        implementadoPor: ["modulos/identidad", "modulos/empresas", "modulos/fiscal", "modulos/listas"],
+        implementadoPor: [
+          "modulos/identidad",
+          "modulos/empresas",
+          "modulos/fiscal",
+          "modulos/listas",
+        ],
         acciones: {
           "usuarios.invitar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "usuarios.reenviar_invitacion": { capacidad: null, efecto: "COMPLETA_CIERRA" },

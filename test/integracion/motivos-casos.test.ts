@@ -10,7 +10,6 @@ import {
   crearRepositorioDeMotivos,
   type DependenciasDeMotivos,
   type MotivosDb,
-  type TxDeMotivos,
 } from "../../src/modulos/listas/publico";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import { comoEmpresa, crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba } from "./entorno";
@@ -46,7 +45,7 @@ describe.skipIf(base === null)("motivos por empresa: casos de uso", () => {
           trabajo({
             ...tx,
             motivos: crearRepositorioDeMotivos(tx.db.withTables<MotivosDb>()),
-          } as unknown as TxDeMotivos),
+          }),
         ),
     };
     casos = crearCasosDeUsoDeMotivos({ transacciones, reglas: REGLAS_DE_EMPRESA });
