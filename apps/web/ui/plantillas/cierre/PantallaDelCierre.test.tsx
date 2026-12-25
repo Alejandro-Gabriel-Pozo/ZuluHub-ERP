@@ -228,7 +228,8 @@ describe("en cierre: un paso por vez", () => {
     await expect.element(page.getByRole("heading", { name: "Hay que reconocer" })).toBeVisible();
     await expect.element(boton("Cerrar el día")).toBeVisible();
     expect(document.body.textContent).not.toContain("Siguiente");
-    expect(document.body.textContent).not.toContain("Volver");
+    // La flecha del paso atrás lleva la palabra visible (DEC-PAN-144).
+    expect(boton("Volver").element().textContent).toBe("Volver");
     await boton("Volver").click();
     await expect
       .element(page.getByRole("heading", { name: "Conciliación por medio" }))

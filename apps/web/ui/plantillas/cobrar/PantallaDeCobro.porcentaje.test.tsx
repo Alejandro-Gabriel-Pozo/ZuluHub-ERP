@@ -135,6 +135,12 @@ describe("PantallaDeCobro: dividir la cuenta por porcentaje (SAL-E3)", () => {
     await expect.element(boton("Dividir la cuenta")).toBeVisible();
   });
 
+  it("la flecha de la hoja lleva la palabra «Volver» y se llama «Volver al cobro»", async () => {
+    await hojaDeLaMesa();
+    await userEvent.click(boton("Dividir la cuenta"));
+    expect(boton("Volver al cobro").element().textContent).toBe("Volver");
+  });
+
   it("agregar parte llega al máximo de la primitiva de límites y se apaga; quitar una parte deja agregar otra", async () => {
     await hojaDeLaMesa();
     await userEvent.click(boton("Dividir la cuenta"));
