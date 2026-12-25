@@ -175,10 +175,7 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
         facturas: ids.map((comprobanteId) => ({ comprobanteId, importe: "100.00" })),
       });
     const dos = await Promise.all([pedido([factura, otra]), pedido([otra, factura])]);
-    expect(dos.map((r) => codigoDe(r)).sort()).toEqual([
-      "PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE",
-      "ok",
-    ]);
+    expect(dos.map((r) => codigoDe(r)).sort()).toEqual(["PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE", "ok"]);
     expect(await contar(m, "pedido_de_pago")).toBe(1);
     await expect(
       c.filas(

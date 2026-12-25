@@ -8,7 +8,10 @@ import type {
 } from "../persistencia/pedidos-guardados";
 import { esUuid } from "../persistencia/filas";
 import { type Lector, type RDeConsulta } from "./comun";
-import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
+import type {
+  DependenciasDeConsultasDeCompras,
+  TxDeConsultasDeCompras,
+} from "../casos-de-uso/contrato";
 import {
   facturasPediblesDentro,
   type LoPedibleDelProveedor,
@@ -33,8 +36,12 @@ export type PedidoDeLista = Readonly<{
   cerrado: boolean;
   /** La razón social o el nombre; `null` si no se puede mostrar. */
   proveedorNombre: string | null;
-  /** `ENVIADO` si el correo salió; `EN_COLA` si todavía no; `FALLO` si el último intento falló definitivamente. */
-  correo: "ENVIADO" | "EN_COLA" | "FALLO";
+  /** Del ÚLTIMO envío pedido: `ENVIADO` si salió; `EN_COLA` si todavía no; `FALLO` si falló definitivamente; `REBOTADO` si salió y la dirección lo rechazó. */
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  /** El número del último envío pedido (1, salvo que se haya reenviado). */
+  numeroDeEnvio: number;
+  /** La cuenta que salió en el mail se marcó con problema y el pedido sigue sin anular: no hay que pagarlo así. */
+  paraResolver: boolean;
 }>;
 
 export type EnvioDeDetalle = Readonly<{
@@ -62,10 +69,40 @@ const ACCION = ["pedidos_de_pago.ver"] as const;
 /** Cuántos pedidos trae la lista como máximo. */
 export const MAXIMO_DE_PEDIDOS_EN_LA_LISTA = 100;
 
-const estadoDelCorreo = (envios: readonly EnvioRegistrado[]): PedidoDeLista["correo"] => {
-  if (envios.some((e) => e.resultado === "ENVIADO")) return "ENVIADO";
-  return envios.some((e) => e.resultado === "FALLO_DEFINITIVO") ? "FALLO" : "EN_COLA";
-};
+/** Cómo quedó el último envío pedido de un pedido. */
+type EstadoDelEnvio = Readonly<Pick<PedidoDeLista, "correo" | "numeroDeEnvio" | "paraResolver">>;
+
+async function estadoDelEnvio(
+  tx: TxDeConsultasDeCompras,
+  empresaId: Parameters<TxDeConsultasDeCompras["pedidosDePago"]["enviosDe"]>[0],
+  pedidoId: string,
+  envios: readonly EnvioRegistrado[],
+  anulado: boolean,
+): Promise<EstadoDelEnvio> {
+  const reenvios = await tx.pedidosDePago.reenviosDe(empresaId, pedidoId);
+  const numeroDeEnvio = reenvios.at(-1)?.numeroDeEnvio ?? 1;
+  const deEste = envios.filter((e) => e.numeroDeEnvio === numeroDeEnvio);
+  const enviado = deEste.some((e) => e.resultado === "ENVIADO");
+  const rebotado =
+    enviado && (await tx.pedidosDePago.rebotesDe(empresaId, pedidoId)).includes(numeroDeEnvio);
+  let paraResolver = false;
+  // El último envío que salió es el que Administración tiene en la mano.
+  const salio = envios.findLast((e) => e.resultado === "ENVIADO");
+  if (salio !== undefined && !anulado) {
+    const cuentaId = await tx.pedidosDePago.cuentaDelEnvio(
+      empresaId,
+      pedidoId,
+      salio.numeroDeEnvio,
+    );
+    paraResolver =
+      cuentaId !== null && (await tx.cuentasBancarias.porId(empresaId, cuentaId))?.problema != null;
+  }
+  let correo: PedidoDeLista["correo"] = "EN_COLA";
+  if (rebotado) correo = "REBOTADO";
+  else if (enviado) correo = "ENVIADO";
+  else if (deEste.some((e) => e.resultado === "FALLO_DEFINITIVO")) correo = "FALLO";
+  return { correo, numeroDeEnvio, paraResolver };
+}
 
 /**
  * Las consultas del pedido de pago a Administración (0196): la lista, el detalle y el destinatario vigente. Piden `pedidos_de_pago.ver` y alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-196): la lista muestra
@@ -78,7 +115,7 @@ export function armarConsultasDePedidosDePago(
   const aLista = (
     p: PedidoGuardado,
     anulado: boolean,
-    envios: readonly EnvioRegistrado[],
+    envio: EstadoDelEnvio,
     cerrado: boolean,
     proveedorNombre: string | null,
   ) => ({
@@ -93,7 +130,7 @@ export function armarConsultasDePedidosDePago(
     registradoEn: p.registradoEn.toISOString(),
     registradoPor: p.registradoPor,
     anulado,
-    correo: estadoDelCorreo(envios),
+    ...envio,
   });
   return {
     /** Lo que se puede pedir de un proveedor, para la pantalla. Guard `pedidos_de_pago.enviar` (no `ver`: es el paso previo a enviar) y alcance TODAS. */
@@ -130,7 +167,13 @@ export function armarConsultasDePedidosDePago(
             const envios = await tx.pedidosDePago.enviosDe(contexto.empresaId, p.id);
             const cierre = await tx.cierresDePedido.de(contexto.empresaId, p.id);
             filas.push(
-              aLista(p, anulado, envios, cierre !== null, nombres.get(p.proveedorId) ?? null),
+              aLista(
+                p,
+                anulado,
+                await estadoDelEnvio(tx, contexto.empresaId, p.id, envios, anulado),
+                cierre !== null,
+                nombres.get(p.proveedorId) ?? null,
+              ),
             );
           }
           return ok(filas);
@@ -174,7 +217,7 @@ export function armarConsultasDePedidosDePago(
             ...aLista(
               p,
               espejoId !== null,
-              envios,
+              await estadoDelEnvio(tx, contexto.empresaId, p.id, envios, espejoId !== null),
               cierre !== null,
               nombres.get(p.proveedorId) ?? null,
             ),

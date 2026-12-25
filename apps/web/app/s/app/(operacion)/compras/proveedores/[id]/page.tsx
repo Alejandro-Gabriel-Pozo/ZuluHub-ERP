@@ -6,6 +6,9 @@ import {
   nuevaClaveDeCuenta,
 } from "../../../../../../../servidor/cuenta-del-proveedor";
 import { cargarLaCuentaParaLaFicha } from "../../../../../../../servidor/saldos-de-proveedores";
+import { cargarLaCuentaBancariaDeLaFicha } from "../../../../../../../servidor/cuenta-bancaria";
+import { SeccionDeCuentaBancaria } from "../../../../../../../ui/plantillas/compras/proveedor/SeccionDeCuentaBancaria";
+import { textosDeCuentas } from "../../../../../../../ui/plantillas/compras/proveedor/textos-de-cuentas";
 import { ofrecePedirElPago } from "../../../../../../../servidor/pedir-pago";
 import { texto } from "../../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
@@ -30,6 +33,11 @@ import {
   pagarACuentaAccion,
   registrarElAnticipoAccion,
 } from "../../../../acciones-de-cuenta-del-proveedor";
+import {
+  cargarCuentaBancariaAccion,
+  confirmarCuentaBancariaAccion,
+  marcarCuentaConProblemaAccion,
+} from "../../../../acciones-de-cuenta-bancaria";
 import {
   ajustarElSaldoAccion,
   anularElAjusteAccion,
@@ -67,6 +75,46 @@ export default async function PaginaDeLaFichaDelProveedor({
       const textosDelSaldo = textosDeSaldos();
       const ruta = rutaDeLaFichaDelProveedor(ficha.parteId);
       const pedirElPago = await ofrecePedirElPago(contexto);
+      const bancaria = await cargarLaCuentaBancariaDeLaFicha(contexto, ficha.parteId);
+      const seccionDelCbu =
+        bancaria === null ? null : (
+          <SeccionDeCuentaBancaria
+            textos={textosDeCuentas()}
+            cuenta={
+              bancaria.tipo === "SOLO_ESTADO"
+                ? bancaria
+                : {
+                    tipo: "COMPLETA",
+                    datos: bancaria.datos,
+                    acciones: {
+                      cargar: cargarCuentaBancariaAccion.bind(
+                        null,
+                        ficha.parteId,
+                        bancaria.datos.version,
+                      ),
+                      // Confirmar: solo la vigente sin confirmar y sin problema. Marcar: la vigente sin problema.
+                      confirmar:
+                        bancaria.datos.cuentaId === null ||
+                        bancaria.datos.estado !== "SIN_CONFIRMAR"
+                          ? null
+                          : confirmarCuentaBancariaAccion.bind(
+                              null,
+                              ficha.parteId,
+                              bancaria.datos.cuentaId,
+                            ),
+                      marcar:
+                        bancaria.datos.cuentaId === null || bancaria.datos.estado === "CON_PROBLEMA"
+                          ? null
+                          : marcarCuentaConProblemaAccion.bind(
+                              null,
+                              ficha.parteId,
+                              bancaria.datos.cuentaId,
+                            ),
+                    },
+                  }
+            }
+          />
+        );
       return conTitulo(
         ficha.nombre ?? "—",
         <PantallaDeFichaDeProveedor
@@ -74,8 +122,12 @@ export default async function PaginaDeLaFichaDelProveedor({
           permisos={await accionesDeLaFichaDelProveedor(contexto)}
           textos={textosDeProveedor()}
           cuenta={
-            cuenta === null && saldos === null && !pedirElPago ? undefined : (
+            cuenta === null &&
+            saldos === null &&
+            !pedirElPago &&
+            seccionDelCbu === null ? undefined : (
               <>
+                {seccionDelCbu}
                 {pedirElPago ? (
                   <EnlaceDeAccion href={rutaDePedirElPago(ficha.parteId)}>
                     {texto({}, "roles.accion.pedidos_de_pago.enviar")}

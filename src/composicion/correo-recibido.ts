@@ -80,10 +80,7 @@ async function leerElCuerpoConTope(pedido: Request): Promise<string | null> {
   return Buffer.concat(partes).toString("utf8");
 }
 
-type Evento =
-  | Readonly<{ emailId: string; destinatario: string | null }>
-  | "OTRO_EVENTO"
-  | null;
+type Evento = Readonly<{ emailId: string; destinatario: string | null }> | "OTRO_EVENTO" | null;
 
 /** El `email_id` de un evento `email.received` o `email.bounced` (con su destinatario), `OTRO_EVENTO` si es de otro tipo, o `null` si no se entiende. */
 function emailIdDelEvento(cuerpo: string): Evento {
@@ -156,7 +153,9 @@ export async function atenderCorreoRecibido(
     if (destinatario !== null) {
       const anotado = await d.rebote()({ emailId, destinatario });
       if (anotado.ok) return aceptado();
-      registrar(`[correo-recibido] la base no estaba disponible para el rebote ${emailId}: se reintenta`);
+      registrar(
+        `[correo-recibido] la base no estaba disponible para el rebote ${emailId}: se reintenta`,
+      );
       return respuesta(503, null);
     }
     const leido = await d.lector().leer(emailId);

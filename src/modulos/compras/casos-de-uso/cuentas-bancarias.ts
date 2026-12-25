@@ -93,7 +93,11 @@ export function armarCargarCuentaBancaria(dependencias: DependenciasDeCompras) {
           );
           if (!puerta.ok) return puerta;
           const vigente = await tx.cuentasBancarias.vigente(empresaId, entrada.proveedorId);
-          if (vigente !== null && vigente.problema === null && sonLaMismaCuenta(vigente, datos.valor)) {
+          if (
+            vigente !== null &&
+            vigente.problema === null &&
+            sonLaMismaCuenta(vigente, datos.valor)
+          ) {
             return ok({ cuentaId: vigente.id, version: vigente.version, yaExistia: true });
           }
           if (entrada.versionVista !== (vigente?.version ?? 0)) return err("CUENTA_CAMBIADA");

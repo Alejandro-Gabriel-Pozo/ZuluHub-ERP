@@ -9,6 +9,22 @@ const USO = [
     nombre: "textosDeCuentas",
   },
 ] as const;
+/** «Reenviar» y los estados del pedido se leen en la pantalla de pedidos. */
+const USO_DE_PEDIDOS = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+    nombre: "textosDePedidos",
+  },
+] as const;
+/** El aviso al cargar una factura lo arma el servidor de la web. */
+const USO_AL_CARGAR = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/servidor/cuenta-bancaria.ts",
+    nombre: "cargarElAvisoDeCbu",
+  },
+] as const;
 const DUENO = { decision: "DEC-COM-250" } as const;
 const PADRE = { decision: "DEC-COM-251" } as const;
 
@@ -86,7 +102,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   },
   "compras.cuentas.falta": {
     porDefecto: "Falta el CBU de este proveedor",
-    usos: USO,
+    usos: USO_AL_CARGAR,
     fuente: DUENO,
   },
   "compras.cuentas.pendiente": {
@@ -127,18 +143,23 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   "compras.cuentas.con_problema_bloquea": {
     porDefecto: "Este CBU tiene un problema. Cargá y confirmá el nuevo antes de pedir el pago.",
     largoMaximo: 87,
-    usos: USO,
+    usos: USO_DE_PEDIDOS,
     fuente: DUENO,
   },
   "compras.cuentas.para_resolver": {
     porDefecto: "Para resolver",
-    usos: USO,
+    usos: USO_DE_PEDIDOS,
     fuente: DUENO,
   },
   "compras.cuentas.no_llego": {
     porDefecto: "No llegó: la dirección rechazó el mail. Revisala y volvé a enviarlo.",
     largoMaximo: 78,
-    usos: USO,
+    usos: USO_DE_PEDIDOS,
     fuente: DUENO,
+  },
+  "compras.cuentas.reenviar": {
+    porDefecto: "Reenviar",
+    usos: USO_DE_PEDIDOS,
+    fuente: PADRE,
   },
 } as const;

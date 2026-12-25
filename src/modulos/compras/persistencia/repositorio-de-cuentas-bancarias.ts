@@ -36,6 +36,8 @@ export interface RepositorioDeCuentasBancarias {
   /** La versión de mayor número, o `null`. */
   vigente(empresa: EmpresaId, proveedorId: string): Promise<CuentaGuardada | null>;
   porId(empresa: EmpresaId, id: string): Promise<CuentaGuardada | null>;
+  /** Los proveedores que tienen alguna cuenta cargada (para avisar de los que no). */
+  proveedoresConCuenta(empresa: EmpresaId): Promise<readonly string[]>;
   insertar(
     empresa: EmpresaId,
     cuenta: DatosDeCuenta & Readonly<{ proveedorId: string; version: number; por: PersonaId }>,
@@ -101,11 +103,17 @@ export function crearRepositorioDeCuentasBancarias(
     cargadoPor: f.cargado_por,
     cargadoEn: f.cargado_en,
     confirmacion:
-      f.medio === null || f.contacto === null || f.confirmado_por === null || f.confirmado_en === null
+      f.medio === null ||
+      f.contacto === null ||
+      f.confirmado_por === null ||
+      f.confirmado_en === null
         ? null
         : { medio: f.medio, contacto: f.contacto, por: f.confirmado_por, en: f.confirmado_en },
     problema:
-      f.avisado_por === null || f.detalle === null || f.problema_por === null || f.problema_en === null
+      f.avisado_por === null ||
+      f.detalle === null ||
+      f.problema_por === null ||
+      f.problema_en === null
         ? null
         : { avisadoPor: f.avisado_por, detalle: f.detalle, por: f.problema_por, en: f.problema_en },
   });
@@ -134,6 +142,15 @@ export function crearRepositorioDeCuentasBancarias(
         .where("c.id", "=", id)
         .executeTakeFirst();
       return fila === undefined ? null : aCuenta(fila);
+    },
+    async proveedoresConCuenta(empresa) {
+      const filas = await db
+        .selectFrom("cuenta_bancaria_del_proveedor as c")
+        .select("c.proveedor_id as proveedor_id")
+        .distinct()
+        .where("c.empresa_id", "=", empresa)
+        .execute();
+      return filas.map((f) => f.proveedor_id);
     },
     async insertar(empresa, cuenta) {
       const creada = await db

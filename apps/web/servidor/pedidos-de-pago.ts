@@ -6,6 +6,7 @@ import {
   cerrarElPedidoDePago,
   fichaDelPedidoDePago,
   listarLosPedidosDePago,
+  reenviarElPedidoDePago,
   type DependenciasDePedidosDePagoWeb,
   type PedidoParaLaFicha,
   type PedidoParaLaLista,
@@ -15,6 +16,7 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type { ResultadoDeAnularPedido } from "../ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente";
 import type { ResultadoDeCerrarPedido } from "../ui/plantillas/compras/pedidos-de-pago/HojaDeCerrarPedido.cliente";
 import { rutaDelPedidoDePago } from "../ui/plantillas/compras/rutas-de-compras";
+import type { ResultadoDeReenviarPedido } from "../ui/plantillas/compras/pedidos-de-pago/BotonDeReenviarPedido.cliente";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { textoDe } from "./formularios-de-caja";
@@ -72,4 +74,22 @@ export async function anularElPedidoDesdeSuFicha(
   return r.ok
     ? { estado: "HECHO", ruta: rutaDelPedidoDePago(pedidoId) }
     : { estado: "ERROR", error: r.error };
+}
+
+/** Si se ofrece «Reenviar» (la acción de pedir pagos). Solo ayuda para mostrar. */
+export async function puedeReenviarPedidos(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.acciones.includes("pedidos_de_pago.enviar");
+}
+
+export async function reenviarElPedidoDesdeSuFicha(
+  pedidoId: string,
+  numeroRebotado: number,
+): Promise<ResultadoDeReenviarPedido> {
+  const r = await conLaEmpresa((contexto) =>
+    reenviarElPedidoDePago(dependencias, contexto, { pedidoId, numeroRebotado }),
+  );
+  if (!r.ok) return { error: r.error };
+  revalidatePath(rutaDelPedidoDePago(pedidoId));
+  redirect(rutaDelPedidoDePago(pedidoId));
 }

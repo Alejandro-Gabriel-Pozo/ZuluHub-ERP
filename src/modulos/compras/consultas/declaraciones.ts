@@ -51,6 +51,10 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarPedidosDePago: { accion: "pedidos_de_pago.ver" },
   obtenerPedidoDePago: { accion: "pedidos_de_pago.ver" },
   destinatarioDePedidos: { accion: "pedidos_de_pago.ver" },
+  // La cuenta bancaria del proveedor (0281): los números solo con su permiso; el estado, para avisar.
+  cuentaBancariaDelProveedor: { accion: "cuentas_bancarias.gestionar" },
+  estadoDeLaCuentaBancaria: { accion: "partes.ver" },
+  proveedoresConCuentaBancaria: { accion: "partes.ver" },
   // Lo que se ofrece cubrir al cargar una nota de crédito.
   devolucionesPendientesDeNota: { accion: "notas_de_credito_de_proveedor.registrar" },
   // El paso previo a enviar: lo que se puede pedir de un proveedor; por eso pide `enviar` (y alcance sobre TODAS).

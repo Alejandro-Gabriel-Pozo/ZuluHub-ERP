@@ -122,7 +122,9 @@ describe("el webhook del correo recibido", () => {
     expect(estado.recibidos).toEqual([]);
 
     const caida = armar({ rebote: err("BASE_NO_DISPONIBLE") });
-    expect((await atenderCorreoRecibido(pedidoFirmado(REBOTE), caida.dependencias)).status).toBe(503);
+    expect((await atenderCorreoRecibido(pedidoFirmado(REBOTE), caida.dependencias)).status).toBe(
+      503,
+    );
     expect(caida.estado.registros).toHaveLength(1);
   });
 

@@ -50,6 +50,11 @@ export function PantallaDeDetalleDePedido({
         {textos.titulo}
       </EnlaceDeAccion>
       <p className={estilos["suave"]}>{estadoDelPedido(pedido, textos)}</p>
+      {pedido.correo === "REBOTADO" && !pedido.anulado ? (
+        <p className={estilos["renglon"]} role="status">
+          {textos.noLlego}
+        </p>
+      ) : null}
       {renglon(textos.proveedor, pedido.proveedor ?? "—")}
       {renglon(textos.total, formatearImporte(pedido.total))}
       {pedido.nota === null ? null : renglon(textos.nota, pedido.nota)}

@@ -10,11 +10,14 @@ import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
 
 /**
- * «Pedidos de pago»: la lista, el detalle y «Cerrar pedido». Ver pide `pedidos_de_pago.ver` y cerrar `pedidos_de_pago.anular` (DEC-COM-205), con alcance sobre TODAS; los decide el caso de uso. Sale campo por campo:
+ * «Pedidos de pago»: la lista, el detalle y «Cerrar pedido». Ver pide `pedidos_de_pago.ver`, reenviar un rebotado `pedidos_de_pago.enviar` y cerrar `pedidos_de_pago.anular` (DEC-COM-205), con alcance sobre TODAS; los decide el caso de uso. Sale campo por campo:
  * nunca el token de respuesta ni el motivo interno de un envío fallido. Cerrar dos veces (doble toque, dos personas) devuelve lo ya cerrado. Chequeo: `test/integracion/compras-pedidos-web.test.ts`.
  */
 export type DependenciasDePedidosDePagoWeb = Readonly<{
-  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "cerrarPedidoDePago">;
+  casosDeUso: () => Pick<
+    ReturnType<Web["casosDeUsoDeCompras"]>,
+    "cerrarPedidoDePago" | "reenviarPedidoDePago"
+  >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCompras"]>,
     "listarPedidosDePago" | "obtenerPedidoDePago"
@@ -29,7 +32,9 @@ export type PedidoParaLaLista = Readonly<{
   proveedor: string | null;
   total: string;
   registradoEn: string;
-  correo: "ENVIADO" | "EN_COLA" | "FALLO";
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  numeroDeEnvio: number;
+  paraResolver: boolean;
   anulado: boolean;
   cerrado: boolean;
 }>;
@@ -60,7 +65,9 @@ type DeLaConsulta = Readonly<{
   proveedorNombre: string | null;
   total: string;
   registradoEn: string;
-  correo: "ENVIADO" | "EN_COLA" | "FALLO";
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  numeroDeEnvio: number;
+  paraResolver: boolean;
   anulado: boolean;
   cerrado: boolean;
 }>;
@@ -72,6 +79,8 @@ const aLaLista = (p: DeLaConsulta): PedidoParaLaLista => ({
   total: p.total,
   registradoEn: p.registradoEn,
   correo: p.correo,
+  numeroDeEnvio: p.numeroDeEnvio,
+  paraResolver: p.paraResolver,
   anulado: p.anulado,
   cerrado: p.cerrado,
 });
@@ -132,6 +141,26 @@ export function cerrarElPedidoDePago(
     crudo,
     (entrada) => leer(forma, entrada),
     (entrada) => d.casosDeUso().cerrarPedidoDePago(contexto, entrada),
+    (salida) => ({ yaEstaba: salida.yaExistia }),
+  );
+}
+
+const formaDeReenviar = z.strictObject({
+  pedidoId: identificador,
+  numeroRebotado: z.number().int().min(1),
+});
+
+/** «Reenviar» un pedido rebotado. Repetirlo (doble toque, dos personas) no manda otro mail. */
+export function reenviarElPedidoDePago(
+  d: DependenciasDePedidosDePagoWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    (entrada) => leer(formaDeReenviar, entrada),
+    (entrada) => d.casosDeUso().reenviarPedidoDePago(contexto, entrada),
     (salida) => ({ yaEstaba: salida.yaExistia }),
   );
 }

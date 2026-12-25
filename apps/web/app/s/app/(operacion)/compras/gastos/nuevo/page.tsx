@@ -1,3 +1,4 @@
+import { cargarElAvisoDeCbu } from "../../../../../../../servidor/cuenta-bancaria";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { hoyEnArgentina } from "../../../../../../../pantallas/entrada-del-listado";
 import { cargarLoDeNuevoGasto } from "../../../../../../../servidor/gastos";
@@ -24,6 +25,7 @@ export default async function PaginaDeNuevoGasto() {
           deGastos={textosDeGastos()}
           rubros={previo.dato.rubros}
           sucursales={previo.dato.sucursales}
+          avisoDeCbu={await cargarElAvisoDeCbu(contexto)}
           buscarProveedores={buscarProveedoresAccion}
           agregarProveedor={agregarProveedorAccion}
           puedeAgregarProveedor={previo.dato.puedeAgregarProveedor}

@@ -17,6 +17,19 @@ const DEL_PEDIDO = {
   requiere: { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] },
 } as const;
 
+const DE_LA_CUENTA = (para: string) => ({
+  para,
+  fuente:
+    "Plan de etapa 1 de Pagos, aprobado por el dueño (25/12/2026): DEC-COM-250 y DEC-COM-251; quién: gerente y administrador (`cuentas_bancarias.gestionar`)",
+});
+const DE_LA_FICHA_DEL_PROVEEDOR = {
+  consumidores: [
+    "apps/web/ui/plantillas/compras/proveedor/FormulariosDeCuentaBancaria.cliente.tsx",
+  ],
+  ponerPor: ["cuentas_bancarias.gestionar"],
+  requiere: { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] },
+} as const;
+
 export const DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO = {
   "factura-elegida-del-pedido-de-pago": {
     ficha: "src/modulos/compras/casos-de-uso/pedibilidad.ts",
@@ -50,5 +63,53 @@ export const DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO = {
     ],
     ponerPor: ["pedidos_de_pago.configurar"],
     requiere: { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] },
+  },
+  "titular-de-la-cuenta-bancaria": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Titular de la cuenta a la que se le transfiere al proveedor.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "cuit-del-titular-de-la-cuenta": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [
+      DE_LA_CUENTA(
+        "CUIT del titular de la cuenta; se compara con el del proveedor y avisa si difiere.",
+      ),
+    ],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "banco-de-la-cuenta-bancaria": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Banco de la cuenta del proveedor.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "cbu-del-proveedor": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [
+      DE_LA_CUENTA(
+        "CBU al que se le transfiere al proveedor; viaja en el correo del pedido de pago.",
+      ),
+    ],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "alias-de-la-cuenta-bancaria": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Alias de la cuenta, referencia opcional.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "contacto-con-el-que-se-confirmo-el-cbu": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Con qué contacto de la ficha se confirmó el CBU.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "quien-aviso-del-problema-del-cbu": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Quién avisó que el CBU tiene un problema.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "que-dijo-sobre-el-cbu": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Qué dijo quien avisó del problema del CBU.")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

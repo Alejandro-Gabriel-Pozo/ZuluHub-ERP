@@ -129,10 +129,12 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
           }
           // 0281: si se pagó por transferencia queda con qué versión de la cuenta: la que salió en el pedido de esta factura o, sin pedido, la vigente.
           if (lineas.valor.some((m) => m.medio === "TRANSFERENCIA")) {
-            const pedida = await tx.pedidosDePago.cuentaPedidaDeLaFactura(empresaId, comprobante.id);
+            const pedida = await tx.pedidosDePago.cuentaPedidaDeLaFactura(
+              empresaId,
+              comprobante.id,
+            );
             const cuentaId =
-              pedida ??
-              (await tx.cuentasBancarias.vigente(empresaId, comprobante.proveedorId))?.id;
+              pedida ?? (await tx.cuentasBancarias.vigente(empresaId, comprobante.proveedorId))?.id;
             if (cuentaId !== undefined) {
               await tx.cuentasBancarias.anotarEnElPago(empresaId, pagoId, cuentaId);
             }

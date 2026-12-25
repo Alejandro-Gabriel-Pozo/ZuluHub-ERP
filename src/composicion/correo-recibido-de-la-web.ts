@@ -13,10 +13,7 @@ import {
   type FuenteDeEntorno,
 } from "./entorno";
 import { perezoso } from "./perezoso";
-import {
-  crearRecepcionDeCorreoDeRespuesta,
-  crearRecepcionDeRebote,
-} from "./respuestas-de-pedidos";
+import { crearRecepcionDeCorreoDeRespuesta, crearRecepcionDeRebote } from "./respuestas-de-pedidos";
 
 /**
  * La recepción de las respuestas por correo vista desde la web (tramo 4, C4): junta el secreto del webhook, el lector de la API de Resend, la puerta pública (buscar el pedido por token) y la ingesta con el contexto de sistema. Nada se lee al importar: cada pieza valida sus

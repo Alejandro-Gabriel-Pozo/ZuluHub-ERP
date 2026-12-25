@@ -22,7 +22,8 @@ export function crearIngestaDeRebote(dependencias: DependenciasDeLaIngesta) {
     const r = await dependencias.transacciones.ejecutar({ contexto }, async (tx) => {
       await tx.pedidosDePago.bloquearElPedido(empresaId, entrada.pedidoId);
       const pedido = await tx.pedidosDePago.porId(empresaId, entrada.pedidoId);
-      if (pedido === null || pedido.anulaA !== null) return ok<ResultadoDelRebote>("NO_CORRESPONDE");
+      if (pedido === null || pedido.anulaA !== null)
+        return ok<ResultadoDelRebote>("NO_CORRESPONDE");
       const destinatario =
         entrada.numeroDeEnvio === 1
           ? pedido.destinatario

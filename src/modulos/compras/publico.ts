@@ -263,3 +263,10 @@ export {
 } from "./persistencia/lector-publico-de-pedido";
 export { etiquetaDelPedido } from "./dominio/mensaje-del-pedido";
 export { MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "./casos-de-uso/pedibilidad";
+export type { CuentaBancariaDelProveedor, EstadoDeLaCuenta } from "./consultas/cuentas-bancarias";
+export type {
+  EntradaDeCargarCuenta,
+  EntradaDeConfirmarCuenta,
+  EntradaDeMarcarProblema,
+} from "./casos-de-uso/cuentas-bancarias";
+export type { EntradaDeReenviarPedido } from "./casos-de-uso/reenviar-pedido-de-pago";

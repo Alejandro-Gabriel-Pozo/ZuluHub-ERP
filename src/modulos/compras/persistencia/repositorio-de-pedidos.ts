@@ -66,7 +66,11 @@ export interface RepositorioDePedidos {
   /** `false` si ese rebote ya estaba anotado (el aviso se repite). */
   anotarRebote(empresa: EmpresaId, pedidoId: string, numeroDeEnvio: number): Promise<boolean>;
   /** La versión de la cuenta que salió en ese envío, o `null`. */
-  cuentaDelEnvio(empresa: EmpresaId, pedidoId: string, numeroDeEnvio: number): Promise<string | null>;
+  cuentaDelEnvio(
+    empresa: EmpresaId,
+    pedidoId: string,
+    numeroDeEnvio: number,
+  ): Promise<string | null>;
   anotarCuentaDelEnvio(
     empresa: EmpresaId,
     pedidoId: string,

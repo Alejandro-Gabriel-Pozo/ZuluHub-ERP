@@ -33,9 +33,12 @@ import {
   type GastoEscrito,
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
+import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 export type PropsDePantallaDeNuevoGasto = Readonly<{
+  /** 0281: avisa si el proveedor elegido no tiene CBU cargado. */
+  avisoDeCbu?: AvisoDeCbu | null | undefined;
   /** Los textos de la factura (los mismos de «Nueva compra»: el comprobante es el mismo bloque). */
   textos: TextosDeNuevaCompra;
   deGastos: TextosDeGastos;
@@ -75,6 +78,7 @@ export function PantallaDeNuevoGasto({
   rubros,
   sucursales,
   buscarProveedores,
+  avisoDeCbu,
   agregarProveedor,
   puedeAgregarProveedor,
   cotizarGasto,
@@ -176,6 +180,7 @@ export function PantallaDeNuevoGasto({
           anuncio={anuncioDeResultados(opcionesDeProveedor.length, textos.sinResultados)}
           deshabilitado={!editable}
         />
+        <AvisoDeCbuFaltante proveedorId={proveedor?.id} aviso={avisoDeCbu} />
         {puedeAgregarProveedor ? (
           <Boton
             ancho="completo"
