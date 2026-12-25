@@ -11,7 +11,8 @@ const TIPOS_DE_EMPRESA: FuenteDeTexto = {
 };
 const AVISO_DE_TIPO_AJENO: FuenteDeTexto = {
   decidio: "el dueño, hoja 12 (25/12/2026), transmitido por Padre",
-  donde: "arquitectura/decisiones/registro/DEC-RES-086.json del repositorio de código",
+  donde:
+    "Pedernal-docs: por asentar; arquitectura/decisiones/registro/DEC-RES-086.json del repositorio de código",
 };
 export const BOTONES_DE_TIPOS_DE_EMPRESA = [
   {
