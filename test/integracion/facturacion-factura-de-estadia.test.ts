@@ -127,7 +127,7 @@ describe.skipIf(base === null)("factura del alojamiento de una estadía", () => 
       const salida = exito(await p.casos.emitirFacturaDeOrigen(p.como(), entrada));
       expect(salida).toMatchObject({ tipo, total: "200000.00", yaExistia: false });
       const fila = (
-        await dueno.query(
+        await dueno.query<Record<string, string>>(
           `select concepto, modo_de_precio, to_char(servicio_desde, 'YYYY-MM-DD') as desde, to_char(servicio_hasta, 'YYYY-MM-DD') as hasta,
                   (neto_gravado + iva)::text as neto_mas_iva, total::text as total,
                   (select sum(importe)::text from comprobante_linea l where l.comprobante_id = c.id) as lineas
