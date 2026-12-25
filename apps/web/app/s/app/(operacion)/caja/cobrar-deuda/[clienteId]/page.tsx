@@ -1,0 +1,43 @@
+import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import {
+  leerLaHojaDeLaDeuda,
+  permisoParaCobrarDeuda,
+} from "../../../../../../../servidor/cobrar-deuda";
+import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
+import { textosDeCobrar } from "../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
+import { PantallaDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente";
+import { textosDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda";
+import { cobrarDeudaAccion } from "../../../../acciones-de-cobrar-deuda";
+
+type PropsDePagina = Readonly<{
+  params: Promise<{ clienteId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}>;
+
+// `/caja/cobrar-deuda/[clienteId]`: la hoja. Del navegador viene solo el id del cliente (y, opcional, el ticket por el que se llegó, para marcarlo): el servidor valida todo contra la empresa y la
+// sucursal es la de la barra.
+export default async function PaginaDeCobrarDeuda({ params, searchParams }: PropsDePagina) {
+  const { clienteId } = await params;
+  const { ticket } = await searchParams;
+  return pantallaDeOperacion(
+    { titulo: "cuenta_corriente.cobrar_deuda.titulo" },
+    async ({ contexto }) => {
+      const respuesta = await leerLaHojaDeLaDeuda(contexto, clienteId);
+      if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
+      const permiso = await permisoParaCobrarDeuda(contexto);
+      return (
+        <PantallaDeCobrarDeuda
+          // Cada cliente que se abre es un intento nuevo: la clave del formulario no se arrastra.
+          key={clienteId}
+          hoja={respuesta.dato}
+          textos={textosDeCobrarDeuda()}
+          textosDeCobrar={textosDeCobrar()}
+          puedeCobrar={permiso.puede}
+          motivoSinPermiso={permiso.motivo}
+          cobrar={cobrarDeudaAccion}
+          ticketId={typeof ticket === "string" ? ticket : undefined}
+        />
+      );
+    },
+  );
+}

@@ -65,3 +65,17 @@ export function entradaDeCobrarACuentaDelCliente(
 ): Resultado<EntradaWebDeCobrarACuentaDelCliente, ErrorDeEntrada> {
   return leer(formaDeCobrarACuentaDelCliente, crudo);
 }
+
+const formaDeCobrarDeuda = formaDeCobrarACuentaDelCliente.extend({
+  /** Las deudas marcadas, en orden; el tope y la repetición los juzga el caso de uso. */
+  primero: z.array(identificador).optional(),
+});
+
+export type EntradaWebDeCobrarDeuda = EntradaWebDeCobrarACuentaDelCliente &
+  Readonly<{ primero?: readonly string[] | undefined }>;
+
+export function entradaDeCobrarDeuda(
+  crudo: unknown,
+): Resultado<EntradaWebDeCobrarDeuda, ErrorDeEntrada> {
+  return leer(formaDeCobrarDeuda, crudo);
+}

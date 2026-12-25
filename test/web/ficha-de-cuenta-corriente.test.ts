@@ -30,7 +30,7 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);
       expect(t.usos.length).toBeGreaterThan(0);
       expect(t.fuente.decidio).toMatch(/dueño/);
-      expect(t.fuente.donde).toMatch(/DEC-CCL-0(0[45689]|1[69]|27)/);
+      expect(t.fuente.donde).toMatch(/DEC-CCL-0(0[45689]|1[69]|27|32)/);
     }
     for (const clave of ficha.reutilizados)
       expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);

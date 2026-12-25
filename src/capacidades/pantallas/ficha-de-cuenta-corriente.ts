@@ -6,6 +6,7 @@ import {
   type FuenteDeTexto,
   type TextoDeFicha,
 } from "./textos-de-ficha-de-cobrar-a-cuenta";
+import { TEXTOS_DE_LA_FICHA_DE_COBRAR_DEUDA } from "./textos-de-ficha-de-cobrar-deuda";
 import {
   BOTONES_DE_LA_COBRANZA_A_CUENTA,
   TEXTOS_DE_LA_FICHA_DE_COBRANZA_A_CUENTA,
@@ -105,6 +106,14 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
     "apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente.ts",
     "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx",
     "apps/web/ui/plantillas/cobrar/textos-de-vender-a-cuenta.ts",
+    "apps/web/app/s/app/(operacion)/caja/cobrar-deuda/page.tsx",
+    "apps/web/app/s/app/(operacion)/caja/cobrar-deuda/[clienteId]/page.tsx",
+    "apps/web/app/s/app/acciones-de-cobrar-deuda.ts",
+    "apps/web/servidor/cobrar-deuda.ts",
+    "apps/web/ui/plantillas/cuenta-corriente/BuscadorDeDeudores.cliente.tsx",
+    "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente.tsx",
+    "apps/web/ui/plantillas/cuenta-corriente/modelo-de-cobrar-deuda.ts",
+    "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
   ],
   rutas: [
     "/caja/cuenta-corriente",
@@ -115,6 +124,8 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
     "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta",
     "/caja/cuenta-corriente/[parteId]/saldo-a-favor",
     "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]",
+    "/caja/cobrar-deuda",
+    "/caja/cobrar-deuda/[clienteId]",
   ],
   titulo: "cuenta_corriente.lista.titulo",
   acceso: "cuenta_corriente.ver",
@@ -151,6 +162,12 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
       sinPermiso: "APAGADO",
     },
     {
+      id: "cobrar-deuda",
+      texto: "cuenta_corriente.cobrar_deuda.titulo",
+      hace: { envia: "cuenta_corriente.cobrar_a_cuenta" },
+      sinPermiso: "APAGADO",
+    },
+    {
       id: "cambiar-condiciones",
       texto: "cuenta_corriente.ficha.cambiar_condiciones",
       hace: { navega: "/caja/cuenta-corriente/[parteId]/condiciones" },
@@ -177,6 +194,7 @@ export const FICHA_DE_CUENTA_CORRIENTE = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    ...TEXTOS_DE_LA_FICHA_DE_COBRAR_DEUDA,
     "cuenta_corriente.menu.entrada": {
       usos: ["fila «Cuenta corriente» del menú (Caja)"],
       fuente: MAQUETA_V2,

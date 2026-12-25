@@ -1226,6 +1226,113 @@
       "decision": "DEC-CCL-019"
     }
   },
+  "cuenta_corriente.cobrar_deuda.titulo": {
+    "porDefecto": "Cobrar deuda",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.buscar": {
+    "porDefecto": "Buscar cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.total": {
+    "porDefecto": "Total que debe",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.falta": {
+    "porDefecto": "Falta pagar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.que_paga": {
+    "porDefecto": "Qué está pagando",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.otra_sucursal": {
+    "porDefecto": "También tiene deuda en otra sucursal. Para cobrarla, pedíselo a alguien con acceso.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.saldo_a_favor": {
+    "porDefecto": "Este cliente tiene saldo a favor. Consultalo con el gerente antes de cobrar.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.tope": {
+    "porDefecto": "No podés cobrar más de lo que debe: {importe}.",
+    "marcadores": ["importe"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
   "cuenta_corriente.compensar.titulo": {
     "porDefecto": "Compensar cuentas",
     "usos": [

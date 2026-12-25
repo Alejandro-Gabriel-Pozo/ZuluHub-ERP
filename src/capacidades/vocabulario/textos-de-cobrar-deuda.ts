@@ -1,0 +1,41 @@
+import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
+
+/**
+ * Los textos de la pantalla «Cobrar deuda» (prefijo `cuenta_corriente.cobrar_deuda.`), aprobados por el dueño el 25/12/2026 (`DEC-CCL-032`). Lo demás reutiliza claves que ya existían (cliente, caja,
+ * medio, importe, movimiento, vuelto, «Sin resultados», «Cobro registrado», «Cobrar {importe}», cancelar, Salón, Mostrador y factura).
+ */
+const FUENTE: FuenteDeTexto = { decision: "DEC-CCL-032" };
+const DE: UsoDeTexto = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+  nombre: "textosDeCobrarDeuda",
+};
+const delDueno = (porDefecto: string) =>
+  ({ porDefecto, usos: [DE] as const, fuente: FUENTE }) as const;
+
+export const TEXTOS_DE_COBRAR_DEUDA = {
+  "cuenta_corriente.cobrar_deuda.titulo": delDueno("Cobrar deuda"),
+  "cuenta_corriente.cobrar_deuda.buscar": delDueno("Buscar cliente"),
+  "cuenta_corriente.cobrar_deuda.total": delDueno("Total que debe"),
+  "cuenta_corriente.cobrar_deuda.falta": delDueno("Falta pagar"),
+  "cuenta_corriente.cobrar_deuda.que_paga": delDueno("Qué está pagando"),
+  "cuenta_corriente.cobrar_deuda.otra_sucursal": {
+    porDefecto:
+      "También tiene deuda en otra sucursal. Para cobrarla, pedíselo a alguien con acceso.",
+    largoMaximo: 120,
+    usos: [DE] as const,
+    fuente: FUENTE,
+  },
+  "cuenta_corriente.cobrar_deuda.saldo_a_favor": {
+    porDefecto: "Este cliente tiene saldo a favor. Consultalo con el gerente antes de cobrar.",
+    largoMaximo: 120,
+    usos: [DE] as const,
+    fuente: FUENTE,
+  },
+  "cuenta_corriente.cobrar_deuda.tope": {
+    porDefecto: "No podés cobrar más de lo que debe: {importe}.",
+    marcadores: ["importe"],
+    usos: [DE] as const,
+    fuente: FUENTE,
+  },
+} as const;

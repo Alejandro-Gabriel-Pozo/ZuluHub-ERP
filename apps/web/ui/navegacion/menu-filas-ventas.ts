@@ -1,4 +1,7 @@
-import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
+import {
+  RUTA_DE_COBRAR_DEUDA,
+  RUTA_DE_LA_CUENTA_CORRIENTE,
+} from "../plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { RUTA_DE_LA_CAJA } from "../plantillas/caja/lista-de-caja";
 import { RUTA_DE_LA_CAJA_FUERTE } from "../plantillas/caja/modelo-de-caja-fuerte";
 import { RUTA_DE_INGRESO_DE_DINERO } from "../plantillas/caja/modelo-de-ingreso-de-dinero";
@@ -172,6 +175,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_LA_CUENTA_CORRIENTE,
     etiqueta: "cuenta_corriente.menu.entrada",
+    departamento: null,
+  },
+  // «Cobrar deuda» (DEC-CCL-030): la puerta del mostrador para cobrar lo que un cliente debe. Pide la acción de cobrar a cuenta (la tiene el operador), no la de ver la cuenta; nace cerrada con el módulo.
+  {
+    tipo: "pantalla",
+    clave: "cobrar-deuda",
+    area: "ventas",
+    grupo: "caja",
+    modulo: "cuenta_corriente",
+    accion: "cuenta_corriente.cobrar_a_cuenta",
+    perilla: null,
+    href: RUTA_DE_COBRAR_DEUDA,
+    etiqueta: "cuenta_corriente.cobrar_deuda.titulo",
     departamento: null,
   },
   // «Salón» (SAL-A; `menu-por-areas.html`, grupo Salón del área Ventas): el mapa de mesas de la operación. Módulo `salon` (disponible), perilla `salon` (extra de pago) y acción `mesas.ver`: nace cerrada, sin matriz nueva.

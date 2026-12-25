@@ -298,15 +298,17 @@ export type EntradaDelPedido = Readonly<{
 }>;
 
 /**
- * El pedido de cobro (la forma de `entradas-de-cobrar.ts`, que el servidor vuelve a leer con lista de permitidos). Cada fila va como se escribió, salvo el efectivo: todas las filas de efectivo
- * se juntan en la primera con el NETO (lo entregado menos el vuelto) y si el neto es cero no va ninguna. Los datos que el medio no admite o que no se escribieron no viajan. Devuelve `null` si
- * no hay nada que mandar (sin filas o con un medio que el servidor no ofreció): nunca un pedido a medias. `sinLineas`: se cobra una cuenta que YA existe (la de una mesa, SAL-D): el pedido no lleva líneas (las lee el servidor de la cuenta).
+ * Qué filas entran en la caja y por cuánto: cada una como se escribió, salvo el efectivo, que se junta en la primera fila de efectivo con el NETO (lo entregado menos el vuelto); con neto cero no va
+ * ninguna. `null` si una fila tiene un medio que el servidor no ofreció. Una sola regla para todo lo que cobra con vuelto (mostrador y «Cobrar deuda»).
  */
-export function pedidoDeCobro(entrada: EntradaDelPedido): Readonly<Record<string, unknown>> | null {
-  const { pagos, medios, vuelto, total, sinLineas } = entrada;
+export function filasQueEntranEnCaja(
+  pagos: readonly PagoEnEdicion[],
+  medios: readonly MedioParaCobrar[],
+  vuelto: Vuelto,
+): readonly Readonly<{ pago: PagoEnEdicion; medio: MedioParaCobrar; monto: string }>[] | null {
   const medioDe = (pago: PagoEnEdicion) => medios.find((m) => m.id === pago.medioId);
   const primeraDeEfectivo = pagos.find((p) => medioDe(p)?.tipo === TIPO_DE_MEDIO_CON_VUELTO);
-  const cobros: Record<string, unknown>[] = [];
+  const filas: { pago: PagoEnEdicion; medio: MedioParaCobrar; monto: string }[] = [];
   for (const pago of pagos) {
     const medio = medioDe(pago);
     if (medio === undefined) return null;
@@ -314,13 +316,26 @@ export function pedidoDeCobro(entrada: EntradaDelPedido): Readonly<Record<string
     if (esEfectivo && pago !== primeraDeEfectivo) continue;
     const monto = esEfectivo ? vuelto.netoEnEfectivo : pago.importe;
     if (!esImporteValido(monto)) continue;
-    cobros.push({
-      medioDePagoId: pago.medioId,
-      cuentaDeCobroId: pago.cuentaId === "" ? null : pago.cuentaId,
-      importe: { moneda: total.moneda, monto },
-      ...datosParaEnviar(pago, medio),
-    });
+    filas.push({ pago, medio, monto });
   }
+  return filas;
+}
+
+/**
+ * El pedido de cobro (la forma de `entradas-de-cobrar.ts`, que el servidor vuelve a leer con lista de permitidos). Cada fila va como se escribió, salvo el efectivo: todas las filas de efectivo
+ * se juntan en la primera con el NETO (lo entregado menos el vuelto) y si el neto es cero no va ninguna. Los datos que el medio no admite o que no se escribieron no viajan. Devuelve `null` si
+ * no hay nada que mandar (sin filas o con un medio que el servidor no ofreció): nunca un pedido a medias. `sinLineas`: se cobra una cuenta que YA existe (la de una mesa, SAL-D): el pedido no lleva líneas (las lee el servidor de la cuenta).
+ */
+export function pedidoDeCobro(entrada: EntradaDelPedido): Readonly<Record<string, unknown>> | null {
+  const { pagos, medios, vuelto, total, sinLineas } = entrada;
+  const filas = filasQueEntranEnCaja(pagos, medios, vuelto);
+  if (filas === null) return null;
+  const cobros: Record<string, unknown>[] = filas.map(({ pago, medio, monto }) => ({
+    medioDePagoId: pago.medioId,
+    cuentaDeCobroId: pago.cuentaId === "" ? null : pago.cuentaId,
+    importe: { moneda: total.moneda, monto },
+    ...datosParaEnviar(pago, medio),
+  }));
   const lineas = sinLineas === true ? [] : lineasDelPedido(entrada.ids.lineas, entrada.cuenta);
   if (cobros.length === 0 || lineas === null) return null;
   return {
