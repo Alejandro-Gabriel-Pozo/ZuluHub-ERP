@@ -289,6 +289,31 @@ describe("Superposicion", () => {
     }
   });
 
+  it.each(["elegir", "confirmar"] as const)(
+    "%s en el celular: con mucho contenido se desplaza el cuerpo y «Cerrar» sigue a la vista",
+    async (proposito) => {
+      await render(
+        <Superposicion
+          abierta
+          titulo="Medio de pago"
+          proposito={proposito}
+          cerrable
+          etiquetaDeCerrar="Cerrar"
+          alCerrar={() => undefined}
+        >
+          {Array.from({ length: 60 }, (_, i) => (
+            <p key={i}>Renglón {i}</p>
+          ))}
+          <Boton>Al final</Boton>
+        </Superposicion>,
+      );
+      const boton = page.getByRole("button", { name: "Al final" });
+      boton.element().scrollIntoView();
+      await expect.element(boton).toBeInViewport();
+      await expect.element(page.getByRole("button", { name: "Cerrar" })).toBeInViewport();
+    },
+  );
+
   describe("en una pantalla ancha", () => {
     const CENTRADAS = ["elegir", "confirmar", "editar", "vistazo"] as const;
 

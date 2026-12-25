@@ -55,6 +55,12 @@
   box-shadow: var(--sombra-elevada);
 }
 
+/* Con mucho contenido se desplaza el cuerpo, no la hoja entera: el título y «Cerrar» quedan a la vista. */
+.dialogo[data-proposito="elegir"] .contenido,
+.dialogo[data-proposito="confirmar"] .contenido {
+  max-height: 85dvh;
+}
+
 /* Celular, `vistazo`: hoja inferior de hasta el 90 % del alto, como `elegir` pero más alta (C-2). */
 .dialogo[data-proposito="vistazo"] {
   inset: auto 0 0;
