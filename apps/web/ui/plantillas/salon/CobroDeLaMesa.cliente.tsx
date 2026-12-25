@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Aviso } from "../../componentes/Aviso";
+import { ImprimirCuenta, type ImpresionDeCuentas } from "./ImprimirCuenta.cliente";
 import { useCuentaMostrada } from "./useCuentaMostrada.cliente";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
@@ -35,6 +36,9 @@ export type PropsDeCobroDeLaMesa = Readonly<{
   aCuenta?: VentaACuentaDelCobro | undefined;
   /** El texto de «La cuenta cambió desde que se imprimió…». */
   avisoDeCambio: string;
+  /** «Imprimir cuenta», dentro de ese aviso. */
+  impresion: ImpresionDeCuentas;
+  textoImprimirCuenta: string;
   acciones: Readonly<{
     cobrar: Accion<VentaCobrada>;
     anular: Accion<TicketAnulado>;
@@ -60,6 +64,8 @@ export function CobroDeLaMesa({
   deLaDivision,
   aCuenta,
   avisoDeCambio,
+  impresion,
+  textoImprimirCuenta,
   acciones,
 }: PropsDeCobroDeLaMesa) {
   const router = useRouter();
@@ -73,7 +79,20 @@ export function CobroDeLaMesa({
       // Sin caja lista, «Cobrar» sale apagado: acá se dice por qué, como en la venta rápida (DEC-PAN-138).
       aviso={
         <>
-          {cambio ? <Aviso tono="aviso">{avisoDeCambio}</Aviso> : null}
+          {cambio ? (
+            <Aviso
+              tono="aviso"
+              accion={
+                <ImprimirCuenta
+                  cuentaId={cuentaId}
+                  rotulo={textoImprimirCuenta}
+                  impresion={impresion}
+                />
+              }
+            >
+              {avisoDeCambio}
+            </Aviso>
+          ) : null}
           <FranjaDeCaja preparado={preparado} cobro={{ textos, rutaParaAbrirLaCaja }} />
         </>
       }

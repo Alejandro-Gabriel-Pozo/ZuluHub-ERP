@@ -220,6 +220,18 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     expect(await papelDe(w, segunda?.precuentaId ?? "")).toContain("Reimpresión");
   });
 
+  it("«Reimpresión» solo si la cuenta es la misma: con algo agregado el papel sale sin esa palabra, aunque sea la segunda impresión", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    valorDe(await imprimir(w, a.cuenta));
+    await agregar(w, a.cuenta);
+    const cambiada = valorDe(await imprimir(w, a.cuenta));
+    expect(cambiada.numero).toBe(2);
+    expect(await papelDe(w, cambiada.precuentaId)).not.toContain("Reimpresión");
+    const igual = valorDe(await imprimir(w, a.cuenta));
+    expect(await papelDe(w, igual.precuentaId)).toContain("Reimpresión");
+  });
+
   it("abrir la pantalla de cobro dos veces deja una sola marca, con la primera fecha", async () => {
     const w = await mundo();
     const a = await mesa(w, 1);

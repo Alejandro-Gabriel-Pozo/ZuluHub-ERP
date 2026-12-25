@@ -301,7 +301,7 @@ export function crearConsultasDeComandas(dependencias: DependenciasDeConsultasDe
               // Hoy la persona solo tiene correo, y el papel se lo lleva el cliente: sin nombre cargado el renglón no sale (dueño, 25/12/2026).
               atiende: null,
             },
-            { reimpresion: precuenta.numero > 1, ancho: ancho.valor },
+            { reimpresion: precuenta.foto.reimpresion === true, ancho: ancho.valor },
           );
         }
         const ficha = await tx.lecturasDeVentas.fichaDeTicket(empresaId, entrada.documentoId);

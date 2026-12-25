@@ -22,7 +22,7 @@ export type EntradaDeRegistrarPrecuenta = Readonly<{
 
 export type SalidaDeRegistrarPrecuenta = Readonly<{
   precuentaId: string;
-  /** 1 la primera de la cuenta; de la 2 en adelante el papel dice «Reimpresión». */
+  /** 1 la primera de la cuenta. */
   numero: number;
   trabajoId: string;
   sinImpresora: boolean;
@@ -56,6 +56,7 @@ export async function registrarPrecuentaEnTx(
   }
   const ultima = await tx.precuentas.ultimaDeCuenta(empresaId, entrada.cuentaId);
   const numero = (ultima?.numero ?? 0) + 1;
+  const huella = huellaDeFotoDePrecuenta(entrada.foto);
   const id = idDerivado("comandas.precuenta", empresaId, entrada.claveIdempotencia);
   await tx.precuentas.insertar(empresaId, {
     id,
@@ -64,8 +65,9 @@ export async function registrarPrecuentaEnTx(
     numero,
     total: entrada.foto.total,
     pagado: entrada.foto.pagado,
-    huella: huellaDeFotoDePrecuenta(entrada.foto),
-    foto: entrada.foto,
+    huella,
+    // «Reimpresión» solo si la cuenta es la misma que en la impresión anterior (SUPUESTO del orquestador, 25/12/2026).
+    foto: { ...entrada.foto, reimpresion: ultima?.huella === huella },
     clave: entrada.claveIdempotencia,
     solicitadaPor: persona,
     solicitadaEn: contexto.ahora,

@@ -3,6 +3,7 @@ import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { CobroPreparado } from "../cobrar/modelo-de-cobro";
+import { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { textosDeDividirEnElCobro } from "../cobrar/textos-de-dividir-en-el-cobro";
 import { CobroDeLaMesa } from "./CobroDeLaMesa.cliente";
@@ -14,6 +15,8 @@ const nunca = () => Promise.reject(new Error("no se llama"));
 const CAMBIO = "La cuenta cambió desde que se imprimió. Imprimila de nuevo antes de cobrar.";
 const registrar = (cambioDesdeQueSeImprimio: boolean) =>
   vi.fn(() => Promise.resolve({ ok: true as const, dato: { cambioDesdeQueSeImprimio } }));
+
+const imprimirCuenta = vi.fn(() => Promise.reject(new Error("sin red")));
 
 async function mesa(
   preparado: CobroPreparado,
@@ -30,6 +33,14 @@ async function mesa(
       textosDeDividir={textosDeDividirEnElCobro()}
       rutaParaAbrirLaCaja={rutaParaAbrirLaCaja}
       avisoDeCambio={CAMBIO}
+      textoImprimirCuenta="Imprimir cuenta"
+      impresion={{
+        imprimirCuenta,
+        textos: armarLosTextosDeImprimir(),
+        acciones: { imprimir: nunca, reimprimir: nunca, declarar: nunca, papel: nunca },
+        puede: true,
+        configurarImpresoras: null,
+      }}
       acciones={{ cobrar: nunca, anular: nunca, imprimir: nunca, registrarMostrada }}
     />,
   );
@@ -94,5 +105,12 @@ describe("CobroDeLaMesa: la cuenta mostrada", () => {
     await expect.element(page.getByText(CAMBIO)).toBeVisible();
     await expect.element(cobrar()).toBeInTheDocument();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("el aviso ofrece «Imprimir cuenta»; si se corta la red, lo dice", async () => {
+    await mesa(LISTO, "/caja", registrar(true));
+    await page.getByRole("button", { name: "Imprimir cuenta" }).click();
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    expect(imprimirCuenta).toHaveBeenCalledWith(expect.objectContaining({ cuentaId: "cuenta-1" }));
   });
 });

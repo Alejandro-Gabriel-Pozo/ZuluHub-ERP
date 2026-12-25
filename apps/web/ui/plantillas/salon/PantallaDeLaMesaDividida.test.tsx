@@ -111,8 +111,15 @@ const acciones = () => ({
   imprimir: accion(),
   reimprimir: accion(),
   declarar: accion(),
-  papel: accion(),
-  imprimirCuenta: vi.fn(),
+  papel: vi.fn<(pedido: unknown) => Promise<Respuesta<never>>>(() =>
+    Promise.resolve({ ok: true, dato: { ancho: 80, lineas: [] } as never }),
+  ),
+  imprimirCuenta: vi.fn(() =>
+    Promise.resolve({
+      ok: true as const,
+      dato: { precuentaId: "pre-1", numero: 1, trabajoId: "t-1", sinImpresora: true },
+    }),
+  ),
 });
 
 const pantalla = (
@@ -424,5 +431,37 @@ describe("mesa sin dividir", () => {
     );
     await expect.element(page.getByRole("heading", { name: "Agregar", exact: true })).toBeVisible();
     expect(page.getByRole("heading", { name: /Cuenta/ }).elements()).toHaveLength(0);
+  });
+});
+
+describe("mesa dividida: imprimir cuentas", () => {
+  const conToda: FichaDeLaMesaDeLaPantalla = { ...dividida, cuentaDeLaDivision: "madre" };
+  const papeles = (nombre: string) => page.getByRole("region", { name: nombre }).elements();
+
+  it("«Imprimir cuenta» en la tarjeta de cada cuenta y «Toda la mesa» aparte; al cambiar una cuenta se cierran su papel y el de la mesa, no el de la otra", async () => {
+    const a = acciones();
+    const vista = await render(pantalla(a, {}, conToda));
+    const deCuenta = () => page.getByRole("button", { name: "Imprimir cuenta" }).elements();
+    expect(deCuenta()).toHaveLength(2);
+    await userEvent.click(deCuenta()[0] as HTMLElement);
+    await userEvent.click(deCuenta()[1] as HTMLElement);
+    await userEvent.click(page.getByRole("button", { name: "Toda la mesa" }));
+    await vi.waitFor(() => {
+      expect(papeles("Imprimir cuenta")).toHaveLength(2);
+      expect(papeles("Toda la mesa")).toHaveLength(1);
+    });
+    expect(
+      a.imprimirCuenta.mock.calls.map(([p]: unknown[]) => (p as { cuentaId: string }).cuentaId),
+    ).toEqual(["c1", "c2", "madre"]);
+    const cambiada: FichaDeLaMesaDeLaPantalla = {
+      ...conToda,
+      cuentas: [
+        cuenta(1, [linea("a", "ENVIADA", "Milanesa")]),
+        cuenta(2, [linea("b", "ENVIADA", "Flan"), linea("d", "PARA_ENVIAR", "Café")]),
+      ],
+    };
+    await vista.rerender(pantalla(a, {}, cambiada));
+    expect(papeles("Imprimir cuenta")).toHaveLength(1);
+    expect(papeles("Toda la mesa")).toHaveLength(0);
   });
 });

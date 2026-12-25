@@ -2,6 +2,8 @@ import { errorDeCodigo } from "../../../../../../../../../../src/capacidades/exp
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { ofertaConNombreDelPermiso } from "../../../../../../../../servidor/permisos-de-la-persona";
 import { ProveedorDelPermisoDeDevolver } from "../../../../../../../../ui/patrones/PermisoDeDevolver.cliente";
+import { puedeImprimir } from "../../../../../../../../servidor/modulos";
+import { armarLosTextosDeImprimir } from "../../../../../../../../ui/patrones/papel/textos-de-imprimir";
 import { cobroDeLaPagina } from "../../../../../../../../servidor/cobrar";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../../../servidor/ofertas-de-caja";
 import { clientesParaVenderDeLaPagina } from "../../../../../../../../servidor/vender-a-cuenta";
@@ -27,7 +29,14 @@ import {
   cerrarLaMesaACuentaAccion,
   verElClienteParaVenderAccion,
 } from "../../../../../acciones-de-vender-a-cuenta";
-import { registrarCuentaMostradaAccion } from "../../../../../acciones-de-salon";
+import {
+  declararImpresionAccion,
+  imprimirCuentaAccion,
+  imprimirDocumentoAccion,
+  papelDelDocumentoAccion,
+  registrarCuentaMostradaAccion,
+  reimprimirDocumentoAccion,
+} from "../../../../../acciones-de-salon";
 
 type PropsDePagina = Readonly<{
   params: Promise<{ mesaId: string }>;
@@ -70,6 +79,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor) y hay clientes que elegir.
     const clientes = await clientesParaVenderDeLaPagina(contexto);
     const t = textosDeDividir();
+    const puedeImprimirLaCuenta = await puedeImprimir(contexto);
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     return conTitulo(
       mesa.titulo,
@@ -112,6 +122,22 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
             registrarMostrada: registrarCuentaMostradaAccion,
           }}
           avisoDeCambio={textosDeLaMesa().cuentaCambio}
+          textoImprimirCuenta={textosDeLaMesa().imprimirCuenta}
+          impresion={{
+            imprimirCuenta: imprimirCuentaAccion,
+            textos: {
+              ...armarLosTextosDeImprimir(),
+              sinImpresora: textosDeLaMesa().sinImpresoraDeCuenta,
+            },
+            acciones: {
+              imprimir: imprimirDocumentoAccion,
+              reimprimir: reimprimirDocumentoAccion,
+              declarar: declararImpresionAccion,
+              papel: papelDelDocumentoAccion,
+            },
+            puede: puedeImprimirLaCuenta,
+            configurarImpresoras: null,
+          }}
         />
       </ProveedorDelPermisoDeDevolver>,
     );

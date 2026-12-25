@@ -251,6 +251,73 @@ afterEach(async () => {
 });
 
 describe("PantallaDeLaMesa", () => {
+  it("sin permiso para imprimir (la ayuda) no se ofrece «Imprimir cuenta»", async () => {
+    await render(
+      pantalla(fichaConPlatos, accionesFalsas(), {
+        puede: {
+          enviar: true,
+          imprimir: false,
+          reimprimir: false,
+          cobrar: true,
+          unir: false,
+          dividir: false,
+          cerrarSinConsumo: false,
+        },
+      }),
+    );
+    await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeInTheDocument();
+    expect(page.getByRole("button", { name: "Imprimir cuenta" }).elements()).toHaveLength(0);
+  });
+
+  it("«Imprimir cuenta» con la red cortada lo dice, y reintentar manda la MISMA clave", async () => {
+    const acciones = accionesFalsas();
+    acciones.imprimirCuenta.mockImplementationOnce(() => Promise.reject(new Error("sin red")));
+    const vista = await render(pantalla(fichaConPlatos, acciones));
+    const boton = vista.getByRole("button", { name: "Imprimir cuenta" });
+    await boton.click();
+    await expect.element(vista.getByText("Esta acción no está permitida")).toBeVisible();
+    // El foco sigue en el botón, y es del ancho de su texto, como sus vecinos.
+    expect(document.activeElement).toBe(boton.element());
+    expect(boton.element().getBoundingClientRect().width).toBeLessThan(300);
+    await boton.click();
+    await vi.waitFor(() => {
+      expect(acciones.imprimirCuenta).toHaveBeenCalledTimes(2);
+    });
+    const claves = acciones.imprimirCuenta.mock.calls.map(
+      ([p]) => (p as { claveIdempotencia: string }).claveIdempotencia,
+    );
+    expect(claves[1]).toBe(claves[0]);
+  });
+
+  it("si la cuenta cambia, el papel impreso deja de verse, aunque el total quede igual", async () => {
+    const acciones = accionesFalsas();
+    const vista = await render(pantalla(fichaConPlatos, acciones));
+    await vista.getByRole("button", { name: "Imprimir cuenta" }).click();
+    const papel = () => page.getByRole("region", { name: "Imprimir cuenta" }).elements();
+    await vi.waitFor(() => {
+      expect(papel()).toHaveLength(1);
+    });
+    // Mismos importes y mismo total, otro renglón: se quitó uno y se cargó otro igual.
+    const [cuenta] = fichaConPlatos.cuentas;
+    const [primera, ...resto] = cuenta?.lineas ?? [];
+    await vista.rerender(
+      pantalla(
+        {
+          ...fichaConPlatos,
+          cuentas: [
+            {
+              ...(cuenta as NonNullable<typeof cuenta>),
+              lineas: [{ ...primera!, lineaId: "otra" }, ...resto],
+            },
+          ],
+        },
+        acciones,
+      ),
+    );
+    expect(papel()).toHaveLength(0);
+    await expect.element(vista.getByRole("button", { name: "Imprimir cuenta" })).toBeVisible();
+  });
+
   it("«Imprimir cuenta»: un doble toque es un solo pedido, abre el papel de la precuenta y tocar de nuevo después es otra impresión (clave nueva)", async () => {
     const acciones = accionesFalsas();
     const vista = await render(pantalla(fichaConPlatos, acciones));

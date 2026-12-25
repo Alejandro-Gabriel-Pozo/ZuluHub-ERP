@@ -51,6 +51,8 @@ export type FotoDePrecuenta = Readonly<{
   pagado: string;
   /** `total - pagado`, calculado con dinero exacto al imprimir. */
   falta: string;
+  /** `true` si la impresión anterior de la cuenta decía lo mismo (mismos renglones y total): el papel sale «Reimpresión». Lo decide quien guarda. */
+  reimpresion?: boolean;
 }>;
 
 /** Lo que además necesita el papel: se resuelve al armarlo. */

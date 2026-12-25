@@ -12,7 +12,7 @@ import { AnularEnLaMesa } from "./AnularEnLaMesa.cliente";
 import { ComensalesDeLaCuenta } from "./ComensalesDeLaCuenta.cliente";
 import { HojaDeCambiarDeMesa } from "./HojaDeCambiarDeMesa.cliente";
 import { ImpresionDelDocumento } from "./ImpresionDelDocumento.cliente";
-import { ImprimirCuenta } from "./ImprimirCuenta.cliente";
+import { contenidoDeLaCuenta, ImprimirCuenta } from "./ImprimirCuenta.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
 import { GruposDeLaCuenta } from "./GruposDeLaCuenta.cliente";
 import { ElegirCuentaDeLaDivision } from "./ElegirCuentaDeLaDivision.cliente";
@@ -180,8 +180,27 @@ export function PantallaDeLaMesa({
           alCobrar={(c) => {
             router.push(rutaDeCobrarLaCuenta(mesaId, c.cuentaId));
           }}
+          imprimir={(c) => (
+            <ImprimirCuenta
+              key={contenidoDeLaCuenta(c.platos)}
+              cuentaId={c.cuentaId}
+              rotulo={textos.imprimirCuenta}
+              impresion={impresionDeCuentas}
+            />
+          )}
         />
       ) : null}
+
+      {mesa.cuentaDeLaDivision === null ? null : (
+        <ImprimirCuenta
+          key={mesa.cuentasHijas
+            .map((c) => `${c.cuentaId}:${String(c.cobrada)}:${contenidoDeLaCuenta(c.platos)}`)
+            .join("/")}
+          cuentaId={mesa.cuentaDeLaDivision}
+          rotulo={textos.todaLaMesa}
+          impresion={impresionDeCuentas}
+        />
+      )}
 
       {sePuedeOperar && sinCobrar.length > 0 ? (
         <>
@@ -214,21 +233,6 @@ export function PantallaDeLaMesa({
                 hija.cuentaId,
                 hija.grupos.flatMap((g) => g.platos),
               )}
-          {hija === null ? null : (
-            <ImprimirCuenta
-              key={`imprimir-${hija.cuentaId}`}
-              cuentaId={hija.cuentaId}
-              rotulo={textos.imprimirCuenta}
-              impresion={impresionDeCuentas}
-            />
-          )}
-          {mesa.cuentaDeLaDivision === null ? null : (
-            <ImprimirCuenta
-              cuentaId={mesa.cuentaDeLaDivision}
-              rotulo={textos.todaLaMesa}
-              impresion={impresionDeCuentas}
-            />
-          )}
           {agregarProductos}
         </>
       ) : null}
@@ -320,6 +324,7 @@ export function PantallaDeLaMesa({
           />
           {mesa.cuentaId === null || mesa.sinPlatos ? null : (
             <ImprimirCuenta
+              key={contenidoDeLaCuenta(mesa.grupos.flatMap((g) => g.platos))}
               cuentaId={mesa.cuentaId}
               rotulo={textos.imprimirCuenta}
               impresion={impresionDeCuentas}
