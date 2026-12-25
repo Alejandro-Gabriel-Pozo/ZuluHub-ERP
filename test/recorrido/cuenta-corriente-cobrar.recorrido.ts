@@ -6,6 +6,7 @@ import {
   rutaDeLaFichaDeCuenta,
 } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
 import { sembrarTicketsACuenta, type TicketsACuentaSembrados } from "./apoyo/tickets-a-cuenta";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
@@ -167,6 +168,49 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
     expect(
       await contar("select count(*)::text as n from cobro where empresa_id = $1", [mundo.empresa]),
     ).toBe(antes);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("sin permiso para ver la cuenta corriente (operador), la dirección de cobrar dice cuál pedir y no cobra nada", async () => {
+    const sucursal = (
+      await consulta<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
+        mundo.empresa,
+      ])
+    )[0]?.id as string;
+    const persona = (
+      await consulta<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    )[0]?.persona_id as string;
+    const conRol = async (rol: "OPERADOR" | "GERENTE") => {
+      const c = mundo.mundo.dueno;
+      await c.query("begin");
+      try {
+        await c.query("set local session_replication_role = replica");
+        await c.query("update membresia set rol = $3 where empresa_id = $1 and persona_id = $2", [
+          mundo.empresa,
+          persona,
+          rol,
+        ]);
+        await c.query("commit");
+      } catch (error) {
+        await c.query("rollback");
+        throw error;
+      }
+    };
+    await conRol("OPERADOR");
+    try {
+      await crearAsignacionDeBase(mundo.mundo.dueno, mundo.empresa, persona, sucursal);
+      await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${sembrado.clienteId}/cobrar`);
+      await pagina
+        .getByText("Pedíselo a alguien con el permiso «", { exact: false })
+        .first()
+        .waitFor();
+      expect(await pagina.getByRole("button", { name: /^Cobrar \$/ }).count()).toBe(0);
+    } finally {
+      await conRol("GERENTE");
+    }
     expect(vigilante.tomar()).toEqual([]);
   });
 });

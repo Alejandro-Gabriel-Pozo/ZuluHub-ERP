@@ -4,6 +4,7 @@ import {
   leerElTicketACobrar,
   puedeCobrarTickets,
 } from "../../../../../../../../servidor/cobrar-a-cuenta";
+import { errorConElPermisoQueFalta } from "../../../../../../../../servidor/permisos-de-la-persona";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { AvisoDeVentaConPagos } from "../../../../../../../../ui/plantillas/cuenta-corriente/AvisoDeVentaConPagos";
 import { textosDeCobrar } from "../../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
@@ -43,7 +44,12 @@ export default async function PaginaDeCobrarACuenta({ params, searchParams }: Pr
           texto={textos.cobrarALaCuenta}
         />
       ) : (
-        <ErrorDelDetalle error={respuesta.error} />
+        // Sin permiso se nombra cuál pedir (DEC-PAN-138); cualquier otro error sale como llegó.
+        <ErrorDelDetalle
+          error={await errorConElPermisoQueFalta(contexto, respuesta.error, [
+            "cuenta_corriente.ver",
+          ])}
+        />
       );
     }
     if (respuesta.dato === null) return redirect(rutaDeLaFichaDeCuenta(parteId));
