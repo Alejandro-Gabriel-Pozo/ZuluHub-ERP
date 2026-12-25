@@ -25,21 +25,7 @@ import type {
  * es «corregido», qué es una cortesía) están en el dominio y en el SQL de abajo, escritas una sola vez. Ninguna usa el reloj: la misma
  * jornada da las mismas filas y la misma huella.
  */
-export type {
-  TicketDeJornada,
-  TicketPorCobranza,
-  AnulacionDeLaJornada,
-  CorreccionDeLaJornada,
-  CortesiaDeLaJornada,
-  CuentaAbierta,
-  ResumenDeVentas,
-  TicketPendienteDeFacturar,
-  CursorDePendientes,
-  FiltroDePendientes,
-  RenglonParaFacturar,
-  TicketParaFacturar,
-  FichaDeTicketLeida,
-} from "./tipos-de-lecturas";
+export type * from "./tipos-de-lecturas";
 
 export interface LecturasDeVentas extends LecturasDeTicket, LecturasDeAnulaciones {
   ticketsDeLaJornada(

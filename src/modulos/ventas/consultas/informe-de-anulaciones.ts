@@ -2,11 +2,10 @@ import { exigirSucursal, type AlcanceDeSucursales } from "../../../capacidades/p
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
-import { sucursalId } from "../../../primitivas/identificadores/marca";
+import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../../primitivas/tiempo/fecha-civil";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
-import { esUuid } from "../dominio/identificadores";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
 
 export type EntradaDeInformeDeAnulaciones = Readonly<{
@@ -37,7 +36,7 @@ export async function informeDeAnulaciones(
     await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
   );
   if (!opera.ok) return opera;
-  if (!esUuid(entrada.sucursalId)) return err("IDENTIFICADOR_INVALIDO" as const);
+  if (!esUuidCanonico(entrada.sucursalId)) return err("IDENTIFICADOR_INVALIDO" as const);
   const sucursal = sucursalId(entrada.sucursalId);
   const alcance: AlcanceDeSucursales = await tx.autorizacion.sucursalesDelActor(contexto);
   const enAlcance = exigirSucursal(alcance, sucursal);
@@ -56,4 +55,13 @@ export async function informeDeAnulaciones(
     hasta.valor,
   );
   return informe === null ? err("DEMASIADAS_ANULACIONES" as const) : ok(informe);
+}
+
+/** El informe como lo llama la aplicación: en su transacción de solo lectura. */
+export function consultaDeInformeDeAnulaciones(dependencias: DependenciasDeConsultasDeVentas) {
+  return (contexto: ContextoOperativo, entrada: EntradaDeInformeDeAnulaciones) =>
+    dependencias.transacciones.ejecutar(
+      { contexto, aislamiento: "read committed", soloLectura: true },
+      (tx) => informeDeAnulaciones(tx, contexto, dependencias, entrada),
+    );
 }

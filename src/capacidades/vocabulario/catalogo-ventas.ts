@@ -1,6 +1,7 @@
 import type { UsosDeTexto } from "./uso-y-fuente-de-texto";
 import { TEXTOS_DE_ANULAR_UN_TICKET_COBRADO } from "./textos-de-anular-un-ticket-cobrado";
 import { TEXTOS_DEL_SERVICIO } from "./textos-del-servicio-de-la-sucursal";
+import { TEXTOS_DEL_INFORME_DE_ANULACIONES } from "./textos-del-informe-de-anulaciones";
 /**
  * Los textos del módulo `ventas` (prefijo `ventas.`). Nació vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su
  * fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -248,4 +249,5 @@ export const TEXTOS_DE_VENTAS = {
     fuente: { decision: "DEC-VEN-003" },
   },
   ...TEXTOS_DEL_SERVICIO,
+  ...TEXTOS_DEL_INFORME_DE_ANULACIONES,
 } as const;

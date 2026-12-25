@@ -246,6 +246,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "ventas.tickets.menu",
       ],
       [
+        "anulaciones",
+        "ventas",
+        "mostrador",
+        "ventas",
+        "informe_de_anulaciones.ver",
+        "/ventas/anulaciones",
+        "cierre.control.anulaciones",
+      ],
+      [
         "servicios",
         "ventas",
         "mostrador",
@@ -973,6 +982,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
   const CLAVES_DE_HOY = [
     "venta-rapida",
     "tickets-del-dia",
+    "anulaciones",
     "servicios",
     "comprobantes",
     "comprobantes-de-venta-cargados",
@@ -1046,6 +1056,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "venta-rapida", "/ventas/venta-rapida", "ventas.venta.menu"],
             ["pantalla", "tickets-del-dia", "/ventas/tickets-del-dia", "ventas.tickets.menu"],
+            ["pantalla", "anulaciones", "/ventas/anulaciones", "cierre.control.anulaciones"],
             ["pantalla", "servicios", "/ventas/servicios", "ventas.servicio.titulo"],
           ],
         ],
