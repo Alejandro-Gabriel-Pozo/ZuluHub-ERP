@@ -9,7 +9,7 @@ import {
 } from "./FormulariosDeCuentaBancaria.cliente";
 import type { TextosDeCuentas } from "./textos-de-cuentas";
 
-export type EstadoDelCbu = "SIN_CUENTA" | "SIN_CONFIRMAR" | "CONFIRMADA" | "CON_PROBLEMA";
+type EstadoDelCbu = "SIN_CUENTA" | "SIN_CONFIRMAR" | "CONFIRMADA" | "CON_PROBLEMA";
 
 export type CuentaDeLaSeccion =
   | Readonly<{ tipo: "SOLO_ESTADO"; estado: EstadoDelCbu }>
