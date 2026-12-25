@@ -113,9 +113,9 @@ describe.skipIf(base === null)("anulaciones después de enviar", () => {
       avisoId: cambios.avisoId ?? nuevoId(),
       destino,
     });
-  const registros = async (w: Mesa) =>
+  const registros = async (w: Mesa): Promise<unknown[]> =>
     (
-      await m.dueno.query(
+      await m.dueno.query<Record<string, unknown>>(
         "select cantidad::text, importe::text, destino, movimiento_de_stock_id is not null as salio, anulada_por::text, motivo, jornada is not null as con_jornada from anulacion_posterior where cuenta_id = $1",
         [w.cuenta],
       )
