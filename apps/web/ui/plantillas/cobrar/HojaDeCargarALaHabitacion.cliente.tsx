@@ -66,7 +66,8 @@ export function HojaDeCargarALaHabitacion({
   const congelado =
     envio.enCurso || envio.estado.tipo === "incierto" || envio.estado.tipo === "hecho";
   const cargada = envio.estado.tipo === "hecho" ? envio.estado.valor : null;
-  const nombre = elegida?.habitacion ?? "";
+  // La habitación que se MANDÓ, no la elegida ahora: tras un rechazo se puede elegir otra y el aviso tiene que seguir nombrando la del envío.
+  const [nombre, setNombre] = useState("");
   useEffect(() => {
     if (cargada !== null) alCargada(cargada, nombre);
   }, [cargada, nombre, alCargada]);
@@ -77,11 +78,13 @@ export function HojaDeCargarALaHabitacion({
       elegida.estadiaId,
       pideConfirmarElNegativo(envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null),
     );
-    if (pedido !== null) enviar(pedido);
+    if (pedido === null) return;
+    setNombre(elegida.habitacion);
+    enviar(pedido);
   };
 
   return (
-    <section className={estilos["vista"]} aria-labelledby={idDelTitulo}>
+    <section className={estilos["vista"]} data-pie-que-crece="" aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
         <VolverConPalabra
           etiqueta={textosDelCobro.volverAlCobro}
@@ -116,12 +119,13 @@ export function HojaDeCargarALaHabitacion({
             </Boton>
           ))
         )}
+      </div>
+      {/* El rechazo sale en el pie, arriba del botón: con muchas habitaciones, al final de la lista no se vería. */}
+      <div className={estilos["pie"]}>
         {envio.estado.tipo === "rechazado" ? (
           <Rechazo error={envio.estado.rechazo} habitacion={nombre} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-      </div>
-      <div className={estilos["pie"]}>
         <Boton
           ancho="completo"
           deshabilitado={elegida === null || envio.bloqueado}

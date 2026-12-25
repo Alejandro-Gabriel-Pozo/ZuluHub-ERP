@@ -203,20 +203,22 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
   it("en la ficha de la reserva el «sí o no» se apaga, y la habitación queda sin poder cargar", async () => {
     await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
     await pagina.waitForLoadState("networkidle");
-    const boton = pagina.getByRole("button", { name: "Permite cargar consumos a la habitación" });
-    expect(await boton.getAttribute("aria-pressed")).toBe("true");
-    await boton.click();
+    const casilla = pagina.getByRole("checkbox", {
+      name: "Permite cargar consumos a la habitación",
+    });
+    expect(await casilla.isChecked()).toBe(true);
+    await casilla.click();
     await pagina
-      .locator("button[aria-pressed='false']", {
-        hasText: "Permite cargar consumos a la habitación",
-      })
+      .getByRole("checkbox", { name: "Permite cargar consumos a la habitación", checked: false })
       .waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await mesaEnElCobro(8, 5);
     await pagina.getByRole("button", { name: "Cargar a la habitación" }).click();
     expect(await pagina.getByRole("button", { name: /101 · Gómez, Luz/ }).isDisabled()).toBe(true);
     await pagina
-      .getByText("Esta habitación no permite cargar consumos. Cobralo en el momento.")
+      .getByText(
+        "Esta habitación no permite cargar consumos. Cobralo en el momento o avisá a Recepción.",
+      )
       .waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });

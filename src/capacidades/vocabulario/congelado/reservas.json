@@ -12,6 +12,20 @@
       "decision": "DEC-RES-110"
     }
   },
+  "reservas.consumos.falta_ficha": {
+    "porDefecto": "Todavía no se pueden cargar consumos: falta completar la ficha del cliente.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
+        "nombre": "armarLaReserva"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-113"
+    }
+  },
   "reservas.menu.area": {
     "porDefecto": "Reservas",
     "usos": ["DE_FICHA"],

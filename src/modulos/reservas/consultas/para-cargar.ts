@@ -7,7 +7,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
-import { esCuentaDelHuesped } from "../casos-de-uso/consumos-en-tx";
+import { motivoSinConsumos } from "../casos-de-uso/consumos-en-tx";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
@@ -71,7 +71,7 @@ export function crearConsultasParaCargar(dependencias: DependenciasDeReservas) {
               estadiaId: e.id,
               habitacion: e.habitacion,
               titular: e.titular,
-              puedeCargar: permite === true && esCuentaDelHuesped(huesped, cuenta),
+              puedeCargar: motivoSinConsumos(permite === true, huesped, cuenta) === null,
             });
           }
           return ok(lista.sort((a, b) => a.habitacion.localeCompare(b.habitacion, "es")));

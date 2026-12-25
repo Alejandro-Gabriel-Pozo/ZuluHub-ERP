@@ -139,6 +139,8 @@ export type ConsumosDeLaTarjeta = Readonly<{
   texto: string;
   permite: boolean;
   cambio: "no_permitir" | "permitir" | null;
+  /** Encendido pero todavía sin poder cargar: qué falta completar (lo decide el servidor). */
+  falta: string | null;
 }>;
 
 export type TarjetaDeLaReserva = Readonly<{

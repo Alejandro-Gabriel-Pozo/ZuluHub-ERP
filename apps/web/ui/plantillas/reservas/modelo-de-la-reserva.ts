@@ -73,6 +73,8 @@ export type DatosDeLaReserva = Readonly<{
     conCliente: boolean;
     /** «Permite cargar consumos a la habitación»; ausente se lee como «no» (no se ofrece prender nada sin dato). */
     permiteConsumos?: boolean | undefined;
+    /** Por qué hoy no se le puede cargar, con la regla del servidor; ausente o `null`: no se avisa nada. */
+    motivoSinConsumos?: string | null | undefined;
     version: number;
     habitacionId: string;
     titular: string;
@@ -160,7 +162,17 @@ function consumosDe(
     : puedePrender
       ? "permitir"
       : null;
-  return { texto: texto(d, "reservas.consumos.permite"), permite: e.permiteConsumos, cambio };
+  // Solo lo que se arregla con la ficha del cliente tiene texto aprobado.
+  const falta =
+    e.motivoSinConsumos === "SIN_CLIENTE" || e.motivoSinConsumos === "ALTA_RAPIDA"
+      ? texto(d, "reservas.consumos.falta_ficha")
+      : null;
+  return {
+    texto: texto(d, "reservas.consumos.permite"),
+    permite: e.permiteConsumos,
+    cambio,
+    falta,
+  };
 }
 
 function botonesDe(

@@ -4,7 +4,7 @@ import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { VentanaDeVincularLaFicha } from "./VentanaDeVincularLaFicha.cliente";
 import {
   AccionesDeLaHabitacion,
-  BotonDeConsumos,
+  ConsumosDeLaHabitacion,
   type AccionesLigadas,
 } from "./AccionesDeLaHabitacion.cliente";
 import { PrecioDeLaHabitacion } from "./PrecioDeLaHabitacion";
@@ -24,6 +24,7 @@ export function PantallaDeLaReserva({
   reserva,
   acciones,
   consumos = {},
+  motivoDeConsumos,
   modificar = {},
   precios = {},
   poner = {},
@@ -34,6 +35,8 @@ export function PantallaDeLaReserva({
   acciones: Readonly<Record<string, AccionesLigadas>>;
   /** Por estadía, la acción de cambiar el «sí o no» de consumos ya ligada; solo si la persona puede en ese sentido. */
   consumos?: Readonly<Record<string, AccionDeFormulario>> | undefined;
+  /** Por qué esta persona no puede volver a prender el «sí o no» (qué permiso pedir). */
+  motivoDeConsumos?: string | null | undefined;
   /** Por estadía, las acciones de modificar ya ligadas con la estadía y la versión que se ve (DEC-RES-049). */
   modificar?: Readonly<Record<string, AccionesDeModificar>>;
   /** Por estadía y noche, las acciones del precio ya ligadas. */
@@ -118,7 +121,11 @@ export function PantallaDeLaReserva({
                 />
               )}
               {t.consumos == null ? null : (
-                <BotonDeConsumos consumos={t.consumos} accion={consumos[t.id]} />
+                <ConsumosDeLaHabitacion
+                  consumos={t.consumos}
+                  accion={consumos[t.id]}
+                  motivo={motivoDeConsumos}
+                />
               )}
               {Object.values(t.modificar).every((parte) => parte === null) ? null : (
                 <div className={estilos["acciones"]}>

@@ -309,7 +309,7 @@ export function PantallaDeVentaRapida({
 
       <div className={estilos["barra"]}>
         {cobro === undefined || preparado === undefined ? null : (
-          <FranjaDeCaja preparado={preparado} cobro={cobro} />
+          <FranjaDeCaja preparado={preparado} cobro={cobro} ventaRapida />
         )}
         <button
           type="button"

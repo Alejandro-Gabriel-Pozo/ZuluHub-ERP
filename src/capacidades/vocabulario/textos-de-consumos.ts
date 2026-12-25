@@ -22,6 +22,33 @@ export const TEXTOS_DE_CONSUMOS = {
     usos: [DE_LA_HOJA],
     fuente: APROBADOS,
   },
+  // Venta rápida sin caja: a propósito no carga a habitaciones (la mesa sí); la salida se dice acá (dueño, 25/12/2026).
+  "ventas.habitacion.abri_la_caja": {
+    porDefecto:
+      "Para cobrar, primero abrí la caja. Si es para una habitación, cargalo desde una mesa.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        nombre: "textosDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-RES-113" },
+  },
+  // El estado de un ticket cargado y sin cobrar, en «Tickets del día» y en su ficha (dueño, 25/12/2026). Es solo cómo se muestra.
+  "ventas.ticket.estado.cargado_a_la_habitacion": {
+    porDefecto: "Cargado a la habitación {habitacion}",
+    marcadores: ["habitacion"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
+        nombre: "textosDeTicketsDelDia",
+      },
+    ],
+    fuente: { decision: "DEC-RES-113" },
+  },
   "ventas.habitacion.sin_huespedes": {
     porDefecto: "No hay huéspedes alojados.",
     usos: [DE_LA_HOJA],
@@ -34,9 +61,11 @@ export const TEXTOS_DE_CONSUMOS = {
     fuente: APROBADOS,
   },
   "ventas.habitacion.sin_consumos": {
-    porDefecto: "Esta habitación no permite cargar consumos. Cobralo en el momento.",
+    porDefecto:
+      "Esta habitación no permite cargar consumos. Cobralo en el momento o avisá a Recepción.",
+    largoMaximo: 120,
     usos: [DE_LA_HOJA],
-    fuente: APROBADOS,
+    fuente: { decision: "DEC-RES-113" },
   },
   // El mismo genérico ya aprobado, con su clave propia: es lo que se ve si este código llega a una pantalla que no es la hoja.
   "ventas.error.habitacion_ya_salio": {
@@ -66,5 +95,17 @@ export const TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA = {
       },
     ],
     fuente: { decision: "DEC-RES-110" },
+  },
+  "reservas.consumos.falta_ficha": {
+    porDefecto: "Todavía no se pueden cargar consumos: falta completar la ficha del cliente.",
+    largoMaximo: 120,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
+        nombre: "armarLaReserva",
+      },
+    ],
+    fuente: { decision: "DEC-RES-113" },
   },
 } as const;

@@ -15,6 +15,7 @@ import type {
 import type { AccionesDeLaNoche } from "../../../../../../ui/plantillas/reservas/VentanasDelPrecio.cliente";
 import type { VerElReparto } from "../../../../../../ui/plantillas/reservas/vista-de-la-reserva";
 import type { AccionesLigadas } from "../../../../../../ui/plantillas/reservas/AccionesDeLaHabitacion.cliente";
+import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
 import { armarLaReserva } from "../../../../../../ui/plantillas/reservas/modelo-de-la-reserva";
 import { PantallaDeLaReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeLaReserva";
 import type { AccionesDeModificar } from "../../../../../../ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente";
@@ -168,12 +169,17 @@ export default async function PaginaDeLaReserva({
         p.tarifas.map(({ tarifaId, visto }) => ({ tarifaId, visto })),
       );
     }
+    // DEC-PAN-138: quien lo apaga sin poder volver a prenderlo tiene que saber a quién pedírselo.
+    const motivoDeConsumos = ofertas.habilitarConsumos
+      ? null
+      : (await ofertaConNombreDelPermiso(contexto, "estadias.habilitar_consumos")).motivo;
     return conTitulo(
       reserva.titulo,
       <PantallaDeLaReserva
         reserva={reserva}
         acciones={acciones}
         consumos={consumos}
+        motivoDeConsumos={motivoDeConsumos}
         modificar={modificar}
         precios={precios}
         poner={poner}

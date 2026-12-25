@@ -214,6 +214,10 @@ export const FICHA_DE_RESERVA = {
       usos: [USO_DEL_MODELO, USO_DE_LAS_ACCIONES],
       fuente: CONSUMOS,
     },
+    "reservas.consumos.falta_ficha": {
+      usos: [USO_DEL_MODELO],
+      fuente: CONSUMOS,
+    },
     "reservas.reserva.crear_cliente": {
       usos: [USO_DEL_AVISO, "acción del aviso: lleva a Clientes con el formulario precargado"],
       fuente: CREAR_CLIENTE,

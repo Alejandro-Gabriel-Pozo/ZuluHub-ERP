@@ -506,12 +506,32 @@ describe("«Permite cargar consumos a la habitación» (DEC-RES-110)", () => {
       texto: "Permite cargar consumos a la habitación",
       permite: true,
       cambio: "no_permitir",
+      falta: null,
     });
     expect(de(false, { editarEstadia: true })).toMatchObject({ permite: false, cambio: null });
     expect(de(false, { editarEstadia: true, habilitarConsumos: true })).toMatchObject({
       cambio: "permitir",
     });
     expect(de(true, { habilitarConsumos: true })).toMatchObject({ cambio: null });
+  });
+
+  it("dice qué falta solo si está encendido y lo que impide cargar es la ficha del cliente", () => {
+    const falta = (permiteConsumos: boolean, motivoSinConsumos: string | null) =>
+      armarLaReserva(
+        {
+          ...DATOS,
+          habitaciones: [
+            { ...habitacion({}), permiteConsumos, motivoSinConsumos, estado: "EN_CASA" as const },
+          ],
+        },
+        { editarEstadia: true },
+      ).habitaciones.tarjetas[0]?.consumos?.falta ?? null;
+    const texto = "Todavía no se pueden cargar consumos: falta completar la ficha del cliente.";
+    expect(falta(true, "SIN_CLIENTE")).toBe(texto);
+    expect(falta(true, "ALTA_RAPIDA")).toBe(texto);
+    expect(falta(true, "NO_ES_DEL_HUESPED")).toBeNull();
+    expect(falta(true, null)).toBeNull();
+    expect(falta(false, "APAGADO")).toBeNull();
   });
 
   it("no se muestra sin permiso para ninguno de los dos sentidos ni en una estadía cerrada", () => {

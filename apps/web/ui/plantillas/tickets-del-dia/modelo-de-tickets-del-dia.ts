@@ -20,10 +20,13 @@ export type TicketDelDiaParaLaPantalla = Readonly<{
   totalVigente: Importe;
   emitidoEn: string;
   facturado: boolean;
+  /** Cargado a una habitación y sin cobrar (lo decide el servidor). */
+  cargadoAHabitacion?: Readonly<{ habitacion: string | null }> | undefined;
 }>;
 
 export type TicketsDelDiaParaLaPantalla = Readonly<{
   fechaNegocio: string;
+  cargadoAHabitaciones?: Importe | null | undefined;
   tickets: readonly TicketDelDiaParaLaPantalla[];
 }>;
 
@@ -58,23 +61,30 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  cargadoAHabitacion?: Readonly<{ habitacion: string | null }> | undefined;
 }>;
 
 export type EstadoEscrito =
-  "COBRADO" | "COBRADO_Y_FACTURADO" | "ANULADO" | "CORTESIA" | "POR_COBRAR";
+  "COBRADO" | "COBRADO_Y_FACTURADO" | "ANULADO" | "CORTESIA" | "POR_COBRAR" | "A_LA_HABITACION";
 
 /**
  * Cómo se escribe el estado de un ticket. Lista de permitidos: cualquier otro valor LANZA (un estado nuevo no se dibuja como «Cobrado»; el servidor y la pantalla se enteran juntos).
- * `EMITIDO` es «Por cobrar» (solo salón); `COBRADO` es «Cobrado» y, con comprobante vigente, «Cobrado y facturado».
+ * `EMITIDO` es «Por cobrar» (solo salón) o, si se cargó a una habitación, «Cargado a la habitación»; `COBRADO` es «Cobrado» y, con comprobante vigente, «Cobrado y facturado».
  */
-export function estadoEscrito(t: Readonly<{ estado: string; facturado: boolean }>): EstadoEscrito {
+export function estadoEscrito(
+  t: Readonly<{
+    estado: string;
+    facturado: boolean;
+    cargadoAHabitacion?: Readonly<{ habitacion: string | null }> | undefined;
+  }>,
+): EstadoEscrito {
   switch (t.estado) {
     case "ANULADO":
       return "ANULADO";
     case "CORTESIA":
       return "CORTESIA";
     case "EMITIDO":
-      return "POR_COBRAR";
+      return t.cargadoAHabitacion === undefined ? "POR_COBRAR" : "A_LA_HABITACION";
     case "COBRADO":
       return t.facturado ? "COBRADO_Y_FACTURADO" : "COBRADO";
     default:
@@ -82,8 +92,14 @@ export function estadoEscrito(t: Readonly<{ estado: string; facturado: boolean }
   }
 }
 
-export function textoDelEstado(estado: EstadoEscrito, textos: TextosDeTicketsDelDia): string {
+export function textoDelEstado(
+  estado: EstadoEscrito,
+  textos: TextosDeTicketsDelDia,
+  habitacion?: string | null,
+): string {
   switch (estado) {
+    case "A_LA_HABITACION":
+      return textos.cargadoALaHabitacion.replace("{habitacion}", habitacion ?? "").trim();
     case "ANULADO":
       return textos.anulado;
     case "CORTESIA":
@@ -110,7 +126,7 @@ export function nombreAccesibleDeLaFila(
   t: TicketDelDiaParaLaPantalla,
   textos: TextosDeTicketsDelDia,
 ): string {
-  const estado = textoDelEstado(estadoEscrito(t), textos);
+  const estado = textoDelEstado(estadoEscrito(t), textos, t.cargadoAHabitacion?.habitacion);
   return [
     rotuloDelTicket(t.numero),
     estado,

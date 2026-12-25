@@ -29,16 +29,31 @@ export type ErrorDelConsumo =
 
 type R<S> = Resultado<S, ErrorDelConsumo | ErrorDePersistencia>;
 
+/** Por qué no se le puede cargar a una habitación. */
+export type MotivoSinConsumos =
+  /** Recepción apagó el «sí o no». */
+  | "APAGADO"
+  /** La habitación no tiene cliente vinculado. */
+  | "SIN_CLIENTE"
+  /** El cliente es un alta rápida (sin documento): la base no deja que sea responsable de una cuenta (0214) y ese dato no cambia después. */
+  | "ALTA_RAPIDA"
+  /** Agencia o empresa, ficha que no está activa, o la cuenta tiene otro responsable. */
+  | "NO_ES_DEL_HUESPED";
+
 /**
  * La regla de a quién se le puede cargar (dueño, 25/12/2026): solo a la cuenta del huésped, una persona con ficha (no una agencia o empresa ni un alta rápida) y sin otro responsable.
- * Una persona que paga por otra y figura como cliente de la estadía se toma como huésped (SUPUESTO, DEC-RES-111).
+ * Una persona que paga por otra y figura como cliente de la estadía se toma como huésped (SUPUESTO, DEC-RES-111). Es la ÚNICA fuente: la usan la carga, la lista del cobro y la ficha de la reserva.
  */
-export function esCuentaDelHuesped(
-  huesped: Readonly<{ id: string; naturaleza: string; esAtajo: boolean }> | null,
+export function motivoSinConsumos(
+  permite: boolean,
+  huesped: Readonly<{ id: string; naturaleza: string; esAtajo: boolean; estado: string }> | null,
   cuenta: Readonly<{ responsableParteId: string }> | null,
-): boolean {
-  if (huesped === null || huesped.naturaleza !== "HUMANA" || huesped.esAtajo) return false;
-  return cuenta === null || cuenta.responsableParteId === huesped.id;
+): MotivoSinConsumos | null {
+  if (!permite) return "APAGADO";
+  if (huesped === null) return "SIN_CLIENTE";
+  if (huesped.naturaleza !== "HUMANA" || huesped.estado !== "ACTIVA") return "NO_ES_DEL_HUESPED";
+  if (huesped.esAtajo) return "ALTA_RAPIDA";
+  return cuenta === null || cuenta.responsableParteId === huesped.id ? null : "NO_ES_DEL_HUESPED";
 }
 
 /** Toma la cuenta y la estadía y comprueba que se pueda cargar; si no hay cuenta, la abre con el cliente de la estadía. */
@@ -55,10 +70,11 @@ export async function prepararConsumoEnTx(
   if (estadia.sucursalId !== dato.sucursalId) return err("ESTADIA_NO_ENCONTRADA");
   if (estadia.estado !== "EN_CASA") return err("ESTADIA_NO_EN_CASA");
   const permite = await tx.cuentasDeEstadia.permiteConsumos(contexto.empresaId, estadia.id);
-  if (permite !== true) return err("ESTADIA_SIN_CONSUMOS");
   const huesped =
     estadia.parteId === null ? null : await tx.partes.obtener(contexto.empresaId, estadia.parteId);
-  if (huesped === null || !esCuentaDelHuesped(huesped, cuenta)) return err("ESTADIA_SIN_CONSUMOS");
+  if (huesped === null || motivoSinConsumos(permite === true, huesped, cuenta) !== null) {
+    return err("ESTADIA_SIN_CONSUMOS");
+  }
   if (cuenta !== null) {
     return cuenta.estado === "ABIERTO" ? ok({ cuentaId: cuenta.id }) : err("CUENTA_CERRADA");
   }

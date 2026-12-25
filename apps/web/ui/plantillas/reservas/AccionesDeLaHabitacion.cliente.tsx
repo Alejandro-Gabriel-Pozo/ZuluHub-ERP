@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useId, useRef } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
+import { Casilla } from "../../componentes/Casilla";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import type {
@@ -75,43 +77,52 @@ export function AccionesDeLaHabitacion({
   );
 }
 
-/** «Permite cargar consumos a la habitación»: un botón que se ve encendido o apagado; sin permiso para cambiarlo en ese sentido sale deshabilitado. */
-export function BotonDeConsumos({
-  consumos,
-  accion,
-}: Readonly<{
-  consumos: Readonly<{ texto: string; permite: boolean }>;
-  accion: AccionDeFormulario | undefined;
-}>) {
-  return accion === undefined ? (
-    <div className={estilos["acciones"]}>
-      <Boton variante="secundaria" presionado={consumos.permite} deshabilitado>
-        {consumos.texto}
-      </Boton>
-    </div>
-  ) : (
-    <CambioDeConsumos consumos={consumos} accion={accion} />
-  );
-}
+const SIN_ACCION: AccionDeFormulario = (anterior) => Promise.resolve(anterior);
 
-function CambioDeConsumos({
+/**
+ * «Permite cargar consumos a la habitación»: un «sí o no». Sin permiso para cambiarlo en ese sentido sale apagado, con `motivo` si no se puede volver a prender. `falta` dice que, aun encendido,
+ * todavía no se puede cargar.
+ */
+export function ConsumosDeLaHabitacion({
   consumos,
   accion,
+  motivo,
 }: Readonly<{
-  consumos: Readonly<{ texto: string; permite: boolean }>;
-  accion: AccionDeFormulario;
+  consumos: Readonly<{ texto: string; permite: boolean; falta?: string | null | undefined }>;
+  accion: AccionDeFormulario | undefined;
+  motivo?: string | null | undefined;
 }>) {
-  const { error, enCurso, cambiar } = useCambioDeEstado(accion);
+  const { error, enCurso, cambiar } = useCambioDeEstado(accion ?? SIN_ACCION);
+  const idDelMotivo = useId();
+  const caja = useRef<HTMLDivElement>(null);
+  const sePodia = useRef(accion !== undefined);
+  // Quien lo apaga sin permiso para volver a prenderlo se queda con la casilla deshabilitada: el foco queda en su caja, donde se lee el motivo, y no en el principio de la página.
+  useEffect(() => {
+    const perdido =
+      document.activeElement === document.body || caja.current?.contains(document.activeElement);
+    if (sePodia.current && accion === undefined && perdido === true) caja.current?.focus();
+    sePodia.current = accion !== undefined;
+  }, [accion]);
+  const porQue = accion === undefined && !consumos.permite ? (motivo ?? null) : null;
+  const falta = consumos.permite ? (consumos.falta ?? null) : null;
   return (
-    <div className={estilos["acciones"]}>
-      <Boton
-        variante="secundaria"
-        presionado={consumos.permite}
-        alTocar={cambiar}
-        enviando={enCurso}
-      >
-        {consumos.texto}
-      </Boton>
+    <div ref={caja} tabIndex={-1} className={estilos["consumos"]} aria-busy={enCurso}>
+      <Casilla
+        dato="estadia-permite-consumos"
+        etiqueta={consumos.texto}
+        marcada={consumos.permite}
+        apagada={accion === undefined}
+        descritaPor={porQue === null && falta === null ? undefined : idDelMotivo}
+        // El estado lo manda la página: mientras viaja, otro toque no manda nada.
+        alCambiar={() => {
+          if (!enCurso) cambiar();
+        }}
+      />
+      {porQue === null && falta === null ? null : (
+        <p id={idDelMotivo} className={estilos["suave"]}>
+          {porQue ?? falta}
+        </p>
+      )}
       {error === null ? null : (
         <div className={estilos["error"]}>
           <ErrorDeRespuesta error={error} />

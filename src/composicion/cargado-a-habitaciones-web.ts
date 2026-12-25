@@ -1,11 +1,6 @@
+import { sumaCargadaAHabitaciones } from "../modulos/ventas/publico";
 import type { ContextoOperativo } from "../contexto/contexto";
-import {
-  importeAJson,
-  importeDesdeTexto,
-  sumar,
-  type ImporteJson,
-} from "../primitivas/dinero/importe";
-import { ARS } from "../primitivas/dinero/moneda";
+import type { ImporteJson } from "../primitivas/dinero/importe";
 import type { Web } from "./web";
 
 /**
@@ -27,10 +22,5 @@ export async function totalCargadoAHabitaciones(
     fechaNegocio: entrada.fechaDeNegocio,
   });
   if (!leidos.ok) return null;
-  let total = importeDesdeTexto(ARS, "0");
-  for (const t of leidos.valor) {
-    if (t.estado !== "EMITIDO" || t.cargadoAEstadiaId === null) continue;
-    total = sumar(total, importeDesdeTexto(ARS, t.totalVigente));
-  }
-  return total.unidades === 0n ? null : importeAJson(total);
+  return sumaCargadaAHabitaciones(leidos.valor);
 }

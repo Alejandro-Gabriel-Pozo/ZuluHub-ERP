@@ -35,6 +35,7 @@ export type {
   EntradaDeHabitacionesParaCargar,
   HabitacionParaCargar,
 } from "./consultas/para-cargar";
+export type { MotivoSinConsumos } from "./casos-de-uso/consumos-en-tx";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
 export type {
   EntradaDeLaFichaDeEstadia,

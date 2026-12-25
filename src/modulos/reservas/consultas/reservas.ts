@@ -7,6 +7,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
+import { motivoSinConsumos, type MotivoSinConsumos } from "../casos-de-uso/consumos-en-tx";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";
@@ -19,7 +20,8 @@ const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 
 export type EntradaDeLaFichaDeReserva = Readonly<{ reservaId: string }>;
 /** La estadía de la ficha, con si permite cargar consumos a la habitación (0254). */
-export type HabitacionDeLaFicha = EstadiaDeLaLista & Readonly<{ permiteConsumos: boolean }>;
+export type HabitacionDeLaFicha = EstadiaDeLaLista &
+  Readonly<{ permiteConsumos: boolean; motivoSinConsumos: MotivoSinConsumos | null }>;
 
 export type FichaDeReserva = Readonly<{
   reserva: Reserva;
@@ -60,7 +62,16 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
             const fila = await tx.estadias.deLaListaPorId(contexto.empresaId, e.id);
             if (fila === null) continue;
             const permite = await tx.cuentasDeEstadia.permiteConsumos(contexto.empresaId, fila.id);
-            habitaciones.push({ ...fila, permiteConsumos: permite === true });
+            const huesped =
+              fila.parteId === null
+                ? null
+                : await tx.partes.obtener(contexto.empresaId, fila.parteId);
+            const cuenta = await tx.cuentasDeEstadia.principalDe(contexto.empresaId, fila.id);
+            habitaciones.push({
+              ...fila,
+              permiteConsumos: permite === true,
+              motivoSinConsumos: motivoSinConsumos(permite === true, huesped, cuenta),
+            });
           }
           return ok({ reserva, habitaciones });
         },

@@ -45,6 +45,7 @@ type Confirmar = (pedido: unknown) => Promise<Respuesta<VentaACuenta>>;
 
 async function cobro(
   o: Readonly<{
+    total?: Readonly<{ moneda: string; monto: string }>;
     confirmar?: Confirmar;
     habitaciones?: readonly HabitacionParaElegir[] | null;
   }> = {},
@@ -62,7 +63,7 @@ async function cobro(
     >
       <PantallaDeCobro
         cuenta={[]}
-        total={TOTAL}
+        total={o.total ?? TOTAL}
         preparado={LISTO}
         textos={textosDeCobrar()}
         cobrar={vi.fn()}
@@ -100,7 +101,11 @@ describe("Cargar a la habitación", () => {
     await expect.element(habitacion(/12 · Ana Pérez/)).toBeEnabled();
     await expect.element(habitacion(/14 · Agencia Cóndor/)).toBeDisabled();
     await expect
-      .element(page.getByText("Esta habitación no permite cargar consumos. Cobralo en el momento."))
+      .element(
+        page.getByText(
+          "Esta habitación no permite cargar consumos. Cobralo en el momento o avisá a Recepción.",
+        ),
+      )
       .toBeVisible();
     await expect.element(confirmarCarga()).toBeDisabled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
@@ -157,5 +162,78 @@ describe("Cargar a la habitación", () => {
       )
       .toBeVisible();
     await expect.element(page.getByText("Cargado a la habitación 12.")).not.toBeInTheDocument();
+  });
+
+  it("el rechazo nombra la habitación que se mandó, aunque después se elija otra", async () => {
+    await cobro({
+      habitaciones: [
+        ...HABITACIONES,
+        { estadiaId: "e-15", habitacion: "15", titular: "Luz Gómez", puedeCargar: true },
+      ],
+      confirmar: () =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("VENTAS_HABITACION_YA_SALIO") }),
+    });
+    await abrir();
+    await habitacion(/12 · Ana Pérez/).click();
+    await confirmarCarga().click();
+    const aviso = page.getByText(
+      "La habitación 12 ya registró la salida. Cobrá este consumo en el momento.",
+    );
+    await expect.element(aviso).toBeVisible();
+    await habitacion(/15 · Luz Gómez/).click();
+    await expect.element(aviso).toBeVisible();
+  });
+
+  it.each([
+    [360, 640],
+    [1280, 800],
+  ])(
+    "con muchas habitaciones el rechazo se ve sin desplazarse y no tapa la última (%i px)",
+    async (ancho, alto) => {
+      await page.viewport(ancho, alto);
+      await cobro({
+        habitaciones: Array.from({ length: 30 }, (_, i) => ({
+          estadiaId: `e-${String(i)}`,
+          habitacion: String(100 + i),
+          titular: "Ana Pérez",
+          puedeCargar: true,
+        })),
+        confirmar: () =>
+          Promise.resolve({ ok: false, error: errorDeCodigo("VENTAS_HABITACION_YA_SALIO") }),
+      });
+      await abrir();
+      await habitacion(/100 · Ana Pérez/).click();
+      await confirmarCarga().click();
+      const aviso = page.getByText(
+        "La habitación 100 ya registró la salida. Cobrá este consumo en el momento.",
+      );
+      await expect.element(aviso).toBeInViewport();
+      const ultima = habitacion(/129 · Ana Pérez/).element();
+      ultima.scrollIntoView({ block: "end" });
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await expect
+        .poll(
+          () =>
+            ultima.getBoundingClientRect().bottom <=
+            confirmarCarga().element().getBoundingClientRect().top,
+        )
+        .toBe(true);
+      expect(ultima.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        aviso.element().getBoundingClientRect().top,
+      );
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
+
+  it("«Volver» devuelve el foco al botón que abrió la hoja", async () => {
+    await cobro();
+    await abrir();
+    await page.getByRole("button", { name: /Volver al cobro/ }).click();
+    await expect.element(confirmarCarga()).toHaveFocus();
+  });
+
+  it("con total cero no se ofrece cargar a la habitación", async () => {
+    await cobro({ total: { moneda: "ARS", monto: "0.00" } });
+    await expect.element(confirmarCarga()).not.toBeInTheDocument();
   });
 });

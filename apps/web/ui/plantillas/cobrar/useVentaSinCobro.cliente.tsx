@@ -1,7 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
+import { esImporteEnCero } from "../venta/modelo-de-la-cuenta";
+import estilos from "./Cobrar.module.css";
 import { HojaDeCargarALaHabitacion } from "./HojaDeCargarALaHabitacion.cliente";
 import { confirmacionesDeLaVenta } from "./confirmaciones-de-la-venta";
 import {
@@ -22,6 +24,11 @@ export function ProveedorDeCargaALaHabitacion({
   return <CargaALaHabitacion value={carga}>{children}</CargaALaHabitacion>;
 }
 
+/** ¿Hay habitaciones a las que cargar en esta pantalla? (la página lo declaró). */
+export function useHayCargaALaHabitacion(): boolean {
+  return useContext(CargaALaHabitacion) !== undefined;
+}
+
 /**
  * Las dos formas de cerrar la venta sin que entre plata a la caja: a la cuenta corriente de un cliente y a la habitación de un huésped. Vive aparte de `PantallaDeCobro` para no engordarla.
  */
@@ -37,6 +44,16 @@ export function useVentaSinCobro(entrada: EntradaDeVentaSinCobro) {
     setCargada({ venta, habitacion });
   }, []);
   const { total, cuenta, cuentaExistente, confirmoCero, idsDeLaVenta } = entrada;
+
+  // Al volver de la hoja, el foco regresa al botón que la abrió (el botón se desmonta mientras está abierta).
+  const volvio = useRef(false);
+  const devolverElFoco = useCallback((nodo: HTMLSpanElement | null) => {
+    if (nodo === null || !volvio.current) return;
+    volvio.current = false;
+    nodo.querySelector("button")?.focus();
+  }, []);
+  // Una venta en cero no carga deuda a nadie: no se ofrece (el servidor la rechaza igual).
+  const ofrece = carga !== undefined && !esImporteEnCero(total.monto);
 
   const hoja =
     abierta && carga !== undefined && cargada === null ? (
@@ -57,6 +74,7 @@ export function useVentaSinCobro(entrada: EntradaDeVentaSinCobro) {
         }
         alCargada={alCargada}
         alVolver={() => {
+          volvio.current = true;
           setAbierta(false);
         }}
       />
@@ -70,16 +88,18 @@ export function useVentaSinCobro(entrada: EntradaDeVentaSinCobro) {
     boton: (deshabilitado: boolean) => (
       <>
         {cuentaCorriente.boton(deshabilitado)}
-        {carga === undefined ? null : (
-          <Boton
-            variante="secundaria"
-            deshabilitado={deshabilitado}
-            alTocar={() => {
-              setAbierta(true);
-            }}
-          >
-            {carga.textos.cargar}
-          </Boton>
+        {!ofrece ? null : (
+          <span ref={devolverElFoco} className={estilos["devolverElFoco"]}>
+            <Boton
+              variante="secundaria"
+              deshabilitado={deshabilitado}
+              alTocar={() => {
+                setAbierta(true);
+              }}
+            >
+              {carga.textos.cargar}
+            </Boton>
+          </span>
         )}
       </>
     ),
