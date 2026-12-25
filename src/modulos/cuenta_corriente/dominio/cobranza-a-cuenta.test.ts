@@ -243,3 +243,72 @@ describe("la seña como destino del cobro", () => {
     }
   });
 });
+
+describe("repartirLaCobranza con deudas marcadas (DEC-CCL-030: primero lo marcado, el resto lo más antiguo)", () => {
+  const viejo = cargo("a", "100.00", 1);
+  const medio = cargo("b", "60.00", 2);
+  const nuevo = cargo("c", "40.00", 3);
+  const todos = [nuevo, viejo, medio];
+  const de = (total: string, primero: readonly string[], cargos = todos) =>
+    texto(repartirLaCobranza(ars(total), cargos, primero));
+
+  it("salda lo marcado en el orden pedido y el resto va a lo más antiguo", () => {
+    expect(de("120.00", ["c", "b"])).toEqual({
+      imputaciones: [
+        ["c", 4000n],
+        ["b", 6000n],
+        ["a", 2000n],
+      ],
+      imputado: 12000n,
+      excedente: 0n,
+    });
+  });
+
+  it("si no alcanza para todo lo marcado, lo que sigue no recibe nada (ni en cero)", () => {
+    expect(de("40.00", ["c", "b"])).toEqual({
+      imputaciones: [["c", 4000n]],
+      imputado: 4000n,
+      excedente: 0n,
+    });
+    expect(de("50.00", ["b", "c"])).toEqual({
+      imputaciones: [["b", 5000n]],
+      imputado: 5000n,
+      excedente: 0n,
+    });
+  });
+
+  it("lo que sobra de toda la deuda queda como excedente", () => {
+    expect(de("230.00", ["b"])).toEqual({
+      imputaciones: [
+        ["b", 6000n],
+        ["a", 10000n],
+        ["c", 4000n],
+      ],
+      imputado: 20000n,
+      excedente: 3000n,
+    });
+  });
+
+  it("sin marcadas da exactamente lo mismo que antes", () => {
+    for (const total of ["10.00", "100.00", "130.00", "200.00", "999.00"]) {
+      expect(de(total, [])).toEqual(texto(repartirLaCobranza(ars(total), todos)));
+    }
+  });
+
+  it("una marcada que no está abierta, repetida o sin pendiente rechaza todo", () => {
+    expect(de("10.00", ["z"])).toBe("DEUDA_CAMBIO");
+    expect(de("10.00", ["a", "z"])).toBe("DEUDA_CAMBIO");
+    expect(de("10.00", ["a", "a"])).toBe("DEUDA_CAMBIO");
+    expect(de("10.00", ["d"], [...todos, cargo("d", "0.00", 4)])).toBe("DEUDA_CAMBIO");
+    expect(de("10.00", ["a"], [])).toBe("DEUDA_CAMBIO");
+  });
+
+  it("la clave de la imputación cambia con las marcadas y con su orden; sin marcadas es la de siempre", () => {
+    const sin = claveDeLaImputacionDeLaCobranzaACuenta("ingreso");
+    expect(claveDeLaImputacionDeLaCobranzaACuenta("ingreso", [])).toBe(sin);
+    const ab = claveDeLaImputacionDeLaCobranzaACuenta("ingreso", ["a", "b"]);
+    expect(ab).not.toBe(sin);
+    expect(claveDeLaImputacionDeLaCobranzaACuenta("ingreso", ["b", "a"])).not.toBe(ab);
+    expect(claveDeLaImputacionDeLaCobranzaACuenta("ingreso", ["a", "b"])).toBe(ab);
+  });
+});

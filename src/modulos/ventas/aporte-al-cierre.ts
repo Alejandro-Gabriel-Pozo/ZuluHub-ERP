@@ -41,6 +41,8 @@ function control(
   severidad: Severidad,
   tipoDeReferencia: string,
   filas: readonly FilaDelDetalle[],
+  /** A qué lleva cada uno, si no es a lo mismo que se cuenta (la huella se calcula siempre con `filas`). */
+  enlaces: readonly FilaDelDetalle[] = filas,
 ): ControlDelDia {
   return {
     modulo: "ventas",
@@ -48,7 +50,7 @@ function control(
     severidad,
     cantidad: filas.length,
     huellaDelDetalle: huellaDelDetalle(filas),
-    referencias: referenciasDelDetalle(tipoDeReferencia, filas, MAXIMO_DE_REFERENCIAS),
+    referencias: referenciasDelDetalle(tipoDeReferencia, enlaces, MAXIMO_DE_REFERENCIAS),
   };
 }
 
@@ -125,6 +127,12 @@ async function leerControles(
         id: a.lineaId ?? a.cuentaId,
         datos: `${a.tipo}:${a.importe}`,
       })),
+      // Una línea anulada lleva a SU CUENTA (no hay pantalla de una línea), una sola vez por cuenta.
+      [...new Set(anulaciones.map((a) => a.cuentaId))].map((id) => ({
+        numero: null,
+        id,
+        datos: "",
+      })),
     ),
     control(
       "correcciones",
@@ -157,6 +165,7 @@ async function protegido<T>(leer: () => Promise<T>): Promise<Resultado<T, ErrorD
 
 export const aporteDeVentas: AporteAlCierreDelDia<TxDeAporteDeVentas> = {
   modulo: "ventas",
+  accionDelDetalle: "ventas.ver",
   async impedimentos(tx, jornada) {
     return protegido(async () =>
       (await leerControles(tx, jornada)).filter((c) => c.severidad === "BLOQUEA"),

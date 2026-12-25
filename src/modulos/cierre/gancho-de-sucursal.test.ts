@@ -108,6 +108,7 @@ function aporte(
 ): AporteAlCierreDelDia<unknown> {
   return {
     modulo,
+    accionDelDetalle: "jornadas.ver",
     hayMovimiento: (_tx, jornada) => {
       preguntas.push(jornada);
       return Promise.resolve(typeof respuesta === "function" ? respuesta() : respuesta);
