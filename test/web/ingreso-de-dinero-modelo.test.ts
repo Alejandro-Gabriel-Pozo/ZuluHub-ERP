@@ -11,6 +11,7 @@ import {
   puedeDevolverElIngreso,
   puedeRegistrarElIngreso,
   tieneDevoluciones,
+  tieneEfectivo,
 } from "../../apps/web/ui/plantillas/caja/modelo-de-ingreso-de-dinero";
 
 /** El modelo de «Ingreso de dinero»: cuándo se puede enviar y qué viaja al servidor. Previene: un importe cero o mal escrito que se envía y un pedido con un dato de más o de menos. */
@@ -151,5 +152,25 @@ describe("modelo de devolver un ingreso", () => {
     expect(tieneDevoluciones(ingreso("0.00"))).toBe(false);
     expect(tieneDevoluciones(ingreso("0.01"))).toBe(true);
     expect(tieneDevoluciones(ingreso("100.00"))).toBe(true);
+  });
+
+  it.each([
+    ["un solo cobro en efectivo", ["EFECTIVO"], true],
+    ["solo transferencia", ["TRANSFERENCIA"], false],
+    ["efectivo primero entre varios", ["EFECTIVO", "TRANSFERENCIA", "QR"], true],
+    ["efectivo último entre varios", ["TRANSFERENCIA", "QR", "EFECTIVO"], true],
+    ["todos en efectivo", ["EFECTIVO", "EFECTIVO"], true],
+    ["ningún cobro", [], false],
+  ])("pide el permiso de devolver si algún cobro fue en efectivo: %s", (_caso, tipos, esperado) => {
+    const ingreso = {
+      id: "i",
+      importe: { monto: "500.00" },
+      concepto: null,
+      quienPago: null,
+      anulado: false,
+      devuelto: { monto: "0.00" },
+      medios: tipos.map((medioTipo) => ({ medioTipo, medioNombre: null, cuentaNombre: null })),
+    };
+    expect(tieneEfectivo(ingreso)).toBe(esperado);
   });
 });
