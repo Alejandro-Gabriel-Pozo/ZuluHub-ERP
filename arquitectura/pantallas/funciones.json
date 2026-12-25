@@ -2603,6 +2603,12 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia"
     },
+    "ventas.informeDeAnulaciones": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La consulta queda lista y probada; la pantalla «Anulaciones» se suma en la misma rama antes de pedir el merge.",
+      "tramo": "Informe de anulaciones, etapa 1.",
+      "vence": "2027-02-28"
+    },
     "ventas.listarTickets": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cierre-del-dia"

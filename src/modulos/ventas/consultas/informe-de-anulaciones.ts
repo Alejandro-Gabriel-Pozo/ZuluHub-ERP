@@ -1,0 +1,59 @@
+import { exigirSucursal, type AlcanceDeSucursales } from "../../../capacidades/permisos/alcance";
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { comprobarQueOpera } from "../../../contexto/estados";
+import { sucursalId } from "../../../primitivas/identificadores/marca";
+import { err, ok } from "../../../primitivas/resultado/resultado";
+import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../../primitivas/tiempo/fecha-civil";
+import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
+import { esUuid } from "../dominio/identificadores";
+import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
+
+export type EntradaDeInformeDeAnulaciones = Readonly<{
+  sucursalId: string;
+  desde: string;
+  hasta: string;
+}>;
+
+/** El período más largo que se pide de una vez, en días (contando los dos extremos). */
+export const DIAS_MAXIMOS_DEL_INFORME = 92;
+
+/**
+ * El informe de anulaciones (dueño, 25/12/2026). Permiso PROPIO (`informe_de_anulaciones.ver`: de fábrica gerente y administrador; el
+ * operador no) y solo la sucursal pedida, que tiene que estar en el alcance de quien pide (sin sucursal nunca se asumen todas). Solo lee.
+ */
+export async function informeDeAnulaciones(
+  tx: TxDeConsultasDeVentas,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeConsultasDeVentas,
+  entrada: EntradaDeInformeDeAnulaciones,
+) {
+  const permiso = await exigirAccion(dependencias.reglas, "informe_de_anulaciones.ver", () =>
+    tx.autorizacion.delActor(contexto),
+  );
+  if (!permiso.ok) return permiso;
+  const opera = comprobarQueOpera(
+    contexto.empresaId,
+    await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+  );
+  if (!opera.ok) return opera;
+  if (!esUuid(entrada.sucursalId)) return err("IDENTIFICADOR_INVALIDO" as const);
+  const sucursal = sucursalId(entrada.sucursalId);
+  const alcance: AlcanceDeSucursales = await tx.autorizacion.sucursalesDelActor(contexto);
+  const enAlcance = exigirSucursal(alcance, sucursal);
+  if (!enAlcance.ok) return enAlcance;
+  const desde = fechaCivilDesdeTexto(entrada.desde);
+  const hasta = fechaCivilDesdeTexto(entrada.hasta);
+  if (!desde.ok || !hasta.ok) return err("FECHA_INVALIDA" as const);
+  const tope = sumarDiasCiviles(desde.valor, DIAS_MAXIMOS_DEL_INFORME - 1);
+  if (hasta.valor < desde.valor || !tope.ok || hasta.valor > tope.valor) {
+    return err("PERIODO_INVALIDO" as const);
+  }
+  const informe = await tx.lecturasDeVentas.informeDeAnulaciones(
+    contexto.empresaId,
+    sucursal,
+    desde.valor,
+    hasta.valor,
+  );
+  return informe === null ? err("DEMASIADAS_ANULACIONES" as const) : ok(informe);
+}

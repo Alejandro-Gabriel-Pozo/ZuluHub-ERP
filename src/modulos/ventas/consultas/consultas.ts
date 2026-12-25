@@ -44,6 +44,8 @@ import {
   type ErrorDeTicketsDelDia,
 } from "./tickets-del-dia";
 import type { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
+import type { InformeDeAnulaciones } from "../persistencia/lecturas-de-anulaciones";
+import { informeDeAnulaciones, type EntradaDeInformeDeAnulaciones } from "./informe-de-anulaciones";
 
 export type ErrorDeConsultaDeVentas =
   | MotivoDeRechazo
@@ -59,6 +61,8 @@ export type ErrorDeConsultaDeVentas =
   | "IDENTIFICADOR_INVALIDO"
   | "ENTRADA_INVALIDA"
   | "FECHA_INVALIDA"
+  | "PERIODO_INVALIDO"
+  | "DEMASIADAS_ANULACIONES"
   | "CANTIDAD_INVALIDA"
   | "PRODUCTO_SIN_PRECIO"
   | "PRECIO_ABIERTO_NO_PERMITIDO"
@@ -234,6 +238,17 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
           ),
         });
       }),
+
+    /** Lo anulado en un período por una sucursal. Permiso propio: ver `informe-de-anulaciones.ts`. */
+    informeDeAnulaciones: (
+      contexto: ContextoOperativo,
+      entrada: EntradaDeInformeDeAnulaciones,
+    ): Promise<R<InformeDeAnulaciones>> =>
+      dependencias.transacciones.ejecutar(
+        { contexto, aislamiento: "read committed", soloLectura: true },
+        (tx): Promise<R<InformeDeAnulaciones>> =>
+          informeDeAnulaciones(tx, contexto, dependencias, entrada),
+      ),
 
     ticketsDelDia: (contexto: ContextoOperativo, entrada: Readonly<{ sucursalId: string }>) =>
       leer(contexto, (tx, p) => ticketsDelDia(tx, contexto, dependencias, p.alcance, entrada)),

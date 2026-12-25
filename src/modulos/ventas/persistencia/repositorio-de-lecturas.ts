@@ -5,6 +5,7 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { EstadoDeCuenta, EstadoDeTicket } from "../dominio/estados";
 import { esUuid } from "../dominio/identificadores";
 import type { VentasDb } from "./esquema";
+import { crearLecturasDeAnulaciones, type LecturasDeAnulaciones } from "./lecturas-de-anulaciones";
 import { crearLecturasDeTicket, type LecturasDeTicket } from "./lecturas-de-ticket";
 import type {
   TicketDeJornada,
@@ -40,7 +41,7 @@ export type {
   FichaDeTicketLeida,
 } from "./tipos-de-lecturas";
 
-export interface LecturasDeVentas extends LecturasDeTicket {
+export interface LecturasDeVentas extends LecturasDeTicket, LecturasDeAnulaciones {
   ticketsDeLaJornada(
     empresa: EmpresaId,
     sucursal: SucursalId,
@@ -194,6 +195,7 @@ async function ticketsDeJornada(
 export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVentas {
   return {
     ...crearLecturasDeTicket(db),
+    ...crearLecturasDeAnulaciones(db),
     ticketsDeLaJornada: (empresa, sucursal, jornada) =>
       ticketsDeJornada(db, empresa, sucursal, jornada, "ASC", null),
     ticketsDelDia: (empresa, sucursal, jornada, limite) =>
