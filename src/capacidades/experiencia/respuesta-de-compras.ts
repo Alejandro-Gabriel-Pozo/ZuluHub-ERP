@@ -50,6 +50,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   // Datos fiscales (COM-03b, decisión del dueño del 06/12/2026): la fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (lleva la fecha), o la empresa no cargó ninguno.
   COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: "compras.error.fecha_anterior_a_los_datos_fiscales",
   COMPRAS_DATOS_FISCALES_SIN_CARGAR: "compras.error.datos_fiscales_sin_cargar",
+  COMPRAS_CBU_INVALIDO: "compras.cuentas.cbu_invalido",
+  COMPRAS_CBU_CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 

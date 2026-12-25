@@ -20,6 +20,8 @@ type R<S> = Resultado<S, ErrorDeCompras>;
 /** El nombre del trabajo que manda el mail del pedido (lo ejecuta el procesador de la cola; ver `src/composicion/trabajos.ts`). */
 export const TRABAJO_ENVIAR_PEDIDO_DE_PAGO = "enviar_pedido_de_pago";
 /** La clave de idempotencia del trabajo: UNO por pedido. */
+export const claveDelReenvioDelPedido = (pedidoId: string, numeroDeEnvio: number): string =>
+  `${claveDelEnvioDelPedido(pedidoId)}:${String(numeroDeEnvio)}`;
 export const claveDelEnvioDelPedido = (pedidoId: string): string =>
   `compras.enviar_pedido_de_pago:${pedidoId}`;
 
@@ -29,7 +31,7 @@ export const claveDelEnvioDelPedido = (pedidoId: string): string =>
  */
 export type ConEnvioDePedidos = Readonly<{ tokenDeRespuesta?: (() => string) | undefined }>;
 type DependenciasDeCompras = DependenciasBase & ConEnvioDePedidos;
-type TxConTrabajos = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
+export type TxConTrabajos = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
 
 export type EntradaDeEnviarPedido = Readonly<{
   /** La clave de la pantalla (una por clic): letras, números, `_` y `-`, de 16 a 90. Con varios proveedores, cada pedido deriva la suya. */
@@ -145,6 +147,12 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
               continue;
             }
             if (destinatario === null) return err("DESTINATARIO_NO_CONFIGURADO");
+            // 0281: con la cuenta marcada con problema no sale ningún pedido nuevo. El bloqueo por proveedor lo serializa con quien la marca.
+            await tx.cuentasDelProveedor.bloquear(empresaId, proveedorId);
+            const cuenta = await tx.cuentasDelProveedor.vigente(empresaId, proveedorId);
+            if (cuenta !== null && cuenta.problema !== null) {
+              return err("PEDIDO_DE_PAGO_CBU_CON_PROBLEMA");
+            }
             const abiertos = await dependencias.libroDeProveedores.cargosAbiertosDelProveedor(
               tx,
               contexto,

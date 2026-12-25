@@ -19,6 +19,7 @@ export {
   type AutenticidadDeRespuesta,
 } from "./dominio/autenticidad-de-respuesta";
 export { crearIngestaDeCorreoSinPedido } from "./casos-de-uso/ingerir-correo-sin-pedido";
+export { crearIngestaDeRebote } from "./casos-de-uso/ingerir-rebote-de-pedido";
 export {
   claveDelGuardadoDeAdjuntos,
   crearManejadorDeGuardarAdjuntos,

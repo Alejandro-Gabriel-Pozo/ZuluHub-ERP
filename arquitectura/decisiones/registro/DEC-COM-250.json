@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-250",
+  "fecha": "2026-12-25",
+  "quien": "dueno",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Cuenta del proveedor: los diez textos de la etapa 1 (cargar, CUIT del titular, CBU no válido, confirmar, con quién, confirmado con, contacto cambiado hace poco, falta el CBU, marcar con problema, CBU con problema), las palabras del dueño (Titular, Banco, CBU, Alias, CBU pendiente, CBU sin confirmar, Con problema, Quién avisó, Qué dijo, Último pago con este CBU) y el aviso de contacto recién cambiado por 30 días, que no traba",
+  "que_cambia": "Ficha del proveedor, carga de facturas y el correo del pedido de pago",
+  "donde": "Plan de etapa 1 de Pagos; textos-de-cuentas-del-proveedor.ts"
+}

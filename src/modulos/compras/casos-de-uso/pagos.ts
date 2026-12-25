@@ -127,6 +127,16 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
               "el pago chocó con una restricción única que no es la clave ni el pago vigente",
             );
           }
+          // 0281: si se pagó por transferencia queda con qué versión de la cuenta: la que salió en el pedido de esta factura o, sin pedido, la vigente.
+          if (lineas.valor.some((m) => m.medio === "TRANSFERENCIA")) {
+            const pedida = await tx.pedidosDePago.cuentaPedidaDeLaFactura(empresaId, comprobante.id);
+            const cuentaId =
+              pedida ??
+              (await tx.cuentasDelProveedor.vigente(empresaId, comprobante.proveedorId))?.id;
+            if (cuentaId !== undefined) {
+              await tx.cuentasDelProveedor.anotarEnElPago(empresaId, pagoId, cuentaId);
+            }
+          }
           if (salida.valor !== null) {
             // Con salida de caja el alcance trae la sucursal de la recepción: un comprobante sin recepción exige alcance sobre todas y no tiene a qué caja apuntar (falla cerrado). La excepción es un GASTO (GS-3): la
             // plata sale de una caja de una sucursal dentro del alcance de quien paga, y el puerto de caja lo comprueba con la sucursal de la propia caja (`sucursalId: null`).

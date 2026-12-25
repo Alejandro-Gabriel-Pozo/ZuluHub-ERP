@@ -38,6 +38,7 @@ const BASE: DatosDelMensaje = {
     { sucursal: "Hostería C", total: "2970.50" },
   ],
   nota: "Pagar esta semana",
+  cuenta: null,
   archivos: ["Factura 4512.pdf"],
 };
 
@@ -66,6 +67,8 @@ describe("el correo del pedido de pago", () => {
         "",
         "Le toca a cada sucursal: Hostería A $ 7.000,00 · Hostería B $ 3.630,00 · Hostería C $ 2.970,50",
         "",
+        "CBU pendiente",
+        "",
         "Nota: Pagar esta semana",
         "",
         "Factura 4512.pdf",
@@ -74,6 +77,33 @@ describe("el correo del pedido de pago", () => {
         "",
       ].join("\n"),
     );
+  });
+
+  it("con cuenta lleva titular, CUIT, banco, CBU y alias; sin confirmar lo dice arriba; sin alias esa línea no sale", () => {
+    const cuenta = {
+      titular: "Frigorífico del Sur SA",
+      cuit: "30123456789",
+      banco: "Banco del Ejemplo",
+      cbu: "0000000000000000000000",
+      alias: "sur.frigorifico",
+      confirmada: true,
+    };
+    const confirmada = armarMensajeDelPedido({ ...BASE, cuenta }).texto;
+    expect(confirmada).toContain(
+      [
+        "Titular: Frigorífico del Sur SA · CUIT 30123456789",
+        "Banco: Banco del Ejemplo",
+        "CBU: 0000000000000000000000",
+        "Alias: sur.frigorifico",
+      ].join("\n"),
+    );
+    expect(confirmada).not.toContain("sin confirmar");
+    const sinConfirmar = armarMensajeDelPedido({
+      ...BASE,
+      cuenta: { ...cuenta, alias: null, confirmada: false },
+    }).texto;
+    expect(sinConfirmar).toContain("CBU sin confirmar\nTitular:");
+    expect(sinConfirmar).not.toContain("Alias:");
   });
 
   it("sin nota, sin archivos, sin CUIT y con una sola sucursal: esas líneas no salen", () => {

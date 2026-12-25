@@ -11,6 +11,7 @@ import type {
   PedidoNuevo,
   EnvioRegistrado,
   EnvioNuevo,
+  ReenvioGuardado,
   FiltroDePedidos,
 } from "./pedidos-guardados";
 
@@ -53,6 +54,27 @@ export interface RepositorioDePedidos {
   /** Registra un intento de envío con el número siguiente (bloquea el pedido antes). */
   registrarEnvio(empresa: EmpresaId, envio: EnvioNuevo): Promise<EnvioRegistrado>;
   enviosDe(empresa: EmpresaId, pedidoId: string): Promise<readonly EnvioRegistrado[]>;
+  /** 0281: los reenvíos pedidos, del primero al último. */
+  reenviosDe(empresa: EmpresaId, pedidoId: string): Promise<readonly ReenvioGuardado[]>;
+  anotarReenvio(
+    empresa: EmpresaId,
+    pedidoId: string,
+    reenvio: ReenvioGuardado & Readonly<{ por: PersonaId }>,
+  ): Promise<void>;
+  /** Los números de envío que rebotaron. */
+  rebotesDe(empresa: EmpresaId, pedidoId: string): Promise<readonly number[]>;
+  /** `false` si ese rebote ya estaba anotado (el aviso se repite). */
+  anotarRebote(empresa: EmpresaId, pedidoId: string, numeroDeEnvio: number): Promise<boolean>;
+  /** La versión de la cuenta que salió en ese envío, o `null`. */
+  cuentaDelEnvio(empresa: EmpresaId, pedidoId: string, numeroDeEnvio: number): Promise<string | null>;
+  anotarCuentaDelEnvio(
+    empresa: EmpresaId,
+    pedidoId: string,
+    numeroDeEnvio: number,
+    cuentaId: string,
+  ): Promise<void>;
+  /** La cuenta que salió en el último envío del pedido vigente de esa factura, o `null`. */
+  cuentaPedidaDeLaFactura(empresa: EmpresaId, comprobanteId: string): Promise<string | null>;
   /** Los pedidos ORIGINALES de la empresa, del más nuevo al más viejo. */
   listar(empresa: EmpresaId, filtro: FiltroDePedidos): Promise<readonly PedidoGuardado[]>;
 }
@@ -117,6 +139,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
     );
   };
   const aEnvio = (f: {
+    numero_de_envio: number;
     intento: number;
     resultado: EnvioRegistrado["resultado"];
     id_del_proveedor: string | null;
@@ -125,6 +148,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
     registrado_en: Date;
   }): EnvioRegistrado => ({
     intento: f.intento,
+    numeroDeEnvio: f.numero_de_envio,
     resultado: f.resultado,
     idDelProveedor: f.id_del_proveedor,
     messageId: f.message_id,
@@ -330,8 +354,10 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           id_del_proveedor: envio.idDelProveedor,
           message_id: envio.messageId,
           motivo: envio.motivo,
+          numero_de_envio: envio.numeroDeEnvio,
         })
         .returning([
+          "numero_de_envio",
           "intento",
           "resultado",
           "id_del_proveedor",
@@ -347,6 +373,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
       const filas = await db
         .selectFrom("envio_de_pedido as e")
         .select([
+          "e.numero_de_envio as numero_de_envio",
           "e.intento as intento",
           "e.resultado as resultado",
           "e.id_del_proveedor as id_del_proveedor",
@@ -359,6 +386,88 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
         .orderBy("e.intento")
         .execute();
       return filas.map(aEnvio);
+    },
+    async reenviosDe(empresa, pedidoId) {
+      if (!esUuid(pedidoId)) return [];
+      const filas = await db
+        .selectFrom("reenvio_de_pedido as r")
+        .select(["r.numero_de_envio as numero_de_envio", "r.destinatario as destinatario"])
+        .where("r.empresa_id", "=", empresa)
+        .where("r.pedido_id", "=", pedidoId)
+        .orderBy("r.numero_de_envio")
+        .execute();
+      return filas.map((f) => ({
+        numeroDeEnvio: f.numero_de_envio,
+        destinatario: f.destinatario,
+      }));
+    },
+    async anotarReenvio(empresa, pedidoId, reenvio) {
+      await db
+        .insertInto("reenvio_de_pedido")
+        .values({
+          empresa_id: empresa,
+          pedido_id: pedidoId,
+          numero_de_envio: reenvio.numeroDeEnvio,
+          destinatario: reenvio.destinatario,
+          pedido_por: reenvio.por,
+        })
+        .execute();
+    },
+    async rebotesDe(empresa, pedidoId) {
+      if (!esUuid(pedidoId)) return [];
+      const filas = await db
+        .selectFrom("rebote_de_pedido as r")
+        .select("r.numero_de_envio as numero_de_envio")
+        .where("r.empresa_id", "=", empresa)
+        .where("r.pedido_id", "=", pedidoId)
+        .orderBy("r.numero_de_envio")
+        .execute();
+      return filas.map((f) => f.numero_de_envio);
+    },
+    async anotarRebote(empresa, pedidoId, numeroDeEnvio) {
+      const fila = await db
+        .insertInto("rebote_de_pedido")
+        .values({ empresa_id: empresa, pedido_id: pedidoId, numero_de_envio: numeroDeEnvio })
+        .onConflict((c) => c.columns(["empresa_id", "pedido_id", "numero_de_envio"]).doNothing())
+        .returning("pedido_id")
+        .executeTakeFirst();
+      return fila !== undefined;
+    },
+    async cuentaDelEnvio(empresa, pedidoId, numeroDeEnvio) {
+      if (!esUuid(pedidoId)) return null;
+      const fila = await db
+        .selectFrom("pedido_cuenta as c")
+        .select("c.cuenta_id as cuenta_id")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.pedido_id", "=", pedidoId)
+        .where("c.numero_de_envio", "=", numeroDeEnvio)
+        .executeTakeFirst();
+      return fila?.cuenta_id ?? null;
+    },
+    async anotarCuentaDelEnvio(empresa, pedidoId, numeroDeEnvio, cuentaId) {
+      await db
+        .insertInto("pedido_cuenta")
+        .values({
+          empresa_id: empresa,
+          pedido_id: pedidoId,
+          numero_de_envio: numeroDeEnvio,
+          cuenta_id: cuentaId,
+        })
+        .onConflict((c) => c.columns(["empresa_id", "pedido_id", "numero_de_envio"]).doNothing())
+        .execute();
+    },
+    async cuentaPedidaDeLaFactura(empresa, comprobanteId) {
+      const pedidoId = await this.pedidoVigenteDeLaFactura(empresa, comprobanteId);
+      if (pedidoId === null) return null;
+      const fila = await db
+        .selectFrom("pedido_cuenta as c")
+        .select("c.cuenta_id as cuenta_id")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.pedido_id", "=", pedidoId)
+        .orderBy("c.numero_de_envio", "desc")
+        .limit(1)
+        .executeTakeFirst();
+      return fila?.cuenta_id ?? null;
     },
     async listar(empresa, filtro) {
       let consulta = pedidos().where("p.empresa_id", "=", empresa).where("p.anula_a", "is", null);

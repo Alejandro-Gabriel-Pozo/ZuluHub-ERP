@@ -46,6 +46,13 @@ export type ParteParaOperacion = Readonly<{
 export type ErrorDeParteParaOperacion =
   "PARTE_NO_ENCONTRADA" | "PARTE_INACTIVA" | "PARTE_SIN_ROL" | "PARTE_ANONIMIZADA";
 
+/** El teléfono y el correo de la ficha, y si cada uno se cambió desde la fecha pedida. */
+export type ContactosDeParte = Readonly<{
+  email: string | null;
+  telefono: string | null;
+  cambiados: Readonly<{ email: boolean; telefono: boolean }>;
+}>;
+
 /** Un proveedor de la empresa para armar una lista: su id y el nombre para mostrar (`null` si no tiene). */
 export type ProveedorDeLaLista = Readonly<{ id: string; nombre: string | null }>;
 
@@ -67,6 +74,13 @@ export interface DirectorioDePartes {
     empresa: EmpresaId,
     parteIds: readonly string[],
   ): Promise<ReadonlyMap<string, string | null>>;
+  /** Los contactos de la ficha de una parte de la empresa, o `null` si no existe o está anonimizada. Solo lee: no exige permiso, que es de quien llama. */
+  contactosDe(
+    tx: Pick<TxDeClientes, "partes">,
+    empresa: EmpresaId,
+    parteId: string,
+    cambiadosDesde: Date,
+  ): Promise<ContactosDeParte | null>;
   /** La parte de la empresa, activa y con el rol que se exige, o el motivo por el que no sirve. */
   parteParaOperacion(
     tx: Pick<TxDeClientes, "partes">,
@@ -97,6 +111,16 @@ export function crearDirectorioDePartes(): DirectorioDePartes {
         nombres.set(p.id, p.estado === "ANONIMIZADA" ? null : nombreParaMostrar(p) || null);
       }
       return nombres;
+    },
+    async contactosDe(tx, empresa, parteId, cambiadosDesde) {
+      if (!esUuid(parteId)) return null;
+      const parte = await tx.partes.obtener(empresa, parteId);
+      if (parte === null || parte.estado === "ANONIMIZADA") return null;
+      return {
+        email: parte.email,
+        telefono: parte.telefono,
+        cambiados: await tx.partes.contactoCambiadoDesde(empresa, parte.id, cambiadosDesde),
+      };
     },
     async parteParaOperacion(tx, empresa, parteId, exigirRol) {
       if (!esUuid(parteId)) return err("PARTE_NO_ENCONTRADA");

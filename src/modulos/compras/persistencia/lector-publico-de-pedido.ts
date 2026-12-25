@@ -8,6 +8,13 @@ export type PublicoDePedidoDb = {
     token_de_respuesta: string | null;
     anula_a: string | null;
   };
+  /** 0281: la puerta del aviso de rebote (otras cuatro columnas y la política por el identificador del envío). */
+  envio_de_pedido: {
+    empresa_id: string;
+    pedido_id: string;
+    numero_de_envio: number;
+    id_del_proveedor: string | null;
+  };
 };
 
 /**
@@ -17,8 +24,13 @@ export type PublicoDePedidoDb = {
  */
 export interface LecturaPublicaDePedidos {
   porToken(token: string): Promise<Readonly<{ empresaId: string; pedidoId: string }> | null>;
+  /** 0281: qué envío de qué pedido es ese identificador del proveedor de correo, o `null` (otro mail del sistema). */
+  porIdDeEnvio(
+    idDelProveedor: string,
+  ): Promise<Readonly<{ empresaId: string; pedidoId: string; numeroDeEnvio: number }> | null>;
 }
 
+const FORMA_DEL_ID_DE_ENVIO = /^[A-Za-z0-9_-]{1,100}$/; // fuente-unica: ajeno — la forma del id de un correo en el proveedor, la misma del CHECK de 0196
 const FORMA_DEL_TOKEN = /^[0-9a-f]{32}$/; // fuente-unica: ajeno — 128 bits en hexadecimal: la forma del token de respuesta de 0196
 
 export function crearLecturaPublicaDePedidos(db: {
@@ -26,6 +38,22 @@ export function crearLecturaPublicaDePedidos(db: {
 }): LecturaPublicaDePedidos {
   const k = db.withTables<object>();
   return {
+    async porIdDeEnvio(idDelProveedor) {
+      if (!FORMA_DEL_ID_DE_ENVIO.test(idDelProveedor)) return null;
+      await sql`select set_config('app.id_de_envio', ${idDelProveedor}, true)`.execute(k);
+      const fila = await k
+        .selectFrom("envio_de_pedido")
+        .select(["empresa_id", "pedido_id", "numero_de_envio"])
+        .where("id_del_proveedor", "=", idDelProveedor)
+        .executeTakeFirst();
+      return fila === undefined
+        ? null
+        : {
+            empresaId: fila.empresa_id,
+            pedidoId: fila.pedido_id,
+            numeroDeEnvio: fila.numero_de_envio,
+          };
+    },
     async porToken(token) {
       if (!FORMA_DEL_TOKEN.test(token)) return null;
       await sql`select set_config('app.token_de_pedido', ${token}, true)`.execute(k);

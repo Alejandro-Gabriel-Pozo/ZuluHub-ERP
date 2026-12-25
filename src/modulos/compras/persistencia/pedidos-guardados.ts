@@ -44,8 +44,12 @@ export type PedidoNuevo = Readonly<{
   archivos: readonly ArchivoDePedido[];
 }>;
 
+export type ReenvioGuardado = Readonly<{ numeroDeEnvio: number; destinatario: string }>;
+
 export type EnvioRegistrado = Readonly<{
   intento: number;
+  /** 1 el primero; 2 en adelante, reenvíos tras un rebote. */
+  numeroDeEnvio: number;
   resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
   idDelProveedor: string | null;
   messageId: string | null;
@@ -55,6 +59,7 @@ export type EnvioRegistrado = Readonly<{
 
 export type EnvioNuevo = Readonly<{
   pedidoId: string;
+  numeroDeEnvio: number;
   resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
   idDelProveedor: string | null;
   messageId: string | null;

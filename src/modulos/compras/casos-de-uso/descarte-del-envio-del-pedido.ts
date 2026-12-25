@@ -9,11 +9,15 @@ import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
  * anular, pagar o rebajar con una nota. Entonces no sale: tampoco por las otras facturas (el total ya no vale), y nunca se recalcula ni se manda otro importe (el pedido se anula y se vuelve a pedir).
  */
 
-type CausaDeDescarte = Extract<CausaDelEnvio, "FACTURA_ANULADA" | "DEUDA_CAMBIADA">;
+type CausaDeDescarte = Extract<
+  CausaDelEnvio,
+  "FACTURA_ANULADA" | "DEUDA_CAMBIADA" | "CBU_CON_PROBLEMA"
+>;
 
 export type NotaDeDescarte = `OMITIDO: ${CausaDeDescarte}`;
 
 export type Intento = Readonly<{
+  numeroDeEnvio: number;
   resultado: "ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE";
   idDelProveedor?: string | null;
   messageId?: string | null;
@@ -34,6 +38,7 @@ export async function dejarConstancia(
 ): Promise<void> {
   const fila = await tx.pedidosDePago.registrarEnvio(empresaId, {
     pedidoId,
+    numeroDeEnvio: hecho.numeroDeEnvio,
     resultado: hecho.resultado,
     idDelProveedor: hecho.idDelProveedor ?? null,
     messageId: hecho.messageId ?? null,
@@ -46,7 +51,11 @@ export async function dejarConstancia(
       hecho.resultado === "ENVIADO" ? "PEDIDO_DE_PAGO_ENVIADO" : "PEDIDO_DE_PAGO_ENVIO_FALLIDO",
     entidad: "pedido_de_pago",
     entidadId: pedidoId,
-    despues: { intento: fila.intento, resultado: hecho.resultado },
+    despues: {
+      intento: fila.intento,
+      numeroDeEnvio: hecho.numeroDeEnvio,
+      resultado: hecho.resultado,
+    },
   });
 }
 
@@ -59,6 +68,7 @@ export async function descartarSiYaNoCorresponde(
   contexto: ContextoOperativo,
   libro: LibroDelEnvioDelPedido,
   pedido: Readonly<{ id: string; proveedorId: string; registradoEn: Date }>,
+  envio: Readonly<{ numeroDeEnvio: number; cuentaId: string | null }>,
 ): Promise<Resultado<NotaDeDescarte | null, "SIN_DEUDA_LEGIBLE">> {
   const { empresaId } = contexto;
   const abiertos = await libro.cargosAbiertosDelProveedor(tx, contexto, {
@@ -92,10 +102,20 @@ export async function descartarSiYaNoCorresponde(
       causa = "DEUDA_CAMBIADA";
     }
   }
+  // 0281: la cuenta que iba a salir se marcó con problema entre que se pidió y que se manda.
+  if (causa === null && envio.cuentaId !== null) {
+    const cuenta = await tx.cuentasDelProveedor.porId(empresaId, envio.cuentaId);
+    if (cuenta !== null && cuenta.problema !== null) causa = "CBU_CON_PROBLEMA";
+  }
   if (causa === null) return ok(null);
   const envios = await tx.pedidosDePago.enviosDe(empresaId, pedido.id);
-  if (!envios.some((e) => e.resultado === "FALLO_DEFINITIVO")) {
+  if (
+    !envios.some(
+      (e) => e.numeroDeEnvio === envio.numeroDeEnvio && e.resultado === "FALLO_DEFINITIVO",
+    )
+  ) {
     await dejarConstancia(tx, empresaId, pedido.id, {
+      numeroDeEnvio: envio.numeroDeEnvio,
       resultado: "FALLO_DEFINITIVO",
       motivo: MOTIVOS_DEL_ENVIO[causa],
     });
