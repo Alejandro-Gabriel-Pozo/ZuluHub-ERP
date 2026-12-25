@@ -50,3 +50,18 @@ export async function contactosCambiadosDesde(
   };
   return { email: de("email", "EMAIL"), telefono: de("telefono", "TELEFONO") };
 }
+
+/** Guarda lo que la ficha tenía antes de un cambio de teléfono o de correo. */
+export async function anotarContactoAnterior(
+  db: Kysely<ClientesDb>,
+  empresa: EmpresaId,
+  parteId: string,
+  anteriores: readonly Readonly<{ medio: "TELEFONO" | "EMAIL"; valor: string | null }>[],
+): Promise<void> {
+  for (const a of anteriores) {
+    await db
+      .insertInto("contacto_anterior_de_parte")
+      .values({ empresa_id: empresa, parte_id: parteId, medio: a.medio, valor_anterior: a.valor })
+      .execute();
+  }
+}

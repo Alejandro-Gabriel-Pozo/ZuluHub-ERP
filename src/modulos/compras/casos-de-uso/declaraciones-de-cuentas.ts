@@ -34,6 +34,16 @@ export const DECLARACIONES_DE_CUENTAS_BANCARIAS = {
       },
     },
   },
+  enviarDatosDeTransferencia: {
+    accion: "cuentas_bancarias.gestionar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO,
+        it: "C6: enviar los datos de transferencia dos veces (también a la vez) encola un solo mail, con el mismo asunto; no si ya salieron con el pedido",
+      },
+    },
+  },
   reenviarPedidoDePago: {
     accion: "pedidos_de_pago.enviar",
     repeticion: {

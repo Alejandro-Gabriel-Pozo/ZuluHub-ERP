@@ -6,6 +6,7 @@ import {
   cerrarElPedidoDePago,
   fichaDelPedidoDePago,
   listarLosPedidosDePago,
+  enviarLosDatosDeTransferencia,
   reenviarElPedidoDePago,
   type DependenciasDePedidosDePagoWeb,
   type PedidoParaLaFicha,
@@ -88,6 +89,23 @@ export async function reenviarElPedidoDesdeSuFicha(
 ): Promise<ResultadoDeReenviarPedido> {
   const r = await conLaEmpresa((contexto) =>
     reenviarElPedidoDePago(dependencias, contexto, { pedidoId, numeroRebotado }),
+  );
+  if (!r.ok) return { error: r.error };
+  revalidatePath(rutaDelPedidoDePago(pedidoId));
+  redirect(rutaDelPedidoDePago(pedidoId));
+}
+
+/** Si se ofrece «Enviar los datos de transferencia» (el permiso de la cuenta). Solo ayuda para mostrar. */
+export async function puedeEnviarLosDatos(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.acciones.includes("cuentas_bancarias.gestionar");
+}
+
+export async function enviarLosDatosDesdeSuFicha(
+  pedidoId: string,
+): Promise<ResultadoDeReenviarPedido> {
+  const r = await conLaEmpresa((contexto) =>
+    enviarLosDatosDeTransferencia(dependencias, contexto, { pedidoId }),
   );
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));

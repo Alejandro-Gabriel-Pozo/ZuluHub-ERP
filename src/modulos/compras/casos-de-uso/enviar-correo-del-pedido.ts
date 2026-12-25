@@ -27,6 +27,7 @@ import type { TxDeCompras } from "./contrato";
 import {
   registrar,
   sigueValiendo,
+  dejarDeMandar,
   descartarSiYaNoCorresponde,
   type LibroDelEnvioDelPedido,
 } from "./descarte-del-envio-del-pedido";
@@ -147,16 +148,10 @@ export function crearManejadorDeEnviarPedidoDePago(
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: YA_ENVIADO" });
         }
         if ((await tx.pedidosDePago.espejoDe(empresaId, pedido.id)) !== null) {
-          if (!deEste.some((e) => e.resultado === "FALLO_DEFINITIVO")) {
-            await tx.pedidosDePago.registrarEnvio(empresaId, {
-              pedidoId: pedido.id,
-              numeroDeEnvio,
-              resultado: "FALLO_DEFINITIVO",
-              idDelProveedor: null,
-              messageId: null,
-              motivo: MOTIVOS_DEL_ENVIO.PEDIDO_ANULADO,
-            });
-          }
+          await dejarDeMandar(tx, empresaId, pedido.id, deEste, {
+            numeroDeEnvio,
+            motivo: MOTIVOS_DEL_ENVIO.PEDIDO_ANULADO,
+          });
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: ANULADO" });
         }
         if (pedido.tokenDeRespuesta === null) return err("INCOMPLETO");
@@ -170,6 +165,14 @@ export function crearManejadorDeEnviarPedidoDePago(
         // El número sale solo si la cuenta VIGENTE está confirmada y sin problema. Se lee entera de una versión (no cambian): nunca un mail con datos mezclados.
         const vigente = await tx.cuentasBancarias.vigente(empresaId, pedido.proveedorId);
         const cuenta = vigente !== null && puedeSalirEnElMail(vigente) ? vigente : null;
+        // El envío de los datos de transferencia sin datos no dice nada nuevo: no sale.
+        if (reenvio?.motivo === "DATOS_DE_TRANSFERENCIA" && cuenta === null) {
+          await dejarDeMandar(tx, empresaId, pedido.id, deEste, {
+            numeroDeEnvio,
+            motivo: MOTIVOS_DEL_ENVIO.SIN_DATOS,
+          });
+          return ok({ tipo: "OMITIDO", nota: "OMITIDO: SIN_DATOS" });
+        }
 
         const lineas = await tx.pedidosDePago.lineasDe(empresaId, pedido.id);
         const descarte = await descartarSiYaNoCorresponde(

@@ -2,9 +2,13 @@ import { pantallaDeOperacion, conTitulo } from "../../../../../../../pantallas/o
 import {
   cargarElPedidoDePago,
   puedeAnularPedidos,
+  puedeEnviarLosDatos,
   puedeReenviarPedidos,
 } from "../../../../../../../servidor/pedidos-de-pago";
 import { BotonDeReenviarPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/BotonDeReenviarPedido.cliente";
+import { puedeElegirElDestinatario } from "../../../../../../../servidor/pedir-pago";
+import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
+import { RUTA_DEL_DESTINATARIO_DE_PEDIDOS } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { HojaDeAnularPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente";
 import { HojaDeCerrarPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/HojaDeCerrarPedido.cliente";
@@ -13,6 +17,7 @@ import { textosDePedidos } from "../../../../../../../ui/plantillas/compras/pedi
 import {
   anularPedidoDesdeSuFichaAccion,
   cerrarPedidoAccion,
+  enviarDatosDeTransferenciaAccion,
   reenviarPedidoAccion,
 } from "../../../../acciones-de-pedidos-de-pago";
 
@@ -33,6 +38,8 @@ export default async function PaginaDelPedidoDePago({
       const { correo, anulado, cerrado, paraResolver, numeroDeEnvio } = pedido.dato;
       const reenviar =
         correo === "REBOTADO" && !anulado && !cerrado && (await puedeReenviarPedidos(contexto));
+      const enviarDatos =
+        pedido.dato.faltanLosDatos && !anulado && !cerrado && (await puedeEnviarLosDatos(contexto));
       // Se anula lo que no llegó o no se puede pagar así (la cuenta que salió tiene un problema o la reemplazaron): libera sus facturas para volver a pedir.
       const anulable = !anulado && (correo === "FALLO" || correo === "REBOTADO" || paraResolver);
       return conTitulo(
@@ -42,6 +49,17 @@ export default async function PaginaDelPedidoDePago({
           textos={textos}
           acciones={
             <>
+              {enviarDatos ? (
+                <BotonDeReenviarPedido
+                  accion={enviarDatosDeTransferenciaAccion.bind(null, id)}
+                  texto={textos.enviarDatos}
+                />
+              ) : null}
+              {correo === "REBOTADO" && !anulado && (await puedeElegirElDestinatario(contexto)) ? (
+                <EnlaceDeAccion href={RUTA_DEL_DESTINATARIO_DE_PEDIDOS} variante="secundaria">
+                  {textos.elegirDestinatario}
+                </EnlaceDeAccion>
+              ) : null}
               {reenviar ? (
                 <BotonDeReenviarPedido
                   accion={reenviarPedidoAccion.bind(null, id, numeroDeEnvio)}

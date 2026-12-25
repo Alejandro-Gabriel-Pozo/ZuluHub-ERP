@@ -137,6 +137,8 @@ CREATE TABLE reenvio_de_pedido (
   empresa_id      uuid NOT NULL REFERENCES empresa (id),
   pedido_id       uuid NOT NULL,
   numero_de_envio integer NOT NULL CONSTRAINT reenvio_numero_ck CHECK (numero_de_envio BETWEEN 2 AND 100),
+  -- Por qué se vuelve a mandar: el anterior rebotó, o salió con «CBU pendiente» y ahora van los datos de transferencia.
+  motivo          text NOT NULL CONSTRAINT reenvio_motivo_ck CHECK (motivo IN ('REBOTE', 'DATOS_DE_TRANSFERENCIA')),
   destinatario    text NOT NULL CONSTRAINT reenvio_destinatario_ck CHECK (destinatario = lower(btrim(destinatario)) AND char_length(destinatario) <= 254 AND destinatario ~ '^[!-~]+@[!-~]+$'),
   pedido_en       timestamptz NOT NULL DEFAULT now(),
   pedido_por      uuid NOT NULL REFERENCES persona (id),
@@ -197,16 +199,22 @@ END
 $$;
 CREATE TRIGGER pedido_factura_zz_un_solo_pedido BEFORE INSERT ON pedido_de_pago_factura FOR EACH ROW EXECUTE FUNCTION pedido_factura_en_un_solo_pedido();
 
--- El reenvío nace solo si el envío anterior salió y rebotó.
+-- Un reenvío por rebote nace solo si el envío anterior rebotó; el de los datos de transferencia, solo si el pedido ya salió y ningún envío llevó una cuenta.
 CREATE FUNCTION reenvio_de_pedido_validar_alta() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 BEGIN
-  IF NOT EXISTS (
+  IF NEW.motivo = 'REBOTE' AND NOT EXISTS (
     SELECT 1 FROM public.rebote_de_pedido r
      WHERE r.empresa_id = NEW.empresa_id AND r.pedido_id = NEW.pedido_id AND r.numero_de_envio = NEW.numero_de_envio - 1
   ) THEN
     RAISE EXCEPTION 'solo se reenvía un pedido cuyo envío anterior rebotó' USING ERRCODE = '23514';
+  END IF;
+  IF NEW.motivo = 'DATOS_DE_TRANSFERENCIA' AND (
+    NOT EXISTS (SELECT 1 FROM public.envio_de_pedido e WHERE e.empresa_id = NEW.empresa_id AND e.pedido_id = NEW.pedido_id AND e.resultado = 'ENVIADO')
+    OR EXISTS (SELECT 1 FROM public.pedido_cuenta c WHERE c.empresa_id = NEW.empresa_id AND c.pedido_id = NEW.pedido_id)
+  ) THEN
+    RAISE EXCEPTION 'los datos de transferencia se mandan a un pedido que salió sin ellos' USING ERRCODE = '23514';
   END IF;
   RETURN NEW;
 END
@@ -251,7 +259,7 @@ GRANT INSERT (empresa_id, cuenta_id, avisado_por, detalle, registrado_por) ON pr
 GRANT INSERT (empresa_id, pedido_id, numero_de_envio, cuenta_id) ON pedido_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, pago_id, cuenta_id) ON pago_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, pedido_id, numero_de_envio) ON rebote_de_pedido TO pedernal_app;
-GRANT INSERT (empresa_id, pedido_id, numero_de_envio, destinatario, pedido_por) ON reenvio_de_pedido TO pedernal_app;
+GRANT INSERT (empresa_id, pedido_id, numero_de_envio, motivo, destinatario, pedido_por) ON reenvio_de_pedido TO pedernal_app;
 GRANT INSERT (numero_de_envio) ON envio_de_pedido TO pedernal_app;
 
 ALTER TABLE cuenta_bancaria_del_proveedor ENABLE ROW LEVEL SECURITY;

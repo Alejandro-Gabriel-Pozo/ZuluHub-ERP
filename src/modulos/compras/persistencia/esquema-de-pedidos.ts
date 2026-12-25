@@ -120,6 +120,7 @@ export type EsquemaDePedidos = {
     empresa_id: string;
     pedido_id: SoloAlInsertar<string>;
     numero_de_envio: SoloAlInsertar<number>;
+    motivo: SoloAlInsertar<"REBOTE" | "DATOS_DE_TRANSFERENCIA">;
     destinatario: SoloAlInsertar<string>;
     pedido_en: DeLaBase<Date>;
     pedido_por: SoloAlInsertar<string>;

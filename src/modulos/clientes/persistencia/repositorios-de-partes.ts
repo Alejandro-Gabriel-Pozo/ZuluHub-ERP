@@ -7,7 +7,11 @@ import type { TipoDeVinculo } from "../dominio/vinculos";
 import { normalizarParaBusqueda, nombreCompletoDeParte } from "../dominio/busqueda";
 import { digitosDeTelefono } from "../dominio/duplicados";
 import type { ClientesDb } from "./esquema";
-import { contactosCambiadosDesde, type CambioDeContacto } from "./cambios-de-contacto";
+import {
+  anotarContactoAnterior,
+  contactosCambiadosDesde,
+  type CambioDeContacto,
+} from "./cambios-de-contacto";
 import { anonimizarParteEnDb, apagarRelacionesEnDb } from "./anonimizacion-de-partes";
 import { aParte, aRol, aVinculo, esUuid } from "./filas";
 import type { Parte, RolGuardadoDeParte, VinculoGuardado } from "./modelo";
@@ -168,17 +172,7 @@ export function crearRepositorioDePartes(db: Kysely<ClientesDb>): RepositorioDeP
       return contactosCambiadosDesde(db, empresa, parteId, desde);
     },
     async anotarContactoAnterior(empresa, parteId, anteriores) {
-      for (const a of anteriores) {
-        await db
-          .insertInto("contacto_anterior_de_parte")
-          .values({
-            empresa_id: empresa,
-            parte_id: parteId,
-            medio: a.medio,
-            valor_anterior: a.valor,
-          })
-          .execute();
-      }
+      await anotarContactoAnterior(db, empresa, parteId, anteriores);
     },
     async obtenerVarias(empresa, ids) {
       const validos = [...new Set(ids.filter(esUuid))];

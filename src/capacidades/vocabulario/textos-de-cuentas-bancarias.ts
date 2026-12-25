@@ -256,4 +256,9 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     usos: USO_AL_PEDIR,
     fuente: DUENO_2,
   },
+  "compras.cuentas.enviar_los_datos": {
+    porDefecto: "Enviar los datos de transferencia",
+    usos: USO_DE_PEDIDOS,
+    fuente: DUENO_2,
+  },
 } as const;

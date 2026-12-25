@@ -775,6 +775,19 @@
       "decision": "DEC-COM-252"
     }
   },
+  "compras.cuentas.enviar_los_datos": {
+    "porDefecto": "Enviar los datos de transferencia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-252"
+    }
+  },
   "compras.diferencia.sin_resolver_al_pagar": {
     "porDefecto": "La factura tiene diferencias sin resolver.",
     "usos": [

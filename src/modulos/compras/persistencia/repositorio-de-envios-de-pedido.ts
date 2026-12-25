@@ -29,6 +29,8 @@ export interface RepositorioDeEnviosDePedido {
     numeroDeEnvio: number,
     cuentaId: string,
   ): Promise<void>;
+  /** ¿Algún envío de ese pedido llevó una cuenta? */
+  llevoCuenta(empresa: EmpresaId, pedidoId: string): Promise<boolean>;
   /** La cuenta que salió en el último envío del pedido vigente de esa factura, o `null`. */
   cuentaPedidaDeLaFactura(empresa: EmpresaId, comprobanteId: string): Promise<string | null>;
 }
@@ -42,13 +44,18 @@ export function crearRepositorioDeEnviosDePedido(
       if (!esUuid(pedidoId)) return [];
       const filas = await db
         .selectFrom("reenvio_de_pedido as r")
-        .select(["r.numero_de_envio as numero_de_envio", "r.destinatario as destinatario"])
+        .select([
+          "r.numero_de_envio as numero_de_envio",
+          "r.motivo as motivo",
+          "r.destinatario as destinatario",
+        ])
         .where("r.empresa_id", "=", empresa)
         .where("r.pedido_id", "=", pedidoId)
         .orderBy("r.numero_de_envio")
         .execute();
       return filas.map((f) => ({
         numeroDeEnvio: f.numero_de_envio,
+        motivo: f.motivo,
         destinatario: f.destinatario,
       }));
     },
@@ -59,6 +66,7 @@ export function crearRepositorioDeEnviosDePedido(
           empresa_id: empresa,
           pedido_id: pedidoId,
           numero_de_envio: reenvio.numeroDeEnvio,
+          motivo: reenvio.motivo,
           destinatario: reenvio.destinatario,
           pedido_por: reenvio.por,
         })
@@ -106,6 +114,17 @@ export function crearRepositorioDeEnviosDePedido(
         })
         .onConflict((c) => c.columns(["empresa_id", "pedido_id", "numero_de_envio"]).doNothing())
         .execute();
+    },
+    async llevoCuenta(empresa, pedidoId) {
+      if (!esUuid(pedidoId)) return false;
+      const fila = await db
+        .selectFrom("pedido_cuenta as c")
+        .select("c.cuenta_id as cuenta_id")
+        .where("c.empresa_id", "=", empresa)
+        .where("c.pedido_id", "=", pedidoId)
+        .limit(1)
+        .executeTakeFirst();
+      return fila !== undefined;
     },
     async cuentaPedidaDeLaFactura(empresa, comprobanteId) {
       const pedidoId = await pedidoVigenteDeLaFactura(empresa, comprobanteId);

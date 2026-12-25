@@ -2263,6 +2263,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         "reenvio_de_pedido.empresa_id",
         "reenvio_de_pedido.pedido_id",
         "reenvio_de_pedido.numero_de_envio",
+        "reenvio_de_pedido.motivo",
         "reenvio_de_pedido.destinatario",
         "reenvio_de_pedido.pedido_por",
         "envio_de_pedido.numero_de_envio",

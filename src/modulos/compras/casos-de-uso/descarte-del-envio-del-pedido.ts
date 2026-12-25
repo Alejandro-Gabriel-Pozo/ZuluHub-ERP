@@ -157,3 +157,22 @@ export async function registrar(
   });
   return r.ok;
 }
+
+/** Deja el envío como fallido sin mandarlo, UNA sola vez y sin auditoría (no hubo intento): quien llama tiene el bloqueo del pedido. */
+export async function dejarDeMandar(
+  tx: Pick<TxDeCompras, "pedidosDePago">,
+  empresaId: EmpresaId,
+  pedidoId: string,
+  deEseNumero: readonly Readonly<{ resultado: Intento["resultado"] }>[],
+  falla: Readonly<{ numeroDeEnvio: number; motivo: string }>,
+): Promise<void> {
+  if (deEseNumero.some((e) => e.resultado === "FALLO_DEFINITIVO")) return;
+  await tx.pedidosDePago.registrarEnvio(empresaId, {
+    pedidoId,
+    numeroDeEnvio: falla.numeroDeEnvio,
+    resultado: "FALLO_DEFINITIVO",
+    idDelProveedor: null,
+    messageId: null,
+    motivo: falla.motivo,
+  });
+}

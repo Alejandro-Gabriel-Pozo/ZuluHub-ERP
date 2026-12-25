@@ -63,6 +63,8 @@ export type DetalleDePedido = PedidoDeLista &
     archivos: number;
     motivoDeAnulacion: string | null;
     envios: readonly EnvioDeDetalle[];
+    /** Salió con «CBU pendiente» y la cuenta ya está confirmada: se ofrece mandar los datos de transferencia. */
+    faltanLosDatos: boolean;
   }>;
 
 const ACCION = ["pedidos_de_pago.ver"] as const;
@@ -223,7 +225,15 @@ export function armarConsultasDePedidosDePago(
             });
           }
           const cierre = await tx.cierresDePedido.de(contexto.empresaId, p.id);
+          const vigente = await tx.cuentasBancarias.vigente(contexto.empresaId, p.proveedorId);
+          const faltanLosDatos =
+            envios.some((e) => e.resultado === "ENVIADO") &&
+            vigente !== null &&
+            vigente.problema === null &&
+            vigente.confirmacion !== null &&
+            !(await tx.pedidosDePago.llevoCuenta(contexto.empresaId, p.id));
           return ok({
+            faltanLosDatos,
             ...aLista(
               p,
               espejoId !== null,

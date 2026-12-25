@@ -48,4 +48,5 @@ export const ERRORES_DE_CUENTAS_BANCARIAS_POR_RESTRICCION: Readonly<Record<strin
   rebote_de_pedido_empresa_id_fkey: "NO_TRADUCIDA",
   reenvio_de_pedido_empresa_id_fkey: "NO_TRADUCIDA",
   reenvio_de_pedido_pedido_por_fkey: "NO_TRADUCIDA",
+  reenvio_motivo_ck: "NO_TRADUCIDA",
 };

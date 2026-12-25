@@ -16,7 +16,7 @@ import type { Web } from "./web";
 export type DependenciasDePedidosDePagoWeb = Readonly<{
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCompras"]>,
-    "cerrarPedidoDePago" | "reenviarPedidoDePago"
+    "cerrarPedidoDePago" | "reenviarPedidoDePago" | "enviarDatosDeTransferencia"
   >;
   consultas: () => Pick<
     ReturnType<Web["consultasDeCompras"]>,
@@ -50,6 +50,7 @@ export type PedidoParaLaFicha = PedidoParaLaLista &
       numero: number | null;
       importe: string;
     }>[];
+    faltanLosDatos: boolean;
     envios: readonly Readonly<{
       intento: number;
       enviado: boolean;
@@ -114,6 +115,7 @@ export function fichaDelPedidoDePago(
       ...aLaLista(p),
       nota: p.nota,
       motivoDeAnulacion: p.motivoDeAnulacion,
+      faltanLosDatos: p.faltanLosDatos,
       facturas: p.facturas.map((f) => ({
         comprobanteId: f.comprobanteId,
         tipo: f.tipo,
@@ -161,6 +163,21 @@ export function reenviarElPedidoDePago(
     crudo,
     (entrada) => leer(formaDeReenviar, entrada),
     (entrada) => d.casosDeUso().reenviarPedidoDePago(contexto, entrada),
+    (salida) => ({ yaEstaba: salida.yaExistia }),
+  );
+}
+
+/** «Enviar los datos de transferencia» de un pedido que salió con «CBU pendiente». Repetirlo no manda otro mail. */
+export function enviarLosDatosDeTransferencia(
+  d: DependenciasDePedidosDePagoWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    (entrada) => leer(forma, entrada),
+    (entrada) => d.casosDeUso().enviarDatosDeTransferencia(contexto, entrada),
     (salida) => ({ yaEstaba: salida.yaExistia }),
   );
 }

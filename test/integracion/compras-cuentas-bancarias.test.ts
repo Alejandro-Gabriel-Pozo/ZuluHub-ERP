@@ -417,6 +417,34 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(await contar(m, "envio_de_pedido", "resultado = 'ENVIADO'")).toBe(2);
   });
 
+  it("C6: enviar los datos de transferencia dos veces (también a la vez) encola un solo mail, con el mismo asunto; no si ya salieron con el pedido", async () => {
+    const { m, factura } = await listo();
+    await conContactos(m);
+    const { cuentaId } = valorDe(await cargar(m, 80, 0));
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    const { correo, correr } = envios(m);
+    await correr({ pedidoId });
+    const mandar = () => c.casos.enviarDatosDeTransferencia(m.e.gerente, { pedidoId });
+    // Sin confirmar no hay datos que mandar.
+    expect(codigoDe(await mandar())).toBe("PEDIDO_DE_PAGO_SIN_DATOS_PENDIENTES");
+    valorDe(await confirmar(m, cuentaId));
+    const dos = await Promise.all([mandar(), mandar()]);
+    expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(dos.filter((r) => valorDe(r).yaExistia)).toHaveLength(1);
+    expect(await contar(m, "trabajo", "tipo = 'enviar_pedido_de_pago'")).toBe(2);
+    await correr({ pedidoId, numeroDeEnvio: 2 });
+    await correr({ pedidoId, numeroDeEnvio: 2 });
+    const [primero, segundo] = correo.enviados();
+    expect(correo.enviados()).toHaveLength(2);
+    expect(segundo?.mensaje.asunto).toBe(primero?.mensaje.asunto);
+    expect(primero?.mensaje.texto).toContain("CBU pendiente");
+    expect(segundo?.mensaje.texto).toContain(`CBU: ${cbu(80)}`);
+    // Ya salieron: no se ofrecen de nuevo.
+    valorDe(await cargar(m, 81, 1));
+    expect(codigoDe(await mandar())).toBe("ok");
+    expect(await contar(m, "reenvio_de_pedido")).toBe(1);
+  });
+
   it("un pago por transferencia guarda con qué cuenta se hizo", async () => {
     const { m, factura } = await listo();
     await conContactos(m);

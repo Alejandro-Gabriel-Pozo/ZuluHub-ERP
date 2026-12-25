@@ -3,6 +3,7 @@
 import {
   anularElPedidoDesdeSuFicha,
   cerrarElPedidoDesdeSuFicha,
+  enviarLosDatosDesdeSuFicha,
   reenviarElPedidoDesdeSuFicha,
 } from "../../../servidor/pedidos-de-pago";
 import type { ResultadoDeReenviarPedido } from "../../../ui/plantillas/compras/pedidos-de-pago/BotonDeReenviarPedido.cliente";
@@ -39,4 +40,14 @@ export async function reenviarPedidoAccion(
   void previo;
   void datos;
   return reenviarElPedidoDesdeSuFicha(pedidoId, numeroRebotado);
+}
+
+export async function enviarDatosDeTransferenciaAccion(
+  pedidoId: string,
+  previo: ResultadoDeReenviarPedido,
+  datos: FormData,
+): Promise<ResultadoDeReenviarPedido> {
+  void previo;
+  void datos;
+  return enviarLosDatosDesdeSuFicha(pedidoId);
 }

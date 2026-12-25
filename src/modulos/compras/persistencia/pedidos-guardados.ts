@@ -44,7 +44,12 @@ export type PedidoNuevo = Readonly<{
   archivos: readonly ArchivoDePedido[];
 }>;
 
-export type ReenvioGuardado = Readonly<{ numeroDeEnvio: number; destinatario: string }>;
+export type ReenvioGuardado = Readonly<{
+  numeroDeEnvio: number;
+  /** `REBOTE`: el anterior no llegó. `DATOS_DE_TRANSFERENCIA`: el pedido salió con «CBU pendiente» y ahora van los datos. */
+  motivo: "REBOTE" | "DATOS_DE_TRANSFERENCIA";
+  destinatario: string;
+}>;
 
 export type EnvioRegistrado = Readonly<{
   intento: number;
