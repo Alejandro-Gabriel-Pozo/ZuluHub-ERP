@@ -433,6 +433,18 @@ describe("PantallaDeCobrarACuenta: cobrar", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("elegido otro ticket y mientras carga, «Cobrar» queda apagado y no se cobra el que se estaba viendo; al volver con «Atrás» se habilita", async () => {
+    const abrir = vi.fn<(ruta: string) => void>();
+    const { cobrar } = await pantalla({ hoja: { ...HOJA, tickets: DOS_TICKETS }, abrir });
+    await userEvent.selectOptions(selector(), "ticket-0");
+    await expect.element(boton(COBRAR)).toBeDisabled();
+    await expect.element(selector()).toBeDisabled();
+    await userEvent.click(boton(COBRAR), { force: true });
+    expect(cobrar).not.toHaveBeenCalled();
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    await expect.element(boton(COBRAR)).toBeEnabled();
+  });
+
   it("un ticket con pagos abre con el aviso y su salida en lugar del formulario", async () => {
     await pantalla({
       hoja: { ...HOJA, ticket: { ...HOJA.ticket, conPagos: true }, tickets: DOS_TICKETS },
@@ -450,6 +462,7 @@ describe("PantallaDeCobrarACuenta: cobrar", () => {
       .toBeVisible();
     expect(boton(COBRAR).elements()).toHaveLength(0);
     expect(medio().elements()).toHaveLength(0);
+    expect(page.getByText(textosDeCobrarACuenta().nota).elements()).toHaveLength(0);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 

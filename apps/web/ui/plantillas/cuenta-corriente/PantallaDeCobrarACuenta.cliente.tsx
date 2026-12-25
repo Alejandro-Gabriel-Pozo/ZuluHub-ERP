@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   errorDeCodigo,
   type Respuesta,
@@ -96,11 +96,24 @@ export function PantallaDeCobrarACuenta({
     },
     esperaEntreVerificacionesMs,
   });
+  // Elegido otro ticket, la hoja que se ve es todavía la del anterior hasta que carga la nueva: mientras tanto no se cobra ni se edita nada (con red lenta se cobraría el que NO se eligió).
+  const [abriendo, setAbriendo] = useState(false);
+  useEffect(() => {
+    // Al volver con «Atrás», el navegador puede restaurar esta hoja tal como quedó: no tiene que quedar trabada.
+    const alVolver = () => {
+      setAbriendo(false);
+    };
+    window.addEventListener("pageshow", alVolver);
+    return () => {
+      window.removeEventListener("pageshow", alVolver);
+    };
+  }, []);
   const medios = hoja.opciones?.medios ?? [];
   const medio: MedioParaCobrar | undefined = medios.find((m) => m.id === pago?.medioId);
   const cobrado = envio.estado.tipo === "hecho" ? envio.estado.valor : null;
   // Con un envío en curso, incierto o hecho nada se edita: otro pedido con la misma clave sería un error, y con otra clave podría cobrar dos veces.
-  const congelado = envio.enCurso || envio.estado.tipo === "incierto" || cobrado !== null;
+  const congelado =
+    abriendo || envio.enCurso || envio.estado.tipo === "incierto" || cobrado !== null;
 
   if (cobrado !== null) {
     return (
@@ -124,14 +137,27 @@ export function PantallaDeCobrarACuenta({
   const puede = sePuedeCobrar({ hoja, puedeCobrar, cajaId, pago });
 
   const alCobrar = () => {
-    if (!puede || pago === null) return;
+    if (abriendo || !puede || pago === null) return;
     const pedido = pedidoDeCobrarACuenta({ hoja, cajaId, pago });
     if (pedido !== null) enviar(pedido);
   };
 
   return (
     <div className={estilos["cuerpo"]}>
-      <p className={estilos["suave"]}>{textos.nota}</p>
+      {hoja.ticket.conPagos ? null : <p className={estilos["suave"]}>{textos.nota}</p>}
+      {hoja.tickets.length > 1 ? (
+        <Selector
+          dato="ticket-a-cobrar-a-cuenta"
+          etiqueta={textos.ticket}
+          valor={hoja.ticket.ticketId}
+          alCambiar={(id) => {
+            setAbriendo(true);
+            abrir(rutaDeCobrarACuenta(hoja.cliente.id, id));
+          }}
+          opciones={opcionesDeTicket(hoja, textos)}
+          deshabilitado={congelado}
+        />
+      ) : null}
       <dl className={estilos["condiciones"]}>
         <div>
           <dt>{textos.cliente}</dt>
@@ -162,18 +188,6 @@ export function PantallaDeCobrarACuenta({
           </div>
         )}
       </dl>
-      {hoja.tickets.length > 1 ? (
-        <Selector
-          dato="ticket-a-cobrar-a-cuenta"
-          etiqueta={textos.ticket}
-          valor={hoja.ticket.ticketId}
-          alCambiar={(id) => {
-            abrir(rutaDeCobrarACuenta(hoja.cliente.id, id));
-          }}
-          opciones={opcionesDeTicket(hoja, textos)}
-          deshabilitado={congelado}
-        />
-      ) : null}
       {hoja.ticket.conPagos ? (
         <>
           <AvisoDeVentaConPagos
@@ -262,7 +276,7 @@ export function PantallaDeCobrarACuenta({
               {textos.cancelar}
             </a>
             <Boton
-              deshabilitado={!puede || envio.bloqueado}
+              deshabilitado={abriendo || !puede || envio.bloqueado}
               motivo={envio.motivoQueNoPuede}
               enviando={envio.enCurso}
               textoEnviando={textosDeCobrar.enviando}
