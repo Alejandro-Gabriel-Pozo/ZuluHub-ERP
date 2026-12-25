@@ -36,7 +36,7 @@ describe("el ensayo solo acepta el Postgres de esta máquina", () => {
 });
 
 describe.skipIf(base === null)("el ensayo sobre una base descartable", () => {
-  const sufijo = randomBytes(6).toString("hex");
+  const sufijo = randomBytes(8).toString("hex");
   const nombre = `pedernal_it_ensayo_${sufijo}`;
   const rol = `ensayo_dueno_${sufijo}`;
   let admin: pg.Client;
