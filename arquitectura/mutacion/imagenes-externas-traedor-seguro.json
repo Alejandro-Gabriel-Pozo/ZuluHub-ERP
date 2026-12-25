@@ -1,7 +1,7 @@
 {
   "grupo": "imágenes externas (traedor seguro)",
   "archivos": "src/adaptadores/imagenes-externas/traedor.ts",
-  "minutos": 6,
-  "pruebas": "src/adaptadores/imagenes-externas/traedor.test.ts",
+  "minutos": 9,
+  "pruebas": "src/adaptadores/imagenes-externas/traedor.test.ts src/adaptadores/imagenes-externas/traedor-logo-pdf.test.ts",
   "nivel": "CRITICO"
 }

@@ -1,5 +1,5 @@
 import jsQR from "jsqr";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 /**
  * Lo que las pruebas del PDF necesitan para leerlo como lo lee un lector real (pdf.js): el texto de cada página con su posición, el tamaño y
@@ -124,4 +124,47 @@ export function decodificarElSvgDelQr(svg: string, aumento = 8): string | null {
     }
   }
   return jsQR(datos, px, px)?.data ?? null;
+}
+
+/** Una imagen dibujada en una página: su esquina inferior izquierda y su tamaño, en puntos, con `y` hacia ARRIBA. */
+export type ImagenDibujada = Readonly<{ x: number; y: number; ancho: number; alto: number }>;
+
+/** Las imágenes que cada página DIBUJA de verdad (la matriz de transformación vigente cuando se pinta), no las que el archivo guarda. */
+export async function imagenesDelPdf(
+  bytes: Uint8Array,
+): Promise<readonly (readonly ImagenDibujada[])[]> {
+  const tarea = getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
+  const documento = await tarea.promise;
+  const paginas: (readonly ImagenDibujada[])[] = [];
+  for (let n = 1; n <= documento.numPages; n += 1) {
+    const { fnArray, argsArray } = await (await documento.getPage(n)).getOperatorList();
+    const pila: number[][] = [];
+    let actual = [1, 0, 0, 1, 0, 0];
+    const imagenes: ImagenDibujada[] = [];
+    const multiplicar = (m: number[], t: number[]): number[] => {
+      const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = m;
+      const [a2 = 1, b2 = 0, c2 = 0, d2 = 1, e2 = 0, f2 = 0] = t;
+      return [
+        a2 * a + b2 * c,
+        a2 * b + b2 * d,
+        c2 * a + d2 * c,
+        c2 * b + d2 * d,
+        e2 * a + f2 * c + e,
+        e2 * b + f2 * d + f,
+      ];
+    };
+    fnArray.forEach((fn, i) => {
+      if (fn === OPS.save) pila.push(actual);
+      else if (fn === OPS.restore) actual = pila.pop() ?? actual;
+      else if (fn === OPS.transform) actual = multiplicar(actual, argsArray[i] as number[]);
+      else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
+        // La imagen ocupa el cuadrado unidad: con la matriz vigente, sus lados son (a, d) y su origen (e, f).
+        const [a = 0, , , d = 0, e = 0, f = 0] = actual;
+        imagenes.push({ x: e, y: Math.min(f, f + d), ancho: Math.abs(a), alto: Math.abs(d) });
+      }
+    });
+    paginas.push(imagenes);
+  }
+  await tarea.destroy();
+  return paginas;
 }
