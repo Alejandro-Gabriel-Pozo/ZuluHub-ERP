@@ -69,6 +69,13 @@ export function traducirErrorDeTarifas(error: unknown): unknown {
   return traducirErrorDeReservas(error);
 }
 
+/** Renombrar o dar de baja un tipo de la empresa: ahí «fuera del alcance» es que lo usa una sucursal ajena, y se dice a quién pedírselo (DEC-RES-086). */
+export function traducirErrorDeTipoDeEmpresa(error: unknown): unknown {
+  return error === "SUCURSAL_FUERA_DE_ALCANCE"
+    ? { codigo: "RESERVAS_TIPO_DE_EMPRESA_AJENO" }
+    : traducirErrorDeReservas(error);
+}
+
 /** El genérico ya como respuesta: un pedido sin la forma pedida, sin sucursal con la que trabajar, o de un tipo o una habitación que no es de esa sucursal. */
 export const respuestaGenericaDeReservas = (): Respuesta<never> => ({
   ok: false,
@@ -127,6 +134,7 @@ export function accionDeReservasDeLaEmpresa<E, S, D>(
   leerElPedido: (crudo: unknown) => Resultado<E, unknown>,
   hacer: (pedido: E) => Promise<Resultado<S, unknown>>,
   presentar: (salida: S) => D,
+  traducir: (error: unknown) => unknown = traducirErrorDeReservas,
 ): Promise<Respuesta<D>> {
-  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar, traducirErrorDeReservas);
+  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar, traducir);
 }

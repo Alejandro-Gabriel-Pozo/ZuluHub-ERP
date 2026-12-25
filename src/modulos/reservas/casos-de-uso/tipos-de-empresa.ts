@@ -3,17 +3,34 @@ import { nombreDeTipoDeHabitacionDesdeTexto } from "../../../primitivas/texto/no
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { TipoDeEmpresa } from "../persistencia/repositorio-de-tipos-de-empresa";
-import { dejarConstancia, ES_UUID, prepararCaso } from "./comun";
-import type { DependenciasDeReservas } from "./contrato";
+import { dejarConstancia, ES_UUID, exigirLaSucursal, prepararCaso } from "./comun";
+import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { traducirErrores } from "./traducir";
 
 /**
  * La lista de tipos de habitación de la EMPRESA (plan B' de Tarifas, B1): solo nombres, con el guard `tipos_de_empresa.editar` (delegable). No exige alcance sobre todas las sucursales
- * (SUPUESTO (DEC-RES-086): el plan original lo pedía y se retira porque anula la delegación; revertir es sumar el chequeo de alcance): no mueve plata y la baja se rechaza si está en uso.
+ * (DEC-RES-086): crear es libre; renombrar y dar de baja se rechazan si lo usa alguna sucursal fuera del alcance de quien pide, porque les cambiaría el dato a otros.
  * El nombre se valida con la misma regla que el del tipo de una sucursal.
  */
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
+
+/**
+ * Todas las sucursales que lo usan tienen que estar en el alcance de quien actúa (también las de un tipo dado de baja). Se llama con el tipo de la empresa tomado: una asignación a la vez
+ * espera, o aborta a una de las dos por serialización y el reintento la ve.
+ */
+async function exigirAlcanceSobreQuienesLoUsan(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  tipoDeEmpresaId: string,
+): Promise<Resultado<null, "SUCURSAL_FUERA_DE_ALCANCE">> {
+  const usan = await tx.tiposDeEmpresa.sucursalesQueLoUsan(contexto.empresaId, tipoDeEmpresaId);
+  for (const sucursal of usan) {
+    const dentro = await exigirLaSucursal(tx, contexto, sucursal);
+    if (!dentro.ok) return dentro;
+  }
+  return ok(null);
+}
 
 export type EntradaDeCrearTipoDeEmpresa = Readonly<{
   /** Lo genera la pantalla por intento: es el id y la clave de idempotencia del alta. */
@@ -109,6 +126,8 @@ export function armarEditarTipoDeEmpresa(dependencias: DependenciasDeReservas) {
           if (tipo === null) return err("TIPO_DE_EMPRESA_NO_ENCONTRADO");
           if (!tipo.activo) return err("TIPO_DE_EMPRESA_INACTIVO");
           if (tipo.nombre === nombre.valor) return ok({ tipo, yaEstaba: true });
+          const alcance = await exigirAlcanceSobreQuienesLoUsan(tx, contexto, tipo.id);
+          if (!alcance.ok) return alcance;
           if (tipo.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
           const cambiado = await tx.tiposDeEmpresa.cambiar(
             contexto.empresaId,
@@ -137,7 +156,7 @@ export type EntradaDeDarDeBajaTipoDeEmpresa = Readonly<{
   versionEsperada: number;
 }>;
 
-/** Dar de baja (desactivar). Se rechaza si algún tipo de sucursal lo usa (`TIPO_DE_EMPRESA_EN_USO`). Repetición (`YA_ESTABA`): ya dado de baja es éxito sin escribir. */
+/** Dar de baja (desactivar). Se rechaza si algún tipo de sucursal lo usa (`TIPO_DE_EMPRESA_EN_USO`; si la sucursal que lo usa está fuera del alcance, `SUCURSAL_FUERA_DE_ALCANCE`). Repetición (`YA_ESTABA`): ya dado de baja es éxito sin escribir. */
 export function armarDarDeBajaTipoDeEmpresa(dependencias: DependenciasDeReservas) {
   return async function darDeBajaTipoDeEmpresa(
     contexto: ContextoOperativo,
@@ -161,6 +180,8 @@ export function armarDarDeBajaTipoDeEmpresa(dependencias: DependenciasDeReservas
           );
           if (tipo === null) return err("TIPO_DE_EMPRESA_NO_ENCONTRADO");
           if (!tipo.activo) return ok({ tipo, yaEstaba: true });
+          const alcance = await exigirAlcanceSobreQuienesLoUsan(tx, contexto, tipo.id);
+          if (!alcance.ok) return alcance;
           if (tipo.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
           if (await tx.tiposDeEmpresa.enUso(contexto.empresaId, tipo.id)) {
             return err("TIPO_DE_EMPRESA_EN_USO");

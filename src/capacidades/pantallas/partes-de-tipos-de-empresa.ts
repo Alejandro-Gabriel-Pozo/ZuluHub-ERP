@@ -9,6 +9,11 @@ const TIPOS_DE_EMPRESA: FuenteDeTexto = {
   donde:
     "Pedernal-docs: por asentar; la maqueta «Tarifas» y arquitectura/decisiones/registro/DEC-RES-084.json del repositorio de código",
 };
+const AVISO_DE_TIPO_AJENO: FuenteDeTexto = {
+  decidio: "el dueño, hoja 12 (25/12/2026), transmitido por Padre",
+  donde:
+    "Pedernal-docs: por asentar; arquitectura/decisiones/registro/DEC-RES-086.json del repositorio de código",
+};
 export const BOTONES_DE_TIPOS_DE_EMPRESA = [
   {
     id: "agregar-tipo-de-empresa",
@@ -48,6 +53,10 @@ export const TEXTOS_DE_LA_FICHA_DE_TIPOS_DE_EMPRESA = {
   "reservas.error.tipo_con_precios_compartidos": {
     usos: [`${USO_DEL_SERVIDOR} (reasignar un tipo con precios en una tarifa compartida)`],
     fuente: TIPOS_DE_EMPRESA,
+  },
+  "reservas.error.tipo_de_empresa_ajeno": {
+    usos: [`${USO_DEL_SERVIDOR} (renombrar o dar de baja un tipo que usa una sucursal ajena)`],
+    fuente: AVISO_DE_TIPO_AJENO,
   },
   "reservas.tipos_de_empresa.titulo": { usos: [USO_DEL_MODELO], fuente: TIPOS_DE_EMPRESA },
   "reservas.tipos_de_empresa.agregar": { usos: [USO_DEL_MODELO], fuente: TIPOS_DE_EMPRESA },
