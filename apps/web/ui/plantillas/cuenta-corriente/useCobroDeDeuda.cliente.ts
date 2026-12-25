@@ -102,10 +102,16 @@ export function useCobroDeDeuda<R>(opciones: {
   useEffect(() => {
     const pendiente = leerClave(intentoDe);
     if (pendiente === null) return;
+    // La clave queda tomada ya (un envío la reusa); la pregunta sale en la vuelta siguiente.
     clave.current = pendiente;
-    void averiguar(() => {
-      setEstado({ tipo: "reposo" });
-    });
+    const temporizador = setTimeout(() => {
+      void averiguar(() => {
+        setEstado({ tipo: "reposo" });
+      });
+    }, 0);
+    return () => {
+      clearTimeout(temporizador);
+    };
   }, [intentoDe, averiguar]);
 
   // Sin respuesta a la pregunta: se repite mientras haya conexión.
