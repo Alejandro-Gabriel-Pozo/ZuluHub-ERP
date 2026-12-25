@@ -1,5 +1,6 @@
 import { crearCasosDeUsoDeComandas, crearConsultasDeComandas } from "../modulos/comandas/publico";
 import { perezoso } from "./perezoso";
+import { crearStockDeVentas } from "./stock-de-ventas";
 import type { BaseDeWeb } from "./web-base";
 
 export function armarWebDeComandas({ conexiones, reglas }: BaseDeWeb) {
@@ -10,7 +11,11 @@ export function armarWebDeComandas({ conexiones, reglas }: BaseDeWeb) {
      * imprime en el navegador con el diálogo del sistema: el servidor solo entrega el modelo (`documentoParaImprimir`).
      */
     casosDeUsoDeComandas: perezoso(() =>
-      crearCasosDeUsoDeComandas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+      crearCasosDeUsoDeComandas({
+        transacciones: conexiones.transaccionesDeApp(),
+        reglas,
+        stock: crearStockDeVentas(reglas),
+      }),
     ),
     consultasDeComandas: perezoso(() =>
       crearConsultasDeComandas({ transacciones: conexiones.transaccionesDeApp(), reglas }),

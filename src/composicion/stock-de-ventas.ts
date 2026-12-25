@@ -75,6 +75,18 @@ export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<objec
         valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia },
       };
     },
+    async registrarPerdidaEnTx(tx, contexto, entrada) {
+      const r = await puertos.consumoDeStock.registrarSalidaPorPerdidaEnTx(
+        comoTxDeApp(tx),
+        contexto,
+        { ...entrada, confirmaciones: [CONTROL_DE_NEGATIVO] },
+      );
+      if (!r.ok) return err(comoErrorDeVentas(r.error));
+      return {
+        ok: true,
+        valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia },
+      };
+    },
     async revertirSalidaEnTx(tx, contexto, entrada) {
       const r = await puertos.reversionDeStock.revertirPorOrigen(
         comoTxDeApp(tx),
