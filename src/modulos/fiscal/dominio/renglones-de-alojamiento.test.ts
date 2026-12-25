@@ -114,7 +114,7 @@ describe("renglones del alojamiento: el texto", () => {
 
 describe("renglones del alojamiento: plata y datos", () => {
   it("la suma de los renglones es el total, con el reparto guardado de $200.000 en 3 noches (resto en la última, D-30)", () => {
-    const noches = ["66666.66", "66666.66", "66666.680000"].map((m, d) =>
+    const noches = ["66666.66", "66666.66", "66666.68"].map((m, d) =>
       noche(d, { importe: pesos(m) }),
     );
     const armado = armar(noches);

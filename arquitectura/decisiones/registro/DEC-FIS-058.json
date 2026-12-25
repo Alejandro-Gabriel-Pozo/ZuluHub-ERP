@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Renglón del alojamiento: «Noche de alojamiento, habitación {tipo vendido}, del dd/mm al dd/mm/aaaa, con {incluidos}», cantidad en noches; la no usada tiene texto propio; la sin cargo no sale.",
-  "que_cambia": "Qué texto y qué cantidad ve el huésped en su factura. Con varias habitaciones dice «2 habitaciones tipo {tipo}»: supuesto a confirmar.",
+  "decision": "Renglón del alojamiento: «Noche de alojamiento, habitación doble, del 24/12 al 26/12/2026, con desayuno», cantidad en noches; la no usada tiene texto propio; la sin cargo no sale.",
+  "que_cambia": "Qué texto y qué cantidad ve el huésped en su factura. Con varias habitaciones dice «2 habitaciones tipo Doble»: supuesto a confirmar.",
   "donde": "Especificación v3 y v3.1 aprobadas por el dueño, 25/12/2026 (vía Padre). src/modulos/fiscal/dominio/renglones-de-alojamiento.ts"
 }
