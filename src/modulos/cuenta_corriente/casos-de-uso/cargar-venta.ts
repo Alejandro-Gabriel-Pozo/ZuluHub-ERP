@@ -209,8 +209,7 @@ export async function cobrarVentaEnTx(
   );
   if (hecha === null) {
     const estado = await tx.saldos.estadoDeAsiento(contexto.empresaId, cargo.id);
-    if (estado !== null && estado.imputado.unidades > 0n)
-      return err("ASIENTO_CON_IMPUTACIONES");
+    if (estado !== null && estado.imputado.unidades > 0n) return err("ASIENTO_CON_IMPUTACIONES");
   }
   const asiento = await registrarAsientoEnTx(tx, contexto, {
     parteId: cargo.parteId,
