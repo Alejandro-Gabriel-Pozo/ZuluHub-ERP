@@ -190,6 +190,7 @@ const DEL_OPERADOR_DE_RESERVAS = [
   "estadias.editar",
   "estadias.liquidar",
   "estadias.cargar_consumo",
+  "estadias.habilitar_consumos",
   "estadias.marcar_no_show",
   "estadias.pactar_precio",
   "estadias.registrar_entrada",

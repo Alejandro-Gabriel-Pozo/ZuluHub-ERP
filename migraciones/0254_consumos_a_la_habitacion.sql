@@ -2,7 +2,8 @@
 --
 --  * `ticket.cargado_a_estadia_id`: el ticket queda EMITIDO, sin sesión de caja ni cobranza (no es plata en la caja del bar). La base exige la estadía EN_CASA, de su misma sucursal y que permita consumos.
 --  * `cargo_de_folio`: origen CONSUMO, atado al ticket y por su total exacto; `renglon_id` y `producto_id` pasan a nulos SOLO para ese origen (los de las noches siguen obligatorios por CHECK).
---  * `estadia.permite_consumos` (viene en sí).
+--  * `estadia.permite_consumos` (viene en sí; la aplicación lo cambia con dos permisos distintos para «no» y para volver a «sí»).
+--  * Solo se carga a la cuenta del huésped (persona con ficha); una agencia o empresa, un alta rápida o sin ficha se rechazan. El ticket cargado no se factura por separado.
 --  * Un ticket cargado tiene exactamente un cargo vivo, y uno anulado ninguno (se verifica al confirmar). Anular después de la salida no se puede (lo corregirá el ajuste, en otro tramo).
 -- No cambia ninguna función anterior: los disparadores de las noches se acotan a sus filas y los de consumos son propios. No toca filas existentes.
 -- Bloqueos: `ALTER TABLE` sobre `ticket` y `cargo_de_folio` toma ACCESS EXCLUSIVE; las columnas nuevas no reescriben la tabla, pero la clave foránea, los CHECK y los índices la recorren una vez.
@@ -48,14 +49,25 @@ $$
 DECLARE
   v_estado text;
   v_permite boolean;
+  v_parte uuid;
 BEGIN
-  SELECT e.estado, e.permite_consumos INTO v_estado, v_permite FROM public.estadia e
+  SELECT e.estado, e.permite_consumos, e.parte_id INTO v_estado, v_permite, v_parte FROM public.estadia e
    WHERE e.id = NEW.cargado_a_estadia_id AND e.empresa_id = NEW.empresa_id AND e.sucursal_id = NEW.sucursal_id FOR SHARE;
   IF v_estado IS DISTINCT FROM 'EN_CASA' THEN
     RAISE EXCEPTION 'solo se carga a una estadía con el huésped en la casa' USING ERRCODE = '23514', CONSTRAINT = 'ticket_estadia_no_en_casa';
   END IF;
   IF v_permite IS NOT TRUE THEN
     RAISE EXCEPTION 'la estadía no permite cargar consumos' USING ERRCODE = '23514', CONSTRAINT = 'ticket_estadia_sin_consumos';
+  END IF;
+  -- Solo al folio del huésped: una persona con ficha (no una agencia o empresa, ni un alta rápida) y sin otra persona como responsable de la cuenta.
+  PERFORM 1 FROM public.parte p
+   WHERE p.id = v_parte AND p.empresa_id = NEW.empresa_id AND p.naturaleza = 'HUMANA' AND p.estado = 'ACTIVA' AND NOT p.es_atajo FOR SHARE;
+  IF NOT FOUND OR EXISTS (
+    SELECT 1 FROM public.vinculo_folio_estadia v
+      JOIN public.folio f ON f.id = v.folio_id AND f.empresa_id = v.empresa_id
+     WHERE v.estadia_id = NEW.cargado_a_estadia_id AND v.empresa_id = NEW.empresa_id AND v.principal AND f.responsable_parte_id <> v_parte
+  ) THEN
+    RAISE EXCEPTION 'la estadía no permite cargar consumos: la cuenta no es del huésped' USING ERRCODE = '23514', CONSTRAINT = 'ticket_estadia_sin_consumos';
   END IF;
   RETURN NEW;
 END
@@ -92,6 +104,20 @@ END
 $$;
 CREATE TRIGGER cobranza_de_habitacion_alta BEFORE INSERT ON cobranza_de_ticket
   FOR EACH ROW EXECUTE FUNCTION cobranza_de_habitacion_rechazar();
+
+-- Mientras está cargado a una habitación no se factura por separado (la factura de la estadía es otro tramo).
+CREATE FUNCTION documento_de_habitacion_rechazar() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.ticket t WHERE t.id = NEW.ticket_id AND t.empresa_id = NEW.empresa_id AND t.cargado_a_estadia_id IS NOT NULL) THEN
+    RAISE EXCEPTION 'un ticket cargado a una habitación no se factura por separado' USING ERRCODE = '23514', CONSTRAINT = 'ticket_de_habitacion_no_se_factura';
+  END IF;
+  RETURN NEW;
+END
+$$;
+CREATE TRIGGER documento_zz_no_de_habitacion BEFORE INSERT ON documento_de_ticket
+  FOR EACH ROW EXECUTE FUNCTION documento_de_habitacion_rechazar();
 
 -- Los disparadores de las noches (0214) siguen igual, solo para sus filas.
 DROP TRIGGER cargo_de_folio_alta ON cargo_de_folio;
@@ -191,6 +217,7 @@ CREATE CONSTRAINT TRIGGER consumo_ticket_coherente AFTER INSERT OR UPDATE ON tic
   DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.cargado_a_estadia_id IS NOT NULL) EXECUTE FUNCTION consumo_verificar_ticket();
 
 REVOKE ALL ON FUNCTION ticket_de_habitacion_validar_alta(), ticket_de_habitacion_validar_cambio(), cobranza_de_habitacion_rechazar(),
-  cargo_de_consumo_validar_alta(), consumo_verificar_ticket() FROM PUBLIC;
+  cargo_de_consumo_validar_alta(), consumo_verificar_ticket(), documento_de_habitacion_rechazar() FROM PUBLIC;
+GRANT UPDATE (permite_consumos) ON estadia TO pedernal_app;
 GRANT INSERT (cargado_a_estadia_id) ON ticket TO pedernal_app;
 GRANT INSERT (ticket_id) ON cargo_de_folio TO pedernal_app;

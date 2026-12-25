@@ -16,7 +16,7 @@ import type { ErrorDePersistencia } from "../puertos/transacciones";
  * El adaptador que une ventas y la cuenta de la estadía (DEC-RES-101): la composición es el ÚNICO lugar donde se tocan `ventas` y `reservas`. Llama a `reservas` con la MISMA `tx` (la `TxDeApp`
  * compone los repositorios de los dos), así el ticket y su cargo son todo o nada.
  */
-const PIEZAS = ["estadias", "cuentasDeEstadia", "auditoria", "autorizacion"] as const;
+const PIEZAS = ["estadias", "cuentasDeEstadia", "partes", "auditoria", "autorizacion"] as const;
 
 function comoTxDeConsumo(tx: object): TxDeConsumo {
   for (const pieza of PIEZAS) {

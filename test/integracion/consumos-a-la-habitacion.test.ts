@@ -7,9 +7,18 @@ import { ayudantesDeHabitaciones } from "./consumos-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { conAppDe } from "./fiscal-apoyo";
 import { fallo } from "./reservas-estadia-cliente-apoyo";
+import { ajustarPerilla } from "./marcas-apoyo";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import {
+  crearFiscalDePrueba,
+  escenarioFacturable,
+  nuevaClaveDeFactura,
+  receptorConsumidorFinal,
+} from "./ventas-facturar-apoyo";
+import {
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+  montarVentas,
+  type MundoDeVentas,
   nuevaClave,
   nuevoId,
   valorDe,
@@ -77,6 +86,45 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
   const ticketsDe = (estadiaId: string) =>
     m.contar("select count(*) as n from ticket where cargado_a_estadia_id = $1", [estadiaId]);
   const nada = { cuentas: 0, cargos: 0, saldo: "0.00" };
+
+  /** Una mesa con un plato de $1000 ya enviado a cocina. */
+  const mesaConPlato = async () => {
+    const n = ++proximaMesa;
+    const mesaId = nuevoId();
+    valorDe(
+      await m.salon.crearMesa(e.gerente, {
+        mesaId,
+        sucursalId: e.sucursal,
+        numero: n,
+        forma: "CUADRADA",
+        tamano: "CHICA",
+        sillas: 4,
+        columna: 1 + ((n - 1) % 7) * 2,
+        fila: 1,
+      }),
+    );
+    const cuentaId = valorDe(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+    ).cuentaId;
+    const lineaId = nuevoId();
+    valorDe(
+      await m.salon.agregarAlPedido(e.gerente, {
+        cuentaId,
+        lineaId,
+        productoId: e.producto,
+        opcionIds: [],
+        cantidad: "1",
+      }),
+    );
+    valorDe(
+      await m.salon.enviarACocina(e.gerente, {
+        envioId: nuevoId(),
+        cuentaId,
+        claveIdempotencia: nuevaClave(),
+      }),
+    );
+    return { mesaId, cuentaId, lineaId };
+  };
 
   it("C1: repetir venderALaHabitacion con la misma cuenta deja una venta, un ticket y un cargo, y devuelve yaEstabaCerrada", async () => {
     const estadia = await estadiaEnCasa();
@@ -153,7 +201,7 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
       [noLlego, "ESTADIA_NO_EN_CASA"],
       [salio, "ESTADIA_NO_EN_CASA"],
       [noPermite, "ESTADIA_SIN_CONSUMOS"],
-      [sinFicha, "HUESPED_SIN_FICHA"],
+      [sinFicha, "ESTADIA_SIN_CONSUMOS"],
       [deOtraSucursal, "ESTADIA_NO_ENCONTRADA"],
       [deOtraEmpresa, "ESTADIA_NO_ENCONTRADA"],
       [randomUUID(), "ESTADIA_NO_ENCONTRADA"],
@@ -165,6 +213,12 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
         await m.contar("select count(*) as n from cuenta_consumo where id = $1", [p.cuentaId]),
       ).toBe(0);
     }
+  });
+
+  it("el operador de la sucursal carga consumos con su permiso de fábrica", async () => {
+    const estadia = await estadiaEnCasa();
+    valorDe(await vender(pedido(estadia), e.operador));
+    expect(await h.cuentaDe(estadia)).toMatchObject({ cargos: 1 });
   });
 
   it("sin el permiso o con Reservas sin abrir no se carga nada", async () => {
@@ -256,6 +310,118 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     });
   });
 
+  const contarCambios = (estadia: string) =>
+    m.contar(
+      "select count(*) as n from auditoria_empresa where accion = 'ESTADIA_PERMISO_DE_CONSUMOS_CAMBIADO' and entidad_id = $1",
+      [estadia],
+    );
+
+  it("C3: pasar a «no» dos veces: la segunda devuelve yaEstaba y no escribe ni audita", async () => {
+    const estadia = await estadiaEnCasa();
+    const venta = valorDe(await vender(pedido(estadia)));
+    const no = () => h.casos.noPermitirConsumos(e.operador, { estadiaId: estadia });
+    expect(valorDe(await no())).toEqual({ permiteConsumos: false, yaEstaba: false });
+    expect(valorDe(await no())).toEqual({ permiteConsumos: false, yaEstaba: true });
+    expect(await contarCambios(estadia)).toBe(1);
+    // Lo ya cargado no se toca, y se puede anular.
+    expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
+    expect(error(await vender(pedido(estadia)))).toBe("ESTADIA_SIN_CONSUMOS");
+    valorDe(await anular(venta));
+  });
+
+  it("C4: volver a «sí» pide su permiso, y repetido devuelve yaEstaba", async () => {
+    const estadia = await estadiaEnCasa();
+    valorDe(await h.casos.noPermitirConsumos(e.operador, { estadiaId: estadia }));
+    const si = (contexto: ContextoOperativo) =>
+      h.casos.volverAPermitirConsumos(contexto, { estadiaId: estadia });
+    expect(error(await si(e.operador))).toBe("SIN_PERMISO");
+    expect(valorDe(await si(e.gerente))).toEqual({ permiteConsumos: true, yaEstaba: false });
+    expect(valorDe(await si(e.administrador))).toEqual({ permiteConsumos: true, yaEstaba: true });
+    expect(await contarCambios(estadia)).toBe(2);
+    valorDe(await vender(pedido(estadia)));
+  });
+
+  it("pasar a «no» mientras se confirma un consumo: pasa una sola cosa primero", async () => {
+    for (let vuelta = 0; vuelta < 3; vuelta += 1) {
+      const estadia = await estadiaEnCasa();
+      const [venta, cambio] = await Promise.all([
+        vender(pedido(estadia)),
+        h.casos.noPermitirConsumos(e.gerente, { estadiaId: estadia }),
+      ]);
+      valorDe(cambio);
+      if (venta.ok) expect(await h.cuentaDe(estadia)).toMatchObject({ cargos: 1 });
+      else {
+        expect(venta.error).toBe("ESTADIA_SIN_CONSUMOS");
+        expect(await h.cuentaDe(estadia)).toEqual(nada);
+      }
+    }
+  });
+
+  it("alojamiento a cargo de una agencia o de otra persona: no se carga", async () => {
+    const deAgencia = await estadiaEnCasa({ conFicha: false });
+    const agencia = randomUUID();
+    await m.dueno.query(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
+       values ($1, $2, gen_random_uuid(), 'JURIDICA', $3, $4)`,
+      [agencia, e.empresa, `Agencia ${agencia}`, e.gerente.personaId],
+    );
+    await m.dueno.query("update estadia set parte_id = $2 where id = $1", [deAgencia, agencia]);
+    const deOtroResponsable = await estadiaEnCasa();
+    valorDe(
+      await h.casos.abrirCuentaDeLaEstadia(e.gerente, {
+        id: randomUUID(),
+        estadiaId: deOtroResponsable,
+        responsableParteId: agencia,
+      }),
+    );
+    for (const estadia of [deAgencia, deOtroResponsable]) {
+      expect(error(await vender(pedido(estadia)))).toBe("ESTADIA_SIN_CONSUMOS");
+      expect(await ticketsDe(estadia)).toBe(0);
+      expect(await h.cuentaDe(estadia)).toMatchObject({ cargos: 0 });
+    }
+  });
+
+  it("anular y registrar la salida a la vez: pasa una sola cosa primero", async () => {
+    for (let vuelta = 0; vuelta < 3; vuelta += 1) {
+      const estadia = await estadiaEnCasa();
+      const venta = valorDe(await vender(pedido(estadia)));
+      const [anulacion, salida] = await Promise.all([anular(venta), salir(estadia)]);
+      valorDe(salida);
+      const [t] = await m.filas("select estado from ticket where id = $1", [venta.ticketId]);
+      if (anulacion.ok) {
+        expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 2, saldo: "0.00" });
+        expect(t).toEqual({ estado: "ANULADO" });
+      } else {
+        expect(anulacion.error).toBe("ESTADIA_NO_EN_CASA");
+        expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
+        expect(t).toEqual({ estado: "EMITIDO" });
+      }
+    }
+  });
+
+  it("consumo y cambio de habitación a la vez: el consumo entra y sigue a la estadía", async () => {
+    const estadia = await estadiaEnCasa();
+    const nueva = await h.habitacion(e.gerente, e.sucursal);
+    const [fila] = await m.filas<{ version: number; entrada: string; salida: string }>(
+      "select version, entrada::text, salida::text from estadia where id = $1",
+      [estadia],
+    );
+    if (fila === undefined) throw new Error("sin estadía");
+    const [venta, cambio] = await Promise.all([
+      vender(pedido(estadia)),
+      h.casos.reprogramarEstadia(e.gerente, {
+        estadiaId: estadia,
+        versionEsperada: fila.version,
+        habitacionId: nueva,
+        entrada: fila.entrada,
+        salida: fila.salida,
+      }),
+    ]);
+    valorDe(venta);
+    valorDe(cambio);
+    expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
+  });
+
   it("la reversión de la 0254 frena (55000) con consumos cargados y no borra nada", async () => {
     const estadia = await estadiaEnCasa();
     valorDe(await vender(pedido(estadia)));
@@ -290,39 +456,7 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
 
   it("C2: cerrar dos veces la mesa a la habitación deja un ticket, un cargo y la mesa libre", async () => {
     const estadia = await estadiaEnCasa();
-    const n = ++proximaMesa;
-    const mesaId = nuevoId();
-    valorDe(
-      await m.salon.crearMesa(e.gerente, {
-        mesaId,
-        sucursalId: e.sucursal,
-        numero: n,
-        forma: "CUADRADA",
-        tamano: "CHICA",
-        sillas: 4,
-        columna: 1,
-        fila: 1,
-      }),
-    );
-    const cuentaId = valorDe(
-      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
-    ).cuentaId;
-    valorDe(
-      await m.salon.agregarAlPedido(e.gerente, {
-        cuentaId,
-        lineaId: nuevoId(),
-        productoId: e.producto,
-        opcionIds: [],
-        cantidad: "1",
-      }),
-    );
-    valorDe(
-      await m.salon.enviarACocina(e.gerente, {
-        envioId: nuevoId(),
-        cuentaId,
-        claveIdempotencia: nuevaClave(),
-      }),
-    );
+    const { cuentaId, mesaId } = await mesaConPlato();
     const cierre = {
       cuentaId,
       ejemplarId: nuevoId(),
@@ -342,5 +476,95 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
       mesaId,
     });
     expect(valorDe(siguiente).cuentaId).not.toBe(cuentaId);
+  });
+  it("cuenta dividida: cada una cierra con su ticket y puede ir a otra habitación", async () => {
+    const [a, b] = [await estadiaEnCasa(), await estadiaEnCasa()];
+    const { cuentaId, lineaId } = await mesaConPlato();
+    const dividida = valorDe(
+      await m.salon.dividirCuenta(e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId,
+        partes: 2,
+        asignaciones: [{ lineaId, forma: "COMPARTIDO", partes: [1, 2] }],
+        sucursalDeTrabajo: e.sucursal,
+      }),
+    );
+    const hijas = dividida.cuentas as ReadonlyArray<{ cuentaId: string }>;
+    for (const [i, estadia] of [a, b].entries()) {
+      valorDe(
+        await m.salon.cerrarMesaALaHabitacion(e.gerente, {
+          cuentaId: (hijas[i] as { cuentaId: string }).cuentaId,
+          ejemplarId: nuevoId(),
+          estadiaId: estadia,
+          totalEsperado: monto("500.00"),
+          sucursalDeTrabajo: e.sucursal,
+        }),
+      );
+    }
+    for (const estadia of [a, b]) {
+      expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "500.00" });
+      expect(await ticketsDe(estadia)).toBe(1);
+    }
+  });
+});
+
+describe.skipIf(base === null)("consumos a la habitación: factura aparte", () => {
+  let m: MundoDeVentas;
+  let fiscal: ReturnType<typeof crearFiscalDePrueba>;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    m = await montarVentas(base, {
+      facturacion: true,
+      cuentaCorriente: true,
+      habitaciones: true,
+      conexiones: 12,
+    });
+    fiscal = crearFiscalDePrueba(m);
+  });
+  afterAll(async () => {
+    if (base === null) return;
+    await fiscal.cerrar();
+    await m.cerrar();
+  });
+
+  it("mientras está cargado no se factura por separado, ni con facturar antes de cobrar encendido", async () => {
+    const e = await escenarioFacturable(m);
+    const [empresa] = await m.filas<{ tenant_id: string }>(
+      "select tenant_id from empresa where id = $1",
+      [e.empresa],
+    );
+    await ajustarPerilla(m.dueno, String(empresa?.tenant_id), "facturar_antes_de_cobrar", "1", {
+      empresa: e.empresa,
+    });
+    fiscal.adelantar();
+    const h = ayudantesDeHabitaciones(m);
+    const estadia = await h.estadia(e.gerente, e.sucursal);
+    const venta = valorDe(
+      await m.casos.venderALaHabitacion(e.gerente, {
+        cuentaId: nuevoId(),
+        ejemplarId: nuevoId(),
+        sucursalId: e.sucursal,
+        lineas: [{ lineaId: nuevoId(), productoId: e.producto, opcionIds: [], cantidad: "1" }],
+        totalEsperado: monto("1000.00"),
+        estadiaId: estadia,
+      }),
+    );
+    const factura = await m.casos.emitirComprobanteDeTicket(
+      { ...e.gerente, ahora: fiscal.reloj.ahora() },
+      {
+        ticketId: venta.ticketId,
+        receptor: receptorConsumidorFinal(),
+        condicionDeVenta: ["CONTADO"],
+        puntoDeVentaId: e.pv,
+        clave: nuevaClaveDeFactura(),
+      },
+    );
+    expect(error(factura)).toBe("TICKET_NO_FACTURABLE");
+    expect(
+      await m.contar("select count(*) as n from documento_de_ticket where ticket_id = $1", [
+        venta.ticketId,
+      ]),
+    ).toBe(0);
   });
 });

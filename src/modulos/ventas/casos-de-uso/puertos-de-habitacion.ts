@@ -11,8 +11,8 @@ export type ErrorDelCargoALaHabitacion =
   | "ESTADIA_NO_ENCONTRADA"
   /** La estadía no tiene el huésped en la casa (todavía no entró o ya registró la salida). */
   | "ESTADIA_NO_EN_CASA"
+  /** Apagado, o la cuenta no puede ser del huésped (sin ficha, agencia o empresa): el texto es el mismo. */
   | "ESTADIA_SIN_CONSUMOS"
-  | "HUESPED_SIN_FICHA"
   | "CARGO_A_HABITACION_RECHAZADO";
 
 export interface CuentaDeEstadiaDeVentas<Tx> {

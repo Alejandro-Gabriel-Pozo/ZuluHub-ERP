@@ -26,6 +26,7 @@ BEGIN
       RAISE EXCEPTION 'hay consumos a la habitación o estadías que no los permiten (% filas): no se revierte sin decisión del dueño', v_filas USING ERRCODE = '55000';
     END IF;
 
+    DROP TRIGGER IF EXISTS documento_zz_no_de_habitacion ON public.documento_de_ticket;
     DROP TRIGGER IF EXISTS consumo_ticket_coherente ON public.ticket;
     DROP TRIGGER IF EXISTS consumo_cargo_coherente ON public.cargo_de_folio;
     DROP TRIGGER IF EXISTS cargo_de_consumo_alta ON public.cargo_de_folio;
@@ -51,6 +52,7 @@ BEGIN
     ALTER TABLE public.estadia DROP COLUMN permite_consumos;
   END IF;
 
+  DROP FUNCTION IF EXISTS public.documento_de_habitacion_rechazar();
   DROP FUNCTION IF EXISTS public.consumo_verificar_ticket();
   DROP FUNCTION IF EXISTS public.cargo_de_consumo_validar_alta();
   DROP FUNCTION IF EXISTS public.cobranza_de_habitacion_rechazar();

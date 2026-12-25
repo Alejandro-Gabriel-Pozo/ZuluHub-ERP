@@ -16,15 +16,14 @@ import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 /** Las piezas de la transacción de Reservas que usan los consumos. */
 export type TxDeConsumo = Pick<
   TxDeReservas,
-  "estadias" | "cuentasDeEstadia" | "auditoria" | "autorizacion"
+  "estadias" | "cuentasDeEstadia" | "partes" | "auditoria" | "autorizacion"
 >;
 
 export type ErrorDelConsumo =
   | "ESTADIA_NO_ENCONTRADA"
   | "ESTADIA_NO_EN_CASA"
+  /** Apagado por recepción, o la cuenta no puede ser del huésped (sin ficha, agencia o empresa, alta rápida u otro responsable): mismo motivo (dueño, 25/12/2026). */
   | "ESTADIA_SIN_CONSUMOS"
-  /** La cuenta necesita un responsable identificado: el huésped no tiene ficha. */
-  | "HUESPED_SIN_FICHA"
   | "CUENTA_CERRADA"
   | "CARGO_A_HABITACION_RECHAZADO";
 
@@ -45,11 +44,17 @@ export async function prepararConsumoEnTx(
   if (estadia.estado !== "EN_CASA") return err("ESTADIA_NO_EN_CASA");
   const permite = await tx.cuentasDeEstadia.permiteConsumos(contexto.empresaId, estadia.id);
   if (permite !== true) return err("ESTADIA_SIN_CONSUMOS");
+  // Solo a la cuenta del huésped. Una persona que paga por otra y figura como cliente de la estadía se toma como huésped (SUPUESTO).
+  const huesped =
+    estadia.parteId === null ? null : await tx.partes.obtener(contexto.empresaId, estadia.parteId);
+  if (huesped === null || huesped.naturaleza !== "HUMANA" || huesped.esAtajo) {
+    return err("ESTADIA_SIN_CONSUMOS");
+  }
   if (cuenta !== null) {
+    if (cuenta.responsableParteId !== huesped.id) return err("ESTADIA_SIN_CONSUMOS");
     return cuenta.estado === "ABIERTO" ? ok({ cuentaId: cuenta.id }) : err("CUENTA_CERRADA");
   }
-  if (estadia.parteId === null) return err("HUESPED_SIN_FICHA");
-  const abierta = await abrirEnTx(completo, contexto, persona, estadia, estadia.parteId);
+  const abierta = await abrirEnTx(completo, contexto, persona, estadia, huesped.id);
   return abierta.ok ? ok({ cuentaId: abierta.valor.id }) : err("CARGO_A_HABITACION_RECHAZADO");
 }
 

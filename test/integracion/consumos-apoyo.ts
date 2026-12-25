@@ -37,12 +37,7 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
     return id;
   };
 
-  /** Una estadía que empieza hoy. Por omisión, con ficha del huésped y con el huésped adentro. */
-  const estadia = async (
-    contexto: ContextoOperativo,
-    sucursal: string,
-    opciones: Readonly<{ conFicha?: boolean; entrar?: boolean }> = {},
-  ): Promise<string> => {
+  const habitacion = async (contexto: ContextoOperativo, sucursal: string): Promise<string> => {
     const tipo = valorDe(
       await casos.crearTipoDeHabitacion(contexto, {
         id: randomUUID(),
@@ -52,7 +47,7 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
         capacidad: DOBLE,
       }),
     ).tipo.id;
-    const habitacionId = valorDe(
+    return valorDe(
       await casos.crearHabitacion(contexto, {
         id: randomUUID(),
         sucursalId: sucursal,
@@ -60,6 +55,15 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
         tipoId: tipo,
       }),
     ).habitacion.id;
+  };
+
+  /** Una estadía que empieza hoy. Por omisión, con ficha del huésped y con el huésped adentro. */
+  const estadia = async (
+    contexto: ContextoOperativo,
+    sucursal: string,
+    opciones: Readonly<{ conFicha?: boolean; entrar?: boolean }> = {},
+  ): Promise<string> => {
+    const habitacionId = await habitacion(contexto, sucursal);
     const e = valorDe(
       await casos.crearEstadia(contexto, {
         id: randomUUID(),
@@ -100,5 +104,5 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
       saldo: r.saldo,
     }))[0];
 
-  return { casos, estadia, cuentaDe: (id: string) => cuentaDe(m.dueno, id) };
+  return { casos, estadia, habitacion, cuentaDe: (id: string) => cuentaDe(m.dueno, id) };
 }

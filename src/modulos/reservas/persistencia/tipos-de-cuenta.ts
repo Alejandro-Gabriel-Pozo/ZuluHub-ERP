@@ -97,6 +97,8 @@ export interface RepositorioDeCuenta {
   ): Promise<(Cargo & Readonly<{ cuentaId: string }>) | null>;
   /** Si la estadía permite cargar consumos a la habitación; `null` si no existe en la empresa. */
   permiteConsumos(empresa: EmpresaId, estadiaId: string): Promise<boolean | null>;
+  /** Cambia si la estadía permite consumos; la estadía ya está tomada por quien llama. */
+  fijarPermisoDeConsumos(empresa: EmpresaId, estadiaId: string, permite: boolean): Promise<void>;
   /** Todos los cargos de la cuenta, con sus inversos: primero las noches, después los consumos, por momento. */
   cargos(empresa: EmpresaId, cuentaId: string): Promise<readonly Cargo[]>;
   /** La suma de los cargos (texto decimal, la hace la base). */

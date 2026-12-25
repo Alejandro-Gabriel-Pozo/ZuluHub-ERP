@@ -205,6 +205,14 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
         .executeTakeFirst();
       return f?.permite_consumos ?? null;
     },
+    async fijarPermisoDeConsumos(empresa, estadiaId, permite) {
+      await db
+        .updateTable("estadia")
+        .set({ permite_consumos: permite })
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", estadiaId)
+        .execute();
+    },
     async cargos(empresa, cuentaId) {
       const filas = await cargosDe(empresa)
         .where("c.folio_id", "=", cuentaId)
