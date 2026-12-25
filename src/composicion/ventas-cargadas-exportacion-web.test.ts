@@ -107,7 +107,7 @@ describe("la exportación de los comprobantes cargados por la composición web",
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.dato.nombre).toBe("comprobantes-de-venta-cargados_2026-12-01_2026-12-31.csv");
-    const texto = new TextDecoder().decode(r.dato.contenido).replace(/^/, "");
+    const texto = new TextDecoder().decode(r.dato.contenido); // el decodificador ya saca la marca de orden
     const lineas = texto.split("\r\n");
     expect(lineas[0]).toBe(encabezadosDeLaExportacionDeComprobantes().join(","));
     expect(lineas[1]).toContain(",1210.00,");

@@ -674,6 +674,14 @@ function reemplazarUnico(texto: string, de: string | RegExp, a: string): string 
   return texto.replace(de, () => a);
 }
 
+/** Como `reemplazarUnico`, para un texto que se toma al pie de la letra: ningún paso lo interpreta como patrón (CodeQL: los puntos de un nombre de servidor no son comodines). */
+function reemplazarLiteralUnico(texto: string, de: string, a: string): string {
+  const inicio = texto.indexOf(de);
+  if (inicio < 0 || texto.indexOf(de, inicio + 1) >= 0)
+    throw new Error(`el caso esperaba hallar «${de}» exactamente una vez`);
+  return texto.slice(0, inicio) + a + texto.slice(inicio + de.length);
+}
+
 /** Aplica `cambio` solo al bloque del job `id` (desde su cabecera hasta la del job que sigue). */
 function enJob(texto: string, id: string, cambio: (bloque: string) => string): string {
   const cabecera = `\n  ${id}:\n`;
@@ -1036,7 +1044,7 @@ const CASOS: Caso[] = [
     nombre: "«pruebas» cambia de Postgres (la versión de Neon es la 18)",
     alterar: (t) =>
       enJob(t, "pruebas", (b) =>
-        reemplazarUnico(b, `image: ${IMAGEN_DE_POSTGRES}`, "image: postgres:17"),
+        reemplazarLiteralUnico(b, `image: ${IMAGEN_DE_POSTGRES}`, "image: postgres:17"),
       ),
     esperado: ["pruebas", "Postgres 18"],
   },
