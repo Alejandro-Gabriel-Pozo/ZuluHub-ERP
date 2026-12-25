@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  avisaAlSalir,
+  restaurarConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../../pruebas/ayudas";
 import { renglonesDeLaCompra } from "../reemplazo/modelo-de-reemplazo";
 import { FormularioDeCargarLaFactura } from "./FormularioDeCargarLaFactura.cliente";
 import { textosDeFacturaDeLaCompra } from "./textos-de-factura-de-la-compra";
@@ -48,7 +53,11 @@ function servidorFalso(avisos = { masCantidad: false, otroPrecio: false }) {
   };
 }
 
-const formulario = (servidor: ReturnType<typeof servidorFalso>, pideCuit = false) => (
+const formularioQueSale = (
+  servidor: ReturnType<typeof servidorFalso>,
+  irA: () => void,
+  pideCuit = false,
+) => (
   <FormularioDeCargarLaFactura
     textos={textos}
     hoy="2026-12-22"
@@ -67,9 +76,12 @@ const formulario = (servidor: ReturnType<typeof servidorFalso>, pideCuit = false
     avisar={servidor.avisar}
     enviar={servidor.enviar}
     esperaDeLaLecturaMs={10}
-    irA={() => undefined}
+    irA={irA}
   />
 );
+
+const formulario = (servidor: ReturnType<typeof servidorFalso>, pideCuit = false) =>
+  formularioQueSale(servidor, () => undefined, pideCuit);
 
 describe("FormularioDeCargarLaFactura", () => {
   it("precarga la cantidad recibida, deja el precio vacío y el botón apagado hasta completar; un doble toque es UNA petición con la compra y la clave", async () => {
@@ -139,5 +151,29 @@ describe("FormularioDeCargarLaFactura", () => {
     await userEvent.fill(page.getByLabelText("Total según la factura"), "6000");
     await expect.element(page.getByRole("button", { name: "Cargar factura" })).toBeEnabled();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+});
+
+describe("cargar la factura sin guardar", () => {
+  it("lo precargado no avisa; con algo escrito avisa; borrado, no; guardada se apaga antes de salir", async () => {
+    const servidor = servidorFalso();
+    const avisabaAlSalir: boolean[] = [];
+    await render(formularioQueSale(servidor, () => avisabaAlSalir.push(avisaAlSalir())));
+    expect(avisaAlSalir()).toBe(false);
+    await userEvent.fill(page.getByLabelText("Precio neto"), "1");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(page.getByLabelText("Precio neto"), "");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+    await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_C");
+    await userEvent.fill(page.getByLabelText("Punto de venta"), "1");
+    await userEvent.fill(page.getByLabelText("Número"), "12");
+    await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-12-20");
+    await userEvent.fill(page.getByLabelText("Precio neto"), "1");
+    await userEvent.fill(page.getByLabelText("Total según la factura"), "2000");
+    const boton = page.getByRole("button", { name: "Cargar factura", exact: true });
+    await expect.element(boton).toBeEnabled();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton);
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
   });
 });

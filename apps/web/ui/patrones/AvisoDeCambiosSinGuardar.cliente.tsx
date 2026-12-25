@@ -10,12 +10,26 @@ import { Superposicion } from "./Superposicion";
 /** La persona ya eligió salir: el aviso del navegador no le pregunta de nuevo. Una sola marca para todos los formularios de la pantalla (con dos cajas con datos, preguntaba dos veces). */
 const saliendo = { current: false };
 
-/** ¿Lo que se ve difiere de cómo estaba el formulario? Sin reglas por campo: se comparan todos los valores. */
+/** La forma comparable de lo escrito: sin las claves que no dicen nada (`""`, sin definir u objetos que quedaron vacíos) y con las claves en orden. Las listas conservan el suyo. */
+function comparable(valor: unknown): unknown {
+  if (Array.isArray(valor)) return valor.map(comparable);
+  if (typeof valor !== "object" || valor === null) return valor === "" ? undefined : valor;
+  const escritas = Object.entries(valor)
+    .map(([clave, v]) => [clave, comparable(v)] as const)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : 1));
+  return escritas.length === 0 ? undefined : Object.fromEntries(escritas);
+}
+
+/**
+ * ¿Lo que se ve difiere de cómo estaba el formulario? Sin reglas por campo: se compara todo, en profundidad (renglones incluidos: agregar, quitar o reordenar es un cambio; deshacerlo, no). Un texto se
+ * compara tal cual está: «10.50» y «10.5» son distintos.
+ */
 export function hayCambios<V extends Readonly<Record<string, unknown>>>(
   valores: V,
   inicial: V,
 ): boolean {
-  return Object.keys({ ...inicial, ...valores }).some((clave) => valores[clave] !== inicial[clave]);
+  return JSON.stringify(comparable(valores)) !== JSON.stringify(comparable(inicial));
 }
 
 /** La dirección a la que llevaría este toque si descarga la pantalla; `null` si no sale de ella (otra pestaña, descarga, `mailto:`, ancla). */

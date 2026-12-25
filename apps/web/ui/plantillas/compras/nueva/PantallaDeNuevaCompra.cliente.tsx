@@ -7,6 +7,7 @@ import { Campo } from "../../../componentes/Campo";
 import { Selector } from "../../../componentes/Selector";
 import { rutaDeLaCompra, rutaDeLaRecepcion } from "../rutas-de-compras";
 import { AltaDeProductoEnLaCompra } from "./AltaDeProductoEnLaCompra.cliente";
+import { AvisoDeCompraSinGuardar } from "./AvisoDeCompraSinGuardar.cliente";
 import { AvisoDeEnvioIncierto } from "./AvisoDeEnvioIncierto.cliente";
 import { BloqueDeFactura } from "./BloqueDeFactura.cliente";
 import { DondeSeCorrige } from "./DondeSeCorrige";
@@ -187,8 +188,10 @@ export function PantallaDeNuevaCompra({
     editado();
   };
 
+  const escrito = { proveedor, renglones, remito, depositoId, factura };
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCompraSinGuardar hecho={hecho} escrito={escrito} contraOrden={contraOrden} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
           dato="proveedor-de-compra"
