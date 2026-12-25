@@ -867,7 +867,8 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 ## A-75. Informe de anulaciones: permiso, textos y totales separados
 
 - Fecha: 25/12/2026
-- Cita (sobre los totales): «De acuerdo: tickets en la etapa 1 y sin la leyenda. Los totales de «Ticket», «Cuenta» y «Producto» van separados, para no contar dos veces la misma venta.»
-- La aprobación del informe, de su permiso y de sus textos: sin cita textual (DEC-IDE-015).
+- Cita (25/12, 17:16; totales): «De acuerdo: tickets en la etapa 1 y sin la leyenda. Los totales de «Ticket», «Cuenta» y «Producto» van separados, para no contar dos veces la misma venta.»
+- Cita (25/12, 14:22; permiso, textos y detalle): «Sí a los quince y al de roles, y sumá lo que falta para entender cada caso en el Detalle: «Mesa o ticket»; «Autorizó», cuando hubo autorización; «Cuenta ya mostrada»: sí o no; «Qué pasó con el producto»: volvió al stock, o se perdió o se consumió; «Sin ticket nuevo», para los anulados por corrección que no se volvieron a cobrar; filtro «Sucursal», solo con las que la persona puede ver. En el total por persona, aclarar: «Muestra quién registró la anulación. No indica por sí solo un error.»»
+- Cita (25/12, 14:31; tickets): «Sí, con una condición: mientras falten los tickets, el informe lo dice arriba… «Este informe todavía no incluye tickets anulados después de cobrar.» Si los tickets anulados ya se pueden listar sin migración… sumalos a la primera etapa y dejá solo «Sin ticket nuevo» para la etapa 4.»
 - Anotaciones del orquestador (no son palabras del dueño): DEC-IDE-016.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
