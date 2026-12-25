@@ -1,3 +1,4 @@
+import { TEXTOS_DE_ANULAR_DE_LA_MESA } from "./textos-de-anular-de-la-mesa";
 import { TEXTOS_DE_COBRAR_DE_LA_MESA } from "./textos-de-cobrar-de-la-mesa";
 import { TEXTOS_DE_VOLVER_DE_LA_MESA } from "./textos-de-volver-de-la-mesa";
 import type { FichaDePantalla } from "./ficha-de-mesas";
@@ -330,35 +331,7 @@ export const FICHA_DE_LA_MESA = {
     },
     "comandas.texto.anulacion_anular": { usos: [USO_DE_LA_PANTALLA], fuente: COMANDA_APROBADA },
     "comandas.texto.anulacion_motivo": { usos: [USO_DE_LA_PANTALLA], fuente: COMANDA_APROBADA },
-    "comandas.texto.anulacion_que_paso": {
-      usos: [USO_DE_LA_PANTALLA],
-      fuente: {
-        decidio: "el dueño, 25/12/2026 (plan B; DEC-VEN-142)",
-        donde: "arquitectura/propuestas/plan-b-anulaciones/plan.md",
-      },
-    },
-    "comandas.texto.anulacion_volvio": {
-      usos: [USO_DE_LA_PANTALLA],
-      fuente: {
-        decidio: "el dueño, 25/12/2026 (plan B; DEC-VEN-142)",
-        donde: "arquitectura/propuestas/plan-b-anulaciones/plan.md",
-      },
-    },
-    "comandas.texto.anulacion_se_perdio": {
-      usos: [USO_DE_LA_PANTALLA],
-      fuente: {
-        decidio: "el dueño, 25/12/2026 (plan B; DEC-VEN-142)",
-        donde: "arquitectura/propuestas/plan-b-anulaciones/plan.md",
-      },
-    },
-    "ventas.venta.cantidad": {
-      usos: ["cantidad que se anula (hoja de anular un ítem enviado)"],
-      fuente: {
-        decidio: "el dueño, 09/11/2026 (aprobó la maqueta de la venta rápida; D115)",
-        donde:
-          "Pedernal-docs 10-ux-ui, maqueta venta-rapida-v4.html (hoja de producto, campo de cantidad)",
-      },
-    },
+    ...TEXTOS_DE_ANULAR_DE_LA_MESA,
     "comandas.texto.imprimir_se_imprime_una_copia_con_la_hora_del_envio_origina": {
       usos: ["hoja que confirma una copia del papel"],
       fuente: COPIA_APROBADA,

@@ -11,16 +11,22 @@ import {
   type StockParaPerdidas,
   type TxDeVentas,
 } from "../../ventas/publico";
+import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import type { DestinoDeLoAnulado } from "../persistencia/repositorio-de-anulaciones";
 import {
   anularItemEnviadoEnTx,
   type EntradaDeAnularItemEnviado,
   type SalidaDeAnularItemEnviado,
 } from "./anulaciones";
-import type { TxDeComandas } from "./contrato";
+import { prepararComando, traducir } from "./comun";
+import type { DependenciasDeComandas, TxDeComandas } from "./contrato";
+import { DECLARACIONES } from "./declaraciones";
 import type { ErrorDeComandas } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeComandas>;
+
+/** Hasta cuántos conflictos de serialización se repite una anulación (el repetido es seguro: ids derivados). */
+const REINTENTOS_AL_ANULAR = 10;
 
 export type EntradaDeAnularConRegistro = EntradaDeAnularItemEnviado &
   Readonly<{
@@ -94,4 +100,34 @@ export async function anularYRegistrarEnTx(
     anuladaEn: contexto.ahora,
   });
   return ok(anulada.valor);
+}
+
+async function anularItem(
+  tx: TxDeComandas,
+  dependencias: DependenciasDeComandas,
+  contexto: ContextoOperativo,
+  entrada: EntradaDeAnularConRegistro,
+): Promise<R<SalidaDeAnularItemEnviado>> {
+  // El guard exige lo que la declaración del caso dice (`accionesDeCaso`), ni más ni menos.
+  const persona = await prepararComando(
+    tx,
+    contexto,
+    dependencias.reglas,
+    accionesDeCaso(DECLARACIONES.anularItemEnviado),
+  );
+  if (!persona.ok) return persona;
+  return anularYRegistrarEnTx(tx, contexto, persona.valor, dependencias.stock, entrada);
+}
+
+export function armarAnularItemEnviado(dependencias: DependenciasDeComandas) {
+  return async function anularItemEnviado(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeAnularConRegistro,
+  ): Promise<R<SalidaDeAnularItemEnviado>> {
+    const resultado = await dependencias.transacciones.ejecutar(
+      { contexto, reintentos: REINTENTOS_AL_ANULAR },
+      (tx) => anularItem(tx, dependencias, contexto, entrada),
+    );
+    return traducir(resultado);
+  };
 }
