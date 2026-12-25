@@ -109,7 +109,8 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     propositos: [
       {
         para: "Ticket pendiente del cliente que se va a cobrar, elegido por quien cobra (se propone el más viejo que se pueda cobrar ahí), en la pantalla «Cobrar un ticket a cuenta».",
-        fuente: "arquitectura/decisiones/registro/DEC-VEN-143.json",
+        fuente:
+          "Pedernal-docs/11-especificaciones/briefs/cuenta-corriente/PR-CC-1-ficha-del-cliente-y-clases-a-cobrar.md (hoja «Cobrar un ticket a cuenta»); el selector lo decidió el dueño el 25/12/2026: arquitectura/decisiones/registro/DEC-VEN-143.json",
       },
     ],
     consumidores: [COBRAR_A_CUENTA],
