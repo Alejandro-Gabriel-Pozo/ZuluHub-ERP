@@ -9,10 +9,7 @@ import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
  * anular, pagar o rebajar con una nota. Entonces no sale: tampoco por las otras facturas (el total ya no vale), y nunca se recalcula ni se manda otro importe (el pedido se anula y se vuelve a pedir).
  */
 
-type CausaDeDescarte = Extract<
-  CausaDelEnvio,
-  "FACTURA_ANULADA" | "DEUDA_CAMBIADA" | "CBU_CON_PROBLEMA"
->;
+type CausaDeDescarte = Extract<CausaDelEnvio, "FACTURA_ANULADA" | "DEUDA_CAMBIADA">;
 
 export type NotaDeDescarte = `OMITIDO: ${CausaDeDescarte}`;
 
@@ -68,7 +65,7 @@ export async function descartarSiYaNoCorresponde(
   contexto: ContextoOperativo,
   libro: LibroDelEnvioDelPedido,
   pedido: Readonly<{ id: string; proveedorId: string; registradoEn: Date }>,
-  envio: Readonly<{ numeroDeEnvio: number; cuentaId: string | null }>,
+  envio: Readonly<{ numeroDeEnvio: number }>,
 ): Promise<Resultado<NotaDeDescarte | null, "SIN_DEUDA_LEGIBLE">> {
   const { empresaId } = contexto;
   const abiertos = await libro.cargosAbiertosDelProveedor(tx, contexto, {
@@ -101,11 +98,6 @@ export async function descartarSiYaNoCorresponde(
     ) {
       causa = "DEUDA_CAMBIADA";
     }
-  }
-  // 0281: la cuenta que iba a salir se marcó con problema entre que se pidió y que se manda.
-  if (causa === null && envio.cuentaId !== null) {
-    const cuenta = await tx.cuentasBancarias.porId(empresaId, envio.cuentaId);
-    if (cuenta !== null && cuenta.problema !== null) causa = "CBU_CON_PROBLEMA";
   }
   if (causa === null) return ok(null);
   const envios = await tx.pedidosDePago.enviosDe(empresaId, pedido.id);

@@ -439,6 +439,8 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       "destinatario",
       "nota",
       "numero",
+      "numeroDeEnvio",
+      "paraResolver",
       "pedidoId",
       "proveedorId",
       "proveedorNombre",

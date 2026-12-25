@@ -19,6 +19,7 @@ import {
   type DatosDelMensaje,
   type FacturaDelMensaje,
 } from "../dominio/mensaje-del-pedido";
+import { puedeSalirEnElMail } from "../dominio/cuenta-bancaria";
 import { MOTIVOS_DEL_ENVIO } from "../dominio/motivos-del-envio";
 import { REGLA_VIGENTE, type ReglaDeReparto } from "../dominio/reparto-del-gasto";
 import { repartoDelPedido, type FacturaDelPedido } from "../dominio/reparto-del-pedido";
@@ -166,17 +167,9 @@ export function crearManejadorDeEnviarPedidoDePago(
                 (r) => r.numeroDeEnvio === numeroDeEnvio,
               ) ?? null);
         if (numeroDeEnvio > 1 && reenvio === null) return err("INCOMPLETO");
-        // La cuenta que sale: en un reenvío, LA MISMA que salió la primera vez (mismo contenido); si no, la vigente.
-        const cuentaDeAntes =
-          numeroDeEnvio === 1
-            ? null
-            : await tx.pedidosDePago.cuentaDelEnvio(empresaId, pedido.id, numeroDeEnvio - 1);
-        const cuenta =
-          numeroDeEnvio === 1
-            ? await tx.cuentasBancarias.vigente(empresaId, pedido.proveedorId)
-            : cuentaDeAntes === null
-              ? null
-              : await tx.cuentasBancarias.porId(empresaId, cuentaDeAntes);
+        // El número sale solo si la cuenta VIGENTE está confirmada y sin problema. Se lee entera de una versión (no cambian): nunca un mail con datos mezclados.
+        const vigente = await tx.cuentasBancarias.vigente(empresaId, pedido.proveedorId);
+        const cuenta = vigente !== null && puedeSalirEnElMail(vigente) ? vigente : null;
 
         const lineas = await tx.pedidosDePago.lineasDe(empresaId, pedido.id);
         const descarte = await descartarSiYaNoCorresponde(
@@ -184,7 +177,7 @@ export function crearManejadorDeEnviarPedidoDePago(
           contexto,
           d.libroDeProveedores,
           pedido,
-          { numeroDeEnvio, cuentaId: cuenta?.id ?? null },
+          { numeroDeEnvio },
         );
         if (!descarte.ok) return descarte;
         if (descarte.valor !== null) return ok({ tipo: "OMITIDO", nota: descarte.valor });
@@ -281,7 +274,6 @@ export function crearManejadorDeEnviarPedidoDePago(
                   banco: cuenta.banco,
                   cbu: cuenta.cbu,
                   alias: cuenta.alias,
-                  confirmada: cuenta.confirmacion !== null,
                 },
         });
         return ok({
@@ -345,11 +337,23 @@ export function crearManejadorDeEnviarPedidoDePago(
           proveedorId: listo.proveedorId,
           registradoEn: listo.registradoEn,
         },
-        { numeroDeEnvio, cuentaId: listo.cuentaId },
+        { numeroDeEnvio },
       );
     });
     if (!ultimaMirada.ok) return falloReintentable("no se pudo revisar las facturas del pedido");
     if (ultimaMirada.valor !== null) return { tipo: "HECHO", nota: ultimaMirada.valor };
+    // Justo antes de enviar: si la cuenta que iba dejó de ser la vigente y confirmada (la cambiaron o la marcaron mientras se armaba), no sale así; el reintento arma el mail de nuevo.
+    if (listo.cuentaId !== null && !(await sigueValiendo(d, contexto, listo))) {
+      const ultimo = trabajo.intentos >= d.maximoDeIntentos;
+      await registrar(d, contexto, empresaId, listo.pedidoId, {
+        numeroDeEnvio,
+        resultado: ultimo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
+        motivo: MOTIVOS_DEL_ENVIO.SE_REINTENTA,
+      });
+      return ultimo
+        ? falloDefinitivo("la cuenta del proveedor cambió mientras se enviaba")
+        : falloReintentable("la cuenta del proveedor cambió mientras se enviaba");
+    }
     const envio = await d.correo.enviar(
       {
         para: listo.para,
@@ -388,6 +392,19 @@ export function crearManejadorDeEnviarPedidoDePago(
       ? { tipo: "HECHO" }
       : falloReintentable("el correo salió pero no se pudo dejar constancia");
   };
+}
+
+/** ¿La cuenta con la que se armó el mail sigue siendo la vigente y puede salir? Sin poder leerlo, no (falla cerrado). */
+async function sigueValiendo(
+  d: DependenciasDelEnvioDelPedido,
+  contexto: ContextoOperativo,
+  listo: Readonly<{ proveedorId: string; cuentaId: string | null }>,
+): Promise<boolean> {
+  const r = await d.transacciones.ejecutar({ contexto }, async (tx) => {
+    const vigente = await tx.cuentasBancarias.vigente(contexto.empresaId, listo.proveedorId);
+    return ok(vigente !== null && vigente.id === listo.cuentaId && puedeSalirEnElMail(vigente));
+  });
+  return r.ok && r.valor;
 }
 
 /** Deja la constancia del intento bajo el bloqueo del pedido, en su propia transacción. `false` si no se pudo guardar. */

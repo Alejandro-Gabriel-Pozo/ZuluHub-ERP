@@ -79,17 +79,16 @@ describe("el correo del pedido de pago", () => {
     );
   });
 
-  it("con cuenta lleva titular, CUIT, banco, CBU y alias; sin confirmar lo dice arriba; sin alias esa línea no sale", () => {
+  it("con cuenta lleva titular, CUIT, banco, CBU y alias; sin alias esa línea no sale; nunca dice «sin confirmar»", () => {
     const cuenta = {
       titular: "Frigorífico del Sur SA",
       cuit: "30123456789",
       banco: "Banco del Ejemplo",
       cbu: "0000000000000000000000",
       alias: "sur.frigorifico",
-      confirmada: true,
     };
-    const confirmada = armarMensajeDelPedido({ ...BASE, cuenta }).texto;
-    expect(confirmada).toContain(
+    const completa = armarMensajeDelPedido({ ...BASE, cuenta }).texto;
+    expect(completa).toContain(
       [
         "Titular: Frigorífico del Sur SA · CUIT 30123456789",
         "Banco: Banco del Ejemplo",
@@ -97,13 +96,9 @@ describe("el correo del pedido de pago", () => {
         "Alias: sur.frigorifico",
       ].join("\n"),
     );
-    expect(confirmada).not.toContain("sin confirmar");
-    const sinConfirmar = armarMensajeDelPedido({
-      ...BASE,
-      cuenta: { ...cuenta, alias: null, confirmada: false },
-    }).texto;
-    expect(sinConfirmar).toContain("CBU sin confirmar\nTitular:");
-    expect(sinConfirmar).not.toContain("Alias:");
+    expect(completa).not.toContain("sin confirmar");
+    const sinAlias = armarMensajeDelPedido({ ...BASE, cuenta: { ...cuenta, alias: null } }).texto;
+    expect(sinAlias).not.toContain("Alias:");
   });
 
   it("sin nota, sin archivos, sin CUIT y con una sola sucursal: esas líneas no salen", () => {

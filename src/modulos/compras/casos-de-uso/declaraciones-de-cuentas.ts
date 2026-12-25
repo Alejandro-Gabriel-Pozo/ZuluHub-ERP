@@ -30,7 +30,7 @@ export const DECLARACIONES_DE_CUENTAS_BANCARIAS = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: ARCHIVO,
-        it: "C3: marcar dos veces (también a la vez) deja un aviso; con problema no sale un pedido nuevo",
+        it: "C3: marcar dos veces (también a la vez) deja un aviso; con problema el pedido sale con «CBU pendiente»",
       },
     },
   },

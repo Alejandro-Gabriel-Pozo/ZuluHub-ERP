@@ -27,7 +27,7 @@ export type DatosDelMensaje = Readonly<{
   porSucursal: readonly Readonly<{ sucursal: string; total: string }>[];
   nota: string | null;
   archivos: readonly string[];
-  /** 0281: a dónde transferir, o `null` si el proveedor no tiene cuenta cargada. */
+  /** 0281: a dónde transferir, o `null` si no hay una cuenta confirmada y sin problema (entonces «CBU pendiente»). */
   cuenta: CuentaDelMensaje | null;
 }>;
 
@@ -37,14 +37,12 @@ export type CuentaDelMensaje = Readonly<{
   banco: string;
   cbu: string;
   alias: string | null;
-  confirmada: boolean;
 }>;
 
-/** El bloque de la cuenta (dueño, 25/12/2026): sin cuenta dice «CBU pendiente»; sin confirmar lo dice arriba; el alias solo si está. */
+/** El bloque de la cuenta (dueño, 25/12/2026): sin cuenta confirmada dice solo «CBU pendiente»; el alias solo si está. */
 const lineasDeLaCuenta = (c: CuentaDelMensaje | null): readonly string[] => {
   if (c === null) return ["CBU pendiente"];
   return [
-    ...(c.confirmada ? [] : ["CBU sin confirmar"]),
     `Titular: ${limpio(c.titular)} · CUIT ${c.cuit}`,
     `Banco: ${limpio(c.banco)}`,
     `CBU: ${c.cbu}`,

@@ -22,7 +22,7 @@ export type EntradaDeReenviarPedido = Readonly<{
 export type SalidaDeReenviarPedido = Readonly<{ numeroDeEnvio: number; yaExistia: boolean }>;
 
 /**
- * REENVIAR un pedido cuyo mail rebotó (0281; SUPUESTO (DEC-COM-251): solo en ese caso): el mismo pedido y el mismo contenido (la misma versión de la cuenta), a la dirección de Administración configurada HOY, que es lo que
+ * REENVIAR un pedido cuyo mail rebotó (0281; SUPUESTO (DEC-COM-251): solo en ese caso): el mismo pedido (con los datos de transferencia solo si la cuenta vigente está confirmada), a la dirección de Administración configurada HOY, que es lo que
  * se corrige cuando rebota. Deja el número siguiente y un trabajo en la cola. Doble clic o dos personas a la vez: un solo mail (la fila del reenvío es única por número y la base exige el rebote del anterior).
  */
 export function armarReenviarPedidoDePago(dependencias: DependenciasDeCompras) {
@@ -68,13 +68,6 @@ export function armarReenviarPedidoDePago(dependencias: DependenciasDeCompras) {
           if (!rebotes.includes(rebotado)) return err("PEDIDO_DE_PAGO_NO_REBOTADO");
           const destinatario = await tx.pedidosDePago.destinatarioVigente(empresaId);
           if (destinatario === null) return err("DESTINATARIO_NO_CONFIGURADO");
-          const cuentaId = await tx.pedidosDePago.cuentaDelEnvio(empresaId, pedido.id, rebotado);
-          if (cuentaId !== null) {
-            const cuenta = await tx.cuentasBancarias.porId(empresaId, cuentaId);
-            if (cuenta !== null && cuenta.problema !== null) {
-              return err("PEDIDO_DE_PAGO_CBU_CON_PROBLEMA");
-            }
-          }
           await tx.pedidosDePago.anotarReenvio(empresaId, pedido.id, {
             numeroDeEnvio: siguiente,
             destinatario: destinatario.direccion,

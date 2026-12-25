@@ -146,7 +146,37 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
       facturas: [{ comprobanteId, importe: "100.00" }],
     });
 
-  it("C3: marcar dos veces (también a la vez) deja un aviso; con problema no sale un pedido nuevo", async () => {
+  /** El trabajo que manda el correo, con un proveedor de correo falso. */
+  const envios = (
+    m: MundoDePagos,
+    transacciones: Parameters<
+      typeof crearManejadorDeEnviarPedidoDePago
+    >[0]["transacciones"] = c.entorno,
+  ) => {
+    const correo = crearCorreoFalso();
+    const manejador = crearManejadorDeEnviarPedidoDePago({
+      transacciones,
+      correo,
+      libroDeProveedores: crearLibroDeProveedores(),
+      almacen: c.almacen,
+      dominioDeRespuestas: "respuestas.hotel.test",
+      maximoDeIntentos: 5,
+    });
+    const correr = (datosDelTrabajo: Record<string, unknown>) =>
+      manejador(
+        {
+          id: nuevoId(),
+          tipo: "enviar_pedido_de_pago",
+          empresaId: comoEmpresaId(m.e.empresa),
+          datos: datosDelTrabajo,
+          intentos: 1,
+        } as Parameters<typeof manejador>[0],
+        new Date(),
+      );
+    return { correo, correr };
+  };
+
+  it("C3: marcar dos veces (también a la vez) deja un aviso; con problema el pedido sale con «CBU pendiente»", async () => {
     const { m, factura } = await listo();
     const { cuentaId } = valorDe(await cargar(m, 20, 0));
     const marcar = () =>
@@ -159,11 +189,61 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     const dos = await Promise.all([marcar(), marcar()]);
     expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
     expect(await contar(m, "problema_de_cuenta")).toBe(1);
-    expect(codigoDe(await pedir(m, factura))).toBe("PEDIDO_DE_PAGO_CBU_CON_PROBLEMA");
-    expect(await contar(m, "pedido_de_pago")).toBe(0);
-    // Cargar la nueva lo destraba.
-    valorDe(await cargar(m, 21, 1));
-    expect(codigoDe(await pedir(m, factura))).toBe("ok");
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    const { correo, correr } = envios(m);
+    await correr({ pedidoId });
+    const texto = correo.enviados()[0]?.mensaje.texto ?? "";
+    expect(texto).toContain("CBU pendiente");
+    expect(texto).not.toContain(cbu(20));
+    expect(await contar(m, "pedido_cuenta")).toBe(0);
+  });
+
+  it("el número sale en el mail SOLO con la cuenta confirmada; sin confirmar no salen número, titular, banco ni alias", async () => {
+    const { m, factura } = await listo();
+    await conContactos(m);
+    const { cuentaId } = valorDe(await cargar(m, 22, 0, { alias: "prueba.alias" }));
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    const sinConfirmar = envios(m);
+    await sinConfirmar.correr({ pedidoId });
+    const pendiente = sinConfirmar.correo.enviados()[0]?.mensaje.texto ?? "";
+    expect(pendiente).toContain("CBU pendiente");
+    for (const dato of [cbu(22), "prueba.alias", "Banco de Prueba", "Titular:", "sin confirmar"]) {
+      expect(pendiente).not.toContain(dato);
+    }
+
+    const otra = await gastoDe(c, m, "1000.00", "1210.00");
+    valorDe(await confirmar(m, cuentaId));
+    const segundo = valorDe(await pedir(m, otra)).pedidos[0]?.pedidoId ?? "";
+    const confirmado = envios(m);
+    await confirmado.correr({ pedidoId: segundo });
+    expect(confirmado.correo.enviados()[0]?.mensaje.texto).toContain(`CBU: ${cbu(22)}`);
+  });
+
+  it("si cambian el CBU mientras se envía, no sale el número viejo ni uno sin confirmar: ese intento no envía y el reintento dice «CBU pendiente»", async () => {
+    const { m, factura } = await listo();
+    await conContactos(m);
+    valorDe(await confirmar(m, valorDe(await cargar(m, 24, 0)).cuentaId));
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    // La carga del CBU nuevo cae justo después de armar el mail y antes de mandarlo.
+    let transacciones = 0;
+    const conCambio = envios(m, {
+      ejecutar: async (opciones, trabajoDeTx) => {
+        transacciones += 1;
+        if (transacciones === 2) valorDe(await cargar(m, 25, 1));
+        return c.entorno.ejecutar(opciones, trabajoDeTx);
+      },
+    });
+    expect(await conCambio.correr({ pedidoId })).toMatchObject({
+      tipo: "ERROR",
+      definitivo: false,
+    });
+    expect(conCambio.correo.enviados()).toHaveLength(0);
+    const reintento = envios(m);
+    expect(await reintento.correr({ pedidoId })).toEqual({ tipo: "HECHO" });
+    const texto = reintento.correo.enviados()[0]?.mensaje.texto ?? "";
+    expect(texto).toContain("CBU pendiente");
+    expect(texto).not.toContain(cbu(24));
+    expect(texto).not.toContain(cbu(25));
   });
 
   it("C4: dos pedidos a la vez con las mismas facturas en orden inverso: entra uno; anularlo libera las facturas; la base lo exige aunque se saltee el caso de uso", async () => {
@@ -197,26 +277,10 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
 
   it("C5: reenviar un pedido rebotado dos veces (también a la vez) encola un solo mail; sin rebote, no se reenvía", async () => {
     const { m, factura } = await listo();
-    valorDe(await cargar(m, 30, 0));
+    await conContactos(m);
+    valorDe(await confirmar(m, valorDe(await cargar(m, 30, 0)).cuentaId));
     const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
-    const correo = crearCorreoFalso();
-    const enviarElCorreo = crearManejadorDeEnviarPedidoDePago({
-      transacciones: c.entorno,
-      correo,
-      libroDeProveedores: crearLibroDeProveedores(),
-      almacen: c.almacen,
-      dominioDeRespuestas: "respuestas.hotel.test",
-      maximoDeIntentos: 5,
-    });
-    const trabajo = (datosDelTrabajo: Record<string, unknown>) => ({
-      id: nuevoId(),
-      tipo: "enviar_pedido_de_pago",
-      empresaId: comoEmpresaId(m.e.empresa),
-      datos: datosDelTrabajo,
-      intentos: 1,
-    });
-    const correr = (d: Record<string, unknown>) =>
-      enviarElCorreo(trabajo(d) as Parameters<typeof enviarElCorreo>[0], new Date());
+    const { correo, correr } = envios(m);
     expect(await correr({ pedidoId })).toEqual({ tipo: "HECHO" });
     expect(await contar(m, "pedido_cuenta")).toBe(1);
 
@@ -261,7 +325,8 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
 
   it("un pago por transferencia guarda con qué cuenta se hizo", async () => {
     const { m, factura } = await listo();
-    valorDe(await cargar(m, 40, 0));
+    await conContactos(m);
+    valorDe(await confirmar(m, valorDe(await cargar(m, 40, 0)).cuentaId));
     valorDe(
       await c.casos.declararPago(m.e.gerente, {
         comprobanteId: factura,

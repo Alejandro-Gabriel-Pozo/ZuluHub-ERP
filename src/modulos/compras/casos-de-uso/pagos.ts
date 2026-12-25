@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { puedeSalirEnElMail } from "../dominio/cuenta-bancaria";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { decidirPorHuella, huellaDeComando } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
@@ -127,15 +128,16 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
               "el pago chocó con una restricción única que no es la clave ni el pago vigente",
             );
           }
-          // 0281: si se pagó por transferencia queda con qué versión de la cuenta: la que salió en el pedido de esta factura o, sin pedido, la vigente.
+          // 0281: si se pagó por transferencia queda con qué versión de la cuenta: la que salió en el pedido de esta factura o, sin pedido con número, la vigente si está confirmada.
           if (lineas.valor.some((m) => m.medio === "TRANSFERENCIA")) {
             const pedida = await tx.pedidosDePago.cuentaPedidaDeLaFactura(
               empresaId,
               comprobante.id,
             );
+            const vigente = await tx.cuentasBancarias.vigente(empresaId, comprobante.proveedorId);
             const cuentaId =
-              pedida ?? (await tx.cuentasBancarias.vigente(empresaId, comprobante.proveedorId))?.id;
-            if (cuentaId !== undefined) {
+              pedida ?? (vigente !== null && puedeSalirEnElMail(vigente) ? vigente.id : null);
+            if (cuentaId !== null) {
               await tx.cuentasBancarias.anotarEnElPago(empresaId, pagoId, cuentaId);
             }
           }

@@ -73,3 +73,10 @@ export function estadoDeLaCuenta(
   if (cuenta.conProblema) return "CON_PROBLEMA";
   return cuenta.confirmada ? "CONFIRMADA" : "SIN_CONFIRMAR";
 }
+
+/**
+ * ¿El número de esta cuenta puede salir en un mail? Solo si está CONFIRMADA y sin problema (dueño, 25/12/2026: «cierro esa puerta»). Si no, el mail dice «CBU pendiente», sin número, titular, banco ni alias.
+ */
+export const puedeSalirEnElMail = (
+  c: Readonly<{ confirmacion: unknown; problema: unknown }>,
+): boolean => c.confirmacion !== null && c.problema === null;

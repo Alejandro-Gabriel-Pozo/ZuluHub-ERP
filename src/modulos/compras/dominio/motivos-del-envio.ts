@@ -9,7 +9,6 @@ export const MOTIVOS_DEL_ENVIO = {
   ARCHIVOS: "No se pudieron leer los archivos del pedido",
   FACTURA_ANULADA: "Una factura del pedido se anuló antes de enviarse",
   DEUDA_CAMBIADA: "Lo que se debe de una factura del pedido cambió antes de enviarse",
-  CBU_CON_PROBLEMA: "El CBU del proveedor se marcó con problema antes de enviarse",
 } as const;
 
 export type CausaDelEnvio = keyof typeof MOTIVOS_DEL_ENVIO;

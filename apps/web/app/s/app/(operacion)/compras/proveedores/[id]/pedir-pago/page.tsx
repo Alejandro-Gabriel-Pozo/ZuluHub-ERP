@@ -27,12 +27,12 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
       if (!pedible.ok) return <ErrorDelDetalle error={pedible.error} />;
       const textos = textosDePedirPago();
       const { proveedorNombre, hayDestinatario, facturas, cuentaBancaria } = pedible.dato;
-      // Sin CBU o sin confirmar se avisa y se puede pedir igual; con problema no sale ningún pedido.
+      // Se avisa y se puede pedir igual: sin una cuenta confirmada el mail dice «CBU pendiente», sin número.
       const avisoDelCbu = {
         SIN_CUENTA: "compras.cuentas.falta",
         SIN_CONFIRMAR: "compras.cuentas.sin_chequear",
         CONFIRMADA: null,
-        CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
+        CON_PROBLEMA: "compras.cuentas.con_problema",
       } as const;
       const aviso = avisoDelCbu[cuentaBancaria];
       return conTitulo(
