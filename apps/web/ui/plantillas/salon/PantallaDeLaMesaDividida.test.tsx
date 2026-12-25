@@ -195,11 +195,16 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
     await expect
       .element(hoja.getByText("Esta parte queda sin cobrar: no la paga ninguna cuenta."))
       .toBeInTheDocument();
-    await expect.element(hoja.getByLabelText("Cantidad")).toBeDisabled();
+    expect(hoja.getByLabelText("Cantidad").elements()).toHaveLength(0);
     await userEvent.fill(hoja.getByLabelText("Motivo"), "se arrepintió");
     await userEvent.click(hoja.getByRole("button", { name: "Anular" }));
     expect(a.anular).toHaveBeenCalledWith(
-      expect.objectContaining({ cuentaId: "c1", lineaId: "s", motivo: "se arrepintió" }),
+      expect.objectContaining({
+        cuentaId: "c1",
+        lineaId: "s",
+        cantidad: "1",
+        motivo: "se arrepintió",
+      }),
     );
   });
 
