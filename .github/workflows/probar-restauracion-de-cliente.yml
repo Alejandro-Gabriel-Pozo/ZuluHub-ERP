@@ -15,6 +15,9 @@ name: Probar la restauración de un cliente
 #    el estado de migraciones de la copia sin error. SUPUESTO: no exige que diga «al día» (una copia vieja puede tener migraciones más
 #    nuevas pendientes si `main` avanzó después de tomarla: es normal, no es una copia incompleta); exige que el resultado sea uno de los
 #    dos conocidos («al día» o «faltan aplicar N»), igual que hace `migrar.yml` para decidir si hay algo pendiente.
+#  - ENSAYO DE MIGRACIONES (entrada `ensayar_migraciones`, apagada de fábrica): DESPUÉS de comparar, restaura la copia en OTRA base descartable con los objetos a nombre del rol dueño real (sin
+#    superusuario), aplica TODAS las migraciones pendientes de una vez y compara el antes y el después (`scripts/ensayo-de-migraciones.ts`). El repositorio es público: en el registro solo sale qué
+#    cambió y cuánto tardó; las cantidades y el texto completo de un error van en un archivo cifrado con la frase, como artefacto de la corrida. No autoriza migrar: eso sigue siendo `migrar.yml`.
 #  - Cada ambiente solo prueba copias de SU prefijo en R2 (`respaldos/hdn/`, `respaldos/produccion/`): una copia de otro ambiente, o un
 #    prefijo con otra forma, corta la corrida antes de bajar nada (comparten bucket sin mezclarse).
 #  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_RESPALDO_FRASE, PEDERNAL_R2_ACCESS_KEY_ID,
@@ -41,6 +44,11 @@ on:
         type: string
         required: true
         default: "ultima"
+      ensayar_migraciones:
+        description: "Además, ensayar las migraciones pendientes sobre la copia restaurada (no toca ninguna base real)"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -59,6 +67,7 @@ jobs:
       ambiente: ${{ steps.validar.outputs.ambiente }}
       codigo: ${{ steps.validar.outputs.codigo }}
       copia: ${{ steps.validar.outputs.copia }}
+      ensayar: ${{ steps.validar.outputs.ensayar }}
     steps:
       - id: validar
         shell: bash
@@ -88,17 +97,19 @@ jobs:
           echo "ambiente=$AMBIENTE" >> "$GITHUB_OUTPUT"
           echo "codigo=$codigo" >> "$GITHUB_OUTPUT"
           echo "copia=$COPIA" >> "$GITHUB_OUTPUT"
+          echo "ensayar=$ENSAYAR" >> "$GITHUB_OUTPUT"
         env:
           REF: ${{ github.ref }}
           AMBIENTE: ${{ inputs.ambiente }}
           CONFIRMACION: ${{ inputs.confirmacion }}
           COPIA: ${{ inputs.copia }}
+          ENSAYAR: ${{ inputs.ensayar_migraciones }}
 
   probar:
     name: Probar la copia de ${{ needs.validar.outputs.ambiente }}
     needs: validar
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     # Los revisores obligatorios (el dueño) aprueban ANTES de que arranque cualquier paso de este job.
     environment: ${{ needs.validar.outputs.ambiente }}
     permissions:
@@ -324,6 +335,79 @@ jobs:
         env:
           # Contra el postgres:18 DESCARTABLE de este runner (puerto publicado en «Restaurar»), NUNCA contra Neon.
           PEDERNAL_DB_MIGRACIONES: "postgresql://postgres:pedernal_descartable@127.0.0.1:5543/hdn_control"
+
+      - name: "Ensayo: restaurar en otra base descartable, a nombre del dueño real y sin superusuario"
+        if: needs.validar.outputs.ensayar == 'true'
+        shell: bash
+        run: |
+          set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "ensayo restauracion"
+          cd "$RUNNER_TEMP/restauracion"
+          # El rol dueño está en el manifiesto COMPLETO, que va dentro del archivo cifrado (el que está suelto en R2 no lo trae).
+          dueno="$(tar -xOf archivo.tar manifiesto.json | jq -r '.rol // empty')"
+          if ! [[ "$dueno" =~ ^[a-z_][a-z0-9_]{0,62}$ ]] || [ "$dueno" = "postgres" ]; then
+            echo "::error::El manifiesto no dice con qué rol dueño se copió la base (o no sirve para ensayar)."
+            exit 1
+          fi
+          clave="$(openssl rand -hex 24)"
+          echo "::add-mask::$clave"
+          en_el_descartable() {
+            docker run --rm -i --network container:pedernal_restauracion_control \
+              -e PGPASSWORD=pedernal_descartable -v "$RUNNER_TEMP/restauracion:/respaldo" \
+              "postgres@$POSTGRES_18_DIGEST" "$@"
+          }
+          # Contraseña de un solo uso, solo en el descartable (la copia no trae contraseñas).
+          printf 'ALTER ROLE "%s" WITH LOGIN PASSWORD \047%s\047;\nCREATE DATABASE hdn_ensayo OWNER "%s";\n' "$dueno" "$clave" "$dueno" \
+            | en_el_descartable psql -q -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 >/dev/null
+          # La salida de pg_restore puede traer filas: va a un archivo (que se cifra), nunca al registro.
+          if ! en_el_descartable pg_restore -h 127.0.0.1 -U postgres -d hdn_ensayo --no-owner --role="$dueno" --exit-on-error /respaldo/base.dump > restauracion-del-ensayo.log 2>&1; then
+            echo "::error::No se pudo restaurar la copia a nombre del dueño real. El detalle está en el informe cifrado."
+            exit 1
+          fi
+          echo "ENSAYO_URL_DEL_DUENO=postgresql://$dueno:$clave@127.0.0.1:5543/hdn_ensayo" >> "$GITHUB_ENV"
+
+      - name: "Ensayo: aplicar TODAS las migraciones pendientes y comparar"
+        if: needs.validar.outputs.ensayar == 'true'
+        shell: bash
+        run: |
+          set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "ensayo migraciones"
+          npm run --silent ensayar-migraciones
+        env:
+          # Las dos cadenas apuntan al postgres:18 DESCARTABLE de este runner, NUNCA a Neon.
+          PEDERNAL_ENSAYO_SUPERUSUARIO: "postgresql://postgres:pedernal_descartable@127.0.0.1:5543/hdn_ensayo"
+          PEDERNAL_DB_MIGRACIONES: ${{ env.ENSAYO_URL_DEL_DUENO }}
+          PEDERNAL_ENSAYO_INFORME: ${{ runner.temp }}/restauracion/informe-del-ensayo.json
+
+      - name: "Ensayo: cifrar el informe con las cantidades"
+        id: cifrar
+        if: always() && needs.validar.outputs.ensayar == 'true'
+        shell: bash
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP/restauracion" 2>/dev/null || exit 0
+          archivos=""
+          for a in informe-del-ensayo.json restauracion-del-ensayo.log; do
+            if [ -f "$a" ]; then archivos="$archivos $a"; fi
+          done
+          [ -n "$archivos" ] || exit 0
+          # shellcheck disable=SC2086
+          tar -cf informe.tar $archivos
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            --output informe-del-ensayo.tar.gpg informe.tar <<< "$PEDERNAL_RESPALDO_FRASE"
+          rm -f informe.tar $archivos
+          echo "hay=true" >> "$GITHUB_OUTPUT"
+        env:
+          PEDERNAL_RESPALDO_FRASE: ${{ secrets.PEDERNAL_RESPALDO_FRASE }}
+
+      - name: "Ensayo: subir el informe cifrado (dura 3 días)"
+        if: always() && steps.cifrar.outputs.hay == 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: informe-del-ensayo-cifrado
+          path: ${{ runner.temp }}/restauracion/informe-del-ensayo.tar.gpg
+          retention-days: 3
+          if-no-files-found: error
 
       - name: "Cifrar el detalle de los errores"
         id: errores
