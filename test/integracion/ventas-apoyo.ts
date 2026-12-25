@@ -1,3 +1,8 @@
+import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
+import { crearRepositoriosDeReservas } from "../../src/modulos/reservas/publico";
+import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
+import { crearRepositorioDeProductos, type CatalogoDb } from "../../src/modulos/catalogo/publico";
+import { crearCuentaDeEstadiaDeVentas } from "../../src/composicion/cuenta-de-estadia-de-ventas";
 import { randomUUID } from "node:crypto";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
@@ -129,6 +134,25 @@ export type EscenarioDeVentas = Readonly<{
   producto: string;
 }>;
 
+export const conReservasDisponible = (reglas: ReglasDeEmpresa): ReglasDeEmpresa => ({
+  ...reglas,
+  catalogo: {
+    ...reglas.catalogo,
+    reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "disponible" },
+  },
+});
+
+/** Los repositorios de Reservas (con tarifas y productos, como la `TxDeApp`) sobre la conexión de la transacción. */
+const conReservas = (tx: TxDePrueba): TxDePrueba =>
+  ({
+    ...tx,
+    ...crearRepositoriosDeClientes(tx.db),
+    ...crearRepositoriosDeReservas(tx.db),
+    ...crearRepositoriosDeTarifas(tx.db),
+    tiposPorSucursal: crearRepositoriosDeReservas(tx.db).tiposDeHabitacion,
+    productos: crearRepositorioDeProductos(tx.db.withTables<CatalogoDb>()),
+  }) as TxDePrueba;
+
 export async function montarVentas(
   base: BaseDePruebas,
   opciones: Readonly<{
@@ -148,6 +172,8 @@ export async function montarVentas(
     stock?: boolean;
     /** CC-2: arma también la ficha y el libro de saldos sobre la MISMA conexión, le da a ventas el puerto de la cuenta corriente y deja `clientes` y `cuenta_corriente` ACTIVOS para la empresa. */
     cuentaCorriente?: boolean;
+    /** DEC-RES-101: arma también Reservas sobre la MISMA conexión, deja `reservas` ACTIVO y le da a ventas el puerto de la cuenta de la estadía. */
+    habitaciones?: boolean;
     /** PRO-V: con `stock: true`, arma también los repositorios de producción sobre la MISMA conexión, deja el módulo `produccion` activo y devuelve sus casos de uso (`produccion`). */
     produccion?: boolean;
   }> = {},
@@ -191,9 +217,11 @@ export async function montarVentas(
       saldos,
     } as TxDePrueba;
   };
+  const conHabitaciones = (tx: TxDePrueba): TxDePrueba =>
+    opciones.habitaciones === true ? conReservas(tx) : tx;
   const entorno = crearEntornoDePrueba(propia.base, opciones.conexiones ?? 12, (base0) => {
     const tx = (opciones.ajustarTx ?? ((t: TxDePrueba) => t))(
-      conCuentaCorriente(conStock(conFiscal(base0))),
+      conHabitaciones(conCuentaCorriente(conStock(conFiscal(base0)))),
     );
     let primera = true;
     return {
@@ -220,6 +248,7 @@ export async function montarVentas(
                   ...(stockActivo ? ["stock"] : []),
                   ...(opciones.produccion === true ? ["produccion"] : []),
                   ...(opciones.cuentaCorriente === true ? ["clientes", "cuenta_corriente"] : []),
+                  ...(opciones.habitaciones === true ? ["reservas"] : []),
                 ],
                 modulosHabilitados: [
                   ...datos.modulosHabilitados,
@@ -231,6 +260,7 @@ export async function montarVentas(
                   ...(stockActivo ? ["stock"] : []),
                   ...(opciones.produccion === true ? ["produccion"] : []),
                   ...(opciones.cuentaCorriente === true ? ["clientes", "cuenta_corriente"] : []),
+                  ...(opciones.habitaciones === true ? ["reservas"] : []),
                 ],
               };
         },
@@ -239,7 +269,7 @@ export async function montarVentas(
   });
   const dueno = new pg.Client({ connectionString: propia.base.dueno });
   await dueno.connect();
-  const reglas =
+  const reglasSinReservas =
     opciones.cuentaCorriente === true
       ? opciones.stock === true
         ? REGLAS_DE_PRUEBA_CON_STOCK_Y_CUENTA_CORRIENTE
@@ -249,6 +279,8 @@ export async function montarVentas(
         : opciones.stock === true
           ? REGLAS_DE_PRUEBA_CON_STOCK
           : REGLAS_DE_PRUEBA;
+  const reglas: ReglasDeEmpresa =
+    opciones.habitaciones === true ? conReservasDisponible(reglasSinReservas) : reglasSinReservas;
   const facturador = opciones.facturacion === true ? crearFacturadorDeTickets(reglas) : undefined;
   const casos = crearCasosDeUsoDeVentas({
     transacciones: entorno,
@@ -258,6 +290,7 @@ export async function montarVentas(
     ...(opciones.cuentaCorriente === true
       ? { cuentaCorriente: crearCuentaCorrienteDeVentas(reglas) }
       : {}),
+    ...(opciones.habitaciones === true ? { cuentaDeEstadia: crearCuentaDeEstadiaDeVentas() } : {}),
   });
   const consultas = crearConsultasDeVentas({
     transacciones: entorno,

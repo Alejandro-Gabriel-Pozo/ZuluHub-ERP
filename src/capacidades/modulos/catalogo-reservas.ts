@@ -59,5 +59,6 @@ export const MODULO_DE_RESERVAS = {
     "folios.ver": { capacidad: null, efecto: "LECTURA" },
     "folios.abrir": { capacidad: null, efecto: "CREA_AMPLIA" },
     "estadias.liquidar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "estadias.cargar_consumo": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

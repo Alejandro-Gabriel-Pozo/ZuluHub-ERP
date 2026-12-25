@@ -18,7 +18,7 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 const DE_LA_BASE = ["CLIENTE_NO_IDENTIFICADO", "CUENTA_CERRADA"] as const;
 
 /** Abre la cuenta principal de la estadía (tomada y sin cuenta) con su constancia. */
-async function abrirEnTx(
+export async function abrirEnTx(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   persona: Parameters<typeof cargarLasNochesEnTx>[2],

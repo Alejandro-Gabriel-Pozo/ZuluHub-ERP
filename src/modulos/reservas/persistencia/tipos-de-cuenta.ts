@@ -19,16 +19,19 @@ export type AltaDeCuenta = Readonly<{
 }>;
 
 /** La noche no dormida (salida anticipada) va como cargo aparte y no es ocupación. */
-export type OrigenDelCargo = "NOCHE_LIQUIDADA" | "NOCHE_NO_DORMIDA";
+export type OrigenDelCargo = "NOCHE_LIQUIDADA" | "NOCHE_NO_DORMIDA" | "CONSUMO";
 
 export type Cargo = Readonly<{
   id: string;
   origen: OrigenDelCargo;
   estadiaId: string;
-  renglonId: string;
-  productoId: string;
-  /** La noche del renglón. */
-  noche: string;
+  /** `null` en un consumo. */
+  renglonId: string | null;
+  productoId: string | null;
+  /** La noche del renglón; `null` en un consumo. */
+  noche: string | null;
+  /** El ticket del bar; `null` en una noche. */
+  ticketId: string | null;
   /** Texto decimal en pesos; el inverso lleva el signo menos. */
   importe: string;
   /** La jornada del cargo (la fija la base con el corte de la sucursal). */
@@ -41,8 +44,9 @@ export type AltaDeCargo = Readonly<{
   sucursalId: string;
   cuentaId: string;
   estadiaId: string;
-  renglonId: string;
-  productoId: string;
+  renglonId: string | null;
+  productoId: string | null;
+  ticketId: string | null;
   origen: OrigenDelCargo;
   importe: string;
   cargadoPor: string;
@@ -86,7 +90,14 @@ export interface RepositorioDeCuenta {
   marcarAnulado(empresa: EmpresaId, cargoId: string, inversoId: string): Promise<boolean>;
   /** El cargo vivo (ni inverso ni anulado) de un renglón. */
   cargoVivoDe(empresa: EmpresaId, renglonId: string): Promise<Cargo | null>;
-  /** Todos los cargos de la cuenta, con sus inversos, por noche y momento. */
+  /** El cargo vivo (ni inverso ni anulado) de un ticket del bar. */
+  cargoVivoDeTicket(
+    empresa: EmpresaId,
+    ticketId: string,
+  ): Promise<(Cargo & Readonly<{ cuentaId: string }>) | null>;
+  /** Si la estadía permite cargar consumos a la habitación; `null` si no existe en la empresa. */
+  permiteConsumos(empresa: EmpresaId, estadiaId: string): Promise<boolean | null>;
+  /** Todos los cargos de la cuenta, con sus inversos: primero las noches, después los consumos, por momento. */
   cargos(empresa: EmpresaId, cuentaId: string): Promise<readonly Cargo[]>;
   /** La suma de los cargos (texto decimal, la hace la base). */
   saldo(empresa: EmpresaId, cuentaId: string): Promise<string>;

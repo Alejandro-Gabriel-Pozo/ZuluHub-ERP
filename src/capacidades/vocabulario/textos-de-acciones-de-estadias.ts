@@ -47,4 +47,10 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
     undefined,
     FUENTE_DE_LA_CUENTA,
   ),
+  // Consumos a la habitación: el nombre del permiso es del dueño (acta A-69).
+  "roles.accion.estadias.cargar_consumo": nombreDeAccionDeRol(
+    "Cargar consumos a la habitación",
+    undefined,
+    { decision: "DEC-RES-104" },
+  ),
 } as const;

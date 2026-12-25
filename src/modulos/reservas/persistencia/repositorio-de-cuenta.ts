@@ -24,7 +24,7 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
   const cargosDe = (empresa: string) =>
     db
       .selectFrom("cargo_de_folio as c")
-      .innerJoin("renglon_pactado as r", (join) =>
+      .leftJoin("renglon_pactado as r", (join) =>
         join.onRef("r.id", "=", "c.renglon_id").onRef("r.empresa_id", "=", "c.empresa_id"),
       )
       .select([
@@ -33,7 +33,9 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
         "c.estadia_id as estadia_id",
         "c.renglon_id as renglon_id",
         "c.producto_id as producto_id",
-        sql<string>`r.noche::text`.as("noche"),
+        "c.ticket_id as ticket_id",
+        "c.folio_id as folio_id",
+        sql<string | null>`r.noche::text`.as("noche"),
         sql<string>`c.importe::text`.as("importe"),
         sql<string>`c.fecha_negocio::text`.as("fecha_negocio"),
         "c.anula_cargo_id as anula_cargo_id",
@@ -48,6 +50,7 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
     renglonId: f.renglon_id,
     productoId: f.producto_id,
     noche: f.noche,
+    ticketId: f.ticket_id,
     importe: f.importe,
     fechaNegocio: f.fecha_negocio,
     anulaCargoId: f.anula_cargo_id,
@@ -156,6 +159,7 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
           estadia_id: alta.estadiaId,
           renglon_id: alta.renglonId,
           producto_id: alta.productoId,
+          ticket_id: alta.ticketId,
           importe: alta.importe,
           cargado_por: alta.cargadoPor,
           cargado_en: alta.cargadoEn,
@@ -183,6 +187,23 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
         .where("c.anulado_por_id", "is", null)
         .executeTakeFirst();
       return f === undefined ? null : aCargo(f);
+    },
+    async cargoVivoDeTicket(empresa, ticketId) {
+      const f = await cargosDe(empresa)
+        .where("c.ticket_id", "=", ticketId)
+        .where("c.anula_cargo_id", "is", null)
+        .where("c.anulado_por_id", "is", null)
+        .executeTakeFirst();
+      return f === undefined ? null : { ...aCargo(f), cuentaId: f.folio_id };
+    },
+    async permiteConsumos(empresa, estadiaId) {
+      const f = await db
+        .selectFrom("estadia")
+        .select("permite_consumos")
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", estadiaId)
+        .executeTakeFirst();
+      return f?.permite_consumos ?? null;
     },
     async cargos(empresa, cuentaId) {
       const filas = await cargosDe(empresa)

@@ -289,6 +289,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["folios.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["folios.abrir", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.liquidar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
+  ["estadias.cargar_consumo", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["presupuestos.ver", ["GERENTE", "ADMINISTRADOR"]],
   ["presupuestos.preparar", ["GERENTE", "ADMINISTRADOR"]],
   ["presupuestos.ajustar_precio", ["GERENTE", "ADMINISTRADOR"]],

@@ -54,11 +54,13 @@ export const TEXTO_DE_CONTROL = {
 } as const satisfies Readonly<Record<string, ClaveDeTexto>>;
 
 /**
- * Los controles que el servidor da y esta versión NO muestra (DDD:183, DEC-0514): los tres de stock y los tickets a cuenta corriente (CC-2), que solo informan y no tienen texto aprobado.
+ * Los controles que el servidor da y esta versión NO muestra (DDD:183, DEC-0514): los tres de stock y los tickets a cuenta corriente (CC-2) y a la habitación, que solo informan y no tienen texto aprobado.
  * Sin este lugar, un control con cantidad y sin texto haría fallar toda la pantalla del cierre.
  */
 export const CONTROLES_QUE_NO_SE_MUESTRAN: ReadonlySet<string> = new Set([
   "ventas.tickets_a_cuenta_corriente",
+  // DEC-RES-101: lo cargado a una habitación solo informa y todavía no tiene texto aprobado.
+  "ventas.tickets_a_habitacion",
   "stock.conteos_abiertos",
   "stock.existencias_negativas",
   "stock.lotes_vencidos_con_existencia",
