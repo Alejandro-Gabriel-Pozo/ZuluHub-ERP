@@ -11,7 +11,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
-  IF (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'comprobante_origen_tipo_ck' AND conrelid = to_regclass('public.comprobante')) NOT LIKE '%ESTADIA%' THEN
+  IF (SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'comprobante_origen_tipo_ck' AND conrelid = to_regclass('public.comprobante') AND pg_get_constraintdef(oid) LIKE '%ESTADIA%') IS NULL THEN
     RAISE EXCEPTION '0300 no está aplicada' USING ERRCODE = '55000';
   END IF;
   LOCK TABLE public.comprobante IN ACCESS EXCLUSIVE MODE;
