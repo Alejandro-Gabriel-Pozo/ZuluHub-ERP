@@ -29,6 +29,15 @@
   "comandas.texto.anulacion_quedan": {
     "porDefecto": "Quedan"
   },
+  "comandas.texto.anulacion_que_paso": {
+    "porDefecto": "¿Qué pasó con el producto?"
+  },
+  "comandas.texto.anulacion_volvio": {
+    "porDefecto": "Volvió al stock o no se preparó"
+  },
+  "comandas.texto.anulacion_se_perdio": {
+    "porDefecto": "Se perdió o se consumió"
+  },
   "comandas.texto.nota_nota_para_la_cocina": {
     "porDefecto": "Nota para la cocina"
   },

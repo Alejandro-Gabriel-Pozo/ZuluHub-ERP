@@ -111,6 +111,27 @@ export type ComandasDb = {
     declarado_en: Date;
     creado_en: Generated<Date>;
   };
+  anulacion_posterior: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    cuenta_id: string;
+    linea_id: string;
+    aviso_id: string | null;
+    jornada: Generated<string>;
+    cantidad: string;
+    moneda: string;
+    importe: string;
+    motivo: string;
+    destino: string;
+    movimiento_de_stock_id: string | null;
+    anulada_por: string;
+    anulada_en: Date;
+    requiere_autorizacion: Generated<boolean>;
+    autorizada_por: string | null;
+    autorizada_en: Date | null;
+    creado_en: Generated<Date>;
+  };
 };
 
 /** Tablas y columnas del módulo, en el orden de la base; un test las compara con el catálogo. */
@@ -216,6 +237,27 @@ export const COLUMNAS_DE_COMANDAS = {
     "resultado",
     "declarado_por",
     "declarado_en",
+    "creado_en",
+  ],
+  anulacion_posterior: [
+    "id",
+    "empresa_id",
+    "sucursal_id",
+    "cuenta_id",
+    "linea_id",
+    "aviso_id",
+    "jornada",
+    "cantidad",
+    "moneda",
+    "importe",
+    "motivo",
+    "destino",
+    "movimiento_de_stock_id",
+    "anulada_por",
+    "anulada_en",
+    "requiere_autorizacion",
+    "autorizada_por",
+    "autorizada_en",
     "creado_en",
   ],
 } as const;

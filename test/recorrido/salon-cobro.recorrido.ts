@@ -440,6 +440,7 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Anular" }).click();
       const anular = pagina.getByRole("dialog");
       await anular.getByLabel("Motivo", { exact: true }).fill("Se arrepintió");
+      await anular.getByRole("radio", { name: "Volvió al stock o no se preparó" }).check();
       await anular.getByRole("button", { name: "Anular" }).click();
       await anular
         .getByText(
