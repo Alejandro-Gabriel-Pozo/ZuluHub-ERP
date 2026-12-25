@@ -24,6 +24,9 @@ const TEXTOS = {
   "salon.texto.mesa_cerrar_sin_consumo": de("botón de la cuenta y título de la confirmación"),
   "salon.texto.mesa_cerrar_sin_consumo_aviso": de("confirmación de cerrar sin consumo"),
   "salon.texto.mesa_cerrar_sin_cobrar": de("botón que confirma"),
+  "salon.texto.mesa_parte_queda_sin_cobrar": de(
+    "al anular la parte de un plato compartido y al cerrar sin consumo una cuenta que tiene una",
+  ),
 } as const;
 
 export const SIN_CONSUMO = { archivos: ARCHIVOS, boton: BOTON, textos: TEXTOS } as const;

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
+import { AvisoDeCambiosSinGuardar } from "../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { LienzoDelPlano } from "./LienzoDelPlano";
 import estilos from "./EditorDelSalon.module.css";
@@ -343,6 +344,7 @@ export function EditorDelSalon({ plano, medidas, textos, guardar }: PropsDelEdit
           {textos.guardar}
         </Boton>
       </div>
+      <AvisoDeCambiosSinGuardar hayCambios={hayCambios} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { destinoDeVolver, patronDe, VUELVE_A } from "./volver";
+import { destinoDeVolver, ESPERAN_EL_AVISO, patronDe, VUELVE_A } from "./volver";
 
 /** Adónde vuelve cada ruta real: los datos salen de la dirección, lo fijo gana sobre lo que lleva datos y un dato con forma rara no arma la dirección. */
 const sinConsulta = () => null;
@@ -51,6 +51,14 @@ describe("destinoDeVolver", () => {
       );
     },
   );
+
+  it("las que esperan el aviso de datos sin guardar son 8, están en la tabla y todavía no llevan flecha", () => {
+    expect(ESPERAN_EL_AVISO).toHaveLength(8);
+    for (const patron of ESPERAN_EL_AVISO) {
+      expect(VUELVE_A[patron], patron).toBeDefined();
+      expect(destinoDeVolver(patron.replaceAll("[id]", "x1"), sinConsulta), patron).toBeNull();
+    }
+  });
 
   it("el patrón fijo gana sobre el que lleva datos", () => {
     expect(patronDe("/compras/nueva", Object.keys(VUELVE_A).concat("/compras/[id]"))).toBe(
