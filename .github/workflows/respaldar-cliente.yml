@@ -588,7 +588,6 @@ jobs:
           fi
 
           registro_hora="$(TZ=America/Argentina/Buenos_Aires date +%Y%m%d-%H%M%S)"
-          corrida="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
           borrados_json="[]"
           while IFS= read -r manifiesto_clave; do
             [ -z "$manifiesto_clave" ] && continue
@@ -606,9 +605,10 @@ jobs:
             borrados_json=$(echo "$borrados_json" | jq --arg k "$huerfano_clave" '. + [{huerfano: $k}]')
           done <<< "$huerfanos"
 
-          jq -n --arg hora "$registro_hora" --arg corrida "$corrida" --arg aprobado_por "${GITHUB_TRIGGERING_ACTOR}" \
+          # Va SIN CIFRAR a R2: sin nombres ni enlaces (dueño, 25/12). El número de corrida alcanza para ubicarla en Actions.
+          jq -n --arg hora "$registro_hora" --argjson numero "${GITHUB_RUN_NUMBER}" \
             --argjson borrados "$borrados_json" \
-            '{hora_art: $hora, corrida: $corrida, aprobado_por: $aprobado_por, borrados: $borrados}' \
+            '{hora_art: $hora, numero_de_corrida: $numero, borrados: $borrados}' \
             > "registro-limpieza-$registro_hora.json"
           aws s3 cp "registro-limpieza-$registro_hora.json" \
             "s3://$PEDERNAL_R2_BUCKET/registro/$CODIGO/limpieza-$registro_hora-ART.json" \

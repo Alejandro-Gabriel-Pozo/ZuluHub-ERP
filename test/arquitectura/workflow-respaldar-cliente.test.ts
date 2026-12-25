@@ -383,7 +383,29 @@ function problemasDe(texto: string, todos: Record<string, string>): string[] {
       clavesDelReducido(filtroDelReducido) === JSON.stringify(CLAVES_DEL_REDUCIDO),
   );
 
+  // El registro de limpieza también va sin cifrar a R2.
+  const filtroDelRegistro = /\n {12}'(\{hora_art: \$hora[^']*)' \\\n/.exec(limpio)?.[1];
+  exigir(
+    "registro-de-limpieza-sin-nombres-ni-enlaces",
+    filtroDelRegistro !== undefined &&
+      JSON.stringify(Object.keys(armarRegistro(filtroDelRegistro)).sort()) ===
+        JSON.stringify(["borrados", "hora_art", "numero_de_corrida"]) &&
+      !/aprobado_por|GITHUB_TRIGGERING_ACTOR|GITHUB_SERVER_URL/.test(
+        limpio.split(/\n(?= {6}- )/).find((x) => x.includes('name: "Limpieza')) ?? "aprobado_por",
+      ),
+  );
+
   return problemas;
+}
+
+/** El `jq` que arma el registro de limpieza, ejecutado con valores de ejemplo. */
+function armarRegistro(filtro: string): Record<string, unknown> {
+  const argumentos =
+    '--arg hora h --argjson numero 7 --argjson borrados "[]" --arg corrida https://ejemplo --arg aprobado_por persona-de-prueba';
+  const r = spawnSync("bash", ["-c", `jq -n ${argumentos} "$1"`, "x", filtro], {
+    encoding: "utf8",
+  });
+  return r.status === 0 ? (JSON.parse(r.stdout) as Record<string, unknown>) : {};
 }
 
 function leerTodos(): Record<string, string> {
@@ -395,6 +417,12 @@ function leerTodos(): Record<string, string> {
 }
 
 const VIOLACIONES: Array<[string, (t: string) => string]> = [
+  ...["aprobado_por: $aprobado_por", "corrida: $corrida"].map(
+    (campo): [string, (t: string) => string] => [
+      "registro-de-limpieza-sin-nombres-ni-enlaces",
+      (t) => t.replace("numero_de_corrida: $numero, ", `numero_de_corrida: $numero, ${campo}, `),
+    ],
+  ),
   [
     "a-r2-solo-el-manifiesto-reducido",
     (t) => t.replace("aws s3 cp manifiesto-para-r2.json ", "aws s3 cp manifiesto.json "),
