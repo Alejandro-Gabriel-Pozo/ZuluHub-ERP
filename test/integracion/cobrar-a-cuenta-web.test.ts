@@ -223,22 +223,30 @@ describe.skipIf(base === null)("composición web: cobrar un ticket a cuenta (CC-
     );
     return cargo;
   };
-  const CON_PAGOS = { ok: false, error: { codigo: "VENTAS_VENTA_CON_PAGOS_EN_CUENTA" } };
-
-  it("con un pago parcial previo, la hoja no se traba: sin pedir un ticket trae el que no tiene pagos, y el que los tiene dice su motivo", async () => {
+  it("con varios tickets pendientes la hoja los trae todos, propone el más viejo SIN pagos y el que tiene pagos sale marcado", async () => {
     const c = await cliente();
     const viejo = await aCuenta(c);
     await pagarEnCuenta(c, viejo.ticketId, "400.00");
-    // Solo queda el pagado en parte: sin pedirlo y pidiéndolo, la hoja dice por qué.
-    for (const pedidoDeHoja of [{ clienteId: c }, { clienteId: c, ticketId: viejo.ticketId }]) {
-      expect(await ticketACobrarDelCliente(d, e.gerente, pedidoDeHoja)).toMatchObject(CON_PAGOS);
-    }
+    const hojaDe = async (ticketId?: string) => {
+      const r = await ticketACobrarDelCliente(d, e.gerente, {
+        clienteId: c,
+        ...(ticketId === undefined ? {} : { ticketId }),
+      });
+      if (!r.ok || r.dato === null) throw new Error(`sin hoja: ${JSON.stringify(r)}`);
+      return r.dato;
+    };
+    // Solo queda el pagado en parte: se abre ese, con su aviso.
+    expect((await hojaDe()).ticket).toMatchObject({ ticketId: viejo.ticketId, conPagos: true });
     const nuevo = await aCuenta(c);
-    const sinPedir = await ticketACobrarDelCliente(d, e.gerente, { clienteId: c });
-    expect(sinPedir.ok && sinPedir.dato?.ticket.ticketId).toBe(nuevo.ticketId);
-    expect(
-      await ticketACobrarDelCliente(d, e.gerente, { clienteId: c, ticketId: viejo.ticketId }),
-    ).toMatchObject(CON_PAGOS);
+    const sinPedir = await hojaDe();
+    expect(sinPedir.ticket).toMatchObject({ ticketId: nuevo.ticketId, conPagos: false });
+    expect(sinPedir.tickets.map((t) => [t.ticketId, t.conPagos])).toEqual([
+      [viejo.ticketId, true],
+      [nuevo.ticketId, false],
+    ]);
+    const pedido = await hojaDe(viejo.ticketId);
+    expect(pedido.ticket).toMatchObject({ ticketId: viejo.ticketId, conPagos: true });
+    expect(pedido.tickets).toEqual(sinPedir.tickets);
   });
 
   it("cobra el ticket: caja y cobranza del libro juntas, el saldo del cliente baja y la respuesta trae lo hecho", async () => {

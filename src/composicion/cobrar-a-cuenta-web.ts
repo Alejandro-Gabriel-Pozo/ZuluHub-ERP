@@ -6,7 +6,7 @@ import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
 import type { CajasParaCobrarParaLaPantalla, OpcionesDeCobroParaLaPantalla } from "./cobrar-web";
 import { presentarLasCajas, presentarLasOpciones, sinAusentes } from "./cobrar-web";
-import type { crearCobroACuenta } from "./cobro-a-cuenta";
+import type { CargoACobrar, crearCobroACuenta } from "./cobro-a-cuenta";
 import { entradaDeCobrarACuenta, entradaDelTicketACobrar } from "./entradas-de-cobrar-a-cuenta";
 import { traducirErrorDeCobrar } from "./errores-de-cobrar";
 import type { Web } from "./web";
@@ -60,11 +60,15 @@ export type TicketACobrarParaLaPantalla = Readonly<{
     /** El ejemplar vigente: la pantalla lo repite al cobrar. */
     ejemplarId: string;
     total: Importe;
+    /** Ya tiene pagos aplicados en la cuenta: la pantalla avisa en vez de ofrecer el cobro (DEC-VEN-142). */
+    conPagos: boolean;
     venceEl: string | null;
     vencida: boolean;
     /** El nombre de la sucursal del ticket (rotula cada caja); `null` si no se pudo leer. */
     sucursal: string | null;
   }>;
+  /** Los tickets pendientes entre los que se puede elegir (DEC-VEN-143). */
+  tickets: CargoACobrar["tickets"];
   cajas: CajasParaCobrarParaLaPantalla["cajas"];
   jornadaActual: CajasParaCobrarParaLaPantalla["jornadaActual"];
   /** Medios, cuentas, datos y marcas de la sucursal del ticket (las cuentas son de la sucursal, no de la caja); `null` si la sucursal no tiene cajas. */
@@ -92,21 +96,10 @@ export async function ticketACobrarDelCliente(
     const ticket = await d.cobro().ticketACobrar(contexto, { ticketId: cargo.valor.ticketId });
     if (!ticket.ok) return ticket;
     const t = ticket.valor;
-    // Con pagos ya aplicados en la cuenta, el ticket no se cobra entero (DEC-VEN-142): la hoja lo dice en vez de caer en el genérico.
-    if (
-      t.estado === "EMITIDO" &&
-      t.cliente.id === cargo.valor.cliente.id &&
-      importeDesdeTexto(ARS, cargo.valor.pendiente.monto).unidades <
-        importeDesdeTexto(ARS, t.total.monto).unidades
-    ) {
-      return err("VENTA_CON_PAGOS_EN_CUENTA");
-    }
-    // El cargo del libro y el ticket tienen que contar lo mismo: del mismo cliente, por el mismo total y todavía sin cobrar.
-    if (
-      t.estado !== "EMITIDO" ||
-      t.cliente.id !== cargo.valor.cliente.id ||
-      t.total.monto !== cargo.valor.pendiente.monto
-    ) {
+    // El cargo del libro y el ticket tienen que contar lo mismo: del mismo cliente, todavía sin cobrar y por el mismo total; menos pendiente que total es que ya tiene pagos en la cuenta.
+    const pendiente = importeDesdeTexto(ARS, cargo.valor.pendiente.monto).unidades;
+    const total = importeDesdeTexto(ARS, t.total.monto).unidades;
+    if (t.estado !== "EMITIDO" || t.cliente.id !== cargo.valor.cliente.id || pendiente > total) {
       return err("TICKET_NO_COBRABLE");
     }
     const cajas = await d.consultas().estadoDeCajasParaCobrar(contexto, {
@@ -137,10 +130,12 @@ export async function ticketACobrarDelCliente(
         fechaNegocio: t.fechaNegocio,
         ejemplarId: t.ejemplarId,
         total: { moneda: t.total.moneda, monto: t.total.monto },
+        conPagos: pendiente < total,
         venceEl: cargo.valor.venceEl,
         vencida: cargo.valor.vencida,
         sucursal: sucursal.valor,
       },
+      tickets: cargo.valor.tickets,
       cajas: presentadas.cajas,
       jornadaActual: presentadas.jornadaActual,
       opciones,

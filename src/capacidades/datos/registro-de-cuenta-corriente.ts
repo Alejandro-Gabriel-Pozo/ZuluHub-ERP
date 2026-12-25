@@ -103,6 +103,19 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     ponerPor: ["cuenta_corriente.administrar"],
     requiere: REQUIERE_CUENTA_CORRIENTE,
   },
+  "ticket-a-cobrar-a-cuenta": {
+    // Sin primitiva: es la elección de uno de los tickets pendientes del cliente (lista cerrada que arma el servidor); el servidor revalida que sea de ese cliente, de la empresa y de una sucursal de quien cobra.
+    ficha: "src/composicion/cobro-a-cuenta.ts",
+    propositos: [
+      {
+        para: "Ticket pendiente del cliente que se va a cobrar, elegido por quien cobra (se propone el más viejo que se pueda cobrar ahí), en la pantalla «Cobrar un ticket a cuenta».",
+        fuente: "arquitectura/decisiones/registro/DEC-VEN-143.json",
+      },
+    ],
+    consumidores: [COBRAR_A_CUENTA],
+    ponerPor: ["tickets.cobrar"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
   "caja-de-cobro-a-cuenta": {
     // Sin primitiva: es la elección de una de las cajas con sesión abierta hoy de la sucursal del ticket (lista cerrada que arma el servidor); el servidor revalida caja, sesión y jornada.
     ficha: "src/modulos/caja/cobrar/opciones-de-cobro.ts",

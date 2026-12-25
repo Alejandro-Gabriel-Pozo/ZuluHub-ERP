@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -27,6 +30,7 @@ import {
   cajaInicial,
   cajasParaElegir,
   lineaDeLaCaja,
+  opcionesDeTicket,
   pagoInicial,
   pedidoDeCobrarACuenta,
   sePuedeCobrar,
@@ -34,6 +38,7 @@ import {
   type HojaParaCobrarALaCuenta,
   type TicketCobradoALaCuenta,
 } from "./modelo-de-cobrar-a-cuenta";
+import { rutaDeCobrarACuenta } from "./rutas-de-cuenta-corriente";
 import type { TextosDeCobrarACuenta } from "./textos-de-cobrar-a-cuenta";
 
 const uuid = (): string => crypto.randomUUID();
@@ -53,6 +58,8 @@ export type PropsDePantallaDeCobrarACuenta = Readonly<{
   hrefDeCobrarOtro: string;
   /** La salida cuando el cobro se rechaza porque la venta ya tiene pagos en la cuenta. */
   salidaALaCuenta: SalidaDeLaVentaConPagos;
+  /** Cómo se abre la hoja de otro ticket del cliente elegido en «Ticket»; por omisión, se navega a su dirección. */
+  abrir?: (ruta: string) => void;
   nuevoId?: () => string;
   esperaEntreVerificacionesMs?: number | undefined;
 }>;
@@ -72,6 +79,9 @@ export function PantallaDeCobrarACuenta({
   hrefDeLaFicha,
   hrefDeCobrarOtro,
   salidaALaCuenta,
+  abrir = (ruta) => {
+    window.location.assign(ruta);
+  },
   nuevoId = uuid,
   esperaEntreVerificacionesMs,
 }: PropsDePantallaDeCobrarACuenta) {
@@ -127,10 +137,12 @@ export function PantallaDeCobrarACuenta({
           <dt>{textos.cliente}</dt>
           <dd>{armada.cliente}</dd>
         </div>
-        <div>
-          <dt>{textos.ticket}</dt>
-          <dd>{armada.ticket}</dd>
-        </div>
+        {hoja.tickets.length > 1 ? null : (
+          <div>
+            <dt>{textos.ticket}</dt>
+            <dd>{armada.ticket}</dd>
+          </div>
+        )}
         <div>
           <dt>{textos.venciaEl}</dt>
           <dd>
@@ -143,93 +155,124 @@ export function PantallaDeCobrarACuenta({
             )}
           </dd>
         </div>
-        <div>
-          <dt>{textos.totalACobrar}</dt>
-          <dd>{armada.total}</dd>
-        </div>
+        {hoja.ticket.conPagos ? null : (
+          <div>
+            <dt>{textos.totalACobrar}</dt>
+            <dd>{armada.total}</dd>
+          </div>
+        )}
       </dl>
-      {pago === null || hoja.opciones === null ? null : (
-        <>
-          <Selector
-            dato="medio-de-cobro"
-            etiqueta={textos.medio}
-            valor={pago.medioId}
-            alCambiar={(id) => {
-              const nuevo = medios.find((m) => m.id === id);
-              if (nuevo !== undefined) setPago(cambiarDeMedio(pago, nuevo));
-            }}
-            opciones={medios.map((m) => ({ valor: m.id, etiqueta: nombreDelMedio(m) }))}
-            deshabilitado={congelado}
-          />
-          {medio === undefined || medio.cuentas.length === 0 ? null : (
-            <Selector
-              dato="cuenta-de-cobro"
-              etiqueta={textosDeCobrar.cuentaDeCobro}
-              textoDeElegir={textosDeCobrar.sinElegir}
-              valor={pago.cuentaId}
-              alCambiar={(cuentaId) => {
-                setPago({ ...pago, cuentaId });
-              }}
-              opciones={medio.cuentas.map((c) => ({ valor: c.id, etiqueta: c.nombre }))}
-              deshabilitado={congelado}
-            />
-          )}
-          {medio === undefined ? null : (
-            <DatosDelMedio
-              admite={medio.datosQuePide}
-              datos={pago.datos}
-              errores={cuenta?.filas[0]?.erroresDeDatos ?? {}}
-              marcas={hoja.opciones.marcasDeTarjeta}
-              textos={textosDeCobrar}
-              alCambiar={(dato, valor) => {
-                setPago(cambiarUnDato(pago, dato, valor));
-              }}
-              deshabilitado={congelado}
-            />
-          )}
-        </>
-      )}
-      {cajas.length === 0 ? (
-        <Aviso tono="aviso">{textos.sinCaja}</Aviso>
-      ) : (
-        <>
-          <Selector
-            dato="caja-de-cobro-a-cuenta"
-            etiqueta={textos.caja}
-            textoDeElegir={textosDeCobrar.sinElegir}
-            valor={cajaId}
-            alCambiar={setCajaId}
-            opciones={cajas.map((c) => ({ valor: c.cajaId, etiqueta: c.etiqueta }))}
-            deshabilitado={congelado}
-          />
-          <p className={estilos["suave"]}>{lineaDeLaCaja(cajas, cajaId)}</p>
-        </>
-      )}
-      {envio.estado.tipo !== "rechazado" ? null : envio.estado.rechazo.codigo ===
-        "VENTAS_VENTA_CON_PAGOS_EN_CUENTA" ? (
-        <AvisoDeVentaConPagos
-          error={envio.estado.rechazo}
-          salida={salidaALaCuenta}
-          texto={textos.cobrarALaCuenta}
+      {hoja.tickets.length > 1 ? (
+        <Selector
+          dato="ticket-a-cobrar-a-cuenta"
+          etiqueta={textos.ticket}
+          valor={hoja.ticket.ticketId}
+          alCambiar={(id) => {
+            abrir(rutaDeCobrarACuenta(hoja.cliente.id, id));
+          }}
+          opciones={opcionesDeTicket(hoja, textos)}
+          deshabilitado={congelado}
         />
+      ) : null}
+      {hoja.ticket.conPagos ? (
+        <>
+          <AvisoDeVentaConPagos
+            error={errorDeCodigo("VENTAS_VENTA_CON_PAGOS_EN_CUENTA")}
+            salida={salidaALaCuenta}
+            texto={textos.cobrarALaCuenta}
+          />
+          <div className={estilos["acciones"]}>
+            <a className={estilos["secundario"]} href={hrefDeLaFicha}>
+              {textos.cancelar}
+            </a>
+          </div>
+        </>
       ) : (
-        <ErrorDeRespuesta error={envio.estado.rechazo} />
+        <>
+          {pago === null || hoja.opciones === null ? null : (
+            <>
+              <Selector
+                dato="medio-de-cobro"
+                etiqueta={textos.medio}
+                valor={pago.medioId}
+                alCambiar={(id) => {
+                  const nuevo = medios.find((m) => m.id === id);
+                  if (nuevo !== undefined) setPago(cambiarDeMedio(pago, nuevo));
+                }}
+                opciones={medios.map((m) => ({ valor: m.id, etiqueta: nombreDelMedio(m) }))}
+                deshabilitado={congelado}
+              />
+              {medio === undefined || medio.cuentas.length === 0 ? null : (
+                <Selector
+                  dato="cuenta-de-cobro"
+                  etiqueta={textosDeCobrar.cuentaDeCobro}
+                  textoDeElegir={textosDeCobrar.sinElegir}
+                  valor={pago.cuentaId}
+                  alCambiar={(cuentaId) => {
+                    setPago({ ...pago, cuentaId });
+                  }}
+                  opciones={medio.cuentas.map((c) => ({ valor: c.id, etiqueta: c.nombre }))}
+                  deshabilitado={congelado}
+                />
+              )}
+              {medio === undefined ? null : (
+                <DatosDelMedio
+                  admite={medio.datosQuePide}
+                  datos={pago.datos}
+                  errores={cuenta?.filas[0]?.erroresDeDatos ?? {}}
+                  marcas={hoja.opciones.marcasDeTarjeta}
+                  textos={textosDeCobrar}
+                  alCambiar={(dato, valor) => {
+                    setPago(cambiarUnDato(pago, dato, valor));
+                  }}
+                  deshabilitado={congelado}
+                />
+              )}
+            </>
+          )}
+          {cajas.length === 0 ? (
+            <Aviso tono="aviso">{textos.sinCaja}</Aviso>
+          ) : (
+            <>
+              <Selector
+                dato="caja-de-cobro-a-cuenta"
+                etiqueta={textos.caja}
+                textoDeElegir={textosDeCobrar.sinElegir}
+                valor={cajaId}
+                alCambiar={setCajaId}
+                opciones={cajas.map((c) => ({ valor: c.cajaId, etiqueta: c.etiqueta }))}
+                deshabilitado={congelado}
+              />
+              <p className={estilos["suave"]}>{lineaDeLaCaja(cajas, cajaId)}</p>
+            </>
+          )}
+          {envio.estado.tipo !== "rechazado" ? null : envio.estado.rechazo.codigo ===
+            "VENTAS_VENTA_CON_PAGOS_EN_CUENTA" ? (
+            <AvisoDeVentaConPagos
+              error={envio.estado.rechazo}
+              salida={salidaALaCuenta}
+              texto={textos.cobrarALaCuenta}
+            />
+          ) : (
+            <ErrorDeRespuesta error={envio.estado.rechazo} />
+          )}
+          {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+          <div className={estilos["acciones"]}>
+            <a className={estilos["secundario"]} href={hrefDeLaFicha}>
+              {textos.cancelar}
+            </a>
+            <Boton
+              deshabilitado={!puede || envio.bloqueado}
+              motivo={envio.motivoQueNoPuede}
+              enviando={envio.enCurso}
+              textoEnviando={textosDeCobrar.enviando}
+              alTocar={alCobrar}
+            >
+              {textoDeCobrar(hoja)}
+            </Boton>
+          </div>
+        </>
       )}
-      {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-      <div className={estilos["acciones"]}>
-        <a className={estilos["secundario"]} href={hrefDeLaFicha}>
-          {textos.cancelar}
-        </a>
-        <Boton
-          deshabilitado={!puede || envio.bloqueado}
-          motivo={envio.motivoQueNoPuede}
-          enviando={envio.enCurso}
-          textoEnviando={textosDeCobrar.enviando}
-          alTocar={alCobrar}
-        >
-          {textoDeCobrar(hoja)}
-        </Boton>
-      </div>
     </div>
   );
 }

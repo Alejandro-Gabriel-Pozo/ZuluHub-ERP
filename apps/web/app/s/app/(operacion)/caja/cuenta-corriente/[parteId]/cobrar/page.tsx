@@ -7,7 +7,6 @@ import {
 } from "../../../../../../../../servidor/cobrar-a-cuenta";
 import { errorConElPermisoQueFalta } from "../../../../../../../../servidor/permisos-de-la-persona";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
-import { AvisoDeVentaConPagos } from "../../../../../../../../ui/plantillas/cuenta-corriente/AvisoDeVentaConPagos";
 import { textosDeCobrar } from "../../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { PantallaDeCobrarACuenta } from "../../../../../../../../ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente";
 import {
@@ -36,15 +35,8 @@ export default async function PaginaDeCobrarACuenta({ params, searchParams }: Pr
       clienteId: parteId,
       ...(typeof ticket === "string" ? { ticketId: ticket } : {}),
     });
-    const salida = () => salidaACobrarALaCuenta(contexto, rutaDeCobranzaACuenta(parteId));
     if (!respuesta.ok) {
-      return respuesta.error.codigo === "VENTAS_VENTA_CON_PAGOS_EN_CUENTA" ? (
-        <AvisoDeVentaConPagos
-          error={respuesta.error}
-          salida={await salida()}
-          texto={textos.cobrarALaCuenta}
-        />
-      ) : (
+      return (
         // Sin permiso se nombra cuál pedir (DEC-PAN-138); cualquier otro error sale como llegó.
         <ErrorDelDetalle
           error={await errorConElPermisoQueFalta(
@@ -67,7 +59,7 @@ export default async function PaginaDeCobrarACuenta({ params, searchParams }: Pr
         cobrar={cobrarElTicketACuentaAccion}
         hrefDeLaFicha={rutaDeLaFichaDeCuenta(parteId)}
         hrefDeCobrarOtro={rutaDeCobrarACuenta(parteId)}
-        salidaALaCuenta={await salida()}
+        salidaALaCuenta={await salidaACobrarALaCuenta(contexto, rutaDeCobranzaACuenta(parteId))}
       />
     );
   });

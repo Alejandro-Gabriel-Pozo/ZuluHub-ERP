@@ -142,7 +142,7 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("una venta con un pago aplicado antes de abrir: la ficha lleva al aviso con la salida a «Cobrar a cuenta», y no se cobra nada", async () => {
+  it("una venta con un pago aplicado antes de abrir: sola, abre con el aviso y la salida a «Cobrar a cuenta»; con otra sin pagos, abre esa y el selector deja ver la pagada; no se cobra nada", async () => {
     // El mismo cliente, ya sin deudas: un ticket nuevo de $1000 y un pago a cuenta de $400 antes de abrir la hoja.
     const otro = await sembrarTicketsACuenta(mundo, {
       precio: "1000.00",
@@ -163,6 +163,25 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
       .getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", { exact: false })
       .waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // Con otra venta sin pagos, abre esa; la pagada en parte se elige en «Ticket» y muestra su aviso.
+    const sinPagos = await sembrarTicketsACuenta(mundo, {
+      precio: "1000.00",
+      cantidad: 1,
+      mismoCliente: { clienteId: sembrado.clienteId, clienteNombre: sembrado.clienteNombre },
+    });
+    const conPagos = otro.tickets[0] as { ticketId: string };
+    const entero = sinPagos.tickets[0] as { ticketId: string };
+    await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${sembrado.clienteId}/cobrar`);
+    const selector = pagina.getByRole("combobox", { name: "Ticket", exact: true });
+    expect(await selector.inputValue()).toBe(entero.ticketId);
+    await pagina.getByRole("button", { name: "Cobrar $ 1.000,00", exact: true }).waitFor();
+    await selector.selectOption(conPagos.ticketId);
+    await pagina.waitForURL(`**/cobrar?ticket=${conPagos.ticketId}`);
+    await pagina
+      .getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", { exact: false })
+      .waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(await pagina.getByRole("button", { name: /^Cobrar \$/ }).count()).toBe(0);
     await pagina.getByRole("link", { name: "Cobrar a cuenta", exact: true }).click();
     await pagina.waitForURL(`**${rutaDeLaFichaDeCuenta(otro.clienteId)}/cobrar-a-cuenta`);
     expect(

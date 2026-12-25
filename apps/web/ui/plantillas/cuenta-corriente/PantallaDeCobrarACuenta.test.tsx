@@ -59,10 +59,12 @@ const HOJA: HojaParaCobrarALaCuenta = {
     fechaNegocio: "2026-10-12",
     ejemplarId: "ejemplar-1",
     total: { moneda: "ARS", monto: "1000.00" },
+    conPagos: false,
     venceEl: "2026-12-09",
     vencida: false,
     sucursal: "Centro",
   },
+  tickets: [],
   cajas: [CAJA_ABIERTA],
   jornadaActual: { fechaDeNegocio: "2026-11-09", estado: "ABIERTA" },
   opciones: { medios: MEDIOS, marcasDeTarjeta: [{ id: "visa", nombre: "Visa" }] },
@@ -90,6 +92,7 @@ async function pantalla(
     puedeCobrar: boolean;
     cobrar: Cobrar;
     salidaALaCuenta: SalidaDeLaVentaConPagos;
+    abrir: (ruta: string) => void;
   }> = {},
 ) {
   const cobrar = vi.fn<Cobrar>(o.cobrar ?? (() => Promise.resolve({ ok: true, dato: COBRADO })));
@@ -106,6 +109,7 @@ async function pantalla(
         o.salidaALaCuenta ?? { href: "/caja/cuenta-corriente/cliente-1/cobrar-a-cuenta" }
       }
       nuevoId={nuevoId}
+      {...(o.abrir === undefined ? {} : { abrir: o.abrir })}
       esperaEntreVerificacionesMs={10}
     />,
   );
@@ -398,6 +402,54 @@ describe("PantallaDeCobrarACuenta: cobrar", () => {
       expect(enlace.elements()).toHaveLength(0);
       await expect.element(page.getByText(salida.motivo)).toBeVisible();
     }
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  const DOS_TICKETS = [
+    {
+      ticketId: "ticket-0",
+      numero: 4820,
+      canal: "MOSTRADOR",
+      fechaNegocio: "2026-10-01",
+      conPagos: true,
+    },
+    {
+      ticketId: "ticket-1",
+      numero: 4821,
+      canal: "SALON",
+      fechaNegocio: "2026-10-12",
+      conPagos: false,
+    },
+  ] as const;
+  const selector = () => page.getByRole("combobox", { name: textosDeCobrarACuenta().ticket });
+
+  it("con varios tickets pendientes se elige cuál: están todos, arranca en el que propone el servidor y elegir otro abre su hoja", async () => {
+    const abrir = vi.fn<(ruta: string) => void>();
+    await pantalla({ hoja: { ...HOJA, tickets: DOS_TICKETS }, abrir });
+    await expect.element(selector()).toHaveValue("ticket-1");
+    expect(selector().element().querySelectorAll("option")).toHaveLength(2);
+    await userEvent.selectOptions(selector(), "ticket-0");
+    expect(abrir).toHaveBeenCalledWith("/caja/cuenta-corriente/cliente-1/cobrar?ticket=ticket-0");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("un ticket con pagos abre con el aviso y su salida en lugar del formulario", async () => {
+    await pantalla({
+      hoja: { ...HOJA, ticket: { ...HOJA.ticket, conPagos: true }, tickets: DOS_TICKETS },
+    });
+    await expect
+      .element(
+        page.getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", {
+          exact: false,
+        }),
+      )
+      .toBeVisible();
+    await expect.element(selector()).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: textosDeCobrarACuenta().cobrarALaCuenta }))
+      .toBeVisible();
+    expect(boton(COBRAR).elements()).toHaveLength(0);
+    expect(medio().elements()).toHaveLength(0);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
