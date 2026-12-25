@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { DocumentoAImprimir } from "./ImpresionDelDocumento.cliente";
+import type { PedidoDeAnular } from "./HojaDeAnularItem.cliente";
 
 type Accion<R> = (pedido: unknown) => Promise<Respuesta<R>>;
 
@@ -102,11 +103,7 @@ export function useCocinaDeLaMesa(
       );
     },
     /** Anular un ítem ya enviado: el aviso a cocina sale por el mismo camino de impresión. */
-    anular: (
-      pedido: Readonly<{ lineaId: string; cantidad: string; motivo: string }>,
-      titulo: string,
-      alTerminar: () => void,
-    ) => {
+    anular: (pedido: PedidoDeAnular, titulo: string, alTerminar: () => void) => {
       if (cuentaId === null) return;
       const i = intento(intentoDelAviso, JSON.stringify(pedido));
       void ejecutar(acciones.anular, { cuentaId, ...pedido, avisoId: i.id }, (dato) => {

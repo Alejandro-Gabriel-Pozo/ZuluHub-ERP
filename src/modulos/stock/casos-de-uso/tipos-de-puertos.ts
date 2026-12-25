@@ -63,6 +63,10 @@ export type EntradaDeSalidaPorVenta = Readonly<{
   confirmaciones?: readonly string[] | undefined;
 }>;
 
+/** La salida de lo anulado que se perdió: como la de una venta, con la anulación como origen. */
+export type EntradaDeSalidaPorPerdida = Omit<EntradaDeSalidaPorVenta, "origen" | "fechaDeNegocio"> &
+  Readonly<{ origen: Readonly<{ tipo: "ANULACION_DE_ITEM"; id: string }> }>;
+
 /** Algo que el llamador debería saber y que no impide la venta. */
 export type AvisoDeSalidaPorVenta =
   AvisoDeExplosion | (Readonly<{ tipo: "EXISTENCIA_NEGATIVA" }> & DetalleDeNegativo);

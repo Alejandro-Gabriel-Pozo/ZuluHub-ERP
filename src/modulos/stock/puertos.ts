@@ -9,7 +9,10 @@ import {
 import { ajustarCostoPorOrigen } from "./casos-de-uso/ajuste-de-costo";
 import type { EntradaDeAjusteDeCosto, SalidaDeAjusteDeCosto } from "./casos-de-uso/ajuste-de-costo";
 import { registrarEntradaPorOrigen, revertirPorOrigen } from "./casos-de-uso/reversion-y-entrada";
-import { registrarSalidaPorVenta } from "./casos-de-uso/salida-por-venta";
+import {
+  registrarSalidaPorPerdida,
+  registrarSalidaPorVenta,
+} from "./casos-de-uso/salida-por-venta";
 import { registrarCorreccionDeRecepcion } from "./casos-de-uso/correccion-por-origen";
 import { anularSalidaPorOrigen, registrarSalidaPorOrigen } from "./casos-de-uso/salida-por-origen";
 import type {
@@ -19,6 +22,7 @@ import type {
   EntradaDeEntradaPorOrigen,
   EntradaDeReversionPorOrigen,
   EntradaDeSalidaPorOrigen,
+  EntradaDeSalidaPorPerdida,
   EntradaDeSalidaPorVenta,
   ExistenciaDeProducto,
   SalidaDeAnulacionPorOrigen,
@@ -54,6 +58,12 @@ export interface ConsumoDeStock {
     tx: TxDeStock,
     contexto: ContextoOperativo,
     entrada: EntradaDeSalidaPorVenta,
+  ): Promise<R<SalidaDeSalidaPorVenta>>;
+  /** Lo anulado después de enviarlo que se perdió o se consumió. */
+  registrarSalidaPorPerdidaEnTx(
+    tx: TxDeStock,
+    contexto: ContextoOperativo,
+    entrada: EntradaDeSalidaPorPerdida,
   ): Promise<R<SalidaDeSalidaPorVenta>>;
 }
 
@@ -152,6 +162,8 @@ export type PuertosDeStock = Readonly<{
 export const crearConsumoDeStock = ({ reglas }: DependenciasDePuertosDeStock): ConsumoDeStock => ({
   registrarSalidaPorVentaEnTx: (tx, contexto, entrada) =>
     registrarSalidaPorVenta(tx, contexto, reglas, entrada),
+  registrarSalidaPorPerdidaEnTx: (tx, contexto, entrada) =>
+    registrarSalidaPorPerdida(tx, contexto, reglas, entrada),
 });
 
 export const crearReversionDeStock = (): ReversionDeStock => ({ revertirPorOrigen });
