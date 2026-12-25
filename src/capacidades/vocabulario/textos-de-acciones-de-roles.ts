@@ -15,6 +15,7 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-IDE-002" };
 const FUENTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-026" };
+const FUENTE_DE_MOTIVOS: FuenteDeTexto = { decision: "DEC-IDE-014" };
 /** Los nombres de los diez permisos de «Comprobantes de venta cargados» (CVC-2a): DEC-CVC-017 (aceptados por el orquestador, delegación fila 173, con las palabras de la maqueta v14). */
 const FUENTE_DE_VENTAS_CARGADAS: FuenteDeTexto = { decision: "DEC-CVC-017" };
 const FUENTE_DE_RUBROS_PARA_CAJA: FuenteDeTexto = { decision: "DEC-COM-054" };
@@ -349,6 +350,12 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.tarifas.editar": nombre("Editar tarifas", undefined, FUENTE_DE_TARIFAS),
   "roles.accion.tarifas.pausar": nombre("Pausar tarifas", undefined, FUENTE_DE_TARIFAS),
   "roles.accion.tarifas.reactivar": nombre("Reactivar tarifas", undefined, FUENTE_DE_TARIFAS),
+  // Motivos por empresa: SUPUESTO (DEC-IDE-014) (etiqueta propuesta por el ingeniero, pendiente de aceptación del orquestador, fila 173).
+  "roles.accion.motivos.administrar": nombre(
+    "Administrar los motivos",
+    undefined,
+    FUENTE_DE_MOTIVOS,
+  ),
   // Rubros de gasto (GS-1): etiqueta ACEPTADA por el orquestador (delegación del 15/11/2026, fila 173; es el nombre del permiso que el dueño aprobó el 03/12/2026).
   "roles.accion.rubros_de_gasto.administrar": nombre(
     "Administrar los rubros de gasto",

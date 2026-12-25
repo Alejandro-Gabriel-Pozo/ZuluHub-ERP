@@ -3340,6 +3340,19 @@
       "decision": "DEC-RES-055"
     }
   },
+  "roles.accion.motivos.administrar": {
+    "porDefecto": "Administrar los motivos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-014"
+    }
+  },
   "roles.accion.rubros_de_gasto.administrar": {
     "porDefecto": "Administrar los rubros de gasto",
     "usos": [

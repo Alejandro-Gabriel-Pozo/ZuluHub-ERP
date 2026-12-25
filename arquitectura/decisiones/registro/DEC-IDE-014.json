@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-014",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Los motivos de negocio los administran el gerente y el administrador, con un permiso propio (motivos.administrar). Elegir un motivo al operar no pide permiso nuevo.",
+  "que_cambia": "Permiso nuevo. Cada empresa adapta sus listas: agrega, corrige, desactiva y reactiva; nada se borra y el tipo de cada motivo no cambia.",
+  "donde": "Dueño 25/12/2026, transmitido por el orquestador (respuesta al plan de motivos). La etiqueta del permiso, «Administrar los motivos», es propuesta del ingeniero y espera aceptación."
+}

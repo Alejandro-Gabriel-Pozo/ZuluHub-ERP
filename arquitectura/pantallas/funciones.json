@@ -1678,6 +1678,30 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/cuenta/roles"
     },
+    "listas.activarMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.corregirMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.crearMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.ordenarMotivos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
     "plataforma.activarDominio": {
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/dominios"
