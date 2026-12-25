@@ -24,7 +24,7 @@ export type EntradaDeCerradasSinConsumo = Readonly<{
 
 type R = Resultado<
   readonly CerradasDeUnaPersonaEnUnDia[],
-  ErrorDeConsultaDeSalon | "FILTRO_INVALIDO"
+  ErrorDeConsultaDeSalon | "FILTRO_INVALIDO" | "FECHAS_INVERTIDAS"
 >;
 
 /**
@@ -40,10 +40,10 @@ export function crearConsultaDeCerradasSinConsumo(dependencias: DependenciasDeCo
       if (!esUuid(entrada.sucursalId)) return err("IDENTIFICADOR_INVALIDO");
       const desde = fechaCivilDesdeTexto(entrada.desde);
       const hasta = fechaCivilDesdeTexto(entrada.hasta);
-      if (!desde.ok || !hasta.ok || desde.valor > hasta.valor) return err("FILTRO_INVALIDO");
+      if (!desde.ok || !hasta.ok) return err("FILTRO_INVALIDO");
       return dependencias.transacciones.ejecutar<
         readonly CerradasDeUnaPersonaEnUnDia[],
-        ErrorDeConsultaDeSalon
+        ErrorDeConsultaDeSalon | "FECHAS_INVERTIDAS"
       >({ contexto, aislamiento: "read committed", soloLectura: true }, async (tx) => {
         const permiso = await exigirAccion(
           dependencias.reglas,
@@ -66,6 +66,8 @@ export function crearConsultaDeCerradasSinConsumo(dependencias: DependenciasDeCo
           sucursal,
         );
         if (!permitida.ok) return permitida;
+        // Recién acá: a quien no puede ver el reporte no se le cuenta nada de lo que pidió.
+        if (desde.valor > hasta.valor) return err("FECHAS_INVERTIDAS");
         return ok(
           await tx.cierresSinConsumo.porDiaYPersona(
             contexto.empresaId,

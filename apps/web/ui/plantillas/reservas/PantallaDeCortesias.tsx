@@ -26,7 +26,7 @@ export function PantallaDeCortesias({
             key={`${cortesias.filtros.periodo.desde}-${cortesias.filtros.periodo.hasta}`}
             {...cortesias.filtros}
           />
-          {cortesias.vacio !== null ? (
+          {cortesias.filtros.error !== undefined ? null : cortesias.vacio !== null ? (
             <p className={estilos["detalle"]}>{cortesias.vacio}</p>
           ) : (
             <table className={estilos["tabla"]} aria-label={cortesias.titulo}>

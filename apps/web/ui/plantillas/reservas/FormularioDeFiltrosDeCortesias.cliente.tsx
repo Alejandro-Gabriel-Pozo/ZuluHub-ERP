@@ -10,6 +10,7 @@ export function FormularioDeFiltrosDeCortesias({
   accion,
   periodo,
   textos,
+  error,
 }: CortesiasArmadas["filtros"]) {
   const [desde, setDesde] = useState(periodo.desde);
   const [hasta, setHasta] = useState(periodo.hasta);
@@ -30,6 +31,7 @@ export function FormularioDeFiltrosDeCortesias({
         tipo="date"
         valor={hasta}
         alCambiar={setHasta}
+        error={error}
       />
     </FormularioDeFiltros>
   );

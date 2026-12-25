@@ -12,6 +12,8 @@ export type CerradasArmadas = Readonly<{
     accion: string;
     periodo: Readonly<{ desde: string; hasta: string }>;
     textos: Readonly<{ desde: string; hasta: string; aplicar: string }>;
+    /** El período pedido está al revés: se dice en «Hasta» y no hay tabla. */
+    error: string | undefined;
   }>;
   columnas: Readonly<{ fecha: string; persona: string; cuentas: string }>;
   titulo: string;
@@ -23,6 +25,7 @@ export function armarLasCerradas(
   datos: Readonly<{
     desde: string;
     hasta: string;
+    fechasInvertidas?: true;
     filas: readonly Readonly<{ dia: string; persona: string | null; cuentas: number }>[];
   }>,
   d: DiccionarioResuelto = {},
@@ -37,6 +40,9 @@ export function armarLasCerradas(
         hasta: texto(d, "fiscal.pantalla.listado_rotulo_hasta"),
         aplicar: texto(d, "fiscal.pantalla.listado_aplicar"),
       },
+      error: datos.fechasInvertidas
+        ? texto(d, "fiscal.pantalla.listado_error_fechas_invertidas")
+        : undefined,
     },
     columnas: {
       fecha: texto(d, "fiscal.pantalla.rotulo_fecha"),
@@ -44,7 +50,10 @@ export function armarLasCerradas(
       cuentas: texto(d, "salon.texto.unir_cuentas"),
     },
     titulo,
-    vacio: datos.filas.length === 0 ? texto(d, "catalogo.lista.sin_resultados") : null,
+    vacio:
+      datos.filas.length === 0 && !datos.fechasInvertidas
+        ? texto(d, "catalogo.lista.sin_resultados")
+        : null,
     filas: datos.filas.map((f, i) => ({
       clave: `${f.dia}-${String(i)}`,
       fecha: fechaParaMostrar(civil(f.dia)),

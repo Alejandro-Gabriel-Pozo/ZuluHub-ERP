@@ -34,6 +34,26 @@ describe("PantallaDeCerradasSinConsumo", () => {
     expect(page.getByRole("table").elements()).toHaveLength(0);
   });
 
+  it("con las fechas al revés queda el filtro para corregirlas, lo dice y no arma tabla; axe", async () => {
+    await render(
+      <PantallaDeCerradasSinConsumo
+        cerradas={armarLasCerradas({
+          desde: "2026-12-24",
+          hasta: "2026-12-01",
+          filas: [],
+          fechasInvertidas: true,
+        })}
+      />,
+    );
+    await expect.element(page.getByText("La fecha «desde» es posterior a «hasta».")).toBeVisible();
+    await expect.element(page.getByLabelText("Desde")).toHaveValue("2026-12-24");
+    await expect.element(page.getByLabelText("Hasta")).toBeInvalid();
+    await expect.element(page.getByRole("button", { name: "Aplicar filtros" })).toBeEnabled();
+    expect(page.getByRole("table").elements()).toHaveLength(0);
+    expect(page.getByText("Sin resultados").elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("sin lectura va solo el error", async () => {
     await render(<PantallaDeCerradasSinConsumo cerradas={null} error={<p>falló</p>} />);
     await expect.element(page.getByText("falló")).toBeVisible();
