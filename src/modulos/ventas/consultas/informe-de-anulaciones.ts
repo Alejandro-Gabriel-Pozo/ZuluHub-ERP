@@ -3,9 +3,11 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
-import { err, ok } from "../../../primitivas/resultado/resultado";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../../primitivas/tiempo/fecha-civil";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
+import type { InformeDeAnulaciones } from "../persistencia/lecturas-de-anulaciones";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
 
 export type EntradaDeInformeDeAnulaciones = Readonly<{
@@ -57,11 +59,18 @@ export async function informeDeAnulaciones(
   return informe === null ? err("DEMASIADAS_ANULACIONES" as const) : ok(informe);
 }
 
+type ErrorDelInforme = Extract<
+  Awaited<ReturnType<typeof informeDeAnulaciones>>,
+  { ok: false }
+>["error"];
+type Respondido = Promise<Resultado<InformeDeAnulaciones, ErrorDelInforme | ErrorDePersistencia>>;
+
 /** El informe como lo llama la aplicación: en su transacción de solo lectura. */
 export function consultaDeInformeDeAnulaciones(dependencias: DependenciasDeConsultasDeVentas) {
-  return (contexto: ContextoOperativo, entrada: EntradaDeInformeDeAnulaciones) =>
+  return (contexto: ContextoOperativo, entrada: EntradaDeInformeDeAnulaciones): Respondido =>
     dependencias.transacciones.ejecutar(
       { contexto, aislamiento: "read committed", soloLectura: true },
-      (tx) => informeDeAnulaciones(tx, contexto, dependencias, entrada),
+      (tx): Promise<Resultado<InformeDeAnulaciones, ErrorDelInforme>> =>
+        informeDeAnulaciones(tx, contexto, dependencias, entrada),
     );
 }
