@@ -75,7 +75,7 @@ const COMPLETO = {
 
 /** El filtro de `jq` del workflow, ejecutado sobre el ejemplo. */
 function reducir(filtro: string): Record<string, unknown> {
-  const r = spawnSync("jq", ["--arg", "sha", "s", "--argjson", "tamano", "10", filtro], {
+  const r = spawnSync("bash", ["-c", 'jq --arg sha s --argjson tamano 10 "$1"', "x", filtro], {
     encoding: "utf8",
     input: JSON.stringify(COMPLETO),
   });
