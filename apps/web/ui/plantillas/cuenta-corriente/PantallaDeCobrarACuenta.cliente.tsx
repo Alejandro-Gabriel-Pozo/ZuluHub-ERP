@@ -10,6 +10,7 @@ import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { DatosDelMedio } from "../cobrar/DatosDelMedio.cliente";
 import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
+import { AvisoDeVentaConPagos, type SalidaDeLaVentaConPagos } from "./AvisoDeVentaConPagos";
 import {
   cambiarDeMedio,
   cambiarUnDato,
@@ -50,8 +51,8 @@ export type PropsDePantallaDeCobrarACuenta = Readonly<{
   hrefDeLaFicha: string;
   /** «Cobrar otro ticket»: la misma pantalla, que lee el siguiente cargo pendiente. */
   hrefDeCobrarOtro: string;
-  /** La cobranza a cuenta del cliente (cualquier importe): `null` sin `cuenta_corriente.cobrar_a_cuenta` (ayuda: el servidor decide). Solo se ofrece cuando el ticket ya tiene pagos en la cuenta. */
-  hrefDeCobrarALaCuenta: string | null;
+  /** La salida cuando el cobro se rechaza porque la venta ya tiene pagos en la cuenta. */
+  salidaALaCuenta: SalidaDeLaVentaConPagos;
   nuevoId?: () => string;
   esperaEntreVerificacionesMs?: number | undefined;
 }>;
@@ -70,7 +71,7 @@ export function PantallaDeCobrarACuenta({
   cobrar,
   hrefDeLaFicha,
   hrefDeCobrarOtro,
-  hrefDeCobrarALaCuenta,
+  salidaALaCuenta,
   nuevoId = uuid,
   esperaEntreVerificacionesMs,
 }: PropsDePantallaDeCobrarACuenta) {
@@ -204,15 +205,17 @@ export function PantallaDeCobrarACuenta({
           <p className={estilos["suave"]}>{lineaDeLaCaja(cajas, cajaId)}</p>
         </>
       )}
-      {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
+      {envio.estado.tipo !== "rechazado" ? null : envio.estado.rechazo.codigo ===
+        "VENTAS_VENTA_CON_PAGOS_EN_CUENTA" ? (
+        <AvisoDeVentaConPagos
+          error={envio.estado.rechazo}
+          salida={salidaALaCuenta}
+          texto={textos.cobrarALaCuenta}
+        />
+      ) : (
+        <ErrorDeRespuesta error={envio.estado.rechazo} />
+      )}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-      {hrefDeCobrarALaCuenta !== null &&
-      envio.estado.tipo === "rechazado" &&
-      envio.estado.rechazo.codigo === "VENTAS_VENTA_CON_PAGOS_EN_CUENTA" ? (
-        <div className={estilos["acciones"]}>
-          <EnlaceDeAccion href={hrefDeCobrarALaCuenta}>{textos.cobrarALaCuenta}</EnlaceDeAccion>
-        </div>
-      ) : null}
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={hrefDeLaFicha}>
           {textos.cancelar}

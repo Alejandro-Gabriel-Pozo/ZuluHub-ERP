@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
 import { crearCobroACuenta } from "../../src/composicion/cobro-a-cuenta";
 import {
   cobrarUnTicketACuenta,
@@ -192,6 +193,52 @@ describe.skipIf(base === null)("composición web: cobrar un ticket a cuenta (CC-
     expect(
       await ticketACobrarDelCliente(d, e.gerente, { clienteId: c, ticketId: delOtro.ticketId }),
     ).toEqual({ ok: true, dato: null });
+  });
+
+  /** Un pago aplicado a mano al cargo del ticket, por el libro (como lo deja una cobranza a cuenta anterior). */
+  const pagarEnCuenta = async (clienteId: string, ticketId: string, monto: string) => {
+    const cargo = (
+      await m.filas<{ id: string }>(
+        "select id from asiento_de_saldo where origen_tipo = 'ventas.ticket' and origen_id = $1 and anula_a is null",
+        [ticketId],
+      )
+    )[0]?.id as string;
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    valorDe(
+      await crearCobranzaACuenta({
+        transacciones: m.entorno as never,
+        reglas: m.reglas,
+      }).cobrarACuenta(e.gerente, {
+        claveDeIdempotencia: nuevaClave(),
+        clienteId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto },
+          },
+        ],
+      }),
+    );
+    return cargo;
+  };
+  const CON_PAGOS = { ok: false, error: { codigo: "VENTAS_VENTA_CON_PAGOS_EN_CUENTA" } };
+
+  it("con un pago parcial previo, la hoja no se traba: sin pedir un ticket trae el que no tiene pagos, y el que los tiene dice su motivo", async () => {
+    const c = await cliente();
+    const viejo = await aCuenta(c);
+    await pagarEnCuenta(c, viejo.ticketId, "400.00");
+    // Solo queda el pagado en parte: sin pedirlo y pidiéndolo, la hoja dice por qué.
+    for (const pedidoDeHoja of [{ clienteId: c }, { clienteId: c, ticketId: viejo.ticketId }]) {
+      expect(await ticketACobrarDelCliente(d, e.gerente, pedidoDeHoja)).toMatchObject(CON_PAGOS);
+    }
+    const nuevo = await aCuenta(c);
+    const sinPedir = await ticketACobrarDelCliente(d, e.gerente, { clienteId: c });
+    expect(sinPedir.ok && sinPedir.dato?.ticket.ticketId).toBe(nuevo.ticketId);
+    expect(
+      await ticketACobrarDelCliente(d, e.gerente, { clienteId: c, ticketId: viejo.ticketId }),
+    ).toMatchObject(CON_PAGOS);
   });
 
   it("cobra el ticket: caja y cobranza del libro juntas, el saldo del cliente baja y la respuesta trae lo hecho", async () => {

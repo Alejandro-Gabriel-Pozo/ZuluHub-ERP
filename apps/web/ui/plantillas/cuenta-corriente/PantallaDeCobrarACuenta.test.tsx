@@ -13,6 +13,7 @@ import {
 } from "../../pruebas/ayudas";
 import type { MedioParaCobrar } from "../cobrar/modelo-de-cobro";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
+import type { SalidaDeLaVentaConPagos } from "./AvisoDeVentaConPagos";
 import { PantallaDeCobrarACuenta } from "./PantallaDeCobrarACuenta.cliente";
 import type { HojaParaCobrarALaCuenta, TicketCobradoALaCuenta } from "./modelo-de-cobrar-a-cuenta";
 import { textosDeCobrarACuenta } from "./textos-de-cobrar-a-cuenta";
@@ -88,7 +89,7 @@ async function pantalla(
     hoja: HojaParaCobrarALaCuenta;
     puedeCobrar: boolean;
     cobrar: Cobrar;
-    hrefDeCobrarALaCuenta: string | null;
+    salidaALaCuenta: SalidaDeLaVentaConPagos;
   }> = {},
 ) {
   const cobrar = vi.fn<Cobrar>(o.cobrar ?? (() => Promise.resolve({ ok: true, dato: COBRADO })));
@@ -101,10 +102,8 @@ async function pantalla(
       cobrar={cobrar}
       hrefDeLaFicha="/caja/cuenta-corriente/cliente-1"
       hrefDeCobrarOtro="/caja/cuenta-corriente/cliente-1/cobrar"
-      hrefDeCobrarALaCuenta={
-        o.hrefDeCobrarALaCuenta === undefined
-          ? "/caja/cuenta-corriente/cliente-1/cobrar-a-cuenta"
-          : o.hrefDeCobrarALaCuenta
+      salidaALaCuenta={
+        o.salidaALaCuenta ?? { href: "/caja/cuenta-corriente/cliente-1/cobrar-a-cuenta" }
       }
       nuevoId={nuevoId}
       esperaEntreVerificacionesMs={10}
@@ -376,37 +375,31 @@ describe("PantallaDeCobrarACuenta: cobrar", () => {
   });
 
   it.each([
-    [
-      "con permiso, con el botón a su cuenta",
-      "/caja/cuenta-corriente/cliente-1/cobrar-a-cuenta",
-      1,
-    ],
-    ["sin permiso, sin botón", null, 0],
-  ] as const)(
-    "una venta que ya tiene pagos en la cuenta lo dice (%s)",
-    async (_caso, href, enlaces) => {
-      await pantalla({
-        hrefDeCobrarALaCuenta: href,
-        cobrar: () =>
-          Promise.resolve({
-            ok: false,
-            error: errorDeCodigo("VENTAS_VENTA_CON_PAGOS_EN_CUENTA"),
-          }),
-      });
-      await userEvent.click(boton(COBRAR));
-      await expect
-        .element(
-          page.getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", {
-            exact: false,
-          }),
-        )
-        .toBeVisible();
-      const enlace = page.getByRole("link", { name: textosDeCobrarACuenta().cobrarALaCuenta });
-      expect(enlace.elements()).toHaveLength(enlaces);
-      if (href !== null) await expect.element(enlace).toHaveAttribute("href", href);
-      expect(await violacionesDeAccesibilidad()).toEqual([]);
-    },
-  );
+    ["con permiso, con el enlace a su cuenta", { href: "/caja/x/cobrar-a-cuenta" }],
+    ["sin permiso, con a quién pedirlo", { motivo: "Pedíselo a alguien con ese permiso." }],
+  ] as const)("una venta que ya tiene pagos en la cuenta lo dice (%s)", async (_caso, salida) => {
+    await pantalla({
+      salidaALaCuenta: salida,
+      cobrar: () =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("VENTAS_VENTA_CON_PAGOS_EN_CUENTA") }),
+    });
+    await userEvent.click(boton(COBRAR));
+    await expect
+      .element(
+        page.getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", {
+          exact: false,
+        }),
+      )
+      .toBeVisible();
+    const enlace = page.getByRole("link", { name: textosDeCobrarACuenta().cobrarALaCuenta });
+    if ("href" in salida) {
+      await expect.element(enlace).toHaveAttribute("href", salida.href);
+    } else {
+      expect(enlace.elements()).toHaveLength(0);
+      await expect.element(page.getByText(salida.motivo)).toBeVisible();
+    }
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
 
   it("un rechazo del servidor lo dice, no pasa a «Cobrado» y el siguiente intento lleva otra clave", async () => {
     let intento = 0;

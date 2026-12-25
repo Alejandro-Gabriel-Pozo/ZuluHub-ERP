@@ -140,4 +140,33 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
     ).toBe(2);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("una venta con un pago aplicado antes de abrir: la ficha lleva al aviso con la salida a «Cobrar a cuenta», y no se cobra nada", async () => {
+    // El mismo cliente, ya sin deudas: un ticket nuevo de $1000 y un pago a cuenta de $400 antes de abrir la hoja.
+    const otro = await sembrarTicketsACuenta(mundo, {
+      precio: "1000.00",
+      cantidad: 1,
+      mismoCliente: { clienteId: sembrado.clienteId, clienteNombre: sembrado.clienteNombre },
+    });
+    await ir(`${rutaDeLaFichaDeCuenta(otro.clienteId)}/cobrar-a-cuenta`);
+    await pagina.getByRole("textbox", { name: "Importe" }).fill("400");
+    await pagina.getByRole("button", { name: "Cobrar $ 400,00", exact: true }).click();
+    await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
+    const antes = await contar("select count(*)::text as n from cobro where empresa_id = $1", [
+      mundo.empresa,
+    ]);
+
+    await ir(rutaDeLaFichaDeCuenta(otro.clienteId));
+    await pagina.getByRole("link", { name: "Cobrar un ticket", exact: true }).click();
+    await pagina
+      .getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", { exact: false })
+      .waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("link", { name: "Cobrar a cuenta", exact: true }).click();
+    await pagina.waitForURL(`**${rutaDeLaFichaDeCuenta(otro.clienteId)}/cobrar-a-cuenta`);
+    expect(
+      await contar("select count(*)::text as n from cobro where empresa_id = $1", [mundo.empresa]),
+    ).toBe(antes);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

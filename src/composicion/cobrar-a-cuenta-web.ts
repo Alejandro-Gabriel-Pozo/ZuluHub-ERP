@@ -1,5 +1,7 @@
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { importeDesdeTexto } from "../primitivas/dinero/importe";
+import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuesta, aRespuestaDeExcepcion, type DependenciasDeRespuesta } from "./a-respuesta";
 import type { CajasParaCobrarParaLaPantalla, OpcionesDeCobroParaLaPantalla } from "./cobrar-web";
@@ -87,6 +89,15 @@ export async function ticketACobrarDelCliente(
     const ticket = await d.cobro().ticketACobrar(contexto, { ticketId: cargo.valor.ticketId });
     if (!ticket.ok) return ticket;
     const t = ticket.valor;
+    // Con pagos ya aplicados en la cuenta, el ticket no se cobra entero (DEC-VEN-142): la hoja lo dice en vez de caer en el genérico.
+    if (
+      t.estado === "EMITIDO" &&
+      t.cliente.id === cargo.valor.cliente.id &&
+      importeDesdeTexto(ARS, cargo.valor.pendiente.monto).unidades <
+        importeDesdeTexto(ARS, t.total.monto).unidades
+    ) {
+      return err("VENTA_CON_PAGOS_EN_CUENTA");
+    }
     // El cargo del libro y el ticket tienen que contar lo mismo: del mismo cliente, por el mismo total y todavía sin cobrar.
     if (
       t.estado !== "EMITIDO" ||
