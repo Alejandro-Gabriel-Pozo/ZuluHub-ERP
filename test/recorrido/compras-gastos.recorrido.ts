@@ -185,15 +185,15 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
     await pagina.waitForURL(/\/compras\/gastos\/[0-9a-f-]{36}$/);
     await pagina.getByText("A pagar").waitFor();
     await pagina
-      .getByText("Casa central · 60,00 %")
+      .getByText("Casa central · 60 %")
       .first()
       .waitFor()
       .catch(() => undefined);
     const cuerpo = await pagina.locator("body").innerText();
     expect(cuerpo).toContain("Luz del Norte");
     expect(cuerpo).toContain("Electricidad");
-    expect(cuerpo).toMatch(/Casa central · 60[.,]00 % · \$\s?3\.000,00/);
-    expect(cuerpo).toMatch(/Norte · 40[.,]00 % · \$\s?2\.000,00/);
+    expect(cuerpo).toMatch(/Casa central · 60 % · \$\s?3\.000,00/);
+    expect(cuerpo).toMatch(/Norte · 40 % · \$\s?2\.000,00/);
     expect(await gastos()).toBe(1);
     expect(await auditorias("GASTO_REGISTRADO")).toBe(1);
     expect(await cargos()).toBe(1);
@@ -259,10 +259,10 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
     await pagina.waitForURL(/\/compras\/gastos\/[0-9a-f-]{36}$/);
     await pagina.getByText("Historial de imputación").first().waitFor();
     const cuerpo = await pagina.locator("body").innerText();
-    expect(cuerpo).toMatch(/Casa central · 30[.,]00 % · \$\s?1\.500,00/);
-    expect(cuerpo).toMatch(/Norte · 70[.,]00 % · \$\s?3\.500,00/);
+    expect(cuerpo).toMatch(/Casa central · 30 % · \$\s?1\.500,00/);
+    expect(cuerpo).toMatch(/Norte · 70 % · \$\s?3\.500,00/);
     expect(cuerpo).toContain("El medidor es compartido");
-    expect(cuerpo).toMatch(/Casa central · 60[.,]00 %/);
+    expect(cuerpo).toMatch(/Casa central · 60 %/);
     expect(
       await contar("select count(*)::text as n from ajuste_de_imputacion where empresa_id = $1", [
         mundo.empresa,

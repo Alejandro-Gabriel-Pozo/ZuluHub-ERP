@@ -153,14 +153,47 @@ describe("Ficha de un gasto", () => {
     await render(ficha());
     await expect.element(page.getByText("A pagar")).toBeVisible();
     await expect.element(page.getByText("Electricidad")).toBeVisible();
-    await expect.element(page.getByText("Casa central · 60.00 % · $ 7.260,00")).toBeVisible();
-    await expect.element(page.getByText("Norte · 40.00 % · $ 4.840,00")).toBeVisible();
+    await expect.element(page.getByText("Casa central · 60 % · $ 7.260,00")).toBeVisible();
+    await expect.element(page.getByText("Norte · 40 % · $ 4.840,00")).toBeVisible();
     await expect
-      .element(page.getByText("Sin sucursal (administración central) · 0.01 % · $ 0,00"))
+      .element(page.getByText("Sin sucursal (administración central) · 0,01 % · $ 0,00"))
       .toBeVisible();
     await expect.element(page.getByText("$ 12.100,00")).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
+
+  it.each([
+    ["dos sucursales", ["66.67", "33.33"], ["66,67", "33,33"]],
+    ["tres sucursales", ["33.34", "33.33", "33.33"], ["33,34", "33,33", "33,33"]],
+  ])(
+    "el reparto con resto entre %s se ve con coma, en la ficha y en el historial",
+    async (_caso, porcentajes, vistos) => {
+      const reparto = porcentajes.map((porcentaje, i) => ({
+        sucursalId: [CENTRO, NORTE, null][i] ?? null,
+        porcentaje,
+      }));
+      await render(
+        ficha({
+          totales: null,
+          imputaciones: reparto.map((r) => ({ ...r, importe: null })),
+          historial: [
+            {
+              numero: 1,
+              registradoPor: null,
+              registradoEn: null,
+              motivo: "Ajuste",
+              imputaciones: reparto,
+            },
+          ],
+        }),
+      );
+      const nombres = ["Casa central", "Norte", "Sin sucursal (administración central)"];
+      const texto = () => document.body.textContent ?? "";
+      for (const [i, visto] of vistos.entries())
+        await expect.element(page.getByText(`${nombres[i]} · ${visto} %`).first()).toBeVisible();
+      for (const porcentaje of porcentajes) expect(texto()).not.toContain(porcentaje);
+    },
+  );
 
   it("sin costos.ver no hay ningún importe: ni el total, ni el neto, ni lo que carga cada sucursal", async () => {
     await render(
@@ -173,7 +206,7 @@ describe("Ficha de un gasto", () => {
       }),
     );
     expect(document.body.textContent).not.toContain("$");
-    await expect.element(page.getByText("Casa central · 100.00 %")).toBeVisible();
+    await expect.element(page.getByText("Casa central · 100 %")).toBeVisible();
   });
 
   it("un gasto anulado lo dice; el aviso de un gasto parecido es un enlace al primero y no bloquea nada", async () => {
@@ -277,7 +310,7 @@ describe("Ficha de un gasto: ajustar, anular e historial (GS-3)", () => {
     await expect
       .element(page.getByText("ana@hotel.test · 04/12/2026 · El medidor es compartido"))
       .toBeVisible();
-    await expect.element(page.getByText("Casa central · 100.00 %")).toBeVisible();
+    await expect.element(page.getByText("Casa central · 100 %")).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
