@@ -1,3 +1,4 @@
+import { MOTIVOS_QUE_NO_SON_ANULACION } from "../dominio/motivo";
 import { sql, type Kysely, type RawBuilder } from "kysely";
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
@@ -222,6 +223,8 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
           from cuenta_consumo c
          where c.empresa_id = ${empresa} and c.sucursal_id = ${sucursal} and c.estado = 'ANULADA'
            and fecha_de_negocio_de(c.empresa_id, c.sucursal_id, c.resuelta_en) = ${jornada}::date
+           -- Lo que anula el sistema (mesa liberada, lo unido o dividido ya cobrado) no es una anulación de negocio.
+           and c.motivo <> all(${MOTIVOS_QUE_NO_SON_ANULACION}::text[])
         union all
         select 'LINEA', l.cuenta_id, l.id, l.descripcion, round(coalesce(l.importe_fijo, l.precio_unitario * l.cantidad), 2)::text,
                l.motivo_de_anulacion, l.anulada_por, l.anulada_en
@@ -231,6 +234,7 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
            and fecha_de_negocio_de(l.empresa_id, c.sucursal_id, l.anulada_en) = ${jornada}::date
            -- Un traslado (unir, dividir) no es una anulación de negocio (X6, E7); el resto de una anulación parcial (RESTO) sí cuenta.
            and not exists (select 1 from linea_copiada k where k.empresa_id = l.empresa_id and k.linea_origen_id = l.id and k.modo <> 'RESTO')
+           and l.motivo_de_anulacion <> all(${MOTIVOS_QUE_NO_SON_ANULACION}::text[])
          order by 8, 2, 3`.execute(db);
       return filas.rows.map((f) => ({
         tipo: f["tipo"] as "CUENTA" | "LINEA",
