@@ -602,6 +602,14 @@ describe("Cargar factura", () => {
     await userEvent.type(page.getByLabelText("Total según la factura"), "2420");
   }
 
+  it("el «Período» escrito y borrado no deja avisando", async () => {
+    await render(pantalla(servidorFalso()));
+    await userEvent.fill(page.getByLabelText("Período"), "2026-11-01");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(page.getByLabelText("Período"), "");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+
   it("sin guardar avisa al salir; vacía no; guardada se apaga antes de ir a la factura", async () => {
     const avisabaAlSalir: boolean[] = [];
     await render(pantalla(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));

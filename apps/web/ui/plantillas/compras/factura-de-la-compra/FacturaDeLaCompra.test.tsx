@@ -155,6 +155,14 @@ describe("FormularioDeCargarLaFactura", () => {
 });
 
 describe("cargar la factura sin guardar", () => {
+  it("el «Período» escrito y borrado no deja avisando", async () => {
+    await render(formularioQueSale(servidorFalso(), () => undefined));
+    await userEvent.fill(page.getByLabelText("Período"), "2026-11-01");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(page.getByLabelText("Período"), "");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+
   it("lo precargado no avisa; con algo escrito avisa; borrado, no; guardada se apaga antes de salir", async () => {
     const servidor = servidorFalso();
     const avisabaAlSalir: boolean[] = [];
