@@ -41,8 +41,31 @@ export const TEXTOS_DEL_NUCLEO = {
         archivo: "apps/web/servidor/permisos-de-la-persona.ts",
         nombre: "ofertaConNombreDelPermiso",
       },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/servidor/permisos-de-la-persona.ts",
+        nombre: "errorConElPermisoQueFalta",
+      },
     ],
     fuente: { decision: "DEC-PAN-138" },
+  },
+
+  "error.adjuntos_no_disponibles": {
+    porDefecto: "Los adjuntos no están disponibles. Avisá al administrador.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/presupuestos-web.ts",
+        nombre: "traducirErrorDePresupuestos",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/adjuntos/textos-de-adjuntos.ts",
+        nombre: "textosDeAdjuntos",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-145" },
   },
 
   // Errores nuevos de marcas y planes que puede ver una empresa o la puerta de entrada.
@@ -118,5 +141,42 @@ export const TEXTOS_DEL_NUCLEO = {
       },
     ],
     fuente: { decision: "DEC-CAT-037" },
+  },
+  // Aviso al salir con datos sin guardar (DEC-PAN-141). El título reusa «Hay cambios sin guardar» del salón.
+  "formulario.sin_guardar.detalle": {
+    porDefecto: "Si salís ahora se pierde lo que escribiste.",
+    largoMaximo: 160,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        nombre: "AvisoDeCambiosSinGuardar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-141" },
+  },
+  "formulario.sin_guardar.seguir": {
+    porDefecto: "Seguir editando",
+    largoMaximo: 40,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        nombre: "AvisoDeCambiosSinGuardar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-141" },
+  },
+  "formulario.sin_guardar.salir": {
+    porDefecto: "Salir sin guardar",
+    largoMaximo: 40,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/patrones/AvisoDeCambiosSinGuardar.cliente.tsx",
+        nombre: "AvisoDeCambiosSinGuardar",
+      },
+    ],
+    fuente: { decision: "DEC-PAN-141" },
   },
 } as const;

@@ -96,18 +96,25 @@ describe("franja del servicio", () => {
     await expect.element(page.getByText("Mesas con cuenta abierta")).toBeVisible();
     await expect.element(page.getByText("Mesa 4")).toBeVisible();
     await expect.element(page.getByText("Mesa 7")).toBeVisible();
+    expect(document.body.textContent).not.toContain("Avisale a quien atiende el salón");
     expect(cerrar.mock.calls[0]?.[0]).toEqual({ servicioId: SERVICIO.servicioId });
     expect(router.refresh).not.toHaveBeenCalled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("rechazo por mesas abiertas sin ninguna para nombrar (quien cierra no ve el salón): igual dice que hay mesas con cuenta abierta, y no recarga", async () => {
+  it("rechazo por mesas abiertas sin ninguna para nombrar (quien cierra no ve el salón): sale solo la frase que dice a quién avisar, sin el encabezado de la lista, y no recarga", async () => {
     await page.viewport(390, 844);
     const { cerrar, acciones } = armar();
     cerrar.mockResolvedValueOnce({ ok: true, dato: { cerrado: false, mesas: [] } });
     await render(franja(acciones, SERVICIO));
     tocar(page.getByRole("button", { name: "Cerrar servicio" }));
-    await expect.element(page.getByRole("alert")).toHaveTextContent("Mesas con cuenta abierta");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent(
+        "Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.",
+      );
+    expect(document.body.textContent).not.toContain("Mesas con cuenta abierta");
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
     expect(page.getByRole("listitem").elements()).toHaveLength(0);
     expect(router.refresh).not.toHaveBeenCalled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);

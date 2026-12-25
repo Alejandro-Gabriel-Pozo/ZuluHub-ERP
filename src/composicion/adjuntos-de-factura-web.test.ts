@@ -29,6 +29,8 @@ const ANULADA = [
   },
 ];
 
+const conPermiso = <T>(adjuntos: T) => ({ adjuntos, puedeEscribir: false });
+
 function armar(listar: unknown, descargar: unknown, personas: unknown = ok(new Map())) {
   const listarAdjuntos = vi.fn(() => Promise.resolve(listar));
   const descargarAdjunto = vi.fn(() => Promise.resolve(descargar));
@@ -43,41 +45,53 @@ function armar(listar: unknown, descargar: unknown, personas: unknown = ok(new M
 
 describe("los adjuntos de una factura para la pantalla", () => {
   it("la lista pide SIEMPRE la factura como objetivo y sale campo por campo, sin la persona ni la clave del objeto", async () => {
-    const { dependencias, listarAdjuntos } = armar(ok(LISTA), null);
+    const { dependencias, listarAdjuntos } = armar(ok(conPermiso(LISTA)), null);
     const r = await adjuntosDeLaFactura(dependencias, CONTEXTO, FACTURA);
     expect(listarAdjuntos).toHaveBeenCalledWith(CONTEXTO, {
       objetivo: { tipo: "COMPROBANTE", id: FACTURA },
     });
     expect(r).toStrictEqual({
       ok: true,
-      dato: [
-        {
-          adjuntoId: ADJUNTO,
-          nombre: "Factura.pdf",
-          tipo: "application/pdf",
-          tamanoEnBytes: 12,
-          registradoEn: "2026-12-18T10:00:00.000Z",
-          anulacion: null,
-        },
-      ],
+      dato: {
+        puedeEscribir: false,
+        adjuntos: [
+          {
+            adjuntoId: ADJUNTO,
+            nombre: "Factura.pdf",
+            tipo: "application/pdf",
+            tamanoEnBytes: 12,
+            registradoEn: "2026-12-18T10:00:00.000Z",
+            anulacion: null,
+          },
+        ],
+      },
+    });
+  });
+
+  it("si puede escribir lo dice el servidor y sale tal cual", async () => {
+    const { dependencias } = armar(ok({ adjuntos: [], puedeEscribir: true }), null);
+    expect(await adjuntosDeLaFactura(dependencias, CONTEXTO, FACTURA)).toStrictEqual({
+      ok: true,
+      dato: { puedeEscribir: true, adjuntos: [] },
     });
   });
 
   it("sin anulados no se pregunta por personas", async () => {
-    const { dependencias, personasParaMostrar } = armar(ok(LISTA), null);
+    const { dependencias, personasParaMostrar } = armar(ok(conPermiso(LISTA)), null);
     await adjuntosDeLaFactura(dependencias, CONTEXTO, FACTURA);
     expect(personasParaMostrar).not.toHaveBeenCalled();
   });
 
   it("de un anulado sale el correo de quien anuló (nunca su id), cuándo y por qué; sin permiso de ver personas, sin «quién»; otro fallo no se esconde", async () => {
     const vista = async (personas: unknown) => {
-      const a = armar(ok(ANULADA), null, personas);
+      const a = armar(ok(conPermiso(ANULADA)), null, personas);
       const r = await adjuntosDeLaFactura(a.dependencias, CONTEXTO, FACTURA);
       expect(a.personasParaMostrar).toHaveBeenCalledWith(CONTEXTO, { ids: [QUIEN] });
       return r;
     };
     const anulacionDe = (r: unknown) =>
-      (r as { dato: { anulacion: Record<string, unknown> }[] }).dato[0]?.anulacion;
+      (r as { dato: { adjuntos: { anulacion: Record<string, unknown> }[] } }).dato.adjuntos[0]
+        ?.anulacion;
     expect(anulacionDe(await vista(ok(new Map([[QUIEN, "quien@hotel.test"]]))))).toStrictEqual({
       por: "quien@hotel.test",
       en: "2026-12-19T10:00:00.000Z",

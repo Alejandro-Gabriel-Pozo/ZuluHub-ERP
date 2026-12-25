@@ -129,6 +129,13 @@ export const DATOS_DE_COMPRAS = {
     ponerPor: CORREGIR_COMPRA,
     requiere: REQUIERE_COMPRAS,
   },
+  "archivo-adjunto-de-factura": {
+    ficha: "src/modulos/compras/dominio/adjunto.ts",
+    propositos: [R.proposito("El archivo que se adjunta a una factura de proveedor.")],
+    consumidores: ["apps/web/ui/plantillas/compras/adjuntos/AdjuntosDeLaFactura.cliente.tsx"],
+    ponerPor: ["comprobantes_de_proveedor.registrar"],
+    requiere: REQUIERE_COMPRAS,
+  },
   "motivo-de-anulacion-de-compra": {
     ficha: "src/modulos/compras/dominio/registrar-compra.ts",
     propositos: [
@@ -140,8 +147,10 @@ export const DATOS_DE_COMPRAS = {
       R.proposito("Motivo obligatorio de anular la factura que se reemplaza."),
       DE_ANULAR_UN_PEDIDO("Motivo obligatorio de anular un pedido de pago cuyo correo no salió."),
       DE_ANULAR_UNA_FACTURA("Motivo obligatorio de anular una factura cargada sola."),
+      R.proposito("Motivo obligatorio de anular un archivo adjunto de una factura."),
     ],
     consumidores: [
+      "apps/web/ui/plantillas/compras/adjuntos/AdjuntosDeLaFactura.cliente.tsx",
       HOJA_DE_ANULAR,
       HOJA_DE_ANULAR_PAGO,
       HOJA_DE_ANULAR_PEDIDO,

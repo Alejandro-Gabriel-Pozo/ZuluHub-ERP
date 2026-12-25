@@ -21,3 +21,5 @@ export const rutaDeCobrarLaCuenta = (mesaId: string, cuentaId: string): string =
 
 /** «Armar el salón» (etapa 2 del plano vivo): el editor del plano del gerente; se llega desde la lista de mesas. */
 export const RUTA_DEL_PLANO = `${RUTA_DEL_SALON}/plano`;
+/** El reporte de cuentas cerradas sin consumo (DEC-SAL-021). */
+export const RUTA_DE_CERRADAS_SIN_CONSUMO = `${RUTA_DEL_SALON}/cerradas-sin-consumo`;

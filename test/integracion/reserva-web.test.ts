@@ -34,6 +34,7 @@ import {
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { cargarConImporteSuelto, type HabitacionSembrada } from "./reserva-cliente-web-apoyo";
 import { productoDeBase } from "./catalogo-apoyo";
 import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
@@ -199,7 +200,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
   ) => {
     const { armadoId } = await armadoDe(mundo);
     const estadiaIds: string[] = [];
-    const habitaciones: Record<string, unknown>[] = [];
+    const habitaciones: HabitacionSembrada[] = [];
     for (let i = 0; i < cantidad; i += 1) {
       const id = randomUUID();
       estadiaIds.push(id);
@@ -214,18 +215,16 @@ describe.skipIf(base === null)("reserva de la web", () => {
         importePactado: "150000",
       });
     }
-    const creada = dato(
-      await crearLaReserva(d, mundo.ctx(), sucursal, {
-        claveDeCreacion: randomUUID(),
-        titular: "Pérez, Ana",
-        telefono: "+5492994123456",
-        email: "ana.perez@correo.com",
-        documentoTipo: "DNI",
-        documentoNumero: "30123456",
-        nota: "Llegan tarde",
-        habitaciones,
-      }),
-    );
+    const creada = await cargarConImporteSuelto(d, mundo.ctx(), {
+      claveDeCreacion: randomUUID(),
+      titular: "Pérez, Ana",
+      telefono: "+5492994123456",
+      email: "ana.perez@correo.com",
+      documentoTipo: "DNI",
+      documentoNumero: "30123456",
+      nota: "Llegan tarde",
+      habitaciones,
+    });
     return { reservaId: creada.reservaId, numero: creada.numero, estadiaIds, armadoId };
   };
   const ver = (

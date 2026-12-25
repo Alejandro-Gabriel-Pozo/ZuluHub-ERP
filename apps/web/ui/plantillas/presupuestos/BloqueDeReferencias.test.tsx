@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { AccionConMotivo } from "./AccionesDelPresupuesto.cliente";
 import { BloqueDeReferencia, type ReferenciaEnPantalla } from "./BloqueDeReferencias.cliente";
 
@@ -26,6 +27,27 @@ const bloque = (
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 describe("la orden de compra en el detalle", () => {
+  // Va primero: una acción que nunca responde (las de abajo) deja en espera a las siguientes, porque React las encadena.
+  it.each([
+    [
+      errorDeCodigo("ADJUNTOS_NO_DISPONIBLES"),
+      "Los adjuntos no están disponibles. Avisá al administrador.",
+    ],
+    [
+      {
+        ...errorDeCodigo("SIN_PERMISO"),
+        clave: "error.sin_permiso_con_nombre" as const,
+        parametros: { permiso: "Registrar la respuesta" },
+      },
+      "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Registrar la respuesta».",
+    ],
+  ])("el rechazo del servidor se lee con su salida (%#)", async (error, mensaje) => {
+    const confirmar: AccionConMotivo = () => Promise.resolve({ estado: "ERROR", error });
+    await render(bloque("SIN_CARGAR", confirmar));
+    tocar(boton("Confirmar sin archivo"));
+    await expect.element(page.getByText(mensaje)).toBeVisible();
+  });
+
   it("sin cargar: adjuntar apagado hasta elegir un archivo; confirmar envía al primer toque", async () => {
     const confirmar = vi.fn(sinResponder);
     await render(bloque("SIN_CARGAR", confirmar));

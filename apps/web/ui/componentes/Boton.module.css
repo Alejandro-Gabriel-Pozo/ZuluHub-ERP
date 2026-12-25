@@ -76,8 +76,9 @@
   min-width: max(100%, 8rem);
 }
 
-/* Botón de dos estados: marcado se distingue por el fondo y el borde fuerte, no solo por el color. */
-.boton[aria-pressed="true"] {
+/* Botón de dos estados: marcado se distingue por el fondo y el borde fuerte, no solo por el color. Con `[data-variante]` pesa lo mismo que el `:hover` de la variante y, por venir después, le gana
+   también el fondo: si no, con el puntero encima quedaba el texto casi negro sobre el azul oscuro (contraste 1,27). */
+.boton[data-variante][aria-pressed="true"] {
   background: var(--color-info-suave);
   border-color: var(--color-info);
   color: var(--color-texto);

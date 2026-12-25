@@ -127,6 +127,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
         "error.referencia",
         // DEC-PAN-138: el permiso que hay que pedir, con su nombre.
         "error.sin_permiso_con_nombre",
+        // DEC-PAN-145: el almacén de archivos caído.
+        "error.adjuntos_no_disponibles",
         // W5: uno por código público de `experiencia/respuesta.ts` (lo comprueba su prueba de contrato).
         "error.sesion_vencida",
         "error.no_disponible",
@@ -409,7 +411,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // La diferencia que no se reparte entre sucursales (DEC-COM-232).
     // El aviso al anular una factura con productos que tomaron su costo (DEC-COM-236).
     // Las seis causas por las que no salió el correo de un pedido de pago (DEC-COM-237).
-    expect(Object.keys(de("compras"))).toHaveLength(405);
+    // Los 13 de la sección «Adjuntos» de una factura (DEC-COM-245); el de «no disponibles» es compartido (DEC-PAN-145).
+    expect(Object.keys(de("compras"))).toHaveLength(418);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-145",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "En presupuestos, si el almacén de archivos falta o falla se dice «Los adjuntos no están disponibles. Avisá al administrador.»",
+  "que_cambia": "Antes salía «Esta acción no está permitida». Vale al adjuntar, al firmar y marcar como enviado y al cargar la imagen de la firma (lo de firmar y la imagen es supuesto de la sesión).",
+  "donde": "Padre 24/12/2026, pedido tras la pasada de Usuario 0; texto propuesto por Compras para sus adjuntos. Criterio: DEC-PAN-138."
+}

@@ -562,6 +562,20 @@
       "decision": "DEC-VEN-010"
     }
   },
+  "ventas.servicio.mesas_abiertas_sin_lista": {
+    "porDefecto": "Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.",
+    "largoMaximo": 100,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-148"
+    }
+  },
   "ventas.servicio.total_cobrado": {
     "porDefecto": "Total cobrado",
     "usos": [

@@ -11,6 +11,7 @@ import type { ResultadoDeHoja } from "../ui/patrones/HojaDeAccionConMotivo.clien
 import { RUTA_DE_LA_PLANTILLA } from "../ui/plantillas/presupuestos/rutas-de-presupuestos";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -50,9 +51,24 @@ export async function guardarLaPlantillaDeLaHoja(
   const campos = Object.fromEntries(
     [...datos.entries()].filter(([, valor]) => typeof valor === "string"),
   );
-  const respuesta = await conLaEmpresa((contexto) =>
-    guardarLaPlantilla(dependencias, contexto, { ...fijado, datos: campos }, firma),
-  );
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const hecho = await guardarLaPlantilla(
+      dependencias,
+      contexto,
+      { ...fijado, datos: campos },
+      firma,
+    );
+    if (hecho.ok) return hecho;
+    // Guardar exige configurar la plantilla y, si cambia un dato de cobro o de firma, ese permiso.
+    const acciones = [
+      "presupuestos.configurar_documento",
+      "presupuestos.cambiar_datos_de_cobro",
+    ] as const;
+    return {
+      ok: false as const,
+      error: await errorConElPermisoQueFalta(contexto, hecho.error, acciones),
+    };
+  });
   if (!respuesta.ok) return { estado: "ERROR", error: respuesta.error };
   revalidatePath(RUTA_DE_LA_PLANTILLA);
   return { estado: "HECHO", ruta: RUTA_DE_LA_PLANTILLA };
