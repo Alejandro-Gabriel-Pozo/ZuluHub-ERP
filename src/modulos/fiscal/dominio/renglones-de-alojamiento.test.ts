@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cantidadATexto } from "../../../primitivas/cantidad/cantidad";
-import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
+import { importeATexto, importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
+import type { CodigoDeAlicuota } from "./alicuota";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario";
 import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
@@ -14,18 +15,37 @@ import {
   type NocheDeAlojamiento,
 } from "./renglones-de-alojamiento";
 
-/** `dia` cuenta desde el 24/12/2026. */
-const noche = (dia: number, cambios: Partial<NocheDeAlojamiento> = {}): NocheDeAlojamiento => ({
-  habitacionId: "h1",
-  noche: fechaDeNumeroDeDia(numeroDeDiaCivil(2026, 12, 24) + dia),
-  tipoVendido: "Doble",
-  incluidos: ["Desayuno"],
-  importe: importeDesdeTexto(ARS, "100.00"),
-  alicuota: "21",
-  noDormida: false,
-  precioDeLista: null,
-  ...cambios,
-});
+type Cambios = Partial<NocheDeAlojamiento> & {
+  importe?: Importe;
+  alicuota?: CodigoDeAlicuota;
+  incluidos?: readonly string[];
+};
+/** `dia` cuenta desde el 24/12/2026. Un alojamiento más un concepto en cero por cada incluido. */
+const noche = (dia: number, cambios: Cambios = {}): NocheDeAlojamiento => {
+  const {
+    importe = importeDesdeTexto(ARS, "100.00"),
+    alicuota = "21",
+    incluidos = ["Desayuno"],
+    ...resto
+  } = cambios;
+  return {
+    habitacionId: "h1",
+    noche: fechaDeNumeroDeDia(numeroDeDiaCivil(2026, 12, 24) + dia),
+    tipoVendido: "Doble",
+    conceptos: [
+      { nombre: "Alojamiento", importe, alicuota, incluido: false },
+      ...incluidos.map((nombre) => ({
+        nombre,
+        importe: importeDesdeTexto(ARS, "0"),
+        alicuota,
+        incluido: true,
+      })),
+    ],
+    noDormida: false,
+    precioDeLista: null,
+    ...resto,
+  };
+};
 const pesos = (monto: string) => importeDesdeTexto(ARS, monto);
 
 function armar(noches: readonly NocheDeAlojamiento[], mostrarDescuento = false) {
@@ -222,6 +242,44 @@ describe("renglones del alojamiento: plata y datos", () => {
       codigo([noche(0, { tipoVendido: null }), noche(1, { tipoVendido: "  " }), noche(2)]),
     ).toEqual({ codigo: "FALTA_EL_TIPO", noches: 2 });
     expect(codigo([noche(0, { tipoVendido: null, importe: pesos("0") }), noche(1)])).toBe("ok");
+  });
+
+  it("varios productos en la noche: se suman; con IVA distinto no se arma y dice cuántas noches", () => {
+    const concepto = (nombre: string, monto: string, alicuota: CodigoDeAlicuota) => ({
+      nombre,
+      importe: pesos(monto),
+      alicuota,
+      incluido: false,
+    });
+    const igual = noche(0, {
+      conceptos: [concepto("Alojamiento", "90.00", "21"), concepto("Suplemento", "10.50", "21")],
+    });
+    expect(importeATexto(armar([igual]).total)).toBe("100.50");
+    const mixta = (dia: number) =>
+      noche(dia, {
+        conceptos: [concepto("Alojamiento", "90.00", "21"), concepto("Desayuno", "10.00", "10.5")],
+      });
+    expect(codigo([mixta(0), mixta(1), noche(2)])).toEqual({
+      codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE",
+      noches: 2,
+    });
+    const incluidoConOtroIva = noche(0, {
+      conceptos: [
+        concepto("Alojamiento", "90.00", "21"),
+        { ...concepto("Desayuno", "0", "10.5"), incluido: true },
+      ],
+    });
+    expect(codigo([incluidoConOtroIva])).toEqual({
+      codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE",
+      noches: 1,
+    });
+  });
+
+  it("incluidos: una vez cada uno (adulto y menor) y en orden estable", () => {
+    const [texto] = textos([
+      noche(0, { incluidos: ["Cochera", "Cena", "desayuno", "Desayuno", "Bata"] }),
+    ]);
+    expect(texto).toMatch(/, con desayuno, cena, bata y cochera$/);
   });
 
   it("rechaza lo que no se puede facturar", () => {

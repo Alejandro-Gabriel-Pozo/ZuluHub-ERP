@@ -225,6 +225,7 @@ export {
 } from "../dominio/tope-de-consumidor-final";
 export {
   renglonesDeAlojamiento,
+  type ConceptoDeLaNoche,
   type ErrorDeRenglonesDeAlojamiento,
   type NocheDeAlojamiento,
   type RenglonDeAlojamiento,

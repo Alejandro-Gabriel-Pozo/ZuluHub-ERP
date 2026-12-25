@@ -26,6 +26,16 @@ import { LIMITES_DE_COMPROBANTE } from "./comprobante-nuevo";
  *  - El precio de lista y el descuento son datos del renglón (nunca una línea negativa) y solo si se pide mostrarlos y la lista supera lo cobrado.
  */
 
+/** Un producto cargado en la noche. */
+export type ConceptoDeLaNoche = Readonly<{
+  /** El nombre del producto; solo se escribe en la factura si va incluido. */
+  nombre: string;
+  /** ARS, con IVA incluido. Lo incluido va en cero. */
+  importe: Importe;
+  alicuota: CodigoDeAlicuota | null;
+  incluido: boolean;
+}>;
+
 /** Una noche de una habitación, tal como está cargada. */
 export type NocheDeAlojamiento = Readonly<{
   /** La habitación (o estadía) a la que corresponde: distingue dos habitaciones iguales la misma noche. */
@@ -33,11 +43,8 @@ export type NocheDeAlojamiento = Readonly<{
   noche: FechaCivil;
   /** El tipo VENDIDO (no el de la habitación física); `null` si no quedó guardado. */
   tipoVendido: string | null;
-  /** Los nombres de lo incluido, en el orden en que se muestran («Desayuno», «Cena»). */
-  incluidos: readonly string[];
-  /** ARS, con IVA incluido. Cero es una noche sin cargo. */
-  importe: Importe;
-  alicuota: CodigoDeAlicuota | null;
+  /** Los productos de esa habitación y noche (alojamiento, desayuno, suplemento…): la noche vale la suma. */
+  conceptos: readonly ConceptoDeLaNoche[];
   /** Cobrada y no dormida: texto propio. */
   noDormida: boolean;
   /** El precio de la tarifa guardado al fijar el precio; `null` si no había tarifa. */
@@ -63,6 +70,8 @@ export type ErrorDeRenglonesDeAlojamiento =
   | Readonly<{ codigo: "SIN_NOCHES_A_FACTURAR" }>
   | Readonly<{ codigo: "NOCHE_REPETIDA" }>
   | Readonly<{ codigo: "IMPORTE_INVALIDO" }>
+  /** Cierra ante la duda (DEC-FIS-060): no elige ni promedia un IVA. */
+  | Readonly<{ codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE"; noches: number }>
   | Readonly<{ codigo: "DEMASIADOS_RENGLONES" }>;
 
 export type RenglonesDeAlojamiento = Readonly<{
@@ -78,6 +87,25 @@ const conMinuscula = (texto: string): string =>
  */
 export const fraseDeHabitaciones = (cantidad: number, tipo: string): string =>
   cantidad === 1 ? `habitación ${conMinuscula(tipo)}` : `${cantidad} habitaciones tipo ${tipo}`;
+
+/** El orden de las comidas del ejemplo aprobado («con desayuno, almuerzo y cena»); lo que no es una comida va después, por nombre. La tarifa no guarda un orden. */
+const ORDEN_DE_COMIDAS = ["desayuno", "almuerzo", "merienda", "cena"];
+const enComparacion = (nombre: string): string => nombre.trim().toLocaleLowerCase("es-AR");
+const lugarDe = (nombre: string): number => {
+  const lugar = ORDEN_DE_COMIDAS.indexOf(enComparacion(nombre));
+  return lugar < 0 ? ORDEN_DE_COMIDAS.length : lugar;
+};
+
+/** Los nombres de lo incluido, una vez cada uno (el de adulto y el de menor se llaman igual) y en orden estable. */
+function incluidosDe(conceptos: readonly ConceptoDeLaNoche[]): string[] {
+  const nombres = new Map<string, string>();
+  for (const c of [...conceptos].sort((a, b) => (a.nombre < b.nombre ? -1 : 1))) {
+    if (c.incluido) nombres.set(enComparacion(c.nombre), c.nombre.trim());
+  }
+  return [...nombres.values()].sort(
+    (a, b) => lugarDe(a) - lugarDe(b) || enComparacion(a).localeCompare(enComparacion(b), "es-AR"),
+  );
+}
 
 /** «con desayuno», «con desayuno y cena», «con desayuno, almuerzo y cena»; vacío sin incluidos. */
 function fraseDeIncluidos(incluidos: readonly string[]): string {
@@ -95,8 +123,19 @@ function fraseDeFechas(desde: FechaCivil, hasta: FechaCivil): string {
   return `del ${inicio.slice(6) === fin.slice(6) ? inicio.slice(0, 5) : inicio} al ${fin}`;
 }
 
+/** La noche ya resuelta: un importe, una alícuota y los incluidos en orden. */
+type NocheResuelta = Readonly<{
+  noche: FechaCivil;
+  tipoVendido: string;
+  incluidos: readonly string[];
+  importe: Importe;
+  alicuota: CodigoDeAlicuota | null;
+  noDormida: boolean;
+  precioDeLista: Importe | null;
+}>;
+
 type Tramo = Readonly<{
-  modelo: NocheDeAlojamiento & Readonly<{ tipoVendido: string }>;
+  modelo: NocheResuelta;
   lista: Importe | null;
   habitaciones: number;
   primera: number;
@@ -119,10 +158,7 @@ function descripcionDe(tramo: Tramo): string | null {
 }
 
 /** Los tramos de noches seguidas con los mismos datos y la misma cantidad de habitaciones. */
-function tramosDe(
-  noches: readonly (NocheDeAlojamiento & Readonly<{ tipoVendido: string }>)[],
-  mostrarDescuento: boolean,
-): Tramo[] {
+function tramosDe(noches: readonly NocheResuelta[], mostrarDescuento: boolean): Tramo[] {
   const grupos = new Map<
     string,
     { modelo: Tramo["modelo"]; lista: Importe | null; porNoche: Map<number, number> }
@@ -169,20 +205,39 @@ export function renglonesDeAlojamiento(
   opciones: Readonly<{ mostrarDescuento: boolean }>,
 ): Resultado<RenglonesDeAlojamiento, ErrorDeRenglonesDeAlojamiento> {
   const vistas = new Set<string>();
+  const cobradas: (NocheDeAlojamiento & Readonly<{ importe: Importe }>)[] = [];
   for (const n of noches) {
     const clave = JSON.stringify([n.habitacionId, n.noche]);
     if (vistas.has(clave)) return err({ codigo: "NOCHE_REPETIDA" });
     vistas.add(clave);
-    if (n.importe.moneda !== ARS || n.importe.unidades < 0n) {
+    if (
+      n.conceptos.length === 0 ||
+      n.conceptos.some((c) => c.importe.moneda !== ARS || c.importe.unidades < 0n)
+    ) {
       return err({ codigo: "IMPORTE_INVALIDO" });
     }
+    const importe = n.conceptos.reduce((suma, c) => sumar(suma, c.importe), importeCero(ARS));
+    if (importe.unidades > 0n) cobradas.push({ ...n, importe });
   }
-  const cobradas = noches.filter((n) => n.importe.unidades > 0n);
   if (cobradas.length === 0) return err({ codigo: "SIN_NOCHES_A_FACTURAR" });
-  const conTipo = cobradas.flatMap((n) =>
+  const mixtas = cobradas.filter((n) => new Set(n.conceptos.map((c) => c.alicuota)).size > 1);
+  if (mixtas.length > 0) {
+    return err({ codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE", noches: mixtas.length });
+  }
+  const conTipo: NocheResuelta[] = cobradas.flatMap((n) =>
     n.tipoVendido === null || n.tipoVendido.trim() === ""
       ? []
-      : [{ ...n, tipoVendido: n.tipoVendido }],
+      : [
+          {
+            noche: n.noche,
+            tipoVendido: n.tipoVendido,
+            incluidos: incluidosDe(n.conceptos),
+            importe: n.importe,
+            alicuota: n.conceptos[0]?.alicuota ?? null,
+            noDormida: n.noDormida,
+            precioDeLista: n.precioDeLista,
+          },
+        ],
   );
   if (conTipo.length < cobradas.length) {
     return err({ codigo: "FALTA_EL_TIPO", noches: cobradas.length - conTipo.length });
