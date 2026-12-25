@@ -189,6 +189,36 @@ describe.skipIf(base === null)("cortesías de la web", () => {
     expect((await ver(m.ctx(), m.sucursal, { desde: "ayer" })).ok).toBe(false);
   });
 
+  it("con las fechas al revés, primero permiso y alcance: sin permiso o con una sucursal ajena no se distingue el período", async () => {
+    const alReves = { desde: dia(1), hasta: dia(0) };
+    const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+    const delegado = await personaConRolPropio(dueno, {
+      empresa: m.empresa,
+      sucursal: m.sucursal,
+      acciones: ["estadias.dar_cortesia"],
+      ahora: ahoraDeLaCorrida(),
+    });
+    const otraSucursal = (
+      await dueno.query<{ id: string }>(
+        "insert into sucursal (empresa_id, nombre) values ($1, 'Norte') returning id",
+        [m.empresa],
+      )
+    ).rows[0]?.id as string;
+    const consultar = (ctx: ContextoOperativo, sucursalId: string) =>
+      d.consultas().cortesiasPorUsuarioYDia(ctx, { sucursalId, ...alReves });
+    expect(await consultar(operador(), m.sucursal)).toEqual({ ok: false, error: "SIN_PERMISO" });
+    expect(await consultar(delegado, otraSucursal)).toEqual({
+      ok: false,
+      error: "SUCURSAL_FUERA_DE_ALCANCE",
+    });
+    expect(await consultar(delegado, m.sucursal)).toEqual({
+      ok: false,
+      error: "FECHAS_INVERTIDAS",
+    });
+    expect((await ver(operador(), m.sucursal, alReves)).ok).toBe(false);
+    expect((await ver(delegado, otraSucursal, alReves)).ok).toBe(false);
+  });
+
   it("«Desde» posterior a «Hasta»: vuelve el período pedido, sin filas, para corregirlo (DEC-PAN-138)", async () => {
     expect(dato(await ver(m.ctx(), m.sucursal, { desde: dia(1), hasta: dia(0) }))).toEqual({
       desde: dia(1),

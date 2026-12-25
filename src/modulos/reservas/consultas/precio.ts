@@ -112,7 +112,6 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
       const desde = fecha(entrada.desde);
       const hasta = fecha(entrada.hasta);
       if (desde === null || !desde.ok || hasta === null || !hasta.ok) return err("FILTRO_INVALIDO");
-      if (desde.valor > hasta.valor) return err("FECHAS_INVERTIDAS");
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
         async (tx): Promise<R<readonly CortesiasDeUnaPersonaEnUnDia[]>> => {
@@ -136,6 +135,8 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
           } else {
             sucursales = alcance === "TODAS" ? null : alcance.map(String);
           }
+          // Recién acá: a quien no puede ver el reporte no se le cuenta nada de lo que pidió.
+          if (desde.valor > hasta.valor) return err("FECHAS_INVERTIDAS");
           const filas = await tx.renglonesPactados.cortesias(
             contexto.empresaId,
             sucursales,

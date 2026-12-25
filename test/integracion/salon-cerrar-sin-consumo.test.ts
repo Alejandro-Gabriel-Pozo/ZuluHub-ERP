@@ -9,6 +9,7 @@ import {
 import { verLasCerradasSinConsumo } from "../../src/composicion/cerradas-sin-consumo-web";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { articuloDeBase, depositoDeBase, existenciaDe } from "./stock-apoyo";
 import {
@@ -394,6 +395,28 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
     ).toEqual({
       ok: false,
       error: "FILTRO_INVALIDO",
+    });
+    // Con las fechas al revés, primero el permiso y el alcance: quien no puede ver el reporte no distingue el período.
+    const invertido = { ...todo, desde: "2026-02-02", hasta: "2026-02-01" };
+    const delegado = await personaConRolPropio(m.dueno, {
+      empresa: w.e.empresa,
+      sucursal: w.e.sucursal,
+      acciones: ["salon.cerrar_sin_consumo"],
+      ahora: w.e.gerente.ahora,
+    });
+    expect(await m.consultasDeSalon.cerradasSinConsumo(w.e.operador, invertido)).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    expect(
+      await m.consultasDeSalon.cerradasSinConsumo(delegado, {
+        ...invertido,
+        sucursalId: ajeno.e.sucursal,
+      }),
+    ).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+    expect(await m.consultasDeSalon.cerradasSinConsumo(delegado, invertido)).toEqual({
+      ok: false,
+      error: "FECHAS_INVERTIDAS",
     });
     // El rango al revés tiene nombre propio y la pantalla recibe el período pedido para corregirlo.
     const alReves = { desde: "2026-02-02", hasta: "2026-02-01" };
