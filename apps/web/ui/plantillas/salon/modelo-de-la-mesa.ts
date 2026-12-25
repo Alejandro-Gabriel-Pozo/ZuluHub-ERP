@@ -86,6 +86,7 @@ export type TextosDeLaMesa = Readonly<{
   cerrarSinConsumo: string;
   cerrarSinConsumoAviso: string;
   cerrarSinCobrar: string;
+  parteQuedaSinCobrar: string;
   enviadoACocina: string;
   pedirQueSalga: string;
   pedirQueSalgaTodo: string;
@@ -128,6 +129,7 @@ export function textosDeLaMesa(d: DiccionarioResuelto = {}): TextosDeLaMesa {
     cerrarSinConsumo: texto(d, "salon.texto.mesa_cerrar_sin_consumo"),
     cerrarSinConsumoAviso: texto(d, "salon.texto.mesa_cerrar_sin_consumo_aviso"),
     cerrarSinCobrar: texto(d, "salon.texto.mesa_cerrar_sin_cobrar"),
+    parteQuedaSinCobrar: texto(d, "salon.texto.mesa_parte_queda_sin_cobrar"),
     enviadoACocina: texto(d, "comandas.texto.envio_enviado_a_cocina"),
     pedirQueSalga: texto(d, "comandas.texto.salida_pedir_que_salga"),
     pedirQueSalgaTodo: texto(d, "comandas.texto.salida_pedir_que_salga_todo"),

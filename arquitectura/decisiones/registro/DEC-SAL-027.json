@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-027",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Plato compartido: la cocina se entera y el stock cambia solo si se anulan todas las partes; la pantalla avisa que la parte anulada no la paga nadie.",
+  "que_cambia": "La primera cuenta que cobra una parte descuenta el stock del plato, una sola vez. El texto del aviso es el de DEC-SAL-022.",
+  "donde": "Dueño, respuesta a la hoja 7, punto 1 (sin acta aún; transmitida por Padre)."
+}

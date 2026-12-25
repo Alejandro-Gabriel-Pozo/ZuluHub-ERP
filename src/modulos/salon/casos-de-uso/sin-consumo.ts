@@ -52,7 +52,7 @@ const mismos = (a: readonly string[], b: readonly string[]): boolean => {
 /**
  * `cerrarSinConsumo` (DEC-SAL-021): cierra la cuenta de una mesa (o una hija de una división) sin cobrar nada, en UNA transacción serializable. Guard
  * `salon.cerrar_sin_consumo` (es la ÚNICA acción: es el permiso que la autoriza). Registra lo que se deja de cobrar ANTES de anular; anula cada plato como se
- * anula hoy (lo que ya fue a cocina avisa «no preparar»; el stock no se mueve porque no hay ticket), anula la cuenta con el motivo y libera lo que dependía de
+ * anula hoy (lo que ya fue a cocina avisa «no preparar», salvo la parte de un compartido que sigue en otra cuenta; el stock no se mueve porque no hay ticket), anula la cuenta con el motivo y libera lo que dependía de
  * ella (la mesa, si era la última abierta). Una cuenta cobrada se rechaza (`CUENTA_CERRADA`). Repetir devuelve `yaExistia` sin escribir. Audita
  * `CUENTA_CERRADA_SIN_CONSUMO`.
  */
@@ -90,8 +90,6 @@ async function cerrar(
   ) {
     return err("CUENTA_CAMBIO");
   }
-  // La parte de un plato compartido (lleva importe fijo) todavía no se anula sola: avisaría a cocina un plato que otra cuenta sigue teniendo, y si es la parte que descuenta el stock, la otra se cobraría sin descontarlo.
-  if (vigentes.some((l) => l.importeFijo !== null)) return err("PLATO_COMPARTIDO");
   const rotulo = await rotuloDeLaCuenta(tx, contexto, cuenta, clase.valor);
   if (!rotulo.ok) return rotulo;
 
@@ -118,11 +116,14 @@ async function cerrar(
         rotulo: rotulo.valor,
       });
       if (!anulado.ok) return anulado;
-      avisos.push({
-        avisoId: anulado.valor.avisoId,
-        trabajoId: anulado.valor.trabajoId,
-        sinImpresora: anulado.valor.sinImpresora,
-      });
+      // La parte de un compartido que sigue en otra cuenta no deja aviso ni papel.
+      if (anulado.valor.trabajoId !== "") {
+        avisos.push({
+          avisoId: anulado.valor.avisoId,
+          trabajoId: anulado.valor.trabajoId,
+          sinImpresora: anulado.valor.sinImpresora,
+        });
+      }
     } else {
       const anulada = await anularLineaEnTx(tx, contexto, persona, {
         cuentaId: cuenta.id,
