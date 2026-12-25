@@ -863,3 +863,11 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - Lo nuevo respecto de lo construido: los archivos anulados hoy no se listan ni se bajan; pasan a listarse como «Anulado» y a poder abrirse (DEC-COM-243).
 - Las respuestas a una hoja no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-75. Informe de anulaciones: permiso, textos y totales separados
+
+- Fecha: 25/12/2026
+- Cita (sobre los totales): «De acuerdo: tickets en la etapa 1 y sin la leyenda. Los totales de «Ticket», «Cuenta» y «Producto» van separados, para no contar dos veces la misma venta.»
+- La aprobación del informe, de su permiso y de sus textos: sin cita textual (DEC-IDE-015).
+- Anotaciones del orquestador (no son palabras del dueño): DEC-IDE-016.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

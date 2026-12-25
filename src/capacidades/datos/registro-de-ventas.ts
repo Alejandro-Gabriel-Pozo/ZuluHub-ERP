@@ -43,7 +43,7 @@ const DE_ANULACIONES = (ficha: string, para: string) =>
       {
         para,
         fuente:
-          "arquitectura/decisiones/registro/DEC-IDE-015.json (el informe de anulaciones, con su permiso propio y sus textos, aprobado por el dueño el 25/12/2026); quién: informe_de_anulaciones.ver (gerente y administrador)",
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-75 (el informe de anulaciones, aprobado por el dueño el 25/12/2026; DEC-IDE-015 y DEC-IDE-016); quién: informe_de_anulaciones.ver (gerente y administrador)",
       },
     ],
     consumidores: [FORMULARIO_DE_ANULACIONES],
