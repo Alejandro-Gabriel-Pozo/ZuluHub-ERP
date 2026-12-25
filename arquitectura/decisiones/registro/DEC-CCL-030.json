@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-030",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "«Cobrar deuda» cobra solo lo de las sucursales que ve quien cobra y deja elegir qué se paga; la deuda de otra sucursal no se toca. «Cobrar a cuenta» no cambia.",
+  "que_cambia": "Si se corrige, con deuda en una sucursal que el operador no ve no podría cobrar nada, o lo cobrado y el sobrante podrían aplicarse a esa deuda.",
+  "donde": "Decisión del dueño del 25/12 sobre sucursales, relevada por el Padre; src/modulos/cuenta_corriente/casos-de-uso/cargos-para-el-reparto.ts."
+}

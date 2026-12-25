@@ -34,11 +34,12 @@ import {
   claveDelIngresoDeLaCobranza,
   distribucionDeLaCobranza,
   esDelMismoDestino,
+  MAXIMO_DE_DEUDAS_MARCADAS,
   negativo,
   repartirLaCobranza,
   type DestinoDelCobro,
 } from "../dominio/cobranza-a-cuenta";
-import { cargosParaElReparto } from "./cargos-para-el-reparto";
+import { cargosParaElReparto, type AlcanceDeLaDeuda } from "./cargos-para-el-reparto";
 import type { TxDeCuentaCorriente } from "./contrato";
 import type {
   CajaParaCuentaCorriente,
@@ -64,6 +65,8 @@ export type EntradaDeCobrarACuenta = Readonly<{
   cajaId: string;
   /** De 1 a 50 cobros, uno por medio (las reglas de Caja). */
   cobros: readonly CobroDeLaCobranza[];
+  /** Las deudas (asientos de cargo) que se saldan primero, en ese orden; el resto, lo más antiguo primero. Sin importes. */
+  primero?: readonly string[];
 }>;
 
 export type SalidaDeCobrarACuenta = Readonly<{
@@ -86,7 +89,11 @@ type ErrorPropio =
   /** CC-015 del dueño: sin cliente identificado (un atajo, uno inactivo o anonimizado, o sin rol de cliente) no hay saldo a favor. */
   | "CLIENTE_NO_IDENTIFICADO"
   /** Espejo de DEC-COM-040: el cliente debe algo en una sucursal que quien cobra no ve: «lo más antiguo» no se puede decidir. */
-  | "DEUDA_FUERA_DE_ALCANCE";
+  | "DEUDA_FUERA_DE_ALCANCE"
+  /** Una deuda marcada ya no está abierta, no es del cliente o no la ve quien cobra. */
+  | "DEUDA_CAMBIO"
+  /** Solo cobrando lo visible (DEC-CCL-030): no se cobra más que lo que se ve. */
+  | "IMPORTE_SUPERA_LO_ADEUDADO";
 
 export type ErrorAlCobrarAlClienteEnTx = ErrorPropio | MotivoDeRechazo | ErrorDeAlcance;
 
@@ -96,9 +103,10 @@ export type ErrorAlCobrarAlClienteEnTx = ErrorPropio | MotivoDeRechazo | ErrorDe
  *
  * HACE, en este orden: exige `ingresos_de_dinero.registrar`; valida la clave y el cliente identificado; registra el ingreso por el puerto de Caja con la clave derivada del pedido (si ya existía,
  * devuelve lo hecho) y, según `destino`:
- *  · `A_DEUDA`: reparte lo más antiguo primero, escribe los asientos, los imputa y deja la constancia `COBRANZA_A_CUENTA_REGISTRADA`;
+ *  · `A_DEUDA`: reparte primero lo marcado en `primero` y después lo más antiguo, escribe los asientos, los imputa y deja la constancia `COBRANZA_A_CUENTA_REGISTRADA`;
  *  · `SENA`: un solo asiento SENA por el total, sin imputar (la deuda no se toca), con la constancia `SENA_REGISTRADA`; en la salida `imputado` y `aFavor` van en cero.
- * Todo o nada. `destino` va aparte de la entrada a propósito: lo fija el código que llama, nunca un pedido que venga de la pantalla.
+ * Todo o nada. `destino` y `alcanceDeLaDeuda` van aparte de la entrada a propósito: los fija el código que llama, nunca un pedido que venga de la pantalla. Con `SOLO_LO_VISIBLE` se cobra solo la
+ * deuda de las sucursales de quien cobra y nunca más que su total (no deja saldo a favor).
  * La seña retenida NO cuenta en el saldo de la cuenta (DEC-CCL-025): no baja la deuda ni sube lo disponible; cuenta recién lo que se aplique (`saldos_de_partes/persistencia/sena-retenida.ts`).
  * Una seña no se anula por `anularCobranzaACuenta` (responde `COBRANZA_NO_ENCONTRADA`) ni por la puerta de Caja; quién la anula o la devuelve es de la reserva.
  *
@@ -115,6 +123,7 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   persona: PersonaId,
   destino: DestinoDelCobro,
   entrada: EntradaDeCobrarACuenta,
+  alcanceDeLaDeuda: AlcanceDeLaDeuda = "TODA_O_NADA",
 ): Promise<Resultado<SalidaDeCobrarACuenta, ErrorAlCobrarAlClienteEnTx>> {
   const deCaja = await exigirAccion(d.reglas, "ingresos_de_dinero.registrar", () =>
     tx.autorizacion.delActor(contexto),
@@ -122,6 +131,16 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   if (!deCaja.ok) return deCaja;
   const clave = exigirClave(entrada.claveDeIdempotencia);
   if (!clave.ok) return err("CLAVE_DE_IDEMPOTENCIA_INVALIDA");
+  const primero = entrada.primero ?? [];
+  // Lista blanca: identificadores bien formados, sin repetir, hasta el tope; una seña no marca deudas.
+  if (
+    primero.length > MAXIMO_DE_DEUDAS_MARCADAS ||
+    !primero.every(esUuidCanonico) ||
+    new Set(primero).size !== primero.length ||
+    (destino === "SENA" && primero.length > 0)
+  ) {
+    return err("DEUDA_CAMBIO");
+  }
   const cliente = await clienteIdentificado(tx, contexto, entrada.clienteId);
   if (!cliente.ok) return cliente;
 
@@ -134,7 +153,7 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   if (!ingreso.ok) return ingreso;
   const { ingresoId, total } = ingreso.valor;
   if (ingreso.valor.yaExistia) {
-    return lohecho(tx, contexto, destino, ingresoId, total, entrada.clienteId);
+    return lohecho(tx, contexto, destino, ingresoId, total, entrada.clienteId, primero);
   }
 
   if (destino === "SENA") {
@@ -161,12 +180,15 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   }
 
   // Los cargos abiertos, leídos AHORA (serializable) y dentro del alcance de quien cobra.
-  const leidos = await cargosParaElReparto(tx, contexto, entrada.clienteId);
+  const leidos = await cargosParaElReparto(tx, contexto, entrada.clienteId, alcanceDeLaDeuda);
   if (!leidos.ok) return leidos;
   const { cargos, distribuciones } = leidos.valor;
-  const reparto = repartirLaCobranza(total, cargos);
+  const reparto = repartirLaCobranza(total, cargos, primero);
   if (!reparto.ok) return reparto;
   const { imputaciones, imputado, excedente } = reparto.valor;
+  if (alcanceDeLaDeuda === "SOLO_LO_VISIBLE" && excedente.unidades > 0n) {
+    return err("IMPORTE_SUPERA_LO_ADEUDADO");
+  }
 
   if (imputado.unidades > 0n) {
     const distribucion = distribucionDeLaCobranza(imputaciones, distribuciones, imputado);
@@ -189,7 +211,7 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
     const imputada = await imputarEnTx(tx, contexto, {
       saldanteId: cobranza.valor.asientoId,
       repartos: imputaciones.map((i) => ({ saldadoId: i.cargoId, importe: i.importe })),
-      clave: claveDeLaImputacionDeLaCobranzaACuenta(ingresoId),
+      clave: claveDeLaImputacionDeLaCobranzaACuenta(ingresoId, primero),
     });
     if (!imputada.ok) return imputada;
   }
@@ -298,6 +320,7 @@ async function lohecho(
   ingresoId: string,
   total: Importe,
   clienteId: string,
+  primero: readonly string[],
 ): Promise<Resultado<SalidaDeCobrarACuenta, "CLAVE_REUTILIZADA">> {
   const asientos = await asientosDeLaCobranza(tx, contexto, ingresoId);
   const sena = await tx.asientos.porOrigen(
@@ -315,6 +338,17 @@ async function lohecho(
     sena: sena !== null,
   });
   if (!mismoDestino || hechos.some((a) => a.parteId !== clienteId)) return err("CLAVE_REUTILIZADA");
+  // Las marcadas del pedido original están en la clave de su imputación: con otras, o sin deuda que imputar, es otro pedido.
+  const marcadasIguales =
+    asientos.cobranza === null
+      ? primero.length === 0
+      : (
+          await tx.imputaciones.porClave(
+            contexto.empresaId,
+            claveDeLaImputacionDeLaCobranzaACuenta(ingresoId, primero),
+          )
+        ).length > 0;
+  if (!marcadasIguales) return err("CLAVE_REUTILIZADA");
   if (sena !== null) return ok(salidaDeLaSena(ingresoId, total, true));
   const cero = importeCero(ARS);
   const positivo = (a: AsientoGuardado | null): Importe =>
