@@ -71,7 +71,7 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     extra: Record<string, unknown> = {},
     quien = m.e.gerente,
   ) =>
-    c.casos.cargarCuentaDelProveedor(quien, {
+    c.casos.cargarCuentaBancaria(quien, {
       proveedorId: m.proveedor,
       versionVista,
       ...datos(semilla, extra),
@@ -82,12 +82,12 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     const dos = await Promise.all([cargar(m, 1, 0), cargar(m, 1, 0)]);
     expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
     expect(dos.filter((r) => valorDe(r).yaExistia)).toHaveLength(1);
-    expect(await contar(m, "cuenta_del_proveedor")).toBe(1);
-    expect(await c.auditoria(m.e.empresa, "CUENTA_DE_PROVEEDOR_CARGADA")).toHaveLength(1);
+    expect(await contar(m, "cuenta_bancaria_del_proveedor")).toBe(1);
+    expect(await c.auditoria(m.e.empresa, "CUENTA_BANCARIA_CARGADA")).toHaveLength(1);
 
     const distintas = await Promise.all([cargar(m, 2, 1), cargar(m, 3, 1)]);
     expect(distintas.map((r) => codigoDe(r)).sort()).toEqual(["CUENTA_CAMBIADA", "ok"]);
-    expect(await contar(m, "cuenta_del_proveedor")).toBe(2);
+    expect(await contar(m, "cuenta_bancaria_del_proveedor")).toBe(2);
   });
 
   it("un CBU mal tipeado, sin permiso, o de otra empresa: no escribe nada", async () => {
@@ -98,8 +98,8 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(codigoDe(await cargar(m, 5, 0, { cbu: malo }))).toBe("CBU_INVALIDO");
     expect(codigoDe(await cargar(m, 5, 0, {}, m.e.operador))).toBe("SIN_PERMISO");
     expect(codigoDe(await cargar(m, 5, 0, {}, otra.e.gerente))).toBe("PROVEEDOR_NO_ENCONTRADO");
-    expect(await contar(m, "cuenta_del_proveedor")).toBe(0);
-    expect(await contar(otra, "cuenta_del_proveedor")).toBe(0);
+    expect(await contar(m, "cuenta_bancaria_del_proveedor")).toBe(0);
+    expect(await contar(otra, "cuenta_bancaria_del_proveedor")).toBe(0);
   });
 
   /** El proveedor con teléfono y correo en su ficha, puestos por SQL del dueño (no dejan auditoría: son «de siempre»). */
@@ -111,7 +111,7 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     ]);
   };
   const confirmar = (m: MundoDePagos, cuentaId: string, contacto = "ventas@proveedor.test") =>
-    c.casos.confirmarCuentaDelProveedor(m.e.gerente, {
+    c.casos.confirmarCuentaBancaria(m.e.gerente, {
       proveedorId: m.proveedor,
       cuentaId,
       medio: "EMAIL",
@@ -127,7 +127,7 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
     expect(dos.filter((r) => valorDe(r).yaExistia)).toHaveLength(1);
     expect(await contar(m, "confirmacion_de_cuenta")).toBe(1);
-    expect(await c.auditoria(m.e.empresa, "CUENTA_DE_PROVEEDOR_CONFIRMADA")).toHaveLength(1);
+    expect(await c.auditoria(m.e.empresa, "CUENTA_BANCARIA_CONFIRMADA")).toHaveLength(1);
   });
 
   /** Un mundo con destinatario y una factura con saldo. */

@@ -4,10 +4,10 @@ import {
   armarPedirSubidaDeAdjunto,
 } from "./adjuntos";
 import {
-  armarCargarCuentaDelProveedor,
-  armarConfirmarCuentaDelProveedor,
+  armarCargarCuentaBancaria,
+  armarConfirmarCuentaBancaria,
   armarMarcarCuentaConProblema,
-} from "./cuentas-del-proveedor";
+} from "./cuentas-bancarias";
 import { armarReenviarPedidoDePago } from "./reenviar-pedido-de-pago";
 import { armarDescargarAdjuntoRecibido } from "./descargar-adjunto-recibido";
 import { armarAnularCompra } from "./anular-compra";
@@ -144,8 +144,8 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     descargarAdjuntoRecibido: armarDescargarAdjuntoRecibido(dependencias),
     configurarDestinatarioDePedidos: armarConfigurarDestinatarioDePedidos(dependencias),
     enviarPedidoDePago: armarEnviarPedidoDePago(dependencias),
-    cargarCuentaDelProveedor: armarCargarCuentaDelProveedor(dependencias),
-    confirmarCuentaDelProveedor: armarConfirmarCuentaDelProveedor(dependencias),
+    cargarCuentaBancaria: armarCargarCuentaBancaria(dependencias),
+    confirmarCuentaBancaria: armarConfirmarCuentaBancaria(dependencias),
     marcarCuentaConProblema: armarMarcarCuentaConProblema(dependencias),
     reenviarPedidoDePago: armarReenviarPedidoDePago(dependencias),
     anularPedidoDePago: armarAnularPedidoDePago(dependencias),

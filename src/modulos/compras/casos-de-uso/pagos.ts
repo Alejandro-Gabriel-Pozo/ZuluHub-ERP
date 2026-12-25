@@ -132,9 +132,9 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
             const pedida = await tx.pedidosDePago.cuentaPedidaDeLaFactura(empresaId, comprobante.id);
             const cuentaId =
               pedida ??
-              (await tx.cuentasDelProveedor.vigente(empresaId, comprobante.proveedorId))?.id;
+              (await tx.cuentasBancarias.vigente(empresaId, comprobante.proveedorId))?.id;
             if (cuentaId !== undefined) {
-              await tx.cuentasDelProveedor.anotarEnElPago(empresaId, pagoId, cuentaId);
+              await tx.cuentasBancarias.anotarEnElPago(empresaId, pagoId, cuentaId);
             }
           }
           if (salida.valor !== null) {

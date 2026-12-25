@@ -173,10 +173,10 @@ export function crearManejadorDeEnviarPedidoDePago(
             : await tx.pedidosDePago.cuentaDelEnvio(empresaId, pedido.id, numeroDeEnvio - 1);
         const cuenta =
           numeroDeEnvio === 1
-            ? await tx.cuentasDelProveedor.vigente(empresaId, pedido.proveedorId)
+            ? await tx.cuentasBancarias.vigente(empresaId, pedido.proveedorId)
             : cuentaDeAntes === null
               ? null
-              : await tx.cuentasDelProveedor.porId(empresaId, cuentaDeAntes);
+              : await tx.cuentasBancarias.porId(empresaId, cuentaDeAntes);
 
         const lineas = await tx.pedidosDePago.lineasDe(empresaId, pedido.id);
         const descarte = await descartarSiYaNoCorresponde(

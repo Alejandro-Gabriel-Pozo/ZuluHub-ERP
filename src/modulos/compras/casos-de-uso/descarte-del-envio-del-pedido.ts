@@ -104,7 +104,7 @@ export async function descartarSiYaNoCorresponde(
   }
   // 0281: la cuenta que iba a salir se marcó con problema entre que se pidió y que se manda.
   if (causa === null && envio.cuentaId !== null) {
-    const cuenta = await tx.cuentasDelProveedor.porId(empresaId, envio.cuentaId);
+    const cuenta = await tx.cuentasBancarias.porId(empresaId, envio.cuentaId);
     if (cuenta !== null && cuenta.problema !== null) causa = "CBU_CON_PROBLEMA";
   }
   if (causa === null) return ok(null);

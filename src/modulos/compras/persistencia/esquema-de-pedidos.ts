@@ -64,7 +64,7 @@ export type EsquemaDePedidos = {
     registrado_en: DeLaBase<Date>;
   };
   /** 0281: la cuenta del proveedor, versionada; solo inserción. */
-  cuenta_del_proveedor: {
+  cuenta_bancaria_del_proveedor: {
     id: ConDefecto<string>;
     empresa_id: string;
     proveedor_id: SoloAlInsertar<string>;

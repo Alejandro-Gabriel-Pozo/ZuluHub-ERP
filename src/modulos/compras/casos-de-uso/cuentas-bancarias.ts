@@ -10,9 +10,9 @@ import {
   sonLaMismaCuenta,
   textoObligatorio,
   type EntradaDeDatosDeCuenta,
-} from "../dominio/cuenta-del-proveedor";
+} from "../dominio/cuenta-bancaria";
 import { esUuid } from "../dominio/identificadores";
-import type { MedioDeContacto } from "../persistencia/repositorio-de-cuentas-del-proveedor";
+import type { MedioDeContacto } from "../persistencia/repositorio-de-cuentas-bancarias";
 import { autorizar, exigirAlcanceDeTodas, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
@@ -49,7 +49,7 @@ async function abrir(
     "PROVEEDOR",
   );
   if (!proveedor.ok) return err("PROVEEDOR_NO_ENCONTRADO");
-  await tx.cuentasDelProveedor.bloquear(contexto.empresaId, proveedorId);
+  await tx.cuentasBancarias.bloquear(contexto.empresaId, proveedorId);
   return ok(null);
 }
 
@@ -69,8 +69,8 @@ export type SalidaDeCargarCuenta = Readonly<{
  * CARGAR la cuenta de un proveedor (0281): agrega una versión, sin confirmar. Repetir la vigente (sin problema marcado) no escribe. Volver a cargar la misma después de marcarla con problema sí agrega una
  * versión: es la forma de dejar atrás un aviso, y pide confirmarla otra vez. La auditoría no lleva el número: está en la tabla, que se lee solo con el permiso.
  */
-export function armarCargarCuentaDelProveedor(dependencias: DependenciasDeCompras) {
-  return async function cargarCuentaDelProveedor(
+export function armarCargarCuentaBancaria(dependencias: DependenciasDeCompras) {
+  return async function cargarCuentaBancaria(
     contexto: ContextoOperativo,
     entrada: EntradaDeCargarCuenta,
   ): Promise<R<SalidaDeCargarCuenta>> {
@@ -88,17 +88,17 @@ export function armarCargarCuentaDelProveedor(dependencias: DependenciasDeCompra
             tx,
             contexto,
             dependencias,
-            accionesDeCaso(DECLARACIONES.cargarCuentaDelProveedor),
+            accionesDeCaso(DECLARACIONES.cargarCuentaBancaria),
             entrada.proveedorId,
           );
           if (!puerta.ok) return puerta;
-          const vigente = await tx.cuentasDelProveedor.vigente(empresaId, entrada.proveedorId);
+          const vigente = await tx.cuentasBancarias.vigente(empresaId, entrada.proveedorId);
           if (vigente !== null && vigente.problema === null && sonLaMismaCuenta(vigente, datos.valor)) {
             return ok({ cuentaId: vigente.id, version: vigente.version, yaExistia: true });
           }
           if (entrada.versionVista !== (vigente?.version ?? 0)) return err("CUENTA_CAMBIADA");
           const version = (vigente?.version ?? 0) + 1;
-          const cuentaId = await tx.cuentasDelProveedor.insertar(empresaId, {
+          const cuentaId = await tx.cuentasBancarias.insertar(empresaId, {
             ...datos.valor,
             proveedorId: entrada.proveedorId,
             version,
@@ -107,8 +107,8 @@ export function armarCargarCuentaDelProveedor(dependencias: DependenciasDeCompra
           await tx.auditoria.registrar({
             empresaId,
             actorPersonaId: persona,
-            accion: "CUENTA_DE_PROVEEDOR_CARGADA",
-            entidad: "cuenta_del_proveedor",
+            accion: "CUENTA_BANCARIA_CARGADA",
+            entidad: "cuenta_bancaria_del_proveedor",
             entidadId: cuentaId,
             despues: { proveedorId: entrada.proveedorId, version },
           });
@@ -132,8 +132,8 @@ export type SalidaDeConfirmarCuenta = Readonly<{ yaExistia: boolean }>;
  * CONFIRMAR la cuenta vigente con un contacto de la ficha (nunca respondiendo el mail que pidió el cambio: el contacto sale de la ficha y el servidor lo exige). La puede confirmar quien la cargó (SUPUESTO;
  * queda quién cargó y quién confirmó). Que el contacto se haya cambiado hace poco se avisa y queda en la auditoría; no traba.
  */
-export function armarConfirmarCuentaDelProveedor(dependencias: DependenciasDeCompras) {
-  return async function confirmarCuentaDelProveedor(
+export function armarConfirmarCuentaBancaria(dependencias: DependenciasDeCompras) {
+  return async function confirmarCuentaBancaria(
     contexto: ContextoOperativo,
     entrada: EntradaDeConfirmarCuenta,
   ): Promise<R<SalidaDeConfirmarCuenta>> {
@@ -150,11 +150,11 @@ export function armarConfirmarCuentaDelProveedor(dependencias: DependenciasDeCom
             tx,
             contexto,
             dependencias,
-            accionesDeCaso(DECLARACIONES.confirmarCuentaDelProveedor),
+            accionesDeCaso(DECLARACIONES.confirmarCuentaBancaria),
             entrada.proveedorId,
           );
           if (!puerta.ok) return puerta;
-          const vigente = await tx.cuentasDelProveedor.vigente(empresaId, entrada.proveedorId);
+          const vigente = await tx.cuentasBancarias.vigente(empresaId, entrada.proveedorId);
           if (vigente === null) return err("CUENTA_NO_ENCONTRADA");
           if (vigente.id !== entrada.cuentaId) return err("CUENTA_CAMBIADA");
           if (vigente.problema !== null) return err("CUENTA_CON_PROBLEMA");
@@ -170,7 +170,7 @@ export function armarConfirmarCuentaDelProveedor(dependencias: DependenciasDeCom
           if (contactos === null || deLaFicha === null || deLaFicha !== entrada.contacto) {
             return err("CONTACTO_INVALIDO");
           }
-          await tx.cuentasDelProveedor.confirmar(empresaId, vigente.id, {
+          await tx.cuentasBancarias.confirmar(empresaId, vigente.id, {
             medio: entrada.medio,
             contacto: entrada.contacto,
             por: persona,
@@ -178,8 +178,8 @@ export function armarConfirmarCuentaDelProveedor(dependencias: DependenciasDeCom
           await tx.auditoria.registrar({
             empresaId,
             actorPersonaId: persona,
-            accion: "CUENTA_DE_PROVEEDOR_CONFIRMADA",
-            entidad: "cuenta_del_proveedor",
+            accion: "CUENTA_BANCARIA_CONFIRMADA",
+            entidad: "cuenta_bancaria_del_proveedor",
             entidadId: vigente.id,
             despues: {
               medio: entrada.medio,
@@ -231,11 +231,11 @@ export function armarMarcarCuentaConProblema(dependencias: DependenciasDeCompras
             entrada.proveedorId,
           );
           if (!puerta.ok) return puerta;
-          const vigente = await tx.cuentasDelProveedor.vigente(empresaId, entrada.proveedorId);
+          const vigente = await tx.cuentasBancarias.vigente(empresaId, entrada.proveedorId);
           if (vigente === null) return err("CUENTA_NO_ENCONTRADA");
           if (vigente.id !== entrada.cuentaId) return err("CUENTA_CAMBIADA");
           if (vigente.problema !== null) return ok({ yaExistia: true });
-          await tx.cuentasDelProveedor.marcarProblema(empresaId, vigente.id, {
+          await tx.cuentasBancarias.marcarProblema(empresaId, vigente.id, {
             avisadoPor,
             detalle,
             por: persona,
@@ -243,8 +243,8 @@ export function armarMarcarCuentaConProblema(dependencias: DependenciasDeCompras
           await tx.auditoria.registrar({
             empresaId,
             actorPersonaId: persona,
-            accion: "CUENTA_DE_PROVEEDOR_CON_PROBLEMA",
-            entidad: "cuenta_del_proveedor",
+            accion: "CUENTA_BANCARIA_CON_PROBLEMA",
+            entidad: "cuenta_bancaria_del_proveedor",
             entidadId: vigente.id,
             despues: { avisadoPor },
           });

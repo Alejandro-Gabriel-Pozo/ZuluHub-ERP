@@ -1,4 +1,4 @@
--- 0281_cuenta_del_proveedor_y_rebotes: etapa 1 del plan de pagos (dueño, 25/12/2026). La CUENTA BANCARIA del proveedor con historial (1a), que una factura no esté en dos pedidos vigentes (1b) y el
+-- 0281_cuenta_bancaria_y_rebotes: etapa 1 del plan de pagos (dueño, 25/12/2026). La CUENTA BANCARIA del proveedor con historial (1a), que una factura no esté en dos pedidos vigentes (1b) y el
 -- REBOTE del mail con su reenvío (1c).
 --  * La cuenta es por proveedor y moneda (hoy solo ARS) y se versiona: cargar otro CBU agrega una fila, no pisa la anterior. Se paga por CBU; el alias es una referencia opcional.
 --    Confirmación (con qué contacto, quién, cuándo) y «Con problema» (quién avisó, qué dijo, quién registró) son filas aparte: el estado se calcula.
@@ -7,7 +7,7 @@
 --    un pedido libera sus facturas.
 --  * Rebote: el mail no llegó. Solo entonces se puede reenviar el MISMO pedido (mismo contenido), con número de envío 2, 3… `envio_de_pedido` suma la columna `numero_de_envio` (por omisión 1,
 --    compatible con el código anterior) y el único «un solo ENVIADO por pedido» pasa a ser «un solo ENVIADO por pedido y número de envío».
--- ADITIVA salvo ese índice, que se reemplaza en la misma transacción. Reversión: `migraciones/reversiones/0281_revertir_cuenta_del_proveedor_y_rebotes.sql` (FRENA con filas).
+-- ADITIVA salvo ese índice, que se reemplaza en la misma transacción. Reversión: `migraciones/reversiones/0281_revertir_cuenta_bancaria_y_rebotes.sql` (FRENA con filas).
 --  * Solo inserción, INSERT por columna, RLS activa y forzada; nadie recibe UPDATE, DELETE ni TRUNCATE. UUID v7. La persona es la del contexto firmado. La auditoría la escribe el caso de uso.
 --  * El rebote llega sin contexto de empresa: misma puerta pública que las respuestas (0206), por el identificador que dio el proveedor de correo. Ninguna función SECURITY DEFINER.
 -- DEPENDE de 0001, 0007, 0025, 0034, 0037, 0196 y 0206. Solo corre contra el Postgres local de las pruebas; nunca contra Neon (la aplica `migrar.yml`).
@@ -20,7 +20,7 @@ BEGIN
      OR to_regprocedure('public.empresa_operable(uuid)') IS NULL OR to_regprocedure('public.texto_de_catalogo_valido(text, integer)') IS NULL OR to_regprocedure('pg_catalog.uuidv7()') IS NULL THEN
     RAISE EXCEPTION 'la cuenta del proveedor requiere 0001, 0007, 0025, 0034, 0037, 0196 y 0206 aplicadas antes y Postgres 18 (uuidv7)' USING ERRCODE = '55000';
   END IF;
-  IF to_regclass('public.cuenta_del_proveedor') IS NOT NULL OR to_regclass('public.confirmacion_de_cuenta') IS NOT NULL OR to_regclass('public.problema_de_cuenta') IS NOT NULL
+  IF to_regclass('public.cuenta_bancaria_del_proveedor') IS NOT NULL OR to_regclass('public.confirmacion_de_cuenta') IS NOT NULL OR to_regclass('public.problema_de_cuenta') IS NOT NULL
      OR to_regclass('public.pedido_cuenta') IS NOT NULL OR to_regclass('public.pago_cuenta') IS NOT NULL OR to_regclass('public.rebote_de_pedido') IS NOT NULL
      OR to_regclass('public.reenvio_de_pedido') IS NOT NULL THEN
     RAISE EXCEPTION 'las tablas de 0281 ya existen (alguien las creó a mano); hay que revisarlas antes de migrar' USING ERRCODE = '55000';
@@ -29,7 +29,7 @@ END
 $$;
 
 -- 1. La cuenta del proveedor, versionada.
-CREATE TABLE cuenta_del_proveedor (
+CREATE TABLE cuenta_bancaria_del_proveedor (
   id           uuid NOT NULL DEFAULT uuidv7(),
   empresa_id   uuid NOT NULL REFERENCES empresa (id),
   proveedor_id uuid NOT NULL,
@@ -42,11 +42,11 @@ CREATE TABLE cuenta_del_proveedor (
   alias        text CONSTRAINT cuenta_alias_ck CHECK (alias IS NULL OR alias ~ '^[A-Za-z0-9.-]{6,20}$'),
   cargado_en   timestamptz NOT NULL DEFAULT now(),
   cargado_por  uuid NOT NULL REFERENCES persona (id),
-  CONSTRAINT cuenta_del_proveedor_pkey PRIMARY KEY (id),
-  CONSTRAINT cuenta_del_proveedor_id_empresa_uk UNIQUE (id, empresa_id),
+  CONSTRAINT cuenta_bancaria_del_proveedor_pkey PRIMARY KEY (id),
+  CONSTRAINT cuenta_bancaria_del_proveedor_id_empresa_uk UNIQUE (id, empresa_id),
   -- Dos cargas a la vez sobre la misma versión vista: entra una sola.
-  CONSTRAINT cuenta_del_proveedor_version_uk UNIQUE (empresa_id, proveedor_id, moneda, version),
-  CONSTRAINT cuenta_del_proveedor_parte_fkey FOREIGN KEY (proveedor_id, empresa_id) REFERENCES parte (id, empresa_id)
+  CONSTRAINT cuenta_bancaria_del_proveedor_version_uk UNIQUE (empresa_id, proveedor_id, moneda, version),
+  CONSTRAINT cuenta_bancaria_del_proveedor_parte_fkey FOREIGN KEY (proveedor_id, empresa_id) REFERENCES parte (id, empresa_id)
 );
 
 CREATE TABLE confirmacion_de_cuenta (
@@ -57,7 +57,7 @@ CREATE TABLE confirmacion_de_cuenta (
   confirmado_en  timestamptz NOT NULL DEFAULT now(),
   confirmado_por uuid NOT NULL REFERENCES persona (id),
   CONSTRAINT confirmacion_de_cuenta_pkey PRIMARY KEY (empresa_id, cuenta_id),
-  CONSTRAINT confirmacion_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_del_proveedor (id, empresa_id)
+  CONSTRAINT confirmacion_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_bancaria_del_proveedor (id, empresa_id)
 );
 
 CREATE TABLE problema_de_cuenta (
@@ -68,7 +68,7 @@ CREATE TABLE problema_de_cuenta (
   registrado_en  timestamptz NOT NULL DEFAULT now(),
   registrado_por uuid NOT NULL REFERENCES persona (id),
   CONSTRAINT problema_de_cuenta_pkey PRIMARY KEY (empresa_id, cuenta_id),
-  CONSTRAINT problema_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_del_proveedor (id, empresa_id)
+  CONSTRAINT problema_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_bancaria_del_proveedor (id, empresa_id)
 );
 
 -- 2. Qué cuenta salió en cada envío y con cuál se pagó.
@@ -79,7 +79,7 @@ CREATE TABLE pedido_cuenta (
   cuenta_id       uuid NOT NULL,
   CONSTRAINT pedido_cuenta_pkey PRIMARY KEY (empresa_id, pedido_id, numero_de_envio),
   CONSTRAINT pedido_cuenta_pedido_fkey FOREIGN KEY (pedido_id, empresa_id) REFERENCES pedido_de_pago (id, empresa_id),
-  CONSTRAINT pedido_cuenta_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_del_proveedor (id, empresa_id)
+  CONSTRAINT pedido_cuenta_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_bancaria_del_proveedor (id, empresa_id)
 );
 
 CREATE TABLE pago_cuenta (
@@ -88,7 +88,7 @@ CREATE TABLE pago_cuenta (
   cuenta_id  uuid NOT NULL,
   CONSTRAINT pago_cuenta_pkey PRIMARY KEY (empresa_id, pago_id),
   CONSTRAINT pago_cuenta_pago_fkey FOREIGN KEY (pago_id, empresa_id) REFERENCES pago_de_comprobante (id, empresa_id),
-  CONSTRAINT pago_cuenta_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_del_proveedor (id, empresa_id)
+  CONSTRAINT pago_cuenta_cuenta_fkey FOREIGN KEY (cuenta_id, empresa_id) REFERENCES cuenta_bancaria_del_proveedor (id, empresa_id)
 );
 
 -- 3. Rebote y reenvío.
@@ -123,14 +123,14 @@ CREATE INDEX envio_de_pedido_proveedor_ix ON envio_de_pedido (id_del_proveedor) 
 -- ---------------------------------------------------------------------------------------------
 -- Invariantes por disparador
 -- ---------------------------------------------------------------------------------------------
-CREATE FUNCTION cuenta_del_proveedor_validar_persona() RETURNS trigger LANGUAGE plpgsql
+CREATE FUNCTION cuenta_bancaria_del_proveedor_validar_persona() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 DECLARE
   v_persona uuid;
 BEGIN
   v_persona := CASE TG_TABLE_NAME
-    WHEN 'cuenta_del_proveedor' THEN (to_jsonb(NEW) ->> 'cargado_por')::uuid
+    WHEN 'cuenta_bancaria_del_proveedor' THEN (to_jsonb(NEW) ->> 'cargado_por')::uuid
     WHEN 'confirmacion_de_cuenta' THEN (to_jsonb(NEW) ->> 'confirmado_por')::uuid
     WHEN 'problema_de_cuenta' THEN (to_jsonb(NEW) ->> 'registrado_por')::uuid
     ELSE (to_jsonb(NEW) ->> 'pedido_por')::uuid
@@ -141,10 +141,10 @@ BEGIN
   RETURN NEW;
 END
 $$;
-CREATE TRIGGER cuenta_persona BEFORE INSERT ON cuenta_del_proveedor FOR EACH ROW EXECUTE FUNCTION cuenta_del_proveedor_validar_persona();
-CREATE TRIGGER confirmacion_persona BEFORE INSERT ON confirmacion_de_cuenta FOR EACH ROW EXECUTE FUNCTION cuenta_del_proveedor_validar_persona();
-CREATE TRIGGER problema_persona BEFORE INSERT ON problema_de_cuenta FOR EACH ROW EXECUTE FUNCTION cuenta_del_proveedor_validar_persona();
-CREATE TRIGGER reenvio_persona BEFORE INSERT ON reenvio_de_pedido FOR EACH ROW EXECUTE FUNCTION cuenta_del_proveedor_validar_persona();
+CREATE TRIGGER cuenta_persona BEFORE INSERT ON cuenta_bancaria_del_proveedor FOR EACH ROW EXECUTE FUNCTION cuenta_bancaria_del_proveedor_validar_persona();
+CREATE TRIGGER confirmacion_persona BEFORE INSERT ON confirmacion_de_cuenta FOR EACH ROW EXECUTE FUNCTION cuenta_bancaria_del_proveedor_validar_persona();
+CREATE TRIGGER problema_persona BEFORE INSERT ON problema_de_cuenta FOR EACH ROW EXECUTE FUNCTION cuenta_bancaria_del_proveedor_validar_persona();
+CREATE TRIGGER reenvio_persona BEFORE INSERT ON reenvio_de_pedido FOR EACH ROW EXECUTE FUNCTION cuenta_bancaria_del_proveedor_validar_persona();
 
 -- Una factura no entra en un pedido si ya está en otro sin anular. Toma el MISMO bloqueo por factura que `pedido_factura_validar_alta` (0196); corre después de ella (orden alfabético).
 CREATE FUNCTION pedido_factura_en_un_solo_pedido() RETURNS trigger LANGUAGE plpgsql
@@ -197,8 +197,8 @@ END
 $$;
 CREATE TRIGGER envio_numero BEFORE INSERT ON envio_de_pedido FOR EACH ROW EXECUTE FUNCTION envio_de_pedido_validar_numero();
 
-CREATE TRIGGER cuenta_del_proveedor_solo_insercion BEFORE UPDATE OR DELETE ON cuenta_del_proveedor FOR EACH ROW EXECUTE FUNCTION solo_insercion();
-CREATE TRIGGER cuenta_del_proveedor_sin_truncate BEFORE TRUNCATE ON cuenta_del_proveedor FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
+CREATE TRIGGER cuenta_bancaria_del_proveedor_solo_insercion BEFORE UPDATE OR DELETE ON cuenta_bancaria_del_proveedor FOR EACH ROW EXECUTE FUNCTION solo_insercion();
+CREATE TRIGGER cuenta_bancaria_del_proveedor_sin_truncate BEFORE TRUNCATE ON cuenta_bancaria_del_proveedor FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER confirmacion_de_cuenta_solo_insercion BEFORE UPDATE OR DELETE ON confirmacion_de_cuenta FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER confirmacion_de_cuenta_sin_truncate BEFORE TRUNCATE ON confirmacion_de_cuenta FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER problema_de_cuenta_solo_insercion BEFORE UPDATE OR DELETE ON problema_de_cuenta FOR EACH ROW EXECUTE FUNCTION solo_insercion();
@@ -212,9 +212,9 @@ CREATE TRIGGER rebote_de_pedido_sin_truncate BEFORE TRUNCATE ON rebote_de_pedido
 CREATE TRIGGER reenvio_de_pedido_solo_insercion BEFORE UPDATE OR DELETE ON reenvio_de_pedido FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER reenvio_de_pedido_sin_truncate BEFORE TRUNCATE ON reenvio_de_pedido FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
 
-REVOKE ALL ON cuenta_del_proveedor, confirmacion_de_cuenta, problema_de_cuenta, pedido_cuenta, pago_cuenta, rebote_de_pedido, reenvio_de_pedido FROM PUBLIC;
-GRANT SELECT ON cuenta_del_proveedor, confirmacion_de_cuenta, problema_de_cuenta, pedido_cuenta, pago_cuenta, rebote_de_pedido, reenvio_de_pedido TO pedernal_app;
-GRANT INSERT (id, empresa_id, proveedor_id, moneda, version, titular, cuit_titular, banco, cbu, alias, cargado_por) ON cuenta_del_proveedor TO pedernal_app;
+REVOKE ALL ON cuenta_bancaria_del_proveedor, confirmacion_de_cuenta, problema_de_cuenta, pedido_cuenta, pago_cuenta, rebote_de_pedido, reenvio_de_pedido FROM PUBLIC;
+GRANT SELECT ON cuenta_bancaria_del_proveedor, confirmacion_de_cuenta, problema_de_cuenta, pedido_cuenta, pago_cuenta, rebote_de_pedido, reenvio_de_pedido TO pedernal_app;
+GRANT INSERT (id, empresa_id, proveedor_id, moneda, version, titular, cuit_titular, banco, cbu, alias, cargado_por) ON cuenta_bancaria_del_proveedor TO pedernal_app;
 GRANT INSERT (empresa_id, cuenta_id, medio, contacto, confirmado_por) ON confirmacion_de_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, cuenta_id, avisado_por, detalle, registrado_por) ON problema_de_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, pedido_id, numero_de_envio, cuenta_id) ON pedido_cuenta TO pedernal_app;
@@ -223,8 +223,8 @@ GRANT INSERT (empresa_id, pedido_id, numero_de_envio) ON rebote_de_pedido TO ped
 GRANT INSERT (empresa_id, pedido_id, numero_de_envio, destinatario, pedido_por) ON reenvio_de_pedido TO pedernal_app;
 GRANT INSERT (numero_de_envio) ON envio_de_pedido TO pedernal_app;
 
-ALTER TABLE cuenta_del_proveedor ENABLE ROW LEVEL SECURITY;
-ALTER TABLE cuenta_del_proveedor FORCE ROW LEVEL SECURITY;
+ALTER TABLE cuenta_bancaria_del_proveedor ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cuenta_bancaria_del_proveedor FORCE ROW LEVEL SECURITY;
 ALTER TABLE confirmacion_de_cuenta ENABLE ROW LEVEL SECURITY;
 ALTER TABLE confirmacion_de_cuenta FORCE ROW LEVEL SECURITY;
 ALTER TABLE problema_de_cuenta ENABLE ROW LEVEL SECURITY;
@@ -237,8 +237,8 @@ ALTER TABLE rebote_de_pedido ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rebote_de_pedido FORCE ROW LEVEL SECURITY;
 ALTER TABLE reenvio_de_pedido ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reenvio_de_pedido FORCE ROW LEVEL SECURITY;
-CREATE POLICY cuenta_leer ON cuenta_del_proveedor FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
-CREATE POLICY cuenta_alta ON cuenta_del_proveedor FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+CREATE POLICY cuenta_leer ON cuenta_bancaria_del_proveedor FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
+CREATE POLICY cuenta_alta ON cuenta_bancaria_del_proveedor FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 CREATE POLICY confirmacion_leer ON confirmacion_de_cuenta FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
 CREATE POLICY confirmacion_alta ON confirmacion_de_cuenta FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 CREATE POLICY problema_leer ON problema_de_cuenta FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));

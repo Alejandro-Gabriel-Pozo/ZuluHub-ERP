@@ -1,11 +1,11 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 
-const ARCHIVO = "test/integracion/compras-cuentas-del-proveedor.test.ts";
+const ARCHIVO = "test/integracion/compras-cuentas-bancarias.test.ts";
 
 /** Las escrituras de la cuenta del proveedor (0281): una sola acción, delegable, y cómo se repite cada una sin duplicar. */
-export const DECLARACIONES_DE_CUENTAS = {
-  cargarCuentaDelProveedor: {
-    accion: "cuentas_de_proveedor.gestionar",
+export const DECLARACIONES_DE_CUENTAS_BANCARIAS = {
+  cargarCuentaBancaria: {
+    accion: "cuentas_bancarias.gestionar",
     repeticion: {
       regla: "SIN_CAMBIOS",
       prueba: {
@@ -14,8 +14,8 @@ export const DECLARACIONES_DE_CUENTAS = {
       },
     },
   },
-  confirmarCuentaDelProveedor: {
-    accion: "cuentas_de_proveedor.gestionar",
+  confirmarCuentaBancaria: {
+    accion: "cuentas_bancarias.gestionar",
     repeticion: {
       regla: "YA_ESTABA",
       prueba: {
@@ -25,7 +25,7 @@ export const DECLARACIONES_DE_CUENTAS = {
     },
   },
   marcarCuentaConProblema: {
-    accion: "cuentas_de_proveedor.gestionar",
+    accion: "cuentas_bancarias.gestionar",
     repeticion: {
       regla: "YA_ESTABA",
       prueba: {

@@ -6,5 +6,5 @@
   "estado": "PENDIENTE_DE_OK",
   "decision": "Un permiso delegable (Administrador y Gerente) para ver, cargar, confirmar y marcar el CBU; el número solo se ve con ese permiso y sin él se lee «CBU cargado y confirmado». Puede confirmar quien cargó. Se reenvía solo un pedido rebotado, con el mismo contenido y a la dirección configurada hoy",
   "que_cambia": "Quién ve y cambia a dónde se le paga a un proveedor",
-  "donde": "permisos-de-compras.ts; cuentas-del-proveedor.ts; reenviar-pedido-de-pago.ts"
+  "donde": "permisos-de-compras.ts; cuentas-bancarias.ts; reenviar-pedido-de-pago.ts"
 }

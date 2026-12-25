@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
-import type { DatosDeCuenta } from "../dominio/cuenta-del-proveedor";
+import type { DatosDeCuenta } from "../dominio/cuenta-bancaria";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
@@ -30,7 +30,7 @@ export type CuentaGuardada = DatosDeCuenta &
   }>;
 
 /** La cuenta del proveedor (0281), de solo inserción. Todo filtra por empresa. */
-export interface RepositorioDeCuentasDelProveedor {
+export interface RepositorioDeCuentasBancarias {
   /** El bloqueo por proveedor y moneda: cargar, confirmar y marcar se turnan. Se toma ANTES de leer la vigente. */
   bloquear(empresa: EmpresaId, proveedorId: string): Promise<void>;
   /** La versión de mayor número, o `null`. */
@@ -55,12 +55,12 @@ export interface RepositorioDeCuentasDelProveedor {
   anotarEnElPago(empresa: EmpresaId, pagoId: string, cuentaId: string): Promise<void>;
 }
 
-export function crearRepositorioDeCuentasDelProveedor(
+export function crearRepositorioDeCuentasBancarias(
   db: Kysely<ComprasDb>,
-): RepositorioDeCuentasDelProveedor {
+): RepositorioDeCuentasBancarias {
   const cuentas = () =>
     db
-      .selectFrom("cuenta_del_proveedor as c")
+      .selectFrom("cuenta_bancaria_del_proveedor as c")
       .leftJoin("confirmacion_de_cuenta as f", (unir) =>
         unir.onRef("f.cuenta_id", "=", "c.id").onRef("f.empresa_id", "=", "c.empresa_id"),
       )
@@ -112,7 +112,7 @@ export function crearRepositorioDeCuentasDelProveedor(
 
   return {
     async bloquear(empresa, proveedorId) {
-      await sql`select pg_advisory_xact_lock(hashtextextended(${`cuenta-del-proveedor:${empresa}:${proveedorId}`}, 0))`.execute(
+      await sql`select pg_advisory_xact_lock(hashtextextended(${`cuenta-bancaria:${empresa}:${proveedorId}`}, 0))`.execute(
         db,
       );
     },
@@ -137,7 +137,7 @@ export function crearRepositorioDeCuentasDelProveedor(
     },
     async insertar(empresa, cuenta) {
       const creada = await db
-        .insertInto("cuenta_del_proveedor")
+        .insertInto("cuenta_bancaria_del_proveedor")
         .values({
           empresa_id: empresa,
           proveedor_id: cuenta.proveedorId,

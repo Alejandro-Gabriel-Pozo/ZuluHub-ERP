@@ -70,7 +70,7 @@ export function armarReenviarPedidoDePago(dependencias: DependenciasDeCompras) {
           if (destinatario === null) return err("DESTINATARIO_NO_CONFIGURADO");
           const cuentaId = await tx.pedidosDePago.cuentaDelEnvio(empresaId, pedido.id, rebotado);
           if (cuentaId !== null) {
-            const cuenta = await tx.cuentasDelProveedor.porId(empresaId, cuentaId);
+            const cuenta = await tx.cuentasBancarias.porId(empresaId, cuentaId);
             if (cuenta !== null && cuenta.problema !== null) {
               return err("PEDIDO_DE_PAGO_CBU_CON_PROBLEMA");
             }

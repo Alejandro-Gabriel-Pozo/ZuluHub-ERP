@@ -12,7 +12,7 @@ const USO = [
 const DUENO = { decision: "DEC-COM-250" } as const;
 const PADRE = { decision: "DEC-COM-251" } as const;
 
-export const TEXTOS_DE_CUENTAS_DEL_PROVEEDOR = {
+export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   "compras.cuentas.titulo": {
     porDefecto: "CBU",
     usos: USO,

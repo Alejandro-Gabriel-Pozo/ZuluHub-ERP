@@ -63,7 +63,7 @@ export const PERMISOS_DE_COMPRAS = {
   "pedidos_de_pago.anular": ["GERENTE", "ADMINISTRADOR"],
   "pedidos_de_pago.configurar": ["GERENTE", "ADMINISTRADOR"],
   // La cuenta del proveedor (0281; dueño, 25/12/2026, supuesto a confirmar): ver los números del CBU, cargarlo, confirmarlo y marcar un problema. Delegable.
-  "cuentas_de_proveedor.gestionar": ["GERENTE", "ADMINISTRADOR"],
+  "cuentas_bancarias.gestionar": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["compras"]["acciones"],
   readonly RolDeEmpresa[]

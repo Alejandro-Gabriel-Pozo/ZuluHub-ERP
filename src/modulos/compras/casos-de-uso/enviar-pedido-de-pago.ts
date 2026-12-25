@@ -148,8 +148,8 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
             }
             if (destinatario === null) return err("DESTINATARIO_NO_CONFIGURADO");
             // 0281: con la cuenta marcada con problema no sale ningún pedido nuevo. El bloqueo por proveedor lo serializa con quien la marca.
-            await tx.cuentasDelProveedor.bloquear(empresaId, proveedorId);
-            const cuenta = await tx.cuentasDelProveedor.vigente(empresaId, proveedorId);
+            await tx.cuentasBancarias.bloquear(empresaId, proveedorId);
+            const cuenta = await tx.cuentasBancarias.vigente(empresaId, proveedorId);
             if (cuenta !== null && cuenta.problema !== null) {
               return err("PEDIDO_DE_PAGO_CBU_CON_PROBLEMA");
             }
