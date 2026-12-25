@@ -1,3 +1,4 @@
+import type { ClaveAccion } from "../../capacidades/modulos/catalogo";
 import { createHash } from "node:crypto";
 import type { ContextoOperativo } from "../../contexto/contexto";
 import type { EmpresaId, SucursalId } from "../../primitivas/identificadores/marca";
@@ -53,6 +54,11 @@ export type ErrorDeAporte = "APORTE_NO_DISPONIBLE";
  */
 export interface AporteAlCierreDelDia<TLectura, TEscritura extends TLectura = TLectura> {
   readonly modulo: string;
+  /**
+   * El permiso para recibir las `referencias` de sus controles (el detalle: a qué cuenta, ticket, sesión o artículo lleva cada uno). Es el de la consulta que el módulo ya pide para verlo. Quien no lo
+   * tiene recibe la cantidad y la severidad, sin referencias. Obligatorio: un aporte nuevo que no lo declare no compila. Previene que `jornadas.ver` alcance para leer el detalle de otra área.
+   */
+  readonly accionDelDetalle: ClaveAccion;
   /** Los controles `BLOQUEA` que impiden EMPEZAR a contar el día (hoy, caja: sesiones sin cerrar). Solo lectura. */
   impedimentos(
     tx: TLectura,
