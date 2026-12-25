@@ -34,10 +34,9 @@ describe("traducirErrorDeSalon", () => {
     expect(traducirErrorDeSalon("COMENSALES_INVALIDOS")).toEqual(GENERICO);
   });
 
-  it("cerrar sin consumo con la cuenta cambiada se dice qué pasó; cobrada o con un plato compartido, el genérico", () => {
+  it("cerrar sin consumo con la cuenta cambiada se dice qué pasó; cobrada, el genérico", () => {
     expect(traducirErrorDeSalon("CUENTA_CAMBIO")).toEqual({ codigo: "SALON_CUENTA_CAMBIO" });
     expect(traducirErrorDeSalon("CUENTA_CERRADA")).toEqual(GENERICO);
-    expect(traducirErrorDeSalon("PLATO_COMPARTIDO")).toEqual(GENERICO);
   });
 
   it("lo demás es el genérico; los motivos del guard y el defecto de la base pasan sin cambios", () => {

@@ -19,7 +19,10 @@ export type PropsDeHojaDeCerrarSinConsumo = Readonly<{
     | "motivo"
     | "cancelar"
     | "cerrar"
+    | "parteQuedaSinCobrar"
   >;
+  /** La cuenta tiene la parte de un plato compartido: se avisa que esa parte no la paga nadie. */
+  conParteCompartida: boolean;
   /** Hay un pedido en vuelo: la hoja no se cierra ni se manda otra vez. */
   ocupado: boolean;
   error: ErrorPublico | null;
@@ -30,6 +33,7 @@ export type PropsDeHojaDeCerrarSinConsumo = Readonly<{
 /** La confirmación de «Cerrar cuenta sin consumo»: qué pasa, el motivo (obligatorio: «Cerrar sin cobrar» apagado hasta escribirlo) y confirmar. Que el motivo valga y el permiso los decide el servidor. */
 export function HojaDeCerrarSinConsumo({
   textos,
+  conParteCompartida,
   ocupado,
   error,
   alConfirmar,
@@ -47,6 +51,7 @@ export function HojaDeCerrarSinConsumo({
     >
       <div className={estilos["hoja"]}>
         <Texto>{textos.cerrarSinConsumoAviso}</Texto>
+        {conParteCompartida ? <Texto>{textos.parteQuedaSinCobrar}</Texto> : null}
         <Campo
           dato="motivo-de-anulacion"
           etiqueta={textos.motivo}
