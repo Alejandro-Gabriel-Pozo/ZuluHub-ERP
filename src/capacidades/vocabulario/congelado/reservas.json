@@ -1,4 +1,17 @@
 {
+  "reservas.consumos.permite": {
+    "porDefecto": "Permite cargar consumos a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
+        "nombre": "armarLaReserva"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-110"
+    }
+  },
   "reservas.menu.area": {
     "porDefecto": "Reservas",
     "usos": ["DE_FICHA"],

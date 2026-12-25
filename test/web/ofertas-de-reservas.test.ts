@@ -58,6 +58,7 @@ const NINGUNA = {
   crearReserva: false,
   registrarEntrada: false,
   registrarSalida: false,
+  habilitarConsumos: false,
   noSePresento: false,
   cancelarEstadia: false,
   editarEstadia: false,
@@ -119,6 +120,7 @@ describe("ofertasDeReservas", () => {
       "estadias.ajustar_precio",
       "estadias.pactar_precio",
       "estadias.dar_cortesia",
+      "estadias.habilitar_consumos",
     ]);
     expect(await ofertas()).toEqual({
       editarTiposDeEmpresa: true,
@@ -143,6 +145,7 @@ describe("ofertasDeReservas", () => {
       crearReserva: true,
       registrarEntrada: true,
       registrarSalida: true,
+      habilitarConsumos: true,
       noSePresento: true,
       cancelarEstadia: true,
       editarEstadia: true,

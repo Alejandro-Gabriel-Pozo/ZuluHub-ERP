@@ -12,18 +12,6 @@ const DE_LA_HOJA: UsoDeTexto = {
 };
 
 export const TEXTOS_DE_CONSUMOS = {
-  // La etiqueta del «sí o no» de la estadía (dueño, 24/12/2026, acta A-69).
-  "reservas.consumos.permite": {
-    porDefecto: "Permite cargar consumos a la habitación",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
-        nombre: "armarLaReserva",
-      },
-    ],
-    fuente: { decision: "DEC-RES-110" },
-  },
   "ventas.habitacion.cargar": {
     porDefecto: "Cargar a la habitación",
     usos: [DE_LA_HOJA],
@@ -62,5 +50,21 @@ export const TEXTOS_DE_CONSUMOS = {
     largoMaximo: 120,
     usos: [DE_LA_HOJA],
     fuente: { decision: "DEC-RES-101" },
+  },
+} as const;
+
+/** La etiqueta de la estadía; la junta el catálogo de Reservas (cada archivo del catálogo lleva el prefijo de su módulo). */
+export const TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA = {
+  // La etiqueta del «sí o no» de la estadía (dueño, 24/12/2026, acta A-69).
+  "reservas.consumos.permite": {
+    porDefecto: "Permite cargar consumos a la habitación",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
+        nombre: "armarLaReserva",
+      },
+    ],
+    fuente: { decision: "DEC-RES-110" },
   },
 } as const;
