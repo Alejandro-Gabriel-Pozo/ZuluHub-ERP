@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Si los productos de una misma habitación y noche tienen IVA distinto, la factura del alojamiento no se emite: no se elige ni se promedia una alícuota.",
+  "decision": "Si los conceptos con importe mayor a cero de una habitación y noche tienen IVA distinto, la factura del alojamiento no se emite: no se elige ni se promedia una alícuota.",
   "que_cambia": "Cómo se factura una noche con productos de IVA distinto.",
   "donde": "Orquestador, 25/12/2026, reversible. src/modulos/fiscal/dominio/renglones-de-alojamiento.ts"
 }

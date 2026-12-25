@@ -88,6 +88,10 @@ const conMinuscula = (texto: string): string =>
 export const fraseDeHabitaciones = (cantidad: number, tipo: string): string =>
   cantidad === 1 ? `habitación ${conMinuscula(tipo)}` : `${cantidad} habitaciones tipo ${tipo}`;
 
+/** Los que generan IVA: lo que va en cero (lo incluido) no decide la alícuota de la noche (DEC-FIS-060). */
+const conPlata = (conceptos: readonly ConceptoDeLaNoche[]): ConceptoDeLaNoche[] =>
+  conceptos.filter((c) => c.importe.unidades > 0n);
+
 /** El orden de las comidas del ejemplo aprobado («con desayuno, almuerzo y cena»); lo que no es una comida va después, por nombre. La tarifa no guarda un orden. */
 const ORDEN_DE_COMIDAS = ["desayuno", "almuerzo", "merienda", "cena"];
 const enComparacion = (nombre: string): string => nombre.trim().toLocaleLowerCase("es-AR");
@@ -220,7 +224,9 @@ export function renglonesDeAlojamiento(
     if (importe.unidades > 0n) cobradas.push({ ...n, importe });
   }
   if (cobradas.length === 0) return err({ codigo: "SIN_NOCHES_A_FACTURAR" });
-  const mixtas = cobradas.filter((n) => new Set(n.conceptos.map((c) => c.alicuota)).size > 1);
+  const mixtas = cobradas.filter(
+    (n) => new Set(conPlata(n.conceptos).map((c) => c.alicuota)).size > 1,
+  );
   if (mixtas.length > 0) {
     return err({ codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE", noches: mixtas.length });
   }
@@ -233,7 +239,7 @@ export function renglonesDeAlojamiento(
             tipoVendido: n.tipoVendido,
             incluidos: incluidosDe(n.conceptos),
             importe: n.importe,
-            alicuota: n.conceptos[0]?.alicuota ?? null,
+            alicuota: conPlata(n.conceptos)[0]?.alicuota ?? null,
             noDormida: n.noDormida,
             precioDeLista: n.precioDeLista,
           },

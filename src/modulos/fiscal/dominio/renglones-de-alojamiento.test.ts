@@ -263,16 +263,14 @@ describe("renglones del alojamiento: plata y datos", () => {
       codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE",
       noches: 2,
     });
+    // Lo incluido en cero no genera IVA: no frena, va primero en la lista y la noche usa la alícuota de lo cobrado.
     const incluidoConOtroIva = noche(0, {
       conceptos: [
-        concepto("Alojamiento", "90.00", "21"),
         { ...concepto("Desayuno", "0", "10.5"), incluido: true },
+        concepto("Alojamiento", "90.00", "21"),
       ],
     });
-    expect(codigo([incluidoConOtroIva])).toEqual({
-      codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE",
-      noches: 1,
-    });
+    expect(armar([incluidoConOtroIva]).renglones.map((r) => r.alicuota)).toEqual(["21"]);
   });
 
   it("incluidos: una vez cada uno (adulto y menor) y en orden estable", () => {
