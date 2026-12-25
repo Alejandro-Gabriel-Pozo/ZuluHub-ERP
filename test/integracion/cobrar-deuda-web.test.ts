@@ -304,6 +304,17 @@ describe.skipIf(base === null)("composición web: cobrar deuda", () => {
       ok: true,
       dato: { entro: true, imputaciones: [{ cargoId: viejo?.id }] },
     });
+    // Cambiando de caja con la misma clave: no cobra de nuevo, y la consulta (que no filtra por caja) sigue diciendo que entró.
+    const enOtraCaja = await cobrarLaDeuda(d, e.operador, {
+      ...primero,
+      cajaId: (await m.cajaAbierta(e)).cajaId,
+    });
+    expect(enOtraCaja.ok).toBe(false);
+    expect(await cobranzas(c)).toBe(1);
+    expect(await buscarElCobro(d, e.operador, consulta)).toMatchObject({
+      ok: true,
+      dato: { entro: true },
+    });
     // La clave de otro no dice nada: ni para otro cliente ni desde otra empresa.
     const ajeno = await cliente(`Otro ${sufijoUnico()}`);
     expect(await buscarElCobro(d, e.operador, { ...consulta, clienteId: ajeno })).toEqual({

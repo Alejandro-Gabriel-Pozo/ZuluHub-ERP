@@ -55,7 +55,7 @@ export type DeudaCobrada = Readonly<{
 }>;
 
 /** Un cobro que había entrado y se averiguó después: trae el nombre de cada deuda, porque la hoja ya puede no tenerla. */
-export type CobroEncontrado = Readonly<{
+type CobroEncontrado = Readonly<{
   total: Readonly<{ moneda: string; monto: string }>;
   imputaciones: readonly Readonly<{
     cargoId: string;
