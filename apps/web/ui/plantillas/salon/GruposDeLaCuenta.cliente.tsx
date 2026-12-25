@@ -66,7 +66,7 @@ export function GruposDeLaCuenta({
               cocina.pedirQueSalga([p.id], tituloDelEnvio);
             }}
             alAnular={
-              alAnular === undefined || p.compartida
+              alAnular === undefined
                 ? undefined
                 : () => {
                     alAnular(p);

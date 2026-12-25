@@ -34,6 +34,7 @@ import {
   traducir,
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
+import { lineasQueDescuentan } from "./platos-compartidos";
 import type { ErrorDeVentas } from "./errores";
 import type { ExistenciaNegativaSinConfirmar, StockDeVentas } from "./puertos-de-stock";
 
@@ -121,18 +122,9 @@ async function descontarStock(
   }>,
 ): Promise<R<null>> {
   if (stock === undefined) return ok(null);
-  // B3 (dueño, 18/12/2026): la receta se mira al CERRAR. Una línea que no controlaba al agregarla (el plato no tenía artículo ni receta) entra igual a la consulta de stock, que
-  // dice si hoy controla; así la receta cargada con la cuenta abierta descuenta con la versión vigente de este momento (queda en `composicion_id` del renglón). La excepción: las
-  // copias COMPARTIDAS (dividir cuenta) se sellan en false a propósito, para que solo una hija descuente lo que se cocinó una vez; esas no se reintentan.
-  const sinSello = datos.vigentes.filter((l) => !l.controlaStock);
-  const compartidas =
-    sinSello.length === 0
-      ? new Set<string>()
-      : await tx.cuentas.copiasCompartidas(
-          contexto.empresaId,
-          sinSello.map((l) => l.id),
-        );
-  const marcadas = datos.vigentes.filter((l) => l.controlaStock || !compartidas.has(l.id));
+  // B3 (dueño, 18/12/2026): la receta se mira al CERRAR. Una línea que no controlaba al agregarla entra igual a la consulta de stock, que dice si hoy controla
+  // (así la receta cargada con la cuenta abierta descuenta). Los platos compartidos se descuentan una sola vez (`lineasQueDescuentan`).
+  const marcadas = await lineasQueDescuentan(tx, contexto.empresaId, datos.vigentes);
   if (marcadas.length === 0) return ok(null);
   // E8 §3.5: la línea de un combo va a stock como sus unidades selladas (nunca el combo).
   const combos = await tx.lineasDeConjunto.deLasLineas(
