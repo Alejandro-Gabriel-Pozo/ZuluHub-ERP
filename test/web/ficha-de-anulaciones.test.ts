@@ -69,12 +69,6 @@ describe("ficha de la pantalla «Anulaciones»", () => {
     );
     expect(propios.sort()).toEqual(Object.keys({ ...aprobados, ...delOrquestador }).sort());
   });
-    }
-    const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
-      c.startsWith("ventas.anulaciones."),
-    );
-    expect(propios.sort()).toEqual(Object.keys(aprobados).sort());
-  });
 
   it("es solo lectura y la ve el gerente y el administrador", () => {
     for (const b of FICHA.botones) expect("navega" in b.hace).toBe(true);
