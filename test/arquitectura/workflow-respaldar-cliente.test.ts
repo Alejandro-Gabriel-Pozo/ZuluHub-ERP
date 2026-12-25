@@ -1,4 +1,6 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -74,6 +76,7 @@ const SENTENCIAS_PERMITIDAS: readonly RegExp[] = [
 ];
 const META_COMANDOS_PERMITIDOS: readonly RegExp[] = [
   /^\\set ON_ERROR_STOP on$/,
+  /^\\set VERBOSITY sqlstate$/,
   /^\\pset (format unaligned|tuples_only on)$/,
   /^\\o( [a-z_]+\.(txt|json))?$/,
   /^\\! bash volcar\.sh$/,
@@ -273,7 +276,10 @@ function problemasDe(texto: string, todos: Record<string, string>): string[] {
   // Fail closed: si la restauración de control no coincide, no cifra ni sube nada.
   exigir(
     "falla-cerrado-si-no-coincide",
-    /echo "::error::La restauración de control NO coincide[\s\S]*?exit 1/.test(limpio),
+    // El `exit 1` tiene que estar dentro del mismo `if` (no el de cualquier paso posterior).
+    /echo "::error::La restauración de control NO coincide(?:(?!\n +fi\n)[\s\S])*?\n +exit 1\n/.test(
+      limpio,
+    ),
   );
   exigir(
     "cifrado-y-subida-solo-si-no-es-duplicado",
@@ -285,6 +291,42 @@ function problemasDe(texto: string, todos: Record<string, string>): string[] {
     "manifiesto-cifrado-se-controla-descifrando",
     /--decrypt --output "\$NOMBRE_BASE\.tar\.descifrado"/.test(limpio) &&
       /cmp -s "\$NOMBRE_BASE\.tar" "\$NOMBRE_BASE\.tar\.descifrado"/.test(limpio),
+  );
+
+  // El repositorio es público: nada sube sin cifrar, ni el registro muestra filas, huellas o el texto de un error.
+  const subidas = [...limpio.matchAll(/^ {10}path: (.*)$/gm)].map((m) => m[1] as string);
+  exigir(
+    "solo-se-suben-archivos-cifrados",
+    subidas.length > 0 &&
+      subidas.every((r) => r.endsWith(".tar.gpg")) &&
+      !/^ {10}path: \|/m.test(limpio),
+  );
+  exigir("sin-diff-de-filas-en-el-registro", !/\bdiff </.test(limpio));
+  const pasosConBase = [
+    "Guardia de rol",
+    "Exportar la foto",
+    "Restaurar en un postgres",
+    "Armar el manifiesto final",
+  ];
+  exigir(
+    "errores-de-la-base-fuera-del-registro",
+    pasosConBase.every((n) => {
+      const paso = limpio.split(/\n(?= {6}- )/).find((x) => x.includes(n)) ?? "";
+      return /callar_errores "[a-z ]+"\n/.test(paso);
+    }) && !/trap limpiar EXIT/.test(limpio),
+  );
+  const conLaFrase = limpio
+    .split(/\n(?= {6}- )/)
+    .filter((x) => x.includes("secrets.PEDERNAL_RESPALDO_FRASE"));
+  exigir(
+    "la-frase-nunca-al-registro",
+    conLaFrase.length > 0 &&
+      conLaFrase.every(
+        (x) =>
+          !/\bset -[a-z]*x|\bprintenv\b|^\s*env\s*($|\|)|echo[^\n]*\$\{?PEDERNAL_RESPALDO_FRASE/m.test(
+            x,
+          ),
+      ),
   );
 
   return problemas;
@@ -299,6 +341,31 @@ function leerTodos(): Record<string, string> {
 }
 
 const VIOLACIONES: Array<[string, (t: string) => string]> = [
+  [
+    "solo-se-suben-archivos-cifrados",
+    (t) =>
+      t.replace("path: ${{ runner.temp }}/errores.tar.gpg", "path: ${{ runner.temp }}/errores"),
+  ],
+  [
+    "sin-diff-de-filas-en-el-registro",
+    (t) =>
+      t.replace(
+        "jq -n -r --slurpfile a canonical.json",
+        "diff <(jq . canonical.json) <(true)\n            jq -n -r --slurpfile a canonical.json",
+      ),
+  ],
+  [
+    "errores-de-la-base-fuera-del-registro",
+    (t) => t.replace('callar_errores "volcado"\n', "true\n"),
+  ],
+  [
+    "la-frase-nunca-al-registro",
+    (t) =>
+      t.replace(
+        'callar_errores "cifrado"\n',
+        'callar_errores "cifrado"\n          echo "$PEDERNAL_RESPALDO_FRASE"\n',
+      ),
+  ],
   [
     "solo-workflow-dispatch",
     (t) => t.replace("on:\n  workflow_dispatch:", "on:\n  push:\n  workflow_dispatch:"),
@@ -456,17 +523,14 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
   [
     "falla-cerrado-si-no-coincide",
     (t) =>
-      t.replace(
-        'echo "::error::La restauración de control NO coincide con la foto original. No se cifra ni se sube nada."\n            diff <(jq -S .tablas canonical.json) <(jq -S .tablas canonical_restaurado.json) || true\n            exit 1',
-        'echo "no coincide, pero sigue"',
-      ),
+      t.replace(/(la foto original\. No se cifra ni se sube nada\."[\s\S]*?\n) {12}exit 1\n/, "$1"),
   ],
   [
     "cifrado-y-subida-solo-si-no-es-duplicado",
     (t) =>
       t.replace(
-        "if: steps.identidad.outputs.ya_existe != 'true'\n        shell: bash\n        run: |\n          set -eu\n          cd \"$RUNNER_TEMP/respaldo\"\n          jq --arg hora",
-        'shell: bash\n        run: |\n          set -eu\n          cd "$RUNNER_TEMP/respaldo"\n          jq --arg hora',
+        /(name: Armar el manifiesto final[^\n]*\n) +if: steps\.identidad\.outputs\.ya_existe != 'true'\n/,
+        "$1",
       ),
   ],
   [
@@ -550,5 +614,52 @@ describe("workflow respaldar-cliente.yml", () => {
       if (codigo === "mismo-grupo-que-migrar-en-cada-ambiente") continue;
       expect(cubiertos.has(codigo), codigo).toBe(true);
     }
+  });
+});
+
+/** El filtro de errores TAL COMO ESTÁ en el workflow, ejecutado con salidas de ejemplo de Postgres que traen datos. */
+describe("lo que el respaldo dice de un error en el registro público", () => {
+  const filtro = (
+    /cat > "\$RUNNER_TEMP\/sin-datos\.sh" <<'SIN_DATOS'\n([\s\S]*?)\n {10}SIN_DATOS\n/.exec(
+      ARCHIVO,
+    )?.[1] ?? ""
+  ).replace(/^ {10}/gm, "");
+
+  const decir = (stderr: string): string => {
+    const carpeta = mkdtempSync(join(tmpdir(), "errores-"));
+    try {
+      writeFileSync(join(carpeta, "e.log"), stderr);
+      const r = spawnSync(
+        "bash",
+        ["-c", `${filtro}\ntipo_de_error "$1"`, "x", join(carpeta, "e.log")],
+        { encoding: "utf8" },
+      );
+      expect(r.status, r.stderr).toBe(0);
+      return r.stdout.trim();
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+    }
+  };
+
+  it.each([
+    [
+      'ERROR:  duplicate key value violates unique constraint "x"\nDETAIL:  Key (email)=(persona@ejemplo.com) already exists.\n',
+      "desconocido",
+    ],
+    [
+      'pg_restore: error: COPY failed for table "persona": ERROR:  null value\nDETAIL:  Failing row contains (Juana Perez, 20-11111111-2).\n',
+      "desconocido",
+    ],
+    [
+      "psql:manifiesto.sql:5: ERROR:  23505\nDETAIL:  Key (cuit)=(20-11111111-2) already exists.\n",
+      "SQL 23505",
+    ],
+    [
+      'psql: error: connection to server at "ep-x.neon.tech" failed: FATAL:  password authentication failed for user "dueno"\n',
+      "conexión o credenciales",
+    ],
+    ["ERROR:  permission denied for table persona\n", "permiso"],
+  ])("de %j dice solo «%s»", (stderr, esperado) => {
+    expect(decir(stderr)).toBe(esperado);
   });
 });

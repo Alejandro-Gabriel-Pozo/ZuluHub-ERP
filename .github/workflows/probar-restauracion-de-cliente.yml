@@ -135,6 +135,34 @@ jobs:
           PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}
           PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}
 
+      - name: "Preparar: los errores al registro salen sin datos (el repositorio es público)"
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/errores"
+          cat > "$RUNNER_TEMP/sin-datos.sh" <<'SIN_DATOS'
+          # Un error de la base puede traer nombre, mail o CUIT. Al registro va SOLO el paso y el tipo (vocabulario cerrado o un SQLSTATE); el texto queda en un archivo que se sube cifrado.
+          tipo_de_error() {
+            if grep -qE 'could not connect|connection to server|could not translate host|password authentication' "$1"; then
+              echo "conexión o credenciales"
+              return
+            fi
+            codigos="$(sed -nE 's/^(psql:[^ ]+:[0-9]+: )?(ERROR|FATAL):  ([0-9A-Z]{5})$/\3/p' "$1" | sort -u | head -n 3 | tr '\n' ' ')"
+            if [ -n "$codigos" ]; then echo "SQL $codigos"; elif grep -qi 'permission denied' "$1"; then echo "permiso"; else echo "desconocido"; fi
+          }
+          informar_error() {
+            estado=$?
+            if [ "$estado" -ne 0 ]; then
+              echo "::error::Falló «$PASO». Tipo de error: $(tipo_de_error "$RUNNER_TEMP/errores/$PASO.log"). El detalle va cifrado en el artefacto de errores."
+            fi
+          }
+          callar_errores() {
+            PASO="$1"
+            exec 2> "$RUNNER_TEMP/errores/$PASO.log"
+            trap informar_error EXIT
+          }
+          SIN_DATOS
+
       - name: Elegir la copia y bajarla de R2 (descifrar y comprobar el sha-256 antes de usarla)
         id: bajar
         shell: bash
@@ -189,6 +217,7 @@ jobs:
         shell: bash
         run: |
           set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "restauracion"
           cd "$RUNNER_TEMP/restauracion"
           # Contraseña fija: el contenedor solo se puede alcanzar por 127.0.0.1 dentro de ESTE runner
           # (de un solo uso, se destruye al final del job) y queda atrás cuando termina este workflow.
@@ -228,6 +257,7 @@ jobs:
 
           cat > manifiesto-restaurado.sql <<'SQL'
           \set ON_ERROR_STOP on
+          \set VERBOSITY sqlstate
           \pset format unaligned
           \pset tuples_only on
           DO $do$
@@ -275,7 +305,9 @@ jobs:
           if ! jq -e -n --slurpfile a manifiesto.json --slurpfile b canonical_restaurado.json \
             '$a[0].tablas == $b[0].tablas and $a[0].ultima_migracion == $b[0].ultima_migracion'; then
             echo "::error::La restauración NO coincide con el manifiesto de la copia. Esta copia no sirve: avisar al dueño."
-            diff <(jq -S .tablas manifiesto.json) <(jq -S .tablas canonical_restaurado.json) || true
+            # Solo los NOMBRES de las tablas que difieren: las filas y las huellas muestran el volumen del cliente.
+            jq -n -r --slurpfile a manifiesto.json --slurpfile b canonical_restaurado.json \
+              '($a[0].tablas + $b[0].tablas | keys[]) as $t | select($a[0].tablas[$t] != $b[0].tablas[$t]) | "  difiere: " + $t'
             exit 1
           fi
           echo "La restauración coincide con el manifiesto: la copia es completa y consistente."
@@ -291,6 +323,7 @@ jobs:
         shell: bash
         run: |
           set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "lectura de migraciones"
           npm ci --omit=dev --ignore-scripts
           npm run migrar -- --ver | tee "$RUNNER_TEMP/estado.txt"
           if grep -q "la base está al día" "$RUNNER_TEMP/estado.txt" || grep -q "faltan aplicar" "$RUNNER_TEMP/estado.txt"; then
@@ -308,6 +341,7 @@ jobs:
         shell: bash
         run: |
           set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "ensayo restauracion"
           cd "$RUNNER_TEMP/restauracion"
           dueno="$(jq -r '.rol // empty' manifiesto.json)"
           if ! [[ "$dueno" =~ ^[a-z_][a-z0-9_]{0,62}$ ]] || [ "$dueno" = "postgres" ]; then
@@ -336,6 +370,7 @@ jobs:
         shell: bash
         run: |
           set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "ensayo migraciones"
           npm run --silent ensayar-migraciones
         env:
           # Las dos cadenas apuntan al postgres:18 DESCARTABLE de este runner, NUNCA a Neon.
@@ -364,13 +399,35 @@ jobs:
         env:
           PEDERNAL_RESPALDO_FRASE: ${{ secrets.PEDERNAL_RESPALDO_FRASE }}
 
-      - name: "Ensayo: subir el informe cifrado (dura 7 días)"
+      - name: "Ensayo: subir el informe cifrado (dura 3 días)"
         if: always() && steps.cifrar.outputs.hay == 'true'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: informe-del-ensayo-cifrado
           path: ${{ runner.temp }}/restauracion/informe-del-ensayo.tar.gpg
-          retention-days: 7
+          retention-days: 3
+          if-no-files-found: error
+
+      - name: "Cifrar el detalle de los errores"
+        id: errores
+        if: failure()
+        shell: bash
+        run: |
+          set -eu
+          [ -d "$RUNNER_TEMP/errores" ] && [ -n "$(ls -A "$RUNNER_TEMP/errores")" ] || exit 0
+          tar -cf - -C "$RUNNER_TEMP" errores | gpg --batch --yes --pinentry-mode loopback --passphrase-file <(printf '%s' "$PEDERNAL_RESPALDO_FRASE") \
+            --symmetric --cipher-algo AES256 --output "$RUNNER_TEMP/errores.tar.gpg"
+          echo "hay=true" >> "$GITHUB_OUTPUT"
+        env:
+          PEDERNAL_RESPALDO_FRASE: ${{ secrets.PEDERNAL_RESPALDO_FRASE }}
+
+      - name: "Subir el detalle de los errores, cifrado (dura 3 días)"
+        if: failure() && steps.errores.outputs.hay == 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: errores-de-la-restauracion-cifrados
+          path: ${{ runner.temp }}/errores.tar.gpg
+          retention-days: 3
           if-no-files-found: error
 
       - name: Limpiar el postgres:18 descartable (corre siempre, haya pasado o no la prueba)
