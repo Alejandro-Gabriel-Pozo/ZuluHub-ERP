@@ -94,17 +94,11 @@
   box-shadow: var(--sombra-elevada);
 }
 
-/* Medio e importe lado a lado; en pantallas angostas se apilan (la maqueta no dice el ancho: 22 rem alcanza para dos campos). */
+/* Medio e importe lado a lado; si no entran dos campos de 9 rem, se apilan (crece con la letra). */
 .medioEImporte {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
   gap: var(--espacio-3);
-}
-
-@media (max-width: 22rem) {
-  .medioEImporte {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .quitar {
@@ -143,6 +137,11 @@
 
 .vistaDeCobro .total {
   flex-wrap: wrap;
+}
+
+/* Con letra grande el total baja de renglón: queda a la derecha, como antes de bajar. */
+.vistaDeCobro [data-total-del-cobro] {
+  margin-left: auto;
 }
 
 /* Las salidas del resultado: «Imprimir ticket» y «Anular» en un renglón, y la acción que más se toca sola abajo, separada. */
