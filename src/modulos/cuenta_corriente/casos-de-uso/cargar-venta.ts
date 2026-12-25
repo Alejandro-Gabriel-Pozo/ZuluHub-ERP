@@ -183,6 +183,7 @@ export async function anularCargoDeVentaEnTx(
 /**
  * La cobranza del ticket a cuenta (CC-3), DENTRO de la transacción del cobro de caja (que ya autorizó con `tickets.cobrar`): el asiento COBRANZA (A_COBRAR, −) por el total del ticket, con la distribución del cargo en
  * signo −, imputado al cargo de ESE ticket (1 a 1), con claves derivadas de la cobranza (repetir no duplica ni el asiento ni la imputación). Cobra el cargo ENTERO: otro importe, o un ticket sin cargo, se rechaza.
+ * Si el cargo ya tiene algo aplicado por otra vía (cobranza a cuenta, nota de crédito, saldo a favor, compensación), `ASIENTO_CON_IMPUTACIONES`: cobrarlo entero otra vez pasaría el tope del cargo.
  * NO toma la ficha: suspender al cliente no impide cobrarle. Va AL FINAL de lo que escribe el cobro (el libro serializa el saldo de la parte hasta que confirma).
  */
 export async function cobrarVentaEnTx(
@@ -199,6 +200,18 @@ export async function cobrarVentaEnTx(
   if (cargo === null) return err("ASIENTO_NO_ENCONTRADO");
   const importe = importeDesdeTexto(ARS, entrada.total);
   if (importe.unidades !== cargo.importe.unidades) return err("IMPORTE_INVALIDO");
+  // Lo aplicado por ESTA cobranza no cuenta: repetirla devuelve lo hecho.
+  const hecha = await tx.asientos.porOrigen(
+    contexto.empresaId,
+    ORIGEN_DE_LA_COBRANZA_DE_VENTA,
+    entrada.cobranzaId,
+    1,
+  );
+  if (hecha === null) {
+    const estado = await tx.saldos.estadoDeAsiento(contexto.empresaId, cargo.id);
+    if (estado !== null && estado.imputado.unidades > 0n)
+      return err("ASIENTO_CON_IMPUTACIONES");
+  }
   const asiento = await registrarAsientoEnTx(tx, contexto, {
     parteId: cargo.parteId,
     sentido: "A_COBRAR",
