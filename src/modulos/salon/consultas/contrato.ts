@@ -5,6 +5,7 @@ import type { Transacciones } from "../../../puertos/transacciones";
 import type { RepositorioDeEnvios } from "../../comandas/publico";
 import type { LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeCuentas, TxDeConsultasDeVentas } from "../../ventas/publico";
+import type { RepositorioDeCierresSinConsumo } from "../persistencia/repositorio-de-cierres-sin-consumo";
 import type { RepositorioDeFiguras } from "../persistencia/repositorio-de-figuras";
 import type { RepositorioDeMesas } from "../persistencia/repositorio-de-mesas";
 import type { RepositorioDeOcupaciones } from "../persistencia/repositorio-de-ocupaciones";
@@ -32,6 +33,7 @@ export type TxDeConsultasDeSalon = TxDeConsultasDeVentas &
       RepositorioDeCuentas,
       "obtener" | "lineasDeCuenta" | "abiertasPorAnclas" | "abiertaPorAncla"
     >;
+    cierresSinConsumo: Pick<RepositorioDeCierresSinConsumo, "porDiaYPersona">;
     autorizacion: CargaDeAutorizacion;
     /** La perilla `salon` del plan (el salón es un extra de pago). */
     derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
