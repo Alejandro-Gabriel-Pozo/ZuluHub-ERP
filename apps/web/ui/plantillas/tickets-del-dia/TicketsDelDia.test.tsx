@@ -268,6 +268,15 @@ describe("FichaDelTicket", () => {
       .toBeVisible();
   });
 
+  it("la flecha de la ficha lleva la palabra «Volver» y lleva a «Tickets del día»", async () => {
+    const { elemento } = ficha(FICHA);
+    await render(elemento(FICHA));
+    const volver = page.getByRole("button", { name: "Volver", exact: true });
+    expect(volver.element().textContent).toBe("Volver");
+    await userEvent.click(volver);
+    expect(router.push).toHaveBeenCalledWith("/ventas/tickets-del-dia");
+  });
+
   it("anular: motivo vacío dice «Escribí el motivo»; con motivo manda el ejemplar vigente y, anulado, cierra la hoja y vuelve a leer la ficha", async () => {
     const { anular, elemento } = ficha(FICHA);
     await render(elemento(FICHA));

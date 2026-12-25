@@ -6,7 +6,7 @@ import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/exp
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
-import { BotonIcono } from "../../componentes/BotonIcono";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { AnularElTicket } from "../cobrar/AnularElTicket.cliente";
@@ -149,9 +149,7 @@ export function FichaDelTicket({
       aria-labelledby="titulo-de-la-ficha"
     >
       <header className={estilosDeCobrar["encabezado"]}>
-        <BotonIcono
-          etiqueta={textos.volver}
-          icono="atras"
+        <VolverConPalabra
           alTocar={() => {
             router.push(RUTA_DE_TICKETS_DEL_DIA);
           }}

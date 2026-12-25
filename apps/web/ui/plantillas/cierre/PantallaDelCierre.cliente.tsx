@@ -7,7 +7,7 @@ import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/exp
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
-import { BotonIcono } from "../../componentes/BotonIcono";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Insignia } from "../../componentes/Insignia";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import { BotonDeAccionDelCierre, type AccionDelCierre } from "./BotonDeAccionDelCierre.cliente";
@@ -330,9 +330,7 @@ export function PantallaDelCierre({ modelo, servidor }: Props) {
     <div ref={raiz} tabIndex={-1} className={estilos["raiz"]}>
       {enCierre && paso > 1 ? (
         <div className={estilos["volver"]}>
-          <BotonIcono
-            etiqueta={texto({}, "ventas.ticket.volver")}
-            icono="atras"
+          <VolverConPalabra
             alTocar={() => {
               setPaso(paso === 3 ? 2 : 1);
               setMensaje(null);
