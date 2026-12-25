@@ -8,6 +8,8 @@ import type {
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
+export type { MotivoDeRechazoDelAdjunto };
+
 export type AdjuntoRecibidoNuevo = Readonly<{
   origen: OrigenDeAdjunto;
   idExterno: string;

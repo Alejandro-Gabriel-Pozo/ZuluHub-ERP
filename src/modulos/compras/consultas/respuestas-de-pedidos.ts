@@ -1,7 +1,7 @@
 import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
-import type { MotivoDeRechazoDelAdjunto } from "../dominio/adjunto-recibido";
+import type { MotivoDeRechazoDelAdjunto } from "../persistencia/repositorio-de-adjuntos-de-respuesta";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import { esUuid } from "../persistencia/filas";
 import type {
