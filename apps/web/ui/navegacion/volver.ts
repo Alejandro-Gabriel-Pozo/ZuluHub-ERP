@@ -163,6 +163,18 @@ export const YA_VUELVEN: readonly string[] = [
   "/ventas/tickets-del-dia/[ticketId]",
 ];
 
+/** Con formulario largo: sin flecha hasta que avisen de los datos sin guardar (`AvisoDeCambiosSinGuardar`). Solo baja. */
+export const ESPERAN_EL_AVISO: readonly string[] = [
+  "/presupuestos/nuevo",
+  "/presupuestos/[id]/editar",
+  "/presupuestos/[id]/reemplazar",
+  "/presupuestos/plantilla",
+  "/ventas-cargadas/cargar",
+  "/ventas-cargadas/[id]/corregir",
+  "/stock/carga-inicial",
+  "/stock/conteo/revisar",
+];
+
 /** Sin «Volver» y sin estar en el menú, cada una con su motivo. Las del menú no se listan: salen del menú. */
 export const SIN_VOLVER: Readonly<Record<string, string>> = {
   "/": "es el Inicio",
@@ -217,7 +229,7 @@ export function destinoDeVolver(
 ): string | null {
   const patron = patronDe(ruta, PATRONES_CLASIFICADOS);
   const padre = patron === null ? undefined : VUELVE_A[patron];
-  if (patron === null || padre === undefined) return null;
+  if (patron === null || padre === undefined || ESPERAN_EL_AVISO.includes(patron)) return null;
   const propias = partes(patron);
   const reales = partes(ruta);
   const armadas: string[] = [];

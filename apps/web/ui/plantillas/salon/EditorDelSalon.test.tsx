@@ -157,6 +157,64 @@ describe("EditorDelSalon", () => {
     expect(String(pedido.cambios[0]?.["figuraId"])).toMatch(/^[0-9a-f-]{36}$/);
   });
 
+  /** Toca un enlace «Volver» como el del encabezado y dice si salió el aviso de datos sin guardar en lugar de irse. */
+  const tocarVolver = async () => {
+    const enlace = document.createElement("a");
+    enlace.href = "/salon/mesas";
+    enlace.textContent = "Volver";
+    // Si el aviso no lo frena, lo frena la prueba: el navegador no se va.
+    const frenar = (e: Event) => {
+      e.preventDefault();
+    };
+    enlace.addEventListener("click", frenar);
+    // Arriba de todo: abajo lo tapa la barra fija de «Guardar».
+    document.body.prepend(enlace);
+    await userEvent.click(enlace);
+    enlace.remove();
+  };
+  const aviso = () => page.getByRole("dialog");
+
+  it("agrego una barra, toco «Volver» y avisa; «Seguir» deja lo cargado", async () => {
+    await montar();
+    await enPaleta("Barra").click();
+    await tocarVolver();
+    await expect.element(aviso()).toBeVisible();
+    await page.getByRole("button", { name: "Seguir editando" }).click();
+    await expect.element(guardarBoton()).toBeEnabled();
+  });
+
+  it("después de guardar y de que la pantalla traiga lo guardado, «Volver» NO avisa", async () => {
+    const enviados: { cambios: Record<string, unknown>[] }[] = [];
+    const guardar = (pedido: unknown) => {
+      enviados.push(pedido as { cambios: Record<string, unknown>[] });
+      return ok();
+    };
+    const vista = await montar(guardar);
+    await enPaleta("Barra").click();
+    await guardarBoton().click();
+    await vi.waitFor(() => expect(router.refresh).toHaveBeenCalled());
+    const id = String(enviados[0]?.cambios[0]?.["id"]);
+    // Lo que trae la recarga: el plano con la barra nueva ya guardada.
+    const guardado: PlanoParaElEditor = {
+      ...PLANO,
+      figuras: [
+        ...PLANO.figuras,
+        { id, tipo: "BARRA", columna: 1, fila: 3, ancho: 5, alto: 2, version: 1 },
+      ],
+    };
+    await vista.rerender(
+      <EditorDelSalon
+        plano={guardado}
+        medidas={MEDIDAS_DE_PRUEBA}
+        textos={textos}
+        guardar={guardar}
+      />,
+    );
+    await expect.element(guardarBoton()).toBeDisabled();
+    await tocarVolver();
+    expect(aviso().elements()).toHaveLength(0);
+  });
+
   it("un reintento tras un rechazo manda el MISMO id: no se duplica", async () => {
     const guardar = vi
       .fn<(pedido: unknown) => Promise<Respuesta<unknown>>>()
