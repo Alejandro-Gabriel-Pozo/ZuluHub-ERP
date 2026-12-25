@@ -1035,7 +1035,7 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago"
     },
-    "compras.descargarAdjuntoDeRespuesta": {
+    "compras.descargarAdjuntoRecibido": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
     },

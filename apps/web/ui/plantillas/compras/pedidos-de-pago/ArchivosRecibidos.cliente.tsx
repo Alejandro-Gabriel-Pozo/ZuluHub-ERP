@@ -17,13 +17,15 @@ export type AdjuntoRecibidoParaMostrar = Readonly<{
  * Los archivos que traía una respuesta: los guardados se bajan; los que no se pudieron guardar lo dicen con su motivo (nada desaparece en silencio). El aviso de una descarga que falló sale debajo de ese archivo.
  */
 export function ArchivosRecibidos({
+  respuestaId,
   adjuntos,
   textos,
   descargar,
 }: Readonly<{
   adjuntos: readonly AdjuntoRecibidoParaMostrar[];
   textos: TextosDeRespuestas;
-  descargar: (adjuntoId: string) => Promise<string | null>;
+  descargar: (respuestaId: string, adjuntoId: string) => Promise<string | null>;
+  respuestaId: string;
 }>) {
   const abriendo = useRef(false);
   const [sinBajar, setSinBajar] = useState<string | null>(null);
@@ -32,7 +34,7 @@ export function ArchivosRecibidos({
     if (abriendo.current) return;
     abriendo.current = true;
     setSinBajar(null);
-    const url = await descargar(adjuntoId).catch(() => null);
+    const url = await descargar(respuestaId, adjuntoId).catch(() => null);
     abriendo.current = false;
     if (url === null) setSinBajar(adjuntoId);
     else window.location.assign(url);

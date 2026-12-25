@@ -1,3 +1,4 @@
+import { leerEmpresaDeRecepcion } from "./configuracion-de-recepcion";
 import { describe, expect, it } from "vitest";
 import {
   leerConfiguracionDeRecepcion,
@@ -123,5 +124,18 @@ describe("el nombre de un servidor", () => {
         [PEDERNAL_SERVIDOR_DE_AUTENTICACION]: " Receptor.Ejemplo.Test ",
       }),
     ).toBe("receptor.ejemplo.test");
+  });
+});
+
+describe("la empresa de recepción (opcional)", () => {
+  it("sin declararla o mal escrita es null (lo sin pedido se descarta); un UUID sale en minúsculas", () => {
+    for (const valor of [undefined, "", "hotel", "0190a000-0000-7000-8000-00000000000"]) {
+      expect(leerEmpresaDeRecepcion({ PEDERNAL_EMPRESA_DE_RECEPCION: valor })).toBeNull();
+    }
+    expect(
+      leerEmpresaDeRecepcion({
+        PEDERNAL_EMPRESA_DE_RECEPCION: " 0190A000-0000-7000-8000-000000000001 ",
+      }),
+    ).toBe("0190a000-0000-7000-8000-000000000001");
   });
 });

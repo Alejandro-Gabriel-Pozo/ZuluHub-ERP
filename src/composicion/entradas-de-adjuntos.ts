@@ -14,6 +14,17 @@ export function entradaDeDescargarAdjunto(
   return leer(formaDeDescargar, crudo);
 }
 
+const formaDeDescargarRecibido = z.strictObject({
+  respuestaId: identificador,
+  adjuntoId: identificador,
+});
+
+export function entradaDeDescargarAdjuntoRecibido(
+  crudo: unknown,
+): Resultado<Readonly<{ respuestaId: string; adjuntoId: string }>, ErrorDeEntrada> {
+  return leer(formaDeDescargarRecibido, crudo);
+}
+
 // Subir y anular: solo la forma. El conjunto permitido de tipo, tamaño, huella, nombre y motivo lo decide el dominio (una regla, un lugar); el objetivo y la persona no se leen del pedido.
 const formaDePedir = z.strictObject({
   subidaId: identificador,

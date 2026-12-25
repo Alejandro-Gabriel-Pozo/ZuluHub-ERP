@@ -2,7 +2,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { etiquetaDelPedido } from "../modulos/compras/publico";
 import { ok } from "../primitivas/resultado/resultado";
-import { entradaDeDescargarAdjunto } from "./entradas-de-adjuntos";
+import { entradaDeDescargarAdjuntoRecibido } from "./entradas-de-adjuntos";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
@@ -12,10 +12,8 @@ import type { Web } from "./web";
  * Sale campo por campo (lista de permitidos): nunca el token del pedido ni ids internos de más. Lo que escribió un tercero (remitente, asunto, cuerpo) viaja como texto. Chequeo: `test/integracion/compras-respuestas-web.test.ts`.
  */
 export type DependenciasDeRespuestasDePedidosWeb = Readonly<{
-  consultas: () => Pick<
-    ReturnType<Web["consultasDeCompras"]>,
-    "listarRespuestasDePedidos" | "descargarAdjuntoDeRespuesta"
-  >;
+  consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "listarRespuestasDePedidos">;
+  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "descargarAdjuntoRecibido">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -65,17 +63,18 @@ export function listarLasRespuestasDePedidos(
   );
 }
 
-/** La URL para bajar un archivo recibido; `null` ante cualquier rechazo (sin permiso, de otra empresa, sin almacén): no se distingue. */
+/** La URL para bajar un archivo recibido; `null` ante cualquier rechazo (sin permiso, de otra empresa o de otra respuesta, sin almacén): no se distingue. */
 export async function urlDelAdjuntoRecibido(
   d: DependenciasDeRespuestasDePedidosWeb,
   contexto: ContextoOperativo,
+  respuestaId: unknown,
   adjuntoId: unknown,
 ): Promise<string | null> {
   const r = await accionDeCompras(
     d.respuesta,
-    { adjuntoId },
-    entradaDeDescargarAdjunto,
-    (entrada) => d.consultas().descargarAdjuntoDeRespuesta(contexto, entrada),
+    { respuestaId, adjuntoId },
+    entradaDeDescargarAdjuntoRecibido,
+    (entrada) => d.casosDeUso().descargarAdjuntoRecibido(contexto, entrada),
     (x) => x.url,
   );
   return r.ok ? r.dato : null;

@@ -20,7 +20,7 @@ export type PropsDePantallaDeRespuestas = Readonly<{
   respuestas: readonly RespuestaParaMostrar[];
   textos: TextosDeRespuestas;
   /** La URL firmada de un archivo recibido; `null` si no se pudo. */
-  descargar: (adjuntoId: string) => Promise<string | null>;
+  descargar: (respuestaId: string, adjuntoId: string) => Promise<string | null>;
 }>;
 
 /** Las marcas de una respuesta: «Sin asignar» si no la mandó el destinatario del pedido, y su autenticidad cuando no es confiable (DEC-COM-206: sin dato nunca es confiable). */
@@ -62,7 +62,12 @@ export function PantallaDeRespuestas({
             {r.asunto === null ? null : <span>{r.asunto}</span>}
             {r.cuerpo === null ? null : <p className={estilos["mensaje"]}>{r.cuerpo}</p>}
             {r.adjuntos.length === 0 ? null : (
-              <ArchivosRecibidos adjuntos={r.adjuntos} textos={textos} descargar={descargar} />
+              <ArchivosRecibidos
+                respuestaId={r.id}
+                adjuntos={r.adjuntos}
+                textos={textos}
+                descargar={descargar}
+              />
             )}
           </li>
         ))}

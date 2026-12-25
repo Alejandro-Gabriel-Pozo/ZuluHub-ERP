@@ -144,19 +144,10 @@ describe.skipIf(base === null)("compras: adjuntos de las respuestas por correo",
       trabajo(m, respuesta),
       AHORA,
     );
-    const id = (await filas(m))[0]?.id as string;
     const quien = { ...m.e.gerente, ahora: AHORA };
     const lista = await c.consultas.listarRespuestasDePedidos(quien, {});
     expect(lista).toMatchObject({ ok: true });
     expect(JSON.stringify(lista)).toContain("transferencia.pdf");
-    const bajada = await c.consultas.descargarAdjuntoDeRespuesta(quien, { adjuntoId: id });
-    expect(bajada).toMatchObject({ ok: true, valor: { nombre: "transferencia.pdf" } });
-    expect(
-      codigoDe(await c.consultas.descargarAdjuntoDeRespuesta(m.e.operador, { adjuntoId: id })),
-    ).toBe("SIN_PERMISO");
-    expect(
-      codigoDe(await c.consultas.descargarAdjuntoDeRespuesta(otra.e.gerente, { adjuntoId: id })),
-    ).toBe("ADJUNTO_NO_ENCONTRADO");
     // Otra empresa no puede guardar sobre una respuesta ajena: para ella no existe.
     const ajeno = await manejador([anunciado("z", "z.pdf")], { z: PDF })(
       trabajo(otra, respuesta),
@@ -164,6 +155,59 @@ describe.skipIf(base === null)("compras: adjuntos de las respuestas por correo",
     );
     expect(ajeno.tipo).toBe("HECHO");
     expect(await filas(otra)).toHaveLength(0);
+  });
+
+  it("cada descarga queda registrada con quién la pidió; una rechazada no registra nada", async () => {
+    const m = await armarMundo(c);
+    const otra = await armarMundo(c);
+    const respuesta = await conRespuesta(m);
+    await manejador([anunciado("a1", "transferencia.pdf")], { a1: PDF })(
+      trabajo(m, respuesta),
+      AHORA,
+    );
+    const id = (await filas(m))[0]?.id as string;
+    const quien = { ...m.e.gerente, ahora: AHORA };
+    const pedir = (actor: typeof quien, deRespuesta = respuesta) =>
+      c.casos.descargarAdjuntoRecibido(actor, { respuestaId: deRespuesta, adjuntoId: id });
+    expect(codigoDe(await pedir(m.e.operador))).toBe("SIN_PERMISO");
+    expect(codigoDe(await pedir(otra.e.gerente))).toBe("ADJUNTO_NO_ENCONTRADO");
+    expect(codigoDe(await pedir(quien, nuevoId()))).toBe("ADJUNTO_NO_ENCONTRADO");
+    expect(await c.auditoria(m.e.empresa, "ADJUNTO_DE_RESPUESTA_DESCARGADO")).toHaveLength(0);
+    const bajada = await pedir(quien);
+    expect(bajada.ok).toBe(true);
+    expect(bajada.ok && bajada.valor.url).not.toBe("");
+    await pedir(quien);
+    expect(await c.auditoria(m.e.empresa, "ADJUNTO_DE_RESPUESTA_DESCARGADO")).toHaveLength(2);
+  });
+
+  it("en un despliegue compartido (sin empresa declarada) NUNCA se guarda lo que llega sin pedido, ni con un token desconocido", async () => {
+    const m = await armarMundo(c);
+    const recibir = crearRecepcionDeCorreoDeRespuesta({
+      publica: () => ({ leer: () => Promise.resolve(ok(null)) }) as never,
+      ingesta: { transacciones: c.entorno },
+      dominioDeRespuestas: "respuestas.hotel.test",
+      ahora: () => AHORA,
+      alDescartar: () => undefined,
+    });
+    for (const para of [
+      "pagos@respuestas.hotel.test",
+      `p-${"a".repeat(32)}@respuestas.hotel.test`,
+    ]) {
+      const r = await recibir({
+        emailId: `email_${nuevoId()}`,
+        para: [para],
+        de: "alguien@banco.test",
+        asunto: null,
+        cuerpo: "x",
+        recibidaEn: AHORA,
+      });
+      expect(r).toMatchObject({ ok: true, valor: { tipo: "DESCARTADA" } });
+    }
+    expect(
+      await c.contar("select count(*)::text as n from correo_sin_pedido where empresa_id = $1", [
+        m.e.empresa,
+      ]),
+    ).toBe(0);
   });
 
   it("lo que llega sin dirección de pedido: con empresa declarada se guarda en ELLA (una sola vez) con sus adjuntos; sin declararla o a otro dominio se descarta", async () => {
@@ -221,5 +265,6 @@ describe.skipIf(base === null)("compras: adjuntos de las respuestas por correo",
     expect(
       await c.consultas.listarRespuestasDePedidos({ ...otra.e.gerente, ahora: AHORA }, {}),
     ).toMatchObject({ ok: true, valor: [] });
+    expect((await c.consultas.listarRespuestasDePedidos(m.e.operador, {})).ok).toBe(false);
   });
 });

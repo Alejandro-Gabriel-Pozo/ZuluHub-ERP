@@ -15,6 +15,7 @@ import { dependenciasDeSesion } from "./sesion";
 
 const dependencias: DependenciasDeRespuestasDePedidosWeb = {
   consultas: web.consultasDeCompras,
+  casosDeUso: web.casosDeUsoDeCompras,
   respuesta: dependenciasDeSesion.respuesta,
 };
 
@@ -24,10 +25,13 @@ export function cargarLasRespuestasDePedidos(
   return listarLasRespuestasDePedidos(dependencias, contexto);
 }
 
-export async function urlDeDescargaDelRecibido(adjuntoId: unknown): Promise<string | null> {
+export async function urlDeDescargaDelRecibido(
+  respuestaId: unknown,
+  adjuntoId: unknown,
+): Promise<string | null> {
   const r = await conLaEmpresa(async (contexto) => ({
     ok: true as const,
-    dato: await urlDelAdjuntoRecibido(dependencias, contexto, adjuntoId),
+    dato: await urlDelAdjuntoRecibido(dependencias, contexto, respuestaId, adjuntoId),
   }));
   return r.ok ? r.dato : null;
 }

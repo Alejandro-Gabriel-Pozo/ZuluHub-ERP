@@ -1,6 +1,5 @@
 import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ConAlmacen } from "../casos-de-uso/adjuntos";
 import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
 import type { MotivoDeRechazoDelAdjunto } from "../dominio/adjunto-recibido";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
@@ -38,14 +37,7 @@ export type AdjuntoDeRespuestaDeLista = Readonly<{
   motivo: MotivoDeRechazoDelAdjunto | null;
 }>;
 
-export type DescargaDeAdjuntoDeRespuesta = Readonly<{
-  nombre: string;
-  tipo: string;
-  /** Un permiso al portador de 60 segundos: no se registra ni se guarda. */
-  url: string;
-}>;
-
-/** Lo que además se pide para ver y bajar los archivos recibidos. */
+/** Lo que además se pide para VER los archivos recibidos (bajarlos es un caso de uso: deja registro). */
 const ACCION_DE_PAGOS = ["comprobantes_de_proveedor.pagar"] as const;
 
 const ACCION = ["pedidos_de_pago.ver"] as const;
@@ -64,7 +56,7 @@ const MILISEGUNDOS_POR_DIA = 86_400_000;
  */
 export function armarConsultasDeRespuestasDePedidos(
   leer: Lector,
-  d: DependenciasDeConsultasDeCompras & ConAlmacen,
+  d: DependenciasDeConsultasDeCompras,
 ) {
   return {
     listarRespuestasDePedidos(
@@ -137,43 +129,6 @@ export function armarConsultasDeRespuestasDePedidos(
                 .map((a) => ({ adjuntoId: a.id, nombre: a.nombre, motivo: a.motivo })),
             })),
           );
-        },
-      ).then((r) => (r.ok ? r.valor : r));
-    },
-    /** La URL firmada (60 s) de un archivo recibido. Pide ver pedidos, pagar y alcance sobre TODAS; uno de otra empresa, rechazado o inexistente es «no encontrado». */
-    descargarAdjuntoDeRespuesta(
-      contexto: Parameters<Lector>[0],
-      entrada: Readonly<{ adjuntoId: string }>,
-    ) {
-      return leer(
-        contexto,
-        ACCION,
-        async (tx): Promise<Resultado<DescargaDeAdjuntoDeRespuesta, ErrorDeCompras>> => {
-          const puedePagar = await exigirAcciones(d.reglas, ACCION_DE_PAGOS, () =>
-            tx.autorizacion.delActor(contexto),
-          );
-          if (!puedePagar.ok) return err("SIN_PERMISO");
-          if ((await tx.autorizacion.sucursalesDelActor(contexto)) !== "TODAS") {
-            return err("SUCURSAL_FUERA_DE_ALCANCE");
-          }
-          const adjunto = await tx.adjuntosDeRespuesta.obtener(
-            contexto.empresaId,
-            entrada.adjuntoId,
-          );
-          if (adjunto === null || adjunto.clave === null || adjunto.tipo === null) {
-            return err("ADJUNTO_NO_ENCONTRADO");
-          }
-          if (d.almacen === undefined) return err("ALMACEN_NO_DISPONIBLE");
-          try {
-            const url = d.almacen.firmarDescarga({
-              clave: adjunto.clave,
-              tipoDeContenido: adjunto.tipo,
-              nombreParaMostrar: adjunto.nombre,
-            });
-            return ok({ nombre: adjunto.nombre, tipo: adjunto.tipo, url });
-          } catch {
-            return err("ALMACEN_NO_DISPONIBLE");
-          }
         },
       ).then((r) => (r.ok ? r.valor : r));
     },

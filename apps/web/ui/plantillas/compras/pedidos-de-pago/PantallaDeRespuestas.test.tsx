@@ -74,8 +74,8 @@ describe("PantallaDeRespuestas", () => {
           },
         ]}
         textos={textos}
-        descargar={(id) => {
-          pedidos.push(id);
+        descargar={(respuesta, id) => {
+          pedidos.push(`${respuesta}/${id}`);
           return Promise.resolve(null);
         }}
       />,
@@ -87,7 +87,7 @@ describe("PantallaDeRespuestas", () => {
     expect(page.getByRole("button", { name: textos.descargar }).elements()).toHaveLength(1);
     await page.getByRole("button", { name: textos.descargar }).click();
     await expect.element(page.getByText(textos.noDisponible)).toBeVisible();
-    expect(pedidos).toEqual(["a1"]);
+    expect(pedidos).toEqual(["1/a1"]);
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 });
