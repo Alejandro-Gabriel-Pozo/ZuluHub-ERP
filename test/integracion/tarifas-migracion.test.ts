@@ -5,9 +5,17 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte } from "./entorno";
+import { aplicarLosPresupuestos, revertirLosPresupuestos } from "./presupuestos-apoyo";
 import { acepta, conAppDe, crearMundo, denegado, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
-import { aplicarLosRenglones, revertirLosRenglones } from "./reservas-renglones-apoyo";
+import {
+  aplicarLosConceptos,
+  aplicarLosRenglones,
+  revertirLosConceptos,
+  revertirLosRenglones,
+  aplicarLaCompartida,
+  revertirLaCompartida,
+} from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
@@ -83,11 +91,27 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
     );
     return id;
   };
-  const tarifa = (
+  /** Los conceptos que 0219 le exige a una tarifa para que las pruebas de 0191 sigan cargando precios. */
+  const conceptos = async (s: SesionDePrueba, tarifaId: string) => {
+    for (const [producto, cobro] of [
+      [alojamiento, "POR_CANTIDAD_DE_ADULTOS"],
+      [menor, "POR_MENOR"],
+    ]) {
+      acepta(
+        await s.intentar(
+          `insert into concepto_de_tarifa (id, empresa_id, sucursal_id, tarifa_id, producto_id, rol, cobro, incluido, cargado_en, cargado_por)
+           select $1, empresa_id, sucursal_id, id, $2, 'BASE', $3, false, $4, $5 from tarifa where id = $6`,
+          [randomUUID(), producto, cobro, AHORA, m.persona, tarifaId],
+        ),
+      );
+    }
+  };
+  /** Una tarifa (con sus conceptos) como la da de alta la aplicación. */
+  const tarifa = async (
     s: SesionDePrueba,
     d: Partial<{ nombre: string; redondeo: string; unidad: string; sucursal: string }> = {},
-  ): Promise<Intento> =>
-    s.intentar(
+  ): Promise<Intento> => {
+    const r = await s.intentar(
       `insert into tarifa (id, empresa_id, sucursal_id, nombre, unidad_de_cobro, redondeo, creada_en, creada_por)
        values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
       [
@@ -101,6 +125,9 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         m.persona,
       ],
     );
+    if (r.ok) await conceptos(s, idDe(r));
+    return r;
+  };
   const periodo = (
     s: SesionDePrueba,
     tarifaId: string,
@@ -306,9 +333,11 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
     await conAppDe(b(), m, async (s) => {
       const { t, p, categoria } = await armado(s);
       const v = idDe(await valor(s, t, p, categoria));
-      expect(restriccion(await valor(s, t, p, categoria, { clave: "MENOR", adultos: 2 }))).toBe(
-        "valor_clave_ck",
-      );
+      expect(
+        restriccion(
+          await valor(s, t, p, categoria, { producto: menor, clave: "MENOR", adultos: 2 }),
+        ),
+      ).toBe("valor_clave_ck");
       expect(restriccion(await valor(s, t, p, categoria, { adultos: null }))).toBe(
         "valor_clave_ck",
       );
@@ -492,6 +521,113 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
     });
   });
 
+  describe("0219 sobre tarifas que ya existen (relleno de conceptos)", () => {
+    it("cada producto con precio vigente queda como concepto BASE de su forma; lo retirado no; repetir el relleno no duplica", async () => {
+      const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+      const c = new pg.Client({ connectionString: aparte.base.dueno });
+      await c.connect();
+      try {
+        await c.query(await revertirLaCompartida());
+        await c.query(await revertirLosConceptos());
+        const mundo = await crearMundo(c);
+        const [habitacion, porMenor, retirado] = [
+          await productoDeBase(c, mundo.empresa, { nombre: nombreUnico("Alojamiento") }),
+          await productoDeBase(c, mundo.empresa, { nombre: nombreUnico("Suplemento") }),
+          await productoDeBase(c, mundo.empresa, { nombre: nombreUnico("Retirado") }),
+        ];
+        const t = randomUUID();
+        const p = randomUUID();
+        await conAppDe(aparte.base, mundo, async (s) => {
+          const tipoId = randomUUID();
+          acepta(
+            await s.intentar(
+              `insert into categoria_de_recurso (id, empresa_id, sucursal_id, nombre, encuadre, creada_en, creada_por) values ($1, $2, $3, 'Doble', 'HOSPEDAJE', $4, $5)`,
+              [tipoId, mundo.empresa, mundo.sucursal, AHORA, mundo.persona],
+            ),
+          );
+          acepta(
+            await s.intentar(
+              `insert into capacidad_de_categoria (id, empresa_id, categoria_id, vigente_desde, maximo_adultos, maximo_menores, plazas, plazas_en_cama_compartida,
+               maximo_camas_extra, maximo_cunas, cargada_en, cargada_por) values ($1, $2, $3, $4, 2, 1, 2, 0, 1, 0, $5, $6)`,
+              [randomUUID(), mundo.empresa, tipoId, ALTA, AHORA, mundo.persona],
+            ),
+          );
+          acepta(
+            await s.intentar(
+              `insert into tarifa (id, empresa_id, sucursal_id, nombre, unidad_de_cobro, redondeo, creada_en, creada_por)
+               values ($1, $2, $3, 'Rack', 'UNIDAD_NOCHE', 100, $4, $5)`,
+              [t, mundo.empresa, mundo.sucursal, AHORA, mundo.persona],
+            ),
+          );
+          acepta(
+            await s.intentar(
+              `insert into periodo_de_tarifa (id, empresa_id, sucursal_id, tarifa_id, noches, cargado_en, cargado_por)
+               values ($1, $2, $3, $4, daterange('2027-01-01', '2027-02-01'), $5, $6)`,
+              [p, mundo.empresa, mundo.sucursal, t, AHORA, mundo.persona],
+            ),
+          );
+          for (const [producto, clave, adultos, importe] of [
+            [habitacion, "ADULTOS", 1, "60000"],
+            [habitacion, "ADULTOS", 2, "70000"],
+            [porMenor, "MENOR", null, "0"],
+            [retirado, "ADULTOS", 2, null],
+          ] as const) {
+            acepta(
+              await s.intentar(
+                `insert into valor_de_tarifa (id, empresa_id, sucursal_id, tarifa_id, periodo_id, categoria_id, producto_id, clave_de_ocupacion, adultos, importe, cargado_por)
+                 values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+                [
+                  randomUUID(),
+                  mundo.empresa,
+                  mundo.sucursal,
+                  t,
+                  p,
+                  tipoId,
+                  producto,
+                  clave,
+                  adultos,
+                  importe,
+                  mundo.persona,
+                ],
+              ),
+            );
+          }
+          expect((await s.confirmar()).ok).toBe(true);
+        });
+        const migracion = await aplicarLosConceptos();
+        await c.query(migracion);
+        await c.query(await aplicarLaCompartida());
+        const conceptos = async () =>
+          (
+            await c.query<{ producto_id: string; rol: string; cobro: string; cargado_por: string }>(
+              "select producto_id, rol, cobro, cargado_por from concepto_de_tarifa where tarifa_id = $1 order by cobro",
+              [t],
+            )
+          ).rows;
+        const esperados = [
+          {
+            producto_id: habitacion,
+            rol: "BASE",
+            cobro: "POR_CANTIDAD_DE_ADULTOS",
+            cargado_por: mundo.persona,
+          },
+          { producto_id: porMenor, rol: "BASE", cobro: "POR_MENOR", cargado_por: mundo.persona },
+        ];
+        expect(await conceptos()).toEqual(esperados);
+        const relleno = /INSERT INTO concepto_de_tarifa [\s\S]*?;\n/.exec(migracion)?.[0];
+        expect(relleno).toBeDefined();
+        await c.query("begin");
+        await c.query("set local session_replication_role = replica");
+        expect((await c.query(relleno as string)).rowCount).toBe(0);
+        await c.query("commit");
+        expect(await conceptos()).toEqual(esperados);
+      } finally {
+        await c.end();
+        await aparte.destruir();
+      }
+    });
+  });
+
   describe("reversión", () => {
     const REVERSION = "reversiones/0191_revertir_tarifas.sql";
     const MIGRACION = "0191_tarifas.sql";
@@ -527,6 +663,9 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         // Los renglones pactados apuntan a las tarifas: se quitan antes y se vuelven a poner al final.
+        // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
+        await c.query(await revertirLaCompartida());
+        await c.query(await revertirLosPresupuestos());
         await c.query(await revertirLosRenglones());
         await c.query(reversion);
         expect(await foto(c)).toBe("[[],[]]");
@@ -540,6 +679,7 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
         await c.query(migracion);
         expect(await foto(c)).toBe(con);
         await c.query(await aplicarLosRenglones());
+        await c.query(await aplicarLosPresupuestos());
       } finally {
         await c.end();
         await aparte.destruir();
@@ -552,12 +692,21 @@ describe.skipIf(base === null)("migración 0191: tarifas (SQL directo)", () => {
       await c.connect();
       try {
         const mundo = await crearMundo(c);
+        const producto = await productoDeBase(c, mundo.empresa);
         await conAppDe(aparte.base, mundo, async (s) => {
+          const t = randomUUID();
           acepta(
             await s.intentar(
               `insert into tarifa (id, empresa_id, sucursal_id, nombre, unidad_de_cobro, redondeo, creada_en, creada_por)
                values ($1, $2, $3, 'Rack', 'UNIDAD_NOCHE', 100, $4, $5)`,
-              [randomUUID(), mundo.empresa, mundo.sucursal, AHORA, mundo.persona],
+              [t, mundo.empresa, mundo.sucursal, AHORA, mundo.persona],
+            ),
+          );
+          acepta(
+            await s.intentar(
+              `insert into concepto_de_tarifa (id, empresa_id, sucursal_id, tarifa_id, producto_id, rol, cobro, incluido, cargado_en, cargado_por)
+               values ($1, $2, $3, $4, $5, 'BASE', 'POR_ARMADO', false, $6, $7)`,
+              [randomUUID(), mundo.empresa, mundo.sucursal, t, producto, AHORA, mundo.persona],
             ),
           );
           expect((await s.confirmar()).ok).toBe(true);

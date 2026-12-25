@@ -12,6 +12,10 @@ import {
   PERMISOS_TODOS,
   accionesDelServidor,
 } from "./ayudas-de-pruebas";
+import {
+  importesAlLadoYALaDerecha,
+  renglonesSinPisarseNiSalirse,
+} from "./renglones-con-letra-grande";
 import type { AccionesDeLaPantallaDeCaja } from "./lista-de-caja";
 import type { CajaDeLaPantalla } from "./modelo-de-la-caja";
 import { PantallaDeCaja } from "./PantallaDeCaja";
@@ -175,7 +179,8 @@ describe("caja abierta", () => {
     await expect.element(page.getByText("Jornada 09/11/2026 · Corte 06:00")).toBeVisible();
     await expect.element(page.getByText("Efectivo: $ 50.900,00")).toBeVisible();
     await expect.element(page.getByText("-$ 2.500,00")).toBeVisible();
-    await expect.element(page.getByText("Tarjeta de débito · Posnet 1")).toBeVisible();
+    // La última: la primera es la de «Total por medio».
+    await expect.element(page.getByText("Tarjeta de débito · Posnet 1").last()).toBeVisible();
     await expect.element(page.getByText("Fondo inicial", { exact: true })).toBeVisible();
     await expect.element(page.getByText("Anulado")).toBeVisible();
     await expect.element(page.getByText("Anulación · Se cargó mal")).toBeVisible();
@@ -183,6 +188,87 @@ describe("caja abierta", () => {
       page.getByRole("button", { name: /Anular|Ingreso|Egreso|Ajuste|Abrir caja/ }).elements(),
     ).toHaveLength(0);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("totales (DEC-CAJ-134): por medio lo esperado de cada línea y por rubro lo que manda el servidor; la salida dice su rubro antes del motivo", async () => {
+    const sesion = CAJA_ABIERTA.sesion as NonNullable<typeof CAJA_ABIERTA.sesion>;
+    await render(
+      pantalla({
+        ...CAJA_ABIERTA,
+        sesion: {
+          ...sesion,
+          movimientos: sesion.movimientos.map((m) =>
+            m.id === "mv-3" ? { ...m, rubro: "Librería" } : m,
+          ),
+          totalesPorRubro: [{ rubro: "Librería", total: { moneda: "ARS", monto: "2500.00" } }],
+        },
+      }),
+    );
+    const porMedio = page.getByRole("list", { name: "Total por medio" });
+    await expect.element(porMedio.getByText("$ 52.300,00")).toBeVisible();
+    await expect.element(porMedio.getByText("$ 9.500,00")).toBeVisible();
+    const porRubro = page.getByRole("list", { name: "Total por rubro" });
+    await expect.element(porRubro.getByText("Librería")).toBeVisible();
+    await expect.element(porRubro.getByText("$ 2.500,00")).toBeVisible();
+    await expect.element(page.getByText(/Librería · Compra de hielo/)).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("el cobro de un ingreso de dinero dice su concepto y quién pagó; el importe no cambia", async () => {
+    const sesion = CAJA_ABIERTA.sesion as NonNullable<typeof CAJA_ABIERTA.sesion>;
+    await render(
+      pantalla({
+        ...CAJA_ABIERTA,
+        sesion: {
+          ...sesion,
+          movimientos: sesion.movimientos.map((m) =>
+            m.id === "mv-2"
+              ? {
+                  ...m,
+                  nombre: "INGRESO_DE_DINERO",
+                  ingreso: { concepto: "Venta de leña", quienPago: "Juan" },
+                }
+              : m,
+          ),
+        },
+      }),
+    );
+    await expect.element(page.getByText(/Ingreso de dinero · Venta de leña · Juan/)).toBeVisible();
+    await expect.element(page.getByText("$ 18.400,00")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("un concepto con forma de marcado se ve como texto y no crea ningún elemento", async () => {
+    const sesion = CAJA_ABIERTA.sesion as NonNullable<typeof CAJA_ABIERTA.sesion>;
+    await render(
+      pantalla({
+        ...CAJA_ABIERTA,
+        sesion: {
+          ...sesion,
+          movimientos: sesion.movimientos.map((m) =>
+            m.id === "mv-2"
+              ? {
+                  ...m,
+                  ingreso: { concepto: "<img src=x onerror=alert(1)>", quienPago: "<b>Juan</b>" },
+                }
+              : m,
+          ),
+        },
+      }),
+    );
+    await expect
+      .element(page.getByText(/<img src=x onerror=alert\(1\)> · <b>Juan<\/b>/))
+      .toBeVisible();
+    expect(document.querySelectorAll("img, b")).toHaveLength(0);
+  });
+
+  it("con solo efectivo no repite el total por medio, y sin salidas con rubro no hay total por rubro", async () => {
+    const sesion = CAJA_ABIERTA.sesion as NonNullable<typeof CAJA_ABIERTA.sesion>;
+    await render(
+      pantalla({ ...CAJA_ABIERTA, sesion: { ...sesion, lineas: sesion.lineas.slice(0, 1) } }),
+    );
+    await expect.element(page.getByText("Efectivo: $ 50.900,00")).toBeVisible();
+    expect(page.getByRole("list", { name: /Total por/ }).elements()).toHaveLength(0);
   });
 
   it("sin permiso «Cerrar caja» sale apagado", async () => {
@@ -340,5 +426,42 @@ describe("sin ninguna caja en la sucursal", () => {
     await expect
       .element(page.getByText("Pedile a quien administra que la cree.", { exact: false }))
       .toBeVisible();
+  });
+});
+
+describe("renglones con letra grande", () => {
+  it.each([360, 390, 1280])(
+    "a %i px y 24 px de letra: la caja abierta nada se pisa ni corre la página de costado",
+    async (ancho) => {
+      await page.viewport(ancho, 1400);
+      document.documentElement.style.fontSize = "24px";
+      try {
+        await render(pantalla(CAJA_ABIERTA));
+        renglonesSinPisarseNiSalirse();
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+});
+
+describe("el importe queda a la derecha", () => {
+  it("a 390 px con letra normal y una descripción larga", async () => {
+    await page.viewport(390, 1400);
+    const larga = "Compra de hielo, limpieza y descartables para el evento del salón principal";
+    const sesion = CAJA_ABIERTA.sesion;
+    if (sesion === null) throw new Error("la caja abierta tiene sesión");
+    await render(
+      pantalla({
+        ...CAJA_ABIERTA,
+        sesion: {
+          ...sesion,
+          movimientos: sesion.movimientos.map((m) =>
+            m.motivo === null ? m : { ...m, motivo: larga },
+          ),
+        },
+      }),
+    );
+    importesAlLadoYALaDerecha();
   });
 });

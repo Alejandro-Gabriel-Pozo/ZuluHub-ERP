@@ -1,5 +1,6 @@
 "use client";
 
+import { Casilla } from "../../web/ui/componentes/Casilla";
 import { useId } from "react";
 import { Icono } from "../../web/ui/iconos/Icono";
 import { LEYENDA_DE_PROGRAMADA } from "../logica/cambio-de-plan";
@@ -25,20 +26,16 @@ export function CasillaDeProgramada({
   const idDelError = useId();
   return (
     <div className={submarcas["casillaCaja"]}>
-      <label className={submarcas["casilla"]}>
-        <input
-          type="checkbox"
-          checked={marcada}
-          disabled={deshabilitada}
-          aria-required="true"
-          aria-invalid={error === undefined ? undefined : true}
-          aria-describedby={error === undefined ? undefined : idDelError}
-          onChange={(evento) => {
-            alCambiar(evento.target.checked);
-          }}
-        />
-        <span>Sé que hay un cambio programado y quiero seguir (obligatorio)</span>
-      </label>
+      <Casilla
+        dato="reemplazo-de-cambio-de-plan-programado"
+        etiqueta="Sé que hay un cambio programado y quiero seguir (obligatorio)"
+        exigida
+        clase={submarcas["casilla"]}
+        marcada={marcada}
+        apagada={deshabilitada}
+        idDelError={error === undefined ? undefined : idDelError}
+        alCambiar={alCambiar}
+      />
       <p className={submarcas["ayuda"]}>
         Ya hay un cambio programado: {programada.nombreComercial} (versión{" "}
         {programada.versionNumero}) desde{" "}

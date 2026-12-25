@@ -6,6 +6,8 @@ export type PestanaDeSeccion = Readonly<{
   texto: string;
   actual: boolean;
   cantidad?: number;
+  /** No es una pantalla de la sección sino una acción al final de la fila («Nueva sección»): se ve como botón, no como pestaña. */
+  accion?: boolean;
 }>;
 
 /**
@@ -20,7 +22,7 @@ export function PestanasDeSeccion({
       {pestanas.map((p) => (
         <li key={p.href}>
           <a
-            className={estilos["pestana"]}
+            className={estilos[p.accion === true ? "accion" : "pestana"]}
             href={p.href}
             {...(p.actual ? { "aria-current": "page" as const } : {})}
           >

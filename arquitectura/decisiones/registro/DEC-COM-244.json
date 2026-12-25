@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-244",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Sin el módulo Caja no se ofrece «Efectivo» al declarar, pagar a cuenta ni anticipar, y la pantalla explica por qué; si llega igual, se rechaza: «Esta función no está activada para la empresa.»",
+  "que_cambia": "La explicación en pantalla está SIN CONSTRUIR y su texto sin aprobar (va a la próxima hoja, después de main). Anular un pago en efectivo sigue permitido.",
+  "donde": "Dueño 25/12/2026, hoja 12 (vía Padre): «DEC-COM-244: sí. La pantalla explica por qué no aparece «Efectivo»». src/composicion/egreso-de-caja.ts; apps/web/ui/plantillas/compras/pago/modelo-de-pago.ts"
+}

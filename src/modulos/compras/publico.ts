@@ -95,6 +95,7 @@ export {
   type AsientoAbierto,
 } from "./dominio/aplicacion-de-anticipo";
 export { crearConsultasDeCompras, type ConsultasDeCompras } from "./consultas/consultas";
+export { causaDelEnvio, type CausaDelEnvio } from "./dominio/motivos-del-envio";
 export type { ControlDeStockParaComprar } from "./casos-de-uso/control-de-stock-para-comprar";
 export type {
   CodigoDeEgresoDeCaja,
@@ -131,6 +132,9 @@ export {
   type NivelDeCompra,
 } from "./dominio/niveles";
 export type { NivelDeComprasVigente } from "./consultas/nivel";
+export type { DiferenciaDeLista, DocumentoVinculable } from "./consultas/diferencias";
+export { RESOLUCIONES_CON_DOCUMENTO } from "./dominio/diferencias";
+export { leerImporte as leerImporteEnCentavos } from "./dominio/decimal";
 export type { RubroDeGasto } from "./persistencia/repositorio-de-rubros-de-gasto";
 export type { EstadoDeGasto } from "./casos-de-uso/lectura-de-gastos";
 export type { SalidaParaMarcar } from "./dominio/marca-de-salida";
@@ -250,3 +254,5 @@ export {
   type LecturaPublicaDePedidos,
   type PublicoDePedidoDb,
 } from "./persistencia/lector-publico-de-pedido";
+export { etiquetaDelPedido } from "./dominio/mensaje-del-pedido";
+export { MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "./casos-de-uso/pedibilidad";

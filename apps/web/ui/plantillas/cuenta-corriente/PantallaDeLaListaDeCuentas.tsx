@@ -32,7 +32,7 @@ export function PantallaDeLaListaDeCuentas({
       <ul className={estilos["ordenes"]}>
         {armada.ordenes.map((o) => (
           <li key={o.orden}>
-            <EnlaceDeAccion href={o.href} variante={o.activo ? "primaria" : "secundaria"}>
+            <EnlaceDeAccion href={o.href} variante="secundaria" actual={o.activo}>
               {o.texto}
             </EnlaceDeAccion>
           </li>

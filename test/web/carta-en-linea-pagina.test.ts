@@ -42,6 +42,8 @@ const mundo = vi.hoisted(
   }),
 );
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useSearchParams: () => new URLSearchParams(),
   redirect: (destino: string) => {
     mundo.redirigido = destino;
     throw new Error("REDIRECT");

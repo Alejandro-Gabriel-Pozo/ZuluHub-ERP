@@ -54,6 +54,9 @@ export function armarAnularComprobante(dependencias: DependenciasDeVentaSinEmisi
           const liberados = (
             await tx.vinculosDeCobros.vigentesDelComprobante(empresaId, actual.id)
           ).map((v) => v.cobroId);
+          // Su cargo se revierte en la misma transacción; con cobranzas aplicadas no se anula.
+          const revertido = await tx.cuentaDelComprobante.alAnular(contexto, actual.id);
+          if (!revertido.ok) return revertido;
           const anulado = await tx.comprobantesCargados.anular(
             empresaId,
             actual.id,

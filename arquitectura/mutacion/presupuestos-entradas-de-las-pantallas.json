@@ -1,0 +1,7 @@
+{
+  "grupo": "presupuestos (entradas de las pantallas)",
+  "archivos": "src/composicion/entradas-de-presupuestos.ts",
+  "minutos": 4,
+  "pruebas": "src/composicion/entradas-de-presupuestos.test.ts",
+  "nivel": "SERVIDOR"
+}

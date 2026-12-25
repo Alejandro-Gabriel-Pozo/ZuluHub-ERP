@@ -7,7 +7,7 @@ import type { ModeloImpreso } from "../modulos/fiscal/publico";
 import { empresaId, personaId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { DependenciasDeFacturacionWeb } from "./facturacion-web";
-import { verModeloDeImpresion } from "./modelo-de-impresion-web";
+import { verModeloDeImpresion, type DependenciasDeImpresion } from "./modelo-de-impresion-web";
 
 /**
  * La lectura del modelo de impresión que recibe la ruta de impresión: qué sale en la respuesta y cómo se traduce cada error. El
@@ -71,7 +71,7 @@ type Pedido = Readonly<{ comprobanteId: string }>;
 function con(responder: (pedido: Pedido) => Promise<Resultado<unknown, unknown>>) {
   const pedidos: Pedido[] = [];
   const registrados: string[] = [];
-  const d: DependenciasDeFacturacionWeb = {
+  const d: DependenciasDeImpresion = {
     casosDeUso: () => {
       throw new Error("el modelo de impresión es una lectura: no corre casos de uso");
     },
@@ -254,6 +254,40 @@ describe("verModeloDeImpresion: el logo de la hoja (DEC-FIS-052)", () => {
     );
     expect(r.ok).toBe(true);
     expect(r.ok ? r.dato.logo : "falló").toBeNull();
+  });
+
+  it("pide el logo SOLO en el formato que usa: la pantalla por defecto y el PDF cuando se lo pide", async () => {
+    const formatos: string[] = [];
+    const { d } = con(() => Promise.resolve(ok(conLogo())));
+    const conFormato = {
+      ...d,
+      logoDeImpresion: (_empresa: unknown, _logoUrl: unknown, formato: string) => {
+        formatos.push(formato);
+        return Promise.resolve(`data:${formato}`);
+      },
+    } as DependenciasDeImpresion;
+    const pantalla = await verModeloDeImpresion(conFormato, contexto, { comprobanteId: ID });
+    const pdf = await verModeloDeImpresion(conFormato, contexto, { comprobanteId: ID }, "PDF");
+    expect(formatos).toEqual(["PANTALLA", "PDF"]);
+    expect(pantalla.ok ? pantalla.dato.logo : "falló").toBe("data:PANTALLA");
+    expect(pdf.ok ? pdf.dato.logo : "falló").toBe("data:PDF");
+  });
+
+  it("si traer el logo lanza, queda en el registro con su formato y sin el mensaje de la excepción", async () => {
+    const detalles: string[] = [];
+    const { d } = con(() => Promise.resolve(ok(conLogo())));
+    const r = await verModeloDeImpresion(
+      {
+        ...d,
+        respuesta: { ...d.respuesta, registrar: (detalle) => detalles.push(detalle) },
+        logoDeImpresion: () => Promise.reject(new Error("clave secreta 123")),
+      },
+      contexto,
+      { comprobanteId: ID },
+      "PDF",
+    );
+    expect(r.ok ? r.dato.logo : "falló").toBeNull();
+    expect(detalles).toEqual(["LOGO_DE_IMPRESION formato=PDF motivo=EXCEPCION"]);
   });
 
   it("si la consulta falla (sin permiso, otra empresa, otra sucursal) no se sale a buscar ningún logo", async () => {

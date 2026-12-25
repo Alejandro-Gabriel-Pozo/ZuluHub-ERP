@@ -38,6 +38,8 @@ export type RastroParaLaPantalla = Readonly<{
     /** El correo de quien lo hizo; `null` si el hecho no lo trae para esta vista o no se puede mostrar. Nunca un identificador. */
     persona: string | null;
     numeroDelPedido: number | null;
+    /** El pedido que se puede anular (su correo no salió); `null` en el resto y en la vista del empleado. */
+    pedidoParaAnular: string | null;
     /** `AAAA-MM-DD`. */
     fechaDePago: string | null;
   }>[];
@@ -91,6 +93,7 @@ export function rastroDeLaFacturaParaLaPantalla(
         cuando: h.cuando,
         persona: h.persona === undefined ? null : correoDe(h.persona),
         numeroDelPedido: h.numeroDelPedido ?? null,
+        pedidoParaAnular: h.pedidoParaAnular ?? null,
         fechaDePago: h.fechaDePago ?? null,
       })),
     }),

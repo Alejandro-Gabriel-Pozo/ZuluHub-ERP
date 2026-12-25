@@ -1,3 +1,5 @@
+import { estadoDeModulos } from "../capacidades/modulos/activos";
+import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import { cajaParaCompras } from "../modulos/caja/publico";
 import type { ErrorAlAnularEgreso, ErrorAlEgresar, TxDeCaja } from "../modulos/caja/publico";
@@ -41,12 +43,36 @@ function codigoDeEgreso(error: ErrorAlEgresar): CodigoDeEgresoDeCaja {
 }
 
 function codigoDeAnulacion(error: ErrorAlAnularEgreso): CodigoDeEgresoDeCaja {
-  return error === "SIN_PERMISO" ? "SIN_PERMISO" : "EGRESO_DE_CAJA_NO_ANULABLE";
+  if (error === "SIN_PERMISO") return "SIN_PERMISO";
+  return error === "SESION_CERRADA" ? "CAJA_CERRADA_PARA_ANULAR" : "EGRESO_DE_CAJA_NO_ANULABLE";
 }
 
-export function crearEgresoDeCaja(): EgresoDeCaja {
+/**
+ * ¿Puede entrar o salir efectivo de una caja por compras? Solo con el módulo Caja ACTIVO (dueño, «10 A», 24/12/2026); ante la duda, rechaza. `null` = puede. Una regla, un lugar: la usan el egreso de un pago y el ingreso de un
+ * reintegro. Anular no la mira.
+ */
+export async function rechazoSinModuloDeCaja(
+  reglas: Pick<ReglasDeEmpresa, "catalogo">,
+  tx: TxDeCompras,
+  contexto: Parameters<TxDeCompras["autorizacion"]["delActor"]>[0],
+): Promise<"MODULO_NO_ACTIVO" | "MODULO_EN_SOLO_LECTURA" | null> {
+  const datos = await tx.autorizacion.delActor(contexto);
+  const modulos = estadoDeModulos(
+    reglas.catalogo,
+    datos.modulosActivados,
+    datos.modulosHabilitados,
+  );
+  if (modulos.modulosActivos.has("caja")) return null;
+  return modulos.modulosEnSoloLectura.has("caja") ? "MODULO_EN_SOLO_LECTURA" : "MODULO_NO_ACTIVO";
+}
+
+export function crearEgresoDeCaja(reglas: Pick<ReglasDeEmpresa, "catalogo">): EgresoDeCaja {
   return {
     async registrar(tx, contexto, entrada) {
+      // Sin el módulo Caja ACTIVO no sale efectivo, aunque haya quedado una sesión abierta y el pedido venga armado a mano. Es el ÚNICO lugar por donde compras saca plata de una caja: cubre el pago de la factura, el pago a
+      // cuenta y el anticipo. Anular un egreso (`anular`) sigue permitido: es una corrección. Chequeo: `test/integracion/compras-pago-sin-caja.test.ts`.
+      const sinCaja = await rechazoSinModuloDeCaja(reglas, tx, contexto);
+      if (sinCaja !== null) return { ok: false, error: sinCaja };
       const txDeCaja = comoTxDeCaja(tx);
       let sucursalId = entrada.sucursalId;
       if (sucursalId === null) {

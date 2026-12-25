@@ -175,6 +175,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
         "nombre": "textosDeCobrar"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-compensar.ts",
+        "nombre": "textosDeCompensar"
       }
     ],
     "fuente": {
@@ -300,6 +305,19 @@
       "decision": "DEC-VEN-100"
     }
   },
+  "ventas.ticket.reverso_en_posnet": {
+    "porDefecto": "Solo lo registra: el reverso se hace en el posnet",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-120"
+    }
+  },
   "ventas.ticket.motivo": {
     "porDefecto": "Motivo"
   },
@@ -356,6 +374,16 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
         "nombre": "textosDeTicketsDelDia"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx",
+        "nombre": "ListaDeIngresos"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/HojaDeDevolverElIngreso.cliente.tsx",
+        "nombre": "HojaDeDevolverElIngreso"
       }
     ],
     "fuente": {
@@ -412,6 +440,19 @@
     ],
     "fuente": {
       "decision": "DEC-PAN-122"
+    }
+  },
+  "ventas.error.ticket_en_factura": {
+    "porDefecto": "El ticket está en una factura. Primero anulá la factura.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-131"
     }
   },
   "ventas.error.ticket_con_factura_vigente": {
@@ -519,6 +560,20 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.servicio.mesas_abiertas_sin_lista": {
+    "porDefecto": "Hay mesas abiertas. Avisale a quien atiende el salón para que las cobre o las libere.",
+    "largoMaximo": 100,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-148"
     }
   },
   "ventas.servicio.total_cobrado": {

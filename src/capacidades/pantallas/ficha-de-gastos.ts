@@ -79,6 +79,13 @@ const DE_LA_MARCA: FuenteDeTexto = {
 };
 const USO = "apps/web/ui/plantillas/compras/gastos/";
 
+const DEL_TOPE_EN_GASTOS: FuenteDeTexto = {
+  decidio:
+    "el dueño (23/12/2026: el mensaje muestra la diferencia y cómo resolverla) y, para el texto vigente, el dueño el 24/12/2026 (hoja 9, punto 13 B: provisorio hasta que exista el campo de IVA impreso)",
+  donde:
+    "Pedernal-docs no tiene maqueta de este texto; arquitectura/decisiones/registro/DEC-COM-232.json",
+};
+
 const DE_LA_DIFERENCIA: FuenteDeTexto = {
   decidio:
     "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
@@ -232,6 +239,12 @@ export const FICHA_DE_GASTOS = {
     "compras.gasto.suma_de_porcentajes": {
       usos: ["el alta de un gasto cuya imputación no suma 100 (`IMPUTACION_INVALIDA`)"],
       fuente: PENDIENTE_DEL_ORQUESTADOR,
+    },
+    "compras.error.diferencia_no_se_reparte": {
+      usos: [
+        "el alta y «Ajustar imputación» de un gasto repartido entre dos o más sucursales con la diferencia fuera del tope (`DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE`)",
+      ],
+      fuente: DEL_TOPE_EN_GASTOS,
     },
     "compras.gasto.ajustar_imputacion": {
       usos: [`${USO}textos-de-gastos.ts`, "enlace de la ficha y título de la pantalla del ajuste"],

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-138",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CORREGIDA",
+  "decision": "Desde «Ingreso de dinero» se puede devolver todo o parte de un ingreso de la caja abierta, y el ingreso muestra cuánto se devolvió.",
+  "que_cambia": "Exige motivo; no supera lo que queda (lo garantiza la base); permiso delegable; facturado: nota de crédito salvo permiso explícito con motivo; caja cerrada: se explica. Si se entrega plata es devolver, no anular; nunca las dos (DEC-CAJ-143).",
+  "donde": "Dueño 23/12/2026 (vía Padre), acta A-66, punto B2. Dueño 23/12/2026 (vía Padre), acta A-65, punto 4. Padre, 23/12/2026: A4 del plan de Caja. apps/web/ui/plantillas/caja/ListaDeIngresos.cliente.tsx"
+}

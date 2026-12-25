@@ -7,6 +7,7 @@ import {
   type CajasParaPagarEnLaPantalla,
   type DependenciasDePagoDeFacturaWeb,
 } from "../../../src/composicion/pago-de-factura-web";
+import { comprobantesConAviso } from "../../../src/composicion/aviso-de-diferencias-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { hoyEnArgentina } from "../../../src/primitivas/tiempo/fecha-civil-hasta-hoy";
 import { pedidoDeMedios } from "../ui/plantillas/compras/pago/modelo-de-pago";
@@ -17,6 +18,7 @@ import type {
 } from "../ui/plantillas/compras/pago/resultado-de-pago";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { permisosDeLaPersona } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -31,6 +33,18 @@ const dependencias: DependenciasDePagoDeFacturaWeb = {
   consultasDeCaja: web.consultasDeCaja,
   respuesta: dependenciasDeSesion.respuesta,
 };
+
+/** De estas facturas, cuáles avisan que tienen diferencias sin resolver al pagarlas. Vacío si no se pudo leer: no frena el pago. */
+export function facturasConDiferenciasSinResolver(
+  contexto: ContextoOperativo,
+  comprobanteIds: readonly string[],
+): Promise<ReadonlySet<string>> {
+  return comprobantesConAviso(
+    { consultas: web.consultasDeCompras, respuesta: dependenciasDeSesion.respuesta },
+    contexto,
+    comprobanteIds,
+  );
+}
 
 /** La clave de UN intento de declarar el pago: la fija la página al abrirse. Previene: que un doble toque o un reintento por red cortada paguen (y saquen la plata de la caja) dos veces. */
 export const nuevaClaveDePago = (): string => crypto.randomUUID();
@@ -98,6 +112,12 @@ export async function cargarLasCajasParaPagar(
   if (!sucursal.ok) return sucursal;
   if (sucursal.dato.efectiva === "") return SIN_SUCURSAL;
   return cajasAbiertasParaPagar(dependencias, contexto, sucursal.dato.efectiva);
+}
+
+/** ¿La empresa tiene el módulo Caja activo? Sin él no se ofrece «Efectivo» ni se piden las cajas. Sin permisos leídos, no (todo nace cerrado). Es una ayuda: al pagar decide el servidor. */
+export async function hayModuloDeCaja(contexto: ContextoOperativo): Promise<boolean> {
+  const permisos = await permisosDeLaPersona(contexto);
+  return permisos !== null && permisos.modulos.activos.includes("caja");
 }
 
 /** El día de hoy en Argentina (`AAAA-MM-DD`), con el reloj del servidor: es la fecha que trae el formulario y su tope. */

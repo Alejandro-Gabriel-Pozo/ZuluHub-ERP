@@ -8,6 +8,7 @@ import {
   ESTADOS_DE_ESTADIA,
   estaAbierta,
   importePactadoDeLaEstadia,
+  importeSueltoEnCero,
   MAXIMO_DE_NOCHES_DE_UNA_ESTADIA,
   nochesDeLaEstadia,
   personasDeLaEstadia,
@@ -173,5 +174,14 @@ describe("check-in, no-show y salida anticipada", () => {
     expect(salidaAcortada(f("2026-12-28"), e, s)).toBeNull();
     // Una estadía de una sola noche que sale el mismo día no se acorta (ya es la primera noche).
     expect(salidaAcortada(f("2026-12-20"), e, f("2026-12-21"))).toBeNull();
+  });
+});
+
+describe("importe suelto en cero", () => {
+  it("es cero solo el cero en su forma canónica; no pactar no es cero", () => {
+    expect(importeSueltoEnCero("0.00")).toBe(true);
+    expect(importeSueltoEnCero("0.01")).toBe(false);
+    expect(importeSueltoEnCero("10.00")).toBe(false);
+    expect(importeSueltoEnCero(null)).toBe(false);
   });
 });

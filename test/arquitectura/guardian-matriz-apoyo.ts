@@ -29,6 +29,7 @@ import {
   type Detector,
   type Entradas,
   type Informe,
+  REGISTRO_VACIO,
 } from "./guardian-apoyo";
 import {
   AHORA as AHORA_DE_LA_DEUDA,
@@ -544,6 +545,7 @@ export function correrElCanario(variante: (carpeta: string) => void = () => unde
         writeFileSync(destino, readFileSync(join(origen, nombre)));
       }
     }
+    writeFileSync(join(carpeta, "arquitectura/contratos/contratos.cjs"), REGISTRO_VACIO);
     for (const ruta of ["herramienta-sin-clase/x.ts", "src/modulos/fiscal/dominio/x.ts"]) {
       mkdirSync(dirname(join(carpeta, ruta)), { recursive: true });
       writeFileSync(join(carpeta, ruta), "export {};\n");

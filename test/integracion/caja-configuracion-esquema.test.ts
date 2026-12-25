@@ -27,6 +27,19 @@ const base = inject("baseDePruebas");
 
 /** Los nombres con que los disparadores de las tres tablas lanzan sus errores (`CONSTRAINT = '...'`): no existen en el catálogo. */
 const RESTRICCIONES_DE_DISPARADORES = [
+  // La caja fuerte (0215).
+  "movimiento_de_caja_fuerte_sin_saldo_inicial",
+  "movimiento_de_caja_fuerte_saldo_insuficiente",
+  "movimiento_de_caja_fuerte_conteo_incoherente",
+  "movimiento_de_caja_fuerte_pata_incoherente",
+  "movimiento_de_caja_fuerte_anulacion_incoherente",
+  "movimiento_caja_par_de_caja_fuerte",
+  "movimiento_caja_anulacion_de_cobro_facturado",
+  "movimiento_caja_anulacion_de_ingreso_en_cuenta",
+  "movimiento_caja_anulacion_de_pago_vigente",
+  "movimiento_caja_anulacion_de_reintegro_vigente",
+  // 0230: corregir el medio solo de un cobro vigente.
+  "correccion_de_medio_cobro_sin_efecto",
   "caja_sucursal_inmutable",
   "caja_con_sesion_vigente",
   "medio_de_pago_tipo_inmutable",
@@ -131,6 +144,8 @@ const TABLAS = [
   "cierre_de_caja_de_jornada",
   "conciliacion_de_jornada",
   "conciliacion_de_cobro_por_origen",
+  "caja_fuerte",
+  "movimiento_de_caja_fuerte",
 ] as const;
 /** Las tablas cuyas restricciones tienen su traducción a un error de negocio. */
 const TABLAS_CON_TRADUCCION = [
@@ -149,6 +164,8 @@ const TABLAS_CON_TRADUCCION = [
   "conciliacion_de_jornada",
   "conciliacion_de_cobro_por_origen",
   "diferencia_de_jornada_cerrada",
+  "caja_fuerte",
+  "movimiento_de_caja_fuerte",
 ] as const;
 
 describe.skipIf(base === null)(
@@ -226,9 +243,11 @@ describe.skipIf(base === null)(
                             'sesion_caja_validar_alta', 'sesion_caja_validar_cambio', 'sesion_caja_verificar_cierre',
                             'movimiento_caja_validar_alta', 'movimiento_caja_verificar_documento', 'cobro_validar_alta',
                             'arqueo_caja_validar_alta', 'arqueo_billete_validar_alta', 'arqueo_verificar_sesion_cerrada',
-                            'correccion_de_medio_validar_alta', 'declaracion_de_total_validar_alta', 'conforme_de_jornada_validar_alta',
+                            'correccion_de_medio_validar_alta', 'correccion_de_medio_exigir_cobro_vigente', 'declaracion_de_total_validar_alta', 'conforme_de_jornada_validar_alta',
                             'cierre_de_caja_validar_alta', 'conciliacion_de_jornada_validar_alta', 'cierre_de_caja_verificar',
-                            'diferencia_de_jornada_cerrada_validar_alta')`,
+                            'diferencia_de_jornada_cerrada_validar_alta',
+                            'movimiento_de_caja_fuerte_validar_alta', 'movimiento_caja_par_de_caja_fuerte',
+                            'anulacion_de_caja_exigir_compra_anulada', 'anulacion_de_ingreso_exigir_sin_aplicar')`,
       );
       const { rows: par } = await dueno.query<{ cuerpo: string }>(
         "select pg_get_functiondef(p.oid) as cuerpo from pg_proc p where p.proname = 'par_de_cobro_validar'",

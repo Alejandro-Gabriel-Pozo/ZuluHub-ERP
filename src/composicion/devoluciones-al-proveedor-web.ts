@@ -50,6 +50,7 @@ export type ListaDeDevolucionesParaLaPantalla = Readonly<{
     motivo: string;
     fechaNegocio: string;
     estado: EstadoDeDevolucion;
+    notaPendiente: boolean;
     renglones: number;
   }>[];
   /** El cursor de la página que sigue; `null` en la última. */
@@ -80,6 +81,7 @@ export function listarLasDevoluciones(
         motivo: f.motivo,
         fechaNegocio: f.fechaNegocio,
         estado: f.estado,
+        notaPendiente: f.notaPendiente,
         renglones: f.renglones,
       })),
       siguiente: pagina.siguiente,
@@ -96,6 +98,7 @@ export type FichaDeDevolucionParaLaPantalla = Readonly<{
   /** El remito de devolución, si se escribió. */
   remito: Readonly<{ numero: string; fecha: string }> | null;
   estado: EstadoDeDevolucion;
+  notaPendiente: boolean;
   /** Solo si está anulada: el motivo que se escribió. */
   motivoDeAnulacion: string | null;
   lineas: readonly Readonly<{
@@ -137,6 +140,7 @@ export function fichaDeLaDevolucion(
           ? null
           : { numero: f.remitoNumero, fecha: f.remitoFecha },
       estado: f.estado,
+      notaPendiente: f.notaPendiente,
       motivoDeAnulacion: f.motivoDeAnulacion,
       lineas: f.lineas.map((l) => ({
         numero: l.numero,
@@ -240,6 +244,8 @@ export async function hojaDeDevolver(
 }
 
 export type ComprasParaDevolverParaLaPantalla = Readonly<{
+  /** Cada línea de la devolución tiene que decir de qué compra viene (compras sin recepción separada). */
+  compraObligatoria: boolean;
   /** Una fila por línea de compra con algo por devolver, de la compra más nueva a la más vieja. */
   lineas: readonly Readonly<{
     recepcionId: string;
@@ -269,7 +275,8 @@ export function comprasParaDevolver(
     crudo,
     entradaDeComprasParaDevolver,
     (entrada) => d.consultas().comprasParaDevolver(contexto, { ...entrada, sucursalId }),
-    (lineas) => ({
+    ({ compraObligatoria, lineas }) => ({
+      compraObligatoria,
       lineas: lineas.map((l) => ({
         recepcionId: l.recepcionId,
         compraNumero: l.compraNumero,

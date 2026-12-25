@@ -23,11 +23,22 @@ import {
 
 const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeReservas>> = {
   TIPO_YA_EXISTE: "RESERVAS_TIPO_YA_EXISTE",
+  TIPO_DE_EMPRESA_YA_EXISTE: "RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE",
+  TIPO_DE_EMPRESA_YA_USADO_EN_LA_SUCURSAL: "RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL",
+  TIPO_DE_EMPRESA_EN_USO: "RESERVAS_TIPO_DE_EMPRESA_EN_USO",
+  TIPO_CON_PRECIOS_COMPARTIDOS: "RESERVAS_TIPO_CON_PRECIOS_COMPARTIDOS",
   HABITACION_YA_EXISTE: "RESERVAS_HABITACION_YA_EXISTE",
   CAPACIDAD_INVALIDA: "RESERVAS_CAPACIDAD_INVALIDA",
   CAPACIDAD_YA_CARGADA: "RESERVAS_YA_CARGADO",
   TIPO_YA_ASIGNADO: "RESERVAS_YA_CARGADO",
   RECURSO_OCUPADO: "RESERVAS_HABITACION_OCUPADA",
+  TARIFA_YA_EXISTE: "RESERVAS_TARIFA_YA_EXISTE",
+  CONCEPTO_YA_ESTA: "RESERVAS_CONCEPTO_YA_ESTA",
+  PERIODO_SUPERPUESTO: "RESERVAS_TEMPORADA_SUPERPUESTA",
+  ULTIMO_CONCEPTO_BASE: "RESERVAS_CONCEPTO_BASE",
+  FERIADO_YA_EXISTE: "RESERVAS_FERIADO_YA_EXISTE",
+  DEMASIADAS_SUCURSALES: "RESERVAS_DEMASIADAS_SUCURSALES",
+  DEMASIADOS_PRECIOS: "RESERVAS_DEMASIADOS_PRECIOS",
 };
 
 const GENERICO = { codigo: "CATALOGO_ACCION_NO_PERMITIDA" } as const;
@@ -48,6 +59,20 @@ export function traducirErrorDeReservas(error: unknown): unknown {
 export function traducirErrorAlModificarLaEstadia(error: unknown): unknown {
   return error === "VERSION_DESACTUALIZADA"
     ? { codigo: "FISCAL_VERSION_DESACTUALIZADA" }
+    : traducirErrorDeReservas(error);
+}
+
+/** Las tarifas (DEC-RES-066): la versión vieja tiene su aviso propio; lo demás, como `traducirErrorDeReservas`. */
+export function traducirErrorDeTarifas(error: unknown): unknown {
+  if (error === "VERSION_DESACTUALIZADA") return { codigo: "RESERVAS_TARIFA_CAMBIO" };
+  if (error === "TARIFA_EN_GUARDADO") return { codigo: "RESERVAS_TARIFA_EN_GUARDADO" };
+  return traducirErrorDeReservas(error);
+}
+
+/** Renombrar o dar de baja un tipo de la empresa: ahí «fuera del alcance» es que lo usa una sucursal ajena, y se dice a quién pedírselo (DEC-RES-086). */
+export function traducirErrorDeTipoDeEmpresa(error: unknown): unknown {
+  return error === "SUCURSAL_FUERA_DE_ALCANCE"
+    ? { codigo: "RESERVAS_TIPO_DE_EMPRESA_AJENO" }
     : traducirErrorDeReservas(error);
 }
 
@@ -109,6 +134,7 @@ export function accionDeReservasDeLaEmpresa<E, S, D>(
   leerElPedido: (crudo: unknown) => Resultado<E, unknown>,
   hacer: (pedido: E) => Promise<Resultado<S, unknown>>,
   presentar: (salida: S) => D,
+  traducir: (error: unknown) => unknown = traducirErrorDeReservas,
 ): Promise<Respuesta<D>> {
-  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar, traducirErrorDeReservas);
+  return correrLaAccion(respuesta, crudo, leerElPedido, hacer, presentar, traducir);
 }

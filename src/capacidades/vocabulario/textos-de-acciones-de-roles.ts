@@ -3,6 +3,7 @@ import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias
 import { TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS } from "./textos-de-acciones-de-otros-modulos";
 import { TEXTOS_DE_ACCIONES_DE_PEDIDOS_DE_PAGO } from "./textos-de-acciones-de-pedidos-de-pago";
 import { TEXTOS_DE_ACCIONES_DE_STOCK } from "./textos-de-acciones-de-stock";
+import { TEXTOS_DE_ACCIONES_DE_TIPOS_DE_EMPRESA } from "./textos-de-acciones-de-tipos-de-empresa";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 /**
  * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de
@@ -30,6 +31,7 @@ const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto 
 
 export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ...TEXTOS_DE_ACCIONES_DE_ESTADIAS,
+  ...TEXTOS_DE_ACCIONES_DE_TIPOS_DE_EMPRESA,
   ...TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS,
   "roles.accion.usuarios.invitar": nombre("Invitar usuarios"),
   "roles.accion.usuarios.reenviar_invitacion": nombre("Reenviar una invitación"),
@@ -146,11 +148,8 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ),
   "roles.accion.cobros.corregir_medio": nombre("Corregir el medio de pago de un cobro"),
   "roles.accion.declaraciones_de_total.registrar": nombre("Declarar el total contado en la caja"),
-  // SUPUESTO (propuesto por el orquestador el 26/11/2026; el dueño lo aprueba en una ronda corta junto con `devoluciones.registrar`): hasta entonces es la redacción propuesta, no una aprobada (DEC-IDE-004).
-  "roles.accion.salidas_de_dinero.registrar": nombre(
-    "Registrar salidas de dinero por otros medios (transferencia, tarjeta, QR u otro)",
-    120,
-  ),
+  // Nombre aprobado por el dueño («2. A», DEC-CAJ-131).
+  "roles.accion.salidas_de_dinero.registrar": nombre("Registrar salidas de dinero"),
   // «Devolver dinero de un cobro»: nombre aprobado con la maqueta de la devolución con medio (DT-26, dueño 26/11/2026; DEC-VEN-004); «Devolver sin nota de crédito»: C2, DEC-VEN-112 (17/12/2026).
   "roles.accion.devoluciones.registrar": nombre("Devolver dinero de un cobro"),
   "roles.accion.devoluciones.registrar_sin_nota_de_credito": nombre("Devolver sin nota de crédito"),
@@ -188,6 +187,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.salon.cambiar_mesa": nombre("Cambiar una cuenta de mesa"),
   "roles.accion.salon.unir": nombre("Unir mesas"),
   "roles.accion.salon.dividir": nombre("Dividir una cuenta"),
+  "roles.accion.salon.cerrar_sin_consumo": nombre("Cerrar cuenta sin consumo"),
   "roles.accion.partes.ver": nombre("Ver clientes y proveedores"),
   "roles.accion.partes.crear": nombre("Crear clientes y proveedores"),
   "roles.accion.partes.editar": nombre("Editar clientes y proveedores"),

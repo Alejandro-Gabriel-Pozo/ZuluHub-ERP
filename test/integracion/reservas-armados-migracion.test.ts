@@ -6,6 +6,12 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearBaseAparte } from "./entorno";
 import { acepta, conAppDe, crearMundo, type Mundo } from "./fiscal-apoyo";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import {
+  aplicarLosConceptos,
+  revertirLosConceptos,
+  aplicarLaCompartida,
+  revertirLaCompartida,
+} from "./reservas-renglones-apoyo";
 import { esperarBloqueo, type Intento, type SesionDePrueba } from "./sesiones";
 import { nombreUnico } from "./unicos";
 
@@ -578,6 +584,9 @@ describe.skipIf(base === null)("migración 0175: armados y camas (SQL directo)",
           join(CARPETA_DE_MIGRACIONES, "0178_estadia_cliente_y_anonimizacion.sql"),
           "utf8",
         );
+        // Los precios por armado de las tarifas cuelgan de `armado`: se quitan antes y se vuelven a poner al final.
+        await c.query(await revertirLaCompartida());
+        await c.query(await revertirLosConceptos());
         await c.query(
           await readFile(
             join(
@@ -615,6 +624,8 @@ describe.skipIf(base === null)("migración 0175: armados y camas (SQL directo)",
         );
         await c.query(migracion);
         await c.query(de0178);
+        await c.query(await aplicarLosConceptos());
+        await c.query(await aplicarLaCompartida());
         expect(await foto(c)).toBe(con);
         expect(await fotoCompleta(c)).toBe(completaCon);
       } finally {

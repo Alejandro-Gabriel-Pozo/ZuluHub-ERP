@@ -49,6 +49,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Una nota anulada: la marca y el motivo en su renglón (con «segunda» para los dos se montaban). */
+.fila.filaConMotivo {
+  grid-template-areas:
+    "titulo importe"
+    "segunda importe"
+    "motivo motivo";
+}
+
+.motivo {
+  grid-area: motivo;
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
 .vacio {
   display: flex;
   flex-direction: column;
@@ -76,6 +90,18 @@
   padding: var(--espacio-3);
   border: var(--borde-grosor) solid var(--color-borde);
   border-radius: var(--radio-base);
+}
+
+/* Un nombre de archivo, un correo o un motivo largos sin espacios no ensanchan la página. */
+.tarjeta > .titulo,
+.tarjeta > .suave {
+  overflow-wrap: anywhere;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
 }
 
 .linea {
@@ -118,6 +144,16 @@
   font-weight: var(--tipo-peso-fuerte);
 }
 
+/* El saldo del proveedor: en su renglón, grande. */
+.total.saldoGrande {
+  flex-basis: 100%;
+  font-size: var(--tipo-tamano-grande);
+}
+
+.vencida {
+  color: var(--color-peligro);
+}
+
 .seccion {
   margin: 0;
   font-size: var(--tipo-tamano-medio);
@@ -126,4 +162,11 @@
 .tachado {
   text-decoration: line-through;
   color: var(--color-texto-suave);
+}
+
+/* Lo que escribió un tercero (respuestas por correo): con sus renglones y sin desbordar la pantalla del teléfono. */
+.mensaje {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

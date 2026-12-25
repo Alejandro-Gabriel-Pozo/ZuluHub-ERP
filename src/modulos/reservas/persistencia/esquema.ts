@@ -18,6 +18,19 @@ export type ReservasDb = {
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
     version: Generated<number>;
+    /** 0234: a qué tipo de la empresa corresponde; la app no la manda en el alta. */
+    tipo_de_empresa_id: Generated<string | null>;
+  };
+  tipo_de_habitacion_de_empresa: {
+    id: string;
+    empresa_id: string;
+    nombre: string;
+    activo: Generated<boolean>;
+    dado_de_alta_en: Date;
+    creado_por: string;
+    creado_en: Generated<Date>;
+    actualizado_en: Generated<Date>;
+    version: Generated<number>;
   };
   capacidad_de_categoria: {
     id: Generated<string>;

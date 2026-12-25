@@ -86,6 +86,7 @@ export function listarLasFacturas(
 }
 
 export type FichaDeFacturaParaLaPantalla = Readonly<{
+  productosConCostoTomado: readonly string[];
   comprobanteId: string;
   proveedor: string | null;
   tipo: string | null;
@@ -158,6 +159,7 @@ export function fichaDeLaFactura(
       fechaNegocio: f.fechaNegocio,
       totalSegunFactura: f.totalSegunFactura,
       estado: f.estado,
+      productosConCostoTomado: [...f.productosConCostoTomado],
       lineas: f.lineas.map((l) => ({
         numero: l.numero,
         producto: l.productoNombre,

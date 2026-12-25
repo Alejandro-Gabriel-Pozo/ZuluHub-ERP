@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-144",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Las flechas propias (ficha de mesa, cobro, ticket del cliente, mesas, impresoras, clientes) también llevan la palabra «Volver».",
+  "que_cambia": "Complementa DEC-PAN-132 y DEC-PAN-142. Va en un PR aparte. Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 11 (vía Padre), punto 9 («9 A»); la descripción de la opción, según el orquestador. Acta A-73."
+}

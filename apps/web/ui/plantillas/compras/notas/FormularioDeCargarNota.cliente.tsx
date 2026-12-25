@@ -3,9 +3,14 @@
 import { useEffect, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../../componentes/Aviso";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
 import { CampoImporte } from "../../../componentes/CampoImporte";
+import { Casilla } from "../../../componentes/Casilla";
 import { Selector } from "../../../componentes/Selector";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
@@ -24,7 +29,7 @@ import { rutaDeLasNotas, type ClaseDeNotaParaLaRuta } from "../rutas-de-compras"
 import { TIPOS_DE_NOTA_POR_CLASE } from "./modelo-de-notas";
 import {
   ALICUOTAS_DE_LA_NOTA,
-  NOTA_VACIA,
+  notaVacia,
   armarElPedidoDeNota,
   discriminaIvaLaNota,
   huellaDeLaNota,
@@ -38,11 +43,15 @@ export type PropsDeFormularioDeCargarNota = Readonly<{
   clase: ClaseDeNotaParaLaRuta;
   /** La factura que la nota corrige: viene de la ruta y el servidor la valida (empresa, proveedor y alcance). */
   facturaId: string;
+  /** Las alícuotas de la factura que corrige (leídas en el servidor). */
+  alicuotasDeLaFactura: readonly string[];
   textos: TextosDeNotas;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la nota es de un mes anterior. */
   hoy: string;
   /** Solo en una nota de crédito: lo que la factura todavía puede acreditar, tal cual lo leyó el servidor al abrir (texto decimal). El servidor lo revalida al guardar, bajo el bloqueo de la factura. */
   todaviaSePuedeAcreditar: string | null;
+  /** Solo en una nota de crédito: las devoluciones del proveedor que esperan nota («Devolución · fecha»); sin ninguna no se muestra nada. */
+  devolucionesPorCubrir?: readonly Readonly<{ devolucionId: string; etiqueta: string }>[];
   /** `registrarNotaDeCreditoAccion` o `registrarNotaDeDebitoAccion`: el pedido sale con la clave del intento y vuelve la nota hecha (o el rechazo ya traducido). */
   registrar: (
     pedido: unknown,
@@ -63,11 +72,13 @@ export function FormularioDeCargarNota({
   textos,
   hoy,
   todaviaSePuedeAcreditar,
+  devolucionesPorCubrir = [],
   registrar,
+  alicuotasDeLaFactura,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
 }: PropsDeFormularioDeCargarNota) {
-  const [nota, setNota] = useState<NotaEscrita>(NOTA_VACIA);
+  const [nota, setNota] = useState<NotaEscrita>(() => notaVacia(alicuotasDeLaFactura));
   const { envio, comprar, inesperado, soltarLaClave } = useEnvioDeLaCompra({
     accion: comoRegistro(registrar, (n) => n.comprobanteId),
     diccionario: {},
@@ -75,7 +86,8 @@ export function FormularioDeCargarNota({
     // Sin motivo el servidor no escribe nada ni consume la clave: el reenvío con el motivo usa la MISMA clave (una sola nota aunque se repita o se mande a la vez).
     conservarLaClaveSi: esPedidoDelMotivo,
   });
-  const pedido = armarElPedidoDeNota(facturaId, nota);
+  const [cubiertas, setCubiertas] = useState<readonly string[]>([]);
+  const pedido = armarElPedidoDeNota(facturaId, nota, cubiertas);
   const { estado } = envio;
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
@@ -99,8 +111,17 @@ export function FormularioDeCargarNota({
   const nombreDelTipo = (tipo: string): string =>
     `${tipo.startsWith("NOTA_CREDITO") ? textos.notaDeCredito : textos.notaDeDebito} ${tipo.slice(-1)}`;
 
+  // Lo escrito contra la nota recién abierta (con la alícuota de la factura ya puesta); ni que el período se haya tocado a mano ni las marcas internas del motivo son datos (solo su texto). Guardada, se apaga antes de salir.
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      { nota: { ...nota, periodoTocado: false, motivo: nota.motivo.texto }, cubiertas },
+      { nota: { ...notaVacia(alicuotasDeLaFactura), motivo: "" }, cubiertas: [] },
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <fieldset className={estilos["remito"]} disabled={!editable}>
         <Selector
           dato="tipo-de-nota-del-proveedor"
@@ -178,6 +199,7 @@ export function FormularioDeCargarNota({
             alCambiar={(alicuota) => {
               conImporte({ alicuota });
             }}
+            textoDeElegir={textos.sinElegir}
             opciones={ALICUOTAS_DE_LA_NOTA.map((a) => ({
               valor: a,
               etiqueta: textos.alicuotas[a] ?? a,
@@ -205,6 +227,28 @@ export function FormularioDeCargarNota({
           etiqueta={textos.motivoDeLaDiferencia}
           textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
         />
+        {devolucionesPorCubrir.length === 0 ? null : (
+          <>
+            <Texto>{textos.devolucionesQueCubre}</Texto>
+            {devolucionesPorCubrir.map((d) => (
+              <Casilla
+                key={d.devolucionId}
+                dato="devolucion-que-cubre-la-nota"
+                etiqueta={d.etiqueta}
+                marcada={cubiertas.includes(d.devolucionId)}
+                alCambiar={(marcada) => {
+                  setCubiertas((actuales) =>
+                    marcada
+                      ? [...actuales, d.devolucionId]
+                      : actuales.filter((id) => id !== d.devolucionId),
+                  );
+                  envio.reiniciar();
+                  soltarLaClave();
+                }}
+              />
+            ))}
+          </>
+        )}
       </fieldset>
       {clase === "credito" && todaviaSePuedeAcreditar !== null ? (
         <p className={estilos["total"]}>

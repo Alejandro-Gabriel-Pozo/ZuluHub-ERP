@@ -3,6 +3,7 @@ import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/decla
 const ARCHIVO_DE_NOTAS = "test/integracion/compras-n4-notas-de-credito.test.ts";
 const ARCHIVO_DE_REEMPLAZO = "test/integracion/compras-reemplazo-de-factura.test.ts";
 const ARCHIVO_DE_CAMBIO_DE_COMPROBANTE = "test/integracion/compras-cambio-de-comprobante.test.ts";
+const ARCHIVO_DE_FACTURA_SOBRE_LA_COMPRA = "test/integracion/compras-factura-sobre-compra.test.ts";
 const ARCHIVO_DE_NOTAS_DE_DEBITO = "test/integracion/compras-notas-de-debito.test.ts";
 
 /** Los casos de uso de las notas del proveedor y del reemplazo de factura con su acción y cómo se repiten (parte de `DECLARACIONES`, separada para no pasar del tope de líneas por archivo). */
@@ -44,6 +45,16 @@ export const DECLARACIONES_DE_NOTAS = {
       prueba: {
         archivo: ARCHIVO_DE_CAMBIO_DE_COMPROBANTE,
         it: "I1: cambiar el comprobante dos veces con la misma clave (también a la vez) deja una sola factura nueva, un solo cargo y una sola auditoría; con otro contenido, CLAVE_REUTILIZADA",
+      },
+    },
+  },
+  cargarLaFacturaDeLaCompra: {
+    accion: "comprobantes_de_proveedor.registrar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: ARCHIVO_DE_FACTURA_SOBRE_LA_COMPRA,
+        it: "I1: cargar la factura dos veces con la misma clave (también a la vez) deja una sola factura, un solo cargo y una sola auditoría; con otro contenido, CLAVE_REUTILIZADA",
       },
     },
   },

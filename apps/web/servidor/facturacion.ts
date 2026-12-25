@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import { aRespuestaDeExcepcion } from "../../../src/composicion/a-respuesta";
-import { logoDeImpresion } from "../../../src/composicion/logo-de-impresion";
+import { logoDeImpresion, type FormatoDelLogo } from "../../../src/composicion/logo-de-impresion";
 import {
   cambiarAmbienteDePuntoDeVenta,
   clavesDeLaValidacionInicial,
@@ -16,7 +16,6 @@ import {
   reintentarComprobante,
   resincronizarSerie,
   verComprobante,
-  type DependenciasDeFacturacionWeb,
   type DetalleParaLaPantalla,
 } from "../../../src/composicion/facturacion-web";
 import { listarComprobantesDeUnCliente } from "../../../src/composicion/comprobantes-de-un-cliente-web";
@@ -30,6 +29,7 @@ import {
 import { traerDesdeArca } from "../../../src/composicion/traer-desde-arca-web";
 import {
   verModeloDeImpresion,
+  type DependenciasDeImpresion,
   type ModeloDeImpresionParaLaPantalla,
 } from "../../../src/composicion/modelo-de-impresion-web";
 import {
@@ -81,18 +81,23 @@ import {
  * Los archivos `"use server"` de `app/` solo exponen estas funciones a Next (ver `app/s/app/acciones-de-facturacion.ts`).
  */
 
-const dependencias: DependenciasDeFacturacionWeb = {
+const dependencias: DependenciasDeImpresion = {
   casosDeUso: web.casosDeUsoDeFacturacion,
   consultas: web.consultasDeFacturacion,
   respuesta: dependenciasDeSesion.respuesta,
   // El logo de la hoja impresa: el traedor seguro y la memoria de logos de la carta (una sola de cada una por instancia).
-  logoDeImpresion: (empresa, logoUrl) =>
+  logoDeImpresion: (empresa, logoUrl, formato) =>
     logoUrl === null
       ? Promise.resolve(null)
       : logoDeImpresion(
-          { traedor: web.imagenesExternas(), memoria: web.memoriaDeLogos() },
+          {
+            traedor: web.imagenesExternas(),
+            memoria: web.memoriaDeLogos(),
+            registrar: dependenciasDeSesion.respuesta.registrar,
+          },
           empresa,
           logoUrl,
+          formato,
         ),
 };
 
@@ -360,9 +365,10 @@ export type { ModeloDeImpresionParaLaPantalla };
  */
 export function verElModeloDeImpresion(
   entrada: unknown,
+  formato: FormatoDelLogo = "PANTALLA",
 ): Promise<Respuesta<ModeloDeImpresionParaLaPantalla>> {
   return conLaEmpresa(async (contexto) => {
-    const respuesta = await verModeloDeImpresion(dependencias, contexto, entrada);
+    const respuesta = await verModeloDeImpresion(dependencias, contexto, entrada, formato);
     if (
       respuesta.ok &&
       respuesta.dato.modelo.versionDeRepresentacion < VERSION_MINIMA_QUE_SE_IMPRIME

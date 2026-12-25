@@ -111,16 +111,16 @@ describe("el modelo de «Gastos»", () => {
     expect(f.fechas).toEqual(["15/10/2026"]);
     expect(f.periodo).toBe("10/2026");
     expect(f.imputaciones.map((i) => [i.sucursal, i.detalle])).toEqual([
-      ["Casa central", "50.00 % · $ 50,00"],
-      ["—", "25.00 %"],
-      ["Sin sucursal (administración central)", "25.00 %"],
+      ["Casa central", "50 % · $ 50,00"],
+      ["—", "25 %"],
+      ["Sin sucursal (administración central)", "25 %"],
     ]);
     // El historial: la original sin encabezado y cada ajuste con quién, cuándo y por qué.
     expect(
       f.historial.map((h) => [h.id, h.encabezado, h.imputaciones.map((i) => i.detalle)]),
     ).toEqual([
-      [0, "", ["100.00 %"]],
-      [1, "ana@hotel.test · 04/12/2026 · El medidor es compartido", ["50.00 %", "50.00 %"]],
+      [0, "", ["100 %"]],
+      [1, "ana@hotel.test · 04/12/2026 · El medidor es compartido", ["50 %", "50 %"]],
     ]);
     expect(f.motivoDeAnulacion).toBeNull();
     expect(

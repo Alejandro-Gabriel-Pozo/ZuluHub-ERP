@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-133",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Presupuestos: cada archivo de orden de compra o expediente admite hasta 3,5 MB.",
+  "que_cambia": "Condición del dueño: «si el archivo supera 3,5 MB, el mensaje dice el límite. Este tope es solo para presupuestos.»",
+  "donde": "Dueño 23/12/2026, hoja (vía Padre), punto 6: «A. 1 A, 2 A, 3 sí, 4 A, 5 B, 6 sí a los tres, 7 sí, 8 sí, 9 sí, 10 sí, 11 sí, 12 A, 13 A, 14 sí, 15 sí, 16 A, 17 sí, 18 A, 19 no.»"
+}

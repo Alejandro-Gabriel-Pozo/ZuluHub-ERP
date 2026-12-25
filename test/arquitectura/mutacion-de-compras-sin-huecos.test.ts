@@ -16,7 +16,8 @@ const { expandir, archivoDe } = require("../../arquitectura/planificar-mutacion.
 
 /**
  * La mutación del dominio de compras está partida en varios grupos «compras (dominio, parte N)» para que ningún job pase de ~25 min (dueño, 06/12/2026; el grupo único de la parte 2 llegó a 76 min).
- * Todos corren la MISMA suite (`src/modulos/compras`) con el mismo nivel; lo único que cambia entre ellos es qué archivos muta cada uno.
+ * Todos corren la MISMA suite (`src/modulos/compras`); cambia qué archivos muta cada uno y el NIVEL: las partes son CRITICO y el reparto del gasto (dinero centavo por centavo) es DINERO_EXACTO. Los avisos de la factura tienen grupo propio (CRITICO) para que su umbral no se
+ * promedie con el de otros archivos.
  *
  * Previene: que al repartir (o al agregar un archivo nuevo a `src/modulos/compras/dominio`) un archivo quede sin mutar o se mute dos veces. Pasar de dos grupos a seis movió 46 archivos entre grupos a mano;
  * `planificar-mutacion.test.ts` ya exige que todo archivo de `mutate` esté en exactamente un grupo, pero NO ve el inverso: un archivo nuevo de la carpeta que ningún patrón alcanza. El último grupo
@@ -25,7 +26,13 @@ const { expandir, archivoDe } = require("../../arquitectura/planificar-mutacion.
  */
 const RAIZ = join(import.meta.dirname, "../..");
 const CARPETA = "src/modulos/compras/dominio";
-const ES_GRUPO_DE_COMPRAS = /^compras \(dominio, parte \d+\)$/;
+const GRUPO_DE_DINERO = "compras (reparto del gasto)";
+const ARCHIVO_DE_DINERO = `${CARPETA}/reparto-del-gasto.ts`;
+const ES_PARTE = /^compras \(dominio, parte \d+\)$/;
+const GRUPO_DE_AVISOS = "compras (avisos de la factura)";
+const esGrupoDeCompras = (grupo: string) =>
+  ES_PARTE.test(grupo) || grupo === GRUPO_DE_DINERO || grupo === GRUPO_DE_AVISOS;
+const nivelEsperado = (grupo: string) => (grupo === GRUPO_DE_DINERO ? "DINERO_EXACTO" : "CRITICO");
 const ES_PRUEBA = /\.test\.[cm]?[jt]sx?$/;
 
 interface GrupoExpandido {
@@ -58,7 +65,7 @@ function problemasDelReparto(
 }
 
 describe("la mutación de compras (dominio): cada archivo en exactamente un grupo", () => {
-  const todos = cargarLosGrupos(RAIZ).grupos.filter((g) => ES_GRUPO_DE_COMPRAS.test(g.grupo));
+  const todos = cargarLosGrupos(RAIZ).grupos.filter((g) => esGrupoDeCompras(g.grupo));
   const grupos: GrupoExpandido[] = todos.map((g) => ({
     grupo: g.grupo,
     archivos: expandir(g.archivos, RAIZ).map(archivoDe),
@@ -77,9 +84,16 @@ describe("la mutación de compras (dominio): cada archivo en exactamente un grup
     expect(problemasDelReparto(reales, grupos)).toEqual([]);
   });
 
-  it("todos los grupos de compras corren la misma suite y el mismo nivel (partir no cambia qué prueba cada mutante)", () => {
+  it("todos los grupos de compras corren la misma suite (partir no cambia qué prueba cada mutante)", () => {
     expect(new Set(todos.map((g) => g.pruebas))).toEqual(new Set(["src/modulos/compras"]));
-    expect(new Set(todos.map((g) => g.nivel))).toEqual(new Set(["CRITICO"]));
+  });
+
+  it("cada grupo tiene SU nivel: las partes CRITICO y el reparto del gasto DINERO_EXACTO", () => {
+    for (const g of todos) expect(g.nivel, g.grupo).toBe(nivelEsperado(g.grupo));
+  });
+
+  it("el reparto del gasto lo muta el grupo de dinero, y ese grupo no muta nada más", () => {
+    expect(grupos.find((g) => g.grupo === GRUPO_DE_DINERO)?.archivos).toEqual([ARCHIVO_DE_DINERO]);
   });
 });
 

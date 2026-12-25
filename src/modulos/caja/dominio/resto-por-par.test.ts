@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { MAXIMO_DE_LINEAS_DE_UNA_DEVOLUCION } from "./devolucion";
-import { cobradoPorPar, decidirRestoPorPar } from "./resto-por-par";
+import { aplicarCambiosDeMedio, cobradoPorPar, decidirRestoPorPar } from "./resto-por-par";
 
 const imp = (monto: string) => importeDesdeTexto(ARS, monto);
 const par = (medio: string, monto: string, cuenta: string | null = null) => ({
@@ -198,5 +198,56 @@ describe("decidirRestoPorPar", () => {
       devolvible: imp("0.01"),
     });
     expect(textos(r)).toEqual({ total: "0.01", lineas: [["efec", null, "0.01"]] });
+  });
+});
+
+describe("aplicarCambiosDeMedio (DEC-VEN-120)", () => {
+  const A = "0b0b0b0b-1111-4222-8333-4444444444a1";
+  const B = "0b0b0b0b-1111-4222-8333-4444444444b2";
+  const C = "0b0b0b0b-1111-4222-8333-4444444444c3";
+  const CUENTA = "0b0b0b0b-1111-4222-8333-4444444444d4";
+  const linea = (medio: string, monto: string, cuenta: string | null = null) => ({
+    medioDePagoId: medio,
+    cuentaDeCobroId: cuenta,
+    importe: imp(monto),
+  });
+  const par = (medio: string, cuenta: string | null = null) => ({
+    medioDePagoId: medio,
+    cuentaDeCobroId: cuenta,
+  });
+  const lineas = [linea(A, "6000.01"), linea(B, "3999.99")];
+
+  it("sin cambios devuelve las mismas líneas", () => {
+    expect(aplicarCambiosDeMedio(lineas, [])).toEqual({ ok: true, valor: lineas });
+  });
+  it("cambia el par de una línea sin tocar el importe, y admite cuenta", () => {
+    expect(aplicarCambiosDeMedio(lineas, [{ de: par(B), a: par(C, CUENTA) }])).toEqual({
+      ok: true,
+      valor: [linea(A, "6000.01"), linea(C, "3999.99", CUENTA)],
+    });
+  });
+  it("dos líneas que terminan en el mismo par se suman al centavo", () => {
+    expect(aplicarCambiosDeMedio(lineas, [{ de: par(B), a: par(A) }])).toEqual({
+      ok: true,
+      valor: [linea(A, "10000.00")],
+    });
+  });
+  it.each([
+    ["un origen sin resto", [{ de: par(C), a: par(A) }]],
+    ["el mismo medio con otra cuenta como origen", [{ de: par(A, CUENTA), a: par(B) }]],
+    [
+      "un origen repetido",
+      [
+        { de: par(A), a: par(B) },
+        { de: par(A), a: par(C) },
+      ],
+    ],
+    ["un destino sin forma de id", [{ de: par(A), a: par("x") }]],
+    ["una cuenta sin forma de id", [{ de: par(A), a: par(B, "x") }]],
+  ])("rechaza %s", (_, cambios) => {
+    expect(aplicarCambiosDeMedio(lineas, cambios)).toEqual({
+      ok: false,
+      error: "CAMBIO_DE_MEDIO_INVALIDO",
+    });
   });
 });

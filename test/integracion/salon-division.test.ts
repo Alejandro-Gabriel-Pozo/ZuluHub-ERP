@@ -435,12 +435,129 @@ describe.skipIf(base === null)("salón: dividir la cuenta", () => {
       [p.cuenta],
     );
     if (d.ok) {
-      // Dividió primero: el agregado llegó a una cuenta de reserva y se rechazó; o entró antes y se repartió (DIVISION_INCOMPLETA).
+      // Dividió primero: el agregado llegó a una cuenta de reserva y se rechazó. Si entra antes, está sin enviar y la división se rechaza.
       expect(vigentesEnMadre).toBe(0);
-      expect(vigentesEnHijas).toBe(a.ok ? 3 : 2);
+      expect(a.ok).toBe(false);
+      expect(vigentesEnHijas).toBe(2);
     } else {
       expect(vigentesEnHijas).toBe(0);
       expect(vigentesEnMadre).toBe(a.ok ? 3 : 2);
+    }
+  });
+
+  it.each([
+    ["para enviar", undefined],
+    ["en espera", "DESPUES" as const],
+  ])(
+    "dividir con un plato %s se rechaza con HAY_PLATOS_SIN_ENVIAR y no escribe nada: ni división, ni cuentas, ni líneas movidas",
+    async (_, salida) => {
+      const p = await mesaConLineas([{ cantidad: "1" }]);
+      const sinEnviar = nuevoId();
+      valorDe(
+        await m.salon.agregarAlPedido(e.gerente, {
+          cuentaId: p.cuenta,
+          lineaId: sinEnviar,
+          productoId: barato,
+          opcionIds: [],
+          cantidad: "1",
+          ...(salida === undefined ? {} : { salida }),
+        }),
+      );
+      const cuentasAntes = await m.contar("select count(*) as n from cuenta_consumo", []);
+      expect(
+        await dividir(p.cuenta, 2, [
+          { lineaId: p.ids[0] as string, forma: "ENTERO", parte: 1 },
+          { lineaId: sinEnviar, forma: "ENTERO", parte: 2 },
+        ]),
+      ).toEqual({ ok: false, error: "HAY_PLATOS_SIN_ENVIAR" });
+      expect(await m.contar("select count(*) as n from cuenta_consumo", [])).toBe(cuentasAntes);
+      expect(
+        await m.contar("select count(*) as n from division_de_cuenta where cuenta_madre_id = $1", [
+          p.cuenta,
+        ]),
+      ).toBe(0);
+      expect(
+        await m.contar(
+          "select count(*) as n from linea_cuenta where estado = 'VIGENTE' and cuenta_id = $1",
+          [p.cuenta],
+        ),
+      ).toBe(2);
+    },
+  );
+
+  /** Cuántas líneas vigentes de las hijas de esta madre no salieron a cocina: tiene que ser siempre cero. */
+  const sinEnviarEnLasHijas = (madre: string) =>
+    m.contar(
+      "select count(*) as n from linea_cuenta l join parte_de_division p on p.cuenta_id = l.cuenta_id join division_de_cuenta d on d.id = p.division_id left join linea_de_comanda c on c.linea_id = l.id where d.cuenta_madre_id = $1 and l.estado = 'VIGENTE' and c.envio_id is null",
+      [madre],
+    );
+
+  it("orden 1, se agrega y después se divide: se rechaza con HAY_PLATOS_SIN_ENVIAR, también si el reparto no nombra el plato nuevo", async () => {
+    const p = await mesaConLineas([{ cantidad: "1" }, { cantidad: "1" }]);
+    valorDe(
+      await m.salon.agregarAlPedido(e.gerente, {
+        cuentaId: p.cuenta,
+        lineaId: nuevoId(),
+        productoId: barato,
+        opcionIds: [],
+        cantidad: "1",
+      }),
+    );
+    expect(
+      await dividir(p.cuenta, 2, [
+        { lineaId: p.ids[0] as string, forma: "ENTERO", parte: 1 },
+        { lineaId: p.ids[1] as string, forma: "ENTERO", parte: 2 },
+      ]),
+    ).toEqual({ ok: false, error: "HAY_PLATOS_SIN_ENVIAR" });
+  });
+
+  it("orden 2, se divide y después llega el agregado: la división queda hecha, el agregado a la cuenta original se rechaza y ninguna hija tiene platos sin enviar", async () => {
+    const p = await mesaConLineas([{ cantidad: "1" }, { cantidad: "1" }]);
+    valorDe(
+      await dividir(p.cuenta, 2, [
+        { lineaId: p.ids[0] as string, forma: "ENTERO", parte: 1 },
+        { lineaId: p.ids[1] as string, forma: "ENTERO", parte: 2 },
+      ]),
+    );
+    expect(
+      await m.salon.agregarAlPedido(e.gerente, {
+        cuentaId: p.cuenta,
+        lineaId: nuevoId(),
+        productoId: barato,
+        opcionIds: [],
+        cantidad: "1",
+      }),
+    ).toEqual({ ok: false, error: "MESA_DIVIDIDA" });
+    expect(await sinEnviarEnLasHijas(p.cuenta)).toBe(0);
+  });
+
+  it("a la vez, con el plato nuevo ya asignado en el reparto (pedido armado a mano): no se divide, y ninguna hija queda con un plato sin enviar", async () => {
+    for (let vuelta = 0; vuelta < 4; vuelta++) {
+      const p = await mesaConLineas([{ cantidad: "1" }]);
+      const nuevo = nuevoId();
+      const asignaciones = [
+        { lineaId: p.ids[0] as string, forma: "ENTERO" as const, parte: 1 },
+        { lineaId: nuevo, forma: "ENTERO" as const, parte: 2 },
+      ];
+      const agregar = () =>
+        m.salon.agregarAlPedido(e.administrador, {
+          cuentaId: p.cuenta,
+          lineaId: nuevo,
+          productoId: barato,
+          opcionIds: [],
+          cantidad: "1",
+        });
+      // En los dos órdenes de llegada.
+      const d =
+        vuelta % 2 === 0
+          ? (await Promise.all([dividir(p.cuenta, 2, asignaciones), agregar()]))[0]
+          : (await Promise.all([agregar(), dividir(p.cuenta, 2, asignaciones)]))[1];
+      expect(d.ok).toBe(false);
+      expect(
+        await m.contar("select count(*) as n from division_de_cuenta where cuenta_madre_id = $1", [
+          p.cuenta,
+        ]),
+      ).toBe(0);
     }
   });
 });

@@ -1,0 +1,7 @@
+{
+  "grupo": "presupuestos (pedido que arma la pantalla)",
+  "archivos": "apps/web/ui/plantillas/presupuestos/modelo-de-presupuestos.ts",
+  "minutos": 5,
+  "pruebas": "test/web/modelo-de-presupuestos.test.ts",
+  "nivel": "CRITICO"
+}

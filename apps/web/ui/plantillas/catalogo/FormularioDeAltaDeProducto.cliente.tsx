@@ -51,6 +51,7 @@ export function FormularioDeAltaDeProducto({
   const [controlado, setControlado] = useState(false);
 
   const seVende = alta.clase.queSeVenden.includes(clase);
+  const llevaAlicuota = alta.clase.queLlevanAlicuota.includes(clase);
   const error = resultado.error;
   const campoDelError = error?.campo;
   const textoDeError = error === null ? undefined : texto({}, error.clave);
@@ -118,7 +119,7 @@ export function FormularioDeAltaDeProducto({
             alCambiar={setUnidad}
             opciones={alta.unidad.opciones}
           />
-          {seVende ? (
+          {llevaAlicuota ? (
             <Selector
               dato="alicuota-de-iva-de-producto"
               etiqueta={alta.alicuota.etiqueta}

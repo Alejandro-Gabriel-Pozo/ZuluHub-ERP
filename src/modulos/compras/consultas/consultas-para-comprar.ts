@@ -11,6 +11,7 @@ import {
   type FacturaCotizada,
   type NivelParaComprar,
   type ProductoParaComprar,
+  type ProductosParaComprar,
 } from "../casos-de-uso/lectura-para-comprar";
 import { type Lector, type RDeConsulta } from "./comun";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
@@ -24,6 +25,7 @@ export type {
   FacturaCotizada,
   NivelParaComprar,
   ProductoParaComprar,
+  ProductosParaComprar,
 };
 
 export function armarConsultasParaComprar(
@@ -38,7 +40,7 @@ export function armarConsultasParaComprar(
     productosParaComprar(
       contexto: Parameters<Lector>[0],
       entrada: EntradaDeProductosParaComprar = {},
-    ): Promise<RDeConsulta<readonly ProductoParaComprar[]>> {
+    ): Promise<RDeConsulta<ProductosParaComprar>> {
       return leer(contexto, ["recepciones.ver"], (tx) =>
         productosParaComprarDentro(tx, contexto, entrada),
       );

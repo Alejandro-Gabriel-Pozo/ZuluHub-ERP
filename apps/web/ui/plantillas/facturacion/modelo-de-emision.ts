@@ -146,6 +146,9 @@ export type VistaDeLosRenglones = Readonly<{
     /** `null` si la empresa no discrimina IVA: no se pide la alícuota. */
     iva: string | null;
     agregar: string;
+    /** Solo en Presupuestos (P3): con estas etiquetas el renglón pide además fecha y descuento. */
+    fecha?: string;
+    descuento?: string;
   }>;
   alicuotas: readonly OpcionDeLista[];
   grupo: (numero: number) => string;

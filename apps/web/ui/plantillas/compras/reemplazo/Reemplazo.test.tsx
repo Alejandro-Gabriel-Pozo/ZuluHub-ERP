@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import { FormularioDeReemplazar, type QueSeReemplaza } from "./FormularioDeReemplazar.cliente";
 import { PantallaDeReemplazo } from "./PantallaDeReemplazo";
@@ -25,7 +28,7 @@ const GENERICO = {
   presentacion: "AVISO",
 } as const;
 const textos = textosDeReemplazo();
-const AVISO = "El costo del stock no cambia; si hace falta, usá Corregir lo recibido";
+const AVISO = "El costo del stock no cambia";
 const MOTIVO = "Reemplazada por la factura 0004-00005678";
 
 afterEach(async () => {
@@ -128,7 +131,13 @@ describe("FormularioDeReemplazar", () => {
     recepcionId: COMPRA,
     facturaVigenteVistaId: FACTURA,
     renglones: renglonesDeLaCompra([
-      { numero: 1, producto: "Harina 000", cantidadEnStock: "2000.0000", unidadDeStockId: "GRAMO" },
+      {
+        numero: 1,
+        producto: "Harina 000",
+        cantidadEnStock: "2000.0000",
+        unidadDeStockId: "GRAMO",
+        alicuotaDeLaFicha: "10.5",
+      },
     ]),
   };
 
@@ -174,6 +183,18 @@ describe("FormularioDeReemplazar", () => {
     await expect.element(page.getByLabelText("Sucursal")).not.toBeInTheDocument();
     await escribirLaFactura();
     await expect.element(boton("Reemplazar")).toBeEnabled();
+  });
+
+  it("quitar el renglón borra lo escrito: al agregarlo de nuevo, cantidad, precio e IVA no vuelven", async () => {
+    await render(formulario(servidorFalso()));
+    await escribirLaFactura();
+    await userEvent.selectOptions(page.getByLabelText("IVA: Harina 000"), "10.5");
+    await userEvent.click(boton("Quitar Harina 000"));
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "harina");
+    await userEvent.click(page.getByRole("option", { name: /Harina 000/ }));
+    await expect.element(page.getByLabelText("Cantidad facturada")).toHaveValue("");
+    await expect.element(page.getByLabelText("Precio neto")).toHaveValue("");
+    await expect.element(page.getByLabelText("IVA: Harina 000")).toHaveValue("21");
   });
 
   it("el motivo viene precargado con el número de la factura nueva, se puede editar y es obligatorio", async () => {
@@ -388,7 +409,8 @@ describe("FormularioDeReemplazar", () => {
       motivo: MOTIVO,
     });
     expect(pedido.factura).toMatchObject({
-      lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: "21" }],
+      // El IVA arranca con el de la ficha del producto, no con 21 %.
+      lineas: [{ renglon: 1, cantidadFacturada: "2000", precioNeto: "1", alicuota: "10.5" }],
     });
   });
 
@@ -405,5 +427,39 @@ describe("FormularioDeReemplazar", () => {
     await escribirLaFactura("2500");
     await expect.element(page.getByText(AVISO)).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+});
+
+describe("Reemplazar: el buscador de producto con el campo vacío", () => {
+  it("se abre al tocarlo y avisa que hay más", async () => {
+    const HAY = {
+      productoId: "3e3e3e3e-1111-4222-8333-444444444444",
+      nombre: "Azúcar",
+      unidadBase: "GRAMO",
+      clase: "MATERIA_PRIMA",
+      presentaciones: [],
+    };
+    await render(
+      <FormularioDeReemplazar
+        hoy="2026-10-11"
+        textos={textos}
+        que={{ tipo: "FACTURA", comprobanteId: FACTURA }}
+        importeOriginal="2420.00"
+        conPasosPendientes={false}
+        buscarProductos={() =>
+          Promise.resolve({ ok: true, dato: { productos: [HAY], hayMas: true } })
+        }
+        cotizarFactura={() =>
+          Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") })
+        }
+        enviar={() =>
+          Promise.resolve({ ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") })
+        }
+        esperaDeLaLecturaMs={10}
+      />,
+    );
+    await userEvent.click(page.getByRole("combobox", { name: "Agregar producto" }));
+    await expect.element(page.getByRole("option", { name: /Azúcar/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
   });
 });

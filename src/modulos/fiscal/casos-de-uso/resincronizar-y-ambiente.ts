@@ -1,3 +1,4 @@
+import { LIMITES_DE_COMPROBANTE } from "../dominio/comprobante-nuevo";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -93,7 +94,8 @@ export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion)
           tx.autorizacion.delActor(contexto),
         );
         if (!permiso.ok) return permiso;
-        if (motivo === "" || motivo.length > 200) return err("MOTIVO_INVALIDO");
+        if (motivo === "" || motivo.length > LIMITES_DE_COMPROBANTE.motivo)
+          return err("MOTIVO_INVALIDO");
         const opera = await empresaOpera(tx, empresaId);
         if (!opera.ok) return opera;
         const serie = await tx.series.obtener(

@@ -48,6 +48,16 @@ function armar(cambios: Partial<Record<string, unknown>> = {}) {
           }),
       ),
     ),
+    devolverDineroSinNotaDeCredito: vi.fn(() =>
+      Promise.resolve(
+        ok({
+          devolucionId: DEVOLUCION,
+          actos: [],
+          quedaPorDevolver: pesos("3000.00"),
+          yaExistia: false,
+        }),
+      ),
+    ),
     anularDevolucion: vi.fn(() =>
       Promise.resolve(
         cambios["anular"] ??
@@ -308,6 +318,21 @@ describe("devolver lo cobrado", () => {
       lineas: [{ medioDePagoId: MEDIO, cuentaDeCobroId: CUENTA, importe: pesos("7000.00") }],
       motivo: "Error de cobro",
     });
+  });
+
+  it("C2: solo con la marca en `true` va por el caso de uso de la excepción (el que exige su permiso); sin marca o en `false`, por el común", async () => {
+    const { d, f } = armar();
+    await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido());
+    await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido({ sinNotaDeCredito: false }));
+    expect(f.devolverDineroSinNotaDeCredito).not.toHaveBeenCalled();
+    expect(f.devolverDinero).toHaveBeenCalledTimes(2);
+    await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido({ sinNotaDeCredito: true }));
+    expect(f.devolverDinero).toHaveBeenCalledTimes(2);
+    expect(f.devolverDineroSinNotaDeCredito).toHaveBeenCalledTimes(1);
+    expect(f.devolverDineroSinNotaDeCredito).toHaveBeenCalledWith(
+      CONTEXTO,
+      expect.objectContaining({ claveDeIdempotencia: CLAVE, cajaId: CAJA }),
+    );
   });
 
   it("la caja, la sucursal y la moneda del pedido no se leen: un campo que no declara rechaza el pedido entero", async () => {

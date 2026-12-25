@@ -1,13 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import {
-  errorDeCodigo,
-  type ErrorPublico,
-  type Respuesta,
-} from "../../../../../src/capacidades/experiencia/respuesta";
-import { Boton } from "../../componentes/Boton.cliente";
+import { useEffect, useRef, useState } from "react";
+import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Insignia } from "../../componentes/Insignia";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
@@ -26,12 +21,12 @@ import { ComensalesDeLaCuenta } from "./ComensalesDeLaCuenta.cliente";
 import { HojaDeCambiarDeMesa } from "./HojaDeCambiarDeMesa.cliente";
 import { ImpresionDelDocumento } from "./ImpresionDelDocumento.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
-import { PlatoDeLaMesa } from "./PlatoDeLaMesa.cliente";
+import { GruposDeLaCuenta } from "./GruposDeLaCuenta.cliente";
+import { ElegirCuentaDeLaDivision } from "./ElegirCuentaDeLaDivision.cliente";
 import { UnirODividirLaMesa } from "./UnirODividirLaMesa.cliente";
 import { CuentasDeLaMesaDividida } from "./CuentasDeLaMesaDividida.cliente";
 import type { TextosDeDividir } from "./textos-de-dividir";
 import {
-  tituloDelEnvio,
   type MesaArmada,
   type MesaParaUnir,
   type MesaLibre,
@@ -41,8 +36,11 @@ import {
 import { rutaDeCobrarLaCuenta, rutaDeCobrarLaMesa, rutaDeLaCuentaDeMesa } from "./rutas-del-salon";
 import type { AccionesDelServidorDeLaMesa } from "./acciones-de-la-mesa";
 import { useAgregarAlPedido } from "./useAgregarAlPedido.cliente";
+import { VolverAlSalon } from "./VolverAlSalon.cliente";
 import { useAgregarPromocion, type PromocionesDeLaMesa } from "./useAgregarPromocion.cliente";
 import { useCocinaDeLaMesa } from "./useCocinaDeLaMesa.cliente";
+import { useCerrarSinConsumo } from "./useCerrarSinConsumo.cliente";
+import { useUnaAccionALaVez } from "./useUnaAccionALaVez.cliente";
 import type { CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 
 export type PropsDePantallaDeLaMesa = Readonly<{
@@ -65,6 +63,7 @@ export type PropsDePantallaDeLaMesa = Readonly<{
     cobrar: boolean;
     unir: boolean;
     dividir: boolean;
+    cerrarSinConsumo: boolean;
   }>;
   /** Las mesas a las que se puede unir esta (`mesasParaUnir`); `null` si no se pudieron leer: no se ofrece unir. */
   mesasParaUnir: readonly MesaParaUnir[] | null;
@@ -81,9 +80,6 @@ export type PropsDePantallaDeLaMesa = Readonly<{
     promociones?: PromocionesDeLaMesa;
   }> | null;
 }>;
-
-/** El error que se muestra: el de la respuesta o, si el pedido ni llegó a una respuesta, el genérico de «no permitido». */
-const ERROR_SIN_RESPUESTA: ErrorPublico = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
 
 /**
  * La ficha de la mesa (SAL-B, S2; maqueta `salon.html` y `salida.html`): mesa libre → «Tomar pedido»; mesa con una cuenta → los platos agrupados por su estado de comanda, el total, agregar productos (la hoja de la
@@ -107,52 +103,105 @@ export function PantallaDeLaMesa({
   catalogo,
 }: PropsDePantallaDeLaMesa) {
   const router = useRouter();
-  const [ocupado, setOcupado] = useState(false);
-  const [error, setError] = useState<ErrorPublico | null>(null);
+  const { ocupado, error, setError, ejecutar } = useUnaAccionALaVez();
+  const elError = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error?.codigo === "SALON_CUENTA_CAMBIO") elError.current?.focus();
+  }, [error]);
   const [cambiando, setCambiando] = useState(false);
   const [anulando, setAnulando] = useState<PlatoArmado | null>(null);
-  // El pedido en vuelo: una sola cosa a la vez, también contra dos toques en el mismo instante (el estado se repinta tarde; la referencia no).
-  const enVuelo = useRef(false);
-
-  const ejecutar = async <R,>(
-    accion: (pedido: unknown) => Promise<Respuesta<R>>,
-    pedido: unknown,
-    alTerminar: (dato: R) => void,
-  ) => {
-    if (enVuelo.current) return;
-    enVuelo.current = true;
-    setOcupado(true);
-    setError(null);
-    try {
-      const respuesta = await accion(pedido);
-      if (respuesta.ok) {
-        alTerminar(respuesta.dato);
-      } else {
-        setError(respuesta.error);
-      }
-    } catch {
-      setError(ERROR_SIN_RESPUESTA);
-    } finally {
-      enVuelo.current = false;
-      setOcupado(false);
-    }
-  };
   const recargar = () => {
     router.refresh();
   };
-  const cocina = useCocinaDeLaMesa(mesa.cuentaId, acciones, ejecutar, recargar);
+  // En una mesa dividida se opera sobre la cuenta elegida (DEC-SAL-016): con una sola sin cobrar es esa; con más, ninguna hasta que se toca.
+  const [elegida, setElegida] = useState<string | null>(null);
+  const sinCobrar = mesa.cuentasHijas.filter((c) => !c.cobrada);
+  const sePuedeOperar = catalogo !== null || puede.enviar;
+  const hija =
+    !sePuedeOperar || sinCobrar.length === 0
+      ? null
+      : (sinCobrar.find((c) => c.cuentaId === elegida) ??
+        (sinCobrar.length === 1 ? sinCobrar[0] : null) ??
+        null);
+  const cuentaActiva = mesa.cuentaId ?? hija?.cuentaId ?? null;
+  const cocina = useCocinaDeLaMesa(cuentaActiva, acciones, ejecutar, recargar);
 
-  const agregar = useAgregarAlPedido(mesa.cuentaId, acciones.agregar, ejecutar, recargar);
-  const promociones = useAgregarPromocion(mesa.cuentaId, catalogo?.promociones, ejecutar, recargar);
+  const agregar = useAgregarAlPedido(cuentaActiva, acciones.agregar, ejecutar, recargar);
+  const promociones = useAgregarPromocion(cuentaActiva, catalogo?.promociones, ejecutar, recargar);
+  const enlaceDeImpresoras =
+    rutaDeImpresoras === null ? null : <a href={rutaDeImpresoras}>{textos.configurarImpresoras}</a>;
+  const sinConsumo = useCerrarSinConsumo({
+    accion: puede.cerrarSinConsumo ? acciones.cerrarSinConsumo : null,
+    textos,
+    ocupado,
+    error,
+    olvidarElError: () => {
+      setError(null);
+    },
+    ejecutar,
+    recargar,
+    impresion: {
+      textos: textosDeImprimir,
+      acciones,
+      deshabilitado: !puede.imprimir,
+      configurarImpresoras: enlaceDeImpresoras,
+    },
+  });
+  const delPedido = {
+    textos,
+    ocupado,
+    puedeEnviar: puede.enviar,
+    acciones,
+    cocina,
+    ejecutar,
+    recargar,
+  };
+  const papel =
+    cocina.documento === null ? null : (
+      <ImpresionDelDocumento
+        key={cocina.documento.clave}
+        documento={cocina.documento}
+        textos={textosDeImprimir}
+        textoDeLaCopia={textos.reimprimir}
+        acciones={acciones}
+        deshabilitado={!puede.imprimir}
+        configurarImpresoras={enlaceDeImpresoras}
+      />
+    );
+  const agregarProductos =
+    catalogo === null || cuentaActiva === null ? null : (
+      <>
+        <h3 className={estilos["subtitulo"]}>
+          {hija === null ? textos.agregar : `${textos.agregar} · ${hija.titulo}`}
+        </h3>
+        <CatalogoDeLaMesa
+          key={cuentaActiva}
+          secciones={catalogo.secciones}
+          productos={catalogo.productos}
+          textos={catalogo.textos}
+          cotizar={catalogo.cotizar}
+          ocupado={ocupado}
+          alAgregar={agregar}
+          promociones={promociones}
+          rotuloDeNota={textos.notaParaLaCocina}
+        />
+      </>
+    );
 
   return (
     <div className={estilos["raiz"]}>
+      <VolverAlSalon />
       {mesa.unida === null ? null : (
         <div className={estilos["cabecera"]}>
           <Insignia tono="info">{mesa.unida}</Insignia>
         </div>
       )}
-      {error === null ? null : <ErrorDeRespuesta error={error} />}
+      {error === null ? null : (
+        <div ref={elError} tabIndex={-1}>
+          <ErrorDeRespuesta error={error} />
+        </div>
+      )}
+      {sinConsumo.hoja}
 
       {mesa.modo === "LIBRE" ? (
         <AbrirLaMesa
@@ -175,11 +224,49 @@ export function PantallaDeLaMesa({
           cuentas={mesa.cuentasHijas}
           textos={textosDeDividir}
           puedeCobrar={puede.cobrar}
+          enviarAntesDeCobrar={textos.enviarAntesDeCobrar}
+          pedirAntesDeCobrar={textos.pedirAntesDeCobrar}
+          elegida={hija?.cuentaId ?? null}
           ocupado={ocupado}
           alCobrar={(c) => {
             router.push(rutaDeCobrarLaCuenta(mesaId, c.cuentaId));
           }}
         />
+      ) : null}
+
+      {sePuedeOperar && sinCobrar.length > 0 ? (
+        <>
+          {/* Sin cuenta elegida todavía no hay catálogo: el título dice para qué son los botones. */}
+          {hija === null && catalogo !== null ? (
+            <h3 className={estilos["subtitulo"]}>{textos.agregar}</h3>
+          ) : null}
+          <ElegirCuentaDeLaDivision
+            cuentas={sinCobrar}
+            elegida={hija?.cuentaId ?? null}
+            ocupado={ocupado}
+            alElegir={(cuentaId) => {
+              setError(null);
+              setElegida(cuentaId);
+            }}
+          />
+          {papel}
+          {hija === null ? null : (
+            <GruposDeLaCuenta
+              key={hija.cuentaId}
+              {...delPedido}
+              cuentaId={hija.cuentaId}
+              grupos={hija.grupos}
+              alAnular={setAnulando}
+            />
+          )}
+          {hija === null
+            ? null
+            : sinConsumo.boton(
+                hija.cuentaId,
+                hija.grupos.flatMap((g) => g.platos),
+              )}
+          {agregarProductos}
+        </>
       ) : null}
 
       {mesa.modo === "CON_CUENTA" ? (
@@ -204,91 +291,17 @@ export function PantallaDeLaMesa({
             }}
           />
           {mesa.sinPlatos ? <p>{textos.sinPedido}</p> : null}
-          {cocina.documento === null ? null : (
-            <ImpresionDelDocumento
-              key={cocina.documento.clave}
-              documento={cocina.documento}
-              textos={textosDeImprimir}
-              textoDeLaCopia={textos.reimprimir}
-              acciones={acciones}
-              deshabilitado={!puede.imprimir}
-              configurarImpresoras={
-                rutaDeImpresoras === null ? null : (
-                  <a href={rutaDeImpresoras}>{textos.configurarImpresoras}</a>
-                )
-              }
+          {papel}
+          {cuentaActiva === null ? null : (
+            <GruposDeLaCuenta
+              {...delPedido}
+              cuentaId={cuentaActiva}
+              grupos={mesa.grupos}
+              alAnular={setAnulando}
             />
           )}
-          {mesa.grupos.map((g) => (
-            <section key={g.comanda} className={estilos["grupo"]}>
-              <h3 className={estilos["subtitulo"]}>{g.titulo}</h3>
-              <ul className={estilos["platos"]}>
-                {g.platos.map((p) => (
-                  <PlatoDeLaMesa
-                    key={p.id}
-                    plato={p}
-                    textos={textos}
-                    ocupado={ocupado}
-                    conCocina={puede.enviar}
-                    alCambiarSalida={(salida) => {
-                      if (mesa.cuentaId === null) return;
-                      void ejecutar(
-                        acciones.cambiarSalida,
-                        { cuentaId: mesa.cuentaId, lineaId: p.id, salida },
-                        recargar,
-                      );
-                    }}
-                    alCambiarNota={(nota) => {
-                      if (mesa.cuentaId === null) return;
-                      void ejecutar(
-                        acciones.cambiarNota,
-                        { cuentaId: mesa.cuentaId, lineaId: p.id, nota },
-                        recargar,
-                      );
-                    }}
-                    alQuitar={() => {
-                      if (mesa.cuentaId === null) return;
-                      void ejecutar(
-                        acciones.quitar,
-                        { cuentaId: mesa.cuentaId, lineaId: p.id },
-                        recargar,
-                      );
-                    }}
-                    alPedirQueSalga={() => {
-                      cocina.pedirQueSalga([p.id], tituloDelEnvio);
-                    }}
-                    alAnular={() => {
-                      setAnulando(p);
-                    }}
-                  />
-                ))}
-              </ul>
-              {puede.enviar && g.comanda === "PARA_ENVIAR" ? (
-                <Boton
-                  deshabilitado={ocupado}
-                  enviando={ocupado}
-                  alTocar={() => {
-                    cocina.enviar(tituloDelEnvio);
-                  }}
-                >
-                  {textos.enviarACocina}
-                </Boton>
-              ) : null}
-              {puede.enviar && g.comanda === "ESPERA" ? (
-                <Boton
-                  variante="secundaria"
-                  deshabilitado={ocupado}
-                  alTocar={() => {
-                    cocina.pedirQueSalga("TODAS", tituloDelEnvio);
-                  }}
-                >
-                  {textos.pedirQueSalgaTodo}
-                </Boton>
-              ) : null}
-            </section>
-          ))}
           {mesa.total === null ? null : (
-            <p className={estilos["total"]}>
+            <p className={estilos["total"]} data-total-de-la-cuenta>
               <span>{textos.total}</span>
               <strong>{mesa.total}</strong>
             </p>
@@ -310,6 +323,8 @@ export function PantallaDeLaMesa({
             cobrarApagado={
               mesa.hayParaEnviar || mesa.hayEnEspera || mesa.sinPlatos || mesa.totalACobrar === null
             }
+            faltaEnviar={mesa.hayParaEnviar}
+            faltaPedir={mesa.hayEnEspera}
             alCobrar={() => {
               router.push(rutaDeCobrarLaMesa(mesaId));
             }}
@@ -339,21 +354,11 @@ export function PantallaDeLaMesa({
             }}
             alDividida={recargar}
           />
-          {catalogo === null ? null : (
-            <>
-              <h3 className={estilos["subtitulo"]}>{textos.agregar}</h3>
-              <CatalogoDeLaMesa
-                secciones={catalogo.secciones}
-                productos={catalogo.productos}
-                textos={catalogo.textos}
-                cotizar={catalogo.cotizar}
-                ocupado={ocupado}
-                alAgregar={agregar}
-                promociones={promociones}
-                rotuloDeNota={textos.notaParaLaCocina}
-              />
-            </>
+          {sinConsumo.boton(
+            mesa.cuentaId,
+            mesa.grupos.flatMap((g) => g.platos),
           )}
+          {agregarProductos}
         </>
       ) : null}
 

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-085",
+  "fecha": "2026-12-23",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "En el reporte de cortesías el nombre de la persona se ve solo con usuarios.ver; sin él la fila dice «No disponible».",
+  "que_cambia": "No amplía permisos. La variante «ver los nombres con estadias.dar_cortesia» queda para el dueño.",
+  "donde": "Dueño 23/12/2026 delegó en Padre («no se que recomendas»); Padre decidió la recomendada: nombres solo con usuarios.ver. src/composicion/cortesias-web.ts"
+}

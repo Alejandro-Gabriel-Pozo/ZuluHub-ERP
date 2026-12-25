@@ -11,6 +11,7 @@ import {
   prepararComando,
   traducir,
 } from "./comun";
+import { dejarConstanciaDeLinea } from "./constancia-de-linea";
 import type { DependenciasDeComandas, TxDeComandas } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 import type { ErrorDeComandas } from "./errores";
@@ -67,6 +68,8 @@ async function cambiar(
   if (!decision.ok) return err(decision.error);
   if (fila !== null && fila.nota === nota) return ok({ nota, yaEstaba: true });
   if (!(await tx.envios.cambiarNota(empresaId, linea.id, nota))) return err("LINEA_YA_ENVIADA");
+  const cambio = { cuentaId: cuenta.id, lineaId: linea.id, persona: persona.valor };
+  await dejarConstanciaDeLinea(tx, contexto, { ...cambio, que: "NOTA" });
   return ok({ nota, yaEstaba: false });
 }
 

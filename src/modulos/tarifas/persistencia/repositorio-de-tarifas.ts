@@ -3,8 +3,10 @@ import type { PasoDeRedondeo } from "../../../primitivas/dinero/variacion-de-tar
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { UnidadDeCobro } from "../dominio/tarifas";
 import type { TarifasDb } from "./esquema";
+import { crearRepositorioDeConceptos } from "./repositorio-de-conceptos";
 import { crearRepositorioDeFeriados } from "./repositorio-de-feriados";
 import { crearRepositorioDePrecios } from "./repositorio-de-precios";
+import { crearRepositorioDeVinculos } from "./repositorio-de-vinculos";
 import {
   ES_UUID,
   type EstadoDeTarifa,
@@ -14,6 +16,7 @@ import {
 } from "./tipos-de-tarifas";
 
 export type {
+  Concepto,
   EstadoDeTarifa,
   Feriado,
   Periodo,
@@ -31,6 +34,7 @@ const COLUMNAS_DE_TARIFA = [
   sql<string>`trim_scale(redondeo)::text`.as("redondeo"),
   "estado",
   "version",
+  "compartida_id",
 ] as const;
 type FilaDeTarifa = {
   id: string;
@@ -40,6 +44,7 @@ type FilaDeTarifa = {
   redondeo: string;
   estado: string;
   version: number;
+  compartida_id: string | null;
 };
 const aTarifa = (f: FilaDeTarifa): Tarifa => ({
   id: f.id,
@@ -50,6 +55,7 @@ const aTarifa = (f: FilaDeTarifa): Tarifa => ({
   redondeo: f.redondeo as PasoDeRedondeo,
   estado: f.estado as EstadoDeTarifa,
   version: f.version,
+  compartidaId: f.compartida_id,
 });
 
 const COLUMNAS_DE_PERIODO = [
@@ -84,8 +90,10 @@ export function crearRepositorioDeTarifas(db: Kysely<TarifasDb>): RepositorioDeT
       .where("empresa_id", "=", empresa);
 
   return {
+    ...crearRepositorioDeConceptos(db),
     ...crearRepositorioDePrecios(db),
     ...crearRepositorioDeFeriados(db),
+    ...crearRepositorioDeVinculos(db),
     async insertarTarifa(empresa, alta) {
       const fila = await db
         .insertInto("tarifa")
@@ -111,8 +119,17 @@ export function crearRepositorioDeTarifas(db: Kysely<TarifasDb>): RepositorioDeT
     },
     async bloquearTarifa(empresa, id) {
       if (!ES_UUID.test(id)) return null;
-      const fila = await tarifas(empresa).where("id", "=", id).forUpdate().executeTakeFirst();
-      return fila === undefined ? null : aTarifa(fila);
+      try {
+        const fila = await tarifas(empresa)
+          .where("id", "=", id)
+          .forNoKeyUpdate()
+          .executeTakeFirst();
+        return fila === undefined ? null : aTarifa(fila);
+      } catch (error) {
+        // Solo la espera agotada DE ESTA tarifa (55P03): quien la tiene es otro guardado de ella. Todo lo demás se propaga.
+        if ((error as { code?: unknown }).code === "55P03") return "EN_GUARDADO";
+        throw error;
+      }
     },
     async cambiarTarifa(empresa, id, versionEsperada, cambio) {
       const fila = await db

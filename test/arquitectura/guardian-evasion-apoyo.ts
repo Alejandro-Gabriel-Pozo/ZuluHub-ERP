@@ -17,7 +17,7 @@ import {
 import { createRequire } from "node:module";
 import { cpus, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { BASE, EXCLUSIONES_BASE, RAIZ_ORIGINAL } from "./guardian-apoyo";
+import { BASE, EXCLUSIONES_BASE, RAIZ_ORIGINAL, REGISTRO_VACIO } from "./guardian-apoyo";
 
 /**
  * Apoyo de la batería de evasión (`guardian-evasion.test.ts`, contratos-arquitectonicos.md §11): arma, para
@@ -638,6 +638,8 @@ function construirPlantilla(nombre: string, destino: string, ahora: Date): void 
     `${JSON.stringify(exclusiones, null, 2)}\n`,
   );
   ESCRIBIR(join(destino, ARCHIVO_DEL_CATALOGO), "[]\n");
+  // Ninguna plantilla hereda el registro real: sus fuentes de verdad no existen en el repositorio sintético.
+  ESCRIBIR(join(destino, "arquitectura/contratos/contratos.cjs"), REGISTRO_VACIO);
   if (nombre !== "sano") {
     const clases = ["frontend", "backend", "scripts", "migraciones"];
     ESCRIBIR(

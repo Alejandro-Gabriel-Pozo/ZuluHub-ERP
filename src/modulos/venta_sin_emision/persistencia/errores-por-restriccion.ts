@@ -143,8 +143,16 @@ export const ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION: Readonly<Record<strin
   vcvc_cobro_vigente_uk: "COBRO_YA_VINCULADO",
   // Los lanzan los disparadores del vínculo y del comprobante.
   vcvc_comprobante_no_vigente: "COMPROBANTE_NO_VIGENTE",
+  vcvc_comprobante_en_cuenta: "COMPROBANTE_EN_CUENTA_CORRIENTE",
+  comprobante_anulado_con_cargo_vivo: "NO_TRADUCIDA",
+  // 0242: los tickets incluidos en una factura cargada.
+  ticket_de_comprobante_vigente_uk: "TICKET_NO_DISPONIBLE",
+  ticket_de_comprobante_disponible: "TICKET_NO_DISPONIBLE",
   vcvc_otra_sucursal: "COBRO_DE_OTRA_SUCURSAL",
   vcvc_cobro_anulado: "COBRO_ANULADO",
+  vcvc_cobro_de_cuenta_corriente: "COBRO_DE_CUENTA_CORRIENTE",
+  vcvc_cobro_devuelto: "COBRO_DEVUELTO",
+  vcvc_importe_excede_el_total: "COBRO_EXCEDE_EL_TOTAL",
   vcvc_importe_excede_el_cobro: "COBRO_EXCEDIDO",
   vcvc_desvinculado_por: "NO_TRADUCIDA",
   vcvc_desvinculado_inmutable: "NO_TRADUCIDA",

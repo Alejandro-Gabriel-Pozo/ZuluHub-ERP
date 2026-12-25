@@ -55,6 +55,28 @@ export default defineConfig(
   // el plugin actualice esa cadena.
   { ...reactHooks.configs.flat.recommended, files: ["apps/**/*.{ts,tsx}"] },
   { ...jsxA11y.configs.recommended, files: ["apps/**/*.{ts,tsx}"] },
+  // Una zona que se desliza (una tabla ancha en el celular) tiene que recibir el foco para moverla con el teclado (axe, scrollable-region-focusable): `region` se suma al `tabpanel` de fábrica.
+  {
+    files: ["apps/**/*.{ts,tsx}"],
+    rules: {
+      "jsx-a11y-x/no-noninteractive-tabindex": [
+        "error",
+        { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true },
+      ],
+    },
+  },
+  // Lista CERRADA de archivos (sin carpetas ni comodines): una tabla que en el celular se dibuja con `display: grid` necesita sus roles escritos para que el lector de pantalla la siga leyendo como tabla. Solo se admiten
+  // los roles que el elemento ya tiene; cualquier otro rol sigue fallando.
+  {
+    files: ["apps/web/ui/plantillas/promociones/PantallaDeListaDePromociones.tsx"],
+    rules: {
+      "jsx-a11y-x/no-redundant-roles": ["error", { thead: ["rowgroup"], tbody: ["rowgroup"] }],
+      "jsx-a11y-x/no-interactive-element-to-noninteractive-role": [
+        "error",
+        { tr: ["none", "presentation", "row"], th: ["columnheader", "rowheader"], td: ["cell"] },
+      ],
+    },
+  },
   ...bloquesDeWeb,
   { ignores: ["**/.next"] },
 );

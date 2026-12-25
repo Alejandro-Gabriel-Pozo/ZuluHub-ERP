@@ -87,7 +87,7 @@ describe.skipIf(base === null)(
 
     it("«Cargar certificado» lleva a la carga del certificado", async () => {
       await pagina.getByRole("button", { name: "Cargar certificado" }).click();
-      await pagina.waitForURL(/\/configuracion-fiscal\/certificado-de-arca$/);
+      await pagina.waitForURL(`${mundo.url}/configuracion-fiscal/certificado-de-arca`);
       expect(vigilante.tomar()).toEqual([]);
     });
   },

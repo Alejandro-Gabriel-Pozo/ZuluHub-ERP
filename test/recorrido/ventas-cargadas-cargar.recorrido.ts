@@ -259,4 +259,50 @@ describe.skipIf(base === null)("recorrido de «Cargar comprobante»", () => {
     expect(await pagina.getByRole("link", { name: "Corregir" }).count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("con «Pendiente de cobro» se elige el cliente con cuenta habilitada y queda registrado en la factura", async () => {
+    const c = dueno();
+    const { persona_id: persona } = (
+      await c.query<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0] as { persona_id: string };
+    const { id: clienteId } = (
+      await c.query<{ id: string }>(
+        `insert into parte (empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)
+         values ($1, gen_random_uuid(), 'JURIDICA', 'Organismo Inventado', 'CUIT', $2, $3) returning id`,
+        [mundo.empresa, cuitUnico(), persona],
+      )
+    ).rows[0] as { id: string };
+    await c.query("insert into parte_rol (empresa_id, parte_id, rol) values ($1, $2, 'CUSTOMER')", [
+      mundo.empresa,
+      clienteId,
+    ]);
+    await c.query(
+      `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, estado, clave_idempotencia, huella, habilitada_por)
+       values ($1, $2, 30, '100000.00', 'HABILITADA', gen_random_uuid()::text, $3, $4)`,
+      [mundo.empresa, clienteId, "a".repeat(64), persona],
+    );
+    await ir("/ventas-cargadas/cargar");
+    await pagina.getByLabel("Número", { exact: true }).fill("500");
+    await pagina.getByLabel("Importe", { exact: true }).fill("100000");
+    await pagina.getByLabel("Medio de pago").selectOption("PENDIENTE");
+    await pagina.getByLabel("Cliente", { exact: true }).fill("Inventado");
+    const opcion = pagina.getByRole("radio", { name: /Organismo Inventado/ });
+    await opcion.waitFor();
+    await opcion.check();
+    await pagina.getByLabel("Número de documento").fill(CUIT_DEL_RECEPTOR);
+    await pagina.getByText("Total: 121000.00").waitFor();
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.getByText("Comprobante guardado").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from comprobante_de_venta_cargado where empresa_id = $1 and numero = 500 and cliente_id = $2",
+        [mundo.empresa, clienteId],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

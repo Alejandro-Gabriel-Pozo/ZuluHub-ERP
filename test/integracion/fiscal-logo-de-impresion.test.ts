@@ -3,12 +3,11 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { REGLAS_CON_FACTURACION } from "./fiscal-numeracion-apoyo";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
+import { clavesDeLaValidacionInicial, emitirFactura } from "../../src/composicion/facturacion-web";
 import {
-  clavesDeLaValidacionInicial,
-  emitirFactura,
-  type DependenciasDeFacturacionWeb,
-} from "../../src/composicion/facturacion-web";
-import { verModeloDeImpresion } from "../../src/composicion/modelo-de-impresion-web";
+  verModeloDeImpresion,
+  type DependenciasDeImpresion,
+} from "../../src/composicion/modelo-de-impresion-web";
 import { armarTrabajos } from "../../src/composicion/trabajos";
 import { armarWeb } from "../../src/composicion/web";
 import { type ProveedorDeEmision } from "../../src/modulos/fiscal/publico";
@@ -68,8 +67,9 @@ describe.skipIf(base === null)("el logo de la hoja impresa, con la composición 
   let dueno: pg.Client;
   let conexiones: Conexiones;
   let trabajos: ReturnType<typeof armarTrabajos>;
-  let d: DependenciasDeFacturacionWeb;
+  let d: DependenciasDeImpresion;
   const viajes: string[] = [];
+  const formatos: string[] = [];
   const arca = { HOMOLOGACION: new EmisionFalsa(), PRODUCCION: new EmisionFalsa() };
   const emision: ProveedorDeEmision = { para: (_empresa, _emisor, ambiente) => arca[ambiente] };
 
@@ -91,9 +91,10 @@ describe.skipIf(base === null)("el logo de la hoja impresa, con la composición 
       consultas: web.consultasDeFacturacion,
       respuesta: { registrar: () => undefined },
       // El traedor es un falso: cuenta cada dirección que se pide y devuelve un logo fijo.
-      logoDeImpresion: (_empresa, logoUrl) => {
+      logoDeImpresion: (_empresa, logoUrl, formato) => {
         if (logoUrl === null) return Promise.resolve(null);
         viajes.push(logoUrl);
+        formatos.push(formato);
         return Promise.resolve(DATA);
       },
     };
@@ -166,6 +167,18 @@ describe.skipIf(base === null)("el logo de la hoja impresa, con la composición 
       "select count(*)::text as n from carta_publica where logo_cuenta is not null",
     );
     expect(Number(escrituras.rows[0]?.n)).toBeGreaterThanOrEqual(1);
+  });
+
+  it("la descarga del PDF pide el logo en el formato del PDF, y la hoja en pantalla en el suyo (un solo formato por pedido)", async () => {
+    const e = await empresaConFacturacion();
+    await conLogoEnLaCarta(e, e.sucursal);
+    const id = await emitir(e);
+    const antes = formatos.length;
+    const pdf = await verModeloDeImpresion(d, e.como(new Date()), { comprobanteId: id }, "PDF");
+    const pantalla = await imprimir(e, id);
+    expect(pdf.ok && pdf.dato.logo).toBe(DATA);
+    expect(pantalla.ok && pantalla.dato.logo).toBe(DATA);
+    expect(formatos.slice(antes)).toEqual(["PDF", "PANTALLA"]);
   });
 
   it("sin carta en esa sucursal: sin logo y no se sale a buscar nada", async () => {

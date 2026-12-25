@@ -13,9 +13,98 @@ const FORMULARIO_DE_CAJA = "apps/web/ui/plantillas/caja/FormularioDeCaja.cliente
 const FORMULARIO_DE_APERTURA = "apps/web/ui/plantillas/caja/FormularioDeApertura.cliente.tsx";
 const FORMULARIO_DE_SALIDA = "apps/web/ui/plantillas/caja/FormularioDeSalidaDeDinero.cliente.tsx";
 const HOJA_DE_ANULAR_LA_SALIDA = "apps/web/ui/plantillas/caja/HojaDeAnularLaSalida.cliente.tsx";
+const FORMULARIO_DE_INGRESO = "apps/web/ui/plantillas/caja/FormularioDeIngresoDeDinero.cliente.tsx";
+const HOJA_DE_DEVOLVER_EL_INGRESO =
+  "apps/web/ui/plantillas/caja/HojaDeDevolverElIngreso.cliente.tsx";
+const HOJA_DE_ANULAR_EL_INGRESO = "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx";
 const FORMULARIO_DE_CIERRE = "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx";
 
 export const CAMINOS_DE_CAJA = {
+  // Caja fuerte (E1b-1): la sucursal la fija el servidor; los rechazos son el aviso genérico o el del saldo, que no apuntan a un campo.
+  "contar-caja-fuerte": {
+    funcion: "Contar la caja fuerte",
+    pantallas: ["apps/web/ui/plantillas/caja/FormularioDeConteo.cliente.tsx"],
+    pasos: [
+      {
+        id: "conteo",
+        campos: {
+          contado: "importe-contado-de-caja-fuerte",
+          motivo: "motivo-de-conteo-de-caja-fuerte",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "caja_fuerte.administrar",
+      requiere: ["importe-contado-de-caja-fuerte"],
+      admite: ["motivo-de-conteo-de-caja-fuerte"],
+    },
+    camposDeError: [],
+  },
+  "anular-traspaso-de-caja-fuerte": {
+    funcion: "Anular un traspaso con la caja fuerte",
+    pantallas: ["apps/web/ui/plantillas/caja/HistorialDeCajaFuerte.cliente.tsx"],
+    pasos: [{ id: "motivo", campos: { motivo: "motivo-de-anulacion-de-traspaso-de-caja-fuerte" } }],
+    deriva: [],
+    accion: {
+      clave: "caja_fuerte.traspasar",
+      requiere: ["motivo-de-anulacion-de-traspaso-de-caja-fuerte"],
+      admite: [],
+    },
+    camposDeError: [],
+  },
+  "agregar-caja-fuerte": {
+    funcion: "Agregar una caja fuerte a la sucursal elegida",
+    pantallas: ["apps/web/ui/plantillas/caja/AltaDeCajaFuerte.cliente.tsx"],
+    pasos: [{ id: "nombre-de-la-caja-fuerte", campos: { nombre: "nombre-de-caja-fuerte" } }],
+    deriva: [],
+    accion: { clave: "caja_fuerte.administrar", requiere: ["nombre-de-caja-fuerte"], admite: [] },
+    camposDeError: [],
+  },
+  "saldo-inicial-de-caja-fuerte": {
+    funcion: "Poner el saldo inicial de una caja fuerte",
+    pantallas: ["apps/web/ui/plantillas/caja/FormularioDeSaldoInicial.cliente.tsx"],
+    pasos: [
+      {
+        id: "saldo-inicial",
+        campos: {
+          importe: "importe-de-saldo-inicial-de-caja-fuerte",
+          motivo: "motivo-de-saldo-inicial-de-caja-fuerte",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "caja_fuerte.administrar",
+      requiere: [
+        "importe-de-saldo-inicial-de-caja-fuerte",
+        "motivo-de-saldo-inicial-de-caja-fuerte",
+      ],
+      admite: [],
+    },
+    camposDeError: [],
+  },
+  "traspasar-con-la-caja-fuerte": {
+    funcion: "Guardar en la caja fuerte o sacar de ella",
+    pantallas: ["apps/web/ui/plantillas/caja/FormularioDeTraspaso.cliente.tsx"],
+    pasos: [
+      {
+        id: "traspaso",
+        campos: {
+          caja: "caja-del-traspaso-de-caja-fuerte",
+          importe: "importe-de-traspaso-de-caja-fuerte",
+          motivo: "motivo-de-traspaso-de-caja-fuerte",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "caja_fuerte.traspasar",
+      requiere: ["importe-de-traspaso-de-caja-fuerte", "motivo-de-traspaso-de-caja-fuerte"],
+      admite: ["caja-del-traspaso-de-caja-fuerte"],
+    },
+    camposDeError: [],
+  },
   // Medios de pago, alta: el tipo es obligatorio (lista cerrada) y el nombre es opcional. Sin `campo` de error: los rechazos de esta pantalla son el aviso genérico y el del nombre
   // repetido, que no apuntan a un campo (maqueta `medios.html`, 09/11/2026).
   "agregar-medio-de-pago": {
@@ -191,13 +280,75 @@ export const CAMINOS_DE_CAJA = {
     ],
     deriva: [],
     accion: {
-      clave: "movimientos_caja.registrar_manual",
+      clave: "salidas_de_dinero.registrar",
       requiere: [
         "categoria-de-salida-de-dinero",
         "importe-de-salida-de-dinero",
         "motivo-de-salida-de-dinero",
       ],
       admite: ["quien-recibio-la-salida-de-dinero", "referencia-de-salida-de-dinero"],
+    },
+    camposDeError: [],
+  },
+  // Ingreso de dinero sin ticket (DEC-CAJ-136): un medio por ingreso; la cuenta, el concepto y quién pagó son opcionales. Los rechazos salen con el genérico o con «Sin identificar» (se confirma).
+  "registrar-ingreso-de-dinero": {
+    funcion: "Registrar plata que entra a la caja sin ticket ni factura",
+    pantallas: [FORMULARIO_DE_INGRESO],
+    pasos: [
+      {
+        id: "ingreso",
+        campos: {
+          medio: "medio-de-cobro",
+          cuenta: "cuenta-de-cobro",
+          importe: "importe-del-ingreso-de-dinero",
+          concepto: "concepto-del-ingreso-de-dinero",
+          quienPago: "quien-pago-el-ingreso-de-dinero",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "ingresos_de_dinero.registrar",
+      requiere: ["medio-de-cobro", "importe-del-ingreso-de-dinero"],
+      admite: [
+        "cuenta-de-cobro",
+        "concepto-del-ingreso-de-dinero",
+        "quien-pago-el-ingreso-de-dinero",
+      ],
+    },
+    camposDeError: [],
+  },
+  "anular-ingreso-de-dinero": {
+    funcion: "Anular un ingreso de dinero con su motivo",
+    pantallas: [HOJA_DE_ANULAR_EL_INGRESO],
+    pasos: [{ id: "motivo", campos: { motivo: "motivo-de-anulacion-de-movimiento-de-caja" } }],
+    deriva: [],
+    accion: {
+      clave: "movimientos_caja.anular",
+      requiere: ["motivo-de-anulacion-de-movimiento-de-caja"],
+      admite: [],
+    },
+    camposDeError: [],
+  },
+  "devolver-ingreso-de-dinero": {
+    funcion: "Devolver toda o parte de un ingreso de dinero con su motivo",
+    pantallas: [HOJA_DE_DEVOLVER_EL_INGRESO],
+    pasos: [
+      {
+        id: "devolucion",
+        campos: {
+          medio: "medio-de-cobro",
+          cuenta: "cuenta-de-cobro",
+          importe: "importe-de-devolucion",
+          motivo: "motivo-de-devolucion",
+        },
+      },
+    ],
+    deriva: [],
+    accion: {
+      clave: "devoluciones.registrar",
+      requiere: ["medio-de-cobro", "importe-de-devolucion", "motivo-de-devolucion"],
+      admite: ["cuenta-de-cobro"],
     },
     camposDeError: [],
   },

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-113",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El presupuesto solo informa: no asienta, no suma saldo, no consume límite de crédito y no reserva nada.",
+  "que_cambia": "Un presupuesto no genera deuda ni ocupa habitaciones; la deuda nace recién con la factura.",
+  "donde": "Dueño a Padre, 22/12/2026: «Sí, el presupuesto solo informa y la factura puede diferir»; src/modulos/presupuestos/publico.ts"
+}

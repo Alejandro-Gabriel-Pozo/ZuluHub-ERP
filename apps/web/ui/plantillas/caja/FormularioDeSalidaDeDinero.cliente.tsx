@@ -7,6 +7,7 @@ import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Selector } from "../../componentes/Selector";
+import { hayCambios } from "../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Texto } from "../../primitivas/Texto";
 import { RUTA_DE_RUBROS_DE_GASTO } from "../compras/rutas-de-compras";
 import { CuerpoDeFormularioDeCaja } from "./CuerpoDeFormularioDeCaja";
@@ -113,6 +114,7 @@ export function FormularioDeSalidaDeDinero({
       referenciaIncierta={referenciaIncierta}
       rechazo={rechazo}
       motivoQueNoPuede={envio.motivoQueNoPuede}
+      conCambiosSinGuardar={hayCambios(valores, vacia)}
     >
       <Selector
         dato="categoria-de-salida-de-dinero"

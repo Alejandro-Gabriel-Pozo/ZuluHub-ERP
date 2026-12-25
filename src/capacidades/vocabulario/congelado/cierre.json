@@ -100,6 +100,58 @@
       "decision": "DEC-CAJ-117"
     }
   },
+  "cierre.diferencia.registrar": {
+    "porDefecto": "Registrar diferencia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx",
+        "nombre": "RegistrarDiferencia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-142"
+    }
+  },
+  "cierre.diferencia.sobrante": {
+    "porDefecto": "Sobrante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx",
+        "nombre": "RegistrarDiferencia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-142"
+    }
+  },
+  "cierre.diferencia.faltante": {
+    "porDefecto": "Faltante",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cierre/RegistrarDiferencia.cliente.tsx",
+        "nombre": "RegistrarDiferencia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-142"
+    }
+  },
+  "cierre.salidas.total": {
+    "porDefecto": "Total de salidas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cierre/modelo-del-cierre.ts",
+        "nombre": "armarElModeloDelCierre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-135"
+    }
+  },
   "cierre.diferencia_de_jornada.posterior": {
     "porDefecto": "Corrección posterior",
     "usos": [
@@ -111,6 +163,33 @@
     ],
     "fuente": {
       "decision": "DEC-CAJ-115"
+    }
+  },
+  "cierre.cancelar_cierre.pregunta": {
+    "porDefecto": "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cierre/ModalDeCancelarCierre.cliente.tsx",
+        "nombre": "ModalDeCancelarCierre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-140"
+    }
+  },
+  "cierre.severidad.revisados": {
+    "porDefecto": "Revisados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cierre/GrupoDeControles.tsx",
+        "nombre": "GrupoDeControles"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-141"
     }
   },
   "cierre.reconocer": {
@@ -167,5 +246,19 @@
   "cierre.error.controles_cambiaron": {
     "porDefecto": "Cambió algo mientras mirabas. Revisá y volvé a cerrar",
     "largoMaximo": 120
+  },
+  "cierre.error.falta_reconocer": {
+    "porDefecto": "Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cierre.ts",
+        "nombre": "traducirErrorDelCierre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-144"
+    }
   }
 }

@@ -441,4 +441,26 @@ describe.skipIf(base === null)("compras: rubros de gasto (GS-1)", () => {
       c.encenderModulo("compras");
     }
   });
+
+  it("`listarNombresDeRubros` (DEC-CAJ-134) nombra también los desactivados, con `rubros_de_gasto.ver`, solo de la empresa; sin persona no lee", async () => {
+    const e = await c.escenario();
+    const otra = await c.escenario();
+    const viejo = await crear(e.gerente, "Viejo");
+    if (!viejo.ok) throw new Error("tenía que crearse");
+    expect((await crear(otra.gerente, "De la otra")).ok).toBe(true);
+    expect(
+      (
+        await c.casos.desactivarRubroDeGasto(e.gerente, {
+          rubroId: viejo.valor.rubro.id,
+          versionEsperada: 1,
+        })
+      ).ok,
+    ).toBe(true);
+    expect(await c.consultas.listarNombresDeRubros(e.operador)).toEqual({
+      ok: true,
+      valor: [{ id: viejo.valor.rubro.id, nombre: "Viejo" }],
+    });
+    const sistema = { ...e.operador, personaId: null } as ContextoOperativo;
+    expect(await c.consultas.listarNombresDeRubros(sistema)).toMatchObject({ ok: false });
+  });
 });

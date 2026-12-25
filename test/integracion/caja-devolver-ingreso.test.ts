@@ -10,6 +10,7 @@ import {
 import { crearMundoDeCobro, type MundoDeCobro } from "./caja-cobrar-apoyo";
 import { claveNueva, conAhora, instanteLocal, pesos } from "./caja-operacion-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 
 /**
  * T1a (PR-D1; plan v3 de Reservas, 14/12/2026; DEC-CAJ-122): devolver un ingreso de dinero sin ticket, con una base real. Cubre: el feliz (otro turno, por otro medio), devolver en partes y el tope,
@@ -366,6 +367,31 @@ describe.skipIf(base === null)("caja: devolver un ingreso de dinero", () => {
     ).toEqual(SIN_PERMISO);
   });
 
+  it("DELEGADO (condición del dueño, 23/12/2026): un empleado con un rol propio que tiene «devoluciones.registrar» devuelve y queda a su nombre; otro rol propio sin esa acción es rechazado sin escribir", async () => {
+    const m = await mundo();
+    await abrir(m);
+    const ingreso = await ingresar(m, "10000.00");
+    const empleado = (acciones: readonly string[]) =>
+      personaConRolPropio(dueno, {
+        empresa: m.empresa,
+        sucursal: m.sucursal,
+        acciones,
+        ahora: en(8),
+      });
+    const sinElPermiso = await empleado(["cajas.ver", "ingresos_de_dinero.registrar"]);
+    const conElPermiso = await empleado(["cajas.ver", "devoluciones.registrar"]);
+    const antes = await foto(m);
+    expect(await devolver(m, ingreso, "100.00", {}, sinElPermiso)).toEqual(SIN_PERMISO);
+    expect(await foto(m)).toBe(antes);
+    const d = await exito(devolver(m, ingreso, "100.00", {}, conElPermiso));
+    expect(d.quedaPorDevolver).toEqual(pesos("9900.00"));
+    expect(
+      await filas("select registrado_por from movimiento_de_dinero where id = $1", [
+        d.devolucionId,
+      ]),
+    ).toEqual([{ registrado_por: conElPermiso.personaId }]);
+  });
+
   it("AISLAMIENTO: el ingreso de otra empresa no existe (ni para devolver ni para anular su devolución); el de otra sucursal no sale de esta caja; una salida o un id cualquiera no es un ingreso; nada se escribe", async () => {
     const m = await mundo();
     const otra = await mundo();
@@ -445,8 +471,11 @@ describe.skipIf(base === null)("caja: devolver un ingreso de dinero", () => {
       }),
     );
     const antes = await foto(m);
-    const r = await devolver(m, ingreso, "100.00");
-    expect(r.ok).toBe(false);
+    // La causa es propia (no es falta de permiso ni de saldo): la pantalla podrá decir qué pasa cuando tenga texto.
+    expect(await devolver(m, ingreso, "100.00")).toEqual({
+      ok: false,
+      error: { codigo: "SIN_SESION_ABIERTA", cajaId: m.cajaId },
+    });
     expect(await foto(m)).toBe(antes);
   });
 

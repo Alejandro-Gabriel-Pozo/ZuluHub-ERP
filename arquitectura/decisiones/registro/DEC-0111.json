@@ -3,8 +3,8 @@
   "tipo": "DINERO",
   "decision": "Un ingrediente nunca comprado se costea con el promedio del depósito de venta con más cantidad valorizada; sin costo queda incompleto, nunca cero.",
   "que_cambia": "Qué costo ve el gerente en una receta sin compras; la especificación no dice qué depósito si hay varias sucursales.",
-  "donde": "src/modulos/stock/persistencia/costos.ts promediosEnDepositosDeVenta (E6-T6)",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 3: «A. Coincide con lo que respondí el 26/11 (P-1)» src/modulos/stock/persistencia/costos.ts promediosEnDepositosDeVenta (E6-T6)",
   "fecha": "2026-11-11",
   "quien": "sesión",
-  "estado": "PENDIENTE_DE_OK"
+  "estado": "CONFIRMADA"
 }

@@ -60,6 +60,7 @@
 }
 
 .fila input {
+  accent-color: var(--accion-primaria-fondo);
   flex: none;
   width: 1.5rem;
   height: 1.5rem;

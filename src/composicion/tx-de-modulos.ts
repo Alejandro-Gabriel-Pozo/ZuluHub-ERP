@@ -20,8 +20,11 @@ import {
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
 import { crearLecturaDelTope, type LecturaDelTope, type TopesDb } from "../modulos/fiscal/publico";
 import { crearRepositoriosDeVentaSinEmision } from "../modulos/venta_sin_emision/publico";
+import { crearRepositoriosDePresupuestos } from "../modulos/presupuestos/publico";
+import type { LecturaDelMembrete } from "../modulos/presupuestos/publico";
+import { armarMembreteDePresupuesto } from "./membrete-de-presupuesto";
 import { crearRepositoriosDeReservas } from "../modulos/reservas/publico";
-import { crearRepositoriosDeTarifas } from "../modulos/tarifas/publico";
+import { crearRepositoriosDeTarifas, type TiposPorSucursal } from "../modulos/tarifas/publico";
 import {
   armarPiezasDeFiscalParaVentaSinEmision,
   type PiezasDeFiscalParaVentaSinEmision,
@@ -48,6 +51,7 @@ import { crearRepositoriosDeVentas } from "../modulos/ventas/publico";
  * `Tx` angosta de cada módulo. Vive en su archivo para que `conexiones.ts` no pase el tope de líneas; cada módulo nuevo suma el suyo acá.
  */
 export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo> &
+  Readonly<{ tiposPorSucursal: TiposPorSucursal }> &
   ReturnType<typeof crearRepositoriosDeVentas> &
   ReturnType<typeof crearRepositoriosDeStock> &
   ReturnType<typeof crearRepositoriosDeComandas> &
@@ -61,6 +65,9 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   ReturnType<typeof crearRepositoriosDeReservas> &
   /** Las tarifas (T2 de Reservas, 0191): la lista de precios y sus partes. */
   ReturnType<typeof crearRepositoriosDeTarifas> &
+  ReturnType<typeof crearRepositoriosDePresupuestos> &
+  /** El membrete del PDF de un presupuesto (P4b): lee razón social, CUIT, domicilio, contacto y logo de donde vive cada uno. */
+  Readonly<{ membreteDePresupuesto: LecturaDelMembrete }> &
   /** Lo que impide anonimizar una parte (saldo distinto de cero) y las copias que se vacían (`clientes`): sobre la misma conexión. */
   Readonly<{ anonimizacionDePartes: AnonimizacionDePartesEnTx }> &
   /** Los roles propios de la empresa (H4b T4): identidad los usa en sus casos de uso y consultas. */
@@ -81,8 +88,9 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
 export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): PiezasDeModulosEnTx {
+  const catalogo = crearRepositoriosDeCatalogo(db);
   return {
-    ...crearRepositoriosDeCatalogo(db),
+    ...catalogo,
     roles: crearRepositorioDeRoles(db.withTables<IdentidadDb>()),
     ...crearRepositoriosDeVentas(db),
     ...crearRepositoriosDeStock(db),
@@ -95,6 +103,10 @@ export function armarPiezasDeModulosEnTx(
     ...crearRepositoriosDeVentaSinEmision(db),
     ...crearRepositoriosDeReservas(db),
     ...crearRepositoriosDeTarifas(db),
+    // Puerto de `tarifas` implementado por `reservas` (solo al vincular sucursales).
+    tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
+    ...crearRepositoriosDePresupuestos(db),
+    membreteDePresupuesto: armarMembreteDePresupuesto(db, catalogo),
     ...armarAnonimizacionDePartesEnTx(db),
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),

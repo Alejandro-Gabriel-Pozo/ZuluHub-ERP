@@ -5,6 +5,7 @@ import type { TicketsPorCobranza } from "../aporte/tickets-por-cobranza";
 import type { TxDeLecturaDeLaJornada } from "../aporte/contrato";
 import type { RepositorioDeArqueos } from "../persistencia/repositorio-de-arqueos";
 import type { RepositorioDeCajas } from "../persistencia/repositorio-de-cajas";
+import type { RepositorioDeCajasFuertes } from "../persistencia/repositorio-de-cajas-fuertes";
 import type { RepositorioDeCuentasDeCobro } from "../persistencia/repositorio-de-cuentas";
 import type { RepositorioDeDiferenciasDeJornada } from "../persistencia/repositorio-de-diferencias-de-jornada";
 import type { RepositorioDeMediosDePago } from "../persistencia/repositorio-de-medios";
@@ -23,12 +24,21 @@ import type { RepositorioDeSesiones } from "../persistencia/repositorio-de-sesio
 export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
   Readonly<{
     cajas: Pick<RepositorioDeCajas, "listarDeLaSucursal" | "obtener">;
+    cajasFuertes: Pick<RepositorioDeCajasFuertes, "listarDeLaSucursal" | "obtener" | "historial">;
     sesiones: Pick<RepositorioDeSesiones, "obtener" | "listar" | "ultimaCerradaDeLaCaja">;
-    movimientos: Pick<RepositorioDeMovimientos, "esperadoPorLinea" | "pagina" | "obtener">;
+    movimientos: Pick<
+      RepositorioDeMovimientos,
+      "altasDe" | "esperadoPorLinea" | "pagina" | "obtener"
+    >;
     /** Lo devuelto y lo devolvible de una cobranza (la devolución con medio): solo lectura. */
     movimientosDeDinero: Pick<
       RepositorioDeMovimientosDeDinero,
-      "devolvibleDeOrigen" | "devueltoDeOrigen" | "deDevolucionesDeOrigen"
+      | "devolvibleDeOrigen"
+      | "devueltoDeOrigen"
+      | "deDevolucionesDeOrigen"
+      | "rubrosDeLaSesion"
+      | "ingresosDeLaSesion"
+      | "datosDeIngresos"
     >;
     arqueos: Pick<RepositorioDeArqueos, "deLaSesion" | "ultimoEfectivoContadoDeLaCaja">;
     mediosDePago: Pick<RepositorioDeMediosDePago, "listar">;
@@ -36,7 +46,7 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
     /** El cierre del día de caja (e3b §4.5): lo que cruza las sesiones de la jornada y lo que caja congeló al cerrarla. */
     laJornada: Pick<
       RepositorioDeLaJornada,
-      "movimientosManuales" | "ajustesPosteriores" | "cobradoPorMedioVigente"
+      "movimientosManuales" | "totalDeEgresos" | "ajustesPosteriores" | "cobradoPorMedioVigente"
     >;
     cobrosDeLaJornada: RepositorioDeCobrosDeLaJornada;
     /** Las diferencias de jornada cerrada que corrigen la jornada que se mira (solo lectura). */

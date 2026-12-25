@@ -1,3 +1,4 @@
+import { conteoDe } from "./caja-cierre-del-dia-apoyo";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { nuevoId, valorDe } from "./clientes-apoyo";
 import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
@@ -216,6 +217,18 @@ describe.skipIf(base === null)("compras: anular un pago a cuenta", () => {
       (await l.asientosDelPago(s.pagoId)).length,
       await auditorias(m),
     ]).toEqual(antes);
+    expect(await l.pendiente(g)).toBe("0.00");
+    // Con la caja ya cerrada el motivo es propio: la pantalla dice cómo se corrige (DEC-COM-216).
+    valorDe(
+      await c.cajaCasos.cerrarSesion(m.e.gerente, {
+        sesionId: caja2.sesionId,
+        conteo: conteoDe("3790.00"),
+        otros: [],
+        conformeGeneral: false,
+        observacion: null,
+      }),
+    );
+    expect(await anular(m, s.pagoId)).toEqual({ ok: false, error: "CAJA_CERRADA_PARA_ANULAR" });
     expect(await l.pendiente(g)).toBe("0.00");
   });
 

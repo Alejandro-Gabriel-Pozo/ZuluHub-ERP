@@ -181,6 +181,19 @@
       "decision": "DEC-RES-063"
     }
   },
+  "roles.accion.tipos_de_empresa.editar": {
+    "porDefecto": "Editar los tipos de la empresa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-084"
+    }
+  },
   "roles.accion.armados.ver": {
     "porDefecto": "Ver los armados",
     "usos": [
@@ -322,6 +335,149 @@
     ],
     "fuente": {
       "decision": "DEC-CCL-023"
+    }
+  },
+  "roles.accion.caja_fuerte.ver": {
+    "porDefecto": "Ver la caja fuerte",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-128"
+    }
+  },
+  "roles.accion.caja_fuerte.traspasar": {
+    "porDefecto": "Traspasar entre la caja y la caja fuerte",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-128"
+    }
+  },
+  "roles.accion.caja_fuerte.administrar": {
+    "porDefecto": "Crear y contar la caja fuerte",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-128"
+    }
+  },
+  "roles.accion.presupuestos.ver": {
+    "porDefecto": "Ver presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-117"
+    }
+  },
+  "roles.accion.presupuestos.preparar": {
+    "porDefecto": "Preparar presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-117"
+    }
+  },
+  "roles.accion.presupuestos.ajustar_precio": {
+    "porDefecto": "Ajustar precios de presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-124"
+    }
+  },
+  "roles.accion.presupuestos.registrar_respuesta": {
+    "porDefecto": "Registrar respuestas de presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-117"
+    }
+  },
+  "roles.accion.presupuestos.anular": {
+    "porDefecto": "Anular presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-117"
+    }
+  },
+  "roles.accion.presupuestos.emitir": {
+    "porDefecto": "Firmar presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-127"
+    }
+  },
+  "roles.accion.presupuestos.configurar_documento": {
+    "porDefecto": "Configurar la plantilla de presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-126"
+    }
+  },
+  "roles.accion.presupuestos.cambiar_datos_de_cobro": {
+    "porDefecto": "Cambiar los datos de cobro y de firma de presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-137"
     }
   },
   "roles.accion.usuarios.invitar": {
@@ -1781,7 +1937,7 @@
     }
   },
   "roles.accion.salidas_de_dinero.registrar": {
-    "porDefecto": "Registrar salidas de dinero por otros medios (transferencia, tarjeta, QR u otro)",
+    "porDefecto": "Registrar salidas de dinero",
     "usos": [
       {
         "como": "FUNCION",
@@ -1791,8 +1947,7 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-002"
-    },
-    "largoMaximo": 120
+    }
   },
   "roles.accion.devoluciones.registrar": {
     "porDefecto": "Devolver dinero de un cobro",
@@ -2225,6 +2380,19 @@
   },
   "roles.accion.salon.dividir": {
     "porDefecto": "Dividir una cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.salon.cerrar_sin_consumo": {
+    "porDefecto": "Cerrar cuenta sin consumo",
     "usos": [
       {
         "como": "FUNCION",
@@ -3813,6 +3981,19 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-010"
+    }
+  },
+  "roles.modulo.presupuestos": {
+    "porDefecto": "Presupuestos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "armarElFormularioDeRol"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-011"
     }
   },
   "roles.historial.titulo": {

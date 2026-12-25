@@ -23,12 +23,54 @@ const REVERSION_DE_LA_CUENTA = archivoDe("reversiones", "_revertir_cuenta_de_la_
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
 
-/** Cuelgan de la estadía y de las tarifas: las pruebas de reversión de lo anterior los quitan primero y los vuelven a poner al final. */
+const MIGRACION_DE_CONCEPTOS = archivoDe(".", "_conceptos_de_tarifa_y_precio_por_armado.sql");
+const REVERSION_DE_CONCEPTOS = archivoDe(
+  "reversiones",
+  "_revertir_conceptos_de_tarifa_y_precio_por_armado.sql",
+);
+
+const MIGRACION_DE_INCLUIDOS = archivoDe(".", "_incluidos_copiados_sin_motivo.sql");
+const REVERSION_DE_INCLUIDOS = archivoDe(
+  "reversiones",
+  "_revertir_incluidos_copiados_sin_motivo.sql",
+);
+
+const MIGRACION_DE_LA_NOCHE_SIN_CARGO = archivoDe(".", "_noche_sin_cargo_con_motivo.sql");
+const REVERSION_DE_LA_NOCHE_SIN_CARGO = archivoDe(
+  "reversiones",
+  "_revertir_noche_sin_cargo_con_motivo.sql",
+);
+
+export const revertirLaNocheSinCargo = () => leer(REVERSION_DE_LA_NOCHE_SIN_CARGO);
+export const aplicarLaNocheSinCargo = () => leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO);
+
+export const revertirLosIncluidosCopiados = () => leer(REVERSION_DE_INCLUIDOS);
+export const aplicarLosIncluidosCopiados = () => leer(MIGRACION_DE_INCLUIDOS);
+
+/**
+ * Cuelgan de la estadía y de las tarifas: las pruebas de reversión de lo anterior los quitan primero y los vuelven a poner al final. Los conceptos de tarifa (que amplían restricciones de los
+ * renglones y cuelgan de los armados) se quitan antes que ellos y se vuelven a poner después.
+ */
 export const revertirLosRenglones = async () =>
-  `${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
+  `${await leer(REVERSION_DE_LA_NOCHE_SIN_CARGO)}\n${await revertirLosIncluidosCopiados()}\n${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
 export const aplicarLosRenglones = async () =>
-  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}`;
+  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}`;
 
 /** La cuenta de la estadía cuelga de los renglones: se quita antes y se pone después. */
 const revertirLaCuenta = () => leer(REVERSION_DE_LA_CUENTA);
 const aplicarLaCuenta = () => leer(MIGRACION_DE_LA_CUENTA);
+
+/** Los conceptos de tarifa referencian los armados: quien revierte los armados los quita antes y los vuelve a poner al final. */
+export const revertirLosConceptos = () => leer(REVERSION_DE_CONCEPTOS);
+export const aplicarLosConceptos = () => leer(MIGRACION_DE_CONCEPTOS);
+
+/** Las tarifas compartidas agregan una columna y disparadores sobre las tarifas y sobre la asignación de tipos (0234): quien revierte algo de eso las quita primero y las vuelve a poner al final. */
+// La propagación (0239) cuelga de la compartida: se quita antes y se vuelve a poner después.
+export const revertirLaCompartida = async () =>
+  (await leer(archivoDe("reversiones", "_revertir_precios_en_tarifas_compartidas.sql"))) +
+  (await leer(archivoDe("reversiones", "_revertir_propagacion_de_tarifa_compartida.sql"))) +
+  (await leer(archivoDe("reversiones", "0237_revertir_tarifa_compartida.sql")));
+export const aplicarLaCompartida = async () =>
+  (await leer(archivoDe(".", "0237_tarifa_compartida.sql"))) +
+  (await leer(archivoDe(".", "_propagacion_de_tarifa_compartida.sql"))) +
+  (await leer(archivoDe(".", "_precios_en_tarifas_compartidas.sql")));

@@ -1,4 +1,4 @@
-import type { PestanasArmadas } from "./modelo-de-reservas";
+import type { PestanasArmadas } from "./modelo-de-pestanas";
 import estilos from "./Reservas.module.css";
 
 /**

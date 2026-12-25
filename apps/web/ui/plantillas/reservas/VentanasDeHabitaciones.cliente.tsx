@@ -212,6 +212,7 @@ export function VentanaDeReactivar({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
       <p className={estilos["detalle"]}>{detalle}</p>
     </VentanaDeReservas>

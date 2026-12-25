@@ -3,6 +3,7 @@
  * y lo consumen `PantallaDeLaReserva.tsx` y `AccionesDeLaHabitacion.cliente.tsx`. Este archivo no importa el vocabulario: el navegador lo carga entero. Las pruebas están en
  * `test/web/modelo-de-la-reserva.test.ts`.
  */
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 
 export type EstadoDeLaTarjeta = "confirmada" | "en_casa" | "finalizada" | "cancelada" | "no_show";
 
@@ -57,7 +58,84 @@ export type ModificarLaHabitacion = Readonly<{
   cliente: Readonly<{ opciones: readonly Opcion[] }> | null;
 }>;
 
+/** El precio de una habitación, ya con formato (DEC-RES-082). */
+export type NocheDeLaTarjeta = Readonly<{
+  /** `AAAA-MM-DD`: la clave con la que la página liga sus acciones. */
+  noche: string;
+  fecha: string;
+  importe: string;
+  /** Los conceptos de la noche, con su importe en texto decimal. */
+  conceptos: readonly Readonly<{ id: string; nombre: string; importe: string }>[];
+  editar: boolean;
+  quitar: boolean;
+  copiar: boolean;
+  cortesia: boolean;
+}>;
+
+/** El reparto de un total escrito a mano, como lo calculó el servidor. */
+export type RepartoParaLaVentana =
+  | Readonly<{
+      tipo: "REPARTO";
+      /** Viaja con «Guardar»: si ya no es lo que quedaría, no se guarda. */
+      visto: readonly Readonly<{ noche: string; total: string }>[];
+      noches: readonly Readonly<{ fecha: string; importe: string }>[];
+      totalParaMostrar: string;
+    }>
+  | Readonly<{ tipo: "CERO" }>
+  | Readonly<{ tipo: "ERROR"; error: ErrorPublico }>;
+
+export type VerElReparto = (total: string) => Promise<RepartoParaLaVentana>;
+
+/** «Poner precio» a las noches sin precio: el botón con su ventana, o el motivo por el que no se puede y quién lo resuelve. */
+export type PonerPrecioDeLaTarjeta =
+  | Readonly<{ tipo: "AVISO"; aviso: string }>
+  | Readonly<{
+      tipo: "VENTANA";
+      abrir: string;
+      rotuloDeTarifas: string;
+      /** Las tarifas y, si la persona puede y hay concepto, «A mano» (valor `""`). */
+      opciones: readonly Readonly<{ valor: string; etiqueta: string }>[];
+      /** Lo que va a quedar con cada tarifa, noche por noche. */
+      tarifas: readonly Readonly<{
+        tarifaId: string;
+        /** Cada noche con su importe en texto decimal: viaja ligado para que el servidor compruebe que nada cambió. */
+        visto: readonly Readonly<{ noche: string; total: string }>[];
+        noches: readonly Readonly<{ fecha: string; importe: string }>[];
+        totalParaMostrar: string;
+      }>[];
+      aMano: boolean;
+      etiquetaDelTotal: string;
+      /** «1 noche» o «3 noches»: cuántas se van a pactar a mano. */
+      noches: string;
+      /** Lo que se dice si el total escrito deja una noche en $ 0. */
+      cero: string;
+      /** Que no hay tarifa que sirva y que se puede escribir a mano. */
+      nota: string | null;
+    }>;
+
+export type TextosDelPrecio = Readonly<{
+  editar: string;
+  quitar: string;
+  copiar: string;
+  cortesia: string;
+  importe: string;
+  total: string;
+  motivo: string;
+  guardar: string;
+  volver: string;
+  cerrar: string;
+}>;
+
+export type PrecioDeLaTarjeta = Readonly<{
+  titulo: string;
+  noches: readonly NocheDeLaTarjeta[];
+  poner: PonerPrecioDeLaTarjeta | null;
+  textos: TextosDelPrecio;
+  total: Readonly<{ rotulo: string; importe: string }>;
+}>;
+
 export type TarjetaDeLaReserva = Readonly<{
+  precio: PrecioDeLaTarjeta | null;
   /** El id de la estadía. */
   id: string;
   /** «Habitación 101». */
@@ -123,6 +201,23 @@ export type AvisoDelHuesped = Readonly<{
   crearCliente: Readonly<{ texto: string; href: string }> | null;
 }>;
 
+/** El documento del titular ya es de una ficha: se propone vincularla; si está desactivada, se dice quién la activa. */
+export type FichaDelTitular =
+  | Readonly<{
+      tipo: "VINCULAR";
+      /** Con qué cliente: la página la liga con la acción. */
+      parteId: string;
+      /** «Vincular cliente»: abre la ventana, la titula y confirma. */
+      vincular: string;
+      /** «¿Vincular a {nombre}? No se puede deshacer.», ya con el nombre. */
+      pregunta: string;
+      /** «Habitación 101»…: las que van a quedar vinculadas. */
+      habitaciones: readonly string[];
+      volver: string;
+      cerrar: string;
+    }>
+  | Readonly<{ tipo: "DESACTIVADA"; texto: string }>;
+
 export type ReservaArmada = Readonly<{
   /** «Reserva N.º 17». */
   titulo: string;
@@ -130,6 +225,8 @@ export type ReservaArmada = Readonly<{
   huesped: Readonly<{ titulo: string; datos: readonly DatoDelHuesped[] }>;
   /** `null` si el huésped no se alojó antes (o no se pudo saber). */
   aviso: AvisoDelHuesped | null;
+  /** `null` si ninguna ficha tiene el documento del titular, o todas las habitaciones ya tienen cliente. */
+  ficha: FichaDelTitular | null;
   /** «Habitaciones» y una tarjeta por habitación. */
   habitaciones: Readonly<{ titulo: string; tarjetas: readonly TarjetaDeLaReserva[] }>;
   ventana: TextosDeLaVentanaDeCancelar;

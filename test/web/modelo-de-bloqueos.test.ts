@@ -12,6 +12,7 @@ import type { OfertasDeLaPantalla } from "../../apps/web/ui/plantillas/reservas/
  */
 
 const SIN: OfertasDeLaPantalla = {
+  editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,
   desactivarTipo: false,

@@ -64,6 +64,35 @@ a.fila:focus-visible {
   font-weight: var(--tipo-peso-fuerte);
 }
 
+.modulos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+/* Los módulos van uno debajo del otro; los permisos de cada uno, en tantas columnas como entren (tres en la computadora). El título del módulo ocupa el renglón entero. */
+.modulos > fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  column-gap: var(--espacio-3);
+}
+
+/* Si la nota («No incluida en el plan») no entra al lado del nombre, baja de renglón dentro de su casilla. */
+.modulos label {
+  flex-wrap: wrap;
+  padding-block: var(--espacio-1);
+}
+
+.modulos label > span:first-of-type {
+  flex: 1 1 6rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.modulos label > span + span {
+  white-space: normal;
+}
+
 .botones {
   display: flex;
   flex-wrap: wrap;

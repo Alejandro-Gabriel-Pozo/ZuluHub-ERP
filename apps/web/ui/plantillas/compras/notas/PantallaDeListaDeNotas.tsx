@@ -27,20 +27,26 @@ export function PantallaDeListaDeNotas({ lista, textos }: PropsDePantallaDeLista
                 {fila.anulacion === null ? null : (
                   <>
                     {" "}
-                    <Insignia tono="peligro">{fila.anulacion.texto}</Insignia>
-                    {fila.anulacion.motivo === null ? null : (
-                      <span className={estilos["segunda"]}> {fila.anulacion.motivo}</span>
-                    )}
+                    <span className={estilos["motivo"]}>
+                      <Insignia tono="peligro">{fila.anulacion.texto}</Insignia>
+                      {fila.anulacion.motivo === null ? null : (
+                        <span> {fila.anulacion.motivo}</span>
+                      )}
+                    </span>
                   </>
                 )}
               </>
             );
+            const clase =
+              fila.anulacion === null
+                ? estilos["fila"]
+                : `${estilos["fila"] ?? ""} ${estilos["filaConMotivo"] ?? ""}`;
             return (
               <li key={fila.id}>
                 {fila.href === null ? (
-                  <span className={estilos["fila"]}>{contenido}</span>
+                  <span className={clase}>{contenido}</span>
                 ) : (
-                  <a className={estilos["fila"]} href={fila.href} aria-label={fila.nombreAccesible}>
+                  <a className={clase} href={fila.href} aria-label={fila.nombreAccesible}>
                     {contenido}
                   </a>
                 )}

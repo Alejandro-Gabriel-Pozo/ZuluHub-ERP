@@ -34,9 +34,11 @@ describe("códigos públicos de compras", () => {
       COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION: "compras.error.nivel_sin_orden_y_recepcion",
       COMPRAS_CAJA_CERRADA: "compras.error.caja_cerrada",
       COMPRAS_CAJA_EN_CIERRE: "compras.error.caja_en_cierre",
+      COMPRAS_ANULAR_CON_CAJA_CERRADA: "compras.error.anular_con_caja_cerrada",
       COMPRAS_CAJA_NO_DISPONIBLE: "compras.error.caja_no_disponible",
       COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
       COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO: "compras.error.motivo_de_diferencia_requerido",
+      COMPRAS_DIFERENCIA_NO_SE_REPARTE: "compras.error.diferencia_no_se_reparte",
       COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES:
         "compras.error.fecha_anterior_a_los_datos_fiscales",
       COMPRAS_DATOS_FISCALES_SIN_CARGAR: "compras.error.datos_fiscales_sin_cargar",

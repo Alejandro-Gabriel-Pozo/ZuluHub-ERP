@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-117",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Ver, preparar, registrar respuesta y anular presupuestos: gerente y administrador, delegables por rol.",
+  "que_cambia": "Nombres en Roles: «Ver presupuestos», «Preparar presupuestos», «Registrar respuestas de presupuestos», «Anular presupuestos». Firmar y configurar el documento: sí.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 20: «A.» y, en la sección 5, «Firmar y configurar el documento: sí (pregunta 20).» Plan de P2 aceptado por Padre el 22/12/2026 (textos por delegación, fila 173; permisos como supuesto); src/capacidades/permisos/permisos-de-presupuestos.ts"
+}

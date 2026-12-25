@@ -241,7 +241,7 @@ export function FormularioDeAlta({ submarcas, planes }: PropsDeFormularioDeAlta)
             </Aviso>
           ) : null}
           <Campo
-            dato="pendiente"
+            dato="razon-social-del-alta"
             etiqueta="Nombre de la empresa"
             nombre="razonSocial"
             obligatorio={OBLIGATORIO}
@@ -256,7 +256,7 @@ export function FormularioDeAlta({ submarcas, planes }: PropsDeFormularioDeAlta)
             deshabilitado={bloqueadaLaEdicion}
           />
           <Campo
-            dato="pendiente"
+            dato="cuit-del-alta"
             etiqueta="CUIT"
             nombre="cuit"
             obligatorio={OBLIGATORIO}
@@ -273,7 +273,7 @@ export function FormularioDeAlta({ submarcas, planes }: PropsDeFormularioDeAlta)
             deshabilitado={bloqueadaLaEdicion}
           />
           <Selector
-            dato="pendiente"
+            dato="submarca-del-alta"
             etiqueta="Submarca"
             nombre="marcaId"
             obligatorio={OBLIGATORIO}
@@ -294,7 +294,7 @@ export function FormularioDeAlta({ submarcas, planes }: PropsDeFormularioDeAlta)
             deshabilitado={bloqueadaLaEdicion}
           />
           <Selector
-            dato="pendiente"
+            dato="plan-del-alta"
             etiqueta="Plan"
             nombre="versionDePlanId"
             textoDeElegir={textoDelPlanPorDefecto}
@@ -309,7 +309,7 @@ export function FormularioDeAlta({ submarcas, planes }: PropsDeFormularioDeAlta)
             deshabilitado={bloqueadaLaEdicion}
           />
           <Campo
-            dato="pendiente"
+            dato="correo-del-primer-gerente"
             etiqueta="Email del primer gerente"
             nombre="emailGerente"
             tipo="email"
@@ -327,7 +327,7 @@ export function FormularioDeAlta({ submarcas, planes }: PropsDeFormularioDeAlta)
             deshabilitado={bloqueadaLaEdicion}
           />
           <Selector
-            dato="pendiente"
+            dato="zona-horaria-del-alta"
             etiqueta="Zona horaria"
             nombre="zonaHoraria"
             obligatorio={OBLIGATORIO}

@@ -2,7 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { notaDeEstadiaDesdeTexto } from "../../../primitivas/texto/nota-de-estadia";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { nochesDeLaEstadia } from "../dominio/estadias";
+import { importeSueltoEnCero, nochesDeLaEstadia } from "../dominio/estadias";
 import { HABITACIONES_DE_UNA_RESERVA } from "../dominio/reservas";
 import type { DatosDeLaEstadia, Estadia } from "../persistencia/repositorio-de-estadias";
 import type { Reserva } from "../persistencia/repositorio-de-reservas";
@@ -104,7 +104,13 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "estadias.crear");
           if (!previo.ok) return previo;
           for (const p of pedidas) {
-            const puede = await exigirElPermisoDelAlta(tx, contexto, dependencias.reglas, p.precio);
+            const puede = await exigirElPermisoDelAlta(
+              tx,
+              contexto,
+              dependencias.reglas,
+              p.precio,
+              p.datos.importePactado,
+            );
             if (!puede.ok) return puede;
           }
           // Las habitaciones se toman FOR UPDATE por id ascendente (dos altas que se cruzan no se abrazan) ANTES de tocar el contador.
@@ -136,6 +142,9 @@ export function armarCrearReserva(dependencias: DependenciasDeReservas) {
           };
           const repetida = await yaCargada();
           if (repetida !== null) return repetida;
+          if (pedidas.some((p) => importeSueltoEnCero(p.datos.importePactado))) {
+            return err("IMPORTE_INVALIDO");
+          }
           let sucursalId: string | null = null;
           for (const id of ordenadas) {
             const h = habitaciones.get(id);

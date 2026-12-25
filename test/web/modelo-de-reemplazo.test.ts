@@ -192,8 +192,20 @@ describe("renglonesDeLaCompra", () => {
   it("la cantidad es lo que entró al stock en la unidad base, sin ceros de relleno; el precio queda vacío", () => {
     expect(
       renglonesDeLaCompra([
-        { numero: 1, producto: "Bife", cantidadEnStock: "23.2000", unidadDeStockId: "KG" },
-        { numero: 2, producto: null, cantidadEnStock: "5", unidadDeStockId: null },
+        {
+          numero: 1,
+          producto: "Bife",
+          cantidadEnStock: "23.2000",
+          unidadDeStockId: "KG",
+          alicuotaDeLaFicha: "10.5",
+        },
+        {
+          numero: 2,
+          producto: null,
+          cantidadEnStock: "5",
+          unidadDeStockId: null,
+          alicuotaDeLaFicha: null,
+        },
       ]),
     ).toEqual([
       {
@@ -205,6 +217,7 @@ describe("renglonesDeLaCompra", () => {
         cantidad: "23.2",
         unidadDePrecio: "KG",
         precio: "",
+        alicuotaDeLaFicha: "10.5",
       },
       {
         id: 2,
@@ -215,6 +228,7 @@ describe("renglonesDeLaCompra", () => {
         cantidad: "5",
         unidadDePrecio: "",
         precio: "",
+        alicuotaDeLaFicha: null,
       },
     ]);
   });

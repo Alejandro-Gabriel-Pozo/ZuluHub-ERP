@@ -10,18 +10,29 @@ export type PropsDeCuentasDeLaMesaDividida = Readonly<{
   textos: Pick<TextosDeDividir, "pendiente" | "cobrada" | "cobrar">;
   /** «Cobrar» se ofrece solo a quien puede (ayuda: el servidor decide). */
   puedeCobrar: boolean;
+  /** La línea que se lee junto a «Cobrar» apagado cuando falta enviar (DEC-SAL-017). */
+  enviarAntesDeCobrar: string;
+  /** La que se lee cuando lo único que falta son los platos en espera (DEC-SAL-020). */
+  pedirAntesDeCobrar: string;
+  /** La cuenta que se está operando: sus platos se ven abajo, con sus acciones, y acá no se repiten. */
+  elegida: string | null;
   ocupado: boolean;
   alCobrar: (cuenta: CuentaHijaArmada) => void;
 }>;
 
+const faltaEnviar = (c: CuentaHijaArmada): boolean => !c.cobrada && c.hayParaEnviar;
+
 /**
- * Las cuentas de una mesa dividida (SAL-E2, S9): «Cuenta N · importe · Pendiente» o «Cobrada», y «Cobrar» en cada una que está lista (sin cobrar y con todos sus platos enviados: el estado comunica el motivo). Cada cuenta se
+ * Las cuentas de una mesa dividida (SAL-E2, S9): «Cuenta N · importe · Pendiente» o «Cobrada», y «Cobrar» en cada una que está lista (sin cobrar y con todos sus platos enviados); con platos «Para enviar», apagado y con lo que hay que hacer; solo en espera, apagado con que hay que pedirlos o sacarlos. Cada cuenta se
  * cobra sola, con su ticket; al cobrar la última la mesa queda libre. Sin textos propios: todos llegan resueltos.
  */
 export function CuentasDeLaMesaDividida({
   cuentas,
   textos,
   puedeCobrar,
+  enviarAntesDeCobrar,
+  pedirAntesDeCobrar,
+  elegida,
   ocupado,
   alCobrar,
 }: PropsDeCuentasDeLaMesaDividida) {
@@ -34,9 +45,16 @@ export function CuentasDeLaMesaDividida({
             {c.importe === null ? "" : ` · ${c.importe}`}
             {` · ${c.cobrada ? textos.cobrada : textos.pendiente}`}
           </span>
-          {puedeCobrar && c.cobrable ? (
+          {puedeCobrar && (c.cobrable || faltaEnviar(c) || (!c.cobrada && c.hayEnEspera)) ? (
             <Boton
-              deshabilitado={ocupado}
+              deshabilitado={ocupado || !c.cobrable}
+              motivo={
+                faltaEnviar(c)
+                  ? enviarAntesDeCobrar
+                  : !c.cobrada && c.hayEnEspera
+                    ? pedirAntesDeCobrar
+                    : undefined
+              }
               alTocar={() => {
                 alCobrar(c);
               }}
@@ -44,7 +62,7 @@ export function CuentasDeLaMesaDividida({
               {textos.cobrar}
             </Boton>
           ) : null}
-          {c.platos.length === 0 ? null : (
+          {c.platos.length === 0 || c.cuentaId === elegida ? null : (
             <ul className={`${estilos["cuentas"]} ${estilos["detalle"]}`}>
               {c.platos.map((p) => (
                 <li key={p.id} className={estilos["datos"]}>

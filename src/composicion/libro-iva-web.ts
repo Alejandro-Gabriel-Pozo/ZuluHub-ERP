@@ -17,6 +17,8 @@ import {
   COLUMNAS_FIJAS_DEL_LIBRO,
   encabezadoDelIvaPorAlicuota,
   encabezadoDelNetoPorAlicuota,
+  avisoDeOtroTributo,
+  encabezadoDelTributo,
   encabezadosDelLibroIva,
   marcaDeAnulacion,
   nombreDelArchivoDelLibroIva,
@@ -30,7 +32,7 @@ import type { Web } from "./web";
 /**
  * El Libro IVA Compras para la web (PR-LIVA-1): la pantalla y el archivo de Excel salen de LA MISMA hoja (`hojaDelLibroIva`), así que tienen siempre el mismo contenido. La consulta exige `compras.exportar` y `costos.ver`
  * adentro, con alcance sobre todas las sucursales, y lee en una transacción de solo lectura: repetirla da lo mismo y no escribe nada. Los errores salen como el genérico (`errores-de-compras.ts`). Nunca devuelve un archivo
- * a medias: o sale entero o sale el error. Las columnas de percepciones por tipo esperan su aprobación: mientras tanto el libro muestra el total del comprobante.
+ * a medias: o sale entero o sale el error. Cada tipo de percepción o tributo que aparece en el período tiene su columna antes de «Total» (dueño 22/12, DEC-COM-221).
  * Chequeo: `test/integracion/compras-libro-iva-web.test.ts` y `libro-iva-web.test.ts`.
  */
 
@@ -64,6 +66,7 @@ export function hojaDelLibroIva(libro: LibroIvaCompras): HojaDePlanilla {
     rotulos.no_gravado,
     rotulos.exento,
     rotulos.iva,
+    ...libro.tributos.map(encabezadoDelTributo),
     rotulos.total,
     rotulos.credito_fiscal_computable,
     rotulos.motivo,
@@ -85,6 +88,10 @@ export function hojaDelLibroIva(libro: LibroIvaCompras): HojaDePlanilla {
     dinero(f.noGravado),
     dinero(f.exento),
     dinero(f.iva),
+    ...libro.tributos.map((tipo): Celda => {
+      const t = f.tributos.find((x) => x.tipo === tipo);
+      return t === undefined ? null : dinero(t.importe);
+    }),
     dinero(f.total),
     dinero(f.creditoFiscalComputable),
     celdaDeTexto(f.motivoDeAnulacion),
@@ -104,6 +111,7 @@ export function hojaDelLibroIva(libro: LibroIvaCompras): HojaDePlanilla {
     dinero(t.noGravado),
     dinero(t.exento),
     dinero(t.iva),
+    ...t.porTributo.map((p) => dinero(p.importe)),
     dinero(t.total),
     dinero(t.creditoFiscalComputable),
     null,
@@ -116,13 +124,20 @@ export function cargarElLibroIva(
   d: DependenciasDelLibroIvaWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
-): Promise<Respuesta<HojaDePlanilla & Readonly<{ desde: string; hasta: string }>>> {
+): Promise<
+  Respuesta<HojaDePlanilla & Readonly<{ desde: string; hasta: string; aviso: string | null }>>
+> {
   return accionDeCompras(
     d.respuesta,
     crudo,
     entradaDeExportarCompras,
     (entrada) => d.consultas().libroIvaCompras(contexto, entrada),
-    (libro) => ({ ...hojaDelLibroIva(libro), desde: libro.desde, hasta: libro.hasta }),
+    (libro) => ({
+      ...hojaDelLibroIva(libro),
+      desde: libro.desde,
+      hasta: libro.hasta,
+      aviso: avisoDeOtroTributo(libro.importesEnOtroTributo),
+    }),
   );
 }
 

@@ -43,7 +43,7 @@ export const DATOS_DE_FACTURACION = {
       "apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx",
       "apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx",
     ],
-    ponerPor: ["comprobantes.emitir", "notas_de_credito.emitir"],
+    ponerPor: ["comprobantes.emitir", "notas_de_credito.emitir", "presupuestos.preparar"],
     requiere: REQUIERE_FACTURACION,
   },
   cantidad: {
@@ -56,7 +56,7 @@ export const DATOS_DE_FACTURACION = {
       },
     ],
     consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
-    ponerPor: ["comprobantes.emitir"],
+    ponerPor: ["comprobantes.emitir", "presupuestos.preparar"],
     requiere: REQUIERE_FACTURACION,
   },
   "nombre-o-razon-social": {
@@ -133,6 +133,149 @@ export const DATOS_DE_FACTURACION = {
     // Las casillas viven en un solo campo, que usan Emitir (PasosDeEmision), Emitir desde una venta y Anular.
     consumidores: ["apps/web/ui/plantillas/facturacion/CampoDeCondicionDeVenta.tsx"],
     ponerPor: ["comprobantes.emitir", "notas_de_credito.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "busqueda-de-comprobantes": {
+    ficha: "src/modulos/fiscal/consultas/criterios-de-listado.ts",
+    propositos: [
+      {
+        para: "Buscar en el listado de comprobantes por nombre o CUIT.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 1: Listado de comprobantes» (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx"],
+    ponerPor: ["comprobantes.ver"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "periodo-del-listado-de-comprobantes": {
+    ficha: "src/primitivas/tiempo/fecha-civil.ts",
+    propositos: [
+      {
+        para: "Período del listado de comprobantes.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 1: Listado de comprobantes» (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx"],
+    ponerPor: ["comprobantes.ver"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "estado-del-listado-de-comprobantes": {
+    ficha: "src/modulos/fiscal/dominio/estados-de-comprobante.ts",
+    propositos: [
+      {
+        para: "Filtrar el listado por estado del comprobante.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 1: Listado de comprobantes» y D-52 (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx"],
+    ponerPor: ["comprobantes.ver"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "letra-del-listado-de-comprobantes": {
+    ficha: "src/modulos/fiscal/dominio/letra-de-comprobante.ts",
+    propositos: [
+      {
+        para: "Filtrar el listado por letra.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 1: Listado de comprobantes» (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx"],
+    ponerPor: ["comprobantes.ver"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "punto-de-venta-del-listado-de-comprobantes": {
+    ficha: "src/modulos/fiscal/dominio/punto-de-venta.ts",
+    propositos: [
+      {
+        para: "Filtrar el listado por punto de venta de la sucursal.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 1: Listado de comprobantes» y D-18 (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx"],
+    ponerPor: ["comprobantes.ver"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "sucursal-de-facturacion": {
+    ficha: "src/modulos/fiscal/dominio/punto-de-venta.ts",
+    propositos: [
+      {
+        para: "La sucursal con la que se trabaja en facturación, entre las que la persona tiene permitidas.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-34 y D-36 (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/EleccionDeSucursal.cliente.tsx"],
+    ponerPor: ["comprobantes.ver"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "descripcion-de-renglon-de-factura": {
+    ficha: "src/modulos/fiscal/dominio/comprobante-nuevo.ts",
+    propositos: [
+      {
+        para: "Descripción de cada renglón al emitir una factura.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 3: Emitir una factura» (paso 2) (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
+    ponerPor: ["comprobantes.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "alicuota-de-renglon-de-factura": {
+    ficha: "src/modulos/fiscal/dominio/comprobante-nuevo.ts",
+    propositos: [
+      {
+        para: "Alícuota de IVA del renglón, cuando corresponde.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 3: Emitir una factura» (paso 2) (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
+    ponerPor: ["comprobantes.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "punto-de-venta-al-emitir": {
+    ficha: "src/modulos/fiscal/dominio/punto-de-venta.ts",
+    propositos: [
+      {
+        para: "Punto de venta con el que se emite, cuando la sucursal tiene varios activos.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md «Contrato de la pantalla 3: Emitir una factura» (paso 3), D-6 y D-86 (aceptado por DEC-PAN-128)",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/PasosDeEmision.tsx"],
+    ponerPor: ["comprobantes.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "motivo-de-anulacion-de-comprobante": {
+    ficha: "src/modulos/fiscal/dominio/comprobante-nuevo.ts",
+    propositos: [
+      {
+        para: "Motivo, obligatorio y de texto libre, al anular un comprobante con una nota de crédito.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-9 y «Flujo de la anulación», paso 2",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente.tsx"],
+    ponerPor: ["notas_de_credito.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
+  "formato-de-impresion-de-comprobante": {
+    ficha: "src/modulos/fiscal/dominio/modelo-de-impresion.ts",
+    propositos: [
+      {
+        para: "Formato con el que se ve e imprime un comprobante: A4 o ticket.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/facturador-contratos-de-pantalla.md D-97, D-100 y D-111",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/PantallaDeImprimirComprobante.cliente.tsx"],
+    ponerPor: ["comprobantes.ver"],
     requiere: REQUIERE_FACTURACION,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

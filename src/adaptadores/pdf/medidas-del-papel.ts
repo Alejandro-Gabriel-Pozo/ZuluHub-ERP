@@ -11,6 +11,8 @@ export const ANCHO_DE_LA_LETRA_MM = 22;
 /** Reparto del resto de la cabecera entre el emisor y los datos del comprobante (`1.1fr` y `1.15fr` en la hoja en pantalla, maqueta de DEC-FIS-052). */
 export const FRACCIONES_DE_LA_CABECERA = { emisor: 1.1, datos: 1.15 } as const;
 export const ANCHO_DEL_QR_MM = 28;
+/** El logo junto al nombre del emisor (`.logo` y `.marca`): el lado del recuadro, el aire entre el logo y el nombre y el aire de abajo. */
+export const LOGO_EN_MM = { lado: 16, separacion: 2.5, debajo: 1.5 } as const;
 
 export const LETRA_EN_PT = {
   /** El cuerpo de la hoja (`.hoja`). */

@@ -367,6 +367,37 @@ describe("campos con dato: el registro, la deuda y el componente", () => {
     ).toHaveLength(1);
   });
 
+  it("«la propia persona» solo vale sola, en los datos de plataforma de la lista cerrada", () => {
+    const propio = (id: string, parcial: object = {}) =>
+      ({
+        [id]: {
+          ambito: "PLATAFORMA",
+          ficha: "f.ts",
+          propositos: [{ para: "segundo factor", fuente: "doc.md §1" }],
+          consumidores: ["apps/plataforma/p/Codigo.tsx"],
+          ponerPor: ["LA_PROPIA_PERSONA"],
+          ...parcial,
+        },
+      }) as Registro;
+    const usosDe = (id: string) => new Map([["apps/plataforma/p/Codigo.tsx", new Map([[id, 1]])]]);
+    const permitido = "codigo-de-la-aplicacion";
+    expect(problemasDelRegistro(propio(permitido), usosDe(permitido), siempre)).toEqual([]);
+    // Violación inyectada: un cuarto dato que la quiera usar.
+    expect(problemasDelRegistro(propio("otro-dato"), usosDe("otro-dato"), siempre)).toHaveLength(1);
+    // Violación inyectada: mezclada con una acción de permiso.
+    expect(
+      problemasDelRegistro(
+        propio(permitido, { ponerPor: ["LA_PROPIA_PERSONA", "planes.editar_borrador"] }),
+        usosDe(permitido),
+        siempre,
+      ),
+    ).toHaveLength(1);
+    // Violación inyectada: en un dato de empresa.
+    expect(
+      problemasDelRegistro(con({ ponerPor: ["LA_PROPIA_PERSONA"] }), usos, siempre),
+    ).not.toEqual([]);
+  });
+
   it("rechaza un dato huérfano, sin consumidores, o con ficha, acción o módulo inexistentes", () => {
     expect(problemasDelRegistro(contexto.registro, usos, siempre)).toEqual([]);
     expect(problemasDelRegistro(contexto.registro, new Map(), siempre)).toHaveLength(1);

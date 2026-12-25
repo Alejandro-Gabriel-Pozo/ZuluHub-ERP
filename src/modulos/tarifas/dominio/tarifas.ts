@@ -3,7 +3,14 @@ import { esVariacionValida } from "../../../primitivas/dinero/variacion-de-tarif
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { diasEntre } from "../../../primitivas/tiempo/dias";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import { MAXIMO_DE_NOCHES, type ClaveDeOcupacion, type Cuando, type TipoDeRegla } from "./cotizar";
+import {
+  MAXIMO_DE_NOCHES,
+  type ClaveDeOcupacion,
+  type CobroDeConcepto,
+  type Cuando,
+  type RolDeConcepto,
+  type TipoDeRegla,
+} from "./cotizar";
 
 /**
  * Lo que se valida ANTES de escribir una tarifa (T2 de Reservas): las listas cerradas, los importes y los valores de regla en su forma canónica (la misma con la que la base los
@@ -13,8 +20,17 @@ import { MAXIMO_DE_NOCHES, type ClaveDeOcupacion, type Cuando, type TipoDeRegla 
 
 export const CLAVES_DE_OCUPACION = [
   "ADULTOS",
+  "ADULTO",
+  "ARMADO",
   "MENOR",
 ] as const satisfies readonly ClaveDeOcupacion[];
+export const ROLES_DE_CONCEPTO = ["BASE", "ADICIONAL"] as const satisfies readonly RolDeConcepto[];
+export const COBROS_DE_CONCEPTO = [
+  "POR_ARMADO",
+  "POR_CANTIDAD_DE_ADULTOS",
+  "POR_PERSONA_ADULTA",
+  "POR_MENOR",
+] as const satisfies readonly CobroDeConcepto[];
 export const CUANDOS = ["DIA_DE_SEMANA", "FERIADO"] as const satisfies readonly Cuando[];
 export const TIPOS_DE_REGLA = [
   "PORCENTAJE",
@@ -33,6 +49,8 @@ const esDe = <T extends string>(lista: readonly T[], valor: unknown): valor is T
 
 export const esClaveDeOcupacion = (v: unknown): v is ClaveDeOcupacion =>
   esDe(CLAVES_DE_OCUPACION, v);
+export const esRolDeConcepto = (v: unknown): v is RolDeConcepto => esDe(ROLES_DE_CONCEPTO, v);
+export const esCobroDeConcepto = (v: unknown): v is CobroDeConcepto => esDe(COBROS_DE_CONCEPTO, v);
 export const esCuando = (v: unknown): v is Cuando => esDe(CUANDOS, v);
 export const esTipoDeRegla = (v: unknown): v is TipoDeRegla => esDe(TIPOS_DE_REGLA, v);
 export const esUnidadDeCobro = (v: unknown): v is UnidadDeCobro => esDe(UNIDADES_DE_COBRO, v);

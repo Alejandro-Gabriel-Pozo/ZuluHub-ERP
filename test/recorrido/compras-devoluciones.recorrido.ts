@@ -351,5 +351,32 @@ describe.skipIf(base === null)(
       expect(await existenciaDe(dueno(), rechazo, articulo)).toBe("19.0000");
       expect(vigilante.tomar()).toEqual([]);
     });
+
+    it("sin recepción separada (nivel «Con factura»): el menú ofrece Devoluciones y no se puede devolver sin elegir de qué compra viene", async () => {
+      await conRol("GERENTE");
+      await dueno().query(
+        "update configuracion_de_compras set nivel = 'CON_COMPROBANTE' where empresa_id = $1",
+        [mundo.empresa],
+      );
+      const antes = await devoluciones();
+      await ir(pagina, "/");
+      const menu = await abrirElMenuLateral(pagina);
+      await menu.locator('a[href="/compras/devoluciones"]').waitFor({ state: "attached" });
+      await ir(pagina, "/compras/devoluciones/nueva");
+      await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Distribuidora");
+      await pagina.getByRole("option", { name: /Distribuidora Central/ }).click();
+      await pagina.getByLabel("Motivo de la devolución").selectOption({ label: "Temperatura" });
+      await pagina.getByLabel("Cantidad a devolver").pressSequentially("2");
+      const devolver = pagina.getByRole("button", { name: "Devolver al proveedor", exact: true });
+      const selector = pagina.getByLabel("Compra");
+      await selector.waitFor();
+      expect(await devolver.isDisabled()).toBe(true);
+      await selector.selectOption(`${compra}|1`);
+      await devolver.dblclick();
+      await pagina.waitForURL(/\/compras\/devoluciones\/[0-9a-f-]{36}$/);
+      expect(await devoluciones()).toBe(antes + 1);
+      await sinViolacionesDeAxe();
+      expect(vigilante.tomar()).toEqual([]);
+    });
   },
 );

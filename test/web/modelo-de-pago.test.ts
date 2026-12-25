@@ -4,6 +4,7 @@ import {
   MEDIOS_PARA_ELEGIR,
   esUnMedioDePago,
   hayEfectivo,
+  mediosDisponibles,
   mediosParaLaFila,
   pagoListo,
   pedidoDeMedios,
@@ -67,20 +68,25 @@ describe("el modelo de «Declarar pago»", () => {
     expect(hayEfectivo([fila(0, "QR"), fila(1, "EFECTIVO")])).toBe(true);
     expect(hayEfectivo([fila(0, "QR")])).toBe(false);
     const casi = MEDIOS_PARA_ELEGIR.slice(0, 5).map((m, i) => fila(i, m));
-    expect(sePuedeAgregarUnMedio(casi)).toBe(true);
-    expect(sePuedeAgregarUnMedio(MEDIOS_PARA_ELEGIR.map((m, i) => fila(i, m)))).toBe(false);
+    expect(sePuedeAgregarUnMedio(casi, true)).toBe(true);
+    expect(
+      sePuedeAgregarUnMedio(
+        MEDIOS_PARA_ELEGIR.map((m, i) => fila(i, m)),
+        true,
+      ),
+    ).toBe(false);
   });
 
   it("cada fila ofrece su medio y los que nadie eligió, nunca el de otra fila", () => {
     const filas = [fila(0, "QR"), fila(1, "OTRO"), fila(2, "")];
-    expect(mediosParaLaFila(filas, filas[0] as never)).toEqual([
+    expect(mediosParaLaFila(filas, filas[0] as never, true)).toEqual([
       "EFECTIVO",
       "TARJETA_DEBITO",
       "TARJETA_CREDITO",
       "TRANSFERENCIA",
       "QR",
     ]);
-    expect(mediosParaLaFila(filas, filas[2] as never)).toEqual([
+    expect(mediosParaLaFila(filas, filas[2] as never, true)).toEqual([
       "EFECTIVO",
       "TARJETA_DEBITO",
       "TARJETA_CREDITO",
@@ -103,5 +109,22 @@ describe("el modelo de «Declarar pago»", () => {
       ],
     });
     expect(pedidoDeMedios([], [])).toEqual({ medios: [] });
+  });
+});
+
+describe("sin el módulo Caja (dueño, «10 A»)", () => {
+  const sinEfectivo = MEDIOS_PARA_ELEGIR.filter((m) => m !== "EFECTIVO");
+  const fila = (id: number, medio: string) => ({ id, medio, importe: "" });
+
+  it("«Efectivo» no se ofrece; los demás medios, todos", () => {
+    expect(mediosDisponibles(true)).toEqual(MEDIOS_PARA_ELEGIR);
+    expect(mediosDisponibles(false)).toEqual(sinEfectivo);
+    expect(mediosParaLaFila([fila(0, "")], fila(0, ""), false)).toEqual(sinEfectivo);
+  });
+
+  it("con todos los medios ofrecidos ya usados no se puede agregar otra fila", () => {
+    const todas = sinEfectivo.map((m, i) => fila(i, m));
+    expect(sePuedeAgregarUnMedio(todas.slice(1), false)).toBe(true);
+    expect(sePuedeAgregarUnMedio(todas, false)).toBe(false);
   });
 });

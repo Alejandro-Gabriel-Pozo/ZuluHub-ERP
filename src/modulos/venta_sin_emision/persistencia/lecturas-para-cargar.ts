@@ -39,7 +39,16 @@ export type BusquedaDeFactura = Readonly<{
 /** El tope de resultados de la búsqueda de facturas: la persona no recorre una lista larga. */
 export const MAXIMO_DE_FACTURAS_CANDIDATAS = 20;
 
+/** Un cliente con su cuenta habilitada, como lo necesita el campo «Cliente»: nombre y documento, nada de saldos. */
+export type ClienteConCuenta = Readonly<{ id: string; nombre: string; documento: string | null }>;
+
+/** El tope de resultados de la búsqueda de clientes. */
+export const MAXIMO_DE_CLIENTES_CON_CUENTA = 20;
+
 export type LecturasParaCargar = Readonly<{
+  /** Los clientes activos de la empresa con la cuenta HABILITADA cuyo nombre o documento contiene el texto (sin texto, ninguno: no se lista la cartera). */
+  clientesConCuenta(empresa: EmpresaId, texto: string): Promise<readonly ClienteConCuenta[]>;
+  clienteConCuenta(empresa: EmpresaId, parteId: string): Promise<ClienteConCuenta | null>;
   mediosDePagoActivos(empresa: EmpresaId): Promise<readonly MedioParaElegir[]>;
   mayorNumeroVigente(
     empresa: EmpresaId,
@@ -57,7 +66,31 @@ export type LecturasParaCargar = Readonly<{
 const comoPatron = (texto: string): string => `%${texto.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
 export function crearLecturasParaCargar(db: Kysely<VentaSinEmisionDb>): LecturasParaCargar {
+  const deLosClientes = (empresa: EmpresaId) => sql`
+    SELECT p.id, p.nombre, p.documento_numero AS documento
+      FROM cuenta_del_cliente c
+      JOIN parte p ON p.empresa_id = c.empresa_id AND p.id = c.parte_id
+      JOIN parte_rol r ON r.empresa_id = p.empresa_id AND r.parte_id = p.id AND r.rol = 'CUSTOMER' AND r.activo
+     WHERE c.empresa_id = ${empresa} AND c.estado = 'HABILITADA'`;
   return {
+    async clientesConCuenta(empresa, texto) {
+      const buscado = texto.trim();
+      if (buscado === "") return [];
+      const { rows } = await sql<ClienteConCuenta>`
+        ${deLosClientes(empresa)}
+          AND (p.nombre ILIKE ${comoPatron(buscado)} ESCAPE '\\' OR p.documento_numero ILIKE ${comoPatron(buscado)} ESCAPE '\\')
+         ORDER BY p.nombre, p.id
+         LIMIT ${MAXIMO_DE_CLIENTES_CON_CUENTA}`.execute(db);
+      return rows.map((r) => ({ id: r.id, nombre: r.nombre, documento: r.documento }));
+    },
+
+    async clienteConCuenta(empresa, parteId) {
+      const { rows } = await sql<ClienteConCuenta>`
+        ${deLosClientes(empresa)} AND p.id = ${parteId}::uuid`.execute(db);
+      const r = rows[0];
+      return r === undefined ? null : { id: r.id, nombre: r.nombre, documento: r.documento };
+    },
+
     async mediosDePagoActivos(empresa) {
       const { rows } = await sql<{ id: string; tipo: string; nombre: string | null }>`
         SELECT m.id, m.tipo, m.nombre FROM medio_de_pago m

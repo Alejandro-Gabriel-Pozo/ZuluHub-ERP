@@ -40,7 +40,7 @@ export type PropsDePantallaDeFichaDeProveedor = Readonly<{
 }>;
 
 /**
- * La ficha del proveedor de compras (maqueta `compra.html`, estado `proveedor`; Compras PR 4): los datos del directorio, los comprobantes que emite, los puntos de venta, los pedidos pendientes (solo si
+ * La ficha del proveedor de compras (maqueta `compra.html`, estado `proveedor`; Compras PR 4): los datos del directorio, la cuenta (lo que se debe va primero), los comprobantes que emite, los puntos de venta, los pedidos pendientes (solo si
  * hay), lo que se le compra y las últimas facturas. Sin estado ni hooks: es una página de servidor; los botones que escriben son componentes de cliente (hojas). Quien edita ve «Agregar», «Dejar de usar»,
  * «Aprobar» y «Rechazar»; quien solo carga compras ve «Pedir»; sin ninguno de los dos permisos, no hay botones (todo nace cerrado). El `h1` (el nombre del proveedor) lo pone el armazón.
  */
@@ -72,6 +72,7 @@ export function PantallaDeFichaDeProveedor({
           <p className={estilos["suave"]}>{f.datos.condicion}</p>
         )}
       </section>
+      {cuenta}
       <section className={estilos["tarjeta"]}>
         <h3 className={estilos["seccion"]}>{f.comprobantes.titulo}</h3>
         <p className={estilos["renglon"]}>{f.comprobantes.valor}</p>
@@ -205,7 +206,6 @@ export function PantallaDeFichaDeProveedor({
           </EnlaceDeAccion>
         )}
       </section>
-      {cuenta}
     </div>
   );
 }

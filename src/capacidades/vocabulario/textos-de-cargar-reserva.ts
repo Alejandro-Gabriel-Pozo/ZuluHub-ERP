@@ -12,6 +12,8 @@ const de = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA_V1 }) as const;
 /** El aviso de huésped recurrente: pedido del dueño del 12/12/2026 (DEC-RES-045, por confirmar); el texto es el único nuevo. */
 const DEL_AVISO_DE_HUESPED: FuenteDeTexto = { decision: "DEC-RES-045" };
+/** Lo que falta para cargar una reserva: respuesta del dueño del 22/12/2026, «6. A» (DEC-RES-074). */
+const DE_LO_QUE_FALTA: FuenteDeTexto = { decision: "DEC-RES-074" };
 
 export const TEXTOS_DE_CARGAR_RESERVA = {
   "reservas.cargar_reserva.titulo": de("Cargar reserva"),
@@ -27,5 +29,10 @@ export const TEXTOS_DE_CARGAR_RESERVA = {
     porDefecto: "Este huésped ya se alojó antes",
     usos: ["DE_FICHA"],
     fuente: DEL_AVISO_DE_HUESPED,
+  },
+  "reservas.cargar_reserva.sin_armado": {
+    porDefecto: "Ninguna habitación tiene un armado asignado.",
+    usos: ["DE_FICHA"],
+    fuente: DE_LO_QUE_FALTA,
   },
 } as const;

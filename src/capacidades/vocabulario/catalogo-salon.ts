@@ -1,8 +1,8 @@
 /**
  * Los textos del módulo `salon` (prefijo `salon.`, E7 §10). Ninguno es nuevo: todos salen de los prototipos que el dueño aprobó el 09/11/2026 (D115,
  * 302 textos), con la fuente de cada grupo en su comentario (`10-ux-ui/prototipos-gastronomia/`, repositorio de documentos). Los errores sin texto
- * propio (`MESA_NO_LIBRE`, `MESA_UNIDA`, `MESA_DIVIDIDA`…) usan el mensaje genérico ya existente. Sin texto, a propósito: «Cobrar» deshabilitado con
- * platos pendientes (D86: el estado comunica el motivo) y la cuenta de reserva. A confirmar con el dueño: «Compartido» como rótulo de una línea.
+ * propio (`MESA_NO_LIBRE`, `MESA_UNIDA`, `MESA_DIVIDIDA`…) usan el mensaje genérico ya existente. «Cobrar» deshabilitado con platos
+ * pendientes dice qué hacer (DEC-SAL-017 y DEC-SAL-020, que matizan D86). Sin texto, a propósito: la cuenta de reserva. A confirmar con el dueño: «Compartido» como rótulo de una línea.
  */
 
 export const TEXTOS_DE_SALON = {
@@ -53,6 +53,32 @@ export const TEXTOS_DE_SALON = {
   "salon.texto.mesa_la_mesa_no_tiene_pedido": { porDefecto: "La mesa no tiene pedido" },
   "salon.texto.mesa_liberar_mesa": { porDefecto: "Liberar mesa" },
   "salon.texto.mesa_cambiar_de_mesa": { porDefecto: "Cambiar de mesa" },
+  // Dueño, 23/12/2026 (acta A-66 punto B5) y texto reemplazado el 24/12/2026 (DEC-SAL-017): se lee junto a «Cobrar» apagado cuando hay platos «Para enviar».
+  "salon.texto.mesa_enviar_antes_de_cobrar": {
+    porDefecto: "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
+    largoMaximo: 70,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
+    fuente: { decision: "DEC-SAL-017" },
+  },
+  // Dueño, 24/12/2026, hoja 7 punto 2 (DEC-SAL-020): se lee junto a «Cobrar» apagado cuando lo único que falta son los platos en espera.
+  "salon.texto.mesa_pedir_antes_de_cobrar": {
+    porDefecto: "Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.",
+    largoMaximo: 70,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
+    fuente: { decision: "DEC-SAL-020" },
+  },
   "salon.texto.mesa_pasar_a_la_mesa": { porDefecto: "Pasar a la mesa" },
   "salon.texto.mesa_no_hay_mesas_libres": { porDefecto: "No hay mesas libres" },
 
@@ -87,6 +113,18 @@ export const TEXTOS_DE_SALON = {
     porDefecto: "El centavo que sobra va a la Cuenta 1",
   },
   "salon.texto.unir_division_hecha": { porDefecto: "División confirmada" },
+  // Dueño, 24/12/2026, hoja 11 punto 5 (DEC-SAL-025): en la hoja de dividir, antes de confirmar.
+  "salon.texto.dividir_no_se_deshace": {
+    porDefecto: "Esto no se deshace. Si te equivocás, corregí plato por plato.",
+    largoMaximo: 70,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/textos-de-dividir.ts",
+        nombre: "textosDeDividir",
+      },
+    ],
+  },
   "salon.texto.unir_unir_con_otra_mesa": { porDefecto: "Unir con otra mesa" },
   "salon.texto.unir_unir_la_mesa": { porDefecto: "Unir la mesa" },
   "salon.texto.unir_en_la_mesa": { porDefecto: "en la mesa" },
@@ -152,6 +190,60 @@ export const TEXTOS_DE_SALON = {
   "salon.error.se_superpone_con_la_mesa": {
     porDefecto: "Se superpone con la mesa {numero}",
     marcadores: ["numero"],
+  },
+
+  // Dueño, 24/12/2026, hoja 7 punto 1 B (DEC-SAL-023): al anular o quitar el único plato de una cuenta de una mesa dividida.
+  "salon.error.unico_plato_de_la_cuenta": {
+    porDefecto:
+      "Es el único plato de esta cuenta. Cargá primero el correcto y después anulá este. Si no hay nada para cobrar, pedile a alguien con el permiso «Cerrar cuenta sin consumo».",
+    largoMaximo: 180,
+  },
+
+  // Dueño, 24/12/2026 (DEC-SAL-022 el texto, DEC-SAL-027 la regla): antes de anular (o de cerrar sin consumo) la parte de un plato compartido.
+  "salon.texto.mesa_parte_queda_sin_cobrar": {
+    porDefecto: "Esta parte queda sin cobrar: no la paga ninguna cuenta.",
+    largoMaximo: 70,
+  },
+
+  // SUPUESTO (DEC-SAL-026) del orquestador (24/12/2026), por la delegación de textos: la cuenta cambió entre que se miró y se confirmó el cierre sin consumo.
+  "salon.error.cuenta_cambio": {
+    porDefecto: "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.",
+    largoMaximo: 80,
+  },
+
+  // Dueño, 24/12/2026, hoja 8 punto 6 (DEC-SAL-021): «Cerrar cuenta sin consumo».
+  "salon.texto.mesa_cerrar_sin_consumo": {
+    porDefecto: "Cerrar cuenta sin consumo",
+    largoMaximo: 30,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
+  },
+  "salon.texto.mesa_cerrar_sin_consumo_aviso": {
+    porDefecto: "Se anulan los platos de esta cuenta y no se cobra nada.",
+    largoMaximo: 60,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
+  },
+  "salon.texto.mesa_cerrar_sin_cobrar": {
+    porDefecto: "Cerrar sin cobrar",
+    largoMaximo: 20,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/modelo-de-la-mesa.ts",
+        nombre: "textosDeLaMesa",
+      },
+    ],
   },
 
   // Capacidad operativa del salón (dueño, 02/12/2026, «Sí, corregir comensales; aprobado»; DEC-SAL-011): los siete textos nuevos que aprobó con la maqueta.

@@ -6,7 +6,11 @@ import {
 import type { ContextoOperativo } from "../contexto/contexto";
 import { seControlaStockLaClase } from "../modulos/catalogo/publico";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
-import { leerElPedidoDeAltaRapida, leerLasFilasDeAltaRapida } from "./entradas-de-alta-rapida";
+import {
+  leerElPedidoDeAltaRapida,
+  leerLasFilasDeAltaRapida,
+  type PedidoDeAlta,
+} from "./entradas-de-alta-rapida";
 import { traducirErrorDeCatalogo } from "./errores-de-catalogo";
 import type { Web } from "./web";
 
@@ -69,8 +73,17 @@ export async function darDeAltaRapidaElProducto(
 ): Promise<Respuesta<ResultadoDeAltaRapida>> {
   const pedido = leerElPedidoDeAltaRapida(crudo);
   if (!pedido.ok) return { ok: false, error: GENERICO };
+  return darDeAltaElProducto(d, contexto, pedido.valor);
+}
+
+/** El alta de un pedido ya leído: la usan la alta rápida y el alta desde la compra (DEC-COM-210). Una regla, un lugar. */
+export async function darDeAltaElProducto(
+  d: DependenciasDeAltaRapidaWeb,
+  contexto: ContextoOperativo,
+  pedido: PedidoDeAlta,
+): Promise<Respuesta<ResultadoDeAltaRapida>> {
   // El nombre vacío tiene su texto aprobado («Falta el nombre»); cualquier otro nombre inválido es del dominio.
-  if (pedido.valor.nombre.trim() === "") {
+  if (pedido.nombre.trim() === "") {
     return {
       ok: false,
       error: errorAPublico({ codigo: "CATALOGO_FALTA_EL_NOMBRE", campo: "nombre" }, d.respuesta),
@@ -78,10 +91,11 @@ export async function darDeAltaRapidaElProducto(
   }
   try {
     const creado = await d.casosDeUsoDeCatalogo().crearProductoRapido(contexto, {
-      id: pedido.valor.claveDeCreacion,
-      claseDeUso: pedido.valor.claseDeUso,
-      nombre: pedido.valor.nombre,
-      unidadBaseId: pedido.valor.unidadBaseId,
+      id: pedido.claveDeCreacion,
+      claseDeUso: pedido.claseDeUso,
+      nombre: pedido.nombre,
+      unidadBaseId: pedido.unidadBaseId,
+      alicuota: pedido.alicuota,
     });
     if (!creado.ok) {
       return {
@@ -91,7 +105,7 @@ export async function darDeAltaRapidaElProducto(
     }
     const productoId = creado.valor.productoId;
     const base = { productoId, yaExistia: creado.valor.yaExistia };
-    if (!seControlaStockLaClase(pedido.valor.claseDeUso)) {
+    if (!seControlaStockLaClase(pedido.claseDeUso)) {
       return { ok: true, dato: { ...base, controlado: false, sinControlar: false } };
     }
     const control = await d.casosDeUsoDeStock().controlarArticulo(contexto, { productoId });

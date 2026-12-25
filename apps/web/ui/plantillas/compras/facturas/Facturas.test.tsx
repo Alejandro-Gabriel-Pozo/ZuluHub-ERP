@@ -1,8 +1,14 @@
+import { errorDeCodigo } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  avisaAlSalir,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../../pruebas/ayudas";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import { PantallaDeCargarFactura } from "./PantallaDeCargarFactura.cliente";
 import { PantallaDeConciliar } from "./PantallaDeConciliar.cliente";
@@ -48,6 +54,7 @@ const TODO: AccionesDeLaFactura = {
   tomarElCosto: true,
   verNotas: false,
   reemplazar: false,
+  anularPedido: false,
 };
 const textos = textosDeFacturas();
 
@@ -59,6 +66,7 @@ afterEach(async () => {
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 const FICHA: FichaDeFacturaParaLaPantalla = {
+  productosConCostoTomado: [],
   comprobanteId: ID,
   proveedor: "Distribuidora Central",
   tipo: "FACTURA_A",
@@ -375,6 +383,48 @@ describe("Conciliar", () => {
     />
   );
 
+  it("la propuesta precargada no avisa; cambiarla sí y volver a ella no; conciliada, se apaga antes de ir a la factura", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(conciliar(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    const norte = page.getByLabelText("A conciliar · Norte · Recepción 9");
+    await expect.element(norte).toHaveValue("1.000");
+    expect(avisaAlSalir()).toBe(false);
+    await userEvent.fill(norte, "600");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(norte, "1000");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+    await userEvent.clear(norte);
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    tocar(boton("Confirmar conciliación"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it.each([
+    [
+      "el rechazo del servidor",
+      errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+      "Esta acción no está permitida",
+    ],
+    [
+      "el resultado incierto",
+      { presentacion: "INESPERADO", codigo: "ERROR_INTERNO", referencia: "PD-1" },
+      "PD-1",
+    ],
+  ])("con %s sigue avisando y no navega", async (_caso, error, seVe) => {
+    const irA = vi.fn();
+    const servidor = servidorFalso(() =>
+      Promise.resolve({ ok: false, error } as Awaited<
+        ReturnType<Parameters<typeof PantallaDeConciliar>[0]["conciliar"]>
+      >),
+    );
+    await render(conciliar(servidor, { irA }));
+    await userEvent.fill(page.getByLabelText("A conciliar · Norte · Recepción 9"), "600");
+    tocar(boton("Confirmar conciliación"));
+    await expect.element(page.getByText(seVe)).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
+  });
+
   it("muestra cada línea de la factura con las líneas recibidas de cada sucursal y la propuesta precargada", async () => {
     await render(conciliar(servidorFalso()));
     await expect.element(page.getByText("Harina 000", { exact: true })).toBeVisible();
@@ -552,6 +602,24 @@ describe("Cargar factura", () => {
     await userEvent.type(page.getByLabelText("Total según la factura"), "2420");
   }
 
+  it("el «Período» escrito y borrado no deja avisando", async () => {
+    await render(pantalla(servidorFalso()));
+    await userEvent.fill(page.getByLabelText("Período"), "2026-11-01");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(page.getByLabelText("Período"), "");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+
+  it("sin guardar avisa al salir; vacía no; guardada se apaga antes de ir a la factura", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(pantalla(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await cargarLaFactura();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton("Cargar factura"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
   it("el botón «Cargar factura» está apagado hasta que la factura está completa; no hay sucursal, remito ni depósito", async () => {
     await render(pantalla(servidorFalso()));
     await expect.element(boton("Cargar factura")).toBeDisabled();
@@ -560,6 +628,18 @@ describe("Cargar factura", () => {
     await expect.element(page.getByText("Remito del proveedor")).not.toBeInTheDocument();
     await cargarLaFactura();
     await expect.element(boton("Cargar factura")).toBeEnabled();
+  });
+
+  it("quitar el renglón borra lo escrito: al agregarlo de nuevo, cantidad, precio e IVA no vuelven", async () => {
+    await render(pantalla(servidorFalso()));
+    await cargarLaFactura();
+    await userEvent.selectOptions(page.getByLabelText("IVA: Harina 000"), "10.5");
+    await userEvent.click(boton("Quitar Harina 000"));
+    await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "harina");
+    await userEvent.click(page.getByRole("option", { name: /Harina 000/ }));
+    await expect.element(page.getByLabelText("Cantidad facturada")).toHaveValue("");
+    await expect.element(page.getByLabelText("Precio neto")).toHaveValue("");
+    await expect.element(page.getByLabelText("IVA: Harina 000")).toHaveValue("21");
   });
 
   it("el pedido lleva el producto de cada línea y solo lo declarado: sin sucursal, sin depósito, sin remito y con la misma clave en todos los envíos del intento", async () => {
@@ -804,19 +884,50 @@ describe("«Reemplazar» en el detalle de la factura", () => {
   );
 
   it("se ofrece solo con el permiso de reemplazar y una factura no anulada, y lleva a «Reemplazar el comprobante»", async () => {
-    const sin = await render(detalle({ reemplazar: false }));
+    const sin = await render(detalle({ reemplazar: false, anularPedido: false }));
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .not.toBeInTheDocument();
     await sin.unmount();
-    const anulada = await render(detalle({ reemplazar: true }, { ...FICHA, estado: "ANULADA" }));
+    const anulada = await render(
+      detalle({ reemplazar: true, anularPedido: false }, { ...FICHA, estado: "ANULADA" }),
+    );
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .not.toBeInTheDocument();
     await anulada.unmount();
-    await render(detalle({ reemplazar: true }));
+    await render(detalle({ reemplazar: true, anularPedido: false }));
     await expect
       .element(page.getByRole("link", { name: "Reemplazar", exact: true }))
       .toHaveAttribute("href", `/compras/facturas/${ID}/reemplazar`);
+  });
+});
+
+describe("Cargar factura: el buscador de producto con el campo vacío", () => {
+  it("se abre al tocarlo y avisa que hay más", async () => {
+    const HAY = {
+      productoId: "3e3e3e3e-1111-4222-8333-444444444444",
+      nombre: "Azúcar",
+      unidadBase: "GRAMO",
+      clase: "MATERIA_PRIMA",
+      presentaciones: [],
+    };
+    await render(
+      <PantallaDeCargarFactura
+        hoy="2026-10-11"
+        textos={textosDeNuevaCompra()}
+        textoDelBoton="Cargar factura"
+        buscarProductos={() =>
+          Promise.resolve({ ok: true, dato: { productos: [HAY], hayMas: true } })
+        }
+        buscarProveedores={() => Promise.resolve({ ok: true, dato: [] })}
+        cotizarFactura={() => Promise.resolve({ ok: false, error: GENERICO })}
+        registrar={() => Promise.resolve({ ok: false, error: GENERICO })}
+        esperaDeLaLecturaMs={10}
+      />,
+    );
+    await userEvent.click(page.getByRole("combobox", { name: "Agregar producto" }));
+    await expect.element(page.getByRole("option", { name: /Azúcar/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
   });
 });

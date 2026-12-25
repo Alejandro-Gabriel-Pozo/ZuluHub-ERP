@@ -24,12 +24,19 @@ const DOMINIO_DE_ARMADOS = "src/modulos/reservas/dominio/armados.ts";
 const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";
 const REQUIERE_RESERVAS = { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PONER_TIPOS = ["tipos_de_habitacion.crear", "tipos_de_habitacion.editar"] as const;
+const PONER_NOMBRE_DE_TIPO = [...PONER_TIPOS, "tipos_de_empresa.editar"] as const;
 const PONER_HABITACIONES = ["habitaciones.crear", "habitaciones.editar"] as const;
 
 const DE_RESERVAS = (para: string): Proposito => ({
   para,
   fuente:
     "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (decisiones de Reservas del 10 y 11/12/2026) y la maqueta maqueta-pr-res-1.html que el dueño aprobó el 11/12/2026 (DEC-RES-030); quién: Gerente y Administrador",
+});
+
+const DE_TIPOS_DE_EMPRESA = (para: string): Proposito => ({
+  para,
+  fuente:
+    "arquitectura/decisiones/registro/DEC-RES-086.json y DEC-RES-084.json (plan B' de Tarifas; por asentar en Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md); quién: Gerente y Administrador (o el rol al que se delegue)",
 });
 
 const DE_BLOQUEOS = (para: string): Proposito => ({
@@ -67,7 +74,29 @@ const DE_LA_CAPACIDAD = (para: string): DefinicionDeDato => ({
   requiere: REQUIERE_RESERVAS,
 });
 
+const FILTROS_DE_CORTESIAS =
+  "apps/web/ui/plantillas/reservas/FormularioDeFiltrosDeCortesias.cliente.tsx";
+const DE_CORTESIAS = (para: string): DefinicionDeDato => ({
+  ficha: "src/modulos/reservas/consultas/precio.ts",
+  propositos: [
+    {
+      para,
+      fuente:
+        "arquitectura/decisiones/autorizaciones-del-dueno.md (A-63: cortesías con motivo, registro y reporte; DEC-RES-065); quién: Gerente y Administrador",
+    },
+  ],
+  consumidores: [FILTROS_DE_CORTESIAS],
+  ponerPor: ["estadias.dar_cortesia"],
+  requiere: REQUIERE_RESERVAS,
+});
+
 export const DATOS_DE_RESERVAS = {
+  "fecha-desde-de-cortesias": DE_CORTESIAS(
+    "Primera jornada del período del reporte de noches sin cargo; sin fechas, el mes en curso.",
+  ),
+  "fecha-hasta-de-cortesias": DE_CORTESIAS(
+    "Última jornada del período del reporte de noches sin cargo; sin fechas, hoy.",
+  ),
   "buscar-en-el-calendario": {
     ficha: "apps/web/ui/plantillas/reservas/vista-del-calendario.ts",
     propositos: [
@@ -94,9 +123,21 @@ export const DATOS_DE_RESERVAS = {
     ficha: "src/primitivas/texto/nombre-de-tipo-de-habitacion.ts",
     propositos: [
       DE_RESERVAS("Nombre del tipo de habitación al crearlo y editarlo: único por sucursal."),
+      DE_TIPOS_DE_EMPRESA(
+        "Nombre de un tipo de la empresa: único entre los activos de la empresa.",
+      ),
     ],
     consumidores: [VENTANAS_DE_TIPOS],
-    ponerPor: PONER_TIPOS,
+    ponerPor: PONER_NOMBRE_DE_TIPO,
+    requiere: REQUIERE_RESERVAS,
+  },
+  "tipo-de-empresa-del-tipo": {
+    ficha: DOMINIO,
+    propositos: [
+      DE_TIPOS_DE_EMPRESA("A qué tipo de la empresa corresponde el tipo de la sucursal."),
+    ],
+    consumidores: [VENTANAS_DE_TIPOS],
+    ponerPor: ["tipos_de_habitacion.editar"],
     requiere: REQUIERE_RESERVAS,
   },
   "encuadre-de-tipo-de-habitacion": {

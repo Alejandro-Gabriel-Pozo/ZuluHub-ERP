@@ -28,6 +28,8 @@ import {
 } from "../pago/modelo-de-pago";
 import {
   anticipoListo,
+  avisaDiferencias,
+  type FacturaAbiertaParaElegir,
   pagoACuentaListo,
   repartoEnPartesIguales,
   resumenDelPago,
@@ -43,15 +45,7 @@ import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
-export type FacturaAbiertaParaElegir = Readonly<{
-  comprobanteId: string;
-  /** El nombre ya armado («Factura A 0001-00000123»). */
-  nombre: string;
-  /** El vencimiento ya con formato; `null` si no tiene. */
-  vence: string | null;
-  /** Lo que falta pagar, texto decimal canónico. */
-  pendiente: string;
-}>;
+export type { FacturaAbiertaParaElegir };
 
 export type PropsDePanelDeCuenta = Readonly<{
   /** «Pagar a cuenta» o «Registrar anticipo»: el pago se aplica a facturas; el anticipo queda como saldo a favor y se reparte por sucursal. */
@@ -62,6 +56,8 @@ export type PropsDePanelDeCuenta = Readonly<{
   hoy: string;
   /** Las cajas abiertas de la sucursal; con efectivo se elige una. */
   cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
+  /** `false` sin el módulo Caja: no se ofrece «Efectivo». */
+  admiteEfectivo: boolean;
   /** Las facturas abiertas del proveedor, de la más antigua a la más nueva. */
   facturas: readonly FacturaAbiertaParaElegir[];
   /** Las sucursales entre las que se reparte un anticipo; sin ninguna, el reparto es «Sin sucursal» al 100. */
@@ -82,6 +78,7 @@ export function PanelDeCuenta({
   accion,
   hoy,
   cajas,
+  admiteEfectivo,
   facturas,
   sucursales,
   textos,
@@ -176,6 +173,9 @@ export function PanelDeCuenta({
         <form action={envio.enviar} onReset={sinReiniciar}>
           <ProveedorDeEnvioDeFormulario value={envio.enviando}>
             <Pila separacion={3}>
+              {tipo === "PAGO" && avisaDiferencias(modo, facturas, elegidas) ? (
+                <Aviso tono="aviso">{textos.facturaConDiferencias}</Aviso>
+              ) : null}
               <Campo
                 dato="fecha-de-pago-de-compra"
                 etiqueta={textos.fecha}
@@ -246,7 +246,7 @@ export function PanelDeCuenta({
                       cambiarMedio(fila.id, { medio });
                     }}
                     textoDeElegir={textos.sinElegir}
-                    opciones={mediosParaLaFila(filas, fila).map((m) => ({
+                    opciones={mediosParaLaFila(filas, fila, admiteEfectivo).map((m) => ({
                       valor: m,
                       etiqueta: textos.medios[m],
                     }))}
@@ -272,7 +272,7 @@ export function PanelDeCuenta({
                   ) : null}
                 </Pila>
               ))}
-              {sePuedeAgregarUnMedio(filas) ? (
+              {sePuedeAgregarUnMedio(filas, admiteEfectivo) ? (
                 <Boton
                   variante="secundaria"
                   alTocar={() => {

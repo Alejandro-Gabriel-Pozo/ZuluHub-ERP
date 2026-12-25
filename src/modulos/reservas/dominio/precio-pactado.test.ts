@@ -1,13 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
+  alCopiarSigueSiendoDeTarifa,
   esCero,
+  hayNocheGratisSinMotivo,
   importeDeRenglon,
   importeInverso,
   laNocheSePuedePasar,
   nochesSinPrecio,
   renglonesFueraDeLasNoches,
   repartirElTotal,
+  seCopiaElPrecioDeLaNoche,
+  sinNochesEnCero,
+  leerLoVisto,
+  mismasNoches,
+  sumaDeImportes,
+  totalesPorNoche,
   sumaMenorQue,
 } from "./precio-pactado";
 
@@ -114,5 +122,133 @@ describe("precio pactado: dominio", () => {
     expect(sumaMenorQue(["100.01"], ["100.00"])).toBe(false);
     expect(sumaMenorQue(["60.00", "40.00"], ["50.00", "50.00"])).toBe(false);
     expect(sumaMenorQue(["60.00", "39.99"], ["100.00"])).toBe(true);
+  });
+
+  const fila = (
+    importe: string,
+    clave: string | null,
+    origen: "TARIFA" | "MANUAL" | "PACTADO" = "MANUAL",
+    motivoDeCortesia: string | null = null,
+  ) => ({ importe, clave, origen, motivoDeCortesia });
+
+  it("el precio de una noche se copia si cobra algo y lo que está en cero es un incluido o un cero de la tarifa", () => {
+    const base = fila("70000.00", "ARMADO", "TARIFA");
+    expect(seCopiaElPrecioDeLaNoche([base])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([fila("100.00", null)])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "INCLUIDO", "PACTADO")])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "MENOR_INCLUIDO", "TARIFA")])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "ADULTO", "TARIFA")])).toBe(true);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "MENOR", "MANUAL")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", null, "PACTADO")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([base, fila("0.00", "ADULTO", "TARIFA", "Regalo")])).toBe(
+      false,
+    );
+    expect(seCopiaElPrecioDeLaNoche([fila("0.00", "ARMADO", "TARIFA")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([fila("0.00", "INCLUIDO", "PACTADO")])).toBe(false);
+    expect(seCopiaElPrecioDeLaNoche([])).toBe(false);
+  });
+
+  it("al copiar, solo el cero de la tarifa (no incluido, sin motivo) conserva su origen", () => {
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "ADULTO", "TARIFA"))).toBe(true);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.01", "ADULTO", "TARIFA"))).toBe(false);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "ADULTO", "MANUAL"))).toBe(false);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "ADULTO", "TARIFA", "Regalo"))).toBe(false);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "INCLUIDO", "TARIFA"))).toBe(false);
+    expect(alCopiarSigueSiendoDeTarifa(fila("0.00", "MENOR_INCLUIDO", "TARIFA"))).toBe(false);
+  });
+
+  it("la tarifa no pacta una noche que da cero; un incluido en cero no saca una noche que cobra", () => {
+    const r = (noche: string, importe: string) => ({ noche, importe });
+    const cobrada = [r("2026-12-10", "70000.00"), r("2026-12-10", "0.00")];
+    const gratis = [r("2026-12-11", "0.00"), r("2026-12-11", "0.00")];
+    expect(sinNochesEnCero([...gratis, ...cobrada, r("2026-12-12", "0.01")])).toEqual([
+      ...cobrada,
+      r("2026-12-12", "0.01"),
+    ]);
+    expect(sinNochesEnCero(gratis)).toEqual([]);
+    expect(sinNochesEnCero([])).toEqual([]);
+  });
+});
+
+describe("sumaDeImportes", () => {
+  it("suma exacta en texto con dos decimales; sin ninguno, cero", () => {
+    expect(sumaDeImportes(["0.10", "0.20", "70000"])).toBe("70000.30");
+    expect(sumaDeImportes([])).toBe("0.00");
+  });
+});
+
+describe("totalesPorNoche y mismasNoches", () => {
+  const visto = [
+    { noche: "2026-12-12", total: "70.00" },
+    { noche: "2026-12-13", total: "30.00" },
+  ];
+  it("suma cada noche y las ordena por fecha", () => {
+    expect(
+      totalesPorNoche([
+        { noche: "2026-12-13", importe: "30" },
+        { noche: "2026-12-12", importe: "50" },
+        { noche: "2026-12-12", importe: "20" },
+      ]),
+    ).toEqual(visto);
+    expect(totalesPorNoche([])).toEqual([]);
+  });
+  it("iguales sin importar el orden; distintos si cambia una noche, un importe, falta o se repite", () => {
+    expect(mismasNoches([...visto].reverse(), visto)).toBe(true);
+    const [a, b] = visto as [(typeof visto)[number], (typeof visto)[number]];
+    // Plata que pasa de una noche a otra sin cambiar el total.
+    expect(
+      mismasNoches(
+        [
+          { ...a, total: "60.00" },
+          { ...b, total: "40.00" },
+        ],
+        visto,
+      ),
+    ).toBe(false);
+    expect(mismasNoches([a, { ...b, noche: "2026-12-14" }], visto)).toBe(false);
+    expect(mismasNoches([a], visto)).toBe(false);
+    expect(mismasNoches(visto, [a])).toBe(false);
+    expect(mismasNoches([a, a], visto)).toBe(false);
+    expect(mismasNoches([a, a], [a, a])).toBe(false);
+  });
+});
+
+describe("leerLoVisto", () => {
+  it("deja cada importe en la forma canónica", () => {
+    expect(leerLoVisto([{ noche: "2026-12-12", total: "70" }])).toEqual({
+      ok: true,
+      valor: [{ noche: "2026-12-12", total: "70.00" }],
+    });
+    expect(leerLoVisto([])).toEqual({ ok: true, valor: [] });
+  });
+  it("rechaza lo que no es una lista, una fecha que no existe y un importe ausente, mal escrito o numérico", () => {
+    expect(leerLoVisto("70")).toEqual({ ok: false, error: "IMPORTE_INVALIDO" });
+    // Un objeto que «se lee» como fecha tampoco es un texto.
+    for (const noche of ["2026-02-30", 5, { toString: () => "2026-12-12" }]) {
+      expect(leerLoVisto([{ noche, total: "1" }])).toEqual({ ok: false, error: "FECHA_INVALIDA" });
+    }
+    for (const total of [null, undefined, "-1", "1,5", 70]) {
+      expect(leerLoVisto([{ noche: "2026-12-12", total }])).toEqual({
+        ok: false,
+        error: "IMPORTE_INVALIDO",
+      });
+    }
+  });
+});
+
+describe("hayNocheGratisSinMotivo", () => {
+  const r = (noche: string, importe: string, motivoDeCortesia: string | null = null) => ({
+    noche,
+    importe,
+    motivoDeCortesia,
+  });
+  it("solo un incluido en cero deja la noche gratis sin motivo", () => {
+    expect(hayNocheGratisSinMotivo([r("1", "0.00")])).toBe(true);
+    expect(hayNocheGratisSinMotivo([r("1", "100.00"), r("2", "0.00"), r("2", "0")])).toBe(true);
+  });
+  it("no la deja si la noche cobra algo, tiene la cortesía o no tiene renglones", () => {
+    expect(hayNocheGratisSinMotivo([])).toBe(false);
+    expect(hayNocheGratisSinMotivo([r("1", "0.00"), r("1", "0.01")])).toBe(false);
+    expect(hayNocheGratisSinMotivo([r("1", "0.00", "Aniversario"), r("1", "0.00")])).toBe(false);
   });
 });

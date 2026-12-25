@@ -1,4 +1,5 @@
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
+import { fichaDelTitular, tituloDeLaHabitacion } from "./modelo-de-la-ficha-del-titular";
 import {
   texto,
   type DiccionarioResuelto,
@@ -11,6 +12,7 @@ import {
   TIPOS_DE_DOCUMENTO as TIPOS_QUE_SE_OFRECEN,
   type DatosDeCargarReserva,
 } from "./modelo-de-cargar-reserva";
+import { precioDe, type OfertasDelPrecio, type PrecioLeido } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
@@ -34,7 +36,7 @@ import type {
  *  - **Cada estado ofrece lo suyo y solo con el permiso de ESA acción** (una ayuda: el servidor vuelve a decidir al ejecutar). Confirmada: entrada, no se presentó y cancelar; en la casa: salida;
  *    finalizada, cancelada y no se presentó: solo se mira.
  *  - **Solo lo que el servidor entregó.** El huésped muestra los datos que existen (el documento, solo del titular y solo si está completo); el producto, lo que se pudo leer; el motivo, solo en una cancelada.
- *  - **Sin dinero.** Ningún importe llega ni se dibuja.
+ *  - **Del dinero, solo el precio** por noche y el total (DEC-RES-082, `modelo-del-precio.ts`).
  *  - **Modificar una habitación (DEC-RES-049)**: solo una abierta (confirmada o en la casa). «Editar» y «Cambiar producto» con `editarEstadia` (el segundo, además, si la habitación admite algún
  *    producto que se pudo leer); «Reprogramar» con `reprogramarEstadia` (con el huésped en la casa, la entrada fija); «Vincular cliente» con `editarEstadia`, si la habitación no tiene cliente y hay
  *    clientes activos que se pudieron leer. El cliente vinculado se nombra si se pudo leer; el titular de una habitación, solo si no es el de la primera.
@@ -78,6 +80,7 @@ export type DatosDeLaReserva = Readonly<{
     armadoId: string | null;
     camaId: string | null;
     parteId: string | null;
+    precio: PrecioLeido | null;
   }>[];
 }>;
 
@@ -85,6 +88,8 @@ export type DatosDeLaReserva = Readonly<{
 export type ExtrasDeLaReserva = Readonly<{
   productos: DatosDeCargarReserva["habitaciones"] | null;
   clientes: readonly Readonly<{ id: string; nombre: string; activo: boolean }>[] | null;
+  /** La ficha que ya tiene el documento del titular. */
+  fichaDelTitular?: Readonly<{ id: string; nombre: string; activo: boolean }> | null;
 }>;
 
 const SIN_EXTRAS: ExtrasDeLaReserva = { productos: null, clientes: null };
@@ -138,7 +143,7 @@ function documentoDelTitular(
 
 function botonesDe(
   e: Habitacion,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   d: DiccionarioResuelto,
 ): BotonDeLaHabitacion[] {
   if (e.estado === "CONFIRMADA") {
@@ -173,7 +178,7 @@ function tiposDeDocumento(actual: string | null, d: DiccionarioResuelto) {
 function modificarDe(
   e: Habitacion,
   hoy: string,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva,
   d: DiccionarioResuelto,
 ): ModificarLaHabitacion {
@@ -225,7 +230,7 @@ function modificarDe(
 function tarjetaDe(
   e: Habitacion,
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva,
   d: DiccionarioResuelto,
 ): TarjetaDeLaReserva {
@@ -234,7 +239,7 @@ function tarjetaDe(
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
   return {
     id: e.id,
-    titulo: `${texto(d, "reservas.calendario.habitacion")} ${e.habitacion}`,
+    titulo: tituloDeLaHabitacion(e.habitacion, d),
     estado,
     textoDelEstado: texto(d, TEXTO_DEL_ESTADO[estado]),
     producto: producto.length === 0 ? null : producto.join(" · "),
@@ -259,6 +264,16 @@ function tarjetaDe(
         ? null
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
     version: e.version,
+    precio: precioDe(
+      e.precio,
+      {
+        ajustar: ABIERTA.has(e.estado) && puede(ofertas.ajustarPrecio),
+        copiar: ABIERTA.has(e.estado) && puede(ofertas.copiarPrecio),
+        cortesia: ABIERTA.has(e.estado) && puede(ofertas.darCortesia),
+        abierta: ABIERTA.has(e.estado),
+      },
+      d,
+    ),
     modificar: modificarDe(e, datos.hoy, ofertas, extras, d),
   };
 }
@@ -298,12 +313,15 @@ function textosDeModificar(d: DiccionarioResuelto): TextosDeModificar {
  */
 function avisoDelHuesped(
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
+  hayFicha: boolean,
   d: DiccionarioResuelto,
 ): AvisoDelHuesped | null {
   const h = datos.huesped;
   if (!h.yaSeAlojo) return null;
+  // Si el documento ya es de una ficha, crear otra no tiene salida: se propone esa.
   const ofrecer =
+    !hayFicha &&
     puede(ofertas.editarEstadia) &&
     puede(ofertas.crearCliente) &&
     datos.habitaciones.some((e) => !e.conCliente);
@@ -331,7 +349,7 @@ function avisoDelHuesped(
 
 export function armarLaReserva(
   datos: DatosDeLaReserva,
-  ofertas: Partial<OfertasDeLaPantalla>,
+  ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   extras: ExtrasDeLaReserva = SIN_EXTRAS,
   d: DiccionarioResuelto = {},
 ): ReservaArmada {
@@ -351,13 +369,19 @@ export function armarLaReserva(
         ...conValor(texto(d, "clientes.formulario.nota"), h.nota),
       ],
     },
-    aviso: avisoDelHuesped(datos, ofertas, d),
+    aviso: avisoDelHuesped(datos, ofertas, (extras.fichaDelTitular ?? null) !== null, d),
+    ficha: fichaDelTitular(
+      datos,
+      ofertas.editarEstadia === true,
+      extras.fichaDelTitular ?? null,
+      d,
+    ),
     habitaciones: {
       titulo: texto(d, "reservas.habitaciones.titulo"),
       tarjetas: datos.habitaciones.map((e) => tarjetaDe(e, datos, ofertas, extras, d)),
     },
     ventana: {
-      cancelar: texto(d, "catalogo.accion.cancelar"),
+      cancelar: texto(d, "reservas.reserva.cancelar_habitacion"),
       volver: texto(d, "ventas.ticket.volver"),
       cerrar: texto(d, "salon.texto.escritorio_cerrar"),
       motivo: texto(d, "stock.accion.motivo"),

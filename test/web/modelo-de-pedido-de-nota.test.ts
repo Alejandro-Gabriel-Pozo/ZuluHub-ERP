@@ -7,10 +7,9 @@ import {
 import { ALICUOTAS_PARA_ELEGIR } from "../../apps/web/ui/plantillas/compras/nueva/modelo-de-factura";
 import {
   ALICUOTAS_DE_LA_NOTA,
-  IMPORTE_INICIAL,
   discriminaIvaLaNota,
   huellaDeLaNota,
-  NOTA_VACIA,
+  notaVacia,
   armarElPedidoDeNota,
   type NotaEscrita,
 } from "../../apps/web/ui/plantillas/compras/notas/modelo-de-pedido-de-nota";
@@ -30,8 +29,28 @@ const completa = (cambios: Partial<NotaEscrita> = {}): NotaEscrita => ({
 });
 
 describe("el pedido de «Cargar una nota del proveedor»", () => {
-  it("la nota vacía arranca con un solo importe a la alícuota de siempre y no se puede enviar", () => {
-    expect(NOTA_VACIA).toEqual({
+  it("las devoluciones tildadas salen en el pedido; sin ninguna, no va la clave", () => {
+    expect(armarElPedidoDeNota(FACTURA, completa(), ["d1", "d2"])?.devoluciones).toEqual([
+      "d1",
+      "d2",
+    ]);
+    expect(armarElPedidoDeNota(FACTURA, completa())).not.toHaveProperty("devoluciones");
+  });
+
+  it("propone la alícuota única de la factura; con varias o ninguna, sin elegir y no se puede enviar", () => {
+    for (const alicuota of ["21", "10.5", "27", "0"]) {
+      expect(notaVacia([alicuota]).importes).toEqual([{ id: 1, alicuota, neto: "" }]);
+    }
+    for (const alicuotas of [["10.5", "21"], []]) {
+      const vacia = notaVacia(alicuotas);
+      expect(vacia.importes).toEqual([{ id: 1, alicuota: "", neto: "" }]);
+      const sinElegir = completa({ importes: [{ id: 1, alicuota: "", neto: "10.00" }] });
+      expect(armarElPedidoDeNota(FACTURA, sinElegir)).toBeNull();
+    }
+  });
+
+  it("la nota vacía arranca con un solo importe a la alícuota de la factura y no se puede enviar", () => {
+    expect(notaVacia(["21"])).toEqual({
       tipo: "",
       puntoDeVenta: "",
       numero: "",
@@ -42,8 +61,7 @@ describe("el pedido de «Cargar una nota del proveedor»", () => {
       totalSegunNota: "",
       motivo: MOTIVO_VACIO,
     });
-    expect(IMPORTE_INICIAL).toEqual({ id: 1, alicuota: "21", neto: "" });
-    expect(armarElPedidoDeNota(FACTURA, NOTA_VACIA)).toBeNull();
+    expect(armarElPedidoDeNota(FACTURA, notaVacia(["21"]))).toBeNull();
   });
 
   it("la lista de alícuotas es la de la factura (una regla, un lugar)", () => {

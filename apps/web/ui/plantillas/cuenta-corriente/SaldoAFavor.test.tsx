@@ -95,6 +95,16 @@ describe("PantallaDeSaldoAFavor", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("en el celular la tabla de lo aplicado se desliza sola, no la página, y la zona recibe el foco con su título como nombre", async () => {
+    await page.viewport(390, 844);
+    await saldo();
+    const zona = page.getByRole("region", { name: textosDeSaldoAFavor().aplicado });
+    await expect.element(zona).toHaveAttribute("tabindex", "0");
+    expect(getComputedStyle(zona.element()).overflowX).toBe("auto");
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("sin elegir el saldo a favor, «Aplicar» no sale", async () => {
     const { aplicar } = await saldo();
     await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "100");

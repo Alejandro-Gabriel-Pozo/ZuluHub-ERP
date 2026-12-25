@@ -145,6 +145,31 @@ describe.skipIf(base === null)("compras: el cargo de la factura en el libro", ()
     expect(await saldo(m)).toBe("1210.00");
   });
 
+  it("I1: repetir el mismo pedido no duplica; la misma clave con SOLO otra alícuota se rechaza y no escribe nada", async () => {
+    const m = await armar();
+    const pedido = pedidoN3(m);
+    const primera = valorDe(await c.casos.registrarFactura(m.e.operador, pedido));
+    expect(valorDe(await c.casos.registrarFactura(m.e.operador, pedido))).toMatchObject({
+      comprobanteId: primera.comprobanteId,
+      yaExistia: true,
+    });
+    const conOtroIva = {
+      ...pedido,
+      factura: {
+        ...pedido.factura,
+        lineas: [
+          { productoId: m.producto, cantidadFacturada: "1000", precioNeto: "1", alicuota: "10.5" },
+        ],
+      },
+    };
+    expect(await c.casos.registrarFactura(m.e.operador, conOtroIva)).toMatchObject({
+      ok: false,
+      error: "CLAVE_REUTILIZADA",
+    });
+    expect(await asientos(primera.comprobanteId)).toHaveLength(1);
+    expect(await saldo(m)).toBe("1210.00");
+  });
+
   it("anular la factura deja el espejo (importe opuesto, misma clase) y el saldo vuelve a cero; anularla otra vez no escribe nada más", async () => {
     const m = await armar();
     const r = valorDe(await cargarN3(m));

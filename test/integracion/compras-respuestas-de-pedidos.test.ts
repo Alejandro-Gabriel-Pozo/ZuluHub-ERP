@@ -204,7 +204,14 @@ describe.skipIf(base === null)("compras: ingesta de respuestas a pedidos de pago
       (await nuevo({ recibidaEn: hace(DIAS_DE_RESPUESTAS_A_LA_VISTA - 1), cuerpo: "del mes" })).ok,
     ).toBe(true);
     expect(
-      (await nuevo({ recibidaEn: hace(1), de: "otra@hotel.test", cuerpo: "de otra dirección" })).ok,
+      (
+        await nuevo({
+          recibidaEn: hace(1),
+          de: "otra@hotel.test",
+          cuerpo: "de otra dirección",
+          autenticidad: "DUDOSA",
+        })
+      ).ok,
     ).toBe(true);
     expect(
       (await ingesta(sistema(otra), entrada(ajeno, { recibidaEn: hace(1), cuerpo: "ajena" }))).ok,
@@ -216,8 +223,11 @@ describe.skipIf(base === null)("compras: ingesta de respuestas a pedidos de pago
       ["de otra dirección", "SIN_ASIGNAR", 1],
       ["del mes", "ASIGNADA", 1],
     ]);
+    // La autenticidad se devuelve tal cual; la que llegó sin dato es DESCONOCIDA, nunca confiable.
+    expect(r.valor.map((x) => x.autenticidad)).toEqual(["DUDOSA", "DESCONOCIDA"]);
     expect(Object.keys(r.valor[0] ?? {}).sort()).toEqual([
       "asunto",
+      "autenticidad",
       "cuerpo",
       "estado",
       "numeroDelPedido",

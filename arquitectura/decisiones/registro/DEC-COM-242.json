@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-242",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El Empleado puede subir y anular archivos de una factura, igual que Gerente y Administrador; solo llega a facturas de sus sucursales, y pagar sigue pidiendo el permiso de pagos.",
+  "que_cambia": "Lo valida el servidor, también al descargar; un doble clic no sube ni anula dos veces; anular no cambia factura, deuda ni pagos. Corrige DEC-COM-203 («sin subir ni borrar»); DEC-COM-192 sigue igual.",
+  "donde": "Dueño 24/12/2026, hoja 11 (vía Padre), punto 6 («A»). Texto completo: acta A-74."
+}

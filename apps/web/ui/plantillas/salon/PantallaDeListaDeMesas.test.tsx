@@ -55,3 +55,21 @@ describe("PantallaDeListaDeMesas", () => {
     expect(page.getByRole("link", { name: "Agregar mesa" }).elements()).toHaveLength(0);
   });
 });
+
+describe("un solo botón lleno", () => {
+  it.each([
+    [true, "Agregar mesa"],
+    [false, "Editor"],
+  ])("con «Agregar mesa» = %s el lleno es «%s»", async (puede, lleno) => {
+    await render(
+      <PantallaDeListaDeMesas
+        lista={armarLaListaDeMesas([mesa(1)], puede, MEDIDAS_DE_PRUEBA, {}, null)}
+        enlaceAlEditor={{ texto: "Editor", href: "/salon/plano" }}
+        accionDeEstado={() => ok}
+      />,
+    );
+    expect(
+      [...document.querySelectorAll('a[data-variante="primaria"]')].map((e) => e.textContent),
+    ).toEqual([lleno]);
+  });
+});

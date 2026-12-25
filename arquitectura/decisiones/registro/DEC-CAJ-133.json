@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-133",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Textos del historial y el conteo de la caja fuerte (Contar la caja fuerte, Saldo del sistema, saldo cambió, Guardado desde la caja, Sacado hacia la caja). El conteo sin diferencia no se lista.",
+  "que_cambia": "Solo rótulos y qué filas muestra el historial; se cambian sin tocar datos ni permisos. PENDIENTE DE CONSTRUIR después de main: «el conteo sin diferencia también tiene que poder verse, por ejemplo con un filtro. Prueba que el control se hizo».",
+  "donde": "Dueño 25/12/2026, hoja 12 (vía Padre): «Técnicas: OK a las 9». Padre, 22/12/2026, por fila 173: aceptó los textos 1 a 5 de E1b-2 y pidió usar «Ajuste». src/capacidades/vocabulario/textos-de-caja-fuerte.ts"
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   armarElFormularioDeReserva,
+  avisoDeCargarReserva,
   type DatosDeCargarReserva,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-cargar-reserva";
 
@@ -11,6 +12,7 @@ import {
 const DATOS: DatosDeCargarReserva = {
   hoy: "2026-12-12",
   maximoDeHabitaciones: 20,
+  faltaAsignarArmado: false,
   habitaciones: [
     {
       id: "h101",
@@ -51,6 +53,15 @@ describe("armarElFormularioDeReserva", () => {
     expect(
       armarElFormularioDeReserva(DATOS, { crearReserva: "true" as unknown as boolean }),
     ).toBeNull();
+  });
+
+  it("si falta asignar un armado lo dice, con el texto aprobado y solo a quien puede cargar", () => {
+    const sinArmado = { ...DATOS, habitaciones: [], faltaAsignarArmado: true };
+    expect(avisoDeCargarReserva(sinArmado, { crearReserva: true })).toBe(
+      "Ninguna habitación tiene un armado asignado.",
+    );
+    expect(avisoDeCargarReserva(sinArmado, {})).toBeNull();
+    expect(avisoDeCargarReserva(DATOS, { crearReserva: true })).toBeNull();
   });
 
   it("sin una habitación que admita algún armado activo no sale nada", () => {
@@ -116,7 +127,6 @@ describe("armarElFormularioDeReserva", () => {
       cama: "Cama",
       adultos: "Adultos",
       menores: "Menores",
-      importe: "Importe",
       ocupantes: "Ocupantes: {n}. Plazas: {m}.",
       agregar: "Agregar habitación",
       quitar: "Quitar",
