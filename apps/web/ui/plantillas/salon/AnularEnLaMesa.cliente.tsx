@@ -33,12 +33,14 @@ export function AnularEnLaMesa({
   return (
     <HojaDeAnularItem
       plato={{ id: plato.id, nombre: plato.nombre, cantidad: plato.cantidad }}
+      compartida={plato.compartida}
       textos={{
         anular: textos.anular,
         motivo: textos.motivo,
         cantidad: textos.cantidad,
         cancelar: textos.cancelar,
         cerrar: textos.cerrar,
+        parteQuedaSinCobrar: textos.parteQuedaSinCobrar,
       }}
       ocupado={ocupado}
       error={error}
