@@ -74,7 +74,7 @@ const PROPS = {
 };
 
 const celdasDeLaFila = (texto: string) =>
-  [...document.querySelectorAll('[aria-label="Detalle"] tbody tr')]
+  [...document.querySelectorAll('[aria-label^="Detalle: "] tbody tr')]
     .map((tr) => [...tr.querySelectorAll("td")].map((td) => td.textContent))
     .find((celdas) => celdas.includes(texto));
 
@@ -105,7 +105,24 @@ describe("PantallaDeAnulaciones", () => {
       "Ticket",
       "Producto",
       "Ticket",
+      "Producto",
+      "Cuenta",
+      "Ticket",
     ]);
+    // En cuentas y tickets no hay columnas de producto, cantidad ni estado.
+    const encabezadosDe = (nombre: string) =>
+      [...document.querySelectorAll(`[aria-label="${nombre}"] thead th`)].map(
+        (th) => th.textContent,
+      );
+    expect(encabezadosDe("Detalle: Cuenta")).toEqual([
+      "Fecha y hora",
+      "Persona",
+      "Importe",
+      "Motivo",
+      "Mesa o ticket",
+    ]);
+    expect(encabezadosDe("Detalle: Ticket")).toEqual(encabezadosDe("Detalle: Cuenta"));
+    expect(encabezadosDe("Por persona: Producto")).toEqual(["Persona", "Anulaciones", "Importe"]);
     expect(filasDe("Por persona: Producto")).toEqual([["ana@ejemplo.com", "1", "$ 1.600,00"]]);
     expect(filasDe("Por persona: Cuenta")).toEqual([["ana@ejemplo.com", "1", "$ 500,00"]]);
     expect(filasDe("Por persona: Ticket")).toEqual([["ana@ejemplo.com", "1", "$ 12.000,00"]]);
@@ -122,21 +139,11 @@ describe("PantallaDeAnulaciones", () => {
       "Mesa 4",
       "Sin enviar",
     ]);
-    expect(celdasDeLaFila("Se fueron")?.slice(2)).toEqual([
-      "Cuenta",
-      "",
-      "$ 500,00",
-      "Se fueron",
-      "",
-      "",
-    ]);
+    expect(celdasDeLaFila("Se fueron")?.slice(2)).toEqual(["$ 500,00", "Se fueron", ""]);
     expect(celdasDeLaFila("Mal cargado")?.slice(2)).toEqual([
-      "Ticket",
-      "",
       "$ 12.000,00",
       "Mal cargado",
       "Ticket N.º 7",
-      "",
     ]);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
@@ -145,9 +152,27 @@ describe("PantallaDeAnulaciones", () => {
     await page.viewport(390, 844);
     await render(<PantallaDeAnulaciones {...PROPS} informe={INFORME} />);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
-    const zona = page.getByRole("region", { name: "Detalle" });
+    const zona = page.getByRole("region", { name: "Detalle: Producto" });
     await expect.element(zona).toHaveAttribute("tabindex", "0");
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin permiso para ver personas, dice «Sin dato»: nunca «null» ni un id", async () => {
+    const sinPersona = <T extends object>(filas: readonly T[]) =>
+      filas.map((f) => ({ ...f, persona: null }));
+    await render(
+      <PantallaDeAnulaciones
+        {...PROPS}
+        informe={{
+          detalle: sinPersona(INFORME.detalle),
+          porPersona: sinPersona(INFORME.porPersona),
+          porProducto: INFORME.porProducto,
+        }}
+      />,
+    );
+    await expect.element(page.getByText("Sin dato").first()).toBeVisible();
+    expect(document.body.textContent).not.toContain("null");
+    expect(document.body.textContent).not.toContain("@");
   });
 
   it("un período sin anulaciones lo dice y no dibuja tablas", async () => {
@@ -160,6 +185,13 @@ describe("PantallaDeAnulaciones", () => {
     await expect.element(page.getByText(VACIO)).toBeVisible();
     expect(document.querySelector("table")).toBeNull();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin ninguna sucursal asignada dice a quién pedirla", async () => {
+    await render(<PantallaDeAnulaciones {...PROPS} sucursales={[]} sucursalId="" informe={null} />);
+    await expect
+      .element(page.getByText("No tenés ninguna sucursal asignada.", { exact: false }))
+      .toBeVisible();
   });
 
   it("sin sucursal elegida ofrece elegir una y no muestra ningún informe", async () => {

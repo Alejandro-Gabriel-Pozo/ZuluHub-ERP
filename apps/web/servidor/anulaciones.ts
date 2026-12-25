@@ -8,6 +8,7 @@ import {
 } from "../../../src/composicion/anulaciones-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -45,17 +46,30 @@ export async function anulacionesDeLaPagina(
   if (!sucursal.ok) return sucursal;
   const sucursalId = pedido.sucursal || sucursal.dato.efectiva;
   const periodo = periodoDeAnulaciones(contexto, pedido);
+  // Una que no está entre las elegibles no se consulta ni se muestra como elegida.
+  const elegida = sucursal.dato.elegibles.some((s) => s.id === sucursalId) ? sucursalId : "";
+  const informe =
+    elegida === ""
+      ? null
+      : await anulacionesParaLaPantalla(dependencias, contexto, {
+          sucursalId: elegida,
+          ...periodo,
+        });
   return {
     ok: true,
     dato: {
       sucursales: sucursal.dato.elegibles.map((s) => ({ id: s.id, nombre: s.nombre })),
-      // Una que no está entre las elegibles no se muestra como elegida (y la consulta la rechaza).
-      sucursalId: sucursal.dato.elegibles.some((s) => s.id === sucursalId) ? sucursalId : "",
+      sucursalId: elegida,
       ...periodo,
       informe:
-        sucursalId === ""
-          ? null
-          : await anulacionesParaLaPantalla(dependencias, contexto, { sucursalId, ...periodo }),
+        informe === null || informe.ok
+          ? informe
+          : {
+              ok: false,
+              error: await errorConElPermisoQueFalta(contexto, informe.error, [
+                "informe_de_anulaciones.ver",
+              ]),
+            },
     },
   };
 }

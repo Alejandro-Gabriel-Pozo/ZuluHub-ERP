@@ -124,8 +124,8 @@ describe.skipIf(base === null)("recorrido de anulaciones: del menú al informe",
     await porPersona.getByRole("cell", { name: "$ 800,00", exact: true }).waitFor();
     const porProducto = pagina.getByRole("region", { name: "Por producto: Ticket" });
     await porProducto.getByRole("cell", { name: "Medialuna", exact: true }).waitFor();
-    const detalle = pagina.getByRole("region", { name: "Detalle" });
-    for (const celda of ["Ticket", "Ticket N.º 1", "Error de carga", "$ 800,00"]) {
+    const detalle = pagina.getByRole("region", { name: "Detalle: Ticket" });
+    for (const celda of ["Ticket N.º 1", "Error de carga", "$ 800,00"]) {
       await detalle.getByRole("cell", { name: celda, exact: true }).waitFor();
     }
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);

@@ -114,6 +114,7 @@ export function PantallaDeAnulaciones({
           aplicar: textos.aplicar,
         }}
       />
+      {sucursales.length === 0 ? <p>{textos.sinSucursal}</p> : null}
       {error}
       {informe === null ? null : armado === null ? (
         <p>{textos.vacio}</p>
@@ -121,10 +122,7 @@ export function PantallaDeAnulaciones({
         <>
           <Totales titulo={textos.porPersona} nota={textos.nota} porTipo={armado.porPersona} />
           <Totales titulo={textos.porProducto} porTipo={armado.porProducto} />
-          <section>
-            <h2>{textos.detalle}</h2>
-            <Tabla nombre={textos.detalle} datos={armado.detalle} />
-          </section>
+          <Totales titulo={textos.detalle} porTipo={armado.detalle} />
         </>
       )}
     </div>

@@ -119,17 +119,22 @@ describe("anulacionesParaLaPantalla", () => {
     expect(rota.ok).toBe(false);
   });
 
-  it.each(["PERIODO_INVALIDO", "DEMASIADAS_ANULACIONES", "FECHA_INVALIDA"] as const)(
-    "el rechazo %s sale como el genérico",
-    async (motivo) => {
-      const r = await anulacionesParaLaPantalla(
-        dependencias(() => Promise.resolve(err(motivo))),
-        CONTEXTO,
-        PEDIDO,
-      );
-      expect(r).toMatchObject({ ok: false, error: { codigo: "CAJA_ACCION_NO_PERMITIDA" } });
-    },
-  );
+  it.each([
+    ["PERIODO_INVERTIDO", "VENTAS_PERIODO_INVERTIDO"],
+    ["PERIODO_DEMASIADO_LARGO", "VENTAS_PERIODO_DEMASIADO_LARGO"],
+    ["DEMASIADAS_ANULACIONES", "VENTAS_DEMASIADAS_ANULACIONES"],
+    ["FECHA_DESDE_INVALIDA", "VENTAS_FECHA_DESDE_INVALIDA"],
+    ["FECHA_HASTA_INVALIDA", "VENTAS_FECHA_HASTA_INVALIDA"],
+    // Lo que la persona no corrige desde los filtros sigue genérico.
+    ["IDENTIFICADOR_INVALIDO", "CAJA_ACCION_NO_PERMITIDA"],
+  ] as const)("el rechazo %s sale como %s", async (motivo, codigo) => {
+    const r = await anulacionesParaLaPantalla(
+      dependencias(() => Promise.resolve(err(motivo))),
+      CONTEXTO,
+      PEDIDO,
+    );
+    expect(r).toMatchObject({ ok: false, error: { codigo } });
+  });
 
   it("un pedido con una clave de más (p. ej. la empresa) se rechaza sin consultar", async () => {
     const r = await anulacionesParaLaPantalla(

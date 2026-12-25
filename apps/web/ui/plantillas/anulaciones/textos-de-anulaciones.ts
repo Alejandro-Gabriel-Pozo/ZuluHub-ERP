@@ -17,6 +17,8 @@ export type TextosDeAnulaciones = Readonly<{
   persona: string;
   producto: string;
   cantidad: string;
+  anulaciones: string;
+  sinSucursal: string;
   importe: string;
   motivo: string;
   mesaOTicket: string;
@@ -47,6 +49,8 @@ export function textosDeAnulaciones(): TextosDeAnulaciones {
     persona: texto({}, "clientes.lista.persona"),
     producto: texto({}, "catalogo.opciones.producto"),
     cantidad: texto({}, "ventas.venta.cantidad"),
+    anulaciones: texto({}, "cierre.control.anulaciones"),
+    sinSucursal: texto({}, "ventas.anulaciones.sin_sucursal"),
     importe: texto({}, "ventas.cobro.importe"),
     motivo: texto({}, "ventas.ticket.motivo"),
     mesaOTicket: texto({}, "ventas.anulaciones.mesa_o_ticket"),
@@ -55,7 +59,7 @@ export function textosDeAnulaciones(): TextosDeAnulaciones {
     enviado: texto({}, "presupuestos.estado.enviado"),
     cuenta: texto({}, "ventas.anulaciones.cuenta"),
     ticket: texto({}, "ventas.anulaciones.ticket"),
-    sinNombre: texto({}, "catalogo.carta.no_disponible"),
+    sinNombre: texto({}, "receta.ficha.sin_dato"),
     numeroDeMesa: (numero) =>
       texto({}, "salon.texto.admin_mesa_numero", { numero: String(numero) }),
     numeroDeTicket: (numero) => texto({}, "ventas.ticket.numero", { numero: String(numero) }),

@@ -45,11 +45,30 @@ describe("ficha de la pantalla «Anulaciones»", () => {
       "ventas.anulaciones.ticket": "Ticket",
       "ventas.anulaciones.vacio": "No hay anulaciones en este período.",
     } as const;
-    for (const [clave, texto] of Object.entries(aprobados)) {
-      expect(CATALOGO_DE_TEXTOS[clave as keyof typeof aprobados]).toMatchObject({
-        porDefecto: texto,
-        fuente: { decision: "DEC-IDE-015" },
-      });
+    // Los avisos los aceptó el orquestador (DEC-PAN-146); el resto, el dueño (DEC-IDE-015).
+    const delOrquestador = {
+      "ventas.anulaciones.periodo_largo": "El período puede tener hasta 92 días.",
+      "ventas.anulaciones.demasiadas":
+        "Hay demasiadas anulaciones en este período. Elegí menos días.",
+      "ventas.anulaciones.sin_sucursal":
+        "No tenés ninguna sucursal asignada. Pedile a quien administra tu cuenta que te la asigne.",
+    } as const;
+    for (const [decision, textos] of [
+      ["DEC-IDE-015", aprobados],
+      ["DEC-PAN-146", delOrquestador],
+    ] as const) {
+      for (const [clave, texto] of Object.entries(textos)) {
+        expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
+          porDefecto: texto,
+          fuente: { decision },
+        });
+      }
+    }
+    const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
+      c.startsWith("ventas.anulaciones."),
+    );
+    expect(propios.sort()).toEqual(Object.keys({ ...aprobados, ...delOrquestador }).sort());
+  });
     }
     const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       c.startsWith("ventas.anulaciones."),

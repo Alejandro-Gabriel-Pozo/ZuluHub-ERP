@@ -210,17 +210,26 @@ describe.skipIf(base === null)("informe de anulaciones", () => {
     expect(r.ok ? r.valor : { detalle: [] }).toMatchObject({ detalle: [] });
   });
 
-  it("un período al revés, demasiado largo o mal escrito se rechaza", async () => {
-    for (const cambios of [
-      { desde: "2026-03-02", hasta: "2026-03-01" },
-      { desde: "2026-01-01", hasta: "2026-04-03" },
-    ]) {
-      expect(await pedir(e.gerente, cambios)).toEqual({ ok: false, error: "PERIODO_INVALIDO" });
-    }
-    expect(await pedir(e.gerente, { desde: "ayer" })).toEqual({
-      ok: false,
-      error: "FECHA_INVALIDA",
-    });
+  it("un período al revés, demasiado largo o mal escrito se rechaza, cada uno con su nombre", async () => {
+    const rechaza = async (cambios: Parameters<typeof pedir>[1], error: string) =>
+      expect(await pedir(e.gerente, cambios)).toEqual({ ok: false, error });
+    await rechaza({ desde: "2026-03-02", hasta: "2026-03-01" }, "PERIODO_INVERTIDO");
+    await rechaza({ desde: "2026-01-01", hasta: "2026-04-03" }, "PERIODO_DEMASIADO_LARGO");
+    await rechaza({ desde: "ayer" }, "FECHA_DESDE_INVALIDA");
+    await rechaza({ hasta: "2026-02-30" }, "FECHA_HASTA_INVALIDA");
     expect((await pedir(e.gerente, { desde: "2026-01-01", hasta: "2026-04-02" })).ok).toBe(true);
+  });
+
+  it("con más de 2000 anulaciones no muestra una lista que parezca completa", async () => {
+    await m.filas("alter table linea_cuenta disable trigger user");
+    const [origen] = await m.filas<{ columnas: string }>(
+      "select string_agg(column_name, ', ' order by ordinal_position) as columnas from information_schema.columns where table_name = 'linea_cuenta' and column_name not in ('id', 'posicion') and is_generated = 'NEVER'",
+    );
+    const columnas = origen?.columnas as string;
+    await m.filas(
+      `insert into linea_cuenta (id, posicion, ${columnas}) select gen_random_uuid(), 1000 + g, ${columnas} from (select * from linea_cuenta where empresa_id = $1 and estado = 'ANULADA' limit 1) l, generate_series(1, 2001) g`,
+      [e.empresa],
+    );
+    expect(await pedir()).toEqual({ ok: false, error: "DEMASIADAS_ANULACIONES" });
   });
 });

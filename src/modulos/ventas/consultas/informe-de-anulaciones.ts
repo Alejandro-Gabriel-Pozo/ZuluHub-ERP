@@ -43,13 +43,14 @@ export async function informeDeAnulaciones(
   const alcance: AlcanceDeSucursales = await tx.autorizacion.sucursalesDelActor(contexto);
   const enAlcance = exigirSucursal(alcance, sucursal);
   if (!enAlcance.ok) return enAlcance;
+  // Cada error que la persona puede corregir sale con su nombre (DEC-PAN-122): la pantalla dice qué hacer.
   const desde = fechaCivilDesdeTexto(entrada.desde);
+  if (!desde.ok) return err("FECHA_DESDE_INVALIDA" as const);
   const hasta = fechaCivilDesdeTexto(entrada.hasta);
-  if (!desde.ok || !hasta.ok) return err("FECHA_INVALIDA" as const);
+  if (!hasta.ok) return err("FECHA_HASTA_INVALIDA" as const);
+  if (hasta.valor < desde.valor) return err("PERIODO_INVERTIDO" as const);
   const tope = sumarDiasCiviles(desde.valor, DIAS_MAXIMOS_DEL_INFORME - 1);
-  if (hasta.valor < desde.valor || !tope.ok || hasta.valor > tope.valor) {
-    return err("PERIODO_INVALIDO" as const);
-  }
+  if (!tope.ok || hasta.valor > tope.valor) return err("PERIODO_DEMASIADO_LARGO" as const);
   const informe = await tx.lecturasDeVentas.informeDeAnulaciones(
     contexto.empresaId,
     sucursal,
@@ -69,7 +70,8 @@ type Respondido = Promise<Resultado<InformeDeAnulaciones, ErrorDelInforme | Erro
 export function consultaDeInformeDeAnulaciones(dependencias: DependenciasDeConsultasDeVentas) {
   return (contexto: ContextoOperativo, entrada: EntradaDeInformeDeAnulaciones): Respondido =>
     dependencias.transacciones.ejecutar(
-      { contexto, aislamiento: "read committed", soloLectura: true },
+      // Serializable (de solo lectura) y no «read committed»: el detalle y los dos totales son tres consultas y tienen que ver la misma foto.
+      { contexto, aislamiento: "serializable", soloLectura: true },
       (tx): Promise<Resultado<InformeDeAnulaciones, ErrorDelInforme>> =>
         informeDeAnulaciones(tx, contexto, dependencias, entrada),
     );
