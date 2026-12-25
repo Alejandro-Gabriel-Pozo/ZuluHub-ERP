@@ -147,18 +147,14 @@ function tramosDe(
   }
   const tramos: Tramo[] = [];
   for (const [, { modelo, lista, porNoche }] of [...grupos].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    let actual: Tramo | null = null;
+    // Solo se alarga un tramo abierto por este mismo grupo.
+    const propios = tramos.length;
     for (const [dia, habitaciones] of [...porNoche].sort(([a], [b]) => a - b)) {
-      if (
-        actual !== null &&
-        actual.habitaciones === habitaciones &&
-        actual.primera + actual.noches === dia
-      ) {
-        actual = { ...actual, noches: actual.noches + 1 };
-        tramos[tramos.length - 1] = actual;
+      const previo = tramos.length > propios ? tramos.at(-1) : undefined;
+      if (previo?.habitaciones === habitaciones && previo.primera + previo.noches === dia) {
+        tramos[tramos.length - 1] = { ...previo, noches: previo.noches + 1 };
       } else {
-        actual = { modelo, lista, habitaciones, primera: dia, noches: 1 };
-        tramos.push(actual);
+        tramos.push({ modelo, lista, habitaciones, primera: dia, noches: 1 });
       }
     }
   }
