@@ -151,7 +151,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   "compras.cuentas.con_problema_bloquea": {
     porDefecto:
       "Este CBU tiene un problema. Cargá el número de nuevo y confirmalo para que salga en el mail.",
-    largoMaximo: 87,
+    largoMaximo: 120,
     usos: USO_DE_PEDIDOS,
     fuente: DUENO_2,
   },
@@ -246,7 +246,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     usos: USO,
     fuente: DUENO_2,
   },
-  "compras.cuentas.confirmar_ahora": {
+  "compras.cuentas.chequear_ahora": {
     porDefecto: "Confirmar ahora",
     usos: USO_AL_PEDIR,
     fuente: DUENO_2,

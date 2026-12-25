@@ -42,7 +42,7 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
           {aviso === null ? null : <Texto>{texto({}, aviso)}</Texto>}
           {aviso === null ? null : (
             <EnlaceDeAccion href={rutaDeLaFichaDelProveedor(id)} variante="secundaria">
-              {texto({}, "compras.cuentas.confirmar_ahora")}
+              {texto({}, "compras.cuentas.chequear_ahora")}
             </EnlaceDeAccion>
           )}
           {!hayDestinatario ? (
