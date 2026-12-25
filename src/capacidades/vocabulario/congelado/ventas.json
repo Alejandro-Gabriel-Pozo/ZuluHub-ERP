@@ -695,6 +695,48 @@
       "decision": "DEC-IDE-015"
     }
   },
+  "ventas.anulaciones.periodo_largo": {
+    "porDefecto": "El período puede tener hasta 92 días.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-146"
+    }
+  },
+  "ventas.anulaciones.demasiadas": {
+    "porDefecto": "Hay demasiadas anulaciones en este período. Elegí menos días.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-146"
+    }
+  },
+  "ventas.anulaciones.sin_sucursal": {
+    "porDefecto": "No tenés ninguna sucursal asignada. Pedile a quien administra tu cuenta que te la asigne.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-146"
+    }
+  },
   "ventas.anulaciones.fecha_y_hora": {
     "porDefecto": "Fecha y hora",
     "usos": [
