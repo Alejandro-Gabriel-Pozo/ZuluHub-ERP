@@ -1,4 +1,8 @@
-import { formatearFecha, formatearImporte } from "../../../patrones/formato-fiscal";
+import {
+  formatearCantidad,
+  formatearFecha,
+  formatearImporte,
+} from "../../../patrones/formato-fiscal";
 import {
   paginaSiguienteDe,
   type EnlaceDePaginaSiguiente,
@@ -185,7 +189,7 @@ export function armarLaFichaDelGasto(
       id: i.sucursalId ?? "sin-sucursal",
       sucursal: nombreDeLaSucursal(i.sucursalId),
       detalle: [
-        `${i.porcentaje} %`,
+        `${formatearCantidad(i.porcentaje)} %`,
         ...(i.importe === null ? [] : [formatearImporte(i.importe)]),
       ].join(" · "),
     })),
@@ -204,7 +208,7 @@ export function armarLaFichaDelGasto(
       imputaciones: h.imputaciones.map((i) => ({
         id: i.sucursalId ?? "sin-sucursal",
         sucursal: nombreDeLaSucursal(i.sucursalId),
-        detalle: `${i.porcentaje} %`,
+        detalle: `${formatearCantidad(i.porcentaje)} %`,
       })),
     })),
   };
