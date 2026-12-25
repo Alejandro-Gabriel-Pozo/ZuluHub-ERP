@@ -62,6 +62,7 @@ export function HojaDeDevolverElIngreso({
       referenciaIncierta={referenciaIncierta}
       rechazo={rechazo}
       motivoQueNoPuede={envio.motivoQueNoPuede}
+      enfocarAlAbrir
     >
       <Selector
         dato="medio-de-cobro"
