@@ -21,6 +21,7 @@ export type TextosDeCobrarACuenta = Readonly<{
   cancelar: string;
   salon: string;
   mostrador: string;
+  cobrarALaCuenta: string;
 }>;
 
 export function textosDeCobrarACuenta(): TextosDeCobrarACuenta {
@@ -41,6 +42,7 @@ export function textosDeCobrarACuenta(): TextosDeCobrarACuenta {
     cancelar: texto({}, "catalogo.accion.cancelar"),
     salon: texto({}, "salon.texto.grupo_salon"),
     mostrador: texto({}, "navegacion.grupo.mostrador"),
+    cobrarALaCuenta: texto({}, "cuenta_corriente.cobro_a_cuenta.titulo"),
   };
 }
 

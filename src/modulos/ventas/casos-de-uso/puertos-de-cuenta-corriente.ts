@@ -24,6 +24,8 @@ export type ErrorDelCargoACuenta =
   | "CLIENTE_SIN_CUENTA_HABILITADA"
   | "CUENTA_SUSPENDIDA"
   | "EXCEDE_EL_LIMITE"
+  /** Solo al cobrar: la venta ya tiene pagos aplicados en la cuenta del cliente; lo que falte se cobra desde su cuenta. */
+  | "VENTA_CON_PAGOS_EN_CUENTA"
   | "CARGO_A_CUENTA_RECHAZADO";
 
 export type CargoACuenta = Readonly<{ asientoId: string; yaExistia: boolean }>;

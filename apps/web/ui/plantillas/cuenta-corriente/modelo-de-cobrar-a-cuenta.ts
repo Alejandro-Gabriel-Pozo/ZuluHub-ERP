@@ -39,10 +39,20 @@ export type HojaParaCobrarALaCuenta = Readonly<{
     /** El ejemplar vigente que se vio: el servidor cobra solo ese. */
     ejemplarId: string;
     total: Importe;
+    /** Ya tiene pagos en la cuenta: no se cobra por el ticket. */
+    conPagos: boolean;
     venceEl: string | null;
     vencida: boolean;
     sucursal: string | null;
   }>;
+  /** Los tickets pendientes entre los que se puede elegir, del más viejo al más nuevo. */
+  tickets: readonly Readonly<{
+    ticketId: string;
+    numero: number;
+    canal: "SALON" | "MOSTRADOR";
+    fechaNegocio: string;
+    conPagos: boolean;
+  }>[];
   cajas: readonly Readonly<{
     cajaId: string;
     nombre: string;
@@ -200,4 +210,19 @@ export function armarLoCobrado(
           : formatearImporte(cobrado.saldoDelCliente.monto),
     }),
   };
+}
+
+/** Las opciones del selector «Ticket»: «4821 · Salón · 12/10/2026», en el orden que llega (del más viejo al más nuevo). */
+export function opcionesDeTicket(
+  hoja: HojaParaCobrarALaCuenta,
+  textos: TextosDeCobrarACuenta,
+): readonly Readonly<{ valor: string; etiqueta: string }>[] {
+  return hoja.tickets.map((t) => ({
+    valor: t.ticketId,
+    etiqueta: valorDelTicket(
+      String(t.numero),
+      t.canal === "SALON" ? textos.salon : textos.mostrador,
+      formatearFecha(t.fechaNegocio),
+    ),
+  }));
 }
