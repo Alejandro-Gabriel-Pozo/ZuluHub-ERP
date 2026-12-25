@@ -57,6 +57,8 @@ export const DECLARACIONES_DE_CONSULTAS = {
   facturasPediblesDelProveedor: { accion: "pedidos_de_pago.enviar" },
   // Las respuestas por correo a un pedido (0206, tramo 4): lo mismo, `pedidos_de_pago.ver` y alcance sobre TODAS.
   listarRespuestasDePedidos: { accion: "pedidos_de_pago.ver" },
+  // Bajar un archivo recibido (0280): además pide `comprobantes_de_proveedor.pagar`.
+  descargarAdjuntoDeRespuesta: { accion: "pedidos_de_pago.ver" },
   // El rastro de una factura (dueño, 17/12/2026): pide lo mismo que ver la factura; qué ve cada rol lo decide `armarElRastro`.
   rastroDeLaFactura: { accion: "comprobantes_de_proveedor.ver" },
   listarGastos: { accion: "gastos.ver" },

@@ -55,7 +55,7 @@ export function crearConsultasDeCompras(
     ...armarConsultasDeAdjuntos(leer, d),
     ...armarConsultasDeAvisosDeLaFactura(leer),
     ...armarConsultasDePedidosDePago(leer, d.libroDeProveedores),
-    ...armarConsultasDeRespuestasDePedidos(leer),
+    ...armarConsultasDeRespuestasDePedidos(leer, d),
     ...armarConsultasDelRastro(leer, d),
     ...armarConsultasDelLibroIva(leer),
     ...armarConsultasDelGastoPorRubro(crearLectorConSnapshot(d), salidasDelInforme),

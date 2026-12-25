@@ -76,6 +76,29 @@ export type EsquemaDePedidos = {
     recibida_en: SoloAlInsertar<Date>;
     registrado_en: DeLaBase<Date>;
   };
+  /** 0280: un adjunto de una respuesta, guardado o rechazado con su motivo; solo inserción. */
+  adjunto_de_respuesta: {
+    id: ConDefecto<string>;
+    empresa_id: string;
+    respuesta_id: SoloAlInsertar<string>;
+    id_externo: SoloAlInsertar<string>;
+    nombre: SoloAlInsertar<string>;
+    incrustado: SoloAlInsertar<boolean>;
+    resultado: SoloAlInsertar<"GUARDADO" | "RECHAZADO">;
+    motivo_de_rechazo: SoloAlInsertar<"FORMATO" | "TAMANO" | "MACROS" | "DANADO" | "CUPO" | null>;
+    tipo_de_contenido: SoloAlInsertar<string | null>;
+    tamano_en_bytes: SoloAlInsertar<string | null>;
+    huella_sha256: SoloAlInsertar<string | null>;
+    clave_del_objeto: SoloAlInsertar<string | null>;
+    registrado_en: DeLaBase<Date>;
+  };
+  /** 0280: marca que una respuesta ya se revisó entera en busca de adjuntos. */
+  revision_de_adjuntos: {
+    empresa_id: string;
+    respuesta_id: SoloAlInsertar<string>;
+    cantidad: SoloAlInsertar<number>;
+    registrado_en: DeLaBase<Date>;
+  };
   /** 0207: un pedido cerrado deja de recibir respuestas por correo; solo inserción, una vez por pedido. */
   cierre_de_pedido: {
     id: ConDefecto<string>;

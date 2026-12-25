@@ -68,7 +68,6 @@ export function crearRecepcionDeCorreoDeRespuesta(d: DependenciasDeLaRecepcion) 
     if (!hecho.ok) {
       // Lo permanente se descarta (reintentarlo no lo arregla): un id o remitente que no sirven, o un pedido que ya no es un original.
       if (hecho.error === "BASE_NO_DISPONIBLE") return err("BASE_NO_DISPONIBLE");
-      if (hecho.error === "PEDIDO_CERRADO") return descartar("PEDIDO_CERRADO");
       return descartar(
         hecho.error === "PEDIDO_NO_ENCONTRADO" ? "TOKEN_DESCONOCIDO" : "CORREO_ILEGIBLE",
       );

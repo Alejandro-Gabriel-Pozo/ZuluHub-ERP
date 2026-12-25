@@ -153,7 +153,6 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await ir(`/compras/pedidos-de-pago/${id}`);
     await pagina.getByRole("button", { name: "Cerrar pedido", exact: true }).click();
     const hoja = pagina.getByRole("dialog");
-    await hoja.getByText("Las respuestas que lleguen después se descartan.").waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await hoja.getByRole("button", { name: "Cerrar pedido", exact: true }).dblclick();
     await expect.poll(() => pagina.getByRole("button", { name: "Cerrar pedido" }).count()).toBe(0);

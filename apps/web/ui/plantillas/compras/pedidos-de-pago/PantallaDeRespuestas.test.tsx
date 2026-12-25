@@ -16,11 +16,15 @@ const base = {
   asunto: "Re: Pedido de pago",
   cuerpo: "Pagado.\n<img src=x onerror=alert(1)>",
   recibidaEn: "2026-12-22T15:00:00.000Z",
+  adjuntos: [],
 };
+const descargar = () => Promise.resolve(null);
 
 describe("PantallaDeRespuestas", () => {
   it("muestra pedido, remitente, fecha de Argentina, asunto y el texto como TEXTO; una confiable no lleva marca", async () => {
-    await render(<PantallaDeRespuestas respuestas={[base]} textos={textos} />);
+    await render(
+      <PantallaDeRespuestas respuestas={[base]} textos={textos} descargar={descargar} />,
+    );
     await expect.element(page.getByRole("heading", { name: "Pedido PP-000001" })).toBeVisible();
     await expect
       .element(page.getByText("administracion@hotel.test · 22/12/2026 12:00"))
@@ -42,6 +46,7 @@ describe("PantallaDeRespuestas", () => {
           { ...base, id: "3", autenticidad: "DESCONOCIDA" },
         ]}
         textos={textos}
+        descargar={descargar}
       />,
     );
     await expect.element(page.getByText("Dudosa", { exact: true })).toBeVisible();
@@ -50,7 +55,39 @@ describe("PantallaDeRespuestas", () => {
   });
 
   it("sin respuestas dice «Sin resultados»", async () => {
-    await render(<PantallaDeRespuestas respuestas={[]} textos={textos} />);
+    await render(<PantallaDeRespuestas respuestas={[]} textos={textos} descargar={descargar} />);
     await expect.element(page.getByText("Sin resultados")).toBeVisible();
+  });
+
+  it("los archivos guardados se bajan, los que no se guardaron dicen por qué y una descarga que falla se avisa en su archivo", async () => {
+    const pedidos: string[] = [];
+    await render(
+      <PantallaDeRespuestas
+        respuestas={[
+          {
+            ...base,
+            adjuntos: [
+              { adjuntoId: "a1", nombre: "transferencia.pdf", motivo: null },
+              { adjuntoId: "a2", nombre: "retencion.docx", motivo: "MACROS" },
+              { adjuntoId: "a3", nombre: "video.mp4", motivo: "FORMATO" },
+            ],
+          },
+        ]}
+        textos={textos}
+        descargar={(id) => {
+          pedidos.push(id);
+          return Promise.resolve(null);
+        }}
+      />,
+    );
+    await expect.element(page.getByText(textos.motivos.MACROS)).toBeVisible();
+    await expect
+      .element(page.getByText(`${textos.noSeGuardo}: ${textos.motivos.FORMATO}`))
+      .toBeVisible();
+    expect(page.getByRole("button", { name: textos.descargar }).elements()).toHaveLength(1);
+    await page.getByRole("button", { name: textos.descargar }).click();
+    await expect.element(page.getByText(textos.noDisponible)).toBeVisible();
+    expect(pedidos).toEqual(["a1"]);
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 });

@@ -1,4 +1,83 @@
 {
+  "compras.pedidos_de_pago.adjunto_no_guardado": {
+    "porDefecto": "No se pudo guardar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-248"
+    }
+  },
+  "compras.pedidos_de_pago.adjunto_macros": {
+    "porDefecto": "Este archivo tiene macros y no se puede recibir. Pedilo en PDF o en Word sin macros.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-248"
+    }
+  },
+  "compras.pedidos_de_pago.adjunto_formato": {
+    "porDefecto": "no es PDF, JPG, PNG ni Word",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-249"
+    }
+  },
+  "compras.pedidos_de_pago.adjunto_tamano": {
+    "porDefecto": "pesa más de 10 MB",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-249"
+    }
+  },
+  "compras.pedidos_de_pago.adjunto_danado": {
+    "porDefecto": "está dañado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-249"
+    }
+  },
+  "compras.pedidos_de_pago.adjunto_cupo": {
+    "porDefecto": "vinieron demasiados archivos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-249"
+    }
+  },
   "compras.pedidos_de_pago.respuestas_titulo": {
     "porDefecto": "Respuestas a los pedidos de pago",
     "usos": [
@@ -118,19 +197,6 @@
   },
   "compras.pedidos_de_pago.cerrar": {
     "porDefecto": "Cerrar pedido",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
-        "nombre": "textosDePedidos"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-COM-223"
-    }
-  },
-  "compras.pedidos_de_pago.cerrar_aviso": {
-    "porDefecto": "Las respuestas que lleguen después se descartan.",
     "usos": [
       {
         "como": "FUNCION",

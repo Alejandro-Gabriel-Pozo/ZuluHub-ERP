@@ -7,6 +7,10 @@ export type TextosDeRespuestas = Readonly<{
   dudosa: string;
   desconocida: string;
   sinResultados: string;
+  descargar: string;
+  noDisponible: string;
+  noSeGuardo: string;
+  motivos: Readonly<Record<"FORMATO" | "TAMANO" | "MACROS" | "DANADO" | "CUPO", string>>;
 }>;
 
 export function textosDeRespuestas(): TextosDeRespuestas {
@@ -16,5 +20,15 @@ export function textosDeRespuestas(): TextosDeRespuestas {
     dudosa: texto({}, "compras.pedidos_de_pago.respuesta_dudosa"),
     desconocida: texto({}, "compras.pedidos_de_pago.respuesta_desconocida"),
     sinResultados: texto({}, "catalogo.lista.sin_resultados"),
+    descargar: texto({}, "compras.adjuntos.descargar"),
+    noDisponible: texto({}, "error.adjuntos_no_disponibles"),
+    noSeGuardo: texto({}, "compras.pedidos_de_pago.adjunto_no_guardado"),
+    motivos: {
+      FORMATO: texto({}, "compras.pedidos_de_pago.adjunto_formato"),
+      TAMANO: texto({}, "compras.pedidos_de_pago.adjunto_tamano"),
+      MACROS: texto({}, "compras.pedidos_de_pago.adjunto_macros"),
+      DANADO: texto({}, "compras.pedidos_de_pago.adjunto_danado"),
+      CUPO: texto({}, "compras.pedidos_de_pago.adjunto_cupo"),
+    },
   };
 }

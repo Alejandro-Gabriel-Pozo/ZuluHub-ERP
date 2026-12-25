@@ -1,4 +1,8 @@
+import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { ConAlmacen } from "../casos-de-uso/adjuntos";
+import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
+import type { MotivoDeRechazoDelAdjunto } from "../dominio/adjunto-recibido";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import { esUuid } from "../persistencia/filas";
 import type {
@@ -22,7 +26,26 @@ export type RespuestaDeLista = Readonly<{
   asunto: string | null;
   cuerpo: string | null;
   recibidaEn: string;
+  /** Los archivos que traía el correo (0280). Solo para quien tiene el permiso de pagos (dueño, 25/12/2026: los comprobantes los ve quien paga); para los demás, vacío. */
+  adjuntos: readonly AdjuntoDeRespuestaDeLista[];
 }>;
+
+export type AdjuntoDeRespuestaDeLista = Readonly<{
+  adjuntoId: string;
+  nombre: string;
+  /** `null` si se guardó; si no, por qué no. */
+  motivo: MotivoDeRechazoDelAdjunto | null;
+}>;
+
+export type DescargaDeAdjuntoDeRespuesta = Readonly<{
+  nombre: string;
+  tipo: string;
+  /** Un permiso al portador de 60 segundos: no se registra ni se guarda. */
+  url: string;
+}>;
+
+/** Lo que además se pide para ver y bajar los archivos recibidos. */
+const ACCION_DE_PAGOS = ["comprobantes_de_proveedor.pagar"] as const;
 
 const ACCION = ["pedidos_de_pago.ver"] as const;
 /**
@@ -38,7 +61,10 @@ const MILISEGUNDOS_POR_DIA = 86_400_000;
  * Las respuestas por correo de los pedidos de pago de la empresa, de la más nueva a la más vieja, de los últimos `DIAS_DE_RESPUESTAS_A_LA_VISTA` días (hasta 100), con el filtro opcional de un pedido. Pide `pedidos_de_pago.ver` (gerente y administrador) y
  * alcance sobre TODAS las sucursales (falla cerrado: un rol propio con alcance parcial no las ve, como el resto de los pedidos). Las SIN_ASIGNAR salen para esos mismos roles. Nada sale de otra empresa.
  */
-export function armarConsultasDeRespuestasDePedidos(leer: Lector) {
+export function armarConsultasDeRespuestasDePedidos(
+  leer: Lector,
+  d: DependenciasDeConsultasDeCompras & ConAlmacen,
+) {
   return {
     listarRespuestasDePedidos(
       contexto: Parameters<Lector>[0],
@@ -70,6 +96,15 @@ export function armarConsultasDeRespuestasDePedidos(leer: Lector) {
           for (const id of new Set(filtradas.map((r) => r.pedidoId))) {
             numeros.set(id, (await tx.pedidosDePago.porId(contexto.empresaId, id))?.numero ?? null);
           }
+          const puedePagar = await exigirAcciones(d.reglas, ACCION_DE_PAGOS, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          const adjuntos = puedePagar.ok
+            ? await tx.adjuntosDeRespuesta.deLasRespuestas(
+                contexto.empresaId,
+                filtradas.map((r) => r.id),
+              )
+            : [];
           return ok(
             filtradas.map((r) => ({
               respuestaId: r.id,
@@ -81,8 +116,48 @@ export function armarConsultasDeRespuestasDePedidos(leer: Lector) {
               asunto: r.asunto,
               cuerpo: r.cuerpo,
               recibidaEn: r.recibidaEn.toISOString(),
+              adjuntos: adjuntos
+                .filter((a) => a.respuestaId === r.id)
+                .map((a) => ({ adjuntoId: a.id, nombre: a.nombre, motivo: a.motivo })),
             })),
           );
+        },
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** La URL firmada (60 s) de un archivo recibido. Pide ver pedidos, pagar y alcance sobre TODAS; uno de otra empresa, rechazado o inexistente es «no encontrado». */
+    descargarAdjuntoDeRespuesta(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ adjuntoId: string }>,
+    ) {
+      return leer(
+        contexto,
+        ACCION,
+        async (tx): Promise<Resultado<DescargaDeAdjuntoDeRespuesta, ErrorDeCompras>> => {
+          const puedePagar = await exigirAcciones(d.reglas, ACCION_DE_PAGOS, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!puedePagar.ok) return err("SIN_PERMISO");
+          if ((await tx.autorizacion.sucursalesDelActor(contexto)) !== "TODAS") {
+            return err("SUCURSAL_FUERA_DE_ALCANCE");
+          }
+          const adjunto = await tx.adjuntosDeRespuesta.obtener(
+            contexto.empresaId,
+            entrada.adjuntoId,
+          );
+          if (adjunto === null || adjunto.clave === null || adjunto.tipo === null) {
+            return err("ADJUNTO_NO_ENCONTRADO");
+          }
+          if (d.almacen === undefined) return err("ALMACEN_NO_DISPONIBLE");
+          try {
+            const url = d.almacen.firmarDescarga({
+              clave: adjunto.clave,
+              tipoDeContenido: adjunto.tipo,
+              nombreParaMostrar: adjunto.nombre,
+            });
+            return ok({ nombre: adjunto.nombre, tipo: adjunto.tipo, url });
+          } catch {
+            return err("ALMACEN_NO_DISPONIBLE");
+          }
         },
       ).then((r) => (r.ok ? r.valor : r));
     },

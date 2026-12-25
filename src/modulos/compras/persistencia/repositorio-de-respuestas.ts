@@ -35,7 +35,14 @@ export type RespuestaNueva = Readonly<{
  * inserta nada y `insertar` devuelve `creada: false`). El estado lo exige la base: ASIGNADA solo si el remitente es el destinatario del pedido; este repositorio lo calcula igual (una sola cuenta, en el caso de uso) y un valor distinto lo rechaza el disparador.
  */
 export interface RepositorioDeRespuestas {
-  insertar(empresa: EmpresaId, alta: RespuestaNueva): Promise<Readonly<{ creada: boolean }>>;
+  insertar(
+    empresa: EmpresaId,
+    alta: RespuestaNueva,
+  ): Promise<Readonly<{ creada: boolean; id: string | null }>>;
+  /** El id del correo en el proveedor, para pedirle los adjuntos. */
+  mensajeExternoDe(empresa: EmpresaId, respuestaId: string): Promise<string | null>;
+  /** Las respuestas desde `desde` que todavía no se revisaron en busca de adjuntos. */
+  sinRevisar(empresa: EmpresaId, desde: Date, limite: number): Promise<readonly string[]>;
   /** Las respuestas recibidas desde `desde`, de la más nueva a la más vieja (hasta `limite`). */
   recibidasDesde(
     empresa: EmpresaId,
@@ -98,7 +105,39 @@ export function crearRepositorioDeRespuestas(db: Kysely<ComprasDb>): Repositorio
         .onConflict((c) => c.columns(["empresa_id", "mensaje_externo"]).doNothing())
         .returning("id")
         .execute();
-      return { creada: filas.length === 1 };
+      return { creada: filas.length === 1, id: filas[0]?.id ?? null };
+    },
+    async mensajeExternoDe(empresa, respuestaId) {
+      if (!esUuid(respuestaId)) return null;
+      const fila = await db
+        .selectFrom("respuesta_de_pedido")
+        .select("mensaje_externo")
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", respuestaId)
+        .executeTakeFirst();
+      return fila?.mensaje_externo ?? null;
+    },
+    async sinRevisar(empresa, desde, limite) {
+      const filas = await db
+        .selectFrom("respuesta_de_pedido as r")
+        .select("r.id")
+        .where("r.empresa_id", "=", empresa)
+        .where("r.recibida_en", ">=", desde)
+        .where(({ not, exists, selectFrom }) =>
+          not(
+            exists(
+              selectFrom("revision_de_adjuntos as v")
+                .select("v.respuesta_id")
+                .where("v.empresa_id", "=", empresa)
+                .whereRef("v.respuesta_id", "=", "r.id"),
+            ),
+          ),
+        )
+        .orderBy("r.recibida_en")
+        .orderBy("r.id")
+        .limit(limite)
+        .execute();
+      return filas.map((f) => f.id);
     },
     async recibidasDesde(empresa, desde, limite) {
       const filas = await db

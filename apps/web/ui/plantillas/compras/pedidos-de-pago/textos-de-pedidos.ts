@@ -24,7 +24,6 @@ export type TextosDePedidos = Readonly<{
   causas: Readonly<Record<CausaDeNoEnviado, string>>;
   cerrado: string;
   cerrarPedido: string;
-  avisoDeCerrar: string;
   cancelar: string;
   cerrarHoja: string;
   sinResultados: string;
@@ -53,7 +52,6 @@ export function textosDePedidos(): TextosDePedidos {
     },
     cerrado: texto({}, "ventas.servicio.cerrado"),
     cerrarPedido: texto({}, "compras.pedidos_de_pago.cerrar"),
-    avisoDeCerrar: texto({}, "compras.pedidos_de_pago.cerrar_aviso"),
     cancelar: texto({}, "catalogo.accion.cancelar"),
     cerrarHoja: texto({}, "vidriera.producto.cerrar"),
     sinResultados: texto({}, "catalogo.lista.sin_resultados"),
