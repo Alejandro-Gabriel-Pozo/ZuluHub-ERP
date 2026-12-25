@@ -291,6 +291,20 @@ describe("PantallaDeCobro: la vista", () => {
     expect(c.top).toBeGreaterThan(m.top);
   });
 
+  it("a 390 px con letra de 24 px el importe se ve entero", async () => {
+    const antes = document.documentElement.style.fontSize;
+    try {
+      // La letra de la página (no la del navegador): con una regla `@media` en rem los campos no se apilaban.
+      document.documentElement.style.fontSize = "24px";
+      await hoja();
+      const importe = campo("Importe").element() as HTMLInputElement;
+      await expect.element(campo("Importe")).toHaveValue("1.000,00");
+      expect(importe.scrollWidth).toBeLessThanOrEqual(importe.clientWidth);
+    } finally {
+      document.documentElement.style.fontSize = antes;
+    }
+  });
+
   it("un toque en «Cobrar» durante la espera de apertura se ignora", async () => {
     const espera = { current: true };
     const cobrar = vi.fn<Cobrar>(() => Promise.resolve({ ok: true, dato: VENTA }));
