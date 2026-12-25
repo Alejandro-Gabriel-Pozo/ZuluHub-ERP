@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  avisaAlSalir,
+  restaurarConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../../pruebas/ayudas";
 import {
   PantallaDeNuevaCompra,
   type PropsDePantallaDeNuevaCompra,
@@ -190,5 +195,33 @@ describe("Recibir: sin precio", () => {
     await render(pantalla(servidorFalso()));
     await cargarLaRecepcion();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+});
+
+describe("recibir sin guardar", () => {
+  it("vacía no avisa; cargada avisa; recibida se apaga ANTES de salir al detalle", async () => {
+    const servidor = servidorFalso();
+    const avisabaAlSalir: boolean[] = [];
+    await render(pantalla(servidor, { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await cargarLaRecepcion();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    tocar(boton("Recibir"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it("con el resultado incierto (no se sabe si se registró) sigue avisando y no sale", async () => {
+    const irA = vi.fn();
+    await render(
+      pantalla(
+        servidorFalso(() => Promise.reject(new Error("se cortó la red"))),
+        { irA, esperaEntreVerificacionesMs: 60_000 },
+      ),
+    );
+    await cargarLaRecepcion();
+    tocar(boton("Recibir"));
+    await expect.element(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
   });
 });
