@@ -19,7 +19,7 @@ export function ProveedorDeCargaALaHabitacion({
   carga,
   children,
 }: Readonly<{ carga: CargaALaHabitacionDelCobro | undefined; children: ReactNode }>) {
-  return <CargaALaHabitacion.Provider value={carga}>{children}</CargaALaHabitacion.Provider>;
+  return <CargaALaHabitacion value={carga}>{children}</CargaALaHabitacion>;
 }
 
 /**

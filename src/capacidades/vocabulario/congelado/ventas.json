@@ -640,5 +640,86 @@
     "fuente": {
       "decision": "DEC-VEN-010"
     }
+  },
+  "ventas.habitacion.cargar": {
+    "porDefecto": "Cargar a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.elegir": {
+    "porDefecto": "Elegí la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.sin_huespedes": {
+    "porDefecto": "No hay huéspedes alojados.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.cargado": {
+    "porDefecto": "Cargado a la habitación {habitacion}.",
+    "marcadores": ["habitacion"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.sin_consumos": {
+    "porDefecto": "Esta habitación no permite cargar consumos. Cobralo en el momento.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.ya_salio": {
+    "porDefecto": "La habitación {numero} ya registró la salida. Cobrá este consumo en el momento.",
+    "marcadores": ["numero"],
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-101"
+    }
   }
 }
