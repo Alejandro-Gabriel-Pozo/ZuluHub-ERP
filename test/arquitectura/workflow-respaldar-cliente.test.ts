@@ -48,6 +48,43 @@ const CON_SECRETOS_DE_RESPALDO = ["respaldar-cliente.yml", "probar-restauracion-
 
 const CODIGOS = new Set<string>();
 
+/** Lo que puede tener el manifiesto que queda sin cifrar en R2: fechas, tamaños, cantidades y huellas. */
+const CLAVES_DEL_REDUCIDO = [
+  "cantidad_migraciones",
+  "huella_de_contenido",
+  "hora_art",
+  "sha256_del_archivo_cifrado",
+  "tablas",
+  "tamano_del_archivo_cifrado",
+  "ultima_migracion",
+].sort();
+
+/** Un manifiesto completo de ejemplo, con lo que NO puede salir. */
+const COMPLETO = {
+  version_postgres: "18.1",
+  rol: "rol_dueno_de_prueba",
+  ultima_migracion: { nombre: "0211_x.sql", checksum: "abc", autor: "persona de prueba" },
+  cantidad_migraciones: 180,
+  extensiones: { plpgsql: "1.0" },
+  tablas: { "public.persona": { filas: 3, huella: "99", ejemplo: "persona de prueba" } },
+  hora_art: "2026-12-25T10:00:00-03:00",
+  corrida: "https://ejemplo/corrida",
+  huella_de_contenido: "h",
+  aprobado_por: "usuario-de-prueba",
+};
+
+/** El filtro de `jq` del workflow, ejecutado sobre el ejemplo. */
+function reducir(filtro: string): Record<string, unknown> {
+  const r = spawnSync("jq", ["--arg", "sha", "s", "--argjson", "tamano", "10", filtro], {
+    encoding: "utf8",
+    input: JSON.stringify(COMPLETO),
+  });
+  return r.status === 0 ? (JSON.parse(r.stdout) as Record<string, unknown>) : {};
+}
+
+const clavesDelReducido = (filtro: string): string =>
+  JSON.stringify(Object.keys(reducir(filtro)).sort());
+
 /** Los ambientes que se respaldan, cada uno con su frase EXACTA y su prefijo en R2 (lista cerrada; uno nuevo es decisión del dueño). */
 const AMBIENTES_PERMITIDOS: Readonly<Record<string, { frase: string; codigo: string }>> = {
   "cliente-hdn": { frase: "RESPALDAR CLIENTE-HDN", codigo: "hdn" },
@@ -329,6 +366,23 @@ function problemasDe(texto: string, todos: Record<string, string>): string[] {
       ),
   );
 
+  // Lo único que va SIN CIFRAR a R2 es el manifiesto reducido.
+  exigir(
+    "a-r2-solo-el-manifiesto-reducido",
+    /aws s3 cp manifiesto-para-r2\.json "s3:\/\/\$PEDERNAL_R2_BUCKET\/\$PREFIJO\.manifiesto\.json"/.test(
+      limpio,
+    ) && !/aws s3 cp manifiesto\.json /.test(limpio),
+  );
+  const filtroDelReducido =
+    /\n {12}'(\{hora_art[^']*)' \\\n {12}manifiesto\.json > manifiesto-para-r2\.json\n/.exec(
+      limpio,
+    )?.[1];
+  exigir(
+    "manifiesto-reducido-sin-nombres-ni-direcciones",
+    filtroDelReducido !== undefined &&
+      clavesDelReducido(filtroDelReducido) === JSON.stringify(CLAVES_DEL_REDUCIDO),
+  );
+
   return problemas;
 }
 
@@ -341,6 +395,14 @@ function leerTodos(): Record<string, string> {
 }
 
 const VIOLACIONES: Array<[string, (t: string) => string]> = [
+  [
+    "a-r2-solo-el-manifiesto-reducido",
+    (t) => t.replace("aws s3 cp manifiesto-para-r2.json ", "aws s3 cp manifiesto.json "),
+  ],
+  ...["aprobado_por", "rol", "corrida"].map((campo): [string, (t: string) => string] => [
+    "manifiesto-reducido-sin-nombres-ni-direcciones",
+    (t) => t.replace("'{hora_art, ", `'{hora_art, ${campo}, `),
+  ]),
   [
     "solo-se-suben-archivos-cifrados",
     (t) =>
@@ -661,5 +723,19 @@ describe("lo que el respaldo dice de un error en el registro público", () => {
     ["ERROR:  permission denied for table persona\n", "permiso"],
   ])("de %j dice solo «%s»", (stderr, esperado) => {
     expect(decir(stderr)).toBe(esperado);
+  });
+});
+
+describe("el manifiesto que queda sin cifrar en R2", () => {
+  it("no lleva personas, roles ni direcciones, tampoco escondidos dentro de una tabla o de la migración", () => {
+    const filtro = /'(\{hora_art[^']*)'/.exec(ARCHIVO)?.[1] ?? "";
+    const reducido = reducir(filtro);
+    expect(reducido["tablas"]).toEqual({ "public.persona": { filas: 3, huella: "99" } });
+    expect(reducido["ultima_migracion"]).toEqual({ nombre: "0211_x.sql", checksum: "abc" });
+    expect(Object.values(reducido)).not.toContain("usuario-de-prueba");
+    // La restauración compara estos dos campos contra la base restaurada.
+    expect(Object.keys(reducido)).toEqual(
+      expect.arrayContaining(["tablas", "ultima_migracion", "sha256_del_archivo_cifrado"]),
+    );
   });
 });
