@@ -6,6 +6,7 @@ import {
   aportesDeLaEmpresa,
   leerControles,
   referenciaDe,
+  soloElDetallePermitido,
   type AporteNoDisponible,
   type EntradaDeJornada,
 } from "../comun";
@@ -93,16 +94,14 @@ export function armarControlesDeLaJornada<TAportes>({
             })),
           });
         }
-        const leidos = await leerControles(
-          tx,
-          aportesDeLaEmpresa(reglas, datos, aportes),
-          referenciaDe(clave),
-        );
+        const delDia = aportesDeLaEmpresa(reglas, datos, aportes);
+        const leidos = await leerControles(tx, delDia, referenciaDe(clave));
         if (!leidos.ok) return leidos;
+        const visibles = await soloElDetallePermitido(reglas, datos, delDia, leidos.valor);
         return ok({
           estado: jornada.estado,
           huella: huellaDeControles(leidos.valor),
-          controles: ordenarControles(leidos.valor).map((control) => ({
+          controles: ordenarControles(visibles).map((control) => ({
             modulo: control.modulo,
             clave: control.clave,
             severidad: control.severidad,

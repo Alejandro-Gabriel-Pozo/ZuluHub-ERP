@@ -11,6 +11,7 @@ import {
   type AporteNoDisponible,
   type EntradaDeJornada,
   type ErrorDeClaveDeJornada,
+  soloElDetallePermitido,
 } from "../comun";
 import {
   entidadDeJornada,
@@ -88,14 +89,14 @@ export function armarIniciarAuditoria<TAportes>({
         if (!decision.ok) return decision;
         if (decision.valor === "YA_ESTABA") return ok({ yaEstabaEnAuditoria: true });
 
-        const impedimentos = await leerImpedimentos(
-          tx,
-          aportesDeLaEmpresa(reglas, datos, aportes),
-          referenciaDe(clave),
-        );
+        const delDia = aportesDeLaEmpresa(reglas, datos, aportes);
+        const impedimentos = await leerImpedimentos(tx, delDia, referenciaDe(clave));
         if (!impedimentos.ok) return impedimentos;
         if (impedimentos.valor.length > 0) {
-          return err({ codigo: "JORNADA_CON_IMPEDIMENTOS", impedimentos: impedimentos.valor });
+          return err({
+            codigo: "JORNADA_CON_IMPEDIMENTOS",
+            impedimentos: await soloElDetallePermitido(reglas, datos, delDia, impedimentos.valor),
+          });
         }
         await tx.jornadas.iniciarAuditoria(clave, persona, contexto.ahora);
         await tx.auditoria.registrar({

@@ -155,9 +155,16 @@ export type AporteFalso = AporteAlCierreDelDia<TxDePrueba> & {
   alCongelar: ((tx: TxDePrueba) => Promise<void>) | null;
 };
 
+/** El permiso del detalle que declara el aporte real de cada módulo; para un módulo inventado, el del propio cierre. */
+const accionDelModulo = (modulo: string) =>
+  (({ caja: "cajas.ver", ventas: "ventas.ver", stock: "stock.ver" }) as const)[
+    modulo as "caja" | "ventas" | "stock"
+  ] ?? "jornadas.ver";
+
 export function aporteFalso(modulo: string, controles: ControlDelDia[] = []): AporteFalso {
   const aporte: AporteFalso = {
     modulo,
+    accionDelDetalle: accionDelModulo(modulo),
     controlesActuales: controles,
     impedimentosActuales: [],
     falla: "NINGUNA",
@@ -236,6 +243,7 @@ export function aporteDeActividad(modulo: string): AporteAlCierreDelDia<TxDePrue
     control(`${modulo}.sesiones_sin_cerrar`, "BLOQUEA", await contarActividad(tx, j, "sesion"));
   return {
     modulo,
+    accionDelDetalle: accionDelModulo(modulo),
     async impedimentos(tx, j) {
       return ok([await sesiones(tx, j)]);
     },
