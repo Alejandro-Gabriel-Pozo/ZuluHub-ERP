@@ -165,14 +165,14 @@ export const DATOS_DE_VENTAS = {
     ponerPor: ["tickets.corregir", "cuentas.anular_linea", "salon.cerrar_sin_consumo"],
     requiere: REQUIERE_VENTAS,
   },
-  // Plan B (dueño, 25/12/2026; DEC-VEN-142): lista cerrada de dos opciones; el servidor la vuelve a validar (`anulacion-registrada.ts`) y la base también (0260).
+  // Plan B (dueño, 25/12/2026; DEC-VEN-151): lista cerrada de dos opciones; el servidor la vuelve a validar (`anulacion-registrada.ts`) y la base también (0260).
   "destino-de-lo-anulado": {
     ficha: "src/modulos/comandas/casos-de-uso/anulacion-registrada.ts",
     propositos: [
       {
         para: "Qué pasó con el producto que se anula después de enviado: volvió al stock o no se preparó, o se perdió o se consumió (solo lo segundo se descuenta).",
         fuente:
-          "arquitectura/propuestas/plan-b-anulaciones/plan.md (dueño 25/12/2026, plan B, textos aprobados; DEC-VEN-142)",
+          "arquitectura/propuestas/plan-b-anulaciones/plan.md (dueño 25/12/2026, plan B, textos aprobados; DEC-VEN-151)",
       },
     ],
     consumidores: [ANULAR_UN_ITEM_ENVIADO],

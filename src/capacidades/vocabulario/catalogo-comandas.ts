@@ -66,7 +66,7 @@ export const TEXTOS_DE_COMANDAS = {
   "comandas.texto.anulacion_cancelar": { porDefecto: "Cancelar" },
   "comandas.texto.anulacion_anulo": { porDefecto: "Anuló" },
   "comandas.texto.anulacion_quedan": { porDefecto: "Quedan" },
-  // Plan B (dueño, 25/12/2026; DEC-VEN-142): qué pasó con el producto que se anula después de enviado.
+  // Plan B (dueño, 25/12/2026; DEC-VEN-151): qué pasó con el producto que se anula después de enviado.
   "comandas.texto.anulacion_que_paso": { porDefecto: "¿Qué pasó con el producto?" },
   "comandas.texto.anulacion_volvio": { porDefecto: "Volvió al stock o no se preparó" },
   "comandas.texto.anulacion_se_perdio": { porDefecto: "Se perdió o se consumió" },

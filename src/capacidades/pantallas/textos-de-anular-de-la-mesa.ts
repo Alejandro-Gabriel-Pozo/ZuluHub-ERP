@@ -1,6 +1,6 @@
-/** «¿Qué pasó con el producto?» y sus dos respuestas (DEC-VEN-142), en su propio archivo para que `ficha-de-la-mesa.ts` no pase del tope de líneas. */
+/** «¿Qué pasó con el producto?» y sus dos respuestas (DEC-VEN-151), en su propio archivo para que `ficha-de-la-mesa.ts` no pase del tope de líneas. */
 const FUENTE = {
-  decidio: "el dueño, 25/12/2026 (plan B; DEC-VEN-142)",
+  decidio: "el dueño, 25/12/2026 (plan B; DEC-VEN-151)",
   donde: "arquitectura/propuestas/plan-b-anulaciones/plan.md",
 } as const;
 
