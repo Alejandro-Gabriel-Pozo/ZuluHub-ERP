@@ -208,7 +208,7 @@ export type EntradaDeMarcarProblema = Readonly<{
 export type SalidaDeMarcarProblema = Readonly<{ yaExistia: boolean }>;
 
 /**
- * MARCAR con problema la cuenta vigente (quién avisó, qué dijo). Desde ahí no salen pedidos con ese CBU y los ya enviados sin pagar quedan para resolver (se calcula). No se desmarca: se carga la cuenta
+ * MARCAR con problema la cuenta vigente (quién avisó, qué dijo). Desde ahí ese número no sale en ningún mail y los ya enviados sin pagar quedan para resolver (se calcula). No se desmarca: se carga la cuenta
  * nueva y se confirma. Repetir no escribe.
  */
 export function armarMarcarCuentaConProblema(dependencias: DependenciasDeCompras) {
