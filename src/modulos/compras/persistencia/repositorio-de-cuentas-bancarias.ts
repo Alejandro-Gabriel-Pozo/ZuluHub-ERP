@@ -53,6 +53,7 @@ export interface RepositorioDeCuentasBancarias {
       atendio: string;
       habladoEl: string;
       origenDelContacto: OrigenDelContacto | null;
+      detalleDelOrigen: string | null;
       contactoAnterior: boolean;
       por: PersonaId;
     }>,
@@ -204,6 +205,7 @@ export function crearRepositorioDeCuentasBancarias(
           atendio: datos.atendio,
           hablado_el: datos.habladoEl,
           origen_del_contacto: datos.origenDelContacto,
+          detalle_del_origen: datos.detalleDelOrigen,
           contacto_anterior: datos.contactoAnterior,
           confirmado_por: datos.por,
         })

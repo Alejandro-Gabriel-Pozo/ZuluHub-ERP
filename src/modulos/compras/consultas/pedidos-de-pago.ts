@@ -58,8 +58,7 @@ export type AvisoDeDetalle = Readonly<{
   numero: number | null;
   importe: string;
   nuevo: string;
-  /** `RETENIDO`: no sale porque Administración ya respondió con un archivo. */
-  estado: "ENVIADO" | "EN_COLA" | "FALLO" | "RETENIDO";
+  estado: "ENVIADO" | "EN_COLA" | "FALLO";
 }>;
 
 export type DetalleDePedido = PedidoDeLista &
@@ -122,10 +121,10 @@ async function estadoDelEnvio(
       }
     }
   }
-  // Un aviso retenido es una alerta: hay que resolverlo a mano.
+  // Cambió una factura y Administración ya había respondido con un archivo: hay que revisarlo a mano.
   if (!anulado) {
     const avisos = await tx.avisosDeCambio.delPedido(empresaId, pedidoId);
-    if (avisos.some((a) => a.retenido)) paraResolver = true;
+    if (avisos.some((a) => a.conRespuesta)) paraResolver = true;
   }
   let correo: PedidoDeLista["correo"] = "EN_COLA";
   if (rebotado) correo = "REBOTADO";
@@ -254,8 +253,7 @@ export function armarConsultasDePedidosDePago(
           for (const a of await tx.avisosDeCambio.delPedido(contexto.empresaId, p.id)) {
             const c = await tx.comprobantesDeProveedor.obtener(contexto.empresaId, a.comprobanteId);
             let estado: AvisoDeDetalle["estado"] = "EN_COLA";
-            if (a.retenido) estado = "RETENIDO";
-            else if (a.envios.includes("ENVIADO")) estado = "ENVIADO";
+            if (a.envios.includes("ENVIADO")) estado = "ENVIADO";
             else if (a.envios.at(-1) === "FALLO_DEFINITIVO") estado = "FALLO";
             avisos.push({
               avisoId: a.id,
@@ -287,6 +285,27 @@ export function armarConsultasDePedidosDePago(
               registradoEn: e.registradoEn.toISOString(),
             })),
           });
+        },
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** El pedido activo (sin anular) en el que está esa factura, o `null`. Solo para preguntar al registrar su pago. */
+    pedidoActivoDeLaFactura(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ comprobanteId: string }>,
+    ) {
+      return leer(
+        contexto,
+        ["comprobantes_de_proveedor.pagar"] as const,
+        async (
+          tx,
+        ): Promise<Resultado<{ pedidoId: string; numero: number } | null, ErrorDeCompras>> => {
+          const { empresaId } = contexto;
+          const id = await tx.pedidosDePago.pedidoVigenteDeLaFactura(
+            empresaId,
+            entrada.comprobanteId,
+          );
+          const pedido = id === null ? null : await tx.pedidosDePago.porId(empresaId, id);
+          return ok(pedido?.numero == null ? null : { pedidoId: pedido.id, numero: pedido.numero });
         },
       ).then((r) => (r.ok ? r.valor : r));
     },

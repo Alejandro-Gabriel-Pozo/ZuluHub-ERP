@@ -169,23 +169,49 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(codigoDe(await conDatos(m.e.gerente, "ventas@proveedor.test", ""))).toBe(
       "CUENTA_INVALIDA",
     );
-    // Otra persona con el permiso puede con el actual; quien lo cambió, con el anterior.
-    expect(codigoDe(await conDatos(m.e.gerente, "ventas@proveedor.test"))).toBe("ok");
-    expect(await contar(m, "confirmacion_de_cuenta", "contacto_anterior")).toBe(1);
-    const nueva = valorDe(await cargar(m, 71, 1)).cuentaId;
+    expect(codigoDe(await conDatos(m.e.gerente, "ventas@proveedor.test", "OTRO"))).toBe(
+      "CUENTA_INVALIDA",
+    );
+    // Quien cambió el correo tampoco entra por el teléfono mandando el dato nuevo.
     expect(
       codigoDe(
-        await c.casos.confirmarCuentaBancaria(m.e.administrador, {
+        await c.casos.confirmarCuentaBancaria(m.e.gerente, {
           proveedorId: m.proveedor,
-          cuentaId: nueva,
-          medio: "EMAIL",
+          cuentaId,
+          medio: "TELEFONO",
           contacto: "otro@proveedor.test",
           como: "TELEFONO",
           atendio: "Marta",
           habladoEl: "2026-10-01",
+          origenDelContacto: "WEB",
         }),
       ),
-    ).toBe("ok");
+    ).toBe("CONTACTO_INVALIDO");
+    // Otra persona con el permiso puede con el actual; quien lo cambió, con el anterior.
+    expect(codigoDe(await conDatos(m.e.gerente, "ventas@proveedor.test"))).toBe("ok");
+    expect(await contar(m, "confirmacion_de_cuenta", "contacto_anterior")).toBe(1);
+    const nueva = valorDe(await cargar(m, 71, 1)).cuentaId;
+    const conElNuevo = (quien: typeof m.e.gerente) =>
+      c.casos.confirmarCuentaBancaria(quien, {
+        proveedorId: m.proveedor,
+        cuentaId: nueva,
+        medio: "EMAIL",
+        contacto: "otro@proveedor.test",
+        como: "TELEFONO",
+        atendio: "Marta",
+        habladoEl: "2026-10-01",
+      });
+    // A la vez: la otra persona confirma; quien cambió el contacto nunca es quien queda registrado.
+    const aLaVez = await Promise.all([conElNuevo(m.e.gerente), conElNuevo(m.e.administrador)]);
+    expect(codigoDe(aLaVez[1])).toBe("ok");
+    // Si llega primero se rechaza; si llega después, ya está confirmada y no escribe nada.
+    expect(["ok", "CONTACTO_RECIEN_CAMBIADO"]).toContain(codigoDe(aLaVez[0]));
+    expect(
+      await c.filas<{ confirmado_por: string }>(
+        "select confirmado_por from confirmacion_de_cuenta where cuenta_id = $1",
+        [nueva],
+      ),
+    ).toEqual([{ confirmado_por: m.e.administrador.personaId }]);
   });
 
   /** Un mundo con destinatario y una factura con saldo. */
@@ -447,7 +473,7 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(await contar(m, "reenvio_de_pedido")).toBe(1);
   });
 
-  it("C7: cada cambio de una factura pedida se avisa una vez, con el mismo asunto; reintentar un aviso fallido no lo duplica; con respuesta con archivo queda retenido", async () => {
+  it("C7: cada cambio de una factura pedida se avisa una vez, con el mismo asunto; reintentar un aviso fallido no lo duplica; con respuesta con archivo sale igual y queda la alerta", async () => {
     const { m, factura } = await listo();
     const otra = await gastoDe(c, m, "1000.00", "1210.00");
     const pedidoId =
@@ -521,8 +547,79 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     );
     valorDe(await c.casos.anularGasto(m.e.gerente, { comprobanteId: otra, motivo: "prueba" }));
     expect(valorDe(await repasar(sistema()))).toEqual({ avisos: 1 });
-    expect(await contar(m, "aviso_de_cambio", "retenido")).toBe(1);
-    expect(await contar(m, "trabajo", "tipo = 'avisar_cambio_de_factura'")).toBe(2);
+    // Sale igual, y además queda la alerta.
+    expect(await contar(m, "aviso_de_cambio", "con_respuesta")).toBe(1);
+    expect(await contar(m, "trabajo", "tipo = 'avisar_cambio_de_factura'")).toBe(3);
+    expect(await paraResolver(m)).toEqual([true]);
+  });
+
+  it("al pagar una factura pedida hay que contestar si es el del pedido: si no, sale el aviso; si cambió el pedido, se dice; repetir no duplica", async () => {
+    const { m, factura } = await listo();
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    await envios(m).correr({ pedidoId });
+    const clave = nuevoId();
+    const pagar = (delPedido?: { pedidoId: string; esElPago: boolean }, c2 = clave) =>
+      c.casos.declararPago(m.e.gerente, {
+        comprobanteId: factura,
+        clave: c2,
+        fechaDePago: "2026-10-11",
+        medio: "TRANSFERENCIA",
+        ...(delPedido === undefined ? {} : { delPedido }),
+      });
+    expect(codigoDe(await pagar())).toBe("PAGO_PIDE_RESPUESTA_DEL_PEDIDO");
+    expect(codigoDe(await pagar({ pedidoId: nuevoId(), esElPago: false }))).toBe(
+      "PAGO_EL_PEDIDO_CAMBIO",
+    );
+    const dos = await Promise.all([
+      pagar({ pedidoId, esElPago: false }),
+      pagar({ pedidoId, esElPago: false }),
+    ]);
+    expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(await contar(m, "respuesta_de_pago_sobre_pedido")).toBe(1);
+    const repasar = crearRepasoDeFacturasCambiadas({
+      transacciones: c.entorno,
+      libroDeProveedores: crearLibroDeProveedores(),
+    });
+    const sistema = {
+      tipo: "OPERATIVO" as const,
+      empresaId: comoEmpresaId(m.e.empresa),
+      personaId: null,
+      marcaDeEntrada: null,
+      ahora: new Date(),
+    };
+    expect(valorDe(await repasar(sistema))).toEqual({ avisos: 1 });
+    expect(valorDe(await repasar(sistema))).toEqual({ avisos: 0 });
+    expect(await contar(m, "aviso_de_cambio", "tipo = 'PAGADA'")).toBe(1);
+  });
+
+  it("si el pago es el del pedido no sale ningún aviso", async () => {
+    const { m, factura } = await listo();
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    await envios(m).correr({ pedidoId });
+    valorDe(
+      await c.casos.declararPago(m.e.gerente, {
+        comprobanteId: factura,
+        clave: nuevoId(),
+        fechaDePago: "2026-10-11",
+        medio: "OTRO",
+        delPedido: { pedidoId, esElPago: true },
+      }),
+    );
+    const repasar = crearRepasoDeFacturasCambiadas({
+      transacciones: c.entorno,
+      libroDeProveedores: crearLibroDeProveedores(),
+    });
+    expect(
+      valorDe(
+        await repasar({
+          tipo: "OPERATIVO",
+          empresaId: comoEmpresaId(m.e.empresa),
+          personaId: null,
+          marcaDeEntrada: null,
+          ahora: new Date(),
+        }),
+      ),
+    ).toEqual({ avisos: 0 });
   });
 
   it("un pago por transferencia guarda con qué cuenta se hizo", async () => {

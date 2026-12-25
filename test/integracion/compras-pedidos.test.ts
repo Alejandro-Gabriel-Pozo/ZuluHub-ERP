@@ -683,13 +683,14 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       const p = valorDe(await enviar(m, [{ comprobanteId: factura, importe }])).pedidos[0];
       return { m, factura, pedidoId: p?.pedidoId ?? "" };
     };
-    const pagarEntera = async (m: MundoDePagos, factura: string) =>
+    const pagarEntera = async (m: MundoDePagos, factura: string, pedidoId: string) =>
       valorDe(
         await c.casos.declararPago(m.e.gerente, {
           clave: nuevoId(),
           comprobanteId: factura,
           fechaDePago: "2026-10-11",
           medio: "TRANSFERENCIA",
+          delPedido: { pedidoId, esElPago: true },
         }),
       );
     const constanciaDeDeudaCambiada = {
@@ -701,7 +702,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
     it("con la factura pagada mientras el correo estaba en cola no sale: UNA constancia y UNA auditoría aunque el trabajo se repita, también a la vez", async () => {
       const { m, factura, pedidoId } = await pedidoPorTodo();
-      await pagarEntera(m, factura);
+      await pagarEntera(m, factura, pedidoId);
       const correo = crearCorreoFalso();
       const manejador = manejadorCon(correo);
       expect(
@@ -793,7 +794,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         transacciones: {
           ejecutar: async (opciones, trabajo) => {
             transacciones += 1;
-            if (transacciones === 2) await pagarEntera(m, factura);
+            if (transacciones === 2) await pagarEntera(m, factura, pedidoId);
             return c.entorno.ejecutar(opciones, trabajo);
           },
         },
@@ -836,7 +837,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
     it("un pago ANULADO no cuenta: pagada entera y anulado el pago antes del envío, el correo sale", async () => {
       const { m, factura, pedidoId } = await pedidoPorTodo();
-      const pago = await pagarEntera(m, factura);
+      const pago = await pagarEntera(m, factura, pedidoId);
       valorDe(
         await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Se cargó mal" }),
       );

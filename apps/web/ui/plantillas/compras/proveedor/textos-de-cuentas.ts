@@ -20,7 +20,8 @@ export type TextosDeCuentas = Readonly<{
   nombreDeQuienAtendio: string;
   fechaEnQueSeHablo: string;
   origenDelContacto: string;
-  origenes: Readonly<Record<"FACTURA" | "WEB" | "EN_PERSONA", string>>;
+  origenes: Readonly<Record<"FACTURA" | "WEB" | "EN_PERSONA" | "OTRO", string>>;
+  detalle: string;
   problemaAnterior: string;
   cuitDistinto: string;
   ultimoPago: string;
@@ -66,7 +67,9 @@ export function textosDeCuentas(): TextosDeCuentas {
       FACTURA: texto({}, "compras.cuentas.origen_factura"),
       WEB: texto({}, "compras.cuentas.origen_web"),
       EN_PERSONA: texto({}, "compras.cuentas.origen_en_persona"),
+      OTRO: texto({}, "compras.cuentas.como_otro"),
     },
+    detalle: texto({}, "compras.cuentas.detalle_del_origen"),
     problemaAnterior: texto({}, "compras.cuentas.problema_anterior"),
     cuitDistinto: texto({}, "compras.cuentas.cuit_distinto"),
     ultimoPago: texto({}, "compras.cuentas.ultimo_pago"),

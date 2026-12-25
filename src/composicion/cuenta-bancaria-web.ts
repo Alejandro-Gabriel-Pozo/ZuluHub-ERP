@@ -147,6 +147,7 @@ const formaDeConfirmar = z.strictObject({
   atendio: texto,
   habladoEl: texto,
   origenDelContacto: texto,
+  detalleDelOrigen: texto,
 });
 
 export function confirmarLaCuentaBancaria(

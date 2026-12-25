@@ -162,10 +162,12 @@ export function HojaDeConfirmarCbu({
   const [atendio, setAtendio] = useState("");
   const [habladoEl, setHabladoEl] = useState(hoy);
   const [origen, setOrigen] = useState("");
+  const [detalleDelOrigen, setDetalleDelOrigen] = useState("");
   const bloqueo = contactos.find((c) => `${c.medio}:${c.contacto}` === elegido)?.bloqueo ?? null;
   const completo =
     [elegido, como, atendio.trim(), habladoEl].every((v) => v !== "") &&
     (!pideOrigen || origen !== "") &&
+    (origen !== "OTRO" || detalleDelOrigen.trim() !== "") &&
     bloqueo === null;
   const opciones = (textosDe: Readonly<Record<string, string>>) =>
     Object.entries(textosDe).map(([valor, etiqueta]) => ({ valor, etiqueta }));
@@ -223,15 +225,27 @@ export function HojaDeConfirmarCbu({
             alCambiar={setHabladoEl}
           />
           {pideOrigen ? (
-            <Selector
-              dato="de-donde-salio-el-contacto-del-proveedor"
-              etiqueta={textos.origenDelContacto}
-              nombre="origenDelContacto"
-              valor={origen}
-              alCambiar={setOrigen}
-              textoDeElegir="—"
-              opciones={opciones(textos.origenes)}
-            />
+            <>
+              <Selector
+                dato="de-donde-salio-el-contacto-del-proveedor"
+                etiqueta={textos.origenDelContacto}
+                nombre="origenDelContacto"
+                valor={origen}
+                alCambiar={setOrigen}
+                textoDeElegir="—"
+                opciones={opciones(textos.origenes)}
+              />
+              {origen === "OTRO" ? (
+                <Campo
+                  dato="detalle-de-donde-salio-el-contacto"
+                  etiqueta={textos.detalle}
+                  nombre="detalleDelOrigen"
+                  valor={detalleDelOrigen}
+                  alCambiar={setDetalleDelOrigen}
+                  autoComplete="off"
+                />
+              ) : null}
+            </>
           ) : null}
         </>
       }

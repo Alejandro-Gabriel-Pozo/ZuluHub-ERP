@@ -36,6 +36,16 @@ const USO_AL_PEDIR = [
 /** Lo que el dueño respondió el 25/12 a las 16:21 (DEC-COM-252) y lo que el orquestador propuso y espera su OK (DEC-COM-253). */
 const DUENO_2 = { decision: "DEC-COM-252" } as const;
 const PADRE_2 = { decision: "DEC-COM-253" } as const;
+/** La pantalla de «Declarar pago». */
+const USO_AL_PAGAR = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/app/s/app/(operacion)/compras/[id]/pago/page.tsx",
+    nombre: "PaginaDeDeclararElPago",
+  },
+] as const;
+const DUENO_3 = { decision: "DEC-COM-255" } as const;
+const DUENO_4 = { decision: "DEC-COM-256" } as const;
 const DUENO = { decision: "DEC-COM-250" } as const;
 const PADRE = { decision: "DEC-COM-251" } as const;
 
@@ -208,10 +218,10 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   },
   "compras.cuentas.contacto_bloqueado": {
     porDefecto:
-      "El contacto se cambió hace menos de 30 días. Confirmá con el anterior o pedile a otra persona que confirme.",
-    largoMaximo: 117,
+      "El contacto se cambió hace menos de 30 días. Confirmá con el contacto anterior o pedile que confirme a otra persona con permiso, que no sea quien lo cambió.",
+    largoMaximo: 166,
     usos: USO,
-    fuente: PADRE_2,
+    fuente: DUENO_3,
   },
   "compras.cuentas.contacto_bloqueado_sin_anterior": {
     porDefecto:
@@ -223,22 +233,22 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   "compras.cuentas.origen_del_contacto": {
     porDefecto: "De dónde salió el contacto",
     usos: USO,
-    fuente: PADRE_2,
+    fuente: DUENO_3,
   },
   "compras.cuentas.origen_factura": {
     porDefecto: "Factura",
     usos: USO,
-    fuente: PADRE_2,
+    fuente: DUENO_3,
   },
   "compras.cuentas.origen_web": {
     porDefecto: "Web",
     usos: USO,
-    fuente: PADRE_2,
+    fuente: DUENO_3,
   },
   "compras.cuentas.origen_en_persona": {
     porDefecto: "En persona",
     usos: USO,
-    fuente: PADRE_2,
+    fuente: DUENO_3,
   },
   "compras.cuentas.problema_anterior": {
     porDefecto: "Este CBU ya tuvo un problema el {fecha}.",
@@ -260,5 +270,32 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     porDefecto: "Enviar los datos de transferencia",
     usos: USO_DE_PEDIDOS,
     fuente: DUENO_2,
+  },
+  "compras.cuentas.detalle_del_origen": {
+    porDefecto: "Detalle",
+    usos: USO,
+    fuente: DUENO_3,
+  },
+  "compras.pagos.es_el_del_pedido": {
+    porDefecto: "¿Este pago es el del pedido {pedido}?",
+    marcadores: ["pedido"],
+    usos: USO_AL_PAGAR,
+    fuente: DUENO_4,
+  },
+  "compras.pagos.si": {
+    porDefecto: "Sí",
+    usos: USO_AL_PAGAR,
+    fuente: DUENO_4,
+  },
+  "compras.pagos.no": {
+    porDefecto: "No",
+    usos: USO_AL_PAGAR,
+    fuente: DUENO_4,
+  },
+  "compras.pagos.el_pedido_cambio": {
+    porDefecto: "El pedido cambió mientras registrabas el pago. Revisalo y volvé a intentar.",
+    largoMaximo: 85,
+    usos: USO_AL_PAGAR,
+    fuente: PADRE_2,
   },
 } as const;

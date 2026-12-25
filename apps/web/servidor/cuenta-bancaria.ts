@@ -103,6 +103,7 @@ export async function confirmarLaCuentaDesdeLaFicha(
         atendio: textoDe(datos, "atendio"),
         habladoEl: textoDe(datos, "habladoEl"),
         origenDelContacto: textoDe(datos, "origenDelContacto"),
+        detalleDelOrigen: textoDe(datos, "detalleDelOrigen"),
       }),
     ),
     proveedorId,

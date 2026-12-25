@@ -87,7 +87,8 @@ export type EsquemaDePedidos = {
     como: SoloAlInsertar<"TELEFONO" | "WHATSAPP" | "EN_PERSONA" | "OTRO">;
     atendio: SoloAlInsertar<string>;
     hablado_el: SoloAlInsertar<string>;
-    origen_del_contacto: SoloAlInsertar<"FACTURA" | "WEB" | "EN_PERSONA" | null>;
+    origen_del_contacto: SoloAlInsertar<"FACTURA" | "WEB" | "EN_PERSONA" | "OTRO" | null>;
+    detalle_del_origen: SoloAlInsertar<string | null>;
     contacto_anterior: SoloAlInsertar<boolean>;
     confirmado_en: DeLaBase<Date>;
     confirmado_por: SoloAlInsertar<string>;
@@ -128,7 +129,7 @@ export type EsquemaDePedidos = {
     importe: SoloAlInsertar<string>;
     nuevo: SoloAlInsertar<string>;
     total: SoloAlInsertar<string>;
-    retenido: SoloAlInsertar<boolean>;
+    con_respuesta: SoloAlInsertar<boolean>;
     registrado_en: DeLaBase<Date>;
   };
   envio_de_aviso: {
@@ -137,6 +138,15 @@ export type EsquemaDePedidos = {
     intento: SoloAlInsertar<number>;
     resultado: SoloAlInsertar<"ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE">;
     registrado_en: DeLaBase<Date>;
+  };
+  /** 0281: si el pago registrado de una factura pedida es el del pedido; solo inserción. */
+  respuesta_de_pago_sobre_pedido: {
+    empresa_id: string;
+    pago_id: SoloAlInsertar<string>;
+    pedido_id: SoloAlInsertar<string>;
+    es_del_pedido: SoloAlInsertar<boolean>;
+    respondido_en: DeLaBase<Date>;
+    respondido_por: SoloAlInsertar<string>;
   };
   reenvio_de_pedido: {
     empresa_id: string;

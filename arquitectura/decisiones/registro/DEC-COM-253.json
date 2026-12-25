@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Textos del bloqueo y del origen del contacto. Interinos del aviso: una respuesta con archivo lo retiene como alerta; «pagada por otro medio» es un pago que no es transferencia",
-  "que_cambia": "Ficha del proveedor, al confirmar el CBU",
+  "decision": "Textos propuestos: bloqueo cuando no quedó guardado el contacto anterior, y el aviso de que el pedido cambió mientras se registraba un pago",
+  "que_cambia": "Ficha del proveedor y pantalla de declarar pago",
   "donde": "textos-de-cuentas-bancarias.ts"
 }

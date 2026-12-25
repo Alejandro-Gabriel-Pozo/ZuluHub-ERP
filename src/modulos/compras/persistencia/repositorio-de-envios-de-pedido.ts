@@ -29,6 +29,13 @@ export interface RepositorioDeEnviosDePedido {
     numeroDeEnvio: number,
     cuentaId: string,
   ): Promise<void>;
+  /** Guarda si el pago registrado es el de ese pedido. */
+  anotarRespuestaDelPago(
+    empresa: EmpresaId,
+    respuesta: Readonly<{ pagoId: string; pedidoId: string; esDelPedido: boolean; por: PersonaId }>,
+  ): Promise<void>;
+  /** Lo que se contestó al registrar ese pago sobre ese pedido, o `null` si no se preguntó. */
+  elPagoEsDelPedido(empresa: EmpresaId, pagoId: string, pedidoId: string): Promise<boolean | null>;
   /** ¿Algún envío de ese pedido llevó una cuenta? */
   llevoCuenta(empresa: EmpresaId, pedidoId: string): Promise<boolean>;
   /** La cuenta que salió en el último envío del pedido vigente de esa factura, o `null`. */
@@ -114,6 +121,29 @@ export function crearRepositorioDeEnviosDePedido(
         })
         .onConflict((c) => c.columns(["empresa_id", "pedido_id", "numero_de_envio"]).doNothing())
         .execute();
+    },
+    async anotarRespuestaDelPago(empresa, respuesta) {
+      await db
+        .insertInto("respuesta_de_pago_sobre_pedido")
+        .values({
+          empresa_id: empresa,
+          pago_id: respuesta.pagoId,
+          pedido_id: respuesta.pedidoId,
+          es_del_pedido: respuesta.esDelPedido,
+          respondido_por: respuesta.por,
+        })
+        .execute();
+    },
+    async elPagoEsDelPedido(empresa, pagoId, pedidoId) {
+      if (!esUuid(pagoId) || !esUuid(pedidoId)) return null;
+      const fila = await db
+        .selectFrom("respuesta_de_pago_sobre_pedido as r")
+        .select("r.es_del_pedido as es_del_pedido")
+        .where("r.empresa_id", "=", empresa)
+        .where("r.pago_id", "=", pagoId)
+        .where("r.pedido_id", "=", pedidoId)
+        .executeTakeFirst();
+      return fila?.es_del_pedido ?? null;
     },
     async llevoCuenta(empresa, pedidoId) {
       if (!esUuid(pedidoId)) return false;

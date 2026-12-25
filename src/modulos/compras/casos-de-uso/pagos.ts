@@ -35,6 +35,11 @@ export type EntradaDeDeclararPago = Readonly<{
    * (`SALIDA_DE_CAJA_INVALIDA`); sin efectivo no se admite. Sin sesión abierta en esa caja, el pago NO se declara (falla con su código) y se puede volver a pedir por otro medio.
    */
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
+  /**
+   * Obligatorio si la factura está en un pedido de pago activo, y solo entonces (dueño, 25/12/2026): el pedido que la pantalla mostró y si este pago es el de ese pedido. Si el pedido cambió entre la pregunta y el
+   * guardado, `PAGO_EL_PEDIDO_CAMBIO`.
+   */
+  delPedido?: Readonly<{ pedidoId: string; esElPago: boolean }>;
 }>;
 export type SalidaDeDeclararPago = Readonly<{ pagoId: string; yaExistia: boolean }>;
 
@@ -84,7 +89,13 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
           if (!alcance.ok) return alcance;
           const huella = huellaDeComando(
             "declarar_pago",
-            [comprobante.id, ...camposDeHuellaDePago(pago.valor, salida.valor)],
+            [
+              comprobante.id,
+              ...camposDeHuellaDePago(pago.valor, salida.valor),
+              ...(entrada.delPedido === undefined
+                ? []
+                : [entrada.delPedido.pedidoId, entrada.delPedido.esElPago ? "SI" : "NO"]),
+            ],
             [],
           );
           const previa = await tx.pagosDeProveedor.porClave(empresaId, entrada.clave);
@@ -107,6 +118,19 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
           if (aCuenta.valor[0] !== undefined) {
             return err({ error: "COMPROBANTE_CON_PAGO_A_CUENTA", pagoId: aCuenta.valor[0] });
           }
+          // ¿La factura está en un pedido activo? Se vuelve a mirar acá, bajo el bloqueo de la factura y el del pedido (el de anularlo).
+          const activo = await tx.pedidosDePago.pedidoVigenteDeLaFactura(empresaId, comprobante.id);
+          if (activo !== null) await tx.pedidosDePago.bloquearElPedido(empresaId, activo);
+          if (activo !== null && entrada.delPedido === undefined) {
+            return err("PAGO_PIDE_RESPUESTA_DEL_PEDIDO");
+          }
+          if (
+            entrada.delPedido !== undefined &&
+            (activo !== entrada.delPedido.pedidoId ||
+              (await tx.pedidosDePago.espejoDe(empresaId, activo)) !== null)
+          ) {
+            return err("PAGO_EL_PEDIDO_CAMBIO");
+          }
           // Lo que se paga es el NETO de la factura (total − notas de crédito vigentes), leído acá, bajo el bloqueo de la factura (que las notas también toman al cargarse): la suma de los medios se compara con él y no con nada
           // que mande el navegador. Sin nada para pagar (las notas lo acreditan todo) no hay pago, ni salida de caja, ni asiento. Previene: pagar de más lo que el proveedor ya acreditó. Chequeo: `test/integracion/compras-pago-por-el-neto.test.ts`.
           const acreditado = await tx.notasDeCredito.acreditadoDe(empresaId, comprobante.id);
@@ -127,6 +151,14 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
             throw new Error(
               "el pago chocó con una restricción única que no es la clave ni el pago vigente",
             );
+          }
+          if (entrada.delPedido !== undefined) {
+            await tx.pedidosDePago.anotarRespuestaDelPago(empresaId, {
+              pagoId,
+              pedidoId: entrada.delPedido.pedidoId,
+              esDelPedido: entrada.delPedido.esElPago,
+              por: persona,
+            });
           }
           // 0281: si se pagó por transferencia queda con qué versión de la cuenta: la que salió en el pedido de esta factura o, sin pedido con número, la vigente si está confirmada.
           if (lineas.valor.some((m) => m.medio === "TRANSFERENCIA")) {

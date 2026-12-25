@@ -375,6 +375,10 @@ export const FICHA_DE_PROVEEDOR_DE_COMPRAS = {
       usos: [`${USO}textos-de-cuentas.ts`],
       fuente: DE_LA_CUENTA,
     },
+    "compras.cuentas.detalle_del_origen": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeProveedorDeCompras;

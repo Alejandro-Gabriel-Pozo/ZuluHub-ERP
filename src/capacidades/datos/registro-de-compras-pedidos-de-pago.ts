@@ -134,4 +134,18 @@ export const DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO = {
     ],
     ...DE_LA_FICHA_DEL_PROVEEDOR,
   },
+  "detalle-de-donde-salio-el-contacto": {
+    ficha: "src/modulos/compras/dominio/cuenta-bancaria.ts",
+    propositos: [DE_LA_CUENTA("Detalle de dónde salió el contacto cuando se elige «Otro».")],
+    ...DE_LA_FICHA_DEL_PROVEEDOR,
+  },
+  "si-el-pago-es-el-del-pedido": {
+    ficha: "src/modulos/compras/casos-de-uso/pagos.ts",
+    propositos: [
+      DE_LA_CUENTA("Si el pago que se registra es el del pedido en el que está la factura."),
+    ],
+    consumidores: ["apps/web/ui/plantillas/compras/pago/FormularioDeDeclararPago.cliente.tsx"],
+    ponerPor: ["comprobantes_de_proveedor.pagar"],
+    requiere: { modulo: "compras", estadoDeEmpresa: ["ACTIVE"] },
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

@@ -1,8 +1,10 @@
+import { texto } from "../../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { cargarLaFichaDeCompra } from "../../../../../../../servidor/compras";
 import { accionesDeLaCompra } from "../../../../../../../servidor/ofertas-de-compras";
 import {
+  cargarLaPreguntaDelPedido,
   cargarLasCajasParaPagar,
   facturasConDiferenciasSinResolver,
   hayModuloDeCaja,
@@ -50,6 +52,8 @@ export default async function PaginaDeDeclararElPago({ params }: PropsDePagina) 
       const conDiferencias = await facturasConDiferenciasSinResolver(contexto, [
         factura.comprobanteId,
       ]);
+      const pregunta = await cargarLaPreguntaDelPedido(contexto, factura.comprobanteId);
+      if (!pregunta.ok) return <ErrorDelDetalle error={pregunta.error} />;
       return conTitulo(
         `${textos.declararPago} · ${textos.compra} ${String(ficha.dato.numero)}`,
         <Pila separacion={3}>
@@ -65,6 +69,19 @@ export default async function PaginaDeDeclararElPago({ params }: PropsDePagina) 
             )}
             importe={formatearImporte(factura.netoAPagar.monto)}
             hoy={hoy}
+            pedido={
+              pregunta.dato === null
+                ? null
+                : {
+                    pedidoId: pregunta.dato.pedidoId,
+                    pregunta: texto({}, "compras.pagos.es_el_del_pedido").replace(
+                      "{pedido}",
+                      pregunta.dato.etiqueta,
+                    ),
+                    si: texto({}, "compras.pagos.si"),
+                    no: texto({}, "compras.pagos.no"),
+                  }
+            }
             cajas={cajas === null ? [] : cajas.dato.cajas}
             admiteEfectivo={admiteEfectivo}
             textos={{

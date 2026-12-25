@@ -59,7 +59,9 @@ CREATE TABLE confirmacion_de_cuenta (
   atendio        text NOT NULL CONSTRAINT confirmacion_atendio_ck CHECK (texto_de_catalogo_valido(atendio, 80)),
   hablado_el     date NOT NULL,
   -- De dónde salió el contacto, en la primera confirmación de un proveedor.
-  origen_del_contacto text CONSTRAINT confirmacion_origen_ck CHECK (origen_del_contacto IS NULL OR origen_del_contacto IN ('FACTURA', 'WEB', 'EN_PERSONA')),
+  origen_del_contacto text CONSTRAINT confirmacion_origen_ck CHECK (origen_del_contacto IS NULL OR origen_del_contacto IN ('FACTURA', 'WEB', 'EN_PERSONA', 'OTRO')),
+  detalle_del_origen text CONSTRAINT confirmacion_detalle_ck CHECK (detalle_del_origen IS NULL OR texto_de_catalogo_valido(detalle_del_origen, 120)),
+  CONSTRAINT confirmacion_otro_ck CHECK ((origen_del_contacto IS NOT DISTINCT FROM 'OTRO') = (detalle_del_origen IS NOT NULL)),
   -- Se habló al dato ANTERIOR de la ficha porque el actual se cambió hace poco.
   contacto_anterior boolean NOT NULL DEFAULT false,
   confirmado_en  timestamptz NOT NULL DEFAULT now(),
@@ -167,7 +169,8 @@ CREATE TABLE aviso_de_cambio (
   nuevo          numeric(18,2) NOT NULL CONSTRAINT aviso_nuevo_ck CHECK (nuevo >= 0),
   total          numeric(18,2) NOT NULL CONSTRAINT aviso_total_ck CHECK (total >= 0),
   moneda         char(3) NOT NULL DEFAULT 'ARS' CONSTRAINT aviso_moneda_ck CHECK (moneda = 'ARS'),
-  retenido       boolean NOT NULL,
+  -- Administración ya había respondido el pedido con un archivo: el aviso sale igual y además queda la alerta.
+  con_respuesta  boolean NOT NULL,
   registrado_en  timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT aviso_de_cambio_pkey PRIMARY KEY (id),
   CONSTRAINT aviso_de_cambio_id_empresa_uk UNIQUE (id, empresa_id),
@@ -191,7 +194,7 @@ CREATE TRIGGER envio_de_aviso_solo_insercion BEFORE UPDATE OR DELETE ON envio_de
 CREATE TRIGGER envio_de_aviso_sin_truncate BEFORE TRUNCATE ON envio_de_aviso FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
 REVOKE ALL ON aviso_de_cambio, envio_de_aviso FROM PUBLIC;
 GRANT SELECT ON aviso_de_cambio, envio_de_aviso TO pedernal_app;
-GRANT INSERT (empresa_id, pedido_id, comprobante_id, tipo, firma, importe, nuevo, total, retenido) ON aviso_de_cambio TO pedernal_app;
+GRANT INSERT (empresa_id, pedido_id, comprobante_id, tipo, firma, importe, nuevo, total, con_respuesta) ON aviso_de_cambio TO pedernal_app;
 GRANT INSERT (empresa_id, aviso_id, intento, resultado) ON envio_de_aviso TO pedernal_app;
 ALTER TABLE aviso_de_cambio ENABLE ROW LEVEL SECURITY;
 ALTER TABLE aviso_de_cambio FORCE ROW LEVEL SECURITY;
@@ -201,6 +204,28 @@ CREATE POLICY aviso_leer ON aviso_de_cambio FOR SELECT TO pedernal_app USING (em
 CREATE POLICY aviso_alta ON aviso_de_cambio FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 CREATE POLICY envio_de_aviso_leer ON envio_de_aviso FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
 CREATE POLICY envio_de_aviso_alta ON envio_de_aviso FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+
+-- 5. Al registrar el pago de una factura que está en un pedido activo, si ese pago es el del pedido (quién y cuándo lo dijo).
+CREATE TABLE respuesta_de_pago_sobre_pedido (
+  empresa_id     uuid NOT NULL REFERENCES empresa (id),
+  pago_id        uuid NOT NULL,
+  pedido_id      uuid NOT NULL,
+  es_del_pedido  boolean NOT NULL,
+  respondido_en  timestamptz NOT NULL DEFAULT now(),
+  respondido_por uuid NOT NULL REFERENCES persona (id),
+  CONSTRAINT respuesta_de_pago_sobre_pedido_pkey PRIMARY KEY (empresa_id, pago_id),
+  CONSTRAINT respuesta_pago_pago_fkey FOREIGN KEY (pago_id, empresa_id) REFERENCES pago_de_comprobante (id, empresa_id),
+  CONSTRAINT respuesta_pago_pedido_fkey FOREIGN KEY (pedido_id, empresa_id) REFERENCES pedido_de_pago (id, empresa_id)
+);
+CREATE TRIGGER respuesta_de_pago_solo_insercion BEFORE UPDATE OR DELETE ON respuesta_de_pago_sobre_pedido FOR EACH ROW EXECUTE FUNCTION solo_insercion();
+CREATE TRIGGER respuesta_de_pago_sin_truncate BEFORE TRUNCATE ON respuesta_de_pago_sobre_pedido FOR EACH STATEMENT EXECUTE FUNCTION solo_insercion();
+REVOKE ALL ON respuesta_de_pago_sobre_pedido FROM PUBLIC;
+GRANT SELECT ON respuesta_de_pago_sobre_pedido TO pedernal_app;
+GRANT INSERT (empresa_id, pago_id, pedido_id, es_del_pedido, respondido_por) ON respuesta_de_pago_sobre_pedido TO pedernal_app;
+ALTER TABLE respuesta_de_pago_sobre_pedido ENABLE ROW LEVEL SECURITY;
+ALTER TABLE respuesta_de_pago_sobre_pedido FORCE ROW LEVEL SECURITY;
+CREATE POLICY respuesta_de_pago_leer ON respuesta_de_pago_sobre_pedido FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
+CREATE POLICY respuesta_de_pago_alta ON respuesta_de_pago_sobre_pedido FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND respondido_por = (SELECT app_persona_id()) AND empresa_operable(empresa_id));
 
 -- ---------------------------------------------------------------------------------------------
 -- Invariantes por disparador
@@ -303,7 +328,7 @@ CREATE TRIGGER reenvio_de_pedido_sin_truncate BEFORE TRUNCATE ON reenvio_de_pedi
 REVOKE ALL ON cuenta_bancaria_del_proveedor, confirmacion_de_cuenta, problema_de_cuenta, pedido_cuenta, pago_cuenta, rebote_de_pedido, reenvio_de_pedido FROM PUBLIC;
 GRANT SELECT ON cuenta_bancaria_del_proveedor, confirmacion_de_cuenta, problema_de_cuenta, pedido_cuenta, pago_cuenta, rebote_de_pedido, reenvio_de_pedido TO pedernal_app;
 GRANT INSERT (id, empresa_id, proveedor_id, moneda, version, titular, cuit_titular, banco, cbu, alias, cargado_por) ON cuenta_bancaria_del_proveedor TO pedernal_app;
-GRANT INSERT (empresa_id, cuenta_id, medio, contacto, como, atendio, hablado_el, origen_del_contacto, contacto_anterior, confirmado_por) ON confirmacion_de_cuenta TO pedernal_app;
+GRANT INSERT (empresa_id, cuenta_id, medio, contacto, como, atendio, hablado_el, origen_del_contacto, detalle_del_origen, contacto_anterior, confirmado_por) ON confirmacion_de_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, cuenta_id, avisado_por, detalle, registrado_por) ON problema_de_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, pedido_id, numero_de_envio, cuenta_id) ON pedido_cuenta TO pedernal_app;
 GRANT INSERT (empresa_id, pago_id, cuenta_id) ON pago_cuenta TO pedernal_app;

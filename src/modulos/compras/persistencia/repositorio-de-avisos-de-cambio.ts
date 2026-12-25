@@ -14,8 +14,8 @@ export type AvisoNuevo = Readonly<{
   importe: string;
   nuevo: string;
   total: string;
-  /** Administración ya había informado un pago: no sale el mail, queda la alerta. */
-  retenido: boolean;
+  /** Administración ya había respondido con un archivo: además del mail queda la alerta. */
+  conRespuesta: boolean;
 }>;
 
 export type AvisoGuardado = AvisoNuevo &
@@ -53,7 +53,7 @@ export function crearRepositorioDeAvisosDeCambio(
         "a.importe as importe",
         "a.nuevo as nuevo",
         "a.total as total",
-        "a.retenido as retenido",
+        "a.con_respuesta as con_respuesta",
         "a.registrado_en as registrado_en",
         "e.resultado as resultado",
       ])
@@ -74,7 +74,7 @@ export function crearRepositorioDeAvisosDeCambio(
         importe: f.importe,
         nuevo: f.nuevo,
         total: f.total,
-        retenido: f.retenido,
+        conRespuesta: f.con_respuesta,
         registradoEn: f.registrado_en,
         envios: [],
       };
@@ -96,7 +96,7 @@ export function crearRepositorioDeAvisosDeCambio(
           importe: aviso.importe,
           nuevo: aviso.nuevo,
           total: aviso.total,
-          retenido: aviso.retenido,
+          con_respuesta: aviso.conRespuesta,
         })
         .onConflict((c) =>
           c.columns(["empresa_id", "pedido_id", "comprobante_id", "firma"]).doNothing(),

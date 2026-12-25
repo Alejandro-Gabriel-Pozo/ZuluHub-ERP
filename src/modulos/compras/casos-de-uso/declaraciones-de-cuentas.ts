@@ -50,7 +50,7 @@ export const DECLARACIONES_DE_CUENTAS_BANCARIAS = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: ARCHIVO,
-        it: "C7: cada cambio de una factura pedida se avisa una vez, con el mismo asunto; reintentar un aviso fallido no lo duplica; con respuesta con archivo queda retenido",
+        it: "C7: cada cambio de una factura pedida se avisa una vez, con el mismo asunto; reintentar un aviso fallido no lo duplica; con respuesta con archivo sale igual y queda la alerta",
       },
     },
   },

@@ -58,7 +58,7 @@ export type PedidoParaLaFicha = PedidoParaLaLista &
     avisos: readonly Readonly<{
       avisoId: string;
       linea: string;
-      estado: "ENVIADO" | "EN_COLA" | "FALLO" | "RETENIDO";
+      estado: "ENVIADO" | "EN_COLA" | "FALLO";
     }>[];
     envios: readonly Readonly<{
       intento: number;

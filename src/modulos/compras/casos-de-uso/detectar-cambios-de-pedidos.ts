@@ -8,9 +8,9 @@ import type { TxDeCompras } from "./contrato";
 import type { LibroDelEnvioDelPedido } from "./descarte-del-envio-del-pedido";
 
 /**
- * EL REPASO QUE DESCUBRE FACTURAS CAMBIADAS en pedidos ya enviados (dueño, 25/12/2026). Compara lo pedido con lo de hoy (anulada, nota de crédito, pagada por un medio que no es la transferencia del pedido), así
- * cubre todos los caminos sin tocar ninguno. Cada cambio se avisa UNA vez (la base lo exige). Si Administración ya respondió ese pedido con un archivo, no sale el mail: queda la alerta, hasta que el sistema registre «ya pagué»
- * (SUPUESTO (DEC-COM-253)). Corre con el contexto de sistema de UNA empresa.
+ * EL REPASO QUE DESCUBRE FACTURAS CAMBIADAS en pedidos ya enviados (dueño, 25/12/2026). Compara lo pedido con lo de hoy (anulada, nota de crédito, pagada con un pago que no es el del pedido), así
+ * cubre todos los caminos sin tocar ninguno. Cada cambio se avisa UNA vez (la base lo exige) y el aviso SIEMPRE sale; si Administración ya había respondido ese pedido con un archivo,
+ * queda además la alerta (dueño, 25/12/2026, DEC-COM-254). Corre con el contexto de sistema de UNA empresa.
  */
 export const TRABAJO_AVISAR_CAMBIO_DE_FACTURA = "avisar_cambio_de_factura";
 export const claveDelAviso = (avisoId: string, intento: number): string =>
@@ -78,18 +78,14 @@ async function repasarUnPedido(
     const comprobante = await tx.comprobantesDeProveedor.obtener(empresaId, linea.comprobanteId);
     if (comprobante === null) return err("NO_SE_PUDO");
     const pago = await tx.pagosDeProveedor.vigenteDe(empresaId, linea.comprobanteId);
-    const porTransferencia =
-      pago !== null &&
-      (pago.medio === "TRANSFERENCIA" ||
-        (pago.medio === "COMPUESTO" &&
-          (await tx.pagosDeProveedor.mediosDe(empresaId, pago.id)).some(
-            (m) => m.medio === "TRANSFERENCIA",
-          )));
+    // «Pagada por otro lado» es lo que se contestó al registrar el pago, sea el medio que sea. Sin pregunta (un pago anterior al pedido) no se avisa.
+    const esDelPedido =
+      pago === null ? null : await tx.pedidosDePago.elPagoEsDelPedido(empresaId, pago.id, pedidoId);
     const pedida = leerImporte(linea.importe) ?? 0n;
     const situacion = situacionDeLaLinea({
       pedido: pedida,
       anulada: comprobante.estado === "ANULADO",
-      pago: pago === null ? null : { id: pago.id, porTransferencia },
+      pago: pago === null ? null : { id: pago.id, esDelPedido: esDelPedido !== false },
       acreditado:
         leerImporte(await tx.notasDeCredito.acreditadoDe(empresaId, linea.comprobanteId)) ?? 0n,
       pendiente: pendientes.get(linea.comprobanteId) ?? 0n,
@@ -100,7 +96,7 @@ async function repasarUnPedido(
     }
   }
   if (cambios.length === 0) return ok(0);
-  const retenido = await tx.avisosDeCambio.hayArchivoDeRespuesta(empresaId, pedidoId);
+  const conRespuesta = await tx.avisosDeCambio.hayArchivoDeRespuesta(empresaId, pedidoId);
   let creados = 0;
   for (const c of cambios) {
     const avisoId = await tx.avisosDeCambio.crear(empresaId, {
@@ -111,25 +107,23 @@ async function repasarUnPedido(
       importe: c.linea.importe,
       nuevo: textoDeImporte(c.queda),
       total: textoDeImporte(total),
-      retenido,
+      conRespuesta,
     });
     if (avisoId === null) continue;
     creados += 1;
-    if (!retenido) {
-      await tx.trabajos.encolar({
-        empresaId,
-        tipo: TRABAJO_AVISAR_CAMBIO_DE_FACTURA,
-        datos: { avisoId },
-        claveDeIdempotencia: claveDelAviso(avisoId, 1),
-      });
-    }
+    await tx.trabajos.encolar({
+      empresaId,
+      tipo: TRABAJO_AVISAR_CAMBIO_DE_FACTURA,
+      datos: { avisoId },
+      claveDeIdempotencia: claveDelAviso(avisoId, 1),
+    });
     await tx.auditoria.registrar({
       empresaId,
       actorPersonaId: null,
-      accion: retenido ? "AVISO_DE_CAMBIO_RETENIDO" : "AVISO_DE_CAMBIO_CREADO",
+      accion: "AVISO_DE_CAMBIO_CREADO",
       entidad: "pedido_de_pago",
       entidadId: pedidoId,
-      despues: { tipo: c.tipo, comprobanteId: c.linea.comprobanteId },
+      despues: { tipo: c.tipo, comprobanteId: c.linea.comprobanteId, conRespuesta },
     });
   }
   return ok(creados);

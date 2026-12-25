@@ -47,7 +47,7 @@ export function crearManejadorDeAvisarCambio(d: DependenciasDelAvisoDeCambio): M
     };
     const preparado = await d.transacciones.ejecutar({ contexto }, async (tx) => {
       const aviso = await tx.avisosDeCambio.porId(empresaId, avisoId);
-      if (aviso === null || aviso.retenido || aviso.envios.includes("ENVIADO")) return ok(null);
+      if (aviso === null || aviso.envios.includes("ENVIADO")) return ok(null);
       const pedido = await tx.pedidosDePago.porId(empresaId, aviso.pedidoId);
       if (
         pedido === null ||
@@ -139,7 +139,7 @@ export function armarReintentarAvisoDeCambio(dependencias: DependenciasDeCompras
           const aviso = await tx.avisosDeCambio.porId(empresaId, entrada.avisoId);
           if (aviso === null) return err("PEDIDO_DE_PAGO_NO_ENCONTRADO");
           if (tx.trabajos === undefined) return err("PEDIDO_DE_PAGO_INVALIDO");
-          if (aviso.retenido || aviso.envios.includes("ENVIADO")) return ok({ yaExistia: true });
+          if (aviso.envios.includes("ENVIADO")) return ok({ yaExistia: true });
           const fallos = aviso.envios.filter((e) => e === "FALLO_DEFINITIVO").length;
           if (fallos === 0) return ok({ yaExistia: true });
           const encolado = await tx.trabajos.encolar({

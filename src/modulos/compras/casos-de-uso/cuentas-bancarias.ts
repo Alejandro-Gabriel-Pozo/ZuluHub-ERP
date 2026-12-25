@@ -9,6 +9,7 @@ import {
   DIAS_DE_CONTACTO_RECIEN_CAMBIADO,
   ORIGENES_DEL_CONTACTO,
   LARGO_MAXIMO_DE_QUIEN_AVISO,
+  LARGO_MAXIMO_DEL_DETALLE_DEL_ORIGEN,
   LARGO_MAXIMO_DEL_PROBLEMA,
   leerDatosDeCuenta,
   sonLaMismaCuenta,
@@ -140,6 +141,8 @@ export type EntradaDeConfirmarCuenta = Readonly<{
   habladoEl: string;
   /** De dónde salió el contacto: obligatorio en la primera confirmación del proveedor. */
   origenDelContacto?: string | undefined;
+  /** Obligatorio con el origen `OTRO`, y solo con él. */
+  detalleDelOrigen?: string | undefined;
 }>;
 export type SalidaDeConfirmarCuenta = Readonly<{ yaExistia: boolean }>;
 
@@ -162,6 +165,11 @@ export function armarConfirmarCuentaBancaria(dependencias: DependenciasDeCompras
     const habladoEl = fechaCivilHastaHoyDesdeTexto(entrada.habladoEl, contexto.ahora);
     const origen = ORIGENES_DEL_CONTACTO.find((o) => o === entrada.origenDelContacto) ?? null;
     if (como === undefined || atendio === null || !habladoEl.ok) return err("CUENTA_INVALIDA");
+    const detalle =
+      origen === "OTRO"
+        ? textoObligatorio(entrada.detalleDelOrigen ?? "", LARGO_MAXIMO_DEL_DETALLE_DEL_ORIGEN)
+        : null;
+    if (origen === "OTRO" && detalle === null) return err("CUENTA_INVALIDA");
     return traducir(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -209,6 +217,7 @@ export function armarConfirmarCuentaBancaria(dependencias: DependenciasDeCompras
             atendio,
             habladoEl: habladoEl.valor,
             origenDelContacto: origen,
+            detalleDelOrigen: detalle,
             contactoAnterior: sirve.anterior,
             por: persona,
           });

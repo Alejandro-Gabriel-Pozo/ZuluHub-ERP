@@ -656,8 +656,8 @@
     }
   },
   "compras.cuentas.contacto_bloqueado": {
-    "porDefecto": "El contacto se cambió hace menos de 30 días. Confirmá con el anterior o pedile a otra persona que confirme.",
-    "largoMaximo": 117,
+    "porDefecto": "El contacto se cambió hace menos de 30 días. Confirmá con el contacto anterior o pedile que confirme a otra persona con permiso, que no sea quien lo cambió.",
+    "largoMaximo": 166,
     "usos": [
       {
         "como": "FUNCION",
@@ -666,7 +666,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-253"
+      "decision": "DEC-COM-255"
     }
   },
   "compras.cuentas.contacto_bloqueado_sin_anterior": {
@@ -693,7 +693,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-253"
+      "decision": "DEC-COM-255"
     }
   },
   "compras.cuentas.origen_factura": {
@@ -706,7 +706,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-253"
+      "decision": "DEC-COM-255"
     }
   },
   "compras.cuentas.origen_web": {
@@ -719,7 +719,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-253"
+      "decision": "DEC-COM-255"
     }
   },
   "compras.cuentas.origen_en_persona": {
@@ -732,7 +732,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-253"
+      "decision": "DEC-COM-255"
     }
   },
   "compras.cuentas.problema_anterior": {
@@ -786,6 +786,73 @@
     ],
     "fuente": {
       "decision": "DEC-COM-252"
+    }
+  },
+  "compras.cuentas.detalle_del_origen": {
+    "porDefecto": "Detalle",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-255"
+    }
+  },
+  "compras.pagos.es_el_del_pedido": {
+    "porDefecto": "¿Este pago es el del pedido {pedido}?",
+    "marcadores": ["pedido"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/compras/[id]/pago/page.tsx",
+        "nombre": "PaginaDeDeclararElPago"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-256"
+    }
+  },
+  "compras.pagos.si": {
+    "porDefecto": "Sí",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/compras/[id]/pago/page.tsx",
+        "nombre": "PaginaDeDeclararElPago"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-256"
+    }
+  },
+  "compras.pagos.no": {
+    "porDefecto": "No",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/compras/[id]/pago/page.tsx",
+        "nombre": "PaginaDeDeclararElPago"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-256"
+    }
+  },
+  "compras.pagos.el_pedido_cambio": {
+    "porDefecto": "El pedido cambió mientras registrabas el pago. Revisalo y volvé a intentar.",
+    "largoMaximo": 85,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/compras/[id]/pago/page.tsx",
+        "nombre": "PaginaDeDeclararElPago"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-253"
     }
   },
   "compras.diferencia.sin_resolver_al_pagar": {

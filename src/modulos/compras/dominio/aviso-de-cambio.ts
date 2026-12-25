@@ -10,8 +10,8 @@ export type SituacionDeUnaLinea = Readonly<{
   /** Lo pedido de esa factura. */
   pedido: bigint;
   anulada: boolean;
-  /** El pago vigente de la factura, si lo hay. `porTransferencia`: el camino normal del pedido, no avisa. */
-  pago: Readonly<{ id: string; porTransferencia: boolean }> | null;
+  /** El pago vigente de la factura, si lo hay. `esDelPedido`: el camino normal, no avisa. */
+  pago: Readonly<{ id: string; esDelPedido: boolean }> | null;
   /** Lo acreditado por notas de crédito vigentes. */
   acreditado: bigint;
   /** Lo que se debe hoy de la factura (0 si nada). */
@@ -30,7 +30,7 @@ export function situacionDeLaLinea(s: SituacionDeUnaLinea): ResultadoDeUnaLinea 
   if (s.pago !== null) {
     return {
       queda: 0n,
-      cambio: s.pago.porTransferencia ? null : { tipo: "PAGADA", firma: `PAGO:${s.pago.id}` },
+      cambio: s.pago.esDelPedido ? null : { tipo: "PAGADA", firma: `PAGO:${s.pago.id}` },
     };
   }
   const queda = s.pendiente < s.pedido ? s.pendiente : s.pedido;

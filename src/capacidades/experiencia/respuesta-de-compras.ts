@@ -53,6 +53,7 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_CBU_INVALIDO: "compras.cuentas.cbu_invalido",
   COMPRAS_CBU_CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
   COMPRAS_CONTACTO_RECIEN_CAMBIADO: "compras.cuentas.contacto_bloqueado",
+  COMPRAS_PAGO_EL_PEDIDO_CAMBIO: "compras.pagos.el_pedido_cambio",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-255",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Texto del bloqueo por contacto cambiado (no lo ve otra persona con permiso). Origen del contacto: Factura, Web, En persona u Otro con detalle obligatorio; son opciones fijas",
+  "que_cambia": "Ficha del proveedor, al confirmar el CBU",
+  "donde": "textos-de-cuentas-bancarias.ts; cuentas-bancarias.ts"
+}

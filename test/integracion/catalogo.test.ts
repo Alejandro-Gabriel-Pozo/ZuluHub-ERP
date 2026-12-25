@@ -119,6 +119,7 @@ const TABLAS_DE_NEGOCIO = [
   "rebote_de_pedido", // 0281
   "reenvio_de_pedido", // 0281
   "envio_de_aviso", // 0281
+  "respuesta_de_pago_sobre_pedido", // 0281
   "aviso_de_cambio", // 0281
   "devolucion_cubierta_por_nota", // 0221
   "devolucion_sin_nota_de_credito", // 0197
@@ -810,6 +811,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "rebote_de_pedido:SELECT", // 0281
           "reenvio_de_pedido:SELECT", // 0281
           "envio_de_aviso:SELECT", // 0281
+          "respuesta_de_pago_sobre_pedido:SELECT", // 0281
           "aviso_de_cambio:SELECT", // 0281
           "devolucion_cubierta_por_nota:SELECT", // 0221
           "devolucion_sin_nota_de_credito:SELECT", // 0197
@@ -2279,12 +2281,18 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         "aviso_de_cambio.importe",
         "aviso_de_cambio.nuevo",
         "aviso_de_cambio.total",
-        "aviso_de_cambio.retenido",
+        "aviso_de_cambio.con_respuesta",
         "envio_de_aviso.empresa_id",
         "envio_de_aviso.aviso_id",
         "envio_de_aviso.intento",
         "envio_de_aviso.resultado",
         "envio_de_pedido.asunto",
+        "respuesta_de_pago_sobre_pedido.empresa_id",
+        "respuesta_de_pago_sobre_pedido.pago_id",
+        "respuesta_de_pago_sobre_pedido.pedido_id",
+        "respuesta_de_pago_sobre_pedido.es_del_pedido",
+        "respuesta_de_pago_sobre_pedido.respondido_por",
+        "confirmacion_de_cuenta.detalle_del_origen",
         ...["cantidad", "correo_id", "empresa_id", "respuesta_id"].map(
           (c) => `revision_de_adjuntos.${c}`,
         ),

@@ -19,6 +19,7 @@ export type EntradaWebDeDeclararPago = Readonly<{
   medio?: (typeof MEDIOS_DE_PAGO)[number];
   medios?: readonly Readonly<{ medio: (typeof MEDIOS_DE_PAGO)[number]; importe: string }>[];
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
+  delPedido?: Readonly<{ pedidoId: string; esElPago: boolean }>;
 }>;
 
 const FORMA_DE_DECLARAR = z
@@ -34,6 +35,7 @@ const FORMA_DE_DECLARAR = z
       .optional(),
     cajaId: identificador.nullish(),
     motivo: texto.nullish(),
+    delPedido: z.strictObject({ pedidoId: identificador, esElPago: z.boolean() }).optional(),
   })
   // Un medio (por el total) o varios medios con su importe: uno de los dos, nunca los dos ni ninguno.
   .refine((v) => (v.medio === undefined) !== (v.medios === undefined));
@@ -43,7 +45,7 @@ export function entradaDeDeclararPago(
 ): Resultado<EntradaWebDeDeclararPago, ErrorDeEntrada> {
   const leida = leer(FORMA_DE_DECLARAR, crudo);
   if (!leida.ok) return leida;
-  const { cajaId, motivo, medio, medios, ...resto } = leida.valor;
+  const { cajaId, motivo, medio, medios, delPedido, ...resto } = leida.valor;
   // Caja y motivo van juntos o ninguno: una caja sin motivo (o al revés) llega al servidor como una salida mal formada y se rechaza allá.
   return {
     ok: true,
@@ -51,6 +53,7 @@ export function entradaDeDeclararPago(
       ...resto,
       ...(medio === undefined ? {} : { medio }),
       ...(medios === undefined ? {} : { medios }),
+      ...(delPedido === undefined ? {} : { delPedido }),
       ...(cajaId == null && motivo == null
         ? {}
         : { salidaDeCaja: { cajaId: cajaId ?? "", motivo: motivo ?? "" } }),

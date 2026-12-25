@@ -57,6 +57,7 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     d = {
       casosDeUso: () => c.casos,
       consultasDeCaja: () => consultasDeCaja,
+      consultas: () => c.consultas,
       respuesta: { registrar: (x) => registrados.push(x) },
     };
     lectura = {

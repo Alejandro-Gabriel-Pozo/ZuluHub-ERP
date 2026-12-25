@@ -83,7 +83,9 @@ export const puedeSalirEnElMail = (
 
 export const COMO_SE_HABLO = ["TELEFONO", "WHATSAPP", "EN_PERSONA", "OTRO"] as const;
 export type ComoSeHablo = (typeof COMO_SE_HABLO)[number];
-export const ORIGENES_DEL_CONTACTO = ["FACTURA", "WEB", "EN_PERSONA"] as const;
+export const ORIGENES_DEL_CONTACTO = ["FACTURA", "WEB", "EN_PERSONA", "OTRO"] as const;
+// fuente-unica: ajeno — el largo del detalle de «Otro» origen del contacto; coincide por azar con el de otros textos
+export const LARGO_MAXIMO_DEL_DETALLE_DEL_ORIGEN = 120;
 export type OrigenDelContacto = (typeof ORIGENES_DEL_CONTACTO)[number];
 
 /** Un contacto de la ficha y lo que pasó con él en el período en que un cambio lo vuelve dudoso. */

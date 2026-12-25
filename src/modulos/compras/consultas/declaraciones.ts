@@ -51,6 +51,8 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarPedidosDePago: { accion: "pedidos_de_pago.ver" },
   obtenerPedidoDePago: { accion: "pedidos_de_pago.ver" },
   destinatarioDePedidos: { accion: "pedidos_de_pago.ver" },
+  // La pregunta al registrar un pago: en qué pedido activo está la factura.
+  pedidoActivoDeLaFactura: { accion: "comprobantes_de_proveedor.pagar" },
   // La cuenta bancaria del proveedor (0281): los números solo con su permiso; el estado, para avisar.
   cuentaBancariaDelProveedor: { accion: "cuentas_bancarias.gestionar" },
   estadoDeLaCuentaBancaria: { accion: "comprobantes_de_proveedor.ver" },
