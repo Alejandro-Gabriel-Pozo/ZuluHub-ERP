@@ -63,6 +63,8 @@ describe("catálogo de orígenes", () => {
       "PROPINA_DE_TICKET",
       "CORRECCION_DE_TICKET",
       "SUSCRIPCION",
+      "ESTADIA",
+      "REEMISION_DE_ESTADIA",
     ]);
   });
 
