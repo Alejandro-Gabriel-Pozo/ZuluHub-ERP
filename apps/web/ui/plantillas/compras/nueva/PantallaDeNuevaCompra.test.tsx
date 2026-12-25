@@ -8,6 +8,7 @@ import {
 import {
   restaurarConexion,
   simularConexion,
+  avisaAlSalir,
   tocar,
   violacionesDeAccesibilidad,
 } from "../../../pruebas/ayudas";
@@ -1131,5 +1132,41 @@ describe("Nueva compra: «Nuevo producto» desde la compra", () => {
     await userEvent.type(page.getByRole("textbox", { name: "Nombre" }), "Carbón");
     await userEvent.click(boton("Guardar"));
     await expect.element(page.getByText("Se creó sin controlar el stock")).toBeVisible();
+  });
+});
+
+describe("Nueva compra sin guardar", () => {
+  it("sin nada cargado no avisa; con proveedor y producto avisa; deshecho, no", async () => {
+    await render(pantalla(servidorFalso()));
+    expect(avisaAlSalir()).toBe(false);
+    await agregarElBife();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.click(boton("Quitar"));
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+    await elegirElProveedor();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+  });
+
+  it("con un rechazo del servidor sigue avisando; guardada, se apaga ANTES de salir a la ficha", async () => {
+    let rechazar = true;
+    const servidor = servidorFalso(() =>
+      Promise.resolve(
+        rechazar
+          ? { ok: false, error: errorDeCodigo("COMPRAS_REMITO_REPETIDO") }
+          : { ok: true, dato: { recepcionId: ID_COMPRA, yaExistia: false } },
+      ),
+    );
+    const avisabaAlSalir: boolean[] = [];
+    await render(pantalla(servidor, { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    await cargarLaCompra();
+    tocar(boton("Comprar y recibir"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    await expect.element(boton("Comprar y recibir")).toBeEnabled();
+    expect(avisaAlSalir()).toBe(true);
+    rechazar = false;
+    tocar(boton("Comprar y recibir"));
+    tocar(boton("Comprar y recibir"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+    expect(servidor.pedidos).toHaveLength(2);
   });
 });

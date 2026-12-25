@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  avisaAlSalir,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../../pruebas/ayudas";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import { PantallaDeCargarFactura } from "./PantallaDeCargarFactura.cliente";
 import { PantallaDeConciliar } from "./PantallaDeConciliar.cliente";
@@ -553,6 +558,16 @@ describe("Cargar factura", () => {
     await userEvent.type(page.getByLabelText("Precio neto"), "1");
     await userEvent.type(page.getByLabelText("Total según la factura"), "2420");
   }
+
+  it("sin guardar avisa al salir; vacía no; guardada se apaga antes de ir a la factura", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(pantalla(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await cargarLaFactura();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton("Cargar factura"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
 
   it("el botón «Cargar factura» está apagado hasta que la factura está completa; no hay sucursal, remito ni depósito", async () => {
     await render(pantalla(servidorFalso()));

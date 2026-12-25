@@ -2,7 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  avisaAlSalir,
+  restaurarConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../../pruebas/ayudas";
 import { PantallaDeNuevaCompra } from "../nueva/PantallaDeNuevaCompra.cliente";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import { PantallaDeDetalleDeOrden } from "./PantallaDeDetalleDeOrden";
@@ -448,6 +453,7 @@ describe("Recibir contra una orden", () => {
 
   function pantallaDeRecibir(
     registrar: (p: unknown) => Promise<Respuesta<{ recepcionId: string; yaExistia: boolean }>>,
+    irA: () => void = () => undefined,
   ) {
     return (
       <PantallaDeNuevaCompra
@@ -467,7 +473,7 @@ describe("Recibir contra una orden", () => {
         depositos={[]}
         contraOrden={cargaDeRecibirContraLaOrden(ORDEN)}
         esperaDeLaLecturaMs={10}
-        irA={() => undefined}
+        irA={irA}
       />
     );
   }
@@ -486,6 +492,27 @@ describe("Recibir contra una orden", () => {
     const cantidades = page.getByLabelText("Cantidad").elements() as HTMLInputElement[];
     expect(cantidades.map((c) => c.value)).toEqual(["6", "2,5"]);
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("lo precargado de la orden no avisa al salir; cambiar una cantidad sí, volver a la de la orden no, y recibida se apaga antes de salir", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(
+      pantallaDeRecibir(
+        () => Promise.resolve({ ok: true, dato: { recepcionId: ID, yaExistia: false } }),
+        () => avisabaAlSalir.push(avisaAlSalir()),
+      ),
+    );
+    const primera = page.getByLabelText("Cantidad").first();
+    await expect.element(primera).toHaveValue("6");
+    expect(avisaAlSalir()).toBe(false);
+    await userEvent.fill(primera, "4");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(primera, "6");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+    await userEvent.fill(primera, "4");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    tocar(boton("Recibir"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
   });
 
   it("al recibir manda los vínculos por posición con la línea de la orden y la cantidad editada; sin precio", async () => {

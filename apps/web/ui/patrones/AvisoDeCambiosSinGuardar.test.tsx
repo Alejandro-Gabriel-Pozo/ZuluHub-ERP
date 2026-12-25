@@ -65,6 +65,37 @@ describe("hayCambios", () => {
   });
 });
 
+describe("hayCambios en profundidad (renglones)", () => {
+  const renglon = (id: number, cantidad: string) => ({ id, cantidad });
+  const inicial = { renglones: [renglon(1, "2"), renglon(2, "3")], lineas: {}, total: "" };
+
+  it.each([
+    ["agregar un renglón", { ...inicial, renglones: [...inicial.renglones, renglon(3, "")] }],
+    ["quitar un renglón", { ...inicial, renglones: [renglon(1, "2")] }],
+    ["reordenar", { ...inicial, renglones: [renglon(2, "3"), renglon(1, "2")] }],
+    ["escribir en una línea", { ...inicial, lineas: { 1: { precio: "10" } } }],
+    [
+      "el mismo importe escrito distinto: el texto se compara tal cual",
+      { ...inicial, total: "10.50" },
+    ],
+  ])("%s es un cambio", (_nombre, valores) => {
+    expect(hayCambios<Record<string, unknown>>(valores, inicial)).toBe(true);
+  });
+
+  it("«10.50» y «10.5» son textos distintos", () => {
+    expect(hayCambios({ total: "10.50" }, { total: "10.5" })).toBe(true);
+  });
+
+  it("deshacer vuelve al inicial: mismo contenido, borrar lo escrito en una línea y el orden de las claves no cuentan", () => {
+    const vuelta = {
+      total: "",
+      lineas: { 1: { precio: "" }, 2: {} },
+      renglones: [{ cantidad: "2", id: 1 }, renglon(2, "3")],
+    };
+    expect(hayCambios<Record<string, unknown>>(vuelta, inicial)).toBe(false);
+  });
+});
+
 describe("AvisoDeCambiosSinGuardar", () => {
   it("sin cambios no avisa ni frena ningún enlace", async () => {
     await render(pantalla(false));
