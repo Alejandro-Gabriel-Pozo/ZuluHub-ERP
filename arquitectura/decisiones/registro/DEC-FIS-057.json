@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-057",
+  "fecha": "2026-12-25",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La factura del alojamiento de una estadía nace como servicio con período, con origen propio (ESTADIA) y otro para reemitirla (REEMISION_DE_ESTADIA). Emite quien tiene «Emitir comprobantes».",
+  "que_cambia": "Migración 0300 (amplía la lista de orígenes; no entra a main hasta migrar HDN). El origen de reemisión hace falta porque repetir un origen devuelve el comprobante, aun rechazado. SUPUESTO: factura a quien paga (folio).",
+  "donde": "Dueño aprobó el plan (rondas 3 a 6, 25/12), vía Padre; src/modulos/fiscal/casos-de-uso/emitir-factura-de-origen.ts; migraciones/0300_origen_estadia.sql"
+}
