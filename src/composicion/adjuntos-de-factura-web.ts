@@ -26,7 +26,7 @@ export type DependenciasDeAdjuntosWeb = Readonly<{
   respuesta: DependenciasDeRespuesta;
 }>;
 
-export type AdjuntosDeLaFacturaParaLaPantalla = readonly Readonly<{
+export type AdjuntoParaLaPantalla = Readonly<{
   adjuntoId: string;
   nombre: string;
   tipo: string;
@@ -35,7 +35,13 @@ export type AdjuntosDeLaFacturaParaLaPantalla = readonly Readonly<{
   registradoEn: string;
   /** `null` si está vigente. */
   anulacion: Readonly<{ por: string | null; en: string; motivo: string }> | null;
-}>[];
+}>;
+
+export type AdjuntosDeLaFacturaParaLaPantalla = Readonly<{
+  adjuntos: readonly AdjuntoParaLaPantalla[];
+  /** Si se muestran «Subir archivo» y «Anular»; lo decide el servidor. */
+  puedeEscribir: boolean;
+}>;
 
 export type DescargaParaLaPantalla = Readonly<{
   nombre: string;
@@ -87,7 +93,9 @@ export function adjuntosDeLaFactura(
         .consultas()
         .listarAdjuntos(contexto, { objetivo: { tipo: "COMPROBANTE", id: entrada.comprobanteId } });
       if (!lista.ok) return sinDelatar(lista);
-      const ids = [...new Set(lista.valor.flatMap((a) => (a.anulacion ? [a.anulacion.por] : [])))];
+      const ids = [
+        ...new Set(lista.valor.adjuntos.flatMap((a) => (a.anulacion ? [a.anulacion.por] : []))),
+      ];
       const personas =
         ids.length === 0
           ? ok(new Map<string, string>())
@@ -100,12 +108,14 @@ export function adjuntosDeLaFactura(
         return err(personas.error);
       const correos = personas.ok ? personas.valor : new Map<string, string>();
       return ok({
-        adjuntos: lista.valor,
+        adjuntos: lista.valor.adjuntos,
+        puedeEscribir: lista.valor.puedeEscribir,
         correoDe: (id: string) => correos.get(personaId(id)) ?? null,
       });
     },
-    ({ adjuntos, correoDe }) =>
-      adjuntos.map((a) => ({
+    ({ adjuntos, puedeEscribir, correoDe }) => ({
+      puedeEscribir,
+      adjuntos: adjuntos.map((a) => ({
         adjuntoId: a.adjuntoId,
         nombre: a.nombre,
         tipo: a.tipo,
@@ -115,6 +125,7 @@ export function adjuntosDeLaFactura(
           ? { por: correoDe(a.anulacion.por), en: a.anulacion.en, motivo: a.anulacion.motivo }
           : null,
       })),
+    }),
   );
 }
 

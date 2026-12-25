@@ -3110,34 +3110,24 @@
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },
     "compras.anularAdjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.confirmarSubidaDeAdjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.descargarAdjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.listarAdjuntos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.pedirSubidaDeAdjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.comprasParaDevolver": {
       "estado": "CON_PANTALLA",
