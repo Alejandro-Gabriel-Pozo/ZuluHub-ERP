@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-142",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "COMERCIAL",
+  "decision": "Una venta a cuenta con pagos aplicados no se cobra por el ticket: aviso propio y, con permiso para cobrar a cuenta, botón a la cuenta del cliente.",
+  "que_cambia": "Reemplaza el error inesperado por un motivo propio. No pasa el ticket a cobrado.",
+  "donde": "Dueño 25/12/2026, respuestas 1a y 1b (texto aprobado), relayadas por el orquestador; src/composicion/errores-de-cobrar.ts"
+}

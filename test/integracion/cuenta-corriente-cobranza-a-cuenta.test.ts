@@ -182,6 +182,69 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
       ),
     });
 
+  /** Un ticket a cuenta y el pedido para cobrarlo entero en el mostrador. */
+  const ticketACuenta = async () => {
+    const c = await cliente();
+    const { cuenta } = await cuentaConLinea(m, e, e.gerente);
+    const t = valorDe(
+      await m.casos.cerrarCuenta(e.gerente, {
+        cuentaId: cuenta,
+        ejemplarId: nuevoId(),
+        clienteId: c,
+        totalEsperado: pesos("1000.00"),
+      }),
+    );
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const cobrarTicket = () =>
+      m.casos.cobrar(e.gerente, {
+        claveIdempotencia: nuevaClave(),
+        ticketId: t.ticketId,
+        ejemplarId: t.ejemplarId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios["EFECTIVO"] as string,
+            cuentaDeCobroId: null,
+            importe: pesos("1000.00"),
+          },
+        ],
+      });
+    return { c, t, caja, cobrarTicket };
+  };
+
+  it.each(["1000.00", "400.00"])(
+    "una venta a cuenta con $%s ya pagados desde la cuenta no se cobra otra vez por el ticket: motivo propio, también al repetir, y nada cambia",
+    async (pagado) => {
+      const { c, caja, cobrarTicket } = await ticketACuenta();
+      valorDe(await cobrar(c, [pagado], { caja }));
+      const antes = await foto(e);
+      for (const r of [await cobrarTicket(), await cobrarTicket()]) {
+        expect(r).toEqual({ ok: false, error: "VENTA_CON_PAGOS_EN_CUENTA" });
+      }
+      expect(await foto(e)).toBe(antes);
+    },
+  );
+
+  it("cobrar el ticket y cobrar la cuenta A LA VEZ: la deuda se paga una sola vez y ninguno ve un error de la base", async () => {
+    for (let ronda = 0; ronda < 3; ronda++) {
+      const { c, t, caja, cobrarTicket } = await ticketACuenta();
+      m.armarBarrera(2);
+      const [porTicket, porCuenta] = await Promise.all([
+        cobrarTicket(),
+        cobrar(c, ["1000.00"], { caja }),
+      ]).finally(m.soltarBarrera);
+      expect(porCuenta.ok, `ronda ${ronda}`).toBe(true);
+      if (!porTicket.ok) {
+        expect(porTicket.error).toBe("VENTA_CON_PAGOS_EN_CUENTA");
+      }
+      const aplicado = await m.filas<{ p: string }>(
+        "select s.importe_imputado::text as p from saldo_de_asiento s join asiento_de_saldo a on a.id = s.asiento_id where a.origen_tipo = 'ventas.ticket' and a.origen_id = $1",
+        [t.ticketId],
+      );
+      expect(aplicado).toEqual([{ p: "1000.00" }]);
+    }
+  });
+
   it("DE QUÉ ES cada cobro (hoja 7, punto 3): el cobro a cuenta nombra TODOS los tickets a los que se aplicó, en orden; otra empresa no ve nada", async () => {
     const leer = crearLecturaDeOrigenesDeCobros({
       transacciones: () => m.entorno as never,

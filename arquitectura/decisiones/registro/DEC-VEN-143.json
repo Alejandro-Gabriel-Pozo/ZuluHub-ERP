@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-143",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "COMERCIAL",
+  "decision": "Con varios tickets pendientes, «Cobrar un ticket» deja elegir cuál; abre con el más viejo que se pueda cobrar ahí. Los que tienen pagos se ven con su aviso.",
+  "que_cambia": "Sin el selector, el ticket con pagos no se ve en esa pantalla mientras haya otro sin pagos.",
+  "donde": "Dueño 25/12/2026, respuesta 1 sobre #1413, relayada por el orquestador; apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente.tsx"
+}
