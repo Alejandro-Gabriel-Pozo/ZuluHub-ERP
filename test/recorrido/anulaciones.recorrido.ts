@@ -132,14 +132,14 @@ describe.skipIf(base === null)("recorrido de anulaciones: del menú al informe",
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("otro período sin nada lo dice; uno de más de 92 días responde el genérico y deja corregirlo", async () => {
+  it("otro período sin nada lo dice; uno de más de 92 días lo dice y deja corregirlo", async () => {
     await pagina.getByLabel("Desde").fill("2026-01-01");
     await pagina.getByLabel("Hasta").fill("2026-01-31");
     await pagina.getByRole("button", { name: "Aplicar filtros", exact: true }).click();
     await pagina.getByText("No hay anulaciones en este período.").waitFor();
     await pagina.getByLabel("Hasta").fill("2026-12-31");
     await pagina.getByRole("button", { name: "Aplicar filtros", exact: true }).click();
-    await pagina.getByText("Esta acción no está permitida").waitFor();
+    await pagina.getByText("El período puede tener hasta 92 días.").waitFor();
     expect(await pagina.getByLabel("Desde").inputValue()).toBe("2026-01-01");
     expect(vigilante.tomar()).toEqual([]);
   });
