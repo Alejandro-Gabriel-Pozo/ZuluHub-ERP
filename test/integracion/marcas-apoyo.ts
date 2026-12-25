@@ -26,7 +26,7 @@ export const CARPETA_DE_MIGRACIONES = join(import.meta.dirname, "../../migracion
 export async function reversionDePedidosYRespuestas(): Promise<string> {
   const de = (nombre: string) =>
     readFile(join(CARPETA_DE_MIGRACIONES, "reversiones", nombre), "utf8");
-  return `${await de("0280_revertir_adjuntos_de_respuestas.sql")}\n${await de("0208_revertir_autenticidad_de_respuestas.sql")}\n${await de("0207_revertir_cierre_de_pedido.sql")}\n${await de("0206_revertir_respuestas_de_pedidos.sql")}\n${await de("0196_revertir_pedidos_de_pago.sql")}`;
+  return `${await de("0281_revertir_cuenta_bancaria_y_rebotes.sql")}\n${await de("0280_revertir_adjuntos_de_respuestas.sql")}\n${await de("0208_revertir_autenticidad_de_respuestas.sql")}\n${await de("0207_revertir_cierre_de_pedido.sql")}\n${await de("0206_revertir_respuestas_de_pedidos.sql")}\n${await de("0196_revertir_pedidos_de_pago.sql")}`;
 }
 
 /** Las migraciones anteriores a 0007, en orden. */

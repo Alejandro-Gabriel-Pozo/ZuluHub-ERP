@@ -310,7 +310,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
             [m.empresa, id],
           ),
         ),
-      ).toBe("envio_de_pedido_enviado_uk");
+      ).toBe("envio_de_pedido_enviado_por_numero_uk");
       expect(
         restriccion(
           await s.intentar(
@@ -411,7 +411,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
         );
         expect(await esperarBloqueo(dueno, s2.pid)).toBe(true);
         expect((await s1.confirmar()).ok).toBe(true);
-        expect(restriccion(await segundo)).toBe("envio_de_pedido_enviado_uk");
+        expect(restriccion(await segundo)).toBe("envio_de_pedido_enviado_por_numero_uk");
       });
     });
   });
@@ -464,7 +464,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
     });
   });
 
-  it("dos pedidos con las mismas facturas, en el mismo orden o en el inverso, no se traban: el segundo espera su número y los dos terminan", async () => {
+  it("dos pedidos con las mismas facturas, en el mismo orden o en el inverso, no se traban: el segundo espera su número y después se rechaza (una factura en un solo pedido, 0281)", async () => {
     for (const inverso of [false, true]) {
       const f1 = await factura();
       const f2 = await factura();
@@ -481,9 +481,9 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
           expect((await s1.confirmar()).ok).toBe(true);
           const p2 = await segundo;
           acepta(p2);
-          acepta(await linea(s2, p2.id as string, 1, inverso ? segunda : primera));
-          acepta(await linea(s2, p2.id as string, 2, inverso ? primera : segunda));
-          expect((await s2.confirmar()).ok).toBe(true);
+          expect(
+            restriccion(await linea(s2, p2.id as string, 1, inverso ? segunda : primera)),
+          ).toBe("pedido_factura_en_un_solo_pedido");
         });
       });
     }
@@ -718,6 +718,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         // Las respuestas (0206) y el cierre (0207) apuntan a los pedidos: se bajan antes.
         for (const posterior of [
+          "reversiones/0281_revertir_cuenta_bancaria_y_rebotes.sql",
           "reversiones/0280_revertir_adjuntos_de_respuestas.sql",
           "reversiones/0208_revertir_autenticidad_de_respuestas.sql",
           "reversiones/0207_revertir_cierre_de_pedido.sql",

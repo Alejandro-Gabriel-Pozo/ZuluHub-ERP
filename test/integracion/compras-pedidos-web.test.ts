@@ -93,6 +93,8 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
       "facturas",
       "motivoDeAnulacion",
       "nota",
+      "numeroDeEnvio",
+      "paraResolver",
       "pedidoId",
       "proveedor",
       "registradoEn",
