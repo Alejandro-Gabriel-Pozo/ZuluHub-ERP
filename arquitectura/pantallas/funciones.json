@@ -2836,6 +2836,12 @@
       "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
       "vence": "2027-03-10"
     },
+    "reservas.habitacionesParaCargar": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-101): el servidor va primero; la pantalla es un PR aparte.",
+      "tramo": "Consumos a la habitación, pantalla: «Elegí la habitación».",
+      "vence": "2027-03-10"
+    },
     "reservas.cuentaDeLaEstadia": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",

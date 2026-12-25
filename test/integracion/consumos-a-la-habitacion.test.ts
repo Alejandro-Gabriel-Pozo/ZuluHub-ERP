@@ -221,6 +221,30 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     expect(await h.cuentaDe(estadia)).toMatchObject({ cargos: 1 });
   });
 
+  it("la lista para elegir: las de la casa de esa sucursal, con las que no permiten a la vista", async () => {
+    const puede = await estadiaEnCasa();
+    const sinFicha = await estadiaEnCasa({ conFicha: false });
+    const apagada = await estadiaEnCasa();
+    valorDe(await h.casos.noPermitirConsumos(e.gerente, { estadiaId: apagada }));
+    const noLlego = await estadiaEnCasa({ entrar: false });
+    const ajena = await h.estadia(otra.gerente, otra.sucursal);
+    const lista = valorDe(
+      await h.consultas.habitacionesParaCargar(e.operador, { sucursalId: e.sucursal }),
+    );
+    const de = new Map(lista.map((x) => [x.estadiaId, x.puedeCargar]));
+    expect([de.get(puede), de.get(sinFicha), de.get(apagada)]).toEqual([true, false, false]);
+    expect(de.has(noLlego) || de.has(ajena)).toBe(false);
+    expect(Object.keys(lista[0] ?? {}).sort()).toEqual([
+      "estadiaId",
+      "habitacion",
+      "puedeCargar",
+      "titular",
+    ]);
+    expect(
+      error(await h.consultas.habitacionesParaCargar(e.operador, { sucursalId: e.otraSucursal })),
+    ).toBe("SUCURSAL_FUERA_DE_ALCANCE");
+  });
+
   it("sin el permiso o con Reservas sin abrir no se carga nada", async () => {
     const estadia = await estadiaEnCasa();
     const cerrado = crearCasosDeUsoDeVentas({

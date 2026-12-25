@@ -30,6 +30,10 @@ export type {
   EntradaDelHuespedRecurrente,
   HuespedRecurrente,
 } from "./consultas/huesped-recurrente";
+export type {
+  EntradaDeHabitacionesParaCargar,
+  HabitacionParaCargar,
+} from "./consultas/para-cargar";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
 export type {
   EntradaDeLaFichaDeEstadia,

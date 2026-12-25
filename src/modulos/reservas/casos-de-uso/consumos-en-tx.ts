@@ -29,6 +29,18 @@ export type ErrorDelConsumo =
 
 type R<S> = Resultado<S, ErrorDelConsumo | ErrorDePersistencia>;
 
+/**
+ * La regla de a quién se le puede cargar (dueño, 25/12/2026): solo a la cuenta del huésped, una persona con ficha (no una agencia o empresa ni un alta rápida) y sin otro responsable.
+ * Una persona que paga por otra y figura como cliente de la estadía se toma como huésped (SUPUESTO, DEC-RES-111).
+ */
+export function esCuentaDelHuesped(
+  huesped: Readonly<{ id: string; naturaleza: string; esAtajo: boolean }> | null,
+  cuenta: Readonly<{ responsableParteId: string }> | null,
+): boolean {
+  if (huesped === null || huesped.naturaleza !== "HUMANA" || huesped.esAtajo) return false;
+  return cuenta === null || cuenta.responsableParteId === huesped.id;
+}
+
 /** Toma la cuenta y la estadía y comprueba que se pueda cargar; si no hay cuenta, la abre con el cliente de la estadía. */
 export async function prepararConsumoEnTx(
   tx: TxDeConsumo,
@@ -44,14 +56,10 @@ export async function prepararConsumoEnTx(
   if (estadia.estado !== "EN_CASA") return err("ESTADIA_NO_EN_CASA");
   const permite = await tx.cuentasDeEstadia.permiteConsumos(contexto.empresaId, estadia.id);
   if (permite !== true) return err("ESTADIA_SIN_CONSUMOS");
-  // Solo a la cuenta del huésped. Una persona que paga por otra y figura como cliente de la estadía se toma como huésped (SUPUESTO, DEC-RES-111).
   const huesped =
     estadia.parteId === null ? null : await tx.partes.obtener(contexto.empresaId, estadia.parteId);
-  if (huesped === null || huesped.naturaleza !== "HUMANA" || huesped.esAtajo) {
-    return err("ESTADIA_SIN_CONSUMOS");
-  }
+  if (huesped === null || !esCuentaDelHuesped(huesped, cuenta)) return err("ESTADIA_SIN_CONSUMOS");
   if (cuenta !== null) {
-    if (cuenta.responsableParteId !== huesped.id) return err("ESTADIA_SIN_CONSUMOS");
     return cuenta.estado === "ABIERTO" ? ok({ cuentaId: cuenta.id }) : err("CUENTA_CERRADA");
   }
   const abierta = await abrirEnTx(completo, contexto, persona, estadia, huesped.id);

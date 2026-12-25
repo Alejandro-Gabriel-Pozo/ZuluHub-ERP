@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { crearCasosDeUsoDeReservas } from "../../src/modulos/reservas/publico";
+import {
+  crearCasosDeUsoDeReservas,
+  crearConsultasDeReservas,
+} from "../../src/modulos/reservas/publico";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { nombreUnico } from "./unicos";
@@ -20,6 +23,10 @@ const DOBLE: Capacidad = {
 
 export function ayudantesDeHabitaciones(m: MundoDeVentas) {
   const casos = crearCasosDeUsoDeReservas({ transacciones: m.entorno as never, reglas: m.reglas });
+  const consultas = crearConsultasDeReservas({
+    transacciones: m.entorno as never,
+    reglas: m.reglas,
+  });
   const salida = sumarDiasCiviles(FECHA_DE_NEGOCIO as never, 2);
   if (!salida.ok) throw new Error(salida.error);
 
@@ -104,5 +111,5 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
       saldo: r.saldo,
     }))[0];
 
-  return { casos, estadia, habitacion, cuentaDe: (id: string) => cuentaDe(m.dueno, id) };
+  return { casos, consultas, estadia, habitacion, cuentaDe: (id: string) => cuentaDe(m.dueno, id) };
 }
