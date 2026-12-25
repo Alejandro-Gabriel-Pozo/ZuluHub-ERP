@@ -220,7 +220,9 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
         const an = await anularLineaEnTx(tx, e.gerente, p, {
           cuentaId: origen,
           lineaId: linea,
-          motivo: modo === "RESTO" ? "Se equivocó el mozo" : "TRASLADADA",
+          ...(modo === "RESTO"
+            ? { motivo: "Se equivocó el mozo" }
+            : { motivoDelSistema: "TRASLADADA" as const }),
         });
         if (!an.ok) return an;
         return copiarLineaEnTx(tx, e.gerente, p, {
@@ -270,7 +272,7 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
           const an = await anularLineaEnTx(tx, e.gerente, p, {
             cuentaId: cuenta,
             lineaId: linea,
-            motivo: "TRASLADADA",
+            motivoDelSistema: "TRASLADADA",
           });
           if (!an.ok) return an;
           return copiarLineaEnTx(tx, e.gerente, p, {
@@ -311,7 +313,7 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
           const an = await anularLineaEnTx(tx, e.gerente, p, {
             cuentaId: madre,
             lineaId: linea,
-            motivo: "TRASLADADA",
+            motivoDelSistema: "TRASLADADA",
           });
           if (!an.ok) return an;
           for (const [cuenta, fijo] of [
@@ -350,7 +352,7 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
           anularLineaEnTx(tx, e.gerente, p, {
             cuentaId: cuenta,
             lineaId: linea,
-            motivo: "TRASLADADA",
+            motivoDelSistema: "TRASLADADA",
           }),
         ),
       );
@@ -368,7 +370,7 @@ describe.skipIf(base === null)("ventas: las extensiones de E7", () => {
           const an = await anularLineaEnTx(tx, x.gerente, p, {
             cuentaId: cuenta,
             lineaId: linea,
-            motivo: "TRASLADADA",
+            motivoDelSistema: "TRASLADADA",
           });
           if (!an.ok) return an;
           return copiarLineaEnTx(tx, x.gerente, p, {

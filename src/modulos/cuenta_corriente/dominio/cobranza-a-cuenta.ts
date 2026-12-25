@@ -40,6 +40,9 @@ export function creditoAplicable(clase: string): boolean {
   return clase === CLASE_DEL_CREDITO_A_FAVOR;
 }
 
+/** Cuántas deudas se pueden marcar en un cobro. */
+export const MAXIMO_DE_DEUDAS_MARCADAS = 50;
+
 export type RepartoDeLaCobranza = Readonly<{
   /** A qué cargos y cuánto, lo más antiguo primero. Vacío si no hay deuda. */
   imputaciones: readonly ImputacionRepartida[];
@@ -51,12 +54,24 @@ export type RepartoDeLaCobranza = Readonly<{
 
 /**
  * Reparte lo cobrado entre los cargos abiertos (CC-010 del dueño y 011): hasta lo adeudado, lo más antiguo primero (`repartirLoMasAntiguo`, la única regla del reparto); lo que sobra es el excedente.
+ * `primero` son los cargos que quien paga marcó: se saldan en ese orden y el resto sigue lo más antiguo primero. Un marcado que no está entre los cargos abiertos (o repetido, o sin pendiente) rechaza
+ * todo con `DEUDA_CAMBIO`: la plata no se corre en silencio a otra deuda.
  * Siempre `total = imputado + excedente`, en centavos enteros, sin redondeo. Un total no positivo o en otra moneda se rechaza.
  */
 export function repartirLaCobranza(
   total: Importe,
   cargos: readonly CargoAbierto[],
-): Resultado<RepartoDeLaCobranza, "IMPORTE_INVALIDO"> {
+): Resultado<RepartoDeLaCobranza, "IMPORTE_INVALIDO">;
+export function repartirLaCobranza(
+  total: Importe,
+  cargos: readonly CargoAbierto[],
+  primero: readonly string[],
+): Resultado<RepartoDeLaCobranza, "IMPORTE_INVALIDO" | "DEUDA_CAMBIO">;
+export function repartirLaCobranza(
+  total: Importe,
+  cargos: readonly CargoAbierto[],
+  primero: readonly string[] = [],
+): Resultado<RepartoDeLaCobranza, "IMPORTE_INVALIDO" | "DEUDA_CAMBIO"> {
   if (total.unidades <= 0n) return err("IMPORTE_INVALIDO");
   let deuda = importeCero(total.moneda);
   for (const cargo of cargos) {
@@ -66,15 +81,35 @@ export function repartirLaCobranza(
     }
     deuda = sumar(deuda, cargo.pendiente);
   }
+  const marcados: CargoAbierto[] = [];
+  const sinMarcar = new Map(cargos.map((c) => [c.id, c]));
+  for (const id of primero) {
+    const cargo = sinMarcar.get(id);
+    if (cargo === undefined || cargo.pendiente.unidades === 0n) return err("DEUDA_CAMBIO");
+    sinMarcar.delete(id);
+    marcados.push(cargo);
+  }
   // Stryker disable next-line EqualityOperator: equivalente, con deuda igual al total las dos ramas dan el mismo importe (lo prueba «justo 160 no deja excedente»).
   const imputado = deuda.unidades < total.unidades ? deuda : total;
   const excedente = restar(total, imputado);
-  if (imputado.unidades === 0n) return ok({ imputaciones: [], imputado, excedente });
-  const reparto = repartirLoMasAntiguo(cargos, imputado);
-  // Con `imputado` ≤ la deuda y todo en la misma moneda, el reparto no puede fallar: si falla, la regla cambió y no se sigue.
-  // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral,CallExpression: inalcanzable con las validaciones de arriba (imputado ≤ deuda, misma moneda, pendientes no negativos).
-  if (!reparto.ok) throw new Error(`invariante rota: el reparto falló (${reparto.error})`);
-  return ok({ imputaciones: reparto.valor, imputado, excedente });
+  const imputaciones: ImputacionRepartida[] = [];
+  let falta = imputado;
+  for (const cargo of marcados) {
+    if (falta.unidades === 0n) break;
+    // Stryker disable next-line EqualityOperator: si son iguales, los dos importes valen lo mismo.
+    const toma = cargo.pendiente.unidades < falta.unidades ? cargo.pendiente : falta;
+    imputaciones.push({ cargoId: cargo.id, importe: toma });
+    falta = restar(falta, toma);
+  }
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: con cero por repartir la regla de abajo devolvería «importe inválido».
+  if (falta.unidades > 0n) {
+    const resto = repartirLoMasAntiguo([...sinMarcar.values()], falta);
+    // Con `imputado` ≤ la deuda y todo en la misma moneda, el reparto no puede fallar: si falla, la regla cambió y no se sigue.
+    // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral,CallExpression: inalcanzable con las validaciones de arriba (imputado ≤ deuda, misma moneda, pendientes no negativos).
+    if (!resto.ok) throw new Error(`invariante rota: el reparto falló (${resto.error})`);
+    imputaciones.push(...resto.valor);
+  }
+  return ok({ imputaciones, imputado, excedente });
 }
 
 /**
@@ -141,9 +176,14 @@ export const claveDelIngresoDeLaCobranza = (clave: string): string =>
 export const claveDelAsientoDeLaCobranza = (ingresoId: string, orden: number): string =>
   uuidV5DeLista(ESPACIO_DEL_ASIENTO, [ingresoId, String(orden)]);
 
-/** La clave de la imputación de la cobranza a sus cargos. */
-export const claveDeLaImputacionDeLaCobranzaACuenta = (ingresoId: string): string =>
-  uuidV5DeLista(ESPACIO_DE_LA_IMPUTACION, [ingresoId]);
+/**
+ * La clave de la imputación de la cobranza a sus cargos. Lleva las deudas marcadas (en orden): la repetición de un pedido con otras marcadas no encuentra esta clave y se rechaza. Sin marcadas es la
+ * misma clave de siempre.
+ */
+export const claveDeLaImputacionDeLaCobranzaACuenta = (
+  ingresoId: string,
+  primero: readonly string[] = [],
+): string => uuidV5DeLista(ESPACIO_DE_LA_IMPUTACION, [ingresoId, ...primero]);
 
 /** La clave del espejo del asiento `orden` al anular la cobranza con el pedido `clave`. */
 export const claveDeLaAnulacionDeLaCobranzaACuenta = (clave: string, orden: number): string =>
