@@ -111,3 +111,76 @@ describe("la precuenta: reimpresión y pago parcial", () => {
     ).toEqual({ ok: false, error: "IMPORTE_NO_MOSTRABLE" });
   });
 });
+
+describe("la precuenta: el papel renglón por renglón", () => {
+  const una = (cambios: Partial<FotoDePrecuenta["partes"][number]["lineas"][number]> = {}) => ({
+    cantidad: "1",
+    unidadDeVenta: "UNIDAD",
+    descripcion: "Café",
+    detalle: [] as string[],
+    precioUnitario: null as string | null,
+    importe: "100.00",
+    ...cambios,
+  });
+
+  it("cada renglón con su estilo: encabezado, título de la parte, detalle, «c/u», total grande y lo pagado", () => {
+    const lineas = papel(
+      58,
+      foto({
+        partes: [
+          { titulo: "Cuenta 1", lineas: [una({ detalle: ["Sin azúcar"], precioUnitario: "50" })] },
+        ],
+        total: "300.00",
+        pagado: "100.00",
+        falta: "200.00",
+      }),
+      true,
+    );
+    const noValido = { texto: "     No válido como factura", estilo: "NEGRITA" };
+    const separador = { texto: "", estilo: "SEPARADOR" };
+    expect(lineas).toEqual([
+      { texto: "         Bar del Puerto", estilo: "NEGRITA" },
+      { texto: "Mesa 7          25/12/2026 21:40", estilo: "NORMAL" },
+      { texto: "Atiende: sofia", estilo: "NORMAL" },
+      noValido,
+      { texto: "          Reimpresión", estilo: "NEGRITA" },
+      separador,
+      { texto: "Cuenta 1", estilo: "NEGRITA" },
+      { texto: "1 Café                    100,00", estilo: "NORMAL" },
+      { texto: "  Sin azúcar", estilo: "NORMAL" },
+      { texto: "  50,00 c/u", estilo: "NORMAL" },
+      separador,
+      { texto: "Total     300,00", estilo: "GRANDE" },
+      { texto: "Pagado                    100,00", estilo: "NORMAL" },
+      { texto: "Falta pagar               200,00", estilo: "NEGRITA" },
+      separador,
+      noValido,
+    ]);
+  });
+
+  it("el nombre que entra JUSTO queda en el mismo renglón que su importe; uno más largo lo deja en el siguiente", () => {
+    // 32 columnas − «100,00» (6) − un espacio = 25 para «1 » más el nombre.
+    const justo = "x".repeat(23);
+    const textos = (descripcion: string) =>
+      papel(58, foto({ partes: [{ titulo: null, lineas: [una({ descripcion })] }] })).map(
+        (l) => l.texto,
+      );
+    expect(textos(justo)).toContain(`1 ${justo} 100,00`);
+    expect(textos(`${justo}x`)).toContain(`1 ${justo}x`);
+    expect(textos(`${justo}x`)).toContain(`${" ".repeat(26)}100,00`);
+  });
+
+  it("una cantidad o un precio por unidad que no se pueden mostrar no sacan un papel a medias", () => {
+    const de = (linea: ReturnType<typeof una>) =>
+      documentoDePrecuenta(foto({ partes: [{ titulo: null, lineas: [linea] }] }), encabezado, {
+        ancho: 58,
+        reimpresion: false,
+      });
+    expect(de(una({ cantidad: "abc" }))).toEqual({ ok: false, error: "CANTIDAD_NO_MOSTRABLE" });
+    expect(de(una({ importe: "abc" }))).toEqual({ ok: false, error: "IMPORTE_NO_MOSTRABLE" });
+    expect(de(una({ precioUnitario: "abc" }))).toEqual({
+      ok: false,
+      error: "IMPORTE_NO_MOSTRABLE",
+    });
+  });
+});
