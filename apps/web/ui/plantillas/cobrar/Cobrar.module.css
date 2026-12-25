@@ -139,6 +139,11 @@
   flex-wrap: wrap;
 }
 
+/* Con letra grande el total baja de renglón: queda a la derecha, como antes de bajar. */
+.vistaDeCobro [data-total-del-cobro] {
+  margin-left: auto;
+}
+
 /* Las salidas del resultado: «Imprimir ticket» y «Anular» en un renglón, y la acción que más se toca sola abajo, separada. */
 .salidas {
   display: grid;
