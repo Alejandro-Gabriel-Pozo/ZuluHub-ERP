@@ -343,7 +343,8 @@ jobs:
           set -eu
           . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "ensayo restauracion"
           cd "$RUNNER_TEMP/restauracion"
-          dueno="$(jq -r '.rol // empty' manifiesto.json)"
+          # El rol dueño está en el manifiesto COMPLETO, que va dentro del archivo cifrado (el que está suelto en R2 no lo trae).
+          dueno="$(tar -xOf archivo.tar manifiesto.json | jq -r '.rol // empty')"
           if ! [[ "$dueno" =~ ^[a-z_][a-z0-9_]{0,62}$ ]] || [ "$dueno" = "postgres" ]; then
             echo "::error::El manifiesto no dice con qué rol dueño se copió la base (o no sirve para ensayar)."
             exit 1

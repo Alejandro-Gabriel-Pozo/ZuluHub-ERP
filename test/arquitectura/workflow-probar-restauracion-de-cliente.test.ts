@@ -220,6 +220,11 @@ function problemasDe(texto: string): string[] {
     limpio.includes("/respaldo/base.dump > restauracion-del-ensayo.log 2>&1; then"),
   );
 
+  exigir(
+    "ensayo-el-dueno-sale-del-manifiesto-cifrado",
+    limpio.includes(`dueno="$(tar -xOf archivo.tar manifiesto.json | jq -r '.rol // empty')"`),
+  );
+
   return problemas;
 }
 
@@ -359,6 +364,14 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
   [
     "ensayo-sin-salida-de-pg-restore-en-el-registro",
     (t) => t.replace(" > restauracion-del-ensayo.log 2>&1; then", "; then"),
+  ],
+  [
+    "ensayo-el-dueno-sale-del-manifiesto-cifrado",
+    (t) =>
+      t.replace(
+        "tar -xOf archivo.tar manifiesto.json | jq -r '.rol // empty'",
+        "jq -r '.rol // empty' manifiesto.json",
+      ),
   ],
 ];
 
