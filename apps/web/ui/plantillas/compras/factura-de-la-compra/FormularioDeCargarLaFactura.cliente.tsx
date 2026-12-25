@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Aviso } from "../../../componentes/Aviso";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
@@ -101,6 +105,9 @@ export function FormularioDeCargarLaFactura({
 
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar
+        hayCambios={!hecho && hayCambios<Record<string, unknown>>(factura, FACTURA_VACIA)}
+      />
       <BloqueDeFactura
         factura={factura}
         alCambiar={(nueva) => {

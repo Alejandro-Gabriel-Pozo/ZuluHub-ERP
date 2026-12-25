@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Aviso } from "../../../componentes/Aviso";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
@@ -143,8 +147,16 @@ export function PantallaDeCargarFactura({
     comprar(pedido);
   };
 
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      { proveedor: proveedor?.id ?? "", renglones, factura },
+      { proveedor: "", renglones: [], factura: FACTURA_VACIA },
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
           dato="proveedor-de-compra"

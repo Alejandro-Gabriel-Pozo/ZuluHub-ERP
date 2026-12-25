@@ -1,6 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
@@ -12,6 +16,7 @@ import { BloqueDeFactura } from "./BloqueDeFactura.cliente";
 import { DondeSeCorrige } from "./DondeSeCorrige";
 import { HojaDeNuevoProveedor } from "./HojaDeNuevoProveedor.cliente";
 import {
+  REMITO_VACIO,
   armarElPedido,
   armarElPedidoDeRecepcion,
   conRenglon,
@@ -187,8 +192,23 @@ export function PantallaDeNuevaCompra({
     editado();
   };
 
+  // Lo escrito contra lo que había al abrir (con orden, lo precargado es lo inicial). Con la compra hecha se apaga: la pantalla sale sola a la ficha.
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      { proveedor: proveedor?.id ?? "", renglones, remito, depositoId, factura },
+      {
+        proveedor: deLaOrden?.id ?? "",
+        renglones: contraOrden?.renglones ?? [],
+        remito: REMITO_VACIO,
+        depositoId: "",
+        factura: FACTURA_VACIA,
+      },
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
           dato="proveedor-de-compra"
