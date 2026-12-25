@@ -1,8 +1,16 @@
+import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Locator, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
+import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { productoDeBase } from "../integracion/catalogo-apoyo";
+import { comoEmpresa } from "../integracion/entorno";
+import { hoyDeNegocio } from "../integracion/reloj-de-la-corrida";
+import { armarCasosDeReservas, crearEntornoDeReservas } from "../integracion/reservas-apoyo";
 
 /**
  * PR-RES-1, «Bloqueos», «Armados», «Camas», «Calendario», «Cargar reserva» y «Reserva» (desde «Ver reserva» del Calendario: reprogramar una habitación desde el menú con doble toque y una pestaña vieja, DEC-RES-049; entrada, salida y cancelar con motivo; y, para el huésped que ya se alojó, el aviso y «Crear cliente a partir de este huésped», que pasa por Clientes y vuelve con las habitaciones vinculadas, DEC-RES-048): «Habitaciones», «Tipos de habitación», «Bloqueos», «Armados», «Camas», «Calendario» y «Cargar reserva» de punta a punta, con la app REAL construida, un navegador real y una base real. El módulo `reservas` sigue «en desarrollo» en el catálogo:
@@ -88,6 +96,36 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await respuesta;
     await pagina.getByText("Hospedaje · 2 adultos · 1 menor · 2 plazas · 0 habitaciones").waitFor();
     expect(await tipos("Doble")).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("agrega un tipo de la empresa con DOBLE toque, lo asigna al tipo «Doble» y, en uso, no se puede dar de baja", async () => {
+    await pagina.getByRole("button", { name: "Agregar tipo de la empresa" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Nombre", { exact: true }).fill("Doble de la empresa");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const creado = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Guardar" }).dblclick();
+    await creado;
+    await pagina.getByText("Sin tipo de la empresa", { exact: true }).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from tipo_de_habitacion_de_empresa where empresa_id = $1",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
+    await pagina.getByRole("button", { name: "Editar tipo", exact: true }).click();
+    const editar = pagina.getByRole("dialog");
+    await editar.getByLabel("Tipo de la empresa").selectOption({ label: "Doble de la empresa" });
+    await editar.getByRole("button", { name: "Guardar" }).click();
+    await pagina.getByText("Tipo de la empresa: Doble de la empresa").waitFor();
+
+    await pagina.getByRole("button", { name: "Dar de baja", exact: true }).click();
+    const baja = pagina.getByRole("dialog");
+    await baja.getByRole("button", { name: "Dar de baja", exact: true }).click();
+    await baja.getByText("Hay sucursales que usan este tipo.").waitFor();
+    await baja.getByRole("button", { name: "Cancelar" }).click();
     expect(vigilante.tomar()).toEqual([]);
   });
 
@@ -192,11 +230,10 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
   it("reactiva la cama, agrega el armado «Doble twin» con esa cama y lo admite en la «101» desde «Habitaciones»", async () => {
     await pagina.goto(`${mundo.url}/reservas/camas`);
     await pagina.waitForLoadState("networkidle");
-    const cambio = pagina.waitForResponse((r) => r.request().method() === "POST");
-    await pagina.getByLabel("Activa", { exact: true }).click();
-    await cambio;
+    await esperarLaAccion(pagina, () => pagina.getByLabel("Activa", { exact: true }).click());
     await expect.poll(() => pagina.getByLabel("Activa", { exact: true }).isChecked()).toBe(true);
 
+    ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
     await pagina.goto(`${mundo.url}/reservas/armados`);
     await pagina.waitForLoadState("networkidle");
     await pagina.getByRole("button", { name: "Agregar armado" }).click();
@@ -359,7 +396,6 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const primera = principal.getByRole("group", { name: "Habitación 1" });
     await primera.getByLabel("Habitación", { exact: true }).selectOption({ label: "102 · Doble" });
     await primera.getByText("2 noches").waitFor();
-    await primera.getByLabel("Importe").fill("150000");
     await principal.getByRole("button", { name: "Agregar habitación" }).click();
     const segunda = principal.getByRole("group", { name: "Habitación 2" });
     await segunda.getByLabel("Habitación", { exact: true }).selectOption({ label: "103 · Doble" });
@@ -389,10 +425,10 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     ).toBe(2);
     expect(
       await contar(
-        "select count(*)::text as n from estadia where empresa_id = $1 and importe_pactado = 150000",
+        "select count(*)::text as n from estadia where empresa_id = $1 and importe_pactado is not null",
         [mundo.empresa],
       ),
-    ).toBe(1);
+    ).toBe(0);
     // El Calendario las muestra: una barra por habitación con el titular.
     await pagina.waitForLoadState("networkidle");
     const grilla = pagina.getByRole("main").getByRole("region", { name: "Calendario" });
@@ -528,18 +564,20 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(
       await pagina.getByRole("heading", { level: 1, name: /^Reserva N\.º \d+$/ }).count(),
     ).toBe(1);
-    // El huésped (sin dinero) y una tarjeta por habitación, las dos confirmadas.
+    // El huésped y una tarjeta por habitación, las dos confirmadas.
     const huesped = principal.getByRole("region", { name: "Huésped" });
     await huesped.getByText("Pérez, Ana", { exact: true }).waitFor();
     await huesped.getByText("DNI 12345678", { exact: true }).waitFor();
     await huesped.getByText("Llega tarde", { exact: true }).waitFor();
-    expect(await principal.getByText(/150\.?000/).count()).toBe(0);
     const tarjeta = (nombre: string) =>
       principal.getByRole("listitem").filter({ hasText: `Habitación ${nombre}` });
     const h102 = tarjeta("102");
     const h103 = tarjeta("103");
     await h102.getByText("Confirmada", { exact: true }).waitFor();
     await h103.getByText("Confirmada", { exact: true }).waitFor();
+    // El precio (DEC-RES-082): «Cargar reserva» no lo pide, así que ninguna lo tiene.
+    await h102.getByRole("row", { name: "Total Sin precio" }).waitFor();
+    await h103.getByRole("row", { name: "Total Sin precio" }).waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     const enEstado = async (nombre: string, valor: string) =>
       contar(
@@ -570,9 +608,9 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await h102.getByRole("button").count()).toBe(0);
 
     // «103»: «Cancelar» pide el motivo; sin motivo no se ofrece confirmar.
-    await h103.getByRole("button", { name: "Cancelar" }).click();
+    await h103.getByRole("button", { name: "Cancelar habitación" }).click();
     const cancelar = pagina.getByRole("dialog", { name: "Cancelar · Habitación 103" });
-    const confirmar = cancelar.getByRole("button", { name: "Cancelar", exact: true });
+    const confirmar = cancelar.getByRole("button", { name: "Cancelar habitación", exact: true });
     expect(await confirmar.isDisabled()).toBe(true);
     await cancelar.getByLabel("Motivo", { exact: true }).fill("El huésped avisó que no viaja");
     expect(await confirmar.isDisabled()).toBe(false);
@@ -583,6 +621,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await h103.getByText("Cancelada", { exact: true }).waitFor();
     await h103.getByText("Motivo: El huésped avisó que no viaja", { exact: true }).waitFor();
     expect(await enEstado("103", "CANCELADA")).toBe(1);
+    expect(await h103.getByRole("table").count()).toBe(0);
     expect(
       await contar(
         `select count(*)::text as n from ocupacion_de_agenda o join estadia e on e.id = o.estadia_id join recurso r on r.id = e.recurso_id
@@ -640,12 +679,21 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
       await admitido;
       await armados.waitFor({ state: "hidden" });
     };
-    const cargarReserva = async (titular: string, tel: string, habitaciones: string[]) => {
+    const cargarReserva = async (
+      titular: string,
+      tel: string,
+      habitaciones: string[],
+      dni?: string,
+    ) => {
       await pagina.goto(`${mundo.url}/reservas/cargar-reserva`);
       await pagina.waitForLoadState("networkidle");
       const principal = pagina.getByRole("main");
       await principal.getByLabel("Titular", { exact: true }).fill(titular);
       await principal.getByLabel("Teléfono", { exact: true }).fill(tel);
+      if (dni !== undefined) {
+        await principal.getByLabel("Tipo de documento").selectOption("DNI");
+        await principal.getByLabel("Número de documento").fill(dni);
+      }
       for (const [i, nombre] of habitaciones.entries()) {
         if (i > 0) await principal.getByRole("button", { name: "Agregar habitación" }).click();
         const grupo = principal.getByRole("group", { name: `Habitación ${i + 1}` });
@@ -669,7 +717,7 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const crear = (principal: Locator) =>
       principal.getByRole("link", { name: "Crear cliente a partir de este huésped" });
 
-    for (const nombre of ["104", "105", "106", "107"]) await agregarHabitacion(nombre);
+    for (const nombre of ["104", "105", "106", "107", "108"]) await agregarHabitacion(nombre);
 
     // «Pérez, Ana» se aloja en la «104» (con su teléfono): ya se alojó antes.
     await cargarReserva("Pérez, Ana", telefono, ["104"]);
@@ -723,6 +771,11 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
     await formulario.getByRole("button", { name: "Guardar", exact: true }).click();
     await guardado;
+    // La entrada de la «102», con documento, ya dejó la ficha de «Pérez, Ana» (DEC-RES-105): Clientes avisa el posible duplicado y no escribe hasta «Guardar igual».
+    expect(await sinCliente(nueva)).toBe(1);
+    const igual = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await formulario.getByRole("button", { name: "Guardar igual" }).click();
+    await igual;
 
     // Al guardar vuelve a la reserva (pasando por la página que vincula): todas sus habitaciones quedan con el cliente creado.
     await pagina.waitForURL(`${mundo.url}/reservas/reserva?id=${nueva}`);
@@ -740,7 +793,8 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
         "select count(*)::text as n from parte where empresa_id = $1 and nombre = 'Pérez, Ana'",
         [mundo.empresa],
       ),
-    ).toBe(1);
+      // La de la entrada con documento y la que se acaba de crear.
+    ).toBe(2);
     expect(
       await contar(
         `select count(*)::text as n from auditoria_empresa a join estadia e on e.id::text = a.entidad_id
@@ -754,12 +808,223 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(await crear(principal).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
+    // Con el documento de una ficha que ya existe (la que dejó la entrada de la «102»): en vez de crear otra, «Vincular cliente» con esa, preguntando con su nombre.
+    await cargarReserva("Ana P.", "+54 9 299 555-1111", ["108"], "12345678");
+    const conDocumento = await deLaReserva("108");
+    principal = await abrir(conDocumento);
+    expect(await crear(principal).count()).toBe(0);
+    await principal.getByRole("button", { name: "Vincular cliente" }).first().click();
+    const vincular = pagina.getByRole("dialog", { name: "Vincular cliente" });
+    await vincular.getByText("¿Vincular a Pérez, Ana? No se puede deshacer.").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const vinculo = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await vincular.getByRole("button", { name: "Vincular cliente" }).dblclick();
+    await vinculo;
+    await vincular.waitFor({ state: "hidden" });
+    expect(await sinCliente(conDocumento)).toBe(0);
+    expect(
+      await contar(
+        "select count(*)::text as n from parte where empresa_id = $1 and documento_numero = '12345678'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+
     // La página de vuelta con identificadores que no sirven termina en la ficha con el mensaje general y no vincula nada.
     await pagina.goto(
       `${mundo.url}/reservas/vincular-cliente?reservaId=${dosHabitaciones}&parteId=00000000-0000-4000-8000-000000000000`,
     );
     await pagina.getByText("Esta acción no está permitida").waitFor();
     expect(await sinCliente(dosHabitaciones)).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Cortesías»: desde el menú se llega al reporte del mes; el período viaja en la dirección y sin noches sin cargo dice «Sin resultados»", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Cortesías", exact: true }).click();
+    await pagina.waitForURL("**/reservas/cortesias");
+    await pagina.goto(`${mundo.url}/reservas/cortesias`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await principal.getByLabel("Desde", { exact: true }).fill("2026-01-01");
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await pagina.waitForURL(/\/reservas\/cortesias\?desde=2026-01-01&hasta=\d{4}-\d{2}-\d{2}$/);
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    // «Desde» posterior a «Hasta»: se dice, el filtro queda y corrigiendo la fecha vuelve el reporte (DEC-PAN-138).
+    const desdeBueno = await principal.getByLabel("Desde", { exact: true }).inputValue();
+    await principal.getByLabel("Desde", { exact: true }).fill("2099-01-01");
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await principal.getByText("La fecha «desde» es posterior a «hasta».").waitFor();
+    await principal.getByLabel("Desde", { exact: true }).fill(desdeBueno);
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  /** Una reserva de dos noches con su precio pactado (200 en total), sembrada con los casos de uso: ninguna pantalla pacta todavía un precio por noche. */
+  const sembrarReservaConPrecio = async (): Promise<string> => {
+    const { dueno, propia } = mundo.mundo;
+    const una = async (sql: string) =>
+      (await dueno.query<{ v: string }>(sql, [mundo.empresa])).rows[0]?.v as string;
+    const sucursal = await una(
+      "select id as v from sucursal where empresa_id = $1 order by creado_en limit 1",
+    );
+    const persona = await una(
+      "select persona_id as v from membresia where empresa_id = $1 and rol = 'GERENTE' limit 1",
+    );
+    const entorno = crearEntornoDeReservas(propia.base, 2);
+    try {
+      const casos = armarCasosDeReservas(entorno);
+      const ctx = {
+        // La puerta por la que entra el gerente es la marca del recorrido.
+        ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+        ahora: new Date(),
+      };
+      const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
+        if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
+        return r.valor;
+      };
+      const tipo = valor(
+        await casos.crearTipoDeHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "Con precio",
+          encuadre: "HOSPEDAJE",
+          capacidad: {
+            maximoAdultos: 2,
+            maximoMenores: 0,
+            plazas: 2,
+            plazasEnCamaCompartida: 0,
+            maximoCamasExtra: 0,
+            maximoCunas: 0,
+          },
+        }),
+      ).tipo.id;
+      const habitacion = valor(
+        await casos.crearHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "301",
+          tipoId: tipo,
+        }),
+      ).habitacion.id;
+      const dia = (n: number) => valor(sumarDiasCiviles(hoyDeNegocio(), n));
+      const estadiaId = randomUUID();
+      const { reserva } = valor(
+        await casos.crearReserva(ctx, {
+          id: randomUUID(),
+          habitaciones: [
+            {
+              id: estadiaId,
+              habitacionId: habitacion,
+              entrada: dia(20),
+              salida: dia(22),
+              titular: "Gómez, Luz",
+              adultos: 2,
+              menores: 0,
+            },
+          ],
+        }),
+      );
+      const producto = await productoDeBase(dueno, empresaId(mundo.empresa), {
+        nombre: "Alojamiento",
+      });
+      valor(
+        await casos.pactarPrecio(ctx, {
+          id: randomUUID(),
+          estadiaId,
+          productoId: producto,
+          total: "200",
+        }),
+      );
+      return reserva.id;
+    } finally {
+      await entorno.cerrar();
+    }
+  };
+
+  it("«Reserva», el precio de una noche: «Editar» el importe con su motivo, «Quitar» la otra y «Copiar» la primera; cada cambio queda auditado una vez", async () => {
+    const reservaId = await sembrarReservaConPrecio();
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    const total = (importe: string) => principal.getByRole("row", { name: `Total $ ${importe}` });
+    const filas = principal.getByRole("row", { name: /^\d{2}\/\d{2}\/\d{4}/ });
+    await total("200,00").waitFor();
+    await filas.first().getByRole("button", { name: "Editar" }).click();
+    const editar = pagina.getByRole("dialog", { name: /^Editar · Habitación 301 · / });
+    // La empresa del recorrido no tiene el catálogo y aun así ve el nombre de lo cobrado (DEC-RES-081).
+    await editar.getByLabel("Importe · Alojamiento").fill("150");
+    await editar.getByLabel("Motivo", { exact: true }).fill("Temporada");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await editar.getByRole("button", { name: "Guardar" }).dblclick();
+    await total("250,00").waitFor();
+    await filas.last().getByRole("button", { name: "Quitar" }).click();
+    const quitar = pagina.getByRole("dialog", { name: /^Quitar · Habitación 301 · / });
+    await quitar.getByLabel("Motivo", { exact: true }).fill("Error de carga");
+    await quitar.getByRole("button", { name: "Quitar" }).click();
+    // Con una noche sin precio, la suma se anuncia como parcial.
+    const parcial = principal.getByRole("row", { name: "Total parcial $ 150,00" });
+    await parcial.waitFor();
+    await filas.first().getByRole("button", { name: "Copiar" }).click();
+    await total("300,00").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion in ('PRECIO_AJUSTADO', 'PRECIO_QUITADO')",
+        [mundo.empresa],
+      ),
+    ).toBe(2);
+    // «Poner precio» a mano a la noche que se quedó sin él, con DOBLE toque: un solo pacto.
+    await filas.last().getByRole("button", { name: "Quitar" }).click();
+    await quitar.getByLabel("Motivo", { exact: true }).fill("Se cobra aparte");
+    await quitar.getByRole("button", { name: "Quitar" }).click();
+    await parcial.waitFor();
+    await principal.getByRole("button", { name: "Poner precio" }).click();
+    const ponerPrecio = pagina.getByRole("dialog", { name: "Poner precio · Habitación 301" });
+    await ponerPrecio.getByLabel("Total de las noches sin precio").fill("150");
+    // El reparto lo muestra el servidor antes de dejar guardar.
+    await ponerPrecio.getByText("1 noche", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await ponerPrecio.getByRole("button", { name: "Guardar" }).dblclick();
+    await total("300,00").waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from auditoria_empresa where empresa_id = $1 and accion = 'PRECIO_PACTADO'",
+        [mundo.empresa],
+      ),
+    ).toBe(3);
+    // La cortesía de una noche, con DOBLE toque: queda una y figura en «Cortesías».
+    await filas.first().getByRole("button", { name: "Dar una noche de cortesía" }).click();
+    const cortesia = pagina.getByRole("dialog", {
+      name: /^Dar una noche de cortesía · Habitación 301 · /,
+    });
+    await cortesia.getByLabel("Motivo", { exact: true }).fill("Aniversario");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await cortesia.getByRole("button", { name: "Guardar" }).dblclick();
+    await total("150,00").waitFor();
+    await pagina.goto(`${mundo.url}/reservas/cortesias`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByRole("main")
+      .getByRole("row", { name: /1 noche$/ })
+      .waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Sin precio»: desde el menú se llega a las habitaciones sin precio y de ahí a la reserva", async () => {
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Sin precio", exact: true }).click();
+    await pagina.waitForURL("**/reservas/sin-precio");
+    await pagina.goto(`${mundo.url}/reservas/sin-precio`);
+    await pagina.waitForLoadState("networkidle");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("main").getByRole("link", { name: "Ver reserva" }).first().click();
+    await pagina.waitForURL(/\/reservas\/reserva\?id=/);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

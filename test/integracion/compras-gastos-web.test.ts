@@ -231,6 +231,36 @@ describe.skipIf(base === null)("composición web: gastos", () => {
     expect(await cuantos(m)).toBe(0);
   });
 
+  it("repartido y fuera del tope, la cotización anticipa el MISMO rechazo que el alta (código, texto e importe); con una sola parte, ninguno", async () => {
+    const m = await armar();
+    const cotizar = async (seReparte: boolean) => {
+      const r = await cotizarElGasto(d, m.e.gerente, {
+        tipo: "FACTURA_A",
+        lineas: [{ cantidadFacturada: "1", precioNeto: "10000.00", alicuota: "21" }],
+        totalSegunFactura: "12102.50",
+        seReparte,
+      });
+      if (!r.ok) throw new Error(JSON.stringify(r.error));
+      return r.dato.rechazo;
+    };
+    expect(await cotizar(false)).toBeNull();
+    const anticipado = await cotizar(true);
+    expect(anticipado).toMatchObject({
+      codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
+      parametros: { importe: "2.50" },
+    });
+    const alta = await registrarElGasto(
+      d,
+      m.e.gerente,
+      pedido(m, {
+        totalSegunFactura: "12102.50",
+        motivoDeLaDiferencia: "Redondeo del proveedor",
+      }),
+    );
+    expect(alta).toEqual({ ok: false, error: anticipado });
+    expect(await cuantos(m)).toBe(0);
+  });
+
   it("ajustar y anular para la pantalla: el pedido sale por lista de permitidos, el ajuste muestra el historial con el correo de quien ajustó (nunca su id) y anular deja el gasto «Anulado» con su motivo", async () => {
     const m = await armar();
     const hecho = await registrarElGasto(d, m.e.gerente, pedido(m));

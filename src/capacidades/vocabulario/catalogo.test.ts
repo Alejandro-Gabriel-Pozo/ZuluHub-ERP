@@ -125,6 +125,10 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
         "error.invitacion_de_otra_marca",
         "error.limite_del_plan",
         "error.referencia",
+        // DEC-PAN-138: el permiso que hay que pedir, con su nombre.
+        "error.sin_permiso_con_nombre",
+        // DEC-PAN-145: el almacén de archivos caído.
+        "error.adjuntos_no_disponibles",
         // W5: uno por código público de `experiencia/respuesta.ts` (lo comprueba su prueba de contrato).
         "error.sesion_vencida",
         "error.no_disponible",
@@ -397,7 +401,18 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       );
     // 32 de directorio.html (09/11/2026) y 15 de «Anonimizar» (DEC-CLI-001, 06/12/2026).
     expect(Object.keys(de("clientes"))).toHaveLength(47);
-    expect(Object.keys(de("compras"))).toHaveLength(363);
+    // Los 3 de «Respuestas a los pedidos de pago» (DEC-COM-206 y DEC-COM-213).
+    // Los buscadores (#1120), la caja cerrada (DEC-COM-216), los 2 de «Nota de crédito pendiente» (DEC-COM-222) y los 2 avisos al cargar la factura (DEC-COM-220).
+    // Los 4 de «Pedidos de pago» (DEC-COM-223).
+    // Los 10 de «Diferencias de compra» (DEC-COM-224).
+    // Los 4 de «Vincular documento» (DEC-COM-225).
+    // Los 4 de las tolerancias (DEC-COM-226) y el aviso al pagar con diferencias (DEC-COM-229).
+    // Los 2 del aviso de «Otro tributo» del Libro IVA (DEC-COM-233).
+    // La diferencia que no se reparte entre sucursales (DEC-COM-232).
+    // El aviso al anular una factura con productos que tomaron su costo (DEC-COM-236).
+    // Las seis causas por las que no salió el correo de un pedido de pago (DEC-COM-237).
+    // Los 13 de la sección «Adjuntos» de una factura (DEC-COM-245); el de «no disponibles» es compartido (DEC-PAN-145).
+    expect(Object.keys(de("compras"))).toHaveLength(418);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -405,6 +420,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "clientes.error.parte_inactiva_con_ese_documento": "Ya existe, pero está desactivada",
     });
     expect(de("compras")).toMatchObject({
+      "compras.busqueda.escribi_para_ver_mas": "Escribí para ver más",
       "compras.compra.comprar_y_recibir": "Comprar y recibir",
       "compras.compra.costo_por_unidad_de_stock": "Costo por unidad de stock",
       "compras.factura.tomar_costo": "Tomar el costo de la factura",
@@ -523,7 +539,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.motivo.merma": "Merma",
       "stock.motivo.rotura": "Rotura",
       "stock.motivo.vencimiento": "Vencimiento",
-      // Los diecinueve de la pestaña Diferencias observadas (PR-STK-OBS; DEC-STK-023).
+      // Los dieciocho de la pestaña Diferencias observadas (PR-STK-OBS; DEC-STK-023, enmendada por DEC-STK-029).
       "stock.observada.ajustes":
         "Ajustes manuales del período: {cantidad} (declarados por quien los hizo)",
       "stock.observada.aviso":
@@ -535,8 +551,6 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.observada.intervalo_distinto": "Intervalo distinto ({dias} días)",
       "stock.observada.libro_cambio":
         "Hubo movimientos cargados con hora anterior a un conteo: el detalle puede no cerrar",
-      "stock.observada.limite":
-        "Las pruebas demuestran que el cálculo es correcto con datos conocidos. Que detecte robo, porción grande o merma en la vida real solo se sabe con datos reales.",
       "stock.observada.pantalla": "Diferencias observadas",
       "stock.observada.por_dia": "{cantidad} por día",
       "stock.observada.porcentaje": "% del consumo",

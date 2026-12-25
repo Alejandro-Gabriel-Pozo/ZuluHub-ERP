@@ -6,6 +6,7 @@ import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { claveDeCompra, huellaAlAzar, proveedorDeBase } from "../integracion/compras-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
@@ -139,7 +140,9 @@ describe.skipIf(base === null)(
       ]);
       await sinViolacionesDeAxe();
       await selector.selectOption("CON_COMPROBANTE");
-      await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+      await esperarLaAccion(pagina, () =>
+        pagina.getByRole("button", { name: "Guardar" }).dblclick(),
+      );
       // Se espera a lo que de verdad importa: que el cambio quede hecho (y UNO solo, aunque el segundo toque llegue tarde).
       await expect.poll(() => auditorias("COMPRAS_NIVEL_CAMBIADO")).toBe(1);
       await expect
@@ -153,6 +156,7 @@ describe.skipIf(base === null)(
           [mundo.empresa],
         ),
       ).toBe(1);
+      ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
       await ir("/compras/nivel");
       expect(await pagina.getByLabel("Nivel de compras").inputValue()).toBe("CON_COMPROBANTE");
       pantallaLimpia();

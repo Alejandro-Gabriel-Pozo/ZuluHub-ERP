@@ -7,7 +7,7 @@ import {
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
-import { BotonIcono } from "../../componentes/BotonIcono";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
@@ -150,9 +150,8 @@ export function HojaDeVenderACuenta({
   return (
     <section className={estilos["vista"]} aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
-        <BotonIcono
+        <VolverConPalabra
           etiqueta={textosDelCobro.volverAlCobro}
-          icono="atras"
           deshabilitado={congelado}
           alTocar={alVolver}
         />

@@ -99,6 +99,8 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
   recepcionId: string;
   numero: number;
   proveedor: string | null;
+  /** Si el proveedor ya tiene CUIT: sin él, la primera factura lo pide. */
+  proveedorTieneCuit: boolean;
   fechaNegocio: string;
   estado: EstadoDeCompra;
   remito: Readonly<{ puntoDeVenta: number; numero: number; fecha: string }> | null;
@@ -109,6 +111,8 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
   lineas: readonly Readonly<{
     numero: number;
     producto: string | null;
+    /** La alícuota de la ficha del producto: precarga el renglón de la factura, que sigue siendo editable. */
+    alicuotaDeLaFicha: string | null;
     /** Cantidad comprada, en la presentación (la «caja») o en la unidad de compra. */
     cantidadDeCompra: string;
     presentacion: string | null;
@@ -216,6 +220,7 @@ export function fichaDeLaCompra(
       recepcionId: f.recepcionId,
       numero: f.numero,
       proveedor: f.proveedorNombre,
+      proveedorTieneCuit: f.proveedorTieneCuit,
       fechaNegocio: f.fechaNegocio,
       estado: f.estado,
       remito:
@@ -235,6 +240,7 @@ export function fichaDeLaCompra(
       lineas: f.lineas.map((l) => ({
         numero: l.numero,
         producto: l.productoNombre,
+        alicuotaDeLaFicha: l.alicuotaDeLaFicha,
         cantidadDeCompra: l.cantidadDeCompra,
         presentacion: l.presentacionNombre,
         unidadDeCompraId: l.unidadDeCompraId,

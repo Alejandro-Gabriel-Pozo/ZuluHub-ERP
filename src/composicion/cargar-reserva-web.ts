@@ -23,7 +23,9 @@ import { siEsDeLaSucursal, sonHabitacionesDeLaSucursal } from "./reservas-web-pe
  *    con el módulo en desarrollo, sin el permiso o sin el módulo sale el motivo del guard, sin dato alguno.
  *  - **La sucursal la pone el servidor** (`sucursalId` llega ya resuelta, nunca del pedido): vacía cierra con el genérico, nunca se asume «todas». Una habitación de otra sucursal o de otra empresa es
  *    indistinguible de una que no existe: el genérico. La empresa y la persona, también las pone el servidor.
- *  - **Solo se ofrece lo que se puede armar**: una habitación entra a la lista si tiene tipo hoy y admite algún armado ACTIVO; de cada armado, solo sus camas activas.
+ *  - **Solo se ofrece lo que se puede armar**: una habitación entra a la lista si tiene tipo hoy y admite algún armado ACTIVO con al menos una cama activa (un armado sin camas no se ofrece,
+ *    DEC-RES-075: «Guardar» quedaba apagado para siempre); de cada armado, solo sus camas activas.
+ *  - **Falta asignar un armado** (DEC-RES-074): si hay habitaciones con tipo y NINGUNA admite un armado activo, se avisa; con armados asignados pero sin camas no, porque el aviso no sería cierto.
  *  - **Repetir no duplica.** El id de la reserva y el de cada estadía los fija la página: el mismo pedido otra vez devuelve lo ya cargado (`yaExistia`), con el mismo número y sin escribir de nuevo.
  *  - **Todo o nada.** Una habitación ocupada, un armado que la habitación no admite o un dato inválido: no se guarda nada (ni el número). Todo resultado sale por el camino común (`aRespuesta`, ADR-016).
  *  - **Nada de más sale.** Lista blanca campo por campo.
@@ -43,7 +45,7 @@ export type HabitacionParaLaReserva = Readonly<{
   nombre: string;
   /** El nombre del tipo que rige hoy. */
   tipo: string;
-  /** Los armados activos que admite (al menos uno). */
+  /** Los armados activos y con camas que admite (al menos uno). */
   productos: readonly ProductoParaLaReserva[];
 }>;
 
@@ -52,6 +54,8 @@ export type CargaDeReservaParaLaPantalla = Readonly<{
   hoy: string;
   maximoDeHabitaciones: number;
   habitaciones: readonly HabitacionParaLaReserva[];
+  /** Hay habitaciones y ninguna tiene un armado activo asignado. */
+  faltaAsignarArmado: boolean;
 }>;
 
 /** Lo que se ofrece para cargar una reserva en la sucursal de trabajo. Es una LECTURA: no escribe ni audita. Sin sucursal, el genérico. */
@@ -89,13 +93,18 @@ export async function verLaCargaDeReserva(
         ]),
     );
     const ofrecidas: HabitacionParaLaReserva[] = [];
+    let conTipo = 0;
+    let conArmado = 0;
     for (const h of habitaciones.valor) {
       const tipo = h.tipo === null ? undefined : nombresDeTipo.get(h.tipo.tipoId);
       if (tipo === undefined) continue;
-      const admitidas = admitidos.valor
+      conTipo += 1;
+      const asignados = admitidos.valor
         .filter((a) => a.activa && a.habitacionId === h.habitacion.id)
         .map((a) => productos.get(a.armadoId))
         .filter((p): p is ProductoParaLaReserva => p !== undefined);
+      if (asignados.length > 0) conArmado += 1;
+      const admitidas = asignados.filter((p) => p.camas.length > 0);
       if (admitidas.length === 0) continue;
       ofrecidas.push({
         id: h.habitacion.id,
@@ -110,6 +119,7 @@ export async function verLaCargaDeReserva(
         hoy: hoy.valor,
         maximoDeHabitaciones: HABITACIONES_DE_UNA_RESERVA.maximo,
         habitaciones: ofrecidas,
+        faltaAsignarArmado: conTipo > 0 && conArmado === 0,
       },
     };
   } catch (excepcion) {
@@ -165,7 +175,6 @@ export function crearLaReserva(
               documentoNumero: p.documentoNumero,
               adultos: h.adultos,
               menores: h.menores,
-              importePactado: h.importePactado,
             })),
           }),
       ),

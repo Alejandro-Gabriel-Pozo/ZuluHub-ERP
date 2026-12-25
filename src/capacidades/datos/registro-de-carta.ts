@@ -114,7 +114,7 @@ export const DATOS_DE_CARTA = {
         fuente: FUENTE_DE_IDENTIDAD,
       },
     ],
-    consumidores: [FORMULARIO_DE_CARTA],
+    consumidores: ["apps/web/ui/componentes/MuestraDeColor.test.tsx", FORMULARIO_DE_CARTA],
     ponerPor: PONER_POR,
     requiere: REQUIERE_VIDRIERA,
   },

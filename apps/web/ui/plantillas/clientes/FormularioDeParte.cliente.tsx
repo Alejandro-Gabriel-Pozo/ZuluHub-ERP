@@ -5,6 +5,7 @@ import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/re
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import type { TipoDeDocumentoDeIdentidad } from "../../../../../src/primitivas/identificacion-fiscal/documento";
 import { AreaDeTexto } from "../../componentes/AreaDeTexto";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
@@ -129,13 +130,7 @@ export function FormularioDeParte({
 
   return (
     <div className={estilos["raiz"]}>
-      <a
-        className={estilos["volver"]}
-        href={formulario.volver.href}
-        aria-label={formulario.volver.etiqueta}
-      >
-        <span aria-hidden="true">‹</span>
-      </a>
+      <VolverConPalabra href={formulario.volver.href} etiqueta={formulario.volver.etiqueta} />
       <form action={alEnviar} onReset={sinReiniciar}>
         <ProveedorDeEnvioDeFormulario value={enviando}>
           <Pila separacion={3}>

@@ -12,9 +12,9 @@ import {
   type RepartoEnEdicion,
 } from "../../../../../src/primitivas/cuentas/reparto-por-porcentaje";
 import { Boton } from "../../componentes/Boton.cliente";
-import { BotonIcono } from "../../componentes/BotonIcono";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { CampoNumero } from "../../componentes/CampoNumero";
-import { formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearCantidad, formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
 import type { TextosDeCobrar } from "./textos-de-cobrar";
 import type { TextosDeDividirEnElCobro } from "./textos-de-dividir-en-el-cobro";
@@ -52,7 +52,7 @@ export function HojaDeDividirEnElCobro({
   return (
     <section className={estilos["vista"]} aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
-        <BotonIcono etiqueta={textos.volverAlCobro} icono="atras" alTocar={alVolver} />
+        <VolverConPalabra etiqueta={textos.volverAlCobro} alTocar={alVolver} />
         <h2 id={idDelTitulo} ref={tituloRef} tabIndex={-1} className={estilos["titulo"]}>
           {textosDeDividir.porPorcentaje}
         </h2>
@@ -70,7 +70,9 @@ export function HojaDeDividirEnElCobro({
                   <span>
                     {textosDeDividir.parte} 1 ({textosDeDividir.resto})
                   </span>{" "}
-                  <strong>{parte.porcentaje === null ? "" : `${parte.porcentaje} %`}</strong>
+                  <strong>
+                    {parte.porcentaje === null ? "" : `${formatearCantidad(parte.porcentaje)} %`}
+                  </strong>
                 </p>
               ) : (
                 <CampoNumero

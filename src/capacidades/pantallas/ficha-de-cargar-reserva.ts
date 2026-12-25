@@ -19,6 +19,12 @@ const AVISO_DE_HUESPED = {
   donde:
     "Pedernal-docs: pedido del dueño del 12/12/2026 (fila 173 del DDD) y arquitectura/decisiones/registro/DEC-RES-045.json del repositorio de código",
 } as const;
+const AVISO_DE_LO_QUE_FALTA = {
+  decidio:
+    "el dueño, 22/12/2026, «6. A»: decir qué falta en lugar de dejar la pantalla en blanco (DEC-RES-074)",
+  donde:
+    "Pedernal-docs: hoja 3 de preguntas del 22/12/2026 y arquitectura/decisiones/registro/DEC-RES-074.json del repositorio de código",
+} as const;
 const USO_DEL_MODELO = "modelo del formulario (modelo-de-cargar-reserva.ts)";
 const USO_DE_LA_TARJETA = "tarjeta de una habitación (TarjetaDeHabitacion.cliente.tsx)";
 const USO_DEL_FORMULARIO = "formulario (FormularioDeCargarReserva.cliente.tsx)";
@@ -77,6 +83,10 @@ export const FICHA_DE_CARGAR_RESERVA = {
       usos: [USO_DEL_MODELO, "aviso del grupo del huésped (no bloquea «Guardar»)"],
       fuente: AVISO_DE_HUESPED,
     },
+    "reservas.cargar_reserva.sin_armado": {
+      usos: [USO_DEL_MODELO, "aviso en lugar del formulario"],
+      fuente: AVISO_DE_LO_QUE_FALTA,
+    },
     // Los de otras pantallas que la maqueta repite y se reusan de su clave.
     "fiscal.pantalla.config_cert_titular": de(USO_DEL_MODELO, "campo del huésped"),
     "sucursal.telefono": de(USO_DEL_MODELO, "campo del huésped"),
@@ -103,7 +113,6 @@ export const FICHA_DE_CARGAR_RESERVA = {
     "reservas.calendario.noches": de(USO_DEL_MODELO, "línea viva bajo las fechas"),
     "catalogo.opciones.producto": de(USO_DEL_MODELO, "campo de la tarjeta"),
     "reservas.camas.ventana.titulo": de(USO_DEL_MODELO, "campo de la tarjeta"),
-    "ventas.cobro.importe": de(USO_DEL_MODELO, "campo de la tarjeta"),
     "reservas.habitaciones.agregar": de(USO_DEL_MODELO, USO_DEL_FORMULARIO),
     "catalogo.accion.quitar": de(USO_DEL_MODELO, USO_DE_LA_TARJETA),
     "catalogo.accion.guardar": de(USO_DEL_MODELO, USO_DEL_FORMULARIO),

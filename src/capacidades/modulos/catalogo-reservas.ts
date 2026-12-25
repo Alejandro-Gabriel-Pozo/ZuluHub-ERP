@@ -18,6 +18,7 @@ export const MODULO_DE_RESERVAS = {
     "tipos_de_habitacion.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "tipos_de_habitacion.desactivar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "tipos_de_habitacion.reactivar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "tipos_de_empresa.editar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "habitaciones.ver": { capacidad: null, efecto: "LECTURA" },
     "habitaciones.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
     "habitaciones.editar": { capacidad: null, efecto: "CREA_AMPLIA" },

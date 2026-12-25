@@ -2,6 +2,10 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import {
+  AvisoDeCambiosDeLaFamilia,
+  ProveedorDeCambiosDeLaFamilia,
+} from "./CambiosDeLaFamilia.cliente";
 import { FormularioDeInterruptoresDeFamilia } from "./FormularioDeInterruptoresDeFamilia.cliente";
 import { ListaDeMiembrosDeFamilia } from "./ListaDeMiembrosDeFamilia.cliente";
 import estilos from "./PantallaDeLaFamilia.module.css";
@@ -29,35 +33,42 @@ export function PantallaDeLaFamilia({
   accionesDeNombre,
 }: PropsDePantallaDeLaFamilia) {
   return (
-    <div className={estilos["raiz"]}>
-      {ficha.marca === null ? null : (
-        <div className={estilos["marca"]}>
-          <Insignia tono="aviso">{ficha.marca}</Insignia>
-        </div>
-      )}
-      <FormularioDeInterruptoresDeFamilia
-        interruptores={ficha.interruptores}
-        accion={accionDeInterruptores}
-      />
-      <ListaDeMiembrosDeFamilia
-        filas={ficha.miembros}
-        acciones={accionesDeQuitar}
-        accionesDeNombre={accionesDeNombre}
-      />
-      <div className={estilos["acciones"]}>
+    <ProveedorDeCambiosDeLaFamilia>
+      <div className={estilos["raiz"]}>
+        {ficha.marca === null ? null : (
+          <div className={estilos["marca"]}>
+            <Insignia tono="aviso">{ficha.marca}</Insignia>
+          </div>
+        )}
+        <FormularioDeInterruptoresDeFamilia
+          interruptores={ficha.interruptores}
+          accion={accionDeInterruptores}
+        />
+        <ListaDeMiembrosDeFamilia
+          filas={ficha.miembros}
+          acciones={accionesDeQuitar}
+          accionesDeNombre={accionesDeNombre}
+        />
         {ficha.agregar === null ? null : (
-          <EnlaceDeAccion href={ficha.agregar.href}>{ficha.agregar.texto}</EnlaceDeAccion>
+          <AvisoDeCambiosDeLaFamilia texto={ficha.avisoSinGuardar} />
         )}
-        {ficha.nombreDeLaFamilia.href === null ? (
-          <Boton variante="secundaria" deshabilitado>
-            {ficha.nombreDeLaFamilia.texto}
-          </Boton>
-        ) : (
-          <EnlaceDeAccion href={ficha.nombreDeLaFamilia.href} variante="secundaria">
-            {ficha.nombreDeLaFamilia.texto}
-          </EnlaceDeAccion>
-        )}
+        <div className={estilos["acciones"]}>
+          {ficha.agregar === null ? null : (
+            <EnlaceDeAccion href={ficha.agregar.href} variante="secundaria">
+              {ficha.agregar.texto}
+            </EnlaceDeAccion>
+          )}
+          {ficha.nombreDeLaFamilia.href === null ? (
+            <Boton variante="secundaria" deshabilitado>
+              {ficha.nombreDeLaFamilia.texto}
+            </Boton>
+          ) : (
+            <EnlaceDeAccion href={ficha.nombreDeLaFamilia.href} variante="secundaria">
+              {ficha.nombreDeLaFamilia.texto}
+            </EnlaceDeAccion>
+          )}
+        </div>
       </div>
-    </div>
+    </ProveedorDeCambiosDeLaFamilia>
   );
 }

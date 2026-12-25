@@ -41,6 +41,7 @@ import { armarAnularRecepcionPendiente, armarConfirmarRecepcion } from "./confir
 import { armarRegistrarRecepcion } from "./registrar-recepcion";
 import { armarCrearOrden, armarEditarOrden } from "./ordenes";
 import { armarCambiarElComprobanteDeLaCompra } from "./cambiar-comprobante-de-la-compra";
+import { armarCargarLaFacturaDeLaCompra } from "./cargar-factura-de-la-compra";
 import { armarReemplazarFactura } from "./reemplazar-factura";
 import { armarAnularNotaDeCredito, armarRegistrarNotaDeCredito } from "./notas-de-credito";
 import { armarAnularNotaDeDebito, armarRegistrarNotaDeDebito } from "./notas-de-debito";
@@ -86,6 +87,7 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     anularFactura: armarAnularFactura(dependencias),
     reemplazarFactura: armarReemplazarFactura(dependencias),
     cambiarElComprobanteDeLaCompra: armarCambiarElComprobanteDeLaCompra(dependencias),
+    cargarLaFacturaDeLaCompra: armarCargarLaFacturaDeLaCompra(dependencias),
     conciliarFactura: armarConciliarFactura(dependencias),
     anularConciliacion: armarAnularConciliacion(dependencias),
     crearOrden: armarCrearOrden(dependencias),

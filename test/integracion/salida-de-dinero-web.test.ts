@@ -7,6 +7,7 @@ import {
   registrarLaSalidaDeDinero,
   type DependenciasDeSesionDeCajaWeb,
 } from "../../src/composicion/sesion-de-caja-web";
+import { cargarLaCaja } from "../../src/composicion/lecturas-de-sesion-de-caja-web";
 import { rubroDeBase } from "./compras-gastos-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import { armarCaja, crearEntornoDeCaja, sumarPersona } from "./caja-configuracion-apoyo";
@@ -28,6 +29,10 @@ vi.setConfig({ testTimeout: 90_000 });
 
 const GENERICO = "CAJA_ACCION_NO_PERMITIDA";
 const clave = (): string => randomUUID();
+const valor = <T>(r: Readonly<{ ok: true; dato: T } | { ok: false; error: unknown }>): T => {
+  if (!r.ok) throw new Error(JSON.stringify(r.error));
+  return r.dato;
+};
 
 describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
@@ -35,6 +40,7 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
   let entorno: ReturnType<typeof crearEntornoDeCaja>;
   let dueno: pg.Client;
   let d: DependenciasDeSesionDeCajaWeb;
+  let sinVerRubros = false;
 
   beforeAll(async () => {
     if (base === null) return;
@@ -45,6 +51,21 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     d = {
       casosDeUso: () => caja.casos,
       consultas: () => caja.consultas,
+      // Los nombres salen de la base real; `sinVerRubros` simula a quien no tiene `rubros_de_gasto.ver` (el guard se prueba en `compras-rubros-de-gasto.test.ts`).
+      consultasDeRubros: () => ({
+        listarNombresDeRubros: async (contexto) =>
+          sinVerRubros
+            ? { ok: false as const, error: "SIN_PERMISO" as const }
+            : {
+                ok: true as const,
+                valor: (
+                  await dueno.query<{ id: string; nombre: string }>(
+                    "select id, nombre from rubro_de_gasto where empresa_id = $1",
+                    [contexto.empresaId],
+                  )
+                ).rows,
+              },
+      }),
       respuesta: { registrar: () => undefined },
     };
     dueno = new pg.Client({ connectionString: propia.base.dueno });
@@ -235,17 +256,19 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
     expect(await actos(m)).toBe(10);
   });
 
-  it("AUTORIZACIÓN: el operador con alcance saca efectivo (la acción de piso, como hoy); sin alcance a la sucursal el servidor lo rechaza y nada se escribe", async () => {
+  it("AUTORIZACIÓN (DEC-CAJ-131): el operador no saca efectivo, tenga o no alcance a la sucursal, y nada se escribe; el administrador sí", async () => {
     const m = await mundo();
     await abrir(m);
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const sinAlcance = await sumarPersona(dueno, m, "OPERADOR", false);
-    expect(codigoDe(await salida(m, {}, 5, conAhora(sinAlcance(), ctx(m, 5).ahora)))).not.toBe(
-      "OK",
-    );
+    const intentar = async (quien: typeof operador, minuto: number) =>
+      codigoDe(await salida(m, {}, minuto, conAhora(quien(), ctx(m, minuto).ahora)));
+    expect(await intentar(operador, 5)).toBe("SIN_PERMISO");
+    expect(await intentar(sinAlcance, 6)).not.toBe("OK");
     expect(await egresos(m)).toBe(0);
     expect(await actos(m)).toBe(0);
-    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
-    expect((await salida(m, {}, 6, conAhora(operador(), ctx(m, 6).ahora))).ok).toBe(true);
+    const administrador = await sumarPersona(dueno, m, "ADMINISTRADOR", true);
+    expect(await intentar(administrador, 7)).toBe("OK");
     expect(await egresos(m)).toBe(1);
   });
 
@@ -328,5 +351,44 @@ describe.skipIf(base === null)("pantalla «Salida de dinero» de la caja", () =>
       ),
     ).toBe(1);
     expect(await egresos(m)).toBe(1);
+  });
+
+  it("la lista de la pantalla «Caja» (DEC-CAJ-134) muestra el rubro de cada salida y el total por rubro de toda la sesión, sin las anuladas; sin permiso de ver rubros, ninguno", async () => {
+    const m = await mundo();
+    await abrir(m);
+    valor(await salida(m, { importe: "0.10" }));
+    valor(await salida(m, { importe: "0.20" }, 6));
+    const anulada = valor(await salida(m, { importe: "100.00" }, 7));
+    valor(
+      await anularElMovimiento(d, ctx(m, 8), {
+        claveDeIdempotencia: clave(),
+        movimientoId: anulada.movimientoId,
+        motivo: "Cargada dos veces",
+      }),
+    );
+    const rubro = String(
+      (
+        await dueno.query<{ nombre: string }>(
+          "select nombre from rubro_de_gasto where empresa_id = $1",
+          [m.empresa],
+        )
+      ).rows[0]?.nombre,
+    );
+    const leer = async () => {
+      const caja = valor(await cargarLaCaja(d, ctx(m, 9), m.sucursal)).cajas[0];
+      if (caja?.sesion === null || caja === undefined) throw new Error("sin sesión");
+      return caja.sesion;
+    };
+    const sesion = await leer();
+    expect(sesion.totalesPorRubro).toEqual([{ rubro, total: { moneda: "ARS", monto: "0.30" } }]);
+    expect(sesion.movimientos.filter((x) => x.rubro === rubro)).toHaveLength(3);
+    sinVerRubros = true;
+    try {
+      const sinNombres = await leer();
+      expect(sinNombres.totalesPorRubro).toEqual([]);
+      expect(sinNombres.movimientos.every((x) => x.rubro === null)).toBe(true);
+    } finally {
+      sinVerRubros = false;
+    }
   });
 });

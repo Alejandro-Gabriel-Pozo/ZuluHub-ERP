@@ -30,6 +30,8 @@ export type PropsDeFormularioDeDeclararPago = Readonly<{
   hoy: string;
   /** Las cajas abiertas de la sucursal; con efectivo se elige una. */
   cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
+  /** `false` sin el módulo Caja: no se ofrece «Efectivo». */
+  admiteEfectivo: boolean;
   textos: Readonly<{
     importe: string;
     fecha: string;
@@ -58,6 +60,7 @@ export function FormularioDeDeclararPago({
   importe,
   hoy,
   cajas,
+  admiteEfectivo,
   textos,
 }: PropsDeFormularioDeDeclararPago) {
   const [fecha, setFecha] = useState(hoy);
@@ -102,7 +105,7 @@ export function FormularioDeDeclararPago({
                   cambiarFila(fila.id, { medio });
                 }}
                 textoDeElegir={textos.sinElegir}
-                opciones={mediosParaLaFila(filas, fila).map((m) => ({
+                opciones={mediosParaLaFila(filas, fila, admiteEfectivo).map((m) => ({
                   valor: m,
                   etiqueta: textos.medios[m],
                 }))}
@@ -130,7 +133,7 @@ export function FormularioDeDeclararPago({
               ) : null}
             </Pila>
           ))}
-          {sePuedeAgregarUnMedio(filas) ? (
+          {sePuedeAgregarUnMedio(filas, admiteEfectivo) ? (
             <Boton
               variante="secundaria"
               alTocar={() => {

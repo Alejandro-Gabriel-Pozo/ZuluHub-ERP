@@ -134,6 +134,8 @@ export type EntradaDeEditarTipo = Readonly<{
   versionEsperada: number;
   nombre: string;
   encuadre: string;
+  /** A qué tipo de la empresa corresponde; `null` lo deja sin asignar; sin el dato no se cambia. */
+  tipoDeEmpresaId?: string | null | undefined;
 }>;
 export type SalidaDeCambioDeTipo = Readonly<{ tipo: TipoDeHabitacion; yaEstaba: boolean }>;
 
@@ -151,7 +153,7 @@ export async function tipoBloqueado(
 }
 
 /**
- * Editar el nombre y el encuadre de un tipo (guard `tipos_de_habitacion.editar`; la sucursal del tipo en el alcance). Con la versión esperada (`VERSION_DESACTUALIZADA` si otro lo
+ * Editar el nombre, el encuadre y a qué tipo de la empresa corresponde un tipo (guard `tipos_de_habitacion.editar`; la sucursal del tipo en el alcance). Con la versión esperada (`VERSION_DESACTUALIZADA` si otro lo
  * cambió antes). Repetición (`SIN_CAMBIOS`): pedir lo que ya tiene devuelve lo vigente aunque la versión sea vieja, sin escribir ni auditar.
  */
 export function armarEditarTipoDeHabitacion(dependencias: DependenciasDeReservas) {
@@ -164,6 +166,10 @@ export function armarEditarTipoDeHabitacion(dependencias: DependenciasDeReservas
     if (!nombre.ok) return err("NOMBRE_INVALIDO");
     if (!esEncuadreDeTipo(entrada.encuadre)) return err("ENCUADRE_INVALIDO");
     const encuadre: EncuadreDeTipo = entrada.encuadre;
+    const pedidoDeEmpresa = entrada.tipoDeEmpresaId;
+    if (typeof pedidoDeEmpresa === "string" && !ES_UUID.test(pedidoDeEmpresa)) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
     return traducirErrores(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -178,28 +184,58 @@ export function armarEditarTipoDeHabitacion(dependencias: DependenciasDeReservas
           const actual = await tipoBloqueado(tx, contexto, entrada.tipoId);
           if (!actual.ok) return actual;
           const tipo = actual.valor;
-          if (tipo.nombre === nombre.valor && tipo.encuadre === encuadre) {
+          const tipoDeEmpresaId =
+            pedidoDeEmpresa === undefined ? tipo.tipoDeEmpresaId : pedidoDeEmpresa;
+          if (
+            tipo.nombre === nombre.valor &&
+            tipo.encuadre === encuadre &&
+            tipo.tipoDeEmpresaId === tipoDeEmpresaId
+          ) {
             return ok({ tipo, yaEstaba: true });
           }
           if (tipo.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+          if (tipoDeEmpresaId !== null && tipoDeEmpresaId !== tipo.tipoDeEmpresaId) {
+            // Tomado FOR SHARE: quien lo da de baja a la vez espera (y la base lo vuelve a comprobar).
+            const deEmpresa = await tx.tiposDeEmpresa.bloquearCompartido(
+              contexto.empresaId,
+              tipoDeEmpresaId,
+            );
+            if (deEmpresa === null) return err("TIPO_DE_EMPRESA_NO_ENCONTRADO");
+            if (!deEmpresa.activo) return err("TIPO_DE_EMPRESA_INACTIVO");
+          }
           const cambiado = await tx.tiposDeHabitacion.cambiar(
             contexto.empresaId,
             tipo.id,
             tipo.version,
-            { nombre: nombre.valor, encuadre },
+            { nombre: nombre.valor, encuadre, tipoDeEmpresaId },
           );
           if (cambiado === null) return err("VERSION_DESACTUALIZADA");
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "TIPO_DE_HABITACION_EDITADO",
             entidad: "tipo_de_habitacion",
             entidadId: tipo.id,
-            antes: { nombre: tipo.nombre, encuadre: tipo.encuadre },
-            despues: { nombre: cambiado.nombre, encuadre: cambiado.encuadre },
+            antes: {
+              nombre: tipo.nombre,
+              encuadre: tipo.encuadre,
+              tipoDeEmpresaId: tipo.tipoDeEmpresaId,
+            },
+            despues: {
+              nombre: cambiado.nombre,
+              encuadre: cambiado.encuadre,
+              tipoDeEmpresaId: cambiado.tipoDeEmpresaId,
+            },
           });
           return ok({ tipo: cambiado, yaEstaba: false });
         },
       ),
-      ["TIPO_YA_EXISTE", "NOMBRE_INVALIDO"],
+      [
+        "TIPO_YA_EXISTE",
+        "NOMBRE_INVALIDO",
+        "TIPO_DE_EMPRESA_YA_USADO_EN_LA_SUCURSAL",
+        "TIPO_DE_EMPRESA_INACTIVO",
+        "TIPO_DE_EMPRESA_NO_ENCONTRADO",
+        "TIPO_CON_PRECIOS_COMPARTIDOS",
+      ],
     );
   };
 }

@@ -372,3 +372,64 @@ describe("HistorialDelRol", () => {
     ).toThrow(/no tiene nombre/);
   });
 });
+
+describe.each([
+  [390, 1],
+  [1280, 3],
+])("un módulo grande fuera del plan (%i px)", (ancho, columnas) => {
+  it.each(["system-ui", '"DejaVu Sans", Verdana, sans-serif'])(
+    "con la letra %s, ninguna casilla desborda",
+    async (letra) => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", letra);
+      await page.viewport(ancho, 900);
+      const base = armarLaFichaDeRol(rol(1, "Cajero"), modulos, {}, { editar: true });
+      const nombres = [
+        "Ver",
+        "Anular una compra con su factura y devolver la mercadería",
+        "Cargar el comprobante",
+        "Ajustar manualmente las existencias de un depósito",
+        "Imprimir",
+      ];
+      const opciones = Array.from({ length: 34 }, (_, i) => ({
+        id: `permiso.${String(i)}`,
+        etiqueta: `${nombres[i % nombres.length] ?? ""} ${String(i)}`,
+        nota: "No incluida en el plan",
+        deshabilitada: true,
+      }));
+      await render(
+        conArmazon(
+          <FormularioDeFichaDeRol
+            ficha={{
+              ...base,
+              queHace: {
+                ...base.queHace,
+                grupos: [
+                  { ...(base.queHace.grupos[0] as (typeof base.queHace.grupos)[0]), opciones },
+                ],
+              },
+            }}
+            accion={accionQueAnota().accion}
+            rutaDeLaLista="/cuenta/roles"
+          />,
+        ),
+      );
+      const filas = [...document.querySelectorAll<HTMLElement>("fieldset fieldset label")];
+      expect(filas).toHaveLength(34);
+      for (const fila of filas) {
+        const caja = fila.getBoundingClientRect();
+        expect(fila.scrollWidth).toBeLessThanOrEqual(fila.clientWidth);
+        for (const parte of fila.children) {
+          const hija = parte.getBoundingClientRect();
+          expect(hija.right).toBeLessThanOrEqual(caja.right);
+          expect(hija.bottom).toBeLessThanOrEqual(caja.bottom);
+        }
+      }
+      expect(new Set(filas.map((f) => Math.round(f.getBoundingClientRect().left))).size).toBe(
+        columnas,
+      );
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+      await page.viewport(390, 844);
+    },
+  );
+});

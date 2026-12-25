@@ -21,6 +21,9 @@ export type DetalleParaCorregir = Readonly<{
   receptorDocumento: string | null;
   receptorNombre: string | null;
   cae: string | null;
+  clienteId: string | null;
+  clienteNombre: string | null;
+  aCuenta: boolean;
   lineas: readonly Readonly<{
     conceptoId: string;
     alicuota: string;
@@ -61,6 +64,11 @@ export function valoresParaCorregir(d: DetalleParaCorregir): ValoresInicialesDeL
     documento: d.receptorDocumento ?? "",
     nombre: d.receptorNombre ?? "",
     cae: d.cae ?? "",
+    cliente:
+      d.clienteId === null
+        ? null
+        : { id: d.clienteId, nombre: d.clienteNombre ?? "", documento: null },
+    aCuenta: d.aCuenta,
   };
 }
 

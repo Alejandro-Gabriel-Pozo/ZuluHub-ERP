@@ -5,9 +5,21 @@ import {
   type DiccionarioResuelto,
 } from "../../../../src/capacidades/vocabulario/vocabulario";
 import { Aviso } from "../componentes/Aviso";
+import { EnlaceDeAccion } from "../componentes/EnlaceDeAccion";
+import { RUTA_DE_LA_CAJA } from "../plantillas/caja/lista-de-caja";
 import { Texto } from "../primitivas/Texto";
 import { ErrorConReferencia } from "./ErrorConReferencia";
 import { PorQueNoPuedo } from "./PorQueNoPuedo";
+
+/** Los errores que además llevan a donde se corrigen (con un rótulo que ya existe). Acá, una vez, para todas las hojas que anulan efectivo. */
+const DONDE_SE_CORRIGE: Readonly<
+  Partial<Record<ErrorPublico["clave"], Readonly<{ href: string; rotulo: "caja.pantalla.titulo" }>>>
+> = {
+  "compras.error.anular_con_caja_cerrada": {
+    href: RUTA_DE_LA_CAJA,
+    rotulo: "caja.pantalla.titulo",
+  },
+};
 
 export type PropsDeErrorDeRespuesta = Readonly<{
   /** Lo que devolvió el traductor único (`aRespuesta`): código, clave del texto y presentación. Nada interno. */
@@ -40,8 +52,19 @@ export function ErrorDeRespuesta({ error, diccionario = {}, accion }: PropsDeErr
   if (error.presentacion === "POR_QUE_NO_PUEDO") {
     return <PorQueNoPuedo texto={mensaje} accion={accion} />;
   }
+  const destino = DONDE_SE_CORRIGE[error.clave];
   return (
-    <Aviso tono={error.presentacion === "SESION" ? "aviso" : "peligro"} accion={accion}>
+    <Aviso
+      tono={error.presentacion === "SESION" ? "aviso" : "peligro"}
+      accion={
+        accion ??
+        (destino === undefined ? undefined : (
+          <EnlaceDeAccion href={destino.href} variante="secundaria">
+            {texto(diccionario, destino.rotulo)}
+          </EnlaceDeAccion>
+        ))
+      }
+    >
       <Texto>{mensaje}</Texto>
     </Aviso>
   );

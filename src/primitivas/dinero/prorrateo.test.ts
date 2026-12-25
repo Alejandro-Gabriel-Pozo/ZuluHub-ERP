@@ -153,3 +153,39 @@ describe("prorratearConSobranteAlPrimero", () => {
     );
   });
 });
+
+describe("prorratear con desempate por mayor importe (DEC-COM-218)", () => {
+  const conMayorImporte = (total: string, ...p: string[]) =>
+    prorratear(ars(total), pesos(...p), { desempate: "MAYOR_IMPORTE" }).map(importeATexto);
+
+  it("a igual resto, el centavo va al de mayor importe aunque no sea el primero", () => {
+    // 0,02 entre pesos 1 y 3: partes exactas 0,5 y 1,5 centavos (restos iguales).
+    expect(textos("0.02", "1", "3")).toEqual(["0.01", "0.01"]);
+    expect(conMayorImporte("0.02", "1", "3")).toEqual(["0.00", "0.02"]);
+    expect(conMayorImporte("0.02", "3", "1")).toEqual(["0.02", "0.00"]);
+  });
+
+  it("a igual resto e igual importe, va al primero de la lista (el orden fijo de quien llama)", () => {
+    expect(conMayorImporte("80.60", "1", "1", "1")).toEqual(["26.87", "26.87", "26.86"]);
+    expect(conMayorImporte("0.01", "1", "1")).toEqual(["0.01", "0.00"]);
+  });
+
+  it("el resto manda sobre el importe", () => {
+    // 1,00 entre 5/6 y 1/6: el mayor resto es el del peso chico.
+    expect(conMayorImporte("1.00", "1", "5")).toEqual(["0.17", "0.83"]);
+    expect(conMayorImporte("1.00", "5", "1")).toEqual(["0.83", "0.17"]);
+  });
+
+  it("varios sobrantes: resto, después importe, después orden", () => {
+    // 0,06 entre 1, 3, 5 y 3 (suma 12): partes exactas 0,5 / 1,5 / 2,5 / 1,5 centavos, los cuatro restos iguales; sobran 2.
+    expect(conMayorImporte("0.06", "1", "3", "5", "3")).toEqual(["0.00", "0.02", "0.03", "0.01"]);
+  });
+
+  it("sin opciones y con desempate ORDEN se reparte como siempre", () => {
+    const esperado = ["0.01", "0.01"];
+    expect(prorratear(ars("0.02"), pesos("1", "3"), {}).map(importeATexto)).toEqual(esperado);
+    expect(
+      prorratear(ars("0.02"), pesos("1", "3"), { desempate: "ORDEN" }).map(importeATexto),
+    ).toEqual(esperado);
+  });
+});

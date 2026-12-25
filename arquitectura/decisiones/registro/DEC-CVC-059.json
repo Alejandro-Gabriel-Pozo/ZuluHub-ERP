@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-059",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Lo vinculado a una factura externa no supera su total, porque lo cobrado de más no queda registrado como saldo a favor. El control muestra lo que sobró del cobro sin facturar.",
+  "que_cambia": "Un cobro más grande se vincula hasta el total. No se puede corregir una factura a un total menor que lo vinculado sin desvincular antes. Lo viejo que ya excede no se toca. Migración 0222.",
+  "donde": "Dueño, 22/12/2026, vía Padre: «acepto sacarlo si lo cobrado de más queda como saldo a favor registrado y un doble clic no duplica el cobro. Si no es así, el tope vuelve»."
+}

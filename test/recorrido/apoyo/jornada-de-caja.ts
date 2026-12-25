@@ -9,6 +9,7 @@ import { comoEmpresa, crearEntornoDePrueba } from "../../integracion/entorno";
 import { ahoraDeLaCorrida } from "../../integracion/reloj-de-la-corrida";
 import { valorDe, REGLAS_DE_PRUEBA } from "../../integracion/ventas-apoyo";
 import type { MundoDelRecorrido } from "./mundo";
+import { fijarElCorteDelRecorrido } from "./corte-de-jornada";
 
 /**
  * Siembra, en el mundo del recorrido, UN DÍA de caja listo para cerrar, por el camino real (los casos de uso de caja y de ventas, con la base y el rol reales): una caja abierta, UNA venta cobrada
@@ -91,6 +92,7 @@ export async function sembrarJornadaParaElCierre(
       }),
     ).cuentaDeCobroId;
 
+    const corte = await fijarElCorteDelRecorrido(dueno, empresa);
     const sesion = valorDe(
       await caja.abrirSesion(contexto, {
         claveDeIdempotencia: `clave-${randomUUID()}`,
@@ -124,11 +126,21 @@ export async function sembrarJornadaParaElCierre(
         },
       }),
     );
-    // La caja se cierra: el efectivo contado es lo esperado (400) y el total de la terminal es el registrado (600).
+    // Una salida de plata del día: el cierre ya cerrado la lista.
+    valorDe(
+      await caja.registrarMovimientoManual(contexto, {
+        claveDeIdempotencia: `clave-${randomUUID()}`,
+        sesionId: sesion.sesionId,
+        sentido: "EGRESO",
+        importe: { moneda: "ARS", monto: "80.00" },
+        motivo: "Compra de hielo",
+      }),
+    );
+    // La caja se cierra: el efectivo contado es lo esperado (400 cobrados menos 80 de salida) y el total de la terminal es el registrado (600).
     valorDe(
       await caja.cerrarSesion(contexto, {
         sesionId: sesion.sesionId,
-        conteo: conteoDe("400.00"),
+        conteo: conteoDe("320.00"),
         otros: [
           {
             medioDePagoId: credito,
@@ -140,7 +152,7 @@ export async function sembrarJornadaParaElCierre(
         observacion: null,
       }),
     );
-    const fecha = fechaDeNegocio(contexto.ahora, "America/Argentina/Buenos_Aires", "00:00");
+    const fecha = fechaDeNegocio(contexto.ahora, "America/Argentina/Buenos_Aires", corte);
     if (!fecha.ok) throw new Error("no se pudo calcular la fecha de negocio de la siembra");
     return {
       fechaDeNegocio: fecha.valor,

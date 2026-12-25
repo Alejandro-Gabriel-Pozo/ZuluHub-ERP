@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-/** La imagen de Postgres del CI: copia pública de Amazon fijada por digest (ver la nota en `ci.yml`). */
+/** La imagen de Postgres del CI: espejo de Google fijado por digest (ver la nota en `ci.yml`). */
 const IMAGEN_DE_POSTGRES =
-  "public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
+  "mirror.gcr.io/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328";
 
 /**
  * `compat-con-main.yml` publica el estado «compat-con-main» de cada pull request sobre el resultado de su merge con la `main` de hoy. Esta prueba fija lo que no puede perder para ser seguro y útil:

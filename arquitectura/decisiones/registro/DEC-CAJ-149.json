@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-149",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En «Cierre del día» cada cobro dice «Ticket N.º X» con enlace; a cuenta, «Cobro a cuenta del» y la fecha, y todos sus tickets. Sin permiso de ver tickets, el número sin enlace.",
+  "que_cambia": "El enlace abre la ficha del ticket, que muestra su jornada; no hay pantalla ni regla nueva. Abrir la lista de ese día pediría decidir quién mira días anteriores.",
+  "donde": "Dueño 24/12/2026 (vía Padre): hoja 7, punto 3, y hoja 9, punto 11, «11 A». src/composicion/origenes-de-cobros.ts"
+}

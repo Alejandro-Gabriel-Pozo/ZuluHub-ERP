@@ -1,0 +1,7 @@
+{
+  "grupo": "composición (entradas de la sesión de caja)",
+  "archivos": "src/composicion/entradas-de-sesion-de-caja.ts",
+  "minutos": 2,
+  "pruebas": "src/composicion/entradas-de-sesion-de-caja.test.ts src/composicion/entradas-de-ingreso-de-dinero.test.ts",
+  "nivel": "CRITICO"
+}

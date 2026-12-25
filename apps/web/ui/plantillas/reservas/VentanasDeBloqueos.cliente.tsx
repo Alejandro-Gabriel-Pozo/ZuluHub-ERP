@@ -119,6 +119,7 @@ export function VentanaDeLevantar({
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo
+      proposito="confirmar"
     >
       <p className={estilos["detalle"]}>{detalle}</p>
       {enCurso === null ? null : <p className={estilos["detalle"]}>{enCurso}</p>}

@@ -45,6 +45,8 @@ export type ErrorDeSalon =
   | "CUENTA_NO_ES_DE_MESA"
   | "SUCURSAL_DISTINTA"
   | "HAY_PLATOS_SIN_ENVIAR"
+  /** Los platos de la cuenta ya no son los que vio quien la quiere cerrar sin consumo. */
+  | "CUENTA_CAMBIO"
   | "MESA_DIVIDIDA"
   /** Dos administradores guardaron mesas con casillas que se pisan a la vez: la única de la base dejó pasar a uno. */
   | "MESA_SUPERPUESTA_AL_GUARDAR"

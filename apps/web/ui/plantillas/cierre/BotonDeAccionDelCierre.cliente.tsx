@@ -13,7 +13,7 @@ export type AccionDelCierre = (pedido: unknown) => Promise<Respuesta<unknown>>;
 type Props = Readonly<{
   /** El texto del botón, ya resuelto. */
   children: string;
-  variante?: "primaria" | "secundaria";
+  variante?: "primaria" | "secundaria" | "peligro";
   deshabilitado?: boolean;
   accion: AccionDelCierre;
   /** Arma el pedido en el PRIMER envío del intento: se fija junto con la clave y se reusa, igual, en cada reintento. */
@@ -22,6 +22,8 @@ type Props = Readonly<{
   conClave: boolean;
   /** Se llama UNA vez con la respuesta definitiva, hecha o rechazada. */
   alResponder: (respuesta: Respuesta<unknown>) => void;
+  /** Avisa cuándo hay un envío en vuelo, para que lo que rodea al botón (cerrar un cuadro) también se apague. */
+  alCambiarEnCurso?: (enCurso: boolean) => void;
 }>;
 
 /**
@@ -38,6 +40,7 @@ export function BotonDeAccionDelCierre({
   armarPedido,
   conClave,
   alResponder,
+  alCambiarEnCurso,
 }: Props) {
   const fijado = useRef<Readonly<Record<string, unknown>> | null>(null);
   const ultimas = useRef({ armarPedido, alResponder, accion });
@@ -70,7 +73,10 @@ export function BotonDeAccionDelCierre({
     },
   });
 
-  const { estado, reiniciar } = envio;
+  const { estado, reiniciar, enCurso } = envio;
+  useEffect(() => {
+    alCambiarEnCurso?.(enCurso);
+  }, [enCurso, alCambiarEnCurso]);
   useEffect(() => {
     if (estado.tipo === "hecho") {
       ultimas.current.alResponder(estado.valor);

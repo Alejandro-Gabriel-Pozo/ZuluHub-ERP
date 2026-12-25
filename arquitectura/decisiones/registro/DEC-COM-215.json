@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-215",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La pantalla de pedir el pago se llama «Pedir el pago de facturas a Administración», se abre desde la ficha del proveedor y solo se ofrece con correo y recepción configurados",
+  "que_cambia": "Pantalla nueva para gerente y administrador, con textos ya aprobados. Si se corrige: cambiar el nombre o mover el acceso",
+  "donde": "Dueño 23/12/2026, hoja (vía Padre): «B. Sí al bloque B, con tres aclaraciones» Textos aceptados por delegación, relayados por el orquestador; src/capacidades/pantallas/ficha-de-pedir-el-pago.ts"
+}

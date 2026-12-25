@@ -22,6 +22,11 @@ import {
   type RepositorioDeCuentasDeClientes,
 } from "./repositorio-de-cuentas";
 
+import {
+  crearRepositorioDeComprobantesACuenta,
+  type RepositorioDeComprobantesACuenta,
+} from "./repositorio-de-comprobantes-a-cuenta";
+
 export type RepositoriosDeCuentaCorriente = Readonly<{
   cuentasDeClientes: RepositorioDeCuentasDeClientes;
   /** La lectura del libro de saldos (los saldos derivados): este módulo no escribe asientos. */
@@ -30,6 +35,8 @@ export type RepositoriosDeCuentaCorriente = Readonly<{
   notasAplicadas: RepositorioDeNotasAplicadas;
   /** A (0209): la marca de las facturas emitidas a mano ya cargadas a la cuenta del cliente. */
   facturasCargadas: RepositorioDeFacturasCargadas;
+  /** 0242: la marca de los comprobantes cargados a mano que dejaron su cargo en la cuenta. */
+  comprobantesACuenta: RepositorioDeComprobantesACuenta;
   /** C (0211): las compensaciones entre las dos cuentas de una misma parte. */
   compensaciones: RepositorioDeCompensaciones;
 }>;
@@ -44,6 +51,7 @@ export function crearRepositoriosDeCuentaCorriente(db: {
     saldos: crearRepositorioDeSaldos(tablas),
     notasAplicadas: crearRepositorioDeNotasAplicadas(tablas),
     facturasCargadas: crearRepositorioDeFacturasCargadas(tablas),
+    comprobantesACuenta: crearRepositorioDeComprobantesACuenta(tablas),
     compensaciones: crearRepositorioDeCompensaciones(tablas),
   };
 }

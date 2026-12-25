@@ -36,6 +36,7 @@ import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
   crearRepositorioDeArqueos,
   crearRepositorioDeCajas,
+  crearRepositorioDeCajasFuertes,
   crearRepositorioDeCobros,
   crearRepositorioDeCobrosDeLaJornada,
   crearRepositorioDeCorrecciones,
@@ -143,6 +144,7 @@ export function crearEntornoDeCaja(
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
       cajas: crearRepositorioDeCajas(db.withTables<CajaDb>()),
+      cajasFuertes: crearRepositorioDeCajasFuertes(db.withTables<CajaDb>()),
       mediosDePago: crearRepositorioDeMediosDePago(db.withTables<CajaDb>()),
       cuentasDeCobro: crearRepositorioDeCuentasDeCobro(db.withTables<CajaDb>()),
       sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),

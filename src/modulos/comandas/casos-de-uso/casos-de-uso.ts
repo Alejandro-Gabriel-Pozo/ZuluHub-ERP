@@ -1,8 +1,9 @@
-import { armarAnularItemEnviado, armarCambiarSalida, armarQuitarSinEnviar } from "./anulaciones";
+import { armarAnularItemEnviado, armarQuitarSinEnviar } from "./anulaciones";
 import type { DependenciasDeComandas } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarEnviarACocina, armarPedirQueSalga } from "./envios";
 import { armarCambiarNota } from "./notas";
+import { armarCambiarSalida } from "./salida";
 import {
   armarDeclararResultadoDeImpresion,
   armarSolicitarCopia,

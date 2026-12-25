@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import {
@@ -289,6 +289,38 @@ describe("PantallaDeCobro: la vista", () => {
     expect(Math.abs(m.top - i.top)).toBeLessThan(4);
     expect(i.left).toBeGreaterThan(m.left);
     expect(c.top).toBeGreaterThan(m.top);
+  });
+
+  it("a 390 px con letra de 24 px el importe se ve entero", async () => {
+    const antes = document.documentElement.style.fontSize;
+    try {
+      // La letra de la página (no la del navegador): con una regla `@media` en rem los campos no se apilaban.
+      document.documentElement.style.fontSize = "24px";
+      await hoja();
+      const importe = campo("Importe").element() as HTMLInputElement;
+      await expect.element(campo("Importe")).toHaveValue("1.000,00");
+      expect(importe.scrollWidth).toBeLessThanOrEqual(importe.clientWidth);
+    } finally {
+      document.documentElement.style.fontSize = antes;
+    }
+  });
+
+  it("con letra de 28 px el Total que baja de renglón queda contra la derecha", async () => {
+    const antes = document.documentElement.style.fontSize;
+    try {
+      document.documentElement.style.fontSize = "28px";
+      await hoja({ total: { moneda: "ARS", monto: "1234567.89" } });
+      const total = document.querySelector("[data-total-del-cobro]") as HTMLElement;
+      const caja = total.parentElement as HTMLElement;
+      const rotulo = caja.firstElementChild as HTMLElement;
+      // Bajó de renglón (si no, la prueba no mediría nada).
+      expect(total.getBoundingClientRect().top).toBeGreaterThan(rotulo.getBoundingClientRect().top);
+      const borde =
+        caja.getBoundingClientRect().right - parseFloat(getComputedStyle(caja).paddingRight);
+      expect(Math.abs(total.getBoundingClientRect().right - borde)).toBeLessThan(2);
+    } finally {
+      document.documentElement.style.fontSize = antes;
+    }
   });
 
   it("un toque en «Cobrar» durante la espera de apertura se ignora", async () => {
@@ -653,7 +685,7 @@ describe("PantallaDeCobro: el resultado y anular", () => {
         page.getByRole("dialog").getByRole("heading", { name: "Anular y devolver el dinero" }),
       )
       .toBeVisible();
-    await expect.element(page.getByRole("dialog").getByText("Efectivo")).toBeVisible();
+    await expect.element(page.getByRole("dialog").getByText("Efectivo").first()).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await userEvent.fill(campo("Motivo"), "Se cobró de más");
     await userEvent.click(delCuadro("Anular y devolver el dinero"));
@@ -731,5 +763,94 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     await userEvent.click(delCuadro("Cancelar"));
     await expect.element(boton("Nueva venta")).toBeVisible();
     await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+  });
+});
+
+describe("PantallaDeCobro: jerarquía y ancho", () => {
+  const letra = (e: Element | null) => parseFloat(getComputedStyle(e ?? document.body).fontSize);
+  const ancho = (e: Element | null) => e?.getBoundingClientRect().width ?? 0;
+
+  it("el total y el vuelto se escriben más grandes que el resto, al cobrar y en el resultado; «Anular» no va de punta a punta", async () => {
+    await hoja();
+    await userEvent.fill(campo("Importe"), "1200");
+    const base = letra(document.body);
+    expect(letra(document.querySelector("[data-total-del-cobro]"))).toBeGreaterThan(base);
+    expect(letra(document.querySelector('[data-estado="vuelto"]'))).toBeGreaterThan(base);
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    expect(letra(document.querySelector("li[data-vuelto]"))).toBeGreaterThan(base);
+    expect(ancho(boton("Anular").element())).toBeLessThan(ancho(boton("Nueva venta").element()));
+  });
+
+  describe("en una computadora", () => {
+    beforeAll(async () => {
+      await page.viewport(1440, 900);
+    });
+    afterAll(async () => {
+      await page.viewport(390, 844);
+    });
+
+    it("el cobro es una columna de 40 rem, con su botón fijo del mismo ancho", async () => {
+      await hoja();
+      const maximo = 40 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      expect(ancho(document.querySelector("section"))).toBeLessThanOrEqual(maximo);
+      expect(ancho(boton("Cobrar").element())).toBeLessThanOrEqual(maximo);
+    });
+  });
+});
+
+describe.each([390, 1280])("PantallaDeCobro: orden visual aprobado (%i px)", (anchoDePantalla) => {
+  beforeAll(async () => {
+    await page.viewport(anchoDePantalla, 900);
+  });
+  afterAll(async () => {
+    await page.viewport(390, 844);
+  });
+  const caja = (e: Element | null | undefined) => {
+    if (!e) throw new Error("no está en la pantalla");
+    return e.getBoundingClientRect();
+  };
+  /** Dónde termina el TEXTO, no el renglón. */
+  const finDelTexto = (e: Element | null) => {
+    if (!e) throw new Error("no está en la pantalla");
+    const rango = document.createRange();
+    rango.selectNodeContents(e);
+    return rango.getBoundingClientRect().right;
+  };
+  const letra = (e: Element | null) => parseFloat(getComputedStyle(e ?? document.body).fontSize);
+
+  it.each([
+    ["1200", "vuelto"],
+    ["800", "falta"],
+  ])(
+    "al cobrar con %s, el estado va en grande, a la derecha y debajo del total",
+    async (importe, estado) => {
+      await hoja();
+      await userEvent.fill(campo("Importe"), importe);
+      const linea = document.querySelector(`[data-estado="${estado}"]`);
+      const total = document.querySelector("[data-total-del-cobro]");
+      expect(letra(linea)).toBeGreaterThan(letra(document.body));
+      expect(Math.abs(finDelTexto(linea) - caja(total).right)).toBeLessThan(2);
+      expect(caja(linea).top).toBeGreaterThan(caja(total).bottom);
+    },
+  );
+
+  it("en el resultado, «Imprimir ticket» y «Anular» comparten renglón, «Nueva venta» va sola abajo y hay una línea sobre el vuelto", async () => {
+    await hoja();
+    await userEvent.fill(campo("Importe"), "1200");
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByText("Ticket N.º 12")).toBeVisible();
+    const imprimirCaja = caja(boton("Imprimir ticket").element());
+    const anularCaja = caja(boton("Anular").element());
+    const nueva = caja(boton("Nueva venta").element());
+    expect(Math.abs(imprimirCaja.top - anularCaja.top)).toBeLessThan(2);
+    expect(anularCaja.left).toBeGreaterThan(imprimirCaja.right);
+    // Más aire hasta la acción que más se toca que entre las dos de arriba.
+    expect(nueva.top - anularCaja.bottom).toBeGreaterThan(anularCaja.left - imprimirCaja.right);
+    expect(Math.abs(nueva.left - imprimirCaja.left)).toBeLessThan(2);
+    expect(Math.abs(nueva.right - anularCaja.right)).toBeLessThan(2);
+    const vuelto = document.querySelector("li[data-vuelto]") as Element;
+    expect(getComputedStyle(vuelto).borderTopStyle).toBe("solid");
+    expect(getComputedStyle(vuelto).borderTopWidth).toBe("2px");
   });
 });

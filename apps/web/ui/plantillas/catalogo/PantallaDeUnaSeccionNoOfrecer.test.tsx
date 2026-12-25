@@ -72,6 +72,22 @@ describe("PantallaDeUnaSeccion: «No ofrecer hoy»", () => {
     }
   });
 
+  it("en el celular cada producto es una sola fila: «No ofrecer hoy» y «Quitar» a la misma altura que el nombre", async () => {
+    await page.viewport(390, 844);
+    await render(pantalla(FUERA(["p2"])));
+    const filas = [...document.querySelectorAll("li")];
+    expect(filas.length).toBeGreaterThan(0);
+    for (const li of filas) {
+      const [ofrecer, quitar] = [...li.querySelectorAll("button")].map((b) =>
+        b.getBoundingClientRect(),
+      ) as [DOMRect, DOMRect];
+      const nombre = li.querySelector("span[id]") as HTMLElement;
+      const centro = (r: DOMRect) => r.top + r.height / 2;
+      expect(Math.abs(centro(ofrecer) - centro(quitar))).toBeLessThan(2);
+      expect(Math.abs(centro(nombre.getBoundingClientRect()) - centro(quitar))).toBeLessThan(2);
+    }
+  });
+
   it("cada producto lleva su botón; el que no se ofrece hoy dice «No se ofrece hoy», sigue en su lugar y ofrece «Volver a ofrecer»", async () => {
     await render(pantalla(FUERA(["p2"])));
     await expect.element(boton("No ofrecer hoy Cortado")).toBeVisible();

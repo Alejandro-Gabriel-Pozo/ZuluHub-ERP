@@ -27,6 +27,7 @@ export type ComprasDb = {
     unidad_base_id: string;
     dimension: string;
     activo: boolean;
+    alicuota_iva: string | null;
   };
   configuracion_de_compras: {
     empresa_id: string;
@@ -185,6 +186,8 @@ export type ComprasDb = {
     /** GS-1 (0129): `naturaleza` (`MERCADERIA` o `GASTO`) y `periodo` (primer día del mes de IVA; `null` = el mes de la fecha); el permiso de escribirlos es de 0130. */
     naturaleza: Generated<string>;
     periodo: string | null;
+    /** 0235: con qué regla de centavos se reparte un gasto (DEC-COM-218); sin ella la base pone la anterior. */
+    regla_de_reparto: Generated<number>;
     /** COM-03b (0137) y COM-02 (0142): la condición de IVA con que se calculó el crédito (solo un comprobante A), el motivo si difería de la del período y el motivo de una diferencia de total fuera del tope; nulas en el resto y en lo cargado antes. */
     condicion_de_iva_a_la_fecha: string | null;
     motivo_de_condicion_distinta: string | null;

@@ -213,6 +213,8 @@ export function altaDeNota(
   });
   const r = armarNotaAsociada(
     {
+      concepto: "PRODUCTOS",
+      servicio: null,
       empresaId: asociado.empresaId,
       emisorId: asociado.emisorId,
       ambiente: asociado.ambiente,

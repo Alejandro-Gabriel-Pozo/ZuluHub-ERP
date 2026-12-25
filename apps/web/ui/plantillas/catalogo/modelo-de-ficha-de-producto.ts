@@ -13,7 +13,7 @@ import { RUTA_DE_SECCIONES } from "./modelo-de-secciones";
  * en el orden de la maqueta, y NADA más. Puro: sin React ni servidor. Los textos salen del catálogo (`catalogo.*`, con su fuente en `catalogo-catalogo.ts`); no se arma ningún
  * texto nuevo, solo se eligen los aprobados.
  *
- * Qué se ve según la clase (maqueta): el nombre de cocina, la alícuota y la sección solo si el producto se vende. La clase y la unidad se ven pero no se cambian (`editarProducto` no
+ * Qué se ve según la clase (maqueta): el nombre de cocina y la sección solo si el producto se vende; la alícuota, si la clase la guarda (también materia prima e insumo, DEC-COM-209). La clase y la unidad se ven pero no se cambian (`editarProducto` no
  * las acepta; en la maqueta salen apagadas). Un valor guardado que el desplegable no ofrece (una alícuota que el producto ya no ofrece, una sección desactivada) se muestra y el campo
  * sale apagado: no se manda y el servidor conserva lo guardado, así que guardar no lo borra en silencio. Un valor que la pantalla no sabe nombrar se dice con el propio valor (nunca se
  * esconde un dato por no saber nombrarlo).
@@ -39,6 +39,7 @@ export type FichaDeLaPantalla = Readonly<{
   claseDeUso: string;
   unidadBaseId: string;
   seVende: boolean;
+  admiteAlicuota: boolean;
   /** Si la ficha puede ofrecer el tilde «Se controla el stock» (lo calcula la composición con la regla del módulo). */
   admiteControlDeStock: boolean;
   /** Si la clase es de stock propio (elaborado o vendible): el tilde se llama «Se produce en tanda» y su aviso es el de TP-9. */
@@ -154,7 +155,7 @@ export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}):
       etiqueta: texto(d, "catalogo.dato.codigo_de_barras"),
       valor: f.codigoDeBarras ?? "",
     },
-    alicuota: f.seVende
+    alicuota: f.admiteAlicuota
       ? desplegable(
           texto(d, "catalogo.dato.alicuota_de_iva"),
           f.alicuota === null

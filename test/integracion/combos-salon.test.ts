@@ -137,6 +137,14 @@ describe.skipIf(base === null)("combos: una promoción en el salón", () => {
     const compartida = pedidoDePromocion(cuenta);
     valorDe(await m.salon.agregarPromocionAlPedido(e.gerente, entera));
     valorDe(await m.salon.agregarPromocionAlPedido(e.gerente, compartida));
+    // Dividir exige todo enviado a cocina.
+    valorDe(
+      await m.salon.enviarACocina(e.gerente, {
+        envioId: nuevoId(),
+        cuentaId: cuenta,
+        claveIdempotencia: nuevaClave(),
+      }),
+    );
     const division = valorDe(
       await m.salon.dividirCuenta(e.gerente, {
         divisionId: nuevoId(),

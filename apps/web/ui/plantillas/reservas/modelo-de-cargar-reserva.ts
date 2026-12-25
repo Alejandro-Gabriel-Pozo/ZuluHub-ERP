@@ -23,6 +23,8 @@ type Opcion = Readonly<{ valor: string; etiqueta: string }>;
 export type DatosDeCargarReserva = Readonly<{
   hoy: string;
   maximoDeHabitaciones: number;
+  /** Hay habitaciones y ninguna tiene un armado activo asignado. */
+  faltaAsignarArmado: boolean;
   habitaciones: readonly Readonly<{
     id: string;
     nombre: string;
@@ -55,7 +57,6 @@ export type TextosDeCargarReserva = Readonly<{
   cama: string;
   adultos: string;
   menores: string;
-  importe: string;
   ocupantes: string;
   agregar: string;
   quitar: string;
@@ -105,7 +106,6 @@ function textosDeCargarReserva(d: DiccionarioResuelto): TextosDeCargarReserva {
     cama: texto(d, "reservas.camas.ventana.titulo"),
     adultos: texto(d, "reservas.cargar_reserva.adultos"),
     menores: texto(d, "reservas.cargar_reserva.menores"),
-    importe: texto(d, "ventas.cobro.importe"),
     ocupantes: texto(d, "reservas.cargar_reserva.ocupantes"),
     agregar: texto(d, "reservas.habitaciones.agregar"),
     quitar: texto(d, "catalogo.accion.quitar"),
@@ -133,6 +133,17 @@ export function habitacionOfrecida(
       camas: p.camas.map((c) => ({ id: c.id, etiqueta: `${c.nombre} (${c.descripcion})` })),
     })),
   };
+}
+
+/** Por qué no hay formulario, cuando es algo que la persona puede resolver: ninguna habitación tiene un armado asignado (DEC-RES-074). Sin la oferta de cargar no se dice nada. */
+export function avisoDeCargarReserva(
+  datos: DatosDeCargarReserva,
+  ofertas: Readonly<{ crearReserva?: boolean | undefined }>,
+  d: DiccionarioResuelto = {},
+): string | null {
+  return puede(ofertas.crearReserva) && datos.faltaAsignarArmado
+    ? texto(d, "reservas.cargar_reserva.sin_armado")
+    : null;
 }
 
 export function armarElFormularioDeReserva(

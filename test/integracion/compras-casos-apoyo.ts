@@ -199,6 +199,7 @@ export async function montarCompras(
       registrarPagoACuenta: real.registrarPagoACuenta,
       anularPagoACuenta: real.anularPagoACuenta,
       pagosACuentaImputadosAlComprobante: real.pagosACuentaImputadosAlComprobante,
+      hayPagoImputadoDesde: real.hayPagoImputadoDesde,
       comprobantesImputadosPorElPagoACuenta: real.comprobantesImputadosPorElPagoACuenta,
       centrosDeCostoDelPagoACuenta: real.centrosDeCostoDelPagoACuenta,
       aplicarAnticipo: real.aplicarAnticipo,
@@ -308,8 +309,8 @@ export async function montarCompras(
     transacciones: entorno,
     reglas,
     stock: crearPuertosDeStock({ reglas }),
-    egresoDeCaja: crearEgresoDeCaja(),
-    ingresoDeCaja: crearIngresoDeCaja(),
+    egresoDeCaja: crearEgresoDeCaja(reglas),
+    ingresoDeCaja: crearIngresoDeCaja(reglas),
     salidasDeCaja: crearSalidasParaCompras(),
     libroDeProveedores: libroConFalla(),
     almacen,
@@ -545,10 +546,10 @@ export async function montarCompras(
       barrera = () => Promise.resolve();
     },
     /** Apaga un módulo para la autorización (queda «no activo»): el rol y la base siguen igual. */
-    apagarModulo: (modulo: "stock" | "catalogo" | "compras") => {
+    apagarModulo: (modulo: "stock" | "catalogo" | "compras" | "caja") => {
       sinModulos.add(modulo);
     },
-    encenderModulo: (modulo: "stock" | "catalogo" | "compras") => {
+    encenderModulo: (modulo: "stock" | "catalogo" | "compras" | "caja") => {
       sinModulos.delete(modulo);
     },
     /** Enciende una perilla de compras en los derechos de uso (el plan de las pruebas no las enciende). */

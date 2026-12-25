@@ -12,6 +12,8 @@ export const PERMISOS_DE_SALON = {
   "salon.cambiar_mesa": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "salon.unir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "salon.dividir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // No cobrar lo que se pidió es plata que no entra: gerente y administrador, delegable (dueño, 24/12/2026, hoja 8, punto 6).
+  "salon.cerrar_sin_consumo": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["salon"]["acciones"],
   readonly RolDeEmpresa[]

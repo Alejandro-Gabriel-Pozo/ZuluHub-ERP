@@ -7,6 +7,7 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { OpcionesExcluyentes } from "../../componentes/OpcionesExcluyentes";
 import { ComprobanteImpreso } from "./impresion/ComprobanteImpreso.cliente";
 import type { ComprobanteParaLaHoja, FormatoDeImpresion } from "./impresion/modelo-de-la-hoja";
 import estilos from "./PantallaDeImprimirComprobante.module.css";
@@ -42,20 +43,24 @@ export function PantallaDeImprimirComprobante({
     <div className={estilos["raiz"]}>
       <div className={estilos["controles"]}>
         <fieldset className={estilos["formatos"]}>
-          {FORMATOS.map((f) => (
-            <label key={f.valor} className={estilos["formato"]}>
-              <input
-                type="radio"
-                name="formato"
-                className={estilos["radio"]}
-                checked={formato === f.valor}
-                onChange={() => {
-                  setFormato(f.valor);
-                }}
-              />
-              <span className={estilos["etiqueta"]}>{texto(diccionario, f.clave)}</span>
-            </label>
-          ))}
+          <OpcionesExcluyentes
+            dato="formato-de-impresion-de-comprobante"
+            nombre="formato"
+            valor={formato}
+            alCambiar={(valor) => {
+              const elegido = FORMATOS.find((f) => f.valor === valor);
+              if (elegido !== undefined) setFormato(elegido.valor);
+            }}
+            opciones={FORMATOS.map((f) => ({
+              valor: f.valor,
+              etiqueta: texto(diccionario, f.clave),
+            }))}
+            clases={{
+              opcion: estilos["formato"],
+              boton: estilos["radio"],
+              texto: estilos["etiqueta"],
+            }}
+          />
         </fieldset>
         <Boton
           alTocar={() => {

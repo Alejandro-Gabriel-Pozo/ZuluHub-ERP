@@ -1,4 +1,5 @@
 import type { ModeloDeImpresionParaLaPantalla } from "../servidor/facturacion";
+import { inicioDelDiaEnArgentina } from "../../../src/primitivas/tiempo/instante-en-argentina";
 import { formatearImporte } from "../ui/patrones/formato-fiscal";
 import {
   ALTO_A4_MM,
@@ -26,9 +27,10 @@ type Modelo = ModeloDeImpresionParaLaPantalla["modelo"];
  *
  * Solo A4: el ticket de 80 mm queda para una entrega posterior (decisión del dueño, 2026-11-05).
  */
-export function entradaDelPdf(m: Modelo) {
+export function entradaDelPdf(m: Modelo, logo?: string | null) {
   return {
-    hoja: armarLaHoja({}, comprobanteParaLaHoja(m), "A4"),
+    // El logo entra tal cual: el adaptador del PDF lo valida con su propia lista de permitidos y avisa si no sirve (acá no se filtra en silencio).
+    hoja: { ...armarLaHoja({}, comprobanteParaLaHoja(m), "A4"), logo: logo ?? null },
     importes: m.renglones.map((r) => r.importe),
     qrUrl: m.qr.url,
     reglas: {
@@ -38,7 +40,7 @@ export function entradaDelPdf(m: Modelo) {
       formatearImporte,
       textoDeLaHoja: (k: number, n: number) => textoDeLaHoja({}, k, n),
     },
-    creadoEn: new Date(`${m.fiscal.fecha}T00:00:00-03:00`),
+    creadoEn: inicioDelDiaEnArgentina(m.fiscal.fecha),
   };
 }
 

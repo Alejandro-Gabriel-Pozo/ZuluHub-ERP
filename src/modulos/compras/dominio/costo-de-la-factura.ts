@@ -28,9 +28,7 @@ export function leerTomarElCosto(
       : {};
   const clave = v["clave"];
   const recepcionId = v["recepcionId"];
-  // Stryker disable next-line ConditionalExpression: `esUuid` ya rechaza lo que no es texto; el `typeof` solo le da el tipo a TypeScript
   if (typeof clave !== "string" || !esUuid(clave)) return err("IDENTIFICADOR_INVALIDO");
-  // Stryker disable next-line ConditionalExpression: igual que la clave
   if (typeof recepcionId !== "string" || !esUuid(recepcionId)) return err("IDENTIFICADOR_INVALIDO");
   const linea = v["linea"];
   if (
@@ -64,6 +62,10 @@ export type FacturaDeLaLinea = Readonly<{ comprobanteId: string; lineaDeFactura:
  */
 export const motivoDelCostoTomado = (f: FacturaDeLaLinea): string =>
   `${PREFIJO_DEL_MOTIVO}:${f.comprobanteId}:${f.lineaDeFactura}`;
+
+/** Con qué empieza el motivo de TODA toma de costo de esa factura (de cualquiera de sus líneas): para saber qué productos tomaron su costo. */
+export const prefijoDeLasTomasDeLaFactura = (comprobanteId: string): string =>
+  `${PREFIJO_DEL_MOTIVO}:${comprobanteId}:`;
 
 /** La factura de la que salió el costo, o `null` si el motivo no es de la forma que escribe `motivoDelCostoTomado` (una corrección de otro tipo). */
 export function leerMotivoDelCostoTomado(motivo: string): FacturaDeLaLinea | null {

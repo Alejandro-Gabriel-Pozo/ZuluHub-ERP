@@ -34,6 +34,9 @@ export const FICHA_DE_DIVIDIR_LA_CUENTA = {
     "apps/web/ui/plantillas/salon/HojaDeDividir.cliente.tsx",
     "apps/web/ui/plantillas/salon/LineaDeLaDivision.cliente.tsx",
     "apps/web/ui/plantillas/salon/CuentasDeLaMesaDividida.cliente.tsx",
+    "apps/web/ui/plantillas/salon/ElegirCuentaDeLaDivision.cliente.tsx",
+    "apps/web/ui/plantillas/salon/GruposDeLaCuenta.cliente.tsx",
+    "apps/web/ui/plantillas/salon/modelo-de-platos.ts",
     "apps/web/ui/plantillas/salon/UnirODividirLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/modelo-de-dividir.ts",
     "apps/web/ui/plantillas/salon/textos-de-dividir.ts",
@@ -98,6 +101,14 @@ export const FICHA_DE_DIVIDIR_LA_CUENTA = {
       usos: ["estado de la cuenta sin nada", USO_DEL_MODELO],
       fuente: UNIR_APROBADO,
     },
+    "salon.texto.dividir_no_se_deshace": {
+      usos: ["aviso en la hoja, antes de «Confirmar división»", USO_DEL_MODELO],
+      fuente: {
+        decidio: "el dueño, 24/12/2026 (hoja 11, punto 5: el texto del aviso)",
+        donde:
+          "Pedernal-docs: respuesta del dueño del 24/12/2026 transmitida por el orquestador (hoja 11, punto 5); acta A-73 y arquitectura/decisiones/registro/DEC-SAL-025.json del repositorio de código",
+      },
+    },
     "salon.texto.unir_dividir_ahora": {
       usos: ["botón «Confirmar división»", USO_DEL_MODELO],
       fuente: UNIR_APROBADO,
@@ -156,7 +167,12 @@ export const FICHA_DE_DIVIDIR_LA_CUENTA = {
       fuente: SALON_APROBADO,
     },
     "salon.texto.dividir_cuenta_n": {
-      usos: ["rótulo «Cuenta N» de cada cuenta (plantilla con la N final)", USO_DEL_MODELO],
+      usos: [
+        "rótulo «Cuenta N» de cada cuenta (plantilla con la N final)",
+        "botón que elige a qué cuenta agregar (ElegirCuentaDeLaDivision.cliente.tsx, DEC-SAL-016)",
+        "título del catálogo con la cuenta elegida («Agregar · Cuenta N»)",
+        USO_DEL_MODELO,
+      ],
       fuente: SALON_APROBADO,
     },
     "salon.texto.dividir_pendiente": {

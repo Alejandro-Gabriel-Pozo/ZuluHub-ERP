@@ -155,13 +155,15 @@ describe.skipIf(base === null)(
       pantallaLimpia();
     });
 
-    it("paso 3: cerrar SIN reconocer lo que hay que reconocer es el genérico del servidor y no cierra nada", async () => {
+    it("paso 3: cerrar SIN reconocer dice qué falta (DEC-CAJ-144) y no cierra nada", async () => {
       await boton("Hay que reconocer").click();
       await titulo("Hay que reconocer").waitFor();
       await pagina.getByRole("group", { name: "Conciliación por medio · 1" }).waitFor();
       await sinViolacionesDeAxe();
       await boton("Cerrar el día").click();
-      await pagina.getByText("Esta acción no está permitida").waitFor();
+      await pagina
+        .getByText("Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día.")
+        .waitFor();
       expect(
         (
           await filas<{ estado: string }>(
@@ -215,10 +217,17 @@ describe.skipIf(base === null)(
       await pagina.getByText(dia.correo, { exact: false }).first().waitFor();
       await pagina.getByText(`Reconocido por ${dia.correo}`, { exact: false }).waitFor();
       await pagina.getByText("Se corrigió el medio del cobro").waitFor();
-      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
+      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-142).
+      expect(await pagina.getByRole("main").getByRole("button").allInnerTexts()).toEqual([
+        "Registrar diferencia",
+      ]);
       expect(await pagina.getByLabel("Declarado").count()).toBe(0);
       // Sin correcciones registradas después, no hay ninguna sección «Corrección posterior».
       expect(await titulo("Corrección posterior").count()).toBe(0);
+      // Las salidas del día, plegadas: el total y cada una.
+      await pagina.getByText("Salida de dinero", { exact: true }).last().click();
+      await pagina.getByText("Total de salidas").waitFor();
+      await pagina.getByText("Egreso manual · Compra de hielo").waitFor();
       // La conciliación y los cobros siguen ahí, plegados, para mirarlos.
       await pagina.getByText("Cobros", { exact: true }).click();
       await pagina.getByRole("group", { name: "$ 600,00" }).waitFor();
@@ -230,7 +239,10 @@ describe.skipIf(base === null)(
       await ir("/caja/cierre-del-dia");
       await pagina.getByText(`Jornada ${fechaEnPantalla()}`).waitFor();
       await pagina.getByText("Cerrada", { exact: true }).waitFor();
-      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
+      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-142).
+      expect(await pagina.getByRole("main").getByRole("button").allInnerTexts()).toEqual([
+        "Registrar diferencia",
+      ]);
       pantallaLimpia();
     });
 
@@ -249,7 +261,10 @@ describe.skipIf(base === null)(
       expect(texto).toContain(`Registrado por ${dia.correo}`);
       // La jornada original, intacta: sigue cerrada, con sus cobros y su conciliación, y solo se mira.
       await pagina.getByText("Cerrada", { exact: true }).waitFor();
-      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
+      // Lo cerrado no se toca: el único botón es «Registrar diferencia», que anota un registro nuevo (DEC-CAJ-142).
+      expect(await pagina.getByRole("main").getByRole("button").allInnerTexts()).toEqual([
+        "Registrar diferencia",
+      ]);
       await pagina.getByText("Cobros", { exact: true }).click();
       await pagina.getByRole("group", { name: "$ 600,00" }).waitFor();
       expect(

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-237",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El detalle de un pedido de pago dice por qué no salió cada correo, con seis frases cortas que el dueño fijó el 25/12/2026.",
+  "que_cambia": "PENDIENTE DE CONSTRUIR (Compras, tras main): 1 «El pedido se anuló antes de enviarlo»; 2 «El servicio de correo no lo pudo enviar. Revisá la dirección y volvé a enviarlo.»; 3 «Todavía no salió. Se vuelve a intentar solo.», con la etiqueta «Sin enviar»; 4, 5 y 6 en DEC-COM-246.",
+  "donde": "Dueño 25/12/2026, hoja 12 (vía Padre): «Técnicas: OK a las 9». Orquestador, 23/12/2026. src/capacidades/vocabulario/textos-de-respuestas-de-pedidos.ts. Dueño 25/12/2026, frases de COM-237 (vía Padre)."
+}

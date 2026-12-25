@@ -245,7 +245,7 @@ export function EditorDeSubmarca({ ficha }: PropsDeEditorDeSubmarca) {
           >
             <Pila separacion={5}>
               <Campo
-                dato="pendiente"
+                dato="nombre-visible-de-submarca"
                 etiqueta="Nombre visible"
                 nombre="nombreVisible"
                 autoComplete="off"

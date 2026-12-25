@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-131",
+  "fecha": "2026-12-22",
+  "quien": "padre",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Aceptados 4 datos de campos ya existentes con fuente escrita (motivo de anulación, formato de impresión, certificado pegado y pedido de certificado), con props opcionales en dos componentes.",
+  "que_cambia": "Solo se registra cada dato y la pantalla usa el componente común; no cambia qué se pide, cómo se ve, los permisos ni ningún texto.",
+  "donde": "Padre por delegación (fila 174), 22/12/2026; fuentes en facturador-contratos-de-pantalla.md D-9, D-90, D-97, D-100 y D-111"
+}

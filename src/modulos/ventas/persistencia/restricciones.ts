@@ -63,6 +63,9 @@ export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>>
   documento_intento_uk: "NO_TRADUCIDA",
   documento_ticket_fkey: "NO_TRADUCIDA",
   documento_ticket_no_facturable: "TICKET_NO_FACTURABLE",
+  // 0242: un ticket incluido en una factura cargada.
+  documento_ticket_en_factura_cargada: "TICKET_NO_FACTURABLE",
+  ticket_incluido_en_factura: "TICKET_EN_FACTURA_CARGADA",
   documento_vigencia_ck: "NO_TRADUCIDA",
   documento_vigente_uk: "NO_TRADUCIDA",
   aplicacion_cobranza_fkey: "NO_TRADUCIDA",
@@ -118,6 +121,8 @@ export const ERRORES_DE_VENTAS_POR_RESTRICCION: Readonly<Record<string, string>>
   cuenta_departamento_inmutable: "INVARIANTE_DE_VENTAS",
   cuenta_departamento_no_es_departamento: "DEPARTAMENTO_NO_ENCONTRADO",
   cuenta_estado_ck: "NO_TRADUCIDA",
+  // 0248: una cuenta de una mesa dividida no queda sin platos (se ve al confirmar la transacción).
+  cuenta_hija_sin_platos: "UNICO_PLATO_DE_LA_CUENTA",
   cuenta_etiqueta_ck: "ETIQUETA_INVALIDA",
   cuenta_id_empresa_uk: "NO_TRADUCIDA",
   cuenta_inmutable: "NO_TRADUCIDA",

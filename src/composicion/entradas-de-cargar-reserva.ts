@@ -8,12 +8,12 @@ import { DIGITOS, FECHA } from "./entradas-de-reservas";
  * La entrada de la pantalla «Cargar reserva» (Reservas; maqueta v1, DEC-RES-043): de lo que manda el formulario a lo que acepta el caso de uso `crearReserva`. Pura: sin base ni servidor.
  *
  * Lista de permitidos: solo se leen las claves que declara el esquema (la empresa, la persona y la sucursal no se pueden mandar: las fija el servidor). Esta capa dice si el dato tiene la FORMA
- * pedida (ids, fechas `aaaa-mm-dd`, adultos y menores de uno o dos dígitos, a lo sumo `HABITACIONES_DE_UNA_RESERVA.maximo` habitaciones); si el titular, el documento, el importe o las noches son
+ * pedida (ids, fechas `aaaa-mm-dd`, adultos y menores de uno o dos dígitos, a lo sumo `HABITACIONES_DE_UNA_RESERVA.maximo` habitaciones); si el titular, el documento o las noches son
  * válidos lo decide el dominio dentro de la transacción. Lo opcional que no se manda queda sin dato. El armado es obligatorio en esta pantalla (en el servidor es opcional); la cama puede faltar:
  * si el armado ofrece una sola, el servidor la completa.
  *
  *  - **La clave de creación es el id de la reserva y cada habitación lleva el id de su estadía**: los fija la página, no el navegador (mismo id y mismo contenido devuelven lo ya cargado).
- *  - **El importe pactado es texto**: nunca un número de JavaScript (ADR-006); su forma la comprueba el dominio.
+ *  - **Acá no se carga ningún precio**: la reserva se guarda «Sin precio» y se pone después (ficha). Un importe que llegue no se lee.
  * Chequeo: `entradas-de-cargar-reserva.test.ts`.
  */
 
@@ -26,7 +26,6 @@ const FORMA_DE_UNA_HABITACION = z.object({
   camaId: identificador.optional(),
   adultos: DIGITOS,
   menores: DIGITOS,
-  importePactado: texto.optional(),
 });
 
 const FORMA_DE_CREAR_RESERVA = z.object({
@@ -49,7 +48,6 @@ export type PedidoDeUnaHabitacionDeLaReserva = Readonly<{
   camaId: string | undefined;
   adultos: number;
   menores: number;
-  importePactado: string | undefined;
 }>;
 
 export type PedidoDeCrearReserva = Readonly<{
@@ -86,7 +84,6 @@ export function leerElPedidoDeCrearReserva(
       camaId: h.camaId,
       adultos: Number(h.adultos),
       menores: Number(h.menores),
-      importePactado: h.importePactado,
     })),
   });
 }

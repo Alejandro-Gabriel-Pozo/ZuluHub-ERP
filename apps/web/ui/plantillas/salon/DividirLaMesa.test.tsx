@@ -92,6 +92,17 @@ describe("DividirLaMesa", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("antes de confirmar se avisa que no se deshace (DEC-SAL-025), y con todo repartido «Confirmar división» se puede tocar igual", async () => {
+    const m = montar();
+    await render(m.vista);
+    await abrir();
+    const aviso = page.getByText("Esto no se deshace. Si te equivocás, corregí plato por plato.");
+    await expect.element(aviso).toBeInTheDocument();
+    await repartirComoElDueno();
+    await expect.element(aviso).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Confirmar división" })).toBeEnabled();
+  });
+
   it("DINERO: 3 gaseosas por unidades y el plato compartido entre 3 suman $ 2.000,34 / $ 2.000,33 / $ 2.000,33 y se manda el reparto exacto", async () => {
     const m = montar();
     await render(m.vista);

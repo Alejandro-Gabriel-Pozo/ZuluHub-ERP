@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-012",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Desactivar una sucursal pide confirmación que muestra cajas, cuentas o mesas y reservas futuras abiertas; con una caja abierta no se puede desactivar.",
+  "que_cambia": "Reemplaza DEC-IDE-007 en que era sin confirmar. Quién desactiva no cambia. Sin construir.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 18: «B: pedir confirmación al desactivar una sucursal.» y «Con una caja abierta no se puede desactivar.»"
+}

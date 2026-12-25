@@ -3,16 +3,16 @@ import {
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import {
+  armarLosTiposDeEmpresa,
+  type SeccionDeTiposDeEmpresa,
+  type SelectorDeTipoDeEmpresa,
+  type TipoDeEmpresaDeLaLista,
+} from "./modelo-de-tipos-de-empresa";
+import {
   fechaCivilDesdeTexto,
   sumarDiasCiviles,
 } from "../../../../../src/primitivas/tiempo/fecha-civil";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
-import {
-  RUTA_DE_ARMADOS,
-  RUTA_DE_CAMAS,
-  RUTA_DE_HABITACIONES,
-  RUTA_DE_TIPOS_DE_HABITACION,
-} from "./rutas-de-reservas";
 
 /**
  * El modelo de vista de «Tipos de habitación» y «Habitaciones» (PR-RES-1; maqueta aprobada el 11/12/2026, DEC-RES-030): de lo que entrega la composición, lo que se ve en cada tarjeta y en
@@ -46,6 +46,7 @@ export type TipoDeLaLista = Readonly<{
   capacidad: CapacidadDeLaLista | null;
   proximaCapacidad: Readonly<{ vigenteDesde: string; capacidad: CapacidadDeLaLista }> | null;
   habitaciones: number;
+  tipoDeEmpresaId: string | null;
 }>;
 
 /** Una habitación como la entrega la composición. */
@@ -63,6 +64,7 @@ export type HabitacionDeLaLista = Readonly<{
 
 /** Qué acciones se le ofrecen a la persona (las calcula el servidor con el permiso de cada una). */
 export type OfertasDeLaPantalla = Readonly<{
+  editarTiposDeEmpresa: boolean;
   crearTipo: boolean;
   editarTipo: boolean;
   desactivarTipo: boolean;
@@ -221,63 +223,22 @@ type FilaDeTipo = Readonly<{
   detalle: string;
   /** «Desde el 01/03/2027: 5 adultos · 3 menores · 5 plazas»; `null` sin cambio cargado. */
   proxima: string | null;
+  /** «Tipo de la empresa: Doble» o «Sin tipo de la empresa». */
+  deEmpresa: string;
   /** «Editar tipo» con lo que tiene hoy; `null` sin la oferta. */
-  editar: Readonly<{ texto: string; titulo: string; nombre: string; encuadre: string }> | null;
+  editar: Readonly<{
+    texto: string;
+    titulo: string;
+    nombre: string;
+    encuadre: string;
+    /** El selector «Tipo de la empresa»; `null` si la empresa no tiene ninguno (la asignación no se toca). */
+    tipoDeEmpresa: SelectorDeTipoDeEmpresa | null;
+  }> | null;
   /** «Cambiar la capacidad · Familiar», con la capacidad de hoy; `null` sin la oferta. */
   capacidad: Readonly<{ texto: string; titulo: string; valores: ValoresDeCapacidad }> | null;
   /** «Desactivar» o «Reactivar»; `null` sin la oferta de esa acción. */
   estado: Readonly<{ texto: string; reactivar: boolean }> | null;
 }>;
-
-/** Las pestañas de Reservas: el rótulo de la barra y las pantallas a las que se puede ir (la actual siempre figura). */
-export type PestanasArmadas = Readonly<{
-  etiqueta: string;
-  items: readonly Readonly<{ href: string; texto: string; actual: boolean }>[];
-}>;
-
-/**
- * Las pestañas «Tipos de habitación», «Habitaciones», «Armados» y «Camas» que se ven en las pantallas de Reservas. Cada una sale solo si la persona puede ver esa pantalla (`puedeVer`, la ayuda del servidor:
- * decide el guard de la página); la actual siempre. Con una sola pestaña no se dibuja nada (`null`: no hay adónde cambiar). Los textos son los ya aprobados de los títulos y del grupo del menú.
- */
-export function armarLasPestanas(
-  actual: "tipos" | "habitaciones" | "armados" | "camas",
-  puedeVer: Readonly<{ tipos: boolean; habitaciones: boolean; armados: boolean; camas: boolean }>,
-  d: DiccionarioResuelto = {},
-): PestanasArmadas | null {
-  const items = [
-    {
-      href: RUTA_DE_TIPOS_DE_HABITACION,
-      texto: texto(d, "reservas.tipos.titulo"),
-      actual: actual === "tipos",
-      visible: actual === "tipos" || puedeVer.tipos === true,
-    },
-    {
-      href: RUTA_DE_HABITACIONES,
-      texto: texto(d, "reservas.habitaciones.titulo"),
-      actual: actual === "habitaciones",
-      visible: actual === "habitaciones" || puedeVer.habitaciones === true,
-    },
-    {
-      href: RUTA_DE_ARMADOS,
-      texto: texto(d, "reservas.armados.titulo"),
-      actual: actual === "armados",
-      visible: actual === "armados" || puedeVer.armados === true,
-    },
-    {
-      href: RUTA_DE_CAMAS,
-      texto: texto(d, "reservas.camas.titulo"),
-      actual: actual === "camas",
-      visible: actual === "camas" || puedeVer.camas === true,
-    },
-  ]
-    .filter((i) => i.visible)
-    .map(({ href, texto: rotulo, actual: esActual }) => ({
-      href,
-      texto: rotulo,
-      actual: esActual,
-    }));
-  return items.length < 2 ? null : { etiqueta: texto(d, "reservas.menu.area"), items };
-}
 
 export type ListaDeTiposArmada = Readonly<{
   /** «Agregar tipo de habitación»; `null` sin la oferta. */
@@ -286,6 +247,8 @@ export type ListaDeTiposArmada = Readonly<{
   minimoDeCapacidad: string;
   filas: readonly FilaDeTipo[];
   textos: TextosDeLasVentanas;
+  /** La sección «Tipos de la empresa». */
+  deEmpresa: SeccionDeTiposDeEmpresa;
 }>;
 
 const encuadreDe = (encuadre: string, d: DiccionarioResuelto): string =>
@@ -299,13 +262,19 @@ const cuantasHabitaciones = (n: number, d: DiccionarioResuelto): string =>
     : texto(d, "reservas.tipos.habitaciones", { n: String(n) });
 
 export function armarLosTipos(
-  datos: Readonly<{ hoy: string; tipos: readonly TipoDeLaLista[] }>,
+  datos: Readonly<{
+    hoy: string;
+    tipos: readonly TipoDeLaLista[];
+    tiposDeEmpresa: readonly TipoDeEmpresaDeLaLista[];
+  }>,
   ofertas: Partial<OfertasDeLaPantalla>,
   d: DiccionarioResuelto = {},
 ): ListaDeTiposArmada {
   const textoEditar = texto(d, "reservas.tipos.editar");
   const textoCapacidad = texto(d, "reservas.tipos.cambiar_capacidad");
+  const deEmpresa = armarLosTiposDeEmpresa(datos.tiposDeEmpresa, ofertas, d);
   return {
+    deEmpresa: deEmpresa.seccion,
     agregar: puede(ofertas.crearTipo)
       ? { texto: texto(d, "reservas.tipos.agregar"), valores: valoresDe(null) }
       : null,
@@ -328,8 +297,15 @@ export function armarLosTipos(
               fecha: fechaDeReservas(t.proximaCapacidad.vigenteDesde),
               resumen: resumenDeCapacidad(t.proximaCapacidad.capacidad, d),
             }),
+      deEmpresa: deEmpresa.linea(t.tipoDeEmpresaId),
       editar: puede(ofertas.editarTipo)
-        ? { texto: textoEditar, titulo: textoEditar, nombre: t.nombre, encuadre: t.encuadre }
+        ? {
+            texto: textoEditar,
+            titulo: textoEditar,
+            nombre: t.nombre,
+            encuadre: t.encuadre,
+            tipoDeEmpresa: deEmpresa.selector(t.tipoDeEmpresaId),
+          }
         : null,
       capacidad: puede(ofertas.editarTipo)
         ? {

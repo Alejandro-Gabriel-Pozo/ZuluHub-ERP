@@ -17,6 +17,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  6. **Proveedor y depósito son campos**: el caso de uso exige el proveedor y el depósito de donde sale; la captura no los muestra. La sucursal no es un campo: la pone el servidor.
  *  7. El remito de devolución es opcional (número y fecha, juntos): reutiliza los textos y el estilo de «Recibir» («Remito del proveedor», «Número», «Fecha del remito»); el servidor valida cada parte.
  *  8. Sin confirmación de existencia negativa: con el control en «Avisar» el servidor rechaza con el genérico (interfaz sobria: no se agrega un aviso por iniciativa propia).
+ *  9. **Sin recepción separada** (compras de un paso o con factura): la compra de origen es obligatoria en cada línea y solo se ofrecen los productos que vienen de alguna compra del proveedor (DEC-COM-211). Sin textos nuevos.
  */
 
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -59,6 +60,12 @@ const DE_LA_ELECCION_DE_COMPRA: FuenteDeTexto = {
     "DEC-COM-191 (registro de decisiones); textos «Compra» y «Recibido» ya aprobados (catalogo-compras.ts); Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174 (delegación de textos y pantallas)",
 };
 const USO = "apps/web/ui/plantillas/compras/devoluciones/";
+
+const DE_LA_NOTA_PENDIENTE: FuenteDeTexto = {
+  decidio:
+    "el dueño, 22/12/2026, hoja 5, pregunta 10 (texto «Nota de crédito pendiente»); «Devoluciones que cubre» aceptado por delegación de textos (DEC-COM-222)",
+  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-222",
+};
 
 export const FICHA_DE_DEVOLUCIONES = {
   archivos: [
@@ -148,6 +155,10 @@ export const FICHA_DE_DEVOLUCIONES = {
     "compras.devolucion_proveedor.devolucion": {
       usos: ["palabra antes del número en la fila y en el título del detalle"],
       fuente: DE_LA_CAPTURA,
+    },
+    "compras.devolucion_proveedor.nota_pendiente": {
+      usos: ["marca de la devolución que espera la nota de crédito, en la lista y el detalle"],
+      fuente: DE_LA_NOTA_PENDIENTE,
     },
     "compras.devolucion_proveedor.anular_devolucion": {
       usos: ["botón y título de la hoja para anular una devolución confirmada"],

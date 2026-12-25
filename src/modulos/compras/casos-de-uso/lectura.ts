@@ -118,6 +118,8 @@ export type FichaDeCompra = Readonly<{
   proveedorId: string;
   /** El nombre del proveedor para mostrar (también si está desactivado); `null` si la parte está anonimizada. */
   proveedorNombre: string | null;
+  /** Si el proveedor ya tiene CUIT: sin él, la primera factura lo pide. */
+  proveedorTieneCuit: boolean;
   nivel: string;
   remito: Recepcion["remito"];
   hechoEn: string;
@@ -131,6 +133,8 @@ export type FichaDeCompra = Readonly<{
   lineas: readonly (LineaDeRecepcion &
     Readonly<{
       productoNombre: string | null;
+      /** La alícuota de IVA de la ficha del producto: con la que arranca el renglón de una factura de esta compra; `null` si no tiene. */
+      alicuotaDeLaFicha: string | null;
       /** La unidad en que entra al stock (la base del producto); `null` si el producto no se pudo leer. */
       unidadDeStockId: string | null;
       /** El nombre de la presentación (la «caja», el «pack»), o `null` si se compró en la unidad. */
@@ -246,6 +250,12 @@ export async function fichaDeCompraDentro(
   const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
     recepcion.proveedorId,
   ]);
+  const proveedor = await directorio.parteParaOperacion(
+    tx,
+    contexto.empresaId,
+    recepcion.proveedorId,
+    "PROVEEDOR",
+  );
   const importesDeLaFicha = lineas.map(
     (l) => importes.get(claveDeLinea(l.recepcionId, l.numero)) ?? null,
   );
@@ -255,6 +265,7 @@ export async function fichaDeCompraDentro(
     sucursalId: recepcion.sucursalId,
     proveedorId: recepcion.proveedorId,
     proveedorNombre: nombres.get(recepcion.proveedorId) ?? null,
+    proveedorTieneCuit: proveedor.ok && proveedor.valor.documento?.tipo === "CUIT",
     nivel: recepcion.nivel,
     remito: recepcion.remito,
     hechoEn: recepcion.hechoEn.toISOString(),
@@ -268,6 +279,7 @@ export async function fichaDeCompraDentro(
       return {
         ...l,
         productoNombre: productos.get(l.productoId)?.nombre ?? null,
+        alicuotaDeLaFicha: productos.get(l.productoId)?.alicuota ?? null,
         unidadDeStockId: productos.get(l.productoId)?.unidadBaseId ?? null,
         presentacionNombre:
           l.presentacionId === null ? null : (presentaciones.get(l.presentacionId) ?? null),

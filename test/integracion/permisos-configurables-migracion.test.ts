@@ -36,6 +36,22 @@ const REVERSION_0097 = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0097_revertir_roles_propios_de_la_empresa.sql",
 );
+const REVERSION_0223 = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0223_revertir_plantilla_de_presupuesto.sql",
+);
+const REVERSION_0252 = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0252_revertir_titular_y_cargo_solo_gerente.sql",
+);
+const REVERSION_0241 = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0241_revertir_datos_de_cobro_solo_gerente.sql",
+);
+const REVERSION_0224 = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0224_revertir_emision_de_presupuesto.sql",
+);
 const MIGRACION = join(import.meta.dirname, "../../migraciones/0094_permisos_configurables.sql");
 const SELLOS = join(import.meta.dirname, "../../migraciones/selladas.json");
 
@@ -82,6 +98,10 @@ const SOLO_GERENTE_ANEXO_A = [
 ].sort();
 /** El piso solo-gerente de la anonimización de partes (0105; la semilla de 0094 se regenera mientras no esté sellada, así que también lo trae). */
 const SOLO_GERENTE_DE_0105 = ["partes.anonimizar"];
+/** El CBU y el alias de presupuestos (0241, que además sacó el piso que 0223 puso sobre toda la plantilla): su piso va aparte de la semilla de 0094. */
+const SOLO_GERENTE_DE_0241 = ["presupuestos.cambiar_datos_de_cobro"];
+/** La plantilla de presupuestos vuelve a solo gerente (0252): su piso, como el anterior, va aparte de la semilla de 0094. */
+const SOLO_GERENTE_DE_0252 = ["presupuestos.configurar_documento"];
 /** Los 5 pisos de T4: las acciones de roles y la asignación de rol son solo del gerente (vienen en la semilla de 0094; 0097 los siembra solo si faltan). */
 const SOLO_GERENTE_DE_0097 = [
   "roles.archivar",
@@ -439,17 +459,23 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
       }
     });
 
-    it("los pisos son los del Anexo A: 19 solo-gerente (los que hoy tiene únicamente el gerente) y 4 de todos los roles", async () => {
+    it("los pisos son los del Anexo A: 20 solo-gerente (los que hoy tiene únicamente el gerente) y 4 de todos los roles", async () => {
       const { rows } = await dueno.query<{ accion: string; tipo: string }>(
         "select accion, tipo from piso_de_plataforma order by accion",
       );
       expect(rows.filter((r) => r.tipo === "SOLO_GERENTE").map((r) => r.accion)).toEqual(
-        [...SOLO_GERENTE_ANEXO_A, ...SOLO_GERENTE_DE_0097, ...SOLO_GERENTE_DE_0105].sort(),
+        [
+          ...SOLO_GERENTE_ANEXO_A,
+          ...SOLO_GERENTE_DE_0097,
+          ...SOLO_GERENTE_DE_0105,
+          ...SOLO_GERENTE_DE_0241,
+          ...SOLO_GERENTE_DE_0252,
+        ].sort(),
       );
       expect(rows.filter((r) => r.tipo === "TODOS_LOS_ROLES").map((r) => r.accion)).toEqual(
         TODOS_ANEXO_A,
       );
-      expect(rows).toHaveLength(29);
+      expect(rows).toHaveLength(31);
       // El piso solo-gerente es exactamente «lo que hoy solo tiene el gerente»; los de todos están entre los que hoy tienen los tres.
       // Una acción solo del gerente declarada DESPUÉS del sello de la semilla y todavía sin su piso no está introducida (la sincronización la avisa): no cuenta acá hasta que tenga su piso.
       const introducidas = new Set(
@@ -457,7 +483,14 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
           (r) => r.accion,
         ),
       );
-      expect([...SOLO_GERENTE_ANEXO_A, ...SOLO_GERENTE_DE_0105].sort()).toEqual(
+      expect(
+        [
+          ...SOLO_GERENTE_ANEXO_A,
+          ...SOLO_GERENTE_DE_0105,
+          ...SOLO_GERENTE_DE_0241,
+          ...SOLO_GERENTE_DE_0252,
+        ].sort(),
+      ).toEqual(
         TODAS.filter(
           (a) =>
             (PERMISOS_DE_EMPRESA as Record<string, readonly string[]>)[a]?.length === 1 &&
@@ -875,7 +908,7 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
       const s = await comoApp(empresa);
       try {
         const p = await s.directo("select count(*)::int as n from piso_de_plataforma");
-        expect(p.ok && p.rows[0]).toEqual({ n: 29 });
+        expect(p.ok && p.rows[0]).toEqual({ n: 31 });
         // Las versiones que ve la aplicación son TODAS las de la plataforma (iguales para todas las empresas): las mismas que ve el dueño de la base, con la semilla y las de la sincronización.
         const v = await s.directo("select count(*)::int as n from version_de_plantilla");
         const delDueno = await dueno.query<{ n: number }>(
@@ -1051,6 +1084,13 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
         // 0097 (T4) se apoya en 0094: su reversión va ANTES (lo dice la de 0094). Esta prueba es de 0094 sola.
         await c.query("begin");
         await c.query(await readFile(REVERSION_0097, "utf8"));
+        await c.query("commit");
+        // 0223 (la plantilla de presupuestos) sembró un piso aparte: su reversión también va antes, o la de 0094 frena por un piso que no es suyo.
+        await c.query("begin");
+        await c.query(await readFile(REVERSION_0252, "utf8"));
+        await c.query(await readFile(REVERSION_0241, "utf8"));
+        await c.query(await readFile(REVERSION_0224, "utf8"));
+        await c.query(await readFile(REVERSION_0223, "utf8"));
         await c.query("commit");
         const sql = await readFile(REVERSION, "utf8");
         const correr = async () => {

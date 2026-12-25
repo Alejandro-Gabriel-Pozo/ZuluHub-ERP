@@ -30,7 +30,7 @@ export type PropsDePantallaDeListaDeCaja = Readonly<{
 
 /**
  * La lista de la configuración de caja (medios de pago, cuentas de cobro y cajas; maqueta `medios.html`, 09/11/2026): una tarjeta por elemento, también los desactivados, con su nombre, su estado, su detalle
- * y los botones de editar y desactivar o reactivar. Sin permiso, el botón sale apagado; el que no se desactiva nunca (el efectivo) también. Arriba de la lista, el botón de agregar.
+ * y los botones de editar y desactivar o reactivar (secundarios: el único botón pleno es el de agregar). Sin permiso, el botón sale apagado; el que no se desactiva nunca (el efectivo) también. Arriba de la lista, el botón de agregar.
  * Sin textos propios: todos llegan resueltos.
  */
 export function PantallaDeListaDeCaja({
@@ -68,7 +68,9 @@ export function PantallaDeListaDeCaja({
               )}
               <div className={estilos["acciones"]}>
                 {acciones.editar ? (
-                  <EnlaceDeAccion href={fila.href}>{textos.editar}</EnlaceDeAccion>
+                  <EnlaceDeAccion href={fila.href} variante="secundaria">
+                    {textos.editar}
+                  </EnlaceDeAccion>
                 ) : (
                   <Boton deshabilitado variante="secundaria">
                     {textos.editar}

@@ -1,6 +1,11 @@
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
+import {
+  importeAJson,
+  sumar,
+  type Importe,
+  type ImporteJson,
+} from "../../../primitivas/dinero/importe";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
@@ -19,6 +24,7 @@ import {
 } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
+import type { DatosDeUnIngreso } from "../persistencia/lecturas-de-ingresos";
 
 /** El último `(registrado_en, id)` visto: de dónde sigue la página siguiente. `registradoEn` es ISO UTC. */
 export type CursorDeLaLista = Readonly<{ registradoEn: string; id: string }>;
@@ -52,6 +58,10 @@ export type MovimientoDeLaSesion = Readonly<{
   /** El id de la anulación de este movimiento, si ya se anuló. */
   anuladoPor: string | null;
   corrigeJornada: string | null;
+  /** Solo el cobro de un ingreso de dinero: por qué se cobró y quién pagó. */
+  ingreso: DatosDeUnIngreso | null;
+  /** El rubro de gasto de una salida de dinero (solo el id: el nombre es de Compras y lo pone la composición). */
+  rubroId: string | null;
   registradoEn: string;
   registradoPor: string;
   /** Solo un cobro trae su origen. */
@@ -63,6 +73,8 @@ export type MovimientoDeLaSesion = Readonly<{
 
 export type PaginaDeMovimientos = Readonly<{
   movimientos: readonly MovimientoDeLaSesion[];
+  /** Lo que salió por rubro en TODA la sesión (no solo en esta página), sin las salidas anuladas. Exacto, en pesos. */
+  totalesPorRubro: readonly Readonly<{ rubroId: string; total: ImporteJson }>[];
   /** El cursor de la página siguiente; `null` si no hay más. */
   siguiente: CursorDeLaLista | null;
 }>;
@@ -136,6 +148,25 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
           limite + 1,
         );
         const pagina = filas.slice(0, limite);
+        const salidas = await tx.movimientosDeDinero.rubrosDeLaSesion(
+          contexto.empresaId,
+          sesion.valor.id,
+        );
+        const ingresos = await tx.movimientosDeDinero.datosDeIngresos(
+          contexto.empresaId,
+          pagina.flatMap((m) => (m.origen === null ? [] : [m.origen.id])),
+        );
+        const altas = await tx.movimientos.altasDe(
+          contexto.empresaId,
+          pagina.map((m) => m.id),
+        );
+        const rubroDe = new Map(salidas.map((s) => [s.movimientoId, s.rubroId]));
+        const totales = new Map<string, Importe>();
+        for (const s of salidas) {
+          if (s.anulada) continue;
+          const previo = totales.get(s.rubroId);
+          totales.set(s.rubroId, previo === undefined ? s.importe : sumar(previo, s.importe));
+        }
         const ultimo = pagina.at(-1);
         return ok({
           movimientos: pagina.map((m) => {
@@ -146,6 +177,7 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
                     yaAnulado: m.anuladoPor !== null,
                     sesion: estado,
                     actor: { personaId: persona, puedeAnularDeOtros },
+                    desdeCaja: { alta: altas.get(m.id) ?? null },
                   })
                 : "NO_ANULABLE";
             return {
@@ -162,6 +194,8 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
               anulaA: m.anulaA,
               anuladoPor: m.anuladoPor,
               corrigeJornada: m.corrigeJornada,
+              ingreso: m.origen === null ? null : (ingresos.get(m.origen.id) ?? null),
+              rubroId: rubroDe.get(m.id) ?? null,
               registradoEn: m.registradoEn.toISOString(),
               registradoPor: m.registradoPor,
               origen: m.origen,
@@ -169,6 +203,10 @@ export function armarMovimientosDeSesion({ transacciones, reglas }: Dependencias
               motivoNoAnulable: motivo,
             };
           }),
+          totalesPorRubro: [...totales].map(([rubroId, total]) => ({
+            rubroId,
+            total: importeAJson(total),
+          })),
           siguiente:
             filas.length > limite && ultimo !== undefined
               ? { registradoEn: ultimo.registradoEn.toISOString(), id: ultimo.id }

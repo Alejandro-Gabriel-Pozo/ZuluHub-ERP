@@ -24,7 +24,13 @@ import {
   crearRepositoriosDeReservas,
   type TxDeReservas,
 } from "../../src/modulos/reservas/publico";
+import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
 import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
+import {
+  crearRepositorioDeProductos,
+  type CatalogoDb,
+  type RepositorioDeProductos,
+} from "../../src/modulos/catalogo/publico";
 import { crearRepositorioDeTenants, type TenantsDb } from "../../src/modulos/tenants/publico";
 import {
   personaId,
@@ -49,7 +55,7 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
  * del módulo, la auditoría y la autorización) sobre los roles REALES. El escenario lo arma el DUEÑO de la base.
  */
 
-const REGLAS_DE_RESERVAS: ReglasDeEmpresa = {
+export const REGLAS_DE_RESERVAS: ReglasDeEmpresa = {
   catalogo: {
     ...CATALOGO_DE_MODULOS,
     reservas: { ...CATALOGO_DE_MODULOS.reservas, estado: "disponible" },
@@ -57,7 +63,8 @@ const REGLAS_DE_RESERVAS: ReglasDeEmpresa = {
   permisos: PERMISOS_DE_EMPRESA,
 };
 
-export type TxDeReservasDePrueba = TxDeReservas & Readonly<{ db: Kysely<SinTablas> }>;
+export type TxDeReservasDePrueba = TxDeReservas &
+  Readonly<{ db: Kysely<SinTablas>; productos: RepositorioDeProductos }>;
 
 /** Las transacciones de la puerta de la aplicación. `ajustar` envuelve lo que recibe el trabajo (para inyectar un fallo). */
 export function crearEntornoDeReservas(
@@ -74,7 +81,10 @@ export function crearEntornoDeReservas(
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeReservas(db),
+      ...crearRepositoriosDeClientes(db),
       ...crearRepositoriosDeTarifas(db),
+      tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
+      productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });

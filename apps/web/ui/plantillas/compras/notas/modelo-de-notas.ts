@@ -15,6 +15,8 @@ export type NotasParaLaPantalla = Readonly<{
   puntoDeVenta: number | null;
   numero: number | null;
   totalDeLaFactura: string;
+  /** Las alícuotas de IVA de la factura: de ahí sale la que propone una nota nueva. */
+  alicuotasDeLaFactura: readonly string[];
   acreditado: string;
   debitado: string;
   netoAPagar: string;

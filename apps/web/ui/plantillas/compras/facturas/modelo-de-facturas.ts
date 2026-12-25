@@ -41,6 +41,8 @@ export type ListaDeFacturasParaLaPantalla = Readonly<{
 }>;
 
 export type FichaDeFacturaParaLaPantalla = Readonly<{
+  /** Los productos que tomaron el costo de esta factura: se avisa antes de anularla. */
+  productosConCostoTomado: readonly string[];
   comprobanteId: string;
   proveedor: string | null;
   tipo: string | null;
@@ -99,6 +101,8 @@ export type AccionesDeLaFactura = Readonly<{
   verNotas: boolean;
   /** Reemplazar el comprobante (`comprobantes_de_proveedor.reemplazar`). */
   reemplazar: boolean;
+  /** Anular un pedido de pago cuyo correo no salió (`pedidos_de_pago.anular`). */
+  anularPedido: boolean;
 }>;
 export const SIN_ACCIONES_DE_LA_FACTURA: AccionesDeLaFactura = {
   cargar: false,
@@ -108,6 +112,7 @@ export const SIN_ACCIONES_DE_LA_FACTURA: AccionesDeLaFactura = {
   tomarElCosto: false,
   verNotas: false,
   reemplazar: false,
+  anularPedido: false,
 };
 
 const SIN_DATO = "—";

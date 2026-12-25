@@ -5,12 +5,17 @@ import type { ModeloImpreso } from "../modulos/fiscal/publico";
 import { accionDeWeb } from "./accion-de-web";
 import { entradaDeVerComprobante } from "./entradas-de-facturacion";
 import type { DependenciasDeFacturacionWeb } from "./facturacion-web";
+import { avisarFallaDelLogo, type FormatoDelLogo, type LogoDeImpresion } from "./logo-de-impresion";
 
 /**
  * El modelo de impresión que recibe la ruta de la vista imprimible (H7 facturación §B.7). Vive aparte de `facturacion-web.ts` (que está
  * en el tope de tamaño, como `lecturas-para-emitir-web.ts`) y sigue sus mismas reglas: el `contexto` lo resuelve el servidor, la consulta
  * exige `comprobantes.ver` al guard dentro de su transacción (acá no se decide ningún permiso) y todo sale por `aRespuestaFiscal`.
  */
+
+/** Lo que necesita la vista de impresión además de lo de facturación: traer el logo de la hoja (`logo-de-impresion.ts`, con el traedor seguro). Sin esto, la hoja sale sin logo. Nunca lanza: si falla, devuelve `null`. */
+export type DependenciasDeImpresion = DependenciasDeFacturacionWeb &
+  Readonly<{ logoDeImpresion?: LogoDeImpresion }>;
 
 /**
  * Lo que recibe la ruta de impresión: el modelo TAL COMO LO ARMÓ el dominio (un valor puro, sin ids ni claves: importes y fechas como
@@ -37,9 +42,10 @@ export type ModeloDeImpresionParaLaPantalla = Readonly<{
  * del negocio con su código y los demás como inesperado con su referencia `PD-…`, sin texto nuevo.
  */
 export async function verModeloDeImpresion(
-  d: DependenciasDeFacturacionWeb,
+  d: DependenciasDeImpresion,
   contexto: ContextoOperativo,
   crudo: unknown,
+  formato: FormatoDelLogo = "PANTALLA",
 ): Promise<Respuesta<ModeloDeImpresionParaLaPantalla>> {
   const respuesta = await accionDeWeb(
     d.respuesta,
@@ -50,19 +56,28 @@ export async function verModeloDeImpresion(
   );
   // El logo se trae DESPUÉS de la consulta (que ya validó permiso, empresa y sucursal) y fuera de su transacción. Sin traedor, o si falla: sin logo.
   if (!respuesta.ok || d.logoDeImpresion === undefined) return respuesta;
-  const logo = await traerElLogo(d.logoDeImpresion, contexto, respuesta.dato.modelo.marca.logoUrl);
+  const logo = await traerElLogo(
+    d,
+    d.logoDeImpresion,
+    contexto,
+    respuesta.dato.modelo.marca.logoUrl,
+    formato,
+  );
   return { ...respuesta, dato: { ...respuesta.dato, logo } };
 }
 
-/** El logo, o `null` si no se pudo por cualquier motivo (también una excepción del armado del traedor): la hoja nunca se rompe por el logo. */
+/** El logo del formato pedido, o `null` si no se pudo por cualquier motivo (también una excepción del armado del traedor): la hoja nunca se rompe por el logo. */
 async function traerElLogo(
-  traer: NonNullable<DependenciasDeFacturacionWeb["logoDeImpresion"]>,
+  d: DependenciasDeImpresion,
+  traer: LogoDeImpresion,
   contexto: ContextoOperativo,
   logoUrl: string | null,
+  formato: FormatoDelLogo,
 ): Promise<string | null> {
   try {
-    return await traer(contexto.empresaId, logoUrl);
+    return await traer(contexto.empresaId, logoUrl, formato);
   } catch {
+    avisarFallaDelLogo(d.respuesta, formato, "EXCEPCION");
     return null;
   }
 }

@@ -29,7 +29,7 @@ permissions:
 # al minuto del merge (queda a ≤ 24 h, en la nocturna); lo que NO se pierde: las pruebas, el estático y el recorrido sí corren en cada push.
 # El Gate acepta saltados `mutacion-plan`, `mutacion` y `estabilidad` solo en `push` (ver `arquitectura/evaluar-gate.cjs`).
 #
-# CI liviano (dueño, 25/11/2026; retirado el 27/11/2026 y repuesto el 22/12/2026, DEC-CI-013): un pull request hacia `integracion/2026-12` NO corre mutación, Estabilidad ni la web (compilación,
+# CI liviano (dueño, 25/11/2026; retirado el 27/11/2026 y repuesto el 22/12/2026, DEC-CI-013): un pull request hacia `integracion/2026-12` de la mutación corre solo los grupos de dinero exacto, y NO corre Estabilidad ni la web (compilación,
 # componentes y recorrido) salvo que el cambio toque la web; lo decide `mutacion-plan` (`perfilDelPullRequest` y `tocaLaWeb`, con la rama base que llega por el entorno) y el Gate acepta esos saltos
 # solo así (`evaluar-gate.cjs`). La corrida nocturna de esa rama (`nocturna-de-integracion.yml`) y el pull request final hacia `main` corren todo. Registrado en
 # `arquitectura/deuda/relajaciones-de-pruebas.json` (`ci-liviano-en-pr-a-integracion`).
@@ -129,9 +129,9 @@ jobs:
     if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     # Cuatro fragmentos de la suite en paralelo (`vitest` con `shard`, por archivo; cada uno con su propio Postgres): con un solo job la suite (17-20 min, p90 de 19-22) se cancelaba por timeout al borde del límite
-    # (run 43989591478 del 17/11/2026: tres intentos de 20 min 16 s, 20 min 5 s y 19 min 27 s) y dejaba el PR «unstable». Con tres fragmentos cada uno tardaba ~10,6 min (mediana de 90 corridas: `npm test` 558 s más ~80 s de arranque) y pasó a ser el camino crítico al partir `recorrido`; con cuatro se esperan ~7-8 min (la suite se reparte casi pareja: ver `pruebas-en-shards.test.ts`); el tope de 20 es más del doble.
+    # (run 43989591478 del 17/11/2026: tres intentos de 20 min 16 s, 20 min 5 s y 19 min 27 s) y dejaba el PR «unstable». Con tres fragmentos cada uno tardaba ~10,6 min (mediana de 90 corridas: `npm test` 558 s más ~80 s de arranque) y pasó a ser el camino crítico al partir `recorrido`; con cuatro se esperan ~7-8 min (la suite se reparte casi pareja: ver `pruebas-en-shards.test.ts`); el tope es 30: el 22/12/2026, con ~35 trabajos a la vez, los fragmentos en verde llegaron a 19:54 y dos se cortaron a los 20 sin falla de prueba.
     # Chequeo: `gate-coincide-con-ci.test.ts` fija la matriz y el comando; `pruebas-en-shards.test.ts` comprueba con vitest de verdad que los fragmentos cubren cada archivo una sola vez.
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -139,10 +139,10 @@ jobs:
     services:
       postgres:
         # Misma versión mayor que Neon. Sin contraseña: es una base descartable del CI.
-        # Imagen de Postgres: copia pública de Amazon (public.ecr.aws/docker/library/postgres) fijada por DIGEST, no Docker Hub (HTTP 429 «Too Many Requests» en auth.docker.io el 16/12/2026).
-        # El digest es el de `postgres:18` (multiarch) que ya fijan `respaldar-cliente.yml` y `probar-restauracion-de-cliente.yml` (leído de Docker Hub el 13/12/2026) y se verificó en public.ecr.aws el 16/12/2026 (el manifiesto con ese digest existe y su SHA-256 coincide).
+        # Imagen de Postgres: espejo de Google (mirror.gcr.io/library/postgres) fijado por DIGEST. No Docker Hub (HTTP 429 «Too Many Requests», 16/12/2026) ni Amazon ECR Public («Data limit exceeded» al bajar sin credenciales, 22/12/2026).
+        # El digest es el de `postgres:18` (multiarch) que ya fijan `respaldar-cliente.yml` y `probar-restauracion-de-cliente.yml` (leído de Docker Hub el 13/12/2026) y se verificó en mirror.gcr.io el 23/12/2026 (se bajó por ese digest y es Postgres 18).
         # Es el mismo contenido que Docker Hub: si se quiere una imagen más nueva, se relee el digest de la etiqueta 18 y se cambia en los tres workflows (lo comprueba `postgres-por-digest.test.ts`).
-        image: public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        image: mirror.gcr.io/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
@@ -176,7 +176,7 @@ jobs:
             -c "ALTER SYSTEM SET log_min_error_statement = 'panic'" \
             -c "ALTER SYSTEM SET max_locks_per_transaction = 256" \
             -c "ALTER SYSTEM SET max_pred_locks_per_transaction = 512"
-          docker restart $(docker ps --filter "ancestor=public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328" --format "{{.ID}}")
+          docker restart $(docker ps --filter "ancestor=mirror.gcr.io/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328" --format "{{.ID}}")
           for i in $(seq 1 60); do pg_isready -d "$PRUEBAS_DATABASE_URL" && break; sleep 1; done
           test "$(psql "$PRUEBAS_DATABASE_URL" -Atc "SHOW max_locks_per_transaction")" = "256"
           test "$(psql "$PRUEBAS_DATABASE_URL" -Atc "SHOW max_pred_locks_per_transaction")" = "512"
@@ -287,7 +287,7 @@ jobs:
         fragmento: ["1/2", "2/2"]
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        image: mirror.gcr.io/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
@@ -321,7 +321,7 @@ jobs:
             -c "ALTER SYSTEM SET log_min_error_statement = 'panic'" \
             -c "ALTER SYSTEM SET max_locks_per_transaction = 256" \
             -c "ALTER SYSTEM SET max_pred_locks_per_transaction = 512"
-          docker restart $(docker ps --filter "ancestor=public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328" --format "{{.ID}}")
+          docker restart $(docker ps --filter "ancestor=mirror.gcr.io/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328" --format "{{.ID}}")
           for i in $(seq 1 60); do pg_isready -d "$PRUEBAS_DATABASE_URL" && break; sleep 1; done
           test "$(psql "$PRUEBAS_DATABASE_URL" -Atc "SHOW max_locks_per_transaction")" = "256"
           test "$(psql "$PRUEBAS_DATABASE_URL" -Atc "SHOW max_pred_locks_per_transaction")" = "512"
@@ -442,7 +442,23 @@ jobs:
       - name: Todos los jobs en verde
         run: node arquitectura/evaluar-gate.cjs
         env:
-          NEEDS: ${{ toJSON(needs) }}
+          # Solo lo que el Gate LEE: el resultado de cada job de `needs` y las salidas del plan de `SALIDAS_DEL_PLAN` (evaluar-gate.cjs). Nunca `toJSON(needs)` entero: con las salidas `grupos` y
+          # `paquetes` pasaba los 131.072 bytes que Linux admite por variable de entorno («Argument list too long»). Así el tamaño depende de la cantidad de jobs, no de los grupos de mutación.
+          NEEDS: >-
+            {
+              "estatico": { "result": ${{ toJSON(needs.estatico.result) }} },
+              "guardian": { "result": ${{ toJSON(needs.guardian.result) }} },
+              "pruebas": { "result": ${{ toJSON(needs.pruebas.result) }} },
+              "seguridad": { "result": ${{ toJSON(needs.seguridad.result) }} },
+              "flujos": { "result": ${{ toJSON(needs.flujos.result) }} },
+              "dependencias": { "result": ${{ toJSON(needs.dependencias.result) }} },
+              "estabilidad": { "result": ${{ toJSON(needs.estabilidad.result) }} },
+              "mutacion-plan": { "result": ${{ toJSON(needs.mutacion-plan.result) }}, "outputs": { "hay": ${{ toJSON(needs.mutacion-plan.outputs.hay) }}, "estabilidad": ${{ toJSON(needs.mutacion-plan.outputs.estabilidad) }}, "liviano": ${{ toJSON(needs.mutacion-plan.outputs.liviano) }}, "toca_web": ${{ toJSON(needs.mutacion-plan.outputs.toca_web) }} } },
+              "mutacion": { "result": ${{ toJSON(needs.mutacion.result) }} },
+              "web": { "result": ${{ toJSON(needs.web.result) }} },
+              "componentes": { "result": ${{ toJSON(needs.componentes.result) }} },
+              "recorrido": { "result": ${{ toJSON(needs.recorrido.result) }} }
+            }
           # Estabilidad saltada por el plan solo vale en un pull request; en push a main se aceptan saltados el plan, la mutación y Estabilidad (y solo
           # ahí); en la nocturna y a pedido, ninguno.
           EVENTO: ${{ github.event_name }}
@@ -534,9 +550,9 @@ jobs:
     runs-on: ubuntu-latest
     # Tres fragmentos de los recorridos en paralelo (`vitest` con `shard`, por archivo; cada uno con su propio Postgres y su propia compilación). Como un solo job serial tardaba 13,7 min de mediana
     # (máximo 15,0) y en c03db61a (26/11/2026) se canceló dos veces seguidas por su tope con 40 de 42 archivos ya en verde. Por fragmento se esperan ~6-7 min (~4 min de pruebas, medido con el reparto real:
-    # 252, 228 y 249 s, de 15, 14 y 14 archivos) más el arranque; el tope de 15 es más del doble.
+    # 252, 228 y 249 s, de 15, 14 y 14 archivos) más el arranque; el tope es 25: el 22/12/2026, con ~35 trabajos a la vez, los fragmentos en verde llegaron a 14:38 y varios se cortaron a los 15 sin falla de prueba.
     # Chequeo: `gate-coincide-con-ci.test.ts` fija la matriz, el total tomado de la matriz y el tope; el Gate ve el agregado de la matriz (success solo si TODOS los fragmentos dieron success).
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -544,7 +560,7 @@ jobs:
     services:
       postgres:
         # Misma versión mayor que Neon. Sin contraseña: es una base descartable del CI.
-        image: public.ecr.aws/docker/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        image: mirror.gcr.io/library/postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:

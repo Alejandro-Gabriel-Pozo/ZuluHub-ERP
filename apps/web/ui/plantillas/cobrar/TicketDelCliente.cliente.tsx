@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
-import { BotonIcono } from "../../componentes/BotonIcono";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { EstiloDePagina } from "../facturacion/impresion/EstiloDePagina";
 import { MARCA_DE_LA_ZONA } from "../facturacion/impresion/regla-de-pagina";
 import estilosDelPapel from "../facturacion/impresion/PapelDelCliente.module.css";
@@ -30,7 +30,7 @@ export function TicketDelCliente({ papel: datos, textos, alVolver }: PropsDelTic
   return (
     <section className={estilos["vista"]} aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
-        <BotonIcono etiqueta={textos.volver} icono="atras" alTocar={alVolver} />
+        <VolverConPalabra alTocar={alVolver} />
         <h2 id={idDelTitulo} ref={tituloRef} tabIndex={-1} className={estilos["titulo"]}>
           {textos.ticketDelCliente}
         </h2>

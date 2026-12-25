@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Aviso } from "../../../componentes/Aviso";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
@@ -11,7 +15,9 @@ import { BloqueDeFactura } from "../nueva/BloqueDeFactura.cliente";
 import { irAPorDefecto } from "../nueva/apoyo-de-nueva-compra";
 import {
   FACTURA_VACIA,
+  loEscritoEnLaFactura,
   facturaParaCotizar,
+  sinLinea,
   type FacturaCotizada,
   type FacturaEscrita,
 } from "../nueva/modelo-de-factura";
@@ -25,8 +31,13 @@ import {
   type RenglonCotizado,
   type RenglonEscrito,
 } from "../nueva/modelo-de-nueva-compra";
-import { anuncioDeResultados, type TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
+import {
+  anuncioDeBusqueda,
+  anuncioDeResultados,
+  type TextosDeNuevaCompra,
+} from "../nueva/textos-de-nueva-compra";
 import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
+import { useBusquedaEnLista } from "../nueva/useBusquedaEnLista";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
 import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { rutaDeLaFactura } from "../rutas-de-compras";
@@ -91,11 +102,7 @@ export function PantallaDeCargarFactura({
     buscarProveedores,
     esperaDeLaLecturaMs,
   );
-  const productos = useLecturaDemorada(
-    consultaDeProducto.trim() !== "" ? consultaDeProducto : null,
-    buscarProductos,
-    esperaDeLaLecturaMs,
-  );
+  const productos = useBusquedaEnLista(consultaDeProducto, buscarProductos, esperaDeLaLecturaMs);
   const cuentas = useLecturaDemorada(
     facturaParaCotizar(factura, renglones, SIN_COTIZADOS),
     cotizarFactura,
@@ -141,8 +148,16 @@ export function PantallaDeCargarFactura({
     comprar(pedido);
   };
 
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      { proveedor: proveedor?.id ?? "", renglones, factura: loEscritoEnLaFactura(factura) },
+      { proveedor: "", renglones: [], factura: loEscritoEnLaFactura(FACTURA_VACIA) },
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
           dato="proveedor-de-compra"
@@ -179,7 +194,13 @@ export function PantallaDeCargarFactura({
           editado();
         }}
         opciones={opcionesDeProducto}
-        anuncio={anuncioDeResultados(opcionesDeProducto.length, textos.sinResultados)}
+        anuncio={anuncioDeBusqueda(
+          productos,
+          consultaDeProducto,
+          opcionesDeProducto.length,
+          textos,
+        )}
+        alAbrirSinTexto={productos.alAbrirSinTexto}
         deshabilitado={!editable}
       />
 
@@ -206,6 +227,7 @@ export function PantallaDeCargarFactura({
           deshabilitado={!editable}
           alTocar={() => {
             setRenglones(renglones.filter((x) => x.id !== r.id));
+            setFactura(sinLinea(factura, r.id));
             editado();
           }}
         >
@@ -216,8 +238,8 @@ export function PantallaDeCargarFactura({
       {estado.tipo === "rechazado" && !pideElMotivo ? (
         <ErrorDelDetalle error={estado.rechazo} />
       ) : null}
-      {estado.tipo !== "rechazado" && cuentas.error !== null ? (
-        <ErrorDelDetalle error={cuentas.error} />
+      {estado.tipo !== "rechazado" && (cuentas.error ?? productos.error) !== null ? (
+        <ErrorDelDetalle error={(cuentas.error ?? productos.error)!} />
       ) : null}
       {incierto ? (
         <Aviso

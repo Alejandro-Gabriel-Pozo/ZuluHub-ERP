@@ -12,9 +12,11 @@ import {
   LIMITES_DE_COMPROBANTE,
   type Ambiente,
   type ComprobanteNuevo,
+  type Concepto,
   type ContextoDeEmision,
   type EntradaDeComprobante,
   type ErrorDeComprobanteNuevo,
+  type PeriodoDeServicio,
 } from "./comprobante-nuevo";
 import type { EstadoDeComprobanteArca } from "./estados-de-comprobante";
 import type { EmisorId } from "./identificadores";
@@ -32,6 +34,8 @@ import type { Receptor } from "./receptor";
  * - El motivo de una nota de crédito es obligatorio, sin contar los espacios de los bordes, y de hasta
  *   `LIMITES_DE_COMPROBANTE.motivo` caracteres; el de una nota de débito es opcional (mismo código de error:
  *   `MOTIVO_INVALIDO`, como en los demás motivos del módulo).
+ * - La nota de CRÉDITO toma el concepto y el período de servicio del asociado y no mira los que lleguen: anula lo que ese comprobante facturó. El vencimiento de pago es el mayor entre el del asociado y el día
+ *   de la nota, porque ARCA rechaza uno anterior a la fecha del comprobante (WSFE v4.8, error 10036). SUPUESTO (DEC-FIS-053), a confirmar. La de débito usa los suyos (puede cobrar otra cosa).
  * - Los renglones los da quien emite; fiscal no decide si la nota es total o parcial. El importe
  *   siempre es positivo: la clase da el sentido. Una nota mayor que su asociado se permite (ARCA la
  *   aprueba con la observación 10237, que se muestra): es un control (ADR-008), no una regla.
@@ -46,6 +50,9 @@ type BaseDelComprobanteAAsociar = Readonly<{
   /** El punto de venta y el CUIT salen de la instantánea del emisor, tal como se emitió. */
   emisor: Pick<InstantaneaDeEmisor, "cuit" | "puntoDeVentaNumero">;
   receptor: Receptor;
+  /** Los que hereda la nota de crédito. */
+  concepto: Concepto;
+  servicio: PeriodoDeServicio | null;
 }>;
 
 /** Lo que se lee del comprobante a asociar. Solo uno `AUTORIZADO` tiene número y fecha. */
@@ -106,6 +113,20 @@ export function armarNotaAsociada(
       fecha: asociado.fechaEmision,
     },
     motivo: motivo === "" ? null : motivo,
-    entrada,
+    entrada: entrada.clase === "NOTA_CREDITO" ? heredando(entrada, asociado, contexto) : entrada,
   });
+}
+
+/** La entrada de una nota de crédito con el concepto y el período del comprobante que anula. */
+function heredando(
+  entrada: EntradaDeNota,
+  asociado: ComprobanteAAsociar,
+  contexto: ContextoDeEmision,
+): EntradaDeNota {
+  const { concepto, servicio } = asociado;
+  if (servicio === null) return { ...entrada, concepto, servicio };
+  // Las fechas son `YYYY-MM-DD`: el orden del texto es el orden del calendario.
+  const vencimientoDePago =
+    servicio.vencimientoDePago < contexto.hoy ? contexto.hoy : servicio.vencimientoDePago;
+  return { ...entrada, concepto, servicio: { ...servicio, vencimientoDePago } };
 }

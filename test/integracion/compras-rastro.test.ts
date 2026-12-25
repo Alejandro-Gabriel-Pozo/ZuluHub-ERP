@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import { rastroDeLaFacturaParaLaPantalla } from "../../src/composicion/rastro-de-factura-web";
 import { ok } from "../../src/primitivas/resultado/resultado";
 import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
@@ -80,9 +81,12 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
     const pedidoId = pedido?.pedidoId ?? "";
     const correo = crearCorreoFalso();
     const manejador = crearManejadorDeEnviarPedidoDePago({
+      libroDeProveedores: crearLibroDeProveedores(),
       transacciones: c.entorno,
       correo,
       almacen: c.almacen,
+      dominioDeRespuestas: "respuestas.ejemplo.test",
+      maximoDeIntentos: 5,
     });
     await manejador(
       {
@@ -188,9 +192,12 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
         }),
       ).pedidos[0]?.pedidoId ?? "";
     const manejador = crearManejadorDeEnviarPedidoDePago({
+      libroDeProveedores: crearLibroDeProveedores(),
       transacciones: c.entorno,
       correo: crearCorreoFalso(),
       almacen: c.almacen,
+      dominioDeRespuestas: "respuestas.ejemplo.test",
+      maximoDeIntentos: 5,
     });
     await manejador(
       {
@@ -297,6 +304,7 @@ describe.skipIf(base === null)("compras: rastro de una factura", () => {
       "cuando",
       "fechaDePago",
       "numeroDelPedido",
+      "pedidoParaAnular",
       "persona",
       "tipo",
     ]);

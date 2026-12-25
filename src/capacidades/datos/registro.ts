@@ -10,9 +10,11 @@ import { DATOS_DE_COMPRAS } from "./registro-de-compras";
 import { DATOS_DE_COMPRAS_CUENTA } from "./registro-de-compras-cuenta";
 import { DATOS_DE_COMPRAS_SALDOS } from "./registro-de-compras-saldos";
 import { DATOS_DE_COMPRAS_DEVOLUCIONES } from "./registro-de-compras-devoluciones";
+import { DATOS_DE_COMPRAS_DIFERENCIAS } from "./registro-de-compras-diferencias";
 import { DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO } from "./registro-de-compras-pedidos-de-pago";
 import { DATOS_DE_COMPRAS_FACTURA_Y_PAGO } from "./registro-de-compras-factura-y-pago";
 import { DATOS_DE_COMPRAS_MOTIVO } from "./registro-de-compras-motivo";
+import { DATOS_DE_COMPRAS_CORRECCION_DE_RECIBIDO } from "./registro-de-compras-correccion-de-recibido";
 import { DATOS_DE_COMPRAS_GASTO_POR_RUBRO } from "./registro-de-compras-gasto-por-rubro";
 import { DATOS_DE_COMPRAS_LIBRO_IVA } from "./registro-de-compras-libro-iva";
 import { DATOS_DE_COMPRAS_ORDENES } from "./registro-de-compras-ordenes";
@@ -28,10 +30,15 @@ import { DATOS_DE_OPCIONES } from "./registro-de-opciones";
 import { DATOS_DE_PRESENTACIONES } from "./registro-de-presentaciones";
 import { DATOS_DE_PRODUCCION } from "./registro-de-produccion";
 import { DATOS_DE_PLATAFORMA } from "./registro-de-plataforma";
+import { DATOS_DE_SEGUNDO_FACTOR } from "./registro-de-segundo-factor";
+import { DATOS_DE_PLATAFORMA_ALTAS } from "./registro-de-plataforma-altas";
 import { DATOS_DE_PRODUCTOS } from "./registro-de-productos";
 import { DATOS_DE_PRODUCTOS_FOTO } from "./registro-de-productos-foto";
 import { DATOS_DE_RECETAS } from "./registro-de-recetas";
+import { DATOS_DE_PRESUPUESTOS } from "./registro-de-presupuestos";
+import { DATOS_DEL_PRECIO_DE_RESERVAS } from "./registro-de-precio-de-reservas";
 import { DATOS_DE_RESERVAS } from "./registro-de-reservas";
+import { DATOS_DE_TARIFAS } from "./registro-de-tarifas";
 import { DATOS_DE_SALON } from "./registro-de-salon";
 import { DATOS_DE_STOCK_CONTEO } from "./registro-de-stock-conteo";
 import { DATOS_DE_STOCK_LOTES } from "./registro-de-stock-lotes";
@@ -41,6 +48,7 @@ import { DATOS_DE_STOCK_DIFERENCIAS } from "./registro-de-stock-diferencias";
 import { DATOS_DE_STOCK_EXCEPCIONES } from "./registro-de-stock-excepciones";
 import { DATOS_DE_STOCK_MOVIMIENTOS } from "./registro-de-stock-movimientos";
 import { DATOS_DE_VENTAS } from "./registro-de-ventas";
+import { DATOS_DEL_CLIENTE_DE_LA_CARGA } from "./registro-de-cliente-de-la-carga";
 import { DATOS_DE_VENTA_SIN_EMISION } from "./registro-de-venta-sin-emision";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
@@ -83,9 +91,11 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "compras-cuenta": DATOS_DE_COMPRAS_CUENTA,
   "compras-saldos": DATOS_DE_COMPRAS_SALDOS,
   "compras-devoluciones": DATOS_DE_COMPRAS_DEVOLUCIONES,
+  "compras-diferencias": DATOS_DE_COMPRAS_DIFERENCIAS,
   "compras-pedidos-de-pago": DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO,
   "compras-factura-y-pago": DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
   "compras-motivo": DATOS_DE_COMPRAS_MOTIVO,
+  "compras-correccion-de-recibido": DATOS_DE_COMPRAS_CORRECCION_DE_RECIBIDO,
   "compras-libro-iva": DATOS_DE_COMPRAS_LIBRO_IVA,
   "compras-gasto-por-rubro": DATOS_DE_COMPRAS_GASTO_POR_RUBRO,
   "compras-ordenes": DATOS_DE_COMPRAS_ORDENES,
@@ -100,12 +110,17 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   opciones: DATOS_DE_OPCIONES,
   produccion: DATOS_DE_PRODUCCION,
   plataforma: DATOS_DE_PLATAFORMA,
+  "plataforma-altas": DATOS_DE_PLATAFORMA_ALTAS,
+  "segundo-factor": DATOS_DE_SEGUNDO_FACTOR,
   presentaciones: DATOS_DE_PRESENTACIONES,
   productos: DATOS_DE_PRODUCTOS,
   promociones: DATOS_DE_PROMOCIONES,
   "productos-foto": DATOS_DE_PRODUCTOS_FOTO,
   recetas: DATOS_DE_RECETAS,
+  presupuestos: DATOS_DE_PRESUPUESTOS,
   reservas: DATOS_DE_RESERVAS,
+  "precio-de-reservas": DATOS_DEL_PRECIO_DE_RESERVAS,
+  tarifas: DATOS_DE_TARIFAS,
   "cargar-reserva": DATOS_DE_CARGAR_RESERVA,
   salon: DATOS_DE_SALON,
   "stock-conteo": DATOS_DE_STOCK_CONTEO,
@@ -116,6 +131,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "stock-movimientos": DATOS_DE_STOCK_MOVIMIENTOS,
   ventas: DATOS_DE_VENTAS,
   "venta-sin-emision": DATOS_DE_VENTA_SIN_EMISION,
+  "cliente-de-la-carga": DATOS_DEL_CLIENTE_DE_LA_CARGA,
 } as const;
 
 export const REGISTRO_DE_DATOS = {
@@ -130,9 +146,11 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_COMPRAS_CUENTA,
   ...DATOS_DE_COMPRAS_SALDOS,
   ...DATOS_DE_COMPRAS_DEVOLUCIONES,
+  ...DATOS_DE_COMPRAS_DIFERENCIAS,
   ...DATOS_DE_COMPRAS_PEDIDOS_DE_PAGO,
   ...DATOS_DE_COMPRAS_FACTURA_Y_PAGO,
   ...DATOS_DE_COMPRAS_MOTIVO,
+  ...DATOS_DE_COMPRAS_CORRECCION_DE_RECIBIDO,
   ...DATOS_DE_COMPRAS_LIBRO_IVA,
   ...DATOS_DE_COMPRAS_GASTO_POR_RUBRO,
   ...DATOS_DE_COMPRAS_ORDENES,
@@ -147,12 +165,17 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_OPCIONES,
   ...DATOS_DE_PRODUCCION,
   ...DATOS_DE_PLATAFORMA,
+  ...DATOS_DE_PLATAFORMA_ALTAS,
+  ...DATOS_DE_SEGUNDO_FACTOR,
   ...DATOS_DE_PRESENTACIONES,
   ...DATOS_DE_PRODUCTOS,
   ...DATOS_DE_PROMOCIONES,
   ...DATOS_DE_PRODUCTOS_FOTO,
   ...DATOS_DE_RECETAS,
+  ...DATOS_DE_PRESUPUESTOS,
   ...DATOS_DE_RESERVAS,
+  ...DATOS_DEL_PRECIO_DE_RESERVAS,
+  ...DATOS_DE_TARIFAS,
   ...DATOS_DE_CARGAR_RESERVA,
   ...DATOS_DE_SALON,
   ...DATOS_DE_STOCK_CONTEO,
@@ -163,6 +186,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_STOCK_MOVIMIENTOS,
   ...DATOS_DE_VENTAS,
   ...DATOS_DE_VENTA_SIN_EMISION,
+  ...DATOS_DEL_CLIENTE_DE_LA_CARGA,
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
 
 export type IdDeDato = keyof typeof REGISTRO_DE_DATOS;
@@ -185,6 +209,7 @@ export const COMPONENTES_DE_CAMPO = [
   "apps/web/ui/componentes/CampoImporte.tsx",
   "apps/web/ui/componentes/CampoNumero.tsx",
   "apps/web/ui/componentes/GrupoDeOpciones.tsx",
+  "apps/web/ui/componentes/MuestraDeColor.tsx",
   "apps/web/ui/componentes/OpcionesExcluyentes.tsx",
   "apps/web/ui/componentes/Selector.tsx",
 ] as const;

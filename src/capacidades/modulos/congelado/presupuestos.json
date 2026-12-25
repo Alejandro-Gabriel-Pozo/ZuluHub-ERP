@@ -1,0 +1,42 @@
+{
+  "estado": "en_desarrollo",
+  "obligatorio": false,
+  "requiere": ["clientes"],
+  "usaSiExiste": [],
+  "datosRequeridos": [],
+  "implementadoPor": ["modulos/presupuestos"],
+  "acciones": {
+    "presupuestos.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
+    "presupuestos.preparar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "presupuestos.ajustar_precio": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "presupuestos.registrar_respuesta": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "presupuestos.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "presupuestos.configurar_documento": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "presupuestos.cambiar_datos_de_cobro": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "presupuestos.emitir": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    }
+  }
+}

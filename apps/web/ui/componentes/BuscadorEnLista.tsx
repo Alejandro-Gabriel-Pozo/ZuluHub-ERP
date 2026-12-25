@@ -1,4 +1,4 @@
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useState, type FocusEvent, type KeyboardEvent } from "react";
 import type { DatoDeCampo } from "../../../../src/capacidades/datos/registro";
 import { RegionDeEstado } from "../patrones/RegionDeEstado";
 import estilos from "./BuscadorEnLista.module.css";
@@ -28,6 +28,11 @@ export type PropsDeBuscadorEnLista = Readonly<{
   opciones: readonly OpcionDeBuscador[];
   /** Lo que se anuncia y se ve debajo del campo cuando hay algo escrito sin elegir: la cantidad de resultados o «sin resultados». Texto del catálogo. */
   anuncio: string;
+  /**
+   * Si viene, la lista se abre también con el campo VACÍO (al enfocarlo o tocarlo), se desplaza dentro de un alto máximo y se cierra al salir del campo; avisa cuándo está abierta para que quien usa el
+   * componente pida los primeros (`useBusquedaEnLista`). Sin ella, el buscador se comporta como siempre: solo con algo escrito.
+   */
+  alAbrirSinTexto?: ((abierto: boolean) => void) | undefined;
   nombre?: string | undefined;
   obligatorio?: string | undefined;
   ayuda?: string | undefined;
@@ -49,6 +54,7 @@ export function BuscadorEnLista({
   alElegir,
   opciones,
   anuncio,
+  alAbrirSinTexto,
   nombre,
   obligatorio,
   ayuda,
@@ -58,11 +64,34 @@ export function BuscadorEnLista({
   const idDeLaLista = useId();
   const [activa, setActiva] = useState(0);
   const [cerrada, setCerrada] = useState(false);
+  const [enfocado, setEnfocado] = useState(false);
 
-  const hayBusqueda = consulta.trim() !== "" && valor === "";
+  const abreSinTexto = alAbrirSinTexto !== undefined;
+  const hayBusqueda = (consulta.trim() !== "" || (abreSinTexto && enfocado)) && valor === "";
   const listaVisible = hayBusqueda && !cerrada && opciones.length > 0;
   const posicion = Math.min(activa, Math.max(opciones.length - 1, 0));
   const idDeOpcion = (indice: number) => `${idDeLaLista}-${String(indice)}`;
+
+  const abrir = () => {
+    if (!abreSinTexto || deshabilitado) return;
+    setEnfocado(true);
+    setCerrada(false);
+    alAbrirSinTexto(true);
+  };
+  /** Sale del campo Y de su lista (una opción enfocada por un lector de pantalla sigue siendo parte del buscador). */
+  const alSalir = (evento: FocusEvent<HTMLDivElement>) => {
+    if (!abreSinTexto || evento.currentTarget.contains(evento.relatedTarget)) return;
+    setEnfocado(false);
+    setCerrada(true);
+    alAbrirSinTexto(false);
+  };
+  /** Con flechas, la opción activa se trae a la vista dentro de la lista que se desplaza. */
+  const activar = (indice: number) => {
+    setActiva(indice);
+    if (abreSinTexto) {
+      document.getElementById(idDeOpcion(indice))?.scrollIntoView({ block: "nearest" });
+    }
+  };
 
   const elegir = (opcion: OpcionDeBuscador | undefined) => {
     if (opcion === undefined || opcion.apagada === true) return;
@@ -87,10 +116,10 @@ export function BuscadorEnLista({
     }
     if (evento.key === "ArrowDown") {
       evento.preventDefault();
-      setActiva((posicion + 1) % opciones.length);
+      activar((posicion + 1) % opciones.length);
     } else if (evento.key === "ArrowUp") {
       evento.preventDefault();
-      setActiva((posicion - 1 + opciones.length) % opciones.length);
+      activar((posicion - 1 + opciones.length) % opciones.length);
     } else if (evento.key === "Enter") {
       // Enter dentro de un formulario no lo envía mientras la lista está abierta: elige la opción activa.
       evento.preventDefault();
@@ -105,7 +134,7 @@ export function BuscadorEnLista({
       ayuda={ayuda}
       error={error}
       control={(datos) => (
-        <div className={estilos["raiz"]}>
+        <div className={estilos["raiz"]} onBlur={alSalir}>
           <input
             {...datos}
             className={estilos["entrada"]}
@@ -126,10 +155,21 @@ export function BuscadorEnLista({
               alCambiarLaConsulta(evento.target.value);
             }}
             onKeyDown={alTeclear}
+            onFocus={abrir}
+            onClick={abrir}
           />
           {nombre === undefined ? null : <input type="hidden" name={nombre} value={valor} />}
           {listaVisible ? (
-            <ul id={idDeLaLista} role="listbox" aria-label={etiqueta} className={estilos["lista"]}>
+            <ul
+              id={idDeLaLista}
+              role="listbox"
+              aria-label={etiqueta}
+              className={`${estilos["lista"] ?? ""} ${abreSinTexto ? (estilos["conAltoMaximo"] ?? "") : ""}`}
+              // Arrastrar la barra de desplazamiento no le saca el foco al campo (si no, la lista se cerraría).
+              onMouseDown={(evento) => {
+                evento.preventDefault();
+              }}
+            >
               {opciones.map((opcion, indice) => (
                 <li
                   key={opcion.valor}

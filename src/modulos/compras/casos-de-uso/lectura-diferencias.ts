@@ -2,7 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { topeDeLaDiferencia } from "../dominio/cobertura-de-diferencias";
 import { textoDeImporte } from "../dominio/decimal";
-import { SIN_TOLERANCIAS, type Tolerancias } from "../dominio/diferencias";
+import { ESTADOS_SIN_RESOLVER, SIN_TOLERANCIAS, type Tolerancias } from "../dominio/diferencias";
 import { esUuid } from "../dominio/identificadores";
 import { claveDeDatosParaMostrar } from "../persistencia/datos-para-mostrar-de-diferencias";
 import {
@@ -22,6 +22,8 @@ export type EntradaDeListarDiferencias = Readonly<{
   estado?: string | undefined;
   tipo?: string | undefined;
   comprobanteId?: string | undefined;
+  /** Una sola diferencia (su pantalla). */
+  diferenciaId?: string | undefined;
   /** El `siguiente` de la página anterior. */
   despuesDe?: string | undefined;
 }>;
@@ -93,6 +95,9 @@ export async function listarDiferenciasDentro(
   if (entrada.comprobanteId !== undefined && !esUuid(entrada.comprobanteId)) {
     return err("IDENTIFICADOR_INVALIDO");
   }
+  if (entrada.diferenciaId !== undefined && !esUuid(entrada.diferenciaId)) {
+    return err("IDENTIFICADOR_INVALIDO");
+  }
   let despuesDe: FiltroDeListaDeDiferencias["despuesDe"] = null;
   if (entrada.despuesDe !== undefined) {
     const partes = FORMA_DEL_CURSOR_DE_DIFERENCIAS.exec(entrada.despuesDe);
@@ -105,6 +110,7 @@ export async function listarDiferenciasDentro(
     estado: (entrada.estado as EstadoDeDiferencia | undefined) ?? null,
     tipo: (entrada.tipo as FiltroDeListaDeDiferencias["tipo"] | undefined) ?? null,
     comprobanteId: entrada.comprobanteId ?? null,
+    diferenciaId: entrada.diferenciaId ?? null,
     sucursales,
     personaId: contexto.personaId,
     despuesDe,
@@ -183,4 +189,26 @@ export async function obtenerToleranciasDentro(
   return guardadas === null
     ? { version: 0, tolerancias: SIN_TOLERANCIAS }
     : { version: guardadas.version, tolerancias: guardadas.tolerancias };
+}
+
+/**
+ * De las facturas pedidas, cuáles tienen diferencias sin resolver: es el aviso al pagarlas. Solo devuelve ids de comprobante (sí o no): ni importes ni diferencias, porque lo lee quien paga. Fuera de tres vías no hay aviso.
+ * Mismo filtro de empresa y sucursal que `listarDiferenciasDentro`. No escribe ni toca el pago.
+ */
+export async function comprobantesConDiferenciasSinResolverDentro(
+  tx: TxDeConsultasDeCompras,
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ comprobanteIds: readonly string[] }>,
+): Promise<Resultado<readonly string[], "IDENTIFICADOR_INVALIDO">> {
+  if (!entrada.comprobanteIds.every(esUuid)) return err("IDENTIFICADOR_INVALIDO");
+  const configuracion = await tx.configuracionDeCompras.leer(contexto.empresaId);
+  if (configuracion.nivel !== "TRES_VIAS") return ok([]);
+  return ok(
+    await tx.diferenciasDeCompra.comprobantesConDiferencias(contexto.empresaId, {
+      comprobanteIds: entrada.comprobanteIds,
+      estados: ESTADOS_SIN_RESOLVER,
+      sucursales: await tx.autorizacion.sucursalesDelActor(contexto),
+      personaId: contexto.personaId,
+    }),
+  );
 }

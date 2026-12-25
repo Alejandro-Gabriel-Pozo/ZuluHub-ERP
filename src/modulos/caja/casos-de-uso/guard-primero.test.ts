@@ -163,17 +163,6 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       motivo: "Flete",
       tercero: { nombre: "Pérez" },
     }),
-  registrarSalidaDeDineroPorOtroMedio: (c) =>
-    c.registrarSalidaDeDineroPorOtroMedio(contexto, {
-      claveDeIdempotencia: "clave-de-prueba-0022",
-      cajaId: UUID,
-      medioDePagoId: UUID,
-      cuentaDeCobroId: null,
-      categoria: "GASTO_MENOR",
-      importe: { moneda: "ARS", monto: "10.00" },
-      motivo: "Flete",
-      tercero: { nombre: "Pérez" },
-    }),
   devolverDinero: (c) =>
     c.devolverDinero(contexto, {
       claveDeIdempotencia: "clave-de-prueba-0023",
@@ -269,6 +258,33 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       sucursalId: UUID,
       fechaDeNegocio: "2026-11-09",
     }),
+  crearCajaFuerte: (c) => c.crearCajaFuerte(contexto, { sucursalId: UUID, nombre: "Fuerte" }),
+  arrancarCajaFuerte: (c) =>
+    c.arrancarCajaFuerte(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0008",
+      cajaFuerteId: UUID,
+      importe: PESOS_CERO,
+      motivo: "inicio",
+    }),
+  traspasarCajaFuerte: (c) =>
+    c.traspasarCajaFuerte(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0009",
+      cajaFuerteId: UUID,
+      cajaId: UUID,
+      sentido: "A_LA_FUERTE",
+      importe: { moneda: "ARS", monto: "10.00" },
+      motivo: "guardado",
+    }),
+  anularTraspasoDeCajaFuerte: (c) =>
+    c.anularTraspasoDeCajaFuerte(contexto, { movimientoId: UUID, motivo: "error" }),
+  contarCajaFuerte: (c) =>
+    c.contarCajaFuerte(contexto, {
+      claveDeIdempotencia: "clave-de-prueba-0010",
+      cajaFuerteId: UUID,
+      contado: PESOS_CERO,
+      saldoVisto: PESOS_CERO,
+      motivo: null,
+    }),
 };
 
 type DeclaracionesDeConsultas = typeof DECLARACIONES_DE_CONSULTAS;
@@ -277,11 +293,14 @@ const LLAMADAS_DE_CONSULTAS: Record<
   (consultas: ConsultasDeCaja) => Promise<unknown>
 > = {
   listarCajas: (c) => c.listarCajas(contexto, { sucursalId: UUID }),
+  listarCajasFuertes: (c) => c.listarCajasFuertes(contexto, { sucursalId: UUID }),
+  historialDeCajaFuerte: (c) => c.historialDeCajaFuerte(contexto, { cajaFuerteId: UUID }),
   listarMediosDePago: (c) => c.listarMediosDePago(contexto),
   listarCuentasDeCobro: (c) => c.listarCuentasDeCobro(contexto),
   opcionesDeApertura: (c) => c.opcionesDeApertura(contexto, { cajaId: UUID }),
   resumenDeSesion: (c) => c.resumenDeSesion(contexto, { sesionId: UUID }),
   movimientosDeSesion: (c) => c.movimientosDeSesion(contexto, { sesionId: UUID }),
+  ingresosDeLaSesion: (c) => c.ingresosDeLaSesion(contexto, { sesionId: UUID }),
   prepararCierre: (c) => c.prepararCierre(contexto, { sesionId: UUID }),
   listarSesiones: (c) =>
     c.listarSesiones(contexto, { sucursalId: UUID, desde: "2026-11-01", hasta: "2026-11-09" }),
@@ -349,7 +368,7 @@ const todos: Entrada[] = [...casos, ...consultas];
 describe("P7: el guard va primero en cada caso de uso y consulta de caja", () => {
   it("hay casos de uso y consultas con acción que probar, uno por cada declarado", () => {
     expect(casos).toHaveLength(Object.keys(DECLARACIONES).length);
-    expect(casos).toHaveLength(32);
+    expect(casos).toHaveLength(36);
     expect(consultas.map((c) => c.nombre).sort()).toEqual([
       "cobradoPorOrigenDeLaJornada",
       "cobrosDeLaJornada",
@@ -357,8 +376,11 @@ describe("P7: el guard va primero en cada caso de uso y consulta de caja", () =>
       "conciliacionDeLaJornada",
       "estadoDeLaCaja",
       "fichaDeSesion",
+      "historialDeCajaFuerte",
       "informeDeCajaDelDia",
+      "ingresosDeLaSesion",
       "listarCajas",
+      "listarCajasFuertes",
       "listarCuentasDeCobro",
       "listarMediosDePago",
       "listarSesiones",
@@ -441,9 +463,10 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
     }
   }
 
-  it("cada caso de uso exige una acción distinta, del módulo caja, y cada consulta cajas.ver", () => {
+  it("cada caso de uso exige una acción distinta, del módulo caja, y cada consulta cajas.ver (la de la caja fuerte, caja_fuerte.ver)", () => {
     const delCatalogo = Object.keys(CATALOGO_DE_MODULOS.caja.acciones);
     for (const { accion } of todos) expect(delCatalogo).toContain(accion);
+    // Caja fuerte: `caja_fuerte.administrar` cubre crear, arrancar y contar; `caja_fuerte.traspasar`, traspasar y anular (DEC-CAJ-128: tres permisos).
     // Seis excepciones: la diferencia de jornada cerrada comparte `movimientos_caja.ajustar` con el ajuste (DEC-CAJ-115: gerente y administrador, SIN permiso nuevo), anular una devolución y devolver un ingreso de dinero comparten `devoluciones.registrar` con devolver (DEC-VEN-004: un solo permiso para devolver y deshacer la devolución; DEC-CAJ-122: devolver un ingreso es la misma acción), la salida de dinero comparte con el movimiento manual la acción de PISO (`movimientos_caja.registrar_manual`; por un medio que
     // no es efectivo pide además `salidas_de_dinero.registrar`, lo prueba `caja-salida-de-dinero.test.ts`), el disparador de la «Caja 1» comparte `sesiones_caja.abrir` con `abrirSesion` (e3 §3.2.1: «los tres roles con
     // alcance»; abrir la caja y asegurar que exista son lo mismo para la persona) y «declarar un total» y «dar el conforme general»
@@ -457,7 +480,10 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
         c.nombre !== "registrarDiferenciaDeJornadaCerrada" &&
         c.nombre !== "anularDevolucion" &&
         c.nombre !== "devolverIngresoDeDinero" &&
-        c.nombre !== "anularIngresoDeDinero",
+        c.nombre !== "anularIngresoDeDinero" &&
+        c.nombre !== "arrancarCajaFuerte" &&
+        c.nombre !== "contarCajaFuerte" &&
+        c.nombre !== "anularTraspasoDeCajaFuerte",
     );
     expect(new Set(sinLosCompartidos.map((c) => c.accion)).size).toBe(sinLosCompartidos.length);
     expect(casos.find((c) => c.nombre === "darConformeGeneral")?.accion).toBe(
@@ -466,7 +492,13 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
     expect(casos.find((c) => c.nombre === "asegurarCajaPorDefecto")?.accion).toBe(
       "sesiones_caja.abrir",
     );
-    for (const consulta of consultas) expect(consulta.accion).toBe("cajas.ver");
+    for (const consulta of consultas) {
+      expect(consulta.accion).toBe(
+        ["listarCajasFuertes", "historialDeCajaFuerte"].includes(consulta.nombre)
+          ? "caja_fuerte.ver"
+          : "cajas.ver",
+      );
+    }
   });
 
   it("las acciones de cada caso son las de la tabla de e3 §3.8", () => {
@@ -490,8 +522,7 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       cancelarCierre: "sesiones_caja.cancelar_cierre",
       cerrarSesion: "sesiones_caja.cerrar",
       registrarMovimientoManual: "movimientos_caja.registrar_manual",
-      registrarSalidaDeDinero: "movimientos_caja.registrar_manual",
-      registrarSalidaDeDineroPorOtroMedio: "salidas_de_dinero.registrar",
+      registrarSalidaDeDinero: "salidas_de_dinero.registrar",
       registrarIngresoDeDinero: "ingresos_de_dinero.registrar",
       anularIngresoDeDinero: "movimientos_caja.anular",
       devolverDinero: "devoluciones.registrar",
@@ -504,6 +535,11 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       corregirMedioDeCobro: "cobros.corregir_medio",
       declararTotal: "declaraciones_de_total.registrar",
       darConformeGeneral: "declaraciones_de_total.registrar",
+      crearCajaFuerte: "caja_fuerte.administrar",
+      arrancarCajaFuerte: "caja_fuerte.administrar",
+      traspasarCajaFuerte: "caja_fuerte.traspasar",
+      anularTraspasoDeCajaFuerte: "caja_fuerte.traspasar",
+      contarCajaFuerte: "caja_fuerte.administrar",
     });
   });
 });
@@ -550,6 +586,8 @@ describe("los demás motivos del guard salen tal cual", () => {
       "devoluciones.registrar",
       "devoluciones.registrar_sin_nota_de_credito",
       "ingresos_de_dinero.registrar",
+      "caja_fuerte.traspasar",
+      "caja_fuerte.administrar",
       "movimientos_caja.ajustar",
       "cajas.crear",
       "cajas.editar",

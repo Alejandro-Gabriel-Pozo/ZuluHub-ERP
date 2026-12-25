@@ -80,25 +80,18 @@ export function PasoGenerarPedido({
     envio.reiniciar();
   }
 
-  const campo = (
-    clave: CampoDelPedido,
-    etiqueta: Parameters<typeof texto>[1],
-    extra: Partial<Parameters<typeof Campo>[0]> = {},
-  ) => (
-    <Campo
-      etiqueta={texto({}, etiqueta)}
-      valor={valores[clave]}
-      alCambiar={(v) => {
-        poner(clave, v);
-      }}
-      autoComplete="off"
-      autoCapitalize="off"
-      error={rechazo !== null && lugar === clave ? texto({}, rechazo.clave) : undefined}
-      deshabilitado={bloqueado}
-      {...extra}
-      dato="pendiente"
-    />
-  );
+  /** Lo común de los tres campos; el dato de cada uno se escribe en su campo (un literal del registro). */
+  const comun = (clave: CampoDelPedido, etiqueta: Parameters<typeof texto>[1]) => ({
+    etiqueta: texto({}, etiqueta),
+    valor: valores[clave],
+    alCambiar: (v: string) => {
+      poner(clave, v);
+    },
+    autoComplete: "off",
+    autoCapitalize: "off" as const,
+    error: rechazo !== null && lugar === clave ? texto({}, rechazo.clave) : undefined,
+    deshabilitado: bloqueado,
+  });
 
   function alEnviar(evento: SyntheticEvent): void {
     evento.preventDefault();
@@ -117,9 +110,19 @@ export function PasoGenerarPedido({
           referenciaIncierta={referenciaIncierta}
           rechazo={rechazo !== null && lugar === null ? rechazo : null}
         />
-        {campo("alias", "fiscal.pantalla.config_cert_alias")}
-        {campo("cuitTitular", "fiscal.pantalla.config_cert_cuit_titular", { inputMode: "numeric" })}
-        {campo("organizacion", "fiscal.pantalla.config_cert_organizacion")}
+        <Campo
+          {...comun("alias", "fiscal.pantalla.config_cert_alias")}
+          dato="alias-de-certificado"
+        />
+        <Campo
+          {...comun("cuitTitular", "fiscal.pantalla.config_cert_cuit_titular")}
+          inputMode="numeric"
+          dato="cuit-del-titular-del-certificado"
+        />
+        <Campo
+          {...comun("organizacion", "fiscal.pantalla.config_cert_organizacion")}
+          dato="organizacion-del-certificado"
+        />
         <div className={estilos["botones"]}>
           <Boton variante="secundaria" enviando={envio.enCurso} alTocar={alCancelar}>
             {texto({}, "fiscal.pantalla.config_pv_cancelar")}

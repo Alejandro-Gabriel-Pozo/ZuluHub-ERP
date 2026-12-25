@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-072",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Las listas derivadas heredan día y feriado, redondean a 0,01, admiten porcentaje mayor que menos 100, importe fijo solo sobre un concepto, y no derivan de otra. Rack incluye el desayuno.",
+  "que_cambia": "Define el cálculo de las listas derivadas (todavía sin construir) y cómo se carga Rack en el hotel.",
+  "donde": "Dueño 22/12/2026, hoja de decisiones 2 (canal: Padre; lectura de Padre): «6. A / 7. A»."
+}

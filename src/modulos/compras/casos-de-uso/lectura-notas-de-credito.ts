@@ -249,6 +249,8 @@ export type NotasDeUnaFactura = Readonly<{
   puntoDeVenta: number | null;
   numero: number | null;
   totalDeLaFactura: string;
+  /** Las alícuotas de IVA de la factura (vacío en una B o C): con una sola, es la que propone la nota nueva. */
+  alicuotasDeLaFactura: readonly string[];
   /** Lo que acreditan las notas de crédito vigentes (resta del pago). */
   acreditado: string;
   /** Lo que suman las notas de débito vinculadas vigentes (se pagan aparte: no entran al neto). */
@@ -309,6 +311,9 @@ export async function notasDeUnaFacturaDentro(
     puntoDeVenta: factura.puntoDeVenta,
     numero: factura.numero,
     totalDeLaFactura: factura.totalSegunFactura,
+    alicuotasDeLaFactura: (await tx.detalleDeComprobantes.importesDe(empresaId, factura.id)).map(
+      (i) => i.alicuota,
+    ),
     acreditado,
     debitado: await tx.notasDeCredito.debitadoDe(empresaId, factura.id),
     netoAPagar: neto,

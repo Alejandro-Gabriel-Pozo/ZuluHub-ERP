@@ -6,14 +6,19 @@ import type { DeclaracionDeCaso } from "../../../capacidades/permisos/declaracio
  */
 export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   listarTiposDeHabitacion: { accion: "tipos_de_habitacion.ver" },
+  listarTiposDeEmpresa: { accion: "tipos_de_habitacion.ver" },
   listarHabitaciones: { accion: "habitaciones.ver" },
   listarBloqueos: { accion: "bloqueos.ver" },
   listarEstadias: { accion: "estadias.ver" },
   verEstadia: { accion: "estadias.ver" },
   verReserva: { accion: "estadias.ver" },
   precioDeLaEstadia: { accion: "estadias.ver" },
+  opcionesDePrecio: { accion: "estadias.ver" },
+  repartoDelPrecioAMano: { accion: "estadias.ajustar_precio" },
   /** El reporte de noches sin cargo por persona y día: lo ve quien puede darlas (SUPUESTO DEC-RES-065). */
   cortesiasPorUsuarioYDia: { accion: "estadias.dar_cortesia" },
+  /** Las reservas a las que les falta precio: las ve quien puede pactar (DEC-RES-094). */
+  estadiasSinPrecio: { accion: "estadias.pactar_precio" },
   cuentaDeLaEstadia: { accion: "folios.ver" },
   listarArmados: { accion: "armados.ver" },
   listarCamas: { accion: "camas.ver" },

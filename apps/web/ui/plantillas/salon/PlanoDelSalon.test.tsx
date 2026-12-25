@@ -246,3 +246,46 @@ describe("PlanoDelSalon", () => {
     });
   });
 });
+
+describe("PlanoDelSalon: las mesas primero", () => {
+  it("la orientación va después del plano, en la pantalla y en el orden del teclado", async () => {
+    await render(<PlanoDelSalon vivo={vivo()} />);
+    const plano = document.querySelector("ul") as HTMLElement;
+    const grupo = page.getByRole("group", { name: "Orientación" }).element();
+    expect(plano.compareDocumentPosition(grupo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(grupo.getBoundingClientRect().top).toBeGreaterThan(plano.getBoundingClientRect().bottom);
+  });
+
+  it("la mesa redonda no tiene cuadrado detrás en ningún estado, y el borde toma el color del estado", async () => {
+    await render(<PlanoDelSalon vivo={vivo()} />);
+    const redondas = document.querySelectorAll('[data-forma="REDONDA"] > *');
+    expect(redondas.length).toBeGreaterThan(0);
+    for (const contenido of redondas) {
+      const estilo = getComputedStyle(contenido);
+      expect(estilo.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      expect(estilo.borderTopStyle).toBe("none");
+    }
+    const color = (estado: string) => {
+      const mesa = document.querySelector(`[data-estado="${estado}"]`) as Element;
+      const elipse = mesa.querySelector("svg");
+      return elipse === null
+        ? getComputedStyle(mesa.firstElementChild as Element).borderTopColor
+        : getComputedStyle(elipse).stroke;
+    };
+    expect(new Set([color("LIBRE"), color("EN_PEDIDO"), color("OCUPADA")]).size).toBe(3);
+  });
+});
+
+describe.each([390, 1280])("PlanoDelSalon: botones de orientación (%i px)", (ancho) => {
+  it("son livianos (borde fino, peso normal) y conservan 48 px de alto", async () => {
+    await page.viewport(ancho, 900);
+    await render(<PlanoDelSalon vivo={vivo()} />);
+    for (const name of ["Desde abajo", "Desde la izquierda"]) {
+      const boton = page.getByRole("button", { name }).element();
+      const estilo = getComputedStyle(boton);
+      expect(estilo.borderTopWidth).toBe("1px");
+      expect(Number(estilo.fontWeight)).toBeLessThan(600);
+      expect(boton.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
+    }
+  });
+});

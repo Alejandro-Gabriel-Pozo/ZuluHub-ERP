@@ -1,7 +1,10 @@
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import { esUuid } from "../persistencia/filas";
-import type { EstadoDeRespuesta } from "../persistencia/repositorio-de-respuestas";
+import type {
+  EstadoDeRespuesta,
+  RespuestaGuardada,
+} from "../persistencia/repositorio-de-respuestas";
 import { type Lector } from "./comun";
 
 /**
@@ -14,6 +17,8 @@ export type RespuestaDeLista = Readonly<{
   /** `ASIGNADA`: la mandó el destinatario del pedido; `SIN_ASIGNAR`: otra dirección (dudosa). */
   estado: EstadoDeRespuesta;
   remitente: string;
+  /** Si pasó la verificación del correo (DEC-COM-206): solo una etiqueta; sin dato es `DESCONOCIDA`, nunca confiable. */
+  autenticidad: RespuestaGuardada["autenticidad"];
   asunto: string | null;
   cuerpo: string | null;
   recibidaEn: string;
@@ -72,6 +77,7 @@ export function armarConsultasDeRespuestasDePedidos(leer: Lector) {
               numeroDelPedido: numeros.get(r.pedidoId) ?? null,
               estado: r.estado,
               remitente: r.remitente,
+              autenticidad: r.autenticidad,
               asunto: r.asunto,
               cuerpo: r.cuerpo,
               recibidaEn: r.recibidaEn.toISOString(),

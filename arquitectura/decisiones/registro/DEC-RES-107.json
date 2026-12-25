@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-107",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Al editar el huésped se guarda el valor anterior de documento, teléfono y correo, con quién lo cambió y cuándo; se puede ver y se vacía al anonimizar.",
+  "que_cambia": "Reponer el valor anterior es reescribirlo a mano. Se construye después de main, con las demás migraciones. Sin construir.",
+  "donde": "Dueño 24/12/2026, hoja 11 (vía Padre), punto 1 («1 A») y 3 («3 A»); la descripción de la opción, según el orquestador. Acta A-73."
+}

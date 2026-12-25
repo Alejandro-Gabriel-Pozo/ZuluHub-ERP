@@ -115,6 +115,9 @@ export type RenglonEscrito = Readonly<{
   precio: string;
   /** El código de la alícuota («21», «10.5», «EXENTO»…), o `""` si todavía no se eligió. Solo se usa si la empresa discrimina IVA. */
   alicuota: string;
+  /** Solo en Presupuestos (P3): el día del servicio (`aaaa-mm-dd`) y el descuento tipeado en porcentaje. Emitir no los usa. */
+  fecha?: string;
+  descuento?: string;
 }>;
 
 export const renglonVacio = (id: number): RenglonEscrito => ({

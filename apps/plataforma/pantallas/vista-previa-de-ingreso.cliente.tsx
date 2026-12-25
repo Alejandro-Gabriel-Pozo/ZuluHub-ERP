@@ -65,6 +65,7 @@ export function VistaPreviaDeIngreso({
         role="img"
         aria-label="Vista previa del ingreso"
         data-estilo={aspecto.estilo}
+        data-superficie={aspecto.superficie}
         data-esquinas={aspecto.esquinas}
         data-titulos={aspecto.titulos}
         data-ingreso={aspecto.ingreso}

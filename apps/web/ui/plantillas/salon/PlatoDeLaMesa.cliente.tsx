@@ -18,7 +18,8 @@ export type PropsDePlatoDeLaMesa = Readonly<{
   alCambiarNota: (nota: string) => void;
   alQuitar: () => void;
   alPedirQueSalga: () => void;
-  alAnular: () => void;
+  /** Sin esta acción no se ofrece «Anular». */
+  alAnular?: (() => void) | undefined;
 }>;
 
 /**
@@ -86,7 +87,7 @@ export function PlatoDeLaMesa({
           {textos.quitar}
         </Boton>
       ) : null}
-      {conCocina && plato.envioId !== null ? (
+      {conCocina && plato.envioId !== null && alAnular !== undefined ? (
         <Boton variante="secundaria" alTocar={alAnular} deshabilitado={ocupado}>
           {textos.anular}
         </Boton>

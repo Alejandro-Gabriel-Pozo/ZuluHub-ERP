@@ -5,6 +5,6 @@
   "estado": "CONFIRMADA",
   "tipo": "COMERCIAL",
   "decision": "Una acción rechazada por un motivo que la persona puede corregir dice cuál es, con un texto de la tabla aprobada; «no permitida» queda solo para permisos y lo irresoluble.",
-  "que_cambia": "Qué texto ve la persona cuando una acción se rechaza por un motivo corregible. Revertir: volver a mapear los códigos al genérico en la tabla de cada módulo.",
-  "donde": "Dueño 05/12/2026, respuesta 7 («Sí, con tabla de textos», relayada por el orquestador y la sesión Diseño); encargo PR-PAN-2"
+  "que_cambia": "Con el cliente adelante, DEC-PAN-138 lo amplía: ningún mensaje deja sin salida, tampoco el de permisos o lo irresoluble. En el resto rige como antes: texto del motivo si es corregible.",
+  "donde": "Dueño 23/12/2026 (vía Padre), acta A-65, criterio general. Dueño 05/12/2026, respuesta 7 («Sí, con tabla de textos», relayada por el orquestador y la sesión Diseño); encargo PR-PAN-2"
 }

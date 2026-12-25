@@ -1,6 +1,11 @@
 import { err, ok, type Resultado } from "../../../../primitivas/resultado/resultado";
 import { diaCivilEnArgentina } from "../../../../primitivas/tiempo/instante-en-argentina";
-import { FICHA_DE_TIPO_DE_COMPROBANTE, TIPOS_DE_TRIBUTO, type TipoDeTributo } from "../comprobante";
+import {
+  FICHA_DE_TIPO_DE_COMPROBANTE,
+  TIPOS_DE_TRIBUTO_QUE_SE_CARGAN,
+  type TipoDeTributo,
+  type TipoDeTributoQueSeCarga,
+} from "../comprobante";
 import { leerImporte, textoDeImporte } from "../decimal";
 import {
   MESES_MAXIMOS_DE_LA_EXPORTACION,
@@ -32,6 +37,7 @@ export { FILAS_MAXIMAS_DE_LA_EXPORTACION as FILAS_MAXIMAS_DEL_LIBRO } from "../e
 /** Cuántos comprobantes se leen por vuelta (el mismo que el de la exportación de compras). */
 export const TAMANO_DE_TANDA_DEL_LIBRO = TAMANO_DE_TANDA_DE_LA_EXPORTACION;
 
+// Stryker disable next-line Regex: equivalente; se prueba contra 7 caracteres (`slice(0, 7)`) y el patrón pide justo 7, así que quitar un ancla no cambia nada.
 const MES = /^(\d{4})-(\d{2})$/;
 
 export type ErrorDelPeriodoDelLibro = "PERIODO_INVALIDO";
@@ -75,6 +81,7 @@ function filaDe(
   mes: string,
   signo: 1n | -1n,
 ): FilaDelLibro {
+  // Stryker disable next-line ArithmeticOperator: equivalente; el signo es 1n o -1n, y dividir por él da lo mismo que multiplicar.
   const con = (texto: string): string => textoDeImporte(centavos(texto) * signo);
   const ficha = FICHA_DE_TIPO_DE_COMPROBANTE[c.tipo];
   const anulacion = tipoDeFila === "ANULACION";
@@ -102,15 +109,17 @@ function filaDe(
     noGravado: con(c.noGravado),
     exento: con(c.exento),
     iva: con(c.iva),
-    tributos: TIPOS_DE_TRIBUTO.flatMap((tipo: TipoDeTributo) => {
+    tributos: TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.flatMap((tipo) => {
       const suma = c.tributos
-        .filter((t) => t.tipo === tipo)
+        .filter((t) => columnaDelTributo(t.tipo) === tipo)
         .reduce((acumulado, t) => acumulado + centavos(t.importe), 0n);
+      // Stryker disable next-line ArithmeticOperator: equivalente; el signo es 1n o -1n, y dividir por él da lo mismo que multiplicar.
       return suma === 0n ? [] : [{ tipo, importe: textoDeImporte(suma * signo) }];
     }),
     tributosTotal: con(c.tributosTotal),
     total: con(c.totalCalculado),
     creditoFiscalComputable: con(c.creditoFiscalComputable),
+    // Stryker disable next-line ConditionalExpression: equivalente; una fila de anulación solo se arma con el instante ya verificado (`filasDeUnComprobante` falla antes).
     anuladoEl: anulacion && c.anuladoEn !== null ? diaCivilEnArgentina(c.anuladoEn) : null,
     motivoDeAnulacion: anulacion ? c.motivoDeAnulacion : null,
   };
@@ -142,6 +151,7 @@ export function filasDeUnComprobante(
 }
 
 const comparar = (a: string | number | null, b: string | number | null): number =>
+  // Stryker disable next-line EqualityOperator: equivalente para `a <= b`; los iguales ya se devolvieron antes.
   a === b ? 0 : a === null ? 1 : b === null ? -1 : a < b ? -1 : 1;
 
 /** El orden del libro: por mes, fecha del comprobante, tipo, punto de venta y número; la anulación después de su comprobante. Estable y sin azar. */
@@ -164,10 +174,23 @@ export function alicuotasQueAparecen(filas: readonly FilaDelLibro[]): readonly A
   return ALICUOTAS_DEL_LIBRO.filter((a) => presentes.has(a));
 }
 
+/** La columna del libro de un tributo: la de su tipo, y «Otro tributo» para lo cargado sin clasificar, que no tiene rótulo propio (SUPUESTO, DEC-COM-221). */
+const columnaDelTributo = (tipo: TipoDeTributo): TipoDeTributoQueSeCarga =>
+  tipo === "PERCEPCION_SIN_CLASIFICAR" ? "OTRO_TRIBUTO" : tipo;
+
+/** Las columnas de tributo que aparecen en las filas, en el orden en que se cargan. */
+export function tributosQueAparecen(
+  filas: readonly FilaDelLibro[],
+): readonly TipoDeTributoQueSeCarga[] {
+  const presentes = new Set(filas.flatMap((f) => f.tributos.map((t) => t.tipo)));
+  return TIPOS_DE_TRIBUTO_QUE_SE_CARGAN.filter((t) => presentes.has(t));
+}
+
 /** Los totales de las columnas: la suma exacta de las filas (centavos enteros), con las anulaciones y las notas de crédito ya con su signo. */
 export function totalesDelLibro(
   filas: readonly FilaDelLibro[],
   alicuotas: readonly AlicuotaDelLibro[],
+  tributos: readonly TipoDeTributoQueSeCarga[],
 ): TotalesDelLibro {
   const suma = (valor: (f: FilaDelLibro) => string): string =>
     textoDeImporte(filas.reduce((acumulado, f) => acumulado + centavos(valor(f)), 0n));
@@ -181,10 +204,27 @@ export function totalesDelLibro(
     noGravado: suma((f) => f.noGravado),
     exento: suma((f) => f.exento),
     iva: suma((f) => f.iva),
+    porTributo: tributos.map((tipo) => ({
+      tipo,
+      importe: suma((f) => f.tributos.find((t) => t.tipo === tipo)?.importe ?? "0.00"),
+    })),
     tributosTotal: suma((f) => f.tributosTotal),
     total: suma((f) => f.total),
     creditoFiscalComputable: suma((f) => f.creditoFiscalComputable),
   };
+}
+
+/**
+ * Cuántos comprobantes NO anulados tienen importe en «Otro tributo» (lo cargado así y lo «sin clasificar», que comparten columna). Uno anulado no cuenta aunque su anulación caiga fuera del rango y solo se vea su fila.
+ */
+export function contarEnOtroTributo(
+  filas: readonly FilaDelLibro[],
+  comprobantes: readonly ComprobanteParaElLibro[],
+): number {
+  const anulados = new Set(comprobantes.filter((c) => c.estado === "ANULADO").map((c) => c.id));
+  return filas.filter(
+    (f) => !anulados.has(f.comprobanteId) && f.tributos.some((t) => t.tipo === "OTRO_TRIBUTO"),
+  ).length;
 }
 
 /** El libro completo de un rango de meses: las filas de todos los comprobantes, ordenadas, con las alícuotas que aparecen y los totales. */
@@ -196,7 +236,10 @@ export function armarElLibro(
     comprobantes.flatMap((c) => filasDeUnComprobante(c, periodo.mesDesde, periodo.mesHasta)),
   );
   const alicuotas = alicuotasQueAparecen(filas);
-  return { ...periodo, filas, alicuotas, totales: totalesDelLibro(filas, alicuotas) };
+  const tributos = tributosQueAparecen(filas);
+  const totales = totalesDelLibro(filas, alicuotas, tributos);
+  const importesEnOtroTributo = contarEnOtroTributo(filas, comprobantes);
+  return { ...periodo, filas, alicuotas, tributos, totales, importesEnOtroTributo };
 }
 
 export { esAlicuotaDelLibro };

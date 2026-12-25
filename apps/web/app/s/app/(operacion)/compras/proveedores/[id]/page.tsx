@@ -6,6 +6,10 @@ import {
   nuevaClaveDeCuenta,
 } from "../../../../../../../servidor/cuenta-del-proveedor";
 import { cargarLaCuentaParaLaFicha } from "../../../../../../../servidor/saldos-de-proveedores";
+import { ofrecePedirElPago } from "../../../../../../../servidor/pedir-pago";
+import { texto } from "../../../../../../../../../src/capacidades/vocabulario/vocabulario";
+import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
+import { rutaDePedirElPago } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFichaDeProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/PantallaDeFichaDeProveedor";
 import { textosDeProveedor } from "../../../../../../../ui/plantillas/compras/proveedor/textos-de-proveedor";
@@ -62,6 +66,7 @@ export default async function PaginaDeLaFichaDelProveedor({
       const saldos = await cargarLaCuentaParaLaFicha(contexto, ficha.parteId);
       const textosDelSaldo = textosDeSaldos();
       const ruta = rutaDeLaFichaDelProveedor(ficha.parteId);
+      const pedirElPago = await ofrecePedirElPago(contexto);
       return conTitulo(
         ficha.nombre ?? "—",
         <PantallaDeFichaDeProveedor
@@ -69,8 +74,13 @@ export default async function PaginaDeLaFichaDelProveedor({
           permisos={await accionesDeLaFichaDelProveedor(contexto)}
           textos={textosDeProveedor()}
           cuenta={
-            cuenta === null && saldos === null ? undefined : (
+            cuenta === null && saldos === null && !pedirElPago ? undefined : (
               <>
+                {pedirElPago ? (
+                  <EnlaceDeAccion href={rutaDePedirElPago(ficha.parteId)}>
+                    {texto({}, "roles.accion.pedidos_de_pago.enviar")}
+                  </EnlaceDeAccion>
+                ) : null}
                 {saldos === null ? null : (
                   <SeccionDeSaldoDelProveedor
                     cuenta={saldos.cuenta}
@@ -95,9 +105,13 @@ export default async function PaginaDeLaFichaDelProveedor({
                     permisos={cuenta.permisos}
                     pagos={cuenta.pagos}
                     anticipos={cuenta.anticipos}
-                    facturas={facturasParaElegir(cuenta.facturas)}
+                    facturas={facturasParaElegir(cuenta.facturas).map((factura) => ({
+                      ...factura,
+                      conDiferencias: cuenta.conDiferencias.has(factura.comprobanteId),
+                    }))}
                     sucursales={cuenta.sucursales}
                     cajas={cuenta.cajas}
+                    admiteEfectivo={cuenta.admiteEfectivo}
                     hoy={cuenta.hoy}
                     acciones={{
                       pagar: pagarACuentaAccion.bind(

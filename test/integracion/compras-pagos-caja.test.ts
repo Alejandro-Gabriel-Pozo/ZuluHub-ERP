@@ -1,3 +1,5 @@
+import { conteoDe } from "./caja-cierre-del-dia-apoyo";
+import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { codigoDe } from "./concurrencia-apoyo";
 import { RONDAS, nuevoId, valorDe } from "./clientes-apoyo";
@@ -296,6 +298,29 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     expect(await movimientos(m.caja.sesionId)).toBe(1);
   });
 
+  it("LA BASE (0251): el egreso de un pago de factura VIGENTE no se anula por fuera; anulado desde Compras, la anulación pasa", async () => {
+    const m = await armar();
+    valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, m.caja.cajaId)));
+    const dueno = new pg.Client({ connectionString: c.propia.base.dueno });
+    await dueno.connect();
+    try {
+      // Sin el disparador del alta (exige el contexto firmado): se prueba SOLO la regla diferida de 0251.
+      await dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
+      await expect(
+        dueno.query(
+          `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, cuenta_de_cobro_id, importe, motivo, anula_a, clave_idempotencia, huella, registrado_por, registrado_en)
+           select empresa_id, sesion_id, 'ANULACION', medio_de_pago_id, cuenta_de_cobro_id, -importe, 'x', id, $2, $3, registrado_por, now()
+             from movimiento_caja where sesion_id = $1 and clase = 'EGRESO_MANUAL'`,
+          [m.caja.sesionId, nuevoId(), "a".repeat(64)],
+        ),
+      ).rejects.toMatchObject({ constraint: "movimiento_caja_anulacion_de_pago_vigente" });
+    } finally {
+      await dueno.query("alter table movimiento_caja enable trigger movimiento_caja_alta");
+      await dueno.end();
+    }
+    expect(await movimientos(m.caja.sesionId)).toBe(2);
+  });
+
   it("anular el pago devuelve la plata con un registro nuevo de caja (el egreso queda), y anular otra vez no mueve nada", async () => {
     const m = await armar();
     const pago = valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, m.caja.cajaId)));
@@ -363,6 +388,20 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
       [pago.pagoId],
     );
     expect(estado?.estado).toBe("VIGENTE");
+    expect(await movimientos(m.caja.sesionId)).toBe(2);
+    // Con la caja ya cerrada el motivo es propio: la pantalla dice cómo se corrige (DEC-COM-216).
+    valorDe(
+      await c.cajaCasos.cerrarSesion(m.e.gerente, {
+        sesionId: m.caja.sesionId,
+        conteo: conteoDe("9000.00"),
+        otros: [],
+        conformeGeneral: false,
+        observacion: null,
+      }),
+    );
+    expect(
+      await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Error de carga" }),
+    ).toEqual({ ok: false, error: "CAJA_CERRADA_PARA_ANULAR" });
     expect(await movimientos(m.caja.sesionId)).toBe(2);
   });
 

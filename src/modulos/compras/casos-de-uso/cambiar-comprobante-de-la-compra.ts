@@ -1,3 +1,4 @@
+import { NIVELES_DE_RECEPCION_INMEDIATA } from "../persistencia/repositorio-de-recepciones";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
@@ -92,7 +93,11 @@ export function armarCambiarElComprobanteDeLaCompra(dependencias: DependenciasDe
           ]);
           if (!permiso.ok) return permiso;
           const recepcion = await tx.recepciones.bloquear(empresaId, entrada.recepcionId);
-          if (recepcion === null || !recepcion.esAtajo || recepcion.nivel !== "CON_COMPROBANTE") {
+          if (
+            recepcion === null ||
+            !recepcion.esAtajo ||
+            !(NIVELES_DE_RECEPCION_INMEDIATA as readonly string[]).includes(recepcion.nivel)
+          ) {
             return err("RECEPCION_NO_ENCONTRADA");
           }
           const alcance = await exigirAlcanceDeSucursal(

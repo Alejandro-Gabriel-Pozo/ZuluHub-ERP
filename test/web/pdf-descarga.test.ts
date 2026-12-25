@@ -13,7 +13,16 @@ import {
   receptorInscripto,
   renglon,
 } from "../utilidades/facturacion";
-import { leerElPdf } from "../utilidades/pdf";
+import {
+  bytesDe,
+  construirJpeg,
+  EOI,
+  escaneo,
+  segmentoJpeg,
+  SOI,
+  sof,
+} from "../utilidades/imagenes";
+import { imagenesDelPdf, leerElPdf } from "../utilidades/pdf";
 
 /**
  * La descarga del PDF (`.../comprobantes/[id]/pdf`): misma autorización que la vista de impresión (la pide con `verElModeloDeImpresion` y,
@@ -30,17 +39,23 @@ vi.mock("../../apps/web/servidor/sesion", () => ({
     },
   },
 }));
-const lectura = vi.hoisted((): { llamadas: unknown[]; respuesta: unknown } => ({
-  llamadas: [],
-  respuesta: null,
-}));
+const lectura = vi.hoisted(
+  (): { llamadas: unknown[]; formatos: unknown[]; respuesta: unknown } => ({
+    llamadas: [],
+    formatos: [],
+    respuesta: null,
+  }),
+);
 vi.mock("../../apps/web/servidor/facturacion", () => ({
-  verElModeloDeImpresion: (entrada: unknown) => {
+  verElModeloDeImpresion: (entrada: unknown, formato?: unknown) => {
     lectura.llamadas.push(entrada);
+    lectura.formatos.push(formato);
     return Promise.resolve(lectura.respuesta);
   },
 }));
 
+const DQT = segmentoJpeg(0xdb, [0, ...Array.from({ length: 64 }, () => 16)]);
+const DHT = segmentoJpeg(0xc4, [0x00, ...Array.from({ length: 16 }, () => 0), 0]);
 const ID = "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b";
 const RUTA = "../../apps/web/app/s/app/(operacion)/facturacion/comprobantes/[id]/pdf/route";
 type Ruta = {
@@ -70,14 +85,18 @@ function modeloDe(nombre?: string) {
   if (!r.ok) throw new Error(r.error);
   return nombre === undefined ? r.valor : { ...r.valor, receptor: { ...r.valor.receptor, nombre } };
 }
-const conModelo = (modelo: ReturnType<typeof modeloDe>): Respuesta<unknown> => ({
+const conModelo = (
+  modelo: ReturnType<typeof modeloDe>,
+  logo: string | null = null,
+): Respuesta<unknown> => ({
   ok: true,
-  dato: { modelo, qrSvg: "<svg/>" },
+  dato: { modelo, qrSvg: "<svg/>", logo },
 });
 const conError = (error: ErrorPublico): Respuesta<never> => ({ ok: false, error });
 
 beforeEach(() => {
   lectura.llamadas = [];
+  lectura.formatos = [];
   lectura.respuesta = conModelo(modeloDe());
   registro.detalles = [];
 });
@@ -110,6 +129,39 @@ describe("la descarga del PDF", () => {
   it("pide el modelo solo con el id de la URL: la empresa, el permiso y la sucursal los decide el servidor", async () => {
     await pedir(ID);
     expect(lectura.llamadas).toEqual([{ comprobanteId: ID }]);
+  });
+
+  it("pide el logo SOLO en el formato del PDF (JPEG), no el de la pantalla", async () => {
+    await pedir(ID);
+    expect(lectura.formatos).toEqual(["PDF"]);
+  });
+
+  it("el logo que trae la lectura sale en el PDF (una imagen); sin logo, ninguna", async () => {
+    const jpeg = construirJpeg({ ancho: 100, alto: 60, antes: [...DQT, ...DHT] });
+    const conLogo = `data:image/jpeg;base64,${Buffer.from(jpeg).toString("base64")}`;
+    const imagenes = async (): Promise<number> =>
+      (await imagenesDelPdf(new Uint8Array(await (await pedir(ID)).arrayBuffer()))).flat().length;
+    lectura.respuesta = conModelo(modeloDe(), conLogo);
+    expect(await imagenes()).toBe(1);
+    lectura.respuesta = conModelo(modeloDe(), null);
+    expect(await imagenes()).toBe(0);
+    expect(registro.detalles).toEqual([]);
+  });
+
+  it("un logo que no sirve (otro formato, progresivo, con forma rara) no frena la descarga: PDF 200 sin logo, igual byte a byte, y el aviso queda en el registro sin datos del cliente", async () => {
+    const sinLogo = Buffer.from(await (await pedir(ID)).arrayBuffer());
+    for (const logo of [
+      "data:image/webp;base64,UklGRg==",
+      "https://res.cloudinary.com/x/image/upload/v1/logo.jpg",
+      `data:image/jpeg;base64,${Buffer.from(bytesDe(SOI, DQT, sof(10, 10, { marcador: 0xc2 }), escaneo(), EOI)).toString("base64")}`,
+    ]) {
+      registro.detalles = [];
+      lectura.respuesta = conModelo(modeloDe(), logo);
+      const respuesta = await pedir(ID);
+      expect(respuesta.status).toBe(200);
+      expect(Buffer.from(await respuesta.arrayBuffer()).equals(sinLogo)).toBe(true);
+      expect(registro.detalles).toEqual(["LOGO_DE_IMPRESION formato=PDF motivo=LOGO_INVALIDO"]);
+    }
   });
 
   it("el nombre del archivo no lleva el CUIT, el nombre del cliente ni el id", async () => {

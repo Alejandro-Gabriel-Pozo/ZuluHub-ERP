@@ -1,7 +1,9 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
+import { compraObligatoriaAlDevolver } from "../dominio/devolucion";
 import { esUuid } from "../dominio/identificadores";
+import { nivelDeComprasDentro } from "./lectura-nivel";
 import type {
   EstadoDeDevolucion,
   FiltroDeListaDeDevoluciones,
@@ -37,6 +39,8 @@ export type DevolucionDeLista = Readonly<{
   fechaNegocio: string;
   estado: EstadoDeDevolucion;
   renglones: number;
+  /** «Nota de crédito pendiente». */
+  notaPendiente: boolean;
 }>;
 
 export type PaginaDeDevoluciones = Readonly<{
@@ -68,6 +72,7 @@ export type DevolucionDeDetalle = Readonly<{
   remitoFecha: string | null;
   fechaNegocio: string;
   estado: EstadoDeDevolucion;
+  notaPendiente: boolean;
   anuladaEn: Date | null;
   motivoDeAnulacion: string | null;
   lineas: readonly LineaDeDevolucionDeDetalle[];
@@ -138,6 +143,7 @@ export async function listarDevolucionesDentro(
       fechaNegocio: f.fechaNegocio,
       estado: f.estado,
       renglones: f.renglones,
+      notaPendiente: f.notaPendiente,
     })),
     siguiente:
       filas.length > TAMANO_DE_PAGINA && ultima !== undefined
@@ -170,6 +176,7 @@ export async function obtenerDevolucionDentro(
     remitoFecha: devolucion.remitoFecha,
     fechaNegocio: devolucion.fechaNegocio,
     estado: devolucion.estado,
+    notaPendiente: devolucion.notaPendiente,
     anuladaEn: devolucion.anuladaEn,
     motivoDeAnulacion: devolucion.motivoDeAnulacion,
     lineas: lineas.map((l) => ({
@@ -203,6 +210,12 @@ export type EntradaDeComprasParaDevolver = Readonly<{
   sucursalId: string;
 }>;
 
+export type ComprasParaDevolver = Readonly<{
+  /** Sin recepción separada cada línea de la devolución tiene que decir de qué compra viene. */
+  compraObligatoria: boolean;
+  lineas: readonly LineaParaDevolverDeUnaCompra[];
+}>;
+
 /**
  * Las compras confirmadas de un proveedor, en una sucursal, de las que todavía se puede devolver algo, con lo recibido de cada línea. Todo filtra por la empresa del contexto y por el alcance de
  * sucursales de quien pide: una sucursal fuera de su alcance da una lista vacía (indistinguible de que no haya). Solo informa; el tope lo vuelve a imponer el servidor y la base al devolver.
@@ -211,17 +224,47 @@ export async function comprasParaDevolverDentro(
   tx: TxDeConsultasDeCompras,
   contexto: ContextoOperativo,
   entrada: EntradaDeComprasParaDevolver,
-): Promise<RLectura<readonly LineaParaDevolverDeUnaCompra[]>> {
+): Promise<RLectura<ComprasParaDevolver>> {
   if (!esUuid(entrada.proveedorId) || !esUuid(entrada.sucursalId)) {
     return err("IDENTIFICADOR_INVALIDO");
   }
   const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
-  if (alcance !== "TODAS" && !alcance.some((s) => s === entrada.sucursalId)) return ok([]);
-  return ok(
-    await tx.devolucionesAProveedor.lineasParaDevolver(contexto.empresaId, {
+  const { nivel } = await nivelDeComprasDentro(tx, contexto);
+  const compraObligatoria = compraObligatoriaAlDevolver(nivel);
+  if (alcance !== "TODAS" && !alcance.some((s) => s === entrada.sucursalId)) {
+    return ok({ compraObligatoria, lineas: [] });
+  }
+  return ok({
+    compraObligatoria,
+    lineas: await tx.devolucionesAProveedor.lineasParaDevolver(contexto.empresaId, {
       proveedorId: entrada.proveedorId,
       sucursalId: entrada.sucursalId,
       limiteDeCompras: COMPRAS_PARA_DEVOLVER,
     }),
+  });
+}
+
+export type DevolucionPendienteDeNota = Readonly<{
+  devolucionId: string;
+  numero: number;
+  /** Jornada de la sucursal (`YYYY-MM-DD`). */
+  fechaNegocio: string;
+}>;
+
+/** Las devoluciones de un proveedor que esperan su nota de crédito, dentro del alcance de quien pide: es lo que ofrece «Cargar nota de crédito». */
+export async function devolucionesPendientesDeNotaDentro(
+  tx: TxDeConsultasDeCompras,
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ proveedorId: string }>,
+  limite: number,
+): Promise<RLectura<readonly DevolucionPendienteDeNota[]>> {
+  if (!esUuid(entrada.proveedorId)) return err("IDENTIFICADOR_INVALIDO");
+  const filas = await tx.devolucionesAProveedor.pendientesDeNota(contexto.empresaId, {
+    proveedorId: entrada.proveedorId,
+    sucursales: await tx.autorizacion.sucursalesDelActor(contexto),
+    limite,
+  });
+  return ok(
+    filas.map((f) => ({ devolucionId: f.id, numero: f.numero, fechaNegocio: f.fechaNegocio })),
   );
 }

@@ -25,6 +25,15 @@ const registrar = (extra: Record<string, unknown> = {}, n: Record<string, unknow
 });
 
 describe("entradaDeRegistrarNota", () => {
+  it("las devoluciones que cubre son opcionales, de una a cincuenta identificadores", () => {
+    const una = entradaDeRegistrarNota(registrar({ devoluciones: [ID] }));
+    expect(una.ok && una.valor.devoluciones).toEqual([ID]);
+    const cincuenta = Array.from({ length: 50 }, () => ID);
+    expect(entradaDeRegistrarNota(registrar({ devoluciones: cincuenta })).ok).toBe(true);
+    expect(entradaDeRegistrarNota(registrar({ devoluciones: [...cincuenta, ID] })).ok).toBe(false);
+    expect(entradaDeRegistrarNota(registrar({ devoluciones: ["no"] })).ok).toBe(false);
+  });
+
   it("lee la clave, la factura y la nota campo por campo, con los importes como texto y los enteros como número", () => {
     expect(entradaDeRegistrarNota(registrar())).toEqual({
       ok: true,

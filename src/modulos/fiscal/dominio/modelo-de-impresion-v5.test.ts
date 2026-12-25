@@ -54,6 +54,8 @@ function notaSobreFactura(
 ): ComprobanteParaImprimir {
   const nota = armarNotaAsociada(
     {
+      concepto: servicio === null ? "PRODUCTOS" : "SERVICIOS",
+      servicio,
       empresaId: EMPRESA,
       emisorId: contextoDeEmision().emisorId,
       ambiente: "PRODUCCION",

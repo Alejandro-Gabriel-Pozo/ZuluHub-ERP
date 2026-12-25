@@ -14,6 +14,8 @@ export type PropsDePantallaDelGastoPorRubro = Readonly<{
   /** El informe del período aplicado; `null` si todavía no se eligió ninguno (solo se ve el formulario). */
   informe: GastoPorRubroParaLaPantalla | null;
   textos: TextosDeCompras;
+  /** El título de la pantalla: es el nombre de la zona deslizable de la tabla principal. */
+  titulo: string;
   /** Los dos títulos de la pantalla que no están en los textos de Compras: la sección de las salidas con factura. */
   tituloDeLasSalidasConFactura: string;
   /** El período que se aplicó (lo que el servidor tomó de la dirección). */
@@ -21,9 +23,18 @@ export type PropsDePantallaDelGastoPorRubro = Readonly<{
   hasta: string | null;
 }>;
 
-function Tabla({ datos, pie }: { datos: TablaArmada; pie?: readonly string[] | undefined }) {
+function Tabla({
+  nombre,
+  datos,
+  pie,
+}: {
+  nombre: string;
+  datos: TablaArmada;
+  pie?: readonly string[] | undefined;
+}) {
   return (
-    <div className={tabla["contenedor"]}>
+    // La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado.
+    <div className={tabla["contenedor"]} role="region" aria-label={nombre} tabIndex={0}>
       <table className={tabla["tabla"]}>
         <thead>
           <tr>
@@ -73,6 +84,7 @@ function Tabla({ datos, pie }: { datos: TablaArmada; pie?: readonly string[] | u
 export function PantallaDelGastoPorRubro({
   informe,
   textos,
+  titulo,
   tituloDeLasSalidasConFactura,
   desde,
   hasta,
@@ -101,10 +113,10 @@ export function PantallaDelGastoPorRubro({
       />
       {armado === null ? null : (
         <>
-          <Tabla datos={armado.principal} pie={armado.totales} />
+          <Tabla nombre={titulo} datos={armado.principal} pie={armado.totales} />
           <p>{armado.nota}</p>
           <h2>{tituloDeLasSalidasConFactura}</h2>
-          <Tabla datos={armado.conFactura} />
+          <Tabla nombre={tituloDeLasSalidasConFactura} datos={armado.conFactura} />
         </>
       )}
     </div>

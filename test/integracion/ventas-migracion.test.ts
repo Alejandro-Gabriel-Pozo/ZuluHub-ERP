@@ -48,6 +48,7 @@ const TABLAS_DE_SALON_Y_COMANDAS = [
   "aviso_de_anulacion",
   "impresora",
   "trabajo_de_impresion",
+  "cuenta_cerrada_sin_consumo", // 0249
   "intento_de_impresion",
   // 0181 (combos): los sellos de la línea apuntan a la línea.
   "linea_cuenta_conjunto",
@@ -640,7 +641,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       // de cada tabla el que frena.
       const todas = await intentoDelDueno(
         dueno,
-        `truncate ${[...TABLAS, "documento_de_ticket", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
+        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
       );
       denegado(todas);
       if (!todas.ok) expect(todas.mensaje).toMatch(/no admite borrados|solo inserción/);
@@ -2653,6 +2654,18 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
     // Y 0181 (combos) antes que todas: sus sellos apuntan a la línea.
     const rutaDe0181 = join(CARPETA_DE_MIGRACIONES, "reversiones", "0181_revertir_combos.sql");
     // Y 0190 (lugares con platos de varias secciones) antes que 0189: reemplaza cuerpos de 0189.
+    // Y 0242 (tickets incluidos en facturas cargadas) antes que todas: apunta al ticket y tiene controles sobre el ticket y su documento.
+    const rutaDe0242 = join(
+      CARPETA_DE_MIGRACIONES,
+      "reversiones",
+      "0242_revertir_comprobante_cargado_a_cuenta.sql",
+    );
+    // Y 0249 (cuentas cerradas sin consumo) antes que 0028: su tabla apunta a la cuenta.
+    const rutaDe0249 = join(
+      CARPETA_DE_MIGRACIONES,
+      "reversiones",
+      "0249_revertir_cuenta_cerrada_sin_consumo.sql",
+    );
     const rutaDe0190 = join(
       CARPETA_DE_MIGRACIONES,
       "reversiones",
@@ -2731,6 +2744,8 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         // Con la confirmación: borra las once tablas.
         await c.query("begin");
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
+        await c.query(await readFile(rutaDe0249, "utf8"));
+        await c.query(await readFile(rutaDe0242, "utf8"));
         await c.query(await readFile(rutaDe0190, "utf8"));
         await c.query(await readFile(rutaDe0189, "utf8"));
         await c.query(await readFile(rutaDe0181, "utf8"));
@@ -2767,6 +2782,8 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         );
         expect(antes[0]?.n).toBe("1");
         await c.query("begin");
+        await c.query(await readFile(rutaDe0249, "utf8"));
+        await c.query(await readFile(rutaDe0242, "utf8"));
         await c.query(await readFile(rutaDe0190, "utf8"));
         await c.query(await readFile(rutaDe0189, "utf8"));
         await c.query(await readFile(rutaDe0181, "utf8"));

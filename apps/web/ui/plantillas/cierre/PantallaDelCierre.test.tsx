@@ -228,7 +228,8 @@ describe("en cierre: un paso por vez", () => {
     await expect.element(page.getByRole("heading", { name: "Hay que reconocer" })).toBeVisible();
     await expect.element(boton("Cerrar el día")).toBeVisible();
     expect(document.body.textContent).not.toContain("Siguiente");
-    expect(document.body.textContent).not.toContain("Volver");
+    // La flecha del paso atrás lleva la palabra visible (DEC-PAN-144).
+    expect(boton("Volver").element().textContent).toBe("Volver");
     await boton("Volver").click();
     await expect
       .element(page.getByRole("heading", { name: "Conciliación por medio" }))
@@ -408,12 +409,20 @@ describe("«Cerrar el día»", () => {
   });
 });
 
+const confirmarCancelacion = async () => {
+  await boton("Cancelar cierre").click();
+  await page
+    .getByRole("dialog", { name: "Cancelar cierre" })
+    .getByRole("button", { name: "Cancelar cierre", exact: true })
+    .click();
+};
+
 describe("«Cancelar cierre»", () => {
   it("manda la jornada, vuelve al paso 1 y descarta las marcas", async () => {
     await render(pantalla());
     await irAlPaso(3);
     await reconocerEn("Diferencias de arqueo · 1");
-    await boton("Cancelar cierre").click();
+    await confirmarCancelacion();
     await vi.waitFor(() =>
       expect(servidor.cancelar).toHaveBeenCalledWith({ fechaDeNegocio: "2026-11-09" }),
     );
@@ -427,7 +436,7 @@ describe("«Cancelar cierre»", () => {
     servidor.cancelar.mockResolvedValue(generico());
     await render(pantalla());
     await irAlPaso(2);
-    await boton("Cancelar cierre").click();
+    await confirmarCancelacion();
     await expect.element(page.getByText(GENERICO)).toBeVisible();
     await expect
       .element(page.getByRole("heading", { name: "Conciliación por medio" }))
@@ -503,6 +512,48 @@ describe("declarar el total y el «Conforme general» (paso 2)", () => {
 });
 
 describe("«Corregir medio» (paso 1)", () => {
+  it("el cobro de un ingreso muestra su rótulo con concepto y quién", async () => {
+    const base = modeloDe({});
+    await render(
+      pantalla({
+        ...base,
+        cobros: (base.cobros ?? []).map((c, i) =>
+          i === 0 ? { ...c, ingreso: "Ingreso de dinero · Venta de leña · Juan" } : c,
+        ),
+      }),
+    );
+    await expect.element(page.getByText("Ingreso de dinero · Venta de leña · Juan")).toBeVisible();
+  });
+
+  it("un rótulo con forma de marcado se ve como texto y no crea ningún elemento", async () => {
+    const base = modeloDe({});
+    const rotulo = "Ingreso de dinero · <img src=x onerror=alert(1)> · <b>Juan</b>";
+    await render(
+      pantalla({
+        ...base,
+        cobros: (base.cobros ?? []).map((c, i) => (i === 0 ? { ...c, ingreso: rotulo } : c)),
+      }),
+    );
+    await expect.element(page.getByText(rotulo)).toBeVisible();
+    expect(document.querySelectorAll("img, b")).toHaveLength(0);
+  });
+
+  it("un cobro anulado dice «Anulado» y no ofrece «Corregir medio»; el otro sí", async () => {
+    const base = modeloDe({});
+    await render(
+      pantalla({
+        ...base,
+        cobros: (base.cobros ?? []).map((c, i) =>
+          i === 0 ? { ...c, anulado: "Anulado", puedeCorregir: false } : c,
+        ),
+      }),
+    );
+    await expect.element(page.getByText("Anulado", { exact: true })).toBeVisible();
+    expect(page.getByRole("button", { name: "Corregir medio" }).elements()).toHaveLength(
+      (base.cobros ?? []).length - 1,
+    );
+  });
+
   const abrir = async () => {
     await render(pantalla());
     await page
@@ -659,6 +710,39 @@ describe("jornada cerrada: solo se mira", () => {
     expect(document.querySelector("ol")).toBeNull();
   });
 
+  it("las salidas del día van plegadas y, al abrirlas, muestran el total y cada una con su rubro; sin botones", async () => {
+    await render(
+      pantalla(
+        modeloDe({
+          estado: "CERRADA",
+          salidas: {
+            total: "-800.00",
+            salidas: [
+              {
+                id: "s1",
+                nombre: "SALIDA_DE_DINERO",
+                rubro: "Limpieza",
+                motivo: "Compra de hielo",
+                medioTipo: "EFECTIVO",
+                medioNombre: null,
+                cuentaNombre: null,
+                importe: "-800.00",
+                anulada: false,
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    await page.getByText("Salida de dinero", { exact: true }).click();
+    await expect.element(page.getByText("Total de salidas")).toBeVisible();
+    await expect
+      .element(page.getByText("Salida de dinero · Limpieza · Compra de hielo"))
+      .toBeVisible();
+    expect(page.getByText("$ 800,00").elements()).toHaveLength(2);
+    expect(page.getByRole("button").elements()).toHaveLength(0);
+  });
+
   it("la conciliación y los cobros se abren para mirarlos, sin campos ni botones", async () => {
     await render(pantalla(cerrada()));
     await page.getByText("Conciliación por medio", { exact: true }).click();
@@ -735,5 +819,289 @@ describe("«Corrección posterior» (DEC-CAJ-115): solo lectura, debajo de lo ce
     await render(pantalla(cerradaCon(correccionPosterior({ registradoPor: null }))));
     await expect.element(page.getByText("Faltante de la jornada cerrada")).toBeVisible();
     expect(document.body.textContent).not.toContain("04/12/2026 09:15");
+  });
+});
+
+describe("«Registrar diferencia» en un día cerrado", () => {
+  const CAJAS = [{ sesionId: "s1", cajaNombre: "Caja 1" }];
+  const cerrado = (cajas = CAJAS, acciones = TODO_PERMITIDO) =>
+    modeloDe(
+      {
+        estado: "CERRADA",
+        cajasDelDia: cajas,
+        medios: [{ medioDePagoId: "ef", tipo: "EFECTIVO", nombre: null, cuentas: [] }],
+      },
+      acciones,
+    );
+  const registrar = () => boton("Registrar diferencia");
+
+  it("solo en el día cerrado y con alguna caja; sin el permiso sale apagado", async () => {
+    await render(pantalla(modeloDe()));
+    expect(registrar().elements()).toHaveLength(0);
+    await render(pantalla(cerrado([])));
+    expect(registrar().elements()).toHaveLength(0);
+    await render(pantalla(cerrado(CAJAS, NADA_PERMITIDO)));
+    await expect.element(registrar()).toBeDisabled();
+  });
+
+  it("con una caja no la pregunta; el doble toque es un solo envío con su clave; devuelto cierra y vuelve a leer; es accesible", async () => {
+    const { soltar, espera } = puerta();
+    servidor.diferencia.mockReturnValueOnce(espera);
+    await render(pantalla(cerrado()));
+    await registrar().click();
+    const hoja = page.getByRole("dialog");
+    expect(hoja.getByLabelText("Caja", { exact: true }).elements()).toHaveLength(0);
+    const enviar = hoja.getByRole("button", { name: "Registrar diferencia" });
+    await expect.element(enviar).toBeDisabled();
+    await userEvent.selectOptions(hoja.getByLabelText("Diferencia"), "FALTANTE");
+    await userEvent.selectOptions(hoja.getByLabelText("Medio"), "ef");
+    await userEvent.fill(hoja.getByLabelText("Importe"), "20");
+    // Solo espacios no es una justificación: el botón sigue apagado.
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "   ");
+    await expect.element(enviar).toBeDisabled();
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "Faltó");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    tocar(enviar);
+    tocar(enviar);
+    await vi.waitFor(() => {
+      expect(servidor.diferencia).toHaveBeenCalledTimes(1);
+    });
+    const pedido = servidor.diferencia.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(pedido).toMatchObject({
+      sesionId: "s1",
+      sentido: "FALTANTE",
+      medioDePagoId: "ef",
+      cuentaDeCobroId: null,
+      importe: "20.00",
+      motivo: "Faltó",
+    });
+    expect(typeof pedido["claveDeIdempotencia"]).toBe("string");
+    expect(Object.keys(pedido)).not.toContain("sucursalId");
+    soltar({ ok: true, dato: {} });
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+  });
+
+  it("con dos cajas hay que elegir una; si el servidor rechaza, el aviso se ve y la hoja sigue abierta", async () => {
+    servidor.diferencia.mockResolvedValueOnce({
+      ok: false,
+      error: errorDeCodigo("CIERRE_ACCION_NO_PERMITIDA"),
+    });
+    await render(pantalla(cerrado([...CAJAS, { sesionId: "s2", cajaNombre: "Caja 2" }])));
+    await registrar().click();
+    const hoja = page.getByRole("dialog");
+    await userEvent.selectOptions(hoja.getByLabelText("Diferencia"), "SOBRANTE");
+    await userEvent.selectOptions(hoja.getByLabelText("Medio"), "ef");
+    await userEvent.fill(hoja.getByLabelText("Importe"), "5");
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "Sobró");
+    const enviar = hoja.getByRole("button", { name: "Registrar diferencia" });
+    await expect.element(enviar).toBeDisabled();
+    await userEvent.selectOptions(hoja.getByLabelText("Caja", { exact: true }), "s2");
+    await enviar.click();
+    await expect.element(page.getByText(GENERICO)).toBeVisible();
+    await expect.element(hoja.getByLabelText("Motivo")).toHaveValue("Sobró");
+  });
+});
+
+describe("«Cancelar cierre» pide confirmación (DEC-CAJ-140)", () => {
+  const PREGUNTA = "¿Cancelar el cierre? Se pierden las marcas de esta pantalla.";
+  const cuadro = () => page.getByRole("dialog", { name: "Cancelar cierre" });
+  const abrir = async () => {
+    await boton("Cancelar cierre").click();
+    await expect.element(cuadro().getByText(PREGUNTA)).toBeVisible();
+  };
+
+  it("el primer toque solo pregunta: no sale ningún pedido; el cuadro es accesible", async () => {
+    await render(pantalla());
+    await abrir();
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    expect(servidor.cancelar).not.toHaveBeenCalled();
+  });
+
+  it("«Volver» cierra el cuadro sin mandar nada y las marcas de «Reconocer» siguen", async () => {
+    await render(pantalla());
+    await irAlPaso(3);
+    await reconocerEn("Diferencias de arqueo · 1");
+    const marcas = page.getByRole("button", { name: /✓/ }).elements().length;
+    expect(marcas).toBeGreaterThan(0);
+    await abrir();
+    await cuadro().getByRole("button", { name: "Volver", exact: true }).click();
+    await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
+    expect(servidor.cancelar).not.toHaveBeenCalled();
+    expect(page.getByRole("button", { name: /✓/ }).elements()).toHaveLength(marcas);
+  });
+
+  it("confirmar con doble toque manda UN pedido; en vuelo no se puede volver; al terminar se cierra y vuelve a leer el día", async () => {
+    const en = puerta();
+    servidor.cancelar.mockReturnValue(en.espera);
+    await render(pantalla());
+    await abrir();
+    const confirmar = cuadro().getByRole("button", { name: "Cancelar cierre", exact: true });
+    tocar(confirmar);
+    tocar(confirmar);
+    tocar(confirmar);
+    await expect
+      .element(cuadro().getByRole("button", { name: "Volver", exact: true }))
+      .toBeDisabled();
+    en.soltar({ ok: true, dato: {} });
+    await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
+    expect(servidor.cancelar).toHaveBeenCalledTimes(1);
+    expect(servidor.cancelar).toHaveBeenCalledWith({ fechaDeNegocio: "2026-11-09" });
+    await vi.waitFor(() => expect(router.refresh).toHaveBeenCalled());
+  });
+
+  it("si el servidor rechaza, se ve el aviso y las marcas no se pierden", async () => {
+    servidor.cancelar.mockResolvedValue(generico());
+    await render(pantalla());
+    await irAlPaso(3);
+    await reconocerEn("Diferencias de arqueo · 1");
+    const marcas = page.getByRole("button", { name: /✓/ }).elements().length;
+    await abrir();
+    await cuadro().getByRole("button", { name: "Cancelar cierre", exact: true }).click();
+    await expect.element(page.getByText(GENERICO)).toBeVisible();
+    await expect.element(page.getByText(PREGUNTA)).not.toBeInTheDocument();
+    expect(page.getByRole("button", { name: /✓/ }).elements()).toHaveLength(marcas);
+  });
+});
+
+describe("lo reconocido con el día cerrado se titula «Revisados» (DEC-CAJ-141)", () => {
+  const titulos = () => [...document.querySelectorAll("h2")].map((h) => h.textContent);
+
+  it("cerrado: «Revisados», sin «Hay que reconocer»; en cierre sigue «Hay que reconocer»", async () => {
+    const { rerender } = await render(
+      pantalla(modeloDe({ estado: "CERRADA", cerradaPor: "lucia@ejemplo.com" })),
+    );
+    expect(titulos()).toContain("Revisados");
+    expect(titulos()).not.toContain("Hay que reconocer");
+    await rerender(pantalla(modeloDe()));
+    await irAlPaso(3);
+    expect(titulos()).toContain("Hay que reconocer");
+    expect(titulos()).not.toContain("Revisados");
+  });
+});
+
+describe("cerrar sin reconocer (DEC-CAJ-144)", () => {
+  it("dice qué falta; reconociendo todo, el doble toque cierra una sola vez", async () => {
+    servidor.acciones.cerrar.mockResolvedValueOnce({
+      ok: false,
+      error: errorDeCodigo("CIERRE_FALTA_RECONOCER"),
+    });
+    await render(pantalla());
+    await irAlPaso(3);
+    await boton("Cerrar el día").click();
+    await expect
+      .element(
+        page.getByText("Falta reconocer. Tocá «Reconocer» en cada punto y volvé a cerrar el día."),
+      )
+      .toBeVisible();
+    for (const control of modeloDe().porReconocer) {
+      await reconocerEn(`${control.rotulo} · ${String(control.cantidad)}`);
+    }
+    servidor.acciones.cerrar.mockClear();
+    tocar(boton("Cerrar el día"));
+    tocar(boton("Cerrar el día"));
+    await vi.waitFor(() => expect(servidor.acciones.cerrar).toHaveBeenCalledTimes(1));
+    expect(servidor.acciones.cerrar.mock.calls[0]?.[0]).toMatchObject({
+      reconocimientos: modeloDe().porReconocer.map((c) => ({ modulo: c.modulo, clave: c.clave })),
+    });
+  });
+});
+
+describe("lo que impide cerrar dice cuáles (DEC-PAN-138)", () => {
+  it.each([390, 1280])(
+    "a %i px: las mesas abiertas y el enlace al salón, sin violaciones de accesibilidad",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      await render(
+        pantalla(
+          modeloDe({
+            mesasAbiertas: [4, 12],
+            controles: [
+              {
+                modulo: "ventas",
+                clave: "ventas.cuentas_abiertas",
+                severidad: "BLOQUEA",
+                cantidad: 2,
+                reconocido: false,
+                reconocidoPor: null,
+                reconocidoEn: null,
+                texto: null,
+              },
+            ],
+          }),
+        ),
+      );
+      const grupo = page.getByRole("group", { name: "Cuentas abiertas sin cobrar · 2" });
+      await expect.element(grupo.getByText("Mesa 4")).toBeVisible();
+      await expect.element(grupo.getByText("Mesa 12")).toBeVisible();
+      await expect
+        .element(grupo.getByRole("link", { name: "Salón" }))
+        .toHaveAttribute("href", "/salon");
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
+});
+
+describe("de qué ticket es cada cobro (hoja 7, punto 3)", () => {
+  const conTickets = (enlace: boolean) => {
+    const [primero, segundo] = DIA.cobros?.cobros ?? [];
+    if (primero === undefined || segundo === undefined) throw new Error("faltan cobros");
+    return modeloDe({
+      cobros: {
+        hayMas: false,
+        cobros: [
+          { ...primero, tickets: [{ id: "t-7", numero: 7, enlace }] },
+          {
+            ...segundo,
+            aCuenta: true,
+            ingreso: { concepto: null, quienPago: "Pérez" },
+            tickets: [
+              { id: "t-3", numero: 3, enlace },
+              { id: "t-5", numero: 5, enlace },
+            ],
+          },
+        ],
+      },
+    });
+  };
+
+  it.each([390, 1280])(
+    "a %i px: cada ticket con su enlace a la ficha; el cobro a cuenta nombra todos",
+    async (ancho) => {
+      await ventana(ancho);
+      await render(pantalla(conTickets(true)));
+      for (const [n, id] of [
+        ["7", "t-7"],
+        ["3", "t-3"],
+        ["5", "t-5"],
+      ] as const)
+        await expect
+          .element(page.getByRole("link", { name: `Ticket N.º ${n}` }))
+          .toHaveAttribute("href", `/ventas/tickets-del-dia/${id}`);
+      await expect.element(page.getByText(/^Cobro a cuenta del .+ · Pérez$/)).toBeVisible();
+      expect(document.body.textContent).not.toContain("Ingreso de dinero");
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+      expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    },
+  );
+
+  it("varios tickets van uno al lado del otro, no uno por renglón", async () => {
+    await ventana(390);
+    await render(pantalla(conTickets(true)));
+    const tope = (n: string) =>
+      page
+        .getByRole("link", { name: `Ticket N.º ${n}` })
+        .element()
+        .getBoundingClientRect().top;
+    await expect.element(page.getByRole("link", { name: "Ticket N.º 5" })).toBeVisible();
+    expect(tope("5")).toBe(tope("3"));
+  });
+
+  it("sin permiso de ver tickets: el número se lee y no es un enlace", async () => {
+    await render(pantalla(conTickets(false)));
+    await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
+    expect(page.getByRole("link", { name: /Ticket/ }).elements()).toHaveLength(0);
   });
 });

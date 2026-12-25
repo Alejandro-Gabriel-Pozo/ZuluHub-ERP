@@ -4,12 +4,13 @@ import {
   repartoDelGasto,
   type ErrorDeRepartoDelGasto,
   type ImputacionPedida,
+  type ReglaDeReparto,
 } from "./reparto-del-gasto";
 
 /**
  * LO QUE LE TOCA A CADA SUCURSAL DE UN PEDIDO DE PAGO (tramo 2 del circuito de pagos a proveedores). Cálculo puro de dinero: centavos enteros, sin reloj ni azar.
- * Cada factura del pedido reparte SU importe pedido entre las sucursales con el reparto con que se cargó, con la regla del gasto (`repartoDelGasto`: el piso en centavos y TODO el sobrante del redondeo
- * a la primera del orden fijo; DEC-COM-176 / decisión del dueño del 21/11/2026); después se suma por sucursal. Una regla, un lugar: este archivo no redondea, solo suma lo que reparte el gasto.
+ * Cada factura del pedido reparte SU importe pedido entre las sucursales con el reparto con que se cargó, con la regla que ese gasto tiene guardada (`repartoDelGasto`, DEC-COM-218);
+ * después se suma por sucursal. Una regla, un lugar: este archivo no redondea, solo suma lo que reparte el gasto.
  * Una factura sin reparto lleva una sola imputación al 100 % (su sucursal, o `null` = administración central). Las partes salen en el orden fijo del gasto (sucursal ascendente, `null` al final) y suman
  * EXACTO el total pedido. Previene: que el mail diga «le toca a cada sucursal» con centavos que no cierran con el total del pedido.
  */
@@ -18,6 +19,7 @@ export type FacturaDelPedido = Readonly<{
   /** Lo que se pide pagar de esta factura (mayor que cero). */
   pedido: Importe;
   imputaciones: readonly ImputacionPedida[];
+  regla: ReglaDeReparto;
 }>;
 
 export type ParteDelPedido = Readonly<{
@@ -53,6 +55,7 @@ export function repartoDelPedido(
     const reparto = repartoDelGasto(
       [{ concepto: CONCEPTO, importe: factura.pedido }],
       factura.imputaciones,
+      factura.regla,
     );
     if (!reparto.ok) return err(reparto.error);
     for (const parte of reparto.valor) {

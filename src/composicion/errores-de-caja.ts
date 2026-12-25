@@ -39,6 +39,13 @@ import type {
   ErrorAlListarCuentasDeCobro,
   ErrorAlReactivarCaja,
   ErrorAlReactivarMedioDePago,
+  ErrorAlArrancarCajaFuerte,
+  ErrorAlCrearCajaFuerte,
+  ErrorAlListarCajasFuertes,
+  ErrorAlAnularTraspasoDeCajaFuerte,
+  ErrorAlContarCajaFuerte,
+  ErrorAlVerElHistorialDeCajaFuerte,
+  ErrorAlTraspasarCajaFuerte,
   ErrorDeImputacionDeLaSalida,
 } from "../modulos/caja/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
@@ -95,7 +102,14 @@ type ErrorDeCaja =
   | ErrorAlResumirSesion
   | ErrorAlListarMovimientos
   | ErrorAlPrepararCierre
-  | ErrorDeImputacionDeLaSalida;
+  | ErrorDeImputacionDeLaSalida
+  | ErrorAlCrearCajaFuerte
+  | ErrorAlArrancarCajaFuerte
+  | ErrorAlTraspasarCajaFuerte
+  | ErrorAlListarCajasFuertes
+  | ErrorAlContarCajaFuerte
+  | ErrorAlAnularTraspasoDeCajaFuerte
+  | ErrorAlVerElHistorialDeCajaFuerte;
 
 /** Los errores del dominio que son un texto propio de caja (los motivos del guard y los códigos de otros módulos tienen el suyo). */
 type ErrorPropio = Exclude<Extract<ErrorDeCaja, string>, MotivoDeRechazo>;
@@ -148,6 +162,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   MOVIMIENTO_NO_ANULABLE: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_YA_ANULADO: "CAJA_ACCION_NO_PERMITIDA",
   MOVIMIENTO_CON_DEVOLUCION: "CAJA_ACCION_NO_PERMITIDA",
+  MOVIMIENTO_DE_COMPRAS: "CAJA_SE_ANULA_EN_COMPRAS",
   MOVIMIENTO_DE_OTRA_PERSONA: "CAJA_ACCION_NO_PERMITIDA",
   CORRIGE_JORNADA_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
   JORNADA_A_CORREGIR_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
@@ -195,6 +210,14 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCaja | Codigo
   RUBRO_NO_ADMITIDO: "CAJA_ACCION_NO_PERMITIDA",
   RUBRO_NO_ENCONTRADO: "CAJA_ACCION_NO_PERMITIDA",
   RUBRO_INACTIVO: "CAJA_ACCION_NO_PERMITIDA",
+  // La caja fuerte (E1b-1): sacar más de lo que hay tiene texto propio aprobado (DEC-CAJ-132); el resto, el genérico.
+  CAJA_FUERTE_SIN_SALDO_SUFICIENTE: "CAJA_FUERTE_SIN_SALDO_SUFICIENTE",
+  CAJA_FUERTE_DUPLICADA: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_NO_ENCONTRADA: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_YA_ARRANCADA: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_SIN_SALDO_INICIAL: "CAJA_ACCION_NO_PERMITIDA",
+  CAJA_FUERTE_SALDO_CAMBIO: "CAJA_FUERTE_SALDO_CAMBIO",
+  SENTIDO_INVALIDO: "CAJA_ACCION_NO_PERMITIDA",
 };
 
 /** Los errores con forma de objeto que son del negocio y no tienen texto propio: el dato que el medio no admite, los límites del plan (la caja de más) y los de la operación de la caja. Todos, el genérico. */
@@ -209,10 +232,22 @@ const CODIGOS_DE_OBJETO_GENERICOS: ReadonlySet<string> = new Set([
   "MOVIMIENTO_CON_ORIGEN",
 ]);
 
+/** El control que pide confirmar un ingreso sin decir quién pagó (catálogo de controles). */
+export const CONTROL_DE_INGRESO_SIN_IDENTIFICAR = "caja.ingreso_sin_identificar";
+
 /** El error del caso de uso tal como lo entiende `aRespuesta`: un código público de caja o, si no es de caja, el mismo error. */
 export function traducirErrorDeCaja(error: unknown): unknown {
   if (typeof error === "string" && Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
     return { codigo: CODIGO_DE_ERROR_PROPIO[error as ErrorPropio] };
+  }
+  // El ingreso sin decir quién pagó no es un fallo: el control pide confirmar y la pantalla ofrece «Confirmar».
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { codigo?: unknown }).codigo === "CONTROL_REQUIERE_CONFIRMACION" &&
+    (error as { control?: unknown }).control === CONTROL_DE_INGRESO_SIN_IDENTIFICAR
+  ) {
+    return { codigo: "CAJA_INGRESO_SIN_IDENTIFICAR" satisfies CodigoDeCaja };
   }
   if (
     typeof error === "object" &&

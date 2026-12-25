@@ -154,6 +154,20 @@ describe("PlantillaLibro: sin controles manuales (dueño, 01/12/2026)", () => {
 });
 
 describe("PlantillaLibro: portada", () => {
+  it.each([390, 360])(
+    "a %i px la invitación y un rubro largo entran en un solo renglón",
+    async (ancho) => {
+      entorno();
+      await page.viewport(ancho, 844);
+      await abrir(libro({ rubro: "Restaurante y parrilla" }));
+      for (const texto of ["Deslizá para ver el menú", "Restaurante y parrilla"]) {
+        const elemento = page.getByText(texto).element();
+        const renglon = Number.parseFloat(getComputedStyle(elemento).lineHeight);
+        expect(elemento.getBoundingClientRect().height, texto).toBeLessThan(renglon * 1.5);
+      }
+    },
+  );
+
   it("muestra la imagen a pantalla completa, el logo sin recuadro, rubro, nombre, lugar y la invitación", async () => {
     entorno();
     const portada = fotoDePrueba(120, 800, 1200).direccion;
@@ -172,7 +186,7 @@ describe("PlantillaLibro: portada", () => {
       .toHaveTextContent("La Esquina Café");
     await expect.element(page.getByText("Cafetería")).toBeVisible();
     await expect.element(page.getByText(/^Av\. Belgrano 412/)).toBeVisible();
-    await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
+    await expect.element(page.getByText("Deslizá para ver el menú")).toBeVisible();
   });
 
   it("el logo no lleva placa ni recuadro: sin borde, sin fondo y sin sombra propios", async () => {
@@ -209,14 +223,14 @@ describe("PlantillaLibro: portada", () => {
     entorno();
     await abrir(libro({ portada: null }));
     expect(enRaiz("img[data-portada]")).toBeNull();
-    await expect.element(page.getByText("Desliza para ver el menú")).toBeVisible();
+    await expect.element(page.getByText("Deslizá para ver el menú")).toBeVisible();
   });
 
   it("el mensaje de portada de la carta reemplaza a la invitación de siempre", async () => {
     entorno();
     await abrir({ ...libro(), mensajeDePortada: "Bienvenidos al Parador" });
     await expect.element(page.getByText("Bienvenidos al Parador")).toBeVisible();
-    expect(page.getByText("Desliza para ver el menú").elements()).toHaveLength(0);
+    expect(page.getByText("Deslizá para ver el menú").elements()).toHaveLength(0);
   });
 
   it("sin rubro ni lugar no hay esas líneas", async () => {
@@ -225,6 +239,46 @@ describe("PlantillaLibro: portada", () => {
     expect(page.getByText("Cafetería").elements()).toHaveLength(0);
     expect(page.getByText(/Belgrano/).elements()).toHaveLength(0);
   });
+});
+
+describe("PlantillaLibro: letra (DEC-CAT-076)", () => {
+  it.each([390, 1280])(
+    "a %i px todo lo que se lee mide 16 px o más, con nombres largos y sin correrse de costado",
+    async (ancho) => {
+      entorno();
+      await page.viewport(ancho, ancho === 390 ? 844 : 900);
+      const largo = "Plato con un nombre larguísimo de la casa de la esquina del puerto";
+      const vista = conSecciones(6);
+      await abrir(
+        {
+          ...vista,
+          nombre: "Parador Restaurante La Esquina del Puerto Viejo",
+          secciones: vista.secciones.map((s) => ({
+            ...s,
+            nombre: `${s.nombre} con un título bien largo`,
+            productos: s.productos.map((p) => ({ ...p, nombre: `${largo} ${p.nombre}` })),
+          })),
+        },
+        PORTAL,
+      );
+      const revisar = () => {
+        const chicos = [...raiz().querySelectorAll<HTMLElement>("*")]
+          .filter((el) => !el.closest('[class*="separador"]'))
+          .filter((el) =>
+            [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim() !== ""),
+          )
+          .filter((el) => Number.parseFloat(getComputedStyle(el).fontSize) < 16)
+          .map((el) => `${el.className}: ${el.textContent}`);
+        expect(chicos).toEqual([]);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+        for (const hoja of [raiz(), barra()])
+          expect(hoja.scrollWidth).toBeLessThanOrEqual(hoja.clientWidth);
+      };
+      revisar();
+      await irALaSeccion(2);
+      revisar();
+    },
+  );
 });
 
 describe("PlantillaLibro: «← PORTAL»", () => {

@@ -26,7 +26,7 @@ export type ClaseDeNotaWeb = "CREDITO" | "DEBITO";
 export type DependenciasDeNotasWeb = Readonly<{
   consultas: () => Pick<
     ReturnType<Web["consultasDeCompras"]>,
-    "notasDeLaFactura" | "listarNotasDeCredito"
+    "notasDeLaFactura" | "devolucionesPendientesDeNota" | "listarNotasDeCredito"
   >;
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCompras"]>,
@@ -46,6 +46,8 @@ export type NotasDeLaFacturaParaLaPantalla = Readonly<{
   numero: number | null;
   /** Importes como TEXTO decimal, tal cual los calcula el servidor. */
   totalDeLaFactura: string;
+  /** Las alícuotas de la factura, leídas en el servidor: de ahí sale la que propone una nota nueva. */
+  alicuotasDeLaFactura: readonly string[];
   acreditado: string;
   debitado: string;
   netoAPagar: string;
@@ -85,6 +87,7 @@ export function notasDeLaFactura(
       puntoDeVenta: n.puntoDeVenta,
       numero: n.numero,
       totalDeLaFactura: n.totalDeLaFactura,
+      alicuotasDeLaFactura: n.alicuotasDeLaFactura,
       acreditado: n.acreditado,
       debitado: n.debitado,
       netoAPagar: n.netoAPagar,
@@ -191,6 +194,7 @@ export function registrarLaNota(
         proveedorId: factura.valor.proveedorId,
         facturaId: entrada.facturaId,
         nota: entrada.nota,
+        ...(entrada.devoluciones === undefined ? {} : { devoluciones: entrada.devoluciones }),
       };
       return clase === "CREDITO"
         ? casos.registrarNotaDeCredito(contexto, pedido)
@@ -219,5 +223,38 @@ export function anularLaNota(
         : casos.anularNotaDeDebito(contexto, pedido);
     },
     (salida) => ({ yaEstaba: salida.yaEstaba }),
+  );
+}
+
+export type DevolucionQueSePuedeCubrir = Readonly<{
+  devolucionId: string;
+  numero: number;
+  fechaNegocio: string;
+}>;
+
+/** Las devoluciones del proveedor de la factura que esperan su nota de crédito (para tildarlas al cargarla). */
+export function devolucionesQueSePuedenCubrir(
+  d: DependenciasDeNotasWeb,
+  contexto: ContextoOperativo,
+  facturaId: string,
+): Promise<Respuesta<readonly DevolucionQueSePuedeCubrir[]>> {
+  return accionDeCompras(
+    d.respuesta,
+    { facturaId },
+    entradaDeNotasDeLaFactura,
+    async (entrada) => {
+      const factura = await d.consultas().notasDeLaFactura(contexto, entrada);
+      if (!factura.ok) return factura;
+      if (factura.valor === null) return err("COMPROBANTE_NO_ENCONTRADO");
+      return d
+        .consultas()
+        .devolucionesPendientesDeNota(contexto, { proveedorId: factura.valor.proveedorId });
+    },
+    (filas) =>
+      filas.map((f) => ({
+        devolucionId: f.devolucionId,
+        numero: f.numero,
+        fechaNegocio: f.fechaNegocio,
+      })),
   );
 }

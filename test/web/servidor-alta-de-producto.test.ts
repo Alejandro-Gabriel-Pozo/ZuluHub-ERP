@@ -199,7 +199,7 @@ describe("darDeAltaElProducto", () => {
         }),
       ),
     ).rejects.toThrow(REDIRIGIO);
-    expect(mundo.altas[0]).toMatchObject({ codigo: "", codigoDeBarras: "", alicuota: null });
+    expect(mundo.altas[0]).toMatchObject({ codigo: "", codigoDeBarras: "", alicuota: "" });
     expect(mundo.altas[1]).toMatchObject({ codigo: "" });
   });
 

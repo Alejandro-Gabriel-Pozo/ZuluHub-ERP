@@ -185,6 +185,95 @@ describe.skipIf(base === null)("compras N4: órdenes de compra", () => {
     ]);
   });
 
+  const edicionDe = (m: M, ordenId: string, cantidad: string, precio: string) => ({
+    ordenId,
+    versionEsperada: 1,
+    proveedorId: m.proveedor,
+    sucursalId: m.e.sucursal,
+    entrega: "2999-12-31",
+    lineas: [linea(m.harina, cantidad, precio), linea(m.azucar, "500")],
+  });
+  const constancias = (m: M) => c.auditoria(m.e.empresa, "ORDEN_DE_COMPRA_EDITADA");
+  const renglon = (productoId: string, cantidad: string, precio: string) => ({
+    productoId,
+    cantidad,
+    precio,
+  });
+
+  it("la constancia de editar guarda los renglones de antes y de después (producto, cantidad y precio): lo pisado se puede leer", async () => {
+    const m = await armar();
+    const id = await crear(m);
+    valorDe(await c.casos.editarOrden(m.e.gerente, edicionDe(m, id, "2000", "12.5")));
+    const [constancia, ...otras] = await constancias(m);
+    expect(otras).toEqual([]);
+    expect((constancia?.["antes"] as { detalle: unknown }).detalle).toEqual([
+      renglon(m.harina, "1000.0000", "10.000000"),
+      renglon(m.azucar, "500.0000", "10.000000"),
+    ]);
+    expect((constancia?.["despues"] as { detalle: unknown }).detalle).toEqual([
+      renglon(m.harina, "2000.0000", "12.500000"),
+      renglon(m.azucar, "500.0000", "10.000000"),
+    ]);
+  });
+
+  it("dos ediciones distintas a la vez: entra una sola, y su constancia es la única", async () => {
+    for (let ronda = 0; ronda < RONDAS; ronda++) {
+      const m = await armar();
+      const id = await crear(m);
+      c.armarBarrera(2);
+      let rs;
+      try {
+        rs = await Promise.all([
+          c.casos.editarOrden(m.e.gerente, edicionDe(m, id, "2000", "12")),
+          c.casos.editarOrden(m.e.administrador, edicionDe(m, id, "3000", "13")),
+        ]);
+      } finally {
+        c.soltarBarrera();
+      }
+      expect(rs.filter((r) => r.ok)).toHaveLength(1);
+      expect(rs.filter((r) => !r.ok).map(codigo)).toEqual(["VERSION_DESACTUALIZADA"]);
+      expect(await constancias(m)).toHaveLength(1);
+    }
+  });
+
+  it("otra empresa no edita la orden ni deja constancia en ninguna de las dos", async () => {
+    const m = await armar();
+    const otra = await armar();
+    const id = await crear(m);
+    const r = await c.casos.editarOrden(otra.e.gerente, edicionDe(otra, id, "2000", "12"));
+    expect(codigo(r)).toBe("ORDEN_NO_ENCONTRADA");
+    expect(await constancias(m)).toEqual([]);
+    expect(await constancias(otra)).toEqual([]);
+  });
+
+  it("si la constancia falla, la orden no cambia", async () => {
+    const m = await armar();
+    const id = await crear(m);
+    await c.dueno.query(
+      `create function falla_la_constancia() returns trigger language plpgsql as
+       $$ begin raise exception 'falla forzada de la constancia'; end $$`,
+    );
+    await c.dueno.query(
+      `create trigger falla_la_constancia before insert on auditoria_empresa for each row
+       when (new.accion = 'ORDEN_DE_COMPRA_EDITADA') execute function falla_la_constancia()`,
+    );
+    try {
+      const r = await c.casos
+        .editarOrden(m.e.gerente, edicionDe(m, id, "2000", "12"))
+        .catch(() => ({ ok: false as const }));
+      expect(r.ok).toBe(false);
+    } finally {
+      await c.dueno.query("drop trigger falla_la_constancia on auditoria_empresa");
+      await c.dueno.query("drop function falla_la_constancia()");
+    }
+    expect(await filas(id)).toMatchObject({ version: 1 });
+    const lineas = await c.dueno.query(
+      "select cantidad_pedida::text as cantidad from linea_de_orden where orden_id = $1 order by numero",
+      [id],
+    );
+    expect(lineas.rows).toEqual([{ cantidad: "1000.0000" }, { cantidad: "500.0000" }]);
+  });
+
   it("editar: la línea que falta se retira (no se borra), la nueva va al final, una versión vieja con otro contenido se rechaza y no se edita lo pedido", async () => {
     const m = await armar();
     const id = await crear(m);

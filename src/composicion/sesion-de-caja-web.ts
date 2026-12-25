@@ -1,17 +1,24 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import type { MedioParaCorregir } from "../capacidades/experiencia/vista-del-cierre";
+import { ok } from "../primitivas/resultado/resultado";
 import type { ContextoOperativo } from "../contexto/contexto";
+import type { IngresoVisto } from "../modulos/caja/publico";
 import type { ImporteJson } from "../primitivas/dinero/importe";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import {
   entradaDeAjusteDeCaja,
   entradaDeAnulacionDeMovimiento,
   entradaDeApertura,
+  entradaDeAnulacionDeIngreso,
+  entradaDeDevolucionDeIngreso,
   entradaDeCierreDeCaja,
+  entradaDeIngresoDeDinero,
   entradaDeMovimientoDeCaja,
   entradaDeSalidaDeDinero,
   entradaDeSesionDeCaja,
 } from "./entradas-de-sesion-de-caja";
 import { accionDeCaja } from "./errores-de-caja";
+import { mediosParaElegir } from "./lectura-del-cierre";
 import type { Web } from "./web";
 
 /**
@@ -37,6 +44,9 @@ export type DependenciasDeSesionDeCajaWeb = Readonly<{
     | "cerrarSesion"
     | "registrarMovimientoManual"
     | "registrarSalidaDeDinero"
+    | "registrarIngresoDeDinero"
+    | "anularIngresoDeDinero"
+    | "devolverIngresoDeDinero"
     | "registrarAjuste"
     | "anularMovimientoDeCaja"
   >;
@@ -46,9 +56,14 @@ export type DependenciasDeSesionDeCajaWeb = Readonly<{
     | "ultimaSesionDeLaCaja"
     | "resumenDeSesion"
     | "movimientosDeSesion"
+    | "ingresosDeLaSesion"
     | "fichaDeSesion"
     | "prepararCierre"
+    | "listarMediosDePago"
+    | "listarCuentasDeCobro"
   >;
+  /** Los nombres de los rubros de gasto (Compras) para la lista de movimientos. Sin permiso o con un error, la lista sale sin rubros. */
+  consultasDeRubros: () => Pick<ReturnType<Web["consultasDeCompras"]>, "listarNombresDeRubros">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -174,6 +189,101 @@ export function registrarLaSalidaDeDinero(
       // Lo dice el servidor (la categoría lo exige y no se dijo quién recibió): la pantalla no lo recalcula.
       sinIdentificar: salida.sinIdentificar,
     }),
+  );
+}
+
+/**
+ * El ingreso de dinero sin ticket ni factura (una seña, una deuda, un adelanto). El permiso (`ingresos_de_dinero.registrar`), la caja abierta, el medio y la cuenta los decide el caso de uso dentro de su
+ * transacción. Sin quién pagó y sin confirmar, no escribe nada y sale `CAJA_INGRESO_SIN_IDENTIFICAR`. Repetir con la misma clave devuelve lo hecho (`yaExistia`).
+ */
+export function registrarElIngresoDeDinero(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<
+  Respuesta<Readonly<{ movimientoDeDineroId: string; yaExistia: boolean; sinIdentificar: boolean }>>
+> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeIngresoDeDinero,
+    (entrada) => d.casosDeUso().registrarIngresoDeDinero(contexto, entrada),
+    (salida) => ({
+      movimientoDeDineroId: salida.movimientoDeDineroId,
+      yaExistia: salida.yaExistia,
+      sinIdentificar: salida.sinIdentificar,
+    }),
+  );
+}
+
+/** Anula un ingreso (todos sus cobros o ninguno) con un registro espejo y su motivo. Quién puede y hasta cuándo lo decide el caso de uso. */
+export function anularElIngresoDeDinero(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeAnulacionDeIngreso,
+    (entrada) => d.casosDeUso().anularIngresoDeDinero(contexto, entrada),
+    (salida) => ({ yaExistia: salida.yaExistia }),
+  );
+}
+
+/**
+ * Devuelve toda o parte de un ingreso, por cualquier medio activo, desde la caja abierta en cuyo bloque se pidió. El permiso (`devoluciones.registrar`), la sucursal de la caja, el tope y el efectivo
+ * que no alcanza los decide el caso de uso dentro de su transacción. Repetir con la misma clave devuelve lo hecho (`yaExistia`).
+ */
+export function devolverElIngresoDeDinero(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaExistia: boolean }>>> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeDevolucionDeIngreso,
+    (entrada) => d.casosDeUso().devolverIngresoDeDinero(contexto, entrada),
+    (salida) => ({ yaExistia: salida.yaExistia }),
+  );
+}
+
+/** Los medios activos y, de cada uno, las cuentas activas de la sucursal que admite: lo que ofrece «Ingreso de dinero» (la misma regla que «Corregir medio» del cierre). */
+export function cargarLosMediosDelIngreso(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+): Promise<Respuesta<readonly MedioParaCorregir[]>> {
+  return accionDeCaja(
+    d.respuesta,
+    sucursalId,
+    () => ok(sucursalId),
+    (sucursal) => mediosParaElegir(d.consultas(), contexto, sucursal),
+    (medios) => medios,
+  );
+}
+
+/** Los ingresos de cada caja abierta, por id de sesión, para anularlos desde «Ingreso de dinero». Si una lectura falla, falla todo: nunca una lista a medias. */
+export function cargarLosIngresosDeLasSesiones(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  sesionIds: readonly string[],
+): Promise<Respuesta<Readonly<Record<string, readonly IngresoVisto[]>>>> {
+  return accionDeCaja(
+    d.respuesta,
+    sesionIds,
+    () => ok(sesionIds),
+    async (ids) => {
+      const porSesion: Record<string, readonly IngresoVisto[]> = {};
+      for (const sesionId of ids) {
+        const leido = await d.consultas().ingresosDeLaSesion(contexto, { sesionId });
+        if (!leido.ok) return leido;
+        porSesion[sesionId] = leido.valor.ingresos;
+      }
+      return ok(porSesion);
+    },
+    (porSesion) => porSesion,
   );
 }
 
