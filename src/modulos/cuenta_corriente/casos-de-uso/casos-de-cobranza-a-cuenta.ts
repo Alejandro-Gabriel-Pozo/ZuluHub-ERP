@@ -1,6 +1,7 @@
 import { armarAnularCobranzaACuenta } from "./anular-cobranza-a-cuenta";
 import {
   armarCobrarACuenta,
+  armarCobrarDeuda,
   type DependenciasDeCobranzaACuenta,
   type TxDeCobranzaACuenta,
 } from "./cobranza-a-cuenta";
@@ -21,6 +22,7 @@ export function crearCasosDeCobranzaACuenta<Tx extends TxDeCobranzaACuenta>(
 ) {
   return {
     cobrarACuenta: armarCobrarACuenta(dependencias),
+    cobrarDeuda: armarCobrarDeuda(dependencias),
     anularCobranzaACuenta: armarAnularCobranzaACuenta(dependencias),
     aplicarSaldoAFavor: armarAplicarSaldoAFavor(dependencias, "APLICAR"),
     deshacerAplicacionDeSaldoAFavor: armarAplicarSaldoAFavor(dependencias, "DESHACER"),
