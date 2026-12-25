@@ -38,6 +38,12 @@ export const TEXTOS_DE_CONSUMOS = {
     usos: [DE_LA_HOJA],
     fuente: APROBADOS,
   },
+  // El mismo genérico ya aprobado, con su clave propia: es lo que se ve si este código llega a una pantalla que no es la hoja.
+  "ventas.error.habitacion_ya_salio": {
+    porDefecto: "Esta acción no está permitida",
+    usos: [DE_LA_HOJA],
+    fuente: APROBADOS,
+  },
   "ventas.habitacion.ya_salio": {
     porDefecto: "La habitación {numero} ya registró la salida. Cobrá este consumo en el momento.",
     marcadores: ["numero"],

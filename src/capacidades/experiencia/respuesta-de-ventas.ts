@@ -18,7 +18,7 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
   // Cargar a la habitación (DEC-RES-101 y 112). El de la salida nombra la habitación y lo escribe la hoja, que sabe cuál se eligió; en cualquier otro lugar este código cae en el genérico.
   VENTAS_HABITACION_SIN_CONSUMOS: "ventas.habitacion.sin_consumos",
-  VENTAS_HABITACION_YA_SALIO: "ventas.error.accion_no_permitida",
+  VENTAS_HABITACION_YA_SALIO: "ventas.error.habitacion_ya_salio",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

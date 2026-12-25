@@ -5,7 +5,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { restaurarConexion, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
 import type { HabitacionParaElegir } from "./modelo-de-cargar-a-la-habitacion";
 import type { CobroPreparado } from "./modelo-de-cobro";
@@ -79,7 +79,7 @@ async function cobro(
   return { confirmar };
 }
 
-const abrir = () => tocar(page.getByRole("button", { name: "Cargar a la habitación" }));
+const abrir = () => page.getByRole("button", { name: "Cargar a la habitación" }).click();
 const habitacion = (nombre: RegExp) => page.getByRole("button", { name: nombre });
 const confirmarCarga = () => page.getByRole("button", { name: "Cargar a la habitación" });
 
@@ -122,7 +122,7 @@ describe("Cargar a la habitación", () => {
         }),
     });
     await abrir();
-    await tocar(habitacion(/12 · Ana Pérez/));
+    await habitacion(/12 · Ana Pérez/).click();
     await userEvent.dblClick(confirmarCarga());
     expect(confirmar).toHaveBeenCalledTimes(1);
     const pedido = confirmar.mock.calls[0]?.[0] as Record<string, unknown>;
@@ -149,8 +149,8 @@ describe("Cargar a la habitación", () => {
         Promise.resolve({ ok: false, error: errorDeCodigo("VENTAS_HABITACION_YA_SALIO") }),
     });
     await abrir();
-    await tocar(habitacion(/12 · Ana Pérez/));
-    await tocar(confirmarCarga());
+    await habitacion(/12 · Ana Pérez/).click();
+    await confirmarCarga().click();
     await expect
       .element(
         page.getByText("La habitación 12 ya registró la salida. Cobrá este consumo en el momento."),

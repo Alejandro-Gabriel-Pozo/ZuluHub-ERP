@@ -707,6 +707,19 @@
       "decision": "DEC-RES-112"
     }
   },
+  "ventas.error.habitacion_ya_salio": {
+    "porDefecto": "Esta acción no está permitida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
   "ventas.habitacion.ya_salio": {
     "porDefecto": "La habitación {numero} ya registró la salida. Cobrá este consumo en el momento.",
     "marcadores": ["numero"],
