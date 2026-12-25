@@ -5,6 +5,8 @@ import { ProveedorDelPermisoDeDevolver } from "../../../../../../../../ui/patron
 import { cobroDeLaPagina } from "../../../../../../../../servidor/cobrar";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../../../servidor/ofertas-de-caja";
 import { clientesParaVenderDeLaPagina } from "../../../../../../../../servidor/vender-a-cuenta";
+import { cargaDeLaMesaDeLaPagina } from "../../../../../../../../servidor/cargar-a-la-habitacion";
+import { ProveedorDeCargaALaHabitacion } from "../../../../../../../../ui/plantillas/cobrar/useVentaSinCobro.cliente";
 import { puedeCobrarLaMesa } from "../../../../../../../../servidor/ofertas-de-salon";
 import { cargarLaFichaDeLaMesa } from "../../../../../../../../servidor/salon";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -65,48 +67,53 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
     if (!preparado.ok) return <ErrorDelDetalle error={preparado.error} />;
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor) y hay clientes que elegir.
     const clientes = await clientesParaVenderDeLaPagina(contexto);
+    const carga = await cargaDeLaMesaDeLaPagina(contexto);
     const t = textosDeDividir();
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     return conTitulo(
       mesa.titulo,
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
-        <CobroDeLaMesa
-          mesaId={mesaId}
-          cuentaId={aCobrar.cuentaId}
-          total={aCobrar.total}
-          preparado={preparado.dato}
-          textos={textosDeCobrar()}
-          // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
-          rutaParaAbrirLaCaja={
-            (await accionesDeLaPantallaDeCaja(contexto)).abrir ? RUTA_DE_LA_CAJA : null
-          }
-          textosDeDividir={textosDeDividirEnElCobro()}
-          deLaDivision={
-            hija === undefined
-              ? undefined
-              : {
-                  // Es la última si ninguna otra cuenta de la mesa sigue sin cobrar.
-                  ultima: mesa.cuentasHijas.every((h) => h.cobrada || h.cuentaId === hija.cuentaId),
-                  volverALasCuentas: t.volverALasCuentas,
-                  mesaCobrada: t.mesaCobrada,
-                }
-          }
-          aCuenta={
-            clientes.ok && clientes.dato.clientes.length > 0
-              ? {
-                  clientes: clientes.dato.clientes,
-                  verCliente: verElClienteParaVenderAccion,
-                  confirmar: cerrarLaMesaACuentaAccion,
-                  textos: textosDeVenderACuenta(),
-                }
-              : undefined
-          }
-          acciones={{
-            cobrar: cobrarLaMesaAccion,
-            anular: anularElTicketAccion,
-            imprimir: papelDelTicketAccion,
-          }}
-        />
+        <ProveedorDeCargaALaHabitacion carga={carga}>
+          <CobroDeLaMesa
+            mesaId={mesaId}
+            cuentaId={aCobrar.cuentaId}
+            total={aCobrar.total}
+            preparado={preparado.dato}
+            textos={textosDeCobrar()}
+            // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
+            rutaParaAbrirLaCaja={
+              (await accionesDeLaPantallaDeCaja(contexto)).abrir ? RUTA_DE_LA_CAJA : null
+            }
+            textosDeDividir={textosDeDividirEnElCobro()}
+            deLaDivision={
+              hija === undefined
+                ? undefined
+                : {
+                    // Es la última si ninguna otra cuenta de la mesa sigue sin cobrar.
+                    ultima: mesa.cuentasHijas.every(
+                      (h) => h.cobrada || h.cuentaId === hija.cuentaId,
+                    ),
+                    volverALasCuentas: t.volverALasCuentas,
+                    mesaCobrada: t.mesaCobrada,
+                  }
+            }
+            aCuenta={
+              clientes.ok && clientes.dato.clientes.length > 0
+                ? {
+                    clientes: clientes.dato.clientes,
+                    verCliente: verElClienteParaVenderAccion,
+                    confirmar: cerrarLaMesaACuentaAccion,
+                    textos: textosDeVenderACuenta(),
+                  }
+                : undefined
+            }
+            acciones={{
+              cobrar: cobrarLaMesaAccion,
+              anular: anularElTicketAccion,
+              imprimir: papelDelTicketAccion,
+            }}
+          />
+        </ProveedorDeCargaALaHabitacion>
       </ProveedorDelPermisoDeDevolver>,
     );
   });

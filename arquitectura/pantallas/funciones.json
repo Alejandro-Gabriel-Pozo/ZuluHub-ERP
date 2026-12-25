@@ -2058,10 +2058,8 @@
       "vence": "2027-01-29"
     },
     "salon.cerrarMesaALaHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-101): el servidor va primero; la pantalla espera los textos aprobados.",
-      "tramo": "Consumos a la habitación, pantalla: botón «a la habitación» en la mesa.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
     "salon.cerrarMesaACuenta": {
       "estado": "CON_PANTALLA",
@@ -2659,10 +2657,8 @@
       "legada": true
     },
     "ventas.venderALaHabitacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-101): el servidor va primero; la pantalla espera los textos aprobados.",
-      "tramo": "Consumos a la habitación, pantalla: botón «a la habitación» en venta rápida.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
     },
     "ventas.venderACuenta": {
       "estado": "CON_PANTALLA",
@@ -2837,10 +2833,8 @@
       "vence": "2027-03-10"
     },
     "reservas.habitacionesParaCargar": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-101): el servidor va primero; la pantalla es un PR aparte.",
-      "tramo": "Consumos a la habitación, pantalla: «Elegí la habitación».",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
     "reservas.cuentaDeLaEstadia": {
       "estado": "SOLO_SERVIDOR",

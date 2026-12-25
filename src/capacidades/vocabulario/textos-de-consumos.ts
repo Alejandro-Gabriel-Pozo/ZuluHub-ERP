@@ -1,0 +1,48 @@
+import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
+
+/**
+ * Los textos de «cargar a la habitación» en el cobro (mesa y venta rápida). Todos son del dueño: los de la hoja, aprobados el 25/12/2026 (DEC-RES-112); el del huésped que ya salió, literal del 24/12/2026
+ * (acta A-69, DEC-RES-101).
+ */
+const APROBADOS: FuenteDeTexto = { decision: "DEC-RES-112" };
+const DE_LA_HOJA: UsoDeTexto = {
+  como: "FUNCION",
+  archivo: "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+  nombre: "textosDeCargarALaHabitacion",
+};
+
+export const TEXTOS_DE_CONSUMOS = {
+  "ventas.habitacion.cargar": {
+    porDefecto: "Cargar a la habitación",
+    usos: [DE_LA_HOJA],
+    fuente: APROBADOS,
+  },
+  "ventas.habitacion.elegir": {
+    porDefecto: "Elegí la habitación",
+    usos: [DE_LA_HOJA],
+    fuente: APROBADOS,
+  },
+  "ventas.habitacion.sin_huespedes": {
+    porDefecto: "No hay huéspedes alojados.",
+    usos: [DE_LA_HOJA],
+    fuente: APROBADOS,
+  },
+  "ventas.habitacion.cargado": {
+    porDefecto: "Cargado a la habitación {habitacion}.",
+    marcadores: ["habitacion"],
+    usos: [DE_LA_HOJA],
+    fuente: APROBADOS,
+  },
+  "ventas.habitacion.sin_consumos": {
+    porDefecto: "Esta habitación no permite cargar consumos. Cobralo en el momento.",
+    usos: [DE_LA_HOJA],
+    fuente: APROBADOS,
+  },
+  "ventas.habitacion.ya_salio": {
+    porDefecto: "La habitación {numero} ya registró la salida. Cobrá este consumo en el momento.",
+    marcadores: ["numero"],
+    largoMaximo: 120,
+    usos: [DE_LA_HOJA],
+    fuente: { decision: "DEC-RES-101" },
+  },
+} as const;
