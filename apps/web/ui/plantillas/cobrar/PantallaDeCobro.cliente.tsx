@@ -10,7 +10,7 @@ import type {
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/dinero/limites-de-cobro";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
-import { BotonIcono } from "../../componentes/BotonIcono";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
@@ -377,9 +377,8 @@ export function PantallaDeCobro({
       {viendoElTicket ? null : (
         <header className={estilos["encabezado"]}>
           {enResultado ? null : (
-            <BotonIcono
+            <VolverConPalabra
               etiqueta={textos.volverALaCuenta}
-              icono="atras"
               deshabilitado={congelado}
               alTocar={alVolver}
             />

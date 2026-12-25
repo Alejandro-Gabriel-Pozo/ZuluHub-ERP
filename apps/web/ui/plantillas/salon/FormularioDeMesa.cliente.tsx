@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
@@ -48,13 +49,7 @@ export function FormularioDeMesa({ formulario, accion }: PropsDeFormularioDeMesa
   const completo = [numero, forma, tamano, columna, fila, sillas].every((v) => v.trim() !== "");
   return (
     <div className={estilos["raiz"]}>
-      <a
-        className={estilos["volver"]}
-        href={formulario.volver.href}
-        aria-label={formulario.volver.etiqueta}
-      >
-        <span aria-hidden="true">‹</span>
-      </a>
+      <VolverConPalabra href={formulario.volver.href} etiqueta={formulario.volver.etiqueta} />
       <form action={enviar} onReset={sinReiniciar}>
         <ProveedorDeEnvioDeFormulario value={enviando}>
           <Pila separacion={3}>

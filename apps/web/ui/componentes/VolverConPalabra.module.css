@@ -1,6 +1,8 @@
 /* La flecha y la palabra, en un solo enlace: sin recuadro ni subrayado (el único botón con borde del encabezado sigue siendo el del menú), con el alto del mínimo táctil. */
 .volver {
   display: inline-flex;
+  /* En una columna no se estira: mide lo que dice. */
+  width: fit-content;
   flex-shrink: 0;
   align-items: center;
   gap: var(--espacio-1);
@@ -13,10 +15,21 @@
   font-weight: var(--tipo-peso-fuerte);
   text-decoration: none;
   white-space: nowrap;
+  /* Cuando es un botón: sin recuadro ni letra propia. */
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .volver:hover {
   background: var(--color-superficie);
+}
+
+.volver:disabled {
+  background: transparent;
+  color: var(--color-sobre-deshabilitado);
+  cursor: not-allowed;
 }
 
 /* El contorno del foco va hacia adentro: hacia afuera pisaría lo que tiene al lado. */

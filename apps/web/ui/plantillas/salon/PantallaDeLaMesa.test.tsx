@@ -743,7 +743,7 @@ describe("PantallaDeLaMesa", () => {
       page
         .getByRole("button")
         .elements()
-        .map((b) => b.getAttribute("aria-label")),
+        .map((b) => b.textContent),
     ).toEqual(["Volver"]);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
