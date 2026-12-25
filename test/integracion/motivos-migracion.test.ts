@@ -129,7 +129,7 @@ describe.skipIf(base === null)("motivos por empresa: las reglas en la base", () 
       const y = idDe(await a.alta("Dos"));
       const rs = await Promise.all([rechazo(a.activar(x, false)), rechazo(a.activar(y, false))]);
       expect(rs.filter((r) => r === "ACEPTADO")).toHaveLength(1);
-      const { rows } = await dueno.query(
+      const { rows } = await dueno.query<{ n: number }>(
         "select count(*)::int as n from motivo where empresa_id = $1 and tipo = 'CORRECCION_DE_CARGA' and activo",
         [a.id],
       );
