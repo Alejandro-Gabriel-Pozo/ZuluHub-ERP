@@ -107,6 +107,9 @@ const TABLAS_DE_NEGOCIO = [
   "envio_de_pedido", // 0196
   "respuesta_de_pedido", // 0206
   "cierre_de_pedido", // 0207
+  "correo_sin_pedido", // 0280
+  "adjunto_de_respuesta", // 0280
+  "revision_de_adjuntos", // 0280
   "devolucion_cubierta_por_nota", // 0221
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
@@ -785,6 +788,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "envio_de_pedido:SELECT", // 0196
           "respuesta_de_pedido:SELECT", // 0206
           "cierre_de_pedido:SELECT", // 0207
+          "correo_sin_pedido:SELECT", // 0280
+          "adjunto_de_respuesta:SELECT", // 0280
+          "revision_de_adjuntos:SELECT", // 0280
           "devolucion_cubierta_por_nota:SELECT", // 0221
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
@@ -2168,6 +2174,35 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ].map((c) => `respuesta_de_pedido.${c}`),
         // 0207: el cierre de un pedido de pago (solo inserción)
         ...["cerrado_por", "empresa_id", "id", "pedido_id"].map((c) => `cierre_de_pedido.${c}`),
+        // 0280: el correo sin pedido, los adjuntos recibidos y su marca de revisión (solo inserción)
+        ...[
+          "asunto",
+          "autenticidad",
+          "cuerpo",
+          "empresa_id",
+          "id",
+          "mensaje_externo",
+          "recibida_en",
+          "remitente",
+        ].map((c) => `correo_sin_pedido.${c}`),
+        ...[
+          "clave_del_objeto",
+          "correo_id",
+          "empresa_id",
+          "huella_sha256",
+          "id",
+          "id_externo",
+          "incrustado",
+          "motivo_de_rechazo",
+          "nombre",
+          "respuesta_id",
+          "resultado",
+          "tamano_en_bytes",
+          "tipo_de_contenido",
+        ].map((c) => `adjunto_de_respuesta.${c}`),
+        ...["cantidad", "correo_id", "empresa_id", "respuesta_id"].map(
+          (c) => `revision_de_adjuntos.${c}`,
+        ),
         // 0221: la marca de «Nota de crédito pendiente» y el vínculo devolución-nota (solo inserción)
         "devolucion_a_proveedor.nota_pendiente",
         ...["devolucion_id", "empresa_id", "nota_id", "registrado_por"].map(
