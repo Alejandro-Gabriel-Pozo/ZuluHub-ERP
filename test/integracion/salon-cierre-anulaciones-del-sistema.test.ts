@@ -171,7 +171,7 @@ describe.skipIf(base === null)("cierre: lo que anula el sistema no es una anulac
     expect(await anulaciones()).toBe(0);
   });
 
-  it("las anulaciones de una persona siguen contando (también quitar un plato sin enviar, hasta que el dueño decida)", async () => {
+  it("las anulaciones de una persona siguen contando (por ahora también quitar un plato sin enviar)", async () => {
     await nuevoEscenario();
     const comandas = crearCasosDeUsoDeComandas({
       transacciones: m.entorno as unknown as Parameters<

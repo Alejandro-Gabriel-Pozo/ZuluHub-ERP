@@ -32,7 +32,7 @@ export type MotivoDelSistema = (typeof MOTIVO_DEL_SISTEMA)[keyof typeof MOTIVO_D
 
 /**
  * Lo que el sistema anula y NO es una anulación para el cierre del día: liberar una mesa sin consumo y las cuentas que quedan vacías al cobrar lo unido o lo dividido. (Los traslados ya se excluyen por
- * sus líneas copiadas.) `SIN_ENVIAR` (quitar un plato antes de mandarlo a cocina) se sigue contando hasta que el dueño decida: para dejar de contarlo se agrega acá.
+ * sus líneas copiadas.) `SIN_ENVIAR` (quitar un plato antes de mandarlo a cocina) se sigue contando hasta que se puedan reconocer sus dos excepciones (cuenta ya mostrada, producto sin comanda).
  */
 export const MOTIVOS_QUE_NO_SON_ANULACION: readonly MotivoDelSistema[] = [
   MOTIVO_DEL_SISTEMA.MESA_LIBERADA,
