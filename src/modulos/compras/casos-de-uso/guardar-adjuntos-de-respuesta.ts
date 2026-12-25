@@ -12,13 +12,14 @@ import {
   nombreDelAdjuntoRecibido,
   tipoDelContenido,
   type MotivoDeRechazoDelAdjunto,
+  type OrigenDeAdjunto,
 } from "../dominio/adjunto-recibido";
 import { esUuid } from "../dominio/identificadores";
 import type { AdjuntoRecibidoNuevo } from "../persistencia/repositorio-de-adjuntos-de-respuesta";
 import type { TxDeCompras } from "./contrato";
 
 /**
- * GUARDAR LOS ADJUNTOS DE UNA RESPUESTA POR CORREO (0280; dueño, 25/12/2026: «que no se pierdan»). Trabajo de la cola con datos `{ respuestaId }`, lo encola la ingesta en la misma transacción que guarda la respuesta, y el repaso del cron para las que quedaron
+ * GUARDAR LOS ADJUNTOS DE UNA RESPUESTA POR CORREO (0280; dueño, 25/12/2026: «que no se pierdan»). Trabajo de la cola con datos `{ origen, id }` (una respuesta o un correo sin pedido), lo encola la ingesta en la misma transacción que guarda la respuesta, y el repaso del cron para las que quedaron
  * sin revisar (el proveedor los conserva unos 30 días). Corre con el contexto de sistema de la empresa:
  *  1. Si la respuesta no existe o ya está revisada, termina. 2. Fuera de toda transacción pide la lista y, de cada adjunto que falte: lo baja con tope, mira su CONTENIDO, lo guarda en el almacén y recién entonces anota la fila (con auditoría, en la misma
  * transacción). Lo que no sirve se anota como RECHAZADO con su motivo: nada desaparece en silencio. 3. Marca la respuesta como revisada.
@@ -27,12 +28,12 @@ import type { TxDeCompras } from "./contrato";
  */
 export const TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA = "guardar_adjuntos_de_respuesta";
 /** Un trabajo por respuesta y por día: si un día falló del todo, el repaso del día siguiente lo vuelve a intentar. */
-export const claveDelGuardadoDeAdjuntos = (respuestaId: string, ahora: Date): string =>
-  `compras.adjuntos_de_respuesta:${respuestaId}:${ahora.toISOString().slice(0, 10)}`;
+export const claveDelGuardadoDeAdjuntos = (origenId: string, ahora: Date): string =>
+  `compras.adjuntos_de_respuesta:${origenId}:${ahora.toISOString().slice(0, 10)}`;
 
 export type TxDeAdjuntosDeRespuesta = Pick<
   TxDeCompras,
-  "respuestasDePedido" | "adjuntosDeRespuesta" | "auditoria"
+  "respuestasDePedido" | "correosSinPedido" | "adjuntosDeRespuesta" | "auditoria"
 >;
 export type DependenciasDeGuardarAdjuntos = Readonly<{
   transacciones: Transacciones<TxDeAdjuntosDeRespuesta>;
@@ -50,10 +51,17 @@ export function crearManejadorDeGuardarAdjuntos(
   d: DependenciasDeGuardarAdjuntos,
 ): ManejadorDeTrabajo {
   return async (trabajo, ahora) => {
-    const respuestaId = trabajo.datos["respuestaId"];
-    if (typeof respuestaId !== "string" || !esUuid(respuestaId) || trabajo.empresaId === null) {
+    const { origen: tipoDeOrigen, id } = trabajo.datos;
+    if (
+      (tipoDeOrigen !== "RESPUESTA" && tipoDeOrigen !== "SIN_PEDIDO") ||
+      typeof id !== "string" ||
+      !esUuid(id) ||
+      trabajo.empresaId === null
+    ) {
       return { tipo: "ERROR", error: "los datos del trabajo no sirven", definitivo: true };
     }
+    const origen: OrigenDeAdjunto = { tipo: tipoDeOrigen, id };
+    const entidad = tipoDeOrigen === "RESPUESTA" ? "respuesta_de_pedido" : "correo_sin_pedido";
     const empresaId: EmpresaId = trabajo.empresaId;
     const contexto: ContextoOperativo = {
       tipo: "OPERATIVO",
@@ -64,11 +72,12 @@ export function crearManejadorDeGuardarAdjuntos(
     };
 
     const leido = await d.transacciones.ejecutar({ contexto }, async (tx) => {
-      const mensaje = await tx.respuestasDePedido.mensajeExternoDe(empresaId, respuestaId);
-      if (mensaje === null || (await tx.adjuntosDeRespuesta.estaRevisada(empresaId, respuestaId))) {
+      const de = origen.tipo === "RESPUESTA" ? tx.respuestasDePedido : tx.correosSinPedido;
+      const mensaje = await de.mensajeExternoDe(empresaId, origen.id);
+      if (mensaje === null || (await tx.adjuntosDeRespuesta.estaRevisada(empresaId, origen))) {
         return { ok: true as const, valor: null };
       }
-      const hechos = await tx.adjuntosDeRespuesta.idsExternosDe(empresaId, respuestaId);
+      const hechos = await tx.adjuntosDeRespuesta.idsExternosDe(empresaId, origen);
       return { ok: true as const, valor: { mensaje, hechos: new Set(hechos) } };
     });
     if (!leido.ok) return reintentar("la base no estaba disponible");
@@ -84,7 +93,7 @@ export function crearManejadorDeGuardarAdjuntos(
 
     for (const [posicion, adjunto] of anunciados.entries()) {
       if (hechos.has(adjunto.idExterno)) continue;
-      const fila = await resolver(d, empresaId, respuestaId, adjunto, posicion);
+      const fila = await resolver(d, empresaId, origen, adjunto, posicion);
       if (fila === null) return reintentar("no se pudo bajar o guardar un adjunto");
       const anotado = await d.transacciones.ejecutar({ contexto }, async (tx) => {
         const hecho = await tx.adjuntosDeRespuesta.insertar(empresaId, fila);
@@ -96,8 +105,8 @@ export function crearManejadorDeGuardarAdjuntos(
               fila.resultado === "GUARDADO"
                 ? "ADJUNTO_DE_RESPUESTA_GUARDADO"
                 : "ADJUNTO_DE_RESPUESTA_RECHAZADO",
-            entidad: "respuesta_de_pedido",
-            entidadId: respuestaId,
+            entidad,
+            entidadId: origen.id,
             despues:
               fila.resultado === "GUARDADO"
                 ? { adjunto: fila.idExterno, tipo: fila.tipo, huella: fila.huella }
@@ -112,7 +121,7 @@ export function crearManejadorDeGuardarAdjuntos(
     const marcada = await d.transacciones.ejecutar({ contexto }, async (tx) => {
       await tx.adjuntosDeRespuesta.marcarRevisada(
         empresaId,
-        respuestaId,
+        origen,
         Math.min(anunciados.length, 100),
       );
       if (!lista.ok) {
@@ -120,8 +129,8 @@ export function crearManejadorDeGuardarAdjuntos(
           empresaId,
           actorPersonaId: null,
           accion: "ADJUNTOS_DE_RESPUESTA_YA_NO_DISPONIBLES",
-          entidad: "respuesta_de_pedido",
-          entidadId: respuestaId,
+          entidad,
+          entidadId: origen.id,
           despues: { mensaje },
         });
       }
@@ -135,11 +144,11 @@ export function crearManejadorDeGuardarAdjuntos(
 async function resolver(
   d: DependenciasDeGuardarAdjuntos,
   empresa: EmpresaId,
-  respuestaId: string,
+  origen: OrigenDeAdjunto,
   adjunto: AdjuntoAnunciado,
   posicion: number,
 ): Promise<AdjuntoRecibidoNuevo | null> {
-  const comun = { respuestaId, idExterno: adjunto.idExterno, incrustado: adjunto.incrustado };
+  const comun = { origen, idExterno: adjunto.idExterno, incrustado: adjunto.incrustado };
   const rechazado = (motivo: MotivoDeRechazoDelAdjunto): AdjuntoRecibidoNuevo => ({
     ...comun,
     nombre: nombreDelAdjuntoRecibido(adjunto.nombre, null),
@@ -154,7 +163,7 @@ async function resolver(
   const tipo = tipoDelContenido(bajado.valor);
   if (!tipo.ok) return rechazado(tipo.error);
   const huella = createHash("sha256").update(bajado.valor).digest("hex");
-  const clave = claveDelAdjuntoRecibido(empresa, respuestaId, huella);
+  const clave = claveDelAdjuntoRecibido(empresa, origen.id, huella);
   const guardado = await d.almacen.guardar({
     clave,
     bytes: bajado.valor,

@@ -127,7 +127,7 @@ export function crearRepositorioDeRespuestas(db: Kysely<ComprasDb>): Repositorio
           not(
             exists(
               selectFrom("revision_de_adjuntos as v")
-                .select("v.respuesta_id")
+                .select("v.cantidad")
                 .where("v.empresa_id", "=", empresa)
                 .whereRef("v.respuesta_id", "=", "r.id"),
             ),

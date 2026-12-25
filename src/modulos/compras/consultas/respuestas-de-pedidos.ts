@@ -16,7 +16,8 @@ import { type Lector } from "./comun";
  */
 export type RespuestaDeLista = Readonly<{
   respuestaId: string;
-  pedidoId: string;
+  /** `null`: llegó sin dirección de pedido. */
+  pedidoId: string | null;
   numeroDelPedido: number | null;
   /** `ASIGNADA`: la mandó el destinatario del pedido; `SIN_ASIGNAR`: otra dirección (dudosa). */
   estado: EstadoDeRespuesta;
@@ -88,19 +89,34 @@ export function armarConsultasDeRespuestasDePedidos(
             desde,
             MAXIMO_DE_RESPUESTAS_EN_LA_LISTA,
           );
-          const filtradas =
+          // Lo que llegó sin pedido solo se muestra en la lista general, junto con las respuestas, de lo más nuevo a lo más viejo.
+          const sueltos =
+            entrada.pedidoId === undefined
+              ? await tx.correosSinPedido.recibidosDesde(
+                  contexto.empresaId,
+                  desde,
+                  MAXIMO_DE_RESPUESTAS_EN_LA_LISTA,
+                )
+              : [];
+          const deLosPedidos =
             entrada.pedidoId === undefined
               ? recibidas
               : recibidas.filter((r) => r.pedidoId === entrada.pedidoId);
+          const filtradas = [
+            ...deLosPedidos,
+            ...sueltos.map((x) => ({ ...x, pedidoId: null, estado: "SIN_ASIGNAR" as const })),
+          ]
+            .sort((a, b) => b.recibidaEn.getTime() - a.recibidaEn.getTime())
+            .slice(0, MAXIMO_DE_RESPUESTAS_EN_LA_LISTA);
           const numeros = new Map<string, number | null>();
-          for (const id of new Set(filtradas.map((r) => r.pedidoId))) {
+          for (const id of new Set(filtradas.flatMap((r) => (r.pedidoId ? [r.pedidoId] : [])))) {
             numeros.set(id, (await tx.pedidosDePago.porId(contexto.empresaId, id))?.numero ?? null);
           }
           const puedePagar = await exigirAcciones(d.reglas, ACCION_DE_PAGOS, () =>
             tx.autorizacion.delActor(contexto),
           );
           const adjuntos = puedePagar.ok
-            ? await tx.adjuntosDeRespuesta.deLasRespuestas(
+            ? await tx.adjuntosDeRespuesta.deLosOrigenes(
                 contexto.empresaId,
                 filtradas.map((r) => r.id),
               )
@@ -109,7 +125,7 @@ export function armarConsultasDeRespuestasDePedidos(
             filtradas.map((r) => ({
               respuestaId: r.id,
               pedidoId: r.pedidoId,
-              numeroDelPedido: numeros.get(r.pedidoId) ?? null,
+              numeroDelPedido: r.pedidoId === null ? null : (numeros.get(r.pedidoId) ?? null),
               estado: r.estado,
               remitente: r.remitente,
               autenticidad: r.autenticidad,
@@ -117,7 +133,7 @@ export function armarConsultasDeRespuestasDePedidos(
               cuerpo: r.cuerpo,
               recibidaEn: r.recibidaEn.toISOString(),
               adjuntos: adjuntos
-                .filter((a) => a.respuestaId === r.id)
+                .filter((a) => a.origenId === r.id)
                 .map((a) => ({ adjuntoId: a.id, nombre: a.nombre, motivo: a.motivo })),
             })),
           );

@@ -16,15 +16,16 @@ BEGIN
   IF to_regclass('public.adjunto_de_respuesta') IS NULL THEN
     RAISE EXCEPTION '0280 no está aplicada (falta adjunto_de_respuesta)' USING ERRCODE = '55000';
   END IF;
-  SELECT count(*) INTO v_filas FROM public.adjunto_de_respuesta;
+  SELECT (SELECT count(*) FROM public.adjunto_de_respuesta) + (SELECT count(*) FROM public.correo_sin_pedido) INTO v_filas;
   IF v_filas > 0 THEN
-    RAISE EXCEPTION 'hay adjuntos recibidos (% filas): no se revierte sin decisión del dueño', v_filas USING ERRCODE = '55000';
+    RAISE EXCEPTION 'hay correos o adjuntos recibidos (% filas): no se revierte sin decisión del dueño', v_filas USING ERRCODE = '55000';
   END IF;
 END
 $$;
 
 DROP TABLE public.revision_de_adjuntos;
 DROP TABLE public.adjunto_de_respuesta;
+DROP TABLE public.correo_sin_pedido;
 
 DO $$
 BEGIN

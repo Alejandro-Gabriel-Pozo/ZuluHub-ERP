@@ -121,6 +121,9 @@ export function nombreDelAdjuntoRecibido(nombre: string | null, tipo: TipoRecibi
   return nombreNormalizado(nombre ?? "", extension === null ? "Archivo" : `Archivo.${extension}`);
 }
 
+/** De dónde vino: la respuesta a un pedido, o un correo que llegó sin pedido. */
+export type OrigenDeAdjunto = Readonly<{ tipo: "RESPUESTA" | "SIN_PEDIDO"; id: string }>;
+
 /** La clave del objeto: empresa, respuesta y contenido (la base lo exige). Bajar dos veces lo mismo cae en el mismo objeto. */
 export const claveDelAdjuntoRecibido = (
   empresa: string,

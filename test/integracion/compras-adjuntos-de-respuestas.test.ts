@@ -3,6 +3,7 @@ import {
   crearIngestaDeRespuestaDePedido,
   crearManejadorDeGuardarAdjuntos,
 } from "../../src/modulos/compras/publico";
+import { crearRecepcionDeCorreoDeRespuesta } from "../../src/composicion/respuestas-de-pedidos";
 import { contextoDeSistema } from "../../src/modulos/fiscal/publico";
 import type { AdjuntoAnunciado } from "../../src/puertos/correo-recibido";
 import { empresaId as comoEmpresa } from "../../src/primitivas/identificadores/marca";
@@ -93,7 +94,7 @@ describe.skipIf(base === null)("compras: adjuntos de las respuestas por correo",
   const trabajo = (m: MundoDePagos, respuestaId: string) =>
     ({
       empresaId: comoEmpresa(m.e.empresa),
-      datos: { respuestaId },
+      datos: { origen: "RESPUESTA", id: respuestaId },
       intentos: 1,
     }) as unknown as Parameters<ReturnType<typeof manejador>>[0];
   const filas = (m: MundoDePagos) =>
@@ -163,5 +164,62 @@ describe.skipIf(base === null)("compras: adjuntos de las respuestas por correo",
     );
     expect(ajeno.tipo).toBe("HECHO");
     expect(await filas(otra)).toHaveLength(0);
+  });
+
+  it("lo que llega sin dirección de pedido: con empresa declarada se guarda en ELLA (una sola vez) con sus adjuntos; sin declararla o a otro dominio se descarta", async () => {
+    const m = await armarMundo(c);
+    const otra = await armarMundo(c);
+    const descartes: string[] = [];
+    const recibir = (empresaDeRecepcion: string | null) =>
+      crearRecepcionDeCorreoDeRespuesta({
+        publica: () => ({ leer: () => Promise.resolve(ok(null)) }) as never,
+        ingesta: { transacciones: c.entorno },
+        dominioDeRespuestas: "respuestas.hotel.test",
+        empresaDeRecepcion,
+        ahora: () => AHORA,
+        alDescartar: (motivo) => descartes.push(motivo),
+      });
+    const correo = {
+      emailId: `email_${nuevoId()}`,
+      para: ["pagos@respuestas.hotel.test"],
+      de: "Alguien <alguien@banco.test>",
+      asunto: "Comprobante",
+      cuerpo: "Adjunto",
+      recibidaEn: AHORA,
+    };
+    const cuantos = (empresa: string) =>
+      c.contar("select count(*)::text as n from correo_sin_pedido where empresa_id = $1", [
+        empresa,
+      ]);
+    await recibir(null)(correo);
+    await recibir(m.e.empresa)({ ...correo, para: ["pagos@otro.test"] });
+    expect(descartes).toEqual(["SIN_DIRECCION_DE_RESPUESTA", "SIN_DIRECCION_DE_RESPUESTA"]);
+    expect(await cuantos(m.e.empresa)).toBe(0);
+    await Promise.all([recibir(m.e.empresa)(correo), recibir(m.e.empresa)(correo)]);
+    expect(await cuantos(m.e.empresa)).toBe(1);
+    expect(await cuantos(otra.e.empresa)).toBe(0);
+    const [fila] = await c.filas<{ id: string }>(
+      "select id from correo_sin_pedido where empresa_id = $1",
+      [m.e.empresa],
+    );
+    const hecho = await manejador([anunciado("a1", "transferencia.pdf")], { a1: PDF })(
+      {
+        empresaId: comoEmpresa(m.e.empresa),
+        datos: { origen: "SIN_PEDIDO", id: fila?.id },
+        intentos: 1,
+      } as never,
+      AHORA,
+    );
+    expect(hecho.tipo).toBe("HECHO");
+    const quien = { ...m.e.gerente, ahora: AHORA };
+    expect(await c.consultas.listarRespuestasDePedidos(quien, {})).toMatchObject({
+      ok: true,
+      valor: [
+        { pedidoId: null, estado: "SIN_ASIGNAR", adjuntos: [{ nombre: "transferencia.pdf" }] },
+      ],
+    });
+    expect(
+      await c.consultas.listarRespuestasDePedidos({ ...otra.e.gerente, ahora: AHORA }, {}),
+    ).toMatchObject({ ok: true, valor: [] });
   });
 });

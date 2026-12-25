@@ -67,16 +67,28 @@ export async function encolarAdjuntosPendientes(
         .transaccionesDeApp()
         .ejecutar({ contexto: contextoDeSistema(empresa as EmpresaId, ahora) }, async (tx) => {
           let hechas = 0;
-          for (const respuestaId of await tx.respuestasDePedido.sinRevisar(
-            empresa as EmpresaId,
-            desde,
-            RESPUESTAS_POR_EMPRESA_Y_PASADA,
-          )) {
+          const pendientes = [
+            ...(
+              await tx.respuestasDePedido.sinRevisar(
+                empresa as EmpresaId,
+                desde,
+                RESPUESTAS_POR_EMPRESA_Y_PASADA,
+              )
+            ).map((id) => ({ origen: "RESPUESTA", id })),
+            ...(
+              await tx.correosSinPedido.sinRevisar(
+                empresa as EmpresaId,
+                desde,
+                RESPUESTAS_POR_EMPRESA_Y_PASADA,
+              )
+            ).map((id) => ({ origen: "SIN_PEDIDO", id })),
+          ];
+          for (const datos of pendientes) {
             const encolado = await tx.trabajos.encolar({
               empresaId: empresa as EmpresaId,
               tipo: TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
-              datos: { respuestaId },
-              claveDeIdempotencia: claveDelGuardadoDeAdjuntos(respuestaId, ahora),
+              datos,
+              claveDeIdempotencia: claveDelGuardadoDeAdjuntos(datos.id, ahora),
             });
             if (encolado === "ENCOLADO") hechas += 1;
           }

@@ -45,7 +45,7 @@ export type ErrorDeLaIngesta =
 
 export type TxDeLaIngesta = Pick<
   TxDeCompras,
-  "pedidosDePago" | "respuestasDePedido" | "auditoria"
+  "pedidosDePago" | "respuestasDePedido" | "correosSinPedido" | "auditoria"
 > &
   /** La cola viene en la transacción, como en el resto; sin ella, el repaso del cron encarga los adjuntos después. */
   Readonly<{ trabajos?: Trabajos | undefined }>;
@@ -89,7 +89,7 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
         await tx.trabajos?.encolar({
           empresaId,
           tipo: TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
-          datos: { respuestaId: hecho.id },
+          datos: { origen: "RESPUESTA", id: hecho.id },
           claveDeIdempotencia: claveDelGuardadoDeAdjuntos(hecho.id, contexto.ahora),
         });
         await tx.auditoria.registrar({

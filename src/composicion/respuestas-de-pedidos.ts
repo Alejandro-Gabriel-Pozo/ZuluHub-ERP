@@ -1,5 +1,6 @@
 import { contextoDeSistema } from "../modulos/fiscal/publico";
 import {
+  crearIngestaDeCorreoSinPedido,
   crearIngestaDeRespuestaDePedido,
   tokenDeLaDireccionDeRespuesta,
   type DependenciasDeLaIngesta,
@@ -35,6 +36,8 @@ export type DependenciasDeLaRecepcion = Readonly<{
   ingesta: DependenciasDeLaIngesta;
   /** El dominio donde se reciben las respuestas (el mismo con que se armó el `Reply-To`). */
   dominioDeRespuestas: string;
+  /** Solo en un despliegue de UNA empresa: la que se queda con lo que llega al dominio sin dirección de pedido. `null` o ausente: se descarta. */
+  empresaDeRecepcion?: string | null;
   ahora: () => Date;
   /** Cuenta un descarte: SOLO el motivo. */
   alDescartar: (motivo: MotivoDeDescarte) => void;
@@ -46,16 +49,42 @@ export function crearRecepcionDeCorreoDeRespuesta(d: DependenciasDeLaRecepcion) 
     d.alDescartar(motivo);
     return ok({ tipo: "DESCARTADA", motivo });
   };
+  const guardarSinPedido = crearIngestaDeCorreoSinPedido(d.ingesta);
+  /** Sin pedido al que asignarlo: si el despliegue es de una empresa y el correo vino a SU dominio, se guarda; si no, se descarta con el motivo. */
+  const sinPedido = async (
+    correo: CorreoRecibido,
+    motivo: MotivoDeDescarte,
+  ): Promise<Resultado<ResultadoDeLaRecepcion, ErrorDeLaRecepcion>> => {
+    const empresa = d.empresaDeRecepcion ?? null;
+    const alDominio = `@${d.dominioDeRespuestas.toLowerCase()}`;
+    if (empresa === null || !correo.para.some((x) => x.trim().toLowerCase().endsWith(alDominio))) {
+      return descartar(motivo);
+    }
+    const hecho = await guardarSinPedido(contextoDeSistema(empresaId(empresa), d.ahora()), {
+      emailId: correo.emailId,
+      de: correo.de,
+      asunto: correo.asunto,
+      cuerpo: correo.cuerpo,
+      ...(correo.autenticidad === undefined ? {} : { autenticidad: correo.autenticidad }),
+      recibidaEn: correo.recibidaEn,
+    });
+    if (!hecho.ok) {
+      return hecho.error === "BASE_NO_DISPONIBLE"
+        ? err("BASE_NO_DISPONIBLE")
+        : descartar("CORREO_ILEGIBLE");
+    }
+    return ok({ tipo: "RECIBIDA", estado: "SIN_ASIGNAR", yaExistia: hecho.valor.yaExistia });
+  };
   return async function recibirCorreoDeRespuesta(
     correo: CorreoRecibido,
   ): Promise<Resultado<ResultadoDeLaRecepcion, ErrorDeLaRecepcion>> {
     const token = correo.para
       .map((direccion) => tokenDeLaDireccionDeRespuesta(direccion, d.dominioDeRespuestas))
       .find((t): t is string => t !== null);
-    if (token === undefined) return descartar("SIN_DIRECCION_DE_RESPUESTA");
+    if (token === undefined) return sinPedido(correo, "SIN_DIRECCION_DE_RESPUESTA");
     const buscado = await d.publica().leer((tx) => tx.pedidosDePago.porToken(token));
     if (!buscado.ok) return err("BASE_NO_DISPONIBLE");
-    if (buscado.valor === null) return descartar("TOKEN_DESCONOCIDO");
+    if (buscado.valor === null) return sinPedido(correo, "TOKEN_DESCONOCIDO");
     const hecho = await ingerir(contextoDeSistema(empresaId(buscado.valor.empresaId), d.ahora()), {
       pedidoId: buscado.valor.pedidoId,
       emailId: correo.emailId,

@@ -18,6 +18,7 @@ export {
   autenticidadDeLaRespuesta,
   type AutenticidadDeRespuesta,
 } from "./dominio/autenticidad-de-respuesta";
+export { crearIngestaDeCorreoSinPedido } from "./casos-de-uso/ingerir-correo-sin-pedido";
 export {
   claveDelGuardadoDeAdjuntos,
   crearManejadorDeGuardarAdjuntos,

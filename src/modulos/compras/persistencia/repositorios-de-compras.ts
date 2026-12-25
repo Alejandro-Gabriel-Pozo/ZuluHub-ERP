@@ -40,6 +40,10 @@ import {
   type RepositorioDeAdjuntosDeRespuesta,
 } from "./repositorio-de-adjuntos-de-respuesta";
 import {
+  crearRepositorioDeCorreosSinPedido,
+  type RepositorioDeCorreosSinPedido,
+} from "./repositorio-de-correos-sin-pedido";
+import {
   crearRepositorioDeReintegros,
   type RepositorioDeReintegros,
 } from "./repositorio-de-reintegros";
@@ -144,6 +148,8 @@ export type RepositoriosDeCompras = Readonly<{
   respuestasDePedido: RepositorioDeRespuestas;
   /** Los adjuntos de esas respuestas (0280): guardados o rechazados, de solo inserción. */
   adjuntosDeRespuesta: RepositorioDeAdjuntosDeRespuesta;
+  /** El correo que llegó sin pedido (0280): de solo inserción, idempotente por el id del correo. */
+  correosSinPedido: RepositorioDeCorreosSinPedido;
   /** El cierre de un pedido de pago (0207): deja de recibir respuestas; de solo inserción. */
   cierresDePedido: RepositorioDeCierres;
   reintegrosDeProveedor: RepositorioDeReintegros;
@@ -191,6 +197,7 @@ export function crearRepositoriosDeCompras(db: {
     rastroDeCompras: crearRepositorioDeRastro(conexion),
     respuestasDePedido: crearRepositorioDeRespuestas(conexion),
     adjuntosDeRespuesta: crearRepositorioDeAdjuntosDeRespuesta(conexion),
+    correosSinPedido: crearRepositorioDeCorreosSinPedido(conexion),
     cierresDePedido: crearRepositorioDeCierres(conexion),
     reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
     retencionesDePago: crearRepositorioDeRetenciones(conexion),
