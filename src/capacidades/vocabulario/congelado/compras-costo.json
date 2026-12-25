@@ -366,9 +366,7 @@
   },
   "compras.cuentas.chequeado_con": {
     "porDefecto": "Confirmado con {contacto}",
-    "marcadores": [
-      "contacto"
-    ],
+    "marcadores": ["contacto"],
     "usos": [
       {
         "como": "FUNCION",
@@ -396,9 +394,7 @@
   },
   "compras.cuentas.ultimo_pago": {
     "porDefecto": "Último pago con este CBU: {fecha}",
-    "marcadores": [
-      "fecha"
-    ],
+    "marcadores": ["fecha"],
     "usos": [
       {
         "como": "FUNCION",
@@ -741,9 +737,7 @@
   },
   "compras.cuentas.problema_anterior": {
     "porDefecto": "Este CBU ya tuvo un problema el {fecha}.",
-    "marcadores": [
-      "fecha"
-    ],
+    "marcadores": ["fecha"],
     "usos": [
       {
         "como": "FUNCION",
@@ -809,9 +803,7 @@
   },
   "compras.pagos.es_el_del_pedido": {
     "porDefecto": "¿Este pago es el del pedido {pedido}?",
-    "marcadores": [
-      "pedido"
-    ],
+    "marcadores": ["pedido"],
     "usos": [
       {
         "como": "FUNCION",
@@ -1364,9 +1356,7 @@
   },
   "compras.error.diferencia_no_se_reparte": {
     "porDefecto": "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
-    "marcadores": [
-      "importe"
-    ],
+    "marcadores": ["importe"],
     "largoMaximo": 200,
     "usos": [
       {
@@ -1381,9 +1371,7 @@
   },
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
     "porDefecto": "La fecha es anterior al {fecha}, desde cuando rigen los datos fiscales cargados. Cambiá la fecha o pedile a un administrador que cargue los datos de ese período.",
-    "marcadores": [
-      "fecha"
-    ],
+    "marcadores": ["fecha"],
     "largoMaximo": 200,
     "usos": [
       {
@@ -1482,9 +1470,7 @@
   },
   "compras.reemplazo.motivo_por_defecto": {
     "porDefecto": "Reemplazada por la factura {numero}",
-    "marcadores": [
-      "numero"
-    ],
+    "marcadores": ["numero"],
     "usos": [
       {
         "como": "FUNCION",
@@ -1517,9 +1503,7 @@
   },
   "compras.factura.costo_no_cambia_al_anular": {
     "porDefecto": "El costo del stock no cambia. Tomaron el costo de esta factura: {productos}",
-    "marcadores": [
-      "productos"
-    ],
+    "marcadores": ["productos"],
     "usos": [
       {
         "como": "FUNCION",

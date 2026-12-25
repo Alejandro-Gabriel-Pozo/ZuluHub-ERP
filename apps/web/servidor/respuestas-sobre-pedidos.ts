@@ -1,3 +1,5 @@
+import "server-only";
+
 /** Un campo `pedido:<id>` con «SI» o «NO» por cada pregunta contestada. Otro valor no viaja: el servidor pide la respuesta. */
 export function respuestasSobrePedidosDe(datos: FormData): Readonly<{
   delPedido?: { pedidoId: string; esElPago: boolean }[];

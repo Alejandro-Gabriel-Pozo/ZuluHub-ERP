@@ -1598,9 +1598,7 @@
   },
   "compras.gasto.suma_de_porcentajes": {
     "porDefecto": "Los porcentajes tienen que sumar 100",
-    "usos": [
-      "DE_FICHA"
-    ],
+    "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-COM-029"
     }
@@ -1687,9 +1685,7 @@
   },
   "compras.gasto.imputacion_cambio": {
     "porDefecto": "La imputación cambió mientras la mirabas; revisá la vigente",
-    "usos": [
-      "DE_FICHA"
-    ],
+    "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-COM-036"
     }
@@ -2882,9 +2878,7 @@
   },
   "compras.libro_iva.aviso_otro_tributo": {
     "porDefecto": "Hay {cantidad} importes en «Otro tributo». Revisalos antes de cerrar el mes.",
-    "marcadores": [
-      "cantidad"
-    ],
+    "marcadores": ["cantidad"],
     "usos": [
       {
         "como": "FUNCION",
@@ -3025,9 +3019,7 @@
   },
   "compras.rubro.ya_existe": {
     "porDefecto": "Ya existe un rubro con ese nombre",
-    "usos": [
-      "DE_FICHA"
-    ],
+    "usos": ["DE_FICHA"],
     "fuente": {
       "decision": "DEC-COM-026"
     }

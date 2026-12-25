@@ -33,9 +33,7 @@
   },
   "error.sin_permiso_con_nombre": {
     "porDefecto": "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «{permiso}».",
-    "marcadores": [
-      "permiso"
-    ],
+    "marcadores": ["permiso"],
     "largoMaximo": 200,
     "usos": [
       {
@@ -75,9 +73,7 @@
   "error.limite_del_plan": {
     "porDefecto": "El plan de la empresa llegó a su límite: {limite}.",
     "largoMaximo": 160,
-    "marcadores": [
-      "limite"
-    ]
+    "marcadores": ["limite"]
   },
   "error.funcion_no_incluida": {
     "porDefecto": "Esta función no está incluida en el plan de la empresa.",
@@ -144,9 +140,7 @@
   },
   "error.referencia": {
     "porDefecto": "Referencia: {referencia}",
-    "marcadores": [
-      "referencia"
-    ]
+    "marcadores": ["referencia"]
   },
   "catalogo.ficha.guardada": {
     "porDefecto": "Guardado",
