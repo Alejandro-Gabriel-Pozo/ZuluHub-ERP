@@ -5,7 +5,14 @@ import { VolverConPalabra } from "../componentes/VolverConPalabra";
 import { destinoDeVolver } from "./volver";
 
 /** Las áreas donde la flecha ya está puesta; crece con cada tanda hasta cubrir toda la tabla. */
-const AREAS_CON_VOLVER: readonly string[] = ["caja", "catalogo"];
+const AREAS_CON_VOLVER: readonly string[] = [
+  "caja",
+  "catalogo",
+  "compras",
+  "configuracion-fiscal",
+  "cuenta",
+  "facturacion",
+];
 
 /**
  * «‹ Volver» junto al título (DEC-PAN-132; la palabra visible, DEC-PAN-142): un enlace al padre de la pantalla, según la tabla de `volver.ts`. Siempre a un destino fijo (no el historial): no conserva filtros ni página de la lista.

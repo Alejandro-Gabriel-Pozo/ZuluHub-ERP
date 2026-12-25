@@ -15,6 +15,10 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/caja/cuenta-corriente/[parteId]/cobrar": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/condiciones": "/caja/cuenta-corriente/[parteId]",
+  "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]":
+    "/caja/cuenta-corriente/[parteId]",
+  "/caja/cuenta-corriente/[parteId]/compensar": "/caja/cuenta-corriente/[parteId]",
+  "/caja/cuenta-corriente/[parteId]/saldo-a-favor": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/habilitar": "/caja/cuenta-corriente",
   "/caja/cuentas-de-cobro": "/cuenta",
   "/caja/cuentas-de-cobro/[id]": "/caja/cuentas-de-cobro",
@@ -64,7 +68,6 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/compras/[id]/corregir/[linea]": "/compras/[id]",
   "/compras/[id]/pago": "/compras/[id]",
   "/compras/devoluciones/nueva": "/compras/devoluciones",
-  "/compras/diferencias/[id]": "/compras/diferencias",
   "/compras/facturas/[id]/conciliar": "/compras/facturas/[id]",
   "/compras/facturas/[id]/notas": "/compras/facturas/[id]",
   "/compras/facturas/[id]/notas/nueva": "/compras/facturas/[id]/notas",
@@ -90,8 +93,6 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/cuenta/usuarios/invitar": "/cuenta/usuarios",
   "/facturacion/comprobantes/[id]": "/facturacion/comprobantes",
   "/facturacion/comprobantes/[id]/imprimir": "/facturacion/comprobantes/[id]",
-  "/facturacion/comprobantes/emitir": "/facturacion/comprobantes",
-  "/facturacion/comprobantes/emitir/venta/[ticketId]": "/ventas/tickets-del-dia/[ticketId]",
   "/facturacion/comprobantes/pendientes": "/facturacion/comprobantes",
   // El cliente viaja en la consulta (`?cliente=`), no en la ruta.
   "/facturacion/comprobantes/por-cliente": "/clientes/[cliente]",
@@ -125,9 +126,10 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
 
 /** Pantallas que ya traen su propia forma de volver: la pieza común no agrega otra. */
 export const YA_VUELVEN: readonly string[] = [
-  "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]",
-  "/caja/cuenta-corriente/[parteId]/compensar",
-  "/caja/cuenta-corriente/[parteId]/saldo-a-favor",
+  // Sin la flecha común (dictamen de Diseño, 24/12/2026): Emitir tiene «Volver» entre pasos (la flecha perdería la factura cargada) y la diferencia ya vuelve con su filtro.
+  "/compras/diferencias/[id]",
+  "/facturacion/comprobantes/emitir",
+  "/facturacion/comprobantes/emitir/venta/[ticketId]",
   "/clientes/[id]",
   "/clientes/nuevo",
   "/compras/[id]",
