@@ -182,10 +182,6 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
       "select count(*)::text as n from cobro where empresa_id = $1",
       [mundo.empresa],
     );
-    let soltar = (): void => undefined;
-    const retenida = new Promise<void>((seguir) => {
-      soltar = seguir;
-    });
     // La hoja del otro ticket no llega nunca (un 204 no reemplaza la página): queda a la vista la anterior, como con la red lenta.
     const pedidas: string[] = [];
     await pagina.route("**/cobrar?ticket=*", async (ruta) => {
