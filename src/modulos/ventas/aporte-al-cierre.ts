@@ -41,6 +41,8 @@ function control(
   severidad: Severidad,
   tipoDeReferencia: string,
   filas: readonly FilaDelDetalle[],
+  /** A qué lleva cada uno, si no es a lo mismo que se cuenta (la huella se calcula siempre con `filas`). */
+  enlaces: readonly FilaDelDetalle[] = filas,
 ): ControlDelDia {
   return {
     modulo: "ventas",
@@ -48,7 +50,7 @@ function control(
     severidad,
     cantidad: filas.length,
     huellaDelDetalle: huellaDelDetalle(filas),
-    referencias: referenciasDelDetalle(tipoDeReferencia, filas, MAXIMO_DE_REFERENCIAS),
+    referencias: referenciasDelDetalle(tipoDeReferencia, enlaces, MAXIMO_DE_REFERENCIAS),
   };
 }
 
@@ -113,6 +115,12 @@ async function leerControles(
         numero: null,
         id: a.lineaId ?? a.cuentaId,
         datos: `${a.tipo}:${a.importe}`,
+      })),
+      // Una línea anulada lleva a SU CUENTA (no hay pantalla de una línea), una sola vez por cuenta.
+      [...new Set(anulaciones.map((a) => a.cuentaId))].map((id) => ({
+        numero: null,
+        id,
+        datos: "",
       })),
     ),
     control(
