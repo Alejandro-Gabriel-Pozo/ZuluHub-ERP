@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Tipos de habitación de la EMPRESA (solo nombre), asignables por sucursal; editarlos es permiso delegable y SUPUESTO: no exige alcance TODAS (lo anularía). Baja rechazada si está en uso.",
-  "que_cambia": "0234 y permiso tipos_de_empresa.editar. SUPUESTOS: un tipo de sucursal dado de baja cuenta como uso; no hay reactivar. Revertir el alcance: sumar el chequeo.",
-  "donde": "Plan B' de Tarifas, tramo B1. Según Padre, el dueño dijo «B con catálogo de empresa parece lo más razonable y efectivo que C en si misma»; la opción de alcance la eligió Padre el 23/12/2026, que la lleva al dueño."
+  "decision": "Tipos de habitación de la EMPRESA: permiso delegable sin alcance TODAS, con un límite: no se renombra ni se da de baja uno que use una sucursal fuera del alcance de quien pide.",
+  "que_cambia": "«sí, con un límite. Cambiar el nombre o dar de baja un tipo que usan sucursales fuera del alcance de esa persona no se permite, porque les cambia el dato a otros. Crear y asignar en las propias, sí.»",
+  "donde": "Dueño 25/12/2026, hoja 12, punto 1 (vía Padre). 0234 y permiso tipos_de_empresa.editar; un tipo de sucursal dado de baja cuenta como uso; no hay reactivar."
 }
