@@ -17,7 +17,7 @@ export type EntradaDeInformeDeAnulaciones = Readonly<{
 }>;
 
 /** Lo que la persona puede corregir desde los filtros (DEC-PAN-122). */
-export type ErrorDeFiltrosDelInforme =
+export type ErrorDeFiltro =
   | "FECHA_DESDE_INVALIDA"
   | "FECHA_HASTA_INVALIDA"
   | "PERIODO_INVERTIDO"
@@ -75,7 +75,7 @@ type ErrorDelInforme = Extract<
 type Respondido = Promise<Resultado<InformeDeAnulaciones, ErrorDelInforme | ErrorDePersistencia>>;
 
 /** El informe como lo llama la aplicación: en su transacción de solo lectura. */
-export function consultaDeInformeDeAnulaciones(dependencias: DependenciasDeConsultasDeVentas) {
+export function consultaDeInforme(dependencias: DependenciasDeConsultasDeVentas) {
   return (contexto: ContextoOperativo, entrada: EntradaDeInformeDeAnulaciones): Respondido =>
     dependencias.transacciones.ejecutar(
       // Serializable (de solo lectura) y no «read committed»: el detalle y los dos totales son tres consultas y tienen que ver la misma foto.
