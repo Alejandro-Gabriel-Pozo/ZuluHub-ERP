@@ -13,7 +13,7 @@ import {
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 
 /**
- * LA PRECUENTA EN EL PAPEL (dueño, 25/12/2026, plan B; DEC-VEN-143). Función pura que arma el MODELO del papel desde la FOTO guardada al imprimir (nunca desde el catálogo ni desde la cuenta viva). No es un comprobante: no lleva
+ * LA PRECUENTA EN EL PAPEL (dueño, 25/12/2026, plan B; DEC-VEN-150). Función pura que arma el MODELO del papel desde la FOTO guardada al imprimir (nunca desde el catálogo ni desde la cuenta viva). No es un comprobante: no lleva
  * número, y arriba y abajo dice «No válido como factura». El total va destacado (letra grande). Un importe NUNCA se corta: si no entra al lado del nombre, va entero en su propio renglón, a la derecha; el nombre es el que se parte.
  * Previene: un importe partido en dos renglones, que se lee como otro número.
  */

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { columnasDelPapel, PAPELES_EN_MM } from "../../../primitivas/papel/modelo-de-papel";
 import { documentoDePrecuenta, type FotoDePrecuenta } from "./precuenta";
 
-/** DEC-VEN-143: el papel de la precuenta. Total destacado; un nombre largo pasa a otro renglón y un importe nunca se corta, en 58 y en 80 mm. */
+/** DEC-VEN-150: el papel de la precuenta. Total destacado; un nombre largo pasa a otro renglón y un importe nunca se corta, en 58 y en 80 mm. */
 const NOMBRE_LARGO =
   "Milanesa napolitana especial de la casa con guarnición de papas rústicas y ensalada mixta";
 const foto = (cambios: Partial<FotoDePrecuenta> = {}): FotoDePrecuenta => ({

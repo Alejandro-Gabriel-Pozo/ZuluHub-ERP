@@ -114,7 +114,7 @@ async function marcarEnTx(
 }
 
 /**
- * `imprimirCuenta` (dueño, 25/12/2026; DEC-VEN-143): la precuenta. No cobra, no cierra la mesa, no toca stock ni caja y no es un comprobante: guarda la
+ * `imprimirCuenta` (dueño, 25/12/2026; DEC-VEN-150): la precuenta. No cobra, no cierra la mesa, no toca stock ni caja y no es un comprobante: guarda la
  * foto de lo que se cobraría HOY, crea su trabajo de impresión y deja la cuenta como mostrada. El doble clic (misma clave) devuelve lo mismo.
  */
 async function imprimir(

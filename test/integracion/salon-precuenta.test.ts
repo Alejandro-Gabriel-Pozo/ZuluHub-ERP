@@ -12,7 +12,7 @@ import { articuloDeBase } from "./stock-apoyo";
 import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
 /**
- * DEC-VEN-143 y migración 0261, contra la base real: la precuenta («Imprimir cuenta») y la marca «cuenta mostrada». Imprimir no cobra ni cierra nada; el doble clic es una sola impresión y dos a la vez se
+ * DEC-VEN-150 y migración 0261, contra la base real: la precuenta («Imprimir cuenta») y la marca «cuenta mostrada». Imprimir no cobra ni cierra nada; el doble clic es una sola impresión y dos a la vez se
  * numeran; la primera marca de cada origen no se pisa; dividir y unir la heredan; el total de la precuenta es el del ticket; otra empresa no la ve; la base no deja editar, borrar ni inventar marcas ajenas.
  */
 const base = inject("baseDePruebas");

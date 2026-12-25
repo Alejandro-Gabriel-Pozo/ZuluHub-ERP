@@ -9,7 +9,7 @@ import {
 import { accionDelSalon } from "./errores-de-salon";
 
 /**
- * La precuenta y la marca «cuenta mostrada» (dueño, 25/12/2026; DEC-VEN-143). La sucursal la pone el servidor; que la cuenta sea de ella, el permiso y lo que se imprime los decide el caso de uso
+ * La precuenta y la marca «cuenta mostrada» (dueño, 25/12/2026; DEC-VEN-150). La sucursal la pone el servidor; que la cuenta sea de ella, el permiso y lo que se imprime los decide el caso de uso
  * dentro de su transacción. No entra ni sale ningún importe: el papel lo arma el servidor y se pide como cualquier documento.
  */
 export type DependenciasDePrecuentaWeb = Readonly<{

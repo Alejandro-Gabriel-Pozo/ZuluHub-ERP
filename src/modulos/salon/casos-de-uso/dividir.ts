@@ -178,7 +178,7 @@ async function dividir(
     const anulada = await anularLineaEnTx(tx, contexto, persona, {
       cuentaId: madre.id,
       lineaId: linea.id,
-      motivo: MOTIVO_TRASLADADA,
+      motivoDelSistema: MOTIVO_TRASLADADA,
     });
     if (!anulada.ok) return anulada;
     if (anulada.valor.yaEstabaAnulada) return err("LINEA_YA_MOVIDA");

@@ -53,7 +53,7 @@ export const TEXTOS_DE_SALON = {
   "salon.texto.mesa_la_mesa_no_tiene_pedido": { porDefecto: "La mesa no tiene pedido" },
   "salon.texto.mesa_liberar_mesa": { porDefecto: "Liberar mesa" },
   "salon.texto.mesa_cambiar_de_mesa": { porDefecto: "Cambiar de mesa" },
-  // La precuenta (dueño, 25/12/2026; DEC-VEN-143): textos dictados y aprobados por él.
+  // La precuenta (dueño, 25/12/2026; DEC-VEN-150): textos dictados y aprobados por él.
   "salon.texto.cuenta_imprimir_cuenta": { porDefecto: "Imprimir cuenta" },
   "salon.texto.cuenta_toda_la_mesa": { porDefecto: "Toda la mesa" },
   "salon.texto.cuenta_cambio_desde_la_impresion": {

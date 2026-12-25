@@ -54,7 +54,7 @@ export async function liberarLoQueDepende(
   for (const union of await tx.unionesYDivisiones.unionesDeDestino(empresaId, cuentaId)) {
     const anulada = await anularCuentaEnTx(tx, contexto, persona, {
       cuentaId: union.cuentaOrigenId,
-      motivo: MOTIVO_UNIDA_COBRADA,
+      motivoDelSistema: MOTIVO_UNIDA_COBRADA,
     });
     if (!anulada.ok) return anulada;
   }
@@ -69,7 +69,7 @@ export async function liberarLoQueDepende(
     if (todasCobradas) {
       const anulada = await anularCuentaEnTx(tx, contexto, persona, {
         cuentaId: hija.division.cuentaMadreId,
-        motivo: MOTIVO_DIVISION_COBRADA,
+        motivoDelSistema: MOTIVO_DIVISION_COBRADA,
       });
       if (!anulada.ok) return anulada;
     }

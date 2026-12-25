@@ -11,6 +11,15 @@ import type {
   TicketParaFacturar,
 } from "./tipos-de-lecturas";
 
+/** Lo que hace falta para nombrar un ticket en un selector: su número, su canal, su fecha y su sucursal (para respetar el alcance). */
+export type ResumenDeTicket = Readonly<{
+  id: string;
+  numero: number;
+  canal: "SALON" | "MOSTRADOR";
+  fechaNegocio: string;
+  sucursalId: string;
+}>;
+
 type Fila = Record<string, unknown>;
 const texto = (v: unknown): string => String(v);
 const numero = (v: unknown): number => Number(v);
@@ -20,6 +29,8 @@ const fecha = (v: unknown): Date => v as Date;
 export interface LecturasDeTicket {
   ticketParaFacturar(empresa: EmpresaId, ticket: string): Promise<TicketParaFacturar | null>;
   fichaDeTicket(empresa: EmpresaId, ticket: string): Promise<FichaDeTicketLeida | null>;
+  /** El resumen de esos tickets de la empresa (uno que no es de la empresa no figura), en una sola lectura. */
+  resumenDeTickets(empresa: EmpresaId, tickets: readonly string[]): Promise<ResumenDeTicket[]>;
 }
 
 export function crearLecturasDeTicket(db: Kysely<VentasDb>): LecturasDeTicket {
@@ -61,6 +72,22 @@ export function crearLecturasDeTicket(db: Kysely<VentasDb>): LecturasDeTicket {
   }
 
   return {
+    async resumenDeTickets(empresa, tickets) {
+      const validos = tickets.filter(esUuid);
+      if (validos.length === 0) return [];
+      const filas = await sql<Fila>`
+        select t.id, t.numero, t.sucursal_id, t.fecha_negocio::text as fecha_negocio, (c.ancla_tipo is null) as mostrador
+          from ticket t join cuenta_consumo c on c.empresa_id = t.empresa_id and c.id = t.cuenta_id
+         where t.empresa_id = ${empresa} and t.id = any(${validos}::uuid[])`.execute(db);
+      return filas.rows.map((f) => ({
+        id: texto(f["id"]),
+        numero: numero(f["numero"]),
+        canal: f["mostrador"] === true ? "MOSTRADOR" : "SALON",
+        fechaNegocio: texto(f["fecha_negocio"]),
+        sucursalId: texto(f["sucursal_id"]),
+      }));
+    },
+
     async ticketParaFacturar(empresa, ticketId) {
       if (!esUuid(ticketId)) return null;
       const t = await sql<Fila>`

@@ -181,7 +181,7 @@ async function unir(
     const anulada = await anularLineaEnTx(tx, contexto, persona, {
       cuentaId: origen.id,
       lineaId: linea.id,
-      motivo: MOTIVO_TRASLADADA,
+      motivoDelSistema: MOTIVO_TRASLADADA,
     });
     if (!anulada.ok) return anulada;
     // Otra operación la movió antes: nada se traslada dos veces.

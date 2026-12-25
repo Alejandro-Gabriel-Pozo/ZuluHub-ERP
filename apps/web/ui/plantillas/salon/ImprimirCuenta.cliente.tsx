@@ -39,7 +39,7 @@ export type PropsDeImprimirCuenta = Readonly<{
 const VENTANA_DEL_DOBLE_CLIC_MS = 1500;
 
 /**
- * «Imprimir cuenta» (dueño, 25/12/2026; DEC-VEN-143): pide la precuenta al servidor y abre el papel por el mismo camino que cualquier documento. No cobra ni cierra nada. La clave se fija por intento y se
+ * «Imprimir cuenta» (dueño, 25/12/2026; DEC-VEN-150): pide la precuenta al servidor y abre el papel por el mismo camino que cualquier documento. No cobra ni cierra nada. La clave se fija por intento y se
  * conserva hasta que el servidor responde: un doble clic o un reintento tras un corte no crean otra impresión; tocar de nuevo después sí (sale «Reimpresión»).
  */
 export function ImprimirCuenta({ cuentaId, rotulo, impresion }: PropsDeImprimirCuenta) {

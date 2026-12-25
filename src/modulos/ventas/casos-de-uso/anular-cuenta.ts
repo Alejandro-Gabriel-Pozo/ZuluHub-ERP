@@ -3,7 +3,7 @@ import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { decidirAnularCuenta } from "../dominio/decisiones";
 import { cuentaId } from "../dominio/identificadores";
-import { motivoDeAnulacion } from "../dominio/motivo";
+import { motivoAGuardar, type MotivoDeQuienAnula } from "../dominio/motivo";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
@@ -23,12 +23,12 @@ export async function anularCuentaEnTx(
   tx: TxDeVentas,
   contexto: ContextoOperativo,
   persona: PersonaId,
-  entrada: EntradaDeAnularCuenta,
+  entrada: Readonly<{ cuentaId: string }> & MotivoDeQuienAnula,
 ): Promise<R<SalidaDeAnularCuenta>> {
   const { empresaId } = contexto;
   const ids = exigirUuid(entrada.cuentaId);
   if (!ids.ok) return ids;
-  const motivo = motivoDeAnulacion(entrada.motivo);
+  const motivo = motivoAGuardar(entrada);
   if (!motivo.ok) return motivo;
 
   const cuenta = await tx.cuentas.obtener(empresaId, cuentaId(entrada.cuentaId));
@@ -73,7 +73,9 @@ async function anular(
 ): Promise<R<SalidaDeAnularCuenta>> {
   const persona = await prepararComando(tx, contexto, dependencias.reglas, ["cuentas.anular"]);
   if (!persona.ok) return persona;
-  return anularCuentaEnTx(tx, contexto, persona.valor, entrada);
+  // Se arma con lo declarado: lo que llega de afuera nunca trae un motivo «del sistema».
+  const { cuentaId: cuenta, motivo } = entrada;
+  return anularCuentaEnTx(tx, contexto, persona.valor, { cuentaId: cuenta, motivo });
 }
 
 export function armarAnularCuenta(dependencias: DependenciasDeVentas) {

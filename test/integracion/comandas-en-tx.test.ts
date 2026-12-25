@@ -132,7 +132,7 @@ describe.skipIf(base === null)("comandas: las funciones EnTx del salón", () => 
         const an = await anularLineaEnTx(tx, e.gerente, persona, {
           cuentaId: cuenta,
           lineaId: linea,
-          motivo: "TRASLADADA",
+          motivoDelSistema: "TRASLADADA",
         });
         if (!an.ok) return an;
         const c = await copiarLineaEnTx(tx, e.gerente, persona, {

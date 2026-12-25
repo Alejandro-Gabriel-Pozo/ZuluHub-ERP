@@ -570,7 +570,7 @@ describe.skipIf(base === null)(
           const an = await anularLineaEnTx(tx, e.gerente, persona(), {
             cuentaId: origen,
             lineaId: pedido.lineaId,
-            motivo: "TRASLADADA",
+            motivoDelSistema: "TRASLADADA",
           });
           if (!an.ok) return an;
           return copiarLineaEnTx(tx, e.gerente, persona(), {

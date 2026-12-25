@@ -1,10 +1,10 @@
 import { SIN_CONSUMO } from "./textos-de-cerrar-sin-consumo";
 
 /**
- * Lo que la ficha de la mesa suma sobre su cuenta: «Cerrar cuenta sin consumo» (DEC-SAL-021) y la precuenta (DEC-VEN-143), en su propio archivo para que `ficha-de-la-mesa.ts` no pase del tope de líneas.
+ * Lo que la ficha de la mesa suma sobre su cuenta: «Cerrar cuenta sin consumo» (DEC-SAL-021) y la precuenta (DEC-VEN-150), en su propio archivo para que `ficha-de-la-mesa.ts` no pase del tope de líneas.
  */
 const FUENTE_DE_LA_PRECUENTA = {
-  decidio: "el dueño, 25/12/2026 (dictó y aprobó los textos de la precuenta; DEC-VEN-143)",
+  decidio: "el dueño, 25/12/2026 (dictó y aprobó los textos de la precuenta; DEC-VEN-150)",
   donde: "arquitectura/propuestas/precuenta/plan.md",
 } as const;
 const de = (...usos: string[]) => ({ usos, fuente: FUENTE_DE_LA_PRECUENTA }) as const;
