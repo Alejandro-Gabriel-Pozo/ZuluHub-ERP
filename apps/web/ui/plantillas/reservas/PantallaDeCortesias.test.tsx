@@ -37,4 +37,24 @@ describe("«Cortesías»", () => {
     await expect.element(page.getByText("Sin resultados")).toBeVisible();
     expect(document.querySelector("table")).toBeNull();
   });
+
+  it("con las fechas al revés queda el filtro para corregirlas, lo dice y no arma tabla; axe", async () => {
+    await render(
+      <PantallaDeCortesias
+        cortesias={armarLasCortesias({
+          desde: "2026-12-23",
+          hasta: "2026-12-01",
+          filas: [],
+          fechasInvertidas: true,
+        })}
+      />,
+    );
+    await expect.element(page.getByText("La fecha «desde» es posterior a «hasta».")).toBeVisible();
+    await expect.element(page.getByLabelText("Desde")).toHaveValue("2026-12-23");
+    await expect.element(page.getByLabelText("Hasta")).toBeInvalid();
+    await expect.element(page.getByRole("button", { name: "Aplicar filtros" })).toBeEnabled();
+    expect(document.querySelector("table")).toBeNull();
+    expect(page.getByText("Sin resultados").elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
 });

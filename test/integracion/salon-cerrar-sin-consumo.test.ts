@@ -6,6 +6,7 @@ import {
   type CasosDeUsoDeStock,
   type TxDeStock,
 } from "../../src/modulos/stock/publico";
+import { verLasCerradasSinConsumo } from "../../src/composicion/cerradas-sin-consumo-web";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
@@ -394,6 +395,23 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
       ok: false,
       error: "FILTRO_INVALIDO",
     });
+    // El rango al revés tiene nombre propio y la pantalla recibe el período pedido para corregirlo.
+    const alReves = { desde: "2026-02-02", hasta: "2026-02-01" };
+    expect(
+      await m.consultasDeSalon.cerradasSinConsumo(w.e.gerente, { ...todo, ...alReves }),
+    ).toEqual({ ok: false, error: "FECHAS_INVERTIDAS" });
+    expect(
+      await verLasCerradasSinConsumo(
+        {
+          consultas: () => m.consultasDeSalon,
+          identidad: () => ({ listarMiembros: () => Promise.reject(new Error("no se consulta")) }),
+          respuesta: { registrar: () => undefined },
+        },
+        w.e.gerente,
+        w.e.sucursal,
+        alReves,
+      ),
+    ).toEqual({ ok: true, dato: { ...alReves, filas: [], fechasInvertidas: true } });
   });
 
   it("la reversión quita la tabla y sus funciones y se puede repetir", async () => {

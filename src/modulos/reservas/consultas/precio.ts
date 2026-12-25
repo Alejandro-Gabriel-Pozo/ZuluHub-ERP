@@ -112,7 +112,7 @@ export function crearConsultasDePrecio(dependencias: DependenciasDeReservas) {
       const desde = fecha(entrada.desde);
       const hasta = fecha(entrada.hasta);
       if (desde === null || !desde.ok || hasta === null || !hasta.ok) return err("FILTRO_INVALIDO");
-      if (desde.valor > hasta.valor) return err("FILTRO_INVALIDO");
+      if (desde.valor > hasta.valor) return err("FECHAS_INVERTIDAS");
       return dependencias.transacciones.ejecutar(
         { contexto, ...LECTURA },
         async (tx): Promise<R<readonly CortesiasDeUnaPersonaEnUnDia[]>> => {

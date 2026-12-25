@@ -186,8 +186,15 @@ describe.skipIf(base === null)("cortesías de la web", () => {
     ).rows[0]?.id as string;
     expect(dato(await ver(m.ctx(), otraSucursal)).filas).toEqual([]);
     expect((await ver(m.ctx(), "")).ok).toBe(false);
-    for (const pedido of [{ desde: "ayer" }, { desde: dia(1), hasta: dia(0) }]) {
-      expect((await ver(m.ctx(), m.sucursal, pedido)).ok).toBe(false);
-    }
+    expect((await ver(m.ctx(), m.sucursal, { desde: "ayer" })).ok).toBe(false);
+  });
+
+  it("«Desde» posterior a «Hasta»: vuelve el período pedido, sin filas, para corregirlo (DEC-PAN-138)", async () => {
+    expect(dato(await ver(m.ctx(), m.sucursal, { desde: dia(1), hasta: dia(0) }))).toEqual({
+      desde: dia(1),
+      hasta: dia(0),
+      filas: [],
+      fechasInvertidas: true,
+    });
   });
 });

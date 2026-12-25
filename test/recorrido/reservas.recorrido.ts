@@ -853,6 +853,14 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await principal.getByRole("button", { name: "Aplicar filtros" }).click();
     await pagina.waitForURL(/\/reservas\/cortesias\?desde=2026-01-01&hasta=\d{4}-\d{2}-\d{2}$/);
     await principal.getByText("Sin resultados", { exact: true }).waitFor();
+    // «Desde» posterior a «Hasta»: se dice, el filtro queda y corrigiendo la fecha vuelve el reporte (DEC-PAN-138).
+    const desdeBueno = await principal.getByLabel("Desde", { exact: true }).inputValue();
+    await principal.getByLabel("Desde", { exact: true }).fill("2099-01-01");
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await principal.getByText("La fecha «desde» es posterior a «hasta».").waitFor();
+    await principal.getByLabel("Desde", { exact: true }).fill(desdeBueno);
+    await principal.getByRole("button", { name: "Aplicar filtros" }).click();
+    await principal.getByText("Sin resultados", { exact: true }).waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 

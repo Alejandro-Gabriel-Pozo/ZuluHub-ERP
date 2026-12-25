@@ -31,6 +31,7 @@ export const FICHA_DE_CERRADAS_SIN_CONSUMO = {
     "fiscal.pantalla.listado_rotulo_desde": de(USO_DEL_MODELO, "filtro"),
     "fiscal.pantalla.listado_rotulo_hasta": de(USO_DEL_MODELO, "filtro"),
     "fiscal.pantalla.listado_aplicar": de(USO_DEL_MODELO, "botón del filtro"),
+    "fiscal.pantalla.listado_error_fechas_invertidas": de(USO_DEL_MODELO, "período al revés"),
     "fiscal.pantalla.rotulo_fecha": de(USO_DEL_MODELO, "columna"),
     "clientes.lista.persona": de(USO_DEL_MODELO, "columna"),
     "salon.texto.unir_cuentas": de(USO_DEL_MODELO, "columna"),

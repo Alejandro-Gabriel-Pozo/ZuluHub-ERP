@@ -1547,7 +1547,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       ).toBe("SIN_PERMISO");
       expect(
         error(await consultas.cortesiasPorUsuarioYDia(m.ctx(), { desde: dia(1), hasta: dia(0) })),
-      ).toBe("FILTRO_INVALIDO");
+      ).toBe("FECHAS_INVERTIDAS");
       expect(
         valor(
           await consultas.cortesiasPorUsuarioYDia(otra.ctx(), { desde: dia(-2), hasta: dia(1) }),
