@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../../componentes/Aviso";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
@@ -138,8 +142,20 @@ export function PantallaDeNuevoGasto({
     comprar(pedido);
   };
 
+  // Lo escrito contra la pantalla recién abierta; ni que el período se haya tocado a mano ni las marcas internas del motivo son datos (solo su texto). Guardado, se apaga antes de salir a la ficha.
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      {
+        proveedor: proveedor?.id ?? "",
+        gasto: { ...gasto, periodoTocado: false, motivo: gasto.motivo.texto },
+      },
+      { proveedor: "", gasto: { ...GASTO_VACIO, motivo: "" } },
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
           dato="proveedor-de-compra"
