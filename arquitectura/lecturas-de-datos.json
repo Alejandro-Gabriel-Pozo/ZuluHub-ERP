@@ -280,7 +280,8 @@
     ".github/workflows/preparar-empresa-de-pruebas.yml"
   ],
   "test/arquitectura/workflow-probar-restauracion-de-cliente.test.ts": [
-    ".github/workflows/probar-restauracion-de-cliente.yml"
+    ".github/workflows/probar-restauracion-de-cliente.yml",
+    ".github/workflows/respaldar-cliente.yml"
   ],
   "test/arquitectura/workflow-respaldar-cliente.test.ts": [
     ".github/workflows/activar-modulos-de-cliente.yml",
