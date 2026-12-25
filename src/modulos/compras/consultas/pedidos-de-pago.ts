@@ -40,7 +40,7 @@ export type PedidoDeLista = Readonly<{
   correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
   /** El número del último envío pedido (1, salvo que se haya reenviado). */
   numeroDeEnvio: number;
-  /** La cuenta que salió en el mail se marcó con problema y el pedido sigue sin anular: no hay que pagarlo así. */
+  /** La cuenta que salió en el mail se marcó con problema o la reemplazaron, y el pedido sigue sin anular y con algo sin pagar: no hay que pagarlo así. */
   paraResolver: boolean;
 }>;
 
@@ -89,13 +89,23 @@ async function estadoDelEnvio(
   // El último envío que salió es el que Administración tiene en la mano.
   const salio = envios.findLast((e) => e.resultado === "ENVIADO");
   if (salio !== undefined && !anulado) {
+    // Qué versión de la cuenta llevó ese mail. Si después se marcó con problema o la reemplazaron, y queda algo sin pagar, no hay que pagar con lo que dice el mail.
     const cuentaId = await tx.pedidosDePago.cuentaDelEnvio(
       empresaId,
       pedidoId,
       salio.numeroDeEnvio,
     );
-    paraResolver =
-      cuentaId !== null && (await tx.cuentasBancarias.porId(empresaId, cuentaId))?.problema != null;
+    const enviada = cuentaId === null ? null : await tx.cuentasBancarias.porId(empresaId, cuentaId);
+    if (enviada !== null) {
+      const vigente = await tx.cuentasBancarias.vigente(empresaId, enviada.proveedorId);
+      if (enviada.problema !== null || vigente?.id !== enviada.id) {
+        for (const linea of await tx.pedidosDePago.lineasDe(empresaId, pedidoId)) {
+          if ((await tx.pagosDeProveedor.vigenteDe(empresaId, linea.comprobanteId)) === null) {
+            paraResolver = true;
+          }
+        }
+      }
+    }
   }
   let correo: PedidoDeLista["correo"] = "EN_COLA";
   if (rebotado) correo = "REBOTADO";

@@ -33,7 +33,7 @@ export default async function PaginaDelPedidoDePago({
       const { correo, anulado, cerrado, paraResolver, numeroDeEnvio } = pedido.dato;
       const reenviar =
         correo === "REBOTADO" && !anulado && !cerrado && (await puedeReenviarPedidos(contexto));
-      // Se anula lo que no llegó o no se puede pagar así (la cuenta que salió tiene un problema): libera sus facturas para volver a pedir.
+      // Se anula lo que no llegó o no se puede pagar así (la cuenta que salió tiene un problema o la reemplazaron): libera sus facturas para volver a pedir.
       const anulable = !anulado && (correo === "FALLO" || correo === "REBOTADO" || paraResolver);
       return conTitulo(
         pedido.dato.etiqueta,

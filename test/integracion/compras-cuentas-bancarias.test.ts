@@ -219,6 +219,44 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(confirmado.correo.enviados()[0]?.mensaje.texto).toContain(`CBU: ${cbu(22)}`);
   });
 
+  const paraResolver = async (m: MundoDePagos) => {
+    const lista = await c.consultas.listarPedidosDePago(m.e.gerente);
+    const valor = (lista as unknown as { valor: readonly { paraResolver: boolean }[] }).valor;
+    return valor.map((x) => x.paraResolver);
+  };
+
+  it("un pedido que salió con un número queda «Para resolver» si esa cuenta se reemplaza o se marca con problema; uno que salió «pendiente», no", async () => {
+    for (const despues of ["reemplazar", "problema"] as const) {
+      const { m, factura } = await listo();
+      await conContactos(m);
+      const { cuentaId } = valorDe(await cargar(m, 60, 0));
+      valorDe(await confirmar(m, cuentaId));
+      const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+      await envios(m).correr({ pedidoId });
+      expect(await contar(m, "pedido_cuenta", `cuenta_id = '${cuentaId}'`)).toBe(1);
+      expect(await paraResolver(m)).toEqual([false]);
+      if (despues === "reemplazar") {
+        valorDe(await cargar(m, 61, 1));
+      } else {
+        valorDe(
+          await c.casos.marcarCuentaConProblema(m.e.gerente, {
+            proveedorId: m.proveedor,
+            cuentaId,
+            avisadoPor: "El proveedor",
+            detalle: "No reconoce la cuenta",
+          }),
+        );
+      }
+      expect(await paraResolver(m), despues).toEqual([true]);
+    }
+
+    const { m, factura } = await listo();
+    const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+    await envios(m).correr({ pedidoId });
+    valorDe(await cargar(m, 62, 0));
+    expect(await paraResolver(m)).toEqual([false]);
+  });
+
   it("si cambian el CBU mientras se envía, no sale el número viejo ni uno sin confirmar: ese intento no envía y el reintento dice «CBU pendiente»", async () => {
     const { m, factura } = await listo();
     await conContactos(m);
