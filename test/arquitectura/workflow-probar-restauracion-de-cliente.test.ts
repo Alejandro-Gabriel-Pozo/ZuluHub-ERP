@@ -16,6 +16,11 @@ const ARCHIVO = readFileSync(
   "utf8",
 );
 
+const RESPALDO = readFileSync(
+  join(import.meta.dirname, "../../.github/workflows/respaldar-cliente.yml"),
+  "utf8",
+);
+
 const sinComentarios = (texto: string) =>
   texto
     .split("\n")
@@ -138,6 +143,88 @@ function problemasDe(texto: string): string[] {
     /name: Limpiar el postgres:18 descartable[^\n]*\n\s+if: always\(\)/.test(limpio),
   );
 
+  // El repositorio es público: ni filas, ni huellas, ni el texto de un error en el registro; nada sube sin cifrar.
+  const subidas = [...limpio.matchAll(/^ {10}path: (.*)$/gm)].map((m) => m[1] as string);
+  exigir(
+    "solo-se-suben-archivos-cifrados",
+    subidas.every((r) => r.endsWith(".tar.gpg")) && !/^ {10}path: \|/m.test(limpio),
+  );
+  exigir("sin-diff-de-filas-en-el-registro", !/\bdiff </.test(limpio));
+  const pasos = limpio.split(/\n(?= {6}- )/);
+  exigir(
+    "errores-de-la-base-fuera-del-registro",
+    [
+      "Restaurar en un postgres",
+      "Comprobar que el repositorio lee la copia",
+      "Ensayo: restaurar",
+      "Ensayo: aplicar",
+    ].every((n) => /callar_errores "[a-z ]+"\n/.test(pasos.find((x) => x.includes(n)) ?? "")),
+  );
+  const conLaFrase = pasos.filter((x) => x.includes("secrets.PEDERNAL_RESPALDO_FRASE"));
+  exigir(
+    "la-frase-nunca-al-registro",
+    conLaFrase.length > 0 &&
+      conLaFrase.every(
+        (x) =>
+          !/\bset -[a-z]*x|\bprintenv\b|^\s*env\s*($|\|)|echo[^\n]*\$\{?PEDERNAL_RESPALDO_FRASE/m.test(
+            x,
+          ),
+      ),
+  );
+  // El filtro de errores es UNO: el mismo texto que en el respaldo (que es donde se prueba con salidas de ejemplo).
+  const filtro = (yml: string) => /<<'SIN_DATOS'\n([\s\S]*?)\n {10}SIN_DATOS\n/.exec(yml)?.[1];
+  exigir(
+    "mismo-filtro-de-errores-que-el-respaldo",
+    filtro(texto) !== undefined && filtro(texto) === filtro(RESPALDO),
+  );
+
+  // El ensayo de migraciones (opcional): apagado de fábrica, solo contra el descartable, como el dueño real sin superusuario, sin cantidades en claro.
+  exigir(
+    "ensayo-apagado-de-fabrica",
+    /ensayar_migraciones:\n(?: {8}[^\n]*\n)*? {8}default: false\n/.test(texto),
+  );
+  const delEnsayo = limpio.split(/\n(?= {6}- )/).filter((p) => /name: "Ensayo:/.test(p));
+  exigir(
+    "ensayo-solo-si-se-pide",
+    delEnsayo.length === 4 &&
+      delEnsayo.every((p) =>
+        /if: (?:always\(\) && )?(?:needs\.validar\.outputs\.ensayar == 'true'|steps\.cifrar\.outputs\.hay == 'true')/.test(
+          p,
+        ),
+      ),
+  );
+  exigir(
+    "ensayo-como-dueno-sin-superusuario",
+    limpio.includes('--no-owner --role="$dueno" --exit-on-error /respaldo/base.dump') &&
+      limpio.includes('[ "$dueno" = "postgres" ]') &&
+      limpio.includes("PEDERNAL_DB_MIGRACIONES: ${{ env.ENSAYO_URL_DEL_DUENO }}"),
+  );
+  exigir(
+    "ensayo-solo-contra-el-descartable",
+    /ENSAYO_URL_DEL_DUENO=postgresql:\/\/\$dueno:\$clave@127\.0\.0\.1:5543\/hdn_ensayo" >> "\$GITHUB_ENV"/.test(
+      limpio,
+    ) &&
+      /PEDERNAL_ENSAYO_SUPERUSUARIO: "postgresql:\/\/postgres:[^@]+@127\.0\.0\.1:5543\/hdn_ensayo"/.test(
+        limpio,
+      ) &&
+      !/--aplicar|--preparar-roles/.test(limpio),
+  );
+  const informes = [...limpio.matchAll(/^ {10}path: (.*)$/gm)].map((m) => m[1]);
+  exigir(
+    "ensayo-sube-solo-el-informe-cifrado",
+    informes.includes("${{ runner.temp }}/restauracion/informe-del-ensayo.tar.gpg") &&
+      /--symmetric --cipher-algo AES256/.test(limpio),
+  );
+  exigir(
+    "ensayo-sin-salida-de-pg-restore-en-el-registro",
+    limpio.includes("/respaldo/base.dump > restauracion-del-ensayo.log 2>&1; then"),
+  );
+
+  exigir(
+    "ensayo-el-dueno-sale-del-manifiesto-cifrado",
+    limpio.includes(`dueno="$(tar -xOf archivo.tar manifiesto.json | jq -r '.rol // empty')"`),
+  );
+
   return problemas;
 }
 
@@ -230,6 +317,60 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
       t.replace(
         "name: Limpiar el postgres:18 descartable (corre siempre, haya pasado o no la prueba)\n        if: always()",
         "name: Limpiar el postgres:18 descartable (corre siempre, haya pasado o no la prueba)\n        if: success()",
+      ),
+  ],
+  [
+    "solo-se-suben-archivos-cifrados",
+    (t) =>
+      t.replace("path: ${{ runner.temp }}/errores.tar.gpg", "path: ${{ runner.temp }}/errores"),
+  ],
+  [
+    "sin-diff-de-filas-en-el-registro",
+    (t) =>
+      t.replace(
+        "jq -n -r --slurpfile a manifiesto.json",
+        "diff <(jq . manifiesto.json) <(true)\n            jq -n -r --slurpfile a manifiesto.json",
+      ),
+  ],
+  [
+    "errores-de-la-base-fuera-del-registro",
+    (t) => t.replace('callar_errores "restauracion"\n', "true\n"),
+  ],
+  [
+    "la-frase-nunca-al-registro",
+    (t) => t.replace("tar -xf archivo.tar base.dump roles.sql", 'echo "$PEDERNAL_RESPALDO_FRASE"'),
+  ],
+  ["mismo-filtro-de-errores-que-el-respaldo", (t) => t.replace('echo "desconocido"', 'cat "$1"')],
+  [
+    "ensayo-apagado-de-fabrica",
+    (t) => t.replace("        default: false\n", "        default: true\n"),
+  ],
+  [
+    "ensayo-solo-si-se-pide",
+    (t) => t.replace("        if: needs.validar.outputs.ensayar == 'true'\n", ""),
+  ],
+  [
+    "ensayo-como-dueno-sin-superusuario",
+    (t) => t.replace('--no-owner --role="$dueno" --exit-on-error', "--no-owner --exit-on-error"),
+  ],
+  [
+    "ensayo-solo-contra-el-descartable",
+    (t) => t.replace("npm run --silent ensayar-migraciones", "npm run migrar -- --aplicar"),
+  ],
+  [
+    "ensayo-sube-solo-el-informe-cifrado",
+    (t) => t.replace("/restauracion/informe-del-ensayo.tar.gpg", "/restauracion"),
+  ],
+  [
+    "ensayo-sin-salida-de-pg-restore-en-el-registro",
+    (t) => t.replace(" > restauracion-del-ensayo.log 2>&1; then", "; then"),
+  ],
+  [
+    "ensayo-el-dueno-sale-del-manifiesto-cifrado",
+    (t) =>
+      t.replace(
+        "tar -xOf archivo.tar manifiesto.json | jq -r '.rol // empty'",
+        "jq -r '.rol // empty' manifiesto.json",
       ),
   ],
 ];

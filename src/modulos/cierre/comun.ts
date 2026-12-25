@@ -1,5 +1,7 @@
 import { estadoDeModulos } from "../../capacidades/modulos/activos";
 import type { ReglasDeEmpresa } from "../../capacidades/permisos/empresa";
+import { exigirAccion } from "../../capacidades/permisos/exigir";
+import type { ClaveAccion } from "../../capacidades/modulos/catalogo";
 import type { EmpresaId } from "../../primitivas/identificadores/marca";
 import { sucursalId } from "../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../primitivas/resultado/resultado";
@@ -102,4 +104,26 @@ export async function leerControles<T>(
     controles.push(...leidos.valor);
   }
   return ok(controles);
+}
+
+/**
+ * Vacía las `referencias` de los controles cuyo detalle el actor no puede ver (`accionDelDetalle` del aporte). Se aplica a TODO lo que el cierre devuelve con referencias, y DESPUÉS de calcular la
+ * huella (que no las incluye): no cambia qué se cierra ni si se puede cerrar. Un módulo sin aporte conocido se vacía (falla cerrado).
+ */
+export async function soloElDetallePermitido<
+  T,
+  C extends Readonly<{ modulo: string; referencias: readonly string[] }>,
+>(
+  reglas: ReglasDeEmpresa,
+  datos: DatosDelActor,
+  aportes: readonly AporteAlCierreDelDia<T>[],
+  controles: readonly C[],
+): Promise<readonly C[]> {
+  const permitidos = new Set<string>();
+  for (const { modulo, accionDelDetalle } of aportes) {
+    const accion: ClaveAccion = accionDelDetalle;
+    const permiso = await exigirAccion(reglas, accion, () => Promise.resolve(datos));
+    if (permiso.ok) permitidos.add(modulo);
+  }
+  return controles.map((c) => (permitidos.has(c.modulo) ? c : { ...c, referencias: [] }));
 }

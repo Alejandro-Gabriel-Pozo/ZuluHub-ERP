@@ -4,7 +4,7 @@ import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/impor
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { decidirAnularLinea } from "../dominio/decisiones";
 import { cuentaId, lineaId } from "../dominio/identificadores";
-import { motivoDeAnulacion } from "../dominio/motivo";
+import { motivoAGuardar, type MotivoDeQuienAnula } from "../dominio/motivo";
 import { aJson, calcularLasLineas } from "./calculo";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
@@ -34,12 +34,12 @@ export async function anularLineaEnTx(
   tx: TxDeVentas,
   contexto: ContextoOperativo,
   persona: PersonaId,
-  entrada: EntradaDeAnularLinea,
+  entrada: Readonly<{ cuentaId: string; lineaId: string }> & MotivoDeQuienAnula,
 ): Promise<R<SalidaDeAnularLinea>> {
   const { empresaId } = contexto;
   const ids = exigirUuid(entrada.cuentaId, entrada.lineaId);
   if (!ids.ok) return ids;
-  const motivo = motivoDeAnulacion(entrada.motivo);
+  const motivo = motivoAGuardar(entrada);
   if (!motivo.ok) return motivo;
 
   const cuenta = await tx.cuentas.obtener(empresaId, cuentaId(entrada.cuentaId));
@@ -97,7 +97,9 @@ async function anular(
     "cuentas.anular_linea",
   ]);
   if (!persona.ok) return persona;
-  return anularLineaEnTx(tx, contexto, persona.valor, entrada);
+  // Se arma con lo declarado: lo que llega de afuera nunca trae un motivo «del sistema».
+  const { cuentaId: cuenta, lineaId: linea, motivo } = entrada;
+  return anularLineaEnTx(tx, contexto, persona.valor, { cuentaId: cuenta, lineaId: linea, motivo });
 }
 
 export function armarAnularLinea(dependencias: DependenciasDeVentas) {
