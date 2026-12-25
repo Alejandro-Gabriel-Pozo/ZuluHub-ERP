@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearCajaParaCuentaCorriente } from "../../src/composicion/caja-para-cuenta-corriente";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
+import { crearLecturaDeOrigenesDeCobros } from "../../src/composicion/origenes-de-cobros";
 import {
   cobrarAlClienteEnTx,
   type DestinoDelCobro,
@@ -181,6 +182,42 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
       ),
     });
 
+  it("DE QUÉ ES cada cobro (hoja 7, punto 3): el cobro a cuenta nombra TODOS los tickets a los que se aplicó, en orden; otra empresa no ve nada", async () => {
+    const leer = crearLecturaDeOrigenesDeCobros({
+      transacciones: () => m.entorno as never,
+      reglas: m.reglas,
+    });
+    const c = await cliente();
+    await deuda(c);
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const aDos = valorDe(await cobrar(c, ["1500.00"], { caja }));
+    const sinDeuda = await cliente();
+    const aNada = valorDe(await cobrar(sinDeuda, ["200.00"], { caja }));
+    const origenes = [aDos, aNada].map((r) => ({
+      tipo: "caja.movimiento_de_dinero",
+      id: r.ingresoId,
+    }));
+    const leido = valorDe(await leer(e.gerente, origenes));
+    expect(leido.puedeVerTickets).toBe(true);
+    const numeros = (
+      await m.filas<{ numero: number }>(
+        "select numero from ticket where empresa_id = $1 order by numero desc limit 2",
+        [e.empresa],
+      )
+    )
+      .map((t) => t.numero)
+      .reverse();
+    expect(leido.porOrigen.get(aDos.ingresoId)?.aCuenta).toBe(true);
+    expect(leido.porOrigen.get(aDos.ingresoId)?.tickets.map((t) => t.numero)).toEqual(numeros);
+    expect(leido.porOrigen.get(aNada.ingresoId)).toEqual({ aCuenta: true, tickets: [] });
+    // Un ingreso cualquiera (sin asiento) no es un cobro a cuenta: no figura.
+    const suelto = [{ tipo: "caja.movimiento_de_dinero", id: nuevoId() }];
+    expect(valorDe(await leer(e.gerente, suelto)).porOrigen.size).toBe(0);
+    const otra = await m.escenario();
+    expect(valorDe(await leer(otra.gerente, origenes)).porOrigen.size).toBe(0);
+  });
+
   it("REPARTO: con dos cargos de 1.000, cobrar 1.300 salda el más antiguo y deja 300 al otro; 2.500 salda los dos y deja 500 a favor; 500 es un cobro parcial", async () => {
     const c1 = await cliente();
     const [viejo, nuevo] = [await deuda(c1), await deuda(c1)];
@@ -357,6 +394,51 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
     ).toEqual({ ok: false, error: "CREDITO_NO_APLICABLE" });
     expect(await foto(e)).toBe(antes);
     expect(await asentar("2027-01-01")).toEqual({ ok: false, error: "VENCIMIENTO_NO_ADMITIDO" });
+  });
+
+  it("BASE: la anulación de un movimiento cuyo cobro está aplicado a la cuenta corriente la rechaza la base (DEC-CAJ-143)", async () => {
+    const c = await cliente();
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const r = valorDe(await cobrar(c, ["1000.00"], { caja }));
+    const antes = await foto(e);
+    // Sin el disparador de alta (arma la fila a mano): se prueba solo la regla diferida.
+    await m.dueno.query("alter table movimiento_caja disable trigger movimiento_caja_alta");
+    try {
+      await expect(
+        m.dueno.query(
+          `insert into movimiento_caja (empresa_id, sesion_id, clase, medio_de_pago_id, cuenta_de_cobro_id, importe, motivo, anula_a, clave_idempotencia, huella, registrado_por, registrado_en)
+           select empresa_id, sesion_id, 'ANULACION', medio_de_pago_id, cuenta_de_cobro_id, -importe, 'x', id, $2, $3, registrado_por, now()
+             from movimiento_caja where id = (select movimiento_id from cobro where origen_id = $1 limit 1)`,
+          [r.ingresoId, claveNueva(), HUELLA],
+        ),
+      ).rejects.toMatchObject({ constraint: "movimiento_caja_anulacion_de_ingreso_en_cuenta" });
+    } finally {
+      await m.dueno.query("alter table movimiento_caja enable trigger movimiento_caja_alta");
+    }
+    expect(await foto(e)).toBe(antes);
+  });
+
+  it("la anulación común de Caja no toca el cobro de una cobranza a cuenta: MOVIMIENTO_CON_ORIGEN y no cambia nada", async () => {
+    const c = await cliente();
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const r = valorDe(await cobrar(c, ["1000.00"], { caja }));
+    const [cobro] = (
+      await m.dueno.query<{ movimiento_id: string }>(
+        "select movimiento_id from cobro where origen_id = $1",
+        [r.ingresoId],
+      )
+    ).rows;
+    const antes = await foto(e);
+    expect(
+      await m.caja.anularMovimientoDeCaja(e.gerente, {
+        claveDeIdempotencia: nuevaClave(),
+        movimientoId: cobro?.movimiento_id as string,
+        motivo: "Me equivoqué",
+      }),
+    ).toMatchObject({ ok: false, error: { codigo: "MOVIMIENTO_CON_ORIGEN" } });
+    expect(await foto(e)).toBe(antes);
   });
 
   it("ANULAR: espejo en el libro y en la caja, los cargos vuelven a quedar abiertos; repetir con la misma clave no escribe", async () => {

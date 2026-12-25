@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-131",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una factura cargada a mano a cuenta queda como deuda del cliente. Con tickets sin facturar se elige si la factura los incluye (la deuda es el total menos los tickets) o es deuda nueva.",
+  "que_cambia": "Perilla propia, apagada. No se anula ni factura un ticket incluido; factura menor que los tickets no se guarda; anularla revierte el cargo y los suelta. 0242 cumple: índice único ticket_de_comprobante_vigente_uk y eleccion con quién y cuándo.",
+  "donde": "Dueño 25/12/2026, hoja 12 (vía Padre): «DEC-VEN-131: sí, con las condiciones del 23/12: un ticket en una sola factura vigente, garantizado por la base de datos, y registro de quién eligió «deuda nueva».»"
+}

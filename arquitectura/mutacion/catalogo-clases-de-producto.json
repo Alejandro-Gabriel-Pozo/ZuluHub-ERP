@@ -1,0 +1,7 @@
+{
+  "grupo": "catálogo (clases de producto)",
+  "archivos": "src/modulos/catalogo/dominio/clases.ts",
+  "minutos": 2,
+  "pruebas": "src/modulos/catalogo/dominio/producto.test.ts src/composicion/entradas-de-ficha-de-producto.test.ts src/composicion/entradas-de-productos.test.ts src/composicion/ficha-de-producto-web.test.ts test/vocabulario/clases-de-uso.test.ts test/web/alta-de-producto-modelo.test.ts test/web/ficha-de-producto-modelo.test.ts test/web/productos-modelo.test.ts",
+  "nivel": "SERVIDOR"
+}

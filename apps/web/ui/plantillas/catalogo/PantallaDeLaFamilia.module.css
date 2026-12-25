@@ -65,3 +65,17 @@
   gap: var(--espacio-3);
   align-items: center;
 }
+
+/* «Hay cambios sin guardar»: en su lugar junto a las acciones y, si eso queda más abajo de lo que se ve, pegado al borde. */
+.sinGuardar {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--capa-sobre-contenido);
+  padding: var(--espacio-2) 0;
+  background: var(--color-fondo);
+}
+
+/* Al recorrer con el teclado, el campo enfocado no queda debajo del aviso. */
+.raiz :is(input, button, a) {
+  scroll-margin-bottom: calc(var(--objetivo-minimo) * 2);
+}

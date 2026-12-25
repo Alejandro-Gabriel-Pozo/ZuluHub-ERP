@@ -89,6 +89,8 @@ export type FichaDeFamiliaArmada = Readonly<{
   nombreDeLaFamilia: Readonly<{ texto: string; href: string | null }>;
   /** «Agregar producto»: `null` si quien mira no puede editar (no se ofrece). */
   agregar: Readonly<{ href: string; texto: string }> | null;
+  /** El aviso que sale junto a «Agregar producto» mientras los interruptores tienen cambios sin guardar. */
+  avisoSinGuardar: string;
 }>;
 
 /** La ficha de la familia: sus interruptores, sus productos en el orden de la familia y el enlace a «Agregar producto». */
@@ -102,6 +104,7 @@ export function armarLaFichaDeFamilia(
     nombre: familia.nombre,
     marca: familia.activa ? null : texto(d, "catalogo.estado.desactivado"),
     version: familia.version,
+    avisoSinGuardar: texto(d, "salon.texto.plano_editor_aviso_sin_guardar"),
     interruptores: {
       carta: {
         etiqueta: texto(d, "catalogo.familia.agrupar_en_carta"),

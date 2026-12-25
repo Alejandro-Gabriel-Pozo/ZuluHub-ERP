@@ -10,7 +10,11 @@ export const RUTA_DE_COMPRAS = "/compras";
 export const RUTA_DEL_NIVEL_DE_COMPRAS = `${RUTA_DE_COMPRAS}/nivel`;
 /** «Rubros de gasto» (Compras GS-1): la lista, el alta y desactivar, en una sola pantalla. */
 export const RUTA_DE_RUBROS_DE_GASTO = `${RUTA_DE_COMPRAS}/rubros-de-gasto`;
+export const RUTA_DE_PEDIDOS_DE_PAGO = `${RUTA_DE_COMPRAS}/pedidos-de-pago`;
+export const rutaDelPedidoDePago = (pedidoId: string): string =>
+  `${RUTA_DE_PEDIDOS_DE_PAGO}/${encodeURIComponent(pedidoId)}`;
 export const RUTA_DEL_DESTINATARIO_DE_PEDIDOS = `${RUTA_DE_COMPRAS}/pedidos-de-pago/destinatario`;
+export const RUTA_DE_RESPUESTAS_DE_PEDIDOS = `${RUTA_DE_COMPRAS}/pedidos-de-pago/respuestas`;
 export const RUTA_DE_GASTOS = `${RUTA_DE_COMPRAS}/gastos`;
 /** «Libro IVA Compras» (PR-LIVA-1): la pantalla y su descarga de Excel. */
 export const RUTA_DEL_LIBRO_IVA = `${RUTA_DE_COMPRAS}/libro-iva`;
@@ -91,6 +95,10 @@ export const rutaDeReemplazar = (comprobanteId: string): string =>
 export const rutaDeCambiarElComprobante = (recepcionId: string): string =>
   `${RUTA_DE_COMPRAS}/${recepcionId}/cambiar-comprobante`;
 
+/** «Cargar factura» sobre una compra ya recibida sin facturar. */
+export const rutaDeCargarLaFacturaDeLaCompra = (recepcionId: string): string =>
+  `${RUTA_DE_COMPRAS}/${recepcionId}/cargar-factura`;
+
 /** La lista de facturas; con cursor, la página que sigue (lo único que la dirección aporta). */
 export const direccionDeLaListaDeFacturas = (despues: string | null): string =>
   direccionConCursor(RUTA_DE_FACTURAS, despues);
@@ -144,9 +152,26 @@ export const rutaDeLaDevolucion = (devolucionId: string): string =>
 export const direccionDeLaListaDeDevoluciones = (despues: string | null): string =>
   direccionConCursor(RUTA_DE_DEVOLUCIONES, despues);
 
+/** «Pedir el pago de facturas a Administración» de un proveedor (su id sale de la ficha). */
+export const rutaDePedirElPago = (proveedorId: string): string =>
+  `${RUTA_DE_COMPRAS}/proveedores/${encodeURIComponent(proveedorId)}/pedir-pago`;
+
 /** «Proveedores con saldo» (Compras CP-5b): lo que se le debe a cada proveedor, con el orden elegido en la dirección (`?orden=vencidas`; sin orden, por lo que se debe). */
 export const RUTA_DE_PROVEEDORES_CON_SALDO = `${RUTA_DE_COMPRAS}/proveedores-con-saldo`;
 export const direccionDeProveedoresConSaldo = (orden: "debemos" | "vencidas"): string =>
   orden === "debemos"
     ? RUTA_DE_PROVEEDORES_CON_SALDO
     : `${RUTA_DE_PROVEEDORES_CON_SALDO}?orden=${orden}`;
+
+export const RUTA_DE_DIFERENCIAS = "/compras/diferencias";
+/** La lista de diferencias en un estado y, si sigue, desde el cursor. */
+export function direccionDeLasDiferencias(estado: string, despues?: string): string {
+  const parametros = new URLSearchParams({ estado, ...(despues === undefined ? {} : { despues }) });
+  return `${RUTA_DE_DIFERENCIAS}?${parametros.toString()}`;
+}
+
+export function rutaDeLaDiferencia(diferenciaId: string): string {
+  return `${RUTA_DE_DIFERENCIAS}/${encodeURIComponent(diferenciaId)}`;
+}
+
+export const RUTA_DE_TOLERANCIAS = `${RUTA_DE_DIFERENCIAS}/tolerancias`;

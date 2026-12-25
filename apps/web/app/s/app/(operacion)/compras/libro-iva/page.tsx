@@ -1,3 +1,4 @@
+import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cargarElLibroDeLaPantalla } from "../../../../../../servidor/libro-iva";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -29,6 +30,7 @@ export default async function PaginaDelLibroIva({
         <PantallaDelLibroIva
           libro={libro === null ? null : libro.dato}
           textos={textosDeCompras()}
+          titulo={texto({}, "compras.libro_iva.titulo")}
           desde={desde}
           hasta={hasta}
         />

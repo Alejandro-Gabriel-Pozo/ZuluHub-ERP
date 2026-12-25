@@ -6,6 +6,8 @@ import {
   listarLasNotasDeCredito,
   notasDeLaFactura,
   registrarLaNota,
+  devolucionesQueSePuedenCubrir,
+  type DevolucionQueSePuedeCubrir,
   type ClaseDeNotaWeb,
   type DependenciasDeNotasWeb,
   type ListaDeNotasParaLaPantalla,
@@ -93,6 +95,15 @@ export async function cargarLoDeCargarUnaNota(
     return NO_PERMITIDO;
   }
   return notasDeLaFactura(dependencias, contexto, facturaId);
+}
+
+/** Las devoluciones que la nota de crédito puede cubrir; si no se pueden leer, ninguna (la nota se carga igual y la devolución sigue pendiente). */
+export async function cargarLasDevolucionesPorCubrir(
+  contexto: ContextoOperativo,
+  facturaId: string,
+): Promise<readonly DevolucionQueSePuedeCubrir[]> {
+  const r = await devolucionesQueSePuedenCubrir(dependencias, contexto, facturaId);
+  return r.ok ? r.dato : [];
 }
 
 /** «Guardar» la nota: la clave de idempotencia, la factura y la nota viajan en el pedido; el proveedor, la empresa y la persona los decide el servidor. */

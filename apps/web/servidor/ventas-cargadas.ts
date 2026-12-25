@@ -48,6 +48,7 @@ import type {
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { eleccionDeTicketsDe } from "./clientes-de-ventas-cargadas";
 import { textoDe } from "./formularios-de-caja";
 import { sucursalDelPedido } from "./sucursal-elegida";
 import { dependenciasDeSesion } from "./sesion";
@@ -242,6 +243,8 @@ export async function cargarElComprobanteDeLaPantalla(
       numero: enteroDe(textoDe(datos, "numero")),
       fecha: textoDe(datos, "fecha"),
       facturaAsociadaId: opcionalDe(datos, "factura"),
+      clienteId: opcionalDe(datos, "cliente"),
+      tickets: eleccionDeTicketsDe(datos),
       receptorDocumento: opcionalDe(datos, "documento"),
       receptorNombre: opcionalDe(datos, "nombre"),
       lineas: renglonesDe(datos),
@@ -257,9 +260,10 @@ export async function cargarElComprobanteDeLaPantalla(
 
 /**
  * Los datos de la factura que el papel tenía y el formulario no edita (referencia, vencimiento del CAE, período del servicio y vencimiento de pago): los liga la página con `bind` desde el detalle que leyó, así la corrección no los pierde.
- * Cliente (el que se eligió de la lista) NO viaja: el detalle no lo trae todavía (pendiente anotado en el PR).
+ * El cliente viaja: el que tenía se conserva y con «Pendiente de cobro» se puede elegir otro (0242).
  */
 export type ConservadosDeLaCorreccion = Readonly<{
+  clienteId: string | null;
   referencia: string | null;
   caeVencimiento: string | null;
   fechaDeServicioDesde: string | null;
@@ -305,6 +309,9 @@ export async function corregirElComprobanteDeLaPantalla(
         cobro: { tipo: "CONSERVAR" },
         cae: opcionalDe(datos, "cae"),
         ...conservados,
+        // Con el campo «Cliente» a la vista manda lo que dice (vacío: se le sacó); sin él, se conserva el que tenía.
+        clienteId: datos.has("cliente") ? opcionalDe(datos, "cliente") : conservados.clienteId,
+        tickets: eleccionDeTicketsDe(datos),
       },
     }),
   );

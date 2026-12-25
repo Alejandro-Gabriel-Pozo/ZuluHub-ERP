@@ -39,6 +39,7 @@ export const ROTULO_DE_PERILLA: Readonly<Record<string, string>> = {
   facturar_antes_de_cobrar: "Facturar antes de cobrar",
   // A (DEC-CCL-021): «Cargar facturas a la cuenta» y su corte son textos de la consola de plataforma, lo más corto (decisión 175: textos delegados); pendientes del OK de Padre.
   cargar_facturas_a_cuenta: "Cargar facturas a la cuenta",
+  cargar_facturas_cargadas_a_cuenta: "Cargar facturas a mano a la cuenta",
   corte_de_cargo_de_facturas: "Corte del cargo de facturas",
 };
 
@@ -69,6 +70,8 @@ export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {
   venta_sin_emision: "Comprobantes de venta cargados",
   // SUPUESTO (DEC-RES-015): «Reservas», la palabra del dueño para el módulo (PR-1 de Reservas).
   reservas: "Reservas",
+  // El nombre del módulo de presupuestos (DEC-VEN-117), el mismo que en la pantalla de roles.
+  presupuestos: "Presupuestos",
 };
 
 const buscar = (tabla: Readonly<Record<string, string>>, clave: string): string =>

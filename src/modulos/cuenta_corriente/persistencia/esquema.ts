@@ -56,6 +56,57 @@ export type CuentaDelClienteDb = {
     cargada_en: Date;
     creado_en: Generated<Date>;
   };
+  comprobante_cargado_a_cuenta: {
+    id: Generated<string>;
+    empresa_id: string;
+    comprobante_id: string;
+    importe: string;
+    moneda: Generated<string>;
+    /** `null` solo si los tickets incluidos cubren todo el total. */
+    asiento_id: string | null;
+    eleccion: "SIN_TICKETS" | "INCLUYE_TICKETS" | "DEUDA_NUEVA";
+    tickets_pendientes: number;
+    cargado_por: string;
+    cargado_en: Date;
+    creado_en: Generated<Date>;
+  };
+  /** 0242: los tickets a cuenta que una factura cargada incluye. Solo se sueltan (al anularla), nunca se borran. */
+  ticket_de_comprobante_cargado: {
+    id: Generated<string>;
+    empresa_id: string;
+    comprobante_id: string;
+    ticket_id: string;
+    importe: string;
+    moneda: Generated<string>;
+    vigente: Generated<boolean>;
+    vinculado_por: string;
+    vinculado_en: Date;
+    soltado_por: string | null;
+    soltado_en: Date | null;
+    creado_en: Generated<Date>;
+  };
+  /** Tablas de otros módulos que esta lee (solo lectura) para saber qué tickets están sin facturar. */
+  ticket: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    numero: number;
+    fecha_negocio: Date | string;
+    estado: string;
+    cargado_a_parte_id: string | null;
+  };
+  asiento_de_saldo: {
+    id: Generated<string>;
+    empresa_id: string;
+    parte_id: string;
+    clase: string;
+    naturaleza: string;
+    importe: string;
+    origen_tipo: string;
+    origen_id: string;
+  };
+  saldo_de_asiento: { empresa_id: string; asiento_id: string; anulado: boolean };
+  documento_de_ticket: { empresa_id: string; ticket_id: string; vigente: boolean };
   /** 0211 (C): la compensación entre las dos cuentas de una parte: une el asiento A_COBRAR y el A_PAGAR. Solo inserción. */
   compensacion_de_saldo: {
     id: Generated<string>;

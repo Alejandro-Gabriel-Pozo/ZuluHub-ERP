@@ -35,6 +35,7 @@ const CON_ID = new Set([
   "COMPRA_CON_DEVOLUCIONES",
 ]);
 const TABLAS = [
+  "devolucion_cubierta_por_nota",
   "configuracion_de_compras",
   "ficha_de_compra_del_proveedor",
   "comprobante_de_la_ficha",
@@ -118,6 +119,16 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       join(import.meta.dirname, "../../migraciones", "0084_compras_devoluciones.sql"),
       "utf8",
     );
+    // 0221: qué nota de crédito cubre cada devolución.
+    const notaPendiente = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0221_devolucion_cubierta_por_nota.sql"),
+      "utf8",
+    );
+    // 0233: la que nota vigente cubre no se anula.
+    const cubiertaNoSeAnula = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0233_devolucion_cubierta_no_se_anula.sql"),
+      "utf8",
+    );
     const correccionDeLoRecibido = await readFile(
       join(import.meta.dirname, "../../migraciones", "0098_correccion_de_lo_recibido.sql"),
       "utf8",
@@ -149,6 +160,8 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       "utf8",
     );
     const fijas = [
+      ...notaPendiente.matchAll(/CONSTRAINT = '(\w+)'/g),
+      ...cubiertaNoSeAnula.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...frenosDeDevoluciones.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...vinculos.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...marcas.matchAll(/CONSTRAINT = '(\w+)'/g),

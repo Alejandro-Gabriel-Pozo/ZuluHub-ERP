@@ -14,6 +14,7 @@ import type { ProductoDeLaVenta } from "../venta/modelo-de-venta-rapida";
 import { textosDeLaVenta } from "../venta/modelo-de-venta-rapida";
 import { PantallaDeLaMesa, type PropsDePantallaDeLaMesa } from "./PantallaDeLaMesa.cliente";
 import { textosDeDividir } from "./textos-de-dividir";
+import type { CierreHecho } from "./useCerrarSinConsumo.cliente";
 import { armarLaCapacidadDeLaMesa, type CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 import {
   armarLaMesa,
@@ -152,6 +153,9 @@ const accionesFalsas = () => ({
   cambiarDeMesa: accionFalsa(),
   unir: accionFalsa(),
   dividir: accionFalsa(),
+  cerrarSinConsumo: vi.fn<(pedido: unknown) => Promise<Respuesta<CierreHecho>>>(() =>
+    Promise.resolve({ ok: true, dato: { avisos: [], yaExistia: false } }),
+  ),
   enviar: vi.fn<(pedido: unknown) => Promise<Respuesta<Envio>>>(() =>
     Promise.resolve(envioHecho()),
   ),
@@ -209,6 +213,7 @@ const pantalla = (
       cobrar: true,
       unir: true,
       dividir: true,
+      cerrarSinConsumo: false,
     }}
     rutaDeImpresoras={null}
     mesasParaUnir={null}
@@ -311,6 +316,11 @@ describe("PantallaDeLaMesa", () => {
     const campo = page.getByLabelText("Comensales");
     await expect.element(campo).toHaveValue("3");
     const guardar = page.getByRole("button", { name: "Guardar", exact: true });
+    // Comensales y «Guardar» en un renglón: el botón va al lado del recuadro, alineado por abajo.
+    const recuadro = campo.element().getBoundingClientRect();
+    const boton = guardar.element().getBoundingClientRect();
+    expect(boton.left).toBeGreaterThanOrEqual(recuadro.right);
+    expect(Math.abs(boton.bottom - recuadro.bottom)).toBeLessThan(2);
     await expect.element(guardar).toBeDisabled();
     await userEvent.fill(campo, "5");
     await expect.element(page.getByText("Hay más comensales que sillas")).toBeVisible();
@@ -728,7 +738,13 @@ describe("PantallaDeLaMesa", () => {
       ),
     );
     await expect.element(page.getByText("Unida a la mesa 3")).toBeVisible();
-    expect(page.getByRole("button").elements()).toHaveLength(0);
+    // El único botón es «Volver» (navega; no es una acción sobre la mesa).
+    expect(
+      page
+        .getByRole("button")
+        .elements()
+        .map((b) => b.textContent),
+    ).toEqual(["Volver"]);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
@@ -989,6 +1005,7 @@ describe("PantallaDeLaMesa", () => {
             cobrar: false,
             unir: false,
             dividir: false,
+            cerrarSinConsumo: false,
           },
         }),
       );
@@ -1013,7 +1030,64 @@ describe("PantallaDeLaMesa", () => {
       ],
     };
 
-    it("«Cobrar» está APAGADO mientras haya platos para enviar o que esperan (el estado, sin texto nuevo) y se enciende con todo enviado", async () => {
+    const SIN_ENVIAR = "Hay productos sin enviar. Envialos o sacalos para poder cobrar.";
+    const sinPermisoDeCobrar = {
+      puede: {
+        enviar: true,
+        imprimir: true,
+        reimprimir: true,
+        cobrar: false,
+        unir: false,
+        dividir: false,
+        cerrarSinConsumo: false,
+      },
+    };
+
+    it("con platos sin enviar se lee qué hacer junto a «Cobrar», y el botón lo describe (DEC-SAL-017)", async () => {
+      await render(pantalla(fichaConPlatos, accionesFalsas()));
+      await expect.element(page.getByText(SIN_ENVIAR)).toBeVisible();
+      await expect
+        .element(page.getByRole("button", { name: "Cobrar" }))
+        .toHaveAccessibleDescription(SIN_ENVIAR);
+    });
+
+    it("con todo enviado, o sin platos, no se lee la línea", async () => {
+      await render(pantalla(todoEnviado, accionesFalsas()));
+      expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+      await render(pantalla(fichaSinPlatos, accionesFalsas()));
+      expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+    });
+
+    it("a quien no puede cobrar no se le muestra ni el botón ni la línea", async () => {
+      await render(pantalla(fichaConPlatos, accionesFalsas(), sinPermisoDeCobrar));
+      expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+      expect(page.getByRole("button", { name: "Cobrar" }).elements()).toHaveLength(0);
+    });
+
+    it("con platos solo en espera, «Cobrar» apagado dice que hay que pedirlos o sacarlos, y no el texto de enviar (DEC-SAL-020)", async () => {
+      const soloEnEspera: FichaDeLaMesaDeLaPantalla = {
+        ...fichaConPlatos,
+        cuentas: [
+          {
+            cuentaId: "c1",
+            parte: null,
+            cobrada: false,
+            total: ARS("19000.00"),
+            lineas: [linea({ lineaId: "b", comanda: "ESPERA", descripcion: "Flan" })],
+          },
+        ],
+      };
+      await render(pantalla(soloEnEspera, accionesFalsas()));
+      await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
+      expect(page.getByText(SIN_ENVIAR).elements()).toHaveLength(0);
+      await expect
+        .element(page.getByRole("button", { name: "Cobrar" }))
+        .toHaveAccessibleDescription(
+          "Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.",
+        );
+    });
+
+    it("«Cobrar» está APAGADO mientras haya platos para enviar o que esperan y se enciende con todo enviado", async () => {
       await render(pantalla(fichaConPlatos, accionesFalsas()));
       await expect.element(page.getByRole("button", { name: "Cobrar" })).toBeDisabled();
       await render(pantalla(todoEnviado, accionesFalsas()));
@@ -1038,6 +1112,7 @@ describe("PantallaDeLaMesa", () => {
             cobrar: false,
             unir: false,
             dividir: false,
+            cerrarSinConsumo: false,
           },
         }),
       );
@@ -1045,5 +1120,26 @@ describe("PantallaDeLaMesa", () => {
       await render(pantalla(fichaSinPlatos, accionesFalsas()));
       await expect.element(page.getByRole("button", { name: "Cobrar" }).last()).toBeDisabled();
     });
+  });
+});
+
+describe("«Volver» al salón (DEC-PAN-132)", () => {
+  it("la flecha está en la ficha y lleva al mapa del salón, sin mandar nada al servidor", async () => {
+    const acciones = accionesFalsas();
+    await render(pantalla(fichaLibre, acciones));
+    await page.getByRole("button", { name: "Volver", exact: true }).click();
+    expect(router.push).toHaveBeenCalledWith("/salon");
+    for (const accion of Object.values(acciones)) expect(accion).not.toHaveBeenCalled();
+  });
+});
+
+describe.each([390, 1280])("PantallaDeLaMesa: el total (%i px)", (ancho) => {
+  it("el total de la cuenta se escribe más grande que el resto", async () => {
+    await page.viewport(ancho, 900);
+    await render(pantalla(fichaConPlatos, accionesFalsas()));
+    await expect.element(page.getByText("$ 21.500,50")).toBeVisible();
+    const total = document.querySelector("[data-total-de-la-cuenta]") as Element;
+    const letra = (e: Element) => parseFloat(getComputedStyle(e).fontSize);
+    expect(letra(total)).toBeGreaterThan(letra(document.body));
   });
 });

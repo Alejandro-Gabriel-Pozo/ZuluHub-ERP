@@ -176,6 +176,52 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
         .execute();
       return filas.length;
     },
+    async productoAnulado(empresa, estadiaId) {
+      const f = await db
+        .selectFrom("renglon_pactado")
+        .select("producto_id")
+        .where("empresa_id", "=", empresa)
+        .where("estadia_id", "=", estadiaId)
+        .where("estado", "=", "ANULADO")
+        .where((eb) =>
+          eb.or([
+            eb("clave_de_ocupacion", "is", null),
+            eb("clave_de_ocupacion", "not in", ["INCLUIDO", "MENOR_INCLUIDO"]),
+          ]),
+        )
+        .orderBy("creado_en", "desc")
+        .orderBy("id", "desc")
+        .limit(1)
+        .executeTakeFirst();
+      return f?.producto_id ?? null;
+    },
+    async estadiasSinPrecio(empresa, sucursalId) {
+      const filas = await sql<{
+        estadia_id: string;
+        reserva_id: string;
+        habitacion: string;
+        titular: string;
+        entrada: string;
+        salida: string;
+      }>`
+        select e.id as estadia_id, e.reserva_id, r.nombre as habitacion, e.titular, e.entrada::text as entrada, e.salida::text as salida
+          from estadia e
+          join recurso r on r.id = e.recurso_id and r.empresa_id = e.empresa_id
+         where e.empresa_id = ${empresa} and e.sucursal_id = ${sucursalId}
+           and e.estado in ('CONFIRMADA', 'EN_CASA') and e.importe_pactado is null and e.reserva_id is not null
+           and (select count(distinct v.noche) from renglon_pactado v
+                 where v.empresa_id = e.empresa_id and v.estadia_id = e.id and v.estado = 'VIGENTE'
+                   and v.noche >= e.entrada and v.noche < e.salida) < e.salida - e.entrada
+         order by e.entrada, r.nombre, e.id`.execute(db);
+      return filas.rows.map((f) => ({
+        estadiaId: f.estadia_id,
+        reservaId: f.reserva_id,
+        habitacion: f.habitacion,
+        titular: f.titular,
+        entrada: f.entrada,
+        salida: f.salida,
+      }));
+    },
     async cortesias(empresa, sucursales, desde, hasta) {
       if (sucursales !== null && sucursales.length === 0) return [];
       const jornada = sql<string>`fecha_de_negocio(p.hecho_en, e.zona_horaria, s.hora_de_corte)`;
@@ -234,6 +280,25 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
         .where("estado", "=", "VIGENTE")
         .executeTakeFirst();
       return f?.total ?? null;
+    },
+    async totalPorNoche(empresa, estadia) {
+      // Las noches de la estadía se cuentan con enteros (sin husos) y se suman las que tengan renglones fuera de ese rango, para no esconderlas.
+      const filas = await sql<{ noche: string; total: string | null; regalable: boolean }>`
+        with vigentes as (
+          select noche, importe from renglon_pactado
+           where empresa_id = ${empresa} and estadia_id = ${estadia.id} and estado = 'VIGENTE'
+        ), noches as (
+          select ${estadia.entrada}::date + g as noche
+            from generate_series(0, ${estadia.salida}::date - ${estadia.entrada}::date - 1) as g
+          union
+          select noche from vigentes
+        )
+        select n.noche::text as noche, sum(v.importe)::numeric(18,2)::text as total,
+               coalesce(sum(v.importe) > 0, true) as regalable
+          from noches n left join vigentes v on v.noche = n.noche
+         group by n.noche
+         order by n.noche`.execute(db);
+      return filas.rows;
     },
     async quitarImporteSuelto(empresa, estadiaId) {
       await db

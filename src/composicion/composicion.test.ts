@@ -7,6 +7,10 @@ import {
   DECLARACIONES_DE_RESERVAS,
 } from "../modulos/reservas/publico";
 import {
+  DECLARACIONES_DE_CONSULTAS_DE_PRESUPUESTOS,
+  DECLARACIONES_DE_PRESUPUESTOS,
+} from "../modulos/presupuestos/publico";
+import {
   DECLARACIONES_DE_CONSULTAS_DE_TARIFAS,
   DECLARACIONES_DE_TARIFAS,
 } from "../modulos/tarifas/publico";
@@ -716,6 +720,8 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   // T2 de Reservas: las tarifas; cada caso y consulta exige su acción de `reservas` (módulo interno, D-32) dentro de su transacción.
   casosDeUsoDeTarifas: { conGuard: DECLARACIONES_DE_TARIFAS },
   consultasDeTarifas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_TARIFAS },
+  casosDeUsoDePresupuestos: { conGuard: DECLARACIONES_DE_PRESUPUESTOS },
+  consultasDePresupuestos: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_PRESUPUESTOS },
   cobroACuenta: { conGuard: DECLARACIONES_DE_COBRO_A_CUENTA },
   cobranzaACuenta: { conGuard: DECLARACIONES_DE_COBRANZA_A_CUENTA },
   consultasDeLaCobranzaACuenta: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA },
@@ -764,6 +770,10 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   lecturasCompartidas: {
     sinGuard:
       "no es una consulta: junta en una transacción de solo lectura las que ya hace el pedido, y cada una exige SU acción al guard",
+  },
+  origenesDeCobros: {
+    sinGuard:
+      "no es un grupo de casos: la lectura exige `cajas.ver` (y pregunta `ventas.ver` para el enlace) dentro de su transacción de solo lectura",
   },
   consultasDeSesion: { sinGuard: "contexto SESION: todavía no hay empresa; acota la base (RLS)" },
   // Corrección de atomicidad de «Guardar» en la ficha del producto (revisión de #924): las dos escrituras corren en UNA

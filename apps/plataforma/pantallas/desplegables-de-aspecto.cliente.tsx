@@ -42,7 +42,7 @@ export function DesplegablesDeAspecto({
       <legend className={propios["leyenda"]}>Aspecto</legend>
       <Pila separacion={4}>
         <Selector
-          dato="pendiente"
+          dato="estilo-de-submarca"
           etiqueta="Estilo"
           nombre="estilo"
           opciones={ESTILOS}
@@ -54,7 +54,7 @@ export function DesplegablesDeAspecto({
           deshabilitado={deshabilitado}
         />
         <Selector
-          dato="pendiente"
+          dato="superficie-de-submarca"
           etiqueta="Superficie"
           nombre="superficie"
           opciones={SUPERFICIES}
@@ -66,7 +66,7 @@ export function DesplegablesDeAspecto({
           deshabilitado={deshabilitado}
         />
         <Selector
-          dato="pendiente"
+          dato="esquinas-de-submarca"
           etiqueta="Esquinas"
           nombre="esquinas"
           opciones={ESQUINAS}
@@ -78,7 +78,7 @@ export function DesplegablesDeAspecto({
           deshabilitado={deshabilitado}
         />
         <Selector
-          dato="pendiente"
+          dato="titulos-de-submarca"
           etiqueta="Títulos"
           nombre="titulos"
           opciones={TITULOS}
@@ -90,7 +90,7 @@ export function DesplegablesDeAspecto({
           deshabilitado={deshabilitado}
         />
         <Selector
-          dato="pendiente"
+          dato="ingreso-de-submarca"
           etiqueta="Ingreso"
           nombre="ingreso"
           opciones={INGRESOS}

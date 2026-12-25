@@ -5,6 +5,7 @@ import {
   armarLaListaDeDevoluciones,
   existenciaParaMostrar,
   opcionesDeCompraDelProducto,
+  productosQueSeOfrecen,
   type ComprasParaDevolverParaLaPantalla,
   type FichaDeDevolucionParaLaPantalla,
   type HojaDeDevolverParaLaPantalla,
@@ -104,6 +105,7 @@ describe("armarLaListaDeDevoluciones", () => {
         motivo: "Temperatura",
         fechaNegocio: "2026-11-24",
         estado: "CONFIRMADA",
+        notaPendiente: false,
         renglones: 1,
       },
       {
@@ -113,6 +115,7 @@ describe("armarLaListaDeDevoluciones", () => {
         motivo: "Vencida",
         fechaNegocio: "2026-11-23",
         estado: "ANULADA",
+        notaPendiente: false,
         renglones: 2,
       },
     ],
@@ -157,6 +160,7 @@ describe("armarLaFichaDeDevolucion", () => {
     motivo: "Temperatura",
     fechaNegocio: "2026-11-24",
     estado: "CONFIRMADA",
+    notaPendiente: false,
     motivoDeAnulacion: null,
     remito: null,
     lineas: [{ numero: 1, producto: "Leche entera 1 L", cantidad: "24.0000", unidadId: "UNIDAD" }],
@@ -185,6 +189,7 @@ describe("armarLaFichaDeDevolucion", () => {
     const anulada: FichaDeDevolucionParaLaPantalla = {
       ...ficha,
       estado: "ANULADA",
+      notaPendiente: false,
       motivoDeAnulacion: "Error de carga",
     };
     const f = armarLaFichaDeDevolucion(anulada, textos, { devolver: true, anular: true });
@@ -222,6 +227,7 @@ describe("existenciaParaMostrar", () => {
 const C1 = "50000000-0000-4000-8000-000000000001";
 const C2 = "50000000-0000-4000-8000-000000000002";
 const compras: ComprasParaDevolverParaLaPantalla = {
+  compraObligatoria: false,
   lineas: [
     {
       recepcionId: C1,
@@ -265,7 +271,11 @@ describe("opcionesDeCompraDelProducto", () => {
       opcionesDeCompraDelProducto(null, { productoId: P1, unidadId: "UNIDAD" }, textos),
     ).toEqual([]);
     expect(
-      opcionesDeCompraDelProducto({ lineas: [] }, { productoId: P1, unidadId: "UNIDAD" }, textos),
+      opcionesDeCompraDelProducto(
+        { compraObligatoria: false, lineas: [] },
+        { productoId: P1, unidadId: "UNIDAD" },
+        textos,
+      ),
     ).toEqual([]);
   });
 });
@@ -297,5 +307,16 @@ describe("armarElPedidoDeDevolucion con compra de origen", () => {
           ?.lineas,
       ).toEqual([{ productoId: P1, cantidad: "4" }]);
     }
+  });
+});
+
+describe("sin recepción separada (la compra es obligatoria)", () => {
+  const obligatorias = { ...compras, compraObligatoria: true };
+
+  it("solo se ofrecen los productos que vienen de alguna compra del proveedor; si no es obligatoria, todos", () => {
+    const productos = [{ productoId: P1 }, { productoId: "sin-compra" }];
+    expect(productosQueSeOfrecen(productos, obligatorias)).toEqual([{ productoId: P1 }]);
+    expect(productosQueSeOfrecen(productos, compras)).toEqual(productos);
+    expect(productosQueSeOfrecen(productos, null)).toEqual(productos);
   });
 });

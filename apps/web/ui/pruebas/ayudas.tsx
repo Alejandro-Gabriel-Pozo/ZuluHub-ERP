@@ -165,3 +165,10 @@ export async function verificarFoco(
   expect(estilo.outlineStyle).toBe("solid");
   expect(parseFloat(estilo.outlineWidth)).toBeGreaterThanOrEqual(3);
 }
+
+/** ¿El navegador avisaría al salir ahora? (El aviso de datos sin guardar.) */
+export function avisaAlSalir(): boolean {
+  const evento = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(evento);
+  return evento.defaultPrevented;
+}

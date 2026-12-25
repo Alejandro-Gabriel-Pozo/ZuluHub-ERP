@@ -132,6 +132,7 @@ describe("verLaFichaDeProducto", () => {
         unidadBaseId: "UNIDAD",
         activo: true,
         seVende: true,
+        admiteAlicuota: true,
         seCompra: false,
         admiteControlDeStock: false,
         admiteFracciones: true,
@@ -196,6 +197,7 @@ describe("verLaFichaDeProducto", () => {
     });
     const r = await verLaFichaDeProducto(d, contexto, ID);
     expect(r.ok && r.dato.seVende).toBe(false);
+    expect(r.ok && r.dato.admiteAlicuota).toBe(true);
   });
 
   it("admiteFracciones: solo un producto activo que se vende y es «por unidad»; porcionesOfrecidas sale como está guardada", async () => {
@@ -540,7 +542,7 @@ describe("guardarLaFichaDeProducto", () => {
         ok({
           producto: {
             ...PRODUCTO,
-            claseDeUso: "INSUMO",
+            claseDeUso: "ELABORADO",
             nombreDeCocina: null,
             descripcionEnCarta: null,
             alicuota: null,

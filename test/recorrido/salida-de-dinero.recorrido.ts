@@ -137,8 +137,37 @@ describe.skipIf(base === null)(
       expect(vigilante.tomar()).toEqual([]);
     });
 
-    it("con la caja abierta: carga la salida y con DOBLE TOQUE queda una sola; el esperado en efectivo baja", async () => {
+    it("con algo escrito y sin guardar, ir a otra pantalla avisa: «Seguir editando» conserva lo escrito y «Salir sin guardar» sale", async () => {
       await abrirLaCaja();
+      await pagina.goto(`${mundo.url}/caja/salida-de-dinero`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Motivo").fill("Compra de hielo");
+      const irACaja = async () => {
+        await abrirElMenuLateral(pagina);
+        const entrada = menu().locator('a[href="/caja"]');
+        await entrada.waitFor({ state: "attached" });
+        await entrada.dispatchEvent("click");
+      };
+      await irACaja();
+      await pagina.getByRole("heading", { name: "Hay cambios sin guardar" }).waitFor();
+      await pagina.getByRole("button", { name: "Seguir editando" }).click();
+      expect(await pagina.getByLabel("Motivo").inputValue()).toBe("Compra de hielo");
+      // Recargar: avisa el navegador con su propio cuadro; se cancela y la pantalla sigue.
+      const aviso = pagina.waitForEvent("dialog");
+      const recarga = pagina.evaluate("window.location.reload()");
+      const cuadro = await aviso;
+      expect(cuadro.type()).toBe("beforeunload");
+      await cuadro.dismiss();
+      await recarga;
+      expect(await pagina.getByLabel("Motivo").inputValue()).toBe("Compra de hielo");
+      await irACaja();
+      await pagina.getByRole("button", { name: "Salir sin guardar" }).click();
+      await pagina.waitForURL(/\/caja$/);
+      expect(await contar("movimiento_de_dinero")).toBe(0);
+      vigilante.tomar();
+    });
+
+    it("con la caja abierta: carga la salida y con DOBLE TOQUE queda una sola; el esperado en efectivo baja", async () => {
       await pagina.goto(`${mundo.url}/caja/salida-de-dinero`);
       await pagina.waitForLoadState("networkidle");
       // El retiro del dueño no lleva rubro ni sucursal; el gasto menor sí, y sin rubro el botón queda apagado.
@@ -179,6 +208,29 @@ describe.skipIf(base === null)(
       ).toEqual([{ rubro_id: rubroId, sucursal_imputada_id: sucursal }]);
       await sinViolacionesDeAxe();
       expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("en «Caja», desde el menú: la salida muestra su rubro y suma en «Total por rubro»; con solo efectivo no hay total por medio", async () => {
+      // Otra pestaña: la de la salida queda como está para anularla después.
+      const caja = await contexto.newPage();
+      const vigilanteDeCaja = await vigilar(caja, HOST_DEL_RECORRIDO);
+      await caja.goto(`${mundo.url}/`);
+      await caja.waitForLoadState("networkidle");
+      await abrirElMenuLateral(caja);
+      const entrada = caja
+        .getByRole("navigation", { name: "Navegación principal" })
+        .locator('a[href="/caja"]');
+      await entrada.waitFor({ state: "attached" });
+      await entrada.dispatchEvent("click");
+      await caja.waitForURL(/\/caja$/);
+      await caja.getByText(/Limpieza · Compra de hielo/).waitFor();
+      const totales = caja.getByRole("list", { name: "Total por rubro" });
+      expect(await totales.textContent()).toContain("Limpieza");
+      expect(await totales.textContent()).toContain("250,50");
+      expect(await caja.getByRole("list", { name: "Total por medio" }).count()).toBe(0);
+      expect(await violacionesGravesDeAxe(caja)).toEqual([]);
+      expect(vigilanteDeCaja.tomar()).toEqual([]);
+      await caja.close();
     });
 
     it("la anula con motivo: registro espejo, el esperado vuelve al fondo, nada se borra, y queda «Anulado»", async () => {

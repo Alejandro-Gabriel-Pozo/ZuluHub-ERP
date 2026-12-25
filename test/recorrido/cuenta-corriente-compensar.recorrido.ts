@@ -134,6 +134,8 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     await pagina.waitForLoadState("networkidle");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
+    await pagina.getByText(/^Cliente: /).waitFor();
+    await pagina.getByRole("heading", { name: "Resultado" }).waitFor();
     const importes = pagina.getByRole("textbox", { name: /^Importe a compensar/ });
     await importes.nth(0).fill("600");
     await importes.nth(1).fill("500");
@@ -148,6 +150,19 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     await pagina.getByRole("heading", { name: "Compensaciones hechas" }).waitFor();
     expect(await asientos("anula_a is null")).toBe("2");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // En el celular la compensación hecha es un bloque: el motivo y «Anular» quedan dentro de la pantalla.
+    const tamano = pagina.viewportSize() ?? { width: 1280, height: 720 };
+    await pagina.setViewportSize({ width: 390, height: 844 });
+    for (const control of [
+      pagina.getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" }),
+      pagina.getByRole("button", { name: "Anular", exact: true }),
+    ]) {
+      const caja = await control.boundingBox();
+      expect(caja).not.toBeNull();
+      expect((caja?.x ?? 0) + (caja?.width ?? 0)).toBeLessThanOrEqual(390);
+    }
+    await pagina.setViewportSize(tamano);
 
     await pagina
       .getByRole("textbox", { name: "Motivo de la anulación (obligatorio)" })
@@ -164,6 +179,23 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: compensar cuentas
     );
     // Las dos deudas vuelven a quedar abiertas: $1.000 que nos debe y $600 que le debemos.
     expect(abierto).toEqual([{ v: "1600.00" }]);
+    // En el celular la página no se desplaza hacia el costado: las tablas anchas lo hacen dentro de su caja.
+    await pagina.setViewportSize({ width: 390, height: 844 });
+    await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
+    await pagina.waitForLoadState("networkidle");
+    expect(
+      await pagina.evaluate<number>("document.documentElement.scrollWidth"),
+    ).toBeLessThanOrEqual(390);
+    // Cada movimiento es un bloque: el campo termina dentro de la pantalla, sin deslizar ninguna caja.
+    for (const campo of await pagina.getByRole("textbox", { name: /^Importe a compensar/ }).all()) {
+      const caja = await campo.boundingBox();
+      expect((caja?.x ?? 0) + (caja?.width ?? 0)).toBeLessThanOrEqual(390);
+      expect(caja?.x ?? -1).toBeGreaterThanOrEqual(0);
+    }
+    const despues = await pagina.getByRole("rowheader", { name: "Saldo después" }).boundingBox();
+    expect(despues).not.toBeNull();
+    expect((despues?.x ?? 0) + (despues?.width ?? 0)).toBeLessThanOrEqual(390);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     // La dirección escrita entera (constante y plantilla): así la lee la regla de recorrido por pantalla.
     await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/compensar`);
     expect(vigilante.tomar()).toEqual([]);

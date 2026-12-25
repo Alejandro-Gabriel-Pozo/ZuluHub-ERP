@@ -427,6 +427,8 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
         cuentaNombre: "Terminal 1",
         importe: pesos("-12.34"),
         motivo: "Faltante",
+        ingreso: null,
+        rubroId: null,
         anulaA: null,
         anuladoPor: anulacion.valor.anulacionId,
         corrigeJornada: null,

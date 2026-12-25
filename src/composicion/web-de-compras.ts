@@ -20,6 +20,7 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
    * cerrado (el caso de uso lo traduce a `ALMACEN_NO_DISPONIBLE`).
    */
   const almacen: AlmacenDeArchivos = {
+    guardar: (pedido) => conexiones.almacenDeArchivos().guardar(pedido),
     leer: (pedido) => conexiones.almacenDeArchivos().leer(pedido),
     firmarSubida: (pedido) => conexiones.almacenDeArchivos().firmarSubida(pedido),
     firmarDescarga: (pedido) => conexiones.almacenDeArchivos().firmarDescarga(pedido),
@@ -37,8 +38,8 @@ export function armarWebDeCompras({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         stock: crearPuertosDeStock({ reglas }),
-        egresoDeCaja: crearEgresoDeCaja(),
-        ingresoDeCaja: crearIngresoDeCaja(),
+        egresoDeCaja: crearEgresoDeCaja(reglas),
+        ingresoDeCaja: crearIngresoDeCaja(reglas),
         salidasDeCaja: crearSalidasParaCompras(),
         libroDeProveedores: crearLibroDeProveedores(),
         almacen,

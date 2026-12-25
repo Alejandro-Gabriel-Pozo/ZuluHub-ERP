@@ -83,6 +83,17 @@ const facturaC = facturaArmada(
   {},
   contextoDeEmision({ emisor: emisorInstantaneo({ condicionIva: "MONOTRIBUTO" }) }),
 );
+describe("la fecha de creación del PDF es el comienzo del día de emisión en Argentina", () => {
+  it("la emisión del 31/12 es el 31/12 a las 03:00 UTC, no el 30 ni las 00:00 UTC", () => {
+    const m = modeloDe(facturaB);
+    const entrada = entradaDelPdf({
+      ...m,
+      fiscal: { ...m.fiscal, fecha: "2026-12-31" as Modelo["fiscal"]["fecha"] },
+    });
+    expect(entrada.creadoEn.toISOString()).toBe("2026-12-31T03:00:00.000Z");
+  });
+});
+
 const facturaEnProduccion = facturaArmada(
   consumidorFinal,
   [renglon("1210.00", "1", "21", null, "Torta")],
@@ -511,7 +522,8 @@ describe("las guardas: fallan cerrado, sin dibujar un PDF a medias", () => {
     if (r === undefined) throw new Error("la factura de prueba no tiene renglones");
     const desmedido = {
       ...e,
-      hoja: { ...e.hoja, renglones: [{ ...r, descripcion: "W".repeat(30000) }] },
+      // Con 2.000 ya no entra; 8.000 deja margen. Con 30.000 solo se medía más texto (1,4 s en vez de 0,1 s).
+      hoja: { ...e.hoja, renglones: [{ ...r, descripcion: "W".repeat(8000) }] },
     };
     const error = await generarPdfDeLaFactura(desmedido).then(
       () => null,

@@ -1,0 +1,7 @@
+{
+  "grupo": "web (compras: modelo de la nueva compra)",
+  "archivos": "apps/web/ui/plantillas/compras/nueva/modelo-de-nueva-compra.ts,apps/web/ui/plantillas/compras/nueva/listas-para-elegir.ts",
+  "minutos": 2,
+  "pruebas": "test/web/compras-nueva-modelo.test.ts test/web/compras-nueva-modelo-bordes.test.ts",
+  "nivel": "CRITICO"
+}

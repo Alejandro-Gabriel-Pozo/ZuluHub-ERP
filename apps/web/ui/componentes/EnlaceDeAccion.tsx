@@ -8,12 +8,24 @@ export type PropsDeEnlaceDeAccion = Readonly<{
   children: ReactNode;
   /** `secundaria`: el aspecto del botón secundario (acciones de una tarjeta o de una lista, como «Editar»). Sin decirlo, la primaria. */
   variante?: "primaria" | "secundaria";
+  /** El enlace es la opción elegida de un grupo (el orden de una lista): lleva `aria-current` y se pinta como tal. */
+  actual?: boolean;
 }>;
 
 /** Un enlace con el aspecto del botón primario (o del secundario): navega, no envía nada (para eso está `Boton`). */
-export function EnlaceDeAccion({ href, children, variante = "primaria" }: PropsDeEnlaceDeAccion) {
+export function EnlaceDeAccion({
+  href,
+  children,
+  variante = "primaria",
+  actual = false,
+}: PropsDeEnlaceDeAccion) {
   return (
-    <a className={estilos["enlace"]} data-variante={variante} href={href}>
+    <a
+      className={estilos["enlace"]}
+      data-variante={variante}
+      href={href}
+      {...(actual ? { "aria-current": "true" as const } : {})}
+    >
       {children}
     </a>
   );

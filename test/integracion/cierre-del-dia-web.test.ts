@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
   cancelarElCierre,
   cerrarElDia,
+  registrarLaDiferencia,
   corregirElMedio,
   darElConforme,
   declararElTotal,
@@ -12,18 +13,25 @@ import {
 import type { CierreParaLaPantalla } from "../../src/capacidades/experiencia/vista-del-cierre";
 import { cargarElCierre } from "../../src/composicion/lectura-del-cierre";
 import type { Respuesta } from "../../src/capacidades/experiencia/respuesta";
-import { ok } from "../../src/primitivas/resultado/resultado";
+import { err, ok } from "../../src/primitivas/resultado/resultado";
 import { crearMundoDeCobro, type MundoDeCobro } from "./caja-cobrar-apoyo";
 import {
   armarCierreConCaja,
+  conteoDe,
   jornadaConCobros,
   ticketsFalsos,
   type CobroDePrueba,
   type JornadaLista,
   type OpcionesDeJornada,
 } from "./caja-cierre-del-dia-apoyo";
-import { REGLAS_DE_CAJA, armarCaja, crearEntornoDeCaja } from "./caja-configuracion-apoyo";
-import { claveNueva } from "./caja-operacion-apoyo";
+import {
+  REGLAS_DE_CAJA,
+  armarCaja,
+  crearEntornoDeCaja,
+  sumarPersona,
+} from "./caja-configuracion-apoyo";
+import { claveNueva, conAhora, pesos } from "./caja-operacion-apoyo";
+import { rubroDeBase } from "./compras-gastos-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 
 /**
@@ -81,6 +89,18 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       // Salón: el número de la mesa de las cuentas anuladas (acá no hay mesas: cae a «Ticket N»).
       consultasDeSalon: () => ({
         numerosDeMesaDeCuentas: () => Promise.resolve(ok([])),
+      }),
+      // De qué ticket es cada cobro: tiene sus pruebas en `cuenta-corriente-cobranza-a-cuenta.test.ts` (ventas y libro reales).
+      origenesDeCobros: () =>
+        Promise.resolve(ok({ puedeVerTickets: false, porOrigen: new Map<string, never>() })),
+      // Compras: el nombre del rubro de las salidas (su consulta tiene sus propias pruebas).
+      consultasDeRubros: () => ({
+        listarNombresDeRubros: async () => {
+          const { rows } = await dueno.query<{ id: string; nombre: string }>(
+            "select id, nombre from rubro_de_gasto",
+          );
+          return ok(rows);
+        },
       }),
       // Identidad: el correo de las personas pedidas que conoce.
       consultasDeIdentidad: () =>
@@ -312,7 +332,7 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     ).toBe(1);
   });
 
-  it("cerrar el día: sin reconocer lo que hay que reconocer es el genérico; con otra huella, «cambiaron»; bien, cierra UNA vez aunque lleguen dos a la vez, y queda con quién y cuándo", async () => {
+  it("cerrar el día: sin reconocer lo que hay que reconocer dice qué falta y no escribe; con otra huella, «cambiaron»; bien, cierra UNA vez aunque lleguen dos a la vez, y queda con quién y cuándo", async () => {
     const m = await mundo();
     const j = await listo(
       m,
@@ -340,7 +360,7 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
         ...cambios,
       });
 
-    expect(codigoDe(await cerrar({ reconocimientos: [] }))).toBe(GENERICO);
+    expect(codigoDe(await cerrar({ reconocimientos: [] }))).toBe("CIERRE_FALTA_RECONOCER");
     expect(codigoDe(await cerrar({ huellaVista: "0".repeat(64) }))).toBe(
       "CIERRE_CONTROLES_CAMBIARON",
     );
@@ -374,10 +394,318 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
     // Cerrada: la conciliación es la foto guardada y ya no se puede corregir ni declarar.
     expect(cerrada.conciliacion?.enVivo).toBe(false);
     expect(cerrada.cobros?.cobros.every((x) => !x.correccionPosible)).toBe(true);
-    expect(cerrada.medios).toEqual([]);
+    // Cerrada ya no se corrige nada, pero los medios se ofrecen para «Registrar diferencia».
+    expect(cerrada.cajasDelDia).toHaveLength(1);
+    expect(cerrada.medios.length).toBeGreaterThan(0);
     // Repetir el mismo pedido sobre la jornada cerrada es el mismo cierre; otro contenido, el genérico.
     expect((await cerrar({}, 71)).ok).toBe(true);
     expect(codigoDe(await cerrar({ reconocimientos: [] }, 72))).toBe(GENERICO);
+  });
+
+  it("día cerrado: lista las salidas con su rubro y suma el total sin la anulada; antes de cerrar no hay salidas; sin ver rubros quedan sin rubro; otra empresa no las ve", async () => {
+    // Con Compras en el plan: el rubro de la salida es suyo.
+    const m = await crearMundoDeCobro(entornoBase, dueno, caja, {
+      plan: ["caja", "cierre", "compras"],
+    });
+    personas.set(m.persona, CORREO);
+    const j = await listo(m, [{ medio: "EFECTIVO", importe: "50.00" }], { sinCerrar: true });
+    const rubroId = await rubroDeBase(dueno, m);
+    const salida = await caja.casos.registrarSalidaDeDinero(j.ctx(10), {
+      claveDeIdempotencia: claveNueva(),
+      cajaId: m.cajaId,
+      medioDePagoId: m.medios.EFECTIVO,
+      cuentaDeCobroId: null,
+      categoria: "GASTO_MENOR",
+      importe: pesos("800.00"),
+      motivo: "Compra de hielo",
+      tercero: null,
+      rubroId,
+    });
+    if (!salida.ok) throw new Error(`no salió: ${JSON.stringify(salida.error)}`);
+    const egreso = await caja.casos.registrarMovimientoManual(j.ctx(11), {
+      claveDeIdempotencia: claveNueva(),
+      sesionId: j.sesionId,
+      sentido: "EGRESO",
+      importe: pesos("5.00"),
+      motivo: "Me equivoqué",
+    });
+    if (!egreso.ok) throw new Error("no egresó");
+    const anulacion = await caja.casos.anularMovimientoDeCaja(j.ctx(12), {
+      claveDeIdempotencia: claveNueva(),
+      movimientoId: egreso.valor.movimientoId,
+      motivo: "Carga de más",
+    });
+    expect(anulacion.ok).toBe(true);
+    const cerrada = await caja.casos.cerrarSesion(j.ctx(30), {
+      sesionId: j.sesionId,
+      conteo: conteoDe("250.00"),
+      otros: [],
+      conformeGeneral: false,
+      observacion: null,
+    });
+    if (!cerrada.ok) throw new Error(`no cerró la caja: ${JSON.stringify(cerrada.error)}`);
+    await dato(empezar(m, j));
+    const enCierre = await cargar(m, j);
+    expect(enCierre.salidas).toBeNull();
+    const cierreDelDia = await cerrarElDia(d, j.ctx(60), m.sucursal, {
+      fechaDeNegocio: j.fecha,
+      huellaVista: enCierre.huella,
+      reconocimientos: enCierre.controles
+        .filter((c) => c.severidad === "RECONOCIBLE" && c.cantidad > 0)
+        .map((c) => ({ modulo: c.modulo, clave: c.clave, texto: "" })),
+    });
+    expect(codigoDe(cierreDelDia)).toBe("OK");
+
+    const visto = await cargar(m, j, 70);
+    expect(visto.salidas?.total).toBe("-800.00");
+    expect(
+      visto.salidas?.salidas.map((x) => [x.nombre, x.motivo, x.importe, x.anulada, x.medioTipo]),
+    ).toEqual([
+      ["SALIDA_DE_DINERO", "Compra de hielo", "-800.00", false, "EFECTIVO"],
+      ["EGRESO_MANUAL", "Me equivoqué", "-5.00", true, "EFECTIVO"],
+    ]);
+    expect(visto.salidas?.salidas[0]?.rubro).not.toBeNull();
+    expect(visto.salidas?.salidas[1]?.rubro).toBeNull();
+
+    // Sin permiso de ver rubros (la consulta lo rechaza) el día se ve igual, sin el nombre del rubro.
+    const sinRubros: DependenciasDeCierreWeb = {
+      ...d,
+      consultasDeRubros: () => ({
+        listarNombresDeRubros: () => Promise.resolve(err("NO_PERMITIDO")),
+      }),
+    } as DependenciasDeCierreWeb;
+    const sin = await dato(cargarElCierre(sinRubros, j.ctx(71), m.sucursal));
+    expect(sin.salidas?.total).toBe("-800.00");
+    expect(sin.salidas?.salidas[0]?.rubro).toBeNull();
+
+    // Otra empresa, con la misma fecha, no ve nada de esto.
+    const otra = await mundo();
+    const ajena = await caja.consultas.movimientosManualesDeLaJornada(otra.ctx(), {
+      sucursalId: otra.sucursal,
+      fechaDeNegocio: j.fecha,
+    });
+    expect(ajena).toMatchObject({
+      ok: true,
+      valor: { movimientos: [], totalDeEgresos: { monto: "0.00" } },
+    });
+  });
+
+  /** Una jornada con la caja abierta, un cobro común y un ingreso de dinero con tarjeta de crédito (el único cobro que hoy se puede anular). */
+  const conIngresoConTarjeta = async () => {
+    const m = await mundo();
+    const j = await listo(m, [{ medio: "EFECTIVO", importe: "50.00" }], { sinCerrar: true });
+    const ingreso = await caja.casos.registrarIngresoDeDinero(j.ctx(10), {
+      claveDeIdempotencia: claveNueva(),
+      cajaId: m.cajaId,
+      tercero: { nombre: "Persona de ejemplo" },
+      cobros: [
+        {
+          medioDePagoId: m.medios.TARJETA_CREDITO,
+          cuentaDeCobroId: m.cuentas.terminal,
+          importe: pesos("600.00"),
+        },
+      ],
+    });
+    if (!ingreso.ok) throw new Error(`no ingresó: ${JSON.stringify(ingreso.error)}`);
+    const cobroId = (
+      await dueno.query<{ movimiento_id: string }>(
+        "select movimiento_id from cobro where origen_id = $1",
+        [ingreso.valor.movimientoDeDineroId],
+      )
+    ).rows[0]?.movimiento_id as string;
+    const anular = (minutos: number) =>
+      caja.casos.anularIngresoDeDinero(j.ctx(minutos), {
+        claveDeIdempotencia: claveNueva(),
+        movimientoDeDineroId: ingreso.valor.movimientoDeDineroId,
+        motivo: "Error de carga",
+      });
+    const corregir = (minutos: number) =>
+      corregirElMedio(d, j.ctx(minutos), {
+        claveDeIdempotencia: claveNueva(),
+        cobroId,
+        medioDestinoId: m.medios.TARJETA_DEBITO,
+        cuentaDestinoId: m.cuentas.terminal,
+        motivo: "Era débito",
+      });
+    const cerrarLaSesion = async () => {
+      const cerrada = await caja.casos.cerrarSesion(j.ctx(30), {
+        sesionId: j.sesionId,
+        conteo: conteoDe("1050.00"),
+        otros: [],
+        conformeGeneral: true,
+        observacion: null,
+      });
+      if (!cerrada.ok) throw new Error(`no cerró la caja: ${JSON.stringify(cerrada.error)}`);
+    };
+    const correcciones = () =>
+      contar("select count(*) as n from correccion_de_medio where cobro_id = $1", [cobroId]);
+    return { m, j, cobroId, anular, corregir, cerrarLaSesion, correcciones };
+  };
+
+  it("un cobro ANULADO no admite «Corregir medio»: se rechaza con el genérico, la conciliación no se mueve y en «Cobros» sale anulado", async () => {
+    const x = await conIngresoConTarjeta();
+    expect((await x.anular(12)).ok).toBe(true);
+    await x.cerrarLaSesion();
+    await dato(empezar(x.m, x.j));
+
+    expect(codigoDe(await x.corregir(46))).toBe(GENERICO);
+    expect(await x.correcciones()).toBe(0);
+    const visto = await cargar(x.m, x.j);
+    expect(visto.conciliacion?.lineas.map((l) => Number(l.correcciones))).toEqual(
+      visto.conciliacion?.lineas.map(() => 0),
+    );
+    expect(
+      visto.cobros?.cobros
+        .map((c) => [c.importe, c.anulado, c.correccionPosible, c.ingreso])
+        .sort(),
+    ).toEqual([
+      ["50.00", false, true, null],
+      ["600.00", true, false, { concepto: null, quienPago: "Persona de ejemplo" }],
+    ]);
+  });
+
+  it("CONCURRENCIA: anular y corregir a la vez el mismo cobro nunca deja el medio movido y el cobro anulado (con la caja abierta gana anular; en cierre gana corregir)", async () => {
+    const abierta = await conIngresoConTarjeta();
+    const [anulada, corregida] = await Promise.all([abierta.anular(12), abierta.corregir(12)]);
+    expect([anulada.ok, codigoDe(corregida)]).toEqual([true, GENERICO]);
+    expect(await abierta.correcciones()).toBe(0);
+
+    const enCierre = await conIngresoConTarjeta();
+    await enCierre.cerrarLaSesion();
+    await dato(empezar(enCierre.m, enCierre.j));
+    const [anula, corrige] = await Promise.all([enCierre.anular(46), enCierre.corregir(46)]);
+    expect([anula.ok, codigoDe(corrige)]).toEqual([false, "OK"]);
+    expect(await enCierre.correcciones()).toBe(1);
+    expect(
+      await contar("select count(*) as n from movimiento_caja where anula_a = $1", [
+        enCierre.cobroId,
+      ]),
+    ).toBe(0);
+  });
+
+  /** El caso de Usuario 0: una venta de $2.500 en efectivo con la caja todavía abierta, lista para devolverle la plata. */
+  const conVentaEnEfectivo = async () => {
+    const m = await mundo();
+    const j = await listo(m, [{ medio: "EFECTIVO", importe: "2500.00" }], { sinCerrar: true });
+    const cobroId = j.cobroIds[0] as string;
+    const devolver = (importe: string, minutos = 12, clave = claveNueva()) =>
+      caja.casos.devolverDinero(j.ctx(minutos), {
+        claveDeIdempotencia: clave,
+        cajaId: m.cajaId,
+        cobranzaId: j.origenes[0]?.id as string,
+        lineas: [
+          { medioDePagoId: m.medios.EFECTIVO, cuentaDeCobroId: null, importe: pesos(importe) },
+        ],
+        motivo: "Ticket anulado",
+      });
+    const corregir = (minutos = 46, clave = claveNueva()) =>
+      corregirElMedio(d, j.ctx(minutos), {
+        claveDeIdempotencia: clave,
+        cobroId,
+        medioDestinoId: m.medios.TRANSFERENCIA,
+        cuentaDestinoId: m.cuentas.banco,
+        motivo: "Era transferencia",
+      });
+    const cerrarLaSesion = async (contado: string) => {
+      const cerrada = await caja.casos.cerrarSesion(j.ctx(30), {
+        sesionId: j.sesionId,
+        conteo: conteoDe(contado),
+        otros: [],
+        conformeGeneral: true,
+        observacion: null,
+      });
+      if (!cerrada.ok) throw new Error(`no cerró la caja: ${JSON.stringify(cerrada.error)}`);
+    };
+    const correcciones = () =>
+      contar("select count(*) as n from correccion_de_medio where cobro_id = $1", [cobroId]);
+    return { m, j, cobroId, devolver, corregir, cerrarLaSesion, correcciones };
+  };
+
+  it.each([
+    ["devuelta entera", "2500.00", "1000.00", true],
+    ["devuelta en parte", "500.00", "3000.00", false],
+  ])(
+    "un cobro con la plata %s no admite «Corregir medio»: genérico, la conciliación no se mueve y no ofrece el botón",
+    async (_caso, devuelto, contado, anulado) => {
+      const x = await conVentaEnEfectivo();
+      const r = await x.devolver(devuelto);
+      if (!r.ok) throw new Error(`no devolvió: ${JSON.stringify(r.error)}`);
+      await x.cerrarLaSesion(contado);
+      await dato(empezar(x.m, x.j));
+
+      expect(codigoDe(await x.corregir())).toBe(GENERICO);
+      expect(codigoDe(await x.corregir())).toBe(GENERICO);
+      expect(await x.correcciones()).toBe(0);
+      const visto = await cargar(x.m, x.j);
+      expect(visto.conciliacion?.lineas.every((l) => Number(l.correcciones) === 0)).toBe(true);
+      expect(visto.cobros?.cobros.map((c) => [c.anulado, c.correccionPosible])).toEqual([
+        [anulado, false],
+      ]);
+    },
+  );
+
+  it("con la devolución anulada el cobro vuelve a admitir la corrección", async () => {
+    const x = await conVentaEnEfectivo();
+    const r = await x.devolver("2500.00");
+    if (!r.ok) throw new Error("no devolvió");
+    const anulada = await caja.casos.anularDevolucion(x.j.ctx(13), {
+      claveDeIdempotencia: claveNueva(),
+      devolucionId: r.valor.devolucionId,
+      motivo: "Se anuló por error",
+    });
+    if (!anulada.ok) throw new Error(`no anuló: ${JSON.stringify(anulada.error)}`);
+    await x.cerrarLaSesion("3500.00");
+    await dato(empezar(x.m, x.j));
+    expect(codigoDe(await x.corregir())).toBe("OK");
+  });
+
+  it("un ingreso de dinero devuelto tampoco admite la corrección", async () => {
+    const x = await conIngresoConTarjeta();
+    const ingresoId = (
+      await dueno.query<{ origen_id: string }>(
+        "select origen_id from cobro where movimiento_id = $1",
+        [x.cobroId],
+      )
+    ).rows[0]?.origen_id as string;
+    const devuelto = await caja.casos.devolverIngresoDeDinero(x.j.ctx(12), {
+      claveDeIdempotencia: claveNueva(),
+      cajaId: x.m.cajaId,
+      ingresoId,
+      medioDePagoId: x.m.medios.EFECTIVO,
+      cuentaDeCobroId: null,
+      importe: pesos("600.00"),
+      motivo: "Se devuelve la seña",
+    });
+    if (!devuelto.ok) throw new Error(`no devolvió: ${JSON.stringify(devuelto.error)}`);
+    const cerrada = await caja.casos.cerrarSesion(x.j.ctx(30), {
+      sesionId: x.j.sesionId,
+      conteo: conteoDe("450.00"),
+      otros: [],
+      conformeGeneral: true,
+      observacion: null,
+    });
+    if (!cerrada.ok) throw new Error("no cerró la caja");
+    await dato(empezar(x.m, x.j));
+    expect(codigoDe(await x.corregir(46))).toBe(GENERICO);
+    expect(await x.correcciones()).toBe(0);
+  });
+
+  it("CONCURRENCIA e IDEMPOTENCIA: devolver y corregir a la vez; con la caja abierta se rechaza la corrección; repetir la clave de una corrección hecha devuelve lo hecho", async () => {
+    const abierta = await conVentaEnEfectivo();
+    const [devuelta, corregida] = await Promise.all([
+      abierta.devolver("2500.00", 12),
+      abierta.corregir(12),
+    ]);
+    expect([devuelta.ok, codigoDe(corregida)]).toEqual([true, GENERICO]);
+    expect(await abierta.correcciones()).toBe(0);
+
+    const hecha = await conVentaEnEfectivo();
+    await hecha.cerrarLaSesion("3500.00");
+    await dato(empezar(hecha.m, hecha.j));
+    const clave = claveNueva();
+    const [a, b] = await Promise.all([hecha.corregir(46, clave), hecha.corregir(46, clave)]);
+    expect([codigoDe(a), codigoDe(b)]).toEqual(["OK", "OK"]);
+    expect(await hecha.correcciones()).toBe(1);
   });
 
   it("cancelar el cierre vuelve a «Abierta» y lo corregido queda; cancelarlo dos veces es lo mismo", async () => {
@@ -391,6 +719,73 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       yaEstabaAbierta: true,
     });
     expect((await cargar(m, j)).estado).toBe("ABIERTA");
+  });
+
+  it("«Registrar diferencia» en el día cerrado: sale el faltante en negativo una sola vez (también a la vez), el día no cambia; día abierto, operador y otra empresa no entran", async () => {
+    const m = await mundo();
+    const j = await listo(m, [{ medio: "EFECTIVO", importe: "100.00" }]);
+    const pedidoDe = (extra: Record<string, unknown> = {}) => ({
+      claveDeIdempotencia: claveNueva(),
+      fechaDeNegocio: j.fecha,
+      sesionId: j.sesionId,
+      medioDePagoId: m.medios.EFECTIVO,
+      cuentaDeCobroId: null,
+      sentido: "FALTANTE",
+      importe: "20.00",
+      motivo: "Faltó en el recuento",
+      ...extra,
+    });
+    const cuantas = () =>
+      contar("select count(*) as n from diferencia_de_jornada_cerrada where empresa_id = $1", [
+        m.empresa,
+      ]);
+    // Con el día todavía sin cerrar no entra, y sale como el genérico (no como una falla inesperada).
+    expect(codigoDe(await registrarLaDiferencia(d, j.ctx(44), pedidoDe()))).toBe(GENERICO);
+    expect((await cargar(m, j, 44)).cajasDelDia).toEqual([]);
+    await dato(empezar(m, j));
+    const enCierre = await cargar(m, j);
+    await dato(
+      cerrarElDia(d, j.ctx(60), m.sucursal, {
+        fechaDeNegocio: j.fecha,
+        huellaVista: enCierre.huella,
+        reconocimientos: [],
+      }),
+    );
+    const cerrado = await cargar(m, j, 70);
+    expect(cerrado.cajasDelDia.map((c) => c.sesionId)).toEqual([j.sesionId]);
+    expect(cerrado.medios.length).toBeGreaterThan(0);
+
+    // DEC-CAJ-142: toda diferencia se justifica. Sin motivo (vacío o solo espacios) no se registra.
+    for (const motivo of ["", "   "]) {
+      expect(codigoDe(await registrarLaDiferencia(d, j.ctx(70), pedidoDe({ motivo })))).toBe(
+        GENERICO,
+      );
+    }
+    expect(await cuantas()).toBe(0);
+
+    const unico = pedidoDe();
+    const [a, b] = await Promise.all([
+      registrarLaDiferencia(d, j.ctx(71), unico),
+      registrarLaDiferencia(d, j.ctx(71), unico),
+    ]);
+    const c = await registrarLaDiferencia(d, j.ctx(72), unico);
+    expect([codigoDe(a), codigoDe(b), codigoDe(c)]).toEqual(["OK", "OK", "OK"]);
+    expect(c.ok && c.dato.yaExistia).toBe(true);
+    expect(await cuantas()).toBe(1);
+    const visto = await cargar(m, j, 73);
+    expect(visto.correccionesPosteriores.map((x) => x.importe)).toEqual(["-20.00"]);
+    expect(visto.conciliacion?.lineas).toEqual(cerrado.conciliacion?.lineas);
+
+    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+    const delOperador = await registrarLaDiferencia(
+      d,
+      conAhora(operador(), j.ctx(74).ahora),
+      pedidoDe(),
+    );
+    expect(delOperador.ok).toBe(false);
+    const otra = await mundo();
+    expect((await registrarLaDiferencia(d, otra.ctx(), pedidoDe())).ok).toBe(false);
+    expect(await cuantas()).toBe(1);
   });
 
   it("opera la jornada más vieja sin cerrar: con ayer abierto no se ve hoy; al cerrar ayer, aparece hoy", async () => {

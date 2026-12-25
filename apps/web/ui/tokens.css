@@ -165,6 +165,8 @@ body {
   font-family: var(--tipo-familia-cuerpo);
   font-size: var(--tipo-tamano-base);
   line-height: var(--tipo-interlineado);
+  /* Cifras del mismo ancho: los importes en columna quedan alineados. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* Foco visible con doble contorno: el anillo claro interior se ve sobre un fondo oscuro de marca y el

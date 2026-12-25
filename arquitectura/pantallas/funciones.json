@@ -9,10 +9,8 @@
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
     "caja.anularIngresoDeDinero": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-E1 (08/12/2026): el ingreso de dinero y su anulación son solo servidor; la pantalla es otro encargo de Diseño (E1b) con sus textos y maqueta propios sin aprobar.",
-      "tramo": "E1b: pantalla del ingreso de dinero (registrar, listar y anular).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/ingreso-de-dinero"
     },
     "caja.anularMovimientoDeCaja": {
       "estado": "CON_PANTALLA",
@@ -89,20 +87,16 @@
       "ruta": "web:/s/app/caja/medios-de-pago"
     },
     "caja.devolverIngresoDeDinero": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T1a, Reservas cadena del dinero v3 (14/12/2026): devolver un ingreso de dinero es solo servidor; la pantalla del ingreso (E1b) no existe todavía y Reservas la llama desde «Cancelar con seña» (T7).",
-      "tramo": "E1b: pantalla del ingreso de dinero; T7: cancelar una reserva con seña cobrada.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/ingreso-de-dinero"
     },
     "caja.devolverDinero": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
     "caja.devolverDineroSinNotaDeCredito": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "C2 (17/12/2026): la excepción «devolver sin nota de crédito» ya llega desde la frontera web (devolver-web.ts, campo sinNotaDeCredito); el control de la hoja «Devolver» es otro encargo con su inventario de textos propio.",
-      "tramo": "C2b: control «Devolver sin nota de crédito» en la hoja de devolver de la ficha del ticket.",
-      "vence": "2027-02-26"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
     "caja.editarCaja": {
       "estado": "CON_PANTALLA",
@@ -154,16 +148,17 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "caja.ingresosDeLaSesion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/ingreso-de-dinero"
+    },
     "caja.movimientosDeSesion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
     },
     "caja.movimientosManualesDeLaJornada": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
     },
     "caja.opcionesDeApertura": {
       "estado": "SOLO_SERVIDOR",
@@ -193,16 +188,12 @@
       "ruta": "web:/s/app/caja"
     },
     "caja.registrarDiferenciaDeJornadaCerrada": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La diferencia de jornada cerrada (DEC-CAJ-115) se registra por el servidor; la pantalla del cierre solo la LEE («Corrección posterior», PR-CAJ-8b). La pantalla para registrarla no está construida ni encargada: traería textos y maqueta propios sin aprobar.",
-      "tramo": "Por agendar: decidir si se construye la pantalla de alta (con sus textos, permisos y maqueta) o se declara definitivamente solo de servidor.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cierre-del-dia"
     },
     "caja.registrarIngresoDeDinero": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "PR-E1 (08/12/2026): el ingreso de dinero sin ticket es solo servidor; la pantalla es otro encargo de Diseño (E1b) con sus textos y maqueta propios sin aprobar.",
-      "tramo": "E1b: pantalla del ingreso de dinero (registrar, listar y anular).",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/ingreso-de-dinero"
     },
     "caja.registrarMovimientoManual": {
       "estado": "CON_PANTALLA",
@@ -211,13 +202,6 @@
     "caja.registrarSalidaDeDinero": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/salida-de-dinero"
-    },
-    "caja.registrarSalidaDeDineroPorOtroMedio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
     },
     "caja.resumenDeSesion": {
       "estado": "CON_PANTALLA",
@@ -560,6 +544,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/clientes/[id]"
     },
+    "clientes.parteConDocumento": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
     "clientes.buscarPartes": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/clientes"
@@ -768,11 +756,8 @@
       "ruta": "web:/s/app/compras/devoluciones/[id]"
     },
     "compras.anularFactura": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.anularGasto": {
       "estado": "CON_PANTALLA",
@@ -803,10 +788,8 @@
       "ruta": "web:/s/app/compras/proveedores/[id]"
     },
     "compras.anularPedidoDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.anularRecepcionPendiente": {
       "estado": "CON_PANTALLA",
@@ -832,6 +815,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
     },
+    "compras.cargarLaFacturaDeLaCompra": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cargar-factura"
+    },
     "compras.cerrarOrden": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Sin pantalla: «Cerrar con saldo» no se construyó en las pantallas de órdenes (DEC-COM-018); antes figuraba por error con la pantalla de producción.",
@@ -840,10 +827,8 @@
       "legada": true
     },
     "compras.cerrarPedidoDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Cierre de un pedido de pago para que no reciba más respuestas por correo (18/12/2026, DEC-COM-205): sin pantalla hasta la de pedidos de pago, con sus textos y ficha aceptados.",
-      "tramo": "Pantalla «Pedir pago a Administración» (ver, anular y cerrar pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
     },
     "compras.completarDatosDeRetencion": {
       "estado": "CON_PANTALLA",
@@ -877,11 +862,8 @@
       "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
     },
     "compras.configurarTolerancias": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/diferencias/tolerancias"
     },
     "compras.confirmarRecepcion": {
       "estado": "CON_PANTALLA",
@@ -899,6 +881,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/nueva"
     },
+    "compras.avisosAlCargarLaFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/cargar-factura"
+    },
     "compras.cotizarFactura": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/cambiar-comprobante"
@@ -914,6 +900,10 @@
     "compras.crearRubroDeGasto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/rubros-de-gasto"
+    },
+    "compras.comprobantesConDiferenciasSinResolver": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/pago"
     },
     "compras.declararPago": {
       "estado": "CON_PANTALLA",
@@ -939,6 +929,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/facturas/[id]"
     },
+    "compras.devolucionesPendientesDeNota": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]/notas/nueva"
+    },
     "compras.destinatarioDePedidos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago/destinatario"
@@ -955,17 +949,16 @@
       "legada": true
     },
     "compras.enviarPedidoDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): el servidor y su guarda están hechos; la pantalla de pedir el pago, ver los pedidos y anular es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]/pedir-pago"
     },
     "compras.exportarCompras": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras"
+    },
+    "compras.facturasPediblesDelProveedor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]/pedir-pago"
     },
     "compras.facturasAbiertasDelProveedor": {
       "estado": "CON_PANTALLA",
@@ -1000,11 +993,8 @@
       "ruta": "web:/s/app/compras/devoluciones"
     },
     "compras.listarDiferencias": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/diferencias"
     },
     "compras.listarFacturasSeparadas": {
       "estado": "CON_PANTALLA",
@@ -1042,20 +1032,20 @@
       "ruta": "web:/s/app/compras/ordenes"
     },
     "compras.listarPedidosDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago"
     },
     "compras.listarRespuestasDePedidos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Respuestas por correo a un pedido de pago (tramo 4, 18/12/2026): sin pantalla hasta B2 y la pantalla de respuestas, con sus textos y ficha aceptados; el enviar pedidos sigue apagado hasta terminar el tramo 4.",
-      "tramo": "Pantalla de respuestas a pedidos de pago (ver las asignadas y las sin asignar), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
     },
     "compras.listarRecepcionesSeparadas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
+    },
+    "compras.listarNombresDeRubros": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
     },
     "compras.listarRubrosActivos": {
       "estado": "CON_PANTALLA",
@@ -1112,17 +1102,12 @@
       "ruta": "web:/s/app/compras/ordenes/[id]"
     },
     "compras.obtenerPedidoDePago": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Pedido de pago a Administración (17/12/2026): la consulta está hecha; la pantalla de pedidos de pago es el tramo siguiente, con sus textos y ficha aprobados (DEC-COM-196).",
-      "tramo": "Pantalla «Pedir pago a Administración» (elegir facturas, enviar, ver y anular pedidos), con ficha y recorrido.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
     },
     "compras.obtenerTolerancias": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/diferencias/tolerancias"
     },
     "compras.pagosDeUnProveedor": {
       "estado": "CON_PANTALLA",
@@ -1208,29 +1193,20 @@
       "ruta": "web:/s/app/compras/recepciones"
     },
     "compras.resolverDiferencia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/diferencias"
     },
     "compras.vincularDocumentoDeDiferencia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "DIF-1b (servidor): vincular una nota, una factura complementaria o una devolución a una diferencia que espera un documento; la pantalla es el tramo DIF-2 de PR-COM-DIF.",
-      "tramo": "PR-COM-DIF DIF-2: pantallas de las diferencias de la conciliación y de las tolerancias.",
-      "vence": "2027-03-01"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/diferencias/[id]"
     },
     "compras.listarDocumentosVinculables": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "DIF-2a (servidor): el selector de «Vincular» de una diferencia que espera un documento; la pantalla que lo usa es el tramo siguiente de PR-COM-DIF.",
-      "tramo": "PR-COM-DIF DIF-2b: pantallas de las diferencias de la conciliación y de las tolerancias.",
-      "vence": "2027-03-01"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/diferencias/[id]"
     },
     "compras.cambiarLoPedidoDeUnaDiferencia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "DIF-1b (servidor): cambiar lo que se pidió de una diferencia que espera un documento; la pantalla es el tramo DIF-2 de PR-COM-DIF.",
-      "tramo": "PR-COM-DIF DIF-2: pantallas de las diferencias de la conciliación y de las tolerancias.",
-      "vence": "2027-03-01"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/diferencias"
     },
     "compras.resolverPedido": {
       "estado": "CON_PANTALLA",
@@ -1316,11 +1292,8 @@
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-a-favor"
     },
     "cuenta_corriente.exportarCuentaCorriente": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La usa solo código de servidor (ruta de API, trabajo programado o composición): ninguna página la alcanza al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente"
     },
     "cuenta_corriente.habilitarCuentaDelCliente": {
       "estado": "CON_PANTALLA",
@@ -1374,11 +1347,8 @@
       "ruta": "web:/s/app/cuenta/sucursales"
     },
     "empresas.desactivarSucursal": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/sucursales"
     },
     "empresas.editarSucursal": {
       "estado": "CON_PANTALLA",
@@ -1404,11 +1374,8 @@
       "legada": true
     },
     "empresas.reactivarSucursal": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/sucursales"
     },
     "empresas.sucursalesElegibles": {
       "estado": "CON_PANTALLA",
@@ -1972,6 +1939,70 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/portal"
     },
+    "presupuestos.anularPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.cargarImagenDePlantilla": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
+    },
+    "presupuestos.crearPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/nuevo"
+    },
+    "presupuestos.editarPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]/editar"
+    },
+    "presupuestos.firmarPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.guardarPlantillaDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
+    },
+    "presupuestos.listarPresupuestos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos"
+    },
+    "presupuestos.obtenerArchivoDeReferencia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.obtenerPdfDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.registrarReferenciaDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.reemplazarPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]/reemplazar"
+    },
+    "presupuestos.registrarRespuesta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.verPlantillaDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
+    },
+    "presupuestos.verTitularPropuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/plantilla"
+    },
+    "presupuestos.verPresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
+    "presupuestos.verReferenciasDePresupuesto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/presupuestos/[id]"
+    },
     "produccion.abrirOrden": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/produccion"
@@ -2007,6 +2038,14 @@
     "salon.anularItemEnviado": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/comandas"
+    },
+    "salon.cerradasSinConsumo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cerradas-sin-consumo"
+    },
+    "salon.cerrarSinConsumo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon"
     },
     "salon.cambiarDeMesa": {
       "estado": "CON_PANTALLA",
@@ -2374,29 +2413,33 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/recetas"
     },
+    "tarifas.agregarConcepto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
+    },
     "tarifas.agregarPeriodo": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
+    },
+    "tarifas.vincularTarifa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
+    },
+    "tarifas.desvincularTarifa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cargarFeriado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.cargarRegla": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cargarValores": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.cotizar": {
       "estado": "SOLO_SERVIDOR",
@@ -2405,58 +2448,44 @@
       "vence": "2027-03-10"
     },
     "tarifas.crearTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.darDeBajaFeriado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.darDeBajaPeriodo": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.editarTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.listarFeriados": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.listarTarifas": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     },
     "tarifas.pausarTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
+    },
+    "tarifas.quitarConcepto": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.reactivarTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "tarifas.verTarifa": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T2-1 de Reservas (14/12/2026): el servidor de las tarifas va primero; la pantalla «Tarifas» espera la aprobación de su maqueta por el dueño.",
-      "tramo": "T2-2: pantalla «Tarifas» (tarifas, temporadas, precios, reglas y feriados).",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas/tarifa"
     },
     "ventas.abrirCuenta": {
       "estado": "SOLO_SERVIDOR",
@@ -2763,6 +2792,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/cargar"
     },
+    "venta_sin_emision.clienteParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.clientesParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
+    "venta_sin_emision.ticketsParaIncluir": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas-cargadas/cargar"
+    },
     "venta_sin_emision.facturasParaUnaNota": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas-cargadas/cargar"
@@ -2796,40 +2837,40 @@
       "vence": "2027-03-10"
     },
     "reservas.ajustarPrecio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.copiarPrecioPactado": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.pactarPrecio": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.opcionesDePrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.repartoDelPrecioAMano": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.estadiasSinPrecio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/sin-precio"
     },
     "reservas.precioDeLaEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.cortesiasPorUsuarioYDia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (22/12/2026): el dueño pidió el reporte de noches sin cargo por usuario y día; primero el servidor, la pantalla es un tramo aparte.",
-      "tramo": "T3 pantalla: reporte de cortesías.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cortesias"
     },
     "reservas.quitarRenglones": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T3 de Reservas (21/12/2026): el servidor del precio pactado va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T3 pantalla: precio por noche en «Cargar reserva» y en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.crearEstadia": {
       "estado": "SOLO_SERVIDOR",
@@ -2878,6 +2919,22 @@
       "ruta": "web:/s/app/reservas/habitaciones"
     },
     "reservas.crearTipoDeHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.crearTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.editarTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.darDeBajaTipoDeEmpresa": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tipos-de-habitacion"
+    },
+    "reservas.listarTiposDeEmpresa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"
     },
@@ -3053,38 +3110,60 @@
       "ruta": "web:/s/app/catalogo/productos/[id]"
     },
     "compras.anularAdjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.confirmarSubidaDeAdjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.descargarAdjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.listarAdjuntos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.pedirSubidaDeAdjunto": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Adjuntos de Compras (16/12/2026): el servidor y su guarda están hechos; la pantalla de subir, ver y bajar archivos es el tramo siguiente, con sus textos y ficha aprobados.",
-      "tramo": "Pantalla de adjuntos de facturas y pagos (subir, ver, bajar y anular), con ficha y recorrido.",
-      "vence": "2027-03-05"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
     },
     "compras.comprasParaDevolver": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/devoluciones/nueva"
+    },
+    "caja.anularTraspasoDeCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte/[cajaFuerteId]"
+    },
+    "caja.arrancarCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.contarCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.crearCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.historialDeCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte/[cajaFuerteId]"
+    },
+    "caja.listarCajasFuertes": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "caja.traspasarCajaFuerte": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/caja-fuerte"
+    },
+    "catalogo.productosVendibles": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/tarifas"
     }
   }
 }

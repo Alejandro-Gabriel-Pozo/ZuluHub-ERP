@@ -1,3 +1,4 @@
+import { ZONA_DE_ARGENTINA } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { NivelDeCompra } from "../dominio/niveles";
@@ -181,7 +182,7 @@ export function crearRepositorioDeConciliaciones(
         .selectFrom("conciliacion as c")
         .select([
           "c.id",
-          sql<string>`to_char(c.registrado_en at time zone 'America/Argentina/Buenos_Aires', 'YYYY-MM-DD')`.as(
+          sql<string>`to_char(c.registrado_en at time zone ${ZONA_DE_ARGENTINA}, 'YYYY-MM-DD')`.as(
             "fecha_negocio",
           ),
           sql<boolean>`exists (select 1 from conciliacion e

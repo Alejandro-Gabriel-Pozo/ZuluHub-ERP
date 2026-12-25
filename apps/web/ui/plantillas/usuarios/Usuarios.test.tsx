@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import {
@@ -274,5 +274,63 @@ describe("«Reactivar» en la ficha de una persona desactivada (U3, parte B)", (
       />,
     );
     expect(page.getByRole("link", { name: "Reactivar" }).elements()).toHaveLength(0);
+  });
+});
+
+describe("ficha de usuario: un solo botón lleno", () => {
+  const guardarSinEnviar: AccionDeFormulario = () => Promise.resolve({ error: null });
+  const sucursales = {
+    editor: armarElEditorDeSucursales([{ id: "s-1", nombre: "Centro", marcada: true }]),
+    accion: guardarSinEnviar,
+  };
+  const empleado = lista.usuarios[3] as (typeof lista.usuarios)[number];
+
+  it("con el rol editable, el «Guardar» lleno es el del rol y el de sucursales es secundario", async () => {
+    await render(
+      <PantallaDeFichaDeUsuario
+        ficha={armarLaFichaDeUsuario(empleado)}
+        rol={{
+          editor: {
+            rotulo: "Rol",
+            guardar: "Guardar",
+            valorInicial: "r-1",
+            opciones: [{ id: "r-1", etiqueta: "Cajero" }],
+          } as never,
+          accion: guardarSinEnviar,
+        }}
+        sucursales={sucursales}
+      />,
+    );
+    const botones = page.getByRole("button", { name: "Guardar" }).elements();
+    expect(botones.map((b) => b.getAttribute("data-variante"))).toEqual(["primaria", "secundaria"]);
+  });
+
+  it("«Desactivar» es secundario en la ficha, y el que confirma en el cuadro sigue siendo de peligro", async () => {
+    await render(
+      <PantallaDeFichaDeUsuario
+        ficha={armarLaFichaDeUsuario(
+          empleado,
+          {},
+          { personaId: "otra", puedeDesactivar: true, puedeReactivar: false },
+        )}
+        sucursales={sucursales}
+        desactivar={() => Promise.resolve({ error: null })}
+      />,
+    );
+    const abrir = page.getByRole("button", { name: "Desactivar" });
+    await expect.element(abrir).toHaveAttribute("data-variante", "secundaria");
+    expect(document.querySelector("dialog")?.open ?? false).toBe(false);
+    await userEvent.click(abrir);
+    const confirmar = document.querySelector('dialog button[type="submit"]');
+    expect(confirmar?.getAttribute("data-variante")).toBe("peligro");
+  });
+
+  it("sin rol editable, el de sucursales es el lleno", async () => {
+    await render(
+      <PantallaDeFichaDeUsuario ficha={armarLaFichaDeUsuario(empleado)} sucursales={sucursales} />,
+    );
+    await expect
+      .element(page.getByRole("button", { name: "Guardar" }))
+      .toHaveAttribute("data-variante", "primaria");
   });
 });

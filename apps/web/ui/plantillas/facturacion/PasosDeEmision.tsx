@@ -132,7 +132,7 @@ export function PasoDeLosRenglones({
         <fieldset key={r.id} className={estilos["renglon"]}>
           <legend className={estilos["nombre"]}>{vista.grupo(i + 1)}</legend>
           <Campo
-            dato="pendiente"
+            dato="descripcion-de-renglon-de-factura"
             etiqueta={etiquetas.descripcion}
             valor={r.descripcion}
             autoComplete="off"
@@ -140,6 +140,17 @@ export function PasoDeLosRenglones({
               alCambiar(r.id, { descripcion });
             }}
           />
+          {etiquetas.fecha === undefined ? null : (
+            <Campo
+              dato="fecha-del-renglon-del-presupuesto"
+              etiqueta={etiquetas.fecha}
+              tipo="date"
+              valor={r.fecha ?? ""}
+              alCambiar={(fecha) => {
+                alCambiar(r.id, { fecha });
+              }}
+            />
+          )}
           <Campo
             dato="cantidad"
             etiqueta={etiquetas.cantidad}
@@ -158,9 +169,21 @@ export function PasoDeLosRenglones({
               alCambiar(r.id, { precio });
             }}
           />
+          {etiquetas.descuento === undefined ? null : (
+            <Campo
+              dato="descuento-del-renglon-del-presupuesto"
+              etiqueta={etiquetas.descuento}
+              valor={r.descuento ?? ""}
+              inputMode="decimal"
+              autoComplete="off"
+              alCambiar={(escrito) => {
+                alCambiar(r.id, { descuento: limpiarCantidad(escrito) });
+              }}
+            />
+          )}
           {etiquetas.iva === null ? null : (
             <Selector
-              dato="pendiente"
+              dato="alicuota-de-renglon-de-factura"
               etiqueta={etiquetas.iva}
               textoDeElegir={etiquetas.iva}
               valor={r.alicuota}
@@ -244,7 +267,7 @@ export function PasoDeRevisar({
       <section className={estilos["tarjeta"]} aria-label={puntoDeVenta.rotulo}>
         {puntoDeVenta.modo === "varios" ? (
           <Selector
-            dato="pendiente"
+            dato="punto-de-venta-al-emitir"
             etiqueta={puntoDeVenta.rotulo}
             textoDeElegir={puntoDeVenta.rotulo}
             valor={puntoElegido}

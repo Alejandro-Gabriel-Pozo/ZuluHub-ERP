@@ -331,4 +331,61 @@ describe("lista de productos", () => {
     expect(avisos[0]?.textContent).toBe("Sin resultados");
     expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
   });
+
+  it("la única acción plena es «Nuevo producto»; las demás y «Aplicar filtros» son secundarias", async () => {
+    await render(pantalla(FILTROS_POR_DEFECTO, pagina, true, true));
+    const variante = (nombre: string, rol: "link" | "button" = "link") =>
+      page.getByRole(rol, { name: nombre }).element().getAttribute("data-variante");
+    expect(variante("Nuevo producto")).toBe("primaria");
+    expect(variante("Códigos de producto")).toBe("secundaria");
+    expect(variante("Aplicar filtros", "button")).toBe("secundaria");
+  });
+
+  it("en el celular: «Buscar» a todo el ancho, los dos selectores en un renglón y cada precio a la derecha de su nombre", async () => {
+    await ventana(390);
+    await render(pantalla());
+    const caja = (nombre: string) => page.getByLabelText(nombre).element().getBoundingClientRect();
+    expect(Math.abs(caja("¿Qué es?").top - caja("Estado").top)).toBeLessThan(2);
+    expect(caja("Buscar").width).toBeGreaterThan(caja("¿Qué es?").width + caja("Estado").width);
+    for (const li of lista().querySelectorAll("li")) {
+      const nombre = li.querySelector("strong") as HTMLElement;
+      const clase = [...li.querySelectorAll("span")].find((el) =>
+        /^(Producto|Reventa|Materia)/.test(el.textContent ?? ""),
+      ) as HTMLElement;
+      // La clase va debajo del nombre, sin pisarlo.
+      expect(clase.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        nombre.getBoundingClientRect().bottom - 1,
+      );
+    }
+  });
+
+  it("tocar el medio del nombre abre el producto aunque la marca de estado baje de renglón", async () => {
+    await ventana(390);
+    // Importe enorme y nombre corto: la columna es angosta y «Falta completar» no entra al lado del nombre.
+    await render(
+      pantalla(FILTROS_POR_DEFECTO, {
+        productos: [
+          {
+            id: "m1",
+            nombre: "Medialuna",
+            claseDeUso: "REVENTA",
+            estado: "FALTA_COMPLETAR",
+            seccion: null,
+            precio: { tipo: "EMPRESA", importe: "12345678901.50" },
+          },
+        ],
+        siguiente: null,
+      }),
+    );
+    const enlace = page.getByRole("link", { name: "Medialuna" }).element();
+    const marca = lista().querySelector("[data-tono]") as HTMLElement;
+    const caja = enlace.getBoundingClientRect();
+    // La marca quedó debajo del nombre (es el caso que se quiere probar).
+    expect(marca.getBoundingClientRect().top).toBeGreaterThan(caja.top + 8);
+    const tocado = document.elementFromPoint(
+      caja.left + caja.width / 2,
+      caja.top + caja.height / 2,
+    );
+    expect(enlace.contains(tocado)).toBe(true);
+  });
 });

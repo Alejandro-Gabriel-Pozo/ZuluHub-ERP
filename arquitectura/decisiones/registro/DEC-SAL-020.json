@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-020",
+  "fecha": "2026-12-24",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con platos solo en espera, junto a «Cobrar» se lee «Hay platos en espera. Pedí que salgan o sacalos para poder cobrar.»",
+  "que_cambia": "Antes «Cobrar» quedaba apagado sin texto. Con platos para enviar y en espera a la vez se lee primero el texto de envío (DEC-SAL-017).",
+  "donde": "Dueño 24/12/2026 (vía Padre), hoja 7: «2 B», con la condición de que el plato en espera se pueda sacar desde esa pantalla (verificado: «Quitar»)."
+}

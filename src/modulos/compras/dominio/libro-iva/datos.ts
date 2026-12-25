@@ -2,6 +2,7 @@ import type {
   LetraDeComprobante,
   TipoDeComprobanteDeProveedor,
   TipoDeTributo,
+  TipoDeTributoQueSeCarga,
 } from "../comprobante";
 
 /**
@@ -73,8 +74,8 @@ export type FilaDelLibro = Readonly<{
   noGravado: string;
   exento: string;
   iva: string;
-  /** Los tributos por su tipo (solo los que tienen importe). Las columnas por tipo del libro esperan la clasificación al cargar (§7 del encargo): hoy el libro muestra `tributosTotal`. */
-  tributos: readonly Readonly<{ tipo: TipoDeTributo; importe: string }>[];
+  /** Los tributos por su columna del libro (solo las que tienen importe). Lo cargado sin clasificar va en «Otro tributo» (SUPUESTO, DEC-COM-221). */
+  tributos: readonly Readonly<{ tipo: TipoDeTributoQueSeCarga; importe: string }>[];
   tributosTotal: string;
   total: string;
   creditoFiscalComputable: string;
@@ -90,6 +91,8 @@ export type TotalesDelLibro = Readonly<{
   noGravado: string;
   exento: string;
   iva: string;
+  /** El total de cada columna de tributo que aparece. */
+  porTributo: readonly Readonly<{ tipo: TipoDeTributoQueSeCarga; importe: string }>[];
   tributosTotal: string;
   total: string;
   creditoFiscalComputable: string;
@@ -104,5 +107,9 @@ export type LibroIvaCompras = Readonly<{
   filas: readonly FilaDelLibro[];
   /** Las alícuotas que aparecen en las filas, en el orden de las columnas. */
   alicuotas: readonly AlicuotaDelLibro[];
+  /** Las columnas de tributo que aparecen en las filas, en su orden. */
+  tributos: readonly TipoDeTributoQueSeCarga[];
   totales: TotalesDelLibro;
+  /** Cuántos comprobantes NO anulados del período tienen importe en la columna «Otro tributo» (para clasificarlos antes de cerrar el mes, dueño 23/12/2026). */
+  importesEnOtroTributo: number;
 }>;

@@ -7,9 +7,10 @@ import {
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { nochesDe } from "../../../primitivas/tiempo/noches";
 import { repartirEnNoches } from "../../../primitivas/tiempo/repartir-en-noches";
+import type { ClaveDeRenglon } from "../../tarifas/publico";
 import { importePactadoDeLaEstadia } from "./estadias";
 
 /**
@@ -107,9 +108,119 @@ export function importeInverso(importe: string): string {
   return importeATexto(restar(importeCero(ARS), importeDesdeTexto(ARS, importe)));
 }
 
+/** Las claves de un concepto que la tarifa trae incluido: figura en la noche con importe 0 y no es una cortesía. */
+const CLAVES_INCLUIDAS: readonly ClaveDeRenglon[] = ["INCLUIDO", "MENOR_INCLUIDO"];
+
+export type RenglonParaCopiar = Readonly<{
+  importe: string;
+  clave: string | null;
+  origen: "TARIFA" | "MANUAL" | "PACTADO";
+  motivoDeCortesia: string | null;
+}>;
+
+const estaIncluido = (r: RenglonParaCopiar): boolean => CLAVES_INCLUIDAS.some((c) => c === r.clave);
+
+/**
+ * ¿La fila copiada conserva su origen TARIFA (con su tarifa y su valor)? Solo un concepto que la tarifa cobra 0 en ese tipo («si no se cobra, se carga 0», DEC-RES-069): un 0 sin motivo solo
+ * vale si salió de la tarifa. El resto de la copia es PACTADO, así la noche copiada nunca queda entera como de tarifa y volver a copiarla se sigue comparando con la tarifa (DEC-RES-058).
+ */
+export function alCopiarSigueSiendoDeTarifa(r: RenglonParaCopiar): boolean {
+  return (
+    r.origen === "TARIFA" && esCero(r.importe) && r.motivoDeCortesia === null && !estaIncluido(r)
+  );
+}
+
+/**
+ * ¿El precio de una noche se puede copiar a otra? Tiene que tener algo cobrado, y lo que está en cero tiene que ser un concepto incluido o uno que la tarifa cobra 0: un cero de otra clase es
+ * una cortesía (o no tiene precio) y no se copia.
+ */
+export function seCopiaElPrecioDeLaNoche(renglones: readonly RenglonParaCopiar[]): boolean {
+  return (
+    renglones.some((r) => !esCero(r.importe)) &&
+    renglones.every((r) => !esCero(r.importe) || estaIncluido(r) || alCopiarSigueSiendoDeTarifa(r))
+  );
+}
+
+/**
+ * ¿Alguna noche queda en $ 0 sin que nadie haya dado la cortesía? Es decir: tiene renglones, todos en cero, y ninguno dice por qué. Una noche sin renglones es «sin precio», no una noche gratis.
+ */
+export function hayNocheGratisSinMotivo(
+  renglones: readonly Readonly<{
+    noche: string;
+    importe: string;
+    motivoDeCortesia: string | null;
+  }>[],
+): boolean {
+  const conJustificacion = new Set(
+    renglones.filter((r) => !esCero(r.importe) || r.motivoDeCortesia !== null).map((r) => r.noche),
+  );
+  return renglones.some((r) => !conJustificacion.has(r.noche));
+}
+
+/**
+ * Las noches que la tarifa puede pactar: las que cobran algo. Una noche cuyo total es cero no se pacta a la tarifa (DEC-RES-090): queda sin precio y se regala solo con la cortesía, con su permiso y
+ * su motivo. Un concepto en cero (un incluido) sigue valiendo si la noche cobra otro. Los importes de la tarifa nunca son negativos, así que «total cero» es «ningún concepto cobra».
+ */
+export function sinNochesEnCero<R extends Readonly<{ noche: string; importe: string }>>(
+  renglones: readonly R[],
+): readonly R[] {
+  const cobran = new Set(renglones.filter((r) => !esCero(r.importe)).map((r) => r.noche));
+  return renglones.filter((r) => cobran.has(r.noche));
+}
+
+/** La suma exacta de unos importes, como texto decimal de dos decimales; sin ninguno, «0.00». */
+export function sumaDeImportes(importes: readonly string[]): string {
+  return importeATexto(
+    importes.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)),
+  );
+}
+
+export type TotalDeUnaNoche = Readonly<{ noche: string; total: string }>;
+
+/** Lo que cobra cada noche, en orden de fecha. */
+export function totalesPorNoche(
+  renglones: readonly Readonly<{ noche: string; importe: string }>[],
+): readonly TotalDeUnaNoche[] {
+  return [...new Set(renglones.map((r) => r.noche))].sort().map((noche) => ({
+    noche,
+    total: sumaDeImportes(renglones.filter((r) => r.noche === noche).map((r) => r.importe)),
+  }));
+}
+
+/** ¿Lo visto es exactamente lo que se va a guardar? Las mismas noches, cada una una vez y con el mismo importe (ambos en la forma canónica de dos decimales). */
+export function mismasNoches(
+  visto: readonly TotalDeUnaNoche[],
+  actual: readonly TotalDeUnaNoche[],
+): boolean {
+  const porNoche = new Map(visto.map((v) => [v.noche, v.total]));
+  return (
+    visto.length === actual.length &&
+    porNoche.size === visto.length &&
+    actual.every((a) => porNoche.get(a.noche) === a.total)
+  );
+}
+
+/** Lo que se vio, como llega de afuera: cada noche con una fecha real y su importe, que queda en la forma canónica. */
+export function leerLoVisto(
+  visto: unknown,
+): Resultado<readonly TotalDeUnaNoche[], "IMPORTE_INVALIDO" | "FECHA_INVALIDA"> {
+  if (!Array.isArray(visto)) return err("IMPORTE_INVALIDO");
+  const salida: TotalDeUnaNoche[] = [];
+  for (const { noche, total } of visto as readonly Readonly<{
+    noche: unknown;
+    total: unknown;
+  }>[]) {
+    if (typeof noche !== "string" || !fechaCivilDesdeTexto(noche).ok) return err("FECHA_INVALIDA");
+    const importe = importePactadoDeLaEstadia(total);
+    if (!importe.ok || importe.valor === null) return err("IMPORTE_INVALIDO");
+    salida.push({ noche, total: importe.valor });
+  }
+  return ok(salida);
+}
+
 /** ¿La suma de unos importes es MENOR que la de otros? (el precio de una noche contra el de la tarifa). */
 export function sumaMenorQue(importes: readonly string[], referencia: readonly string[]): boolean {
   const total = (lista: readonly string[]) =>
-    lista.reduce((a, i) => sumar(a, importeDesdeTexto(ARS, i)), importeCero(ARS)).unidades;
+    importeDesdeTexto(ARS, sumaDeImportes(lista)).unidades;
   return total(importes) < total(referencia);
 }

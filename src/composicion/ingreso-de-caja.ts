@@ -1,7 +1,8 @@
+import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import { cajaParaCompras } from "../modulos/caja/publico";
 import type { CodigoDeIngresoDeCaja, IngresoDeCaja } from "../modulos/compras/publico";
-import { comoTxDeCaja } from "./egreso-de-caja";
+import { comoTxDeCaja, rechazoSinModuloDeCaja } from "./egreso-de-caja";
 
 /**
  * El ingreso de efectivo a la caja para el reintegro de un proveedor (Compras CP-4b): compras declara el puerto `IngresoDeCaja` y esta composición lo implementa con caja, que compras no puede importar. Es el espejo de
@@ -37,14 +38,18 @@ function codigoDeIngreso(error: ErrorAlIngresar): CodigoDeIngresoDeCaja {
 }
 
 function codigoDeAnulacionDeIngreso(error: ErrorAlAnularIngreso): CodigoDeIngresoDeCaja {
+  if (error === "SESION_CERRADA") return "CAJA_CERRADA_PARA_ANULAR";
   return error === "SIN_PERMISO" || error === "CAJA_SIN_EFECTIVO_SUFICIENTE"
     ? error
     : "INGRESO_DE_CAJA_NO_ANULABLE";
 }
 
-export function crearIngresoDeCaja(): IngresoDeCaja {
+export function crearIngresoDeCaja(reglas: Pick<ReglasDeEmpresa, "catalogo">): IngresoDeCaja {
   return {
     async registrar(tx, contexto, entrada) {
+      // Sin el módulo Caja activo no entra efectivo, con el mismo criterio que la salida. `anular` no lo mira: es una corrección. Chequeo: `test/integracion/compras-pago-sin-caja.test.ts`.
+      const sinCaja = await rechazoSinModuloDeCaja(reglas, tx, contexto);
+      if (sinCaja !== null) return { ok: false, error: sinCaja };
       const txDeCaja = comoTxDeCaja(tx);
       // La sucursal es la de la propia caja y tiene que estar dentro del alcance de quien registra el reintegro: sin caja o fuera del alcance, falla cerrado y no se escribe nada.
       const caja = await txDeCaja.cajas.obtener(contexto.empresaId, entrada.cajaId);

@@ -5,20 +5,14 @@ import {
 import { CLAVE_DE_TEXTO_DE_UNIDAD } from "../../../../../../src/capacidades/vocabulario/unidades-de-medida";
 import { UNIDADES, type CodigoDeUnidad } from "../../../../../../src/primitivas/unidades/unidades";
 import { formatearCantidad, formatearImporte } from "../../../patrones/formato-fiscal";
+import type { PresentacionParaElegir, ProveedorParaElegir } from "./listas-para-elegir";
+export type * from "./listas-para-elegir";
 
 /**
  * El modelo de «Nueva compra» (Compras PR 6b): lo que se escribe, el pedido que sale y cómo se muestra lo que devuelve el servidor. Puro: sin React ni servidor. NO calcula ninguna cantidad ni importe
  * (la cuenta es del servidor: `cotizarCompra` antes de guardar y `registrarCompra` al guardar, la misma función del dominio); solo arma el pedido y muestra lo que vuelve. «Cómo se compra» ofrece las
  * presentaciones activas del producto («caja de 12») y las unidades de su misma dimensión (T0b, dueño 25/11/2026); sin presentaciones se compra en la unidad base como siempre.
  */
-
-/** Una presentación que se puede elegir, tal como la dijo el servidor (`productosParaComprar`): la cantidad es texto decimal en la unidad base. */
-export type PresentacionParaElegir = Readonly<{
-  id: string;
-  nombre: string;
-  cantidad: string;
-  dePesoVariable: boolean;
-}>;
 
 /** El valor de «Precio por» cuando se cobra por la presentación elegida; no es ninguna unidad (ninguna tiene este código). */
 export const PRECIO_POR_LA_PRESENTACION = "PRESENTACION";
@@ -45,6 +39,8 @@ export type RenglonEscrito = Readonly<{
   presentacionId?: string;
   /** Peso real recibido, en la unidad base: solo con una presentación de peso variable. Texto decimal o ausente/`""`. */
   pesoReal?: string;
+  /** La alícuota de IVA de la ficha del producto (`null` o ausente si no tiene): con ella arranca la línea de la factura. No viaja al servidor. */
+  alicuotaDeLaFicha?: string | null;
   /** «Recibir contra una orden»: la línea de la orden a la que corresponde este renglón; ausente en un renglón que no es de la orden. */
   lineaDeOrden?: number;
 }>;
@@ -83,6 +79,7 @@ export function renglonNuevo(
     nombre: string;
     unidadBase: string;
     presentaciones?: readonly PresentacionParaElegir[];
+    alicuota?: string | null;
   }>,
   conPresentaciones = true,
 ): RenglonEscrito {
@@ -98,6 +95,7 @@ export function renglonNuevo(
     presentaciones: conPresentaciones ? (producto.presentaciones ?? []) : [],
     presentacionId: "",
     pesoReal: "",
+    alicuotaDeLaFicha: producto.alicuota ?? null,
   };
 }
 
@@ -311,18 +309,6 @@ export type CompraCotizada = Readonly<{
   /** La suma que calcula el servidor (la pantalla no suma dinero); `null` si algún renglón no tiene precio. */
   total: string | null;
 }>;
-
-/** Un producto que se puede comprar, tal como lo entrega `productosParaComprar` (la misma forma que `ProductosParaComprarEnLaPantalla`). */
-type ProductoParaElegir = Readonly<{
-  productoId: string;
-  nombre: string;
-  unidadBase: string;
-  presentaciones?: readonly PresentacionParaElegir[];
-}>;
-export type ProductosParaElegir = Readonly<{ productos: readonly ProductoParaElegir[] }>;
-
-/** Un proveedor de la lista de «Nueva compra»: el id, el nombre y si ya tiene su CUIT (sin él, la primera factura lo pide). */
-export type ProveedorParaElegir = Readonly<{ id: string; nombre: string; tieneCuit: boolean }>;
 
 export type TextosDelResumen = Readonly<{
   entraATuStock: string;

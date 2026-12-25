@@ -416,6 +416,15 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     expect(page.getByText("Ticket N.º 9").elements()).toHaveLength(0);
   });
 
+  it("la flecha de la hoja lleva la palabra «Volver», se llama «Volver al cobro» y se apaga mientras se está confirmando", async () => {
+    await cobro({ confirmar: () => new Promise(() => undefined) });
+    await abrirYElegir("c-agencia");
+    expect(boton("Volver al cobro").element().textContent).toBe("Volver");
+    await expect.element(boton("Volver al cobro")).toBeEnabled();
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await expect.element(boton("Volver al cobro")).toBeDisabled();
+  });
+
   it("«Volver al cobro» deja la hoja y no manda nada", async () => {
     const { confirmar } = await cobro();
     await userEvent.click(boton("Vender a cuenta corriente"));

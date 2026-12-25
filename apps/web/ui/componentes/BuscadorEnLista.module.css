@@ -33,6 +33,12 @@
   overflow: hidden;
 }
 
+/* Con el campo vacío la lista puede ser larga: cinco opciones y media, la mitad cortada dice que hay más abajo. */
+.conAltoMaximo {
+  max-height: calc(var(--objetivo-minimo) * 5.5);
+  overflow-y: auto;
+}
+
 .opcion {
   display: flex;
   flex-direction: column;

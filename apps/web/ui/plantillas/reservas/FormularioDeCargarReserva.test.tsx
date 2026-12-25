@@ -11,8 +11,8 @@ import type { PedidoDelAviso } from "./modelo-del-aviso-de-huesped";
 /**
  * «Cargar reserva» en Chromium real (maqueta v1, DEC-RES-043): «Guardar» se ofrece solo con el titular y cada tarjeta completa, cada tarjeta lista los productos de SU habitación y las camas de SU producto
  * (la cama única se completa sola y va apagada), la línea de las noches y el aviso de ocupantes son vivos y el aviso no impide guardar, «Agregar» llega hasta el tope y «Quitar» solo sale con más de una, el
- * envío lleva cada campo con su nombre `h<posición>.<campo>` (el importe como texto), un envío rechazado deja el error y lo escrito, uno aceptado vuelve al Calendario, «Cancelar» también; y todo pasa axe.
- * Previene: un producto de otra habitación, una cama de otro armado, un importe como número y un «Guardar» con una tarjeta incompleta.
+ * envío lleva cada campo con su nombre `h<posición>.<campo>` (sin ningún precio), un envío rechazado deja el error y lo escrito, uno aceptado vuelve al Calendario, «Cancelar» también; y todo pasa axe.
+ * Previene: un producto de otra habitación, una cama de otro armado, un precio cargado acá y un «Guardar» con una tarjeta incompleta.
  */
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => router }));
@@ -20,6 +20,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 const DATOS: DatosDeCargarReserva = {
   hoy: "2026-12-12",
   maximoDeHabitaciones: 3,
+  faltaAsignarArmado: false,
   habitaciones: [
     {
       id: "h101",
@@ -181,7 +182,7 @@ describe("FormularioDeCargarReserva", () => {
     expect(page.getByRole("button", { name: "Quitar" }).elements()).toHaveLength(0);
   });
 
-  it("envía el huésped una vez y cada habitación con su nombre de campo; el importe viaja como texto y la cama única no viaja; al guardar vuelve al Calendario", async () => {
+  it("envía el huésped una vez y cada habitación con su nombre de campo; no hay campo de precio y la cama única no viaja; al guardar vuelve al Calendario", async () => {
     router.push.mockClear();
     const { accion, vista } = formulario();
     await render(vista);
@@ -191,7 +192,6 @@ describe("FormularioDeCargarReserva", () => {
     await userEvent.selectOptions(page.getByLabelText("Tipo de documento"), "DNI");
     await userEvent.fill(page.getByLabelText("Número de documento"), "12345678");
     await userEvent.fill(page.getByLabelText("Nota"), "Llega tarde");
-    await userEvent.fill(tarjeta(1).getByLabelText("Importe"), "150000,5");
     await userEvent.click(page.getByRole("button", { name: "Agregar habitación" }));
     await userEvent.selectOptions(
       tarjeta(2).getByLabelText("Habitación", { exact: true }),
@@ -221,13 +221,13 @@ describe("FormularioDeCargarReserva", () => {
       "h0.armadoId": "a-single",
       "h0.adultos": "2",
       "h0.menores": "0",
-      "h0.importePactado": "150000.50",
       "h1.habitacionId": "h102",
       "h1.armadoId": "a-doble",
       "h1.camaId": "c-matri",
-      "h1.importePactado": "",
     });
     expect(Object.keys(enviados)).not.toContain("h0.camaId");
+    expect(Object.keys(enviados).filter((k) => /importe/i.test(k))).toEqual([]);
+    expect(page.getByLabelText("Importe").query()).toBeNull();
     await vi.waitFor(() => expect(router.push).toHaveBeenCalledWith("/reservas/calendario"));
   });
 

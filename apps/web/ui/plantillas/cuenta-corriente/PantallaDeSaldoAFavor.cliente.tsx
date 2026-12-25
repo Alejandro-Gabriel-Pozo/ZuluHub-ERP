@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useId } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { CampoImporte } from "../../componentes/CampoImporte";
@@ -64,6 +64,7 @@ export function PantallaDeSaldoAFavor({
   hrefDeLaFicha,
   esperaEntreVerificacionesMs,
 }: PropsDePantallaDeSaldoAFavor) {
+  const idDelTitulo = useId();
   const creditos = creditosParaElegir(hoja);
   const deudas = deudasParaElegir(hoja, textos);
   // Siempre a mano: aunque haya un solo saldo a favor, queda sin elegir hasta que la persona lo elige (DEC-CCL-017).
@@ -134,34 +135,42 @@ export function PantallaDeSaldoAFavor({
       </div>
       {hoja.aplicaciones.length === 0 ? null : (
         <section>
-          <h2>{textos.aplicado}</h2>
-          <table className={estilos["tabla"]}>
-            <thead>
-              <tr>
-                <th scope="col">{textos.movimiento}</th>
-                <th scope="col" className={estilos["numerica"]}>
-                  {textos.importe}
-                </th>
-                <th scope="col">
-                  <span className={estilos["suave"]}>{textos.deshacer}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {hoja.aplicaciones.map((a) => (
-                <FilaDeAplicacion
-                  key={`${a.creditoId}-${a.cargoId}`}
-                  hoja={hoja}
-                  aplicacion={a}
-                  textos={textos}
-                  conexion={conexion}
-                  puede={puedeAplicar}
-                  deshacer={deshacer}
-                  esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
-                />
-              ))}
-            </tbody>
-          </table>
+          <h2 id={idDelTitulo}>{textos.aplicado}</h2>
+          {/* La tabla se desliza sola (no la página): la zona recibe el foco para moverla con el teclado y se nombra con su título. */}
+          <div
+            className={estilos["contenedorDeTabla"]}
+            role="region"
+            aria-labelledby={idDelTitulo}
+            tabIndex={0}
+          >
+            <table className={estilos["tabla"]}>
+              <thead>
+                <tr>
+                  <th scope="col">{textos.movimiento}</th>
+                  <th scope="col" className={estilos["numerica"]}>
+                    {textos.importe}
+                  </th>
+                  <th scope="col">
+                    <span className={estilos["suave"]}>{textos.deshacer}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {hoja.aplicaciones.map((a) => (
+                  <FilaDeAplicacion
+                    key={`${a.creditoId}-${a.cargoId}`}
+                    hoja={hoja}
+                    aplicacion={a}
+                    textos={textos}
+                    conexion={conexion}
+                    puede={puedeAplicar}
+                    deshacer={deshacer}
+                    esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
     </div>

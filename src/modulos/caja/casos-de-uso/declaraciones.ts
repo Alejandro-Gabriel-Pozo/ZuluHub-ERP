@@ -191,24 +191,13 @@ export const DECLARACIONES = {
     },
   },
   registrarSalidaDeDinero: {
-    // La puerta de piso: quien puede registrar un movimiento manual (el operador). Solo admite los medios que no piden la acción de salida (hoy, el efectivo: `pideLaAccionDeSalida`).
-    accion: "movimientos_caja.registrar_manual",
-    repeticion: {
-      regla: "CLAVE_DE_IDEMPOTENCIA",
-      prueba: {
-        archivo: "test/integracion/caja-salida-de-dinero.test.ts",
-        it: "la misma salida dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
-      },
-    },
-  },
-  registrarSalidaDeDineroPorOtroMedio: {
-    // La puerta completa: cualquier medio activo, con la acción de salida (gerente y administrador por defecto; configurable por empresa).
+    // Toda salida sin compra, por cualquier medio: gerente y administrador por defecto, delegable con un rol propio (DEC-CAJ-131).
     accion: "salidas_de_dinero.registrar",
     repeticion: {
       regla: "CLAVE_DE_IDEMPOTENCIA",
       prueba: {
         archivo: "test/integracion/caja-salida-de-dinero.test.ts",
-        it: "la misma salida por otro medio dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
+        it: "la misma salida dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
       },
     },
   },
@@ -329,6 +318,56 @@ export const DECLARACIONES = {
       prueba: {
         archivo: "test/integracion/caja-cierre-del-dia-casos-de-uso.test.ts",
         it: "dar el conforme general dos veces con la misma clave: el segundo devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  crearCajaFuerte: {
+    accion: "caja_fuerte.administrar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "crear la misma caja fuerte dos veces: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  arrancarCajaFuerte: {
+    accion: "caja_fuerte.administrar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "poner el saldo inicial dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  traspasarCajaFuerte: {
+    accion: "caja_fuerte.traspasar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "traspasar dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  anularTraspasoDeCajaFuerte: {
+    accion: "caja_fuerte.traspasar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "anular el mismo traspaso dos veces: la segunda devuelve yaExistia y no escribe ni audita",
+      },
+    },
+  },
+  contarCajaFuerte: {
+    accion: "caja_fuerte.administrar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/caja-fuerte.test.ts",
+        it: "contar dos veces con la misma clave: la segunda devuelve yaExistia y no escribe ni audita",
       },
     },
   },

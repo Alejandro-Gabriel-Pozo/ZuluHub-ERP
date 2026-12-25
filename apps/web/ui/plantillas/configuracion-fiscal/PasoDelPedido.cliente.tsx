@@ -2,6 +2,7 @@
 
 import { useId, useRef } from "react";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { AreaDeTexto } from "../../componentes/AreaDeTexto";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Pila } from "../../primitivas/Pila";
 import estilos from "./AsistenteDeCertificado.module.css";
@@ -44,14 +45,15 @@ export function PasoDelPedido({
       <a ref={refDelEnlace} href="data:," hidden tabIndex={-1}>
         {texto({}, "fiscal.pantalla.config_cert_descargar")}
       </a>
-      <textarea
+      <AreaDeTexto
+        dato="pedido-de-certificado"
         id={idDelArea}
-        className={estilos["area"]}
-        readOnly
-        rows={10}
-        aria-labelledby={idDelTitulo}
-        value={pedidoPem}
-        spellCheck={false}
+        idDelTitulo={idDelTitulo}
+        clase={estilos["area"]}
+        soloLectura
+        filas={10}
+        valor={pedidoPem}
+        revisarOrtografia={false}
       />
       <div className={estilos["botones"]}>
         <Boton

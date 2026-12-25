@@ -119,3 +119,9 @@ export {
   type DiferenciaPosterior,
   type RepositorioDeDiferenciasDeJornada,
 } from "../persistencia/repositorio-de-diferencias-de-jornada";
+export {
+  crearRepositorioDeCajasFuertes,
+  type CajaFuerte,
+  type CajaFuerteConSaldo,
+  type RepositorioDeCajasFuertes,
+} from "../persistencia/repositorio-de-cajas-fuertes";

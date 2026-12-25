@@ -1,8 +1,14 @@
+import { errorDeCodigo } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  avisaAlSalir,
+  restaurarConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../../pruebas/ayudas";
 import { PantallaDeNuevaCompra } from "../nueva/PantallaDeNuevaCompra.cliente";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import { PantallaDeDetalleDeOrden } from "./PantallaDeDetalleDeOrden";
@@ -333,6 +339,42 @@ async function cargarLaOrden(cantidad = "10", precio = "") {
 }
 
 describe("Nueva orden", () => {
+  it("avisa al salir con datos; recién abierta (con su sucursal puesta) no; guardada, se apaga antes de ir al detalle", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(nueva(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await cargarLaOrden();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it.each([
+    [
+      "el rechazo del servidor",
+      errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+      "Esta acción no está permitida",
+    ],
+    [
+      "el resultado incierto",
+      { presentacion: "INESPERADO", codigo: "ERROR_INTERNO", referencia: "PD-1" },
+      "PD-1",
+    ],
+  ])("con %s sigue avisando y no navega", async (_caso, error, seVe) => {
+    const irA = vi.fn();
+    const servidor = servidorFalso(() =>
+      Promise.resolve({ ok: false, error } as Awaited<
+        ReturnType<PropsDePantallaDeNuevaOrden["crear"]>
+      >),
+    );
+    await render(nueva(servidor, { irA }));
+    await cargarLaOrden();
+    tocar(boton("Guardar"));
+    await expect.element(page.getByText(seVe)).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
+  });
+
   it("sin proveedor ni líneas «Guardar» está apagado; con proveedor, una línea y su cantidad se enciende", async () => {
     await render(nueva(servidorFalso()));
     await expect.element(boton("Guardar")).toBeDisabled();
@@ -448,6 +490,7 @@ describe("Recibir contra una orden", () => {
 
   function pantallaDeRecibir(
     registrar: (p: unknown) => Promise<Respuesta<{ recepcionId: string; yaExistia: boolean }>>,
+    irA: () => void = () => undefined,
   ) {
     return (
       <PantallaDeNuevaCompra
@@ -455,7 +498,9 @@ describe("Recibir contra una orden", () => {
         modo="RECEPCION"
         textos={textosDeNuevaCompra()}
         buscarProductos={() => Promise.resolve({ ok: true, dato: { productos: [] } })}
-        buscarProveedores={() => Promise.resolve({ ok: true, dato: [] })}
+        buscarProveedores={() =>
+          Promise.resolve({ ok: true, dato: { proveedores: [], hayMas: false } })
+        }
         cotizar={() => Promise.resolve({ ok: true, dato: { total: null, renglones: [] } })}
         registrar={registrar}
         agregarProveedor={() =>
@@ -465,7 +510,7 @@ describe("Recibir contra una orden", () => {
         depositos={[]}
         contraOrden={cargaDeRecibirContraLaOrden(ORDEN)}
         esperaDeLaLecturaMs={10}
-        irA={() => undefined}
+        irA={irA}
       />
     );
   }
@@ -484,6 +529,27 @@ describe("Recibir contra una orden", () => {
     const cantidades = page.getByLabelText("Cantidad").elements() as HTMLInputElement[];
     expect(cantidades.map((c) => c.value)).toEqual(["6", "2,5"]);
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("lo precargado de la orden no avisa al salir; cambiar una cantidad sí, volver a la de la orden no, y recibida se apaga antes de salir", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(
+      pantallaDeRecibir(
+        () => Promise.resolve({ ok: true, dato: { recepcionId: ID, yaExistia: false } }),
+        () => avisabaAlSalir.push(avisaAlSalir()),
+      ),
+    );
+    const primera = page.getByLabelText("Cantidad").first();
+    await expect.element(primera).toHaveValue("6");
+    expect(avisaAlSalir()).toBe(false);
+    await userEvent.fill(primera, "4");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.fill(primera, "6");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+    await userEvent.fill(primera, "4");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    tocar(boton("Recibir"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
   });
 
   it("al recibir manda los vínculos por posición con la línea de la orden y la cantidad editada; sin precio", async () => {
@@ -511,5 +577,32 @@ describe("Recibir contra una orden", () => {
       ],
     });
     expect(JSON.stringify(pedidos[0])).not.toContain("precio");
+  });
+});
+
+describe("Nueva orden: el buscador de producto con el campo vacío", () => {
+  it("se abre al tocarlo y avisa que hay más", async () => {
+    const HAY = {
+      productoId: "3e3e3e3e-1111-4222-8333-444444444444",
+      nombre: "Azúcar",
+      unidadBase: "GRAMO",
+      clase: "MATERIA_PRIMA",
+      presentaciones: [],
+    };
+    await render(
+      <PantallaDeNuevaOrden
+        textos={textos}
+        {...servidorFalso().props}
+        buscarProductos={() =>
+          Promise.resolve({ ok: true, dato: { productos: [HAY], hayMas: true } })
+        }
+        sucursales={[{ id: SUCURSAL, nombre: "Sucursal Centro" }]}
+        sucursalInicial={SUCURSAL}
+        esperaDeLaLecturaMs={10}
+      />,
+    );
+    await userEvent.click(page.getByRole("combobox", { name: "Agregar producto" }));
+    await expect.element(page.getByRole("option", { name: /Azúcar/ })).toBeVisible();
+    await expect.element(page.getByText("Escribí para ver más")).toBeVisible();
   });
 });

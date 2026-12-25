@@ -3,8 +3,8 @@
   "fecha": "2026-11-16",
   "quien": "sesión",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "La orden de compra recibe su número al pedirla y no se toca desde ahí: se cierra (con saldo o completa) o se anula con motivo. Cantidades y precio por unidad base; el precio es opcional.",
   "que_cambia": "Ciclo BORRADOR, PEDIDA, CERRADA o ANULADA («Pedida» ya aprobado). Sin unidad de compra ni moneda por línea (solo pesos). No hay «reemplazar una orden»: queda como pregunta. Revertir: migración 0066.",
-  "donde": "migraciones/0066_compras_ordenes.sql; E9 §3.8 y compras.md Anexo C.4 (D127); tramo N4-1 de compras."
+  "donde": "Dueño 17/11: «A, todas» (línea 248). migraciones/0066_compras_ordenes.sql; E9 §3.8 y compras.md Anexo C.4 (D127); tramo N4-1 de compras."
 }

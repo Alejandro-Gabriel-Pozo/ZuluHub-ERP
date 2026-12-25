@@ -131,6 +131,8 @@ export type ContextoDeEmision = Readonly<{
   ambiente: Ambiente;
   origen: OrigenDeComprobante;
   emisor: InstantaneaDeEmisor;
+  /** El día de hoy en Argentina: el piso del vencimiento de pago que hereda una nota de crédito. */
+  hoy: FechaCivil;
 }>;
 
 export type EntradaDeComprobante = Readonly<{
@@ -169,7 +171,7 @@ export type PedidoDeArmado = Readonly<{
   entrada: Omit<EntradaDeComprobante, "receptor">;
 }>;
 
-function validarRenglones(
+export function validarRenglones(
   renglones: readonly RenglonAFacturar[],
   letra: LetraDeComprobante,
 ): Resultado<readonly RenglonAFacturar[], ErrorDeComprobanteNuevo> {
@@ -203,6 +205,11 @@ function validarRenglones(
   return ok(normalizados);
 }
 
+/** La letra C solo trabaja con precios finales (no discrimina IVA). Lo usan el armado y quien cotiza antes de facturar (presupuestos): una regla, un lugar. */
+export function modoDePrecioAdmitido(letra: LetraDeComprobante, modo: ModoDePrecio): boolean {
+  return letra !== "C" || modo === "IVA_INCLUIDO";
+}
+
 function servicioValido(concepto: Concepto, servicio: PeriodoDeServicio | null): boolean {
   if (concepto === "PRODUCTOS") return servicio === null;
   // Las fechas son `YYYY-MM-DD`: el orden del texto es el orden del calendario.
@@ -220,7 +227,7 @@ export function armarContenido(
   const { contexto, clase, letra, entrada } = para;
   const renglones = validarRenglones(entrada.renglones, letra);
   if (!renglones.ok) return renglones;
-  if (letra === "C" && entrada.modoDePrecio !== "IVA_INCLUIDO") {
+  if (!modoDePrecioAdmitido(letra, entrada.modoDePrecio)) {
     return err({ codigo: "MODO_DE_PRECIO_INVALIDO_PARA_C" });
   }
   if (!servicioValido(entrada.concepto, entrada.servicio)) {

@@ -265,3 +265,50 @@ describe("la nota de débito", () => {
     expect(huellaDeLaNota("NOTA_DE_DEBITO", PROVEEDOR, null, d.valor)).toBe(suelta);
   });
 });
+
+describe("motivo de la diferencia con el total del papel (COM-02b)", () => {
+  const leer = (extra: Record<string, unknown> = {}) => {
+    const r = leerNotaDeCredito(nota(extra));
+    if (!r.ok) throw new Error("nota de prueba inválida");
+    return r.valor;
+  };
+
+  it("sin motivo no trae la clave; con uno válido lo trae recortado; uno inválido es MOTIVO_REQUERIDO", () => {
+    expect("motivoDeLaDiferencia" in leer()).toBe(false);
+    expect(leer({ motivoDeLaDiferencia: "  Redondeo del papel  " }).motivoDeLaDiferencia).toBe(
+      "Redondeo del papel",
+    );
+    for (const motivoDeLaDiferencia of ["   ", "123", 5]) {
+      expect(leerNotaDeCredito(nota({ motivoDeLaDiferencia }))).toEqual({
+        ok: false,
+        error: "MOTIVO_REQUERIDO",
+      });
+    }
+  });
+
+  it("el motivo entra a la huella solo si vino y otro motivo es otro pedido", () => {
+    const huella = (extra: Record<string, unknown> = {}) =>
+      huellaDeLaNotaDeCredito(PROVEEDOR, FACTURA, leer(extra));
+    const sin = huella();
+    const uno = huella({ motivoDeLaDiferencia: "Un motivo" });
+    const otro = huella({ motivoDeLaDiferencia: "Otro motivo" });
+    expect(new Set([sin, uno, otro]).size).toBe(3);
+  });
+});
+
+describe("las devoluciones que cubre, en la huella (0221)", () => {
+  const leida = () => {
+    const r = leerNotaDeCredito(nota());
+    if (!r.ok) throw new Error("nota de prueba inválida");
+    return r.valor;
+  };
+  const huella = (devoluciones?: readonly string[]) =>
+    huellaDeLaNota("NOTA_DE_CREDITO", PROVEEDOR, FACTURA, leida(), devoluciones);
+
+  it("sin devoluciones es la huella de siempre; con otras tildadas es otro pedido", () => {
+    expect(huella([])).toBe(huella());
+    const todas = [huella(), huella(["d1"]), huella(["d2"]), huella(["d1", "d2"])];
+    expect(new Set(todas).size).toBe(4);
+    expect(huella(["d1", "d2"])).toBe(todas[3]);
+  });
+});

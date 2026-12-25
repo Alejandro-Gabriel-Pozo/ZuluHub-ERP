@@ -34,12 +34,14 @@ const FACTURAS = [
     nombre: "Factura A 0001-00000123",
     vence: "10/12/2026",
     pendiente: "500.00",
+    conDiferencias: false,
   },
   {
     comprobanteId: "f2f2f2f2-1111-4222-8333-444444444444",
     nombre: "Factura A 0001-00000124",
     vence: null,
     pendiente: "700.50",
+    conDiferencias: false,
   },
 ];
 const SUCURSALES = [
@@ -58,6 +60,7 @@ const panel = (
     accion={accion}
     hoy="2026-12-04"
     cajas={CAJAS}
+    admiteEfectivo
     facturas={FACTURAS}
     sucursales={SUCURSALES}
     textos={textos}
@@ -256,9 +259,39 @@ const cargarUnPago = async (dialogo: ReturnType<typeof page.getByRole>) => {
   await userEvent.selectOptions(dialogo.getByLabelText("Medio 1"), "TRANSFERENCIA");
   await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "1210");
 };
+// Antes de tocarlo se espera `toBeEnabled`, no `toBeVisible`: aparece un instante apagado (el envío que falló sigue en curso) y ese toque se pierde.
 const reintentar = (dialogo: ReturnType<typeof page.getByRole>) =>
   dialogo.getByRole("button", { name: "Reintentar" });
 const datosDe = (f: FormData) => JSON.stringify([...f.entries()]);
+
+describe("PanelDeCuenta · aviso de diferencias sin resolver", () => {
+  const accion: Accion = () => Promise.resolve(CUENTA_INICIAL);
+  const facturas = FACTURAS.map((f, i) => ({ ...f, conDiferencias: i === 1 }));
+
+  it("«La más antigua primero» avisa si alguna abierta las tiene; eligiendo, solo si está tildada", async () => {
+    await render(panel(accion, "PAGO", { facturas }));
+    const dialogo = await abrir(textos.pagarACuenta);
+    const aviso = page.getByText(textos.facturaConDiferencias);
+    await expect.element(aviso).toBeVisible();
+    await userEvent.click(dialogo.getByLabelText(textos.elegirFacturas));
+    await expect.element(aviso).not.toBeInTheDocument();
+    await userEvent.click(dialogo.getByLabelText(/Factura A 0001-00000124/));
+    await expect.element(aviso).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin diferencias no avisa, y el anticipo nunca avisa", async () => {
+    await render(panel(accion, "PAGO"));
+    await abrir(textos.pagarACuenta);
+    await expect.element(page.getByText(textos.facturaConDiferencias)).not.toBeInTheDocument();
+  });
+
+  it("el anticipo no avisa aunque haya facturas con diferencias", async () => {
+    await render(panel(accion, "ANTICIPO", { facturas }));
+    await abrir(textos.registrarAnticipo);
+    await expect.element(page.getByText(textos.facturaConDiferencias)).not.toBeInTheDocument();
+  });
+});
 
 describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
   it("el pago no salió: no se tira la pantalla, lo cargado queda, dice «Verificando…» y «Reintentar» manda el MISMO formulario y lo registra", async () => {
@@ -267,7 +300,7 @@ describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
     const dialogo = await abrir("Pagar a cuenta");
     await cargarUnPago(dialogo);
     tocar(guardar(dialogo));
-    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(reintentar(dialogo)).toBeEnabled();
     await expect.element(dialogo.getByText("Verificando si se registró…")).toBeVisible();
     // Lo cargado sigue ahí y no se puede guardar otra vez con otro pedido.
     expect(
@@ -288,7 +321,7 @@ describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
     const dialogo = await abrir("Registrar anticipo");
     await cargarUnPago(dialogo);
     tocar(guardar(dialogo));
-    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(reintentar(dialogo)).toBeEnabled();
     expect(pagosAplicados.size).toBe(1);
     tocar(reintentar(dialogo));
     await vi.waitFor(() => expect(window.location.hash).toBe("#pago-hecho"));
@@ -302,7 +335,7 @@ describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
     const dialogo = await abrir("Pagar a cuenta");
     await cargarUnPago(dialogo);
     tocar(guardar(dialogo));
-    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(reintentar(dialogo)).toBeEnabled();
     const boton = reintentar(dialogo);
     tocar(boton);
     tocar(boton);
@@ -348,7 +381,7 @@ describe("PanelDeCuenta · red cortada o respuesta perdida", () => {
     const dialogo = await abrir("Pagar a cuenta");
     await cargarUnPago(dialogo);
     tocar(guardar(dialogo));
-    await expect.element(reintentar(dialogo)).toBeVisible();
+    await expect.element(reintentar(dialogo)).toBeEnabled();
     tocar(reintentar(dialogo));
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     expect(reintentar(dialogo).elements()).toHaveLength(0);
@@ -524,6 +557,7 @@ describe("SeccionDeCuenta", () => {
       facturas={FACTURAS}
       sucursales={SUCURSALES}
       cajas={CAJAS}
+      admiteEfectivo
       hoy="2026-12-04"
       acciones={acciones}
       textos={textos}
@@ -570,5 +604,17 @@ describe("SeccionDeCuenta", () => {
     await render(seccion({ pagar: false, anularPago: false }));
     expect(page.getByText("Pagos").elements()).toHaveLength(0);
     expect(page.getByRole("button").elements()).toHaveLength(0);
+  });
+});
+
+describe("PanelDeCuenta sin el módulo Caja", () => {
+  it.each(["PAGO", "ANTICIPO"] as const)("en %s no se ofrece «Efectivo»", async (tipo) => {
+    const accion = vi.fn<Accion>();
+    await render(panel(accion, tipo, { admiteEfectivo: false, cajas: [] }));
+    await abrir(tipo === "PAGO" ? textos.pagarACuenta : textos.registrarAnticipo);
+    const medio = page.getByLabelText("Medio 1").element() as HTMLSelectElement;
+    const ofrecidos = [...medio.options].map((o) => o.value);
+    expect(ofrecidos).toContain("TRANSFERENCIA");
+    expect(ofrecidos).not.toContain("EFECTIVO");
   });
 });

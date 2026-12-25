@@ -9,7 +9,7 @@ import { cargaDeRecibirContraLaOrden } from "../../../../../../../ui/plantillas/
 import {
   agregarProveedorAccion,
   buscarProductosAccion,
-  buscarProveedoresAccion,
+  buscarProveedoresDeLaCompraAccion,
   cotizarCompraAccion,
 } from "../../../../acciones-de-comprar";
 import { registrarRecepcionAccion } from "../../../../acciones-de-recepciones";
@@ -39,7 +39,7 @@ export default async function PaginaDeRecibir({
           modo="RECEPCION"
           textos={textosDeNuevaCompra()}
           buscarProductos={buscarProductosAccion}
-          buscarProveedores={buscarProveedoresAccion}
+          buscarProveedores={buscarProveedoresDeLaCompraAccion}
           cotizar={cotizarCompraAccion}
           registrar={registrarRecepcionAccion}
           agregarProveedor={agregarProveedorAccion}

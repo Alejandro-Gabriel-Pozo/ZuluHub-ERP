@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { REGLA_DE_CANTIDAD } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Aviso } from "../../../componentes/Aviso";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
@@ -21,6 +25,7 @@ import {
   armarElPedidoDeDevolucion,
   existenciaParaMostrar,
   opcionesDeCompraDelProducto,
+  productosQueSeOfrecen,
   REMITO_VACIO,
   type CantidadesEscritas,
   type ComprasParaDevolverParaLaPantalla,
@@ -104,6 +109,8 @@ export function PantallaDeDevolver({
   // Con un solo depósito de cuarentena o rechazo no se pregunta: sale de ahí.
   const depositoId = hoja.depositos.length === 1 ? (hoja.depositos[0]?.id ?? "") : depositoElegido;
   const deposito = hoja.depositos.find((d) => d.id === depositoId) ?? null;
+  const productos =
+    deposito === null ? [] : productosQueSeOfrecen(deposito.productos, compras.dato);
   const pedido = armarElPedidoDeDevolucion(
     hoja,
     { proveedorId: proveedor?.id ?? "", depositoId, motivoId },
@@ -139,8 +146,26 @@ export function PantallaDeDevolver({
     comprar(pedido);
   };
 
+  // Todo arranca vacío. La compra de origen de un producto sin cantidad no sale ni se ve: no cuenta. Registrada, se apaga antes de salir al detalle.
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      {
+        proveedor: proveedor?.id ?? "",
+        depositoElegido,
+        motivoId,
+        cantidades,
+        remito,
+        origenes: Object.fromEntries(
+          Object.entries(origenes).filter(([producto]) => (cantidades[producto] ?? "") !== ""),
+        ),
+      },
+      {},
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <BuscadorEnLista
         dato="proveedor-de-la-devolucion"
         etiqueta={textos.proveedor}
@@ -191,10 +216,10 @@ export function PantallaDeDevolver({
         deshabilitado={!editable}
       />
 
-      {deposito === null || deposito.productos.length === 0 ? (
+      {productos.length === 0 ? (
         <Texto>{textos.sinResultados}</Texto>
       ) : (
-        deposito.productos.map((p) => (
+        productos.map((p) => (
           <section key={p.productoId} className={estilos["tarjeta"]}>
             <h2 className={estilos["producto"]}>{p.nombre}</h2>
             <span className={estilos["suave"]}>

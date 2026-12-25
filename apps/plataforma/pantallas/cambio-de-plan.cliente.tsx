@@ -145,7 +145,7 @@ export function CambioDePlan({ plan }: PropsDeCambioDePlan) {
   return (
     <div className={propios["cambio"]}>
       <Selector
-        dato="pendiente"
+        dato="plan-del-cambio"
         etiqueta="Cambiar a"
         nombre="versionDePlanId"
         textoDeElegir="Elegí un plan"
@@ -239,7 +239,7 @@ export function CambioDePlan({ plan }: PropsDeCambioDePlan) {
                 </Aviso>
               ) : null}
               <Campo
-                dato="pendiente"
+                dato="vigencia-del-cambio-de-plan"
                 etiqueta="Vigente desde"
                 nombre="vigenteDesde"
                 tipo="date"
@@ -255,7 +255,7 @@ export function CambioDePlan({ plan }: PropsDeCambioDePlan) {
                 deshabilitado={bloqueada}
               />
               <Campo
-                dato="pendiente"
+                dato="motivo-del-cambio-de-plan"
                 etiqueta="Motivo del cambio"
                 nombre="motivo"
                 obligatorio="obligatorio"

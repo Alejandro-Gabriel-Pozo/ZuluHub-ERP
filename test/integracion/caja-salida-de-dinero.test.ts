@@ -1,7 +1,6 @@
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { ok } from "../../src/primitivas/resultado/resultado";
-import { pideLaAccionDeSalida } from "../../src/modulos/caja/casos-de-uso/registrar-salida-de-dinero";
 import { rubroDeBase } from "./compras-gastos-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
 import {
@@ -176,12 +175,11 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
   };
   const rubroPorDefecto = async (m: MundoDeOperacion, categoria: string) =>
     categoria === "GASTO_MENOR" || categoria === "OTRO" ? { rubroId: await rubroDe(m) } : {};
-  /** Una salida con valores razonables; `resto` pisa lo que haga falta. Por el efectivo usa la puerta de piso; con un medio dado, la completa. */
+  /** Una salida con valores razonables; `resto` pisa lo que haga falta. */
   const salida = async (
     m: MundoDeOperacion,
     resto: Partial<Parameters<ReturnType<typeof casos>["registrarSalidaDeDinero"]>[1]> = {},
     ctx = ctxEn(m),
-    puerta: "AUTO" | "DE_PISO" | "COMPLETA" = "AUTO",
   ) => {
     const entrada = {
       claveDeIdempotencia: claveNueva(),
@@ -195,11 +193,7 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
       ...(!("rubroId" in resto) ? await rubroPorDefecto(m, resto.categoria ?? "GASTO_MENOR") : {}),
       ...resto,
     };
-    const completa =
-      puerta === "COMPLETA" || (puerta === "AUTO" && resto.medioDePagoId !== undefined);
-    return completa
-      ? casos().registrarSalidaDeDineroPorOtroMedio(ctx, entrada)
-      : casos().registrarSalidaDeDinero(ctx, entrada);
+    return casos().registrarSalidaDeDinero(ctx, entrada);
   };
   const esperadoEn = async (m: MundoDeOperacion, medio: string) =>
     (
@@ -515,48 +509,45 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
     expect(await auditorias(m, "MOVIMIENTO_MANUAL_REGISTRADO")).toBe(0);
   });
 
-  it("PERMISOS: el operador con alcance saca efectivo (como hoy) pero NO por un medio que no es efectivo, ni por una puerta ni por la otra; el administrador sí; sin persona o sin alcance no escribe nada", async () => {
+  it("PERMISOS: el operador no saca plata por ningún medio, ni en efectivo ni con un egreso manual, pero sí anota un ingreso; el administrador sí saca; sin persona o sin alcance no escribe nada", async () => {
     const m = await mundo();
-    await abrir(m);
+    const sesionId = await abrir(m);
     const transferencia = await medioDe(m, "TRANSFERENCIA");
     const operador = await sumarPersona(dueno, m, "OPERADOR", true);
     const administrador = await sumarPersona(dueno, m, "ADMINISTRADOR");
     const sinAlcance = await sumarPersona(dueno, m, "OPERADOR", false);
     const comoOperador = conAhora(operador(), en(5));
-    expect((await salida(m, {}, comoOperador)).ok).toBe(true);
+    const manual = (
+      sentido: "INGRESO" | "EGRESO",
+      ctx: typeof comoOperador,
+      clave = claveNueva(),
+    ) =>
+      casos().registrarMovimientoManual(ctx, {
+        claveDeIdempotencia: clave,
+        sesionId,
+        sentido,
+        importe: pesos("10.00"),
+        motivo: "Cambio",
+      });
     const antes = await foto(m);
-    for (const puerta of ["DE_PISO", "COMPLETA"] as const) {
-      expect(await salida(m, { medioDePagoId: transferencia }, comoOperador, puerta)).toEqual(
-        GENERICO_DE_PERMISO,
-      );
-    }
-    // El operador tampoco saca efectivo por la puerta completa (pide la acción de salida).
-    expect(await salida(m, {}, comoOperador, "COMPLETA")).toEqual(GENERICO_DE_PERMISO);
+    expect(await salida(m, {}, comoOperador)).toEqual(GENERICO_DE_PERMISO);
+    expect(await salida(m, { medioDePagoId: transferencia }, comoOperador)).toEqual(
+      GENERICO_DE_PERMISO,
+    );
+    expect(await manual("EGRESO", comoOperador)).toEqual(GENERICO_DE_PERMISO);
     expect((await salida(m, {}, { ...ctxEn(m), personaId: null })).ok).toBe(false);
     expect((await salida(m, {}, conAhora(sinAlcance(), en(5)))).ok).toBe(false);
     expect(await foto(m)).toBe(antes);
+    expect((await manual("INGRESO", comoOperador)).ok).toBe(true);
     const comoAdmin = conAhora(administrador(), en(5));
     expect((await salida(m, { medioDePagoId: transferencia }, comoAdmin)).ok).toBe(true);
-    expect((await salida(m, {}, comoAdmin, "COMPLETA")).ok).toBe(true);
-    // La puerta de piso rechaza un medio que no es efectivo aunque quien llama sea administrador: hay que usar la completa.
-    expect(await salida(m, { medioDePagoId: transferencia }, comoAdmin, "DE_PISO")).toEqual(
-      GENERICO_DE_PERMISO,
-    );
+    expect((await salida(m, {}, comoAdmin)).ok).toBe(true);
+    // Lo que hizo el administrador no se le devuelve al operador repitiendo la clave.
+    const clave = claveNueva();
+    expect((await manual("EGRESO", comoAdmin, clave)).ok).toBe(true);
+    expect(await manual("EGRESO", comoOperador, clave)).toEqual(GENERICO_DE_PERMISO);
     expect(await egresos(m)).toHaveLength(3);
-    expect(await actos(m)).toHaveLength(3);
-  });
-
-  it("PERMISOS: la acción extra sale de UNA tabla: el efectivo no pide ninguna y todo otro medio pide salidas_de_dinero.registrar", () => {
-    expect(pideLaAccionDeSalida("EFECTIVO")).toBe(false);
-    for (const tipo of [
-      "TARJETA_DEBITO",
-      "TARJETA_CREDITO",
-      "TRANSFERENCIA",
-      "QR",
-      "OTRO",
-    ] as const) {
-      expect(pideLaAccionDeSalida(tipo)).toBe(true);
-    }
+    expect(await actos(m)).toHaveLength(2);
   });
 
   it("AISLAMIENTO: una caja, un medio, una cuenta o una persona de otra empresa (o de otra sucursal) se rechazan y no escriben nada", async () => {

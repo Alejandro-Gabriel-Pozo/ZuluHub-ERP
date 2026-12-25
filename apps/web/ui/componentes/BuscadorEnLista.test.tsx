@@ -161,3 +161,58 @@ matrizDeEstados("BuscadorEnLista", {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   },
 });
+
+describe("BuscadorEnLista que se abre vacío (alAbrirSinTexto)", () => {
+  function Vacio({ alAbrir }: Readonly<{ alAbrir: (abierto: boolean) => void }>) {
+    const [consulta, setConsulta] = useState("");
+    return (
+      <>
+        <BuscadorEnLista
+          dato="producto-de-compra"
+          etiqueta="Producto"
+          consulta={consulta}
+          alCambiarLaConsulta={setConsulta}
+          valor=""
+          alElegir={() => undefined}
+          opciones={Array.from({ length: 20 }, (_, i) => ({
+            valor: String(i),
+            etiqueta: `Producto ${String(i)}`,
+          }))}
+          anuncio=""
+          alAbrirSinTexto={alAbrir}
+        />
+        <button type="button">Otro</button>
+      </>
+    );
+  }
+  const campo = () => page.getByRole("combobox", { name: "Producto" });
+
+  it("se abre al enfocar, avisa que está abierta, no pasa del alto máximo y se cierra al salir", async () => {
+    const avisos: boolean[] = [];
+    await render(<Vacio alAbrir={(a) => avisos.push(a)} />);
+    await userEvent.click(campo());
+    await expect.element(campo()).toHaveAttribute("aria-expanded", "true");
+    const lista = page.getByRole("listbox").element();
+    expect(lista.scrollHeight).toBeGreaterThan(lista.clientHeight);
+    await userEvent.click(page.getByRole("button", { name: "Otro" }));
+    await expect.element(campo()).toHaveAttribute("aria-expanded", "false");
+    expect(avisos.at(-1)).toBe(false);
+    expect(avisos[0]).toBe(true);
+  });
+
+  it("con Escape se cierra y un toque en el campo ya enfocado la vuelve a abrir", async () => {
+    await render(<Vacio alAbrir={() => undefined} />);
+    await userEvent.click(campo());
+    await userEvent.keyboard("{Escape}");
+    await expect.element(campo()).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(campo());
+    await expect.element(campo()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("con flechas la opción activa queda a la vista dentro de la lista", async () => {
+    await render(<Vacio alAbrir={() => undefined} />);
+    await userEvent.click(campo());
+    for (let i = 0; i < 12; i += 1) await userEvent.keyboard("{ArrowDown}");
+    expect(page.getByRole("listbox").element().scrollTop).toBeGreaterThan(0);
+  });
+});

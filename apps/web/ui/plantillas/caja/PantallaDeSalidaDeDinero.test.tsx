@@ -3,6 +3,11 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import { tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { GENERICO, INESPERADO } from "./ayudas-de-pruebas";
+import {
+  importesAlLadoYALaDerecha,
+  renglonesSinPisarseNiSalirse,
+} from "./renglones-con-letra-grande";
+import estilos from "./PantallaDeCaja.module.css";
 import { PantallaDeSalidaDeDinero } from "./PantallaDeSalidaDeDinero";
 
 /**
@@ -69,6 +74,29 @@ async function cargar() {
   await userEvent.fill(page.getByLabelText("Motivo"), "Compra de hielo");
   await userEvent.fill(page.getByLabelText("Quién recibió"), "Proveedor de ejemplo");
 }
+
+/** ¿El navegador avisaría al salir ahora? (El aviso de datos sin guardar, DEC-PAN-141.) */
+function avisaAlSalir(): boolean {
+  const evento = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(evento);
+  return evento.defaultPrevented;
+}
+
+describe("salida de dinero sin guardar", () => {
+  it("vacío no avisa; con algo escrito avisa; «Cancelar» lo apaga; registrada, tampoco avisa", async () => {
+    await render(pantalla(armar().acciones));
+    expect(avisaAlSalir()).toBe(false);
+    await userEvent.fill(page.getByLabelText("Motivo"), "Hielo");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.click(page.getByRole("button", { name: "Cancelar" }));
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+    await cargar();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
+    await expect.element(page.getByText("Salida registrada")).toBeVisible();
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+});
 
 describe("pantalla «Salida de dinero»", () => {
   it("sin caja abierta: el aviso «Abrí la caja para cobrar» y «Abrir caja» que lleva a la pantalla Caja; es accesible", async () => {
@@ -344,6 +372,24 @@ describe("pantalla «Salida de dinero»", () => {
     expect(anular).toHaveBeenCalledTimes(1);
   });
 
+  it("la hoja «Anular» toma el foco en «Motivo»; al cancelar vuelve a «Anular» y al anular queda en la tarjeta: nunca cae al principio", async () => {
+    await render(pantalla(armar().acciones));
+    await cargar();
+    tocar(page.getByRole("button", { name: "Registrar salida" }));
+    await expect.element(page.getByText("Salida registrada")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Anular" }));
+    await expect.element(page.getByLabelText("Motivo")).toHaveFocus();
+    await userEvent.click(page.getByRole("button", { name: "Cancelar" }));
+    await expect.element(page.getByRole("button", { name: "Anular" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.fill(page.getByLabelText("Motivo"), "Error de carga");
+    await userEvent.click(page.getByRole("button", { name: "Anular" }));
+    await expect.element(page.getByText("Anulado")).toBeVisible();
+    await vi.waitFor(() => {
+      expect(document.activeElement?.textContent).toContain("Salida registrada");
+    });
+  });
+
   it("«Registrar salida» en el resultado vuelve al formulario vacío y la nueva salida lleva otra clave", async () => {
     const { registrar, acciones } = armar();
     await render(pantalla(acciones));
@@ -361,5 +407,39 @@ describe("pantalla «Salida de dinero»", () => {
       (c) => c[0] as { claveDeIdempotencia: string },
     );
     expect(segundo?.claveDeIdempotencia).not.toBe(primero?.claveDeIdempotencia);
+  });
+});
+
+describe("renglones con letra grande", () => {
+  it.each([360, 390, 1280])(
+    "a %i px y 24 px de letra: la salida registrada nada se pisa ni corre la página de costado",
+    async (ancho) => {
+      await page.viewport(ancho, 1400);
+      await render(pantalla(armar().acciones));
+      await cargar();
+      await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
+      await expect.element(page.getByText("Salida registrada")).toBeVisible();
+      document.documentElement.style.fontSize = "24px";
+      try {
+        renglonesSinPisarseNiSalirse();
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+});
+
+describe("el importe queda a la derecha", () => {
+  it("a 390 px con letra normal y una categoría larga", async () => {
+    await page.viewport(390, 1400);
+    await render(pantalla(armar().acciones));
+    await cargar();
+    await userEvent.click(page.getByRole("button", { name: "Registrar salida" }));
+    await expect.element(page.getByText("Salida registrada")).toBeVisible();
+    const rotulo = document.querySelector(`.${estilos["importe"] ?? ""}`)?.previousElementSibling;
+    if (rotulo === null || rotulo === undefined) throw new Error("falta la categoría");
+    rotulo.textContent =
+      "Gasto menor de limpieza y descartables para el evento del salón principal";
+    importesAlLadoYALaDerecha();
   });
 });

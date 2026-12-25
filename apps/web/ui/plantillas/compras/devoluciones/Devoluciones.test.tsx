@@ -5,7 +5,12 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+  avisaAlSalir,
+} from "../../../pruebas/ayudas";
 import { PantallaDeDetalleDeDevolucion } from "./PantallaDeDetalleDeDevolucion";
 import { PantallaDeDevolver, type PropsDePantallaDeDevolver } from "./PantallaDeDevolver.cliente";
 import { PantallaDeListaDeDevoluciones } from "./PantallaDeListaDeDevoluciones";
@@ -87,6 +92,7 @@ function servidorFalso(
       return Promise.resolve({
         ok: true,
         dato: {
+          compraObligatoria: false,
           lineas: [
             {
               recepcionId: ID_COMPRA,
@@ -145,6 +151,47 @@ async function cargarLaDevolucion(cantidad = "4") {
 }
 
 describe("Devolver al proveedor: la hoja", () => {
+  it("avisa al salir con datos; recién abierta no; registrada, se apaga antes de ir al detalle", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(pantalla(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await cargarLaDevolucion();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton("Devolver al proveedor"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it("una cantidad escrita y borrada no es un dato", async () => {
+    await render(pantalla(servidorFalso()));
+    const cantidad = page.getByLabelText("Cantidad a devolver").first();
+    await userEvent.fill(cantidad, "4");
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(true));
+    await userEvent.clear(cantidad);
+    await vi.waitFor(() => expect(avisaAlSalir()).toBe(false));
+  });
+
+  it.each([
+    [
+      "el rechazo del servidor",
+      errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+      "Esta acción no está permitida",
+    ],
+    [
+      "el resultado incierto",
+      { presentacion: "INESPERADO", codigo: "ERROR_INTERNO", referencia: "PD-1" },
+      "PD-1",
+    ],
+  ])("con %s sigue avisando y no navega", async (_caso, error, seVe) => {
+    const irA = vi.fn();
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false, error } as Hecha));
+    await render(pantalla(servidor, { irA }));
+    await cargarLaDevolucion();
+    tocar(boton("Devolver al proveedor"));
+    await expect.element(page.getByText(seVe)).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
+  });
+
   it("muestra cada producto del depósito con lo que hay y su cantidad a devolver, sin preguntar el depósito si es uno solo; el botón nace apagado", async () => {
     await render(pantalla(servidorFalso()));
     await expect.element(page.getByText("Leche entera 1 L")).toBeVisible();
@@ -243,11 +290,46 @@ describe("Devolver al proveedor: la hoja", () => {
     const sinCompras = servidorFalso();
     await render(
       pantalla(sinCompras, {
-        comprasParaDevolver: () => Promise.resolve({ ok: true, dato: { lineas: [] } }),
+        comprasParaDevolver: () =>
+          Promise.resolve({ ok: true, dato: { compraObligatoria: false, lineas: [] } }),
       }),
     );
     await cargarLaDevolucion("4");
     await expect.element(page.getByLabelText("Compra")).not.toBeInTheDocument();
+  });
+
+  it("sin recepción separada (compra obligatoria) sin elegir la compra no se envía; elegida, viaja con la línea", async () => {
+    const servidor = servidorFalso();
+    await render(
+      pantalla(servidor, {
+        comprasParaDevolver: () =>
+          Promise.resolve({
+            ok: true,
+            dato: {
+              compraObligatoria: true,
+              lineas: [
+                {
+                  recepcionId: ID_COMPRA,
+                  compraNumero: 14,
+                  fechaNegocio: "2026-11-24",
+                  linea: 1,
+                  productoId: ID_LECHE,
+                  recibido: "10.0000",
+                },
+              ],
+            },
+          }),
+      }),
+    );
+    await cargarLaDevolucion("4");
+    await expect.element(page.getByLabelText("Compra")).toBeVisible();
+    await expect.element(boton("Devolver al proveedor")).toBeDisabled();
+    await userEvent.selectOptions(page.getByLabelText("Compra"), `${ID_COMPRA}|1`);
+    tocar(boton("Devolver al proveedor"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect((servidor.pedidos[0] as { lineas: unknown[] }).lineas).toEqual([
+      { productoId: ID_LECHE, cantidad: "4", recepcionId: ID_COMPRA, lineaDeRecepcion: 1 },
+    ]);
   });
 
   it("el remito de devolución es opcional: sin escribirlo no viaja; escrito, viaja completo (número y fecha)", async () => {
@@ -344,6 +426,7 @@ const lista: ListaDeDevolucionesParaLaPantalla = {
       motivo: "Temperatura",
       fechaNegocio: "2026-11-24",
       estado: "CONFIRMADA",
+      notaPendiente: false,
       renglones: 1,
     },
   ],
@@ -391,6 +474,7 @@ const ficha: FichaDeDevolucionParaLaPantalla = {
   motivo: "Temperatura",
   fechaNegocio: "2026-11-24",
   estado: "CONFIRMADA",
+  notaPendiente: false,
   motivoDeAnulacion: null,
   remito: null,
   lineas: [{ numero: 1, producto: "Leche entera 1 L", cantidad: "24.0000", unidadId: "UNIDAD" }],

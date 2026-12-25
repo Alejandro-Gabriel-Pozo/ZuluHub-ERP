@@ -3,6 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { REGLA_DE_CANTIDAD } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { BuscadorEnLista } from "../../../componentes/BuscadorEnLista";
 import { Campo } from "../../../componentes/Campo";
@@ -17,8 +21,9 @@ import {
   type ProductosParaElegir,
   type ProveedorParaElegir,
 } from "../nueva/modelo-de-nueva-compra";
-import { anuncioDeResultados } from "../nueva/textos-de-nueva-compra";
+import { anuncioDeBusqueda, anuncioDeResultados } from "../nueva/textos-de-nueva-compra";
 import { useEnvioDeLaCompra, type RegistrarLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
+import { useBusquedaEnLista } from "../nueva/useBusquedaEnLista";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
 import { rutaDeLaOrden } from "../rutas-de-compras";
 import {
@@ -90,11 +95,7 @@ export function PantallaDeNuevaOrden({
     buscarProveedores,
     esperaDeLaLecturaMs,
   );
-  const productos = useLecturaDemorada(
-    consultaDeProducto.trim() !== "" ? consultaDeProducto : null,
-    buscarProductos,
-    esperaDeLaLecturaMs,
-  );
+  const productos = useBusquedaEnLista(consultaDeProducto, buscarProductos, esperaDeLaLecturaMs);
 
   const { estado } = envio;
   const hecho = estado.tipo === "hecho";
@@ -141,8 +142,17 @@ export function PantallaDeNuevaOrden({
     editado();
   };
 
+  // Lo escrito contra lo que había al abrir (la sucursal de este dispositivo viene elegida). Guardada, se apaga antes de salir al detalle.
+  const sinGuardar =
+    !hecho &&
+    hayCambios<Record<string, unknown>>(
+      { proveedor: proveedor?.id ?? "", sucursalId, entrega, lineas },
+      { proveedor: "", sucursalId: sucursalInicial, entrega: "", lineas: [] },
+    );
+
   return (
     <div className={estilos["pantalla"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
           dato="proveedor-de-la-orden"
@@ -236,11 +246,18 @@ export function PantallaDeNuevaOrden({
         valor=""
         alElegir={agregarElProducto}
         opciones={opcionesDeProducto}
-        anuncio={anuncioDeResultados(opcionesDeProducto.length, textos.sinResultados)}
+        anuncio={anuncioDeBusqueda(
+          productos,
+          consultaDeProducto,
+          opcionesDeProducto.length,
+          textos,
+        )}
+        alAbrirSinTexto={productos.alAbrirSinTexto}
         deshabilitado={!editable}
       />
 
       {estado.tipo === "rechazado" ? <ErrorDelDetalle error={estado.rechazo} /> : null}
+      {productos.error === null ? null : <ErrorDelDetalle error={productos.error} />}
       {incierto ? (
         <AvisoDeEnvioIncierto
           motivo={envio.motivoQueNoPuede}

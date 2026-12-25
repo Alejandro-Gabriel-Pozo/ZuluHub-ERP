@@ -1,4 +1,8 @@
 import {
+  eleccionDeTicketsDesde,
+  type EleccionDeTickets,
+} from "../../../primitivas/cuentas/eleccion-de-tickets";
+import {
   claseDeTipoDeComprobante,
   esNumeroDeComprobanteValido,
   esTipoDeComprobanteFiscal,
@@ -69,6 +73,8 @@ export type DatosDelComprobante = Readonly<{
   fechaDeServicioDesde?: string | null | undefined;
   fechaDeServicioHasta?: string | null | undefined;
   fechaDeVencimientoDePago?: string | null | undefined;
+  /** Solo en una factura «a cuenta»: qué se eligió sobre los tickets sin facturar del cliente. */
+  tickets?: EleccionDeTickets | null | undefined;
 }>;
 
 export type PedidoValido = Readonly<{
@@ -90,6 +96,7 @@ export type PedidoValido = Readonly<{
   fechaDeServicioDesde: string | null;
   fechaDeServicioHasta: string | null;
   fechaDeVencimientoDePago: string | null;
+  tickets: EleccionDeTickets | null;
   /** Identificado = con cliente o con documento del receptor: el tope de consumidor final no lo mide. */
   identificado: boolean;
 }>;
@@ -171,6 +178,8 @@ export function validarPedido(
   }
   const cobro = validarElCobro(datos.cobro);
   if (!cobro.ok) return cobro;
+  const tickets = eleccionDeTicketsDesde(datos.tickets);
+  if (tickets === undefined) return err("TICKET_NO_DISPONIBLE");
   let referencia: string | null = null;
   if (datos.referencia !== null && datos.referencia !== undefined) {
     const texto = textoDeUnaLineaDesdeTexto(datos.referencia, {
@@ -211,6 +220,7 @@ export function validarPedido(
     fechaDeServicioDesde: desde.valor,
     fechaDeServicioHasta: hasta.valor,
     fechaDeVencimientoDePago: vencimiento.valor,
+    tickets,
     identificado: clienteId !== null || receptorDocumento !== null,
   });
 }
@@ -245,5 +255,12 @@ export function huellaDeUnPedido(pedido: PedidoValido, reemplazaA: string | null
       l.alicuota,
       importeATextoDeCentavos(l.netoEnCentavos),
     ]),
+    // Solo si hubo elección: las huellas ya guardadas no cambian.
+    ...(pedido.tickets === null
+      ? []
+      : [
+          pedido.tickets.eleccion,
+          pedido.tickets.eleccion === "INCLUYE" ? pedido.tickets.ticketIds : null,
+        ]),
   ]);
 }

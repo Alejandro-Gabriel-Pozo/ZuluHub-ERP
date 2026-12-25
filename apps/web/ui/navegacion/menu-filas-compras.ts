@@ -3,6 +3,9 @@ import {
   RUTA_DE_COMPRAS,
   RUTA_DE_DEVOLUCIONES,
   RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
+  RUTA_DE_DIFERENCIAS,
+  RUTA_DE_PEDIDOS_DE_PAGO,
+  RUTA_DE_RESPUESTAS_DE_PEDIDOS,
   RUTA_DE_FACTURAS,
   RUTA_DE_NOTAS,
   RUTA_DE_ORDENES,
@@ -75,6 +78,19 @@ export const FILAS_DE_COMPRAS = [
     etiqueta: "compras.orden.ordenes_de_compra",
     departamento: null,
   },
+  // «Diferencias de compra»: lo que la conciliación de tres vías dejó distinto, para resolver. La acción de su lectura (`diferencias_de_compra.ver`, gerente y administrador) y la perilla de tres vías, como las órdenes: sin ella la entrada no se ofrece.
+  {
+    tipo: "pantalla",
+    clave: "diferencias-de-compra",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "diferencias_de_compra.ver",
+    perilla: "conciliacion_de_tres_vias",
+    href: RUTA_DE_DIFERENCIAS,
+    etiqueta: "roles.accion.diferencias_de_compra.ver",
+    departamento: null,
+  },
   // «Facturas» (Compras 4, la factura de la empresa y su conciliación): la lista de facturas de la empresa. Módulo `compras` y la acción de su lectura (`comprobantes_de_proveedor.ver`, los tres roles); la perilla
   // `recepcion_separada` es del plan de la empresa (DEC-0902): sin ella la entrada no se ofrece. Nace cerrada: sin la acción o sin la perilla no se ofrece.
   {
@@ -89,8 +105,8 @@ export const FILAS_DE_COMPRAS = [
     etiqueta: "compras.factura.titulo_lista",
     departamento: null,
   },
-  // «Devoluciones al proveedor» (Compras N4): la lista de devoluciones de la sucursal. Módulo `compras` y la acción de su lectura (`devoluciones_a_proveedor.ver`, los tres roles); la perilla
-  // `conciliacion_de_tres_vias` es del plan de la empresa: sin ella la entrada no se ofrece. Nace cerrada: sin la acción o sin la perilla no se ofrece.
+  // «Devoluciones al proveedor»: la lista de devoluciones de la sucursal. Módulo `compras` y la acción de su lectura (`devoluciones_a_proveedor.ver`, los tres roles); SIN perilla: se devuelve también sin
+  // recepción separada (DEC-COM-211). Nace cerrada: sin la acción no se ofrece.
   {
     tipo: "pantalla",
     clave: "devoluciones-al-proveedor",
@@ -98,7 +114,7 @@ export const FILAS_DE_COMPRAS = [
     grupo: "compras",
     modulo: "compras",
     accion: "devoluciones_a_proveedor.ver",
-    perilla: "conciliacion_de_tres_vias",
+    perilla: null,
     href: RUTA_DE_DEVOLUCIONES,
     etiqueta: "compras.devolucion_proveedor.titulo_lista",
     departamento: null,
@@ -186,6 +202,32 @@ export const FILAS_DE_COMPRAS = [
     departamento: null,
   },
   // «Elegir a quién se piden los pagos» (pedido de pago a Administración): la dirección de Administración. Módulo `compras` y la acción `pedidos_de_pago.configurar` (gerente y administrador, DEC-COM-198); la lectura
+  // «Pedidos de pago»: la lista con su detalle. La acción de verlos (`pedidos_de_pago.ver`, gerente y administrador); la lectura exige además alcance sobre todas las sucursales. Sin perilla.
+  {
+    tipo: "pantalla",
+    clave: "pedidos-de-pago",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "pedidos_de_pago.ver",
+    perilla: null,
+    href: RUTA_DE_PEDIDOS_DE_PAGO,
+    etiqueta: "roles.accion.pedidos_de_pago.ver",
+    departamento: null,
+  },
+  // «Respuestas a los pedidos de pago» (tramo 4): lo que contestan por correo. Acción de su lectura (`pedidos_de_pago.ver`, gerente y administrador); la lectura exige además alcance sobre todas las sucursales. Sin perilla.
+  {
+    tipo: "pantalla",
+    clave: "respuestas-de-pedidos",
+    area: "compras",
+    grupo: "compras",
+    modulo: "compras",
+    accion: "pedidos_de_pago.ver",
+    perilla: null,
+    href: RUTA_DE_RESPUESTAS_DE_PEDIDOS,
+    etiqueta: "compras.pedidos_de_pago.respuestas_titulo",
+    departamento: null,
+  },
   // exige además alcance sobre todas las sucursales. Nace cerrada: sin la acción no se ofrece. Sin perilla.
   {
     tipo: "pantalla",

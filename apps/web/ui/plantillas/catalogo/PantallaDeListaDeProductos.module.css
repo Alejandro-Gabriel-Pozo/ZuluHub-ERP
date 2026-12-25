@@ -14,29 +14,50 @@
   list-style: none;
 }
 
-.tarjeta {
+.acciones {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--espacio-2);
-  padding: var(--espacio-3);
+}
+
+/* Nombre y clase a la izquierda, precio a la derecha centrado en alto. */
+.tarjeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
   border: var(--borde-grosor) solid var(--color-borde);
   border-radius: var(--radio-base);
   background: var(--color-superficie-elevada);
   color: var(--color-texto);
 }
 
-.renglon {
+.datos {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espacio-3);
+  flex-direction: column;
+  min-width: 0;
 }
 
-.enlaceDelNombre {
+.renglon {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--espacio-3);
+}
+
+/* Las marcas no se tocan: si bajan de renglón quedan sobre el relleno del enlace, y el toque tiene que pasar a él. */
+.renglon > :not(.enlaceDelNombre) {
+  pointer-events: none;
+}
+
+/* El enlace ocupa las dos líneas (nombre y clase): su relleno de abajo, de un renglón, queda debajo del texto de la clase, que se le sube encima y deja pasar el toque. Así el enlace mide 48 px o más sin agrandar la tarjeta, y un nombre largo nunca se pisa. */
+.enlaceDelNombre {
+  display: block;
   min-width: 0;
   min-height: var(--objetivo-minimo);
+  margin-bottom: calc(-1 * var(--espacio-5));
+  padding-bottom: var(--espacio-5);
   color: inherit;
   text-decoration: none;
 }
@@ -51,7 +72,9 @@
 }
 
 .clase {
+  position: relative;
   color: var(--color-texto-suave);
+  pointer-events: none;
   overflow-wrap: anywhere;
 }
 

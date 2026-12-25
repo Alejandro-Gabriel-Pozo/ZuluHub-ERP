@@ -1,7 +1,7 @@
 "use client";
 
 import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type {
   CodigoPublico,
   ErrorPublico,
@@ -10,7 +10,7 @@ import type {
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/dinero/limites-de-cobro";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
-import { BotonIcono } from "../../componentes/BotonIcono";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
@@ -81,6 +81,8 @@ export type PropsDePantallaDeCobro = Readonly<{
    * cargada a la cuenta del cliente sin pasar por la caja: el resultado es un ticket sin cobros.
    */
   aCuenta?: VentaACuentaDelCobro | undefined;
+  /** Por qué no se puede cobrar y qué hacer, para quien entra acá sin pasar por la venta (la mesa): va bajo el total. */
+  aviso?: ReactNode;
   /** Vale `true` durante los primeros instantes tras abrir la vista (lo maneja la pantalla de venta): un toque en «Cobrar» entonces se ignora. */
   esperaAlAbrir?: Readonly<{ current: boolean }>;
 }>;
@@ -115,6 +117,7 @@ export function PantallaDeCobro({
   deLaDivision,
   dividirPorPorcentaje,
   aCuenta,
+  aviso,
 }: PropsDePantallaDeCobro) {
   const medios = preparado.estado === "LISTO" ? preparado.opciones.medios : [];
   const [pagos, setPagos] = useState<readonly PagoEnEdicion[]>(() => {
@@ -259,6 +262,7 @@ export function PantallaDeCobro({
             <strong data-total-del-cobro>{formatearImporte(total.monto)}</strong>
           </p>
           <SucursalDelTotal />
+          {aviso}
           {preparado.estado === "LISTO"
             ? pagos.map((pago, indice) => (
                 <FilaDeCobro
@@ -365,7 +369,7 @@ export function PantallaDeCobro({
 
   return (
     <section
-      className={estilos["vista"]}
+      className={`${estilos["vista"] ?? ""} ${estilos["vistaDeCobro"] ?? ""}`}
       aria-labelledby={viendoElTicket ? undefined : idDelTitulo}
       data-resultado-de-operacion={enResultado ? "" : undefined}
     >
@@ -373,9 +377,8 @@ export function PantallaDeCobro({
       {viendoElTicket ? null : (
         <header className={estilos["encabezado"]}>
           {enResultado ? null : (
-            <BotonIcono
+            <VolverConPalabra
               etiqueta={textos.volverALaCuenta}
-              icono="atras"
               deshabilitado={congelado}
               alTocar={alVolver}
             />

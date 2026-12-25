@@ -3,12 +3,12 @@ import { err, ok } from "../../../primitivas/resultado/resultado";
 import { nochesDelPeriodo } from "../dominio/tarifas";
 import type { Periodo, Tarifa } from "../persistencia/repositorio-de-tarifas";
 import {
-  cerrarCarga,
+  cerrarCargaDelGrupo,
   dejarConstancia,
   esId,
   esVersion,
+  grupoBloqueado,
   prepararCaso,
-  tarifaBloqueada,
   type R,
 } from "./comun";
 import type { DependenciasDeTarifas } from "./contrato";
@@ -46,9 +46,9 @@ export function armarAgregarPeriodo(dependencias: DependenciasDeTarifas) {
         async (tx): Promise<R<SalidaDeCargaEnTarifa<{ periodo: Periodo }>>> => {
           const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
           if (!previo.ok) return previo;
-          const actual = await tarifaBloqueada(tx, contexto, entrada.tarifaId);
-          if (!actual.ok) return actual;
-          const tarifa = actual.valor;
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
+          if (!grupo.ok) return grupo;
+          const { tarifa, miembros } = grupo.valor;
           const existente = await tx.tarifas.periodoPorId(contexto.empresaId, entrada.id);
           if (existente !== null) {
             const mismo =
@@ -59,7 +59,12 @@ export function armarAgregarPeriodo(dependencias: DependenciasDeTarifas) {
               ? ok({ tarifa, periodo: existente, yaExistia: true })
               : err("CLAVE_REUTILIZADA");
           }
-          const cerrada = await cerrarCarga(tx, contexto, tarifa, entrada.versionEsperada);
+          const cerrada = await cerrarCargaDelGrupo(
+            tx,
+            contexto,
+            grupo.valor,
+            entrada.versionEsperada,
+          );
           if (!cerrada.ok) return cerrada;
           const periodo = await tx.tarifas.insertarPeriodo(contexto.empresaId, {
             id: entrada.id,
@@ -78,6 +83,24 @@ export function armarAgregarPeriodo(dependencias: DependenciasDeTarifas) {
             entidadId: periodo.id,
             despues: { tarifaId: tarifa.id, desde: periodo.desde, hasta: periodo.hasta },
           });
+          // Las otras vinculadas reciben la misma temporada (su id lo pone la base: la repetición se reconoce por la de la tarifa editada).
+          for (const otra of miembros) {
+            if (otra.id === tarifa.id) continue;
+            const copiado = await tx.tarifas.copiarPeriodo(contexto.empresaId, {
+              sucursalId: otra.sucursalId,
+              tarifaId: otra.id,
+              desde: periodo.desde,
+              hasta: periodo.hasta,
+              cargadoEn: contexto.ahora,
+              cargadoPor: previo.valor.persona,
+            });
+            await dejarConstancia(tx, contexto, previo.valor.persona, {
+              accion: "PERIODO_DE_TARIFA_AGREGADO",
+              entidad: "periodo_de_tarifa",
+              entidadId: copiado,
+              despues: { tarifaId: otra.id, desde: periodo.desde, hasta: periodo.hasta },
+            });
+          }
           return ok({ tarifa: cerrada.valor, periodo, yaExistia: false });
         },
       ),
@@ -108,35 +131,57 @@ export function armarDarDeBajaPeriodo(dependencias: DependenciasDeTarifas) {
   ): Promise<R<SalidaDeBajaDePeriodo>> {
     if (!esId(entrada.tarifaId) || !esId(entrada.periodoId)) return err("IDENTIFICADOR_INVALIDO");
     if (!esVersion(entrada.versionEsperada)) return err("VERSION_DESACTUALIZADA");
-    return dependencias.transacciones.ejecutar(
-      { contexto },
-      async (tx): Promise<R<SalidaDeBajaDePeriodo>> => {
-        const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
-        if (!previo.ok) return previo;
-        const actual = await tarifaBloqueada(tx, contexto, entrada.tarifaId);
-        if (!actual.ok) return actual;
-        const tarifa = actual.valor;
-        const periodo = await tx.tarifas.periodoPorId(contexto.empresaId, entrada.periodoId);
-        if (periodo === null || periodo.tarifaId !== tarifa.id) return err("PERIODO_NO_ENCONTRADO");
-        if (!periodo.vigente) return ok({ tarifa, periodo, yaEstaba: true });
-        const cerrada = await cerrarCarga(tx, contexto, tarifa, entrada.versionEsperada);
-        if (!cerrada.ok) return cerrada;
-        const dado = await tx.tarifas.darDeBajaPeriodo(contexto.empresaId, periodo.id, {
-          por: previo.valor.persona,
-          en: contexto.ahora,
-        });
-        // Con la tarifa tomada nadie lo dio de baja entre medio: si no escribió, es un estado imposible y no se confirma nada.
-        if (dado === null)
-          throw new Error("el período no se pudo dar de baja estando la tarifa tomada");
-        await dejarConstancia(tx, contexto, previo.valor.persona, {
-          accion: "PERIODO_DE_TARIFA_DADO_DE_BAJA",
-          entidad: "periodo_de_tarifa",
-          entidadId: periodo.id,
-          antes: { vigente: true },
-          despues: { vigente: false },
-        });
-        return ok({ tarifa: cerrada.valor, periodo: dado, yaEstaba: false });
-      },
+    return traducirErrores(
+      await dependencias.transacciones.ejecutar(
+        { contexto },
+        async (tx): Promise<R<SalidaDeBajaDePeriodo>> => {
+          const previo = await prepararCaso(tx, contexto, dependencias.reglas, "tarifas.editar");
+          if (!previo.ok) return previo;
+          const grupo = await grupoBloqueado(tx, contexto, entrada.tarifaId);
+          if (!grupo.ok) return grupo;
+          const { tarifa, miembros } = grupo.valor;
+          const periodo = await tx.tarifas.periodoPorId(contexto.empresaId, entrada.periodoId);
+          if (periodo === null || periodo.tarifaId !== tarifa.id)
+            return err("PERIODO_NO_ENCONTRADO");
+          if (!periodo.vigente) return ok({ tarifa, periodo, yaEstaba: true });
+          const cerrada = await cerrarCargaDelGrupo(
+            tx,
+            contexto,
+            grupo.valor,
+            entrada.versionEsperada,
+          );
+          if (!cerrada.ok) return cerrada;
+          let dadoDeBaja: Periodo | null = null;
+          for (const miembro of miembros) {
+            // En las otras vinculadas es la temporada vigente de las mismas noches (0239 garantiza que está).
+            const suyo =
+              miembro.id === tarifa.id
+                ? periodo
+                : (await tx.tarifas.periodosDe(contexto.empresaId, miembro.id, true)).find(
+                    (p) => p.desde === periodo.desde && p.hasta === periodo.hasta,
+                  );
+            if (suyo === undefined) throw new Error("una vinculada no tiene la misma temporada");
+            const dado = await tx.tarifas.darDeBajaPeriodo(contexto.empresaId, suyo.id, {
+              por: previo.valor.persona,
+              en: contexto.ahora,
+            });
+            // Con la tarifa tomada nadie lo dio de baja entre medio: si no escribió, es un estado imposible y no se confirma nada.
+            if (dado === null)
+              throw new Error("el período no se pudo dar de baja estando la tarifa tomada");
+            if (miembro.id === tarifa.id) dadoDeBaja = dado;
+            await dejarConstancia(tx, contexto, previo.valor.persona, {
+              accion: "PERIODO_DE_TARIFA_DADO_DE_BAJA",
+              entidad: "periodo_de_tarifa",
+              entidadId: suyo.id,
+              antes: { vigente: true },
+              despues: { vigente: false },
+            });
+          }
+          if (dadoDeBaja === null) throw new Error("la tarifa editada no está en su grupo");
+          return ok({ tarifa: cerrada.valor, periodo: dadoDeBaja, yaEstaba: false });
+        },
+      ),
+      [],
     );
   };
 }

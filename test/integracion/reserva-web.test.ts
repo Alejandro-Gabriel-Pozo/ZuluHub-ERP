@@ -19,6 +19,14 @@ import {
   type ReservaParaLaPantalla,
 } from "../../src/composicion/reserva-web";
 import {
+  ajustarElPrecio,
+  copiarElPrecio,
+  darLaCortesia,
+  ponerElPrecio,
+  verElReparto,
+  quitarElPrecio,
+} from "../../src/composicion/reserva-precio-web";
+import {
   crearElTipo,
   crearLaHabitacion,
   type DependenciasDeReservasWeb,
@@ -26,6 +34,8 @@ import {
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import { cargarConImporteSuelto, type HabitacionSembrada } from "./reserva-cliente-web-apoyo";
+import { productoDeBase } from "./catalogo-apoyo";
 import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
   armarCasosDeReservas,
@@ -66,14 +76,16 @@ describe.skipIf(base === null)("reserva de la web", () => {
   let a: MundoDeReservas;
   let b: MundoDeReservas;
   let norte: string;
+  let casos: ReturnType<typeof armarCasosDeReservas>;
+  let consultas: ReturnType<typeof armarConsultasDeReservas>;
 
   beforeAll(async () => {
     if (base === null) return;
     propia = await crearBaseAparte(base);
     entornoBase = crearEntornoDePrueba(propia.base, 4);
     entorno = crearEntornoDeReservas(propia.base, 6);
-    const casos = armarCasosDeReservas(entorno);
-    const consultas = armarConsultasDeReservas(entorno);
+    casos = armarCasosDeReservas(entorno);
+    consultas = armarConsultasDeReservas(entorno);
     d = {
       casosDeUso: () => casos,
       consultas: () => consultas,
@@ -188,7 +200,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
   ) => {
     const { armadoId } = await armadoDe(mundo);
     const estadiaIds: string[] = [];
-    const habitaciones: Record<string, unknown>[] = [];
+    const habitaciones: HabitacionSembrada[] = [];
     for (let i = 0; i < cantidad; i += 1) {
       const id = randomUUID();
       estadiaIds.push(id);
@@ -203,18 +215,16 @@ describe.skipIf(base === null)("reserva de la web", () => {
         importePactado: "150000",
       });
     }
-    const creada = dato(
-      await crearLaReserva(d, mundo.ctx(), sucursal, {
-        claveDeCreacion: randomUUID(),
-        titular: "Pérez, Ana",
-        telefono: "+5492994123456",
-        email: "ana.perez@correo.com",
-        documentoTipo: "DNI",
-        documentoNumero: "30123456",
-        nota: "Llegan tarde",
-        habitaciones,
-      }),
-    );
+    const creada = await cargarConImporteSuelto(d, mundo.ctx(), {
+      claveDeCreacion: randomUUID(),
+      titular: "Pérez, Ana",
+      telefono: "+5492994123456",
+      email: "ana.perez@correo.com",
+      documentoTipo: "DNI",
+      documentoNumero: "30123456",
+      nota: "Llegan tarde",
+      habitaciones,
+    });
     return { reservaId: creada.reservaId, numero: creada.numero, estadiaIds, armadoId };
   };
   const ver = (
@@ -232,7 +242,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
   const cancelar = (estadiaId: string, motivo: string, ctx = a.ctx(), sucursal = a.sucursal) =>
     cancelarLaHabitacion(d, ctx, sucursal, { estadiaId, motivo });
 
-  it("LECTURA: la reserva con el huésped y una tarjeta por habitación (tipo, armado, noches, personas); sin dinero ni nada de más", async () => {
+  it("LECTURA: la reserva con el huésped y una tarjeta por habitación (tipo, armado, noches, personas y precio); nada de más", async () => {
     const r = await reservar(2);
     const v: ReservaParaLaPantalla = dato(await ver(r.reservaId));
     expect(Object.keys(v).sort()).toEqual(["habitaciones", "hoy", "huesped", "id", "numero"]);
@@ -270,6 +280,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "motivoDeCancelacion",
       "noches",
       "parteId",
+      "precio",
       "salida",
       "telefono",
       "tipo",
@@ -301,6 +312,371 @@ describe.skipIf(base === null)("reserva de la web", () => {
     expect(Object.values(h ?? {})).not.toContain("150000");
     expect(Object.values(v.huesped)).not.toContain("150000");
     expect(JSON.stringify(Object.keys(h ?? {}))).not.toContain("importe");
+    // DEC-RES-082: con un importe suelto no hay noches, solo el total, en texto decimal.
+    expect(h?.precio).toEqual({ noches: [], opciones: null, total: "150000.00" });
+  });
+
+  it("PRECIO: una habitación cancelada no lo muestra; si la lectura del precio falla, la ficha se ve igual y sin precio", async () => {
+    const r = await reservar(2);
+    const [primera = "", segunda = ""] = r.estadiaIds;
+    dato(await cancelar(primera, "No viaja"));
+    const v = dato(await ver(r.reservaId));
+    const precioDe = (id: string) => v.habitaciones.find((h) => h.id === id)?.precio;
+    expect(precioDe(primera)).toBeNull();
+    expect(precioDe(segunda)).toEqual({ noches: [], opciones: null, total: "150000.00" });
+    const sinPrecio: DependenciasDeReservasWeb = {
+      ...d,
+      consultas: () => ({
+        ...d.consultas(),
+        precioDeLaEstadia: () => Promise.resolve({ ok: false as const, error: "SIN_PERMISO" }),
+      }),
+    };
+    const otra = dato(await ver(r.reservaId, a.ctx(), a.sucursal, sinPrecio));
+    expect(otra.habitaciones.map((h) => h.precio)).toEqual([null, null]);
+  });
+
+  it("PRECIO: «Editar», «Quitar» y «Copiar» una noche; repetir no duplica, la otra pestaña recibe el aviso de versión vieja y otra sucursal no toca nada", async () => {
+    const { armadoId } = await armadoDe(a);
+    const estadiaId = randomUUID();
+    dato(
+      await crearLaReserva(d, a.ctx(), a.sucursal, {
+        claveDeCreacion: randomUUID(),
+        titular: "Pérez, Ana",
+        habitaciones: [
+          {
+            id: estadiaId,
+            habitacionId: await nuevaHabitacion(a, a.sucursal, armadoId),
+            entrada: dia(0),
+            salida: dia(2),
+            armadoId,
+            adultos: "2",
+            menores: "0",
+          },
+        ],
+      }),
+    );
+    const producto = await productoDeBase(dueno, a.empresa, { nombre: nombreUnico("Alojamiento") });
+    const pactado = await casos.pactarPrecio(a.ctx(), {
+      id: randomUUID(),
+      estadiaId,
+      productoId: producto,
+      total: "200",
+    });
+    expect(pactado.ok).toBe(true);
+    const reservaId = (
+      await dueno.query<{ r: string }>("select reserva_id as r from estadia where id = $1", [
+        estadiaId,
+      ])
+    ).rows[0]?.r as string;
+    const noches = async () => dato(await ver(reservaId)).habitaciones[0]?.precio?.noches ?? [];
+    const primera = (await noches())[0];
+    const concepto = primera?.conceptos[0]?.id as string;
+    const ajuste = {
+      estadiaId,
+      id: randomUUID(),
+      cambios: [{ renglonId: concepto, importe: "150" }],
+      motivo: "Temporada",
+    };
+    const ajustar = (sucursal = a.sucursal) => ajustarElPrecio(d, a.ctx(), sucursal, ajuste);
+    expect((await ajustar(norte)).ok).toBe(false);
+    dato(await ajustar());
+    dato(await ajustar());
+    expect((await noches()).map((n) => n.total)).toEqual(["150.00", "100.00"]);
+    // Otra pestaña con el concepto viejo: no pisa.
+    const viejo = await ajustarElPrecio(d, a.ctx(), a.sucursal, { ...ajuste, id: randomUUID() });
+    expect(viejo).toMatchObject({ ok: false, error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" } });
+    const segunda = (await noches())[1];
+    dato(
+      await quitarElPrecio(d, a.ctx(), a.sucursal, {
+        estadiaId,
+        id: randomUUID(),
+        renglonIds: segunda?.conceptos.map((c) => c.id) ?? [],
+        motivo: "Error de carga",
+      }),
+    );
+    expect((await noches()).map((n) => n.total)).toEqual(["150.00", null]);
+    const copia = { estadiaId, id: randomUUID(), noche: dia(0) };
+    dato(await copiarElPrecio(d, a.ctx(), a.sucursal, copia));
+    dato(await copiarElPrecio(d, a.ctx(), a.sucursal, copia));
+    expect((await noches()).map((n) => n.total)).toEqual(["150.00", "150.00"]);
+    expect(
+      (
+        await dueno.query<{ n: string }>(
+          "select count(*) as n from pacto_de_precio where estadia_id = $1",
+          [estadiaId],
+        )
+      ).rows[0]?.n,
+    ).toBe("4");
+  });
+
+  it("CORTESÍA: regala UNA de tres noches sin precio y una con dos conceptos; queda una constancia por noche en «Cortesías»; repetir, dos a la vez y sin permiso no suman", async () => {
+    const { armadoId } = await armadoDe(a);
+    const estadiaId = randomUUID();
+    dato(
+      await crearLaReserva(d, a.ctx(), a.sucursal, {
+        claveDeCreacion: randomUUID(),
+        titular: "Luna, Sol",
+        habitaciones: [
+          {
+            id: estadiaId,
+            habitacionId: await nuevaHabitacion(a, a.sucursal, armadoId),
+            entrada: dia(0),
+            salida: dia(3),
+            armadoId,
+            adultos: "2",
+            menores: "0",
+          },
+        ],
+      }),
+    );
+    const reservaId = (
+      await dueno.query<{ r: string }>("select reserva_id as r from estadia where id = $1", [
+        estadiaId,
+      ])
+    ).rows[0]?.r as string;
+    const noches = async () => dato(await ver(reservaId)).habitaciones[0]?.precio?.noches ?? [];
+    const totales = async () => (await noches()).map((n) => n.total);
+    const pedido = (noche: string, renglonIds: string[] = []) => ({
+      estadiaId,
+      id: randomUUID(),
+      noche,
+      renglonIds,
+      motivo: "Aniversario",
+    });
+    const regalar = (p: ReturnType<typeof pedido>, ctx = a.ctx(), sucursal = a.sucursal) =>
+      darLaCortesia(d, ctx, sucursal, p);
+    // Sin ninguna noche pactada ni tarifa no hay de dónde tomar el concepto.
+    expect((await regalar(pedido(dia(1)))).ok).toBe(false);
+    const producto = await productoDeBase(dueno, a.empresa, { nombre: nombreUnico("Alojamiento") });
+    expect(
+      (
+        await casos.pactarPrecio(a.ctx(), {
+          id: randomUUID(),
+          estadiaId,
+          productoId: producto,
+          total: "300",
+        })
+      ).ok,
+    ).toBe(true);
+    // Se quitan las noches 1 y 2: quedan sin precio.
+    const ids = (await noches()).slice(1).flatMap((n) => n.conceptos.map((c) => c.id));
+    dato(
+      await quitarElPrecio(d, a.ctx(), a.sucursal, {
+        estadiaId,
+        id: randomUUID(),
+        renglonIds: ids,
+        motivo: "Prueba",
+      }),
+    );
+    const operador = await sumarPersonaDeReservas(dueno, a, "OPERADOR");
+    expect((await regalar(pedido(dia(1)), operador())).ok).toBe(false);
+    expect((await regalar(pedido(dia(1)), a.ctx(), norte)).ok).toBe(false);
+    expect((await regalar({ ...pedido(dia(1)), motivo: " " })).ok).toBe(false);
+    // Una noche que no es de la estadía: nada.
+    expect((await regalar(pedido(dia(9)))).ok).toBe(false);
+    expect(await totales()).toEqual(["100.00", null, null]);
+    expect(
+      (
+        await dueno.query<{ n: string }>(
+          "select count(*) as n from renglon_pactado where estadia_id = $1 and motivo_de_cortesia is not null",
+          [estadiaId],
+        )
+      ).rows[0]?.n,
+    ).toBe("0");
+
+    const gratis = pedido(dia(1));
+    dato(await regalar(gratis));
+    dato(await regalar(gratis));
+    // Las otras noches sin precio no cambian.
+    expect(await totales()).toEqual(["100.00", "0.00", null]);
+    // Lo decide la base: una noche que cobra o sin precio se puede regalar; una en cero, no.
+    expect((await noches()).map((n) => n.regalable)).toEqual([true, false, true]);
+    const dos = await Promise.all([regalar(pedido(dia(2))), regalar(pedido(dia(2)))]);
+    expect(dos.map((r) => r.ok).sort()).toEqual([false, true]);
+    // La noche con precio, regalada: sus conceptos pasan a cero.
+    const primera = (await noches())[0]?.conceptos.map((c) => c.id) ?? [];
+    dato(await regalar(pedido(dia(0), primera)));
+    expect(await totales()).toEqual(["0.00", "0.00", "0.00"]);
+    // Ya en cero no se vuelve a ofrecer.
+    expect((await noches()).map((n) => n.regalable)).toEqual([false, false, false]);
+    const reporte = await consultas.cortesiasPorUsuarioYDia(a.ctx(), {
+      sucursalId: a.sucursal,
+      desde: dia(-1),
+      hasta: dia(0),
+    });
+    expect(reporte.ok ? reporte.valor.map((f) => f.noches) : reporte.error).toEqual([3]);
+    expect(
+      (
+        await dueno.query<{ n: string }>(
+          "select count(*) as n from renglon_pactado where estadia_id = $1 and motivo_de_cortesia = 'Aniversario' and estado = 'VIGENTE'",
+          [estadiaId],
+        )
+      ).rows[0]?.n,
+    ).toBe("3");
+  });
+
+  it("NOMBRES (DEC-RES-081): sin `productos.ver` la ficha nombra lo cobrado en ESA estadía (alojamiento y cochera) y nada más del catálogo; otra estadía, sucursal o empresa no suman", async () => {
+    const r = await reservar(2);
+    const [estadiaId, otra] = r.estadiaIds as [string, string];
+    const alta = async (nombre: string) => ({
+      nombre,
+      id: await productoDeBase(dueno, a.empresa, { nombre }),
+    });
+    const alojamiento = await alta(nombreUnico("Alojamiento"));
+    const cochera = await alta(nombreUnico("Cochera"));
+    const ajeno = await alta(nombreUnico("Lavandería"));
+    await alta(nombreUnico("Frigobar"));
+    const pactar = async (estadia: string, productoId: string) =>
+      expect(
+        (
+          await casos.pactarPrecio(a.ctx(), {
+            id: randomUUID(),
+            estadiaId: estadia,
+            productoId,
+            total: "200",
+          })
+        ).ok,
+      ).toBe(true);
+    await pactar(estadiaId, alojamiento.id);
+    // La segunda noche queda libre y se cobra como cochera.
+    const vigente = await consultas.precioDeLaEstadia(a.ctx(), { estadiaId });
+    const segunda = vigente.ok ? vigente.valor.renglones.filter((x) => x.noche === dia(1)) : [];
+    dato(
+      await quitarElPrecio(d, a.ctx(), a.sucursal, {
+        estadiaId,
+        id: randomUUID(),
+        renglonIds: segunda.map((x) => x.id),
+        motivo: "Prueba",
+      }),
+    );
+    await pactar(estadiaId, cochera.id);
+    await pactar(otra, ajeno.id);
+
+    const soloVer = await personaConRolPropio(dueno, {
+      empresa: a.empresa,
+      sucursal: a.sucursal,
+      acciones: ["estadias.ver"],
+      ahora: ahoraDeLaCorrida(),
+    });
+    const precio = await consultas.precioDeLaEstadia(soloVer, { estadiaId });
+    expect(precio.ok ? precio.valor.productos.map((p) => p.nombre).sort() : precio.error).toEqual(
+      [alojamiento.nombre, cochera.nombre].sort(),
+    );
+    const ficha = dato(await ver(r.reservaId, soloVer));
+    const nombres = (id: string) =>
+      ficha.habitaciones
+        .find((h) => h.id === id)
+        ?.precio?.noches.flatMap((n) => n.conceptos.map((c) => c.producto));
+    expect(nombres(estadiaId)).toEqual([alojamiento.nombre, cochera.nombre]);
+    expect(nombres(otra)).toEqual([ajeno.nombre, ajeno.nombre]);
+    sinDatos(await ver(r.reservaId, soloVer, norte));
+    sinDatos(await ver(r.reservaId, b.ctx(), b.sucursal));
+    expect((await consultas.precioDeLaEstadia(b.ctx(), { estadiaId })).ok).toBe(false);
+  });
+
+  it("PONER PRECIO: la ficha ofrece las noches sin precio; a mano entra una sola vez, otra pestaña recibe que los datos cambiaron, y otra sucursal o empresa no escribe", async () => {
+    const { armadoId } = await armadoDe(a);
+    const estadiaId = randomUUID();
+    dato(
+      await crearLaReserva(d, a.ctx(), a.sucursal, {
+        claveDeCreacion: randomUUID(),
+        titular: "Río, Mar",
+        habitaciones: [
+          {
+            id: estadiaId,
+            habitacionId: await nuevaHabitacion(a, a.sucursal, armadoId),
+            entrada: dia(0),
+            salida: dia(2),
+            armadoId,
+            adultos: "2",
+            menores: "0",
+          },
+        ],
+      }),
+    );
+    const reservaId = (
+      await dueno.query<{ r: string }>("select reserva_id as r from estadia where id = $1", [
+        estadiaId,
+      ])
+    ).rows[0]?.r as string;
+    const precio = async () => dato(await ver(reservaId)).habitaciones[0]?.precio;
+    // Sin precio previo ni tarifa no hay de dónde tomar el concepto: no se ofrece ninguna forma.
+    expect((await precio())?.opciones).toEqual({
+      faltaParaLasTarifas: null,
+      tarifas: [],
+      hayConcepto: false,
+    });
+    const producto = await productoDeBase(dueno, a.empresa, { nombre: nombreUnico("Alojamiento") });
+    const pactado = await casos.pactarPrecio(a.ctx(), {
+      id: randomUUID(),
+      estadiaId,
+      productoId: producto,
+      total: "200",
+    });
+    expect(pactado.ok).toBe(true);
+    expect((await precio())?.opciones).toBeNull();
+    const segunda = (await precio())?.noches[1]?.conceptos.map((c) => c.id) ?? [];
+    dato(
+      await quitarElPrecio(d, a.ctx(), a.sucursal, {
+        estadiaId,
+        id: randomUUID(),
+        renglonIds: segunda,
+        motivo: "Prueba",
+      }),
+    );
+    expect((await precio())?.opciones).toEqual({
+      faltaParaLasTarifas: null,
+      tarifas: [],
+      hayConcepto: true,
+    });
+    const reparto = async (total: string, ctx = a.ctx(), sucursal = a.sucursal) =>
+      verElReparto(d, ctx, sucursal, { estadiaId, total });
+    // Antes de guardar, el servidor dice cómo queda; en $ 0 manda a la cortesía y desde otra sucursal o empresa no muestra nada.
+    expect(dato(await reparto("150"))).toMatchObject({ tipo: "REPARTO", total: "150.00" });
+    expect(dato(await reparto("0"))).toEqual({ tipo: "CERO" });
+    expect((await reparto("150", a.ctx(), norte)).ok).toBe(false);
+    expect((await reparto("150", b.ctx(), b.sucursal)).ok).toBe(false);
+    const visto = async (total: string) => {
+      const r = dato(await reparto(total));
+      if (r.tipo !== "REPARTO") throw new Error(r.tipo);
+      return r.noches;
+    };
+    const pedido = { estadiaId, id: randomUUID(), total: "150", visto: await visto("150") };
+    // Un reparto que no es el que quedaría (otro total) no se guarda.
+    expect(await ponerElPrecio(d, a.ctx(), a.sucursal, { ...pedido, total: "151" })).toMatchObject({
+      ok: false,
+      error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" },
+    });
+    const poner = (p: unknown = pedido, ctx = a.ctx(), sucursal = a.sucursal) =>
+      ponerElPrecio(d, ctx, sucursal, p);
+    expect((await poner(pedido, a.ctx(), norte)).ok).toBe(false);
+    expect((await poner(pedido, b.ctx(), b.sucursal)).ok).toBe(false);
+    expect((await poner({ ...pedido, productoId: producto })).ok).toBe(false);
+    expect((await poner({ ...pedido, total: "0" })).ok).toBe(false);
+    dato(await poner());
+    dato(await poner());
+    expect((await precio())?.noches.map((n) => n.total)).toEqual(["100.00", "150.00"]);
+    expect(await poner({ ...pedido, id: randomUUID() })).toMatchObject({
+      ok: false,
+      error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" },
+    });
+    // Se quitan TODAS las noches y la sucursal no tiene ninguna tarifa: el concepto sale de lo anulado y se puede volver a poner precio.
+    const todos = (await precio())?.noches.flatMap((n) => n.conceptos.map((c) => c.id)) ?? [];
+    dato(
+      await quitarElPrecio(d, a.ctx(), a.sucursal, {
+        estadiaId,
+        id: randomUUID(),
+        renglonIds: todos,
+        motivo: "Se rearma",
+      }),
+    );
+    expect((await precio())?.opciones).toEqual({
+      faltaParaLasTarifas: null,
+      tarifas: [],
+      hayConcepto: true,
+    });
+    dato(await poner({ estadiaId, id: randomUUID(), total: "90", visto: await visto("90") }));
+    expect((await precio())?.noches.map((n) => n.total)).toEqual(["45.00", "45.00"]);
   });
 
   it("AISLAMIENTO: un id mal formado, inexistente, de otra empresa o de otra sucursal es el genérico, sin datos", async () => {

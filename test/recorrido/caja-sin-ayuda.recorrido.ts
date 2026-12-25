@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 
 /**
  * «Dejar la caja lista sin ayuda» de punta a punta en la app REAL construida, con un navegador real y una base real (PR-CAJ-2, DEC-CAJ-101 y 105). La persona gerente de una empresa nueva:
@@ -169,6 +170,8 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
   });
 
   it("3. abrir la caja de Centro y vender en efectivo", async () => {
+    // La caja se abre por pantalla y se sigue vendiendo con ella en la prueba 4: que la medianoche no la deje «de ayer».
+    await fijarElCorteDelRecorrido(mundo.mundo.dueno, mundo.empresa);
     await elegirSucursal("Centro");
     await ir("/caja");
     await pagina.getByText("Caja 1").first().waitFor();

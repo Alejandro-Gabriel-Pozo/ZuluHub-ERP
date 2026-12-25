@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-211",
+  "fecha": "2026-12-22",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Sin recepción separada se puede devolver mercadería al proveedor, eligiendo de qué compra viene cada producto",
+  "que_cambia": "Devolver no exige tres vías: sale el stock y la nota se registra aparte. Condición del dueño, sin construir: la devolución queda marcada «Nota de crédito pendiente» hasta registrar la nota.",
+  "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 10: «A. La devolución queda marcada «Nota de crédito pendiente» hasta que se registre la nota» Respuesta del dueño del 22/12/2026 («13. A», «Sí, necesito devolver igual»), relayada por el orquestador; src/modulos/compras/dominio/devolucion.ts"
+}

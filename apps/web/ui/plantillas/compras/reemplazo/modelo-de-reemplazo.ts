@@ -141,6 +141,8 @@ export type LineaDeLaCompra = Readonly<{
   /** Lo que entró al stock, en la unidad base: texto decimal canónico. */
   cantidadEnStock: string;
   unidadDeStockId: string | null;
+  /** La alícuota de la ficha del producto; `null` si no tiene. */
+  alicuotaDeLaFicha: string | null;
 }>;
 
 /**
@@ -157,5 +159,6 @@ export function renglonesDeLaCompra(lineas: readonly LineaDeLaCompra[]): readonl
     cantidad: sinCerosDeRelleno(l.cantidadEnStock),
     unidadDePrecio: l.unidadDeStockId ?? "",
     precio: "",
+    alicuotaDeLaFicha: l.alicuotaDeLaFicha,
   }));
 }

@@ -268,9 +268,7 @@ describe.skipIf(base === null)("recorrido de compras: reemplazar el comprobante"
     const motivo = `Reemplazada por la factura 0001-${String(numero).padStart(8, "0")}`;
     expect(await pagina.getByLabel("Motivo").inputValue()).toBe(motivo);
     // El importe de la nueva (1000) difiere del de la original (1210): el aviso del dueño.
-    await pagina
-      .getByText("El costo del stock no cambia; si hace falta, usá Corregir lo recibido")
-      .waitFor();
+    await pagina.getByText("El costo del stock no cambia").waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("button", { name: "Reemplazar", exact: true }).dblclick();
     await pagina.waitForURL(
@@ -322,6 +320,55 @@ describe.skipIf(base === null)("recorrido de compras: reemplazar el comprobante"
     await pagina.waitForURL(`**/compras/${recepcionId}`);
     expect(await reemplazos(comprobanteId)).toBe(1);
     expect((await estadoDe(comprobanteId))?.estado).toBe("ANULADO");
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("desde la ficha de una compra sin factura: «Cargar factura» precarga lo recibido y un doble clic deja UNA factura y UN cargo, sin mover el stock", async () => {
+    const c = mundo.mundo.dueno;
+    const recepcionId = await recepcionDeBase(
+      c,
+      { empresa: mundo.empresa, persona, sucursal },
+      proveedor,
+      producto,
+    );
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("update recepcion set es_atajo = true, nivel = 'CON_COMPROBANTE' where id = $1", [
+      recepcionId,
+    ]);
+    await c.query("commit");
+    // La empresa compra «con factura»: sin eso no se ofrece cargarla.
+    await c.query(
+      "insert into configuracion_de_compras (empresa_id, nivel) values ($1, 'CON_COMPROBANTE') on conflict (empresa_id) do update set nivel = 'CON_COMPROBANTE'",
+      [mundo.empresa],
+    );
+    const movimientos = () =>
+      contar("select count(*)::text as n from movimiento_de_stock where empresa_id = $1", [
+        mundo.empresa,
+      ]);
+    const antes = await movimientos();
+    await ir(`/compras/${recepcionId}`);
+    await pagina.getByRole("link", { name: "Cargar factura", exact: true }).click();
+    await pagina.waitForURL(`**/compras/${recepcionId}/cargar-factura`);
+    await escribirLaFacturaNueva(numeroUnico(), false);
+    expect(await pagina.getByLabel("Cantidad facturada").inputValue()).not.toBe("");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Cargar factura", exact: true }).dblclick();
+    await pagina.waitForURL(`**/compras/${recepcionId}`);
+    expect(
+      await contar(
+        "select count(distinct comprobante_id)::text as n from linea_de_comprobante where recepcion_id = $1",
+        [recepcionId],
+      ),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from asiento_de_saldo a where a.origen_tipo = 'compras.factura' and a.origen_id in (select comprobante_id from linea_de_comprobante where recepcion_id = $1)",
+        [recepcionId],
+      ),
+    ).toBe(1);
+    expect(await movimientos()).toBe(antes);
+    expect(await pagina.getByRole("link", { name: "Cargar factura", exact: true }).count()).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
 

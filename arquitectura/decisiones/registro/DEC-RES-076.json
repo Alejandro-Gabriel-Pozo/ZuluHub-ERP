@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-076",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "SUPUESTO: al agregar una noche con el precio de la reserva, los conceptos incluidos (p. ej. desayuno) se copian como incluidos, en cero.",
+  "que_cambia": "Copiar precio funciona con incluidos; la migración 0227 deja un cero sin motivo solo en la copia de un incluido.",
+  "donde": "Dueño 23/12/2026, hoja (vía Padre): «B. Sí al bloque B, con tres aclaraciones» Respuesta del orquestador del 23/12/2026 al plan de Reservas; src/modulos/reservas/casos-de-uso/precio-copia.ts"
+}

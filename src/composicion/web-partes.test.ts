@@ -10,6 +10,7 @@ import { armarWebDeClientes } from "./web-de-clientes";
 import { armarWebDeComandas } from "./web-de-comandas";
 import { armarWebDeCompras } from "./web-de-compras";
 import { armarWebDeVentaSinEmision } from "./web-de-venta_sin_emision";
+import { armarWebDePresupuestos } from "./web-de-presupuestos";
 import { armarWebDeReservas } from "./web-de-reservas";
 import { armarWebDeCuentaCorriente } from "./web-de-cuenta_corriente";
 import { armarWebDeEmpresas } from "./web-de-empresas";
@@ -27,7 +28,7 @@ import { armarWebDeVentas } from "./web-de-ventas";
  *  2. ninguna clave aparece en dos partes ni en las de infraestructura (un spread que pisa a otro en silencio: TypeScript no avisa);
  *  3. armar no lee nada (perder la pereza rompería `next build`, que corre sin secretos);
  *  4. las listas blancas de fiscal, una por una (agregar o quitar una función cambia lo que la web puede llamar).
- * Las claves de abajo son las de `web.ts` antes de partirlo (35, contadas en `main` b4f3f0b; 37 desde V1c: `imagenesExternas` y `memoriaDeLogos` de la carta; 38 desde el dominio propio: `hostPublicoDeLaCarta`; 39 desde NOTAS-1: `cuentaDelProveedor`; 52 desde PR-RES-1: los casos de uso y las consultas de reservas; 53 desde la separación de la carta, decisión del dueño: `casosDeUsoDeCarta`; 57 al corregir la atomicidad de «Guardar» en la ficha del producto, revisión de #924: `editarProductoEnTx`, `editarSeccionDeCartaDeProductoEnTx`, `transaccionesDeCatalogo` y `reglasDeCatalogo`, las cuatro de la parte del catálogo, para que `ficha-de-producto-web.ts` escriba las dos cosas en UNA sola transacción; 58 al mudar la foto del producto al módulo carta y sumarla a esa misma transacción: `editarFotoDeProductoEnTx`).
+ * Las claves de abajo son las de `web.ts` antes de partirlo (35, contadas en `main` b4f3f0b; 37 desde V1c: `imagenesExternas` y `memoriaDeLogos` de la carta; 38 desde el dominio propio: `hostPublicoDeLaCarta`; 39 desde NOTAS-1: `cuentaDelProveedor`; 52 desde PR-RES-1: los casos de uso y las consultas de reservas; 53 desde la separación de la carta, decisión del dueño: `casosDeUsoDeCarta`; 57 al corregir la atomicidad de «Guardar» en la ficha del producto, revisión de #924: `editarProductoEnTx`, `editarSeccionDeCartaDeProductoEnTx`, `transaccionesDeCatalogo` y `reglasDeCatalogo`, las cuatro de la parte del catálogo, para que `ficha-de-producto-web.ts` escriba las dos cosas en UNA sola transacción; 58 al mudar la foto del producto al módulo carta y sumarla a esa misma transacción: `editarFotoDeProductoEnTx`; y `origenesDeCobros`, de qué ticket es cada cobro del Cierre).
  */
 
 const CLAVES_DE_INFRAESTRUCTURA = [
@@ -55,6 +56,7 @@ const CLAVES_DE_WEB = [
   "casosDeUsoDeFacturacion",
   "casosDeUsoDeIdentidad",
   "casosDeUsoDePortal",
+  "casosDeUsoDePresupuestos",
   "casosDeUsoDeProduccion",
   "casosDeUsoDeReservas",
   "casosDeUsoDeSalon",
@@ -79,9 +81,11 @@ const CLAVES_DE_WEB = [
   "consultasDeFacturacion",
   "consultasDeIdentidad",
   "consultasDePortal",
+  "consultasDePresupuestos",
   "consultasDeProduccion",
   "consultasDeReservas",
   "consultasDeSalon",
+  "origenesDeCobros",
   "consultasDeServicio",
   "consultasDeSesion",
   "consultasDeStock",
@@ -189,7 +193,7 @@ describe("armarWeb por partes: las mismas claves que antes", () => {
   it("la lista de claves de Web es exactamente la de antes de partir el archivo", () => {
     const web = armarWeb(conexionesQueLanzan());
     expect(Object.keys(web).sort()).toEqual([...CLAVES_DE_WEB].sort());
-    expect(CLAVES_DE_WEB).toHaveLength(64);
+    expect(CLAVES_DE_WEB).toHaveLength(67);
   });
 
   it("cada entrada de Web se pide como función (no hay valores sueltos)", () => {
@@ -201,7 +205,7 @@ describe("armarWeb por partes: las mismas claves que antes", () => {
 });
 
 describe("ninguna clave repetida entre partes", () => {
-  it("las 16 partes y las cinco de infraestructura no comparten ninguna clave", () => {
+  it("las 17 partes y las cinco de infraestructura no comparten ninguna clave", () => {
     const base = baseDeMentira(conexionesQueLanzan());
     const grupos = {
       infraestructura: CLAVES_DE_INFRAESTRUCTURA,
@@ -218,6 +222,7 @@ describe("ninguna clave repetida entre partes", () => {
       compras: Object.keys(armarWebDeCompras(base)),
       ventaSinEmision: Object.keys(armarWebDeVentaSinEmision(base)),
       reservas: Object.keys(armarWebDeReservas(base)),
+      presupuestos: Object.keys(armarWebDePresupuestos(base)),
       cuentaCorriente: Object.keys(armarWebDeCuentaCorriente(base)),
       identidad: Object.keys(armarWebDeIdentidad(base)),
       fiscal: Object.keys(armarWebDeFiscal(base)),
@@ -258,6 +263,7 @@ describe("armar no lee nada", () => {
       armarWebDeCompras,
       armarWebDeVentaSinEmision,
       armarWebDeReservas,
+      armarWebDePresupuestos,
       armarWebDeCuentaCorriente,
       armarWebDeIdentidad,
       armarWebDeFiscal,

@@ -185,7 +185,10 @@ export async function emitirEnTx(
   if (!inicio.ok) throw new RangeError("inicio de actividades confirmado inválido");
 
   // 5. El dominio arma el contenido.
+  const hoy = hoyEnArgentina(ahora);
+  if (!hoy.ok) throw new RangeError("no se pudo calcular el día de emisión en Argentina");
   const contextoDeEmision: ContextoDeEmision = {
+    hoy: hoy.valor,
     empresaId,
     emisorId: emisor.id,
     puntoDeVentaId: pv.id,
@@ -220,6 +223,8 @@ export async function emitirEnTx(
         puntoDeVentaNumero: asociado.emisor.puntoDeVentaNumero,
       },
       receptor: asociado.receptor,
+      concepto: asociado.concepto,
+      servicio: asociado.servicio,
     };
     let aAsociar: ComprobanteAAsociar;
     if (asociado.estado === "AUTORIZADO") {
@@ -259,8 +264,6 @@ export async function emitirEnTx(
   // El tope de consumidor final sin identificar (RG 5700/2025): ya con el receptor válido y el total FINAL calculado, y ANTES del alta, para que un rechazo no deje comprobante,
   // auditoría, trabajo ni número, ni consuma la clave. Solo se lee el tope cuando hay algo que decidir (una factura sin identificar): una con documento no lo toca.
   if (pedido.clase === "FACTURA" && contenido.valor.receptor.documento.tipo === "SIN_IDENTIFICAR") {
-    const hoy = hoyEnArgentina(ahora);
-    if (!hoy.ok) throw new RangeError("no se pudo calcular el día de emisión en Argentina");
     const tope = topeVigente(await tx.topeDeConsumidorFinal.versiones(), hoy.valor);
     if (tope === null) return err("TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE");
     const medido = evaluarTopeDeConsumidorFinal(

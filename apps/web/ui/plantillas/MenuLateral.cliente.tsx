@@ -82,11 +82,21 @@ export function MenuLateral({ etiquetaDeNavegacion, destinos }: PropsDeMenuLater
       setAbierto(false);
       boton.current?.focus();
     };
+    // Tocar una entrada cierra el menú ya: si algo frena la salida (el aviso de datos sin guardar), no queda tapando la pantalla. En `window` y en captura: antes que quien frene el toque.
+    const alTocar = (e: globalThis.MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!(e.target instanceof Element)) return;
+      if (e.target.closest(`[id="${idDelMenu}"] a[href]`) === null) return;
+      boton.current?.focus();
+      setAbierto(false);
+    };
     document.addEventListener("keydown", alTeclear);
+    window.addEventListener("click", alTocar, true);
     return () => {
       document.removeEventListener("keydown", alTeclear);
+      window.removeEventListener("click", alTocar, true);
     };
-  }, [abierto]);
+  }, [abierto, idDelMenu]);
 
   // El segundo clic de un doble clic (`detail` > 1) no hace nada: sin esto, tocar dos veces seguidas abre y cierra, y parece que no pasó nada.
   const unaSolaVez = (e: MouseEvent<HTMLButtonElement>): boolean => e.detail <= 1;

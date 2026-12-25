@@ -6,6 +6,7 @@ import {
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
 import type {
   CobroPreparado,
@@ -232,4 +233,52 @@ describe("PantallaDeCobro: modo cuenta existente (cobrar la mesa)", () => {
     await expect.element(page.getByText("No se pudo cobrar. No se cobró nada.")).toBeVisible();
     expect(alCobrar).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("tras cobrar, sin permiso para devolver (DEC-PAN-138)", () => {
+  const MOTIVO =
+    "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Devolver dinero de un cobro».";
+
+  it.each([390, 1280])(
+    "a %i px: «Anular» sale apagado con el permiso a pedir a la vista",
+    async (ancho) => {
+      await page.viewport(ancho, 844);
+      await render(
+        <ProveedorDelPermisoDeDevolver permiso={{ permitida: false, motivo: MOTIVO }}>
+          <PantallaDeCobro
+            cuenta={[]}
+            total={TOTAL}
+            preparado={LISTO}
+            textos={textosDeCobrar()}
+            cobrar={() => Promise.resolve({ ok: true, dato: VENTA })}
+            anular={vi.fn()}
+            imprimir={vi.fn()}
+            alVolver={vi.fn()}
+            alNuevaVenta={vi.fn()}
+            cuentaExistente={{ cuentaId: "cuenta-1" }}
+            ventaCobrada={VENTA}
+          />
+        </ProveedorDelPermisoDeDevolver>,
+      );
+      await expect
+        .element(page.getByRole("button", { name: "Anular", exact: true }))
+        .toBeDisabled();
+      await expect.element(page.getByText(MOTIVO)).toBeVisible();
+      // Con la letra normal y con la grande, «Anular» y su motivo no tapan «Imprimir ticket».
+      try {
+        for (const letra of ["", "24px"]) {
+          document.documentElement.style.fontSize = letra;
+          const caja = (nombre: string) =>
+            page.getByRole("button", { name: nombre, exact: true }).element();
+          const imprimir = caja("Imprimir ticket").getBoundingClientRect();
+          const anular = (caja("Anular").parentElement as HTMLElement).getBoundingClientRect();
+          expect(anular.top).toBeGreaterThanOrEqual(imprimir.bottom);
+          expect(anular.width).toBeCloseTo(imprimir.width, 0);
+          expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(ancho);
+        }
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
 });

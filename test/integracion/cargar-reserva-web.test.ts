@@ -222,7 +222,13 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
     const e = await escenario(mundo);
     await nuevaHabitacion([], mundo); // admite ningún armado: no se ofrece
     const lista = dato(await verLaCargaDeReserva(d, mundo.ctx(), mundo.sucursal));
-    expect(Object.keys(lista).sort()).toEqual(["habitaciones", "hoy", "maximoDeHabitaciones"]);
+    expect(Object.keys(lista).sort()).toEqual([
+      "faltaAsignarArmado",
+      "habitaciones",
+      "hoy",
+      "maximoDeHabitaciones",
+    ]);
+    expect(lista.faltaAsignarArmado).toBe(false);
     expect(lista.hoy).toBe(hoyDeNegocio());
     expect(lista.maximoDeHabitaciones).toBe(20);
     expect(lista.habitaciones.map((h) => h.id).sort()).toEqual([...e.habitaciones].sort());
@@ -272,6 +278,26 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
     expect(productos?.[0]?.camas.map((c) => c.id)).toEqual([e.matri]);
   });
 
+  it("LECTURA: un armado sin camas no se ofrece; falta asignar armado solo si ninguna habitación lo tiene", async () => {
+    const mundo = await crearMundoDeReservas(entornoBase, dueno);
+    const leer = async () => dato(await verLaCargaDeReserva(d, mundo.ctx(), mundo.sucursal));
+    // Sin habitaciones no hay nada que asignar.
+    expect(await leer()).toMatchObject({ habitaciones: [], faltaAsignarArmado: false });
+    await nuevaHabitacion([], mundo);
+    expect(await leer()).toMatchObject({ habitaciones: [], faltaAsignarArmado: true });
+    // Con un armado asignado pero sin camas: no se ofrece, y el aviso de «sin armado» no sería cierto.
+    const sinCamas = await nuevoArmado([], mundo);
+    const conSoloSinCamas = await nuevaHabitacion([sinCamas], mundo);
+    expect(await leer()).toMatchObject({ habitaciones: [], faltaAsignarArmado: false });
+    // Con otro armado que sí tiene cama, la habitación entra solo con ese.
+    const conCama = await nuevoArmado([await nuevaCama(mundo)], mundo, "1");
+    const mixta = await nuevaHabitacion([sinCamas, conCama], mundo);
+    const lista = await leer();
+    expect(lista.habitaciones.map((h) => h.id)).toEqual([mixta]);
+    expect(lista.habitaciones[0]?.productos.map((p) => p.id)).toEqual([conCama]);
+    expect(lista.habitaciones.map((h) => h.id)).not.toContain(conSoloSinCamas);
+  });
+
   it("LECTURA: la sucursal la fija el servidor; sin sucursal cierra y lo de otra sucursal u otra empresa no se ofrece", async () => {
     const mundo = await crearMundoDeReservas(entornoBase, dueno);
     const e = await escenario(mundo);
@@ -299,6 +325,7 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
             camaId: e.twin,
             adultos: "2",
             menores: "1",
+            // Esta pantalla no carga precios: un importe que llegue no se lee.
             importePactado: "150000.5",
           }),
           habitacionDelPedido(h2, e.conVarias, { camaId: e.matri }),
@@ -351,7 +378,7 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
       documento_numero: "12345678",
       adultos: 2,
       menores: 1,
-      importe: "150000.50",
+      importe: null,
       armado_id: e.conVarias,
       cama_id: e.twin,
     });
@@ -482,7 +509,7 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
     expect(libre.numero).toBe(antes + 1);
   });
 
-  it("CREAR: lo inválido es el genérico y no escribe: sin titular, sin habitaciones, armado que la habitación no admite, importe inválido, cama de otro armado, sin adultos y noches mal", async () => {
+  it("CREAR: lo inválido es el genérico y no escribe: sin titular, sin habitaciones, armado que la habitación no admite, cama de otro armado, sin adultos y noches mal", async () => {
     const e = await escenario();
     const otra = await nuevaHabitacion([e.conUna]); // solo admite el armado de una cama
     const [h1] = e.habitaciones;
@@ -502,26 +529,6 @@ describe.skipIf(base === null)("cargar reserva de la web", () => {
         {},
       ],
       ["armado inexistente", [habitacionDelPedido(h1, randomUUID())], {}],
-      [
-        "importe con letras",
-        [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, importePactado: "abc" })],
-        {},
-      ],
-      [
-        "importe con coma",
-        [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, importePactado: "1500,50" })],
-        {},
-      ],
-      [
-        "importe negativo",
-        [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, importePactado: "-5" })],
-        {},
-      ],
-      [
-        "importe como número de JavaScript",
-        [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, importePactado: 1500.5 })],
-        {},
-      ],
       ["cama de otro armado", [habitacionDelPedido(h1, e.conVarias, { camaId: e.unica })], {}],
       ["sin adultos", [habitacionDelPedido(h1, e.conVarias, { camaId: e.twin, adultos: "0" })], {}],
       [

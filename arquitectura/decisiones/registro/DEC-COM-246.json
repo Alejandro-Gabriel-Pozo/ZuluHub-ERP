@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-246",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Frases de DEC-COM-237: avisar al dueño antes de usar una que nombre una acción que la pantalla no tiene; el reintento automático y el reenvío a mano no pueden mandar dos correos.",
+  "que_cambia": "PENDIENTE DE CONSTRUIR: 4 «No se pudieron leer los archivos adjuntos. Revisalos y volvé a enviarlo.»; 5 «Se anuló una factura del pedido. Armá un pedido nuevo.»; 6 «Hubo un pago o cambió la deuda de una factura. Armá un pedido nuevo con los importes de hoy.»",
+  "donde": "Dueño 25/12/2026, frases de COM-237 (vía Padre). Según el orquestador no existe reenviar a mano (afecta las frases 2 y 4); armar un pedido nuevo sí."
+}

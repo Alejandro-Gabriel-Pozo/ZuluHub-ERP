@@ -196,6 +196,12 @@ describe("alcanzabilidad: cómo se lee el acceso", () => {
     expect(llega(detalle, "export const f = (id) => `/caja/otra/${id}`;")).toBe(false);
   });
 
+  it("la tabla de «Volver» no da acceso: la misma dirección desde otro archivo sí", () => {
+    const codigo = 'export const f = () => "/caja";';
+    expect(llega(caja, codigo, "apps/web/ui/navegacion/volver.ts")).toBe(false);
+    expect(llega(caja, codigo, "apps/web/ui/navegacion/otro.ts")).toBe(true);
+  });
+
   it("una dirección con query o hash cuenta por su camino", () => {
     expect(llega(caja, 'export const f = () => "/caja?x=1#y";')).toBe(true);
   });

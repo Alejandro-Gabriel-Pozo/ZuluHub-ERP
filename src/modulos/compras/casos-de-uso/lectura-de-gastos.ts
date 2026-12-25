@@ -192,6 +192,7 @@ export async function fichaDeGastoDentro(
           totalSegunFactura: c.totalSegunFactura,
         },
         imputaciones.map((i) => ({ sucursalId: i.sucursalId, porcentaje: i.porcentaje })),
+        vigente.regla,
       )
     : null;
   const importeDe = (sucursalId: string | null): string | null => {

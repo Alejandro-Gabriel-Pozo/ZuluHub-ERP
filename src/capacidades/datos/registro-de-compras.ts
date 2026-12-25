@@ -67,14 +67,6 @@ const DE_RECEPCIONES = (para: string): Proposito => ({
     "Pedernal-docs, maqueta `compra-recibir.html` (estados «Por confirmar» y «Varios depósitos») y `plan-de-pantallas-compras-4-2026-11-25.md` (ficha F3); quién: gerente y administrador (`recepciones.confirmar` y `recepciones.anular`, DEC-0904); aceptada por delegación de pantallas (DEC-0907)",
 });
 
-const CORREGIR_LO_RECIBIDO =
-  "apps/web/ui/plantillas/compras/recepciones/CorregirLoRecibido.cliente.tsx";
-const DE_CORREGIR_LO_RECIBIDO = (para: string): Proposito => ({
-  para,
-  fuente:
-    "Decisión del dueño del 25/11/2026 (chat del orquestador, a asentar en `decisiones-del-dueno-2026-11.md`): se corrige lo recibido con un registro nuevo, el motivo es una lista corta (error de carga, reparto interno, faltante del proveedor) más una nota opcional y corrigen gerente y administrador (`compras.corregir`); maqueta «Tomar el costo» (Artifact privado, estado «Corregir», DEC-0937 y DEC-0938).",
-});
-
 const HOJA_DE_ANULAR_PAGO = "apps/web/ui/plantillas/compras/pago/HojaDeAnularPago.cliente.tsx";
 const ANULAR_PAGO = ["comprobantes_de_proveedor.anular_pago"] as const;
 const DE_ANULAR_UN_PAGO = (para: string): Proposito => ({
@@ -83,6 +75,22 @@ const DE_ANULAR_UN_PAGO = (para: string): Proposito => ({
     "Pedernal-docs, brief `PR-8-pago-de-una-factura.md` de Compras (rama de planificación de la Ola 1) y maqueta `compra-pago.html` (estado «Anular el pago», aceptada por delegación, DDD:187); quién: gerente y administrador (comprobantes_de_proveedor.anular_pago)",
 });
 
+const HOJA_DE_ANULAR_FACTURA =
+  "apps/web/ui/plantillas/compras/facturas/HojaDeAnularFactura.cliente.tsx";
+const ANULAR_FACTURA = ["comprobantes_de_proveedor.anular"] as const;
+const DE_ANULAR_UNA_FACTURA = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174 (delegación de textos y pantallas, textos ya aprobados reutilizados); quién: gerente y administrador (`comprobantes_de_proveedor.anular`, DEC-COM-165)",
+});
+const HOJA_DE_ANULAR_PEDIDO =
+  "apps/web/ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente.tsx";
+const ANULAR_PEDIDO = ["pedidos_de_pago.anular"] as const;
+const DE_ANULAR_UN_PEDIDO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174 (delegación de textos y pantallas, textos ya aprobados reutilizados); quién: gerente y administrador (`pedidos_de_pago.anular`, DEC-COM-198); la pantalla lo ofrece solo cuando el correo no salió (DEC-COM-214)",
+});
 const HOJA_DE_LA_FICHA = "apps/web/ui/plantillas/compras/proveedor/HojaDeCambioDeFicha.cliente.tsx";
 const EDITAR_O_PEDIR_FICHA = ["proveedores.editar_ficha", "proveedores.pedir_ficha"] as const;
 const DE_LA_FICHA_DEL_PROVEEDOR = (para: string): Proposito => ({
@@ -121,6 +129,13 @@ export const DATOS_DE_COMPRAS = {
     ponerPor: CORREGIR_COMPRA,
     requiere: REQUIERE_COMPRAS,
   },
+  "archivo-adjunto-de-factura": {
+    ficha: "src/modulos/compras/dominio/adjunto.ts",
+    propositos: [R.proposito("El archivo que se adjunta a una factura de proveedor.")],
+    consumidores: ["apps/web/ui/plantillas/compras/adjuntos/AdjuntosDeLaFactura.cliente.tsx"],
+    ponerPor: ["comprobantes_de_proveedor.registrar"],
+    requiere: REQUIERE_COMPRAS,
+  },
   "motivo-de-anulacion-de-compra": {
     ficha: "src/modulos/compras/dominio/registrar-compra.ts",
     propositos: [
@@ -130,9 +145,20 @@ export const DATOS_DE_COMPRAS = {
         "Motivo obligatorio de anular una recepción que todavía está «Por confirmar».",
       ),
       R.proposito("Motivo obligatorio de anular la factura que se reemplaza."),
+      DE_ANULAR_UN_PEDIDO("Motivo obligatorio de anular un pedido de pago cuyo correo no salió."),
+      DE_ANULAR_UNA_FACTURA("Motivo obligatorio de anular una factura cargada sola."),
+      R.proposito("Motivo obligatorio de anular un archivo adjunto de una factura."),
     ],
-    consumidores: [HOJA_DE_ANULAR, HOJA_DE_ANULAR_PAGO, ACCIONES_DE_LA_RECEPCION, R.formulario],
-    ponerPor: [...ANULAR_COMPRA, ...ANULAR_PAGO, ...R.accion],
+    consumidores: [
+      "apps/web/ui/plantillas/compras/adjuntos/AdjuntosDeLaFactura.cliente.tsx",
+      HOJA_DE_ANULAR,
+      HOJA_DE_ANULAR_PAGO,
+      HOJA_DE_ANULAR_PEDIDO,
+      HOJA_DE_ANULAR_FACTURA,
+      ACCIONES_DE_LA_RECEPCION,
+      R.formulario,
+    ],
+    ponerPor: [...ANULAR_COMPRA, ...ANULAR_PAGO, ...ANULAR_PEDIDO, ...ANULAR_FACTURA, ...R.accion],
     requiere: REQUIERE_COMPRAS,
   },
   "numero-de-punto-de-venta": {
@@ -237,40 +263,6 @@ export const DATOS_DE_COMPRAS = {
     ],
     consumidores: [PANTALLA_DE_CONCILIAR],
     ponerPor: CONCILIAR_FACTURA,
-    requiere: REQUIERE_COMPRAS,
-  },
-  "cantidad-recibida-corregida": {
-    // La cantidad es la misma de todo el módulo (hasta 4 decimales, mayor que cero, en la unidad de stock): la regla vive UNA vez en `decimal.ts` y el servidor la vuelve a aplicar con el tope de lo conciliado y la existencia.
-    ficha: "src/modulos/compras/dominio/decimal.ts",
-    propositos: [
-      DE_CORREGIR_LO_RECIBIDO(
-        "La cantidad que de verdad llegó de una línea de una recepción confirmada, en la unidad de stock; reemplaza a la vigente con un registro de corrección.",
-      ),
-    ],
-    consumidores: [CORREGIR_LO_RECIBIDO],
-    ponerPor: CORREGIR_COMPRA,
-    requiere: REQUIERE_COMPRAS,
-  },
-  "causa-de-correccion-de-lo-recibido": {
-    // Las tres causas viven UNA vez, en el dominio (`CAUSAS_DE_CORRECCION`): la pantalla las ofrece y el servidor solo acepta una de ellas (la base repite la lista con una prueba que falla si difieren).
-    ficha: "src/modulos/compras/dominio/correccion-de-lo-recibido.ts",
-    propositos: [
-      DE_CORREGIR_LO_RECIBIDO(
-        "Por qué se corrige lo recibido: error de carga, reparto interno o faltante del proveedor (separa en los reportes lo que se le reclama al proveedor de lo que no).",
-      ),
-    ],
-    consumidores: [CORREGIR_LO_RECIBIDO],
-    ponerPor: CORREGIR_COMPRA,
-    requiere: REQUIERE_COMPRAS,
-  },
-  "nota-de-correccion-de-lo-recibido": {
-    // El largo máximo y el conjunto permitido viven UNA vez, en el dominio (`MAXIMO_DE_LA_NOTA_DE_CORRECCION`, `leerCorreccionDeLoRecibido`); el servidor vuelve a validar.
-    ficha: "src/modulos/compras/dominio/correccion-de-lo-recibido.ts",
-    propositos: [
-      DE_CORREGIR_LO_RECIBIDO("Nota opcional de una línea corregida, de una sola línea."),
-    ],
-    consumidores: [CORREGIR_LO_RECIBIDO],
-    ponerPor: CORREGIR_COMPRA,
     requiere: REQUIERE_COMPRAS,
   },
   "punto-de-venta-del-remito": {

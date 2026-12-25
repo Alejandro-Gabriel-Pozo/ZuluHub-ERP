@@ -23,7 +23,12 @@ import { web } from "./composicion";
 import { accionesDeLaCuentaDelProveedor } from "./acciones-de-la-cuenta-del-proveedor";
 import { conLaEmpresa } from "./con-la-empresa";
 import { cargarLasSucursalesDelGasto } from "./gastos";
-import { cargarLasCajasParaPagar, hoyParaElPago } from "./pago-de-factura";
+import {
+  cargarLasCajasParaPagar,
+  hayModuloDeCaja,
+  facturasConDiferenciasSinResolver,
+  hoyParaElPago,
+} from "./pago-de-factura";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -70,14 +75,22 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
   if (hoy === null) return null;
   const cuenta = await cargarLaCuenta(contexto, proveedorId);
   if (!cuenta.ok) return null;
-  const cajas = permisos.pagar ? await cargarLasCajasParaPagar(contexto) : null;
+  const admiteEfectivo = permisos.pagar && (await hayModuloDeCaja(contexto));
+  const cajas = admiteEfectivo ? await cargarLasCajasParaPagar(contexto) : null;
   return {
     permisos,
     hoy,
     pagos: cuenta.dato.pagos,
     anticipos: cuenta.dato.anticipos,
     facturas: cuenta.dato.facturas,
+    conDiferencias: permisos.pagar
+      ? await facturasConDiferenciasSinResolver(
+          contexto,
+          cuenta.dato.facturas.map((factura) => factura.comprobanteId),
+        )
+      : new Set<string>(),
     sucursales: await cargarLasSucursalesDelGasto(contexto),
+    admiteEfectivo,
     cajas: cajas !== null && cajas.ok ? cajas.dato.cajas : [],
   };
 }

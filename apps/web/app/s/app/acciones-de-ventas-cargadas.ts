@@ -5,6 +5,10 @@ import {
   confirmarLaImportacionDeLaPantalla,
   subirElReporteDeLaPantalla,
 } from "../../../servidor/importacion-de-comprobantes";
+import {
+  buscarLosClientesDeLaPantalla,
+  buscarLosTicketsDeLaPantalla,
+} from "../../../servidor/clientes-de-ventas-cargadas";
 import type {
   ResultadoDeConfirmar,
   ResultadoDeSubir,
@@ -75,6 +79,23 @@ export async function buscarFacturasAccion(
   escrito: string,
 ): Promise<Awaited<ReturnType<typeof buscarLasFacturasDeLaPantalla>>> {
   return buscarLasFacturasDeLaPantalla(sucursalElegida, escrito);
+}
+
+/** El campo «Cliente» (0242): los clientes con cuenta habilitada que coinciden con lo escrito; solo lee. */
+export async function buscarClientesAccion(
+  escrito: string,
+): Promise<Awaited<ReturnType<typeof buscarLosClientesDeLaPantalla>>> {
+  return buscarLosClientesDeLaPantalla(escrito);
+}
+
+/** Los tickets sin facturar del cliente (0242): la sucursal y el comprobante que se corrige los liga la página con `.bind`; solo lee. */
+export async function buscarTicketsAccion(
+  sucursalElegida: string,
+  exceptoComprobanteId: string | null,
+  clienteId: string,
+  fecha: string,
+): Promise<Awaited<ReturnType<typeof buscarLosTicketsDeLaPantalla>>> {
+  return buscarLosTicketsDeLaPantalla(sucursalElegida, exceptoComprobanteId, clienteId, fecha);
 }
 
 /** «Ver vista previa» del importador (CVC-7c): la sucursal de trabajo la liga la página con `.bind`; el archivo es lo único que viaja en el formulario. No escribe comprobantes. */

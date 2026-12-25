@@ -15,6 +15,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   cotizarCompra: { accion: "recepciones.registrar" },
   nivelParaComprar: { accion: "recepciones.registrar" },
   cotizarFactura: { accion: "comprobantes_de_proveedor.registrar" },
+  avisosAlCargarLaFactura: { accion: "comprobantes_de_proveedor.registrar" },
   proveedoresDelProducto: { accion: "recepciones.ver" },
   proponerConciliacion: { accion: "conciliaciones.ver" },
   listarRecepcionesSeparadas: { accion: "recepciones.ver" },
@@ -37,10 +38,12 @@ export const DECLARACIONES_DE_CONSULTAS = {
   notasDeLaFactura: { accion: "notas_de_credito_de_proveedor.ver" },
   listarDiferencias: { accion: "diferencias_de_compra.ver" },
   obtenerTolerancias: { accion: "diferencias_de_compra.ver" },
+  comprobantesConDiferenciasSinResolver: { accion: "comprobantes_de_proveedor.pagar" },
   listarDocumentosVinculables: { accion: "diferencias_de_compra.resolver" },
   nivelDeCompras: { accion: "compras.configurar" },
   listarRubrosDeGasto: { accion: "rubros_de_gasto.administrar" },
   listarRubrosActivos: { accion: "rubros_de_gasto.ver" },
+  listarNombresDeRubros: { accion: "rubros_de_gasto.ver" },
   // Los adjuntos (0195): la acción es la mínima (ver una factura); `guarda-de-adjuntos.ts` suma las del objetivo (un gasto pide `gastos.ver`, un pago `comprobantes_de_proveedor.pagar`).
   listarAdjuntos: { accion: "comprobantes_de_proveedor.ver" },
   descargarAdjunto: { accion: "comprobantes_de_proveedor.ver" },
@@ -48,6 +51,10 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarPedidosDePago: { accion: "pedidos_de_pago.ver" },
   obtenerPedidoDePago: { accion: "pedidos_de_pago.ver" },
   destinatarioDePedidos: { accion: "pedidos_de_pago.ver" },
+  // Lo que se ofrece cubrir al cargar una nota de crédito.
+  devolucionesPendientesDeNota: { accion: "notas_de_credito_de_proveedor.registrar" },
+  // El paso previo a enviar: lo que se puede pedir de un proveedor; por eso pide `enviar` (y alcance sobre TODAS).
+  facturasPediblesDelProveedor: { accion: "pedidos_de_pago.enviar" },
   // Las respuestas por correo a un pedido (0206, tramo 4): lo mismo, `pedidos_de_pago.ver` y alcance sobre TODAS.
   listarRespuestasDePedidos: { accion: "pedidos_de_pago.ver" },
   // El rastro de una factura (dueño, 17/12/2026): pide lo mismo que ver la factura; qué ve cada rol lo decide `armarElRastro`.

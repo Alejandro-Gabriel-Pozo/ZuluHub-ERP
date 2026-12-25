@@ -14,6 +14,8 @@ export type PropsDeCampoNumero = Readonly<{
   /** Qué dato pide el campo: un `IdDeDato` del registro de datos o `"pendiente"` (deuda registrada). Obligatorio: sin dato no hay campo. */
   dato: DatoDeCampo;
   etiqueta: string;
+  /** Igual que en `CajaDeCampo`. */
+  rotuloSoloParaLector?: boolean | "sin-renglon" | undefined;
   /**
    * El número como TEXTO decimal canónico (`"1234.5"`), o `""` si no hay nada. Nunca un `number`: lo que entrega este campo y lo que
    * viaja al servidor es texto (ADR-006).
@@ -42,6 +44,7 @@ export type PropsDeCampoNumero = Readonly<{
  */
 export function CampoNumero({
   etiqueta,
+  rotuloSoloParaLector,
   valor,
   alCambiar,
   regla,
@@ -66,6 +69,7 @@ export function CampoNumero({
   return (
     <CajaDeCampo
       etiqueta={etiqueta}
+      rotuloSoloParaLector={rotuloSoloParaLector}
       obligatorio={obligatorio}
       ayuda={ayuda}
       error={error}
@@ -81,7 +85,8 @@ export function CampoNumero({
             ref={entrada}
             className={estilos["entrada"]}
             type="text"
-            inputMode="decimal"
+            // El teclado numérico de iPhone no tiene el «-»: donde se admite el signo va el teclado completo.
+            inputMode={regla.conSigno === true ? "text" : "decimal"}
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}

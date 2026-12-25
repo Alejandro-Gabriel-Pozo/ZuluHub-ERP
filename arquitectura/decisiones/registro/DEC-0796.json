@@ -3,8 +3,8 @@
   "fecha": "2026-11-19",
   "quien": "padre",
   "tipo": "INFRAESTRUCTURA",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "La clave de una fila del menú se deriva de la tabla: sumar una pantalla es una sola edición, la fila.",
   "que_cambia": "Solo tipos: el menú que ve cada persona no cambia. Revertir: volver a escribir la lista de nombres a mano en FilaDePantalla.",
-  "donde": "apps/web/ui/navegacion/menu.ts; test/web/menu-por-areas.test.ts; brief PR-E5 de escalabilidad, repo de documentos, 11-especificaciones/briefs/escalabilidad"
+  "donde": "Dueño 19/11: «OK» (línea 334). apps/web/ui/navegacion/menu.ts; test/web/menu-por-areas.test.ts; brief PR-E5 de escalabilidad, repo de documentos, 11-especificaciones/briefs/escalabilidad"
 }

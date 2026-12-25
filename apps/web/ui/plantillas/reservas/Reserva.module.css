@@ -119,3 +119,113 @@
 .error {
   flex-basis: 100%;
 }
+
+.precio {
+  width: 100%;
+  max-width: 36rem;
+  border-collapse: collapse;
+}
+
+.precio caption,
+.precio th {
+  text-align: start;
+}
+
+.precio caption,
+.precio tfoot {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.precio th {
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.precio td {
+  padding: var(--espacio-1) 0 var(--espacio-1) var(--espacio-2);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* La fecha y el importe no se parten; los botones toman el resto y bajan de renglón. */
+.precio th + td {
+  white-space: nowrap;
+}
+
+/* Cada noche separada de la siguiente: que no se toque el botón de otra. */
+.precio tbody tr {
+  border-bottom: var(--borde-grosor) solid var(--color-borde);
+}
+
+.precio td,
+.precio th {
+  padding-block: var(--espacio-2);
+}
+
+/* La ventana que abre un botón de la celda no hereda la alineación del importe. */
+.precio .acciones {
+  text-align: start;
+}
+
+/* Celular: fecha e importe en un renglón y los botones abajo, a todo el ancho. Las filas dejan de ser de tabla: por eso llevan los roles escritos. */
+@media (max-width: 30rem) {
+  .precio,
+  .precio tbody,
+  .precio tfoot,
+  .precio caption {
+    display: block;
+  }
+
+  .precio tr {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  /* Si fecha e importe no entran juntos, el importe baja entero, a la derecha. */
+  .precio th + td {
+    margin-left: auto;
+  }
+
+  .precio td + td {
+    flex-basis: 100%;
+    padding-top: 0;
+    padding-left: 0;
+  }
+
+  .precio td + td:empty {
+    display: none;
+  }
+}
+
+/* Lo que va a quedar con la tarifa elegida: fecha a la izquierda, importe a la derecha. */
+.vistaPrevia {
+  margin: 0;
+}
+
+.vistaPrevia div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  /* Sin separación entre renglones: el importe que baja queda pegado a SU fecha y no a la siguiente. */
+  gap: 0 var(--espacio-3);
+}
+
+.vistaPrevia div + div {
+  margin-top: var(--espacio-2);
+}
+
+.vistaPrevia dd {
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.vistaPrevia div:last-child {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+/* La lista de «Vincular cliente»: sin el margen del navegador, separada como el resto de la ventana. */
+.habitaciones-a-vincular {
+  margin: 0;
+}

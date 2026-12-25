@@ -15,6 +15,10 @@ export type {
   SalidaDeMesa,
 } from "./casos-de-uso/mesas";
 export type { EntradaDeCobrarMesa } from "./casos-de-uso/cobro";
+export type {
+  EntradaDeCerrarSinConsumo,
+  SalidaDeCerrarSinConsumo,
+} from "./casos-de-uso/sin-consumo";
 export type { EntradaDeCerrarMesaACuenta } from "./casos-de-uso/cerrar-mesa-a-cuenta";
 export type { EntradaDeDividirCuenta, SalidaDeDividirCuenta } from "./casos-de-uso/dividir";
 export type { EntradaDeUnirMesas, SalidaDeUnirMesas } from "./casos-de-uso/unir";
@@ -47,6 +51,8 @@ export {
   FORMAS_DE_MESA,
   TAMANOS_DE_MESA,
 } from "./dominio/mesa";
+export { ANCLA_DE_MESA, rotuloDeMesa } from "./casos-de-uso/cuenta-de-mesa";
+export { TOPE_DE_CUENTAS_POR_CONSULTA } from "./consultas/numeros-de-mesa";
 export { huellaDeMesa } from "./dominio/celdas";
 export { COLUMNAS_DE_SALON, type SalonDb } from "./persistencia/esquema";
 export { ERRORES_DE_SALON_POR_RESTRICCION } from "./persistencia/restricciones";

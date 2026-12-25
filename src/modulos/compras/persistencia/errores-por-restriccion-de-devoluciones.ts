@@ -12,6 +12,18 @@ export const ERRORES_DE_DEVOLUCIONES_POR_RESTRICCION: Readonly<Record<string, st
   devolucion_anulacion_ck: "NO_TRADUCIDA",
   devolucion_clave_ck: "NO_TRADUCIDA",
   devolucion_clave_uk: "NO_TRADUCIDA",
+  // 0221 (devolución ↔ nota de crédito que la cubre).
+  devolucion_cubierta_devolucion_fkey: "NO_TRADUCIDA",
+  devolucion_cubierta_devolucion_vigente: "DEVOLUCION_NO_ENCONTRADA",
+  devolucion_cubierta_nota_del_proveedor: "DEVOLUCION_DE_OTRO_PROVEEDOR",
+  devolucion_cubierta_nota_fkey: "NO_TRADUCIDA",
+  devolucion_cubierta_por_nota_empresa_id_fkey: "NO_TRADUCIDA",
+  // 0233: una devolución cubierta por una nota vigente no se anula.
+  devolucion_cubierta_por_nota_vigente: "DEVOLUCION_YA_CUBIERTA",
+  devolucion_cubierta_por_nota_pkey: "NO_TRADUCIDA",
+  devolucion_cubierta_por_nota_registrado_por_fkey: "NO_TRADUCIDA",
+  devolucion_cubierta_una_nota_vigente: "DEVOLUCION_YA_CUBIERTA",
+  devolucion_cubierta_una_vez_uk: "NO_TRADUCIDA",
   devolucion_de_otro_producto: "DEVOLUCION_DE_OTRO_PRODUCTO",
   devolucion_de_otro_proveedor: "DEVOLUCION_DE_OTRO_PROVEEDOR",
   devolucion_estado_ck: "NO_TRADUCIDA",

@@ -31,7 +31,8 @@ import { esEstadiaDeLaSucursal, siEsDeLaSucursal } from "./reservas-web-pertenen
  *    la segunda ve lo hecho por la primera. La clave es la estadía misma: la que liga la página con `.bind`.
  *  - **El aviso «Este huésped ya se alojó antes»** (DEC-RES-045) se calcula acá, en el servidor, con los datos de la primera habitación y SIN contar las de la misma reserva; es una ayuda: sin el permiso
  *    de la consulta (`estadias.crear`) o ante cualquier fallo, no sale (nunca bloquea ni muestra error).
- *  - **Nada de más sale.** Lista blanca campo por campo; SIN dinero (ni el importe pactado). El documento es solo del titular (DEC-RES-042). Lo que no se pudo leer (tipo, armado o cama sin permiso
+ *  - **El precio por noche y el total** (DEC-RES-082) salen de `precioDeLaEstadia` (`estadias.ver`), solo de una estadía no cancelada y que se presentó; si no se pudo leer, no sale nada. Con él salen los nombres de lo cobrado en ESA estadía, sin `productos.ver` (DEC-RES-081).
+ *  - **Nada de más sale.** Lista blanca campo por campo; del dinero, solo ese precio. El documento es solo del titular (DEC-RES-042). Lo que no se pudo leer (tipo, armado o cama sin permiso
  *    para verlos) no se inventa: no sale.
  */
 
@@ -66,6 +67,29 @@ export type HabitacionDeLaReserva = Readonly<{
   armadoId: string | null;
   camaId: string | null;
   parteId: string | null;
+  /** El precio en pesos (texto decimal): por noche y total. `null`: cancelada, no se presentó o no se pudo leer. */
+  precio: Readonly<{
+    noches: readonly Readonly<{
+      noche: string;
+      total: string | null;
+      /** La noche no tiene precio o cobra algo: se puede regalar. */
+      regalable: boolean;
+      /** Los conceptos de la noche; `producto` es `null` si no se pudo nombrar. El id hace de versión al cambiarlo. */
+      conceptos: readonly Readonly<{ id: string; producto: string | null; importe: string }>[];
+    }>[];
+    total: string | null;
+    /** Con qué se puede poner precio a las noches sin él; `null` si no falta ninguna, la estadía está cerrada o no se pudo leer. */
+    opciones: Readonly<{
+      faltaParaLasTarifas: "estadias.pactar_precio" | "tarifas.ver" | null;
+      tarifas: readonly Readonly<{
+        tarifaId: string;
+        nombre: string;
+        noches: readonly Readonly<{ noche: string; total: string }>[];
+        total: string;
+      }>[];
+      hayConcepto: boolean;
+    }> | null;
+  }> | null;
 }>;
 
 export type ReservaParaLaPantalla = Readonly<{
@@ -147,6 +171,36 @@ export async function verLaReserva(
     const tipoDeLaHabitacion = new Map(
       (deLaSucursal ?? []).map((h) => [h.habitacion.id, h.tipo?.tipoId ?? null]),
     );
+    const precios = new Map<string, HabitacionDeLaReserva["precio"]>();
+    // De a una: cada lectura abre su transacción.
+    for (const e of habitaciones) {
+      if (e.estado === "CANCELADA" || e.estado === "NO_SHOW") continue;
+      const precio = await parte(d, () =>
+        d.consultas().precioDeLaEstadia(contexto, { estadiaId: e.id }),
+      );
+      if (precio === null) continue;
+      const faltan =
+        (e.estado === "CONFIRMADA" || e.estado === "EN_CASA") &&
+        precio.noches.some((n) => n.total === null);
+      const opciones = faltan
+        ? await parte(d, () => d.consultas().opcionesDePrecio(contexto, { estadiaId: e.id }))
+        : null;
+      const nombreDelProducto = new Map(precio.productos.map((p) => [p.id, p.nombre]));
+      precios.set(e.id, {
+        total: precio.total,
+        opciones,
+        noches: precio.noches.map((n) => ({
+          ...n,
+          conceptos: precio.renglones
+            .filter((r) => r.noche === n.noche)
+            .map((r) => ({
+              id: r.id,
+              producto: nombreDelProducto.get(r.productoId) ?? null,
+              importe: r.importe,
+            })),
+        })),
+      });
+    }
     const tipoDe = (habitacionId: string): string | null => {
       const tipoId = tipoDeLaHabitacion.get(habitacionId) ?? null;
       return tipoId === null ? null : (nombreDelTipo.get(tipoId) ?? null);
@@ -191,6 +245,7 @@ export async function verLaReserva(
             armadoId: e.armadoId,
             camaId: e.camaId,
             parteId: e.parteId,
+            precio: precios.get(e.id) ?? null,
           }))
           .sort(porNombre),
       },

@@ -13,6 +13,8 @@ export type LibroIvaParaLaPantalla = Readonly<{
   /** Fechas civiles `AAAA-MM-DD` del período que se aplicó. */
   desde: string;
   hasta: string;
+  /** El aviso de lo cargado en «Otro tributo», ya resuelto por el servidor; `null` sin nada que avisar. */
+  aviso: string | null;
 }>;
 
 /** Una fecha civil `AAAA-MM-DD` como «DD/MM/AAAA». */

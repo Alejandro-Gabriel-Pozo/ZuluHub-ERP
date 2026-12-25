@@ -1,0 +1,53 @@
+import { pantallaDeOperacion, conTitulo } from "../../../../../../../../pantallas/operacion";
+import { nuevaClaveDeCuenta } from "../../../../../../../../servidor/cuenta-del-proveedor";
+import {
+  cargarLoPedible,
+  puedeElegirElDestinatario,
+} from "../../../../../../../../servidor/pedir-pago";
+import { EnlaceDeAccion } from "../../../../../../../../ui/componentes/EnlaceDeAccion";
+import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
+import { facturasParaElegir } from "../../../../../../../../ui/plantillas/compras/cuenta/modelo-de-pagos";
+import { FormularioDePedirPago } from "../../../../../../../../ui/plantillas/compras/pedidos-de-pago/FormularioDePedirPago.cliente";
+import { textosDePedirPago } from "../../../../../../../../ui/plantillas/compras/pedidos-de-pago/textos-de-pedir-pago";
+import { rutaDeLaFichaDelProveedor } from "../../../../../../../../ui/plantillas/compras/proveedor/modelo-de-ficha-de-proveedor";
+import { RUTA_DEL_DESTINATARIO_DE_PEDIDOS } from "../../../../../../../../ui/plantillas/compras/rutas-de-compras";
+import { Pila } from "../../../../../../../../ui/primitivas/Pila";
+import { Texto } from "../../../../../../../../ui/primitivas/Texto";
+import { pedirPagoAccion } from "../../../../../acciones-de-pedir-pago";
+
+// `/compras/proveedores/[id]/pedir-pago`: elegir las facturas de un proveedor y mandarle el pedido de pago a Administración. El id es lo único que viene de la dirección. Sin permiso, sin alcance o sin el correo y la
+// recepción configurados sale el genérico. La clave del intento la fija la página y viaja ligada a la acción: un doble toque o un reintento es un solo pedido. Leer no escribe.
+export default async function PaginaDePedirElPago({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return pantallaDeOperacion(
+    { titulo: "compras.compra.compras", actual: "proveedores" },
+    async ({ contexto }) => {
+      const pedible = await cargarLoPedible(contexto, id);
+      if (!pedible.ok) return <ErrorDelDetalle error={pedible.error} />;
+      const textos = textosDePedirPago();
+      const { proveedorNombre, hayDestinatario, facturas } = pedible.dato;
+      return conTitulo(
+        textos.titulo,
+        <Pila separacion={3}>
+          <Texto>{proveedorNombre ?? "—"}</Texto>
+          {!hayDestinatario ? (
+            (await puedeElegirElDestinatario(contexto)) ? (
+              <EnlaceDeAccion href={RUTA_DEL_DESTINATARIO_DE_PEDIDOS}>
+                {textos.elegirDestinatario}
+              </EnlaceDeAccion>
+            ) : null
+          ) : facturas.length === 0 ? (
+            <Texto variante="suave">{textos.sinResultados}</Texto>
+          ) : (
+            <FormularioDePedirPago
+              accion={pedirPagoAccion.bind(null, id, nuevaClaveDeCuenta())}
+              facturas={facturasParaElegir(facturas)}
+              rutaDeVuelta={rutaDeLaFichaDelProveedor(id)}
+              textos={textos}
+            />
+          )}
+        </Pila>,
+      );
+    },
+  );
+}

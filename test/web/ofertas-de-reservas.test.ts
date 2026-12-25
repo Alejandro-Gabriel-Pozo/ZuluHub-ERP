@@ -36,6 +36,7 @@ const conPermisos = (acciones: string[], activos: string[] = ["reservas"]) => {
   });
 };
 const NINGUNA = {
+  editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,
   desactivarTipo: false,
@@ -62,6 +63,13 @@ const NINGUNA = {
   editarEstadia: false,
   crearCliente: false,
   reprogramarEstadia: false,
+  ajustarPrecio: false,
+  copiarPrecio: false,
+  darCortesia: false,
+  crearTarifa: false,
+  editarTarifa: false,
+  pausarTarifa: false,
+  reactivarTarifa: false,
 };
 beforeEach(() => {
   mundo.fallan = false;
@@ -72,6 +80,7 @@ describe("ofertasDeReservas", () => {
   it("con todas las acciones (gerente o administrador): todos los botones", async () => {
     conPermisos([
       "tipos_de_habitacion.ver",
+      "tipos_de_empresa.editar",
       "tipos_de_habitacion.crear",
       "tipos_de_habitacion.editar",
       "tipos_de_habitacion.desactivar",
@@ -102,8 +111,17 @@ describe("ofertasDeReservas", () => {
       "estadias.editar",
       "estadias.reprogramar",
       "partes.crear",
+      "tarifas.ver",
+      "tarifas.crear",
+      "tarifas.editar",
+      "tarifas.pausar",
+      "tarifas.reactivar",
+      "estadias.ajustar_precio",
+      "estadias.pactar_precio",
+      "estadias.dar_cortesia",
     ]);
     expect(await ofertas()).toEqual({
+      editarTiposDeEmpresa: true,
       crearTipo: true,
       editarTipo: true,
       desactivarTipo: true,
@@ -130,6 +148,13 @@ describe("ofertasDeReservas", () => {
       editarEstadia: true,
       crearCliente: true,
       reprogramarEstadia: true,
+      ajustarPrecio: true,
+      copiarPrecio: true,
+      darCortesia: true,
+      crearTarifa: true,
+      editarTarifa: true,
+      pausarTarifa: true,
+      reactivarTarifa: true,
     });
   });
 
@@ -183,7 +208,15 @@ describe("ofertasDeReservas", () => {
 });
 
 describe("pantallasVisiblesDeReservas (las pestañas)", () => {
-  const NINGUNA_PANTALLA = { tipos: false, habitaciones: false, armados: false, camas: false };
+  const NINGUNA_PANTALLA = {
+    tipos: false,
+    habitaciones: false,
+    armados: false,
+    camas: false,
+    tarifas: false,
+    cortesias: false,
+    sinPrecio: false,
+  };
   const pantallas = async (): Promise<Record<string, boolean>> => {
     const modulo = (await import(/* @vite-ignore */ RUTA)) as {
       pantallasVisiblesDeReservas: (contexto: never) => Promise<Record<string, boolean>>;
@@ -192,13 +225,24 @@ describe("pantallasVisiblesDeReservas (las pestañas)", () => {
   };
 
   it("cada pestaña cuelga del «ver» de su pantalla", async () => {
-    conPermisos(["tipos_de_habitacion.ver", "habitaciones.ver", "armados.ver", "camas.ver"]);
+    conPermisos([
+      "tipos_de_habitacion.ver",
+      "habitaciones.ver",
+      "armados.ver",
+      "camas.ver",
+      "tarifas.ver",
+      "estadias.dar_cortesia",
+      "estadias.pactar_precio",
+    ]);
     expect(await pantallas()).toEqual({
       ...NINGUNA_PANTALLA,
       tipos: true,
       habitaciones: true,
       armados: true,
       camas: true,
+      tarifas: true,
+      cortesias: true,
+      sinPrecio: true,
     });
     conPermisos(["habitaciones.ver"]);
     expect(await pantallas()).toEqual({ ...NINGUNA_PANTALLA, habitaciones: true });

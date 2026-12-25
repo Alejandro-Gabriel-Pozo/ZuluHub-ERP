@@ -69,7 +69,7 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
   const iraLaListaPorElMenu = async () => {
     await abrirAreaDelMenu(pagina, "Catálogo");
     await menu().locator('a[href="/catalogo/familias"]').dispatchEvent("click");
-    await pagina.waitForURL(/\/catalogo\/familias$/);
+    await pagina.waitForURL(`${mundo.url}/catalogo/familias`);
     await pagina.waitForLoadState("networkidle");
   };
 
@@ -165,7 +165,7 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
 
   it("«Agregar producto»: busca, elige el producto y vuelve a la ficha con él adentro, una sola vez", async () => {
     await pagina.getByRole("link", { name: "Agregar producto" }).click();
-    await pagina.waitForURL(new RegExp(`/catalogo/familias/${FAMILIA}/agregar$`));
+    await pagina.waitForURL(`${mundo.url}/catalogo/familias/${FAMILIA}/agregar`);
     await pagina.waitForLoadState("networkidle");
     await pagina.getByLabel("Buscar").fill("Cort");
     await pagina.getByRole("button", { name: "Buscar", exact: true }).click();
@@ -178,6 +178,25 @@ describe.skipIf(base === null)("recorrido de Familias: Desactivar y Reactivar", 
     await pagina.getByText("Cortado", { exact: true }).waitFor();
     expect(await miembrosVigentes()).toBe(1);
     expect(await auditoriasDe("PRODUCTO_AGREGADO_A_FAMILIA")).toBe(1);
+
+    // «Hay cambios sin guardar» con solo el nombre cambiado: se ve sin bajar, en el celular y en la computadora, y se va al guardar.
+    const campo = pagina.getByLabel("Nombre dentro de la familia");
+    const aviso = pagina.getByText("Hay cambios sin guardar");
+    for (const [ancho, nombre] of [
+      [390, "Chico"],
+      [1280, ""],
+    ] as const) {
+      await pagina.setViewportSize({ width: ancho, height: 500 });
+      expect(await aviso.count()).toBe(0);
+      await campo.fill(nombre);
+      await aviso.waitFor();
+      const caja = await aviso.boundingBox();
+      expect((caja?.y ?? 500) + (caja?.height ?? 0)).toBeLessThanOrEqual(500);
+      await campo.locator("xpath=ancestor::form").getByRole("button", { name: "Guardar" }).click();
+      await aviso.waitFor({ state: "hidden" });
+      await pagina.waitForLoadState("networkidle");
+    }
+    await pagina.setViewportSize({ width: 1280, height: 720 });
     expect(vigilante.tomar()).toEqual([]);
   });
 

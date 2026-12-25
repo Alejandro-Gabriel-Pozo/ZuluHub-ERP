@@ -19,7 +19,7 @@ import {
   idDerivado,
   lineaPorId,
 } from "../../ventas/publico";
-import { decidirCambiarSalida, rotuloDeEnvio, type SalidaDeLinea } from "../dominio/envio";
+import { rotuloDeEnvio } from "../dominio/envio";
 import type { Renglon } from "../persistencia/repositorio-de-envios";
 import {
   exigirAlcance,
@@ -81,7 +81,7 @@ const leerCantidad = (texto: string): Cantidad | null => {
  * (el papel «ANULACIÓN · NO PREPARAR»). Total: `anularLineaEnTx`. Parcial: se anula la línea entera y se copia lo que sigue vigente (`copiarLineaEnTx`,
  * modo `RESTO`) AL MISMO PRECIO CONGELADO, con la misma fila de comanda (sigue en su envío: no se reimprime). Una transacción: o se anula, se copia y se
  * avisa, o no pasa nada. Repetir (mismo `avisoId`, o la línea ya anulada con su aviso) devuelve lo hecho. `LINEA_NO_ENVIADA` si todavía no salió
- * (para esas, `quitarSinEnviar`). Lo parcial crea una línea, así que exige la jornada abierta; anular entero no (es la salida de «cuentas abiertas»).
+ * (para esas, `quitarSinEnviar`). Un plato compartido con otra parte en pie no genera aviso ni papel (`trabajoId` vacío). Lo parcial crea una línea, así que exige la jornada abierta; anular entero no (es la salida de «cuentas abiertas»).
  */
 export async function anularItemEnviadoEnTx(
   tx: TxDeComandas,
@@ -121,6 +121,16 @@ export async function anularItemEnviadoEnTx(
     });
   }
 
+  // Un plato compartido: mientras quede otra parte en pie, anular una no avisa a cocina (el plato se sigue haciendo).
+  const plato = (await tx.cuentas.partesCompartidas(empresaId, [linea.id])).get(linea.id);
+  const quedaOtraParte = (plato?.partes ?? []).some(
+    (p) => p.lineaId !== linea.id && p.lineaEstado === "VIGENTE" && p.cuentaEstado !== "ANULADA",
+  );
+  // Repetir la anulación de una parte que no dejó aviso: la línea ya está anulada con este motivo.
+  if (plato !== undefined && linea.motivoDeAnulacion === entrada.motivo.trim()) {
+    return ok(sinAviso(entrada.avisoId, true));
+  }
+
   if (linea.estado !== "VIGENTE") return err("LINEA_NO_VIGENTE");
   const fila = await tx.envios.filaDeComanda(empresaId, linea.id);
   if (fila === null || fila.envioId === null) return err("LINEA_NO_ENVIADA");
@@ -147,6 +157,17 @@ export async function anularItemEnviadoEnTx(
     const jornada = await exigirJornadaAbierta(tx, contexto, cuenta.sucursalId);
     if (!jornada.ok) return jornada;
     if (linea.importeFijo !== null) return err("CANTIDAD_INVALIDA");
+  }
+  // La parte de un compartido se anula entera (lo que anula es su importe; no hay un resto que copiar).
+  if (quedaOtraParte) {
+    const soloLaParte = await anularLineaEnTx(tx, contexto, persona.valor, {
+      cuentaId: cuenta.id,
+      lineaId: linea.id,
+      motivo: entrada.motivo,
+    });
+    if (!soloLaParte.ok) return soloLaParte;
+    if (soloLaParte.valor.yaEstabaAnulada) return err("LINEA_NO_VIGENTE");
+    return ok(sinAviso(entrada.avisoId, false));
   }
 
   // La foto de lo que se mandó a cocina (nombre y detalle del renglón con que SALIÓ), siguiendo la cadena de copias si la línea es el resto de otra.
@@ -226,12 +247,22 @@ export async function anularItemEnviadoEnTx(
   });
 }
 
+/** Lo que responde anular una parte de un compartido con otra en pie: sin aviso, sin papel (queda en la auditoría como la línea anulada). */
+const sinAviso = (avisoId: string, yaExistia: boolean): SalidaDeAnularItemEnviado => ({
+  avisoId,
+  quedan: "0.0000",
+  lineaDelResto: null,
+  trabajoId: "",
+  sinImpresora: false,
+  yaExistia,
+});
+
 /** El guard de un caso de esta puerta: exige lo que su declaración dice (`accionesDeCaso`), ni más ni menos. */
 const exigirLoDeclarado = (
   tx: TxDeComandas,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeComandas,
-  caso: "anularItemEnviado" | "quitarSinEnviar" | "cambiarSalida",
+  caso: "anularItemEnviado" | "quitarSinEnviar",
 ) => prepararComando(tx, contexto, dependencias.reglas, accionesDeCaso(DECLARACIONES[caso]));
 
 async function anularItem(
@@ -333,65 +364,6 @@ export function armarQuitarSinEnviar(dependencias: DependenciasDeComandas) {
   ): Promise<R<SalidaDeQuitarSinEnviar>> {
     const resultado = await dependencias.transacciones.ejecutar({ contexto }, (tx) =>
       quitar(tx, dependencias, contexto, entrada),
-    );
-    return traducir(resultado);
-  };
-}
-
-export type EntradaDeCambiarSalida = Readonly<{
-  cuentaId: string;
-  lineaId: string;
-  salida: SalidaDeLinea;
-}>;
-export type SalidaDeCambiarSalida = Readonly<{ salida: SalidaDeLinea; yaEstaba: boolean }>;
-
-/**
- * `cambiarSalida` (E7 §3.5, D114): «sale ahora / sale después» de un plato, SOLO mientras no se envió (`UPDATE … WHERE envio_id IS NULL`: si otro lo
- * envió a la vez, `LINEA_YA_ENVIADA`). Pedir la salida que ya tiene devuelve `yaEstaba`. Exige la jornada abierta, como agregar.
- */
-async function cambiar(
-  tx: TxDeComandas,
-  dependencias: DependenciasDeComandas,
-  contexto: ContextoOperativo,
-  entrada: EntradaDeCambiarSalida,
-): Promise<R<SalidaDeCambiarSalida>> {
-  const { empresaId } = contexto;
-  const persona = await exigirLoDeclarado(tx, contexto, dependencias, "cambiarSalida");
-  if (!persona.ok) return persona;
-  const ids = exigirUuid(entrada.cuentaId, entrada.lineaId);
-  if (!ids.ok) return ids;
-  if (entrada.salida !== "AHORA" && entrada.salida !== "DESPUES") return err("SALIDA_INVALIDA");
-  const cuenta = await cuentaPorId(tx, empresaId, entrada.cuentaId);
-  if (cuenta === null) return err("CUENTA_NO_ENCONTRADA");
-  const alcance = await exigirAlcance(tx, contexto, cuenta.sucursalId);
-  if (!alcance.ok) return alcance;
-  const linea = await lineaPorId(tx, empresaId, entrada.lineaId);
-  if (linea === null || linea.cuentaId !== cuenta.id) return err("LINEA_NO_ENCONTRADA");
-  const jornada = await exigirJornadaAbierta(tx, contexto, cuenta.sucursalId);
-  if (!jornada.ok) return jornada;
-  await tx.envios.asegurarFilas(empresaId, cuenta.id, [linea.id]);
-  const fila = await tx.envios.filaDeComanda(empresaId, linea.id);
-  const decision = decidirCambiarSalida({
-    vigente: linea.estado === "VIGENTE",
-    envioId: fila === null ? null : fila.envioId,
-  });
-  if (!decision.ok) return err(decision.error);
-  if (fila !== null && fila.salida === entrada.salida) {
-    return ok({ salida: entrada.salida, yaEstaba: true });
-  }
-  if (!(await tx.envios.cambiarSalida(empresaId, linea.id, entrada.salida))) {
-    return err("LINEA_YA_ENVIADA");
-  }
-  return ok({ salida: entrada.salida, yaEstaba: false });
-}
-
-export function armarCambiarSalida(dependencias: DependenciasDeComandas) {
-  return async function cambiarSalida(
-    contexto: ContextoOperativo,
-    entrada: EntradaDeCambiarSalida,
-  ): Promise<R<SalidaDeCambiarSalida>> {
-    const resultado = await dependencias.transacciones.ejecutar({ contexto }, (tx) =>
-      cambiar(tx, dependencias, contexto, entrada),
     );
     return traducir(resultado);
   };

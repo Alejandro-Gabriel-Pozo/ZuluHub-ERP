@@ -45,6 +45,8 @@ function armar(
   modulo: "comandas" | "salon",
   alcance: AlcanceDeSucursales,
   trabajos: readonly { sucursalId: string }[] = [],
+  /** El envío y la cuenta que devuelven las consultas por entidad. */
+  entidad: { id: string; sucursalId: string } | null = null,
 ) {
   const llamadas: Llamada[] = [];
   const tx = {
@@ -68,6 +70,26 @@ function armar(
     },
     mesas: repositorio("mesas", llamadas),
     figuras: repositorio("figuras", llamadas),
+    envios: {
+      envioPorId: (...args: unknown[]) => {
+        llamadas.push({ repo: "envios", metodo: "envioPorId", args });
+        return Promise.resolve(entidad);
+      },
+      renglonesDeEnvio: (...args: unknown[]) => {
+        llamadas.push({ repo: "envios", metodo: "renglonesDeEnvio", args });
+        return Promise.resolve([]);
+      },
+      enviosDeCuenta: (...args: unknown[]) => {
+        llamadas.push({ repo: "envios", metodo: "enviosDeCuenta", args });
+        return Promise.resolve([]);
+      },
+    },
+    cuentas: {
+      obtener: (...args: unknown[]) => {
+        llamadas.push({ repo: "cuentas", metodo: "obtener", args });
+        return Promise.resolve(entidad);
+      },
+    },
     impresion: {
       trabajosDeDocumento: (...args: unknown[]) => {
         llamadas.push({ repo: "impresion", metodo: "trabajosDeDocumento", args });
@@ -202,5 +224,50 @@ describe("comandas.trabajosDeImpresion: solo los trabajos de las sucursales del 
       error: "IDENTIFICADOR_INVALIDO",
     });
     expect(c.llamadas).toEqual([]);
+  });
+});
+
+describe("comandas: las consultas por entidad toman la sucursal de la entidad", () => {
+  const ENTIDAD = "00000000-0000-4000-8000-0000000000c1";
+  const deLaSucursalB = (alcance: AlcanceDeSucursales) => {
+    const c = armar("comandas", alcance, [], { id: ENTIDAD, sucursalId: B });
+    return c;
+  };
+  const CONSULTAS_POR_ENTIDAD = [
+    {
+      nombre: "fichaDeEnvio",
+      sigue: "renglonesDeEnvio",
+      correr: (c: ReturnType<typeof armar>) =>
+        c.comandas.fichaDeEnvio(CONTEXTO, { envioId: ENTIDAD }),
+    },
+    {
+      nombre: "enviosDeCuenta",
+      sigue: "enviosDeCuenta",
+      correr: (c: ReturnType<typeof armar>) =>
+        c.comandas.enviosDeCuenta(CONTEXTO, { cuentaId: ENTIDAD }),
+    },
+  ] as const;
+
+  describe.each(CONSULTAS_POR_ENTIDAD)("$nombre", (q) => {
+    it.each([
+      ["una lista que no la tiene", [A]],
+      ["una lista vacía", []],
+    ] as const)(
+      "la entidad de una sucursal fuera del alcance (%s) no se muestra",
+      async (_caso, alcance) => {
+        const c = deLaSucursalB(alcance);
+        expect(await q.correr(c)).toEqual({ ok: false, error: "SUCURSAL_FUERA_DE_ALCANCE" });
+        expect(c.llamadas.map((l) => l.metodo)).not.toContain(q.sigue);
+      },
+    );
+
+    it("dentro del alcance se muestra, y se busca con la empresa del contexto", async () => {
+      for (const alcance of [[B], "TODAS"] as const) {
+        const c = deLaSucursalB(alcance);
+        expect(await q.correr(c)).toMatchObject({ ok: true });
+        expect(c.llamadas.map((l) => l.metodo)).toContain(q.sigue);
+        expect(c.llamadas.every((l) => l.args[0] === EMPRESA)).toBe(true);
+      }
+    });
   });
 });

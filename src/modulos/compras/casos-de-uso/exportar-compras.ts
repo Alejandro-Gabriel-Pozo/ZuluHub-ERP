@@ -15,6 +15,7 @@ import {
   TAMANO_DE_TANDA_DE_LA_EXPORTACION,
 } from "../dominio/exportacion/limites";
 import { armarResumen } from "../dominio/exportacion/armar-hojas";
+import { nodoVigenteAlDia } from "../dominio/exportacion/clasificacion-vigente";
 import { repartirConMayorResto } from "../dominio/exportacion/montos";
 import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 import type { CorreccionGuardada } from "../persistencia/repositorio-de-correcciones";
@@ -42,10 +43,6 @@ export type SalidaDeExportarCompras = Readonly<{
 }>;
 
 const directorio = crearDirectorioDePartes();
-
-/** El corte de la clasificación vigente: el fin del día de negocio en Argentina (UTC-3, sin horario de verano). */
-const finDelDia = (fecha: string): number =>
-  new Date(`${fecha}T00:00:00-03:00`).getTime() + 24 * 60 * 60 * 1000;
 
 const centavos = (texto: string): bigint => {
   const v = leerImporte(texto);
@@ -264,10 +261,10 @@ export function armarExportarCompras(
                 l.presentacionId === null ? undefined : presentaciones.get(l.presentacionId);
               const correccion = ultimas.get(clave);
               const precioPorTipo = correccion?.precioPorTipo ?? l.precioPorTipo;
-              const vigenteA = finDelDia(f.fechaNegocio);
-              const nodo = (clasificacionesPorProducto.get(l.productoId) ?? [])
-                .filter((c) => c.vigenteDesde.getTime() < vigenteA)
-                .sort((a, b) => b.vigenteDesde.getTime() - a.vigenteDesde.getTime())[0]?.nodo;
+              const nodo = nodoVigenteAlDia(
+                clasificacionesPorProducto.get(l.productoId) ?? [],
+                f.fechaNegocio,
+              );
               const unidadDePrecio =
                 correccion?.precioPorTipo != null
                   ? correccion.unidadDePrecioId

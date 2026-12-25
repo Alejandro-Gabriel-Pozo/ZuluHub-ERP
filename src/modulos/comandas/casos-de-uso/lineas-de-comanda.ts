@@ -5,6 +5,7 @@ import { notaDeCocinaDesdeTexto } from "../../../primitivas/texto/nota-de-cocina
 import { lineaPorId, lineasDeCuenta } from "../../ventas/publico";
 import { puedeCobrarse, type SalidaDeLinea } from "../dominio/envio";
 import { exigirUuid } from "./comun";
+import { dejarConstanciaDeLinea } from "./constancia-de-linea";
 import type { TxDeComandas } from "./contrato";
 import type { ErrorDeComandas } from "./errores";
 
@@ -57,13 +58,22 @@ export async function registrarLineaDeComandaEnTx(
   }
   const cambiaNota = nota !== undefined && nota.valor !== previa.nota;
   if (previa.salida === entrada.salida && !cambiaNota) return ok({ yaExistia: true });
+  const cambio = { cuentaId: entrada.cuentaId, lineaId: linea.id, persona: contexto.personaId };
   if (previa.salida !== entrada.salida) {
     if (!(await tx.envios.cambiarSalida(empresaId, linea.id, entrada.salida))) {
       return err("LINEA_YA_ENVIADA");
     }
+    await dejarConstanciaDeLinea(tx, contexto, {
+      ...cambio,
+      que: "SALIDA",
+      salida: entrada.salida,
+    });
   }
-  if (cambiaNota && !(await tx.envios.cambiarNota(empresaId, linea.id, nota.valor))) {
-    return err("LINEA_YA_ENVIADA");
+  if (cambiaNota) {
+    if (!(await tx.envios.cambiarNota(empresaId, linea.id, nota.valor))) {
+      return err("LINEA_YA_ENVIADA");
+    }
+    await dejarConstanciaDeLinea(tx, contexto, { ...cambio, que: "NOTA" });
   }
   return ok({ yaExistia: false });
 }

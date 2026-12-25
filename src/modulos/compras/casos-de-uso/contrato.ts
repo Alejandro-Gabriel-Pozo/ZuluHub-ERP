@@ -175,6 +175,12 @@ export type LibroDeProveedores = Readonly<{
     contexto: ContextoOperativo,
     entrada: Readonly<{ comprobanteId: string }>,
   ): Promise<Resultado<readonly string[], CodigoDelLibroDeProveedores>>;
+  /** Si algún pago a cuenta VIGENTE se imputó contra el cargo del comprobante después de `desde` (al pagar, o aplicando un saldo a favor anterior). */
+  hayPagoImputadoDesde(
+    tx: TxDeCompras,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ comprobanteId: string; desde: Date }>,
+  ): Promise<Resultado<boolean, CodigoDelLibroDeProveedores>>;
   /** Los comprobantes contra los que el pago a cuenta imputó lo que pagó (por id ascendente): para bloquearlos antes de anularlo. */
   comprobantesImputadosPorElPagoACuenta(
     tx: TxDeCompras,

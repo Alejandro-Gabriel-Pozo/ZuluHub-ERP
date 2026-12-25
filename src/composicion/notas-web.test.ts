@@ -3,6 +3,7 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok } from "../primitivas/resultado/resultado";
 import {
   anularLaNota,
+  devolucionesQueSePuedenCubrir,
   listarLasNotasDeCredito,
   notasDeLaFactura,
   registrarLaNota,
@@ -257,6 +258,77 @@ describe("registrarLaNota", () => {
     expect(r).toMatchObject({ ok: false });
     expect(JSON.stringify(r)).not.toContain("secreto");
     expect(registrados).toHaveLength(1);
+  });
+});
+
+describe("registrarLaNota con devoluciones", () => {
+  const DEVOLUCION = "0f0f0f0f-1111-4222-8333-444444444444";
+
+  it("las devoluciones tildadas llegan al caso de uso; sin ninguna, el pedido no lleva esa clave", async () => {
+    const con = montar();
+    await registrarLaNota(con.d, contexto, "CREDITO", pedido({ devoluciones: [DEVOLUCION] }));
+    expect(con.llamadas[1]?.entrada).toMatchObject({ devoluciones: [DEVOLUCION] });
+    const sin = montar();
+    await registrarLaNota(sin.d, contexto, "CREDITO", pedido());
+    expect(sin.llamadas[1]?.entrada).not.toHaveProperty("devoluciones");
+  });
+});
+
+describe("devolucionesQueSePuedenCubrir", () => {
+  const DEVOLUCION = "0f0f0f0f-1111-4222-8333-444444444444";
+  const PENDIENTE = {
+    devolucionId: DEVOLUCION,
+    numero: 4,
+    fechaNegocio: "2026-11-20",
+    // Lo que la pantalla no necesita no sale.
+    interno: "no sale",
+  };
+  const montarPendientes = (lectura: () => unknown = () => ok(LECTURA)) => {
+    const llamadas: Llamada[] = [];
+    const registrados: string[] = [];
+    const d = {
+      consultas: () => ({
+        notasDeLaFactura: (_c: unknown, entrada: unknown) => {
+          llamadas.push({ que: "notasDeLaFactura", entrada });
+          return Promise.resolve(lectura());
+        },
+        devolucionesPendientesDeNota: (_c: unknown, entrada: unknown) => {
+          llamadas.push({ que: "devolucionesPendientesDeNota", entrada });
+          return Promise.resolve(ok([PENDIENTE]));
+        },
+      }),
+      casosDeUso: () => ({}),
+      respuesta: { registrar: (detalle: string) => registrados.push(detalle) },
+    } as unknown as DependenciasDeNotasWeb;
+    return { d, llamadas, registrados };
+  };
+
+  it("pide las del proveedor de la FACTURA y devuelve campo por campo", async () => {
+    const { d, llamadas } = montarPendientes();
+    expect(await devolucionesQueSePuedenCubrir(d, contexto, FACTURA)).toStrictEqual({
+      ok: true,
+      dato: [{ devolucionId: DEVOLUCION, numero: 4, fechaNegocio: "2026-11-20" }],
+    });
+    expect(llamadas).toStrictEqual([
+      { que: "notasDeLaFactura", entrada: { facturaId: FACTURA } },
+      { que: "devolucionesPendientesDeNota", entrada: { proveedorId: PROVEEDOR } },
+    ]);
+  });
+
+  it("una factura que no existe o es de otra empresa es el genérico y no se leen devoluciones", async () => {
+    const { d, llamadas, registrados } = montarPendientes(() => ok(null));
+    expect(await devolucionesQueSePuedenCubrir(d, contexto, FACTURA)).toMatchObject(GENERICO);
+    expect(llamadas.map((l) => l.que)).toEqual(["notasDeLaFactura"]);
+    expect(registrados.join(" ")).toContain("COMPROBANTE_NO_ENCONTRADO");
+  });
+
+  it("si la lectura de la factura se rechaza sale su código y no se leen devoluciones", async () => {
+    const { d, llamadas } = montarPendientes(() => err("SIN_PERMISO"));
+    expect(await devolucionesQueSePuedenCubrir(d, contexto, FACTURA)).toMatchObject({
+      ok: false,
+      error: { codigo: "SIN_PERMISO" },
+    });
+    expect(llamadas.map((l) => l.que)).toEqual(["notasDeLaFactura"]);
   });
 });
 

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-074",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Cargar reserva» dice «Ninguna habitación tiene un armado asignado.» en lugar de quedar en blanco.",
+  "que_cambia": "Texto reservas.cargar_reserva.sin_armado; sale cuando hay habitaciones y ninguna tiene un armado activo asignado.",
+  "donde": "Dueño 22/12/2026, hoja 3, vía Padre: «6. A. Le dice a recepción qué falta en lugar de dejar la pantalla en blanco.»"
+}

@@ -7,45 +7,33 @@ import {
   importeDesdeJson,
   sumar,
 } from "../../../../../src/primitivas/dinero/importe";
-import { formatearCantidad, formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import {
   lineasParaDividir,
   type CuentaHijaArmada,
   type LineaParaDividir,
 } from "./modelo-de-dividir";
+import {
+  armarLosPlatos,
+  type GrupoArmado,
+  type LineaDeLaFichaDeLaPantalla,
+} from "./modelo-de-platos";
 import { conNumero } from "./textos-de-dividir";
+
+export { type LineaDeLaFichaDeLaPantalla, type PlatoArmado } from "./modelo-de-platos";
 
 /**
  * El modelo de vista de la ficha de la mesa (SAL-B; maqueta `salon.html`, orden de salida `salida.html`, aprobadas el 09/11/2026): de lo que entrega el servidor (`cargarLaFichaDeLaMesa`), lo que se ve y NADA más.
  * Puro: sin React ni servidor. Los textos salen del catálogo (`salon.texto.*`, `comandas.texto.*`, `ventas.venta.*`); no se arma ningún texto nuevo, solo se eligen los aprobados.
  * Reglas (cada una con su prueba en `test/web/salon-mesa-modelo.test.ts`):
- *  - **Tres modos y solo uno ofrece acciones**: mesa libre («Tomar pedido»), mesa con UNA cuenta (agregar, quitar, orden de salida, liberar, cambiar de mesa) y mesa de solo lectura (unida o dividida: su unir y su
- *    dividir son otros PR; sin acciones). Cualquier otra forma (varias cuentas sin ser hijas, estado desconocido) también es de solo lectura: ante la duda no se ofrece nada.
+ *  - **Tres modos y solo uno ofrece acciones**: mesa libre («Tomar pedido»), mesa con UNA cuenta (agregar, quitar, orden de salida, liberar, cambiar de mesa) y mesa de solo lectura (unida o dividida). En una dividida, a cada cuenta sin cobrar se le agregan productos y se opera lo agregado (DEC-SAL-016); la división no se rehace. Cualquier otra forma (varias cuentas sin ser hijas, estado desconocido) también es de solo lectura: ante la duda no se ofrece nada.
  *  - **Los platos se agrupan por su estado de comanda**: «Para enviar», «Esperan para después» y «Enviadas», en ese orden y solo los grupos que tienen platos. Solo un plato todavía no enviado se puede quitar
  *    o cambiar de «Sale ahora» a «Sale después»; uno enviado no ofrece ni lo uno ni lo otro (para eso, anular el ítem enviado: SAL-C).
  *  - **«Liberar mesa» solo con la cuenta sin ningún plato**; con platos no se ofrece (el servidor también lo rechaza).
- *  - **El dinero llega como texto decimal con su moneda** y se muestra con `formatearImporte`; la cantidad, con `formatearCantidad`. Nunca pasa por `number`. Una moneda distinta de ARS no se muestra como pesos.
- *  - **Nada de precios calculados acá**: el importe de cada plato y el total son los que da el servidor.
+ *  - **El dinero llega como texto decimal con su moneda** y se muestra con `formatearImporte`; la cantidad, con `formatearCantidad`. Nunca pasa por `number`. Una moneda distinta de ARS no se muestra como pesos. **Nada de precios calculados acá**: el importe de cada plato y el total son los que da el servidor.
  */
 
 type Importe = Readonly<{ moneda: string; monto: string }>;
-
-export type LineaDeLaFichaDeLaPantalla = Readonly<{
-  lineaId: string;
-  posicion: number;
-  descripcion: string;
-  varianteNombre: string | null;
-  cantidad: string;
-  precioUnitario: string;
-  pasoDeCantidad: string;
-  importe: string;
-  nota: string | null;
-  compartida: boolean;
-  comanda: string;
-  numeroDeEnvio: number | null;
-  envioId: string | null;
-  deLaMesa: number | null;
-}>;
 
 type CuentaDeLaFichaDeLaPantalla = Readonly<{
   cuentaId: string;
@@ -65,6 +53,9 @@ export type FichaDeLaMesaDeLaPantalla = Readonly<{
 }>;
 
 const MONEDA = "ARS";
+
+const importeDe = (i: Importe | undefined): string | null =>
+  i === undefined || i.moneda !== MONEDA ? null : formatearImporte(i.monto);
 
 /** Los textos de la ficha de la mesa ya resueltos: viajan al navegador como datos (una función no cruza esa frontera). */
 export type TextosDeLaMesa = Readonly<{
@@ -90,6 +81,12 @@ export type TextosDeLaMesa = Readonly<{
   cerrar: string;
   enviarACocina: string;
   cobrar: string;
+  enviarAntesDeCobrar: string;
+  pedirAntesDeCobrar: string;
+  cerrarSinConsumo: string;
+  cerrarSinConsumoAviso: string;
+  cerrarSinCobrar: string;
+  parteQuedaSinCobrar: string;
   enviadoACocina: string;
   pedirQueSalga: string;
   pedirQueSalgaTodo: string;
@@ -127,6 +124,12 @@ export function textosDeLaMesa(d: DiccionarioResuelto = {}): TextosDeLaMesa {
     cerrar: texto(d, "vidriera.producto.cerrar"),
     enviarACocina: texto(d, "comandas.texto.envio_enviar_a_cocina"),
     cobrar: texto(d, "ventas.cobro.cobrar"),
+    enviarAntesDeCobrar: texto(d, "salon.texto.mesa_enviar_antes_de_cobrar"),
+    pedirAntesDeCobrar: texto(d, "salon.texto.mesa_pedir_antes_de_cobrar"),
+    cerrarSinConsumo: texto(d, "salon.texto.mesa_cerrar_sin_consumo"),
+    cerrarSinConsumoAviso: texto(d, "salon.texto.mesa_cerrar_sin_consumo_aviso"),
+    cerrarSinCobrar: texto(d, "salon.texto.mesa_cerrar_sin_cobrar"),
+    parteQuedaSinCobrar: texto(d, "salon.texto.mesa_parte_queda_sin_cobrar"),
     enviadoACocina: texto(d, "comandas.texto.envio_enviado_a_cocina"),
     pedirQueSalga: texto(d, "comandas.texto.salida_pedir_que_salga"),
     pedirQueSalgaTodo: texto(d, "comandas.texto.salida_pedir_que_salga_todo"),
@@ -143,38 +146,6 @@ export function textosDeLaMesa(d: DiccionarioResuelto = {}): TextosDeLaMesa {
     notaParaLaCocina: texto(d, "comandas.texto.nota_nota_para_la_cocina"),
   };
 }
-
-const GRUPOS = [
-  { comanda: "PARA_ENVIAR", clave: "comandas.texto.salida_para_enviar" },
-  { comanda: "ESPERA", clave: "comandas.texto.salida_esperan_para_despues" },
-  { comanda: "ENVIADA", clave: "comandas.texto.salida_enviadas" },
-] as const;
-
-type GrupoDeComanda = (typeof GRUPOS)[number]["comanda"];
-
-export type PlatoArmado = Readonly<{
-  id: string;
-  /** «2 × Milanesa · Grande». */
-  nombre: string;
-  /** «Envío 1», «De la mesa 3» o «Compartido» (textos aprobados); vacío si no aplica. */
-  nota: string;
-  importe: string | null;
-  /** Solo un plato todavía no enviado: «Sale ahora» (`AHORA`) o «Sale después» (`DESPUES`). */
-  salida: "AHORA" | "DESPUES" | null;
-  quitable: boolean;
-  /** La cantidad tal como la guarda la cuenta, como texto decimal sin ceros de más («2», «1.5»): es lo que se propone al anular. */
-  cantidad: string;
-  /** El envío en que salió; `null` si todavía no se envió. */
-  envioId: string | null;
-  /** La nota libre para la cocina del plato (SAL-G): se ve bajo el plato y, sin enviar, se edita; `null` si no tiene. */
-  notaDeCocina: string | null;
-}>;
-
-type GrupoArmado = Readonly<{
-  comanda: GrupoDeComanda;
-  titulo: string;
-  platos: readonly PlatoArmado[];
-}>;
 
 export type MesaArmada = Readonly<{
   /** «Mesa 7». */
@@ -201,45 +172,6 @@ export type MesaArmada = Readonly<{
   /** Una cuenta sin ningún plato: se muestra «La mesa no tiene pedido» y se ofrece «Liberar mesa». */
   sinPlatos: boolean;
 }>;
-
-const importeDe = (i: Importe | undefined): string | null =>
-  i === undefined || i.moneda !== MONEDA ? null : formatearImporte(i.monto);
-
-/** «Envío 1»: `comandas.texto.envio_envio_n` dice «Envío N» (la N final es el lugar del número). */
-const numeroDeEnvio = (d: DiccionarioResuelto, numero: number): string => {
-  const rotulo = texto(d, "comandas.texto.envio_envio_n");
-  return rotulo.endsWith("N")
-    ? `${rotulo.slice(0, -1)}${String(numero)}`
-    : `${rotulo} ${String(numero)}`;
-};
-
-/** «Envío 1», con los textos aprobados por defecto (para lo que arma la pantalla en el navegador, que no recibe un diccionario). */
-export const tituloDelEnvio = (numero: number): string => numeroDeEnvio({}, numero);
-
-/** «2.0000» pasa a «2» y «1.5000» a «1.5», sin pasar por `number`. */
-const sinCerosDeMas = (cantidad: string): string =>
-  cantidad.includes(".") ? cantidad.replace(/0+$/, "").replace(/\.$/, "") : cantidad;
-
-function armarElPlato(d: DiccionarioResuelto, l: LineaDeLaFichaDeLaPantalla): PlatoArmado {
-  const enviado = l.comanda === "ENVIADA";
-  const variante = l.varianteNombre === null ? "" : ` · ${l.varianteNombre}`;
-  const notas = [
-    l.numeroDeEnvio === null ? "" : numeroDeEnvio(d, l.numeroDeEnvio),
-    l.deLaMesa === null ? "" : `${texto(d, "salon.texto.unir_de_la_mesa")} ${String(l.deLaMesa)}`,
-    l.compartida ? texto(d, "salon.texto.unir_compartido") : "",
-  ].filter((n) => n !== "");
-  return {
-    id: l.lineaId,
-    nombre: `${formatearCantidad(l.cantidad)} × ${l.descripcion}${variante}`,
-    nota: notas.join(" · "),
-    importe: l.compartida ? null : formatearImporte(l.importe),
-    salida: enviado ? null : l.comanda === "ESPERA" ? "DESPUES" : "AHORA",
-    quitable: !enviado,
-    cantidad: sinCerosDeMas(l.cantidad),
-    envioId: l.envioId,
-    notaDeCocina: l.nota,
-  };
-}
 
 /** Arma la ficha de la mesa. Una mesa libre, de una sola cuenta o de solo lectura (unida, dividida o de una forma que esta pantalla no conoce). */
 export function armarLaMesa(d: DiccionarioResuelto, ficha: FichaDeLaMesaDeLaPantalla): MesaArmada {
@@ -288,7 +220,7 @@ export function armarLaMesa(d: DiccionarioResuelto, ficha: FichaDeLaMesaDeLaPant
           importe: importeDe(c.total),
           totalACobrar: c.total.moneda === MONEDA ? c.total : null,
           cobrada: c.cobrada,
-          platos: c.lineas.map((l) => armarElPlato(d, l)),
+          ...armarLosPlatos(d, c.lineas),
           cobrable:
             !c.cobrada &&
             c.total.moneda === MONEDA &&
@@ -297,11 +229,7 @@ export function armarLaMesa(d: DiccionarioResuelto, ficha: FichaDeLaMesaDeLaPant
         })),
     };
   }
-  const platos = unica.lineas.map((l) => ({ l, plato: armarElPlato(d, l) }));
-  const envios = new Map<number, string>();
-  for (const { l } of platos) {
-    if (l.numeroDeEnvio !== null && l.envioId !== null) envios.set(l.numeroDeEnvio, l.envioId);
-  }
+  const { platos, envios, ...cocina } = armarLosPlatos(d, unica.lineas);
   return {
     ...base,
     modo: "CON_CUENTA",
@@ -311,22 +239,14 @@ export function armarLaMesa(d: DiccionarioResuelto, ficha: FichaDeLaMesaDeLaPant
       unica.total.moneda === MONEDA
         ? { moneda: unica.total.moneda, monto: unica.total.monto }
         : null,
-    sinPlatos: platos.length === 0,
     paraDividir:
       platos.length > 0 &&
       unica.total.moneda === MONEDA &&
-      platos.every((p) => p.l.comanda === "ENVIADA")
+      unica.lineas.every((l) => l.comanda === "ENVIADA")
         ? lineasParaDividir(unica.lineas)
         : [],
-    hayParaEnviar: platos.some((p) => p.l.comanda === "PARA_ENVIAR"),
-    hayEnEspera: platos.some((p) => p.l.comanda === "ESPERA"),
-    envios: [...envios.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([numero, envioId]) => ({ envioId, titulo: numeroDeEnvio(d, numero) })),
-    grupos: GRUPOS.flatMap((g) => {
-      const de = platos.filter((p) => p.l.comanda === g.comanda).map((p) => p.plato);
-      return de.length === 0 ? [] : [{ comanda: g.comanda, titulo: texto(d, g.clave), platos: de }];
-    }),
+    ...cocina,
+    envios,
   };
 }
 

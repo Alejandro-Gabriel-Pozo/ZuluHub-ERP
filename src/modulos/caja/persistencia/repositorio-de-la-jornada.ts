@@ -9,12 +9,14 @@ import {
 } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ClaseDeMovimiento } from "../estados";
+import type { OrigenParaNombrar } from "../nombre-del-movimiento";
 import {
   comoMedio,
   movimientosDeLaJornada,
   type MedioYCuentaConNombre,
 } from "./base-de-la-jornada";
 import type { CajaDb } from "./esquema";
+import { origenesDeLosMovimientos } from "./origenes-de-movimientos";
 import type { MovimientoParaSumar } from "./repositorio-de-movimientos";
 
 /**
@@ -62,6 +64,12 @@ export type MovimientoManualDeLaJornada = MedioYCuentaConNombre &
     corrigeJornada: FechaCivil | null;
     registradoEn: Date;
     registradoPor: PersonaId;
+    /** De dónde salió (para nombrarlo); `null` si no se conoce. */
+    origen: OrigenParaNombrar | null;
+    /** El rubro de gasto de una salida de dinero (solo el id: el nombre es de Compras). */
+    rubroId: string | null;
+    /** Tiene una anulación espejo. */
+    anulado: boolean;
   }>;
 
 export type CobradoDeUnOrigenEnLaJornada = Readonly<{
@@ -112,6 +120,8 @@ export interface RepositorioDeLaJornada {
     fecha: FechaCivil,
     limite: number,
   ): Promise<MovimientoManualDeLaJornada[]>;
+  /** Σ (con signo: sale < 0) de los egresos NO anulados de la jornada, sobre todos, sin tope. */
+  totalDeEgresos(empresa: EmpresaId, sucursal: SucursalId, fecha: FechaCivil): Promise<Importe>;
   /** Los cobros de la jornada (cantidad e importe) agrupados por el medio vigente de cada uno; ordenados por medio. */
   cobradoPorMedioVigente(
     empresa: EmpresaId,
@@ -127,6 +137,9 @@ export interface RepositorioDeLaJornada {
     limite: number | null,
   ): Promise<CobradoDeUnOrigenEnLaJornada[]>;
 }
+
+/** El movimiento `m` tiene su anulación espejo. */
+const tieneAnulacion = sql`exists (select 1 from movimiento_caja a where a.empresa_id = m.empresa_id and a.anula_a = m.id and a.clase = 'ANULACION')`;
 
 const importeONulo = (valor: string | null): Importe | null =>
   valor === null ? null : importeDesdeTexto(ARS, valor);
@@ -277,12 +290,22 @@ export function crearRepositorioDeLaJornada(db: Kysely<CajaDb>): RepositorioDeLa
           sql<string | null>`m.corrige_jornada::text`.as("corrige_jornada"),
           "m.registrado_en as registrado_en",
           "m.registrado_por as registrado_por",
+          sql<string | null>`(
+            select d.rubro_id::text from movimiento_de_dinero d
+             where d.empresa_id = m.empresa_id and d.movimiento_id = m.id and d.sentido = 'SALIDA'
+          )`.as("rubro_id"),
+          sql<boolean>`${tieneAnulacion}`.as("anulado"),
         ])
         .where("m.clase", "in", ["INGRESO_MANUAL", "EGRESO_MANUAL", "AJUSTE", "ANULACION"])
         .orderBy("m.registrado_en")
         .orderBy("m.id")
         .limit(limite)
         .execute();
+      const origenes = await origenesDeLosMovimientos(
+        db,
+        empresa,
+        filas.map((f) => f.id),
+      );
       return filas.map((f) => ({
         ...comoMedio(f),
         id: f.id,
@@ -294,7 +317,19 @@ export function crearRepositorioDeLaJornada(db: Kysely<CajaDb>): RepositorioDeLa
         corrigeJornada: f.corrige_jornada as FechaCivil | null,
         registradoEn: f.registrado_en,
         registradoPor: personaId(f.registrado_por),
+        origen: origenes.get(f.id) ?? null,
+        rubroId: f.rubro_id,
+        anulado: f.anulado,
       }));
+    },
+
+    async totalDeEgresos(empresa, sucursal, fecha) {
+      const fila = await movimientosDeLaJornada(db, empresa, sucursal, fecha)
+        .select(sql<string>`coalesce(sum(m.importe), 0)::text`.as("total"))
+        .where("m.clase", "=", "EGRESO_MANUAL")
+        .where(sql<boolean>`not ${tieneAnulacion}`)
+        .executeTakeFirstOrThrow();
+      return importeDesdeTexto(ARS, fila.total);
     },
 
     async cobradoPorMedioVigente(empresa, sucursal, fecha) {

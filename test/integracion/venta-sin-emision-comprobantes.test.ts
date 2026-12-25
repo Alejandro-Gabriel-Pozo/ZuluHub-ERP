@@ -1561,7 +1561,7 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
             and contype <> 'n'`,
       );
       const indices = await filas<{ nombre: string }>(
-        "select indexname as nombre from pg_indexes where schemaname = 'public' and indexname in ('pve_numero_activo_uk', 'cvc_c_duplicado_uk', 'cvc_c_reemplaza_uk', 'vcvc_cobro_vigente_uk')",
+        "select indexname as nombre from pg_indexes where schemaname = 'public' and indexname in ('pve_numero_activo_uk', 'cvc_c_duplicado_uk', 'cvc_c_reemplaza_uk', 'vcvc_cobro_vigente_uk', 'ticket_de_comprobante_vigente_uk')",
       );
       const delDisparador = [
         "punto_de_venta_externo_inmutable",
@@ -1584,13 +1584,19 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "comprobante_de_venta_cargado_medio_inexistente",
         "comprobante_de_venta_cargado_medio_inactivo",
         "vcvc_comprobante_no_vigente",
+        "vcvc_comprobante_en_cuenta",
         "vcvc_otra_sucursal",
         "vcvc_cobro_anulado",
+        "vcvc_cobro_de_cuenta_corriente",
+        "vcvc_cobro_devuelto",
+        "vcvc_importe_excede_el_total",
         "vcvc_importe_excede_el_cobro",
         "vcvc_desvinculado_por",
         "vcvc_desvinculado_inmutable",
         "vcvc_inmutable",
         "cvc_c_sin_medio_ni_cobros",
+        // 0242: un ticket que no se puede incluir en la factura.
+        "ticket_de_comprobante_disponible",
       ];
       const reales = [
         ...deLasTablas.map((f) => f.nombre),
@@ -1628,8 +1634,11 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "_medio_inexistente",
         "_medio_inactivo",
         "vcvc_comprobante_no_vigente",
+        "vcvc_comprobante_en_cuenta",
         "vcvc_otra_sucursal",
         "vcvc_cobro_anulado",
+        "vcvc_cobro_de_cuenta_corriente",
+        "vcvc_cobro_devuelto",
         "vcvc_importe_excede_el_cobro",
         "vcvc_desvinculado_por",
         "vcvc_desvinculado_inmutable",

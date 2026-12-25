@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-075",
+  "fecha": "2026-12-22",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Un armado sin camas no se ofrece en «Cargar reserva».",
+  "que_cambia": "Una habitación cuyos armados no tienen camas no aparece; no se cargan estadías sin cama desde esta pantalla.",
+  "donde": "Dueño 22/12/2026, hoja 3, vía Padre: «5. B. Un armado sin camas no es una habitación para vender una estadía, así que no se ofrece.»"
+}

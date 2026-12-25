@@ -154,6 +154,16 @@ describe.skipIf(base === null)("recorrido de «Nueva compra»: de la lista a la 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("tocar los buscadores de proveedor y de producto VACÍOS abre su lista con lo que hay, sin escribir nada", async () => {
+    await pagina.goto(`${mundo.url}/compras/nueva`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).click();
+    await pagina.getByRole("option", { name: /Carnes del Sur/ }).click();
+    await pagina.getByRole("combobox", { name: "Agregar producto" }).click();
+    await pagina.getByRole("option", { name: /Bife de chorizo/ }).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("dos pestañas compran el mismo producto a la vez: las dos compras quedan y el stock suma las dos", async () => {
     const otra = await contexto.newPage();
     try {
@@ -271,6 +281,41 @@ describe.skipIf(base === null)("recorrido de «Nueva compra»: de la lista a la 
       await contar(
         "select count(*) as n from renglon_de_movimiento where deposito_id = $1 and articulo_id = $2",
         [deposito, articuloDeGaseosa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("«Nuevo producto»: quien opera no lo ve; un gerente crea el producto sin salir de la compra y un DOBLE CLIC en «Guardar» es UN producto, que queda como renglón", async () => {
+    await ir(pagina, "/compras/nueva");
+    expect(await pagina.getByRole("button", { name: "Nuevo producto" }).count()).toBe(0);
+    const c = dueno();
+    await c.query("begin");
+    try {
+      await c.query("set local session_replication_role = replica");
+      await c.query(
+        "update membresia set rol = 'GERENTE' where empresa_id = $1 and persona_id = $2",
+        [m.empresa, m.persona],
+      );
+      await c.query("commit");
+    } catch (error) {
+      await c.query("rollback");
+      throw error;
+    }
+    await ir(pagina, "/compras/nueva");
+    await pagina.getByRole("button", { name: "Nuevo producto" }).click();
+    await pagina.getByLabel("Nombre").pressSequentially("Carbón de quebracho");
+    await pagina.getByLabel("Unidad", { exact: true }).selectOption("KILOGRAMO");
+    await pagina.getByLabel("Alícuota de IVA").selectOption("21");
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.getByRole("button", { name: "Guardar" }).waitFor({ state: "detached" });
+    await pagina.getByText("Carbón de quebracho").waitFor();
+    await pagina.getByLabel("Cantidad").waitFor();
+    expect(
+      await contar(
+        "select count(*) as n from producto where empresa_id = $1 and nombre = $2 and alicuota_iva = '21'",
+        [m.empresa, "Carbón de quebracho"],
       ),
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);

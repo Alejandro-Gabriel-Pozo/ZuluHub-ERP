@@ -36,7 +36,12 @@ export type FacturaDelControl = Readonly<{
 
 export type FacturaSinCobro = FacturaDelControl;
 export type FacturaConDiferencia = FacturaDelControl &
-  Readonly<{ sumaDeCobros: string; diferencia: string }>;
+  Readonly<{
+    sumaDeCobros: string;
+    diferencia: string;
+    /** Lo que sobró de sus cobros sin facturar (0222): cobrado, no devuelto y no vinculado a ningún comprobante. */
+    restoSinFacturar: string;
+  }>;
 
 export type VinculoConCobroAnulado = Readonly<{
   vinculoId: string;
@@ -61,6 +66,8 @@ export type CobroParaVincular = Readonly<{
   medioTipo: string | null;
   medioNombre: string | null;
   importe: string;
+  /** Cuánto de este cobro se puede vincular hoy (0216): lo no devuelto de su origen que no cubren otros vínculos, hasta su importe. `null` si ya está vinculado. */
+  disponible: string | null;
   tipo: TipoDeCobro;
   /** Si el cobro ya está en un comprobante vigente: cuál (tipo, punto y número). */
   vinculadoA: Readonly<{
@@ -99,7 +106,7 @@ export interface LecturasDeControles {
     despuesDe: CursorDeComprobantes | null,
     limite: number,
   ): Promise<readonly FacturaSinCobro[]>;
-  /** Las facturas REGISTRADAS con vínculos vigentes cuyo total no es la suma de lo que cubren (la diferencia es total menos suma). */
+  /** Las facturas REGISTRADAS con vínculos vigentes cuyo total no es la suma de lo que cubren (la diferencia es total menos suma), y todo comprobante (también tique o nota) a cuyos cobros les sobra plata sin facturar. */
   diferenciasContraLaCaja(
     empresa: EmpresaId,
     alcance: Alcance,
@@ -218,22 +225,43 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
 
     async diferenciasContraLaCaja(empresa, alcance, despuesDe, limite) {
       if (alcance !== null && alcance.length === 0) return [];
-      const { rows } = await sql<FilaDeFactura & { suma: string; diferencia: string }>`
+      const { rows } = await sql<
+        FilaDeFactura & { suma: string; diferencia: string; resto: string }
+      >`
         SELECT c.id AS comprobante_id, c.sucursal_id, p.numero AS punto_numero, c.tipo, c.numero,
                c.fecha_del_comprobante::text AS fecha, c.cliente_id, c.receptor_nombre, c.total::text AS total,
-               c.a_cuenta, c.medio_de_pago_id, s.suma::text AS suma, (c.total - s.suma)::text AS diferencia
+               c.a_cuenta, c.medio_de_pago_id, s.suma::text AS suma, (c.total - s.suma)::text AS diferencia, r.resto::numeric(18,2)::text AS resto
           FROM comprobante_de_venta_cargado c
           JOIN punto_de_venta_externo p ON p.empresa_id = c.empresa_id AND p.id = c.punto_de_venta_externo_id
           JOIN (SELECT v.comprobante_id, sum(v.importe_cubierto) AS suma
                   FROM vinculo_de_cobro_de_venta_cargada v
                  WHERE v.empresa_id = ${empresa} AND v.vigente
                  GROUP BY v.comprobante_id) s ON s.comprobante_id = c.id
-         WHERE c.empresa_id = ${empresa} AND c.estado = 'REGISTRADO' AND c.clase = 'FACTURA' AND c.total <> s.suma
+         -- 0222: lo que sobró de sus cobros sin facturar. Por origen: lo que queda libre (no devuelto ni vinculado), hasta lo que sus cobros tienen sin cubrir en este comprobante.
+         CROSS JOIN LATERAL (
+           SELECT coalesce(sum(greatest(0, least(o.sin_cubrir,
+                    movimiento_de_dinero_devolvible_de_origen(${empresa}, o.origen_tipo, o.origen_id)
+                      - (SELECT coalesce(sum(w.importe_cubierto), 0)
+                           FROM vinculo_de_cobro_de_venta_cargada w
+                           JOIN cobro x ON x.empresa_id = w.empresa_id AND x.movimiento_id = w.cobro_id
+                          WHERE w.empresa_id = ${empresa} AND w.vigente AND x.origen_tipo = o.origen_tipo AND x.origen_id = o.origen_id)))), 0) AS resto
+             FROM (SELECT co.origen_tipo, co.origen_id, sum(mc.importe - v.importe_cubierto) AS sin_cubrir
+                     FROM vinculo_de_cobro_de_venta_cargada v
+                     JOIN cobro co ON co.empresa_id = v.empresa_id AND co.movimiento_id = v.cobro_id
+                     JOIN movimiento_caja mc ON mc.empresa_id = v.empresa_id AND mc.id = v.cobro_id
+                    WHERE v.empresa_id = ${empresa} AND v.comprobante_id = c.id AND v.vigente
+                    GROUP BY co.origen_tipo, co.origen_id) o) r
+         WHERE c.empresa_id = ${empresa} AND c.estado = 'REGISTRADO' AND ((c.clase = 'FACTURA' AND c.total <> s.suma) OR r.resto > 0)
            ${delAlcance(sql.ref("c.sucursal_id"), alcance)}
            ${despuesDe === null ? sql`` : sql`AND (c.fecha_del_comprobante, c.id) < (${despuesDe.fecha}::date, ${despuesDe.id}::uuid)`}
          ORDER BY c.fecha_del_comprobante DESC, c.id DESC
          LIMIT ${limite}`.execute(db);
-      return rows.map((f) => ({ ...aFactura(f), sumaDeCobros: f.suma, diferencia: f.diferencia }));
+      return rows.map((f) => ({
+        ...aFactura(f),
+        sumaDeCobros: f.suma,
+        diferencia: f.diferencia,
+        restoSinFacturar: f.resto,
+      }));
     },
 
     async vinculosConCobroAnulado(empresa, alcance, despuesDe, limite) {
@@ -284,6 +312,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
         medio_nombre: string | null;
         importe: string;
         origen_tipo: string;
+        disponible: string | null;
         comprobante_id: string | null;
         comprobante_tipo: string | null;
         punto_numero: number | null;
@@ -291,7 +320,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
       }>`
         SELECT m.id AS cobro_id, ca.sucursal_id, ca.id AS caja_id, ca.nombre AS caja, m.registrado_en,
                s.fecha_negocio::text AS fecha_de_negocio, mp.tipo AS medio_tipo, mp.nombre AS medio_nombre,
-               m.importe::text AS importe, co.origen_tipo,
+               m.importe::text AS importe, co.origen_tipo, d.disponible::text AS disponible,
                cv.id AS comprobante_id, cv.tipo AS comprobante_tipo, pv.numero AS punto_numero, cv.numero AS comprobante_numero
           FROM cobro co
           JOIN movimiento_caja m ON m.empresa_id = co.empresa_id AND m.id = co.movimiento_id
@@ -302,8 +331,12 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
                  ON v.empresa_id = co.empresa_id AND v.cobro_id = co.movimiento_id AND v.vigente
           LEFT JOIN comprobante_de_venta_cargado cv ON cv.empresa_id = v.empresa_id AND cv.id = v.comprobante_id
           LEFT JOIN punto_de_venta_externo pv ON pv.empresa_id = cv.empresa_id AND pv.id = cv.punto_de_venta_externo_id
+          -- 0216: la misma regla que aplica el disparador; solo se calcula para lo que todavía no está vinculado.
+          LEFT JOIN LATERAL (SELECT ventas_cargadas_disponible_del_cobro(co.empresa_id, co.movimiento_id) AS disponible WHERE v.id IS NULL) d ON true
          WHERE co.empresa_id = ${empresa} ${delAlcance(sql.ref("ca.sucursal_id"), alcance)}
            AND NOT EXISTS (SELECT 1 FROM movimiento_caja a WHERE a.empresa_id = m.empresa_id AND a.anula_a = m.id)
+           -- 0216: la plata ya usada en la cuenta de un cliente, devuelta o ya cubierta no se ofrece (lo ya vinculado se sigue mostrando).
+           AND (v.id IS NOT NULL OR d.disponible > 0)
            ${filtro.sucursalId === undefined ? sql`` : sql`AND ca.sucursal_id = ${filtro.sucursalId}::uuid`}
            ${filtro.desde === undefined ? sql`` : sql`AND s.fecha_negocio >= ${filtro.desde}::date`}
            ${filtro.hasta === undefined ? sql`` : sql`AND s.fecha_negocio <= ${filtro.hasta}::date`}
@@ -324,6 +357,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
         medioTipo: r.medio_tipo,
         medioNombre: r.medio_nombre,
         importe: r.importe,
+        disponible: r.disponible,
         tipo:
           r.origen_tipo === ORIGEN_DE_TICKET
             ? "TICKET"

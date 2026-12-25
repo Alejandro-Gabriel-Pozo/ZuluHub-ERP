@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-026",
+  "fecha": "2026-12-24",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Si la cuenta cambió al cerrarla sin consumo se lee «La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.» y el último plato dice además a quién pedirle el cierre.",
+  "que_cambia": "SUPUESTO del orquestador por la delegación de textos: ninguno de los dos estaba en la hoja 8. Si se corrige: cambiar esos dos textos del salón.",
+  "donde": "Orquestador, 24/12/2026. src/capacidades/vocabulario/catalogo-salon.ts, claves salon.error.cuenta_cambio y salon.error.unico_plato_de_la_cuenta."
+}

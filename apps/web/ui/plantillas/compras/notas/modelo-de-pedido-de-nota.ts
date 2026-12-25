@@ -17,7 +17,7 @@ export const ALICUOTAS_DE_LA_NOTA = ALICUOTAS_PARA_ELEGIR;
 /** Solo una nota A discrimina IVA: lleva la alícuota de cada importe. Una B o C va sin alícuota (el servidor rechaza una alícuota en una B o C y la falta en una A). La letra es la última del tipo. */
 export const discriminaIvaLaNota = (tipo: string): boolean => tipo.endsWith("_A");
 
-export type ImporteEscrito = Readonly<{ id: number; alicuota: string; neto: string }>;
+type ImporteEscrito = Readonly<{ id: number; alicuota: string; neto: string }>;
 
 export type NotaEscrita = Readonly<{
   tipo: string;
@@ -33,19 +33,23 @@ export type NotaEscrita = Readonly<{
   motivo: MotivoEscrito;
 }>;
 
-export const IMPORTE_INICIAL: ImporteEscrito = { id: 1, alicuota: "21", neto: "" };
-
-export const NOTA_VACIA: NotaEscrita = {
-  tipo: "",
-  puntoDeVenta: "",
-  numero: "",
-  fecha: "",
-  periodo: "",
-  periodoTocado: false,
-  importes: [IMPORTE_INICIAL],
-  totalSegunNota: "",
-  motivo: MOTIVO_VACIO,
-};
+/**
+ * La nota nueva: la alícuota que propone es la de la factura que corrige (el dato lo lee el servidor) y se puede cambiar. Con varias alícuotas en la factura, o ninguna, arranca «sin elegir»: no se adivina.
+ */
+export function notaVacia(alicuotasDeLaFactura: readonly string[]): NotaEscrita {
+  const [unica, ...otras] = alicuotasDeLaFactura;
+  return {
+    tipo: "",
+    puntoDeVenta: "",
+    numero: "",
+    fecha: "",
+    periodo: "",
+    periodoTocado: false,
+    importes: [{ id: 1, alicuota: otras.length === 0 ? (unica ?? "") : "", neto: "" }],
+    totalSegunNota: "",
+    motivo: MOTIVO_VACIO,
+  };
+}
 
 /** La huella de lo que entra en la cuenta de la nota (tipo, importes y total): con otro contenido el motivo de la diferencia ya no vale. */
 export const huellaDeLaNota = (nota: NotaEscrita): string =>
@@ -58,6 +62,8 @@ export const huellaDeLaNota = (nota: NotaEscrita): string =>
 /** Lo que sale a «Guardar»: la factura que corrige (viene de la ruta) y la nota tal cual se escribió, con los importes como TEXTO. `null` mientras falta algo (el botón queda apagado); las cuentas, el tope y el tipo de la clase los valida el servidor. */
 export type PedidoDeNota = Readonly<{
   facturaId: string;
+  /** Las devoluciones que cubre; solo si se tildó alguna. */
+  devoluciones?: readonly string[];
   nota: Readonly<{
     tipo: string;
     puntoDeVenta: string;
@@ -72,7 +78,11 @@ export type PedidoDeNota = Readonly<{
   }>;
 }>;
 
-export function armarElPedidoDeNota(facturaId: string, nota: NotaEscrita): PedidoDeNota | null {
+export function armarElPedidoDeNota(
+  facturaId: string,
+  nota: NotaEscrita,
+  devoluciones: readonly string[] = [],
+): PedidoDeNota | null {
   if (
     nota.tipo === "" ||
     nota.puntoDeVenta === "" ||
@@ -90,6 +100,7 @@ export function armarElPedidoDeNota(facturaId: string, nota: NotaEscrita): Pedid
   const motivo = motivoQueSale(nota.motivo, huellaDeLaNota(nota), null);
   return {
     facturaId,
+    ...(devoluciones.length === 0 ? {} : { devoluciones }),
     nota: {
       tipo: nota.tipo,
       puntoDeVenta: nota.puntoDeVenta,

@@ -2,6 +2,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import type { CasosDeUsoDeMarcasYPlanes } from "../../src/plataforma/casos-de-uso/marcas-y-planes";
+import { TOLERANCIA_DE_RELOJ_EN_MS } from "../../src/plataforma/dominio/admin";
 import { ADMIN_DE_PRUEBA } from "./admins-de-prueba";
 import { crearBaseAparte } from "./entorno";
 import {
@@ -19,6 +20,7 @@ import {
   crearEntornoDeMarcasYPlanes,
   cuenta,
   desdeAhora,
+  enLaHora,
   exito,
   falla,
   huellaDeEscrituras,
@@ -80,17 +82,23 @@ describe.skipIf(base === null)("asignaciones y ajustes: casos de uso contra Post
     tenantId: string,
     versionDePlanId: string,
     extra: Partial<Parameters<CasosDeUsoDeMarcasYPlanes["asignarPlan"]>[1]> = {},
-  ) =>
-    casos.asignarPlan(comoAdminAhora(), {
+  ) => {
+    const ahora = new Date();
+    const vigenteDesde = extra.vigenteDesde ?? ahora;
+    // Un pedido «desde ya» (o desde hace instantes) se hace EN ese instante: la anticipación compara DÍAS de Argentina, y con dos relojes distintos, apenas pasada la medianoche, la vigencia caía «ayer».
+    const atraso = ahora.getTime() - vigenteDesde.getTime();
+    const momento = atraso >= 0 && atraso <= TOLERANCIA_DE_RELOJ_EN_MS ? vigenteDesde : ahora;
+    return casos.asignarPlan(enLaHora(momento), {
       claveDeIdempotencia: clave(),
       tenantId,
       versionDePlanId,
-      vigenteDesde: desdeAhora(0),
       motivo: "cambio de plan",
       numeroEsperado: null,
       reemplazaProgramada: false,
       ...extra,
+      vigenteDesde,
     });
+  };
   const asignaciones = async (tenant: string) =>
     (
       await dueno.query<{

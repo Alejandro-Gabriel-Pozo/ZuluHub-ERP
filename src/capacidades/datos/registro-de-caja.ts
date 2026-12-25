@@ -1,3 +1,6 @@
+import { DATOS_DE_CAJA_FUERTE } from "./datos-de-la-caja-fuerte";
+import { DATOS_DEL_INGRESO_DE_DINERO, DEV_INGRESO, INGRESO } from "./datos-del-ingreso-de-dinero";
+import { DATOS_DE_DEVOLVER_SIN_NOTA } from "./datos-de-devolver-sin-nota";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -47,6 +50,7 @@ const MOSTRADOR_PROPOSITO = (para: string): Proposito => ({
 const HOJA_DE_DEVOLVER = "apps/web/ui/plantillas/tickets-del-dia/HojaDeDevolver.cliente.tsx";
 const HOJA_DE_ANULAR_DEVOLUCION =
   "apps/web/ui/plantillas/tickets-del-dia/HojaDeAnularDevolucion.cliente.tsx";
+const MEDIO_AL_ANULAR = "apps/web/ui/plantillas/cobrar/MedioDeLaDevolucion.cliente.tsx";
 const DEVOLUCION_PROPOSITO = (para: string): Proposito => ({
   para,
   fuente:
@@ -79,6 +83,9 @@ const SALIDA_PROPOSITO = (para: string): Proposito => ({
 });
 
 export const DATOS_DE_CAJA = {
+  ...DATOS_DE_CAJA_FUERTE,
+  ...DATOS_DEL_INGRESO_DE_DINERO,
+  ...DATOS_DE_DEVOLVER_SIN_NOTA,
   "nombre-de-medio-de-pago": {
     // SUPUESTO (DEC-0342): la ficha es el dominio de caja, que ya tiene el largo y el conjunto permitido del nombre del medio; no se movió a `primitivas/`
     // (cambio mayor que el de este tramo). Revertirlo es mover `nombreDeMedioValido` a una primitiva y apuntar esta ruta a ella.
@@ -226,13 +233,13 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/cobrar/opciones-de-cobro.ts",
     propositos: [
       COBRO_PROPOSITO(
-        "Medio de pago de cada fila de la hoja de cobro, de entre los medios activos que el servidor ofrece para la caja.",
+        "Medio de pago de cada fila de la hoja de cobro, de entre los medios activos que el servidor ofrece para la caja (también el de un ingreso de dinero).",
       ),
       CORRECCION_PROPOSITO(
         "Medio al que pasa un cobro (elección cerrada entre los medios activos de la empresa que ofrece el servidor) en el diálogo «Corregir medio» del cierre del día.",
       ),
       DEVOLUCION_PROPOSITO(
-        "Medio por el que se devuelve una parte de lo cobrado de un ticket, además de los del cobro: cualquier medio activo de la empresa, de la lista cerrada que ofrece el servidor, en la hoja «Devolver» (VFCP-10).",
+        "Medio por el que se devuelve una parte de lo cobrado de un ticket, además de los del cobro: cualquier medio activo de la empresa, de la lista cerrada que ofrece el servidor, en la hoja «Devolver» (VFCP-10); y el medio propuesto (el del cobro) que se puede cambiar al anular un ticket cobrado (DEC-VEN-120).",
       ),
     ],
     consumidores: [
@@ -241,6 +248,8 @@ export const DATOS_DE_CAJA = {
       COBRAR_A_CUENTA,
       MODAL_DE_CORREGIR_MEDIO,
       HOJA_DE_DEVOLVER,
+      MEDIO_AL_ANULAR,
+      ...INGRESO,
     ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
@@ -249,16 +258,23 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/cobrar/opciones-de-cobro.ts",
     propositos: [
       COBRO_PROPOSITO(
-        "Cuenta de cobro, opcional, de la fila de cobro, de entre las cuentas activas de la sucursal que el servidor ofrece para ese medio.",
+        "Cuenta de cobro, opcional, de la fila de cobro, de entre las cuentas activas de la sucursal que el servidor ofrece para ese medio (también la de un ingreso de dinero).",
       ),
       CORRECCION_PROPOSITO(
         "Cuenta de cobro de la corrección (elección cerrada entre las cuentas activas de la sucursal que admite el medio, o «Sin cuenta») en el diálogo «Corregir medio» del cierre del día.",
       ),
       DEVOLUCION_PROPOSITO(
-        "Cuenta de cobro, opcional, del medio extra por el que se devuelve en la hoja «Devolver» (VFCP-10): las cuentas activas de la sucursal de trabajo que admite ese medio, que ofrece el servidor.",
+        "Cuenta de cobro, opcional, del medio extra por el que se devuelve en la hoja «Devolver» (VFCP-10): las cuentas activas de la sucursal de trabajo que admite ese medio, que ofrece el servidor; lo mismo al cambiar el medio en «Anular» (DEC-VEN-120).",
       ),
     ],
-    consumidores: [COBRO_FILA, COBRAR_A_CUENTA, MODAL_DE_CORREGIR_MEDIO, HOJA_DE_DEVOLVER],
+    consumidores: [
+      COBRO_FILA,
+      COBRAR_A_CUENTA,
+      MODAL_DE_CORREGIR_MEDIO,
+      HOJA_DE_DEVOLVER,
+      MEDIO_AL_ANULAR,
+      ...INGRESO,
+    ],
     ponerPor: ["tickets.cobrar", "cobros.corregir_medio", "devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
@@ -271,7 +287,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   // GS-CAJA (dueño, 04/12/2026; DEC-COM-053): con la categoría de gasto la salida se imputa a un rubro de gasto (obligatorio) y a una sucursal (una sola; precargada con la de la caja). El servidor vuelve a validar
@@ -286,7 +302,7 @@ export const DATOS_DE_CAJA = {
       },
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "sucursal-de-salida-de-dinero": {
@@ -299,7 +315,7 @@ export const DATOS_DE_CAJA = {
       },
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "importe-de-salida-de-dinero": {
@@ -310,7 +326,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "motivo-de-salida-de-dinero": {
@@ -321,7 +337,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "quien-recibio-la-salida-de-dinero": {
@@ -332,7 +348,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "referencia-de-salida-de-dinero": {
@@ -343,7 +359,7 @@ export const DATOS_DE_CAJA = {
       ),
     ],
     consumidores: [SALIDA],
-    ponerPor: ["movimientos_caja.registrar_manual", "salidas_de_dinero.registrar"],
+    ponerPor: ["salidas_de_dinero.registrar"],
     requiere: REQUIERE_CAJA,
   },
   "motivo-de-anulacion-de-movimiento-de-caja": {
@@ -353,7 +369,7 @@ export const DATOS_DE_CAJA = {
         "Motivo, obligatorio, al anular un movimiento de dinero de la caja (registro espejo, el mismo día): nada se borra.",
       ),
     ],
-    consumidores: [ANULAR_SALIDA],
+    consumidores: [ANULAR_SALIDA, "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx"],
     ponerPor: ["movimientos_caja.anular", "movimientos_caja.anular_de_otros"],
     requiere: REQUIERE_CAJA,
   },
@@ -363,10 +379,10 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/dominio/importes.ts",
     propositos: [
       DEVOLUCION_PROPOSITO(
-        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket (y por cada otro medio que se agregue, VFCP-10), en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio».",
+        "Importe en pesos que se devuelve por cada medio con que se cobró un ticket (y por cada otro medio que se agregue, VFCP-10), en la hoja «Devolver» de su ficha; vacío es «no se devuelve nada por ese medio». También el importe que se devuelve de un ingreso de dinero.",
       ),
     ],
-    consumidores: [HOJA_DE_DEVOLVER],
+    consumidores: [HOJA_DE_DEVOLVER, DEV_INGRESO],
     ponerPor: ["devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },
@@ -374,10 +390,10 @@ export const DATOS_DE_CAJA = {
     ficha: "src/modulos/caja/dominio/texto.ts",
     propositos: [
       DEVOLUCION_PROPOSITO(
-        "Motivo, obligatorio, con el que se devuelve lo cobrado de un ticket o se anula esa devolución, en las hojas «Devolver» y «Anular» de su ficha; queda en el movimiento y en la auditoría.",
+        "Motivo, obligatorio, con el que se devuelve lo cobrado de un ticket o se anula esa devolución, en las hojas «Devolver» y «Anular» de su ficha y al devolver un ingreso de dinero; queda en el movimiento y en la auditoría.",
       ),
     ],
-    consumidores: [HOJA_DE_DEVOLVER, HOJA_DE_ANULAR_DEVOLUCION],
+    consumidores: [HOJA_DE_DEVOLVER, HOJA_DE_ANULAR_DEVOLUCION, DEV_INGRESO],
     ponerPor: ["devoluciones.registrar"],
     requiere: REQUIERE_CAJA,
   },

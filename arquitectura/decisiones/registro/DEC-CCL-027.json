@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-027",
+  "fecha": "2026-12-23",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En la cuenta del cliente, el movimiento de compensación se llama «Compensación»; la factura a cuenta, «Factura».",
+  "que_cambia": "Solo el nombre del movimiento, que salía como raya. Saldos e importes no cambian.",
+  "donde": "Dueño, 23/12/2026: «si» a «¿Aprobás el cambio mínimo de «Compensar» (línea «Cliente», cada renglón con «Factura» y fecha, y «Total») y la palabra nueva «Compensación» en la cuenta del cliente?», en el chat del orquestador Padre. apps/web/ui/plantillas/cuenta-corriente/modelo-de-cuenta-corriente.ts"
+}

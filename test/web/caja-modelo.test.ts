@@ -22,6 +22,7 @@ import {
   sumaDeImportes,
   textoDelEfectivo,
   tonoDeLaDiferencia,
+  totalesPorMedio,
   type MovimientoDeLaCaja,
   type UltimaSesionDeLaCaja,
 } from "../../apps/web/ui/plantillas/caja/modelo-de-la-caja";
@@ -190,6 +191,8 @@ describe("líneas de movimientos (solo lectura)", () => {
       clase: "Cobro",
       anulado: false,
       motivo: "Mesa 4",
+      rubro: null,
+      delIngreso: null,
       detalle: "Efectivo",
       importe: "-$ 2.500,00",
     });
@@ -577,5 +580,40 @@ describe("pedidos de las acciones", () => {
       "",
     );
     expect(sinLineas.conformeGeneral).toBe(false);
+  });
+});
+
+describe("totales por medio de la sesión", () => {
+  it("con solo efectivo, o sin líneas, no hay totales: el efectivo ya está arriba", () => {
+    expect(totalesPorMedio([])).toEqual([]);
+    expect(totalesPorMedio([efectivo("1500.00")])).toEqual([]);
+    expect(totalesPorMedio([efectivo("1.00"), efectivo("2.00")])).toEqual([]);
+  });
+
+  it("con otro medio, una fila por línea (también la del efectivo): clave de medio y cuenta, rótulo con la cuenta y lo esperado", () => {
+    expect(totalesPorMedio([efectivo("1500.00"), debito("250.50"), qr("10.00")])).toEqual([
+      { clave: "m-ef:", rotulo: "Efectivo", importe: "$ 1.500,00" },
+      { clave: "m-de:c-1", rotulo: "Tarjeta de débito · Posnet 1", importe: "$ 250,50" },
+      { clave: "m-qr:", rotulo: "QR · Sin cuenta", importe: "$ 10,00" },
+    ]);
+  });
+});
+
+describe("la línea de un ingreso de dinero", () => {
+  const linea = (ingreso: unknown) =>
+    lineaDeMovimiento(
+      movimiento({ clase: "COBRO", nombre: "INGRESO_DE_DINERO", ingreso } as never),
+    );
+
+  it("lleva «concepto · quién pagó» con lo que haya; el importe es el mismo con o sin esos datos", () => {
+    expect(linea({ concepto: "Venta de leña", quienPago: "Juan" }).delIngreso).toBe(
+      "Venta de leña · Juan",
+    );
+    expect(linea({ concepto: null, quienPago: "Juan" }).delIngreso).toBe("Juan");
+    expect(linea({ concepto: "Seña", quienPago: null }).delIngreso).toBe("Seña");
+    for (const nada of [null, undefined, { concepto: null, quienPago: null }]) {
+      expect(linea(nada).delIngreso).toBeNull();
+    }
+    expect(linea({ concepto: "Seña", quienPago: "Juan" }).importe).toBe(linea(null).importe);
   });
 });

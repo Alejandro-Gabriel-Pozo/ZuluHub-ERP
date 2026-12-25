@@ -17,12 +17,38 @@ const deModificar = (porDefecto: string) =>
 const de = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA_V1 }) as const;
 
+/** «Poner precio»: textos que respondió el dueño (hoja 9); (DEC-RES-099, acta A-70). `{permiso}` es el nombre del permiso en la pantalla de roles. */
+const DE_LA_HOJA_9: FuenteDeTexto = { decision: "DEC-RES-099" };
+const delDueño = (porDefecto: string) =>
+  ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_LA_HOJA_9 }) as const;
+const conPermiso = (porDefecto: string) =>
+  ({ ...delDueño(porDefecto), marcadores: ["permiso"] }) as const;
+
 export const TEXTOS_DE_LA_RESERVA = {
+  "reservas.reserva.poner_precio": delDueño("Poner precio"),
+  "reservas.reserva.precio_a_mano": delDueño("A mano"),
+  "reservas.reserva.total_parcial": delDueño("Total parcial"),
+  "reservas.reserva.falta_tarifa": {
+    ...conPermiso(
+      "No hay una tarifa que sirva para estas noches. Pedile a alguien con el permiso «{permiso}» que la cargue.",
+    ),
+    largoMaximo: 120,
+  },
+  "reservas.reserva.tambien_a_mano": delDueño("También podés escribir el precio a mano."),
+  "reservas.reserva.total_sin_precio": delDueño("Total de las noches sin precio"),
+  "reservas.reserva.cero_es_cortesia": delDueño(
+    "Para dejarlo en $ 0 usá «Dar una noche de cortesía».",
+  ),
   "reservas.reserva.titulo": { ...de("Reserva N.º {numero}"), marcadores: ["numero"] },
   "reservas.reserva.ver_reserva": de("Ver reserva"),
   "reservas.reserva.registrar_entrada": de("Registrar entrada"),
   "reservas.reserva.registrar_salida": de("Registrar salida"),
   "reservas.reserva.no_se_presento": de("No se presentó"),
+  "reservas.reserva.cancelar_habitacion": {
+    porDefecto: "Cancelar habitación",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-083" },
+  },
   "reservas.reserva.cancelada": de("Cancelada"),
   "reservas.reserva.crear_cliente": {
     porDefecto: "Crear cliente a partir de este huésped",
@@ -32,6 +58,13 @@ export const TEXTOS_DE_LA_RESERVA = {
   "reservas.reserva.reprogramar": deModificar("Reprogramar"),
   "reservas.reserva.cambiar_producto": deModificar("Cambiar producto"),
   "reservas.reserva.vincular_cliente": deModificar("Vincular cliente"),
+  "reservas.reserva.ficha_desactivada": {
+    porDefecto:
+      "Esta persona ya tiene una ficha desactivada. Pedile a quien administra los clientes que la active.",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-109" },
+    largoMaximo: 120,
+  },
   "reservas.reserva.vincular_pregunta": {
     ...deModificar("¿Vincular a {nombre}? No se puede deshacer."),
     marcadores: ["nombre"],

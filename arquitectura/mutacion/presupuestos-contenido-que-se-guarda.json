@@ -1,0 +1,7 @@
+{
+  "grupo": "presupuestos (contenido que se guarda)",
+  "archivos": "src/modulos/presupuestos/dominio/contenido.ts",
+  "minutos": 5,
+  "pruebas": "src/modulos/presupuestos/dominio/contenido.test.ts",
+  "nivel": "SERVIDOR"
+}

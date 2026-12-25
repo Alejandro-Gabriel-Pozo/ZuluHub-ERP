@@ -82,9 +82,9 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
       m.e.empresa,
     ]);
   const vigentes = async (m: MundoDePagos, o: Objetivo, quien = m.e.gerente) =>
-    leido<readonly { adjuntoId: string; nombre: string }[]>(
+    leido<{ adjuntos: readonly { adjuntoId: string; nombre: string; anulacion: unknown }[] }>(
       await c.consultas.listarAdjuntos(quien, { objetivo: o }),
-    );
+    ).adjuntos.filter((a) => a.anulacion === null);
 
   it("flujo completo: pedir, subir, confirmar; el archivo queda en su lugar definitivo, auditado, y se lista y se baja sin exponer claves", async () => {
     const m = await armarMundo(c);
@@ -112,6 +112,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
     expect(lista).toHaveLength(1);
     expect(Object.keys(lista[0] ?? {}).sort()).toEqual([
       "adjuntoId",
+      "anulacion",
       "nombre",
       "registradoEn",
       "registradoPor",
@@ -240,7 +241,7 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
     for (const x of codigos) expect(["ok", "ADJUNTO_TOPE", "ConcurrenciaAgotada"]).toContain(x);
   });
 
-  it("I3: anular dos veces el mismo adjunto (misma persona y motivo) deja un solo espejo y devuelve yaExistia; con otro motivo, ADJUNTO_YA_ANULADO; ya no se lista ni se baja", async () => {
+  it("I3: anular dos veces el mismo adjunto (misma persona y motivo) deja un solo espejo y devuelve yaExistia; con otro motivo, ADJUNTO_YA_ANULADO; el anulado se sigue listando y bajando", async () => {
     const m = await armarMundo(c);
     const o = { tipo: "COMPROBANTE", id: await factura(m) } as const;
     const id = await adjuntar(m, o);
@@ -262,9 +263,11 @@ describe.skipIf(base === null)("compras: adjuntos de facturas y pagos", () => {
     expect(await cuantos("archivo_adjunto", m, "anula_a is not null")).toBe(1);
     expect(await c.auditoria(m.e.empresa, "ADJUNTO_ANULADO")).toHaveLength(1);
     expect(await vigentes(m, o)).toHaveLength(0);
-    expect(codigoDe(await c.consultas.descargarAdjunto(m.e.gerente, { adjuntoId: id }))).toBe(
-      "ADJUNTO_NO_ENCONTRADO",
-    );
+    expect(
+      leido<{ adjuntoId: string }>(
+        await c.consultas.descargarAdjunto(m.e.gerente, { adjuntoId: id }),
+      ).adjuntoId,
+    ).toBe(id);
     // Nada se borra: el archivo sigue en el almacén y la fila original en la base.
     expect(c.almacen.contenido(`archivos/${m.e.empresa}/${id}`)).toBeDefined();
     expect(await cuantos("archivo_adjunto", m, "anula_a is null")).toBe(1);

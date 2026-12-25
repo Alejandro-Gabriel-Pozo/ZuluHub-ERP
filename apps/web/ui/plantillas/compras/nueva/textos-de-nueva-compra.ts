@@ -22,6 +22,13 @@ export type TextosDeNuevaCompra = Readonly<{
   nombre: string;
   razonSocial: string;
   agregarProducto: string;
+  /** «Nuevo producto» desde la compra (DEC-COM-210). */
+  nuevoProducto: string;
+  queEs: string;
+  unidad: string;
+  guardar: string;
+  alicuotaDeIva: string;
+  sinControlDeStock: string;
   comoSeCompra: string;
   cantidad: string;
   /** «Peso recibido»: el peso real de una presentación de peso variable (texto de la maqueta `compra.html`, aprobado el 09/11/2026). */
@@ -47,6 +54,7 @@ export type TextosDeNuevaCompra = Readonly<{
   enviando: string;
   reintentar: string;
   sinResultados: string;
+  escribiParaVerMas: string;
   /** La factura («Con factura»). */
   comprobante: string;
   tipo: string;
@@ -95,6 +103,12 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     nombre: texto({}, "catalogo.dato.nombre"),
     razonSocial: texto({}, "clientes.lista.razon_social"),
     agregarProducto: texto({}, "catalogo.seccion.agregar_producto"),
+    nuevoProducto: texto({}, "catalogo.lista.nuevo"),
+    queEs: texto({}, "catalogo.lista.que_es"),
+    unidad: texto({}, "catalogo.dato.unidad"),
+    guardar: texto({}, "catalogo.accion.guardar"),
+    alicuotaDeIva: texto({}, "catalogo.dato.alicuota_de_iva"),
+    sinControlDeStock: texto({}, "receta.edicion.sin_control_de_stock"),
     comoSeCompra: texto({}, "compras.compra.como_se_compra"),
     cantidad: texto({}, "compras.compra.cantidad"),
     pesoRecibido: texto({}, "compras.recepcion.peso_recibido"),
@@ -116,6 +130,7 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     enviando: texto({}, "conexion.enviando"),
     reintentar: texto({}, "estado.reintentar"),
     sinResultados: texto({}, "catalogo.lista.sin_resultados"),
+    escribiParaVerMas: texto({}, "compras.busqueda.escribi_para_ver_mas"),
     comprobante: texto({}, "compras.factura.comprobante"),
     tipo: texto({}, "compras.factura.tipo"),
     fechaDeLaFactura: texto({}, "compras.factura.fecha_de_la_factura"),
@@ -158,4 +173,20 @@ export function anuncioDeResultados(cantidad: number, sinResultados: string): st
   return cantidad === 1
     ? texto({}, "vidriera.buscar.un_resultado")
     : texto({}, "vidriera.buscar.resultados", { cantidad: String(cantidad) });
+}
+
+/**
+ * Lo que se dice debajo de un buscador que también se abre vacío: nada mientras no contestó (no «Sin resultados» antes de tiempo, ni si la lectura falló); «Escribí para ver más» si quedaron afuera del tope;
+ * «Sin resultados» solo con una respuesta sin nada; y la cantidad solo cuando se buscó algo (con el campo vacío sería el tope, no la cantidad).
+ */
+export function anuncioDeBusqueda(
+  lectura: Readonly<{ dato: Readonly<{ hayMas?: boolean }> | null }>,
+  consulta: string,
+  cantidad: number,
+  textos: Readonly<{ sinResultados: string; escribiParaVerMas: string }>,
+): string {
+  if (lectura.dato === null) return "";
+  if (lectura.dato.hayMas === true) return textos.escribiParaVerMas;
+  if (cantidad > 0 && consulta.trim() === "") return "";
+  return anuncioDeResultados(cantidad, textos.sinResultados);
 }

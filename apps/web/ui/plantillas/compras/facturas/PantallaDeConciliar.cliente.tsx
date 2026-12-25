@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { REGLA_DE_CANTIDAD } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Aviso } from "../../../componentes/Aviso";
+import {
+  AvisoDeCambiosSinGuardar,
+  hayCambios,
+} from "../../../patrones/AvisoDeCambiosSinGuardar.cliente";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { CampoNumero } from "../../../componentes/CampoNumero";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
@@ -59,7 +63,8 @@ export function PantallaDeConciliar({
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
 }: PropsDePantallaDeConciliar) {
-  const [reparto, setReparto] = useState(() => repartoInicial(datos));
+  const [propuesto] = useState(() => repartoInicial(datos));
+  const [reparto, setReparto] = useState(propuesto);
   const { envio, comprar, inesperado } = useEnvioDeLaCompra({
     accion: comoRegistro(conciliar, (c) => c.conciliacionId),
     diccionario: {},
@@ -85,8 +90,12 @@ export function PantallaDeConciliar({
     comprar(armarElPedidoDeConciliar(comprobanteId, datos, reparto));
   };
 
+  // La propuesta precargada es lo inicial: solo avisa si la persona la cambió. Conciliada, se apaga antes de salir a la factura.
+  const sinGuardar = !hecho && hayCambios(reparto, propuesto);
+
   return (
     <div className={estilos["cuerpo"]}>
+      <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       {lineas.map((linea) => (
         <section
           key={linea.numero}

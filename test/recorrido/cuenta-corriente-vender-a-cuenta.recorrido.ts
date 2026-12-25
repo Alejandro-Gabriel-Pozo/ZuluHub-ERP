@@ -6,6 +6,8 @@ import { cuitUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { esperarLaAccion, otraPestana } from "./apoyo/accion";
+import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 
 /**
  * CUENTA CORRIENTE ABIERTA, de punta a punta en la app REAL con un navegador real (CC-5): SIN el atajo de «módulos en desarrollo» (el módulo es `disponible` y la empresa lo activa como cualquier otra).
@@ -28,6 +30,10 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
   let agencia = "";
   let constructora = "";
 
+  /** Sigue en una pestaña nueva para releer lo guardado (`apoyo/accion.ts`). */
+  const releerEnOtraPestana = async () => {
+    ({ pagina, vigilante } = await otraPestana(contexto, vigilante, HOST_DEL_RECORRIDO));
+  };
   const ir = async (ruta: string) => {
     const respuesta = await pagina.goto(`${mundo.url}${ruta}`);
     await pagina.waitForLoadState("networkidle");
@@ -127,13 +133,14 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
       "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
       [mundo.empresa],
     );
+    const corte = await fijarElCorteDelRecorrido(c, mundo.empresa);
     try {
       await c.query("begin");
       await c.query("set local session_replication_role = replica");
       await c.query(
         `insert into sesion_caja (empresa_id, caja_id, fecha_negocio, hora_de_corte, zona_horaria, abierta_en, abierta_por, clave_idempotencia, huella)
-         values ($1, $2, (now() at time zone 'America/Argentina/Buenos_Aires')::date, '00:00', 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
-        [mundo.empresa, caja, persona, `recorrido-${"a".repeat(20)}`, "0".repeat(64)],
+         values ($1, $2, ((now() at time zone 'America/Argentina/Buenos_Aires') - $6::time::interval)::date, $6::time, 'America/Argentina/Buenos_Aires', now(), $3, $4, $5)`,
+        [mundo.empresa, caja, persona, `recorrido-${"a".repeat(20)}`, "0".repeat(64), corte],
       );
       await c.query("commit");
     } catch (error) {
@@ -170,11 +177,13 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: abrir y vender a 
     await pagina.getByLabel("Plazo", { exact: true }).fill("30");
     await pagina.getByLabel("Límite", { exact: true }).fill("100000");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    await pagina.getByRole("button", { name: "Habilitar", exact: true }).click();
+    await esperarLaAccion(pagina, () =>
+      pagina.getByRole("button", { name: "Habilitar", exact: true }).click(),
+    );
     await expect.poll(() => contar("cuenta_del_cliente", "and parte_id = $2", [agencia])).toBe(1);
-    // Habilitar redirige a la ficha del cliente: se espera ese destino antes de pedir otra página, o la navegación se aborta.
+    // Habilitar redirige a la ficha del cliente.
     await pagina.waitForURL(new RegExp(`/caja/cuenta-corriente/${agencia}$`));
-    await pagina.waitForLoadState("networkidle");
+    await releerEnOtraPestana();
     await ir("/caja/cuenta-corriente");
     await pagina.getByText("Agencia Cóndor Viajes").first().waitFor();
     await pagina.getByText("Constructora Patagonia").first().waitFor();

@@ -51,6 +51,18 @@ const FORMA_DE_EDITAR_TIPO = z.object({
   versionEsperada: entero,
   nombre: texto,
   encuadre: PALABRA,
+  // "" es «sin asignar»; sin el campo, la asignación no se toca.
+  tipoDeEmpresaId: z.union([identificador, z.literal("")]).optional(),
+});
+const FORMA_DE_CREAR_TIPO_DE_EMPRESA = z.object({ claveDeCreacion: identificador, nombre: texto });
+const FORMA_DE_EDITAR_TIPO_DE_EMPRESA = z.object({
+  tipoDeEmpresaId: identificador,
+  versionEsperada: entero,
+  nombre: texto,
+});
+const FORMA_DE_UN_TIPO_DE_EMPRESA = z.object({
+  tipoDeEmpresaId: identificador,
+  versionEsperada: entero,
 });
 const FORMA_DE_CAMBIAR_CAPACIDAD = z.object({
   claveDeCreacion: identificador,
@@ -150,6 +162,7 @@ export type PedidoDeEditarTipo = Readonly<{
   versionEsperada: number;
   nombre: string;
   encuadre: string;
+  tipoDeEmpresaId?: string | null;
 }>;
 export type PedidoDeCambiarCapacidad = Readonly<{
   claveDeCreacion: string;
@@ -206,8 +219,34 @@ export function leerElPedidoDeCrearTipo(crudo: unknown): Pedido<PedidoDeCrearTip
 export function leerElPedidoDeEditarTipo(crudo: unknown): Pedido<PedidoDeEditarTipo> {
   const forma = conForma(FORMA_DE_EDITAR_TIPO, crudo);
   if (!forma.ok) return forma;
-  const { tipoId, versionEsperada, nombre, encuadre } = forma.valor;
-  return ok({ tipoId, versionEsperada, nombre, encuadre });
+  const { tipoId, versionEsperada, nombre, encuadre, tipoDeEmpresaId } = forma.valor;
+  return ok({
+    tipoId,
+    versionEsperada,
+    nombre,
+    encuadre,
+    ...(tipoDeEmpresaId === undefined
+      ? {}
+      : { tipoDeEmpresaId: tipoDeEmpresaId === "" ? null : tipoDeEmpresaId }),
+  });
+}
+
+export function leerElPedidoDeCrearTipoDeEmpresa(
+  crudo: unknown,
+): Pedido<Readonly<{ claveDeCreacion: string; nombre: string }>> {
+  return conForma(FORMA_DE_CREAR_TIPO_DE_EMPRESA, crudo);
+}
+
+export function leerElPedidoDeEditarTipoDeEmpresa(
+  crudo: unknown,
+): Pedido<Readonly<{ tipoDeEmpresaId: string; versionEsperada: number; nombre: string }>> {
+  return conForma(FORMA_DE_EDITAR_TIPO_DE_EMPRESA, crudo);
+}
+
+export function leerElPedidoDeUnTipoDeEmpresa(
+  crudo: unknown,
+): Pedido<Readonly<{ tipoDeEmpresaId: string; versionEsperada: number }>> {
+  return conForma(FORMA_DE_UN_TIPO_DE_EMPRESA, crudo);
 }
 
 export function leerElPedidoDeCambiarCapacidad(crudo: unknown): Pedido<PedidoDeCambiarCapacidad> {

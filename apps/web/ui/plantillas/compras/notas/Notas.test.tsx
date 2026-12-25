@@ -1,8 +1,14 @@
+import { errorDeCodigo } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+  avisaAlSalir,
+} from "../../../pruebas/ayudas";
 import type { ResultadoDeAnularPago } from "../pago/resultado-de-pago";
 import { PantallaDeDetalleDeFactura } from "../facturas/PantallaDeDetalleDeFactura";
 import type { FichaDeFacturaParaLaPantalla } from "../facturas/modelo-de-facturas";
@@ -49,6 +55,7 @@ const TODO: AccionesDeLasNotas = {
   anularDebito: true,
 };
 const DATOS: NotasParaLaPantalla = {
+  alicuotasDeLaFactura: ["21"],
   facturaId: FACTURA,
   tipo: "FACTURA_A",
   puntoDeVenta: 3,
@@ -215,6 +222,7 @@ const formulario = (
     hoy="2026-10-11"
     clase="credito"
     facturaId={FACTURA}
+    alicuotasDeLaFactura={["21"]}
     textos={textos}
     todaviaSePuedeAcreditar="1010.00"
     registrar={servidor.registrar}
@@ -233,6 +241,38 @@ async function completar() {
 }
 
 describe("«Cargar una nota del proveedor»", () => {
+  it("avisa al salir con datos; recién abierta (con la alícuota puesta) no; guardada, se apaga antes de salir", async () => {
+    const avisabaAlSalir: boolean[] = [];
+    await render(formulario(servidorFalso(), { irA: () => avisabaAlSalir.push(avisaAlSalir()) }));
+    expect(avisaAlSalir()).toBe(false);
+    await completar();
+    expect(avisaAlSalir()).toBe(true);
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(avisabaAlSalir).toEqual([false]));
+  });
+
+  it.each([
+    [
+      "el rechazo del servidor",
+      errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA"),
+      "Esta acción no está permitida",
+    ],
+    [
+      "el resultado incierto",
+      { presentacion: "INESPERADO", codigo: "ERROR_INTERNO", referencia: "PD-1" },
+      "PD-1",
+    ],
+  ])("con %s sigue avisando y no navega", async (_caso, error, seVe) => {
+    const irA = vi.fn();
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false, error } as Salida));
+    await render(formulario(servidor, { irA }));
+    await completar();
+    tocar(boton("Guardar"));
+    await expect.element(page.getByText(seVe)).toBeVisible();
+    expect(avisaAlSalir()).toBe(true);
+    expect(irA).not.toHaveBeenCalled();
+  });
+
   it("«Guardar» queda apagado hasta completar la nota; la de crédito muestra lo que todavía se puede acreditar y la de débito no; sin violaciones de accesibilidad", async () => {
     const credito = await render(formulario(servidorFalso()));
     await expect.element(boton("Guardar")).toBeDisabled();
@@ -271,6 +311,26 @@ describe("«Cargar una nota del proveedor»", () => {
     expect((servidor.pedidos[0] as { nota: { importes: unknown } }).nota.importes).toEqual([
       { alicuota: null, neto: "100000.00" },
     ]);
+  });
+
+  it("el IVA arranca con la alícuota de la factura y es el que sale; con varias, «sin elegir» y «Guardar» apagado hasta elegir", async () => {
+    const servidor = servidorFalso();
+    const una = await render(formulario(servidor, { alicuotasDeLaFactura: ["10.5"] }));
+    await completar();
+    await expect.element(page.getByLabelText("IVA")).toHaveValue("10.5");
+    await userEvent.click(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({
+      nota: { importes: [{ alicuota: "10.5", neto: "100000.00" }] },
+    });
+    await una.unmount();
+    await render(formulario(servidorFalso(), { alicuotasDeLaFactura: ["10.5", "21"] }));
+    await completar();
+    await expect.element(page.getByLabelText("IVA")).toHaveValue("");
+    await expect.element(boton("Guardar")).toBeDisabled();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await userEvent.selectOptions(page.getByLabelText("IVA"), "21");
+    await expect.element(boton("Guardar")).toBeEnabled();
   });
 
   it("la clase que pide la pantalla decide los tipos que se ofrecen", async () => {
@@ -514,6 +574,7 @@ describe("«Cargar una nota del proveedor»", () => {
 
 describe("el enlace «Notas de crédito» del detalle de la factura", () => {
   const FICHA: FichaDeFacturaParaLaPantalla = {
+    productosConCostoTomado: [],
     comprobanteId: FACTURA,
     proveedor: "Distribuidora Central",
     tipo: "FACTURA_A",
@@ -533,6 +594,7 @@ describe("el enlace «Notas de crédito» del detalle de la factura", () => {
     tomarElCosto: false,
     verNotas,
     reemplazar: false,
+    anularPedido: false,
   });
   const detalle = (verNotas: boolean) => (
     <PantallaDeDetalleDeFactura
@@ -583,6 +645,11 @@ describe("Notas de crédito (lista de la empresa)", () => {
       .toHaveAttribute("href", `/compras/facturas/${FACTURA}/notas`);
     await expect.element(page.getByText("Anulada")).toBeVisible();
     await expect.element(page.getByText("Se cargó mal")).toBeVisible();
+    // La marca y el motivo van en su renglón: no se montan sobre la fecha y el importe.
+    const [, segunda, motivo] = [
+      ...(page.getByText("Se cargó mal").element().closest("a") as HTMLElement).children,
+    ].map((h) => h.getBoundingClientRect());
+    expect(motivo?.top).toBeGreaterThanOrEqual(segunda?.bottom ?? Infinity);
     await expect.element(page.getByRole("link", { name: "Página siguiente" })).toBeVisible();
     await expect.element(page.getByRole("button")).not.toBeInTheDocument();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
@@ -591,5 +658,28 @@ describe("Notas de crédito (lista de la empresa)", () => {
   it("sin filas dice «Sin notas»", async () => {
     await render(<PantallaDeListaDeNotas lista={{ notas: [], siguiente: null }} textos={textos} />);
     await expect.element(page.getByText("Sin notas")).toBeVisible();
+  });
+});
+
+describe("«Cargar nota»: las devoluciones que cubre", () => {
+  const DEVOLUCION = "1a1a1a1a-1111-4222-8333-444444444444";
+  const porCubrir = [{ devolucionId: DEVOLUCION, etiqueta: "Devolución 14 · 20/12/2026" }];
+
+  it("sin devoluciones pendientes no aparece nada", async () => {
+    await render(formulario(servidorFalso()));
+    expect(page.getByText("Devoluciones que cubre").query()).toBeNull();
+    expect(page.getByRole("checkbox").query()).toBeNull();
+  });
+
+  it("la tildada viaja en el pedido; sin tildar, no viaja el campo", async () => {
+    const registrar = vi.fn(() => new Promise<never>(() => undefined));
+    await render(formulario(servidorFalso(), { registrar, devolucionesPorCubrir: porCubrir }));
+    await completar();
+    tocar(page.getByRole("checkbox", { name: "Devolución 14 · 20/12/2026" }));
+    tocar(page.getByRole("button", { name: "Guardar", exact: true }));
+    await vi.waitFor(() => expect(registrar).toHaveBeenCalled());
+    expect((registrar.mock.calls[0] as unknown as [{ devoluciones?: string[] }])[0]).toMatchObject({
+      devoluciones: [DEVOLUCION],
+    });
   });
 });

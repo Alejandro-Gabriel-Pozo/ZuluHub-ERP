@@ -10,6 +10,7 @@ import type { MedioYCuentaConNombre } from "../persistencia/base-de-la-jornada";
 import { MAXIMO_DE_UNA_PAGINA, exigirPermisoDeConsulta } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
+import type { DatosDeUnIngreso } from "../persistencia/lecturas-de-ingresos";
 import {
   jornadaParaMirar,
   type EntradaDeJornadaDeCaja,
@@ -55,6 +56,10 @@ export type CobroDeLaJornadaVisto = Readonly<{
   registradoPor: string;
   /** Lo que selló la base al cobrar: la lista de la jornada y el control del cierre muestran «Pendiente» si no está vacío. */
   datosPendientes: readonly DatoDelCobro[];
+  /** Solo el cobro de un ingreso de dinero: por qué se cobró y quién pagó. */
+  ingreso: DatosDeUnIngreso | null;
+  /** La plata ya no está: anulado o devuelto por completo. */
+  anulado: boolean;
   /** De la primera a la última, con su motivo. */
   correcciones: readonly CorreccionDeUnCobroVista[];
   /** La jornada está en auditoría y el actor puede corregir el medio (la misma regla del caso de uso: la pantalla no decide). */
@@ -143,6 +148,10 @@ export function armarCobrosDeLaJornada({ transacciones, reglas }: DependenciasDe
           { medioDePagoId: medio, despuesDe: cursor, limite: limite + 1 },
         );
         const pagina = filas.slice(0, limite);
+        const ingresos = await tx.movimientosDeDinero.datosDeIngresos(
+          contexto.empresaId,
+          pagina.map((c) => c.origen.id),
+        );
         const ultimo = pagina.at(-1);
         return ok({
           cobros: pagina.map((c) => ({
@@ -152,14 +161,16 @@ export function armarCobrosDeLaJornada({ transacciones, reglas }: DependenciasDe
             original: c.original,
             vigente: c.vigente,
             origen: c.origen,
+            ingreso: ingresos.get(c.origen.id) ?? null,
             registradoEn: c.registradoEn.toISOString(),
             registradoPor: c.registradoPor,
             datosPendientes: c.datosPendientes,
+            anulado: c.efecto === "SIN_EFECTO",
             correcciones: c.correcciones.map((k) => ({
               ...k,
               corregidaEn: k.corregidaEn.toISOString(),
             })),
-            correccionPosible,
+            correccionPosible: correccionPosible && c.efecto === "VIGENTE",
           })),
           siguiente:
             filas.length > limite && ultimo !== undefined

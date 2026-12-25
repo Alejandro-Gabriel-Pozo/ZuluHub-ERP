@@ -58,3 +58,66 @@
   align-items: center;
   justify-content: flex-end;
 }
+
+.rotulo {
+  display: none;
+}
+
+/* En el celular cada fila es una tarjeta: nombre y precio; abajo los lugares y las acciones. En la computadora sigue la tabla (maqueta DEC-CAT-063). */
+@media (max-width: 63.9375rem) {
+  .envoltorio {
+    border: 0;
+  }
+
+  .tabla,
+  .tabla tbody {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+  }
+
+  /* El encabezado no se ve, pero el lector de pantalla lo sigue leyendo. */
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tabla tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--espacio-3);
+    padding: var(--espacio-3);
+    border: var(--borde-grosor) solid var(--color-borde);
+    border-radius: var(--radio-base);
+  }
+
+  .tabla tbody th,
+  .tabla tbody td {
+    padding: 0;
+    border: 0;
+  }
+
+  .tabla tbody .lugares,
+  .tabla tbody .celdaDeAcciones {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .lugares {
+    color: var(--color-texto-suave);
+  }
+
+  .rotulo {
+    display: inline;
+  }
+
+  .acciones {
+    justify-content: flex-start;
+    padding-top: var(--espacio-2);
+  }
+}
