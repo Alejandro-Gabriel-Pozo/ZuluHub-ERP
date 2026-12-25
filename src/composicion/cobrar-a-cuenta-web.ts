@@ -71,6 +71,9 @@ export type TicketACobrarParaLaPantalla = Readonly<{
   opciones: OpcionesDeCobroParaLaPantalla | null;
 }>;
 
+/** Los permisos que exige ABRIR la hoja (los de sus lecturas): con esta lista la pantalla nombra cuál le falta a quien no puede (DEC-PAN-138). */
+export const PERMISOS_PARA_ABRIR_LA_HOJA = ["cuenta_corriente.ver", "ventas.ver"] as const;
+
 /**
  * La hoja de «Cobrar un ticket a cuenta»: el cargo pendiente MÁS ANTIGUO del cliente (o el ticket pedido), su ticket y las cajas de la sucursal del ticket. `null` si el cliente no tiene nada para cobrar (o no es de
  * la empresa). Son LECTURAS: no escriben ni auditan. Cualquier incoherencia entre el libro y el ticket (otro cliente, otro total, ya cobrado) es el genérico: nunca se muestra algo que no se pueda cobrar.

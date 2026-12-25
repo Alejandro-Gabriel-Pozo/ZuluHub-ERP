@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import {
   leerElTicketACobrar,
+  PERMISOS_PARA_ABRIR_LA_HOJA,
   puedeCobrarTickets,
 } from "../../../../../../../../servidor/cobrar-a-cuenta";
 import { errorConElPermisoQueFalta } from "../../../../../../../../servidor/permisos-de-la-persona";
@@ -46,9 +47,11 @@ export default async function PaginaDeCobrarACuenta({ params, searchParams }: Pr
       ) : (
         // Sin permiso se nombra cuál pedir (DEC-PAN-138); cualquier otro error sale como llegó.
         <ErrorDelDetalle
-          error={await errorConElPermisoQueFalta(contexto, respuesta.error, [
-            "cuenta_corriente.ver",
-          ])}
+          error={await errorConElPermisoQueFalta(
+            contexto,
+            respuesta.error,
+            PERMISOS_PARA_ABRIR_LA_HOJA,
+          )}
         />
       );
     }
