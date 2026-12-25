@@ -5,6 +5,7 @@ import {
   ANCHO_DEL_QR_MM,
   ANCHOS_DE_COLUMNA_MM,
   FRACCIONES_DE_LA_CABECERA,
+  LOGO_EN_MM,
   LETRA_EN_PT,
 } from "./medidas-del-papel";
 
@@ -61,6 +62,13 @@ describe("el PDF repite las medidas de la hoja en pantalla", () => {
     expect(valorDe(".cabecera", "grid-template-columns")).toBe(
       `${emisor}fr ${ANCHO_DE_LA_LETRA_MM}mm ${datos}fr`,
     );
+  });
+
+  it("el logo junto al nombre mide lo mismo que en la pantalla: lado del recuadro, aire con el nombre y aire de abajo", () => {
+    expect(valorDe(".logo", "width")).toBe(`${LOGO_EN_MM.lado}mm`);
+    expect(valorDe(".logo", "height")).toBe(`${LOGO_EN_MM.lado}mm`);
+    expect(valorDe(".marca", "gap")).toBe(`${LOGO_EN_MM.separacion}mm`);
+    expect(valorDe(".marca", "margin-bottom")).toBe(`${LOGO_EN_MM.debajo}mm`);
   });
 
   it("la prueba no es trivial: un selector o una propiedad que no existe falla", () => {

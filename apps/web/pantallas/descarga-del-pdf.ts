@@ -25,10 +25,11 @@ export async function descargarElPdf(id: string): Promise<Response> {
   if (!FORMA_DE_ID.test(id)) {
     return respuestaDeErrorDeDescarga(errorDeCodigo("FISCAL_COMPROBANTE_NO_ENCONTRADO"));
   }
-  const lectura = await verElModeloDeImpresion({ comprobanteId: id });
+  // El PDF pide SOLO su formato de logo (JPEG): el WebP de la pantalla no se trae.
+  const lectura = await verElModeloDeImpresion({ comprobanteId: id }, "PDF");
   if (!lectura.ok) return respuestaDeErrorDeDescarga(lectura.error);
   const modelo = lectura.dato.modelo;
-  const pdf = await generarElPdfDeLaFactura(entradaDelPdf(modelo));
+  const pdf = await generarElPdfDeLaFactura(entradaDelPdf(modelo, lectura.dato.logo));
   if (!pdf.ok) return respuestaDeErrorDeDescarga(pdf.error);
   return new Response(pdf.dato, {
     status: 200,
