@@ -75,12 +75,24 @@ function cabecera(p: Pincel, h: HojaConLogoListo, x: number, y: number, ancho: n
   // Con logo (DEC-FIS-054) los nombres van a su derecha y el resto del emisor, debajo de los dos, como en la hoja en pantalla (`.marca`). Sin logo el trazado es el de siempre, byte por byte.
   const reservado = h.logoListo === null ? 0 : mm(LOGO_EN_MM.lado + LOGO_EN_MM.separacion);
   const yDeLaMarca = yIzquierda;
-  for (const nombre of [h.nombreDeFantasia, h.nombreDeLaSucursal]) {
-    if (nombre === null) continue;
-    yIzquierda += p.texto(nombre, x + RELLENO + reservado, yIzquierda, interior - reservado, {
-      tam: LETRA_EN_PT.nombre,
-      negrita: true,
-    });
+  const nombres = [h.nombreDeFantasia, h.nombreDeLaSucursal].filter((n) => n !== null);
+  const estiloDelNombre = { tam: LETRA_EN_PT.nombre, negrita: true };
+  if (h.logoListo !== null) {
+    // Centrados con el logo, como en la hoja en pantalla (`.marca`); si son más altos que el logo, arrancan arriba.
+    const altoDeLosNombres = nombres.reduce(
+      (suma, n) => suma + p.alto(n, interior - reservado, estiloDelNombre),
+      0,
+    );
+    yIzquierda += Math.max(0, (mm(LOGO_EN_MM.lado) - altoDeLosNombres) / 2);
+  }
+  for (const nombre of nombres) {
+    yIzquierda += p.texto(
+      nombre,
+      x + RELLENO + reservado,
+      yIzquierda,
+      interior - reservado,
+      estiloDelNombre,
+    );
   }
   if (h.logoListo !== null) {
     p.imagen(h.logoListo, x + RELLENO, yDeLaMarca, mm(LOGO_EN_MM.lado));

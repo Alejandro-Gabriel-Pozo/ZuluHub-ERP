@@ -102,6 +102,21 @@ describe("el PDF con logo", () => {
     expect(pagina.alto - (logo.y + logo.alto)).toBeLessThan(40 * MM);
   });
 
+  it("un nombre corto queda centrado a la altura del logo, como en la hoja en pantalla", async () => {
+    const pdf = await generar(modeloDe(), LOGO);
+    const [pagina] = await leerElPdf(pdf);
+    const [[logo] = []] = await imagenesDelPdf(pdf);
+    const nombre = pagina?.trozos.find((t) => t.texto.includes("Sucursal Centro"));
+    expect(nombre).toBeDefined();
+    expect(logo).toBeDefined();
+    if (nombre === undefined || logo === undefined) return;
+    // La imagen apaisada (120 por 80) está centrada en el recuadro: su centro es el del recuadro. El texto se mide desde su línea base.
+    const centroDelLogo = logo.y + logo.alto / 2;
+    const centroDelNombre = nombre.y + nombre.alto / 3;
+    // Sin centrar quedaría a unos 15 puntos; el margen cubre la interlínea.
+    expect(Math.abs(centroDelNombre - centroDelLogo)).toBeLessThan(4);
+  });
+
   it("repetir el pedido da el mismo PDF byte a byte", async () => {
     const m = modeloDe(3);
     expect(Buffer.from(await generar(m, LOGO)).equals(Buffer.from(await generar(m, LOGO)))).toBe(
