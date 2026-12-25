@@ -8,6 +8,7 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { insertarIdempotente } from "../../catalogo/publico";
 import { cuentaId, esUuid, lineaId, type CuentaId, type LineaId } from "../dominio/identificadores";
 import type { VentasDb } from "./esquema";
+import { partesCompartidasDe, type PlatoCompartido } from "./lectura-de-compartidas";
 import type {
   AltaDeLinea,
   ClasificacionDeLinea,
@@ -49,8 +50,11 @@ export interface RepositorioDeLineas {
   insertarCopia(empresa: EmpresaId, copia: CopiaDeLinea): Promise<boolean>;
   /** De qué línea es copia esta (si lo es). */
   copiaDe(empresa: EmpresaId, lineaNuevaId: LineaId): Promise<CopiaDeLinea | null>;
-  /** Cuáles de estas líneas son una copia COMPARTIDA de otra (`linea_copiada`, 0038): un ítem compartido se cocinó una vez, así que solo una hija lo descuenta. */
-  copiasCompartidas(empresa: EmpresaId, ids: readonly LineaId[]): Promise<ReadonlySet<LineaId>>;
+  /** Para las líneas que son parte de un plato compartido, ese plato con todas sus partes (ver `lectura-de-compartidas`). */
+  partesCompartidas(
+    empresa: EmpresaId,
+    ids: readonly LineaId[],
+  ): Promise<ReadonlyMap<LineaId, PlatoCompartido>>;
   /** Las líneas de la cuenta (vigentes y anuladas), por posición, con la foto de sus opciones. */
   lineasDeCuenta(empresa: EmpresaId, id: CuentaId): Promise<Linea[]>;
   /** `VIGENTE → ANULADA` con su motivo; `false` si ya estaba anulada (0 filas). */
@@ -289,18 +293,7 @@ export function crearRepositorioDeLineas(db: Kysely<VentasDb>): RepositorioDeLin
           };
     },
 
-    async copiasCompartidas(empresa, ids) {
-      const validos = ids.filter((id) => esUuid(id));
-      if (validos.length === 0) return new Set();
-      const filas = await db
-        .selectFrom("linea_copiada")
-        .select("linea_nueva_id")
-        .where("empresa_id", "=", empresa)
-        .where("modo", "=", "COMPARTIDA")
-        .where("linea_nueva_id", "in", validos)
-        .execute();
-      return new Set(filas.map((f) => lineaId(f.linea_nueva_id)));
-    },
+    partesCompartidas: (empresa, ids) => partesCompartidasDe(db, empresa, ids),
 
     async obtenerLinea(empresa, id) {
       if (!esUuid(id)) return null;
