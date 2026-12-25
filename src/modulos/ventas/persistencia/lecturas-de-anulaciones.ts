@@ -52,7 +52,7 @@ export interface LecturasDeAnulaciones {
 
 type Fila = Record<string, unknown>;
 const texto = (v: unknown): string => String(v);
-const opcional = (v: unknown): string | null => (v === null || v === undefined ? null : String(v));
+const opcional = (v: unknown): string | null => (v === null || v === undefined ? null : texto(v));
 
 export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnulaciones {
   return {
