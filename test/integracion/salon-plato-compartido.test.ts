@@ -296,4 +296,35 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
     valorDe(await cobrar(w, w.dos, "150.00"));
     expect(await existencia(w)).toBe("8.0000");
   });
+
+  it("LÍMITE CONOCIDO: si se anula el ticket que descontó después de que la otra cuenta ya cobró sin descontar, el plato vuelve al stock y no se descuenta de nuevo", async () => {
+    const w = await dividida();
+    valorDe(await cobrar(w, w.uno, "150.00"));
+    valorDe(await cobrar(w, w.dos, "150.00"));
+    expect(await existencia(w)).toBe("7.0000");
+    const t = (
+      await m.filas<{ id: string; ejemplar: string }>(
+        "select t.id, e.id as ejemplar from ticket t join ticket_ejemplar e on e.ticket_id = t.id and e.numero_de_ejemplar = t.ejemplar_vigente where t.cuenta_id = $1",
+        [w.uno],
+      )
+    )[0];
+    valorDe(
+      await m.casos.anularTicket(w.e.gerente, {
+        claveIdempotencia: nuevaClave(),
+        ticketId: t?.id as string,
+        ejemplarBaseId: t?.ejemplar as string,
+        ejemplarNuevoId: nuevoId(),
+        motivo: "se cargó mal",
+        sucursalDeTrabajo: w.e.sucursal,
+        cajaId: w.caja.cajaId,
+      }),
+    );
+    // Vuelven las dos de la cuenta anulada; la cuenta 2 cobró su mitad del compartido y ese plato quedó sin descontar (con el plato descontado sería 8).
+    expect(await existencia(w)).toBe("9.0000");
+    const cuenta = await m.filas<{ estado: string }>(
+      "select estado from cuenta_consumo where id = $1",
+      [w.uno],
+    );
+    expect(cuenta[0]?.estado).toBe("CERRADA");
+  });
 });
