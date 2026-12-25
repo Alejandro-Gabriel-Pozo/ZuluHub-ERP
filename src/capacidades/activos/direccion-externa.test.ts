@@ -4,6 +4,7 @@ import {
   armarDestino,
   armarDestinoDeIcono,
   armarDestinoDeLogo,
+  armarDestinoDeLogoParaPdf,
   leerDireccionPegada,
   type DestinoValidado,
   type ErrorDeDireccion,
@@ -1221,6 +1222,59 @@ describe("armarDestinoDeLogo", () => {
         ok: false,
         error: "PARTES_INVALIDAS",
       });
+    }
+  });
+});
+
+describe("armarDestinoDeLogoParaPdf (DEC-FIS-054)", () => {
+  const declaradas = ["otra", "mi-cafe"];
+
+  it("arma el destino del logo del PDF (golden): c_limit de 240, fondo blanco, JPEG y calidad fija, variante LOGO_PDF", () => {
+    expect(armarDestinoDeLogoParaPdf(PARTES, declaradas)).toEqual({
+      ok: true,
+      valor: {
+        proveedor: "CLOUDINARY",
+        host: "res.cloudinary.com",
+        ruta: "/mi-cafe/image/upload/c_limit,w_240,h_240,b_white,f_jpg,q_80/v1712345678/carta/flan.jpg",
+        url: "https://res.cloudinary.com/mi-cafe/image/upload/c_limit,w_240,h_240,b_white,f_jpg,q_80/v1712345678/carta/flan.jpg",
+        variante: "LOGO_PDF",
+      },
+    });
+  });
+
+  it("descarta las transformaciones de lo pegado y sale siempre por https", () => {
+    const r = leerDireccionPegada(
+      "HTTP://res.cloudinary.com/mi-cafe/image/upload/e_blur:900,w_9000/v1712345678/carta/flan.JPG",
+    );
+    if (!r.ok) throw new Error("debía leerse");
+    const d = armarDestinoDeLogoParaPdf(r.valor.partes, declaradas);
+    expect(d.ok && d.valor.url).toBe(
+      "https://res.cloudinary.com/mi-cafe/image/upload/c_limit,w_240,h_240,b_white,f_jpg,q_80/v1712345678/carta/flan.jpg",
+    );
+  });
+
+  it("una cuenta no declarada no arma destino", () => {
+    for (const lista of [["otra"], [], ["mi-caf"], ["mi-cafe2"]]) {
+      expect(armarDestinoDeLogoParaPdf(PARTES, lista)).toEqual({
+        ok: false,
+        error: "CUENTA_NO_DECLARADA",
+      });
+    }
+  });
+
+  it("vuelve a validar las partes, y esa validación va antes que la de las cuentas", () => {
+    for (const mala of [
+      { cuenta: "Mi-Cafe" },
+      { idPublico: "../x" },
+      { version: "0" },
+      { extension: "gif" },
+      { proveedor: "IMAGEKIT" },
+    ]) {
+      const partes = { ...PARTES, ...mala } as PartesDeDireccion;
+      expect(
+        armarDestinoDeLogoParaPdf(partes, [PARTES.cuenta, partes.cuenta]),
+        JSON.stringify(mala),
+      ).toEqual({ ok: false, error: "PARTES_INVALIDAS" });
     }
   });
 });

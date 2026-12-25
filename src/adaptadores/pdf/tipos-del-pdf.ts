@@ -1,3 +1,4 @@
+import type { ImagenDelPdf } from "pdfkit";
 import type { FilaDelPdf } from "./pincel-del-pdf";
 
 /**
@@ -26,6 +27,11 @@ export type TotalDelPdf = Readonly<{ rotulo: string; valor: string; fuerte: bool
 export type HojaParaElPdf = Readonly<{
   leyendas: readonly string[];
   leyendasLegales: readonly string[];
+  /**
+   * El logo como `data:image/jpeg;base64,…` (DEC-FIS-054), o ausente / `null` si no hay: la hoja sale sin logo y sin hueco. El adaptador NO confía en quien lo arma: lo vuelve a leer con la lista de permitidos de
+   * `jpegParaPdf` y, si algo no cierra o no se puede embeber, el PDF sale completo sin logo.
+   */
+  logo?: string | null;
   nombreDeFantasia: string | null;
   /** El nombre de la sucursal congelado al emitir (D-114), tal cual y sin rótulo, entre el nombre de fantasía y la razón social; `null` si no se imprime. */
   nombreDeLaSucursal: string | null;
@@ -46,6 +52,9 @@ export type HojaParaElPdf = Readonly<{
   transparencia: Readonly<{ titulo: string; filas: readonly FilaDelPdf[] }> | null;
   cae: FilaDelPdf;
 }>;
+
+/** La hoja ya con el logo leído, limpio y escrito en el documento (`null` si no hay o no sirve): lo que dibujan los bloques. */
+export type HojaConLogoListo = HojaParaElPdf & Readonly<{ logoListo: ImagenDelPdf | null }>;
 
 /** Las alturas MEDIDAS de las piezas de la hoja, en píxeles de CSS (96 por pulgada): lo que el paginador de la hoja espera. */
 export type MedidasDeLaHoja = Readonly<{

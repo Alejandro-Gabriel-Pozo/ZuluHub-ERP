@@ -54,7 +54,11 @@ declare module "pdfkit" {
       imagen: ImagenDelPdf,
       x: number,
       y: number,
-      opciones: Readonly<{ fit: readonly [number, number]; align?: "center" | "right" }>,
+      opciones: Readonly<{
+        fit: readonly [number, number];
+        align?: "center" | "right";
+        valign?: "center";
+      }>,
     ): this;
     moveTo(x: number, y: number): this;
     lineTo(x: number, y: number): this;

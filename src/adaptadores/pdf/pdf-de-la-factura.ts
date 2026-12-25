@@ -2,6 +2,8 @@ import PDFDocument from "pdfkit";
 import { qrDeFacturaComoMatriz } from "../qr/qr-de-factura";
 import { encabezado, pie, type DatosDelPie, type QrParaElPdf } from "./bloques-del-pdf";
 import { exigirTextoSoportado } from "./caracteres-del-pdf";
+import { escribirImagen } from "./imagenes-del-pdf";
+import { LogoNoSePudoEmbeber, logoListoParaElPdf, type MotivoDeFallaDelLogo } from "./logo-del-pdf";
 import { ANCHO_DEL_QR_MM } from "./medidas-del-papel";
 import { crearPincel, mm, PX_POR_PT, type Pincel } from "./pincel-del-pdf";
 import {
@@ -10,7 +12,12 @@ import {
   filaDeTransporte,
   renglonDeLaTabla,
 } from "./tabla-del-pdf";
-import type { HojaParaElPdf, MedidasDeLaHoja, ReglasDeLaHoja } from "./tipos-del-pdf";
+import type {
+  HojaConLogoListo,
+  HojaParaElPdf,
+  MedidasDeLaHoja,
+  ReglasDeLaHoja,
+} from "./tipos-del-pdf";
 
 export type {
   ColumnaDelPdf,
@@ -22,6 +29,7 @@ export type {
   TotalDelPdf,
 } from "./tipos-del-pdf";
 export { CaracterNoSoportadoEnElPdf } from "./caracteres-del-pdf";
+export type { MotivoDeFallaDelLogo } from "./logo-del-pdf";
 
 /**
  * El PDF de un comprobante A4 (decisión del dueño, 2026-11-05: una librería de PDF en el servidor, con su propio diseño y sin capturar la
@@ -48,6 +56,11 @@ export type EntradaDelPdf = Readonly<{
   qrUrl: string;
   reglas: ReglasDeLaHoja;
   creadoEn: Date;
+  /**
+   * Se llama (una vez) cuando el logo NO se dibuja aunque venía: forma o JPEG que no cierran, o pdfkit que no pudo embeberlo. El PDF sale igual, completo y sin logo; esto es para que quien lo pide deje
+   * constancia en el registro (con el motivo, sin datos del cliente). No se llama si la hoja no trae logo.
+   */
+  alFallarElLogo?: (motivo: MotivoDeFallaDelLogo) => void;
 }>;
 
 /** El QR de la pantalla mide 28 mm de lado con su zona silenciosa (4 módulos por lado) incluida. */
@@ -91,7 +104,7 @@ const piePara = (
 
 function medir(
   doc: PDFDocument,
-  hoja: HojaParaElPdf,
+  hoja: HojaConLogoListo,
   reglas: ReglasDeLaHoja,
   qr: QrParaElPdf,
   anchos: readonly number[],
@@ -110,7 +123,7 @@ function medir(
 
 function dibujarHoja(
   p: Pincel,
-  hoja: HojaParaElPdf,
+  hoja: HojaConLogoListo,
   reglas: ReglasDeLaHoja,
   qr: QrParaElPdf,
   anchos: readonly number[],
@@ -155,11 +168,39 @@ function juntar(trozos: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+/**
+ * El PDF de la entrada. El logo es opcional y NUNCA frena el comprobante: se lee con la lista de permitidos (`logoListoParaElPdf`) y, si no sirve o pdfkit no puede embeberlo, se rehace el documento
+ * ENTERO sin logo (nunca una hoja a medias), avisando por `alFallarElLogo`. Sin logo el PDF es el mismo, byte por byte, que antes de existir el logo.
+ */
 export async function generarPdfDeLaFactura(
   entrada: EntradaDelPdf,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const { hoja, reglas } = entrada;
-  const titulo = `${hoja.rotulo} ${hoja.letra} ${hoja.numero}`;
+  const aviso = (motivo: MotivoDeFallaDelLogo): void => {
+    try {
+      entrada.alFallarElLogo?.(motivo);
+    } catch {
+      // Un registro que falla no puede tapar el PDF.
+    }
+  };
+  const leido = logoListoParaElPdf(entrada.hoja.logo);
+  if (!leido.ok) aviso(leido.error);
+  const logo = leido.ok ? leido.valor : null;
+  if (logo === null) return armarElPdf(entrada, null);
+  try {
+    return await armarElPdf(entrada, logo);
+  } catch (error) {
+    if (!(error instanceof LogoNoSePudoEmbeber)) throw error;
+    aviso("EMBEBIDO");
+    return armarElPdf(entrada, null);
+  }
+}
+
+async function armarElPdf(
+  entrada: EntradaDelPdf,
+  logo: Uint8Array | null,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const { reglas } = entrada;
+  const titulo = `${entrada.hoja.rotulo} ${entrada.hoja.letra} ${entrada.hoja.numero}`;
   exigirTextoSoportado(titulo);
   const ancho = mm(reglas.papel.anchoMm);
   const alto = mm(reglas.papel.altoMm);
@@ -177,6 +218,14 @@ export async function generarPdfDeLaFactura(
     doc.on("error", rechazar);
   });
 
+  // El logo se escribe UNA vez, con la misma pieza que las demás imágenes de un PDF, y cada hoja solo lo dibuja. `Buffer`: pdfkit toma cualquier otro arreglo de bytes como la ruta de un archivo.
+  const logoListo =
+    logo === null
+      ? null
+      : await escribirImagen(doc, Buffer.from(logo)).catch(() => {
+          throw new LogoNoSePudoEmbeber();
+        });
+  const hoja: HojaConLogoListo = { ...entrada.hoja, logoListo };
   doc.addPage();
   const util = ancho - 2 * margen;
   const anchos = anchosDeLasColumnas(hoja.columnas, util);
