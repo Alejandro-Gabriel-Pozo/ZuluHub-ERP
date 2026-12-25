@@ -60,10 +60,19 @@ function Tabla({ nombre, datos }: { nombre: string; datos: TablaArmada }) {
 }
 
 /** Los totales de un bloque, uno por tipo de anulación, cada uno rotulado. */
-function Totales({ titulo, porTipo }: { titulo: string; porTipo: readonly TotalesDeUnTipo[] }) {
+function Totales({
+  titulo,
+  nota,
+  porTipo,
+}: {
+  titulo: string;
+  nota?: string;
+  porTipo: readonly TotalesDeUnTipo[];
+}) {
   return (
     <section>
       <h2>{titulo}</h2>
+      {nota === undefined ? null : <p>{nota}</p>}
       {porTipo.map(({ rotulo, tabla }) => (
         <div key={rotulo}>
           <h3>{rotulo}</h3>
@@ -110,7 +119,7 @@ export function PantallaDeAnulaciones({
         <p>{textos.vacio}</p>
       ) : (
         <>
-          <Totales titulo={textos.porPersona} porTipo={armado.porPersona} />
+          <Totales titulo={textos.porPersona} nota={textos.nota} porTipo={armado.porPersona} />
           <Totales titulo={textos.porProducto} porTipo={armado.porProducto} />
           <section>
             <h2>{textos.detalle}</h2>

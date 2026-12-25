@@ -10,6 +10,7 @@ import { textosDeAnulaciones } from "./textos-de-anulaciones";
  * «Anulaciones» en un navegador real: los filtros dentro de un formulario GET que anda sin JavaScript, sin opción «todas»; los tres bloques con sus columnas; los totales separados por «Producto», «Cuenta» y «Ticket»; el estado solo en filas de producto; el período sin
  * anulaciones. Solo lectura. Sin violaciones de accesibilidad (axe).
  */
+const NOTA = "Muestra quién registró la anulación. No indica por sí solo un error.";
 const VACIO = "No hay anulaciones en este período.";
 const pesos = (monto: string) => ({ moneda: "ARS", monto });
 const BASE = { persona: "ana@ejemplo.com", cuando: "2026-12-25T01:30:00.000Z" };
@@ -92,6 +93,7 @@ describe("PantallaDeAnulaciones", () => {
     for (const titulo of ["Por persona", "Por producto", "Detalle"]) {
       await expect.element(page.getByRole("heading", { name: titulo })).toBeVisible();
     }
+    await expect.element(page.getByText(NOTA)).toBeVisible();
     // Un total por tipo, rotulado; ninguno suma los tres (serían $ 14.100,00).
     const filasDe = (nombre: string) =>
       [...document.querySelectorAll(`[aria-label="${nombre}"] tbody tr`)].map((tr) =>

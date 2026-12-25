@@ -11,6 +11,7 @@ export type TextosDeAnulaciones = Readonly<{
   porPersona: string;
   porProducto: string;
   detalle: string;
+  nota: string;
   vacio: string;
   fechaYHora: string;
   persona: string;
@@ -40,6 +41,7 @@ export function textosDeAnulaciones(): TextosDeAnulaciones {
     porPersona: texto({}, "ventas.anulaciones.por_persona"),
     porProducto: texto({}, "ventas.anulaciones.por_producto"),
     detalle: texto({}, "stock.accion.detalle"),
+    nota: texto({}, "ventas.anulaciones.nota"),
     vacio: texto({}, "ventas.anulaciones.vacio"),
     fechaYHora: texto({}, "ventas.anulaciones.fecha_y_hora"),
     persona: texto({}, "clientes.lista.persona"),

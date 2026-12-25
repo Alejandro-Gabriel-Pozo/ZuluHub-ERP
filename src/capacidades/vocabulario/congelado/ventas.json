@@ -681,6 +681,20 @@
       "decision": "DEC-IDE-015"
     }
   },
+  "ventas.anulaciones.nota": {
+    "porDefecto": "Muestra quién registró la anulación. No indica por sí solo un error.",
+    "largoMaximo": 100,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
   "ventas.anulaciones.fecha_y_hora": {
     "porDefecto": "Fecha y hora",
     "usos": [
