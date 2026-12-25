@@ -282,3 +282,40 @@ describe("Boton presionado con el puntero encima", () => {
     },
   );
 });
+
+describe("Boton presionado y apagado", () => {
+  const aHex = (color: string) =>
+    `#${[...color.matchAll(/\d+/g)]
+      .slice(0, 3)
+      .map((n) => Number(n[0]).toString(16).padStart(2, "0"))
+      .join("")}`;
+
+  it.each(["primaria", "secundaria", "peligro"] as const)(
+    "la variante %s se lee (4,5 o más) y no se confunde con el elegido activo ni con el apagado sin elegir",
+    async (variante) => {
+      await render(
+        <>
+          <Boton variante={variante} presionado deshabilitado>
+            Elegido y apagado
+          </Boton>
+          <Boton variante={variante} presionado>
+            Elegido
+          </Boton>
+          <Boton variante={variante} presionado={false} deshabilitado>
+            Apagado
+          </Boton>
+        </>,
+      );
+      const estilo = (name: string) =>
+        getComputedStyle(page.getByRole("button", { name, exact: true }).element());
+      await vi.waitFor(() => {
+        const e = estilo("Elegido y apagado");
+        expect(contraste(aHex(e.color), aHex(e.backgroundColor))).toBeGreaterThanOrEqual(4.5);
+        // Del activo se distingue por el fondo; del apagado sin elegir, por el borde.
+        expect(e.backgroundColor).not.toBe(estilo("Elegido").backgroundColor);
+        expect(e.borderTopColor).not.toBe(estilo("Apagado").borderTopColor);
+        expect(e.cursor).toBe("not-allowed");
+      });
+    },
+  );
+});
