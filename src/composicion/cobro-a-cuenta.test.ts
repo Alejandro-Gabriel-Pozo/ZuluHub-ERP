@@ -1,5 +1,5 @@
 import { PERMISOS_PARA_ABRIR_LA_HOJA } from "./cobrar-a-cuenta-web";
-import { DECLARACIONES_DE_CONSULTAS } from "../modulos/ventas/consultas/declaraciones";
+import { DECLARACIONES_DE_CONSULTAS_DE_VENTAS } from "../modulos/ventas/publico";
 import { describe, expect, it } from "vitest";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { crearCobroACuenta, DECLARACIONES_DE_COBRO_A_CUENTA } from "./cobro-a-cuenta";
@@ -59,8 +59,8 @@ describe("los permisos para abrir la hoja de cobro", () => {
       DECLARACIONES_DE_COBRO_A_CUENTA.cargoACobrarDelCliente,
       DECLARACIONES_DE_COBRO_A_CUENTA.ticketACobrar,
       DECLARACIONES_DE_COBRO_A_CUENTA.nombreDeLaSucursal,
-      DECLARACIONES_DE_CONSULTAS.estadoDeCajasParaCobrar,
-      DECLARACIONES_DE_CONSULTAS.opcionesParaCobrar,
+      DECLARACIONES_DE_CONSULTAS_DE_VENTAS.estadoDeCajasParaCobrar,
+      DECLARACIONES_DE_CONSULTAS_DE_VENTAS.opcionesParaCobrar,
     ].map((d) => d.accion);
     expect([...PERMISOS_PARA_ABRIR_LA_HOJA].sort()).toEqual([...new Set(deLasLecturas)].sort());
   });

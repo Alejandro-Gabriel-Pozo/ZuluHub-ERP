@@ -80,7 +80,9 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
     await pagina.waitForLoadState("networkidle");
     // La hoja del cargo MÁS ANTIGUO, con su total.
     await pagina.getByText(sembrado.clienteNombre).first().waitFor();
-    await pagina.getByText(new RegExp(`^${primero.numero} · Mostrador · `)).waitFor();
+    // Con dos pendientes, «Ticket» es un selector (DEC-VEN-143) y arranca en el más viejo.
+    const elegido = pagina.getByRole("combobox", { name: "Ticket", exact: true });
+    expect(await elegido.inputValue()).toBe(primero.ticketId);
     await pagina.getByText("$ 1.000,00", { exact: true }).first().waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
