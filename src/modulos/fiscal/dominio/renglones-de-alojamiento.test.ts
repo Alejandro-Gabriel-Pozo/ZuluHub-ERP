@@ -5,7 +5,9 @@ import { ARS } from "../../../primitivas/dinero/moneda";
 import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario";
 import { POLITICA_VIGENTE } from "../../../primitivas/dinero/redondeo";
 import { fechaDeNumeroDeDia, numeroDeDiaCivil } from "../../../primitivas/tiempo/dias";
+import { calcularRenglones } from "./calculo-de-renglones";
 import { calcularComprobante } from "./comprobante";
+import { precioUnitarioImpreso } from "./precio-neto-impreso";
 import {
   fraseDeHabitaciones,
   renglonesDeAlojamiento,
@@ -140,6 +142,56 @@ describe("renglones del alojamiento: plata y datos", () => {
     expect(importeATexto(calculado.total)).toBe("200000.00");
   });
 
+  it("2 habitaciones una noche y 1 la siguiente: dos renglones, no se funden", () => {
+    expect(resumen([noche(0), noche(0, { habitacionId: "h2" }), noche(1)])).toEqual([
+      [
+        "Noche de alojamiento, 2 habitaciones tipo Doble, del 24/12 al 25/12/2026, con desayuno",
+        "2.0000",
+        "100.000000",
+      ],
+      [
+        "Noche de alojamiento, habitación doble, del 25/12 al 26/12/2026, con desayuno",
+        "1.0000",
+        "100.000000",
+      ],
+    ]);
+  });
+
+  it("alícuotas distintas separan renglón", () => {
+    const armado = armar([noche(0), noche(1, { alicuota: "10.5" })]);
+    expect(armado.renglones.map((r) => r.alicuota)).toEqual(["21", "10.5"]);
+  });
+
+  it("$200.000 en 3 noches: letra A imprime el neto derivado y la B el precio con IVA; el total no cambia", () => {
+    const noches = ["66666.66", "66666.66", "66666.68"].map((m, d) =>
+      noche(d, { importe: pesos(m) }),
+    );
+    const datos = armar(noches).renglones.map((r) => ({
+      descripcion: r.descripcion,
+      cantidad: r.cantidad,
+      precioUnitario: r.precioUnitario,
+      descuento: null,
+      alicuota: r.alicuota,
+      unidad: null,
+      codigo: null,
+    }));
+    const calculo = calcularRenglones(ARS, datos, "IVA_INCLUIDO", POLITICA_VIGENTE);
+    if (!calculo.ok) throw new Error(calculo.error);
+    const calculados = datos.map((d, i) => ({ ...d, importe: calculo.valor.renglones[i]! }));
+    expect(calculados.map((r) => importeATexto(r.importe))).toEqual(["133333.32", "66666.68"]);
+    expect(importeATexto(calculo.valor.total)).toBe("200000.00");
+    expect(importeATexto(calculo.valor.neto)).toBe("165289.26");
+    expect(importeATexto(calculo.valor.iva)).toBe("34710.74");
+    expect(calculados.map((r) => precioUnitarioImpreso(r, true))).toEqual([
+      "55096.413200",
+      "55096.429800",
+    ]);
+    expect(calculados.map((r) => precioUnitarioImpreso(r, false))).toEqual([
+      "66666.660000",
+      "66666.680000",
+    ]);
+  });
+
   it("descuento: solo si se pide y la lista supera lo cobrado; es un dato, no cambia el total", () => {
     const noches = [noche(0, { precioDeLista: pesos("120.00") }), noche(1)];
     expect(armar(noches).renglones).toHaveLength(1);
@@ -148,6 +200,18 @@ describe("renglones del alojamiento: plata y datos", () => {
       conDescuento.renglones.map((r) => r.descuentoPorNoche && importeATexto(r.descuentoPorNoche)),
     ).toEqual(["20.00", null]);
     expect(importeATexto(conDescuento.total)).toBe("200.00");
+    const calculo = calcularRenglones(
+      ARS,
+      conDescuento.renglones.map((r) => ({
+        cantidad: r.cantidad,
+        precioUnitario: r.precioUnitario,
+        descuento: null,
+        alicuota: r.alicuota,
+      })),
+      "IVA_INCLUIDO",
+      POLITICA_VIGENTE,
+    );
+    expect(calculo.ok && importeATexto(calculo.valor.total)).toBe("200.00");
     expect(
       armar([noche(0, { precioDeLista: pesos("90.00") })], true).renglones[0]!.precioDeLista,
     ).toBeNull();

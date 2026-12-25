@@ -19,10 +19,10 @@ import type { CodigoDeAlicuota } from "./alicuota";
 import { LIMITES_DE_COMPROBANTE } from "./comprobante-nuevo";
 
 /**
- * LOS RENGLONES DE LA FACTURA DEL ALOJAMIENTO (PR 2; especificación v3.1 del dueño, DEC-FIS-058). Puro: recibe las noches ya cargadas, una por habitación y noche, y devuelve el texto, la cantidad (noches × habitaciones),
+ * LOS RENGLONES DE LA FACTURA DEL ALOJAMIENTO (PR 2; especificación v3.1 del dueño, DEC-FIS-058; el texto para varias habitaciones es DEC-FIS-059). Puro: recibe las noches ya cargadas, una por habitación y noche, y devuelve el texto, la cantidad (noches × habitaciones),
  * el precio por noche (IVA incluido) y los datos del renglón. NO reparte plata: usa el importe de cada noche, así la suma de los renglones es la suma de las noches al centavo.
  *  - Va en un renglón cada tramo de noches SEGUIDAS con igual tipo, precio, alícuota, incluidos, clase (dormida o no) y cantidad de habitaciones. Una noche sin cargo (importe 0) no sale.
- *  - Las fechas y el tipo no se cortan con «…»: si el texto no entra, se acorta el nombre del tipo por palabras enteras; si ni así entra, no se arma (`NOMBRE_DEMASIADO_LARGO`).
+ *  - Las fechas y el tipo no se cortan con «…»: si el texto no entra, se acorta el nombre del tipo por palabras enteras; si ni así entra, no se arma (`NOMBRE_DEL_TIPO_DEMASIADO_LARGO`).
  *  - El precio de lista y el descuento son datos del renglón (nunca una línea negativa) y solo si se pide mostrarlos y la lista supera lo cobrado.
  */
 
@@ -74,7 +74,7 @@ const conMinuscula = (texto: string): string =>
   texto.charAt(0).toLocaleLowerCase("es-AR") + texto.slice(1);
 
 /**
- * La frase de la habitación, en UN lugar. Una: «habitación doble». Varias: «2 habitaciones tipo Doble», con el nombre sin tocar: es texto libre y no se pluraliza en un comprobante (DEC-FIS-058, supuesto a confirmar).
+ * La frase de la habitación, en UN lugar. Una: «habitación doble». Varias: «2 habitaciones tipo Doble», con el nombre sin tocar: es texto libre y no se pluraliza en un comprobante (DEC-FIS-059, supuesto a confirmar).
  */
 export const fraseDeHabitaciones = (cantidad: number, tipo: string): string =>
   cantidad === 1 ? `habitación ${conMinuscula(tipo)}` : `${cantidad} habitaciones tipo ${tipo}`;

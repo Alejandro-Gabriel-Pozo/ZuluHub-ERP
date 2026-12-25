@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-059",
+  "fecha": "2026-12-25",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Con varias habitaciones el renglón dice «2 habitaciones tipo Doble», sin pluralizar el nombre del tipo. Lo aprobado literal por el dueño era «2 habitaciones dobles».",
+  "que_cambia": "Qué texto ve el huésped en su factura cuando hay más de una habitación igual.",
+  "donde": "Orquestador, 25/12/2026. src/modulos/fiscal/dominio/renglones-de-alojamiento.ts, fraseDeHabitaciones"
+}
