@@ -3,12 +3,6 @@
 import { useActionState, useState } from "react";
 import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { LARGO_DE_CBU } from "../../../../../../src/primitivas/banco/cbu";
-import {
-  LARGO_MAXIMO_DE_QUIEN_AVISO,
-  LARGO_MAXIMO_DEL_BANCO,
-  LARGO_MAXIMO_DEL_PROBLEMA,
-  LARGO_MAXIMO_DEL_TITULAR,
-} from "../../../../../../src/primitivas/banco/limites-de-cuenta";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
@@ -99,7 +93,6 @@ export function HojaDeCargarCbu({ accion, textos }: Comunes) {
             nombre="titular"
             valor={titular}
             alCambiar={setTitular}
-            largoMaximo={LARGO_MAXIMO_DEL_TITULAR}
             autoComplete="off"
           />
           <Campo
@@ -117,7 +110,6 @@ export function HojaDeCargarCbu({ accion, textos }: Comunes) {
             nombre="banco"
             valor={banco}
             alCambiar={setBanco}
-            largoMaximo={LARGO_MAXIMO_DEL_BANCO}
             autoComplete="off"
           />
           <Campo
@@ -202,7 +194,6 @@ export function HojaDeProblemaDeCbu({ accion, textos }: Comunes) {
             nombre="avisadoPor"
             valor={quien}
             alCambiar={setQuien}
-            largoMaximo={LARGO_MAXIMO_DE_QUIEN_AVISO}
             autoComplete="off"
           />
           <AreaDeTexto
@@ -211,7 +202,6 @@ export function HojaDeProblemaDeCbu({ accion, textos }: Comunes) {
             nombre="detalle"
             valor={detalle}
             alCambiar={setDetalle}
-            largoMaximo={LARGO_MAXIMO_DEL_PROBLEMA}
           />
         </>
       }

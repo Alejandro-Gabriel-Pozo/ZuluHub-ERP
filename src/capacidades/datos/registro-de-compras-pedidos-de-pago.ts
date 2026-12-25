@@ -20,7 +20,7 @@ const DEL_PEDIDO = {
 const DE_LA_CUENTA = (para: string) => ({
   para,
   fuente:
-    "Plan de etapa 1 de Pagos, aprobado por el dueño (25/12/2026): DEC-COM-250 y DEC-COM-251; quién: gerente y administrador (`cuentas_bancarias.gestionar`)",
+    "Pedernal-docs, `11-especificaciones/decisiones-del-dueno-2026-11.md` filas 173 y 174 (delegación de textos y pantallas); plan de etapa 1 de Pagos: DEC-COM-250 y DEC-COM-251; quién: gerente y administrador (`cuentas_bancarias.gestionar`)",
 });
 const DE_LA_FICHA_DEL_PROVEEDOR = {
   consumidores: [

@@ -69,7 +69,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     usos: USO,
     fuente: DUENO,
   },
-  "compras.cuentas.confirmar": {
+  "compras.cuentas.chequear": {
     porDefecto: "Confirmar CBU",
     usos: USO,
     fuente: DUENO,
@@ -79,8 +79,9 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     usos: USO,
     fuente: DUENO,
   },
-  "compras.cuentas.confirmado_con": {
+  "compras.cuentas.chequeado_con": {
     porDefecto: "Confirmado con {contacto}",
+    marcadores: ["contacto"],
     usos: USO,
     fuente: DUENO,
   },
@@ -97,6 +98,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   },
   "compras.cuentas.ultimo_pago": {
     porDefecto: "Último pago con este CBU: {fecha}",
+    marcadores: ["fecha"],
     usos: USO,
     fuente: DUENO,
   },
@@ -110,12 +112,12 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     usos: USO,
     fuente: DUENO,
   },
-  "compras.cuentas.sin_confirmar": {
+  "compras.cuentas.sin_chequear": {
     porDefecto: "CBU sin confirmar",
     usos: USO,
     fuente: DUENO,
   },
-  "compras.cuentas.cargado_y_confirmado": {
+  "compras.cuentas.cargado_y_chequeado": {
     porDefecto: "CBU cargado y confirmado",
     usos: USO,
     fuente: PADRE,

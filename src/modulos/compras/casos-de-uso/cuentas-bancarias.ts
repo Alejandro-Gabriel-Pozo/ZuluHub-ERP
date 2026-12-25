@@ -28,7 +28,7 @@ export const desdeContactoReciente = (ahora: Date): Date =>
   new Date(ahora.getTime() - DIAS_DE_CONTACTO_RECIEN_CAMBIADO * MS_POR_DIA);
 
 /**
- * La puerta común de las tres escrituras de la cuenta: permiso, alcance sobre TODAS las sucursales (SUPUESTO: la cuenta es de la empresa y decide a dónde va la plata; falla cerrado), el proveedor de la
+ * La puerta común de las tres escrituras de la cuenta: permiso, alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-251): la cuenta es de la empresa y decide a dónde va la plata; falla cerrado), el proveedor de la
  * empresa, y el bloqueo por proveedor ANTES de leer la versión vigente.
  */
 async function abrir(
@@ -133,7 +133,7 @@ export type EntradaDeConfirmarCuenta = Readonly<{
 export type SalidaDeConfirmarCuenta = Readonly<{ yaExistia: boolean }>;
 
 /**
- * CONFIRMAR la cuenta vigente con un contacto de la ficha (nunca respondiendo el mail que pidió el cambio: el contacto sale de la ficha y el servidor lo exige). La puede confirmar quien la cargó (SUPUESTO;
+ * CONFIRMAR la cuenta vigente con un contacto de la ficha (nunca respondiendo el mail que pidió el cambio: el contacto sale de la ficha y el servidor lo exige). La puede confirmar quien la cargó (SUPUESTO (DEC-COM-251);
  * queda quién cargó y quién confirmó). Que el contacto se haya cambiado hace poco se avisa y queda en la auditoría; no traba.
  */
 export function armarConfirmarCuentaBancaria(dependencias: DependenciasDeCompras) {

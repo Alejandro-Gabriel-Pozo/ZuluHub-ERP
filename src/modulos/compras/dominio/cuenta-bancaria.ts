@@ -1,10 +1,4 @@
 import { aliasDeCuentaDesdeTexto, cbuDesdeTexto } from "../../../primitivas/banco/cbu";
-import {
-  LARGO_MAXIMO_DE_QUIEN_AVISO,
-  LARGO_MAXIMO_DEL_BANCO,
-  LARGO_MAXIMO_DEL_PROBLEMA,
-  LARGO_MAXIMO_DEL_TITULAR,
-} from "../../../primitivas/banco/limites-de-cuenta";
 import { cuitDesdeTexto } from "../../../primitivas/identificacion-fiscal/cuit";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-una-linea";
@@ -13,10 +7,14 @@ import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-un
  * LA CUENTA BANCARIA DEL PROVEEDOR (0281; dueño, 25/12/2026): a dónde se le transfiere. Se paga por CBU; el alias es una referencia opcional. Cargar otro CBU agrega una versión; la anterior queda.
  * El estado no se guarda: sale de si la versión vigente tiene confirmación y si alguien avisó un problema (el problema gana).
  */
+export const LARGO_MAXIMO_DEL_TITULAR = 140;
+// fuente-unica: ajeno — el largo del nombre de un banco; coincide por azar con el de otros nombres
+export const LARGO_MAXIMO_DEL_BANCO = 80;
+// fuente-unica: ajeno — el largo de quién avisó del problema; coincide por azar con el de otros nombres
+export const LARGO_MAXIMO_DE_QUIEN_AVISO = 80;
+export const LARGO_MAXIMO_DEL_PROBLEMA = 500;
 /** Un contacto de la ficha editado hace menos de esto se avisa al confirmar (dueño, 25/12/2026). El aviso no traba. */
 export const DIAS_DE_CONTACTO_RECIEN_CAMBIADO = 30;
-
-export { LARGO_MAXIMO_DE_QUIEN_AVISO, LARGO_MAXIMO_DEL_PROBLEMA };
 
 export type DatosDeCuenta = Readonly<{
   titular: string;

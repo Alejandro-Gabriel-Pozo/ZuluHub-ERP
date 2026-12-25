@@ -22,7 +22,7 @@ export type EntradaDeReenviarPedido = Readonly<{
 export type SalidaDeReenviarPedido = Readonly<{ numeroDeEnvio: number; yaExistia: boolean }>;
 
 /**
- * REENVIAR un pedido cuyo mail rebotó (0281; SUPUESTO: solo en ese caso): el mismo pedido y el mismo contenido (la misma versión de la cuenta), a la dirección de Administración configurada HOY, que es lo que
+ * REENVIAR un pedido cuyo mail rebotó (0281; SUPUESTO (DEC-COM-251): solo en ese caso): el mismo pedido y el mismo contenido (la misma versión de la cuenta), a la dirección de Administración configurada HOY, que es lo que
  * se corrige cuando rebota. Deja el número siguiente y un trabajo en la cola. Doble clic o dos personas a la vez: un solo mail (la fila del reenvío es única por número y la base exige el rebote del anterior).
  */
 export function armarReenviarPedidoDePago(dependencias: DependenciasDeCompras) {

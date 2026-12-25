@@ -234,6 +234,349 @@
       "decision": "DEC-COM-206"
     }
   },
+  "compras.cuentas.titulo": {
+    "porDefecto": "CBU",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.titular": {
+    "porDefecto": "Titular",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.banco": {
+    "porDefecto": "Banco",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.alias": {
+    "porDefecto": "Alias",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.cargar": {
+    "porDefecto": "Cargar CBU",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.cuit_del_titular": {
+    "porDefecto": "CUIT del titular",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.cbu_invalido": {
+    "porDefecto": "El CBU no es válido. Revisá los números.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.sin_numero": {
+    "porDefecto": "Falta anotar el número del CBU",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.chequear": {
+    "porDefecto": "Confirmar CBU",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.con_quien": {
+    "porDefecto": "Con quién se confirmó",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.chequeado_con": {
+    "porDefecto": "Confirmado con {contacto}",
+    "marcadores": ["contacto"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.contacto_reciente": {
+    "porDefecto": "Este contacto se cambió hace poco. Usá uno que ya teníamos.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.cuit_distinto": {
+    "porDefecto": "El CUIT del titular no coincide con el del proveedor. Confirmalo antes de pagar.",
+    "largoMaximo": 90,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.ultimo_pago": {
+    "porDefecto": "Último pago con este CBU: {fecha}",
+    "marcadores": ["fecha"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.falta": {
+    "porDefecto": "Falta el CBU de este proveedor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/servidor/cuenta-bancaria.ts",
+        "nombre": "cargarElAvisoDeCbu"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.pendiente": {
+    "porDefecto": "CBU pendiente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.sin_chequear": {
+    "porDefecto": "CBU sin confirmar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.cargado_y_chequeado": {
+    "porDefecto": "CBU cargado y confirmado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-251"
+    }
+  },
+  "compras.cuentas.con_problema": {
+    "porDefecto": "Con problema",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.marcar_problema": {
+    "porDefecto": "Marcar con problema",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.quien_aviso": {
+    "porDefecto": "Quién avisó",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.que_dijo": {
+    "porDefecto": "Qué dijo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.con_problema_bloquea": {
+    "porDefecto": "Este CBU tiene un problema. Cargá y confirmá el nuevo antes de pedir el pago.",
+    "largoMaximo": 87,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.para_resolver": {
+    "porDefecto": "Para resolver",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.no_llego": {
+    "porDefecto": "No llegó: la dirección rechazó el mail. Revisala y volvé a enviarlo.",
+    "largoMaximo": 78,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-250"
+    }
+  },
+  "compras.cuentas.reenviar": {
+    "porDefecto": "Reenviar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-251"
+    }
+  },
   "compras.diferencia.sin_resolver_al_pagar": {
     "porDefecto": "La factura tiene diferencias sin resolver.",
     "usos": [

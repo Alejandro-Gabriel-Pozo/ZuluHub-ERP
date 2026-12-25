@@ -3168,6 +3168,34 @@
     "catalogo.productosVendibles": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tarifas"
+    },
+    "compras.cargarCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.confirmarCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.marcarCuentaConProblema": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.cuentaBancariaDelProveedor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.estadoDeLaCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.proveedoresConCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/nueva"
+    },
+    "compras.reenviarPedidoDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
     }
   }
 }

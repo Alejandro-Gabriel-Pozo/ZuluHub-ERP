@@ -30,7 +30,7 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
       // Sin CBU o sin confirmar se avisa y se puede pedir igual; con problema no sale ningún pedido.
       const avisoDelCbu = {
         SIN_CUENTA: "compras.cuentas.falta",
-        SIN_CONFIRMAR: "compras.cuentas.sin_confirmar",
+        SIN_CONFIRMAR: "compras.cuentas.sin_chequear",
         CONFIRMADA: null,
         CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
       } as const;
