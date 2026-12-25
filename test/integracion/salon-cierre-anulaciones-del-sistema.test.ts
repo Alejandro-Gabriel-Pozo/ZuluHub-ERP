@@ -230,4 +230,24 @@ describe.skipIf(base === null)("cierre: lo que anula el sistema no es una anulac
       ),
     ).toBe(1);
   });
+
+  // Va última: saca de ESTA base (es propia del archivo) las restricciones que hoy impiden una anulación sin motivo.
+  it("una anulación sin motivo sigue contando: ante la duda se muestra", async () => {
+    await nuevoEscenario();
+    const cuenta = await abrirMesa();
+    const linea = await agregar(cuenta);
+    await enviar(cuenta);
+    valorDe(
+      await m.casos.anularLinea(e.gerente, { cuentaId: cuenta, lineaId: linea, motivo: "Error" }),
+    );
+    valorDe(await m.casos.anularCuenta(e.gerente, { cuentaId: cuenta, motivo: "Error" }));
+    expect(await anulaciones()).toBe(2);
+    await m.filas("alter table cuenta_consumo drop constraint cuenta_resuelta_ck");
+    await m.filas("alter table linea_cuenta drop constraint linea_anulada_ck");
+    await m.filas("alter table cuenta_consumo disable trigger user");
+    await m.filas("alter table linea_cuenta disable trigger user");
+    await m.filas("update cuenta_consumo set motivo = null where id = $1", [cuenta]);
+    await m.filas("update linea_cuenta set motivo_de_anulacion = null where id = $1", [linea]);
+    expect(await anulaciones()).toBe(2);
+  });
 });
