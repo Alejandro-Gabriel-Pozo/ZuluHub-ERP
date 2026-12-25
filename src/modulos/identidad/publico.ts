@@ -235,3 +235,15 @@ export {
   type MembresiasParaPlataforma,
   type MembresiasParaPlataformaDb,
 } from "./persistencia/membresias-para-plataforma";
+
+// La autorización puntual con PIN (plan B): por ahora solo la firma; la implementación llega con su migración.
+export type {
+  AutorizacionConsumida,
+  AutorizacionOtorgada,
+  AutorizacionPuntual,
+  ErrorAlConsumir,
+  ErrorAlOtorgar,
+  OperacionAutorizada,
+  PedidoDeAutorizacion,
+  TipoDeOperacionAutorizable,
+} from "./casos-de-uso/puerto-de-autorizacion-puntual";
