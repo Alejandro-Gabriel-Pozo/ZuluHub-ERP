@@ -91,7 +91,7 @@ describe("PantallaDeCobro: dividir la cuenta por porcentaje (SAL-E3)", () => {
     await hojaDeLaMesa();
     await userEvent.click(boton("Dividir la cuenta"));
     await expect.element(page.getByRole("heading", { name: "Por porcentaje" })).toBeVisible();
-    await expect.element(page.getByText("100.00 %")).toBeVisible();
+    await expect.element(page.getByText("100 %")).toBeVisible();
     await expect.element(boton("Usar en el cobro")).toBeDisabled();
     await userEvent.click(boton("Agregar parte"));
     await expect.element(boton("Usar en el cobro")).toBeEnabled();
@@ -126,7 +126,7 @@ describe("PantallaDeCobro: dividir la cuenta por porcentaje (SAL-E3)", () => {
     await userEvent.click(boton("Dividir la cuenta"));
     await userEvent.click(boton("Agregar parte"));
     await userEvent.fill(page.getByRole("textbox", { name: "Parte 2 (%)" }), "10");
-    await expect.element(page.getByText("90.00 %")).toBeVisible();
+    await expect.element(page.getByText("90 %")).toBeVisible();
     await userEvent.fill(page.getByRole("textbox", { name: "Parte 2 (%)" }), "100");
     await expect.element(boton("Usar en el cobro")).toBeDisabled();
     await userEvent.click(page.getByRole("button", { name: "Volver al cobro" }));
@@ -139,6 +139,20 @@ describe("PantallaDeCobro: dividir la cuenta por porcentaje (SAL-E3)", () => {
     await hojaDeLaMesa();
     await userEvent.click(boton("Dividir la cuenta"));
     expect(boton("Volver al cobro").element().textContent).toBe("Volver");
+  });
+
+  it("los porcentajes se leen con coma, nunca con punto: una, dos y tres partes con resto", async () => {
+    await hojaDeLaMesa();
+    await userEvent.click(boton("Dividir la cuenta"));
+    const parte1 = () => page.getByText(/^Parte 1 \(resto\)/).element().parentElement?.textContent;
+    const parte = (n: number) => page.getByRole("textbox", { name: `Parte ${String(n)} (%)` });
+    expect(parte1()).toBe("Parte 1 (resto) 100 %");
+    await userEvent.click(boton("Agregar parte"));
+    await expect.element(parte(2)).toHaveValue("50,00");
+    expect(parte1()).toBe("Parte 1 (resto) 50 %");
+    await userEvent.click(boton("Agregar parte"));
+    await expect.element(parte(3)).toHaveValue("33,33");
+    expect(parte1()).toBe("Parte 1 (resto) 33,34 %");
   });
 
   it("agregar parte llega al máximo de la primitiva de límites y se apaga; quitar una parte deja agregar otra", async () => {

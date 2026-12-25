@@ -354,7 +354,7 @@ describe.skipIf(base === null)(
         true,
       );
       await pagina.getByRole("button", { name: "Agregar parte" }).click();
-      await pagina.getByText("50.00 %").first().waitFor();
+      await pagina.getByText("50 %").first().waitFor();
       expect(await pagina.getByRole("button", { name: "Usar en el cobro" }).isDisabled()).toBe(
         false,
       );
