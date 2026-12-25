@@ -138,6 +138,49 @@ function problemasDe(texto: string): string[] {
     /name: Limpiar el postgres:18 descartable[^\n]*\n\s+if: always\(\)/.test(limpio),
   );
 
+  // El ensayo de migraciones (opcional): apagado de fábrica, solo contra el descartable, como el dueño real sin superusuario, sin cantidades en claro.
+  exigir(
+    "ensayo-apagado-de-fabrica",
+    /ensayar_migraciones:\n(?: {8}[^\n]*\n)*? {8}default: false\n/.test(texto),
+  );
+  const pasos = limpio.split(/\n(?= {6}- )/).filter((p) => /name: "Ensayo:/.test(p));
+  exigir(
+    "ensayo-solo-si-se-pide",
+    pasos.length === 4 &&
+      pasos.every((p) =>
+        /if: (?:always\(\) && )?(?:needs\.validar\.outputs\.ensayar == 'true'|steps\.cifrar\.outputs\.hay == 'true')/.test(
+          p,
+        ),
+      ),
+  );
+  exigir(
+    "ensayo-como-dueno-sin-superusuario",
+    limpio.includes('--no-owner --role="$dueno" --exit-on-error /respaldo/base.dump') &&
+      limpio.includes('[ "$dueno" = "postgres" ]') &&
+      limpio.includes("PEDERNAL_DB_MIGRACIONES: ${{ env.ENSAYO_URL_DEL_DUENO }}"),
+  );
+  exigir(
+    "ensayo-solo-contra-el-descartable",
+    /ENSAYO_URL_DEL_DUENO=postgresql:\/\/\$dueno:\$clave@127\.0\.0\.1:5543\/hdn_ensayo" >> "\$GITHUB_ENV"/.test(
+      limpio,
+    ) &&
+      /PEDERNAL_ENSAYO_SUPERUSUARIO: "postgresql:\/\/postgres:[^@]+@127\.0\.0\.1:5543\/hdn_ensayo"/.test(
+        limpio,
+      ) &&
+      !/--aplicar|--preparar-roles/.test(limpio),
+  );
+  const subidas = [...limpio.matchAll(/^ {10}path: (.*)$/gm)].map((m) => m[1]);
+  exigir(
+    "ensayo-sube-solo-el-informe-cifrado",
+    JSON.stringify(subidas) ===
+      JSON.stringify(["${{ runner.temp }}/restauracion/informe-del-ensayo.tar.gpg"]) &&
+      /--symmetric --cipher-algo AES256/.test(limpio),
+  );
+  exigir(
+    "ensayo-sin-salida-de-pg-restore-en-el-registro",
+    limpio.includes("/respaldo/base.dump > restauracion-del-ensayo.log 2>&1; then"),
+  );
+
   return problemas;
 }
 
@@ -231,6 +274,30 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
         "name: Limpiar el postgres:18 descartable (corre siempre, haya pasado o no la prueba)\n        if: always()",
         "name: Limpiar el postgres:18 descartable (corre siempre, haya pasado o no la prueba)\n        if: success()",
       ),
+  ],
+  [
+    "ensayo-apagado-de-fabrica",
+    (t) => t.replace("        default: false\n", "        default: true\n"),
+  ],
+  [
+    "ensayo-solo-si-se-pide",
+    (t) => t.replace("        if: needs.validar.outputs.ensayar == 'true'\n", ""),
+  ],
+  [
+    "ensayo-como-dueno-sin-superusuario",
+    (t) => t.replace('--no-owner --role="$dueno" --exit-on-error', "--no-owner --exit-on-error"),
+  ],
+  [
+    "ensayo-solo-contra-el-descartable",
+    (t) => t.replace("npm run --silent ensayar-migraciones", "npm run migrar -- --aplicar"),
+  ],
+  [
+    "ensayo-sube-solo-el-informe-cifrado",
+    (t) => t.replace("/restauracion/informe-del-ensayo.tar.gpg", "/restauracion"),
+  ],
+  [
+    "ensayo-sin-salida-de-pg-restore-en-el-registro",
+    (t) => t.replace(" > restauracion-del-ensayo.log 2>&1; then", "; then"),
   ],
 ];
 
