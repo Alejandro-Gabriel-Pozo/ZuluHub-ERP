@@ -39,6 +39,7 @@ export function crearAporteDeCaja({
 
   return {
     modulo: "caja",
+    accionDelDetalle: "cajas.ver",
 
     async impedimentos(tx, j) {
       const sesiones = await tx.sesiones.deLaJornada(j.empresaId, j.sucursalId, j.fechaDeNegocio);

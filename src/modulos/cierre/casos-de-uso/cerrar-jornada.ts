@@ -21,6 +21,7 @@ import {
   type AporteNoDisponible,
   type EntradaDeJornada,
   type ErrorDeClaveDeJornada,
+  soloElDetallePermitido,
 } from "../comun";
 import { entidadDeJornada, prepararCaso } from "./comun";
 import type { DependenciasDeCierre } from "./contrato";
@@ -172,7 +173,14 @@ export function armarCerrarJornada<TAportes>({
           huellaVista,
           reconocimientos: reconocimientos.valor,
         });
-        if (!decision.ok) return decision;
+        if (!decision.ok) {
+          const error = decision.error;
+          if (typeof error === "string" || error.codigo !== "CONTROLES_CAMBIARON") return decision;
+          return err({
+            codigo: error.codigo,
+            controles: await soloElDetallePermitido(reglas, datos, delDia, error.controles),
+          });
+        }
 
         for (const aporte of delDia) {
           const congelado = await aporte.congelarEnTx(
@@ -204,8 +212,9 @@ export function armarCerrarJornada<TAportes>({
             controles: resumenParaAuditar(decision.valor),
           },
         });
+        const visibles = await soloElDetallePermitido(reglas, datos, delDia, decision.valor);
         return ok({
-          controles: decision.valor.map((control) => ({
+          controles: visibles.map((control) => ({
             modulo: control.modulo,
             clave: control.clave,
             severidad: control.severidad,

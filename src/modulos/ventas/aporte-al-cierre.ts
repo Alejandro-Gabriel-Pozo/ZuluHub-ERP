@@ -146,6 +146,7 @@ async function protegido<T>(leer: () => Promise<T>): Promise<Resultado<T, ErrorD
 
 export const aporteDeVentas: AporteAlCierreDelDia<TxDeAporteDeVentas> = {
   modulo: "ventas",
+  accionDelDetalle: "ventas.ver",
   async impedimentos(tx, jornada) {
     return protegido(async () =>
       (await leerControles(tx, jornada)).filter((c) => c.severidad === "BLOQUEA"),
