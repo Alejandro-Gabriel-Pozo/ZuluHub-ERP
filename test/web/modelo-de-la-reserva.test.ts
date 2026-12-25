@@ -486,3 +486,36 @@ describe("modificar una habitación (DEC-RES-049)", () => {
     });
   });
 });
+
+describe("«Permite cargar consumos a la habitación» (DEC-RES-110)", () => {
+  const de = (
+    permiteConsumos: boolean,
+    ofertas: Partial<OfertasDeLaPantalla>,
+    estado = "EN_CASA",
+  ) =>
+    armarLaReserva(
+      {
+        ...DATOS,
+        habitaciones: [{ ...habitacion({}), permiteConsumos, estado: estado as "EN_CASA" }],
+      },
+      ofertas,
+    ).habitaciones.tarjetas[0]?.consumos ?? null;
+
+  it("en «sí» lo apaga quien edita estadías; en «no» solo lo prende quien tiene el permiso propio", () => {
+    expect(de(true, { editarEstadia: true })).toEqual({
+      texto: "Permite cargar consumos a la habitación",
+      permite: true,
+      cambio: "no_permitir",
+    });
+    expect(de(false, { editarEstadia: true })).toMatchObject({ permite: false, cambio: null });
+    expect(de(false, { editarEstadia: true, habilitarConsumos: true })).toMatchObject({
+      cambio: "permitir",
+    });
+    expect(de(true, { habilitarConsumos: true })).toMatchObject({ cambio: null });
+  });
+
+  it("no se muestra sin permiso para ninguno de los dos sentidos ni en una estadía cerrada", () => {
+    expect(de(true, {})).toBeNull();
+    expect(de(true, { editarEstadia: true, habilitarConsumos: true }, "FINALIZADA")).toBeNull();
+  });
+});

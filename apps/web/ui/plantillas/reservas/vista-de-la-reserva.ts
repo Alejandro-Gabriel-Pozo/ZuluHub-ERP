@@ -134,7 +134,16 @@ export type PrecioDeLaTarjeta = Readonly<{
   total: Readonly<{ rotulo: string; importe: string }>;
 }>;
 
+/** El «sí o no» de cargar consumos: cómo está y adónde lo puede llevar esta persona (`null`: solo lo ve). */
+export type ConsumosDeLaTarjeta = Readonly<{
+  texto: string;
+  permite: boolean;
+  cambio: "no_permitir" | "permitir" | null;
+}>;
+
 export type TarjetaDeLaReserva = Readonly<{
+  /** Solo en una estadía abierta y para quien puede cambiarlo en algún sentido. */
+  consumos?: ConsumosDeLaTarjeta | null | undefined;
   precio: PrecioDeLaTarjeta | null;
   /** El id de la estadía. */
   id: string;

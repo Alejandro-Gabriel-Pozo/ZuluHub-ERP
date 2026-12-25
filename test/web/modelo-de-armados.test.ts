@@ -17,6 +17,7 @@ import type {
  */
 
 const SIN: OfertasDeLaPantalla = {
+  habilitarConsumos: false,
   editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,

@@ -641,6 +641,19 @@
       "decision": "DEC-VEN-010"
     }
   },
+  "reservas.consumos.permite": {
+    "porDefecto": "Permite cargar consumos a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
+        "nombre": "armarLaReserva"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-110"
+    }
+  },
   "ventas.habitacion.cargar": {
     "porDefecto": "Cargar a la habitación",
     "usos": [

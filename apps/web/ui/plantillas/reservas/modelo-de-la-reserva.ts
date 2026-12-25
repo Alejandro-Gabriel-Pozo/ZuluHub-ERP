@@ -19,6 +19,7 @@ import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
   AvisoDelHuesped,
   BotonDeLaHabitacion,
+  ConsumosDeLaTarjeta,
   DatoDelHuesped,
   EstadoDeLaTarjeta,
   ModificarLaHabitacion,
@@ -70,6 +71,8 @@ export type DatosDeLaReserva = Readonly<{
     menores: number;
     motivoDeCancelacion: string | null;
     conCliente: boolean;
+    /** «Permite cargar consumos a la habitación»; ausente se lee como «no» (no se ofrece prender nada sin dato). */
+    permiteConsumos?: boolean | undefined;
     version: number;
     habitacionId: string;
     titular: string;
@@ -139,6 +142,25 @@ function documentoDelTitular(
     : undefined;
   const tipo = clave === undefined ? h.documentoTipo : texto(d, clave);
   return `${tipo} ${h.documentoNumero}`;
+}
+
+function consumosDe(
+  e: Habitacion,
+  ofertas: Partial<OfertasDeLaPantalla>,
+  d: DiccionarioResuelto,
+): ConsumosDeLaTarjeta | null {
+  const puedeApagar = puede(ofertas.editarEstadia);
+  const puedePrender = puede(ofertas.habilitarConsumos);
+  if (e.permiteConsumos === undefined || !ABIERTA.has(e.estado)) return null;
+  if (!(puedeApagar || puedePrender)) return null;
+  const cambio = e.permiteConsumos
+    ? puedeApagar
+      ? "no_permitir"
+      : null
+    : puedePrender
+      ? "permitir"
+      : null;
+  return { texto: texto(d, "reservas.consumos.permite"), permite: e.permiteConsumos, cambio };
 }
 
 function botonesDe(
@@ -263,6 +285,7 @@ function tarjetaDe(
       cliente === undefined
         ? null
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
+    consumos: consumosDe(e, ofertas, d),
     version: e.version,
     precio: precioDe(
       e.precio,

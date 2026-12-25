@@ -12,6 +12,18 @@ const DE_LA_HOJA: UsoDeTexto = {
 };
 
 export const TEXTOS_DE_CONSUMOS = {
+  // La etiqueta del «sí o no» de la estadía (dueño, 24/12/2026, acta A-69).
+  "reservas.consumos.permite": {
+    porDefecto: "Permite cargar consumos a la habitación",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
+        nombre: "armarLaReserva",
+      },
+    ],
+    fuente: { decision: "DEC-RES-110" },
+  },
   "ventas.habitacion.cargar": {
     porDefecto: "Cargar a la habitación",
     usos: [DE_LA_HOJA],

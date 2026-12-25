@@ -55,6 +55,8 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "crearReserva"
     | "registrarEntrada"
     | "registrarSalida"
+    | "noPermitirConsumos"
+    | "volverAPermitirConsumos"
     | "cancelarEstadia"
     | "marcarNoShow"
     | "vincularReservaConCliente"

@@ -37,6 +37,7 @@ import {
   reprogramarLaHabitacionDeLaReserva,
   vincularLaHabitacionConElCliente,
   marcarElNoShowDeLaEstadia,
+  cambiarElPermisoDeConsumosDeLaEstadia,
   registrarLaEntradaDeLaEstadia,
   registrarLaSalidaDeLaEstadia,
   vincularLaReservaConElClienteDeReservas,
@@ -296,6 +297,23 @@ export async function registrarSalidaAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return registrarLaSalidaDeLaEstadia(estadiaId);
+}
+
+/** El «sí o no» de cargar consumos a la habitación; cada sentido pide su permiso en el servidor. */
+export async function noPermitirConsumosAccion(
+  estadiaId: string,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return cambiarElPermisoDeConsumosDeLaEstadia(estadiaId, false);
+}
+
+export async function volverAPermitirConsumosAccion(
+  estadiaId: string,
+  previo: ResultadoDeAccion,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return cambiarElPermisoDeConsumosDeLaEstadia(estadiaId, true);
 }
 
 export async function marcarNoShowAccion(

@@ -23,6 +23,8 @@ import {
   cancelarEstadiaAccion,
   editarHabitacionDeLaReservaAccion,
   marcarNoShowAccion,
+  noPermitirConsumosAccion,
+  volverAPermitirConsumosAccion,
   registrarEntradaAccion,
   registrarSalidaAccion,
   reprogramarHabitacionDeLaReservaAccion,
@@ -140,6 +142,12 @@ export default async function PaginaDeLaReserva({
           : { cliente: vincularHabitacionConClienteAccion.bind(null, t.id) }),
       };
     }
+    const consumos: Record<string, AccionDeFormulario> = {};
+    for (const t of reserva.habitaciones.tarjetas) {
+      const cambio = t.consumos?.cambio;
+      if (cambio === "no_permitir") consumos[t.id] = noPermitirConsumosAccion.bind(null, t.id);
+      if (cambio === "permitir") consumos[t.id] = volverAPermitirConsumosAccion.bind(null, t.id);
+    }
     // El precio de cada noche: la clave del envío nace acá y viaja ligada con lo que se vio.
     const precios: Record<string, Record<string, AccionesDeLaNoche>> = {};
     for (const t of reserva.habitaciones.tarjetas) {
@@ -165,6 +173,7 @@ export default async function PaginaDeLaReserva({
       <PantallaDeLaReserva
         reserva={reserva}
         acciones={acciones}
+        consumos={consumos}
         modificar={modificar}
         precios={precios}
         poner={poner}

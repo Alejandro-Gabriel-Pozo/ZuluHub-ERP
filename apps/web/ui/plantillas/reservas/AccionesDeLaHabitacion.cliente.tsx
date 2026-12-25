@@ -74,3 +74,49 @@ export function AccionesDeLaHabitacion({
     </div>
   );
 }
+
+/** «Permite cargar consumos a la habitación»: un botón que se ve encendido o apagado; sin permiso para cambiarlo en ese sentido sale deshabilitado. */
+export function BotonDeConsumos({
+  consumos,
+  accion,
+}: Readonly<{
+  consumos: Readonly<{ texto: string; permite: boolean }>;
+  accion: AccionDeFormulario | undefined;
+}>) {
+  return accion === undefined ? (
+    <div className={estilos["acciones"]}>
+      <Boton variante="secundaria" presionado={consumos.permite} deshabilitado>
+        {consumos.texto}
+      </Boton>
+    </div>
+  ) : (
+    <CambioDeConsumos consumos={consumos} accion={accion} />
+  );
+}
+
+function CambioDeConsumos({
+  consumos,
+  accion,
+}: Readonly<{
+  consumos: Readonly<{ texto: string; permite: boolean }>;
+  accion: AccionDeFormulario;
+}>) {
+  const { error, enCurso, cambiar } = useCambioDeEstado(accion);
+  return (
+    <div className={estilos["acciones"]}>
+      <Boton
+        variante="secundaria"
+        presionado={consumos.permite}
+        alTocar={cambiar}
+        enviando={enCurso}
+      >
+        {consumos.texto}
+      </Boton>
+      {error === null ? null : (
+        <div className={estilos["error"]}>
+          <ErrorDeRespuesta error={error} />
+        </div>
+      )}
+    </div>
+  );
+}

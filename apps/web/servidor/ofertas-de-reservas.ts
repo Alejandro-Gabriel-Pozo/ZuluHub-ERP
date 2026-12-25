@@ -42,6 +42,8 @@ export type OfertasDeReservas = Readonly<{
   /** «Reserva»: una oferta por acción de recepción (cada una con SU permiso). */
   registrarEntrada: boolean;
   registrarSalida: boolean;
+  /** Volver a «sí» en «Permite cargar consumos a la habitación»; pasarlo a «no» va con `editarEstadia`. */
+  habilitarConsumos: boolean;
   noSePresento: boolean;
   cancelarEstadia: boolean;
   /** «Reserva»: «Crear cliente a partir de este huésped» pide editar la estadía (vincularla) Y crear un cliente (permiso de Clientes). */
@@ -83,6 +85,7 @@ const NINGUNA: OfertasDeReservas = {
   crearReserva: false,
   registrarEntrada: false,
   registrarSalida: false,
+  habilitarConsumos: false,
   noSePresento: false,
   cancelarEstadia: false,
   editarEstadia: false,
@@ -127,6 +130,7 @@ export async function ofertasDeReservas(contexto: ContextoOperativo): Promise<Of
     crearReserva: ofertaDe("estadias.crear", permisos).permitida,
     registrarEntrada: ofertaDe("estadias.registrar_entrada", permisos).permitida,
     registrarSalida: ofertaDe("estadias.registrar_salida", permisos).permitida,
+    habilitarConsumos: ofertaDe("estadias.habilitar_consumos", permisos).permitida,
     noSePresento: ofertaDe("estadias.marcar_no_show", permisos).permitida,
     cancelarEstadia: ofertaDe("estadias.cancelar", permisos).permitida,
     editarEstadia: ofertaDe("estadias.editar", permisos).permitida,

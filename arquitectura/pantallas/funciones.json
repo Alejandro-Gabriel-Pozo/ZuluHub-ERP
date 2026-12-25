@@ -2849,16 +2849,12 @@
       "vence": "2027-03-10"
     },
     "reservas.noPermitirConsumos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-110): el servidor va primero; la pantalla es un PR aparte.",
-      "tramo": "Consumos a la habitación, pantalla: «Permite cargar consumos a la habitación» en la ficha de la estadía.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.volverAPermitirConsumos": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-110): el servidor va primero; la pantalla es un PR aparte.",
-      "tramo": "Consumos a la habitación, pantalla: «Permite cargar consumos a la habitación» en la ficha de la estadía.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.ajustarPrecio": {
       "estado": "CON_PANTALLA",

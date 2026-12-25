@@ -64,6 +64,8 @@ export type HabitacionDeLaLista = Readonly<{
 
 /** Qué acciones se le ofrecen a la persona (las calcula el servidor con el permiso de cada una). */
 export type OfertasDeLaPantalla = Readonly<{
+  /** Volver a «sí» en «Permite cargar consumos a la habitación». */
+  habilitarConsumos: boolean;
   editarTiposDeEmpresa: boolean;
   crearTipo: boolean;
   editarTipo: boolean;

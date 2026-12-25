@@ -2,7 +2,11 @@ import { Aviso } from "../../componentes/Aviso";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { VentanaDeVincularLaFicha } from "./VentanaDeVincularLaFicha.cliente";
-import { AccionesDeLaHabitacion, type AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
+import {
+  AccionesDeLaHabitacion,
+  BotonDeConsumos,
+  type AccionesLigadas,
+} from "./AccionesDeLaHabitacion.cliente";
 import { PrecioDeLaHabitacion } from "./PrecioDeLaHabitacion";
 import type { AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
 import type { ReservaArmada, VerElReparto } from "./vista-de-la-reserva";
@@ -19,6 +23,7 @@ import estilos from "./Reserva.module.css";
 export function PantallaDeLaReserva({
   reserva,
   acciones,
+  consumos = {},
   modificar = {},
   precios = {},
   poner = {},
@@ -27,6 +32,8 @@ export function PantallaDeLaReserva({
 }: Readonly<{
   reserva: ReservaArmada;
   acciones: Readonly<Record<string, AccionesLigadas>>;
+  /** Por estadía, la acción de cambiar el «sí o no» de consumos ya ligada; solo si la persona puede en ese sentido. */
+  consumos?: Readonly<Record<string, AccionDeFormulario>> | undefined;
   /** Por estadía, las acciones de modificar ya ligadas con la estadía y la versión que se ve (DEC-RES-049). */
   modificar?: Readonly<Record<string, AccionesDeModificar>>;
   /** Por estadía y noche, las acciones del precio ya ligadas. */
@@ -109,6 +116,9 @@ export function PantallaDeLaReserva({
                   acciones={acciones[t.id] ?? {}}
                   ventana={reserva.ventana}
                 />
+              )}
+              {t.consumos == null ? null : (
+                <BotonDeConsumos consumos={t.consumos} accion={consumos[t.id]} />
               )}
               {Object.values(t.modificar).every((parte) => parte === null) ? null : (
                 <div className={estilos["acciones"]}>
