@@ -1,6 +1,11 @@
-import { ANCHO_DE_LA_LETRA_MM, FRACCIONES_DE_LA_CABECERA, LETRA_EN_PT } from "./medidas-del-papel";
+import {
+  ANCHO_DE_LA_LETRA_MM,
+  FRACCIONES_DE_LA_CABECERA,
+  LETRA_EN_PT,
+  LOGO_EN_MM,
+} from "./medidas-del-papel";
 import { GROSOR, GROSOR_FUERTE, mm, type Pincel } from "./pincel-del-pdf";
-import type { HojaParaElPdf } from "./tipos-del-pdf";
+import type { HojaConLogoListo, HojaParaElPdf } from "./tipos-del-pdf";
 
 /**
  * El encabezado y el pie de la hoja, con las mismas medidas que la hoja en pantalla (`HojaA4.module.css`). Cada bloque se escribe una sola
@@ -19,7 +24,7 @@ export type QrParaElPdf = Readonly<{
 
 export function encabezado(
   p: Pincel,
-  h: HojaParaElPdf,
+  h: HojaConLogoListo,
   x: number,
   y: number,
   ancho: number,
@@ -57,7 +62,7 @@ export function encabezado(
 }
 
 /** Emisor | letra y código | tipo, número y datos. */
-function cabecera(p: Pincel, h: HojaParaElPdf, x: number, y: number, ancho: number): number {
+function cabecera(p: Pincel, h: HojaConLogoListo, x: number, y: number, ancho: number): number {
   const { emisor, datos } = FRACCIONES_DE_LA_CABECERA;
   const resto = ancho - ANCHO_DE_LA_LETRA;
   const ladoDelEmisor = (resto * emisor) / (emisor + datos);
@@ -67,17 +72,31 @@ function cabecera(p: Pincel, h: HojaParaElPdf, x: number, y: number, ancho: numb
   const xDerecha = xCentro + ANCHO_DE_LA_LETRA;
 
   let yIzquierda = y + RELLENO;
-  if (h.nombreDeFantasia !== null) {
-    yIzquierda += p.texto(h.nombreDeFantasia, x + RELLENO, yIzquierda, interior, {
-      tam: LETRA_EN_PT.nombre,
-      negrita: true,
-    });
+  // Con logo (DEC-FIS-054) los nombres van a su derecha y el resto del emisor, debajo de los dos, como en la hoja en pantalla (`.marca`). Sin logo el trazado es el de siempre, byte por byte.
+  const reservado = h.logoListo === null ? 0 : mm(LOGO_EN_MM.lado + LOGO_EN_MM.separacion);
+  const yDeLaMarca = yIzquierda;
+  const nombres = [h.nombreDeFantasia, h.nombreDeLaSucursal].filter((n) => n !== null);
+  const estiloDelNombre = { tam: LETRA_EN_PT.nombre, negrita: true };
+  if (h.logoListo !== null) {
+    // Centrados con el logo, como en la hoja en pantalla (`.marca`); si son más altos que el logo, arrancan arriba.
+    const altoDeLosNombres = nombres.reduce(
+      (suma, n) => suma + p.alto(n, interior - reservado, estiloDelNombre),
+      0,
+    );
+    yIzquierda += Math.max(0, (mm(LOGO_EN_MM.lado) - altoDeLosNombres) / 2);
   }
-  if (h.nombreDeLaSucursal !== null) {
-    yIzquierda += p.texto(h.nombreDeLaSucursal, x + RELLENO, yIzquierda, interior, {
-      tam: LETRA_EN_PT.nombre,
-      negrita: true,
-    });
+  for (const nombre of nombres) {
+    yIzquierda += p.texto(
+      nombre,
+      x + RELLENO + reservado,
+      yIzquierda,
+      interior - reservado,
+      estiloDelNombre,
+    );
+  }
+  if (h.logoListo !== null) {
+    p.imagen(h.logoListo, x + RELLENO, yDeLaMarca, mm(LOGO_EN_MM.lado));
+    yIzquierda = Math.max(yIzquierda, yDeLaMarca + mm(LOGO_EN_MM.lado)) + mm(LOGO_EN_MM.debajo);
   }
   for (const fila of h.emisor) yIzquierda += p.fila(fila, x + RELLENO, yIzquierda, interior, TAM);
   if (h.contacto !== null)
