@@ -177,13 +177,30 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar un ticket 
     const selector = pagina.getByRole("combobox", { name: "Ticket", exact: true });
     expect(await selector.inputValue()).toBe(entero.ticketId);
     await pagina.getByRole("button", { name: "Cobrar $ 1.000,00", exact: true }).waitFor();
+    // Con la red lenta: elegido otro ticket y mientras carga, «Cobrar» no cobra el que se estaba viendo (ni con dos toques).
+    const cobrosAntes = await contar(
+      "select count(*)::text as n from cobro where empresa_id = $1",
+      [mundo.empresa],
+    );
+    await pagina.route("**/cobrar?ticket=*", async (ruta) => {
+      await new Promise((seguir) => setTimeout(seguir, 3000));
+      await ruta.continue();
+    });
     await selector.selectOption(conPagos.ticketId);
+    const cobrar = pagina.getByRole("button", { name: "Cobrar $ 1.000,00", exact: true });
+    expect(await cobrar.isDisabled()).toBe(true);
+    await cobrar.dblclick({ force: true });
     await pagina.waitForURL(`**/cobrar?ticket=${conPagos.ticketId}`);
     await pagina
       .getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", { exact: false })
       .waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(await pagina.getByRole("button", { name: /^Cobrar \$/ }).count()).toBe(0);
+    await pagina.unroute("**/cobrar?ticket=*");
+    expect(
+      await contar("select count(*)::text as n from cobro where empresa_id = $1", [mundo.empresa]),
+    ).toBe(cobrosAntes);
+    expect(await estadoDe(entero.ticketId)).toBe("EMITIDO");
     await pagina.getByRole("link", { name: "Cobrar a cuenta", exact: true }).click();
     await pagina.waitForURL(`**${rutaDeLaFichaDeCuenta(otro.clienteId)}/cobrar-a-cuenta`);
     expect(
