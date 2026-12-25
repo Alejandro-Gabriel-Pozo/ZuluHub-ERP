@@ -150,9 +150,38 @@ jobs:
           PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}
           SUBIR_A_R2: ${{ needs.validar.outputs.subir_a_r2 }}
 
+      - name: "Preparar: los errores al registro salen sin datos (el repositorio es público)"
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/errores"
+          cat > "$RUNNER_TEMP/sin-datos.sh" <<'SIN_DATOS'
+          # Un error de la base puede traer nombre, mail o CUIT. Al registro va SOLO el paso y el tipo (vocabulario cerrado o un SQLSTATE); el texto queda en un archivo que se sube cifrado.
+          tipo_de_error() {
+            if grep -qE 'could not connect|connection to server|could not translate host|password authentication' "$1"; then
+              echo "conexión o credenciales"
+              return
+            fi
+            codigos="$(sed -nE 's/^(psql:[^ ]+:[0-9]+: )?(ERROR|FATAL):  ([0-9A-Z]{5})$/\3/p' "$1" | sort -u | head -n 3 | tr '\n' ' ')"
+            if [ -n "$codigos" ]; then echo "SQL $codigos"; elif grep -qi 'permission denied' "$1"; then echo "permiso"; else echo "desconocido"; fi
+          }
+          informar_error() {
+            estado=$?
+            if [ "$estado" -ne 0 ]; then
+              echo "::error::Falló «$PASO». Tipo de error: $(tipo_de_error "$RUNNER_TEMP/errores/$PASO.log"). El detalle va cifrado en el artefacto de errores."
+            fi
+          }
+          callar_errores() {
+            PASO="$1"
+            exec 2> "$RUNNER_TEMP/errores/$PASO.log"
+            trap informar_error EXIT
+          }
+          SIN_DATOS
+
       - name: "Guardia de rol: quien respalda tiene que evadir RLS (si no, se corta ANTES de leer)"
         run: |
           set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "guardia de rol"
           evade=$(PGOPTIONS='-c default_transaction_read_only=on' psql "$PEDERNAL_DB_MIGRACIONES" -tAc "SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user")
           if [ "$evade" != "t" ]; then
             echo "::error::El rol de PEDERNAL_DB_DUENO_DIRECTA no evade RLS (rolbypassrls=$evade): la copia saldría incompleta sin avisar. No se respalda."
@@ -171,6 +200,7 @@ jobs:
         shell: bash
         run: |
           set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "volcado"
           mkdir -p "$RUNNER_TEMP/respaldo"
           cd "$RUNNER_TEMP/respaldo"
 
@@ -206,6 +236,7 @@ jobs:
           # valores que el bloque `DO` de la restauración de control (comparados en cada corrida).
           cat > manifiesto.sql <<'SQL'
           \set ON_ERROR_STOP on
+          \set VERBOSITY sqlstate
           \pset format unaligned
           \pset tuples_only on
           BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
@@ -272,6 +303,7 @@ jobs:
         shell: bash
         run: |
           set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "restauracion de control"
           cd "$RUNNER_TEMP/respaldo"
           CONTROL_PW="$(openssl rand -hex 16)"
 
@@ -280,7 +312,7 @@ jobs:
             "postgres@$POSTGRES_18_DIGEST" >/dev/null
 
           limpiar() { docker rm -f pedernal_respaldo_control >/dev/null 2>&1 || true; }
-          trap limpiar EXIT
+          trap 'informar_error; limpiar' EXIT
 
           listo=""
           for _ in $(seq 1 30); do
@@ -313,6 +345,7 @@ jobs:
 
           cat > manifiesto-restaurado.sql <<'SQL'
           \set ON_ERROR_STOP on
+          \set VERBOSITY sqlstate
           \pset format unaligned
           \pset tuples_only on
           DO $do$
@@ -367,7 +400,9 @@ jobs:
           if ! jq -e -n --slurpfile a canonical.json --slurpfile b canonical_restaurado.json \
             '$a[0].tablas == $b[0].tablas and $a[0].ultima_migracion == $b[0].ultima_migracion'; then
             echo "::error::La restauración de control NO coincide con la foto original. No se cifra ni se sube nada."
-            diff <(jq -S .tablas canonical.json) <(jq -S .tablas canonical_restaurado.json) || true
+            # Solo los NOMBRES de las tablas que difieren: las filas y las huellas muestran el volumen del cliente.
+            jq -n -r --slurpfile a canonical.json --slurpfile b canonical_restaurado.json \
+              '($a[0].tablas + $b[0].tablas | keys[]) as $t | select($a[0].tablas[$t] != $b[0].tablas[$t]) | "  difiere: " + $t'
             exit 1
           fi
           echo "La restauración de control coincide: la copia es completa y consistente."
@@ -413,6 +448,7 @@ jobs:
         shell: bash
         run: |
           set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "cifrado"
           cd "$RUNNER_TEMP/respaldo"
           jq --arg hora "$(TZ=America/Argentina/Buenos_Aires date -Iseconds)" \
              --arg corrida "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
@@ -438,8 +474,11 @@ jobs:
           rm -f "$NOMBRE_BASE.tar.descifrado"
 
           sha_gpg="$(sha256sum "$NOMBRE_BASE.tar.gpg" | cut -d' ' -f1)"
-          jq --arg sha "$sha_gpg" '. + {sha256_del_archivo_cifrado: $sha}' manifiesto.json > manifiesto.json.tmp
-          mv manifiesto.json.tmp manifiesto.json
+          # A R2 va SIN CIFRAR solo este manifiesto reducido (dueño: fechas, tamaños, cantidades y huellas; sin nombres de personas ni de roles, direcciones ni claves). Se arma campo por
+          # campo (lista de permitidos): el completo, con quién aprobó y el rol, ya quedó DENTRO del .tar.gpg.
+          jq --arg sha "$sha_gpg" --argjson tamano "$(stat -c%s "$NOMBRE_BASE.tar.gpg")" \
+            '{hora_art, huella_de_contenido, sha256_del_archivo_cifrado: $sha, tamano_del_archivo_cifrado: $tamano, cantidad_migraciones, ultima_migracion: (.ultima_migracion | {nombre, checksum}), tablas: (.tablas | map_values({filas, huella}))}' \
+            manifiesto.json > manifiesto-para-r2.json
         env:
           HUELLA_CONTENIDO: ${{ steps.identidad.outputs.huella_contenido }}
           NOMBRE_BASE: ${{ steps.identidad.outputs.nombre_base }}
@@ -450,9 +489,8 @@ jobs:
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: ${{ steps.identidad.outputs.nombre_base }}
-          path: |
-            ${{ runner.temp }}/respaldo/${{ steps.identidad.outputs.nombre_base }}.tar.gpg
-            ${{ runner.temp }}/respaldo/manifiesto.json
+          # SOLO el archivo cifrado (el manifiesto, con filas por tabla, ya va adentro): en un repositorio público el artefacto lo puede bajar cualquiera.
+          path: ${{ runner.temp }}/respaldo/${{ steps.identidad.outputs.nombre_base }}.tar.gpg
           retention-days: 3
           if-no-files-found: error
 
@@ -486,7 +524,7 @@ jobs:
           fi
 
           # El manifiesto va ÚLTIMO: una copia sin manifiesto no existe (la limpieza la reconoce como huérfana y la borra).
-          aws s3 cp manifiesto.json "s3://$PEDERNAL_R2_BUCKET/$PREFIJO.manifiesto.json" \
+          aws s3 cp manifiesto-para-r2.json "s3://$PEDERNAL_R2_BUCKET/$PREFIJO.manifiesto.json" \
             --endpoint-url "$endpoint" --region auto --content-type application/json
 
           echo "Subido a R2: $PREFIJO.tar.gpg (sha-256 $sha_subido, metadato recibido: $recibido)"
@@ -584,3 +622,25 @@ jobs:
           PEDERNAL_R2_SECRET_ACCESS_KEY: ${{ secrets.PEDERNAL_R2_SECRET_ACCESS_KEY }}
           PEDERNAL_R2_CUENTA: ${{ vars.PEDERNAL_R2_CUENTA }}
           PEDERNAL_R2_BUCKET: ${{ vars.PEDERNAL_R2_BUCKET }}
+
+      - name: "Cifrar el detalle de los errores"
+        id: errores
+        if: failure()
+        shell: bash
+        run: |
+          set -eu
+          [ -d "$RUNNER_TEMP/errores" ] && [ -n "$(ls -A "$RUNNER_TEMP/errores")" ] || exit 0
+          tar -cf - -C "$RUNNER_TEMP" errores | gpg --batch --yes --pinentry-mode loopback --passphrase-file <(printf '%s' "$PEDERNAL_RESPALDO_FRASE") \
+            --symmetric --cipher-algo AES256 --output "$RUNNER_TEMP/errores.tar.gpg"
+          echo "hay=true" >> "$GITHUB_OUTPUT"
+        env:
+          PEDERNAL_RESPALDO_FRASE: ${{ secrets.PEDERNAL_RESPALDO_FRASE }}
+
+      - name: "Subir el detalle de los errores, cifrado (dura 3 días)"
+        if: failure() && steps.errores.outputs.hay == 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: errores-del-respaldo-cifrados
+          path: ${{ runner.temp }}/errores.tar.gpg
+          retention-days: 3
+          if-no-files-found: error
