@@ -1132,8 +1132,8 @@ Si: Decidir: que el aviso de la T diga «con desayuno» solo cuando la tarifa in
   - La cita 2 completa los puntos 1c y 3. El plan para separar la noche por alícuota y el ejemplo con la factura T están pedidos a Fiscal; la verificación de anular y volver a cargar un cargo, a Reservas. El listado de casos del punto 7 está pedido a Caja.
   - La cita 3 reemplaza la propuesta de Fiscal que el orquestador le había llevado (la pregunta sobre cómo se pagó, con cuatro opciones, y la confirmación de «Quitar la T vinculada») y, en lo que dice, los motivos del punto 3 de la cita 1. Las citas anteriores quedan como están.
   - La cita 4 reemplaza de la cita 3 la pregunta sobre cómo se pagó y los motivos de pago, y deja firme «Quitar la T vinculada».
-  - En la cita 6, el texto para cuando la tarifa no incluye desayuno («por el alojamiento») es SUPUESTO del orquestador, no cita del dueño.
   - La cita 5 contesta la hoja del orquestador sobre el orden de cobro con reintegro (1), los cinco textos de «Cuenta de la estadía» (2) y copiar los incluidos al precio a mano (3).
+  - En la cita 6, el texto para cuando la tarifa no incluye desayuno («por el alojamiento») es SUPUESTO del orquestador, no cita del dueño.
   - Los dos textos que A-78 marca como SUPUESTO del orquestador quedan resueltos acá: «Tiene ventas sin facturar. Facturalas primero.» aprobado, y «Pedile a un gerente o administrador que la facture.» cambiado por el de la respuesta 10.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
