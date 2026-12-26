@@ -774,7 +774,13 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           join(CARPETA_DE_MIGRACIONES, "reversiones", "0154_revertir_venta_sin_emision_base.sql"),
           "utf8",
         );
+        // Los motivos por empresa (0290) usan el orden de texto de la lista del sistema (0027): se bajan antes.
+        const deMotivos = await readFile(
+          join(CARPETA_DE_MIGRACIONES, "reversiones", "0290_revertir_motivos_por_empresa.sql"),
+          "utf8",
+        );
         await c.query("begin");
+        await c.query(deMotivos);
         await c.query(deCargoEnCuenta);
         await c.query(deCajaFuerte);
         await c.query(deImportacion);
