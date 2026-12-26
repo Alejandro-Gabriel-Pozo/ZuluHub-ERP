@@ -23,14 +23,10 @@
   list-style: none;
 }
 
+/* La misma disposición que el detalle del servicio: número e importe arriba y, abajo, estado y hora a todo el ancho; con letra grande no corre la página. */
 .fila {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  /* El estado va en su propio renglón, a todo el ancho: con letra grande no corre la página ni parte el importe. */
-  grid-template-areas:
-    "numero numero importe"
-    "hora hora importe"
-    "estado estado estado";
+  grid-template-columns: 1fr auto;
   gap: var(--espacio-1) var(--espacio-3);
   min-height: var(--objetivo-minimo);
   padding: var(--espacio-3);
@@ -46,24 +42,23 @@
 }
 
 .numero {
-  grid-area: numero;
+  grid-row: 1;
+  grid-column: 1;
   font-weight: var(--tipo-peso-fuerte);
 }
 
-.estado {
-  grid-area: estado;
-  color: var(--color-texto-suave);
-}
-
-.hora {
-  grid-area: hora;
-  color: var(--color-texto-suave);
-}
-
+/* En el código va después del estado (el orden del nombre accesible); se ve arriba, a la derecha. */
 .importe {
-  grid-area: importe;
-  align-self: center;
+  grid-row: 1;
+  grid-column: 2;
+  text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.estado {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  color: var(--color-texto-suave);
 }
 
 .renglon {

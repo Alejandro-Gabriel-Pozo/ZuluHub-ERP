@@ -5,6 +5,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
+import "../../tokens.css";
 import { restaurarConexion, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
@@ -194,6 +195,17 @@ describe("venta a cuenta saldada desde la cuenta (dueño, 26/12/2026)", () => {
       "Ticket N.º 1, Por cobrar",
     ]);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con letra normal una fila común ocupa dos renglones, no tres", async () => {
+    await render(
+      <ListaDeTickets
+        lista={{ fechaNegocio: "2026-11-17", tickets: [fila(2, { facturado: true }), fila(1)] }}
+        textos={textosDeTicketsDelDia()}
+      />,
+    );
+    for (const enlace of page.getByRole("link").elements())
+      expect(enlace.getBoundingClientRect().height).toBeLessThan(90);
   });
 
   it.each(["24px", "28px"])(

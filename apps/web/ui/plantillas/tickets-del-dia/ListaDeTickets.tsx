@@ -40,8 +40,9 @@ export function ListaDeTickets({ lista, textos }: PropsDeListaDeTickets) {
                   aria-label={nombreAccesibleDeLaFila(t, textos)}
                 >
                   <span className={estilos["numero"]}>{rotuloDelTicket(t.numero)}</span>{" "}
-                  <span className={estilos["estado"]}>{textoDelEstado(t, textos)}</span>{" "}
-                  <span className={estilos["hora"]}>{horaParaMostrar(t.emitidoEn)}</span>{" "}
+                  <span className={estilos["estado"]}>
+                    {textoDelEstado(t, textos)} · {horaParaMostrar(t.emitidoEn)}
+                  </span>{" "}
                   <span className={estilos["importe"]}>
                     {importe.tachado ? <s>{sinCorte(importe.monto)}</s> : sinCorte(importe.monto)}
                   </span>
