@@ -332,11 +332,12 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     expect((await papelDe(w, deLaParte.precuentaId)).join(" ")).toMatch(/Mesa \d+ · Cuenta 2/);
   });
 
-  it("una parte con el ticket anulado no sale en «Toda la mesa»: ni como deuda ni como pagada", async () => {
-    const w = await mundo();
+  /** Mesa de $ 200 dividida en dos, con la primera parte cobrada y después anulado su ticket. */
+  const conUnaParteAnulada = async (w: Mundo) => {
     const a = await mesa(w, 2);
-    const [una] = await dividir(w, a.cuenta, a.lineas);
+    const [una, otra] = await dividir(w, a.cuenta, a.lineas);
     const venta = await cobrar(w, una, "100.00");
+    const antes = valorDe(await imprimir(w, a.cuenta));
     const [t] = await m.filas<{ e: string }>(
       "select id as e from ticket_ejemplar where ticket_id = $1",
       [venta.ticketId],
@@ -352,10 +353,51 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
         sucursalDeTrabajo: w.e.sucursal,
       }),
     );
-    const r = valorDe(await imprimir(w, a.cuenta));
-    expect(await precuentas(a.cuenta)).toEqual([{ numero: 1, total: "100.00", pagado: "0.00" }]);
-    const papel = (await papelDe(w, r.precuentaId)).join(" ");
-    expect(papel).not.toMatch(/Cuenta 1|Pagado/);
+    return { cuenta: a.cuenta, una, otra, antes, ticketId: venta.ticketId };
+  };
+
+  it("parte pagada y después anulada: «Toda la mesa» la mostraba pagada, después no la cuenta, y el papel nuevo reemplaza", async () => {
+    const w = await mundo();
+    const a = await conUnaParteAnulada(w);
+    const antes = (await papelDe(w, a.antes.precuentaId)).join(" ");
+    expect(antes).toMatch(/Cuenta 1.*Pagado/);
+    const despues = valorDe(await imprimir(w, a.cuenta));
+    expect(await precuentas(a.cuenta)).toEqual([
+      { numero: 1, total: "200.00", pagado: "100.00" },
+      { numero: 2, total: "100.00", pagado: "0.00" },
+    ]);
+    const papel = (await papelDe(w, despues.precuentaId)).join(" ");
+    expect(papel).not.toMatch(/Cuenta 1|Pagado|Reimpresión/);
+    expect(papel).toContain("Reemplaza a la cuenta de las");
+  });
+
+  it("la parte anulada no se vuelve a cobrar: la cuenta queda CERRADA con su único ticket ANULADO", async () => {
+    const w = await mundo();
+    const a = await conUnaParteAnulada(w);
+    const reintento = await m.salon.cobrarMesa(w.e.gerente, {
+      sucursalDeTrabajo: w.e.sucursal,
+      claveIdempotencia: nuevaClave(),
+      cuentaId: a.una,
+      ejemplarId: nuevoId(),
+      totalEsperado: monto("100.00"),
+      cobro: {
+        cajaId: w.caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: w.caja.medios["EFECTIVO"] as string,
+            cuentaDeCobroId: null,
+            importe: monto("100.00"),
+          },
+        ],
+      },
+    });
+    expect(reintento.ok).toBe(false);
+    expect(
+      await m.filas<{ cuenta: string; ticket: string }>(
+        "select c.estado as cuenta, t.estado as ticket from cuenta_consumo c join ticket t on t.cuenta_id = c.id where c.id = $1",
+        [a.una],
+      ),
+    ).toEqual([{ cuenta: "CERRADA", ticket: "ANULADO" }]);
   });
 
   it("al unir mesas, la cuenta destino hereda la marca de la de origen", async () => {
