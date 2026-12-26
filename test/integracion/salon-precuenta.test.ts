@@ -86,7 +86,7 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     ).cuentaId;
     const lineas: string[] = [];
     for (let i = 0; i < n; i++) lineas.push(await agregar(w, cuenta));
-    await enviar(w, cuenta);
+    if (n > 0) await enviar(w, cuenta);
     return { cuenta, lineas };
   };
   const imprimir = (
@@ -412,6 +412,68 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     expect(await es(una, w.e.operador)).toBe(true);
     const otra = await mundo();
     expect(await es(una, otra.e.gerente)).toBe(false);
+  });
+
+  /** Una mesa con UN renglón de `cantidad` gaseosas, enviado. */
+  const mesaConCantidad = async (w: Mundo, cantidad: string) => {
+    const { cuenta } = await mesa(w, 0);
+    const lineaId = nuevoId();
+    valorDe(
+      await m.salon.agregarAlPedido(w.e.gerente, {
+        cuentaId: cuenta,
+        lineaId,
+        productoId: w.gaseosa.producto,
+        opcionIds: [],
+        cantidad,
+      }),
+    );
+    await enviar(w, cuenta);
+    return { cuenta, lineaId };
+  };
+  const textoDelPapel = async (w: Mundo, cuentaId: string) =>
+    (await papelDe(w, valorDe(await imprimir(w, cuentaId)).precuentaId)).join("\n");
+
+  it.each(["2", "3"])("con %s unidades el papel sale, con su «c/u»", async (cantidad) => {
+    const w = await mundo();
+    const a = await mesaConCantidad(w, cantidad);
+    const papel = await textoDelPapel(w, a.cuenta);
+    expect(papel).toContain("100,00 c/u");
+    expect(papel).toContain(`${cantidad}00,00`);
+  });
+
+  it("mesa dividida tras anular 1 de 3: el papel de «Toda la mesa» sale con lo que queda", async () => {
+    const w = await mundo();
+    const a = await mesaConCantidad(w, "3");
+    const anulada = valorDe(
+      await m.salon.anularItemEnviado(w.e.gerente, {
+        cuentaId: a.cuenta,
+        lineaId: a.lineaId,
+        cantidad: "1",
+        motivo: "Se cayó",
+        destino: "VOLVIO_O_NO_SE_PREPARO",
+        avisoId: nuevoId(),
+      }),
+    );
+    const otra = await agregar(w, a.cuenta);
+    await enviar(w, a.cuenta);
+    await dividir(w, a.cuenta, [anulada.lineaDelResto as string, otra]);
+    const papel = await textoDelPapel(w, a.cuenta);
+    expect(papel).toContain("100,00 c/u");
+    expect(papel).toMatch(/Total\s+300,00/);
+  });
+
+  it("un precio con 3 decimales: el papel sale, sin «c/u» y con el importe del renglón", async () => {
+    const w = await mundo();
+    await m.precio({
+      empresa: w.e.empresa,
+      producto: w.gaseosa.producto,
+      precio: "100.125",
+      desde: "2026-06-01T00:00:00Z",
+    });
+    const a = await mesaConCantidad(w, "2");
+    const papel = await textoDelPapel(w, a.cuenta);
+    expect(papel).not.toContain("c/u");
+    expect(papel).toContain("200,25");
   });
 
   const avisa = async (w: Mundo, cuentaId: string) =>

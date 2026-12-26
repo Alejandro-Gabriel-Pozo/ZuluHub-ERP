@@ -1,5 +1,8 @@
 import { cantidadParaMostrar } from "../../../primitivas/cantidad/cantidad-para-mostrar";
-import { importeParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
+import {
+  importeParaMostrar,
+  precioUnitarioParaMostrar,
+} from "../../../primitivas/dinero/importe-para-mostrar";
 import {
   columnasDelPapel,
   envolver,
@@ -132,9 +135,12 @@ export function documentoDePrecuenta(
       );
       for (const d of l.detalle) lineas.push(...sangrado(d, columnas));
       if (l.precioUnitario !== null) {
-        const unitario = importeParaMostrar(l.precioUnitario);
+        const unitario = precioUnitarioParaMostrar(l.precioUnitario);
         if (!unitario.ok) return err("IMPORTE_NO_MOSTRABLE");
-        lineas.push(...sangrado(`${unitario.valor} ${TEXTOS_DE_LA_PRECUENTA.cadaUno}`, columnas));
+        // Con más de dos decimales de verdad no hay «c/u»: el importe del renglón sale igual.
+        if (unitario.valor !== null) {
+          lineas.push(...sangrado(`${unitario.valor} ${TEXTOS_DE_LA_PRECUENTA.cadaUno}`, columnas));
+        }
       }
     }
   }

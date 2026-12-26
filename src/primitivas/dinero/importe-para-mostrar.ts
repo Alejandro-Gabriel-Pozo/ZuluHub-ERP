@@ -18,3 +18,17 @@ export function importeParaMostrar(texto: string): Resultado<string, ErrorDeImpo
   const conMiles = enteros.replace(/\B(?=(\d{3})+$)/g, ".");
   return ok(`${conMiles},${decimales.padEnd(2, "0")}`);
 }
+
+/** Un precio unitario trae hasta 6 decimales (`numeric(18,6)`): como lo guarda la base, «500.000000». */
+const PRECIO_CON_MAS_DE_DOS_DECIMALES = /^\d{1,9}\.\d{2}\d*[1-9]$/;
+
+/**
+ * UN PRECIO UNITARIO PARA EL PAPEL: se quitan SOLO los ceros que sobran y NUNCA se redondea. Si de verdad tiene más de 2 decimales no hay forma fiel de escribirlo
+ * y es `null`: quien arma el papel no pone ese renglón. Previene: un papel que no sale porque la base guarda «500.000000», y un precio redondeado que no multiplica.
+ */
+export function precioUnitarioParaMostrar(
+  texto: string,
+): Resultado<string | null, ErrorDeImporteParaMostrar> {
+  const sinCeros = /\.\d+$/.test(texto) ? texto.replace(/0+$/, "").replace(/\.$/, "") : texto;
+  return PRECIO_CON_MAS_DE_DOS_DECIMALES.test(sinCeros) ? ok(null) : importeParaMostrar(sinCeros);
+}
