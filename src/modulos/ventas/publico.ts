@@ -192,3 +192,10 @@ export type {
   ErrorDelCargoACuenta,
 } from "./casos-de-uso/puertos-de-cuenta-corriente";
 export { MOTIVO_DEL_SISTEMA, motivoEscritoDeAnulacion } from "./dominio/motivo";
+export {
+  estaSaldado,
+  saldadaSoloConNotaDeCredito,
+  type SaldadoDelTicket,
+  type SaldadoDeVentas,
+} from "./casos-de-uso/saldado-del-ticket";
+export type { SaldadoParaMostrar } from "./consultas/saldados";

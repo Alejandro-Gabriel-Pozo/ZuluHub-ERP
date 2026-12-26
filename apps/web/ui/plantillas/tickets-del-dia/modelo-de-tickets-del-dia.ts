@@ -2,6 +2,11 @@ import { cantidadParaMostrar } from "../../../../../src/primitivas/cantidad/cant
 import { horaParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
+import {
+  saldadoSoloConPlata,
+  textoDelSaldado,
+  type SaldadoParaLaPantalla,
+} from "./texto-del-saldado";
 import type { TextosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
 
 /**
@@ -20,6 +25,7 @@ export type TicketDelDiaParaLaPantalla = Readonly<{
   totalVigente: Importe;
   emitidoEn: string;
   facturado: boolean;
+  saldado?: SaldadoParaLaPantalla;
 }>;
 
 export type TicketsDelDiaParaLaPantalla = Readonly<{
@@ -58,23 +64,29 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  saldado?: SaldadoParaLaPantalla;
 }>;
 
 export type EstadoEscrito =
-  "COBRADO" | "COBRADO_Y_FACTURADO" | "ANULADO" | "CORTESIA" | "POR_COBRAR";
+  "COBRADO" | "COBRADO_Y_FACTURADO" | "ANULADO" | "CORTESIA" | "POR_COBRAR" | "SALDADO";
 
 /**
  * Cómo se escribe el estado de un ticket. Lista de permitidos: cualquier otro valor LANZA (un estado nuevo no se dibuja como «Cobrado»; el servidor y la pantalla se enteran juntos).
- * `EMITIDO` es «Por cobrar» (solo salón); `COBRADO` es «Cobrado» y, con comprobante vigente, «Cobrado y facturado».
+ * `EMITIDO` es «Por cobrar»; `COBRADO` es «Cobrado» y, con comprobante vigente, «Cobrado y facturado». Un `EMITIDO` saldado desde la cuenta solo con plata se escribe como el cobrado; con nota de crédito
+ * o compensación es «SALDADO» y el rótulo lo arma `textoDelSaldado`.
  */
-export function estadoEscrito(t: Readonly<{ estado: string; facturado: boolean }>): EstadoEscrito {
+export function estadoEscrito(
+  t: Readonly<{ estado: string; facturado: boolean; saldado?: SaldadoParaLaPantalla | undefined }>,
+): EstadoEscrito {
   switch (t.estado) {
     case "ANULADO":
       return "ANULADO";
     case "CORTESIA":
       return "CORTESIA";
     case "EMITIDO":
-      return "POR_COBRAR";
+      if (t.saldado === undefined) return "POR_COBRAR";
+      if (!saldadoSoloConPlata(t.saldado)) return "SALDADO";
+      return t.facturado ? "COBRADO_Y_FACTURADO" : "COBRADO";
     case "COBRADO":
       return t.facturado ? "COBRADO_Y_FACTURADO" : "COBRADO";
     default:
@@ -82,8 +94,13 @@ export function estadoEscrito(t: Readonly<{ estado: string; facturado: boolean }
   }
 }
 
-export function textoDelEstado(estado: EstadoEscrito, textos: TextosDeTicketsDelDia): string {
-  switch (estado) {
+export function textoDelEstado(
+  t: Readonly<{ estado: string; facturado: boolean; saldado?: SaldadoParaLaPantalla | undefined }>,
+  textos: TextosDeTicketsDelDia,
+): string {
+  switch (estadoEscrito(t)) {
+    case "SALDADO":
+      return textoDelSaldado(t.saldado as SaldadoParaLaPantalla);
     case "ANULADO":
       return textos.anulado;
     case "CORTESIA":
@@ -110,7 +127,7 @@ export function nombreAccesibleDeLaFila(
   t: TicketDelDiaParaLaPantalla,
   textos: TextosDeTicketsDelDia,
 ): string {
-  const estado = textoDelEstado(estadoEscrito(t), textos);
+  const estado = textoDelEstado(t, textos);
   return [
     rotuloDelTicket(t.numero),
     estado,

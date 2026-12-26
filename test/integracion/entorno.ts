@@ -43,6 +43,7 @@ import {
   type RepositorioDeDocumentos,
   type RepositorioDeTickets,
   type VentasDb,
+  type SaldadoDeVentas,
 } from "../../src/modulos/ventas/publico";
 import {
   crearRepositoriosDeClientes,
@@ -157,6 +158,7 @@ import {
   armarTicketsConComprobanteCargado,
   type TicketsConComprobanteCargado,
 } from "../../src/composicion/tickets-con-comprobante-cargado";
+import { armarSaldadoDeVentas } from "../../src/composicion/saldado-de-ventas";
 import {
   crearLecturaDeSucursalBloqueada,
   type LecturaDeSucursalBloqueada,
@@ -242,6 +244,7 @@ export type TxDePrueba = Readonly<{
   PiezasDeCajaEnTx &
   /** Los tickets con un cobro vinculado a un comprobante cargado (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
+  Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
   TxDeIdentidad;
 
 /**
@@ -268,6 +271,7 @@ export function crearEntornoDePrueba(
       sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),
       ...armarPiezasDeCajaEnTx(db),
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
+      saldadoDeVentas: armarSaldadoDeVentas(db),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       lineasDeConjunto: crearRepositorioDeLineasDeConjunto(db.withTables<VentasDb>()),

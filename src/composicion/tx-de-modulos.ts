@@ -42,7 +42,8 @@ import {
 import { armarTxDeSaldos } from "./libro-de-saldos";
 import { crearRepositoriosDeProduccion } from "../modulos/produccion/publico";
 import { crearRepositoriosDeStock } from "../modulos/stock/publico";
-import { crearRepositoriosDeVentas } from "../modulos/ventas/publico";
+import { crearRepositoriosDeVentas, type SaldadoDeVentas } from "../modulos/ventas/publico";
+import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-de-ventas";
 
 /**
  * Lo de los módulos de negocio que lleva la `Tx` compuesta de la puerta de la aplicación (`TxDeApp`): los repositorios de catálogo (E2), ventas (E4)
@@ -82,6 +83,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ topeDeConsumidorFinal: LecturaDelTope }> &
   /** Qué tickets tienen un cobro vinculado a un comprobante de venta cargado vigente (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
+  /** Con qué se saldó cada venta a cuenta (ventas lo usa para facturar y para mostrar el estado). */
+  Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
   /** Lo que «Comprobantes de venta cargados» lee de fiscal (CVC-2b y 2c): los puntos del sistema ACTIVOS (DEC-CVC-014), las letras del emisor en una fecha y el tope de consumidor final. */
   PiezasDeFiscalParaVentaSinEmision;
 
@@ -107,13 +110,14 @@ export function armarPiezasDeModulosEnTx(
     tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
     ...crearRepositoriosDePresupuestos(db),
     membreteDePresupuesto: armarMembreteDePresupuesto(db, catalogo),
-    ...armarAnonimizacionDePartesEnTx(db),
+    ...armarAnonimizacionDePartesEnTx(db, armarLecturasDeLaVentaSaldada(db)),
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
+    saldadoDeVentas: armarSaldadoDeVentas(db),
   };
 }
 

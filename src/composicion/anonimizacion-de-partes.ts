@@ -23,9 +23,16 @@ import {
   type RepositorioDeSaldos,
   type SaldosDb,
 } from "../modulos/saldos_de_partes/publico";
-import { crearRepositoriosDeVentas, type RepositoriosDeVentas } from "../modulos/ventas/publico";
+import {
+  crearRepositoriosDeVentas,
+  estaSaldado,
+  saldadaSoloConNotaDeCredito,
+  type RepositoriosDeVentas,
+  type SaldadoDeVentas,
+} from "../modulos/ventas/publico";
 import { importeCero, importesIguales } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
+import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../puertos/transacciones";
 
@@ -143,13 +150,42 @@ export function fuenteDeDiferenciasDeConciliacion(
   );
 }
 
-/** (4): el cliente tiene un ticket EMITIDO (cerrado, todavía sin cobrar ni anular) a su nombre. */
+/** Lo que la anonimización mira de una venta a cuenta: con qué se saldó y si su factura ya salió (lo arma `saldado-de-ventas.ts`). */
+export type LecturasDeLaVentaSaldada = Readonly<{
+  saldado: SaldadoDeVentas;
+  /** Los comprobantes de esa lista que ya salieron (autorizados) y siguen valiendo. */
+  emitidos(empresa: EmpresaId, comprobanteIds: readonly string[]): Promise<ReadonlySet<string>>;
+}>;
+
+/**
+ * (4): el cliente tiene un ticket EMITIDO (cerrado, sin cobrar en caja ni anular) a su nombre. SUPUESTO (DEC-CLI-006; pendiente de OK del dueño): una venta a cuenta saldada deja de trabar SOLO si ya no
+ * le falta factura: se saldó solo con nota de crédito (no se factura) o su factura ya salió. Saldada con plata o por compensación y sin factura, traba: anonimizado, saldría sin sus datos.
+ */
 export function fuenteDeTicketsAbiertos(
-  tickets: Pick<RepositoriosDeVentas["pendientesDelCliente"], "hayTicketEmitido">,
+  tickets: Pick<RepositoriosDeVentas["pendientesDelCliente"], "ticketsEmitidos">,
+  documentos: Pick<RepositoriosDeVentas["documentos"], "vigentesDe">,
+  venta: LecturasDeLaVentaSaldada,
 ): FuenteDeImpedimentos {
-  return fuenteDePendientes("ventas", (empresa, parteId) =>
-    tickets.hayTicketEmitido(empresa, parteId),
-  );
+  return fuenteDePendientes("ventas", async (empresa, parteId) => {
+    const emitidos = await tickets.ticketsEmitidos(empresa, parteId);
+    if (emitidos.length === 0) return false;
+    const saldados = await venta.saldado.deLosTickets(empresa, emitidos);
+    const porFacturar = emitidos.filter((id) => {
+      const s = saldados.get(id);
+      return !estaSaldado(s) || !saldadaSoloConNotaDeCredito(s);
+    });
+    if (porFacturar.some((id) => !estaSaldado(saldados.get(id)))) return true;
+    if (porFacturar.length === 0) return false;
+    const punteros = await documentos.vigentesDe(empresa, porFacturar);
+    const salieron = await venta.emitidos(
+      empresa,
+      punteros.map((d) => d.comprobanteId),
+    );
+    const facturados = new Set<string>(
+      punteros.filter((d) => salieron.has(d.comprobanteId)).map((d) => d.ticketId),
+    );
+    return porFacturar.some((id) => !facturados.has(id));
+  });
 }
 
 /**
@@ -176,6 +212,7 @@ export type ModulosDeLasFuentes = Readonly<{
   cuentasDeClientes: RepositorioDeCuentasDeClientes;
   compras: RepositoriosDeCompras;
   ventas: RepositoriosDeVentas;
+  ventaSaldada: LecturasDeLaVentaSaldada;
   sesiones: RepositorioDeSesiones;
 }>;
 
@@ -196,7 +233,11 @@ export const REGISTRO_DE_FUENTES: readonly Readonly<{
     id: "ORDENES_DE_COMPRA_PEDIDAS",
     armar: (m) => fuenteDeOrdenesDeCompra(m.compras.ordenesPorEstado, "PEDIDA"),
   },
-  { id: "TICKETS_ABIERTOS", armar: (m) => fuenteDeTicketsAbiertos(m.ventas.pendientesDelCliente) },
+  {
+    id: "TICKETS_ABIERTOS",
+    armar: (m) =>
+      fuenteDeTicketsAbiertos(m.ventas.pendientesDelCliente, m.ventas.documentos, m.ventaSaldada),
+  },
   {
     id: "CAJA_ABIERTA_CON_EL_CLIENTE",
     armar: (m) => fuenteDeCajaAbiertaConElCliente(m.ventas.pendientesDelCliente, m.sesiones),
@@ -272,6 +313,7 @@ export function crearCopiasDePartes(pasos: readonly PasoDeCopiaDeParte[] = []): 
 /** Arma las fuentes de un registro sobre la conexión de la transacción. */
 function fuentesDeLaTransaccion(
   db: ConexionDeTransaccion,
+  ventaSaldada: LecturasDeLaVentaSaldada,
   registro: typeof REGISTRO_DE_FUENTES,
 ): readonly FuenteDeImpedimentos[] {
   const modulos: ModulosDeLasFuentes = {
@@ -279,6 +321,7 @@ function fuentesDeLaTransaccion(
     cuentasDeClientes: crearRepositorioDeCuentasDeClientes(db.withTables<CuentaDelClienteDb>()),
     compras: crearRepositoriosDeCompras(db),
     ventas: crearRepositoriosDeVentas(db),
+    ventaSaldada,
     sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),
   };
   return registro.map((r) => r.armar(modulos));
@@ -286,11 +329,12 @@ function fuentesDeLaTransaccion(
 
 export function armarAnonimizacionDePartesEnTx(
   db: ConexionDeTransaccion,
+  ventaSaldada: LecturasDeLaVentaSaldada,
 ): Readonly<{ anonimizacionDePartes: AnonimizacionDePartesEnTx }> {
   return {
     anonimizacionDePartes: {
       impedimentos: crearImpedimentosDeAnonimizacion(
-        fuentesDeLaTransaccion(db, REGISTRO_DE_FUENTES),
+        fuentesDeLaTransaccion(db, ventaSaldada, REGISTRO_DE_FUENTES),
       ),
       copias: crearCopiasDePartes([crearPasoDeAnonimizacionDeReservas(db)]),
     },

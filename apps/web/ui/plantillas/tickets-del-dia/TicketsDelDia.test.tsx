@@ -91,6 +91,49 @@ describe("ListaDeTickets", () => {
   });
 });
 
+describe("venta a cuenta saldada desde la cuenta (dueño, 26/12/2026)", () => {
+  const saldado = (cobrado: string, notaDeCredito: string, compensado: string) => ({
+    cobrado: monto(cobrado),
+    notaDeCredito: monto(notaDeCredito),
+    compensado: monto(compensado),
+  });
+  const emitido = (n: number, cambios: Record<string, unknown>) =>
+    fila(n, { estado: "EMITIDO", ...cambios });
+
+  it("con plata dice Cobrado; con nota de crédito o compensación, su rótulo; las mezclas, con importes; sin saldar, Por cobrar", async () => {
+    await render(
+      <ListaDeTickets
+        lista={{
+          fechaNegocio: "2026-11-17",
+          tickets: [
+            emitido(6, { saldado: saldado("20500.00", "0.00", "0.00") }),
+            emitido(5, { facturado: true, saldado: saldado("20500.00", "0.00", "0.00") }),
+            emitido(4, { saldado: saldado("0.00", "20500.00", "0.00") }),
+            emitido(3, { saldado: saldado("0.00", "0.00", "20500.00") }),
+            emitido(2, { saldado: saldado("500.00", "0.00", "20000.00") }),
+            emitido(1, {}),
+          ],
+        }}
+        textos={textosDeTicketsDelDia()}
+      />,
+    );
+    expect(
+      page
+        .getByRole("link")
+        .elements()
+        .map((e) => e.getAttribute("aria-label")?.split(", 21:14")[0]?.replace(/\s/g, " ")),
+    ).toEqual([
+      "Ticket N.º 6, Cobrado",
+      "Ticket N.º 5, Cobrado y facturado",
+      "Ticket N.º 4, Saldado con nota de crédito",
+      "Ticket N.º 3, Saldado por compensación",
+      "Ticket N.º 2, Cobrado $ 500,00 · Saldado por compensación $ 20.000,00",
+      "Ticket N.º 1, Por cobrar",
+    ]);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+});
+
 const renglon = {
   lineaCuentaId: "l-1",
   descripcion: "Milanesa",

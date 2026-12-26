@@ -1,3 +1,4 @@
+import type { SaldadoParaLaPantalla } from "../tickets-del-dia/texto-del-saldado";
 /**
  * El modelo de las pantallas del servicio de la sucursal (SAL-SRV): las rutas, el pedido de cada acción y el cursor de las páginas. Puro: sin React ni servidor. La pantalla no valida el negocio (permiso,
  * sucursal, mesas abiertas): lo decide el servidor dentro de su transacción. Los tipos son lo que entrega `servicios-web.ts` (`ServicioAbiertoParaLaPantalla`, `ListaDeServiciosParaLaPantalla`,
@@ -40,6 +41,7 @@ export type DetalleDelServicioParaLaPantalla = Readonly<{
     totalVigente: Importe;
     totalCobrado: Importe;
     emitidoEn: string;
+    saldado?: SaldadoParaLaPantalla;
   }>[];
   siguiente: Readonly<{ emitidoEn: string; id: string }> | null;
 }>;
