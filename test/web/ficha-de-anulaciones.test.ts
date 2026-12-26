@@ -40,6 +40,7 @@ describe("ficha de la pantalla «Anulaciones»", () => {
       "ventas.anulaciones.nota":
         "Muestra quién registró la anulación. No indica por sí solo un error.",
       "ventas.anulaciones.fecha_y_hora": "Fecha y hora",
+      "ventas.anulaciones.que_paso": "Qué pasó con el producto",
       "ventas.anulaciones.mesa_o_ticket": "Mesa o ticket",
       "ventas.anulaciones.cuenta": "Cuenta",
       "ventas.anulaciones.ticket": "Ticket",

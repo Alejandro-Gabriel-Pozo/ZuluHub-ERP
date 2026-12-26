@@ -171,14 +171,22 @@ describe.skipIf(base === null)("informe de anulaciones", () => {
 
   it("seis platos cargados, seis platos en el informe: nada se cuenta dos veces ni se pierde", async () => {
     const r = valorDe(await pedir());
-    expect(r.detalle.map((d) => [d.tipo, d.importe, d.enviada]).sort()).toEqual([
-      ["CUENTA", "3000.00", null],
-      ["PRODUCTO", "1000.00", false],
-      ["PRODUCTO", "1000.00", true],
-      ["TICKET", "1000.00", null],
+    expect(r.detalle.map((d) => [d.tipo, d.importe, d.enviada, d.quePaso]).sort()).toEqual([
+      ["CUENTA", "3000.00", null, null],
+      ["PRODUCTO", "1000.00", false, null],
+      ["PRODUCTO", "1000.00", true, "VOLVIO_O_NO_SE_PREPARO"],
+      ["TICKET", "1000.00", null, null],
     ]);
     expect(r.detalle.every((d) => d.mesa !== null)).toBe(true);
     expect(r.detalle.find((d) => d.tipo === "TICKET")?.ticket).not.toBeNull();
+  });
+
+  it("lo quitado sin enviar no muestra el código interno como motivo; el estado dice que no se envió", async () => {
+    const productos = valorDe(await pedir()).detalle.filter((d) => d.tipo === "PRODUCTO");
+    expect(productos.map((d) => [d.enviada, d.motivo]).sort()).toEqual([
+      [false, ""],
+      [true, "Se cayó el plato"],
+    ]);
   });
 
   it("las líneas, las cuentas y los tickets anulados tienen totales separados y ninguno los suma entre sí", async () => {
@@ -219,6 +227,22 @@ describe.skipIf(base === null)("informe de anulaciones", () => {
     await rechaza({ desde: "ayer" }, "FECHA_DESDE_INVALIDA");
     await rechaza({ hasta: "2026-02-30" }, "FECHA_HASTA_INVALIDA");
     expect((await pedir(e.gerente, { desde: "2026-01-01", hasta: "2026-04-02" })).ok).toBe(true);
+  });
+
+  // Saca el registro en ESTA base (es propia del archivo): así queda como una anulación anterior a 0260.
+  it("una anulación ya enviada sin registro dice «sin dato»; no se inventa qué pasó", async () => {
+    await m.filas("alter table anulacion_posterior disable trigger user");
+    await m.filas("delete from anulacion_posterior where empresa_id = $1", [e.empresa]);
+    const r = valorDe(await pedir());
+    expect(
+      r.detalle
+        .filter((d) => d.tipo === "PRODUCTO")
+        .map((d) => [d.enviada, d.quePaso])
+        .sort(),
+    ).toEqual([
+      [false, null],
+      [true, "SIN_DATO"],
+    ]);
   });
 
   it("con más de 2000 anulaciones no muestra una lista que parezca completa", async () => {
