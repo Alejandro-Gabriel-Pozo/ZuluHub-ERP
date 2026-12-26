@@ -6,6 +6,7 @@ import type { EstadoDeCuenta, EstadoDeTicket } from "../dominio/estados";
 import { esUuid } from "../dominio/identificadores";
 import type { VentasDb } from "./esquema";
 import { crearLecturasDeAnulaciones, type LecturasDeAnulaciones } from "./lecturas-de-anulaciones";
+import { LO_ANULADO } from "./lo-anulado-de-una-linea";
 import { crearLecturasDeTicket, type LecturasDeTicket } from "./lecturas-de-ticket";
 import type {
   TicketDeJornada,
@@ -216,7 +217,7 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
            -- Sin motivo cuenta igual: ante la duda se muestra (un NULL en la comparación escondería la fila).
            and coalesce(c.motivo, '') <> all(${MOTIVOS_QUE_NO_SON_ANULACION}::text[])
         union all
-        select 'LINEA', l.cuenta_id, l.id, l.descripcion, round(coalesce(l.importe_fijo, l.precio_unitario * l.cantidad), 2)::text,
+        select 'LINEA', l.cuenta_id, l.id, l.descripcion, ${LO_ANULADO.importe}::numeric(18,2)::text,
                coalesce(l.motivo_de_anulacion, ''), l.anulada_por, l.anulada_en
           from linea_cuenta l
           join cuenta_consumo c on c.empresa_id = l.empresa_id and c.id = l.cuenta_id
