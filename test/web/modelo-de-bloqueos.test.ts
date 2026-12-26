@@ -39,6 +39,7 @@ const SIN: OfertasDeLaPantalla = {
   cancelarEstadia: false,
   editarEstadia: false,
   crearCliente: false,
+  editarCliente: false,
   reprogramarEstadia: false,
 };
 const BLOQUEAR_Y_LEVANTAR = { ...SIN, crearBloqueo: true, levantarBloqueo: true };

@@ -214,7 +214,7 @@ export const FICHA_DE_RESERVA = {
       usos: [USO_DEL_MODELO, USO_DE_LAS_ACCIONES],
       fuente: CONSUMOS,
     },
-    "reservas.consumos.falta_ficha": {
+    "reservas.consumos.falta_documento": {
       usos: [USO_DEL_MODELO],
       fuente: CONSUMOS,
     },

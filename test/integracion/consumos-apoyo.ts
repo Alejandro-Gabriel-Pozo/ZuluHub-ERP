@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import type pg from "pg";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
@@ -21,6 +21,9 @@ const DOBLE: Capacidad = {
   maximoCunas: 1,
 };
 
+/** Un DNI válido y prácticamente irrepetible (hay un documento por empresa). */
+export const dniAlAzar = () => String(10_000_000 + randomInt(80_000_000));
+
 export function ayudantesDeHabitaciones(m: MundoDeVentas) {
   const casos = crearCasosDeUsoDeReservas({ transacciones: m.entorno as never, reglas: m.reglas });
   const consultas = crearConsultasDeReservas({
@@ -33,9 +36,9 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
   const cliente = async (contexto: ContextoOperativo): Promise<string> => {
     const id = randomUUID();
     await m.dueno.query(
-      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
-       values ($1, $2, gen_random_uuid(), 'HUMANA', $3, $4)`,
-      [id, contexto.empresaId, nombreUnico("Huésped"), contexto.personaId],
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero)
+       values ($1, $2, gen_random_uuid(), 'HUMANA', $3, $4, 'DNI', $5)`,
+      [id, contexto.empresaId, nombreUnico("Huésped"), contexto.personaId, dniAlAzar()],
     );
     await m.dueno.query(
       "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",

@@ -900,7 +900,7 @@ describe("PantallaDeLaReserva", () => {
 
 describe("«Permite cargar consumos a la habitación»", () => {
   const NOMBRE = "Permite cargar consumos a la habitación";
-  const FALTA = "Todavía no se pueden cargar consumos: falta completar la ficha del cliente.";
+  const FALTA = "Todavía no se pueden cargar consumos: falta el documento del cliente.";
   const PEDIR =
     "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Volver a permitir consumos a la habitación».";
   const datos = (h: Partial<DatosDeLaReserva["habitaciones"][number]>): DatosDeLaReserva => ({
@@ -957,5 +957,27 @@ describe("«Permite cargar consumos a la habitación»", () => {
     await expect.element(casilla()).toHaveAccessibleDescription(PEDIR);
     expect(document.activeElement).not.toBe(document.body);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin documento, la línea lleva a la ficha del cliente; sin permiso para editarlo, dice a quién pedirlo", async () => {
+    const d = datos({ permiteConsumos: true, motivoSinConsumos: "SIN_DOCUMENTO", parteId: "c-1" });
+    const puede = await render(
+      conConsumos(d, undefined, { editarEstadia: true, editarCliente: true }),
+    );
+    await expect
+      .element(page.getByRole("link", { name: FALTA }))
+      .toHaveAttribute("href", "/clientes/c-1");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await puede.unmount();
+    await render(
+      <PantallaDeLaReserva
+        reserva={armarLaReserva(d, { editarEstadia: true })}
+        acciones={{}}
+        motivoDeCompletar="Pedilo a quien edita clientes."
+      />,
+    );
+    await expect.element(page.getByText(FALTA)).toBeVisible();
+    await expect.element(page.getByRole("link", { name: FALTA })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Pedilo a quien edita clientes.")).toBeVisible();
   });
 });

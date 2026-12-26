@@ -52,6 +52,7 @@ const TODAS: OfertasDeLaPantalla = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  editarCliente: true,
   reprogramarEstadia: true,
 };
 const DOBLE: CapacidadDeLaLista = {

@@ -173,6 +173,9 @@ export default async function PaginaDeLaReserva({
     const motivoDeConsumos = ofertas.habilitarConsumos
       ? null
       : (await ofertaConNombreDelPermiso(contexto, "estadias.habilitar_consumos")).motivo;
+    const motivoDeCompletar = ofertas.editarCliente
+      ? null
+      : (await ofertaConNombreDelPermiso(contexto, "partes.editar")).motivo;
     return conTitulo(
       reserva.titulo,
       <PantallaDeLaReserva
@@ -180,6 +183,7 @@ export default async function PaginaDeLaReserva({
         acciones={acciones}
         consumos={consumos}
         motivoDeConsumos={motivoDeConsumos}
+        motivoDeCompletar={motivoDeCompletar}
         modificar={modificar}
         precios={precios}
         poner={poner}

@@ -25,6 +25,7 @@ export function PantallaDeLaReserva({
   acciones,
   consumos = {},
   motivoDeConsumos,
+  motivoDeCompletar,
   modificar = {},
   precios = {},
   poner = {},
@@ -37,6 +38,8 @@ export function PantallaDeLaReserva({
   consumos?: Readonly<Record<string, AccionDeFormulario>> | undefined;
   /** Por qué esta persona no puede volver a prender el «sí o no» (qué permiso pedir). */
   motivoDeConsumos?: string | null | undefined;
+  /** Por qué esta persona no puede completar el documento del cliente. */
+  motivoDeCompletar?: string | null | undefined;
   /** Por estadía, las acciones de modificar ya ligadas con la estadía y la versión que se ve (DEC-RES-049). */
   modificar?: Readonly<Record<string, AccionesDeModificar>>;
   /** Por estadía y noche, las acciones del precio ya ligadas. */
@@ -125,6 +128,7 @@ export function PantallaDeLaReserva({
                   consumos={t.consumos}
                   accion={consumos[t.id]}
                   motivo={motivoDeConsumos}
+                  motivoDeCompletar={motivoDeCompletar}
                 />
               )}
               {Object.values(t.modificar).every((parte) => parte === null) ? null : (

@@ -8,6 +8,7 @@ import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.clien
 import type {
   AccionDeLaHabitacion,
   BotonDeLaHabitacion,
+  ConsumosDeLaTarjeta,
   TextosDeLaVentanaDeCancelar,
 } from "./vista-de-la-reserva";
 import { useCambioDeEstado } from "./useCambioDeEstado";
@@ -87,10 +88,13 @@ export function ConsumosDeLaHabitacion({
   consumos,
   accion,
   motivo,
+  motivoDeCompletar,
 }: Readonly<{
-  consumos: Readonly<{ texto: string; permite: boolean; falta?: string | null | undefined }>;
+  consumos: Readonly<Pick<ConsumosDeLaTarjeta, "texto" | "permite" | "falta">>;
   accion: AccionDeFormulario | undefined;
   motivo?: string | null | undefined;
+  /** A quién pedir que complete el documento del cliente. */
+  motivoDeCompletar?: string | null | undefined;
 }>) {
   const { error, enCurso, cambiar } = useCambioDeEstado(accion ?? SIN_ACCION);
   const idDelMotivo = useId();
@@ -104,7 +108,7 @@ export function ConsumosDeLaHabitacion({
     sePodia.current = accion !== undefined;
   }, [accion]);
   const porQue = accion === undefined && !consumos.permite ? (motivo ?? null) : null;
-  const falta = consumos.permite ? (consumos.falta ?? null) : null;
+  const falta = consumos.permite ? consumos.falta : null;
   return (
     <div ref={caja} tabIndex={-1} className={estilos["consumos"]} aria-busy={enCurso}>
       <Casilla
@@ -119,9 +123,20 @@ export function ConsumosDeLaHabitacion({
         }}
       />
       {porQue === null && falta === null ? null : (
-        <p id={idDelMotivo} className={estilos["suave"]}>
-          {porQue ?? falta}
-        </p>
+        <div id={idDelMotivo} className={estilos["suave"]}>
+          {porQue !== null || falta === null ? (
+            <p className={estilos["suave"]}>{porQue}</p>
+          ) : (
+            <>
+              <p className={estilos["suave"]}>
+                {falta.href === null ? falta.texto : <a href={falta.href}>{falta.texto}</a>}
+              </p>
+              {falta.sinPermiso && motivoDeCompletar != null ? (
+                <p className={estilos["suave"]}>{motivoDeCompletar}</p>
+              ) : null}
+            </>
+          )}
+        </div>
       )}
       {error === null ? null : (
         <div className={estilos["error"]}>

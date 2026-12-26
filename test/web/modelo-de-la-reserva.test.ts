@@ -23,6 +23,7 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  editarCliente: true,
 };
 const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   id: "e1",
@@ -515,23 +516,33 @@ describe("«Permite cargar consumos a la habitación» (DEC-RES-110)", () => {
     expect(de(true, { habilitarConsumos: true })).toMatchObject({ cambio: null });
   });
 
-  it("dice qué falta solo si está encendido y lo que impide cargar es la ficha del cliente", () => {
-    const falta = (permiteConsumos: boolean, motivoSinConsumos: string | null) =>
+  it("dice que falta el documento solo si lo que impide cargar es el cliente; lleva a su ficha a quien puede editarlo", () => {
+    const falta = (motivoSinConsumos: string | null, ofertas: Partial<OfertasDeLaPantalla> = {}) =>
       armarLaReserva(
         {
           ...DATOS,
           habitaciones: [
-            { ...habitacion({}), permiteConsumos, motivoSinConsumos, estado: "EN_CASA" as const },
+            {
+              ...habitacion({}),
+              permiteConsumos: true,
+              motivoSinConsumos,
+              parteId: motivoSinConsumos === "SIN_CLIENTE" ? null : "c-1",
+              estado: "EN_CASA" as const,
+            },
           ],
         },
-        { editarEstadia: true },
+        { editarEstadia: true, ...ofertas },
       ).habitaciones.tarjetas[0]?.consumos?.falta ?? null;
-    const texto = "Todavía no se pueden cargar consumos: falta completar la ficha del cliente.";
-    expect(falta(true, "SIN_CLIENTE")).toBe(texto);
-    expect(falta(true, "ALTA_RAPIDA")).toBe(texto);
-    expect(falta(true, "NO_ES_DEL_HUESPED")).toBeNull();
-    expect(falta(true, null)).toBeNull();
-    expect(falta(false, "APAGADO")).toBeNull();
+    const texto = "Todavía no se pueden cargar consumos: falta el documento del cliente.";
+    expect(falta("SIN_CLIENTE")).toEqual({ texto, href: null, sinPermiso: false });
+    expect(falta("SIN_DOCUMENTO")).toEqual({ texto, href: null, sinPermiso: true });
+    expect(falta("SIN_DOCUMENTO", { editarCliente: true })).toEqual({
+      texto,
+      href: "/clientes/c-1",
+      sinPermiso: false,
+    });
+    expect(falta("NO_ES_DEL_HUESPED")).toBeNull();
+    expect(falta(null)).toBeNull();
   });
 
   it("no se muestra sin permiso para ninguno de los dos sentidos ni en una estadía cerrada", () => {

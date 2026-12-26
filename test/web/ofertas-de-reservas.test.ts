@@ -63,6 +63,7 @@ const NINGUNA = {
   cancelarEstadia: false,
   editarEstadia: false,
   crearCliente: false,
+  editarCliente: false,
   reprogramarEstadia: false,
   ajustarPrecio: false,
   copiarPrecio: false,
@@ -112,6 +113,7 @@ describe("ofertasDeReservas", () => {
       "estadias.editar",
       "estadias.reprogramar",
       "partes.crear",
+      "partes.editar",
       "tarifas.ver",
       "tarifas.crear",
       "tarifas.editar",
@@ -150,6 +152,7 @@ describe("ofertasDeReservas", () => {
       cancelarEstadia: true,
       editarEstadia: true,
       crearCliente: true,
+      editarCliente: true,
       reprogramarEstadia: true,
       ajustarPrecio: true,
       copiarPrecio: true,
@@ -196,6 +199,8 @@ describe("ofertasDeReservas", () => {
     expect(await ofertas()).toEqual({ ...NINGUNA, editarEstadia: true, crearCliente: true });
     conPermisos(["estadias.editar"], ["reservas", "clientes"]);
     expect(await ofertas()).toEqual({ ...NINGUNA, editarEstadia: true });
+    conPermisos(["partes.editar"], ["reservas", "clientes"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, editarCliente: true });
   });
 
   it("solo con ver (un operador), con el módulo en desarrollo o sin permisos leídos: ninguno", async () => {

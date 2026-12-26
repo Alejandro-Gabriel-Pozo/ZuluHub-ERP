@@ -1,4 +1,3 @@
-import { TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA } from "./textos-de-consumos";
 import { TEXTOS_DE_RESERVAS_POR_PANTALLA } from "./textos-de-reservas-por-pantalla";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
@@ -15,7 +14,6 @@ const DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-034" };
 const DE_ARMADOS: FuenteDeTexto = { decision: "DEC-RES-040" };
 
 export const TEXTOS_DE_RESERVAS = {
-  ...TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA,
   "reservas.menu.area": { porDefecto: "Reservas", usos: ["DE_FICHA"], fuente: DE_LA_MAQUETA },
   "reservas.habitaciones.titulo": {
     porDefecto: "Habitaciones",

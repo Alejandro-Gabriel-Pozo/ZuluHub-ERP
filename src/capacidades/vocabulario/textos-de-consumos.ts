@@ -96,8 +96,8 @@ export const TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA = {
     ],
     fuente: { decision: "DEC-RES-110" },
   },
-  "reservas.consumos.falta_ficha": {
-    porDefecto: "Todavía no se pueden cargar consumos: falta completar la ficha del cliente.",
+  "reservas.consumos.falta_documento": {
+    porDefecto: "Todavía no se pueden cargar consumos: falta el documento del cliente.",
     largoMaximo: 120,
     usos: [
       {
@@ -106,6 +106,6 @@ export const TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA = {
         nombre: "armarLaReserva",
       },
     ],
-    fuente: { decision: "DEC-RES-113" },
+    fuente: { decision: "DEC-RES-114" },
   },
 } as const;

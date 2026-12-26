@@ -14,12 +14,12 @@ import {
 } from "./modelo-de-cargar-reserva";
 import { precioDe, type OfertasDelPrecio, type PrecioLeido } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { consumosDe } from "./consumos-de-la-habitacion";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
   AvisoDelHuesped,
   BotonDeLaHabitacion,
-  ConsumosDeLaTarjeta,
   DatoDelHuesped,
   EstadoDeLaTarjeta,
   ModificarLaHabitacion,
@@ -146,35 +146,6 @@ function documentoDelTitular(
   return `${tipo} ${h.documentoNumero}`;
 }
 
-function consumosDe(
-  e: Habitacion,
-  ofertas: Partial<OfertasDeLaPantalla>,
-  d: DiccionarioResuelto,
-): ConsumosDeLaTarjeta | null {
-  const puedeApagar = puede(ofertas.editarEstadia);
-  const puedePrender = puede(ofertas.habilitarConsumos);
-  if (e.permiteConsumos === undefined || !ABIERTA.has(e.estado)) return null;
-  if (!(puedeApagar || puedePrender)) return null;
-  const cambio = e.permiteConsumos
-    ? puedeApagar
-      ? "no_permitir"
-      : null
-    : puedePrender
-      ? "permitir"
-      : null;
-  // Solo lo que se arregla con la ficha del cliente tiene texto aprobado.
-  const falta =
-    e.motivoSinConsumos === "SIN_CLIENTE" || e.motivoSinConsumos === "ALTA_RAPIDA"
-      ? texto(d, "reservas.consumos.falta_ficha")
-      : null;
-  return {
-    texto: texto(d, "reservas.consumos.permite"),
-    permite: e.permiteConsumos,
-    cambio,
-    falta,
-  };
-}
-
 function botonesDe(
   e: Habitacion,
   ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
@@ -297,7 +268,7 @@ function tarjetaDe(
       cliente === undefined
         ? null
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
-    consumos: consumosDe(e, ofertas, d),
+    consumos: ABIERTA.has(e.estado) ? consumosDe(e, ofertas, d) : null,
     version: e.version,
     precio: precioDe(
       e.precio,
