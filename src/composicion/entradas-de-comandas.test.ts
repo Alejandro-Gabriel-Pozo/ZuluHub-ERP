@@ -88,6 +88,7 @@ describe("entradas de las comandas y de la impresión", () => {
       cantidad: "1.5",
       motivo: "Error del mozo",
       avisoId: ID,
+      destino: "SE_PERDIO",
     };
     expect(leerElPedidoDeAnular(base)).toEqual({ ok: true, valor: base });
     for (const malo of [
@@ -96,6 +97,8 @@ describe("entradas de las comandas y de la impresión", () => {
       { motivo: 3 },
       { avisoId: "x" },
       { lineaId: "" },
+      { destino: undefined },
+      { destino: "NO_APLICA" },
     ]) {
       expect(leerElPedidoDeAnular({ ...base, ...malo }).ok).toBe(false);
     }

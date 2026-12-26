@@ -155,6 +155,7 @@ describe.skipIf(base === null)("salón: la nota libre del plato", () => {
         lineaId,
         cantidad: "1",
         motivo: "Se cayó",
+        destino: "VOLVIO_O_NO_SE_PREPARO",
         avisoId,
       }),
     );
