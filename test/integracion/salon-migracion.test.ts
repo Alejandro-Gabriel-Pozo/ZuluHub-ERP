@@ -32,6 +32,11 @@ const REVERSION_DE_ANULACIONES = join(
   import.meta.dirname,
   "../../migraciones/reversiones/0260_revertir_anulacion_posterior.sql",
 );
+/** La 0261 (precuentas y cuentas mostradas) apunta a la cuenta: se revierte antes que la 0038. */
+const REVERSION_DE_PRECUENTAS = join(
+  import.meta.dirname,
+  "../../migraciones/reversiones/0261_revertir_precuenta_y_cuenta_mostrada.sql",
+);
 const uuid = () => randomUUID();
 const claveNueva = () => randomUUID().replaceAll("-", "");
 
@@ -616,6 +621,7 @@ describe.skipIf(base === null)("migración 0038: salón, comandas e impresión",
         await c.query("begin");
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
         await c.query(await readFile(REVERSION_DE_ANULACIONES, "utf8"));
+        await c.query(await readFile(REVERSION_DE_PRECUENTAS, "utf8"));
         await c.query(await readFile(REVERSION_DE_CAPACIDAD, "utf8"));
         await c.query(sql);
         await c.query("commit");

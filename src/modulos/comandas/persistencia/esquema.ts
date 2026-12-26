@@ -1,4 +1,5 @@
-import type { Generated } from "kysely";
+import type { ColumnType, Generated } from "kysely";
+import type { FotoDePrecuenta } from "../dominio/precuenta";
 
 /**
  * Las tablas de comandas (0038, E7). Los decimales llegan como TEXTO (`numeric` de Postgres): nunca se pasan por `number` (ADR-006).
@@ -89,7 +90,7 @@ export type ComandasDb = {
     empresa_id: string;
     sucursal_id: string;
     impresora_id: string | null;
-    documento_tipo: "COMANDA" | "ANULACION" | "TICKET";
+    documento_tipo: "COMANDA" | "ANULACION" | "TICKET" | "PRECUENTA";
     documento_id: string;
     es_copia: Generated<boolean>;
     estado: Generated<"PENDIENTE" | "IMPRESA" | "FALLIDA">;
@@ -101,6 +102,23 @@ export type ComandasDb = {
     creado_en: Generated<Date>;
     actualizado_en: Generated<Date>;
     version: Generated<number>;
+  };
+  precuenta: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    cuenta_id: string;
+    numero: number;
+    jornada: Generated<Date>;
+    moneda: Generated<string>;
+    total: string;
+    pagado: string;
+    huella: string;
+    foto: ColumnType<FotoDePrecuenta, string, never>;
+    clave: string;
+    solicitada_por: string;
+    solicitada_en: Date;
+    creado_en: Generated<Date>;
   };
   intento_de_impresion: {
     empresa_id: string;
@@ -136,6 +154,23 @@ export type ComandasDb = {
 
 /** Tablas y columnas del módulo, en el orden de la base; un test las compara con el catálogo. */
 export const COLUMNAS_DE_COMANDAS = {
+  precuenta: [
+    "id",
+    "empresa_id",
+    "sucursal_id",
+    "cuenta_id",
+    "numero",
+    "jornada",
+    "moneda",
+    "total",
+    "pagado",
+    "huella",
+    "foto",
+    "clave",
+    "solicitada_por",
+    "solicitada_en",
+    "creado_en",
+  ],
   contador_de_envios: [
     "empresa_id",
     "cuenta_id",

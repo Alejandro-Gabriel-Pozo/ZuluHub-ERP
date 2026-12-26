@@ -167,6 +167,8 @@ async function dividir(
       numero,
       cuentaId,
     });
+    // Lo que ya se mostró sigue mostrado en cada parte: dividir no borra el rastro.
+    await tx.cuentasMostradas.heredar(empresaId, madre.id, cuentaId);
   }
 
   const porLinea = new Map<string, CopiaAHacer[]>();

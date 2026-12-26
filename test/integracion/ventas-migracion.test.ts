@@ -50,6 +50,8 @@ const TABLAS_DE_SALON_Y_COMANDAS = [
   "trabajo_de_impresion",
   "cuenta_cerrada_sin_consumo", // 0249
   "anulacion_posterior", // 0260
+  "cuenta_mostrada", // 0261
+  "precuenta", // 0261
   "intento_de_impresion",
   // 0181 (combos): los sellos de la línea apuntan a la línea.
   "linea_cuenta_conjunto",
@@ -2667,6 +2669,12 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       "reversiones",
       "0260_revertir_anulacion_posterior.sql",
     );
+    // Y 0261 (precuentas y cuentas mostradas) antes que 0038: sus tablas apuntan a la cuenta.
+    const rutaDe0261 = join(
+      CARPETA_DE_MIGRACIONES,
+      "reversiones",
+      "0261_revertir_precuenta_y_cuenta_mostrada.sql",
+    );
     // Y 0249 (cuentas cerradas sin consumo) antes que 0028: su tabla apunta a la cuenta.
     const rutaDe0249 = join(
       CARPETA_DE_MIGRACIONES,
@@ -2752,6 +2760,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         await c.query("begin");
         await c.query("set local pedernal.confirmar_reversion = 'SI'");
         await c.query(await readFile(rutaDe0260, "utf8"));
+        await c.query(await readFile(rutaDe0261, "utf8"));
         await c.query(await readFile(rutaDe0249, "utf8"));
         await c.query(await readFile(rutaDe0242, "utf8"));
         await c.query(await readFile(rutaDe0190, "utf8"));
@@ -2791,6 +2800,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
         expect(antes[0]?.n).toBe("1");
         await c.query("begin");
         await c.query(await readFile(rutaDe0260, "utf8"));
+        await c.query(await readFile(rutaDe0261, "utf8"));
         await c.query(await readFile(rutaDe0249, "utf8"));
         await c.query(await readFile(rutaDe0242, "utf8"));
         await c.query(await readFile(rutaDe0190, "utf8"));
