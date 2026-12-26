@@ -346,6 +346,13 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
       await pagina.getByText("Cobrado", { exact: true }).waitFor();
       expect(await pagina.getByText("Mesa cobrada").count()).toBe(0);
+      // Anular una parte avisa antes de confirmar (DEC-VEN-155); se cancela y no se anula nada.
+      await pagina.getByRole("button", { name: "Anular", exact: true }).click();
+      await pagina
+        .getByRole("dialog")
+        .getByText("Es una parte de una mesa dividida.", { exact: false })
+        .waitFor();
+      await pagina.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
       await pagina.getByRole("button", { name: "Volver a las cuentas", exact: true }).click();
       await pagina.getByText("Cuenta 1 · $ 800,00 · Cobrada").waitFor();
       await pagina.getByText("Cuenta 2 · $ 500,00 · Pendiente").waitFor();

@@ -305,6 +305,20 @@
       "decision": "DEC-VEN-100"
     }
   },
+  "ventas.ticket.anular_parte_dividida": {
+    "porDefecto": "Es una parte de una mesa dividida. Si la anulás, no vas a poder volver a cobrarla desde la mesa.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-155"
+    }
+  },
   "ventas.ticket.reverso_en_posnet": {
     "porDefecto": "Solo lo registra: el reverso se hace en el posnet",
     "usos": [

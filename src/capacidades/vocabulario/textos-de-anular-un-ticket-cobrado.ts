@@ -30,6 +30,14 @@ export const TEXTOS_DE_ANULAR_UN_TICKET_COBRADO = {
     usos: USO,
     fuente: VFCP_9,
   },
+  // Texto literal del dueño (26/12/2026): antes de anular el ticket de una parte de una mesa dividida.
+  "ventas.ticket.anular_parte_dividida": {
+    porDefecto:
+      "Es una parte de una mesa dividida. Si la anulás, no vas a poder volver a cobrarla desde la mesa.",
+    largoMaximo: 160,
+    usos: USO,
+    fuente: { decision: "DEC-VEN-155" },
+  },
   // Texto literal del dueño (22/12/2026, pregunta 13): aviso al devolver a una tarjeta desde «Anular».
   "ventas.ticket.reverso_en_posnet": {
     porDefecto: "Solo lo registra: el reverso se hace en el posnet",

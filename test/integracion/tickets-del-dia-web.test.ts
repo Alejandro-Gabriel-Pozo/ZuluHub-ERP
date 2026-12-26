@@ -1,3 +1,4 @@
+import { ok } from "../../src/primitivas/resultado/resultado";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { REGLAS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
@@ -46,6 +47,8 @@ describe.skipIf(base === null)("composición web: tickets del día", () => {
     d = {
       consultas: () => consultas,
       consultasDeIdentidad: () => identidad,
+      // Sin salón no hay mesas divididas; la consulta real se prueba en salon-precuenta.
+      consultasDeSalon: () => ({ esParteDeMesaDividida: () => Promise.resolve(ok(false)) }),
       respuesta: { registrar: (x) => registrados.push(x) },
     };
   });
@@ -111,6 +114,7 @@ describe.skipIf(base === null)("composición web: tickets del día", () => {
     expect(r.dato.emitidoPor).toBe(correo);
     expect(JSON.stringify(r.dato)).not.toContain(e.gerente.personaId as string);
     expect(r.dato.anulacion).toBeNull();
+    expect(r.dato.deMesaDividida).toBe(false);
     expect(r.dato.cobros).toHaveLength(1);
     expect(r.dato.cobros[0]?.datosPendientes).toEqual([]);
   });

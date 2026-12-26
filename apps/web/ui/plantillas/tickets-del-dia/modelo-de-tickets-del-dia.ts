@@ -58,6 +58,8 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  /** La cuenta del ticket es una parte de una mesa dividida (DEC-VEN-155). */
+  deMesaDividida: boolean;
 }>;
 
 export type EstadoEscrito =

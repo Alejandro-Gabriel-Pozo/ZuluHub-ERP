@@ -10,4 +10,6 @@ export const DECLARACIONES_DE_CONSULTAS = {
   numerosDeMesaDeCuentas: { accion: "mesas.ver" },
   // Reporte de cuentas cerradas sin consumo (DEC-SAL-021): lo ve quien puede cerrarlas.
   cerradasSinConsumo: { accion: "salon.cerrar_sin_consumo" },
+  // La pregunta quien va a anular un ticket (DEC-VEN-155): la misma acción que mira la ficha del ticket.
+  esParteDeMesaDividida: { accion: "ventas.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

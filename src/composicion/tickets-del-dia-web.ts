@@ -22,6 +22,7 @@ export type DependenciasDeTicketsDelDiaWeb = Readonly<{
     "ticketsDelDia" | "fichaDelTicketDelDia"
   >;
   consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
+  consultasDeSalon: () => Pick<ReturnType<Web["consultasDeSalon"]>, "esParteDeMesaDividida">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -106,6 +107,8 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  /** La cuenta de este ticket es una parte de una mesa dividida: anularlo pide avisar antes (DEC-VEN-155). */
+  deMesaDividida: boolean;
 }>;
 
 const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
@@ -142,13 +145,19 @@ export function fichaDelTicketParaLaPantalla(
         !(typeof personas.error === "string" && MOTIVOS_DE_RECHAZO.has(personas.error))
       )
         return err(personas.error);
+      const parte = await d
+        .consultasDeSalon()
+        .esParteDeMesaDividida(contexto, { cuentaId: ficha.valor.cuentaId });
+      if (!parte.ok) return err(parte.error);
       const correos = personas.ok ? personas.valor : new Map<string, string>();
       return ok({
+        deMesaDividida: parte.valor,
         ficha: ficha.valor,
         correoDe: (id: string) => correos.get(personaId(id)) ?? null,
       });
     },
-    ({ ficha: f, correoDe }) => ({
+    ({ ficha: f, correoDe, deMesaDividida }) => ({
+      deMesaDividida,
       ticketId: f.ticketId,
       numero: f.numero,
       numeroDeCorreccion: f.numeroDeCorreccion,
