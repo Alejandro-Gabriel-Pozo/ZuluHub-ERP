@@ -240,6 +240,14 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     expect(repetida).not.toContain("Reemplaza");
   });
 
+  it("CONCURRENCIA: cinco impresiones distintas a la vez, ninguna falla y quedan numeradas 1 a 5", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    const cinco = await Promise.all([1, 2, 3, 4, 5].map(() => imprimir(w, a.cuenta)));
+    expect(cinco.map((r) => r.ok)).toEqual([true, true, true, true, true]);
+    expect((await precuentas(a.cuenta)).map((p) => p.numero)).toEqual([1, 2, 3, 4, 5]);
+  });
+
   it("abrir la pantalla de cobro dos veces deja una sola marca, con la primera fecha", async () => {
     const w = await mundo();
     const a = await mesa(w, 1);
