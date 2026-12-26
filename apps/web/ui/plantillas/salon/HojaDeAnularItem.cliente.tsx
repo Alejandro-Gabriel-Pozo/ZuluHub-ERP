@@ -12,7 +12,7 @@ import { Texto } from "../../primitivas/Texto";
 import { REGLA_DE_MEDIDA } from "../venta/ControlDeCantidad.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
 
-/** Lo que la hoja pide anular. `destino`: qué pasó con el producto (con la parte de un plato compartido no se pregunta: el plato se sigue haciendo y el servidor lo registra como `NO_APLICA`). */
+/** Lo que la hoja pide anular. `destino`: qué pasó con el producto; vacío cuando no se preguntó (la parte de un plato que se sigue haciendo: el servidor lo registra como `NO_APLICA`). */
 export type PedidoDeAnular = Readonly<{
   lineaId: string;
   cantidad: string;
@@ -25,6 +25,8 @@ export type PropsDeHojaDeAnularItem = Readonly<{
   plato: Readonly<{ id: string; nombre: string; cantidad: string }>;
   /** La parte de un plato compartido: se anula entera (sin campo de cantidad) y se avisa (`textos.parteQuedaSinCobrar`) antes de confirmar. */
   compartida?: boolean;
+  /** `false` solo con la parte de un plato que se sigue haciendo; con la última parte en pie se pregunta como con cualquier plato. */
+  preguntarQuePaso?: boolean;
   textos: Readonly<{
     anular: string;
     motivo: string;
@@ -51,6 +53,7 @@ export type PropsDeHojaDeAnularItem = Readonly<{
 export function HojaDeAnularItem({
   plato,
   compartida = false,
+  preguntarQuePaso = true,
   textos,
   ocupado,
   error,
@@ -61,7 +64,7 @@ export function HojaDeAnularItem({
   const [motivo, setMotivo] = useState("");
   const [destino, setDestino] = useState("");
   const idDeLaPregunta = useId();
-  const falta = cantidad === "" || motivo.trim() === "" || (!compartida && destino === "");
+  const falta = cantidad === "" || motivo.trim() === "" || (preguntarQuePaso && destino === "");
   return (
     <Superposicion
       abierta
@@ -92,7 +95,7 @@ export function HojaDeAnularItem({
           alCambiar={setMotivo}
           deshabilitado={ocupado}
         />
-        {compartida ? null : (
+        {!preguntarQuePaso ? null : (
           <div className={estilos["pregunta"]} role="radiogroup" aria-labelledby={idDeLaPregunta}>
             {/* El mismo aspecto de rótulo que «Cantidad» y «Motivo» (`CajaDeCampo`). */}
             <span id={idDeLaPregunta} className={estilos["rotuloDeLaPregunta"]}>
@@ -125,7 +128,7 @@ export function HojaDeAnularItem({
                 lineaId: plato.id,
                 cantidad,
                 motivo: motivo.trim(),
-                destino: compartida ? "VOLVIO_O_NO_SE_PREPARO" : destino,
+                destino: preguntarQuePaso ? destino : "",
               });
             }}
           >

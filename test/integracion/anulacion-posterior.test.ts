@@ -121,6 +121,118 @@ describe.skipIf(base === null)("anulaciones después de enviar", () => {
       )
     ).rows;
 
+  /** El plato de la mesa repartido entre dos cuentas, cada una con además una gaseosa propia (no se anula el único plato de una cuenta). */
+  const enDosMitades = async (w: Mesa) => {
+    const d = valorDe(
+      await m.salon.dividirCuenta(w.e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: w.cuenta,
+        partes: 2,
+        asignaciones: [{ lineaId: w.linea, forma: "COMPARTIDO", partes: [1, 2] }],
+        sucursalDeTrabajo: w.e.sucursal,
+      }),
+    );
+    const mitades: { cuentaId: string; linea: string }[] = [];
+    for (const { cuentaId } of d.cuentas) {
+      const [l] = await m.filas<{ id: string; producto: string }>(
+        "select id, producto_id as producto from linea_cuenta where cuenta_id = $1 and estado = 'VIGENTE'",
+        [cuentaId],
+      );
+      valorDe(
+        await m.salon.agregarAlPedido(w.e.gerente, {
+          cuentaId,
+          lineaId: nuevoId(),
+          productoId: l?.producto as string,
+          opcionIds: [],
+          cantidad: "1",
+        }),
+      );
+      valorDe(
+        await m.salon.enviarACocina(w.e.gerente, {
+          envioId: nuevoId(),
+          cuentaId,
+          claveIdempotencia: nuevaClave(),
+        }),
+      );
+      mitades.push({ cuentaId, linea: l?.id as string });
+    }
+    return mitades as [(typeof mitades)[number], (typeof mitades)[number]];
+  };
+  const anularMitad = (
+    w: Mesa,
+    mitad: Readonly<{ cuentaId: string; linea: string }>,
+    destino: string,
+    avisoId: string = nuevoId(),
+  ) =>
+    m.salon.anularItemEnviado(w.e.gerente, {
+      cuentaId: mitad.cuentaId,
+      lineaId: mitad.linea,
+      cantidad: "2",
+      motivo: "se arrepintió",
+      avisoId,
+      destino,
+    });
+  const destinos = async (mitades: readonly Readonly<{ linea: string }>[]) =>
+    (
+      await m.filas<{ destino: string }>(
+        "select destino from anulacion_posterior where linea_id = any($1::uuid[]) order by destino",
+        [mitades.map((x) => x.linea)],
+      )
+    ).map((f) => f.destino);
+  const estadoDe = async (linea: string) =>
+    (await m.filas<{ estado: string }>("select estado from linea_cuenta where id = $1", [linea]))[0]
+      ?.estado;
+
+  it("PLATO COMPARTIDO: la primera mitad no necesita respuesta; la última sin respuesta se rechaza y no anula nada; «se perdió» descuenta una vez el plato", async () => {
+    const w = await mesa();
+    const [una, otra] = await enDosMitades(w);
+    valorDe(await anularMitad(w, una, ""));
+    expect(await destinos([una])).toEqual(["NO_APLICA"]);
+    expect(await w.existencia()).toBe("10.0000");
+
+    expect(await anularMitad(w, otra, "")).toEqual({ ok: false, error: "CUENTA_CAMBIO" });
+    expect(await estadoDe(otra.linea)).toBe("VIGENTE");
+    expect(await destinos([otra])).toEqual([]);
+
+    const avisoId = nuevoId();
+    valorDe(await anularMitad(w, otra, "SE_PERDIO", avisoId));
+    valorDe(await anularMitad(w, otra, "SE_PERDIO", avisoId));
+    expect(await destinos([otra])).toEqual(["SE_PERDIO"]);
+    expect(await w.existencia()).toBe("8.0000");
+    const [jornada] = await m.filas<{ f: string }>(
+      "select jornada::text as f from anulacion_posterior where linea_id = $1",
+      [otra.linea],
+    );
+    const informe = valorDe(
+      await m.consultas.informeDeAnulaciones(w.e.gerente, {
+        sucursalId: w.e.sucursal,
+        desde: jornada?.f as string,
+        hasta: jornada?.f as string,
+      }),
+    );
+    expect(informe.detalle.map((d) => d.quePaso)).toContain("SE_PERDIO");
+    expect(informe.detalle.map((d) => d.quePaso)).not.toContain("VOLVIO_O_NO_SE_PREPARO");
+  });
+
+  it("PLATO COMPARTIDO, CONCURRENCIA: las dos mitades a la vez con respuesta: una no toca stock y la otra, que resultó ser la última, lo descuenta una sola vez", async () => {
+    const w = await mesa();
+    const mitades = await enDosMitades(w);
+    const r = await Promise.all(mitades.map((x) => anularMitad(w, x, "SE_PERDIO")));
+    expect(r.map((x) => x.ok)).toEqual([true, true]);
+    expect(await destinos(mitades)).toEqual(["NO_APLICA", "SE_PERDIO"]);
+    expect(await w.existencia()).toBe("8.0000");
+  });
+
+  it("PLATO COMPARTIDO, CONCURRENCIA: las dos mitades a la vez sin respuesta: entra una sola; la otra pasó a ser la última y pide volver a mirar", async () => {
+    const w = await mesa();
+    const mitades = await enDosMitades(w);
+    const r = await Promise.all(mitades.map((x) => anularMitad(w, x, "")));
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(r.filter((x) => !x.ok)).toEqual([{ ok: false, error: "CUENTA_CAMBIO" }]);
+    expect(await destinos(mitades)).toEqual(["NO_APLICA"]);
+    expect(await w.existencia()).toBe("10.0000");
+  });
+
   it("«volvió o no se preparó»: queda el importe y quién, y el stock no se mueve", async () => {
     const w = await mesa();
     valorDe(await anular(w, "VOLVIO_O_NO_SE_PREPARO"));

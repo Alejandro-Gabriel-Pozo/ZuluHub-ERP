@@ -123,6 +123,7 @@ const fichaParaLaPantalla = (f: FichaDeMesa): FichaParaLaPantalla => ({
       importe: l.importe,
       nota: l.nota,
       compartida: l.compartida,
+      quedaOtraParte: l.quedaOtraParte,
       comanda: l.comanda,
       numeroDeEnvio: l.numeroDeEnvio,
       envioId: l.envioId,
@@ -132,8 +133,7 @@ const fichaParaLaPantalla = (f: FichaDeMesa): FichaParaLaPantalla => ({
 });
 
 /**
- * Todas las mesas activas de la sucursal con su estado, tal como las ve el servidor. Es una LECTURA que no escribe ni audita. La usan el mapa y, para saber qué mesas y qué cuentas son
- * de la sucursal de trabajo, las demás operaciones (también las de `comandas-web.ts`).
+ * Todas las mesas activas de la sucursal con su estado, tal como las ve el servidor. Es una LECTURA que no escribe ni audita. La usan el mapa y, para saber qué mesas y qué cuentas son de la sucursal de trabajo, las demás operaciones (también las de `comandas-web.ts`).
  */
 export async function leerElMapaDeLaSucursal(
   d: ConElMapa,
