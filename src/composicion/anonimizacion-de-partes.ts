@@ -150,7 +150,7 @@ export function fuenteDeDiferenciasDeConciliacion(
 }
 
 /**
- * (4): el cliente tiene un ticket EMITIDO (cerrado, sin cobrar en caja ni anular) a su nombre. SUPUESTO (aceptado por Padre, 26/12/2026): una venta a cuenta ya saldada
+ * (4): el cliente tiene un ticket EMITIDO (cerrado, sin cobrar en caja ni anular) a su nombre. SUPUESTO (DEC-CLI-006; aceptado por Padre, 26/12/2026): una venta a cuenta ya saldada
  * desde la cuenta deja de trabar.
  */
 export function fuenteDeTicketsAbiertos(

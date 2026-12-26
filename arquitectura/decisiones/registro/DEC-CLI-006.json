@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CLI-006",
+  "fecha": "2026-12-26",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una venta a cuenta ya saldada (por plata, nota de crédito o compensación) deja de impedir que se anonimice al cliente, aunque el ticket no se haya cobrado en caja.",
+  "que_cambia": "Si se corrige, el cliente con una venta saldada desde la cuenta vuelve a no poder anonimizarse.",
+  "donde": "Plan 3a, SUPUESTO aceptado por Padre el 26/12/2026; src/composicion/anonimizacion-de-partes.ts. Pendiente de OK del dueño"
+}
