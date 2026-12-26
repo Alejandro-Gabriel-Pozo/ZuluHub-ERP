@@ -2,6 +2,7 @@ import { horaParaMostrar } from "../../../../../src/primitivas/tiempo/instante-p
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
+import { textoDelSaldado } from "../tickets-del-dia/texto-del-saldado";
 import { rutaDeLaFichaDelTicket } from "../venta/rutas-de-venta";
 import {
   RUTA_DE_SERVICIOS,
@@ -70,7 +71,10 @@ export function DetalleDelServicio({ detalle, textos }: PropsDeDetalleDelServici
                   {t.estado === "ANULADO" ? "" : formatearImporte(t.totalVigente.monto)}
                 </span>
                 <span className={estilos["suave"]}>
-                  {estadoDelTicket(t.estado, textos.ticket)} · {horaParaMostrar(t.emitidoEn)}
+                  {t.saldado === undefined
+                    ? estadoDelTicket(t.estado, textos.ticket)
+                    : textoDelSaldado(t.saldado)}{" "}
+                  · {horaParaMostrar(t.emitidoEn)}
                 </span>
               </a>
             </li>

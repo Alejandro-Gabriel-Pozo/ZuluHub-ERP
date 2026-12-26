@@ -1,3 +1,4 @@
+import type { SaldadoParaMostrar } from "../modulos/ventas/publico";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { personaId } from "../primitivas/identificadores/marca";
@@ -46,6 +47,7 @@ export type TicketsDelDiaParaLaPantalla = Readonly<{
     emitidoEn: string;
     facturado: boolean;
     cargadoAHabitacion?: CargadoAHabitacion;
+    saldado?: SaldadoParaMostrar;
   }>[];
 }>;
 
@@ -74,6 +76,7 @@ export function ticketsDelDiaParaLaPantalla(
         emitidoEn: t.emitidoEn,
         facturado: t.facturado,
         ...cargado(t.cargadoAHabitacion),
+        ...(t.saldado === undefined ? {} : { saldado: t.saldado }),
       })),
     }),
   );
@@ -119,6 +122,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   cargadoAHabitacion?: CargadoAHabitacion;
   /** La cuenta de este ticket es una parte de una mesa dividida: anularlo pide avisar antes (DEC-VEN-156). */
   deMesaDividida: boolean;
+  saldado?: SaldadoParaMostrar;
 }>;
 
 const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
@@ -179,6 +183,7 @@ export function fichaDelTicketParaLaPantalla(
       emitidoPor: correoDe(f.emitidoPor),
       emitidoEn: f.emitidoEn,
       facturado: f.facturado,
+      ...(f.saldado === undefined ? {} : { saldado: f.saldado }),
       renglones: f.renglones.map((r) => ({
         lineaCuentaId: r.lineaCuentaId,
         descripcion: r.descripcion,

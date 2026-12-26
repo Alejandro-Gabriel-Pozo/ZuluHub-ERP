@@ -2,6 +2,11 @@ import { exigirPerilla } from "../../../capacidades/planes/derechos";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { EstadoDeTicket } from "../dominio/estados";
+import {
+  saldadaQueSeFactura,
+  type SaldadoDelTicket,
+  type SaldadoDeVentas,
+} from "./saldado-del-ticket";
 
 /**
  * Qué estados de ticket se pueden facturar (R-05, decisión del dueño del 14/11/2026): un ticket COBRADO siempre; uno EMITIDO (sin cobrar) solo si la empresa
@@ -12,8 +17,17 @@ export function estadosFacturables(antesDeCobrar: boolean): readonly EstadoDeTic
   return antesDeCobrar ? ["EMITIDO", "COBRADO"] : ["COBRADO"];
 }
 
-export function ticketSeFactura(estado: EstadoDeTicket, antesDeCobrar: boolean): boolean {
-  return estadosFacturables(antesDeCobrar).includes(estado);
+/**
+ * Además (dueño, 26/12/2026): una venta a cuenta que sigue EMITIDO pero está saldada con plata o por compensación se factura aunque la perilla esté apagada
+ * (`saldado-del-ticket.ts`).
+ */
+export function ticketSeFactura(
+  estado: EstadoDeTicket,
+  antesDeCobrar: boolean,
+  saldado: SaldadoDelTicket | undefined,
+): boolean {
+  if (estadosFacturables(antesDeCobrar).includes(estado)) return true;
+  return estado === "EMITIDO" && saldadaQueSeFactura(saldado);
 }
 
 /**
@@ -28,4 +42,26 @@ export async function facturarAntesDeCobrarEncendida(
 ): Promise<boolean> {
   const derechos = await tx.derechos.deLaEmpresa(contexto);
   return exigirPerilla(derechos, "facturar_antes_de_cobrar", { empresaId: contexto.empresaId }).ok;
+}
+
+/**
+ * ¿Este ticket se factura AHORA? La pregunta completa (perilla y, si hace falta, el saldado del libro), en la transacción en curso. Con `"bloquear"`
+ * (la emisión) el cargo de la cuenta queda tomado: anular su pago o su compensación no puede colarse entre la pregunta y el comprobante.
+ */
+export async function sePuedeFacturarAhora(
+  tx: Readonly<{
+    derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
+    saldadoDeVentas: SaldadoDeVentas;
+  }>,
+  contexto: ContextoOperativo,
+  ticket: Readonly<{ id: string; estado: EstadoDeTicket; cargadoAEstadiaId: string | null }>,
+  bloquear?: "bloquear",
+): Promise<boolean> {
+  // Cargado a una habitación (DEC-RES-101): no se factura por separado mientras siga cargado, con la perilla o sin ella.
+  if (ticket.cargadoAEstadiaId !== null) return false;
+  const antesDeCobrar = await facturarAntesDeCobrarEncendida(tx, contexto);
+  if (ticketSeFactura(ticket.estado, antesDeCobrar, undefined)) return true;
+  if (ticket.estado !== "EMITIDO") return false;
+  const saldados = await tx.saldadoDeVentas.deLosTickets(contexto.empresaId, [ticket.id], bloquear);
+  return ticketSeFactura(ticket.estado, antesDeCobrar, saldados.get(ticket.id));
 }

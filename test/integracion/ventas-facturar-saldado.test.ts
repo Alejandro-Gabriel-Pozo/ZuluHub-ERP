@@ -1,0 +1,465 @@
+import { randomUUID } from "node:crypto";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
+import { armarLecturasDeLaVentaSaldada } from "../../src/composicion/saldado-de-ventas";
+import {
+  cobrarLaDeuda,
+  previsualizarLaDeuda,
+  type DependenciasDeCobrarDeudaWeb,
+} from "../../src/composicion/cobrar-deuda-web";
+import {
+  anularLaCompensacion,
+  compensarLasCuentas,
+  type DependenciasDeCompensacionWeb,
+} from "../../src/composicion/compensacion-web";
+import {
+  anularLaCobranzaACuenta,
+  type DependenciasDeSaldoAFavorWeb,
+} from "../../src/composicion/saldo-a-favor-web";
+import type { TxDeApp } from "../../src/composicion/conexiones";
+import {
+  crearCobranzaACuenta,
+  crearLecturasDeCobrarDeuda,
+} from "../../src/composicion/cobranza-a-cuenta";
+import {
+  crearCompensacion,
+  crearConsultasDeLaCompensacion,
+} from "../../src/composicion/compensacion";
+import { imputarEnTx, registrarAsientoEnTx } from "../../src/modulos/saldos_de_partes/publico";
+import { crearConsultasDeServicio } from "../../src/modulos/ventas/publico";
+import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { ARS } from "../../src/primitivas/dinero/moneda";
+import { empresaId } from "../../src/primitivas/identificadores/marca";
+import type { Transacciones } from "../../src/puertos/transacciones";
+import { HUELLA, claveNueva } from "./caja-apoyo";
+import { cuitUnico, sufijoUnico } from "./unicos";
+import {
+  REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+  cuentaConLinea,
+  montarVentas,
+  nuevoId,
+  valorDe,
+  type MundoDeVentas,
+} from "./ventas-apoyo";
+import {
+  crearFiscalDePrueba,
+  escenarioFacturable,
+  nuevaClaveDeFactura,
+  receptorConsumidorFinal,
+  type EscenarioDeFacturacionDeTickets,
+} from "./ventas-facturar-apoyo";
+
+/**
+ * La venta a cuenta saldada desde la cuenta (dueño, 26/12/2026), con los casos de uso, el libro y la base reales y la perilla `facturar_antes_de_cobrar` APAGADA: saldada con plata o por compensación se
+ * factura (sigue EMITIDO); con un pago parcial o solo con nota de crédito, no. Previene: facturar una deuda impaga, no poder facturar una venta ya pagada, y que anular el pago o la compensación se cuele
+ * entre la pregunta y el comprobante.
+ */
+
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 300_000 });
+
+const ars = (monto: string) => importeDesdeTexto(ARS, monto);
+
+describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", () => {
+  let m: MundoDeVentas;
+  let e: EscenarioDeFacturacionDeTickets;
+  let fiscal: ReturnType<typeof crearFiscalDePrueba>;
+  let cobro: DependenciasDeCobrarDeudaWeb;
+  let pago: DependenciasDeSaldoAFavorWeb;
+  let compensacion: DependenciasDeCompensacionWeb;
+  let servicios: ReturnType<typeof crearConsultasDeServicio>;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    m = await montarVentas(base, { facturacion: true, cuentaCorriente: true, conexiones: 16 });
+    e = await escenarioFacturable(m);
+    fiscal = crearFiscalDePrueba(m);
+    fiscal.adelantar();
+    // El entorno de ventas no arma las lecturas de compras que nombran las facturas detrás de un cargo: acá no hay ninguna.
+    const transacciones = {
+      ejecutar: (
+        opciones: Parameters<typeof m.entorno.ejecutar>[0],
+        trabajo: (tx: TxDeApp) => Promise<unknown>,
+      ) =>
+        m.entorno.ejecutar(
+          opciones,
+          (tx) =>
+            trabajo({
+              ...tx,
+              lecturasDeFacturasParaCargar: { numerosDe: () => Promise.resolve([]) },
+              comprobantesDeProveedor: { obtener: () => Promise.resolve(null) },
+            } as unknown as TxDeApp) as never,
+        ),
+    } as unknown as Transacciones<TxDeApp>;
+    const reglas = REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE;
+    const respuesta = { registrar: () => undefined };
+    const cobranza = () => crearCobranzaACuenta({ transacciones, reglas });
+    cobro = {
+      cobranza,
+      lecturas: () => crearLecturasDeCobrarDeuda({ transacciones, reglas }),
+      cajas: () => m.consultas,
+      respuesta,
+    };
+    pago = { cobranza, respuesta } as unknown as DependenciasDeSaldoAFavorWeb;
+    compensacion = {
+      casos: () => crearCompensacion({ transacciones, reglas }),
+      consultas: () => crearConsultasDeLaCompensacion({ transacciones, reglas }),
+      respuesta,
+    };
+    servicios = crearConsultasDeServicio({
+      transacciones: m.entorno,
+      reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+    });
+  });
+  afterAll(async () => {
+    if (base === null) return;
+    await fiscal.cerrar();
+    await m.cerrar();
+  });
+
+  /** Un cliente con cuenta habilitada (y proveedor, para poder compensar). */
+  const cliente = async (): Promise<string> => {
+    const id = randomUUID();
+    await m.dueno.query(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)
+       values ($1, $2, gen_random_uuid(), 'JURIDICA', $3, 'CUIT', $4, $5)`,
+      [id, e.empresa, `Cliente ${sufijoUnico()}`, cuitUnico(), e.gerente.personaId],
+    );
+    for (const rol of ["CUSTOMER", "PROVEEDOR"]) {
+      await m.dueno.query(
+        "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, $3, true)",
+        [e.empresa, id, rol],
+      );
+    }
+    await m.dueno.query(
+      `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, clave_idempotencia, huella, habilitada_por)
+       values ($1, $2, 30, '100000.00', $3, $4, $5)`,
+      [e.empresa, id, claveNueva(), HUELLA, e.gerente.personaId],
+    );
+    return id;
+  };
+  /** Una venta de $ 1000 cargada a la cuenta: queda EMITIDO. */
+  const venta = async () => {
+    const clienteId = await cliente();
+    const { cuenta } = await cuentaConLinea(m, e, e.gerente);
+    const t = valorDe(
+      await m.casos.cerrarCuenta(e.gerente, {
+        cuentaId: cuenta,
+        ejemplarId: nuevoId(),
+        clienteId,
+        totalEsperado: { moneda: "ARS", monto: "1000.00" },
+      }),
+    );
+    return { clienteId, ticketId: t.ticketId };
+  };
+
+  const pagar = async (clienteId: string, monto: string): Promise<string> => {
+    const caja = await m.cajaAbierta(e);
+    const vista = await previsualizarLaDeuda(cobro, e.operador, { clienteId, monto });
+    if (!vista.ok) throw new Error(`sin vista previa: ${JSON.stringify(vista.error)}`);
+    const r = await cobrarLaDeuda(cobro, e.operador, {
+      esperado: vista.dato.imputaciones.map((i) => ({
+        cargoId: i.cargoId,
+        monto: i.importe.monto,
+      })),
+      claveIdempotencia: claveNueva(),
+      clienteId,
+      cajaId: caja.cajaId,
+      cobros: [{ medioDePagoId: caja.medios.EFECTIVO as string, cuentaDeCobroId: null, monto }],
+    });
+    if (!r.ok) throw new Error(`no se pudo cobrar: ${JSON.stringify(r.error)}`);
+    return r.dato.ingresoId;
+  };
+  const anularPago = (ingresoId: string) =>
+    anularLaCobranzaACuenta(pago, e.gerente, {
+      claveIdempotencia: claveNueva(),
+      ingresoId,
+      motivo: "Se cobró por error",
+    });
+
+  const asiento = async (
+    clienteId: string,
+    sentido: "A_COBRAR" | "A_PAGAR",
+    clase: string,
+    monto: string,
+  ): Promise<string> => {
+    const r = await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) =>
+      registrarAsientoEnTx(tx as unknown as TxDeApp, e.gerente, {
+        parteId: clienteId,
+        sentido,
+        clase,
+        importe: ars(monto),
+        origen: { tipo: "pruebas.saldado", id: randomUUID(), orden: 1 },
+        venceEl: null,
+        clave: randomUUID(),
+        hechoEn: e.gerente.ahora,
+        distribucion: [{ centroDeCosto: e.sucursal, importe: ars(monto) }],
+      }),
+    );
+    if (!r.ok) throw new Error(`no se pudo asentar: ${JSON.stringify(r.error)}`);
+    return r.valor.asientoId;
+  };
+  const cargoDe = async (ticketId: string): Promise<string> =>
+    (
+      await m.filas<{ id: string }>(
+        "select id from asiento_de_saldo where origen_tipo = 'ventas.ticket' and origen_id = $1 and naturaleza = 'ORIGINAL'",
+        [ticketId],
+      )
+    )[0]?.id as string;
+  const compensar = async (clienteId: string, ticketId: string, monto = "1000.00") => {
+    const aPagar = await asiento(clienteId, "A_PAGAR", "CARGO_DE_FACTURA_DE_COMPRA", monto);
+    const compensacionId = claveNueva();
+    const r = await compensarLasCuentas(compensacion, e.gerente, {
+      claveIdempotencia: compensacionId,
+      parteId: clienteId,
+      monto,
+      referencia: null,
+      aCobrar: [{ cargoId: await cargoDe(ticketId), monto }],
+      aPagar: [{ cargoId: aPagar, monto }],
+    });
+    if (!r.ok) throw new Error(`no se pudo compensar: ${JSON.stringify(r.error)}`);
+    return () =>
+      anularLaCompensacion(compensacion, e.gerente, {
+        claveIdempotencia: claveNueva(),
+        parteId: clienteId,
+        compensacionId,
+        motivo: "Se cargó mal",
+      });
+  };
+  const notaDeCredito = async (clienteId: string, ticketId: string) => {
+    const nota = await asiento(clienteId, "A_COBRAR", "NOTA_DE_CREDITO_DE_VENTA", "-1000.00");
+    const cargo = await cargoDe(ticketId);
+    const r = await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) =>
+      imputarEnTx(tx as unknown as TxDeApp, e.gerente, {
+        saldanteId: nota,
+        repartos: [{ saldadoId: cargo, importe: ars("1000.00") }],
+        clave: randomUUID(),
+      }),
+    );
+    if (!r.ok) throw new Error(`no se pudo imputar: ${JSON.stringify(r.error)}`);
+  };
+
+  const ctx = () => ({ ...e.gerente, ahora: fiscal.reloj.ahora() });
+  const facturar = (ticketId: string, clave = nuevaClaveDeFactura()) =>
+    m.casos.emitirComprobanteDeTicket(ctx(), {
+      ticketId,
+      receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
+      puntoDeVentaId: e.pv,
+      clave,
+    });
+  const vigentes = (ticketId: string) =>
+    m.contar("select count(*) as n from documento_de_ticket where ticket_id = $1 and vigente", [
+      ticketId,
+    ]);
+  const pendientes = async () =>
+    valorDe(await m.consultas.ticketsPendientesDeFacturar(ctx(), { limite: 50 })).tickets.map(
+      (t) => t.ticketId,
+    );
+  const ofrecida = async (ticketId: string) => {
+    const ficha = valorDe(await m.consultas.fichaDeTicket(ctx(), { ticketId }));
+    const paraFacturar = await m.consultas.ticketParaFacturar(ctx(), { ticketId });
+    const lista = (await pendientes()).includes(ticketId);
+    // Las tres lecturas dicen lo mismo que la emisión.
+    expect([paraFacturar.ok, lista]).toEqual([
+      ficha.pendienteDeFacturar,
+      ficha.pendienteDeFacturar,
+    ]);
+    return ficha.pendienteDeFacturar;
+  };
+  const delDia = async (ticketId: string) =>
+    valorDe(await m.consultas.fichaDelTicketDelDia(ctx(), { ticketId }));
+  const estado = async (ticketId: string) =>
+    (await m.filas<{ estado: string }>("select estado from ticket where id = $1", [ticketId]))[0]
+      ?.estado;
+
+  it("un pago parcial no factura; al completar el pago se factura, sigue EMITIDO y la misma clave no factura dos veces", async () => {
+    const { clienteId, ticketId } = await venta();
+    await pagar(clienteId, "999.99");
+    expect(await ofrecida(ticketId)).toBe(false);
+    expect((await delDia(ticketId)).saldado).toBeUndefined();
+    expect(await facturar(ticketId)).toEqual({ ok: false, error: "TICKET_NO_FACTURABLE" });
+    expect(await vigentes(ticketId)).toBe(0);
+
+    await pagar(clienteId, "0.01");
+    expect(await ofrecida(ticketId)).toBe(true);
+    expect((await delDia(ticketId)).saldado).toEqual({
+      cobrado: { moneda: "ARS", monto: "1000.00" },
+      notaDeCredito: { moneda: "ARS", monto: "0.00" },
+      compensado: { moneda: "ARS", monto: "0.00" },
+    });
+    const clave = nuevaClaveDeFactura();
+    const primera = valorDe(await facturar(ticketId, clave));
+    const segunda = valorDe(await facturar(ticketId, clave));
+    expect(segunda).toMatchObject({ comprobanteId: primera.comprobanteId, yaExistia: true });
+    expect(await vigentes(ticketId)).toBe(1);
+    expect(await estado(ticketId)).toBe("EMITIDO");
+    expect(await pendientes()).not.toContain(ticketId);
+  });
+
+  it("saldada por compensación se factura y no es plata; anulada la compensación, deja de ofrecerse", async () => {
+    const { clienteId, ticketId } = await venta();
+    const anular = await compensar(clienteId, ticketId);
+    expect(await ofrecida(ticketId)).toBe(true);
+    expect((await delDia(ticketId)).saldado).toMatchObject({
+      cobrado: { monto: "0.00" },
+      compensado: { monto: "1000.00" },
+    });
+    expect((await anular()).ok).toBe(true);
+    expect(await ofrecida(ticketId)).toBe(false);
+    expect((await delDia(ticketId)).saldado).toBeUndefined();
+    expect(await facturar(ticketId)).toEqual({ ok: false, error: "TICKET_NO_FACTURABLE" });
+  });
+
+  it("saldada solo con nota de crédito se rotula y no se factura", async () => {
+    const { clienteId, ticketId } = await venta();
+    await notaDeCredito(clienteId, ticketId);
+    expect(await ofrecida(ticketId)).toBe(false);
+    expect((await delDia(ticketId)).saldado).toMatchObject({
+      notaDeCredito: { monto: "1000.00" },
+    });
+    expect(await facturar(ticketId)).toEqual({ ok: false, error: "TICKET_NO_FACTURABLE" });
+    expect(await vigentes(ticketId)).toBe(0);
+  });
+
+  it("otra empresa no factura la venta saldada ni lee su saldado", async () => {
+    const otra = await escenarioFacturable(m);
+    const { clienteId, ticketId } = await venta();
+    await pagar(clienteId, "1000.00");
+    const r = await m.casos.emitirComprobanteDeTicket(
+      { ...otra.gerente, ahora: fiscal.reloj.ahora() },
+      {
+        ticketId,
+        receptor: receptorConsumidorFinal(),
+        condicionDeVenta: ["CONTADO"],
+        puntoDeVentaId: otra.pv,
+        clave: nuevaClaveDeFactura(),
+      },
+    );
+    expect(r).toEqual({ ok: false, error: "TICKET_NO_ENCONTRADO" });
+    const leido = await m.entorno.ejecutar({ contexto: otra.gerente }, async (tx) => ({
+      ok: true as const,
+      valor: await (tx as unknown as TxDeApp).saldadoDeVentas.deLosTickets(
+        empresaId(otra.empresa),
+        [ticketId],
+      ),
+    }));
+    expect(valorDe(leido).size).toBe(0);
+    expect(await vigentes(ticketId)).toBe(0);
+  });
+
+  it("la emisión toma el cargo: mientras otra transacción lo tiene, espera y decide con lo que quedó", async () => {
+    const { clienteId, ticketId } = await venta();
+    await pagar(clienteId, "1000.00");
+    const cargo = await cargoDe(ticketId);
+    const ocupante = new pg.Client({ connectionString: m.propia.base.dueno });
+    await ocupante.connect();
+    try {
+      await ocupante.query("begin");
+      await ocupante.query("select 1 from saldo_de_asiento where asiento_id = $1 for update", [
+        cargo,
+      ]);
+      let termino = false;
+      const emision = facturar(ticketId).then((r) => {
+        termino = true;
+        return r;
+      });
+      await new Promise((resolver) => setTimeout(resolver, 1_500));
+      expect(termino).toBe(false);
+      await ocupante.query("commit");
+      expect((await emision).ok).toBe(true);
+    } finally {
+      await ocupante.end();
+    }
+    expect(await vigentes(ticketId)).toBe(1);
+  });
+
+  it.each([
+    [
+      "el pago",
+      async (clienteId: string) => {
+        const ingresoId = await pagar(clienteId, "1000.00");
+        return () => anularPago(ingresoId);
+      },
+    ],
+    ["la compensación", (clienteId: string, ticketId: string) => compensar(clienteId, ticketId)],
+  ])(
+    "emitir y anular %s a la vez: anular siempre se hace y la factura sale solo si llegó antes",
+    async (_, saldar) => {
+      for (let ronda = 0; ronda < 4; ronda++) {
+        const { clienteId, ticketId } = await venta();
+        const anular = await saldar(clienteId, ticketId);
+        m.armarBarrera(2);
+        const [emision, anulacion] = await Promise.all([facturar(ticketId), anular()]).finally(
+          m.soltarBarrera,
+        );
+        expect(anulacion.ok, JSON.stringify(anulacion)).toBe(true);
+        if (emision.ok) {
+          expect(await vigentes(ticketId)).toBe(1);
+        } else {
+          expect(emision.error).toBe("TICKET_NO_FACTURABLE");
+          expect(await vigentes(ticketId)).toBe(0);
+        }
+        expect((await delDia(ticketId)).saldado).toBeUndefined();
+      }
+    },
+  );
+
+  /** Lo que dice la anonimización REAL sobre las ventas de este cliente (las otras fuentes, como el saldo o la caja abierta, no se miran acá). */
+  const traban = async (clienteId: string): Promise<boolean> => {
+    const r = await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) => ({
+      ok: true as const,
+      valor: await armarAnonimizacionDePartesEnTx(
+        tx.db,
+        armarLecturasDeLaVentaSaldada(tx.db),
+      ).anonimizacionDePartes.impedimentos.impedimentos(empresaId(e.empresa), clienteId),
+    }));
+    return valorDe(r).some((i) => i.modulo === "ventas");
+  };
+
+  it.each([
+    [
+      "pagada desde la cuenta",
+      async (clienteId: string) => {
+        await pagar(clienteId, "1000.00");
+      },
+    ],
+    [
+      "compensada",
+      async (clienteId: string, ticketId: string) => {
+        await compensar(clienteId, ticketId);
+      },
+    ],
+  ])("una venta %s traba la anonimización hasta que su factura salió", async (_, saldar) => {
+    const { clienteId, ticketId } = await venta();
+    expect(await traban(clienteId)).toBe(true);
+    await saldar(clienteId, ticketId);
+    expect(await traban(clienteId)).toBe(true);
+    const factura = valorDe(await facturar(ticketId));
+    // En camino todavía puede ser rechazada: sigue trabando.
+    expect(await traban(clienteId)).toBe(true);
+    await fiscal.autorizar(e, factura.comprobanteId);
+    expect(await traban(clienteId)).toBe(false);
+  });
+
+  it("una venta saldada solo con nota de crédito no traba: no se factura", async () => {
+    const { clienteId, ticketId } = await venta();
+    await notaDeCredito(clienteId, ticketId);
+    expect(await traban(clienteId)).toBe(false);
+  });
+
+  it("el detalle del servicio marca la venta saldada y no la suma en lo cobrado", async () => {
+    const servicioId = nuevoId();
+    valorDe(await m.casos.abrirServicio(e.gerente, { servicioId, sucursalId: e.sucursal }));
+    const { clienteId, ticketId } = await venta();
+    await compensar(clienteId, ticketId);
+    const detalle = valorDe(await servicios.detalleDelServicio(ctx(), { servicioId }));
+    expect(detalle.totalCobrado.monto).toBe("0.00");
+    expect(detalle.tickets.find((t) => t.ticketId === ticketId)).toMatchObject({
+      estado: "EMITIDO",
+      totalCobrado: { monto: "0.00" },
+      saldado: { compensado: { monto: "1000.00" } },
+    });
+  });
+});

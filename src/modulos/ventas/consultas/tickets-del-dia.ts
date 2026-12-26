@@ -18,6 +18,7 @@ import type { RenglonParaFacturar, TicketDeJornada } from "../persistencia/tipos
 import { estaCargadoAHabitacion, sumaCargadaAHabitaciones } from "./cargado-a-habitaciones";
 import { esImprimible } from "./documento-del-ticket";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
+import { conSaldado, saldadosParaMostrar, type SaldadoParaMostrar } from "./saldados";
 
 /**
  * Las dos lecturas de «Tickets del día» (DDD:293): la lista de la jornada y la ficha de un ticket. Solo leen; las registra `consultas.ts`.
@@ -72,6 +73,8 @@ export type TicketDelDia = Readonly<{
   cliente?: ClienteDelTicket;
   /** Cargado a una habitación y sin cobrar; la clave falta en los demás. `habitacion` es `null` si no se puede saber cuál. */
   cargadoAHabitacion?: CargadoAHabitacion;
+  /** Solo en una venta a cuenta EMITIDO que ya se saldó desde la cuenta. */
+  saldado?: SaldadoParaMostrar;
 }>;
 
 export type CargadoAHabitacion = Readonly<{ habitacion: string | null }>;
@@ -197,6 +200,7 @@ export async function ticketsDelDia(
   if (!facturados.ok) return facturados;
   const clientes = await clientesDe(tx, contexto, filas);
   const habitaciones = await habitacionesDe(tx, contexto, dependencias, filas);
+  const saldados = await saldadosParaMostrar(tx, contexto, filas);
   return ok({
     fechaNegocio: jornada,
     cargadoAHabitaciones: sumaCargadaAHabitaciones(filas),
@@ -211,6 +215,7 @@ export async function ticketsDelDia(
       facturado: facturados.valor.has(f.ticketId),
       ...conCliente(clientes.get(f.ticketId)),
       ...conHabitacion(habitaciones.get(f.ticketId)),
+      ...conSaldado(saldados.get(f.ticketId)),
     })),
   });
 }
@@ -257,6 +262,8 @@ export type FichaDelTicketDelDia = Readonly<{
   /** El cliente al que se le cargó la venta; la clave falta si el ticket no tiene. */
   cliente?: ClienteDelTicket;
   cargadoAHabitacion?: CargadoAHabitacion;
+  /** Solo en una venta a cuenta EMITIDO que ya se saldó desde la cuenta. */
+  saldado?: SaldadoParaMostrar;
 }>;
 
 export type ErrorDeFichaDelTicketDelDia =
@@ -339,6 +346,9 @@ export async function fichaDelTicketDelDia(
     imprimible: esImprimible(t.estado),
     ...conCliente(clientes.get(t.id)),
     ...conHabitacion(habitaciones.get(t.id)),
+    ...conSaldado(
+      (await saldadosParaMostrar(tx, contexto, [{ ticketId: t.id, estado: t.estado }])).get(t.id),
+    ),
     anulacion:
       ficha.anulacion === null
         ? null
