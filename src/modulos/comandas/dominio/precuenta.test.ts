@@ -105,6 +105,30 @@ describe("la precuenta: reimpresión y pago parcial", () => {
     ).not.toContain("Pagado");
   });
 
+  it.each([58, 80] as const)(
+    "con el precio como lo guarda la base el papel de %i mm sale con su «c/u»; con 3 decimales de verdad sale sin ese renglón y con el importe",
+    (ancho) => {
+      const linea = foto().partes[0]?.lineas[0];
+      const con = (precioUnitario: string) =>
+        papel(
+          ancho,
+          foto({
+            partes: [
+              {
+                titulo: null,
+                lineas: [{ ...(linea as NonNullable<typeof linea>), precioUnitario }],
+              },
+            ],
+          }),
+        )
+          .map((l) => l.texto.trim())
+          .join("\n");
+      expect(con("8500.000000")).toContain("8.500,00 c/u");
+      expect(con("8500.125000")).not.toContain("c/u");
+      expect(con("8500.125000")).toContain("17.000,00");
+    },
+  );
+
   it("lo cargado a cuenta corriente va con su importe entre «Pagado» y «Falta pagar»; sin pagado, igual dice lo que falta", () => {
     const texto = (cambios: Partial<FotoDePrecuenta>) =>
       papel(58, foto(cambios))

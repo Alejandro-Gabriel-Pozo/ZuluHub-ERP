@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { importeParaMostrar } from "./importe-para-mostrar";
+import { precioUnitarioParaMostrar, importeParaMostrar } from "./importe-para-mostrar";
 
 describe("importeParaMostrar", () => {
   it.each([
@@ -31,5 +31,44 @@ describe("importeParaMostrar", () => {
     "٣",
   ])("«%s» no se puede mostrar (falla cerrada)", (entrada) => {
     expect(importeParaMostrar(entrada)).toEqual({ ok: false, error: "IMPORTE_NO_MOSTRABLE" });
+  });
+});
+
+describe("precioUnitarioParaMostrar: el precio como lo guarda la base, sin redondear nunca", () => {
+  it.each([
+    ["500.000000", "500,00"],
+    ["500", "500,00"],
+    ["100", "100,00"],
+    ["1000.500000", "1.000,50"],
+    ["2500.750000", "2.500,75"],
+    ["0.000000", "0,00"],
+    ["999999999.990000", "999.999.999,99"],
+  ])("«%s» se muestra «%s»", (entrada, esperado) => {
+    expect(precioUnitarioParaMostrar(entrada)).toEqual({ ok: true, valor: esperado });
+  });
+
+  it.each(["100.125000", "0.000001", "12.345", "8.333333", "100.005000"])(
+    "«%s» tiene más de dos decimales: no hay precio por unidad",
+    (entrada) => {
+      expect(precioUnitarioParaMostrar(entrada)).toEqual({ ok: true, valor: null });
+    },
+  );
+
+  it.each([
+    "",
+    "abc",
+    "-1.000000",
+    "1,500",
+    "5.",
+    "1.5.",
+    ".500",
+    "1000000000.000000",
+    "a1.125",
+    "1.125a",
+  ])("«%s» no es un precio (falla cerrada)", (entrada) => {
+    expect(precioUnitarioParaMostrar(entrada)).toEqual({
+      ok: false,
+      error: "IMPORTE_NO_MOSTRABLE",
+    });
   });
 });
