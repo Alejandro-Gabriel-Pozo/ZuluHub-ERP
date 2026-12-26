@@ -246,6 +246,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "ventas.tickets.menu",
       ],
       [
+        "anulaciones",
+        "ventas",
+        "mostrador",
+        "ventas",
+        "informe_de_anulaciones.ver",
+        "/ventas/anulaciones",
+        "cierre.control.anulaciones",
+      ],
+      [
         "servicios",
         "ventas",
         "mostrador",
@@ -317,6 +326,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "cuenta_corriente.ver",
         "/caja/cuenta-corriente",
         "cuenta_corriente.menu.entrada",
+      ],
+      [
+        "cobrar-deuda",
+        "ventas",
+        "caja",
+        "cuenta_corriente",
+        "cuenta_corriente.cobrar_a_cuenta",
+        "/caja/cobrar-deuda",
+        "cuenta_corriente.cobrar_deuda.titulo",
       ],
       ["salon", "ventas", "salon", "salon", "mesas.ver", "/salon", "salon.texto.grupo_salon"],
       [
@@ -973,6 +991,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
   const CLAVES_DE_HOY = [
     "venta-rapida",
     "tickets-del-dia",
+    "anulaciones",
     "servicios",
     "comprobantes",
     "comprobantes-de-venta-cargados",
@@ -982,6 +1001,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "caja-fuerte",
     "cierre-del-dia",
     "cuenta-corriente",
+    "cobrar-deuda",
     "salon",
     "cerradas-sin-consumo",
     "mesas",
@@ -1046,6 +1066,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
           [
             ["pantalla", "venta-rapida", "/ventas/venta-rapida", "ventas.venta.menu"],
             ["pantalla", "tickets-del-dia", "/ventas/tickets-del-dia", "ventas.tickets.menu"],
+            ["pantalla", "anulaciones", "/ventas/anulaciones", "cierre.control.anulaciones"],
             ["pantalla", "servicios", "/ventas/servicios", "ventas.servicio.titulo"],
           ],
         ],
@@ -1079,6 +1100,12 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
               "cuenta-corriente",
               "/caja/cuenta-corriente",
               "cuenta_corriente.menu.entrada",
+            ],
+            [
+              "pantalla",
+              "cobrar-deuda",
+              "/caja/cobrar-deuda",
+              "cuenta_corriente.cobrar_deuda.titulo",
             ],
           ],
         ],

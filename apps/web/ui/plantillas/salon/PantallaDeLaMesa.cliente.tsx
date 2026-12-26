@@ -2,84 +2,33 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Insignia } from "../../componentes/Insignia";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
-import type { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
-import type { CotizacionDeLaVenta } from "../venta/modelo-de-la-cuenta";
-import type {
-  ProductoDeLaVenta,
-  SeccionDeLaVenta,
-  TextosDeLaVenta,
-} from "../venta/modelo-de-venta-rapida";
 import { AccionesDeLaMesa } from "./AccionesDeLaMesa.cliente";
-import { CatalogoDeLaMesa } from "./CatalogoDeLaMesa.cliente";
+import { AgregarEnLaMesa } from "./AgregarEnLaMesa.cliente";
 import { EnviosDeLaMesa } from "./EnviosDeLaMesa.cliente";
 import { AbrirLaMesa } from "./AbrirLaMesa.cliente";
 import { AnularEnLaMesa } from "./AnularEnLaMesa.cliente";
 import { ComensalesDeLaCuenta } from "./ComensalesDeLaCuenta.cliente";
 import { HojaDeCambiarDeMesa } from "./HojaDeCambiarDeMesa.cliente";
 import { ImpresionDelDocumento } from "./ImpresionDelDocumento.cliente";
+import { contenidoDeLaCuenta, ImprimirCuenta } from "./ImprimirCuenta.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
 import { GruposDeLaCuenta } from "./GruposDeLaCuenta.cliente";
 import { ElegirCuentaDeLaDivision } from "./ElegirCuentaDeLaDivision.cliente";
 import { UnirODividirLaMesa } from "./UnirODividirLaMesa.cliente";
 import { CuentasDeLaMesaDividida } from "./CuentasDeLaMesaDividida.cliente";
-import type { TextosDeDividir } from "./textos-de-dividir";
-import {
-  type MesaArmada,
-  type MesaParaUnir,
-  type MesaLibre,
-  type PlatoArmado,
-  type TextosDeLaMesa,
-} from "./modelo-de-la-mesa";
+import { type PlatoArmado } from "./modelo-de-la-mesa";
 import { rutaDeCobrarLaCuenta, rutaDeCobrarLaMesa, rutaDeLaCuentaDeMesa } from "./rutas-del-salon";
-import type { AccionesDelServidorDeLaMesa } from "./acciones-de-la-mesa";
+import type { PropsDePantallaDeLaMesa } from "./props-de-la-pantalla-de-la-mesa";
 import { useAgregarAlPedido } from "./useAgregarAlPedido.cliente";
 import { VolverAlSalon } from "./VolverAlSalon.cliente";
-import { useAgregarPromocion, type PromocionesDeLaMesa } from "./useAgregarPromocion.cliente";
+import { useAgregarPromocion } from "./useAgregarPromocion.cliente";
 import { useCocinaDeLaMesa } from "./useCocinaDeLaMesa.cliente";
 import { useCerrarSinConsumo } from "./useCerrarSinConsumo.cliente";
 import { useUnaAccionALaVez } from "./useUnaAccionALaVez.cliente";
-import type { CapacidadDeLaMesa } from "./modelo-de-la-capacidad";
 
-export type PropsDePantallaDeLaMesa = Readonly<{
-  mesaId: string;
-  mesa: MesaArmada;
-  textos: TextosDeLaMesa;
-  textosDeDividir: TextosDeDividir;
-  acciones: AccionesDelServidorDeLaMesa;
-  /** El id de la cuenta de UN intento de «Tomar pedido»: lo fija la página al abrirse (recargar es otro intento). */
-  cuentaNuevaId: string;
-  /** Las mesas libres a las que se puede pasar la cuenta; `null` si la persona no puede cambiar de mesa (el botón no se ofrece). */
-  mesasLibres: readonly MesaLibre[] | null;
-  /** Los textos de imprimir ya resueltos (los aprobados de `comandas.texto.imprimir_*`). */
-  textosDeImprimir: ReturnType<typeof armarLosTextosDeImprimir>;
-  /** Lo que la persona puede hacer con la cocina (solo ayudas: el servidor decide). `enviar` abre enviar, pedir que salga y anular; `reimprimir`, las copias; `imprimir`, el botón de imprimir. */
-  puede: Readonly<{
-    enviar: boolean;
-    imprimir: boolean;
-    reimprimir: boolean;
-    cobrar: boolean;
-    unir: boolean;
-    dividir: boolean;
-    cerrarSinConsumo: boolean;
-  }>;
-  /** Las mesas a las que se puede unir esta (`mesasParaUnir`); `null` si no se pudieron leer: no se ofrece unir. */
-  mesasParaUnir: readonly MesaParaUnir[] | null;
-  /** Adónde lleva «Configurar impresoras»; `null` si la persona no puede ir (el enlace no se ofrece). */
-  rutaDeImpresoras: string | null;
-  /** Los comensales y las sillas (capacidad operativa): al abrir, al corregir y al unir. */
-  capacidad: CapacidadDeLaMesa;
-  /** Lo que se ofrece para agregar; `null` si no se pudo leer (entonces no se ofrece agregar). */
-  catalogo: Readonly<{
-    secciones: readonly SeccionDeLaVenta[];
-    productos: readonly ProductoDeLaVenta[];
-    textos: TextosDeLaVenta;
-    cotizar: (pedido: unknown) => Promise<Respuesta<CotizacionDeLaVenta>>;
-    promociones?: PromocionesDeLaMesa;
-  }> | null;
-}>;
+export type { PropsDePantallaDeLaMesa };
 
 /**
  * La ficha de la mesa (SAL-B, S2; maqueta `salon.html` y `salida.html`): mesa libre → «Tomar pedido»; mesa con una cuenta → los platos agrupados por su estado de comanda, el total, agregar productos (la hoja de la
@@ -147,6 +96,13 @@ export function PantallaDeLaMesa({
       configurarImpresoras: enlaceDeImpresoras,
     },
   });
+  const impresionDeCuentas = {
+    imprimirCuenta: acciones.imprimirCuenta,
+    textos: { ...textosDeImprimir, sinImpresora: textos.sinImpresoraDeCuenta },
+    acciones,
+    puede: puede.imprimir,
+    configurarImpresoras: enlaceDeImpresoras,
+  };
   const delPedido = {
     textos,
     ocupado,
@@ -170,22 +126,15 @@ export function PantallaDeLaMesa({
     );
   const agregarProductos =
     catalogo === null || cuentaActiva === null ? null : (
-      <>
-        <h3 className={estilos["subtitulo"]}>
-          {hija === null ? textos.agregar : `${textos.agregar} · ${hija.titulo}`}
-        </h3>
-        <CatalogoDeLaMesa
-          key={cuentaActiva}
-          secciones={catalogo.secciones}
-          productos={catalogo.productos}
-          textos={catalogo.textos}
-          cotizar={catalogo.cotizar}
-          ocupado={ocupado}
-          alAgregar={agregar}
-          promociones={promociones}
-          rotuloDeNota={textos.notaParaLaCocina}
-        />
-      </>
+      <AgregarEnLaMesa
+        titulo={hija === null ? textos.agregar : `${textos.agregar} · ${hija.titulo}`}
+        cuentaId={cuentaActiva}
+        catalogo={catalogo}
+        ocupado={ocupado}
+        alAgregar={agregar}
+        promociones={promociones}
+        rotuloDeNota={textos.notaParaLaCocina}
+      />
     );
 
   return (
@@ -231,8 +180,27 @@ export function PantallaDeLaMesa({
           alCobrar={(c) => {
             router.push(rutaDeCobrarLaCuenta(mesaId, c.cuentaId));
           }}
+          imprimir={(c) => (
+            <ImprimirCuenta
+              key={contenidoDeLaCuenta(c.platos)}
+              cuentaId={c.cuentaId}
+              rotulo={textos.imprimirCuenta}
+              impresion={impresionDeCuentas}
+            />
+          )}
         />
       ) : null}
+
+      {mesa.cuentaDeLaDivision === null ? null : (
+        <ImprimirCuenta
+          key={mesa.cuentasHijas
+            .map((c) => `${c.cuentaId}:${String(c.cobrada)}:${contenidoDeLaCuenta(c.platos)}`)
+            .join("/")}
+          cuentaId={mesa.cuentaDeLaDivision}
+          rotulo={textos.todaLaMesa}
+          impresion={impresionDeCuentas}
+        />
+      )}
 
       {sePuedeOperar && sinCobrar.length > 0 ? (
         <>
@@ -354,6 +322,14 @@ export function PantallaDeLaMesa({
             }}
             alDividida={recargar}
           />
+          {mesa.cuentaId === null || mesa.sinPlatos ? null : (
+            <ImprimirCuenta
+              key={contenidoDeLaCuenta(mesa.grupos.flatMap((g) => g.platos))}
+              cuentaId={mesa.cuentaId}
+              rotulo={textos.imprimirCuenta}
+              impresion={impresionDeCuentas}
+            />
+          )}
           {sinConsumo.boton(
             mesa.cuentaId,
             mesa.grupos.flatMap((g) => g.platos),

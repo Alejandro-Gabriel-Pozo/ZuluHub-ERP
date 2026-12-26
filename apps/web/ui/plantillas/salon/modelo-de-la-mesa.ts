@@ -49,6 +49,7 @@ export type FichaDeLaMesaDeLaPantalla = Readonly<{
   numero: number;
   estado: string;
   unidaAMesa: number | null;
+  cuentaDeLaDivision: string | null;
   cuentas: readonly CuentaDeLaFichaDeLaPantalla[];
 }>;
 
@@ -97,6 +98,10 @@ export type TextosDeLaMesa = Readonly<{
   motivo: string;
   cantidad: string;
   reimprimir: string;
+  imprimirCuenta: string;
+  todaLaMesa: string;
+  cuentaCambio: string;
+  sinImpresoraDeCuenta: string;
   seImprimeUnaCopia: string;
   configurarImpresoras: string;
   itemAnulado: string;
@@ -143,6 +148,10 @@ export function textosDeLaMesa(d: DiccionarioResuelto = {}): TextosDeLaMesa {
     sePerdio: texto(d, "comandas.texto.anulacion_se_perdio"),
     cantidad: texto(d, "ventas.venta.cantidad"),
     reimprimir: texto(d, "comandas.texto.envio_reimprimir"),
+    imprimirCuenta: texto(d, "salon.texto.cuenta_imprimir_cuenta"),
+    todaLaMesa: texto(d, "salon.texto.cuenta_toda_la_mesa"),
+    cuentaCambio: texto(d, "salon.texto.cuenta_cambio_desde_la_impresion"),
+    sinImpresoraDeCuenta: texto(d, "comandas.texto.imprimir_no_hay_impresoras"),
     seImprimeUnaCopia: texto(
       d,
       "comandas.texto.imprimir_se_imprime_una_copia_con_la_hora_del_envio_origina",
@@ -164,6 +173,8 @@ export type MesaArmada = Readonly<{
   /** Las líneas a repartir en «Dividir la cuenta»; vacío si la mesa no se puede dividir (con platos sin enviar, sin platos o sin total en pesos). */
   paraDividir: readonly LineaParaDividir[];
   cuentaId: string | null;
+  /** La cuenta de «Toda la mesa» cuando está dividida; `null` si no. */
+  cuentaDeLaDivision: string | null;
   /** «$ 1.234,56»; `null` si no hay cuenta (o su moneda no es ARS). */
   total: string | null;
   /** El total tal como lo guarda la cuenta (texto decimal con su moneda): es el `totalEsperado` de «Cobrar»; `null` si no hay cuenta o su moneda no es ARS. */
@@ -188,6 +199,7 @@ export function armarLaMesa(d: DiccionarioResuelto, ficha: FichaDeLaMesaDeLaPant
     cuentasHijas: [],
     paraDividir: [],
     cuentaId: null,
+    cuentaDeLaDivision: null,
     total: null,
     totalACobrar: null,
     grupos: [],
@@ -217,6 +229,7 @@ export function armarLaMesa(d: DiccionarioResuelto, ficha: FichaDeLaMesaDeLaPant
     return {
       ...base,
       modo: "SOLO_LECTURA",
+      cuentaDeLaDivision: ficha.cuentaDeLaDivision,
       cuentasHijas: ficha.cuentas
         .flatMap((c) => (c.parte === null ? [] : [{ c, parte: c.parte }]))
         .sort((a, b) => a.parte - b.parte)

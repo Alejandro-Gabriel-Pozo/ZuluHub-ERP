@@ -1276,10 +1276,28 @@
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
     },
     "cuenta_corriente.cobrarDeuda": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla «Cobrar deuda» va en el PR siguiente.",
-      "tramo": "M1, pantalla «Cobrar deuda».",
-      "vence": "2027-02-19"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.buscarClientesConDeuda": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda"
+    },
+    "cuenta_corriente.previsualizarCobrarDeuda": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.cobroDeDeudaPorClave": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.cobroReciente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.deudaParaCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
     },
     "cuenta_corriente.anularCompensacion": {
       "estado": "CON_PANTALLA",
@@ -1684,6 +1702,30 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/cuenta/roles"
     },
+    "listas.activarMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.corregirMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.crearMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.ordenarMotivos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
     "plataforma.activarDominio": {
       "estado": "CON_PANTALLA",
       "ruta": "plataforma:/dominios"
@@ -2052,6 +2094,14 @@
     "salon.cerrarSinConsumo": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
+    },
+    "salon.imprimirCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "salon.registrarCuentaMostrada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
     "salon.cambiarDeMesa": {
       "estado": "CON_PANTALLA",
@@ -2614,6 +2664,10 @@
     "ventas.fichaDelTicketDelDia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia"
+    },
+    "ventas.informeDeAnulaciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/anulaciones"
     },
     "ventas.listarTickets": {
       "estado": "CON_PANTALLA",

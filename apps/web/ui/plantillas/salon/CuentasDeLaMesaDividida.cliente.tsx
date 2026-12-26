@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import type { CuentaHijaArmada } from "./modelo-de-dividir";
 import estilos from "./PantallaDeLaMesa.module.css";
@@ -18,6 +19,8 @@ export type PropsDeCuentasDeLaMesaDividida = Readonly<{
   elegida: string | null;
   ocupado: boolean;
   alCobrar: (cuenta: CuentaHijaArmada) => void;
+  /** «Imprimir cuenta» de esa cuenta, junto a «Cobrar» (lo arma quien usa la lista). */
+  imprimir: (cuenta: CuentaHijaArmada) => ReactNode;
 }>;
 
 const faltaEnviar = (c: CuentaHijaArmada): boolean => !c.cobrada && c.hayParaEnviar;
@@ -35,6 +38,7 @@ export function CuentasDeLaMesaDividida({
   elegida,
   ocupado,
   alCobrar,
+  imprimir,
 }: PropsDeCuentasDeLaMesaDividida) {
   return (
     <ul className={estilos["cuentas"]}>
@@ -62,6 +66,7 @@ export function CuentasDeLaMesaDividida({
               {textos.cobrar}
             </Boton>
           ) : null}
+          {c.cobrada || c.platos.length === 0 ? null : imprimir(c)}
           {c.platos.length === 0 || c.cuentaId === elegida ? null : (
             <ul className={`${estilos["cuentas"]} ${estilos["detalle"]}`}>
               {c.platos.map((p) => (

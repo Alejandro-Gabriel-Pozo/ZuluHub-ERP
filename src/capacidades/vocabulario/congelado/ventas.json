@@ -469,6 +469,19 @@
       "decision": "DEC-VEN-142"
     }
   },
+  "ventas.error.deuda_cambio": {
+    "porDefecto": "Esa deuda cambió. Revisá y volvé a cobrar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
+    }
+  },
   "ventas.error.ticket_con_factura_vigente": {
     "porDefecto": "Primero acreditá la factura con una nota de crédito"
   },
@@ -653,6 +666,153 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-010"
+    }
+  },
+  "ventas.anulaciones.por_persona": {
+    "porDefecto": "Por persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
+  "ventas.anulaciones.por_producto": {
+    "porDefecto": "Por producto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
+  "ventas.anulaciones.nota": {
+    "porDefecto": "Muestra quién registró la anulación. No indica por sí solo un error.",
+    "largoMaximo": 100,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
+  "ventas.anulaciones.periodo_largo": {
+    "porDefecto": "El período puede tener hasta 92 días.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-146"
+    }
+  },
+  "ventas.anulaciones.demasiadas": {
+    "porDefecto": "Hay demasiadas anulaciones en este período. Elegí menos días.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-146"
+    }
+  },
+  "ventas.anulaciones.sin_sucursal": {
+    "porDefecto": "No tenés ninguna sucursal asignada. Pedile a quien administra tu cuenta que te la asigne.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-146"
+    }
+  },
+  "ventas.anulaciones.fecha_y_hora": {
+    "porDefecto": "Fecha y hora",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
+  "ventas.anulaciones.mesa_o_ticket": {
+    "porDefecto": "Mesa o ticket",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
+  "ventas.anulaciones.cuenta": {
+    "porDefecto": "Cuenta",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
+  "ventas.anulaciones.ticket": {
+    "porDefecto": "Ticket",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
+  "ventas.anulaciones.vacio": {
+    "porDefecto": "No hay anulaciones en este período.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
     }
   }
 }

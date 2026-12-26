@@ -6,6 +6,7 @@ const UNION = "test/integracion/salon-union.test.ts";
 const PEDIDO = "test/integracion/salon-pedido-y-cobro.test.ts";
 const FIGURAS = "test/integracion/salon-figuras.test.ts";
 const CAPACIDAD = "test/integracion/salon-capacidad.test.ts";
+const PRECUENTA = "test/integracion/salon-precuenta.test.ts";
 
 /**
  * Los casos de uso del salón (E7 §3.4) y las acciones que cada uno exige al guard (cruce X1 de ADR-003), con cómo se repite sin duplicar (ADR-015 §4) y la
@@ -126,6 +127,28 @@ export const DECLARACIONES = {
       prueba: {
         archivo: "test/integracion/salon-cerrar-sin-consumo.test.ts",
         it: "repetir cerrarSinConsumo devuelve yaExistia: un registro, un aviso por plato enviado y la cuenta anulada una vez",
+      },
+    },
+  },
+  imprimirCuenta: {
+    accion: "mesas.ver",
+    tambien: ["ventas.ver", "impresiones.imprimir"],
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: PRECUENTA,
+        it: "doble clic en «Imprimir cuenta» deja una sola precuenta y un solo trabajo, y devuelve yaExistia",
+      },
+    },
+  },
+  registrarCuentaMostrada: {
+    accion: "mesas.ver",
+    tambien: ["ventas.ver"],
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: PRECUENTA,
+        it: "abrir la pantalla de cobro dos veces deja una sola marca, con la primera fecha",
       },
     },
   },

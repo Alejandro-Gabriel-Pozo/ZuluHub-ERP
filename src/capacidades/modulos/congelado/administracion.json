@@ -4,7 +4,7 @@
   "requiere": [],
   "usaSiExiste": [],
   "datosRequeridos": [],
-  "implementadoPor": ["modulos/identidad", "modulos/empresas", "modulos/fiscal"],
+  "implementadoPor": ["modulos/identidad", "modulos/empresas", "modulos/fiscal", "modulos/listas"],
   "acciones": {
     "usuarios.invitar": {
       "capacidad": null,
@@ -93,6 +93,10 @@
     "modulos.ver": {
       "capacidad": null,
       "efecto": "LECTURA"
+    },
+    "motivos.administrar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     },
     "permisos.ver_propios": {
       "capacidad": null,

@@ -350,6 +350,19 @@
       "decision": "DEC-RES-038"
     }
   },
+  "roles.accion.informe_de_anulaciones.ver": {
+    "porDefecto": "Ver el informe de anulaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
   "roles.accion.cuenta_corriente.compensar": {
     "porDefecto": "Compensar las cuentas de una parte",
     "usos": [
@@ -504,6 +517,19 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-137"
+    }
+  },
+  "roles.accion.motivos.administrar": {
+    "porDefecto": "Administrar los motivos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-014"
     }
   },
   "roles.accion.usuarios.invitar": {
