@@ -90,7 +90,10 @@ async function leerControles(
       "ventas.ticket",
       // Un ticket cargado a la cuenta corriente de un cliente (CC-2) es una venta a crédito, no un olvido de cobrar: no se reconoce todos los días; lo cuenta el control de abajo.
       tickets
-        .filter((t) => t.estado === "EMITIDO" && t.cargadoAParteId === null)
+        .filter(
+          (t) =>
+            t.estado === "EMITIDO" && t.cargadoAParteId === null && t.cargadoAEstadiaId === null,
+        )
         .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
     ),
     control(
@@ -99,6 +102,14 @@ async function leerControles(
       "ventas.ticket",
       tickets
         .filter((t) => t.estado === "EMITIDO" && t.cargadoAParteId !== null)
+        .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
+    ),
+    control(
+      "tickets_a_habitacion",
+      "INFORMA",
+      "ventas.ticket",
+      tickets
+        .filter((t) => t.estado === "EMITIDO" && t.cargadoAEstadiaId !== null)
         .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
     ),
     control(

@@ -1,11 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { crearDirectorioDePartes } from "../../clientes/publico";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
-import {
-  importeAJson,
-  importeDesdeTexto,
-  type ImporteJson,
-} from "../../../primitivas/dinero/importe";
+import { importeAJson, importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { FORMA_DEL_IMPORTE } from "../../../primitivas/dinero/forma-del-importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { cantidadATexto, cantidadDesdeTexto } from "../../../primitivas/cantidad/cantidad";
@@ -13,18 +9,20 @@ import { precioUnitarioDesdeTexto } from "../../../primitivas/dinero/precio-unit
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { confirmacionesDesdeTexto, decidirCierre } from "../dominio/decisiones";
-import { cuentaId, ejemplarId, type EjemplarId, type TicketId } from "../dominio/identificadores";
-import { numeroDeCorreccion } from "../dominio/rotulo";
+import { cuentaId, ejemplarId, type EjemplarId } from "../dominio/identificadores";
 import {
   conPosicionesUnicas,
   lineasParaStockDe,
   renglonesParaStock,
   unidadesParaStock,
 } from "../dominio/stock-de-la-venta";
-import type { EstadoDeTicket } from "../dominio/estados";
 import type { Linea } from "../persistencia/modelo-de-cuentas";
-import type { Ticket } from "../persistencia/repositorio-de-tickets";
 import { calcularLasLineas } from "./calculo";
+import {
+  salidaDelTicketExistente,
+  type EntradaDeCerrarCuenta,
+  type SalidaDeCerrarCuenta,
+} from "./salida-del-cierre";
 import {
   exigirAlcance,
   exigirJornadaAbierta,
@@ -34,71 +32,19 @@ import {
   traducir,
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
-import { lineasQueDescuentan } from "./platos-compartidos";
 import type { ErrorDeVentas } from "./errores";
+import { lineasQueDescuentan } from "./platos-compartidos";
 import type { ExistenciaNegativaSinConfirmar, StockDeVentas } from "./puertos-de-stock";
+
+export {
+  salidaDelTicketExistente,
+  type EntradaDeCerrarCuenta,
+  type SalidaDeCerrarCuenta,
+} from "./salida-del-cierre";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
-export type EntradaDeCerrarCuenta = Readonly<{
-  cuentaId: string;
-  /** Lo manda la pantalla: es el id del ejemplar ORIGINAL del ticket (idempotencia). */
-  ejemplarId: string;
-  confirmaciones?: readonly string[] | undefined;
-  /**
-   * El cliente al que se le carga la venta (R2 mínimo): una parte activa de la empresa con rol de cliente. Es un dato informativo del ticket: este caso de uso no crea
-   * deuda, asiento ni cobro (el cargo al libro es de la cuenta corriente). Sin él, el cierre es exactamente el de siempre. Si la cuenta ya estaba cerrada, se devuelve su ticket
-   * tal como quedó (con el cliente del que ganó) y este dato se ignora.
-   */
-  clienteId?: string | undefined;
-  /**
-   * El total que vio quien cierra (CC-5, B1a-2): OBLIGATORIO con `clienteId` (sin él, `ENTRADA_INVALIDA` y no se escribe nada) y sin efecto sin cliente. Si el total de la cuenta AHORA es otro (alguien agregó o
-   * quitó algo mientras se elegía el cliente), no se cierra ni se carga nada (`TOTAL_CAMBIO` con el total actual): lo que se carga a la cuenta del cliente es lo que la persona vio. Un cierre que ya se había
-   * hecho se devuelve igual (la idempotencia va primero), aunque este total ya sea viejo.
-   */
-  totalEsperado?: Readonly<{ moneda: string; monto: string }> | undefined;
-  /**
-   * CC-2: con `clienteId`, el motivo con el que quien cierra aprueba que la venta pase el límite de crédito del cliente. Solo cuenta si la venta lo supera Y quien cierra tiene
-   * `cuenta_corriente.aprobar_exceso` (lo decide el servidor): si no, el cierre no se hace. Sin cliente se ignora.
-   */
-  aprobacionDelExceso?: Readonly<{ motivo: string }> | undefined;
-}>;
-
-export type SalidaDeCerrarCuenta = Readonly<{
-  ticketId: TicketId;
-  ejemplarId: EjemplarId;
-  numero: number;
-  numeroDeCorreccion: number;
-  estado: EstadoDeTicket;
-  fechaNegocio: FechaCivil;
-  total: ImporteJson;
-  yaEstabaCerrada: boolean;
-  /** El cliente cargado al ticket; la clave falta si el ticket no tiene cliente. */
-  clienteId?: string;
-}>;
-
 const directorio = crearDirectorioDePartes();
-
-/** La salida de un ticket que ya existía (repetición): el original, con el rótulo y el estado de hoy. */
-export async function salidaDelTicketExistente(
-  tx: TxDeVentas,
-  empresa: Parameters<TxDeVentas["tickets"]["ejemplarDeNumero"]>[0],
-  ticket: Ticket,
-): Promise<SalidaDeCerrarCuenta> {
-  const original = await tx.tickets.ejemplarDeNumero(empresa, ticket.id, 1);
-  if (original === null) throw new Error("el ticket cerrado no tiene su ejemplar original");
-  return {
-    ticketId: ticket.id,
-    ejemplarId: original.id,
-    numero: ticket.numero,
-    numeroDeCorreccion: numeroDeCorreccion(ticket.ejemplarVigente),
-    estado: ticket.estado,
-    fechaNegocio: ticket.fechaNegocio,
-    total: { moneda: "ARS", monto: ticket.total },
-    yaEstabaCerrada: true,
-    ...(ticket.cargadoAParteId === null ? {} : { clienteId: ticket.cargadoAParteId }),
-  };
-}
 
 /**
  * El paso 7 del cierre (E4 §3.10, decisión 132): la salida de stock de lo vendido, en la MISMA transacción que el número y el ticket. Solo si hay
@@ -216,13 +162,20 @@ export async function cerrarCuentaEnTx(
     if (entrada.clienteId !== undefined && ticket.cargadoAParteId !== entrada.clienteId) {
       return err("CLAVE_REUTILIZADA");
     }
+    // Lo mismo con la habitación: la misma cuenta cargada a OTRA estadía (o a ninguna) es otro pedido.
+    if (entrada.estadiaId !== undefined && ticket.cargadoAEstadiaId !== entrada.estadiaId) {
+      return err("CLAVE_REUTILIZADA");
+    }
     return ok(await salidaDelTicketExistente(tx, empresaId, ticket));
   };
   if (decision.valor.tipo === "YA_CERRADA") return yaEmitido();
   const { estadoDelTicket, cortesia } = decision.valor;
 
   // Cerrar a nombre de un cliente carga ese total a su cuenta: tiene que ser el que vio quien cierra. Va después de la idempotencia y antes de tocar nada.
-  if (entrada.clienteId !== undefined) {
+  if (entrada.clienteId !== undefined && entrada.estadiaId !== undefined) {
+    return err("ENTRADA_INVALIDA");
+  }
+  if (entrada.clienteId !== undefined || entrada.estadiaId !== undefined) {
     if (entrada.totalEsperado === undefined) return err("ENTRADA_INVALIDA");
     if (entrada.totalEsperado.moneda !== ARS) return err("MONEDA_NO_SOPORTADA");
     if (!FORMA_DEL_IMPORTE.test(entrada.totalEsperado.monto)) return err("IMPORTE_INVALIDO");
@@ -245,6 +198,20 @@ export async function cerrarCuentaEnTx(
     if (opciones.cuentaCorriente === undefined) return err("CUENTA_CORRIENTE_NO_DISPONIBLE");
   }
 
+  // La habitación se comprueba (y se toma) ANTES de tocar nada: cualquier rechazo deja la cuenta abierta, sin número ni stock.
+  let habitacion: Readonly<{ estadiaId: string; cuentaId: string }> | null = null;
+  if (entrada.estadiaId !== undefined) {
+    if (opciones.cuentaDeEstadia === undefined) return err("CARGO_A_HABITACION_NO_DISPONIBLE");
+    // Una venta a $0 no se carga: no hay nada que cobrar al salir.
+    if (calculado.total.unidades === 0n) return err("VENTA_A_CERO_A_CUENTA");
+    const preparada = await opciones.cuentaDeEstadia.prepararEnTx(tx, contexto, persona, {
+      estadiaId: entrada.estadiaId,
+      sucursalId: cuenta.sucursalId,
+    });
+    if (!preparada.ok) return preparada;
+    habitacion = { estadiaId: entrada.estadiaId, cuentaId: preparada.valor.cuentaId };
+  }
+
   const cerrada = await tx.cuentas.cerrar(empresaId, cuenta.id, persona, contexto.ahora);
   if (!cerrada) return yaEmitido();
   const numero = await tx.tickets.siguienteNumero(empresaId, cuenta.sucursalId);
@@ -259,6 +226,7 @@ export async function cerrarCuentaEnTx(
     emitidoEn: contexto.ahora,
     sesionDeCajaId: opciones.sesionDeCajaId,
     cargadoAParteId: entrada.clienteId,
+    cargadoAEstadiaId: habitacion?.estadiaId,
     servicioId: cuenta.servicioId,
   });
   const original = ejemplarId(entrada.ejemplarId);
@@ -313,6 +281,7 @@ export async function cerrarCuentaEnTx(
       total,
       ejemplarId: original,
       ...(entrada.clienteId === undefined ? {} : { clienteId: entrada.clienteId }),
+      ...(habitacion === null ? {} : { estadiaId: habitacion.estadiaId }),
     },
   });
   if (cortesia !== null) {
@@ -340,6 +309,16 @@ export async function cerrarCuentaEnTx(
       total,
       fechaDeNegocio: ticket.fechaNegocio,
       aprobacion: entrada.aprobacionDelExceso,
+    });
+    if (!cargo.ok) return cargo;
+  }
+  if (habitacion !== null && opciones.cuentaDeEstadia !== undefined) {
+    const cargo = await opciones.cuentaDeEstadia.cargarEnTx(tx, contexto, persona, {
+      estadiaId: habitacion.estadiaId,
+      cuentaId: habitacion.cuentaId,
+      sucursalId: cuenta.sucursalId,
+      ticketId: ticket.id,
+      total,
     });
     if (!cargo.ok) return cargo;
   }

@@ -764,6 +764,19 @@
       "decision": "DEC-PAN-146"
     }
   },
+  "ventas.anulaciones.que_paso": {
+    "porDefecto": "Qué pasó con el producto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
+    }
+  },
   "ventas.anulaciones.fecha_y_hora": {
     "porDefecto": "Fecha y hora",
     "usos": [

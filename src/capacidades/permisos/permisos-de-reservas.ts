@@ -55,6 +55,10 @@ export const PERMISOS_DE_RESERVAS = {
   "folios.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "folios.abrir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "estadias.liquidar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Cargar consumos a la habitación (DEC-RES-104; dueño): recepción u operador, gerente y administrador, delegable.
+  "estadias.cargar_consumo": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Volver a «sí» en «Permite cargar consumos a la habitación» (dueño, 25/12/2026); pasarlo a «no» va con `estadias.editar`. Delegable.
+  "estadias.habilitar_consumos": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],
   readonly RolDeEmpresa[]

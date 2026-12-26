@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-114",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Para ser responsable de la cuenta o recibir consumos, el cliente tiene que tener documento HOY (DNI, pasaporte o extranjero). Los consumos ya cargados quedan como están.",
+  "que_cambia": "Reemplaza la regla anterior, que miraba el alta rápida. Un alta rápida a la que se le carga el documento pasa a valer; si se le saca, deja de valer. Antes de migrar se le lista al dueño cuántas estadías abiertas quedan bloqueadas.",
+  "donde": "Dueño 25/12/2026, opción A (vía Padre)."
+}

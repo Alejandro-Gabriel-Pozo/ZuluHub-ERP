@@ -42,7 +42,7 @@ export async function cuentasDelPapel(
 
 /**
  * Lo que dice la precuenta de una cuenta HOY. El total de cada cuenta sale de `calcularLasLineas`, la MISMA cuenta que usa el cierre del ticket: la
- * precuenta y el ticket no pueden dar distinto. «Pagado» son las partes ya cobradas de una mesa dividida.
+ * precuenta y el ticket no pueden dar distinto. «Pagado» son las partes ya cobradas de una mesa dividida; las cargadas a la cuenta de un cliente y no cobradas van aparte (DEC-VEN-157).
  */
 export async function fotoDeLaCuenta(
   tx: TxDeSalon,
@@ -62,6 +62,7 @@ export async function fotoDeLaCuenta(
 
   let total = importeDesdeTexto(ARS, "0");
   let pagado = importeDesdeTexto(ARS, "0");
+  let aCuenta = importeDesdeTexto(ARS, "0");
   const partes: FotoDePrecuenta["partes"][number][] = [];
   for (const { cuenta: c, titulo } of await cuentasDelPapel(tx, contexto, cuenta, clase)) {
     const vigentes = (await lineasDeCuenta(tx, empresaId, c.id)).filter(
@@ -74,7 +75,13 @@ export async function fotoDeLaCuenta(
     );
     const calculado = calcularLasLineas(vigentes);
     total = sumar(total, calculado.total);
-    if (c.estado === "CERRADA") pagado = sumar(pagado, calculado.total);
+    if (c.estado === "CERRADA") {
+      const ticket = await tx.tickets.obtenerPorCuenta(empresaId, c.id);
+      const fiada =
+        ticket !== null && ticket.cargadoAParteId !== null && ticket.estado !== "COBRADO";
+      if (fiada) aCuenta = sumar(aCuenta, calculado.total);
+      else pagado = sumar(pagado, calculado.total);
+    }
     partes.push({
       titulo,
       lineas: vigentes.map((l) => {
@@ -117,6 +124,7 @@ export async function fotoDeLaCuenta(
     partes,
     total: importeATexto(total),
     pagado: importeATexto(pagado),
-    falta: importeATexto(restar(total, pagado)),
+    falta: importeATexto(restar(restar(total, pagado), aCuenta)),
+    ...(aCuenta.unidades === 0n ? {} : { aCuenta: importeATexto(aCuenta) }),
   });
 }
