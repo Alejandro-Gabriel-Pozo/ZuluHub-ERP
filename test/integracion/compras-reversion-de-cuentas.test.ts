@@ -55,7 +55,7 @@ describe.skipIf(base === null)("reversión de 0281", () => {
           empresaId: comoEmpresaId(m.e.empresa),
           datos: { pedidoId: pedido?.pedidoId ?? "" },
           intentos: 1,
-        } as Parameters<typeof enviar>[0],
+        },
         new Date(),
       );
       expect(
