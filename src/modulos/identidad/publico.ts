@@ -176,6 +176,11 @@ export type {
   SalidaDeAsignarSucursales,
 } from "./casos-de-uso/asignar-sucursales";
 export type {
+  EntradaDeEditarNombreParaMostrar,
+  ErrorAlEditarNombreParaMostrar,
+  SalidaDeEditarNombreParaMostrar,
+} from "./casos-de-uso/editar-nombre-para-mostrar";
+export type {
   EntradaDeCancelarTraspaso,
   ErrorAlCancelarTraspaso,
   SalidaDeCancelarTraspaso,

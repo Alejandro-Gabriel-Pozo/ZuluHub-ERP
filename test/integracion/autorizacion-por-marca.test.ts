@@ -346,6 +346,12 @@ describe.skipIf(base === null)("autorización por marca de entrada contra una ba
           personaId: e.otra,
           sucursales: [sucursalId(e.sucursal)],
         }),
+      editarNombreParaMostrar: (e, ctx) =>
+        ops.identidad.editarNombreParaMostrar(ctx, {
+          personaId: e.otra,
+          nombre: "Ana",
+          versionEsperada: 1,
+        }),
       proponerTraspaso: (e, ctx) =>
         ops.identidad.proponerTraspaso(ctx, { entrantePersonaId: e.otra }),
       cancelarTraspaso: (_e, ctx) => ops.identidad.cancelarTraspaso(ctx, {}),

@@ -7,14 +7,23 @@ import {
   ConfirmacionDeDesactivar,
   type PropsDeConfirmacionDeDesactivar,
 } from "./ConfirmacionDeDesactivar.cliente";
+import { FormularioDeNombreDeUsuario } from "./FormularioDeNombreDeUsuario.cliente";
 import { FormularioDeSucursalesDeUsuario } from "./FormularioDeSucursalesDeUsuario.cliente";
-import type { EditorDeSucursalesArmado, FichaDeUsuarioArmada } from "./modelo-de-usuarios";
+import type {
+  EditorDeNombreArmado,
+  EditorDeSucursalesArmado,
+  FichaDeUsuarioArmada,
+} from "./modelo-de-usuarios";
 import estilos from "./PantallaDeUsuarios.module.css";
 
 export type PropsDePantallaDeFichaDeUsuario = Readonly<{
   ficha: FichaDeUsuarioArmada;
   /** La acción de desactivar con el id ya ligado; solo se usa si la ficha ofrece «Desactivar». */
   desactivar?: PropsDeConfirmacionDeDesactivar["accion"];
+  /**
+   * El campo «Nombre para mostrar» de una persona activa, con la acción de guardar ya ligada a su persona y versión. `null` (o sin él): desactivada o quien mira no puede editarlo.
+   */
+  nombre?: Readonly<{ editor: EditorDeNombreArmado; accion: AccionDeFormulario }> | null;
   /**
    * El bloque «Sucursales» de un empleado activo, con la acción de guardar ya ligada a su persona. `null` (o sin él): la ficha no dice nada de sucursales (gerente, administrador, desactivado
    * o quien mira no puede asignarlas).
@@ -34,6 +43,7 @@ export type PropsDePantallaDeFichaDeUsuario = Readonly<{
 export function PantallaDeFichaDeUsuario({
   ficha,
   desactivar,
+  nombre = null,
   sucursales = null,
   rol = null,
 }: PropsDePantallaDeFichaDeUsuario) {
@@ -52,6 +62,13 @@ export function PantallaDeFichaDeUsuario({
             </dd>
           </div>
         ))}
+        {/* El nombre GUARDADO: el campo de abajo conserva lo escrito, así que tras «otra persona cambió los datos» acá se ve qué quedó. Sin nombre, sin fila. */}
+        {nombre === null || nombre.editor.valorInicial === "" ? null : (
+          <div className={estilos["dato"]}>
+            <dt>{nombre.editor.rotulo}</dt>
+            <dd>{nombre.editor.valorInicial}</dd>
+          </div>
+        )}
       </dl>
       {rol === null ? null : (
         <FormularioDeRolDeUsuario
@@ -71,6 +88,13 @@ export function PantallaDeFichaDeUsuario({
           accion={sucursales.accion}
           editor={sucursales.editor}
           variante={rol === null ? "primaria" : "secundaria"}
+        />
+      )}
+      {nombre === null ? null : (
+        <FormularioDeNombreDeUsuario
+          accion={nombre.accion}
+          editor={nombre.editor}
+          variante={rol === null && sucursales === null ? "primaria" : "secundaria"}
         />
       )}
       {ficha.desactivar === null || desactivar === undefined ? null : (
