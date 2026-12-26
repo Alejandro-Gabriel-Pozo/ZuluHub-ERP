@@ -288,6 +288,10 @@ describe.skipIf(base === null)(
       const movimientos = await contar("movimiento_caja");
       await pagina.getByRole("button", { name: "Anular", exact: true }).click();
       const cuadro = pagina.getByRole("dialog");
+      // Antes de confirmar se avisa que la mesa no se vuelve a abrir (DEC-VEN-156).
+      await cuadro
+        .getByText("Si anulás este cobro, la mesa no se vuelve a abrir.", { exact: false })
+        .waitFor();
       await cuadro
         .getByRole("button", { name: "Anular y devolver el dinero", exact: true })
         .click();

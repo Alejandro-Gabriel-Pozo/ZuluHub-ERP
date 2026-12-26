@@ -15,7 +15,7 @@ import type { ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
  * De un error de la pantalla «Usuarios» al código público que sale a la pantalla (ADR-016). Todo error de NEGOCIO (los motivos del guard, la persona que no está en
- * la empresa, cualquier texto de error) sale como el genérico «Esta acción no está permitida» (dueño, 30/10/2026, interfaz sobria; maqueta `usuarios.html` del 23/11/2026), salvo tres, los de invitar (`CON_TEXTO_PROPIO`),
+ * la empresa, cualquier texto de error) sale como el genérico «Esta acción no está permitida» (dueño, 30/10/2026, interfaz sobria; maqueta `usuarios.html` del 23/11/2026), salvo los de `CON_TEXTO_PROPIO` (invitar y el nombre para mostrar),
  * sin decir cuál fue: una persona de otra empresa y una inexistente dan lo mismo. Los errores de la base (objetos, no textos) pasan SIN CAMBIOS: `aRespuesta` los vuelve
  * un fallo inesperado con referencia `PD-…` y el detalle va al registro del servidor, nunca a la pantalla.
  * Previene: que un motivo del guard con su texto propio, un error sin traducir o el detalle de la base lleguen al navegador. Chequeo: `errores-de-usuarios.test.ts`.
@@ -35,6 +35,9 @@ const CON_TEXTO_PROPIO: Readonly<
   INVITACION_VIGENTE_CON_OTRO_ROL: { codigo: "USUARIOS_YA_HABIA_INVITACION" },
   // El texto y el código ya aprobados en Clientes (09/11/2026), sin copia: una regla, un lugar.
   EMAIL_INVALIDO: { codigo: "CLIENTES_EMAIL_INVALIDO", campo: "email" },
+  // El «Nombre para mostrar»: corregibles por quien edita, así que dicen el motivo (DEC-PAN-122). Textos aprobados por el dueño (DEC-IDE-019).
+  NOMBRE_PARA_MOSTRAR_INVALIDO: { codigo: "USUARIOS_NOMBRE_INVALIDO", campo: "nombre" },
+  NOMBRE_PARA_MOSTRAR_DESACTUALIZADO: { codigo: "USUARIOS_NOMBRE_CAMBIADO" },
 };
 
 const esErrorDeNegocioConForma = (error: unknown): boolean =>

@@ -25,8 +25,9 @@ import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
 export type PropsDeAnularElTicket = Readonly<{
   venta: Pick<VentaCobrada, "ticketId" | "ejemplarId" | "numero">;
   textos: TextosDeCobrar;
-  /** El ticket es de una parte de una mesa dividida: se avisa antes de confirmar (DEC-VEN-156). */
-  deMesaDividida?: boolean | undefined;
+  /** El ticket es de una mesa (entera o una parte): se avisa antes de confirmar que desde ella no se vuelve a cobrar (DEC-VEN-156). */
+  deLaMesa?:
+    Readonly<{ forma: "PARTE" | "ENTERA"; conPlatoCompartido: boolean }> | null | undefined;
   /**
    * VFCP-9: el ticket está COBRADO y anular devuelve el dinero en la misma operación. Todo lo que muestra viene del servidor (lo que se devuelve por medio, lo ya devuelto, la única caja abierta);
    * del pedido solo viaja la caja. Ausente o `null`: se anula como siempre (ticket sin cobrar, o sin nada por devolver).
@@ -51,7 +52,7 @@ export type PropsDeAnularElTicket = Readonly<{
 export function AnularElTicket({
   venta,
   textos,
-  deMesaDividida = false,
+  deLaMesa = null,
   devolucion,
   anular,
   alCancelar,
@@ -120,7 +121,13 @@ export function AnularElTicket({
       etiquetaDeCerrar={textos.cerrar}
     >
       <div className={estilos["cuerpo"]}>
-        {deMesaDividida ? <Aviso tono="aviso">{textos.anularParteDividida}</Aviso> : null}
+        {deLaMesa === null ? null : (
+          <Aviso tono="aviso">
+            {deLaMesa.forma === "PARTE" ? textos.anularParteDividida : textos.anularMesaEntera}
+            {/* Con un plato compartido no se sugiere la venta nueva: duplicaría el descuento y cobraría el plato entero. */}
+            {deLaMesa.conPlatoCompartido ? null : ` ${textos.paraVolverACobrarla}`}
+          </Aviso>
+        )}
         {cobrado ? (
           sinCaja ? (
             <Aviso tono="aviso">{textos.abrirLaCajaParaDevolver}</Aviso>

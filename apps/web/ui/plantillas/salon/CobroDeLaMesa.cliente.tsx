@@ -32,7 +32,14 @@ export type PropsDeCobroDeLaMesa = Readonly<{
   textosDeDividir: TextosDeDividirEnElCobro;
   /** Solo al cobrar una cuenta de una mesa dividida: sus textos y si es la última (la mesa queda libre y «Volver» lleva al salón). */
   deLaDivision?:
-    Readonly<{ ultima: boolean; volverALasCuentas: string; mesaCobrada: string }> | undefined;
+    | Readonly<{
+        ultima: boolean;
+        volverALasCuentas: string;
+        mesaCobrada: string;
+        /** La cuenta lleva la parte de un plato compartido: al anular no se sugiere venderlo de nuevo. */
+        conPlatoCompartido?: boolean;
+      }>
+    | undefined;
   /** «Vender a cuenta corriente» (CC-5 B1b): ausente si la persona no puede cargar a cuenta o no hay clientes con cuenta: entonces no se ofrece. */
   aCuenta?: VentaACuentaDelCobro | undefined;
   /** El texto de «La cuenta cambió desde que se imprimió…». */
@@ -116,6 +123,7 @@ export function CobroDeLaMesa({
           : {
               rotuloDeVolver: deLaDivision.ultima ? textos.volver : deLaDivision.volverALasCuentas,
               mesaCobrada: deLaDivision.ultima ? deLaDivision.mesaCobrada : null,
+              conPlatoCompartido: deLaDivision.conPlatoCompartido === true,
             }
       }
       alVolver={() => {

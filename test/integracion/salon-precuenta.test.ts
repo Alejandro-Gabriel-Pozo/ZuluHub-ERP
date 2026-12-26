@@ -1,3 +1,5 @@
+import { crearConsultasDeVentas } from "../../src/modulos/ventas/publico";
+import { crearMesaDelTicket } from "../../src/composicion/mesa-del-ticket";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -400,18 +402,41 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     ).toEqual([{ cuenta: "CERRADA", ticket: "ANULADO" }]);
   });
 
-  it("«esParteDeMesaDividida»: sí para una parte; no para la mesa ni para una cuenta de otra empresa", async () => {
+  it("la ficha del ticket dice de qué mesa es (entera o parte, con o sin plato compartido), con el permiso de ventas y sin pedir el de mesas", async () => {
     const w = await mundo();
+    const consultas = crearConsultasDeVentas({
+      transacciones: m.entorno,
+      reglas: m.reglas,
+      mesaDelTicket: crearMesaDelTicket(),
+    });
+    const de = async (ticketId: string) =>
+      valorDe(await consultas.fichaDelTicketDelDia(w.e.operador, { ticketId })).mesa;
+
+    const entera = await mesa(w, 1);
+    expect(await de((await cobrar(w, entera.cuenta, "100.00")).ticketId)).toEqual({
+      forma: "ENTERA",
+      conPlatoCompartido: false,
+    });
+
     const a = await mesa(w, 2);
-    const es = async (cuentaId: string, contexto = w.e.gerente) =>
-      valorDe(await m.consultasDeSalon.esParteDeMesaDividida(contexto, { cuentaId }));
-    expect(await es(a.cuenta)).toBe(false);
     const [una] = await dividir(w, a.cuenta, a.lineas);
-    expect(await es(una)).toBe(true);
-    expect(await es(a.cuenta)).toBe(false);
-    expect(await es(una, w.e.operador)).toBe(true);
-    const otra = await mundo();
-    expect(await es(una, otra.e.gerente)).toBe(false);
+    expect(await de((await cobrar(w, una, "100.00")).ticketId)).toEqual({
+      forma: "PARTE",
+      conPlatoCompartido: false,
+    });
+
+    const b = await mesa(w, 1);
+    const partes = valorDe(
+      await m.salon.dividirCuenta(w.e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: b.cuenta,
+        partes: 2,
+        asignaciones: [{ lineaId: b.lineas[0] as string, forma: "COMPARTIDO", partes: [1, 2] }],
+        sucursalDeTrabajo: w.e.sucursal,
+      }),
+    ).cuentas;
+    const mitad = await cobrar(w, partes[0]?.cuentaId as string, "50.00");
+    expect(await de(mitad.ticketId)).toEqual({ forma: "PARTE", conPlatoCompartido: true });
   });
 
   /** Una mesa con UN renglón de `cantidad` gaseosas, enviado. */

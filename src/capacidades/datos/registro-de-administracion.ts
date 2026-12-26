@@ -30,6 +30,13 @@ const ASIGNAR_SUCURSALES_PROPOSITO: Proposito = {
     "Pedernal-docs/11-especificaciones/plan-de-pantallas-usuarios-2026-11-23.md §2 (flujo 6) y §9 (pregunta 8); maqueta usuarios.html (vUsuario)",
 };
 
+const NOMBRE_DE_USUARIO = "apps/web/ui/plantillas/usuarios/FormularioDeNombreDeUsuario.cliente.tsx";
+const NOMBRE_PARA_MOSTRAR_PROPOSITO: Proposito = {
+  para: "Cómo se nombra a una persona de la empresa en «Atiende» y en los informes (campo opcional de su ficha, pantalla «Usuarios»).",
+  fuente:
+    "Pedido del dueño del 25/12/2026, citado literal en DEC-IDE-017; a asentar en Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md",
+};
+
 const ALTA_DE_SUCURSAL = "apps/web/ui/plantillas/sucursales/FormularioDeAltaDeSucursal.cliente.tsx";
 const SUCURSALES_PROPOSITO: Proposito = {
   para: "El nombre de una sucursal nueva de la empresa (pantalla «Sucursales», alta).",
@@ -93,6 +100,13 @@ export const DATOS_DE_ADMINISTRACION = {
     propositos: [INVITAR_PROPOSITO, ASIGNAR_SUCURSALES_PROPOSITO],
     consumidores: [INVITAR, FICHA_DE_USUARIO],
     ponerPor: ["usuarios.invitar", "usuarios.asignar_sucursales"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "nombre-para-mostrar": {
+    ficha: "src/primitivas/texto/nombre-para-mostrar.ts",
+    propositos: [NOMBRE_PARA_MOSTRAR_PROPOSITO],
+    consumidores: [NOMBRE_DE_USUARIO],
+    ponerPor: ["usuarios.editar_nombre"],
     requiere: REQUIERE_ADMINISTRACION,
   },
   // Lo piden dos pantallas: el alta de un rol y su ficha.

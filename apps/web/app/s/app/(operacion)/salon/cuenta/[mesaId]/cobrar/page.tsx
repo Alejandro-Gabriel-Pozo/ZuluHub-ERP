@@ -109,6 +109,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
                     ),
                     volverALasCuentas: t.volverALasCuentas,
                     mesaCobrada: t.mesaCobrada,
+                    conPlatoCompartido: hija.grupos.some((g) => g.platos.some((x) => x.compartida)),
                   }
             }
             aCuenta={

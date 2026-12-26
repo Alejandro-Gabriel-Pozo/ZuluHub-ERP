@@ -9,6 +9,7 @@ import {
   crearHabitacionDelTicket,
 } from "./cuenta-de-estadia-de-ventas";
 import { crearFacturadorDeTickets } from "./facturacion-de-tickets";
+import { crearMesaDelTicket } from "./mesa-del-ticket";
 import { perezoso } from "./perezoso";
 import { crearStockDeVentas } from "./stock-de-ventas";
 import type { BaseDeWeb } from "./web-base";
@@ -39,6 +40,7 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         reglas,
         facturador: crearFacturadorDeTickets(reglas),
         habitacionDelTicket: crearHabitacionDelTicket(),
+        mesaDelTicket: crearMesaDelTicket(),
       }),
     ),
     /** Las lecturas del servicio de la sucursal (SAL-SRV): el abierto, la lista y el detalle. */
