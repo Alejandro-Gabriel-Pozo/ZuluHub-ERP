@@ -30,6 +30,7 @@ export function AnularEnLaMesa({
     <HojaDeAnularItem
       plato={{ id: plato.id, nombre: plato.nombre, cantidad: plato.cantidad }}
       compartida={plato.compartida}
+      preguntarQuePaso={plato.preguntarQuePaso}
       textos={{
         anular: textos.anular,
         motivo: textos.motivo,

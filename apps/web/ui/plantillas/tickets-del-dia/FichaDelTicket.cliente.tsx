@@ -314,7 +314,7 @@ export function FichaDelTicket({
             numero: ficha.numero,
           }}
           textos={textosDeCobrar}
-          deMesaDividida={ficha.deMesaDividida}
+          deLaMesa={ficha.deLaMesa}
           devolucion={
             ficha.estado === "COBRADO" && hojaDeDevolver !== null
               ? devolucionAlAnularDeLaHoja(hojaDeDevolver)

@@ -135,6 +135,8 @@ export {
 export { papelDelTicket, type ErrorDelPapelDelTicket } from "./casos-de-uso/papel-del-ticket";
 export { calcularLasLineas } from "./casos-de-uso/calculo";
 export { descontarLoPerdidoEnTx } from "./casos-de-uso/perdida-de-lo-anulado";
+export type { MesaDeLaCuenta, MesaDelTicket } from "./casos-de-uso/puertos-de-mesa";
+export { quedaOtraParteEnPie } from "./casos-de-uso/platos-compartidos";
 export type { StockDeVentas as StockParaPerdidas } from "./casos-de-uso/puertos-de-stock";
 export { anclaValida, type Ancla } from "./dominio/ancla";
 export { esUuid } from "./dominio/identificadores";

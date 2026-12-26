@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-160",
+  "fecha": "2026-12-26",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al anular la última parte de un plato compartido se pregunta qué pasó con el producto; sin respuesta no se anula. Mientras quede otra parte no se pregunta.",
+  "que_cambia": "Antes la pantalla mandaba «Volvió al stock» sin preguntar: no se descontaba lo perdido y el informe decía lo contrario.",
+  "donde": "Orquestador 26/12/2026, hallazgo de Diseño. src/modulos/comandas/casos-de-uso/anulacion-registrada.ts"
+}

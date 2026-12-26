@@ -15,6 +15,12 @@ const FUENTE_DEL_AVISO_DE_GOOGLE: FuenteDeTexto = { decision: "DEC-0859" };
 /** Los textos de desactivar (tramo U3): la misma fila del dueño (23/11/2026, pregunta 2: pide confirmar), asentada por DEC-0857. */
 const FUENTE_DE_DESACTIVAR: FuenteDeTexto = { decision: "DEC-0857" };
 
+/** El campo y su rótulo: el dueño, 25/12/2026 (DEC-IDE-017). */
+const FUENTE_DEL_NOMBRE_PARA_MOSTRAR: FuenteDeTexto = { decision: "DEC-IDE-017" };
+
+// Aprobados por el dueño (26/12/2026).
+const FUENTE_DE_LOS_RECHAZOS_DEL_NOMBRE: FuenteDeTexto = { decision: "DEC-IDE-019" };
+
 const MODELO = "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts";
 const MODELO_DE_INVITACIONES = "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts";
 const RESPUESTA = "src/capacidades/experiencia/respuesta-de-usuarios.ts";
@@ -114,6 +120,22 @@ export const TEXTOS_DE_USUARIOS = {
       { como: "FUNCION", archivo: MODELO, nombre: "armarElEditorDeSucursales" },
     ],
     fuente: FUENTE_DE_INVITAR,
+  },
+  // Rótulo del campo de la ficha de una persona activa (quien tiene `usuarios.editar_nombre`).
+  "usuarios.campo.nombre_para_mostrar": {
+    porDefecto: "Nombre para mostrar",
+    usos: [{ como: "FUNCION", archivo: MODELO, nombre: "armarElEditorDeNombre" }],
+    fuente: FUENTE_DEL_NOMBRE_PARA_MOSTRAR,
+  },
+  "usuarios.error.nombre_invalido": {
+    porDefecto: "El nombre no es válido. Usá al menos una letra, sin emojis ni @.",
+    usos: [{ como: "FUNCION", archivo: RESPUESTA, nombre: "CLAVES_DE_ERRORES_DE_USUARIOS" }],
+    fuente: FUENTE_DE_LOS_RECHAZOS_DEL_NOMBRE,
+  },
+  "usuarios.error.nombre_cambiado": {
+    porDefecto: "Otra persona cambió los datos de este usuario. Revisalo y volvé a guardar.",
+    usos: [{ como: "FUNCION", archivo: RESPUESTA, nombre: "CLAVES_DE_ERRORES_DE_USUARIOS" }],
+    fuente: FUENTE_DE_LOS_RECHAZOS_DEL_NOMBRE,
   },
   // Botón que envía el formulario de invitar.
   "usuarios.invitar.enviar": {

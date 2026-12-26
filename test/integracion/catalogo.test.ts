@@ -968,6 +968,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:invitacion.reemplazada_por",
           "pedernal_app:invitacion.revocada_en",
           "pedernal_app:membresia.activo",
+          "pedernal_app:membresia.nombre_para_mostrar", // 0291
           // `rol` desde 0005: solo cambia al aceptar un traspaso (política + disparador `membresia_cambio`)
           "pedernal_app:membresia.rol",
           "pedernal_app:membresia.rol_propio_id",

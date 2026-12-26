@@ -62,6 +62,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  editarNombreParaMostrar: {
+    accion: "usuarios.editar_nombre",
+    repeticion: {
+      regla: "SIN_CAMBIOS",
+      prueba: {
+        archivo: "test/integracion/nombre-para-mostrar-casos-de-uso.test.ts",
+        it: "repetir el mismo nombre no escribe ni deja otro rastro, aunque llegue con la versión vieja",
+      },
+    },
+  },
   crearRol: {
     accion: "roles.crear",
     repeticion: {

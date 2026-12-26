@@ -930,3 +930,46 @@ Esto NO es ningún «mergeá» ni autoriza migrar.
   - Idea del dueño para después, sin construir: permitir cargar a la habitación sin caja abierta también en venta rápida.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-78. Tandas del 26/12: pagos a proveedores, precuenta, anulaciones, clave personal, saldos y facturación
+
+- Fecha: 26/12/2026
+- Cita 1 (26/12, hoja de la tarde; mensaje del dueño copiado entero):
+
+```text
+1. Sí. El texto oficial del inciso c) pide nombre, domicilio y CUIT, y la RG 5866/2026 solo cambió el d). – En la salida del hotel no traba al huésped: la salida se registra y la factura queda en pendientes. – Nadie cambia la condición de IVA solo para que la factura salga. – Revisá que ningún turista extranjero sin CUIT esté cargado como «IVA no alcanzado»: quedaría trabado.
+2. 2a, 2b, 2c y 2d: sí.
+3. – 3a. Sí a los cuatro. Si un proveedor que ya existía no tenía contacto y se le carga el primero, se anota de dónde salió, como en uno nuevo. Si el contacto se borró y se volvió a cargar, cuenta como cambiado. – 3b. El nombre del permiso ya está aprobado: «Ver, cargar y confirmar el CBU de los proveedores». Espero los otros dos. – 3c. Sí, la misma persona puede cargar y confirmar, con permiso y registro de quién hizo cada cosa. Excepción: si el contacto cambió hace menos de 30 días, vale lo ya definido (contacto anterior u otra persona). – 3d. Sí, pero solo para hacer la pregunta. Un pedido cerrado a mano no puede impedir que esa factura se vuelva a pedir: avisa y deja seguir. – 3e. Conservar el respaldo de los pagos. Se vacían el contacto de confirmación y quién atendió; queda qué usuario confirmó, cuándo y por qué medio. El CBU conservado no se usa en pedidos nuevos y lo ve solo quien tiene el permiso. Revisá también el detalle de «Con problema»: es texto libre y puede tener datos personales. Si hay facturas o pagos pendientes, no se anonimiza. Decime cómo se vacía sin abrir la tabla a cambios comunes.
+4. Sí, así: «Para volver a cobrarla, hacé una venta nueva en Venta rápida.» Confirmame que el stock queda descontado una sola vez.
+5. – 5a. CAMBIAR, para no dejar al mozo sin salida: «No se pudo armar el papel. Mostrá la cuenta en pantalla y avisale a quien administra el sistema.» – 5b. Sí. – 5c. Sí a tu propuesta, igual que «Cuenta corriente». Siempre tiene que cerrar: total = pagado + cuenta corriente + cargado a la habitación + falta pagar.
+6. Que lo diga, sin reabrir, y ANTES de confirmar: «Si anulás este cobro, la mesa no se vuelve a abrir. Para volver a cobrarla, hacé una venta nueva en Venta rápida.» Sumá la mesa entera al plan B de las partes anuladas, para después de migrar.
+7. Sí al PR aparte, pero con un corte de red no se sabe si se anuló: el pedido pudo haber llegado. No puede decir «no se anuló nada». Texto: «Todavía no figura la anulación. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.» Reintenta con la misma clave, con prueba del pedido que llega tarde.
+8. – 8a. Sí: rama aparte, entra después de migrar. – 8b. Sí. No la puede revisar él mismo. Si no hay otra persona que pueda, va en el grupo aparte y en el correo diario. – 8c. Sí. Queda registrado quién borró la clave y le llega un correo a su dueño. – 8d. Sí. Marcar y desmarcar queda registrado: si no, se desmarca, se anula y se vuelve a marcar. – 8e. No vino en la hoja: salta de 8d a 8f. ¿Qué era? – 8f. Sí a la propuesta de Caja; reemplaza mi «pide la contraseña normal». Verificá una cosa: en un equipo compartido con la cuenta de Google abierta, ¿se puede volver a ingresar con un toque, sin contraseña? Si es así, cualquiera podría reponer la clave de otro. Decime cómo se evita. Mientras tanto, lo autorizado con una clave repuesta en las últimas 24 horas va a «Para revisar». – 8g. Sí. Imprimir la precuenta también cuenta como mostrarla. – 8h. Sí, queda. Sin ninguna opción marcada de antemano.
+9. Sí se puede facturar, pero NO cuenta como plata cobrada: la plata entró con la primera venta. – Dice «Saldado con saldo a favor», no suma en la caja ni en lo cobrado del día, y se factura por el total: el saldo es una forma de pago, no un descuento. – Solo hay saldo a favor por lo que el cliente ya había pagado. Si la primera venta estaba impaga, la nota de crédito solo baja esa deuda. – Si ARCA rechaza la nota de crédito, ese saldo no se puede usar. – El mismo saldo no se usa dos veces ni se devuelve y además se aplica. Con prueba de dos cajas a la vez. – Si se paga una parte con saldo y otra con plata, se muestran los dos importes.
+10. Sí, y lo exige el servidor. A quien no tiene permiso para facturar, decile a quién pedírselo. Antes de construir, decime qué pasa con las deudas que no tienen una venta para facturar, por ejemplo un saldo inicial.
+11. Sí, y que el aviso diga la salida: facturar primero esa venta.
+12. Copia restaurada. Solo cantidades, sin nombres ni documentos: estadías abiertas sin documento; facturas B ya emitidas a exentos o no alcanzados sin CUIT; clientes exentos o no alcanzados sin CUIT, y cuántos son extranjeros; ventas compensadas sin factura; partes de mesas divididas con el ticket anulado. Repetí los conteos justo antes de migrar, porque la copia queda vieja.
+D. De acuerdo, espero los textos exactos.
+```
+
+- Cita 2 (26/12, 07:49, según el orquestador; mensaje del dueño copiado entero):
+
+```text
+1. Sí a los dos. «CBU cargado y confirmado» sale solo si quedó confirmado de verdad. «Reenviar» manda el mismo pedido con el mismo número, y un doble clic no manda dos mails. 2. Sí. 3. Sí, sin ninguna opción marcada de antemano. Confirmame este caso, con prueba: una mitad se cobró y la otra se anula. No puede volver al stock el plato entero ni descontarse dos veces. 4. Sí, solo en los renglones donde el precio unitario no da exacto. Se ven la cantidad y el importe del renglón, y la suma coincide con el total y con el ticket. 5a. CAMBIAR: «El cliente ya pagó {importe} de esta venta. Al anularla, ese importe queda a su favor en la cuenta.» Si la venta está facturada, primero va la nota de crédito: que el mismo importe no quede a favor dos veces. 5b. Sí. 5c. Sí. 8e: de acuerdo, no existe. El sí a la 1 aprueba los textos. NO es un «mergeá» de #1425 ni autoriza migrar.
+```
+
+- Cita 3 (26/12, tanda de las 07:52, según el orquestador):
+
+```text
+FACTURAR UNA VENTA A CUENTA IMPAGA. Sí, se puede facturar aunque «facturar antes de cobrar» esté apagada, con estos límites: 1. Solo ventas a cuenta ya cerradas y entregadas. Para mesas abiertas y demás ventas sin cobrar, la opción sigue funcionando igual que hoy. 2. Quién: gerente y administrador, como ya definí para facturar antes de cobrar. Lo controla el servidor. A quien no tiene el permiso, el aviso le dice a quién pedírselo. 3. El sistema no la emite solo: la factura siempre la decide una persona. 4. Facturar no cambia la deuda ni la caja: la venta sigue impaga hasta que se cobre o se compense. 5. Se factura una sola vez. Al cobrarla o compensarla después, no se ofrece facturar de nuevo. Con pruebas de doble clic y de dos personas facturando a la vez. 6. No se puede compensar hasta que ARCA la autorice. Si la rechaza o no responde, queda en pendientes y el aviso dice qué pasó. 7. Desde «Facturá primero esta venta. Después compensala.» se llega directo a facturar esa venta. Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La cita 2 contesta una hoja de preguntas del orquestador: 1, los textos «CBU cargado y confirmado» y «Reenviar» (DEC-COM-251); 2, el anticipo (DEC-COM-259) con el texto «No se aplicó el anticipo. El pedido cambió mientras lo aplicabas. Revisalo y volvé a intentar.»; 3, DEC-VEN-160; 4, DEC-VEN-159; 5a, anular una venta a cuenta ya pagada; 5b, «Saldado por compensación y facturado»; 5c, «Saldado con saldo a favor».
+  - Textos que aceptó el orquestador sin frase del dueño (SUPUESTO): «Tiene ventas sin facturar. Facturalas primero.» y «Pedile a un gerente o administrador que la facture.».
+  - La cita 3 contesta la pregunta del orquestador sobre el choque de facturar una venta a cuenta impaga con «facturar antes de cobrar» apagada.
+  - Punto 10 de la cita 1: la hoja decía «M1 propone el texto «Facturá primero esta venta. Después compensala.» ¿Lo aprobás y que compensar exija factura?». La respuesta del dueño («10. Sí, y lo exige el servidor. [...]») aprueba el texto y la exigencia.
+  - Dato de una sesión (leído en código, no verificado por el orquestador ni por Registro) sobre la pregunta del punto 10: no existe «saldo inicial» de clientes ni ajuste manual; toda deuda sin venta ya tiene comprobante, así que exigir factura alcanza solo a tickets.
+- Cada punto se asienta como decisión en el trabajo que lo construye, citando esta acta.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

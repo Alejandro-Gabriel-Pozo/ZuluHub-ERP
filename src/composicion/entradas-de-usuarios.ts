@@ -9,7 +9,7 @@ import {
   type SucursalId,
 } from "../primitivas/identificadores/marca";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
+import { entero, identificador, leer, texto, type ErrorDeEntrada } from "./entradas-de-facturacion";
 
 /**
  * La frontera de la pantalla «Usuarios» de Cuenta: de lo que manda el navegador a lo que recibe la composición. Solo se toma lo que el esquema declara
@@ -134,4 +134,26 @@ export function entradaDeReactivarUsuario(
     personaId: personaId(forma.valor.personaId),
     sucursales: [...new Set(forma.valor.sucursales)].map(sucursalId),
   });
+}
+
+/** El nombre para mostrar de una persona: su id y la versión vista (ligados por el servidor) y el texto escrito. Qué forma admite lo decide la primitiva, dentro del caso de uso. */
+const formaDeEditarNombre = z.object({ personaId: identificador, nombre: texto, version: entero });
+
+export type EntradaDeEditarNombreDeUsuario = Readonly<{
+  personaId: PersonaId;
+  nombre: string;
+  versionEsperada: number;
+}>;
+
+export function entradaDeEditarNombreDeUsuario(
+  crudo: unknown,
+): Resultado<EntradaDeEditarNombreDeUsuario, ErrorDeEntrada> {
+  const forma = leer(formaDeEditarNombre, crudo);
+  return forma.ok
+    ? ok({
+        personaId: personaId(forma.valor.personaId),
+        nombre: forma.valor.nombre,
+        versionEsperada: forma.valor.version,
+      })
+    : forma;
 }

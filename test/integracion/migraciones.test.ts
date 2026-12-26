@@ -242,6 +242,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0280_adjuntos_de_respuestas.sql",
         "0281_cuenta_bancaria_y_rebotes.sql",
         "0290_motivos_por_empresa.sql",
+        "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -466,6 +467,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0280_adjuntos_de_respuestas.sql",
           "0281_cuenta_bancaria_y_rebotes.sql",
           "0290_motivos_por_empresa.sql",
+          "0291_nombre_para_mostrar.sql",
           "0300_origen_estadia.sql",
         ],
       });
@@ -797,6 +799,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0280_adjuntos_de_respuestas.sql",
         "0281_cuenta_bancaria_y_rebotes.sql",
         "0290_motivos_por_empresa.sql",
+        "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
       ]);
     } finally {

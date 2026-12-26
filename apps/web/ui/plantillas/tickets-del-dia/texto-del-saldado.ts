@@ -13,6 +13,10 @@ export type SaldadoParaLaPantalla = Readonly<{
   compensado: Importe;
 }>;
 
+/** Un importe ya formateado que no se parte: con espacio duro, «$» y la cifra quedan siempre en el mismo renglón. */
+export const sinCorte = (importeFormateado: string): string =>
+  importeFormateado.replaceAll(" ", "\u00a0");
+
 const partesDe = (s: SaldadoParaLaPantalla) =>
   [
     { rotulo: "ventas.cobro.cobrado", monto: s.cobrado.monto },
@@ -33,8 +37,7 @@ export function textoDelSaldado(s: SaldadoParaLaPantalla): string {
   const [unica, ...otras] = usadas;
   if (unica === undefined) throw new RangeError("saldado: sin ninguna forma");
   if (otras.length === 0) return texto({}, unica.rotulo);
-  // Espacio duro dentro del importe: «$» y la cifra no se separan de renglón en el celular.
   return usadas
-    .map((p) => `${texto({}, p.rotulo)} ${formatearImporte(p.monto).replaceAll(" ", "\u00a0")}`)
+    .map((p) => `${texto({}, p.rotulo)} ${sinCorte(formatearImporte(p.monto))}`)
     .join(" · ");
 }
