@@ -2179,7 +2179,7 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
     },
-    "salon.esParteDeMesaDividida": {
+    "salon.mesaDeLaCuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },

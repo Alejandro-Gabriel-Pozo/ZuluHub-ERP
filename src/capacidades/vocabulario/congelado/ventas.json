@@ -319,6 +319,32 @@
       "decision": "DEC-VEN-156"
     }
   },
+  "ventas.ticket.anular_mesa_entera": {
+    "porDefecto": "Si anulás este cobro, la mesa no se vuelve a abrir.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-161"
+    }
+  },
+  "ventas.ticket.para_volver_a_cobrarla": {
+    "porDefecto": "Para volver a cobrarla, hacé una venta nueva en Venta rápida.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-161"
+    }
+  },
   "ventas.ticket.reverso_en_posnet": {
     "porDefecto": "Solo lo registra: el reverso se hace en el posnet",
     "usos": [

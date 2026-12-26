@@ -48,7 +48,7 @@ describe.skipIf(base === null)("composición web: tickets del día", () => {
       consultas: () => consultas,
       consultasDeIdentidad: () => identidad,
       // Sin salón no hay mesas divididas; la consulta real se prueba en salon-precuenta.
-      consultasDeSalon: () => ({ esParteDeMesaDividida: () => Promise.resolve(ok(false)) }),
+      consultasDeSalon: () => ({ mesaDeLaCuenta: () => Promise.resolve(ok(null)) }),
       respuesta: { registrar: (x) => registrados.push(x) },
     };
   });
@@ -114,7 +114,7 @@ describe.skipIf(base === null)("composición web: tickets del día", () => {
     expect(r.dato.emitidoPor).toBe(correo);
     expect(JSON.stringify(r.dato)).not.toContain(e.gerente.personaId as string);
     expect(r.dato.anulacion).toBeNull();
-    expect(r.dato.deMesaDividida).toBe(false);
+    expect(r.dato.deLaMesa).toBeNull();
     expect(r.dato.cobros).toHaveLength(1);
     expect(r.dato.cobros[0]?.datosPendientes).toEqual([]);
   });
@@ -123,13 +123,13 @@ describe.skipIf(base === null)("composición web: tickets del día", () => {
     const { e, ticketId } = await vender();
     const con = (error: "SIN_PERMISO" | "IDENTIFICADOR_INVALIDO") => ({
       ...d,
-      consultasDeSalon: () => ({ esParteDeMesaDividida: () => Promise.resolve(err(error)) }),
+      consultasDeSalon: () => ({ mesaDeLaCuenta: () => Promise.resolve(err(error)) }),
     });
     const sinPermiso = await fichaDelTicketParaLaPantalla(con("SIN_PERMISO"), e.operador, {
       ticketId,
     });
     if (!sinPermiso.ok) throw new Error("tenía que salir");
-    expect(sinPermiso.dato.deMesaDividida).toBe(false);
+    expect(sinPermiso.dato.deLaMesa).toBeNull();
     expect(
       await fichaDelTicketParaLaPantalla(con("IDENTIFICADOR_INVALIDO"), e.operador, { ticketId }),
     ).toMatchObject({ ok: false });

@@ -73,7 +73,9 @@ export type PropsDePantallaDeCobro = Readonly<{
    */
   cuentaExistente?: Readonly<{ cuentaId: string }> | undefined;
   /** Solo al cobrar una cuenta de una mesa dividida (SAL-E2): el rótulo del botón del resultado y, si es la última cuenta, el aviso «Mesa cobrada». */
-  deLaDivision?: Readonly<{ rotuloDeVolver: string; mesaCobrada: string | null }> | undefined;
+  deLaDivision?:
+    | Readonly<{ rotuloDeVolver: string; mesaCobrada: string | null; conPlatoCompartido?: boolean }>
+    | undefined;
   /** Solo al cobrar una cuenta de una mesa (SAL-E3): los textos de «Dividir la cuenta» por porcentaje; sin ellos, no se ofrece. Dividir es UN ticket con varios cobros: la hoja solo carga las filas de cobro. */
   dividirPorPorcentaje?: TextosDeDividirEnElCobro | undefined;
   /**

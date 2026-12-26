@@ -259,7 +259,7 @@ const FICHA: FichaDelTicketParaLaPantalla = {
   ],
   anulacion: null,
   imprimible: true,
-  deMesaDividida: false,
+  deLaMesa: null,
 };
 const PAPEL: PapelDeTicket = {
   ancho: 80,

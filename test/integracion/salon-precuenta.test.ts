@@ -400,18 +400,33 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     ).toEqual([{ cuenta: "CERRADA", ticket: "ANULADO" }]);
   });
 
-  it("«esParteDeMesaDividida»: sí para una parte; no para la mesa ni para una cuenta de otra empresa", async () => {
+  it("«mesaDeLaCuenta»: entera o parte, con o sin plato compartido; nada para una cuenta de otra empresa", async () => {
     const w = await mundo();
     const a = await mesa(w, 2);
-    const es = async (cuentaId: string, contexto = w.e.gerente) =>
-      valorDe(await m.consultasDeSalon.esParteDeMesaDividida(contexto, { cuentaId }));
-    expect(await es(a.cuenta)).toBe(false);
+    const de = async (cuentaId: string, contexto = w.e.gerente) =>
+      valorDe(await m.consultasDeSalon.mesaDeLaCuenta(contexto, { cuentaId }));
+    expect(await de(a.cuenta)).toEqual({ forma: "ENTERA", conPlatoCompartido: false });
     const [una] = await dividir(w, a.cuenta, a.lineas);
-    expect(await es(una)).toBe(true);
-    expect(await es(a.cuenta)).toBe(false);
-    expect(await es(una, w.e.operador)).toBe(true);
+    expect(await de(una)).toEqual({ forma: "PARTE", conPlatoCompartido: false });
+    expect(await de(una, w.e.operador)).toEqual({ forma: "PARTE", conPlatoCompartido: false });
     const otra = await mundo();
-    expect(await es(una, otra.e.gerente)).toBe(false);
+    expect(await de(una, otra.e.gerente)).toBeNull();
+    expect(await de(nuevoId())).toBeNull();
+
+    const b = await mesa(w, 1);
+    const partes = valorDe(
+      await m.salon.dividirCuenta(w.e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: b.cuenta,
+        partes: 2,
+        asignaciones: [{ lineaId: b.lineas[0] as string, forma: "COMPARTIDO", partes: [1, 2] }],
+        sucursalDeTrabajo: w.e.sucursal,
+      }),
+    ).cuentas;
+    expect(await de(partes[0]?.cuentaId as string)).toEqual({
+      forma: "PARTE",
+      conPlatoCompartido: true,
+    });
   });
 
   /** Una mesa con UN renglón de `cantidad` gaseosas, enviado. */
