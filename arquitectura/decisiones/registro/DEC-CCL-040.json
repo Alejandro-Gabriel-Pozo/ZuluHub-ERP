@@ -1,10 +1,10 @@
 {
   "id": "DEC-CCL-040",
   "fecha": "2026-12-26",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Al querer anular una venta compensada se dice que primero hay que anular la compensación, o pedírselo a alguien con el permiso «Compensar las cuentas de una parte».",
+  "estado": "CONFIRMADA",
+  "decision": "Ante una venta compensada se dice que primero se anula la compensación, o a quién pedírselo; a quien ya puede compensar no se le dice eso: se le muestra el acceso.",
   "que_cambia": "Cambia ese aviso; no cambia qué se puede anular.",
-  "donde": "Aceptado por el orquestador el 26/12/2026 (no son palabras del dueño); catalogo-ventas.ts, ventas.error.venta_compensada"
+  "donde": "Dueño 26/12/2026 09:22 (vía Padre). Texto de M1 para la venta compensada: sí. A quien ya tiene ese permiso no le muestra o pedile a alguien, sino el acceso a la compensación."
 }

@@ -109,6 +109,8 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  /** El cliente al que se cargó la venta: con él la pantalla arma el acceso a sus compensaciones. */
+  clienteId?: string;
   saldado?: SaldadoParaMostrar;
   quedaAFavorAlAnular?: Importe;
 }>;
@@ -194,6 +196,7 @@ export function fichaDelTicketParaLaPantalla(
         datosPendientes: [...c.datosPendientes],
       })),
       imprimible: f.imprimible,
+      ...(f.cliente === undefined ? {} : { clienteId: f.cliente.id }),
       anulacion:
         f.anulacion === null
           ? null

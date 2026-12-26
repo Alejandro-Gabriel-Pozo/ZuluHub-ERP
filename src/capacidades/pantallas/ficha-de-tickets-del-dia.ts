@@ -59,6 +59,12 @@ const DE_LA_ANULACION_PAGADA: FuenteDeTexto = {
   donde: "arquitectura/decisiones/registro/DEC-CCL-038.json",
 };
 
+const DE_LA_VENTA_COMPENSADA: FuenteDeTexto = {
+  decidio:
+    "el dueño, 26/12/2026: a quien ya puede compensar no se le dice a quién pedírselo, sino que se le muestra el acceso (DEC-CCL-040)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-040.json",
+};
+
 const DE_LA_NOTA_DE_CREDITO: FuenteDeTexto = {
   decidio:
     "el dueño, 26/12/2026: solo con nota de crédito no se factura (DEC-CCL-037), y nombró el rótulo: «igual que ya existe «Saldado con nota de crédito»» (DEC-CCL-036)",
@@ -219,6 +225,10 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
     "ventas.ticket.estado.saldado_por_compensacion": {
       usos: ["estado de una venta a cuenta saldada por compensación"],
       fuente: DE_LA_COMPENSACION,
+    },
+    "ventas.ticket.venta_compensada_con_acceso": {
+      usos: ["rechazo de «Anular» de una venta compensada, para quien puede compensar"],
+      fuente: DE_LA_VENTA_COMPENSADA,
     },
     "ventas.ticket.anular_queda_a_favor": {
       usos: ["aviso de la hoja «Anular» de una venta a cuenta con pagos"],

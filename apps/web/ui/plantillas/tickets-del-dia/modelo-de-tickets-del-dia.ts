@@ -64,6 +64,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  clienteId?: string;
   saldado?: SaldadoParaLaPantalla;
   quedaAFavorAlAnular?: Importe;
 }>;

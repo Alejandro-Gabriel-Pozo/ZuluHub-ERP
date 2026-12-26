@@ -40,6 +40,7 @@ export type TextosDeCobrar = Readonly<{
   anularYDevolver: string;
   reversoEnPosnet: string;
   devueltoEnParteAntes: string;
+  ventaCompensadaConAcceso: string;
   seDevuelveEnCaja: string;
   abrirLaCajaParaDevolver: string;
   caja: string;
@@ -95,6 +96,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     anular: texto({}, "ventas.ticket.anular"),
     anularYDevolver: texto({}, "ventas.ticket.anular_y_devolver"),
     devueltoEnParteAntes: texto({}, "ventas.ticket.devuelto_en_parte_antes"),
+    ventaCompensadaConAcceso: texto({}, "ventas.ticket.venta_compensada_con_acceso"),
     seDevuelveEnCaja: texto({}, "ventas.ticket.se_devuelve_en_caja"),
     abrirLaCajaParaDevolver: texto({}, "ventas.ticket.abrir_la_caja_para_devolver"),
     reversoEnPosnet: texto({}, "ventas.ticket.reverso_en_posnet"),

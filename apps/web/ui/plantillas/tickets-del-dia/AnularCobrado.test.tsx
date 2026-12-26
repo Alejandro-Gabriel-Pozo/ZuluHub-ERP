@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import {
+  errorDeCodigo,
+  type Respuesta,
+} from "../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
@@ -106,7 +109,11 @@ const ANULADO: Respuesta<TicketAnulado> = {
 };
 type Anular = (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
 
-function armar(hoja: HojaDeDevolver | null, ficha: FichaDelTicketParaLaPantalla = FICHA) {
+function armar(
+  hoja: HojaDeDevolver | null,
+  ficha: FichaDelTicketParaLaPantalla = FICHA,
+  accesoACompensar?: Readonly<{ href: string; texto: string }>,
+) {
   const anular = vi.fn<Anular>(() => Promise.resolve(ANULADO));
   const elemento = (
     <FichaDelTicket
@@ -114,6 +121,7 @@ function armar(hoja: HojaDeDevolver | null, ficha: FichaDelTicketParaLaPantalla 
       textos={textosDeTicketsDelDia()}
       textosDeCobrar={textosDeCobrar()}
       anular={anular}
+      accesoACompensar={accesoACompensar}
       imprimir={() => Promise.resolve({ ok: false, error: { codigo: "x" } as never })}
       hojaDeDevolver={hoja}
       devolver={() => Promise.resolve({ ok: false, error: { codigo: "x" } as never })}
@@ -294,6 +302,48 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
       expect(Object.keys(anular.mock.calls[0]?.[0] as object)).not.toContain("cajaId");
       await unmount();
     }
+  });
+
+  it("venta compensada: sin permiso dice a quién pedírselo; con permiso muestra el acceso a compensar", async () => {
+    const rechazo = {
+      ok: false,
+      error: errorDeCodigo("VENTAS_VENTA_COMPENSADA"),
+    } as Respuesta<TicketAnulado>;
+    const sinPermiso = armar(HOJA, { ...FICHA, estado: "EMITIDO", cobranzaId: null });
+    sinPermiso.anular.mockResolvedValue(rechazo);
+    const primera = await render(sinPermiso.elemento);
+    await userEvent.click(boton("Anular"));
+    await userEvent.fill(hoja().getByRole("textbox"), "Se cargó mal");
+    await userEvent.click(delCuadro("Anular"));
+    await expect
+      .element(
+        hoja().getByText(
+          /o pedile a alguien con el permiso «Compensar las cuentas de una parte» que la anule\./,
+        ),
+      )
+      .toBeVisible();
+    await primera.unmount();
+
+    const conPermiso = armar(
+      HOJA,
+      { ...FICHA, estado: "EMITIDO", cobranzaId: null },
+      {
+        href: "/caja/cuenta-corriente/abc/compensar",
+        texto: "Compensar cuentas",
+      },
+    );
+    conPermiso.anular.mockResolvedValue(rechazo);
+    await render(conPermiso.elemento);
+    await userEvent.click(boton("Anular"));
+    await userEvent.fill(hoja().getByRole("textbox"), "Se cargó mal");
+    await userEvent.click(delCuadro("Anular"));
+    await expect
+      .element(hoja().getByRole("link", { name: "Compensar cuentas" }))
+      .toHaveAttribute("href", "/caja/cuenta-corriente/abc/compensar");
+    await expect
+      .element(hoja().getByText(/Anulá primero la compensación en la cuenta del cliente\./))
+      .toBeVisible();
+    expect(document.body.textContent).not.toContain("pedile a alguien");
   });
 
   it("un ticket sin cobrar, o con la hoja sin poder leerse, se anula con la hoja de siempre", async () => {

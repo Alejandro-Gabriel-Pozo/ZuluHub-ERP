@@ -185,6 +185,12 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.estado.cortesia": { porDefecto: "Cortesía" },
   "ventas.ticket.estado.por_cobrar": { porDefecto: "Por cobrar" },
   "ventas.ticket.estado.cobrado_y_facturado": { porDefecto: "Cobrado y facturado" },
+  // La misma frase del aviso de venta compensada, sin «pedile a alguien»: para quien ya puede compensar, con el acceso al lado (DEC-CCL-040).
+  "ventas.ticket.venta_compensada_con_acceso": {
+    porDefecto:
+      "Esta venta está compensada. Anulá primero la compensación en la cuenta del cliente.",
+    largoMaximo: 100,
+  },
   "ventas.ticket.anular_queda_a_favor": {
     porDefecto:
       "El cliente ya pagó {importe} de esta venta. Al anularla, ese importe queda a su favor en la cuenta.",
