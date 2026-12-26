@@ -882,8 +882,17 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
 
 - Anotaciones del orquestador y de Registro (no son palabras del dueño):
   - Los puntos se refieren a: 1, la parte de mesa dividida anulada (DEC-VEN-154); 2, DEC-VEN-153; 3, una parte en cuenta corriente; 4, Fiscal; 5, compensación; 6, Pagos.
-  - Asentadas como decisión: DEC-VEN-155 a DEC-VEN-157, DEC-FIS-061 a DEC-FIS-063 y DEC-CCL-036.
-  - Sin asentar como decisión porque acá no consta el texto de la opción respondida: 2a, 2b, 2c, 4a, el texto de 4b, 5a, 6 y 7. DEC-VEN-153 y DEC-VEN-154 no se modifican.
+  - Asentadas como decisión: DEC-VEN-155 a DEC-VEN-158, DEC-FIS-061 a DEC-FIS-065, DEC-CCL-036, DEC-CCL-037, DEC-COM-259 y DEC-CI-016.
+  - DEC-VEN-154 queda corregida por DEC-VEN-155. DEC-VEN-153 no se modifica: las respuestas 2a y 2b coinciden con ella (DEC-VEN-158), pero no se preguntó por el aviso al cobrar una parte.
   - La compensación de un ticket sin factura queda abierta: el dueño pidió saber si ya pasó con datos reales y una propuesta de cierre, sin construir. DEC-CCL-023 no se modifica.
+- Enunciados de la hoja que el orquestador le mandó al dueño (texto del orquestador):
+  - 1: «Hoy, si se cobra una parte de una mesa dividida y después se anula ese ticket con devolución, la parte queda cerrada y NO se puede volver a cobrar desde la mesa; la pantalla del personal sigue diciendo «Cobrada». A) Dejarlo así (DEC-VEN-154): la parte anulada no figura en el papel. B) Que la parte vuelva a quedar pendiente y se pueda cobrar de nuevo.»
+  - 2: «2a. Si después de imprimir «Toda la mesa» se cobra una parte, el papel nuevo dice «Reemplaza a la cuenta de las {hora}.» (no «Reimpresión»), porque cambian «Pagado» y «Falta pagar». 2b. El papel de una parte dice cuál es: «Mesa 22 · Cuenta 1». 2c. Si se imprime «Toda la mesa», se agrega algo a la Cuenta 3 y se imprime esa parte sola, el papel NO dice «Reemplaza a la cuenta de las…» (es el primer papel propio de esa parte): ¿que lo diga también ahí?»
+  - 3: «Hoy una parte cargada a cuenta corriente sale en el papel como «Pagado». A) Dejarlo. B) Que diga «Cuenta corriente» (frase que ya existe).»
+  - 4a: «Aviso al cargar una tarifa o producto cuando una misma noche suma productos con IVA distinto (no impide guardar; no sugiere cambiar la alícuota): «Con esta tarifa, una misma noche suma productos con distinto IVA. Así la factura de la estadía no se puede emitir y queda pendiente. Avisale a administración antes de usarla.»»
+  - 4b: «Para facturar falta {el documento | la condición de IVA | el domicilio} del cliente. Completalo en su ficha, o pedíselo a alguien con el permiso «Editar clientes y proveedores».» (con acceso «Abrir ficha del cliente»).
+  - 5a: «Venta a cuenta de $1.000. Caso A: el cliente la pagó desde su cuenta (debe $0): ¿se factura aunque la empresa no facture antes de cobrar? Caso B: se saldó solo con una nota de crédito, sin cobro: no se factura (queda como hoy).»
+  - 6: «Si se aplica un anticipo o saldo a favor a una factura que ya está en un pedido, también se pregunta «¿Este pago es el del pedido {PP}?», igual que con un pago común.»
+  - 7: «Las tablas nuevas del vínculo entre cargos de la estadía y su factura son de Reservas (no de Fiscal), siguiendo el criterio de Ventas. No cambia lo que ves.»
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

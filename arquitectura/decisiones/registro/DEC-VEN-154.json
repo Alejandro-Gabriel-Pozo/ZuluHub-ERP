@@ -3,8 +3,8 @@
   "fecha": "2026-12-26",
   "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CORREGIDA",
   "decision": "Una parte de mesa dividida cuyo ticket se anuló no sale en la precuenta de toda la mesa, ni como deuda ni como pagada.",
   "que_cambia": "El total y lo pagado que ve el cliente no incluyen esa parte. Se corrige a mostrarla con otro rótulo.",
-  "donde": "src/modulos/salon/casos-de-uso/foto-de-la-cuenta.ts"
+  "donde": "Corregida por DEC-VEN-155 (dueño, 26/12/2026: «B, después de migrar el hotel. #1423 puede seguir con A.»). src/modulos/salon/casos-de-uso/foto-de-la-cuenta.ts"
 }
