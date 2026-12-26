@@ -4,6 +4,8 @@ import {
   anularElPago,
   cajasAbiertasParaPagar,
   declararElPago,
+  preguntaDelPedidoAlPagar,
+  type PreguntaDelPedido,
   type CajasParaPagarEnLaPantalla,
   type DependenciasDePagoDeFacturaWeb,
 } from "../../../src/composicion/pago-de-factura-web";
@@ -30,6 +32,7 @@ import { sucursalDelPedido } from "./sucursal-elegida";
 
 const dependencias: DependenciasDePagoDeFacturaWeb = {
   casosDeUso: web.casosDeUsoDeCompras,
+  consultas: web.consultasDeCompras,
   consultasDeCaja: web.consultasDeCaja,
   respuesta: dependenciasDeSesion.respuesta,
 };
@@ -73,8 +76,13 @@ export async function declararElPagoDeLaFactura(
 ): Promise<ResultadoDeDeclararPago> {
   const cajaId = textoOpcionalDe(datos, "cajaId");
   const motivo = textoOpcionalDe(datos, "motivo");
+  const pedidoId = textoOpcionalDe(datos, "pedidoId");
   const r = await conLaEmpresa((contexto) =>
     declararElPago(dependencias, contexto, {
+      // La respuesta a «¿Este pago es el del pedido…?» viaja con el pedido que se mostró.
+      ...(pedidoId === undefined
+        ? {}
+        : { delPedido: { pedidoId, esElPago: textoDe(datos, "esDelPedido") === "SI" } }),
       clave,
       comprobanteId,
       fechaDePago: textoDe(datos, "fecha"),
@@ -124,4 +132,12 @@ export async function hayModuloDeCaja(contexto: ContextoOperativo): Promise<bool
 export function hoyParaElPago(ahora: Date): string | null {
   const hoy = hoyEnArgentina(ahora);
   return hoy.ok ? hoy.valor : null;
+}
+
+/** La pregunta del pedido para la pantalla de pago, o el error de lectura. */
+export function cargarLaPreguntaDelPedido(
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<Respuesta<PreguntaDelPedido>> {
+  return preguntaDelPedidoAlPagar(dependencias, contexto, comprobanteId);
 }

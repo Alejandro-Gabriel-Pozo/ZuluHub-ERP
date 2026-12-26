@@ -20,6 +20,8 @@ type R<S> = Resultado<S, ErrorDeCompras>;
 /** El nombre del trabajo que manda el mail del pedido (lo ejecuta el procesador de la cola; ver `src/composicion/trabajos.ts`). */
 export const TRABAJO_ENVIAR_PEDIDO_DE_PAGO = "enviar_pedido_de_pago";
 /** La clave de idempotencia del trabajo: UNO por pedido. */
+export const claveDelReenvioDelPedido = (pedidoId: string, numeroDeEnvio: number): string =>
+  `${claveDelEnvioDelPedido(pedidoId)}:${String(numeroDeEnvio)}`;
 export const claveDelEnvioDelPedido = (pedidoId: string): string =>
   `compras.enviar_pedido_de_pago:${pedidoId}`;
 
@@ -29,7 +31,7 @@ export const claveDelEnvioDelPedido = (pedidoId: string): string =>
  */
 export type ConEnvioDePedidos = Readonly<{ tokenDeRespuesta?: (() => string) | undefined }>;
 type DependenciasDeCompras = DependenciasBase & ConEnvioDePedidos;
-type TxConTrabajos = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
+export type TxConTrabajos = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
 
 export type EntradaDeEnviarPedido = Readonly<{
   /** La clave de la pantalla (una por clic): letras, números, `_` y `-`, de 16 a 90. Con varios proveedores, cada pedido deriva la suya. */

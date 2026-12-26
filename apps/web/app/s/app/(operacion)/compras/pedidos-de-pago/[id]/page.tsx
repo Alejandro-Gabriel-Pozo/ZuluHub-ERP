@@ -2,7 +2,13 @@ import { pantallaDeOperacion, conTitulo } from "../../../../../../../pantallas/o
 import {
   cargarElPedidoDePago,
   puedeAnularPedidos,
+  puedeEnviarLosDatos,
+  puedeReenviarPedidos,
 } from "../../../../../../../servidor/pedidos-de-pago";
+import { BotonDeReenviarPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/BotonDeReenviarPedido.cliente";
+import { puedeElegirElDestinatario } from "../../../../../../../servidor/pedir-pago";
+import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
+import { RUTA_DEL_DESTINATARIO_DE_PEDIDOS } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { HojaDeAnularPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/HojaDeAnularPedido.cliente";
 import { HojaDeCerrarPedido } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/HojaDeCerrarPedido.cliente";
@@ -11,9 +17,12 @@ import { textosDePedidos } from "../../../../../../../ui/plantillas/compras/pedi
 import {
   anularPedidoDesdeSuFichaAccion,
   cerrarPedidoAccion,
+  enviarDatosDeTransferenciaAccion,
+  reenviarPedidoAccion,
+  reintentarAvisoAccion,
 } from "../../../../acciones-de-pedidos-de-pago";
 
-// `/compras/pedidos-de-pago/[id]`: el detalle de un pedido. El id es lo único que viene de la dirección: la empresa y el permiso los decide el servidor. «Anular» y «Cerrar pedido» se ofrecen con el permiso de anular; «Anular», solo si el correo falló (DEC-COM-214).
+// `/compras/pedidos-de-pago/[id]`: el detalle de un pedido. El id es lo único que viene de la dirección: la empresa y el permiso los decide el servidor. «Anular» y «Cerrar pedido» se ofrecen con el permiso de anular; «Anular», solo si el correo falló (DEC-COM-214), rebotó o el pedido quedó para resolver; «Reenviar», solo si rebotó.
 export default async function PaginaDelPedidoDePago({
   params,
 }: {
@@ -27,37 +36,70 @@ export default async function PaginaDelPedidoDePago({
       if (!pedido.ok) return <ErrorDelDetalle error={pedido.error} />;
       const textos = textosDePedidos();
       const puede = await puedeAnularPedidos(contexto);
+      const { correo, anulado, cerrado, paraResolver, numeroDeEnvio } = pedido.dato;
+      const reenviar =
+        correo === "REBOTADO" && !anulado && !cerrado && (await puedeReenviarPedidos(contexto));
+      const enviarDatos =
+        pedido.dato.faltanLosDatos && !anulado && !cerrado && (await puedeEnviarLosDatos(contexto));
+      // Se anula lo que no llegó o no se puede pagar así (la cuenta que salió tiene un problema o la reemplazaron): libera sus facturas para volver a pedir.
+      const anulable = !anulado && (correo === "FALLO" || correo === "REBOTADO" || paraResolver);
       return conTitulo(
         pedido.dato.etiqueta,
         <PantallaDeDetalleDePedido
           pedido={pedido.dato}
           textos={textos}
           acciones={
-            puede ? (
-              <>
-                {pedido.dato.correo !== "FALLO" || pedido.dato.anulado ? null : (
-                  <HojaDeAnularPedido
-                    accion={anularPedidoDesdeSuFichaAccion.bind(null, id)}
-                    textos={{
-                      anular: textos.anular,
-                      motivo: textos.motivo,
-                      cancelar: textos.cancelar,
-                      cerrar: textos.cerrarHoja,
-                    }}
-                  />
-                )}
-                {pedido.dato.cerrado ? null : (
-                  <HojaDeCerrarPedido
-                    accion={cerrarPedidoAccion.bind(null, id)}
-                    textos={{
-                      cerrarPedido: textos.cerrarPedido,
-                      cancelar: textos.cancelar,
-                      cerrarHoja: textos.cerrarHoja,
-                    }}
-                  />
-                )}
-              </>
-            ) : null
+            <>
+              {(await puedeReenviarPedidos(contexto))
+                ? pedido.dato.avisos
+                    .filter((a) => a.estado === "FALLO")
+                    .map((a) => (
+                      <BotonDeReenviarPedido
+                        key={a.avisoId}
+                        accion={reintentarAvisoAccion.bind(null, id, a.avisoId)}
+                        texto={textos.reenviar}
+                      />
+                    ))
+                : null}
+              {enviarDatos ? (
+                <BotonDeReenviarPedido
+                  accion={enviarDatosDeTransferenciaAccion.bind(null, id)}
+                  texto={textos.enviarDatos}
+                />
+              ) : null}
+              {correo === "REBOTADO" && !anulado && (await puedeElegirElDestinatario(contexto)) ? (
+                <EnlaceDeAccion href={RUTA_DEL_DESTINATARIO_DE_PEDIDOS} variante="secundaria">
+                  {textos.elegirDestinatario}
+                </EnlaceDeAccion>
+              ) : null}
+              {reenviar ? (
+                <BotonDeReenviarPedido
+                  accion={reenviarPedidoAccion.bind(null, id, numeroDeEnvio)}
+                  texto={textos.reenviar}
+                />
+              ) : null}
+              {puede && anulable ? (
+                <HojaDeAnularPedido
+                  accion={anularPedidoDesdeSuFichaAccion.bind(null, id)}
+                  textos={{
+                    anular: textos.anular,
+                    motivo: textos.motivo,
+                    cancelar: textos.cancelar,
+                    cerrar: textos.cerrarHoja,
+                  }}
+                />
+              ) : null}
+              {puede && !cerrado ? (
+                <HojaDeCerrarPedido
+                  accion={cerrarPedidoAccion.bind(null, id)}
+                  textos={{
+                    cerrarPedido: textos.cerrarPedido,
+                    cancelar: textos.cancelar,
+                    cerrarHoja: textos.cerrarHoja,
+                  }}
+                />
+              ) : null}
+            </>
           }
         />,
       );

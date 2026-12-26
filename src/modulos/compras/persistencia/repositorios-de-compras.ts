@@ -116,6 +116,14 @@ import {
   crearRepositorioDeTolerancias,
   type RepositorioDeTolerancias,
 } from "./repositorio-de-tolerancias";
+import {
+  crearRepositorioDeCuentasBancarias,
+  type RepositorioDeCuentasBancarias,
+} from "./repositorio-de-cuentas-bancarias";
+import {
+  crearRepositorioDeAvisosDeCambio,
+  type RepositorioDeAvisosDeCambio,
+} from "./repositorio-de-avisos-de-cambio";
 
 /**
  * Los repositorios de compras, armados sobre la MISMA conexión de la transacción. La composición los junta con los de los demás módulos en UNA sola `Tx`:
@@ -142,6 +150,8 @@ export type RepositoriosDeCompras = Readonly<{
   adjuntosDeCompras: RepositorioDeAdjuntos;
   /** Los pedidos de pago a Administración y sus envíos por correo (0196), de solo inserción. */
   pedidosDePago: RepositorioDePedidos;
+  cuentasBancarias: RepositorioDeCuentasBancarias;
+  avisosDeCambio: RepositorioDeAvisosDeCambio;
   /** Lecturas del rastro de una factura (pedidos con sus correos y actos de conciliación con su persona): solo lectura. */
   rastroDeCompras: RepositorioDeRastro;
   /** Las respuestas por correo a un pedido de pago (0206): de solo inserción, idempotentes por el id del correo. */
@@ -194,6 +204,8 @@ export function crearRepositoriosDeCompras(db: {
     pagosACuentaDeProveedor: crearRepositorioDePagosACuenta(conexion),
     adjuntosDeCompras: crearRepositorioDeAdjuntos(conexion),
     pedidosDePago: crearRepositorioDePedidos(conexion),
+    cuentasBancarias: crearRepositorioDeCuentasBancarias(conexion),
+    avisosDeCambio: crearRepositorioDeAvisosDeCambio(conexion),
     rastroDeCompras: crearRepositorioDeRastro(conexion),
     respuestasDePedido: crearRepositorioDeRespuestas(conexion),
     adjuntosDeRespuesta: crearRepositorioDeAdjuntosDeRespuesta(conexion),

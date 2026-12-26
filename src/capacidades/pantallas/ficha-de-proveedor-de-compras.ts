@@ -44,6 +44,11 @@ const DE_LA_MAQUETA: FuenteDeTexto = {
   donde:
     "Pedernal-docs 10-ux-ui, maqueta compra.html (estados proveedor, facturas-prov, pv-pedir, aprobar-pedido, pv-quitar); brief PR-4-ficha-del-proveedor-de-compras.md de Compras (rama de planificación de la Ola 1)",
 };
+const DE_LA_CUENTA: FuenteDeTexto = {
+  decidio: "el dueño: textos de la etapa 1 aprobados el 25/12/2026 (DEC-COM-250 y DEC-COM-251)",
+  donde:
+    "Pedernal-docs no tiene maqueta de estos textos; arquitectura/decisiones/registro/DEC-COM-250.json y DEC-COM-251.json",
+};
 const USO = "apps/web/ui/plantillas/compras/proveedor/";
 
 export const FICHA_DE_PROVEEDOR_DE_COMPRAS = {
@@ -63,6 +68,13 @@ export const FICHA_DE_PROVEEDOR_DE_COMPRAS = {
     "apps/web/ui/plantillas/compras/proveedor/textos-de-proveedor.ts",
     "src/composicion/entradas-de-ficha-de-proveedor.ts",
     "src/composicion/ficha-de-proveedor-web.ts",
+    "apps/web/app/s/app/acciones-de-cuenta-bancaria.ts",
+    "apps/web/servidor/cuenta-bancaria.ts",
+    "apps/web/ui/plantillas/compras/proveedor/AvisoDeCbuFaltante.tsx",
+    "apps/web/ui/plantillas/compras/proveedor/FormulariosDeCuentaBancaria.cliente.tsx",
+    "apps/web/ui/plantillas/compras/proveedor/SeccionDeCuentaBancaria.tsx",
+    "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+    "src/composicion/cuenta-bancaria-web.ts",
   ],
   rutas: ["/compras/proveedores/[id]", "/compras/proveedores/[id]/facturas"],
   titulo: "compras.compra.compras",
@@ -120,6 +132,30 @@ export const FICHA_DE_PROVEEDOR_DE_COMPRAS = {
       id: "ver-todas",
       texto: "compras.ficha.ver_todas",
       hace: { navega: "/compras/proveedores/[id]/facturas" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "cargar-cbu",
+      texto: "compras.cuentas.cargar",
+      hace: { envia: "cuentas_bancarias.gestionar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "confirmar-cbu",
+      texto: "compras.cuentas.chequear",
+      hace: { envia: "cuentas_bancarias.gestionar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "marcar-cbu-con-problema",
+      texto: "compras.cuentas.marcar_problema",
+      hace: { envia: "cuentas_bancarias.gestionar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "guardar-cbu",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "cuentas_bancarias.gestionar" },
       sinPermiso: "AUSENTE",
     },
   ],
@@ -262,6 +298,86 @@ export const FICHA_DE_PROVEEDOR_DE_COMPRAS = {
         "cualquier rechazo del servidor y quien no tiene permiso (el genérico, interfaz sobria)",
       ],
       fuente: DE_LA_MAQUETA,
+    },
+    "compras.cuentas.titulo": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.titular": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.banco": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.alias": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.cargar": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.cuit_del_titular": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.sin_numero": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.chequear": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.con_quien": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.chequeado_con": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.cuit_distinto": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.ultimo_pago": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.sin_chequear": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.cargado_y_chequeado": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.con_problema": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.marcar_problema": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.quien_aviso": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.que_dijo": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.con_problema_bloquea": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "catalogo.accion.guardar": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.contacto_bloqueado": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.contacto_bloqueado_sin_anterior": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.como_se_hablo": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.como_telefono": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.como_whatsapp": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.como_en_persona": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.como_otro": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.nombre_de_quien_atendio": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.fecha_en_que_se_hablo": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.origen_del_contacto": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.origen_factura": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.origen_web": { usos: [`${USO}textos-de-cuentas.ts`], fuente: DE_LA_CUENTA },
+    "compras.cuentas.origen_en_persona": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.problema_anterior": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
+    },
+    "compras.cuentas.detalle_del_origen": {
+      usos: [`${USO}textos-de-cuentas.ts`],
+      fuente: DE_LA_CUENTA,
     },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

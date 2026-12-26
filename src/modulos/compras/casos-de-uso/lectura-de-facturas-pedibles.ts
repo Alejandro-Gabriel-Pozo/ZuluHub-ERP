@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { estadoDeLaCuentaDentro, type EstadoDeLaCuenta } from "./lectura-de-cuenta-bancaria";
 import { ok } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
 import type { DependenciasDeConsultasDeCompras, TxDeConsultasDeCompras } from "./contrato";
@@ -17,6 +18,8 @@ export type LoPedibleDelProveedor = Readonly<{
   proveedorNombre: string | null;
   /** Si hay a quién mandarlo. La dirección no sale: la pantalla no la necesita. */
   hayDestinatario: boolean;
+  /** 0281: cómo está la cuenta del proveedor, sin ningún número. */
+  cuentaBancaria: EstadoDeLaCuenta;
   facturas: readonly FacturaAbiertaDelProveedor[];
 }>;
 
@@ -44,6 +47,7 @@ export function facturasPediblesDentro(
     return ok({
       proveedorNombre: nombres.get(entrada.proveedorId) ?? null,
       hayDestinatario: (await tx.pedidosDePago.destinatarioVigente(empresaId)) !== null,
+      cuentaBancaria: await estadoDeLaCuentaDentro(tx, contexto, entrada.proveedorId),
       facturas,
     });
   });

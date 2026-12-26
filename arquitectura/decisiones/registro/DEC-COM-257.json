@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-257",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "25/12 noche: «4.1 Sí. Mientras tanto, el pedido puede salir con CBU pendiente. 4.2 Sí, empezando con «No se registró el pago.»» Aprueba el texto sin contacto anterior y el de pedido cambiado",
+  "que_cambia": "Ficha del proveedor y registro de pagos",
+  "donde": "textos-de-cuentas-bancarias.ts; errores-de-compras.ts"
+}

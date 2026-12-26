@@ -68,5 +68,6 @@ export const MODULO_DE_COMPRAS = {
     "pedidos_de_pago.ver": { capacidad: null, efecto: "LECTURA" },
     "pedidos_de_pago.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "pedidos_de_pago.configurar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "cuentas_bancarias.gestionar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
 } as const;

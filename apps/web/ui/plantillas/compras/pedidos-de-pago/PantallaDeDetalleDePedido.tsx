@@ -21,6 +21,7 @@ export type PedidoDeLaFicha = EstadoDelPedido &
       numero: number | null;
       importe: string;
     }>[];
+    avisos?: readonly Readonly<{ avisoId: string; linea: string; estado: string }>[] | undefined;
     envios: readonly Readonly<{
       intento: number;
       enviado: boolean;
@@ -50,6 +51,11 @@ export function PantallaDeDetalleDePedido({
         {textos.titulo}
       </EnlaceDeAccion>
       <p className={estilos["suave"]}>{estadoDelPedido(pedido, textos)}</p>
+      {pedido.correo === "REBOTADO" && !pedido.anulado ? (
+        <p className={estilos["renglon"]} role="status">
+          {textos.noLlego}
+        </p>
+      ) : null}
       {renglon(textos.proveedor, pedido.proveedor ?? "—")}
       {renglon(textos.total, formatearImporte(pedido.total))}
       {pedido.nota === null ? null : renglon(textos.nota, pedido.nota)}
@@ -78,6 +84,11 @@ export function PantallaDeDetalleDePedido({
           ))}
         </ul>
       )}
+      {(pedido.avisos ?? []).map((a) => (
+        <p key={a.avisoId} className={estilos["renglon"]} role="status">
+          {a.estado === "FALLO" ? `${a.linea} · ${textos.noSePudoEnviar}` : a.linea}
+        </p>
+      ))}
       {acciones}
     </div>
   );

@@ -1,4 +1,5 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
+import { DECLARACIONES_DE_CUENTAS_BANCARIAS } from "./declaraciones-de-cuentas";
 import { DECLARACIONES_DE_AJUSTE_DE_SALDO } from "./declaraciones-de-ajuste-de-saldo";
 import { DECLARACIONES_DE_NOTAS } from "./declaraciones-de-notas";
 import { DECLARACIONES_DE_GASTOS } from "./declaraciones-de-gastos";
@@ -33,6 +34,7 @@ export const DECLARACIONES = {
   ...DECLARACIONES_DE_PAGOS_A_CUENTA,
   ...DECLARACIONES_DE_ADJUNTOS,
   ...DECLARACIONES_DE_PEDIDOS,
+  ...DECLARACIONES_DE_CUENTAS_BANCARIAS,
   ...DECLARACIONES_DE_AJUSTE_DE_SALDO,
   ...DECLARACIONES_DE_REINTEGROS,
   agregarPuntoDeVenta: {

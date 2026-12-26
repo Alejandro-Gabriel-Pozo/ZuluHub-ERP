@@ -30,6 +30,8 @@ export type PropsDeFormularioDeDeclararPago = Readonly<{
   hoy: string;
   /** Las cajas abiertas de la sucursal; con efectivo se elige una. */
   cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
+  /** La factura está en un pedido activo: hay que contestar si este pago es el de ese pedido. */
+  pedido?: Readonly<{ pedidoId: string; pregunta: string; si: string; no: string }> | null;
   /** `false` sin el módulo Caja: no se ofrece «Efectivo». */
   admiteEfectivo: boolean;
   textos: Readonly<{
@@ -62,8 +64,10 @@ export function FormularioDeDeclararPago({
   cajas,
   admiteEfectivo,
   textos,
+  pedido,
 }: PropsDeFormularioDeDeclararPago) {
   const [fecha, setFecha] = useState(hoy);
+  const [esDelPedido, setEsDelPedido] = useState("");
   const [filas, setFilas] = useState<readonly FilaDeMedio[]>([{ id: 0, medio: "", importe: "" }]);
   const [siguiente, setSiguiente] = useState(1);
   const [cajaId, setCajaId] = useState("");
@@ -84,6 +88,23 @@ export function FormularioDeDeclararPago({
           <Texto>
             {textos.importe}: {importe}
           </Texto>
+          {pedido === null || pedido === undefined ? null : (
+            <>
+              <input type="hidden" name="pedidoId" value={pedido.pedidoId} />
+              <Selector
+                dato="si-el-pago-es-el-del-pedido"
+                etiqueta={pedido.pregunta}
+                nombre="esDelPedido"
+                valor={esDelPedido}
+                alCambiar={setEsDelPedido}
+                textoDeElegir={textos.sinElegir}
+                opciones={[
+                  { valor: "SI", etiqueta: pedido.si },
+                  { valor: "NO", etiqueta: pedido.no },
+                ]}
+              />
+            </>
+          )}
           <Campo
             dato="fecha-de-pago-de-compra"
             etiqueta={textos.fecha}
@@ -168,7 +189,10 @@ export function FormularioDeDeclararPago({
           <Boton
             tipo="submit"
             enviando={enviando || ruta !== null}
-            deshabilitado={!pagoListo({ fecha, filas, cajaId, motivo })}
+            deshabilitado={
+              !pagoListo({ fecha, filas, cajaId, motivo }) ||
+              (pedido !== null && pedido !== undefined && esDelPedido === "")
+            }
           >
             {textos.declararPago}
           </Boton>

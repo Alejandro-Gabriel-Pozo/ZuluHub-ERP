@@ -1,3 +1,4 @@
+import { ERRORES_DE_CUENTAS_BANCARIAS_POR_RESTRICCION } from "./errores-por-restriccion-de-cuentas-bancarias";
 import { ERRORES_DE_DEVOLUCIONES_POR_RESTRICCION } from "./errores-por-restriccion-de-devoluciones";
 import { ERRORES_DE_DIFERENCIAS_POR_RESTRICCION } from "./errores-por-restriccion-de-diferencias";
 import { ERRORES_DE_GASTOS_POR_RESTRICCION } from "./errores-por-restriccion-de-gastos";
@@ -9,6 +10,7 @@ import { ERRORES_DE_MARCAS_DE_SALIDA_POR_RESTRICCION } from "./errores-por-restr
  * apoyo de una clave foránea, algo que el caso de uso ya valida antes de escribir): sale como el error de persistencia tipado, nunca disfrazada.
  */
 export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>> = {
+  ...ERRORES_DE_CUENTAS_BANCARIAS_POR_RESTRICCION,
   ...ERRORES_DE_DEVOLUCIONES_POR_RESTRICCION,
   ...ERRORES_DE_DIFERENCIAS_POR_RESTRICCION,
   ...ERRORES_DE_GASTOS_POR_RESTRICCION,

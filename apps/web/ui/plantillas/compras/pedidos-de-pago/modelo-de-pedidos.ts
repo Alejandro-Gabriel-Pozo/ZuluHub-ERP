@@ -2,15 +2,23 @@ import type { TextosDePedidos } from "./textos-de-pedidos";
 
 /** El modelo de vista de «Pedidos de pago»: puro. */
 export type EstadoDelPedido = Readonly<{
-  correo: "ENVIADO" | "EN_COLA" | "FALLO";
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  paraResolver: boolean;
   anulado: boolean;
   cerrado: boolean;
 }>;
 
-/** «Anulado» manda sobre lo que pasó con el correo; «Cerrado» se suma a cualquiera de los dos. */
+/** «Anulado» manda sobre lo que pasó con el correo; «Para resolver» (la cuenta que salió tiene un problema) y «Cerrado» se suman. */
 export function estadoDelPedido(p: EstadoDelPedido, t: TextosDePedidos): string {
   const base = p.anulado
     ? t.anulado
-    : { ENVIADO: t.enviado, EN_COLA: t.sinEnviar, FALLO: t.noSePudoEnviar }[p.correo];
-  return p.cerrado ? `${base} · ${t.cerrado}` : base;
+    : {
+        ENVIADO: t.enviado,
+        EN_COLA: t.sinEnviar,
+        FALLO: t.noSePudoEnviar,
+        REBOTADO: t.noSePudoEnviar,
+      }[p.correo];
+  return [base, p.paraResolver ? t.paraResolver : null, p.cerrado ? t.cerrado : null]
+    .filter((x) => x !== null)
+    .join(" · ");
 }

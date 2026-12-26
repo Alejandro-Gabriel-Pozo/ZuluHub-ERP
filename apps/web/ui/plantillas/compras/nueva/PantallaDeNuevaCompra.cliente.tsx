@@ -31,6 +31,7 @@ import {
   sinLinea,
 } from "./modelo-de-factura";
 import type { PropsDePantallaDeNuevaCompra } from "./props-de-nueva-compra";
+import { PieDelProveedor } from "./PieDelProveedor.cliente";
 import { irAPorDefecto, sinCotizarFactura } from "./apoyo-de-nueva-compra";
 import { TarjetaDeRenglon } from "./TarjetaDeRenglon.cliente";
 import { anuncioDeBusqueda } from "./textos-de-nueva-compra";
@@ -54,6 +55,7 @@ export function PantallaDeNuevaCompra({
   hoy,
   buscarProductos,
   buscarProveedores,
+  avisoDeCbu,
   cotizar,
   cotizarFactura,
   registrar,
@@ -218,18 +220,15 @@ export function PantallaDeNuevaCompra({
           alAbrirSinTexto={proveedores.alAbrirSinTexto}
           deshabilitado={!editable || contraOrden !== undefined}
         />
-        {puedeAgregarProveedor && contraOrden === undefined ? (
-          <Boton
-            ancho="completo"
-            variante="secundaria"
-            deshabilitado={!editable}
-            alTocar={() => {
-              setHojaAbierta(true);
-            }}
-          >
-            {textos.agregarProveedor}
-          </Boton>
-        ) : null}
+        <PieDelProveedor
+          proveedorId={proveedor?.id}
+          avisoDeCbu={avisoDeCbu}
+          textoDeAgregar={
+            puedeAgregarProveedor && contraOrden === undefined ? textos.agregarProveedor : null
+          }
+          editable={editable}
+          alAgregar={() => setHojaAbierta(true)}
+        />
       </div>
 
       {renglones.map((renglon) => (

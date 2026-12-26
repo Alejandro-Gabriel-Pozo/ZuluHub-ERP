@@ -110,6 +110,18 @@ const TABLAS_DE_NEGOCIO = [
   "correo_sin_pedido", // 0280
   "adjunto_de_respuesta", // 0280
   "revision_de_adjuntos", // 0280
+  "cuenta_bancaria_del_proveedor", // 0281
+  "confirmacion_de_cuenta", // 0281
+  "problema_de_cuenta", // 0281
+  "contacto_anterior_de_parte", // 0281
+  "pedido_cuenta", // 0281
+  "pago_cuenta", // 0281
+  "rebote_de_pedido", // 0281
+  "reenvio_de_pedido", // 0281
+  "envio_de_aviso", // 0281
+  "respuesta_de_pago_sobre_pedido", // 0281
+  "respuesta_de_pago_a_cuenta_sobre_pedido", // 0281
+  "aviso_de_cambio", // 0281
   "devolucion_cubierta_por_nota", // 0221
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
@@ -802,6 +814,18 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "correo_sin_pedido:SELECT", // 0280
           "adjunto_de_respuesta:SELECT", // 0280
           "revision_de_adjuntos:SELECT", // 0280
+          "cuenta_bancaria_del_proveedor:SELECT", // 0281
+          "confirmacion_de_cuenta:SELECT", // 0281
+          "problema_de_cuenta:SELECT", // 0281
+          "contacto_anterior_de_parte:SELECT", // 0281
+          "pedido_cuenta:SELECT", // 0281
+          "pago_cuenta:SELECT", // 0281
+          "rebote_de_pedido:SELECT", // 0281
+          "reenvio_de_pedido:SELECT", // 0281
+          "envio_de_aviso:SELECT", // 0281
+          "respuesta_de_pago_sobre_pedido:SELECT", // 0281
+          "respuesta_de_pago_a_cuenta_sobre_pedido:SELECT", // 0281
+          "aviso_de_cambio:SELECT", // 0281
           "devolucion_cubierta_por_nota:SELECT", // 0221
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
@@ -1290,6 +1314,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:oferta_de_proveedor.ultimo_precio",
           "pedernal_app:oferta_de_proveedor.unidad_de_precio_id",
           "pedernal_app:oferta_de_proveedor.vigente",
+          // 0281: anonimizar una parte vacía los contactos que tuvo antes.
+          "pedernal_app:contacto_anterior_de_parte.valor_anterior",
           "pedernal_app:pago_de_comprobante.anulado_en",
           "pedernal_app:pago_de_comprobante.anulado_por",
           "pedernal_app:pago_de_comprobante.estado",
@@ -2216,6 +2242,81 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "tamano_en_bytes",
           "tipo_de_contenido",
         ].map((c) => `adjunto_de_respuesta.${c}`),
+        // 0281: la cuenta bancaria del proveedor, el candado, los rebotes y los reenvíos
+        "contacto_anterior_de_parte.id",
+        "contacto_anterior_de_parte.empresa_id",
+        "contacto_anterior_de_parte.parte_id",
+        "contacto_anterior_de_parte.medio",
+        "contacto_anterior_de_parte.valor_anterior",
+        "cuenta_bancaria_del_proveedor.id",
+        "cuenta_bancaria_del_proveedor.empresa_id",
+        "cuenta_bancaria_del_proveedor.proveedor_id",
+        "cuenta_bancaria_del_proveedor.moneda",
+        "cuenta_bancaria_del_proveedor.version",
+        "cuenta_bancaria_del_proveedor.titular",
+        "cuenta_bancaria_del_proveedor.cuit_titular",
+        "cuenta_bancaria_del_proveedor.banco",
+        "cuenta_bancaria_del_proveedor.cbu",
+        "cuenta_bancaria_del_proveedor.alias",
+        "cuenta_bancaria_del_proveedor.cargado_por",
+        "confirmacion_de_cuenta.empresa_id",
+        "confirmacion_de_cuenta.cuenta_id",
+        "confirmacion_de_cuenta.medio",
+        "confirmacion_de_cuenta.contacto",
+        "confirmacion_de_cuenta.como",
+        "confirmacion_de_cuenta.atendio",
+        "confirmacion_de_cuenta.hablado_el",
+        "confirmacion_de_cuenta.origen_del_contacto",
+        "confirmacion_de_cuenta.contacto_anterior",
+        "confirmacion_de_cuenta.confirmado_por",
+        "problema_de_cuenta.empresa_id",
+        "problema_de_cuenta.cuenta_id",
+        "problema_de_cuenta.avisado_por",
+        "problema_de_cuenta.detalle",
+        "problema_de_cuenta.registrado_por",
+        "pedido_cuenta.empresa_id",
+        "pedido_cuenta.pedido_id",
+        "pedido_cuenta.numero_de_envio",
+        "pedido_cuenta.cuenta_id",
+        "pago_cuenta.empresa_id",
+        "pago_cuenta.pago_id",
+        "pago_cuenta.cuenta_id",
+        "rebote_de_pedido.empresa_id",
+        "rebote_de_pedido.pedido_id",
+        "rebote_de_pedido.numero_de_envio",
+        "reenvio_de_pedido.empresa_id",
+        "reenvio_de_pedido.pedido_id",
+        "reenvio_de_pedido.numero_de_envio",
+        "reenvio_de_pedido.motivo",
+        "reenvio_de_pedido.destinatario",
+        "reenvio_de_pedido.pedido_por",
+        "envio_de_pedido.numero_de_envio",
+        "aviso_de_cambio.empresa_id",
+        "aviso_de_cambio.pedido_id",
+        "aviso_de_cambio.comprobante_id",
+        "aviso_de_cambio.tipo",
+        "aviso_de_cambio.firma",
+        "aviso_de_cambio.importe",
+        "aviso_de_cambio.nuevo",
+        "aviso_de_cambio.total",
+        "aviso_de_cambio.con_respuesta",
+        "envio_de_aviso.empresa_id",
+        "envio_de_aviso.aviso_id",
+        "envio_de_aviso.intento",
+        "envio_de_aviso.resultado",
+        "envio_de_pedido.asunto",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.empresa_id",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.pago_id",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.comprobante_id",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.pedido_id",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.es_del_pedido",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.respondido_por",
+        "respuesta_de_pago_sobre_pedido.empresa_id",
+        "respuesta_de_pago_sobre_pedido.pago_id",
+        "respuesta_de_pago_sobre_pedido.pedido_id",
+        "respuesta_de_pago_sobre_pedido.es_del_pedido",
+        "respuesta_de_pago_sobre_pedido.respondido_por",
+        "confirmacion_de_cuenta.detalle_del_origen",
         ...["cantidad", "correo_id", "empresa_id", "respuesta_id"].map(
           (c) => `revision_de_adjuntos.${c}`,
         ),

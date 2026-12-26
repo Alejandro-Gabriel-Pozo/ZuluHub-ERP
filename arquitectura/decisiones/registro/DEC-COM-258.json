@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-258",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "«4.3 pregunta siempre que el pago toque una factura de un pedido activo, aunque pague solo una parte.» Si es no y queda saldo: «porque ya se pagó una parte por otro medio.»",
+  "que_cambia": "Pago de factura, pago a cuenta y aviso a Administración",
+  "donde": "pago-a-cuenta.ts; aviso-de-cambio.ts"
+}

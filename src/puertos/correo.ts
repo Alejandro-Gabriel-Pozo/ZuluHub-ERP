@@ -11,6 +11,8 @@ export type MensajeDeCorreo = Readonly<{
   asunto: string;
   /** Texto plano. */
   texto: string;
+  /** La misma información con formato, si la hay. */
+  html?: string | undefined;
   /** A quién va la respuesta (`Reply-To`): una sola dirección. Sin esto, responde al remitente. */
   respondeA?: string | undefined;
   /** Con copia a (`Cc`): una sola dirección, la de quien pidió el envío. Sin esto no va copia. La dirección es un dato personal: nunca va a registros ni a la auditoría. */
