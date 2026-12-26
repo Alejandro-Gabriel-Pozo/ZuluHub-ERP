@@ -131,7 +131,7 @@ export type VentaACuentaParaLaPantalla = Readonly<{
   yaExistia: boolean;
 }>;
 
-const presentarLaVentaACuenta = (venta: {
+export const presentarLaVentaACuenta = (venta: {
   ticketId: string;
   ejemplarId: string;
   numero: number;

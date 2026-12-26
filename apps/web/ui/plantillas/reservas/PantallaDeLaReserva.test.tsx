@@ -897,3 +897,87 @@ describe("PantallaDeLaReserva", () => {
     });
   });
 });
+
+describe("«Permite cargar consumos a la habitación»", () => {
+  const NOMBRE = "Permite cargar consumos a la habitación";
+  const FALTA = "Todavía no se pueden cargar consumos: falta el documento del cliente.";
+  const PEDIR =
+    "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Volver a permitir consumos a la habitación».";
+  const datos = (h: Partial<DatosDeLaReserva["habitaciones"][number]>): DatosDeLaReserva => ({
+    ...DATOS,
+    habitaciones: [habitacion({ estado: "EN_CASA", ...h })],
+  });
+  const casilla = () => page.getByRole("checkbox", { name: NOMBRE });
+  const conConsumos = (
+    d: DatosDeLaReserva,
+    accion: AccionDeFormulario | undefined,
+    ofertas: Partial<OfertasDeLaPantalla> = { editarEstadia: true },
+  ) => (
+    <PantallaDeLaReserva
+      reserva={armarLaReserva(d, ofertas)}
+      acciones={{}}
+      consumos={accion === undefined ? {} : { e1: accion }}
+      motivoDeConsumos={PEDIR}
+    />
+  );
+
+  it("encendido pero sin ficha dice qué falta; con la ficha completa, no", async () => {
+    const accion = vi.fn<AccionDeFormulario>(() => Promise.resolve({ error: null }));
+    const sin = await render(
+      conConsumos(datos({ permiteConsumos: true, motivoSinConsumos: "SIN_CLIENTE" }), accion),
+    );
+    await expect.element(casilla()).toBeChecked();
+    await expect.element(page.getByText(FALTA)).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await sin.unmount();
+    await render(conConsumos(datos({ permiteConsumos: true, motivoSinConsumos: null }), accion));
+    await expect.element(page.getByText(FALTA)).not.toBeInTheDocument();
+  });
+
+  it("al apagarlo quien no puede volver a prenderlo, se lee a quién pedirlo y el foco no se pierde; un doble toque manda una", async () => {
+    let soltar: () => void = () => undefined;
+    const accion = vi.fn<AccionDeFormulario>(
+      () =>
+        new Promise((resolver) => {
+          soltar = () => {
+            resolver({ error: null });
+          };
+        }),
+    );
+    const antes = datos({ permiteConsumos: true });
+    const vista = await render(conConsumos(antes, accion));
+    await userEvent.dblClick(casilla());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    soltar();
+    // La página vuelve a pedir la ficha: apagado y sin acción para quien no puede prenderlo.
+    await vista.rerender(conConsumos(datos({ permiteConsumos: false }), undefined));
+    await expect.element(casilla()).toBeDisabled();
+    await expect.element(casilla()).not.toBeChecked();
+    await expect.element(page.getByText(PEDIR)).toBeVisible();
+    await expect.element(casilla()).toHaveAccessibleDescription(PEDIR);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin documento, la línea lleva a la ficha del cliente; sin permiso para editarlo, dice a quién pedirlo", async () => {
+    const d = datos({ permiteConsumos: true, motivoSinConsumos: "SIN_DOCUMENTO", parteId: "c-1" });
+    const puede = await render(
+      conConsumos(d, undefined, { editarEstadia: true, editarCliente: true }),
+    );
+    await expect
+      .element(page.getByRole("link", { name: FALTA }))
+      .toHaveAttribute("href", "/clientes/c-1");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await puede.unmount();
+    await render(
+      <PantallaDeLaReserva
+        reserva={armarLaReserva(d, { editarEstadia: true })}
+        acciones={{}}
+        motivoDeCompletar="Pedilo a quien edita clientes."
+      />,
+    );
+    await expect.element(page.getByText(FALTA)).toBeVisible();
+    await expect.element(page.getByRole("link", { name: FALTA })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Pedilo a quien edita clientes.")).toBeVisible();
+  });
+});

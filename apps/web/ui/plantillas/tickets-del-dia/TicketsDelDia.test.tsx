@@ -67,6 +67,69 @@ describe("ListaDeTickets", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("lo cargado a habitaciones dice su habitación, va con su total aparte y no figura como «Por cobrar»", async () => {
+    await render(
+      <ListaDeTickets
+        lista={{
+          fechaNegocio: "2026-11-17",
+          cargadoAHabitaciones: monto("20500.00"),
+          tickets: [
+            fila(2, { estado: "EMITIDO", cargadoAHabitacion: { habitacion: "102" } }),
+            fila(1, { estado: "EMITIDO" }),
+          ],
+        }}
+        textos={textosDeTicketsDelDia()}
+      />,
+    );
+    expect(
+      page
+        .getByRole("link")
+        .elements()
+        .map((e) => e.getAttribute("aria-label")),
+    ).toEqual([
+      "Ticket N.º 2, Cargado a la habitación 102, 21:14, $ 20.500,00",
+      "Ticket N.º 1, Por cobrar, 21:14, $ 20.500,00",
+    ]);
+    await expect.element(page.getByText("Cargado a habitaciones $ 20.500,00")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("en la misma lista, lo cargado a una habitación y lo saldado desde la cuenta se dicen cada uno con lo suyo; si llegaran juntos, manda la habitación", async () => {
+    const compensado = {
+      cobrado: monto("0.00"),
+      notaDeCredito: monto("0.00"),
+      compensado: monto("20500.00"),
+    };
+    const pagado = { ...compensado, cobrado: monto("20500.00"), compensado: monto("0.00") };
+    const enLaHabitacion = { habitacion: "102" };
+    await render(
+      <ListaDeTickets
+        lista={{
+          fechaNegocio: "2026-11-17",
+          cargadoAHabitaciones: monto("41000.00"),
+          tickets: [
+            fila(4, { estado: "EMITIDO", cargadoAHabitacion: enLaHabitacion }),
+            fila(3, { estado: "EMITIDO", saldado: compensado }),
+            fila(2, { estado: "EMITIDO", saldado: pagado }),
+            fila(1, { estado: "EMITIDO", cargadoAHabitacion: enLaHabitacion, saldado: pagado }),
+          ],
+        }}
+        textos={textosDeTicketsDelDia()}
+      />,
+    );
+    expect(
+      page
+        .getByRole("link")
+        .elements()
+        .map((e) => e.getAttribute("aria-label")?.split(", 21:14")[0]),
+    ).toEqual([
+      "Ticket N.º 4, Cargado a la habitación 102",
+      "Ticket N.º 3, Saldado por compensación",
+      "Ticket N.º 2, Cobrado",
+      "Ticket N.º 1, Cargado a la habitación 102",
+    ]);
+  });
+
   it("vacía: el texto y nada más; con 48 tickets salen 48 filas", async () => {
     const { unmount } = await render(
       <ListaDeTickets
@@ -88,6 +151,76 @@ describe("ListaDeTickets", () => {
     );
     expect(page.getByRole("link").elements()).toHaveLength(48);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+});
+
+describe("venta a cuenta saldada desde la cuenta (dueño, 26/12/2026)", () => {
+  const saldado = (cobrado: string, notaDeCredito: string, compensado: string) => ({
+    cobrado: monto(cobrado),
+    notaDeCredito: monto(notaDeCredito),
+    compensado: monto(compensado),
+  });
+  const emitido = (n: number, cambios: Record<string, unknown>) =>
+    fila(n, { estado: "EMITIDO", ...cambios });
+
+  it("con plata dice Cobrado; con nota de crédito o compensación, su rótulo; las mezclas, con importes; sin saldar, Por cobrar", async () => {
+    await render(
+      <ListaDeTickets
+        lista={{
+          fechaNegocio: "2026-11-17",
+          tickets: [
+            emitido(6, { saldado: saldado("20500.00", "0.00", "0.00") }),
+            emitido(5, { facturado: true, saldado: saldado("20500.00", "0.00", "0.00") }),
+            emitido(4, { saldado: saldado("0.00", "20500.00", "0.00") }),
+            emitido(3, { saldado: saldado("0.00", "0.00", "20500.00") }),
+            emitido(2, { saldado: saldado("500.00", "0.00", "20000.00") }),
+            emitido(1, {}),
+          ],
+        }}
+        textos={textosDeTicketsDelDia()}
+      />,
+    );
+    expect(
+      page
+        .getByRole("link")
+        .elements()
+        .map((e) => e.getAttribute("aria-label")?.split(", 21:14")[0]?.replace(/\s/g, " ")),
+    ).toEqual([
+      "Ticket N.º 6, Cobrado",
+      "Ticket N.º 5, Cobrado y facturado",
+      "Ticket N.º 4, Saldado con nota de crédito",
+      "Ticket N.º 3, Saldado por compensación",
+      "Ticket N.º 2, Cobrado $ 500,00 · Saldado por compensación $ 20.000,00",
+      "Ticket N.º 1, Por cobrar",
+    ]);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("en un celular de 360 y con letra de 24 el rótulo largo no corre la página ni parte el importe", async () => {
+    await page.viewport(360, 800);
+    const letra = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "24px";
+    try {
+      await render(
+        <ListaDeTickets
+          lista={{
+            fechaNegocio: "2026-11-17",
+            tickets: [
+              emitido(2, { saldado: saldado("500.00", "0.00", "20000.00") }),
+              emitido(1, { saldado: saldado("0.00", "0.00", "20500.00") }),
+              emitido(3, { cargadoAHabitacion: { habitacion: "102" } }),
+            ],
+          }}
+          textos={textosDeTicketsDelDia()}
+        />,
+      );
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+      expect(document.body.textContent).toContain("$\u00a0500,00");
+      expect(document.body.textContent).toContain("$\u00a020.000,00");
+    } finally {
+      document.documentElement.style.fontSize = letra;
+      await page.viewport(390, 844);
+    }
   });
 });
 
@@ -126,6 +259,7 @@ const FICHA: FichaDelTicketParaLaPantalla = {
   ],
   anulacion: null,
   imprimible: true,
+  deMesaDividida: false,
 };
 const PAPEL: PapelDeTicket = {
   ancho: 80,

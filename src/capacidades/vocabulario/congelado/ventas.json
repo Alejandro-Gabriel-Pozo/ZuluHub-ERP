@@ -305,6 +305,20 @@
       "decision": "DEC-VEN-100"
     }
   },
+  "ventas.ticket.anular_parte_dividida": {
+    "porDefecto": "Es una parte de una mesa dividida. Si la anulás, no vas a poder volver a cobrarla desde la mesa.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-156"
+    }
+  },
   "ventas.ticket.reverso_en_posnet": {
     "porDefecto": "Solo lo registra: el reverso se hace en el posnet",
     "usos": [
@@ -363,6 +377,12 @@
   },
   "ventas.ticket.estado.cobrado_y_facturado": {
     "porDefecto": "Cobrado y facturado"
+  },
+  "ventas.ticket.estado.saldado_con_nota_de_credito": {
+    "porDefecto": "Saldado con nota de crédito"
+  },
+  "ventas.ticket.estado.saldado_por_compensacion": {
+    "porDefecto": "Saldado por compensación"
   },
   "ventas.ticket.cobros": {
     "porDefecto": "Cobros"
@@ -668,6 +688,134 @@
       "decision": "DEC-VEN-010"
     }
   },
+  "ventas.habitacion.cargar": {
+    "porDefecto": "Cargar a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.elegir": {
+    "porDefecto": "Elegí la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.abri_la_caja": {
+    "porDefecto": "Para cobrar, primero abrí la caja. Si es para una habitación, cargalo desde una mesa.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-113"
+    }
+  },
+  "ventas.ticket.estado.cargado_a_la_habitacion": {
+    "porDefecto": "Cargado a la habitación {habitacion}",
+    "marcadores": ["habitacion"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
+        "nombre": "textosDeTicketsDelDia"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        "nombre": "textosDelServicio"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-113"
+    }
+  },
+  "ventas.habitacion.sin_huespedes": {
+    "porDefecto": "No hay huéspedes alojados.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.cargado": {
+    "porDefecto": "Cargado a la habitación {habitacion}.",
+    "marcadores": ["habitacion"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.sin_consumos": {
+    "porDefecto": "Esta habitación no permite cargar consumos. Cobralo en el momento o avisá a Recepción.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-113"
+    }
+  },
+  "ventas.error.habitacion_ya_salio": {
+    "porDefecto": "Esta acción no está permitida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
+  "ventas.habitacion.ya_salio": {
+    "porDefecto": "La habitación {numero} ya registró la salida. Cobrá este consumo en el momento.",
+    "marcadores": ["numero"],
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cargar-a-la-habitacion.ts",
+        "nombre": "textosDeCargarALaHabitacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-101"
+    }
+  },
   "ventas.anulaciones.por_persona": {
     "porDefecto": "Por persona",
     "usos": [
@@ -748,6 +896,19 @@
     ],
     "fuente": {
       "decision": "DEC-PAN-146"
+    }
+  },
+  "ventas.anulaciones.que_paso": {
+    "porDefecto": "Qué pasó con el producto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
     }
   },
   "ventas.anulaciones.fecha_y_hora": {

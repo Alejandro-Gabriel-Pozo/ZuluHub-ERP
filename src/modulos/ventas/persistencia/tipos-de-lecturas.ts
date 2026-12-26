@@ -24,6 +24,8 @@ export type TicketDeJornada = Readonly<{
   emitidoEn: Date;
   /** El cliente al que se le cargó la venta (0107); `null` si no hay. */
   cargadoAParteId: string | null;
+  /** La estadía a cuya habitación se cargó (0254). */
+  cargadoAEstadiaId: string | null;
 }>;
 
 export type TicketPorCobranza = Readonly<{
@@ -92,10 +94,11 @@ export type TicketPendienteDeFacturar = Readonly<{
   ticketId: string;
   numero: number;
   sucursalId: string;
+  estado: EstadoDeTicket;
   fechaNegocio: string;
   ejemplarVigente: number;
   total: string;
-  /** Cuándo se cobró; `null` si el ticket está EMITIDO sin cobrar (solo con la perilla `facturar_antes_de_cobrar`). */
+  /** Cuándo se cobró en caja; `null` si el ticket sigue EMITIDO (con la perilla `facturar_antes_de_cobrar`, o saldado desde la cuenta). */
   cobradoEn: Date | null;
 }>;
 
@@ -110,7 +113,7 @@ export type FiltroDePendientes = Readonly<{
   sucursales: readonly SucursalId[] | null;
   fechaDesde: string | null;
   fechaHasta: string | null;
-  /** `true`: además de los COBRADO entran los EMITIDO sin cobrar (la empresa enciende `facturar_antes_de_cobrar`). Nunca CORTESIA ni ANULADO. */
+  /** `true`: además de los COBRADO entran los EMITIDO (la empresa enciende `facturar_antes_de_cobrar`); `false`: de los EMITIDO, solo los cargados a una cuenta (la consulta deja los saldados). Nunca CORTESIA ni ANULADO. */
   conEmitidos: boolean;
   /** Solo `SIN_COMPROBANTE` existe hasta que E1 cree los documentos fiscales; con `COMPROBANTE_ANULADO` no hay nada. */
   despuesDe: CursorDePendientes | null;

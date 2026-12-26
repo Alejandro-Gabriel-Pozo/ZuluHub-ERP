@@ -1,4 +1,5 @@
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { PlatoCompartido } from "../persistencia/lectura-de-compartidas";
 import type { Linea } from "../persistencia/modelo-de-cuentas";
 import type { TxDeVentas } from "./contrato";
 
@@ -32,4 +33,11 @@ export async function lineasQueDescuentan(
     );
     return !loVendioOtra && plato.partes.some((p) => p.controlaStock);
   });
+}
+
+/** ¿Queda otra parte de este plato en pie? Si queda, anular esta no toca el plato (se sigue haciendo); si es la última, hay que decir qué pasó con él. */
+export function quedaOtraParteEnPie(plato: PlatoCompartido | undefined, lineaId: string): boolean {
+  return (plato?.partes ?? []).some(
+    (p) => p.lineaId !== lineaId && p.lineaEstado === "VIGENTE" && p.cuentaEstado !== "ANULADA",
+  );
 }

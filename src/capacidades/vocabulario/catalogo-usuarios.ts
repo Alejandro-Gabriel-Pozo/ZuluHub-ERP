@@ -18,8 +18,8 @@ const FUENTE_DE_DESACTIVAR: FuenteDeTexto = { decision: "DEC-0857" };
 /** El campo y su rótulo: el dueño, 25/12/2026 (DEC-IDE-017). */
 const FUENTE_DEL_NOMBRE_PARA_MOSTRAR: FuenteDeTexto = { decision: "DEC-IDE-017" };
 
-// Propuestos por Diseño; PENDIENTE_DE_OK del dueño: no están aprobados.
-const FUENTE_DE_LOS_RECHAZOS_DEL_NOMBRE: FuenteDeTexto = { decision: "DEC-PAN-148" };
+// Aprobados por el dueño (26/12/2026).
+const FUENTE_DE_LOS_RECHAZOS_DEL_NOMBRE: FuenteDeTexto = { decision: "DEC-IDE-019" };
 
 const MODELO = "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts";
 const MODELO_DE_INVITACIONES = "apps/web/ui/plantillas/usuarios/modelo-de-invitaciones.ts";
@@ -133,7 +133,7 @@ export const TEXTOS_DE_USUARIOS = {
     fuente: FUENTE_DE_LOS_RECHAZOS_DEL_NOMBRE,
   },
   "usuarios.error.nombre_cambiado": {
-    porDefecto: "Otra persona cambió el nombre. Revisalo y volvé a guardar.",
+    porDefecto: "Otra persona cambió los datos de este usuario. Revisalo y volvé a guardar.",
     usos: [{ como: "FUNCION", archivo: RESPUESTA, nombre: "CLAVES_DE_ERRORES_DE_USUARIOS" }],
     fuente: FUENTE_DE_LOS_RECHAZOS_DEL_NOMBRE,
   },

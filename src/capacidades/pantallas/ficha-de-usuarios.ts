@@ -214,17 +214,15 @@ export const FICHA_DE_USUARIOS = {
     "usuarios.error.nombre_invalido": {
       usos: ["respuesta-de-usuarios.ts (código USUARIOS_NOMBRE_INVALIDO)"],
       fuente: {
-        decidio:
-          "propuesto por Diseño; el dueño todavía no lo aprobó (DEC-PAN-148, PENDIENTE_DE_OK)",
-        donde: "arquitectura/decisiones/registro/DEC-PAN-148.json",
+        decidio: "el dueño, 26/12/2026 (texto propuesto por Diseño y aprobado); DEC-IDE-019",
+        donde: "DEC-IDE-019, con la cita del dueño (vía Padre)",
       },
     },
     "usuarios.error.nombre_cambiado": {
       usos: ["respuesta-de-usuarios.ts (código USUARIOS_NOMBRE_CAMBIADO)"],
       fuente: {
-        decidio:
-          "propuesto por Diseño; el dueño todavía no lo aprobó (DEC-PAN-148, PENDIENTE_DE_OK)",
-        donde: "arquitectura/decisiones/registro/DEC-PAN-148.json",
+        decidio: "el dueño, 26/12/2026 (texto propuesto por Diseño y aprobado); DEC-IDE-019",
+        donde: "DEC-IDE-019, con la cita del dueño (vía Padre)",
       },
     },
     "usuarios.invitar.email_de_google": {

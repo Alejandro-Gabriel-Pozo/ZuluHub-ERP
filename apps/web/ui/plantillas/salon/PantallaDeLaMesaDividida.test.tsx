@@ -33,6 +33,7 @@ const linea = (lineaId: string, comanda: string, descripcion: string) => ({
   importe: "100.00",
   nota: null,
   compartida: false,
+  quedaOtraParte: false,
   comanda,
   numeroDeEnvio: comanda === "ENVIADA" ? 1 : null,
   envioId: comanda === "ENVIADA" ? "e1" : null,
@@ -190,7 +191,7 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
           cuentas: [
             cuenta(1, [
               linea("a", "ENVIADA", "Milanesa"),
-              { ...linea("s", "ENVIADA", "Picada"), compartida: true },
+              { ...linea("s", "ENVIADA", "Picada"), compartida: true, quedaOtraParte: true },
             ]),
             cuenta(2, [linea("b", "ENVIADA", "Flan")]),
           ],
@@ -215,6 +216,73 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
         motivo: "se arrepintió",
       }),
     );
+  });
+
+  it("la ÚLTIMA parte en pie de un plato compartido pregunta qué pasó con el producto y manda la respuesta; mientras quede otra, no pregunta", async () => {
+    const con = async (quedaOtraParte: boolean) => {
+      const a = acciones();
+      const vista = await render(
+        pantalla(
+          a,
+          {},
+          {
+            ...dividida,
+            cuentas: [
+              cuenta(1, [
+                linea("a", "ENVIADA", "Milanesa"),
+                { ...linea("s", "ENVIADA", "Picada"), compartida: true, quedaOtraParte },
+              ]),
+              cuenta(2, [linea("b", "ENVIADA", "Flan")]),
+            ],
+          },
+        ),
+      );
+      await userEvent.click(cuentaN(1));
+      await userEvent.click(page.getByRole("button", { name: "Anular" }).nth(1));
+      await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se cayó");
+      return { a, vista, hoja: page.getByRole("dialog") };
+    };
+
+    const conOtra = await con(true);
+    expect(conOtra.hoja.getByRole("radiogroup").elements()).toHaveLength(0);
+    await userEvent.click(conOtra.hoja.getByRole("button", { name: "Anular" }));
+    expect(conOtra.a.anular).toHaveBeenCalledWith(expect.objectContaining({ destino: "" }));
+    await conOtra.vista.unmount();
+
+    const ultima = await con(false);
+    const confirmar = ultima.hoja.getByRole("button", { name: "Anular" });
+    await expect.element(confirmar).toBeDisabled();
+    await userEvent.click(ultima.hoja.getByLabelText("Se perdió o se consumió"));
+    await userEvent.click(confirmar);
+    expect(ultima.a.anular).toHaveBeenCalledWith(expect.objectContaining({ destino: "SE_PERDIO" }));
+  });
+
+  it("al reabrir la hoja de «Anular» no sigue el aviso de la apertura anterior (la cuenta cambió, u otro rechazo)", async () => {
+    const CAMBIO = "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.";
+    const a = acciones();
+    a.anular.mockResolvedValueOnce({ ok: false, error: errorDeCodigo("SALON_CUENTA_CAMBIO") });
+    await render(pantalla(a));
+    await userEvent.click(cuentaN(1));
+    const abrir = () => userEvent.click(page.getByRole("button", { name: "Anular" }).first());
+    const hoja = page.getByRole("dialog");
+    await abrir();
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "se cayó");
+    await userEvent.click(hoja.getByLabelText("Se perdió o se consumió"));
+    await userEvent.click(hoja.getByRole("button", { name: "Anular" }));
+    // La hoja se cierra y el motivo queda en la pantalla.
+    await expect.element(page.getByText(CAMBIO)).toBeInTheDocument();
+    expect(hoja.elements()).toHaveLength(0);
+    await abrir();
+    await expect.element(hoja).toBeInTheDocument();
+    expect(page.getByText(CAMBIO).elements()).toHaveLength(0);
+
+    // Un rechazo que deja la hoja abierta: al cancelarla y volver a abrirla tampoco sigue.
+    a.anular.mockResolvedValueOnce({ ok: false, error: errorDeCodigo("SALON_CUENTA_CAMBIO") });
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "se cayó");
+    await userEvent.click(hoja.getByLabelText("Se perdió o se consumió"));
+    await userEvent.click(hoja.getByRole("button", { name: "Anular" }));
+    await abrir();
+    expect(hoja.getByText(CAMBIO).elements()).toHaveLength(0);
   });
 
   it("«Quitar» y «Enviar a cocina» van a la cuenta elegida", async () => {

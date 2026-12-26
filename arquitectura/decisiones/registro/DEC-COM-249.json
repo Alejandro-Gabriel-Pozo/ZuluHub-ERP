@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-249",
+  "fecha": "2026-12-25",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Motivos cortos de un archivo recibido que no se guardó: formato, tamaño, dañado y demasiados archivos",
+  "que_cambia": "Se leen en la respuesta del pedido, después de «No se pudo guardar:»",
+  "donde": "Propuestos por Pagos; textos-de-respuestas-de-pedidos.ts"
+}

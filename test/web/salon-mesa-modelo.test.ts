@@ -24,6 +24,7 @@ const linea = (extra: Partial<LineaDeLaFichaDeLaPantalla> & { lineaId: string })
   importe: "19000.00",
   nota: null,
   compartida: false,
+  quedaOtraParte: false,
   comanda: "PARA_ENVIAR",
   numeroDeEnvio: null,
   envioId: null,

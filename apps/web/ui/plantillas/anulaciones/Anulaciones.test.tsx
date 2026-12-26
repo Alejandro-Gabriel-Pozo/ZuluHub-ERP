@@ -27,6 +27,7 @@ const INFORME: InformeDeAnulacionesParaLaPantalla = {
       mesa: 4,
       ticket: null,
       enviada: false,
+      quePaso: null,
     },
     {
       ...BASE,
@@ -38,6 +39,7 @@ const INFORME: InformeDeAnulacionesParaLaPantalla = {
       mesa: null,
       ticket: null,
       enviada: null,
+      quePaso: null,
     },
     {
       ...BASE,
@@ -49,6 +51,7 @@ const INFORME: InformeDeAnulacionesParaLaPantalla = {
       mesa: 2,
       ticket: 7,
       enviada: null,
+      quePaso: null,
     },
   ],
   porPersona: [
@@ -138,6 +141,7 @@ describe("PantallaDeAnulaciones", () => {
       "Se cayó",
       "Mesa 4",
       "Sin enviar",
+      "",
     ]);
     expect(celdasDeLaFila("Se fueron")?.slice(2)).toEqual(["$ 500,00", "Se fueron", ""]);
     expect(celdasDeLaFila("Mal cargado")?.slice(2)).toEqual([
@@ -146,6 +150,29 @@ describe("PantallaDeAnulaciones", () => {
       "Ticket N.º 7",
     ]);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("de un producto enviado dice qué pasó con las palabras de la anulación, o «Sin dato»", async () => {
+    const [base] = INFORME.detalle;
+    if (base === undefined) throw new Error("falta la fila de producto");
+    const casos = ["VOLVIO_O_NO_SE_PREPARO", "SE_PERDIO", "SIN_DATO"] as const;
+    await render(
+      <PantallaDeAnulaciones
+        {...PROPS}
+        informe={{
+          ...INFORME,
+          detalle: casos.map((quePaso) => ({ ...base, enviada: true, quePaso })),
+        }}
+      />,
+    );
+    const ultimas = [...document.querySelectorAll('[aria-label="Detalle: Producto"] tbody tr')].map(
+      (tr) => tr.querySelector("td:last-child")?.textContent,
+    );
+    expect(ultimas).toEqual([
+      "Volvió al stock o no se preparó",
+      "Se perdió o se consumió",
+      "Sin dato",
+    ]);
   });
 
   it("en el celular cada tabla se desliza sola, no la página", async () => {

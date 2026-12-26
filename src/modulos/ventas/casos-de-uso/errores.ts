@@ -14,6 +14,7 @@ import type {
 } from "../dominio/decisiones";
 import type { ErrorDelFacturador } from "./puertos-de-facturacion";
 import type { ErrorDelCargoACuenta } from "./puertos-de-cuenta-corriente";
+import type { ErrorDelCargoALaHabitacion } from "./puertos-de-habitacion";
 import type { ErrorDelStock, ExistenciaNegativaSinConfirmar } from "./puertos-de-stock";
 import type { ErrorDeDepartamento } from "../dominio/departamento";
 import type { ErrorDeMotivo } from "../dominio/motivo";
@@ -114,6 +115,12 @@ export type ErrorDeVentas =
   | ErrorDelCargoACuenta
   /** CC-2: sin el puerto de la cuenta corriente, cerrar a nombre de un cliente se rechaza (nace cerrado). */
   | "CUENTA_CORRIENTE_NO_DISPONIBLE"
+  /** DEC-RES-101: la habitación no deja cargar (ver `ErrorDelCargoALaHabitacion`). */
+  | ErrorDelCargoALaHabitacion
+  /** Sin el puerto de la cuenta de la estadía no se carga ni se anula (nace cerrado). */
+  | "CARGO_A_HABITACION_NO_DISPONIBLE"
+  /** Un ticket cargado a una habitación no se cobra en la caja del bar. */
+  | "TICKET_CARGADO_A_HABITACION"
   /** CC-5: una venta a cuenta de total 0 no existe (un cargo de cero no entra al libro): `venderACuenta` la rechaza antes de abrir nada, con o sin la confirmación de cortesía. */
   | "VENTA_A_CERO_A_CUENTA"
   | "CUENTA_NO_ABIERTA"

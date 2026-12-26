@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-113",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Consumos: el mozo manda a Recepción, la reserva avisa qué falta, Tickets del día marca lo cargado a habitación y la venta rápida sin caja manda a la mesa.",
+  "que_cambia": "Sin caja la mesa carga a la habitación y la venta rápida no: es a propósito. Lo cargado no suma a «por cobrar» ni a la caja, y es solo cómo se muestra. El texto del aviso de la reserva lo reemplazó DEC-RES-114.",
+  "donde": "Dueño 25/12/2026, 17:34, sobre #1426 (vía Padre); «del cliente», aprobado el mismo 25/12. Acta A-77, cita 1."
+}

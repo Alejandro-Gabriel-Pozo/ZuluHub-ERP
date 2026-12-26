@@ -30,7 +30,10 @@ const REINTENTOS_AL_ANULAR = 10;
 
 export type EntradaDeAnularConRegistro = EntradaDeAnularItemEnviado &
   Readonly<{
-    /** Qué pasó con el producto: `VOLVIO_O_NO_SE_PREPARO` o `SE_PERDIO`. Lo elige quien anula; con un plato que se sigue haciendo no cuenta. */
+    /**
+     * Qué pasó con el producto: `VOLVIO_O_NO_SE_PREPARO` o `SE_PERDIO`. Lo elige quien anula. Vacío solo vale con la parte de un plato que se sigue haciendo (no se le
+     * pregunta); si al anular resulta que era la última, no se asume nada: `CUENTA_CAMBIO` y no se anula (es stock).
+     */
     destino: string;
   }>;
 
@@ -52,7 +55,7 @@ export async function anularYRegistrarEnTx(
 ): Promise<R<SalidaDeAnularItemEnviado>> {
   const { empresaId } = contexto;
   const { destino, ...pedido } = entrada;
-  if (!esDestino(destino)) return err("DESTINO_INVALIDO");
+  if (destino !== "" && !esDestino(destino)) return err("DESTINO_INVALIDO");
 
   // La foto de antes: el total y la línea. Si algo no está, la anulación lo rechaza con su propio motivo.
   const antes = await cuentaPorId(tx, empresaId, entrada.cuentaId);
@@ -70,7 +73,9 @@ export async function anularYRegistrarEnTx(
   );
   // Sin papel a cocina = la parte de un plato compartido que se sigue haciendo: se deja de cobrar, pero el producto no se perdió ni volvió.
   const sigueEnCocina = anulada.valor.trabajoId === "";
-  const queFue: DestinoDeLoAnulado = sigueEnCocina ? "NO_APLICA" : destino;
+  // Devolver un error deshace toda la transacción: la anulación de recién no queda.
+  if (!sigueEnCocina && !esDestino(destino)) return err("CUENTA_CAMBIO");
+  const queFue: DestinoDeLoAnulado = sigueEnCocina || !esDestino(destino) ? "NO_APLICA" : destino;
   const cantidad = sigueEnCocina ? linea.cantidad : entrada.cantidad;
   const id = idDerivado("comandas.anulacion", empresaId, linea.id);
 

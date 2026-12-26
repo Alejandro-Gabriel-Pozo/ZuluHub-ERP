@@ -14,6 +14,9 @@ export type TextosDeTicketsDelDia = Readonly<{
   anulado: string;
   cortesia: string;
   porCobrar: string;
+  /** Con `{habitacion}` para el número. */
+  cargadoALaHabitacion: string;
+  cargadoAHabitaciones: string;
   total: string;
   cobros: string;
   volver: string;
@@ -34,6 +37,10 @@ export function textosDeTicketsDelDia(): TextosDeTicketsDelDia {
     anulado: texto({}, "ventas.ticket.anulado"),
     cortesia: texto({}, "ventas.ticket.estado.cortesia"),
     porCobrar: texto({}, "ventas.ticket.estado.por_cobrar"),
+    cargadoALaHabitacion: texto({}, "ventas.ticket.estado.cargado_a_la_habitacion", {
+      habitacion: "{habitacion}",
+    }),
+    cargadoAHabitaciones: texto({}, "cierre.cargado_a_habitaciones"),
     total: texto({}, "ventas.venta.total"),
     cobros: texto({}, "ventas.ticket.cobros"),
     volver: texto({}, "ventas.ticket.volver"),

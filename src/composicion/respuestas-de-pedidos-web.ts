@@ -2,6 +2,7 @@ import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { etiquetaDelPedido } from "../modulos/compras/publico";
 import { ok } from "../primitivas/resultado/resultado";
+import { entradaDeDescargarAdjuntoRecibido } from "./entradas-de-adjuntos";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
@@ -12,6 +13,7 @@ import type { Web } from "./web";
  */
 export type DependenciasDeRespuestasDePedidosWeb = Readonly<{
   consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "listarRespuestasDePedidos">;
+  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "descargarAdjuntoRecibido">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -25,6 +27,13 @@ export type RespuestaParaLaPantalla = Readonly<{
   asunto: string | null;
   cuerpo: string | null;
   recibidaEn: string;
+  /** Los archivos que traía; vacío para quien no puede pagar. */
+  adjuntos: readonly Readonly<{
+    adjuntoId: string;
+    nombre: string;
+    incrustado: boolean;
+    motivo: "FORMATO" | "TAMANO" | "MACROS" | "DANADO" | "CUPO" | null;
+  }>[];
 }>;
 
 export function listarLasRespuestasDePedidos(
@@ -46,6 +55,29 @@ export function listarLasRespuestasDePedidos(
         asunto: r.asunto,
         cuerpo: r.cuerpo,
         recibidaEn: r.recibidaEn,
+        adjuntos: r.adjuntos.map((a) => ({
+          adjuntoId: a.adjuntoId,
+          nombre: a.nombre,
+          incrustado: a.incrustado,
+          motivo: a.motivo,
+        })),
       })),
   );
+}
+
+/** La URL para bajar un archivo recibido; `null` ante cualquier rechazo (sin permiso, de otra empresa o de otra respuesta, sin almacén): no se distingue. */
+export async function urlDelAdjuntoRecibido(
+  d: DependenciasDeRespuestasDePedidosWeb,
+  contexto: ContextoOperativo,
+  respuestaId: unknown,
+  adjuntoId: unknown,
+): Promise<string | null> {
+  const r = await accionDeCompras(
+    d.respuesta,
+    { respuestaId, adjuntoId },
+    entradaDeDescargarAdjuntoRecibido,
+    (entrada) => d.casosDeUso().descargarAdjuntoRecibido(contexto, entrada),
+    (x) => x.url,
+  );
+  return r.ok ? r.dato : null;
 }

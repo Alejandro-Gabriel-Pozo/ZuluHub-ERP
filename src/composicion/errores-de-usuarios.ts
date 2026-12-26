@@ -35,7 +35,7 @@ const CON_TEXTO_PROPIO: Readonly<
   INVITACION_VIGENTE_CON_OTRO_ROL: { codigo: "USUARIOS_YA_HABIA_INVITACION" },
   // El texto y el código ya aprobados en Clientes (09/11/2026), sin copia: una regla, un lugar.
   EMAIL_INVALIDO: { codigo: "CLIENTES_EMAIL_INVALIDO", campo: "email" },
-  // El «Nombre para mostrar»: corregibles por quien edita, así que dicen el motivo (DEC-PAN-122). Textos pendientes del OK del dueño (DEC-PAN-148).
+  // El «Nombre para mostrar»: corregibles por quien edita, así que dicen el motivo (DEC-PAN-122). Textos aprobados por el dueño (DEC-IDE-019).
   NOMBRE_PARA_MOSTRAR_INVALIDO: { codigo: "USUARIOS_NOMBRE_INVALIDO", campo: "nombre" },
   NOMBRE_PARA_MOSTRAR_DESACTUALIZADO: { codigo: "USUARIOS_NOMBRE_CAMBIADO" },
 };

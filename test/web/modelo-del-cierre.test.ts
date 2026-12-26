@@ -200,7 +200,11 @@ describe("los controles", () => {
     );
     expect(m.informan).toEqual([]);
     expect([...CONTROLES_QUE_NO_SE_MUESTRAN].sort()).toEqual(
-      [...Object.values(CONTROLES_DE_STOCK), "ventas.tickets_a_cuenta_corriente"].sort(),
+      [
+        ...Object.values(CONTROLES_DE_STOCK),
+        "ventas.tickets_a_cuenta_corriente",
+        "ventas.tickets_a_habitacion",
+      ].sort(),
     );
   });
 
@@ -326,6 +330,7 @@ describe("los controles", () => {
           correccionesDeLaJornada: vacio,
         },
         servicios: { abiertoDeLaSucursal: () => Promise.resolve(null) },
+        saldadoDeVentas: { deLosTickets: () => Promise.resolve(new Map()) },
       },
       { empresaId: "e", sucursalId: "s", fechaDeNegocio: "2026-11-09" } as never,
     );

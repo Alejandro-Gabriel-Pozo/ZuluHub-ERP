@@ -37,6 +37,7 @@ export type AnulacionesParaLaPantalla = Readonly<{
     mesa: number | null;
     ticket: number | null;
     enviada: boolean | null;
+    quePaso: "VOLVIO_O_NO_SE_PREPARO" | "SE_PERDIO" | "SIN_DATO" | null;
   }>[];
   porPersona: readonly Readonly<{
     tipo: "PRODUCTO" | "CUENTA" | "TICKET";
@@ -131,6 +132,7 @@ export function anulacionesParaLaPantalla(
         mesa: a.mesa,
         ticket: a.ticket,
         enviada: a.enviada,
+        quePaso: a.quePaso,
       })),
       porPersona: informe.porPersona.map((p) => ({
         tipo: p.tipo,

@@ -1,0 +1,225 @@
+import { randomUUID } from "node:crypto";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
+import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
+import { comoEmpresa } from "../integracion/entorno";
+import { hoyDeNegocio } from "../integracion/reloj-de-la-corrida";
+import { armarCasosDeReservas, crearEntornoDeReservas } from "../integracion/reservas-apoyo";
+import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
+import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+
+/**
+ * Consumos a la habitación (DEC-RES-101 a 112) en la app REAL construida, con navegador y base reales: con un huésped en la casa, la mesa se carga a su habitación desde el cobro (habitación y titular a la
+ * vista; DOBLE TOQUE: un ticket y un cargo), sin abrir la caja; el ticket impreso lleva la firma; y en la ficha de la reserva el «sí o no» se apaga y la habitación pasa a mostrarse sin poder cargar. Lo que
+ * las de componentes no ven: las páginas en el servidor (permisos, módulo, sucursal), las acciones de servidor y la CSP.
+ */
+const base = inject("baseDePruebas");
+const CELULAR = { width: 390, height: 844 } as const;
+
+describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", () => {
+  let mundo: MundoDelRecorrido;
+  let navegador: Browser;
+  let contexto: BrowserContext;
+  let pagina: Page;
+  let vigilante: Vigilante;
+  let reservaId: string;
+
+  const contar = async (sql: string) =>
+    Number((await mundo.mundo.dueno.query<{ n: string }>(sql, [mundo.empresa])).rows[0]?.n);
+
+  /** Un huésped con ficha, en la casa desde hoy, sembrado con los casos de uso. */
+  const sembrarHuesped = async (): Promise<string> => {
+    const { dueno, propia } = mundo.mundo;
+    const una = async (sql: string) =>
+      (await dueno.query<{ v: string }>(sql, [mundo.empresa])).rows[0]?.v as string;
+    const sucursal = await una(
+      "select id as v from sucursal where empresa_id = $1 order by creado_en limit 1",
+    );
+    const persona = await una(
+      "select persona_id as v from membresia where empresa_id = $1 and rol = 'GERENTE' limit 1",
+    );
+    const parte = randomUUID();
+    await dueno.query(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero)
+       values ($1, $2, gen_random_uuid(), 'HUMANA', 'Gómez, Luz', $3, 'DNI', '30123456')`,
+      [parte, mundo.empresa, persona],
+    );
+    await dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+      [mundo.empresa, parte],
+    );
+    const entorno = crearEntornoDeReservas(propia.base, 2);
+    try {
+      const casos = armarCasosDeReservas(entorno);
+      const ctx = {
+        ...comoEmpresa(empresaId(mundo.empresa), personaId(persona), mundo.mundo.marcaA),
+        ahora: new Date(),
+      };
+      const valor = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
+        if (!r.ok) throw new Error(`se esperaba ok y fue ${JSON.stringify(r.error)}`);
+        return r.valor;
+      };
+      const tipoId = valor(
+        await casos.crearTipoDeHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "Doble",
+          encuadre: "HOSPEDAJE",
+          capacidad: {
+            maximoAdultos: 2,
+            maximoMenores: 0,
+            plazas: 2,
+            plazasEnCamaCompartida: 0,
+            maximoCamasExtra: 0,
+            maximoCunas: 0,
+          },
+        }),
+      ).tipo.id;
+      const habitacionId = valor(
+        await casos.crearHabitacion(ctx, {
+          id: randomUUID(),
+          sucursalId: sucursal,
+          nombre: "101",
+          tipoId,
+        }),
+      ).habitacion.id;
+      const estadiaId = randomUUID();
+      const { reserva } = valor(
+        await casos.crearReserva(ctx, {
+          id: randomUUID(),
+          habitaciones: [
+            {
+              id: estadiaId,
+              habitacionId,
+              entrada: hoyDeNegocio(),
+              salida: valor(sumarDiasCiviles(hoyDeNegocio(), 2)),
+              titular: "Gómez, Luz",
+              adultos: 2,
+              menores: 0,
+            },
+          ],
+        }),
+      );
+      valor(await casos.vincularEstadiaConCliente(ctx, { estadiaId, parteId: parte }));
+      valor(await casos.registrarEntrada(ctx, { estadiaId }));
+      return reserva.id;
+    } finally {
+      await entorno.cerrar();
+    }
+  };
+
+  /** Una mesa nueva con una medialuna enviada a cocina, parado en su cobro. */
+  const mesaEnElCobro = async (numero: number, columna: number) => {
+    await pagina.goto(`${mundo.url}/salon/mesas/nueva`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Número", { exact: true }).fill(String(numero));
+    await pagina.getByLabel(/^Columna/).fill(String(columna));
+    await pagina.getByLabel(/^Fila/).fill("2");
+    await pagina.getByLabel(/^Sillas/).fill("4");
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL("**/salon/mesas");
+    await pagina.goto(`${mundo.url}/salon`);
+    await pagina.getByRole("link", { name: `Mesa ${String(numero)}` }).click();
+    await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+    await pagina.getByLabel("Comensales", { exact: true }).fill("2");
+    await pagina.getByRole("button", { name: "Tomar pedido" }).click();
+    await pagina.getByText("La mesa no tiene pedido").waitFor();
+    await pagina.getByRole("button", { name: /^Medialuna/ }).click();
+    await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
+    await pagina.getByRole("heading", { name: "Para enviar" }).waitFor();
+    await pagina.getByRole("button", { name: "Enviar a cocina" }).click();
+    await pagina.getByText("No hay impresora para la comanda de cocina").waitFor();
+    await pagina.reload();
+    await pagina.getByRole("heading", { name: "Enviadas" }).waitFor();
+    await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+    await pagina.waitForURL(/\/cobrar$/);
+    await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor();
+  };
+
+  beforeAll(async () => {
+    if (base === null) return;
+    mundo = await armarMundoDelRecorrido(base, {
+      modulos: [
+        "facturacion",
+        "catalogo",
+        "caja",
+        "ventas",
+        "comandas",
+        "salon",
+        "reservas",
+        "clientes",
+      ],
+      perillas: { salon: { tipo: "INTERRUPTOR", encendida: true } },
+      activarModulosEnDesarrollo: true,
+    });
+    const c = mundo.mundo.dueno;
+    const medialuna = await productoDeBase(c, mundo.empresa, { nombre: "Medialuna" });
+    await precioDeBase(c, {
+      empresa: mundo.empresa,
+      producto: medialuna,
+      precio: "800.00",
+      desde: "2026-01-01T00:00:00.000Z",
+    });
+    reservaId = await sembrarHuesped();
+    const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
+    navegador = await chromium.launch({
+      ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
+      args: ["--no-proxy-server"],
+    });
+    contexto = await navegador.newContext({ ignoreHTTPSErrors: true, viewport: CELULAR });
+    await contexto.addCookies([...mundo.cookies]);
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await abrirElServicioDelSalon(pagina, mundo.url);
+  });
+  afterAll(async () => {
+    await navegador?.close();
+    await mundo?.cerrar();
+  });
+
+  it("la mesa se carga a la habitación con doble toque: un ticket, un cargo y ninguna cobranza, y el ticket lleva la firma", async () => {
+    await mesaEnElCobro(7, 3);
+    await pagina.getByRole("button", { name: "Cargar a la habitación" }).click();
+    await pagina.getByRole("heading", { name: "Elegí la habitación" }).waitFor();
+    await pagina.getByRole("button", { name: /101 · Gómez, Luz/ }).click();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Cargar a la habitación" }).dblclick();
+    await pagina.getByText("Cargado a la habitación 101.").waitFor();
+    expect(await contar("select count(*)::text as n from ticket where empresa_id = $1")).toBe(1);
+    expect(
+      await contar("select count(*)::text as n from cargo_de_folio where empresa_id = $1"),
+    ).toBe(1);
+    expect(
+      await contar("select count(*)::text as n from cobranza_de_ticket where empresa_id = $1"),
+    ).toBe(0);
+    await pagina.getByRole("button", { name: "Imprimir ticket" }).click();
+    await pagina.getByText("Firma", { exact: true }).waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("en la ficha de la reserva el «sí o no» se apaga, y la habitación queda sin poder cargar", async () => {
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    const casilla = pagina.getByRole("checkbox", {
+      name: "Permite cargar consumos a la habitación",
+    });
+    expect(await casilla.isChecked()).toBe(true);
+    await casilla.click();
+    await pagina
+      .getByRole("checkbox", { name: "Permite cargar consumos a la habitación", checked: false })
+      .waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await mesaEnElCobro(8, 5);
+    await pagina.getByRole("button", { name: "Cargar a la habitación" }).click();
+    expect(await pagina.getByRole("button", { name: /101 · Gómez, Luz/ }).isDisabled()).toBe(true);
+    await pagina
+      .getByText(
+        "Esta habitación no permite cargar consumos. Cobralo en el momento o avisá a Recepción.",
+      )
+      .waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+});

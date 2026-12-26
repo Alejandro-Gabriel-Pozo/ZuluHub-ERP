@@ -14,8 +14,10 @@ import type {
   CursorDeTicketsDelServicio,
   Servicio as ServicioGuardado,
 } from "../persistencia/repositorio-de-servicios";
+import { conHabitacion, habitacionesDe, type CargadoAHabitacion } from "./cargado-a-habitaciones";
 import { previo } from "./consultas";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
+import { conSaldado, saldadosParaMostrar, type SaldadoParaMostrar } from "./saldados";
 
 /**
  * Las lecturas del SERVICIO de la sucursal (SAL-SRV): el servicio abierto (la franja «abrir/cerrar el servicio»), la lista de servicios por cursor y el detalle de uno (sus tickets por cursor y el total
@@ -55,6 +57,10 @@ export type TicketDelDetalle = Readonly<{
   totalVigente: ImporteJson;
   totalCobrado: ImporteJson;
   emitidoEn: string;
+  /** Solo en una venta a cuenta EMITIDO que ya se saldó desde la cuenta; no suma en `totalCobrado`. */
+  saldado?: SaldadoParaMostrar;
+  /** Cargado a una habitación y sin cobrar (no está «por cobrar» en el bar); la clave falta en los demás. */
+  cargadoAHabitacion?: CargadoAHabitacion;
 }>;
 
 export type DetalleDelServicio = Readonly<{
@@ -217,6 +223,8 @@ export function crearConsultasDeServicio(dependencias: DependenciasDeConsultasDe
         );
         const pagina = filas.slice(0, limite.valor);
         const ultimo = pagina.at(-1);
+        const saldados = await saldadosParaMostrar(tx, contexto, pagina);
+        const habitaciones = await habitacionesDe(tx, contexto, dependencias, pagina);
         return ok({
           servicio: laLista(servicio),
           totalCobrado: importe(await tx.servicios.totalCobrado(contexto.empresaId, servicio.id)),
@@ -227,6 +235,8 @@ export function crearConsultasDeServicio(dependencias: DependenciasDeConsultasDe
             totalVigente: importe(t.totalVigente),
             totalCobrado: importe(t.totalCobrado),
             emitidoEn: t.emitidoEn.toISOString(),
+            ...conSaldado(saldados.get(t.ticketId)),
+            ...conHabitacion(habitaciones.get(t.ticketId)),
           })),
           siguiente:
             filas.length > limite.valor && ultimo !== undefined

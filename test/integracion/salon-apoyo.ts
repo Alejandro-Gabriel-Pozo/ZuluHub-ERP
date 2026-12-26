@@ -1,3 +1,4 @@
+import { crearCuentaDeEstadiaDeVentas } from "../../src/composicion/cuenta-de-estadia-de-ventas";
 import { randomUUID } from "node:crypto";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import type { ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
@@ -15,6 +16,7 @@ import type { TxDePrueba } from "./entorno";
 import type { BaseDePruebas } from "./global";
 import { crearCuentaCorrienteDeVentas } from "../../src/composicion/cuenta-corriente-de-ventas";
 import {
+  conReservasDisponible,
   montarVentas,
   REGLAS_DE_PRUEBA,
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
@@ -83,6 +85,7 @@ export async function montarSalon(
     conexiones?: number;
     stock?: boolean;
     cuentaCorriente?: boolean;
+    habitaciones?: boolean;
     /** Envuelve la transacción ya armada (para inyectar una falla o una barrera). */
     ajustarTx?: (tx: TxDePrueba) => TxDePrueba;
   }> = {},
@@ -92,7 +95,7 @@ export async function montarSalon(
     ...opciones,
     ajustarTx: (tx) => (opciones.ajustarTx ?? ((t: TxDePrueba) => t))(conSalon(tx, plan)),
   });
-  const reglas: ReglasDeEmpresa =
+  const reglasSinReservas: ReglasDeEmpresa =
     opciones.cuentaCorriente === true
       ? reglasDeSalon(REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE)
       : opciones.stock === true
@@ -104,6 +107,8 @@ export async function montarSalon(
             },
           }
         : REGLAS_DE_SALON;
+  const reglas =
+    opciones.habitaciones === true ? conReservasDisponible(reglasSinReservas) : reglasSinReservas;
   const transacciones = m.entorno as unknown as Transacciones<TxDeSalon>;
   const lecturas = m.entorno as unknown as Transacciones<TxDeConsultasDeSalon>;
   /**
@@ -136,6 +141,9 @@ export async function montarSalon(
       ...(opciones.stock === true ? { stock: crearStockDeVentas(reglas) } : {}),
       ...(opciones.cuentaCorriente === true
         ? { cuentaCorriente: crearCuentaCorrienteDeVentas(reglas) }
+        : {}),
+      ...(opciones.habitaciones === true
+        ? { cuentaDeEstadia: crearCuentaDeEstadiaDeVentas() }
         : {}),
     }),
     consultasDeSalon: crearConsultasDeSalon({ transacciones: lecturas, reglas }),

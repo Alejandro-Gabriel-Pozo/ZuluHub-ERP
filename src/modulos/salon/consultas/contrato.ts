@@ -31,7 +31,7 @@ export type TxDeConsultasDeSalon = TxDeConsultasDeVentas &
     envios: Pick<RepositorioDeEnvios, "filasDeCuenta" | "resumenPorCuentas">;
     cuentas: Pick<
       RepositorioDeCuentas,
-      "obtener" | "lineasDeCuenta" | "abiertasPorAnclas" | "abiertaPorAncla"
+      "obtener" | "lineasDeCuenta" | "abiertasPorAnclas" | "abiertaPorAncla" | "partesCompartidas"
     >;
     cierresSinConsumo: Pick<RepositorioDeCierresSinConsumo, "porDiaYPersona">;
     autorizacion: CargaDeAutorizacion;

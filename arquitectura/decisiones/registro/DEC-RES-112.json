@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-112",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Consumos: el cierre del bar muestra aparte «Cargado a habitaciones», fuera del arqueo; no se cobra en caja ni se factura aparte mientras siga cargado; $0 no se carga; anular pide permiso y motivo.",
+  "que_cambia": "Textos aprobados, con «No hay huéspedes alojados.». El de anular tras la salida no se muestra a un cliente real hasta que exista el ajuste. Cuenta dividida: cada una puede ir a otra habitación.",
+  "donde": "Dueño 25/12/2026, consumos a la habitación (vía Padre)."
+}

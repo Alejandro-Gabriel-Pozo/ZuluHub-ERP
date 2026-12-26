@@ -13,6 +13,11 @@ import { normalizarHost } from "../modulos/marcas/publico";
 export const PEDERNAL_RESEND_WEBHOOK_SECRET = "PEDERNAL_RESEND_WEBHOOK_SECRET";
 export const PEDERNAL_DOMINIO_DE_RESPUESTAS = "PEDERNAL_DOMINIO_DE_RESPUESTAS";
 export const PEDERNAL_SERVIDOR_DE_AUTENTICACION = "PEDERNAL_SERVIDOR_DE_AUTENTICACION";
+/**
+ * OPCIONAL y solo para un despliegue de UNA empresa (su dominio de respuestas es exclusivo de ella): el id de la empresa que se queda con el correo que llega a ese dominio SIN dirección de pedido (dueño, 25/12/2026). Sin ella, o mal escrita, ese correo se
+ * descarta como siempre (falla cerrado). NUNCA se pone en un despliegue compartido.
+ */
+export const PEDERNAL_EMPRESA_DE_RECEPCION = "PEDERNAL_EMPRESA_DE_RECEPCION";
 
 export type ConfiguracionDeRecepcion = Readonly<{
   /** El secreto del webhook: no se registra ni se guarda. */
@@ -63,4 +68,12 @@ export function leerConfiguracionDeRecepcion(entorno: Entorno): ConfiguracionDeR
 export function leerServidorDeAutenticacion(entorno: Entorno): string | null {
   const crudo = entorno[PEDERNAL_SERVIDOR_DE_AUTENTICACION];
   return crudo === undefined ? null : nombreDeServidorValido(crudo, 1);
+}
+
+/** El id declarado, en minúsculas, o `null` si falta o no es un UUID. */
+export function leerEmpresaDeRecepcion(entorno: Entorno): string | null {
+  const valor = entorno[PEDERNAL_EMPRESA_DE_RECEPCION]?.trim().toLowerCase() ?? "";
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(valor)
+    ? valor
+    : null;
 }

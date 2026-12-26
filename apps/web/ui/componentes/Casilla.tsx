@@ -19,6 +19,8 @@ export type PropsDeCasilla = Readonly<{
   exigida?: boolean | undefined;
   /** El id del mensaje de error, cuando lo hay: la casilla queda marcada como inválida y descripta por él. */
   idDelError?: string | undefined;
+  /** El id de una línea ya escrita que la explica (por qué está apagada o qué falta); no la marca como inválida. */
+  descritaPor?: string | undefined;
   /** El estilo de la fila que ya trae la pantalla que la usa: reemplaza el del componente (fila y casilla), para que se vea igual que antes. */
   clase?: string | undefined;
 }>;
@@ -36,6 +38,7 @@ export function Casilla({
   apagada,
   exigida,
   idDelError,
+  descritaPor,
   clase,
 }: PropsDeCasilla) {
   const id = useId();
@@ -72,7 +75,7 @@ export function Casilla({
         disabled={apagada === true}
         aria-required={exigida}
         aria-invalid={idDelError === undefined ? undefined : true}
-        aria-describedby={idDelError}
+        aria-describedby={idDelError ?? descritaPor}
         onChange={(evento) => {
           alCambiar(evento.target.checked);
         }}

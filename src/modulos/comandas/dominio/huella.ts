@@ -54,9 +54,20 @@ export function huellaDeRenglones(lineas: FotoDePrecuenta["partes"][number]["lin
   return sha(renglones(lineas));
 }
 
-/** La huella de LO QUE DICE una precuenta (renglones, total y lo pagado; sin fecha ni quién): si la de la cuenta de hoy es otra, «La cuenta cambió». */
+/** La huella de LO QUE DICE una precuenta (renglones, total, lo pagado y lo cargado a cuenta; sin fecha ni quién): si la de la cuenta de hoy es otra, «La cuenta cambió». */
 export function huellaDeFotoDePrecuenta(
-  foto: Readonly<{ partes: FotoDePrecuenta["partes"]; total: string; pagado: string }>,
+  foto: Readonly<{
+    partes: FotoDePrecuenta["partes"];
+    total: string;
+    pagado: string;
+    aCuenta?: string | undefined;
+  }>,
 ): string {
-  return sha([foto.partes.flatMap((p) => renglones(p.lineas)), foto.total, foto.pagado]);
+  return sha([
+    foto.partes.flatMap((p) => renglones(p.lineas)),
+    foto.total,
+    foto.pagado,
+    // Solo si lo hay: la huella de una foto sin nada a cuenta es la de siempre.
+    ...(foto.aCuenta === undefined ? [] : [foto.aCuenta]),
+  ]);
 }

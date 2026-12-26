@@ -1035,6 +1035,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago"
     },
+    "compras.descargarAdjuntoRecibido": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
+    },
     "compras.listarRespuestasDePedidos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
@@ -2117,6 +2121,10 @@
       "tramo": "PR-2 de capacidad del salón: capacidad y ocupación en la lista de mesas.",
       "vence": "2027-01-29"
     },
+    "salon.cerrarMesaALaHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "salon.cerrarMesaACuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
@@ -2174,6 +2182,10 @@
     "salon.mapaDeMesas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
+    },
+    "salon.esParteDeMesaDividida": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
     "salon.numerosDeMesaDeCuentas": {
       "estado": "CON_PANTALLA",
@@ -2716,6 +2728,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.venderALaHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
+    },
     "ventas.venderACuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
@@ -2888,6 +2904,10 @@
       "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
       "vence": "2027-03-10"
     },
+    "reservas.habitacionesParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "reservas.cuentaDeLaEstadia": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
@@ -2899,6 +2919,14 @@
       "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
       "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
       "vence": "2027-03-10"
+    },
+    "reservas.noPermitirConsumos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.volverAPermitirConsumos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.ajustarPrecio": {
       "estado": "CON_PANTALLA",

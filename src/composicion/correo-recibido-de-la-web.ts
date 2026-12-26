@@ -1,6 +1,7 @@
 import { crearLectorDeCorreoRecibido } from "../adaptadores/correo/correo-recibido";
 import {
   leerConfiguracionDeRecepcion,
+  leerEmpresaDeRecepcion,
   leerServidorDeAutenticacion,
 } from "./configuracion-de-recepcion";
 import type { Conexiones } from "./conexiones";
@@ -46,6 +47,7 @@ export function armarCorreoRecibido(
       publica: () => conexiones.transaccionesPublicas(),
       ingesta: { transacciones: conexiones.transaccionesDeApp() },
       dominioDeRespuestas: configuracion().dominioDeRespuestas,
+      empresaDeRecepcion: empresaDeRecepcion(),
       ahora,
       alDescartar: (motivo) => {
         registrar(`[correo-recibido] correo descartado: ${motivo}`);
@@ -56,6 +58,14 @@ export function armarCorreoRecibido(
   const servidorDeAutenticacion = (): string | null => {
     try {
       return leerServidorDeAutenticacion(valoresDeLaPieza(fuente(), "autenticidad-del-correo"));
+    } catch {
+      return null;
+    }
+  };
+  /** Nunca lanza: sin declararla (o mal escrita) el correo sin pedido se descarta. */
+  const empresaDeRecepcion = (): string | null => {
+    try {
+      return leerEmpresaDeRecepcion(valoresDeLaPieza(fuente(), "empresa-de-recepcion"));
     } catch {
       return null;
     }

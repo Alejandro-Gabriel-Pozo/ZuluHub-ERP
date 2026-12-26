@@ -2,7 +2,11 @@ import { Aviso } from "../../componentes/Aviso";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { VentanaDeVincularLaFicha } from "./VentanaDeVincularLaFicha.cliente";
-import { AccionesDeLaHabitacion, type AccionesLigadas } from "./AccionesDeLaHabitacion.cliente";
+import {
+  AccionesDeLaHabitacion,
+  ConsumosDeLaHabitacion,
+  type AccionesLigadas,
+} from "./AccionesDeLaHabitacion.cliente";
 import { PrecioDeLaHabitacion } from "./PrecioDeLaHabitacion";
 import type { AccionesDeLaNoche } from "./VentanasDelPrecio.cliente";
 import type { ReservaArmada, VerElReparto } from "./vista-de-la-reserva";
@@ -19,6 +23,9 @@ import estilos from "./Reserva.module.css";
 export function PantallaDeLaReserva({
   reserva,
   acciones,
+  consumos = {},
+  motivoDeConsumos,
+  motivoDeCompletar,
   modificar = {},
   precios = {},
   poner = {},
@@ -27,6 +34,12 @@ export function PantallaDeLaReserva({
 }: Readonly<{
   reserva: ReservaArmada;
   acciones: Readonly<Record<string, AccionesLigadas>>;
+  /** Por estadía, la acción de cambiar el «sí o no» de consumos ya ligada; solo si la persona puede en ese sentido. */
+  consumos?: Readonly<Record<string, AccionDeFormulario>> | undefined;
+  /** Por qué esta persona no puede volver a prender el «sí o no» (qué permiso pedir). */
+  motivoDeConsumos?: string | null | undefined;
+  /** Por qué esta persona no puede completar el documento del cliente. */
+  motivoDeCompletar?: string | null | undefined;
   /** Por estadía, las acciones de modificar ya ligadas con la estadía y la versión que se ve (DEC-RES-049). */
   modificar?: Readonly<Record<string, AccionesDeModificar>>;
   /** Por estadía y noche, las acciones del precio ya ligadas. */
@@ -108,6 +121,14 @@ export function PantallaDeLaReserva({
                   botones={t.botones}
                   acciones={acciones[t.id] ?? {}}
                   ventana={reserva.ventana}
+                />
+              )}
+              {t.consumos == null ? null : (
+                <ConsumosDeLaHabitacion
+                  consumos={t.consumos}
+                  accion={consumos[t.id]}
+                  motivo={motivoDeConsumos}
+                  motivoDeCompletar={motivoDeCompletar}
                 />
               )}
               {Object.values(t.modificar).every((parte) => parte === null) ? null : (

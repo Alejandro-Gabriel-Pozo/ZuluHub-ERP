@@ -341,6 +341,8 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "folios.ver"
       | "folios.abrir"
       | "estadias.liquidar"
+      | "estadias.cargar_consumo"
+      | "estadias.habilitar_consumos"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();

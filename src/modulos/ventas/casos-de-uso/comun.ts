@@ -18,6 +18,7 @@ import type { TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
 import type { CuentaCorrienteDeVentas } from "./puertos-de-cuenta-corriente";
 import type { StockDeVentas } from "./puertos-de-stock";
+import type { CuentaDeEstadiaDeVentas } from "./puertos-de-habitacion";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
@@ -121,6 +122,8 @@ export type OpcionesDeLaVenta = Readonly<{
   stock?: StockDeVentas<TxDeVentas> | undefined;
   /** El puerto de la cuenta corriente (CC-2): quien llama lo pasa de sus dependencias; sin él, cerrar a nombre de un cliente se rechaza. */
   cuentaCorriente?: CuentaCorrienteDeVentas<TxDeVentas> | undefined;
+  /** El puerto de la cuenta de la estadía: sin él, cerrar a una habitación se rechaza. */
+  cuentaDeEstadia?: CuentaDeEstadiaDeVentas<TxDeVentas> | undefined;
 }>;
 
 /** Un uuid que manda la aplicación: lo demás nunca puede ser el id de nada. */

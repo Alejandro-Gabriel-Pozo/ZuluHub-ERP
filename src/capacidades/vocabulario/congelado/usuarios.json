@@ -199,11 +199,11 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-PAN-148"
+      "decision": "DEC-IDE-019"
     }
   },
   "usuarios.error.nombre_cambiado": {
-    "porDefecto": "Otra persona cambió el nombre. Revisalo y volvé a guardar.",
+    "porDefecto": "Otra persona cambió los datos de este usuario. Revisalo y volvé a guardar.",
     "usos": [
       {
         "como": "FUNCION",
@@ -212,7 +212,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-PAN-148"
+      "decision": "DEC-IDE-019"
     }
   },
   "usuarios.invitar.enviar": {

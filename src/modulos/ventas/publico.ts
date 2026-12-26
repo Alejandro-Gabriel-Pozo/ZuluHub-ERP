@@ -135,11 +135,20 @@ export {
 export { papelDelTicket, type ErrorDelPapelDelTicket } from "./casos-de-uso/papel-del-ticket";
 export { calcularLasLineas } from "./casos-de-uso/calculo";
 export { descontarLoPerdidoEnTx } from "./casos-de-uso/perdida-de-lo-anulado";
+export { quedaOtraParteEnPie } from "./casos-de-uso/platos-compartidos";
 export type { StockDeVentas as StockParaPerdidas } from "./casos-de-uso/puertos-de-stock";
 export { anclaValida, type Ancla } from "./dominio/ancla";
 export { esUuid } from "./dominio/identificadores";
 export type { Cuenta, Linea, OpcionDeLinea, ModoDeCopia } from "./persistencia/modelo-de-cuentas";
-export type { EntradaDeVenderACuenta } from "./casos-de-uso/vender-a-cuenta";
+export type {
+  EntradaDeVenderACuenta,
+  EntradaDeVenderALaHabitacion,
+} from "./casos-de-uso/vender-a-cuenta";
+export type {
+  CuentaDeEstadiaDeVentas,
+  ErrorDelCargoALaHabitacion,
+  HabitacionDelTicket,
+} from "./casos-de-uso/puertos-de-habitacion";
 export type {
   EntradaDeVenderYCobrar,
   SalidaDeVenderYCobrar,
@@ -194,3 +203,11 @@ export type {
   ErrorDelCargoACuenta,
 } from "./casos-de-uso/puertos-de-cuenta-corriente";
 export { MOTIVO_DEL_SISTEMA, motivoEscritoDeAnulacion } from "./dominio/motivo";
+export { sumaCargadaAHabitaciones } from "./consultas/cargado-a-habitaciones";
+export {
+  estaSaldado,
+  saldadaSoloConNotaDeCredito,
+  type SaldadoDelTicket,
+  type SaldadoDeVentas,
+} from "./casos-de-uso/saldado-del-ticket";
+export type { SaldadoParaMostrar } from "./consultas/saldados";

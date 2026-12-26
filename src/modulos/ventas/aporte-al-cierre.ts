@@ -12,6 +12,7 @@ import {
   referenciasDelDetalle,
   type FilaDelDetalle,
 } from "./dominio/detalle-del-control";
+import { saldadaQueSeFactura, type SaldadoDeVentas } from "./casos-de-uso/saldado-del-ticket";
 import type { LecturasDeVentas } from "./persistencia/repositorio-de-lecturas";
 import type { RepositorioDeServicios } from "./persistencia/repositorio-de-servicios";
 
@@ -34,6 +35,7 @@ export type TxDeAporteDeVentas = Readonly<{
   >;
   /** SAL-SRV: el servicio abierto de la sucursal (0119): un servicio sin cerrar impide empezar el cierre del día. */
   servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal">;
+  saldadoDeVentas: SaldadoDeVentas;
 }>;
 
 function control(
@@ -68,6 +70,10 @@ async function leerControles(
     l.correccionesDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
     tx.servicios.abiertoDeLaSucursal(empresaId, sucursalId, "VER"),
   ]);
+  const saldados = await tx.saldadoDeVentas.deLosTickets(
+    empresaId,
+    tickets.filter((t) => t.estado === "EMITIDO").map((t) => t.ticketId),
+  );
   return [
     // SAL-SRV (D6): un servicio todavía abierto de esta jornada (o de una anterior) impide empezar el cierre del día; la salida es cerrarlo (resolviendo las mesas). Uno abierto de una jornada POSTERIOR no.
     control(
@@ -90,7 +96,10 @@ async function leerControles(
       "ventas.ticket",
       // Un ticket cargado a la cuenta corriente de un cliente (CC-2) es una venta a crédito, no un olvido de cobrar: no se reconoce todos los días; lo cuenta el control de abajo.
       tickets
-        .filter((t) => t.estado === "EMITIDO" && t.cargadoAParteId === null)
+        .filter(
+          (t) =>
+            t.estado === "EMITIDO" && t.cargadoAParteId === null && t.cargadoAEstadiaId === null,
+        )
         .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
     ),
     control(
@@ -99,6 +108,14 @@ async function leerControles(
       "ventas.ticket",
       tickets
         .filter((t) => t.estado === "EMITIDO" && t.cargadoAParteId !== null)
+        .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
+    ),
+    control(
+      "tickets_a_habitacion",
+      "INFORMA",
+      "ventas.ticket",
+      tickets
+        .filter((t) => t.estado === "EMITIDO" && t.cargadoAEstadiaId !== null)
         .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
     ),
     control(
@@ -137,8 +154,9 @@ async function leerControles(
       "pendientes_de_facturar",
       "INFORMA",
       "ventas.ticket",
+      // Cobrados en caja, y las ventas a cuenta saldadas con plata o compensación.
       tickets
-        .filter((t) => t.estado === "COBRADO")
+        .filter((t) => t.estado === "COBRADO" || saldadaQueSeFactura(saldados.get(t.ticketId)))
         .map((t) => ({ numero: t.numero, id: t.ticketId, datos: t.totalVigente })),
     ),
   ];

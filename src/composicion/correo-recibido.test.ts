@@ -264,13 +264,12 @@ describe("el webhook del correo recibido", () => {
     }
   });
 
-  it("una caída de la base es 503 (Resend repite); un descarte (sin pedido, token ajeno, cerrado) es 200", async () => {
+  it("una caída de la base es 503 (Resend repite); un descarte (sin pedido, token ajeno, ilegible) es 200", async () => {
     const caida = armar({ recepcion: err("BASE_NO_DISPONIBLE") });
     expect((await atenderCorreoRecibido(pedidoFirmado(), caida.dependencias)).status).toBe(503);
     for (const motivo of [
       "SIN_DIRECCION_DE_RESPUESTA",
       "TOKEN_DESCONOCIDO",
-      "PEDIDO_CERRADO",
       "CORREO_ILEGIBLE",
     ] as const) {
       const { dependencias } = armar({ recepcion: ok({ tipo: "DESCARTADA", motivo }) });

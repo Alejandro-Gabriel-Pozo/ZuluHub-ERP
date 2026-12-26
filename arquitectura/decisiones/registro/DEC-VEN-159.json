@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-159",
+  "fecha": "2026-12-26",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El precio por unidad de la precuenta se escribe sin redondear: se quitan los ceros que sobran y, si tiene más de dos decimales, no sale ese renglón; el importe del renglón sale igual.",
+  "que_cambia": "Se corrige a redondear el precio por unidad o a mostrar más de dos decimales.",
+  "donde": "Orquestador 26/12/2026. src/primitivas/dinero/importe-para-mostrar.ts"
+}

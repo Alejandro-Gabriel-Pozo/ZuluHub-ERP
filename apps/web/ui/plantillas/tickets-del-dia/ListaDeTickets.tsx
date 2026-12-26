@@ -1,8 +1,10 @@
 import { horaParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
 import { rutaDeLaFichaDelTicket } from "../venta/rutas-de-venta";
 import {
   estadoEscrito,
+  type EstadoEscrito,
   importeDeLaFila,
   nombreAccesibleDeLaFila,
   textoDelEstado,
@@ -10,6 +12,9 @@ import {
 } from "./modelo-de-tickets-del-dia";
 import { jornadaParaMostrar, type TextosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
 import estilos from "./TicketsDelDia.module.css";
+
+/** Los estados cuyo rótulo no entra en su columna con letra grande. */
+const ROTULOS_LARGOS: ReadonlySet<EstadoEscrito> = new Set(["SALDADO", "A_LA_HABITACION"]);
 
 export type PropsDeListaDeTickets = Readonly<{
   lista: TicketsDelDiaParaLaPantalla;
@@ -34,14 +39,16 @@ export function ListaDeTickets({ lista, textos }: PropsDeListaDeTickets) {
             return (
               <li key={t.ticketId}>
                 <a
-                  className={estilos["fila"]}
+                  className={
+                    ROTULOS_LARGOS.has(estadoEscrito(t))
+                      ? `${estilos["fila"] ?? ""} ${estilos["rotuloLargo"] ?? ""}`
+                      : estilos["fila"]
+                  }
                   href={rutaDeLaFichaDelTicket(t.ticketId)}
                   aria-label={nombreAccesibleDeLaFila(t, textos)}
                 >
                   <span className={estilos["numero"]}>{rotuloDelTicket(t.numero)}</span>{" "}
-                  <span className={estilos["estado"]}>
-                    {textoDelEstado(estadoEscrito(t), textos)}
-                  </span>{" "}
+                  <span className={estilos["estado"]}>{textoDelEstado(t, textos)}</span>{" "}
                   <span className={estilos["hora"]}>{horaParaMostrar(t.emitidoEn)}</span>{" "}
                   <span className={estilos["importe"]}>
                     {importe.tachado ? <s>{importe.monto}</s> : importe.monto}
@@ -51,6 +58,12 @@ export function ListaDeTickets({ lista, textos }: PropsDeListaDeTickets) {
             );
           })}
         </ul>
+      )}
+      {lista.cargadoAHabitaciones == null ? null : (
+        // Aparte: no es plata en la caja ni algo que el bar tenga por cobrar.
+        <p className={estilos["jornada"]}>
+          {textos.cargadoAHabitaciones} {formatearImporte(lista.cargadoAHabitaciones.monto)}
+        </p>
       )}
     </div>
   );

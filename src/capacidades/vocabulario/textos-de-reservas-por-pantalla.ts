@@ -1,3 +1,4 @@
+import { TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA } from "./textos-de-consumos";
 import { TEXTOS_DE_TIPOS_DE_EMPRESA } from "./textos-de-tipos-de-empresa";
 import { TEXTOS_DE_CARGAR_RESERVA } from "./textos-de-cargar-reserva";
 import { TEXTOS_DE_LA_RESERVA } from "./textos-de-la-reserva";
@@ -9,6 +10,7 @@ import { TEXTOS_DEL_CALENDARIO } from "./textos-del-calendario";
  * Una pantalla nueva con su archivo de textos se suma acá, no en el catálogo.
  */
 export const TEXTOS_DE_RESERVAS_POR_PANTALLA = {
+  ...TEXTOS_DE_CONSUMOS_DE_LA_ESTADIA,
   ...TEXTOS_DE_TIPOS_DE_EMPRESA,
   ...TEXTOS_DEL_CALENDARIO,
   ...TEXTOS_DE_CARGAR_RESERVA,

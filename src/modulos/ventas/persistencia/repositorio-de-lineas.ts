@@ -7,6 +7,7 @@ import {
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { insertarIdempotente } from "../../catalogo/publico";
 import { cuentaId, esUuid, lineaId, type CuentaId, type LineaId } from "../dominio/identificadores";
+import { ascendenciaDe } from "./ascendencia-de-copias";
 import type { VentasDb } from "./esquema";
 import { partesCompartidasDe, type PlatoCompartido } from "./lectura-de-compartidas";
 import type {
@@ -50,6 +51,8 @@ export interface RepositorioDeLineas {
   insertarCopia(empresa: EmpresaId, copia: CopiaDeLinea): Promise<boolean>;
   /** De qué línea es copia esta (si lo es). */
   copiaDe(empresa: EmpresaId, lineaNuevaId: LineaId): Promise<CopiaDeLinea | null>;
+  /** La línea y todas las que la originaron, de la más cercana a la más lejana (ver `ascendencia-de-copias`). */
+  ascendenciaDe(empresa: EmpresaId, id: LineaId): Promise<readonly LineaId[]>;
   /** Para las líneas que son parte de un plato compartido, ese plato con todas sus partes (ver `lectura-de-compartidas`). */
   partesCompartidas(
     empresa: EmpresaId,
@@ -292,6 +295,8 @@ export function crearRepositorioDeLineas(db: Kysely<VentasDb>): RepositorioDeLin
             modo: fila.modo,
           };
     },
+
+    ascendenciaDe: (empresa, id) => ascendenciaDe(db, empresa, id),
 
     partesCompartidas: (empresa, ids) => partesCompartidasDe(db, empresa, ids),
 

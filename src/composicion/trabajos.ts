@@ -16,8 +16,13 @@ import {
 } from "../modulos/fiscal/publico";
 import {
   TRABAJO_ENVIAR_PEDIDO_DE_PAGO,
+  TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
   crearManejadorDeEnviarPedidoDePago,
 } from "../modulos/compras/publico";
+import {
+  armarManejadorDeGuardarAdjuntos,
+  encolarAdjuntosPendientes,
+} from "./adjuntos-de-respuestas";
 import { empresaId, type EmpresaId } from "../primitivas/identificadores/marca";
 import { ok } from "../primitivas/resultado/resultado";
 import {
@@ -177,6 +182,12 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
       } catch (error) {
         fallas.push(`facturas_a_cuenta:${tipoDeFalla(error)}`);
       }
+      // 0280: el repaso de las respuestas cuyos adjuntos todavía no se guardaron; igual que los de arriba, si falla avisa al final.
+      try {
+        await encolarAdjuntosPendientes(conexiones, ahora, EMPRESAS_POR_PASADA_DE_RECONCILIACION);
+      } catch (error) {
+        fallas.push(`adjuntos_de_respuestas:${tipoDeFalla(error)}`);
+      }
       // Los trabajos de cuenta corriente que ya no se pueden hacer se cuentan aparte (no frenan al cron).
       const fallidosDeCuenta = await contarFallidosDeCuenta(conexiones, leidas.valor, ahora);
       if (fallas.length > 0) {
@@ -227,6 +238,10 @@ export function armarTrabajos(conexiones: Conexiones, opciones: OpcionesDeTrabaj
                 almacen: { leer: (pedido) => conexiones.almacenDeArchivos().leer(pedido) },
               }),
             ),
+          ],
+          [
+            TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
+            diferido(() => armarManejadorDeGuardarAdjuntos(conexiones)),
           ],
           [
             TRABAJO_VALIDAR_COMPROBANTE,

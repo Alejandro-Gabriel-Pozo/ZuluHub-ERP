@@ -1,3 +1,4 @@
+import type { SaldadoParaMostrar } from "../modulos/ventas/publico";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
@@ -83,6 +84,8 @@ export type DetalleDelServicioParaLaPantalla = Readonly<{
     totalVigente: Importe;
     totalCobrado: Importe;
     emitidoEn: string;
+    saldado?: SaldadoParaMostrar;
+    cargadoAHabitacion?: Readonly<{ habitacion: string | null }>;
   }>[];
   siguiente: CursorDelDetalle | null;
 }>;
@@ -288,6 +291,10 @@ export function detalleDelServicioParaLaPantalla(
         totalVigente: importe(t.totalVigente),
         totalCobrado: importe(t.totalCobrado),
         emitidoEn: t.emitidoEn,
+        ...(t.saldado === undefined ? {} : { saldado: t.saldado }),
+        ...(t.cargadoAHabitacion === undefined
+          ? {}
+          : { cargadoAHabitacion: { habitacion: t.cargadoAHabitacion.habitacion } }),
       })),
       siguiente:
         detalle.siguiente === null

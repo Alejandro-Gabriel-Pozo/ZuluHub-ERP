@@ -2,6 +2,11 @@ import { cantidadParaMostrar } from "../../../../../src/primitivas/cantidad/cant
 import { horaParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
+import {
+  saldadoSoloConPlata,
+  textoDelSaldado,
+  type SaldadoParaLaPantalla,
+} from "./texto-del-saldado";
 import type { TextosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
 
 /**
@@ -20,10 +25,14 @@ export type TicketDelDiaParaLaPantalla = Readonly<{
   totalVigente: Importe;
   emitidoEn: string;
   facturado: boolean;
+  /** Cargado a una habitación y sin cobrar (lo decide el servidor). */
+  cargadoAHabitacion?: Readonly<{ habitacion: string | null }> | undefined;
+  saldado?: SaldadoParaLaPantalla;
 }>;
 
 export type TicketsDelDiaParaLaPantalla = Readonly<{
   fechaNegocio: string;
+  cargadoAHabitaciones?: Importe | null | undefined;
   tickets: readonly TicketDelDiaParaLaPantalla[];
 }>;
 
@@ -58,23 +67,46 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  saldado?: SaldadoParaLaPantalla;
+  cargadoAHabitacion?: Readonly<{ habitacion: string | null }> | undefined;
+  /** La cuenta del ticket es una parte de una mesa dividida (DEC-VEN-156). */
+  deMesaDividida: boolean;
 }>;
 
 export type EstadoEscrito =
-  "COBRADO" | "COBRADO_Y_FACTURADO" | "ANULADO" | "CORTESIA" | "POR_COBRAR";
+  | "COBRADO"
+  | "COBRADO_Y_FACTURADO"
+  | "ANULADO"
+  | "CORTESIA"
+  | "POR_COBRAR"
+  | "SALDADO"
+  | "A_LA_HABITACION";
+
+/** Lo que hace falta de un ticket para escribir su estado. */
+type TicketConEstado = Readonly<{
+  estado: string;
+  facturado: boolean;
+  saldado?: SaldadoParaLaPantalla | undefined;
+  cargadoAHabitacion?: Readonly<{ habitacion: string | null }> | undefined;
+}>;
 
 /**
  * Cómo se escribe el estado de un ticket. Lista de permitidos: cualquier otro valor LANZA (un estado nuevo no se dibuja como «Cobrado»; el servidor y la pantalla se enteran juntos).
- * `EMITIDO` es «Por cobrar» (solo salón); `COBRADO` es «Cobrado» y, con comprobante vigente, «Cobrado y facturado».
+ * `EMITIDO` es «Por cobrar» (solo salón) o, si se cargó a una habitación, «Cargado a la habitación»; `COBRADO` es «Cobrado» y, con comprobante vigente, «Cobrado y facturado». Un `EMITIDO` saldado desde
+ * la cuenta solo con plata se escribe como el cobrado; con nota de crédito o compensación es «SALDADO» y el rótulo lo arma `textoDelSaldado`. La base no deja que un ticket esté cargado a una habitación
+ * y a la cuenta de un cliente a la vez; si llegaran los dos, manda la habitación (no muestra como cobrado algo que se cobra en la estadía).
  */
-export function estadoEscrito(t: Readonly<{ estado: string; facturado: boolean }>): EstadoEscrito {
+export function estadoEscrito(t: TicketConEstado): EstadoEscrito {
   switch (t.estado) {
     case "ANULADO":
       return "ANULADO";
     case "CORTESIA":
       return "CORTESIA";
     case "EMITIDO":
-      return "POR_COBRAR";
+      if (t.cargadoAHabitacion !== undefined) return "A_LA_HABITACION";
+      if (t.saldado === undefined) return "POR_COBRAR";
+      if (!saldadoSoloConPlata(t.saldado)) return "SALDADO";
+      return t.facturado ? "COBRADO_Y_FACTURADO" : "COBRADO";
     case "COBRADO":
       return t.facturado ? "COBRADO_Y_FACTURADO" : "COBRADO";
     default:
@@ -82,8 +114,21 @@ export function estadoEscrito(t: Readonly<{ estado: string; facturado: boolean }
   }
 }
 
-export function textoDelEstado(estado: EstadoEscrito, textos: TextosDeTicketsDelDia): string {
-  switch (estado) {
+/** «Cargado a la habitación 102»; sin el número, sin él. */
+export const rotuloDeCargadoALaHabitacion = (
+  plantilla: string,
+  habitacion: string | null | undefined,
+): string => plantilla.replace("{habitacion}", habitacion ?? "").trim();
+
+export function textoDelEstado(t: TicketConEstado, textos: TextosDeTicketsDelDia): string {
+  switch (estadoEscrito(t)) {
+    case "A_LA_HABITACION":
+      return rotuloDeCargadoALaHabitacion(
+        textos.cargadoALaHabitacion,
+        t.cargadoAHabitacion?.habitacion,
+      );
+    case "SALDADO":
+      return textoDelSaldado(t.saldado as SaldadoParaLaPantalla);
     case "ANULADO":
       return textos.anulado;
     case "CORTESIA":
@@ -110,7 +155,7 @@ export function nombreAccesibleDeLaFila(
   t: TicketDelDiaParaLaPantalla,
   textos: TextosDeTicketsDelDia,
 ): string {
-  const estado = textoDelEstado(estadoEscrito(t), textos);
+  const estado = textoDelEstado(t, textos);
   return [
     rotuloDelTicket(t.numero),
     estado,

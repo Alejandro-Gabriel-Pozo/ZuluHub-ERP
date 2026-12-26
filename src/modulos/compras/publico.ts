@@ -18,6 +18,12 @@ export {
   autenticidadDeLaRespuesta,
   type AutenticidadDeRespuesta,
 } from "./dominio/autenticidad-de-respuesta";
+export { crearIngestaDeCorreoSinPedido } from "./casos-de-uso/ingerir-correo-sin-pedido";
+export {
+  claveDelGuardadoDeAdjuntos,
+  crearManejadorDeGuardarAdjuntos,
+  TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
+} from "./casos-de-uso/guardar-adjuntos-de-respuesta";
 export { TRABAJO_ENVIAR_PEDIDO_DE_PAGO } from "./casos-de-uso/enviar-pedido-de-pago";
 export {
   CLASE_DE_LA_NOTA_DE_CREDITO,

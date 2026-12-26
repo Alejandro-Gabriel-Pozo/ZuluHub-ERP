@@ -217,7 +217,7 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
 
     await campoDe(vieja).fill("Sofía de caja");
     await guardar(vieja);
-    await vieja.getByText("Otra persona cambió el nombre. Revisalo y volvé a guardar.").waitFor();
+    await vieja.getByText("Otra persona cambió los datos de este usuario. Revisalo y volvé a guardar.").waitFor();
     expect(await campoDe(vieja).inputValue()).toBe("Sofía de caja");
     expect(await guardado()).toBe("Sofi P.");
     await guardar(vieja);

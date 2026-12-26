@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-111",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Los consumos van a la cuenta del huésped, no a la de la agencia o empresa. Sin ficha del huésped o si el alojamiento lo paga una agencia o empresa, se cobran en el momento.",
+  "que_cambia": "La habitación muestra «Esta habitación no permite cargar consumos. Cobralo en el momento.». Requisitos antes de encender: ficha al registrar la entrada, segundo folio, ajuste, cobro y cuenta. SUPUESTO: una persona que paga por otra se toma como huésped.",
+  "donde": "Dueño 25/12/2026, consumos a la habitación (vía Padre)."
+}

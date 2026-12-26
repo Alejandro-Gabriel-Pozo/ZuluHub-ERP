@@ -2,6 +2,7 @@
 
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { useHayCargaALaHabitacion } from "../cobrar/useVentaSinCobro.cliente";
 import type { CobroPreparado } from "../cobrar/modelo-de-cobro";
 import type { TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import estilos from "./VentaRapida.module.css";
@@ -13,10 +14,14 @@ import estilos from "./VentaRapida.module.css";
 export function FranjaDeCaja({
   preparado,
   cobro,
+  ventaRapida = false,
 }: Readonly<{
   preparado: CobroPreparado;
   cobro: Readonly<{ textos: TextosDeCobrar; rutaParaAbrirLaCaja: string | null }>;
+  /** El mostrador: sin caja no hay forma de cargar a una habitación desde acá (la mesa sí puede; es a propósito, DEC-RES-113) y se dice por dónde. */
+  ventaRapida?: boolean | undefined;
 }>) {
+  const hayHabitaciones = useHayCargaALaHabitacion();
   if (preparado.estado === "LISTO") return null;
   return (
     <div className={estilos["franjaDeCaja"]}>
@@ -33,7 +38,9 @@ export function FranjaDeCaja({
                 ),
               })}
         >
-          {cobro.textos.abrirLaCaja}
+          {ventaRapida && hayHabitaciones
+            ? cobro.textos.abrirLaCajaConHabitaciones
+            : cobro.textos.abrirLaCaja}
         </Aviso>
       ) : preparado.estado === "SIN_CAJA_CREADA" ? (
         <Aviso tono="aviso">{cobro.textos.sinCaja}</Aviso>
