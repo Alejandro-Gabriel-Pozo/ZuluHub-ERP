@@ -334,7 +334,7 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
   ],
   [
     "errores-de-la-base-fuera-del-registro",
-    (t) => t.replace('callar_errores "restauracion"\n', "true\n"),
+    (t) => t.replace('callar_errores "restauracion roles"\n', "true\n"),
   ],
   [
     "la-frase-nunca-al-registro",
