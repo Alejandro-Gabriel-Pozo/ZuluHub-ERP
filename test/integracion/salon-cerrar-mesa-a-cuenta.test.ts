@@ -1,3 +1,11 @@
+import {
+  cobrarAlClienteEnTx,
+  type TxDeCobranzaACuenta,
+} from "../../src/modulos/cuenta_corriente/publico";
+import type { TxDeApp } from "../../src/composicion/conexiones";
+import type { Transacciones } from "../../src/puertos/transacciones";
+import { crearCajaParaCuentaCorriente } from "../../src/composicion/caja-para-cuenta-corriente";
+import { REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE } from "./ventas-apoyo";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { HUELLA, claveNueva } from "./caja-apoyo";
@@ -482,6 +490,101 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
         }),
       ).cambioDesdeQueSeImprimio,
     ).toBe(false);
+  });
+
+  /** Mesa de $ 1000 dividida en dos con la primera parte cargada a cuenta; `foto` imprime «Toda la mesa» y devuelve lo que guardó. */
+  const conUnaParteFiada = async () => {
+    const p = await mesaConPlato();
+    const dividida = valorDe(
+      await m.salon.dividirCuenta(e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: p.cuenta,
+        partes: 2,
+        asignaciones: [{ lineaId: p.lineaId, forma: "COMPARTIDO", partes: [1, 2] }],
+        sucursalDeTrabajo: e.sucursal,
+      }),
+    );
+    const [h1] = dividida.cuentas.map((x) => x.cuentaId) as [string, string];
+    const clienteId = await cliente();
+    const ejemplarId = nuevoId();
+    const venta = valorDe(
+      await cerrar(h1, clienteId, {
+        ejemplarId,
+        totalEsperado: { moneda: "ARS", monto: "500.00" },
+      }),
+    );
+    const foto = async () => {
+      const r = valorDe(
+        await m.salon.imprimirCuenta(e.gerente, {
+          cuentaId: p.cuenta,
+          claveIdempotencia: claveNueva(),
+          sucursalDeTrabajo: e.sucursal,
+        }),
+      );
+      const [fila] = await m.filas<{ foto: Record<string, unknown> }>(
+        "select foto from precuenta where id = $1",
+        [r.precuentaId],
+      );
+      return fila?.foto;
+    };
+    return { h1, clienteId, ejemplarId, ticketId: venta.ticketId, foto };
+  };
+
+  it("PRECUENTA: si el cliente después paga su DEUDA desde la cuenta corriente, el ticket sigue cargado y el papel sigue diciendo «Cuenta corriente»", async () => {
+    const f = await conUnaParteFiada();
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const transacciones = m.entorno as unknown as Transacciones<TxDeApp & TxDeCobranzaACuenta>;
+    const cobrado = await transacciones.ejecutar({ contexto: e.gerente }, (tx) =>
+      cobrarAlClienteEnTx(
+        {
+          reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+          caja: crearCajaParaCuentaCorriente<typeof tx>(),
+        },
+        tx,
+        e.gerente,
+        e.gerente.personaId as NonNullable<typeof e.gerente.personaId>,
+        "A_DEUDA",
+        {
+          claveDeIdempotencia: claveNueva(),
+          clienteId: f.clienteId,
+          cajaId: caja.cajaId,
+          cobros: [
+            {
+              medioDePagoId: caja.medios["EFECTIVO"] as string,
+              cuentaDeCobroId: null,
+              importe: { moneda: "ARS", monto: "500.00" },
+            },
+          ],
+        },
+      ),
+    );
+    expect(cobrado.ok, JSON.stringify(cobrado)).toBe(true);
+    expect(await tickets(f.h1)).toMatchObject([{ estado: "EMITIDO" }]);
+    expect(await f.foto()).toMatchObject({ pagado: "0.00", aCuenta: "500.00", falta: "500.00" });
+  });
+
+  it("PRECUENTA: si lo que se cobra es el TICKET cargado, pasa a COBRADO y el papel lo dice «Pagado»", async () => {
+    const f = await conUnaParteFiada();
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    valorDe(
+      await m.casos.cobrar(e.gerente, {
+        claveIdempotencia: claveNueva(),
+        ticketId: f.ticketId,
+        ejemplarId: f.ejemplarId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios["EFECTIVO"] as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto: "500.00" },
+          },
+        ],
+      }),
+    );
+    expect(await tickets(f.h1)).toMatchObject([{ estado: "COBRADO" }]);
+    const foto = await f.foto();
+    expect(foto).toMatchObject({ pagado: "500.00", falta: "500.00" });
+    expect(foto).not.toHaveProperty("aCuenta");
   });
 
   it("AISLAMIENTO: una cuenta de otra empresa, de otra sucursal o sin sucursal de trabajo es CUENTA_NO_ENCONTRADA y no escribe", async () => {
