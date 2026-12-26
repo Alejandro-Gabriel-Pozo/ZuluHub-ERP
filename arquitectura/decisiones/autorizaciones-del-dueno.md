@@ -1145,6 +1145,12 @@ RESPUESTAS (26/12, tanda de las 09:01)
 3. Nota de crédito T parcial: de acuerdo en dejarla afuera por ahora. La total a mano, sí. Si alguien tiene una parcial, el sistema dice que todavía no se puede cargar y a quién avisar. Anotalo como pendiente.
 ```
 
+- Cita 8 (26/12, 09:23; tipo de habitación en la factura; como la transmitió el orquestador):
+
+```text
+Sí al orden, sin migración: 1. El tipo vendido, desde la reserva. 2. Si falta, el de la habitación asignada ESA noche, no la última: el huésped pudo cambiar de habitación. 3. Si tampoco hay habitación, avisa. Se puede elegir de la lista o emitir sin el tipo. Condiciones: - En el caso 2, antes de emitir se ve: «Tipo tomado de la habitación asignada. Cambialo si se vendió otro.» No traba. - Es solo para armar la factura: no se escribe en la reserva como si fuera el tipo vendido. - Lo que se eligió queda guardado en la factura, con quién la emitió. Si después cambia la habitación o su tipo, la factura no cambia. - Prueba: se vendió una single y se asignó una doble. Con el tipo vendido cargado, tiene que decir single. - En las noches nuevas, guardar siempre el tipo vendido, también con precio a mano, para que el caso 2 sea cada vez más raro. Los otros textos (nombre largo, nota de crédito T parcial y «Avisale a un administrador») ya van contestados en mi tanda de las 09:22.
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - El mensaje contesta una hoja de preguntas del orquestador con la misma numeración: 1, textos de Fiscal (pendiente de la estadía, 1a, 1b y 1c, y lista «Pendientes de facturar»); 2, aviso de qué falta para facturar (sumar «el nombre» y «el CUIT»); 3, posible factura T (la propuesta de Fiscal cambió); 4, permiso de «Emitir B» (gerente y administrador); 5, consumidor final y exento; 6, aviso de #1439 visible para todo el que puede anular; 7, plato compartido y stock; 8, el administrador puede editar el nombre para mostrar del gerente (DEC-IDE-017); 9, 10 y 11, supuestos del orquestador (la vía nueva de facturar, solo gerente y administrador; los dos avisos; rótulo «Saldado con saldo a favor» y seña).
   - La cita 2 completa los puntos 1c y 3. El plan para separar la noche por alícuota y el ejemplo con la factura T están pedidos a Fiscal; la verificación de anular y volver a cargar un cargo, a Reservas. El listado de casos del punto 7 está pedido a Caja.
@@ -1154,6 +1160,7 @@ RESPUESTAS (26/12, tanda de las 09:01)
   - En la cita 6, el texto para cuando la tarifa no incluye desayuno («por el alojamiento») es SUPUESTO del orquestador, no cita del dueño.
   - La cita 7 contesta la hoja del orquestador sobre pasar las noches sin documento (cita 5, punto 2), el tipo de habitación y la nota de crédito T parcial.
   - Pendiente anotado por pedido del dueño: cargar una nota de crédito T parcial queda afuera por ahora.
+  - La tanda de las 09:22 que nombra la cita 8 todavía no le llegó al orquestador: los tres textos que menciona (nombre largo, nota de crédito T parcial y «Avisale a un administrador») no se asientan como aprobados.
   - Los dos textos que A-78 marca como SUPUESTO del orquestador quedan resueltos acá: «Tiene ventas sin facturar. Facturalas primero.» aprobado, y «Pedile a un gerente o administrador que la facture.» cambiado por el de la respuesta 10.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
