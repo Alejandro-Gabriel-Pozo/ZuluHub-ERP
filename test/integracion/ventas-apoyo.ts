@@ -2,7 +2,10 @@ import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico"
 import { crearRepositoriosDeReservas } from "../../src/modulos/reservas/publico";
 import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
 import { crearRepositorioDeProductos, type CatalogoDb } from "../../src/modulos/catalogo/publico";
-import { crearCuentaDeEstadiaDeVentas } from "../../src/composicion/cuenta-de-estadia-de-ventas";
+import {
+  crearCuentaDeEstadiaDeVentas,
+  crearHabitacionDelTicket,
+} from "../../src/composicion/cuenta-de-estadia-de-ventas";
 import { randomUUID } from "node:crypto";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
@@ -296,6 +299,7 @@ export async function montarVentas(
     transacciones: entorno,
     reglas,
     ...(facturador === undefined ? {} : { facturador }),
+    ...(opciones.habitaciones === true ? { habitacionDelTicket: crearHabitacionDelTicket() } : {}),
   });
   const produccion =
     opciones.produccion === true

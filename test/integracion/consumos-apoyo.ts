@@ -71,20 +71,24 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
   const estadia = async (
     contexto: ContextoOperativo,
     sucursal: string,
-    opciones: Readonly<{ conFicha?: boolean; entrar?: boolean }> = {},
+    opciones: Readonly<{ conFicha?: boolean; entrar?: boolean; conReserva?: boolean }> = {},
   ): Promise<string> => {
     const habitacionId = await habitacion(contexto, sucursal);
-    const e = valorDe(
-      await casos.crearEstadia(contexto, {
-        id: randomUUID(),
-        habitacionId,
-        entrada: FECHA_DE_NEGOCIO,
-        salida: salida.valor,
-        titular: "Ana Pérez",
-        adultos: 2,
-        menores: 0,
-      }),
-    ).estadia;
+    const datos = {
+      id: randomUUID(),
+      habitacionId,
+      entrada: FECHA_DE_NEGOCIO,
+      salida: salida.valor,
+      titular: "Ana Pérez",
+      adultos: 2,
+      menores: 0,
+    };
+    if (opciones.conReserva === true) {
+      valorDe(await casos.crearReserva(contexto, { id: randomUUID(), habitaciones: [datos] }));
+    } else {
+      valorDe(await casos.crearEstadia(contexto, datos));
+    }
+    const e = { id: datos.id };
     if (opciones.conFicha !== false) {
       valorDe(
         await casos.vincularEstadiaConCliente(contexto, {

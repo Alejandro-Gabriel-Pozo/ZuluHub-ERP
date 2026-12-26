@@ -221,6 +221,17 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     expect(await h.cuentaDe(estadia)).toMatchObject({ cargos: 1 });
   });
 
+  it("el papel del ticket cargado lleva la habitación, el titular y la firma", async () => {
+    const estadia = await estadiaEnCasa();
+    const venta = valorDe(await vender(pedido(estadia)));
+    const papel = valorDe(
+      await m.consultas.documentoDelTicket(e.gerente, { ticketId: venta.ticketId }),
+    );
+    const textos = papel.lineas.map((l) => l.texto);
+    expect(textos.some((t) => t.startsWith("Habitación ") && t.includes("Ana Pérez"))).toBe(true);
+    expect(textos).toContain("Firma");
+  });
+
   it("la lista para elegir: las de la casa de esa sucursal, con las que no permiten a la vista", async () => {
     const puede = await estadiaEnCasa();
     const sinFicha = await estadiaEnCasa({ conFicha: false });
@@ -243,6 +254,104 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     expect(
       error(await h.consultas.habitacionesParaCargar(e.operador, { sucursalId: e.otraSucursal })),
     ).toBe("SUCURSAL_FUERA_DE_ALCANCE");
+  });
+
+  it("lo que la reserva dice que falta, la lista del cobro y la venta salen de la misma regla", async () => {
+    const atajo = await estadiaEnCasa({ conFicha: false, conReserva: true });
+    const parteId = randomUUID();
+    await m.dueno.query(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
+       values ($1, $2, gen_random_uuid(), 'HUMANA', 'Alta rápida', true, $3)`,
+      [parteId, e.empresa, e.gerente.personaId],
+    );
+    await m.dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+      [e.empresa, parteId],
+    );
+    valorDe(await h.casos.vincularEstadiaConCliente(e.gerente, { estadiaId: atajo, parteId }));
+    // Un alta rápida a la que después se le carga el documento pasa a valer (DEC-RES-114).
+    const conDocumentoCargadoDespues = await estadiaEnCasa({ conFicha: false, conReserva: true });
+    const otraParte = randomUUID();
+    await m.dueno.query(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por, documento_tipo, documento_numero)
+       values ($1, $2, gen_random_uuid(), 'HUMANA', 'Alta rápida completada', true, $3, 'DNI', $4)`,
+      [otraParte, e.empresa, e.gerente.personaId, dniUnico()],
+    );
+    await m.dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+      [e.empresa, otraParte],
+    );
+    valorDe(
+      await h.casos.vincularEstadiaConCliente(e.gerente, {
+        estadiaId: conDocumentoCargadoDespues,
+        parteId: otraParte,
+      }),
+    );
+    const apagada = await estadiaEnCasa({ conReserva: true });
+    valorDe(await h.casos.noPermitirConsumos(e.gerente, { estadiaId: apagada }));
+    for (const [estadia, motivo] of [
+      [await estadiaEnCasa({ conReserva: true }), null],
+      [await estadiaEnCasa({ conFicha: false, conReserva: true }), "SIN_CLIENTE"],
+      [atajo, "SIN_DOCUMENTO"],
+      [conDocumentoCargadoDespues, null],
+      [apagada, "APAGADO"],
+    ] as const) {
+      const [fila] = await m.filas<{ reserva_id: string }>(
+        "select reserva_id from estadia where id = $1",
+        [estadia],
+      );
+      const ficha = valorDe(
+        await h.consultas.verReserva(e.gerente, { reservaId: fila?.reserva_id ?? "" }),
+      );
+      expect(ficha.habitaciones.find((x) => x.id === estadia)?.motivoSinConsumos).toBe(motivo);
+      const lista = valorDe(
+        await h.consultas.habitacionesParaCargar(e.gerente, { sucursalId: e.sucursal }),
+      );
+      expect(lista.find((x) => x.estadiaId === estadia)?.puedeCargar).toBe(motivo === null);
+      expect(error(await vender(pedido(estadia)))).toBe(
+        motivo === null ? null : "ESTADIA_SIN_CONSUMOS",
+      );
+    }
+  });
+
+  it("«Tickets del día»: cargado se ve aparte con su habitación, deja de decirlo al anular y no cambia ningún importe", async () => {
+    // Una sucursal sin otros consumos de la jornada: el total aparte es solo de acá.
+    const nuevo = await m.escenario();
+    const estadia = await h.estadia(nuevo.gerente, nuevo.sucursal);
+    const venta = valorDe(await vender(pedido(estadia, nuevo), nuevo.gerente));
+    const leer = async () =>
+      valorDe(await m.consultas.ticketsDelDia(nuevo.gerente, { sucursalId: nuevo.sucursal }));
+    const importes = () =>
+      m.filas("select estado, total::text from ticket where id = $1", [venta.ticketId]);
+    const [habitacion] = valorDe(
+      await h.consultas.habitacionesParaCargar(nuevo.gerente, { sucursalId: nuevo.sucursal }),
+    );
+    const antes = await leer();
+    expect(antes.cargadoAHabitaciones).toEqual(monto("1000.00"));
+    expect(antes.tickets.find((t) => t.ticketId === venta.ticketId)).toMatchObject({
+      estado: "EMITIDO",
+      cargadoAHabitacion: { habitacion: habitacion?.habitacion },
+    });
+    expect(
+      valorDe(await m.consultas.fichaDelTicketDelDia(nuevo.gerente, { ticketId: venta.ticketId })),
+    ).toMatchObject({ cargadoAHabitacion: { habitacion: habitacion?.habitacion } });
+    expect(await importes()).toEqual([{ estado: "EMITIDO", total: "1000.00" }]);
+
+    valorDe(
+      await m.casos.anularTicket(nuevo.gerente, {
+        ticketId: venta.ticketId,
+        ejemplarBaseId: venta.ejemplarId,
+        ejemplarNuevoId: nuevoId(),
+        motivo: "Cargado a otra mesa",
+        claveIdempotencia: nuevaClave(),
+        sucursalDeTrabajo: nuevo.sucursal,
+      }),
+    );
+    const despues = await leer();
+    expect(despues.cargadoAHabitaciones).toBeNull();
+    expect(despues.tickets.find((t) => t.ticketId === venta.ticketId)).not.toHaveProperty(
+      "cargadoAHabitacion",
+    );
   });
 
   /** Una estadía en la casa cuyo cliente se puede editar en la base (para ponerle o sacarle el documento). */

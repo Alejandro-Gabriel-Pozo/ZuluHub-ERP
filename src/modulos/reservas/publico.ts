@@ -18,6 +18,7 @@ export type { ErrorDeReservas } from "./casos-de-uso/errores";
 export {
   anularConsumoEnTx,
   cargarConsumoEnTx,
+  habitacionDeLaEstadiaEnTx,
   prepararConsumoEnTx,
   type ErrorDelConsumo,
   type TxDeConsumo,
@@ -34,6 +35,7 @@ export type {
   EntradaDeHabitacionesParaCargar,
   HabitacionParaCargar,
 } from "./consultas/para-cargar";
+export type { MotivoSinConsumos } from "./casos-de-uso/consumos-en-tx";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
 export type {
   EntradaDeLaFichaDeEstadia,

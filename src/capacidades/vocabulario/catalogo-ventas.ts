@@ -1,3 +1,4 @@
+import { TEXTOS_DE_CONSUMOS } from "./textos-de-consumos";
 import type { UsosDeTexto } from "./uso-y-fuente-de-texto";
 import { TEXTOS_DE_ANULAR_UN_TICKET_COBRADO } from "./textos-de-anular-un-ticket-cobrado";
 import { TEXTOS_DEL_SERVICIO } from "./textos-del-servicio-de-la-sucursal";
@@ -263,5 +264,6 @@ export const TEXTOS_DE_VENTAS = {
     fuente: { decision: "DEC-VEN-003" },
   },
   ...TEXTOS_DEL_SERVICIO,
+  ...TEXTOS_DE_CONSUMOS,
   ...TEXTOS_DEL_INFORME_DE_ANULACIONES,
 } as const;

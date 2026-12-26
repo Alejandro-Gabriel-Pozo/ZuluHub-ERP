@@ -4,7 +4,10 @@ import {
   crearConsultasDeVentas,
 } from "../modulos/ventas/publico";
 import { crearCuentaCorrienteDeVentas } from "./cuenta-corriente-de-ventas";
-import { crearCuentaDeEstadiaDeVentas } from "./cuenta-de-estadia-de-ventas";
+import {
+  crearCuentaDeEstadiaDeVentas,
+  crearHabitacionDelTicket,
+} from "./cuenta-de-estadia-de-ventas";
 import { crearFacturadorDeTickets } from "./facturacion-de-tickets";
 import { perezoso } from "./perezoso";
 import { crearStockDeVentas } from "./stock-de-ventas";
@@ -35,6 +38,7 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         facturador: crearFacturadorDeTickets(reglas),
+        habitacionDelTicket: crearHabitacionDelTicket(),
       }),
     ),
     /** Las lecturas del servicio de la sucursal (SAL-SRV): el abierto, la lista y el detalle. */

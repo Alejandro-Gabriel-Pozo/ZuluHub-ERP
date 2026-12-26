@@ -67,6 +67,33 @@ describe("ListaDeTickets", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("lo cargado a habitaciones dice su habitación, va con su total aparte y no figura como «Por cobrar»", async () => {
+    await render(
+      <ListaDeTickets
+        lista={{
+          fechaNegocio: "2026-11-17",
+          cargadoAHabitaciones: monto("20500.00"),
+          tickets: [
+            fila(2, { estado: "EMITIDO", cargadoAHabitacion: { habitacion: "102" } }),
+            fila(1, { estado: "EMITIDO" }),
+          ],
+        }}
+        textos={textosDeTicketsDelDia()}
+      />,
+    );
+    expect(
+      page
+        .getByRole("link")
+        .elements()
+        .map((e) => e.getAttribute("aria-label")),
+    ).toEqual([
+      "Ticket N.º 2, Cargado a la habitación 102, 21:14, $ 20.500,00",
+      "Ticket N.º 1, Por cobrar, 21:14, $ 20.500,00",
+    ]);
+    await expect.element(page.getByText("Cargado a habitaciones $ 20.500,00")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("vacía: el texto y nada más; con 48 tickets salen 48 filas", async () => {
     const { unmount } = await render(
       <ListaDeTickets

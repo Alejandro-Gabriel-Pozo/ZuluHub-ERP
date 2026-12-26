@@ -146,6 +146,7 @@ export type {
 export type {
   CuentaDeEstadiaDeVentas,
   ErrorDelCargoALaHabitacion,
+  HabitacionDelTicket,
 } from "./casos-de-uso/puertos-de-habitacion";
 export type {
   EntradaDeVenderYCobrar,
@@ -201,3 +202,4 @@ export type {
   ErrorDelCargoACuenta,
 } from "./casos-de-uso/puertos-de-cuenta-corriente";
 export { MOTIVO_DEL_SISTEMA, motivoEscritoDeAnulacion } from "./dominio/motivo";
+export { sumaCargadaAHabitaciones } from "./consultas/cargado-a-habitaciones";

@@ -1,6 +1,7 @@
 import {
   anularConsumoEnTx,
   cargarConsumoEnTx,
+  habitacionDeLaEstadiaEnTx,
   prepararConsumoEnTx,
   type ErrorDelConsumo,
   type TxDeConsumo,
@@ -8,6 +9,7 @@ import {
 import type {
   CuentaDeEstadiaDeVentas,
   ErrorDelCargoALaHabitacion,
+  HabitacionDelTicket,
 } from "../modulos/ventas/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../puertos/transacciones";
@@ -42,5 +44,17 @@ export function crearCuentaDeEstadiaDeVentas(): CuentaDeEstadiaDeVentas<object> 
       traducido(await cargarConsumoEnTx(comoTxDeConsumo(tx), contexto, persona, entrada)),
     anularEnTx: async (tx, contexto, persona, entrada) =>
       traducido(await anularConsumoEnTx(comoTxDeConsumo(tx), contexto, persona, entrada)),
+  };
+}
+
+/** La habitación de un ticket cargado, para su papel. */
+export function crearHabitacionDelTicket(): HabitacionDelTicket<object> {
+  return {
+    datosEnTx: (tx, contexto, estadiaId) => {
+      if (!Object.hasOwn(tx, "estadias")) {
+        throw new Error("la transacción de ventas no trae la pieza de la estadía «estadias»");
+      }
+      return habitacionDeLaEstadiaEnTx(tx as TxDeConsumo, contexto, estadiaId);
+    },
   };
 }

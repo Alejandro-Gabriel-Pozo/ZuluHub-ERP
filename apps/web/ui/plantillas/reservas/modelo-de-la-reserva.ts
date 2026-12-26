@@ -14,6 +14,7 @@ import {
 } from "./modelo-de-cargar-reserva";
 import { precioDe, type OfertasDelPrecio, type PrecioLeido } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { consumosDe } from "./consumos-de-la-habitacion";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
@@ -70,6 +71,10 @@ export type DatosDeLaReserva = Readonly<{
     menores: number;
     motivoDeCancelacion: string | null;
     conCliente: boolean;
+    /** «Permite cargar consumos a la habitación»; ausente se lee como «no» (no se ofrece prender nada sin dato). */
+    permiteConsumos?: boolean | undefined;
+    /** Por qué hoy no se le puede cargar, con la regla del servidor; ausente o `null`: no se avisa nada. */
+    motivoSinConsumos?: string | null | undefined;
     version: number;
     habitacionId: string;
     titular: string;
@@ -263,6 +268,7 @@ function tarjetaDe(
       cliente === undefined
         ? null
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
+    consumos: ABIERTA.has(e.estado) ? consumosDe(e, ofertas, d) : null,
     version: e.version,
     precio: precioDe(
       e.precio,

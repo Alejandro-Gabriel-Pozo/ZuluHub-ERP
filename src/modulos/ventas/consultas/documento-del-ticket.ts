@@ -1,3 +1,4 @@
+import type { HabitacionDelTicket } from "../casos-de-uso/puertos-de-habitacion";
 import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
@@ -42,6 +43,9 @@ export async function documentoDelTicket(
   contexto: ContextoOperativo,
   alcance: "TODAS" | readonly SucursalId[],
   entrada: EntradaDeDocumentoDelTicket,
+  dependencias: Readonly<{
+    habitacionDelTicket?: HabitacionDelTicket<TxDeConsultasDeVentas> | undefined;
+  }> = {},
 ): Promise<Resultado<ModeloDePapel, ErrorDeDocumentoDelTicket>> {
   if (!esUuid(entrada.ticketId)) return err("IDENTIFICADOR_INVALIDO");
   const ancho =
@@ -56,6 +60,12 @@ export async function documentoDelTicket(
   if (!esImprimible(ficha.ticket.estado)) {
     return err("TICKET_NO_IMPRIMIBLE");
   }
-  const papel = papelDelTicket(ficha, ancho);
+  const { cargadoAEstadiaId } = ficha.ticket;
+  const { habitacionDelTicket } = dependencias;
+  const habitacion =
+    cargadoAEstadiaId === null || habitacionDelTicket === undefined
+      ? null
+      : await habitacionDelTicket.datosEnTx(tx, contexto, cargadoAEstadiaId);
+  const papel = papelDelTicket(ficha, ancho, habitacion ?? undefined);
   return papel.ok ? ok(papel.valor) : papel;
 }

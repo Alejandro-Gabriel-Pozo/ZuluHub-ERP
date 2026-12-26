@@ -41,7 +41,7 @@ import { type VentaACuentaDelCobro } from "./modelo-de-vender-a-cuenta";
 import { type TextosDeCobrar } from "./textos-de-cobrar";
 import type { TextosDeDividirEnElCobro } from "./textos-de-dividir-en-el-cobro";
 import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
-import { useVenderACuenta } from "./useVenderACuenta.cliente";
+import { useVentaSinCobro } from "./useVentaSinCobro.cliente";
 
 export type PropsDePantallaDeCobro = Readonly<{
   /** La cuenta que armó la venta rápida: lo elegido, no lo que cuesta. */
@@ -155,7 +155,7 @@ export function PantallaDeCobro({
   };
 
   const estado = estadoDelCobro(total, pagos, medios);
-  const aCuentaVendida = useVenderACuenta({
+  const aCuentaVendida = useVentaSinCobro({
     aCuenta,
     total,
     textosDelCobro: textos,
@@ -230,6 +230,7 @@ export function PantallaDeCobro({
         medios={preparado.estado === "LISTO" ? preparado.opciones.medios : []}
         cajaId={preparado.estado === "LISTO" ? preparado.cajaId : null}
         aCuenta={aCuentaVendida.venta !== null}
+        cargadoA={aCuentaVendida.cargadoA}
         vuelto={estado.vuelto?.vuelto ?? "0.00"}
         textos={textos}
         anular={anular}

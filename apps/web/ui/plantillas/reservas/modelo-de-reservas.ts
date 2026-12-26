@@ -64,6 +64,8 @@ export type HabitacionDeLaLista = Readonly<{
 
 /** Qué acciones se le ofrecen a la persona (las calcula el servidor con el permiso de cada una). */
 export type OfertasDeLaPantalla = Readonly<{
+  /** Volver a «sí» en «Permite cargar consumos a la habitación». */
+  habilitarConsumos: boolean;
   editarTiposDeEmpresa: boolean;
   crearTipo: boolean;
   editarTipo: boolean;
@@ -91,6 +93,8 @@ export type OfertasDeLaPantalla = Readonly<{
   /** «Reserva»: editar la estadía (vincularla con un cliente) y, de Clientes, crear un cliente: las dos hacen falta para ofrecer «Crear cliente a partir de este huésped». */
   editarEstadia: boolean;
   crearCliente: boolean;
+  /** Completar los datos de un cliente (su documento). */
+  editarCliente: boolean;
   /** «Reserva»: «Reprogramar» una habitación (DEC-RES-049). «Editar», «Cambiar producto» y «Vincular cliente» cuelgan de `editarEstadia` (la misma acción que exigen sus casos de uso). */
   reprogramarEstadia: boolean;
 }>;

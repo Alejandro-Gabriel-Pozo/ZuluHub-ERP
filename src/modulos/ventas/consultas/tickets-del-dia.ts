@@ -15,6 +15,7 @@ import { crearDirectorioDePartes } from "../../clientes/publico";
 import { ORIGEN_DEL_COBRO_DE_TICKET } from "../casos-de-uso/cobrar";
 import { esUuid, numeroDeCorreccion } from "../casos-de-uso/calculo";
 import type { RenglonParaFacturar, TicketDeJornada } from "../persistencia/tipos-de-lecturas";
+import { estaCargadoAHabitacion, sumaCargadaAHabitaciones } from "./cargado-a-habitaciones";
 import { esImprimible } from "./documento-del-ticket";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
 
@@ -69,11 +70,17 @@ export type TicketDelDia = Readonly<{
   facturado: boolean;
   /** El cliente al que se le cargó la venta; la clave falta si el ticket no tiene. */
   cliente?: ClienteDelTicket;
+  /** Cargado a una habitación y sin cobrar; la clave falta en los demás. `habitacion` es `null` si no se puede saber cuál. */
+  cargadoAHabitacion?: CargadoAHabitacion;
 }>;
+
+export type CargadoAHabitacion = Readonly<{ habitacion: string | null }>;
 
 export type TicketsDelDia = Readonly<{
   fechaNegocio: FechaCivil;
   tickets: readonly TicketDelDia[];
+  /** El total aparte de lo cargado a habitaciones en la jornada; `null` si no hay. */
+  cargadoAHabitaciones: ImporteJson | null;
 }>;
 
 export type ErrorDeTicketsDelDia =
@@ -126,6 +133,39 @@ async function facturadosDe(
   return ok(facturados);
 }
 
+/** El número de habitación de cada ticket cargado y sin cobrar; una lectura por estadía distinta. */
+async function habitacionesDe(
+  tx: TxDeConsultasDeVentas,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeConsultasDeVentas,
+  filas: readonly Readonly<{
+    ticketId: string;
+    estado: string;
+    cargadoAEstadiaId: string | null;
+  }>[],
+): Promise<ReadonlyMap<string, CargadoAHabitacion>> {
+  const porEstadia = new Map<string, string | null>();
+  const cargados = new Map<string, CargadoAHabitacion>();
+  for (const f of filas) {
+    if (!estaCargadoAHabitacion(f) || f.cargadoAEstadiaId === null) continue;
+    let habitacion = porEstadia.get(f.cargadoAEstadiaId);
+    if (habitacion === undefined) {
+      const datos = await dependencias.habitacionDelTicket?.datosEnTx(
+        tx,
+        contexto,
+        f.cargadoAEstadiaId,
+      );
+      habitacion = datos?.habitacion ?? null;
+      porEstadia.set(f.cargadoAEstadiaId, habitacion);
+    }
+    cargados.set(f.ticketId, { habitacion });
+  }
+  return cargados;
+}
+
+const conHabitacion = (cargado: CargadoAHabitacion | undefined) =>
+  cargado === undefined ? {} : { cargadoAHabitacion: cargado };
+
 export async function ticketsDelDia(
   tx: TxDeConsultasDeVentas,
   contexto: ContextoOperativo,
@@ -156,8 +196,10 @@ export async function ticketsDelDia(
   );
   if (!facturados.ok) return facturados;
   const clientes = await clientesDe(tx, contexto, filas);
+  const habitaciones = await habitacionesDe(tx, contexto, dependencias, filas);
   return ok({
     fechaNegocio: jornada,
+    cargadoAHabitaciones: sumaCargadaAHabitaciones(filas),
     tickets: filas.map((f) => ({
       ticketId: f.ticketId,
       numero: f.numero,
@@ -168,6 +210,7 @@ export async function ticketsDelDia(
       emitidoEn: f.emitidoEn.toISOString(),
       facturado: facturados.valor.has(f.ticketId),
       ...conCliente(clientes.get(f.ticketId)),
+      ...conHabitacion(habitaciones.get(f.ticketId)),
     })),
   });
 }
@@ -213,6 +256,7 @@ export type FichaDelTicketDelDia = Readonly<{
   imprimible: boolean;
   /** El cliente al que se le cargó la venta; la clave falta si el ticket no tiene. */
   cliente?: ClienteDelTicket;
+  cargadoAHabitacion?: CargadoAHabitacion;
 }>;
 
 export type ErrorDeFichaDelTicketDelDia =
@@ -240,6 +284,9 @@ export async function fichaDelTicketDelDia(
   if (!facturados.ok) return facturados;
   const clientes = await clientesDe(tx, contexto, [
     { ticketId: t.id, cargadoAParteId: t.cargadoAParteId },
+  ]);
+  const habitaciones = await habitacionesDe(tx, contexto, dependencias, [
+    { ticketId: t.id, estado: t.estado, cargadoAEstadiaId: t.cargadoAEstadiaId },
   ]);
 
   let caja: FichaDelTicketDelDia["caja"] = null;
@@ -291,6 +338,7 @@ export async function fichaDelTicketDelDia(
     cobros,
     imprimible: esImprimible(t.estado),
     ...conCliente(clientes.get(t.id)),
+    ...conHabitacion(habitaciones.get(t.id)),
     anulacion:
       ficha.anulacion === null
         ? null

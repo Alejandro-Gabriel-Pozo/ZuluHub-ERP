@@ -41,6 +41,19 @@
   "cierre.control.tickets_por_cobrar": {
     "porDefecto": "Tickets por cobrar"
   },
+  "cierre.cargado_a_habitaciones": {
+    "porDefecto": "Cargado a habitaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cierre/CargadoAHabitaciones.cliente.tsx",
+        "nombre": "CargadoAHabitaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-112"
+    }
+  },
   "cierre.control.cortesias": {
     "porDefecto": "Cortesías"
   },

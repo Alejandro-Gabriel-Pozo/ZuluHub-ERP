@@ -1,6 +1,7 @@
+import { ok } from "../primitivas/resultado/resultado";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { EstadoDeEstadia } from "../modulos/reservas/publico";
+import type { EstadoDeEstadia, MotivoSinConsumos } from "../modulos/reservas/publico";
 import { aRespuestaDeExcepcion } from "./a-respuesta";
 import { parte } from "./calendario-web";
 import {
@@ -56,6 +57,10 @@ export type HabitacionDeLaReserva = Readonly<{
   motivoDeCancelacion: string | null;
   /** ¿Ya tiene un cliente vinculado (0178)? */
   conCliente: boolean;
+  /** «Permite cargar consumos a la habitación» (DEC-RES-103). */
+  permiteConsumos: boolean;
+  /** Por qué no se le puede cargar (`null`: se puede), con la misma regla que la carga. */
+  motivoSinConsumos: MotivoSinConsumos | null;
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
   habitacionId: string;
@@ -235,6 +240,8 @@ export async function verLaReserva(
             menores: e.menores,
             motivoDeCancelacion: e.estado === "CANCELADA" ? e.motivoDeCancelacion : null,
             conCliente: e.parteId !== null,
+            permiteConsumos: e.permiteConsumos,
+            motivoSinConsumos: e.motivoSinConsumos,
             version: e.version,
             habitacionId: e.habitacionId,
             titular: e.titular,
@@ -306,3 +313,37 @@ export function cancelarLaHabitacion(
     (s) => ({ estadiaId: s.estadia.id, yaEstaba: s.yaEstaba }),
   );
 }
+
+export type ResultadoDelPermisoDeConsumos = Readonly<{
+  estadiaId: string;
+  permiteConsumos: boolean;
+  yaEstaba: boolean;
+}>;
+
+function cambiarElPermisoDeConsumos(caso: "noPermitirConsumos" | "volverAPermitirConsumos") {
+  return (
+    d: DependenciasDeReservasWeb,
+    contexto: ContextoOperativo,
+    sucursalId: string,
+    crudo: unknown,
+  ): Promise<Respuesta<ResultadoDelPermisoDeConsumos>> =>
+    accionDeReservas(
+      d.respuesta,
+      sucursalId,
+      crudo,
+      leerElPedidoDeUnaEstadia,
+      (p) =>
+        siEsDeLaSucursal(
+          [() => esEstadiaDeLaSucursal(d, contexto, sucursalId, p.estadiaId)],
+          async () => {
+            const r = await d.casosDeUso()[caso](contexto, { estadiaId: p.estadiaId });
+            return r.ok ? ok({ ...r.valor, estadiaId: p.estadiaId }) : r;
+          },
+        ),
+      (s) => s,
+    );
+}
+
+/** Pasar a «no» (recepción) y volver a «sí» (permiso propio): repetirlas es éxito sin escribir. */
+export const noPermitirLosConsumos = cambiarElPermisoDeConsumos("noPermitirConsumos");
+export const volverAPermitirLosConsumos = cambiarElPermisoDeConsumos("volverAPermitirConsumos");

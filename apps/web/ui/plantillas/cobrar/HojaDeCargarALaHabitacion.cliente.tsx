@@ -1,0 +1,161 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import { Aviso } from "../../componentes/Aviso";
+import { Boton } from "../../componentes/Boton.cliente";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
+import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { formatearImporte } from "../../patrones/formato-fiscal";
+import estilos from "./Cobrar.module.css";
+import { pideConfirmarElNegativo } from "./confirmaciones-de-la-venta";
+import type {
+  CargaALaHabitacionDelCobro,
+  HabitacionParaElegir,
+} from "./modelo-de-cargar-a-la-habitacion";
+import type { VentaACuenta } from "./modelo-de-vender-a-cuenta";
+import { rotuloDeYaSalio } from "./textos-de-cargar-a-la-habitacion";
+import type { TextosDeCobrar } from "./textos-de-cobrar";
+import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
+
+export type PropsDeHojaDeCargarALaHabitacion = Readonly<{
+  /** El total que cotizó el servidor y vio quien vende (es el `totalEsperado`). */
+  total: Readonly<{ moneda: string; monto: string }>;
+  carga: CargaALaHabitacionDelCobro;
+  textosDelCobro: TextosDeCobrar;
+  pedidoDeLaVenta: (
+    estadiaId: string,
+    confirmaElNegativo: boolean,
+  ) => Readonly<Record<string, unknown>> | null;
+  alCargada: (venta: VentaACuenta, habitacion: string) => void;
+  alVolver: () => void;
+  esperaEntreVerificacionesMs?: number | undefined;
+}>;
+
+const YA_SALIO = "VENTAS_HABITACION_YA_SALIO";
+
+/**
+ * La hoja «Elegí la habitación» (DEC-RES-101): las habitaciones con huésped, con habitación y titular a la vista ANTES de confirmar. La que no permite cargar se muestra igual, apagada y con su aviso
+ * (dueño, 25/12/2026). El servidor decide: si el huésped salió o la habitación dejó de permitirlo mientras se confirmaba, no se carga nada y se dice por qué.
+ *
+ * Idempotencia: la cuenta, el ejemplar y las líneas son los del intento de cobro; un doble toque es UN envío y con el resultado incierto no se puede elegir otra habitación ni volver.
+ */
+export function HojaDeCargarALaHabitacion({
+  total,
+  carga,
+  textosDelCobro,
+  pedidoDeLaVenta,
+  alCargada,
+  alVolver,
+  esperaEntreVerificacionesMs,
+}: PropsDeHojaDeCargarALaHabitacion) {
+  const [elegida, setElegida] = useState<HabitacionParaElegir | null>(null);
+  const idDelTitulo = useId();
+  const tituloRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    tituloRef.current?.focus();
+  }, []);
+  const { envio, enviar, inesperado } = useEnvioDelPedido<VentaACuenta>({
+    mandar: carga.confirmar,
+    textos: {
+      sinConexion: textosDelCobro.noSePuedeEnviar,
+      verificando: textosDelCobro.verificando,
+    },
+    esperaEntreVerificacionesMs,
+  });
+  const congelado =
+    envio.enCurso || envio.estado.tipo === "incierto" || envio.estado.tipo === "hecho";
+  const cargada = envio.estado.tipo === "hecho" ? envio.estado.valor : null;
+  // La habitación que se MANDÓ, no la elegida ahora: tras un rechazo se puede elegir otra y el aviso tiene que seguir nombrando la del envío.
+  const [nombre, setNombre] = useState("");
+  useEffect(() => {
+    if (cargada !== null) alCargada(cargada, nombre);
+  }, [cargada, nombre, alCargada]);
+
+  const alConfirmar = () => {
+    if (elegida === null) return;
+    const pedido = pedidoDeLaVenta(
+      elegida.estadiaId,
+      pideConfirmarElNegativo(envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null),
+    );
+    if (pedido === null) return;
+    setNombre(elegida.habitacion);
+    enviar(pedido);
+  };
+
+  return (
+    <section className={estilos["vista"]} data-pie-que-crece="" aria-labelledby={idDelTitulo}>
+      <header className={estilos["encabezado"]}>
+        <VolverConPalabra
+          etiqueta={textosDelCobro.volverAlCobro}
+          deshabilitado={congelado}
+          alTocar={alVolver}
+        />
+        <h2 id={idDelTitulo} ref={tituloRef} tabIndex={-1} className={estilos["titulo"]}>
+          {carga.textos.elegir}
+        </h2>
+      </header>
+      <div className={estilos["cuerpo"]}>
+        <p className={estilos["total"]}>
+          <span>{textosDelCobro.total}</span>
+          <strong>{formatearImporte(total.monto)}</strong>
+        </p>
+        {carga.habitaciones.length === 0 ? (
+          <Aviso tono="info">{carga.textos.sinHuespedes}</Aviso>
+        ) : (
+          carga.habitaciones.map((h) => (
+            <Boton
+              key={h.estadiaId}
+              variante="secundaria"
+              ancho="completo"
+              presionado={elegida?.estadiaId === h.estadiaId}
+              deshabilitado={congelado || !h.puedeCargar}
+              motivo={h.puedeCargar ? undefined : carga.textos.sinConsumos}
+              alTocar={() => {
+                setElegida(h);
+              }}
+            >
+              {`${h.habitacion} · ${h.titular}`}
+            </Boton>
+          ))
+        )}
+      </div>
+      {/* El rechazo sale en el pie, arriba del botón: con muchas habitaciones, al final de la lista no se vería. */}
+      <div className={estilos["pie"]}>
+        {envio.estado.tipo !== "rechazado" && inesperado === null ? null : (
+          // Con letra grande el aviso puede no entrar: se desplaza él, y con el teclado se llega a todo.
+          <div
+            className={estilos["avisoDelPie"]}
+            role="region"
+            aria-label={carga.textos.cargar}
+            tabIndex={0}
+          >
+            {envio.estado.tipo === "rechazado" ? (
+              <Rechazo error={envio.estado.rechazo} habitacion={nombre} />
+            ) : null}
+            {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+          </div>
+        )}
+        <Boton
+          ancho="completo"
+          deshabilitado={elegida === null || envio.bloqueado}
+          motivo={envio.motivoQueNoPuede}
+          enviando={envio.enCurso}
+          textoEnviando={textosDelCobro.enviando}
+          alTocar={alConfirmar}
+        >
+          {carga.textos.cargar}
+        </Boton>
+      </div>
+    </section>
+  );
+}
+
+/** El de la salida nombra la habitación elegida; el resto, como lo dice el servidor. */
+function Rechazo({ error, habitacion }: Readonly<{ error: ErrorPublico; habitacion: string }>) {
+  return error.codigo === YA_SALIO ? (
+    <Aviso tono="peligro">{rotuloDeYaSalio(habitacion)}</Aviso>
+  ) : (
+    <ErrorDeRespuesta error={error} />
+  );
+}

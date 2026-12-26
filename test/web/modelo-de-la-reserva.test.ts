@@ -23,6 +23,7 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  editarCliente: true,
 };
 const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   id: "e1",
@@ -484,5 +485,68 @@ describe("modificar una habitación (DEC-RES-049)", () => {
       producto: "Producto",
       cama: "Cama",
     });
+  });
+});
+
+describe("«Permite cargar consumos a la habitación» (DEC-RES-110)", () => {
+  const de = (
+    permiteConsumos: boolean,
+    ofertas: Partial<OfertasDeLaPantalla>,
+    estado = "EN_CASA",
+  ) =>
+    armarLaReserva(
+      {
+        ...DATOS,
+        habitaciones: [{ ...habitacion({}), permiteConsumos, estado: estado as "EN_CASA" }],
+      },
+      ofertas,
+    ).habitaciones.tarjetas[0]?.consumos ?? null;
+
+  it("en «sí» lo apaga quien edita estadías; en «no» solo lo prende quien tiene el permiso propio", () => {
+    expect(de(true, { editarEstadia: true })).toEqual({
+      texto: "Permite cargar consumos a la habitación",
+      permite: true,
+      cambio: "no_permitir",
+      falta: null,
+    });
+    expect(de(false, { editarEstadia: true })).toMatchObject({ permite: false, cambio: null });
+    expect(de(false, { editarEstadia: true, habilitarConsumos: true })).toMatchObject({
+      cambio: "permitir",
+    });
+    expect(de(true, { habilitarConsumos: true })).toMatchObject({ cambio: null });
+  });
+
+  it("dice que falta el documento solo si lo que impide cargar es el cliente; lleva a su ficha a quien puede editarlo", () => {
+    const falta = (motivoSinConsumos: string | null, ofertas: Partial<OfertasDeLaPantalla> = {}) =>
+      armarLaReserva(
+        {
+          ...DATOS,
+          habitaciones: [
+            {
+              ...habitacion({}),
+              permiteConsumos: true,
+              motivoSinConsumos,
+              parteId: motivoSinConsumos === "SIN_CLIENTE" ? null : "c-1",
+              estado: "EN_CASA" as const,
+            },
+          ],
+        },
+        { editarEstadia: true, ...ofertas },
+      ).habitaciones.tarjetas[0]?.consumos?.falta ?? null;
+    const texto = "Todavía no se pueden cargar consumos: falta el documento del cliente.";
+    expect(falta("SIN_CLIENTE")).toEqual({ texto, href: null, sinPermiso: false });
+    expect(falta("SIN_DOCUMENTO")).toEqual({ texto, href: null, sinPermiso: true });
+    expect(falta("SIN_DOCUMENTO", { editarCliente: true })).toEqual({
+      texto,
+      href: "/clientes/c-1",
+      sinPermiso: false,
+    });
+    expect(falta("NO_ES_DEL_HUESPED")).toBeNull();
+    expect(falta(null)).toBeNull();
+  });
+
+  it("no se muestra sin permiso para ninguno de los dos sentidos ni en una estadía cerrada", () => {
+    expect(de(true, {})).toBeNull();
+    expect(de(true, { editarEstadia: true, habilitarConsumos: true }, "FINALIZADA")).toBeNull();
   });
 });

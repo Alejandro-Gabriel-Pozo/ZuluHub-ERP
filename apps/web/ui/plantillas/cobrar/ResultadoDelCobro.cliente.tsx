@@ -53,6 +53,8 @@ export type PropsDeResultadoDelCobro = Readonly<{
   deLaMesa?: boolean | undefined;
   /** La venta quedó cargada a la cuenta de un cliente (CC-5 B1b): no entró plata a la caja, así que el aviso es solo el número del ticket (sin «Cobrado»), como el de una venta a $ 0. «Imprimir» y «Anular» siguen. */
   aCuenta?: boolean | undefined;
+  /** La venta quedó cargada a una habitación (con `aCuenta`): «Cargado a la habitación 12.». */
+  cargadoA?: string | undefined;
   /** Solo al cobrar una cuenta de una mesa dividida (SAL-E2): el botón dice «Volver a las cuentas» y, si era la última, el resultado avisa «Mesa cobrada» (la mesa quedó libre). */
   deLaDivision?: Readonly<{ rotuloDeVolver: string; mesaCobrada: string | null }> | undefined;
   nuevoId: () => string;
@@ -77,6 +79,7 @@ export function ResultadoDelCobro({
   alNuevaVenta,
   deLaMesa = false,
   aCuenta = false,
+  cargadoA,
   deLaDivision,
   nuevoId,
   esperaEntreVerificacionesMs,
@@ -170,6 +173,7 @@ export function ResultadoDelCobro({
         {...(aCero || aCuenta ? {} : { titulo: textos.cobrado })}
       >
         <span data-ticket>{rotuloDelTicket(venta.numero)}</span>
+        {cargadoA === undefined ? null : <span data-habitacion>{cargadoA}</span>}
       </Aviso>
       {venta.existenciaNegativa === undefined || venta.existenciaNegativa.length === 0 ? null : (
         <Aviso tono="aviso">{avisoDeExistenciaNegativa(venta.existenciaNegativa)}</Aviso>

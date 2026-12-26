@@ -17,6 +17,9 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
   VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
   VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
+  // Cargar a la habitación (DEC-RES-101 y 112). El de la salida nombra la habitación y lo escribe la hoja, que sabe cuál se eligió; en cualquier otro lugar este código cae en el genérico.
+  VENTAS_HABITACION_SIN_CONSUMOS: "ventas.habitacion.sin_consumos",
+  VENTAS_HABITACION_YA_SALIO: "ventas.error.habitacion_ya_salio",
   VENTAS_FECHA_DESDE_INVALIDA: "fiscal.pantalla.listado_error_fecha_desde_no_existe",
   VENTAS_FECHA_HASTA_INVALIDA: "fiscal.pantalla.listado_error_fecha_hasta_no_existe",
   VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",

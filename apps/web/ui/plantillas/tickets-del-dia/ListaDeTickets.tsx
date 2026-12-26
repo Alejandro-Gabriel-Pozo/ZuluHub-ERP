@@ -1,4 +1,5 @@
 import { horaParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
 import { rutaDeLaFichaDelTicket } from "../venta/rutas-de-venta";
 import {
@@ -40,7 +41,7 @@ export function ListaDeTickets({ lista, textos }: PropsDeListaDeTickets) {
                 >
                   <span className={estilos["numero"]}>{rotuloDelTicket(t.numero)}</span>{" "}
                   <span className={estilos["estado"]}>
-                    {textoDelEstado(estadoEscrito(t), textos)}
+                    {textoDelEstado(estadoEscrito(t), textos, t.cargadoAHabitacion?.habitacion)}
                   </span>{" "}
                   <span className={estilos["hora"]}>{horaParaMostrar(t.emitidoEn)}</span>{" "}
                   <span className={estilos["importe"]}>
@@ -51,6 +52,12 @@ export function ListaDeTickets({ lista, textos }: PropsDeListaDeTickets) {
             );
           })}
         </ul>
+      )}
+      {lista.cargadoAHabitaciones == null ? null : (
+        // Aparte: no es plata en la caja ni algo que el bar tenga por cobrar.
+        <p className={estilos["jornada"]}>
+          {textos.cargadoAHabitaciones} {formatearImporte(lista.cargadoAHabitaciones.monto)}
+        </p>
       )}
     </div>
   );

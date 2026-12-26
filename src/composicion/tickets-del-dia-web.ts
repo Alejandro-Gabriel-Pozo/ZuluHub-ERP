@@ -29,8 +29,13 @@ export type DependenciasDeTicketsDelDiaWeb = Readonly<{
 type Importe = Readonly<{ moneda: string; monto: string }>;
 const importe = (i: Importe): Importe => ({ moneda: i.moneda, monto: i.monto });
 
+type CargadoAHabitacion = Readonly<{ habitacion: string | null }>;
+const cargado = (c: CargadoAHabitacion | undefined) =>
+  c === undefined ? {} : { cargadoAHabitacion: { habitacion: c.habitacion } };
+
 export type TicketsDelDiaParaLaPantalla = Readonly<{
   fechaNegocio: string;
+  cargadoAHabitaciones: Importe | null;
   tickets: readonly Readonly<{
     ticketId: string;
     numero: number;
@@ -40,6 +45,7 @@ export type TicketsDelDiaParaLaPantalla = Readonly<{
     totalVigente: Importe;
     emitidoEn: string;
     facturado: boolean;
+    cargadoAHabitacion?: CargadoAHabitacion;
   }>[];
 }>;
 
@@ -56,6 +62,8 @@ export function ticketsDelDiaParaLaPantalla(
     () => d.consultas().ticketsDelDia(contexto, { sucursalId }),
     (lista) => ({
       fechaNegocio: lista.fechaNegocio,
+      cargadoAHabitaciones:
+        lista.cargadoAHabitaciones === null ? null : importe(lista.cargadoAHabitaciones),
       tickets: lista.tickets.map((t) => ({
         ticketId: t.ticketId,
         numero: t.numero,
@@ -65,6 +73,7 @@ export function ticketsDelDiaParaLaPantalla(
         totalVigente: importe(t.totalVigente),
         emitidoEn: t.emitidoEn,
         facturado: t.facturado,
+        ...cargado(t.cargadoAHabitacion),
       })),
     }),
   );
@@ -107,6 +116,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  cargadoAHabitacion?: CargadoAHabitacion;
   /** La cuenta de este ticket es una parte de una mesa dividida: anularlo pide avisar antes (DEC-VEN-156). */
   deMesaDividida: boolean;
 }>;
@@ -194,6 +204,7 @@ export function fichaDelTicketParaLaPantalla(
         datosPendientes: [...c.datosPendientes],
       })),
       imprimible: f.imprimible,
+      ...cargado(f.cargadoAHabitacion),
       anulacion:
         f.anulacion === null
           ? null

@@ -94,6 +94,35 @@
   box-shadow: var(--sombra-elevada);
 }
 
+/* El pie que además lleva un aviso: va al pie de la pantalla pero ocupa su lugar, así nunca tapa la última fila por más que el aviso crezca. */
+.vista[data-pie-que-crece] {
+  padding-bottom: 0;
+}
+
+.vista[data-pie-que-crece] .pie {
+  position: sticky;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  /* Nunca más de media pantalla, y del mismo ancho que la lista. */
+  max-height: 50dvh;
+  padding-inline: 0;
+}
+
+.avisoDelPie {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* «Cargado a la habitación 12.» en su renglón, separado del número del ticket. */
+.cuerpo [data-habitacion] {
+  display: block;
+}
+
+.devolverElFoco {
+  display: contents;
+}
+
 /* Medio e importe lado a lado; si no entran dos campos de 9 rem, se apilan (crece con la letra). */
 .medioEImporte {
   display: grid;

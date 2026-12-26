@@ -15,7 +15,7 @@ import {
 import type { TextosDeCobrar } from "./textos-de-cobrar";
 import type { VentaCobrada } from "./modelo-de-cobro";
 
-type Entrada = Readonly<{
+export type EntradaDeVentaSinCobro = Readonly<{
   aCuenta: VentaACuentaDelCobro | undefined;
   total: Readonly<{ moneda: string; monto: string }>;
   textosDelCobro: TextosDeCobrar;
@@ -50,7 +50,7 @@ export function useVenderACuenta({
   confirmoCero,
   idsDeLaVenta,
   esperaEntreVerificacionesMs,
-}: Entrada): VentaACuentaDelCobroEnCurso {
+}: EntradaDeVentaSinCobro): VentaACuentaDelCobroEnCurso {
   const [abierta, setAbierta] = useState(false);
   const [vendida, setVendida] = useState<VentaACuenta | null>(null);
   const hoja =
