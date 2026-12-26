@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-040",
+  "fecha": "2026-12-26",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al querer anular una venta compensada se dice que primero hay que anular la compensación, o pedírselo a alguien con el permiso «Compensar las cuentas de una parte».",
+  "que_cambia": "Cambia ese aviso; no cambia qué se puede anular.",
+  "donde": "Aceptado por el orquestador el 26/12/2026 (no son palabras del dueño); catalogo-ventas.ts, ventas.error.venta_compensada"
+}

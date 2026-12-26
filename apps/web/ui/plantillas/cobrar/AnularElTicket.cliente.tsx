@@ -19,7 +19,7 @@ import {
   type DevolucionAlAnular,
 } from "./modelo-de-anular";
 import { type TicketAnulado, type VentaCobrada } from "./modelo-de-cobro";
-import { type TextosDeCobrar } from "./textos-de-cobrar";
+import { avisoDeLoQueQuedaAFavor, type TextosDeCobrar } from "./textos-de-cobrar";
 import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
 
 export type PropsDeAnularElTicket = Readonly<{
@@ -181,12 +181,7 @@ export function AnularElTicket({
           )
         ) : null}
         {quedaAFavor === undefined ? null : (
-          <Aviso tono="aviso">
-            {textos.quedaAFavor.replace(
-              "{importe}",
-              formatearImporte(quedaAFavor.monto).replaceAll(" ", "\u00a0"),
-            )}
-          </Aviso>
+          <Aviso tono="aviso">{avisoDeLoQueQuedaAFavor(formatearImporte(quedaAFavor.monto))}</Aviso>
         )}
         <Campo
           dato="motivo-de-anulacion"

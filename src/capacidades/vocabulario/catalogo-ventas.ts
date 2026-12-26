@@ -250,6 +250,14 @@ export const TEXTOS_DE_VENTAS = {
     usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-VEN-142" },
   },
+  // Anular una venta a cuenta compensada (DEC-CCL-040): el nombre del permiso es el de «Roles» (lo fija una prueba).
+  "ventas.error.venta_compensada": {
+    porDefecto:
+      "Esta venta está compensada. Anulá primero la compensación en la cuenta del cliente, o pedile a alguien con el permiso «Compensar las cuentas de una parte» que la anule.",
+    largoMaximo: 180,
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-CCL-040" },
+  },
   // «Cobrar deuda»: lo marcado o el total cambió mientras se cobraba (texto aprobado por el dueño el 25/12/2026).
   "ventas.error.deuda_cambio": {
     porDefecto: "Esa deuda cambió. Revisá y volvé a cobrar.",

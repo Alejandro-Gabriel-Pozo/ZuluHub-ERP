@@ -480,6 +480,20 @@
       "decision": "DEC-VEN-142"
     }
   },
+  "ventas.error.venta_compensada": {
+    "porDefecto": "Esta venta está compensada. Anulá primero la compensación en la cuenta del cliente, o pedile a alguien con el permiso «Compensar las cuentas de una parte» que la anule.",
+    "largoMaximo": 180,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-040"
+    }
+  },
   "ventas.error.deuda_cambio": {
     "porDefecto": "Esa deuda cambió. Revisá y volvé a cobrar.",
     "usos": [
