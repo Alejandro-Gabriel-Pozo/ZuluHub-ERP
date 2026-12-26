@@ -16,6 +16,12 @@ export type {
 } from "./casos-de-uso/mesas";
 export type { EntradaDeCobrarMesa } from "./casos-de-uso/cobro";
 export type {
+  EntradaDeImprimirCuenta,
+  EntradaDeRegistrarCuentaMostrada,
+  SalidaDeImprimirCuenta,
+  SalidaDeRegistrarCuentaMostrada,
+} from "./casos-de-uso/precuenta";
+export type {
   EntradaDeCerrarSinConsumo,
   SalidaDeCerrarSinConsumo,
 } from "./casos-de-uso/sin-consumo";

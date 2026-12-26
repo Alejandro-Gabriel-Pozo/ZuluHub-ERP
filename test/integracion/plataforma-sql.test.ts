@@ -96,6 +96,7 @@ const TABLAS_LEGIBLES = [
   "tope_de_consumidor_final", // 0153: la plataforma lee y agrega versiones del tope de consumidor final sin identificar (solo inserción)
   "ajuste_de_perilla",
   "modulo_de_empresa",
+  "motivo_tipo", // 0290: el catálogo de listas y tipos (lo necesita el disparador que siembra «Otro»)
   "plantilla_de_rol", // 0094 (permisos configurables): la plataforma lee las plantillas, los pisos y las acciones introducidas
   "version_de_plantilla",
   "piso_de_plataforma",
@@ -518,6 +519,11 @@ describe.skipIf(base === null)("plataforma: la migración 0004 contra una base r
           "modulo_de_empresa.modulo_de_empresa_plataforma_admin_alta:INSERT:RESTRICTIVE",
           "modulo_de_empresa.modulo_de_empresa_plataforma_admin_cambiar:UPDATE:RESTRICTIVE",
           "modulo_de_empresa.modulo_de_empresa_plataforma_con_actor:SELECT:RESTRICTIVE",
+          // 0290: la plataforma solo siembra «Otro» al crear la empresa
+          "motivo.motivo_plataforma_sembrar:INSERT:PERMISSIVE",
+          "motivo.motivo_plataforma_admin_alta:INSERT:RESTRICTIVE",
+          "motivo_tipo.motivo_tipo_leer:SELECT:PERMISSIVE",
+          "motivo_tipo.motivo_tipo_plataforma_con_actor:SELECT:RESTRICTIVE",
           // 0094 (permisos configurables): con sus restrictivas del actor; las plantillas y las acciones introducidas solo se leen
           ...["plantilla_de_rol", "accion_introducida"].flatMap((t) => [
             `${t}.${t}_plataforma_leer:SELECT:PERMISSIVE`,

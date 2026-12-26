@@ -275,7 +275,7 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     await m.dueno.query(
       `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por, documento_tipo, documento_numero)
        values ($1, $2, gen_random_uuid(), 'HUMANA', 'Alta rápida completada', true, $3, 'DNI', $4)`,
-      [otraParte, e.empresa, e.gerente.personaId, dniAlAzar()],
+      [otraParte, e.empresa, e.gerente.personaId, dniUnico()],
     );
     await m.dueno.query(
       "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",

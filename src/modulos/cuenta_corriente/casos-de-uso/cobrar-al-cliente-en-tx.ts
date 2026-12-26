@@ -36,10 +36,10 @@ import {
   esDelMismoDestino,
   MAXIMO_DE_DEUDAS_MARCADAS,
   negativo,
-  repartirLaCobranza,
   type DestinoDelCobro,
 } from "../dominio/cobranza-a-cuenta";
-import { cargosParaElReparto, type AlcanceDeLaDeuda } from "./cargos-para-el-reparto";
+import type { AlcanceDeLaDeuda } from "./cargos-para-el-reparto";
+import { esLoQueSeMostro, repartoDeLaDeuda } from "./reparto-de-la-deuda";
 import type { TxDeCuentaCorriente } from "./contrato";
 import type {
   CajaParaCuentaCorriente,
@@ -67,6 +67,8 @@ export type EntradaDeCobrarACuenta = Readonly<{
   cobros: readonly CobroDeLaCobranza[];
   /** Las deudas (asientos de cargo) que se saldan primero, en ese orden; el resto, lo más antiguo primero. Sin importes. */
   primero?: readonly string[];
+  /** El reparto que se le mostró a quien cobra antes de confirmar: si al cobrar sería otro, no se cobra (`DEUDA_CAMBIO`). No decide nada: solo se compara. */
+  esperado?: readonly Readonly<{ cargoId: string; importe: ImporteJson }>[];
 }>;
 
 export type SalidaDeCobrarACuenta = Readonly<{
@@ -180,16 +182,19 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   }
 
   // Los cargos abiertos, leídos AHORA (serializable) y dentro del alcance de quien cobra.
-  const leidos = await cargosParaElReparto(tx, contexto, entrada.clienteId, alcanceDeLaDeuda);
-  if (!leidos.ok) return leidos;
-  const { cargos, distribuciones } = leidos.valor;
-  const reparto = repartirLaCobranza(total, cargos, primero);
+  const reparto = await repartoDeLaDeuda(
+    tx,
+    contexto,
+    entrada.clienteId,
+    total,
+    primero,
+    alcanceDeLaDeuda,
+  );
   if (!reparto.ok) return reparto;
-  const { imputaciones, imputado, excedente } = reparto.valor;
-  if (alcanceDeLaDeuda === "SOLO_LO_VISIBLE" && excedente.unidades > 0n) {
-    return err("IMPORTE_SUPERA_LO_ADEUDADO");
+  const { imputaciones, imputado, excedente, distribuciones } = reparto.valor;
+  if (entrada.esperado !== undefined && !esLoQueSeMostro(imputaciones, entrada.esperado)) {
+    return err("DEUDA_CAMBIO");
   }
-
   if (imputado.unidades > 0n) {
     const distribucion = distribucionDeLaCobranza(imputaciones, distribuciones, imputado);
     if (!distribucion.ok) return distribucion;

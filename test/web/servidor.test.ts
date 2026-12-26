@@ -103,6 +103,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "hostPublicoDeLaCarta",
       "imagenesExternas",
       "lecturasCompartidas",
+      "lecturasDeCobrarDeuda",
       "memoriaDeImagenesDelPortal",
       "memoriaDeLogos",
       "origenesDeCobros",

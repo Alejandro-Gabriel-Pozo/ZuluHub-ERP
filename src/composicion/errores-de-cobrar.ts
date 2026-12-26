@@ -59,6 +59,15 @@ const CODIGO_DE_COBRO_CORREGIBLE = {
   TICKET_ANULADO: "VENTAS_TICKET_YA_ANULADO",
   TICKET_EN_FACTURA_CARGADA: "VENTAS_TICKET_EN_FACTURA_CARGADA",
   VENTA_CON_PAGOS_EN_CUENTA: "VENTAS_VENTA_CON_PAGOS_EN_CUENTA",
+  // El informe de anulaciones: los filtros que la persona puede corregir.
+  FECHA_DESDE_INVALIDA: "VENTAS_FECHA_DESDE_INVALIDA",
+  FECHA_HASTA_INVALIDA: "VENTAS_FECHA_HASTA_INVALIDA",
+  PERIODO_INVERTIDO: "VENTAS_PERIODO_INVERTIDO",
+  PERIODO_DEMASIADO_LARGO: "VENTAS_PERIODO_DEMASIADO_LARGO",
+  DEMASIADAS_ANULACIONES: "VENTAS_DEMASIADAS_ANULACIONES",
+  // «Cobrar deuda»: lo marcado ya no está, o lo que se quiere cobrar supera lo que hoy se debe (la pantalla no deja pasarse: si llega, la deuda cambió).
+  DEUDA_CAMBIO: "VENTAS_DEUDA_CAMBIO",
+  IMPORTE_SUPERA_LO_ADEUDADO: "VENTAS_DEUDA_CAMBIO",
 } as const satisfies Readonly<Record<string, CodigoDeVentas>>;
 
 function motivoDeCobroCorregible(error: unknown): CodigoDeVentas | null {

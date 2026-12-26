@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-035",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "«Cobrar deuda»: tras un corte se dice que el cobro todavía no figura; «Buscar» pide 3 letras o números y busca por nombre o documento; el recibo dice «Qué se pagó».",
+  "que_cambia": "Si se corrige, cambia ese texto o la forma de buscar; no cambia cómo se cobra.",
+  "donde": "Mensaje del dueño del 25/12 a la noche, relevado por el Padre; textos-de-cobrar-deuda.ts y busqueda-de-deudor.ts"
+}

@@ -2,6 +2,7 @@ import { errorDeCodigo } from "../../../../../../../../../../src/capacidades/exp
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { ofertaConNombreDelPermiso } from "../../../../../../../../servidor/permisos-de-la-persona";
 import { ProveedorDelPermisoDeDevolver } from "../../../../../../../../ui/patrones/PermisoDeDevolver.cliente";
+import { armarLosTextosDeImprimir } from "../../../../../../../../ui/patrones/papel/textos-de-imprimir";
 import { cobroDeLaPagina } from "../../../../../../../../servidor/cobrar";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../../../servidor/ofertas-de-caja";
 import { clientesParaVenderDeLaPagina } from "../../../../../../../../servidor/vender-a-cuenta";
@@ -17,7 +18,10 @@ import { textosDeVenderACuenta } from "../../../../../../../../ui/plantillas/cob
 import { textosDeDividirEnElCobro } from "../../../../../../../../ui/plantillas/cobrar/textos-de-dividir-en-el-cobro";
 import { textosDeDividir } from "../../../../../../../../ui/plantillas/salon/textos-de-dividir";
 import { CobroDeLaMesa } from "../../../../../../../../ui/plantillas/salon/CobroDeLaMesa.cliente";
-import { armarLaMesa } from "../../../../../../../../ui/plantillas/salon/modelo-de-la-mesa";
+import {
+  armarLaMesa,
+  textosDeLaMesa,
+} from "../../../../../../../../ui/plantillas/salon/modelo-de-la-mesa";
 import {
   anularElTicketAccion,
   cobrarLaMesaAccion,
@@ -27,6 +31,14 @@ import {
   cerrarLaMesaACuentaAccion,
   verElClienteParaVenderAccion,
 } from "../../../../../acciones-de-vender-a-cuenta";
+import {
+  declararImpresionAccion,
+  imprimirCuentaAccion,
+  imprimirDocumentoAccion,
+  papelDelDocumentoAccion,
+  registrarCuentaMostradaAccion,
+  reimprimirDocumentoAccion,
+} from "../../../../../acciones-de-salon";
 
 type PropsDePagina = Readonly<{
   params: Promise<{ mesaId: string }>;
@@ -70,6 +82,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
     const clientes = await clientesParaVenderDeLaPagina(contexto);
     const carga = await cargaDeLaPagina(contexto, cerrarLaMesaALaHabitacionAccion);
     const t = textosDeDividir();
+    const paraImprimir = await ofertaConNombreDelPermiso(contexto, "impresiones.imprimir");
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     return conTitulo(
       mesa.titulo,
@@ -112,6 +125,25 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
               cobrar: cobrarLaMesaAccion,
               anular: anularElTicketAccion,
               imprimir: papelDelTicketAccion,
+              registrarMostrada: registrarCuentaMostradaAccion,
+            }}
+            avisoDeCambio={textosDeLaMesa().cuentaCambio}
+            textoImprimirCuenta={textosDeLaMesa().imprimirCuenta}
+            motivoSinImprimir={paraImprimir.permitida ? null : paraImprimir.motivo}
+            impresion={{
+              imprimirCuenta: imprimirCuentaAccion,
+              textos: {
+                ...armarLosTextosDeImprimir(),
+                sinImpresora: textosDeLaMesa().sinImpresoraDeCuenta,
+              },
+              acciones: {
+                imprimir: imprimirDocumentoAccion,
+                reimprimir: reimprimirDocumentoAccion,
+                declarar: declararImpresionAccion,
+                papel: papelDelDocumentoAccion,
+              },
+              puede: paraImprimir.permitida,
+              configurarImpresoras: null,
             }}
           />
         </ProveedorDeCargaALaHabitacion>

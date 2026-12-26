@@ -152,10 +152,22 @@ export type {
 export {
   crearCasosDeCobranzaACuenta,
   crearConsultasDeCobranzaACuenta,
+  crearConsultasDeCobrarDeuda,
 } from "./casos-de-uso/casos-de-cobranza-a-cuenta";
+export {
+  type CobroYaHecho,
+  type DeudaParaCobrarDelCliente,
+  type RepartoMostrado,
+  type HojaDeLaDeuda,
+} from "./casos-de-uso/lecturas-de-cobrar-deuda";
+export {
+  LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES,
+  type DeudorEncontrado,
+} from "./casos-de-uso/buscar-deudores";
 export {
   DECLARACIONES_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
+  DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA,
 } from "./casos-de-uso/declaraciones-de-cobranza-a-cuenta";
 export type {
   EntradaDePrevisualizarCobranzaACuenta,
@@ -228,3 +240,4 @@ export type {
   ErrorAlAnularCompensacion,
   SalidaDeAnularCompensacion,
 } from "./casos-de-uso/anular-compensacion";
+export type { CobroReciente } from "./casos-de-uso/cobro-reciente";

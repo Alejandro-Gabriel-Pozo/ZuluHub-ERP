@@ -278,6 +278,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "id",
       "menores",
       "motivoDeCancelacion",
+      "motivoSinConsumos",
       "noches",
       "parteId",
       "permiteConsumos",

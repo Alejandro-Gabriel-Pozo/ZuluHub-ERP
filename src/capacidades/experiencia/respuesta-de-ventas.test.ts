@@ -20,7 +20,17 @@ describe("códigos públicos de ventas", () => {
       VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
       VENTAS_HABITACION_SIN_CONSUMOS: "ventas.habitacion.sin_consumos",
       VENTAS_HABITACION_YA_SALIO: "ventas.error.habitacion_ya_salio",
+      // Los filtros del informe de anulaciones: las tres fechas reusan textos del listado; los dos avisos, DEC-PAN-146.
+      VENTAS_FECHA_DESDE_INVALIDA: "fiscal.pantalla.listado_error_fecha_desde_no_existe",
+      VENTAS_FECHA_HASTA_INVALIDA: "fiscal.pantalla.listado_error_fecha_hasta_no_existe",
+      VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
+      VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
+      VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+      VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
     });
+    expect(CATALOGO_DE_TEXTOS["ventas.error.deuda_cambio"].porDefecto).toBe(
+      "Esa deuda cambió. Revisá y volvé a cobrar.",
+    );
     // Motivos corregibles (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026.
     expect(CATALOGO_DE_TEXTOS["ventas.error.caja_cerrada"].porDefecto).toBe(
       "Hay que abrir la caja para cobrar.",
@@ -39,6 +49,21 @@ describe("códigos públicos de ventas", () => {
     );
     expect(CATALOGO_DE_TEXTOS["ventas.error.accion_no_permitida"].porDefecto).toBe(
       "Esta acción no está permitida",
+    );
+    expect(
+      CATALOGO_DE_TEXTOS["fiscal.pantalla.listado_error_fecha_desde_no_existe"].porDefecto,
+    ).toBe("La fecha «desde» no existe.");
+    expect(
+      CATALOGO_DE_TEXTOS["fiscal.pantalla.listado_error_fecha_hasta_no_existe"].porDefecto,
+    ).toBe("La fecha «hasta» no existe.");
+    expect(CATALOGO_DE_TEXTOS["fiscal.pantalla.listado_error_fechas_invertidas"].porDefecto).toBe(
+      "La fecha «desde» es posterior a «hasta».",
+    );
+    expect(CATALOGO_DE_TEXTOS["ventas.anulaciones.periodo_largo"].porDefecto).toBe(
+      "El período puede tener hasta 92 días.",
+    );
+    expect(CATALOGO_DE_TEXTOS["ventas.anulaciones.demasiadas"].porDefecto).toBe(
+      "Hay demasiadas anulaciones en este período. Elegí menos días.",
     );
   });
 

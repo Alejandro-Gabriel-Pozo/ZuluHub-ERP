@@ -43,7 +43,9 @@ export async function documentoDelTicket(
   contexto: ContextoOperativo,
   alcance: "TODAS" | readonly SucursalId[],
   entrada: EntradaDeDocumentoDelTicket,
-  habitacionDelTicket?: HabitacionDelTicket<TxDeConsultasDeVentas>,
+  dependencias: Readonly<{
+    habitacionDelTicket?: HabitacionDelTicket<TxDeConsultasDeVentas> | undefined;
+  }> = {},
 ): Promise<Resultado<ModeloDePapel, ErrorDeDocumentoDelTicket>> {
   if (!esUuid(entrada.ticketId)) return err("IDENTIFICADOR_INVALIDO");
   const ancho =
@@ -59,6 +61,7 @@ export async function documentoDelTicket(
     return err("TICKET_NO_IMPRIMIBLE");
   }
   const { cargadoAEstadiaId } = ficha.ticket;
+  const { habitacionDelTicket } = dependencias;
   const habitacion =
     cargadoAEstadiaId === null || habitacionDelTicket === undefined
       ? null

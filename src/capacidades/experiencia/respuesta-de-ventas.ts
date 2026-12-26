@@ -20,6 +20,12 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   // Cargar a la habitación (DEC-RES-101 y 112). El de la salida nombra la habitación y lo escribe la hoja, que sabe cuál se eligió; en cualquier otro lugar este código cae en el genérico.
   VENTAS_HABITACION_SIN_CONSUMOS: "ventas.habitacion.sin_consumos",
   VENTAS_HABITACION_YA_SALIO: "ventas.error.habitacion_ya_salio",
+  VENTAS_FECHA_DESDE_INVALIDA: "fiscal.pantalla.listado_error_fecha_desde_no_existe",
+  VENTAS_FECHA_HASTA_INVALIDA: "fiscal.pantalla.listado_error_fecha_hasta_no_existe",
+  VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
+  VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
+  VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+  VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;
