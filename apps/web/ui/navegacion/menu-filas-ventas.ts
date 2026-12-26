@@ -1,4 +1,5 @@
 import { FILAS_DE_RESERVAS } from "./menu-filas-reservas";
+import { FILA_DE_COBRAR_DEUDA } from "./menu-fila-de-cobrar-deuda";
 import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { RUTA_DE_LA_CAJA } from "../plantillas/caja/lista-de-caja";
 import { RUTA_DE_LA_CAJA_FUERTE } from "../plantillas/caja/modelo-de-caja-fuerte";
@@ -180,6 +181,7 @@ export const FILAS_DE_VENTAS = [
     etiqueta: "cuenta_corriente.menu.entrada",
     departamento: null,
   },
+  FILA_DE_COBRAR_DEUDA,
   // «Salón» (SAL-A; `menu-por-areas.html`, grupo Salón del área Ventas): el mapa de mesas de la operación. Módulo `salon` (disponible), perilla `salon` (extra de pago) y acción `mesas.ver`: nace cerrada, sin matriz nueva.
   {
     tipo: "pantalla",
