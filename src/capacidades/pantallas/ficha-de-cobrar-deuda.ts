@@ -15,6 +15,11 @@ const COBRO_RECIENTE: FuenteDeTexto = {
   donde: "arquitectura/decisiones/registro/DEC-CCL-034.json",
 };
 
+const NOCHE: FuenteDeTexto = {
+  decidio: "el dueño, 25/12/2026 a la noche (mensajes relevados por el Padre)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-035.json",
+};
+
 export const FICHA_DE_COBRAR_DEUDA = {
   archivos: [
     "apps/web/app/s/app/(operacion)/caja/cobrar-deuda/page.tsx",
@@ -100,6 +105,18 @@ export const FICHA_DE_COBRAR_DEUDA = {
     "cuenta_corriente.cobrar_deuda.no_volver": {
       usos: ["botón del aviso que vuelve sin cobrar"],
       fuente: COBRO_RECIENTE,
+    },
+    "cuenta_corriente.cobrar_deuda.no_figura": {
+      usos: ["aviso tras un corte: el cobro todavía no figura"],
+      fuente: NOCHE,
+    },
+    "cuenta_corriente.cobrar_deuda.minimo_para_buscar": {
+      usos: ["ayuda del buscador mientras «Buscar» está apagado"],
+      fuente: NOCHE,
+    },
+    "cuenta_corriente.cobrar_deuda.que_se_pago": {
+      usos: ["título de lo aplicado en el recibo"],
+      fuente: NOCHE,
     },
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

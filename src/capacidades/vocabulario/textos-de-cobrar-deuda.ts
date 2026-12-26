@@ -6,6 +6,7 @@ import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-CCL-032" };
 const DEL_AVISO: FuenteDeTexto = { decision: "DEC-CCL-034" };
+const DE_LA_NOCHE: FuenteDeTexto = { decision: "DEC-CCL-035" };
 const DE: UsoDeTexto = {
   como: "FUNCION",
   archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
@@ -70,5 +71,23 @@ export const TEXTOS_DE_COBRAR_DEUDA = {
     porDefecto: "No, volver",
     usos: [DE] as const,
     fuente: DEL_AVISO,
+  },
+  // Respuestas del dueño del 25/12 a la noche (DEC-CCL-035).
+  "cuenta_corriente.cobrar_deuda.no_figura": {
+    porDefecto:
+      "Todavía no figura el cobro. Volvé a tocar “Cobrar”: si el anterior entró, no se cobra dos veces.",
+    largoMaximo: 120,
+    usos: [DE] as const,
+    fuente: DE_LA_NOCHE,
+  },
+  "cuenta_corriente.cobrar_deuda.minimo_para_buscar": {
+    porDefecto: "Escribí al menos 3 letras o números.",
+    usos: [DE] as const,
+    fuente: DE_LA_NOCHE,
+  },
+  "cuenta_corriente.cobrar_deuda.que_se_pago": {
+    porDefecto: "Qué se pagó",
+    usos: [DE] as const,
+    fuente: DE_LA_NOCHE,
   },
 } as const;

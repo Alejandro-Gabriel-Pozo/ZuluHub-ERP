@@ -75,12 +75,16 @@ describe.skipIf(base === null)("composición web: cobrar deuda", () => {
     if (base !== null) await m.cerrar();
   });
 
-  const cliente = async (nombre: string, de: EscenarioDeVentas = e): Promise<string> => {
+  const cliente = async (
+    nombre: string,
+    de: EscenarioDeVentas = e,
+    documento: string = cuitUnico(),
+  ): Promise<string> => {
     const id = randomUUID();
     await m.dueno.query(
       `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)
        values ($1, $2, gen_random_uuid(), 'JURIDICA', $3, 'CUIT', $4, $5)`,
-      [id, de.empresa, nombre, cuitUnico(), de.gerente.personaId],
+      [id, de.empresa, nombre, documento, de.gerente.personaId],
     );
     await m.dueno.query(
       "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
@@ -447,5 +451,56 @@ describe.skipIf(base === null)("composición web: cobrar deuda", () => {
     expect(await cobroRecienteDelCliente(d, e.gerente, { clienteId: c })).toMatchObject({
       dato: { cobro: { importe: { monto: "5000.00" } } },
     });
+  });
+
+  it("buscar por documento, con o sin guiones, encuentra a un apellido corto; solo quien debe y solo id y nombre", async () => {
+    const documento = cuitUnico();
+    const c = await cliente("Li", e, documento);
+    await aCuenta(c);
+    const sinDeuda = cuitUnico();
+    await cliente("Wu", e, sinDeuda);
+    const conGuiones = `${documento.slice(0, 2)}-${documento.slice(2, 10)}-${documento.slice(10)}`;
+    for (const escrito of [documento, conGuiones, documento.slice(2, 10)]) {
+      expect(await buscarDeudores(d, e.operador, escrito), escrito).toEqual({
+        ok: true,
+        dato: { corta: false, clientes: [{ clienteId: c, nombre: "Li" }] },
+      });
+    }
+    expect(await buscarDeudores(d, e.operador, sinDeuda)).toEqual({
+      ok: true,
+      dato: { corta: false, clientes: [] },
+    });
+    expect(await buscarDeudores(d, e.operador, "Li")).toEqual({
+      ok: true,
+      dato: { corta: true, clientes: [] },
+    });
+  });
+
+  it("el pedido que llega TARDE (misma clave, después del reintento o a la vez) no cobra de nuevo", async () => {
+    for (const aLaVez of [false, true]) {
+      const c = await cliente(`Tardio ${sufijoUnico()}`);
+      await aCuenta(c);
+      await aCuenta(c);
+      const pedido = await pedidoDe(c, "400.00");
+      // La pantalla preguntó antes de que el pedido cortado llegara: todavía no figura.
+      const consulta = { claveIdempotencia: pedido.claveIdempotencia, clienteId: c };
+      expect(await buscarElCobro(d, e.operador, consulta)).toEqual({
+        ok: true,
+        dato: { entro: false },
+      });
+      // El reintento (misma clave) y el pedido viejo.
+      const dos = aLaVez
+        ? await Promise.all([
+            cobrarLaDeuda(d, e.operador, pedido),
+            cobrarLaDeuda(d, e.operador, pedido),
+          ])
+        : [await cobrarLaDeuda(d, e.operador, pedido), await cobrarLaDeuda(d, e.operador, pedido)];
+      expect(
+        dos.every((r) => r.ok),
+        JSON.stringify(dos),
+      ).toBe(true);
+      expect(await cobranzas(c)).toBe(1);
+      expect((await cargosDe(c)).map((x) => x.pendiente)).toEqual(["600.00", "1000.00"]);
+    }
   });
 });

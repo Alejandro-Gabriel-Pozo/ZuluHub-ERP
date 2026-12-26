@@ -79,7 +79,7 @@ describe("ficha de «Cobrar deuda»", () => {
       expect(() => readFileSync(archivo), archivo).not.toThrow();
     for (const [clave, t] of Object.entries(deuda.textos)) {
       expect(Object.keys(CATALOGO_DE_TEXTOS), clave).toContain(clave);
-      expect(t.fuente.donde).toMatch(/DEC-CCL-03[24]/);
+      expect(t.fuente.donde).toMatch(/DEC-CCL-03[245]/);
     }
     const conocidos = Object.keys({ ...ficha.textos, ...deuda.textos });
     const citados = deuda.archivos

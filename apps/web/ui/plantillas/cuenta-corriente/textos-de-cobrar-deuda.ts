@@ -28,6 +28,9 @@ export type TextosDeCobrarDeuda = Readonly<{
   seImputa: string;
   siCobrar: string;
   noVolver: string;
+  noFigura: string;
+  minimoParaBuscar: string;
+  queSePago: string;
 }>;
 
 export function textosDeCobrarDeuda(): TextosDeCobrarDeuda {
@@ -55,6 +58,9 @@ export function textosDeCobrarDeuda(): TextosDeCobrarDeuda {
     seImputa: texto({}, "cuenta_corriente.cobro_a_cuenta.se_imputa"),
     siCobrar: texto({}, "cuenta_corriente.cobrar_deuda.si_cobrar"),
     noVolver: texto({}, "cuenta_corriente.cobrar_deuda.no_volver"),
+    noFigura: texto({}, "cuenta_corriente.cobrar_deuda.no_figura"),
+    minimoParaBuscar: texto({}, "cuenta_corriente.cobrar_deuda.minimo_para_buscar"),
+    queSePago: texto({}, "cuenta_corriente.cobrar_deuda.que_se_pago"),
   };
 }
 

@@ -1,7 +1,6 @@
 import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
-import { coincideConLaBusqueda } from "../../../capacidades/experiencia/vidriera/busqueda";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
   importeAJson,
@@ -13,7 +12,6 @@ import {
 } from "../../../primitivas/dinero/importe";
 import { exigirClave } from "../../../primitivas/libro/publico";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { LARGO_MAXIMO_DEL_NOMBRE_O_RAZON_SOCIAL } from "../../../primitivas/texto/nombre-o-razon-social";
 import {
   esUuidCanonico,
   sucursalId,
@@ -44,16 +42,9 @@ import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 
 /**
  * Las dos lecturas de «Cobrar deuda» (DEC-CCL-030), con la acción de cobrar a cuenta y NADA más que lo que hace falta para cobrar: nunca el límite, el historial ni las notas de la cuenta.
- * Buscar: solo por nombre, con un mínimo de letras y un tope de resultados; devuelve id y nombre. La hoja: las deudas de las sucursales que ve quien cobra (la MISMA lectura que el cobro,
+ * Buscar: por nombre o por documento, con un mínimo de tres letras o números y un tope de resultados; devuelve id y nombre. La hoja: las deudas de las sucursales que ve quien cobra (la MISMA lectura que el cobro,
  * `cargosParaElReparto`), su total y dos avisos sí/no (hay deuda en otra sucursal; hay saldo a favor), sin importes de eso. Solo lectura: no escribe ni audita.
  */
-export const MINIMO_DE_LA_BUSQUEDA_DE_DEUDORES = 3;
-/** El tope de lo que se escribe es el del nombre que se busca: la regla vive en su primitiva. */
-export const LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES = LARGO_MAXIMO_DEL_NOMBRE_O_RAZON_SOCIAL;
-export const MAXIMO_DE_DEUDORES_ENCONTRADOS = 20;
-
-export type DeudorEncontrado = Readonly<{ clienteId: string; nombre: string }>;
-
 export type DeudaParaCobrarDelCliente = Readonly<{
   cargoId: string;
   /** De qué es (ticket o factura, con su número); `null` si el cargo no nació de ninguno (un ajuste o un comprobante cargado). */
@@ -76,7 +67,6 @@ export type HojaDeLaDeuda = Readonly<{
   sucursal: string | null;
 }>;
 
-export type ErrorAlBuscarDeudores = "BUSQUEDA_CORTA" | MotivoDeRechazo | ErrorDePersistencia;
 export type ErrorAlVerLaDeuda =
   "CLIENTE_NO_ENCONTRADO" | ErrorDeAlcance | MotivoDeRechazo | ErrorDePersistencia;
 
@@ -93,58 +83,6 @@ export type DependenciasDeCobrarDeuda<Tx extends TxDeCobranzaACuenta> = Readonly
   /** El nombre de una sucursal de la empresa (rotula cada caja), o `null`: lo lee la composición. */
   nombreDeLaSucursal: (tx: Tx, empresa: EmpresaId, sucursal: SucursalId) => Promise<string | null>;
 }>;
-
-export function armarBuscarClientesConDeuda<Tx extends TxDeCobranzaACuenta>(
-  d: DependenciasDeCobrarDeuda<Tx>,
-) {
-  return async function buscarClientesConDeuda(
-    contexto: ContextoOperativo,
-    entrada: Readonly<{ texto: string }>,
-  ): Promise<Resultado<readonly DeudorEncontrado[], ErrorAlBuscarDeudores>> {
-    const texto = entrada.texto.trim();
-    const hoy = hoyEnArgentina(contexto.ahora);
-    if (!hoy.ok) throw new Error("invariante rota: el reloj del contexto no da una fecha");
-    return d.transacciones.ejecutar(
-      { contexto, aislamiento: "read committed", soloLectura: true },
-      async (
-        tx,
-      ): Promise<Resultado<readonly DeudorEncontrado[], "BUSQUEDA_CORTA" | MotivoDeRechazo>> => {
-        const permiso = await exigirAccion(
-          d.reglas,
-          DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA.buscarClientesConDeuda.accion,
-          () => tx.autorizacion.delActor(contexto),
-        );
-        if (!permiso.ok) return permiso;
-        if (
-          texto.length < MINIMO_DE_LA_BUSQUEDA_DE_DEUDORES ||
-          texto.length > LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES
-        ) {
-          return err("BUSQUEDA_CORTA");
-        }
-        const ids = (await tx.cuentasDeClientes.listar(contexto.empresaId)).map((f) => f.parteId);
-        const conDeuda = [
-          ...new Set(
-            (await cargosAbiertosDeLasPartes(tx, contexto, ids, "A_COBRAR", hoy.valor)).map(
-              (c) => c.parteId,
-            ),
-          ),
-        ];
-        const datos = await datosDeLosClientes(tx, contexto.empresaId, conDeuda);
-        const encontrados = conDeuda.flatMap((clienteId) => {
-          const nombre = datos.get(clienteId)?.nombre ?? null;
-          return nombre !== null && coincideConLaBusqueda({ nombre, descripcion: null }, texto)
-            ? [{ clienteId, nombre }]
-            : [];
-        });
-        encontrados.sort(
-          (a, b) =>
-            a.nombre.localeCompare(b.nombre, "es") || a.clienteId.localeCompare(b.clienteId),
-        );
-        return ok(encontrados.slice(0, MAXIMO_DE_DEUDORES_ENCONTRADOS));
-      },
-    );
-  };
-}
 
 export function armarDeudaParaCobrar<Tx extends TxDeCobranzaACuenta>(
   d: DependenciasDeCobrarDeuda<Tx>,

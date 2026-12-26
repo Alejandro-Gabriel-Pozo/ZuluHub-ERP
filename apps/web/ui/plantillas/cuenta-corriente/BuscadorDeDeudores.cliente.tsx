@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { alcanzaParaBuscarDeudor } from "../../../../../src/primitivas/texto/busqueda-de-deudor";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import estilos from "./CuentaCorriente.module.css";
@@ -24,6 +25,7 @@ export function BuscadorDeDeudores({
   largoMaximo,
 }: PropsDeBuscadorDeDeudores) {
   const [texto, setTexto] = useState(consulta);
+  const alcanza = alcanzaParaBuscarDeudor(texto);
   return (
     <div className={estilos["cuerpo"]}>
       <form
@@ -40,11 +42,14 @@ export function BuscadorDeDeudores({
           tipo="search"
           autoComplete="off"
           largoMaximo={largoMaximo}
+          ayuda={alcanza ? undefined : textos.minimoParaBuscar}
           valor={texto}
           alCambiar={setTexto}
         />
         <div className={estilos["acciones"]}>
-          <Boton tipo="submit">{textos.botonBuscar}</Boton>
+          <Boton tipo="submit" deshabilitado={!alcanza}>
+            {textos.botonBuscar}
+          </Boton>
         </div>
       </form>
       {clientes === null ? null : clientes.length === 0 ? (

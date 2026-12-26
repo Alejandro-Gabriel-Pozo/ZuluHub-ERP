@@ -117,6 +117,7 @@ export function ReciboDeLoQueYaEntro({
   return (
     <Recibo textos={textos}>
       <p>{formatearFecha(encontrado.fecha)}</p>
+      <h2>{textos.queSePago}</h2>
       <ul className={estilos["ordenes"]}>
         {encontrado.imputaciones.map((i) => (
           <li key={i.cargoId}>

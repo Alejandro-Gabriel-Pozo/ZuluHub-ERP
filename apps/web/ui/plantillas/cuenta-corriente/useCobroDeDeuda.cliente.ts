@@ -12,7 +12,7 @@ import { useEnLinea } from "../../patrones/useEnLinea";
  */
 export type EstadoDelCobroDeDeuda<R> =
   | Readonly<{ tipo: "reposo" }>
-  /** Se mandó, no hubo respuesta y el servidor dice que no entró: se dice, y se puede volver a cobrar con la misma clave. */
+  /** Se mandó, no hubo respuesta y el cobro todavía no figura (puede llegar tarde): se dice, y se vuelve a cobrar con la MISMA clave, así entra uno solo. */
   | Readonly<{ tipo: "no_entro" }>
   | Readonly<{ tipo: "enviando" }>
   /** No se sabe si entró: se está preguntando. No se puede cobrar. */

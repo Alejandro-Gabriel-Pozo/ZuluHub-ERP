@@ -125,10 +125,10 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     requiere: REQUIERE_CUENTA_CORRIENTE,
   },
   "cliente-con-deuda-buscado": {
-    ficha: "src/modulos/cuenta_corriente/casos-de-uso/lecturas-de-cobrar-deuda.ts",
+    ficha: "src/modulos/cuenta_corriente/casos-de-uso/buscar-deudores.ts",
     propositos: [
       PROPOSITO_DE_COBRAR_DEUDA(
-        "Parte del nombre del cliente que debe, para encontrarlo en «Cobrar deuda»; no se guarda. El servidor exige un mínimo de letras y devuelve pocos resultados.",
+        "Parte del nombre o del documento del cliente que debe, para encontrarlo en «Cobrar deuda»; no se guarda. El servidor exige tres letras o números y devuelve pocos resultados, solo con el nombre.",
       ),
     ],
     consumidores: [BUSCAR_DEUDA],

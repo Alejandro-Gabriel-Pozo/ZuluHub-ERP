@@ -1404,6 +1404,46 @@
       "decision": "DEC-CCL-034"
     }
   },
+  "cuenta_corriente.cobrar_deuda.no_figura": {
+    "porDefecto": "Todavía no figura el cobro. Volvé a tocar “Cobrar”: si el anterior entró, no se cobra dos veces.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-035"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.minimo_para_buscar": {
+    "porDefecto": "Escribí al menos 3 letras o números.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-035"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.que_se_pago": {
+    "porDefecto": "Qué se pagó",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-035"
+    }
+  },
   "cuenta_corriente.compensar.titulo": {
     "porDefecto": "Compensar cuentas",
     "usos": [

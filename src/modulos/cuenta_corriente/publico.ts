@@ -155,14 +155,15 @@ export {
   crearConsultasDeCobrarDeuda,
 } from "./casos-de-uso/casos-de-cobranza-a-cuenta";
 export {
-  LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES,
-  MINIMO_DE_LA_BUSQUEDA_DE_DEUDORES,
   type CobroYaHecho,
   type DeudaParaCobrarDelCliente,
   type RepartoMostrado,
-  type DeudorEncontrado,
   type HojaDeLaDeuda,
 } from "./casos-de-uso/lecturas-de-cobrar-deuda";
+export {
+  LARGO_MAXIMO_DE_LA_BUSQUEDA_DE_DEUDORES,
+  type DeudorEncontrado,
+} from "./casos-de-uso/buscar-deudores";
 export {
   DECLARACIONES_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,

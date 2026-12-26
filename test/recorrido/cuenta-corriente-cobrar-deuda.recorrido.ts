@@ -209,6 +209,9 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar deuda", ()
     await pagina.getByRole("button", { name: "Sí, cobrar", exact: true }).click();
     await expect.poll(() => primera).toBe(false);
     await expect.poll(() => cobrar.isEnabled()).toBe(true);
+    await pagina
+      .getByText("Todavía no figura el cobro. Volvé a tocar “Cobrar”", { exact: false })
+      .waitFor();
     expect(await ingresos()).toBe(antes + 1);
     await pagina.getByRole("checkbox").nth(1).check();
     await cobrar.click();

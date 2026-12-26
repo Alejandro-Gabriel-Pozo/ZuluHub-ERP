@@ -1,11 +1,11 @@
 import { armarAnularCobranzaACuenta } from "./anular-cobranza-a-cuenta";
 import {
-  armarBuscarClientesConDeuda,
   armarCobroDeDeudaPorClave,
   armarPrevisualizarCobrarDeuda,
   armarDeudaParaCobrar,
   type DependenciasDeCobrarDeuda,
 } from "./lecturas-de-cobrar-deuda";
+import { armarBuscarClientesConDeuda } from "./buscar-deudores";
 import { armarCobroReciente } from "./cobro-reciente";
 import {
   armarCobrarACuenta,

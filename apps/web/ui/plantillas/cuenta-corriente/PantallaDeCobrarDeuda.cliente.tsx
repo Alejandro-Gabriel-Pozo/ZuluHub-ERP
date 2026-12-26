@@ -189,7 +189,7 @@ export function PantallaDeCobrarDeuda({
             </li>
           ))}
         </ul>
-        <h2>{textos.quePaga}</h2>
+        <h2>{textos.queSePago}</h2>
         <ul className={estilos["ordenes"]}>
           {cobrado.imputaciones.map((i) => {
             const deuda = deudas.get(i.cargoId);
@@ -343,9 +343,7 @@ export function PantallaDeCobrarDeuda({
           ) : null}
         </>
       )}
-      {envio.estado.tipo === "no_entro" ? (
-        <Aviso tono="aviso">{textosDeCobrar.noSePudo}</Aviso>
-      ) : null}
+      {envio.estado.tipo === "no_entro" ? <Aviso tono="aviso">{textos.noFigura}</Aviso> : null}
       {motivoSinPermiso === null ? null : <Aviso tono="aviso">{motivoSinPermiso}</Aviso>}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       <AvisoDeCobroReciente aviso={aviso} nombre={hoja.cliente.nombre} textos={textos} />

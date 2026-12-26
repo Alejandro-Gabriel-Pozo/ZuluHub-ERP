@@ -309,7 +309,13 @@ describe("PantallaDeCobrarDeuda", () => {
     await vi.waitFor(() => {
       expect(buscar).toHaveBeenCalledTimes(1);
     });
-    await expect.element(page.getByText("No se pudo cobrar. No se cobró nada.")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "Todavía no figura el cobro. Volvé a tocar “Cobrar”: si el anterior entró, no se cobra dos veces.",
+        ),
+      )
+      .toBeVisible();
     await expect.element(boton("Cobrar $ 100,00")).toBeEnabled();
     await userEvent.click(page.getByRole("checkbox").nth(1));
     await userEvent.click(boton("Cobrar $ 100,00"));
