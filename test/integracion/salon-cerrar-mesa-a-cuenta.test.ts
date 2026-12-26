@@ -437,6 +437,53 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
     expect((await asientos(c)).map((a) => a.importe)).toEqual(["500.00", "500.00"]);
   });
 
+  it("PRECUENTA de «Toda la mesa» (DEC-VEN-156): la parte a cuenta corriente va aparte, ni pagada ni faltante; el papel reemplaza y a la otra parte no se le avisa", async () => {
+    const p = await mesaConPlato();
+    const dividida = valorDe(
+      await m.salon.dividirCuenta(e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: p.cuenta,
+        partes: 2,
+        asignaciones: [{ lineaId: p.lineaId, forma: "COMPARTIDO", partes: [1, 2] }],
+        sucursalDeTrabajo: e.sucursal,
+      }),
+    );
+    const [h1, h2] = dividida.cuentas.map((x) => x.cuentaId) as [string, string];
+    const imprimir = async () =>
+      valorDe(
+        await m.salon.imprimirCuenta(e.gerente, {
+          cuentaId: p.cuenta,
+          claveIdempotencia: claveNueva(),
+          sucursalDeTrabajo: e.sucursal,
+        }),
+      );
+    await imprimir();
+    valorDe(
+      await cerrar(h1, await cliente(), { totalEsperado: { moneda: "ARS", monto: "500.00" } }),
+    );
+    await imprimir();
+    const fotos = await m.filas<{ foto: Record<string, unknown> }>(
+      "select foto from precuenta where cuenta_id = $1 order by numero",
+      [p.cuenta],
+    );
+    expect(fotos[0]?.foto).not.toHaveProperty("aCuenta");
+    expect(fotos[1]?.foto).toMatchObject({
+      total: "1000.00",
+      pagado: "0.00",
+      aCuenta: "500.00",
+      falta: "500.00",
+    });
+    expect(fotos[1]?.foto["reemplazaALasDe"]).toEqual(expect.any(String));
+    expect(
+      valorDe(
+        await m.salon.registrarCuentaMostrada(e.gerente, {
+          cuentaId: h2,
+          sucursalDeTrabajo: e.sucursal,
+        }),
+      ).cambioDesdeQueSeImprimio,
+    ).toBe(false);
+  });
+
   it("AISLAMIENTO: una cuenta de otra empresa, de otra sucursal o sin sucursal de trabajo es CUENTA_NO_ENCONTRADA y no escribe", async () => {
     const p = await mesaConPlato();
     const c = await cliente();

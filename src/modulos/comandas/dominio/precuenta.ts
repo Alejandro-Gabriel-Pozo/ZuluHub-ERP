@@ -27,6 +27,8 @@ export const TEXTOS_DE_LA_PRECUENTA = {
   total: "Total",
   pagado: "Pagado",
   faltaPagar: "Falta pagar",
+  /** Dueño, 26/12/2026: la parte cargada a la cuenta de un cliente no está pagada ni falta pagarla en la mesa (DEC-VEN-156). */
+  cuentaCorriente: "Cuenta corriente",
   cadaUno: "c/u",
 } as const;
 
@@ -52,8 +54,10 @@ export type FotoDePrecuenta = Readonly<{
   /** Textos decimales. */
   total: string;
   pagado: string;
-  /** `total - pagado`, calculado con dinero exacto al imprimir. */
+  /** `total - pagado - aCuenta`, calculado con dinero exacto al imprimir. */
   falta: string;
+  /** Lo cargado a cuenta corriente; no está si no hay nada (ni en las fotos guardadas antes). */
+  aCuenta?: string;
   /** `true` si la impresión anterior de la cuenta decía lo mismo (mismos renglones y total): el papel sale «Reimpresión». Lo decide quien guarda. */
   reimpresion?: boolean;
   /** La hora («21:40», de Argentina) de la impresión anterior cuando decía OTRA cosa; `null` si es la primera o la cuenta es la misma. Lo decide quien guarda. */
@@ -141,15 +145,25 @@ export function documentoDePrecuenta(
   const total = importeParaMostrar(foto.total);
   const pagado = importeParaMostrar(foto.pagado);
   const falta = importeParaMostrar(foto.falta);
-  if (!total.ok || !pagado.ok || !falta.ok) return err("IMPORTE_NO_MOSTRABLE");
+  const aCuenta = importeParaMostrar(foto.aCuenta ?? "0");
+  if (!total.ok || !pagado.ok || !falta.ok || !aCuenta.ok) return err("IMPORTE_NO_MOSTRABLE");
   // La letra grande ocupa el doble: entra la mitad de columnas.
   lineas.push(
     SEPARADOR,
     ...dosColumnas(TEXTOS_DE_LA_PRECUENTA.total, total.valor, columnas / 2, "GRANDE"),
   );
-  if (/[1-9]/.test(foto.pagado)) {
+  const hayPagado = /[1-9]/.test(foto.pagado);
+  const hayACuenta = /[1-9]/.test(foto.aCuenta ?? "0");
+  if (hayPagado) {
+    lineas.push(...dosColumnas(TEXTOS_DE_LA_PRECUENTA.pagado, pagado.valor, columnas, "NORMAL"));
+  }
+  if (hayACuenta) {
     lineas.push(
-      ...dosColumnas(TEXTOS_DE_LA_PRECUENTA.pagado, pagado.valor, columnas, "NORMAL"),
+      ...dosColumnas(TEXTOS_DE_LA_PRECUENTA.cuentaCorriente, aCuenta.valor, columnas, "NORMAL"),
+    );
+  }
+  if (hayPagado || hayACuenta) {
+    lineas.push(
       ...dosColumnas(TEXTOS_DE_LA_PRECUENTA.faltaPagar, falta.valor, columnas, "NEGRITA"),
     );
   }

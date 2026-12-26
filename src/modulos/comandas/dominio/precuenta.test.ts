@@ -105,6 +105,22 @@ describe("la precuenta: reimpresión y pago parcial", () => {
     ).not.toContain("Pagado");
   });
 
+  it("lo cargado a cuenta corriente va con su importe entre «Pagado» y «Falta pagar»; sin pagado, igual dice lo que falta", () => {
+    const texto = (cambios: Partial<FotoDePrecuenta>) =>
+      papel(58, foto(cambios))
+        .map((l) => l.texto.trim())
+        .filter((t) => /^(Total|Pagado|Cuenta corriente|Falta pagar) /.test(t))
+        .map((t) => t.replace(/\s+/g, " "));
+    expect(
+      texto({ total: "300.00", pagado: "100.00", aCuenta: "100.00", falta: "100.00" }),
+    ).toEqual(["Total 300,00", "Pagado 100,00", "Cuenta corriente 100,00", "Falta pagar 100,00"]);
+    expect(texto({ total: "300.00", pagado: "0.00", aCuenta: "100.00", falta: "200.00" })).toEqual([
+      "Total 300,00",
+      "Cuenta corriente 100,00",
+      "Falta pagar 200,00",
+    ]);
+  });
+
   it("un importe que no se puede mostrar no saca un papel a medias", () => {
     expect(
       documentoDePrecuenta(foto({ total: "abc" }), encabezado, { ancho: 58, reimpresion: false }),
