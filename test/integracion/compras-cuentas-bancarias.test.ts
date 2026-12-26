@@ -1,3 +1,4 @@
+import { lineaDelCambio } from "../../src/modulos/compras/dominio/aviso-de-cambio";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
@@ -657,6 +658,67 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(valorDe(await repasar(sistema))).toEqual({ avisos: 1 });
     expect(valorDe(await repasar(sistema))).toEqual({ avisos: 0 });
     expect(await contar(m, "aviso_de_cambio", "tipo = 'PAGADA_PARCIAL' AND nuevo = 50")).toBe(1);
+    // El renglón, palabra por palabra (dueño, 25/12 noche).
+    expect(
+      lineaDelCambio({
+        tipo: "PAGADA_PARCIAL",
+        numeroDeFactura: "0005-00001187",
+        importe: "100.00",
+        nuevo: "50.00",
+      }),
+    ).toBe(
+      "Cambió el monto de la factura 0005-00001187: ahora hay que pagar $ 50,00, no $ 100,00, porque ya se pagó una parte por otro medio.",
+    );
+  });
+
+  it("pago a cuenta: «no» por el total avisa que ya se pagó; «sí» por una parte no avisa; anular el pedido a la vez no deja el pago a medias", async () => {
+    const preparar = async () => {
+      const { m, factura } = await listo();
+      const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
+      await envios(m).correr({ pedidoId });
+      const pagar = (importe: string, esElPago: boolean) =>
+        c.casos.declararPagoACuenta(m.e.gerente, {
+          clave: nuevoId(),
+          proveedorId: m.proveedor,
+          fechaDePago: "2026-10-11",
+          medios: [{ medio: "OTRO", importe }],
+          imputaciones: [{ comprobanteId: factura, importe }],
+          delPedido: [{ pedidoId, esElPago }],
+        });
+      return { m, pedidoId, pagar };
+    };
+    const repasar = crearRepasoDeFacturasCambiadas({
+      transacciones: c.entorno,
+      libroDeProveedores: crearLibroDeProveedores(),
+    });
+    const sistema = (m: MundoDePagos) => ({
+      tipo: "OPERATIVO" as const,
+      empresaId: comoEmpresaId(m.e.empresa),
+      personaId: null,
+      marcaDeEntrada: null,
+      ahora: new Date(),
+    });
+    const total = await preparar();
+    expect(codigoDe(await total.pagar("12100.00", false))).toBe("ok");
+    expect(valorDe(await repasar(sistema(total.m)))).toEqual({ avisos: 1 });
+    expect(await contar(total.m, "aviso_de_cambio", "tipo = 'PAGADA'")).toBe(1);
+    const parte = await preparar();
+    expect(codigoDe(await parte.pagar("12050.00", true))).toBe("ok");
+    expect(valorDe(await repasar(sistema(parte.m)))).toEqual({ avisos: 0 });
+    const carrera = await preparar();
+    const [anulado, pagado] = await Promise.all([
+      c.casos.anularPedidoDePago(carrera.m.e.gerente, {
+        pedidoId: carrera.pedidoId,
+        motivo: "prueba",
+      }),
+      carrera.pagar("100.00", true),
+    ]);
+    expect(codigoDe(anulado)).toBe("ok");
+    // O entró antes de la anulación, o no se registró nada.
+    const pagos = await contar(carrera.m, "pago_a_proveedor");
+    expect([codigoDe(pagado), pagos]).toEqual(
+      pagos === 1 ? ["ok", 1] : ["PAGO_EL_PEDIDO_CAMBIO", 0],
+    );
   });
 
   it("el pago a cuenta que es el del pedido, o que no toca facturas pedidas, no avisa ni pide respuesta", async () => {

@@ -666,7 +666,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-253"
+      "decision": "DEC-COM-255"
     }
   },
   "compras.cuentas.contacto_bloqueado_sin_anterior": {
@@ -680,7 +680,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-253"
+      "decision": "DEC-COM-257"
     }
   },
   "compras.cuentas.origen_del_contacto": {
@@ -857,8 +857,8 @@
     }
   },
   "compras.pagos.el_pedido_cambio": {
-    "porDefecto": "El pedido cambió mientras registrabas el pago. Revisalo y volvé a intentar.",
-    "largoMaximo": 85,
+    "porDefecto": "No se registró el pago. El pedido cambió mientras registrabas el pago. Revisalo y volvé a intentar.",
+    "largoMaximo": 109,
     "usos": [
       {
         "como": "FUNCION",
@@ -872,7 +872,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-253"
+      "decision": "DEC-COM-257"
     }
   },
   "compras.diferencia.sin_resolver_al_pagar": {

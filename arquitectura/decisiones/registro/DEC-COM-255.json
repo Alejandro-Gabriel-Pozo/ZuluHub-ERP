@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Bloqueo: «Confirmá con el contacto anterior o pedile que confirme a otra persona con permiso, que no sea quien lo cambió.» Origen: Factura, Web, En persona u Otro con detalle; opciones fijas",
+  "decision": "«El texto del bloqueo está bien como quedó.» (25/12 noche). Origen del contacto: Factura, Web, En persona u Otro con detalle obligatorio; opciones fijas del sistema",
   "que_cambia": "Ficha del proveedor, al confirmar el CBU",
   "donde": "textos-de-cuentas-bancarias.ts; cuentas-bancarias.ts"
 }

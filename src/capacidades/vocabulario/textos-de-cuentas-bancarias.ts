@@ -33,9 +33,8 @@ const USO_AL_PEDIR = [
     nombre: "PaginaDePedirElPago",
   },
 ] as const;
-/** Lo que el dueño respondió el 25/12 a las 16:21 (DEC-COM-252) y lo que el orquestador propuso y espera su OK (DEC-COM-253). */
+/** Lo que el dueño respondió el 25/12 a las 16:21 (DEC-COM-252). */
 const DUENO_2 = { decision: "DEC-COM-252" } as const;
-const PADRE_2 = { decision: "DEC-COM-253" } as const;
 /** La pantalla de «Declarar pago». */
 const USO_AL_PAGAR = [
   {
@@ -51,6 +50,7 @@ const USO_AL_PAGAR = [
 ] as const;
 const DUENO_3 = { decision: "DEC-COM-255" } as const;
 const DUENO_4 = { decision: "DEC-COM-256" } as const;
+const DUENO_5 = { decision: "DEC-COM-257" } as const;
 const DUENO = { decision: "DEC-COM-250" } as const;
 const PADRE = { decision: "DEC-COM-251" } as const;
 
@@ -226,14 +226,14 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
       "El contacto se cambió hace menos de 30 días. Confirmá con el contacto anterior o pedile que confirme a otra persona con permiso, que no sea quien lo cambió.",
     largoMaximo: 166,
     usos: USO,
-    fuente: PADRE_2,
+    fuente: DUENO_3,
   },
   "compras.cuentas.contacto_bloqueado_sin_anterior": {
     porDefecto:
       "El contacto se cambió hace menos de 30 días y no queda guardado el anterior. Pedile a otra persona con permiso que lo confirme, que no sea quien lo cambió.",
     largoMaximo: 165,
     usos: USO,
-    fuente: PADRE_2,
+    fuente: DUENO_5,
   },
   "compras.cuentas.origen_del_contacto": {
     porDefecto: "De dónde salió el contacto",
@@ -298,9 +298,10 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     fuente: DUENO_4,
   },
   "compras.pagos.el_pedido_cambio": {
-    porDefecto: "El pedido cambió mientras registrabas el pago. Revisalo y volvé a intentar.",
-    largoMaximo: 85,
+    porDefecto:
+      "No se registró el pago. El pedido cambió mientras registrabas el pago. Revisalo y volvé a intentar.",
+    largoMaximo: 109,
     usos: USO_AL_PAGAR,
-    fuente: PADRE_2,
+    fuente: DUENO_5,
   },
 } as const;

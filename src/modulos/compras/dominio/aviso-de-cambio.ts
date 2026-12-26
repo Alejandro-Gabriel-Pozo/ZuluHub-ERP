@@ -93,7 +93,7 @@ export function lineaDelCambio(
     case "PAGADA":
       return `No pagues ${factura}, de ${pesos(d.importe)}: ya se pagó por otro medio.`;
     case "PAGADA_PARCIAL":
-      return `Cambió el monto de ${factura}: ahora hay que pagar ${pesos(d.nuevo)}, no ${pesos(d.importe)}, por un pago hecho fuera del pedido.`;
+      return `Cambió el monto de ${factura}: ahora hay que pagar ${pesos(d.nuevo)}, no ${pesos(d.importe)}, porque ya se pagó una parte por otro medio.`;
   }
 }
 
