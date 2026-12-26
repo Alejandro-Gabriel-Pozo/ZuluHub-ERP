@@ -355,7 +355,7 @@ jobs:
         shell: bash
         run: |
           set -eu
-          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "ensayo restauracion"
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "ensayo roles"
           cd "$RUNNER_TEMP/restauracion"
           # El rol dueño está en el manifiesto COMPLETO, que va dentro del archivo cifrado (el que está suelto en R2 no lo trae).
           dueno="$(tar -xOf archivo.tar manifiesto.json | jq -r '.rol // empty')"
@@ -372,9 +372,16 @@ jobs:
           }
           # Contraseña de un solo uso, solo en el descartable (la copia no trae contraseñas).
           printf 'ALTER ROLE "%s" WITH LOGIN PASSWORD \047%s\047;\nCREATE DATABASE hdn_ensayo OWNER "%s";\n' "$dueno" "$clave" "$dueno" \
-            | en_el_descartable psql -q -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 >/dev/null
-          # La salida de pg_restore puede traer filas: va a un archivo (que se cifra), nunca al registro.
-          if ! en_el_descartable pg_restore -h 127.0.0.1 -U postgres -d hdn_ensayo --no-owner --role="$dueno" --exit-on-error /respaldo/base.dump > restauracion-del-ensayo.log 2>&1; then
+            | en_el_descartable psql -q -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -v VERBOSITY=verbose >/dev/null
+          sub_paso "ensayo volcado"
+          # LO ÚNICO QUE NO SE RESTAURA: los privilegios por defecto de `cloud_admin` (rol interno de Neon). Restaurarlos exige ser ese rol o superusuario, y el ensayo corre como el
+          # dueño real SIN superusuario («permission denied to change default privileges», 26/12/2026). Solo alcanzan a objetos que cree `cloud_admin`, y las migraciones no corren como él.
+          en_el_descartable pg_restore -l /respaldo/base.dump > lista-completa.txt
+          grep -vE '^[0-9]+; [0-9]+ [0-9]+ DEFAULT ACL .* cloud_admin$' lista-completa.txt > lista-del-ensayo.txt
+          echo "Ensayo: entradas de privilegios por defecto de cloud_admin que no se restauran: $(($(wc -l < lista-completa.txt) - $(wc -l < lista-del-ensayo.txt)))."
+          # La salida de pg_restore puede traer filas: va a un archivo (que se cifra), nunca al registro. Al registro va solo el código del error, tomado del servidor descartable.
+          if ! en_el_descartable pg_restore -h 127.0.0.1 -U postgres -d hdn_ensayo --use-list=/respaldo/lista-del-ensayo.txt --no-owner --role="$dueno" --exit-on-error /respaldo/base.dump > restauracion-del-ensayo.log 2>&1; then
+            docker logs pedernal_restauracion_control 2>&1 | grep -E '\] (ERROR|FATAL):  ' >&2 || true
             echo "::error::No se pudo restaurar la copia a nombre del dueño real. El detalle está en el informe cifrado."
             exit 1
           fi
