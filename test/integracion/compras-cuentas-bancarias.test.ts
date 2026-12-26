@@ -705,6 +705,10 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     const parte = await preparar();
     expect(codigoDe(await parte.pagar("12050.00", true))).toBe("ok");
     expect(valorDe(await repasar(sistema(parte.m)))).toEqual({ avisos: 0 });
+    // «No», pero lo que queda (12050) es más que lo pedido (100): no cambia lo que hay que pagar y no sale aviso.
+    const sinCambio = await preparar();
+    expect(codigoDe(await sinCambio.pagar("50.00", false))).toBe("ok");
+    expect(valorDe(await repasar(sistema(sinCambio.m)))).toEqual({ avisos: 0 });
     const carrera = await preparar();
     const [anulado, pagado] = await Promise.all([
       c.casos.anularPedidoDePago(carrera.m.e.gerente, {
