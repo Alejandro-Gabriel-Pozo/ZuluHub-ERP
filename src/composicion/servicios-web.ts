@@ -85,6 +85,7 @@ export type DetalleDelServicioParaLaPantalla = Readonly<{
     totalCobrado: Importe;
     emitidoEn: string;
     saldado?: SaldadoParaMostrar;
+    cargadoAHabitacion?: Readonly<{ habitacion: string | null }>;
   }>[];
   siguiente: CursorDelDetalle | null;
 }>;
@@ -291,6 +292,9 @@ export function detalleDelServicioParaLaPantalla(
         totalCobrado: importe(t.totalCobrado),
         emitidoEn: t.emitidoEn,
         ...(t.saldado === undefined ? {} : { saldado: t.saldado }),
+        ...(t.cargadoAHabitacion === undefined
+          ? {}
+          : { cargadoAHabitacion: { habitacion: t.cargadoAHabitacion.habitacion } }),
       })),
       siguiente:
         detalle.siguiente === null

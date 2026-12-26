@@ -15,7 +15,12 @@ import { crearDirectorioDePartes } from "../../clientes/publico";
 import { ORIGEN_DEL_COBRO_DE_TICKET } from "../casos-de-uso/cobrar";
 import { esUuid, numeroDeCorreccion } from "../casos-de-uso/calculo";
 import type { RenglonParaFacturar, TicketDeJornada } from "../persistencia/tipos-de-lecturas";
-import { estaCargadoAHabitacion, sumaCargadaAHabitaciones } from "./cargado-a-habitaciones";
+import {
+  conHabitacion,
+  habitacionesDe,
+  sumaCargadaAHabitaciones,
+  type CargadoAHabitacion,
+} from "./cargado-a-habitaciones";
 import { esImprimible } from "./documento-del-ticket";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
 import { conSaldado, saldadosParaMostrar, type SaldadoParaMostrar } from "./saldados";
@@ -77,7 +82,7 @@ export type TicketDelDia = Readonly<{
   saldado?: SaldadoParaMostrar;
 }>;
 
-export type CargadoAHabitacion = Readonly<{ habitacion: string | null }>;
+export type { CargadoAHabitacion };
 
 export type TicketsDelDia = Readonly<{
   fechaNegocio: FechaCivil;
@@ -135,39 +140,6 @@ async function facturadosDe(
   }
   return ok(facturados);
 }
-
-/** El número de habitación de cada ticket cargado y sin cobrar; una lectura por estadía distinta. */
-async function habitacionesDe(
-  tx: TxDeConsultasDeVentas,
-  contexto: ContextoOperativo,
-  dependencias: DependenciasDeConsultasDeVentas,
-  filas: readonly Readonly<{
-    ticketId: string;
-    estado: string;
-    cargadoAEstadiaId: string | null;
-  }>[],
-): Promise<ReadonlyMap<string, CargadoAHabitacion>> {
-  const porEstadia = new Map<string, string | null>();
-  const cargados = new Map<string, CargadoAHabitacion>();
-  for (const f of filas) {
-    if (!estaCargadoAHabitacion(f) || f.cargadoAEstadiaId === null) continue;
-    let habitacion = porEstadia.get(f.cargadoAEstadiaId);
-    if (habitacion === undefined) {
-      const datos = await dependencias.habitacionDelTicket?.datosEnTx(
-        tx,
-        contexto,
-        f.cargadoAEstadiaId,
-      );
-      habitacion = datos?.habitacion ?? null;
-      porEstadia.set(f.cargadoAEstadiaId, habitacion);
-    }
-    cargados.set(f.ticketId, { habitacion });
-  }
-  return cargados;
-}
-
-const conHabitacion = (cargado: CargadoAHabitacion | undefined) =>
-  cargado === undefined ? {} : { cargadoAHabitacion: cargado };
 
 export async function ticketsDelDia(
   tx: TxDeConsultasDeVentas,
