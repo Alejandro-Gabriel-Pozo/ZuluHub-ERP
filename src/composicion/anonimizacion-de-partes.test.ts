@@ -194,7 +194,9 @@ describe("la lista de fuentes de impedimentos y los pasos de copia", () => {
     const conexion = { withTables: () => tablas } as unknown as Parameters<
       typeof armarAnonimizacionDePartesEnTx
     >[0];
-    const { anonimizacionDePartes } = armarAnonimizacionDePartesEnTx(conexion);
+    const { anonimizacionDePartes } = armarAnonimizacionDePartesEnTx(conexion, {
+      deLosTickets: () => Promise.resolve(new Map()),
+    });
     expect(await anonimizacionDePartes.impedimentos.impedimentos(EMPRESA, PARTE)).toEqual([]);
     expect(tablasLeidas).toContain("cuenta_del_cliente");
     expect(tablasLeidas.some((t) => t.startsWith("saldo_de_parte"))).toBe(true);

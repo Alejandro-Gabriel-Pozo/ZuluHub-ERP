@@ -3,6 +3,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
+import { armarSaldadoDeVentas } from "../../src/composicion/saldado-de-ventas";
 import { REGLAS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
   crearCasosDeUsoDeClientes,
@@ -74,7 +75,10 @@ describe.skipIf(base === null)("reservas: anonimizar el cliente de una estadía"
     entornoReservas = crearEntornoDeReservas(propia.base, 8);
     // La composición REAL de la anonimización (con el paso de reservas); solo se le puede inyectar un fallo DESPUÉS de que reservas ya vació sus estadías.
     entornoClientes = crearEntornoDePrueba(propia.base, 8, (tx) => {
-      const real = armarAnonimizacionDePartesEnTx(tx.db).anonimizacionDePartes;
+      const real = armarAnonimizacionDePartesEnTx(
+        tx.db,
+        armarSaldadoDeVentas(tx.db),
+      ).anonimizacionDePartes;
       return {
         ...tx,
         ...crearRepositoriosDeClientes(tx.db),

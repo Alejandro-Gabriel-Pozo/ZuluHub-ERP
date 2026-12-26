@@ -33,7 +33,6 @@ import { importeCero, importesIguales } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../puertos/transacciones";
-import { armarSaldadoDeVentas } from "./saldado-de-ventas";
 
 /**
  * Anonimizar una parte (`clientes`) sin que `clientes` conozca a los módulos de arriba (ADR-001): la composición arma, sobre la MISMA conexión de la transacción,
@@ -289,6 +288,7 @@ export function crearCopiasDePartes(pasos: readonly PasoDeCopiaDeParte[] = []): 
 /** Arma las fuentes de un registro sobre la conexión de la transacción. */
 function fuentesDeLaTransaccion(
   db: ConexionDeTransaccion,
+  saldadoDeVentas: SaldadoDeVentas,
   registro: typeof REGISTRO_DE_FUENTES,
 ): readonly FuenteDeImpedimentos[] {
   const modulos: ModulosDeLasFuentes = {
@@ -296,7 +296,7 @@ function fuentesDeLaTransaccion(
     cuentasDeClientes: crearRepositorioDeCuentasDeClientes(db.withTables<CuentaDelClienteDb>()),
     compras: crearRepositoriosDeCompras(db),
     ventas: crearRepositoriosDeVentas(db),
-    saldadoDeVentas: armarSaldadoDeVentas(db),
+    saldadoDeVentas,
     sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),
   };
   return registro.map((r) => r.armar(modulos));
@@ -304,11 +304,12 @@ function fuentesDeLaTransaccion(
 
 export function armarAnonimizacionDePartesEnTx(
   db: ConexionDeTransaccion,
+  saldadoDeVentas: SaldadoDeVentas,
 ): Readonly<{ anonimizacionDePartes: AnonimizacionDePartesEnTx }> {
   return {
     anonimizacionDePartes: {
       impedimentos: crearImpedimentosDeAnonimizacion(
-        fuentesDeLaTransaccion(db, REGISTRO_DE_FUENTES),
+        fuentesDeLaTransaccion(db, saldadoDeVentas, REGISTRO_DE_FUENTES),
       ),
       copias: crearCopiasDePartes([crearPasoDeAnonimizacionDeReservas(db)]),
     },

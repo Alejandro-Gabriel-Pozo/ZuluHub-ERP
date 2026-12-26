@@ -92,6 +92,7 @@ export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): PiezasDeModulosEnTx {
   const catalogo = crearRepositoriosDeCatalogo(db);
+  const saldadoDeVentas = armarSaldadoDeVentas(db);
   return {
     ...catalogo,
     roles: crearRepositorioDeRoles(db.withTables<IdentidadDb>()),
@@ -110,14 +111,14 @@ export function armarPiezasDeModulosEnTx(
     tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
     ...crearRepositoriosDePresupuestos(db),
     membreteDePresupuesto: armarMembreteDePresupuesto(db, catalogo),
-    ...armarAnonimizacionDePartesEnTx(db),
+    ...armarAnonimizacionDePartesEnTx(db, saldadoDeVentas),
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
-    saldadoDeVentas: armarSaldadoDeVentas(db),
+    saldadoDeVentas,
   };
 }
 
