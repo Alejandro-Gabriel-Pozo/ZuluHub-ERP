@@ -87,6 +87,9 @@ export type TextosDeLaMesa = Readonly<{
   cerrarSinConsumoAviso: string;
   cerrarSinCobrar: string;
   parteQuedaSinCobrar: string;
+  quePaso: string;
+  volvio: string;
+  sePerdio: string;
   enviadoACocina: string;
   pedirQueSalga: string;
   pedirQueSalgaTodo: string;
@@ -135,6 +138,9 @@ export function textosDeLaMesa(d: DiccionarioResuelto = {}): TextosDeLaMesa {
     pedirQueSalgaTodo: texto(d, "comandas.texto.salida_pedir_que_salga_todo"),
     anular: texto(d, "comandas.texto.anulacion_anular"),
     motivo: texto(d, "comandas.texto.anulacion_motivo"),
+    quePaso: texto(d, "comandas.texto.anulacion_que_paso"),
+    volvio: texto(d, "comandas.texto.anulacion_volvio"),
+    sePerdio: texto(d, "comandas.texto.anulacion_se_perdio"),
     cantidad: texto(d, "ventas.venta.cantidad"),
     reimprimir: texto(d, "comandas.texto.envio_reimprimir"),
     seImprimeUnaCopia: texto(

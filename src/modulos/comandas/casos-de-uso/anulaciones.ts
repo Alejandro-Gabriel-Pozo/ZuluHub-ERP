@@ -38,9 +38,6 @@ import { DECLARACIONES } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeComandas>;
 
-/** Hasta cuántos conflictos de serialización se repite una anulación (el repetido es seguro: ids derivados). */
-const REINTENTOS_AL_ANULAR = 10;
-
 /** Los motivos INTERNOS (códigos de máquina, no son textos de pantalla; E7 S-5): quitar un ítem que todavía no se mandó a cocina. */
 export const MOTIVO_SIN_ENVIAR = MOTIVO_DEL_SISTEMA.SIN_ENVIAR;
 
@@ -263,19 +260,8 @@ const exigirLoDeclarado = (
   tx: TxDeComandas,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeComandas,
-  caso: "anularItemEnviado" | "quitarSinEnviar",
+  caso: "quitarSinEnviar",
 ) => prepararComando(tx, contexto, dependencias.reglas, accionesDeCaso(DECLARACIONES[caso]));
-
-async function anularItem(
-  tx: TxDeComandas,
-  dependencias: DependenciasDeComandas,
-  contexto: ContextoOperativo,
-  entrada: EntradaDeAnularItemEnviado,
-): Promise<R<SalidaDeAnularItemEnviado>> {
-  const persona = await exigirLoDeclarado(tx, contexto, dependencias, "anularItemEnviado");
-  if (!persona.ok) return persona;
-  return anularItemEnviadoEnTx(tx, contexto, persona.valor, entrada);
-}
 
 /** La línea con el resto de una anulación parcial ya hecha (para devolverla al repetir): la que se derivó del aviso. */
 async function buscarResto(
@@ -303,19 +289,6 @@ async function renglonDeSalidaDe(
     actual = copia.lineaOrigenId;
   }
   return null;
-}
-
-export function armarAnularItemEnviado(dependencias: DependenciasDeComandas) {
-  return async function anularItemEnviado(
-    contexto: ContextoOperativo,
-    entrada: EntradaDeAnularItemEnviado,
-  ): Promise<R<SalidaDeAnularItemEnviado>> {
-    const resultado = await dependencias.transacciones.ejecutar(
-      { contexto, reintentos: REINTENTOS_AL_ANULAR },
-      (tx) => anularItem(tx, dependencias, contexto, entrada),
-    );
-    return traducir(resultado);
-  };
 }
 
 export type EntradaDeQuitarSinEnviar = Readonly<{ cuentaId: string; lineaId: string }>;

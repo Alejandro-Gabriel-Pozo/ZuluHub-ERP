@@ -111,6 +111,7 @@ describe.skipIf(base === null)("salón: stock de un plato anulado", () => {
         lineaId,
         cantidad: "1",
         motivo: "se arrepintió",
+        destino: "VOLVIO_O_NO_SE_PREPARO",
         avisoId: nuevoId(),
       }),
     );
