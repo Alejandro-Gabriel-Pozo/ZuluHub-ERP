@@ -28,12 +28,13 @@ import {
   estaSaldado,
   saldadaSoloConNotaDeCredito,
   type RepositoriosDeVentas,
+  type SaldadoDeVentas,
 } from "../modulos/ventas/publico";
 import { importeCero, importesIguales } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
+import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../puertos/transacciones";
-import type { LecturasDeLaVentaSaldada } from "./saldado-de-ventas";
 
 /**
  * Anonimizar una parte (`clientes`) sin que `clientes` conozca a los módulos de arriba (ADR-001): la composición arma, sobre la MISMA conexión de la transacción,
@@ -148,6 +149,13 @@ export function fuenteDeDiferenciasDeConciliacion(
     diferencias.hayDiferenciaSinCerrar(empresa, parteId),
   );
 }
+
+/** Lo que la anonimización mira de una venta a cuenta: con qué se saldó y si su factura ya salió (lo arma `saldado-de-ventas.ts`). */
+export type LecturasDeLaVentaSaldada = Readonly<{
+  saldado: SaldadoDeVentas;
+  /** Los comprobantes de esa lista que ya salieron (autorizados) y siguen valiendo. */
+  emitidos(empresa: EmpresaId, comprobanteIds: readonly string[]): Promise<ReadonlySet<string>>;
+}>;
 
 /**
  * (4): el cliente tiene un ticket EMITIDO (cerrado, sin cobrar en caja ni anular) a su nombre. SUPUESTO (DEC-CLI-006; pendiente de OK del dueño): una venta a cuenta saldada deja de trabar SOLO si ya no
