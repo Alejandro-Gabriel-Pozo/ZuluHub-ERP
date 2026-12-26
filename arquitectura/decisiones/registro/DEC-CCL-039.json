@@ -1,10 +1,10 @@
 {
   "id": "DEC-CCL-039",
   "fecha": "2026-12-26",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Si las notas de crédito aplicadas cubren solo una parte de la venta, no se anula; una venta compensada tampoco, hasta anular la compensación.",
   "que_cambia": "Qué anulaciones de ventas a cuenta se rechazan. Si se corrige, cambia cuándo se puede anular.",
-  "donde": "src/modulos/ventas/casos-de-uso/anulacion-con-notas.ts y anular-ticket.ts"
+  "donde": "Dueño 26/12/2026 (vía Padre). Pregunta: Aprobás que no se anule una venta cuando la nota de crédito aplicada es solo parcial, ni cuando está compensada, hasta anular la compensación. Respuesta: Lo apruebo."
 }
