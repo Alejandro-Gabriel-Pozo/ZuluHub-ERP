@@ -84,6 +84,7 @@ describe.skipIf(base === null)("cierre: lo anulado en parte", () => {
         lineaId,
         cantidad,
         motivo: "Se cayó",
+        destino: "VOLVIO_O_NO_SE_PREPARO",
         avisoId: nuevoId(),
       }),
     );
