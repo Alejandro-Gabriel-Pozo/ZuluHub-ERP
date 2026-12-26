@@ -33,6 +33,7 @@ const linea = (lineaId: string, comanda: string, descripcion: string) => ({
   importe: "100.00",
   nota: null,
   compartida: false,
+  quedaOtraParte: false,
   comanda,
   numeroDeEnvio: comanda === "ENVIADA" ? 1 : null,
   envioId: comanda === "ENVIADA" ? "e1" : null,
@@ -190,7 +191,7 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
           cuentas: [
             cuenta(1, [
               linea("a", "ENVIADA", "Milanesa"),
-              { ...linea("s", "ENVIADA", "Picada"), compartida: true },
+              { ...linea("s", "ENVIADA", "Picada"), compartida: true, quedaOtraParte: true },
             ]),
             cuenta(2, [linea("b", "ENVIADA", "Flan")]),
           ],
@@ -215,6 +216,45 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
         motivo: "se arrepintió",
       }),
     );
+  });
+
+  it("la ÚLTIMA parte en pie de un plato compartido pregunta qué pasó con el producto y manda la respuesta; mientras quede otra, no pregunta", async () => {
+    const con = async (quedaOtraParte: boolean) => {
+      const a = acciones();
+      const vista = await render(
+        pantalla(
+          a,
+          {},
+          {
+            ...dividida,
+            cuentas: [
+              cuenta(1, [
+                linea("a", "ENVIADA", "Milanesa"),
+                { ...linea("s", "ENVIADA", "Picada"), compartida: true, quedaOtraParte },
+              ]),
+              cuenta(2, [linea("b", "ENVIADA", "Flan")]),
+            ],
+          },
+        ),
+      );
+      await userEvent.click(cuentaN(1));
+      await userEvent.click(page.getByRole("button", { name: "Anular" }).nth(1));
+      await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se cayó");
+      return { a, vista, hoja: page.getByRole("dialog") };
+    };
+
+    const conOtra = await con(true);
+    expect(conOtra.hoja.getByRole("radiogroup").elements()).toHaveLength(0);
+    await userEvent.click(conOtra.hoja.getByRole("button", { name: "Anular" }));
+    expect(conOtra.a.anular).toHaveBeenCalledWith(expect.objectContaining({ destino: "" }));
+    await conOtra.vista.unmount();
+
+    const ultima = await con(false);
+    const confirmar = ultima.hoja.getByRole("button", { name: "Anular" });
+    await expect.element(confirmar).toBeDisabled();
+    await userEvent.click(ultima.hoja.getByLabelText("Se perdió o se consumió"));
+    await userEvent.click(confirmar);
+    expect(ultima.a.anular).toHaveBeenCalledWith(expect.objectContaining({ destino: "SE_PERDIO" }));
   });
 
   it("«Quitar» y «Enviar a cocina» van a la cuenta elegida", async () => {

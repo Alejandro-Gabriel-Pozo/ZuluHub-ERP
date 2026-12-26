@@ -123,6 +123,7 @@ const fichaParaLaPantalla = (f: FichaDeMesa): FichaParaLaPantalla => ({
       importe: l.importe,
       nota: l.nota,
       compartida: l.compartida,
+      quedaOtraParte: l.quedaOtraParte,
       comanda: l.comanda,
       numeroDeEnvio: l.numeroDeEnvio,
       envioId: l.envioId,

@@ -1,4 +1,5 @@
 import type { ImporteJson } from "../../../primitivas/dinero/importe";
+import type { Linea } from "../../ventas/publico";
 import type { EstadoDeMesa } from "../dominio/estado-de-mesa";
 
 /** Lo que devuelve la consulta de la ficha de una mesa (SAL-B; SAL-E2 suma el paso de cada línea y las hijas ya cobradas). Los tipos viven acá para que `consultas.ts` no pase del tope de líneas. */
@@ -16,6 +17,8 @@ export type LineaDeLaFicha = Readonly<{
   nota: string | null;
   /** El importe de una línea compartida entre cuentas («Compartido»). */
   compartida: boolean;
+  /** Plato compartido con otra parte en pie: anular esta no toca el plato y no se pregunta qué pasó con él. */
+  quedaOtraParte: boolean;
   /** Estado de comanda: lo que falta enviar, lo que espera y lo enviado con su número de envío. */
   comanda: "PARA_ENVIAR" | "ESPERA" | "ENVIADA";
   numeroDeEnvio: number | null;
@@ -24,6 +27,44 @@ export type LineaDeLaFicha = Readonly<{
   /** «De la mesa N»: el número de la mesa de la que vino el ítem por una unión. */
   deLaMesa: number | null;
 }>;
+
+/** Una línea vigente como la muestra la ficha: lo de la cuenta más lo de su comanda (`comanda` sin fila: todavía no salió). */
+export function armarLineaDeLaFicha(
+  l: Linea,
+  datos: Readonly<{
+    comanda:
+      | Readonly<{
+          envioId: string | null;
+          salida: string | null;
+          nota: string | null;
+          numeroDeEnvio: number | null;
+        }>
+      | undefined;
+    importe: string;
+    quedaOtraParte: boolean;
+    deLaMesa: number | null;
+  }>,
+): LineaDeLaFicha {
+  const f = datos.comanda;
+  const enviada = f?.envioId !== undefined && f.envioId !== null;
+  return {
+    lineaId: l.id,
+    posicion: l.posicion,
+    descripcion: l.descripcion,
+    varianteNombre: l.varianteNombre,
+    cantidad: l.cantidad,
+    precioUnitario: l.precioUnitario,
+    pasoDeCantidad: l.pasoDeCantidad,
+    importe: datos.importe,
+    nota: f?.nota ?? null,
+    compartida: l.importeFijo !== null,
+    quedaOtraParte: datos.quedaOtraParte,
+    comanda: enviada ? "ENVIADA" : (f?.salida ?? "AHORA") === "DESPUES" ? "ESPERA" : "PARA_ENVIAR",
+    numeroDeEnvio: f?.numeroDeEnvio ?? null,
+    envioId: f?.envioId ?? null,
+    deLaMesa: datos.deLaMesa,
+  };
+}
 
 export type CuentaDeLaFicha = Readonly<{
   cuentaId: string;

@@ -18,6 +18,7 @@ import {
   cuentaPorId,
   idDerivado,
   lineaPorId,
+  quedaOtraParteEnPie,
   MOTIVO_DEL_SISTEMA,
 } from "../../ventas/publico";
 import { rotuloDeEnvio } from "../dominio/envio";
@@ -121,9 +122,7 @@ export async function anularItemEnviadoEnTx(
 
   // Un plato compartido: mientras quede otra parte en pie, anular una no avisa a cocina (el plato se sigue haciendo).
   const plato = (await tx.cuentas.partesCompartidas(empresaId, [linea.id])).get(linea.id);
-  const quedaOtraParte = (plato?.partes ?? []).some(
-    (p) => p.lineaId !== linea.id && p.lineaEstado === "VIGENTE" && p.cuentaEstado !== "ANULADA",
-  );
+  const quedaOtraParte = quedaOtraParteEnPie(plato, linea.id);
   // Repetir la anulación de una parte que no dejó aviso: la línea ya está anulada con este motivo.
   if (plato !== undefined && linea.motivoDeAnulacion === entrada.motivo.trim()) {
     return ok(sinAviso(entrada.avisoId, true));

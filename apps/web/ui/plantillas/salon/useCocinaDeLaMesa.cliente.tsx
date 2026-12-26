@@ -106,7 +106,17 @@ export function useCocinaDeLaMesa(
     anular: (pedido: PedidoDeAnular, titulo: string, alTerminar: () => void) => {
       if (cuentaId === null) return;
       const i = intento(intentoDelAviso, JSON.stringify(pedido));
-      void ejecutar(acciones.anular, { cuentaId, ...pedido, avisoId: i.id }, (dato) => {
+      // La cuenta cambió (la otra mitad del plato se anuló mientras tanto): se cierra la hoja y se recarga, así vuelve a abrirse preguntando.
+      const anular: typeof acciones.anular = async (p) => {
+        const respuesta = await acciones.anular(p);
+        if (!respuesta.ok && respuesta.error.codigo === "SALON_CUENTA_CAMBIO") {
+          intentoDelAviso.current = null;
+          alTerminar();
+          recargar();
+        }
+        return respuesta;
+      };
+      void ejecutar(anular, { cuentaId, ...pedido, avisoId: i.id }, (dato) => {
         intentoDelAviso.current = null;
         alTerminar();
         if (!dato.yaExistia && dato.trabajoId !== "") {
