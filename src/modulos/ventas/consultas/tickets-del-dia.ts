@@ -1,3 +1,4 @@
+import type { MesaDeLaCuenta } from "../casos-de-uso/puertos-de-mesa";
 import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
@@ -208,8 +209,8 @@ export type CobroDeLaFicha = Readonly<{
 export type FichaDelTicketDelDia = Readonly<{
   ticketId: string;
   sucursalId: string;
-  /** La cuenta que el ticket cerró. */
-  cuentaId: string;
+  /** La mesa de la que es el ticket (entera o una parte); `null` si no es de una mesa. */
+  mesa: MesaDeLaCuenta;
   numero: number;
   numeroDeCorreccion: number;
   estado: EstadoDeTicket;
@@ -300,7 +301,7 @@ export async function fichaDelTicketDelDia(
   return ok({
     ticketId: t.id,
     sucursalId: t.sucursalId,
-    cuentaId: t.cuentaId,
+    mesa: (await dependencias.mesaDelTicket?.deLaCuentaEnTx(tx, contexto, t.cuentaId)) ?? null,
     numero: t.numero,
     numeroDeCorreccion: numeroDeCorreccion(t.ejemplarVigente),
     estado: t.estado,

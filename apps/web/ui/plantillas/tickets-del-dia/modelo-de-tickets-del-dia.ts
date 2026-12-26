@@ -69,8 +69,8 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   imprimible: boolean;
   saldado?: SaldadoParaLaPantalla;
   cargadoAHabitacion?: Readonly<{ habitacion: string | null }> | undefined;
-  /** La cuenta del ticket es una parte de una mesa dividida (DEC-VEN-156). */
-  deMesaDividida: boolean;
+  /** El ticket es de una mesa: entera o una parte de una dividida (DEC-VEN-156). */
+  deLaMesa: Readonly<{ forma: "PARTE" | "ENTERA"; conPlatoCompartido: boolean }> | null;
 }>;
 
 export type EstadoEscrito =

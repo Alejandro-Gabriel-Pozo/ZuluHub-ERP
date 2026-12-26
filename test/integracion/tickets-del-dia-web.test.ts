@@ -1,4 +1,3 @@
-import { err, ok } from "../../src/primitivas/resultado/resultado";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { REGLAS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
@@ -47,8 +46,6 @@ describe.skipIf(base === null)("composición web: tickets del día", () => {
     d = {
       consultas: () => consultas,
       consultasDeIdentidad: () => identidad,
-      // Sin salón no hay mesas divididas; la consulta real se prueba en salon-precuenta.
-      consultasDeSalon: () => ({ esParteDeMesaDividida: () => Promise.resolve(ok(false)) }),
       respuesta: { registrar: (x) => registrados.push(x) },
     };
   });
@@ -114,25 +111,9 @@ describe.skipIf(base === null)("composición web: tickets del día", () => {
     expect(r.dato.emitidoPor).toBe(correo);
     expect(JSON.stringify(r.dato)).not.toContain(e.gerente.personaId as string);
     expect(r.dato.anulacion).toBeNull();
-    expect(r.dato.deMesaDividida).toBe(false);
+    expect(r.dato.deLaMesa).toBeNull();
     expect(r.dato.cobros).toHaveLength(1);
     expect(r.dato.cobros[0]?.datosPendientes).toEqual([]);
-  });
-
-  it("sin permiso de mesas la ficha sale igual, sin el aviso; otro fallo de esa consulta no se esconde", async () => {
-    const { e, ticketId } = await vender();
-    const con = (error: "SIN_PERMISO" | "IDENTIFICADOR_INVALIDO") => ({
-      ...d,
-      consultasDeSalon: () => ({ esParteDeMesaDividida: () => Promise.resolve(err(error)) }),
-    });
-    const sinPermiso = await fichaDelTicketParaLaPantalla(con("SIN_PERMISO"), e.operador, {
-      ticketId,
-    });
-    if (!sinPermiso.ok) throw new Error("tenía que salir");
-    expect(sinPermiso.dato.deMesaDividida).toBe(false);
-    expect(
-      await fichaDelTicketParaLaPantalla(con("IDENTIFICADOR_INVALIDO"), e.operador, { ticketId }),
-    ).toMatchObject({ ok: false });
   });
 
   it("el pedido con una clave de más, o con un id mal escrito, se rechaza; un ticket ajeno, también", async () => {

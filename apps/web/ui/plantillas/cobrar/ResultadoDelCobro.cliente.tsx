@@ -56,7 +56,9 @@ export type PropsDeResultadoDelCobro = Readonly<{
   /** La venta quedó cargada a una habitación (con `aCuenta`): «Cargado a la habitación 12.». */
   cargadoA?: string | undefined;
   /** Solo al cobrar una cuenta de una mesa dividida (SAL-E2): el botón dice «Volver a las cuentas» y, si era la última, el resultado avisa «Mesa cobrada» (la mesa quedó libre). */
-  deLaDivision?: Readonly<{ rotuloDeVolver: string; mesaCobrada: string | null }> | undefined;
+  deLaDivision?:
+    | Readonly<{ rotuloDeVolver: string; mesaCobrada: string | null; conPlatoCompartido?: boolean }>
+    | undefined;
   nuevoId: () => string;
   esperaEntreVerificacionesMs?: number | undefined;
 }>;
@@ -152,7 +154,13 @@ export function ResultadoDelCobro({
         <AnularElTicket
           venta={venta}
           textos={textos}
-          deMesaDividida={deLaDivision !== undefined}
+          deLaMesa={
+            deLaDivision !== undefined
+              ? { forma: "PARTE", conPlatoCompartido: deLaDivision.conPlatoCompartido === true }
+              : deLaMesa
+                ? { forma: "ENTERA", conPlatoCompartido: false }
+                : null
+          }
           devolucion={
             venta.estado === "COBRADO" && !aCuenta
               ? devolucionAlAnularDeLaVenta(venta, medios, cajaId ?? null)

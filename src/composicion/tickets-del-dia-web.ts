@@ -23,7 +23,6 @@ export type DependenciasDeTicketsDelDiaWeb = Readonly<{
     "ticketsDelDia" | "fichaDelTicketDelDia"
   >;
   consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
-  consultasDeSalon: () => Pick<ReturnType<Web["consultasDeSalon"]>, "esParteDeMesaDividida">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -120,8 +119,8 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
   cargadoAHabitacion?: CargadoAHabitacion;
-  /** La cuenta de este ticket es una parte de una mesa dividida: anularlo pide avisar antes (DEC-VEN-156). */
-  deMesaDividida: boolean;
+  /** El ticket es de una mesa (entera o una parte): anularlo pide avisar antes (DEC-VEN-156). */
+  deLaMesa: Readonly<{ forma: "PARTE" | "ENTERA"; conPlatoCompartido: boolean }> | null;
   saldado?: SaldadoParaMostrar;
 }>;
 
@@ -158,20 +157,14 @@ export function fichaDelTicketParaLaPantalla(
       const personas = await d.consultasDeIdentidad().personasParaMostrar(contexto, { ids });
       // Sin permiso para ver personas, la ficha sale con el correo en `null`; cualquier otro fallo (base, entrada) no se esconde.
       if (!personas.ok && !esRechazo(personas.error)) return err(personas.error);
-      const parte = await d
-        .consultasDeSalon()
-        .esParteDeMesaDividida(contexto, { cuentaId: ficha.valor.cuentaId });
-      // Sin el módulo o sin permiso de mesas la ficha sale igual, sin el aviso; cualquier otro fallo no se esconde.
-      if (!parte.ok && !esRechazo(parte.error)) return err(parte.error);
       const correos = personas.ok ? personas.valor : new Map<string, string>();
       return ok({
-        deMesaDividida: parte.ok && parte.valor,
         ficha: ficha.valor,
         correoDe: (id: string) => correos.get(personaId(id)) ?? null,
       });
     },
-    ({ ficha: f, correoDe, deMesaDividida }) => ({
-      deMesaDividida,
+    ({ ficha: f, correoDe }) => ({
+      deLaMesa: f.mesa,
       ticketId: f.ticketId,
       numero: f.numero,
       numeroDeCorreccion: f.numeroDeCorreccion,
