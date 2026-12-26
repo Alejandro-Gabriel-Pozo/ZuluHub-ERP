@@ -34,7 +34,7 @@ import {
   traducir,
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
-import { lineasQueDescuentan } from "./platos-compartidos";
+import { lineasQueDescuentan, salidasDelCierre } from "./platos-compartidos";
 import type { ErrorDeVentas } from "./errores";
 import type { ExistenciaNegativaSinConfirmar, StockDeVentas } from "./puertos-de-stock";
 
@@ -126,41 +126,47 @@ async function descontarStock(
   // (así la receta cargada con la cuenta abierta descuenta). Los platos compartidos se descuentan una sola vez (`lineasQueDescuentan`).
   const marcadas = await lineasQueDescuentan(tx, contexto.empresaId, datos.vigentes);
   if (marcadas.length === 0) return ok(null);
-  // E8 §3.5: la línea de un combo va a stock como sus unidades selladas (nunca el combo).
-  const combos = await tx.lineasDeConjunto.deLasLineas(
-    contexto.empresaId,
-    marcadas.map((l) => l.id),
-  );
-  const paraStock = conPosicionesUnicas(
-    marcadas.flatMap((l) => lineasParaStockDe(l, unidadesParaStock(combos.get(l.id)))),
-  );
-  const hoy = await stock.controla(
-    tx,
-    contexto,
-    [...new Set(paraStock.map((l) => l.productoId))],
-    datos.sucursalId,
-  );
-  const aDescontar = paraStock.filter((l) => hoy.get(l.productoId)?.controla === true);
-  if (aDescontar.length === 0) return ok(null);
-  const deposito = await stock.depositoDeVenta(tx, contexto, datos.sucursalId);
-  if (deposito === null) return err("STOCK_SIN_DEPOSITO_DE_VENTA");
-  const renglones = renglonesParaStock(aDescontar);
-  if (!renglones.ok) return err("INVARIANTE_DE_VENTAS");
-  const salida = await stock.registrarSalidaEnTx(tx, contexto, {
-    origen: { tipo: "EJEMPLAR_DE_TICKET", id: datos.ejemplarId },
-    accion: "cuentas.cerrar",
-    depositoId: deposito.depositoId,
-    hechoEn: contexto.ahora,
-    fechaDeNegocio: datos.fechaDeNegocio,
-    renglones: renglones.valor,
-    confirmoExistenciaNegativa: datos.confirmoExistenciaNegativa,
-  });
-  if (salida.ok) return ok(null);
-  // El rechazo por existencia negativa sin confirmar tiene su error propio (la pantalla pide confirmar y reenvía); el resto de stock, como siempre.
-  return typeof salida.error === "object" &&
-    salida.error.error === "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR"
-    ? err(salida.error as ExistenciaNegativaSinConfirmar)
-    : err({ error: "STOCK_FALLIDO", causa: salida.error });
+  // Los platos compartidos salen en una salida propia cada uno (`salidasDelCierre`).
+  const salidas = await salidasDelCierre(tx, contexto.empresaId, marcadas, datos.ejemplarId);
+  for (const { origenId, lineas } of salidas) {
+    // E8 §3.5: la línea de un combo va a stock como sus unidades selladas (nunca el combo).
+    const combos = await tx.lineasDeConjunto.deLasLineas(
+      contexto.empresaId,
+      lineas.map((l) => l.id),
+    );
+    const paraStock = conPosicionesUnicas(
+      lineas.flatMap((l) => lineasParaStockDe(l, unidadesParaStock(combos.get(l.id)))),
+    );
+    const hoy = await stock.controla(
+      tx,
+      contexto,
+      [...new Set(paraStock.map((l) => l.productoId))],
+      datos.sucursalId,
+    );
+    const aDescontar = paraStock.filter((l) => hoy.get(l.productoId)?.controla === true);
+    if (aDescontar.length === 0) continue;
+    const deposito = await stock.depositoDeVenta(tx, contexto, datos.sucursalId);
+    if (deposito === null) return err("STOCK_SIN_DEPOSITO_DE_VENTA");
+    const renglones = renglonesParaStock(aDescontar);
+    if (!renglones.ok) return err("INVARIANTE_DE_VENTAS");
+    const salida = await stock.registrarSalidaEnTx(tx, contexto, {
+      origen: { tipo: "EJEMPLAR_DE_TICKET", id: origenId },
+      ejemplarDeLaVenta: datos.ejemplarId,
+      accion: "cuentas.cerrar",
+      depositoId: deposito.depositoId,
+      hechoEn: contexto.ahora,
+      fechaDeNegocio: datos.fechaDeNegocio,
+      renglones: renglones.valor,
+      confirmoExistenciaNegativa: datos.confirmoExistenciaNegativa,
+    });
+    if (salida.ok) continue;
+    // El rechazo por existencia negativa sin confirmar tiene su error propio (la pantalla pide confirmar y reenvía); el resto de stock, como siempre.
+    return typeof salida.error === "object" &&
+      salida.error.error === "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR"
+      ? err(salida.error as ExistenciaNegativaSinConfirmar)
+      : err({ error: "STOCK_FALLIDO", causa: salida.error });
+  }
+  return ok(null);
 }
 
 /**

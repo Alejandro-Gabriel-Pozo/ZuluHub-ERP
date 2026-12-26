@@ -20,6 +20,7 @@ import {
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
+import { platosADevolver } from "./platos-compartidos";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
@@ -96,7 +97,7 @@ function devolucionGuardada(
  * manda la pantalla), y caja calcula contra la base lo que queda por devolver por cada medio con que se cobró (`cajaParaVentas.devolverElRestoEnTx`: nada de importes del pedido;
  * el pedido puede cambiar el medio de una línea, `cambiosDeMedio`, DEC-VEN-120). Un ticket que no está cobrado no lleva ni acepta caja (`DEVOLUCION_NO_CORRESPONDE`) y se anula como siempre. La huella suma la caja solo si viene: las claves usadas antes
  * siguen dando la misma. Con stock cableado, devuelve en la MISMA transacción la salida de stock del ejemplar original (`revertirSalidaEnTx`: una sola vez, sin exigir el módulo
- * activo; sin salida previa no hace nada); un error de caja, de stock o de lo que sigue revierte la anulación entera. Audita `TICKET_ANULADO` (con la devolución, si la hubo).
+ * activo; sin salida previa no hace nada). Un plato compartido tiene su salida aparte y vuelve recién cuando ninguna otra cuenta lo tiene cobrado (`platosADevolver`); un error de caja, de stock o de lo que sigue revierte la anulación entera. Audita `TICKET_ANULADO` (con la devolución, si la hubo).
  */
 async function anular(
   tx: TxDeVentas,
@@ -276,12 +277,16 @@ async function anular(
   if (dependencias.stock !== undefined) {
     const original = await tx.tickets.ejemplarDeNumero(empresaId, ticket.id, 1);
     if (original === null) throw new Error("el ticket no tiene su ejemplar original");
-    const devuelto = await dependencias.stock.revertirSalidaEnTx(tx, contexto, {
-      origen: { tipo: "EJEMPLAR_DE_TICKET", id: original.id },
-      accion: "tickets.corregir",
-      detalle: detalleDeLaDevolucionDeStock(ticket.numero),
-    });
-    if (!devuelto.ok) return err({ error: "STOCK_FALLIDO", causa: devuelto.error });
+    // Lo propio del ticket y, aparte, los platos compartidos que ya no le quedan cobrados a ninguna otra cuenta.
+    const platos = await platosADevolver(tx, empresaId, ticket.cuentaId);
+    for (const id of [original.id, ...platos]) {
+      const devuelto = await dependencias.stock.revertirSalidaEnTx(tx, contexto, {
+        origen: { tipo: "EJEMPLAR_DE_TICKET", id },
+        accion: "tickets.corregir",
+        detalle: detalleDeLaDevolucionDeStock(ticket.numero),
+      });
+      if (!devuelto.ok) return err({ error: "STOCK_FALLIDO", causa: devuelto.error });
+    }
   }
   await tx.auditoria.registrar({
     empresaId,

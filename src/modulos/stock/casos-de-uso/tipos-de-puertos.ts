@@ -51,6 +51,8 @@ export type RenglonDeVenta = Readonly<{
 
 export type EntradaDeSalidaPorVenta = Readonly<{
   origen: OrigenDeVenta;
+  /** El ejemplar donde se juntan los avisos de la venta cuando el origen no es él (la salida aparte de un plato compartido). */
+  ejemplarDeLaVenta?: string | undefined;
   /** La acción de permiso con que el llamador autorizó la venta (se guarda en el libro). */
   accion: ClaveAccion;
   depositoId: string;
