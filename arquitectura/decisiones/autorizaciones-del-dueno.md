@@ -896,3 +896,37 @@ Cada viñeta de CLAUDE.md que menciona al dueño, con sus entradas.
   - 7: «Las tablas nuevas del vínculo entre cargos de la estadía y su factura son de Reservas (no de Fiscal), siguiendo el criterio de Ventas. No cambia lo que ves.»
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-77. Consumos a la habitación: textos en la reserva, en el ticket y en «Cobrar»
+
+- Fecha: 25/12/2026
+- Cita 1 (25/12, tanda de las 17:34; respuestas sobre #1426, puntos 1 a 3 y cierre):
+
+```text
+1. B, con tu texto. Pero falta la otra mitad: en la reserva, Recepción tiene que ver el estado real. Si falta la ficha, no puede figurar solo «Permite cargar consumos a la habitación» encendido. Debajo, que diga qué falta y lleve a completarlo, por ejemplo: «Todavía no se pueden cargar consumos: falta completar la ficha.» Confirmame qué ficha es, para que el texto la nombre bien.
+La regla no se afloja: sin ficha, no se carga. El servidor lo sigue controlando.
+2. Sí, «Cargado a la habitación», con el número si entra: «Cargado a la habitación 102».
+- No se suma como plata que falta en la caja del día: va en un total aparte.
+- Cuando se paga la estadía, el ticket pasa solo a cobrado. Si la carga se anula, deja de decirlo.
+- Es solo cómo se muestra: no cambia cómo se guarda la deuda.
+3. Sí, queda como está y anotado como intencional. Pero «Cobrar» apagado tiene que decir por qué y qué hacer: «Para cobrar, primero abrí la caja. Si es para una habitación, cargalo desde una mesa.»
+Anotá aparte, sin construir: cargar a la habitación no mueve efectivo, así que se podría permitir sin caja también en venta rápida. Lo decido si en el hotel se vuelve una molestia.
+Pasá los textos nuevos por Diseño con la versión corregida.
+Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Cita 2 (25/12, noche; punto 1):
+
+```text
+1. A. La regla mira si el cliente tiene documento HOY; pasaporte o documento extranjero también valen.
+- Los consumos ya cargados quedan como están: solo frena los nuevos.
+- Antes de migrar, listame cuántas estadías abiertas quedarían bloqueadas, para completar los documentos.
+- En la reserva, el aviso queda así: «Todavía no se pueden cargar consumos: falta el documento del cliente.» Con acceso para completarlo.
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - En la cita 1, punto 1, «B, con tu texto» acepta el texto que propuso el orquestador como opción B: «Esta habitación no permite cargar consumos. Cobralo en el momento o avisá a Recepción.» La frase no es del dueño.
+  - El aviso de la reserva que rige es el de la cita 2, que nombra el documento del cliente.
+  - Idea del dueño para después, sin construir: permitir cargar a la habitación sin caja abierta también en venta rápida.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
