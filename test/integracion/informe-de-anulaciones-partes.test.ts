@@ -170,4 +170,43 @@ describe.skipIf(base === null)("informe de anulaciones: líneas partidas", () =>
     expect(r.porPersona.map((p) => p.importe)).toEqual(["250.00"]);
     expect(await vigente(e)).toBe("750.00");
   });
+
+  it("las dos mitades de un plato compartido son un plato, con los dos importes", async () => {
+    const { e, cuentaId, lineas } = await mesaEnviada(["1", "1", "1"]);
+    const [uno, dos] = await dividirEnDos(e, cuentaId, [
+      { lineaId: lineas[0] as string, forma: "COMPARTIDO", partes: [1, 2] },
+      { lineaId: lineas[1] as string, forma: "ENTERO", parte: 1 },
+      { lineaId: lineas[2] as string, forma: "ENTERO", parte: 2 },
+    ]);
+    await anular(e, uno, await lineaVigente(uno, true));
+    await anular(e, dos, await lineaVigente(dos, true));
+    const r = await informe(e);
+    expect(r.porProducto.map((p) => [p.cantidad, p.importe])).toEqual([["1.0000", "500.00"]]);
+    expect(r.porPersona.map((p) => [p.anulaciones, p.importe])).toEqual([[2, "500.00"]]);
+  });
+
+  it("anulado en una mesa y después cambiada la cuenta: cada anulación dice la mesa donde se hizo", async () => {
+    const { e, cuentaId, lineas } = await mesaEnviada(["3"]);
+    const primera = await anular(e, cuentaId, lineas[0] as string);
+    const mudar = async (numero: number, columna: number) => {
+      const mesaId = nuevoId();
+      valorDe(
+        await m.salon.crearMesa(e.gerente, {
+          mesaId,
+          sucursalId: e.sucursal,
+          numero,
+          forma: "CUADRADA",
+          tamano: "CHICA",
+          sillas: 4,
+          columna,
+          fila: 1,
+        }),
+      );
+      valorDe(await m.salon.cambiarDeMesa(e.gerente, { cuentaId, mesaDestinoId: mesaId }));
+    };
+    await mudar(8, 3);
+    await anular(e, cuentaId, primera.lineaDelResto as string);
+    await mudar(9, 5);
+    expect((await informe(e)).detalle.map((d) => d.mesa).sort()).toEqual([7, 8]);
+  });
 });
