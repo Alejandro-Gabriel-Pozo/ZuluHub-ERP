@@ -11,6 +11,7 @@ import type { FacturadorDeTickets } from "./puertos-de-facturacion";
 import type { CuentaCorrienteDeVentas } from "./puertos-de-cuenta-corriente";
 import type { CuentaDeEstadiaDeVentas } from "./puertos-de-habitacion";
 import type { StockDeVentas } from "./puertos-de-stock";
+import type { SaldadoDeVentas } from "./saldado-del-ticket";
 import type { LecturasDeVentas } from "../persistencia/repositorio-de-lecturas";
 import type { RepositorioDeCuentas } from "../persistencia/repositorio-de-cuentas";
 import type { RepositorioDeLineasDeConjunto } from "../persistencia/repositorio-de-lineas-de-conjunto";
@@ -39,6 +40,8 @@ export type TxDeVentas = LecturaDeEstados &
     partes: RepositoriosDeClientes["partes"];
     /** El puntero ticket → comprobante (E1, 0029). */
     documentos: RepositorioDeDocumentos;
+    /** Con qué se saldó la venta cargada a la cuenta: una saldada con plata o compensación se factura. */
+    saldadoDeVentas: SaldadoDeVentas;
     /** El ticket con los renglones de su ejemplar vigente: lo que se factura (E1). */
     lecturasDeVentas: Pick<LecturasDeVentas, "ticketParaFacturar">;
     /** La zona de la empresa y el corte de la sucursal (`datosDeJornada`), para fechar por reloj. */

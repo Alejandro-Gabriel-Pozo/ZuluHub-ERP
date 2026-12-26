@@ -13,6 +13,7 @@ import type { FacturadorDeTickets } from "../casos-de-uso/puertos-de-facturacion
 import type { RepositorioDeDocumentos } from "../persistencia/repositorio-de-documentos";
 import type { RepositorioDeCuentas } from "../persistencia/repositorio-de-cuentas";
 import type { RepositorioDeServicios } from "../persistencia/repositorio-de-servicios";
+import type { SaldadoDeVentas } from "../casos-de-uso/saldado-del-ticket";
 
 /** Lo que recibe el trabajo de una consulta (ADR-005): solo lecturas y la carga de autorización. Por tipos, una consulta no escribe. */
 export type TxDeConsultasDeVentas = LecturasDeCatalogo &
@@ -28,6 +29,8 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
     >;
     /** El puntero ticket → comprobante (E1, 0029): qué tickets ya tienen documento. */
     documentos: Pick<RepositorioDeDocumentos, "vigentesDe">;
+    /** Con qué se saldó la venta cargada a la cuenta (solo lectura). */
+    saldadoDeVentas: SaldadoDeVentas;
     /**
      * De qué tickets hay un cobro vinculado a un comprobante de venta cargado afuera y vigente (CVC-4a; DEC-CVC-002): esos tickets NO están pendientes de facturar. La arma la composición con el módulo de
      * comprobantes cargados (ventas no lo importa); al anular el comprobante o desvincular el cobro, el ticket vuelve solo.

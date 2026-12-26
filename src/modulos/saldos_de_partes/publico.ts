@@ -73,6 +73,11 @@ export {
   type SaldoDeParte,
   type RepositorioDeSaldos,
 } from "./persistencia/repositorio-de-saldos";
+export {
+  crearLecturaDeSaldado,
+  type LecturaDeSaldado,
+  type SaldadoDeCargo,
+} from "./persistencia/saldado-de-cargos";
 export { anularAsientoEnTx, type AsientoAnulado } from "./casos-de-uso/anular-asiento";
 export type { TxDeSaldos } from "./casos-de-uso/contrato";
 export {

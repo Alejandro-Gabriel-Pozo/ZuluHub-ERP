@@ -203,3 +203,10 @@ export type {
 } from "./casos-de-uso/puertos-de-cuenta-corriente";
 export { MOTIVO_DEL_SISTEMA, motivoEscritoDeAnulacion } from "./dominio/motivo";
 export { sumaCargadaAHabitaciones } from "./consultas/cargado-a-habitaciones";
+export {
+  estaSaldado,
+  saldadaSoloConNotaDeCredito,
+  type SaldadoDelTicket,
+  type SaldadoDeVentas,
+} from "./casos-de-uso/saldado-del-ticket";
+export type { SaldadoParaMostrar } from "./consultas/saldados";

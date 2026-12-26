@@ -187,6 +187,10 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.estado.cortesia": { porDefecto: "Cortesía" },
   "ventas.ticket.estado.por_cobrar": { porDefecto: "Por cobrar" },
   "ventas.ticket.estado.cobrado_y_facturado": { porDefecto: "Cobrado y facturado" },
+  "ventas.ticket.estado.saldado_con_nota_de_credito": {
+    porDefecto: "Saldado con nota de crédito",
+  },
+  "ventas.ticket.estado.saldado_por_compensacion": { porDefecto: "Saldado por compensación" },
   "ventas.ticket.cobros": { porDefecto: "Cobros" },
   // Devolver lo cobrado de un ticket desde su ficha (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026; la maqueta M3 es de otra cosa). «Devolver» figura «A CONFIRMAR» en M3 y «Devoluciones» es la sección de la ficha:
   // los dos esperan la aceptación del orquestador por delegación (filas 173 y 174). El motivo, «Cancelar», «Anular», «Anulado» y el genérico reusan las claves aprobadas.
