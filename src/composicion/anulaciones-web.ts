@@ -13,12 +13,15 @@ import type { Web } from "./web";
 /**
  * El informe de anulaciones para la pantalla (DEC-IDE-015). Solo lee. El permiso (`informe_de_anulaciones.ver`), el alcance de la sucursal pedida, el tope del período y el de filas los decide la consulta; todo rechazo de negocio sale
  * como el genérico. Todo sale campo por campo (lista de permitidos), los importes como texto decimal con moneda (ADR-006) y los instantes en ISO UTC (la pantalla los muestra en hora de Argentina). Los ids de persona NO salen: en su
- * lugar va el correo (`personasParaMostrar`); si identidad no deja ver las personas, va `null` y no se inventa un nombre.
+ * lugar va el nombre para mostrar con el correo, o el correo solo si no tiene nombre (DEC-IDE-017); si identidad no deja ver las personas, va `null` y no se inventa un nombre.
  */
 
 export type DependenciasDeAnulacionesWeb = Readonly<{
   consultas: () => Pick<ReturnType<Web["consultasDeVentas"]>, "informeDeAnulaciones">;
-  consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
+  consultasDeIdentidad: () => Pick<
+    ReturnType<Web["consultasDeIdentidad"]>,
+    "personasParaMostrar" | "nombresDePersonas"
+  >;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -77,24 +80,30 @@ const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
   "SIN_PERMISO",
 ]);
 
-async function correosDe(
+/** Cómo se nombra a cada persona: «Nombre (correo)», o el correo solo. */
+async function personasDe(
   d: DependenciasDeAnulacionesWeb,
   contexto: ContextoOperativo,
   ids: readonly string[],
 ): Promise<Resultado<ReadonlyMap<string, string>, unknown>> {
-  const correos = new Map<string, string>();
+  const personas = new Map<string, string>();
+  const identidad = d.consultasDeIdentidad();
   for (let i = 0; i < ids.length; i += MAXIMO_DE_PERSONAS_POR_CONSULTA) {
-    const r = await d
-      .consultasDeIdentidad()
-      .personasParaMostrar(contexto, { ids: ids.slice(i, i + MAXIMO_DE_PERSONAS_POR_CONSULTA) });
-    if (!r.ok) {
-      // Sin permiso para ver personas, sale sin correo; cualquier otro fallo (base, entrada) no se esconde.
-      if (typeof r.error === "string" && MOTIVOS_DE_RECHAZO.has(r.error)) return ok(new Map());
-      return err(r.error);
+    const pedido = { ids: ids.slice(i, i + MAXIMO_DE_PERSONAS_POR_CONSULTA) };
+    const correos = await identidad.personasParaMostrar(contexto, pedido);
+    const nombres = correos.ok ? await identidad.nombresDePersonas(contexto, pedido) : correos;
+    if (!correos.ok || !nombres.ok) {
+      const error = !correos.ok ? correos.error : nombres.ok ? null : nombres.error;
+      // Sin permiso para ver personas, sale sin ellas; cualquier otro fallo (base, entrada) no se esconde.
+      if (typeof error === "string" && MOTIVOS_DE_RECHAZO.has(error)) return ok(new Map());
+      return err(error);
     }
-    for (const [id, correo] of r.valor) correos.set(id, correo);
+    for (const [id, correo] of correos.valor) {
+      const nombre = nombres.valor.get(id);
+      personas.set(id, nombre === undefined ? correo : `${nombre} (${correo})`);
+    }
   }
-  return ok(correos);
+  return ok(personas);
 }
 
 /** El informe de una sucursal en un período (`sucursalId`, `desde`, `hasta`). */
@@ -111,19 +120,19 @@ export function anulacionesParaLaPantalla(
       const informe = await d.consultas().informeDeAnulaciones(contexto, entrada);
       if (!informe.ok) return informe;
       // En «Por persona» están todas las personas del detalle (una vez por tipo de anulación).
-      const correos = await correosDe(d, contexto, [
+      const personas = await personasDe(d, contexto, [
         ...new Set(informe.valor.porPersona.map((p) => p.quien)),
       ]);
-      if (!correos.ok) return correos;
+      if (!personas.ok) return personas;
       return ok({
         informe: informe.valor,
-        correoDe: (id: string) => correos.valor.get(personaId(id)) ?? null,
+        personaDe: (id: string) => personas.valor.get(personaId(id)) ?? null,
       });
     },
-    ({ informe, correoDe }) => ({
+    ({ informe, personaDe }) => ({
       detalle: informe.detalle.map((a) => ({
         tipo: a.tipo,
-        persona: correoDe(a.quien),
+        persona: personaDe(a.quien),
         cuando: a.cuando.toISOString(),
         producto: a.producto,
         cantidad: a.cantidad,
@@ -136,7 +145,7 @@ export function anulacionesParaLaPantalla(
       })),
       porPersona: informe.porPersona.map((p) => ({
         tipo: p.tipo,
-        persona: correoDe(p.quien),
+        persona: personaDe(p.quien),
         anulaciones: p.anulaciones,
         importe: pesos(p.importe),
       })),

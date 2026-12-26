@@ -106,6 +106,34 @@ describe.skipIf(base === null)(
       expect(rb).toEqual({ ok: true, valor: new Map([[b.gerente.id, b.gerente.email]]) });
     });
 
+    it("el nombre para mostrar es de cada empresa: solo vuelve el cargado en la propia, y sin permiso no hay nombres", async () => {
+      const a = await empresaConGente();
+      const b = await empresaConGente();
+      await crearMembresiaDeBase(dueno, b.e.empresa, a.operador.id, "OPERADOR");
+      // El disparador de 0291 exige una persona identificada: para sembrar el dato se lo apaga solo en esta base de pruebas.
+      await dueno.query(
+        "alter table membresia disable trigger membresia_nombre_para_mostrar_auditoria",
+      );
+      await dueno.query(
+        "update membresia set nombre_para_mostrar = 'Sofi' where empresa_id = $1 and persona_id = $2",
+        [a.e.empresa, a.operador.id],
+      );
+      await dueno.query(
+        "alter table membresia enable trigger membresia_nombre_para_mostrar_auditoria",
+      );
+      const ids = [a.operador.id, a.gerente.id];
+      expect(
+        await consultas.nombresDePersonas(comoEmpresa(a.e.empresa, a.gerente.id), { ids }),
+      ).toEqual({ ok: true, valor: new Map([[a.operador.id, "Sofi"]]) });
+      // La misma persona es de las dos empresas: en la otra no se ve ese nombre.
+      expect(
+        await consultas.nombresDePersonas(comoEmpresa(b.e.empresa, b.gerente.id), { ids }),
+      ).toEqual({ ok: true, valor: new Map() });
+      expect(
+        await consultas.nombresDePersonas(comoEmpresa(a.e.empresa, b.gerente.id), { ids }),
+      ).toEqual({ ok: false, error: "SIN_PERMISO" });
+    });
+
     it("una persona con membresía en dos empresas se nombra en ambas, pero cada empresa solo ve las suyas", async () => {
       const a = await empresaConGente();
       const b = await empresaConGente();

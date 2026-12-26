@@ -5,7 +5,7 @@ import { armarHistorialDelRol } from "./historial-del-rol";
 import { armarListarInvitacionesPendientes } from "./listar-invitaciones-pendientes";
 import { armarListarMiembros } from "./listar-miembros";
 import { armarListarRoles } from "./listar-roles";
-import { armarPersonasParaMostrar } from "./personas-para-mostrar";
+import { armarNombresDePersonas, armarPersonasParaMostrar } from "./personas-para-mostrar";
 import { armarTraspasoEnCurso } from "./traspaso-en-curso";
 import { armarRolesAsignables } from "./roles-asignables";
 import { armarVerRol } from "./ver-rol";
@@ -22,6 +22,7 @@ export function crearConsultasDeIdentidad(dependencias: DependenciasDeConsultasD
     listarInvitacionesPendientes: armarListarInvitacionesPendientes(dependencias),
     traspasoEnCurso: armarTraspasoEnCurso(dependencias),
     personasParaMostrar: armarPersonasParaMostrar(dependencias),
+    nombresDePersonas: armarNombresDePersonas(dependencias),
     listarRoles: armarListarRoles(dependencias),
     verRol: armarVerRol(dependencias),
     historialDelRol: armarHistorialDelRol(dependencias),
