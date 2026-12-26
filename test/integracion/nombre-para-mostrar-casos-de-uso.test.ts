@@ -219,7 +219,7 @@ describe.skipIf(base === null)(
       await editar(e.ctx, operador.id, "Ana", 1);
       expect(await editar(e.ctx, operador.id, "Otro", 1)).toEqual({
         ok: false,
-        error: "EDICION_DESACTUALIZADA",
+        error: "NOMBRE_PARA_MOSTRAR_DESACTUALIZADO",
       });
       expect(await editar(e.ctx, operador.id, "", 2)).toEqual({
         ok: true,
@@ -262,7 +262,7 @@ describe.skipIf(base === null)(
 
       expect(resultados.filter((r) => r.ok)).toHaveLength(1);
       expect(resultados.filter((r) => !r.ok)).toEqual([
-        { ok: false, error: "EDICION_DESACTUALIZADA" },
+        { ok: false, error: "NOMBRE_PARA_MOSTRAR_DESACTUALIZADO" },
       ]);
       expect((await estado(e, operador.id))?.version).toBe(2);
       expect(await historial(e)).toHaveLength(1);

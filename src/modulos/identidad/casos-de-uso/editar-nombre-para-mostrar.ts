@@ -26,7 +26,7 @@ type ErrorPropio =
   | "MEMBRESIA_NO_ENCONTRADA"
   | "MEMBRESIA_INACTIVA"
   | "NOMBRE_PARA_MOSTRAR_INVALIDO"
-  | "EDICION_DESACTUALIZADA";
+  | "NOMBRE_PARA_MOSTRAR_DESACTUALIZADO";
 
 type ErrorDeNegocio = ErrorPropio | ErrorDeAlcance | MotivoDeRechazo | EmpresaNoOpera;
 
@@ -38,7 +38,7 @@ export type ErrorAlEditarNombreParaMostrar = ErrorDeNegocio | ErrorDePersistenci
  * que desactivar (H2): con alcance parcial no se toca a quien tiene alcance total ni a quien trabaja fuera de las sucursales propias.
  *
  * Pedir lo que ya hay es `cambiado: false`, sin escribir (también con la versión vieja: el doble toque no falla). Con otro valor, una versión que ya no es la de la membresía es
- * `EDICION_DESACTUALIZADA`. El historial (quién, cuándo, antes y después) lo deja la base en la misma transacción (disparador de 0291): acá no se audita de nuevo.
+ * `NOMBRE_PARA_MOSTRAR_DESACTUALIZADO`. El historial (quién, cuándo, antes y después) lo deja la base en la misma transacción (disparador de 0291): acá no se audita de nuevo.
  */
 export function crearEditarNombreParaMostrar({ transacciones, reglas }: DependenciasDeIdentidad) {
   return async function editarNombreParaMostrar(
@@ -85,7 +85,7 @@ export function crearEditarNombreParaMostrar({ transacciones, reglas }: Dependen
           entrada.versionEsperada,
           nombre.valor,
         );
-        return escrito ? ok({ cambiado: true }) : err("EDICION_DESACTUALIZADA");
+        return escrito ? ok({ cambiado: true }) : err("NOMBRE_PARA_MOSTRAR_DESACTUALIZADO");
       },
     );
   };

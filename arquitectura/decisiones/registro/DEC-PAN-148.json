@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-148",
+  "fecha": "2026-12-26",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al rechazar el nombre para mostrar se dice el motivo: si no es válido, que use al menos una letra, sin emojis ni arroba; si otra persona lo cambió antes, que lo revise y vuelva a guardar.",
+  "que_cambia": "Son propuestas de Diseño: no salen a producción sin el OK del dueño. Si los cambia, se cambian en el catálogo.",
+  "donde": "src/capacidades/vocabulario/catalogo-usuarios.ts"
+}

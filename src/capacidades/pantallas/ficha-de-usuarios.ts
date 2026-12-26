@@ -211,6 +211,22 @@ export const FICHA_DE_USUARIOS = {
         donde: "DEC-IDE-017, con la cita del dueño (decisiones del dueño, vía Padre)",
       },
     },
+    "usuarios.error.nombre_invalido": {
+      usos: ["respuesta-de-usuarios.ts (código USUARIOS_NOMBRE_INVALIDO)"],
+      fuente: {
+        decidio:
+          "propuesto por Diseño; el dueño todavía no lo aprobó (DEC-PAN-148, PENDIENTE_DE_OK)",
+        donde: "arquitectura/decisiones/registro/DEC-PAN-148.json",
+      },
+    },
+    "usuarios.error.nombre_cambiado": {
+      usos: ["respuesta-de-usuarios.ts (código USUARIOS_NOMBRE_CAMBIADO)"],
+      fuente: {
+        decidio:
+          "propuesto por Diseño; el dueño todavía no lo aprobó (DEC-PAN-148, PENDIENTE_DE_OK)",
+        donde: "arquitectura/decisiones/registro/DEC-PAN-148.json",
+      },
+    },
     "usuarios.invitar.email_de_google": {
       usos: [USO_DEL_FORMULARIO + " (ayuda bajo el campo Email)"],
       fuente: {
