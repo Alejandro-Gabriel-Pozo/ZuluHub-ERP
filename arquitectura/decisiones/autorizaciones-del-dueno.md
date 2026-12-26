@@ -973,3 +973,130 @@ FACTURAR UNA VENTA A CUENTA IMPAGA. Sí, se puede facturar aunque «facturar ant
 - Cada punto se asienta como decisión en el trabajo que lo construye, citando esta acta.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-79. Tanda del 26/12 (08:19): facturación de la estadía, factura T, avisos, plato compartido y saldo a favor
+
+- Fecha: 26/12/2026
+- Cita 1 (26/12, 08:19; mensaje del dueño copiado entero):
+
+```text
+RESPUESTAS (26/12, tanda de las 08:19)
+
+1. Sí a los tres y a «Pendientes de facturar». Si faltan varias noches, un solo aviso las nombra a todas. En 1c, decime qué puede hacer hoy administración: si no tiene cómo resolverlo, es el caso real que te pedí avisarme y se construye. Nadie cambia la alícuota solo para que salga.
+
+2. Sí. Pide solo lo que esa factura necesita.
+
+3. CAMBIAR:
+- El aviso sale solo si el pago puede ser del exterior: tarjeta o transferencia. Si todo se pagó en efectivo o con medios argentinos, va B sin aviso. Si no se sabe de dónde es la tarjeta, se pregunta.
+- Texto: «Este huésped podría llevar factura T por el alojamiento y el desayuno (turista del exterior que paga con tarjeta o transferencia del exterior). El sistema todavía no la emite. Si corresponde, emitila en ARCA y cargala en comprobantes de venta. Si no corresponde, emití la B e indicá el motivo.»
+- Motivos: «Pagó con un medio argentino o en efectivo», «Pagó una parte con otro medio», «No es turista del exterior» y «Otro», con detalle.
+- «Se emitió la T» pide vincular el comprobante cargado. Marca como facturado solo lo que esa T incluye; los demás consumos siguen pendientes y van aparte.
+- El alojamiento no puede quedar en una T y en una B a la vez. Lo impide la base.
+- El total de la T viene con el IVA ya descontado. Decime cómo queda el saldo de la estadía: esa diferencia no puede figurar como deuda del huésped.
+- El aviso se puede apagar por empresa, solo el gerente.
+
+4. Sí, para los dos botones. Si no hay nadie con permiso, la salida se registra, la factura queda en «Pendientes de facturar» y se manda después.
+
+5. Sí, y lo controla el servidor. Si la venta o la estadía ya tiene cliente, no se lo puede sacar al facturar para que salga como consumidor final. Cambiar la condición de IVA en la ficha queda registrado.
+
+6. Sí. Muestra solo lo de ese ticket, sin dar acceso a las mesas.
+
+7. Sí, con esta condición: el aviso no deja sin salida. Para un plato compartido: «Es parte de un plato compartido. Si lo volvés a vender, avisale a quien controla el stock: puede descontarse dos veces.» Y listame esos casos para corregirlos con un ajuste.
+
+8. Sí.
+
+9. De acuerdo. Las cuentas cerradas sin cobrar siguen siendo solo de gerente y administrador.
+
+10. El primero, sí. El segundo, como los demás avisos: «Pedile a alguien con el permiso «{permiso}» que la facture.» Una empresa puede dárselo a otro rol.
+
+11. De acuerdo. La seña cuenta como cobrada el día que entró, no otra vez al usarla.
+```
+
+- Cita 2 (26/12, justo después de la anterior; completa los puntos 1c y 3; copiada entera):
+
+```text
+COMPLETA MIS RESPUESTAS 1c Y 3 (26/12)
+
+A. NOCHE CON DISTINTO IVA
+Verificá en el código si hoy administración puede hacer esto, y qué falta:
+1. Primero revisa si la alícuota de cada producto está bien. Si una está mal cargada, se corrige el producto, se anula el cargo y se vuelve a cargar. Queda registrado.
+2. Si las dos son correctas, emite la factura en ARCA, con un renglón por cada IVA, la carga en comprobantes de venta y la vincula a la estadía. Esos cargos quedan facturados y no se pueden facturar otra vez.
+Texto: «La noche del 25/12 suma productos con distinto IVA y el sistema todavía no puede emitir esa factura. Avisale a administración: tiene que revisar el IVA o emitirla en ARCA y cargarla.»
+La solución de fondo es que el sistema separe la noche en un renglón por alícuota. Proponeme el plan, sin construir. Decime también si ya hay casos en la configuración del hotel: si los hay, va antes de usar la factura de la estadía.
+
+B. SALDO CON FACTURA T
+Un renglón negativo en la cuenta de la estadía: «Reintegro de IVA, factura T {número}».
+- El importe sale de la T cargada, no lo calcula el sistema ni se escribe aparte. No puede superar el IVA del alojamiento y el desayuno. Los demás consumos no llevan reintegro.
+- Se crea solo al vincular la T, una sola vez, aunque haya doble clic o dos personas a la vez. Vínculo y renglón se guardan juntos o no se guarda ninguno.
+- No es un descuento, ni un pago, ni una nota de crédito: tiene su propio tipo. No entra en la caja ni baja las ventas en los informes.
+- No se borra. Si la T se anula con nota de crédito T, un renglón contrario lo compensa. Si la nota es parcial, por su parte.
+- Si el huésped ya había pagado el total, la diferencia queda a su favor y se devuelve por el camino que ya existe, con registro.
+- Antes de cobrar, recepción tiene que poder ver cuánto se cobra con reintegro, para no cobrar de más y después devolver. Proponeme cómo, porque la T se emite cuando ya se verificó el medio de pago.
+Mostrame un ejemplo con alojamiento, un consumo del restaurante y el saldo en cero.
+```
+
+- Cita 3 (26/12, 08:27; copiada entera):
+
+```text
+CIERRE DE FACTURA T (26/12, tanda de las 08:27)
+
+A. ALOJAMIENTO CON DESAYUNO
+En HDN no se vende alojamiento sin desayuno. Es un solo cargo y un solo renglón, «con desayuno», sin precio separado. En la T entra entero como alojamiento con desayuno. Si el huésped no desayuna, no se descuenta nada. Un desayuno vendido suelto es un consumo aparte. Que sea configuración de la tarifa, no una regla fija: otro hotel puede venderlo separado.
+
+B. PREGUNTA AL FACTURAR: «¿Cómo pagó el alojamiento?»
+Solo aparece si el responsable puede ser turista del exterior. Si los pagos ya registrados alcanzan para saberlo, viene contestada y se puede corregir.
+1. «Todo con tarjeta o transferencia del exterior»: corresponde T. Muestra el aviso ya aprobado.
+2. «Todo con medios argentinos o en efectivo»: va B. El efectivo en dólares o reales también entra acá.
+3. «Una parte con cada uno»: va B por el total.
+4. «Todavía no pagó o no se sabe»: no se emite. Queda en «Pendientes de facturar», y la salida se registra igual.
+La respuesta reemplaza los motivos de pago que puse antes: no se pregunta dos veces. Quedan como motivos aparte «No es turista del exterior» y «Otro», con detalle.
+Las respuestas 2 y 3 las puede dar recepción y emitir la B. Emitir B después de contestar la 1 lo hacen solo gerente y administrador, con motivo. Queda quién contestó y cuándo.
+
+C. «QUITAR LA T VINCULADA»
+Solo gerente y administrador, con motivo:
+- «Se vinculó por error»;
+- «Se anuló en ARCA»: pide vincular la nota de crédito T.
+Confirmación: «Vas a quitar la factura T {número} de esta estadía. El reintegro de {importe} se anula y el alojamiento vuelve a quedar pendiente de facturar. Esto no anula la factura en ARCA.»
+Botones: «Quitar» y «Volver».
+- El vínculo y el renglón no se borran: se compensan con un registro nuevo, todo junto o nada. Un doble clic no lo hace dos veces.
+- Si la estadía ya estaba saldada, avisa antes de confirmar: «La estadía va a quedar con {importe} por cobrar.»
+- Si se quitó por error de vínculo, antes de emitir una B preguntar: «¿El huésped tiene otra factura T emitida por esta estadía?» Si la tiene, se vincula esa.
+
+Si tus cuatro opciones o tu texto eran distintos, pegámelos.
+```
+
+- Cita 4 (26/12, 08:31; copiada entera; el mensaje llegó cortado al final y no se completa):
+
+```text
+FACTURA T: EL SISTEMA AVISA, EL NEGOCIO DECIDE (26/12, tanda de las 08:31)
+
+1. Sale la pregunta «¿Cómo pagó el alojamiento?» con sus cuatro opciones. No se construye.
+
+2. Queda un solo aviso al facturar, si el responsable puede ser turista del exterior:
+«Este huésped podría llevar factura T por el alojamiento con desayuno, si es turista del exterior y pagó con tarjeta o transferencia del exterior. El sistema todavía no la emite: se hace en ARCA y se carga en comprobantes de venta.»
+Botones: «Emitir B» y «Se emitió la T».
+
+3. Decide quien está facturando, con el permiso de facturar que ya tiene. Sin motivo obligatorio y sin pedir a un gerente. Queda registrado que vio el aviso, qué eligió, quién y cuándo.
+
+4. Configuración por empresa, que cambia solo el gerente:
+- el aviso, encendido o apagado. De fábrica, encendido;
+- «Emitir B ante este aviso requiere gerente o administrador». De fábrica, apagado.
+
+5. Si se equivocaron, tiene arreglo: nota de crédito de la B, el alojamiento vuelve a quedar pendiente y se vincula la T. Confirmame que ese camino funciona de punta a punta.
+
+6. Siguen firmes, porque cuidan las cuentas y no son decisiones del negocio:
+- el alojamiento no queda en una B y en una T a la vez;
+- el reintegro sale de la T cargada, una sola vez, y no se borra;
+- «Quitar la T vinculada» queda como lo definí: mueve el saldo.
+
+CRITERIO GENERAL para lo que viene: si la norma no lo prohíbe y no rompe dinero, stock, pe
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El mensaje contesta una hoja de preguntas del orquestador con la misma numeración: 1, textos de Fiscal (pendiente de la estadía, 1a, 1b y 1c, y lista «Pendientes de facturar»); 2, aviso de qué falta para facturar (sumar «el nombre» y «el CUIT»); 3, posible factura T (la propuesta de Fiscal cambió); 4, permiso de «Emitir B» (gerente y administrador); 5, consumidor final y exento; 6, aviso de #1439 visible para todo el que puede anular; 7, plato compartido y stock; 8, el administrador puede editar el nombre para mostrar del gerente (DEC-IDE-017); 9, 10 y 11, supuestos del orquestador (la vía nueva de facturar, solo gerente y administrador; los dos avisos; rótulo «Saldado con saldo a favor» y seña).
+  - La cita 2 completa los puntos 1c y 3. El plan para separar la noche por alícuota y el ejemplo con la factura T están pedidos a Fiscal; la verificación de anular y volver a cargar un cargo, a Reservas. El listado de casos del punto 7 está pedido a Caja.
+  - La cita 3 reemplaza la propuesta de Fiscal que el orquestador le había llevado (la pregunta sobre cómo se pagó, con cuatro opciones, y la confirmación de «Quitar la T vinculada») y, en lo que dice, los motivos del punto 3 de la cita 1. Las citas anteriores quedan como están.
+  - La cita 4 reemplaza de la cita 3 la pregunta sobre cómo se pagó y los motivos de pago, y deja firme «Quitar la T vinculada». El «CRITERIO GENERAL» está incompleto: se le pidió el resto al dueño.
+  - Los dos textos que A-78 marca como SUPUESTO del orquestador quedan resueltos acá: «Tiene ventas sin facturar. Facturalas primero.» aprobado, y «Pedile a un gerente o administrador que la facture.» cambiado por el de la respuesta 10.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
