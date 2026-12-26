@@ -204,6 +204,7 @@ const TABLAS_DE_NEGOCIO = [
   "renglon_de_envio",
   "linea_de_comanda",
   "aviso_de_anulacion",
+  "anulacion_posterior", // 0260
   "impresora",
   "trabajo_de_impresion",
   "intento_de_impresion",
@@ -616,6 +617,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "renglon_de_envio:SELECT", // 0038
           "linea_de_comanda:SELECT", // 0038
           "aviso_de_anulacion:SELECT", // 0038
+          "anulacion_posterior:SELECT", // 0260
           "impresora:SELECT", // 0038
           "trabajo_de_impresion:SELECT", // 0038
           "intento_de_impresion:SELECT", // 0038
@@ -3280,6 +3282,22 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "quedan",
             "rotulo",
           ].map((c) => `aviso_de_anulacion.${c}`),
+          ...[
+            "anulada_en",
+            "anulada_por",
+            "aviso_id",
+            "cantidad",
+            "cuenta_id",
+            "destino",
+            "empresa_id",
+            "id",
+            "importe",
+            "linea_id",
+            "moneda",
+            "motivo",
+            "movimiento_de_stock_id",
+            "sucursal_id",
+          ].map((c) => `anulacion_posterior.${c}`), // 0260
           ...["cuenta_id", "empresa_id"].map((c) => `contador_de_envios.${c}`),
           ...[
             "cuenta_madre_id",

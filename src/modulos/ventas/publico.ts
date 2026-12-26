@@ -134,6 +134,8 @@ export {
 } from "../../primitivas/dinero/vuelto";
 export { papelDelTicket, type ErrorDelPapelDelTicket } from "./casos-de-uso/papel-del-ticket";
 export { calcularLasLineas } from "./casos-de-uso/calculo";
+export { descontarLoPerdidoEnTx } from "./casos-de-uso/perdida-de-lo-anulado";
+export type { StockDeVentas as StockParaPerdidas } from "./casos-de-uso/puertos-de-stock";
 export { anclaValida, type Ancla } from "./dominio/ancla";
 export { esUuid } from "./dominio/identificadores";
 export type { Cuenta, Linea, OpcionDeLinea, ModoDeCopia } from "./persistencia/modelo-de-cuentas";

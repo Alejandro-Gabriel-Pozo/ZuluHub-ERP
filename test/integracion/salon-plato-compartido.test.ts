@@ -137,6 +137,7 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
       lineaId,
       cantidad: "1",
       motivo: "se arrepintió",
+      destino: "VOLVIO_O_NO_SE_PREPARO",
       avisoId,
     });
   const cobrar = ({ e, caja }: Mundo, cuentaId: string, total: string) =>
@@ -230,6 +231,7 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
       lineaId: w.parteUno,
       cantidad: "0.5",
       motivo: "se arrepintió",
+      destino: "VOLVIO_O_NO_SE_PREPARO",
       avisoId: nuevoId(),
     });
     expect(r.ok).toBe(false);

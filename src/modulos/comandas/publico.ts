@@ -16,6 +16,10 @@ export type { ErrorDeConsultaDeComandas } from "./consultas/consultas";
 export { enviarACocinaEnTx, pedirQueSalgaEnTx } from "./casos-de-uso/envios";
 export { exigirClave } from "./casos-de-uso/comun";
 export { anularItemEnviadoEnTx } from "./casos-de-uso/anulaciones";
+export {
+  anularYRegistrarEnTx,
+  type EntradaDeAnularConRegistro,
+} from "./casos-de-uso/anulacion-registrada";
 export type {
   EntradaDeEnviarACocina,
   EntradaDePedirQueSalga,
