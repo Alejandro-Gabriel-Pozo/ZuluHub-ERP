@@ -23,7 +23,6 @@ export type DependenciasDeTicketsDelDiaWeb = Readonly<{
     "ticketsDelDia" | "fichaDelTicketDelDia"
   >;
   consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
-  consultasDeSalon: () => Pick<ReturnType<Web["consultasDeSalon"]>, "mesaDeLaCuenta">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -158,20 +157,14 @@ export function fichaDelTicketParaLaPantalla(
       const personas = await d.consultasDeIdentidad().personasParaMostrar(contexto, { ids });
       // Sin permiso para ver personas, la ficha sale con el correo en `null`; cualquier otro fallo (base, entrada) no se esconde.
       if (!personas.ok && !esRechazo(personas.error)) return err(personas.error);
-      const mesa = await d
-        .consultasDeSalon()
-        .mesaDeLaCuenta(contexto, { cuentaId: ficha.valor.cuentaId });
-      // Sin el módulo o sin permiso de mesas la ficha sale igual, sin el aviso; cualquier otro fallo no se esconde.
-      if (!mesa.ok && !esRechazo(mesa.error)) return err(mesa.error);
       const correos = personas.ok ? personas.valor : new Map<string, string>();
       return ok({
-        deLaMesa: mesa.ok ? mesa.valor : null,
         ficha: ficha.valor,
         correoDe: (id: string) => correos.get(personaId(id)) ?? null,
       });
     },
-    ({ ficha: f, correoDe, deLaMesa }) => ({
-      deLaMesa,
+    ({ ficha: f, correoDe }) => ({
+      deLaMesa: f.mesa,
       ticketId: f.ticketId,
       numero: f.numero,
       numeroDeCorreccion: f.numeroDeCorreccion,

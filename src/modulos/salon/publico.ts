@@ -59,6 +59,7 @@ export {
 } from "./dominio/mesa";
 export { ANCLA_DE_MESA, rotuloDeMesa } from "./casos-de-uso/cuenta-de-mesa";
 export { TOPE_DE_CUENTAS_POR_CONSULTA } from "./consultas/numeros-de-mesa";
+export { mesaDeLaCuentaEnTx } from "./consultas/mesa-de-la-cuenta";
 export { huellaDeMesa } from "./dominio/celdas";
 export { COLUMNAS_DE_SALON, type SalonDb } from "./persistencia/esquema";
 export { ERRORES_DE_SALON_POR_RESTRICCION } from "./persistencia/restricciones";

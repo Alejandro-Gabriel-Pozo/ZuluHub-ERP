@@ -2179,10 +2179,6 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
     },
-    "salon.mesaDeLaCuenta": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
-    },
     "salon.numerosDeMesaDeCuentas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cierre-del-dia"
