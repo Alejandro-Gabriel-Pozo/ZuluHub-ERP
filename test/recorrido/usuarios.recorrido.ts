@@ -222,6 +222,8 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
       .waitFor();
     expect(await campoDe(vieja).inputValue()).toBe("Sofía de caja");
     expect(await guardado()).toBe("Sofi P.");
+    // Lo que dejó la otra persona se ve en los datos de la ficha, sin pisar lo escrito.
+    await vieja.locator("dd", { hasText: "Sofi P." }).waitFor();
     await guardar(vieja);
     await expect.poll(guardado).toBe("Sofía de caja");
 

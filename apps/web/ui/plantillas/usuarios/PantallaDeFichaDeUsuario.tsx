@@ -62,6 +62,13 @@ export function PantallaDeFichaDeUsuario({
             </dd>
           </div>
         ))}
+        {/* El nombre GUARDADO: el campo de abajo conserva lo escrito, así que tras «otra persona cambió los datos» acá se ve qué quedó. Sin nombre, sin fila. */}
+        {nombre === null || nombre.editor.valorInicial === "" ? null : (
+          <div className={estilos["dato"]}>
+            <dt>{nombre.editor.rotulo}</dt>
+            <dd>{nombre.editor.valorInicial}</dd>
+          </div>
+        )}
       </dl>
       {rol === null ? null : (
         <FormularioDeRolDeUsuario
@@ -85,7 +92,6 @@ export function PantallaDeFichaDeUsuario({
       )}
       {nombre === null ? null : (
         <FormularioDeNombreDeUsuario
-          // Al cambiar lo guardado el campo arranca de nuevo con lo que dice el servidor.
           accion={nombre.accion}
           editor={nombre.editor}
           variante={rol === null && sucursales === null ? "primaria" : "secundaria"}
