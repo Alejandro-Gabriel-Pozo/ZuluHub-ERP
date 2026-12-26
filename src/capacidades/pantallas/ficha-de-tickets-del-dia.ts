@@ -57,7 +57,7 @@ const DE_LO_SALDADO: FuenteDeTexto = {
   decidio:
     "el dueño, 26/12/2026: «Dice «Saldado por compensación», igual que ya existe «Saldado con nota de crédito», y no suma en la caja ni en lo cobrado»",
   donde:
-    "Respuestas 5a y 5b transmitidas por Padre; el acta y su número de DEC los está asentando Registro (PENDIENTE)",
+    "Respuestas 5a y 5b transmitidas por Padre; acta y número de DEC en arquitectura/decisiones (PENDIENTE: los está asentando Registro)",
 };
 
 const DEL_DUENO: FuenteDeTexto = {
