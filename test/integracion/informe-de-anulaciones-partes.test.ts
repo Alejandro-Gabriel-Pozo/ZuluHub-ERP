@@ -68,12 +68,12 @@ describe.skipIf(base === null)("informe de anulaciones: líneas partidas", () =>
     );
     return { e, cuentaId, lineas };
   };
-  const anular = async (e: EscenarioDeVentas, cuentaId: string, lineaId: string) =>
+  const anular = async (e: EscenarioDeVentas, cuentaId: string, lineaId: string, cantidad = "1") =>
     valorDe(
       await m.salon.anularItemEnviado(e.gerente, {
         cuentaId,
         lineaId,
-        cantidad: "1",
+        cantidad,
         motivo: "se arrepintió",
         destino: "SE_PERDIO",
         avisoId: nuevoId(),
@@ -183,6 +183,24 @@ describe.skipIf(base === null)("informe de anulaciones: líneas partidas", () =>
     const r = await informe(e);
     expect(r.porProducto.map((p) => [p.cantidad, p.importe])).toEqual([["1.0000", "500.00"]]);
     expect(r.porPersona.map((p) => [p.anulaciones, p.importe])).toEqual([[2, "500.00"]]);
+  });
+
+  it("un renglón de 2 unidades compartido y anulado en sus dos mitades son 2 unidades, no 4", async () => {
+    const { e, cuentaId, lineas } = await mesaEnviada(["2", "1", "1"]);
+    const [uno, dos] = await dividirEnDos(e, cuentaId, [
+      { lineaId: lineas[0] as string, forma: "COMPARTIDO", partes: [1, 2] },
+      { lineaId: lineas[1] as string, forma: "ENTERO", parte: 1 },
+      { lineaId: lineas[2] as string, forma: "ENTERO", parte: 2 },
+    ]);
+    await anular(e, uno, await lineaVigente(uno, true), "2");
+    await anular(e, dos, await lineaVigente(dos, true), "2");
+    const r = await informe(e);
+    expect(r.porProducto.map((p) => [p.cantidad, p.importe])).toEqual([["2.0000", "1000.00"]]);
+    // En el detalle cada mitad sigue nombrando las 2 unidades del plato, con su mitad de importe.
+    expect(r.detalle.map((d) => [d.cantidad, d.importe])).toEqual([
+      ["2.0000", "500.00"],
+      ["2.0000", "500.00"],
+    ]);
   });
 
   it("anulado en una mesa y después cambiada la cuenta: cada anulación dice la mesa donde se hizo", async () => {
