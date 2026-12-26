@@ -23,6 +23,10 @@ export type TextosDeAnulaciones = Readonly<{
   motivo: string;
   mesaOTicket: string;
   estado: string;
+  quePaso: string;
+  volvio: string;
+  sePerdio: string;
+  sinDato: string;
   sinEnviar: string;
   enviado: string;
   cuenta: string;
@@ -55,6 +59,10 @@ export function textosDeAnulaciones(): TextosDeAnulaciones {
     motivo: texto({}, "ventas.ticket.motivo"),
     mesaOTicket: texto({}, "ventas.anulaciones.mesa_o_ticket"),
     estado: texto({}, "fiscal.pantalla.listado_rotulo_estado"),
+    quePaso: texto({}, "ventas.anulaciones.que_paso"),
+    volvio: texto({}, "comandas.texto.anulacion_volvio"),
+    sePerdio: texto({}, "comandas.texto.anulacion_se_perdio"),
+    sinDato: texto({}, "receta.ficha.sin_dato"),
     sinEnviar: texto({}, "compras.pedidos_de_pago.sin_enviar"),
     enviado: texto({}, "presupuestos.estado.enviado"),
     cuenta: texto({}, "ventas.anulaciones.cuenta"),

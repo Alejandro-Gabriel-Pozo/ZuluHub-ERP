@@ -96,6 +96,7 @@ export async function registrarPrecuentaEnTx(
       numero,
       total: entrada.foto.total,
       pagado: entrada.foto.pagado,
+      ...(entrada.foto.aCuenta === undefined ? {} : { aCuenta: entrada.foto.aCuenta }),
       trabajoId: trabajo.trabajoId,
     },
   });

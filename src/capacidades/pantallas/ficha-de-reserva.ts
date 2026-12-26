@@ -72,6 +72,12 @@ const FICHA_DESACTIVADA = {
   donde:
     "Pedernal-docs: por asentar; arquitectura/decisiones/registro/DEC-RES-109.json del repositorio de código",
 } as const;
+const CONSUMOS = {
+  decidio:
+    "el dueño, 24 y 25/12/2026: el «sí o no» por estadía de cargar consumos a la habitación; recepción lo pasa a «no» y volver a «sí» pide un permiso delegable (DEC-RES-103 y 110)",
+  donde:
+    "Pedernal-docs: acta A-69; arquitectura/decisiones/registro/DEC-RES-110.json del repositorio de código",
+} as const;
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V1 }) as const;
 const alModificar = (...usos: string[]) => ({ usos, fuente: MODIFICAR }) as const;
 
@@ -204,6 +210,14 @@ export const FICHA_DE_RESERVA = {
       "estado de una habitación",
     ),
     "reservas.reserva.cancelada": de(USO_DEL_MODELO, "estado de una habitación"),
+    "reservas.consumos.permite": {
+      usos: [USO_DEL_MODELO, USO_DE_LAS_ACCIONES],
+      fuente: CONSUMOS,
+    },
+    "reservas.consumos.falta_documento": {
+      usos: [USO_DEL_MODELO],
+      fuente: CONSUMOS,
+    },
     "reservas.reserva.crear_cliente": {
       usos: [USO_DEL_AVISO, "acción del aviso: lleva a Clientes con el formulario precargado"],
       fuente: CREAR_CLIENTE,

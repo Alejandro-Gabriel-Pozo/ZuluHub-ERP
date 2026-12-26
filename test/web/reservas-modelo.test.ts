@@ -25,6 +25,7 @@ import { armarLasPestanas } from "../../apps/web/ui/plantillas/reservas/modelo-d
  */
 
 const TODAS: OfertasDeLaPantalla = {
+  habilitarConsumos: true,
   editarTiposDeEmpresa: true,
   crearTipo: true,
   editarTipo: true,
@@ -51,6 +52,7 @@ const TODAS: OfertasDeLaPantalla = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  editarCliente: true,
   reprogramarEstadia: true,
 };
 const DOBLE: CapacidadDeLaLista = {

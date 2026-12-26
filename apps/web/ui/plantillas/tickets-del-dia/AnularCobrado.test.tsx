@@ -53,6 +53,7 @@ const FICHA: FichaDelTicketParaLaPantalla = {
   cobros: [],
   anulacion: null,
   imprimible: true,
+  deMesaDividida: false,
 };
 
 const HOJA: HojaDeDevolver = {
@@ -150,6 +151,22 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
     expect(nombres.indexOf("Cancelar")).toBeLessThan(
       nombres.indexOf("Anular y devolver el dinero"),
     );
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("el ticket de una parte de mesa dividida avisa ANTES de confirmar que no se vuelve a cobrar desde la mesa; otro ticket no", async () => {
+    const aviso =
+      "Es una parte de una mesa dividida. Si la anulás, no vas a poder volver a cobrarla desde la mesa.";
+    const comun = await render(armar(HOJA).elemento);
+    await userEvent.click(boton("Anular"));
+    expect(hoja().getByText(aviso).elements()).toHaveLength(0);
+    await comun.unmount();
+
+    const { anular, elemento } = armar(HOJA, { ...FICHA, deMesaDividida: true });
+    await render(elemento);
+    await userEvent.click(boton("Anular"));
+    await expect.element(hoja().getByText(aviso)).toBeVisible();
+    expect(anular).not.toHaveBeenCalled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 

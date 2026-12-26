@@ -226,6 +226,38 @@ const formaDeCerrarLaMesaACuenta = z.strictObject({
   confirmaciones: z.array(texto).optional(),
 });
 
+// Cargar a la habitación: lo mismo que a cuenta, con la ESTADÍA en vez del cliente.
+const formaDeVenderALaHabitacion = formaDeVenderACuenta
+  .omit({ clienteId: true })
+  .extend({ estadiaId: identificador });
+const formaDeCerrarLaMesaALaHabitacion = formaDeCerrarLaMesaACuenta
+  .omit({ clienteId: true })
+  .extend({ estadiaId: identificador });
+
+export type EntradaWebDeVenderALaHabitacion = Readonly<
+  Omit<EntradaWebDeVenderACuenta, "clienteId"> & { estadiaId: string }
+>;
+export type EntradaWebDeCerrarLaMesaALaHabitacion = Readonly<
+  Omit<EntradaWebDeCerrarLaMesaACuenta, "clienteId"> & { estadiaId: string }
+>;
+
+export function entradaDeVenderALaHabitacion(
+  crudo: unknown,
+): Resultado<EntradaWebDeVenderALaHabitacion, ErrorDeEntrada> {
+  return leer(formaDeVenderALaHabitacion, crudo);
+}
+
+export function entradaDeCerrarLaMesaALaHabitacion(
+  crudo: unknown,
+): Resultado<EntradaWebDeCerrarLaMesaALaHabitacion, ErrorDeEntrada> {
+  return leer(formaDeCerrarLaMesaALaHabitacion, crudo);
+}
+
+/** La sucursal de trabajo (la pone el servidor): sin ninguna, el pedido no vale. */
+export function entradaDeLaSucursalDeTrabajo(crudo: unknown): Resultado<string, ErrorDeEntrada> {
+  return leer(identificador, crudo);
+}
+
 export type EntradaWebDeVenderACuenta = Readonly<
   Omit<EntradaWebDeCobrarLaVenta, "claveIdempotencia" | "cajaId" | "cobros"> & { clienteId: string }
 >;

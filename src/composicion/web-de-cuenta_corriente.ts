@@ -3,7 +3,11 @@ import {
   crearConsultasDeCuentaCorriente,
 } from "../modulos/cuenta_corriente/publico";
 import { crearApoyoDeLaExportacionDeCuentaCorriente } from "./apoyo-de-exportacion-de-cuenta-corriente";
-import { crearCobranzaACuenta, crearConsultasDeLaCobranzaACuenta } from "./cobranza-a-cuenta";
+import {
+  crearCobranzaACuenta,
+  crearConsultasDeLaCobranzaACuenta,
+  crearLecturasDeCobrarDeuda,
+} from "./cobranza-a-cuenta";
 import { crearCobroACuenta } from "./cobro-a-cuenta";
 import { crearCompensacion, crearConsultasDeLaCompensacion } from "./compensacion";
 import { crearCuentasDeConsumoParaVender } from "./cuentas-de-consumo-para-vender";
@@ -60,11 +64,16 @@ export function armarWebDeCuentaCorriente({ conexiones, reglas }: BaseDeWeb) {
       });
       return {
         cobrarACuenta: casos.cobrarACuenta,
+        cobrarDeuda: casos.cobrarDeuda,
         aplicarSaldoAFavor: casos.aplicarSaldoAFavor,
         deshacerAplicacionDeSaldoAFavor: casos.deshacerAplicacionDeSaldoAFavor,
         anularCobranzaACuenta: casos.anularCobranzaACuenta,
       };
     }),
+    /** Las lecturas de «Cobrar deuda» (DEC-CCL-030): buscar quién debe y su hoja. */
+    lecturasDeCobrarDeuda: perezoso(() =>
+      crearLecturasDeCobrarDeuda({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
     consultasDeLaCobranzaACuenta: perezoso(() =>
       crearConsultasDeLaCobranzaACuenta({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),

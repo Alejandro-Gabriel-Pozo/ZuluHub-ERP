@@ -15,6 +15,14 @@ export {
 export type { ReservasDb } from "./persistencia/esquema";
 export type { DependenciasDeReservas, TxDeReservas } from "./casos-de-uso/contrato";
 export type { ErrorDeReservas } from "./casos-de-uso/errores";
+export {
+  anularConsumoEnTx,
+  cargarConsumoEnTx,
+  habitacionDeLaEstadiaEnTx,
+  prepararConsumoEnTx,
+  type ErrorDelConsumo,
+  type TxDeConsumo,
+} from "./casos-de-uso/consumos-en-tx";
 export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";
@@ -23,6 +31,11 @@ export type {
   EntradaDelHuespedRecurrente,
   HuespedRecurrente,
 } from "./consultas/huesped-recurrente";
+export type {
+  EntradaDeHabitacionesParaCargar,
+  HabitacionParaCargar,
+} from "./consultas/para-cargar";
+export type { MotivoSinConsumos } from "./casos-de-uso/consumos-en-tx";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
 export type {
   EntradaDeLaFichaDeEstadia,

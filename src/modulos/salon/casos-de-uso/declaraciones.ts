@@ -184,6 +184,17 @@ export const DECLARACIONES = {
       },
     },
   },
+  cerrarMesaALaHabitacion: {
+    accion: "mesas.ver",
+    tambien: ["cuentas.cerrar", "estadias.cargar_consumo", "cuentas.anular"],
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/consumos-a-la-habitacion.test.ts",
+        it: "C2: cerrar dos veces la mesa a la habitación deja un ticket, un cargo y la mesa libre",
+      },
+    },
+  },
   enviarACocina: {
     accion: "mesas.ver",
     tambien: ["comandas.enviar"],

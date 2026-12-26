@@ -18,13 +18,19 @@ describe("códigos públicos de ventas", () => {
       VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
       VENTAS_TICKET_EN_FACTURA_CARGADA: "ventas.error.ticket_en_factura",
       VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
+      VENTAS_HABITACION_SIN_CONSUMOS: "ventas.habitacion.sin_consumos",
+      VENTAS_HABITACION_YA_SALIO: "ventas.error.habitacion_ya_salio",
       // Los filtros del informe de anulaciones: las tres fechas reusan textos del listado; los dos avisos, DEC-PAN-146.
       VENTAS_FECHA_DESDE_INVALIDA: "fiscal.pantalla.listado_error_fecha_desde_no_existe",
       VENTAS_FECHA_HASTA_INVALIDA: "fiscal.pantalla.listado_error_fecha_hasta_no_existe",
       VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
       VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
       VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+      VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
     });
+    expect(CATALOGO_DE_TEXTOS["ventas.error.deuda_cambio"].porDefecto).toBe(
+      "Esa deuda cambió. Revisá y volvé a cobrar.",
+    );
     // Motivos corregibles (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026.
     expect(CATALOGO_DE_TEXTOS["ventas.error.caja_cerrada"].porDefecto).toBe(
       "Hay que abrir la caja para cobrar.",

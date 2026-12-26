@@ -27,7 +27,7 @@
     }
   },
   "compras.pedidos_de_pago.adjunto_formato": {
-    "porDefecto": "no es PDF, JPG, PNG ni Word",
+    "porDefecto": "no es PDF, JPG, PNG ni Word (.docx)",
     "usos": [
       {
         "como": "FUNCION",
@@ -232,6 +232,20 @@
     ],
     "fuente": {
       "decision": "DEC-COM-206"
+    }
+  },
+  "compras.pedidos_de_pago.imagenes_del_correo": {
+    "porDefecto": "Imágenes dentro del correo ({cantidad})",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-260"
     }
   },
   "compras.cuentas.titulo": {

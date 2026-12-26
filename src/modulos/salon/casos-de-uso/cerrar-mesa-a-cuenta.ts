@@ -19,6 +19,22 @@ import type { ErrorDeSalon } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeSalon>;
 
+/** La mesa cargada a la habitación de un huésped en la casa: como a cuenta, pero en vez del cliente, la estadía. */
+export type EntradaDeCerrarMesaALaHabitacion = Omit<
+  EntradaDeCerrarMesaACuenta,
+  "clienteId" | "aprobacionDelExceso"
+> &
+  Readonly<{ estadiaId: string }>;
+
+type Mesa = Omit<EntradaDeCerrarMesaACuenta, "clienteId" | "aprobacionDelExceso">;
+
+/** A quién se le carga: lo arma cada caso de uso con SU campo, nunca se toma del pedido entero. */
+type Destino = Readonly<{
+  clienteId?: string | undefined;
+  estadiaId?: string | undefined;
+  aprobacionDelExceso?: EntradaDeCerrarMesaACuenta["aprobacionDelExceso"];
+}>;
+
 export type EntradaDeCerrarMesaACuenta = Readonly<{
   cuentaId: string;
   /** El id del ejemplar ORIGINAL del ticket: lo genera la pantalla por intento y es la clave de idempotencia (como en `cerrarCuenta`). */
@@ -47,7 +63,8 @@ async function cerrar(
   dependencias: DependenciasDeSalon,
   contexto: ContextoOperativo,
   persona: PersonaId,
-  entrada: EntradaDeCerrarMesaACuenta,
+  entrada: Mesa,
+  destino: Destino,
 ): Promise<R<SalidaDeCerrarCuenta>> {
   const { empresaId } = contexto;
   const ids = exigirUuid(entrada.cuentaId);
@@ -66,14 +83,16 @@ async function cerrar(
   const pedido: EntradaDeCerrarCuenta = {
     cuentaId: entrada.cuentaId,
     ejemplarId: entrada.ejemplarId,
-    clienteId: entrada.clienteId,
+    clienteId: destino.clienteId,
+    estadiaId: destino.estadiaId,
     totalEsperado: entrada.totalEsperado,
-    aprobacionDelExceso: entrada.aprobacionDelExceso,
+    aprobacionDelExceso: destino.aprobacionDelExceso,
     confirmaciones: entrada.confirmaciones,
   };
   const cerrada = await cerrarCuentaEnTx(tx, contexto, persona, pedido, {
     stock: dependencias.stock,
     cuentaCorriente: dependencias.cuentaCorriente,
+    cuentaDeEstadia: dependencias.cuentaDeEstadia,
   });
   if (!cerrada.ok) return cerrada;
   // Cargar a cuenta es cobrar para este hecho (0261).
@@ -90,14 +109,16 @@ async function cerrar(
     await tx.auditoria.registrar({
       empresaId,
       actorPersonaId: persona,
-      accion: "MESA_CERRADA_A_CUENTA",
+      accion:
+        destino.estadiaId === undefined ? "MESA_CERRADA_A_CUENTA" : "MESA_CERRADA_A_LA_HABITACION",
       entidad: "ticket",
       entidadId: cerrada.valor.ticketId,
       despues: {
         cuentaId: cuenta.id,
         numero: cerrada.valor.numero,
         total: cerrada.valor.total.monto,
-        clienteId: entrada.clienteId,
+        ...(destino.clienteId === undefined ? {} : { clienteId: destino.clienteId }),
+        ...(destino.estadiaId === undefined ? {} : { estadiaId: destino.estadiaId }),
       },
     });
   }
@@ -120,7 +141,37 @@ export function armarCerrarMesaACuenta(dependencias: DependenciasDeSalon) {
             accionesDeCaso(DECLARACIONES.cerrarMesaACuenta),
           );
           if (!persona.ok) return persona;
-          return cerrar(tx, dependencias, contexto, persona.valor, entrada);
+          return cerrar(tx, dependencias, contexto, persona.valor, entrada, {
+            clienteId: entrada.clienteId,
+            aprobacionDelExceso: entrada.aprobacionDelExceso,
+          });
+        },
+      );
+      return traducir(resultado, dependencias.stock);
+    },
+  };
+}
+
+/** `cerrarMesaALaHabitacion` (DEC-RES-101): las mismas reglas que `cerrarMesaACuenta`, a la cuenta de una estadía con el huésped en la casa. */
+export function armarCerrarMesaALaHabitacion(dependencias: DependenciasDeSalon) {
+  return {
+    async cerrarMesaALaHabitacion(
+      contexto: ContextoOperativo,
+      entrada: EntradaDeCerrarMesaALaHabitacion,
+    ): Promise<R<SalidaDeCerrarCuenta>> {
+      const resultado = await dependencias.transacciones.ejecutar(
+        { contexto, reintentos: REINTENTOS_AL_COBRAR },
+        async (tx) => {
+          const persona = await prepararComando(
+            tx,
+            contexto,
+            dependencias.reglas,
+            accionesDeCaso(DECLARACIONES.cerrarMesaALaHabitacion),
+          );
+          if (!persona.ok) return persona;
+          return cerrar(tx, dependencias, contexto, persona.valor, entrada, {
+            estadiaId: entrada.estadiaId,
+          });
         },
       );
       return traducir(resultado, dependencias.stock);

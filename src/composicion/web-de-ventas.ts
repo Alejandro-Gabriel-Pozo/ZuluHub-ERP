@@ -4,6 +4,10 @@ import {
   crearConsultasDeVentas,
 } from "../modulos/ventas/publico";
 import { crearCuentaCorrienteDeVentas } from "./cuenta-corriente-de-ventas";
+import {
+  crearCuentaDeEstadiaDeVentas,
+  crearHabitacionDelTicket,
+} from "./cuenta-de-estadia-de-ventas";
 import { crearFacturadorDeTickets } from "./facturacion-de-tickets";
 import { perezoso } from "./perezoso";
 import { crearStockDeVentas } from "./stock-de-ventas";
@@ -25,6 +29,8 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         stock: crearStockDeVentas(reglas),
         // Cargar la venta a la cuenta corriente del cliente y anular ese cargo (CC-2): la composición es el único lugar donde ventas y cuenta_corriente se tocan.
         cuentaCorriente: crearCuentaCorrienteDeVentas(reglas),
+        // Cargar la venta a la habitación de un huésped (DEC-RES-101): acá se tocan ventas y reservas.
+        cuentaDeEstadia: crearCuentaDeEstadiaDeVentas(),
       }),
     ),
     consultasDeVentas: perezoso(() =>
@@ -32,6 +38,7 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         facturador: crearFacturadorDeTickets(reglas),
+        habitacionDelTicket: crearHabitacionDelTicket(),
       }),
     ),
     /** Las lecturas del servicio de la sucursal (SAL-SRV): el abierto, la lista y el detalle. */

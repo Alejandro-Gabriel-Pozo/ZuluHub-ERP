@@ -7,6 +7,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
+import { motivoSinConsumos, type MotivoSinConsumos } from "../casos-de-uso/consumos-en-tx";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";
@@ -18,10 +19,14 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 
 export type EntradaDeLaFichaDeReserva = Readonly<{ reservaId: string }>;
+/** La estadía de la ficha, con si permite cargar consumos a la habitación (0254). */
+export type HabitacionDeLaFicha = EstadiaDeLaLista &
+  Readonly<{ permiteConsumos: boolean; motivoSinConsumos: MotivoSinConsumos | null }>;
+
 export type FichaDeReserva = Readonly<{
   reserva: Reserva;
   /** Sus habitaciones (una estadía cada una), por id. El estado, las personas y el total de la reserva se derivan de ellas: no se guardan. */
-  habitaciones: readonly EstadiaDeLaLista[];
+  habitaciones: readonly HabitacionDeLaFicha[];
 }>;
 
 /** La ficha de una reserva con todas sus habitaciones (guard `estadias.ver`; la sucursal de la reserva en el alcance de quien mira). Solo lee. */
@@ -52,10 +57,21 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
           const enAlcance = exigirSucursal(alcance, aSucursalId(reserva.sucursalId));
           if (!enAlcance.ok) return enAlcance;
           const estadias = await tx.estadias.delaReserva(contexto.empresaId, reserva.id);
-          const habitaciones: EstadiaDeLaLista[] = [];
+          const habitaciones: HabitacionDeLaFicha[] = [];
           for (const e of estadias) {
             const fila = await tx.estadias.deLaListaPorId(contexto.empresaId, e.id);
-            if (fila !== null) habitaciones.push(fila);
+            if (fila === null) continue;
+            const permite = await tx.cuentasDeEstadia.permiteConsumos(contexto.empresaId, fila.id);
+            const huesped =
+              fila.parteId === null
+                ? null
+                : await tx.partes.obtener(contexto.empresaId, fila.parteId);
+            const cuenta = await tx.cuentasDeEstadia.principalDe(contexto.empresaId, fila.id);
+            habitaciones.push({
+              ...fila,
+              permiteConsumos: permite === true,
+              motivoSinConsumos: motivoSinConsumos(permite === true, huesped, cuenta),
+            });
           }
           return ok({ reserva, habitaciones });
         },

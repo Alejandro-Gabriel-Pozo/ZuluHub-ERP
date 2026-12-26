@@ -67,9 +67,9 @@ describe("PantallaDeRespuestas", () => {
           {
             ...base,
             adjuntos: [
-              { adjuntoId: "a1", nombre: "transferencia.pdf", motivo: null },
-              { adjuntoId: "a2", nombre: "retencion.docx", motivo: "MACROS" },
-              { adjuntoId: "a3", nombre: "video.mp4", motivo: "FORMATO" },
+              { adjuntoId: "a1", nombre: "transferencia.pdf", incrustado: false, motivo: null },
+              { adjuntoId: "a2", nombre: "retencion.docx", incrustado: false, motivo: "MACROS" },
+              { adjuntoId: "a3", nombre: "video.mp4", incrustado: false, motivo: "FORMATO" },
             ],
           },
         ]}
@@ -84,10 +84,38 @@ describe("PantallaDeRespuestas", () => {
     await expect
       .element(page.getByText(`${textos.noSeGuardo}: ${textos.motivos.FORMATO}`))
       .toBeVisible();
-    expect(page.getByRole("button", { name: textos.descargar }).elements()).toHaveLength(1);
-    await page.getByRole("button", { name: textos.descargar }).click();
+    // Uno solo, y para el lector de pantalla dice qué archivo baja.
+    expect(page.getByRole("button").elements()).toHaveLength(1);
+    await page.getByRole("button", { name: `${textos.descargar} transferencia.pdf` }).click();
     await expect.element(page.getByText(textos.noDisponible)).toBeVisible();
     expect(pedidos).toEqual(["1/a1"]);
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("las imágenes que venían dentro del correo van plegadas debajo, no ocultas; un archivo común queda a la vista", async () => {
+    await render(
+      <PantallaDeRespuestas
+        respuestas={[
+          {
+            ...base,
+            adjuntos: [
+              { adjuntoId: "a1", nombre: "pago.jpg", incrustado: false, motivo: null },
+              { adjuntoId: "a2", nombre: "logo.png", incrustado: true, motivo: null },
+              { adjuntoId: "a3", nombre: "logo.gif", incrustado: true, motivo: "FORMATO" },
+              { adjuntoId: "a4", nombre: "nota.pdf", incrustado: true, motivo: null },
+            ],
+          },
+        ]}
+        textos={textos}
+        descargar={descargar}
+      />,
+    );
+    await expect.element(page.getByText("pago.jpg")).toBeVisible();
+    await expect.element(page.getByText("nota.pdf")).toBeVisible();
+    await expect.element(page.getByText("logo.png")).not.toBeVisible();
+    await page.getByText("Imágenes dentro del correo (2)").click();
+    await expect.element(page.getByText("logo.png")).toBeVisible();
+    await expect.element(page.getByText("logo.gif")).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 });

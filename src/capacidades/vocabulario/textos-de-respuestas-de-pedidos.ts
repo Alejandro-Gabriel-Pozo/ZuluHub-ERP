@@ -41,7 +41,7 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     fuente: DEL_DUENO_ADJUNTOS,
   },
   "compras.pedidos_de_pago.adjunto_formato": {
-    porDefecto: "no es PDF, JPG, PNG ni Word",
+    porDefecto: "no es PDF, JPG, PNG ni Word (.docx)",
     usos: USO,
     fuente: DE_LOS_MOTIVOS,
   },
@@ -119,5 +119,11 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     porDefecto: "Desconocida",
     usos: USO,
     fuente: DEL_DUENO,
+  },
+  "compras.pedidos_de_pago.imagenes_del_correo": {
+    porDefecto: "Imágenes dentro del correo ({cantidad})",
+    marcadores: ["cantidad"],
+    usos: USO,
+    fuente: { decision: "DEC-COM-260" },
   },
 } as const;

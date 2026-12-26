@@ -19,6 +19,8 @@ export type TextosDeCobrar = Readonly<{
   sobran: string;
   importeNoValido: string;
   abrirLaCaja: string;
+  /** El mostrador de un hotel sin caja abierta. */
+  abrirLaCajaConHabitaciones: string;
   /** «Todavía no hay una caja en esta sucursal.» (DEC-CAJ-105): la sucursal no tiene ninguna caja creada. */
   sinCaja: string;
   agregarOtroMedio: string;
@@ -38,6 +40,7 @@ export type TextosDeCobrar = Readonly<{
   anular: string;
   /** VFCP-9: la hoja de anular un ticket COBRADO (anula y devuelve el dinero en la misma operación). */
   anularYDevolver: string;
+  anularParteDividida: string;
   reversoEnPosnet: string;
   devueltoEnParteAntes: string;
   seDevuelveEnCaja: string;
@@ -77,6 +80,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     sobran: texto({}, "ventas.cobro.sobran"),
     importeNoValido: texto({}, "ventas.cobro.importe_no_valido"),
     abrirLaCaja: texto({}, "ventas.cobro.abri_la_caja"),
+    abrirLaCajaConHabitaciones: texto({}, "ventas.habitacion.abri_la_caja"),
     sinCaja: texto({}, "caja.configuracion.falta_caja"),
     agregarOtroMedio: texto({}, "ventas.cobro.agregar_otro_medio"),
     quitar: texto({}, "ventas.venta.quitar"),
@@ -94,6 +98,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     opcional: texto({}, "ventas.cobro.dato.opcional"),
     anular: texto({}, "ventas.ticket.anular"),
     anularYDevolver: texto({}, "ventas.ticket.anular_y_devolver"),
+    anularParteDividida: texto({}, "ventas.ticket.anular_parte_dividida"),
     devueltoEnParteAntes: texto({}, "ventas.ticket.devuelto_en_parte_antes"),
     seDevuelveEnCaja: texto({}, "ventas.ticket.se_devuelve_en_caja"),
     abrirLaCajaParaDevolver: texto({}, "ventas.ticket.abrir_la_caja_para_devolver"),

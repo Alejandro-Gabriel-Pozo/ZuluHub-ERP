@@ -1,7 +1,12 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import { MOTIVOS_QUE_NO_SON_ANULACION } from "../dominio/motivo";
+import { MOTIVOS_QUE_NO_SON_ANULACION, motivoParaMostrar } from "../dominio/motivo";
+import {
+  quePasoConElProducto,
+  type QuePasoConElProducto,
+} from "../dominio/que-paso-con-el-producto";
+import { ascendenciaDeCopias } from "./ascendencia-de-copias";
 import type { VentasDb } from "./esquema";
 
 /**
@@ -30,6 +35,8 @@ export type AnulacionDelInforme = Readonly<{
   ticket: number | null;
   /** Solo en PRODUCTO: si la línea había salido en una comanda. */
   enviada: boolean | null;
+  /** Solo en PRODUCTO: ver `quePasoConElProducto`. */
+  quePaso: QuePasoConElProducto | null;
 }>;
 
 export type InformeDeAnulaciones = Readonly<{
@@ -69,13 +76,19 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
   return {
     async informeDeAnulaciones(empresa, sucursal, desde, hasta) {
       // `bajas`: una fila por anulación. `renglones`: los productos que abarca cada una (para el total por producto).
+      // `lineas`: lo ANULADO de cada línea. Anular una parte anula la línea entera y deja lo que queda en una copia `RESTO`: se descuenta.
       const base = sql`
-        with lineas as (
-          select l.id, l.cuenta_id, l.producto_id, l.descripcion, l.cantidad, l.anulada_por as quien, l.anulada_en as cuando,
-                 coalesce(l.motivo_de_anulacion, '') as motivo,
-                 round(coalesce(l.importe_fijo, l.precio_unitario * l.cantidad), 2) as importe
+        with recursive lineas as (
+          select l.id, l.cuenta_id, l.producto_id, l.descripcion, l.cantidad - coalesce(queda.cantidad, 0) as cantidad,
+                 l.anulada_por as quien, l.anulada_en as cuando, coalesce(l.motivo_de_anulacion, '') as motivo,
+                 round(coalesce(l.importe_fijo, l.precio_unitario * l.cantidad), 2) - coalesce(queda.importe, 0) as importe
             from linea_cuenta l
             join cuenta_consumo c on c.empresa_id = l.empresa_id and c.id = l.cuenta_id
+            left join lateral (
+              select sum(r.cantidad) as cantidad, sum(round(coalesce(r.importe_fijo, r.precio_unitario * r.cantidad), 2)) as importe
+                from linea_copiada k join linea_cuenta r on r.empresa_id = k.empresa_id and r.id = k.linea_nueva_id
+               where k.empresa_id = l.empresa_id and k.linea_origen_id = l.id and k.modo = 'RESTO'
+            ) queda on true
            where l.empresa_id = ${empresa} and c.sucursal_id = ${sucursal} and l.estado = 'ANULADA'
              and fecha_de_negocio_de(l.empresa_id, c.sucursal_id, l.anulada_en) between ${desde}::date and ${hasta}::date
              and not exists (select 1 from linea_copiada k where k.empresa_id = l.empresa_id and k.linea_origen_id = l.id and k.modo <> 'RESTO')
@@ -93,15 +106,18 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
             join ticket_ejemplar e on e.empresa_id = k.empresa_id and e.id = k.ejemplar_base_id
            where k.empresa_id = ${empresa} and t.sucursal_id = ${sucursal} and k.tipo = 'ANULACION'
              and k.fecha_negocio between ${desde}::date and ${hasta}::date
+        ), ascendencia (linea_id, nodo, nivel) as (
+          ${ascendenciaDeCopias(empresa, sql`select id from lineas`)}
         ), bajas as (
           select 'PRODUCTO' as tipo, l.quien, l.cuando, l.descripcion as producto, l.cantidad, l.importe, l.motivo, l.cuenta_id,
                  null::integer as ticket,
-                 exists (select 1 from renglon_de_envio r where r.empresa_id = ${empresa} and r.linea_id = l.id) as enviada
+                 exists (select 1 from ascendencia a join renglon_de_envio r on r.empresa_id = ${empresa} and r.linea_id = a.nodo where a.linea_id = l.id) as enviada,
+                 (select a.destino from anulacion_posterior a where a.empresa_id = ${empresa} and a.linea_id = l.id) as destino
             from lineas l
           union all
-          select 'CUENTA', quien, cuando, null, null, importe, motivo, id, null, null from cuentas
+          select 'CUENTA', quien, cuando, null, null, importe, motivo, id, null, null, null from cuentas
           union all
-          select 'TICKET', quien, cuando, null, null, importe, motivo, cuenta_id, numero, null from tickets
+          select 'TICKET', quien, cuando, null, null, importe, motivo, cuenta_id, numero, null, null from tickets
         ), renglones as (
           select 'PRODUCTO' as tipo, producto_id, descripcion, cantidad, importe, cuando from lineas
           union all
@@ -117,10 +133,14 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
 
       const detalle = await sql<Fila>`${base}
         select b.tipo, b.quien, b.cuando, b.producto, b.cantidad::text as cantidad, b.importe::numeric(18,2)::text as importe, b.motivo,
-               b.ticket, b.enviada, m.numero as mesa
+               b.ticket, b.enviada, b.destino, m.numero as mesa
           from bajas b
           left join ocupacion_de_mesa o on o.empresa_id = ${empresa} and o.cuenta_id = b.cuenta_id
-          left join mesa m on m.empresa_id = o.empresa_id and m.id = o.mesa_id
+          -- Una parte de una cuenta dividida no ocupa mesa: la mesa es la de la cuenta madre.
+          left join parte_de_division p on p.empresa_id = ${empresa} and p.cuenta_id = b.cuenta_id
+          left join division_de_cuenta d on d.empresa_id = ${empresa} and d.id = p.division_id
+          left join ocupacion_de_mesa om on om.empresa_id = ${empresa} and om.cuenta_id = d.cuenta_madre_id
+          left join mesa m on m.empresa_id = ${empresa} and m.id = coalesce(o.mesa_id, om.mesa_id)
          order by b.cuando, b.tipo, b.producto
          limit ${TOPE_DE_FILAS_DEL_INFORME + 1}`.execute(db);
       if (detalle.rows.length > TOPE_DE_FILAS_DEL_INFORME) return null;
@@ -143,10 +163,17 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
           producto: opcional(f["producto"]),
           cantidad: opcional(f["cantidad"]),
           importe: texto(f["importe"]),
-          motivo: texto(f["motivo"]),
+          motivo: motivoParaMostrar(texto(f["motivo"])),
           mesa: f["mesa"] === null ? null : Number(f["mesa"]),
           ticket: f["ticket"] === null ? null : Number(f["ticket"]),
           enviada: f["enviada"] === null ? null : f["enviada"] === true,
+          quePaso:
+            f["tipo"] === "PRODUCTO"
+              ? quePasoConElProducto({
+                  destino: opcional(f["destino"]),
+                  enviada: f["enviada"] === true,
+                })
+              : null,
         })),
         porPersona: personas.rows.map((f) => ({
           tipo: f["tipo"] as TipoDeAnulacion,

@@ -744,6 +744,9 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "cargo_de_su_renglon",
       "cargo_inverso_exacto",
       "cargo_inmutable",
+      // Los de los consumos a la habitación (0254).
+      "cargo_estadia_no_en_casa",
+      "cargo_de_su_ticket",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {

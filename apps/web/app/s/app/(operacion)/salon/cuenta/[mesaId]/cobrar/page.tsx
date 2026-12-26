@@ -6,6 +6,9 @@ import { armarLosTextosDeImprimir } from "../../../../../../../../ui/patrones/pa
 import { cobroDeLaPagina } from "../../../../../../../../servidor/cobrar";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../../../servidor/ofertas-de-caja";
 import { clientesParaVenderDeLaPagina } from "../../../../../../../../servidor/vender-a-cuenta";
+import { cerrarLaMesaALaHabitacionAccion } from "../../../../../acciones-de-cargar-a-la-habitacion";
+import { cargaDeLaPagina } from "../../../../../../../../servidor/cargar-a-la-habitacion";
+import { ProveedorDeCargaALaHabitacion } from "../../../../../../../../ui/plantillas/cobrar/useVentaSinCobro.cliente";
 import { puedeCobrarLaMesa } from "../../../../../../../../servidor/ofertas-de-salon";
 import { cargarLaFichaDeLaMesa } from "../../../../../../../../servidor/salon";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -77,68 +80,73 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
     if (!preparado.ok) return <ErrorDelDetalle error={preparado.error} />;
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor) y hay clientes que elegir.
     const clientes = await clientesParaVenderDeLaPagina(contexto);
+    const carga = await cargaDeLaPagina(contexto, cerrarLaMesaALaHabitacionAccion);
     const t = textosDeDividir();
     const paraImprimir = await ofertaConNombreDelPermiso(contexto, "impresiones.imprimir");
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     return conTitulo(
       mesa.titulo,
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
-        <CobroDeLaMesa
-          mesaId={mesaId}
-          cuentaId={aCobrar.cuentaId}
-          total={aCobrar.total}
-          preparado={preparado.dato}
-          textos={textosDeCobrar()}
-          // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
-          rutaParaAbrirLaCaja={
-            (await accionesDeLaPantallaDeCaja(contexto)).abrir ? RUTA_DE_LA_CAJA : null
-          }
-          textosDeDividir={textosDeDividirEnElCobro()}
-          deLaDivision={
-            hija === undefined
-              ? undefined
-              : {
-                  // Es la última si ninguna otra cuenta de la mesa sigue sin cobrar.
-                  ultima: mesa.cuentasHijas.every((h) => h.cobrada || h.cuentaId === hija.cuentaId),
-                  volverALasCuentas: t.volverALasCuentas,
-                  mesaCobrada: t.mesaCobrada,
-                }
-          }
-          aCuenta={
-            clientes.ok && clientes.dato.clientes.length > 0
-              ? {
-                  clientes: clientes.dato.clientes,
-                  verCliente: verElClienteParaVenderAccion,
-                  confirmar: cerrarLaMesaACuentaAccion,
-                  textos: textosDeVenderACuenta(),
-                }
-              : undefined
-          }
-          acciones={{
-            cobrar: cobrarLaMesaAccion,
-            anular: anularElTicketAccion,
-            imprimir: papelDelTicketAccion,
-            registrarMostrada: registrarCuentaMostradaAccion,
-          }}
-          avisoDeCambio={textosDeLaMesa().cuentaCambio}
-          textoImprimirCuenta={textosDeLaMesa().imprimirCuenta}
-          motivoSinImprimir={paraImprimir.permitida ? null : paraImprimir.motivo}
-          impresion={{
-            imprimirCuenta: imprimirCuentaAccion,
-            textos: {
-              ...armarLosTextosDeImprimir(),
-              sinImpresora: textosDeLaMesa().sinImpresoraDeCuenta,
-            },
-            acciones: {
-              imprimir: imprimirDocumentoAccion,
-              reimprimir: reimprimirDocumentoAccion,
-              declarar: declararImpresionAccion,
-              papel: papelDelDocumentoAccion,
-            },
-            puede: paraImprimir.permitida,
-            configurarImpresoras: null,
-          }}
-        />
+        <ProveedorDeCargaALaHabitacion carga={carga}>
+          <CobroDeLaMesa
+            mesaId={mesaId}
+            cuentaId={aCobrar.cuentaId}
+            total={aCobrar.total}
+            preparado={preparado.dato}
+            textos={textosDeCobrar()}
+            // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
+            rutaParaAbrirLaCaja={
+              (await accionesDeLaPantallaDeCaja(contexto)).abrir ? RUTA_DE_LA_CAJA : null
+            }
+            textosDeDividir={textosDeDividirEnElCobro()}
+            deLaDivision={
+              hija === undefined
+                ? undefined
+                : {
+                    // Es la última si ninguna otra cuenta de la mesa sigue sin cobrar.
+                    ultima: mesa.cuentasHijas.every(
+                      (h) => h.cobrada || h.cuentaId === hija.cuentaId,
+                    ),
+                    volverALasCuentas: t.volverALasCuentas,
+                    mesaCobrada: t.mesaCobrada,
+                  }
+            }
+            aCuenta={
+              clientes.ok && clientes.dato.clientes.length > 0
+                ? {
+                    clientes: clientes.dato.clientes,
+                    verCliente: verElClienteParaVenderAccion,
+                    confirmar: cerrarLaMesaACuentaAccion,
+                    textos: textosDeVenderACuenta(),
+                  }
+                : undefined
+            }
+            acciones={{
+              cobrar: cobrarLaMesaAccion,
+              anular: anularElTicketAccion,
+              imprimir: papelDelTicketAccion,
+              registrarMostrada: registrarCuentaMostradaAccion,
+            }}
+            avisoDeCambio={textosDeLaMesa().cuentaCambio}
+            textoImprimirCuenta={textosDeLaMesa().imprimirCuenta}
+            motivoSinImprimir={paraImprimir.permitida ? null : paraImprimir.motivo}
+            impresion={{
+              imprimirCuenta: imprimirCuentaAccion,
+              textos: {
+                ...armarLosTextosDeImprimir(),
+                sinImpresora: textosDeLaMesa().sinImpresoraDeCuenta,
+              },
+              acciones: {
+                imprimir: imprimirDocumentoAccion,
+                reimprimir: reimprimirDocumentoAccion,
+                declarar: declararImpresionAccion,
+                papel: papelDelDocumentoAccion,
+              },
+              puede: paraImprimir.permitida,
+              configurarImpresoras: null,
+            }}
+          />
+        </ProveedorDeCargaALaHabitacion>
       </ProveedorDelPermisoDeDevolver>,
     );
   });

@@ -10,6 +10,7 @@ export type TextosDeRespuestas = Readonly<{
   descargar: string;
   noDisponible: string;
   noSeGuardo: string;
+  imagenesDelCorreo: string;
   motivos: Readonly<Record<"FORMATO" | "TAMANO" | "MACROS" | "DANADO" | "CUPO", string>>;
 }>;
 
@@ -23,6 +24,7 @@ export function textosDeRespuestas(): TextosDeRespuestas {
     descargar: texto({}, "compras.adjuntos.descargar"),
     noDisponible: texto({}, "error.adjuntos_no_disponibles"),
     noSeGuardo: texto({}, "compras.pedidos_de_pago.adjunto_no_guardado"),
+    imagenesDelCorreo: texto({}, "compras.pedidos_de_pago.imagenes_del_correo"),
     motivos: {
       FORMATO: texto({}, "compras.pedidos_de_pago.adjunto_formato"),
       TAMANO: texto({}, "compras.pedidos_de_pago.adjunto_tamano"),

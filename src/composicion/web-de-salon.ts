@@ -1,5 +1,6 @@
 import { crearCasosDeUsoDeSalon, crearConsultasDeSalon } from "../modulos/salon/publico";
 import { crearCuentaCorrienteDeVentas } from "./cuenta-corriente-de-ventas";
+import { crearCuentaDeEstadiaDeVentas } from "./cuenta-de-estadia-de-ventas";
 import { perezoso } from "./perezoso";
 import { crearStockDeVentas } from "./stock-de-ventas";
 import type { BaseDeWeb } from "./web-base";
@@ -17,6 +18,8 @@ export function armarWebDeSalon({ conexiones, reglas }: BaseDeWeb) {
         reglas,
         stock: crearStockDeVentas(reglas),
         cuentaCorriente: crearCuentaCorrienteDeVentas(reglas),
+        // Cargar la venta a la habitación de un huésped (DEC-RES-101): acá se tocan ventas y reservas.
+        cuentaDeEstadia: crearCuentaDeEstadiaDeVentas(),
       }),
     ),
     consultasDeSalon: perezoso(() =>

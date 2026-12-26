@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-062",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El receptor propuesto es el responsable; quien factura lo ve y lo cambia antes de emitir. Letra por condición de IVA: responsable inscripto o monotributista, A; exento o consumidor final, B.",
+  "que_cambia": "Tener CUIT no define la letra. Con documento extranjero confirma una persona. Si corresponde factura T, no se emite una B sin que alguien lo decida. Sin construir.",
+  "donde": "Dueño 26/12/2026 (vía Padre), punto 4c. Cita literal: acta A-76."
+}

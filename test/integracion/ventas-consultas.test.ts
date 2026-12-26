@@ -1756,7 +1756,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
       return s;
     };
 
-    it("los ocho controles de ventas, con su severidad: cuentas abiertas y servicio sin cerrar BLOQUEAN; por cobrar y cortesías RECONOCIBLE; el resto INFORMA", async () => {
+    it("los nueve controles de ventas, con su severidad: cuentas abiertas y servicio sin cerrar BLOQUEAN; por cobrar y cortesías RECONOCIBLE; el resto INFORMA", async () => {
       const s = await conJornada();
       const r = await controles(s);
       expect(r.estado).toBe("ABIERTA");
@@ -1770,6 +1770,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
           "ventas.pendientes_de_facturar",
           "ventas.servicio_sin_cerrar",
           "ventas.tickets_a_cuenta_corriente",
+          "ventas.tickets_a_habitacion",
           "ventas.tickets_por_cobrar",
         ].sort(),
       );
@@ -1782,6 +1783,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
         "ventas.correcciones",
         "ventas.pendientes_de_facturar",
         "ventas.tickets_a_cuenta_corriente",
+        "ventas.tickets_a_habitacion",
       ]) {
         expect(porClave.get(k)?.severidad, k).toBe("INFORMA");
       }

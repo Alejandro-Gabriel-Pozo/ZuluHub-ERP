@@ -8,6 +8,7 @@ import type { OfertasDeLaPantalla } from "../../apps/web/ui/plantillas/reservas/
  */
 
 const SIN: OfertasDeLaPantalla = {
+  habilitarConsumos: false,
   editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,
@@ -34,6 +35,7 @@ const SIN: OfertasDeLaPantalla = {
   cancelarEstadia: false,
   editarEstadia: false,
   crearCliente: false,
+  editarCliente: false,
   reprogramarEstadia: false,
 };
 const DATOS = {

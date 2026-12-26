@@ -15,6 +15,7 @@ import type {
 import type { AccionesDeLaNoche } from "../../../../../../ui/plantillas/reservas/VentanasDelPrecio.cliente";
 import type { VerElReparto } from "../../../../../../ui/plantillas/reservas/vista-de-la-reserva";
 import type { AccionesLigadas } from "../../../../../../ui/plantillas/reservas/AccionesDeLaHabitacion.cliente";
+import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
 import { armarLaReserva } from "../../../../../../ui/plantillas/reservas/modelo-de-la-reserva";
 import { PantallaDeLaReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeLaReserva";
 import type { AccionesDeModificar } from "../../../../../../ui/plantillas/reservas/VentanasDeModificarLaHabitacion.cliente";
@@ -23,6 +24,8 @@ import {
   cancelarEstadiaAccion,
   editarHabitacionDeLaReservaAccion,
   marcarNoShowAccion,
+  noPermitirConsumosAccion,
+  volverAPermitirConsumosAccion,
   registrarEntradaAccion,
   registrarSalidaAccion,
   reprogramarHabitacionDeLaReservaAccion,
@@ -140,6 +143,12 @@ export default async function PaginaDeLaReserva({
           : { cliente: vincularHabitacionConClienteAccion.bind(null, t.id) }),
       };
     }
+    const consumos: Record<string, AccionDeFormulario> = {};
+    for (const t of reserva.habitaciones.tarjetas) {
+      const cambio = t.consumos?.cambio;
+      if (cambio === "no_permitir") consumos[t.id] = noPermitirConsumosAccion.bind(null, t.id);
+      if (cambio === "permitir") consumos[t.id] = volverAPermitirConsumosAccion.bind(null, t.id);
+    }
     // El precio de cada noche: la clave del envío nace acá y viaja ligada con lo que se vio.
     const precios: Record<string, Record<string, AccionesDeLaNoche>> = {};
     for (const t of reserva.habitaciones.tarjetas) {
@@ -160,11 +169,21 @@ export default async function PaginaDeLaReserva({
         p.tarifas.map(({ tarifaId, visto }) => ({ tarifaId, visto })),
       );
     }
+    // DEC-PAN-138: quien lo apaga sin poder volver a prenderlo tiene que saber a quién pedírselo.
+    const motivoDeConsumos = ofertas.habilitarConsumos
+      ? null
+      : (await ofertaConNombreDelPermiso(contexto, "estadias.habilitar_consumos")).motivo;
+    const motivoDeCompletar = ofertas.editarCliente
+      ? null
+      : (await ofertaConNombreDelPermiso(contexto, "partes.editar")).motivo;
     return conTitulo(
       reserva.titulo,
       <PantallaDeLaReserva
         reserva={reserva}
         acciones={acciones}
+        consumos={consumos}
+        motivoDeConsumos={motivoDeConsumos}
+        motivoDeCompletar={motivoDeCompletar}
         modificar={modificar}
         precios={precios}
         poner={poner}

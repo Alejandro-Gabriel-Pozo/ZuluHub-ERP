@@ -539,6 +539,33 @@
       "decision": "DEC-RES-040"
     }
   },
+  "reservas.consumos.permite": {
+    "porDefecto": "Permite cargar consumos a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
+        "nombre": "armarLaReserva"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-110"
+    }
+  },
+  "reservas.consumos.falta_documento": {
+    "porDefecto": "Todavía no se pueden cargar consumos: falta el documento del cliente.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/reservas/modelo-de-la-reserva.ts",
+        "nombre": "armarLaReserva"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-114"
+    }
+  },
   "reservas.tipos_de_empresa.titulo": {
     "porDefecto": "Tipos de la empresa",
     "usos": ["DE_FICHA"],

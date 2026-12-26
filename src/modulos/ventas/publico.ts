@@ -139,7 +139,15 @@ export type { StockDeVentas as StockParaPerdidas } from "./casos-de-uso/puertos-
 export { anclaValida, type Ancla } from "./dominio/ancla";
 export { esUuid } from "./dominio/identificadores";
 export type { Cuenta, Linea, OpcionDeLinea, ModoDeCopia } from "./persistencia/modelo-de-cuentas";
-export type { EntradaDeVenderACuenta } from "./casos-de-uso/vender-a-cuenta";
+export type {
+  EntradaDeVenderACuenta,
+  EntradaDeVenderALaHabitacion,
+} from "./casos-de-uso/vender-a-cuenta";
+export type {
+  CuentaDeEstadiaDeVentas,
+  ErrorDelCargoALaHabitacion,
+  HabitacionDelTicket,
+} from "./casos-de-uso/puertos-de-habitacion";
 export type {
   EntradaDeVenderYCobrar,
   SalidaDeVenderYCobrar,
@@ -194,3 +202,4 @@ export type {
   ErrorDelCargoACuenta,
 } from "./casos-de-uso/puertos-de-cuenta-corriente";
 export { MOTIVO_DEL_SISTEMA, motivoEscritoDeAnulacion } from "./dominio/motivo";
+export { sumaCargadaAHabitaciones } from "./consultas/cargado-a-habitaciones";

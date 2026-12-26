@@ -31,6 +31,7 @@ export type RespuestaParaLaPantalla = Readonly<{
   adjuntos: readonly Readonly<{
     adjuntoId: string;
     nombre: string;
+    incrustado: boolean;
     motivo: "FORMATO" | "TAMANO" | "MACROS" | "DANADO" | "CUPO" | null;
   }>[];
 }>;
@@ -57,6 +58,7 @@ export function listarLasRespuestasDePedidos(
         adjuntos: r.adjuntos.map((a) => ({
           adjuntoId: a.adjuntoId,
           nombre: a.nombre,
+          incrustado: a.incrustado,
           motivo: a.motivo,
         })),
       })),

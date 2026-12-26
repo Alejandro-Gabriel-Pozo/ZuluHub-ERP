@@ -1280,10 +1280,28 @@
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
     },
     "cuenta_corriente.cobrarDeuda": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla «Cobrar deuda» va en el PR siguiente.",
-      "tramo": "M1, pantalla «Cobrar deuda».",
-      "vence": "2027-02-19"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.buscarClientesConDeuda": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda"
+    },
+    "cuenta_corriente.previsualizarCobrarDeuda": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.cobroDeDeudaPorClave": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.cobroReciente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.deudaParaCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
     },
     "cuenta_corriente.anularCompensacion": {
       "estado": "CON_PANTALLA",
@@ -2099,6 +2117,10 @@
       "tramo": "PR-2 de capacidad del salón: capacidad y ocupación en la lista de mesas.",
       "vence": "2027-01-29"
     },
+    "salon.cerrarMesaALaHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "salon.cerrarMesaACuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
@@ -2156,6 +2178,10 @@
     "salon.mapaDeMesas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
+    },
+    "salon.esParteDeMesaDividida": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/tickets-del-dia/[ticketId]"
     },
     "salon.numerosDeMesaDeCuentas": {
       "estado": "CON_PANTALLA",
@@ -2698,6 +2724,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.venderALaHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
+    },
     "ventas.venderACuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
@@ -2870,6 +2900,10 @@
       "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
       "vence": "2027-03-10"
     },
+    "reservas.habitacionesParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "reservas.cuentaDeLaEstadia": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
@@ -2881,6 +2915,14 @@
       "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
       "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
       "vence": "2027-03-10"
+    },
+    "reservas.noPermitirConsumos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.volverAPermitirConsumos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.ajustarPrecio": {
       "estado": "CON_PANTALLA",
