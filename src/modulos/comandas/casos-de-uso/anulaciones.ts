@@ -280,13 +280,9 @@ async function renglonDeSalidaDe(
   empresaId: ContextoOperativo["empresaId"],
   lineaId: string,
 ): Promise<Renglon | null> {
-  let actual = lineaId;
-  for (let i = 0; i < 20; i++) {
-    const encontrado = await tx.envios.renglonDeSalida(empresaId, actual);
+  for (const origen of await tx.cuentas.ascendenciaDe(empresaId, lineaId as never)) {
+    const encontrado = await tx.envios.renglonDeSalida(empresaId, origen);
     if (encontrado !== null) return encontrado.renglon;
-    const copia = await tx.cuentas.copiaDe(empresaId, actual as never);
-    if (copia === null) return null;
-    actual = copia.lineaOrigenId;
   }
   return null;
 }
