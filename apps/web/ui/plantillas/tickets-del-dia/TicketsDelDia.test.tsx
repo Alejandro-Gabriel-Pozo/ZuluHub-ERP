@@ -195,6 +195,33 @@ describe("venta a cuenta saldada desde la cuenta (dueño, 26/12/2026)", () => {
     ]);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
+
+  it("en un celular de 360 y con letra de 24 el rótulo largo no corre la página ni parte el importe", async () => {
+    await page.viewport(360, 800);
+    const letra = document.documentElement.style.fontSize;
+    document.documentElement.style.fontSize = "24px";
+    try {
+      await render(
+        <ListaDeTickets
+          lista={{
+            fechaNegocio: "2026-11-17",
+            tickets: [
+              emitido(2, { saldado: saldado("500.00", "0.00", "20000.00") }),
+              emitido(1, { saldado: saldado("0.00", "0.00", "20500.00") }),
+              emitido(3, { cargadoAHabitacion: { habitacion: "102" } }),
+            ],
+          }}
+          textos={textosDeTicketsDelDia()}
+        />,
+      );
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+      expect(document.body.textContent).toContain("$\u00a0500,00");
+      expect(document.body.textContent).toContain("$\u00a020.000,00");
+    } finally {
+      document.documentElement.style.fontSize = letra;
+      await page.viewport(390, 844);
+    }
+  });
 });
 
 const renglon = {

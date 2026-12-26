@@ -46,6 +46,11 @@ export const TEXTOS_DE_CONSUMOS = {
         archivo: "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
         nombre: "textosDeTicketsDelDia",
       },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
+        nombre: "textosDelServicio",
+      },
     ],
     fuente: { decision: "DEC-RES-113" },
   },

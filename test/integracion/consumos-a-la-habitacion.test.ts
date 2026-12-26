@@ -24,8 +24,14 @@ import {
   valorDe,
   type EscenarioDeVentas,
 } from "./ventas-apoyo";
-import { crearCasosDeUsoDeVentas } from "../../src/modulos/ventas/publico";
-import { crearCuentaDeEstadiaDeVentas } from "../../src/composicion/cuenta-de-estadia-de-ventas";
+import {
+  crearCasosDeUsoDeVentas,
+  crearConsultasDeServicio,
+} from "../../src/modulos/ventas/publico";
+import {
+  crearCuentaDeEstadiaDeVentas,
+  crearHabitacionDelTicket,
+} from "../../src/composicion/cuenta-de-estadia-de-ventas";
 
 /**
  * Consumos a la habitación (DEC-RES-101 a 104) con casos de uso reales, base real y el rol de la aplicación. Previene: un consumo cargado dos veces, cargado después de la salida o sin su
@@ -433,6 +439,45 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     const antes = await contar();
     await documento(null, null);
     expect(await contar()).toBe(antes + 1);
+  });
+
+  it("el detalle del servicio dice a qué habitación se cargó, y al anular deja de decirlo", async () => {
+    const nuevo = await m.escenario();
+    const { servicioId } = valorDe(
+      await m.casos.abrirServicio(nuevo.gerente, {
+        servicioId: nuevoId(),
+        sucursalId: nuevo.sucursal,
+      }),
+    );
+    const estadia = await h.estadia(nuevo.gerente, nuevo.sucursal);
+    const venta = valorDe(await vender(pedido(estadia, nuevo), nuevo.gerente));
+    const servicios = crearConsultasDeServicio({
+      transacciones: m.entorno,
+      reglas: m.reglas,
+      habitacionDelTicket: crearHabitacionDelTicket(),
+    });
+    const ticket = async () =>
+      valorDe(await servicios.detalleDelServicio(nuevo.gerente, { servicioId })).tickets.find(
+        (t) => t.ticketId === venta.ticketId,
+      );
+    const [habitacion] = valorDe(
+      await h.consultas.habitacionesParaCargar(nuevo.gerente, { sucursalId: nuevo.sucursal }),
+    );
+    expect(await ticket()).toMatchObject({
+      estado: "EMITIDO",
+      cargadoAHabitacion: { habitacion: habitacion?.habitacion },
+    });
+    valorDe(
+      await m.casos.anularTicket(nuevo.gerente, {
+        ticketId: venta.ticketId,
+        ejemplarBaseId: venta.ejemplarId,
+        ejemplarNuevoId: nuevoId(),
+        motivo: "Cargado a otra mesa",
+        claveIdempotencia: nuevaClave(),
+        sucursalDeTrabajo: nuevo.sucursal,
+      }),
+    );
+    expect(await ticket()).not.toHaveProperty("cargadoAHabitacion");
   });
 
   it("sin el permiso o con Reservas sin abrir no se carga nada", async () => {
