@@ -17,6 +17,11 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
   VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
   VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
+  VENTAS_FECHA_DESDE_INVALIDA: "fiscal.pantalla.listado_error_fecha_desde_no_existe",
+  VENTAS_FECHA_HASTA_INVALIDA: "fiscal.pantalla.listado_error_fecha_hasta_no_existe",
+  VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
+  VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
+  VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

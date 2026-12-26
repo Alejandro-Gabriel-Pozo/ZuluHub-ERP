@@ -2633,6 +2633,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia"
     },
+    "ventas.informeDeAnulaciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/anulaciones"
+    },
     "ventas.listarTickets": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cierre-del-dia"
