@@ -261,8 +261,8 @@ export function crearRepositorioDeServicios(db: Kysely<VentasDb>): RepositorioDe
         totalVigente: String(f["total_vigente"]),
         totalCobrado: String(f["total_cobrado"]),
         emitidoEn: f["emitido_en"] as Date,
-        cargadoAEstadiaId:
-          f["cargado_a_estadia_id"] === null ? null : String(f["cargado_a_estadia_id"]),
+        // La columna es `uuid`: el controlador la entrega como texto o `null`.
+        cargadoAEstadiaId: f["cargado_a_estadia_id"] as string | null,
       }));
     },
 
