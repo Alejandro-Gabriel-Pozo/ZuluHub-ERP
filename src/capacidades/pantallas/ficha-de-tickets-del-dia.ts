@@ -53,11 +53,16 @@ export type FichaDeTicketsDelDia = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
-const DE_LO_SALDADO: FuenteDeTexto = {
+const DE_LA_NOTA_DE_CREDITO: FuenteDeTexto = {
   decidio:
-    "el dueño, 26/12/2026: «Dice «Saldado por compensación», igual que ya existe «Saldado con nota de crédito», y no suma en la caja ni en lo cobrado»",
-  donde:
-    "Respuestas 5a y 5b transmitidas por Padre; acta y número de DEC en arquitectura/decisiones (PENDIENTE: los está asentando Registro)",
+    "el dueño, 26/12/2026: solo con nota de crédito no se factura (DEC-CCL-037), y nombró el rótulo: «igual que ya existe «Saldado con nota de crédito»» (DEC-CCL-036)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-036.json y DEC-CCL-037.json; acta A-76",
+};
+
+const DE_LA_COMPENSACION: FuenteDeTexto = {
+  decidio:
+    "el dueño, 26/12/2026: dice «Saldado por compensación», no suma en la caja ni en lo cobrado y sí se factura (DEC-CCL-036)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-036.json; acta A-76",
 };
 
 const DEL_DUENO: FuenteDeTexto = {
@@ -203,11 +208,11 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
     },
     "ventas.ticket.estado.saldado_con_nota_de_credito": {
       usos: ["estado de una venta a cuenta saldada con nota de crédito"],
-      fuente: DE_LO_SALDADO,
+      fuente: DE_LA_NOTA_DE_CREDITO,
     },
     "ventas.ticket.estado.saldado_por_compensacion": {
       usos: ["estado de una venta a cuenta saldada por compensación"],
-      fuente: DE_LO_SALDADO,
+      fuente: DE_LA_COMPENSACION,
     },
     "ventas.ticket.cobros": { usos: ["encabezado de los cobros de la ficha"], fuente: DEL_DUENO },
     "ventas.cobro.cobrado": { usos: ["estado en la lista y la ficha"], fuente: DEL_DUENO },
