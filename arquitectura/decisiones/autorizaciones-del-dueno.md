@@ -1092,11 +1092,41 @@ Botones: «Emitir B» y «Se emitió la T».
 CRITERIO GENERAL para lo que viene: si la norma no lo prohíbe y no rompe dinero, stock, pe
 ```
 
+- Cita 5 (26/12, 08:32; copiada entera):
+
+```text
+RESPUESTAS (26/12, tanda de las 08:32)
+
+0. La pregunta «¿Cómo pagó el alojamiento?» ya no va: la reemplaza un aviso con «Emitir B» y «Se emitió la T». No hace falta que venga contestada.
+
+1. Sí, como orden recomendado, sin trabar si lo hacen distinto. El importe a cobrar es el que queda después de vincular la T. Si la tarjeta se rechaza con la T ya emitida, pueden cobrar con otra tarjeta del exterior o anular la T con nota de crédito. Decime si cambiar de tarjeta obliga a rehacer la T.
+
+2. Sí a los tres primeros. Los otros dos, así:
+- Noche que no llegó: «Se puede pasar desde el {fecha}.»
+- Documento: no frena el pase de las noches. Avisa «Falta el documento del cliente. Puede hacer falta para facturar.», con acceso a la ficha. Si hay un motivo técnico o de norma para frenarlo, decímelo antes de construir. Lo ya definido para consumos a la habitación no cambia.
+- Sin cliente sí hace falta «Vincular cliente», porque la cuenta tiene que ser de alguien.
+
+3. Sí, copiar los incluidos de la tarifa. Además:
+- si no hay tarifa, se pueden marcar a mano, por ejemplo «Incluye desayuno»;
+- los copiados se pueden sacar antes de guardar;
+- el precio puesto a mano es el total: marcar desayuno no lo cambia;
+- las noches ya cargadas no se tocan solas. Antes de facturar, alguien con permiso puede corregir si incluían desayuno, y queda registrado.
+
+4. «Se anuló en ARCA»: hasta que se puedan importar notas de crédito T, que se pueda anotar a mano el número y la fecha, para no quedar sin salida.
+
+5. De acuerdo con el resto. El renglón interno en $0 no se muestra en la pantalla ni en la factura.
+
+Tarifas del hotel: decime en qué pantalla se cargan, qué datos pide y si conviene cargarlas antes o después de migrar.
+
+Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - El mensaje contesta una hoja de preguntas del orquestador con la misma numeración: 1, textos de Fiscal (pendiente de la estadía, 1a, 1b y 1c, y lista «Pendientes de facturar»); 2, aviso de qué falta para facturar (sumar «el nombre» y «el CUIT»); 3, posible factura T (la propuesta de Fiscal cambió); 4, permiso de «Emitir B» (gerente y administrador); 5, consumidor final y exento; 6, aviso de #1439 visible para todo el que puede anular; 7, plato compartido y stock; 8, el administrador puede editar el nombre para mostrar del gerente (DEC-IDE-017); 9, 10 y 11, supuestos del orquestador (la vía nueva de facturar, solo gerente y administrador; los dos avisos; rótulo «Saldado con saldo a favor» y seña).
   - La cita 2 completa los puntos 1c y 3. El plan para separar la noche por alícuota y el ejemplo con la factura T están pedidos a Fiscal; la verificación de anular y volver a cargar un cargo, a Reservas. El listado de casos del punto 7 está pedido a Caja.
   - La cita 3 reemplaza la propuesta de Fiscal que el orquestador le había llevado (la pregunta sobre cómo se pagó, con cuatro opciones, y la confirmación de «Quitar la T vinculada») y, en lo que dice, los motivos del punto 3 de la cita 1. Las citas anteriores quedan como están.
   - La cita 4 reemplaza de la cita 3 la pregunta sobre cómo se pagó y los motivos de pago, y deja firme «Quitar la T vinculada». El «CRITERIO GENERAL» está incompleto: se le pidió el resto al dueño.
+  - La cita 5 contesta la hoja del orquestador sobre el orden de cobro con reintegro (1), los cinco textos de «Cuenta de la estadía» (2) y copiar los incluidos al precio a mano (3).
   - Los dos textos que A-78 marca como SUPUESTO del orquestador quedan resueltos acá: «Tiene ventas sin facturar. Facturalas primero.» aprobado, y «Pedile a un gerente o administrador que la facture.» cambiado por el de la respuesta 10.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
