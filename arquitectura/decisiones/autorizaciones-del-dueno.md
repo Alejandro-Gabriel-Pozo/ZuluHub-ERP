@@ -1171,3 +1171,25 @@ RESPUESTAS (26/12, tanda de las 09:22) 1. Tipo de habitación: sí, se cierra cu
   - Los dos textos que A-78 marca como SUPUESTO del orquestador quedan resueltos acá: «Tiene ventas sin facturar. Facturalas primero.» aprobado, y «Pedile a un gerente o administrador que la facture.» cambiado por el de la respuesta 10.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-80. Anular ventas con nota de crédito parcial o compensadas, y plata ya devuelta
+
+- Fecha: 26/12/2026
+- Pregunta del orquestador (no son palabras del dueño): «¿Aprobás que no se anule una venta cuando la nota de crédito aplicada es solo parcial, ni cuando está compensada, hasta anular la compensación?»
+- Cita 1 (26/12; respuesta del dueño):
+
+```text
+Lo apruebo.
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿De acuerdo con esto: si ya devolviste la plata y después emitís la nota de crédito, esa plata no queda además a favor del cliente?»
+- Cita 2 (26/12; respuesta del dueño):
+
+```text
+Y si: ¿De acuerdo con esto: si ya devolviste la plata y después emitís la nota de crédito, esa plata no queda además a favor del cliente?. Porque deberian de estar vinculados llevar o algo asi el mismo sha??
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La cita 2 es un sí a la regla, y pide que la devolución y la nota de crédito queden vinculadas.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
