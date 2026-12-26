@@ -129,9 +129,20 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
             from renglones r
             left join compartidas c on c.linea_id = r.linea_id
         ), huellas as materialized (
-          -- El rastro que ordena en el tiempo una anulación y los cambios de mesa: el número de la auditoría.
+          -- El rastro que ordena en el tiempo una anulación y los cambios de mesa: el número de la auditoría. Acotado por fecha (índice de 0180): nada
+          -- anterior al período sirve, y la auditoría crece sin tope. Un día de margen por la zona horaria y el corte del día.
           select id, accion, entidad_id, antes ->> 'mesaId' as mesa_id from auditoria_empresa
-           where empresa_id = ${empresa} and accion in ('LINEA_ANULADA', 'MESA_CAMBIADA')
+           where empresa_id = ${empresa} and creado_en >= (${desde}::date - 1)::timestamptz and accion in ('LINEA_ANULADA', 'MESA_CAMBIADA')
+        ), entonces as (
+          -- Si la cuenta (o su madre) cambió de mesa DESPUÉS de anular: la mesa de la que salió en ese primer cambio. Por uniones: una pasada.
+          select distinct on (l.id) l.id as linea_id, k.mesa_id::uuid as mesa_id
+            from lineas l
+            join huellas h on h.accion = 'LINEA_ANULADA' and h.entidad_id = l.id::text
+            left join parte_de_division p on p.empresa_id = ${empresa} and p.cuenta_id = l.cuenta_id
+            left join division_de_cuenta d on d.empresa_id = ${empresa} and d.id = p.division_id
+           cross join lateral (values (l.cuenta_id::text), (d.cuenta_madre_id::text)) as c (cuenta)
+            join huellas k on k.accion = 'MESA_CAMBIADA' and k.entidad_id = c.cuenta and k.id > h.id
+           order by l.id, k.id
         ), bajas as (
           select 'PRODUCTO' as tipo, l.id as linea_id, l.quien, l.cuando, l.descripcion as producto, l.cantidad, l.importe, l.motivo, l.cuenta_id,
                  null::integer as ticket,
@@ -153,13 +164,8 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
           left join parte_de_division p on p.empresa_id = ${empresa} and p.cuenta_id = b.cuenta_id
           left join division_de_cuenta d on d.empresa_id = ${empresa} and d.id = p.division_id
           left join ocupacion_de_mesa om on om.empresa_id = ${empresa} and om.cuenta_id = d.cuenta_madre_id
-          -- La mesa es la del momento de anular: si la cuenta cambió de mesa DESPUÉS, la de donde salió en ese primer cambio.
-          left join lateral (
-            select k.mesa_id::uuid as mesa_id from huellas k
-             where k.accion = 'MESA_CAMBIADA' and k.entidad_id in (b.cuenta_id::text, d.cuenta_madre_id::text)
-               and k.id > (select min(h.id) from huellas h where h.accion = 'LINEA_ANULADA' and h.entidad_id = b.linea_id::text)
-             order by k.id limit 1
-          ) entonces on true
+          -- La mesa es la del momento de anular.
+          left join entonces on entonces.linea_id = b.linea_id
           left join mesa m on m.empresa_id = ${empresa} and m.id = coalesce(entonces.mesa_id, o.mesa_id, om.mesa_id)
          order by b.cuando, b.tipo, b.producto
          limit ${TOPE_DE_FILAS_DEL_INFORME + 1}`.execute(db);
