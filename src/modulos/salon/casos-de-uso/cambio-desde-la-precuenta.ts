@@ -3,7 +3,13 @@ import { importeATexto, importeDesdeTexto, sumar } from "../../../primitivas/din
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { huellaDeFotoDePrecuenta, huellaDeRenglones } from "../../comandas/publico";
-import { calcularLasLineas, cuentaPorId, lineasDeCuenta, type Cuenta } from "../../ventas/publico";
+import {
+  calcularLasLineas,
+  cuentaPorId,
+  lineasDeCuenta,
+  type Cuenta,
+  type HabitacionDelTicket,
+} from "../../ventas/publico";
 import type { ClaseDeCuenta } from "./cuenta-de-mesa";
 import type { TxDeSalon } from "./contrato";
 import type { ErrorDeSalon } from "./errores";
@@ -38,6 +44,7 @@ async function cambioEnLaParte(
   tx: TxDeSalon,
   contexto: ContextoOperativo,
   cuenta: Cuenta,
+  habitaciones: HabitacionDelTicket<TxDeSalon> | undefined,
 ): Promise<R> {
   const { empresaId } = contexto;
   const propia = await tx.precuentas.ultimaDeCuenta(empresaId, cuenta.id);
@@ -53,7 +60,7 @@ async function cambioEnLaParte(
   if (mandaLaMesa && hija !== null && ultima.foto.partes.every((p) => p.titulo === null)) {
     return ok((await consumoDeLaDivision(tx, contexto, hija.division.id)) !== ultima.foto.total);
   }
-  const hoy = await fotoDeLaCuenta(tx, contexto, cuenta);
+  const hoy = await fotoDeLaCuenta(tx, contexto, cuenta, habitaciones);
   if (!hoy.ok) return hoy;
   const enElPapel = mandaLaMesa
     ? ultima.foto.partes.find((p) => p.titulo === cuenta.etiqueta)
@@ -70,11 +77,12 @@ export async function cambioDesdeLaUltimaImpresion(
   contexto: ContextoOperativo,
   cuenta: Cuenta,
   clase: ClaseDeCuenta,
+  habitaciones: HabitacionDelTicket<TxDeSalon> | undefined,
 ): Promise<R> {
-  if (clase.clase === "HIJA") return cambioEnLaParte(tx, contexto, cuenta);
+  if (clase.clase === "HIJA") return cambioEnLaParte(tx, contexto, cuenta, habitaciones);
   const ultima = await tx.precuentas.ultimaDeCuenta(contexto.empresaId, cuenta.id);
   if (ultima === null) return ok(false);
-  const hoy = await fotoDeLaCuenta(tx, contexto, cuenta);
+  const hoy = await fotoDeLaCuenta(tx, contexto, cuenta, habitaciones);
   if (!hoy.ok) return hoy;
   return ok(huellaDeFotoDePrecuenta(hoy.valor) !== ultima.huella);
 }

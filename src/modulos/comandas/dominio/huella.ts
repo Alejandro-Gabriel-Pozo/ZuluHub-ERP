@@ -61,6 +61,7 @@ export function huellaDeFotoDePrecuenta(
     total: string;
     pagado: string;
     aCuenta?: string | undefined;
+    aHabitaciones?: FotoDePrecuenta["aHabitaciones"];
   }>,
 ): string {
   return sha([
@@ -69,5 +70,8 @@ export function huellaDeFotoDePrecuenta(
     foto.pagado,
     // Solo si lo hay: la huella de una foto sin nada a cuenta es la de siempre.
     ...(foto.aCuenta === undefined ? [] : [foto.aCuenta]),
+    ...(foto.aHabitaciones === undefined
+      ? []
+      : [foto.aHabitaciones.map((h) => [h.habitacion, h.importe])]),
   ]);
 }

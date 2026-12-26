@@ -37,6 +37,7 @@ export type ErrorDeConsultaDeComandas =
   | "ENVIO_NO_ENCONTRADO"
   | "CUENTA_NO_ENCONTRADA"
   | "DOCUMENTO_NO_ENCONTRADO"
+  | "PAPEL_DE_LA_CUENTA_NO_SE_ARMA"
   | "SUCURSAL_NO_ENCONTRADA"
   | "IMPRESORA_NO_ENCONTRADA";
 
@@ -293,7 +294,7 @@ export function crearConsultasDeComandas(dependencias: DependenciasDeConsultasDe
             (s) => s.id === precuenta.sucursalId,
           );
           if (local === undefined) return err("DOCUMENTO_NO_ENCONTRADO");
-          return documentoDePrecuenta(
+          const papel = documentoDePrecuenta(
             precuenta.foto,
             {
               local: local.nombre,
@@ -303,6 +304,7 @@ export function crearConsultasDeComandas(dependencias: DependenciasDeConsultasDe
             },
             { reimpresion: precuenta.foto.reimpresion === true, ancho: ancho.valor },
           );
+          return papel.ok ? papel : err("PAPEL_DE_LA_CUENTA_NO_SE_ARMA");
         }
         const ficha = await tx.lecturasDeVentas.fichaDeTicket(empresaId, entrada.documentoId);
         if (ficha === null) return err("DOCUMENTO_NO_ENCONTRADO");

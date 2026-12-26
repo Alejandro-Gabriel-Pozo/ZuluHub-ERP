@@ -32,6 +32,8 @@ const CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeSalon>> = {
   UNICO_PLATO_DE_LA_CUENTA: "SALON_UNICO_PLATO_DE_LA_CUENTA",
   // Cerrar sin consumo (DEC-SAL-021) cuando alguien agregó o anuló un plato mientras se confirmaba: se dice qué pasó y qué hacer (DEC-PAN-138).
   CUENTA_CAMBIO: "SALON_CUENTA_CAMBIO",
+  // La precuenta guardada tiene un dato que no se puede escribir: se dice qué hacer (DEC-VEN-163).
+  PAPEL_DE_LA_CUENTA_NO_SE_ARMA: "SALON_PAPEL_DE_LA_CUENTA",
   // Unir mesas (SAL-E1): dos motivos con texto aprobado; el resto de los rechazos de la unión sale como «No se pueden unir», sin motivo.
   MESA_LIBRE: "SALON_UNIR_MESA_LIBRE",
   MESA_CON_COBRO: "SALON_UNIR_LA_MESA_YA_TIENE_UN_COBRO",
