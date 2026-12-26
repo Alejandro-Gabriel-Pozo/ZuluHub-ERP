@@ -172,6 +172,17 @@ export function PantallaDeCobrarDeuda({
   const enElAviso = aviso.preguntando || aviso.pendiente !== null;
   const congelado = envio.estado.tipo === "enviando" || verificando || hecho !== null || enElAviso;
 
+  // El foco vuelve a «Cobrar» después de «No, volver» y cuando el cobro no figura: si no, se pierde al principio de la página.
+  const acciones = useRef<HTMLDivElement>(null);
+  const estabaEnElAviso = useRef(false);
+  const noFigura = envio.estado.tipo === "no_entro";
+  const hayAviso = aviso.pendiente !== null;
+  useEffect(() => {
+    const volvio = estabaEnElAviso.current && !hayAviso;
+    estabaEnElAviso.current = hayAviso;
+    if (volvio || noFigura) acciones.current?.querySelector("button")?.focus();
+  }, [hayAviso, noFigura]);
+
   if (hecho !== null && hecho.yaEstaba) {
     return <ReciboDeLoQueYaEntro textos={textos} encontrado={hecho.valor as CobroEncontrado} />;
   }
@@ -225,7 +236,8 @@ export function PantallaDeCobrarDeuda({
     const pedido = pedidoDeCobrarDeuda({ hoja, cajaId, cuenta, marcadas, vista });
     if (pedido === null) return;
     setEnviado({ hoja, pagos });
-    aviso.cobrar(pedido);
+    // Reintento de un intento que no figura (se cortó la red): es el MISMO cobro, con la misma clave; preguntar «¿Es otro pago?» por él sería confuso (DEC-CCL-034).
+    (envio.estado.tipo === "no_entro" ? envio.enviar : aviso.cobrar)(pedido);
   };
   const cambiarPago = (claveDeLaFila: string, nuevo: PagoEnEdicion) => {
     setPagos((previos) => previos.map((p) => (p.clave === claveDeLaFila ? nuevo : p)));
@@ -348,7 +360,7 @@ export function PantallaDeCobrarDeuda({
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       <AvisoDeCobroReciente aviso={aviso} nombre={hoja.cliente.nombre} textos={textos} />
       {aviso.pendiente !== null ? null : (
-        <div className={estilos["acciones"]}>
+        <div className={estilos["acciones"]} ref={acciones}>
           <a className={estilos["secundario"]} href={RUTA_DE_COBRAR_DEUDA}>
             {textos.cancelar}
           </a>

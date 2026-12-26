@@ -215,7 +215,6 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: cobrar deuda", ()
     expect(await ingresos()).toBe(antes + 1);
     await pagina.getByRole("checkbox").nth(1).check();
     await cobrar.click();
-    await pagina.getByRole("button", { name: "Sí, cobrar", exact: true }).click();
     await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
     expect(await ingresos()).toBe(antes + 2);
     await pagina.unroute("**/caja/cobrar-deuda/**");

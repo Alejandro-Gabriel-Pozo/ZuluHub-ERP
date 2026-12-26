@@ -388,6 +388,7 @@ describe("PantallaDeCobrarDeuda", () => {
       await userEvent.click(boton("No, volver"));
       await expect.element(importe()).toBeEnabled();
       expect(cobrar).not.toHaveBeenCalled();
+      await expect.element(boton("Cobrar $ 100,00")).toHaveFocus();
     });
   }
 
@@ -406,5 +407,39 @@ describe("PantallaDeCobrarDeuda", () => {
     await userEvent.click(boton("Cobrar $ 100,00"));
     await expect.element(page.getByText("Cobro registrado")).toBeVisible();
     expect(cobrar).toHaveBeenCalledTimes(1);
+  });
+
+  it("tras un corte, si el pedido llega tarde, «Cobrar» no pregunta «¿Es otro pago?» y usa la misma clave", async () => {
+    let veces = 0;
+    let llego = false;
+    const { cobrar } = await pantalla({
+      cobrar: () => {
+        if (++veces === 1) return Promise.reject(new Error("red cortada"));
+        return Promise.resolve({ ok: true, dato: { ...COBRADA, yaExistia: true } });
+      },
+      // Antes del primer envío no hay cobros recientes; cuando el pedido cortado llega, sí lo habría.
+      reciente: () =>
+        Promise.resolve({
+          ok: true,
+          dato: {
+            cobro: llego ? { importe: { moneda: "ARS", monto: "100.00" }, minutos: 0 } : null,
+          },
+        }),
+    });
+    await userEvent.fill(importe(), "100");
+    await userEvent.click(boton("Cobrar $ 100,00"));
+    await expect
+      .element(page.getByText("Todavía no figura el cobro.", { exact: false }))
+      .toBeVisible();
+    await expect.element(boton("Cobrar $ 100,00")).toHaveFocus();
+    llego = true;
+    await userEvent.click(boton("Cobrar $ 100,00"));
+    await expect.element(page.getByText("Cobro registrado")).toBeVisible();
+    expect(page.getByText("¿Es otro pago?", { exact: false }).elements()).toEqual([]);
+    const claves = cobrar.mock.calls.map(
+      (c) => (c[0] as { claveIdempotencia: string }).claveIdempotencia,
+    );
+    expect(claves).toHaveLength(2);
+    expect(claves[0]).toBe(claves[1]);
   });
 });
