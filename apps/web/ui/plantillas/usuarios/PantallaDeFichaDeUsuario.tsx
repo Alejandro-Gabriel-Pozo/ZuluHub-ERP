@@ -86,7 +86,6 @@ export function PantallaDeFichaDeUsuario({
       {nombre === null ? null : (
         <FormularioDeNombreDeUsuario
           // Al cambiar lo guardado el campo arranca de nuevo con lo que dice el servidor.
-          key={nombre.editor.version}
           accion={nombre.accion}
           editor={nombre.editor}
           variante={rol === null && sucursales === null ? "primaria" : "secundaria"}

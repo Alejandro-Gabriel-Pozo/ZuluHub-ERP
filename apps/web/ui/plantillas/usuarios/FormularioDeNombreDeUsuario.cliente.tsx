@@ -24,8 +24,14 @@ export function FormularioDeNombreDeUsuario({
   variante = "primaria",
 }: PropsDeFormularioDeNombreDeUsuario) {
   const [valor, setValor] = useState(editor.valorInicial);
+  const [delServidor, setDelServidor] = useState(editor.valorInicial);
+  // Si el nombre cambió en el servidor y acá no se escribió nada, se muestra el nuevo. Lo escrito no se pisa: tras un rechazo queda para volver a guardar.
+  if (editor.valorInicial !== delServidor) {
+    setDelServidor(editor.valorInicial);
+    if (valor === delServidor) setValor(editor.valorInicial);
+  }
   return (
-    <FormularioDeAccion accion={accion}>
+    <FormularioDeAccion accion={accion} alGuardar={() => setValor(editor.valorInicial)}>
       <Campo
         dato="nombre-para-mostrar"
         etiqueta={editor.rotulo}
