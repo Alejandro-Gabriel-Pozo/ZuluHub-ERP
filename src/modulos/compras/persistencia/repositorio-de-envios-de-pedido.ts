@@ -184,10 +184,11 @@ export function crearRepositorioDeEnviosDePedido(
         .where("r.pedido_id", "=", pedidoId)
         .where("r.comprobante_id", "=", comprobanteId)
         .where("r.es_del_pedido", "=", false)
-        .where(({ not, exists, selectFrom }) =>
-          not(
-            exists(
-              selectFrom("pago_a_proveedor as e")
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("pago_a_proveedor as e")
                 .select("e.id")
                 .where("e.empresa_id", "=", empresa)
                 .whereRef("e.anula_a", "=", "r.pago_id"),

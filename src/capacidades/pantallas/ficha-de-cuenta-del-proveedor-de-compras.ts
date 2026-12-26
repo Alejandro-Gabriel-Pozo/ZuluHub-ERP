@@ -1,6 +1,12 @@
 import type { ClaveAccion } from "../modulos/catalogo";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
 import { textoDelAvisoDeDiferencias } from "./fuente-del-aviso-de-diferencias";
+import {
+  DE_LA_FICHA,
+  USO,
+  REUTILIZADO,
+  TEXTOS_DE_LA_PREGUNTA_DEL_PEDIDO,
+} from "./fuentes-de-la-cuenta-del-proveedor";
 
 /**
  * LA FICHA DE LA CUENTA DEL PROVEEDOR EN LA FICHA DEL PROVEEDOR DE COMPRAS (DDD:174: toda pantalla nueva nace con ficha; Compras CP-2c-1). Suma a la ficha del proveedor (`ficha-de-proveedor-de-compras.ts`) la sección «Pagos»:
@@ -39,18 +45,6 @@ export type FichaDeCuentaDelProveedorDeCompras = Readonly<{
   textos: Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
-
-const DE_LA_FICHA: FuenteDeTexto = {
-  decidio:
-    "el dueño: textos de la cuenta del proveedor aprobados el 04/12/2026 (DEC-COM-057); lo reutilizado, ya aprobado en su pantalla",
-  donde:
-    "Pedernal-docs, ficha de pantalla FICHA-CP-2c.md y maqueta pago-a-cuenta-y-retenciones.html; arquitectura/decisiones/registro/DEC-COM-057.json",
-};
-const USO = "apps/web/ui/plantillas/compras/cuenta/";
-const REUTILIZADO: TextoDeFicha = {
-  usos: [`${USO}textos-de-cuenta.ts`, "reutilizado de otra pantalla"],
-  fuente: DE_LA_FICHA,
-};
 
 export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
   archivos: [
@@ -178,9 +172,7 @@ export const FICHA_DE_CUENTA_DEL_PROVEEDOR_DE_COMPRAS = {
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
-    "compras.pagos.es_el_del_pedido": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
-    "compras.pagos.si": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
-    "compras.pagos.no": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
+    ...TEXTOS_DE_LA_PREGUNTA_DEL_PEDIDO,
     "compras.cuenta.pagar_a_cuenta": { usos: [`${USO}textos-de-cuenta.ts`], fuente: DE_LA_FICHA },
     "compras.cuenta.registrar_anticipo": {
       usos: [`${USO}textos-de-cuenta.ts`],
