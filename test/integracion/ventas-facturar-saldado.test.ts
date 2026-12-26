@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
+import { armarLecturasDeLaVentaSaldada } from "../../src/composicion/saldado-de-ventas";
 import {
   cobrarLaDeuda,
   previsualizarLaDeuda,
@@ -403,6 +405,49 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       }
     },
   );
+
+  /** Lo que dice la anonimización REAL sobre las ventas de este cliente (las otras fuentes, como el saldo o la caja abierta, no se miran acá). */
+  const traban = async (clienteId: string): Promise<boolean> => {
+    const r = await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) => ({
+      ok: true as const,
+      valor: await armarAnonimizacionDePartesEnTx(
+        tx.db,
+        armarLecturasDeLaVentaSaldada(tx.db),
+      ).anonimizacionDePartes.impedimentos.impedimentos(empresaId(e.empresa), clienteId),
+    }));
+    return valorDe(r).some((i) => i.modulo === "ventas");
+  };
+
+  it.each([
+    [
+      "pagada desde la cuenta",
+      async (clienteId: string) => {
+        await pagar(clienteId, "1000.00");
+      },
+    ],
+    [
+      "compensada",
+      async (clienteId: string, ticketId: string) => {
+        await compensar(clienteId, ticketId);
+      },
+    ],
+  ])("una venta %s traba la anonimización hasta que su factura salió", async (_, saldar) => {
+    const { clienteId, ticketId } = await venta();
+    expect(await traban(clienteId)).toBe(true);
+    await saldar(clienteId, ticketId);
+    expect(await traban(clienteId)).toBe(true);
+    const factura = valorDe(await facturar(ticketId));
+    // En camino todavía puede ser rechazada: sigue trabando.
+    expect(await traban(clienteId)).toBe(true);
+    await fiscal.autorizar(e, factura.comprobanteId);
+    expect(await traban(clienteId)).toBe(false);
+  });
+
+  it("una venta saldada solo con nota de crédito no traba: no se factura", async () => {
+    const { clienteId, ticketId } = await venta();
+    await notaDeCredito(clienteId, ticketId);
+    expect(await traban(clienteId)).toBe(false);
+  });
 
   it("el detalle del servicio marca la venta saldada y no la suma en lo cobrado", async () => {
     const servicioId = nuevoId();

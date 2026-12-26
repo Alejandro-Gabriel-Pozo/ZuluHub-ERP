@@ -1,3 +1,4 @@
+import type { SaldadoDelTicket } from "../modulos/ventas/publico";
 import { describe, expect, it } from "vitest";
 import { empresaId } from "../primitivas/identificadores/marca";
 import { importeDesdeTexto } from "../primitivas/dinero/importe";
@@ -195,7 +196,8 @@ describe("la lista de fuentes de impedimentos y los pasos de copia", () => {
       typeof armarAnonimizacionDePartesEnTx
     >[0];
     const { anonimizacionDePartes } = armarAnonimizacionDePartesEnTx(conexion, {
-      deLosTickets: () => Promise.resolve(new Map()),
+      saldado: { deLosTickets: () => Promise.resolve(new Map()) },
+      emitidos: () => Promise.resolve(new Set()),
     });
     expect(await anonimizacionDePartes.impedimentos.impedimentos(EMPRESA, PARTE)).toEqual([]);
     expect(tablasLeidas).toContain("cuenta_del_cliente");
@@ -233,38 +235,52 @@ describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () =
       ticketsEmitidos: () => Promise.resolve(emitido ? ["t1"] : []),
       cajaDeSusTickets: () => Promise.resolve({ sesiones: ["s1"], cobros: ["c1", "c2"] }),
     });
-    // Un ticket sin cargo en la cuenta, o con algo por saldar, traba; uno saldado, no.
-    const saldado = (pendiente: string | null) => ({
-      deLosTickets: () =>
-        Promise.resolve(
-          new Map(
-            pendiente === null
-              ? []
-              : [
-                  [
-                    "t1",
-                    {
-                      pendiente: importeDesdeTexto(ARS, pendiente),
-                      cobrado: importeDesdeTexto(ARS, "0.00"),
-                      notaDeCredito: importeDesdeTexto(ARS, "0.00"),
-                      compensado: importeDesdeTexto(ARS, "0.00"),
-                    },
-                  ],
-                ],
-          ),
-        ),
+    // La venta saldada deja de trabar solo si no le falta factura: saldada solo con nota de crédito, o con su factura ya emitida.
+    const venta = (saldado: SaldadoDelTicket | null, salio = false) => ({
+      saldado: {
+        deLosTickets: () => Promise.resolve(new Map(saldado === null ? [] : [["t1", saldado]])),
+      },
+      emitidos: (_empresa: string, ids: readonly string[]) =>
+        Promise.resolve(new Set(salio ? ids : [])),
     });
-    for (const pendiente of [null, "0.01"]) {
-      expect(
-        await fuenteDeTicketsAbiertos(pendientes(true), saldado(pendiente))(EMPRESA, PARTE),
-      ).toEqual([{ modulo: "ventas", motivo: PENDIENTES }]);
+    const documentos = (conFactura: boolean) => ({
+      vigentesDe: () =>
+        Promise.resolve((conFactura ? [{ ticketId: "t1", comprobanteId: "c1" }] : []) as never[]),
+    });
+    const de = (pendiente: string, cobrado: string, notaDeCredito: string, compensado: string) => ({
+      pendiente: importeDesdeTexto(ARS, pendiente),
+      cobrado: importeDesdeTexto(ARS, cobrado),
+      notaDeCredito: importeDesdeTexto(ARS, notaDeCredito),
+      compensado: importeDesdeTexto(ARS, compensado),
+    });
+    const soloNota = de("0.00", "0.00", "10.00", "0.00");
+    const compensada = de("0.00", "0.00", "0.00", "10.00");
+    const pagada = de("0.00", "10.00", "0.00", "0.00");
+    const mezcla = de("0.00", "1.00", "9.00", "0.00");
+    // [caso, saldado, hay documento de factura, esa factura ya salió, traba]
+    const casos = [
+      ["sin cargo en la cuenta", null, false, false, true],
+      ["con algo por saldar", de("0.01", "9.99", "0.00", "0.00"), true, true, true],
+      ["solo nota de crédito", soloNota, false, false, false],
+      ["nota de crédito y plata, sin factura", mezcla, false, false, true],
+      ["compensada sin factura", compensada, false, false, true],
+      ["compensada con factura en camino", compensada, true, false, true],
+      ["compensada con factura emitida", compensada, true, true, false],
+      ["pagada desde la cuenta sin factura", pagada, false, false, true],
+      ["pagada desde la cuenta con factura emitida", pagada, true, true, false],
+    ] as const;
+    for (const [nombre, saldado, conFactura, salio, traba] of casos) {
+      const fuente = fuenteDeTicketsAbiertos(
+        pendientes(true),
+        documentos(conFactura),
+        venta(saldado, salio),
+      );
+      expect(await fuente(EMPRESA, PARTE), nombre).toEqual(
+        traba ? [{ modulo: "ventas", motivo: PENDIENTES }] : [],
+      );
     }
-    expect(
-      await fuenteDeTicketsAbiertos(pendientes(true), saldado("0.00"))(EMPRESA, PARTE),
-    ).toEqual([]);
-    expect(await fuenteDeTicketsAbiertos(pendientes(false), saldado(null))(EMPRESA, PARTE)).toEqual(
-      [],
-    );
+    const sinVentas = fuenteDeTicketsAbiertos(pendientes(false), documentos(false), venta(null));
+    expect(await sinVentas(EMPRESA, PARTE)).toEqual([]);
     const vistas: string[] = [];
     const caja = (hay: boolean) => ({
       hayNoCerradaEntre: (
@@ -312,7 +328,11 @@ describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () =
     await expect(
       fuenteDeTicketsAbiertos(
         { ticketsEmitidos: () => Promise.reject(roto) },
-        { deLosTickets: () => Promise.resolve(new Map()) },
+        { vigentesDe: () => Promise.resolve([]) },
+        {
+          saldado: { deLosTickets: () => Promise.resolve(new Map()) },
+          emitidos: () => Promise.resolve(new Set()),
+        },
       )(EMPRESA, PARTE),
     ).rejects.toBe(roto);
     await expect(

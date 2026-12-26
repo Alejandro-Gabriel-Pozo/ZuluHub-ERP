@@ -33,3 +33,8 @@ export function estaSaldado(s: SaldadoDelTicket | undefined): s is SaldadoDelTic
 export function saldadaQueSeFactura(s: SaldadoDelTicket | undefined): boolean {
   return estaSaldado(s) && (hay(s.cobrado) || hay(s.compensado));
 }
+
+/** Saldada SOLO con nota de crédito: la que no se factura (dueño, 26/12/2026). */
+export function saldadaSoloConNotaDeCredito(s: SaldadoDelTicket): boolean {
+  return estaSaldado(s) && hay(s.notaDeCredito) && !hay(s.cobrado) && !hay(s.compensado);
+}

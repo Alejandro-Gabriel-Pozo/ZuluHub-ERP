@@ -194,6 +194,7 @@ export type {
 export { MOTIVO_DEL_SISTEMA, motivoEscritoDeAnulacion } from "./dominio/motivo";
 export {
   estaSaldado,
+  saldadaSoloConNotaDeCredito,
   type SaldadoDelTicket,
   type SaldadoDeVentas,
 } from "./casos-de-uso/saldado-del-ticket";

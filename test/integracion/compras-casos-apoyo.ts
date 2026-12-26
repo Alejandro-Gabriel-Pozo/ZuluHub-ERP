@@ -6,7 +6,7 @@ import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
-import { armarSaldadoDeVentas } from "../../src/composicion/saldado-de-ventas";
+import { armarLecturasDeLaVentaSaldada } from "../../src/composicion/saldado-de-ventas";
 import { crearControlDeStockParaComprar } from "../../src/composicion/control-de-stock-para-comprar";
 import { crearAlmacenFalso } from "../../src/adaptadores/r2/almacen-falso";
 import { crearEgresoDeCaja } from "../../src/composicion/egreso-de-caja";
@@ -221,7 +221,7 @@ export async function montarCompras(
       ...tx,
       ...crearRepositoriosDeStock(tx.db),
       ...crearRepositoriosDeClientes(tx.db),
-      ...armarAnonimizacionDePartesEnTx(tx.db, armarSaldadoDeVentas(tx.db)),
+      ...armarAnonimizacionDePartesEnTx(tx.db, armarLecturasDeLaVentaSaldada(tx.db)),
       ...piezasDelLibro(tx.db),
       ...repos,
       // Fiscal (solo lectura para compras): el adaptador real de la condición de IVA de la empresa los usa sobre la misma conexión.

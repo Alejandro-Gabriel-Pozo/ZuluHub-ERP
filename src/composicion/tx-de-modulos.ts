@@ -43,7 +43,7 @@ import { armarTxDeSaldos } from "./libro-de-saldos";
 import { crearRepositoriosDeProduccion } from "../modulos/produccion/publico";
 import { crearRepositoriosDeStock } from "../modulos/stock/publico";
 import { crearRepositoriosDeVentas, type SaldadoDeVentas } from "../modulos/ventas/publico";
-import { armarSaldadoDeVentas } from "./saldado-de-ventas";
+import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-de-ventas";
 
 /**
  * Lo de los módulos de negocio que lleva la `Tx` compuesta de la puerta de la aplicación (`TxDeApp`): los repositorios de catálogo (E2), ventas (E4)
@@ -92,7 +92,6 @@ export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): PiezasDeModulosEnTx {
   const catalogo = crearRepositoriosDeCatalogo(db);
-  const saldadoDeVentas = armarSaldadoDeVentas(db);
   return {
     ...catalogo,
     roles: crearRepositorioDeRoles(db.withTables<IdentidadDb>()),
@@ -111,14 +110,14 @@ export function armarPiezasDeModulosEnTx(
     tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
     ...crearRepositoriosDePresupuestos(db),
     membreteDePresupuesto: armarMembreteDePresupuesto(db, catalogo),
-    ...armarAnonimizacionDePartesEnTx(db, saldadoDeVentas),
+    ...armarAnonimizacionDePartesEnTx(db, armarLecturasDeLaVentaSaldada(db)),
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
-    saldadoDeVentas,
+    saldadoDeVentas: armarSaldadoDeVentas(db),
   };
 }
 

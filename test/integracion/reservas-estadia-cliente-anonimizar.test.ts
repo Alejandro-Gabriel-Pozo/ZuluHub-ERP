@@ -3,7 +3,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { TransaccionesDePostgres } from "../../src/adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "../../src/composicion/anonimizacion-de-partes";
-import { armarSaldadoDeVentas } from "../../src/composicion/saldado-de-ventas";
+import { armarLecturasDeLaVentaSaldada } from "../../src/composicion/saldado-de-ventas";
 import { REGLAS_DE_EMPRESA } from "../../src/capacidades/permisos/empresa";
 import {
   crearCasosDeUsoDeClientes,
@@ -77,7 +77,7 @@ describe.skipIf(base === null)("reservas: anonimizar el cliente de una estadía"
     entornoClientes = crearEntornoDePrueba(propia.base, 8, (tx) => {
       const real = armarAnonimizacionDePartesEnTx(
         tx.db,
-        armarSaldadoDeVentas(tx.db),
+        armarLecturasDeLaVentaSaldada(tx.db),
       ).anonimizacionDePartes;
       return {
         ...tx,

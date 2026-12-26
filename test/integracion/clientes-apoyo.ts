@@ -8,7 +8,7 @@ import {
   crearCopiasDePartes,
   type PasoDeCopiaDeParte,
 } from "../../src/composicion/anonimizacion-de-partes";
-import { armarSaldadoDeVentas } from "../../src/composicion/saldado-de-ventas";
+import { armarLecturasDeLaVentaSaldada } from "../../src/composicion/saldado-de-ventas";
 import {
   crearCasosDeUsoDeClientes,
   crearConsultasDeClientes,
@@ -61,7 +61,10 @@ export async function montarClientes(base: BaseDePruebas) {
   const pasosDeCopias: PasoDeCopiaDeParte[] = [];
   const entorno = crearEntornoDePrueba(propia.base, 12, (tx) => {
     let primera = true;
-    const anonimizacion = armarAnonimizacionDePartesEnTx(tx.db, armarSaldadoDeVentas(tx.db));
+    const anonimizacion = armarAnonimizacionDePartesEnTx(
+      tx.db,
+      armarLecturasDeLaVentaSaldada(tx.db),
+    );
     return {
       ...tx,
       ...crearRepositoriosDeClientes(tx.db),
