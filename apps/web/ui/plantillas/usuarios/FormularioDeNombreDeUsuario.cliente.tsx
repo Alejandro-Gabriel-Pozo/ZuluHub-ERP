@@ -1,7 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
-import { LARGO_MAXIMO_DEL_NOMBRE_PARA_MOSTRAR } from "../../../../../src/primitivas/texto/nombre-para-mostrar";
+import {
+  LARGO_MAXIMO_DEL_NOMBRE_PARA_MOSTRAR,
+  nombreParaMostrarDesdeTexto,
+} from "../../../../../src/primitivas/texto/nombre-para-mostrar";
 import { Campo } from "../../componentes/Campo";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import {
@@ -16,6 +19,12 @@ export type PropsDeFormularioDeNombreDeUsuario = Readonly<{
   editor: EditorDeNombreArmado;
   variante?: "primaria" | "secundaria";
 }>;
+
+/** Lo escrito, en la forma en que queda guardado (sin espacios de más). Si no tiene forma válida, tal cual. */
+const comoSeGuarda = (escrito: string): string => {
+  const r = nombreParaMostrarDesdeTexto(escrito);
+  return r.ok ? (r.valor ?? "") : escrito;
+};
 
 /** El campo «Nombre para mostrar» de la ficha de una persona, con «Guardar». La forma la valida el servidor; el tope del navegador es el de la primitiva. */
 export function FormularioDeNombreDeUsuario({
@@ -38,7 +47,8 @@ export function FormularioDeNombreDeUsuario({
       idDelError={idDelError}
       alResponder={(error) => {
         setRechazado(error?.campo === "nombre");
-        if (error === null) setValor(editor.valorInicial);
+        // Al guardar bien, el campo queda como lo guarda el servidor (misma primitiva). No sale de `editor`: puede no haber llegado todavía.
+        if (error === null) setValor(comoSeGuarda);
       }}
     >
       <Campo

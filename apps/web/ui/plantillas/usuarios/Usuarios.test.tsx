@@ -362,8 +362,14 @@ describe("el campo «Nombre para mostrar» de la ficha", () => {
     await userEvent.fill(campo, "Ana Paz");
     await userEvent.click(page.getByRole("button", { name: "Guardar" }));
     await expect.poll(() => envios).toEqual(["Ana Paz"]);
-    // El formulario no se reinicia al terminar: queda lo escrito.
+    // El formulario no se reinicia al terminar: queda lo escrito. Se mira DESPUÉS de que llegó la respuesta (el botón vuelve a estar libre).
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+    await new Promise((r) => setTimeout(r, 100));
     await expect.element(campo).toHaveValue("Ana Paz");
+    // Y en la forma en que queda guardado: sin espacios de más.
+    await userEvent.fill(campo, "  Ana   Sol ");
+    await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+    await expect.element(campo).toHaveValue("Ana Sol");
   });
 
   it("sin él la ficha no tiene campo", async () => {
