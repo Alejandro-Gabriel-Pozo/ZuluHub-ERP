@@ -1,4 +1,5 @@
 import { fechaYHoraParaMostrar } from "../../../../../../src/primitivas/tiempo/instante-para-mostrar";
+import { ArchivosRecibidos, type AdjuntoRecibidoParaMostrar } from "./ArchivosRecibidos.cliente";
 import type { TextosDeRespuestas } from "./textos-de-respuestas";
 import estilos from "../Compras.module.css";
 
@@ -12,11 +13,14 @@ type RespuestaParaMostrar = Readonly<{
   asunto: string | null;
   cuerpo: string | null;
   recibidaEn: string;
+  adjuntos: readonly AdjuntoRecibidoParaMostrar[];
 }>;
 
 export type PropsDePantallaDeRespuestas = Readonly<{
   respuestas: readonly RespuestaParaMostrar[];
   textos: TextosDeRespuestas;
+  /** La URL firmada de un archivo recibido; `null` si no se pudo. */
+  descargar: (respuestaId: string, adjuntoId: string) => Promise<string | null>;
 }>;
 
 /** Las marcas de una respuesta: «Sin asignar» si no la mandó el destinatario del pedido, y su autenticidad cuando no es confiable (DEC-COM-206: sin dato nunca es confiable). */
@@ -27,9 +31,13 @@ const marcasDe = (r: RespuestaParaMostrar, textos: TextosDeRespuestas): readonly
 ];
 
 /**
- * «Respuestas a los pedidos de pago»: lo que escribió un TERCERO, siempre como TEXTO (React lo escapa; nunca HTML ni enlaces). SOLO LECTURA, sin estado: es una página de servidor. El `h1` lo pone el armazón.
+ * «Respuestas a los pedidos de pago»: lo que escribió un TERCERO, siempre como TEXTO (React lo escapa; nunca HTML ni enlaces). SOLO LECTURA: es una página de servidor; lo único que responde a un toque es «Descargar» (`ArchivosRecibidos`). El `h1` lo pone el armazón.
  */
-export function PantallaDeRespuestas({ respuestas, textos }: PropsDePantallaDeRespuestas) {
+export function PantallaDeRespuestas({
+  respuestas,
+  textos,
+  descargar,
+}: PropsDePantallaDeRespuestas) {
   if (respuestas.length === 0) {
     return (
       <div className={estilos["cuerpo"]}>
@@ -53,6 +61,14 @@ export function PantallaDeRespuestas({ respuestas, textos }: PropsDePantallaDeRe
             </span>
             {r.asunto === null ? null : <span>{r.asunto}</span>}
             {r.cuerpo === null ? null : <p className={estilos["mensaje"]}>{r.cuerpo}</p>}
+            {r.adjuntos.length === 0 ? null : (
+              <ArchivosRecibidos
+                respuestaId={r.id}
+                adjuntos={r.adjuntos}
+                textos={textos}
+                descargar={descargar}
+              />
+            )}
           </li>
         ))}
       </ul>

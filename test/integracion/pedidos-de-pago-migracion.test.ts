@@ -718,6 +718,7 @@ describe.skipIf(base === null)("migración 0196: pedidos de pago (SQL directo)",
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         // Las respuestas (0206) y el cierre (0207) apuntan a los pedidos: se bajan antes.
         for (const posterior of [
+          "reversiones/0280_revertir_adjuntos_de_respuestas.sql",
           "reversiones/0208_revertir_autenticidad_de_respuestas.sql",
           "reversiones/0207_revertir_cierre_de_pedido.sql",
           "reversiones/0206_revertir_respuestas_de_pedidos.sql",

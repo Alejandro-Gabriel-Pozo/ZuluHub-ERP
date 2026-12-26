@@ -3,6 +3,7 @@ import {
   armarConfirmarSubidaDeAdjunto,
   armarPedirSubidaDeAdjunto,
 } from "./adjuntos";
+import { armarDescargarAdjuntoRecibido } from "./descargar-adjunto-recibido";
 import { armarAnularCompra } from "./anular-compra";
 import { armarEnviarPedidoDePago } from "./enviar-pedido-de-pago";
 import {
@@ -134,6 +135,7 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     pedirSubidaDeAdjunto: armarPedirSubidaDeAdjunto(dependencias),
     confirmarSubidaDeAdjunto: armarConfirmarSubidaDeAdjunto(dependencias),
     anularAdjunto: armarAnularAdjunto(dependencias),
+    descargarAdjuntoRecibido: armarDescargarAdjuntoRecibido(dependencias),
     configurarDestinatarioDePedidos: armarConfigurarDestinatarioDePedidos(dependencias),
     enviarPedidoDePago: armarEnviarPedidoDePago(dependencias),
     anularPedidoDePago: armarAnularPedidoDePago(dependencias),
