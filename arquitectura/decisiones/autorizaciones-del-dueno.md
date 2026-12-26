@@ -931,7 +931,7 @@ Esto NO es ningún «mergeá» ni autoriza migrar.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
 
-## A-78. Dos tandas del 26/12: pagos a proveedores, precuenta, anulaciones, clave personal, saldos y facturación
+## A-78. Tandas del 26/12: pagos a proveedores, precuenta, anulaciones, clave personal, saldos y facturación
 
 - Fecha: 26/12/2026
 - Cita 1 (26/12, hoja de la tarde; mensaje del dueño copiado entero):
@@ -958,10 +958,16 @@ D. De acuerdo, espero los textos exactos.
 1. Sí a los dos. «CBU cargado y confirmado» sale solo si quedó confirmado de verdad. «Reenviar» manda el mismo pedido con el mismo número, y un doble clic no manda dos mails. 2. Sí. 3. Sí, sin ninguna opción marcada de antemano. Confirmame este caso, con prueba: una mitad se cobró y la otra se anula. No puede volver al stock el plato entero ni descontarse dos veces. 4. Sí, solo en los renglones donde el precio unitario no da exacto. Se ven la cantidad y el importe del renglón, y la suma coincide con el total y con el ticket. 5a. CAMBIAR: «El cliente ya pagó {importe} de esta venta. Al anularla, ese importe queda a su favor en la cuenta.» Si la venta está facturada, primero va la nota de crédito: que el mismo importe no quede a favor dos veces. 5b. Sí. 5c. Sí. 8e: de acuerdo, no existe. El sí a la 1 aprueba los textos. NO es un «mergeá» de #1425 ni autoriza migrar.
 ```
 
+- Cita 3 (26/12, tanda de las 07:52, según el orquestador):
+
+```text
+FACTURAR UNA VENTA A CUENTA IMPAGA. Sí, se puede facturar aunque «facturar antes de cobrar» esté apagada, con estos límites: 1. Solo ventas a cuenta ya cerradas y entregadas. Para mesas abiertas y demás ventas sin cobrar, la opción sigue funcionando igual que hoy. 2. Quién: gerente y administrador, como ya definí para facturar antes de cobrar. Lo controla el servidor. A quien no tiene el permiso, el aviso le dice a quién pedírselo. 3. El sistema no la emite solo: la factura siempre la decide una persona. 4. Facturar no cambia la deuda ni la caja: la venta sigue impaga hasta que se cobre o se compense. 5. Se factura una sola vez. Al cobrarla o compensarla después, no se ofrece facturar de nuevo. Con pruebas de doble clic y de dos personas facturando a la vez. 6. No se puede compensar hasta que ARCA la autorice. Si la rechaza o no responde, queda en pendientes y el aviso dice qué pasó. 7. Desde «Facturá primero esta venta. Después compensala.» se llega directo a facturar esa venta. Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - La cita 2 contesta una hoja de preguntas del orquestador: 1, los textos «CBU cargado y confirmado» y «Reenviar» (DEC-COM-251); 2, el anticipo (DEC-COM-259) con el texto «No se aplicó el anticipo. El pedido cambió mientras lo aplicabas. Revisalo y volvé a intentar.»; 3, DEC-VEN-160; 4, DEC-VEN-159; 5a, anular una venta a cuenta ya pagada; 5b, «Saldado por compensación y facturado»; 5c, «Saldado con saldo a favor».
   - Textos que aceptó el orquestador sin frase del dueño (SUPUESTO): «Tiene ventas sin facturar. Facturalas primero.» y «Pedile a un gerente o administrador que la facture.».
-  - Pendiente del dueño: el choque de facturar una venta a cuenta impaga con «facturar antes de cobrar» apagada.
+  - La cita 3 contesta la pregunta del orquestador sobre el choque de facturar una venta a cuenta impaga con «facturar antes de cobrar» apagada.
   - Punto 10 de la cita 1: la hoja decía «M1 propone el texto «Facturá primero esta venta. Después compensala.» ¿Lo aprobás y que compensar exija factura?». La respuesta del dueño («10. Sí, y lo exige el servidor. [...]») aprueba el texto y la exigencia.
   - Dato de una sesión (leído en código, no verificado por el orquestador ni por Registro) sobre la pregunta del punto 10: no existe «saldo inicial» de clientes ni ajuste manual; toda deuda sin venta ya tiene comprobante, así que exigir factura alcanza solo a tickets.
 - Cada punto se asienta como decisión en el trabajo que lo construye, citando esta acta.
