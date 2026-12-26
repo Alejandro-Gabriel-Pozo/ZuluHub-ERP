@@ -17,7 +17,7 @@ import { crearMembresiaDeBase, crearPersonaDeBase } from "./fixtures-identidad";
 import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
 
 /**
- * Migración 0291 (nombre para mostrar): la base repite la forma de la primitiva, ningún rol de la aplicación puede escribirlo todavía, la lectura es por empresa, todo cambio deja rastro
+ * Migración 0291 (nombre para mostrar): la base repite la forma de la primitiva, la aplicación solo lo cambia, la lectura es por empresa, todo cambio deja rastro
  * en la misma transacción (con quién; sin persona se rechaza) y la reversión frena con datos. Previene: un nombre que la pantalla o el papel no pueden mostrar, uno de otra empresa y un
  * cambio sin rastro.
  */
@@ -116,23 +116,13 @@ describe.skipIf(base === null)("migración 0291: nombre para mostrar", () => {
     expect(distintos).toEqual([]);
   });
 
-  it("ningún camino de la aplicación lo escribe: ni alta ni cambio", async () => {
-    const e = await escenario();
-    const contexto = comoEmpresa(e.empresa, e.actor);
-    const cambio = entorno.ejecutar({ contexto }, async (tx) => {
-      await sql`update membresia set nombre_para_mostrar = 'Ana' where empresa_id = ${e.empresa}`.execute(
-        tx.db,
-      );
-      return ok(null);
-    });
-    expect(await cambio).toEqual({ ok: false, error: { tipo: "AccesoDenegado" } });
-    const { rows } = await dueno.query<{ rol: string }>(
-      `select grantee as rol from information_schema.column_privileges
+  it("la aplicación solo lo cambia: en el alta de una membresía no tiene privilegio sobre la columna", async () => {
+    const { rows } = await dueno.query<{ rol: string; privilegio: string }>(
+      `select grantee as rol, privilege_type as privilegio from information_schema.column_privileges
         where table_name = 'membresia' and column_name = 'nombre_para_mostrar' and privilege_type <> 'SELECT'
           and grantee like 'pedernal\\_%'`,
     );
-    expect(rows).toEqual([]);
-    expect(await nombreGuardado(e)).toBeNull();
+    expect(rows).toEqual([{ rol: "pedernal_app", privilegio: "UPDATE" }]);
   });
 
   it("sin una persona identificada no se escribe, ni siquiera como dueño de la base", async () => {
@@ -148,21 +138,7 @@ describe.skipIf(base === null)("migración 0291: nombre para mostrar", () => {
     expect(await historial(e.empresa)).toEqual([]);
   });
 
-  describe("con un camino de escritura armado solo para la prueba", () => {
-    beforeAll(async () => {
-      if (base === null) return;
-      await dueno.query("grant update (nombre_para_mostrar) on membresia to pedernal_app");
-      await dueno.query(
-        `create policy prueba_nombre on membresia for update to pedernal_app
-           using (empresa_id = app_empresa_id()) with check (empresa_id = app_empresa_id())`,
-      );
-    });
-    afterAll(async () => {
-      if (base === null) return;
-      await dueno.query("drop policy prueba_nombre on membresia");
-      await dueno.query("revoke update (nombre_para_mostrar) on membresia from pedernal_app");
-    });
-
+  describe("el rastro y el aislamiento, escribiendo como la aplicación", () => {
     const escribir = (
       e: Escenario,
       nombre: string | null,
@@ -210,6 +186,19 @@ describe.skipIf(base === null)("migración 0291: nombre para mostrar", () => {
       await expect(roto).rejects.toThrow("corte");
       expect(await nombreGuardado(e)).toBeNull();
       expect(await historial(e.empresa)).toEqual([]);
+    });
+
+    it("la fila del gerente no se deja escribir sin la marca del guardado", async () => {
+      const e = await escenario();
+      const contexto = comoEmpresa(e.empresa, e.actor);
+      const r = await entorno.ejecutar({ contexto }, async (tx) => {
+        const escrito = await sql`update membresia set nombre_para_mostrar = 'Jefe'
+                                   where empresa_id = ${e.empresa} and persona_id = ${e.actor}`.execute(
+          tx.db,
+        );
+        return ok(Number(escrito.numAffectedRows ?? 0n));
+      });
+      expect(r).toEqual({ ok: true, valor: 0 });
     });
 
     it("la base rechaza una forma inválida y no deja rastro", async () => {

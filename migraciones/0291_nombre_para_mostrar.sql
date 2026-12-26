@@ -2,7 +2,9 @@
 --
 --  * ADITIVA y compatible hacia atrás: columna opcional; el código anterior no la nombra.
 --  * La forma y el largo son los de `src/primitivas/texto/nombre-para-mostrar.ts` (los repite la base; una prueba de integración los compara carácter por carácter).
---  * SIN privilegio de escritura para ningún rol de la aplicación: quién la carga todavía no está habilitado. Hoy solo se lee.
+--  * Escribe solo la aplicación (`UPDATE` de la columna); quién puede lo decide el permiso `usuarios.editar_nombre` en el servidor. El gerente necesita política propia: las de antes lo excluyen
+--    (`rol <> 'GERENTE'`). La suya vale solo mientras la transacción marca `app.nombre_del_gerente` (lo hace únicamente el guardado del nombre y la borra al terminar): sin la marca las barreras de
+--    antes quedan como estaban. La marca no da autoridad: empresa y persona salen del contexto firmado. Con ella, apagarlo o cambiarle el rol lo sigue rechazando `membresia_validar_cambio`.
 --  * Todo cambio deja rastro en la MISMA transacción en `auditoria_empresa` (solo inserción), por un disparador: quién (la persona del contexto firmado), cuándo, valor anterior y nuevo.
 --    Sin persona identificada el cambio se rechaza.
 --  * Su reversión es un script aparte que falla cerrado SIN borrar si hay nombres cargados: `migraciones/reversiones/0291_revertir_nombre_para_mostrar.sql`. El ejecutor no la aplica.
@@ -48,3 +50,10 @@ REVOKE ALL ON FUNCTION membresia_nombre_para_mostrar_auditar() FROM PUBLIC;
 -- Sin lista de columnas: se compara el valor, así ningún camino que la cambie queda sin rastro.
 CREATE TRIGGER membresia_nombre_para_mostrar_auditoria AFTER INSERT OR UPDATE ON membresia
   FOR EACH ROW EXECUTE FUNCTION membresia_nombre_para_mostrar_auditar();
+
+GRANT UPDATE (nombre_para_mostrar) ON membresia TO pedernal_app;
+CREATE POLICY membresia_app_nombre_del_gerente ON membresia FOR UPDATE TO pedernal_app
+  USING (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id) AND activo AND rol = 'GERENTE'
+         AND current_setting('app.nombre_del_gerente', true) = 'si')
+  WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id) AND activo AND rol = 'GERENTE'
+              AND current_setting('app.nombre_del_gerente', true) = 'si');

@@ -176,6 +176,19 @@
       "decision": "DEC-0852"
     }
   },
+  "usuarios.campo.nombre_para_mostrar": {
+    "porDefecto": "Nombre para mostrar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarElEditorDeNombre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-017"
+    }
+  },
   "usuarios.invitar.enviar": {
     "porDefecto": "Enviar invitación",
     "usos": [

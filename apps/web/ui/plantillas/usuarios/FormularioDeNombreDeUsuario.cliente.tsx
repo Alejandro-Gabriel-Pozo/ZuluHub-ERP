@@ -1,0 +1,40 @@
+"use client";
+
+import { useState } from "react";
+import { LARGO_MAXIMO_DEL_NOMBRE_PARA_MOSTRAR } from "../../../../../src/primitivas/texto/nombre-para-mostrar";
+import { Campo } from "../../componentes/Campo";
+import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
+import {
+  FormularioDeAccion,
+  type AccionDeFormulario,
+} from "../../patrones/FormularioDeAccion.cliente";
+import type { EditorDeNombreArmado } from "./modelo-de-usuarios";
+
+export type PropsDeFormularioDeNombreDeUsuario = Readonly<{
+  /** La acción de servidor con la persona y la versión ya ligadas (`bind`). Recibe `nombre`; vacío lo borra. */
+  accion: AccionDeFormulario;
+  editor: EditorDeNombreArmado;
+  variante?: "primaria" | "secundaria";
+}>;
+
+/** El campo «Nombre para mostrar» de la ficha de una persona, con «Guardar». La forma la valida el servidor; el tope del navegador es el de la primitiva. */
+export function FormularioDeNombreDeUsuario({
+  accion,
+  editor,
+  variante = "primaria",
+}: PropsDeFormularioDeNombreDeUsuario) {
+  const [valor, setValor] = useState(editor.valorInicial);
+  return (
+    <FormularioDeAccion accion={accion}>
+      <Campo
+        dato="nombre-para-mostrar"
+        etiqueta={editor.rotulo}
+        nombre="nombre"
+        valor={valor}
+        alCambiar={setValor}
+        largoMaximo={LARGO_MAXIMO_DEL_NOMBRE_PARA_MOSTRAR}
+      />
+      <BotonDeEnvio variante={variante}>{editor.guardar}</BotonDeEnvio>
+    </FormularioDeAccion>
+  );
+}

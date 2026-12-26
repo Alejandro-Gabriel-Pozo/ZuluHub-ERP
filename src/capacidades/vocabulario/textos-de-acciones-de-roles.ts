@@ -25,6 +25,7 @@ const FUENTE_DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-033" };
 const FUENTE_DE_TARIFAS: FuenteDeTexto = { decision: "DEC-RES-055" }; // Los cinco permisos de las tarifas (Reservas, T2): DEC-RES-055, PENDIENTE del dueño; las reglas de quién los tiene, en la misma decisión.
 const FUENTE_DE_AJUSTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-035" }; // El permiso de ajustar la imputación de un gasto y su etiqueta: los aprobó el dueño el 04/12/2026 (DEC-COM-035).
 const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" }; // El permiso de ajustar el saldo de un proveedor y su etiqueta (el texto «Ajustar saldo» ya lo aprobó el dueño el 04/12/2026): DEC-COM-075.
+const FUENTE_DEL_NOMBRE_PARA_MOSTRAR: FuenteDeTexto = { decision: "DEC-IDE-017" }; // El permiso de editar el nombre para mostrar (dueño, 25/12/2026).
 /** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
 const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
   nombreDeAccionDeRol(porDefecto, largoMaximo, fuente);
@@ -38,6 +39,11 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.usuarios.apagar": nombre("Dar de baja a un usuario"),
   "roles.accion.usuarios.ver": nombre("Ver los usuarios"),
   "roles.accion.usuarios.asignar_sucursales": nombre("Asignar sucursales a un usuario"),
+  "roles.accion.usuarios.editar_nombre": nombre(
+    "Editar el nombre para mostrar",
+    undefined,
+    FUENTE_DEL_NOMBRE_PARA_MOSTRAR,
+  ),
   "roles.accion.usuarios.revocar_invitacion": nombre("Revocar una invitación"),
   "roles.accion.roles.ver": nombre("Ver los roles"),
   "roles.accion.roles.crear": nombre("Crear roles"),

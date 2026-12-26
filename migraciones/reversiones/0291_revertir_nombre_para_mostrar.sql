@@ -1,4 +1,4 @@
--- 0291_revertir_nombre_para_mostrar: quita la columna, su restricción y el disparador. FRENA (55000) si hay algún nombre cargado: no se borra. El historial de `auditoria_empresa` queda.
+-- 0291_revertir_nombre_para_mostrar: quita la columna (con su privilegio), su restricción, la política y el disparador. FRENA (55000) si hay algún nombre cargado: no se borra. El historial de `auditoria_empresa` queda.
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS). Repetirla ya revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
@@ -23,6 +23,7 @@ BEGIN
 END
 $$;
 
+DROP POLICY membresia_app_nombre_del_gerente ON public.membresia;
 DROP TRIGGER membresia_nombre_para_mostrar_auditoria ON public.membresia;
 DROP FUNCTION public.membresia_nombre_para_mostrar_auditar();
 ALTER TABLE public.membresia DROP COLUMN nombre_para_mostrar;

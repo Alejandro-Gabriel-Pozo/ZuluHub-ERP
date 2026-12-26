@@ -154,6 +154,39 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
     pantallaLimpia();
   });
 
+  it("«Nombre para mostrar»: el gerente lo carga desde la ficha, queda guardado con su rastro y se vuelve a ver", async () => {
+    const c = mundo.mundo.dueno;
+    await ir(`/cuenta/usuarios/${sofia}`);
+    const campo = pagina.getByRole("textbox", { name: "Nombre para mostrar" });
+    await campo.fill("  Sofía   Paz ");
+    await esperarLaAccion(pagina, () =>
+      pagina
+        .locator("form")
+        .filter({ has: campo })
+        .getByRole("button", { name: "Guardar" })
+        .click(),
+    );
+    await expect
+      .poll(
+        async () =>
+          (
+            await c.query<{ nombre_para_mostrar: string | null }>(
+              "select nombre_para_mostrar from membresia where empresa_id = $1 and persona_id = $2",
+              [mundo.empresa, sofia],
+            )
+          ).rows[0]?.nombre_para_mostrar,
+      )
+      .toBe("Sofía Paz");
+    await releerEnOtraPestana();
+    await ir(`/cuenta/usuarios/${sofia}`);
+    expect(await campo.inputValue()).toBe("Sofía Paz");
+    const rastro = await c.query(
+      "select 1 from auditoria_empresa where empresa_id = $1 and accion = 'NOMBRE_PARA_MOSTRAR_CAMBIADO' and entidad_id = $2",
+      [mundo.empresa, sofia],
+    );
+    expect(rastro.rowCount).toBe(1);
+  });
+
   it("U4: tildar sucursales en la ficha del empleado y guardar; guardar lo mismo no deja constancia nueva; dos pestañas dejan la última, completa", async () => {
     const c = mundo.mundo.dueno;
     const norte = (

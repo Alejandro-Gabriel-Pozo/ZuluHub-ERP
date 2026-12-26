@@ -7,6 +7,7 @@ export const PERMISOS_DE_ADMINISTRACION = {
   "usuarios.apagar": ["GERENTE", "ADMINISTRADOR"],
   "usuarios.ver": ["GERENTE", "ADMINISTRADOR"],
   "usuarios.asignar_sucursales": ["GERENTE", "ADMINISTRADOR"],
+  "usuarios.editar_nombre": ["GERENTE", "ADMINISTRADOR"],
   "usuarios.revocar_invitacion": ["GERENTE", "ADMINISTRADOR"],
   // H4b T4: los roles propios son solo del gerente (decisión del dueño, 14/11 y 25/11/2026; pisos SOLO_GERENTE en 0097).
   "roles.ver": ["GERENTE"],

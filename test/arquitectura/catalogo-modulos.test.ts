@@ -404,6 +404,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       "usuarios.apagar",
       "usuarios.asignar_rol",
       "usuarios.asignar_sucursales",
+      "usuarios.editar_nombre",
       "usuarios.invitar",
       "usuarios.reenviar_invitacion",
       "usuarios.revocar_invitacion",

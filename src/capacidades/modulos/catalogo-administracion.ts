@@ -24,6 +24,7 @@ export const MODULO_DE_ADMINISTRACION = {
     "usuarios.apagar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "usuarios.ver": { capacidad: null, efecto: "LECTURA" },
     "usuarios.asignar_sucursales": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "usuarios.editar_nombre": { capacidad: null, efecto: "CREA_AMPLIA" },
     "usuarios.revocar_invitacion": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     // H4b T4 (roles propios): solo el gerente (piso SOLO_GERENTE de 0097). Crear y editar un rol crean o amplían; archivar cierra; reactivar es una opción de editar (pide `roles.editar`).
     // `usuarios.asignar_rol` llega con el caso de uso que asigna (T4b-2); su piso ya está en 0097.

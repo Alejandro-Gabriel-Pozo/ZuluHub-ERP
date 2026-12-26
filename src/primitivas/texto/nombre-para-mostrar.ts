@@ -7,7 +7,7 @@ import { textoDeUnaLineaDesdeTexto, type MotivoDeTextoInvalido } from "./texto-d
  *
  *  - Opcional: vacío (o solo blancos) es «sin nombre» y se guarda `NULL`, nunca un texto vacío.
  *  - Forma: lista de PERMITIDOS de `texto-de-una-linea` (sin caracteres de control; extremos recortados, espacios repetidos a uno, NFC) con al menos una letra.
- *  - Largo: de 1 a 40 caracteres. SUPUESTO (DEC-IDE-017): el dueño no fijó el tope; se eligió corto porque va en papeles angostos, y subirlo después es cambiar la constante y el CHECK.
+ *  - Largo: de 1 a 40 caracteres. SUPUESTO (DEC-IDE-018): el dueño no fijó el tope; se eligió corto porque va en papeles angostos, y subirlo después es cambiar la constante y el CHECK.
  *  - Único: no.
  *  - La base repite la regla (`membresia_nombre_para_mostrar_ck`); una prueba de integración las compara carácter por carácter.
  */

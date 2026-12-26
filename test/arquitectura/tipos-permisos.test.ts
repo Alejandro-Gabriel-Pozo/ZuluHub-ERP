@@ -74,6 +74,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "usuarios.apagar"
       | "usuarios.ver"
       | "usuarios.asignar_sucursales"
+      | "usuarios.editar_nombre"
       | "usuarios.revocar_invitacion"
       | "roles.ver"
       | "roles.crear"

@@ -26,6 +26,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "usuarios.editar_nombre": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "usuarios.revocar_invitacion": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"

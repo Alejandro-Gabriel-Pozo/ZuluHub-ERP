@@ -35,6 +35,8 @@ type FichaConCuadro = Omit<FichaDePantalla, "botones"> &
  * SUPUESTO (DEC-0851): la ficha NO se da de alta en `fichas.ts` (`FICHAS`, vacío a propósito, con otra forma de ficha): todas las fichas hoy son locales como esta, con su prueba en `test/web/`; migrarlas a `FICHAS` es de otro tramo.
  * Revertir el supuesto cuesta un archivo.
  *
+ * CAMPO «Nombre para mostrar» (DEC-IDE-017): en una persona activa, solo para quien tiene `usuarios.editar_nombre` (de fábrica gerente y administrador), con «Guardar».
+ *
  * BOTÓN (H4b, T6): «Guardar» el rol de una persona desde su ficha (`usuarios.asignar_rol`, solo el gerente y nunca sobre el gerente): un selector «Rol» con los dos roles base y los roles propios activos, con textos ya aprobados («Rol», «Guardar»).
  *
  * Previene: un botón o un texto que nadie aprobó, y una ruta o una fila de menú que se mueve sin que la ficha lo note.
@@ -84,6 +86,8 @@ export const FICHA_DE_USUARIOS = {
     "apps/web/ui/plantillas/usuarios/ConfirmacionDeDesactivar.cliente.tsx",
     "apps/web/ui/plantillas/usuarios/FormularioDeSucursalesDeUsuario.cliente.tsx",
     "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+    "apps/web/ui/plantillas/usuarios/FormularioDeNombreDeUsuario.cliente.tsx",
+    "src/composicion/usuarios-nombre-web.ts",
     "apps/web/app/s/app/(operacion)/cuenta/usuarios/invitar/page.tsx",
     "apps/web/app/s/app/(operacion)/cuenta/usuarios/invitaciones/[id]/page.tsx",
     "apps/web/app/s/app/acciones-de-usuarios.ts",
@@ -150,6 +154,12 @@ export const FICHA_DE_USUARIOS = {
       sinPermiso: "AUSENTE",
     },
     {
+      id: "guardar-nombre",
+      texto: "catalogo.accion.guardar",
+      hace: { envia: "usuarios.editar_nombre" },
+      sinPermiso: "AUSENTE",
+    },
+    {
       id: "guardar-sucursales",
       texto: "catalogo.accion.guardar",
       hace: { envia: "usuarios.asignar_sucursales" },
@@ -193,6 +203,13 @@ export const FICHA_DE_USUARIOS = {
     "usuarios.campo.sucursales": {
       usos: [USO_DEL_FORMULARIO, USO_DE_LA_INVITACION, USO_DEL_EDITOR],
       fuente: MAQUETA_APROBADA,
+    },
+    "usuarios.campo.nombre_para_mostrar": {
+      usos: ["modelo-de-usuarios.ts (armarElEditorDeNombre)"],
+      fuente: {
+        decidio: "el dueño, 25/12/2026 (campo opcional en la ficha del usuario); DEC-IDE-017",
+        donde: "DEC-IDE-017, con la cita del dueño (decisiones del dueño, vía Padre)",
+      },
     },
     "usuarios.invitar.email_de_google": {
       usos: [USO_DEL_FORMULARIO + " (ayuda bajo el campo Email)"],

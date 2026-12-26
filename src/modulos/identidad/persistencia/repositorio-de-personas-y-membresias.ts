@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import { ROLES_DE_LA_MEMBRESIA } from "../../../capacidades/permisos/roles";
 import {
   empresaId,
@@ -17,7 +17,11 @@ import type { IdentidadDb } from "./tablas";
 import { deLaLista, aEmail } from "./repositorios-comunes";
 
 /** Un miembro de la empresa (activo o no) con el email de su persona, para las listas de la pantalla. */
-export type MiembroConEmail = Readonly<{ membresia: Membresia; email: Email }>;
+export type MiembroConEmail = Readonly<{
+  membresia: Membresia;
+  email: Email;
+  nombreParaMostrar: string | null;
+}>;
 
 export interface RepositorioDePersonas {
   buscarPorEmail(email: Email): Promise<PersonaConUsuario | null>;
@@ -63,6 +67,15 @@ export interface RepositorioDeMembresias {
     empresa: EmpresaId,
     personas: readonly PersonaId[],
   ): Promise<readonly Readonly<{ personaId: PersonaId; nombre: string }>[]>;
+  /**
+   * Guarda (o borra, con `null`) el nombre para mostrar de un miembro ACTIVO. `false`: ya no estaba activo, cambió de versión o no es de la empresa. El historial lo deja la base (0291).
+   */
+  cambiarNombreParaMostrar(
+    empresa: EmpresaId,
+    persona: PersonaId,
+    versionEsperada: number,
+    nombre: string | null,
+  ): Promise<boolean>;
   /** Las membresías de la persona (activas o no) en las empresas indicadas. */
   deLaPersonaEn(persona: PersonaId, empresas: readonly EmpresaId[]): Promise<Membresia[]>;
   crear(datos: {
@@ -220,12 +233,17 @@ export function crearRepositorioDeMembresias(db: Kysely<IdentidadDb>): Repositor
           "m.rol_propio_id",
           "m.activo",
           "m.version",
+          "m.nombre_para_mostrar",
           "p.email as email",
         ])
         .where("m.empresa_id", "=", empresa)
         .orderBy("m.persona_id")
         .execute();
-      return filas.map((fila) => ({ membresia: aMembresia(fila), email: aEmail(fila.email) }));
+      return filas.map((fila) => ({
+        membresia: aMembresia(fila),
+        email: aEmail(fila.email),
+        nombreParaMostrar: fila.nombre_para_mostrar,
+      }));
     },
 
     async emailsDeMiembros(empresa, personas) {
@@ -259,6 +277,21 @@ export function crearRepositorioDeMembresias(db: Kysely<IdentidadDb>): Repositor
           ? []
           : [{ personaId: personaId(fila.persona_id), nombre: fila.nombre_para_mostrar }],
       );
+    },
+
+    async cambiarNombreParaMostrar(empresa, persona, versionEsperada, nombre) {
+      // La fila del gerente solo se deja escribir con esta marca (política de 0291), que vale hasta el final de la transacción: se borra apenas se escribe.
+      await sql`select set_config('app.nombre_del_gerente', 'si', true)`.execute(db);
+      const r = await db
+        .updateTable("membresia")
+        .set({ nombre_para_mostrar: nombre })
+        .where("empresa_id", "=", empresa)
+        .where("persona_id", "=", persona)
+        .where("activo", "=", true)
+        .where("version", "=", versionEsperada)
+        .executeTakeFirst();
+      await sql`select set_config('app.nombre_del_gerente', '', true)`.execute(db);
+      return r.numUpdatedRows === 1n;
     },
 
     async deLaPersonaEn(persona, empresas) {
