@@ -24,6 +24,7 @@ export type { FichaDelTicketParaLaPantalla, TicketsDelDiaParaLaPantalla };
 const dependencias: DependenciasDeTicketsDelDiaWeb = {
   consultas: web.consultasDeVentas,
   consultasDeIdentidad: web.consultasDeIdentidad,
+  consultasDeSalon: web.consultasDeSalon,
   respuesta: dependenciasDeSesion.respuesta,
 };
 

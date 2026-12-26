@@ -151,6 +151,7 @@ export function ResultadoDelCobro({
         <AnularElTicket
           venta={venta}
           textos={textos}
+          deMesaDividida={deLaDivision !== undefined}
           devolucion={
             venta.estado === "COBRADO" && !aCuenta
               ? devolucionAlAnularDeLaVenta(venta, medios, cajaId ?? null)

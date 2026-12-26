@@ -122,10 +122,20 @@ export function HojaDeCargarALaHabitacion({
       </div>
       {/* El rechazo sale en el pie, arriba del botón: con muchas habitaciones, al final de la lista no se vería. */}
       <div className={estilos["pie"]}>
-        {envio.estado.tipo === "rechazado" ? (
-          <Rechazo error={envio.estado.rechazo} habitacion={nombre} />
-        ) : null}
-        {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+        {envio.estado.tipo !== "rechazado" && inesperado === null ? null : (
+          // Con letra grande el aviso puede no entrar: se desplaza él, y con el teclado se llega a todo.
+          <div
+            className={estilos["avisoDelPie"]}
+            role="region"
+            aria-label={carga.textos.cargar}
+            tabIndex={0}
+          >
+            {envio.estado.tipo === "rechazado" ? (
+              <Rechazo error={envio.estado.rechazo} habitacion={nombre} />
+            ) : null}
+            {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+          </div>
+        )}
         <Boton
           ancho="completo"
           deshabilitado={elegida === null || envio.bloqueado}

@@ -236,4 +236,31 @@ describe("Cargar a la habitación", () => {
     await cobro({ total: { moneda: "ARS", monto: "0.00" } });
     await expect.element(confirmarCarga()).not.toBeInTheDocument();
   });
+
+  it("con letra grande en celular el pie no pasa de media pantalla y ocupa el ancho de la lista", async () => {
+    await page.viewport(360, 740);
+    document.documentElement.style.fontSize = "28px";
+    try {
+      await cobro({
+        confirmar: () =>
+          Promise.resolve({ ok: false, error: errorDeCodigo("VENTAS_HABITACION_YA_SALIO") }),
+      });
+      await abrir();
+      await habitacion(/12 · Ana Pérez/).click();
+      await confirmarCarga().click();
+      await expect.element(page.getByText(/ya registró la salida/)).toBeVisible();
+      const pie = confirmarCarga().element().closest("div") as HTMLElement;
+      const contenedor = pie.closest("section")?.lastElementChild as HTMLElement;
+      expect(contenedor.getBoundingClientRect().height).toBeLessThanOrEqual(740 / 2 + 1);
+      expect(confirmarCarga().element().getBoundingClientRect().width).toBeCloseTo(
+        habitacion(/12 · Ana Pérez/)
+          .element()
+          .getBoundingClientRect().width,
+        0,
+      );
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
+  });
 });

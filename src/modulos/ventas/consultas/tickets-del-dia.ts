@@ -231,6 +231,8 @@ export type CobroDeLaFicha = Readonly<{
 export type FichaDelTicketDelDia = Readonly<{
   ticketId: string;
   sucursalId: string;
+  /** La cuenta que el ticket cerró. */
+  cuentaId: string;
   numero: number;
   numeroDeCorreccion: number;
   estado: EstadoDeTicket;
@@ -319,6 +321,7 @@ export async function fichaDelTicketDelDia(
   return ok({
     ticketId: t.id,
     sucursalId: t.sucursalId,
+    cuentaId: t.cuentaId,
     numero: t.numero,
     numeroDeCorreccion: numeroDeCorreccion(t.ejemplarVigente),
     estado: t.estado,
