@@ -21,8 +21,10 @@ export type PropsDeFormularioDeAccion = Readonly<{
   /** Los campos y el botón (`BotonDeEnvio`). */
   children: ReactNode;
   diccionario?: DiccionarioResuelto;
-  /** Se llama después de cada envío que salió bien, con la pantalla ya actualizada (p. ej. para mostrar en el campo lo que quedó guardado). */
-  alGuardar?: () => void;
+  /** Se llama con cada respuesta (`null` si salió bien), con la pantalla ya actualizada: para mostrar lo que quedó guardado o marcar el campo. */
+  alResponder?: (error: ErrorPublico | null) => void;
+  /** El id que lleva el mensaje de error, para que un campo lo nombre como su descripción. */
+  idDelError?: string;
 }>;
 
 const SIN_ERROR: ResultadoDeFormulario = { error: null };
@@ -36,15 +38,16 @@ export function FormularioDeAccion({
   accion,
   children,
   diccionario,
-  alGuardar,
+  alResponder,
+  idDelError,
 }: PropsDeFormularioDeAccion) {
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
-  const ultimoAlGuardar = useRef(alGuardar);
+  const ultimoAlResponder = useRef(alResponder);
   useEffect(() => {
-    ultimoAlGuardar.current = alGuardar;
+    ultimoAlResponder.current = alResponder;
   });
   useEffect(() => {
-    if (resultado !== SIN_ERROR && resultado.error === null) ultimoAlGuardar.current?.();
+    if (resultado !== SIN_ERROR) ultimoAlResponder.current?.(resultado.error);
   }, [resultado]);
   return (
     <form action={enviar} onReset={sinReiniciar}>
@@ -52,10 +55,12 @@ export function FormularioDeAccion({
         <Pila separacion={3}>
           {children}
           {resultado.error === null ? null : (
-            <ErrorDeRespuesta
-              error={resultado.error}
-              {...(diccionario === undefined ? {} : { diccionario })}
-            />
+            <div id={idDelError}>
+              <ErrorDeRespuesta
+                error={resultado.error}
+                {...(diccionario === undefined ? {} : { diccionario })}
+              />
+            </div>
           )}
         </Pila>
       </ProveedorDeEnvioDeFormulario>

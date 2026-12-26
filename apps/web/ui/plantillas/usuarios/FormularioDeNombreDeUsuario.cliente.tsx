@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { LARGO_MAXIMO_DEL_NOMBRE_PARA_MOSTRAR } from "../../../../../src/primitivas/texto/nombre-para-mostrar";
 import { Campo } from "../../componentes/Campo";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
@@ -25,13 +25,22 @@ export function FormularioDeNombreDeUsuario({
 }: PropsDeFormularioDeNombreDeUsuario) {
   const [valor, setValor] = useState(editor.valorInicial);
   const [delServidor, setDelServidor] = useState(editor.valorInicial);
+  const idDelError = useId();
+  const [rechazado, setRechazado] = useState(false);
   // Si el nombre cambió en el servidor y acá no se escribió nada, se muestra el nuevo. Lo escrito no se pisa: tras un rechazo queda para volver a guardar.
   if (editor.valorInicial !== delServidor) {
     setDelServidor(editor.valorInicial);
     if (valor === delServidor) setValor(editor.valorInicial);
   }
   return (
-    <FormularioDeAccion accion={accion} alGuardar={() => setValor(editor.valorInicial)}>
+    <FormularioDeAccion
+      accion={accion}
+      idDelError={idDelError}
+      alResponder={(error) => {
+        setRechazado(error?.campo === "nombre");
+        if (error === null) setValor(editor.valorInicial);
+      }}
+    >
       <Campo
         dato="nombre-para-mostrar"
         etiqueta={editor.rotulo}
@@ -39,6 +48,8 @@ export function FormularioDeNombreDeUsuario({
         valor={valor}
         alCambiar={setValor}
         largoMaximo={LARGO_MAXIMO_DEL_NOMBRE_PARA_MOSTRAR}
+        invalido={rechazado}
+        descritoPor={rechazado ? idDelError : undefined}
       />
       <BotonDeEnvio variante={variante}>{editor.guardar}</BotonDeEnvio>
     </FormularioDeAccion>

@@ -217,7 +217,9 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
 
     await campoDe(vieja).fill("Sofía de caja");
     await guardar(vieja);
-    await vieja.getByText("Otra persona cambió los datos de este usuario. Revisalo y volvé a guardar.").waitFor();
+    await vieja
+      .getByText("Otra persona cambió los datos de este usuario. Revisalo y volvé a guardar.")
+      .waitFor();
     expect(await campoDe(vieja).inputValue()).toBe("Sofía de caja");
     expect(await guardado()).toBe("Sofi P.");
     await guardar(vieja);
@@ -229,6 +231,12 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
       .getByText("El nombre no es válido. Usá al menos una letra, sin emojis ni @.")
       .waitFor();
     expect(await campoDe(vieja).inputValue()).toBe("123");
+    // El lector de pantalla: el campo queda marcado y su descripción es el aviso.
+    expect(await campoDe(vieja).getAttribute("aria-invalid")).toBe("true");
+    const descripcion = await campoDe(vieja).getAttribute("aria-describedby");
+    expect(await vieja.locator(`[id="${descripcion}"]`).textContent()).toContain(
+      "El nombre no es válido",
+    );
     await vieja.close();
   });
 
