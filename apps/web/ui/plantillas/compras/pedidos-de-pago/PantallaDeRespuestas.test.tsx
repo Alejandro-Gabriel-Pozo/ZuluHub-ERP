@@ -84,7 +84,8 @@ describe("PantallaDeRespuestas", () => {
     await expect
       .element(page.getByText(`${textos.noSeGuardo}: ${textos.motivos.FORMATO}`))
       .toBeVisible();
-    expect(page.getByRole("button", { name: textos.descargar }).elements()).toHaveLength(1);
+    // Uno solo, y para el lector de pantalla dice qué archivo baja.
+    expect(page.getByRole("button").elements()).toHaveLength(1);
     await page.getByRole("button", { name: `${textos.descargar} transferencia.pdf` }).click();
     await expect.element(page.getByText(textos.noDisponible)).toBeVisible();
     expect(pedidos).toEqual(["1/a1"]);
