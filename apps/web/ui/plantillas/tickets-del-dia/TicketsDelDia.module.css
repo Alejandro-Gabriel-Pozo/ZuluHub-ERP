@@ -38,6 +38,14 @@
   text-decoration: none;
 }
 
+/* Un rótulo largo (venta saldada, cargado a la habitación) va en su propio renglón, a todo el ancho, para que con letra grande no corra la página. */
+.rotuloLargo {
+  grid-template-areas:
+    "numero numero importe"
+    "hora hora importe"
+    "estado estado estado";
+}
+
 .fila:focus-visible {
   outline: var(--borde-grosor-fuerte) solid var(--accion-primaria-fondo);
   outline-offset: var(--espacio-1);

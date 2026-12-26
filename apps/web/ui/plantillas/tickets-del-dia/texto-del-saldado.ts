@@ -33,5 +33,8 @@ export function textoDelSaldado(s: SaldadoParaLaPantalla): string {
   const [unica, ...otras] = usadas;
   if (unica === undefined) throw new RangeError("saldado: sin ninguna forma");
   if (otras.length === 0) return texto({}, unica.rotulo);
-  return usadas.map((p) => `${texto({}, p.rotulo)} ${formatearImporte(p.monto)}`).join(" · ");
+  // Espacio duro dentro del importe: «$» y la cifra no se separan de renglón en el celular.
+  return usadas
+    .map((p) => `${texto({}, p.rotulo)} ${formatearImporte(p.monto).replaceAll(" ", "\u00a0")}`)
+    .join(" · ");
 }
