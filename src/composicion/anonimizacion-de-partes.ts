@@ -23,11 +23,17 @@ import {
   type RepositorioDeSaldos,
   type SaldosDb,
 } from "../modulos/saldos_de_partes/publico";
-import { crearRepositoriosDeVentas, type RepositoriosDeVentas } from "../modulos/ventas/publico";
+import {
+  crearRepositoriosDeVentas,
+  estaSaldado,
+  type RepositoriosDeVentas,
+  type SaldadoDeVentas,
+} from "../modulos/ventas/publico";
 import { importeCero, importesIguales } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../puertos/transacciones";
+import { armarSaldadoDeVentas } from "./saldado-de-ventas";
 
 /**
  * Anonimizar una parte (`clientes`) sin que `clientes` conozca a los módulos de arriba (ADR-001): la composición arma, sobre la MISMA conexión de la transacción,
@@ -143,13 +149,20 @@ export function fuenteDeDiferenciasDeConciliacion(
   );
 }
 
-/** (4): el cliente tiene un ticket EMITIDO (cerrado, todavía sin cobrar ni anular) a su nombre. */
+/**
+ * (4): el cliente tiene un ticket EMITIDO (cerrado, sin cobrar en caja ni anular) a su nombre. SUPUESTO (aceptado por Padre, 26/12/2026): una venta a cuenta ya saldada
+ * desde la cuenta deja de trabar.
+ */
 export function fuenteDeTicketsAbiertos(
-  tickets: Pick<RepositoriosDeVentas["pendientesDelCliente"], "hayTicketEmitido">,
+  tickets: Pick<RepositoriosDeVentas["pendientesDelCliente"], "ticketsEmitidos">,
+  saldado: SaldadoDeVentas,
 ): FuenteDeImpedimentos {
-  return fuenteDePendientes("ventas", (empresa, parteId) =>
-    tickets.hayTicketEmitido(empresa, parteId),
-  );
+  return fuenteDePendientes("ventas", async (empresa, parteId) => {
+    const emitidos = await tickets.ticketsEmitidos(empresa, parteId);
+    if (emitidos.length === 0) return false;
+    const saldados = await saldado.deLosTickets(empresa, emitidos);
+    return emitidos.some((id) => !estaSaldado(saldados.get(id)));
+  });
 }
 
 /**
@@ -176,6 +189,7 @@ export type ModulosDeLasFuentes = Readonly<{
   cuentasDeClientes: RepositorioDeCuentasDeClientes;
   compras: RepositoriosDeCompras;
   ventas: RepositoriosDeVentas;
+  saldadoDeVentas: SaldadoDeVentas;
   sesiones: RepositorioDeSesiones;
 }>;
 
@@ -196,7 +210,10 @@ export const REGISTRO_DE_FUENTES: readonly Readonly<{
     id: "ORDENES_DE_COMPRA_PEDIDAS",
     armar: (m) => fuenteDeOrdenesDeCompra(m.compras.ordenesPorEstado, "PEDIDA"),
   },
-  { id: "TICKETS_ABIERTOS", armar: (m) => fuenteDeTicketsAbiertos(m.ventas.pendientesDelCliente) },
+  {
+    id: "TICKETS_ABIERTOS",
+    armar: (m) => fuenteDeTicketsAbiertos(m.ventas.pendientesDelCliente, m.saldadoDeVentas),
+  },
   {
     id: "CAJA_ABIERTA_CON_EL_CLIENTE",
     armar: (m) => fuenteDeCajaAbiertaConElCliente(m.ventas.pendientesDelCliente, m.sesiones),
@@ -279,6 +296,7 @@ function fuentesDeLaTransaccion(
     cuentasDeClientes: crearRepositorioDeCuentasDeClientes(db.withTables<CuentaDelClienteDb>()),
     compras: crearRepositoriosDeCompras(db),
     ventas: crearRepositoriosDeVentas(db),
+    saldadoDeVentas: armarSaldadoDeVentas(db),
     sesiones: crearRepositorioDeSesiones(db.withTables<CajaDb>()),
   };
   return registro.map((r) => r.armar(modulos));

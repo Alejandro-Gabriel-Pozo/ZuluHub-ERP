@@ -228,13 +228,41 @@ describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () =
 
   it("tickets abiertos y caja abierta con el cliente: la caja se pregunta con lo que Ventas dice y solo impide si alguna sesión no se cerró", async () => {
     const pendientes = (emitido: boolean) => ({
-      hayTicketEmitido: () => Promise.resolve(emitido),
+      ticketsEmitidos: () => Promise.resolve(emitido ? ["t1"] : []),
       cajaDeSusTickets: () => Promise.resolve({ sesiones: ["s1"], cobros: ["c1", "c2"] }),
     });
-    expect(await fuenteDeTicketsAbiertos(pendientes(true))(EMPRESA, PARTE)).toEqual([
-      { modulo: "ventas", motivo: PENDIENTES },
-    ]);
-    expect(await fuenteDeTicketsAbiertos(pendientes(false))(EMPRESA, PARTE)).toEqual([]);
+    // Un ticket sin cargo en la cuenta, o con algo por saldar, traba; uno saldado, no.
+    const saldado = (pendiente: string | null) => ({
+      deLosTickets: () =>
+        Promise.resolve(
+          new Map(
+            pendiente === null
+              ? []
+              : [
+                  [
+                    "t1",
+                    {
+                      pendiente: importeDesdeTexto(ARS, pendiente),
+                      cobrado: importeDesdeTexto(ARS, "0.00"),
+                      notaDeCredito: importeDesdeTexto(ARS, "0.00"),
+                      compensado: importeDesdeTexto(ARS, "0.00"),
+                    },
+                  ],
+                ],
+          ),
+        ),
+    });
+    for (const pendiente of [null, "0.01"]) {
+      expect(
+        await fuenteDeTicketsAbiertos(pendientes(true), saldado(pendiente))(EMPRESA, PARTE),
+      ).toEqual([{ modulo: "ventas", motivo: PENDIENTES }]);
+    }
+    expect(
+      await fuenteDeTicketsAbiertos(pendientes(true), saldado("0.00"))(EMPRESA, PARTE),
+    ).toEqual([]);
+    expect(await fuenteDeTicketsAbiertos(pendientes(false), saldado(null))(EMPRESA, PARTE)).toEqual(
+      [],
+    );
     const vistas: string[] = [];
     const caja = (hay: boolean) => ({
       hayNoCerradaEntre: (
@@ -280,7 +308,10 @@ describe("las fuentes de operaciones pendientes (DEC-CLI-001, 06/12/2026)", () =
     const rota = { hayOrdenEnEstado: () => Promise.reject(roto) };
     await expect(fuenteDeOrdenesDeCompra(rota, "PEDIDA")(EMPRESA, PARTE)).rejects.toBe(roto);
     await expect(
-      fuenteDeTicketsAbiertos({ hayTicketEmitido: () => Promise.reject(roto) })(EMPRESA, PARTE),
+      fuenteDeTicketsAbiertos(
+        { ticketsEmitidos: () => Promise.reject(roto) },
+        { deLosTickets: () => Promise.resolve(new Map()) },
+      )(EMPRESA, PARTE),
     ).rejects.toBe(roto);
     await expect(
       fuenteDeCajaAbiertaConElCliente(

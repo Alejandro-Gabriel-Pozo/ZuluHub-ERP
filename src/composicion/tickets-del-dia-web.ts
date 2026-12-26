@@ -1,3 +1,4 @@
+import type { SaldadoParaMostrar } from "../modulos/ventas/publico";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { personaId } from "../primitivas/identificadores/marca";
@@ -39,6 +40,7 @@ export type TicketsDelDiaParaLaPantalla = Readonly<{
     totalVigente: Importe;
     emitidoEn: string;
     facturado: boolean;
+    saldado?: SaldadoParaMostrar;
   }>[];
 }>;
 
@@ -64,6 +66,7 @@ export function ticketsDelDiaParaLaPantalla(
         totalVigente: importe(t.totalVigente),
         emitidoEn: t.emitidoEn,
         facturado: t.facturado,
+        ...(t.saldado === undefined ? {} : { saldado: t.saldado }),
       })),
     }),
   );
@@ -106,6 +109,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  saldado?: SaldadoParaMostrar;
 }>;
 
 const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
@@ -160,6 +164,7 @@ export function fichaDelTicketParaLaPantalla(
       emitidoPor: correoDe(f.emitidoPor),
       emitidoEn: f.emitidoEn,
       facturado: f.facturado,
+      ...(f.saldado === undefined ? {} : { saldado: f.saldado }),
       renglones: f.renglones.map((r) => ({
         lineaCuentaId: r.lineaCuentaId,
         descripcion: r.descripcion,

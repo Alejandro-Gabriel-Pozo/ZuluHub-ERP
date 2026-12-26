@@ -53,6 +53,13 @@ export type FichaDeTicketsDelDia = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DE_LO_SALDADO: FuenteDeTexto = {
+  decidio:
+    "el dueño, 26/12/2026: «Dice «Saldado por compensación», igual que ya existe «Saldado con nota de crédito», y no suma en la caja ni en lo cobrado»",
+  donde:
+    "Respuestas 5a y 5b transmitidas por Padre; el acta y su número de DEC los está asentando Registro (PENDIENTE)",
+};
+
 const DEL_DUENO: FuenteDeTexto = {
   decidio:
     "el dueño, 18/11/2026 (aprobó la maqueta y sus ocho respuestas, fila 293), con la regla «manda la maqueta» (fila 294); decisiones-del-dueno-2026-11.md; por delegación (fila 173) el orquestador aceptó los textos nuevos",
@@ -193,6 +200,14 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
     "ventas.ticket.estado.cobrado_y_facturado": {
       usos: ["estado de un ticket con comprobante vigente"],
       fuente: DEL_DUENO,
+    },
+    "ventas.ticket.estado.saldado_con_nota_de_credito": {
+      usos: ["estado de una venta a cuenta saldada con nota de crédito"],
+      fuente: DE_LO_SALDADO,
+    },
+    "ventas.ticket.estado.saldado_por_compensacion": {
+      usos: ["estado de una venta a cuenta saldada por compensación"],
+      fuente: DE_LO_SALDADO,
     },
     "ventas.ticket.cobros": { usos: ["encabezado de los cobros de la ficha"], fuente: DEL_DUENO },
     "ventas.cobro.cobrado": { usos: ["estado en la lista y la ficha"], fuente: DEL_DUENO },

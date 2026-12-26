@@ -371,13 +371,13 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
       const sucursales = filtro.sucursales === null ? null : [...filtro.sucursales];
       const c = filtro.despuesDe;
       const filas = await sql<Fila>`
-        select t.id, t.numero, t.sucursal_id, t.fecha_negocio::text as fecha_negocio, t.ejemplar_vigente, ev.total::text as total,
+        select t.id, t.numero, t.estado, t.sucursal_id, t.fecha_negocio::text as fecha_negocio, t.ejemplar_vigente, ev.total::text as total,
                co.creada_en as cobrado_en
           from ticket t
           join ticket_ejemplar ev on ev.empresa_id = t.empresa_id and ev.ticket_id = t.id and ev.numero_de_ejemplar = t.ejemplar_vigente
           left join cobranza_de_ticket co on co.empresa_id = t.empresa_id and co.ticket_id = t.id
          where t.empresa_id = ${empresa}
-           and (t.estado = 'COBRADO' or (${filtro.conEmitidos}::boolean and t.estado = 'EMITIDO'))
+           and (t.estado = 'COBRADO' or (t.estado = 'EMITIDO' and (${filtro.conEmitidos}::boolean or t.cargado_a_parte_id is not null)))
            and (${sucursales}::uuid[] is null or t.sucursal_id = any(${sucursales}::uuid[]))
            and (${filtro.fechaDesde}::date is null or t.fecha_negocio >= ${filtro.fechaDesde}::date)
            and (${filtro.fechaHasta}::date is null or t.fecha_negocio <= ${filtro.fechaHasta}::date)
@@ -388,6 +388,7 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
       return filas.rows.map((f) => ({
         ticketId: texto(f["id"]),
         numero: numero(f["numero"]),
+        estado: f["estado"] as EstadoDeTicket,
         sucursalId: texto(f["sucursal_id"]),
         fechaNegocio: texto(f["fecha_negocio"]),
         ejemplarVigente: numero(f["ejemplar_vigente"]),

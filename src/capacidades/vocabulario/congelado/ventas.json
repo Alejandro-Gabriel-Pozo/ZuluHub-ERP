@@ -364,6 +364,12 @@
   "ventas.ticket.estado.cobrado_y_facturado": {
     "porDefecto": "Cobrado y facturado"
   },
+  "ventas.ticket.estado.saldado_con_nota_de_credito": {
+    "porDefecto": "Saldado con nota de crédito"
+  },
+  "ventas.ticket.estado.saldado_por_compensacion": {
+    "porDefecto": "Saldado por compensación"
+  },
   "ventas.ticket.cobros": {
     "porDefecto": "Cobros"
   },
