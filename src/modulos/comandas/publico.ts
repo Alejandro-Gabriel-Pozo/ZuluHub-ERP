@@ -73,5 +73,5 @@ export {
   type SalidaDeRegistrarPrecuenta,
 } from "./casos-de-uso/precuentas";
 export type { FotoDePrecuenta, LineaDeLaFoto } from "./dominio/precuenta";
-export { huellaDeFotoDePrecuenta } from "./dominio/huella";
+export { huellaDeFotoDePrecuenta, huellaDeRenglones } from "./dominio/huella";
 export { detalleDeCocinaDeConjunto } from "./dominio/envio";

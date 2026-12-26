@@ -2,13 +2,10 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import {
-  huellaDeFotoDePrecuenta,
-  registrarPrecuentaEnTx,
-  type SalidaDeRegistrarPrecuenta,
-} from "../../comandas/publico";
+import { registrarPrecuentaEnTx, type SalidaDeRegistrarPrecuenta } from "../../comandas/publico";
 import { esErrorDePersistencia } from "../../../puertos/transacciones";
-import { bloquearCuentas, cuentaPorId, type Cuenta } from "../../ventas/publico";
+import { bloquearCuentas, type Cuenta } from "../../ventas/publico";
+import { cambioDesdeLaUltimaImpresion } from "./cambio-desde-la-precuenta";
 import { armarComando, exigirAlcance, exigirClave, exigirUuid } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
 import { claseDeCuenta, exigirCuentaUsable, type ClaseDeCuenta } from "./cuenta-de-mesa";
@@ -34,37 +31,6 @@ export type SalidaDeRegistrarCuentaMostrada = Readonly<{
   /** `true` si hay una precuenta impresa y lo que se cobraría hoy ya no es eso: se avisa, no se traba. */
   cambioDesdeQueSeImprimio: boolean;
 }>;
-
-/**
- * ¿La cuenta cambió desde la última precuenta que la incluye? La propia o, en una parte de una mesa dividida, la de «Toda la mesa» si es posterior.
- */
-async function cambioDesdeLaUltimaImpresion(
-  tx: TxDeSalon,
-  contexto: ContextoOperativo,
-  cuenta: Cuenta,
-  clase: ClaseDeCuenta,
-): Promise<R<boolean>> {
-  const { empresaId } = contexto;
-  let impresa = cuenta;
-  let ultima = await tx.precuentas.ultimaDeCuenta(empresaId, cuenta.id);
-  if (clase.clase === "HIJA") {
-    const hija = await tx.unionesYDivisiones.divisionPorHija(empresaId, cuenta.id);
-    if (hija !== null) {
-      const deLaMesa = await tx.precuentas.ultimaDeCuenta(empresaId, hija.division.cuentaMadreId);
-      if (deLaMesa !== null && (ultima === null || deLaMesa.solicitadaEn > ultima.solicitadaEn)) {
-        const madre = await cuentaPorId(tx, empresaId, hija.division.cuentaMadreId);
-        if (madre !== null) {
-          impresa = madre;
-          ultima = deLaMesa;
-        }
-      }
-    }
-  }
-  if (ultima === null) return ok(false);
-  const hoy = await fotoDeLaCuenta(tx, contexto, impresa);
-  if (!hoy.ok) return hoy;
-  return ok(huellaDeFotoDePrecuenta(hoy.valor) !== ultima.huella);
-}
 
 /** La cuenta abierta de la mesa (o de una parte, o la de la mesa dividida), BLOQUEADA y de la sucursal con la que se trabaja. */
 async function cuentaQueSeMuestra(

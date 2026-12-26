@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "En la precuenta, si cambió lo pagado la cuenta cambió: el papel nuevo reemplaza al anterior. El de una parte de una mesa dividida dice cuál es.",
-  "que_cambia": "Se corrige a que un pago no cuente como cambio y el papel diga Reimpresión, o a que la parte no se nombre.",
-  "donde": "Orquestador 26/12/2026, sobre el dictamen de Diseño de #1423; src/modulos/salon/casos-de-uso/foto-de-la-cuenta.ts"
+  "decision": "En la precuenta, si cambió lo pagado la cuenta cambió: el papel nuevo reemplaza al anterior. El de una parte de una mesa dividida dice cuál es. El aviso al cobrar una parte compara solo esa parte contra el último papel que la incluyó, sin mirar lo pagado ni las otras partes. Si ese papel es de antes de dividir, compara el consumo de la mesa entera.",
+  "que_cambia": "Se corrige a que un pago no cuente como cambio y el papel diga Reimpresión, a que la parte no se nombre o a que el aviso mire la mesa entera.",
+  "donde": "Orquestador 26/12/2026, sobre los dictámenes de Diseño de #1423; src/modulos/salon/casos-de-uso/foto-de-la-cuenta.ts y cambio-desde-la-precuenta.ts"
 }

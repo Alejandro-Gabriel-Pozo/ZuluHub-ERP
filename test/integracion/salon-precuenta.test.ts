@@ -148,20 +148,20 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
         },
       }),
     );
-  const dividir = async (w: Mundo, cuenta: string, lineas: readonly string[]) =>
+  const dividir = async (w: Mundo, cuenta: string, lineas: readonly string[], partes = 2) =>
     valorDe(
       await m.salon.dividirCuenta(w.e.gerente, {
         divisionId: nuevoId(),
         cuentaId: cuenta,
-        partes: 2,
+        partes,
         asignaciones: lineas.map((lineaId, i) => ({
           lineaId,
           forma: "ENTERO" as const,
-          parte: i === 0 ? 1 : 2,
+          parte: Math.min(i + 1, partes),
         })),
         sucursalDeTrabajo: w.e.sucursal,
       }),
-    ).cuentas.map((c) => c.cuentaId) as [string, string];
+    ).cuentas.map((c) => c.cuentaId) as [string, string, ...string[]];
 
   it("imprimir no cobra ni cierra nada: guarda la foto con su total, crea el trabajo y deja la cuenta como mostrada", async () => {
     const w = await mundo();
@@ -391,13 +391,56 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
         ],
       },
     });
-    expect(reintento.ok).toBe(false);
+    expect(reintento).toMatchObject({ ok: false, error: "CUENTA_ID_EN_USO" });
     expect(
       await m.filas<{ cuenta: string; ticket: string }>(
         "select c.estado as cuenta, t.estado as ticket from cuenta_consumo c join ticket t on t.cuenta_id = c.id where c.id = $1",
         [a.una],
       ),
     ).toEqual([{ cuenta: "CERRADA", ticket: "ANULADO" }]);
+  });
+
+  const avisa = async (w: Mundo, cuentaId: string) =>
+    valorDe(await mostrar(w, cuentaId)).cambioDesdeQueSeImprimio;
+
+  it("cobrar una parte después de imprimir «Toda la mesa» no avisa en las otras; algo agregado avisa solo en esa parte", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 3);
+    const [una, otra, tercera] = await dividir(w, a.cuenta, a.lineas, 3);
+    valorDe(await imprimir(w, a.cuenta));
+    await cobrar(w, una, "100.00");
+    expect(await avisa(w, otra)).toBe(false);
+    await agregar(w, tercera as string);
+    expect(await avisa(w, otra)).toBe(false);
+    expect(await avisa(w, tercera as string)).toBe(true);
+  });
+
+  it("el papel propio de una parte manda si es el último: no avisa por lo cobrado en otra", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 2);
+    const [una, otra] = await dividir(w, a.cuenta, a.lineas);
+    valorDe(await imprimir(w, otra));
+    await cobrar(w, una, "100.00");
+    expect(await avisa(w, otra)).toBe(false);
+    await agregar(w, otra);
+    expect(await avisa(w, otra)).toBe(true);
+  });
+
+  it("anular el ticket de una parte no avisa al cobrar otra", async () => {
+    const w = await mundo();
+    const a = await conUnaParteAnulada(w);
+    expect(await avisa(w, a.otra)).toBe(false);
+  });
+
+  it("papel impreso antes de dividir: sin cambios no avisa, ni cobrando una parte; con algo agregado sí", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 2);
+    valorDe(await imprimir(w, a.cuenta));
+    const [una, otra] = await dividir(w, a.cuenta, a.lineas);
+    await cobrar(w, una, "100.00");
+    expect(await avisa(w, otra)).toBe(false);
+    await agregar(w, otra);
+    expect(await avisa(w, otra)).toBe(true);
   });
 
   it("al unir mesas, la cuenta destino hereda la marca de la de origen", async () => {
