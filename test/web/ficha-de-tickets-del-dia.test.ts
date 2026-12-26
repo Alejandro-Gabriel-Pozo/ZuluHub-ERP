@@ -26,7 +26,8 @@ describe("ficha de las pantallas «Tickets del día»", () => {
       expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);
       expect(t.usos.length).toBeGreaterThan(0);
       expect(t.fuente.decidio).toMatch(/dueño/);
-      expect(t.fuente.donde).toMatch(/Pedernal-docs/);
+      // Las decisiones del dueño viven en el repositorio de documentos o en el registro de este repositorio.
+      expect(t.fuente.donde).toMatch(/Pedernal-docs|arquitectura\/decisiones/);
     }
   });
 

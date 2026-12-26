@@ -780,5 +780,19 @@ describe.skipIf(base === null)("consumos a la habitación: factura aparte", () =
         venta.ticketId,
       ]),
     ).toBe(0);
+    // Y ninguna lectura lo ofrece: la regla es una sola.
+    const contexto = { ...e.gerente, ahora: fiscal.reloj.ahora() };
+    const ticket = { ticketId: venta.ticketId };
+    expect(valorDe(await m.consultas.fichaDeTicket(contexto, ticket)).pendienteDeFacturar).toBe(
+      false,
+    );
+    expect(error(await m.consultas.ticketParaFacturar(contexto, ticket))).toBe(
+      "TICKET_NO_FACTURABLE",
+    );
+    expect(
+      valorDe(await m.consultas.ticketsPendientesDeFacturar(contexto, {})).tickets.map(
+        (t) => t.ticketId,
+      ),
+    ).not.toContain(venta.ticketId);
   });
 });

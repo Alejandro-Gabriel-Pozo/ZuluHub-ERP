@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CLI-006",
+  "fecha": "2026-12-26",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una venta a cuenta saldada deja de impedir anonimizar al cliente solo si se saldó solo con nota de crédito o si ya salió su factura; sin factura, por plata o compensación, sigue impidiendo.",
+  "que_cambia": "Si se corrige, el cliente con una venta saldada vuelve a no poder anonimizarse hasta cobrarla en caja.",
+  "donde": "SUPUESTO de la sesión (plan 3a, 26/12/2026); toca privacidad y va al dueño; src/composicion/anonimizacion-de-partes.ts"
+}

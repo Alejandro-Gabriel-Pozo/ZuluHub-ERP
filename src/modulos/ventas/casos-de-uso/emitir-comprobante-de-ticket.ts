@@ -12,7 +12,7 @@ import { consultarComprobanteDelTicket } from "./comprobante-vigente-del-ticket"
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
-import { facturarAntesDeCobrarEncendida, ticketSeFactura } from "./facturar-antes-de-cobrar";
+import { sePuedeFacturarAhora } from "./facturar-antes-de-cobrar";
 import type { ReceptorDeFactura } from "./puertos-de-facturacion";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
@@ -88,13 +88,9 @@ async function emitir(
     return err("TICKET_NO_ENCONTRADO");
   // Con la fila tomada se vuelve a leer: lo que sigue es lo que vale mientras dure la transacción.
   const actual = await tx.tickets.obtener(empresaId, ticket.id);
-  // COBRADO siempre; EMITIDO solo con la perilla encendida (leída con la fila tomada: apagarla en medio de la emisión se ve acá). ANULADO y CORTESIA, nunca.
-  // Cargado a una habitación (DEC-RES-101): no se factura por separado mientras siga cargado.
-  if (
-    actual === null ||
-    actual.cargadoAEstadiaId !== null ||
-    !ticketSeFactura(actual.estado, await facturarAntesDeCobrarEncendida(tx, contexto))
-  ) {
+  // COBRADO siempre; EMITIDO con la perilla encendida (leída con la fila tomada: apagarla en medio de la emisión se ve acá) o saldada con plata o compensación. ANULADO y CORTESIA, nunca.
+  // Cargado a una habitación (DEC-RES-101): no se factura por separado. El cargo de la cuenta se toma después del ticket (el orden de siempre).
+  if (actual === null || !(await sePuedeFacturarAhora(tx, contexto, actual, "bloquear"))) {
     return err("TICKET_NO_FACTURABLE");
   }
 

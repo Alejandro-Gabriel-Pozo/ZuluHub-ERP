@@ -34,7 +34,7 @@ import {
 } from "./documento-del-ticket";
 import {
   facturarAntesDeCobrarEncendida,
-  ticketSeFactura,
+  sePuedeFacturarAhora,
 } from "../casos-de-uso/facturar-antes-de-cobrar";
 import { reunirPendientes } from "./pendientes-de-facturar";
 import {
@@ -230,10 +230,7 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
           renglones: ficha.renglonesDelVigente,
           cobranza: ficha.cobranza,
           // Hasta que exista la emisión (E1) todo ticket cobrado está pendiente de facturar (§3.12).
-          pendienteDeFacturar: ticketSeFactura(
-            t.estado,
-            await facturarAntesDeCobrarEncendida(tx, contexto),
-          ),
+          pendienteDeFacturar: await sePuedeFacturarAhora(tx, contexto, t),
         });
       }),
 
@@ -378,8 +375,8 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
         if (t === null) return err("TICKET_NO_ENCONTRADO");
         const alcance = exigirSucursal(p.alcance, t.ticket.sucursalId);
         if (!alcance.ok) return alcance;
-        // Falla cerrado: un ticket cobrado se factura; uno emitido sin cobrar solo con la perilla encendida; de cortesía o anulado, nunca.
-        if (!ticketSeFactura(t.ticket.estado, await facturarAntesDeCobrarEncendida(tx, contexto)))
+        // Falla cerrado: cobrado, sí; emitido, con la perilla o saldado con plata o compensación; de cortesía o anulado, nunca.
+        if (!(await sePuedeFacturarAhora(tx, contexto, t.ticket)))
           return err("TICKET_NO_FACTURABLE");
         return ok({
           ticketId: t.ticket.id,

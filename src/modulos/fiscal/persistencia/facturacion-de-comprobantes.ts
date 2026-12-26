@@ -1,6 +1,10 @@
 import type { Importe } from "../../../primitivas/dinero/importe";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
-import { facturacionDeFacturas, type FacturacionDeUnDocumento } from "../dominio/acreditacion";
+import {
+  facturacionDeFacturas,
+  motivoDeNoVigencia,
+  type FacturacionDeUnDocumento,
+} from "../dominio/acreditacion";
 import { comprobanteId, esUuid } from "../dominio/identificadores";
 import type { LecturasDeComprobantes } from "./lecturas-de-comprobantes";
 
@@ -25,5 +29,30 @@ export async function facturacionDeComprobantes(
   return facturacionDeFacturas(
     facturas.map((f) => ({ ...f, notas: notas.get(f.id) ?? [] })),
     moneda,
+  );
+}
+
+/**
+ * Cuáles de esos comprobantes ya SALIERON y siguen valiendo: `AUTORIZADO` y sin motivo de no vigencia (`motivoDeNoVigencia`). Más estricta que «facturado»: uno pendiente o «confirmando» no cuenta,
+ * porque ARCA todavía puede rechazarlo. Misma lectura y mismo alcance por empresa que la de arriba.
+ */
+export async function comprobantesEmitidosQueValen(
+  lecturas: Pick<LecturasDeComprobantes, "paraVigencia" | "notasQueCitanA">,
+  empresa: EmpresaId,
+  ids: readonly string[],
+): Promise<ReadonlySet<string>> {
+  const validos = [...new Set(ids.filter(esUuid))].map(comprobanteId);
+  if (validos.length === 0) return new Set();
+  const facturas = await lecturas.paraVigencia(empresa, validos);
+  const notas = await lecturas.notasQueCitanA(
+    empresa,
+    facturas.map((f) => f.id),
+  );
+  return new Set(
+    facturas
+      .filter(
+        (f) => f.estado === "AUTORIZADO" && motivoDeNoVigencia(f, notas.get(f.id) ?? []) === null,
+      )
+      .map((f) => String(f.id)),
   );
 }
