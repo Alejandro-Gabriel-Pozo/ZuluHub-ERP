@@ -21,7 +21,8 @@ export const TEXTOS_DE_LA_PRECUENTA = {
   noValido: "No válido como factura",
   reimpresion: "Reimpresión",
   /** Dueño, 25/12/2026 (noche): en vez de «Reimpresión» cuando la cuenta cambió, para no confundir los dos papeles (DEC-VEN-152). */
-  reemplaza: (hora: string) => `Reemplaza a la cuenta de las ${hora}.`,
+  reemplaza: "Reemplaza a la cuenta",
+  deLas: (hora: string) => `de las ${hora}.`,
   atiende: "Atiende",
   total: "Total",
   pagado: "Pagado",
@@ -90,6 +91,15 @@ function dosColumnas(
   return [...envolver(izquierda, columnas, estilo), { texto: derecha.padStart(columnas), estilo }];
 }
 
+/** «Reemplaza a la cuenta de las 21:40.» en un renglón si entra; si no, se corta SIEMPRE antes de «de las». */
+function reemplaza(hora: string, columnas: number): LineaDePapel[] {
+  const partes = [TEXTOS_DE_LA_PRECUENTA.reemplaza, TEXTOS_DE_LA_PRECUENTA.deLas(hora)];
+  const juntas = partes.join(" ");
+  return (juntas.length <= columnas ? [juntas] : partes).flatMap((t) =>
+    centrado(t, columnas, "NEGRITA"),
+  );
+}
+
 export function documentoDePrecuenta(
   foto: FotoDePrecuenta,
   encabezado: EncabezadoDeLaPrecuenta,
@@ -107,9 +117,7 @@ export function documentoDePrecuenta(
     ...(opciones.reimpresion
       ? centrado(TEXTOS_DE_LA_PRECUENTA.reimpresion, columnas, "NEGRITA")
       : []),
-    ...(typeof foto.reemplazaALasDe === "string"
-      ? centrado(TEXTOS_DE_LA_PRECUENTA.reemplaza(foto.reemplazaALasDe), columnas, "NEGRITA")
-      : []),
+    ...(typeof foto.reemplazaALasDe === "string" ? reemplaza(foto.reemplazaALasDe, columnas) : []),
     SEPARADOR,
   ];
   for (const parte of foto.partes) {

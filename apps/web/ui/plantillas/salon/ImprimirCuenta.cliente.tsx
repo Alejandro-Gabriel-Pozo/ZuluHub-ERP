@@ -35,6 +35,8 @@ export type PropsDeImprimirCuenta = Readonly<{
   /** «Imprimir cuenta» o «Toda la mesa». */
   rotulo: string;
   impresion: ImpresionDeCuentas;
+  /** El servidor respondió bien a la impresión (no se llama si falló o se cortó la red). */
+  alImprimir?: (() => void) | undefined;
 }>;
 
 /** Un segundo toque dentro de este tiempo desde la respuesta es parte del mismo doble clic: va con la MISMA clave. */
@@ -51,7 +53,7 @@ export const contenidoDeLaCuenta = (
  * «Imprimir cuenta» (dueño, 25/12/2026; DEC-VEN-150): pide la precuenta al servidor y abre el papel por el mismo camino que cualquier documento. No cobra ni cierra nada. La clave se fija por intento y se
  * conserva hasta que el servidor responde: un doble clic o un reintento tras un corte no crean otra impresión; tocar de nuevo después sí (sale «Reimpresión»).
  */
-export function ImprimirCuenta({ cuentaId, rotulo, impresion }: PropsDeImprimirCuenta) {
+export function ImprimirCuenta({ cuentaId, rotulo, impresion, alImprimir }: PropsDeImprimirCuenta) {
   const [documento, setDocumento] = useState<DocumentoAImprimir | null>(null);
   const [respuesta, setRespuesta] = useState<Respuesta<unknown> | null>(null);
   const [pidiendo, setPidiendo] = useState(false);
@@ -78,6 +80,7 @@ export function ImprimirCuenta({ cuentaId, rotulo, impresion }: PropsDeImprimirC
       setRespuesta(r);
       if (r.ok) {
         actual.respondidoEn = performance.now();
+        alImprimir?.();
         setDocumento({
           clave: r.dato.precuentaId,
           tipo: "PRECUENTA",

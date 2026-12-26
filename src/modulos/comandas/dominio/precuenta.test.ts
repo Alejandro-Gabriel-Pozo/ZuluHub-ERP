@@ -196,6 +196,14 @@ describe("la precuenta que reemplaza a otra", () => {
     (ancho) => {
       const t = texto(foto({ reemplazaALasDe: "21:40" }), ancho);
       expect(t).toContain("Reemplaza a la cuenta de las 21:40.");
+      const renglones = papel(ancho, foto({ reemplazaALasDe: "21:40" })).map((l) => l.texto.trim());
+      expect(renglones).toEqual(
+        expect.arrayContaining(
+          ancho === 58
+            ? ["Reemplaza a la cuenta", "de las 21:40."]
+            : ["Reemplaza a la cuenta de las 21:40."],
+        ),
+      );
       expect(t).not.toContain("Reimpresión");
     },
   );

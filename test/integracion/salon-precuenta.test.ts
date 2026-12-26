@@ -318,6 +318,46 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     expect(papel.some((l) => /^Falta pagar\s+100,00$/.test(l))).toBe(true);
   });
 
+  it("si cambió lo pagado, la cuenta cambió: el segundo papel de «Toda la mesa» reemplaza al primero; el de una parte dice cuál es", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 2);
+    const [una, otra] = await dividir(w, a.cuenta, a.lineas);
+    valorDe(await imprimir(w, a.cuenta));
+    await cobrar(w, una, "100.00");
+    const segunda = valorDe(await imprimir(w, a.cuenta));
+    const papel = (await papelDe(w, segunda.precuentaId)).join(" ");
+    expect(papel).toContain("Reemplaza a la cuenta de las");
+    expect(papel).not.toContain("Reimpresión");
+    const deLaParte = valorDe(await imprimir(w, otra));
+    expect((await papelDe(w, deLaParte.precuentaId)).join(" ")).toMatch(/Mesa \d+ · Cuenta 2/);
+  });
+
+  it("una parte con el ticket anulado no sale en «Toda la mesa»: ni como deuda ni como pagada", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 2);
+    const [una] = await dividir(w, a.cuenta, a.lineas);
+    const venta = await cobrar(w, una, "100.00");
+    const [t] = await m.filas<{ e: string }>(
+      "select id as e from ticket_ejemplar where ticket_id = $1",
+      [venta.ticketId],
+    );
+    valorDe(
+      await m.casos.anularTicket(w.e.gerente, {
+        claveIdempotencia: nuevaClave(),
+        ticketId: venta.ticketId,
+        ejemplarBaseId: t?.e ?? "",
+        ejemplarNuevoId: nuevoId(),
+        motivo: "error",
+        cajaId: w.caja.cajaId,
+        sucursalDeTrabajo: w.e.sucursal,
+      }),
+    );
+    const r = valorDe(await imprimir(w, a.cuenta));
+    expect(await precuentas(a.cuenta)).toEqual([{ numero: 1, total: "100.00", pagado: "0.00" }]);
+    const papel = (await papelDe(w, r.precuentaId)).join(" ");
+    expect(papel).not.toMatch(/Cuenta 1|Pagado/);
+  });
+
   it("al unir mesas, la cuenta destino hereda la marca de la de origen", async () => {
     const w = await mundo();
     const destino = await mesa(w, 1);

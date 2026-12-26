@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { ImprimirCuenta, type ImpresionDeCuentas } from "./ImprimirCuenta.cliente";
 import { useCuentaMostrada } from "./useCuentaMostrada.cliente";
@@ -39,6 +40,8 @@ export type PropsDeCobroDeLaMesa = Readonly<{
   /** «Imprimir cuenta», dentro de ese aviso. */
   impresion: ImpresionDeCuentas;
   textoImprimirCuenta: string;
+  /** Sin permiso para imprimir: a quién pedírselo (DEC-PAN-138); `null` si puede o no se sabe. */
+  motivoSinImprimir: string | null;
   acciones: Readonly<{
     cobrar: Accion<VentaCobrada>;
     anular: Accion<TicketAnulado>;
@@ -66,10 +69,13 @@ export function CobroDeLaMesa({
   avisoDeCambio,
   impresion,
   textoImprimirCuenta,
+  motivoSinImprimir,
   acciones,
 }: PropsDeCobroDeLaMesa) {
   const router = useRouter();
   const cambio = useCuentaMostrada(cuentaId, acciones.registrarMostrada);
+  // Impresa de nuevo, el aviso se apaga; el botón y su papel quedan a la vista.
+  const [impresa, setImpresa] = useState(false);
   return (
     <PantallaDeCobro
       cuenta={[]}
@@ -79,19 +85,21 @@ export function CobroDeLaMesa({
       // Sin caja lista, «Cobrar» sale apagado: acá se dice por qué, como en la venta rápida (DEC-PAN-138).
       aviso={
         <>
-          {cambio ? (
-            <Aviso
-              tono="aviso"
-              accion={
-                <ImprimirCuenta
-                  cuentaId={cuentaId}
-                  rotulo={textoImprimirCuenta}
-                  impresion={impresion}
-                />
-              }
-            >
+          {cambio && !impresa ? (
+            <Aviso tono="aviso">
               {avisoDeCambio}
+              {motivoSinImprimir === null ? null : ` ${motivoSinImprimir}`}
             </Aviso>
+          ) : null}
+          {cambio ? (
+            <ImprimirCuenta
+              cuentaId={cuentaId}
+              rotulo={textoImprimirCuenta}
+              impresion={impresion}
+              alImprimir={() => {
+                setImpresa(true);
+              }}
+            />
           ) : null}
           <FranjaDeCaja preparado={preparado} cobro={{ textos, rutaParaAbrirLaCaja }} />
         </>

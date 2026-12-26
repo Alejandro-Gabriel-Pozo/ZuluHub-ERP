@@ -16,12 +16,14 @@ const CAMBIO = "La cuenta cambió desde que se imprimió. Imprimila de nuevo ant
 const registrar = (cambioDesdeQueSeImprimio: boolean) =>
   vi.fn(() => Promise.resolve({ ok: true as const, dato: { cambioDesdeQueSeImprimio } }));
 
-const imprimirCuenta = vi.fn(() => Promise.reject(new Error("sin red")));
+const imprimirCuenta = vi.fn((): Promise<unknown> => Promise.reject(new Error("sin red")));
+const MOTIVO = "Pedí a alguien con el permiso «Imprimir».";
 
 async function mesa(
   preparado: CobroPreparado,
   rutaParaAbrirLaCaja: string | null,
   registrarMostrada = registrar(false),
+  motivo: string | null = null,
 ) {
   await render(
     <CobroDeLaMesa
@@ -34,11 +36,12 @@ async function mesa(
       rutaParaAbrirLaCaja={rutaParaAbrirLaCaja}
       avisoDeCambio={CAMBIO}
       textoImprimirCuenta="Imprimir cuenta"
+      motivoSinImprimir={motivo}
       impresion={{
-        imprimirCuenta,
+        imprimirCuenta: imprimirCuenta as never,
         textos: armarLosTextosDeImprimir(),
         acciones: { imprimir: nunca, reimprimir: nunca, declarar: nunca, papel: nunca },
-        puede: true,
+        puede: motivo === null,
         configurarImpresoras: null,
       }}
       acciones={{ cobrar: nunca, anular: nunca, imprimir: nunca, registrarMostrada }}
@@ -112,5 +115,26 @@ describe("CobroDeLaMesa: la cuenta mostrada", () => {
     await page.getByRole("button", { name: "Imprimir cuenta" }).click();
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     expect(imprimirCuenta).toHaveBeenCalledWith(expect.objectContaining({ cuentaId: "cuenta-1" }));
+  });
+
+  it("impresa bien, el aviso se apaga y el botón y su papel quedan; «Cobrar» sigue disponible", async () => {
+    imprimirCuenta.mockImplementationOnce(() =>
+      Promise.resolve({
+        ok: true,
+        dato: { precuentaId: "p1", numero: 2, trabajoId: "t1", sinImpresora: true },
+      }),
+    );
+    await mesa(LISTO, "/caja", registrar(true));
+    await expect.element(page.getByText(CAMBIO)).toBeVisible();
+    await page.getByRole("button", { name: "Imprimir cuenta" }).click();
+    await expect.element(page.getByText(CAMBIO)).not.toBeInTheDocument();
+    await expect.element(page.getByRole("region", { name: "Imprimir cuenta" })).toBeVisible();
+    await expect.element(cobrar()).toBeInTheDocument();
+  });
+
+  it("sin permiso para imprimir, el aviso dice a quién pedirlo y no ofrece el botón", async () => {
+    await mesa(LISTO, "/caja", registrar(true), MOTIVO);
+    await expect.element(page.getByText(MOTIVO, { exact: false })).toBeVisible();
+    expect(page.getByRole("button", { name: "Imprimir cuenta" }).elements()).toHaveLength(0);
   });
 });

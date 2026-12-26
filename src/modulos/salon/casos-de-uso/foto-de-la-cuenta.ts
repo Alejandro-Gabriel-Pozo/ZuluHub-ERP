@@ -29,7 +29,11 @@ export async function cuentasDelPapel(
   const hijas: { cuenta: Cuenta; titulo: string | null }[] = [];
   for (const parte of [...partes].sort((a, b) => a.numero - b.numero)) {
     const hija = await cuentaPorId(tx, empresaId, parte.cuentaId);
-    if (hija !== null && hija.estado !== "ANULADA") {
+    // Cobrada y después anulado su ticket: esa plata se devolvió y la cuenta no se vuelve a cobrar; no es ni deuda ni pago (DEC-VEN-154).
+    const anulada =
+      hija?.estado === "CERRADA" &&
+      (await tx.tickets.obtenerPorCuenta(empresaId, hija.id))?.estado === "ANULADO";
+    if (hija !== null && hija.estado !== "ANULADA" && !anulada) {
       hijas.push({ cuenta: hija, titulo: hija.etiqueta });
     }
   }
@@ -104,7 +108,11 @@ export async function fotoDeLaCuenta(
     });
   }
   return ok({
-    rotulo: rotulo.valor,
+    // El papel de una parte dice cuál es («Mesa 22 · Cuenta 1») (DEC-VEN-153).
+    rotulo:
+      clase.clase === "HIJA" && cuenta.etiqueta !== null
+        ? `${rotulo.valor} · ${cuenta.etiqueta}`
+        : rotulo.valor,
     atendidaPor: cuenta.abiertaPor,
     partes,
     total: importeATexto(total),

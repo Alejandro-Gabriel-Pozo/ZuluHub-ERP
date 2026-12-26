@@ -46,14 +46,15 @@ export function huellaDeImpresion(
   ]);
 }
 
-/** La huella de LO QUE SE COBRARÍA según una precuenta (renglones y total, sin fecha ni quién): si la de la cuenta de hoy es otra, «La cuenta cambió». */
+/** La huella de LO QUE DICE una precuenta (renglones, total y lo pagado; sin fecha ni quién): si la de la cuenta de hoy es otra, «La cuenta cambió». */
 export function huellaDeFotoDePrecuenta(
-  foto: Readonly<{ partes: FotoDePrecuenta["partes"]; total: string }>,
+  foto: Readonly<{ partes: FotoDePrecuenta["partes"]; total: string; pagado: string }>,
 ): string {
   return sha([
     foto.partes.flatMap((p) =>
       p.lineas.map((l) => [l.cantidad, l.descripcion, l.detalle, l.importe]),
     ),
     foto.total,
+    foto.pagado,
   ]);
 }
