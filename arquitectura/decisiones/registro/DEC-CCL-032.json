@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-032",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Textos de «Cobrar deuda»: título, buscar, total, falta pagar, qué está pagando, tope, deuda que cambió y los avisos de otra sucursal y de saldo a favor.",
+  "que_cambia": "Si se corrige uno, cambia solo ese texto del catálogo.",
+  "donde": "Mensajes del dueño del 25/12/2026 relevados por el Padre; src/capacidades/vocabulario/textos-de-cobrar-deuda.ts"
+}
