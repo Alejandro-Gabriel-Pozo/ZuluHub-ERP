@@ -10,13 +10,7 @@ import {
   type ConsultasDeIdentidad,
 } from "../../src/modulos/identidad/publico";
 import { personaId, type PersonaId } from "../../src/primitivas/identificadores/marca";
-import {
-  comoEmpresa,
-  crearBaseAparte,
-  crearBarrera,
-  crearEntornoDePrueba,
-  type TxDePrueba,
-} from "./entorno";
+import { comoEmpresa, crearBaseAparte, crearBarrera, crearEntornoDePrueba } from "./entorno";
 import { crearPersonaDeBase, crearMembresiaDeBase } from "./fixtures-identidad";
 import { crearApoyoDeTraspaso, type Escenario } from "./traspaso-apoyo";
 
@@ -52,7 +46,7 @@ describe.skipIf(base === null)(
       dueno = new pg.Client({ connectionString: propia.base.dueno });
       await dueno.connect();
       apoyo = crearApoyoDeTraspaso(entorno, dueno);
-      casos = crearCasosDeUsoDeIdentidad<TxDePrueba>({
+      casos = crearCasosDeUsoDeIdentidad({
         transacciones: entorno,
         tokens: crearTokensHmac(randomBytes(32)),
         reglas: REGLAS_DE_EMPRESA,
@@ -243,7 +237,7 @@ describe.skipIf(base === null)(
       const operador = await apoyo.miembro(e, "OPERADOR");
       const llegar = crearBarrera(2);
       let pendientes = 2;
-      const enCarrera = crearCasosDeUsoDeIdentidad<TxDePrueba>({
+      const enCarrera = crearCasosDeUsoDeIdentidad({
         transacciones: {
           ...entorno,
           ejecutar: (opciones, trabajo) =>
