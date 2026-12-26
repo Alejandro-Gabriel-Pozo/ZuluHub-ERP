@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-016",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Las tablas nuevas del vínculo entre cargos de la estadía y su factura son de Reservas, no de Fiscal, con el criterio de Ventas.",
+  "que_cambia": "No cambia lo que se ve en el sistema. Sin construir.",
+  "donde": "Dueño 26/12/2026 (vía Padre), punto 7 («7. De acuerdo.»); el enunciado de la opción, texto del orquestador. Acta A-76."
+}
