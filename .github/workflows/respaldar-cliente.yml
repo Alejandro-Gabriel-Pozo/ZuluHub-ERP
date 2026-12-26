@@ -162,7 +162,7 @@ jobs:
               echo "conexión o credenciales"
               return
             fi
-            codigos="$(sed -nE 's/^(psql:[^ ]+:[0-9]+: )?(ERROR|FATAL):  ([0-9A-Z]{5})$/\3/p' "$1" | sort -u | head -n 3 | tr '\n' ' ')"
+            codigos="$(sed -nE 's/^(psql:[^ ]+:[0-9]+: |[0-9-]+ [0-9:.]+ [A-Z]+ \[[0-9]+\] )?(ERROR|FATAL):  ([0-9A-Z]{5})(:.*)?$/\3/p' "$1" | sort -u | head -n 3 | tr '\n' ' ')"
             if [ -n "$codigos" ]; then echo "SQL $codigos"; elif grep -qi 'permission denied' "$1"; then echo "permiso"; else echo "desconocido"; fi
           }
           informar_error() {
@@ -175,6 +175,11 @@ jobs:
             PASO="$1"
             exec 2> "$RUNNER_TEMP/errores/$PASO.log"
             trap informar_error EXIT
+          }
+          # Cambia el nombre del paso que se informa si algo falla (y su archivo de detalle), sin tocar el `trap`.
+          sub_paso() {
+            PASO="$1"
+            exec 2> "$RUNNER_TEMP/errores/$PASO.log"
           }
           SIN_DATOS
 
@@ -303,13 +308,13 @@ jobs:
         shell: bash
         run: |
           set -eu
-          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "restauracion de control"
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "restauracion roles"
           cd "$RUNNER_TEMP/respaldo"
           CONTROL_PW="$(openssl rand -hex 16)"
 
           docker run -d --name pedernal_respaldo_control \
             -e POSTGRES_PASSWORD="$CONTROL_PW" -e POSTGRES_DB=hdn_control \
-            "postgres@$POSTGRES_18_DIGEST" >/dev/null
+            "postgres@$POSTGRES_18_DIGEST" -c log_error_verbosity=verbose >/dev/null
 
           limpiar() { docker rm -f pedernal_respaldo_control >/dev/null 2>&1 || true; }
           trap 'informar_error; limpiar' EXIT
@@ -327,21 +332,28 @@ jobs:
             exit 1
           fi
 
-          # El contenedor descartable YA tiene su propio rol «postgres» (lo crea la imagen oficial al
-          # arrancar). Si la base de origen también tiene uno con ese nombre (lo normal: todo clúster
-          # de Postgres trae uno), `roles.sql` lo intentaría crear nuevo y chocaría; se saca SOLO esa
-          # línea (si no está, `grep -v` no cambia nada) y se deja el resto del archivo tal cual vino.
-          grep -v '^CREATE ROLE postgres;$' roles.sql > roles-sin-postgres.sql
+          # `roles.sql` viene de Neon y un Postgres común no lo acepta tal cual: (1) el contenedor YA tiene su rol «postgres», y ninguna
+          # sentencia sobre él se puede repetir; (2) desde Postgres 16 cada GRANT dice quién lo otorgó (`GRANTED BY cloud_admin`), y ese
+          # otorgante no tiene ADMIN acá («permission denied to grant privileges», 26/12/2026). Las membresías quedan iguales; solo cambia
+          # quién figura como otorgante. La copia guardada NO se toca.
+          grep -vE '^(CREATE|ALTER) ROLE postgres( |;)' roles.sql \
+            | sed -E '/^GRANT /s/ GRANTED BY ("[^"]*"|[^ ;]+);$/;/' > roles-sin-postgres.sql
 
           docker run --rm --network container:pedernal_respaldo_control \
             -e PGPASSWORD="$CONTROL_PW" -v "$RUNNER_TEMP/respaldo:/respaldo" \
             "postgres@$POSTGRES_18_DIGEST" \
-            psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -f /respaldo/roles-sin-postgres.sql >/dev/null
+            psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -v VERBOSITY=verbose -f /respaldo/roles-sin-postgres.sql >/dev/null
 
+          sub_paso "restauracion volcado"
+          # `pg_restore` no dice el código del error: se toma del registro del servidor descartable (va al detalle cifrado; al registro
+          # público sale solo el código).
           docker run --rm --network container:pedernal_respaldo_control \
             -e PGPASSWORD="$CONTROL_PW" -v "$RUNNER_TEMP/respaldo:/respaldo" \
             "postgres@$POSTGRES_18_DIGEST" \
-            pg_restore -h 127.0.0.1 -U postgres -d hdn_control --no-owner /respaldo/base.dump
+            pg_restore -h 127.0.0.1 -U postgres -d hdn_control --no-owner /respaldo/base.dump \
+            || { docker logs pedernal_respaldo_control 2>&1 | grep -E '\] (ERROR|FATAL):  ' >&2 || true; exit 1; }
+
+          sub_paso "restauracion manifiesto"
 
           cat > manifiesto-restaurado.sql <<'SQL'
           \set ON_ERROR_STOP on
