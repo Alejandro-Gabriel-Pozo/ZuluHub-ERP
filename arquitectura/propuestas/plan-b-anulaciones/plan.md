@@ -1,6 +1,6 @@
-# Plan B: anular algo que ya se envió (aprobado por el dueño el 25/12/2026)
+# Plan B: anular algo que ya se envió (propuesto, sin aprobación literal del dueño)
 
-Aprobación relevada por la sesión orquestadora el 25/12/2026. Textos aprobados: los 15 de §11, con dos cambios: «Volvió al stock o no se preparó» y «Demasiados intentos. Probá de nuevo en {n} minutos o pedile a otra persona que autorice.»
+Confirmado por el dueño solo lo que figura en DEC-VEN-150, DEC-VEN-151 y DEC-VEN-152. Los textos de §11 son propuestos: ninguno tiene aprobación literal y cada uno se aprueba con la maqueta de su PR.
 
 ## Cambios del dueño sobre el plan de abajo
 
