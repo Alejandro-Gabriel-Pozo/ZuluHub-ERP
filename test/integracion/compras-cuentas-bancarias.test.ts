@@ -99,6 +99,12 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     const bueno = cbu(5);
     const malo = `${bueno.slice(0, -1)}${String((Number(bueno.slice(-1)) + 1) % 10)}`;
     expect(codigoDe(await cargar(m, 5, 0, { cbu: malo }))).toBe("CBU_INVALIDO");
+    // Lo que se puede corregir dice qué es; «no permitida» queda para los permisos.
+    expect(codigoDe(await cargar(m, 5, 0, { cuitDelTitular: "20-11111111-1" }))).toBe(
+      "CUIT_DEL_TITULAR_INVALIDO",
+    );
+    expect(codigoDe(await cargar(m, 5, 0, { alias: "año.pan" }))).toBe("ALIAS_INVALIDO");
+    expect(codigoDe(await cargar(m, 5, 3))).toBe("CUENTA_CAMBIADA");
     expect(codigoDe(await cargar(m, 5, 0, {}, m.e.operador))).toBe("SIN_PERMISO");
     expect(codigoDe(await cargar(m, 5, 0, {}, otra.e.gerente))).toBe("PROVEEDOR_NO_ENCONTRADO");
     expect(await contar(m, "cuenta_bancaria_del_proveedor")).toBe(0);

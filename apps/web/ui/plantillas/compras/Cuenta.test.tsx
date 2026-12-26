@@ -62,6 +62,7 @@ const panel = (
     cajas={CAJAS}
     admiteEfectivo
     facturas={FACTURAS}
+    pedidos={[]}
     sucursales={SUCURSALES}
     textos={textos}
     {...cambios}
@@ -555,6 +556,7 @@ describe("SeccionDeCuenta", () => {
       pagos={pagos}
       anticipos={[]}
       facturas={FACTURAS}
+      pedidos={[]}
       sucursales={SUCURSALES}
       cajas={CAJAS}
       admiteEfectivo

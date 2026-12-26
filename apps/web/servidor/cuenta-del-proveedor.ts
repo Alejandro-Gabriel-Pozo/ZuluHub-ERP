@@ -84,6 +84,7 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
     pagos: cuenta.dato.pagos,
     anticipos: cuenta.dato.anticipos,
     facturas: cuenta.dato.facturas,
+    pedidos: cuenta.dato.pedidos,
     conDiferencias: permisos.pagar
       ? await facturasConDiferenciasSinResolver(
           contexto,

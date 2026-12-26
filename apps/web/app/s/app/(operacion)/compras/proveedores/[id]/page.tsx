@@ -161,6 +161,7 @@ export default async function PaginaDeLaFichaDelProveedor({
                       ...factura,
                       conDiferencias: cuenta.conDiferencias.has(factura.comprobanteId),
                     }))}
+                    pedidos={cuenta.pedidos}
                     sucursales={cuenta.sucursales}
                     cajas={cuenta.cajas}
                     admiteEfectivo={cuenta.admiteEfectivo}

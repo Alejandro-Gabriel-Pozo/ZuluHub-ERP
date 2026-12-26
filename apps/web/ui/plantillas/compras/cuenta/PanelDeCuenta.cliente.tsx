@@ -66,7 +66,7 @@ export type PropsDePanelDeCuenta = Readonly<{
   /** Las facturas abiertas del proveedor, de la más antigua a la más nueva. */
   facturas: readonly FacturaAbiertaParaElegir[];
   /** Los pedidos activos en los que hay facturas abiertas. */
-  pedidos?: readonly PedidoDeLasFacturas[];
+  pedidos: readonly PedidoDeLasFacturas[];
   /** Las sucursales entre las que se reparte un anticipo; sin ninguna, el reparto es «Sin sucursal» al 100. */
   sucursales: readonly Readonly<{ id: string; nombre: string }>[];
   textos: TextosDeCuenta;
@@ -87,7 +87,7 @@ export function PanelDeCuenta({
   cajas,
   admiteEfectivo,
   facturas,
-  pedidos = [],
+  pedidos,
   sucursales,
   textos,
 }: PropsDePanelDeCuenta) {

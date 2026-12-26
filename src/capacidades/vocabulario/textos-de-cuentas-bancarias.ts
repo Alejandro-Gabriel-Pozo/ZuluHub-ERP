@@ -51,6 +51,8 @@ const USO_AL_PAGAR = [
 const DUENO_3 = { decision: "DEC-COM-255" } as const;
 const DUENO_4 = { decision: "DEC-COM-256" } as const;
 const DUENO_5 = { decision: "DEC-COM-257" } as const;
+const CORRECCION = { decision: "DEC-COM-261" } as const;
+const SIN_CONTACTO = { decision: "DEC-COM-262" } as const;
 const DUENO = { decision: "DEC-COM-250" } as const;
 const PADRE = { decision: "DEC-COM-251" } as const;
 
@@ -303,5 +305,31 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     largoMaximo: 109,
     usos: USO_AL_PAGAR,
     fuente: DUENO_5,
+  },
+  "compras.cuentas.cuit_del_titular_invalido": {
+    porDefecto: "El CUIT del titular no es válido. Revisá los números.",
+    largoMaximo: 63,
+    usos: USO,
+    fuente: CORRECCION,
+  },
+  "compras.cuentas.alias_invalido": {
+    porDefecto:
+      "El alias no es válido. Usá de 6 a 20 letras sin acento, números, puntos o guiones.",
+    largoMaximo: 92,
+    usos: USO,
+    fuente: CORRECCION,
+  },
+  "compras.cuentas.cbu_cambiado": {
+    porDefecto: "Otra persona cambió el CBU. Volvé a abrir la ficha y revisalo.",
+    largoMaximo: 72,
+    usos: USO,
+    fuente: CORRECCION,
+  },
+  "compras.cuentas.sin_contacto": {
+    porDefecto:
+      "Este proveedor no tiene teléfono ni email. Cargá al menos uno en sus datos para poder confirmar.",
+    largoMaximo: 106,
+    usos: USO,
+    fuente: SIN_CONTACTO,
   },
 } as const;

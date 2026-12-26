@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-261",
+  "fecha": "2026-12-26",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos para corregir al cargar un CBU: CUIT del titular no válido, alias no válido y CBU que otra persona cambió",
+  "que_cambia": "Ficha del proveedor, hojas de la cuenta bancaria",
+  "donde": "textos-de-cuentas-bancarias.ts"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-262",
+  "fecha": "2026-12-26",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Texto al confirmar un CBU de un proveedor sin teléfono ni email: qué falta y dónde cargarlo",
+  "que_cambia": "Ficha del proveedor, hoja Confirmar CBU",
+  "donde": "textos-de-cuentas-bancarias.ts"
+}

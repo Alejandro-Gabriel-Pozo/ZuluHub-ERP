@@ -32,7 +32,8 @@ export type EntradaDeDatosDeCuenta = Readonly<{
   alias?: string | undefined;
 }>;
 
-export type ErrorDeDatosDeCuenta = "CBU_INVALIDO" | "CUENTA_INVALIDA";
+export type ErrorDeDatosDeCuenta =
+  "CBU_INVALIDO" | "CUIT_DEL_TITULAR_INVALIDO" | "ALIAS_INVALIDO" | "CUENTA_INVALIDA";
 
 export const textoObligatorio = (texto: string, maximo: number): string | null => {
   const leido = textoDeUnaLineaDesdeTexto(texto, { maximo, exigirUnaLetra: false });
@@ -47,11 +48,12 @@ export function leerDatosDeCuenta(
   const titular = textoObligatorio(entrada.titular, LARGO_MAXIMO_DEL_TITULAR);
   const banco = textoObligatorio(entrada.banco, LARGO_MAXIMO_DEL_BANCO);
   const cuit = cuitDesdeTexto(entrada.cuitDelTitular.trim());
-  if (titular === null || banco === null || !cuit.ok) return err("CUENTA_INVALIDA");
+  if (titular === null || banco === null) return err("CUENTA_INVALIDA");
+  if (!cuit.ok) return err("CUIT_DEL_TITULAR_INVALIDO");
   let alias: string | null = null;
   if (entrada.alias !== undefined && entrada.alias.trim() !== "") {
     const leido = aliasDeCuentaDesdeTexto(entrada.alias);
-    if (!leido.ok) return err("CUENTA_INVALIDA");
+    if (!leido.ok) return err("ALIAS_INVALIDO");
     alias = leido.valor;
   }
   return ok({ titular, cuitDelTitular: cuit.valor, banco, cbu: cbu.valor, alias });

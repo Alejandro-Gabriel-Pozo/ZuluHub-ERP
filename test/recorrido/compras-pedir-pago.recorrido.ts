@@ -204,4 +204,32 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("ficha del proveedor → «Pagar a cuenta» una factura pedida: pregunta si es el del pedido, no deja guardar sin contestar y un DOBLE CLIC es UN pago", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Pagar a cuenta", exact: true }).click();
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Medio 1").selectOption({ label: "Transferencia" });
+    await hoja.getByLabel("Importe transferido 1").pressSequentially("1000");
+    const guardar = hoja.getByRole("button", { name: "Guardar", exact: true });
+    expect(await guardar.isDisabled()).toBe(true);
+    await hoja.getByLabel("¿Este pago es el del pedido PP-000001?").selectOption({ label: "No" });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await guardar.dblclick();
+    await expect
+      .poll(() => contar("select count(*) as n from pago_a_proveedor where empresa_id = $1"))
+      .toBe(1);
+    await pagina.waitForLoadState("networkidle");
+    expect(
+      await contar(
+        "select count(*) as n from respuesta_de_pago_a_cuenta_sobre_pedido where empresa_id = $1 and not es_del_pedido",
+      ),
+    ).toBe(1);
+    expect(await contar("select count(*) as n from pago_a_proveedor where empresa_id = $1")).toBe(
+      1,
+    );
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });

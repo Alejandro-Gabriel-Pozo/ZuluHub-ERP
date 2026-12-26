@@ -191,6 +191,7 @@ export function HojaDeConfirmarCbu({
               etiqueta: c.contacto,
             }))}
           />
+          {contactos.length === 0 ? <p role="status">{textos.sinContacto}</p> : null}
           {bloqueo === null ? null : (
             <p role="status">
               {bloqueo === "CON_ANTERIOR"

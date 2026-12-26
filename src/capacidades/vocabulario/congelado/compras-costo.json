@@ -889,6 +889,62 @@
       "decision": "DEC-COM-257"
     }
   },
+  "compras.cuentas.cuit_del_titular_invalido": {
+    "porDefecto": "El CUIT del titular no es válido. Revisá los números.",
+    "largoMaximo": 63,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-261"
+    }
+  },
+  "compras.cuentas.alias_invalido": {
+    "porDefecto": "El alias no es válido. Usá de 6 a 20 letras sin acento, números, puntos o guiones.",
+    "largoMaximo": 92,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-261"
+    }
+  },
+  "compras.cuentas.cbu_cambiado": {
+    "porDefecto": "Otra persona cambió el CBU. Volvé a abrir la ficha y revisalo.",
+    "largoMaximo": 72,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-261"
+    }
+  },
+  "compras.cuentas.sin_contacto": {
+    "porDefecto": "Este proveedor no tiene teléfono ni email. Cargá al menos uno en sus datos para poder confirmar.",
+    "largoMaximo": 106,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
+        "nombre": "textosDeCuentas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-262"
+    }
+  },
   "compras.diferencia.sin_resolver_al_pagar": {
     "porDefecto": "La factura tiene diferencias sin resolver.",
     "usos": [

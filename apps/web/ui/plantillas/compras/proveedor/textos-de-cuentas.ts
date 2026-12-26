@@ -15,6 +15,7 @@ export type TextosDeCuentas = Readonly<{
   confirmadoCon: string;
   contactoBloqueado: string;
   contactoBloqueadoSinAnterior: string;
+  sinContacto: string;
   comoSeHablo: string;
   comos: Readonly<Record<"TELEFONO" | "WHATSAPP" | "EN_PERSONA" | "OTRO", string>>;
   nombreDeQuienAtendio: string;
@@ -53,6 +54,7 @@ export function textosDeCuentas(): TextosDeCuentas {
     confirmadoCon: texto({}, "compras.cuentas.chequeado_con"),
     contactoBloqueado: texto({}, "compras.cuentas.contacto_bloqueado"),
     contactoBloqueadoSinAnterior: texto({}, "compras.cuentas.contacto_bloqueado_sin_anterior"),
+    sinContacto: texto({}, "compras.cuentas.sin_contacto"),
     comoSeHablo: texto({}, "compras.cuentas.como_se_hablo"),
     comos: {
       TELEFONO: texto({}, "compras.cuentas.como_telefono"),
