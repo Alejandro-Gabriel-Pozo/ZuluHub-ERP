@@ -8,7 +8,7 @@ import {
 } from "../../../../../src/capacidades/experiencia/respuesta";
 
 /** El error que se muestra: el de la respuesta o, si el pedido ni llegó a una respuesta, el genérico de «no permitido». */
-const ERROR_SIN_RESPUESTA: ErrorPublico = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
+export const ERROR_SIN_RESPUESTA: ErrorPublico = errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA");
 
 /** Una sola cosa a la vez en la ficha de la mesa: el pedido en vuelo, lo que volvió mal y el `ejecutar` que comparten todas sus acciones. */
 export function useUnaAccionALaVez() {

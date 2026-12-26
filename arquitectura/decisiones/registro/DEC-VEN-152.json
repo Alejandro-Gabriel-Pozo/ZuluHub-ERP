@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-152",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La precuenta dice «Reimpresión» solo si la cuenta es la misma que la anterior; si cambió, dice «Reemplaza a la cuenta de las 21:40.», con la hora de Argentina de la anterior.",
+  "que_cambia": "Los dos papeles no se confunden: el nuevo nombra al que reemplaza. Revertir: que toda impresión después de la primera diga «Reimpresión».",
+  "donde": "Dueño 25/12/2026 (noche), vía el orquestador; src/modulos/comandas/dominio/precuenta.ts"
+}

@@ -10,12 +10,17 @@ import {
   crearRepositorioDeImpresion,
   type RepositorioDeImpresion,
 } from "./repositorio-de-impresion";
+import {
+  crearRepositorioDePrecuentas,
+  type RepositorioDePrecuentas,
+} from "./repositorio-de-precuentas";
 
 /** Los repositorios de comandas, armados sobre la MISMA conexión de la transacción (la composición los suma a la `Tx` compuesta). */
 export type RepositoriosDeComandas = Readonly<{
   envios: RepositorioDeEnvios;
   impresion: RepositorioDeImpresion;
   anulacionesPosteriores: RepositorioDeAnulaciones;
+  precuentas: RepositorioDePrecuentas;
 }>;
 
 export function crearRepositoriosDeComandas(db: {
@@ -26,5 +31,6 @@ export function crearRepositoriosDeComandas(db: {
     envios: crearRepositorioDeEnvios(conexion),
     impresion: crearRepositorioDeImpresion(conexion),
     anulacionesPosteriores: crearRepositorioDeAnulaciones(conexion),
+    precuentas: crearRepositorioDePrecuentas(conexion),
   };
 }

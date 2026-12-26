@@ -75,11 +75,21 @@ describe.skipIf(base === null)("comandas: la persistencia contra el esquema real
     );
     const deAnulaciones = [...sql0260.matchAll(/CONSTRAINT = '(\w+)'/g)].map((m) => m[1] as string);
     expect(deAnulaciones).toEqual(["anulacion_posterior_linea_anulada"]);
+    // 0261 (precuenta): su disparador de alta lanza su propia restricción.
+    const sql0261 = await readFile(
+      join(import.meta.dirname, "../../migraciones/0261_precuenta_y_cuenta_mostrada.sql"),
+      "utf8",
+    );
+    const dePrecuenta = [...sql0261.matchAll(/CONSTRAINT = '(precuenta_\w+)'/g)].map(
+      (m) => m[1] as string,
+    );
+    expect(dePrecuenta).toEqual(["precuenta_de_su_sucursal"]);
     const existentes = new Set([
       ...rows.map((r) => r.nombre),
       ...deDisparadores,
       ...deNota,
       ...deAnulaciones,
+      ...dePrecuenta,
     ]);
     const traducidas = new Set(Object.keys(ERRORES_DE_COMANDAS_POR_RESTRICCION));
     expect(

@@ -257,7 +257,6 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           return ok(filas.filter(pasa));
         },
       ),
-
     /**
      * La ficha de una mesa: su cuenta (o las cuentas hijas de una división) con, por línea vigente, su estado de comanda (para enviar, espera o enviada
      * con su número de envío) y «De la mesa N» si el ítem vino de una unión. Los importes salen de la MISMA función pura que calcula el ticket.
@@ -382,6 +381,7 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           estado,
           unidaAMesa,
           cuentas,
+          cuentaDeLaDivision: cuentas.some((c) => c.parte !== null) ? (abierta?.id ?? null) : null,
           sillas: mesa.sillas,
           ocupacion:
             ocupacion === null
