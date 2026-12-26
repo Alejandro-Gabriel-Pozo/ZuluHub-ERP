@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-061",
+  "fecha": "2026-12-26",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La factura B a un exento o no alcanzado exige nombre, domicilio y CUIT del cliente (RG 1415 Anexo II A.II.c). El consumidor final no cambia.",
+  "que_cambia": "Una B a un exento o no alcanzado con DNI o sin documento hoy sale y pasa a rechazarse con «Revisá los datos del cliente.».",
+  "donde": "Orquestador, 26/12/2026. src/modulos/fiscal/dominio/receptor.ts"
+}
