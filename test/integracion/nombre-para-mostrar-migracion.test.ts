@@ -201,6 +201,26 @@ describe.skipIf(base === null)("migración 0291: nombre para mostrar", () => {
       expect(r).toEqual({ ok: true, valor: 0 });
     });
 
+    it("con la marca del guardado, del gerente sigue sin poder cambiarse otra cosa que el nombre", async () => {
+      const e = await escenario();
+      const contexto = comoEmpresa(e.empresa, e.actor);
+      const conMarca = (cambio: ReturnType<typeof sql>) =>
+        entorno.ejecutar({ contexto }, async (tx) => {
+          await sql`select set_config('app.nombre_del_gerente', 'si', true)`.execute(tx.db);
+          await sql`update membresia set ${cambio}
+                     where empresa_id = ${e.empresa} and persona_id = ${e.actor}`.execute(tx.db);
+          return ok(null);
+        });
+      expect(await conMarca(sql`activo = false`)).toMatchObject({ ok: false });
+      expect(await conMarca(sql`rol = 'ADMINISTRADOR'`)).toMatchObject({ ok: false });
+      expect(await conMarca(sql`rol = 'OPERADOR'`)).toMatchObject({ ok: false });
+      const { rows } = await dueno.query(
+        "select rol, activo from membresia where empresa_id = $1 and persona_id = $2",
+        [e.empresa, e.actor],
+      );
+      expect(rows).toEqual([{ rol: "GERENTE", activo: true }]);
+    });
+
     it("la base rechaza una forma inválida y no deja rastro", async () => {
       const e = await escenario();
       expect(await escribir(e, "  ")).toEqual({
