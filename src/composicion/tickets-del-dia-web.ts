@@ -107,7 +107,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
-  /** La cuenta de este ticket es una parte de una mesa dividida: anularlo pide avisar antes (DEC-VEN-155). */
+  /** La cuenta de este ticket es una parte de una mesa dividida: anularlo pide avisar antes (DEC-VEN-156). */
   deMesaDividida: boolean;
 }>;
 

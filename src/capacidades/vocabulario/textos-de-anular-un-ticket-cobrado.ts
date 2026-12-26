@@ -36,7 +36,7 @@ export const TEXTOS_DE_ANULAR_UN_TICKET_COBRADO = {
       "Es una parte de una mesa dividida. Si la anulás, no vas a poder volver a cobrarla desde la mesa.",
     largoMaximo: 160,
     usos: USO,
-    fuente: { decision: "DEC-VEN-155" },
+    fuente: { decision: "DEC-VEN-156" },
   },
   // Texto literal del dueño (22/12/2026, pregunta 13): aviso al devolver a una tarjeta desde «Anular».
   "ventas.ticket.reverso_en_posnet": {

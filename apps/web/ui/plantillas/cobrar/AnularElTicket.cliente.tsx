@@ -25,7 +25,7 @@ import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
 export type PropsDeAnularElTicket = Readonly<{
   venta: Pick<VentaCobrada, "ticketId" | "ejemplarId" | "numero">;
   textos: TextosDeCobrar;
-  /** El ticket es de una parte de una mesa dividida: se avisa antes de confirmar (DEC-VEN-155). */
+  /** El ticket es de una parte de una mesa dividida: se avisa antes de confirmar (DEC-VEN-156). */
   deMesaDividida?: boolean | undefined;
   /**
    * VFCP-9: el ticket está COBRADO y anular devuelve el dinero en la misma operación. Todo lo que muestra viene del servidor (lo que se devuelve por medio, lo ya devuelto, la única caja abierta);

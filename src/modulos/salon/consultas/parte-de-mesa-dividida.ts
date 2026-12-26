@@ -11,7 +11,7 @@ import type { ErrorDeConsultaDeSalon } from "./previo";
 type R = Resultado<boolean, ErrorDeConsultaDeSalon>;
 
 /**
- * `esParteDeMesaDividida` (dueño, 26/12/2026; DEC-VEN-155): ¿esa cuenta es una de las partes de una mesa dividida? La pregunta quien va a anular su ticket, para avisar antes. Guard `mesas.ver` y sin la
+ * `esParteDeMesaDividida` (dueño, 26/12/2026; DEC-VEN-156): ¿esa cuenta es una de las partes de una mesa dividida? La pregunta quien va a anular su ticket, para avisar antes. Guard `mesas.ver` y sin la
  * perilla `salon`: lo ya dividido se avisa aunque el plan cambie. Una cuenta de una sucursal ajena es «no». Solo lee.
  */
 export function crearConsultaDeParteDeMesaDividida(dependencias: DependenciasDeConsultasDeSalon) {

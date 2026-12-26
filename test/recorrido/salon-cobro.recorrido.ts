@@ -346,7 +346,7 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
       await pagina.getByText("Cobrado", { exact: true }).waitFor();
       expect(await pagina.getByText("Mesa cobrada").count()).toBe(0);
-      // Anular una parte avisa antes de confirmar (DEC-VEN-155); se cancela y no se anula nada.
+      // Anular una parte avisa antes de confirmar (DEC-VEN-156); se cancela y no se anula nada.
       await pagina.getByRole("button", { name: "Anular", exact: true }).click();
       await pagina
         .getByRole("dialog")
