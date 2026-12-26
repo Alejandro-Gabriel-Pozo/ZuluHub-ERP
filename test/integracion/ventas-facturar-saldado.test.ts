@@ -28,6 +28,7 @@ import { imputarEnTx, registrarAsientoEnTx } from "../../src/modulos/saldos_de_p
 import { crearConsultasDeServicio } from "../../src/modulos/ventas/publico";
 import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
+import { empresaId } from "../../src/primitivas/identificadores/marca";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { HUELLA, claveNueva } from "./caja-apoyo";
 import { cuitUnico, sufijoUnico } from "./unicos";
@@ -105,7 +106,7 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       respuesta,
     };
     servicios = crearConsultasDeServicio({
-      transacciones: m.entorno as never,
+      transacciones: m.entorno,
       reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
     });
   });
@@ -337,9 +338,10 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     expect(r).toEqual({ ok: false, error: "TICKET_NO_ENCONTRADO" });
     const leido = await m.entorno.ejecutar({ contexto: otra.gerente }, async (tx) => ({
       ok: true as const,
-      valor: await (tx as unknown as TxDeApp).saldadoDeVentas.deLosTickets(otra.empresa, [
-        ticketId,
-      ]),
+      valor: await (tx as unknown as TxDeApp).saldadoDeVentas.deLosTickets(
+        empresaId(otra.empresa),
+        [ticketId],
+      ),
     }));
     expect(valorDe(leido).size).toBe(0);
     expect(await vigentes(ticketId)).toBe(0);
