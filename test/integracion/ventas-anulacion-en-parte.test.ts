@@ -93,7 +93,7 @@ describe.skipIf(base === null)("cierre: lo anulado en parte", () => {
     valorDe(
       await m.consultas.anulacionesDeLaJornada(e.gerente, {
         sucursalId: e.sucursal,
-        fechaNegocio: "2026-11-09" as FechaCivil,
+        fechaNegocio: "2026-11-09",
       }),
     )
       .map((a) => a.importe)
