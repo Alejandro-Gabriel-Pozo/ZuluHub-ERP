@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-153",
+  "fecha": "2026-12-26",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un pago cambia la precuenta y el papel de una parte la nombra. Al cobrar una parte se avisa solo si cambió esa parte desde su último papel; si es de antes de dividir, se mira la mesa entera.",
+  "que_cambia": "Se corrige a que un pago no cuente como cambio y el papel diga Reimpresión, a que la parte no se nombre o a que el aviso mire la mesa entera.",
+  "donde": "Orquestador 26/12/2026, sobre los dictámenes de Diseño de #1423; src/modulos/salon/casos-de-uso/foto-de-la-cuenta.ts y cambio-desde-la-precuenta.ts"
+}

@@ -171,3 +171,16 @@
 .pregunta label > span {
   flex: 1;
 }
+
+/* «Imprimir cuenta» (DEC-VEN-150). */
+.imprimirCuenta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.imprimirCuenta:has(section) {
+  flex-basis: 100%;
+  width: 100%;
+}

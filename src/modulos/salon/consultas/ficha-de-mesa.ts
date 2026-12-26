@@ -41,6 +41,8 @@ export type FichaDeMesa = Readonly<{
   estado: EstadoDeMesa;
   unidaAMesa: number | null;
   cuentas: readonly CuentaDeLaFicha[];
+  /** La cuenta de la mesa dividida (la de «Toda la mesa»); `null` si no está dividida. */
+  cuentaDeLaDivision: string | null;
   /** Las sillas de la mesa (1 a 40); `null` = sin cargar. */
   sillas: number | null;
   /** Los comensales de la cuenta de la mesa y las sillas con que se abrió; `null` si no hay cuenta o es anterior a la 0128 (se carga al corregir). */

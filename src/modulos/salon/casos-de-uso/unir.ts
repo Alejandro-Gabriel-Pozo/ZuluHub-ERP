@@ -175,6 +175,8 @@ async function unir(
     capacidad: hayQueRegistrar ? capacidad.valor : undefined,
   });
   if (!insertada) return err("CLAVE_REUTILIZADA");
+  // Si alguna de las dos cuentas ya se mostró, la unida queda mostrada.
+  await tx.cuentasMostradas.heredar(empresaId, origen.id, destino.id);
   for (const linea of vigentes) {
     const anulada = await anularLineaEnTx(tx, contexto, persona, {
       cuentaId: origen.id,

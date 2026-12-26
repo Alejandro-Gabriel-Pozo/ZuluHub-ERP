@@ -1,6 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Aviso } from "../../componentes/Aviso";
+import { ImprimirCuenta, type ImpresionDeCuentas } from "./ImprimirCuenta.cliente";
+import { useCuentaMostrada } from "./useCuentaMostrada.cliente";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
 import { FranjaDeCaja } from "../venta/FranjaDeCaja.cliente";
@@ -31,10 +35,19 @@ export type PropsDeCobroDeLaMesa = Readonly<{
     Readonly<{ ultima: boolean; volverALasCuentas: string; mesaCobrada: string }> | undefined;
   /** «Vender a cuenta corriente» (CC-5 B1b): ausente si la persona no puede cargar a cuenta o no hay clientes con cuenta: entonces no se ofrece. */
   aCuenta?: VentaACuentaDelCobro | undefined;
+  /** El texto de «La cuenta cambió desde que se imprimió…». */
+  avisoDeCambio: string;
+  /** «Imprimir cuenta», dentro de ese aviso. */
+  impresion: ImpresionDeCuentas;
+  textoImprimirCuenta: string;
+  /** Sin permiso para imprimir: a quién pedírselo (DEC-PAN-138); `null` si puede o no se sabe. */
+  motivoSinImprimir: string | null;
   acciones: Readonly<{
     cobrar: Accion<VentaCobrada>;
     anular: Accion<TicketAnulado>;
     imprimir: Accion<PapelDeTicket>;
+    /** La pantalla de cobro de esta cuenta se abrió: queda como mostrada. */
+    registrarMostrada: Accion<Readonly<{ cambioDesdeQueSeImprimio: boolean }>>;
   }>;
 }>;
 
@@ -53,9 +66,16 @@ export function CobroDeLaMesa({
   textosDeDividir,
   deLaDivision,
   aCuenta,
+  avisoDeCambio,
+  impresion,
+  textoImprimirCuenta,
+  motivoSinImprimir,
   acciones,
 }: PropsDeCobroDeLaMesa) {
   const router = useRouter();
+  const cambio = useCuentaMostrada(cuentaId, acciones.registrarMostrada);
+  // Impresa de nuevo, el aviso se apaga; el botón y su papel quedan a la vista.
+  const [impresa, setImpresa] = useState(false);
   return (
     <PantallaDeCobro
       cuenta={[]}
@@ -63,7 +83,27 @@ export function CobroDeLaMesa({
       preparado={preparado}
       textos={textos}
       // Sin caja lista, «Cobrar» sale apagado: acá se dice por qué, como en la venta rápida (DEC-PAN-138).
-      aviso={<FranjaDeCaja preparado={preparado} cobro={{ textos, rutaParaAbrirLaCaja }} />}
+      aviso={
+        <>
+          {cambio && !impresa ? (
+            <Aviso tono="aviso">
+              {avisoDeCambio}
+              {motivoSinImprimir === null ? null : ` ${motivoSinImprimir}`}
+            </Aviso>
+          ) : null}
+          {cambio ? (
+            <ImprimirCuenta
+              cuentaId={cuentaId}
+              rotulo={textoImprimirCuenta}
+              impresion={impresion}
+              alImprimir={() => {
+                setImpresa(true);
+              }}
+            />
+          ) : null}
+          <FranjaDeCaja preparado={preparado} cobro={{ textos, rutaParaAbrirLaCaja }} />
+        </>
+      }
       dividirPorPorcentaje={textosDeDividir}
       cobrar={acciones.cobrar}
       anular={acciones.anular}
