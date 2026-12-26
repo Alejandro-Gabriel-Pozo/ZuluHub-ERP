@@ -123,7 +123,7 @@ export type ContextoDeReceptor = Readonly<{
 /**
  * Valida y normaliza el receptor para un comprobante de `contexto.letra`. Devuelve el PRIMER error,
  * en este orden: forma (nombre, documento, domicilio), condición admitida por la letra, la B a un exento o no
- * alcanzado exige nombre y CUIT (DEC-FIS-061), la clase A exige CUIT, receptor distinto del emisor y sujeto no categorizado en B. Normaliza: recorta
+ * alcanzado exige nombre y CUIT (DEC-FIS-066), la clase A exige CUIT, receptor distinto del emisor y sujeto no categorizado en B. Normaliza: recorta
  * blancos, deja el CUIT en su forma canónica y vuelve `null` los textos vacíos.
  */
 export function validarReceptor(
