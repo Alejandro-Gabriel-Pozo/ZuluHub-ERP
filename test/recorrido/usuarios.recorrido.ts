@@ -135,13 +135,13 @@ describe.skipIf(base === null)("recorrido de la lista de usuarios", () => {
     expect(await pagina.getByRole("button", { name: "Desactivar" }).count()).toBe(1);
     await sinViolacionesDeAxe();
 
-    // El administrador y el gerente trabajan en todas las sucursales: su ficha no dice nada de sucursales. Al administrador el gerente sí lo puede desactivar: sus dos botones son «Desactivar» y el «Guardar» del rol (H4b, T6).
+    // El administrador y el gerente trabajan en todas las sucursales: su ficha no dice nada de sucursales. Al administrador el gerente sí lo puede desactivar: sus tres botones son «Desactivar», el «Guardar» del rol (H4b, T6) y el del nombre para mostrar.
     await ir(`/cuenta/usuarios/${diego}`);
     await pagina.getByRole("heading", { name: "diego@lacteos.test" }).waitFor();
     await pagina.getByText("Administrador").first().waitFor();
-    expect(await pagina.getByRole("main").getByRole("button").count()).toBe(2);
+    expect(await pagina.getByRole("main").getByRole("button").count()).toBe(3);
     expect(await pagina.getByRole("button", { name: "Desactivar" }).count()).toBe(1);
-    expect(await pagina.getByRole("button", { name: "Guardar" }).count()).toBe(1);
+    expect(await pagina.getByRole("button", { name: "Guardar" }).count()).toBe(2);
     expect(await pagina.getByText("Sucursales").count()).toBe(0);
 
     await ir(`/cuenta/usuarios/${deOtraEmpresa}`);

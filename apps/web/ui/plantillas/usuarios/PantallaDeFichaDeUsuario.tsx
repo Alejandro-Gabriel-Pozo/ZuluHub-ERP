@@ -63,15 +63,6 @@ export function PantallaDeFichaDeUsuario({
           </div>
         ))}
       </dl>
-      {nombre === null ? null : (
-        <FormularioDeNombreDeUsuario
-          // Al cambiar lo guardado el campo arranca de nuevo con lo que dice el servidor.
-          key={nombre.editor.version}
-          accion={nombre.accion}
-          editor={nombre.editor}
-          variante={rol === null && sucursales === null ? "primaria" : "secundaria"}
-        />
-      )}
       {rol === null ? null : (
         <FormularioDeRolDeUsuario
           // Al cambiar el rol guardado el bloque arranca de nuevo con lo que dice el servidor.
@@ -90,6 +81,15 @@ export function PantallaDeFichaDeUsuario({
           accion={sucursales.accion}
           editor={sucursales.editor}
           variante={rol === null ? "primaria" : "secundaria"}
+        />
+      )}
+      {nombre === null ? null : (
+        <FormularioDeNombreDeUsuario
+          // Al cambiar lo guardado el campo arranca de nuevo con lo que dice el servidor.
+          key={nombre.editor.version}
+          accion={nombre.accion}
+          editor={nombre.editor}
+          variante={rol === null && sucursales === null ? "primaria" : "secundaria"}
         />
       )}
       {ficha.desactivar === null || desactivar === undefined ? null : (
