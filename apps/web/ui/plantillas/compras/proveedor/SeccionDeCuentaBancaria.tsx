@@ -1,3 +1,4 @@
+import { cuitParaMostrar } from "../../../../../../src/primitivas/identificacion-fiscal/cuit";
 import { fechaCivilDesdeTexto } from "../../../../../../src/primitivas/tiempo/fecha-civil";
 import { fechaParaMostrar } from "../../../../../../src/primitivas/tiempo/fecha-para-mostrar";
 import type { AccionDeFormulario } from "../../../patrones/FormularioDeAccion.cliente";
@@ -77,7 +78,12 @@ export function SeccionDeCuentaBancaria({
       {cuenta.tipo === "SOLO_ESTADO" ? null : (
         <>
           {renglon(textos.titular, cuenta.datos.titular)}
-          {renglon(textos.cuitDelTitular, cuenta.datos.cuitDelTitular)}
+          {renglon(
+            textos.cuitDelTitular,
+            cuenta.datos.cuitDelTitular === null
+              ? null
+              : cuitParaMostrar(cuenta.datos.cuitDelTitular),
+          )}
           {renglon(textos.banco, cuenta.datos.banco)}
           {renglon(textos.cbu, cuenta.datos.cbu)}
           {renglon(textos.alias, cuenta.datos.alias)}

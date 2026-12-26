@@ -117,8 +117,10 @@ export function HojaDeCargarCbu({ accion, textos }: Comunes) {
             etiqueta={textos.cbu}
             nombre="cbu"
             valor={cbu}
-            alCambiar={setCbu}
-            largoMaximo={LARGO_DE_CBU}
+            // Pegado desde un correo o un resumen viene con espacios: se sacan antes de aplicar el tope, que si no lo cortaba.
+            alCambiar={(valor) => {
+              setCbu(valor.replace(/\s+/g, "").slice(0, LARGO_DE_CBU));
+            }}
             inputMode="numeric"
             autoComplete="off"
           />

@@ -179,10 +179,16 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await hoja.getByLabel("Titular", { exact: true }).fill("Distribuidora Central SA");
     await hoja.getByLabel("CUIT del titular").fill(cuit);
     await hoja.getByLabel("Banco").fill("Banco de Prueba");
-    await hoja.getByLabel("CBU", { exact: true }).fill(cbu);
+    // Como se copia de un resumen: con espacios.
+    await hoja.getByLabel("CBU", { exact: true }).fill(cbu.replace(/(\d{4})/g, "$1 "));
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await hoja.getByRole("button", { name: "Guardar", exact: true }).dblclick();
     await pagina.getByText("CBU sin confirmar").waitFor();
+    expect(
+      await contar(
+        "select count(*) as n from cuenta_bancaria_del_proveedor where empresa_id = $1 and length(cbu) = 22",
+      ),
+    ).toBe(1);
     expect(
       await contar("select count(*) as n from cuenta_bancaria_del_proveedor where empresa_id = $1"),
     ).toBe(1);
