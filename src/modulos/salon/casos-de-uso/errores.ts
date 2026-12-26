@@ -47,6 +47,8 @@ export type ErrorDeSalon =
   | "HAY_PLATOS_SIN_ENVIAR"
   /** Los platos de la cuenta ya no son los que vio quien la quiere cerrar sin consumo. */
   | "CUENTA_CAMBIO"
+  /** Una cuenta sin ningún plato no se imprime. */
+  | "CUENTA_SIN_PLATOS"
   | "MESA_DIVIDIDA"
   /** Dos administradores guardaron mesas con casillas que se pisan a la vez: la única de la base dejó pasar a uno. */
   | "MESA_SUPERPUESTA_AL_GUARDAR"

@@ -76,6 +76,14 @@ async function cerrar(
     cuentaCorriente: dependencias.cuentaCorriente,
   });
   if (!cerrada.ok) return cerrada;
+  // Cargar a cuenta es cobrar para este hecho (0261).
+  await tx.cuentasMostradas.registrar(empresaId, {
+    cuentaId: cuenta.id,
+    sucursalId: cuenta.sucursalId,
+    origen: "COBRO",
+    por: persona,
+    en: contexto.ahora,
+  });
   const liberada = await liberarLoQueDepende(tx, contexto, persona, cuenta.id);
   if (!liberada.ok) return liberada;
   if (!cerrada.valor.yaEstabaCerrada) {

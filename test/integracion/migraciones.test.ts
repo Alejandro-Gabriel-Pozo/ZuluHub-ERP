@@ -236,6 +236,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0251_no_anular_caja_de_compras_vigente.sql",
         "0252_titular_y_cargo_solo_gerente.sql",
         "0260_anulacion_posterior.sql",
+        "0261_precuenta_y_cuenta_mostrada.sql",
         "0290_motivos_por_empresa.sql",
         "0300_origen_estadia.sql",
       ]);
@@ -455,6 +456,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0251_no_anular_caja_de_compras_vigente.sql",
           "0252_titular_y_cargo_solo_gerente.sql",
           "0260_anulacion_posterior.sql",
+          "0261_precuenta_y_cuenta_mostrada.sql",
           "0290_motivos_por_empresa.sql",
           "0300_origen_estadia.sql",
         ],
@@ -781,6 +783,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0251_no_anular_caja_de_compras_vigente.sql",
         "0252_titular_y_cargo_solo_gerente.sql",
         "0260_anulacion_posterior.sql",
+        "0261_precuenta_y_cuenta_mostrada.sql",
         "0290_motivos_por_empresa.sql",
         "0300_origen_estadia.sql",
       ]);

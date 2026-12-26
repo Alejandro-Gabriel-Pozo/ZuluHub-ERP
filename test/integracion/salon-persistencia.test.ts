@@ -76,7 +76,13 @@ describe.skipIf(base === null)("salón: la persistencia contra el esquema real",
       join(import.meta.dirname, "../../migraciones/0249_cuenta_cerrada_sin_consumo.sql"),
       "utf8",
     );
+    // Y los de la marca «cuenta mostrada» (0261).
+    const mostrada = await readFile(
+      join(import.meta.dirname, "../../migraciones/0261_precuenta_y_cuenta_mostrada.sql"),
+      "utf8",
+    );
     const deDisparadores = [
+      ...mostrada.matchAll(/CONSTRAINT = '(cuenta_mostrada_\w+)'/g),
       ...sinConsumo.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...deSalon.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...capacidad.matchAll(/CONSTRAINT = '(\w+)'/g),
