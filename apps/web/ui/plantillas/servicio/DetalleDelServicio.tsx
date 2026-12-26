@@ -3,7 +3,7 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
 import { rotuloDeCargadoALaHabitacion } from "../tickets-del-dia/modelo-de-tickets-del-dia";
-import { textoDelSaldado } from "../tickets-del-dia/texto-del-saldado";
+import { sinCorte, textoDelSaldado } from "../tickets-del-dia/texto-del-saldado";
 import { rutaDeLaFichaDelTicket } from "../venta/rutas-de-venta";
 import {
   RUTA_DE_SERVICIOS,
@@ -63,7 +63,7 @@ export function DetalleDelServicio({ detalle, textos }: PropsDeDetalleDelServici
           : ` · ${textos.cerro} ${horaParaMostrar(s.cerradoEn)}${s.cerradoPor === null ? "" : ` · ${s.cerradoPor}`}`}
       </p>
       <p className={estilos["total"]}>
-        {textos.totalCobrado} {formatearImporte(detalle.totalCobrado.monto)}
+        {textos.totalCobrado} {sinCorte(formatearImporte(detalle.totalCobrado.monto))}
       </p>
       {detalle.tickets.length === 0 ? (
         <p className={estilos["vacio"]}>{textos.vacioDeTickets}</p>
@@ -74,9 +74,9 @@ export function DetalleDelServicio({ detalle, textos }: PropsDeDetalleDelServici
               <a className={estilos["fila"]} href={rutaDeLaFichaDelTicket(t.ticketId)}>
                 <span className={estilos["titulo"]}>{rotuloDelTicket(t.numero)}</span>
                 <span className={estilos["importe"]}>
-                  {t.estado === "ANULADO" ? "" : formatearImporte(t.totalVigente.monto)}
+                  {t.estado === "ANULADO" ? "" : sinCorte(formatearImporte(t.totalVigente.monto))}
                 </span>
-                <span className={estilos["suave"]}>
+                <span className={`${estilos["suave"] ?? ""} ${estilos["estadoDelTicket"] ?? ""}`}>
                   {t.saldado === undefined
                     ? estadoDelTicket(t, textos.ticket)
                     : textoDelSaldado(t.saldado)}{" "}

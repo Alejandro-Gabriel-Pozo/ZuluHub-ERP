@@ -5,6 +5,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
+import "../../tokens.css";
 import { restaurarConexion, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
@@ -196,32 +197,58 @@ describe("venta a cuenta saldada desde la cuenta (dueño, 26/12/2026)", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("en un celular de 360 y con letra de 24 el rótulo largo no corre la página ni parte el importe", async () => {
-    await page.viewport(360, 800);
-    const letra = document.documentElement.style.fontSize;
-    document.documentElement.style.fontSize = "24px";
-    try {
-      await render(
-        <ListaDeTickets
-          lista={{
-            fechaNegocio: "2026-11-17",
-            tickets: [
-              emitido(2, { saldado: saldado("500.00", "0.00", "20000.00") }),
-              emitido(1, { saldado: saldado("0.00", "0.00", "20500.00") }),
-              emitido(3, { cargadoAHabitacion: { habitacion: "102" } }),
-            ],
-          }}
-          textos={textosDeTicketsDelDia()}
-        />,
-      );
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
-      expect(document.body.textContent).toContain("$\u00a0500,00");
-      expect(document.body.textContent).toContain("$\u00a020.000,00");
-    } finally {
-      document.documentElement.style.fontSize = letra;
-      await page.viewport(390, 844);
-    }
+  it("con letra normal una fila común ocupa dos renglones, no tres", async () => {
+    await render(
+      <ListaDeTickets
+        lista={{ fechaNegocio: "2026-11-17", tickets: [fila(2, { facturado: true }), fila(1)] }}
+        textos={textosDeTicketsDelDia()}
+      />,
+    );
+    for (const enlace of page.getByRole("link").elements())
+      expect(enlace.getBoundingClientRect().height).toBeLessThan(90);
   });
+
+  it.each(["24px", "28px"])(
+    "en un celular de 360 y con letra de %s ninguna fila corre la página ni separa «$» de la cifra",
+    async (grande) => {
+      await page.viewport(360, 800);
+      const letra = document.documentElement.style.fontSize;
+      document.documentElement.style.fontSize = grande;
+      try {
+        await render(
+          <ListaDeTickets
+            lista={{
+              fechaNegocio: "2026-11-17",
+              cargadoAHabitaciones: monto("1234567.89"),
+              tickets: [
+                fila(1008, { facturado: true }),
+                fila(7, {}),
+                fila(6, { estado: "ANULADO", totalVigente: monto("0.00") }),
+                emitido(5, {}),
+                emitido(4, { cargadoAHabitacion: { habitacion: "102" } }),
+                emitido(3, { saldado: saldado("500.00", "0.00", "20000.00") }),
+                emitido(2, { saldado: saldado("0.00", "0.00", "20500.00") }),
+              ],
+            }}
+            textos={textosDeTicketsDelDia()}
+          />,
+        );
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+        // Nada se sale de su recuadro y todos los «$» van pegados a su cifra.
+        for (const enlace of page.getByRole("link").elements()) {
+          const borde = enlace.getBoundingClientRect().right;
+          for (const parte of enlace.querySelectorAll("span"))
+            expect(parte.getBoundingClientRect().right).toBeLessThanOrEqual(borde);
+          expect(enlace.scrollWidth).toBeLessThanOrEqual(enlace.clientWidth);
+        }
+        expect(document.body.textContent).not.toContain("$ ");
+        expect(document.body.textContent).toContain("$\u00a01.234.567,89");
+      } finally {
+        document.documentElement.style.fontSize = letra;
+        await page.viewport(390, 844);
+      }
+    },
+  );
 });
 
 const renglon = {
