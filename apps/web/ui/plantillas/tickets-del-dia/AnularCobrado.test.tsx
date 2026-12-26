@@ -269,6 +269,33 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
     expect(Object.keys(anular.mock.calls[0]?.[0] as object)).not.toContain("cajaId");
   });
 
+  it("venta a cuenta con pagos: avisa cuánto queda a favor antes de anular y no ofrece devolver plata por la caja", async () => {
+    for (const estado of ["EMITIDO", "COBRADO"]) {
+      const { anular, elemento } = armar(HOJA, {
+        ...FICHA,
+        estado,
+        quedaAFavorAlAnular: { moneda: "ARS", monto: "1234.50" },
+      });
+      const { unmount } = await render(elemento);
+      await userEvent.click(boton("Anular"));
+      await expect
+        .element(
+          hoja().getByText(
+            /El cliente ya pagó \$\s1\.234,50 de esta venta\. Al anularla, ese importe queda a su favor en la cuenta\./,
+          ),
+        )
+        .toBeVisible();
+      await expect.element(hoja().getByRole("heading", { name: "Anular" })).toBeVisible();
+      await userEvent.fill(hoja().getByRole("textbox"), "Se cargó mal");
+      await userEvent.click(delCuadro("Anular"));
+      await vi.waitFor(() => {
+        expect(anular).toHaveBeenCalledTimes(1);
+      });
+      expect(Object.keys(anular.mock.calls[0]?.[0] as object)).not.toContain("cajaId");
+      await unmount();
+    }
+  });
+
   it("un ticket sin cobrar, o con la hoja sin poder leerse, se anula con la hoja de siempre", async () => {
     const sinCobrar = armar(HOJA, { ...FICHA, estado: "EMITIDO", cobranzaId: null });
     const { unmount } = await render(sinCobrar.elemento);

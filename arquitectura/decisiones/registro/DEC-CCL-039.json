@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-039",
+  "fecha": "2026-12-26",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si las notas de crédito aplicadas cubren solo una parte de la venta, no se anula; una venta compensada tampoco, hasta anular la compensación.",
+  "que_cambia": "Qué anulaciones de ventas a cuenta se rechazan. Hoy el rechazo sale con el mensaje genérico, hasta que se aprueben textos propios.",
+  "donde": "src/modulos/ventas/casos-de-uso/anulacion-con-notas.ts y anular-ticket.ts"
+}

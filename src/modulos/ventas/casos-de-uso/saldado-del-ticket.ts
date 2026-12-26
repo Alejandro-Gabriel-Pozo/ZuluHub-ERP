@@ -15,6 +15,8 @@ export type SaldadoDelTicket = Readonly<{
 }>;
 
 export type SaldadoDeVentas = Readonly<{
+  /** Lo que las notas de crédito aplicadas a la cuenta ya cancelaron de ese ticket. */
+  asignadoPorNotas(empresa: EmpresaId, ticketId: string): Promise<Importe>;
   /** Por id de ticket; un ticket sin cargo vigente en la cuenta no figura. Con `"bloquear"` el cargo queda tomado hasta el fin de la transacción. */
   deLosTickets(
     empresa: EmpresaId,

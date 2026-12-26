@@ -1,6 +1,7 @@
 import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { ImporteJson } from "../../../primitivas/dinero/importe";
+import { importeCero, importesIguales, type ImporteJson } from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { cajaParaVentas } from "../../caja/publico";
 import { decidirAnularTicket } from "../dominio/decisiones";
@@ -9,6 +10,7 @@ import { ejemplarId, ticketId, type EjemplarId, type TicketId } from "../dominio
 import { motivoDeAnulacion } from "../dominio/motivo";
 import { numeroDeCorreccion } from "../dominio/rotulo";
 import { detalleDeLaDevolucionDeStock } from "../dominio/stock-de-la-venta";
+import { anulacionSegunNotas, type AnulacionSegunNotas } from "./anulacion-con-notas";
 import { consultarComprobanteDelTicket } from "./comprobante-vigente-del-ticket";
 import {
   exigirAlcance,
@@ -82,6 +84,40 @@ function devolucionGuardada(
     total,
     lineas: lineas as DevolucionDeLaAnulacion["lineas"],
   };
+}
+
+/**
+ * Qué deja hacer lo que las notas de crédito ya cancelaron en la cuenta del cliente. También corta la venta compensada: deshacer su cargo soltaría la compensación, que se anula entera o nada.
+ */
+async function segunLasNotas(
+  tx: TxDeVentas,
+  dependencias: DependenciasDeVentas,
+  contexto: ContextoOperativo,
+  ticket: Readonly<{ id: TicketId; estado: string; cargadoAParteId: string | null }>,
+): Promise<R<AnulacionSegunNotas>> {
+  if (ticket.cargadoAParteId === null) return ok("SIN_NOTAS");
+  if (dependencias.cuentaCorriente === undefined) return err("CUENTA_CORRIENTE_NO_DISPONIBLE");
+  const { asignadoPorNotas, cargo } = await dependencias.cuentaCorriente.notasDelTicketEnTx(
+    tx,
+    contexto,
+    { ticketId: ticket.id },
+  );
+  let porCancelar = cargo;
+  if (ticket.estado === "COBRADO") {
+    const cobranza = await tx.tickets.cobranzaDeTicket(contexto.empresaId, ticket.id);
+    if (cobranza === null) throw new Error("el ticket está cobrado pero no tiene su cobranza");
+    porCancelar = await cajaParaVentas.restoPorDevolverEnTx(tx, contexto.empresaId, cobranza.id);
+  }
+  const segun = anulacionSegunNotas(asignadoPorNotas, porCancelar);
+  if (segun === "PARCIAL") return err("ANULACION_CON_NOTA_PARCIAL");
+  if (segun === "SIN_NOTAS") {
+    const saldados = await tx.saldadoDeVentas.deLosTickets(contexto.empresaId, [ticket.id]);
+    const saldado = saldados.get(ticket.id);
+    if (saldado !== undefined && !importesIguales(saldado.compensado, importeCero(ARS))) {
+      return err("ANULACION_DE_VENTA_COMPENSADA");
+    }
+  }
+  return ok(segun);
 }
 
 /**
@@ -193,10 +229,15 @@ async function anular(
     });
   }
 
+  // Venta a cuenta: lo que las notas de crédito ya cancelaron en la cuenta no se revierte ni se devuelve otra vez.
+  const segunNotas = await segunLasNotas(tx, dependencias, contexto, ticket);
+  if (!segunNotas.ok) return segunNotas;
+  const yaCancelada = segunNotas.valor === "YA_CANCELADA";
+
   // Anular un ticket COBRADO devuelve el dinero en esta misma operación (VFCP-9): el servidor calcula el resto por medio contra la base (del pedido solo la caja y los cambios de medio) y, si algo
   // falla, el error devuelto revierte todo. La caja solo se pide, y solo se acepta, con un ticket cobrado.
   let devolucion: DevolucionDeLaAnulacion | null = null;
-  if (ticket.estado === "COBRADO") {
+  if (ticket.estado === "COBRADO" && !yaCancelada) {
     if (!puedeDevolver) {
       const permisoDeDevolver = await exigirDevolver();
       if (!permisoDeDevolver.ok) return permisoDeDevolver;
@@ -213,7 +254,10 @@ async function anular(
     });
     if (!devuelta.ok) return devuelta;
     devolucion = devuelta.valor;
-  } else if (entrada.cajaId !== undefined || (entrada.cambiosDeMedio?.length ?? 0) > 0) {
+  } else if (
+    ticket.estado !== "COBRADO" &&
+    (entrada.cajaId !== undefined || (entrada.cambiosDeMedio?.length ?? 0) > 0)
+  ) {
     return err("DEVOLUCION_NO_CORRESPONDE");
   }
 
@@ -255,7 +299,7 @@ async function anular(
     hechaEn: contexto.ahora,
   });
   // El espejo del cargo a cuenta corriente (CC-2), en la misma transacción: si no, el cliente quedaría debiendo una venta anulada. Sin puerto no se anula (nace cerrado).
-  if (ticket.cargadoAParteId !== null) {
+  if (ticket.cargadoAParteId !== null && !yaCancelada) {
     if (dependencias.cuentaCorriente === undefined) return err("CUENTA_CORRIENTE_NO_DISPONIBLE");
     // Cobrado a cuenta (CC-3): primero la cobranza y después el cargo (el orden de bloqueo está escrito en el puerto). El dinero de caja no se toca: el gerente registra la salida aparte.
     if (ticket.estado === "COBRADO") {

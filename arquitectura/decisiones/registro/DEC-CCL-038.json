@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-038",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Al anular una venta a cuenta pagada se avisa que ese importe queda a favor del cliente; si está facturada, primero la nota de crédito, y el mismo importe no queda a favor dos veces.",
+  "que_cambia": "Cambia el aviso de la hoja «Anular» y lo que la anulación deja en la cuenta del cliente.",
+  "donde": "Dueño 26/12/2026 (vía Padre), punto 5a: «CAMBIAR: “El cliente ya pagó {importe} de esta venta. Al anularla, ese importe queda a su favor en la cuenta.” Si la venta está facturada, primero va la nota de crédito: que el mismo importe no quede a favor dos veces.»"
+}

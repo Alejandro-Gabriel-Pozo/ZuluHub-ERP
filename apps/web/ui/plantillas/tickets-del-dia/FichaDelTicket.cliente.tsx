@@ -314,8 +314,12 @@ export function FichaDelTicket({
             numero: ficha.numero,
           }}
           textos={textosDeCobrar}
+          quedaAFavor={ficha.quedaAFavorAlAnular}
           devolucion={
-            ficha.estado === "COBRADO" && hojaDeDevolver !== null
+            // Lo que ya quedó a favor por una nota de crédito no se devuelve otra vez por la caja.
+            ficha.estado === "COBRADO" &&
+            ficha.quedaAFavorAlAnular === undefined &&
+            hojaDeDevolver !== null
               ? devolucionAlAnularDeLaHoja(hojaDeDevolver)
               : null
           }

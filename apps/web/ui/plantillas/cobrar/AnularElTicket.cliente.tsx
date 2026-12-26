@@ -30,6 +30,8 @@ export type PropsDeAnularElTicket = Readonly<{
    * del pedido solo viaja la caja. Ausente o `null`: se anula como siempre (ticket sin cobrar, o sin nada por devolver).
    */
   devolucion?: DevolucionAlAnular | null | undefined;
+  /** Venta a cuenta con pagos: lo que el cliente ya pagó y le queda a favor al anularla (lo calcula el servidor). Se avisa antes de anular (dueño, 26/12/2026). */
+  quedaAFavor?: Readonly<{ monto: string }> | undefined;
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
   alCancelar: () => void;
   /** El ticket quedó anulado: la vista «Resultado» muestra «Anulado», el número, el motivo y «Nueva venta». */
@@ -50,6 +52,7 @@ export function AnularElTicket({
   venta,
   textos,
   devolucion,
+  quedaAFavor,
   anular,
   alCancelar,
   alAnulado,
@@ -177,6 +180,14 @@ export function AnularElTicket({
             </div>
           )
         ) : null}
+        {quedaAFavor === undefined ? null : (
+          <Aviso tono="aviso">
+            {textos.quedaAFavor.replace(
+              "{importe}",
+              formatearImporte(quedaAFavor.monto).replaceAll(" ", "\u00a0"),
+            )}
+          </Aviso>
+        )}
         <Campo
           dato="motivo-de-anulacion"
           etiqueta={textos.motivo}

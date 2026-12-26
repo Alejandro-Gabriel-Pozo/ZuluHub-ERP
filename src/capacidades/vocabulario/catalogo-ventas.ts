@@ -185,6 +185,12 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.estado.cortesia": { porDefecto: "Cortesía" },
   "ventas.ticket.estado.por_cobrar": { porDefecto: "Por cobrar" },
   "ventas.ticket.estado.cobrado_y_facturado": { porDefecto: "Cobrado y facturado" },
+  "ventas.ticket.anular_queda_a_favor": {
+    porDefecto:
+      "El cliente ya pagó {importe} de esta venta. Al anularla, ese importe queda a su favor en la cuenta.",
+    marcadores: ["importe"],
+    largoMaximo: 120,
+  },
   "ventas.ticket.estado.saldado_con_nota_de_credito": {
     porDefecto: "Saldado con nota de crédito",
   },
