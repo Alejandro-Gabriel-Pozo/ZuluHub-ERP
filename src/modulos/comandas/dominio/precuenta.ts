@@ -27,7 +27,7 @@ export const TEXTOS_DE_LA_PRECUENTA = {
   total: "Total",
   pagado: "Pagado",
   faltaPagar: "Falta pagar",
-  /** Dueño, 26/12/2026: la parte cargada a la cuenta de un cliente no está pagada ni falta pagarla en la mesa (DEC-VEN-156). */
+  /** Dueño, 26/12/2026: la parte cargada a la cuenta de un cliente no está pagada ni falta pagarla en la mesa (DEC-VEN-157). */
   cuentaCorriente: "Cuenta corriente",
   cadaUno: "c/u",
 } as const;

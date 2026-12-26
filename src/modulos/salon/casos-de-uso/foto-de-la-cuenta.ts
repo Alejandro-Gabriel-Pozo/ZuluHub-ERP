@@ -42,7 +42,7 @@ export async function cuentasDelPapel(
 
 /**
  * Lo que dice la precuenta de una cuenta HOY. El total de cada cuenta sale de `calcularLasLineas`, la MISMA cuenta que usa el cierre del ticket: la
- * precuenta y el ticket no pueden dar distinto. «Pagado» son las partes ya cobradas de una mesa dividida; las cargadas a la cuenta de un cliente y no cobradas van aparte (DEC-VEN-156).
+ * precuenta y el ticket no pueden dar distinto. «Pagado» son las partes ya cobradas de una mesa dividida; las cargadas a la cuenta de un cliente y no cobradas van aparte (DEC-VEN-157).
  */
 export async function fotoDeLaCuenta(
   tx: TxDeSalon,

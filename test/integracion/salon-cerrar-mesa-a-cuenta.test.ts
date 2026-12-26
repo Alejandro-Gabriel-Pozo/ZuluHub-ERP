@@ -1,3 +1,7 @@
+import { crearCompensacion } from "../../src/composicion/compensacion";
+import { registrarAsientoEnTx } from "../../src/modulos/saldos_de_partes/publico";
+import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { ARS } from "../../src/primitivas/dinero/moneda";
 import {
   cobrarAlClienteEnTx,
   type TxDeCobranzaACuenta,
@@ -445,7 +449,7 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
     expect((await asientos(c)).map((a) => a.importe)).toEqual(["500.00", "500.00"]);
   });
 
-  it("PRECUENTA de «Toda la mesa» (DEC-VEN-156): la parte a cuenta corriente va aparte, ni pagada ni faltante; el papel reemplaza y a la otra parte no se le avisa", async () => {
+  it("PRECUENTA de «Toda la mesa» (DEC-VEN-157): la parte a cuenta corriente va aparte, ni pagada ni faltante; el papel reemplaza y a la otra parte no se le avisa", async () => {
     const p = await mesaConPlato();
     const dividida = valorDe(
       await m.salon.dividirCuenta(e.gerente, {
@@ -559,6 +563,48 @@ describe.skipIf(base === null)("salón: cerrar la mesa a cuenta", () => {
       ),
     );
     expect(cobrado.ok, JSON.stringify(cobrado)).toBe(true);
+    expect(await tickets(f.h1)).toMatchObject([{ estado: "EMITIDO" }]);
+    expect(await f.foto()).toMatchObject({ pagado: "0.00", aCuenta: "500.00", falta: "500.00" });
+  });
+
+  it("PRECUENTA: si la deuda del ticket se salda por COMPENSACIÓN, no es un cobro: sigue «Cuenta corriente» y no «Pagado»", async () => {
+    const f = await conUnaParteFiada();
+    await m.dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'PROVEEDOR', true)",
+      [e.empresa, f.clienteId],
+    );
+    const [cargoDelTicket] = await m.filas<{ id: string }>(
+      "select id from asiento_de_saldo where empresa_id = $1 and parte_id = $2 and sentido = 'A_COBRAR'",
+      [e.empresa, f.clienteId],
+    );
+    const importe = importeDesdeTexto(ARS, "500.00");
+    const aPagar = await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) =>
+      registrarAsientoEnTx(tx as unknown as TxDeApp, e.gerente, {
+        parteId: f.clienteId,
+        sentido: "A_PAGAR",
+        clase: "CARGO_DE_FACTURA_DE_COMPRA",
+        importe,
+        origen: { tipo: "pruebas.cargo", id: randomUUID(), orden: 1 },
+        venceEl: null,
+        clave: randomUUID(),
+        hechoEn: e.gerente.ahora,
+        distribucion: [{ centroDeCosto: e.sucursal, importe }],
+      }),
+    );
+    if (!aPagar.ok) throw new Error(JSON.stringify(aPagar.error));
+    const pesos = { moneda: "ARS", monto: "500.00" };
+    const compensada = await crearCompensacion({
+      transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+      reglas: REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
+    }).compensarCuentas(e.gerente, {
+      claveDeIdempotencia: randomUUID(),
+      parteId: f.clienteId,
+      importe: pesos,
+      referencia: null,
+      aCobrar: [{ cargoId: cargoDelTicket?.id as string, importe: pesos }],
+      aPagar: [{ cargoId: aPagar.valor.asientoId, importe: pesos }],
+    });
+    expect(compensada.ok, JSON.stringify(compensada)).toBe(true);
     expect(await tickets(f.h1)).toMatchObject([{ estado: "EMITIDO" }]);
     expect(await f.foto()).toMatchObject({ pagado: "0.00", aCuenta: "500.00", falta: "500.00" });
   });
