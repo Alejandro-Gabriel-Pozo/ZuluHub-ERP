@@ -725,6 +725,7 @@ describe("cargarEntorno: el chequeo de lo que no debe existir y las de mano", ()
       { nombre: "PEDERNAL_RESEND_WEBHOOK_SECRET", cargada: false },
       { nombre: "PEDERNAL_DOMINIO_DE_RESPUESTAS", cargada: false },
       { nombre: "PEDERNAL_SERVIDOR_DE_AUTENTICACION", cargada: false },
+      { nombre: "PEDERNAL_EMPRESA_DE_RECEPCION", cargada: false },
       { nombre: "PEDERNAL_R2_CUENTA_ID", cargada: false },
       { nombre: "PEDERNAL_R2_BUCKET", cargada: false },
       { nombre: "PEDERNAL_R2_ACCESS_KEY_ID", cargada: false },

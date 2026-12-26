@@ -1,4 +1,5 @@
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import { descargarAdjuntoRecibidoAccion } from "../../../../acciones-de-respuestas-de-pedidos";
 import { cargarLasRespuestasDePedidos } from "../../../../../../../servidor/respuestas-de-pedidos";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeRespuestas } from "../../../../../../../ui/plantillas/compras/pedidos-de-pago/PantallaDeRespuestas";
@@ -11,7 +12,13 @@ export default async function PaginaDeLasRespuestasDePedidos() {
     async ({ contexto }) => {
       const respuestas = await cargarLasRespuestasDePedidos(contexto);
       if (!respuestas.ok) return <ErrorDelDetalle error={respuestas.error} />;
-      return <PantallaDeRespuestas respuestas={respuestas.dato} textos={textosDeRespuestas()} />;
+      return (
+        <PantallaDeRespuestas
+          respuestas={respuestas.dato}
+          textos={textosDeRespuestas()}
+          descargar={descargarAdjuntoRecibidoAccion}
+        />
+      );
     },
   );
 }

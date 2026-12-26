@@ -43,7 +43,7 @@ export type ResultadoDeGuardado =
 export interface AlmacenDeArchivos {
   /**
    * Guarda bytes que arma el SERVIDOR (un PDF emitido). Solo escribe si la clave no existe: nunca pisa. Repetirlo con los mismos bytes no
-   * cambia nada. Solo tipos de `TIPOS_DE_CONTENIDO_PERMITIDOS` y hasta `TAMANO_MAXIMO_DE_ARCHIVO_EN_BYTES`.
+   * cambia nada. Solo tipos de `TIPOS_DE_CONTENIDO_GUARDABLES` y hasta `TAMANO_MAXIMO_DE_ARCHIVO_EN_BYTES`.
    */
   guardar(
     pedido: Readonly<{ clave: string; bytes: Uint8Array; tipoDeContenido: string }>,
@@ -79,6 +79,15 @@ export const TIPOS_DE_CONTENIDO_PERMITIDOS = [
   "image/jpeg",
   "image/png",
 ] as const;
+/** Word sin macros: el dueño lo admite SOLO en lo que llega por correo (25/12/2026); subir a mano sigue con la lista de arriba. */
+export const TIPO_DE_CONTENIDO_DOCX =
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+/** Lo que el SERVIDOR puede guardar: lo que se sube a mano más lo que llega por correo ya revisado. */
+export const TIPOS_DE_CONTENIDO_GUARDABLES = [
+  ...TIPOS_DE_CONTENIDO_PERMITIDOS,
+  TIPO_DE_CONTENIDO_DOCX,
+] as const;
+
 /** Largo máximo del nombre original de un archivo adjunto (y de su copia en la base). Una sola fuente. */
 export const LARGO_MAXIMO_DEL_NOMBRE_DE_ARCHIVO = 140;
 
@@ -87,7 +96,7 @@ export function rechazoDeGuardado(
   pedido: Readonly<{ bytes: Uint8Array; tipoDeContenido: string }>,
 ): Extract<ResultadoDeGuardado, { tipo: "FALLO" }> | null {
   const { bytes, tipoDeContenido } = pedido;
-  if (!TIPOS_DE_CONTENIDO_PERMITIDOS.some((t) => t === tipoDeContenido)) {
+  if (!TIPOS_DE_CONTENIDO_GUARDABLES.some((t) => t === tipoDeContenido)) {
     return { tipo: "FALLO", definitivo: true, motivo: "tipo de contenido no admitido" };
   }
   if (bytes.length === 0 || bytes.length > TAMANO_MAXIMO_DE_ARCHIVO_EN_BYTES) {

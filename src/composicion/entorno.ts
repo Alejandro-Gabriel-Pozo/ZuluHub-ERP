@@ -14,6 +14,7 @@ import {
 } from "../adaptadores/autenticacion/configuracion";
 import {
   PEDERNAL_DOMINIO_DE_RESPUESTAS,
+  PEDERNAL_EMPRESA_DE_RECEPCION,
   PEDERNAL_RESEND_WEBHOOK_SECRET,
   PEDERNAL_SERVIDOR_DE_AUTENTICACION,
 } from "./configuracion-de-recepcion";
@@ -122,6 +123,8 @@ export const NOMBRES_DE_ENTORNO = [
   { nombre: PEDERNAL_DOMINIO_DE_RESPUESTAS, forma: texto, piezas: ["correo-recibido"] },
   // El identificador del servidor receptor para la autenticidad (DMARC): pieza propia a propósito, porque es OPCIONAL (sin ella ninguna respuesta se marca confiable, pero se reciben igual).
   { nombre: PEDERNAL_SERVIDOR_DE_AUTENTICACION, forma: texto, piezas: ["autenticidad-del-correo"] },
+  // Pieza propia a propósito: OPCIONAL, solo en un despliegue de una empresa (ver `configuracion-de-recepcion.ts`).
+  { nombre: PEDERNAL_EMPRESA_DE_RECEPCION, forma: texto, piezas: ["empresa-de-recepcion"] },
   // El almacén de archivos (R2) de los adjuntos de Compras: solo lo pide quien sube o baja un archivo; sin estas cuatro la web arranca y el
   // resto funciona. El formato fino lo valida `leerConfiguracionDeAlmacen`.
   { nombre: PEDERNAL_R2_CUENTA_ID, forma: texto, piezas: ["almacen-de-archivos"] },

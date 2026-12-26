@@ -51,7 +51,6 @@ export default async function PaginaDelPedidoDePago({
                     accion={cerrarPedidoAccion.bind(null, id)}
                     textos={{
                       cerrarPedido: textos.cerrarPedido,
-                      aviso: textos.avisoDeCerrar,
                       cancelar: textos.cancelar,
                       cerrarHoja: textos.cerrarHoja,
                     }}

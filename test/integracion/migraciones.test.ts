@@ -239,6 +239,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0255_responsable_con_documento.sql",
         "0260_anulacion_posterior.sql",
         "0261_precuenta_y_cuenta_mostrada.sql",
+        "0280_adjuntos_de_respuestas.sql",
         "0290_motivos_por_empresa.sql",
         "0300_origen_estadia.sql",
       ]);
@@ -461,6 +462,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0255_responsable_con_documento.sql",
           "0260_anulacion_posterior.sql",
           "0261_precuenta_y_cuenta_mostrada.sql",
+          "0280_adjuntos_de_respuestas.sql",
           "0290_motivos_por_empresa.sql",
           "0300_origen_estadia.sql",
         ],
@@ -790,6 +792,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0255_responsable_con_documento.sql",
         "0260_anulacion_posterior.sql",
         "0261_precuenta_y_cuenta_mostrada.sql",
+        "0280_adjuntos_de_respuestas.sql",
         "0290_motivos_por_empresa.sql",
         "0300_origen_estadia.sql",
       ]);
