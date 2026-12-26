@@ -38,6 +38,7 @@ export type TextosDeCobrar = Readonly<{
   anular: string;
   /** VFCP-9: la hoja de anular un ticket COBRADO (anula y devuelve el dinero en la misma operación). */
   anularYDevolver: string;
+  anularParteDividida: string;
   reversoEnPosnet: string;
   devueltoEnParteAntes: string;
   seDevuelveEnCaja: string;
@@ -94,6 +95,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     opcional: texto({}, "ventas.cobro.dato.opcional"),
     anular: texto({}, "ventas.ticket.anular"),
     anularYDevolver: texto({}, "ventas.ticket.anular_y_devolver"),
+    anularParteDividida: texto({}, "ventas.ticket.anular_parte_dividida"),
     devueltoEnParteAntes: texto({}, "ventas.ticket.devuelto_en_parte_antes"),
     seDevuelveEnCaja: texto({}, "ventas.ticket.se_devuelve_en_caja"),
     abrirLaCajaParaDevolver: texto({}, "ventas.ticket.abrir_la_caja_para_devolver"),

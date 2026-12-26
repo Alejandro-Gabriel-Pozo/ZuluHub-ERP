@@ -61,6 +61,7 @@ const FICHA: FichaDelTicketParaLaPantalla = {
   ],
   anulacion: null,
   imprimible: true,
+  deMesaDividida: false,
 };
 
 const HOJA: HojaDeDevolver = {

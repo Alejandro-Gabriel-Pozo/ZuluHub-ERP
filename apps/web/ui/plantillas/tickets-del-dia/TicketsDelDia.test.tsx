@@ -126,6 +126,7 @@ const FICHA: FichaDelTicketParaLaPantalla = {
   ],
   anulacion: null,
   imprimible: true,
+  deMesaDividida: false,
 };
 const PAPEL: PapelDeTicket = {
   ancho: 80,
