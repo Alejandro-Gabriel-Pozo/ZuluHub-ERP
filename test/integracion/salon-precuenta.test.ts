@@ -400,6 +400,20 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     ).toEqual([{ cuenta: "CERRADA", ticket: "ANULADO" }]);
   });
 
+  it("«esParteDeMesaDividida»: sí para una parte; no para la mesa ni para una cuenta de otra empresa", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 2);
+    const es = async (cuentaId: string, contexto = w.e.gerente) =>
+      valorDe(await m.consultasDeSalon.esParteDeMesaDividida(contexto, { cuentaId }));
+    expect(await es(a.cuenta)).toBe(false);
+    const [una] = await dividir(w, a.cuenta, a.lineas);
+    expect(await es(una)).toBe(true);
+    expect(await es(a.cuenta)).toBe(false);
+    expect(await es(una, w.e.operador)).toBe(true);
+    const otra = await mundo();
+    expect(await es(una, otra.e.gerente)).toBe(false);
+  });
+
   const avisa = async (w: Mundo, cuentaId: string) =>
     valorDe(await mostrar(w, cuentaId)).cambioDesdeQueSeImprimio;
 
