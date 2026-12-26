@@ -14,9 +14,7 @@ import { estadoDeMesa, type EstadoDeMesa } from "../dominio/estado-de-mesa";
 import type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
 import type { FiguraDeSalon } from "../persistencia/repositorio-de-figuras";
 import type { Mesa } from "../persistencia/repositorio-de-mesas";
-import { crearConsultaDeCapacidad } from "./capacidad";
-import { crearConsultaDeParteDeMesaDividida } from "./parte-de-mesa-dividida";
-import { crearConsultaDeCerradasSinConsumo } from "./sin-consumo";
+import { crearConsultasSueltas } from "./consultas-sueltas";
 import { previo, type ErrorDeConsultaDeSalon } from "./previo";
 import type { DependenciasDeConsultasDeSalon } from "./contrato";
 import {
@@ -69,9 +67,7 @@ export type EntradaDeListarMesas = Readonly<{
 
 export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSalon) {
   return {
-    ...crearConsultaDeCapacidad(dependencias),
-    ...crearConsultaDeCerradasSinConsumo(dependencias),
-    ...crearConsultaDeParteDeMesaDividida(dependencias),
+    ...crearConsultasSueltas(dependencias),
     /** La lista de administración de las mesas de la sucursal, por número (sin las desactivadas salvo que se pidan). */
     listarMesas: (contexto: ContextoOperativo, entrada: EntradaDeListarMesas): Promise<R<Mesa[]>> =>
       dependencias.transacciones.ejecutar<Mesa[], ErrorDeConsultaDeSalon>(
