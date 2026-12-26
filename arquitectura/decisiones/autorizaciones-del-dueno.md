@@ -1127,6 +1127,24 @@ Esto NO es ningún «mergeá» ni autoriza migrar.
 Si: Decidir: que el aviso de la T diga «con desayuno» solo cuando la tarifa incluya desayuno. Recomiendo sí
 ```
 
+- Cita 7 (26/12, 09:01; copiada entera):
+
+```text
+RESPUESTAS (26/12, tanda de las 09:01)
+
+1. Sí, las noches se pasan aunque falte el documento, con ese aviso. Condiciones:
+- la migración va en la rama de integración y no entra a main hasta migrar el hotel;
+- antes, listame qué más depende hoy de esa regla. Consumos a la habitación y cuenta corriente siguen pidiendo lo mismo que ahora, controlado por el servidor y con prueba;
+- se afloja solo para la cuenta de una estadía, no para cualquier cuenta;
+- sigue haciendo falta un cliente vinculado;
+- decime cómo se vuelve atrás si ya hay cuentas sin documento;
+- si al salir queda saldo y falta el documento, que lo avise, sin trabar la salida: después es más difícil cobrar.
+
+2. Tipo de habitación: sí, avisa y emite sin el tipo. El aviso deja elegirlo ahí mismo de la lista, como ya habíamos definido. Si siguen sin elegirlo, el renglón dice «Noche de alojamiento», con fechas y «con desayuno» si corresponde.
+
+3. Nota de crédito T parcial: de acuerdo en dejarla afuera por ahora. La total a mano, sí. Si alguien tiene una parcial, el sistema dice que todavía no se puede cargar y a quién avisar. Anotalo como pendiente.
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - El mensaje contesta una hoja de preguntas del orquestador con la misma numeración: 1, textos de Fiscal (pendiente de la estadía, 1a, 1b y 1c, y lista «Pendientes de facturar»); 2, aviso de qué falta para facturar (sumar «el nombre» y «el CUIT»); 3, posible factura T (la propuesta de Fiscal cambió); 4, permiso de «Emitir B» (gerente y administrador); 5, consumidor final y exento; 6, aviso de #1439 visible para todo el que puede anular; 7, plato compartido y stock; 8, el administrador puede editar el nombre para mostrar del gerente (DEC-IDE-017); 9, 10 y 11, supuestos del orquestador (la vía nueva de facturar, solo gerente y administrador; los dos avisos; rótulo «Saldado con saldo a favor» y seña).
   - La cita 2 completa los puntos 1c y 3. El plan para separar la noche por alícuota y el ejemplo con la factura T están pedidos a Fiscal; la verificación de anular y volver a cargar un cargo, a Reservas. El listado de casos del punto 7 está pedido a Caja.
@@ -1134,6 +1152,8 @@ Si: Decidir: que el aviso de la T diga «con desayuno» solo cuando la tarifa in
   - La cita 4 reemplaza de la cita 3 la pregunta sobre cómo se pagó y los motivos de pago, y deja firme «Quitar la T vinculada».
   - La cita 5 contesta la hoja del orquestador sobre el orden de cobro con reintegro (1), los cinco textos de «Cuenta de la estadía» (2) y copiar los incluidos al precio a mano (3).
   - En la cita 6, el texto para cuando la tarifa no incluye desayuno («por el alojamiento») es SUPUESTO del orquestador, no cita del dueño.
+  - La cita 7 contesta la hoja del orquestador sobre pasar las noches sin documento (cita 5, punto 2), el tipo de habitación y la nota de crédito T parcial.
+  - Pendiente anotado por pedido del dueño: cargar una nota de crédito T parcial queda afuera por ahora.
   - Los dos textos que A-78 marca como SUPUESTO del orquestador quedan resueltos acá: «Tiene ventas sin facturar. Facturalas primero.» aprobado, y «Pedile a un gerente o administrador que la facture.» cambiado por el de la respuesta 10.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
