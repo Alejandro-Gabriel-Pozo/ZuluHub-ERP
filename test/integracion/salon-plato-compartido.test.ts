@@ -297,34 +297,84 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
     expect(await existencia(w)).toBe("8.0000");
   });
 
-  it("LÍMITE CONOCIDO: si se anula el ticket que descontó después de que la otra cuenta ya cobró sin descontar, el plato vuelve al stock y no se descuenta de nuevo", async () => {
+  const anularElTicket = async (w: Mundo, cuentaId: string, pedido?: Record<string, string>) => {
+    const [t] = await m.filas<{ id: string; ejemplar: string }>(
+      "select t.id, e.id as ejemplar from ticket t join ticket_ejemplar e on e.ticket_id = t.id and e.numero_de_ejemplar = t.ejemplar_vigente where t.cuenta_id = $1",
+      [cuentaId],
+    );
+    const datos = pedido ?? {
+      claveIdempotencia: nuevaClave(),
+      ticketId: t?.id as string,
+      ejemplarBaseId: t?.ejemplar as string,
+      ejemplarNuevoId: nuevoId(),
+      motivo: "se cargó mal",
+      sucursalDeTrabajo: w.e.sucursal,
+      cajaId: w.caja.cajaId,
+    };
+    return { datos, hecho: await m.casos.anularTicket(w.e.gerente, datos as never) };
+  };
+  /** Las dos cuentas cobradas: 3 gaseosas descontadas (dos propias y una compartida). */
+  const cobradas = async (primera: "uno" | "dos") => {
+    const w = await dividida();
+    const orden = primera === "uno" ? [w.uno, w.dos] : [w.dos, w.uno];
+    for (const c of orden) valorDe(await cobrar(w, c, "150.00"));
+    expect(await existencia(w)).toBe("7.0000");
+    return w;
+  };
+
+  it.each([
+    ["la que descontó el plato", "uno", "uno"],
+    ["la que no lo descontó", "uno", "dos"],
+    ["la que descontó, cobrando primero la 2", "dos", "dos"],
+    ["la que no lo descontó, cobrando primero la 2", "dos", "uno"],
+  ] as const)(
+    "anular una mitad con la otra cobrada (%s): vuelve solo lo propio; anular después la otra devuelve el resto",
+    async (_, primera, anulada) => {
+      const w = await cobradas(primera);
+      const [a, b] = anulada === "uno" ? [w.uno, w.dos] : [w.dos, w.uno];
+      const primeraAnulacion = await anularElTicket(w, a);
+      valorDe(primeraAnulacion.hecho);
+      // El compartido sigue vendido en la otra cuenta: queda descontado, una sola vez.
+      expect(await existencia(w)).toBe("8.0000");
+      // Repetir (doble clic o reintento) no devuelve dos veces.
+      expect(valorDe((await anularElTicket(w, a, primeraAnulacion.datos)).hecho)).toMatchObject({
+        yaExistia: true,
+      });
+      expect(await existencia(w)).toBe("8.0000");
+      valorDe((await anularElTicket(w, b)).hecho);
+      expect(await existencia(w)).toBe("10.0000");
+    },
+  );
+
+  it("dos personas anulan las dos mitades a la vez: el plato vuelve una sola vez", async () => {
+    const w = await cobradas("uno");
+    const juntas = await Promise.all([anularElTicket(w, w.uno), anularElTicket(w, w.dos)]);
+    for (const r of juntas) valorDe(r.hecho);
+    expect(await existencia(w)).toBe("10.0000");
+  });
+
+  it("anular la mitad cobrada que descontó mientras otra persona cobra la otra: queda descontado el plato una sola vez", async () => {
     const w = await dividida();
     valorDe(await cobrar(w, w.uno, "150.00"));
-    valorDe(await cobrar(w, w.dos, "150.00"));
+    const [anulada, cobrada] = await Promise.all([
+      anularElTicket(w, w.uno),
+      cobrar(w, w.dos, "150.00"),
+    ]);
+    valorDe(anulada.hecho);
+    valorDe(cobrada);
+    // La entera de la cuenta 2 y el compartido.
+    expect(await existencia(w)).toBe("8.0000");
+  });
+
+  it("una mitad cobrada y la otra anulada antes de cobrarse: ni vuelve el plato entero ni se descuenta dos veces", async () => {
+    const w = await dividida();
+    valorDe(await cobrar(w, w.uno, "150.00"));
+    valorDe(await anular(w, w.dos, w.parteDos));
+    expect(await existencia(w)).toBe("8.0000");
+    valorDe(await cobrar(w, w.dos, "100.00"));
     expect(await existencia(w)).toBe("7.0000");
-    const t = (
-      await m.filas<{ id: string; ejemplar: string }>(
-        "select t.id, e.id as ejemplar from ticket t join ticket_ejemplar e on e.ticket_id = t.id and e.numero_de_ejemplar = t.ejemplar_vigente where t.cuenta_id = $1",
-        [w.uno],
-      )
-    )[0];
-    valorDe(
-      await m.casos.anularTicket(w.e.gerente, {
-        claveIdempotencia: nuevaClave(),
-        ticketId: t?.id as string,
-        ejemplarBaseId: t?.ejemplar as string,
-        ejemplarNuevoId: nuevoId(),
-        motivo: "se cargó mal",
-        sucursalDeTrabajo: w.e.sucursal,
-        cajaId: w.caja.cajaId,
-      }),
-    );
-    // Vuelven las dos de la cuenta anulada; la cuenta 2 cobró su mitad del compartido y ese plato quedó sin descontar (con el plato descontado sería 8).
+    // Y anular después el ticket que sí tenía su mitad devuelve el plato con lo propio.
+    valorDe((await anularElTicket(w, w.uno)).hecho);
     expect(await existencia(w)).toBe("9.0000");
-    const cuenta = await m.filas<{ estado: string }>(
-      "select estado from cuenta_consumo where id = $1",
-      [w.uno],
-    );
-    expect(cuenta[0]?.estado).toBe("CERRADA");
   });
 });

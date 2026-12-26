@@ -11,8 +11,8 @@ export const ENTIDAD_DEL_EJEMPLAR = "ejemplar_de_ticket";
 
 /**
  * Deja constancia, en la MISMA transacción del cierre, de cada insumo de una opción que se vendió sin artículo activo ni receta (`INSUMO_SIN_ARTICULO`, DEC-STK-026): la venta pasa y no descuenta, y
- * el aviso al cobrar sale de acá. Una auditoría por insumo (aunque la venta lo lleve en varias líneas), con la sucursal para el alcance. Repetir no duplica: si el ejemplar ya tiene constancia no se
- * escribe otra (la repetición normal ya sale antes por «yaExistia»; esto cubre la salida que no escribió ningún movimiento). Sin persona (el sistema) la constancia queda sin actor.
+ * el aviso al cobrar sale de acá. Una auditoría por insumo (aunque la venta lo lleve en varias líneas), con la sucursal para el alcance. Repetir no duplica: un insumo que ese ejemplar ya tiene anotado no se
+ * escribe otra vez (la repetición normal ya sale antes por «yaExistia»; esto cubre la salida que no escribió ningún movimiento). Sin persona (el sistema) la constancia queda sin actor.
  */
 export async function registrarConsumoSinCobertura(
   tx: Pick<TxDeStock, "auditoria" | "coberturaDeConsumoDeStock">,
@@ -27,8 +27,8 @@ export async function registrarConsumoSinCobertura(
     alcance: "TODAS",
     ejemplarId: datos.ejemplarId,
   });
-  if (previas.length > 0) return;
-  for (const insumoId of insumos) {
+  const anotados = new Set(previas.map((p) => p.insumoId));
+  for (const insumoId of insumos.filter((i) => !anotados.has(i))) {
     await tx.auditoria.registrar({
       empresaId: contexto.empresaId,
       actorPersonaId: contexto.personaId,
