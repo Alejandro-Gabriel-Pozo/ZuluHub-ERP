@@ -720,6 +720,10 @@ describe("PantallaDeCobro: el resultado y anular", () => {
     await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect.element(page.getByText("Anulado", { exact: true }).first()).toBeVisible();
     await expect.element(page.getByText("Se cobró de más")).toBeVisible();
+    // El motivo va en su renglón, debajo del número: nunca «Ticket N.º 12Se cobró de más».
+    const numero = page.getByText("Ticket N.º 12").element().getBoundingClientRect();
+    const motivo = page.getByText("Se cobró de más").element().getBoundingClientRect();
+    expect(motivo.top).toBeGreaterThanOrEqual(numero.bottom);
     expect(anular).toHaveBeenCalledTimes(1);
     const pedido = pedidoDe(anular, 0);
     expect(pedido).toMatchObject({

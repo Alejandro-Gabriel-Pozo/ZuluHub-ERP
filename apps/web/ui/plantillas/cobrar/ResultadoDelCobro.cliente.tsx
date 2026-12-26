@@ -117,8 +117,9 @@ export function ResultadoDelCobro({
     return (
       <div className={estilos["cuerpo"]}>
         <Aviso tono="info" titulo={textos.anulado}>
-          <span data-ticket>{rotuloDelTicket(anulado.ticket.numero)}</span>
-          <span data-motivo-anulado>{anulado.motivo}</span>
+          {/* Cada dato en su renglón: seguidos se leían pegados («Ticket N.º 1Se cobró mal»). */}
+          <div data-ticket>{rotuloDelTicket(anulado.ticket.numero)}</div>
+          <div data-motivo-anulado>{anulado.motivo}</div>
         </Aviso>
         <Boton ancho="completo" alTocar={alNuevaVenta}>
           {rotuloFinal}
