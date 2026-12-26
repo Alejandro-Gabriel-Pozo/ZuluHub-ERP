@@ -2113,6 +2113,12 @@
       "tramo": "PR-2 de capacidad del salón: capacidad y ocupación en la lista de mesas.",
       "vence": "2027-01-29"
     },
+    "salon.cerrarMesaALaHabitacion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-101): el servidor va primero; la pantalla espera los textos aprobados.",
+      "tramo": "Consumos a la habitación, pantalla: botón «a la habitación» en la mesa.",
+      "vence": "2027-03-10"
+    },
     "salon.cerrarMesaACuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
@@ -2716,6 +2722,12 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.venderALaHabitacion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-101): el servidor va primero; la pantalla espera los textos aprobados.",
+      "tramo": "Consumos a la habitación, pantalla: botón «a la habitación» en venta rápida.",
+      "vence": "2027-03-10"
+    },
     "ventas.venderACuenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
@@ -2888,6 +2900,12 @@
       "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
       "vence": "2027-03-10"
     },
+    "reservas.habitacionesParaCargar": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-101): el servidor va primero; la pantalla es un PR aparte.",
+      "tramo": "Consumos a la habitación, pantalla: «Elegí la habitación».",
+      "vence": "2027-03-10"
+    },
     "reservas.cuentaDeLaEstadia": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
@@ -2898,6 +2916,18 @@
       "estado": "SOLO_SERVIDOR",
       "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
       "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
+      "vence": "2027-03-10"
+    },
+    "reservas.noPermitirConsumos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-110): el servidor va primero; la pantalla es un PR aparte.",
+      "tramo": "Consumos a la habitación, pantalla: «Permite cargar consumos a la habitación» en la ficha de la estadía.",
+      "vence": "2027-03-10"
+    },
+    "reservas.volverAPermitirConsumos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Consumos a la habitación (25/12/2026, DEC-RES-110): el servidor va primero; la pantalla es un PR aparte.",
+      "tramo": "Consumos a la habitación, pantalla: «Permite cargar consumos a la habitación» en la ficha de la estadía.",
       "vence": "2027-03-10"
     },
     "reservas.ajustarPrecio": {

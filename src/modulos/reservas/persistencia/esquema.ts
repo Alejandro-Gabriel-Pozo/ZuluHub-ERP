@@ -109,6 +109,8 @@ export type ReservasDb = {
   estadia: {
     id: string;
     empresa_id: string;
+    /** 0254: se puede cargar consumos del bar a la habitación (viene en sí). */
+    permite_consumos: Generated<boolean>;
     sucursal_id: string;
     recurso_id: string;
     entrada: string;
@@ -292,8 +294,11 @@ export type ReservasDb = {
     folio_id: string;
     origen: string;
     estadia_id: string;
-    renglon_id: string;
-    producto_id: string;
+    /** Los dos van en las noches y son nulos en un consumo (`cargo_forma_ck`). */
+    renglon_id: string | null;
+    producto_id: string | null;
+    /** Solo en un consumo: el ticket del bar (0254). */
+    ticket_id: string | null;
     /** `numeric(18,2)`: se lee como texto (`::text`). */
     importe: string;
     moneda: Generated<string>;

@@ -318,6 +318,13 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   cargo_persona_del_contexto: "NO_TRADUCIDA",
   cargo_nace_vivo: "NO_TRADUCIDA",
   cargo_cuenta_cerrada: "CUENTA_CERRADA",
+  // 0254: los consumos a la habitación (quien carga es ventas; su mapa traduce los suyos).
+  cargo_ticket_fkey: "NO_TRADUCIDA",
+  cargo_forma_ck: "NO_TRADUCIDA",
+  cargo_por_ticket_uk: "NO_TRADUCIDA",
+  cargo_estadia_no_en_casa: "NO_TRADUCIDA",
+  cargo_de_su_ticket: "NO_TRADUCIDA",
+  consumo_cargo_coherente: "NO_TRADUCIDA",
   cargo_de_su_renglon: "NO_TRADUCIDA",
   cargo_inverso_exacto: "NO_TRADUCIDA",
   cargo_inmutable: "NO_TRADUCIDA",

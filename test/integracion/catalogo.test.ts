@@ -1102,6 +1102,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
+          // 0254: recepción apaga y quien tiene el permiso vuelve a prender los consumos a la habitación
+          "pedernal_app:estadia.permite_consumos",
           // Renglones pactados: lo único que cambia es que se anulan o se marcan como no dormidos
           ...[
             "estado",
@@ -2839,6 +2841,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cargado_en",
             "anula_cargo_id",
           ].map((c) => `cargo_de_folio.${c}`),
+          "cargo_de_folio.ticket_id", // 0254
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",
@@ -3483,6 +3486,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "emitido_por",
             "emitido_en",
             "cargado_a_parte_id", // 0107
+            "cargado_a_estadia_id", // 0254
             "servicio_id", // 0119
           ].map((c) => `ticket.${c}`),
           ...[

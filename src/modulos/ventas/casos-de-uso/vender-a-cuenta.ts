@@ -50,6 +50,30 @@ export type EntradaDeVenderACuenta = Readonly<{
   aprobacionDelExceso?: Readonly<{ motivo: string }> | undefined;
 }>;
 
+/** La venta rápida cargada a la habitación de un huésped en la casa: la misma venta, sin cobro; en vez del cliente, la estadía. */
+export type EntradaDeVenderALaHabitacion = Omit<
+  EntradaDeVenderACuenta,
+  "clienteId" | "aprobacionDelExceso"
+> &
+  Readonly<{ estadiaId: string }>;
+
+type Venta = Omit<EntradaDeVenderACuenta, "clienteId" | "aprobacionDelExceso">;
+
+/** A quién se le carga: lo arma cada caso de uso con SU campo, nunca se toma del pedido entero. */
+type Destino =
+  | Readonly<{
+      a: "CLIENTE";
+      clienteId: string;
+      aprobacionDelExceso?: EntradaDeVenderACuenta["aprobacionDelExceso"];
+      estadiaId?: undefined;
+    }>
+  | Readonly<{
+      a: "HABITACION";
+      estadiaId: string;
+      clienteId?: undefined;
+      aprobacionDelExceso?: undefined;
+    }>;
+
 /** El mismo tope de líneas que `venderYCobrar`: una venta a cuenta es la misma venta de mostrador, sin cobro. */
 const MAXIMO_DE_LINEAS = 200;
 
@@ -102,14 +126,20 @@ async function lasLineasSonLasDelPedido(
 async function ventaYaHecha(
   tx: TxDeVentas,
   contexto: ContextoOperativo,
-  entrada: EntradaDeVenderACuenta,
+  entrada: Venta,
+  destino: Destino,
   ticket: Ticket,
 ): Promise<R<SalidaDeCerrarCuenta>> {
   const { empresaId } = contexto;
   const original = await tx.tickets.ejemplarDeNumero(empresaId, ticket.id, 1);
   if (original === null) throw new Error("el ticket cerrado no tiene su ejemplar original");
   if (original.id !== entrada.ejemplarId) return err("CLAVE_REUTILIZADA");
-  if (ticket.cargadoAParteId !== entrada.clienteId) return err("CLAVE_REUTILIZADA");
+  if (
+    ticket.cargadoAParteId !== (destino.clienteId ?? null) ||
+    ticket.cargadoAEstadiaId !== (destino.estadiaId ?? null)
+  ) {
+    return err("CLAVE_REUTILIZADA");
+  }
   const esperado = importeDesdeTexto(ARS, entrada.totalEsperado.monto);
   if (esperado.unidades !== importeDesdeTexto(ARS, ticket.total).unidades) {
     return err("CLAVE_REUTILIZADA");
@@ -140,14 +170,15 @@ async function vender(
   tx: TxDeVentas,
   dependencias: DependenciasDeVentas,
   contexto: ContextoOperativo,
-  entrada: EntradaDeVenderACuenta,
+  entrada: Venta,
+  destino: Destino,
 ): Promise<R<SalidaDeCerrarCuenta>> {
   const { empresaId } = contexto;
   const persona = await prepararComando(tx, contexto, dependencias.reglas, [
     "cuentas.abrir",
     "cuentas.agregar_linea",
     "cuentas.cerrar",
-    "cuenta_corriente.cargar_a_cuenta",
+    destino.a === "HABITACION" ? "estadias.cargar_consumo" : "cuenta_corriente.cargar_a_cuenta",
   ]);
   if (!persona.ok) return persona;
 
@@ -155,7 +186,7 @@ async function vender(
     entrada.cuentaId,
     entrada.ejemplarId,
     entrada.sucursalId,
-    entrada.clienteId,
+    destino.clienteId ?? destino.estadiaId,
     ...entrada.lineas.map((l) => l.lineaId),
   );
   if (!ids.ok) return ids;
@@ -178,7 +209,7 @@ async function vender(
   // Idempotencia: la venta de esta cuenta, si ya existe, se devuelve (o se dice por qué no) SIN mirar la jornada.
   const id = cuentaId(entrada.cuentaId);
   const existente = await tx.tickets.obtenerPorCuenta(empresaId, id);
-  if (existente !== null) return ventaYaHecha(tx, contexto, entrada, existente);
+  if (existente !== null) return ventaYaHecha(tx, contexto, entrada, destino, existente);
   // Una cuenta con este id y sin ticket (abierta o anulada por otro camino) no es esta venta: no se la adopta ni se le agregan líneas.
   if ((await tx.cuentas.obtener(empresaId, id)) !== null) return err("CUENTA_ID_EN_USO");
 
@@ -207,6 +238,7 @@ async function vender(
   const opciones: OpcionesDeLaVenta = {
     stock: dependencias.stock,
     cuentaCorriente: dependencias.cuentaCorriente,
+    cuentaDeEstadia: dependencias.cuentaDeEstadia,
   };
   const abierta = await abrirCuentaEnTx(
     tx,
@@ -261,9 +293,10 @@ async function vender(
       cuentaId: entrada.cuentaId,
       ejemplarId: entrada.ejemplarId,
       confirmaciones: entrada.confirmaciones,
-      clienteId: entrada.clienteId,
+      clienteId: destino.clienteId,
+      estadiaId: destino.estadiaId,
       totalEsperado: entrada.totalEsperado,
-      aprobacionDelExceso: entrada.aprobacionDelExceso,
+      aprobacionDelExceso: destino.aprobacionDelExceso,
     },
     opciones,
   );
@@ -276,7 +309,33 @@ export function armarVenderACuenta(dependencias: DependenciasDeVentas) {
   ): Promise<R<SalidaDeCerrarCuenta>> {
     const resultado = await dependencias.transacciones.ejecutar(
       { contexto, reintentos: REINTENTOS_AL_COBRAR },
-      (tx) => vender(tx, dependencias, contexto, entrada),
+      (tx) =>
+        vender(tx, dependencias, contexto, entrada, {
+          a: "CLIENTE",
+          clienteId: entrada.clienteId,
+          aprobacionDelExceso: entrada.aprobacionDelExceso,
+        }),
+    );
+    return traducir(resultado, dependencias.stock);
+  };
+}
+
+/**
+ * `venderALaHabitacion` (DEC-RES-101): la venta rápida cargada a la cuenta de una estadía, en UN acto atómico y sin caja: las mismas reglas que `venderACuenta` (idempotencia por `cuentaId`,
+ * precio confirmado, jornada abierta), con el permiso `estadias.cargar_consumo` en lugar del de la cuenta corriente.
+ */
+export function armarVenderALaHabitacion(dependencias: DependenciasDeVentas) {
+  return async function venderALaHabitacion(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeVenderALaHabitacion,
+  ): Promise<R<SalidaDeCerrarCuenta>> {
+    const resultado = await dependencias.transacciones.ejecutar(
+      { contexto, reintentos: REINTENTOS_AL_COBRAR },
+      (tx) =>
+        vender(tx, dependencias, contexto, entrada, {
+          a: "HABITACION",
+          estadiaId: entrada.estadiaId,
+        }),
     );
     return traducir(resultado, dependencias.stock);
   };

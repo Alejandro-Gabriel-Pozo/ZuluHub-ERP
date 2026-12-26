@@ -177,6 +177,14 @@
     "estadias.liquidar": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
+    },
+    "estadias.cargar_consumo": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
+    "estadias.habilitar_consumos": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

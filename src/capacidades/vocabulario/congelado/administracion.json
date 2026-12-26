@@ -181,6 +181,32 @@
       "decision": "DEC-RES-063"
     }
   },
+  "roles.accion.estadias.cargar_consumo": {
+    "porDefecto": "Cargar consumos a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-104"
+    }
+  },
+  "roles.accion.estadias.habilitar_consumos": {
+    "porDefecto": "Volver a permitir consumos a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-110"
+    }
+  },
   "roles.accion.tipos_de_empresa.editar": {
     "porDefecto": "Editar los tipos de la empresa",
     "usos": [

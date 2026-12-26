@@ -254,6 +254,15 @@ async function anular(
     hechaPor: persona.valor,
     hechaEn: contexto.ahora,
   });
+  // El inverso del cargo en la cuenta de la estadía (DEC-RES-101), en la misma transacción y solo con el huésped en la casa. Sin puerto no se anula (nace cerrado).
+  if (ticket.cargadoAEstadiaId !== null) {
+    if (dependencias.cuentaDeEstadia === undefined) return err("CARGO_A_HABITACION_NO_DISPONIBLE");
+    const inverso = await dependencias.cuentaDeEstadia.anularEnTx(tx, contexto, persona.valor, {
+      estadiaId: ticket.cargadoAEstadiaId,
+      ticketId: ticket.id,
+    });
+    if (!inverso.ok) return inverso;
+  }
   // El espejo del cargo a cuenta corriente (CC-2), en la misma transacción: si no, el cliente quedaría debiendo una venta anulada. Sin puerto no se anula (nace cerrado).
   if (ticket.cargadoAParteId !== null) {
     if (dependencias.cuentaCorriente === undefined) return err("CUENTA_CORRIENTE_NO_DISPONIBLE");
