@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-033",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "En «Cobrar deuda», un intento no cobra dos veces aunque cambie lo marcado; si no se sabe si entró, se averigua antes de reintentar. Antes de confirmar se ve cuánto va a cada deuda.",
+  "que_cambia": "Si se corrige, tras un corte de red se podría cobrar dos veces o saldar una deuda distinta de la que se mostró.",
+  "donde": "Mensaje del dueño del 25/12 15:57, relevado por el Padre; useCobroDeDeuda.cliente.ts y reparto-de-la-deuda.ts"
+}

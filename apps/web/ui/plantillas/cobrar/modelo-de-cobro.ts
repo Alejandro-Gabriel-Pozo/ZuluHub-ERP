@@ -1,12 +1,13 @@
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { MAXIMO_DE_CUOTAS, cuotasDesdeTexto } from "../../../../../src/primitivas/cantidad/cuotas";
-import { FORMA_DEL_IMPORTE } from "../../../../../src/primitivas/dinero/forma-del-importe";
 import {
   TIPO_DE_MEDIO_CON_VUELTO,
   calcularVuelto,
   type Vuelto,
 } from "../../../../../src/primitivas/dinero/vuelto";
+import { esImporteValido, filasQueEntranEnCaja } from "./filas-en-caja";
+export { esImporteValido, filasQueEntranEnCaja };
 import { FORMATO_DE_DNI } from "../../../../../src/primitivas/identificacion-fiscal/documento";
 import { motivoDelCupon } from "../../../../../src/primitivas/texto/cupon-de-pago";
 import { ultimosCuatroDigitosDesdeTexto } from "../../../../../src/primitivas/texto/ultimos-cuatro-digitos";
@@ -184,10 +185,6 @@ export const nombreDelMedio = (medio: MedioParaCobrar): string =>
 
 // ─── El estado del cobro ─────────────────────────────────────────────────────────────────────────────────
 
-/** ¿Es un importe que el servidor aceptaría para UN cobro? Forma de importe y mayor que cero. */
-export const esImporteValido = (importe: string): boolean =>
-  FORMA_DEL_IMPORTE.test(importe) && !esImporteEnCero(importe);
-
 export type EstadoDeUnaFila = Readonly<{
   clave: string;
   importeNoValido: boolean;
@@ -304,23 +301,14 @@ export type EntradaDelPedido = Readonly<{
  */
 export function pedidoDeCobro(entrada: EntradaDelPedido): Readonly<Record<string, unknown>> | null {
   const { pagos, medios, vuelto, total, sinLineas } = entrada;
-  const medioDe = (pago: PagoEnEdicion) => medios.find((m) => m.id === pago.medioId);
-  const primeraDeEfectivo = pagos.find((p) => medioDe(p)?.tipo === TIPO_DE_MEDIO_CON_VUELTO);
-  const cobros: Record<string, unknown>[] = [];
-  for (const pago of pagos) {
-    const medio = medioDe(pago);
-    if (medio === undefined) return null;
-    const esEfectivo = medio.tipo === TIPO_DE_MEDIO_CON_VUELTO;
-    if (esEfectivo && pago !== primeraDeEfectivo) continue;
-    const monto = esEfectivo ? vuelto.netoEnEfectivo : pago.importe;
-    if (!esImporteValido(monto)) continue;
-    cobros.push({
-      medioDePagoId: pago.medioId,
-      cuentaDeCobroId: pago.cuentaId === "" ? null : pago.cuentaId,
-      importe: { moneda: total.moneda, monto },
-      ...datosParaEnviar(pago, medio),
-    });
-  }
+  const filas = filasQueEntranEnCaja(pagos, medios, vuelto);
+  if (filas === null) return null;
+  const cobros: Record<string, unknown>[] = filas.map(({ pago, medio, monto }) => ({
+    medioDePagoId: pago.medioId,
+    cuentaDeCobroId: pago.cuentaId === "" ? null : pago.cuentaId,
+    importe: { moneda: total.moneda, monto },
+    ...datosParaEnviar(pago, medio),
+  }));
   const lineas = sinLineas === true ? [] : lineasDelPedido(entrada.ids.lineas, entrada.cuenta);
   if (cobros.length === 0 || lineas === null) return null;
   return {

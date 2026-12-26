@@ -241,6 +241,12 @@ export const TEXTOS_DE_VENTAS = {
     usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-VEN-142" },
   },
+  // «Cobrar deuda»: lo marcado o el total cambió mientras se cobraba (texto aprobado por el dueño el 25/12/2026).
+  "ventas.error.deuda_cambio": {
+    porDefecto: "Esa deuda cambió. Revisá y volvé a cobrar.",
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-CCL-032" },
+  },
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",
   },

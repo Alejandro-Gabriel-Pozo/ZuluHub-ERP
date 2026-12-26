@@ -14,6 +14,13 @@ const COBRAR_A_CUENTA =
   "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarACuenta.cliente.tsx";
 const COBRANZA_A_CUENTA =
   "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobranzaACuenta.cliente.tsx";
+const COBRAR_DEUDA = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente.tsx";
+const BUSCAR_DEUDA = "apps/web/ui/plantillas/cuenta-corriente/BuscadorDeDeudores.cliente.tsx";
+const PROPOSITO_DE_COBRAR_DEUDA = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Pedernal-docs/11-especificaciones/briefs/cuenta-corriente/PR-CC-1-ficha-del-cliente-y-clases-a-cobrar.md (cobrar lo que el cliente debe); la pantalla la decidió el dueño el 25/12/2026: arquitectura/decisiones/registro/DEC-CCL-030.json",
+});
 const VENDER = "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx";
 const SALDO_A_FAVOR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoAFavor.cliente.tsx";
 const ANULAR_COBRANZA =
@@ -117,6 +124,29 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     ponerPor: ["tickets.cobrar"],
     requiere: REQUIERE_CUENTA_CORRIENTE,
   },
+  "cliente-con-deuda-buscado": {
+    ficha: "src/modulos/cuenta_corriente/casos-de-uso/buscar-deudores.ts",
+    propositos: [
+      PROPOSITO_DE_COBRAR_DEUDA(
+        "Parte del nombre o del documento del cliente que debe, para encontrarlo en «Cobrar deuda»; no se guarda. El servidor exige tres letras o números y devuelve pocos resultados, solo con el nombre.",
+      ),
+    ],
+    consumidores: [BUSCAR_DEUDA],
+    ponerPor: ["cuenta_corriente.cobrar_a_cuenta"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "deuda-que-se-paga": {
+    // Sin primitiva: es marcar cuáles de las deudas listadas se saldan primero (lista cerrada que arma el servidor); el servidor revalida que sigan abiertas, sean del cliente y se vean.
+    ficha: "src/modulos/cuenta_corriente/dominio/cobranza-a-cuenta.ts",
+    propositos: [
+      PROPOSITO_DE_COBRAR_DEUDA(
+        "Qué deudas está pagando el cliente, en la hoja de «Cobrar deuda».",
+      ),
+    ],
+    consumidores: [COBRAR_DEUDA],
+    ponerPor: ["cuenta_corriente.cobrar_a_cuenta"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
   "caja-de-cobro-a-cuenta": {
     // Sin primitiva: es la elección de una de las cajas con sesión abierta hoy de la sucursal del ticket (lista cerrada que arma el servidor); el servidor revalida caja, sesión y jornada.
     ficha: "src/modulos/caja/cobrar/opciones-de-cobro.ts",
@@ -130,7 +160,7 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
           "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (revisión 3: todo cobro entra en el turno abierto de quien lo carga) y la maqueta T1b-2 «Cobrar a cuenta»; arquitectura/decisiones/registro/DEC-CCL-011.json",
       },
     ],
-    consumidores: [COBRAR_A_CUENTA, COBRANZA_A_CUENTA],
+    consumidores: [COBRAR_A_CUENTA, COBRANZA_A_CUENTA, COBRAR_DEUDA],
     ponerPor: ["tickets.cobrar", "cuenta_corriente.cobrar_a_cuenta"],
     requiere: { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] },
   },

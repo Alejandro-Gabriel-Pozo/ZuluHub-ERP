@@ -24,7 +24,11 @@ describe("códigos públicos de ventas", () => {
       VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
       VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
       VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+      VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
     });
+    expect(CATALOGO_DE_TEXTOS["ventas.error.deuda_cambio"].porDefecto).toBe(
+      "Esa deuda cambió. Revisá y volvé a cobrar.",
+    );
     // Motivos corregibles (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026.
     expect(CATALOGO_DE_TEXTOS["ventas.error.caja_cerrada"].porDefecto).toBe(
       "Hay que abrir la caja para cobrar.",
