@@ -3,7 +3,7 @@ import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { importeInverso } from "../dominio/precio-pactado";
+import { importeInverso, laNocheSePuedePasar } from "../dominio/precio-pactado";
 import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
@@ -114,4 +114,19 @@ export async function anularLosCargosEnTx(
     }
   }
   return ok(null);
+}
+
+/**
+ * ¿Este renglón se puede pasar HOY a la cuenta? Solo de una estadía en casa o finalizada, y solo noches que una salida anticipada ya no puede sacar. La usan el pase y la pantalla de la cuenta.
+ */
+export function elRenglonSePuedePasar(
+  renglon: Readonly<{ noche: string; noDormidaPorPactoId: string | null }>,
+  estadia: Readonly<{ estado: string; entrada: string }>,
+  hoy: string,
+): boolean {
+  if (estadia.estado !== "EN_CASA" && estadia.estado !== "FINALIZADA") return false;
+  return laNocheSePuedePasar(renglon.noche, hoy, estadia.entrada, {
+    noDormida: renglon.noDormidaPorPactoId !== null,
+    finalizada: estadia.estado === "FINALIZADA",
+  });
 }

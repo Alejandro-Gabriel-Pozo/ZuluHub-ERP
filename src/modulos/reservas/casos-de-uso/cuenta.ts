@@ -2,13 +2,13 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { laNocheSePuedePasar } from "../dominio/precio-pactado";
+import {} from "../dominio/precio-pactado";
 import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
-import { bloquearCuentaYEstadia, cargarLasNochesEnTx } from "./cuenta-en-tx";
+import { bloquearCuentaYEstadia, cargarLasNochesEnTx, elRenglonSePuedePasar } from "./cuenta-en-tx";
 import type { ErrorDeReservas } from "./errores";
 import { exigirElPermiso } from "./precio-en-tx";
 import { traducirErrores } from "./traducir";
@@ -188,11 +188,7 @@ export function armarPasarNochesALaCuenta(dependencias: DependenciasDeReservas) 
             const r = vigentes.find((v) => v.id === id);
             if (r === undefined) return err("RENGLON_NO_ENCONTRADO");
             if (r.liquidacionId !== null) return err("NOCHE_YA_PASADA");
-            const noDormida = r.noDormidaPorPactoId !== null;
-            const finalizada = estadia.estado === "FINALIZADA";
-            if (
-              !laNocheSePuedePasar(r.noche, hoy.valor, estadia.entrada, { noDormida, finalizada })
-            ) {
+            if (!elRenglonSePuedePasar(r, estadia, hoy.valor)) {
               return err("NOCHE_TODAVIA_NO_SE_PUEDE_PASAR");
             }
             pedidos.push(r);

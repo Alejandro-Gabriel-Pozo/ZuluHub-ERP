@@ -27,10 +27,10 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 const LECTURA = { soloLectura: true } as const;
 
 /** Los nombres de lo que figura en los renglones, sin repetir. Uno que no está en la empresa es un estado imposible (clave foránea compuesta): no se inventa un nombre. */
-async function nombresDeLoCobrado(
+export async function nombresDeLoCobrado(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
-  renglones: readonly Renglon[],
+  renglones: readonly Readonly<{ productoId: string }>[],
 ): Promise<PrecioDeLaEstadia["productos"]> {
   const salida: { id: string; nombre: string }[] = [];
   for (const id of new Set(renglones.map((r) => r.productoId))) {

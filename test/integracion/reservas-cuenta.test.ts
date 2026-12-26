@@ -513,6 +513,54 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       ).toBe(0);
     });
 
+    it("la lectura para la pantalla dice de quién es, los nombres de lo que figura y qué noches hoy se pueden pasar, con la misma regla del pase", async () => {
+      const e = await enCasa();
+      const antes = await cuentaDe(e.id);
+      expect(antes).toMatchObject({
+        cuenta: null,
+        saldo: "0.00",
+        faltaParaAbrir: null,
+        estadia: { titular: "Ana Pérez", estado: "EN_CASA", entrada: dia(0), salida: dia(4) },
+      });
+      expect(antes.productos.map((p) => p.id)).toEqual([alojamiento]);
+      // Hoy solo se puede la noche de la entrada: las que siguen todavía no llegaron.
+      const posibles = antes.sinPasar.filter((r) => r.sePuedePasar).map((r) => r.id);
+      expect(posibles).toHaveLength(1);
+      const aunNo = antes.sinPasar.find((r) => !r.sePuedePasar);
+      expect(
+        error(
+          await casos.pasarNochesALaCuenta(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: [aunNo?.id ?? ""],
+          }),
+        ),
+      ).toBe("NOCHE_TODAVIA_NO_SE_PUEDE_PASAR");
+      valor(
+        await casos.pasarNochesALaCuenta(m.ctx(), {
+          id: id(),
+          estadiaId: e.id,
+          renglonIds: posibles,
+        }),
+      );
+      const despues = await cuentaDe(e.id);
+      expect(despues.sinPasar.some((r) => r.sePuedePasar)).toBe(false);
+      expect(despues.cargos).toHaveLength(1);
+      expect(despues.faltaParaAbrir).toBeNull();
+    });
+
+    it("sin la cuenta abierta dice qué falta para abrirla: el cliente o su documento", async () => {
+      const sin = await enCasa({ parte: null });
+      expect((await cuentaDe(sin.id)).faltaParaAbrir).toBe("SIN_CLIENTE");
+      const sinDocumento = await crearParte(dueno, m);
+      const e = await enCasa({ parte: sinDocumento });
+      await dueno.query(
+        "update parte set documento_tipo = null, documento_numero = null, documento_pais = null where id = $1",
+        [sinDocumento],
+      );
+      expect((await cuentaDe(e.id)).faltaParaAbrir).toBe("SIN_DOCUMENTO");
+    });
+
     it("otra empresa no ve ni carga la cuenta ajena", async () => {
       const e = await enCasa();
       expect(error(await consultas.cuentaDeLaEstadia(otra.ctx(), { estadiaId: e.id }))).toBe(
