@@ -36,6 +36,12 @@ export const LIMITES_DE_RECEPTOR = {
   domicilio: LARGO_MAXIMO_DEL_DOMICILIO_LIBRE,
 } as const;
 
+/** Las condiciones que en la B se identifican con CUIT (lista de permitidos de la RG 1415 Anexo II A.II.c). */
+const IDENTIFICADOS_CON_CUIT_EN_LA_B: readonly CondicionIvaReceptor[] = [
+  "EXENTO",
+  "IVA_NO_ALCANZADO",
+];
+
 export const TIPOS_DE_DOCUMENTO = TIPOS_DE_DOCUMENTO_DE_IDENTIDAD;
 
 export type TipoDeDocumento = (typeof TIPOS_DE_DOCUMENTO)[number];
@@ -116,8 +122,8 @@ export type ContextoDeReceptor = Readonly<{
 
 /**
  * Valida y normaliza el receptor para un comprobante de `contexto.letra`. Devuelve el PRIMER error,
- * en este orden: forma (nombre, documento, domicilio), condición admitida por la letra, la clase A
- * exige CUIT, receptor distinto del emisor y sujeto no categorizado en B. Normaliza: recorta
+ * en este orden: forma (nombre, documento, domicilio), condición admitida por la letra, la B a un exento o no
+ * alcanzado exige nombre y CUIT (DEC-FIS-066), la clase A exige CUIT, receptor distinto del emisor y sujeto no categorizado en B. Normaliza: recorta
  * blancos, deja el CUIT en su forma canónica y vuelve `null` los textos vacíos.
  */
 export function validarReceptor(
@@ -146,6 +152,11 @@ export function validarReceptor(
   }
   if (!condicionAdmiteLetra(entrada.condicionIva, contexto.letra)) {
     return err({ codigo: "RECEPTOR_INVALIDO", campo: "condicionIva" });
+  }
+  // RG 1415 Anexo II A.II.c: el exento o no alcanzado se identifica con nombre, domicilio y CUIT (el domicilio ya lo exige la regla de arriba). Previene una B sin el CUIT que la norma pide.
+  if (contexto.letra === "B" && IDENTIFICADOS_CON_CUIT_EN_LA_B.includes(entrada.condicionIva)) {
+    if (nombre === null) return err({ codigo: "RECEPTOR_INVALIDO", campo: "nombre" });
+    if (documento.tipo !== "CUIT") return err({ codigo: "RECEPTOR_INVALIDO", campo: "documento" });
   }
   if (contexto.letra === "A" && documento.tipo !== "CUIT") {
     return err({ codigo: "RECEPTOR_INVALIDO_PARA_A" });
