@@ -1,5 +1,5 @@
 -- 0281_revertir_cuenta_bancaria_y_rebotes: quita la cuenta del proveedor, el candado de una factura por pedido y los rebotes; la base vuelve a como estaba con 0280. FRENA (55000) si hay
--- alguna cuenta, rebote o reenvío registrado (avisarle al dueño antes de correrla).
+-- una sola fila en cualquiera de las tablas que borra (avisarle al dueño antes de correrla).
 -- Se corre en UNA sola transacción, con el dueño de la base (evade RLS: sin eso el conteo no vería las filas de las empresas). Repetirla con la migración ya revertida avisa (55000) y no cambia nada.
 --
 --     BEGIN;
@@ -17,9 +17,22 @@ BEGIN
   IF to_regclass('public.cuenta_bancaria_del_proveedor') IS NULL THEN
     RAISE EXCEPTION '0281 no está aplicada (falta cuenta_bancaria_del_proveedor)' USING ERRCODE = '55000';
   END IF;
-  SELECT (SELECT count(*) FROM public.cuenta_bancaria_del_proveedor) + (SELECT count(*) FROM public.rebote_de_pedido) + (SELECT count(*) FROM public.reenvio_de_pedido) INTO v_filas;
+  -- TODAS las tablas que esta reversión borra: con una sola fila en cualquiera, se frena.
+  SELECT (SELECT count(*) FROM public.cuenta_bancaria_del_proveedor)
+       + (SELECT count(*) FROM public.confirmacion_de_cuenta)
+       + (SELECT count(*) FROM public.problema_de_cuenta)
+       + (SELECT count(*) FROM public.contacto_anterior_de_parte)
+       + (SELECT count(*) FROM public.pedido_cuenta)
+       + (SELECT count(*) FROM public.pago_cuenta)
+       + (SELECT count(*) FROM public.rebote_de_pedido)
+       + (SELECT count(*) FROM public.reenvio_de_pedido)
+       + (SELECT count(*) FROM public.aviso_de_cambio)
+       + (SELECT count(*) FROM public.envio_de_aviso)
+       + (SELECT count(*) FROM public.respuesta_de_pago_sobre_pedido)
+       + (SELECT count(*) FROM public.respuesta_de_pago_a_cuenta_sobre_pedido)
+    INTO v_filas;
   IF v_filas > 0 THEN
-    RAISE EXCEPTION 'hay cuentas, rebotes o reenvíos (% filas): no se revierte sin decisión del dueño', v_filas USING ERRCODE = '55000';
+    RAISE EXCEPTION 'hay cuentas, rebotes, reenvíos, avisos, respuestas de pago o contactos anteriores (% filas): no se revierte sin decisión del dueño', v_filas USING ERRCODE = '55000';
   END IF;
 END
 $$;
