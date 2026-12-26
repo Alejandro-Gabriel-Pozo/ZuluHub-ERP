@@ -1,10 +1,10 @@
 {
   "id": "DEC-FIS-066",
   "fecha": "2026-12-26",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "La factura B a un exento o no alcanzado exige nombre, domicilio y CUIT del cliente (RG 1415 Anexo II A.II.c). El consumidor final no cambia.",
-  "que_cambia": "Una B a un exento o no alcanzado con DNI o sin documento hoy sale y pasa a rechazarse con «Revisá los datos del cliente.».",
-  "donde": "Orquestador, 26/12/2026. src/modulos/fiscal/dominio/receptor.ts"
+  "que_cambia": "Una B a un exento o no alcanzado sin CUIT se rechaza. La salida del hotel no se traba: la factura queda pendiente. Nadie cambia la condición de IVA solo para que la factura salga.",
+  "donde": "Dueño 26/12/2026 (vía Padre): «Sí. El texto oficial del inciso c) pide nombre, domicilio y CUIT, y la RG 5866/2026 solo cambió el d).» src/modulos/fiscal/dominio/receptor.ts"
 }
