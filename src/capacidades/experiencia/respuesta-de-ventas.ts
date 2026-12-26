@@ -22,6 +22,7 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
   VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
   VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+  VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

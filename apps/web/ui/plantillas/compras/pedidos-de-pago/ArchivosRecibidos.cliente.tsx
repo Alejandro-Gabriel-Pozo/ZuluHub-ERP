@@ -52,7 +52,11 @@ export function ArchivosRecibidos({
         <li key={a.adjuntoId} className={estilos["tarjeta"]}>
           <span className={estilos["titulo"]}>{a.nombre}</span>
           {a.motivo === null ? (
-            <Boton variante="secundaria" alTocar={() => void abrir(a.adjuntoId)}>
+            <Boton
+              variante="secundaria"
+              alTocar={() => void abrir(a.adjuntoId)}
+              nombreAccesible={`${textos.descargar} ${a.nombre}`}
+            >
               {textos.descargar}
             </Boton>
           ) : (

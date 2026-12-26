@@ -1,6 +1,8 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
+import { crearApoyoDeLaCompensacion } from "./apoyo-de-compensacion";
 import {
   crearCasosDeCobranzaACuenta,
+  crearConsultasDeCobrarDeuda,
   crearConsultasDeCobranzaACuenta,
 } from "../modulos/cuenta_corriente/publico";
 import type { Transacciones } from "../puertos/transacciones";
@@ -29,5 +31,22 @@ export function crearConsultasDeLaCobranzaACuenta(
     transacciones: d.transacciones,
     reglas: d.reglas,
     caja: crearCajaParaCuentaCorriente<TxDeApp>(),
+  });
+}
+
+/** Las lecturas de «Cobrar deuda»: buscar quién debe y su hoja. Nombra cada cargo con el mismo apoyo que «Compensar cuentas» (ticket, factura de venta). */
+export function crearLecturasDeCobrarDeuda(
+  d: Readonly<{ transacciones: Transacciones<TxDeApp>; reglas: ReglasDeEmpresa }>,
+) {
+  return crearConsultasDeCobrarDeuda<TxDeApp>({
+    transacciones: d.transacciones,
+    reglas: d.reglas,
+    apoyo: crearApoyoDeLaCompensacion(),
+    ingresoPorClave: async (tx, empresa, clave) => {
+      const acto = await tx.movimientosDeDinero.porClave(empresa, clave);
+      return acto === null ? null : { ingresoId: acto.id, sucursalId: acto.sucursalId };
+    },
+    nombreDeLaSucursal: async (tx, empresa, sucursal) =>
+      (await tx.sucursales.obtener(empresa, sucursal))?.nombre ?? null,
   });
 }

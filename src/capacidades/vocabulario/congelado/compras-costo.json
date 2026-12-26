@@ -27,7 +27,7 @@
     }
   },
   "compras.pedidos_de_pago.adjunto_formato": {
-    "porDefecto": "no es PDF, JPG, PNG ni Word",
+    "porDefecto": "no es PDF, JPG, PNG ni Word (.docx)",
     "usos": [
       {
         "como": "FUNCION",
@@ -245,7 +245,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-259"
+      "decision": "DEC-COM-260"
     }
   },
   "compras.diferencia.sin_resolver_al_pagar": {

@@ -85,7 +85,7 @@ describe("PantallaDeRespuestas", () => {
       .element(page.getByText(`${textos.noSeGuardo}: ${textos.motivos.FORMATO}`))
       .toBeVisible();
     expect(page.getByRole("button", { name: textos.descargar }).elements()).toHaveLength(1);
-    await page.getByRole("button", { name: textos.descargar }).click();
+    await page.getByRole("button", { name: `${textos.descargar} transferencia.pdf` }).click();
     await expect.element(page.getByText(textos.noDisponible)).toBeVisible();
     expect(pedidos).toEqual(["1/a1"]);
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);

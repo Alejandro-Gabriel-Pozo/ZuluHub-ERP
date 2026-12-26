@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-259",
   "fecha": "2026-12-26",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "CLIENTE",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Las imágenes que vienen dentro del correo van plegadas debajo de los archivos, con el texto «Imágenes dentro del correo (cantidad)»",
-  "que_cambia": "Pantalla de respuestas a los pedidos de pago",
-  "donde": "ArchivosRecibidos.cliente.tsx"
+  "estado": "CONFIRMADA",
+  "decision": "Al aplicar un anticipo o saldo a favor a una factura que ya está en un pedido también se pregunta «¿Este pago es el del pedido (PP)?».",
+  "que_cambia": "Igual que con un pago común. Sin construir.",
+  "donde": "Dueño 26/12/2026 (vía Padre), punto 6 («6. Sí.»); el enunciado de la opción, texto del orquestador. Acta A-76."
 }
