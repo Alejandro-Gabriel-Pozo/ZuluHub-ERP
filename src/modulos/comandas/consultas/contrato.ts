@@ -5,6 +5,7 @@ import type { LecturaDeEstados, RepositorioDeSucursales } from "../../empresas/p
 import type { LecturasDeVentas, RepositorioDeCuentas } from "../../ventas/publico";
 import type { RepositorioDeEnvios } from "../persistencia/repositorio-de-envios";
 import type { RepositorioDeImpresion } from "../persistencia/repositorio-de-impresion";
+import type { RepositorioDePrecuentas } from "../persistencia/repositorio-de-precuentas";
 
 /** Lo que recibe el trabajo de una consulta de comandas (ADR-005): solo lecturas y la carga de autorización. Por tipos, una consulta no escribe. */
 export type TxDeConsultasDeComandas = LecturaDeEstados &
@@ -21,8 +22,9 @@ export type TxDeConsultasDeComandas = LecturaDeEstados &
       | "trabajosPendientesDeLaSucursal"
     >;
     cuentas: Pick<RepositorioDeCuentas, "obtener" | "obtenerLinea">;
+    precuentas: Pick<RepositorioDePrecuentas, "porId">;
     /** La zona de la empresa para mostrar la hora del envío. */
-    sucursales: Pick<RepositorioDeSucursales, "jornadaDe">;
+    sucursales: Pick<RepositorioDeSucursales, "jornadaDe" | "listar">;
     /** La ficha del ticket, para imprimir el del cliente. */
     lecturasDeVentas: Pick<LecturasDeVentas, "fichaDeTicket">;
     /** Quién tomó el pedido (su correo): D-ID-1, hasta que identidad ofrezca el nombre. */

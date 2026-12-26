@@ -4,6 +4,7 @@ import type { StockParaPerdidas, TxDeVentas } from "../../ventas/publico";
 import type { RepositorioDeAnulaciones } from "../persistencia/repositorio-de-anulaciones";
 import type { RepositorioDeEnvios } from "../persistencia/repositorio-de-envios";
 import type { RepositorioDeImpresion } from "../persistencia/repositorio-de-impresion";
+import type { RepositorioDePrecuentas } from "../persistencia/repositorio-de-precuentas";
 
 /**
  * Lo que recibe el trabajo de una transacción de comandas (ADR-004, G5): todo lo de ventas (cuentas, líneas, jornada, auditoría y autorización: comandas
@@ -15,6 +16,7 @@ export type TxDeComandas = TxDeVentas &
     envios: RepositorioDeEnvios;
     impresion: RepositorioDeImpresion;
     anulacionesPosteriores: RepositorioDeAnulaciones;
+    precuentas: RepositorioDePrecuentas;
   }>;
 
 export type DependenciasDeComandas = Readonly<{

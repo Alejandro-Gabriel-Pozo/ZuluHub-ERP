@@ -15,6 +15,7 @@ import {
   type ErrorDeCantidadParaPapel,
   type ModeloDePapel,
 } from "../dominio/documento";
+import { documentoDePrecuenta } from "../casos-de-uso/precuentas";
 import {
   tipoDeDocumento,
   usoParaElDocumento,
@@ -268,6 +269,39 @@ export function crearConsultasDeComandas(dependencias: DependenciasDeConsultasDe
               motivo: aviso.motivo,
             },
             { copia, ancho: ancho.valor },
+          );
+        }
+        if (tipo.valor === "PRECUENTA") {
+          const precuenta = await tx.precuentas.porId(empresaId, entrada.documentoId);
+          if (precuenta === null) return err("DOCUMENTO_NO_ENCONTRADO");
+          const alcance = exigirSucursal(p.alcance, sucursalId(precuenta.sucursalId));
+          if (!alcance.ok) return alcance;
+          if (esDeOtraSucursal(entrada.sucursalDeTrabajo, precuenta.sucursalId)) {
+            return err("DOCUMENTO_NO_ENCONTRADO");
+          }
+          const ancho = await anchoDe(
+            tx,
+            contexto,
+            precuenta.sucursalId,
+            "PRECUENTA",
+            entrada.impresoraId,
+          );
+          if (!ancho.ok) return ancho;
+          const z = await zona(precuenta.sucursalId);
+          if (!z.ok) return z;
+          const local = (await tx.sucursales.listar(empresaId)).find(
+            (s) => s.id === precuenta.sucursalId,
+          );
+          if (local === undefined) return err("DOCUMENTO_NO_ENCONTRADO");
+          return documentoDePrecuenta(
+            precuenta.foto,
+            {
+              local: local.nombre,
+              fechaYHora: fechaYHora(precuenta.solicitadaEn, z.valor),
+              // Hoy la persona solo tiene correo, y el papel se lo lleva el cliente: sin nombre cargado el renglón no sale (dueño, 25/12/2026).
+              atiende: null,
+            },
+            { reimpresion: precuenta.foto.reimpresion === true, ancho: ancho.valor },
           );
         }
         const ficha = await tx.lecturasDeVentas.fichaDeTicket(empresaId, entrada.documentoId);

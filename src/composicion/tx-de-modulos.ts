@@ -2,6 +2,11 @@ import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/trans
 import { armarAnonimizacionDePartesEnTx } from "./anonimizacion-de-partes";
 import { crearRepositoriosDeCatalogo } from "../modulos/catalogo/publico";
 import {
+  crearRepositorioDeMotivos,
+  type MotivosDb,
+  type RepositorioDeMotivos,
+} from "../modulos/listas/publico";
+import {
   crearRepositorioDeRoles,
   type IdentidadDb,
   type RepositorioDeRoles,
@@ -78,6 +83,8 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ hostsPropios: LecturaDeHostsPropios }> &
   /** El portal de la vidriera de la empresa (0078): lo usan su caso de uso de guardar y su consulta, sobre la misma conexión (la cuenta de la imagen se anota en esa misma transacción). */
   Readonly<{ portales: RepositorioDePortales }> &
+  /** Los motivos de negocio de la empresa (0290). */
+  Readonly<{ motivos: RepositorioDeMotivos }> &
   /** El tope de consumidor final sin identificar (0153; PR-VFCP-TOPE-CF): un dato global de la plataforma que fiscal solo LEE al emitir una factura sin identificar. */
   Readonly<{ topeDeConsumidorFinal: LecturaDelTope }> &
   /** Qué tickets tienen un cobro vinculado a un comprobante de venta cargado vigente (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
@@ -111,6 +118,7 @@ export function armarPiezasDeModulosEnTx(
     ...piezasDelLibro(db),
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
+    motivos: crearRepositorioDeMotivos(db.withTables<MotivosDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),

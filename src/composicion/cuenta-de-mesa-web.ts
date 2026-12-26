@@ -31,8 +31,7 @@ import { accionDelSalon, traducirErrorDeSalon } from "./errores-de-salon";
  *    asume «todas». Una mesa o una cuenta que no es de esa sucursal es indistinguible de una que no existe: el genérico.
  *  - **Repetir no duplica.** Tomar pedido lleva el id de la cuenta que fijó la pantalla: dos toques, o dos pestañas sobre la misma mesa, son UNA cuenta (`yaExistia`). Liberar y cambiar de
  *    mesa repetidos devuelven `yaEstabaLibre` y `yaExistia`, sin escribir ni auditar de más. Dos mozos a la vez: gana uno y el otro recibe la cuenta del que ganó (lo decide el caso de uso con la única de la base).
- *  - **Nada de más sale.** Lista blanca campo por campo; el dinero, como texto decimal con su moneda. El mozo viaja como `mozoId`: su nombre lo resuelve la pantalla cuando identidad lo ofrezca.
- *  - **Todo resultado sale por el camino común** (`aRespuesta`, ADR-016, con `traducirErrorDeSalon`: el genérico para toda regla del negocio que no tiene texto propio).
+ *  - **Nada de más sale.** Lista blanca campo por campo; el dinero, como texto decimal con su moneda. El mozo viaja como `mozoId`: su nombre lo resuelve la pantalla cuando identidad lo ofrezca. **Todo resultado sale por el camino común** (`aRespuesta`, ADR-016, con `traducirErrorDeSalon`: el genérico para toda regla del negocio que no tiene texto propio).
  *
  * Límite que se asienta: que la mesa o la cuenta sea de la sucursal de trabajo se comprueba contra el mapa de ESA sucursal (la mesa nunca cambia de sucursal; «Cambiar de mesa» es solo dentro de ella). «Liberar mesa» no
  * lo exige contra el mapa porque, repetido, la cuenta ya anulada no figura y debe devolver `yaEstabaLibre`: ahí valen la empresa y el alcance de sucursales que el caso de uso valida.
@@ -105,6 +104,7 @@ const fichaParaLaPantalla = (f: FichaDeMesa): FichaParaLaPantalla => ({
   numero: f.numero,
   estado: f.estado,
   unidaAMesa: f.unidaAMesa,
+  cuentaDeLaDivision: f.cuentaDeLaDivision,
   sillas: f.sillas,
   ocupacion: f.ocupacion === null ? null : { ...f.ocupacion },
   cuentas: f.cuentas.map((c) => ({

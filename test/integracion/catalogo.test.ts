@@ -220,6 +220,8 @@ const TABLAS_DE_NEGOCIO = [
   "linea_de_comanda",
   "aviso_de_anulacion",
   "anulacion_posterior", // 0260
+  "cuenta_mostrada", // 0261
+  "precuenta", // 0261
   "impresora",
   "trabajo_de_impresion",
   "intento_de_impresion",
@@ -238,6 +240,9 @@ const TABLAS_DE_NEGOCIO = [
   "motivo_de_diferencia",
   "conteo_diferencia",
   "conteo_marca",
+  // Motivos por empresa (0290): `motivo_tipo` es el catálogo global del sistema (sin `empresa_id`)
+  "motivo_tipo",
+  "motivo",
   // Stock, costos (0031_stock_costos)
   "costo_de_articulo",
   "costo_de_renglon",
@@ -633,12 +638,16 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "linea_de_comanda:SELECT", // 0038
           "aviso_de_anulacion:SELECT", // 0038
           "anulacion_posterior:SELECT", // 0260
+          "cuenta_mostrada:SELECT", // 0261
+          "precuenta:SELECT", // 0261
           "impresora:SELECT", // 0038
           "trabajo_de_impresion:SELECT", // 0038
           "intento_de_impresion:SELECT", // 0038
           "deposito:SELECT", // 0030
           "articulo_de_stock:SELECT", // 0030
           "motivo_de_movimiento:SELECT", // 0030
+          "motivo:SELECT", // 0290
+          "motivo_tipo:SELECT", // 0290
           "movimiento_de_stock:SELECT", // 0030
           "renglon_de_movimiento:SELECT", // 0030
           "saldo_de_stock:SELECT", // 0030
@@ -866,6 +875,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "marca:SELECT", // 0007
           "membresia_tenant:SELECT",
           "modulo_de_empresa:SELECT", // 0007
+          "motivo_tipo:SELECT", // 0290
           "persona:SELECT",
           "plan:SELECT", // 0007
           "plan_de_tenant:SELECT", // 0007
@@ -1421,6 +1431,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:miembro_de_familia.nombre_en_familia_clave", // 0159
           "pedernal_app:miembro_de_familia.quitado_en", // 0079
           "pedernal_app:miembro_de_familia.quitado_por", // 0079
+          ...["texto", "activo", "orden"].map((c) => `pedernal_app:motivo.${c}`), // 0290
           "pedernal_app:seccion_de_carta.orden_de_renglones", // 0081
           "pedernal_app:seccion_de_carta.version_del_orden", // 0081
           "pedernal_app:presentacion_de_producto.activa",
@@ -2440,6 +2451,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0290: motivos por empresa (ni `activo` ni `fijo` ni `version` se cargan a mano)
+          ...["id", "empresa_id", "lista", "tipo", "texto", "orden", "creado_por"].map(
+            (c) => `motivo.${c}`,
+          ),
           // 0225: orden de compra y expediente
           "referencia_de_presupuesto.id",
           "referencia_de_presupuesto.empresa_id",
@@ -3431,6 +3446,30 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "movimiento_de_stock_id",
             "sucursal_id",
           ].map((c) => `anulacion_posterior.${c}`), // 0260
+          ...[
+            "cuenta_id",
+            "empresa_id",
+            "heredada_de",
+            "mostrada_en",
+            "mostrada_por",
+            "origen",
+            "sucursal_id",
+          ].map((c) => `cuenta_mostrada.${c}`), // 0261
+          ...[
+            "clave",
+            "cuenta_id",
+            "empresa_id",
+            "foto",
+            "huella",
+            "id",
+            "moneda",
+            "numero",
+            "pagado",
+            "solicitada_en",
+            "solicitada_por",
+            "sucursal_id",
+            "total",
+          ].map((c) => `precuenta.${c}`), // 0261
           ...["cuenta_id", "empresa_id"].map((c) => `contador_de_envios.${c}`),
           ...[
             "cuenta_madre_id",
@@ -4188,6 +4227,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_plataforma")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          ...["empresa_id", "lista", "tipo", "texto", "fijo"].map((c) => `motivo.${c}`), // 0290: solo siembra «Otro»
           ...["actor", "accion", "entidad", "entidad_id", "antes", "despues"].map(
             (c) => `auditoria_plataforma.${c}`,
           ),
