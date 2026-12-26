@@ -3,6 +3,8 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
 import { rutaDeLaFichaDelTicket } from "../venta/rutas-de-venta";
 import {
+  estadoEscrito,
+  type EstadoEscrito,
   importeDeLaFila,
   nombreAccesibleDeLaFila,
   textoDelEstado,
@@ -10,6 +12,9 @@ import {
 } from "./modelo-de-tickets-del-dia";
 import { jornadaParaMostrar, type TextosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
 import estilos from "./TicketsDelDia.module.css";
+
+/** Los estados cuyo rótulo no entra en su columna con letra grande. */
+const ROTULOS_LARGOS: ReadonlySet<EstadoEscrito> = new Set(["SALDADO", "A_LA_HABITACION"]);
 
 export type PropsDeListaDeTickets = Readonly<{
   lista: TicketsDelDiaParaLaPantalla;
@@ -34,7 +39,11 @@ export function ListaDeTickets({ lista, textos }: PropsDeListaDeTickets) {
             return (
               <li key={t.ticketId}>
                 <a
-                  className={estilos["fila"]}
+                  className={
+                    ROTULOS_LARGOS.has(estadoEscrito(t))
+                      ? `${estilos["fila"] ?? ""} ${estilos["rotuloLargo"] ?? ""}`
+                      : estilos["fila"]
+                  }
                   href={rutaDeLaFichaDelTicket(t.ticketId)}
                   aria-label={nombreAccesibleDeLaFila(t, textos)}
                 >
