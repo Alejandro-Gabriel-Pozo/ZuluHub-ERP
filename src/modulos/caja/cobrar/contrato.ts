@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { Importe, ImporteJson } from "../../../primitivas/dinero/importe";
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDeJornada } from "../../../primitivas/tiempo/fecha-de-negocio";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
@@ -242,6 +243,8 @@ export interface CajaParaVentas {
    * 5. Devuelve lo que queda de una cobranza, por medio, en la transacción de ventas (anular un ticket cobrado: todo o nada). NO autoriza: ventas exige sus dos permisos.
    * Solo corre en una transacción serializable.
    */
+  /** Lo que todavía queda por devolver de una cobranza de ticket (cobrado menos devuelto, sin las devoluciones anuladas). Solo lee. */
+  restoPorDevolverEnTx(tx: TxDeCaja, empresa: EmpresaId, cobranzaId: string): Promise<Importe>;
   devolverElRestoEnTx(
     tx: TxDeCaja,
     contexto: ContextoOperativo,

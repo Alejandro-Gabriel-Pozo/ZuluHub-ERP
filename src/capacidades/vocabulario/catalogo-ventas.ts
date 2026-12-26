@@ -185,6 +185,18 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.estado.cortesia": { porDefecto: "Cortesía" },
   "ventas.ticket.estado.por_cobrar": { porDefecto: "Por cobrar" },
   "ventas.ticket.estado.cobrado_y_facturado": { porDefecto: "Cobrado y facturado" },
+  // La misma frase del aviso de venta compensada, sin «pedile a alguien»: para quien ya puede compensar, con el acceso al lado (DEC-CCL-040).
+  "ventas.ticket.venta_compensada_con_acceso": {
+    porDefecto:
+      "Esta venta está compensada. Anulá primero la compensación en la cuenta del cliente.",
+    largoMaximo: 100,
+  },
+  "ventas.ticket.anular_queda_a_favor": {
+    porDefecto:
+      "El cliente ya pagó {importe} de esta venta. Al anularla, ese importe queda a su favor en la cuenta.",
+    marcadores: ["importe"],
+    largoMaximo: 120,
+  },
   "ventas.ticket.estado.saldado_con_nota_de_credito": {
     porDefecto: "Saldado con nota de crédito",
   },
@@ -243,6 +255,14 @@ export const TEXTOS_DE_VENTAS = {
     largoMaximo: 120,
     usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-VEN-142" },
+  },
+  // Anular una venta a cuenta compensada (DEC-CCL-040): el nombre del permiso es el de «Roles» (lo fija una prueba).
+  "ventas.error.venta_compensada": {
+    porDefecto:
+      "Esta venta está compensada. Anulá primero la compensación en la cuenta del cliente, o pedile a alguien con el permiso «Compensar las cuentas de una parte» que la anule.",
+    largoMaximo: 180,
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-CCL-040" },
   },
   // «Cobrar deuda»: lo marcado o el total cambió mientras se cobraba (texto aprobado por el dueño el 25/12/2026).
   "ventas.error.deuda_cambio": {

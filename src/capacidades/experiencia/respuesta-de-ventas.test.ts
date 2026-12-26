@@ -19,7 +19,12 @@ describe("códigos públicos de ventas", () => {
       VENTAS_TICKET_EN_FACTURA_CARGADA: "ventas.error.ticket_en_factura",
       VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
       VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
+      VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
     });
+    // Nombra el permiso con el mismo nombre que se ve en «Roles».
+    expect(CATALOGO_DE_TEXTOS["ventas.error.venta_compensada"].porDefecto).toContain(
+      `con el permiso «${CATALOGO_DE_TEXTOS["roles.accion.cuenta_corriente.compensar"].porDefecto}»`,
+    );
     expect(CATALOGO_DE_TEXTOS["ventas.error.deuda_cambio"].porDefecto).toBe(
       "Esa deuda cambió. Revisá y volvé a cobrar.",
     );

@@ -5,6 +5,7 @@ import type { Respuesta } from "../../../../../src/capacidades/experiencia/respu
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
@@ -19,7 +20,7 @@ import {
   type DevolucionAlAnular,
 } from "./modelo-de-anular";
 import { type TicketAnulado, type VentaCobrada } from "./modelo-de-cobro";
-import { type TextosDeCobrar } from "./textos-de-cobrar";
+import { avisoDeLoQueQuedaAFavor, type TextosDeCobrar } from "./textos-de-cobrar";
 import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
 
 export type PropsDeAnularElTicket = Readonly<{
@@ -30,6 +31,10 @@ export type PropsDeAnularElTicket = Readonly<{
    * del pedido solo viaja la caja. Ausente o `null`: se anula como siempre (ticket sin cobrar, o sin nada por devolver).
    */
   devolucion?: DevolucionAlAnular | null | undefined;
+  /** Venta a cuenta con pagos: lo que el cliente ya pagó y le queda a favor al anularla (lo calcula el servidor). Se avisa antes de anular (dueño, 26/12/2026). */
+  quedaAFavor?: Readonly<{ monto: string }> | undefined;
+  /** Solo si quien anula puede compensar: ante una venta compensada se le ofrece ir en vez de decirle a quién pedírselo (dueño, 26/12/2026). El servidor decide igual. */
+  accesoACompensar?: Readonly<{ href: string; texto: string }> | undefined;
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
   alCancelar: () => void;
   /** El ticket quedó anulado: la vista «Resultado» muestra «Anulado», el número, el motivo y «Nueva venta». */
@@ -50,6 +55,8 @@ export function AnularElTicket({
   venta,
   textos,
   devolucion,
+  quedaAFavor,
+  accesoACompensar,
   anular,
   alCancelar,
   alAnulado,
@@ -177,6 +184,9 @@ export function AnularElTicket({
             </div>
           )
         ) : null}
+        {quedaAFavor === undefined ? null : (
+          <Aviso tono="aviso">{avisoDeLoQueQuedaAFavor(formatearImporte(quedaAFavor.monto))}</Aviso>
+        )}
         <Campo
           dato="motivo-de-anulacion"
           etiqueta={textos.motivo}
@@ -189,9 +199,19 @@ export function AnularElTicket({
           error={sinMotivo ? textos.motivoObligatorio : undefined}
           deshabilitado={congelado}
         />
-        {envio.estado.tipo === "rechazado" ? (
+        {envio.estado.tipo !== "rechazado" ? null : accesoACompensar !== undefined &&
+          envio.estado.rechazo.clave === "ventas.error.venta_compensada" ? (
+          <Aviso
+            tono="aviso"
+            accion={
+              <EnlaceDeAccion href={accesoACompensar.href}>{accesoACompensar.texto}</EnlaceDeAccion>
+            }
+          >
+            {textos.ventaCompensadaConAcceso}
+          </Aviso>
+        ) : (
           <ErrorDeRespuesta error={envio.estado.rechazo} />
-        ) : null}
+        )}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
         <div className={estilos["acciones"]}>
           <Boton

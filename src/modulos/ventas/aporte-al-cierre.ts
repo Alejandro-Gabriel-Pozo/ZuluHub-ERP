@@ -35,7 +35,7 @@ export type TxDeAporteDeVentas = Readonly<{
   >;
   /** SAL-SRV: el servicio abierto de la sucursal (0119): un servicio sin cerrar impide empezar el cierre del día. */
   servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal">;
-  saldadoDeVentas: SaldadoDeVentas;
+  saldadoDeVentas: Pick<SaldadoDeVentas, "deLosTickets">;
 }>;
 
 function control(

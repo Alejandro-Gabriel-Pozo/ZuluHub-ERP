@@ -4,6 +4,9 @@ import {
   puedeLaAccion,
 } from "../../../../../../../servidor/permisos-de-la-persona";
 import { ProveedorDelPermisoDeDevolver } from "../../../../../../../ui/patrones/PermisoDeDevolver.cliente";
+import { puedeCompensar } from "../../../../../../../servidor/compensacion";
+import { rutaDeCompensar } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
+import { textosDeCompensar } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-compensar";
 import { hojaDeDevolverDeLaPagina } from "../../../../../../../servidor/devolver";
 import { fichaDelTicketDeLaPagina } from "../../../../../../../servidor/tickets-del-dia";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -37,6 +40,12 @@ export default async function PaginaDeLaFichaDelTicket({
       "devoluciones.registrar_sin_nota_de_credito",
     );
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
+    // A quien puede compensar, ante una venta compensada se le ofrece ir en vez de decirle a quién pedírselo (DEC-CCL-040).
+    const { clienteId } = ficha.dato;
+    const accesoACompensar =
+      clienteId !== undefined && (await puedeCompensar(contexto))
+        ? { href: rutaDeCompensar(clienteId), texto: textosDeCompensar().titulo }
+        : undefined;
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <FichaDelTicket
@@ -48,6 +57,7 @@ export default async function PaginaDeLaFichaDelTicket({
           textos={textosDeTicketsDelDia()}
           textosDeCobrar={textosDeCobrar()}
           anular={anularElTicketAccion}
+          accesoACompensar={accesoACompensar}
           imprimir={papelDelTicketAccion}
         />
       </ProveedorDelPermisoDeDevolver>

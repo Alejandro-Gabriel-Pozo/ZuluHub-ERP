@@ -42,6 +42,8 @@ export type PropsDeFichaDelTicket = Readonly<{
   /** Los textos de la hoja de anular y del «Ticket del cliente» (los mismos de la venta rápida: una sola hoja, un solo papel). */
   textosDeCobrar: TextosDeCobrar;
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
+  /** Solo si quien mira puede compensar (lo decide la página): ver `AnularElTicket`. */
+  accesoACompensar?: Readonly<{ href: string; texto: string }> | undefined;
   /** El papel del ticket (lectura: repetirla no cambia nada ni deja registro). */
   imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
   /** Lo cobrado por medio y las devoluciones hechas (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026); `null` si no se pudo leer (sin «Devolver» ni la sección). */
@@ -68,6 +70,7 @@ export function FichaDelTicket({
   textos,
   textosDeCobrar,
   anular,
+  accesoACompensar,
   imprimir,
   hojaDeDevolver,
   ofreceSinNota,
@@ -314,8 +317,13 @@ export function FichaDelTicket({
             numero: ficha.numero,
           }}
           textos={textosDeCobrar}
+          quedaAFavor={ficha.quedaAFavorAlAnular}
+          accesoACompensar={accesoACompensar}
           devolucion={
-            ficha.estado === "COBRADO" && hojaDeDevolver !== null
+            // Lo que ya quedó a favor por una nota de crédito no se devuelve otra vez por la caja.
+            ficha.estado === "COBRADO" &&
+            ficha.quedaAFavorAlAnular === undefined &&
+            hojaDeDevolver !== null
               ? devolucionAlAnularDeLaHoja(hojaDeDevolver)
               : null
           }

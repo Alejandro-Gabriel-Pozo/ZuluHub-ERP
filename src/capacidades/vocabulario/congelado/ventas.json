@@ -364,6 +364,15 @@
   "ventas.ticket.estado.cobrado_y_facturado": {
     "porDefecto": "Cobrado y facturado"
   },
+  "ventas.ticket.venta_compensada_con_acceso": {
+    "porDefecto": "Esta venta está compensada. Anulá primero la compensación en la cuenta del cliente.",
+    "largoMaximo": 100
+  },
+  "ventas.ticket.anular_queda_a_favor": {
+    "porDefecto": "El cliente ya pagó {importe} de esta venta. Al anularla, ese importe queda a su favor en la cuenta.",
+    "marcadores": ["importe"],
+    "largoMaximo": 120
+  },
   "ventas.ticket.estado.saldado_con_nota_de_credito": {
     "porDefecto": "Saldado con nota de crédito"
   },
@@ -473,6 +482,20 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-142"
+    }
+  },
+  "ventas.error.venta_compensada": {
+    "porDefecto": "Esta venta está compensada. Anulá primero la compensación en la cuenta del cliente, o pedile a alguien con el permiso «Compensar las cuentas de una parte» que la anule.",
+    "largoMaximo": 180,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-040"
     }
   },
   "ventas.error.deuda_cambio": {
