@@ -5,6 +5,7 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { EstadoDeCuenta, EstadoDeTicket } from "../dominio/estados";
 import { esUuid } from "../dominio/identificadores";
 import type { VentasDb } from "./esquema";
+import { LO_ANULADO } from "./lo-anulado-de-una-linea";
 import { crearLecturasDeTicket, type LecturasDeTicket } from "./lecturas-de-ticket";
 import type {
   TicketDeJornada,
@@ -24,21 +25,7 @@ import type {
  * es «corregido», qué es una cortesía) están en el dominio y en el SQL de abajo, escritas una sola vez. Ninguna usa el reloj: la misma
  * jornada da las mismas filas y la misma huella.
  */
-export type {
-  TicketDeJornada,
-  TicketPorCobranza,
-  AnulacionDeLaJornada,
-  CorreccionDeLaJornada,
-  CortesiaDeLaJornada,
-  CuentaAbierta,
-  ResumenDeVentas,
-  TicketPendienteDeFacturar,
-  CursorDePendientes,
-  FiltroDePendientes,
-  RenglonParaFacturar,
-  TicketParaFacturar,
-  FichaDeTicketLeida,
-} from "./tipos-de-lecturas";
+export type * from "./tipos-de-lecturas";
 
 export interface LecturasDeVentas extends LecturasDeTicket {
   ticketsDeLaJornada(
@@ -227,7 +214,7 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
            -- Sin motivo cuenta igual: ante la duda se muestra (un NULL en la comparación escondería la fila).
            and coalesce(c.motivo, '') <> all(${MOTIVOS_QUE_NO_SON_ANULACION}::text[])
         union all
-        select 'LINEA', l.cuenta_id, l.id, l.descripcion, round(coalesce(l.importe_fijo, l.precio_unitario * l.cantidad), 2)::text,
+        select 'LINEA', l.cuenta_id, l.id, l.descripcion, ${LO_ANULADO.importe}::numeric(18,2)::text,
                coalesce(l.motivo_de_anulacion, ''), l.anulada_por, l.anulada_en
           from linea_cuenta l
           join cuenta_consumo c on c.empresa_id = l.empresa_id and c.id = l.cuenta_id
@@ -371,13 +358,13 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
       const sucursales = filtro.sucursales === null ? null : [...filtro.sucursales];
       const c = filtro.despuesDe;
       const filas = await sql<Fila>`
-        select t.id, t.numero, t.sucursal_id, t.fecha_negocio::text as fecha_negocio, t.ejemplar_vigente, ev.total::text as total,
+        select t.id, t.numero, t.estado, t.sucursal_id, t.fecha_negocio::text as fecha_negocio, t.ejemplar_vigente, ev.total::text as total,
                co.creada_en as cobrado_en
           from ticket t
           join ticket_ejemplar ev on ev.empresa_id = t.empresa_id and ev.ticket_id = t.id and ev.numero_de_ejemplar = t.ejemplar_vigente
           left join cobranza_de_ticket co on co.empresa_id = t.empresa_id and co.ticket_id = t.id
          where t.empresa_id = ${empresa}
-           and (t.estado = 'COBRADO' or (${filtro.conEmitidos}::boolean and t.estado = 'EMITIDO'))
+           and (t.estado = 'COBRADO' or (t.estado = 'EMITIDO' and (${filtro.conEmitidos}::boolean or t.cargado_a_parte_id is not null)))
            and (${sucursales}::uuid[] is null or t.sucursal_id = any(${sucursales}::uuid[]))
            and (${filtro.fechaDesde}::date is null or t.fecha_negocio >= ${filtro.fechaDesde}::date)
            and (${filtro.fechaHasta}::date is null or t.fecha_negocio <= ${filtro.fechaHasta}::date)
@@ -388,6 +375,7 @@ export function crearRepositorioDeLecturas(db: Kysely<VentasDb>): LecturasDeVent
       return filas.rows.map((f) => ({
         ticketId: texto(f["id"]),
         numero: numero(f["numero"]),
+        estado: f["estado"] as EstadoDeTicket,
         sucursalId: texto(f["sucursal_id"]),
         fechaNegocio: texto(f["fecha_negocio"]),
         ejemplarVigente: numero(f["ejemplar_vigente"]),

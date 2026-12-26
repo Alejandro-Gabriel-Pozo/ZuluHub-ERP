@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
 import { crearCobroACuenta } from "../../src/composicion/cobro-a-cuenta";
 import {
   cobrarUnTicketACuenta,
@@ -192,6 +193,60 @@ describe.skipIf(base === null)("composición web: cobrar un ticket a cuenta (CC-
     expect(
       await ticketACobrarDelCliente(d, e.gerente, { clienteId: c, ticketId: delOtro.ticketId }),
     ).toEqual({ ok: true, dato: null });
+  });
+
+  /** Un pago aplicado a mano al cargo del ticket, por el libro (como lo deja una cobranza a cuenta anterior). */
+  const pagarEnCuenta = async (clienteId: string, ticketId: string, monto: string) => {
+    const cargo = (
+      await m.filas<{ id: string }>(
+        "select id from asiento_de_saldo where origen_tipo = 'ventas.ticket' and origen_id = $1 and anula_a is null",
+        [ticketId],
+      )
+    )[0]?.id as string;
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    valorDe(
+      await crearCobranzaACuenta({
+        transacciones: m.entorno as never,
+        reglas: m.reglas,
+      }).cobrarACuenta(e.gerente, {
+        claveDeIdempotencia: nuevaClave(),
+        clienteId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto },
+          },
+        ],
+      }),
+    );
+    return cargo;
+  };
+  it("con varios tickets pendientes la hoja los trae todos, propone el más viejo SIN pagos y el que tiene pagos sale marcado", async () => {
+    const c = await cliente();
+    const viejo = await aCuenta(c);
+    await pagarEnCuenta(c, viejo.ticketId, "400.00");
+    const hojaDe = async (ticketId?: string) => {
+      const r = await ticketACobrarDelCliente(d, e.gerente, {
+        clienteId: c,
+        ...(ticketId === undefined ? {} : { ticketId }),
+      });
+      if (!r.ok || r.dato === null) throw new Error(`sin hoja: ${JSON.stringify(r)}`);
+      return r.dato;
+    };
+    // Solo queda el pagado en parte: se abre ese, con su aviso.
+    expect((await hojaDe()).ticket).toMatchObject({ ticketId: viejo.ticketId, conPagos: true });
+    const nuevo = await aCuenta(c);
+    const sinPedir = await hojaDe();
+    expect(sinPedir.ticket).toMatchObject({ ticketId: nuevo.ticketId, conPagos: false });
+    expect(sinPedir.tickets.map((t) => [t.ticketId, t.conPagos])).toEqual([
+      [viejo.ticketId, true],
+      [nuevo.ticketId, false],
+    ]);
+    const pedido = await hojaDe(viejo.ticketId);
+    expect(pedido.ticket).toMatchObject({ ticketId: viejo.ticketId, conPagos: true });
+    expect(pedido.tickets).toEqual(sinPedir.tickets);
   });
 
   it("cobra el ticket: caja y cobranza del libro juntas, el saldo del cliente baja y la respuesta trae lo hecho", async () => {

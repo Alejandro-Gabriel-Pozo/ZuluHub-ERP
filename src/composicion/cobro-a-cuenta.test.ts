@@ -1,3 +1,5 @@
+import { PERMISOS_PARA_ABRIR_LA_HOJA } from "./cobrar-a-cuenta-web";
+import { DECLARACIONES_DE_CONSULTAS_DE_VENTAS } from "../modulos/ventas/publico";
 import { describe, expect, it } from "vitest";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { crearCobroACuenta, DECLARACIONES_DE_COBRO_A_CUENTA } from "./cobro-a-cuenta";
@@ -48,5 +50,18 @@ describe("las lecturas del libro de «Cobrar un ticket a cuenta»", () => {
       nombreDeLaSucursal: { accion: "cuenta_corriente.ver" },
       ticketACobrar: { accion: "ventas.ver" },
     });
+  });
+});
+
+describe("los permisos para abrir la hoja de cobro", () => {
+  it("son los de sus lecturas: ni uno menos (no se sabría cuál pedir) ni uno de más", () => {
+    const deLasLecturas = [
+      DECLARACIONES_DE_COBRO_A_CUENTA.cargoACobrarDelCliente,
+      DECLARACIONES_DE_COBRO_A_CUENTA.ticketACobrar,
+      DECLARACIONES_DE_COBRO_A_CUENTA.nombreDeLaSucursal,
+      DECLARACIONES_DE_CONSULTAS_DE_VENTAS.estadoDeCajasParaCobrar,
+      DECLARACIONES_DE_CONSULTAS_DE_VENTAS.opcionesParaCobrar,
+    ].map((d) => d.accion);
+    expect([...PERMISOS_PARA_ABRIR_LA_HOJA].sort()).toEqual([...new Set(deLasLecturas)].sort());
   });
 });

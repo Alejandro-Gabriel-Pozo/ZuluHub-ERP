@@ -364,6 +364,12 @@
   "ventas.ticket.estado.cobrado_y_facturado": {
     "porDefecto": "Cobrado y facturado"
   },
+  "ventas.ticket.estado.saldado_con_nota_de_credito": {
+    "porDefecto": "Saldado con nota de crédito"
+  },
+  "ventas.ticket.estado.saldado_por_compensacion": {
+    "porDefecto": "Saldado por compensación"
+  },
   "ventas.ticket.cobros": {
     "porDefecto": "Cobros"
   },
@@ -453,6 +459,33 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-131"
+    }
+  },
+  "ventas.error.venta_con_pagos_en_cuenta": {
+    "porDefecto": "Esta venta ya tiene pagos en la cuenta corriente del cliente. Cobrá lo que falta desde su cuenta.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-142"
+    }
+  },
+  "ventas.error.deuda_cambio": {
+    "porDefecto": "Esa deuda cambió. Revisá y volvé a cobrar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-032"
     }
   },
   "ventas.error.ticket_con_factura_vigente": {

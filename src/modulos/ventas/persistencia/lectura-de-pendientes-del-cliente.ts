@@ -7,8 +7,8 @@ import type { VentasDb } from "./esquema";
  * todo filtra por la empresa (un cliente de otra empresa no tiene tickets) y un texto que no es un UUID no es el id de ningún cliente.
  */
 export interface LecturaDePendientesDelCliente {
-  /** Si el cliente tiene algún ticket EMITIDO (cerrado y todavía sin cobrar ni anular) cargado a su nombre. */
-  hayTicketEmitido(empresa: EmpresaId, parteId: string): Promise<boolean>;
+  /** Los tickets EMITIDO (cerrados, sin cobrar en caja ni anular) cargados a nombre del cliente. */
+  ticketsEmitidos(empresa: EmpresaId, parteId: string): Promise<readonly string[]>;
   /**
    * Dónde cayó en caja lo que se le vendió al cliente: las sesiones de caja (`ticket.sesion_de_caja_id`) y los cobros (`aplicacion_de_cobro.cobro_id`, el id del movimiento de caja) de sus
    * tickets no anulados. Ventas no conoce las sesiones: la composición le pregunta a Caja cuáles siguen sin cerrar.
@@ -23,17 +23,16 @@ export function crearLecturaDePendientesDelCliente(
   db: Kysely<VentasDb>,
 ): LecturaDePendientesDelCliente {
   return {
-    async hayTicketEmitido(empresa, parteId) {
-      if (!esUuidCanonico(parteId)) return false;
-      const fila = await db
+    async ticketsEmitidos(empresa, parteId) {
+      if (!esUuidCanonico(parteId)) return [];
+      const filas = await db
         .selectFrom("ticket")
         .select("id")
         .where("empresa_id", "=", empresa)
         .where("cargado_a_parte_id", "=", parteId)
         .where("estado", "=", "EMITIDO")
-        .limit(1)
-        .executeTakeFirst();
-      return fila !== undefined;
+        .execute();
+      return filas.map((f) => f.id);
     },
     async cajaDeSusTickets(empresa, parteId) {
       if (!esUuidCanonico(parteId)) return { sesiones: [], cobros: [] };

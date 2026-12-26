@@ -65,3 +65,53 @@ export function entradaDeCobrarACuentaDelCliente(
 ): Resultado<EntradaWebDeCobrarACuentaDelCliente, ErrorDeEntrada> {
   return leer(formaDeCobrarACuentaDelCliente, crudo);
 }
+
+const formaDeCobrarDeuda = formaDeCobrarACuentaDelCliente.extend({
+  /** Las deudas marcadas, en orden; el tope y la repetición los juzga el caso de uso. */
+  primero: z.array(identificador).optional(),
+  /** El reparto que se mostró antes de confirmar: el servidor lo compara con el que va a escribir. */
+  esperado: z.array(z.strictObject({ cargoId: identificador, monto: decimal })),
+});
+
+export type EntradaWebDeCobrarDeuda = EntradaWebDeCobrarACuentaDelCliente &
+  Readonly<{
+    primero?: readonly string[] | undefined;
+    esperado: readonly Readonly<{ cargoId: string; monto: string }>[];
+  }>;
+
+export function entradaDeCobrarDeuda(
+  crudo: unknown,
+): Resultado<EntradaWebDeCobrarDeuda, ErrorDeEntrada> {
+  return leer(formaDeCobrarDeuda, crudo);
+}
+
+const formaDeLaVistaPreviaDeCobrarDeuda = z.strictObject({
+  clienteId: identificador,
+  monto: decimal,
+  primero: z.array(identificador).optional(),
+});
+
+export function entradaDeLaVistaPreviaDeCobrarDeuda(
+  crudo: unknown,
+): Resultado<
+  Readonly<{ clienteId: string; monto: string; primero?: readonly string[] | undefined }>,
+  ErrorDeEntrada
+> {
+  return leer(formaDeLaVistaPreviaDeCobrarDeuda, crudo);
+}
+
+const formaDeBuscarElCobro = z.strictObject({ claveIdempotencia: texto, clienteId: identificador });
+
+export function entradaDeBuscarElCobro(
+  crudo: unknown,
+): Resultado<Readonly<{ claveIdempotencia: string; clienteId: string }>, ErrorDeEntrada> {
+  return leer(formaDeBuscarElCobro, crudo);
+}
+
+const formaDeCobroReciente = z.strictObject({ clienteId: identificador });
+
+export function entradaDeCobroReciente(
+  crudo: unknown,
+): Resultado<Readonly<{ clienteId: string }>, ErrorDeEntrada> {
+  return leer(formaDeCobroReciente, crudo);
+}

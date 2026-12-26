@@ -62,7 +62,10 @@ export {
   type LecturasDeFacturasParaCargar,
   type NumeroDeComprobante,
 } from "../persistencia/lecturas-de-facturas-para-cargar";
-export { facturacionDeComprobantes } from "../persistencia/facturacion-de-comprobantes";
+export {
+  comprobantesEmitidosQueValen,
+  facturacionDeComprobantes,
+} from "../persistencia/facturacion-de-comprobantes";
 export type { FacturacionDeUnDocumento } from "../dominio/acreditacion";
 export {
   crearLecturasDeComprobantes,

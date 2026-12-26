@@ -185,6 +185,10 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.estado.cortesia": { porDefecto: "Cortesía" },
   "ventas.ticket.estado.por_cobrar": { porDefecto: "Por cobrar" },
   "ventas.ticket.estado.cobrado_y_facturado": { porDefecto: "Cobrado y facturado" },
+  "ventas.ticket.estado.saldado_con_nota_de_credito": {
+    porDefecto: "Saldado con nota de crédito",
+  },
+  "ventas.ticket.estado.saldado_por_compensacion": { porDefecto: "Saldado por compensación" },
   "ventas.ticket.cobros": { porDefecto: "Cobros" },
   // Devolver lo cobrado de un ticket desde su ficha (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026; la maqueta M3 es de otra cosa). «Devolver» figura «A CONFIRMAR» en M3 y «Devoluciones» es la sección de la ficha:
   // los dos esperan la aceptación del orquestador por delegación (filas 173 y 174). El motivo, «Cancelar», «Anular», «Anulado» y el genérico reusan las claves aprobadas.
@@ -231,6 +235,20 @@ export const TEXTOS_DE_VENTAS = {
     porDefecto: "El ticket está en una factura. Primero anulá la factura.",
     usos: AL_TRADUCIR_UN_COBRO,
     fuente: { decision: "DEC-VEN-131" },
+  },
+  // Cobrar por el ticket una venta a cuenta que ya tiene pagos aplicados (texto aprobado por el dueño el 25/12/2026).
+  "ventas.error.venta_con_pagos_en_cuenta": {
+    porDefecto:
+      "Esta venta ya tiene pagos en la cuenta corriente del cliente. Cobrá lo que falta desde su cuenta.",
+    largoMaximo: 120,
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-VEN-142" },
+  },
+  // «Cobrar deuda»: lo marcado o el total cambió mientras se cobraba (texto aprobado por el dueño el 25/12/2026).
+  "ventas.error.deuda_cambio": {
+    porDefecto: "Esa deuda cambió. Revisá y volvé a cobrar.",
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-CCL-032" },
   },
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",

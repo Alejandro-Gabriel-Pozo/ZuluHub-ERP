@@ -326,6 +326,7 @@ describe("los controles", () => {
           correccionesDeLaJornada: vacio,
         },
         servicios: { abiertoDeLaSucursal: () => Promise.resolve(null) },
+        saldadoDeVentas: { deLosTickets: () => Promise.resolve(new Map()) },
       },
       { empresaId: "e", sucursalId: "s", fechaDeNegocio: "2026-11-09" } as never,
     );

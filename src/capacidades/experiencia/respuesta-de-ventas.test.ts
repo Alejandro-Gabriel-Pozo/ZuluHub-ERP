@@ -17,7 +17,12 @@ describe("códigos públicos de ventas", () => {
       VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
       VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
       VENTAS_TICKET_EN_FACTURA_CARGADA: "ventas.error.ticket_en_factura",
+      VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
+      VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
     });
+    expect(CATALOGO_DE_TEXTOS["ventas.error.deuda_cambio"].porDefecto).toBe(
+      "Esa deuda cambió. Revisá y volvé a cobrar.",
+    );
     // Motivos corregibles (DEC-PAN-122): el texto aprobado por el dueño el 05/12/2026.
     expect(CATALOGO_DE_TEXTOS["ventas.error.caja_cerrada"].porDefecto).toBe(
       "Hay que abrir la caja para cobrar.",

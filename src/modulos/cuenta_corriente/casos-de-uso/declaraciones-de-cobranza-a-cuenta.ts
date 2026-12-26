@@ -18,6 +18,16 @@ export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
       },
     },
   },
+  cobrarDeuda: {
+    accion: "cuenta_corriente.cobrar_a_cuenta",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/cuenta-corriente-cobranza-a-cuenta.test.ts",
+        it: "COBRAR DEUDA, IDEMPOTENCIA: el mismo pedido dos veces (seguidas o a la vez) cobra una; con otras deudas marcadas es otra clave reutilizada",
+      },
+    },
+  },
   anularCobranzaACuenta: {
     accion: "cuenta_corriente.anular_cobranza_a_cuenta",
     repeticion: {
@@ -54,4 +64,13 @@ export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
 export const DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA = {
   previsualizarCobranzaACuenta: { accion: "cuenta_corriente.cobrar_a_cuenta" },
   saldoAFavorDelCliente: { accion: "cuenta_corriente.ver" },
+} as const satisfies Record<string, DeclaracionDeCaso>;
+
+/** «Cobrar deuda» (DEC-CCL-030): buscar quién debe y ver su hoja piden la acción de cobrar a cuenta, no la de ver la cuenta. */
+export const DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA = {
+  buscarClientesConDeuda: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  deudaParaCobrar: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  previsualizarCobrarDeuda: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  cobroDeDeudaPorClave: { accion: "cuenta_corriente.cobrar_a_cuenta" },
+  cobroReciente: { accion: "cuenta_corriente.cobrar_a_cuenta" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

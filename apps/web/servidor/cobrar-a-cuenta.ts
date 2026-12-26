@@ -2,6 +2,7 @@ import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   cobrarUnTicketACuenta,
+  PERMISOS_PARA_ABRIR_LA_HOJA,
   ticketACobrarDelCliente,
   type DependenciasDeCobrarACuentaWeb,
   type TicketACobrarParaLaPantalla,
@@ -20,6 +21,7 @@ import { dependenciasDeSesion } from "./sesion";
  */
 
 export type { TicketACobrarParaLaPantalla, TicketCobradoACuentaParaLaPantalla };
+export { PERMISOS_PARA_ABRIR_LA_HOJA };
 
 const dependencias: DependenciasDeCobrarACuentaWeb = {
   cobro: () => web.cobroACuenta(),

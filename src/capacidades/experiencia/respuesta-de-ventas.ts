@@ -16,6 +16,8 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
   VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
   VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
+  VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
+  VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

@@ -17,6 +17,7 @@ import { esUuid, numeroDeCorreccion } from "../casos-de-uso/calculo";
 import type { RenglonParaFacturar, TicketDeJornada } from "../persistencia/tipos-de-lecturas";
 import { esImprimible } from "./documento-del-ticket";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
+import { conSaldado, saldadosParaMostrar, type SaldadoParaMostrar } from "./saldados";
 
 /**
  * Las dos lecturas de «Tickets del día» (DDD:293): la lista de la jornada y la ficha de un ticket. Solo leen; las registra `consultas.ts`.
@@ -69,6 +70,8 @@ export type TicketDelDia = Readonly<{
   facturado: boolean;
   /** El cliente al que se le cargó la venta; la clave falta si el ticket no tiene. */
   cliente?: ClienteDelTicket;
+  /** Solo en una venta a cuenta EMITIDO que ya se saldó desde la cuenta. */
+  saldado?: SaldadoParaMostrar;
 }>;
 
 export type TicketsDelDia = Readonly<{
@@ -156,6 +159,7 @@ export async function ticketsDelDia(
   );
   if (!facturados.ok) return facturados;
   const clientes = await clientesDe(tx, contexto, filas);
+  const saldados = await saldadosParaMostrar(tx, contexto, filas);
   return ok({
     fechaNegocio: jornada,
     tickets: filas.map((f) => ({
@@ -168,6 +172,7 @@ export async function ticketsDelDia(
       emitidoEn: f.emitidoEn.toISOString(),
       facturado: facturados.valor.has(f.ticketId),
       ...conCliente(clientes.get(f.ticketId)),
+      ...conSaldado(saldados.get(f.ticketId)),
     })),
   });
 }
@@ -211,6 +216,8 @@ export type FichaDelTicketDelDia = Readonly<{
   imprimible: boolean;
   /** El cliente al que se le cargó la venta; la clave falta si el ticket no tiene. */
   cliente?: ClienteDelTicket;
+  /** Solo en una venta a cuenta EMITIDO que ya se saldó desde la cuenta. */
+  saldado?: SaldadoParaMostrar;
 }>;
 
 export type ErrorDeFichaDelTicketDelDia =
@@ -288,6 +295,9 @@ export async function fichaDelTicketDelDia(
     cobros,
     imprimible: esImprimible(t.estado),
     ...conCliente(clientes.get(t.id)),
+    ...conSaldado(
+      (await saldadosParaMostrar(tx, contexto, [{ ticketId: t.id, estado: t.estado }])).get(t.id),
+    ),
     anulacion:
       ficha.anulacion === null
         ? null

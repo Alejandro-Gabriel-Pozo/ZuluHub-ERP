@@ -13,6 +13,7 @@ import {
 } from "../../pruebas/ayudas";
 import type { MedioParaCobrar } from "../cobrar/modelo-de-cobro";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
+import type { SalidaDeLaVentaConPagos } from "./AvisoDeVentaConPagos";
 import { PantallaDeCobrarACuenta } from "./PantallaDeCobrarACuenta.cliente";
 import type { HojaParaCobrarALaCuenta, TicketCobradoALaCuenta } from "./modelo-de-cobrar-a-cuenta";
 import { textosDeCobrarACuenta } from "./textos-de-cobrar-a-cuenta";
@@ -58,10 +59,12 @@ const HOJA: HojaParaCobrarALaCuenta = {
     fechaNegocio: "2026-10-12",
     ejemplarId: "ejemplar-1",
     total: { moneda: "ARS", monto: "1000.00" },
+    conPagos: false,
     venceEl: "2026-12-09",
     vencida: false,
     sucursal: "Centro",
   },
+  tickets: [],
   cajas: [CAJA_ABIERTA],
   jornadaActual: { fechaDeNegocio: "2026-11-09", estado: "ABIERTA" },
   opciones: { medios: MEDIOS, marcasDeTarjeta: [{ id: "visa", nombre: "Visa" }] },
@@ -84,7 +87,13 @@ const nuevoId = () => `id-${String(++contador)}`;
 type Cobrar = (pedido: unknown) => Promise<Respuesta<TicketCobradoALaCuenta>>;
 
 async function pantalla(
-  o: Partial<{ hoja: HojaParaCobrarALaCuenta; puedeCobrar: boolean; cobrar: Cobrar }> = {},
+  o: Partial<{
+    hoja: HojaParaCobrarALaCuenta;
+    puedeCobrar: boolean;
+    cobrar: Cobrar;
+    salidaALaCuenta: SalidaDeLaVentaConPagos;
+    abrir: (ruta: string) => void;
+  }> = {},
 ) {
   const cobrar = vi.fn<Cobrar>(o.cobrar ?? (() => Promise.resolve({ ok: true, dato: COBRADO })));
   await render(
@@ -96,7 +105,11 @@ async function pantalla(
       cobrar={cobrar}
       hrefDeLaFicha="/caja/cuenta-corriente/cliente-1"
       hrefDeCobrarOtro="/caja/cuenta-corriente/cliente-1/cobrar"
+      salidaALaCuenta={
+        o.salidaALaCuenta ?? { href: "/caja/cuenta-corriente/cliente-1/cobrar-a-cuenta" }
+      }
       nuevoId={nuevoId}
+      {...(o.abrir === undefined ? {} : { abrir: o.abrir })}
       esperaEntreVerificacionesMs={10}
     />,
   );
@@ -363,6 +376,94 @@ describe("PantallaDeCobrarACuenta: cobrar", () => {
     await expect
       .element(page.getByText(/El saldo de Turismo Andino S. A. bajó a —\./))
       .toBeVisible();
+  });
+
+  it.each([
+    ["con permiso, con el enlace a su cuenta", { href: "/caja/x/cobrar-a-cuenta" }],
+    ["sin permiso, con a quién pedirlo", { motivo: "Pedíselo a alguien con ese permiso." }],
+  ] as const)("una venta que ya tiene pagos en la cuenta lo dice (%s)", async (_caso, salida) => {
+    await pantalla({
+      salidaALaCuenta: salida,
+      cobrar: () =>
+        Promise.resolve({ ok: false, error: errorDeCodigo("VENTAS_VENTA_CON_PAGOS_EN_CUENTA") }),
+    });
+    await userEvent.click(boton(COBRAR));
+    await expect
+      .element(
+        page.getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", {
+          exact: false,
+        }),
+      )
+      .toBeVisible();
+    const enlace = page.getByRole("link", { name: textosDeCobrarACuenta().cobrarALaCuenta });
+    if ("href" in salida) {
+      await expect.element(enlace).toHaveAttribute("href", salida.href);
+    } else {
+      expect(enlace.elements()).toHaveLength(0);
+      await expect.element(page.getByText(salida.motivo)).toBeVisible();
+    }
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  const DOS_TICKETS = [
+    {
+      ticketId: "ticket-0",
+      numero: 4820,
+      canal: "MOSTRADOR",
+      fechaNegocio: "2026-10-01",
+      conPagos: true,
+    },
+    {
+      ticketId: "ticket-1",
+      numero: 4821,
+      canal: "SALON",
+      fechaNegocio: "2026-10-12",
+      conPagos: false,
+    },
+  ] as const;
+  const selector = () => page.getByRole("combobox", { name: textosDeCobrarACuenta().ticket });
+
+  it("con varios tickets pendientes se elige cuál: están todos, arranca en el que propone el servidor y elegir otro abre su hoja", async () => {
+    const abrir = vi.fn<(ruta: string) => void>();
+    await pantalla({ hoja: { ...HOJA, tickets: DOS_TICKETS }, abrir });
+    await expect.element(selector()).toHaveValue("ticket-1");
+    expect(selector().element().querySelectorAll("option")).toHaveLength(2);
+    await userEvent.selectOptions(selector(), "ticket-0");
+    expect(abrir).toHaveBeenCalledWith("/caja/cuenta-corriente/cliente-1/cobrar?ticket=ticket-0");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("elegido otro ticket y mientras carga, «Cobrar» queda apagado y no se cobra el que se estaba viendo; al volver con «Atrás» se habilita", async () => {
+    const abrir = vi.fn<(ruta: string) => void>();
+    const { cobrar } = await pantalla({ hoja: { ...HOJA, tickets: DOS_TICKETS }, abrir });
+    await userEvent.selectOptions(selector(), "ticket-0");
+    await expect.element(boton(COBRAR)).toBeDisabled();
+    await expect.element(selector()).toBeDisabled();
+    await userEvent.click(boton(COBRAR), { force: true });
+    expect(cobrar).not.toHaveBeenCalled();
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    await expect.element(boton(COBRAR)).toBeEnabled();
+  });
+
+  it("un ticket con pagos abre con el aviso y su salida en lugar del formulario", async () => {
+    await pantalla({
+      hoja: { ...HOJA, ticket: { ...HOJA.ticket, conPagos: true }, tickets: DOS_TICKETS },
+    });
+    await expect
+      .element(
+        page.getByText("Esta venta ya tiene pagos en la cuenta corriente del cliente.", {
+          exact: false,
+        }),
+      )
+      .toBeVisible();
+    await expect.element(selector()).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: textosDeCobrarACuenta().cobrarALaCuenta }))
+      .toBeVisible();
+    expect(boton(COBRAR).elements()).toHaveLength(0);
+    expect(medio().elements()).toHaveLength(0);
+    expect(page.getByText(textosDeCobrarACuenta().nota).elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("un rechazo del servidor lo dice, no pasa a «Cobrado» y el siguiente intento lleva otra clave", async () => {

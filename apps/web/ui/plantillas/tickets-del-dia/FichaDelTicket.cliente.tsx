@@ -120,7 +120,7 @@ export function FichaDelTicket({
   }
 
   const estado = estadoEscrito(ficha);
-  const textoDelEstadoEscrito = textoDelEstado(estado, textos);
+  const textoDelEstadoEscrito = textoDelEstado(ficha, textos);
   // Sin permiso para devolver (DEC-PAN-138), el motivo se escribe UNA vez, en el primer botón apagado que haya, y los demás se describen con él.
   const sinPermiso = !permisoDeDevolver.permitida && !estaAnulado;
   const dondeVaElMotivo = !sinPermiso
