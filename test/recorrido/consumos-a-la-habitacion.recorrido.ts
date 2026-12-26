@@ -43,8 +43,8 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     );
     const parte = randomUUID();
     await dueno.query(
-      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
-       values ($1, $2, gen_random_uuid(), 'HUMANA', 'Gómez, Luz', $3)`,
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero)
+       values ($1, $2, gen_random_uuid(), 'HUMANA', 'Gómez, Luz', $3, 'DNI', '30123456')`,
       [parte, mundo.empresa, persona],
     );
     await dueno.query(

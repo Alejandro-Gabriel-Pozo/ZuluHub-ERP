@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type pg from "pg";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
@@ -7,7 +7,7 @@ import {
 } from "../../src/modulos/reservas/publico";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
-import { nombreUnico } from "./unicos";
+import { nombreUnico, numeroUnico } from "./unicos";
 import { FECHA_DE_NEGOCIO, valorDe, type MundoDeVentas } from "./ventas-apoyo";
 
 /** Apoyo de las pruebas de consumos a la habitación: estadías con sus casos de uso REALES, sobre la misma base que ventas. */
@@ -21,8 +21,8 @@ const DOBLE: Capacidad = {
   maximoCunas: 1,
 };
 
-/** Un DNI válido y prácticamente irrepetible (hay un documento por empresa). */
-export const dniAlAzar = () => String(10_000_000 + randomInt(80_000_000));
+/** Un DNI válido y único en la corrida (hay un documento por empresa). */
+export const dniUnico = () => String(100_000_000 + numeroUnico());
 
 export function ayudantesDeHabitaciones(m: MundoDeVentas) {
   const casos = crearCasosDeUsoDeReservas({ transacciones: m.entorno as never, reglas: m.reglas });
@@ -38,7 +38,7 @@ export function ayudantesDeHabitaciones(m: MundoDeVentas) {
     await m.dueno.query(
       `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero)
        values ($1, $2, gen_random_uuid(), 'HUMANA', $3, $4, 'DNI', $5)`,
-      [id, contexto.empresaId, nombreUnico("Huésped"), contexto.personaId, dniAlAzar()],
+      [id, contexto.empresaId, nombreUnico("Huésped"), contexto.personaId, dniUnico()],
     );
     await m.dueno.query(
       "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",

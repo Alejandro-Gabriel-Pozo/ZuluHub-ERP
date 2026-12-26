@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
   "decision": "Para ser responsable de la cuenta o recibir consumos, el cliente tiene que tener documento HOY (DNI, pasaporte o extranjero). Los consumos ya cargados quedan como están.",
-  "que_cambia": "Reemplaza «no es alta rápida». Un alta rápida a la que se le carga el documento pasa a valer; si se le saca, deja de valer. Antes de migrar se le lista al dueño cuántas estadías abiertas quedan bloqueadas. El aviso de la reserva dice «…falta el documento del cliente.» y lleva a completarlo.",
+  "que_cambia": "Reemplaza la regla anterior, que miraba el alta rápida. Con el documento cargado, un alta rápida vale; si se le saca, deja de valer. La reserva avisa que falta el documento y lleva a completarlo.",
   "donde": "Dueño 25/12/2026, opción A (vía Padre)."
 }

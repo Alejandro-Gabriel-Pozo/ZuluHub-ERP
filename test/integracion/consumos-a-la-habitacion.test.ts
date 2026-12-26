@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { ayudantesDeHabitaciones, dniAlAzar } from "./consumos-apoyo";
+import { ayudantesDeHabitaciones, dniUnico } from "./consumos-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { conAppDe } from "./fiscal-apoyo";
 import { fallo } from "./reservas-estadia-cliente-apoyo";
@@ -375,9 +375,9 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     await documento(null, null);
     expect(error(await vender(pedido(estadia)))).toBe("ESTADIA_SIN_CONSUMOS");
     expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 1, saldo: "1000.00" });
-    await documento("PASAPORTE", `AB${dniAlAzar().slice(0, 6)}`, "BR");
+    await documento("PASAPORTE", `P${dniUnico().slice(1)}`, "BR");
     valorDe(await vender(pedido(estadia)));
-    await documento("ID_EXTRANJERO", `X${dniAlAzar()}`, "CL");
+    await documento("ID_EXTRANJERO", `X${dniUnico()}`, "CL");
     valorDe(await vender(pedido(estadia)));
     expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 3, saldo: "3000.00" });
   });
@@ -577,7 +577,7 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     await m.dueno.query(
       `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero, documento_pais)
        values ($1, $2, gen_random_uuid(), 'JURIDICA', $3, $4, 'ID_EXTRANJERO', $5, 'BR')`,
-      [agencia, e.empresa, `Agencia ${agencia}`, e.gerente.personaId, `AG${dniAlAzar()}`],
+      [agencia, e.empresa, `Agencia ${agencia}`, e.gerente.personaId, `AG${dniUnico()}`],
     );
     await m.dueno.query("update estadia set parte_id = $2 where id = $1", [deAgencia, agencia]);
     const deOtroResponsable = await estadiaEnCasa();
