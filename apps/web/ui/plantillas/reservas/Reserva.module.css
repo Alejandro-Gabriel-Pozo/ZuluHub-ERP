@@ -237,3 +237,11 @@
 .habitaciones-a-vincular {
   margin: 0;
 }
+
+/* Un renglón de la cuenta: qué y cuánto, cada uno en su punta; con poco lugar el importe baja entero. */
+.renglon {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}

@@ -6,6 +6,11 @@ import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import {
+  pasarLasNochesALaCuenta,
+  verLaCuentaDeLaEstadia,
+  type DependenciasDeCuentaDeEstadiaWeb,
+} from "../../src/composicion/cuenta-de-estadia-web";
 import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
   armarCasosDeReservas,
@@ -519,7 +524,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       expect(antes).toMatchObject({
         cuenta: null,
         saldo: "0.00",
-        faltaParaAbrir: null,
+        delCliente: null,
         estadia: { titular: "Ana Pérez", estado: "EN_CASA", entrada: dia(0), salida: dia(4) },
       });
       expect(antes.productos.map((p) => p.id)).toEqual([alojamiento]);
@@ -527,6 +532,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       const posibles = antes.sinPasar.filter((r) => r.sePuedePasar).map((r) => r.id);
       expect(posibles).toHaveLength(1);
       const aunNo = antes.sinPasar.find((r) => !r.sePuedePasar);
+      expect(aunNo).toMatchObject({ noche: dia(1), desde: dia(2) });
       expect(
         error(
           await casos.pasarNochesALaCuenta(m.ctx(), {
@@ -546,19 +552,67 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       const despues = await cuentaDe(e.id);
       expect(despues.sinPasar.some((r) => r.sePuedePasar)).toBe(false);
       expect(despues.cargos).toHaveLength(1);
-      expect(despues.faltaParaAbrir).toBeNull();
+      expect(despues.delCliente).toBeNull();
     });
 
-    it("sin la cuenta abierta dice qué falta para abrirla: el cliente o su documento", async () => {
+    it("avisa del cliente que falta o de su documento", async () => {
       const sin = await enCasa({ parte: null });
-      expect((await cuentaDe(sin.id)).faltaParaAbrir).toBe("SIN_CLIENTE");
+      expect((await cuentaDe(sin.id)).delCliente).toBe("SIN_CLIENTE");
       const sinDocumento = await crearParte(dueno, m);
       const e = await enCasa({ parte: sinDocumento });
       await dueno.query(
         "update parte set documento_tipo = null, documento_numero = null, documento_pais = null where id = $1",
         [sinDocumento],
       );
-      expect((await cuentaDe(e.id)).faltaParaAbrir).toBe("SIN_DOCUMENTO");
+      expect((await cuentaDe(e.id)).delCliente).toBe("SIN_DOCUMENTO");
+    });
+
+    it("por la pantalla: pasar con doble clic y dos personas a la vez deja un solo cargo por noche; la sucursal ajena no ve nada", async () => {
+      const web = {
+        casosDeUso: () => casos,
+        consultas: () => consultas,
+        consultasDeVentas: () => ({
+          fichaDelTicketDelDia: () =>
+            Promise.resolve({ ok: false as const, error: "SIN_PERMISO" as const }),
+        }),
+        respuesta: { registrar: () => undefined },
+      } as unknown as DependenciasDeCuentaDeEstadiaWeb;
+      const e = await enCasa();
+      const ver = async () => {
+        const r = await verLaCuentaDeLaEstadia(web, m.ctx(), m.sucursal, e.id);
+        if (!r.ok) throw new Error(JSON.stringify(r.error));
+        return r.dato;
+      };
+      const antes = await ver();
+      expect(antes).toMatchObject({
+        abierta: false,
+        saldo: "0.00",
+        habitacion: expect.any(String),
+      });
+      expect(antes.paraPasar).toHaveLength(1);
+      const pasar = (clave: string) =>
+        pasarLasNochesALaCuenta(web, m.ctx(), m.sucursal, {
+          estadiaId: e.id,
+          clave,
+          renglonIds: antes.paraPasar,
+        });
+      // El mismo envío dos veces (doble clic): la misma respuesta.
+      const clave = id();
+      const [a, b] = await Promise.all([pasar(clave), pasar(clave)]);
+      expect([a.ok, b.ok]).toEqual([true, true]);
+      // Otra persona con la pantalla vieja: se le avisa que los datos cambiaron y no se pasa nada de nuevo.
+      const tarde = await pasar(id());
+      expect(tarde).toMatchObject({
+        ok: false,
+        error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" },
+      });
+      const despues = await ver();
+      expect(despues.cargos).toHaveLength(1);
+      expect(despues.saldo).toBe("100.00");
+      expect(despues.paraPasar).toEqual([]);
+      expect(despues.noches.every((n) => n.desde !== null)).toBe(true);
+      expect((await verLaCuentaDeLaEstadia(web, m.ctx(), otra.sucursal, e.id)).ok).toBe(false);
+      expect((await verLaCuentaDeLaEstadia(web, m.ctx(), "", e.id)).ok).toBe(false);
     });
 
     it("otra empresa no ve ni carga la cuenta ajena", async () => {

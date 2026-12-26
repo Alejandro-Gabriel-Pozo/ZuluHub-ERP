@@ -95,6 +95,8 @@ export type OfertasDeLaPantalla = Readonly<{
   crearCliente: boolean;
   /** Completar los datos de un cliente (su documento). */
   editarCliente: boolean;
+  /** Ver la cuenta de una estadía. */
+  verCuenta: boolean;
   /** «Reserva»: «Reprogramar» una habitación (DEC-RES-049). «Editar», «Cambiar producto» y «Vincular cliente» cuelgan de `editarEstadia` (la misma acción que exigen sus casos de uso). */
   reprogramarEstadia: boolean;
 }>;

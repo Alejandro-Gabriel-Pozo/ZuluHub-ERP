@@ -24,6 +24,7 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   editarEstadia: true,
   crearCliente: true,
   editarCliente: true,
+  verCuenta: true,
 };
 const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   id: "e1",

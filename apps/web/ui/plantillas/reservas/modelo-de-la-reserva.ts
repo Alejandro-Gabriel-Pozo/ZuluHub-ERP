@@ -14,6 +14,7 @@ import {
 } from "./modelo-de-cargar-reserva";
 import { precioDe, type OfertasDelPrecio, type PrecioLeido } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { enlaceALaCuenta } from "./enlace-a-la-cuenta";
 import { consumosDe } from "./consumos-de-la-habitacion";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
@@ -269,6 +270,7 @@ function tarjetaDe(
         ? null
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
     consumos: ABIERTA.has(e.estado) ? consumosDe(e, ofertas, d) : null,
+    cuenta: enlaceALaCuenta(e, datos.id, ofertas.verCuenta, d),
     version: e.version,
     precio: precioDe(
       e.precio,

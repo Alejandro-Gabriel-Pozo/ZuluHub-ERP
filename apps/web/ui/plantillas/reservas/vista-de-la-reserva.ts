@@ -152,6 +152,8 @@ export type ConsumosDeLaTarjeta = Readonly<{
 export type TarjetaDeLaReserva = Readonly<{
   /** Solo en una estadía abierta y para quien puede cambiarlo en algún sentido. */
   consumos?: ConsumosDeLaTarjeta | null | undefined;
+  /** «Ver cuenta», con su dirección; `null` si no se ofrece. */
+  cuenta?: Readonly<{ texto: string; href: string }> | null | undefined;
   precio: PrecioDeLaTarjeta | null;
   /** El id de la estadía. */
   id: string;

@@ -28,6 +28,8 @@ export type Cargo = Readonly<{
   /** `null` en un consumo. */
   renglonId: string | null;
   productoId: string | null;
+  /** La clave del renglón (`INCLUIDO`: lo que la tarifa trae sin cargo); `null` en un consumo o en un precio a mano. */
+  clave: string | null;
   /** La noche del renglón; `null` en un consumo. */
   noche: string | null;
   /** El ticket del bar; `null` en una noche. */

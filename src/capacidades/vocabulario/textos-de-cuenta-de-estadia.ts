@@ -1,0 +1,24 @@
+import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
+
+/**
+ * Los textos de la pantalla «Cuenta de la estadía». Son del dueño (26/12/2026, DEC-RES-115); «Pasar las noches a la cuenta» es el nombre ya aprobado del permiso (DEC-RES-063). Quién los consume lo
+ * declara `ficha-de-cuenta-de-estadia.ts`.
+ */
+const DE_LA_CUENTA: FuenteDeTexto = { decision: "DEC-RES-115" };
+const texto = (porDefecto: string, fuente: FuenteDeTexto = DE_LA_CUENTA) =>
+  ({ porDefecto, usos: ["DE_FICHA"], fuente }) as const;
+
+export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
+  "reservas.cuenta.titulo": texto("Cuenta de la estadía"),
+  "reservas.cuenta.noches_sin_pasar": texto("Noches sin pasar a la cuenta"),
+  "reservas.cuenta.sin_cargos": texto("Todavía no hay cargos en esta cuenta."),
+  "reservas.cuenta.se_puede_desde": {
+    ...texto("Se puede pasar desde el {fecha}."),
+    marcadores: ["fecha"],
+  },
+  "reservas.cuenta.falta_documento": {
+    ...texto("Falta el documento del cliente. Puede hacer falta para facturar."),
+    largoMaximo: 120,
+  },
+  "reservas.cuenta.pasar": texto("Pasar las noches a la cuenta", { decision: "DEC-RES-063" }),
+} as const;

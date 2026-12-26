@@ -99,6 +99,13 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
               titular: "Gómez, Luz",
               adultos: 2,
               menores: 0,
+              precio: {
+                id: randomUUID(),
+                productoId: await una(
+                  "select id as v from producto where empresa_id = $1 and se_vende and clase_de_uso = 'VENDIBLE' order by nombre limit 1",
+                ),
+                total: "2000",
+              },
             },
           ],
         }),
@@ -220,6 +227,24 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
         "Esta habitación no permite cargar consumos. Cobralo en el momento o avisá a Recepción.",
       )
       .waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("desde la reserva se ve la cuenta y la noche se pasa con doble toque: un solo cargo", async () => {
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Ver cuenta" }).click();
+    await pagina.getByRole("heading", { name: "Noches sin pasar a la cuenta" }).waitFor();
+    const cargos = () =>
+      contar(
+        "select count(*)::text as n from cargo_de_folio where empresa_id = $1 and origen = 'NOCHE_LIQUIDADA'",
+      );
+    expect(await cargos()).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Pasar las noches a la cuenta" }).dblclick();
+    await pagina.getByText("Se puede pasar desde el").waitFor();
+    await pagina.waitForLoadState("networkidle");
+    expect(await cargos()).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
@@ -27,8 +28,8 @@ export type CuentaDeLaEstadia = Readonly<{
   cargos: readonly Cargo[];
   /** La suma de los cargos (texto decimal): «saldo hoy». */
   saldo: string;
-  /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar. */
-  sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean }>)[];
+  /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
+  sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
   /** El encabezado: qué habitación, de quién y cuándo. */
   estadia: Readonly<{
     habitacion: string;
@@ -40,20 +41,28 @@ export type CuentaDeLaEstadia = Readonly<{
   }>;
   /** El nombre de cada producto que figura en los cargos y en las noches sin pasar. */
   productos: readonly Readonly<{ id: string; nombre: string }>[];
-  /** Por qué no se podría abrir la cuenta al pasar (la base lo exige, 0255); `null` si ya está abierta o se puede. */
-  faltaParaAbrir: "SIN_CLIENTE" | "SIN_DOCUMENTO" | "CLIENTE_INACTIVO" | null;
+  /** Lo que la pantalla avisa del cliente de la estadía: sin cliente no hay a quién abrirle la cuenta; sin documento puede hacer falta para facturar. */
+  delCliente: "SIN_CLIENTE" | "SIN_DOCUMENTO" | null;
 }>;
 
-async function loQueFaltaParaAbrir(
+async function loDelCliente(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   parteId: string | null,
-): Promise<CuentaDeLaEstadia["faltaParaAbrir"]> {
-  if (parteId === null) return "SIN_CLIENTE";
-  const parte = await tx.partes.obtener(contexto.empresaId, parteId);
+): Promise<CuentaDeLaEstadia["delCliente"]> {
+  const parte = parteId === null ? null : await tx.partes.obtener(contexto.empresaId, parteId);
   if (parte === null) return "SIN_CLIENTE";
-  if (parte.estado !== "ACTIVA") return "CLIENTE_INACTIVO";
   return parte.documento === null ? "SIN_DOCUMENTO" : null;
+}
+
+/** El primer día en que una noche que hoy no se puede pasar se va a poder: la de la entrada, ese día; las demás, al siguiente. */
+function desdeCuando(noche: string, entrada: string): string {
+  if (noche <= entrada) return entrada;
+  const civil = fechaCivilDesdeTexto(noche);
+  if (!civil.ok) throw new Error("una noche que no es una fecha");
+  const siguiente = sumarDiasCiviles(civil.valor, 1);
+  if (!siguiente.ok) throw new Error(siguiente.error);
+  return siguiente.valor;
 }
 
 /** La cuenta de una estadía (guard `folios.ver`; la sucursal en el alcance de quien mira): sus cargos, el saldo y lo que falta pasar. Los importes los suma la base. */
@@ -93,7 +102,14 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
             cuenta === null ? [] : await tx.cuentasDeEstadia.cargos(contexto.empresaId, cuenta.id);
           const sinPasar = renglones
             .filter((r) => r.liquidacionId === null)
-            .map((r) => ({ ...r, sePuedePasar: elRenglonSePuedePasar(r, estadia, hoy.valor) }));
+            .map((r) => {
+              const sePuedePasar = elRenglonSePuedePasar(r, estadia, hoy.valor);
+              return {
+                ...r,
+                sePuedePasar,
+                desde: sePuedePasar ? null : desdeCuando(r.noche, estadia.entrada),
+              };
+            });
           const fila = await tx.estadias.deLaListaPorId(contexto.empresaId, estadia.id);
           if (fila === null) return err("ESTADIA_NO_ENCONTRADA");
           return ok({
@@ -118,8 +134,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
                 c.productoId === null ? [] : [{ productoId: c.productoId }],
               ),
             ]),
-            faltaParaAbrir:
-              cuenta === null ? await loQueFaltaParaAbrir(tx, contexto, estadia.parteId) : null,
+            delCliente: await loDelCliente(tx, contexto, estadia.parteId),
           });
         },
       );

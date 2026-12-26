@@ -123,6 +123,11 @@ export function PantallaDeLaReserva({
                   ventana={reserva.ventana}
                 />
               )}
+              {t.cuenta == null ? null : (
+                <EnlaceDeAccion variante="secundaria" href={t.cuenta.href}>
+                  {t.cuenta.texto}
+                </EnlaceDeAccion>
+              )}
               {t.consumos == null ? null : (
                 <ConsumosDeLaHabitacion
                   consumos={t.consumos}

@@ -1599,5 +1599,49 @@
     "fuente": {
       "decision": "DEC-RES-077"
     }
+  },
+  "reservas.cuenta.titulo": {
+    "porDefecto": "Cuenta de la estadía",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    }
+  },
+  "reservas.cuenta.noches_sin_pasar": {
+    "porDefecto": "Noches sin pasar a la cuenta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    }
+  },
+  "reservas.cuenta.sin_cargos": {
+    "porDefecto": "Todavía no hay cargos en esta cuenta.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    }
+  },
+  "reservas.cuenta.se_puede_desde": {
+    "porDefecto": "Se puede pasar desde el {fecha}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    },
+    "marcadores": ["fecha"]
+  },
+  "reservas.cuenta.falta_documento": {
+    "porDefecto": "Falta el documento del cliente. Puede hacer falta para facturar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.cuenta.pasar": {
+    "porDefecto": "Pasar las noches a la cuenta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-063"
+    }
   }
 }
