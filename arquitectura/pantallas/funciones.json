@@ -1276,10 +1276,28 @@
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
     },
     "cuenta_corriente.cobrarDeuda": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "La pantalla «Cobrar deuda» va en el PR siguiente.",
-      "tramo": "M1, pantalla «Cobrar deuda».",
-      "vence": "2027-02-19"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.buscarClientesConDeuda": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda"
+    },
+    "cuenta_corriente.previsualizarCobrarDeuda": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.cobroDeDeudaPorClave": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.cobroReciente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
+    },
+    "cuenta_corriente.deudaParaCobrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cobrar-deuda/[clienteId]"
     },
     "cuenta_corriente.anularCompensacion": {
       "estado": "CON_PANTALLA",
