@@ -22,6 +22,7 @@ export type InformeDeAnulacionesParaLaPantalla = Readonly<{
     mesa: number | null;
     ticket: number | null;
     enviada: boolean | null;
+    quePaso: "VOLVIO_O_NO_SE_PREPARO" | "SE_PERDIO" | "SIN_DATO" | null;
   }>[];
   porPersona: readonly Readonly<{
     tipo: Tipo;
@@ -74,6 +75,11 @@ export function armarLasAnulaciones(
       const propias = filas.filter((f) => f.tipo === tipo);
       return propias.length === 0 ? [] : [{ rotulo: rotulos[tipo], tabla: tabla(tipo, propias) }];
     });
+  const queFue = {
+    VOLVIO_O_NO_SE_PREPARO: t.volvio,
+    SE_PERDIO: t.sePerdio,
+    SIN_DATO: t.sinDato,
+  } as const;
   // Un ticket anulado se busca por su número; lo demás, por la mesa (sin mesa, queda vacío).
   const mesaOTicket = (a: InformeDeAnulacionesParaLaPantalla["detalle"][number]): string =>
     a.ticket !== null ? t.numeroDeTicket(a.ticket) : a.mesa !== null ? t.numeroDeMesa(a.mesa) : "";
@@ -107,7 +113,7 @@ export function armarLasAnulaciones(
           t.importe,
           t.motivo,
           t.mesaOTicket,
-          ...(esProducto ? [t.estado] : []),
+          ...(esProducto ? [t.estado, t.quePaso] : []),
         ],
         numericas: [
           false,
@@ -116,7 +122,7 @@ export function armarLasAnulaciones(
           true,
           false,
           false,
-          ...(esProducto ? [false] : []),
+          ...(esProducto ? [false, false] : []),
         ],
         filas: filas.map((a) => [
           fechaYHoraParaMostrar(a.cuando),
@@ -127,7 +133,12 @@ export function armarLasAnulaciones(
           formatearImporte(a.importe.monto),
           a.motivo,
           mesaOTicket(a),
-          ...(esProducto ? [a.enviada === true ? t.enviado : t.sinEnviar] : []),
+          ...(esProducto
+            ? [
+                a.enviada === true ? t.enviado : t.sinEnviar,
+                a.quePaso === null ? "" : queFue[a.quePaso],
+              ]
+            : []),
         ]),
       };
     }),

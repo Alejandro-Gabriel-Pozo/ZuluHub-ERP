@@ -2,6 +2,10 @@ import { sql, type Kysely } from "kysely";
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { MOTIVOS_QUE_NO_SON_ANULACION } from "../dominio/motivo";
+import {
+  quePasoConElProducto,
+  type QuePasoConElProducto,
+} from "../dominio/que-paso-con-el-producto";
 import type { VentasDb } from "./esquema";
 
 /**
@@ -30,6 +34,8 @@ export type AnulacionDelInforme = Readonly<{
   ticket: number | null;
   /** Solo en PRODUCTO: si la línea había salido en una comanda. */
   enviada: boolean | null;
+  /** Solo en PRODUCTO: ver `quePasoConElProducto`. */
+  quePaso: QuePasoConElProducto | null;
 }>;
 
 export type InformeDeAnulaciones = Readonly<{
@@ -96,12 +102,13 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
         ), bajas as (
           select 'PRODUCTO' as tipo, l.quien, l.cuando, l.descripcion as producto, l.cantidad, l.importe, l.motivo, l.cuenta_id,
                  null::integer as ticket,
-                 exists (select 1 from renglon_de_envio r where r.empresa_id = ${empresa} and r.linea_id = l.id) as enviada
+                 exists (select 1 from renglon_de_envio r where r.empresa_id = ${empresa} and r.linea_id = l.id) as enviada,
+                 (select a.destino from anulacion_posterior a where a.empresa_id = ${empresa} and a.linea_id = l.id) as destino
             from lineas l
           union all
-          select 'CUENTA', quien, cuando, null, null, importe, motivo, id, null, null from cuentas
+          select 'CUENTA', quien, cuando, null, null, importe, motivo, id, null, null, null from cuentas
           union all
-          select 'TICKET', quien, cuando, null, null, importe, motivo, cuenta_id, numero, null from tickets
+          select 'TICKET', quien, cuando, null, null, importe, motivo, cuenta_id, numero, null, null from tickets
         ), renglones as (
           select 'PRODUCTO' as tipo, producto_id, descripcion, cantidad, importe, cuando from lineas
           union all
@@ -117,7 +124,7 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
 
       const detalle = await sql<Fila>`${base}
         select b.tipo, b.quien, b.cuando, b.producto, b.cantidad::text as cantidad, b.importe::numeric(18,2)::text as importe, b.motivo,
-               b.ticket, b.enviada, m.numero as mesa
+               b.ticket, b.enviada, b.destino, m.numero as mesa
           from bajas b
           left join ocupacion_de_mesa o on o.empresa_id = ${empresa} and o.cuenta_id = b.cuenta_id
           left join mesa m on m.empresa_id = o.empresa_id and m.id = o.mesa_id
@@ -147,6 +154,13 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
           mesa: f["mesa"] === null ? null : Number(f["mesa"]),
           ticket: f["ticket"] === null ? null : Number(f["ticket"]),
           enviada: f["enviada"] === null ? null : f["enviada"] === true,
+          quePaso:
+            f["tipo"] === "PRODUCTO"
+              ? quePasoConElProducto({
+                  destino: opcional(f["destino"]),
+                  enviada: f["enviada"] === true,
+                })
+              : null,
         })),
         porPersona: personas.rows.map((f) => ({
           tipo: f["tipo"] as TipoDeAnulacion,

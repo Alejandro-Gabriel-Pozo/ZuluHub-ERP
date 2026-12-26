@@ -34,6 +34,7 @@ const INFORME = {
       mesa: 4,
       ticket: null,
       enviada: false,
+      quePaso: null,
       // Un dato que la consulta trajera de más no sale.
       secreto: "x",
     },
@@ -80,6 +81,7 @@ describe("anulacionesParaLaPantalla", () => {
             mesa: 4,
             ticket: null,
             enviada: false,
+            quePaso: null,
           },
         ],
         porPersona: [
