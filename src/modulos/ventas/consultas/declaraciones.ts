@@ -22,4 +22,5 @@ export const DECLARACIONES_DE_CONSULTAS = {
   anulacionesDeLaJornada: { accion: "ventas.ver" },
   correccionesDeLaJornada: { accion: "ventas.ver" },
   cortesiasDeLaJornada: { accion: "ventas.ver" },
+  informeDeAnulaciones: { accion: "informe_de_anulaciones.ver" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

@@ -89,7 +89,7 @@ describe("ninguna acción está en dos partes", () => {
       0,
     );
     expect(suma).toBe(Object.keys(PERMISOS_DE_EMPRESA).length);
-    expect(suma).toBe(277);
+    expect(suma).toBe(278);
   });
 
   it("violación inyectada: una acción en dos partes se detecta (la segunda pisaría a la primera)", () => {

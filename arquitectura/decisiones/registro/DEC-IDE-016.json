@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-016",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "En el informe de anulaciones los totales de «Producto», «Cuenta» y «Ticket» van separados, sin ninguno que los sume. Los tickets entran en la etapa 1 y no va la leyenda que avisaba que faltaban.",
+  "que_cambia": "«Por persona» se agrupa por persona y tipo; «Por producto», por tipo y producto; cada total se rotula con su tipo. La aclaración «Muestra quién registró la anulación. No indica por sí solo un error.» se mantiene.",
+  "donde": "Dueño 25/12/2026, transmitido por el orquestador: «De acuerdo: tickets en la etapa 1 y sin la leyenda. Los totales de «Ticket», «Cuenta» y «Producto» van separados, para no contar dos veces la misma venta.»"
+}

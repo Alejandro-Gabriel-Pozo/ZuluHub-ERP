@@ -33,7 +33,37 @@ const FUENTE_DEL_COBRO =
   "Pedernal-docs/11-especificaciones/conceptos/pantalla-cobrar.md y servidor-del-mostrador-minimo.md §7; la maqueta de venta rápida `venta-rapida-v4.html` (zona cobro, carpeta de prototipos de Pedernal-docs 10-ux-ui); decisión 129 (datos opcionales del cobro) y filas 171, 172 y 175 de 11-especificaciones/decisiones-del-dueno-2026-11.md";
 const PROPOSITO_DEL_COBRO = (para: string): Proposito => ({ para, fuente: FUENTE_DEL_COBRO });
 
+// El informe de anulaciones: los tres filtros (DEC-IDE-015). Qué sucursal y qué período valen lo decide la consulta.
+const FORMULARIO_DE_ANULACIONES =
+  "apps/web/ui/plantillas/anulaciones/FormularioDeAnulaciones.cliente.tsx";
+const DE_ANULACIONES = (ficha: string, para: string) =>
+  ({
+    ficha,
+    propositos: [
+      {
+        para,
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-75 (el informe de anulaciones, aprobado por el dueño el 25/12/2026; DEC-IDE-015 y DEC-IDE-016); quién: informe_de_anulaciones.ver (gerente y administrador)",
+      },
+    ],
+    consumidores: [FORMULARIO_DE_ANULACIONES],
+    ponerPor: ["informe_de_anulaciones.ver"],
+    requiere: REQUIERE_VENTAS,
+  }) as const;
+
 export const DATOS_DE_VENTAS = {
+  "sucursal-del-informe-de-anulaciones": DE_ANULACIONES(
+    "src/modulos/ventas/consultas/informe-de-anulaciones.ts",
+    "Sucursal cuyo informe de anulaciones se mira: una sola, de las que el alcance de la persona deja ver; por defecto la elegida en el dispositivo.",
+  ),
+  "fecha-desde-del-informe-de-anulaciones": DE_ANULACIONES(
+    "src/primitivas/tiempo/fecha-civil.ts",
+    "Primer día (inclusive) del período del informe de anulaciones.",
+  ),
+  "fecha-hasta-del-informe-de-anulaciones": DE_ANULACIONES(
+    "src/primitivas/tiempo/fecha-civil.ts",
+    "Último día (inclusive) del período del informe de anulaciones; el período más largo lo impone el servidor.",
+  ),
   "cantidad-de-venta": {
     ficha: "src/primitivas/cantidad/cantidad.ts",
     propositos: [

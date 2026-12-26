@@ -128,6 +128,13 @@
     "apps/web/servidor/gastos.ts",
     "apps/web/ui/plantillas/compras/gastos/*"
   ],
+  "test/web/ficha-de-anulaciones.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas/anulaciones/**",
+    "apps/web/servidor/anulaciones.ts",
+    "apps/web/ui/navegacion/menu*",
+    "apps/web/ui/plantillas/anulaciones/*",
+    "apps/web/ui/plantillas/venta/rutas-de-venta.ts"
+  ],
   "test/web/ficha-de-gasto-por-rubro.test.ts": [
     "apps/web/app/s/app/(operacion)/compras/gasto-por-rubro/**",
     "apps/web/pantallas/descarga-del-gasto-por-rubro.ts",
