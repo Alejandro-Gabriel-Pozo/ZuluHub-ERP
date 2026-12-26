@@ -20,7 +20,7 @@ export function importeParaMostrar(texto: string): Resultado<string, ErrorDeImpo
 }
 
 /** Un precio unitario trae hasta 6 decimales (`numeric(18,6)`): como lo guarda la base, «500.000000». */
-const PRECIO_CON_MAS_DE_DOS_DECIMALES = /^\d{1,9}\.\d{2}\d*[1-9]$/;
+const PRECIO_CON_MAS_DE_DOS_DECIMALES = /^\d+\.\d{2}\d*[1-9]$/;
 
 /**
  * UN PRECIO UNITARIO PARA EL PAPEL: se quitan SOLO los ceros que sobran y NUNCA se redondea. Si de verdad tiene más de 2 decimales no hay forma fiel de escribirlo
