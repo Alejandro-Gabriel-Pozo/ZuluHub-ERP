@@ -10,7 +10,7 @@ import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } fr
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * «Pedir el pago de facturas a Administración» en la app REAL: se elige el destinatario, se carga una factura, se llega a la pantalla desde la ficha del proveedor y un DOBLE CLIC real en «Enviar pedido» es UN pedido
+ * «Pedir el pago de facturas a Administración» en la app REAL: se elige el destinatario, se carga una factura, se llega a la pantalla desde la ficha del proveedor y un DOBLE CLIC real en «Enviar con CBU pendiente» es UN pedido
  * y UN trabajo de correo. El correo va configurado con valores de prueba: el envío lo hace el trabajo, que acá no corre.
  */
 const base = inject("baseDePruebas");
@@ -91,7 +91,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await mundo?.cerrar();
   });
 
-  it("desde la ficha del proveedor: un DOBLE CLIC real en «Enviar pedido» es UN pedido", async () => {
+  it("desde la ficha del proveedor: un DOBLE CLIC real en «Enviar con CBU pendiente» es UN pedido", async () => {
     await ir("/compras/pedidos-de-pago/destinatario");
     await pagina.getByLabel("Email").fill("administracion@ejemplo.test");
     const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
@@ -128,7 +128,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
     await pagina.getByRole("checkbox").check();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    await pagina.getByRole("button", { name: "Enviar pedido", exact: true }).dblclick();
+    await pagina.getByRole("button", { name: "Enviar con CBU pendiente", exact: true }).dblclick();
     await pagina.waitForURL(new RegExp(`/compras/proveedores/${proveedor}$`));
     expect(await contar("select count(*) as n from pedido_de_pago where empresa_id = $1")).toBe(1);
     expect(
@@ -192,6 +192,11 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await pagina.getByRole("dialog").getByLabel("Con quién se confirmó").selectOption({
       label: "ventas@ejemplo.test",
     });
+    const confirmacion = pagina.getByRole("dialog");
+    await confirmacion.getByLabel("Cómo se habló").selectOption({ label: "WhatsApp" });
+    await confirmacion.getByLabel("Nombre de quien atendió").fill("Marta");
+    await confirmacion.getByLabel("Fecha en que se habló").fill("2026-12-20");
+    await confirmacion.getByLabel("De dónde salió el contacto").selectOption({ label: "Factura" });
     await pagina.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
     await pagina.getByText("CBU cargado y confirmado").waitFor();
     expect(
