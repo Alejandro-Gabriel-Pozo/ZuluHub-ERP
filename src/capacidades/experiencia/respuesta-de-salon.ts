@@ -19,6 +19,8 @@ export const CLAVES_DE_ERRORES_DE_SALON = {
   SALON_SERVICIO_NO_ABIERTO: "salon.texto.no_hay_un_servicio_abierto",
   SALON_UNICO_PLATO_DE_LA_CUENTA: "salon.error.unico_plato_de_la_cuenta",
   SALON_CUENTA_CAMBIO: "salon.error.cuenta_cambio",
+  // La precuenta que no se puede armar (dueño, 26/12/2026; DEC-VEN-163).
+  SALON_PAPEL_DE_LA_CUENTA: "salon.error.no_se_pudo_armar_el_papel",
   SALON_UNIR_NO_SE_PUEDEN_UNIR: "salon.texto.unir_no_se_pueden_unir",
   SALON_UNIR_MESA_LIBRE: "salon.texto.unir_mesa_libre",
   SALON_UNIR_LA_MESA_YA_TIENE_UN_COBRO: "salon.texto.unir_la_mesa_ya_tiene_un_cobro",

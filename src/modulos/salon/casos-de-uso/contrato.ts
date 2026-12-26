@@ -5,6 +5,7 @@ import type { TxDeComandas } from "../../comandas/publico";
 import type {
   CuentaCorrienteDeVentas,
   CuentaDeEstadiaDeVentas,
+  HabitacionDelTicket,
   StockDeVentas,
 } from "../../ventas/publico";
 import type { RepositoriosDeSalon } from "../persistencia/repositorios-de-salon";
@@ -34,4 +35,6 @@ export type DependenciasDeSalon = Readonly<{
   cuentaCorriente?: CuentaCorrienteDeVentas<TxDeSalon> | undefined;
   /** La cuenta de la estadía (DEC-RES-101): sin ella no se carga ninguna mesa a una habitación. */
   cuentaDeEstadia?: CuentaDeEstadiaDeVentas<TxDeSalon> | undefined;
+  /** El número de la habitación a la que se cargó una parte, para la precuenta (DEC-VEN-162). Va junto con `cuentaDeEstadia`. */
+  habitacionDelTicket?: HabitacionDelTicket<TxDeSalon> | undefined;
 }>;
