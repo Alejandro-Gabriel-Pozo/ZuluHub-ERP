@@ -7,6 +7,7 @@ import { crearAsignarSucursales } from "./asignar-sucursales";
 import { crearCancelarTraspaso } from "./cancelar-traspaso";
 import type { DependenciasDeIdentidad } from "./contrato";
 import { crearCrearRol } from "./crear-rol";
+import { crearEditarNombreParaMostrar } from "./editar-nombre-para-mostrar";
 import type { DECLARACIONES } from "./declaraciones";
 import { crearEditarRol } from "./editar-rol";
 import { crearInvitarUsuario } from "./invitar-usuario";
@@ -29,6 +30,7 @@ export function crearCasosDeUsoDeIdentidad(dependencias: DependenciasDeIdentidad
     // H6: administración de usuarios (T3a, T3b) y traspaso de gerencia (T4).
     revocarInvitacion: crearRevocarInvitacion(dependencias),
     asignarSucursales: crearAsignarSucursales(dependencias),
+    editarNombreParaMostrar: crearEditarNombreParaMostrar(dependencias),
     proponerTraspaso: crearProponerTraspaso(dependencias),
     cancelarTraspaso: crearCancelarTraspaso(dependencias),
     aceptarTraspaso: crearAceptarTraspaso(dependencias),

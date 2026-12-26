@@ -30,6 +30,8 @@ export type PropsDeCampo = Readonly<{
   /** Marca el campo como inválido sin mostrar ningún texto (`CajaDeCampo`). */
   invalido?: boolean | undefined;
   deshabilitado?: boolean;
+  /** El id de un mensaje de afuera que explica este campo (`CajaDeCampo`). */
+  descritoPor?: string | undefined;
 }>;
 
 /** Campo de texto con etiqueta visible y el error asociado por ARIA. Para importes está `CampoImporte`. */
@@ -51,6 +53,7 @@ export function Campo({
   ayuda,
   error,
   invalido,
+  descritoPor,
   deshabilitado = false,
 }: PropsDeCampo) {
   return (
@@ -61,6 +64,7 @@ export function Campo({
       ayuda={ayuda}
       error={error}
       invalido={invalido}
+      descritoPor={descritoPor}
       control={(datos) => (
         <input
           {...datos}

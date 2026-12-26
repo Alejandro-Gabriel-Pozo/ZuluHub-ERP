@@ -176,6 +176,45 @@
       "decision": "DEC-0852"
     }
   },
+  "usuarios.campo.nombre_para_mostrar": {
+    "porDefecto": "Nombre para mostrar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/usuarios/modelo-de-usuarios.ts",
+        "nombre": "armarElEditorDeNombre"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-017"
+    }
+  },
+  "usuarios.error.nombre_invalido": {
+    "porDefecto": "El nombre no es válido. Usá al menos una letra, sin emojis ni @.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-usuarios.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_USUARIOS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-019"
+    }
+  },
+  "usuarios.error.nombre_cambiado": {
+    "porDefecto": "Otra persona cambió los datos de este usuario. Revisalo y volvé a guardar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-usuarios.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_USUARIOS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-019"
+    }
+  },
   "usuarios.invitar.enviar": {
     "porDefecto": "Enviar invitación",
     "usos": [

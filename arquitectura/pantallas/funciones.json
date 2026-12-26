@@ -1626,6 +1626,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/cuenta/roles"
     },
+    "identidad.editarNombreParaMostrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/usuarios"
+    },
     "identidad.asignarSucursales": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/cuenta/usuarios"

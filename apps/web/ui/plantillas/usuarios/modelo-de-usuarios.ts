@@ -265,3 +265,26 @@ export function armarElEditorDeSucursales(
     opciones,
   };
 }
+
+export type EditorDeNombreArmado = Readonly<{
+  /** «Nombre para mostrar». */
+  rotulo: string;
+  /** «Guardar». */
+  guardar: string;
+  valorInicial: string;
+  /** La versión que se vio: la devuelve el guardado. */
+  version: number;
+}>;
+
+/** El campo «Nombre para mostrar» de la ficha. Puro: el servidor decide si hay campo y qué forma se admite. */
+export function armarElEditorDeNombre(
+  actual: Readonly<{ nombre: string; version: number }>,
+  diccionario: DiccionarioResuelto = {},
+): EditorDeNombreArmado {
+  return {
+    rotulo: texto(diccionario, "usuarios.campo.nombre_para_mostrar"),
+    guardar: texto(diccionario, "catalogo.accion.guardar"),
+    valorInicial: actual.nombre,
+    version: actual.version,
+  };
+}

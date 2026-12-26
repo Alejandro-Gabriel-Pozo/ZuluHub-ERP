@@ -44,10 +44,11 @@ const unico = (rol: RolDeEmpresa): Membresia => ({
 });
 
 describe("los roles que cuentan como admin para ULTIMO_ADMIN son los que gestionan usuarios", () => {
-  it("las acciones de gestión de usuarios son las seis declaradas por identidad, y las de gerencia quedan afuera", () => {
+  it("las acciones de gestión de usuarios son las siete declaradas por identidad, y las de gerencia quedan afuera", () => {
     expect([...ACCIONES_DE_USUARIOS].sort()).toEqual([
       "usuarios.apagar",
       "usuarios.asignar_sucursales",
+      "usuarios.editar_nombre",
       "usuarios.invitar",
       "usuarios.reenviar_invitacion",
       "usuarios.revocar_invitacion",

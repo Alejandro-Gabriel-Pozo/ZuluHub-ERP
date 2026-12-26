@@ -21,6 +21,12 @@ import {
   type UsuarioParaLaPantalla,
 } from "../../../src/composicion/usuarios-web";
 import {
+  editarNombreDeUsuario,
+  editorDeNombreDeUsuario,
+  type DependenciasDeNombreDeUsuarioWeb,
+  type NombreDeUsuarioParaLaPantalla,
+} from "../../../src/composicion/usuarios-nombre-web";
+import {
   desactivarUsuario,
   reactivarUsuario,
 } from "../../../src/composicion/usuarios-desactivar-y-reactivar-web";
@@ -230,6 +236,41 @@ export async function guardarLasSucursalesDeUnEmpleado(
       personaId,
       // Un pedido que no es un formulario no es «ninguna tildada»: se manda sin forma y el servidor lo rechaza.
       sucursales: sucursales?.filter((valor): valor is string => typeof valor === "string"),
+    }),
+  );
+  revalidatePath(rutaDeLaFichaDeUsuario(personaId));
+  return respuesta.ok ? { error: null } : { error: respuesta.error };
+}
+
+const dependenciasDeNombre: DependenciasDeNombreDeUsuarioWeb = {
+  consultas: web.consultasDeIdentidad,
+  casosDeUso: web.casosDeUsoDeIdentidad,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+/** El campo «Nombre para mostrar» de la ficha: `null` si la persona no está activa o quien mira no puede editarlo (sin permiso no hay campo). */
+export async function cargarElEditorDeNombre(
+  contexto: ContextoOperativo,
+  personaId: string,
+): Promise<Respuesta<NombreDeUsuarioParaLaPantalla | null>> {
+  if (!(await puedeLaAccion(contexto, "usuarios.editar_nombre"))) return { ok: true, dato: null };
+  return editorDeNombreDeUsuario(dependenciasDeNombre, contexto, { personaId });
+}
+
+/**
+ * Guardar el nombre para mostrar. La persona y la versión vista vienen ligadas con `.bind` (Next las cifra); del formulario solo se toma el texto. Repetir el mismo valor no escribe (el caso de uso
+ * lo resuelve): no lleva clave. Con éxito o sin él se vuelve a pedir la ficha: muestra lo guardado.
+ */
+export async function guardarElNombreDeUnUsuario(
+  personaId: string,
+  version: number,
+  datos: unknown,
+): Promise<ResultadoDeAccion> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    editarNombreDeUsuario(dependenciasDeNombre, contexto, {
+      personaId,
+      version,
+      nombre: datos instanceof FormData ? textoDe(datos, "nombre") : undefined,
     }),
   );
   revalidatePath(rutaDeLaFichaDeUsuario(personaId));

@@ -3,6 +3,7 @@
 import type { ResultadoDeAccion } from "../../../servidor/acciones";
 import {
   desactivarElUsuario,
+  guardarElNombreDeUnUsuario,
   guardarLasSucursalesDeUnEmpleado,
   invitarAUnUsuario,
   reactivarAUnUsuario,
@@ -73,4 +74,15 @@ export async function reactivarUsuarioAccion(
 ): Promise<ResultadoDeInvitar> {
   void previo;
   return reactivarAUnUsuario(personaId, datos);
+}
+
+/** Guardar el «Nombre para mostrar». La persona y la versión que se vio las liga la página con `.bind`. */
+export async function editarNombreAccion(
+  personaId: string,
+  version: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return guardarElNombreDeUnUsuario(personaId, version, datos);
 }
