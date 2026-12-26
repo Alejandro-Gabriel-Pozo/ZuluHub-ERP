@@ -53,6 +53,10 @@ export type EnvioConClave<R, E> = Readonly<{
   /** Vuelve a «en reposo» después de mostrar un resultado. */
   reiniciar: () => void;
   puedeEnviar: boolean;
+  /**
+   * Quedó sin respuesta y ya no va a reintentar solo. Quien lo quiera puede volver a ofrecer el botón: `enviar` reintenta con la MISMA clave. Con conexión, y sin un pedido en vuelo.
+   */
+  sinRespuesta: boolean;
   /** No se puede ni intentar (sin conexión o verificando), sin contar el pedido en vuelo: es el `deshabilitado` del botón. */
   bloqueado: boolean;
   /** Por qué no se puede enviar ahora (sin conexión, verificando), o `undefined`. */
@@ -145,6 +149,7 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
     enviar,
     reiniciar,
     puedeEnviar,
+    sinRespuesta: enLinea && !enCurso && hayIncierto && reintentosHechos >= maximo,
     bloqueado: !puedeEnviar && !enCurso,
     motivoQueNoPuede,
   };

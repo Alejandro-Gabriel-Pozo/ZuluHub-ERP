@@ -158,6 +158,24 @@ describe.skipIf(base === null)("composición web: anular el cobro de una mesa", 
     expect(await contar("ticket_correccion", e)).toBe(1);
   });
 
+  it("PEDIDO QUE LLEGA TARDE: el reintento y el original con la misma clave, a la vez, dejan una anulación y una sola devolución", async () => {
+    const e = await m.escenario();
+    const c = await mesaCobrada(e);
+    const cajaAntes = await contar("movimiento_caja", e);
+    const pedido = anulacion(c);
+    const juntos = await Promise.all([
+      anularElTicket(d, e.gerente, e.sucursal, pedido),
+      anularElTicket(d, e.gerente, e.sucursal, pedido),
+    ]);
+    // Y el que llega todavía más tarde, con la anulación ya hecha.
+    const tarde = await anularElTicket(d, e.gerente, e.sucursal, pedido);
+    for (const r of [...juntos, tarde]) {
+      expect(r).toMatchObject({ ok: true, dato: { estado: "ANULADO" } });
+    }
+    expect(await contar("ticket_correccion", e)).toBe(1);
+    expect(await contar("movimiento_caja", e)).toBe(cajaAntes + 1);
+  });
+
   it("DOS ACTORES: dos anulaciones a la vez del mismo ticket de mesa con claves distintas dejan UNA anulación; la otra no escribe y dice que ya está anulado", async () => {
     const e = await m.escenario();
     const c = await mesaCobrada(e);

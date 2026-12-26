@@ -49,6 +49,14 @@ export const TEXTOS_DE_ANULAR_UN_TICKET_COBRADO = {
     usos: USO,
     fuente: { decision: "DEC-VEN-161" },
   },
+  // Texto literal del dueño (26/12/2026, acta A-78, punto 7): la red se cortó y no se sabe si la anulación entró.
+  "ventas.ticket.anular_sin_respuesta": {
+    porDefecto:
+      "Todavía no figura la anulación. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
+    largoMaximo: 120,
+    usos: USO,
+    fuente: { decision: "DEC-VEN-164" },
+  },
   // Texto literal del dueño (22/12/2026, pregunta 13): aviso al devolver a una tarjeta desde «Anular».
   "ventas.ticket.reverso_en_posnet": {
     porDefecto: "Solo lo registra: el reverso se hace en el posnet",
