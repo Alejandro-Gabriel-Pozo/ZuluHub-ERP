@@ -345,6 +345,20 @@
       "decision": "DEC-VEN-161"
     }
   },
+  "ventas.ticket.anular_sin_respuesta": {
+    "porDefecto": "Todavía no figura la anulación. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-164"
+    }
+  },
   "ventas.ticket.reverso_en_posnet": {
     "porDefecto": "Solo lo registra: el reverso se hace en el posnet",
     "usos": [
