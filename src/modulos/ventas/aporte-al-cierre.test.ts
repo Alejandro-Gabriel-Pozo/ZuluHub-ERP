@@ -32,6 +32,7 @@ const tx = {
     correccionesDeLaJornada: vacio,
   },
   servicios: { abiertoDeLaSucursal: () => Promise.resolve(null) },
+  saldadoDeVentas: { deLosTickets: () => Promise.resolve(new Map()) },
 } as unknown as TxDeAporteDeVentas;
 
 describe("control «anulaciones» del cierre", () => {

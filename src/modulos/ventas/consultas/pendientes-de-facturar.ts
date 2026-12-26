@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { SucursalId } from "../../../primitivas/identificadores/marca";
+import { ticketSeFactura } from "../casos-de-uso/facturar-antes-de-cobrar";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { CursorDePendientes } from "../persistencia/repositorio-de-lecturas";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
@@ -74,8 +75,18 @@ export async function reunirPendientes(
       if (!respuesta.ok) return err("FACTURACION_NO_DISPONIBLE");
       vigencia = new Map(respuesta.valor.map((v) => [v.comprobanteId, v.vigente]));
     }
+    // Con la perilla apagada, de los EMITIDO solo entran las ventas a cuenta saldadas con plata o compensación.
+    const emitidos = base.conEmitidos ? [] : filas.filter((f) => f.estado === "EMITIDO");
+    const saldados =
+      emitidos.length === 0
+        ? null
+        : await tx.saldadoDeVentas.deLosTickets(
+            contexto.empresaId,
+            emitidos.map((f) => f.ticketId),
+          );
     for (const f of filas) {
       if (facturadosAfuera.has(f.ticketId)) continue;
+      if (!ticketSeFactura(f.estado, base.conEmitidos, saldados?.get(f.ticketId))) continue;
       const documento = documentoDe.get(f.ticketId);
       let motivo: "SIN_COMPROBANTE" | "COMPROBANTE_ANULADO";
       if (documento === undefined) {

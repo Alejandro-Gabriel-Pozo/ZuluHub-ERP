@@ -20,6 +20,7 @@ const contexto: ContextoOperativo = {
 const fila = (n: number) => ({
   ticketId: `00000000-0000-4000-8000-00000000000${String(n)}`,
   numero: n,
+  estado: "COBRADO",
   fechaNegocio: "2026-12-01",
   sucursalId: "22222222-2222-4222-8222-222222222222",
 });
