@@ -114,12 +114,19 @@ export function estadoEscrito(t: TicketConEstado): EstadoEscrito {
   }
 }
 
+/** «Cargado a la habitación 102»; sin el número, sin él. */
+export const rotuloDeCargadoALaHabitacion = (
+  plantilla: string,
+  habitacion: string | null | undefined,
+): string => plantilla.replace("{habitacion}", habitacion ?? "").trim();
+
 export function textoDelEstado(t: TicketConEstado, textos: TextosDeTicketsDelDia): string {
   switch (estadoEscrito(t)) {
     case "A_LA_HABITACION":
-      return textos.cargadoALaHabitacion
-        .replace("{habitacion}", t.cargadoAHabitacion?.habitacion ?? "")
-        .trim();
+      return rotuloDeCargadoALaHabitacion(
+        textos.cargadoALaHabitacion,
+        t.cargadoAHabitacion?.habitacion,
+      );
     case "SALDADO":
       return textoDelSaldado(t.saldado as SaldadoParaLaPantalla);
     case "ANULADO":

@@ -43,7 +43,11 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
     ),
     /** Las lecturas del servicio de la sucursal (SAL-SRV): el abierto, la lista y el detalle. */
     consultasDeServicio: perezoso(() =>
-      crearConsultasDeServicio({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+      crearConsultasDeServicio({
+        transacciones: conexiones.transaccionesDeApp(),
+        reglas,
+        habitacionDelTicket: crearHabitacionDelTicket(),
+      }),
     ),
   };
 }
