@@ -234,6 +234,20 @@
       "decision": "DEC-COM-206"
     }
   },
+  "compras.pedidos_de_pago.imagenes_del_correo": {
+    "porDefecto": "Imágenes dentro del correo ({cantidad})",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-respuestas.ts",
+        "nombre": "textosDeRespuestas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-259"
+    }
+  },
   "compras.diferencia.sin_resolver_al_pagar": {
     "porDefecto": "La factura tiene diferencias sin resolver.",
     "usos": [

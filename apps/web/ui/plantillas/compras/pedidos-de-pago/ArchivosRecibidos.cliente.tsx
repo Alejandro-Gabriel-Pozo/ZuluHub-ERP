@@ -10,8 +10,14 @@ import estilos from "../Compras.module.css";
 export type AdjuntoRecibidoParaMostrar = Readonly<{
   adjuntoId: string;
   nombre: string;
+  incrustado: boolean;
   motivo: "FORMATO" | "TAMANO" | "MACROS" | "DANADO" | "CUPO" | null;
 }>;
+
+const NOMBRE_DE_IMAGEN = /\.(png|jpe?g|gif|bmp|webp|svg|tiff?)$/i;
+/** Una imagen que venía dentro del cuerpo (logos de la firma): va plegada, nunca oculta, porque puede ser un comprobante pegado. */
+const esImagenDelCuerpo = (a: AdjuntoRecibidoParaMostrar): boolean =>
+  a.incrustado && NOMBRE_DE_IMAGEN.test(a.nombre);
 
 /**
  * Los archivos que traía una respuesta: los guardados se bajan; los que no se pudieron guardar lo dicen con su motivo (nada desaparece en silencio). El aviso de una descarga que falló sale debajo de ese archivo.
@@ -40,9 +46,9 @@ export function ArchivosRecibidos({
     else window.location.assign(url);
   };
 
-  return (
+  const lista = (deEstos: readonly AdjuntoRecibidoParaMostrar[]) => (
     <ul className={estilos["lista"]}>
-      {adjuntos.map((a) => (
+      {deEstos.map((a) => (
         <li key={a.adjuntoId} className={estilos["tarjeta"]}>
           <span className={estilos["titulo"]}>{a.nombre}</span>
           {a.motivo === null ? (
@@ -64,5 +70,20 @@ export function ArchivosRecibidos({
         </li>
       ))}
     </ul>
+  );
+  const delCuerpo = adjuntos.filter(esImagenDelCuerpo);
+  const comunes = adjuntos.filter((a) => !esImagenDelCuerpo(a));
+  return (
+    <>
+      {comunes.length === 0 ? null : lista(comunes)}
+      {delCuerpo.length === 0 ? null : (
+        <details>
+          <summary className={estilos["suave"]}>
+            {textos.imagenesDelCorreo.replace("{cantidad}", String(delCuerpo.length))}
+          </summary>
+          {lista(delCuerpo)}
+        </details>
+      )}
+    </>
   );
 }

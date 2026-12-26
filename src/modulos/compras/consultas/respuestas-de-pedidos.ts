@@ -33,6 +33,8 @@ export type RespuestaDeLista = Readonly<{
 export type AdjuntoDeRespuestaDeLista = Readonly<{
   adjuntoId: string;
   nombre: string;
+  /** Venía dentro del cuerpo del correo (logos de la firma, una foto pegada). */
+  incrustado: boolean;
   /** `null` si se guardó; si no, por qué no. */
   motivo: MotivoDeRechazoDelAdjunto | null;
 }>;
@@ -126,7 +128,12 @@ export function armarConsultasDeRespuestasDePedidos(
               recibidaEn: r.recibidaEn.toISOString(),
               adjuntos: adjuntos
                 .filter((a) => a.origenId === r.id)
-                .map((a) => ({ adjuntoId: a.id, nombre: a.nombre, motivo: a.motivo })),
+                .map((a) => ({
+                  adjuntoId: a.id,
+                  nombre: a.nombre,
+                  incrustado: a.incrustado,
+                  motivo: a.motivo,
+                })),
             })),
           );
         },

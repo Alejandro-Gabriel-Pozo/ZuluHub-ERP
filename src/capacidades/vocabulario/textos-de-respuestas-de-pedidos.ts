@@ -120,4 +120,10 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     usos: USO,
     fuente: DEL_DUENO,
   },
+  "compras.pedidos_de_pago.imagenes_del_correo": {
+    porDefecto: "Imágenes dentro del correo ({cantidad})",
+    marcadores: ["cantidad"],
+    usos: USO,
+    fuente: { decision: "DEC-COM-259" },
+  },
 } as const;
