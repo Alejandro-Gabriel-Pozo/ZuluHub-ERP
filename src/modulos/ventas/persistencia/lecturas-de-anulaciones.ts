@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, SucursalId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import { MOTIVOS_QUE_NO_SON_ANULACION } from "../dominio/motivo";
+import { MOTIVOS_QUE_NO_SON_ANULACION, motivoParaMostrar } from "../dominio/motivo";
 import {
   quePasoConElProducto,
   type QuePasoConElProducto,
@@ -150,7 +150,7 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
           producto: opcional(f["producto"]),
           cantidad: opcional(f["cantidad"]),
           importe: texto(f["importe"]),
-          motivo: texto(f["motivo"]),
+          motivo: motivoParaMostrar(texto(f["motivo"])),
           mesa: f["mesa"] === null ? null : Number(f["mesa"]),
           ticket: f["ticket"] === null ? null : Number(f["ticket"]),
           enviada: f["enviada"] === null ? null : f["enviada"] === true,

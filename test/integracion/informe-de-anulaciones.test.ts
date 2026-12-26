@@ -181,6 +181,14 @@ describe.skipIf(base === null)("informe de anulaciones", () => {
     expect(r.detalle.find((d) => d.tipo === "TICKET")?.ticket).not.toBeNull();
   });
 
+  it("lo quitado sin enviar no muestra el código interno como motivo; el estado dice que no se envió", async () => {
+    const productos = valorDe(await pedir()).detalle.filter((d) => d.tipo === "PRODUCTO");
+    expect(productos.map((d) => [d.enviada, d.motivo]).sort()).toEqual([
+      [false, ""],
+      [true, "Se cayó el plato"],
+    ]);
+  });
+
   it("las líneas, las cuentas y los tickets anulados tienen totales separados y ninguno los suma entre sí", async () => {
     const r = valorDe(await pedir());
     const quien = e.gerente.personaId;

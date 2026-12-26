@@ -87,7 +87,9 @@ export const FICHA_DE_ANULACIONES = {
       "columna «Producto» y rótulo de los totales de productos",
     ),
     "ventas.venta.cantidad": reusado("columna «Cantidad»"),
-    "receta.ficha.sin_dato": reusado("la persona cuando no se puede mostrar su correo"),
+    "receta.ficha.sin_dato": reusado(
+      "la persona cuando no se puede mostrar su correo, y «Qué pasó con el producto» sin destino registrado",
+    ),
     "ventas.anulaciones.sin_sucursal": propio("sin ninguna sucursal asignada"),
     "ventas.anulaciones.periodo_largo": propio("período de más de 92 días"),
     "ventas.anulaciones.demasiadas": propio("más de 2000 anulaciones en el período"),
