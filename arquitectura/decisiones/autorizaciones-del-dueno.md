@@ -962,6 +962,8 @@ D. De acuerdo, espero los textos exactos.
   - La cita 2 contesta una hoja de preguntas del orquestador: 1, los textos «CBU cargado y confirmado» y «Reenviar» (DEC-COM-251); 2, el anticipo (DEC-COM-259) con el texto «No se aplicó el anticipo. El pedido cambió mientras lo aplicabas. Revisalo y volvé a intentar.»; 3, DEC-VEN-160; 4, DEC-VEN-159; 5a, anular una venta a cuenta ya pagada; 5b, «Saldado por compensación y facturado»; 5c, «Saldado con saldo a favor».
   - Textos que aceptó el orquestador sin frase del dueño (SUPUESTO): «Tiene ventas sin facturar. Facturalas primero.» y «Pedile a un gerente o administrador que la facture.».
   - Pendiente del dueño: el choque de facturar una venta a cuenta impaga con «facturar antes de cobrar» apagada.
+  - Punto 10 de la cita 1: la hoja decía «M1 propone el texto «Facturá primero esta venta. Después compensala.» ¿Lo aprobás y que compensar exija factura?». La respuesta del dueño («10. Sí, y lo exige el servidor. [...]») aprueba el texto y la exigencia.
+  - Dato de una sesión (leído en código, no verificado por el orquestador ni por Registro) sobre la pregunta del punto 10: no existe «saldo inicial» de clientes ni ajuste manual; toda deuda sin venta ya tiene comprobante, así que exigir factura alcanza solo a tickets.
 - Cada punto se asienta como decisión en el trabajo que lo construye, citando esta acta.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
