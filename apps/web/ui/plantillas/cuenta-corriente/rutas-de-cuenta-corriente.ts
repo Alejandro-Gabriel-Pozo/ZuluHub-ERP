@@ -48,3 +48,9 @@ export const rutaDeAnularLaCobranza = (parteId: string, ingresoId: string): stri
 /** «Compensar cuentas» (D): lo que la parte nos debe contra lo que le debemos, desde la ficha de la parte. La parte sale de la dirección y la valida el servidor. */
 export const rutaDeCompensar = (parteId: string): string =>
   `${rutaDeLaFichaDeCuenta(parteId)}/compensar`;
+
+/** «Cobrar deuda» (DEC-CCL-030): el buscador y la hoja de un cliente. */
+export const RUTA_DE_COBRAR_DEUDA = "/caja/cobrar-deuda";
+
+export const rutaDeLaDeuda = (clienteId: string): string =>
+  `${RUTA_DE_COBRAR_DEUDA}/${encodeURIComponent(clienteId)}`;
