@@ -78,6 +78,7 @@ import {
   DECLARACIONES_DE_EMPRESAS,
   DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS,
 } from "../../src/modulos/empresas/publico";
+import { DECLARACIONES_DE_MOTIVOS } from "../../src/modulos/listas/publico";
 import {
   DECLARACIONES_DE_CONFIGURACION_FISCAL,
   DECLARACIONES_DE_CONSULTAS_DE_FISCAL,
@@ -330,6 +331,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_EMPRESAS,
       DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS,
     ),
+    "modulos/listas": accionesDe(DECLARACIONES_DE_MOTIVOS),
     "modulos/catalogo": accionesDe(
       DECLARACIONES_DE_CATALOGO,
       DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,

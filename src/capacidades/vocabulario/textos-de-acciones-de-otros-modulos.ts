@@ -2,6 +2,7 @@ import { TEXTOS_DE_ACCIONES_DE_ANULACIONES } from "./textos-de-acciones-de-anula
 import { TEXTOS_DE_ACCIONES_DE_ARMADOS } from "./textos-de-acciones-de-armados";
 import { TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE } from "./textos-de-acciones-de-caja-fuerte";
 import { TEXTOS_DE_ACCIONES_DE_COMPENSACION } from "./textos-de-acciones-de-compensacion";
+import { TEXTOS_DE_ACCIONES_DE_MOTIVOS } from "./textos-de-acciones-de-motivos";
 import { TEXTOS_DE_ACCIONES_DE_NOMBRE_PARA_MOSTRAR } from "./textos-de-acciones-de-nombre-para-mostrar";
 import { TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS } from "./textos-de-acciones-de-presupuestos";
 
@@ -15,5 +16,6 @@ export const TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS = {
   ...TEXTOS_DE_ACCIONES_DE_COMPENSACION,
   ...TEXTOS_DE_ACCIONES_DE_CAJA_FUERTE,
   ...TEXTOS_DE_ACCIONES_DE_PRESUPUESTOS,
+  ...TEXTOS_DE_ACCIONES_DE_MOTIVOS,
   ...TEXTOS_DE_ACCIONES_DE_NOMBRE_PARA_MOSTRAR,
 } as const;

@@ -26,6 +26,8 @@ export const PERMISOS_DE_ADMINISTRACION = {
   "gerencia.aceptar_traspaso": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "gerencia.rechazar_traspaso": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "modulos.ver": ["GERENTE", "ADMINISTRADOR"],
+  // Dueño, 25/12/2026: administran los motivos el gerente y el administrador.
+  "motivos.administrar": ["GERENTE", "ADMINISTRADOR"],
   "permisos.ver_propios": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // H7 fiscal §C (T5), DECIDIDO (C11): la configuración fiscal es solo del gerente, igual que certificados. El
   // administrador y el operador ni confirman datos fiscales ni activan puntos de venta.

@@ -142,6 +142,7 @@
     "mesas.reactivar": ["ADMINISTRADOR", "GERENTE"],
     "mesas.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "modulos.ver": ["ADMINISTRADOR", "GERENTE"],
+    "motivos.administrar": ["ADMINISTRADOR", "GERENTE"],
     "movimientos_caja.ajustar": ["ADMINISTRADOR", "GERENTE"],
     "movimientos_caja.anular": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "movimientos_caja.anular_de_otros": ["ADMINISTRADOR", "GERENTE"],
