@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
   "decision": "La pantalla «Cuenta de la estadía» muestra cargos, saldo y noches sin pasar, y las pasa a la cuenta. El documento faltante avisa y no frena; sin cliente se pide vincularlo.",
-  "que_cambia": "Textos aprobados: el título, «Noches sin pasar a la cuenta», «Todavía no hay cargos en esta cuenta.», «Se puede pasar desde el {fecha}.» y el aviso del documento. El incluido en cero no se muestra.",
+  "que_cambia": "Textos aprobados: el título, «Noches sin pasar a la cuenta», «Todavía no hay cargos en esta cuenta.», «Se puede pasar desde el» con la fecha y el aviso del documento. El incluido en cero no se muestra.",
   "donde": "Dueño 26/12/2026, tanda 08:32 (vía Padre)."
 }
