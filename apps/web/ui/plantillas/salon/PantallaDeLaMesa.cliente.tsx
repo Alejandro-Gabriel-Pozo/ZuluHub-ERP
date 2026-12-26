@@ -62,6 +62,11 @@ export function PantallaDeLaMesa({
   const recargar = () => {
     router.refresh();
   };
+  // El error que haya es de la apertura anterior: la hoja nueva empieza sin él.
+  const abrirAnular = (plato: PlatoArmado) => {
+    setError(null);
+    setAnulando(plato);
+  };
   // En una mesa dividida se opera sobre la cuenta elegida (DEC-SAL-016): con una sola sin cobrar es esa; con más, ninguna hasta que se toca.
   const [elegida, setElegida] = useState<string | null>(null);
   const sinCobrar = mesa.cuentasHijas.filter((c) => !c.cobrada);
@@ -224,7 +229,7 @@ export function PantallaDeLaMesa({
               {...delPedido}
               cuentaId={hija.cuentaId}
               grupos={hija.grupos}
-              alAnular={setAnulando}
+              alAnular={abrirAnular}
             />
           )}
           {hija === null
@@ -265,7 +270,7 @@ export function PantallaDeLaMesa({
               {...delPedido}
               cuentaId={cuentaActiva}
               grupos={mesa.grupos}
-              alAnular={setAnulando}
+              alAnular={abrirAnular}
             />
           )}
           {mesa.total === null ? null : (
