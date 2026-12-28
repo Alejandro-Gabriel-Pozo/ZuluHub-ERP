@@ -1,41 +1,26 @@
 import type { EmpresaNoOpera } from "../../contexto/estados";
 import { PARAMETROS_QUE_SON_POSICION, esPosicionPublica } from "./parametros-enteros";
+import { parametrosDeclarados } from "./parametros-de-codigos";
 import { precioDeVentaDesdeTexto } from "../../primitivas/dinero/precio-de-venta";
 import type { MotivoDeRechazo } from "../permisos/guard";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
-import {
-  CLAVES_DE_ERRORES_DE_CAJA,
-  PARAMETROS_DE_CAJA,
-  type CodigoDeCaja,
-} from "./respuesta-de-caja";
+import { CLAVES_DE_ERRORES_DE_CAJA, type CodigoDeCaja } from "./respuesta-de-caja";
 import { CLAVES_DE_ERRORES_DE_RECETAS, type CodigoDeReceta } from "./respuesta-de-recetas";
 import {
   CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION,
   type CodigoDeVentaSinEmision,
 } from "./respuesta-de-venta-sin-emision";
 import { CLAVES_DE_ERRORES_DE_STOCK, type CodigoDeStock } from "./respuesta-de-stock";
-import {
-  CLAVES_DE_ERRORES_DE_CATALOGO,
-  PARAMETROS_DE_CATALOGO,
-  type CodigoDeCatalogo,
-} from "./respuesta-de-catalogo";
+import { CLAVES_DE_ERRORES_DE_CATALOGO, type CodigoDeCatalogo } from "./respuesta-de-catalogo";
 import {
   CLAVES_DE_ERRORES_DE_PRODUCCION,
   type CodigoDeProduccion,
 } from "./respuesta-de-produccion";
 import { CLAVES_DE_ERRORES_DE_CIERRE, type CodigoDeCierre } from "./respuesta-de-cierre";
 import { CLAVES_DE_ERRORES_DE_CLIENTES, type CodigoDeClientes } from "./respuesta-de-clientes";
-import {
-  CLAVES_DE_ERRORES_DE_COMPRAS,
-  PARAMETROS_DE_COMPRAS,
-  type CodigoDeCompras,
-} from "./respuesta-de-compras";
+import { CLAVES_DE_ERRORES_DE_COMPRAS, type CodigoDeCompras } from "./respuesta-de-compras";
 import { CLAVES_DE_ERRORES_DE_RESERVAS, type CodigoDeReservas } from "./respuesta-de-reservas";
-import {
-  CLAVES_DE_ERRORES_DE_SALON,
-  PARAMETROS_DE_SALON,
-  type CodigoDeSalon,
-} from "./respuesta-de-salon";
+import { CLAVES_DE_ERRORES_DE_SALON, type CodigoDeSalon } from "./respuesta-de-salon";
 import { CLAVES_DE_ERRORES_DE_VENTAS, type CodigoDeVentas } from "./respuesta-de-ventas";
 import { CLAVES_DE_ERRORES_DE_USUARIOS, type CodigoDeUsuarios } from "./respuesta-de-usuarios";
 import { CLAVES_DE_ERRORES_FISCALES, type CodigoFiscal } from "./respuesta-fiscal";
@@ -257,18 +242,6 @@ const esObjeto = (x: unknown): x is Readonly<Record<string, unknown>> =>
 /** El genérico al que cae un código que exige parámetros y no los tiene válidos: nunca sale un texto con su marcador `{…}` sin reemplazar. */
 const SIN_PARAMETROS_VALIDOS: CodigoDeCatalogo = "CATALOGO_ACCION_NO_PERMITIDA";
 
-/** Los parámetros que el código exige (los marcadores de su texto), o `undefined` si no declara ninguno. Un nombre heredado de `Object.prototype` no cuenta. */
-const declaradosDe = (codigo: CodigoPublico): readonly string[] | undefined =>
-  Object.hasOwn(PARAMETROS_DE_CATALOGO, codigo)
-    ? PARAMETROS_DE_CATALOGO[codigo as CodigoDeCatalogo]
-    : Object.hasOwn(PARAMETROS_DE_SALON, codigo)
-      ? PARAMETROS_DE_SALON[codigo as CodigoDeSalon]
-      : Object.hasOwn(PARAMETROS_DE_COMPRAS, codigo)
-        ? PARAMETROS_DE_COMPRAS[codigo as CodigoDeCompras]
-        : Object.hasOwn(PARAMETROS_DE_CAJA, codigo)
-          ? PARAMETROS_DE_CAJA[codigo as CodigoDeCaja]
-          : undefined;
-
 /**
  * Un parámetro público es un importe decimal en texto («13000.000000»): lo decide la primitiva de precios (`precioDeVentaDesdeTexto`, una regla en un solo lugar: forma canónica, hasta 6
  * decimales y el rango de `numeric(18,6)`), no una copia de su gramática. Nada de texto libre.
@@ -301,7 +274,7 @@ function esParametroValido(nombre: string, valor: unknown): valor is string {
 
 /** De lo que trae el error, solo los parámetros que el código declara y que tienen forma de decimal. */
 function parametrosDe(codigo: CodigoPublico, crudo: unknown): Record<string, string> | undefined {
-  const declarados = declaradosDe(codigo);
+  const declarados = parametrosDeclarados(codigo);
   if (declarados === undefined || !esObjeto(crudo)) return undefined;
   const salida: Record<string, string> = {};
   for (const nombre of declarados) {
@@ -336,7 +309,7 @@ export function clasificarError(error: unknown): Clasificado {
     // Un código que exige parámetros no puede salir sin ellos (cerrado: el genérico).
     return {
       tipo: "PUBLICO",
-      codigo: declaradosDe(error) === undefined ? error : SIN_PARAMETROS_VALIDOS,
+      codigo: parametrosDeclarados(error) === undefined ? error : SIN_PARAMETROS_VALIDOS,
     };
   }
   // O como objeto con `codigo` (`EMPRESA_NO_OPERA { empresaId, motivo }`): solo el código y, si lo hay, el campo.
@@ -346,7 +319,7 @@ export function clasificarError(error: unknown): Clasificado {
       typeof campo === "string" && FORMA_DE_CAMPO.test(campo) ? { campo } : ({} as const);
     const parametros = parametrosDe(error["codigo"], error["parametros"]);
     // Un código que exige parámetros y no los trae válidos (importe malformado o ausente) CIERRA: el genérico, sin su campo ni su texto propio. Nunca sale con el marcador `{importe}`.
-    if (declaradosDe(error["codigo"]) !== undefined && parametros === undefined) {
+    if (parametrosDeclarados(error["codigo"]) !== undefined && parametros === undefined) {
       return { tipo: "PUBLICO", codigo: SIN_PARAMETROS_VALIDOS };
     }
     const estado = error["motivo"];
@@ -372,7 +345,10 @@ export function errorPublicoDe(
   clasificado: Extract<Clasificado, { tipo: "PUBLICO" }>,
 ): ErrorPublico {
   // Garantía del núcleo (no de cada llamador): un código que exige parámetros nunca se arma sin ellos, ni siquiera con un `Clasificado` hecho a mano.
-  if (declaradosDe(clasificado.codigo) !== undefined && clasificado.parametros === undefined) {
+  if (
+    parametrosDeclarados(clasificado.codigo) !== undefined &&
+    clasificado.parametros === undefined
+  ) {
     return errorDeCodigo(SIN_PARAMETROS_VALIDOS);
   }
   const base = definicionDe(clasificado.codigo);
@@ -397,7 +373,7 @@ export function estadoHttpDe(codigo: CodigoPublico): number {
 /** El error público de un código conocido, tal cual (sin campo, sin referencia): «sin permiso», «sesión vencida»… */
 export function errorDeCodigo(codigo: CodigoPublico): ErrorPublico {
   // Sin parámetros no se puede mostrar un código que los exige: cierra con el genérico.
-  return definicionDe(declaradosDe(codigo) === undefined ? codigo : SIN_PARAMETROS_VALIDOS);
+  return definicionDe(parametrosDeclarados(codigo) === undefined ? codigo : SIN_PARAMETROS_VALIDOS);
 }
 
 function definicionDe(codigo: CodigoPublico): ErrorPublico {
