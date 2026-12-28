@@ -1383,10 +1383,18 @@ Ojo con algo se puede dar cortesia sobre eso, pero no añadir productos
 La A, y que el saldo diga «Sin precio»
 ```
 
+- Pregunta del orquestador (no son palabras del dueño): «¿Querés que después de registrar la salida se pueda poner precio a una noche que quedó sin precio, con el permiso de ajustar precios y con motivo, sin consumos nuevos?»
+- Respuesta del dueño:
+
+```text
+Si
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - El «Si» confirma las tres respuestas del cobro: DEC-RES-119, DEC-RES-120 y DEC-RES-121 (con motivo y quién).
   - El texto del aviso de noche sin precio quedó aprobado: «El saldo no incluye {noches} sin precio.», con «1 noche» o la cantidad de noches (DEC-RES-122).
   - El «Si» a la pregunta sobre ajustar después de la salida, con la aclaración que le sigue, es DEC-RES-123: se ajusta lo ya cargado y no se añaden productos.
+  - El «Si» sobre la noche que quedó sin precio es DEC-RES-124, que completa DEC-RES-123.
   - Para la salida anticipada rige DEC-RES-060: las noches no dormidas se cobran por defecto y se corrigen con ajuste de precio o cortesía, con permiso, motivo y registro; el saldo no se edita. No se asienta una decisión nueva.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
