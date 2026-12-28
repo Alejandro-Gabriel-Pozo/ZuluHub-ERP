@@ -72,7 +72,7 @@ export type CuentaArmada = Readonly<{
 }>;
 
 /** Lo que la persona puede hacer para destrabar el pase; `motivo` dice a quién pedírselo. */
-export type OfertaParaDestrabar = Readonly<{ permitida: boolean; motivo: string | null }>;
+type OfertaParaDestrabar = Readonly<{ permitida: boolean; motivo: string | null }>;
 export type OfertasDeLaCuenta = Readonly<{
   vincular: OfertaParaDestrabar;
   entrada: OfertaParaDestrabar;
