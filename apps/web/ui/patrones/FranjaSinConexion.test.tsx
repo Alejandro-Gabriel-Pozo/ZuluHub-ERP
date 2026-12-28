@@ -35,23 +35,18 @@ describe("FranjaSinConexion", () => {
   });
 
   it("con algo mandado sin confirmar dice que está sin confirmar, no que no se envió nada", async () => {
-    const Marca = () => {
-      useMarcarSinConfirmar(true);
-      return null;
+    const vieja = "Sin conexión. Cuando vuelva, podés seguir: no se envió nada.";
+    const nueva =
+      "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.";
+    const Pantalla = ({ pendiente }: Readonly<{ pendiente: boolean }>) => {
+      useMarcarSinConfirmar(pendiente);
+      return <FranjaSinConexion texto={vieja} />;
     };
     simularConexion(false);
-    const vista = await render(
-      <>
-        <FranjaSinConexion texto="Sin conexión. Cuando vuelva, podés seguir: no se envió nada." />
-        <Marca />
-      </>,
-    );
-    await expect
-      .element(page.getByRole("status"))
-      .toHaveTextContent(/Lo último que enviaste está sin confirmar\./);
-    await vista.rerender(
-      <FranjaSinConexion texto="Sin conexión. Cuando vuelva, podés seguir: no se envió nada." />,
-    );
-    await expect.element(page.getByRole("status")).toHaveTextContent(/no se envió nada/);
+    const vista = await render(<Pantalla pendiente />);
+    await expect.element(page.getByText(nueva)).toBeVisible();
+    await expect.element(page.getByText(vieja)).not.toBeInTheDocument();
+    await vista.rerender(<Pantalla pendiente={false} />);
+    await expect.element(page.getByText(vieja)).toBeVisible();
   });
 });
