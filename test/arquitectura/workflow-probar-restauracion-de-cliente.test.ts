@@ -193,6 +193,15 @@ function problemasDe(texto: string): string[] {
         ),
       ),
   );
+  // Lo único que no se restaura, declarado: los privilegios por defecto de `cloud_admin`. Ensanchar el filtro escondería permisos que las migraciones sí necesitan.
+  exigir(
+    "ensayo-omite-solo-los-privilegios-por-defecto-de-cloud-admin",
+    limpio.includes(
+      "grep -vE '^[0-9]+; [0-9]+ [0-9]+ DEFAULT ACL .* cloud_admin$' lista-completa.txt > lista-del-ensayo.txt",
+    ) &&
+      limpio.split("lista-del-ensayo.txt").length === 4 &&
+      limpio.includes('--use-list=/respaldo/lista-del-ensayo.txt --no-owner --role="$dueno"'),
+  );
   exigir(
     "ensayo-como-dueno-sin-superusuario",
     limpio.includes('--no-owner --role="$dueno" --exit-on-error /respaldo/base.dump') &&
@@ -334,7 +343,11 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
   ],
   [
     "errores-de-la-base-fuera-del-registro",
-    (t) => t.replace('callar_errores "restauracion"\n', "true\n"),
+    (t) => t.replace('callar_errores "restauracion roles"\n', "true\n"),
+  ],
+  [
+    "ensayo-omite-solo-los-privilegios-por-defecto-de-cloud-admin",
+    (t) => t.replace("DEFAULT ACL .* cloud_admin$'", "ACL .*$'"),
   ],
   [
     "la-frase-nunca-al-registro",
@@ -391,5 +404,35 @@ describe("workflow probar-restauracion-de-cliente.yml", () => {
     for (const codigo of CODIGOS) {
       expect(cubiertos.has(codigo), codigo).toBe(true);
     }
+  });
+});
+
+/**
+ * El ensayo falló contra la copia real (26/12/2026): `pg_restore` como el dueño sin superusuario no puede ejecutar `ALTER DEFAULT PRIVILEGES FOR ROLE cloud_admin`. Se corre el filtro TAL COMO ESTÁ
+ * en el workflow sobre una lista de `pg_restore -l`.
+ */
+describe("lo que el ensayo deja sin restaurar", () => {
+  it("saca solo los privilegios por defecto de cloud_admin", () => {
+    const filtro = /grep -vE '([^']+)' lista-completa\.txt/.exec(ARCHIVO)?.[1];
+    expect(filtro).toBeDefined();
+    const quedan = [
+      "3457; 826 16411 DEFAULT ACL public DEFAULT PRIVILEGES FOR TABLES neondb_owner",
+      "3458; 0 0 ACL public TABLE persona cloud_admin",
+      "215; 1259 16390 TABLE public cloud_admin neondb_owner",
+    ];
+    const salen = [
+      "3455; 826 16409 DEFAULT ACL public DEFAULT PRIVILEGES FOR TABLES cloud_admin",
+      "3456; 826 16410 DEFAULT ACL public DEFAULT PRIVILEGES FOR SEQUENCES cloud_admin",
+    ];
+    const lineas = [...salen, ...quedan];
+    expect(lineas.filter((l) => !new RegExp(filtro as string).test(l))).toEqual(quedan);
+  });
+
+  it("el registro dice qué sub-paso del ensayo falló y el código, sin el texto del error", () => {
+    expect(ARCHIVO).toContain('callar_errores "ensayo roles"');
+    expect(ARCHIVO).toContain('sub_paso "ensayo volcado"');
+    expect(ARCHIVO).toMatch(
+      /restauracion-del-ensayo\.log 2>&1; then\n\s+docker logs pedernal_restauracion_control 2>&1 \| grep -E/,
+    );
   });
 });

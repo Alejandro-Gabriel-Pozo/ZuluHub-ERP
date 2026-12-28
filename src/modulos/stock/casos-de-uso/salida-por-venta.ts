@@ -288,7 +288,7 @@ export async function registrarSalidaPorVenta(
 
   // DEC-STK-026: lo que se vendió sin de dónde descontar queda registrado (para el aviso al cobrar); la venta pasa igual.
   await registrarConsumoSinCobertura(tx, contexto, {
-    ejemplarId,
+    ejemplarId: leerId(entrada.ejemplarDeLaVenta) ?? ejemplarId,
     sucursalId: deposito.valor.sucursalId,
     avisos: explosion.valor.avisos,
   });

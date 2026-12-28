@@ -19,6 +19,8 @@ import type { RenglonDeSalidaDeStock } from "../dominio/stock-de-la-venta";
 export type EntradaDeSalidaDeStock = Readonly<{
   /** El ejemplar ORIGINAL del ticket: la identidad de la salida (una por ejemplar, aunque se repita el cierre). */
   origen: Readonly<{ tipo: "EJEMPLAR_DE_TICKET"; id: string }>;
+  /** El ejemplar original del ticket, cuando el origen es otro (la salida aparte de un plato compartido): ahí se juntan los avisos de la venta. */
+  ejemplarDeLaVenta?: string | undefined;
   /** La acción con que ventas autorizó el cierre (queda en el libro de stock). */
   accion: ClaveAccion;
   depositoId: string;

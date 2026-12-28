@@ -306,6 +306,17 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       expect(cuenta.sinPasar.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
     });
 
+    it("la salida no se traba aunque el cliente sea un exento sin CUIT (DEC-FIS-066): la regla es de la factura, no de la salida", async () => {
+      const exento = id();
+      await dueno.query(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, condicion_iva, creado_por)
+         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Exento Sin Cuit', 'DNI', '30123456', 'EXENTO', $3)`,
+        [exento, m.empresa, m.persona],
+      );
+      const e = await enCasa({ parte: exento });
+      expect(error(await casos.registrarSalida(m.ctx(), { estadiaId: e.id }))).toBeNull();
+    });
+
     it("las noches no dormidas van como cargo aparte, con la estadía finalizada, y una sola vez aunque lo pidan dos a la vez", async () => {
       const e = await enCasa();
       const actual = valor(await consultas.verEstadia(m.ctx(), { estadiaId: e.id })).estadia;
