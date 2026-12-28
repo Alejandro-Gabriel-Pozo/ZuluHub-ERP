@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "2c: si otro pago de la factura entró mientras se miraba la pantalla, se avisa con su importe y se puede registrar igual; lo que supere la deuda queda a favor. Repetir el mismo envío no avisa",
-  "que_cambia": "Pagar a cuenta un proveedor. SUPUESTO: sin confirmación ni motivo nuevos por el excedente",
+  "que_cambia": "Pagar a cuenta un proveedor: sin confirmación ni motivo nuevos; el excedente queda a favor (D1). Dueño, 28/12/2026: «La 1, dejarlo como está»",
   "donde": "Dueño 26/12/2026 noche, pregunta 2c (vía Padre); pago-a-cuenta.ts; textos-de-cuentas-bancarias.ts"
 }
