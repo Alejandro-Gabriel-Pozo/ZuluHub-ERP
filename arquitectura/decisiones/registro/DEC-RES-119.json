@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-119",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En «Cuenta de la estadía», debajo del saldo: «Sin pasar a la cuenta: {importe}», para que un saldo en cero no parezca que no se debe nada.",
+  "que_cambia": "Si no quedan noches sin pasar, no sale.",
+  "donde": "Dueño 28/12/2026, tanda 18:31 (vía Padre)."
+}

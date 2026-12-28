@@ -7,7 +7,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
 const DEL_DUENO = {
   decidio: "el dueño, 26/12/2026: la pantalla y sus textos (DEC-RES-115)",
   donde:
-    "Pedernal-docs: por asentar; arquitectura/decisiones/registro/DEC-RES-115.json del repositorio de código",
+    "Pedernal-docs: acta A-84; arquitectura/decisiones/registro/DEC-RES-115.json del repositorio de código",
 } as const;
 const YA_APROBADO = {
   decidio: "el dueño, textos ya aprobados en otras pantallas, que se reusan tal cual",
@@ -46,6 +46,11 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.cuenta.sin_cargos": de(DEL_DUENO),
     "reservas.cuenta.se_puede_desde": de(DEL_DUENO),
     "reservas.cuenta.falta_documento": de(DEL_DUENO),
+    "reservas.cuenta.primero_cliente": de(DEL_DUENO),
+    "reservas.cuenta.primero_entrada": de(DEL_DUENO),
+    "reservas.cuenta.sin_pasar_total": de(DEL_DUENO),
+    "reservas.reserva.vincular_cliente": de(YA_APROBADO),
+    "reservas.reserva.ver_reserva": de(YA_APROBADO),
     "reservas.cuenta.pasar": de(YA_APROBADO),
   },
 } as const satisfies FichaDePantalla;

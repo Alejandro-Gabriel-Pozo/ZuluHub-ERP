@@ -759,7 +759,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
     expect(await constancias(uno)).toBe(3);
   });
 
-  it("DOCUMENTO FALTANTE: con el huésped en la casa y noches sin pasar, la ficha avisa; no frena la salida (DEC-RES-116)", async () => {
+  it("DOCUMENTO FALTANTE: con el huésped en la casa y noches sin pasar, la ficha avisa; no frena la salida (DEC-RES-118)", async () => {
     const r = await reservar(1);
     const [estadiaId] = r.estadiaIds as [string];
     const parteId = randomUUID();

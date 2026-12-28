@@ -21,7 +21,10 @@ export default async function PaginaDeLaCuenta({
     const respuesta = await cargarLaCuentaDeLaEstadia(contexto, estadiaId);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const leida = respuesta.dato;
-    const cuenta = armarLaCuenta(leida, unico(consulta["reserva"]));
+    const cuenta = armarLaCuenta(leida, unico(consulta["reserva"]), {
+      vincular: await ofertaConNombreDelPermiso(contexto, "estadias.editar"),
+      entrada: await ofertaConNombreDelPermiso(contexto, "estadias.registrar_entrada"),
+    });
     let pasar;
     if (leida.paraPasar.length > 0) {
       let oferta = await ofertaConNombreDelPermiso(contexto, "estadias.liquidar");

@@ -1,4 +1,4 @@
--- 0256_cuenta_de_estadia_sin_documento: la cuenta de una estadía se abre aunque al cliente le falte el documento; las noches se pasan y la pantalla avisa (dueño, 26/12/2026, DEC-RES-116).
+-- 0256_cuenta_de_estadia_sin_documento: la cuenta de una estadía se abre aunque al cliente le falte el documento; las noches se pasan y la pantalla avisa (dueño, 26/12/2026, DEC-RES-118).
 --  * Solo cambia QUIÉN puede ser responsable de una cuenta de estadía: un cliente de la misma empresa y ACTIVO, tenga o no documento (también un alta rápida).
 --  * Los consumos a la habitación (`ticket_de_habitacion_validar_alta`, 0255) y la cuenta corriente siguen pidiendo documento: acá no se tocan.
 --  * No toca ni revalida ninguna fila existente.

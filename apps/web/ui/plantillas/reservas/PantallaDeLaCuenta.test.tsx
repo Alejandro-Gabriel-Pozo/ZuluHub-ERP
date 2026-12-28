@@ -16,6 +16,8 @@ const CUENTA: CuentaLeida = {
   parteId: "c-1",
   delCliente: null,
   abierta: true,
+  entro: true,
+  sinPasarTotal: "1000.00",
   saldo: "1100.00",
   cargos: [
     {
@@ -57,7 +59,11 @@ describe("PantallaDeLaCuenta", () => {
     await render(
       <PantallaDeLaCuenta cuenta={armarLaCuenta(CUENTA, "res")} pasar={{ accion, motivo: null }} />,
     );
-    await expect.element(page.getByText("Ticket N.º 14")).toBeVisible();
+    await expect.element(page.getByText("26/12/2026 · Ticket N.º 14")).toBeVisible();
+    await expect.element(page.getByText("Sin pasar a la cuenta: $ 1.000,00")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Volver" }))
+      .toHaveAttribute("href", "/reservas/reserva?id=res");
     await expect.element(page.getByText("Saldo")).toBeVisible();
     await expect.element(page.getByText("Se puede pasar desde el 28/12/2026.")).toBeVisible();
     await expect.element(page.getByText(FALTA)).not.toBeInTheDocument();
@@ -82,17 +88,78 @@ describe("PantallaDeLaCuenta", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("sin cliente y sin cuenta manda a vincularlo en la reserva", async () => {
-    await render(
-      <PantallaDeLaCuenta
-        cuenta={armarLaCuenta(
-          { ...CUENTA, delCliente: "SIN_CLIENTE", parteId: null, abierta: false },
-          "res",
-        )}
-      />,
-    );
+  const SI = { permitida: true, motivo: null };
+  const NO = { permitida: false, motivo: "Pedíselo a quien puede." };
+  const pintar = (cuenta: CuentaLeida, ofertas: Parameters<typeof armarLaCuenta>[2]) =>
+    render(<PantallaDeLaCuenta cuenta={armarLaCuenta(cuenta, "res", ofertas)} />);
+  const SIN_CLIENTE: CuentaLeida = {
+    ...CUENTA,
+    delCliente: "SIN_CLIENTE",
+    parteId: null,
+    abierta: false,
+  };
+
+  it("sin cliente: el botón apagado dice que primero se vincule uno, con su acceso", async () => {
+    await pintar({ ...SIN_CLIENTE, entro: false }, { vincular: SI, entrada: SI });
+    await expect.element(boton()).toBeDisabled();
+    await expect
+      .element(page.getByText("Para pasar las noches, primero vinculá un cliente."))
+      .toBeVisible();
+    // Una traba por vez: la de la entrada aparece después.
+    await expect.element(page.getByText(/primero registrá la entrada/)).not.toBeInTheDocument();
     await expect
       .element(page.getByRole("link", { name: "Vincular cliente" }))
       .toHaveAttribute("href", "/reservas/reserva?id=res");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin cliente y sin permiso: dice a quién pedírselo y no ofrece el enlace", async () => {
+    await pintar(SIN_CLIENTE, { vincular: NO, entrada: SI });
+    await expect.element(boton()).toBeDisabled();
+    await expect.element(page.getByText("Pedíselo a quien puede.")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Vincular cliente" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("sin la entrada registrada: lo dice una sola vez, con acceso a la reserva, sin «Se puede pasar desde el»", async () => {
+    await pintar({ ...CUENTA, entro: false }, { vincular: SI, entrada: SI });
+    await expect.element(boton()).toBeDisabled();
+    expect(
+      page.getByText("Para pasar las noches, primero registrá la entrada del huésped.").all(),
+    ).toHaveLength(1);
+    await expect.element(page.getByText(/Se puede pasar desde el/)).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("link", { name: "Ver reserva" }))
+      .toHaveAttribute("href", "/reservas/reserva?id=res");
+  });
+
+  it("a 360 px el importe queda a la derecha en la primera línea aunque el nombre sea largo", async () => {
+    await page.viewport(360, 700);
+    await pintar(
+      {
+        ...CUENTA,
+        cargos: [
+          {
+            id: "a",
+            fecha: "2026-12-26",
+            concepto: "Habitación doble matrimonial con vista al río y con desayuno incluido",
+            ticket: null,
+            esConsumo: false,
+            importe: "1234567.00",
+            anulado: false,
+          },
+        ],
+      },
+      { vincular: SI, entrada: SI },
+    );
+    const nombre = page
+      .getByText(/Habitación doble matrimonial/)
+      .element()
+      .getBoundingClientRect();
+    const importe = page.getByText("$ 1.234.567,00").element().getBoundingClientRect();
+    expect(importe.left).toBeGreaterThanOrEqual(nombre.right);
+    expect(Math.abs(importe.top - nombre.top)).toBeLessThan(4);
+    expect(importe.right).toBeLessThanOrEqual(360);
   });
 });

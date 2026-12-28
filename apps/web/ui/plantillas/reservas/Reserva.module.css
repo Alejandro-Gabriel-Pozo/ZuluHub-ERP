@@ -239,9 +239,23 @@
 }
 
 /* Un renglón de la cuenta: qué y cuánto, cada uno en su punta; con poco lugar el importe baja entero. */
+/* El importe siempre a la derecha, en la primera línea; el nombre largo sigue en varias y el detalle va en la suya. */
 .renglon {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--espacio-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--espacio-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.importe {
+  grid-column: 2;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.detalle {
+  grid-column: 1;
+  color: var(--color-texto-suave);
 }

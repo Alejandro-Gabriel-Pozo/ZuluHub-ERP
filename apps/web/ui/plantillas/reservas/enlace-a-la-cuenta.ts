@@ -4,7 +4,7 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { rutaDeLaCuenta } from "./rutas-de-reservas";
 
-/** «Ver cuenta» en la tarjeta de una habitación: a quien puede ver cuentas, y no en una cancelada ni en la que no se presentó. Con el huésped en la casa suma el aviso del documento faltante (DEC-RES-116). */
+/** «Ver cuenta» en la tarjeta de una habitación: a quien puede ver cuentas, y no en una cancelada ni en la que no se presentó. Con el huésped en la casa suma el aviso del documento faltante (DEC-RES-118). */
 export function enlaceALaCuenta(
   estadia: Readonly<{ id: string; estado: string; avisarDocumento?: boolean | undefined }>,
   reservaId: string,

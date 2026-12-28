@@ -85,7 +85,7 @@ const botonesDe = (ofertas: Partial<OfertasDeLaPantalla>, id: string) =>
     ?.botones.map((b) => b.accion);
 
 describe("armarLaReserva", () => {
-  it("el aviso del documento sale junto a «Ver cuenta» solo en la habitación que lo trae y solo a quien ve cuentas (DEC-RES-116)", () => {
+  it("el aviso del documento sale junto a «Ver cuenta» solo en la habitación que lo trae y solo a quien ve cuentas (DEC-RES-118)", () => {
     const datos = {
       ...DATOS,
       habitaciones: [habitacion({ estado: "EN_CASA", avisarDocumento: true })],

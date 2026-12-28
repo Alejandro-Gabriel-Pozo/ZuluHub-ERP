@@ -1,4 +1,5 @@
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { BotonDePasarNoches } from "./BotonDePasarNoches.cliente";
 import type { CuentaArmada } from "./modelo-de-la-cuenta";
@@ -11,11 +12,9 @@ function Fila({
 }: Readonly<{ titulo: string; detalle: string | null; importe: string }>) {
   return (
     <li className={estilos["renglon"]}>
-      <span>
-        <span>{titulo}</span>
-        {detalle === null ? null : <span className={estilos["suave"]}> {detalle}</span>}
-      </span>
-      <span>{importe}</span>
+      <span>{titulo}</span>
+      <span className={estilos["importe"]}>{importe}</span>
+      {detalle === null ? null : <span className={estilos["detalle"]}>{detalle}</span>}
     </li>
   );
 }
@@ -33,15 +32,14 @@ export function PantallaDeLaCuenta({
 }>) {
   return (
     <div className={estilos["raiz"]}>
+      <VolverConPalabra href={cuenta.volver} />
       <p className={estilos["suave"]}>{cuenta.encabezado}</p>
-      {cuenta.aviso === null ? null : (
-        <p className={estilos["suave"]}>
-          {cuenta.aviso.href === null ? (
-            cuenta.aviso.texto
-          ) : (
-            <a href={cuenta.aviso.href}>{cuenta.aviso.texto}</a>
-          )}
-        </p>
+      {cuenta.aviso === null ? null : cuenta.aviso.href === null ? (
+        <p className={estilos["suave"]}>{cuenta.aviso.texto}</p>
+      ) : (
+        <EnlaceDeAccion variante="secundaria" href={cuenta.aviso.href}>
+          {cuenta.aviso.texto}
+        </EnlaceDeAccion>
       )}
       <section aria-label={cuenta.titulo} className={estilos["seccion"]}>
         {cuenta.cargos.length === 0 ? (
@@ -55,8 +53,9 @@ export function PantallaDeLaCuenta({
         )}
         <p className={estilos["renglon"]}>
           <strong>{cuenta.saldo.rotulo}</strong>
-          <strong>{cuenta.saldo.importe}</strong>
+          <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>
         </p>
+        {cuenta.sinPasar === null ? null : <p className={estilos["suave"]}>{cuenta.sinPasar}</p>}
       </section>
       {cuenta.noches.filas.length === 0 ? null : (
         <section aria-labelledby="cuenta-noches" className={estilos["seccion"]}>
@@ -68,14 +67,24 @@ export function PantallaDeLaCuenta({
               <Fila key={n.id} titulo={n.titulo} detalle={n.detalle} importe={n.importe} />
             ))}
           </ul>
-          {pasar === undefined ? null : (
+          {cuenta.bloqueo !== null ? (
+            <>
+              <BotonDePasarNoches
+                texto={cuenta.pasar}
+                accion={undefined}
+                motivo={cuenta.bloqueo.motivo}
+              />
+              {cuenta.bloqueo.acceso === null ? null : (
+                <EnlaceDeAccion variante="secundaria" href={cuenta.bloqueo.acceso.href}>
+                  {cuenta.bloqueo.acceso.texto}
+                </EnlaceDeAccion>
+              )}
+            </>
+          ) : pasar === undefined ? null : (
             <BotonDePasarNoches texto={cuenta.pasar} accion={pasar.accion} motivo={pasar.motivo} />
           )}
         </section>
       )}
-      <EnlaceDeAccion variante="secundaria" href={cuenta.volver.href}>
-        {cuenta.volver.texto}
-      </EnlaceDeAccion>
     </div>
   );
 }

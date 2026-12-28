@@ -20,5 +20,19 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     ...texto("Falta el documento del cliente. Puede hacer falta para facturar."),
     largoMaximo: 120,
   },
+  "reservas.cuenta.primero_cliente": {
+    ...texto("Para pasar las noches, primero vinculá un cliente.", { decision: "DEC-RES-116" }),
+    largoMaximo: 120,
+  },
+  "reservas.cuenta.primero_entrada": {
+    ...texto("Para pasar las noches, primero registrá la entrada del huésped.", {
+      decision: "DEC-RES-117",
+    }),
+    largoMaximo: 120,
+  },
+  "reservas.cuenta.sin_pasar_total": {
+    ...texto("Sin pasar a la cuenta: {importe}", { decision: "DEC-RES-119" }),
+    marcadores: ["importe"],
+  },
   "reservas.cuenta.pasar": texto("Pasar las noches a la cuenta", { decision: "DEC-RES-063" }),
 } as const;
