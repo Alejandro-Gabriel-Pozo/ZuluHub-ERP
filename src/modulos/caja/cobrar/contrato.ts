@@ -211,7 +211,10 @@ export type ErrorAlDevolverElResto =
   | "COBRANZA_NO_ENCONTRADA"
   | "COBRANZA_DE_OTRA_SUCURSAL"
   /** CCB-2 (DEC-CVC-029): un cobro de la cobranza sigue vinculado a un comprobante de venta cargado: primero se desvincula. */
-  | "COBRO_CON_FACTURA_VINCULADA";
+  | "COBRO_CON_FACTURA_VINCULADA"
+  /** Una nota de crédito ya puso parte a favor del cliente: esa plata no sale además por la caja. */
+  | "DEVOLUCION_SUPERA_LO_COBRADO"
+  | "DEVOLUCION_NO_DISPONIBLE";
 
 export interface CajaParaVentas {
   /** 1. Lectura previa: qué mostrar antes de cobrar (decisión 145). No escribe. */

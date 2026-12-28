@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
@@ -21,6 +21,17 @@ import {
   type HojaDeDevolver,
 } from "./modelo-de-devolver";
 import type { TextosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
+
+/** Los importes del rechazo (el tope del ticket) llegan como texto decimal y se muestran como el resto de la hoja. */
+const conImportesDeLaPantalla = (error: ErrorPublico): ErrorPublico =>
+  error.parametros === undefined
+    ? error
+    : {
+        ...error,
+        parametros: Object.fromEntries(
+          Object.entries(error.parametros).map(([nombre, v]) => [nombre, formatearImporte(v)]),
+        ),
+      };
 
 export type PropsDeHojaDeDevolver = Readonly<{
   hoja: HojaDeDevolver;
@@ -249,7 +260,7 @@ export function HojaDeDevolver({
           />
         ) : null}
         {envio.estado.tipo === "rechazado" ? (
-          <ErrorDeRespuesta error={envio.estado.rechazo} />
+          <ErrorDeRespuesta error={conImportesDeLaPantalla(envio.estado.rechazo)} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
         <div className={estilosDeCobrar["acciones"]}>

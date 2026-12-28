@@ -3,7 +3,11 @@ import { PARAMETROS_QUE_SON_POSICION, esPosicionPublica } from "./parametros-ent
 import { precioDeVentaDesdeTexto } from "../../primitivas/dinero/precio-de-venta";
 import type { MotivoDeRechazo } from "../permisos/guard";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
-import { CLAVES_DE_ERRORES_DE_CAJA, type CodigoDeCaja } from "./respuesta-de-caja";
+import {
+  CLAVES_DE_ERRORES_DE_CAJA,
+  PARAMETROS_DE_CAJA,
+  type CodigoDeCaja,
+} from "./respuesta-de-caja";
 import { CLAVES_DE_ERRORES_DE_RECETAS, type CodigoDeReceta } from "./respuesta-de-recetas";
 import {
   CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION,
@@ -261,7 +265,9 @@ const declaradosDe = (codigo: CodigoPublico): readonly string[] | undefined =>
       ? PARAMETROS_DE_SALON[codigo as CodigoDeSalon]
       : Object.hasOwn(PARAMETROS_DE_COMPRAS, codigo)
         ? PARAMETROS_DE_COMPRAS[codigo as CodigoDeCompras]
-        : undefined;
+        : Object.hasOwn(PARAMETROS_DE_CAJA, codigo)
+          ? PARAMETROS_DE_CAJA[codigo as CodigoDeCaja]
+          : undefined;
 
 /**
  * Un parámetro público es un importe decimal en texto («13000.000000»): lo decide la primitiva de precios (`precioDeVentaDesdeTexto`, una regla en un solo lugar: forma canónica, hasta 6

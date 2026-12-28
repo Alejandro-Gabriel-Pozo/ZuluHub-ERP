@@ -108,6 +108,21 @@ export const TEXTOS_DE_CAJA = {
     ],
     fuente: { decision: "DEC-VEN-112" },
   },
+  // Dueño, 28/12/2026 (DEC-CAJ-151): texto literal del dueño; la pantalla pone cada importe con su formato.
+  "caja.error.devolucion_supera_el_tope": {
+    porDefecto:
+      "Se puede devolver hasta {importe}. De este ticket se cobraron {cobrado}, ya se devolvieron {devuelto} y {afavor} quedaron a favor del cliente.",
+    marcadores: ["importe", "cobrado", "devuelto", "afavor"],
+    largoMaximo: 200,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-caja.ts",
+        nombre: "traducirErrorDeCaja",
+      },
+    ],
+    fuente: { decision: "DEC-CAJ-151" },
+  },
   // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
   ...TEXTOS_DE_CAJA_FUERTE,
   ...TEXTOS_DE_MOVIMIENTOS_DE_CAJA,

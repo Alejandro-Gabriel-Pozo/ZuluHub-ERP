@@ -250,7 +250,7 @@ describe.skipIf(base === null)(
             facturaId,
             nota: ars(total),
             acreditadoFirme: cero,
-            devueltoConRespaldo: cero,
+            devueltoEnCaja: cero,
           }),
         ),
       );

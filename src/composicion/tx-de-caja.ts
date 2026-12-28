@@ -1,3 +1,4 @@
+import { armarFacturacionDeLaCobranza } from "./facturacion-de-la-cobranza";
 import { crearLecturaDeDerechosDeUso } from "../adaptadores/postgres/derechos-de-uso";
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
 import { CATALOGO_DE_MODULOS } from "../capacidades/modulos/catalogo";
@@ -141,28 +142,6 @@ export function rubrosParaCaja(
       const rubro = await repositorio.bloquearCompartido(empresa, id);
       return rubro === null ? null : { id: rubro.id, activo: rubro.activo };
     },
-  };
-}
-
-/**
- * C2: el puerto `facturacionDeLaCobranza` de Caja, con ventas (qué comprobantes facturaron el ticket de la cobranza) y fiscal (su estado y sus notas de crédito AUTORIZADAS): Caja no importa ninguno, la
- * composición los une, sobre la misma conexión de la transacción. Los armados de prueba de caja lo usan igual (una sola regla, un lugar).
- */
-export function armarFacturacionDeLaCobranza(
-  db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
-): PiezasDeCajaEnTx["facturacionDeLaCobranza"] {
-  return async (empresa, cobranzaId) => {
-    const ids = await crearRepositorioDeTickets(db.withTables<VentasDb>()).comprobantesDeLaCobranza(
-      empresa,
-      cobranzaId,
-    );
-    const f = await facturacionDeComprobantes(
-      crearLecturasDeComprobantes(db.withTables<FiscalDb>()),
-      empresa,
-      ids,
-      ARS,
-    );
-    return { facturado: f.facturado, acreditadoFirme: f.acreditadoFirme };
   };
 }
 
