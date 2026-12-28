@@ -45,7 +45,7 @@ import {
   PreguntasDelPedido,
   type PedidoDeLasFacturas,
 } from "./PreguntasDelPedido.cliente";
-import { conLoQueSeVio, esElAvisoDeOtroPago } from "./lo-que-se-vio";
+import { conImporteLegible, conLoQueSeVio, esElAvisoDeOtroPago } from "./lo-que-se-vio";
 import { FacturasAElegir } from "./FacturasAElegir.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
@@ -113,10 +113,7 @@ export function PanelDeCuenta({
       porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
-  const envio = useFormularioConReintento(
-    tipo === "PAGO" ? conLoQueSeVio(accion, facturas) : accion,
-    CUENTA_INICIAL,
-  );
+  const envio = useFormularioConReintento(conLoQueSeVio(accion, facturas), CUENTA_INICIAL);
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
@@ -380,7 +377,9 @@ export function PanelDeCuenta({
                 }}
                 textos={textos}
               />
-              {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
+              {resultado.estado === "ERROR" ? (
+                <ErrorDeRespuesta error={conImporteLegible(resultado.error)} />
+              ) : null}
               <BotonesDeGuardarConReintento
                 listo={listo}
                 envio={envio}

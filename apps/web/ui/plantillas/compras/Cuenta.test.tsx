@@ -83,7 +83,7 @@ describe("PanelDeCuenta · Pagar a cuenta", () => {
       codigo: "COMPRAS_OTRO_PAGO_REGISTRADO",
       clave: "compras.pagos.otro_pago_mientras_mirabas",
       presentacion: "AVISO",
-      parametros: { importe: "200,00" },
+      parametros: { importe: "1200.00" },
     } as never;
     const accion = vi
       .fn<Accion>(() => Promise.resolve(CUENTA_INICIAL))
@@ -93,7 +93,7 @@ describe("PanelDeCuenta · Pagar a cuenta", () => {
     await userEvent.selectOptions(dialogo.getByLabelText("Medio 1"), "TRANSFERENCIA");
     await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "400");
     tocar(guardar(dialogo));
-    await expect.element(dialogo.getByText(/Se registró otro pago de esta factura/)).toBeVisible();
+    await expect.element(dialogo.getByText(/mirabas la pantalla: \$ 1\.200,00\./)).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
     await expect.element(guardar(dialogo)).toBeEnabled();
     tocar(guardar(dialogo));
