@@ -181,7 +181,6 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
     opcionesParaCobrar: (contexto: ContextoOperativo, entrada: Readonly<{ cajaId: string }>) =>
       leer(contexto, (tx, p) => opcionesParaCobrar(tx, contexto, p.alcance, entrada)),
 
-    /** La venta en pie de una cuenta, para la pantalla de cobro recargada. Ver `venta-de-la-cuenta.ts`. */
     ventaDeLaCuenta: (contexto: ContextoOperativo, entrada: EntradaDeVentaDeLaCuenta) =>
       leer(contexto, (tx, p) => ventaDeLaCuenta(tx, contexto, p.alcance, entrada, dependencias)),
 
