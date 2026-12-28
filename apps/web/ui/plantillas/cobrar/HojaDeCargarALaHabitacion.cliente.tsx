@@ -5,6 +5,7 @@ import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/re
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
+import { AvisoSinConfirmar } from "../../patrones/AvisoSinConfirmar";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
@@ -122,7 +123,7 @@ export function HojaDeCargarALaHabitacion({
       </div>
       {/* El rechazo sale en el pie, arriba del botón: con muchas habitaciones, al final de la lista no se vería. */}
       <div className={estilos["pie"]}>
-        {envio.estado.tipo !== "rechazado" && inesperado === null ? null : (
+        {envio.estado.tipo !== "rechazado" && inesperado === null && !envio.sinConfirmar ? null : (
           // Con letra grande el aviso puede no entrar: se desplaza él, y con el teclado se llega a todo.
           <div
             className={estilos["avisoDelPie"]}
@@ -134,12 +135,13 @@ export function HojaDeCargarALaHabitacion({
               <Rechazo error={envio.estado.rechazo} habitacion={nombre} />
             ) : null}
             {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+            {envio.sinConfirmar ? <AvisoSinConfirmar /> : null}
           </div>
         )}
         <Boton
           ancho="completo"
-          deshabilitado={elegida === null || envio.bloqueado}
-          motivo={envio.motivoQueNoPuede}
+          deshabilitado={elegida === null || envio.apagado}
+          motivo={envio.motivoDelBoton}
           enviando={envio.enCurso}
           textoEnviando={textosDelCobro.enviando}
           alTocar={alConfirmar}

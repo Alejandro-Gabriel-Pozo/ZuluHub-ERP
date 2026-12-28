@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-166",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Cortada la red, la pantalla dice «Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.», nunca que no se hizo.",
+  "que_cambia": "Antes la mesa decía «Esta acción no está permitida» y las hojas de cobro y devolución quedaban con el botón apagado.",
+  "donde": "Dueño 28/12/2026 (vía orquestador). apps/web/ui/patrones/AvisoSinConfirmar.tsx"
+}

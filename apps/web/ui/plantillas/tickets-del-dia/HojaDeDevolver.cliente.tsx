@@ -7,6 +7,7 @@ import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
+import { AvisoSinConfirmar } from "../../patrones/AvisoSinConfirmar";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
@@ -252,6 +253,7 @@ export function HojaDeDevolver({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+        {envio.sinConfirmar ? <AvisoSinConfirmar /> : null}
         <div className={estilosDeCobrar["acciones"]}>
           <Boton
             variante="secundaria"
@@ -263,8 +265,8 @@ export function HojaDeDevolver({
           </Boton>
           <Boton
             ancho="completo"
-            deshabilitado={envio.bloqueado}
-            motivo={envio.motivoQueNoPuede}
+            deshabilitado={envio.apagado}
+            motivo={envio.motivoDelBoton}
             enviando={envio.enCurso}
             textoEnviando={textosDeCobrar.enviando}
             alTocar={alDevolver}

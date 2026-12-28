@@ -57,6 +57,12 @@ export type EnvioConClave<R, E> = Readonly<{
    * Quedó sin respuesta y ya no va a reintentar solo. Quien lo quiera puede volver a ofrecer el botón: `enviar` reintenta con la MISMA clave. Con conexión, y sin un pedido en vuelo.
    */
   sinRespuesta: boolean;
+  /** Lo mandado quedó sin confirmar: sin respuesta y sin más reintentos, o sin conexión con el resultado incierto. */
+  sinConfirmar: boolean;
+  /** `bloqueado` para un botón que deja volver a tocar cuando quedó sin respuesta (DEC-VEN-166). */
+  apagado: boolean;
+  /** El motivo de ese botón: con el reintento a mano no lleva ninguno. */
+  motivoDelBoton: string | undefined;
   /** No se puede ni intentar (sin conexión o verificando), sin contar el pedido en vuelo: es el `deshabilitado` del botón. */
   bloqueado: boolean;
   /** Por qué no se puede enviar ahora (sin conexión, verificando), o `undefined`. */
@@ -143,14 +149,20 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
       ? opciones.textos.verificando
       : undefined;
 
+  const sinRespuesta = enLinea && !enCurso && hayIncierto && reintentosHechos >= maximo;
+  const bloqueado = !puedeEnviar && !enCurso;
+
   return {
     estado,
     enCurso,
     enviar,
     reiniciar,
     puedeEnviar,
-    sinRespuesta: enLinea && !enCurso && hayIncierto && reintentosHechos >= maximo,
-    bloqueado: !puedeEnviar && !enCurso,
+    sinRespuesta,
+    sinConfirmar: sinRespuesta || (!enLinea && hayIncierto && !enCurso),
+    apagado: bloqueado && !sinRespuesta,
+    motivoDelBoton: sinRespuesta ? undefined : motivoQueNoPuede,
+    bloqueado,
     motivoQueNoPuede,
   };
 }

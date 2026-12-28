@@ -282,3 +282,31 @@ describe("tras cobrar, sin permiso para devolver (DEC-PAN-138)", () => {
     },
   );
 });
+
+describe("cobrar sin respuesta", () => {
+  it("agotados los reintentos avisa que quedó sin confirmar y deja volver a tocar «Cobrar», con la misma clave", async () => {
+    let cortada = true;
+    const { alCobrar } = await hojaDeLaMesa(() =>
+      cortada
+        ? Promise.reject(new Error("red cortada"))
+        : Promise.resolve({ ok: true, dato: VENTA }),
+    );
+    await userEvent.click(boton("Cobrar"));
+    await expect
+      .element(
+        page.getByText(
+          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(boton("Cobrar")).toBeEnabled();
+    const antes = alCobrar.mock.calls.length;
+    cortada = false;
+    await userEvent.click(boton("Cobrar"));
+    await vi.waitFor(() => {
+      expect(alCobrar.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(alCobrar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});

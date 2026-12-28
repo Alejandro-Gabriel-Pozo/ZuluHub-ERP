@@ -433,3 +433,33 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     expect(confirmar).not.toHaveBeenCalled();
   });
 });
+
+describe("vender a cuenta sin respuesta", () => {
+  it("avisa que quedó sin confirmar y deja volver a confirmar, con la misma clave", async () => {
+    let cortada = true;
+    const { confirmar } = await cobro({
+      confirmar: () =>
+        cortada
+          ? Promise.reject(new Error("red cortada"))
+          : Promise.resolve({ ok: true, dato: VENDIDA }),
+    });
+    await abrirYElegir("c-agencia");
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await expect
+      .element(
+        page.getByText(
+          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(boton("Confirmar venta a cuenta")).toBeEnabled();
+    const antes = confirmar.mock.calls.length;
+    cortada = false;
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await vi.waitFor(() => {
+      expect(confirmar.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(confirmar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});

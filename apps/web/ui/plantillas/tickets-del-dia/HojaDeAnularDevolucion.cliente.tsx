@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -100,6 +101,9 @@ export function HojaDeAnularDevolucion({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+        {envio.sinRespuesta ? (
+          <Aviso tono="aviso">{textosDeCobrar.anularSinRespuesta}</Aviso>
+        ) : null}
         <div className={estilosDeCobrar["acciones"]}>
           <Boton
             variante="secundaria"
@@ -112,8 +116,8 @@ export function HojaDeAnularDevolucion({
           <Boton
             variante="peligro"
             ancho="completo"
-            deshabilitado={envio.bloqueado}
-            motivo={envio.motivoQueNoPuede}
+            deshabilitado={envio.apagado}
+            motivo={envio.motivoDelBoton}
             enviando={envio.enCurso}
             textoEnviando={textosDeCobrar.enviando}
             alTocar={alAnular}

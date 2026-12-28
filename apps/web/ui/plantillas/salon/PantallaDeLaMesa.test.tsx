@@ -276,7 +276,13 @@ describe("PantallaDeLaMesa", () => {
     const vista = await render(pantalla(fichaConPlatos, acciones));
     const boton = vista.getByRole("button", { name: "Imprimir cuenta" });
     await boton.click();
-    await expect.element(vista.getByText("Esta acción no está permitida")).toBeVisible();
+    await expect
+      .element(
+        vista.getByText(
+          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+        ),
+      )
+      .toBeVisible();
     // El foco sigue en el botón, y es del ancho de su texto, como sus vecinos.
     expect(document.activeElement).toBe(boton.element());
     expect(boton.element().getBoundingClientRect().width).toBeLessThan(300);
@@ -537,12 +543,18 @@ describe("PantallaDeLaMesa", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("una acción que ni llega a una respuesta (red caída) muestra el genérico y no recarga", async () => {
+  it("una acción que ni llega a una respuesta (red caída) dice que quedó sin confirmar y no recarga", async () => {
     const acciones = accionesFalsas();
     acciones.quitar.mockImplementation(() => Promise.reject(new Error("sin red")));
     await render(pantalla(fichaConPlatos, acciones));
     await userEvent.click(page.getByRole("button", { name: "Quitar" }).first());
-    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+        ),
+      )
+      .toBeVisible();
     expect(router.refresh).not.toHaveBeenCalled();
   });
 
@@ -755,7 +767,13 @@ describe("PantallaDeLaMesa", () => {
       acciones.agregar.mockImplementationOnce(() => Promise.reject(new Error("sin red")));
       await render(pantalla(fichaSinPlatos, acciones, { catalogo: conCatalogo }));
       await abrirYAgregar();
-      await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+      await expect
+        .element(
+          page.getByText(
+            "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+          ),
+        )
+        .toBeVisible();
       await abrirYAgregar();
       await vi.waitFor(() => {
         expect(acciones.agregar).toHaveBeenCalledTimes(2);
@@ -907,7 +925,13 @@ describe("PantallaDeLaMesa", () => {
       acciones.enviar.mockImplementationOnce(() => Promise.reject(new Error("sin red")));
       await render(pantalla(fichaParaEnviar, acciones));
       await userEvent.click(page.getByRole("button", { name: "Enviar a cocina" }));
-      await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+      await expect
+        .element(
+          page.getByText(
+            "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+          ),
+        )
+        .toBeVisible();
       await userEvent.click(page.getByRole("button", { name: "Enviar a cocina" }));
       await vi.waitFor(() => {
         expect(acciones.enviar).toHaveBeenCalledTimes(2);

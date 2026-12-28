@@ -9,6 +9,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Selector } from "../../componentes/Selector";
+import { AvisoSinConfirmar } from "../../patrones/AvisoSinConfirmar";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
@@ -216,6 +217,7 @@ export function HojaDeVenderACuenta({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+        {envio.sinConfirmar ? <AvisoSinConfirmar /> : null}
         {excede && !congelado ? (
           <Boton
             variante="secundaria"
@@ -231,8 +233,8 @@ export function HojaDeVenderACuenta({
       <div className={estilos["pie"]}>
         <Boton
           ancho="completo"
-          deshabilitado={!puedeConfirmar || envio.bloqueado}
-          motivo={envio.motivoQueNoPuede}
+          deshabilitado={!puedeConfirmar || envio.apagado}
+          motivo={envio.motivoDelBoton}
           enviando={envio.enCurso}
           textoEnviando={textosDelCobro.enviando}
           alTocar={alConfirmar}

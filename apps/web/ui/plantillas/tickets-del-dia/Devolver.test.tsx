@@ -449,6 +449,37 @@ describe("las devoluciones hechas y «Anular»", () => {
     await expect.element(hoja.getByText("Esta acción no está permitida")).toBeVisible();
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
+
+  it("«Anular» una devolución: usa el texto de anular y repite la misma clave", async () => {
+    let cortada = true;
+    const { anularDevolucion, elemento } = armar(CON_DEVOLUCIONES, {
+      anular: () => (cortada ? Promise.reject(new Error("red cortada")) : Promise.resolve(ANULADA)),
+    });
+    await render(elemento(FICHA));
+    await userEvent.click(
+      document.querySelector("[data-devolucion] button") as unknown as HTMLElement,
+    );
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Se cargó mal");
+    const anular = () => hoja.getByRole("button", { name: "Anular", exact: true });
+    await userEvent.click(anular());
+    await expect
+      .element(
+        page.getByText(
+          "Todavía no figura la anulación. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(anular()).toBeEnabled();
+    const antes = anularDevolucion.mock.calls.length;
+    cortada = false;
+    await userEvent.click(anular());
+    await vi.waitFor(() => {
+      expect(anularDevolucion.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(anularDevolucion.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
 });
 
 describe("sin permiso para devolver (DEC-PAN-138)", () => {
@@ -559,5 +590,37 @@ describe("sin permiso para devolver (DEC-PAN-138)", () => {
     await expect.element(deLaDevolucion).toBeDisabled();
     await expect.element(deLaDevolucion).toHaveAccessibleDescription(MOTIVO);
     expect(page.getByText(MOTIVO).elements()).toHaveLength(1);
+  });
+});
+
+describe("devolver y anular una devolución sin respuesta", () => {
+  it("«Devolver»: avisa que quedó sin confirmar y deja volver a tocar, con la misma clave", async () => {
+    let cortada = true;
+    const { devolver, elemento } = armar(HOJA, {
+      devolver: () => (cortada ? Promise.reject(new Error("red cortada")) : Promise.resolve(HECHA)),
+    });
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "1000");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+    const enviar = () => hoja.getByRole("button", { name: "Devolver", exact: true });
+    await userEvent.click(enviar());
+    await expect
+      .element(
+        page.getByText(
+          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(enviar()).toBeEnabled();
+    const antes = devolver.mock.calls.length;
+    cortada = false;
+    await userEvent.click(enviar());
+    await vi.waitFor(() => {
+      expect(devolver.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(devolver.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
   });
 });
