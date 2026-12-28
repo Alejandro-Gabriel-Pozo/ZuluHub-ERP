@@ -7,7 +7,8 @@ export type CausaDeNoEnviado =
   | "SE_REINTENTA"
   | "ARCHIVOS"
   | "FACTURA_ANULADA"
-  | "DEUDA_CAMBIADA";
+  | "DEUDA_CAMBIADA"
+  | "SIN_DATOS";
 
 /** Los textos de «Pedidos de pago» (lista y detalle). Los de anular son los de la factura. */
 export type TextosDePedidos = Readonly<{
@@ -21,6 +22,11 @@ export type TextosDePedidos = Readonly<{
   enviado: string;
   sinEnviar: string;
   noSePudoEnviar: string;
+  noLlego: string;
+  reenviar: string;
+  enviarDatos: string;
+  elegirDestinatario: string;
+  paraResolver: string;
   causas: Readonly<Record<CausaDeNoEnviado, string>>;
   cerrado: string;
   cerrarPedido: string;
@@ -49,7 +55,13 @@ export function textosDePedidos(): TextosDePedidos {
       ARCHIVOS: texto({}, "compras.pedidos_de_pago.causa_archivos"),
       FACTURA_ANULADA: texto({}, "compras.pedidos_de_pago.causa_factura_anulada"),
       DEUDA_CAMBIADA: texto({}, "compras.pedidos_de_pago.causa_deuda_cambiada"),
+      SIN_DATOS: texto({}, "compras.cuentas.pendiente"),
     },
+    noLlego: texto({}, "compras.cuentas.no_llego"),
+    reenviar: texto({}, "compras.cuentas.reenviar"),
+    enviarDatos: texto({}, "compras.cuentas.enviar_los_datos"),
+    elegirDestinatario: texto({}, "roles.accion.pedidos_de_pago.configurar"),
+    paraResolver: texto({}, "compras.cuentas.para_resolver"),
     cerrado: texto({}, "ventas.servicio.cerrado"),
     cerrarPedido: texto({}, "compras.pedidos_de_pago.cerrar"),
     cancelar: texto({}, "catalogo.accion.cancelar"),

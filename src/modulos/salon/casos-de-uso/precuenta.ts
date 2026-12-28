@@ -4,7 +4,7 @@ import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { registrarPrecuentaEnTx, type SalidaDeRegistrarPrecuenta } from "../../comandas/publico";
 import { esErrorDePersistencia } from "../../../puertos/transacciones";
-import { bloquearCuentas, type Cuenta } from "../../ventas/publico";
+import { bloquearCuentas, type Cuenta, type HabitacionDelTicket } from "../../ventas/publico";
 import { cambioDesdeLaUltimaImpresion } from "./cambio-desde-la-precuenta";
 import { armarComando, exigirAlcance, exigirClave, exigirUuid } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
@@ -84,6 +84,7 @@ async function marcarEnTx(
  * foto de lo que se cobraría HOY, crea su trabajo de impresión y deja la cuenta como mostrada. El doble clic (misma clave) devuelve lo mismo.
  */
 async function imprimir(
+  habitaciones: HabitacionDelTicket<TxDeSalon> | undefined,
   tx: TxDeSalon,
   contexto: ContextoOperativo,
   persona: PersonaId,
@@ -105,7 +106,7 @@ async function imprimir(
     });
   }
   if (cuenta.estado !== "ABIERTA") return err("CUENTA_NO_ABIERTA");
-  const foto = await fotoDeLaCuenta(tx, contexto, cuenta);
+  const foto = await fotoDeLaCuenta(tx, contexto, cuenta, habitaciones);
   if (!foto.ok) return foto;
   if (foto.valor.partes.length === 0) return err("CUENTA_SIN_PLATOS");
   const registrada = await registrarPrecuentaEnTx(tx, contexto, persona, {
@@ -121,6 +122,7 @@ async function imprimir(
 
 /** La pantalla de cobro de esa cuenta se abrió: queda como mostrada (no traba nada; solo hace que lo que se quite después quede registrado). */
 async function registrarMostrada(
+  habitaciones: HabitacionDelTicket<TxDeSalon> | undefined,
   tx: TxDeSalon,
   contexto: ContextoOperativo,
   persona: PersonaId,
@@ -130,7 +132,7 @@ async function registrarMostrada(
   if (!mostrada.ok) return mostrada;
   const { cuenta, clase } = mostrada.valor;
   if (cuenta.estado !== "ABIERTA") return ok({ cambioDesdeQueSeImprimio: false });
-  const cambio = await cambioDesdeLaUltimaImpresion(tx, contexto, cuenta, clase);
+  const cambio = await cambioDesdeLaUltimaImpresion(tx, contexto, cuenta, clase, habitaciones);
   if (!cambio.ok) return cambio;
   await marcarEnTx(tx, contexto, persona, cuenta, clase, "PANTALLA");
   return ok({ cambioDesdeQueSeImprimio: cambio.valor });
@@ -141,7 +143,12 @@ const UNICAS_DE_LA_PRECUENTA = ["precuenta_pkey", "precuenta_clave_uk", "precuen
 
 export function armarPrecuenta(dependencias: DependenciasDeSalon) {
   const comando = armarComando(dependencias);
-  const imprimirCuenta = comando(accionesDeCaso(DECLARACIONES.imprimirCuenta), imprimir);
+  const habitaciones = dependencias.habitacionDelTicket;
+  const imprimirCuenta = comando(
+    accionesDeCaso(DECLARACIONES.imprimirCuenta),
+    (tx, contexto, persona, entrada: EntradaDeImprimirCuenta) =>
+      imprimir(habitaciones, tx, contexto, persona, entrada),
+  );
   return {
     /** Dos toques a la vez: la única de la base deja pasar a uno; el otro se repite una vez y recibe lo mismo (`yaExistia`), no un error. */
     async imprimirCuenta(
@@ -159,7 +166,8 @@ export function armarPrecuenta(dependencias: DependenciasDeSalon) {
     },
     registrarCuentaMostrada: comando(
       accionesDeCaso(DECLARACIONES.registrarCuentaMostrada),
-      registrarMostrada,
+      (tx, contexto, persona, entrada: EntradaDeRegistrarCuentaMostrada) =>
+        registrarMostrada(habitaciones, tx, contexto, persona, entrada),
     ),
   };
 }

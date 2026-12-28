@@ -224,7 +224,8 @@ export function BotonDeImprimir({
           <Texto>{textos.impresa}</Texto>
         </Aviso>
       ) : null}
-      {fase === "fallida" ? (
+      {/* La precuenta que no se arma dice qué hacer con su propio texto: no se le suma otro aviso encima (DEC-VEN-163). */}
+      {fase === "fallida" && error?.codigo !== "SALON_PAPEL_DE_LA_CUENTA" ? (
         <Aviso tono="peligro">
           <Texto>{textos.noSePudo}</Texto>
         </Aviso>

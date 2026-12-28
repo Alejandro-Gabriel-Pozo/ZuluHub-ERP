@@ -1,3 +1,4 @@
+import type { AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import type { FacturaCotizada } from "./modelo-de-factura";
 import type { TextosDeNuevaCompra } from "./textos-de-nueva-compra";
@@ -13,6 +14,8 @@ import type {
 
 /** Lo que recibe «Nueva compra» (y «Recibir», la misma pantalla). Aparte de la pantalla para que esta no pase el tope de líneas. */
 export type PropsDePantallaDeNuevaCompra = Readonly<{
+  /** 0281: avisa si el proveedor elegido no tiene CBU cargado. */
+  avisoDeCbu?: AvisoDeCbu | null | undefined;
   textos: TextosDeNuevaCompra;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;

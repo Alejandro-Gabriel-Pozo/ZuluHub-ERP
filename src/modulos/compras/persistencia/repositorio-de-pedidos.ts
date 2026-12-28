@@ -2,6 +2,10 @@ import { sql, type Kysely } from "kysely";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
+import {
+  crearRepositorioDeEnviosDePedido,
+  type RepositorioDeEnviosDePedido,
+} from "./repositorio-de-envios-de-pedido";
 import { esUuid } from "./filas";
 import type {
   DestinatarioVigente,
@@ -18,7 +22,7 @@ import type {
  * Los pedidos de pago (0196), de solo inserción. Los bloqueos son los de la base (el mismo texto): `pedido-envio:<empresa>:<pedido>` serializa registrar un envío con anular el pedido, y el número del
  * pedido lo asigna el disparador bajo `pedido-numero:<empresa>`. Registrar un envío toma ese bloqueo ANTES de calcular el número de intento, así dos reintentos a la vez no chocan por la única `(empresa, pedido, intento)`.
  */
-export interface RepositorioDePedidos {
+export interface RepositorioDePedidos extends RepositorioDeEnviosDePedido {
   destinatarioVigente(empresa: EmpresaId): Promise<DestinatarioVigente | null>;
   /**
    * Agrega la versión siguiente del destinatario, salvo que la vigente ya sea esa misma dirección (`creado: false`). Toma el MISMO bloqueo que el disparador de la base (`destinatario:<empresa>`) ANTES de mirar la
@@ -117,6 +121,8 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
     );
   };
   const aEnvio = (f: {
+    numero_de_envio: number;
+    asunto: string | null;
     intento: number;
     resultado: EnvioRegistrado["resultado"];
     id_del_proveedor: string | null;
@@ -125,6 +131,8 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
     registrado_en: Date;
   }): EnvioRegistrado => ({
     intento: f.intento,
+    numeroDeEnvio: f.numero_de_envio,
+    asunto: f.asunto,
     resultado: f.resultado,
     idDelProveedor: f.id_del_proveedor,
     messageId: f.message_id,
@@ -132,6 +140,35 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
     registradoEn: f.registrado_en,
   });
 
+  const pedidoVigenteDeLaFactura = async (
+    empresa: EmpresaId,
+    comprobanteId: string,
+  ): Promise<string | null> => {
+    if (!esUuid(comprobanteId)) return null;
+    const fila = await db
+      .selectFrom("pedido_de_pago_factura as l")
+      .innerJoin("pedido_de_pago as p", (unir) =>
+        unir.onRef("p.id", "=", "l.pedido_id").onRef("p.empresa_id", "=", "l.empresa_id"),
+      )
+      .select("p.id as id")
+      .where("l.empresa_id", "=", empresa)
+      .where("l.comprobante_id", "=", comprobanteId)
+      .where("p.anula_a", "is", null)
+      .where((eb) =>
+        eb.not(
+          eb.exists(
+            eb
+              .selectFrom("pedido_de_pago as e")
+              .select("e.id")
+              .whereRef("e.empresa_id", "=", "p.empresa_id")
+              .whereRef("e.anula_a", "=", "p.id"),
+          ),
+        ),
+      )
+      .limit(1)
+      .executeTakeFirst();
+    return fila?.id ?? null;
+  };
   return {
     async destinatarioVigente(empresa) {
       const fila = await db
@@ -207,32 +244,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
       if (creado.numero === null) throw new Error("la base no asignó número al pedido");
       return { id: creado.id, numero: Number(creado.numero) };
     },
-    async pedidoVigenteDeLaFactura(empresa, comprobanteId) {
-      if (!esUuid(comprobanteId)) return null;
-      const fila = await db
-        .selectFrom("pedido_de_pago_factura as l")
-        .innerJoin("pedido_de_pago as p", (unir) =>
-          unir.onRef("p.id", "=", "l.pedido_id").onRef("p.empresa_id", "=", "l.empresa_id"),
-        )
-        .select("p.id as id")
-        .where("l.empresa_id", "=", empresa)
-        .where("l.comprobante_id", "=", comprobanteId)
-        .where("p.anula_a", "is", null)
-        .where((eb) =>
-          eb.not(
-            eb.exists(
-              eb
-                .selectFrom("pedido_de_pago as e")
-                .select("e.id")
-                .whereRef("e.empresa_id", "=", "p.empresa_id")
-                .whereRef("e.anula_a", "=", "p.id"),
-            ),
-          ),
-        )
-        .limit(1)
-        .executeTakeFirst();
-      return fila?.id ?? null;
-    },
+    pedidoVigenteDeLaFactura,
     async porClave(empresa, clave) {
       const fila = await pedidos()
         .where("p.empresa_id", "=", empresa)
@@ -330,8 +342,12 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           id_del_proveedor: envio.idDelProveedor,
           message_id: envio.messageId,
           motivo: envio.motivo,
+          numero_de_envio: envio.numeroDeEnvio,
+          asunto: envio.asunto ?? null,
         })
         .returning([
+          "numero_de_envio",
+          "asunto",
           "intento",
           "resultado",
           "id_del_proveedor",
@@ -347,6 +363,8 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
       const filas = await db
         .selectFrom("envio_de_pedido as e")
         .select([
+          "e.numero_de_envio as numero_de_envio",
+          "e.asunto as asunto",
           "e.intento as intento",
           "e.resultado as resultado",
           "e.id_del_proveedor as id_del_proveedor",
@@ -360,6 +378,9 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
         .execute();
       return filas.map(aEnvio);
     },
+    ...crearRepositorioDeEnviosDePedido(db, (empresa, comprobanteId) =>
+      pedidoVigenteDeLaFactura(empresa, comprobanteId),
+    ),
     async listar(empresa, filtro) {
       let consulta = pedidos().where("p.empresa_id", "=", empresa).where("p.anula_a", "is", null);
       if (filtro.proveedorId !== undefined) {

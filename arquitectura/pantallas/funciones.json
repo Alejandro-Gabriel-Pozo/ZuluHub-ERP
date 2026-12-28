@@ -3252,6 +3252,50 @@
     "catalogo.productosVendibles": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tarifas"
+    },
+    "compras.cargarCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.confirmarCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.marcarCuentaConProblema": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.cuentaBancariaDelProveedor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.estadoDeLaCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.proveedoresConCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/nueva"
+    },
+    "compras.pedidosActivosDeLasFacturas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.pedidoActivoDeLaFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/pago"
+    },
+    "compras.reenviarPedidoDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
+    "compras.enviarDatosDeTransferencia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
+    "compras.reintentarAvisoDeCambio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
     }
   }
 }

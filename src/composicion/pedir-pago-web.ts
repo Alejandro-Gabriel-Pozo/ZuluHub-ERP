@@ -1,3 +1,4 @@
+import type { EstadoDeLaCuenta } from "../modulos/compras/publico";
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
@@ -22,6 +23,8 @@ export type DependenciasDePedirPagoWeb = Readonly<{
 export type LoPedibleParaLaPantalla = Readonly<{
   proveedorNombre: string | null;
   hayDestinatario: boolean;
+  /** Cómo está el CBU del proveedor, sin números: avisa antes de pedir. */
+  cuentaBancaria: EstadoDeLaCuenta;
   facturas: readonly Readonly<{
     comprobanteId: string;
     tipo: string | null;
@@ -56,6 +59,7 @@ export function leerLoPedible(
     (salida) => ({
       proveedorNombre: salida.proveedorNombre,
       hayDestinatario: salida.hayDestinatario,
+      cuentaBancaria: salida.cuentaBancaria,
       facturas: salida.facturas.map((f) => ({
         comprobanteId: f.comprobanteId,
         tipo: f.tipo,

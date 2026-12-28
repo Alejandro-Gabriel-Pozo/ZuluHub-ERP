@@ -35,6 +35,17 @@ const CON_ID = new Set([
   "COMPRA_CON_DEVOLUCIONES",
 ]);
 const TABLAS = [
+  "respuesta_de_pago_sobre_pedido",
+  "respuesta_de_pago_a_cuenta_sobre_pedido",
+  "aviso_de_cambio",
+  "envio_de_aviso",
+  "cuenta_bancaria_del_proveedor",
+  "confirmacion_de_cuenta",
+  "problema_de_cuenta",
+  "pedido_cuenta",
+  "pago_cuenta",
+  "rebote_de_pedido",
+  "reenvio_de_pedido",
   "devolucion_cubierta_por_nota",
   "configuracion_de_compras",
   "ficha_de_compra_del_proveedor",
@@ -159,7 +170,13 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       ),
       "utf8",
     );
+    // 0281: el candado de una factura por pedido lanza su restricción desde un disparador.
+    const cuentas = await readFile(
+      join(import.meta.dirname, "../../migraciones", "0281_cuenta_bancaria_y_rebotes.sql"),
+      "utf8",
+    );
     const fijas = [
+      ...cuentas.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...notaPendiente.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...cubiertaNoSeAnula.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...frenosDeDevoluciones.matchAll(/CONSTRAINT = '(\w+)'/g),

@@ -44,7 +44,15 @@ export async function anonimizarParteEnDb(
     .where("estado", "<>", "ANONIMIZADA")
     .returningAll()
     .executeTakeFirst();
-  return fila === undefined ? null : aParte(fila);
+  if (fila === undefined) return null;
+  // Los contactos que la ficha tuvo antes (0281) también son datos personales.
+  await db
+    .updateTable("contacto_anterior_de_parte")
+    .set({ valor_anterior: null })
+    .where("empresa_id", "=", empresa)
+    .where("parte_id", "=", id)
+    .execute();
+  return aParte(fila);
 }
 
 /** Apaga los roles activos de la parte y los vínculos en los que participa, y les vacía el cargo. Devuelve cuántos cambió de cada uno. */

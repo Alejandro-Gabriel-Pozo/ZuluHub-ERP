@@ -17,7 +17,7 @@ import type {
  * que no esté firmado toca la base ni la API de Resend:
  *  1. Tope del pedido (1 MB): por `Content-Length` y, si no lo trae, contando lo leído. Pasarse es 413 sin leer el resto.
  *  2. Firma Svix (`verificarLaFirmaDelWebhook`): sin firma válida, 401 sin cuerpo y sin pista de por qué. Sin secreto configurado, 503 (el dueño lo ve en el registro y Resend repite cuando esté cargado).
- *  3. Solo cuenta el evento `email.received`; cualquier otro evento (o un cuerpo firmado que no se entiende) contesta 200 y no hace nada: reintentarlo no lo arregla.
+ *  3. Cuentan `email.received` y, desde 0281, `email.bounced` (un mail nuestro que rebotó: se anota en su pedido); cualquier otro evento (o un cuerpo firmado que no se entiende) contesta 200 y no hace nada: reintentarlo no lo arregla.
  *  4. El contenido se pide a la API de Resend con el `email_id` (el webhook trae solo metadatos). 404 o ilegible: 200 y se descarta; cualquier otra falla (red, 5xx, tiempo): 503 y Resend repite.
  *  5. La AUTENTICIDAD (DMARC, DEC-COM-206) se calcula del `authentication-results` del servidor receptor configurado; sin servidor configurado o sin entender el dato es DESCONOCIDA (nunca confiable por omisión). Solo etiqueta: no cambia qué se guarda.
  *  6. La recepción (C3) busca el pedido por el token, descarta lo que no es nuestro o está cerrado y guarda lo demás con ON CONFLICT DO NOTHING. Una caída de la base es 503 (Resend repite; repetir es seguro por la idempotencia).
@@ -27,6 +27,8 @@ import type {
  */
 export const TOPE_DEL_PEDIDO_EN_BYTES = 1_048_576;
 const TIPO_DE_EVENTO_RECIBIDO = "email.received";
+/** 0281: el servidor de destino rechazó un mail que mandamos. Hay que tildarlo en el webhook de Resend. */
+const TIPO_DE_EVENTO_REBOTADO = "email.bounced";
 
 const SIN_CACHE = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } as const;
 const JSON_SIN_CACHE = { ...SIN_CACHE, "Content-Type": "application/json" } as const;
@@ -35,6 +37,9 @@ export type DependenciasDelCorreoRecibido = Readonly<{
   /** El secreto del webhook. Lanza si falta o no sirve (la ruta contesta 503). */
   secreto: () => string;
   lector: () => LectorDeCorreoRecibido;
+  rebote: () => (
+    aviso: Readonly<{ emailId: string; destinatario: string }>,
+  ) => Promise<Resultado<null, "BASE_NO_DISPONIBLE">>;
   recibir: () => (
     correo: CorreoRecibido,
   ) => Promise<Resultado<ResultadoDeLaRecepcion, ErrorDeLaRecepcion>>;
@@ -75,8 +80,10 @@ async function leerElCuerpoConTope(pedido: Request): Promise<string | null> {
   return Buffer.concat(partes).toString("utf8");
 }
 
-/** El `email_id` de un evento `email.received`, `OTRO_EVENTO` si es de otro tipo, o `null` si no se entiende. */
-function emailIdDelEvento(cuerpo: string): Readonly<{ emailId: string }> | "OTRO_EVENTO" | null {
+type Evento = Readonly<{ emailId: string; destinatario: string | null }> | "OTRO_EVENTO" | null;
+
+/** El `email_id` de un evento `email.received` o `email.bounced` (con su destinatario), `OTRO_EVENTO` si es de otro tipo, o `null` si no se entiende. */
+function emailIdDelEvento(cuerpo: string): Evento {
   let evento: unknown;
   try {
     evento = JSON.parse(cuerpo);
@@ -86,10 +93,14 @@ function emailIdDelEvento(cuerpo: string): Readonly<{ emailId: string }> | "OTRO
   }
   if (evento === null || evento === undefined) return null;
   const { type, data } = evento as { type?: unknown; data?: unknown };
-  if (type !== TIPO_DE_EVENTO_RECIBIDO) return "OTRO_EVENTO";
+  if (type !== TIPO_DE_EVENTO_RECIBIDO && type !== TIPO_DE_EVENTO_REBOTADO) return "OTRO_EVENTO";
   if (typeof data !== "object" || data === null) return null;
-  const id = (data as { email_id?: unknown }).email_id;
-  return typeof id === "string" && esIdDeCorreoDeResend(id) ? { emailId: id } : null;
+  const { email_id: id, to } = data as { email_id?: unknown; to?: unknown };
+  if (typeof id !== "string" || !esIdDeCorreoDeResend(id)) return null;
+  if (type === TIPO_DE_EVENTO_RECIBIDO) return { emailId: id, destinatario: null };
+  // Un aviso de rebote trae UN destinatario (el que rechazó el mail).
+  const destinatario: unknown = Array.isArray(to) ? to[0] : to;
+  return typeof destinatario === "string" ? { emailId: id, destinatario } : null;
 }
 
 export async function atenderCorreoRecibido(
@@ -137,8 +148,16 @@ export async function atenderCorreoRecibido(
     registrar("[correo-recibido] evento firmado que no se entiende: se ignora");
     return aceptado();
   }
-  const { emailId } = evento;
+  const { emailId, destinatario } = evento;
   try {
+    if (destinatario !== null) {
+      const anotado = await d.rebote()({ emailId, destinatario });
+      if (anotado.ok) return aceptado();
+      registrar(
+        `[correo-recibido] la base no estaba disponible para el rebote ${emailId}: se reintenta`,
+      );
+      return respuesta(503, null);
+    }
     const leido = await d.lector().leer(emailId);
     if (!leido.ok) {
       if (leido.error === "NO_DISPONIBLE") {

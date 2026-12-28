@@ -449,6 +449,13 @@ describe.skipIf(base === null)("migración 0206: respuestas a pedidos de pago (S
         const con = await foto(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
+        // La cuenta bancaria y los rebotes (0281) miran las respuestas: se bajan primero.
+        await c.query(
+          await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones/0281_revertir_cuenta_bancaria_y_rebotes.sql"),
+            "utf8",
+          ),
+        );
         // Los adjuntos de las respuestas (0280) cuelgan de ellas: se bajan antes.
         await c.query(
           await readFile(

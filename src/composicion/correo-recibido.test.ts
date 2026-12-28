@@ -43,6 +43,7 @@ type Estado = {
   registros: string[];
   lecturas: string[];
   recibidos: CorreoRecibido[];
+  rebotes: { emailId: string; destinatario: string }[];
 };
 
 function armar(
@@ -54,9 +55,10 @@ function armar(
     lanzar: boolean;
     registrarLanza: boolean;
     sinAzar: boolean;
+    rebote: Resultado<null, "BASE_NO_DISPONIBLE">;
   }> = {},
 ): { estado: Estado; dependencias: DependenciasDelCorreoRecibido } {
-  const estado: Estado = { registros: [], lecturas: [], recibidos: [] };
+  const estado: Estado = { registros: [], lecturas: [], recibidos: [], rebotes: [] };
   const dependencias: DependenciasDelCorreoRecibido = {
     secreto: cambios.secreto ?? (() => SECRETO),
     lector: () => ({
@@ -66,6 +68,10 @@ function armar(
         return Promise.resolve(cambios.lectura ?? ok(DATOS));
       },
     }),
+    rebote: () => (aviso) => {
+      estado.rebotes.push(aviso);
+      return Promise.resolve(cambios.rebote ?? ok(null));
+    },
     recibir: () => (correo) => {
       estado.recibidos.push(correo);
       return Promise.resolve(
@@ -100,6 +106,37 @@ function pedidoFirmado(cuerpo = EVENTO, encabezados: Record<string, string> = {}
 }
 
 describe("el webhook del correo recibido", () => {
+  const REBOTE = JSON.stringify({
+    type: "email.bounced",
+    data: { email_id: ID_DEL_CORREO, to: ["administracion@ejemplo.test"] },
+  });
+
+  it("un aviso de rebote firmado se anota con su destinatario, sin leer ningún correo; con la base caída se pide repetir", async () => {
+    const { estado, dependencias } = armar();
+    const r = await atenderCorreoRecibido(pedidoFirmado(REBOTE), dependencias);
+    expect(r.status).toBe(200);
+    expect(estado.rebotes).toEqual([
+      { emailId: ID_DEL_CORREO, destinatario: "administracion@ejemplo.test" },
+    ]);
+    expect(estado.lecturas).toEqual([]);
+    expect(estado.recibidos).toEqual([]);
+
+    const caida = armar({ rebote: err("BASE_NO_DISPONIBLE") });
+    expect((await atenderCorreoRecibido(pedidoFirmado(REBOTE), caida.dependencias)).status).toBe(
+      503,
+    );
+    expect(caida.estado.registros).toHaveLength(1);
+  });
+
+  it("un rebote sin firma no se anota, y uno sin destinatario se ignora", async () => {
+    const { estado, dependencias } = armar();
+    const sinFirma = pedidoFirmado(REBOTE, { "svix-signature": "v1,no-es" });
+    expect((await atenderCorreoRecibido(sinFirma, dependencias)).status).toBe(401);
+    const sinDestino = JSON.stringify({ type: "email.bounced", data: { email_id: ID_DEL_CORREO } });
+    expect((await atenderCorreoRecibido(pedidoFirmado(sinDestino), dependencias)).status).toBe(200);
+    expect(estado.rebotes).toEqual([]);
+  });
+
   it("un evento firmado se lee en la API, se recibe y se contesta 200 con un cuerpo fijo y sin caché", async () => {
     const { estado, dependencias } = armar();
     const r = await atenderCorreoRecibido(pedidoFirmado(), dependencias);

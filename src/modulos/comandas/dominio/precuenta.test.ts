@@ -145,6 +145,29 @@ describe("la precuenta: reimpresión y pago parcial", () => {
     ]);
   });
 
+  it("lo cargado a una habitación va en su renglón, con el número, y alcanza para que diga lo que falta", () => {
+    const texto = papel(
+      80,
+      foto({
+        total: "300.00",
+        pagado: "0.00",
+        falta: "100.00",
+        aHabitaciones: [
+          { habitacion: "101", importe: "150.00" },
+          { habitacion: "Suite 2", importe: "50.00" },
+        ],
+      }),
+    )
+      .map((l) => l.texto.trim().replace(/\s+/g, " "))
+      .filter((t) => /^(Total|Pagado|Cargado|Falta pagar) /.test(t));
+    expect(texto).toEqual([
+      "Total 300,00",
+      "Cargado a la habitación 101 150,00",
+      "Cargado a la habitación Suite 2 50,00",
+      "Falta pagar 100,00",
+    ]);
+  });
+
   it("un importe que no se puede mostrar no saca un papel a medias", () => {
     expect(
       documentoDePrecuenta(foto({ total: "abc" }), encabezado, { ancho: 58, reimpresion: false }),

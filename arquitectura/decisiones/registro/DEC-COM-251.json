@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-251",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Permiso delegable para ver, cargar, confirmar y marcar el CBU; puede confirmar quien cargó; se reenvía solo un pedido rebotado, igual y a la dirección de hoy",
+  "que_cambia": "Quién ve y cambia a dónde se le paga a un proveedor",
+  "donde": "Dueño 26/12/2026 (vía Padre), acta A-78: cita 1, puntos 3b y 3c (con la excepción de 30 días), y cita 2, punto 1. permisos-de-compras.ts; cuentas-bancarias.ts; reenviar-pedido-de-pago.ts"
+}

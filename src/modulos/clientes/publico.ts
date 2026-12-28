@@ -65,6 +65,7 @@ export type {
 export {
   crearDirectorioDePartes,
   crearRegistroDePartes,
+  type ContactosDeParte,
   type DirectorioDePartes,
   type EntradaDeCompletarDocumento,
   type ErrorDeCompletarDocumento,
