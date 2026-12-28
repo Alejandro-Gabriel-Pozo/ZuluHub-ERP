@@ -2,7 +2,10 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearManejadorDeAplicarNotaDeCredito } from "../../src/composicion/notas-de-credito-a-cuenta";
 import { armarPiezasDeNotasEnTx } from "../../src/composicion/piezas-de-notas";
-import type { Conexiones } from "../../src/composicion/conexiones";
+import type { Conexiones, TxDeApp } from "../../src/composicion/conexiones";
+import { imputarEnTx } from "../../src/modulos/saldos_de_partes/publico";
+import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { ARS } from "../../src/primitivas/dinero/moneda";
 import { HUELLA, claveNueva } from "./caja-apoyo";
 import { ajustarPerilla } from "./marcas-apoyo";
 import { cuitUnico, sufijoUnico } from "./unicos";
@@ -49,7 +52,21 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
   const pesos = (monto: string) => ({ moneda: "ARS" as const, monto });
 
   /** Una venta de $1.000 anotada a la cuenta de un cliente. */
-  const ventaACuenta = async () => {
+  const ventaACuenta = async (deQuien?: string) => {
+    const clienteId = deQuien ?? (await cliente());
+    const { cuenta } = await cuentaConLinea(m, e, e.gerente);
+    const ejemplarId = nuevoId();
+    const t = valorDe(
+      await m.casos.cerrarCuenta(e.gerente, {
+        cuentaId: cuenta,
+        ejemplarId,
+        clienteId,
+        totalEsperado: pesos("1000.00"),
+      }),
+    );
+    return { clienteId, ticketId: t.ticketId, ejemplarId };
+  };
+  const cliente = async (): Promise<string> => {
     const clienteId = randomUUID();
     await m.dueno.query(
       `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, creado_por)
@@ -65,17 +82,7 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
        values ($1, $2, 30, '100000.00', $3, $4, $5)`,
       [e.empresa, clienteId, claveNueva(), HUELLA, e.gerente.personaId],
     );
-    const { cuenta } = await cuentaConLinea(m, e, e.gerente);
-    const ejemplarId = nuevoId();
-    const t = valorDe(
-      await m.casos.cerrarCuenta(e.gerente, {
-        cuentaId: cuenta,
-        ejemplarId,
-        clienteId,
-        totalEsperado: pesos("1000.00"),
-      }),
-    );
-    return { clienteId, ticketId: t.ticketId, ejemplarId };
+    return clienteId;
   };
 
   const facturarAntesDeCobrar = async (encendida: boolean) => {
@@ -102,7 +109,7 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
     });
 
   /** El ticket de $1.000 cobrado en la caja y facturado, con sus acciones. */
-  const ticket = async () => {
+  const ticket = async (conFactura = true) => {
     const venta = await ventaACuenta();
     const caja = await m.cajaAbierta(e);
     const efectivo = caja.medios.EFECTIVO as string;
@@ -120,10 +127,13 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
       [venta.ticketId],
     );
     const cobranzaId = k?.id as string;
-    await facturarAntesDeCobrar(true);
-    const factura = valorDe(await facturar(venta.ticketId));
-    await facturarAntesDeCobrar(false);
-    await fiscal.autorizar(e, factura.comprobanteId);
+    let facturaId = "";
+    if (conFactura) {
+      await facturarAntesDeCobrar(true);
+      facturaId = valorDe(await facturar(venta.ticketId)).comprobanteId;
+      await facturarAntesDeCobrar(false);
+      await fiscal.autorizar(e, facturaId);
+    }
     const devolver = (monto: string, sinNota = false, clave = claveNueva()) =>
       (sinNota ? m.caja.devolverDineroSinNotaDeCredito : m.caja.devolverDinero)(e.gerente, {
         claveDeIdempotencia: clave,
@@ -134,7 +144,7 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
       });
     /** La nota de crédito autorizada por ARCA, sin aplicar todavía a la cuenta. */
     const nota = async (monto: string) => {
-      const id = await fiscal.notaDeCredito(e, factura.comprobanteId, monto);
+      const id = await fiscal.notaDeCredito(e, facturaId, monto);
       await fiscal.autorizar(e, id);
       return id;
     };
@@ -287,6 +297,59 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
     expect(valorDe(await m.caja.anularDevolucion(e.gerente, anulacion)).yaExistia).toBe(true);
     valorDe(await t.devolver("1000.00"));
     expect(await devuelto(t.cobranzaId)).toBe("1000.00");
+  });
+
+  it("CONCURRENCIA: devolver mientras se usa el saldo a favor: lo usado sigue contando", async () => {
+    const t = await ticket();
+    await aplicar(await t.nota("600.00"));
+    const otra = await ventaACuenta(t.clienteId);
+    const [credito] = await m.filas<{ id: string }>(
+      "select excedente_asiento_id as id from nota_de_credito_aplicada_a_cuenta where ticket_id = $1",
+      [t.ticketId],
+    );
+    const [cargo] = await m.filas<{ id: string }>(
+      "select id from asiento_de_saldo where origen_tipo = 'ventas.ticket' and origen_id = $1",
+      [otra.ticketId],
+    );
+    const usar = () =>
+      m.entorno.ejecutar({ contexto: e.gerente, reintentos: 5 }, async (tx) =>
+        imputarEnTx(tx as unknown as TxDeApp, e.gerente, {
+          saldanteId: credito?.id as string,
+          repartos: [{ saldadoId: cargo?.id as string, importe: importeDesdeTexto(ARS, "600.00") }],
+          clave: claveNueva(),
+        }),
+      );
+    const [uso, devolucion] = await Promise.all([usar(), t.devolver("400.01", true)]);
+    expect(uso.ok).toBe(true);
+    expect(devolucion).toEqual(superaElTope("400.00", "1000.00", "0.00", "600.00"));
+    expect((await t.devolver("400.00", true)).ok).toBe(true);
+  });
+
+  it("CONCURRENCIA: anular el ticket y anular su devolución a la vez no deja el ticket anulado con la plata sin devolver", async () => {
+    for (let ronda = 0; ronda < 4; ronda++) {
+      const t = await ticket(false);
+      const hecha = valorDe(await t.devolver("1000.00"));
+      await Promise.all([
+        m.casos.anularTicket(e.gerente, {
+          sucursalDeTrabajo: e.sucursal,
+          claveIdempotencia: claveNueva(),
+          ticketId: t.ticketId,
+          ejemplarBaseId: t.ejemplarId,
+          ejemplarNuevoId: nuevoId(),
+          motivo: "Se cargó mal",
+          cajaId: t.cajaId,
+        }),
+        m.caja.anularDevolucion(e.gerente, {
+          claveDeIdempotencia: claveNueva(),
+          devolucionId: hecha.devolucionId,
+          motivo: "Transferencia rechazada",
+        }),
+      ]);
+      const [fila] = await m.filas<{ estado: string }>("select estado from ticket where id = $1", [
+        t.ticketId,
+      ]);
+      if (fila?.estado === "ANULADO") expect(await devuelto(t.cobranzaId)).toBe("1000.00");
+    }
   });
 
   it("la auditoría de la nota dice qué devoluciones documentó", async () => {
