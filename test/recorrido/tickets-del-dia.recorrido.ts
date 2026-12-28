@@ -165,7 +165,7 @@ describe.skipIf(base === null)(
       pantallaLimpia();
     });
 
-    it("devolver: desde la ficha, sin importe no manda nada; con importe y motivo y DOBLE TOQUE queda UNA devolución (un egreso y su acto), la ficha la lista y pasarse de lo cobrado se rechaza con el genérico", async () => {
+    it("devolver: desde la ficha, sin importe no manda nada; con importe y motivo y DOBLE TOQUE queda UNA devolución (un egreso y su acto), la ficha la lista y pasarse de lo cobrado se rechaza y dice cuánto se puede", async () => {
       const hoja = pagina.getByRole("dialog");
       await pagina.getByRole("button", { name: "Devolver", exact: true }).click();
       await hoja.getByRole("button", { name: "Devolver", exact: true }).click();
@@ -189,7 +189,10 @@ describe.skipIf(base === null)(
       await hoja.getByRole("textbox", { name: "Efectivo" }).fill("600");
       await hoja.getByRole("textbox", { name: "Motivo" }).fill("Pasada");
       await hoja.getByRole("button", { name: "Devolver", exact: true }).click();
-      await hoja.getByText("Esta acción no está permitida").waitFor();
+      // El tope del ticket dice cuánto se puede devolver y por qué (dueño, 28/12/2026; DEC-CAJ-151).
+      await hoja
+        .getByText(/Se puede devolver hasta \$ [\d.,]+\..*ya se devolvieron \$ 300,00 y \$ 0,00/)
+        .waitFor();
       expect(await contar("movimiento_de_dinero")).toBe(1);
       await hoja.getByRole("button", { name: "Cancelar", exact: true }).click();
       pantallaLimpia();
