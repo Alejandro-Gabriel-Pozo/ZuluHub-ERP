@@ -41,6 +41,7 @@ export default async function PaginaDelPedidoDePago({
         correo === "REBOTADO" && !anulado && !cerrado && (await puedeReenviarPedidos(contexto));
       const enviarDatos =
         pedido.dato.faltanLosDatos && !anulado && !cerrado && (await puedeEnviarLosDatos(contexto));
+      const reintentarAvisos = await puedeReenviarPedidos(contexto);
       // Se anula lo que no llegó o no se puede pagar así (la cuenta que salió tiene un problema o la reemplazaron): libera sus facturas para volver a pedir.
       const anulable = !anulado && (correo === "FALLO" || correo === "REBOTADO" || paraResolver);
       return conTitulo(
@@ -48,23 +49,24 @@ export default async function PaginaDelPedidoDePago({
         <PantallaDeDetalleDePedido
           pedido={pedido.dato}
           textos={textos}
+          reintentar={
+            reintentarAvisos
+              ? (avisoId) => (
+                  <BotonDeReenviarPedido
+                    accion={reintentarAvisoAccion.bind(null, id, avisoId)}
+                    texto={textos.reenviar}
+                    trasEnviar={textos.sinEnviar}
+                  />
+                )
+              : undefined
+          }
           acciones={
             <>
-              {(await puedeReenviarPedidos(contexto))
-                ? pedido.dato.avisos
-                    .filter((a) => a.estado === "FALLO")
-                    .map((a) => (
-                      <BotonDeReenviarPedido
-                        key={a.avisoId}
-                        accion={reintentarAvisoAccion.bind(null, id, a.avisoId)}
-                        texto={textos.reenviar}
-                      />
-                    ))
-                : null}
               {enviarDatos ? (
                 <BotonDeReenviarPedido
                   accion={enviarDatosDeTransferenciaAccion.bind(null, id)}
                   texto={textos.enviarDatos}
+                  trasEnviar={textos.sinEnviar}
                 />
               ) : null}
               {correo === "REBOTADO" && !anulado && (await puedeElegirElDestinatario(contexto)) ? (

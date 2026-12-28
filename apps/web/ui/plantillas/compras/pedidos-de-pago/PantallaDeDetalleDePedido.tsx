@@ -32,10 +32,17 @@ export type PedidoDeLaFicha = EstadoDelPedido &
 
 /** El detalle de un pedido: proveedor, total, estado, facturas, nota, cada intento de correo (con el porqué si no salió) y, si está anulado, el motivo. Los botones llegan armados (solo si hay permiso y corresponde). Página de servidor. */
 export function PantallaDeDetalleDePedido({
+  reintentar,
   pedido,
   textos,
   acciones,
-}: Readonly<{ pedido: PedidoDeLaFicha; textos: TextosDePedidos; acciones: ReactNode }>) {
+}: Readonly<{
+  pedido: PedidoDeLaFicha;
+  textos: TextosDePedidos;
+  acciones: ReactNode;
+  /** El botón para reenviar un aviso que no salió, al lado de su renglón (solo con permiso). */
+  reintentar?: ((avisoId: string) => ReactNode) | undefined;
+}>) {
   const nombres = facturasParaElegir(
     pedido.facturas.map((f) => ({ ...f, vencimientoDePago: null, pendiente: f.importe })),
   );
@@ -85,9 +92,12 @@ export function PantallaDeDetalleDePedido({
         </ul>
       )}
       {(pedido.avisos ?? []).map((a) => (
-        <p key={a.avisoId} className={estilos["renglon"]} role="status">
-          {a.estado === "FALLO" ? `${a.linea} · ${textos.noSePudoEnviar}` : a.linea}
-        </p>
+        <div key={a.avisoId} className={estilos["linea"]}>
+          <p className={estilos["renglon"]} role="status">
+            {a.estado === "FALLO" ? `${a.linea} · ${textos.noSePudoEnviar}` : a.linea}
+          </p>
+          {a.estado === "FALLO" ? reintentar?.(a.avisoId) : null}
+        </div>
       ))}
       {acciones}
     </div>

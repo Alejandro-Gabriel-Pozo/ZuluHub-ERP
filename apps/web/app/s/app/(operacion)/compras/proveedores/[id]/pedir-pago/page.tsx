@@ -32,7 +32,7 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
         SIN_CUENTA: "compras.cuentas.falta",
         SIN_CONFIRMAR: "compras.cuentas.sin_chequear",
         CONFIRMADA: null,
-        CON_PROBLEMA: "compras.cuentas.con_problema",
+        CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
       } as const;
       const aviso = avisoDelCbu[cuentaBancaria];
       return conTitulo(
@@ -42,7 +42,10 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
           {aviso === null ? null : <Texto>{texto({}, aviso)}</Texto>}
           {aviso === null ? null : (
             <EnlaceDeAccion href={rutaDeLaFichaDelProveedor(id)} variante="secundaria">
-              {texto({}, "compras.cuentas.chequear_ahora")}
+              {/* Solo se puede confirmar lo que está sin confirmar; si no, lo que sigue es cargar el número. */}
+              {cuentaBancaria === "SIN_CONFIRMAR"
+                ? texto({}, "compras.cuentas.chequear_ahora")
+                : texto({}, "compras.cuentas.cargar")}
             </EnlaceDeAccion>
           )}
           {!hayDestinatario ? (

@@ -102,7 +102,7 @@ export function ArchivosRecibidos({
         />
       )}
       {delCuerpo.length === 0 ? null : (
-        <details>
+        <details className={estilos["plegable"]}>
           <summary className={estilos["suave"]}>
             {textos.imagenesDelCorreo.replace("{cantidad}", String(delCuerpo.length))}
           </summary>

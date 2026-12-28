@@ -79,7 +79,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   },
   "compras.cuentas.cargar": {
     porDefecto: "Cargar CBU",
-    usos: USO,
+    usos: [...USO, ...USO_AL_PEDIR],
     fuente: DUENO,
   },
   "compras.cuentas.cuit_del_titular": {
@@ -169,7 +169,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     porDefecto:
       "Este CBU tiene un problema. Cargá el número de nuevo y confirmalo para que salga en el mail.",
     largoMaximo: 120,
-    usos: USO_DE_PEDIDOS,
+    usos: [...USO_DE_PEDIDOS, ...USO_AL_PEDIR],
     fuente: DUENO_2,
   },
   "compras.cuentas.para_resolver": {

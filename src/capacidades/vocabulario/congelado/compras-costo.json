@@ -307,6 +307,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/proveedor/textos-de-cuentas.ts",
         "nombre": "textosDeCuentas"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/compras/proveedores/[id]/pedir-pago/page.tsx",
+        "nombre": "PaginaDePedirElPago"
       }
     ],
     "fuente": {
@@ -532,6 +537,11 @@
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
         "nombre": "textosDePedidos"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/app/s/app/(operacion)/compras/proveedores/[id]/pedir-pago/page.tsx",
+        "nombre": "PaginaDePedirElPago"
       }
     ],
     "fuente": {

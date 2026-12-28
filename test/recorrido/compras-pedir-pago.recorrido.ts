@@ -184,6 +184,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await hoja.getByRole("button", { name: "Guardar", exact: true }).dblclick();
     await pagina.getByText("CBU sin confirmar").waitFor();
+    expect(await pagina.getByText("CBU cargado y confirmado").count()).toBe(0);
     expect(
       await contar(
         "select count(*) as n from cuenta_bancaria_del_proveedor where empresa_id = $1 and length(cbu) = 22",
@@ -205,6 +206,16 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await confirmacion.getByLabel("De dónde salió el contacto").selectOption({ label: "Factura" });
     await pagina.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
     await pagina.getByText("CBU cargado y confirmado").waitFor();
+    // En un celular angosto con la letra grande, el número cargado no se sale de su bloque.
+    await pagina.setViewportSize({ width: 360, height: 800 });
+    // Por el CSSOM: la política de contenido no deja inyectar una hoja de estilo.
+    await pagina.evaluate(() => {
+      document.documentElement.style.fontSize = "28px";
+    });
+    const bloqueDelCbu = pagina.locator("section").filter({ hasText: "CUIT del titular" });
+    expect(await bloqueDelCbu.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(
+      0,
+    );
     expect(
       await contar("select count(*) as n from confirmacion_de_cuenta where empresa_id = $1"),
     ).toBe(1);
