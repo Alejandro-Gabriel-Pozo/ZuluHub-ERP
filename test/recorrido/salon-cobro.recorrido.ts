@@ -357,6 +357,10 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
       await pagina.getByText("Cobrado", { exact: true }).waitFor();
       expect(await pagina.getByText("Mesa cobrada").count()).toBe(0);
+      // Recargar la parte recién cobrada: sigue su ticket y no se ofrece cobrarla de nuevo; la otra parte sigue pendiente (DEC-VEN-165).
+      await pagina.reload();
+      await pagina.getByText("Cobrado", { exact: true }).waitFor();
+      expect(await pagina.getByRole("button", { name: "Cobrar", exact: true }).count()).toBe(0);
       // Anular una parte avisa antes de confirmar (DEC-VEN-156); se cancela y no se anula nada.
       await pagina.getByRole("button", { name: "Anular", exact: true }).click();
       await pagina

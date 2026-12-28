@@ -2,6 +2,7 @@ import { errorDeCodigo } from "../../../../../../../../src/capacidades/experienc
 import { FranjaDelServicioDeLaPagina } from "../../../../../../pantallas/franja-del-servicio";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cobroDeLaPagina } from "../../../../../../servidor/cobrar";
+import { sucursalDelPedido } from "../../../../../../servidor/sucursal-elegida";
 import { clientesParaVenderDeLaPagina } from "../../../../../../servidor/vender-a-cuenta";
 import { venderLaVentaALaHabitacionAccion } from "../../../acciones-de-cargar-a-la-habitacion";
 import { cargaDeLaPagina } from "../../../../../../servidor/cargar-a-la-habitacion";
@@ -49,11 +50,13 @@ export default async function PaginaDeLaVentaRapida() {
     const clientes = await clientesParaVenderDeLaPagina(contexto);
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
     const carga = await cargaDeLaPagina(contexto, venderLaVentaALaHabitacionAccion);
+    const sucursal = await sucursalDelPedido(contexto);
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <ProveedorDeCargaALaHabitacion carga={carga}>
           <FranjaDelServicioDeLaPagina contexto={contexto} conOtraAccionPrincipal />
           <VentaRapidaConRecuperacion
+            quien={`${contexto.personaId ?? ""}:${sucursal.ok ? sucursal.dato.efectiva : ""}`}
             preguntar={verLaVentaDeLaCuentaAccion}
             secciones={venta.dato.secciones}
             productos={venta.dato.productos}

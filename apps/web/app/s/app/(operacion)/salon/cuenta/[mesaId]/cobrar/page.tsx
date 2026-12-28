@@ -90,6 +90,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
           permiso={await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar")}
         >
           <CobroRegistradoDeLaMesa
+            quien={contexto.personaId ?? ""}
             mesaId={mesaId}
             cuentaPedida={typeof cuenta === "string" ? cuenta : undefined}
             quedanCuentas={mesa.cuentasHijas.some((h) => !h.cobrada)}
@@ -116,6 +117,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <ProveedorDeCargaALaHabitacion carga={carga}>
           <CobroDeLaMesa
+            quien={contexto.personaId ?? ""}
             mesaId={mesaId}
             cuentaId={aCobrar.cuentaId}
             total={aCobrar.total}

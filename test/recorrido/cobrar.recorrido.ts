@@ -206,5 +206,21 @@ describe.skipIf(base === null)(
       await expect.poll(() => pagina.locator("[data-total]").innerText()).toBe("$ 0,00");
       pantallaLimpia();
     });
+
+    it("un resultado YA VISTO no reaparece al volver por el menú: otro cobro, a «Tickets del día» y de vuelta, sale el mostrador vacío (DEC-VEN-165)", async () => {
+      await enLaVista()
+        .getByRole("button", { name: /^Medialuna/ })
+        .click();
+      await enLaVista().getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.waitForTimeout(700);
+      await enLaVista().getByRole("button", { name: "Cobrar", exact: true }).click();
+      await enLaVista().getByText("Cobrado", { exact: true }).first().waitFor();
+      await ir("/ventas/tickets-del-dia");
+      await ir("/ventas/venta-rapida");
+      await expect.poll(() => pagina.locator("[data-total]").innerText()).toBe("$ 0,00");
+      expect(await pagina.getByText("Cobrado", { exact: true }).count()).toBe(0);
+      expect(await contar("ticket")).toBe(2);
+      pantallaLimpia();
+    });
   },
 );

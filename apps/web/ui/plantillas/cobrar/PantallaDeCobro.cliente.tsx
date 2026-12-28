@@ -35,7 +35,7 @@ import {
 import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
 import { useVentaSinCobro } from "./useVentaSinCobro.cliente";
 import type { PropsDePantallaDeCobro } from "./props-de-la-pantalla-de-cobro";
-import { useOlvidarAlSalirDelResultado } from "./useCobroRegistrado.cliente";
+import { olvidandoElRechazo, useOlvidarAlSalirDelResultado } from "./useCobroRegistrado.cliente";
 
 const uuid = (): string => crypto.randomUUID();
 
@@ -83,7 +83,7 @@ export function PantallaDeCobro({
   } | null>(null);
 
   const { envio, enviar, inesperado } = useEnvioDelPedido<VentaCobrada>({
-    mandar: cobrar,
+    mandar: olvidandoElRechazo(cobrar, registro),
     textos: { sinConexion: textos.noSePuedeEnviar, verificando: textos.verificando },
     esperaEntreVerificacionesMs,
   });
@@ -103,13 +103,17 @@ export function PantallaDeCobro({
     for (const linea of cuenta) {
       if (!ids.current.lineas.has(linea.clave)) ids.current.lineas.set(linea.clave, nuevoId());
     }
-    registro?.anotar(ids.current.cuentaId, "0.00");
+    registro?.anotar(ids.current.cuentaId, ids.current.ejemplarId, "0.00");
     return ids.current;
   };
 
   const estado = estadoDelCobro(total, pagos, medios);
   const aCuentaVendida = useVentaSinCobro({
-    aCuenta,
+    registro,
+    aCuenta:
+      aCuenta === undefined
+        ? undefined
+        : { ...aCuenta, confirmar: olvidandoElRechazo(aCuenta.confirmar, registro) },
     total,
     textosDelCobro: textos,
     cuenta,
@@ -136,7 +140,7 @@ export function PantallaDeCobro({
     if (esperaAlAbrir?.current === true) return;
     if (preparado.estado !== "LISTO" || !estado.listo || estado.vuelto === null) return;
     const idsDelIntento = idsDeLaVenta();
-    registro?.anotar(idsDelIntento.cuentaId, estado.vuelto.vuelto);
+    registro?.anotar(idsDelIntento.cuentaId, idsDelIntento.ejemplarId, estado.vuelto.vuelto);
     const pedido = pedidoDeCobro({
       ids: idsDelIntento,
       cajaId: preparado.cajaId,
