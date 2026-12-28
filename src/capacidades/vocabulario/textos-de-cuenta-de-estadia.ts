@@ -30,9 +30,5 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     }),
     largoMaximo: 120,
   },
-  "reservas.cuenta.sin_pasar_total": {
-    ...texto("Sin pasar a la cuenta: {importe}", { decision: "DEC-RES-119" }),
-    marcadores: ["importe"],
-  },
   "reservas.cuenta.pasar": texto("Pasar las noches a la cuenta", { decision: "DEC-RES-063" }),
 } as const;

@@ -48,7 +48,6 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.cuenta.falta_documento": de(DEL_DUENO),
     "reservas.cuenta.primero_cliente": de(DEL_DUENO),
     "reservas.cuenta.primero_entrada": de(DEL_DUENO),
-    "reservas.cuenta.sin_pasar_total": de(DEL_DUENO),
     "reservas.reserva.vincular_cliente": de(YA_APROBADO),
     "reservas.reserva.ver_reserva": de(YA_APROBADO),
     "reservas.cuenta.pasar": de(YA_APROBADO),

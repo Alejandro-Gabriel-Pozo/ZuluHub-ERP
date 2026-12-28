@@ -649,7 +649,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         saldo: "0.00",
         habitacion: expect.any(String) as string,
       });
-      expect(antes).toMatchObject({ entro: true, sinPasarTotal: "400.00" });
+      expect(antes.entro).toBe(true);
       expect(antes.paraPasar).toHaveLength(1);
       const pasar = (clave: string) =>
         pasarLasNochesALaCuenta(web, m.ctx(), m.sucursal, {
@@ -670,7 +670,6 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       const despues = await ver();
       expect(despues.cargos).toHaveLength(1);
       expect(despues.saldo).toBe("100.00");
-      expect(despues.sinPasarTotal).toBe("300.00");
       expect(despues.paraPasar).toEqual([]);
       expect(despues.noches.every((n) => n.desde !== null)).toBe(true);
       expect((await verLaCuentaDeLaEstadia(web, m.ctx(), otra.sucursal, e.id)).ok).toBe(false);

@@ -55,7 +55,6 @@ export function PantallaDeLaCuenta({
           <strong>{cuenta.saldo.rotulo}</strong>
           <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>
         </p>
-        {cuenta.sinPasar === null ? null : <p className={estilos["suave"]}>{cuenta.sinPasar}</p>}
       </section>
       {cuenta.noches.filas.length === 0 ? null : (
         <section aria-labelledby="cuenta-noches" className={estilos["seccion"]}>

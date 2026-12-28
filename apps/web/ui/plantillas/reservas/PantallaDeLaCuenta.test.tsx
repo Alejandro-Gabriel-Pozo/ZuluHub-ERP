@@ -17,7 +17,6 @@ const CUENTA: CuentaLeida = {
   delCliente: null,
   abierta: true,
   entro: true,
-  sinPasarTotal: "1000.00",
   saldo: "1100.00",
   cargos: [
     {
@@ -60,7 +59,6 @@ describe("PantallaDeLaCuenta", () => {
       <PantallaDeLaCuenta cuenta={armarLaCuenta(CUENTA, "res")} pasar={{ accion, motivo: null }} />,
     );
     await expect.element(page.getByText("26/12/2026 · Ticket N.º 14")).toBeVisible();
-    await expect.element(page.getByText("Sin pasar a la cuenta: $ 1.000,00")).toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Volver" }))
       .toHaveAttribute("href", "/reservas/reserva?id=res");
