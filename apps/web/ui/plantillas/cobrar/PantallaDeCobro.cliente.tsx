@@ -1,11 +1,10 @@
 "use client";
 
 import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type {
   CodigoPublico,
   ErrorPublico,
-  Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/dinero/limites-de-cobro";
 import { Aviso } from "../../componentes/Aviso";
@@ -14,16 +13,14 @@ import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
-import type { LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
 import estilos from "./Cobrar.module.css";
 import { FilaDeCobro } from "./FilaDeCobro.cliente";
 import { HojaDeDividirEnElCobro } from "./HojaDeDividirEnElCobro.cliente";
 import { LineaDelEstado } from "./LineaDelEstado";
 import { filasDelReparto } from "./modelo-de-reparto-en-el-cobro";
-import type { PapelDeTicket } from "./PapelDelTicket.cliente";
 import { RechazoDelCobro, ResumenDelCobro } from "./RechazoDelCobro.cliente";
 import { confirmacionesDeLaVenta } from "./confirmaciones-de-la-venta";
-import { ResultadoDelCobro, type PropsDeResultadoDelCobro } from "./ResultadoDelCobro.cliente";
+import { ResultadoDelCobro } from "./ResultadoDelCobro.cliente";
 import {
   estadoDelCobro,
   lineaDeEstado,
@@ -31,15 +28,10 @@ import {
   pagoAdicional,
   pagoNuevo,
   pedidoDeCobro,
-  type CobroPreparado,
   type IdsDeLaVenta,
   type PagoEnEdicion,
-  type TicketAnulado,
   type VentaCobrada,
 } from "./modelo-de-cobro";
-import { type VentaACuentaDelCobro } from "./modelo-de-vender-a-cuenta";
-import { type TextosDeCobrar } from "./textos-de-cobrar";
-import type { TextosDeDividirEnElCobro } from "./textos-de-dividir-en-el-cobro";
 import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
 import { useVentaSinCobro } from "./useVentaSinCobro.cliente";
 import type { PropsDePantallaDeCobro } from "./props-de-la-pantalla-de-cobro";

@@ -77,7 +77,7 @@ export function useCobroRegistrado(
     const probar = async (vez: number) => {
       const { preguntar: pregunta, esperasMs: esperas } = ultima.current;
       if (intento === null || pregunta === undefined) return;
-      let venta: VentaRegistrada | null = null;
+      let venta: VentaRegistrada | null;
       try {
         const r = await pregunta({ cuentaId: intento.cuentaId });
         venta = r.ok ? r.dato : null;

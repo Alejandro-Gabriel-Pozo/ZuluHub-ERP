@@ -26,7 +26,7 @@ describe.skipIf(base === null)("la venta de una cuenta", () => {
 
   const preguntar = (e: EscenarioDeVentas, cuentaId: string, sucursal = e.sucursal) =>
     crearConsultasDeVentas({
-      transacciones: m.entorno as never,
+      transacciones: m.entorno,
       reglas: m.reglas,
       habitacionDelTicket: crearHabitacionDelTicket(),
       mesaDelTicket: crearMesaDelTicket(),

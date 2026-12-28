@@ -10,12 +10,6 @@ import { Superposicion } from "../../patrones/Superposicion";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
 import type { CobroDeLaVentaRapida } from "../cobrar/props-de-la-pantalla-de-cobro";
-import {
-  type CobroPreparado,
-  type TicketAnulado,
-  type VentaCobrada,
-} from "../cobrar/modelo-de-cobro";
-import { type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { CuentaDeLaVenta } from "./CuentaDeLaVenta.cliente";
 import { useAperturaDelCobro } from "./useAperturaDelCobro.cliente";
 import { useHojaDelProducto } from "./useHojaDelProducto.cliente";
