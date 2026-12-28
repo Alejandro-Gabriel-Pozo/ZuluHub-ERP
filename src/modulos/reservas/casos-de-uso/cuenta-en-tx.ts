@@ -119,21 +119,6 @@ export async function anularLosCargosEnTx(
 }
 
 /**
- * EL SALDO de una estadía: lo que ya está en su cuenta más las noches pactadas que todavía no se pasaron (todavía no hay cobros que restar). Suma exacta en pesos; la única que la calcula.
- */
-export function saldoDeLaEstadia(
-  enLaCuenta: string,
-  sinPasar: readonly Readonly<{ importe: string }>[],
-): string {
-  return importeATexto(
-    sinPasar.reduce(
-      (total, r) => sumar(total, importeDesdeTexto(ARS, r.importe)),
-      importeDesdeTexto(ARS, enLaCuenta),
-    ),
-  );
-}
-
-/**
  * ¿Este renglón se puede pasar HOY a la cuenta? Solo de una estadía en casa o finalizada, y solo noches que una salida anticipada ya no puede sacar. La usan el pase y la pantalla de la cuenta.
  */
 export function elRenglonSePuedePasar(
@@ -147,3 +132,6 @@ export function elRenglonSePuedePasar(
     finalizada: estadia.estado === "FINALIZADA",
   });
 }
+
+/** El saldo lo calcula el dominio; las consultas lo toman de acá (no importan el dominio). */
+export { saldoDeLaEstadia } from "../dominio/precio-pactado";

@@ -118,7 +118,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
           const enLaCuenta =
             cuenta === null
               ? "0.00"
-              : await tx.cuentasDeEstadia.saldo(contexto.empresaId, cuenta.id);
+              : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
           return ok({
             cuenta,
             cargos,

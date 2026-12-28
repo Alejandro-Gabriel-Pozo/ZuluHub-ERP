@@ -318,7 +318,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       const e = await enCasa();
       const pase = { id: id(), estadiaId: e.id, renglonIds: e.renglones.slice(0, 2) };
       expect(valor(await casos.pasarNochesALaCuenta(operadorLuego(), pase))).toMatchObject({
-        saldo: "200.00",
+        sumaDeLosCargos: "200.00",
         yaEstaba: false,
       });
       expect(valor(await casos.pasarNochesALaCuenta(operadorLuego(), pase)).yaEstaba).toBe(true);

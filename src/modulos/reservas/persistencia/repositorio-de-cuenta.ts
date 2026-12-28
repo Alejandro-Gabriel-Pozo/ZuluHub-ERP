@@ -224,14 +224,14 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
         .execute();
       return filas.map(aCargo);
     },
-    async saldo(empresa, cuentaId) {
+    async sumaDeLosCargos(empresa, cuentaId) {
       const f = await db
         .selectFrom("cargo_de_folio")
-        .select(sql<string>`coalesce(sum(importe), 0)::numeric(18,2)::text`.as("saldo"))
+        .select(sql<string>`coalesce(sum(importe), 0)::numeric(18,2)::text`.as("suma"))
         .where("empresa_id", "=", empresa)
         .where("folio_id", "=", cuentaId)
         .executeTakeFirstOrThrow();
-      return f.saldo;
+      return f.suma;
     },
   };
 }

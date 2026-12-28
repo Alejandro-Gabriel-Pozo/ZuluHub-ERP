@@ -175,6 +175,16 @@ export function sumaDeImportes(importes: readonly string[]): string {
   );
 }
 
+/**
+ * EL SALDO de una estadía: lo que ya está en su cuenta más las noches pactadas que todavía no se pasaron (todavía no hay cobros que restar). La única que lo calcula: pasar una noche no lo cambia.
+ */
+export function saldoDeLaEstadia(
+  enLaCuenta: string,
+  sinPasar: readonly Readonly<{ importe: string }>[],
+): string {
+  return sumaDeImportes([enLaCuenta, ...sinPasar.map((r) => r.importe)]);
+}
+
 export type TotalDeUnaNoche = Readonly<{ noche: string; total: string }>;
 
 /** Lo que cobra cada noche, en orden de fecha. */
