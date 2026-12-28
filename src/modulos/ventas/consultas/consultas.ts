@@ -45,6 +45,7 @@ import {
 } from "./tickets-del-dia";
 import type { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 import { consultaDeInforme, type ErrorDeFiltro } from "./informe-de-anulaciones";
+import { ventaDeLaCuenta, type EntradaDeVentaDeLaCuenta } from "./venta-de-la-cuenta";
 
 export type ErrorDeConsultaDeVentas =
   | MotivoDeRechazo
@@ -179,6 +180,10 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
     /** Qué ofrecer al cobrar con una caja (K1): medios, cuentas, datos que pide cada medio y marcas. Ver `opciones-para-cobrar.ts`. */
     opcionesParaCobrar: (contexto: ContextoOperativo, entrada: Readonly<{ cajaId: string }>) =>
       leer(contexto, (tx, p) => opcionesParaCobrar(tx, contexto, p.alcance, entrada)),
+
+    /** La venta en pie de una cuenta, para la pantalla de cobro recargada. Ver `venta-de-la-cuenta.ts`. */
+    ventaDeLaCuenta: (contexto: ContextoOperativo, entrada: EntradaDeVentaDeLaCuenta) =>
+      leer(contexto, (tx, p) => ventaDeLaCuenta(tx, contexto, p.alcance, entrada, dependencias)),
 
     /** El papel del ticket para imprimir (K6). Ver `documento-del-ticket.ts`. */
     documentoDelTicket: (contexto: ContextoOperativo, entrada: EntradaDeDocumentoDelTicket) =>

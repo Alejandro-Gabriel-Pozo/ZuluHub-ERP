@@ -171,6 +171,20 @@ describe.skipIf(base === null)(
       pantallaLimpia();
     });
 
+    it("RECARGAR con el cobro hecho muestra «Cobrado» con su ticket y el vuelto: no se vuelve a armar ni a cobrar (DEC-VEN-165)", async () => {
+      await pagina.reload();
+      await enLaVista().getByText("Ticket N.º 1").waitFor();
+      await enLaVista().getByText("Cobrado", { exact: true }).first().waitFor();
+      await enLaVista().getByText("$ 200,00").waitFor();
+      expect(await enLaVista().getByRole("button", { name: "Cobrar", exact: true }).count()).toBe(
+        0,
+      );
+      expect(await contar("ticket")).toBe(1);
+      expect(await contar("cobro")).toBe(1);
+      await sinViolacionesDeAxe();
+      pantallaLimpia();
+    });
+
     it("anular con motivo deja el ticket anulado y «Nueva venta» vuelve a la cuenta vacía", async () => {
       await enLaVista().getByRole("button", { name: "Anular", exact: true }).click();
       await enElCuadro()

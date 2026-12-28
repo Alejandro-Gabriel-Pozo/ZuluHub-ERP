@@ -19,11 +19,12 @@ import { textosDeCobrar } from "../../../../../../ui/plantillas/cobrar/textos-de
 import { textosDeVenderACuenta } from "../../../../../../ui/plantillas/cobrar/textos-de-vender-a-cuenta";
 import { textosDeLaVenta } from "../../../../../../ui/plantillas/venta/modelo-de-venta-rapida";
 import { textosDeVentaDePromocion } from "../../../../../../ui/plantillas/venta/textos-de-venta-de-promocion";
-import { PantallaDeVentaRapida } from "../../../../../../ui/plantillas/venta/PantallaDeVentaRapida.cliente";
+import { VentaRapidaConRecuperacion } from "../../../../../../ui/plantillas/venta/VentaRapidaConRecuperacion.cliente";
 import {
   anularElTicketAccion,
   cobrarLaVentaAccion,
   papelDelTicketAccion,
+  verLaVentaDeLaCuentaAccion,
 } from "../../../acciones-de-cobrar";
 import {
   venderLaVentaACuentaAccion,
@@ -52,7 +53,8 @@ export default async function PaginaDeLaVentaRapida() {
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <ProveedorDeCargaALaHabitacion carga={carga}>
           <FranjaDelServicioDeLaPagina contexto={contexto} conOtraAccionPrincipal />
-          <PantallaDeVentaRapida
+          <VentaRapidaConRecuperacion
+            preguntar={verLaVentaDeLaCuentaAccion}
             secciones={venta.dato.secciones}
             productos={venta.dato.productos}
             textos={textosDeLaVenta()}
