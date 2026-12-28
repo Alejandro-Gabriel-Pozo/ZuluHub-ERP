@@ -241,9 +241,14 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
       );
     expect(await cargos()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // «Se puede pasar desde el…» ya está antes del toque (la segunda noche): se espera la respuesta de la acción, no ese texto.
+    const paso = pagina.waitForResponse((r) => r.request().method() === "POST");
     await pagina.getByRole("button", { name: "Pasar las noches a la cuenta" }).dblclick();
-    await pagina.getByText("Se puede pasar desde el").waitFor();
+    await paso;
     await pagina.waitForLoadState("networkidle");
+    await expect.poll(cargos).toBe(1);
+    await pagina.reload();
+    await pagina.getByText("Se puede pasar desde el").waitFor();
     expect(await cargos()).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
