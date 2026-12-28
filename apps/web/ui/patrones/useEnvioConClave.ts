@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMarcarSinConfirmar } from "./envios-sin-confirmar";
 import { useEnLinea } from "./useEnLinea";
 
 /**
@@ -57,8 +58,6 @@ export type EnvioConClave<R, E> = Readonly<{
    * Quedó sin respuesta y ya no va a reintentar solo. Quien lo quiera puede volver a ofrecer el botón: `enviar` reintenta con la MISMA clave. Con conexión, y sin un pedido en vuelo.
    */
   sinRespuesta: boolean;
-  /** Lo mandado quedó sin confirmar: sin respuesta y sin más reintentos, o sin conexión con el resultado incierto. */
-  sinConfirmar: boolean;
   /** `bloqueado` para un botón que deja volver a tocar cuando quedó sin respuesta (DEC-VEN-166). */
   apagado: boolean;
   /** El motivo de ese botón: con el reintento a mano no lleva ninguno. */
@@ -149,6 +148,8 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
       ? opciones.textos.verificando
       : undefined;
 
+  // Lo mandado y todavía sin contestar, o incierto: la franja de sin conexión lo tiene que saber.
+  useMarcarSinConfirmar(enCurso || hayIncierto);
   const sinRespuesta = enLinea && !enCurso && hayIncierto && reintentosHechos >= maximo;
   const bloqueado = !puedeEnviar && !enCurso;
 
@@ -159,7 +160,6 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
     reiniciar,
     puedeEnviar,
     sinRespuesta,
-    sinConfirmar: sinRespuesta || (!enLinea && hayIncierto && !enCurso),
     apagado: bloqueado && !sinRespuesta,
     motivoDelBoton: sinRespuesta ? undefined : motivoQueNoPuede,
     bloqueado,

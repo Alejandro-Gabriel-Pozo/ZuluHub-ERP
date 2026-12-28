@@ -123,7 +123,7 @@ export function HojaDeCargarALaHabitacion({
       </div>
       {/* El rechazo sale en el pie, arriba del botón: con muchas habitaciones, al final de la lista no se vería. */}
       <div className={estilos["pie"]}>
-        {envio.estado.tipo !== "rechazado" && inesperado === null && !envio.sinConfirmar ? null : (
+        {envio.estado.tipo !== "rechazado" && inesperado === null && !envio.sinRespuesta ? null : (
           // Con letra grande el aviso puede no entrar: se desplaza él, y con el teclado se llega a todo.
           <div
             className={estilos["avisoDelPie"]}
@@ -135,7 +135,7 @@ export function HojaDeCargarALaHabitacion({
               <Rechazo error={envio.estado.rechazo} habitacion={nombre} />
             ) : null}
             {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-            {envio.sinConfirmar ? <AvisoSinConfirmar /> : null}
+            {envio.sinRespuesta ? <AvisoSinConfirmar /> : null}
           </div>
         )}
         <Boton

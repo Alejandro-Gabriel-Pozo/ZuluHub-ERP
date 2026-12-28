@@ -336,9 +336,9 @@ export function PantallaDeCobro({
             />
           ) : null}
           {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-          {envio.sinConfirmar ? <AvisoSinConfirmar /> : null}
         </div>
         <div className={estilos["pie"]}>
+          {envio.sinRespuesta ? <AvisoSinConfirmar /> : null}
           <Boton
             ancho="completo"
             deshabilitado={preparado.estado !== "LISTO" || !estado.listo || envio.apagado}

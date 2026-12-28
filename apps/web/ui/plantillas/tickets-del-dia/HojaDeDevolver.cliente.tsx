@@ -253,7 +253,7 @@ export function HojaDeDevolver({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-        {envio.sinConfirmar ? <AvisoSinConfirmar /> : null}
+        {envio.sinRespuesta ? <AvisoSinConfirmar /> : null}
         <div className={estilosDeCobrar["acciones"]}>
           <Boton
             variante="secundaria"

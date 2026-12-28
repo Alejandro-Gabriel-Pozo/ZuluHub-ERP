@@ -217,7 +217,7 @@ export function HojaDeVenderACuenta({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-        {envio.sinConfirmar ? <AvisoSinConfirmar /> : null}
+        {envio.sinRespuesta ? <AvisoSinConfirmar /> : null}
         {excede && !congelado ? (
           <Boton
             variante="secundaria"

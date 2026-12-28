@@ -1,11 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import {
   errorDeCodigo,
   type ErrorPublico,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
+import { useMarcarSinConfirmar } from "../../patrones/envios-sin-confirmar";
 
 /** El error que se muestra: el de la respuesta o, si el pedido ni llegó a una respuesta, que quedó sin confirmar (nunca «no permitida»: pudo haber entrado; DEC-VEN-166). */
 export const ERROR_SIN_RESPUESTA: ErrorPublico = errorDeCodigo("SALON_ENVIO_SIN_RESPUESTA");
@@ -16,6 +18,20 @@ export function useUnaAccionALaVez() {
   const [error, setError] = useState<ErrorPublico | null>(null);
   // También contra dos toques en el mismo instante (el estado se repinta tarde; la referencia no).
   const enVuelo = useRef(false);
+  const router = useRouter();
+  const sinConfirmar = error === ERROR_SIN_RESPUESTA;
+  useMarcarSinConfirmar(ocupado || sinConfirmar);
+  // Al volver la red se relee la mesa: lo que haya entrado se ve y no se carga dos veces.
+  useEffect(() => {
+    if (!sinConfirmar) return;
+    const releer = () => {
+      router.refresh();
+    };
+    window.addEventListener("online", releer);
+    return () => {
+      window.removeEventListener("online", releer);
+    };
+  }, [sinConfirmar, router]);
 
   const ejecutar = async <R,>(
     accion: (pedido: unknown) => Promise<Respuesta<R>>,
