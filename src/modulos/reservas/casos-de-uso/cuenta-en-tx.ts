@@ -1,5 +1,3 @@
-import { importeATexto, importeDesdeTexto, sumar } from "../../../primitivas/dinero/importe";
-import { ARS } from "../../../primitivas/dinero/moneda";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
