@@ -2,13 +2,6 @@ import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
-import {
-  importeATexto,
-  importeCero,
-  importeDesdeTexto,
-  sumar,
-} from "../../../primitivas/dinero/importe";
-import { ARS } from "../../../primitivas/dinero/moneda";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../../primitivas/tiempo/fecha-civil";
@@ -50,8 +43,6 @@ export type CuentaDeLaEstadia = Readonly<{
   productos: readonly Readonly<{ id: string; nombre: string }>[];
   /** Lo que la pantalla avisa del cliente de la estadía: sin cliente no hay a quién abrirle la cuenta; sin documento puede hacer falta para facturar. */
   delCliente: "SIN_CLIENTE" | "SIN_DOCUMENTO" | null;
-  /** La suma exacta (ARS) de `sinPasar`: lo que la estadía debe además del saldo. */
-  sinPasarTotal: string;
 }>;
 
 async function loDelCliente(
@@ -129,12 +120,6 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
                 ? "0.00"
                 : await tx.cuentasDeEstadia.saldo(contexto.empresaId, cuenta.id),
             sinPasar,
-            sinPasarTotal: importeATexto(
-              sinPasar.reduce(
-                (total, r) => sumar(total, importeDesdeTexto(ARS, r.importe)),
-                importeCero(ARS),
-              ),
-            ),
             estadia: {
               habitacion: fila.habitacion,
               titular: fila.titular,

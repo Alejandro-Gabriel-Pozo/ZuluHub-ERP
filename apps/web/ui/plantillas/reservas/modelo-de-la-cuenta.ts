@@ -20,7 +20,6 @@ export type CuentaLeida = Readonly<{
   abierta: boolean;
   /** `false` mientras no se registró la entrada. */
   entro: boolean;
-  sinPasarTotal: string;
   saldo: string;
   cargos: readonly Readonly<{
     id: string;
@@ -47,8 +46,6 @@ export type CuentaArmada = Readonly<{
   /** El aviso del cliente y adónde se resuelve; `href` `null` si no se ofrece. */
   aviso: Readonly<{ texto: string; href: string | null }> | null;
   saldo: Readonly<{ rotulo: string; importe: string }>;
-  /** Bajo el saldo, lo que falta pasar; `null` si no hay noches sin pasar. */
-  sinPasar: string | null;
   cargos: readonly Readonly<{
     id: string;
     titulo: string;
@@ -105,12 +102,6 @@ export function armarLaCuenta(
       rotulo: texto(d, "cuenta_corriente.lista.saldo"),
       importe: formatearImporte(cuenta.saldo),
     },
-    sinPasar:
-      cuenta.noches.length === 0
-        ? null
-        : texto(d, "reservas.cuenta.sin_pasar_total", {
-            importe: formatearImporte(cuenta.sinPasarTotal),
-          }),
     cargos: cuenta.cargos.map((c) => ({
       id: c.id,
       titulo: `${fecha(c.fecha)} · ${
