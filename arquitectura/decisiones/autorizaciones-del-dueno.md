@@ -1225,3 +1225,54 @@ Si tal cual
   - DEC-COM-261 y DEC-COM-262 las asienta Pagos.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-82. Tiques y factura T, cobro en varias facturas, carga con atraso, refacturación y medios de pago
+
+- Fecha: 28/12/2026
+
+- Respuesta del dueño:
+
+```text
+5, tiques y factura T: que se puedan cargar a mano, figuren o no en ARCA. El aviso de factura T que ya aprobaste manda a cargarla en comprobantes de venta, y hoy esa carga la rechaza.
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «8. Un cobro en más de una factura. Hoy un cobro puede estar vinculado a una sola factura vigente. ¿Se mantiene así?»
+- Respuesta del dueño:
+
+```text
+8, un cobro en varias facturas: queda como está por ahora, pero no como regla definitiva.
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «9. Carga diaria. ¿Cargan las facturas del otro sistema todos los días, o a veces con atraso? Eso define si el control «cobrado menos que lo mostrado» avisa el mismo día o después.»
+- Respuesta del dueño:
+
+```text
+9, carga diaria: que funcione también si cargan con atraso, así no dependés de esa respuesta.
+```
+
+- Respuesta del dueño:
+
+```text
+la plata entró una sola vez. El cobro de la B 2912 tiene que pasar a la 2914, no cargarse de nuevo. (Acá una cosa es cargar la fac y vincular la, sino se vinculo no hay problema)
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Reciben cheques, aunque sea de vez en cuando?»
+- Respuesta del dueño:
+
+```text
+Si
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Alguna empresa paga varias facturas con una sola transferencia?»
+- Respuesta del dueño:
+
+```text
+Sí.
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - No consta si las facturas 2912 y 2914 son datos reales o de prueba; las decisiones no llevan esos números. El paréntesis de esa respuesta no se traduce a regla.
+  - Las respuestas sobre cheques y transferencias son datos del negocio: no llevan decisión.
+  - Sobre una fila de una hoja de ejemplo el dueño aclaró que era maqueta: no se asienta nada de ella.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
