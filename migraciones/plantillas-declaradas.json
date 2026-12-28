@@ -67,6 +67,7 @@
     "cuentas.anular": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuentas.anular_linea": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuentas.cerrar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "cuentas_bancarias.gestionar": ["ADMINISTRADOR", "GERENTE"],
     "cuentas_de_cobro.crear": ["ADMINISTRADOR", "GERENTE"],
     "cuentas_de_cobro.desactivar": ["ADMINISTRADOR", "GERENTE"],
     "cuentas_de_cobro.editar": ["ADMINISTRADOR", "GERENTE"],

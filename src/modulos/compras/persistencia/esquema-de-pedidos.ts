@@ -59,7 +59,111 @@ export type EsquemaDePedidos = {
     id_del_proveedor: SoloAlInsertar<string | null>;
     message_id: SoloAlInsertar<string | null>;
     motivo: SoloAlInsertar<string | null>;
+    /** 0281: 1 es el primer envío; 2 en adelante, reenvíos de un pedido rebotado. */
+    numero_de_envio: ConDefecto<number>;
+    asunto: ConDefecto<string | null>;
     registrado_en: DeLaBase<Date>;
+  };
+  /** 0281: la cuenta del proveedor, versionada; solo inserción. */
+  cuenta_bancaria_del_proveedor: {
+    id: ConDefecto<string>;
+    empresa_id: string;
+    proveedor_id: SoloAlInsertar<string>;
+    moneda: SoloAlInsertar<string>;
+    version: SoloAlInsertar<number>;
+    titular: SoloAlInsertar<string>;
+    cuit_titular: SoloAlInsertar<string>;
+    banco: SoloAlInsertar<string>;
+    cbu: SoloAlInsertar<string>;
+    alias: SoloAlInsertar<string | null>;
+    cargado_en: DeLaBase<Date>;
+    cargado_por: SoloAlInsertar<string>;
+  };
+  confirmacion_de_cuenta: {
+    empresa_id: string;
+    cuenta_id: SoloAlInsertar<string>;
+    medio: SoloAlInsertar<"TELEFONO" | "EMAIL">;
+    contacto: SoloAlInsertar<string>;
+    como: SoloAlInsertar<"TELEFONO" | "WHATSAPP" | "EN_PERSONA" | "OTRO">;
+    atendio: SoloAlInsertar<string>;
+    hablado_el: SoloAlInsertar<string>;
+    origen_del_contacto: SoloAlInsertar<"FACTURA" | "WEB" | "EN_PERSONA" | "OTRO" | null>;
+    detalle_del_origen: SoloAlInsertar<string | null>;
+    contacto_anterior: SoloAlInsertar<boolean>;
+    confirmado_en: DeLaBase<Date>;
+    confirmado_por: SoloAlInsertar<string>;
+  };
+  problema_de_cuenta: {
+    empresa_id: string;
+    cuenta_id: SoloAlInsertar<string>;
+    avisado_por: SoloAlInsertar<string>;
+    detalle: SoloAlInsertar<string>;
+    registrado_en: DeLaBase<Date>;
+    registrado_por: SoloAlInsertar<string>;
+  };
+  pedido_cuenta: {
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    numero_de_envio: SoloAlInsertar<number>;
+    cuenta_id: SoloAlInsertar<string>;
+  };
+  pago_cuenta: {
+    empresa_id: string;
+    pago_id: SoloAlInsertar<string>;
+    cuenta_id: SoloAlInsertar<string>;
+  };
+  rebote_de_pedido: {
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    numero_de_envio: SoloAlInsertar<number>;
+    registrado_en: DeLaBase<Date>;
+  };
+  /** 0281: un aviso de factura cambiada por cambio; solo inserción. */
+  aviso_de_cambio: {
+    id: ConDefecto<string>;
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    comprobante_id: SoloAlInsertar<string>;
+    tipo: SoloAlInsertar<"ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA" | "PAGADA_PARCIAL">;
+    firma: SoloAlInsertar<string>;
+    importe: SoloAlInsertar<string>;
+    nuevo: SoloAlInsertar<string>;
+    total: SoloAlInsertar<string>;
+    con_respuesta: SoloAlInsertar<boolean>;
+    registrado_en: DeLaBase<Date>;
+  };
+  envio_de_aviso: {
+    empresa_id: string;
+    aviso_id: SoloAlInsertar<string>;
+    intento: SoloAlInsertar<number>;
+    resultado: SoloAlInsertar<"ENVIADO" | "FALLO_DEFINITIVO" | "FALLO_REINTENTABLE">;
+    registrado_en: DeLaBase<Date>;
+  };
+  /** 0281: si el pago registrado de una factura pedida es el del pedido; solo inserción. */
+  respuesta_de_pago_a_cuenta_sobre_pedido: {
+    empresa_id: SoloAlInsertar<string>;
+    pago_id: SoloAlInsertar<string>;
+    comprobante_id: SoloAlInsertar<string>;
+    pedido_id: SoloAlInsertar<string>;
+    es_del_pedido: SoloAlInsertar<boolean>;
+    respondido_por: SoloAlInsertar<string>;
+  };
+  respuesta_de_pago_sobre_pedido: {
+    empresa_id: string;
+    pago_id: SoloAlInsertar<string>;
+    pedido_id: SoloAlInsertar<string>;
+    es_del_pedido: SoloAlInsertar<boolean>;
+    respondido_en: DeLaBase<Date>;
+    respondido_por: SoloAlInsertar<string>;
+  };
+  reenvio_de_pedido: {
+    empresa_id: string;
+    pedido_id: SoloAlInsertar<string>;
+    numero_de_envio: SoloAlInsertar<number>;
+    motivo: SoloAlInsertar<"REBOTE" | "DATOS_DE_TRANSFERENCIA">;
+    destinatario: SoloAlInsertar<string>;
+    pedido_en: DeLaBase<Date>;
+    pedido_por: SoloAlInsertar<string>;
   };
   /** 0206: lo que llegó por correo en respuesta a un pedido; solo inserción. `estado` lo decide un disparador de la base. */
   respuesta_de_pedido: {

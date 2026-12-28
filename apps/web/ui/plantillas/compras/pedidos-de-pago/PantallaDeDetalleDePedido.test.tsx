@@ -16,6 +16,7 @@ const pedido = (envios: PedidoDeLaFicha["envios"]): PedidoDeLaFicha => ({
   motivoDeAnulacion: null,
   facturas: [],
   correo: "FALLO",
+  paraResolver: false,
   anulado: false,
   cerrado: false,
   envios,

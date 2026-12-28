@@ -18,6 +18,7 @@ import { armarConsultasDeRubrosDeGasto } from "./rubros-de-gasto";
 import { armarConsultasDeAdjuntos } from "./adjuntos";
 import { armarConsultasDeAvisosDeLaFactura } from "./avisos-de-la-factura";
 import { armarConsultasDePedidosDePago } from "./pedidos-de-pago";
+import { armarConsultasDeCuentasBancarias } from "./cuentas-bancarias";
 import { armarConsultasDeRespuestasDePedidos } from "./respuestas-de-pedidos";
 import { armarConsultasDelRastro } from "./rastro-de-la-factura";
 import { armarConsultasDePagosACuenta } from "./pagos-a-cuenta";
@@ -56,6 +57,7 @@ export function crearConsultasDeCompras(
     ...armarConsultasDeAvisosDeLaFactura(leer),
     ...armarConsultasDePedidosDePago(leer, d.libroDeProveedores),
     ...armarConsultasDeRespuestasDePedidos(leer, d),
+    ...armarConsultasDeCuentasBancarias(leer),
     ...armarConsultasDelRastro(leer, d),
     ...armarConsultasDelLibroIva(leer),
     ...armarConsultasDelGastoPorRubro(crearLectorConSnapshot(d), salidasDelInforme),

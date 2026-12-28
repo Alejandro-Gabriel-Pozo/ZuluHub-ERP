@@ -4,6 +4,7 @@ import { err, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
 import { esUuid } from "../dominio/identificadores";
 import { esClasePagable, leerSalidaDeCaja } from "../dominio/pago";
+import { huellaDeComando } from "../dominio/huella";
 import { huellaDelPagoACuenta, leerAnticipo, leerPagoACuenta } from "../dominio/pago-a-cuenta";
 import { autorizar, exigirAlcanceDelComprobante, traducir } from "./comun";
 import type { DependenciasDeCompras } from "./contrato";
@@ -16,6 +17,11 @@ import {
   type Leido,
   type SalidaDeUnPagoACuenta,
 } from "./pago-a-cuenta-comun";
+import {
+  leerRespuestasSobrePedidos,
+  pedidosActivosBloqueados,
+  type RespuestaSobreUnPedido,
+} from "./pregunta-del-pedido-a-cuenta";
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
@@ -35,6 +41,8 @@ export type EntradaDeDeclararPagoACuenta = Comun &
     retenciones?: readonly Readonly<Record<string, unknown>>[];
     /** Obligatoria si hay una línea en efectivo (la plata de esa línea sale de esta caja abierta); sin efectivo no se admite. */
     salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
+    /** Una respuesta por cada pedido activo cuyas facturas el pago imputa: «¿Este pago es el del pedido…?». */
+    delPedido?: readonly RespuestaSobreUnPedido[] | undefined;
   }>;
 
 /**
@@ -63,13 +71,24 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
     // El efectivo siempre sale de una caja abierta: un pago con una línea en efectivo sin caja no se declara (como `declararPago`).
     if (hayEfectivo && salida.valor === null) return err("SALIDA_DE_CAJA_INVALIDA");
     const imputaciones = pedido.valor.imputaciones;
-    const huella = huellaDelPagoACuenta("declarar_pago_a_cuenta", pedido.valor, {
+    const respuestas = leerRespuestasSobrePedidos(entrada.delPedido);
+    if (!respuestas.ok) return respuestas;
+    const huellaDelPago = huellaDelPagoACuenta("declarar_pago_a_cuenta", pedido.valor, {
       proveedorId: entrada.proveedorId,
       modo: imputaciones === null ? "LO_MAS_ANTIGUO" : "IMPUTACIONES",
       salida: salida.valor,
       imputaciones: imputaciones ?? [],
       sucursalIds: [],
     });
+    // Sin respuestas, la huella de siempre.
+    const huella =
+      respuestas.valor.length === 0
+        ? huellaDelPago
+        : huellaDeComando(
+            "declarar_pago_a_cuenta_con_pedido",
+            [huellaDelPago],
+            respuestas.valor.map((r) => [r.pedidoId, r.esElPago ? "SI" : "NO"]),
+          );
     const leido: Leido = {
       fechaDePago: pedido.valor.fechaDePago,
       medios: pedido.valor.medios,
@@ -122,7 +141,11 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             if (vigente !== null)
               return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: vigente.id });
           }
+          const pedidos = await pedidosActivosBloqueados(tx, empresaId, ids, respuestas.valor);
+          if (!pedidos.ok) return pedidos;
           return escribirElPago(tx, contexto, dependencias, {
+            pedidos: pedidos.valor,
+            respuestas: respuestas.valor,
             clave: entrada.clave,
             huella,
             tipo: "PAGO",

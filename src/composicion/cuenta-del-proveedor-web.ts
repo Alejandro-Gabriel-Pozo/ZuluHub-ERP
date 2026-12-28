@@ -16,6 +16,7 @@ import {
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
 
+import { etiquetaDelPedido } from "../modulos/compras/publico";
 /**
  * La cuenta del proveedor para la pantalla (Compras CP-2c-1; maqueta `pago-a-cuenta-y-retenciones.html`): «Pagar a cuenta», «Registrar anticipo» y anular un pago o una retención, más lo que esas pantallas leen (los pagos del proveedor y
  * sus facturas abiertas). Son ESCRITURAS: el permiso (`comprobantes_de_proveedor.pagar` y `.anular_pago`), el alcance de sucursal, la transacción, la auditoría, el egreso de caja y la repetición los resuelve el caso de uso (el servidor,
@@ -43,6 +44,7 @@ export type DependenciasDeCuentaDelProveedorWeb = Readonly<{
     | "retencionesConDatosIncompletos"
     | "anticiposSinFacturaAplicada"
     | "aplicacionesAlComprobante"
+    | "pedidosActivosDeLasFacturas"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -139,6 +141,11 @@ export type LoDeLaCuentaParaLaPantalla = Readonly<{
       ? V
       : never
     : never;
+  pedidos: readonly Readonly<{
+    pedidoId: string;
+    etiqueta: string;
+    comprobanteIds: readonly string[];
+  }>[];
 }>;
 
 /** Los pagos del proveedor y sus facturas abiertas, para la ficha. Una lectura: no escribe. Con alcance menor que TODAS o sin permiso, el genérico. */
@@ -156,11 +163,24 @@ export function cargarLaCuentaDelProveedor(
       if (!pagos.ok) return pagos;
       const facturas = await d.consultas().facturasAbiertasDelProveedor(contexto, entrada);
       if (!facturas.ok) return facturas;
+      const pedidos = await d.consultas().pedidosActivosDeLasFacturas(contexto, {
+        comprobanteIds: facturas.valor.map((f) => f.comprobanteId),
+      });
+      if (!pedidos.ok) return pedidos;
       const anticipos = await d.consultas().anticiposSinFacturaAplicada(contexto, entrada);
       if (!anticipos.ok) return anticipos;
       return {
         ok: true as const,
-        valor: { pagos: pagos.valor, facturas: facturas.valor, anticipos: anticipos.valor },
+        valor: {
+          pagos: pagos.valor,
+          facturas: facturas.valor,
+          pedidos: pedidos.valor.map((x) => ({
+            pedidoId: x.pedidoId,
+            etiqueta: etiquetaDelPedido(x.numero),
+            comprobanteIds: x.comprobanteIds,
+          })),
+          anticipos: anticipos.valor,
+        },
       };
     },
     (s) => s as LoDeLaCuentaParaLaPantalla,

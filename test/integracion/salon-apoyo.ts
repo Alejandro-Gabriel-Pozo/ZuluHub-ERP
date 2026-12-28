@@ -1,5 +1,8 @@
-import { crearCuentaDeEstadiaDeVentas } from "../../src/composicion/cuenta-de-estadia-de-ventas";
 import { randomUUID } from "node:crypto";
+import {
+  crearCuentaDeEstadiaDeVentas,
+  crearHabitacionDelTicket,
+} from "../../src/composicion/cuenta-de-estadia-de-ventas";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import type { ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import type { Transacciones } from "../../src/puertos/transacciones";
@@ -143,7 +146,10 @@ export async function montarSalon(
         ? { cuentaCorriente: crearCuentaCorrienteDeVentas(reglas) }
         : {}),
       ...(opciones.habitaciones === true
-        ? { cuentaDeEstadia: crearCuentaDeEstadiaDeVentas() }
+        ? {
+            cuentaDeEstadia: crearCuentaDeEstadiaDeVentas(),
+            habitacionDelTicket: crearHabitacionDelTicket(),
+          }
         : {}),
     }),
     consultasDeSalon: crearConsultasDeSalon({ transacciones: lecturas, reglas }),

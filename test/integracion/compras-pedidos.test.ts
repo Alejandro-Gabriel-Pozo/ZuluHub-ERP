@@ -439,6 +439,8 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       "destinatario",
       "nota",
       "numero",
+      "numeroDeEnvio",
+      "paraResolver",
       "pedidoId",
       "proveedorId",
       "proveedorNombre",
@@ -681,13 +683,14 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       const p = valorDe(await enviar(m, [{ comprobanteId: factura, importe }])).pedidos[0];
       return { m, factura, pedidoId: p?.pedidoId ?? "" };
     };
-    const pagarEntera = async (m: MundoDePagos, factura: string) =>
+    const pagarEntera = async (m: MundoDePagos, factura: string, pedidoId: string) =>
       valorDe(
         await c.casos.declararPago(m.e.gerente, {
           clave: nuevoId(),
           comprobanteId: factura,
           fechaDePago: "2026-10-11",
           medio: "TRANSFERENCIA",
+          delPedido: { pedidoId, esElPago: true },
         }),
       );
     const constanciaDeDeudaCambiada = {
@@ -699,7 +702,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
     it("con la factura pagada mientras el correo estaba en cola no sale: UNA constancia y UNA auditoría aunque el trabajo se repita, también a la vez", async () => {
       const { m, factura, pedidoId } = await pedidoPorTodo();
-      await pagarEntera(m, factura);
+      await pagarEntera(m, factura, pedidoId);
       const correo = crearCorreoFalso();
       const manejador = manejadorCon(correo);
       expect(
@@ -715,25 +718,31 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     });
 
     it("con un pago parcial que deja menos deuda que lo pedido no sale (no se manda otro importe); si todavía se debe lo pedido tampoco sale, porque hubo un pago después del pedido", async () => {
-      const pagarParte = async (m: MundoDePagos, factura: string, importe: string) =>
+      const pagarParte = async (
+        m: MundoDePagos,
+        factura: string,
+        importe: string,
+        pedidoId: string,
+      ) =>
         valorDe(
           await c.casos.declararPagoACuenta(
             m.e.gerente,
             pagoACuenta(m, {
               medios: [{ medio: "TRANSFERENCIA", importe }],
               imputaciones: [{ comprobanteId: factura, importe }],
+              delPedido: [{ pedidoId, esElPago: true }],
             }) as never,
           ),
         );
       const corto = await pedidoPorTodo();
-      await pagarParte(corto.m, corto.factura, "2000.00");
+      await pagarParte(corto.m, corto.factura, "2000.00", corto.pedidoId);
       const correo = crearCorreoFalso();
       const manejador = manejadorCon(correo);
       expect(await manejador(trabajoDe(corto.m, corto.pedidoId), ahora)).toEqual(omitidoPorDeuda);
       expect(correo.enviados()).toHaveLength(0);
 
       const alcanza = await pedidoPorTodo("100.00");
-      await pagarParte(alcanza.m, alcanza.factura, "2000.00");
+      await pagarParte(alcanza.m, alcanza.factura, "2000.00", alcanza.pedidoId);
       const trabajo = trabajoDe(alcanza.m, alcanza.pedidoId);
       expect(await Promise.all([manejador(trabajo, ahora), manejador(trabajo, ahora)])).toEqual([
         omitidoPorDeuda,
@@ -748,12 +757,13 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
     it("un reintento tras un fallo pasajero, con un pago posterior, no manda el correo; un pago ANTERIOR al pedido no lo frena", async () => {
       const antes = await listo();
-      const pagar = (m: MundoDePagos, factura: string, importe: string) =>
+      const pagar = (m: MundoDePagos, factura: string, importe: string, pedidoId?: string) =>
         c.casos.declararPagoACuenta(
           m.e.gerente,
           pagoACuenta(m, {
             medios: [{ medio: "TRANSFERENCIA", importe }],
             imputaciones: [{ comprobanteId: factura, importe }],
+            ...(pedidoId === undefined ? {} : { delPedido: [{ pedidoId, esElPago: true }] }),
           }) as never,
         );
       valorDe(await pagar(antes.m, antes.factura, "500.00"));
@@ -776,7 +786,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       // El pago anterior no frenó el primer intento (llegó al proveedor de correo).
       expect((await manejador(trabajo, ahora)).tipo).toBe("ERROR");
       expect(llamadas).toBe(1);
-      valorDe(await pagar(antes.m, antes.factura, "500.00"));
+      valorDe(await pagar(antes.m, antes.factura, "500.00", p?.pedidoId));
       expect(await manejador(trabajo, ahora)).toEqual(omitidoPorDeuda);
       expect(llamadas).toBe(1);
       expect(base.enviados()).toHaveLength(0);
@@ -791,7 +801,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         transacciones: {
           ejecutar: async (opciones, trabajo) => {
             transacciones += 1;
-            if (transacciones === 2) await pagarEntera(m, factura);
+            if (transacciones === 2) await pagarEntera(m, factura, pedidoId);
             return c.entorno.ejecutar(opciones, trabajo);
           },
         },
@@ -834,7 +844,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
     it("un pago ANULADO no cuenta: pagada entera y anulado el pago antes del envío, el correo sale", async () => {
       const { m, factura, pedidoId } = await pedidoPorTodo();
-      const pago = await pagarEntera(m, factura);
+      const pago = await pagarEntera(m, factura, pedidoId);
       valorDe(
         await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Se cargó mal" }),
       );
@@ -851,6 +861,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
           pagoACuenta(m, {
             medios: [{ medio: "TRANSFERENCIA", importe: "2000.00" }],
             imputaciones: [{ comprobanteId: factura, importe: "2000.00" }],
+            delPedido: [{ pedidoId, esElPago: true }],
           }) as never,
         ),
       );
@@ -874,6 +885,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
           pagoACuenta(m, {
             medios: [{ medio: "TRANSFERENCIA", importe: "2000.00" }],
             imputaciones: [{ comprobanteId: factura, importe: "2000.00" }],
+            delPedido: [{ pedidoId, esElPago: true }],
           }) as never,
         ),
       );

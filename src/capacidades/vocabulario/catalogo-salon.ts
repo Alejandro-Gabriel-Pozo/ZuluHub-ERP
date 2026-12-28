@@ -217,6 +217,13 @@ export const TEXTOS_DE_SALON = {
     largoMaximo: 80,
   },
 
+  // Dueño, 26/12/2026 (acta A-78, 5a; DEC-VEN-163): la precuenta que no se puede armar.
+  "salon.error.no_se_pudo_armar_el_papel": {
+    porDefecto:
+      "No se pudo armar el papel. Mostrá la cuenta en pantalla y avisale a quien administra el sistema.",
+    largoMaximo: 100,
+  },
+
   // Dueño, 24/12/2026, hoja 8 punto 6 (DEC-SAL-021): «Cerrar cuenta sin consumo».
   "salon.texto.mesa_cerrar_sin_consumo": {
     porDefecto: "Cerrar cuenta sin consumo",

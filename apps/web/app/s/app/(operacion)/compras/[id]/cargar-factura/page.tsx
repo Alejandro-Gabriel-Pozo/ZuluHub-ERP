@@ -1,6 +1,8 @@
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { hoyEnArgentina } from "../../../../../../../pantallas/entrada-del-listado";
+import { cargarElAvisoDeCbu } from "../../../../../../../servidor/cuenta-bancaria";
+import { AvisoDeCbuFaltante } from "../../../../../../../ui/plantillas/compras/proveedor/AvisoDeCbuFaltante";
 import { cargarLaFichaDeCompra } from "../../../../../../../servidor/compras";
 import { puedeCargarLaFactura } from "../../../../../../../servidor/factura-de-la-compra";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -33,16 +35,22 @@ export default async function PaginaDeCargarLaFacturaDeLaCompra({
         return <ErrorDelDetalle error={errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA")} />;
       }
       return (
-        <FormularioDeCargarLaFactura
-          textos={textosDeFacturaDeLaCompra()}
-          hoy={hoyEnArgentina(new Date())}
-          recepcionId={ficha.dato.recepcionId}
-          renglones={renglonesDeLaCompra(ficha.dato.lineas)}
-          pideCuit={!ficha.dato.proveedorTieneCuit}
-          cotizarFactura={cotizarFacturaAccion}
-          avisar={avisarSobreLaFacturaAccion}
-          enviar={cargarLaFacturaDeLaCompraAccion}
-        />
+        <>
+          <AvisoDeCbuFaltante
+            proveedorId={ficha.dato.proveedorId}
+            aviso={await cargarElAvisoDeCbu(contexto)}
+          />
+          <FormularioDeCargarLaFactura
+            textos={textosDeFacturaDeLaCompra()}
+            hoy={hoyEnArgentina(new Date())}
+            recepcionId={ficha.dato.recepcionId}
+            renglones={renglonesDeLaCompra(ficha.dato.lineas)}
+            pideCuit={!ficha.dato.proveedorTieneCuit}
+            cotizarFactura={cotizarFacturaAccion}
+            avisar={avisarSobreLaFacturaAccion}
+            enviar={cargarLaFacturaDeLaCompraAccion}
+          />
+        </>
       );
     },
   );

@@ -3,7 +3,7 @@ import { importeParaMostrar } from "../../../primitivas/dinero/importe-para-most
 /**
  * EL CORREO DEL PEDIDO DE PAGO A ADMINISTRACIÓN (0196, DEC-COM-196). Función pura: arma el asunto y el texto con las palabras de la maqueta aprobada («Pedido de pago · <proveedor> · <sucursales>», «Hola. Se pide pagar por
  * transferencia estas facturas de <proveedor> (CUIT …):», una línea por factura, «Total», «Le toca a cada sucursal», «Nota», «Pedido PP-000123. Al pagar, respondé este correo con el comprobante de la transferencia y, si hubo,
- * los certificados de retención.»). Los importes salen con `importeParaMostrar` (texto a texto, nunca `number`). No lleva CBU ni alias (pregunta abierta al dueño). Sin reloj ni azar.
+ * los certificados de retención.»). Los importes salen con `importeParaMostrar` (texto a texto, nunca `number`). Desde 0281 lleva a dónde transferir. Sin reloj ni azar.
  */
 export type FacturaDelMensaje = Readonly<{
   /** «Factura A», «Nota de débito B»…: el nombre que ya usa el sistema para el tipo. */
@@ -27,7 +27,28 @@ export type DatosDelMensaje = Readonly<{
   porSucursal: readonly Readonly<{ sucursal: string; total: string }>[];
   nota: string | null;
   archivos: readonly string[];
+  /** 0281: a dónde transferir, o `null` si no hay una cuenta confirmada y sin problema (entonces «CBU pendiente»). */
+  cuenta: CuentaDelMensaje | null;
 }>;
+
+export type CuentaDelMensaje = Readonly<{
+  titular: string;
+  cuit: string;
+  banco: string;
+  cbu: string;
+  alias: string | null;
+}>;
+
+/** El bloque de la cuenta (dueño, 25/12/2026): sin cuenta confirmada dice solo «CBU pendiente»; el alias solo si está. */
+const lineasDeLaCuenta = (c: CuentaDelMensaje | null): readonly string[] => {
+  if (c === null) return ["CBU pendiente"];
+  return [
+    `Titular: ${limpio(c.titular)} · CUIT ${c.cuit}`,
+    `Banco: ${limpio(c.banco)}`,
+    `CBU: ${c.cbu}`,
+    ...(c.alias === null ? [] : [`Alias: ${c.alias}`]),
+  ];
+};
 
 export type MensajeDelPedido = Readonly<{ asunto: string; texto: string }>;
 
@@ -104,6 +125,8 @@ export function armarMensajeDelPedido(d: DatosDelMensaje): MensajeDelPedido {
     `Total: ${dinero(d.total)}`,
     "",
     `Le toca a cada sucursal: ${d.porSucursal.map((p) => `${limpio(p.sucursal)} ${dinero(p.total)}`).join(" · ")}`,
+    "",
+    ...lineasDeLaCuenta(d.cuenta),
   ];
   if (d.nota !== null) lineas.push("", `Nota: ${limpio(d.nota)}`);
   if (d.archivos.length > 0) lineas.push("", d.archivos.map(limpio).join(", "));

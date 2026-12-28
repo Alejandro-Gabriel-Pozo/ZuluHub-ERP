@@ -6,6 +6,7 @@ import { HojaDeAplicarAnticipo } from "./HojaDeAplicarAnticipo.cliente";
 import { anticiposParaAplicar, type AsientoDeAnticipo } from "./modelo-de-anticipos";
 import { armarLosPagos, type PagoParaLaPantalla } from "./modelo-de-pagos";
 import { PanelDeCuenta, type FacturaAbiertaParaElegir } from "./PanelDeCuenta.cliente";
+import type { PedidoDeLasFacturas } from "./PreguntasDelPedido.cliente";
 import type { ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
@@ -24,6 +25,8 @@ export type PropsDeSeccionDeCuenta = Readonly<{
   /** Los asientos abiertos de los anticipos del proveedor (uno por el anticipo y uno por cada retención abierta). */
   anticipos: readonly AsientoDeAnticipo[];
   facturas: readonly FacturaAbiertaParaElegir[];
+  /** Los pedidos activos en los que hay facturas abiertas: «Pagar a cuenta» pregunta por ellos. Obligatorio, para que no se pierda en el camino. */
+  pedidos: readonly PedidoDeLasFacturas[];
   sucursales: readonly Readonly<{ id: string; nombre: string }>[];
   cajas: readonly Readonly<{ cajaId: string; nombre: string }>[];
   /** `false` sin el módulo Caja: no se ofrece «Efectivo». */
@@ -53,6 +56,7 @@ export function SeccionDeCuenta({
   pagos,
   anticipos,
   facturas,
+  pedidos,
   sucursales,
   cajas,
   admiteEfectivo,
@@ -64,7 +68,7 @@ export function SeccionDeCuenta({
   if (!permisos.pagar && !permisos.anularPago) return null;
   const armados = armarLosPagos(pagos, textos);
   const sinAplicar = permisos.pagar ? anticiposParaAplicar(anticipos) : [];
-  const panel = { hoy, cajas, admiteEfectivo, facturas, sucursales, textos };
+  const panel = { hoy, cajas, admiteEfectivo, facturas, pedidos, sucursales, textos };
   return (
     <section className={estilos["tarjeta"]}>
       <h3 className={estilos["seccion"]}>{textos.pagos}</h3>

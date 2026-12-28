@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-162",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "En el papel de la cuenta, lo cargado a una habitación va en «Cargado a la habitación» con su número, aparte de «Pagado» y «Falta pagar». El total es la suma de los cuatro renglones.",
+  "que_cambia": "Antes salía como «Pagado». Lo cerrado sin cobrar ni cargar ahora figura en «Falta pagar».",
+  "donde": "Dueño 26/12/2026 (vía orquestador), puntos 5b y 5c. Acta A-78. src/modulos/salon/casos-de-uso/foto-de-la-cuenta.ts"
+}

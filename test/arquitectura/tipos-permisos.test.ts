@@ -288,6 +288,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "pedidos_de_pago.ver"
       | "pedidos_de_pago.anular"
       | "pedidos_de_pago.configurar"
+      | "cuentas_bancarias.gestionar"
       | "ventas_cargadas.ver"
       | "ventas_cargadas.cargar"
       | "ventas_cargadas.completar"

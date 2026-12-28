@@ -377,6 +377,10 @@
     "porDefecto": "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.",
     "largoMaximo": 80
   },
+  "salon.error.no_se_pudo_armar_el_papel": {
+    "porDefecto": "No se pudo armar el papel. Mostrá la cuenta en pantalla y avisale a quien administra el sistema.",
+    "largoMaximo": 100
+  },
   "salon.texto.mesa_cerrar_sin_consumo": {
     "porDefecto": "Cerrar cuenta sin consumo",
     "largoMaximo": 30,

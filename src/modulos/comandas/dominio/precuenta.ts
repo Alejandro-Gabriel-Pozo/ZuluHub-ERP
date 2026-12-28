@@ -32,6 +32,8 @@ export const TEXTOS_DE_LA_PRECUENTA = {
   faltaPagar: "Falta pagar",
   /** Dueño, 26/12/2026: la parte cargada a la cuenta de un cliente no está pagada ni falta pagarla en la mesa (DEC-VEN-157). */
   cuentaCorriente: "Cuenta corriente",
+  /** Dueño, 26/12/2026: igual que «Cuenta corriente», en su renglón (DEC-VEN-162). */
+  cargadoALaHabitacion: (habitacion: string) => `Cargado a la habitación ${habitacion}`,
   cadaUno: "c/u",
 } as const;
 
@@ -57,10 +59,12 @@ export type FotoDePrecuenta = Readonly<{
   /** Textos decimales. */
   total: string;
   pagado: string;
-  /** `total - pagado - aCuenta`, calculado con dinero exacto al imprimir. */
+  /** `total - pagado - aCuenta - aHabitaciones`, calculado con dinero exacto al imprimir. */
   falta: string;
   /** Lo cargado a cuenta corriente; no está si no hay nada (ni en las fotos guardadas antes). */
   aCuenta?: string;
+  /** Lo cargado a cada habitación; no está si no hay nada (ni en las fotos guardadas antes). */
+  aHabitaciones?: readonly Readonly<{ habitacion: string; importe: string }>[];
   /** `true` si la impresión anterior de la cuenta decía lo mismo (mismos renglones y total): el papel sale «Reimpresión». Lo decide quien guarda. */
   reimpresion?: boolean;
   /** La hora («21:40», de Argentina) de la impresión anterior cuando decía OTRA cosa; `null` si es la primera o la cuenta es la misma. Lo decide quien guarda. */
@@ -168,7 +172,13 @@ export function documentoDePrecuenta(
       ...dosColumnas(TEXTOS_DE_LA_PRECUENTA.cuentaCorriente, aCuenta.valor, columnas, "NORMAL"),
     );
   }
-  if (hayPagado || hayACuenta) {
+  for (const h of foto.aHabitaciones ?? []) {
+    const importe = importeParaMostrar(h.importe);
+    if (!importe.ok) return err("IMPORTE_NO_MOSTRABLE");
+    const rotulo = TEXTOS_DE_LA_PRECUENTA.cargadoALaHabitacion(h.habitacion);
+    lineas.push(...dosColumnas(rotulo, importe.valor, columnas, "NORMAL"));
+  }
+  if (hayPagado || hayACuenta || foto.aHabitaciones !== undefined) {
     lineas.push(
       ...dosColumnas(TEXTOS_DE_LA_PRECUENTA.faltaPagar, falta.valor, columnas, "NEGRITA"),
     );

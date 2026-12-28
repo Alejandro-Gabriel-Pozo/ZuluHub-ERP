@@ -43,9 +43,12 @@ import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { rutaDeLaFactura } from "../rutas-de-compras";
 import { comoRegistro } from "./apoyo-de-facturas";
 import { armarElPedidoDeFactura } from "./modelo-de-cargar-factura";
+import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 export type PropsDePantallaDeCargarFactura = Readonly<{
+  /** 0281: avisa si el proveedor elegido no tiene CBU cargado. */
+  avisoDeCbu?: AvisoDeCbu | null | undefined;
   /** Los textos del formulario de la factura (los mismos de «Nueva compra»: la factura es el mismo bloque). */
   textos: TextosDeNuevaCompra;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
@@ -80,6 +83,7 @@ export function PantallaDeCargarFactura({
   textoDelBoton,
   buscarProductos,
   buscarProveedores,
+  avisoDeCbu,
   cotizarFactura,
   registrar,
   irA = irAPorDefecto,
@@ -178,6 +182,7 @@ export function PantallaDeCargarFactura({
           anuncio={anuncioDeResultados(opcionesDeProveedor.length, textos.sinResultados)}
           deshabilitado={!editable}
         />
+        <AvisoDeCbuFaltante proveedorId={proveedor?.id} aviso={avisoDeCbu} />
       </div>
 
       <BuscadorEnLista
