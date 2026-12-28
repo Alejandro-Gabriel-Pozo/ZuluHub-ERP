@@ -8,7 +8,7 @@ import { CampoImporte } from "../../componentes/CampoImporte";
 import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
-import { formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearImporte, formatearImporteSinCortes } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import { type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
@@ -29,7 +29,10 @@ const conImportesDeLaPantalla = (error: ErrorPublico): ErrorPublico =>
     : {
         ...error,
         parametros: Object.fromEntries(
-          Object.entries(error.parametros).map(([nombre, v]) => [nombre, formatearImporte(v)]),
+          Object.entries(error.parametros).map(([nombre, v]) => [
+            nombre,
+            formatearImporteSinCortes(v),
+          ]),
         ),
       };
 

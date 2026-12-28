@@ -385,6 +385,9 @@ describe("«Devolver» en la ficha del ticket", () => {
         ),
       )
       .toBeVisible();
+    // «$» y la cifra no se parten en dos renglones (dictamen de Diseño): el espacio entre ellos no corta.
+    expect(hoja.element().textContent).toContain("hasta $\u00a0300,00");
+    expect(hoja.element().textContent).toContain("se cobraron $\u00a01.000,00");
   });
 
   it("«Cancelar» y Escape cierran la hoja sin mandar nada", async () => {
