@@ -24,6 +24,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "apps/web/servidor/cuenta-de-estadia.ts",
     "apps/web/ui/plantillas/reservas/PantallaDeLaCuenta.tsx",
     "apps/web/ui/plantillas/reservas/BotonDePasarNoches.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/VolverALaReserva.cliente.tsx",
     "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts",
     "apps/web/ui/plantillas/reservas/enlace-a-la-cuenta.ts",
   ],

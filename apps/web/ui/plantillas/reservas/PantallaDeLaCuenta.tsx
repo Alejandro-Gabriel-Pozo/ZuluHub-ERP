@@ -1,7 +1,7 @@
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
-import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { BotonDePasarNoches } from "./BotonDePasarNoches.cliente";
+import { VolverALaReserva } from "./VolverALaReserva.cliente";
 import type { CuentaArmada } from "./modelo-de-la-cuenta";
 import estilos from "./Reserva.module.css";
 
@@ -32,7 +32,7 @@ export function PantallaDeLaCuenta({
 }>) {
   return (
     <div className={estilos["raiz"]}>
-      <VolverConPalabra href={cuenta.volver} />
+      <VolverALaReserva href={cuenta.volver} />
       <p className={estilos["suave"]}>{cuenta.encabezado}</p>
       {cuenta.aviso === null ? null : cuenta.aviso.href === null ? (
         <p className={estilos["suave"]}>{cuenta.aviso.texto}</p>
