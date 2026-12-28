@@ -16,7 +16,9 @@ function Filas({
         <li key={r.id} className={estilos["renglon"]}>
           <span>{r.fecha}</span>
           <span className={estilos["importe"]}>{r.importe}</span>
-          <span className={estilos["detalle"]}>{r.descripcion}</span>
+          {r.descripcion === "" ? null : (
+            <span className={estilos["detalle"]}>{r.descripcion}</span>
+          )}
           {r.desde === null ? null : <span className={estilos["detalle"]}>{r.desde}</span>}
         </li>
       ))}
@@ -91,9 +93,15 @@ export function PantallaDeLaCuenta({
       {cuenta.sinPrecio === null ? null : (
         <div className={estilos["seccion"]}>
           <p className={estilos["suave"]}>{cuenta.sinPrecio.texto}</p>
-          {cuenta.sinPrecio.acceso === null ? null : (
-            <EnlaceDeAccion variante="secundaria" href={cuenta.sinPrecio.acceso.href}>
-              {cuenta.sinPrecio.acceso.texto}
+          {cuenta.sinPrecio.poner === null ? null : cuenta.sinPrecio.poner.href === null ? (
+            <BotonDePasarNoches
+              texto={cuenta.sinPrecio.poner.texto}
+              accion={undefined}
+              motivo={cuenta.sinPrecio.poner.motivo}
+            />
+          ) : (
+            <EnlaceDeAccion variante="secundaria" href={cuenta.sinPrecio.poner.href}>
+              {cuenta.sinPrecio.poner.texto}
             </EnlaceDeAccion>
           )}
         </div>

@@ -51,6 +51,11 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.cuenta.primero_entrada": de(DEL_DUENO),
     "reservas.reserva.vincular_cliente": de(YA_APROBADO),
     "reservas.reserva.ver_reserva": de(YA_APROBADO),
+    "reservas.cuenta.saldo_sin_noches": de(DEL_DUENO),
+    "catalogo.precio.sin_precio": de(YA_APROBADO),
+    "reservas.calendario.noche": de(YA_APROBADO),
+    "reservas.calendario.noches": de(YA_APROBADO),
+    "reservas.reserva.poner_precio": de(YA_APROBADO),
     "reservas.cuenta.pasar": de(YA_APROBADO),
   },
 } as const satisfies FichaDePantalla;

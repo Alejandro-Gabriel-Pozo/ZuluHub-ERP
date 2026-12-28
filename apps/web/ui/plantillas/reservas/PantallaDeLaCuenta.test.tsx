@@ -17,6 +17,8 @@ const CUENTA: CuentaLeida = {
   delCliente: null,
   abierta: true,
   nochesSinPrecio: [],
+  estadiaAbierta: true,
+  opcionesDePrecio: null,
   entro: true,
   saldo: "1100.00",
   cargos: [
@@ -51,6 +53,7 @@ const CUENTA: CuentaLeida = {
   paraPasar: ["r1"],
 };
 const FALTA = "Falta el documento del cliente. Puede hacer falta para facturar.";
+const SI = { permitida: true, motivo: null };
 const boton = () => page.getByRole("button", { name: "Pasar las noches a la cuenta" });
 
 describe("PantallaDeLaCuenta", () => {
@@ -91,7 +94,6 @@ describe("PantallaDeLaCuenta", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  const SI = { permitida: true, motivo: null };
   const NO = { permitida: false, motivo: "Pedíselo a quien puede." };
   const pintar = (cuenta: CuentaLeida, ofertas: Parameters<typeof armarLaCuenta>[2]) =>
     render(<PantallaDeLaCuenta cuenta={armarLaCuenta(cuenta, "res", ofertas)} />);
@@ -103,7 +105,10 @@ describe("PantallaDeLaCuenta", () => {
   };
 
   it("sin cliente: el botón apagado dice que primero se vincule uno, con su acceso", async () => {
-    await pintar({ ...SIN_CLIENTE, entro: false }, { vincular: SI, entrada: SI });
+    await pintar(
+      { ...SIN_CLIENTE, entro: false },
+      { vincular: SI, entrada: SI, ajustarPrecio: SI },
+    );
     await expect.element(boton()).toBeDisabled();
     await expect
       .element(page.getByText("Para pasar las noches, primero vinculá un cliente."))
@@ -117,7 +122,7 @@ describe("PantallaDeLaCuenta", () => {
   });
 
   it("sin cliente y sin permiso: dice a quién pedírselo y no ofrece el enlace", async () => {
-    await pintar(SIN_CLIENTE, { vincular: NO, entrada: SI });
+    await pintar(SIN_CLIENTE, { vincular: NO, entrada: SI, ajustarPrecio: SI });
     await expect.element(boton()).toBeDisabled();
     await expect.element(page.getByText("Pedíselo a quien puede.")).toBeVisible();
     await expect
@@ -126,7 +131,7 @@ describe("PantallaDeLaCuenta", () => {
   });
 
   it("sin la entrada registrada: lo dice una sola vez, con acceso a la reserva, sin «Se puede pasar desde el»", async () => {
-    await pintar({ ...CUENTA, entro: false }, { vincular: SI, entrada: SI });
+    await pintar({ ...CUENTA, entro: false }, { vincular: SI, entrada: SI, ajustarPrecio: SI });
     await expect.element(boton()).toBeDisabled();
     expect(
       page.getByText("Para pasar las noches, primero registrá la entrada del huésped.").all(),
@@ -146,18 +151,25 @@ describe("PantallaDeLaCuenta", () => {
     await expect.element(boton()).not.toBeInTheDocument();
   });
 
-  it("el aviso de noches sin precio está apagado hasta tener texto aprobado; con texto, va sobre el saldo y no traba", async () => {
-    const armada = armarLaCuenta({ ...CUENTA, nochesSinPrecio: ["2026-12-27"] }, "res");
-    expect(armada.sinPrecio).toBeNull();
+  it("con una noche sin precio lo dice sobre el saldo, ofrece «Poner precio» y no traba el pase", async () => {
     const accion = vi.fn<AccionDeFormulario>(() => new Promise(() => undefined));
-    await render(
-      <PantallaDeLaCuenta
-        cuenta={{ ...armada, sinPrecio: { texto: "Texto de prueba", acceso: null } }}
-        pasar={{ accion, motivo: null }}
-      />,
+    const cuenta = armarLaCuenta(
+      {
+        ...CUENTA,
+        nochesSinPrecio: ["2026-12-28"],
+        opcionesDePrecio: { faltaParaLasTarifas: null, tarifas: [], hayConcepto: true },
+      },
+      "res",
+      { vincular: SI, entrada: SI, ajustarPrecio: SI },
     );
-    await expect.element(page.getByText("Texto de prueba")).toBeVisible();
+    await render(<PantallaDeLaCuenta cuenta={cuenta} pasar={{ accion, motivo: null }} />);
+    await expect.element(page.getByText("El saldo no incluye 1 noche sin precio.")).toBeVisible();
+    await expect.element(page.getByText("Sin precio", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Poner precio" }))
+      .toHaveAttribute("href", "/reservas/reserva?id=res");
     await expect.element(boton()).toBeEnabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("el botón va pegado a las noches que pasa: antes de las que todavía no se pueden", async () => {
@@ -205,7 +217,7 @@ describe("PantallaDeLaCuenta", () => {
           },
         ],
       },
-      { vincular: SI, entrada: SI },
+      { vincular: SI, entrada: SI, ajustarPrecio: SI },
     );
     const caja = (t: string | RegExp) => page.getByText(t).element().getBoundingClientRect();
     expect(caja("26/12/2026").right).toBeLessThanOrEqual(caja("$ 1.234.567,00").left);

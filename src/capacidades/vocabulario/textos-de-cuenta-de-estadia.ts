@@ -30,5 +30,10 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     }),
     largoMaximo: 120,
   },
+  "reservas.cuenta.saldo_sin_noches": {
+    ...texto("El saldo no incluye {noches} sin precio.", { decision: "DEC-RES-122" }),
+    marcadores: ["noches"],
+    largoMaximo: 120,
+  },
   "reservas.cuenta.pasar": texto("Pasar las noches a la cuenta", { decision: "DEC-RES-063" }),
 } as const;

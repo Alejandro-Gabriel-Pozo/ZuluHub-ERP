@@ -24,6 +24,7 @@ export default async function PaginaDeLaCuenta({
     const cuenta = armarLaCuenta(leida, unico(consulta["reserva"]), {
       vincular: await ofertaConNombreDelPermiso(contexto, "estadias.editar"),
       entrada: await ofertaConNombreDelPermiso(contexto, "estadias.registrar_entrada"),
+      ajustarPrecio: await ofertaConNombreDelPermiso(contexto, "estadias.ajustar_precio"),
     });
     let pasar;
     if (leida.paraPasar.length > 0) {

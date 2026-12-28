@@ -1653,6 +1653,15 @@
     },
     "largoMaximo": 120
   },
+  "reservas.cuenta.saldo_sin_noches": {
+    "porDefecto": "El saldo no incluye {noches} sin precio.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-122"
+    },
+    "marcadores": ["noches"],
+    "largoMaximo": 120
+  },
   "reservas.cuenta.pasar": {
     "porDefecto": "Pasar las noches a la cuenta",
     "usos": ["DE_FICHA"],

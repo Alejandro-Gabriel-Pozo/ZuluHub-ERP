@@ -7,6 +7,7 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
 import { rutaDeLaParte } from "../clientes/modelo-de-directorio";
 import { civil } from "./fechas-del-calendario";
+import { ponerDe, type PrecioLeido } from "./modelo-del-precio";
 import { rutaDeLaReserva } from "./rutas-de-reservas";
 
 /** El modelo de vista de «Cuenta de la estadía»: solo da formato a lo que entrega el servidor; no suma. Qué se puede lo decide el servidor; acá solo se dice por qué hoy no y adónde ir. */
@@ -19,6 +20,9 @@ export type CuentaLeida = Readonly<{
   delCliente: "SIN_CLIENTE" | "SIN_DOCUMENTO" | null;
   abierta: boolean;
   nochesSinPrecio: readonly string[];
+  /** La habitación está confirmada o en la casa: la ficha deja poner precio. */
+  estadiaAbierta: boolean;
+  opcionesDePrecio: PrecioLeido["opciones"] | null;
   /** `false` mientras no se registró la entrada. */
   entro: boolean;
   saldo: string;
@@ -65,10 +69,11 @@ export type CuentaArmada = Readonly<{
     ahora: readonly RenglonArmado[];
     despues: readonly RenglonArmado[];
   }>;
-  /** El aviso de las noches sin precio (DEC pendiente): sin texto aprobado queda APAGADO (`null`). */
+  /** Cuántas noches no están en el saldo y cómo cargarles el precio; `null` si todas lo tienen. */
   sinPrecio: Readonly<{
     texto: string;
-    acceso: Readonly<{ texto: string; href: string }> | null;
+    /** «Poner precio»: con `href` lleva a la ficha; sin él va apagado con el `motivo`; `null` si la ficha ya no deja. */
+    poner: Readonly<{ texto: string; href: string | null; motivo: string | null }> | null;
   }> | null;
   pasar: string;
   /** Por qué ninguna noche se puede pasar todavía (falta el cliente o la entrada) y adónde se resuelve; `null` si nada lo impide. */
@@ -84,6 +89,7 @@ type OfertaParaDestrabar = Readonly<{ permitida: boolean; motivo: string | null 
 export type OfertasDeLaCuenta = Readonly<{
   vincular: OfertaParaDestrabar;
   entrada: OfertaParaDestrabar;
+  ajustarPrecio: OfertaParaDestrabar;
 }>;
 const NADA: OfertaParaDestrabar = { permitida: false, motivo: null };
 
@@ -92,7 +98,7 @@ const fecha = (d: string): string => fechaParaMostrar(civil(d));
 export function armarLaCuenta(
   cuenta: CuentaLeida,
   reservaId: string,
-  ofertas: OfertasDeLaCuenta = { vincular: NADA, entrada: NADA },
+  ofertas: OfertasDeLaCuenta = { vincular: NADA, entrada: NADA, ajustarPrecio: NADA },
   d: DiccionarioResuelto = {},
 ): CuentaArmada {
   const volver = rutaDeLaReserva(reservaId);
@@ -106,6 +112,27 @@ export function armarLaCuenta(
     descripcion: n.concepto,
     desde,
   });
+  const sinPrecio = texto(d, "catalogo.precio.sin_precio");
+  // Ninguna noche con precio y nada cargado: un «$ 0,00» se leería como que no debe.
+  const todoSinPrecio =
+    cuenta.nochesSinPrecio.length > 0 && cuenta.cargos.length === 0 && cuenta.noches.length === 0;
+  const despues = [
+    ...cuenta.noches
+      .filter((n) => !sePasaAhora(n))
+      .map((n) => ({
+        cuando: n.noche,
+        fila: noche(
+          n,
+          n.desde === null || !cuenta.entro
+            ? null
+            : texto(d, "reservas.cuenta.se_puede_desde", { fecha: fecha(n.desde) }),
+        ),
+      })),
+    ...cuenta.nochesSinPrecio.map((n) => ({
+      cuando: n,
+      fila: { id: n, fecha: fecha(n), importe: sinPrecio, descripcion: "", desde: null },
+    })),
+  ].sort((a, b) => a.cuando.localeCompare(b.cuando));
   return {
     titulo: texto(d, "reservas.cuenta.titulo"),
     encabezado: {
@@ -118,7 +145,7 @@ export function armarLaCuenta(
     aviso: avisoDelCliente(cuenta, ofertas, volver, d),
     saldo: {
       rotulo: texto(d, "cuenta_corriente.lista.saldo"),
-      importe: formatearImporte(cuenta.saldo),
+      importe: todoSinPrecio ? sinPrecio : formatearImporte(cuenta.saldo),
     },
     cargos: cuenta.cargos.map((c) => {
       const concepto = c.esConsumo
@@ -138,19 +165,9 @@ export function armarLaCuenta(
     noches: {
       titulo: texto(d, "reservas.cuenta.noches_sin_pasar"),
       ahora: cuenta.noches.filter(sePasaAhora).map((n) => noche(n, null)),
-      despues: cuenta.noches
-        .filter((n) => !sePasaAhora(n))
-        .map((n) =>
-          noche(
-            n,
-            n.desde === null || !cuenta.entro
-              ? null
-              : texto(d, "reservas.cuenta.se_puede_desde", { fecha: fecha(n.desde) }),
-          ),
-        ),
+      despues: despues.map((x) => x.fila),
     },
-    // Apagado hasta que el dueño apruebe el texto (pidió el aviso el 28/12): no se improvisa uno.
-    sinPrecio: null,
+    sinPrecio: avisoSinPrecio(cuenta, ofertas, volver, d),
     pasar: texto(d, "reservas.cuenta.pasar"),
     bloqueo,
     volver,
@@ -183,6 +200,40 @@ function bloqueoDelPase(
         motivo: texto(d, "reservas.cuenta.primero_entrada"),
         acceso: { texto: texto(d, "reservas.reserva.ver_reserva"), href: reserva },
       };
+}
+
+/** DEC-RES-122: el singular y el plural se resuelven acá, con los textos ya aprobados del Calendario. «Poner precio» sigue la regla de la ficha y solo si la habitación está abierta. */
+function avisoSinPrecio(
+  cuenta: CuentaLeida,
+  ofertas: OfertasDeLaCuenta,
+  reserva: string,
+  d: DiccionarioResuelto,
+): CuentaArmada["sinPrecio"] {
+  const cuantas = cuenta.nochesSinPrecio.length;
+  if (cuantas === 0) return null;
+  const noches =
+    cuantas === 1
+      ? texto(d, "reservas.calendario.noche")
+      : texto(d, "reservas.calendario.noches", { n: String(cuantas) });
+  const aviso = texto(d, "reservas.cuenta.saldo_sin_noches", { noches });
+  if (!cuenta.estadiaAbierta) return { texto: aviso, poner: null };
+  const opciones = cuenta.opcionesDePrecio ?? null;
+  const poner =
+    opciones === null
+      ? null
+      : ponerDe(
+          { opciones, noches: [], total: null },
+          cuantas,
+          ofertas.ajustarPrecio.permitida,
+          false,
+          d,
+        );
+  const abrir = texto(d, "reservas.reserva.poner_precio");
+  if (poner?.tipo === "VENTANA") {
+    return { texto: aviso, poner: { texto: abrir, href: reserva, motivo: null } };
+  }
+  const motivo = poner?.aviso ?? ofertas.ajustarPrecio.motivo;
+  return { texto: aviso, poner: { texto: abrir, href: null, motivo } };
 }
 
 /** Sin documento se avisa y se sigue. Sin cliente y sin noches que pasar, el acceso a vincularlo (con noches, lo dice la traba del pase). */
