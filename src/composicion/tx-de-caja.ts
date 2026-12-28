@@ -43,13 +43,6 @@ import {
   type RubrosParaCaja,
   ORIGEN_DEL_MOVIMIENTO_DE_DINERO,
 } from "../modulos/caja/publico";
-import {
-  facturacionDeComprobantes,
-  crearLecturasDeComprobantes,
-  type FiscalDb,
-} from "../modulos/fiscal/publico";
-import { crearRepositorioDeTickets, type VentasDb } from "../modulos/ventas/publico";
-import { ARS } from "../primitivas/dinero/moneda";
 import { crearRepositoriosDeCompras } from "../modulos/compras/publico";
 import { crearRepositorioDeMembresias, type IdentidadDb } from "../modulos/identidad/publico";
 import {
