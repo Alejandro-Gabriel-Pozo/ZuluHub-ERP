@@ -1370,10 +1370,16 @@ si te vas 1 noche antes te la cobro, si ya te la reservé... Ergo queda a criter
 Si
 ```
 
+- Aclaración del dueño, el mismo día, sobre lo anterior:
+
+```text
+Ojo con algo se puede dar cortesia sobre eso, pero no añadir productos
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - El «Si» confirma las tres respuestas del cobro: DEC-RES-119, DEC-RES-120 y DEC-RES-121 (con motivo y quién).
   - El texto del aviso de noche sin precio sigue pendiente (DEC-RES-122 asienta solo el comportamiento).
-  - El «Si» a la pregunta sobre ajustar después de la salida es DEC-RES-123.
+  - El «Si» a la pregunta sobre ajustar después de la salida, con la aclaración que le sigue, es DEC-RES-123: se ajusta lo ya cargado y no se añaden productos.
   - Para la salida anticipada rige DEC-RES-060: las noches no dormidas se cobran por defecto y se corrigen con ajuste de precio o cortesía, con permiso, motivo y registro; el saldo no se edita. No se asienta una decisión nueva.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
