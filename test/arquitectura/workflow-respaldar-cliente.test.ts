@@ -749,9 +749,87 @@ describe("lo que el respaldo dice de un error en el registro público", () => {
       "conexión o credenciales",
     ],
     ["ERROR:  permission denied for table persona\n", "permiso"],
+    // Con `VERBOSITY=verbose` (roles) y con el registro del servidor descartable (`pg_restore`): sale solo el código.
+    [
+      'psql:/respaldo/roles-sin-postgres.sql:36: ERROR:  42501: permission denied to grant privileges as role "cloud_admin"\nDETAIL:  x\n',
+      "SQL 42501",
+    ],
+    [
+      'pg_restore: error: could not execute query\n2026-12-26 14:14:00.000 UTC [62] ERROR:  42P07: relation "persona" already exists\n2026-12-26 14:14:00.000 UTC [62] STATEMENT:  CREATE TABLE persona;\n',
+      "SQL 42P07",
+    ],
   ])("de %j dice solo «%s»", (stderr, esperado) => {
     expect(decir(stderr)).toBe(esperado);
   });
+});
+
+/**
+ * La restauración de control falló la primera vez que corrió contra la base real (26/12/2026, «permiso», salida 3): `roles.sql` de Neon no
+ * se puede cargar tal cual en un Postgres común. Se ejecuta el comando TAL COMO ESTÁ en los dos workflows sobre un `roles.sql` de esa forma.
+ */
+describe("los roles de una base de Neon se preparan antes de cargarlos en el Postgres descartable", () => {
+  const ORIGEN = [
+    "CREATE ROLE cloud_admin;",
+    "CREATE ROLE neondb_owner;",
+    "CREATE ROLE postgres;",
+    "ALTER ROLE postgres WITH NOSUPERUSER INHERIT NOLOGIN;",
+    "ALTER ROLE postgres SET search_path TO 'public';",
+    "CREATE ROLE postgres_lectura;",
+    "GRANT neon_superuser TO neondb_owner WITH INHERIT TRUE GRANTED BY cloud_admin;",
+    'GRANT pedernal_app TO neondb_owner WITH ADMIN OPTION, SET FALSE GRANTED BY "rol con espacio";',
+    "",
+  ].join("\n");
+
+  const comandoDe = (yml: string): string =>
+    / {10}(grep -vE '\^\(CREATE\|ALTER\) ROLE postgres[^\n]*\n[^\n]*> roles-sin-postgres\.sql)\n/.exec(
+      yml,
+    )?.[1] ?? "";
+
+  const preparar = (comando: string): string => {
+    const carpeta = mkdtempSync(join(tmpdir(), "roles-"));
+    try {
+      writeFileSync(join(carpeta, "roles.sql"), ORIGEN);
+      const r = spawnSync("bash", ["-eo", "pipefail", "-c", comando], {
+        cwd: carpeta,
+        encoding: "utf8",
+      });
+      expect(r.status, r.stderr).toBe(0);
+      return readFileSync(join(carpeta, "roles-sin-postgres.sql"), "utf8");
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true });
+    }
+  };
+
+  it.each(CON_SECRETOS_DE_RESPALDO)(
+    "%s: saca lo del rol «postgres» y el otorgante de cada GRANT, y nada más",
+    (nombre) => {
+      const comando = comandoDe(readFileSync(join(CARPETA, nombre), "utf8"));
+      expect(comando).not.toBe("");
+      expect(preparar(comando)).toBe(
+        [
+          "CREATE ROLE cloud_admin;",
+          "CREATE ROLE neondb_owner;",
+          "CREATE ROLE postgres_lectura;",
+          "GRANT neon_superuser TO neondb_owner WITH INHERIT TRUE;",
+          "GRANT pedernal_app TO neondb_owner WITH ADMIN OPTION, SET FALSE;",
+          "",
+        ].join("\n"),
+      );
+    },
+  );
+
+  it.each(CON_SECRETOS_DE_RESPALDO)(
+    "%s: el registro dice qué sub-paso falló (roles, volcado o manifiesto)",
+    (nombre) => {
+      const yml = readFileSync(join(CARPETA, nombre), "utf8");
+      for (const marca of [
+        'callar_errores "restauracion roles"',
+        'sub_paso "restauracion volcado"',
+        'sub_paso "restauracion manifiesto"',
+      ])
+        expect(yml, marca).toContain(marca);
+    },
+  );
 });
 
 describe("el manifiesto que queda sin cifrar en R2", () => {
