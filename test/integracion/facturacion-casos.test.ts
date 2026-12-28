@@ -202,7 +202,10 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
             },
           }),
         );
-      expect(await emitir(ayer)).toEqual({ ok: false, error: "FECHAS_DE_SERVICIO_INVALIDAS" });
+      expect(await emitir(ayer)).toEqual({
+        ok: false,
+        error: { codigo: "FECHAS_DE_SERVICIO_INVALIDAS" },
+      });
       expect((await emitir(hoy)).ok).toBe(true);
     });
 
