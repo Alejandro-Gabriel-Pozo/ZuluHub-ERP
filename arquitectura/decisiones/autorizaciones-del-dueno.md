@@ -1193,3 +1193,35 @@ Y si: ¿De acuerdo con esto: si ya devolviste la plata y después emitís la not
   - La cita 2 es un sí a la regla, y pide que la devolución y la nota de crédito queden vinculadas.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-81. CBU del proveedor: confirmación de DEC-COM-251 y textos al cargarlo
+
+- Fecha: 26/12/2026
+- Cita 1 (26/12, noche; archivo de respuestas del dueño, como lo copió el orquestador):
+
+```text
+DEC-COM-251: sí, confirmada. Ya había aprobado los dos textos, «CBU cargado y confirmado» y «Reenviar», en la tanda del 26/12 de las 07:49, con sus condiciones.
+```
+
+- Cita 2 (26/12, noche; archivo de preguntas, antes de la pregunta que sigue):
+
+```text
+DEC-COM-261 y 262: pegame los textos exactos de CBU y alias y te los cierro. Hasta entonces siguen pendientes. Las reglas no cambian: el CBU se valida por sus dígitos, el alias no se puede validar así, y ningún texto puede dar a entender que el sistema comprobó de quién es la cuenta.
+```
+
+- Pregunta del orquestador (26/12, cerca de las 22:20; no son palabras del dueño): pidió el OK a estos cuatro textos exactos:
+  - «El CUIT del titular no es válido. Revisá los números.» (cuit_del_titular_invalido)
+  - «El alias no es válido. Usá de 6 a 20 letras sin acento, números, puntos o guiones.» (alias_invalido)
+  - «Otra persona cambió el CBU. Volvé a abrir la ficha y revisalo.» (cbu_cambiado)
+  - «Este proveedor no tiene teléfono ni email. Cargá al menos uno en sus datos para poder confirmar.» (sin_contacto)
+- Cita 3 (26/12; respuesta del dueño a esa pregunta):
+
+```text
+Si tal cual
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Las citas y los textos son los que copió el orquestador; de su pregunta se asientan los cuatro textos, no la redacción completa.
+  - DEC-COM-261 y DEC-COM-262 las asienta Pagos.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
