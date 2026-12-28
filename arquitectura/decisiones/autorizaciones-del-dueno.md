@@ -1270,9 +1270,24 @@ Si
 Sí.
 ```
 
+- Sobre el ticket y el comprobante del otro sistema. Antes, el dueño había dicho:
+
+```text
+A lo q yo me refiero es que el comprobante si es de restaurante debe crear un ticket   o deben crear antes un ticket en pedernal para vincular el cobro y descontar stock
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Confirmás que el ticket se hace siempre primero en Pedernal, y que el comprobante del otro sistema solo se carga y vincula después?»
+- Respuesta del dueño (la doble barra, como la transmitió el orquestador):
+
+```text
+Sí, ticket primero en Pedernal y después vinculo el comprobante. // Por ahora. Eso asi no construimos nada nuevo
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - No consta si las facturas 2912 y 2914 son datos reales o de prueba; las decisiones no llevan esos números. El paréntesis de esa respuesta no se traduce a regla.
   - Las respuestas sobre cheques y transferencias son datos del negocio: no llevan decisión.
   - Sobre una fila de una hoja de ejemplo el dueño aclaró que era maqueta: no se asienta nada de ella.
+  - La respuesta sobre el ticket primero vale «por ahora» y no pide construir nada. No cambia DEC-CVC-060.
+  - Dato del orquestador, leído en la migración 0154: las líneas del comprobante cargado llevan concepto, neto, IVA y alícuota, no producto.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
