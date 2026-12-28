@@ -955,6 +955,21 @@
       "decision": "DEC-COM-262"
     }
   },
+  "compras.pagos.otro_pago_mientras_mirabas": {
+    "porDefecto": "Se registró otro pago de esta factura mientras mirabas la pantalla: $ {importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.",
+    "marcadores": ["importe"],
+    "largoMaximo": 200,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-compras.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_COMPRAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-263"
+    }
+  },
   "compras.diferencia.sin_resolver_al_pagar": {
     "porDefecto": "La factura tiene diferencias sin resolver.",
     "usos": [

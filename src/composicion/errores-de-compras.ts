@@ -283,6 +283,12 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         parametros: { fecha: (error as { fecha?: unknown }).fecha },
       };
     }
+    if (nombre === "OTRO_PAGO_REGISTRADO") {
+      return {
+        codigo: "COMPRAS_OTRO_PAGO_REGISTRADO" satisfies CodigoDeCompras,
+        parametros: { importe: (error as { importe?: unknown }).importe },
+      };
+    }
     if (nombre === "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE") {
       // El importe lo calculó el servidor (texto decimal exacto); el núcleo de respuestas lo valida y, si no tiene la forma, cae al genérico.
       return {

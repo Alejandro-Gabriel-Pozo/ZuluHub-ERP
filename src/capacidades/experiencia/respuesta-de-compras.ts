@@ -57,6 +57,7 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_CBU_CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
   COMPRAS_CONTACTO_RECIEN_CAMBIADO: "compras.cuentas.contacto_bloqueado",
   COMPRAS_PAGO_EL_PEDIDO_CAMBIO: "compras.pagos.el_pedido_cambio",
+  COMPRAS_OTRO_PAGO_REGISTRADO: "compras.pagos.otro_pago_mientras_mirabas",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 
@@ -67,4 +68,5 @@ export const PARAMETROS_DE_COMPRAS: Readonly<Partial<Record<CodigoDeCompras, rea
   {
     COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: ["fecha"],
     COMPRAS_DIFERENCIA_NO_SE_REPARTE: ["importe"],
+    COMPRAS_OTRO_PAGO_REGISTRADO: ["importe"],
   };

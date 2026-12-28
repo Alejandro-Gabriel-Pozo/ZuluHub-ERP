@@ -54,6 +54,15 @@ const DUENO_5 = { decision: "DEC-COM-257" } as const;
 const CORRECCION = { decision: "DEC-COM-261" } as const;
 const SIN_CONTACTO = { decision: "DEC-COM-262" } as const;
 const DUENO = { decision: "DEC-COM-250" } as const;
+const DUENO_7 = { decision: "DEC-COM-263" } as const;
+/** El aviso al pagar a cuenta sale por el código de error de compras. */
+const USO_AL_PAGAR_A_CUENTA = [
+  {
+    como: "FUNCION",
+    archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+    nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+  },
+] as const;
 const DUENO_6 = { decision: "DEC-COM-251" } as const;
 
 export const TEXTOS_DE_CUENTAS_BANCARIAS = {
@@ -331,5 +340,13 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     largoMaximo: 106,
     usos: USO,
     fuente: SIN_CONTACTO,
+  },
+  "compras.pagos.otro_pago_mientras_mirabas": {
+    porDefecto:
+      "Se registró otro pago de esta factura mientras mirabas la pantalla: $ {importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.",
+    marcadores: ["importe"],
+    largoMaximo: 200,
+    usos: USO_AL_PAGAR_A_CUENTA,
+    fuente: DUENO_7,
   },
 } as const;

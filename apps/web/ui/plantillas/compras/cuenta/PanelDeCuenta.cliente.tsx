@@ -45,6 +45,7 @@ import {
   PreguntasDelPedido,
   type PedidoDeLasFacturas,
 } from "./PreguntasDelPedido.cliente";
+import { conLoQueSeVio, esElAvisoDeOtroPago } from "./lo-que-se-vio";
 import { FacturasAElegir } from "./FacturasAElegir.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
@@ -112,7 +113,10 @@ export function PanelDeCuenta({
       porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
-  const envio = useFormularioConReintento(accion, CUENTA_INICIAL);
+  const envio = useFormularioConReintento(
+    tipo === "PAGO" ? conLoQueSeVio(accion, facturas) : accion,
+    CUENTA_INICIAL,
+  );
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
@@ -121,7 +125,8 @@ export function PanelDeCuenta({
   }, [ruta]);
   useEffect(() => {
     // Un rechazo puede ser porque otra persona ya actuó: la ficha de atrás se vuelve a leer (y la clave del intento se renueva).
-    if (huboError) router.refresh();
+    // Con el aviso de otro pago NO se vuelve a leer: lo elegido tiene que seguir ahí para poder registrar igual.
+    if (huboError && !esElAvisoDeOtroPago(resultado)) router.refresh();
   }, [huboError, resultado, router]);
 
   const titulo = tipo === "PAGO" ? textos.pagarACuenta : textos.registrarAnticipo;

@@ -562,6 +562,32 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(await paraResolver(m)).toEqual([true]);
   });
 
+  it("si la factura se pagó con «Declarar pago» mientras se miraba la pantalla, «Pagar a cuenta» avisa y deja registrar igual", async () => {
+    const { m, factura } = await listo();
+    valorDe(
+      await c.casos.declararPago(m.e.gerente, {
+        comprobanteId: factura,
+        clave: nuevoId(),
+        fechaDePago: "2026-10-11",
+        medio: "OTRO",
+      }),
+    );
+    const pagar = (extra: Record<string, unknown> = {}) =>
+      c.casos.declararPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        fechaDePago: "2026-10-11",
+        medios: [{ medio: "OTRO", importe: "1000.00" }],
+        loMasAntiguo: true,
+        vistas: [{ comprobanteId: factura, pendiente: "12100.00", pagos: [] }],
+        ...extra,
+      });
+    expect(await pagar()).toMatchObject({
+      error: { error: "OTRO_PAGO_REGISTRADO", importe: "12100.00" },
+    });
+    expect(codigoDe(await pagar({ registrarIgual: true }))).toBe("ok");
+  });
+
   it("al pagar una factura pedida hay que contestar si es el del pedido: si no, sale el aviso; si cambió el pedido, se dice; repetir no duplica", async () => {
     const { m, factura } = await listo();
     const pedidoId = valorDe(await pedir(m, factura)).pedidos[0]?.pedidoId ?? "";
@@ -764,6 +790,62 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
         }),
       ),
     ).toEqual({ avisos: 0 });
+  });
+
+  it("si otro pago de la factura entró mientras se miraba la pantalla, avisa con su importe y deja registrar igual; el mismo envío dos veces no avisa", async () => {
+    const { m, factura } = await listo();
+    const vistas = [{ comprobanteId: factura, pendiente: "12100.00", pagos: [] as string[] }];
+    const pagar = (clave: string, extra: Record<string, unknown> = {}, modo?: "ANTIGUA") =>
+      c.casos.declararPagoACuenta(m.e.gerente, {
+        clave,
+        proveedorId: m.proveedor,
+        fechaDePago: "2026-10-11",
+        medios: [{ medio: "OTRO", importe: "1000.00" }],
+        ...(modo === "ANTIGUA"
+          ? { loMasAntiguo: true }
+          : { imputaciones: [{ comprobanteId: factura, importe: "1000.00" }] }),
+        vistas,
+        ...extra,
+      });
+    // El doble clic: la misma clave dos veces a la vez es un solo pago y ningún aviso.
+    const clave = nuevoId();
+    const gemelos = await Promise.all([pagar(clave), pagar(clave)]);
+    expect(gemelos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
+    expect(await contar(m, "pago_a_proveedor")).toBe(1);
+    // Otra pestaña que sigue mostrando lo de antes: no registra y dice cuánto fue el otro pago.
+    const otra = await pagar(nuevoId());
+    expect(otra).toMatchObject({
+      ok: false,
+      error: { error: "OTRO_PAGO_REGISTRADO", importe: "1000.00" },
+    });
+    expect(await pagar(nuevoId(), {}, "ANTIGUA")).toMatchObject({
+      error: { error: "OTRO_PAGO_REGISTRADO" },
+    });
+    expect(await contar(m, "pago_a_proveedor")).toBe(1);
+    expect(codigoDe(await pagar(nuevoId(), { registrarIgual: true }))).toBe("ok");
+    expect(await contar(m, "pago_a_proveedor")).toBe(2);
+    expect(
+      codigoDe(
+        await pagar(nuevoId(), { vistas: [{ comprobanteId: "x", pendiente: "1", pagos: [] }] }),
+      ),
+    ).toBe("IDENTIFICADOR_INVALIDO");
+  });
+
+  it("dos pestañas a la vez pagando la misma factura: entra una sola y la otra recibe el aviso", async () => {
+    const { m, factura } = await listo();
+    const pagar = () =>
+      c.casos.declararPagoACuenta(m.e.gerente, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        fechaDePago: "2026-10-11",
+        medios: [{ medio: "OTRO", importe: "12100.00" }],
+        imputaciones: [{ comprobanteId: factura, importe: "12100.00" }],
+        vistas: [{ comprobanteId: factura, pendiente: "12100.00", pagos: [] }],
+      });
+    const dos = await Promise.all([pagar(), pagar()]);
+    expect(dos.filter((r) => r.ok)).toHaveLength(1);
+    expect(dos.find((r) => !r.ok)).toMatchObject({ error: { error: "OTRO_PAGO_REGISTRADO" } });
+    expect(await contar(m, "pago_a_proveedor")).toBe(1);
   });
 
   it("un pago por transferencia guarda con qué cuenta se hizo", async () => {

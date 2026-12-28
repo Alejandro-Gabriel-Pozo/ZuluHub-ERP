@@ -17,6 +17,7 @@ import {
   type Leido,
   type SalidaDeUnPagoACuenta,
 } from "./pago-a-cuenta-comun";
+import { importeDeOtrosPagos, vistasValidas, type FacturaVista } from "./otro-pago-mientras-miraba";
 import {
   leerRespuestasSobrePedidos,
   pedidosActivosBloqueados,
@@ -43,6 +44,10 @@ export type EntradaDeDeclararPagoACuenta = Comun &
     salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
     /** Una respuesta por cada pedido activo cuyas facturas el pago imputa: «¿Este pago es el del pedido…?». */
     delPedido?: readonly RespuestaSobreUnPedido[] | undefined;
+    /** Lo que la pantalla mostraba de cada factura, para avisar si otro la pagó mientras tanto. */
+    vistas?: readonly FacturaVista[] | undefined;
+    /** La persona ya vio el aviso de otro pago y registra igual: lo que supere la deuda queda a favor. */
+    registrarIgual?: boolean | undefined;
   }>;
 
 /**
@@ -71,6 +76,8 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
     // El efectivo siempre sale de una caja abierta: un pago con una línea en efectivo sin caja no se declara (como `declararPago`).
     if (hayEfectivo && salida.valor === null) return err("SALIDA_DE_CAJA_INVALIDA");
     const imputaciones = pedido.valor.imputaciones;
+    const vistas = entrada.vistas ?? [];
+    if (!vistasValidas(vistas)) return err("IDENTIFICADOR_INVALIDO");
     const respuestas = leerRespuestasSobrePedidos(entrada.delPedido);
     if (!respuestas.ok) return respuestas;
     const huellaDelPago = huellaDelPagoACuenta("declarar_pago_a_cuenta", pedido.valor, {
@@ -128,11 +135,20 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             candidatos = abiertos.valor.map((c) => c.comprobanteId);
           }
           const ids = [...new Set(candidatos)].sort();
-          for (const id of ids) {
+          // Lo que la pantalla mostraba y este pago toca: con «la más antigua primero», todo lo que se veía.
+          const aRevisar =
+            entrada.registrarIgual === true
+              ? []
+              : imputaciones === null
+                ? vistas
+                : vistas.filter((v) => ids.includes(v.comprobanteId));
+          // Todos los bloqueos en el mismo orden (por id), también los de las facturas que solo se revisan.
+          for (const id of [...new Set([...ids, ...aRevisar.map((v) => v.comprobanteId)])].sort()) {
             const comprobante = await tx.comprobantesDeProveedor.bloquear(empresaId, id);
             if (comprobante === null || comprobante.proveedorId !== proveedor.valor.id) {
               return err("COMPROBANTE_NO_ENCONTRADO");
             }
+            if (!ids.includes(id)) continue;
             const alcance = await exigirAlcanceDelComprobante(tx, contexto, comprobante.id);
             if (!alcance.ok) return alcance;
             if (comprobante.estado === "ANULADO") return err("COMPROBANTE_ANULADO");
@@ -140,6 +156,20 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             const vigente = await tx.pagosDeProveedor.vigenteDe(empresaId, comprobante.id);
             if (vigente !== null)
               return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: vigente.id });
+          }
+          const otros = await importeDeOtrosPagos(
+            tx,
+            contexto,
+            dependencias.libroDeProveedores,
+            proveedor.valor.id,
+            aRevisar,
+          );
+          if (!otros.ok) return err(otros.error);
+          if (otros.valor !== null) {
+            // El mismo envío dos veces a la vez: el que ganó ya es visible bajo el bloqueo y se devuelve, sin aviso.
+            const gemelo = await repeticion(tx, contexto, dependencias, entrada.clave, huella);
+            if (gemelo !== null) return gemelo;
+            return err({ error: "OTRO_PAGO_REGISTRADO", importe: otros.valor });
           }
           const pedidos = await pedidosActivosBloqueados(tx, empresaId, ids, respuestas.valor);
           if (!pedidos.ok) return pedidos;

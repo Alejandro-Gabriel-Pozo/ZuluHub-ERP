@@ -66,6 +66,10 @@ export type EntradaWebDePagoACuenta = Readonly<{
   imputaciones?: readonly Readonly<{ comprobanteId: string; importe: string }>[];
   loMasAntiguo?: true;
   delPedido?: readonly Readonly<{ pedidoId: string; esElPago: boolean }>[] | undefined;
+  vistas?:
+    | readonly Readonly<{ comprobanteId: string; pendiente: string; pagos: readonly string[] }>[]
+    | undefined;
+  registrarIgual?: true | undefined;
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
 }>;
 
@@ -76,6 +80,18 @@ const FORMA_DE_PAGAR = z.strictObject({
     .max(100)
     .optional(),
   loMasAntiguo: z.literal(true).optional(),
+  vistas: z
+    .array(
+      z.strictObject({
+        comprobanteId: identificador,
+        pendiente: texto,
+        // fuente-unica: ajeno — cantidad de pagos de una factura que la pantalla mostraba, no es el largo de un texto
+        pagos: z.array(identificador).max(200),
+      }),
+    )
+    .max(1000)
+    .optional(),
+  registrarIgual: z.literal(true).optional(),
   delPedido: z
     .array(z.strictObject({ pedidoId: identificador, esElPago: z.boolean() }))
     .max(100)
