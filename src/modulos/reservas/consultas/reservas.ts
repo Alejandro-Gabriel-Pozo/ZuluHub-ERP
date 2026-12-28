@@ -7,7 +7,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
-import { motivoSinConsumos, type MotivoSinConsumos } from "../dominio/consumos";
+import { motivoSinConsumos, type MotivoSinConsumos } from "../casos-de-uso/motivo-sin-consumos";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";

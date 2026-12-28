@@ -2,7 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { motivoSinConsumos } from "../dominio/consumos";
+import { motivoSinConsumos } from "./motivo-sin-consumos";
 import { importeInverso } from "../dominio/precio-pactado";
 import { dejarConstancia } from "./comun";
 import type { TxDeReservas } from "./contrato";

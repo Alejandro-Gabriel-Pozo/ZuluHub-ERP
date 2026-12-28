@@ -1,5 +1,5 @@
 /**
- * A quién se le puede cargar un consumo a la habitación (DEC-RES-101, DEC-RES-114). Pura y sin dependencias a propósito: la usan la carga (escritura) y las consultas, y una consulta que la
+ * A quién se le puede cargar un consumo a la habitación (DEC-RES-101, DEC-RES-114). Pura y sin importaciones a propósito: la usan la carga (escritura) y las consultas, y una consulta que la
  * tomara del caso de uso arrastraría toda la cadena de escritura.
  */
 

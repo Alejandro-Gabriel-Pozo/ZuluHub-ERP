@@ -35,7 +35,7 @@ export type {
   EntradaDeHabitacionesParaCargar,
   HabitacionParaCargar,
 } from "./consultas/para-cargar";
-export type { MotivoSinConsumos } from "./dominio/consumos";
+export type { MotivoSinConsumos } from "./casos-de-uso/motivo-sin-consumos";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
 export type {
   EntradaDeLaFichaDeEstadia,
