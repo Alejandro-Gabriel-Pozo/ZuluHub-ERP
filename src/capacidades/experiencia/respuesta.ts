@@ -174,7 +174,6 @@ const AVISOS_DE_VENTA_SIN_EMISION = Object.fromEntries(
 
 /** La tabla de los códigos públicos: código estable → clave del texto, presentación y estado HTTP. */
 export const CODIGOS_PUBLICOS: Readonly<Record<CodigoPublico, DefinicionDeCodigo>> = Object.freeze({
-  // El pedido salió y no volvió respuesta: lo pone la pantalla, nunca el servidor (DEC-VEN-166).
   ENVIO_SIN_RESPUESTA: aviso("error.envio_sin_respuesta"),
   INVITACION_NO_ENCONTRADA: aviso("error.invitacion_no_encontrada"),
   INVITACION_REVOCADA: aviso("error.invitacion_revocada"),

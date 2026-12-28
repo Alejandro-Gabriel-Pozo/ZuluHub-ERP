@@ -195,7 +195,6 @@ export function PantallaDeCobro({
   const alCobrar = () => {
     cobrarConfirmando(false);
   };
-
   // «Usar en el cobro»: una fila por parte con su importe y un medio distinto si hay (se cambia en cada fila); no cobra nada.
   const usarElReparto = (importes: readonly string[]) => {
     const filas = filasDelReparto(importes, medios, nuevoId);
