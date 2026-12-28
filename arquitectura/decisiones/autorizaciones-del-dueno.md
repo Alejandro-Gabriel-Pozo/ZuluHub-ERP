@@ -1430,3 +1430,19 @@ La 1, dejarlo como está
   - «La 1, dejarlo como está» significa que el excedente queda a favor del proveedor sin pedir confirmación ni motivo (D1 sin cambios).
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-87. Seña mal cargada
+
+- Fecha: 28/12/2026
+- Pregunta del orquestador (no son palabras del dueño): «Si alguien carga mal el importe de una seña, ¿querés que se pueda anularla con motivo, porque el dinero nunca entró como se cargó, o que se corrija devolviendo y volviendo a cobrar?»
+- Respuesta del dueño:
+
+```text
+Anular con motivo
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño de esta respuesta):
+  - Se asienta en DEC-RES-125. Cambia lo que dice la especificación de caja y cobros: «Anular la seña no se puede».
+  - El permiso para hacerlo es el de devolver, que es delegable, por lo que el dueño definió sobre anular un ingreso en efectivo (A-66, punto B2). Ahí mismo definió que un ingreso ya aplicado no se anula sin deshacer antes la aplicación.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
