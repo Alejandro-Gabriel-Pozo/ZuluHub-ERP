@@ -587,7 +587,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       expect(antes).toMatchObject({
         abierta: false,
         saldo: "0.00",
-        habitacion: expect.any(String),
+        habitacion: expect.any(String) as string,
       });
       expect(antes.paraPasar).toHaveLength(1);
       const pasar = (clave: string) =>
