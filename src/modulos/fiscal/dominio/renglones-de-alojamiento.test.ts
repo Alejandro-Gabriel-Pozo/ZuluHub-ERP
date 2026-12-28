@@ -474,9 +474,8 @@ describe("renglones del alojamiento: el tipo no traba y nunca se cambia en silen
     expect(texto.length).toBeLessThanOrEqual(200);
     expect(texto).toContain("del 24/12 al 25/12/2026, con desayuno buffet");
     expect(texto).toMatch(/del valle$/);
-    expect(r.nombresAcortados).toEqual([
-      { completo: largo, enElRenglon: expect.stringMatching(/^Doble( Doble)*$/) },
-    ]);
+    expect(r.nombresAcortados.map((n) => n.completo)).toEqual([largo]);
+    expect(r.nombresAcortados[0]!.enElRenglon).toMatch(/^Doble( Doble)*$/);
   });
 
   it("si no entra ni una palabra del tipo, sale sin el tipo y se informa", () => {
