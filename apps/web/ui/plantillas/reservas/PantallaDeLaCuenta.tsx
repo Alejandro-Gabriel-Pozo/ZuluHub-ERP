@@ -2,26 +2,31 @@ import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { BotonDePasarNoches } from "./BotonDePasarNoches.cliente";
 import { VolverALaReserva } from "./VolverALaReserva.cliente";
-import type { CuentaArmada } from "./modelo-de-la-cuenta";
+import type { CuentaArmada, RenglonArmado } from "./modelo-de-la-cuenta";
 import estilos from "./Reserva.module.css";
 
-function Fila({
-  titulo,
-  detalle,
-  importe,
-}: Readonly<{ titulo: string; detalle: string | null; importe: string }>) {
+function Filas({
+  renglones,
+  clase,
+}: Readonly<{ renglones: readonly RenglonArmado[]; clase?: string | undefined }>) {
+  if (renglones.length === 0) return null;
   return (
-    <li className={estilos["renglon"]}>
-      <span>{titulo}</span>
-      <span className={estilos["importe"]}>{importe}</span>
-      {detalle === null ? null : <span className={estilos["detalle"]}>{detalle}</span>}
-    </li>
+    <ul className={`${estilos["lista"] ?? ""} ${clase ?? ""}`}>
+      {renglones.map((r) => (
+        <li key={r.id} className={estilos["renglon"]}>
+          <span>{r.fecha}</span>
+          <span className={estilos["importe"]}>{r.importe}</span>
+          <span className={estilos["detalle"]}>{r.descripcion}</span>
+          {r.desde === null ? null : <span className={estilos["detalle"]}>{r.desde}</span>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 /**
- * «Cuenta de la estadía»: los cargos, el saldo y las noches sin pasar, con UNA acción. No cobra, no anula ni cambia precios. `pasar` falta cuando no hay nada que pasar hoy. Sin estado ni hooks: es una
- * página de servidor.
+ * «Cuenta de la estadía»: UNA lista de lo que se compró (lo que ya está en la cuenta y las noches sin pasar), con su botón pegado a las noches que pasa, y UN saldo al final, que calcula el servidor. No
+ * cobra, no anula ni cambia precios. `pasar` falta cuando no hay nada que pasar hoy. Sin estado ni hooks: es una página de servidor.
  */
 export function PantallaDeLaCuenta({
   cuenta,
@@ -30,10 +35,15 @@ export function PantallaDeLaCuenta({
   cuenta: CuentaArmada;
   pasar?: Readonly<{ accion: AccionDeFormulario | undefined; motivo: string | null }> | undefined;
 }>) {
+  const { ahora, despues } = cuenta.noches;
+  const conNoches = ahora.length + despues.length > 0;
   return (
     <div className={estilos["raiz"]}>
       <VolverALaReserva href={cuenta.volver} />
-      <p className={estilos["suave"]}>{cuenta.encabezado}</p>
+      <div>
+        <p className={estilos["encabezado"]}>{cuenta.encabezado.quien}</p>
+        <p className={estilos["suave"]}>{cuenta.encabezado.fechas}</p>
+      </div>
       {cuenta.aviso === null ? null : cuenta.aviso.href === null ? (
         <p className={estilos["suave"]}>{cuenta.aviso.texto}</p>
       ) : (
@@ -42,48 +52,46 @@ export function PantallaDeLaCuenta({
         </EnlaceDeAccion>
       )}
       <section aria-label={cuenta.titulo} className={estilos["seccion"]}>
-        {cuenta.cargos.length === 0 ? (
+        {cuenta.cargos.length === 0 && !conNoches ? (
           <p className={estilos["suave"]}>{cuenta.sinCargos}</p>
+        ) : null}
+        <Filas renglones={cuenta.cargos} />
+        {conNoches ? <h2 className={estilos["subtitulo"]}>{cuenta.noches.titulo}</h2> : null}
+        <Filas renglones={ahora} clase={estilos["ahora"]} />
+        {cuenta.bloqueo !== null ? (
+          <>
+            <Filas renglones={despues} clase={estilos["despues"]} />
+            <BotonDePasarNoches
+              texto={cuenta.pasar}
+              accion={undefined}
+              motivo={cuenta.bloqueo.motivo}
+            />
+            {cuenta.bloqueo.acceso === null ? null : (
+              <EnlaceDeAccion variante="secundaria" href={cuenta.bloqueo.acceso.href}>
+                {cuenta.bloqueo.acceso.texto}
+              </EnlaceDeAccion>
+            )}
+          </>
         ) : (
-          <ul className={estilos["lista"]}>
-            {cuenta.cargos.map((c) => (
-              <Fila key={c.id} titulo={c.titulo} detalle={c.detalle} importe={c.importe} />
-            ))}
-          </ul>
-        )}
-        <p className={estilos["renglon"]}>
-          <strong>{cuenta.saldo.rotulo}</strong>
-          <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>
-        </p>
-      </section>
-      {cuenta.noches.filas.length === 0 ? null : (
-        <section aria-labelledby="cuenta-noches" className={estilos["seccion"]}>
-          <h2 id="cuenta-noches" className={estilos["subtitulo"]}>
-            {cuenta.noches.titulo}
-          </h2>
-          <ul className={estilos["lista"]}>
-            {cuenta.noches.filas.map((n) => (
-              <Fila key={n.id} titulo={n.titulo} detalle={n.detalle} importe={n.importe} />
-            ))}
-          </ul>
-          {cuenta.bloqueo !== null ? (
-            <>
+          <>
+            {pasar === undefined ? null : (
               <BotonDePasarNoches
                 texto={cuenta.pasar}
-                accion={undefined}
-                motivo={cuenta.bloqueo.motivo}
+                accion={pasar.accion}
+                motivo={pasar.motivo}
               />
-              {cuenta.bloqueo.acceso === null ? null : (
-                <EnlaceDeAccion variante="secundaria" href={cuenta.bloqueo.acceso.href}>
-                  {cuenta.bloqueo.acceso.texto}
-                </EnlaceDeAccion>
-              )}
-            </>
-          ) : pasar === undefined ? null : (
-            <BotonDePasarNoches texto={cuenta.pasar} accion={pasar.accion} motivo={pasar.motivo} />
-          )}
-        </section>
-      )}
+            )}
+            <Filas
+              renglones={despues}
+              clase={[estilos["despues"], ahora.length > 0 ? estilos["separadas"] : ""].join(" ")}
+            />
+          </>
+        )}
+      </section>
+      <p className={estilos["saldo"]}>
+        <strong>{cuenta.saldo.rotulo}</strong>
+        <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>
+      </p>
     </div>
   );
 }

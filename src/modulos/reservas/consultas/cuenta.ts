@@ -11,7 +11,7 @@ import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { Cargo, Cuenta } from "../persistencia/repositorio-de-cuenta";
-import { elRenglonSePuedePasar } from "../casos-de-uso/cuenta-en-tx";
+import { elRenglonSePuedePasar, saldoDeLaEstadia } from "../casos-de-uso/cuenta-en-tx";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 import { nombresDeLoCobrado } from "./precio";
@@ -27,6 +27,9 @@ export type CuentaDeLaEstadia = Readonly<{
   cuenta: Cuenta | null;
   cargos: readonly Cargo[];
   /** La suma de los cargos (texto decimal): «saldo hoy». */
+  /** Solo lo que ya está en la cuenta (la suma de sus cargos). No se muestra como «saldo». */
+  enLaCuenta: string;
+  /** Todo lo que la estadía debe: la cuenta más las noches sin pasar (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
   saldo: string;
   /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
   sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
@@ -112,13 +115,15 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
             });
           const fila = await tx.estadias.deLaListaPorId(contexto.empresaId, estadia.id);
           if (fila === null) return err("ESTADIA_NO_ENCONTRADA");
+          const enLaCuenta =
+            cuenta === null
+              ? "0.00"
+              : await tx.cuentasDeEstadia.saldo(contexto.empresaId, cuenta.id);
           return ok({
             cuenta,
             cargos,
-            saldo:
-              cuenta === null
-                ? "0.00"
-                : await tx.cuentasDeEstadia.saldo(contexto.empresaId, cuenta.id),
+            enLaCuenta,
+            saldo: saldoDeLaEstadia(enLaCuenta, sinPasar),
             sinPasar,
             estadia: {
               habitacion: fila.habitacion,

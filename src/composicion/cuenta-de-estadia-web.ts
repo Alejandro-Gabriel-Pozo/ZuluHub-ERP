@@ -151,7 +151,7 @@ export function pasarLasNochesALaCuenta(
   contexto: ContextoOperativo,
   sucursalId: string,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ saldo: string; yaEstaba: boolean }>>> {
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
   return accionDeReservas(
     d.respuesta,
     sucursalId,
@@ -165,7 +165,8 @@ export function pasarLasNochesALaCuenta(
           renglonIds: p.renglonIds,
         }),
       ),
-    (s) => ({ saldo: s.saldo, yaEstaba: s.yaEstaba }),
+    // Sin el importe de la cuenta: el único «saldo» es el de la lectura.
+    (s) => ({ yaEstaba: s.yaEstaba }),
     traducir,
   );
 }

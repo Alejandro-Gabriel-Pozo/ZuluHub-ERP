@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
@@ -19,6 +20,11 @@ export function BotonDePasarNoches({
   const { error, enCurso, cambiar } = useCambioDeEstado(
     accion ?? ((anterior) => Promise.resolve(anterior)),
   );
+  const donde = useRef<HTMLDivElement>(null);
+  // Con la lista larga el error puede quedar fuera de la vista: se lo acerca sin mover el foco.
+  useEffect(() => {
+    if (error !== null) donde.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
   return (
     <>
       <Boton
@@ -32,7 +38,11 @@ export function BotonDePasarNoches({
       >
         {texto}
       </Boton>
-      {error === null ? null : <ErrorDeRespuesta error={error} />}
+      {error === null ? null : (
+        <div ref={donde}>
+          <ErrorDeRespuesta error={error} />
+        </div>
+      )}
     </>
   );
 }

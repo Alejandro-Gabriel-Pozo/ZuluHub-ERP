@@ -332,7 +332,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       ).toBe("CLAVE_REUTILIZADA");
       expect((await cargosDe(e.id)).map((c) => c.importe)).toEqual(["100.00", "100.00"]);
       const cuenta = await cuentaDe(e.id);
-      expect(cuenta.saldo).toBe("200.00");
+      expect(cuenta.enLaCuenta).toBe("200.00");
       expect(cuenta.sinPasar.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
     });
 
@@ -367,7 +367,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       );
       valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
       const cuenta = await cuentaDe(e.id);
-      expect(cuenta.saldo).toBe("200.00");
+      expect(cuenta.enLaCuenta).toBe("200.00");
       expect(cuenta.sinPasar.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
     });
 
@@ -407,7 +407,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         "NOCHE_NO_DORMIDA",
         "NOCHE_NO_DORMIDA",
       ]);
-      expect((await cuentaDe(e.id)).saldo).toBe("200.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("200.00");
     });
 
     it("dos pases a la vez de las mismas noches dejan un solo cargo por noche y una sola cuenta", async () => {
@@ -484,7 +484,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         ["70.00", false, false],
         ["100.00", false, false],
       ]);
-      expect((await cuentaDe(e.id)).saldo).toBe("170.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("170.00");
     });
 
     it("ponerla en cero baja el saldo: pide cortesía Y ajustar precio; la cortesía delegada sola alcanza solo si la noche no está en la cuenta", async () => {
@@ -521,11 +521,11 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         ),
       ).toBe("CORTESIA_SIN_MOTIVO");
       expect(error(await casos.ajustarPrecio(soloCortesia, aCero(0)))).toBe("SIN_PERMISO");
-      expect((await cuentaDe(e.id)).saldo).toBe("200.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("200.00");
       valor(await casos.ajustarPrecio(soloCortesia, aCero(2)));
       const regalo = aCero(0);
       valor(await casos.ajustarPrecio(losDos, regalo));
-      expect((await cuentaDe(e.id)).saldo).toBe("100.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("100.00");
       // Quién, cuándo y por qué quedan en la operación y en la noche.
       const rastro = await dueno.query<{ por: string; cuando: Date; motivo: string }>(
         `select p.hecho_por as por, p.hecho_en as cuando, r.motivo_de_cortesia as motivo
@@ -548,7 +548,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
           motivo: "No correspondía",
         }),
       );
-      expect((await cuentaDe(e.id)).saldo).toBe("100.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("100.00");
       expect((await cargosDe(e.id)).length).toBe(3);
     });
   });
@@ -583,7 +583,8 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       const antes = await cuentaDe(e.id);
       expect(antes).toMatchObject({
         cuenta: null,
-        saldo: "0.00",
+        enLaCuenta: "0.00",
+        saldo: "400.00",
         delCliente: null,
         estadia: { titular: "Ana Pérez", estado: "EN_CASA", entrada: dia(0), salida: dia(4) },
       });
@@ -646,7 +647,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       const antes = await ver();
       expect(antes).toMatchObject({
         abierta: false,
-        saldo: "0.00",
+        saldo: "400.00",
         habitacion: expect.any(String) as string,
       });
       expect(antes.entro).toBe(true);
@@ -669,7 +670,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       });
       const despues = await ver();
       expect(despues.cargos).toHaveLength(1);
-      expect(despues.saldo).toBe("100.00");
+      expect(despues.saldo).toBe("400.00");
       expect(despues.paraPasar).toEqual([]);
       expect(despues.noches.every((n) => n.desde !== null)).toBe(true);
       expect((await verLaCuentaDeLaEstadia(web, m.ctx(), otra.sucursal, e.id)).ok).toBe(false);
@@ -704,7 +705,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       const despues = await ver();
       expect(despues).toMatchObject({ abierta: true, delCliente: "SIN_DOCUMENTO" });
       expect(despues.cargos).toHaveLength(1);
-      expect(despues.saldo).toBe("100.00");
+      expect(despues.saldo).toBe("400.00");
     });
 
     it("otra empresa no ve ni carga la cuenta ajena", async () => {

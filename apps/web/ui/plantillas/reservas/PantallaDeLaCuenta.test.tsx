@@ -58,11 +58,14 @@ describe("PantallaDeLaCuenta", () => {
     await render(
       <PantallaDeLaCuenta cuenta={armarLaCuenta(CUENTA, "res")} pasar={{ accion, motivo: null }} />,
     );
-    await expect.element(page.getByText("26/12/2026 · Ticket N.º 14")).toBeVisible();
+    await expect.element(page.getByText("Ticket N.º 14")).toBeVisible();
+    await expect.element(page.getByText("Habitación 101 · Ana Pérez")).toBeVisible();
     await expect
       .element(page.getByRole("link", { name: "Volver" }))
       .toHaveAttribute("href", "/reservas/reserva?id=res");
-    await expect.element(page.getByText("Saldo")).toBeVisible();
+    // Un solo «Saldo», con el número que manda el servidor, y ningún «Total» mientras no haya cobros.
+    expect(page.getByText("Saldo").all()).toHaveLength(1);
+    await expect.element(page.getByText(/Total/)).not.toBeInTheDocument();
     await expect.element(page.getByText("Se puede pasar desde el 28/12/2026.")).toBeVisible();
     await expect.element(page.getByText(FALTA)).not.toBeInTheDocument();
     await userEvent.dblClick(boton());
@@ -80,7 +83,8 @@ describe("PantallaDeLaCuenta", () => {
     await expect
       .element(page.getByRole("link", { name: FALTA }))
       .toHaveAttribute("href", "/clientes/c-1");
-    await expect.element(page.getByText("Todavía no hay cargos en esta cuenta.")).toBeVisible();
+    // Con noches pendientes la lista no está vacía: no se dice que no hay cargos.
+    await expect.element(page.getByText(/Todavía no hay cargos/)).not.toBeInTheDocument();
     await expect.element(boton()).toBeDisabled();
     await expect.element(page.getByText("Pedilo a quien pasa noches.")).toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
@@ -132,11 +136,48 @@ describe("PantallaDeLaCuenta", () => {
       .toHaveAttribute("href", "/reservas/reserva?id=res");
   });
 
-  it("a 360 px el importe queda a la derecha en la primera línea aunque el nombre sea largo", async () => {
+  it("con la lista vacía entera lo dice, sin título de noches ni botón", async () => {
+    await render(
+      <PantallaDeLaCuenta cuenta={armarLaCuenta({ ...CUENTA, cargos: [], noches: [] }, "res")} />,
+    );
+    await expect.element(page.getByText("Todavía no hay cargos en esta cuenta.")).toBeVisible();
+    await expect.element(page.getByText("Noches sin pasar a la cuenta")).not.toBeInTheDocument();
+    await expect.element(boton()).not.toBeInTheDocument();
+  });
+
+  it("el botón va pegado a las noches que pasa: antes de las que todavía no se pueden", async () => {
+    const accion = vi.fn<AccionDeFormulario>(() => new Promise(() => undefined));
+    const cuenta: CuentaLeida = {
+      ...CUENTA,
+      noches: [
+        {
+          renglonId: "r1",
+          noche: "2026-12-26",
+          concepto: "Noche de hoy",
+          importe: "10.00",
+          desde: null,
+        },
+        ...CUENTA.noches,
+      ],
+    };
+    await render(
+      <PantallaDeLaCuenta cuenta={armarLaCuenta(cuenta, "res")} pasar={{ accion, motivo: null }} />,
+    );
+    const despuesDe = (a: Element, b: Element) =>
+      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const hoy = page.getByText("Noche de hoy").element();
+    const futura = page.getByText("Se puede pasar desde el 28/12/2026.").element();
+    expect(despuesDe(hoy, boton().element())).toBe(true);
+    expect(despuesDe(boton().element(), futura)).toBe(true);
+    expect(despuesDe(futura, page.getByText("Saldo").element())).toBe(true);
+  });
+
+  it("a 360 px la fecha queda a la izquierda y el importe a la derecha; con letra grande baja sin salirse", async () => {
     await page.viewport(360, 700);
     await pintar(
       {
         ...CUENTA,
+        noches: [],
         cargos: [
           {
             id: "a",
@@ -145,19 +186,23 @@ describe("PantallaDeLaCuenta", () => {
             ticket: null,
             esConsumo: false,
             importe: "1234567.00",
-            anulado: false,
+            anulado: true,
           },
         ],
       },
       { vincular: SI, entrada: SI },
     );
-    const nombre = page
-      .getByText(/Habitación doble matrimonial/)
-      .element()
-      .getBoundingClientRect();
-    const importe = page.getByText("$ 1.234.567,00").element().getBoundingClientRect();
-    expect(importe.left).toBeGreaterThanOrEqual(nombre.right);
-    expect(Math.abs(importe.top - nombre.top)).toBeLessThan(4);
-    expect(importe.right).toBeLessThanOrEqual(360);
+    const caja = (t: string | RegExp) => page.getByText(t).element().getBoundingClientRect();
+    expect(caja("26/12/2026").right).toBeLessThanOrEqual(caja("$ 1.234.567,00").left);
+    expect(caja(/Habitación doble matrimonial.*Anulado/).top).toBeGreaterThanOrEqual(
+      caja("26/12/2026").bottom - 1,
+    );
+    document.documentElement.style.fontSize = "28px";
+    try {
+      expect(caja("$ 1.234.567,00").right).toBeLessThanOrEqual(360);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
   });
 });

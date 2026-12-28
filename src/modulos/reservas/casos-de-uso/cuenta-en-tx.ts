@@ -1,3 +1,5 @@
+import { importeATexto, importeDesdeTexto, sumar } from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
@@ -114,6 +116,21 @@ export async function anularLosCargosEnTx(
     }
   }
   return ok(null);
+}
+
+/**
+ * EL SALDO de una estadía: lo que ya está en su cuenta más las noches pactadas que todavía no se pasaron (todavía no hay cobros que restar). Suma exacta en pesos; la única que la calcula.
+ */
+export function saldoDeLaEstadia(
+  enLaCuenta: string,
+  sinPasar: readonly Readonly<{ importe: string }>[],
+): string {
+  return importeATexto(
+    sinPasar.reduce(
+      (total, r) => sumar(total, importeDesdeTexto(ARS, r.importe)),
+      importeDesdeTexto(ARS, enLaCuenta),
+    ),
+  );
 }
 
 /**

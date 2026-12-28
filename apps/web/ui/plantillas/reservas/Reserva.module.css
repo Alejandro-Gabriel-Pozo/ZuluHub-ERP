@@ -238,24 +238,53 @@
   margin: 0;
 }
 
-/* Un renglón de la cuenta: qué y cuánto, cada uno en su punta; con poco lugar el importe baja entero. */
-/* El importe siempre a la derecha, en la primera línea; el nombre largo sigue en varias y el detalle va en la suya. */
+/* La cuenta de la estadía. Un renglón: la fecha a la izquierda y el importe a la derecha; si no entran, el importe baja y sigue a la derecha. La descripción va debajo. */
 .renglon {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
   column-gap: var(--espacio-2);
-  margin: 0;
   overflow-wrap: anywhere;
 }
 
 .importe {
-  grid-column: 2;
-  text-align: right;
+  margin-left: auto;
   white-space: nowrap;
 }
 
 .detalle {
-  grid-column: 1;
+  flex-basis: 100%;
   color: var(--color-texto-suave);
+}
+
+.encabezado {
+  margin: 0;
+  font-size: var(--tipo-tamano-grande);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.ahora {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.ahora .detalle {
+  font-weight: normal;
+}
+
+.despues {
+  color: var(--color-texto-suave);
+}
+
+.separadas {
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-borde);
+}
+
+.saldo {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espacio-2);
+  margin: 0;
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-borde);
+  font-size: var(--tipo-tamano-grande);
 }

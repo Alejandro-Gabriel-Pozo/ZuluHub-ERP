@@ -40,27 +40,29 @@ export type CuentaLeida = Readonly<{
   paraPasar: readonly string[];
 }>;
 
+export type RenglonArmado = Readonly<{
+  id: string;
+  fecha: string;
+  importe: string;
+  descripcion: string;
+  /** «Se puede pasar desde el…», en su propio renglón; `null` si no corresponde. */
+  desde: string | null;
+}>;
+
 export type CuentaArmada = Readonly<{
   titulo: string;
-  encabezado: string;
+  encabezado: Readonly<{ quien: string; fechas: string }>;
   /** El aviso del cliente y adónde se resuelve; `href` `null` si no se ofrece. */
   aviso: Readonly<{ texto: string; href: string | null }> | null;
   saldo: Readonly<{ rotulo: string; importe: string }>;
-  cargos: readonly Readonly<{
-    id: string;
-    titulo: string;
-    detalle: string | null;
-    importe: string;
-  }>[];
+  /** Lo que ya está en la cuenta: noches pasadas y consumos. */
+  cargos: readonly RenglonArmado[];
   sinCargos: string;
+  /** Las noches sin pasar, partidas en las que hoy se pueden (con el botón pegado) y las que no. */
   noches: Readonly<{
     titulo: string;
-    filas: readonly Readonly<{
-      id: string;
-      titulo: string;
-      detalle: string | null;
-      importe: string;
-    }>[];
+    ahora: readonly RenglonArmado[];
+    despues: readonly RenglonArmado[];
   }>;
   pasar: string;
   /** Por qué ninguna noche se puede pasar todavía (falta el cliente o la entrada) y adónde se resuelve; `null` si nada lo impide. */
@@ -89,43 +91,57 @@ export function armarLaCuenta(
 ): CuentaArmada {
   const volver = rutaDeLaReserva(reservaId);
   const bloqueo = bloqueoDelPase(cuenta, ofertas, volver, d);
+  // Con una traba (sin cliente o sin entrada) ninguna se pasa ahora.
+  const sePasaAhora = (n: CuentaLeida["noches"][number]) => bloqueo === null && n.desde === null;
+  const noche = (n: CuentaLeida["noches"][number], desde: string | null): RenglonArmado => ({
+    id: n.renglonId,
+    fecha: fecha(n.noche),
+    importe: formatearImporte(n.importe),
+    descripcion: n.concepto,
+    desde,
+  });
   return {
     titulo: texto(d, "reservas.cuenta.titulo"),
-    encabezado: [
-      `${texto(d, "reservas.bloqueos.habitacion")} ${cuenta.habitacion}`,
-      cuenta.titular,
-      `${texto(d, "stock.accion.entrada")} ${fecha(cuenta.entrada)}`,
-      `${texto(d, "stock.accion.salida")} ${fecha(cuenta.salida)}`,
-    ].join(" · "),
+    encabezado: {
+      quien: `${texto(d, "reservas.bloqueos.habitacion")} ${cuenta.habitacion} · ${cuenta.titular}`,
+      fechas: [
+        `${texto(d, "stock.accion.entrada")} ${fecha(cuenta.entrada)}`,
+        `${texto(d, "stock.accion.salida")} ${fecha(cuenta.salida)}`,
+      ].join(" · "),
+    },
     aviso: avisoDelCliente(cuenta, ofertas, volver, d),
     saldo: {
       rotulo: texto(d, "cuenta_corriente.lista.saldo"),
       importe: formatearImporte(cuenta.saldo),
     },
-    cargos: cuenta.cargos.map((c) => ({
-      id: c.id,
-      titulo: `${fecha(c.fecha)} · ${
-        c.esConsumo
-          ? c.ticket === null
-            ? texto(d, "ventas.anulaciones.ticket")
-            : rotuloDelTicket(c.ticket)
-          : (c.concepto ?? "")
-      }`,
-      detalle: c.anulado ? texto(d, "ventas.ticket.anulado") : null,
-      importe: formatearImporte(c.importe),
-    })),
+    cargos: cuenta.cargos.map((c) => {
+      const concepto = c.esConsumo
+        ? c.ticket === null
+          ? texto(d, "ventas.anulaciones.ticket")
+          : rotuloDelTicket(c.ticket)
+        : (c.concepto ?? "");
+      return {
+        id: c.id,
+        fecha: fecha(c.fecha),
+        importe: formatearImporte(c.importe),
+        descripcion: c.anulado ? `${concepto} · ${texto(d, "ventas.ticket.anulado")}` : concepto,
+        desde: null,
+      };
+    }),
     sinCargos: texto(d, "reservas.cuenta.sin_cargos"),
     noches: {
       titulo: texto(d, "reservas.cuenta.noches_sin_pasar"),
-      filas: cuenta.noches.map((n) => ({
-        id: n.renglonId,
-        titulo: `${fecha(n.noche)} · ${n.concepto}`,
-        detalle:
-          n.desde === null || !cuenta.entro
-            ? null
-            : texto(d, "reservas.cuenta.se_puede_desde", { fecha: fecha(n.desde) }),
-        importe: formatearImporte(n.importe),
-      })),
+      ahora: cuenta.noches.filter(sePasaAhora).map((n) => noche(n, null)),
+      despues: cuenta.noches
+        .filter((n) => !sePasaAhora(n))
+        .map((n) =>
+          noche(
+            n,
+            n.desde === null || !cuenta.entro
+              ? null
+              : texto(d, "reservas.cuenta.se_puede_desde", { fecha: fecha(n.desde) }),
+          ),
+        ),
     },
     pasar: texto(d, "reservas.cuenta.pasar"),
     bloqueo,
