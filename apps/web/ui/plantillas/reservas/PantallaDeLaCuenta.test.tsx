@@ -16,6 +16,7 @@ const CUENTA: CuentaLeida = {
   parteId: "c-1",
   delCliente: null,
   abierta: true,
+  nochesSinPrecio: [],
   entro: true,
   saldo: "1100.00",
   cargos: [
@@ -143,6 +144,20 @@ describe("PantallaDeLaCuenta", () => {
     await expect.element(page.getByText("Todavía no hay cargos en esta cuenta.")).toBeVisible();
     await expect.element(page.getByText("Noches sin pasar a la cuenta")).not.toBeInTheDocument();
     await expect.element(boton()).not.toBeInTheDocument();
+  });
+
+  it("el aviso de noches sin precio está apagado hasta tener texto aprobado; con texto, va sobre el saldo y no traba", async () => {
+    const armada = armarLaCuenta({ ...CUENTA, nochesSinPrecio: ["2026-12-27"] }, "res");
+    expect(armada.sinPrecio).toBeNull();
+    const accion = vi.fn<AccionDeFormulario>(() => new Promise(() => undefined));
+    await render(
+      <PantallaDeLaCuenta
+        cuenta={{ ...armada, sinPrecio: { texto: "Texto de prueba", acceso: null } }}
+        pasar={{ accion, motivo: null }}
+      />,
+    );
+    await expect.element(page.getByText("Texto de prueba")).toBeVisible();
+    await expect.element(boton()).toBeEnabled();
   });
 
   it("el botón va pegado a las noches que pasa: antes de las que todavía no se pueden", async () => {

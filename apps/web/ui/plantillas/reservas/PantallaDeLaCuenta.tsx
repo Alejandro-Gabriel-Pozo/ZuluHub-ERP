@@ -88,6 +88,16 @@ export function PantallaDeLaCuenta({
           </>
         )}
       </section>
+      {cuenta.sinPrecio === null ? null : (
+        <div className={estilos["seccion"]}>
+          <p className={estilos["suave"]}>{cuenta.sinPrecio.texto}</p>
+          {cuenta.sinPrecio.acceso === null ? null : (
+            <EnlaceDeAccion variante="secundaria" href={cuenta.sinPrecio.acceso.href}>
+              {cuenta.sinPrecio.acceso.texto}
+            </EnlaceDeAccion>
+          )}
+        </div>
+      )}
       <p className={estilos["saldo"]}>
         <strong>{cuenta.saldo.rotulo}</strong>
         <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>

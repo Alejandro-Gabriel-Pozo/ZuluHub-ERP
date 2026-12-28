@@ -135,3 +135,6 @@ export function elRenglonSePuedePasar(
 
 /** El saldo lo calcula el dominio; las consultas lo toman de acá (no importan el dominio). */
 export { saldoDeLaEstadia } from "../dominio/precio-pactado";
+
+/** Las noches de la estadía sin precio cargado (no están en el saldo); también del dominio. */
+export { nochesSinPrecio } from "../dominio/precio-pactado";

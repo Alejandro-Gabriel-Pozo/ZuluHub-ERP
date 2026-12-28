@@ -18,6 +18,7 @@ export type CuentaLeida = Readonly<{
   parteId: string | null;
   delCliente: "SIN_CLIENTE" | "SIN_DOCUMENTO" | null;
   abierta: boolean;
+  nochesSinPrecio: readonly string[];
   /** `false` mientras no se registró la entrada. */
   entro: boolean;
   saldo: string;
@@ -64,6 +65,11 @@ export type CuentaArmada = Readonly<{
     ahora: readonly RenglonArmado[];
     despues: readonly RenglonArmado[];
   }>;
+  /** El aviso de las noches sin precio (DEC pendiente): sin texto aprobado queda APAGADO (`null`). */
+  sinPrecio: Readonly<{
+    texto: string;
+    acceso: Readonly<{ texto: string; href: string }> | null;
+  }> | null;
   pasar: string;
   /** Por qué ninguna noche se puede pasar todavía (falta el cliente o la entrada) y adónde se resuelve; `null` si nada lo impide. */
   bloqueo: Readonly<{
@@ -143,6 +149,8 @@ export function armarLaCuenta(
           ),
         ),
     },
+    // Apagado hasta que el dueño apruebe el texto (pidió el aviso el 28/12): no se improvisa uno.
+    sinPrecio: null,
     pasar: texto(d, "reservas.cuenta.pasar"),
     bloqueo,
     volver,

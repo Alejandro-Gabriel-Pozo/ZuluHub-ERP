@@ -708,6 +708,26 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       expect(despues.saldo).toBe("400.00");
     });
 
+    it("NOCHE SIN PRECIO: la lectura las nombra y no las suma al saldo; con precio no hay ninguna", async () => {
+      const sinPrecio = valor(
+        await casos.crearEstadia(m.ctx(), {
+          id: id(),
+          habitacionId: await habitacion(),
+          entrada: dia(0),
+          salida: dia(2),
+          titular: "Sin Precio",
+          adultos: 2,
+          menores: 0,
+        }),
+      ).estadia;
+      expect(await cuentaDe(sinPrecio.id)).toMatchObject({
+        nochesSinPrecio: [dia(0), dia(1)],
+        saldo: "0.00",
+      });
+      const conPrecio = await enCasa();
+      expect((await cuentaDe(conPrecio.id)).nochesSinPrecio).toEqual([]);
+    });
+
     it("otra empresa no ve ni carga la cuenta ajena", async () => {
       const e = await enCasa();
       expect(error(await consultas.cuentaDeLaEstadia(otra.ctx(), { estadiaId: e.id }))).toBe(

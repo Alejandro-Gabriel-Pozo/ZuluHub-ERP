@@ -37,6 +37,8 @@ export type CuentaDeEstadiaParaLaPantalla = Readonly<{
   delCliente: "SIN_CLIENTE" | "SIN_DOCUMENTO" | null;
   /** `false` mientras no se registró la entrada: ninguna noche se puede pasar. */
   entro: boolean;
+  /** Las noches sin precio cargado: no están en el saldo. */
+  nochesSinPrecio: readonly string[];
   /** `false` si todavía no se abrió. */
   abierta: boolean;
   saldo: string;
@@ -98,6 +100,7 @@ export async function verLaCuentaDeLaEstadia(
         parteId: c.estadia.parteId,
         delCliente: c.delCliente,
         entro: c.estadia.estado === "EN_CASA" || c.estadia.estado === "FINALIZADA",
+        nochesSinPrecio: c.nochesSinPrecio,
         abierta: c.cuenta !== null,
         saldo: c.saldo,
         cargos: c.cargos

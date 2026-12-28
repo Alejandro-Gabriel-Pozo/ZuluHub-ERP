@@ -4,14 +4,22 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { comprobarQueOpera } from "../../../contexto/estados";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../../primitivas/tiempo/fecha-civil";
+import {
+  fechaCivilDesdeTexto,
+  sumarDiasCiviles,
+  type FechaCivil,
+} from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { Cargo, Cuenta } from "../persistencia/repositorio-de-cuenta";
-import { elRenglonSePuedePasar, saldoDeLaEstadia } from "../casos-de-uso/cuenta-en-tx";
+import {
+  elRenglonSePuedePasar,
+  nochesSinPrecio,
+  saldoDeLaEstadia,
+} from "../casos-de-uso/cuenta-en-tx";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 import { nombresDeLoCobrado } from "./precio";
@@ -27,6 +35,8 @@ export type CuentaDeLaEstadia = Readonly<{
   cuenta: Cuenta | null;
   cargos: readonly Cargo[];
   /** La suma de los cargos (texto decimal): «saldo hoy». */
+  /** Las noches sin precio cargado: no están en `sinPasar` ni en `saldo`. Vacía en una cancelada o que no se presentó. */
+  nochesSinPrecio: readonly string[];
   /** Solo lo que ya está en la cuenta (la suma de sus cargos). No se muestra como «saldo». */
   enLaCuenta: string;
   /** Todo lo que la estadía debe: la cuenta más las noches sin pasar (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
@@ -122,6 +132,14 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
           return ok({
             cuenta,
             cargos,
+            nochesSinPrecio:
+              estadia.estado === "CANCELADA" || estadia.estado === "NO_SHOW"
+                ? []
+                : nochesSinPrecio(
+                    estadia.entrada as FechaCivil,
+                    estadia.salida as FechaCivil,
+                    renglones.map((r) => r.noche),
+                  ),
             enLaCuenta,
             saldo: saldoDeLaEstadia(enLaCuenta, sinPasar),
             sinPasar,
