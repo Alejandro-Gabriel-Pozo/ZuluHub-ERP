@@ -210,7 +210,7 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
             sinNota,
           });
           if (!contraElTope.ok) return contraElTope;
-          const sinNotaUsada = contraElTope.valor.usaLaExcepcion;
+          const { excepcion } = contraElTope.valor;
 
           const escrita = await escribirDevolucionEnTx(tx, contexto, previo.valor.persona, {
             cajaId: entrada.cajaId,
@@ -225,7 +225,8 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
           });
           if (!escrita.ok) return escrita;
           const { actos } = escrita.valor;
-          if (sinNotaUsada && tx.devolucionesSinNota !== undefined) {
+          // La constancia va por el total del pedido (la base exige la suma de sus líneas, 0197); cuánto fue con nota y cuánto sin nota queda en su auditoría.
+          if (excepcion !== null && tx.devolucionesSinNota !== undefined) {
             await tx.devolucionesSinNota.insertar({
               empresa: empresaId,
               devolucionId,
@@ -243,6 +244,8 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
                 devolucionId,
                 cobranzaId: entrada.cobranzaId,
                 importeTotal: importeATexto(decidida.total),
+                importeConNota: importeATexto(excepcion.conNota),
+                importeSinNota: importeATexto(excepcion.sinNota),
                 motivo: motivo.valor,
               },
             });

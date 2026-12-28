@@ -12,7 +12,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
  * misma transacción (nunca un número guardado):
  * - `tope = cobrado − ya devuelto − ya puesto a favor del cliente`, también para quien tiene el permiso de devolver sin nota.
  * - `pendiente por nota = notas autorizadas − ya devuelto − ya puesto a favor`, entre cero y el tope. Lo que entra ahí usa la nota y no se marca «sin nota».
- * Con una nota pendiente, lo que la supera se RECHAZA cerrado (también con el permiso) hasta que el dueño decida cómo se registra esa parte. Sin nota pendiente, un ticket facturado solo devuelve con el permiso.
+ * Con una nota pendiente, lo que la supera exige el permiso de devolver sin nota (dueño, 28/12/2026: «Sí, que se pueda devolver con la nota y el permiso»): la parte cubierta usa la nota y el resto es la excepción. Sin nota pendiente, un ticket facturado solo devuelve con el permiso.
  * Chequeo: `tope-de-devolucion.test.ts`.
  */
 export type DatosDelTope = Readonly<{
@@ -42,9 +42,12 @@ const menor = (a: Importe, b: Importe): Importe => (restar(a, b).unidades < 0n ?
 // Stryker disable next-line EqualityOperator: con los dos valores iguales (o en cero) da lo mismo cuál se elige (valen igual).
 const sinNegativo = (a: Importe): Importe => (a.unidades < 0n ? importeCero(a.moneda) : a);
 
+/** Cómo se reparte una devolución que usa el permiso: lo cubierto por la nota pendiente y lo que va sin nota. `null`: no usa la excepción. */
+export type ExcepcionSinNota = Readonly<{ conNota: Importe; sinNota: Importe }> | null;
+
 export function decidirContraElTope(
   d: DatosDelTope,
-): Resultado<Readonly<{ usaLaExcepcion: boolean }>, ErrorDelTope> {
+): Resultado<Readonly<{ excepcion: ExcepcionSinNota }>, ErrorDelTope> {
   const yaVolvio = sumar(d.devuelto, d.puestoAFavor);
   const tope = sinNegativo(restar(d.cobrado, yaVolvio));
   const pendiente = d.facturado
@@ -62,8 +65,14 @@ export function decidirContraElTope(
       },
     });
 
-  if (supera(tope)) return rechazo(pendiente.unidades > 0n ? pendiente : tope);
-  if (!d.facturado || !supera(pendiente)) return ok({ usaLaExcepcion: false });
-  if (pendiente.unidades > 0n) return rechazo(pendiente);
-  return d.sinNota ? ok({ usaLaExcepcion: true }) : err("DEVOLUCION_REQUIERE_NOTA_DE_CREDITO");
+  // Sin el permiso, con una nota pendiente lo que se puede devolver es la nota; con el permiso, el tope.
+  const alcanzable = !d.sinNota && pendiente.unidades > 0n ? pendiente : tope;
+  if (supera(tope)) return rechazo(alcanzable);
+  if (!d.facturado || !supera(pendiente)) return ok({ excepcion: null });
+  if (d.sinNota) {
+    return ok({
+      excepcion: { conNota: pendiente, sinNota: restar(d.estaDevolucion, pendiente) },
+    });
+  }
+  return pendiente.unidades > 0n ? rechazo(pendiente) : err("DEVOLUCION_REQUIERE_NOTA_DE_CREDITO");
 }

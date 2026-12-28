@@ -239,15 +239,40 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
     expect(await aFavor(t.ticketId)).toBe("0.00");
   });
 
-  it("lo que supera la nota pendiente se rechaza cerrado, también con el permiso", async () => {
+  /** La auditoría de la excepción: el reparto de cada pedido hecho con el permiso. */
+  const repartos = async (cobranzaId: string) =>
+    (
+      await m.filas<{ despues: Record<string, unknown> }>(
+        "select despues from auditoria_empresa where accion = 'DEVOLUCION_SIN_NOTA_DE_CREDITO' and despues->>'cobranzaId' = $1",
+        [cobranzaId],
+      )
+    ).map((f) => [f.despues.importeTotal, f.despues.importeConNota, f.despues.importeSinNota]);
+
+  it("lo que supera la nota pendiente exige el permiso: la nota cubre su parte y queda anotado cuánto fue sin nota", async () => {
     const t = await ticket();
-    await t.nota("500.00");
-    for (const sinNota of [false, true]) {
-      expect(await t.devolver("700.00", sinNota)).toEqual(
-        superaElTope("500.00", "1000.00", "0.00", "0.00"),
-      );
-    }
+    const nota = await t.nota("500.00");
+    expect(await t.devolver("700.00")).toEqual(superaElTope("500.00", "1000.00", "0.00", "0.00"));
     expect(await devuelto(t.cobranzaId)).toBe("0.00");
+    const clave = claveNueva();
+    valorDe(await t.devolver("700.00", true, clave));
+    expect(valorDe(await t.devolver("700.00", true, clave)).yaExistia).toBe(true);
+    expect(await constancias(t.cobranzaId)).toBe(1);
+    expect(await repartos(t.cobranzaId)).toEqual([["700.00", "500.00", "200.00"]]);
+    await aplicar(nota);
+    expect(await aFavor(t.ticketId)).toBe("0.00");
+    expect(await t.devolver("300.01", true)).toEqual(
+      superaElTope("300.00", "1000.00", "700.00", "0.00"),
+    );
+  });
+
+  it("en el otro orden (la nota ya puso $500 a favor) no hay pendiente: lo que se devuelve va entero sin nota y con el tope", async () => {
+    const t = await ticket();
+    await aplicar(await t.nota("500.00"));
+    expect(await t.devolver("700.00", true)).toEqual(
+      superaElTope("500.00", "1000.00", "0.00", "500.00"),
+    );
+    valorDe(await t.devolver("500.00", true));
+    expect(await repartos(t.cobranzaId)).toEqual([["500.00", "0.00", "500.00"]]);
   });
 
   it("IDEMPOTENCIA: el mismo pedido dos veces (doble clic) devuelve una sola vez", async () => {

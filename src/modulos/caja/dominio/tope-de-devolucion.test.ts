@@ -20,8 +20,11 @@ const decidir = (c: Caso) =>
     sinNota: c.sinNota ?? false,
   } satisfies DatosDelTope);
 
-const comun = { ok: true, valor: { usaLaExcepcion: false } };
-const excepcion = { ok: true, valor: { usaLaExcepcion: true } };
+const comun = { ok: true, valor: { excepcion: null } };
+const excepcion = (conNota: string, sinNota: string) => ({
+  ok: true,
+  valor: { excepcion: { conNota: ars(conNota), sinNota: ars(sinNota) } },
+});
 const requiere = { ok: false, error: "DEVOLUCION_REQUIERE_NOTA_DE_CREDITO" };
 const supera = (importe: string, devuelto = "0.00", afavor = "0.00") => ({
   ok: false,
@@ -41,15 +44,24 @@ describe("el tope de lo que se devuelve de un ticket", () => {
       comun,
     ],
     ["facturado sin nota y sin permiso", {}, requiere],
-    ["facturado sin nota y con permiso", { sinNota: true, esta: "1000.00" }, excepcion],
+    [
+      "facturado sin nota y con permiso",
+      { sinNota: true, esta: "1000.00" },
+      excepcion("0.00", "1000.00"),
+    ],
     ["el permiso no deja pasar el tope", { sinNota: true, esta: "1000.01" }, supera("1000.00")],
     ["justo la nota pendiente", { notas: "500.00", esta: "500.00" }, comun],
     ["dentro de la nota, con permiso, no se marca", { notas: "500.00", sinNota: true }, comun],
     ["más que la nota pendiente", { notas: "500.00", esta: "500.01" }, supera("500.00")],
     [
-      "más que la nota pendiente, con permiso: cerrado",
+      "más que la nota pendiente, con permiso: la nota cubre su parte y el resto va sin nota",
       { notas: "500.00", esta: "700.00", sinNota: true },
-      supera("500.00"),
+      excepcion("500.00", "200.00"),
+    ],
+    [
+      "más que el tope con permiso y nota pendiente: dice el tope",
+      { notas: "500.00", esta: "1200.00", sinNota: true },
+      supera("1000.00"),
     ],
     [
       "más que el tope con nota pendiente: dice la pendiente",
