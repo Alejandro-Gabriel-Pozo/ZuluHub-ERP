@@ -1398,3 +1398,35 @@ Si
   - Para la salida anticipada rige DEC-RES-060: las noches no dormidas se cobran por defecto y se corrigen con ajuste de precio o cortesía, con permiso, motivo y registro; el saldo no se edita. No se asienta una decisión nueva.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-86. Pagos: aviso de otro pago registrado mientras se miraba la pantalla (pregunta 2c)
+
+- Fecha: 26/12/2026 y 28/12/2026
+- Texto del aviso (dueño, 26/12 noche, como lo transmitió el orquestador):
+
+```text
+Se registró otro pago de esta factura mientras mirabas la pantalla: {importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.
+```
+
+- Aclaración del mismo día:
+
+```text
+El mismo pago enviado dos veces por doble clic o corte de red se registra una sola vez y no muestra este aviso.
+```
+
+- Última oración de la respuesta del 26/12, después reemplazada:
+
+```text
+Si supera la deuda, sigue pidiendo confirmar y un motivo, como ya definí
+```
+
+- Respuesta del dueño del 28/12, que la reemplaza:
+
+```text
+La 1, dejarlo como está
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - «La 1, dejarlo como está» significa que el excedente queda a favor del proveedor sin pedir confirmación ni motivo (D1 sin cambios).
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
