@@ -94,6 +94,8 @@ describe("PanelDeCuenta · Pagar a cuenta", () => {
     await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "400");
     tocar(guardar(dialogo));
     await expect.element(dialogo.getByText(/mirabas la pantalla: \$\s1\.200,00\./)).toBeVisible();
+    // Con el aviso puesto no se muestra cuánto «se cancela de la deuda»: puede que ya no se deba nada.
+    expect(dialogo.getByText(/Se cancela de la deuda/).elements()).toHaveLength(0);
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
     await expect.element(guardar(dialogo)).toBeEnabled();
     tocar(guardar(dialogo));
