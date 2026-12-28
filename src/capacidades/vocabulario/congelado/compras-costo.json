@@ -956,7 +956,7 @@
     }
   },
   "compras.pagos.otro_pago_mientras_mirabas": {
-    "porDefecto": "Se registró otro pago de esta factura mientras mirabas la pantalla: $ {importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.",
+    "porDefecto": "Se registró otro pago de esta factura mientras mirabas la pantalla: $ {importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.",
     "marcadores": ["importe"],
     "largoMaximo": 200,
     "usos": [

@@ -69,7 +69,7 @@ export type EntradaWebDePagoACuenta = Readonly<{
   vistas?:
     | readonly Readonly<{ comprobanteId: string; pendiente: string; pagos: readonly string[] }>[]
     | undefined;
-  registrarIgual?: true | undefined;
+  avisado?: string | undefined;
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
 }>;
 
@@ -91,7 +91,7 @@ const FORMA_DE_PAGAR = z.strictObject({
     )
     .max(1000)
     .optional(),
-  registrarIgual: z.literal(true).optional(),
+  avisado: texto.optional(),
   delPedido: z
     .array(z.strictObject({ pedidoId: identificador, esElPago: z.boolean() }))
     .max(100)

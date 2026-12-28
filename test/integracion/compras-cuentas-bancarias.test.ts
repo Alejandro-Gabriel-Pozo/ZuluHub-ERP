@@ -585,7 +585,14 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     expect(await pagar()).toMatchObject({
       error: { error: "OTRO_PAGO_REGISTRADO", importe: "12100.00" },
     });
-    expect(codigoDe(await pagar({ registrarIgual: true }))).toBe("ok");
+    expect(codigoDe(await pagar({ avisado: "12100.00" }))).toBe("ok");
+    // Con «Elegir facturas» también avisa (no el genérico) y, aceptado, queda a favor.
+    const elegida = {
+      loMasAntiguo: undefined,
+      imputaciones: [{ comprobanteId: factura, importe: "1000.00" }],
+    };
+    expect(await pagar(elegida)).toMatchObject({ error: { error: "OTRO_PAGO_REGISTRADO" } });
+    expect(valorDe(await pagar({ ...elegida, avisado: "12100.00" })).excedente).toBe("1000.00");
   });
 
   it("al pagar una factura pedida hay que contestar si es el del pedido: si no, sale el aviso; si cambió el pedido, se dice; repetir no duplica", async () => {
@@ -822,7 +829,11 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
       error: { error: "OTRO_PAGO_REGISTRADO" },
     });
     expect(await contar(m, "pago_a_proveedor")).toBe(1);
-    expect(codigoDe(await pagar(nuevoId(), { registrarIgual: true }))).toBe("ok");
+    // Aceptado el aviso, si entra otro pago más antes del segundo «Guardar», se avisa de nuevo con el importe al día.
+    expect(codigoDe(await pagar(nuevoId(), { avisado: "1000.00" }))).toBe("ok");
+    expect(await pagar(nuevoId(), { avisado: "1000.00" })).toMatchObject({
+      error: { error: "OTRO_PAGO_REGISTRADO", importe: "2000.00" },
+    });
     expect(await contar(m, "pago_a_proveedor")).toBe(2);
     expect(
       codigoDe(

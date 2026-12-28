@@ -93,7 +93,7 @@ describe("PanelDeCuenta · Pagar a cuenta", () => {
     await userEvent.selectOptions(dialogo.getByLabelText("Medio 1"), "TRANSFERENCIA");
     await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "400");
     tocar(guardar(dialogo));
-    await expect.element(dialogo.getByText(/mirabas la pantalla: \$ 1\.200,00\./)).toBeVisible();
+    await expect.element(dialogo.getByText(/mirabas la pantalla: \$\s1\.200,00\./)).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
     await expect.element(guardar(dialogo)).toBeEnabled();
     tocar(guardar(dialogo));
@@ -102,8 +102,8 @@ describe("PanelDeCuenta · Pagar a cuenta", () => {
     const visto = `visto:${FACTURAS[0]?.comprobanteId ?? ""}`;
     expect(primero?.get(visto)).toBe("500.00|");
     expect(segundo?.get(visto)).toBe("500.00|");
-    expect(primero?.get("registrarIgual")).toBeNull();
-    expect(segundo?.get("registrarIgual")).toBe("SI");
+    expect(primero?.get("avisado")).toBeNull();
+    expect(segundo?.get("avisado")).toBe("1200.00");
     expect(refrescar).not.toHaveBeenCalled();
   });
 

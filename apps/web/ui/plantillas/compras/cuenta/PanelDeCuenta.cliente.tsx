@@ -12,7 +12,6 @@ import { CampoNumero } from "../../../componentes/CampoNumero";
 import { OpcionesExcluyentes } from "../../../componentes/OpcionesExcluyentes";
 import { Selector } from "../../../componentes/Selector";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
-import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
 import { useFormularioConReintento } from "../../../patrones/useFormularioConReintento";
@@ -45,7 +44,8 @@ import {
   PreguntasDelPedido,
   type PedidoDeLasFacturas,
 } from "./PreguntasDelPedido.cliente";
-import { conImporteLegible, conLoQueSeVio, esElAvisoDeOtroPago } from "./lo-que-se-vio";
+import { ErrorDelPago } from "./ErrorDelPago";
+import { conLoQueSeVio, esElAvisoDeOtroPago } from "./lo-que-se-vio";
 import { FacturasAElegir } from "./FacturasAElegir.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
@@ -357,7 +357,7 @@ export function PanelDeCuenta({
                     <Aviso tono="aviso">{textos.sumaDePorcentajes}</Aviso>
                   ) : null}
                 </Pila>
-              ) : (
+              ) : esElAvisoDeOtroPago(resultado) ? null : (
                 <Pila separacion={1}>
                   <Texto>
                     {textos.seCancelaDeLaDeuda}: {formatearImporte(resumen.seCancela)}
@@ -377,9 +377,7 @@ export function PanelDeCuenta({
                 }}
                 textos={textos}
               />
-              {resultado.estado === "ERROR" ? (
-                <ErrorDeRespuesta error={conImporteLegible(resultado.error)} />
-              ) : null}
+              <ErrorDelPago resultado={resultado} />
               <BotonesDeGuardarConReintento
                 listo={listo}
                 envio={envio}

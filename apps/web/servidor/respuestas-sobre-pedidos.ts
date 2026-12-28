@@ -12,10 +12,10 @@ export function respuestasSobrePedidosDe(datos: FormData): Readonly<{
   return delPedido.length === 0 ? {} : { delPedido };
 }
 
-/** Por cada factura que la pantalla mostraba, `visto:<id>` = «lo que debía|pagos ya imputados»; y si ya se vio el aviso de otro pago, `registrarIgual`. */
+/** Por cada factura que la pantalla mostraba, `visto:<id>` = «lo que debía|pagos ya imputados»; y si ya se vio el aviso de otro pago, `avisado` con su importe. */
 export function loQueSeVioDe(datos: FormData): Readonly<{
   vistas?: { comprobanteId: string; pendiente: string; pagos: string[] }[];
-  registrarIgual?: true;
+  avisado?: string;
 }> {
   const vistas: { comprobanteId: string; pendiente: string; pagos: string[] }[] = [];
   for (const [clave, valor] of datos.entries()) {
@@ -27,8 +27,9 @@ export function loQueSeVioDe(datos: FormData): Readonly<{
       pagos: pagos === "" ? [] : pagos.split(","),
     });
   }
+  const avisado = datos.get("avisado");
   return {
     ...(vistas.length === 0 ? {} : { vistas }),
-    ...(datos.get("registrarIgual") === "SI" ? { registrarIgual: true as const } : {}),
+    ...(typeof avisado === "string" ? { avisado } : {}),
   };
 }

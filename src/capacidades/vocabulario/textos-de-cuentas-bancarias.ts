@@ -343,7 +343,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   },
   "compras.pagos.otro_pago_mientras_mirabas": {
     porDefecto:
-      "Se registró otro pago de esta factura mientras mirabas la pantalla: $ {importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.",
+      "Se registró otro pago de esta factura mientras mirabas la pantalla: $\u00a0{importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.",
     marcadores: ["importe"],
     largoMaximo: 200,
     usos: USO_AL_PAGAR_A_CUENTA,

@@ -46,8 +46,8 @@ export type EntradaDeDeclararPagoACuenta = Comun &
     delPedido?: readonly RespuestaSobreUnPedido[] | undefined;
     /** Lo que la pantalla mostraba de cada factura, para avisar si otro la pagó mientras tanto. */
     vistas?: readonly FacturaVista[] | undefined;
-    /** La persona ya vio el aviso de otro pago y registra igual: lo que supere la deuda queda a favor. */
-    registrarIgual?: boolean | undefined;
+    /** El importe del aviso de otro pago que la persona ya vio: registra igual solo si no entró nada más desde entonces. */
+    avisado?: string | undefined;
   }>;
 
 /**
@@ -137,25 +137,17 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
           const ids = [...new Set(candidatos)].sort();
           // Lo que la pantalla mostraba y este pago toca: con «la más antigua primero», todo lo que se veía.
           const aRevisar =
-            entrada.registrarIgual === true
-              ? []
-              : imputaciones === null
-                ? vistas
-                : vistas.filter((v) => ids.includes(v.comprobanteId));
-          // Todos los bloqueos en el mismo orden (por id), también los de las facturas que solo se revisan.
+            imputaciones === null ? vistas : vistas.filter((v) => ids.includes(v.comprobanteId));
+          // Todos los bloqueos en el mismo orden (por id), también los de las facturas que solo se revisan; de todas se exige alcance antes de decir nada de ellas.
+          const bloqueados = [];
           for (const id of [...new Set([...ids, ...aRevisar.map((v) => v.comprobanteId)])].sort()) {
             const comprobante = await tx.comprobantesDeProveedor.bloquear(empresaId, id);
             if (comprobante === null || comprobante.proveedorId !== proveedor.valor.id) {
               return err("COMPROBANTE_NO_ENCONTRADO");
             }
-            if (!ids.includes(id)) continue;
             const alcance = await exigirAlcanceDelComprobante(tx, contexto, comprobante.id);
             if (!alcance.ok) return alcance;
-            if (comprobante.estado === "ANULADO") return err("COMPROBANTE_ANULADO");
-            if (!esClasePagable(comprobante.clase)) return err("COMPROBANTE_NO_PAGABLE");
-            const vigente = await tx.pagosDeProveedor.vigenteDe(empresaId, comprobante.id);
-            if (vigente !== null)
-              return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: vigente.id });
+            if (ids.includes(id)) bloqueados.push(comprobante);
           }
           const otros = await importeDeOtrosPagos(
             tx,
@@ -165,11 +157,23 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
             aRevisar,
           );
           if (!otros.ok) return err(otros.error);
-          if (otros.valor !== null) {
+          if (otros.valor !== null && otros.valor !== entrada.avisado) {
             // El mismo envío dos veces a la vez: el que ganó ya es visible bajo el bloqueo y se devuelve, sin aviso.
             const gemelo = await repeticion(tx, contexto, dependencias, entrada.clave, huella);
             if (gemelo !== null) return gemelo;
             return err({ error: "OTRO_PAGO_REGISTRADO", importe: otros.valor });
+          }
+          // Aceptado el aviso, una factura que la pantalla mostraba con deuda y se pagó con «Declarar pago» no frena: no le queda nada para imputar y el importe va a favor.
+          const aceptadas = new Set(
+            otros.valor === null ? [] : aRevisar.map((v) => v.comprobanteId),
+          );
+          for (const comprobante of bloqueados) {
+            if (comprobante.estado === "ANULADO") return err("COMPROBANTE_ANULADO");
+            if (!esClasePagable(comprobante.clase)) return err("COMPROBANTE_NO_PAGABLE");
+            if (aceptadas.has(comprobante.id)) continue;
+            const vigente = await tx.pagosDeProveedor.vigenteDe(empresaId, comprobante.id);
+            if (vigente !== null)
+              return err({ error: "COMPROBANTE_YA_PAGADO", pagoId: vigente.id });
           }
           const pedidos = await pedidosActivosBloqueados(tx, empresaId, ids, respuestas.valor);
           if (!pedidos.ok) return pedidos;
