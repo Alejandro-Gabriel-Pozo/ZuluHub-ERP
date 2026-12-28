@@ -186,7 +186,7 @@ function problemasDe(texto: string): string[] {
   const delEnsayo = limpio.split(/\n(?= {6}- )/).filter((p) => /name: "Ensayo:/.test(p));
   exigir(
     "ensayo-solo-si-se-pide",
-    delEnsayo.length === 4 &&
+    delEnsayo.length === 5 &&
       delEnsayo.every((p) =>
         /if: (?:always\(\) && )?(?:needs\.validar\.outputs\.ensayar == 'true'|steps\.cifrar\.outputs\.hay == 'true')/.test(
           p,
@@ -201,6 +201,14 @@ function problemasDe(texto: string): string[] {
     ) &&
       limpio.split("lista-del-ensayo.txt").length === 4 &&
       limpio.includes('--use-list=/respaldo/lista-del-ensayo.txt --no-owner --role="$dueno"'),
+  );
+  // El conteo es lo único que muestra cantidades en el registro público (DEC-CI-016): corre SOLO el script (que impone la forma), sin frase ni claves, contra el descartable.
+  const conteo = delEnsayo.find((p) => /name: "Ensayo: contar/.test(p)) ?? "";
+  exigir(
+    "conteo-solo-por-el-script-contra-el-descartable",
+    /run: \|\n {10}set -eu\n {10}\. "\$RUNNER_TEMP\/sin-datos\.sh"; callar_errores "ensayo conteo"\n {10}npm run --silent contar-en-copia\n {8}env:\n {10}PEDERNAL_ENSAYO_SUPERUSUARIO: "postgresql:\/\/postgres:pedernal_descartable@127\.0\.0\.1:5543\/hdn_ensayo"\n*$/.test(
+      conteo,
+    ),
   );
   exigir(
     "ensayo-como-dueno-sin-superusuario",
@@ -344,6 +352,14 @@ const VIOLACIONES: Array<[string, (t: string) => string]> = [
   [
     "errores-de-la-base-fuera-del-registro",
     (t) => t.replace('callar_errores "restauracion roles"\n', "true\n"),
+  ],
+  [
+    "conteo-solo-por-el-script-contra-el-descartable",
+    (t) =>
+      t.replace(
+        "          npm run --silent contar-en-copia\n",
+        '          npm run --silent contar-en-copia\n          cat "$RUNNER_TEMP/restauracion/manifiesto.json"\n',
+      ),
   ],
   [
     "ensayo-omite-solo-los-privilegios-por-defecto-de-cloud-admin",

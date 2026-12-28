@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-016",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "«Probar la restauración de un cliente» puede mostrar en su registro público cantidades y totales con su moneda, de consultas de solo lectura sobre la copia restaurada. Nunca valores de fila, ids, nombres ni textos de la base.",
+  "que_cambia": "Antes ninguna cantidad del cliente salía al registro (iba en el informe cifrado). Al revertirlo se saca el paso de conteo y sus consultas.",
+  "donde": "Dueño 28/12/2026 (vía Padre): opción A, «que el conteo sea un paso del ensayo», con registro público de solo números."
+}

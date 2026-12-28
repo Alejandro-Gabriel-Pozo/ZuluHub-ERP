@@ -18,6 +18,7 @@ name: Probar la restauración de un cliente
 #  - ENSAYO DE MIGRACIONES (entrada `ensayar_migraciones`, apagada de fábrica): DESPUÉS de comparar, restaura la copia en OTRA base descartable con los objetos a nombre del rol dueño real (sin
 #    superusuario), aplica TODAS las migraciones pendientes de una vez y compara el antes y el después (`scripts/ensayo-de-migraciones.ts`). El repositorio es público: en el registro solo sale qué
 #    cambió y cuánto tardó; las cantidades y el texto completo de un error van en un archivo cifrado con la frase, como artefacto de la corrida. No autoriza migrar: eso sigue siendo `migrar.yml`.
+#    ÚNICA excepción a «sin cantidades» (dueño, DEC-CI-016): el paso «Ensayo: contar» muestra la cantidad, el total y la moneda de las consultas de `arquitectura/operaciones/conteos-de-copia/`.
 #  - Cada ambiente solo prueba copias de SU prefijo en R2 (`respaldos/hdn/`, `respaldos/produccion/`): una copia de otro ambiente, o un
 #    prefijo con otra forma, corta la corrida antes de bajar nada (comparten bucket sin mezclarse).
 #  - Secretos del Environment del cliente (nunca en el repositorio): PEDERNAL_RESPALDO_FRASE, PEDERNAL_R2_ACCESS_KEY_ID,
@@ -399,6 +400,17 @@ jobs:
           PEDERNAL_ENSAYO_SUPERUSUARIO: "postgresql://postgres:pedernal_descartable@127.0.0.1:5543/hdn_ensayo"
           PEDERNAL_DB_MIGRACIONES: ${{ env.ENSAYO_URL_DEL_DUENO }}
           PEDERNAL_ENSAYO_INFORME: ${{ runner.temp }}/restauracion/informe-del-ensayo.json
+
+      - name: "Ensayo: contar sobre la copia ya migrada (solo lectura; al registro salen solo números)"
+        if: needs.validar.outputs.ensayar == 'true'
+        shell: bash
+        run: |
+          set -eu
+          . "$RUNNER_TEMP/sin-datos.sh"; callar_errores "ensayo conteo"
+          npm run --silent contar-en-copia
+        env:
+          # El Postgres DESCARTABLE de este runner, NUNCA Neon. El script crea ahí un rol que solo puede leer.
+          PEDERNAL_ENSAYO_SUPERUSUARIO: "postgresql://postgres:pedernal_descartable@127.0.0.1:5543/hdn_ensayo"
 
       - name: "Ensayo: cifrar el informe con las cantidades"
         id: cifrar

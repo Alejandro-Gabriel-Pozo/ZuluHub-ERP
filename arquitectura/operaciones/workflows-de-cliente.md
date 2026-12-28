@@ -57,5 +57,6 @@ Orden antes de tocar un cliente: respaldo → prueba de restauración → **ensa
 - Qué se ve en el registro (el repositorio es público): cada migración con su duración, qué tablas cambiaron (sin cantidades), restricciones, índices y disparadores sin validar, roles, y si quedó al día. Si falla, cuál y el código.
 - Qué va cifrado con la frase (artefacto `informe-del-ensayo-cifrado`, 3 días): filas antes y después por tabla, permisos por rol, tamaño, resultados de los chequeos y el texto completo de un error. Se abre con `gpg --decrypt`.
 - Chequeos posteriores: `arquitectura/operaciones/chequeos-de-ensayo/`.
+- Conteos que SÍ salen en el registro público (solo cantidad, total y moneda; DEC-CI-016): `arquitectura/operaciones/conteos-de-copia/`.
 - Cada migración es su propia transacción: si falla la N, en el hotel quedarían aplicadas las anteriores, y volver atrás es con el snapshot de Neon que crea `migrar.yml`.
 - Lo que el ensayo NO reproduce: bloqueos con la aplicación prendida, tiempos de Neon, ni los ajustes propios de la base de Neon que no viajan en la copia.
