@@ -368,6 +368,35 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
     expect(await existencia(w)).toBe("8.0000");
   });
 
+  it.each([
+    ["se perdió", "SE_PERDIO", "8.0000"],
+    ["volvió o no se preparó", "VOLVIO_O_NO_SE_PREPARO", "9.0000"],
+  ] as const)(
+    "anulado el ticket que descontó y después la última mitad (%s): el plato sale a lo sumo una vez",
+    async (_, destino, queda) => {
+      const w = await dividida();
+      valorDe(await cobrar(w, w.uno, "150.00"));
+      valorDe((await anularElTicket(w, w.uno)).hecho);
+      expect(await existencia(w)).toBe("10.0000");
+      const avisoId = nuevoId();
+      const pedido = {
+        cuentaId: w.dos,
+        lineaId: w.parteDos,
+        cantidad: "1",
+        motivo: "se arrepintió",
+        destino,
+        avisoId,
+      };
+      valorDe(await m.salon.anularItemEnviado(w.e.gerente, pedido));
+      // Repetir (doble clic o reintento) no descuenta otra vez.
+      valorDe(await m.salon.anularItemEnviado(w.e.gerente, pedido));
+      // Perdido: sale el plato una vez. Si volvió, no sale. Lo que falta de la cuenta 2 (su gaseosa) todavía no se cobró.
+      expect(await existencia(w)).toBe(destino === "SE_PERDIO" ? "9.0000" : "10.0000");
+      valorDe(await cobrar(w, w.dos, "100.00"));
+      expect(await existencia(w)).toBe(queda);
+    },
+  );
+
   it("una mitad cobrada y la otra anulada antes de cobrarse: ni vuelve el plato entero ni se descuenta dos veces", async () => {
     const w = await dividida();
     valorDe(await cobrar(w, w.uno, "150.00"));
