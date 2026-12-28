@@ -1338,3 +1338,34 @@ Acta: los tres aprobados el 26/12 (tanda de las 08:32) son: «Cuenta de la estad
   - El número A-83 queda reservado para los textos de «Verificando», que todavía no se asientan.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-85. Cobro del alojamiento, noche sin precio y salida anticipada
+
+- Fecha: 28/12/2026
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Confirmás como tuyas las tres respuestas del cobro del alojamiento: sí cobrar sin documento, pagar todo al llegar es seña, y devolver con el permiso que ya existe en Caja?»
+- Respuesta del dueño:
+
+```text
+Si
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Querés que la cuenta avise cuando una noche no tiene precio cargado?»
+- Respuesta del dueño:
+
+```text
+Sí, que avise cuando una noche no tiene precio
+```
+
+- Sobre la salida anticipada, el dueño dijo (los puntos suspensivos son de la cita como se transmitió):
+
+```text
+si te vas 1 noche antes te la cobro, si ya te la reservé... Ergo queda a criterio del negocio con esto de que pueda modificar a mano los saldos
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El «Si» confirma las tres respuestas del cobro: DEC-RES-119, DEC-RES-120 y DEC-RES-121 (con motivo y quién).
+  - El texto del aviso de noche sin precio sigue pendiente (DEC-RES-122 asienta solo el comportamiento).
+  - Para la salida anticipada rige DEC-RES-060: las noches no dormidas se cobran por defecto y se corrigen con ajuste de precio o cortesía, con permiso, motivo y registro; el saldo no se edita. No se asienta una decisión nueva.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
