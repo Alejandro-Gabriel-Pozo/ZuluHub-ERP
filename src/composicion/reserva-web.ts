@@ -177,9 +177,21 @@ export async function verLaReserva(
       (deLaSucursal ?? []).map((h) => [h.habitacion.id, h.tipo?.tipoId ?? null]),
     );
     const precios = new Map<string, HabitacionDeLaReserva["precio"]>();
+    const sinDocumentoConPendiente = new Set<string>();
     // De a una: cada lectura abre su transacción.
     for (const e of habitaciones) {
       if (e.estado === "CANCELADA" || e.estado === "NO_SHOW") continue;
+      if (e.estado === "EN_CASA" && e.parteId !== null) {
+        const cuenta = await parte(d, () =>
+          d.consultas().cuentaDeLaEstadia(contexto, { estadiaId: e.id }),
+        );
+        if (
+          cuenta?.delCliente === "SIN_DOCUMENTO" &&
+          (cuenta.saldo !== "0.00" || cuenta.sinPasar.length > 0)
+        ) {
+          sinDocumentoConPendiente.add(e.id);
+        }
+      }
       const precio = await parte(d, () =>
         d.consultas().precioDeLaEstadia(contexto, { estadiaId: e.id }),
       );
@@ -252,6 +264,7 @@ export async function verLaReserva(
             armadoId: e.armadoId,
             camaId: e.camaId,
             parteId: e.parteId,
+            avisarDocumento: sinDocumentoConPendiente.has(e.id),
             precio: precios.get(e.id) ?? null,
           }))
           .sort(porNombre),

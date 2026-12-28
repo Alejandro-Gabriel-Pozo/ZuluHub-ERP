@@ -76,6 +76,7 @@ export type DatosDeLaReserva = Readonly<{
     permiteConsumos?: boolean | undefined;
     /** Por qué hoy no se le puede cargar, con la regla del servidor; ausente o `null`: no se avisa nada. */
     motivoSinConsumos?: string | null | undefined;
+    avisarDocumento?: boolean | undefined;
     version: number;
     habitacionId: string;
     titular: string;

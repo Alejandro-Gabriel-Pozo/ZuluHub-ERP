@@ -218,6 +218,10 @@ export const FICHA_DE_RESERVA = {
       usos: [USO_DEL_MODELO],
       fuente: CONSUMOS,
     },
+    "reservas.cuenta.falta_documento": {
+      usos: ["aviso junto a «Ver cuenta» (enlace-a-la-cuenta.ts)"],
+      fuente: { decision: "DEC-RES-116" },
+    },
     "reservas.reserva.crear_cliente": {
       usos: [USO_DEL_AVISO, "acción del aviso: lleva a Clientes con el formulario precargado"],
       fuente: CREAR_CLIENTE,

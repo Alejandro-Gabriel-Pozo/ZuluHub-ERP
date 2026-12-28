@@ -279,6 +279,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "menores",
       "motivoDeCancelacion",
       "motivoSinConsumos",
+      "avisarDocumento",
       "noches",
       "parteId",
       "permiteConsumos",
@@ -756,6 +757,37 @@ describe.skipIf(base === null)("reserva de la web", () => {
     expect(await estadoDe(uno)).toBe("FINALIZADA");
     expect(await estadoDe(otro)).toBe("CONFIRMADA");
     expect(await constancias(uno)).toBe(3);
+  });
+
+  it("DOCUMENTO FALTANTE: con el huésped en la casa y noches sin pasar, la ficha avisa; no frena la salida (DEC-RES-116)", async () => {
+    const r = await reservar(1);
+    const [estadiaId] = r.estadiaIds as [string];
+    const parteId = randomUUID();
+    await dueno.query(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
+       values ($1, $2, gen_random_uuid(), 'HUMANA', 'Sin documento', true, $3)`,
+      [parteId, a.empresa, a.persona],
+    );
+    await dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+      [a.empresa, parteId],
+    );
+    expect((await casos.vincularEstadiaConCliente(a.ctx(), { estadiaId, parteId })).ok).toBe(true);
+    const producto = await productoDeBase(dueno, a.empresa, { nombre: nombreUnico("Alojamiento") });
+    const pactado = await casos.pactarPrecio(a.ctx(), {
+      id: randomUUID(),
+      estadiaId,
+      productoId: producto,
+      total: "200",
+    });
+    expect(pactado.ok).toBe(true);
+    const aviso = async () => dato(await ver(r.reservaId)).habitaciones[0]?.avisarDocumento;
+    // Antes de la entrada no hay salida de la que avisar.
+    expect(await aviso()).toBe(false);
+    dato(await entrada(estadiaId));
+    expect(await aviso()).toBe(true);
+    dato(await salida(estadiaId));
+    expect(await estadoDe(estadiaId)).toBe("FINALIZADA");
   });
 
   it("CANCELAR: exige el motivo; cancela UNA habitación y libera sus noches; el motivo queda y repetir (aun con otro motivo) no cambia nada", async () => {

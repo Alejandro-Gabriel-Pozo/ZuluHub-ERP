@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
@@ -53,6 +54,20 @@ const valor = <T, E>(r: Resultado<T, E>): T => {
   return r.valor;
 };
 const error = <T, E>(r: Resultado<T, E>): E | null => (r.ok ? null : r.error);
+const MIGRACION_0256 = new URL(
+  "../../migraciones/0256_cuenta_de_estadia_sin_documento.sql",
+  import.meta.url,
+);
+const REVERSION_0256 = new URL(
+  "../../migraciones/reversiones/0256_revertir_cuenta_de_estadia_sin_documento.sql",
+  import.meta.url,
+);
+const reglaPideDocumento = async (cliente: pg.Client): Promise<boolean> =>
+  (
+    await cliente.query<{ pide: boolean }>(
+      "select position('documento_numero' in pg_get_functiondef('public.folio_validar_alta'::regproc)) > 0 as pide",
+    )
+  ).rows[0]?.pide === true;
 /** La 01:30 de Argentina de un día (UTC-3, sin horario de verano). */
 const a0130 = (fecha: string): Date => new Date(`${fecha}T01:30:00-03:00`);
 
@@ -208,6 +223,51 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       ).toBe("CLAVE_REUTILIZADA");
     });
 
+    it("con el documento faltante la cuenta se abre igual; dos aperturas a la vez dejan una sola (DEC-RES-116)", async () => {
+      const sinDocumento = id();
+      await dueno.query(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
+         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Sin documento', true, $3)`,
+        [sinDocumento, m.empresa, m.persona],
+      );
+      const e = await enCasa({ parte: sinDocumento });
+      const abrir = () => casos.abrirCuentaDeLaEstadia(m.ctx(), { id: id(), estadiaId: e.id });
+      const [una, otra] = await Promise.all([abrir(), abrir()]);
+      expect([una.ok, otra.ok]).toEqual([true, true]);
+      expect(
+        (
+          await dueno.query<{ n: string }>(
+            "select count(*)::text as n from folio where empresa_id = $1 and responsable_parte_id = $2",
+            [m.empresa, sinDocumento],
+          )
+        ).rows[0]?.n,
+      ).toBe("1");
+    });
+
+    it("la reversión de la 0256 frena (55000) si hay una cuenta sin documento y la regla queda como estaba", async () => {
+      await expect(dueno.query(await readFile(REVERSION_0256, "utf8"))).rejects.toMatchObject({
+        code: "55000",
+      });
+      expect(await reglaPideDocumento(dueno)).toBe(false);
+    });
+
+    it("sin esas cuentas, la reversión de la 0256 vuelve a pedir documento, se puede repetir y la migración se vuelve a aplicar", async () => {
+      const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+      const cliente = new pg.Client({ connectionString: aparte.base.dueno });
+      await cliente.connect();
+      try {
+        const reversion = await readFile(REVERSION_0256, "utf8");
+        await cliente.query(reversion);
+        await cliente.query(reversion);
+        expect(await reglaPideDocumento(cliente)).toBe(true);
+        await cliente.query(await readFile(MIGRACION_0256, "utf8"));
+        expect(await reglaPideDocumento(cliente)).toBe(false);
+      } finally {
+        await cliente.end();
+        await aparte.destruir();
+      }
+    });
+
     it("sin cliente identificado no se abre; con otro responsable lo decide gerencia o administración", async () => {
       const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
       const sin = await enCasa({ parte: null });
@@ -216,8 +276,8 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       ).toBe("CLIENTE_NO_IDENTIFICADO");
       const atajo = id();
       await dueno.query(
-        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
-         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Alta rápida', true, $3)`,
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, estado, creado_por)
+         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Ficha inactiva', true, 'INACTIVA', $3)`,
         [atajo, m.empresa, m.persona],
       );
       const e = await enCasa();
