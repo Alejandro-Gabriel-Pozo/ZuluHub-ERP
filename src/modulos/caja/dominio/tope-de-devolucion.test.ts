@@ -67,6 +67,11 @@ describe("el tope de lo que se devuelve de un ticket", () => {
       requiere,
     ],
     [
+      "notas mayores que el tope: la pendiente nunca lo supera",
+      { devuelto: "600.00", notas: "5000.00", esta: "500.00" },
+      supera("400.00", "600.00"),
+    ],
+    [
       "tope agotado",
       { devuelto: "400.00", favor: "600.00", notas: "600.00", esta: "0.01", sinNota: true },
       supera("0.00", "400.00", "600.00"),

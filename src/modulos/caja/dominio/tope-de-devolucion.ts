@@ -37,7 +37,9 @@ export type ErrorDelTope =
       parametros: Readonly<{ importe: string; cobrado: string; devuelto: string; afavor: string }>;
     }>;
 
+// Stryker disable next-line EqualityOperator: con los dos valores iguales (o en cero) da lo mismo cuál se elige (valen igual).
 const menor = (a: Importe, b: Importe): Importe => (restar(a, b).unidades < 0n ? a : b);
+// Stryker disable next-line EqualityOperator: con los dos valores iguales (o en cero) da lo mismo cuál se elige (valen igual).
 const sinNegativo = (a: Importe): Importe => (a.unidades < 0n ? importeCero(a.moneda) : a);
 
 export function decidirContraElTope(
