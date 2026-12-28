@@ -191,7 +191,7 @@ describe.skipIf(base === null)(
       await hoja.getByRole("button", { name: "Devolver", exact: true }).click();
       // El tope del ticket dice cuánto se puede devolver y por qué (dueño, 28/12/2026; DEC-CAJ-151).
       await hoja
-        .getByText(/Se puede devolver hasta \$ [\d.,]+\..*ya se devolvieron \$ 300,00 y \$ 0,00/)
+        .getByText(/Se puede devolver hasta \$\s[\d.,]+\..*ya se devolvieron \$\s300,00 y \$\s0,00/)
         .waitFor();
       expect(await contar("movimiento_de_dinero")).toBe(1);
       await hoja.getByRole("button", { name: "Cancelar", exact: true }).click();
