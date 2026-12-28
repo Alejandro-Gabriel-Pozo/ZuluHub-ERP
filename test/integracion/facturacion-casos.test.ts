@@ -16,6 +16,7 @@ import { fechaCivilDesdeTexto } from "../../src/primitivas/tiempo/fecha-civil";
 import type { TrabajoTomado } from "../../src/puertos/cola-de-trabajos";
 import { caeDelFalso, EmisionFalsa } from "../utilidades/emision-falsa";
 import { receptorInscripto, renglon } from "../utilidades/facturacion";
+import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { crearBaseAparte } from "./entorno";
 import {
   RelojDePrueba,
@@ -133,7 +134,7 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
     },
   ) {
     const e = await crearEscenarioDeCasos(dueno, propia.base, opciones);
-    const reloj = new RelojDePrueba(new Date());
+    const reloj = new RelojDePrueba(ahoraDeLaCorrida());
     const casos = casosDeFacturacion(entorno, arca, reloj, {
       tiempos: {
         autorizarEnMs: 2_000,
@@ -186,7 +187,9 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
     it("el vencimiento de pago se mide contra el día de Argentina, también cerca de la medianoche (ARCA 10036)", async () => {
       const p = await preparar();
       // 02:59 UTC del día siguiente es 23:59 en Argentina: «hoy» sigue siendo el día anterior.
-      const manana = new Date(Date.now() + 24 * 60 * 60_000).toISOString().slice(0, 10);
+      const manana = new Date(ahoraDeLaCorrida().getTime() + 24 * 60 * 60_000)
+        .toISOString()
+        .slice(0, 10);
       p.reloj.actual = new Date(`${manana}T02:59:00Z`);
       const hoy = new Date(p.reloj.actual.getTime() - 3 * 60 * 60_000).toISOString().slice(0, 10);
       const ayer = new Date(p.reloj.actual.getTime() - 27 * 60 * 60_000).toISOString().slice(0, 10);
@@ -936,9 +939,9 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
       };
       const p = await preparar({}, { HOMOLOGACION: nunca, PRODUCCION: colgada });
       const { comprobanteId: id } = await p.emitir();
-      const inicio = Date.now();
+      const inicio = performance.now();
       expect(await p.validar(id)).toMatchObject({ ok: true, valor: { desenlace: "INCIERTO" } });
-      expect(Date.now() - inicio).toBeLessThan(10_000);
+      expect(performance.now() - inicio).toBeLessThan(10_000);
       expect(await comprobante(id)).toMatchObject({ estado: "INCIERTO" });
       expect(await intentos(id)).toMatchObject([{ desenlace: "INCIERTO" }]);
     });
