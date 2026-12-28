@@ -87,12 +87,7 @@ export type CodigoDeNegocio =
   | CodigoDeVentaSinEmision;
 
 export type CodigoPublico =
-  | CodigoDeNegocio
-  | MotivoDeRechazo
-  | "SESION_VENCIDA"
-  | "ERROR_INTERNO"
-  | "NO_DISPONIBLE"
-  | "ENVIO_SIN_RESPUESTA";
+  CodigoDeNegocio | MotivoDeRechazo | "SESION_VENCIDA" | "ERROR_INTERNO" | "NO_DISPONIBLE";
 
 type DefinicionDeCodigo = Readonly<{
   clave: ClaveDeTexto;
@@ -174,7 +169,6 @@ const AVISOS_DE_VENTA_SIN_EMISION = Object.fromEntries(
 
 /** La tabla de los códigos públicos: código estable → clave del texto, presentación y estado HTTP. */
 export const CODIGOS_PUBLICOS: Readonly<Record<CodigoPublico, DefinicionDeCodigo>> = Object.freeze({
-  ENVIO_SIN_RESPUESTA: aviso("error.envio_sin_respuesta"),
   INVITACION_NO_ENCONTRADA: aviso("error.invitacion_no_encontrada"),
   INVITACION_REVOCADA: aviso("error.invitacion_revocada"),
   INVITACION_NO_PENDIENTE: aviso("error.invitacion_no_pendiente"),
