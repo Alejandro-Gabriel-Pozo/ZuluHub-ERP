@@ -61,6 +61,8 @@ export type HabitacionDeLaReserva = Readonly<{
   permiteConsumos: boolean;
   /** Por qué no se le puede cargar (`null`: se puede), con la misma regla que la carga. */
   motivoSinConsumos: MotivoSinConsumos | null;
+  /** Huésped en la casa sin documento y con noches sin pasar o saldo: avisa, no frena (DEC-RES-116). Sin permiso de ver cuentas, `false`. */
+  avisarDocumento: boolean;
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
   habitacionId: string;

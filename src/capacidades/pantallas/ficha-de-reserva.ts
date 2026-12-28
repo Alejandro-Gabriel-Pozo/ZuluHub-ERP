@@ -78,6 +78,12 @@ const CONSUMOS = {
   donde:
     "Pedernal-docs: acta A-69; arquitectura/decisiones/registro/DEC-RES-110.json del repositorio de código",
 } as const;
+const SIN_DOCUMENTO = {
+  decidio:
+    "el dueño, 26/12/2026: las noches se pasan aunque falte el documento, con este aviso al abrir la cuenta y al salir, sin trabar (DEC-RES-116)",
+  donde:
+    "Pedernal-docs: tanda del 26/12; arquitectura/decisiones/registro/DEC-RES-116.json del repositorio de código",
+} as const;
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V1 }) as const;
 const alModificar = (...usos: string[]) => ({ usos, fuente: MODIFICAR }) as const;
 
@@ -220,7 +226,7 @@ export const FICHA_DE_RESERVA = {
     },
     "reservas.cuenta.falta_documento": {
       usos: ["aviso junto a «Ver cuenta» (enlace-a-la-cuenta.ts)"],
-      fuente: { decision: "DEC-RES-116" },
+      fuente: SIN_DOCUMENTO,
     },
     "reservas.reserva.crear_cliente": {
       usos: [USO_DEL_AVISO, "acción del aviso: lleva a Clientes con el formulario precargado"],
