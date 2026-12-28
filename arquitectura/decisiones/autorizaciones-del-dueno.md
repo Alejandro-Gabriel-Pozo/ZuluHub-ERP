@@ -1291,3 +1291,50 @@ Sí, ticket primero en Pedernal y después vinculo el comprobante. // Por ahora.
   - Dato del orquestador, leído en la migración 0154: las líneas del comprobante cargado llevan concepto, neto, IVA y alícuota, no producto.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-84. Textos de la factura de estadía y de la «Cuenta de la estadía»
+
+- Fecha: 28/12/2026
+- Cita 1 (28/12; sobre la hoja de textos de la factura de estadía y «Pendientes de facturar»):
+
+```text
+Aprobados los cuatro textos de la factura
+```
+
+- Cita 2 (28/12, 18:31; texto 4, como la transmitió el orquestador):
+
+```text
+que diga qué falta
+```
+
+- Cita 3 (28/12, 18:31; «Cuenta de la estadía»):
+
+```text
+Sin cliente vinculado: botón apagado y, al lado, «Para pasar las noches, primero vinculá un cliente.», con el acceso «Vincular cliente».
+```
+
+```text
+El huésped no entró: «Para pasar las noches, primero registrá la entrada del huésped.», una sola vez y con acceso a la reserva. Reemplaza a «Se puede pasar desde el…» hasta que entre.
+```
+
+```text
+En 2 y 3, si no tiene permiso para hacerlo, dice a quién pedírselo. El servidor lo controla igual.
+```
+
+```text
+Sin documento: de acuerdo, #1478 no se mergea sin la migración y la prueba. Va a la rama de integración y a main después de migrar el hotel, con mis condiciones del 26/12.
+```
+
+- Cita 4 (28/12, 18:31):
+
+```text
+Acta: los tres aprobados el 26/12 (tanda de las 08:32) son: «Cuenta de la estadía» «Noches sin pasar a la cuenta» «Todavía no hay cargos en esta cuenta.»
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - La cita 4 identifica los «tres primeros» de la cita 5 de A-79.
+  - Las cuatro formas del texto 4 y el texto de la hoja de los textos 1 a 3 los transmitió el orquestador; están en DEC-FIS-068 a DEC-FIS-071.
+  - «Sin pasar a la cuenta: {importe}», bajo el saldo, es una propuesta del dueño («Si demora este PR, va aparte»); no queda confirmada como definitiva y no lleva decisión.
+  - El número A-83 queda reservado para los textos de «Verificando», que todavía no se asientan.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
