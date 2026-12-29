@@ -89,7 +89,7 @@ describe("detalle de un comprobante en el celular", () => {
   it("importes de 18 px con peso 600 o más y total final de 22 px o más", async () => {
     await render(<PantallaDeDetalleDeComprobante detalle={autorizada} />);
     const importes = [...document.body.querySelectorAll<HTMLElement>("span, p")].filter(
-      (el) => /^\$ /.test(el.textContent ?? "") && el.children.length === 0,
+      (el) => /^\$\s/.test(el.textContent ?? "") && el.children.length === 0,
     );
     expect(importes.length).toBeGreaterThanOrEqual(3);
     for (const el of importes) {

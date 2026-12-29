@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-041",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Al intentar anular una venta cuya factura tiene nota de crédito por una parte, se sigue rechazando y se dice que antes haga la nota por el resto.",
+  "que_cambia": "Solo el mensaje: en lugar de pedir primero la nota de crédito, dice que la hecha cubre una parte y cómo seguir. La anulación se rechaza igual.",
+  "donde": "Dueño 28/12/2026 (vía Padre), acta A-88: Qprovados los textos. Texto: Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto."
+}
