@@ -833,6 +833,8 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
           pagoId: anticipo.pagoId,
           comprobanteId: factura,
           importe: "500.00",
+          // La factura está pedida: se contesta que no es el pago del pedido (DEC-COM-259).
+          delPedido: [{ pedidoId: p?.pedidoId ?? "", esElPago: false }],
         }),
       );
       const correo = crearCorreoFalso();
