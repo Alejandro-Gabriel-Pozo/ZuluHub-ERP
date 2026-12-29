@@ -48,6 +48,7 @@ export type TextosDeCobrar = Readonly<{
   anularSinRespuesta: string;
   anularMesaEntera: string;
   paraVolverACobrarla: string;
+  platoCompartidoStock: string;
   reversoEnPosnet: string;
   devueltoEnParteAntes: string;
   ventaCompensadaConAcceso: string;
@@ -114,6 +115,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     anularSinRespuesta: texto({}, "ventas.ticket.anular_sin_respuesta"),
     anularMesaEntera: texto({}, "ventas.ticket.anular_mesa_entera"),
     paraVolverACobrarla: texto({}, "ventas.ticket.para_volver_a_cobrarla"),
+    platoCompartidoStock: texto({}, "ventas.ticket.plato_compartido_stock"),
     devueltoEnParteAntes: texto({}, "ventas.ticket.devuelto_en_parte_antes"),
     ventaCompensadaConAcceso: texto({}, "ventas.ticket.venta_compensada_con_acceso"),
     seDevuelveEnCaja: texto({}, "ventas.ticket.se_devuelve_en_caja"),

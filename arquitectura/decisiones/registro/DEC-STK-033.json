@@ -2,9 +2,9 @@
   "id": "DEC-STK-033",
   "fecha": "2026-12-29",
   "quien": "dueño",
-  "tipo": "DATOS",
+  "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Al anular, el stock vuelve aunque el producto esté oculto: avisa y ofrece volver a mostrarlo.",
-  "que_cambia": "Reemplaza en esto la regla del 13/11 de que a un producto oculto no se le suma existencia. Sin construir.",
-  "donde": "Dueño 29/12/2026, acta A-118, 57."
+  "decision": "La ficha del producto muestra qué hacer con una unidad mal cargada: dejar en cero, sacar de recetas, renombrar, vaciar códigos, desactivar y crear otro.",
+  "que_cambia": "Un desplegable de lectura bajo la unidad. El cambio de unidad en sí va después de migrar. Revertir: sacar las dos claves y el desplegable.",
+  "donde": "Dueño 29/12/2026, vía Padre: «7. (a) ahora, con los pasos en la pantalla. (b) después de migrar.» Texto redactado con el criterio del dueño; el paso de dejar en cero lo exige el servidor para desactivar."
 }

@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CORREGIDA",
   "decision": "Con stock activo y sin depósito de venta no se puede cerrar una cuenta (falla cerrado).",
-  "que_cambia": "Reemplazada por DEC-STK-030 (dueño, 29/12/2026, acta A-118, D1): sin depósito de venta ya no se frena el cierre; avisa, cobra y queda en «Ventas sin descontar».",
+  "que_cambia": "Reemplazada por DEC-STK-038 (dueño, 29/12/2026, acta A-118, D1): sin depósito de venta ya no se frena el cierre; avisa, cobra y queda en «Ventas sin descontar».",
   "donde": "Pedernal-docs 11-especificaciones/decisiones-tomadas-sin-el-dueno-2026-11.md fila A2 (E5)"
 }

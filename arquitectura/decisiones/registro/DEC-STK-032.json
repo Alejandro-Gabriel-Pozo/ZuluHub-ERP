@@ -2,9 +2,9 @@
   "id": "DEC-STK-032",
   "fecha": "2026-12-29",
   "quien": "dueño",
-  "tipo": "DATOS",
+  "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Si una anulación deja el stock en negativo, avisa y deja; la anulación mueve todo junto o nada.",
-  "que_cambia": "Sin construir.",
-  "donde": "Dueño 29/12/2026, acta A-118, D5."
+  "decision": "La hoja de devolver dinero avisa que la devolución no devuelve el producto al stock.",
+  "que_cambia": "Un aviso de lectura en la hoja de devolver. Revertir: sacar la clave y su línea.",
+  "donde": "Dueño, respuesta 47: «La devolución no devuelve el producto al stock.» Si el plato no se consumió, se corrige con un ajuste. Orden de construirlo: 29/12, vía Padre."
 }
