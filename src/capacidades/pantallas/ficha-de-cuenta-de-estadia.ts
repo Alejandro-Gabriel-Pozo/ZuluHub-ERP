@@ -69,7 +69,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
       fuente: {
         decidio:
           "el dueño, 25/12/2026 (textos de la factura de la estadía, texto 7) y 29/12/2026 (respuestas 13 d y e)",
-        donde: "Pedernal-docs; el acta del 29/12 está pendiente de Registro",
+        donde: "Pedernal-docs; arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-94",
       },
     },
   },
