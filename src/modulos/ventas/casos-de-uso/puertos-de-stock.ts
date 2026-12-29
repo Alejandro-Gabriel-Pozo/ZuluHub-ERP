@@ -76,6 +76,12 @@ export type SalidaDeReversionDeStock = Readonly<{
   yaExistia: boolean;
 }>;
 
+export type EntradaDeSinDeposito = Readonly<{
+  origen: Readonly<{ tipo: "EJEMPLAR_DE_TICKET" | "ANULACION_DE_ITEM"; id: string }>;
+  sucursalId: string;
+  renglones: readonly RenglonDeSalidaDeStock[];
+}>;
+
 /** Un error de stock, ya traducido por la composición: ventas lo devuelve tal cual dentro de `STOCK_FALLIDO`. */
 export type ErrorDelStock = string | Readonly<Record<string, unknown>>;
 
@@ -103,6 +109,12 @@ export type StockDeVentas<Tx = never> = Readonly<{
     contexto: ContextoOperativo,
     entrada: EntradaDeSalidaDeStock,
   ): Promise<Resultado<SalidaDeStockDeVenta, ErrorDelStock | ExistenciaNegativaSinConfirmar>>;
+  /** Deja constancia de lo vendido que no se pudo descontar porque la sucursal no tiene depósito de venta (dueño, 29/12/2026: «Avisa y cobra»). */
+  registrarSinDescontarEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: EntradaDeSinDeposito,
+  ): Promise<Readonly<{ yaEstaba: boolean }>>;
   /** Descuenta lo anulado que se perdió o se consumió (una salida por anulación). No frena por existencia negativa: el producto ya no está. */
   registrarPerdidaEnTx(
     tx: Tx,

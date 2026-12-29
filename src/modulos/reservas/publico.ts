@@ -112,3 +112,9 @@ export {
   type Capacidad,
   type EncuadreDeTipo,
 } from "./dominio/habitaciones";
+export {
+  armarAnularCobroDeEstadia,
+  type EntradaDeAnularCobro,
+  type SalidaDeAnularCobro,
+} from "./casos-de-uso/anulacion-del-cobro";
+export type { AnulacionDeSenaParaReservas } from "./casos-de-uso/puertos-de-cobro";

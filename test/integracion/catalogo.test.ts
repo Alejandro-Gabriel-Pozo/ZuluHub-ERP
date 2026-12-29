@@ -328,6 +328,7 @@ const TABLAS_DE_NEGOCIO = [
   "factura_t_de_estadia", // 0302
   "noche_en_factura_t", // 0302
   "quita_de_factura_t", // 0302
+  "anulacion_de_cobro_de_reserva", // 0288
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -742,6 +743,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "factura_t_de_estadia:SELECT", // 0302
           "noche_en_factura_t:SELECT", // 0302
           "quita_de_factura_t:SELECT", // 0302
+          "anulacion_de_cobro_de_reserva:SELECT", // 0288
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -3057,6 +3059,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "quitada_por",
             "quitada_en",
           ].map((c) => `quita_de_factura_t.${c}`), // 0302
+          // 0288: la anulación de un cobro de seña
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "motivo",
+            "anulado_por",
+            "anulado_en",
+          ].map((c) => `anulacion_de_cobro_de_reserva.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

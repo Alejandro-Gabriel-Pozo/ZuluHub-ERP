@@ -659,6 +659,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "factura_t_de_estadia",
       "noche_en_factura_t",
       "quita_de_factura_t",
+      "anulacion_de_cobro_de_reserva",
       "tipo_de_habitacion_de_empresa",
     ];
     const DE_LOS_DISPARADORES = [
@@ -774,6 +775,10 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "cobro_de_reserva_ingreso_de_la_sucursal",
       "cobro_de_reserva_sena_de_su_ingreso",
       "cobro_de_reserva_tope",
+      "anulacion_de_cobro_de_reserva_aislamiento",
+      "anulacion_de_cobro_de_reserva_persona_del_contexto",
+      "anulacion_de_cobro_de_reserva_caja",
+      "anulacion_de_cobro_de_reserva_libro",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {

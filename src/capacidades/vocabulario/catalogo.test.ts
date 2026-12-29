@@ -504,7 +504,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     });
   });
 
-  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 el del cobro sin depósito de venta de DEC-STK-016 y los diecinueve de Diferencias observadas de DEC-STK-023), y ninguno más", () => {
+  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 el del cobro sin depósito de venta de DEC-STK-016 los diecinueve de Diferencias observadas de DEC-STK-023 y el aviso de venta sin descontar de DEC-STK-030), y ninguno más", () => {
     expect(
       Object.fromEntries(
         claves
@@ -605,6 +605,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.cobertura.al_cargar":
         "No descuenta stock al vender: {insumos} no tiene artículo ni receta",
       "stock.cobertura.al_vender": "No descontó stock de: {insumos} (sin artículo ni receta)",
+      "stock.cobertura.y_mas": "y {cantidad} más",
+      "stock.cobertura.no_descontado":
+        "Se cobró, pero no se descontó stock de: {productos}. Revisá el depósito «De venta» y la receta, o avisale a quien administra el stock.",
       "stock.excepciones.vacio": "Sin excepciones en el día",
       "stock.carga.valor": "Valor",
       "stock.carga.agregar_articulo": "Agregar artículo",
