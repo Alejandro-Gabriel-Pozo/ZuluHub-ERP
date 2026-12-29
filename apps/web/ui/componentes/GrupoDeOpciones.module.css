@@ -37,8 +37,6 @@
 
 .fila {
   display: flex;
-  /* Con letra grande en un celular, la nota (un importe) baja de renglón en vez de salirse de la pantalla. */
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--espacio-3);
   min-height: var(--objetivo-minimo);
@@ -67,6 +65,15 @@
   width: 1.5rem;
   height: 1.5rem;
   margin: 0;
+}
+
+/* La etiqueta queda siempre al lado de su control; con letra grande en un celular, la nota (un importe) baja de renglón en vez de salirse de la pantalla. */
+.texto {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--espacio-3);
 }
 
 .etiqueta {

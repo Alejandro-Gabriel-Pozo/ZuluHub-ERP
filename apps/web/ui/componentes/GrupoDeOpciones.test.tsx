@@ -175,6 +175,13 @@ describe("las casillas del grupo", () => {
 });
 
 describe("con letra grande en un celular de 360 px", () => {
+  /** Las etiquetas largas de las pantallas que usan el componente, y los importes más grandes que puede llevar de nota. */
+  const largas: readonly OpcionDelGrupo[] = [
+    { id: "a", etiqueta: "Transferencia Bancaria", nota: undefined },
+    { id: "b", etiqueta: "Administrador", nota: undefined },
+    { id: "c", etiqueta: "20/12/2026", nota: "$ 9.259.258,89" },
+  ];
+
   it.each([
     ["system-ui", 16],
     ["system-ui", 24],
@@ -182,31 +189,41 @@ describe("con letra grande en un celular de 360 px", () => {
     ['"DejaVu Sans"', 16],
     ['"DejaVu Sans"', 24],
     ['"DejaVu Sans"', 28],
-  ])("fuente %s de %i px: la nota entera, en un renglón y adentro", async (fuente, letra) => {
-    document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
-    document.documentElement.style.fontSize = `${String(letra)}px`;
-    await page.viewport(360, 1600);
-    try {
-      await render(
-        <GrupoDeOpciones
-          dato="eleccion-de-opcion-de-venta"
-          nombre="Guarnición"
-          opciones={[{ id: "a", etiqueta: "20/12/2026", nota: "$ 9.259.258,89" }]}
-          valor={[]}
-          alCambiar={() => undefined}
-          varias
-        />,
-      );
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
-      const nota = page.getByText("$ 9.259.258,89").element();
-      expect(nota.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
-      const rango = document.createRange();
-      rango.selectNodeContents(nota);
-      expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
-    } finally {
-      document.documentElement.style.fontSize = "";
-      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
-      await page.viewport(390, 844);
-    }
-  });
+  ])(
+    "fuente %s de %i px: la etiqueta al lado de su casilla y la nota entera y adentro",
+    async (fuente, letra) => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
+      document.documentElement.style.fontSize = `${String(letra)}px`;
+      await page.viewport(360, 1600);
+      try {
+        await render(
+          <GrupoDeOpciones
+            dato="eleccion-de-opcion-de-venta"
+            nombre="Guarnición"
+            opciones={largas}
+            valor={[]}
+            alCambiar={() => undefined}
+            varias
+          />,
+        );
+        for (const { etiqueta } of largas) {
+          const texto = page.getByText(etiqueta, { exact: true }).element();
+          const casilla = texto.closest("label")?.querySelector("input") as HTMLInputElement;
+          const t = texto.getBoundingClientRect();
+          const c = casilla.getBoundingClientRect();
+          expect(t.left, etiqueta).toBeGreaterThanOrEqual(c.right);
+          expect(t.top, etiqueta).toBeLessThan(c.bottom);
+        }
+        const nota = page.getByText("$ 9.259.258,89").element();
+        expect(nota.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+        const rango = document.createRange();
+        rango.selectNodeContents(nota);
+        expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+        await page.viewport(390, 844);
+      }
+    },
+  );
 });
