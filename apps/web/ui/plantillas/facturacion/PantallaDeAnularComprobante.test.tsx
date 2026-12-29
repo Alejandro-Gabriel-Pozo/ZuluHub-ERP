@@ -159,7 +159,7 @@ describe("anular, paso 1: qué anular", () => {
         expect(renglonesDe(rotulo)).toBe(1);
       }
       for (const campo of page.getByRole("textbox").elements()) {
-        await userEvent.fill(campo as HTMLInputElement, "987654321");
+        await userEvent.fill(campo, "987654321");
       }
       sinDesborde();
       await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
