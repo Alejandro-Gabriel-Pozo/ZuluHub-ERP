@@ -29,6 +29,8 @@ const formaDeMovimiento = z.object({
   loteCodigo: texto.optional(),
   loteVence: texto.optional(),
   confirmar: z.enum(["", "1"]).optional(),
+  /** La persona vio «Este lote venció el…» y tocó «Cargar igual» (DEC-STK-039). Campo aparte: confirmar otra cosa no confirma esto. */
+  confirmarVencido: z.enum(["", "1"]).optional(),
 });
 export type EntradaWebDeMovimiento = Readonly<{
   clave: string;
@@ -42,14 +44,18 @@ export type EntradaWebDeMovimiento = Readonly<{
   loteVence: string | undefined;
   /** La persona vio el aviso «va a quedar en negativo» y lo confirmó (solo sirve con el nivel AVISAR). */
   confirmar: boolean;
+  confirmarVencido?: boolean;
 }>;
 export function entradaDeMovimiento(
   crudo: unknown,
 ): Resultado<EntradaWebDeMovimiento, ErrorDeEntrada> {
   const f = leer(formaDeMovimiento, crudo);
+  if (!f.ok) return f;
+  const { confirmarVencido, ...valor } = f.valor;
   return f.ok
     ? ok({
-        ...f.valor,
+        ...valor,
+        ...(confirmarVencido === "1" ? { confirmarVencido: true } : {}),
         costoUnitario: enBlanco(f.valor.costoUnitario),
         detalle: enBlanco(f.valor.detalle),
         loteCodigo: enBlanco(f.valor.loteCodigo),

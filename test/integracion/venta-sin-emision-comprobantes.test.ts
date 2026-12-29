@@ -271,6 +271,37 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
       ).toBe("CLAVE_REUTILIZADA");
     });
 
+    it("la factura T se carga a mano: el total trae descontado el IVA devuelto y el reintegro se guarda; no puede pasar el IVA ni cerrar de más", async () => {
+      const t = {
+        tipo: "FACTURA_T",
+        receptorDocumento: "PASAPORTE X123",
+        lineas: [{ conceptoId, alicuota: "21", importe: "1210.00" }],
+      };
+      const intento = clave();
+      const pedido = factura({ ...t, total: "1000.00" });
+      const primero = valor(await cargar(pedido, m, intento)).comprobante;
+      expect(primero).toMatchObject({
+        tipo: "FACTURA_T",
+        clase: "FACTURA",
+        netoGravado: "1000.00",
+        iva: "210.00",
+        total: "1000.00",
+      });
+      expect(
+        await filas("select reintegro::text as r from comprobante_de_venta_cargado where id = $1", [
+          primero.id,
+        ]),
+      ).toEqual([{ r: "210.00" }]);
+      expect(valor(await cargar(pedido, m, intento)).yaExistia).toBe(true);
+      expect(error(await cargar({ ...pedido, total: "1100.00" }, m, intento))).toBe(
+        "CLAVE_REUTILIZADA",
+      );
+      expect(error(await cargar({ ...t, total: "999.99" }))).toBe("TOTAL_NO_CUADRA");
+      expect(error(await cargar({ ...t, total: "1210.01" }))).toBe("TOTAL_NO_CUADRA");
+      // Solo la T puede decir menos que sus líneas.
+      expect(error(await cargar({ total: "1000.00" }))).toBe("TOTAL_NO_CUADRA");
+    });
+
     it("el número no se renumera: otro comprobante vigente con el mismo punto, tipo y número es NUMERO_YA_CARGADO; anular el primero libera el número", async () => {
       const numero = siguiente();
       const primero = valor(await cargar({ numero })).comprobante;
@@ -1597,6 +1628,8 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "cvc_c_sin_medio_ni_cobros",
         // 0242: un ticket que no se puede incluir en la factura.
         "ticket_de_comprobante_disponible",
+        // 0302: una factura T vinculada a una estadía no se anula ni pasa «a cuenta».
+        "comprobante_cargado_con_factura_t",
         // 0275: el cobro de una venta que ya tiene factura electrónica no se vincula.
         "vcvc_ticket_facturado",
       ];

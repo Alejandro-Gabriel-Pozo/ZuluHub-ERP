@@ -104,6 +104,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "emisores.confirmar_regla"
       | "comprobantes.emitir"
       | "comprobantes.ver"
+      | "comprobantes.quitar_factura_t"
       | "comprobantes.emitir_manual"
       | "notas_de_credito.emitir"
       | "comprobantes.descartar"

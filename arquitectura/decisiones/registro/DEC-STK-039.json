@@ -5,6 +5,6 @@
   "tipo": "DATOS",
   "estado": "CONFIRMADA",
   "decision": "Una mercadería vencida se puede ingresar: avisa y deja, entra marcada «Vencido» y no se usa para vender ni producir.",
-  "que_cambia": "Sin construir.",
-  "donde": "Dueño 29/12/2026, acta A-118, D4."
+  "que_cambia": "Construido en la entrada a mano y la carga inicial (control stock.lote_vencido, nace en avisar). Producción y compras no cambian. Revertir: volver al rechazo.",
+  "donde": "Dueño 29/12/2026, acta A-118, D4. Textos del aviso aprobados: acta A-119."
 }

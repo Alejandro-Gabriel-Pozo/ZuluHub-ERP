@@ -30,6 +30,8 @@ const REVERSION_DE_LOS_CONSUMOS = archivoDe(
 const MIGRACION_DE_LAS_FACTURADAS = archivoDe(".", "_factura_de_estadia.sql");
 const REVERSION_DE_LAS_FACTURADAS = archivoDe("reversiones", "_revertir_factura_de_estadia.sql");
 
+const MIGRACION_DE_LA_FACTURA_T = archivoDe(".", "_factura_t_a_la_estadia.sql");
+const REVERSION_DE_LA_FACTURA_T = archivoDe("reversiones", "_revertir_factura_t_a_la_estadia.sql");
 const MIGRACION_DE_LA_SENA = archivoDe(".", "_sena_en_la_factura.sql");
 const REVERSION_DE_LA_SENA = archivoDe("reversiones", "_revertir_sena_en_la_factura.sql");
 
@@ -87,11 +89,11 @@ export const aplicarLosRenglones = async () =>
   `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}\n${await leer(MIGRACION_DE_LA_ANULACION)}\n${await aplicarLaSena()}`;
 
 /** La cuenta de la estadía cuelga de los renglones: se quita antes y se pone después. */
-// Los consumos a la habitación (0254) y las noches facturadas (0301) cuelgan de la cuenta: se quitan antes y se vuelven a poner después.
+// Los consumos a la habitación (0254), las noches facturadas (0301) y la factura T (0302) cuelgan de la cuenta: se quitan antes y se vuelven a poner después.
 const revertirLaCuenta = async () =>
-  `${await leer(REVERSION_DE_LAS_FACTURADAS)}\n${await leer(REVERSION_DE_LOS_CONSUMOS)}\n${await leer(REVERSION_DE_LA_CUENTA)}`;
+  `${await leer(REVERSION_DE_LA_FACTURA_T)}\n${await leer(REVERSION_DE_LAS_FACTURADAS)}\n${await leer(REVERSION_DE_LOS_CONSUMOS)}\n${await leer(REVERSION_DE_LA_CUENTA)}`;
 const aplicarLaCuenta = async () =>
-  `${await leer(MIGRACION_DE_LA_CUENTA)}\n${await leer(MIGRACION_DE_LOS_CONSUMOS)}\n${await leer(MIGRACION_DEL_DOCUMENTO)}\n${await leer(MIGRACION_DE_LA_CUENTA_SIN_DOCUMENTO)}\n${await leer(MIGRACION_DE_LAS_FACTURADAS)}`;
+  `${await leer(MIGRACION_DE_LA_CUENTA)}\n${await leer(MIGRACION_DE_LOS_CONSUMOS)}\n${await leer(MIGRACION_DEL_DOCUMENTO)}\n${await leer(MIGRACION_DE_LA_CUENTA_SIN_DOCUMENTO)}\n${await leer(MIGRACION_DE_LAS_FACTURADAS)}\n${await leer(MIGRACION_DE_LA_FACTURA_T)}`;
 
 /** Los conceptos de tarifa referencian los armados: quien revierte los armados los quita antes y los vuelve a poner al final. */
 export const revertirLosConceptos = () => leer(REVERSION_DE_CONCEPTOS);
