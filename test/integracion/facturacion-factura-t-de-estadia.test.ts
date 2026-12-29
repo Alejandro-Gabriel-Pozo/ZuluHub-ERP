@@ -185,7 +185,7 @@ describe.skipIf(base === null)("0302: la factura T de una estadía", () => {
       ahora: new Date(ahoraDeLaCorrida().getTime() + 60_000),
     };
     const datos = {
-      empresa: e.empresa as string,
+      empresa: e.empresa,
       sucursal: e.sucursal as string,
       persona: e.gerente.personaId as string,
     };
