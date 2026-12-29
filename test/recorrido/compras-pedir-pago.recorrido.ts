@@ -5,6 +5,7 @@ import { digitoVerificadorDeBloque } from "../../src/primitivas/banco/cbu";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { proveedorDeBase } from "../integracion/compras-apoyo";
 import { rubroDeBase } from "../integracion/compras-gastos-apoyo";
+import { conAppDe } from "../integracion/fiscal-apoyo";
 import { cuitUnico } from "../integracion/unicos";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
@@ -31,6 +32,52 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
   };
   const contar = async (sql: string) =>
     Number((await mundo.mundo.dueno.query<{ n: string }>(sql, [mundo.empresa])).rows[0]?.n);
+
+  /** Tres adjuntos de 10 MB (subida + adjunto, como los deja la confirmación), con el contexto firmado de la persona y sin almacén: nada los lee. */
+  const adjuntarTreintaMegas = async (factura: string) => {
+    const persona = (
+      await mundo.mundo.dueno.query<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.persona_id as string;
+    await conAppDe(mundo.mundo.propia.base, { empresa: mundo.empresa, persona }, async (s) => {
+      for (let n = 1; n <= 3; n += 1) {
+        const subida = randomUUID();
+        const adjunto = randomUUID();
+        const huella = String(n).repeat(64);
+        const pedida = await s.intentar(
+          `insert into subida_de_archivo (id, empresa_id, comprobante_id, nombre_original, tipo_de_contenido, tamano_declarado, huella_sha256, clave_pendiente, clave_idempotencia, creada_por)
+           values ($1, $2, $3, 'Escaneo.pdf', 'application/pdf', 10485760, $4, $5, $6, $7)`,
+          [
+            subida,
+            mundo.empresa,
+            factura,
+            huella,
+            `pendientes/${mundo.empresa}/${subida}`,
+            subida,
+            persona,
+          ],
+        );
+        expect(pedida.ok).toBe(true);
+        const guardado = await s.intentar(
+          `insert into archivo_adjunto (id, empresa_id, subida_id, comprobante_id, nombre_original, tipo_de_contenido, tamano_en_bytes, huella_sha256, clave_del_objeto, registrado_por)
+           values ($1, $2, $3, $4, 'Escaneo.pdf', 'application/pdf', 10485760, $5, $6, $7)`,
+          [
+            adjunto,
+            mundo.empresa,
+            subida,
+            factura,
+            huella,
+            `archivos/${mundo.empresa}/${adjunto}`,
+            persona,
+          ],
+        );
+        expect(guardado.ok).toBe(true);
+      }
+      expect((await s.confirmar()).ok).toBe(true);
+    });
+  };
 
   beforeAll(async () => {
     if (base === null) return;
@@ -122,6 +169,8 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await pagina.getByText("El total coincide con la factura").waitFor();
     await pagina.getByRole("button", { name: "Cargar factura", exact: true }).click();
     await pagina.waitForURL(/\/compras\/facturas\/[0-9a-f-]{36}$/);
+    // La factura queda con 30 MB de archivos (más de lo que admite un correo): el pedido solo mira cuánto dicen que pesan.
+    await adjuntarTreintaMegas(pagina.url().split("/").at(-1) ?? "");
 
     await ir(`/compras/proveedores/${proveedor}`);
     await pagina.getByRole("link", { name: "Pedir el pago de facturas a Administración" }).click();
@@ -129,7 +178,32 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
     await pagina.getByRole("checkbox").check();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    await pagina.getByRole("button", { name: "Enviar con CBU pendiente", exact: true }).dblclick();
+    await pagina.getByRole("button", { name: "Enviar con CBU pendiente", exact: true }).click();
+    await pagina.getByText(/^Los archivos de Distribuidora Central pesan más/).waitFor();
+    expect(await contar("select count(*) as n from pedido_de_pago where empresa_id = $1")).toBe(0);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // En un celular angosto, con letra grande y con una fuente ancha, nada se sale de la pantalla.
+    const antes = pagina.viewportSize();
+    await pagina.setViewportSize({ width: 360, height: 800 });
+    for (const [letra, fuente] of [
+      ["16px", ""],
+      ["24px", ""],
+      ["28px", ""],
+      ["16px", "DejaVu Sans"],
+    ] as const) {
+      // Como texto: este archivo corre en Node y no conoce `document`.
+      const sobra = await pagina.evaluate<number>(`(() => {
+        document.documentElement.style.fontSize = "${letra}";
+        document.body.style.fontFamily = "${fuente}";
+        return document.documentElement.scrollWidth - window.innerWidth;
+      })()`);
+      expect(sobra, `${letra} ${fuente}`).toBeLessThanOrEqual(0);
+    }
+    await pagina.evaluate(
+      `document.documentElement.style.fontSize = ""; document.body.style.fontFamily = "";`,
+    );
+    if (antes !== null) await pagina.setViewportSize(antes);
+    await pagina.getByRole("button", { name: "Mandar sin archivos", exact: true }).dblclick();
     await pagina.waitForURL(new RegExp(`/compras/proveedores/${proveedor}$`));
     expect(await contar("select count(*) as n from pedido_de_pago where empresa_id = $1")).toBe(1);
     expect(
@@ -137,6 +211,9 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
         "select count(*) as n from trabajo where empresa_id = $1 and tipo = 'enviar_pedido_de_pago'",
       ),
     ).toBe(1);
+    expect(
+      await contar("select count(*) as n from pedido_de_pago_archivo where empresa_id = $1"),
+    ).toBe(0);
     expect(vigilante.tomar()).toEqual([]);
   });
 

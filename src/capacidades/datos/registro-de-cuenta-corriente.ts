@@ -21,6 +21,7 @@ const PROPOSITO_DE_COBRAR_DEUDA = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/briefs/cuenta-corriente/PR-CC-1-ficha-del-cliente-y-clases-a-cobrar.md (cobrar lo que el cliente debe); la pantalla la decidió el dueño el 25/12/2026: arquitectura/decisiones/registro/DEC-CCL-030.json",
 });
+const COBRAR_LA_ESTADIA = "apps/web/ui/plantillas/reservas/HojaDelCobroDeLaEstadia.cliente.tsx";
 const VENDER = "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx";
 const SALDO_A_FAVOR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoAFavor.cliente.tsx";
 const ANULAR_COBRANZA =
@@ -155,13 +156,18 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
         "Caja abierta de la sucursal del ticket donde entra el cobro de un ticket a cuenta (pantalla «Cobrar un ticket a cuenta»), de entre las que tienen la sesión abierta hoy.",
       ),
       {
+        para: "Caja abierta de la sucursal de trabajo donde entra la seña de una estadía (pantalla «Registrar cobro»), de entre las que tienen la sesión abierta hoy.",
+        fuente:
+          "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (todo cobro entra en el turno abierto de quien lo carga); arquitectura/decisiones/registro/DEC-RES-129.json",
+      },
+      {
         para: "Caja abierta de la sucursal elegida donde entra una cobranza a cuenta sin ticket (pantalla «Cobrar a cuenta»), de entre las que tienen la sesión abierta hoy.",
         fuente:
           "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (revisión 3: todo cobro entra en el turno abierto de quien lo carga) y la maqueta T1b-2 «Cobrar a cuenta»; arquitectura/decisiones/registro/DEC-CCL-011.json",
       },
     ],
-    consumidores: [COBRAR_A_CUENTA, COBRANZA_A_CUENTA, COBRAR_DEUDA],
-    ponerPor: ["tickets.cobrar", "cuenta_corriente.cobrar_a_cuenta"],
+    consumidores: [COBRAR_A_CUENTA, COBRANZA_A_CUENTA, COBRAR_DEUDA, COBRAR_LA_ESTADIA],
+    ponerPor: ["tickets.cobrar", "cuenta_corriente.cobrar_a_cuenta", "reservas.registrar_cobro"],
     requiere: { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] },
   },
   "saldo-a-favor-a-aplicar": {

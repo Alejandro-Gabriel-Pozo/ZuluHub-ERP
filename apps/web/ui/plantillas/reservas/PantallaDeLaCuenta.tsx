@@ -106,6 +106,12 @@ export function PantallaDeLaCuenta({
           )}
         </div>
       )}
+      {cuenta.cobros === null ? null : (
+        <section aria-label={cuenta.cobros.titulo} className={estilos["seccion"]}>
+          <h2 className={estilos["subtitulo"]}>{cuenta.cobros.titulo}</h2>
+          <Filas renglones={cuenta.cobros.renglones} />
+        </section>
+      )}
       {cuenta.facturar === null ? null : (
         <EnlaceDeAccion variante="secundaria" href={cuenta.facturar.href}>
           {cuenta.facturar.texto}

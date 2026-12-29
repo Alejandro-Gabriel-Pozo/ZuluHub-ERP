@@ -15,6 +15,7 @@ import type {
 import type { AccionesDeLaNoche } from "../../../../../../ui/plantillas/reservas/VentanasDelPrecio.cliente";
 import type { VerElReparto } from "../../../../../../ui/plantillas/reservas/vista-de-la-reserva";
 import type { AccionesLigadas } from "../../../../../../ui/plantillas/reservas/AccionesDeLaHabitacion.cliente";
+import { cobroDeSenasEncendido } from "../../../../../../servidor/cobro-de-la-estadia";
 import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
 import { armarLaReserva } from "../../../../../../ui/plantillas/reservas/modelo-de-la-reserva";
 import { PantallaDeLaReserva } from "../../../../../../ui/plantillas/reservas/PantallaDeLaReserva";
@@ -113,7 +114,19 @@ export default async function PaginaDeLaReserva({
     // La ficha del documento se busca solo si se puede vincular y a alguna habitación le falta cliente.
     const faltaVincular =
       ofertas.editarEstadia && respuesta.dato.habitaciones.some((h) => !h.conCliente);
+    // Solo si alguna habitación tiene algo por cobrar: la oferta nombra el primer permiso que falte (DEC-PAN-138).
+    let cobro = null;
+    if (
+      respuesta.dato.habitaciones.some((h) => h.porCobrar) &&
+      (await cobroDeSenasEncendido(contexto))
+    ) {
+      cobro = await ofertaConNombreDelPermiso(contexto, "reservas.registrar_cobro");
+      if (cobro.permitida) {
+        cobro = await ofertaConNombreDelPermiso(contexto, "ingresos_de_dinero.registrar");
+      }
+    }
     const reserva = armarLaReserva(respuesta.dato, ofertas, {
+      cobro,
       productos: productos?.ok === true ? productos.dato.habitaciones : null,
       clientes,
       fichaDelTitular: faltaVincular

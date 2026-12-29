@@ -1,6 +1,7 @@
 import { Aviso } from "../../componentes/Aviso";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
+import { BotonDePasarNoches } from "./BotonDePasarNoches.cliente";
 import { VentanaDeVincularLaFicha } from "./VentanaDeVincularLaFicha.cliente";
 import {
   AccionesDeLaHabitacion,
@@ -123,6 +124,17 @@ export function PantallaDeLaReserva({
                   acciones={acciones[t.id] ?? {}}
                   ventana={reserva.ventana}
                 />
+              )}
+              {t.cobro == null ? null : t.cobro.href === null ? (
+                <BotonDePasarNoches
+                  texto={t.cobro.texto}
+                  accion={undefined}
+                  motivo={t.cobro.motivo}
+                />
+              ) : (
+                <EnlaceDeAccion variante="secundaria" href={t.cobro.href}>
+                  {t.cobro.texto}
+                </EnlaceDeAccion>
               )}
               {t.cuenta?.aviso == null ? null : <p>{t.cuenta.aviso}</p>}
               {t.cuenta == null ? null : (
