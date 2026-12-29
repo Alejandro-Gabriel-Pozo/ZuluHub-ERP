@@ -51,6 +51,7 @@ const armar = (textos: TextosDeLaMesa = textosDeLaMesa()) => {
       textos={textos}
       ocupado={false}
       error={null}
+      largoMaximoDelMotivo={30}
       puedeEnviar={false}
       acciones={{ quitar, cambiarSalida: vi.fn(), cambiarNota: vi.fn() }}
       cocina={{ enviar: vi.fn(), pedirQueSalga: vi.fn() }}
@@ -86,6 +87,14 @@ describe("«Quitar» con la cuenta ya mostrada (DEC-SAL-028)", () => {
       motivo: "Se arrepintió",
     });
     await expect.element(hoja()).not.toBeInTheDocument();
+  });
+
+  it("el motivo no pasa del largo que dice su dato", async () => {
+    await render(armar().elemento);
+    await userEvent.click(page.getByRole("button", { name: "Quitar", exact: true }));
+    const motivo = hoja().getByRole("textbox", { name: "Motivo" });
+    await userEvent.fill(motivo, "y".repeat(50));
+    await expect.element(motivo).toHaveValue("y".repeat(30));
   });
 
   it("«Cancelar» cierra sin quitar nada", async () => {
