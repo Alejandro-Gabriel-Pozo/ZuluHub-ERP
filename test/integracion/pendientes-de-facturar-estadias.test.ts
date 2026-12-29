@@ -10,11 +10,11 @@ import {
   listarTodoLoPendiente,
   type DependenciasDePendientesDeFacturarWeb,
 } from "../../src/composicion/pendientes-de-facturar-web";
+import { listarEstadiasPendientes } from "../../src/composicion/estadias-pendientes-de-facturar";
 import { previsualizarFacturaDeEstadia } from "../../src/composicion/vista-previa-de-la-factura-de-estadia";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
   cobrosDeSenaDeLaEstadiaEnTx,
-  crearConsultasDeReservas,
   type EstadiaPendiente,
 } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
@@ -111,7 +111,11 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
       limite?: number;
       despuesDe?: { entrada: string; estadiaId: string };
     }> = {},
-  ) => h.consultas.estadiasPendientesDeFacturar(contexto, { sucursalId, ...resto });
+  ) =>
+    listarEstadiasPendientes({ transacciones: transacciones(), reglas: m.reglas }, contexto, {
+      sucursalId,
+      ...resto,
+    });
 
   const lista = async (e: EscenarioDeFacturacionDeTickets, contexto = e.gerente) =>
     valorDe(await pendientes(contexto, e.sucursal)).estadias;
@@ -272,18 +276,19 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
       error: "SUCURSAL_FUERA_DE_ALCANCE",
     });
     // Sin «Emitir comprobantes» (acá, con el módulo cerrado) no hay lista.
-    const cerradas = crearConsultasDeReservas({
-      transacciones: m.entorno as never,
-      reglas: {
-        ...m.reglas,
-        catalogo: {
-          ...m.reglas.catalogo,
-          facturacion: { ...m.reglas.catalogo.facturacion, estado: "en_desarrollo" },
-        },
+    const cerrado = {
+      ...m.reglas,
+      catalogo: {
+        ...m.reglas.catalogo,
+        facturacion: { ...m.reglas.catalogo.facturacion, estado: "en_desarrollo" as const },
       },
-    });
+    };
     expect(
-      await cerradas.estadiasPendientesDeFacturar(e.gerente, { sucursalId: e.sucursal }),
+      await listarEstadiasPendientes(
+        { transacciones: transacciones(), reglas: cerrado },
+        e.gerente,
+        { sucursalId: e.sucursal },
+      ),
     ).toMatchObject({ ok: false, error: "MODULO_EN_DESARROLLO" });
   });
 
@@ -296,7 +301,7 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
     const d: DependenciasDePendientesDeFacturarWeb = {
       casosDeUso: () => m.casos,
       consultas: () => m.consultas,
-      reservas: () => h.consultas,
+      estadias: () => ({ transacciones: transacciones(), reglas: m.reglas }),
       respuesta: { registrar: () => undefined },
     };
     const leer = async (pedido: Record<string, unknown>) => {

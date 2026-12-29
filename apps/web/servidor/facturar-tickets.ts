@@ -35,7 +35,7 @@ const dependencias: DependenciasDeFacturarTicketsWeb = {
 
 const dependenciasDePendientes: DependenciasDePendientesDeFacturarWeb = {
   ...dependencias,
-  reservas: web.consultasDeReservas,
+  estadias: web.facturaDeEstadia,
 };
 
 /**

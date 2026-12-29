@@ -2909,10 +2909,6 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
-    "reservas.estadiasPendientesDeFacturar": {
-      "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/facturacion/comprobantes/pendientes"
-    },
     "reservas.cuentaDeLaEstadia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/cuenta"

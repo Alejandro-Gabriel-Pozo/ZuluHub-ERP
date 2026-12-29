@@ -4,6 +4,10 @@ import type { EstadiasPendientes } from "../modulos/reservas/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { accionDeWeb } from "./accion-de-web";
 import {
+  listarEstadiasPendientes,
+  type DependenciasDeEstadiasPendientes,
+} from "./estadias-pendientes-de-facturar";
+import {
   entradaDePendientesDeFacturar,
   type EntradaWebDePendientes,
 } from "./entradas-de-facturar-tickets";
@@ -12,7 +16,6 @@ import {
   type DependenciasDeFacturarTicketsWeb,
   type PendientesDeFacturarParaLaPantalla,
 } from "./facturar-tickets-web";
-import type { Web } from "./web";
 
 /**
  * «Pendientes de facturar» completa: las ventas sin factura y, cuando se terminan, las estadías y señas de la misma sucursal. La composición es el único lugar donde se juntan Ventas y Reservas.
@@ -20,7 +23,7 @@ import type { Web } from "./web";
  */
 export type DependenciasDePendientesDeFacturarWeb = DependenciasDeFacturarTicketsWeb &
   Readonly<{
-    reservas: () => Pick<ReturnType<Web["consultasDeReservas"]>, "estadiasPendientesDeFacturar">;
+    estadias: () => DependenciasDeEstadiasPendientes;
   }>;
 
 export type TodoLoPendienteParaLaPantalla = PendientesDeFacturarParaLaPantalla &
@@ -66,7 +69,7 @@ export async function listarTodoLoPendiente(
     async (e): Promise<Resultado<EstadiasPendientes, unknown>> => {
       const vacio = ok({ estadias: [], siguiente: null });
       if (ventas.siguiente !== null) return vacio;
-      const r = await d.reservas().estadiasPendientesDeFacturar(contexto, {
+      const r = await listarEstadiasPendientes(d.estadias(), contexto, {
         sucursalId: e.sucursalId,
         despuesDe: e.despuesDeEstadia,
       });

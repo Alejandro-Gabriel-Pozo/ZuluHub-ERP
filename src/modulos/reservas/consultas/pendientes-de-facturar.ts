@@ -1,7 +1,4 @@
-import { exigirSucursal } from "../../../capacidades/permisos/alcance";
-import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { comprobarQueOpera } from "../../../contexto/estados";
 import {
   importeATexto,
   importeCero,
@@ -9,31 +6,19 @@ import {
   sumar,
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
-import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
-import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
-import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
-import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
+import type { TxDeReservas } from "../casos-de-uso/contrato";
 import { cargosPorFacturar, elRenglonSePuedePasar } from "../casos-de-uso/cuenta-en-tx";
-import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { CursorDeEstadiasPendientes } from "../persistencia/repositorio-de-pendientes-de-facturar";
 import { cobrosDeSenaDeLaEstadiaEnTx } from "./cobros-en-tx";
-import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 import { nombresDeLoCobrado } from "./precio";
 
 /**
- * «Pendientes de facturar», lo de las estadías de UNA sucursal (guard «Emitir comprobantes»): lo que ya está en la cuenta sin factura que valga, las noches que ya se pueden pasar y no se pasaron, y las
- * señas sin factura. No escribe ni bloquea filas. Los importes los calcula el servidor. El orden (entrada, id) es estable entre páginas.
+ * «Pendientes de facturar», lo de las estadías de UNA sucursal: lo que ya está en la cuenta sin factura que valga, las noches que ya se pueden pasar y no se pasaron, y las señas sin factura. Lectura DENTRO
+ * de la transacción de quien llama; sin guard (el permiso y la sucursal los exige la composición, como en la vista previa); sí el filtro por empresa y sucursal. No bloquea filas. Los importes los calcula
+ * el servidor. El orden (entrada, id) es estable entre páginas.
  */
-export type EntradaDeEstadiasPendientes = Readonly<{
-  sucursalId: string;
-  despuesDe?: CursorDeEstadiasPendientes | undefined;
-  limite?: number | undefined;
-}>;
-
 export type EstadiaPendiente = Readonly<{
   estadiaId: string;
   reservaId: string | null;
@@ -53,13 +38,6 @@ export type EstadiasPendientes = Readonly<{
   siguiente: CursorDeEstadiasPendientes | null;
 }>;
 
-type R = Resultado<
-  EstadiasPendientes,
-  ErrorDeReservas | ErrorDePersistencia | "LIMITE_INVALIDO" | "FECHA_INVALIDA"
->;
-
-const POR_DEFECTO = 25;
-const MAXIMO = 50;
 /** Como en las ventas: si el prefiltro trae de más, se sigue leyendo, con un tope; `siguiente` retoma desde lo último mirado. */
 const MAXIMO_DE_VUELTAS = 10;
 
@@ -153,71 +131,36 @@ async function pendienteDe(
   };
 }
 
-export function crearConsultaDePendientesDeFacturar(dependencias: DependenciasDeReservas) {
-  return {
-    estadiasPendientesDeFacturar: async (
-      contexto: ContextoOperativo,
-      entrada: EntradaDeEstadiasPendientes,
-    ): Promise<R> => {
-      const { sucursalId, despuesDe } = entrada;
-      const limite = entrada.limite ?? POR_DEFECTO;
-      if (!Number.isInteger(limite) || limite < 1 || limite > MAXIMO) return err("LIMITE_INVALIDO");
-      if (
-        !ES_UUID.test(sucursalId) ||
-        (despuesDe !== undefined &&
-          (!ES_UUID.test(despuesDe.estadiaId) || !fechaCivilDesdeTexto(despuesDe.entrada).ok))
-      ) {
-        return err("IDENTIFICADOR_INVALIDO");
-      }
-      const hoy = hoyDelPedido(contexto);
-      if (!hoy.ok) return hoy;
-      return dependencias.transacciones.ejecutar(
-        { contexto, soloLectura: true },
-        async (tx): Promise<R> => {
-          const permiso = await exigirAccion(
-            dependencias.reglas,
-            D.estadiasPendientesDeFacturar.accion,
-            () => tx.autorizacion.delActor(contexto),
-          );
-          if (!permiso.ok) return permiso;
-          const opera = comprobarQueOpera(
-            contexto.empresaId,
-            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
-          );
-          if (!opera.ok) return opera;
-          const alcance = exigirSucursal(
-            await tx.autorizacion.sucursalesDelActor(contexto),
-            aSucursalId(sucursalId),
-          );
-          if (!alcance.ok) return alcance;
-
-          const juntadas: { estadia: EstadiaPendiente; cursor: CursorDeEstadiasPendientes }[] = [];
-          let cursor = despuesDe ?? null;
-          let quedan = false;
-          for (let vuelta = 0; vuelta < MAXIMO_DE_VUELTAS; vuelta++) {
-            const candidatas = await tx.pendientesDeFacturar.candidatas(contexto.empresaId, {
-              sucursalId,
-              despuesDe: cursor,
-              limite: limite + 1,
-            });
-            for (const c of candidatas) {
-              const p = await pendienteDe(tx, contexto, sucursalId, c.estadiaId, hoy.valor);
-              if (p !== null) juntadas.push({ estadia: p, cursor: c });
-              cursor = c;
-            }
-            quedan = candidatas.length > limite;
-            if (!quedan || juntadas.length > limite) break;
-          }
-          const pagina = juntadas.slice(0, limite);
-          const siguiente =
-            juntadas.length > limite
-              ? (pagina[pagina.length - 1]?.cursor ?? null)
-              : quedan
-                ? cursor
-                : null;
-          return ok({ estadias: pagina.map((j) => j.estadia), siguiente });
-        },
-      );
-    },
-  };
+export async function estadiasPendientesDeFacturarEnTx(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  dato: Readonly<{
+    sucursalId: string;
+    hoy: FechaCivil;
+    despuesDe: CursorDeEstadiasPendientes | null;
+    limite: number;
+  }>,
+): Promise<EstadiasPendientes> {
+  const { sucursalId, hoy, limite } = dato;
+  const juntadas: { estadia: EstadiaPendiente; cursor: CursorDeEstadiasPendientes }[] = [];
+  let cursor = dato.despuesDe;
+  let quedan = false;
+  for (let vuelta = 0; vuelta < MAXIMO_DE_VUELTAS; vuelta++) {
+    const candidatas = await tx.pendientesDeFacturar.candidatas(contexto.empresaId, {
+      sucursalId,
+      despuesDe: cursor,
+      limite: limite + 1,
+    });
+    for (const c of candidatas) {
+      const p = await pendienteDe(tx, contexto, sucursalId, c.estadiaId, hoy);
+      if (p !== null) juntadas.push({ estadia: p, cursor: c });
+      cursor = c;
+    }
+    quedan = candidatas.length > limite;
+    if (!quedan || juntadas.length > limite) break;
+  }
+  const pagina = juntadas.slice(0, limite);
+  const siguiente =
+    juntadas.length > limite ? (pagina[pagina.length - 1]?.cursor ?? null) : quedan ? cursor : null;
+  return { estadias: pagina.map((j) => j.estadia), siguiente };
 }
