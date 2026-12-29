@@ -113,7 +113,7 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
       conteo: { billetes, monedas: pesos(monedas) },
       otros: [],
       conformeGeneral: true,
-      observacion: null,
+      observacion: "No sé de dónde sale",
     });
     if (!r.ok) throw new Error(`no se pudo cerrar: ${JSON.stringify(r.error)}`);
   };
@@ -287,7 +287,7 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
         conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: pesos("0.30") },
         otros: [],
         conformeGeneral: true,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       expect(cierre.ok && cierre.valor.arqueo.map((l) => l.esperado.monto).sort()).toEqual(
         preparado.valor.lineas.map((l) => l.esperado.monto).sort(),
@@ -664,7 +664,7 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
           conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: CERO },
           otros: [],
           conformeGeneral: true,
-          observacion: null,
+          observacion: "No sé de dónde sale",
         }),
       ).toEqual(noEncontrada);
       expect(

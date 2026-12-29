@@ -76,6 +76,17 @@ export function FormularioDeCierre({
   const ocupado = cierre.ocupado || cancelacion.ocupado;
   const total = totalContadoDelEfectivo(conteo.denominaciones, estado.billetes, estado.monedas);
   const difDelEfectivo = diferenciaDelEfectivo(total, vista.efectivo.esperado);
+  // La vista previa de la pantalla; quién decide si hay diferencia es el servidor al cerrar.
+  const hayDiferencia =
+    difDelEfectivo.tono !== null ||
+    vista.otros.some(
+      (fila) =>
+        diferenciaDeUnMedio(
+          fila,
+          estado.contados[fila.clave] ?? "",
+          estado.conformes[fila.clave] === true,
+        ).tono !== null,
+    );
   return (
     <CuerpoDeFormularioDeCaja
       alEnviar={() => {
@@ -217,7 +228,12 @@ export function FormularioDeCierre({
       })}
       <Campo
         dato="observacion-de-cierre-de-caja"
-        etiqueta={texto({}, "caja.arqueo.observacion_opcional")}
+        etiqueta={texto(
+          {},
+          hayDiferencia
+            ? "caja.arqueo.explicacion_de_la_diferencia"
+            : "caja.arqueo.observacion_opcional",
+        )}
         valor={observacion}
         alCambiar={(v) => {
           setObservacion(limitarElTexto(v, largoMaximoDeLaObservacion));
@@ -225,6 +241,19 @@ export function FormularioDeCierre({
         autoComplete="off"
         deshabilitado={ocupado}
       />
+      {hayDiferencia ? (
+        <div>
+          <Boton
+            variante="secundaria"
+            alTocar={() => {
+              setObservacion(texto({}, "caja.arqueo.no_se_de_donde_sale"));
+            }}
+            enviando={ocupado}
+          >
+            {texto({}, "caja.arqueo.no_se_de_donde_sale")}
+          </Boton>
+        </div>
+      ) : null}
     </CuerpoDeFormularioDeCaja>
   );
 }
