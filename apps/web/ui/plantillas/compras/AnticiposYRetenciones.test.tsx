@@ -48,6 +48,7 @@ describe("HojaDeAplicarAnticipo", () => {
           { valor: B, etiqueta: "03/12/2026 · $ 100,10", disponible: "100.10" },
         ]}
         tope="250.55"
+        pedidos={[]}
         textos={textos}
       />,
     );
@@ -75,6 +76,7 @@ describe("HojaDeAplicarAnticipo", () => {
           { valor: A, etiqueta: "Factura A 0001-00000123 · $ 500,00", disponible: "500.00" },
         ]}
         tope="1000.00"
+        pedidos={[]}
         textos={textos}
       />,
     );
@@ -93,6 +95,36 @@ describe("HojaDeAplicarAnticipo", () => {
     expect(datos.get("pagoId")).toBeNull();
   });
 
+  it("si la factura elegida está en un pedido, pregunta y no aplica sin contestar; la respuesta viaja", async () => {
+    const accion = ok();
+    await render(
+      <HojaDeAplicarAnticipo
+        accion={accion}
+        elegir="FACTURA"
+        opciones={[
+          { valor: A, etiqueta: "Factura A 0001-00000123 · $ 500,00", disponible: "500.00" },
+          { valor: B, etiqueta: "Factura A 0001-00000124 · $ 90,00", disponible: "90.00" },
+        ]}
+        tope="1000.00"
+        pedidos={[{ pedidoId: "P1", etiqueta: "(PP-0001)", comprobanteIds: [B] }]}
+        textos={textos}
+      />,
+    );
+    await userEvent.click(page.getByRole("button", { name: "Aplicar anticipo" }));
+    const dialogo = page.getByRole("dialog");
+    const aplicar = dialogo.getByRole("button", { name: "Aplicar anticipo" });
+    // La primera factura no está en ningún pedido: no se pregunta.
+    expect(dialogo.getByLabelText(/es el del pedido/).elements()).toHaveLength(0);
+    await userEvent.selectOptions(dialogo.getByLabelText("Factura"), B);
+    await expect.element(aplicar).toBeDisabled();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await userEvent.selectOptions(dialogo.getByLabelText(/es el del pedido/), "NO");
+    await expect.element(aplicar).toBeEnabled();
+    tocar(aplicar);
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    expect((accion.mock.calls[0]?.[1] as FormData).get("pedido:P1")).toBe("NO");
+  });
+
   it("doble toque = UNA llamada y el error con el genérico", async () => {
     const { accion, liberar } = colgada();
     await render(
@@ -101,6 +133,7 @@ describe("HojaDeAplicarAnticipo", () => {
         elegir="ANTICIPO"
         opciones={[{ valor: A, etiqueta: "01/12/2026 · $ 10,00", disponible: "10.00" }]}
         tope="50.00"
+        pedidos={[]}
         textos={textos}
       />,
     );
@@ -122,6 +155,7 @@ describe("SeccionDeAnticiposDelComprobante", () => {
     pendiente: "800.00",
     aplicaciones: [{ pagoId: A, fechaDePago: "2026-12-01", aplicado: "200.00" }],
     anticipos: [{ pagoId: B, fechaDePago: "2026-12-03", pendiente: "300.00" }],
+    pedidos: [],
     acciones: { aplicar: ok(), deshacer: () => ok() },
     textos,
   };

@@ -371,6 +371,7 @@ export async function aplicarElAnticipoDelProveedor(
         pagoId: fijo.pagoId ?? textoDe(datos, "pagoId"),
         comprobanteId: fijo.comprobanteId ?? textoDe(datos, "comprobanteId"),
         importe: textoDe(datos, "importe"),
+        ...respuestasSobrePedidosDe(datos),
       }),
     ),
     ruta,
