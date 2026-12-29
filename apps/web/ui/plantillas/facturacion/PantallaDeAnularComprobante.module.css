@@ -53,8 +53,9 @@
   font-weight: var(--tipo-peso-fuerte);
 }
 
+/* El nombre de una nota pide lugar para leerse: si no lo tiene al lado del importe y el estado, ellos bajan de renglón. */
 .descripcion {
-  flex: 1;
+  flex: 1 1 min(15ch, 100%);
   min-width: 0;
   font-weight: var(--tipo-peso-fuerte);
   overflow-wrap: anywhere;
@@ -69,6 +70,7 @@
 
 .fila {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--espacio-3);
   margin: 0;
@@ -85,6 +87,7 @@
 /* Un importe no se corta entre sus cifras: la que cede es la etiqueta (dictamen de Diseño; a 360 px «$ 50,0 / 0»). */
 .fila > .importe {
   min-width: min-content;
+  margin-left: auto;
   overflow-wrap: break-word;
 }
 
@@ -151,19 +154,21 @@
 
 .acciones {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--espacio-3);
   padding-top: var(--espacio-2);
 }
 
 .accion {
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
 }
 
 /* «Cancelar» navega (vuelve al detalle): un enlace con el aspecto del botón secundario. */
 .cancelar {
   display: inline-flex;
   flex: 1;
+  min-width: min-content;
   align-items: center;
   justify-content: center;
   min-height: var(--objetivo-minimo);

@@ -74,6 +74,7 @@ export type ErrorDeVentas =
       comprobanteId: string;
       /** La factura ya tiene nota de crédito por una parte: falta la del resto. */
       acreditadoEnParte?: true;
+      restoEnTramite?: string;
     }>
   /** E1: fiscal rechazó facturar (punto de venta, certificado, total, receptor…): `causa` es el error de fiscal ya traducido por la composición. */
   | Readonly<{ error: "FACTURACION_FALLIDA"; causa: ErrorDelFacturador }>

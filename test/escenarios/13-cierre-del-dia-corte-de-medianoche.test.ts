@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel, corte de día de la caja a las 00:00 hora Argentina, UTC−3): una mesa paga a las 23:50 del 9 de noviembre y otra a las 00:10 del
+ * SITUACIÓN REAL (restaurante del hotel, corte de día de la caja a las 00:00 hora Argentina, UTC−3): una mesa paga a las 23:50 del 9 de noviembre y otra a las 00:10 del
  * 10. En UTC las dos caen el 10 (02:50Z y 03:10Z): cada venta tiene que quedar en SU día de Argentina, en el ticket, en la caja y en la salida de stock. Cada turno tiene su caja abierta
  * a su hora (la del 9 a las 23:40, la del 10 a las 00:05); la lista de tickets de cada día trae solo los suyos.
  *

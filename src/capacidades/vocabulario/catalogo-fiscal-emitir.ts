@@ -117,4 +117,19 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
   "fiscal.pantalla.pendientes_titulo": { porDefecto: "Pendientes de facturar" },
   // Decisión 175 (lo menos posible) y el patrón del aviso vacío de `listado.html`; el vacío de comprobantes («Todavía no emitiste comprobantes») sería falso acá.
   "fiscal.pantalla.pendientes_vacio": { porDefecto: "No hay ventas pendientes de facturar" },
+  // El rechazo del tope de las notas de crédito (dueño, 29/12/2026, DEC-FIS-094).
+  "error.fiscal_nota_en_tramite": {
+    porDefecto: "Hay una nota de crédito de {importe} en trámite en ARCA.",
+    largoMaximo: 160,
+    marcadores: ["importe"],
+    usos: "pendiente",
+    fuente: { decision: "DEC-FIS-094" },
+  },
+  "error.fiscal_nota_supera_lo_facturado": {
+    porDefecto: "La nota no puede superar lo que falta acreditar de la factura: {importe}.",
+    largoMaximo: 160,
+    marcadores: ["importe"],
+    usos: "pendiente",
+    fuente: { decision: "DEC-FIS-094" },
+  },
 } as const;

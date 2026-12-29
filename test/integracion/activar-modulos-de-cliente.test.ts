@@ -10,8 +10,6 @@ import { armarCasosDeLaLista } from "../../scripts/ejecutar-caso-desde-archivo";
 import { ejecutarCreacionDelPrimerAdmin } from "../../scripts/ejecutar-crear-primer-admin";
 import { ejecutorDeCasos } from "../../scripts/ejecutar-preparar-empresa-de-pruebas";
 import { leerEstadoDeModulos } from "../../src/adaptadores/postgres/estado-de-modulos";
-import { leerEstadoDePerillas } from "../../src/adaptadores/postgres/estado-de-perillas";
-import { CATALOGO_DE_PERILLAS } from "../../src/capacidades/planes/perillas";
 import { armarPlataforma } from "../../src/composicion/plataforma";
 import { crearBaseAparte, cuitUnico } from "./entorno";
 
@@ -140,7 +138,6 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
           seleccion,
           entorno,
           leerEstado: leerEstadoDeModulos,
-          leerEstadoDePerillas,
           ejecutarCaso: ejecutorDeCasos({
             entorno,
             ahora: () => new Date(),
@@ -232,55 +229,39 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     expect(await correr("aplicar", "administracion")).toBe(2);
     expect(await auditorias()).toBe(antes);
 
-    // Modo «todo»: lo que falta de módulos y todas las perillas INTERRUPTOR (menos la excepción y lo que el plan ya trae), sin elegir nada; completa lo que falta en cada corrida.
+    // Modo «todo»: NO escribe (ni repetido, ni dos a la vez, ni con perillas): muestra lo que falta y la selección para confirmarlo con «aplicar».
     const ajustes = () => n("select count(*) as n from ajuste_de_perilla");
-    const interruptores = Object.entries(CATALOGO_DE_PERILLAS)
-      .filter(([, d]) => d.tipo === "INTERRUPTOR")
-      .map(([k]) => k)
-      .filter(
-        (p) =>
-          // El plan del hotel ya trae encendidas las dos de la carta (hdn.json): no se ajustan.
-          !["vidriera_por_qr", "vidriera_modelo_libro"].includes(p),
-      );
-    expect(await ajustes()).toBe(0);
-    // «todo» con selección se rechaza sin escribir.
+    const auditoriasPrevias = await auditorias();
+    const versionesAntes = await versiones();
+    const asignacionesAntes = await asignaciones();
     expect(await correr("todo", MODULO)).toBe(2);
+    salida.length = 0;
+    expect(await Promise.all([correr("todo", ""), correr("todo", "")])).toEqual([0, 0]);
+    expect(await auditorias()).toBe(auditoriasPrevias);
+    expect(await versiones()).toBe(versionesAntes);
+    expect(await asignaciones()).toBe(asignacionesAntes);
     expect(await ajustes()).toBe(0);
-    const [t1, t2] = await Promise.all([correr("todo", ""), correr("todo", "")]);
-    expect([t1, t2].includes(0), salida.join("\n")).toBe(true);
-    expect(await correr("todo", ""), salida.join("\n")).toBe(0);
-    expect(await versiones()).toBe(3);
-    expect(await asignaciones()).toBe(3);
-    expect(await ajustes()).toBe(interruptores.length);
-    const encendidas = (
-      await dueno.query<{ perilla: string; valor: string }>(
-        "select perilla, valor from ajuste_de_perilla order by perilla",
-      )
-    ).rows;
-    expect(encendidas.map((a) => a.perilla).sort()).toEqual([...interruptores].sort());
-    expect(encendidas.every((a) => a.valor === "1")).toBe(true);
-    // Los límites no se tocan; la perilla de cobro entra (decisión del dueño).
-    expect(encendidas.some((a) => a.perilla === "facturar_antes_de_cobrar")).toBe(true);
-    expect(encendidas.some((a) => a.perilla === "cajas_por_sucursal")).toBe(false);
+    const PREFIJO = "Para confirmar, corré «aplicar» con los módulos: ";
+    const seleccion = salida.find((l) => l.startsWith(PREFIJO))?.slice(PREFIJO.length) ?? "";
+    expect(seleccion, salida.join("\n")).not.toBe("");
 
-    // Llega el día: el plan con todos los módulos rige y la corrida siguiente los activa a todos (sin tocar de nuevo las perillas).
+    // Confirmar con «aplicar» y la lista mostrada: publica hoy, activa cuando rige, y ninguna perilla se toca.
+    expect(await correr("aplicar", seleccion), salida.join("\n")).toBe(0);
     await dueno.query("set session_replication_role = replica");
     await dueno.query(
       "update plan_de_tenant set vigente_desde = creado_en - interval '30 seconds' where numero = 3",
     );
     await dueno.query("set session_replication_role = origin");
-    expect(await correr("todo", ""), salida.join("\n")).toBe(0);
+    expect(await correr("aplicar", seleccion), salida.join("\n")).toBe(0);
     expect(await n("select count(*) as n from modulo_de_empresa where activo")).toBe(
       listaCerradaDeModulos().length,
     );
-    expect(await ajustes()).toBe(interruptores.length);
-    // Repetir no cambia nada.
-    const auditoriasTodo = await auditorias();
+    expect(await ajustes()).toBe(0);
+    // Con todo activo, «todo» y «ver» siguen sin escribir.
+    const auditoriasFinales = await auditorias();
     expect(await correr("todo", "")).toBe(0);
-    expect(await auditorias()).toBe(auditoriasTodo);
-    expect(await ajustes()).toBe(interruptores.length);
-    // El diagnóstico no escribe.
     expect(await correr("ver", ""), salida.join("\n")).toBe(0);
-    expect(await auditorias()).toBe(auditoriasTodo);
+    expect(await auditorias()).toBe(auditoriasFinales);
+    expect(await ajustes()).toBe(0);
   });
 });

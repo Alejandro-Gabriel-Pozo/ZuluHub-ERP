@@ -5,7 +5,7 @@ import { armarElDado, type ElDado } from "./dado";
 
 /**
  * CONDUCTA ACTUAL, A REVISAR (documenta lo que hace hoy el sistema; no es una decisión del dueño).
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): el turno noche no cierra su caja a las 00:00 y sigue vendiendo. A las 00:10 del 10 una mesa paga con la caja que se abrió
+ * SITUACIÓN REAL (restaurante del hotel): el turno noche no cierra su caja a las 00:00 y sigue vendiendo. A las 00:10 del 10 una mesa paga con la caja que se abrió
  * el 9: la venta cobrada queda en la jornada de la SESIÓN de caja (el 9), aunque el reloj de Argentina ya diga 10; si en cambio se cierra la cuenta sin cobrar a la misma hora, el ticket
  * queda en el día del reloj (el 10). Es la regla de P17, que la prueba existente fija a propósito; acá se deja visible porque un cajero que olvida cerrar la caja suma las ventas del día
  * nuevo al día viejo, y el dueño puede querer otra cosa (por ejemplo, avisar o forzar el cierre).

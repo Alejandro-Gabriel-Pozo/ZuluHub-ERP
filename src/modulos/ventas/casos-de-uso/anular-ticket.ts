@@ -230,6 +230,9 @@ async function anular(
       ...(comprobante.valor.vigente.acreditadoEnParte === true
         ? { acreditadoEnParte: true as const }
         : {}),
+      ...(comprobante.valor.vigente.restoEnTramite === undefined
+        ? {}
+        : { restoEnTramite: comprobante.valor.vigente.restoEnTramite }),
     });
   }
 

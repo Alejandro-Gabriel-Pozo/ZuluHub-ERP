@@ -816,7 +816,7 @@ describe.skipIf(base === null)("cierre del día: lo que aporta caja", () => {
                   ]
                 : [],
             conformeGeneral: modo === "CONFORME",
-            observacion: null,
+            observacion: "No sé de dónde sale",
           });
           if (!cerrada.ok) throw new Error(JSON.stringify(cerrada.error));
         }

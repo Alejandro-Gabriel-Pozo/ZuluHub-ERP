@@ -133,7 +133,7 @@ describe("Contar", () => {
     await userEvent.fill(medio("Tarjeta de débito · Posnet 1").getByLabelText("Contado"), "52300");
     await userEvent.click(medio("QR · Sin cuenta").getByRole("button", { name: "Conforme" }));
     await userEvent.fill(
-      page.getByLabelText("Observación (opcional)"),
+      page.getByLabelText("¿Por qué hay diferencia?"),
       "Faltaron 100 pesos de vuelto",
     );
     const enviar = page.getByRole("button", { name: "Cerrar caja" });
@@ -160,6 +160,24 @@ describe("Contar", () => {
     await vi.waitFor(() => {
       expect(alCerrar).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("con diferencia se pide decir por qué, con «No sé de dónde sale» de un toque; sin diferencia queda «Observación (opcional)»", async () => {
+    await render(formulario());
+    const sugerida = () => page.getByRole("button", { name: "No sé de dónde sale" });
+    await expect.element(page.getByLabelText("Observación (opcional)")).toBeVisible();
+    expect(sugerida().elements()).toHaveLength(0);
+    await userEvent.fill(billete("$ 100"), "1");
+    await expect.element(page.getByLabelText("¿Por qué hay diferencia?")).toBeVisible();
+    await userEvent.click(sugerida());
+    await expect
+      .element(page.getByLabelText("¿Por qué hay diferencia?"))
+      .toHaveValue("No sé de dónde sale");
+    await userEvent.click(page.getByRole("button", { name: "Cerrar caja" }));
+    await vi.waitFor(() => {
+      expect(cerrar).toHaveBeenCalledTimes(1);
+    });
+    expect(cerrar.mock.calls[0]?.[0]).toMatchObject({ observacion: "No sé de dónde sale" });
   });
 
   it("la observación no pasa del largo que dice su dato", async () => {

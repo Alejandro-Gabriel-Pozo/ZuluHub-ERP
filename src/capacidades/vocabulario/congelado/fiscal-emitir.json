@@ -91,5 +91,23 @@
   },
   "fiscal.pantalla.pendientes_vacio": {
     "porDefecto": "No hay ventas pendientes de facturar"
+  },
+  "error.fiscal_nota_en_tramite": {
+    "porDefecto": "Hay una nota de crédito de {importe} en trámite en ARCA.",
+    "largoMaximo": 160,
+    "marcadores": ["importe"],
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-FIS-094"
+    }
+  },
+  "error.fiscal_nota_supera_lo_facturado": {
+    "porDefecto": "La nota no puede superar lo que falta acreditar de la factura: {importe}.",
+    "largoMaximo": 160,
+    "marcadores": ["importe"],
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-FIS-094"
+    }
   }
 }

@@ -9,6 +9,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
+import type { AccesoALaNota } from "../cobrar/acceso-a-la-nota";
 import { AnularElTicket } from "../cobrar/AnularElTicket.cliente";
 import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { useSinConfirmar } from "../../patrones/pendientes-de-confirmar";
@@ -45,6 +46,7 @@ export type PropsDeFichaDelTicket = Readonly<{
   textosDeCobrar: TextosDeCobrar;
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
   /** Solo si quien mira puede compensar (lo decide la página): ver `AnularElTicket`. */
+  accesoALaNota?: AccesoALaNota | undefined;
   accesoACompensar?: Readonly<{ href: string; texto: string }> | undefined;
   /** El papel del ticket (lectura: repetirla no cambia nada ni deja registro). */
   imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
@@ -73,6 +75,7 @@ export function FichaDelTicket({
   textosDeCobrar,
   anular,
   accesoACompensar,
+  accesoALaNota,
   imprimir,
   hojaDeDevolver,
   ofreceSinNota,
@@ -322,7 +325,9 @@ export function FichaDelTicket({
           textos={textosDeCobrar}
           deLaMesa={ficha.deLaMesa}
           quedaAFavor={ficha.quedaAFavorAlAnular}
+          yaPagado={ficha.yaPagadoAlAnular}
           accesoACompensar={accesoACompensar}
+          accesoALaNota={accesoALaNota}
           devolucion={
             // Lo que ya quedó a favor por una nota de crédito no se devuelve otra vez por la caja.
             ficha.estado === "COBRADO" &&
