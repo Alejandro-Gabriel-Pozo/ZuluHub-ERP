@@ -49,7 +49,7 @@ describe("CATALOGO_DE_CONTROLES", () => {
     }
   });
 
-  it("solo la existencia negativa (DEC-STK-011), el lote vencido (DEC-STK-036) y el ingreso sin identificar nacen en AVISAR; el resto del catálogo nace en PERMITIR", () => {
+  it("solo la existencia negativa (DEC-STK-011), el lote vencido (DEC-STK-039) y el ingreso sin identificar nacen en AVISAR; el resto del catálogo nace en PERMITIR", () => {
     const nacen = Object.keys(CATALOGO_DE_CONTROLES).map((c) => [c, nivelDeNacimientoDe(c)]);
     expect(nacen.filter(([, nivel]) => nivel === "AVISAR")).toEqual([
       ["stock.existencia_negativa", "AVISAR"],

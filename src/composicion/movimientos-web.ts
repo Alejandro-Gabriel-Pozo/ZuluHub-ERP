@@ -104,7 +104,7 @@ const comoHecho = (s: Hecho): Hecho => ({ movimientoId: s.movimientoId, yaExisti
 /** Lo que confirma la persona que vio el aviso: solo el control de existencia negativa, y solo si lo confirmó (con el nivel PERMITIR el servidor no lo necesita y no cambia nada). */
 const confirmaciones = (confirmar: boolean) =>
   confirmar ? { confirmaciones: [CONTROL_DE_NEGATIVO] } : {};
-/** En una entrada, lo único que se confirma es el lote vencido (DEC-STK-036). */
+/** En una entrada, lo único que se confirma es el lote vencido (DEC-STK-039). */
 const confirmacionDeVencido = (confirmar: boolean | undefined) =>
   confirmar === true ? { confirmaciones: [CONTROL_DE_LOTE_VENCIDO] } : {};
 

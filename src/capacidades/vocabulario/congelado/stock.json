@@ -587,28 +587,28 @@
     "marcadores": ["fecha"],
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-STK-036"
+      "decision": "DEC-STK-039"
     }
   },
   "stock.lote_vencido.detalle": {
     "porDefecto": "Va a entrar marcado «Vencido»: no se usa para vender ni producir",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-STK-036"
+      "decision": "DEC-STK-039"
     }
   },
   "stock.lote_vencido.corregir": {
     "porDefecto": "Corregir la fecha",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-STK-036"
+      "decision": "DEC-STK-039"
     }
   },
   "stock.lote_vencido.cargar": {
     "porDefecto": "Cargar igual",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-STK-036"
+      "decision": "DEC-STK-039"
     }
   }
 }

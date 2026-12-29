@@ -1,5 +1,5 @@
-/** Mercadería que entra ya vencida (DEC-STK-036): los textos literales que el dueño aprobó el 29/12/2026. En su archivo para que el de stock no pase de 400 líneas. */
-const USO = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-036" } } as const;
+/** Mercadería que entra ya vencida (DEC-STK-039): los textos literales que el dueño aprobó el 29/12/2026. En su archivo para que el de stock no pase de 400 líneas. */
+const USO = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-039" } } as const;
 
 export const TEXTOS_DE_LOTE_VENCIDO = {
   "stock.lote_vencido.titulo": {

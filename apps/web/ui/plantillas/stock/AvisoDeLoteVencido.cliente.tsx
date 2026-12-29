@@ -18,7 +18,7 @@ export function tituloDeLoteVencido(
 }
 
 /**
- * «Este lote venció el …» (DEC-STK-036): va DENTRO del formulario de la entrada. «Cargar igual» reenvía el mismo formulario (la misma clave: no duplica) con `confirmarVencido`, que solo existe mientras
+ * «Este lote venció el …» (DEC-STK-039): va DENTRO del formulario de la entrada. «Cargar igual» reenvía el mismo formulario (la misma clave: no duplica) con `confirmarVencido`, que solo existe mientras
  * el aviso está abierto; «Corregir la fecha» (o Escape) lo cierra sin mandar nada.
  */
 export function AvisoDeLoteVencido({

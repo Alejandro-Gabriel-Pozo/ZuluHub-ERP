@@ -54,7 +54,7 @@ const formaDeCarga = z
     depositoId: identificador,
     renglones: z.array(formaDeRenglon).min(1).max(MAXIMO_DE_RENGLONES),
     confirmar: z.enum(["", "1"]).optional(),
-    /** «Cargar igual» del aviso de lote vencido (DEC-STK-036); aparte del aviso de existencia previa. */
+    /** «Cargar igual» del aviso de lote vencido (DEC-STK-039); aparte del aviso de existencia previa. */
     confirmarVencido: z.enum(["", "1"]).optional(),
   })
   .strict();

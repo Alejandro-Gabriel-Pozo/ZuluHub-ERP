@@ -29,7 +29,7 @@ const formaDeMovimiento = z.object({
   loteCodigo: texto.optional(),
   loteVence: texto.optional(),
   confirmar: z.enum(["", "1"]).optional(),
-  /** La persona vio «Este lote venció el…» y tocó «Cargar igual» (DEC-STK-036). Campo aparte: confirmar otra cosa no confirma esto. */
+  /** La persona vio «Este lote venció el…» y tocó «Cargar igual» (DEC-STK-039). Campo aparte: confirmar otra cosa no confirma esto. */
   confirmarVencido: z.enum(["", "1"]).optional(),
 });
 export type EntradaWebDeMovimiento = Readonly<{

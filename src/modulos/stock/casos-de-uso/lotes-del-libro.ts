@@ -58,7 +58,7 @@ export type LotesDelPedido = Readonly<{
    * se pisan en silencio, una gana y la otra se rechaza. Las entradas de compras y producción no lo piden y siguen como siempre.
    */
   exigirMismasFechas?: boolean;
-  /** La entrada MANUAL (no producción ni compras): un lote ya vencido no se rechaza, lo decide el control `stock.lote_vencido` (avisar y dejar seguir; DEC-STK-036). */
+  /** La entrada MANUAL (no producción ni compras): un lote ya vencido no se rechaza, lo decide el control `stock.lote_vencido` (avisar y dejar seguir; DEC-STK-039). */
   vencidoSeAvisa?: boolean;
   /** La persona confirmó que entra vencida (lo completa el libro con las confirmaciones del pedido). */
   vencidoConfirmado?: boolean;

@@ -38,7 +38,7 @@ export const CATALOGO_DE_CONTROLES = {
     descripcion: "Una salida o una transferencia que deja la existencia de un artículo en negativo",
     nivelDeNacimiento: "AVISAR",
   },
-  // stock (S04, dueño 29/12/2026): la mercadería que llega ya vencida se puede registrar; entra marcada «Vencido» y no se usa para vender ni producir (DEC-STK-036).
+  // stock (S04, dueño 29/12/2026): la mercadería que llega ya vencida se puede registrar; entra marcada «Vencido» y no se usa para vender ni producir (DEC-STK-039).
   "stock.lote_vencido": {
     descripcion: "Mercadería que entra con la fecha de vencimiento ya pasada",
     nivelDeNacimiento: "AVISAR",

@@ -236,7 +236,7 @@ describe("FormularioDeMovimiento", () => {
     });
   });
 
-  it("lote ya vencido (DEC-STK-036): muestra el aviso; «Corregir la fecha» no manda nada y «Cargar igual» reenvía confirmando", async () => {
+  it("lote ya vencido (DEC-STK-039): muestra el aviso; «Corregir la fecha» no manda nada y «Cargar igual» reenvía confirmando", async () => {
     const aviso = {
       error: {
         codigo: "STOCK_LOTE_VENCIDO_AVISA",

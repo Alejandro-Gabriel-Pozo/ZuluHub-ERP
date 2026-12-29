@@ -7,7 +7,7 @@ import type { ControlDeStock, ErrorDeStock } from "./errores";
 export const CONTROL_DE_LOTE_VENCIDO: ControlDeStock = "stock.lote_vencido";
 
 /**
- * Mercadería que entra ya vencida (dueño, 29/12/2026; DEC-STK-036): con el control en `AVISAR` y sin confirmar, no se escribe nada (`LOTE_VENCIDO_SIN_CONFIRMAR`); confirmada, o con `PERMITIR`, entra y queda
+ * Mercadería que entra ya vencida (dueño, 29/12/2026; DEC-STK-039): con el control en `AVISAR` y sin confirmar, no se escribe nada (`LOTE_VENCIDO_SIN_CONFIRMAR`); confirmada, o con `PERMITIR`, entra y queda
  * en la auditoría quién siguió, con la misma transacción del movimiento. Que no se use para vender ni producir lo decide la disponibilidad por fecha (`dominio/disponibilidad.ts`): acá no se marca nada.
  */
 export async function ingresarLoteVencido(
