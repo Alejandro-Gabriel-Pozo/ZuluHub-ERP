@@ -11,7 +11,6 @@ import { formatearCantidad, formatearImporteSinCortes } from "../../patrones/for
 import {
   diferenciaDe,
   sumaDeImportes,
-  importeDeLaCajaParaMostrar,
   rotuloDeLaCuenta,
   rotuloDelMedio,
   tonoDeLaDiferencia,
@@ -111,7 +110,7 @@ export function vistaDelConteo(c: ConteoDeLaCaja): VistaDelConteo {
         titulo: rotuloDelMedio(l.medioTipo, l.medioNombre),
         cuenta: rotuloDeLaCuenta(l.medioTipo, l.cuentaNombre),
         esperado: l.esperado.monto,
-        esperadoParaMostrar: importeDeLaCajaParaMostrar(l.esperado),
+        esperadoParaMostrar: formatearImporteSinCortes(l.esperado.monto),
       })),
   };
 }
