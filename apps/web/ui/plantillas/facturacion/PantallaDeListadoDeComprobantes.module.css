@@ -198,18 +198,20 @@
 /* Con letra grande en celular el importe baja de renglón en vez de aplastar los datos. Solo «Pendientes». Chequeo: `PantallaDePendientesDeFacturar.test.tsx`. */
 .tarjetasEnTodoAncho .tarjeta {
   flex-wrap: wrap;
-  container-type: inline-size;
 }
 
 .tarjetasEnTodoAncho .datos {
   flex: 1 1 8rem;
 }
 
+/* El importe nunca ensancha la tarjeta: baja entero de renglón y, solo si ni así entra (muy largo con letra muy grande), se corta, como en «Revisar». */
 .tarjetasEnTodoAncho .cifras {
+  max-width: 100%;
   margin-left: auto;
 }
 
-/* Un importe muy largo con letra grande no entra en la tarjeta ni solo en su renglón: se achica hasta entrar, sin partirse ni salirse. */
 .tarjetasEnTodoAncho .importe {
-  font-size: min(var(--tipo-tamano-medio), 9cqi);
+  overflow-wrap: break-word;
+  text-align: right;
+  white-space: normal;
 }

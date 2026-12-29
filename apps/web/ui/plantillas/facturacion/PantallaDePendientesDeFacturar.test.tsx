@@ -194,12 +194,16 @@ describe("pendientes de facturar", () => {
           expect(datos?.getBoundingClientRect().width).toBeGreaterThanOrEqual(
             Math.min(8 * letra, util) - 1,
           );
-          // El importe va en un solo renglón.
-          const rango = document.createRange();
-          rango.selectNodeContents(cifras?.firstElementChild as Element);
-          expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
-          expect(cifras?.getBoundingClientRect().right).toBeLessThanOrEqual(360);
+          // El importe no se sale de la tarjeta.
+          expect(cifras?.getBoundingClientRect().right).toBeLessThanOrEqual(
+            tarjeta.getBoundingClientRect().right,
+          );
         }
+        // Un importe corriente queda en un solo renglón (el de la seña).
+        const corriente = page.getByText("$ 50.000,00").element();
+        const rango = document.createRange();
+        rango.selectNodeContents(corriente);
+        expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
       } finally {
         document.documentElement.style.fontSize = "";
         document.documentElement.style.removeProperty("--tipo-familia-cuerpo");

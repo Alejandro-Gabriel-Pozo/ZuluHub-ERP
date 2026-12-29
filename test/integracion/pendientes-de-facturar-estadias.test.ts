@@ -221,6 +221,12 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
   it("señas: la lista dice lo mismo que `cobrosDeSenaDeLaEstadiaEnTx`, con la estadía facturada o no", async () => {
     const e = await escenarioFacturable(m);
     const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    // El cobro de señas viene apagado de fábrica: se enciende como lo hace la plataforma (fechado antes del reloj de las pruebas).
+    await m.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+       select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+      [e.empresa, "2020-01-01T00:00:00Z"],
+    );
     const cobro = crearCobroDeReservas({ transacciones: transacciones(), reglas: m.reglas });
     const cobrar = async (estadiaId: string, monto: string) =>
       valorDe(
