@@ -3,7 +3,6 @@ import { exigirAccion } from "../capacidades/permisos/exigir";
 import {
   anularIngresoDeDineroEnTx,
   type ErrorAlAnularIngresoDeDinero,
-  type TxDeCaja,
 } from "../modulos/caja/publico";
 import {
   anularLaSenaEnElLibroEnTx,
@@ -35,7 +34,7 @@ export function crearAnulacionDeSenaParaReservas(
       const libro = await anularLaSenaEnElLibroEnTx(tx, contexto, entrada);
       if (!libro.ok) return libro;
       const caja = await anularIngresoDeDineroEnTx(
-        tx as unknown as TxDeCaja,
+        tx,
         contexto,
         persona,
         {

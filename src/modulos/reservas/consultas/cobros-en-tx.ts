@@ -32,7 +32,33 @@ export async function cobrosDeSenaDeLaEstadiaEnTx(
   dato: Donde,
 ): Promise<readonly CobroDeSena[] | null> {
   const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, dato);
-  return todos === null ? null : todos.filter((c) => !c.anulado).map(({ anulado, ...c }) => c);
+  return todos === null
+    ? null
+    : todos
+        .filter((c) => !c.anulado)
+        .map(
+          ({
+            cobroId,
+            estadiaId,
+            reservaId,
+            ingresoId,
+            asientoId,
+            total,
+            clienteId,
+            sucursalId,
+            creadoEn,
+          }) => ({
+            cobroId,
+            estadiaId,
+            reservaId,
+            ingresoId,
+            asientoId,
+            total,
+            clienteId,
+            sucursalId,
+            creadoEn,
+          }),
+        );
 }
 
 /** Todos, también los anulados (con `anulado`): es para mostrar la historia de la cuenta, no para sumar plata. */
