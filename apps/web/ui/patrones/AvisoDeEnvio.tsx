@@ -7,7 +7,7 @@ import { useEnLinea } from "./useEnLinea";
 export type OperacionEnviada =
   "cobro" | "devolucion" | "anulacion_de_devolucion" | "venta_a_cuenta" | "cargo_a_habitacion";
 
-export function textosDelEnvio(operacion: OperacionEnviada) {
+function textosDelEnvio(operacion: OperacionEnviada) {
   return {
     verificando: texto({}, `ventas.envio.${operacion}_verificando`),
     noFigura: texto({}, `ventas.envio.${operacion}_no_figura`),
