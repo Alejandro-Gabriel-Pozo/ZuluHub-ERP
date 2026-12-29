@@ -65,7 +65,8 @@ export function FormularioDePedirPago({
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
-  // «Mandar sin archivos» es el mismo envío con un «sí» aparte; cualquier otro botón lo manda vacío.
+  // «Mandar sin archivos» es el mismo envío con un «sí» aparte; cualquier otro envío lo manda vacío. NO es un botón de envío: si lo fuera, sería el primero del formulario y Enter en un campo lo dispararía.
+  const formulario = useRef<HTMLFormElement>(null);
   const sinArchivos = useRef<HTMLInputElement>(null);
   const marcarSinArchivos = (valor: "" | "si") => {
     if (sinArchivos.current !== null) sinArchivos.current.value = valor;
@@ -85,6 +86,7 @@ export function FormularioDePedirPago({
   const listo = marcadas.length > 0 && marcadas.every((f) => esPositivo(importeDe(f)));
   return (
     <form
+      ref={formulario}
       action={(datos) => {
         envio.enviar(datos);
         // Los datos ya salieron con lo elegido: el próximo envío arranca sin el «sí».
@@ -103,6 +105,8 @@ export function FormularioDePedirPago({
                 marcada={elegidas[f.comprobanteId] === true}
                 alCambiar={(marcada) => {
                   setElegidas((actuales) => ({ ...actuales, [f.comprobanteId]: marcada }));
+                  // Con otras facturas elegidas el aviso de antes ya no dice la verdad.
+                  setRechazoDescartado(resultado);
                 }}
               />
               {elegidas[f.comprobanteId] === true ? (
@@ -147,11 +151,12 @@ export function FormularioDePedirPago({
                     {textos.sacarFacturas}
                   </Boton>
                   <Boton
-                    tipo="submit"
+                    variante="secundaria"
                     enviando={envio.enviando}
                     deshabilitado={!listo || envio.incierto || !envio.enLinea}
                     alTocar={() => {
                       marcarSinArchivos("si");
+                      formulario.current?.requestSubmit();
                     }}
                   >
                     {textos.mandarSinArchivos}

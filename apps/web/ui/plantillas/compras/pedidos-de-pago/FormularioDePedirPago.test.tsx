@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { restaurarConexion, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import { FormularioDePedirPago, type ResultadoDePedirPago } from "./FormularioDePedirPago.cliente";
 import { textosDePedirPago } from "./textos-de-pedir-pago";
@@ -67,16 +67,34 @@ describe("«Pedir el pago»", () => {
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
     expect((accion.mock.calls[1]?.[1] as FormData).get("sinArchivos")).toBe("si");
 
-    // Volver a tocar el botón común no arrastra la elección.
-    await enviar().click();
+    // Enter en la nota o en el importe NO elige «sin archivos»: es el envío común.
+    await page.getByRole("textbox", { name: "Nota" }).click();
+    await userEvent.keyboard("{Enter}");
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
     expect((accion.mock.calls[2]?.[1] as FormData).get("sinArchivos")).toBe("");
+    await page.getByRole("textbox", { name: /^Importe a pagar/ }).click();
+    await userEvent.keyboard("{Enter}");
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(4));
+    expect((accion.mock.calls[3]?.[1] as FormData).get("sinArchivos")).toBe("");
+
+    // Volver a tocar el botón común no arrastra la elección.
+    await enviar().click();
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(5));
+    expect((accion.mock.calls[4]?.[1] as FormData).get("sinArchivos")).toBe("");
 
     await page.getByRole("button", { name: "Sacar facturas" }).click();
     await expect
       .element(page.getByRole("button", { name: "Sacar facturas" }))
       .not.toBeInTheDocument();
     await expect.element(page.getByRole("checkbox")).toBeChecked();
+
+    // Al cambiar las facturas elegidas el aviso de antes se va.
+    await enviar().click();
+    await expect.element(page.getByRole("button", { name: "Sacar facturas" })).toBeVisible();
+    await page.getByRole("checkbox").click();
+    await expect
+      .element(page.getByRole("button", { name: "Sacar facturas" }))
+      .not.toBeInTheDocument();
   });
 
   it("manda la factura con lo pendiente y la nota; un doble toque es UN envío", async () => {
