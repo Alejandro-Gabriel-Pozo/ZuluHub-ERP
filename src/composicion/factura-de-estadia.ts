@@ -2,36 +2,27 @@ import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirAccion } from "../capacidades/permisos/exigir";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { importeATexto, importeCero, importeDesdeTexto, sumar } from "../primitivas/dinero/importe";
-import { ARS } from "../primitivas/dinero/moneda";
+import { importeATexto } from "../primitivas/dinero/importe";
 import { sucursalId } from "../primitivas/identificadores/marca";
 import { uuidV5DeLista } from "../primitivas/identificadores/uuid-determinista";
 import { huellaDeComando } from "../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import { sumarDiasCiviles, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
 import { esErrorDePersistencia, type Transacciones } from "../puertos/transacciones";
-import {
-  emitirFacturaDeOrigenEnTx,
-  LIMITES_DE_COMPROBANTE,
-  puntoDeVentaId,
-  renglonesDeAlojamiento,
-  type RenglonDeOrigen,
-} from "../modulos/fiscal/publico";
+import { emitirFacturaDeOrigenEnTx, puntoDeVentaId } from "../modulos/fiscal/publico";
 import {
   cargosAFacturarEnTx,
   facturacionDeEstadiaEnTx,
   registrarFacturacionDeEstadiaEnTx,
 } from "../modulos/reservas/publico";
-import { renglonesDeTicketsCargadosEnTx } from "../modulos/ventas/publico";
+import { armarLaFacturaEnTx, consumosElegidos, enOrden } from "./armado-de-la-factura-de-estadia";
 import type { TxDeApp } from "./conexiones";
+import { fecha } from "./noches-de-la-factura-de-estadia";
 import type {
   EntradaDeFacturaDeEstadia,
   ErrorDeFacturaDeEstadia,
 } from "./factura-de-estadia-tipos";
-import { armarNochesDeLaEstadia, fecha } from "./noches-de-la-factura-de-estadia";
 import { receptorDeEntrada } from "./entradas-de-facturacion";
-import { aRenglonDeOrigen } from "./facturacion-de-tickets";
 
 /**
  * LA FACTURA DE UNA ESTADÍA (P2): noches y consumos de su cuenta, elegidos por quien factura, en UN comprobante. La composición es el único lugar donde se tocan Reservas, Ventas y Fiscal.
@@ -85,9 +76,6 @@ function validar(e: EntradaDeFacturaDeEstadia): ErrorDeFacturaDeEstadia | null {
   return null;
 }
 
-const enOrden = (registro: Readonly<Record<string, string>> | undefined) =>
-  Object.entries(registro ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
-
 const huellaDe = (e: EntradaDeFacturaDeEstadia): string =>
   huellaDeComando(
     "FACTURAR_ESTADIA",
@@ -136,82 +124,17 @@ async function enTx(
     sucursalId: entrada.sucursalId,
   });
   if (cuenta === null) return err("ESTADIA_SIN_CUENTA");
-  const consumos = entrada.consumos.map((id) =>
-    cuenta.pendientes.find((c) => c.id === id && c.origen === "CONSUMO"),
-  );
-  if (consumos.some((c) => c === undefined || c.ticketId === null)) {
-    return err("CARGOS_NO_PENDIENTES");
-  }
-  const armadas = await armarNochesDeLaEstadia(tx, contexto, entrada, cuenta);
-  if (!armadas.ok) return armadas;
-
-  const renglones: RenglonDeOrigen[] = [];
-  let total = importeCero(ARS);
-  if (armadas.valor.noches.length > 0) {
-    const alojamiento = renglonesDeAlojamiento(armadas.valor.noches, {
-      mostrarDescuento: false,
-      nombresEnEstaFactura: new Map(enOrden(entrada.nombresEnEstaFactura)),
-    });
-    if (alojamiento.ok) {
-      for (const r of alojamiento.valor.renglones) {
-        renglones.push({
-          descripcion: r.descripcion,
-          cantidad: r.cantidad,
-          unidad: null,
-          codigo: null,
-          precioUnitario: r.precioUnitario,
-          alicuota: r.alicuota,
-        });
-      }
-      total = sumar(total, alojamiento.valor.total);
-    } else if (alojamiento.error.codigo !== "SIN_NOCHES_A_FACTURAR" || consumos.length === 0) {
-      // Solo noches sin cargo junto con consumos: las noches no salen en un renglón y la factura es la de los consumos.
-      return alojamiento;
-    }
-  }
-
-  if (consumos.length > 0) {
-    const tickets = await renglonesDeTicketsCargadosEnTx(
-      tx,
-      contexto,
-      {
-        estadiaId: entrada.estadiaId,
-        ticketIds: consumos.map((c) => c?.ticketId as string),
-        largoMaximoDeLaDescripcion: LIMITES_DE_COMPROBANTE.descripcion,
-      },
-      reglas,
-    );
-    if (!tickets.ok) return tickets;
-    for (const cargo of consumos) {
-      const ticket = tickets.valor.find((t) => t.ticketId === cargo?.ticketId);
-      const importe = importeDesdeTexto(ARS, cargo?.importe as string);
-      if (
-        ticket === undefined ||
-        importeDesdeTexto(ARS, ticket.total).unidades !== importe.unidades
-      ) {
-        return err("CONSUMO_NO_COINCIDE");
-      }
-      for (const r of ticket.renglones) {
-        const convertido = aRenglonDeOrigen(r);
-        if (!convertido.ok) return convertido;
-        renglones.push(convertido.valor);
-      }
-      total = sumar(total, importe);
-    }
-  }
+  const consumos = consumosElegidos(cuenta, entrada.consumos);
+  if (consumos === null) return err("CARGOS_NO_PENDIENTES");
+  const armada = await armarLaFacturaEnTx(tx, reglas, contexto, entrada, cuenta, consumos);
+  if (!armada.ok) return armada;
+  const { renglones, total, elegidas, desde, hasta } = armada.valor;
   if (renglones.length === 0 || total.unidades <= 0n) return err("SIN_NADA_QUE_FACTURAR");
 
   const receptor = receptorDeEntrada(entrada.receptor);
   if (!receptor.ok) return err({ codigo: "RECEPTOR_INVALIDO" });
   const hoy = hoyEnArgentina(contexto.ahora);
   if (!hoy.ok) throw new RangeError(`no hay fecha de hoy: ${hoy.error}`);
-  const desde = fecha(armadas.valor.elegidas[0]?.noche ?? cuenta.entrada);
-  const ultima = armadas.valor.elegidas.at(-1)?.noche;
-  const siguiente = ultima === undefined ? null : sumarDiasCiviles(fecha(ultima) as FechaCivil, 1);
-  const hasta = siguiente === null ? fecha(cuenta.salida) : siguiente.ok ? siguiente.valor : null;
-  if (desde === null || hasta === null)
-    throw new RangeError("la estadía no tiene un período válido");
-
   const emitida = await emitirFacturaDeOrigenEnTx(
     tx,
     contexto,
@@ -241,7 +164,7 @@ async function enTx(
     hechaPor: contexto.personaId,
     hechaEn: contexto.ahora,
     cargos: [
-      ...armadas.valor.elegidas.flatMap((n) =>
+      ...elegidas.flatMap((n) =>
         n.cargoIds.map((cargoId) => ({ cargoId, origenDelTipo: n.origenDelTipo })),
       ),
       ...entrada.consumos.map((cargoId) => ({ cargoId, origenDelTipo: null })),
