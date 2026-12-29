@@ -46,7 +46,7 @@ export function ConfirmarSinCliente({
       cerrable
       etiquetaDeCerrar={texto(diccionario, "salon.texto.escritorio_cerrar")}
     >
-      <Texto>{texto(diccionario, "fiscal.pantalla.confirmar_sin_cliente", { cliente })}</Texto>
+      <Texto>{texto(diccionario, "fiscal.pantalla.validar_sin_cliente", { cliente })}</Texto>
       <div className={estilos["acciones"]}>
         <div className={estilos["accion"]}>
           <Boton ancho="completo" variante="secundaria" alTocar={alVolver}>
