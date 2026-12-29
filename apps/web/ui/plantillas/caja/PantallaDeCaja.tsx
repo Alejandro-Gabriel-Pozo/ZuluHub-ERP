@@ -8,11 +8,18 @@ import type { CajaDeLaPantalla } from "./modelo-de-la-caja";
 import type { ConteoDeLaCaja } from "./modelo-de-conteo-de-caja";
 import estilos from "./PantallaDeCaja.module.css";
 
+/** Lo que no se puede hacer sobre la caja que abrió (o el cierre que inició) OTRA persona, con a quién pedírselo (DEC-PAN-138). `null`: se puede. */
+export type BloqueosDeLaCaja = Readonly<{
+  cerrar: Readonly<{ motivo: string | null }> | null;
+  cancelarCierre: Readonly<{ motivo: string | null }> | null;
+}>;
+
 /** Una caja con lo que hay que contar si su sesión está en cierre (o por qué no se pudo leer). */
 export type CajaParaDibujar = Readonly<{
   caja: CajaDeLaPantalla;
   conteo: ConteoDeLaCaja | null;
   errorDelConteo: ErrorPublico | null;
+  bloqueos?: BloqueosDeLaCaja | undefined;
 }>;
 
 export type PropsDePantallaDeCaja = Readonly<{
@@ -65,6 +72,7 @@ export function PantallaDeCaja({
           caja={c.caja}
           conteo={c.conteo}
           errorDelConteo={c.errorDelConteo}
+          bloqueos={c.bloqueos}
           permisos={permisos}
           acciones={acciones}
           largoMaximoDelTexto={largoMaximoDelTexto}

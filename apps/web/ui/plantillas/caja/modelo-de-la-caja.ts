@@ -50,6 +50,8 @@ export type MovimientoDeLaCaja = Readonly<{
 
 type SesionDeLaCaja = Readonly<{
   sesionId: string;
+  abiertaPorOtraPersona: boolean;
+  cierreDeOtraPersona: boolean;
   fechaDeNegocio: string;
   horaDeCorte: string;
   lineas: readonly LineaEsperada[];

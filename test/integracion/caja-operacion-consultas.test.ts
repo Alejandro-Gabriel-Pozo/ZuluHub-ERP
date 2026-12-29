@@ -249,6 +249,7 @@ describe.skipIf(base === null)("operación de caja: consultas y aislamiento entr
         zonaHoraria: "America/Argentina/Buenos_Aires",
         abiertaEn: en(1).toISOString(),
         abiertaPor: m.persona,
+        cierreIniciadoPor: null,
         cerradaEn: null,
         cerradaPor: null,
       });
