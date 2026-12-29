@@ -735,8 +735,6 @@ describe.skipIf(base === null)("cableado fiscal: la web y la cola con la composi
         puntoDeVentaId: e.pv,
         tipo: "FACTURA_B",
         ambiente: "HOMOLOGACION",
-        ultimoVistoEnArca: "5",
-        motivo: "Otro sistema usó el punto de venta",
       };
       const cambiar = { puntoDeVentaId: e.pv, ambiente: "HOMOLOGACION", versionEsperada: 1 };
       for (const contexto of [operador, administrador]) {

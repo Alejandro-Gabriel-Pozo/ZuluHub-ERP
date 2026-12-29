@@ -49,7 +49,6 @@ export const CLAVES_DE_ERRORES_FISCALES = {
   FISCAL_ESTADO_NO_REINTENTABLE: "error.fiscal_estado_no_reintentable",
   FISCAL_SERIE_NO_ENCONTRADA: "error.fiscal_serie_no_encontrada",
   FISCAL_SERIE_NO_BLOQUEADA: "error.fiscal_serie_no_bloqueada",
-  FISCAL_ULTIMO_DISTINTO_DEL_DE_ARCA: "error.fiscal_ultimo_distinto_del_de_arca",
   FISCAL_DESFASE_HACIA_ATRAS: "error.fiscal_desfase_hacia_atras",
   FISCAL_ARCA_NO_DISPONIBLE: "error.fiscal_arca_no_disponible",
   FISCAL_ARCA_CERTIFICADO_NO_SIRVE: "error.fiscal_arca_certificado_no_sirve",

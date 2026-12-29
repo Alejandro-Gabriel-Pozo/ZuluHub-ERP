@@ -66,9 +66,16 @@ export type TxDeFacturacion = Omit<TxDeNumeracion, "empresas" | "puntosDeVenta" 
     >;
     comprobantes: Pick<
       RepositorioDeComprobantes,
-      "obtener" | "delOrigen" | "crear" | "transicionar" | "enVueloVencidos" | "pendientes"
+      | "obtener"
+      | "delOrigen"
+      | "crear"
+      | "transicionar"
+      | "enVueloVencidos"
+      | "pendientes"
+      | "sinResolverDeLaSerie"
+      | "numeroDeOtro"
     >;
-    intentos: Pick<RepositorioDeIntentos, "registrar">;
+    intentos: Pick<RepositorioDeIntentos, "registrar" | "delComprobante">;
     certificados: Pick<RepositorioDeCertificados, "vigente">;
     datosFiscales: Pick<RepositorioDeDatosFiscales, "confirmadas">;
     domicilios: Pick<RepositorioDeDomicilios, "obtener">;
