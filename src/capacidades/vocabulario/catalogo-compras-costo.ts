@@ -149,30 +149,10 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-136" },
   },
-  // Tope de la diferencia con el total del papel (COM-02): el texto lo aprobó el dueño el 05/12/2026 (DEC-COM-121).
-  "compras.error.motivo_de_diferencia_requerido": {
+  // Aviso de la diferencia con el total del papel fuera del tope (dueño, 29/12, DEC-COM-287): muestra la diferencia; el motivo es opcional. La diferencia la arma el servidor.
+  "compras.error.diferencia_a_revisar": {
     porDefecto:
-      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.",
-    largoMaximo: 120,
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
-        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
-      },
-    ],
-    fuente: { decision: "DEC-COM-121" },
-  },
-  // Campo del motivo de la diferencia con el total del papel (COM-02b): la etiqueta la aprobó el dueño el 07/12/2026 (DEC-COM-175); es el único texto nuevo de ese cambio.
-  "compras.factura.motivo_de_la_diferencia": {
-    porDefecto: "Motivo de la diferencia",
-    usos: [{ como: "DATO", dato: "motivo-de-la-diferencia" }],
-    fuente: { decision: "DEC-COM-175" },
-  },
-  // Gasto repartido con la diferencia fuera del tope (DEC-COM-232): la diferencia la arma el servidor.
-  "compras.error.diferencia_no_se_reparte": {
-    porDefecto:
-      "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
+      "La diferencia con el total de la factura es de $\u00a0{importe}. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
     marcadores: ["importe"],
     largoMaximo: 200,
     usos: [
@@ -182,7 +162,30 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
         nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
       },
     ],
-    fuente: { decision: "DEC-COM-232" },
+    fuente: { decision: "DEC-COM-287" },
+  },
+  // El selector de punto de venta (dueño, 29/12: «elegir o dar de alta»).
+  "compras.factura.dar_de_alta_otro_punto_de_venta": {
+    porDefecto: "+ Dar de alta otro",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        nombre: "textosDeNuevaCompra",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        nombre: "textosDeNotas",
+      },
+    ],
+    fuente: { decision: "DEC-COM-288" },
+  },
+  // Campo del motivo de la diferencia con el total del papel (COM-02b): la etiqueta la aprobó el dueño el 07/12/2026 (DEC-COM-175); es el único texto nuevo de ese cambio.
+  "compras.factura.motivo_de_la_diferencia": {
+    porDefecto: "Motivo de la diferencia",
+    usos: [{ como: "DATO", dato: "motivo-de-la-diferencia" }],
+    fuente: { decision: "DEC-COM-175" },
   },
   // Datos fiscales y fecha del comprobante (COM-03b): los dos textos los aprobó el dueño el 06/12/2026 (DEC-COM-140 y DEC-COM-141). La fecha la arma el servidor.
   "compras.error.fecha_anterior_a_los_datos_fiscales": {

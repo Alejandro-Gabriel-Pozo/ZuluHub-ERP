@@ -214,12 +214,13 @@ describe("FormularioDeReemplazar", () => {
 
   describe("el motivo de la diferencia (COM-02b), distinto del motivo del reemplazo", () => {
     const REQUERIDO = {
-      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
-      clave: "compras.error.motivo_de_diferencia_requerido",
+      codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR",
+      clave: "compras.error.diferencia_a_revisar",
+      parametros: { importe: "50.00" },
       presentacion: "AVISO",
     } as const;
     const TEXTO_DEL_REQUERIDO =
-      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+      "La diferencia con el total de la factura es de $\u00a050,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
     const MOTIVO_DE_LA_DIFERENCIA = "El proveedor redondeó el total a mano";
     const campo = () => page.getByLabelText("Motivo de la diferencia");
     const motivoDelReemplazo = () => page.getByLabelText("Motivo", { exact: true });
@@ -269,6 +270,8 @@ describe("FormularioDeReemplazar", () => {
       await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
       expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
       await userEvent.fill(campo(), MOTIVO_DE_LA_DIFERENCIA);
+      // El aviso recién apareció: un toque inmediato no cuenta; pasado el medio segundo, sí.
+      await new Promise((r) => setTimeout(r, 550));
       tocar(boton("Reemplazar"));
       await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
       const segundo = servidor.pedidos[1] as { motivo: string; factura: object };

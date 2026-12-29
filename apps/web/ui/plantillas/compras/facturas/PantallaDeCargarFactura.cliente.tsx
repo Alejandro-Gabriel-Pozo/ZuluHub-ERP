@@ -44,6 +44,7 @@ import { rutaDeLaFactura } from "../rutas-de-compras";
 import { comoRegistro } from "./apoyo-de-facturas";
 import { armarElPedidoDeFactura } from "./modelo-de-cargar-factura";
 import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
 import type { AccionesDePuntoDeVenta } from "../SelectorDePuntoDeVenta.cliente";
 
@@ -123,6 +124,7 @@ export function PantallaDeCargarFactura({
       : armarElPedidoDeFactura(proveedor.id, factura, renglones, pideCuit, cuentas.dato);
 
   const { estado } = envio;
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -153,7 +155,7 @@ export function PantallaDeCargarFactura({
 
   const tocar = () => {
     if (!editable || pedido === null) return;
-    comprar(pedido);
+    confirmar(proveedor?.id ?? "", (c) => comprar(conConfirmado(pedido, "factura", c)));
   };
 
   const sinGuardar =
@@ -246,8 +248,8 @@ export function PantallaDeCargarFactura({
         </Boton>
       ))}
 
-      {estado.tipo === "rechazado" && !pideElMotivo ? (
-        <ErrorDelDetalle error={estado.rechazo} />
+      {estado.tipo === "rechazado" ? (
+        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && (cuentas.error ?? productos.error) !== null ? (
         <ErrorDelDetalle error={(cuentas.error ?? productos.error)!} />

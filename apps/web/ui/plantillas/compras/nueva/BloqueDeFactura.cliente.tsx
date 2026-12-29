@@ -239,7 +239,6 @@ export function BloqueDeFactura({
           cambiar({ motivo });
         }}
         etiqueta={textos.motivoDeLaDiferencia}
-        textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
       />
     </fieldset>
   );

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-156",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un solo corte de jornada por sucursal, configurable, para hotel y restaurante; el hotel arranca en 04:00.",
+  "que_cambia": "Rige desde la jornada siguiente sin mover lo registrado. La factura lleva fecha de calendario. De QH-15 cae que el corte sea fijo. Falta decir si va antes de usar la caja y si lleva migración. Toca DEC-CCL-015. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 21."
+}

@@ -638,24 +638,6 @@
   "compras.error.nota_ya_registrada": {
     "porDefecto": "Esa nota ya está cargada"
   },
-  "compras.factura.dar_de_alta_otro_punto_de_venta": {
-    "porDefecto": "+ Dar de alta otro",
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
-        "nombre": "textosDeNuevaCompra"
-      },
-      {
-        "como": "FUNCION",
-        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
-        "nombre": "textosDeNotas"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-COM-288"
-    }
-  },
   "compras.error.punto_de_venta_no_declarado": {
     "porDefecto": "Falta declarar los puntos de venta"
   },
@@ -1888,6 +1870,19 @@
     ],
     "fuente": {
       "decision": "DEC-PAN-122"
+    }
+  },
+  "compras.error.anular_compra_pagada": {
+    "porDefecto": "Primero anulá el pago de esta compra. Después podés anular la compra.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/correccion-de-compra-web.ts",
+        "nombre": "anularLaCompra"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-286"
     }
   },
   "compras.error.anular_con_caja_cerrada": {

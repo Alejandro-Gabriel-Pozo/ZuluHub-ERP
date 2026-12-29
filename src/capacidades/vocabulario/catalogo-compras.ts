@@ -335,22 +335,6 @@ export const TEXTOS_DE_COMPRAS = {
   "compras.error.remito_ya_registrado_detalle": { porDefecto: "Está en la compra" },
   "compras.error.comprobante_ya_registrado": { porDefecto: "Esa factura ya está cargada" },
   "compras.error.nota_ya_registrada": { porDefecto: "Esa nota ya está cargada" },
-  "compras.factura.dar_de_alta_otro_punto_de_venta": {
-    porDefecto: "+ Dar de alta otro",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
-        nombre: "textosDeNuevaCompra",
-      },
-      {
-        como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
-        nombre: "textosDeNotas",
-      },
-    ],
-    fuente: { decision: "DEC-COM-288" },
-  },
   "compras.error.punto_de_venta_no_declarado": { porDefecto: "Falta declarar los puntos de venta" },
   "compras.error.punto_de_venta_no_declarado_detalle": {
     porDefecto: "Sin ellos no se puede cargar una factura",

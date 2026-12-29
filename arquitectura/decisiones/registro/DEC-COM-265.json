@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-265",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "3a: quien carga el primer contacto de un proveedor que ya existía espera 30 días para confirmar el CBU; otra persona con el permiso lo confirma enseguida (DEC-COM-268).",
+  "que_cambia": "Nada: el sistema ya se comporta así.",
+  "donde": "Dueño 29/12/2026, punto 3, respuesta A (acta A-94, vía Padre); cierra lo pendiente del 26/12, acta A-78 punto 3a. cambios-de-contacto.ts"
+}

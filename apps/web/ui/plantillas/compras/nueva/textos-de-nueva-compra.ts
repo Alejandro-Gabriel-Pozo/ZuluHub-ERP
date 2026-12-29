@@ -84,7 +84,6 @@ export type TextosDeNuevaCompra = Readonly<{
   totalNoCoincide: string;
   /** La etiqueta del campo del motivo de la diferencia con el total del papel y el rechazo aprobado cuando falta (COM-02b). */
   motivoDeLaDiferencia: string;
-  motivoDeLaDiferenciaRequerido: string;
   cuit: string;
   /** El texto de cada tipo de factura y de cada alícuota, por su valor. Son datos y no funciones: los textos viajan de una página de servidor a un componente de cliente. */
   tiposDeFactura: Readonly<Record<string, string>>;
@@ -160,7 +159,6 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     totalCoincide: texto({}, "compras.error.total_coincide"),
     totalNoCoincide: texto({}, "compras.error.total_no_coincide"),
     motivoDeLaDiferencia: texto({}, "compras.factura.motivo_de_la_diferencia"),
-    motivoDeLaDiferenciaRequerido: texto({}, "compras.error.motivo_de_diferencia_requerido"),
     cuit: texto({}, "compras.ficha.cuit"),
     tiposDeFactura: Object.fromEntries(
       TIPOS_DE_FACTURA.map((t) => [t, texto({}, CLAVE_DE_TEXTO_DEL_TIPO[t])]),

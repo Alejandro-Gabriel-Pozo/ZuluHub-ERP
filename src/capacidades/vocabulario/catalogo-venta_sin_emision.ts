@@ -68,6 +68,13 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     usos: usoDeLaCarga("textosDeLaCargaDeComprobante"),
     fuente: { decision: "DEC-VEN-131" },
   },
+  "ventas_cargadas.error.cobro_de_venta_facturada": {
+    porDefecto:
+      "Esa venta ya tiene factura electrónica. Anulala con una nota de crédito o pedíselo a quien pueda hacerlas.",
+    largoMaximo: 160,
+    usos: "pendiente",
+    fuente: { decision: "DEC-CVC-064" },
+  },
   "ventas_cargadas.error.factura_menor_que_tickets": {
     porDefecto: "La factura es por menos que los tickets elegidos. Revisá los tickets o el total.",
     largoMaximo: 120,

@@ -50,7 +50,6 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   MOTIVO_DE_CONDICION_REQUERIDO: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
   DATOS_FISCALES_SIN_CARGAR: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
   MOTIVO_DE_CONDICION_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
-  MOTIVO_DE_DIFERENCIA_REQUERIDO: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
   MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPUTACION_CAMBIO: "COMPRAS_GASTO_IMPUTACION_CAMBIO",
   RUBRO_DE_GASTO_INACTIVO: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -294,10 +293,10 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         parametros: { importe: (error as { importe?: unknown }).importe },
       };
     }
-    if (nombre === "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE") {
+    if (nombre === "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR") {
       // El importe lo calculó el servidor (texto decimal exacto); el núcleo de respuestas lo valida y, si no tiene la forma, cae al genérico.
       return {
-        codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE" satisfies CodigoDeCompras,
+        codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR" satisfies CodigoDeCompras,
         parametros: { importe: (error as { importe?: unknown }).importe },
       };
     }

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-138",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al cobrar una seña sin cliente vinculado, el cobro busca o crea la ficha ahí mismo, con lo mínimo y sin exigir documento.",
+  "que_cambia": "Mientras no esté construido, el botón aparece y dice por qué no se puede. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 2 (enunciado del orquestador)."
+}

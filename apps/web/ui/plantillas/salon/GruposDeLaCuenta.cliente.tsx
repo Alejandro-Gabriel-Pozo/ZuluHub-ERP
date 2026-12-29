@@ -19,6 +19,7 @@ export type PropsDeGruposDeLaCuenta = Readonly<{
   ocupado: boolean;
   /** El último rechazo de la ficha: la hoja de «Quitar» lo muestra. */
   error: ErrorPublico | null;
+  largoMaximoDelMotivo: number;
   /** Quien puede enviar a cocina ve «Enviar a cocina» y «Pedir que salga» (el servidor decide). */
   puedeEnviar: boolean;
   /** «Anular» un plato enviado; sin este aviso no se ofrece. */
@@ -40,6 +41,7 @@ export function GruposDeLaCuenta({
   textos,
   ocupado,
   error,
+  largoMaximoDelMotivo,
   puedeEnviar,
   alAnular,
   acciones,
@@ -121,6 +123,7 @@ export function GruposDeLaCuenta({
         <HojaDeQuitarConMotivo
           nombreDelPlato={pideMotivo.nombre}
           textos={textos}
+          largoMaximoDelMotivo={largoMaximoDelMotivo}
           ocupado={ocupado}
           error={error}
           alQuitar={(motivo) => {

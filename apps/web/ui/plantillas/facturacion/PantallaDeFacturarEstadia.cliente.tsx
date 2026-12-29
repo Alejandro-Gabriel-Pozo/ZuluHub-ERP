@@ -58,13 +58,15 @@ export type PedidoDeFacturaDeEstadia = Readonly<{
 
 export type PropsDePantallaDeFacturarEstadia = Readonly<{
   estadiaId: string;
+  /** La cuenta de la estadía: adonde se vuelve si no hubo factura porque la seña cubrió todo. */
+  cuenta: string;
   /** La vista previa de todo lo pendiente. */
   estadia: EstadiaParaFacturar;
   discriminaIva: boolean;
   puntosDeVenta: readonly PuntoParaEmitir[];
   /** La vista previa de lo elegido: el servidor arma los renglones y el total. */
   verVista: (entrada: unknown) => Promise<Respuesta<EstadiaParaFacturar>>;
-  emitir: EmitirLaFactura;
+  emitir: EmitirLaFactura<string | null>;
   irA?: (ruta: string) => void;
   esperaEntreVerificacionesMs?: number;
   diccionario?: DiccionarioResuelto;
@@ -80,6 +82,7 @@ const irAPorDefecto = (ruta: string): void => {
  */
 export function PantallaDeFacturarEstadia({
   estadiaId,
+  cuenta,
   estadia,
   discriminaIva,
   puntosDeVenta,
@@ -99,7 +102,7 @@ export function PantallaDeFacturarEstadia({
     envio,
     emitir: emitirFactura,
     inesperado,
-  } = useEnvioDeLaEmision<PedidoDeFacturaDeEstadia>({
+  } = useEnvioDeLaEmision<PedidoDeFacturaDeEstadia, string | null>({
     accion: emitir,
     diccionario,
     esperaEntreVerificacionesMs,
@@ -146,10 +149,11 @@ export function PantallaDeFacturarEstadia({
   const nadaElegido = seleccion.noches.length + seleccion.consumos.length === 0;
   const avisoDeCampo = vistaDelCliente(diccionario, clienteElegido).campoInvalido;
 
-  const comprobanteId = estado.tipo === "hecho" ? estado.valor.comprobanteId : null;
   useEffect(() => {
-    if (comprobanteId !== null) irA(direccionDelDetalle(comprobanteId));
-  }, [comprobanteId, irA]);
+    if (estado.tipo !== "hecho") return;
+    const { comprobanteId } = estado.valor;
+    irA(comprobanteId === null ? cuenta : direccionDelDetalle(comprobanteId));
+  }, [estado, cuenta, irA]);
 
   const seccion = useRef<HTMLElement>(null);
   const primeraVez = useRef(true);
@@ -177,7 +181,7 @@ export function PantallaDeFacturarEstadia({
       return;
     }
     editado();
-    if (await lectura.previsualizar()) setPaso(2);
+    if (await lectura.previsualizar(receptorDe(clienteElegido))) setPaso(2);
   }
 
   function tocarEmitir(): void {

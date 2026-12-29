@@ -32,11 +32,15 @@ export type DependenciasDeFacturaDeEstadiaWeb = Readonly<{
 const MAXIMO = 1000;
 const noches = z.array(z.iso.date()).max(MAXIMO);
 const consumos = z.array(identificador).max(MAXIMO);
+const senas = z.array(identificador).max(MAXIMO);
 
 const formaDeVista = z.object({
   estadiaId: identificador,
   noches: noches.optional(),
   consumos: consumos.optional(),
+  senas: senas.optional(),
+  // La primera lectura de la pantalla todavía no tiene receptor: sin `.optional()` se rechaza entera.
+  receptor: z.unknown().optional(),
 });
 const formaDeEmitir = z.object({
   estadiaId: identificador,
@@ -47,6 +51,7 @@ const formaDeEmitir = z.object({
   condicionDeVenta,
   noches,
   consumos,
+  senas: senas.optional(),
 });
 
 export type VistaDeFacturaDeEstadia = VistaPreviaDeEstadia &
@@ -79,6 +84,10 @@ export function verFacturaDeEstadia(
         sucursalId,
         ...(entrada.noches === undefined ? {} : { noches: entrada.noches }),
         ...(entrada.consumos === undefined ? {} : { consumos: entrada.consumos }),
+        ...(entrada.senas === undefined ? {} : { senas: entrada.senas }),
+        ...(entrada.receptor === undefined
+          ? {}
+          : { receptor: entrada.receptor as Readonly<Record<string, unknown>> }),
       });
       if (!vista.ok) return err(conError(vista.error));
       const numeros: Record<string, number> = {};
@@ -99,7 +108,7 @@ export function emitirDesdeEstadia(
   contexto: ContextoOperativo,
   sucursalId: string,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ comprobanteId: string; yaExistia: boolean }>>> {
+): Promise<Respuesta<Readonly<{ comprobanteId: string | null; yaExistia: boolean }>>> {
   return accionDeWeb(
     d.respuesta,
     crudo,
@@ -127,6 +136,7 @@ export function emitirDesdeEstadia(
           condicionDeVenta: entrada.condicionDeVenta,
           noches: entrada.noches,
           consumos: entrada.consumos,
+          ...(entrada.senas === undefined ? {} : { senas: entrada.senas }),
         }),
       ),
     (s) => ({ comprobanteId: s.comprobanteId, yaExistia: s.yaExistia }),

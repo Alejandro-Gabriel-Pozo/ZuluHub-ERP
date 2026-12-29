@@ -220,7 +220,7 @@ describe.skipIf(base === null)("alta de un cliente de punta a punta", () => {
     expect(await pendientes()).not.toEqual([nueva]);
   });
 
-  it("ajustar las perillas del cliente: `ver` no escribe, `aplicar` ajusta las 12 con el caso real y repetir no cambia nada", async () => {
+  it("ajustar las perillas del cliente: `ver` no escribe, `aplicar` ajusta las 11 con el caso real y repetir no cambia nada", async () => {
     if (base === null) return;
     const clave = `${String(propia.base.clave.kid)}:${propia.base.clave.secreto.toString("hex")}`;
     const entorno = {
@@ -275,7 +275,7 @@ describe.skipIf(base === null)("alta de un cliente de punta a punta", () => {
     expect(await correr("ver"), salida.join("\n")).toBe(0);
     expect(await ajustes()).toBe(0);
     expect(await correr("aplicar"), salida.join("\n")).toBe(0);
-    expect(await ajustes()).toBe(12);
+    expect(await ajustes()).toBe(11);
     const encendidas = (
       await dueno.query<{ perilla: string; valor: string }>(
         "select perilla, valor from ajuste_de_perilla order by perilla",
@@ -284,8 +284,10 @@ describe.skipIf(base === null)("alta de un cliente de punta a punta", () => {
     expect(encendidas.find((a) => a.perilla === "salon")?.valor).toBe("1");
     expect(encendidas.find((a) => a.perilla === "cajas_por_sucursal")?.valor).toBe("ILIMITADO");
     expect(encendidas.some((a) => a.perilla === "facturar_antes_de_cobrar")).toBe(false);
+    // Apagada para el hotel (dueño, 29/12/2026).
+    expect(encendidas.some((a) => a.perilla === "calidad_de_lote")).toBe(false);
     // Repetir: no cambia nada.
     expect(await correr("aplicar"), salida.join("\n")).toBe(0);
-    expect(await ajustes()).toBe(12);
+    expect(await ajustes()).toBe(11);
   });
 });

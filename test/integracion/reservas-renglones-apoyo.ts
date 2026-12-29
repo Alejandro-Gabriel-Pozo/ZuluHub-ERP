@@ -30,8 +30,17 @@ const REVERSION_DE_LOS_CONSUMOS = archivoDe(
 const MIGRACION_DE_LAS_FACTURADAS = archivoDe(".", "_factura_de_estadia.sql");
 const REVERSION_DE_LAS_FACTURADAS = archivoDe("reversiones", "_revertir_factura_de_estadia.sql");
 
-const MIGRACION_DEL_COBRO = archivoDe(".", "_cobro_de_reserva.sql");
+const MIGRACION_DE_LA_SENA = archivoDe(".", "_sena_en_la_factura.sql");
+const REVERSION_DE_LA_SENA = archivoDe("reversiones", "_revertir_sena_en_la_factura.sql");
+
+// Con el número: `_cobro_de_reserva.sql` es también el final de la anulación (0288).
+const MIGRACION_DEL_COBRO = archivoDe(".", "0259_cobro_de_reserva.sql");
 const REVERSION_DEL_COBRO = archivoDe("reversiones", "_revertir_cobro_de_reserva.sql");
+const MIGRACION_DE_LA_ANULACION = archivoDe(".", "_anulacion_de_cobro_de_reserva.sql");
+const REVERSION_DE_LA_ANULACION = archivoDe(
+  "reversiones",
+  "_revertir_anulacion_de_cobro_de_reserva.sql",
+);
 
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
@@ -54,8 +63,13 @@ const REVERSION_DE_LA_NOCHE_SIN_CARGO = archivoDe(
   "_revertir_noche_sin_cargo_con_motivo.sql",
 );
 
-/** 0259 apunta a la estadía, al ingreso de Caja y al libro: las pruebas que revierten algo de eso la quitan primero. */
-export const revertirElCobro = () => leer(REVERSION_DEL_COBRO);
+/** La seña en la factura (0303) cuelga del cobro (0259), de su anulación (0288) y de la factura de estadía (0301): se quita antes que ellos y se vuelve a poner después. */
+const revertirLaSena = () => leer(REVERSION_DE_LA_SENA);
+const aplicarLaSena = () => leer(MIGRACION_DE_LA_SENA);
+
+/** 0259, 0288 y 0303 apuntan a la estadía, al ingreso de Caja y al libro: las pruebas que revierten algo de eso las quitan primero. */
+export const revertirElCobro = async () =>
+  `${await revertirLaSena()}\n${await leer(REVERSION_DE_LA_ANULACION)}\n${await leer(REVERSION_DEL_COBRO)}`;
 
 export const revertirLaNocheSinCargo = () => leer(REVERSION_DE_LA_NOCHE_SIN_CARGO);
 export const aplicarLaNocheSinCargo = () => leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO);
@@ -70,7 +84,7 @@ export const aplicarLosIncluidosCopiados = () => leer(MIGRACION_DE_INCLUIDOS);
 export const revertirLosRenglones = async () =>
   `${await revertirElCobro()}\n${await leer(REVERSION_DE_LA_NOCHE_SIN_CARGO)}\n${await revertirLosIncluidosCopiados()}\n${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
 export const aplicarLosRenglones = async () =>
-  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}`;
+  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}\n${await leer(MIGRACION_DE_LA_ANULACION)}\n${await aplicarLaSena()}`;
 
 /** La cuenta de la estadía cuelga de los renglones: se quita antes y se pone después. */
 // Los consumos a la habitación (0254) y las noches facturadas (0301) cuelgan de la cuenta: se quitan antes y se vuelven a poner después.

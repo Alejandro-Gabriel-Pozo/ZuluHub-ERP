@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-020",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Lo que el dueño ya aprobó entra antes de migrar el hotel, según una lista cerrada que él confirma; desde ahí se congela y lo nuevo va después.",
+  "que_cambia": "Reemplaza los «después de migrar» anteriores. La lista dice horas, si lleva migración, dependencias y atraso. Con todo adentro: respaldo nuevo, ensayo completo con todas las migraciones, conteos y vuelta atrás probada.",
+  "donde": "Dueño 29/12/2026, acta A-115, punto 0."
+}

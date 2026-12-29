@@ -263,6 +263,12 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.cobros": { porDefecto: "Cobros" },
   // Devolver lo cobrado de un ticket desde su ficha (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026; la maqueta M3 es de otra cosa). «Devolver» figura «A CONFIRMAR» en M3 y «Devoluciones» es la sección de la ficha:
   // los dos esperan la aceptación del orquestador por delegación (filas 173 y 174). El motivo, «Cancelar», «Anular», «Anulado» y el genérico reusan las claves aprobadas.
+  // Dueño, respuesta 47: la hoja de devolver avisa que el stock no cambia.
+  "ventas.ticket.devolucion_sin_stock": {
+    porDefecto: "La devolución no devuelve el producto al stock.",
+    usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
+    fuente: { decision: "DEC-STK-032" },
+  },
   "ventas.ticket.devolver": {
     porDefecto: "Devolver",
     usos: [
@@ -302,6 +308,14 @@ export const TEXTOS_DE_VENTAS = {
     fuente: { decision: "DEC-PAN-122" },
   },
   // 0242: un ticket incluido en una factura cargada no se anula (DEC-VEN-131).
+  // 0275 (dueño, 29/12/2026): no se factura por ARCA lo que ya está cargado a mano.
+  "ventas.error.cobro_en_factura_cargada": {
+    porDefecto:
+      "El cobro está en una factura cargada a mano. Desvinculalo ahí o pedíselo a quien cargue ventas.",
+    largoMaximo: 160,
+    usos: "pendiente",
+    fuente: { decision: "DEC-CVC-064" },
+  },
   "ventas.error.ticket_en_factura": {
     porDefecto: "El ticket está en una factura. Primero anulá la factura.",
     usos: AL_TRADUCIR_UN_COBRO,
