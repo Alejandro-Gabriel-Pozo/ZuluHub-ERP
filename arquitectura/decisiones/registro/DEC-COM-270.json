@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
   "decision": "El detalle de un pedido muestra lo pagado y lo pendiente de cada factura y cuántas están pagadas; no lo dice si una factura se anuló o bajó por nota de crédito.",
-  "que_cambia": "El detalle del pedido de pago. SUPUESTO: un pago de la parte no pedida de una factura no cuenta como pagado del pedido.",
-  "donde": "Textos del dueño, 25/12/2026 14:36 (acta A-95, en el PR de Registro). aviso-de-cambio.ts, lectura-de-pago-del-pedido.ts, PantallaDeDetalleDePedido.tsx"
+  "que_cambia": "El detalle del pedido de pago. SUPUESTO: el formato de la línea de lo pagado y lo pendiente, y que pagar la parte no pedida de una factura no cuenta como pagado del pedido.",
+  "donde": "Dueño, 25/12/2026: «El pedido muestra «3 de 5 pagadas»» y «Muestra pagado y pendiente» (el formato exacto de la línea no es suyo). aviso-de-cambio.ts, lectura-de-pago-del-pedido.ts, PantallaDeDetalleDePedido.tsx"
 }
