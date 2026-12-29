@@ -435,6 +435,42 @@ describe.skipIf(base === null)(
       vigilante.tomar();
     });
 
+    it("Emitir a cuenta corriente: se busca el cliente, se baja el importe y un doble clic emite UNA factura (0276)", async () => {
+      const { rows: clientes } = await mundo.mundo.dueno.query<{ id: string }>(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
+         select gen_random_uuid(), $1, gen_random_uuid(), 'JURIDICA', 'Agencia Del Sur SA', persona_id from membresia where empresa_id = $1 limit 1
+         returning id`,
+        [mundo.empresa],
+      );
+      const cliente = clientes[0]?.id;
+      await mundo.mundo.dueno.query(
+        "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+        [mundo.empresa, cliente],
+      );
+      await ir("/facturacion/comprobantes/emitir");
+      await pagina.getByRole("checkbox", { name: "Cuenta Corriente" }).check();
+      await pagina.getByRole("textbox", { name: "Cliente" }).fill("agencia");
+      await pagina.getByRole("radio", { name: "Agencia Del Sur SA" }).check();
+      await sinViolacionesDeAxe();
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByLabel("Descripción").fill("Traslado al aeropuerto");
+      await pagina.getByLabel("Precio con IVA").fill("1000,00");
+      await pagina.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 21 %" });
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      const importe = pagina.getByRole("textbox", { name: "Importe a cuenta corriente" });
+      expect(await importe.inputValue()).toBe("1.000,00");
+      await importe.fill("400");
+      await sinViolacionesDeAxe();
+      await pagina.getByRole("button", { name: "Emitir factura" }).dblclick();
+      await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
+      const { rows } = await mundo.mundo.dueno.query<{ id: string; a: string; parte: string }>(
+        "select id, importe_a_cuenta::text as a, receptor_parte_id as parte from comprobante where empresa_id = $1 and receptor_parte_id is not null",
+        [mundo.empresa],
+      );
+      expect(rows).toEqual([{ id: idDelComprobante(), a: "400.00", parte: cliente }]);
+      vigilante.tomar();
+    });
+
     it("el enlace del mail de invitación apunta a una pantalla que existe", async () => {
       const r = await ir("/invitacion?t=token-que-no-existe");
       expect(r?.status()).not.toBe(404);
