@@ -1,6 +1,6 @@
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
 
-/** Los textos de «Pedir el pago de facturas a Administración»: ninguno es nuevo. */
+/** Los textos de «Pedir el pago de facturas a Administración»; los de los archivos que pesan demasiado son del dueño (DEC-COM-271). */
 export type TextosDePedirPago = Readonly<{
   titulo: string;
   elegirFacturas: string;
@@ -16,6 +16,10 @@ export type TextosDePedirPago = Readonly<{
   reintentar: string;
   verificando: string;
   noSePuedeEnviar: string;
+  /** Con el marcador `{proveedor}`. */
+  archivosExceden: string;
+  sacarFacturas: string;
+  mandarSinArchivos: string;
 }>;
 
 export function textosDePedirPago(): TextosDePedirPago {
@@ -34,5 +38,8 @@ export function textosDePedirPago(): TextosDePedirPago {
     reintentar: texto({}, "estado.reintentar"),
     verificando: texto({}, "conexion.verificando"),
     noSePuedeEnviar: texto({}, "conexion.no_se_puede_enviar"),
+    archivosExceden: texto({}, "compras.pedidos_de_pago.archivos_exceden"),
+    sacarFacturas: texto({}, "compras.pedidos_de_pago.sacar_facturas"),
+    mandarSinArchivos: texto({}, "compras.pedidos_de_pago.mandar_sin_archivos"),
   };
 }
