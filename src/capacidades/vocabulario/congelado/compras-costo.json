@@ -195,6 +195,47 @@
       "decision": "DEC-COM-237"
     }
   },
+  "compras.pedidos_de_pago.archivos_exceden": {
+    "porDefecto": "Los archivos de {proveedor} pesan más de lo que admite un mail. Sacá facturas o mandalo sin archivos.",
+    "marcadores": ["proveedor"],
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedir-pago.ts",
+        "nombre": "textosDePedirPago"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-271"
+    }
+  },
+  "compras.pedidos_de_pago.sacar_facturas": {
+    "porDefecto": "Sacar facturas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedir-pago.ts",
+        "nombre": "textosDePedirPago"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-271"
+    }
+  },
+  "compras.pedidos_de_pago.mandar_sin_archivos": {
+    "porDefecto": "Mandar sin archivos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedir-pago.ts",
+        "nombre": "textosDePedirPago"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-271"
+    }
+  },
   "compras.pedidos_de_pago.cerrar": {
     "porDefecto": "Cerrar pedido",
     "usos": [
