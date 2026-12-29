@@ -1599,5 +1599,74 @@
     "fuente": {
       "decision": "DEC-RES-077"
     }
+  },
+  "reservas.cuenta.titulo": {
+    "porDefecto": "Cuenta de la estadía",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    }
+  },
+  "reservas.cuenta.noches_sin_pasar": {
+    "porDefecto": "Noches sin pasar a la cuenta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    }
+  },
+  "reservas.cuenta.sin_cargos": {
+    "porDefecto": "Todavía no hay cargos en esta cuenta.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    }
+  },
+  "reservas.cuenta.se_puede_desde": {
+    "porDefecto": "Se puede pasar desde el {fecha}.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    },
+    "marcadores": ["fecha"]
+  },
+  "reservas.cuenta.falta_documento": {
+    "porDefecto": "Falta el documento del cliente. Puede hacer falta para facturar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-115"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.cuenta.primero_cliente": {
+    "porDefecto": "Para pasar las noches, primero vinculá un cliente.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-116"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.cuenta.primero_entrada": {
+    "porDefecto": "Para pasar las noches, primero registrá la entrada del huésped.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-117"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.cuenta.saldo_sin_noches": {
+    "porDefecto": "El saldo no incluye {noches} sin precio.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-122"
+    },
+    "marcadores": ["noches"],
+    "largoMaximo": 120
+  },
+  "reservas.cuenta.pasar": {
+    "porDefecto": "Pasar las noches a la cuenta",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-063"
+    }
   }
 }

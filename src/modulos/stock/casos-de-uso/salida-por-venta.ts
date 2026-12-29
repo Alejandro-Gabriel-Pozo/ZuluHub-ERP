@@ -188,8 +188,10 @@ async function registrarSalidaDeLoPedido(
 
   // DEC-STK-026: lo que se vendió sin de dónde descontar queda registrado (para el aviso al cobrar); la venta pasa igual.
   if (identidad.avisaSinCobertura) {
+    // Un plato compartido sale aparte: sus avisos se juntan en el ejemplar de la venta.
+    const deLaVenta = "ejemplarDeLaVenta" in entrada ? leerId(entrada.ejemplarDeLaVenta) : null;
     await registrarConsumoSinCobertura(tx, contexto, {
-      ejemplarId,
+      ejemplarId: deLaVenta ?? ejemplarId,
       sucursalId: deposito.valor.sucursalId,
       avisos: explosion.valor.avisos,
     });

@@ -388,6 +388,16 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
     expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 3, saldo: "3000.00" });
   });
 
+  it("con la cuenta ya abierta sin documento, el consumo se sigue rechazando y no entra ningún cargo (DEC-RES-118)", async () => {
+    const { estadia, documento } = await conCliente();
+    await documento(null, null);
+    valorDe(
+      await h.casos.abrirCuentaDeLaEstadia(e.gerente, { id: randomUUID(), estadiaId: estadia }),
+    );
+    expect(error(await vender(pedido(estadia)))).toBe("ESTADIA_SIN_CONSUMOS");
+    expect(await h.cuentaDe(estadia)).toEqual({ cuentas: 1, cargos: 0, saldo: "0.00" });
+  });
+
   it("la base lo frena sola: la cuenta y el ticket de un cliente sin documento no entran", async () => {
     const { estadia, documento } = await conCliente();
     await documento(null, null);

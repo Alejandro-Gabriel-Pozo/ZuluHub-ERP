@@ -24,6 +24,7 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   editarEstadia: true,
   crearCliente: true,
   editarCliente: true,
+  verCuenta: true,
 };
 const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   id: "e1",
@@ -84,6 +85,20 @@ const botonesDe = (ofertas: Partial<OfertasDeLaPantalla>, id: string) =>
     ?.botones.map((b) => b.accion);
 
 describe("armarLaReserva", () => {
+  it("el aviso del documento sale junto a «Ver cuenta» solo en la habitación que lo trae y solo a quien ve cuentas (DEC-RES-118)", () => {
+    const datos = {
+      ...DATOS,
+      habitaciones: [habitacion({ estado: "EN_CASA", avisarDocumento: true })],
+    };
+    const cuenta = (ofertas: Partial<OfertasDeLaPantalla>) =>
+      armarLaReserva(datos, ofertas).habitaciones.tarjetas[0]?.cuenta;
+    expect(cuenta(TODAS)?.aviso).toBe(
+      "Falta el documento del cliente. Puede hacer falta para facturar.",
+    );
+    expect(cuenta({ ...TODAS, verCuenta: false })).toBeNull();
+    expect(armarLaReserva(DATOS, TODAS).habitaciones.tarjetas[1]?.cuenta?.aviso).toBeNull();
+  });
+
   it("el título lleva el número y el huésped muestra sus datos con los textos del catálogo", () => {
     const r = armarLaReserva(DATOS, TODAS);
     expect(r.titulo).toBe("Reserva N.º 17");
