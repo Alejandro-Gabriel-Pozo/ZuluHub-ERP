@@ -2107,3 +2107,18 @@ Apruebi los 2 textos pero de nuevo el segundo texto me parece sobredomiensionar
   - INTERPRETACIÓN, no decisión: (1) queda aprobado; (2) queda aprobada la parte ya vigente, «Hay una nota de crédito de {importe} en trámite en ARCA.», y la frase agregada se saca por sobredimensionada (SUPUESTO del orquestador, reversible).
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-110. Informe de anulaciones: marca en «Mesa o ticket» y cuenta mostrada
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal, como la copió el orquestador:
+
+```text
+Sí, dejalo como está
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a si la marca del informe de anulaciones (#1514) queda en la columna «Mesa o ticket» y si una cuenta sigue contando como «mostrada» igual que hoy aunque la impresión falle («No hay impresoras»).
+  - INTERPRETACIÓN, no decisión: sí a las dos; no se cambia el registro de «mostrada».
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
