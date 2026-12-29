@@ -10,6 +10,7 @@ type AnularConCocina = (pedido: PedidoDeAnular, titulo: string, alTerminar: () =
 export type PropsDeAnularEnLaMesa = Readonly<{
   plato: PlatoArmado;
   textos: TextosDeLaMesa;
+  largoMaximoDelMotivo: number;
   ocupado: boolean;
   error: ErrorPublico | null;
   /** Anula el ítem enviado con la cocina de la mesa; `alTerminar` solo si salió bien. */
@@ -21,6 +22,7 @@ export type PropsDeAnularEnLaMesa = Readonly<{
 export function AnularEnLaMesa({
   plato,
   textos,
+  largoMaximoDelMotivo,
   ocupado,
   error,
   anular,
@@ -42,6 +44,7 @@ export function AnularEnLaMesa({
         volvio: textos.volvio,
         sePerdio: textos.sePerdio,
       }}
+      largoMaximoDelMotivo={largoMaximoDelMotivo}
       ocupado={ocupado}
       error={error}
       alAnular={(pedido) => {
