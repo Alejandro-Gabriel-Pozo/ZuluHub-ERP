@@ -53,6 +53,29 @@ export interface RepositorioDeEnviosDePedido {
     pedidoId: string,
     comprobanteId: string,
   ): Promise<readonly string[]>;
+  /** Lo contestado al aplicar un anticipo a una factura pedida, por la clave del intento. */
+  anotarRespuestaDeLaAplicacion(
+    empresa: EmpresaId,
+    respuesta: Readonly<{
+      clave: string;
+      pagoId: string;
+      comprobanteId: string;
+      pedidoId: string;
+      esDelPedido: boolean;
+      por: PersonaId;
+    }>,
+  ): Promise<void>;
+  /** Lo que se contestó en esa aplicación, o `null` si no se preguntó. */
+  respuestaDeLaAplicacion(
+    empresa: EmpresaId,
+    clave: string,
+  ): Promise<Readonly<{ pedidoId: string; esDelPedido: boolean }> | null>;
+  /** Los pagos (sin anular) de los que se aplicó algo a esa factura declarándolo fuera del pedido. Si hoy sigue aplicado lo dice el libro. */
+  aplicacionesPorFuera(
+    empresa: EmpresaId,
+    pedidoId: string,
+    comprobanteId: string,
+  ): Promise<readonly string[]>;
   /** ¿Algún envío de ese pedido llevó una cuenta? */
   llevoCuenta(empresa: EmpresaId, pedidoId: string): Promise<boolean>;
   /** La cuenta que salió en el último envío del pedido vigente de esa factura, o `null`. */
@@ -180,6 +203,57 @@ export function crearRepositorioDeEnviosDePedido(
       const filas = await db
         .selectFrom("respuesta_de_pago_a_cuenta_sobre_pedido as r")
         .select("r.pago_id as pago_id")
+        .where("r.empresa_id", "=", empresa)
+        .where("r.pedido_id", "=", pedidoId)
+        .where("r.comprobante_id", "=", comprobanteId)
+        .where("r.es_del_pedido", "=", false)
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("pago_a_proveedor as e")
+                .select("e.id")
+                .where("e.empresa_id", "=", empresa)
+                .whereRef("e.anula_a", "=", "r.pago_id"),
+            ),
+          ),
+        )
+        .orderBy("r.pago_id")
+        .execute();
+      return filas.map((f) => f.pago_id);
+    },
+    async anotarRespuestaDeLaAplicacion(empresa, respuesta) {
+      await db
+        .insertInto("respuesta_de_aplicacion_sobre_pedido")
+        .values({
+          empresa_id: empresa,
+          clave: respuesta.clave,
+          pago_id: respuesta.pagoId,
+          comprobante_id: respuesta.comprobanteId,
+          pedido_id: respuesta.pedidoId,
+          es_del_pedido: respuesta.esDelPedido,
+          respondido_por: respuesta.por,
+        })
+        .execute();
+    },
+    async respuestaDeLaAplicacion(empresa, clave) {
+      if (!esUuid(clave)) return null;
+      const fila = await db
+        .selectFrom("respuesta_de_aplicacion_sobre_pedido as r")
+        .select(["r.pedido_id as pedido_id", "r.es_del_pedido as es_del_pedido"])
+        .where("r.empresa_id", "=", empresa)
+        .where("r.clave", "=", clave)
+        .executeTakeFirst();
+      return fila === undefined
+        ? null
+        : { pedidoId: fila.pedido_id, esDelPedido: fila.es_del_pedido };
+    },
+    async aplicacionesPorFuera(empresa, pedidoId, comprobanteId) {
+      if (!esUuid(pedidoId) || !esUuid(comprobanteId)) return [];
+      const filas = await db
+        .selectFrom("respuesta_de_aplicacion_sobre_pedido as r")
+        .select("r.pago_id as pago_id")
+        .distinct()
         .where("r.empresa_id", "=", empresa)
         .where("r.pedido_id", "=", pedidoId)
         .where("r.comprobante_id", "=", comprobanteId)

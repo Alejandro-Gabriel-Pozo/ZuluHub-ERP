@@ -4,7 +4,7 @@ import type { Transacciones } from "../../../puertos/transacciones";
 import type { Trabajos } from "../../../puertos/trabajos";
 import { situacionDeLaLinea } from "../dominio/aviso-de-cambio";
 import { leerImporte, textoDeImporte } from "../dominio/decimal";
-import type { TxDeCompras } from "./contrato";
+import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { LibroDelEnvioDelPedido } from "./descarte-del-envio-del-pedido";
 
 /**
@@ -25,7 +25,8 @@ type Tx = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
 
 export type DependenciasDelRepasoDeAvisos = Readonly<{
   transacciones: Transacciones<Tx>;
-  libroDeProveedores: LibroDelEnvioDelPedido;
+  libroDeProveedores: LibroDelEnvioDelPedido &
+    Pick<DependenciasDeCompras["libroDeProveedores"], "pagosACuentaImputadosAlComprobante">;
 }>;
 
 export function crearRepasoDeFacturasCambiadas(d: DependenciasDelRepasoDeAvisos) {
@@ -50,6 +51,26 @@ export function crearRepasoDeFacturasCambiadas(d: DependenciasDelRepasoDeAvisos)
     }
     return fallas === 0 ? ok({ avisos }) : err("NO_SE_PUDO");
   };
+}
+
+/** Los pagos a cuenta y los anticipos aplicados a esa factura que se declararon fuera del pedido. Un anticipo cuenta solo si hoy queda algo aplicado: deshecho, no avisa. */
+async function pagosPorFuera(
+  d: DependenciasDelRepasoDeAvisos,
+  tx: Tx,
+  contexto: ContextoOperativo,
+  pedidoId: string,
+  comprobanteId: string,
+): Promise<Resultado<readonly string[], "NO_SE_PUDO">> {
+  const { empresaId } = contexto;
+  const alPagar = await tx.pedidosDePago.pagosACuentaPorFuera(empresaId, pedidoId, comprobanteId);
+  const alAplicar = await tx.pedidosDePago.aplicacionesPorFuera(empresaId, pedidoId, comprobanteId);
+  if (alAplicar.length === 0) return ok(alPagar);
+  const vigentes = await d.libroDeProveedores.pagosACuentaImputadosAlComprobante(tx, contexto, {
+    comprobanteId,
+  });
+  if (!vigentes.ok) return err("NO_SE_PUDO");
+  const aplicados = alAplicar.filter((id) => vigentes.valor.includes(id));
+  return ok([...new Set([...alPagar, ...aplicados])].sort());
 }
 
 async function repasarUnPedido(
@@ -82,15 +103,13 @@ async function repasarUnPedido(
     const esDelPedido =
       pago === null ? null : await tx.pedidosDePago.elPagoEsDelPedido(empresaId, pago.id, pedidoId);
     const pedida = leerImporte(linea.importe) ?? 0n;
+    const porFuera = await pagosPorFuera(d, tx, contexto, pedidoId, linea.comprobanteId);
+    if (!porFuera.ok) return porFuera;
     const situacion = situacionDeLaLinea({
       pedido: pedida,
       anulada: comprobante.estado === "ANULADO",
       pago: pago === null ? null : { id: pago.id, esDelPedido: esDelPedido !== false },
-      pagosACuentaPorFuera: await tx.pedidosDePago.pagosACuentaPorFuera(
-        empresaId,
-        pedidoId,
-        linea.comprobanteId,
-      ),
+      pagosACuentaPorFuera: porFuera.valor,
       acreditado:
         leerImporte(await tx.notasDeCredito.acreditadoDe(empresaId, linea.comprobanteId)) ?? 0n,
       pendiente: pendientes.get(linea.comprobanteId) ?? 0n,
