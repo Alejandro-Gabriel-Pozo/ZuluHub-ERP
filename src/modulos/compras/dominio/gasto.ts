@@ -7,6 +7,7 @@ import {
   type Importe,
 } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
+import { exactoDeImporte } from "../../../primitivas/dinero/monto-exacto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { RepartoDelCargo } from "./cargo-de-factura";
 import type { ImportePorAlicuota, ComprobanteCalculado } from "./comprobante";
@@ -18,6 +19,7 @@ import { leerPeriodo, periodoDeLaFecha } from "./periodo";
 import {
   REGLA_VIGENTE,
   repartoDelGasto,
+  repartirSegunRegla,
   type ConceptoDelGasto,
   type ImputacionPedida,
   type ReglaDeReparto,
@@ -170,9 +172,10 @@ export function conceptosDelComprobante(
 export type ErrorDelRepartoDelCargo = "IMPUTACION_INVALIDA" | "TOTAL_INVALIDO";
 
 /**
- * El reparto del CARGO del gasto entre sucursales: lo que cada sucursal carga es la suma de sus conceptos (`repartoDelGasto`), y la diferencia entre el total que dice el papel y el calculado (un centavo en una
- * factura que coincide; fuera del tope puede ser cualquier importe que la persona haya confirmado, DEC-COM-287) se suma a la sucursal de MAYOR importe (si empatan, la primera del orden fijo; DEC-COM-232) o, en un gasto de la regla anterior, a la primera. Suman exacto el total según la factura (lo exige también la base). Una sucursal que
- * quedaría con cero no lleva fila de cargo (el libro no admite importes en cero; la imputación del gasto sí la guarda); si la diferencia dejara a esa sucursal en negativo, o no quedara ninguna fila, `TOTAL_INVALIDO`.
+ * El reparto del CARGO del gasto entre sucursales: lo que cada sucursal carga es la suma de sus conceptos (`repartoDelGasto`) y su parte de la diferencia entre el total que dice el papel y el calculado, sea del tamaño que sea (un centavo de redondeo o
+ * lo que la persona confirmó). La diferencia se reparte POR PORCENTAJE con la misma regla de centavos del gasto (mayor resto; si empatan, mayor importe; si siguen, orden fijo: DEC-COM-218 y DEC-COM-287); en un gasto de la regla anterior, entera a la
+ * primera. Suman exacto el total según la factura (lo exige también la base). Una sucursal que quedaría con cero no lleva fila de cargo (el libro no admite importes en cero; la imputación del gasto sí la guarda); si alguna quedara en negativo, o no
+ * quedara ninguna fila, `TOTAL_INVALIDO`.
  */
 export function repartoDelCargoDelGasto(
   calculado: ConceptosDelComprobante &
@@ -184,22 +187,26 @@ export function repartoDelCargoDelGasto(
   // Los conceptos salen del cálculo (nombres únicos, sin negativos): que el reparto los rechace sería un total que no se puede repartir.
   if (!partes.ok)
     return err(partes.error === "IMPUTACION_INVALIDA" ? partes.error : "TOTAL_INVALIDO");
-  const diferencia = restar(
-    importeDesdeTexto(ARS, calculado.totalSegunFactura),
-    importeDesdeTexto(ARS, calculado.totalCalculado),
-  );
-  const conDiferencia =
-    regla === REGLA_VIGENTE
-      ? partes.valor.reduce(
-          (mayor, p, i) =>
-            // Stryker disable next-line OptionalChaining: equivalente; `mayor` siempre es un índice de `partes` (la guarda es para `noUncheckedIndexedAccess`).
-            p.total.unidades > (partes.valor[mayor]?.total.unidades ?? 0n) ? i : mayor,
-          0,
-        )
-      : 0;
-  const importes: Importe[] = partes.valor.map((p, i) =>
-    i === conDiferencia ? sumar(p.total, diferencia) : p.total,
-  );
+  const papel = importeDesdeTexto(ARS, calculado.totalSegunFactura);
+  const propio = importeDesdeTexto(ARS, calculado.totalCalculado);
+  const diferencia = restar(papel, propio);
+  const importes: Importe[] = partes.valor.map((p) => p.total);
+  if (regla === REGLA_VIGENTE) {
+    // Los porcentajes como pesos; lo que se reparte es el valor absoluto (el reparto no admite negativos) y el signo se aplica después.
+    const deMenos = diferencia.unidades < 0n;
+    const partesDeLaDiferencia = repartirSegunRegla(
+      deMenos ? restar(propio, papel) : diferencia,
+      partes.valor.map((p) => exactoDeImporte(importeDesdeTexto(ARS, p.porcentaje))),
+      regla,
+    );
+    partesDeLaDiferencia.forEach((parte, i) => {
+      const actual = importes[i];
+      if (actual !== undefined)
+        importes[i] = deMenos ? restar(actual, parte) : sumar(actual, parte);
+    });
+  } else if (importes[0] !== undefined) {
+    importes[0] = sumar(importes[0], diferencia);
+  }
   if (importes.some((i) => i.unidades < 0n)) return err("TOTAL_INVALIDO");
   const reparto = partes.valor.flatMap((p, i) => {
     const importe = importes[i];
