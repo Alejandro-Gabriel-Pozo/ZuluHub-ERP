@@ -156,7 +156,10 @@ export function Superposicion({
               </span>
             ) : null}
           </div>
-          <div className={estilos["cuerpo"]}>{children}</div>
+          {/* Enviando o sin confirmar puede no quedar ningún control encendido: el cuerpo recibe el foco para poder deslizarlo con el teclado. */}
+          <div className={estilos["cuerpo"]} tabIndex={cerrable ? undefined : 0}>
+            {children}
+          </div>
         </div>
       ) : null}
     </dialog>

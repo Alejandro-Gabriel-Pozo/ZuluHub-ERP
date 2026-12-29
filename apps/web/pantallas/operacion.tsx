@@ -9,6 +9,7 @@ import { VolverDeLaPantalla } from "../ui/navegacion/VolverDeLaPantalla.cliente"
 import { sucursalDelPedido } from "../servidor/sucursal-elegida";
 import { armarLaSucursalDeLaBarra } from "../ui/patrones/modelo-de-sucursal-de-la-barra";
 import { elegirSucursalDeLaBarraAccion } from "../app/s/app/acciones-de-sucursal";
+import { DuenioDeLoPendiente } from "../ui/patrones/DuenioDeLoPendiente.cliente";
 import { ArmazonDeOperacion, type DestinoActual } from "../ui/plantillas/sesion/ArmazonDeOperacion";
 import type { EmpresaParaMostrar } from "../ui/plantillas/sesion/textos-de-empresa";
 import { PantallaDeErrorDeEntrada } from "./errores";
@@ -75,6 +76,7 @@ export async function pantallaDeOperacion(
           : { sucursal: { armada, accion: elegirSucursalDeLaBarraAccion } })}
         volver={<VolverDeLaPantalla />}
       >
+        <DuenioDeLoPendiente quien={`${contexto.empresaId}:${contexto.personaId ?? ""}`} />
         {titulado ? resultado.cuerpo : resultado}
       </ArmazonDeOperacion>
     );
