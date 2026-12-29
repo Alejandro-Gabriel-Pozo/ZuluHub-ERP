@@ -1,5 +1,10 @@
+import { err, ok } from "../resultado/resultado";
 import { describe, expect, it } from "vitest";
-import { precioUnitarioParaMostrar, importeParaMostrar } from "./importe-para-mostrar";
+import {
+  precioUnitarioParaMostrar,
+  importeParaMostrar,
+  importeGuardadoParaMostrar,
+} from "./importe-para-mostrar";
 
 describe("importeParaMostrar", () => {
   it.each([
@@ -70,5 +75,22 @@ describe("precioUnitarioParaMostrar: el precio como lo guarda la base, sin redon
       ok: false,
       error: "IMPORTE_NO_MOSTRABLE",
     });
+  });
+});
+
+describe("un importe guardado, más grande que lo que se tipea", () => {
+  it("muestra hasta 16 enteros y rechaza lo demás; el tope de lo tipeado no cambia", () => {
+    expect(importeGuardadoParaMostrar("1987654321.00")).toEqual(ok("1.987.654.321,00"));
+    expect(importeGuardadoParaMostrar("9999999999999999.99")).toEqual(
+      ok("9.999.999.999.999.999,99"),
+    );
+    for (const no of ["10000000000000000", "-1", "1.234", "", "1e3"]) {
+      expect(importeGuardadoParaMostrar(no), no).toEqual(err("IMPORTE_NO_MOSTRABLE"));
+    }
+    expect(importeParaMostrar("1987654321.00").ok).toBe(false);
+    // Hasta 9 enteros las dos dicen lo mismo.
+    for (const texto of ["0", "5", "1500.5", "3000.00", "999999999.99"]) {
+      expect(importeGuardadoParaMostrar(texto), texto).toEqual(importeParaMostrar(texto));
+    }
   });
 });

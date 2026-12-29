@@ -39,6 +39,10 @@ const YA_EXISTENTE: FuenteDeTexto = {
   donde:
     "Pedernal-docs, catálogo de textos aprobados (las claves de cada fila, en src/capacidades/vocabulario/)",
 };
+const DE_LAS_MARCAS: FuenteDeTexto = {
+  decidio: "el orquestador, por delegación del dueño (29/12/2026: «los textos aprobalos vos»)",
+  donde: "DEC-PAN-148 (delegación del dueño, acta A-97)",
+};
 const USO = "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts";
 const propio = (donde: string): TextoDeFicha => ({ usos: [USO, donde], fuente: DEL_INFORME });
 const reusado = (donde: string): TextoDeFicha => ({ usos: [USO, donde], fuente: YA_EXISTENTE });
@@ -113,6 +117,17 @@ export const FICHA_DE_ANULACIONES = {
     "ventas.anulaciones.que_paso": propio("columna del detalle de productos"),
     "comandas.texto.anulacion_volvio": reusado("qué pasó con el producto"),
     "comandas.texto.anulacion_se_perdio": reusado("qué pasó con el producto"),
+    "ventas.anulaciones.cuenta_mostrada": {
+      usos: [
+        USO,
+        "columna «Mesa o ticket»: productos y cuentas anulados después de mostrar la cuenta",
+      ],
+      fuente: DE_LAS_MARCAS,
+    },
+    "ventas.anulaciones.a_cuenta_corriente": {
+      usos: [USO, "columna «Mesa o ticket»: ticket anulado que estaba en cuenta corriente"],
+      fuente: DE_LAS_MARCAS,
+    },
     "ventas.anulaciones.vacio": propio("período sin anulaciones"),
     "ventas.error.accion_no_permitida": reusado("cualquier rechazo del servidor (el genérico)"),
   },

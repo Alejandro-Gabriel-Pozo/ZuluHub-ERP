@@ -1,6 +1,6 @@
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 
-/** Los textos de «Anulaciones» ya resueltos. No se arma ninguno nuevo: los propios son `ventas.anulaciones.*` (DEC-IDE-015) y el resto reutiliza claves ya aprobadas. */
+/** Los textos de «Anulaciones» ya resueltos. No se arma ninguno nuevo: los propios son `ventas.anulaciones.*` (DEC-IDE-015, DEC-PAN-146 y DEC-PAN-148) y el resto reutiliza claves ya aprobadas. */
 export type TextosDeAnulaciones = Readonly<{
   titulo: string;
   sucursal: string;
@@ -22,6 +22,8 @@ export type TextosDeAnulaciones = Readonly<{
   importe: string;
   motivo: string;
   mesaOTicket: string;
+  cuentaMostrada: string;
+  aCuentaCorriente: string;
   estado: string;
   quePaso: string;
   volvio: string;
@@ -58,6 +60,8 @@ export function textosDeAnulaciones(): TextosDeAnulaciones {
     importe: texto({}, "ventas.cobro.importe"),
     motivo: texto({}, "ventas.ticket.motivo"),
     mesaOTicket: texto({}, "ventas.anulaciones.mesa_o_ticket"),
+    cuentaMostrada: texto({}, "ventas.anulaciones.cuenta_mostrada"),
+    aCuentaCorriente: texto({}, "ventas.anulaciones.a_cuenta_corriente"),
     estado: texto({}, "fiscal.pantalla.listado_rotulo_estado"),
     quePaso: texto({}, "ventas.anulaciones.que_paso"),
     volvio: texto({}, "comandas.texto.anulacion_volvio"),

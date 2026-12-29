@@ -1175,6 +1175,32 @@
       "decision": "DEC-RES-101"
     }
   },
+  "ventas.anulaciones.cuenta_mostrada": {
+    "porDefecto": "Con la cuenta ya mostrada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-148"
+    }
+  },
+  "ventas.anulaciones.a_cuenta_corriente": {
+    "porDefecto": "A cuenta corriente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts",
+        "nombre": "textosDeAnulaciones"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-PAN-148"
+    }
+  },
   "ventas.anulaciones.por_persona": {
     "porDefecto": "Por persona",
     "usos": [

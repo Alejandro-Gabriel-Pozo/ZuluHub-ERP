@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "Un comprobante en conflicto de número se resuelve resincronizando y reintentando solo con el número siguiente, sin confirmación de una persona en los casos claros.",
   "que_cambia": "La espera por A-107 queda sin efecto (A-111 D1: no era un pedido de no construir). Manda DEC-FIS-096, con botón. SIN DECIDIR si además sigue el reintento automático. Sin construir.",
-  "donde": "Dueño 29/12/2026, acta A-106 («Ok A»); en espera por acta A-107. La opción y los casos para una persona son enunciado del orquestador y de Fiscal."
+  "donde": "Dueño 29/12/2026, acta A-106 («Ok A»); espera de A-107 levantada por A-111. La opción y los casos para una persona son enunciado del orquestador y de Fiscal."
 }

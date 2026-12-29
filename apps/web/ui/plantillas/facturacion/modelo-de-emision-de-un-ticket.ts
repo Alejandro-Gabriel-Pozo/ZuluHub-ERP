@@ -10,10 +10,7 @@ import {
 } from "../../patrones/formato-fiscal";
 import {
   clienteDeLaRevision,
-  esDePruebas,
-  etiquetaDelPunto,
-  modoDelPunto,
-  puntoDeVentaElegido,
+  puntoDeVentaDeLaRevision,
   type PuntoParaEmitir,
   type VistaDeLaRevision,
 } from "./modelo-de-emision";
@@ -64,8 +61,6 @@ export function vistaDeLaRevisionDeUnTicket(
   }>,
 ): VistaDeLaRevision {
   const { ticket, discriminaIva, puntos } = datos;
-  const elegido = puntoDeVentaElegido(puntos, datos.puntoElegido);
-  const unico = puntos.length === 1 && elegido !== null ? etiquetaDelPunto(d, elegido) : "";
   return {
     titulo: texto(d, "fiscal.pantalla.emitir_revisa_y_emiti"),
     cliente: clienteDeLaRevision(d, datos.cliente),
@@ -91,15 +86,6 @@ export function vistaDeLaRevisionDeUnTicket(
       rotuloDelTotal: texto(d, "fiscal.pantalla.rotulo_total"),
       total: formatearImporte(ticket.total.monto),
     },
-    puntoDeVenta: {
-      rotulo: texto(d, "fiscal.pantalla.rotulo_punto_de_venta"),
-      modo: modoDelPunto(puntos),
-      texto: puntos.length === 0 ? texto(d, "fiscal.pantalla.config_cartel_ninguno_activo") : unico,
-      opciones: puntos.map((p) => ({ valor: p.id, etiqueta: etiquetaDelPunto(d, p) })),
-      avisoDePruebas:
-        elegido !== null && esDePruebas(elegido)
-          ? texto(d, "fiscal.pantalla.config_pv_aviso_pruebas")
-          : null,
-    },
+    puntoDeVenta: puntoDeVentaDeLaRevision(d, puntos, datos.puntoElegido),
   };
 }

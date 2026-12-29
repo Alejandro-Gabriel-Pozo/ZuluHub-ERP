@@ -97,10 +97,12 @@ export function GrupoDeOpciones({
               else alCambiar([opcion.id]);
             }}
           />
-          <span className={estilos["etiqueta"]}>{opcion.etiqueta}</span>
-          {opcion.nota === undefined || opcion.nota === "" ? null : (
-            <span className={estilos["nota"]}>{opcion.nota}</span>
-          )}
+          <span className={estilos["texto"]}>
+            <span className={estilos["etiqueta"]}>{opcion.etiqueta}</span>
+            {opcion.nota === undefined || opcion.nota === "" ? null : (
+              <span className={estilos["nota"]}>{opcion.nota}</span>
+            )}
+          </span>
         </label>
       ))}
     </fieldset>
