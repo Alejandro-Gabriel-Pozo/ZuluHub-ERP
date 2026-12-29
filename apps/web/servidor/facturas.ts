@@ -9,15 +9,17 @@ import {
   fichaDeLaFactura,
   listarLasFacturas,
   registrarLaFactura,
-  tomarElCostoDeLaFactura,
-  corregirElCostoDeLoRecibido,
-  type CostoTomadoParaLaPantalla,
   type DatosParaConciliarParaLaPantalla,
   type DependenciasDeFacturasWeb,
   type FacturaConciliadaParaLaPantalla,
   type FacturaRegistradaParaLaPantalla,
   type ListaDeFacturasParaLaPantalla,
 } from "../../../src/composicion/facturas-web";
+import {
+  corregirElCostoDeLoRecibido,
+  tomarElCostoDeLaFactura,
+  type CostoTomadoParaLaPantalla,
+} from "../../../src/composicion/costo-de-lo-recibido-web";
 import {
   rastroDeLaFacturaParaLaPantalla,
   type DependenciasDeRastroWeb,

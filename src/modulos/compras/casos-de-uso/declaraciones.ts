@@ -9,6 +9,7 @@ import { DECLARACIONES_DE_PEDIDOS } from "./declaraciones-de-pedidos";
 import { DECLARACIONES_DE_PAGOS_A_CUENTA } from "./declaraciones-de-pagos-a-cuenta";
 import { DECLARACIONES_DE_REINTEGROS } from "./declaraciones-de-reintegros";
 import { DECLARACIONES_DE_RUBROS_DE_GASTO } from "./declaraciones-de-rubros-de-gasto";
+import { DECLARACIONES_DE_COSTO_DE_LO_RECIBIDO } from "./declaraciones-de-costo-de-lo-recibido";
 
 const ARCHIVO_DE_FICHA = "test/integracion/compras-ficha.test.ts";
 const ARCHIVO_DE_FACTURA = "test/integracion/compras-factura.test.ts";
@@ -28,6 +29,7 @@ const ARCHIVO_DE_DEVOLUCIONES = "test/integracion/compras-n4-devoluciones.test.t
  */
 export const DECLARACIONES = {
   ...DECLARACIONES_DE_NOTAS,
+  ...DECLARACIONES_DE_COSTO_DE_LO_RECIBIDO,
   ...DECLARACIONES_DE_RUBROS_DE_GASTO,
   ...DECLARACIONES_DE_GASTOS,
   ...DECLARACIONES_DE_MARCAS_DE_SALIDA,
@@ -378,26 +380,6 @@ export const DECLARACIONES = {
       prueba: {
         archivo: "test/integracion/compras-correccion-recibido.test.ts",
         it: "I1: la misma corrección dos veces (misma clave) deja una sola fila y un solo movimiento y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
-      },
-    },
-  },
-  tomarElCosto: {
-    accion: "compras.corregir",
-    repeticion: {
-      regla: "CLAVE_DE_IDEMPOTENCIA",
-      prueba: {
-        archivo: "test/integracion/compras-tomar-el-costo.test.ts",
-        it: "I1: tomar el costo dos veces (misma clave) deja una sola corrección y un solo ajuste y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
-      },
-    },
-  },
-  corregirCostoRecibido: {
-    accion: "compras.corregir",
-    repeticion: {
-      regla: "CLAVE_DE_IDEMPOTENCIA",
-      prueba: {
-        archivo: "test/integracion/compras-tomar-el-costo.test.ts",
-        it: "I1: corregir el costo dos veces (misma clave) deja una sola corrección y un solo ajuste y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA",
       },
     },
   },
