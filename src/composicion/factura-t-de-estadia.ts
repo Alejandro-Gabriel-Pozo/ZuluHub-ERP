@@ -14,6 +14,7 @@ import {
   type ErrorDePersistencia,
   type Transacciones,
 } from "../puertos/transacciones";
+import { DECLARACIONES_DE_FACTURA_T } from "../modulos/fiscal/publico";
 import { cargosAFacturarEnTx, type MotivoDeQuitarFacturaT } from "../modulos/reservas/publico";
 import { TOLERANCIA_DE_CIERRE_DE_IMPORTACION } from "../modulos/venta_sin_emision/publico";
 import type { TxDeApp } from "./conexiones";
@@ -81,8 +82,10 @@ async function vincularEnTx(
   entrada: EntradaDeVincularFacturaT,
 ): Promise<Vinculado> {
   const { empresaId } = contexto;
-  const permiso = await exigirAccion(reglas, "comprobantes.emitir", () =>
-    tx.autorizacion.delActor(contexto),
+  const permiso = await exigirAccion(
+    reglas,
+    DECLARACIONES_DE_FACTURA_T.vincularFacturaT.accion,
+    () => tx.autorizacion.delActor(contexto),
   );
   if (!permiso.ok) return permiso;
   const alcance = exigirSucursal(
@@ -222,8 +225,10 @@ export async function quitarFacturaT(
   if (!esMotivo(motivo)) return err("MOTIVO_INVALIDO");
   const unIntento = () =>
     dependencias.transacciones.ejecutar({ contexto }, async (tx): Promise<Quitado> => {
-      const permiso = await exigirAccion(dependencias.reglas, "comprobantes.quitar_factura_t", () =>
-        tx.autorizacion.delActor(contexto),
+      const permiso = await exigirAccion(
+        dependencias.reglas,
+        DECLARACIONES_DE_FACTURA_T.quitarFacturaT.accion,
+        () => tx.autorizacion.delActor(contexto),
       );
       if (!permiso.ok) return permiso;
       const vinculo = await tx.facturasT.porId(empresaId, entrada.vinculoId);

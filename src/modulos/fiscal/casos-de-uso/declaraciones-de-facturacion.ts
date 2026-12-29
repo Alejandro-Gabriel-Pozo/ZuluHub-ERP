@@ -40,27 +40,6 @@ export const DECLARACIONES_DE_FACTURACION = {
       },
     },
   },
-  // La factura T de una estadía (0302) vive en `composicion/factura-t-de-estadia.ts`: vincularla es facturar esas noches; quitarla tiene su propio permiso.
-  vincularFacturaT: {
-    accion: "comprobantes.emitir",
-    repeticion: {
-      regla: "CLAVE_DE_IDEMPOTENCIA",
-      prueba: {
-        archivo: "test/integracion/facturacion-factura-t-de-estadia.test.ts",
-        it: "vincular deja las noches facturadas y auditadas; repetir es el mismo vínculo y esas noches no se facturan en B",
-      },
-    },
-  },
-  quitarFacturaT: {
-    accion: "comprobantes.quitar_factura_t",
-    repeticion: {
-      regla: "YA_ESTABA",
-      prueba: {
-        archivo: "test/integracion/facturacion-factura-t-de-estadia.test.ts",
-        it: "«Quitar»: solo gerente o administrador, sin borrar, una sola vez aunque sea a la vez; después las noches se facturan en B",
-      },
-    },
-  },
   emitirNotaDeDebito: {
     accion: "comprobantes.emitir_manual",
     repeticion: {
