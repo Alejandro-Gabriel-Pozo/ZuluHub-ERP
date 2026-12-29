@@ -1,5 +1,6 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { crearApoyoDeLaCompensacion } from "./apoyo-de-compensacion";
+import { crearApoyoDeLaExportacionDeCuentaCorriente } from "./apoyo-de-exportacion-de-cuenta-corriente";
 import {
   crearCasosDeCobranzaACuenta,
   crearConsultasDeCobrarDeuda,
@@ -29,6 +30,7 @@ export function crearConsultasDeLaCobranzaACuenta(
 ) {
   return crearConsultasDeCobranzaACuenta<TxDeApp>({
     transacciones: d.transacciones,
+    apoyo: crearApoyoDeLaExportacionDeCuentaCorriente(),
     reglas: d.reglas,
     caja: crearCajaParaCuentaCorriente<TxDeApp>(),
   });

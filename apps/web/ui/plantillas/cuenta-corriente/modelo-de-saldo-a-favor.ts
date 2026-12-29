@@ -1,3 +1,5 @@
+import { importeDesdeTexto } from "../../../../../src/primitivas/dinero/importe";
+import { ARS } from "../../../../../src/primitivas/dinero/moneda";
 import { esImporteValido } from "../cobrar/modelo-de-cobro";
 import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
 import { SIN_DATO } from "./modelo-de-cuenta-corriente";
@@ -68,7 +70,28 @@ export function creditosParaElegir(
   }));
 }
 
-/** ¿Se puede aplicar? Permiso, un saldo a favor y una deuda de los ofrecidos y un importe válido. */
+/**
+ * Si el importe escrito pasa lo que queda del saldo a favor elegido o lo que falta de la deuda elegida, cuál y cuánto es ese tope; `null` si entra (o todavía no se puede saber). Con exactos, nunca
+ * con punto flotante. Es una ayuda: el servidor vuelve a rechazarlo.
+ */
+export function topeSuperado(
+  hoja: HojaDeSaldoAFavor,
+  creditoId: string,
+  cargoId: string,
+  importe: string,
+): Readonly<{ de: "SALDO" | "DEUDA"; monto: string }> | null {
+  if (!esImporteValido(importe)) return null;
+  const escrito = importeDesdeTexto(ARS, importe).unidades;
+  const supera = (tope: Importe | undefined) =>
+    tope !== undefined && escrito > importeDesdeTexto(ARS, tope.monto).unidades;
+  const credito = hoja.creditos.find((c) => c.creditoId === creditoId)?.pendiente;
+  if (credito !== undefined && supera(credito)) return { de: "SALDO", monto: credito.monto };
+  const deuda = hoja.deudas.find((d) => d.cargoId === cargoId)?.pendiente;
+  if (deuda !== undefined && supera(deuda)) return { de: "DEUDA", monto: deuda.monto };
+  return null;
+}
+
+/** ¿Se puede aplicar? Permiso, un saldo a favor y una deuda de los ofrecidos y un importe válido que no pase ningún tope. */
 export function sePuedeAplicar(entrada: {
   hoja: HojaDeSaldoAFavor;
   puede: boolean;
@@ -81,7 +104,8 @@ export function sePuedeAplicar(entrada: {
     puede &&
     hoja.creditos.some((c) => c.creditoId === creditoId) &&
     hoja.deudas.some((d) => d.cargoId === cargoId) &&
-    esImporteValido(importe)
+    esImporteValido(importe) &&
+    topeSuperado(hoja, creditoId, cargoId, importe) === null
   );
 }
 

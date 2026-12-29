@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-053",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Aplicar saldo a favor: aviso corto de saldo a favor a quien puede aplicarlo y aviso de tope cuando el importe pasa el saldo elegido.",
+  "que_cambia": "Dos textos en pantalla: el aviso de Cobrar deuda para quien puede aplicar y el tope del importe al aplicar. Van a la hoja del dueño.",
+  "donde": "Dictamen de Diseño sobre el PR 1549 y mensaje del Padre del 29/12/2026"
+}
