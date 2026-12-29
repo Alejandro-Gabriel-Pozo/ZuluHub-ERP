@@ -236,6 +236,32 @@ describe.skipIf(base === null)(
       await importe.waitFor();
       expect(await importe.inputValue()).toBe("150,00");
       await sinViolacionesDeAxe();
+      // Con la letra al 175 % (28 px) a 360 px: la página no desborda, los botones entran enteros y ningún rótulo se escribe letra por letra (dictamen de Diseño).
+      await pagina.evaluate('document.documentElement.style.fontSize = "28px"');
+      const entraEntero = async () => {
+        const fallas = await pagina.evaluate(`[
+          ...(document.documentElement.scrollWidth > window.innerWidth ? ["la página desborda"] : []),
+          ...[...document.querySelectorAll("main button, main a[href]")]
+            .filter((el) => el.getBoundingClientRect().right > window.innerWidth || el.scrollWidth > el.clientWidth)
+            .map((el) => el.textContent),
+          ...[...document.querySelectorAll("main p > span:first-child")]
+            .filter((el) => !el.textContent.startsWith("$"))
+            .filter((el) => {
+              const rango = document.createRange();
+              rango.selectNodeContents(el);
+              return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+            })
+            .map((el) => el.textContent),
+        ]`);
+        expect(fallas).toEqual([]);
+      };
+      await importe.fill("987654321");
+      await entraEntero();
+      await pagina.getByRole("button", { name: "Anular el total" }).click();
+      await entraEntero();
+      await pagina.getByRole("button", { name: "Anular solo una parte" }).click();
+      await importe.fill("150");
+      await pagina.evaluate('document.documentElement.style.fontSize = ""');
       // En la revisión, lo ya anulado no se parte: «$» y la cifra quedan en un solo renglón.
       await pagina.getByRole("button", { name: "Siguiente" }).click();
       await pagina.getByText("Ya anulado con notas de crédito").waitFor();

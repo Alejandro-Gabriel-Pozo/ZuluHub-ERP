@@ -126,6 +126,49 @@ describe("anular, paso 1: qué anular", () => {
     },
   );
 
+  /** Cuántos renglones dibujados ocupa el texto de un elemento. */
+  const renglonesDe = (el: Element): number => {
+    const rango = document.createRange();
+    rango.selectNodeContents(el);
+    return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size;
+  };
+  const millones = {
+    ...factura,
+    importes: { total: "987654321.00" },
+    alicuotas: factura.alicuotas.map((a) => ({ ...a, total: "493827160.50" })),
+  };
+  const sinDesborde = () => {
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    for (const el of document.body.querySelectorAll<HTMLElement>("button, a[href]")) {
+      expect(el.getBoundingClientRect().right, el.textContent ?? "").toBeLessThanOrEqual(
+        window.innerWidth,
+      );
+      expect(el.scrollWidth, el.textContent ?? "").toBeLessThanOrEqual(el.clientWidth);
+    }
+  };
+
+  it("a 360 px con letra de 28 px: los botones entran enteros y «Facturado» no se escribe letra por letra", async () => {
+    await page.viewport(360, 2400);
+    document.documentElement.style.fontSize = "28px";
+    try {
+      await render(enArmazon({ factura: millones }));
+      sinDesborde();
+      await userEvent.click(page.getByRole("button", { name: "Anular solo una parte" }));
+      sinDesborde();
+      for (const rotulo of page.getByText("Facturado", { exact: true }).elements()) {
+        expect(renglonesDe(rotulo)).toBe(1);
+      }
+      for (const campo of page.getByRole("textbox").elements()) {
+        await userEvent.fill(campo as HTMLInputElement, "987654321");
+      }
+      sinDesborde();
+      await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
+      sinDesborde();
+    } finally {
+      document.documentElement.style.fontSize = "";
+    }
+  });
+
   it("en «solo una parte» también se puede «Cancelar» (DEC-PAN-138)", async () => {
     await render(enArmazon());
     await userEvent.click(page.getByRole("button", { name: "Anular solo una parte" }));
