@@ -148,7 +148,7 @@ export type EsquemaDePedidos = {
     es_del_pedido: SoloAlInsertar<boolean>;
     respondido_por: SoloAlInsertar<string>;
   };
-  /** 0301: lo contestado al aplicar un anticipo a una factura pedida; solo inserción. */
+  /** 0282: lo contestado al aplicar un anticipo a una factura pedida; solo inserción. */
   respuesta_de_aplicacion_sobre_pedido: {
     empresa_id: SoloAlInsertar<string>;
     clave: SoloAlInsertar<string>;

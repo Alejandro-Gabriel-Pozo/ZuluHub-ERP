@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
@@ -14,7 +16,7 @@ import { armarMundo, gastoDe, pagoACuenta, type MundoDePagos } from "./compras-p
 import { codigoDe } from "./concurrencia-apoyo";
 
 /**
- * Aplicar un anticipo a una factura que está en un pedido de pago (DEC-COM-259; 0301), por los casos de uso reales sobre la base real: la pregunta, la idempotencia, dos actores a la vez y el repaso de avisos.
+ * Aplicar un anticipo a una factura que está en un pedido de pago (DEC-COM-259; 0282), por los casos de uso reales sobre la base real: la pregunta, la idempotencia, dos actores a la vez y el repaso de avisos.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000 });
@@ -193,5 +195,27 @@ describe.skipIf(base === null)("compras: aplicar un anticipo a una factura pedid
     expect(codigo(await aplicar("400.00", false))).toBe("ANTICIPO_EL_PEDIDO_CAMBIO");
     expect(codigo(await aplicar("400.00"))).toBe("ok");
     expect(await contar(m, "respuesta_de_aplicacion_sobre_pedido")).toBe(0);
+  });
+
+  it("REVERSIÓN de 0282: con una respuesta registrada frena (55000) y no cambia nada; vacía, quita la tabla y se puede volver a aplicar", async () => {
+    const leer = (ruta: string) =>
+      readFile(join(import.meta.dirname, "../../migraciones", ruta), "utf8");
+    const revertir = await leer(
+      "reversiones/0282_revertir_respuesta_de_aplicacion_sobre_pedido.sql",
+    );
+    const { aplicar, m } = await armar();
+    valorDe(await aplicar("400.00", false));
+    await expect(c.dueno.query(revertir)).rejects.toMatchObject({ code: "55000" });
+    expect(await contar(m, "respuesta_de_aplicacion_sobre_pedido")).toBe(1);
+    // En una base propia sin respuestas: sale y vuelve.
+    const limpia = await montarCompras(base as NonNullable<typeof base>);
+    try {
+      await limpia.dueno.query(revertir);
+      await expect(limpia.dueno.query(revertir)).rejects.toMatchObject({ code: "55000" });
+      await limpia.dueno.query(await leer("0282_respuesta_de_aplicacion_sobre_pedido.sql"));
+      await limpia.dueno.query(revertir);
+    } finally {
+      await limpia.cerrar();
+    }
   });
 });

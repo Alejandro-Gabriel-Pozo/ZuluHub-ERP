@@ -121,7 +121,7 @@ const TABLAS_DE_NEGOCIO = [
   "envio_de_aviso", // 0281
   "respuesta_de_pago_sobre_pedido", // 0281
   "respuesta_de_pago_a_cuenta_sobre_pedido", // 0281
-  "respuesta_de_aplicacion_sobre_pedido", // 0301
+  "respuesta_de_aplicacion_sobre_pedido", // 0282
   "aviso_de_cambio", // 0281
   "devolucion_cubierta_por_nota", // 0221
   "devolucion_sin_nota_de_credito", // 0197
@@ -826,7 +826,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "envio_de_aviso:SELECT", // 0281
           "respuesta_de_pago_sobre_pedido:SELECT", // 0281
           "respuesta_de_pago_a_cuenta_sobre_pedido:SELECT", // 0281
-          "respuesta_de_aplicacion_sobre_pedido:SELECT", // 0301
+          "respuesta_de_aplicacion_sobre_pedido:SELECT", // 0282
           "aviso_de_cambio:SELECT", // 0281
           "devolucion_cubierta_por_nota:SELECT", // 0221
           "devolucion_sin_nota_de_credito:SELECT", // 0197

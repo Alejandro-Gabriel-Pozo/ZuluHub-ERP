@@ -1,6 +1,6 @@
--- 0301_respuesta_de_aplicacion_sobre_pedido: aplicar un anticipo (o saldo a favor) a una factura que está en un pedido activo también pregunta «¿Este pago es el del pedido…?» (dueño, 26/12/2026; DEC-COM-259).
+-- 0282_respuesta_de_aplicacion_sobre_pedido: aplicar un anticipo (o saldo a favor) a una factura que está en un pedido activo también pregunta «¿Este pago es el del pedido…?» (dueño, 26/12/2026; DEC-COM-259).
 -- Una fila por APLICACIÓN (la clave del intento): quién contestó, cuándo y qué. Solo inserción, INSERT por columna, RLS activa y forzada; nadie recibe UPDATE, DELETE ni TRUNCATE. La persona es la del contexto firmado.
--- ADITIVA: una tabla nueva, nada de lo que existe cambia. Reversión: `migraciones/reversiones/0301_revertir_respuesta_de_aplicacion_sobre_pedido.sql` (FRENA con filas).
+-- ADITIVA: una tabla nueva, nada de lo que existe cambia. Reversión: `migraciones/reversiones/0282_revertir_respuesta_de_aplicacion_sobre_pedido.sql` (FRENA con filas).
 -- DEPENDE de 0001, 0007, 0025 y 0281. Solo corre contra el Postgres local de las pruebas; nunca contra Neon (la aplica `migrar.yml`).
 DO $$
 BEGIN
@@ -10,7 +10,7 @@ BEGIN
     RAISE EXCEPTION 'la respuesta de la aplicación requiere 0001, 0007, 0025 y 0281 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.respuesta_de_aplicacion_sobre_pedido') IS NOT NULL THEN
-    RAISE EXCEPTION 'la tabla de 0301 ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'la tabla de 0282 ya existe (alguien la creó a mano); hay que revisarla antes de migrar' USING ERRCODE = '55000';
   END IF;
 END
 $$;
