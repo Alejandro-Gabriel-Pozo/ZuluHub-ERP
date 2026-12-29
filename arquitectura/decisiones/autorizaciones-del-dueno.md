@@ -1615,3 +1615,54 @@ Sí, que proponga lo que falta
   - Se asienta en DEC-CCL-042. La pantalla propone el importe que falta por acreditar, editable y sin tope; el aviso al 100 % sigue y la regla «sin tope» (D-11) no cambia.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-93. Maqueta del mail del pedido de pago
+
+- Fecha: 25/12/2026 (hora de Argentina)
+- Palabra del dueño (quien: dueño), como la copió el orquestador, con sus errores de tipeo.
+- Cita 1 (25/12, 14:41):
+
+```text
+MAQUETA DEL MAIL: aprobada como base, con estos cambios
+
+1. Encabezado con color: «Solicitud de pago», el nombre del proveedor y, chico, PP-000041. Que se lea también impreso en blanco y negro.
+2. La última fila de la tabla dice «Total a pagar».
+3. Pago parcial: debajo del monto, en chico, «Saldo de una factura de $ 121.000,00».
+4. CBU sin confirmar: «CBU sin confirmar. No transfieras hasta que te avisemos.» Al confirmarlo, el sistema avisa en el mismo hilo.
+5. Sin CBU: «CBU pendiente. Te lo mandamos en este mismo correo.» Al cargarlo y confirmarlo, sale en el mismo hilo y con el mismo pedido, sin crear otro.
+6. Antes de «Al pagar…»: «Se adjuntan {n} facturas.» o «Se adjunta la factura.» Si faltan algunas, dice cuántas van y lista las que faltan.
+7. Nombre de cada adjunto: «Proveedor - Número - Sucursal.pdf».
+8. Factura repartida entre sucursales: una sola fila, con el reparto escrito, nunca dos filas con el mismo número.
+9. La respuesta se reconoce por el hilo y la dirección de respuesta, con el PP del asunto como ayuda. Si no es seguro, va a «Sin asignar».
+
+Todo lo demás queda como en la maqueta. Decime si los avisos de 4 y 5 entran en la etapa 2 o en la 4. Si van en la 4, hasta entonces no uses esas frases, para no prometer algo que el sistema no hace.
+
+Antes de darlo por terminado, mostrame una captura del mail real en Gmail del celular y en computadora. Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Cita 2 (25/12, 14:45; al abrir la maqueta v2):
+
+```text
+Me parece innecesario lode pagar antes
+```
+
+- Cita 3 (25/12, 14:46):
+
+```text
+MAQUETA V2: APROBADA, con estos ajustes
+
+1. Sacá «Pagar antes del» de todo el mail y de la versión de texto. Si hay una urgencia, va en la nota. El vencimiento se sigue viendo dentro del sistema, al armar el lote.
+2. En la vista de celular, el asunto dice $ 201.000,00 y el total $ 161.000,00. Tienen que salir del mismo cálculo. Agregá una prueba que falle si asunto, suma de facturas y total no coinciden.
+3. Factura repartida: el adjunto lleva las sucursales, «Proveedor - Número - Centro y Lago.pdf». Con más de dos, «Varias sucursales».
+4. Apruebo «Se adjunta 1 de 2 facturas. Faltan los archivos de estas facturas:». Con más de una, «Se adjuntan {n} de {m} facturas.»
+5. Hasta la etapa 4, el mail dice solo «CBU sin confirmar» o «CBU pendiente», sin prometer un aviso.
+
+Con esto el diseño del mail queda cerrado. Falta solo la captura del mail real en celular y computadora, cuando esté construido.
+
+Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El punto 5 de la cita 3 («CBU sin confirmar») fue reemplazado después por el dueño, el 25/12 por la tarde: el número del CBU sale en el mail solo si está confirmado; «CBU sin confirmar» deja de existir; sin confirmar o «Con problema», se elige confirmarlo en el momento o mandar con «CBU pendiente», sin número, titular, banco ni alias. Las palabras literales de esas respuestas todavía no están en las actas.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
