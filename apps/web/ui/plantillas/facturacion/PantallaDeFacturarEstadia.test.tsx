@@ -88,7 +88,7 @@ describe("facturar una estadía", () => {
         noches: ["2026-12-20"],
         consumos: [CARGO],
         // A quién va la factura: decide qué señas se descuentan.
-        receptor: expect.objectContaining({ documento: { tipo: "SIN_IDENTIFICAR" } }),
+        receptor: expect.objectContaining({ documento: { tipo: "SIN_IDENTIFICAR" } }) as unknown,
       },
     ]);
     const emitir = boton("Emitir factura");
