@@ -23,6 +23,7 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { fallo } from "./reservas-estadia-cliente-apoyo";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { SesionDePrueba } from "./sesiones";
+import { numeroUnico } from "./unicos";
 import { FECHA_DE_NEGOCIO, valorDe } from "./ventas-apoyo";
 import { escenarioFacturable, receptorConsumidorFinal } from "./ventas-facturar-apoyo";
 
@@ -112,7 +113,7 @@ describe.skipIf(base === null)("0302: la factura T de una estadía", () => {
         e.empresa,
         e.sucursal,
         tipo,
-        Math.floor(Math.random() * 90_000_000) + 1,
+        numeroUnico(),
         bruto,
         cambios.aCuenta === true ? null : randomUUID(),
         cambios.aCuenta === true,
