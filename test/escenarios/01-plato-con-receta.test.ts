@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): en el almuerzo una mesa pide 2 milanesas napolitanas y paga en el mostrador. Cada milanesa lleva 200 g de nalga y 1 huevo.
+ * SITUACIÓN REAL (restaurante del hotel): en el almuerzo una mesa pide 2 milanesas napolitanas y paga en el mostrador. Cada milanesa lleva 200 g de nalga y 1 huevo.
  * Baja de stock el doble de cada ingrediente, en su unidad base y con cantidades exactas, el ticket queda cobrado en la caja, repetir el mismo pedido (clic doble o corte de red) no descuenta
  * otra vez y otra empresa no ve ni cambia ese stock.
  *

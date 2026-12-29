@@ -241,6 +241,21 @@ describe("armarVistaDelPortal", () => {
     expect(v.css).not.toContain("--portal-pagina");
   });
 
+  it("la hoja de estilo es exactamente la de los colores guardados y las zonas dibujadas, sin nada de más", () => {
+    const v = armarVistaDelPortal({ ...PORTAL, colorPagina: "#ffffff" }, TEXTOS, CON_IMAGENES);
+    expect(v.css).toBe(
+      ":root{--portal-encabezado:#1f4e79;--portal-encabezado-texto:#ffffff;--portal-pagina:#ffffff;--portal-pagina-texto:#000000;--portal-detras:#ffff00;--portal-detras-texto:#000000;}" +
+        ".pz0{left:10.50%;top:20.00%;width:30.00%;height:40.25%}.pz1{left:60.00%;top:5.00%;width:25.00%;height:25.00%}",
+    );
+    const sinColores = {
+      ...PORTAL,
+      variante: "A",
+      colorEncabezado: null,
+      colorDetras: null,
+    } as const;
+    expect(armarVistaDelPortal(sinColores, TEXTOS, SIN_IMAGENES).css).toBe("");
+  });
+
   it("un color guardado que no es `#rrggbb` no se usa (nace cerrado)", () => {
     const v = armarVistaDelPortal({ ...PORTAL, colorEncabezado: "red;}x{" }, TEXTOS, SIN_IMAGENES);
     expect(v.encabezado).toBeNull();
@@ -332,17 +347,17 @@ describe("título de la página y título visible (DEC-CAT-055)", () => {
     const m = metadatosDePagina({
       pagina: {
         tipo: "PORTAL",
-        tituloDePagina: texto({}, "portal.titulo_de_pagina", { sitio: "Hoteles del Neuquén" }),
+        tituloDePagina: texto({}, "portal.titulo_de_pagina", { sitio: "Hotel Ejemplo" }),
         linea: vista.lineaSuperior,
         lugares: vista.tarjetas.map((t) => t.nombre),
       },
-      sitio: "Hoteles del Neuquén",
+      sitio: "Hotel Ejemplo",
       host: "carta.ejemplo.com.ar",
       ruta: "/portal/CODIGO",
       superficieIndexable: true,
       imagen: null,
     });
-    expect(m.titulo).toBe("Cartas de Hoteles del Neuquén");
+    expect(m.titulo).toBe("Cartas de Hotel Ejemplo");
     expect(vista.titulo).toBe("Elegí dónde ir");
     expect(vista.lineaSuperior).toBe("Nuestros locales");
   });

@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la cocina prepara la salsa de tomate casera por tanda y la guarda en porciones (un elaborado con artículo de stock propio y
+ * SITUACIÓN REAL (restaurante del hotel): la cocina prepara la salsa de tomate casera por tanda y la guarda en porciones (un elaborado con artículo de stock propio y
  * activo); una mesa pide 2 milanesas de nalga con «Salsa casera». Al vender 2 baja el artículo del elaborado (2 porciones), no sus ingredientes, además de la receta del plato.
  * Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
  *

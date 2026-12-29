@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la «Pizza muzzarella» se vende entera o como «media pizza». Es una VARIANTE DE TAMAÑO con factor (Entera 1, Media 0,5), la
+ * SITUACIÓN REAL (restaurante del hotel): la «Pizza muzzarella» se vende entera o como «media pizza». Es una VARIANTE DE TAMAÑO con factor (Entera 1, Media 0,5), la
  * que existe en el código; no una fracción de la cantidad vendida (esa es la forma de venta por fracciones, escenario 8: un producto tiene una sola de las dos). El adicional «Extra muzzarella»
  * consume 100 g y ESCALA con el tamaño. Desde el 17/12/2026 (dueño: «que la receta baje según el tamaño») la receta base también baja según la medida: vender 1 media baja la mitad de la masa (125 g de
  * 250) y 2 medias lo mismo que 1 entera (250 g), tanto en la receta como en lo que escala. Repetir el cierre con la misma clave no descuenta dos veces, anular devuelve exactamente lo que salió y otra

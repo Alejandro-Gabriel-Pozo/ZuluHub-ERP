@@ -37,7 +37,7 @@ const problemasDe = (crudo: unknown): readonly string[] => {
   return r.ok ? [] : r.problemas;
 };
 
-describe("el archivo real de HDN", () => {
+describe("el archivo real del cliente", () => {
   const real = JSON.parse(
     readFileSync(
       join(import.meta.dirname, "../../scripts/clientes/hdn-materias-primas.json"),

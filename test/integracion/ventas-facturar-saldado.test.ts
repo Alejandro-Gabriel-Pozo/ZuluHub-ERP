@@ -751,9 +751,9 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
   };
 
   it.each([
-    ["600.00", "1000.00"],
-    ["1000.00", undefined],
-  ])("con %s del saldo a favor ya usados, el aviso es %s", async (usado, aviso) => {
+    ["600.00", "400.00", "1000.00"],
+    ["1000.00", undefined, undefined],
+  ])("con %s del saldo a favor ya usados, queda %s de %s", async (usado, aviso, pagado) => {
     for (const enCaja of [false, true]) {
       const { clienteId, ticketId } = await venta();
       if (enCaja) await cobrarEnCaja(ticketId);
@@ -763,8 +763,33 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       await usarElCredito(clienteId, ticketId, usado);
       const ficha = await delDia(ticketId);
       expect(ficha.quedaAFavorAlAnular?.monto).toBe(aviso);
+      // Lo pagado solo viaja cuando queda menos: la pantalla elige el texto con eso.
+      expect(ficha.yaPagadoAlAnular?.monto).toBe(pagado);
       // Cobrada en la caja, anular sigue sin devolver plata aunque el aviso no salga.
       expect(ficha.sinDevolucionAlAnular).toBe(enCaja ? true : undefined);
+    }
+  });
+
+  it("una caja anula mientras otra usa parte del saldo: las dos quedan enteras y el saldo no se usa dos veces", async () => {
+    for (let ronda = 0; ronda < 4; ronda++) {
+      const { clienteId, ticketId } = await venta();
+      await pagar(clienteId, "1000.00");
+      valorDe(await aplicarALaCuenta(await notaTotalAutorizada(ticketId), ticketId));
+      expect((await delDia(ticketId)).yaPagadoAlAnular).toBeUndefined();
+      const pedido = await pedidoDeAnulacion(ticketId);
+      const [anulada, uso] = await Promise.allSettled([
+        m.casos.anularTicket(e.gerente, pedido),
+        usarElCredito(clienteId, ticketId, "600.00"),
+      ]);
+      // La que pierde por un conflicto entra entera al repetirla: nada queda a medias.
+      if (anulada.status === "rejected" || !anulada.value.ok)
+        valorDe(await m.casos.anularTicket(e.gerente, pedido));
+      if (uso.status === "rejected") await usarElCredito(clienteId, ticketId, "600.00");
+      expect(await estado(ticketId), `ronda ${String(ronda)}`).toBe("ANULADO");
+      // -1000 pagados a favor + 1000 del cargo de la otra venta (600 saldados con ese crédito).
+      expect(await saldoDe(clienteId), `ronda ${String(ronda)}`).toBe("0.00");
+      expect(valorDe(await m.casos.anularTicket(e.gerente, pedido)).yaExistia).toBe(true);
+      expect(await saldoDe(clienteId), `ronda ${String(ronda)}`).toBe("0.00");
     }
   });
 

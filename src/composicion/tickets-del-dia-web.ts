@@ -114,6 +114,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   clienteId?: string;
   saldado?: SaldadoParaMostrar;
   quedaAFavorAlAnular?: Importe;
+  yaPagadoAlAnular?: Importe;
   sinDevolucionAlAnular?: true;
 }>;
 
@@ -174,6 +175,9 @@ export function fichaDelTicketParaLaPantalla(
       ...(f.quedaAFavorAlAnular === undefined
         ? {}
         : { quedaAFavorAlAnular: importe(f.quedaAFavorAlAnular) }),
+      ...(f.yaPagadoAlAnular === undefined
+        ? {}
+        : { yaPagadoAlAnular: importe(f.yaPagadoAlAnular) }),
       ...(f.sinDevolucionAlAnular === undefined ? {} : { sinDevolucionAlAnular: true as const }),
       renglones: f.renglones.map((r) => ({
         lineaCuentaId: r.lineaCuentaId,

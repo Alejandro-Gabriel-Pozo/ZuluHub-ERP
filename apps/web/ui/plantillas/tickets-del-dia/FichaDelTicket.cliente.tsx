@@ -321,6 +321,7 @@ export function FichaDelTicket({
           }}
           textos={textosDeCobrar}
           quedaAFavor={ficha.quedaAFavorAlAnular}
+          yaPagado={ficha.yaPagadoAlAnular}
           accesoACompensar={accesoACompensar}
           accesoALaNota={accesoALaNota}
           devolucion={

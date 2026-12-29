@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-175",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "estado": "PENDIENTE_DE_OK",
+  "tipo": "CLIENTE",
+  "decision": "SUPUESTO. Si el saldo cambia entre abrir la hoja Anular y confirmar, se anula igual, sin trabar. No se suma un aviso posterior.",
+  "que_cambia": "Avisar después de anular pediría un texto nuevo, o bien volver a mostrar el importe antes de confirmar.",
+  "donde": "Padre 29/12/2026, sobre el punto 24; apps/web/ui/plantillas/cobrar/AnularElTicket.cliente.tsx"
+}
