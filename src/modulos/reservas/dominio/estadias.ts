@@ -43,6 +43,11 @@ export function estaAbierta(estado: EstadoDeEstadia): boolean {
   return estado === "CONFIRMADA" || estado === "EN_CASA";
 }
 
+/** A qué estadías se les puede completar el precio de una noche sin él: las abiertas y la finalizada (DEC-RES-124), nunca la cancelada ni la que no se presentó. */
+export function admitePrecioNuevo(estado: EstadoDeEstadia): boolean {
+  return estaAbierta(estado) || estado === "FINALIZADA";
+}
+
 /** Las transiciones que existen (las mismas de `estadia_validar_cambio`): de confirmada a en casa, cancelada o no se presentó; de en casa a finalizada. */
 const TRANSICIONES: Readonly<Record<EstadoDeEstadia, readonly EstadoDeEstadia[]>> = {
   CONFIRMADA: ["EN_CASA", "CANCELADA", "NO_SHOW"],

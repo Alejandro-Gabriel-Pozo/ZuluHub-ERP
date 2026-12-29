@@ -17,7 +17,7 @@ const CUENTA: CuentaLeida = {
   delCliente: null,
   abierta: true,
   nochesSinPrecio: [],
-  estadiaAbierta: true,
+  admitePrecio: true,
   opcionesDePrecio: null,
   entro: true,
   saldo: "1100.00",
@@ -170,6 +170,31 @@ describe("PantallaDeLaCuenta", () => {
       .toHaveAttribute("href", "/reservas/reserva?id=res");
     await expect.element(boton()).toBeEnabled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin permiso para registrar la entrada: dice a quién pedírselo y no ofrece el enlace", async () => {
+    await pintar({ ...CUENTA, entro: false }, { vincular: SI, entrada: NO, ajustarPrecio: SI });
+    await expect.element(boton()).toBeDisabled();
+    await expect.element(page.getByText("Pedíselo a quien puede.")).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Ver reserva" })).not.toBeInTheDocument();
+  });
+
+  it("con una tarifa que sirve pero sin «ajustar el precio» y sin noche escrita a mano, «Poner precio» igual lleva a la ficha: ahí se elige la tarifa", async () => {
+    await pintar(
+      {
+        ...CUENTA,
+        nochesSinPrecio: ["2026-12-28"],
+        opcionesDePrecio: {
+          faltaParaLasTarifas: null,
+          tarifas: [{ tarifaId: "t1", nombre: "Rack", noches: [], total: "1.00" }],
+          hayConcepto: true,
+        },
+      },
+      { vincular: SI, entrada: SI, ajustarPrecio: NO },
+    );
+    await expect
+      .element(page.getByRole("link", { name: "Poner precio" }))
+      .toHaveAttribute("href", "/reservas/reserva?id=res");
   });
 
   it("el botón va pegado a las noches que pasa: antes de las que todavía no se pueden", async () => {

@@ -5,28 +5,26 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { motivoDePrecioDesdeTexto } from "../../../primitivas/texto/motivo-de-precio";
-import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cotizarEnTx } from "../../tarifas/publico";
-import { estaAbierta, importePactadoDeLaEstadia } from "../dominio/estadias";
 import { productoDeLaCortesia } from "./producto-de-la-cortesia";
 import {
   esCero,
   nochesSinPrecio,
   repartirElTotal,
   sinNochesEnCero,
-  leerLoVisto,
   mismasNoches,
   totalesPorNoche,
-  type TotalDeUnaNoche,
 } from "../dominio/precio-pactado";
 import { vigenteYProxima } from "../dominio/vigencia";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { DatosDelRenglon, Renglon } from "../persistencia/repositorio-de-precio";
-import { dejarConstancia, ES_UUID } from "./comun";
+import { dejarConstancia } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
+import { leerElPrecio, type PrecioLeido, type PrecioPedido } from "./leer-precio";
+import { admitePonerPrecio, productosPropios, sumaProductos } from "./precio-tras-la-salida";
 
 /**
  * Lo del precio pactado que se hace DENTRO de una transacción ya abierta y con la estadía tomada: lo usan los casos de uso del precio y el alta de la estadía y de la reserva (alta y precio
@@ -35,93 +33,8 @@ import type { ErrorDeReservas } from "./errores";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
-/** Lo que manda la pantalla para pactar: una tarifa (el importe lo calcula el servidor) o un producto y un total escrito a mano. */
-export type PrecioPedido = Readonly<{
-  /** La clave de idempotencia de la operación (una por formulario abierto). */
-  id: string;
-  tarifaId?: string | undefined;
-  productoId?: string | undefined;
-  /** Texto decimal en pesos, para TODAS las noches sin precio. */
-  total?: string | undefined;
-  motivoDeCortesia?: string | null | undefined;
-  /** Solo para la cortesía (total cero): la única noche sin precio que se regala (`AAAA-MM-DD`). Sin `productoId`, el concepto lo elige el servidor. */
-  noche?: string | undefined;
-  /** Lo que la persona vio, noche por noche, antes de guardar (tarifa o total a mano). Si ya no es lo que quedaría, no se pacta (`VERSION_DESACTUALIZADA`). No cambia la huella: es una condición, no el pedido. */
-  visto?: readonly TotalDeUnaNoche[] | undefined;
-}>;
-
-export type PrecioLeido =
-  | Readonly<{
-      id: string;
-      modo: "TARIFA";
-      tarifaId: string;
-      visto: readonly TotalDeUnaNoche[] | null;
-    }>
-  | Readonly<{
-      id: string;
-      modo: "MANUAL";
-      /** `null`: lo elige el servidor (`productoDeLaCortesia`, el concepto de alojamiento). */
-      productoId: string | null;
-      total: string;
-      motivoDeCortesia: string | null;
-      noche: string | null;
-      visto: readonly TotalDeUnaNoche[] | null;
-    }>;
-
-/** Los motivos se validan una sola vez, al leer: sin espacios de más y de 1 a 200 caracteres. */
-export function leerElMotivo(valor: unknown): Resultado<string, "MOTIVO_INVALIDO"> {
-  if (typeof valor !== "string") return err("MOTIVO_INVALIDO");
-  const motivo = motivoDePrecioDesdeTexto(valor);
-  return motivo.ok ? ok(motivo.valor) : err("MOTIVO_INVALIDO");
-}
-
-/** El motivo de cortesía es opcional: sin dato es `null`. */
-export function leerLaCortesia(valor: unknown): Resultado<string | null, "MOTIVO_INVALIDO"> {
-  return valor === undefined || valor === null ? ok(null) : leerElMotivo(valor);
-}
-
-export function leerElPrecio(pedido: PrecioPedido): Resultado<PrecioLeido, ErrorDeReservas> {
-  const { id, tarifaId, productoId, total, noche } = pedido;
-  if (typeof id !== "string" || !ES_UUID.test(id)) return err("IDENTIFICADOR_INVALIDO");
-  const manual = productoId !== undefined || total !== undefined || noche !== undefined;
-  const visto = pedido.visto === undefined ? ok(null) : leerLoVisto(pedido.visto);
-  if (tarifaId !== undefined) {
-    if (manual || (pedido.motivoDeCortesia ?? null) !== null) return err("PRECIO_DOBLE");
-    if (typeof tarifaId !== "string" || !ES_UUID.test(tarifaId))
-      return err("IDENTIFICADOR_INVALIDO");
-    if (!visto.ok) return visto;
-    return ok({
-      id: id.toLowerCase(),
-      modo: "TARIFA",
-      tarifaId: tarifaId.toLowerCase(),
-      visto: visto.valor,
-    });
-  }
-  // Elegir una noche es solo para la cortesía: ahí no hay reparto que mirar.
-  if (pedido.visto !== undefined && noche !== undefined) return err("PRECIO_DOBLE");
-  if (noche !== undefined && (typeof noche !== "string" || !fechaCivilDesdeTexto(noche).ok)) {
-    return err("FECHA_INVALIDA");
-  }
-  if (productoId !== undefined && (typeof productoId !== "string" || !ES_UUID.test(productoId))) {
-    return err("IDENTIFICADOR_INVALIDO");
-  }
-  const canonico = importePactadoDeLaEstadia(total);
-  if (!canonico.ok || canonico.valor === null) return err("IMPORTE_INVALIDO");
-  const cortesia = leerLaCortesia(pedido.motivoDeCortesia);
-  if (!cortesia.ok) return cortesia;
-  if (!visto.ok) return visto;
-  // Elegir una noche es solo para regalarla.
-  if (noche !== undefined && !esCero(canonico.valor)) return err("IMPORTE_INVALIDO");
-  return ok({
-    id: id.toLowerCase(),
-    modo: "MANUAL",
-    productoId: productoId?.toLowerCase() ?? null,
-    total: canonico.valor,
-    motivoDeCortesia: cortesia.valor,
-    noche: noche ?? null,
-    visto: visto.valor,
-  });
-}
+export { leerElMotivo, leerElPrecio, leerLaCortesia } from "./leer-precio";
+export type { PrecioLeido, PrecioPedido };
 
 /**
  * El permiso que exige cada forma de pactar: al precio de la tarifa, recepción; escrito a mano, administración o gerencia; todo en cero (cortesía), solo el permiso de cortesía (dueño,
@@ -162,7 +75,12 @@ export function huellaDelPacto(estadiaId: string, precio: PrecioLeido): string {
   return huellaDeComando(
     "PACTAR",
     precio.modo === "TARIFA"
-      ? [estadiaId, precio.modo, precio.tarifaId]
+      ? [
+          estadiaId,
+          precio.modo,
+          precio.tarifaId,
+          ...(precio.motivo === null ? [] : [precio.motivo]),
+        ]
       : [
           estadiaId,
           precio.modo,
@@ -171,6 +89,7 @@ export function huellaDelPacto(estadiaId: string, precio: PrecioLeido): string {
           precio.motivoDeCortesia,
           // Sin noche, la huella de siempre: un pacto anterior se reconoce igual.
           ...(precio.noche === null ? [] : [precio.noche]),
+          ...(precio.motivo === null ? [] : [precio.motivo]),
         ],
     [],
   );
@@ -293,8 +212,9 @@ export async function pactarEnTx(
       ? ok(await precioActual(tx, contexto, estadia.id, true))
       : err("CLAVE_REUTILIZADA");
   }
-  if (!estaAbierta(estadia.estado)) return err("ESTADIA_CERRADA");
   const vigentes = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
+  const admite = await admitePonerPrecio(tx, contexto, reglas, estadia, precio);
+  if (!admite.ok) return admite;
   const sinPrecio = nochesSinPrecio(
     estadia.entrada as FechaCivil,
     estadia.salida as FechaCivil,
@@ -341,6 +261,8 @@ export async function pactarEnTx(
       noDormidaPorPactoId: null,
     }));
   }
+  const propios = await productosPropios(tx, contexto, estadia);
+  if (sumaProductos(propios, renglones)) return err("ESTADIA_CERRADA");
   // En la misma transacción que escribe: lo que se guarda es lo que la persona vio.
   if (precio.visto !== null && !mismasNoches(precio.visto, totalesPorNoche(renglones))) {
     return err("VERSION_DESACTUALIZADA");
@@ -352,7 +274,7 @@ export async function pactarEnTx(
     estadiaId: estadia.id,
     tipo: "PACTAR",
     huella,
-    motivo: null,
+    motivo: precio.motivo,
     hechoPor: persona,
     hechoEn: contexto.ahora,
   });

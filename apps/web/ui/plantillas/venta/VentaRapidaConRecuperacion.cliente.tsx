@@ -4,6 +4,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Texto } from "../../primitivas/Texto";
 import { VistaDelCobroRecuperado } from "../cobrar/CobroRecuperado.cliente";
+import { NoSePudoRevisar } from "../cobrar/NoSePudoRevisar";
 import { useCobroRegistrado, type PreguntarPorLaVenta } from "../cobrar/useCobroRegistrado.cliente";
 import {
   PantallaDeVentaRapida,
@@ -30,14 +31,11 @@ export function VentaRapidaConRecuperacion({
     esperasMs?: readonly number[] | undefined;
     esRecarga?: (() => boolean) | undefined;
   }>) {
-  const { recuperado, noFigura, registro, descartar } = useCobroRegistrado(
-    `${quien}:mostrador`,
-    preguntar,
-    {
+  const { recuperado, noFigura, sinRespuesta, registro, descartar, reintentar } =
+    useCobroRegistrado(`${quien}:mostrador`, preguntar, {
       ...(esperasMs === undefined ? {} : { esperasMs }),
       ...(esRecarga === undefined ? {} : { esRecarga }),
-    },
-  );
+    });
   const { cobro } = venta;
   return (
     <>
@@ -56,17 +54,24 @@ export function VentaRapidaConRecuperacion({
           />
         </div>
       )}
-      {!noFigura || cobro === undefined ? null : (
-        <Aviso
-          tono="aviso"
-          accion={
-            <EnlaceDeAccion href={RUTA_DE_TICKETS_DEL_DIA} variante="secundaria">
-              {cobro.textos.ticketsDelDia}
-            </EnlaceDeAccion>
-          }
-        >
-          <Texto>{cobro.textos.ultimoNoFigura}</Texto>
-        </Aviso>
+      {!sinRespuesta || recuperado !== null || cobro === undefined ? null : (
+        <div className={estilos["sobreLaVenta"]}>
+          <NoSePudoRevisar textos={cobro.textos} alReintentar={reintentar} />
+        </div>
+      )}
+      {!noFigura || sinRespuesta || cobro === undefined ? null : (
+        <div className={estilos["sobreLaVenta"]}>
+          <Aviso
+            tono="aviso"
+            accion={
+              <EnlaceDeAccion href={RUTA_DE_TICKETS_DEL_DIA} variante="secundaria">
+                {cobro.textos.ticketsDelDia}
+              </EnlaceDeAccion>
+            }
+          >
+            <Texto>{cobro.textos.ultimoNoFigura}</Texto>
+          </Aviso>
+        </div>
       )}
       <div hidden={recuperado !== null}>
         <PantallaDeVentaRapida
