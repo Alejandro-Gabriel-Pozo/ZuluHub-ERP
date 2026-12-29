@@ -60,6 +60,7 @@ export type CodigoDeNegocio =
   | "YA_ES_MIEMBRO"
   | "ROL_DISTINTO_AL_ANTERIOR"
   | "EMPRESA_NO_OPERA"
+  | "CORTE_CAMBIARIA_EL_DIA"
   | CodigoFiscal
   | CodigoDeCaja
   | CodigoDeCatalogo
