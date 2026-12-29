@@ -497,7 +497,7 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
         ticketId,
         nota: ars("1000.00"),
         acreditadoFirme: ars("1000.00"),
-        devueltoConRespaldo: ars("0.00"),
+        devueltoEnCaja: ars("0.00"),
       });
     });
   const pedidoDeAnulacion = async (ticketId: string) => {

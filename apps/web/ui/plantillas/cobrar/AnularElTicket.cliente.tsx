@@ -7,7 +7,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
-import { formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearImporte, formatearImporteSinCortes } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
 import estilos from "./Cobrar.module.css";
 import { MedioDeLaDevolucion, type Destino } from "./MedioDeLaDevolucion.cliente";
@@ -185,7 +185,9 @@ export function AnularElTicket({
           )
         ) : null}
         {quedaAFavor === undefined ? null : (
-          <Aviso tono="aviso">{avisoDeLoQueQuedaAFavor(formatearImporte(quedaAFavor.monto))}</Aviso>
+          <Aviso tono="aviso">
+            {avisoDeLoQueQuedaAFavor(formatearImporteSinCortes(quedaAFavor.monto))}
+          </Aviso>
         )}
         <Campo
           dato="motivo-de-anulacion"

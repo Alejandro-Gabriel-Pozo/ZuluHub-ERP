@@ -135,9 +135,9 @@ export const avisoDeConsumoSinCobertura = (insumos: readonly string[]): string =
 /** El rótulo de un dato: «Cupón (opcional)», como en la maqueta de los datos del cobro (el texto «(opcional)» ya lleva sus paréntesis). */
 export const rotuloDeUnDato = (dato: string, opcional: string): string => `${dato} ${opcional}`;
 
-/** El aviso de la hoja «Anular» de una venta a cuenta con pagos (dueño, 26/12/2026): el importe va con «$» pegado a la cifra. */
+/** El aviso de la hoja «Anular» de una venta a cuenta con pagos (dueño, 26/12/2026): quien llama manda el importe con `formatearImporteSinCortes`. */
 export function avisoDeLoQueQuedaAFavor(importeFormateado: string): string {
   return texto({}, "ventas.ticket.anular_queda_a_favor", {
-    importe: importeFormateado.replaceAll(" ", "\u00a0"),
+    importe: importeFormateado,
   });
 }
