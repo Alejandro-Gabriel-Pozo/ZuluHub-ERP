@@ -191,6 +191,25 @@ export function casosDeAnularElCobroDeEstadia(): void {
       expect(await sinEscribir(() => fallo(anular(s, { motivo: "   " })))).toBe("MOTIVO_INVALIDO");
     });
 
+    it("un hotel sin el módulo Cuenta corriente anula igual, una sola vez aunque dos lo pidan a la vez", async () => {
+      const s = await conSena();
+      await m.dueno.query(
+        "update modulo_de_empresa set activo = false where empresa_id = $1 and modulo = 'cuenta_corriente'",
+        [e.empresa],
+      );
+      try {
+        const antes = await escrito();
+        const dos = await Promise.all([anular(s), anular(s, { contexto: e.administrador })]);
+        expect(dos.map((r) => (r.ok ? "ok" : r.error)).sort()).toEqual(["COBRO_YA_ANULADO", "ok"]);
+        expect(await escrito()).toEqual(unaMas(antes));
+      } finally {
+        await m.dueno.query(
+          "update modulo_de_empresa set activo = true where empresa_id = $1 and modulo = 'cuenta_corriente'",
+          [e.empresa],
+        );
+      }
+    });
+
     it("con la caja de ese cobro en cierre no se anula y no queda nada a medias", async () => {
       const aparte = await m.cajaAbierta(e, { fondo: "0.00" });
       const s = await conSena("50.00", aparte);

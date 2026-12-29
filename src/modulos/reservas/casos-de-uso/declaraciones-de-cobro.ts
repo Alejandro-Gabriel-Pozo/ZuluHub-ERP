@@ -13,10 +13,11 @@ export const DECLARACIONES_DE_COBRO = {
       },
     },
   },
-  // Anular una seña mal cargada (DEC-RES-125 y 126): pide TODOS los permisos de la operación, ninguno nuevo. La acción de entrada es la de anular una cobranza a cuenta.
+  // Anular una seña mal cargada (DEC-RES-125 y 126; dueño 29/12: sin el permiso de cobranza a cuenta): caja de ese cobro abierta y permiso de devolver, más los de anular en Caja y ver la cuenta.
+  // No pide el módulo Cuenta corriente: quien puede cobrar una seña sin él también puede corregirla.
   anularCobroDeEstadia: {
-    accion: "cuenta_corriente.anular_cobranza_a_cuenta",
-    tambien: ["folios.ver", "movimientos_caja.anular", "devoluciones.registrar"],
+    accion: "movimientos_caja.anular",
+    tambien: ["folios.ver", "devoluciones.registrar"],
     repeticion: {
       regla: "YA_ESTABA",
       prueba: {

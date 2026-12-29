@@ -36,8 +36,8 @@ export type DependenciasDeAnulacionDeCobro<Tx extends TxDeReservas, E> = Readonl
 
 /**
  * Anular una seña mal cargada, ENTERA y con motivo (DEC-RES-125 y 126): el ingreso de Caja se anula (solo con la caja de ese cobro abierta), la seña sale de la cuenta del cliente y queda quién,
- * cuándo y por qué, todo junto o nada. El cobro no se borra. Pide TODOS los permisos de la operación (`cuenta_corriente.anular_cobranza_a_cuenta`, `folios.ver`, `movimientos_caja.anular`,
- * `devoluciones.registrar` y, si lo cargó otra persona, `movimientos_caja.anular_de_otros`) y la sucursal en el alcance. No mira `cobro_de_senas`: apagar el cobro no impide corregir.
+ * cuándo y por qué, todo junto o nada. El cobro no se borra. Pide `movimientos_caja.anular`, `devoluciones.registrar`, `folios.ver` y, si lo cargó otra persona, `movimientos_caja.anular_de_otros`, y la
+ * sucursal en el alcance; no pide permisos ni el módulo de Cuenta corriente. No mira `cobro_de_senas`: apagar el cobro no impide corregir.
  * Repetición (`YA_ESTABA`): el mismo id con el mismo pedido devuelve lo hecho. Concurrencia: cuenta y estadía `FOR UPDATE`; un cobro se anula una sola vez (restricción única).
  */
 export function armarAnularCobroDeEstadia<Tx extends TxDeReservas, E>(
