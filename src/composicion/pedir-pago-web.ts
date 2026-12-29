@@ -2,7 +2,7 @@ import type { EstadoDeLaCuenta } from "../modulos/compras/publico";
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "../modulos/compras/publico";
+import { etiquetaDelPedido, MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "../modulos/compras/publico";
 import { err } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador, leer, texto } from "./entradas-de-facturacion";
@@ -32,6 +32,8 @@ export type LoPedibleParaLaPantalla = Readonly<{
     numero: number | null;
     vencimientoDePago: string | null;
     pendiente: string;
+    /** La etiqueta del pedido cerrado en el que ya se pidió («PP-000001»), o `null`. */
+    pedidoCerrado: string | null;
   }>[];
 }>;
 
@@ -67,6 +69,7 @@ export function leerLoPedible(
         numero: f.numero,
         vencimientoDePago: f.vencimientoDePago,
         pendiente: f.pendiente,
+        pedidoCerrado: f.pedidoCerrado === null ? null : etiquetaDelPedido(f.pedidoCerrado),
       })),
     }),
   );

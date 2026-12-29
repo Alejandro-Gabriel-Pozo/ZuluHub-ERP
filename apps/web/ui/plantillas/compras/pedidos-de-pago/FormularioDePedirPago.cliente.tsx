@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Campo } from "../../../componentes/Campo";
 import { CampoImporte } from "../../../componentes/CampoImporte";
+import { Aviso } from "../../../componentes/Aviso";
 import { Casilla } from "../../../componentes/Casilla";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
 import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
@@ -24,6 +25,8 @@ export type FacturaPedible = Readonly<{
   vence: string | null;
   /** Lo que falta pagar, texto decimal canónico. */
   pendiente: string;
+  /** El pedido cerrado en el que ya se pidió («PP-000001»); se avisa y se puede pedir igual. */
+  pedidoCerrado?: string | null;
 }>;
 
 export type ResultadoDePedirPago =
@@ -110,6 +113,18 @@ export function FormularioDePedirPago({
           <Texto>
             {textos.total}: {formatearImporte(sumaDeImportes(marcadas.map(importeDe)))}
           </Texto>
+          {marcadas.map((f) =>
+            f.pedidoCerrado == null ? null : (
+              <Aviso key={f.comprobanteId} tono="aviso">
+                <Texto>
+                  {textos.yaPedida
+                    // El texto aprobado ya dice «La factura»: del nombre va lo que sigue.
+                    .replace("{factura}", f.nombre.replace(/^Factura /, ""))
+                    .replace("{pedido}", f.pedidoCerrado)}
+                </Texto>
+              </Aviso>
+            ),
+          )}
           {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
           <BotonesDeGuardarConReintento
             listo={listo}

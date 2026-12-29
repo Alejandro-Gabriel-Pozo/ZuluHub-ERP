@@ -165,6 +165,19 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           ),
         ),
       )
+      // Con uno abierto y otros cerrados (0283), el vigente es el abierto; entre cerrados, el último.
+      .orderBy(
+        (eb) =>
+          eb.exists(
+            eb
+              .selectFrom("cierre_de_pedido as c")
+              .select("c.id")
+              .whereRef("c.empresa_id", "=", "p.empresa_id")
+              .whereRef("c.pedido_id", "=", "p.id"),
+          ),
+        "asc",
+      )
+      .orderBy("p.registrado_en", "desc")
       .limit(1)
       .executeTakeFirst();
     return fila?.id ?? null;

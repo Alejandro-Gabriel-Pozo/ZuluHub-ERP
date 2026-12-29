@@ -1,6 +1,6 @@
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
 
-/** Los textos de «Pedir el pago de facturas a Administración»: ninguno es nuevo. */
+/** Los textos de «Pedir el pago de facturas a Administración». El único propio es el aviso de una factura de un pedido cerrado (DEC-COM-264). */
 export type TextosDePedirPago = Readonly<{
   titulo: string;
   elegirFacturas: string;
@@ -16,6 +16,8 @@ export type TextosDePedirPago = Readonly<{
   reintentar: string;
   verificando: string;
   noSePuedeEnviar: string;
+  /** Con `{factura}` y `{pedido}` por completar. */
+  yaPedida: string;
 }>;
 
 export function textosDePedirPago(): TextosDePedirPago {
@@ -34,5 +36,6 @@ export function textosDePedirPago(): TextosDePedirPago {
     reintentar: texto({}, "estado.reintentar"),
     verificando: texto({}, "conexion.verificando"),
     noSePuedeEnviar: texto({}, "conexion.no_se_puede_enviar"),
+    yaPedida: texto({}, "compras.pedidos_de_pago.factura_ya_pedida"),
   };
 }

@@ -91,6 +91,21 @@
       "decision": "DEC-COM-213"
     }
   },
+  "compras.pedidos_de_pago.factura_ya_pedida": {
+    "porDefecto": "La factura {factura} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.",
+    "marcadores": ["factura", "pedido"],
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedir-pago.ts",
+        "nombre": "textosDePedirPago"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-264"
+    }
+  },
   "compras.pedidos_de_pago.sin_enviar": {
     "porDefecto": "Sin enviar",
     "usos": [
