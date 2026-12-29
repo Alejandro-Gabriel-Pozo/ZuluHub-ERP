@@ -508,6 +508,10 @@ describe.skipIf(base === null)(
       const confirmar = cierre.getByRole("button", { name: "Cerrar sin cobrar" });
       expect(await confirmar.isDisabled()).toBe(true);
       await cierre.getByLabel("Motivo", { exact: true }).fill("Se fueron sin comer");
+      // El plato ya fue a cocina: hay que decir qué pasó (como al anular uno).
+      expect(await confirmar.isDisabled()).toBe(true);
+      await cierre.getByRole("radio", { name: "Volvió al stock o no se preparó" }).check();
+      await expect.poll(() => confirmar.isDisabled()).toBe(false);
       for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
         await pagina.setViewportSize(tamano);
         expect(await violacionesGravesDeAxe(pagina)).toEqual([]);

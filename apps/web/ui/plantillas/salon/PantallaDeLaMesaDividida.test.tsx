@@ -391,6 +391,7 @@ describe.each([390, 1280])("cerrar sin consumo en una mesa dividida (%i px)", (a
       await userEvent.click(cuentaN(2));
       await userEvent.click(page.getByRole("button", { name: "Cerrar cuenta sin consumo" }));
       await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se fueron");
+      await userEvent.click(page.getByRole("radio", { name: "Volvió al stock o no se preparó" }));
       await userEvent.click(page.getByRole("button", { name: "Cerrar sin cobrar" }));
       const aviso = page.getByRole("region", { name: "Ítem anulado" });
       await expect.element(aviso).toBeInTheDocument();
@@ -427,6 +428,7 @@ describe.each([390, 1280])("cerrar sin consumo cuando la cuenta cambió (%i px)"
     const cerrar = async () => {
       await userEvent.click(page.getByRole("button", { name: "Cerrar cuenta sin consumo" }));
       await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se fueron");
+      await userEvent.click(page.getByRole("radio", { name: "Volvió al stock o no se preparó" }));
       await userEvent.click(page.getByRole("button", { name: "Cerrar sin cobrar" }));
     };
     await userEvent.click(cuentaN(2));
