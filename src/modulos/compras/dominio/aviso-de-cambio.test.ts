@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   armarAvisoDeCambio,
+  estadoDePagoDeLaLinea,
   lineaDelCambio,
   situacionDeLaLinea,
   type DatosDelAviso,
@@ -16,6 +17,35 @@ const LINEA: SituacionDeUnaLinea = {
 };
 const situacion = (cambios: Partial<SituacionDeUnaLinea>) =>
   situacionDeLaLinea({ ...LINEA, ...cambios });
+
+describe("lo pagado y lo que falta de una línea del pedido", () => {
+  const estado = (cambios: Partial<SituacionDeUnaLinea>) =>
+    estadoDePagoDeLaLinea({ ...LINEA, ...cambios });
+
+  it("sin pagos, con un pago parcial y pagada entera: lo pagado y lo pendiente suman lo pedido", () => {
+    expect(estado({})).toEqual({ pagado: 0n, pendiente: 10_000n });
+    expect(estado({ pendiente: 4_000n })).toEqual({ pagado: 6_000n, pendiente: 4_000n });
+    expect(estado({ pendiente: 0n })).toEqual({ pagado: 10_000n, pendiente: 0n });
+    expect(estado({ pago: { id: "p", esDelPedido: true }, pendiente: 0n })).toEqual({
+      pagado: 10_000n,
+      pendiente: 0n,
+    });
+  });
+
+  it("si lo que falta bajó por una anulación o una nota de crédito, no dice «pagado»", () => {
+    expect(estado({ anulada: true, pendiente: 0n })).toBeNull();
+    expect(estado({ acreditado: 3_000n, pendiente: 7_000n })).toBeNull();
+    // Con pago directo tampoco: pagó lo que quedaba después de la nota (antes o después del pago se ve igual).
+    expect(
+      estado({ pago: { id: "p", esDelPedido: true }, acreditado: 1_000n, pendiente: 0n }),
+    ).toBeNull();
+    // Una nota que no llegó a tocar lo pedido no esconde nada.
+    expect(estado({ acreditado: 1_000n, pendiente: 12_000n })).toEqual({
+      pagado: 0n,
+      pendiente: 10_000n,
+    });
+  });
+});
 
 describe("qué cambió en una factura ya pedida", () => {
   it("sin cambios no avisa y queda lo pedido, aunque se deba más", () => {
