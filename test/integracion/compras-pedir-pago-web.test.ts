@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import { crearCorreoFalso } from "../../src/adaptadores/correo/correo-falso";
@@ -79,6 +80,76 @@ describe.skipIf(base === null)("pedir el pago: composición web", () => {
     if (!r.ok) throw new Error(JSON.stringify(r.error));
     return r.dato;
   };
+
+  /** Tres archivos de 10 MB en la factura: 30 MB, más que los 28 que admite un correo. */
+  const conArchivosQuePesanDemasiado = async (m: MundoDePagos, factura: string) => {
+    for (const n of [1, 2, 3]) {
+      const bytes = new Uint8Array(10 * 1024 * 1024).fill(n);
+      const subidaId = nuevoId();
+      valorDe(
+        await c.casos.pedirSubidaDeAdjunto(m.e.gerente, {
+          subidaId,
+          objetivo: { tipo: "COMPROBANTE", id: factura },
+          nombre: `escaneo ${String(n)}.pdf`,
+          tipo: "application/pdf",
+          tamanoEnBytes: bytes.length,
+          huellaSha256: createHash("sha256").update(bytes).digest("hex"),
+        }),
+      );
+      c.almacen.subir(`pendientes/${m.e.empresa}/${subidaId}`, bytes, "application/pdf");
+      valorDe(await c.casos.confirmarSubidaDeAdjunto(m.e.gerente, { subidaId }));
+    }
+  };
+  const archivosAnotados = (m: MundoDePagos) =>
+    c.contar("select count(*) as n from pedido_de_pago_archivo where empresa_id = $1", [
+      m.e.empresa,
+    ]);
+
+  it("si los archivos pasan el tope no crea nada; «sin archivos» crea UN pedido sin ninguno y queda auditado, aunque llegue dos veces a la vez", async () => {
+    const { m, factura, proveedor } = await armar();
+    await conArchivosQuePesanDemasiado(m, factura);
+    const pedido = pedidoDe(factura);
+    const rechazo = await pedirElPago(dependencias(), m.e.gerente, pedido);
+    expect(rechazo.ok ? null : rechazo.error.campo).toBe("archivos");
+    expect(await contar("pedido_de_pago", m)).toBe(0);
+    expect(await contar("trabajo", m)).toBe(0);
+
+    const sin = { ...pedido, sinArchivosDe: [proveedor] };
+    const dos = await Promise.all([
+      pedirElPago(dependencias(), m.e.gerente, sin),
+      pedirElPago(dependencias(), m.e.gerente, sin),
+    ]);
+    expect(dos.map((r) => r.ok)).toEqual([true, true]);
+    expect(await contar("pedido_de_pago", m)).toBe(1);
+    expect(await contar("trabajo", m)).toBe(1);
+    expect(await archivosAnotados(m)).toBe(0);
+    const auditoria = await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_CREADO");
+    expect(auditoria.map((a) => (a as { despues: unknown }).despues)).toEqual([
+      expect.objectContaining({ archivos: 0, sinArchivosPorEleccion: true }),
+    ]);
+    // La misma clave con la otra elección no devuelve lo hecho como si fuera lo mismo.
+    const conLosArchivos = await c.casos.enviarPedidoDePago(m.e.gerente, {
+      clave: pedido.clave,
+      facturas: pedido.facturas,
+    });
+    expect(conLosArchivos).toEqual({ ok: false, error: "PEDIDO_DE_PAGO_CLAVE_REUTILIZADA" });
+  });
+
+  it("dos personas a la vez sobre la misma factura, una eligiendo sin archivos: queda UN pedido entero", async () => {
+    const { m, factura, proveedor } = await armar();
+    await conArchivosQuePesanDemasiado(m, factura);
+    const dos = await Promise.all([
+      pedirElPago(dependencias(), m.e.gerente, pedidoDe(factura)),
+      pedirElPago(dependencias(), m.e.gerente, {
+        ...pedidoDe(factura),
+        sinArchivosDe: [proveedor],
+      }),
+    ]);
+    expect(dos.filter((r) => r.ok)).toHaveLength(1);
+    expect(await contar("pedido_de_pago", m)).toBe(1);
+    expect(await contar("trabajo", m)).toBe(1);
+    expect(await archivosAnotados(m)).toBe(0);
+  });
 
   it("ofrece lo pendiente; pedida la factura deja de ofrecerse", async () => {
     const { m, factura, proveedor } = await armar();

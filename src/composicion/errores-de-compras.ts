@@ -266,6 +266,10 @@ const GENERICO = { codigo: "COMPRAS_ACCION_NO_PERMITIDA" satisfies CodigoDeCompr
 /** El error del caso de uso o de la consulta tal como lo entiende `aRespuesta`: un código público de compras o, si no es de compras, el mismo error. */
 export function traducirErrorDeCompras(error: unknown): unknown {
   if (typeof error === "string") {
+    // Los archivos de un pedido pasan lo que admite un correo (DEC-COM-271): es el genérico, marcado con su campo para que «Pedir el pago» muestre sus dos salidas.
+    if (error === ("PEDIDO_DE_PAGO_ARCHIVOS_EXCEDEN" satisfies ErrorPropio)) {
+      return { ...GENERICO, campo: "archivos" };
+    }
     if (Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
       return { codigo: CODIGO_DE_ERROR_PROPIO[error as ErrorPropio] };
     }

@@ -70,6 +70,8 @@ export type HabitacionDeLaReserva = Readonly<{
   motivoSinConsumos: MotivoSinConsumos | null;
   /** Huésped en la casa sin documento y con saldo: avisa, no frena (DEC-RES-118). Sin permiso de ver cuentas, `false`. */
   avisarDocumento: boolean;
+  /** Tiene cliente y le queda saldo: se le puede registrar un cobro. Sin permiso de ver cuentas, `false`. */
+  porCobrar: boolean;
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
   habitacionId: string;
@@ -189,15 +191,24 @@ export async function verLaReserva(
     );
     const precios = new Map<string, HabitacionDeLaReserva["precio"]>();
     const sinDocumentoConPendiente = new Set<string>();
+    const conSaldoPorCobrar = new Set<string>();
     // De a una: cada lectura abre su transacción.
     for (const e of habitaciones) {
       if (e.estado === "CANCELADA" || e.estado === "NO_SHOW") continue;
-      if (e.estado === "EN_CASA" && e.parteId !== null) {
+      if (e.parteId !== null) {
         const cuenta = await parte(d, () =>
           d.consultas().cuentaDeLaEstadia(contexto, { estadiaId: e.id }),
         );
-        if (cuenta?.delCliente === "SIN_DOCUMENTO" && cuenta.saldo !== "0.00") {
+        if (
+          e.estado === "EN_CASA" &&
+          cuenta?.delCliente === "SIN_DOCUMENTO" &&
+          cuenta.saldo !== "0.00"
+        ) {
           sinDocumentoConPendiente.add(e.id);
+        }
+        // Saldo a favor («-…») o cero: no hay nada que cobrar.
+        if (cuenta !== null && cuenta.saldo !== "0.00" && !cuenta.saldo.startsWith("-")) {
+          conSaldoPorCobrar.add(e.id);
         }
       }
       const precio = await parte(d, () =>
@@ -280,6 +291,7 @@ export async function verLaReserva(
             camaId: e.camaId,
             parteId: e.parteId,
             avisarDocumento: sinDocumentoConPendiente.has(e.id),
+            porCobrar: conSaldoPorCobrar.has(e.id),
             precio: precios.get(e.id) ?? null,
           }))
           .sort(porNombre),

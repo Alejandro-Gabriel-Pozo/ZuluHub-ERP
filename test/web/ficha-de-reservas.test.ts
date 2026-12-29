@@ -11,6 +11,7 @@ import {
   FICHA_DE_HABITACIONES,
   FICHA_DE_TIPOS_DE_HABITACION,
 } from "../../src/capacidades/pantallas/ficha-de-reservas";
+import { FICHA_DE_COBRO_DE_ESTADIA } from "../../src/capacidades/pantallas/ficha-de-cobro-de-estadia";
 import { FICHA_DE_CUENTA_DE_ESTADIA } from "../../src/capacidades/pantallas/ficha-de-cuenta-de-estadia";
 import { FICHA_DE_CORTESIAS } from "../../src/capacidades/pantallas/ficha-de-cortesias";
 import { FICHA_DE_SIN_PRECIO } from "../../src/capacidades/pantallas/ficha-de-sin-precio";
@@ -125,9 +126,12 @@ describe("ficha de la pantalla «reserva»", () => {
 describe("textos de Reservas", () => {
   it("toda clave reservas. del catálogo la cita alguna de las fichas", () => {
     const citadas = new Set(
-      [...FICHAS.map(([, f]) => f), FICHA_DE_RESERVA, FICHA_DE_CUENTA_DE_ESTADIA].flatMap((f) =>
-        Object.keys(f.textos),
-      ),
+      [
+        ...FICHAS.map(([, f]) => f),
+        FICHA_DE_RESERVA,
+        FICHA_DE_CUENTA_DE_ESTADIA,
+        FICHA_DE_COBRO_DE_ESTADIA,
+      ].flatMap((f) => Object.keys(f.textos)),
     );
     expect(Object.keys(TEXTOS_DE_RESERVAS).filter((c) => !citadas.has(c))).toEqual([]);
   });
