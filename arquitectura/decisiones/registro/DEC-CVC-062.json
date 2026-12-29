@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-062",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "La carga de comprobantes de venta no puede depender de que se haga el mismo día: tiene que funcionar también con atraso.",
+  "que_cambia": "Alcanza al control «cobrado menos que lo mostrado», que no puede asumir carga diaria. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre), punto 9. Cita literal: acta A-82."
+}

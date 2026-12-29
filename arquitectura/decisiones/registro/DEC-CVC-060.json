@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-060",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Tiques y factura T se pueden cargar a mano, figuren o no en ARCA.",
+  "que_cambia": "Reemplaza de DEC-CVC-030 «la carga a mano no los admite» (hoy esa carga rechaza la factura T). El resto de DEC-CVC-030 no cambia: Fiscal no los emite. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre), punto 5. Cita literal: acta A-82."
+}

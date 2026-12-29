@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-152",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Textos del arqueo: «¿Por qué hay diferencia?», «Explicá la diferencia para cerrar.», «Arqueo ciego», «Confirmar conteo» y «Volver a contar».",
+  "que_cambia": "El botón «No sé de dónde sale» es del dueño (A-94, punto 18). No se aprobó la ayuda «Lo esperado se muestra después de contar.» Claves caja.arqueo.explicacion_de_la_diferencia y caja.error.falta_explicar_la_diferencia. Sin construir.",
+  "donde": "Orquestador 29/12/2026, por delegación del dueño de los textos de Auditoría, Caja y la seña (acta A-97); vale solo para esa lista."
+}

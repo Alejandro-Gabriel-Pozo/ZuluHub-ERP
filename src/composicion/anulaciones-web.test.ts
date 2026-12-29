@@ -35,6 +35,8 @@ const INFORME = {
       ticket: null,
       enviada: false,
       quePaso: null,
+      cuentaMostrada: true,
+      aCuentaCorriente: false,
       // Un dato que la consulta trajera de más no sale.
       secreto: "x",
     },
@@ -83,6 +85,8 @@ describe("anulacionesParaLaPantalla", () => {
             ticket: null,
             enviada: false,
             quePaso: null,
+            cuentaMostrada: true,
+            aCuentaCorriente: false,
           },
         ],
         porPersona: [
