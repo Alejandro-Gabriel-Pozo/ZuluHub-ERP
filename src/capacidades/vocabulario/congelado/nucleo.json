@@ -95,6 +95,10 @@
     "porDefecto": "No se puede enviar sin conexión.",
     "largoMaximo": 80
   },
+  "error.envio_sin_respuesta": {
+    "porDefecto": "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+    "largoMaximo": 140
+  },
   "conexion.enviando": {
     "porDefecto": "Enviando…"
   },

@@ -11,6 +11,7 @@ import { VentaRapidaConRecuperacion } from "./VentaRapidaConRecuperacion.cliente
  * La venta rápida recargada con un cobro sin respuesta (DEC-VEN-167). Previene: que la pantalla quede vacía y se cobre dos veces, o que diga que no figura un cobro que sí está.
  */
 const AVISO = "El último cobro no figura. Antes de cobrar de nuevo, revisalo en Tickets del día.";
+const NO_SE_PUDO = "No se pudo revisar si entró. Probá de nuevo cuando haya conexión.";
 const CLAVE = "pedernal:cobro-mandado:yo:mostrador";
 const VENTA: VentaRegistrada = {
   ticketId: "t1",
@@ -81,13 +82,22 @@ describe("venta rápida con un cobro sin respuesta", () => {
     await expect.element(page.getByText(AVISO)).not.toBeInTheDocument();
   });
 
-  it("si la consulta no contesta, no afirma que no figura", async () => {
+  it("si la consulta no contesta, lo dice, no afirma que no figura y «Reintentar» vuelve a preguntar", async () => {
     anotado();
-    const preguntar = vi.fn<PreguntarPorLaVenta>(() => Promise.reject(new Error("sin red")));
+    let hayRed = false;
+    const preguntar = vi.fn<PreguntarPorLaVenta>(() =>
+      hayRed ? Promise.resolve({ ok: true, dato: VENTA }) : Promise.reject(new Error("sin red")),
+    );
     await dibujar(preguntar);
     await vi.waitFor(() => {
       expect(preguntar).toHaveBeenCalledTimes(3);
     });
+    await expect.element(page.getByText(NO_SE_PUDO)).toBeVisible();
     await expect.element(page.getByText(AVISO)).not.toBeInTheDocument();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    hayRed = true;
+    await page.getByRole("button", { name: "Reintentar" }).click();
+    await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
+    await expect.element(page.getByText(NO_SE_PUDO)).not.toBeInTheDocument();
   });
 });

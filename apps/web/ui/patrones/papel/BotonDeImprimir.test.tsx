@@ -333,7 +333,8 @@ describe("BotonDeImprimir", () => {
         ),
       )
       .toBeVisible();
-    await expect.element(reintentar()).toBeVisible();
+    await expect.element(reintentar()).not.toBeInTheDocument();
+    await expect.element(verEnPantalla()).not.toBeInTheDocument();
     await expect.element(page.getByText("No se pudo imprimir")).not.toBeInTheDocument();
     expect(imprimir).not.toHaveBeenCalled();
   });
