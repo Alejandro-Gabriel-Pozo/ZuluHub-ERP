@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";

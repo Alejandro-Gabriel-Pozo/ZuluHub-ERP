@@ -208,3 +208,37 @@ describe("anular: el envío es idempotente por intento", () => {
     expect(servidor.pedidos).toHaveLength(0);
   });
 });
+
+describe("anular: el rechazo por una nota en trámite", () => {
+  it("dice cuánto hay en trámite con el importe como en la pantalla, y entra a 360 px con la letra más grande", async () => {
+    const servidor = servidorFalso(() =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "FISCAL_NOTA_EN_TRAMITE",
+          clave: "error.fiscal_nota_en_tramite",
+          presentacion: "AVISO",
+          parametros: { importe: "1234567.89" },
+        },
+      }),
+    );
+    await page.viewport(360, 780);
+    document.documentElement.style.setProperty("--tipo-familia-cuerpo", "DejaVu Sans");
+    document.documentElement.style.fontSize = "28px";
+    try {
+      await render(enArmazon({ emitir: servidor.emitir }));
+      await conMotivo();
+      tocar(boton("Anular comprobante"));
+      const aviso = page.getByText(
+        /Hay una nota de crédito de \$\s1\.234\.567,89 en trámite en ARCA\./,
+      );
+      await expect.element(aviso).toBeVisible();
+      const el = aviso.element();
+      expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth);
+      expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(360);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+    }
+  });
+});

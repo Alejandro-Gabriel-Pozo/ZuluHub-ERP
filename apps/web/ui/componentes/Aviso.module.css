@@ -1,5 +1,6 @@
 .aviso {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--espacio-3);
   padding: var(--espacio-3) var(--espacio-4);
   border: var(--borde-grosor-fuerte) solid currentcolor;
@@ -51,6 +52,8 @@
 
 .cuerpo {
   display: flex;
+  /* Con letra grande en un celular el ícono queda arriba y el texto usa todo el ancho: un importe no se parte ni se sale. */
+  flex: 1 1 min(14ch, 100%);
   flex-direction: column;
   gap: var(--espacio-2);
   min-width: 0;
