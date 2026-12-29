@@ -103,6 +103,8 @@ BEGIN
   IF current_setting('transaction_isolation') <> 'serializable' THEN
     RAISE EXCEPTION 'facturar noches exige una transacción serializable' USING ERRCODE = '25000', CONSTRAINT = 'cargo_facturado_aislamiento';
   END IF;
+  -- CONTRATO: quien factura inserta sus cargos ORDENADOS por `cargo_id`. Esta fila se toma FOR UPDATE; dos facturas con cargos en común y distinto orden se trabarían entre sí (40P01).
+  -- Un 40001 o 40P01 se reintenta: la clave de la facturación hace seguro repetir.
   -- La noche se toma: anularla a la vez espera, o esta espera a la anulación.
   SELECT * INTO v_cargo FROM public.cargo_de_folio c
    WHERE c.id = NEW.cargo_id AND c.empresa_id = NEW.empresa_id AND c.folio_id = NEW.folio_id FOR UPDATE;
