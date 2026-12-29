@@ -15,7 +15,11 @@ export type DependenciasDelAvisoDeCobertura = Readonly<{
 }>;
 
 /** Lo que suma el aviso a la venta cobrada: los nombres de los insumos que no descontaron; ausente si no hay nada o no corresponde. */
-export type AvisoDeCoberturaParaLaPantalla = Readonly<{ consumoSinCobertura?: readonly string[] }>;
+export type AvisoDeCoberturaParaLaPantalla = Readonly<{
+  consumoSinCobertura?: readonly string[];
+  /** Lo vendido que no descontó por falta de depósito o receta mal cargada (dueño, 29/12/2026: «Avisa y cobra»). */
+  stockNoDescontado?: readonly string[];
+}>;
 
 export async function conAvisoDeCobertura<
   V extends Readonly<{ ejemplarId: string; yaExistia: boolean }>,
@@ -31,14 +35,26 @@ export async function conAvisoDeCobertura<
     .then(() => d.consultas().coberturaDeUnaVenta(contexto, { ejemplarId }))
     .catch(() => null);
   if (leidos === null || !leidos.ok) return respuesta;
-  const nombres = [
+  const nombresDe = (conMotivo: boolean) => [
     ...new Set(
-      leidos.valor.flatMap((i) => (i.nombre === null || i.nombre === "" ? [] : [i.nombre])),
+      leidos.valor.flatMap((i) =>
+        (i.motivo !== undefined) !== conMotivo || i.nombre === null || i.nombre === ""
+          ? []
+          : [i.nombre],
+      ),
     ),
   ];
-  return nombres.length === 0
-    ? respuesta
-    : { ok: true, dato: { ...respuesta.dato, consumoSinCobertura: nombres } };
+  const sinCobertura = nombresDe(false);
+  const noDescontado = nombresDe(true);
+  if (sinCobertura.length === 0 && noDescontado.length === 0) return respuesta;
+  return {
+    ok: true,
+    dato: {
+      ...respuesta.dato,
+      ...(sinCobertura.length === 0 ? {} : { consumoSinCobertura: sinCobertura }),
+      ...(noDescontado.length === 0 ? {} : { stockNoDescontado: noDescontado }),
+    },
+  };
 }
 
 export type DependenciasDelAvisoAlCargar = Readonly<{

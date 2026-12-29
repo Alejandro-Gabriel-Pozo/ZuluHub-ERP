@@ -531,8 +531,17 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
 
   // ---- una falla revierte todo ----------------------------------------------------------------------------------------------------
 
-  it("sin depósito de venta (P-3) el cierre FALLA CERRADO: STOCK_SIN_DEPOSITO_DE_VENTA, ni número ni ticket ni salida, y con el depósito el reintento cierra", async () => {
+  const noDescontadosDe = async (empresa: string) =>
+    (
+      await m.dueno.query<{ entidad: string; despues: Record<string, unknown> }>(
+        "select entidad, despues from auditoria_empresa where empresa_id = $1 and accion = 'STOCK_NO_DESCONTADO' order by id",
+        [empresa],
+      )
+    ).rows;
+
+  it("sin depósito de venta la venta se cierra igual, no descuenta y queda anotado producto, cantidad y motivo una sola vez (dueño, 29/12/2026: «Avisa y cobra»)", async () => {
     const e = await m.escenario();
+    const otra = await m.escenario();
     const a = await articuloDeBase(m.dueno, e, { clase: "REVENTA" });
     await m.precio({
       empresa: e.empresa,
@@ -540,33 +549,28 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
       precio: "1000",
       desde: "2026-01-01T00:00:00Z",
     });
-    const { cuenta } = await cuentaCon(e, [{ producto: a.producto }]);
-    const antes = await sinCambios(e);
+    // Un depósito que NO es de venta no alcanza para descontar.
+    const dep = await depositoDeBase(m.dueno, e, { deVenta: false });
+    const { cuenta } = await cuentaCon(e, [{ producto: a.producto, cantidad: "2" }]);
 
-    expect(await cerrar(e.gerente, cuenta)).toEqual({
-      ok: false,
-      error: "STOCK_SIN_DEPOSITO_DE_VENTA",
-    });
-    expect(await sinCambios(e)).toEqual(antes);
-    expect((await cuentaEn(cuenta))?.estado).toBe("ABIERTA");
-
-    // Un depósito que NO es de venta no alcanza.
-    await depositoDeBase(m.dueno, e, { deVenta: false });
-    expect(await cerrar(e.gerente, cuenta)).toEqual({
-      ok: false,
-      error: "STOCK_SIN_DEPOSITO_DE_VENTA",
-    });
-    const dep = await depositoDeBase(m.dueno, e, { deVenta: true });
-    valorDe(
-      await stock.registrarEntrada(e.gerente, {
-        clave: nuevoId(),
-        depositoId: dep,
-        motivo: "COMPRA",
-        renglones: [{ productoId: a.producto, cantidad: "5", unidadId: "UNIDAD" }],
-      }),
-    );
+    const [uno, dos] = await Promise.all([cerrar(e.gerente, cuenta), cerrar(e.gerente, cuenta)]);
+    expect(valorDe(uno)).toMatchObject({ numero: 1 });
+    expect(valorDe(dos)).toMatchObject({ numero: 1 });
     expect(valorDe(await cerrar(e.gerente, cuenta))).toMatchObject({ numero: 1 });
-    expect(await existencia(dep, a.articulo)).toBe("4.0000");
+
+    expect(await existencia(dep, a.articulo)).toBe("0");
+    expect(await noDescontadosDe(e.empresa)).toEqual([
+      {
+        entidad: "ejemplar_de_ticket",
+        despues: {
+          productoId: a.producto,
+          cantidades: ["2.0000"],
+          motivo: "SIN_DEPOSITO_DE_VENTA",
+          sucursalId: e.sucursal,
+        },
+      },
+    ]);
+    expect(await noDescontadosDe(otra.empresa)).toEqual([]);
   });
 
   it("con el control en AVISAR una salida que deja la existencia en negativo frena TODO el cierre (EXISTENCIA_NEGATIVA_SIN_CONFIRMAR, DEC-STK-011) y no queda ni ticket ni salida; en PERMITIR pasa", async () => {
@@ -811,7 +815,7 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
     expect(await existencia(dep, a.articulo)).toBe(`${8 - RONDAS}.0000`);
   });
 
-  it("venderYCobrar sin depósito de venta falla cerrado y no deja cuenta, ticket, cobro ni salida", async () => {
+  it("venderYCobrar sin depósito de venta cobra igual y queda anotado lo que no se descontó", async () => {
     const e = await m.escenario();
     const a = await articuloDeBase(m.dueno, e, { clase: "REVENTA" });
     await m.precio({
@@ -826,8 +830,8 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
       e.gerente,
       pedidoDeMostrador(e, caja, a.producto, "1", "1000.00"),
     );
-    expect(r).toEqual({ ok: false, error: "STOCK_SIN_DEPOSITO_DE_VENTA" });
-    expect(await sinCambios(e)).toEqual(antes);
+    expect(r).toMatchObject({ ok: true });
+    expect(await noDescontadosDe(e.empresa)).toHaveLength(1);
   });
 
   it("venderYCobrar con una existencia que el control frena (AVISAR sin confirmar) no cobra: ni cuenta, ni ticket, ni movimiento de caja, ni salida", async () => {

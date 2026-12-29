@@ -151,6 +151,10 @@ export const avisoDeExistenciaNegativa = (articulos: readonly string[]): string 
 export const avisoDeConsumoSinCobertura = (insumos: readonly string[]): string =>
   texto({}, "stock.cobertura.al_vender", { insumos: insumos.join(", ") });
 
+/** «No se descontó stock de: Milanesa. …» (dueño, 29/12/2026): qué pasó, qué se puede hacer y quién lo resuelve. */
+export const avisoDeStockNoDescontado = (productos: readonly string[]): string =>
+  texto({}, "stock.cobertura.no_descontado", { productos: productos.join(", ") });
+
 /** El rótulo de un dato: «Cupón (opcional)», como en la maqueta de los datos del cobro (el texto «(opcional)» ya lleva sus paréntesis). */
 export const rotuloDeUnDato = (dato: string, opcional: string): string => `${dato} ${opcional}`;
 

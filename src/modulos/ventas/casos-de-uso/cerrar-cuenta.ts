@@ -51,7 +51,7 @@ const directorio = crearDirectorioDePartes();
  * puerto de stock y alguna línea vigente descuenta HOY (la receta o el artículo se miran al cerrar, no al agregar la línea: B3; `controla_stock` solo deja fuera las copias
  * COMPARTIDAS): si el módulo se apagó con la cuenta abierta, stock dice que nada controla y no se llama a nada (D146). El origen es el ejemplar original (una salida por ticket, aunque se
  * repita el cierre), la fecha de negocio es la del TICKET y la acción es la de ventas. Con stock activo y sin depósito de venta en la sucursal el cierre
- * falla cerrado (`STOCK_SIN_DEPOSITO_DE_VENTA`, P-3); un error de stock (existencia, depósito, producto) se devuelve y revierte todo el cierre.
+ * sigue y queda anotado lo que no se descontó (dueño, 29/12/2026); un error de stock (existencia, depósito, producto) se devuelve y revierte todo el cierre.
  * La excepción `FALTA_RECETA` no sale de acá: una línea que descuenta tiene artículo o receta (si perdió la receta entre medio, la venta pasa, D140).
  */
 async function descontarStock(
@@ -92,9 +92,17 @@ async function descontarStock(
     const aDescontar = paraStock.filter((l) => hoy.get(l.productoId)?.controla === true);
     if (aDescontar.length === 0) continue;
     const deposito = await stock.depositoDeVenta(tx, contexto, datos.sucursalId);
-    if (deposito === null) return err("STOCK_SIN_DEPOSITO_DE_VENTA");
     const renglones = renglonesParaStock(aDescontar);
     if (!renglones.ok) return err("INVARIANTE_DE_VENTAS");
+    // «Avisa y cobra» (dueño, 29/12/2026): sin depósito de venta el cierre sigue y lo que no se descontó queda anotado.
+    if (deposito === null) {
+      await stock.registrarSinDescontarEnTx(tx, contexto, {
+        origen: { tipo: "EJEMPLAR_DE_TICKET", id: datos.ejemplarId },
+        sucursalId: datos.sucursalId,
+        renglones: renglones.valor,
+      });
+      continue;
+    }
     const salida = await stock.registrarSalidaEnTx(tx, contexto, {
       origen: { tipo: "EJEMPLAR_DE_TICKET", id: origenId },
       ejemplarDeLaVenta: datos.ejemplarId,

@@ -75,6 +75,22 @@ export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<objec
         valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia },
       };
     },
+    registrarSinDescontarEnTx: (tx, contexto, entrada) =>
+      puertos.consumoDeStock.registrarSinDescontarEnTx(comoTxDeApp(tx), contexto, {
+        origen: {
+          entidad:
+            entrada.origen.tipo === "EJEMPLAR_DE_TICKET"
+              ? "ejemplar_de_ticket"
+              : "anulacion_de_item",
+          id: entrada.origen.id,
+        },
+        sucursalId: entrada.sucursalId,
+        renglones: entrada.renglones.map((r) => ({
+          productoId: r.productoId,
+          cantidad: r.cantidad,
+          motivo: "SIN_DEPOSITO_DE_VENTA" as const,
+        })),
+      }),
     async registrarPerdidaEnTx(tx, contexto, entrada) {
       const r = await puertos.consumoDeStock.registrarSalidaPorPerdidaEnTx(
         comoTxDeApp(tx),
