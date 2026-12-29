@@ -1883,7 +1883,7 @@ Va con migración: Responder la pregunta del tipo vendido por noche: si va con l
 - Anotaciones del orquestador y de Registro (no son palabras del dueño):
   - El mensaje responde repitiendo líneas del orquestador. «Va con migración» contesta lo del tipo vendido por noche: va en la rama de integración, en la misma corrida de migración que el hotel (DEC-RES-132).
   - «los textos aprobalos vos» delega en el orquestador la aprobación de los textos de Auditoría, de Caja y el de la seña. Vale solo para esa lista, no para textos futuros.
-  - El orquestador lee que la delegación incluye decidir quién ve lo esperado en el arqueo ciego (SUPUESTO suyo). Eso no es un texto sino un permiso, y la frase del dueño habla de textos: queda a confirmar antes de asentarlo.
+  - Quién ve lo esperado en el arqueo ciego es un permiso y no está delegado. Queda como SUPUESTO del orquestador, pendiente del OK del dueño: nadie lo ve antes de declarar el conteo (DEC-AUD-017).
   - Con esa delegación el orquestador aprobó los textos de Auditoría de DEC-AUD-016.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
