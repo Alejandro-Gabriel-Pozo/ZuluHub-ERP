@@ -11,6 +11,7 @@ import { huellaDeComando } from "./huella";
 import { leerMotivoDeCondicion } from "./condicion-del-periodo";
 import { leerMotivoDeLaDiferencia } from "./diferencia-del-total";
 import { leerPeriodo } from "./periodo";
+import { leerConfirmaciones, type ConfirmacionesDeCarga } from "./confirmaciones-de-carga";
 
 /**
  * La nota del proveedor (N4, E9 §3.8; decisión del dueño 16/11/2026). La de crédito corrige UNA factura, SIN líneas: no se concilia y no toca stock; la de débito (NOTAS-1) suma a lo que se debe, con una factura vinculada o
@@ -39,6 +40,8 @@ export type NotaPedida = Readonly<{
   motivoDeCondicionDistinta?: string;
   /** El motivo de la diferencia con el total del papel (COM-02); solo si la persona lo informó. */
   motivoDeLaDiferencia?: string;
+  /** Lo que la persona confirmó tras un aviso; no entra en la huella. */
+  confirmado?: ConfirmacionesDeCarga;
 }>;
 
 export type ErrorDeNota =
@@ -102,6 +105,8 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
   if (motivo === undefined) return err("MOTIVO_REQUERIDO");
   const motivoDif = leerMotivoDeLaDiferencia(n["motivoDeLaDiferencia"]);
   if (motivoDif === undefined) return err("MOTIVO_REQUERIDO");
+  const confirmado = leerConfirmaciones(n["confirmado"]);
+  if (confirmado === undefined) return err("RENGLONES_INVALIDOS");
   return ok({
     tipo: tipo as TipoDeComprobanteDeProveedor,
     puntoDeVenta: n["puntoDeVenta"] as number,
@@ -112,6 +117,7 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
     ...(periodo === null ? {} : { periodo }),
     ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
     ...(motivoDif === null ? {} : { motivoDeLaDiferencia: motivoDif }),
+    ...(confirmado === null ? {} : { confirmado }),
   });
 }
 

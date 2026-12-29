@@ -40,7 +40,11 @@ export async function prepararLaNota(
     condicionDeLaEmpresa: credito.valor.condicion,
   });
   if (!calculado.ok) return calculado;
-  const tope = resolverElTopeDeLaDiferencia(calculado.valor, nota.motivoDeLaDiferencia ?? null);
+  const tope = resolverElTopeDeLaDiferencia(
+    calculado.valor,
+    nota.motivoDeLaDiferencia ?? null,
+    nota.confirmado?.diferencia,
+  );
   if (!tope.ok) return tope;
   return ok({ calculado: calculado.valor, credito: credito.valor, tope: tope.valor });
 }

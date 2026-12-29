@@ -43,6 +43,10 @@ const esFallida = (e: unknown): e is ErrorDeVentasDeFacturar & Readonly<{ causa:
  * empresa que no opera con su texto, lo demás como inesperado. `FACTURACION_FALLIDA` en sí no es un texto: la persona ve lo que fiscal dijo.
  */
 function aErrorDeFacturar(error: unknown): unknown {
+  // La venta ya está cargada a mano: se dice qué hacer (0275).
+  if ((error as { error?: unknown } | string) === "COBRO_EN_FACTURA_CARGADA") {
+    return { codigo: "VENTAS_COBRO_EN_FACTURA_CARGADA" };
+  }
   return traducirErrorFiscal(esFallida(error) ? error.causa : error);
 }
 

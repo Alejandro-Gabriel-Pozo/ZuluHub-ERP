@@ -28,6 +28,7 @@ import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
 import { rutaDeLaCompra } from "../rutas-de-compras";
 import type { TextosDeFacturaDeLaCompra } from "./textos-de-factura-de-la-compra";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 export type PropsDeFormularioDeCargarLaFactura = Readonly<{
@@ -91,6 +92,7 @@ export function FormularioDeCargarLaFactura({
   const completa = facturaParaElServidor(factura, renglones, SIN_COTIZADOS, pideCuit, cuentas.dato);
 
   const { estado } = envio;
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -101,7 +103,8 @@ export function FormularioDeCargarLaFactura({
 
   const tocar = () => {
     if (!editable || completa === null) return;
-    comprar({ recepcionId, factura: completa });
+    const pedido = { recepcionId, factura: completa };
+    confirmar(recepcionId, (c) => comprar(conConfirmado(pedido, "factura", c)));
   };
 
   return (
@@ -135,8 +138,8 @@ export function FormularioDeCargarLaFactura({
       {avisos.dato?.masCantidad === true ? <Aviso tono="aviso">{textos.masCantidad}</Aviso> : null}
       {avisos.dato?.otroPrecio === true ? <Aviso tono="aviso">{textos.otroPrecio}</Aviso> : null}
 
-      {estado.tipo === "rechazado" && !pideElMotivo ? (
-        <ErrorDelDetalle error={estado.rechazo} />
+      {estado.tipo === "rechazado" ? (
+        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (
         <ErrorDelDetalle error={cuentas.error} />

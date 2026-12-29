@@ -1,17 +1,17 @@
-import type { ErrorPublico, Respuesta } from "../capacidades/experiencia/respuesta";
+import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { EstadoDeGasto } from "../modulos/compras/publico";
 import { personaId } from "../primitivas/identificadores/marca";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
-import { entradaDeCotizarGasto } from "./entradas-de-comprar";
+import { entradaDeCotizarFactura } from "./entradas-de-comprar";
 import { entradaDeFichaDeFactura, entradaDeListarFacturas } from "./entradas-de-facturas";
 import {
   entradaDeAjustarImputacion,
   entradaDeAnularGasto,
   entradaDeRegistrarGasto,
 } from "./entradas-de-gastos";
-import { accionDeCompras, rechazoDeCompras } from "./errores-de-compras";
+import { accionDeCompras } from "./errores-de-compras";
 import type { FacturaCotizadaParaLaPantalla } from "./comprar-web";
 import type { Web } from "./web";
 
@@ -46,10 +46,6 @@ export type DependenciasDeGastosWeb = Readonly<{
   consultasDeIdentidad: () => Pick<ReturnType<Web["consultasDeIdentidad"]>, "personasParaMostrar">;
   respuesta: DependenciasDeRespuesta;
 }>;
-
-/** La cotización de un gasto: la de la factura más, si repartido no se puede guardar, el rechazo tal como lo diría el alta. */
-export type GastoCotizadoParaLaPantalla = FacturaCotizadaParaLaPantalla &
-  Readonly<{ rechazo: ErrorPublico | null }>;
 
 export type ListaDeGastosParaLaPantalla = Readonly<{
   gastos: readonly Readonly<{
@@ -245,11 +241,11 @@ export function cotizarElGasto(
   d: DependenciasDeGastosWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
-): Promise<Respuesta<GastoCotizadoParaLaPantalla>> {
+): Promise<Respuesta<FacturaCotizadaParaLaPantalla>> {
   return accionDeCompras(
     d.respuesta,
     crudo,
-    entradaDeCotizarGasto,
+    entradaDeCotizarFactura,
     (entrada) => d.consultas().cotizarGasto(contexto, entrada),
     (c) => ({
       lineas: c.lineas.map((l) => ({ netoDeLinea: l.netoDeLinea, ivaDeLinea: l.ivaDeLinea })),
@@ -269,10 +265,6 @@ export function cotizarElGasto(
         diferencia: c.diferenciaDelTotal.diferencia,
         tope: c.diferenciaDelTotal.tope,
       },
-      rechazo:
-        c.rechazoPorRepartirse === null
-          ? null
-          : rechazoDeCompras(d.respuesta, c.rechazoPorRepartirse),
     }),
   );
 }
