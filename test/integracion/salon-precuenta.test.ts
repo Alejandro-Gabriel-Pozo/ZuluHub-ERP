@@ -4,7 +4,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import {
+  crearCasosDeUsoDeComandas,
   crearConsultasDeComandas,
+  type DependenciasDeComandas,
   type TxDeConsultasDeComandas,
 } from "../../src/modulos/comandas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
@@ -265,6 +267,83 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
       ]),
     ).toEqual(primera);
     expect(await marcas(a.cuenta)).toEqual(["PANTALLA"]);
+  });
+
+  // Punto 16 de la auditoría (dueño, 29/12/2026, DEC-SAL-028): con la cuenta mostrada, quitar un plato sin enviar pide motivo.
+  const quitar = (w: Mundo, cuentaId: string, lineaId: string, motivo?: string) =>
+    crearCasosDeUsoDeComandas({
+      transacciones: m.entorno as unknown as DependenciasDeComandas["transacciones"],
+      reglas: m.reglas,
+    }).quitarSinEnviar(w.e.gerente, {
+      cuentaId,
+      lineaId,
+      ...(motivo === undefined ? {} : { motivo }),
+    });
+  const lineaDe = async (lineaId: string) =>
+    (
+      await m.filas<{ estado: string; motivo: string | null }>(
+        "select estado, motivo_de_anulacion as motivo from linea_cuenta where id = $1",
+        [lineaId],
+      )
+    )[0];
+
+  const formasDeMostrar: readonly (readonly [
+    string,
+    (w: Mundo, cuentaId: string) => Promise<Readonly<{ ok: boolean }>>,
+  ])[] = [
+    ["abrir el cobro", mostrar],
+    ["imprimir la cuenta", imprimir],
+  ];
+  it.each(formasDeMostrar)(
+    "después de %s, quitar sin motivo no quita; con motivo quita una sola vez y queda escrito",
+    async (_, mostrarla) => {
+      const w = await mundo();
+      const a = await mesa(w, 1);
+      const sinEnviar = await agregar(w, a.cuenta);
+      expect((await mostrarla(w, a.cuenta)).ok).toBe(true);
+      expect(valorDe(await quitar(w, a.cuenta, sinEnviar))).toEqual({
+        yaEstabaQuitada: false,
+        faltaElMotivo: true,
+      });
+      expect((await lineaDe(sinEnviar))?.estado).toBe("VIGENTE");
+      expect(valorDe(await quitar(w, a.cuenta, sinEnviar, "Se arrepintió"))).toEqual({
+        yaEstabaQuitada: false,
+      });
+      expect(await lineaDe(sinEnviar)).toEqual({ estado: "ANULADA", motivo: "Se arrepintió" });
+      expect(valorDe(await quitar(w, a.cuenta, sinEnviar, "Se arrepintió"))).toEqual({
+        yaEstabaQuitada: true,
+      });
+    },
+  );
+
+  it("el motivo no puede ser un código del sistema; sin la cuenta mostrada se quita sin pedirlo, como siempre", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    const uno = await agregar(w, a.cuenta);
+    const dos = await agregar(w, a.cuenta);
+    expect(valorDe(await quitar(w, a.cuenta, uno))).toEqual({ yaEstabaQuitada: false });
+    expect((await lineaDe(uno))?.motivo).toBe("SIN_ENVIAR");
+    valorDe(await mostrar(w, a.cuenta));
+    expect((await quitar(w, a.cuenta, dos, "SIN_ENVIAR")).ok).toBe(false);
+    expect((await lineaDe(dos))?.estado).toBe("VIGENTE");
+  });
+
+  it("CONCURRENCIA: imprimir y quitar sin motivo a la vez: el papel nunca queda con un plato que después se fue sin motivo", async () => {
+    for (let ronda = 0; ronda < 4; ronda++) {
+      const w = await mundo();
+      const a = await mesa(w, 1);
+      const sinEnviar = await agregar(w, a.cuenta);
+      const [papel, quitado] = await Promise.allSettled([
+        imprimir(w, a.cuenta),
+        quitar(w, a.cuenta, sinEnviar),
+      ]);
+      const impresas = await precuentas(a.cuenta);
+      const linea = await lineaDe(sinEnviar);
+      // Si el papel salió con las dos gaseosas, el plato sigue: no se pudo ir sin motivo.
+      if (impresas[0]?.total === "200.00")
+        expect(linea?.estado, `ronda ${String(ronda)}`).toBe("VIGENTE");
+      expect([papel.status, quitado.status]).toContain("fulfilled");
+    }
   });
 
   it("si la cuenta cambió desde que se imprimió, avisa; sin cambios o sin impresión, no; y no traba el cobro", async () => {

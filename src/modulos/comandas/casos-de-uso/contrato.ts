@@ -1,3 +1,4 @@
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { Transacciones } from "../../../puertos/transacciones";
 import type { StockParaPerdidas, TxDeVentas } from "../../ventas/publico";
@@ -17,6 +18,10 @@ export type TxDeComandas = TxDeVentas &
     impresion: RepositorioDeImpresion;
     anulacionesPosteriores: RepositorioDeAnulaciones;
     precuentas: RepositorioDePrecuentas;
+    /** ¿La cuenta ya se mostró al cliente? Lo responde el salón (0261); comandas solo pregunta. */
+    cuentasMostradas: Readonly<{
+      estaMostrada(empresa: EmpresaId, cuentaId: string): Promise<boolean>;
+    }>;
   }>;
 
 export type DependenciasDeComandas = Readonly<{

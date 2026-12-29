@@ -71,6 +71,7 @@ export const FICHA_DE_LA_MESA = {
     "apps/web/ui/plantillas/salon/ImpresionDelDocumento.cliente.tsx",
     "apps/web/ui/plantillas/salon/HojaDeAnularItem.cliente.tsx",
     "apps/web/ui/plantillas/salon/AnularEnLaMesa.cliente.tsx",
+    "apps/web/ui/plantillas/salon/HojaDeQuitarConMotivo.cliente.tsx",
     "apps/web/ui/plantillas/salon/useAgregarAlPedido.cliente.tsx",
     "apps/web/ui/plantillas/salon/AbrirLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/ComensalesDeLaCuenta.cliente.tsx",
