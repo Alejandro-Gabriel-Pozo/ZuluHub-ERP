@@ -772,6 +772,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "factura_de_sena_de_su_cobro",
       "sena_descontada_aislamiento",
       "sena_descontada_hasta_lo_facturado",
+      "sena_descontada_mismo_receptor",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {
