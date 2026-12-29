@@ -211,7 +211,7 @@ BEGIN
 END
 $$;
 
-CREATE FUNCTION comprobante_cargado_frenar_con_factura_t() RETURNS trigger LANGUAGE plpgsql
+CREATE FUNCTION factura_t_frenar_su_comprobante() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 BEGIN
@@ -241,7 +241,7 @@ CREATE TRIGGER cargo_facturado_factura_t BEFORE INSERT ON cargo_facturado FOR EA
 CREATE TRIGGER cargo_de_folio_en_factura_t BEFORE INSERT ON cargo_de_folio
   FOR EACH ROW WHEN (NEW.anula_cargo_id IS NOT NULL) EXECUTE FUNCTION noche_en_factura_t_frenar_anulacion();
 CREATE TRIGGER comprobante_cargado_factura_t BEFORE UPDATE ON comprobante_de_venta_cargado
-  FOR EACH ROW WHEN ((NEW.estado = 'ANULADO' AND OLD.estado <> 'ANULADO') OR (NEW.a_cuenta AND NOT OLD.a_cuenta)) EXECUTE FUNCTION comprobante_cargado_frenar_con_factura_t();
+  FOR EACH ROW WHEN ((NEW.estado = 'ANULADO' AND OLD.estado <> 'ANULADO') OR (NEW.a_cuenta AND NOT OLD.a_cuenta)) EXECUTE FUNCTION factura_t_frenar_su_comprobante();
 
 -- La factura T cargada a mano (A-82): como la importada, con el total ya descontado del IVA devuelto. Se sacan y se crean VALIDADAS en la misma transacción.
 ALTER TABLE comprobante_de_venta_cargado DROP CONSTRAINT cvc_c_importado_ck;
@@ -261,7 +261,7 @@ ALTER TABLE comprobante_de_venta_cargado ADD CONSTRAINT cvc_c_desglose_ck CHECK 
 
 REVOKE ALL ON factura_t_de_estadia, noche_en_factura_t, quita_de_factura_t FROM PUBLIC;
 REVOKE ALL ON FUNCTION factura_t_vigente(uuid, uuid), cargo_en_factura_t(uuid, uuid), cargo_en_factura_del_sistema(uuid, uuid), factura_t_validar_alta(), noche_en_factura_t_validar_alta(),
-  factura_t_verificar_noches(), quita_de_factura_t_validar_alta(), cargo_facturado_frenar_con_factura_t(), noche_en_factura_t_frenar_anulacion(), comprobante_cargado_frenar_con_factura_t() FROM PUBLIC;
+  factura_t_verificar_noches(), quita_de_factura_t_validar_alta(), cargo_facturado_frenar_con_factura_t(), noche_en_factura_t_frenar_anulacion(), factura_t_frenar_su_comprobante() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION factura_t_vigente(uuid, uuid), cargo_en_factura_t(uuid, uuid), cargo_en_factura_del_sistema(uuid, uuid) TO pedernal_app;
 GRANT SELECT ON factura_t_de_estadia, noche_en_factura_t, quita_de_factura_t TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, folio_id, estadia_id, comprobante_cargado_id, huella, hecha_por, hecha_en) ON factura_t_de_estadia TO pedernal_app;

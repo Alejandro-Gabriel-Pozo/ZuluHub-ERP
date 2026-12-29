@@ -31,7 +31,7 @@ DROP TRIGGER cargo_facturado_factura_t ON public.cargo_facturado;
 DROP TABLE public.quita_de_factura_t;
 DROP TABLE public.noche_en_factura_t;
 DROP TABLE public.factura_t_de_estadia;
-DROP FUNCTION public.comprobante_cargado_frenar_con_factura_t();
+DROP FUNCTION public.factura_t_frenar_su_comprobante();
 DROP FUNCTION public.noche_en_factura_t_frenar_anulacion();
 DROP FUNCTION public.cargo_facturado_frenar_con_factura_t();
 DROP FUNCTION public.quita_de_factura_t_validar_alta();

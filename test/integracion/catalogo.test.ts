@@ -325,6 +325,9 @@ const TABLAS_DE_NEGOCIO = [
   "facturacion_de_estadia", // 0301
   "cargo_facturado", // 0301
   "cobro_de_reserva", // 0259
+  "factura_t_de_estadia", // 0302
+  "noche_en_factura_t", // 0302
+  "quita_de_factura_t", // 0302
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -736,6 +739,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "facturacion_de_estadia:SELECT", // 0301
           "cargo_facturado:SELECT", // 0301
           "cobro_de_reserva:SELECT", // 0259
+          "factura_t_de_estadia:SELECT", // 0302
+          "noche_en_factura_t:SELECT", // 0302
+          "quita_de_factura_t:SELECT", // 0302
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -3028,6 +3034,29 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cobrado_por",
             "cobrado_en",
           ].map((c) => `cobro_de_reserva.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "estadia_id",
+            "comprobante_cargado_id",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `factura_t_de_estadia.${c}`), // 0302
+          ...["empresa_id", "sucursal_id", "vinculo_id", "folio_id", "estadia_id", "cargo_id"].map(
+            (c) => `noche_en_factura_t.${c}`,
+          ), // 0302
+          ...[
+            "empresa_id",
+            "vinculo_id",
+            "folio_id",
+            "estadia_id",
+            "motivo",
+            "quitada_por",
+            "quitada_en",
+          ].map((c) => `quita_de_factura_t.${c}`), // 0302
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",
