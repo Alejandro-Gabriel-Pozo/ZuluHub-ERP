@@ -29,6 +29,7 @@ export async function anticiposDelComprobante(
       pendiente={lo.aplicaciones.pendiente}
       aplicaciones={lo.aplicaciones.aplicaciones}
       anticipos={lo.anticipos}
+      pedidos={lo.pedidos}
       acciones={{
         aplicar: aplicarDesdeElComprobanteAccion.bind(
           null,

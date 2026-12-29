@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Al aplicar un anticipo o saldo a favor a una factura que ya está en un pedido también se pregunta «¿Este pago es el del pedido (PP)?».",
-  "que_cambia": "Igual que con un pago común. Sin construir.",
-  "donde": "Dueño 26/12/2026 (vía Padre), punto 6 («6. Sí.»); el enunciado de la opción, texto del orquestador. Acta A-76."
+  "que_cambia": "Igual que con un pago común. Si el pedido cambió: «No se aplicó el anticipo. El pedido cambió mientras lo aplicabas. Revisalo y volvé a intentar.» (aprobado por el dueño).",
+  "donde": "Dueño 26/12/2026 (vía Padre): la pregunta, punto 6 («6. Sí.»), acta A-76; el texto del error, cita 2, punto 2 («2. Sí.»), acta A-78 con la anotación que lo transcribe"
 }

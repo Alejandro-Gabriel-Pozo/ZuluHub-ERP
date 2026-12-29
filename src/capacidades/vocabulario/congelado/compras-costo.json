@@ -899,6 +899,20 @@
       "decision": "DEC-COM-257"
     }
   },
+  "compras.anticipos.el_pedido_cambio": {
+    "porDefecto": "No se aplicó el anticipo. El pedido cambió mientras lo aplicabas. Revisalo y volvé a intentar.",
+    "largoMaximo": 100,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-compras.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_COMPRAS"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-259"
+    }
+  },
   "compras.cuentas.cuit_del_titular_invalido": {
     "porDefecto": "El CUIT del titular no es válido. Revisá los números.",
     "largoMaximo": 63,
