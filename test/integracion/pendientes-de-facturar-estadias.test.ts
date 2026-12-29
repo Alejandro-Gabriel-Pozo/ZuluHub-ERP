@@ -175,6 +175,32 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
     expect(await de(e, id)).toMatchObject({ porFacturar: "3000.00" });
   });
 
+  it("una estadía de cortesía no queda pendiente, igual que en la pantalla de facturar", async () => {
+    const e = await escenarioFacturable(m);
+    const id = await h.estadia(e.gerente, e.sucursal);
+    valorDe(
+      await h.casos.pactarPrecio(e.gerente, {
+        id: randomUUID(),
+        estadiaId: id,
+        productoId: e.producto,
+        total: "0",
+        motivoDeCortesia: "Atención",
+      }),
+    );
+    // Ni antes de pasar las noches ni con ellas en la cuenta en cero.
+    expect(await de(e, id)).toBeUndefined();
+    await pasarLasNoches(e, id);
+    expect(await de(e, id)).toBeUndefined();
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(
+        { transacciones: transacciones(), reglas: m.reglas },
+        e.gerente,
+        { estadiaId: id, sucursalId: e.sucursal },
+      ),
+    );
+    expect(vista.pendientes).toEqual({ noches: [], consumos: [] });
+  });
+
   it("dos personas facturan la misma fila a la vez: una sola factura y la fila se va", async () => {
     const e = await escenarioFacturable(m);
     const id = await estadiaEnCasa(e);
