@@ -55,7 +55,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
   }
   async function cargarLaFactura(numero: string, total: string, tipo = "FACTURA_C") {
     await pagina.getByLabel("Tipo").selectOption(tipo);
-    await pagina.getByLabel("Punto de venta").nth(1).fill("5");
+    await pagina.getByLabel("Punto de venta").nth(1).selectOption("5");
     await pagina.getByLabel("Número").nth(1).fill(numero);
     await pagina.getByLabel("Fecha de la factura").fill("2026-11-20");
     await pagina.getByLabel("Total según la factura").pressSequentially(total);
@@ -217,18 +217,21 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await comprobantes()).toBe(facturas);
   });
 
-  it("E1-03: un punto de venta que el proveedor no declaró se rechaza diciendo qué falta Y dónde se corrige («Declaralos en la ficha del proveedor») y no se guarda nada", async () => {
-    const compras = await recepciones();
+  it("DEC-COM-288: el punto de venta no se escribe, se elige de la ficha; quien puede editarla da de alta otro y la compra se guarda con él", async () => {
     const facturas = await comprobantes();
     await cargar();
     await pagina.getByLabel("Tipo").waitFor();
     await cargarLaFactura("1191", "2000", "FACTURA_C");
-    await pagina.getByLabel("Punto de venta").nth(1).fill("7");
+    await pagina.getByLabel("Punto de venta").nth(1).selectOption({ label: "+ Dar de alta otro" });
+    await pagina.getByRole("textbox", { name: "Punto de venta" }).last().fill("7");
+    await pagina.getByRole("button", { name: "Agregar punto de venta" }).click();
+    await pagina
+      .getByRole("textbox", { name: "Punto de venta" })
+      .nth(1)
+      .waitFor({ state: "detached" });
     await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
-    await pagina.getByText("Falta declarar los puntos de venta").waitFor();
-    await pagina.getByText("Declaralos en la ficha del proveedor").waitFor();
-    expect(await recepciones()).toBe(compras);
-    expect(await comprobantes()).toBe(facturas);
+    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+    expect(await comprobantes()).toBe(facturas + 1);
   });
 
   it("con la empresa responsable inscripto (datos fiscales confirmados) la factura A se guarda con su IVA: total calculado y total del papel coinciden", async () => {

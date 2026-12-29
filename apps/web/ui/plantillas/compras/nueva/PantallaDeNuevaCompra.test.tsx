@@ -17,6 +17,7 @@ import {
   type PropsDePantallaDeNuevaCompra,
 } from "./PantallaDeNuevaCompra.cliente";
 import { textosDeNuevaCompra } from "./textos-de-nueva-compra";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * «Nueva compra» en Chromium (Compras PR 6b): elegir proveedor, agregar productos, ver lo que calcula el servidor, el remito y «Comprar y recibir». El envío es idempotente por intento (una
@@ -120,6 +121,7 @@ const pantalla = (
   extra: Partial<PropsDePantallaDeNuevaCompra> = {},
 ) => (
   <PantallaDeNuevaCompra
+    puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
     hoy="2026-10-11"
     textos={textosDeNuevaCompra()}
     {...servidor.props}
@@ -527,7 +529,7 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
 
   async function llenarElComprobante() {
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
-    await userEvent.type(page.getByLabelText("Punto de venta").nth(1), "5");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta").nth(1), "5");
     await userEvent.type(page.getByLabelText("Número").nth(1), "1187");
     await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-11-20");
   }

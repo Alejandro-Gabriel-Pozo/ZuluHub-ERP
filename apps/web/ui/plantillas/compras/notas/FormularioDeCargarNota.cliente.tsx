@@ -37,6 +37,10 @@ import {
 } from "./modelo-de-pedido-de-nota";
 import type { TextosDeNotas } from "./textos-de-notas";
 import estilos from "../nueva/NuevaCompra.module.css";
+import {
+  SelectorDePuntoDeVenta,
+  type AccionesDePuntoDeVenta,
+} from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDeFormularioDeCargarNota = Readonly<{
   /** La clase que pide la dirección: la de la acción es otra función (`registrarNotaDeCredito` o `…Debito`), así que la clase no viaja en el pedido. */
@@ -48,6 +52,10 @@ export type PropsDeFormularioDeCargarNota = Readonly<{
   textos: TextosDeNotas;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la nota es de un mes anterior. */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
+  /** El proveedor del comprobante: sus puntos de venta. */
+  proveedorId: string | null;
   /** Solo en una nota de crédito: lo que la factura todavía puede acreditar, tal cual lo leyó el servidor al abrir (texto decimal). El servidor lo revalida al guardar, bajo el bloqueo de la factura. */
   todaviaSePuedeAcreditar: string | null;
   /** Solo en una nota de crédito: las devoluciones del proveedor que esperan nota («Devolución · fecha»); sin ninguna no se muestra nada. */
@@ -71,6 +79,8 @@ export function FormularioDeCargarNota({
   facturaId,
   textos,
   hoy,
+  puntosDeVenta,
+  proveedorId,
   todaviaSePuedeAcreditar,
   devolucionesPorCubrir = [],
   registrar,
@@ -137,15 +147,15 @@ export function FormularioDeCargarNota({
           }))}
         />
         <div className={estilos["fila"]}>
-          <Campo
-            dato="punto-de-venta-de-factura"
-            etiqueta={textos.puntoDeVenta}
-            inputMode="numeric"
-            autoComplete="off"
+          <SelectorDePuntoDeVenta
+            acciones={puntosDeVenta}
+            proveedorId={proveedorId}
             valor={nota.puntoDeVenta}
             alCambiar={(puntoDeVenta) => {
               cambiar({ puntoDeVenta });
             }}
+            textos={textos}
+            deshabilitado={!editable}
           />
           <Campo
             dato="numero-de-factura"

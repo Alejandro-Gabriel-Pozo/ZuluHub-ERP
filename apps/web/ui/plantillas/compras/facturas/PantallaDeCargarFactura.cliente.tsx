@@ -45,6 +45,7 @@ import { comoRegistro } from "./apoyo-de-facturas";
 import { armarElPedidoDeFactura } from "./modelo-de-cargar-factura";
 import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
 import estilos from "../nueva/NuevaCompra.module.css";
+import type { AccionesDePuntoDeVenta } from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDePantallaDeCargarFactura = Readonly<{
   /** 0281: avisa si el proveedor elegido no tiene CBU cargado. */
@@ -53,6 +54,8 @@ export type PropsDePantallaDeCargarFactura = Readonly<{
   textos: TextosDeNuevaCompra;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
   /** El texto del botón («Cargar factura»). */
   textoDelBoton: string;
   buscarProductos: (texto: string) => Promise<Respuesta<ProductosParaElegir>>;
@@ -80,6 +83,7 @@ const SIN_COTIZADOS: ReadonlyMap<string, RenglonCotizado> = new Map();
 export function PantallaDeCargarFactura({
   textos,
   hoy,
+  puntosDeVenta,
   textoDelBoton,
   buscarProductos,
   buscarProveedores,
@@ -210,6 +214,8 @@ export function PantallaDeCargarFactura({
       />
 
       <BloqueDeFactura
+        puntosDeVenta={puntosDeVenta}
+        proveedorId={proveedor?.id ?? null}
         factura={factura}
         alCambiar={(nueva) => {
           setFactura(nueva);

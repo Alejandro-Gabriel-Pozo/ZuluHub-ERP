@@ -36,6 +36,10 @@ import {
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
 import estilos from "../nueva/NuevaCompra.module.css";
+import {
+  SelectorDePuntoDeVenta,
+  type AccionesDePuntoDeVenta,
+} from "../SelectorDePuntoDeVenta.cliente";
 
 export type RubroParaElegir = Readonly<{ id: string; nombre: string }>;
 export type SucursalParaElegir = Readonly<{ id: string; nombre: string }>;
@@ -58,6 +62,9 @@ export type PropsDeBloqueDeGasto = Readonly<{
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
   deshabilitado: boolean;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
+  proveedorId: string | null;
 }>;
 
 /**
@@ -78,6 +85,8 @@ export function BloqueDeGasto({
   deGastos,
   hoy,
   deshabilitado,
+  puntosDeVenta,
+  proveedorId,
 }: PropsDeBloqueDeGasto) {
   const cambiar = (cambios: Partial<GastoEscrito>) => {
     alCambiar({ ...gasto, ...cambios });
@@ -109,15 +118,15 @@ export function BloqueDeGasto({
           }))}
         />
         <div className={estilos["fila"]}>
-          <Campo
-            dato="punto-de-venta-de-factura"
-            etiqueta={textos.puntoDeVenta}
-            inputMode="numeric"
-            autoComplete="off"
+          <SelectorDePuntoDeVenta
+            acciones={puntosDeVenta}
+            proveedorId={proveedorId}
             valor={gasto.puntoDeVenta}
             alCambiar={(puntoDeVenta) => {
               cambiar({ puntoDeVenta });
             }}
+            textos={textos}
+            deshabilitado={deshabilitado}
           />
           <Campo
             dato="numero-de-factura"

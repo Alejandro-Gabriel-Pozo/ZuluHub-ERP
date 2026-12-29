@@ -28,6 +28,8 @@ export type TextosDeNotas = Readonly<{
   todaviaSePuedeAcreditar: string;
   tipo: string;
   puntoDeVenta: string;
+  darDeAltaOtroPuntoDeVenta: string;
+  agregarPuntoDeVenta: string;
   numero: string;
   fecha: string;
   periodo: string;
@@ -74,6 +76,8 @@ export function textosDeNotas(): TextosDeNotas {
     todaviaSePuedeAcreditar: texto({}, "compras.notas.todavia_se_puede_acreditar"),
     tipo: texto({}, "compras.factura.tipo"),
     puntoDeVenta: texto({}, "fiscal.pantalla.rotulo_punto_de_venta"),
+    darDeAltaOtroPuntoDeVenta: texto({}, "compras.factura.dar_de_alta_otro_punto_de_venta"),
+    agregarPuntoDeVenta: texto({}, "compras.ficha.agregar_punto_de_venta"),
     numero: texto({}, "compras.recepcion.numero"),
     fecha: texto({}, "fiscal.pantalla.rotulo_fecha"),
     periodo: texto({}, "compras.factura.periodo"),

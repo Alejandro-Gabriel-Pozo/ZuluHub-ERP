@@ -22,6 +22,7 @@ import type {
 } from "./modelo-de-facturas";
 import type { ResultadoDeLaFactura } from "./resultado-de-factura";
 import { textosDeFacturas } from "./textos-de-facturas";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * «Facturas» en Chromium (Compras 4; maqueta `compra-conciliar.html`): la lista con su estado en texto, el detalle con lo Facturado, lo Conciliado y lo Recibido por sucursal, «Anular conciliación» solo con el
@@ -66,6 +67,7 @@ afterEach(async () => {
 const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
 
 const FICHA: FichaDeFacturaParaLaPantalla = {
+  proveedorId: "proveedor-de-prueba",
   productosConCostoTomado: [],
   comprobanteId: ID,
   proveedor: "Distribuidora Central",
@@ -575,6 +577,7 @@ describe("Cargar factura", () => {
     extra: Partial<Parameters<typeof PantallaDeCargarFactura>[0]> = {},
   ) => (
     <PantallaDeCargarFactura
+      puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
       hoy="2026-10-11"
       textos={textosDeNuevaCompra()}
       textoDelBoton={textos.cargarFactura}
@@ -594,7 +597,7 @@ describe("Cargar factura", () => {
     await userEvent.type(page.getByRole("combobox", { name: "Agregar producto" }), "harina");
     await userEvent.click(page.getByRole("option", { name: /Harina 000/ }));
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
-    await userEvent.type(page.getByLabelText("Punto de venta"), "4");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "4");
     await userEvent.type(page.getByLabelText("Número"), "5678");
     await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-11-20");
     await userEvent.type(page.getByLabelText("Cantidad facturada"), "2000");
@@ -914,6 +917,7 @@ describe("Cargar factura: el buscador de producto con el campo vacío", () => {
     };
     await render(
       <PantallaDeCargarFactura
+        puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
         hoy="2026-10-11"
         textos={textosDeNuevaCompra()}
         textoDelBoton="Cargar factura"

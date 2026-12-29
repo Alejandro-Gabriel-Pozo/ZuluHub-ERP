@@ -30,6 +30,10 @@ import {
 import type { RenglonCotizado, RenglonEscrito } from "./modelo-de-nueva-compra";
 import type { TextosDeNuevaCompra } from "./textos-de-nueva-compra";
 import estilos from "./NuevaCompra.module.css";
+import {
+  SelectorDePuntoDeVenta,
+  type AccionesDePuntoDeVenta,
+} from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDeBloqueDeFactura = Readonly<{
   factura: FacturaEscrita;
@@ -46,6 +50,9 @@ export type PropsDeBloqueDeFactura = Readonly<{
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
   deshabilitado: boolean;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
+  proveedorId: string | null;
 }>;
 
 /**
@@ -64,6 +71,8 @@ export function BloqueDeFactura({
   textos,
   hoy,
   deshabilitado,
+  puntosDeVenta,
+  proveedorId,
 }: PropsDeBloqueDeFactura) {
   const cambiar = (cambios: Partial<FacturaEscrita>) => {
     alCambiar({ ...factura, ...cambios });
@@ -86,15 +95,15 @@ export function BloqueDeFactura({
         }))}
       />
       <div className={estilos["fila"]}>
-        <Campo
-          dato="punto-de-venta-de-factura"
-          etiqueta={textos.puntoDeVenta}
-          inputMode="numeric"
-          autoComplete="off"
+        <SelectorDePuntoDeVenta
+          acciones={puntosDeVenta}
+          proveedorId={proveedorId}
           valor={factura.puntoDeVenta}
           alCambiar={(puntoDeVenta) => {
             cambiar({ puntoDeVenta });
           }}
+          textos={textos}
+          deshabilitado={deshabilitado}
         />
         <Campo
           dato="numero-de-factura"

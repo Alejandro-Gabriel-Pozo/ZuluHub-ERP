@@ -19,6 +19,7 @@ import { PantallaDeListaDeGastos } from "./PantallaDeListaDeGastos";
 import { PantallaDeNuevoGasto } from "./PantallaDeNuevoGasto.cliente";
 import type { FichaDeGastoParaLaPantalla, ListaDeGastosParaLaPantalla } from "./modelo-de-gastos";
 import { textosDeGastos } from "./textos-de-gastos";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * «Gastos» en Chromium (Compras GS-2): la lista con su estado, rubro, período y total (sin importes si no hay `costos.ver`), la ficha con los renglones y la imputación por sucursal, y «Nuevo gasto»: el botón
@@ -643,6 +644,7 @@ describe("Nuevo gasto", () => {
     extra: Partial<Parameters<typeof PantallaDeNuevoGasto>[0]> = {},
   ) => (
     <PantallaDeNuevoGasto
+      puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
       hoy="2026-10-11"
       textos={textosDeNuevaCompra()}
       deGastos={textos}
@@ -667,7 +669,7 @@ describe("Nuevo gasto", () => {
     await userEvent.type(page.getByRole("combobox", { name: "Proveedor" }), "edenor");
     await userEvent.click(page.getByRole("option", { name: /Edenor/ }));
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
-    await userEvent.type(page.getByLabelText("Punto de venta"), "4");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "4");
     await userEvent.type(page.getByLabelText("Número"), "5678");
     await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-10-15");
     await userEvent.selectOptions(page.getByLabelText("Rubro 1"), RUBRO_LUZ);

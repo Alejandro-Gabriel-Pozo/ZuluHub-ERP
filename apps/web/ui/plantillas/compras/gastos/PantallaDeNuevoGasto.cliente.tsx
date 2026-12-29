@@ -35,6 +35,7 @@ import {
 import type { TextosDeGastos } from "./textos-de-gastos";
 import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
 import estilos from "../nueva/NuevaCompra.module.css";
+import type { AccionesDePuntoDeVenta } from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDePantallaDeNuevoGasto = Readonly<{
   /** 0281: avisa si el proveedor elegido no tiene CBU cargado. */
@@ -44,6 +45,8 @@ export type PropsDePantallaDeNuevoGasto = Readonly<{
   deGastos: TextosDeGastos;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
   /** Los rubros ACTIVOS de la empresa (`gastos.registrar`) y las sucursales que se pueden elegir para repartir. */
   rubros: readonly RubroParaElegir[];
   sucursales: readonly SucursalParaElegir[];
@@ -75,6 +78,7 @@ export function PantallaDeNuevoGasto({
   textos,
   deGastos,
   hoy,
+  puntosDeVenta,
   rubros,
   sucursales,
   buscarProveedores,
@@ -196,6 +200,8 @@ export function PantallaDeNuevoGasto({
       </div>
 
       <BloqueDeGasto
+        puntosDeVenta={puntosDeVenta}
+        proveedorId={proveedor?.id ?? null}
         gasto={gasto}
         alCambiar={(nuevo) => {
           setGasto(nuevo);

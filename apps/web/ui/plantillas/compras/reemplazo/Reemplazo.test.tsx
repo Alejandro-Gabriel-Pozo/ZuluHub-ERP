@@ -10,6 +10,7 @@ import { FormularioDeReemplazar, type QueSeReemplaza } from "./FormularioDeReemp
 import { PantallaDeReemplazo } from "./PantallaDeReemplazo";
 import { renglonesDeLaCompra, type PasoPrevio } from "./modelo-de-reemplazo";
 import { textosDeReemplazo } from "./textos-de-reemplazo";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * «Reemplazar el comprobante» en Chromium (NOTAS-2c-2; pantalla 11): «Qué hay que deshacer antes» en el orden del servidor con enlaces solo donde hay permiso; el formulario del comprobante nuevo con el motivo precargado
@@ -146,6 +147,8 @@ describe("FormularioDeReemplazar", () => {
     extra: Partial<Parameters<typeof FormularioDeReemplazar>[0]> = {},
   ) => (
     <FormularioDeReemplazar
+      puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
+      proveedorId="proveedor-de-prueba"
       hoy="2026-10-11"
       textos={textos}
       que={DE_FACTURA}
@@ -167,7 +170,7 @@ describe("FormularioDeReemplazar", () => {
       await userEvent.click(page.getByRole("option", { name: /Harina 000/ }));
     }
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
-    await userEvent.type(page.getByLabelText("Punto de venta"), "4");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "4");
     await userEvent.type(page.getByLabelText("Número"), "5678");
     await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-11-20");
     // En la compra (N1/N2) la cantidad ya viene precargada con lo que entró al stock.
@@ -441,6 +444,8 @@ describe("Reemplazar: el buscador de producto con el campo vacío", () => {
     };
     await render(
       <FormularioDeReemplazar
+        puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
+        proveedorId="proveedor-de-prueba"
         hoy="2026-10-11"
         textos={textos}
         que={{ tipo: "FACTURA", comprobanteId: FACTURA }}

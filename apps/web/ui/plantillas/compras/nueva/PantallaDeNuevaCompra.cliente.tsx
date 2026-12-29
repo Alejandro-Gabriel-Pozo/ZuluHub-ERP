@@ -53,6 +53,7 @@ export type { PropsDePantallaDeNuevaCompra };
 export function PantallaDeNuevaCompra({
   textos,
   hoy,
+  puntosDeVenta,
   buscarProductos,
   buscarProveedores,
   avisoDeCbu,
@@ -321,6 +322,8 @@ export function PantallaDeNuevaCompra({
 
       {conFactura ? (
         <BloqueDeFactura
+          puntosDeVenta={puntosDeVenta}
+          proveedorId={proveedor?.id ?? null}
           factura={factura}
           alCambiar={(nueva) => {
             setFactura(nueva);
