@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-165",
+  "fecha": "2026-12-28",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al recargar la pantalla de cobro con el cobro ya registrado se muestra el resultado de esa venta, en mesa y en venta rápida, y no se ofrece cobrar de nuevo.",
+  "que_cambia": "Antes la mesa mostraba «Esta acción no está permitida» y la venta rápida quedaba vacía, sin decir que la venta había entrado.",
+  "donde": "Orquestador 28/12/2026, orden de Caja punto 1. apps/web/ui/plantillas/cobrar/useCobroRegistrado.cliente.ts"
+}

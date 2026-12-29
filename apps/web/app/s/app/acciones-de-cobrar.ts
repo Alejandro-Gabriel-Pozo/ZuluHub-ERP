@@ -5,6 +5,8 @@ import {
   anularElTicketDelMostrador,
   cobrarLaMesaDelSalon,
   cobrarLaVentaDelMostrador,
+  laVentaDeLaCuenta,
+  type VentaDeLaCuentaParaLaPantalla,
   papelDelTicketDelMostrador,
   type PapelDelTicketParaLaPantalla,
   type TicketAnuladoParaLaPantalla,
@@ -39,4 +41,11 @@ export async function papelDelTicketAccion(
   pedido: unknown,
 ): Promise<Respuesta<PapelDelTicketParaLaPantalla>> {
   return papelDelTicketDelMostrador(pedido);
+}
+
+/** La venta en pie de una cuenta, para la pantalla de cobro recargada: es una lectura (`ventas.ver`). */
+export async function verLaVentaDeLaCuentaAccion(
+  pedido: unknown,
+): Promise<Respuesta<VentaDeLaCuentaParaLaPantalla>> {
+  return laVentaDeLaCuenta(pedido);
 }

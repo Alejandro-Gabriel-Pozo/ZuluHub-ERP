@@ -11,6 +11,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   documentoDelTicket: { accion: "ventas.ver" },
   fichaDeCuenta: { accion: "ventas.ver" },
   fichaDeTicket: { accion: "ventas.ver" },
+  ventaDeLaCuenta: { accion: "ventas.ver" },
   ticketsDelDia: { accion: "ventas.ver" },
   fichaDelTicketDelDia: { accion: "ventas.ver" },
   listarTickets: { accion: "ventas.ver" },

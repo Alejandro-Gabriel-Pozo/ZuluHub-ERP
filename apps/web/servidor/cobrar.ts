@@ -27,6 +27,11 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { sucursalDeTrabajo } from "./salon";
+import {
+  verLaVentaDeLaCuenta,
+  type DependenciasDeVentaDeLaCuentaWeb,
+  type VentaDeLaCuentaParaLaPantalla,
+} from "../../../src/composicion/venta-de-la-cuenta-web";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -39,6 +44,7 @@ import { sucursalDelPedido } from "./sucursal-elegida";
  */
 
 export type {
+  VentaDeLaCuentaParaLaPantalla,
   PapelDelTicketParaLaPantalla,
   TicketAnuladoParaLaPantalla,
   VentaCobradaParaLaPantalla,
@@ -46,6 +52,11 @@ export type {
 
 const dependencias: DependenciasDeCobrarWeb = {
   casosDeUso: web.casosDeUsoDeVentas,
+  consultas: web.consultasDeVentas,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+const dependenciasDeLaVenta: DependenciasDeVentaDeLaCuentaWeb = {
   consultas: web.consultasDeVentas,
   respuesta: dependenciasDeSesion.respuesta,
 };
@@ -143,4 +154,15 @@ export function papelDelTicketDelMostrador(
   pedido: unknown,
 ): Promise<Respuesta<PapelDelTicketParaLaPantalla>> {
   return conLaEmpresa((contexto) => papelDelTicket(dependencias, contexto, pedido));
+}
+
+/** «¿Entró el cobro de esta cuenta?»: lo que pregunta la pantalla de cobro al recargarse. Lectura; la sucursal la fija el servidor. */
+export function laVentaDeLaCuenta(
+  pedido: unknown,
+): Promise<Respuesta<VentaDeLaCuentaParaLaPantalla>> {
+  return conLaEmpresa(async (contexto) => {
+    const sucursal = await laSucursal(contexto);
+    if (!sucursal.ok) return sucursal;
+    return verLaVentaDeLaCuenta(dependenciasDeLaVenta, contexto, sucursal.dato, pedido);
+  });
 }

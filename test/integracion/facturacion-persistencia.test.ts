@@ -255,7 +255,7 @@ describe.skipIf(base === null)("facturación F3: el repositorio de comprobantes"
           servicio: {
             desde: fechaCivil("2026-02-01"),
             hasta: fechaCivil("2026-02-28"),
-            vencimientoDePago: fechaCivil("2026-03-10"),
+            vencimientoDePago: fechaCivil("2026-10-20"),
           },
         },
         renglones: [renglon("100.00", "3", "21"), renglon("40.00", "1", "10.5")],
@@ -279,7 +279,7 @@ describe.skipIf(base === null)("facturación F3: el repositorio de comprobantes"
       ).toEqual({
         servicio_desde: "2026-02-01",
         servicio_hasta: "2026-02-28",
-        vencimiento_pago: "2026-03-10",
+        vencimiento_pago: "2026-10-20",
       });
     });
 

@@ -15,6 +15,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import { fechaDeNumeroDeDia, numeroDeDia } from "../../../primitivas/tiempo/dias";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { fechaParaMostrar } from "../../../primitivas/tiempo/fecha-para-mostrar";
+import { nombreDeTipoDeHabitacionDesdeTexto } from "../../../primitivas/texto/nombre-de-tipo-de-habitacion";
 import type { CodigoDeAlicuota } from "./alicuota";
 import { LIMITES_DE_COMPROBANTE } from "./comprobante-nuevo";
 
@@ -22,7 +23,8 @@ import { LIMITES_DE_COMPROBANTE } from "./comprobante-nuevo";
  * LOS RENGLONES DE LA FACTURA DEL ALOJAMIENTO (PR 2; especificación v3.1 del dueño, DEC-FIS-058; la frase de la habitación es DEC-FIS-059). Puro: recibe las noches ya cargadas, una por habitación y noche, y devuelve el texto, la cantidad (noches × habitaciones),
  * el precio por noche (IVA incluido) y los datos del renglón. NO reparte plata: usa el importe de cada noche, así la suma de los renglones es la suma de las noches al centavo.
  *  - Va en un renglón cada tramo de noches SEGUIDAS con igual tipo, precio, alícuota, incluidos, clase (dormida o no) y cantidad de habitaciones. Una noche sin cargo (importe 0) no sale.
- *  - Las fechas y el tipo no se cortan con «…»: si el texto no entra, se acorta el nombre del tipo por palabras enteras; si ni así entra, no se arma (`NOMBRE_DEL_TIPO_DEMASIADO_LARGO`).
+ *  - El tipo sale de lo que eligió quien factura; si no, del vendido; si no, del de la habitación ocupada ESA noche; si no hay ninguno, el renglón va sin tipo. No traba: se informa de dónde salió (DEC-FIS-067).
+ *  - Las fechas, la cantidad y lo incluido no se cortan: si el texto no entra, se acorta el nombre del tipo por palabras enteras, o se saca, y se informa (`nombresAcortados`): nunca en silencio. Solo si ni sin el tipo entra, no se arma.
  *  - El precio de lista y el descuento son datos del renglón (nunca una línea negativa) y solo si se pide mostrarlos y la lista supera lo cobrado.
  */
 
@@ -43,6 +45,10 @@ export type NocheDeAlojamiento = Readonly<{
   noche: FechaCivil;
   /** El tipo VENDIDO (no el de la habitación física); `null` si no quedó guardado. */
   tipoVendido: string | null;
+  /** El tipo de la habitación ocupada ESA noche; `null` si no tenía habitación. Solo sirve para armar la factura: no es el tipo vendido. */
+  tipoDeLaHabitacion: string | null;
+  /** El que eligió quien factura en el momento; manda sobre los dos anteriores. */
+  tipoElegido: string | null;
   /** Los productos de esa habitación y noche (alojamiento, desayuno, suplemento…): la noche vale la suma. */
   conceptos: readonly ConceptoDeLaNoche[];
   /** Cobrada y no dormida: texto propio. */
@@ -65,8 +71,10 @@ export type RenglonDeAlojamiento = Readonly<{
 }>;
 
 export type ErrorDeRenglonesDeAlojamiento =
-  | Readonly<{ codigo: "FALTA_EL_TIPO"; noches: number }>
-  | Readonly<{ codigo: "NOMBRE_DEL_TIPO_DEMASIADO_LARGO" }>
+  /** Ni sacando el nombre del tipo entra el renglón (la lista de incluidos es demasiado larga). */
+  | Readonly<{ codigo: "RENGLON_DEMASIADO_LARGO" }>
+  /** El nombre escrito a mano para esta factura no es un nombre de tipo válido. */
+  | Readonly<{ codigo: "NOMBRE_DEL_TIPO_INVALIDO" }>
   | Readonly<{ codigo: "SIN_NOCHES_A_FACTURAR" }>
   | Readonly<{ codigo: "NOCHE_REPETIDA" }>
   | Readonly<{ codigo: "IMPORTE_INVALIDO" }>
@@ -74,9 +82,23 @@ export type ErrorDeRenglonesDeAlojamiento =
   | Readonly<{ codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE"; noches: number }>
   | Readonly<{ codigo: "DEMASIADOS_RENGLONES" }>;
 
+export type NocheSinTipoPropio = Readonly<{ habitacionId: string; noche: FechaCivil }>;
+
 export type RenglonesDeAlojamiento = Readonly<{
   renglones: readonly RenglonDeAlojamiento[];
   total: Importe;
+  /** Noches cuyo tipo se tomó de la habitación porque no quedó el vendido: antes de emitir se avisa. */
+  tipoTomadoDeLaHabitacion: readonly (NocheSinTipoPropio & Readonly<{ tipo: string }>)[];
+  /** Noches que salen sin tipo: antes de emitir se avisa y se puede elegir. */
+  sinTipo: readonly NocheSinTipoPropio[];
+  /** Nombres que no entraron enteros: cómo quedaron en el renglón, o `null` si se sacaron. */
+  nombresAcortados: readonly Readonly<{ completo: string; enElRenglon: string | null }>[];
+}>;
+
+export type OpcionesDeRenglonesDeAlojamiento = Readonly<{
+  mostrarDescuento: boolean;
+  /** Para ESTA factura: el nombre acortado a mano de un tipo (clave: el nombre completo). No cambia la ficha ni la tarifa. */
+  nombresEnEstaFactura?: ReadonlyMap<string, string>;
 }>;
 
 const conMinuscula = (texto: string): string =>
@@ -131,7 +153,8 @@ function fraseDeFechas(desde: FechaCivil, hasta: FechaCivil): string {
 /** La noche ya resuelta: un importe, una alícuota y los incluidos en orden. */
 type NocheResuelta = Readonly<{
   noche: FechaCivil;
-  tipoVendido: string;
+  /** El nombre que va a la factura; `null` si la noche sale sin tipo. */
+  tipo: string | null;
   incluidos: readonly string[];
   importe: Importe;
   alicuota: CodigoDeAlicuota | null;
@@ -147,19 +170,35 @@ type Tramo = Readonly<{
   noches: number;
 }>;
 
-function descripcionDe(tramo: Tramo): string | null {
+/** El texto del renglón y cuánto del nombre del tipo quedó (`null`: se sacó); `null` si ni sin el tipo entra. */
+function descripcionDe(tramo: Tramo): Readonly<{ texto: string; tipo: string | null }> | null {
   const { modelo, habitaciones } = tramo;
   const desde = fechaDeNumeroDeDia(tramo.primera);
   const hasta = fechaDeNumeroDeDia(tramo.primera + tramo.noches);
   const inicio = modelo.noDormida ? "Noche reservada y no utilizada" : "Noche de alojamiento";
   const incluidos = modelo.noDormida ? "" : fraseDeIncluidos(modelo.incluidos);
-  const palabras = modelo.tipoVendido.trim().split(/\s+/);
-  for (let largo = palabras.length; largo > 0; largo -= 1) {
-    const habitacion = fraseDeHabitaciones(habitaciones, palabras.slice(0, largo).join(" "));
-    const texto = `${inicio}, ${habitacion}, ${fraseDeFechas(desde, hasta)}${incluidos}`;
-    if (texto.length <= LIMITES_DE_COMPROBANTE.descripcion) return texto;
+  const palabras = modelo.tipo === null ? [] : modelo.tipo.split(/\s+/);
+  for (let largo = palabras.length; largo >= 0; largo -= 1) {
+    const tipo = largo === 0 ? null : palabras.slice(0, largo).join(" ");
+    const habitacion = tipo === null ? "" : `, ${fraseDeHabitaciones(habitaciones, tipo)}`;
+    const texto = `${inicio}${habitacion}, ${fraseDeFechas(desde, hasta)}${incluidos}`;
+    if (texto.length <= LIMITES_DE_COMPROBANTE.descripcion) return { texto, tipo };
   }
   return null;
+}
+
+/** El tipo de la noche y de dónde sale: lo elegido, lo vendido o la habitación; sin ninguno, sin tipo. */
+function tipoDeLaNoche(
+  n: NocheDeAlojamiento,
+): Readonly<{ tipo: string | null; deLaHabitacion: boolean }> {
+  const limpio = (t: string | null) => {
+    const sinBlancos = (t ?? "").trim().replace(/\s+/g, " ");
+    return sinBlancos === "" ? null : sinBlancos;
+  };
+  const propio = limpio(n.tipoElegido) ?? limpio(n.tipoVendido);
+  if (propio !== null) return { tipo: propio, deLaHabitacion: false };
+  const deLaHabitacion = limpio(n.tipoDeLaHabitacion);
+  return { tipo: deLaHabitacion, deLaHabitacion: deLaHabitacion !== null };
 }
 
 /** Los tramos de noches seguidas con los mismos datos y la misma cantidad de habitaciones. */
@@ -175,7 +214,7 @@ function tramosDe(noches: readonly NocheResuelta[], mostrarDescuento: boolean): 
         : null;
     const clave = JSON.stringify([
       n.noDormida,
-      n.tipoVendido.trim(),
+      n.tipo,
       n.noDormida ? [] : n.incluidos,
       importeATexto(n.importe),
       n.alicuota,
@@ -207,7 +246,7 @@ function tramosDe(noches: readonly NocheResuelta[], mostrarDescuento: boolean): 
 
 export function renglonesDeAlojamiento(
   noches: readonly NocheDeAlojamiento[],
-  opciones: Readonly<{ mostrarDescuento: boolean }>,
+  opciones: OpcionesDeRenglonesDeAlojamiento,
 ): Resultado<RenglonesDeAlojamiento, ErrorDeRenglonesDeAlojamiento> {
   const vistas = new Set<string>();
   const cobradas: (NocheDeAlojamiento & Readonly<{ importe: Importe }>)[] = [];
@@ -231,34 +270,42 @@ export function renglonesDeAlojamiento(
   if (mixtas.length > 0) {
     return err({ codigo: "ALICUOTAS_DISTINTAS_EN_LA_NOCHE", noches: mixtas.length });
   }
-  const conTipo: NocheResuelta[] = cobradas.flatMap((n) =>
-    n.tipoVendido === null || n.tipoVendido.trim() === ""
-      ? []
-      : [
-          {
-            noche: n.noche,
-            tipoVendido: n.tipoVendido,
-            incluidos: incluidosDe(n.conceptos),
-            importe: n.importe,
-            alicuota: conPlata(n.conceptos)[0]?.alicuota ?? null,
-            noDormida: n.noDormida,
-            precioDeLista: n.precioDeLista,
-          },
-        ],
-  );
-  if (conTipo.length < cobradas.length) {
-    return err({ codigo: "FALTA_EL_TIPO", noches: cobradas.length - conTipo.length });
+  const aMano = new Map<string, string>();
+  for (const [completo, escrito] of opciones.nombresEnEstaFactura ?? []) {
+    const nombre = nombreDeTipoDeHabitacionDesdeTexto(escrito);
+    if (!nombre.ok) return err({ codigo: "NOMBRE_DEL_TIPO_INVALIDO" });
+    aMano.set(completo, nombre.valor);
   }
-  const tramos = tramosDe(conTipo, opciones.mostrarDescuento);
+  const tipoTomadoDeLaHabitacion: (NocheSinTipoPropio & { tipo: string })[] = [];
+  const sinTipo: NocheSinTipoPropio[] = [];
+  const resueltas: NocheResuelta[] = cobradas.map((n) => {
+    const { tipo, deLaHabitacion } = tipoDeLaNoche(n);
+    const quien = { habitacionId: n.habitacionId, noche: n.noche };
+    if (tipo === null) sinTipo.push(quien);
+    else if (deLaHabitacion) tipoTomadoDeLaHabitacion.push({ ...quien, tipo });
+    return {
+      noche: n.noche,
+      tipo: tipo === null ? null : (aMano.get(tipo) ?? tipo),
+      incluidos: incluidosDe(n.conceptos),
+      importe: n.importe,
+      alicuota: conPlata(n.conceptos)[0]?.alicuota ?? null,
+      noDormida: n.noDormida,
+      precioDeLista: n.precioDeLista,
+    };
+  });
+  const tramos = tramosDe(resueltas, opciones.mostrarDescuento);
   if (tramos.length > LIMITES_DE_COMPROBANTE.renglones) {
     return err({ codigo: "DEMASIADOS_RENGLONES" });
   }
   const renglones: RenglonDeAlojamiento[] = [];
+  const acortados = new Map<string, string | null>();
   for (const tramo of tramos) {
     const descripcion = descripcionDe(tramo);
-    if (descripcion === null) return err({ codigo: "NOMBRE_DEL_TIPO_DEMASIADO_LARGO" });
+    if (descripcion === null) return err({ codigo: "RENGLON_DEMASIADO_LARGO" });
+    const { tipo } = tramo.modelo;
+    if (tipo !== null && descripcion.tipo !== tipo) acortados.set(tipo, descripcion.tipo);
     renglones.push({
-      descripcion,
+      descripcion: descripcion.texto,
       cantidad: cantidadDesdeTexto(String(tramo.habitaciones * tramo.noches)),
       precioUnitario: precioUnitarioDesdeTexto(importeATexto(tramo.modelo.importe)),
       alicuota: tramo.modelo.alicuota,
@@ -269,5 +316,9 @@ export function renglonesDeAlojamiento(
     });
   }
   const total = cobradas.reduce((suma, n) => sumar(suma, n.importe), importeCero(ARS));
-  return ok({ renglones, total });
+  const nombresAcortados = [...acortados].map(([completo, enElRenglon]) => ({
+    completo,
+    enElRenglon,
+  }));
+  return ok({ renglones, total, tipoTomadoDeLaHabitacion, sinTipo, nombresAcortados });
 }

@@ -169,6 +169,14 @@ export function entradaDeDocumentoDelTicket(
   return leer(formaDelPapel, crudo);
 }
 
+const formaDeVentaDeLaCuenta = z.strictObject({ cuentaId: identificador });
+
+export function entradaDeVentaDeLaCuenta(
+  crudo: unknown,
+): Resultado<Readonly<{ cuentaId: string }>, ErrorDeEntrada> {
+  return leer(formaDeVentaDeLaCuenta, crudo);
+}
+
 const formaDeOpciones = z.strictObject({ cajaId: identificador });
 
 export function entradaDeOpcionesDeCobro(
