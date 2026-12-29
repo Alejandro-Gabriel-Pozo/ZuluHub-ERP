@@ -194,3 +194,16 @@
 .tarjetasEnTodoAncho {
   display: flex;
 }
+
+/* Con letra grande en celular el importe baja de renglón en vez de aplastar los datos. Solo «Pendientes». Chequeo: `PantallaDePendientesDeFacturar.test.tsx`. */
+.tarjetasEnTodoAncho .tarjeta {
+  flex-wrap: wrap;
+}
+
+.tarjetasEnTodoAncho .datos {
+  flex: 1 1 8rem;
+}
+
+.tarjetasEnTodoAncho .cifras {
+  margin-left: auto;
+}
