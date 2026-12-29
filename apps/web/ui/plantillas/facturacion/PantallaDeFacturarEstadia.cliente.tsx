@@ -181,7 +181,7 @@ export function PantallaDeFacturarEstadia({
       return;
     }
     editado();
-    if (await lectura.previsualizar()) setPaso(2);
+    if (await lectura.previsualizar(receptorDe(clienteElegido))) setPaso(2);
   }
 
   function tocarEmitir(): void {

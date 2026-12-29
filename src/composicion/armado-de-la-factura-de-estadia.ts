@@ -1,3 +1,4 @@
+import { numeroDeDocumentoDesdeTexto } from "../primitivas/identificacion-fiscal/documento";
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
@@ -48,7 +49,9 @@ export type SeleccionDeEstadia = Pick<
   | "senas"
   | "tiposElegidos"
   | "nombresEnEstaFactura"
->;
+> &
+  /** A quién va la factura: decide qué señas se descuentan. Sin decirlo, se toma como sin identificar. */
+  Partial<Pick<EntradaDeFacturaDeEstadia, "receptor">>;
 
 export type FacturaArmadaDeEstadia = Readonly<{
   renglones: readonly RenglonDeOrigen[];
@@ -85,6 +88,21 @@ export function consumosElegidos(
   return elegidos;
 }
 
+/** La identidad de un receptor para comparar: tipo y número de documento en su forma canónica. Dos sin identificar son el mismo (SUPUESTO). */
+function claveDeDocumento(tipo: unknown, numero: unknown): string {
+  if (tipo === undefined || tipo === "SIN_IDENTIFICAR") return "SIN_IDENTIFICAR";
+  const canonico = numeroDeDocumentoDesdeTexto(
+    tipo as Parameters<typeof numeroDeDocumentoDesdeTexto>[0],
+    String(numero ?? "").trim(),
+  );
+  return `${String(tipo)}:${canonico.ok ? canonico.valor : String(numero)}`;
+}
+
+const documentoDe = (receptor: SeleccionDeEstadia["receptor"]): string => {
+  const documento = receptor?.["documento"] as { tipo?: unknown; numero?: unknown } | undefined;
+  return claveDeDocumento(documento?.tipo, documento?.numero);
+};
+
 /**
  * De qué señas se descuenta y cuánto queda disponible de cada una. Solo cuenta lo facturado y autorizado. Sin elegir, todas; una factura de seña todavía sin autorizar frena (salvo que quien factura
  * la deje afuera). Elegir un cobro que no es de la estadía es una selección inválida.
@@ -92,12 +110,19 @@ export function consumosElegidos(
 function senasADescontar(
   senas: readonly SenaDeLaEstadia[],
   elegidas: readonly string[] | undefined,
+  receptor: string,
 ): Resultado<readonly AnticipoDisponible[], ErrorDeFacturaDeEstadia> {
   if (elegidas !== undefined && !elegidas.every((id) => senas.some((s) => s.cobroId === id))) {
     return err("SELECCION_INVALIDA");
   }
-  const consideradas = senas.filter((s) => elegidas?.includes(s.cobroId) ?? true);
-  if (consideradas.some((s) => s.factura !== null && !s.factura.autorizada)) {
+  // Dueño, 29/12/2026: la seña se descuenta solo en una factura al mismo receptor que la de la seña.
+  const consideradas = senas.filter(
+    (s) =>
+      (elegidas?.includes(s.cobroId) ?? true) &&
+      s.factura !== null &&
+      claveDeDocumento(s.factura.documento.tipo, s.factura.documento.numero) === receptor,
+  );
+  if (consideradas.some((s) => s.factura?.autorizada === false)) {
     return err("SENA_EN_TRAMITE");
   }
   return ok(
@@ -197,6 +222,7 @@ export async function armarLaFacturaEnTx(
   const senas = senasADescontar(
     await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId),
     entrada.senas,
+    documentoDe(entrada.receptor),
   );
   if (!senas.ok) return senas;
   const neto = descontarAnticipos(renglones, senas.valor);

@@ -28,6 +28,7 @@ export type EntradaDeVistaPrevia = Pick<
   SeleccionDeEstadia,
   "estadiaId" | "sucursalId" | "senas" | "tiposElegidos" | "nombresEnEstaFactura"
 > &
+  Partial<Pick<SeleccionDeEstadia, "receptor">> &
   Readonly<{ noches?: readonly string[]; consumos?: readonly string[] }>;
 
 export type VistaPreviaDeEstadia = Readonly<{

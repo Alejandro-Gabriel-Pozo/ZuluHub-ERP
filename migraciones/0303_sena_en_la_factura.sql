@@ -156,6 +156,19 @@ BEGIN
     RAISE EXCEPTION 'descontar una seña exige una transacción serializable' USING ERRCODE = '25000', CONSTRAINT = 'sena_descontada_aislamiento';
   END IF;
   PERFORM 1 FROM public.estadia e WHERE e.id = NEW.estadia_id AND e.empresa_id = NEW.empresa_id FOR UPDATE;
+  -- Dueño, 29/12/2026: la seña se descuenta solo en una factura al mismo receptor que la factura de la seña (tipo y número de documento).
+  -- Si la seña cubre todo no hay comprobante final contra el que comparar: ahí lo exige el caso de uso.
+  IF EXISTS (
+    SELECT 1
+      FROM public.factura_de_sena f
+      JOIN public.comprobante s ON s.id = f.comprobante_id AND s.empresa_id = f.empresa_id
+      JOIN public.facturacion_de_estadia fe ON fe.empresa_id = f.empresa_id AND fe.id = NEW.facturacion_id
+      JOIN public.comprobante k ON k.id = fe.comprobante_id AND k.empresa_id = fe.empresa_id
+     WHERE f.empresa_id = NEW.empresa_id AND f.cobro_id = NEW.cobro_id AND public.factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)
+       AND (s.receptor_documento_tipo, s.receptor_documento_numero) IS DISTINCT FROM (k.receptor_documento_tipo, k.receptor_documento_numero)
+  ) THEN
+    RAISE EXCEPTION 'la seña se descuenta solo en una factura al mismo receptor' USING ERRCODE = '23514', CONSTRAINT = 'sena_descontada_mismo_receptor';
+  END IF;
   SELECT count(*) + 1 INTO NEW.vuelta FROM public.sena_descontada d WHERE d.empresa_id = NEW.empresa_id AND d.cobro_id = NEW.cobro_id;
   RETURN NEW;
 END

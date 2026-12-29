@@ -542,6 +542,41 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(await descontado(p)).toBe("500.00");
   });
 
+  it("la seña se descuenta solo al mismo receptor: la del huésped no baja la factura de la empresa, y dos finales a la vez no la descuentan dos veces", async () => {
+    const p = await preparar();
+    const sena = await senaFacturada(p, "500.00"); // al huésped, consumidor final
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+        estadiaId: p.estadiaId,
+        sucursalId: p.e.sucursal,
+        receptor: receptorInscripto,
+      }),
+    );
+    expect(vista.descontado).toEqual([]);
+    const empresa = valorDe(
+      await emitir(
+        p.alFacturar,
+        p.entrada({ receptor: receptorInscripto, noches: [FECHA_DE_NEGOCIO], consumos: [] }),
+      ),
+    );
+    expect(await descontado(p)).toBe("0.00");
+    const [c] = await m.filas("select total::text as total from comprobante where id = $1", [
+      empresa.comprobanteId,
+    ]);
+    expect(c).toEqual({ total: "1000.00" });
+    // La del huésped sí la descuenta, una sola vez aunque entren dos a la vez.
+    const resto = { noches: [dia(1)], consumos: [p.consumo] };
+    const [uno, dos] = await Promise.all([
+      emitir(p.alFacturar, p.entrada(resto)),
+      emitir(p.alFacturar, p.entrada(resto)),
+    ]);
+    expect([uno.ok, dos.ok].filter(Boolean)).toHaveLength(1);
+    expect(await descontado(p)).toBe("500.00");
+    expect(
+      await m.filas("select cobro_id from sena_descontada where empresa_id = $1", [p.e.empresa]),
+    ).toEqual([{ cobro_id: sena.cobroId }]);
+  });
+
   it("si la seña cubre todo lo elegido no hay factura: los cargos quedan facturados y lo que sobra descuenta la siguiente", async () => {
     const p = await preparar();
     await senaFacturada(p, "2500.00");

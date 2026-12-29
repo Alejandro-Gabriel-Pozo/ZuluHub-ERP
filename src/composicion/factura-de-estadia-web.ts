@@ -39,6 +39,7 @@ const formaDeVista = z.object({
   noches: noches.optional(),
   consumos: consumos.optional(),
   senas: senas.optional(),
+  receptor: z.unknown(),
 });
 const formaDeEmitir = z.object({
   estadiaId: identificador,
@@ -83,6 +84,9 @@ export function verFacturaDeEstadia(
         ...(entrada.noches === undefined ? {} : { noches: entrada.noches }),
         ...(entrada.consumos === undefined ? {} : { consumos: entrada.consumos }),
         ...(entrada.senas === undefined ? {} : { senas: entrada.senas }),
+        ...(entrada.receptor === undefined
+          ? {}
+          : { receptor: entrada.receptor as Readonly<Record<string, unknown>> }),
       });
       if (!vista.ok) return err(conError(vista.error));
       const numeros: Record<string, number> = {};

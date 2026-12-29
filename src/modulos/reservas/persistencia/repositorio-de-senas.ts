@@ -11,7 +11,13 @@ export type SenaDeLaEstadia = Readonly<{
   /** El importe cobrado (texto decimal). */
   cobrado: string;
   /** La factura de esta seña que sigue valiendo, o `null`. */
-  factura: Readonly<{ comprobanteId: string; alicuota: string | null; autorizada: boolean }> | null;
+  factura: Readonly<{
+    comprobanteId: string;
+    alicuota: string | null;
+    autorizada: boolean;
+    /** A quién se le facturó la seña: solo se descuenta en una factura al mismo. */
+    documento: Readonly<{ tipo: string; numero: string | null }>;
+  }> | null;
   facturadoEnFirme: string;
   descontado: string;
 }>;
@@ -61,10 +67,13 @@ export function crearRepositorioDeSenas(db: Kysely<ReservasDb>): RepositorioDeSe
         comprobante_id: string | null;
         alicuota: string | null;
         estado: string | null;
+        doc_tipo: string | null;
+        doc_numero: string | null;
         en_firme: string;
         descontado: string;
       }>`
         select c.id as cobro_id, m.importe::text as cobrado, f.comprobante_id, f.alicuota, k.estado,
+               k.receptor_documento_tipo as doc_tipo, k.receptor_documento_numero as doc_numero,
                sena_facturada_en_firme(c.empresa_id, c.id)::numeric(18,2)::text as en_firme,
                sena_descontada_vigente(c.empresa_id, c.id)::numeric(18,2)::text as descontado
           from cobro_de_reserva c
@@ -85,6 +94,7 @@ export function crearRepositorioDeSenas(db: Kysely<ReservasDb>): RepositorioDeSe
                 comprobanteId: r.comprobante_id,
                 alicuota: r.alicuota,
                 autorizada: r.estado === "AUTORIZADO",
+                documento: { tipo: r.doc_tipo as string, numero: r.doc_numero },
               },
         facturadoEnFirme: r.en_firme,
         descontado: r.descontado,
