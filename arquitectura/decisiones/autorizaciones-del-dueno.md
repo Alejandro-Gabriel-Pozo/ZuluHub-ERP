@@ -2077,3 +2077,18 @@ Sí, ese punto de venta es solo de este sistema / Y si hay otro sistema ko de qu
   - INTERPRETACIÓN, no decisión: (1) el punto de venta es exclusivo de este sistema; (2) el conflicto es muy improbable, así que la resincronización automática (DEC-FIS-095) y la consulta previa a ARCA quedan en espera y se retoman si aparece un conflicto real; los botones Descartar y Reintentar en pantalla tampoco se construyen.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-108. Negocio vs aplicación, mergeo de #1512 y de qué factura se descuenta la seña
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal, como la copió el orquestador:
+
+```text
+Sí a las tres, mergeá #1512
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a tres preguntas que le puso en el chat: (1) si queda así la aclaración de «Negocio vs aplicación» (se diseña flexible solo si la aplicación permite cualquiera de las opciones sin imponer ninguna; si impone una, se pregunta); (2) confirmar el mergeo de #1512 (PR de `CLAUDE.md`, regla «Quién decide»); (3) si la seña se descuenta de la primera factura que se emita de la estadía, hasta donde alcance, lo que sobre pasa a la siguiente, y quien factura lo ve y lo puede cambiar.
+  - Decisión: sí a las tres.
+- El «mergeá» vale solo para #1512. No autoriza migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
