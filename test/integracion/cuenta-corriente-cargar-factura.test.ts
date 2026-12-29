@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Kysely, PostgresDialect } from "kysely";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
@@ -10,7 +11,8 @@ import {
   type EntradaDeCargarFactura,
   type TxDeFacturaACuenta,
 } from "../../src/modulos/cuenta_corriente/publico";
-import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { crearLecturasDeFacturasParaCargar, type FiscalDb } from "../../src/modulos/fiscal/publico";
+import { importeATexto, importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { empresaId, personaId } from "../../src/primitivas/identificadores/marca";
 import { fechaCivilDesdeTexto } from "../../src/primitivas/tiempo/fecha-civil";
@@ -136,9 +138,17 @@ describe.skipIf(base === null)("cuenta corriente: cargar la factura a la cuenta 
     return id;
   };
   const numeros = new Map<string, number>();
-  const factura = async (m: Mundo, parte: string): Promise<string> => {
+  const factura = async (
+    m: Mundo,
+    parte: string,
+    cambios: Record<string, unknown> = {},
+  ): Promise<string> => {
     const ej = viaDueno(dueno);
-    const datos = datosDeComprobante(m, { receptor_parte_id: parte });
+    const datos = datosDeComprobante(m, {
+      receptor_parte_id: parte,
+      condicion_de_venta: ["CUENTA_CORRIENTE"],
+      ...cambios,
+    });
     const id = datos["id"] as string;
     const numero = (numeros.get(m.empresa) ?? 0) + 1;
     numeros.set(m.empresa, numero);
@@ -185,6 +195,28 @@ describe.skipIf(base === null)("cuenta corriente: cargar la factura a la cuenta 
         )
       ).rows[0]?.n,
     );
+
+  it("0276: la lectura dice cuánto deja en la cuenta cada factura: a mano o de estadía y a cuenta corriente; nunca la de un ticket ni la de contado", async () => {
+    const m = await mundo();
+    const parte = await cliente(m, null);
+    const pool = new pg.Pool({ connectionString: propia.base.dueno, max: 1 });
+    const db = new Kysely<FiscalDb>({ dialect: new PostgresDialect({ pool }) });
+    const lecturas = crearLecturasDeFacturasParaCargar(db);
+    const aCuenta = async (cambios: Record<string, unknown> = {}) => {
+      const id = await factura(m, parte, cambios);
+      const leida = await lecturas.deLaFactura(empresaId(m.empresa), id);
+      const valor = leida?.aCuenta;
+      return valor == null ? null : importeATexto(valor);
+    };
+    try {
+      expect(await aCuenta()).toBe("121.00");
+      expect(await aCuenta({ origen_tipo: "ESTADIA", importe_a_cuenta: "21.00" })).toBe("21.00");
+      expect(await aCuenta({ origen_tipo: "EJEMPLAR_DE_TICKET" })).toBeNull();
+      expect(await aCuenta({ condicion_de_venta: ["CONTADO"] })).toBeNull();
+    } finally {
+      await db.destroy();
+    }
+  });
 
   it("carga la factura: un asiento A_COBRAR por el total, la marca y la auditoría; vence a emisión + plazo", async () => {
     const m = await mundo();

@@ -61,7 +61,7 @@ function leerConfirmaciones(valor: unknown): R<readonly ControlDeStock[]> {
   const confirmaciones: ControlDeStock[] = [];
   for (const c of valor as unknown[]) {
     if (c !== CONTROL_DE_NEGATIVO) return err("IDENTIFICADOR_INVALIDO");
-    confirmaciones.push(c);
+    confirmaciones.push(CONTROL_DE_NEGATIVO);
   }
   return ok(confirmaciones);
 }

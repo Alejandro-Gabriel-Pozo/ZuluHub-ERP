@@ -175,6 +175,8 @@ describe.skipIf(base === null)("facturación: la migración 0009 contra una base
         "sucursal_nombre",
         // 0188: la condición de venta que eligió quien emite (DEC-FIS-045)
         "condicion_de_venta",
+        // 0276: lo que va a la cuenta corriente cuando es menos que el total (opcional)
+        "importe_a_cuenta",
       ]);
       expect(await columnasDe("comprobante_linea")).toEqual([
         "empresa_id",
@@ -262,6 +264,7 @@ describe.skipIf(base === null)("facturación: la migración 0009 contra una base
       );
       expect(tipos.map((f) => `${f.t}.${f.c}:${f.tipo}:${f.escala ?? "-"}`)).toEqual([
         "comprobante.exento:numeric:2",
+        "comprobante.importe_a_cuenta:numeric:2",
         "comprobante.iva:numeric:2",
         "comprobante.moneda:character:-",
         "comprobante.neto_gravado:numeric:2",
@@ -324,6 +327,7 @@ describe.skipIf(base === null)("facturación: la migración 0009 contra una base
         "comprobante_huella_ck:c",
         "comprobante_id_empresa_emisor_uk:u",
         "comprobante_id_empresa_uk:u",
+        "comprobante_importe_a_cuenta_ck:c", // 0276
         "comprobante_importes_ck:c",
         "comprobante_modo_c_ck:c",
         "comprobante_modo_ck:c",

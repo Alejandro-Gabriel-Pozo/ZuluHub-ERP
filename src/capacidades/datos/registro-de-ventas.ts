@@ -206,8 +206,8 @@ export const DATOS_DE_VENTAS = {
           "arquitectura/propuestas/plan-b-anulaciones/plan.md (dueño 25/12/2026, plan B, textos aprobados; DEC-VEN-151)",
       },
     ],
-    consumidores: [ANULAR_UN_ITEM_ENVIADO],
-    ponerPor: ["cuentas.anular_linea"],
+    consumidores: [ANULAR_UN_ITEM_ENVIADO, CERRAR_SIN_CONSUMO],
+    ponerPor: ["cuentas.anular_linea", "salon.cerrar_sin_consumo"],
     requiere: REQUIERE_VENTAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

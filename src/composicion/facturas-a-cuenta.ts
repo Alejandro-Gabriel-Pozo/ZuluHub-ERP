@@ -46,7 +46,7 @@ const PENDIENTES = new Set(["PENDIENTE", "EN_VALIDACION", "INCIERTO", "CONFLICTO
 
 /**
  * El efecto del trabajo `cuenta_corriente.cargar_factura` (idempotente: repetirlo o encolarlo dos veces no duplica nada). Lee la factura con el contexto de sistema y la carga con el de quien la emitió, que tiene que seguir
- * siendo miembro ACTIVO (si no, `ACTOR_SIN_ACCESO` definitivo: queda FALLIDO y se cuenta aparte). Todavía no autorizada, se reintenta; rechazada/descartada, o de otro origen o sin cliente, termina sin efecto.
+ * siendo miembro ACTIVO (si no, `ACTOR_SIN_ACCESO` definitivo: queda FALLIDO y se cuenta aparte). Todavía no autorizada, se reintenta; rechazada/descartada, o de otro origen, sin cliente o sin la condición «cuenta corriente», termina sin efecto.
  * Sin cuenta habilitada o con la cuenta suspendida no se marca y se reintenta (puede habilitarse después).
  */
 export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): ManejadorDeTrabajo {
@@ -71,7 +71,7 @@ export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): Ma
     if (PENDIENTES.has(factura.estado)) {
       return { tipo: "ERROR", error: "FACTURA_TODAVIA_NO_AUTORIZADA", definitivo: false };
     }
-    if (factura.origenTipo !== "MANUAL" || factura.clienteId === null) {
+    if (factura.clienteId === null || factura.aCuenta === null) {
       return { tipo: "HECHO", nota: "FACTURA_SIN_EFECTO" };
     }
     if (factura.sucursalId === null) {
@@ -93,13 +93,13 @@ export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): Ma
           empresaDelTrabajo,
           comprobante,
         );
-        if (actual === null || actual.estado !== "AUTORIZADO") {
+        if (actual === null || actual.estado !== "AUTORIZADO" || actual.aCuenta === null) {
           return err("FACTURA_CAMBIO" as const);
         }
         const r = await cargarFacturaEnTx(tx, contexto, REGLAS_DE_EMPRESA, {
           comprobanteId: comprobante,
           clienteId,
-          total: actual.total,
+          total: actual.aCuenta,
           sucursalId: sucursal,
           fechaDeEmision: actual.fecha,
           vencimientoDePago: actual.vencimientoDePago,

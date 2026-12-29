@@ -1,5 +1,6 @@
 "use client";
 
+import { AvisoDeLoteVencido, tituloDeLoteVencido } from "../AvisoDeLoteVencido.cliente";
 import { useState } from "react";
 import type { CodigoDeStock } from "../../../../../../src/capacidades/experiencia/respuesta-de-stock";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
@@ -83,6 +84,7 @@ export function FormularioDeMovimiento({
   const [vence, setVence] = useState("");
   const [detalle, setDetalle] = useState("");
   const [avisado, setAvisado] = useState(false);
+  const [vencido, setVencido] = useState<string | null>(null);
   /** Cambiar cualquier dato descarta la confirmación: lo que se confirma es lo que se vio. */
   const cambia = (poner: (valor: string) => void) => (valor: string) => {
     setAvisado(false);
@@ -96,6 +98,7 @@ export function FormularioDeMovimiento({
       datos,
     );
     setAvisado(resultado?.error?.codigo === CODIGO_DE_AVISO);
+    setVencido(tituloDeLoteVencido(resultado?.error));
     return resultado;
   };
   // El lote se pide solo en una ENTRADA de un artículo controlado por lote (el servidor igual decide).
@@ -226,6 +229,14 @@ export function FormularioDeMovimiento({
           alCambiar={cambia(setDetalle)}
         />
       ) : null}
+      {vencido === null ? null : (
+        <AvisoDeLoteVencido
+          titulo={vencido}
+          alCorregir={() => {
+            setVencido(null);
+          }}
+        />
+      )}
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={hrefDeCancelar}>
           {textos.cancelar}

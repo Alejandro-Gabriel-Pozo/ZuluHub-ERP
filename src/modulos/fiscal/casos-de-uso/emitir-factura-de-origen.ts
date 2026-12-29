@@ -72,6 +72,8 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
   /** La sucursal del documento: la pone quien llama desde lo que guardó, nunca el navegador. */
   sucursalEsperadaId: SucursalId;
   receptor: Receptor;
+  /** El cliente del directorio al que se le emite, si es uno (se valida que sea de la empresa). */
+  receptorParteId?: string;
   renglones: readonly RenglonDeOrigen[];
   /** La que eligió quien factura el documento, al emitir (DEC-FIS-045): no se deduce del cobro. */
   condicionDeVenta: readonly string[];
@@ -136,6 +138,7 @@ export async function emitirFacturaDeOrigenEnTx(
     servicio: entrada.servicio ?? null,
     modoDePrecio: "IVA_INCLUIDO",
     receptor: entrada.receptor,
+    ...(entrada.receptorParteId === undefined ? {} : { receptorParteId: entrada.receptorParteId }),
     renglones: entrada.renglones.map((r) => ({ ...r, descuento: null })),
     condicionDeVenta: entrada.condicionDeVenta,
   };

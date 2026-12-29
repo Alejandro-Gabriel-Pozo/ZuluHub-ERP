@@ -21,7 +21,7 @@ import {
 } from "./ventas-apoyo";
 
 /**
- * DEC-SAL-021 y migración 0249: «Cerrar cuenta sin consumo», contra la base real. Permiso propio, sucursal y empresa; registra lo que no se cobró y avisa a cocina lo enviado; no mueve stock; libera la mesa si era
+ * DEC-SAL-021 y migración 0249: «Cerrar cuenta sin consumo», contra la base real. Permiso propio, sucursal y empresa; registra lo que no se cobró y avisa a cocina lo enviado; mueve stock solo si se dice que se perdió; libera la mesa si era
  * la última; repetirlo o dos personas a la vez dejan un registro; contra agregar o cobrar pasa una sola; la base no deja registrar una cuenta abierta, cobrada o por otro importe.
  */
 const base = inject("baseDePruebas");
@@ -114,13 +114,15 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
         }),
       );
     }
-    valorDe(
-      await m.salon.enviarACocina(e.gerente, {
-        envioId: nuevoId(),
-        cuentaId: cuenta,
-        claveIdempotencia: nuevaClave(),
-      }),
-    );
+    if (n > 0) {
+      valorDe(
+        await m.salon.enviarACocina(e.gerente, {
+          envioId: nuevoId(),
+          cuentaId: cuenta,
+          claveIdempotencia: nuevaClave(),
+        }),
+      );
+    }
     return { cuenta, lineas };
   };
   const vigentes = async (cuenta: string) =>
@@ -135,9 +137,11 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
     cuentaId: string,
     lineasVistas?: readonly string[],
     contexto = e.gerente,
+    destino: string | undefined = "VOLVIO_O_NO_SE_PREPARO",
   ) =>
     m.salon.cerrarSinConsumo(contexto, {
       cuentaId,
+      destino,
       motivo: "se fueron sin comer",
       lineasVistas: lineasVistas ?? (await vigentes(cuentaId)),
       sucursalDeTrabajo: e.sucursal,
@@ -223,6 +227,77 @@ describe.skipIf(base === null)("salón: cerrar una cuenta sin consumo", () => {
         [w.e.empresa],
       ),
     ).toBe(0);
+  });
+
+  const perder = (w: Mundo, cuenta: string, lineas: readonly string[]) =>
+    cerrar(w, cuenta, lineas, w.e.gerente, "SE_PERDIO");
+
+  it("con lo enviado hay que decir qué pasó: sin respuesta (o con otra cosa) no se cierra, no se avisa y no se mueve stock", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    for (const destino of [undefined, "CUALQUIERA"]) {
+      expect(
+        await m.salon.cerrarSinConsumo(w.e.gerente, {
+          cuentaId: a.cuenta,
+          motivo: "se fueron",
+          lineasVistas: a.lineas,
+          sucursalDeTrabajo: w.e.sucursal,
+          destino,
+        }),
+      ).toEqual({ ok: false, error: "CUENTA_CAMBIO" });
+    }
+    expect(await estado(a.cuenta)).toBe("ABIERTA");
+    expect(await vigentes(a.cuenta)).toEqual(a.lineas);
+    expect(await registros(a.cuenta)).toEqual([]);
+    expect(await existenciaDe(m.dueno, w.deposito, w.gaseosa.articulo)).toBe("10.0000");
+  });
+
+  it("lo que se perdió se descuenta del stock una sola vez, aunque lleguen dos cierres a la vez y otro después", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 2);
+    const r = await Promise.all([perder(w, a.cuenta, a.lineas), perder(w, a.cuenta, a.lineas)]);
+    expect(r.filter((x) => x.ok && !x.valor.yaExistia)).toHaveLength(1);
+    expect(valorDe(await perder(w, a.cuenta, a.lineas)).yaExistia).toBe(true);
+    expect(await existenciaDe(m.dueno, w.deposito, w.gaseosa.articulo)).toBe("8.0000");
+  });
+
+  it("con solo el permiso de cerrar sin consumo también descuenta lo perdido: es la única acción que se pide", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    const delegado = await personaConRolPropio(m.dueno, {
+      empresa: w.e.empresa,
+      sucursal: w.e.sucursal,
+      acciones: ["salon.cerrar_sin_consumo"],
+      ahora: w.e.gerente.ahora,
+    });
+    expect((await cerrar(w, a.cuenta, a.lineas, delegado, "SE_PERDIO")).ok).toBe(true);
+    expect(await existenciaDe(m.dueno, w.deposito, w.gaseosa.articulo)).toBe("9.0000");
+  });
+
+  it("sin nada enviado no se pregunta nada y el stock no se mueve", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 0);
+    const linea = nuevoId();
+    valorDe(
+      await m.salon.agregarAlPedido(w.e.gerente, {
+        cuentaId: a.cuenta,
+        lineaId: linea,
+        productoId: w.gaseosa.producto,
+        opcionIds: [],
+        cantidad: "1",
+      }),
+    );
+    expect(
+      (
+        await m.salon.cerrarSinConsumo(w.e.gerente, {
+          cuentaId: a.cuenta,
+          motivo: "se fueron",
+          lineasVistas: [linea],
+          sucursalDeTrabajo: w.e.sucursal,
+        })
+      ).ok,
+    ).toBe(true);
+    expect(await existenciaDe(m.dueno, w.deposito, w.gaseosa.articulo)).toBe("10.0000");
   });
 
   it("repetir cerrarSinConsumo devuelve yaExistia: un registro, un aviso por plato enviado y la cuenta anulada una vez", async () => {

@@ -26,6 +26,7 @@ import { err, ok, type Resultado } from "../resultado/resultado";
  * - B va con IVA incluido: el importe de la línea es el TOTAL del papel y el sistema deriva, por alícuota, neto = (suma de los importes de esa alícuota) ÷ (1 + alícuota) con la misma
  *   política e IVA = importe − neto: neto + IVA = importe siempre.
  * - C no discrimina IVA: el importe es neto y el IVA es cero.
+ * - Factura T (cargada a mano): las líneas van con IVA incluido, como en B. El total del papel es MENOR: trae descontado el IVA devuelto al turista (lo resta quien valida el pedido).
  * El cálculo es POR ALÍCUOTA, como Facturación y como el papel; el resultado de cada alícuota se reparte entre sus líneas por restos mayores (`prorratear`, ADR-006: las partes suman
  * exactamente lo calculado y, en un empate, gana la primera línea), así que ningún centavo se pierde ni se inventa. Exento, no gravado y alícuota cero no llevan IVA en ninguna letra. Sin reloj ni azar.
  */
@@ -129,12 +130,12 @@ function repartir(totalEnCentavos: bigint, pesosEnCentavos: readonly bigint[]): 
 }
 
 export function calcularDesglose(
-  tipo: TipoDeComprobanteFiscal,
+  tipo: TipoDeComprobanteFiscal | "FACTURA_T",
   lineas: readonly LineaPedida[],
 ): Resultado<Desglose, ErrorDeDesglose> {
   if (lineas.length < 1) return err("SIN_LINEAS");
   if (lineas.length > LINEAS_MAXIMAS_POR_COMPROBANTE) return err("DEMASIADAS_LINEAS");
-  const letra = FICHA_DE_TIPO_DE_COMPROBANTE[tipo].letra;
+  const letra = tipo === "FACTURA_T" ? "B" : FICHA_DE_TIPO_DE_COMPROBANTE[tipo].letra;
   const pedidas: {
     numero: number;
     conceptoId: string;

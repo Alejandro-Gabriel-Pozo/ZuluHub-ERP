@@ -93,6 +93,7 @@ export { evaluarFaltantes } from "./casos-de-uso/faltantes";
 export { loteParaElExcedente, saldoBajoCerradura } from "./casos-de-uso/saldo-para-conciliar";
 export { productosParaExplotar } from "./casos-de-uso/lectura-de-venta";
 export { CONTROL_DE_NEGATIVO } from "./casos-de-uso/movimiento-en-tx";
+export { CONTROL_DE_LOTE_VENCIDO } from "./casos-de-uso/lote-vencido";
 export { leerCantidad, leerDetalle, MAXIMO_DE_RENGLONES } from "./casos-de-uso/movimientos-comun";
 export { fechaValida as fechaCivilValida } from "./dominio/disponibilidad";
 export { explotarConsumo, type ProductoParaExplotar } from "./dominio/explosion";

@@ -16,8 +16,8 @@ const CONTEXTO: ContextoOperativo = {
 
 type Caso = Readonly<{
   marca?: "CARGADA" | "SIN_EFECTO" | null;
-  origen?: string;
   cliente?: string | null;
+  aCuenta?: null;
   encendida?: boolean;
   corte?: number | "ILIMITADO";
   creadoEn?: string;
@@ -41,7 +41,7 @@ const armar = (c: Caso) => {
     lecturasDeFacturasParaCargar: {
       deLaFactura: () =>
         Promise.resolve({
-          origenTipo: c.origen ?? "MANUAL",
+          aCuenta: c.aCuenta === undefined ? "a cuenta" : c.aCuenta,
           clienteId: c.cliente === undefined ? "cliente" : c.cliente,
           creadoEn: new Date(c.creadoEn ?? "2026-12-19T10:00:00.000Z"),
         }),
@@ -66,8 +66,8 @@ describe("rutaDeLaNotaSobreFactura", () => {
     ["sin corte (0)", { corte: 0 }],
     ["sin corte (ILIMITADO)", { corte: "ILIMITADO" as const }],
     ["una factura anterior al corte", { creadoEn: "2026-12-17T10:00:00.000Z" }],
-    ["una factura de otro origen", { origen: "EJEMPLAR_DE_VENTA" }],
     ["una factura sin cliente", { cliente: null }],
+    ["una factura que no deja deuda propia (contado, o nace de una venta)", { aCuenta: null }],
   ] as const)("%s: no hay cargo ni lo habrá, la nota sigue su camino", async (_n, caso) => {
     expect(await ruta(caso)).toBe("NINGUNA");
   });
