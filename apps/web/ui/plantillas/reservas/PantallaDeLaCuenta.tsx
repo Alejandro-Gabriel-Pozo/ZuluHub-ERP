@@ -106,6 +106,11 @@ export function PantallaDeLaCuenta({
           )}
         </div>
       )}
+      {cuenta.facturar === null ? null : (
+        <EnlaceDeAccion variante="secundaria" href={cuenta.facturar.href}>
+          {cuenta.facturar.texto}
+        </EnlaceDeAccion>
+      )}
       <p className={estilos["saldo"]}>
         <strong>{cuenta.saldo.rotulo}</strong>
         <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>

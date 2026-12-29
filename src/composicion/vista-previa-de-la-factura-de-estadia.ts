@@ -4,9 +4,11 @@ import type { ContextoOperativo } from "../contexto/contexto";
 import { cantidadATexto } from "../primitivas/cantidad/cantidad";
 import { importeATexto, importeDesdeTexto, sumar, importeCero } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
+import { POLITICA_VIGENTE } from "../primitivas/dinero/redondeo";
 import { precioUnitarioATexto } from "../primitivas/dinero/precio-unitario";
 import { sucursalId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
+import { calcularRenglones } from "../modulos/fiscal/publico";
 import { cargosAFacturarEnTx, type CargosAFacturar } from "../modulos/reservas/publico";
 import {
   armarLaFacturaEnTx,
@@ -39,6 +41,8 @@ export type VistaPreviaDeEstadia = Readonly<{
     cantidad: string;
     precioUnitario: string;
     alicuota: string | null;
+    /** El importe del renglón, calculado como lo calcula el comprobante: la pantalla no multiplica nada. */
+    importe: string;
   }>[];
   total: string;
   avisos: FacturaArmadaDeEstadia["alojamiento"];
@@ -108,14 +112,22 @@ async function enTx(
     consumos,
   );
   if (!armada.ok) return armada;
+  const calculo = calcularRenglones(
+    ARS,
+    armada.valor.renglones.map((r) => ({ ...r, descuento: null })),
+    "IVA_INCLUIDO",
+    POLITICA_VIGENTE,
+  );
+  if (!calculo.ok) return err("SIN_NADA_QUE_FACTURAR");
   return ok({
     pendientes,
     seleccion,
-    renglones: armada.valor.renglones.map((r) => ({
+    renglones: armada.valor.renglones.map((r, i) => ({
       descripcion: r.descripcion,
       cantidad: cantidadATexto(r.cantidad),
       precioUnitario: precioUnitarioATexto(r.precioUnitario),
       alicuota: r.alicuota,
+      importe: importeATexto(calculo.valor.renglones[i] ?? importeCero(ARS)),
     })),
     total: importeATexto(armada.valor.total),
     avisos: armada.valor.alojamiento,

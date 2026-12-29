@@ -25,6 +25,7 @@ export default async function PaginaDeLaCuenta({
       vincular: await ofertaConNombreDelPermiso(contexto, "estadias.editar"),
       entrada: await ofertaConNombreDelPermiso(contexto, "estadias.registrar_entrada"),
       ajustarPrecio: await ofertaConNombreDelPermiso(contexto, "estadias.ajustar_precio"),
+      facturar: await ofertaConNombreDelPermiso(contexto, "comprobantes.emitir"),
     });
     let pasar;
     if (leida.paraPasar.length > 0) {
