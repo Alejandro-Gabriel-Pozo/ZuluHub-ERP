@@ -222,6 +222,14 @@ describe("catalogoDePerillas", () => {
         modulo: "cuenta_corriente",
       },
       {
+        perilla: "cobro_de_senas",
+        tipo: "INTERRUPTOR",
+        ambito: "EMPRESA",
+        valorBase: { tipo: "INTERRUPTOR", encendida: false },
+        requiere: null,
+        modulo: "reservas",
+      },
+      {
         perilla: "composiciones_con_perdida",
         tipo: "INTERRUPTOR",
         ambito: "EMPRESA",

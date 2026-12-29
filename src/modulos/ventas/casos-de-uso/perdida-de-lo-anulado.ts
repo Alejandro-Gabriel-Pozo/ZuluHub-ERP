@@ -28,7 +28,7 @@ export type EntradaDeLoPerdido = Readonly<{
 /**
  * Descuenta lo que se anuló después de enviarlo y se perdió o se consumió. El stock todavía no había salido (sale al cerrar la cuenta, y solo lo vigente), así que si no se descuenta acá la
  * existencia queda de más. Las mismas reglas que el cierre deciden qué descuenta y cómo (platos compartidos, combos, recetas). `null`: no había nada que descontar (stock apagado, el
- * producto no controla, o la sucursal no tiene depósito de venta: la anulación no se frena por eso, el cliente está esperando).
+ * producto no controla, o la sucursal no tiene depósito de venta: la anulación no se frena por eso, el cliente está esperando, y queda anotado lo que no se descontó).
  */
 export async function descontarLoPerdidoEnTx(
   tx: TxDeVentas,
@@ -62,9 +62,16 @@ export async function descontarLoPerdidoEnTx(
   const aDescontar = paraStock.filter((l) => hoy.get(l.productoId)?.controla === true);
   if (aDescontar.length === 0) return nada;
   const deposito = await stock.depositoDeVenta(tx, contexto, entrada.sucursalId);
-  if (deposito === null) return nada;
   const renglones = renglonesParaStock(aDescontar);
   if (!renglones.ok) return err("INVARIANTE_DE_VENTAS");
+  if (deposito === null) {
+    await stock.registrarSinDescontarEnTx(tx, contexto, {
+      origen: { tipo: "ANULACION_DE_ITEM", id: entrada.anulacionId },
+      sucursalId: entrada.sucursalId,
+      renglones: renglones.valor,
+    });
+    return nada;
+  }
   const salida = await stock.registrarPerdidaEnTx(tx, contexto, {
     origen: { tipo: "ANULACION_DE_ITEM", id: entrada.anulacionId },
     accion: "cuentas.anular_linea",

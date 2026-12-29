@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-137",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El «Cobro de señas» lo enciende el negocio, el gerente, desde la configuración.",
+  "que_cambia": "No lo enciende la plataforma. Ver DEC-RES-139: antes tiene que existir «pendiente de resolver» y la devolución.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 1 (enunciado del orquestador)."
+}
