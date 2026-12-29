@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Anular una compra con mercadería ya consumida avisa que el stock queda en negativo y deja; si está pagada, primero se deshace el pago y el mensaje lo dice.",
-  "que_cambia": "Antes una compra consumida no se anulaba. SUPUESTO: si la empresa configuró bloquear el stock negativo, se sigue bloqueando. El texto de la compra pagada es propuesta y falta mostrárselo.",
+  "que_cambia": "Antes una compra consumida no se anulaba. El control de stock solo admite PERMITIR y AVISAR (0086): siempre se puede anular. El texto de la compra pagada es propuesta y falta mostrárselo.",
   "donde": "Dueño 29/12/2026, auditoría de Stock, «COMPRAS, C1» (transmitido por Padre). anular-compra.ts, correccion-de-compra-web.ts, HojaDeAnularCompra.cliente.tsx"
 }

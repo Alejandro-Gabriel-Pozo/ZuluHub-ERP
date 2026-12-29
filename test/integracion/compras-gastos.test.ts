@@ -728,6 +728,24 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     expect(await cargado(valorDe(uno).comprobanteId)).toEqual(["4840.00", "7265.00"]);
   });
 
+  it("una diferencia negativa que dejaría en negativo a la sucursal de mayor importe es TOTAL_INVALIDO aun confirmada: no escribe nada ni consume la clave (dos veces a la vez)", async () => {
+    const m = await armar();
+    const clave = nuevoId();
+    const malo = pedido(m, clave, {
+      totalSegunFactura: "100.00",
+      confirmado: { diferencia: "12000.00" },
+    });
+    const antes = [await gastos(m), await imputaciones(m), await cargos(m), await auditorias(m)];
+    const rechazados = await Promise.all([registrar(m, malo), registrar(m, malo)]);
+    expect(rechazados.map(codigoDe)).toEqual(["TOTAL_INVALIDO", "TOTAL_INVALIDO"]);
+    expect([await gastos(m), await imputaciones(m), await cargos(m), await auditorias(m)]).toEqual(
+      antes,
+    );
+    // La clave quedó libre: el mismo intento, ya corregido, entra una vez.
+    valorDe(await registrar(m, pedido(m, clave)));
+    expect(await gastos(m)).toBe(1);
+  });
+
   it("el aviso de gasto repetido (mismo proveedor, mismo total, ±7 días) no bloquea: avisa con el id del primero; un total distinto, otro proveedor o 8 días de diferencia no avisan", async () => {
     const m = await armar();
     const primero = valorDe(await registrar(m, pedido(m, nuevoId(), { fecha: "2026-10-15" })));

@@ -1494,7 +1494,7 @@
     }
   },
   "compras.error.diferencia_a_revisar": {
-    "porDefecto": "La diferencia con el total de la factura es de $ {importe}. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
+    "porDefecto": "La diferencia con el total de la factura es de $ {importe}. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
     "marcadores": ["importe"],
     "largoMaximo": 200,
     "usos": [

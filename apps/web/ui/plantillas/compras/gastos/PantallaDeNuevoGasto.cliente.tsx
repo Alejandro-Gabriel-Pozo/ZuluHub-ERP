@@ -114,7 +114,7 @@ export function PantallaDeNuevoGasto({
     proveedor === null ? null : armarElPedidoDelGasto(proveedor.id, gasto, pideCuit, cuentas.dato);
 
   const { estado } = envio;
-  const confirmar = useConfirmaciones();
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -141,7 +141,7 @@ export function PantallaDeNuevoGasto({
 
   const tocar = () => {
     if (!editable || pedido === null) return;
-    comprar(conConfirmado(pedido, "gasto", confirmar(pedido.proveedorId, estado)));
+    confirmar(pedido.proveedorId, (c) => comprar(conConfirmado(pedido, "gasto", c)));
   };
 
   // Lo escrito contra la pantalla recién abierta; ni que el período se haya tocado a mano ni las marcas internas del motivo son datos (solo su texto). Guardado, se apaga antes de salir a la ficha.

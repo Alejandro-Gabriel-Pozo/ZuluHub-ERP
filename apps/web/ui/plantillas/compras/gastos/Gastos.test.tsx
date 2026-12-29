@@ -799,7 +799,7 @@ describe("Nuevo gasto", () => {
       presentacion: "AVISO",
     } as const;
     const TEXTO_DEL_REQUERIDO =
-      "La diferencia con el total de la factura es de $ 50,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
+      "La diferencia con el total de la factura es de $\u00a050,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
     const MOTIVO = "El proveedor redondeó el total a mano";
     const campo = () => page.getByLabelText("Motivo de la diferencia");
     /** El servidor cuenta: con el total del papel igual al calculado (12100) no hay diferencia; con otro, se pasa del tope. */
@@ -854,6 +854,8 @@ describe("Nuevo gasto", () => {
       expect(document.body.textContent).not.toContain("DIFERENCIA_SIN_CONFIRMAR");
       expect((page.getByLabelText("Número").element() as HTMLInputElement).value).toBe("5678");
       await userEvent.fill(campo(), MOTIVO);
+      // El aviso recién apareció: un toque inmediato no cuenta; pasado el medio segundo, sí.
+      await new Promise((r) => setTimeout(r, 550));
       tocar(boton("Guardar"));
       await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
       expect(servidor.pedidos[0]?.["gasto"]).not.toHaveProperty("motivoDeLaDiferencia");
@@ -892,13 +894,14 @@ describe("Nuevo gasto", () => {
     await expect
       .element(
         page.getByText(
-          "La diferencia con el total de la factura es de $ 1.234,50. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
+          "La diferencia con el total de la factura es de $\u00a01.234,50. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
         ),
       )
       .toBeVisible();
     await expect.element(page.getByLabelText("Motivo de la diferencia")).toBeVisible();
     await expect.element(boton("Guardar")).toBeEnabled();
     expect(servidor.pedidos[0]?.["gasto"]).not.toHaveProperty("confirmado");
+    await new Promise((r) => setTimeout(r, 550));
     tocar(boton("Guardar"));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
     expect(servidor.pedidos[1]?.["gasto"]).toMatchObject({

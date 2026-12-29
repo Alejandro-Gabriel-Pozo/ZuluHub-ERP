@@ -622,7 +622,7 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
       presentacion: "AVISO",
     } as const;
     const TEXTO_DEL_REQUERIDO =
-      "La diferencia con el total de la factura es de $ 50,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
+      "La diferencia con el total de la factura es de $\u00a050,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
     const MOTIVO = "El proveedor redondeó el total a mano";
     const campo = () => page.getByLabelText("Motivo de la diferencia");
 
@@ -664,6 +664,11 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
         "1187",
       );
       await userEvent.fill(campo(), MOTIVO);
+      // El aviso recién apareció: un toque a los 300 ms no manda nada (DEC-COM-287).
+      await new Promise((r) => setTimeout(r, 300));
+      tocar(boton("Comprar y recibir"));
+      expect(servidor.pedidos).toHaveLength(1);
+      await new Promise((r) => setTimeout(r, 300));
       tocar(boton("Comprar y recibir"));
       await vi.waitFor(() => expect(servidor.pedidos.length).toBe(2));
       expect(servidor.pedidos[0]?.["factura"]).not.toHaveProperty("motivoDeLaDiferencia");

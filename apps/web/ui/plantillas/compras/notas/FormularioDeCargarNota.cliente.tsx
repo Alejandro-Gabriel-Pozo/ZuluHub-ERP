@@ -95,7 +95,7 @@ export function FormularioDeCargarNota({
   const [cubiertas, setCubiertas] = useState<readonly string[]>([]);
   const pedido = armarElPedidoDeNota(facturaId, nota, cubiertas);
   const { estado } = envio;
-  const confirmar = useConfirmaciones();
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -284,7 +284,7 @@ export function FormularioDeCargarNota({
         ancho="completo"
         alTocar={() => {
           if (!editable || pedido === null) return;
-          comprar(conConfirmado(pedido, "nota", confirmar(facturaId, estado)));
+          confirmar(facturaId, (c) => comprar(conConfirmado(pedido, "nota", c)));
         }}
         enviando={envio.enCurso || hecho}
         textoEnviando={textos.enviando}

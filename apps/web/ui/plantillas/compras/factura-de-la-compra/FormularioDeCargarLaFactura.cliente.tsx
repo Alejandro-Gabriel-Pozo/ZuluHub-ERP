@@ -92,7 +92,7 @@ export function FormularioDeCargarLaFactura({
   const completa = facturaParaElServidor(factura, renglones, SIN_COTIZADOS, pideCuit, cuentas.dato);
 
   const { estado } = envio;
-  const confirmar = useConfirmaciones();
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -103,8 +103,8 @@ export function FormularioDeCargarLaFactura({
 
   const tocar = () => {
     if (!editable || completa === null) return;
-    const confirmado = confirmar(recepcionId, estado);
-    comprar(conConfirmado({ recepcionId, factura: completa }, "factura", confirmado));
+    const pedido = { recepcionId, factura: completa };
+    confirmar(recepcionId, (c) => comprar(conConfirmado(pedido, "factura", c)));
   };
 
   return (

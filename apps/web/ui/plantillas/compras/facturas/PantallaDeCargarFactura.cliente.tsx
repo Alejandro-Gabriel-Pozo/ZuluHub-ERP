@@ -120,7 +120,7 @@ export function PantallaDeCargarFactura({
       : armarElPedidoDeFactura(proveedor.id, factura, renglones, pideCuit, cuentas.dato);
 
   const { estado } = envio;
-  const confirmar = useConfirmaciones();
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -151,7 +151,7 @@ export function PantallaDeCargarFactura({
 
   const tocar = () => {
     if (!editable || pedido === null) return;
-    comprar(conConfirmado(pedido, "factura", confirmar(proveedor?.id ?? "", estado)));
+    confirmar(proveedor?.id ?? "", (c) => comprar(conConfirmado(pedido, "factura", c)));
   };
 
   const sinGuardar =

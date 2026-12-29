@@ -118,7 +118,7 @@ export function PantallaDeNuevaCompra({
   const { estado } = envio;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
-  const confirmar = useConfirmaciones();
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const elError =
     estado.tipo === "rechazado"
@@ -170,7 +170,7 @@ export function PantallaDeNuevaCompra({
       renglones,
       conFactura ? facturaParaGuardar : undefined,
     );
-    comprar(conConfirmado(pedido, "factura", confirmar(proveedor.id, estado)));
+    confirmar(proveedor.id, (c) => comprar(conConfirmado(pedido, "factura", c)));
   };
 
   const agregarElProducto = (productoId: string) => {

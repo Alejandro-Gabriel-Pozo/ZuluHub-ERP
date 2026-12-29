@@ -152,7 +152,7 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
   // Aviso de la diferencia con el total del papel fuera del tope (dueño, 29/12, DEC-COM-287): muestra la diferencia; el motivo es opcional. La diferencia la arma el servidor.
   "compras.error.diferencia_a_revisar": {
     porDefecto:
-      "La diferencia con el total de la factura es de $ {importe}. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
+      "La diferencia con el total de la factura es de $\u00a0{importe}. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
     marcadores: ["importe"],
     largoMaximo: 200,
     usos: [

@@ -38,8 +38,43 @@ describe("anular una compra ya consumida", () => {
     await expect.element(page.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
     expect((accion.mock.calls[0]?.[1] as FormData).get("confirmaStockNegativo")).toBeNull();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    // Dentro del medio segundo no cuenta nada: ni «Anular» ni «Cancelar» (la hoja sigue abierta con el aviso).
+    await new Promise((r) => setTimeout(r, 300));
+    (hoja.getByRole("button", { name: "Anular" }).element() as HTMLButtonElement).click();
+    (hoja.getByRole("button", { name: "Cancelar" }).element() as HTMLButtonElement).click();
+    await expect.element(page.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    expect(accion).toHaveBeenCalledTimes(1);
+    await new Promise((r) => setTimeout(r, 300));
     await hoja.getByRole("button", { name: "Anular" }).click();
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
     expect((accion.mock.calls[1]?.[1] as FormData).get("confirmaStockNegativo")).toBe("si");
+  });
+
+  it("cerrar la hoja olvida el aviso: al reabrirla el primer «Anular» vuelve a avisar, no confirma", async () => {
+    const accion = vi.fn<Accion>(() =>
+      Promise.resolve({
+        estado: "ERROR",
+        consumida: true,
+        error: {
+          codigo: "STOCK_CONTROL_AVISA",
+          clave: "stock.error.control_avisa",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    await render(<HojaDeAnularCompra accion={accion} corregirLaPrimera={null} textos={textos} />);
+    const abrirYAnular = async () => {
+      await page.getByRole("button", { name: "Anular" }).click();
+      const hoja = page.getByRole("dialog");
+      await hoja.getByRole("textbox", { name: "Motivo" }).fill("Se cargó mal");
+      await hoja.getByRole("button", { name: "Anular" }).click();
+      await expect.element(page.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    };
+    await abrirYAnular();
+    await new Promise((r) => setTimeout(r, 550));
+    await page.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
+    await abrirYAnular();
+    expect(accion).toHaveBeenCalledTimes(2);
+    expect((accion.mock.calls[1]?.[1] as FormData).get("confirmaStockNegativo")).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 
 /**
@@ -25,19 +26,22 @@ export function confirmadoDe(error: ErrorPublico | null): Confirmado {
 type EstadoDelEnvio = Readonly<{ tipo: string; rechazo?: ErrorPublico }>;
 
 /**
- * Junta lo confirmado de un aviso tras otro. `deQuien` es el proveedor o el comprobante: con otro, lo anterior no vale. Se llama en el toque del botón.
+ * Junta lo confirmado de un aviso tras otro. `deQuien` es el proveedor o el comprobante: con otro, lo anterior no vale. Se llama en el toque del botón: `enviar` recibe lo confirmado, y no se llama si el aviso recién apareció.
  */
-export function useConfirmaciones() {
+export function useConfirmaciones(estado: EstadoDelEnvio) {
   const juntado = useRef<Readonly<{ deQuien: string; confirmado: Confirmado }>>({
     deQuien: "",
     confirmado: {},
   });
-  return (deQuien: string, estado: EstadoDelEnvio): Confirmado => {
-    const rechazo = estado.tipo === "rechazado" ? (estado.rechazo ?? null) : null;
+  const rechazo = estado.tipo === "rechazado" ? (estado.rechazo ?? null) : null;
+  const aviso = rechazo !== null && esAvisoConfirmable(rechazo) ? rechazo : null;
+  const enEspera = useEsperaTrasElAviso(aviso);
+  return (deQuien: string, enviar: (confirmado: Confirmado) => void): void => {
+    if (aviso !== null && enEspera()) return;
     const anterior = juntado.current.deQuien === deQuien ? juntado.current.confirmado : {};
-    const confirmado = { ...anterior, ...confirmadoDe(rechazo) };
+    const confirmado = { ...anterior, ...confirmadoDe(aviso) };
     juntado.current = { deQuien, confirmado };
-    return confirmado;
+    enviar(confirmado);
   };
 }
 

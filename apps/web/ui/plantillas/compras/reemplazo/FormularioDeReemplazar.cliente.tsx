@@ -129,7 +129,7 @@ export function FormularioDeReemplazar({
       : { comprobanteId: que.comprobanteId };
 
   const { estado } = envio;
-  const confirmar = useConfirmaciones();
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -157,8 +157,9 @@ export function FormularioDeReemplazar({
 
   const tocar = () => {
     if (!editable || pedido === null || conPasosPendientes) return;
-    const confirmado = confirmar(Object.values(idsDelPedido)[0] ?? "", estado);
-    comprar(conConfirmado({ ...idsDelPedido, ...pedido }, "factura", confirmado));
+    const completo = { ...idsDelPedido, ...pedido };
+    const deQuien = Object.values(idsDelPedido)[0] ?? "";
+    confirmar(deQuien, (c) => comprar(conConfirmado(completo, "factura", c)));
   };
 
   return (
