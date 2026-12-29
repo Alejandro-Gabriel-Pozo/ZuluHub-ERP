@@ -66,6 +66,15 @@ export const TEXTOS_DE_ANULAR_UN_TICKET_COBRADO = {
     fuente: { decision: "DEC-VEN-164" },
   },
   // Texto literal del dueño (22/12/2026, pregunta 13): aviso al devolver a una tarjeta desde «Anular».
+  // Dueño, 29/12/2026 (punto 57): «Anular y avisar» y ofrecer volver a mostrar el producto.
+  "ventas.ticket.stock_a_oculto": {
+    porDefecto:
+      "El stock volvió a productos ocultos: {productos}. Podés volver a mostrarlos desde su ficha, o avisale a quien administra el catálogo.",
+    largoMaximo: 160,
+    marcadores: ["productos"],
+    usos: USO,
+    fuente: { decision: "DEC-STK-041" },
+  },
   "ventas.ticket.reverso_en_posnet": {
     porDefecto: "Solo lo registra: el reverso se hace en el posnet",
     usos: USO,

@@ -23,6 +23,7 @@ import { exigirAlcanceDeSucursal, traducir } from "./comun";
 import type { TxDeStock } from "./contrato";
 import { leerCostoDeclarado } from "./costos";
 import type { ControlDeStock, ErrorDeStock } from "./errores";
+import { CONTROL_DE_LOTE_VENCIDO } from "./lote-vencido";
 import {
   leerLotesDelRenglon,
   lotesParaLaHuella,
@@ -107,14 +108,18 @@ export function leerDetalle(texto: unknown, exigido: boolean): R<string | null> 
   return valido.ok ? ok(valido.valor) : err("DETALLE_REQUERIDO");
 }
 
-/** Las confirmaciones que acepta un comando: solo el control que declara el módulo (lista de permitidos). */
-export function leerConfirmaciones(valor: unknown): R<readonly ControlDeStock[]> {
+/** Las confirmaciones que acepta un comando: solo el control que corresponde a su clase (lista de permitidos): una entrada, el del lote vencido; el resto, el de existencia negativa. */
+export function leerConfirmaciones(
+  valor: unknown,
+  esEntrada = false,
+): R<readonly ControlDeStock[]> {
+  const permitido = esEntrada ? CONTROL_DE_LOTE_VENCIDO : CONTROL_DE_NEGATIVO;
   if (valor === undefined) return ok([]);
   if (!Array.isArray(valor)) return err("IDENTIFICADOR_INVALIDO");
   const confirmaciones: ControlDeStock[] = [];
   for (const confirmacion of valor as unknown[]) {
-    if (confirmacion !== CONTROL_DE_NEGATIVO) return err("IDENTIFICADOR_INVALIDO");
-    confirmaciones.push(confirmacion);
+    if (confirmacion !== permitido) return err("IDENTIFICADOR_INVALIDO");
+    confirmaciones.push(permitido);
   }
   return ok(confirmaciones);
 }
@@ -375,5 +380,5 @@ export async function lotesDeLaEntrada(
     if (controles.get(r.articuloId)?.activo !== true) return err("LOTES_SIN_CONTROL");
     entradas.set(llaveDeSaldo(depositoId, r.articuloId), r.lotes ?? []);
   }
-  return ok({ entradas, exigirMismasFechas: true });
+  return ok({ entradas, exigirMismasFechas: true, vencidoSeAvisa: true });
 }

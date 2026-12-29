@@ -323,8 +323,8 @@ export function valoresDelComprobante(alta: AltaDeComprobante) {
     emisor_iibb_condicion: alta.datosFiscales.iibbCondicion,
     punto_de_venta_numero: c.emisor.puntoDeVentaNumero,
     punto_de_venta_domicilio: formatearDomicilio(c.emisor.domicilioDelPuntoDeVenta),
-    // Sin clientes en la primera entrega (clientes §B.6.3): el receptor se congela en las columnas.
-    receptor_parte_id: null,
+    // El receptor se congela en las columnas (clientes §B.6.3); si además es un cliente del directorio, queda cuál. Sin UPDATE: no se cambia.
+    receptor_parte_id: alta.receptorParteId ?? null,
     receptor_nombre: c.receptor.nombre,
     receptor_documento_tipo: documento.tipo,
     receptor_documento_numero: documento.tipo === "SIN_IDENTIFICAR" ? null : documento.numero,

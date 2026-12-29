@@ -655,6 +655,21 @@
       "decision": "DEC-VEN-164"
     }
   },
+  "ventas.ticket.stock_a_oculto": {
+    "porDefecto": "El stock volvió a productos ocultos: {productos}. Podés volver a mostrarlos desde su ficha, o avisale a quien administra el catálogo.",
+    "largoMaximo": 160,
+    "marcadores": ["productos"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-041"
+    }
+  },
   "ventas.ticket.reverso_en_posnet": {
     "porDefecto": "Solo lo registra: el reverso se hace en el posnet",
     "usos": [
@@ -818,6 +833,14 @@
     ],
     "fuente": {
       "decision": "DEC-PAN-122"
+    }
+  },
+  "ventas.error.cobro_en_factura_cargada": {
+    "porDefecto": "El cobro está en una factura cargada a mano. Desvinculalo ahí o pedíselo a quien cargue ventas.",
+    "largoMaximo": 160,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CVC-064"
     }
   },
   "ventas.error.ticket_en_factura": {

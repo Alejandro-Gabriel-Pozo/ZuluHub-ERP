@@ -1,11 +1,12 @@
 import type { Generated } from "kysely";
+import type { EsquemaDeFacturaT } from "./esquema-de-factura-t";
 
 /**
  * Las tablas de los tipos de habitación y las habitaciones (Reservas, PR-1; migración 0168), de los bloqueos con su ocupación de agenda (migración 0172) de las estadías (migración 0173) y de los armados y las camas (migración 0175). En la base se llaman por su forma general (`categoria_de_recurso`, `recurso`) porque
  * la reserva de otros recursos (una cabaña, una sala) va a reusarlas; acá el módulo las nombra como las ve el hotel. Las fechas (`date`) y las horas (`time`) se leen como texto
  * (`::text`): la conexión no tiene intérprete para esos tipos y una fecha civil nunca pasa por `Date`. La versión, la hora de cambio y la identidad las cuidan los disparadores.
  */
-export type ReservasDb = {
+export type ReservasDb = EsquemaDeFacturaT & {
   categoria_de_recurso: {
     id: string;
     empresa_id: string;
@@ -318,10 +319,39 @@ export type ReservasDb = {
     sucursal_id: string;
     folio_id: string;
     estadia_id: string;
-    comprobante_id: string;
+    /** Nulo cuando las señas facturadas cubren todo: no hay factura en cero (0303). */
+    comprobante_id: string | null;
     huella: string;
     hecha_por: string;
     hecha_en: Date;
+    creado_en: Generated<Date>;
+  };
+  factura_de_sena: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    comprobante_id: string;
+    alicuota: string | null;
+    /** La fija la base. */
+    vuelta: Generated<number>;
+    huella: string;
+    hecha_por: string;
+    hecha_en: Date;
+    creado_en: Generated<Date>;
+  };
+  sena_descontada: {
+    empresa_id: string;
+    facturacion_id: string;
+    folio_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    /** El renglón del comprobante que se redujo; 0 si la facturación no tiene comprobante. */
+    posicion: number;
+    importe: string;
+    /** La fija la base. */
+    vuelta: Generated<number>;
     creado_en: Generated<Date>;
   };
   cargo_facturado: {

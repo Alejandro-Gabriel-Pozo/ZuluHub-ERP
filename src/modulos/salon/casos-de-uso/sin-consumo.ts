@@ -7,6 +7,7 @@ import {
   anularCuentaEnTx,
   anularLineaEnTx,
   cuentaPorId,
+  descontarLoPerdidoEnTx,
   idDerivado,
   lineasDeCuenta,
   motivoEscritoDeAnulacion,
@@ -27,6 +28,11 @@ export type EntradaDeCerrarSinConsumo = Readonly<{
   lineasVistas: readonly string[];
   /** La sucursal con la que trabaja quien cierra (la fija el servidor): una cuenta de otra es como si no existiera. */
   sucursalDeTrabajo: string;
+  /**
+   * Qué pasó con lo que ya había ido a cocina: `VOLVIO_O_NO_SE_PREPARO` o `SE_PERDIO` (DEC-SAL-021: el stock, como al anular un plato). Una respuesta para toda la cuenta (SUPUESTO: se cambia a una
+   * por plato sin migración). Obligatoria si sale algún aviso «no preparar»; sin ella no se asume nada: `CUENTA_CAMBIO`.
+   */
+  destino?: string | undefined;
 }>;
 
 /** Un aviso «no preparar» que salió (por cada plato que ya estaba en cocina). */
@@ -44,6 +50,8 @@ export type SalidaDeCerrarSinConsumo = Readonly<{
 const idDelAviso = (contexto: ContextoOperativo, cuentaId: string, lineaId: string): string =>
   idDerivado("salon.sin_consumo", contexto.empresaId, cuentaId, lineaId);
 
+const DESTINOS = ["VOLVIO_O_NO_SE_PREPARO", "SE_PERDIO"];
+
 const mismos = (a: readonly string[], b: readonly string[]): boolean => {
   const de = new Set(a);
   return de.size === a.length && a.length === b.length && b.every((x) => de.has(x));
@@ -57,6 +65,7 @@ const mismos = (a: readonly string[], b: readonly string[]): boolean => {
  * `CUENTA_CERRADA_SIN_CONSUMO`.
  */
 async function cerrar(
+  stock: DependenciasDeSalon["stock"],
   tx: TxDeSalon,
   contexto: ContextoOperativo,
   persona: PersonaId,
@@ -116,8 +125,19 @@ async function cerrar(
         rotulo: rotulo.valor,
       });
       if (!anulado.ok) return anulado;
-      // La parte de un compartido que sigue en otra cuenta no deja aviso ni papel.
+      // La parte de un compartido que sigue en otra cuenta no deja aviso ni papel (ni se le pregunta qué pasó: se sigue haciendo).
       if (anulado.valor.trabajoId !== "") {
+        // Devolver un error deshace toda la transacción: nada queda cerrado a medias.
+        if (!DESTINOS.includes(entrada.destino ?? "")) return err("CUENTA_CAMBIO");
+        if (entrada.destino === "SE_PERDIO") {
+          const perdido = await descontarLoPerdidoEnTx(tx, contexto, stock, {
+            anulacionId: idDelAviso(contexto, cuenta.id, linea.id),
+            sucursalId: cuenta.sucursalId,
+            linea,
+            cantidad: linea.cantidad,
+          });
+          if (!perdido.ok) return perdido;
+        }
         avisos.push({
           avisoId: anulado.valor.avisoId,
           trabajoId: anulado.valor.trabajoId,
@@ -147,7 +167,12 @@ async function cerrar(
     entidad: "cuenta_consumo",
     entidadId: cuenta.id,
     antes: { estado: "ABIERTA", totalProvisorio: cuenta.totalProvisorio },
-    despues: { estado: "ANULADA", motivo: motivo.valor, platos: vigentes.length },
+    despues: {
+      estado: "ANULADA",
+      motivo: motivo.valor,
+      platos: vigentes.length,
+      ...(avisos.length === 0 ? {} : { destino: entrada.destino as string }),
+    },
   });
   return ok({ avisos, yaExistia: false });
 }
@@ -155,6 +180,10 @@ async function cerrar(
 export function armarSinConsumo(dependencias: DependenciasDeSalon) {
   const comando = armarComando(dependencias);
   return {
-    cerrarSinConsumo: comando(accionesDeCaso(DECLARACIONES.cerrarSinConsumo), cerrar),
+    cerrarSinConsumo: comando(
+      accionesDeCaso(DECLARACIONES.cerrarSinConsumo),
+      (tx, contexto, persona, entrada: EntradaDeCerrarSinConsumo) =>
+        cerrar(dependencias.stock, tx, contexto, persona, entrada),
+    ),
   };
 }

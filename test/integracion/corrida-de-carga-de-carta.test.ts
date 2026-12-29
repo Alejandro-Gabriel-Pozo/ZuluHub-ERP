@@ -8,6 +8,7 @@ import {
   type PuertosDeLaCarga,
 } from "../../scripts/ejecutar-cargar-carta-de-cliente";
 import { puertosReales } from "../../scripts/puertos-de-la-carga-de-carta";
+import { dondeFigura } from "./donde-figura";
 import { crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba } from "./entorno";
 import { crearMembresiaDeBase, crearPersonaDeBase } from "./fixtures-identidad";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
@@ -45,8 +46,10 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
       await propia.destruir();
     });
     const e = await crearEmpresaActiva(entorno);
+    let gerente = "";
     if (opciones.conGerente !== false) {
       const g = await crearPersonaDeBase(dueno);
+      gerente = g.id;
       await dueno.query("update persona set usuario_auth_id = $2 where id = $1", [
         g.id,
         randomUUID(),
@@ -132,6 +135,7 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
       aperturas: () => aperturas,
       dueno,
       empresa: e.empresa,
+      gerente,
       cadena: propia.base.dueno,
     };
   };
@@ -178,12 +182,18 @@ describe.skipIf(base === null)("corrida de la carga de la carta, de punta a punt
     expect(
       Object.keys(JSON.parse(mapa ?? "{}") as object).some((k) => k.startsWith("producto:")),
     ).toBe(true);
-    // La auditoría quedó a nombre de la persona gerente, no del dueño ni de nadie inventado.
-    const actores = await m.dueno.query<{ n: string }>(
-      "select count(distinct actor_persona_id) as n from auditoria_empresa where empresa_id = $1 and accion = 'PRODUCTO_CREADO'",
+  });
+
+  it("lo que carga el script NO figura como hecho por el gerente: la auditoría queda como del sistema, con el origen", async () => {
+    const m = await montar();
+    const antes = await dondeFigura(m.dueno, m.gerente);
+    expect(await m.correr("aplicar")).toBe(0);
+    expect(await dondeFigura(m.dueno, m.gerente)).toEqual(antes);
+    const filas = await m.dueno.query<{ actor: string | null; origen: string | null; n: number }>(
+      "select actor_persona_id as actor, despues->>'_origen' as origen, count(*)::int as n from auditoria_empresa where empresa_id = $1 and accion = 'PRODUCTO_CREADO' group by 1, 2",
       [m.empresa],
     );
-    expect(actores.rows[0]?.n).toBe("1");
+    expect(filas.rows).toEqual([{ actor: null, origen: "CARGA_POR_SCRIPT", n: 135 }]);
   });
 
   it("dos corridas a la vez no duplican nada y las dos cierran su login", async () => {

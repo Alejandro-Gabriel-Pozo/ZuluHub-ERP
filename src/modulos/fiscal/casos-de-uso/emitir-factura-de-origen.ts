@@ -72,19 +72,29 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
   /** La sucursal del documento: la pone quien llama desde lo que guardó, nunca el navegador. */
   sucursalEsperadaId: SucursalId;
   receptor: Receptor;
+  /** El cliente del directorio al que se le emite, si es uno (se valida que sea de la empresa). */
+  receptorParteId?: string;
   renglones: readonly RenglonDeOrigen[];
   /** La que eligió quien factura el documento, al emitir (DEC-FIS-045): no se deduce del cobro. */
   condicionDeVenta: readonly string[];
   /** El total que se cobró (ARS); el cálculo de fiscal tiene que igualarlo al centavo. */
   totalEsperado: Importe;
   /**
-   * El período del servicio (WSFE concepto 2). Obligatorio para `ESTADIA` y `REEMISION_DE_ESTADIA` y prohibido para los demás orígenes (que son productos): qué es cada origen lo fija fiscal, no quien llama. Con letra C no cambia.
+   * El período del servicio (WSFE concepto 2). Obligatorio para los de estadía y de seña (`ORIGENES_DE_SERVICIO`) y prohibido para los demás orígenes (que son productos): qué es cada origen lo fija fiscal, no quien llama. Con letra C no cambia.
    * `vencimientoDePago` no puede quedar antes de la fecha del comprobante, que se fija al reservar el número (ARCA lo rechaza, error 10036): lo elige quien llama.
    */
   servicio?: PeriodoDeServicio;
   /** Solo para una estadía: la factura lleva además consumos (productos), y sale como «productos y servicios». */
   incluyeProductos?: boolean;
 }>;
+
+/** Los orígenes que son un servicio con período. */
+const ORIGENES_DE_SERVICIO: ReadonlySet<string> = new Set([
+  "ESTADIA",
+  "REEMISION_DE_ESTADIA",
+  "SENA_DE_ESTADIA",
+  "REEMISION_DE_SENA_DE_ESTADIA",
+]);
 
 /** Errores propios de esta puerta; el resto son los de emitir (`ErrorPropioAlEmitir`), el guard y la empresa que no opera. */
 export type ErrorPropioDeFacturaDeOrigen = ErrorPropioAlEmitir | ErrorDeOrigen | "ORIGEN_INVALIDO";
@@ -106,15 +116,14 @@ export async function emitirFacturaDeOrigenEnTx(
   const accion: ClaveAccion = DECLARACIONES_DE_FACTURACION.emitirFacturaDeOrigen.accion;
   const permiso = await exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto));
   if (!permiso.ok) return permiso;
-  // Lista de permitidos: el tipo de origen es uno de los dos y los ids tienen forma de uuid.
+  // Lista de permitidos: el tipo de origen es uno de los de esta puerta y los ids tienen forma de uuid.
   const tipos: readonly string[] = TIPOS_DE_ORIGEN_DE_FACTURA_DE_ORIGEN;
   if (!tipos.includes(entrada.origen.tipo) || !esUuid(entrada.origen.id)) {
     return err("ORIGEN_INVALIDO");
   }
   if (!esUuid(entrada.comprobanteId)) return err("CLAVE_INVALIDA");
   // La estadía es un servicio con período y los demás orígenes son productos sin período: la combinación cruzada no es un origen válido.
-  const esServicio =
-    entrada.origen.tipo === "ESTADIA" || entrada.origen.tipo === "REEMISION_DE_ESTADIA";
+  const esServicio = ORIGENES_DE_SERVICIO.has(entrada.origen.tipo);
   if (esServicio !== (entrada.servicio !== undefined)) return err("ORIGEN_INVALIDO");
   if (entrada.incluyeProductos === true && !esServicio) return err("ORIGEN_INVALIDO");
   const origen = { tipo: entrada.origen.tipo, id: origenId(entrada.origen.id) };
@@ -129,6 +138,7 @@ export async function emitirFacturaDeOrigenEnTx(
     servicio: entrada.servicio ?? null,
     modoDePrecio: "IVA_INCLUIDO",
     receptor: entrada.receptor,
+    ...(entrada.receptorParteId === undefined ? {} : { receptorParteId: entrada.receptorParteId }),
     renglones: entrada.renglones.map((r) => ({ ...r, descuento: null })),
     condicionDeVenta: entrada.condicionDeVenta,
   };
