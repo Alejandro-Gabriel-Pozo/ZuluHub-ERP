@@ -1,3 +1,4 @@
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -176,6 +177,36 @@ describe("facturar una estadía", () => {
     await new Promise((r) => setTimeout(r, 200));
     await expect.element(page.getByRole("dialog")).toBeVisible();
     expect(servidor.pedidos).toHaveLength(0);
+  });
+
+  it("si el servidor no deja sacar a un exento, vuelve el cliente y marca el documento, no la condición", async () => {
+    const estadia = conPropuesto("EXENTO");
+    await render(
+      pantalla({
+        estadia,
+        verVista: () => Promise.resolve({ ok: true, dato: estadia }),
+        emitir: () =>
+          Promise.resolve({
+            ok: false,
+            error: { ...errorDeCodigo("FISCAL_DATOS_INVALIDOS"), campo: "receptor.documento" },
+          }),
+      }),
+    );
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /documento/i }),
+      "SIN_IDENTIFICAR",
+    );
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    await userEvent.click(boton("Emitir factura"));
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Emitir factura" }));
+    await expect
+      .element(page.getByRole("textbox", { name: "DNI" }))
+      .toHaveAttribute("aria-invalid", "true");
+    await expect
+      .element(page.getByRole("combobox", { name: /condición/i }))
+      .not.toHaveAttribute("aria-invalid", "true");
   });
 
   it("con CUIT y sin condición cargada no pasa de paso: marca la condición", async () => {

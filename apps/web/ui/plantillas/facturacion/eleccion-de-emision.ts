@@ -92,25 +92,21 @@ export const faltaLaCondicion = (c: ClienteEscrito): boolean =>
   c.documento !== "SIN_IDENTIFICAR" && c.condicionIva === "";
 
 /**
- * El cliente que se muestra cuando el servidor no aceptó sacarle el nombre al propuesto: vuelve entero (documento, nombre y condición) para que se vea qué revisar.
- * `hayQueIdentificar`: lo rechazó por quién es (exento o no alcanzado) y no por el tope; ahí se marca la condición, que es el campo a la vista.
+ * El cliente que se muestra cuando el servidor no aceptó sacarle el nombre al propuesto (por el tope, o porque es exento o no alcanzado): vuelve entero, para que se vea qué revisar.
+ * La marca queda en el documento, nunca en la condición: la de un exento es correcta y marcarla invita a facturar con otra.
  */
 export function clienteTrasElRechazo(
   cliente: ClienteEscrito,
   propuesto: ClientePropuestoParaLaPantalla | null,
   campoRechazado: string | null,
   porElTope: boolean,
-): Readonly<{ cliente: ClienteEscrito; hayQueIdentificar: boolean }> {
+): ClienteEscrito {
   const rechazaronSacarlo =
     propuesto !== null &&
     cliente.documento === "SIN_IDENTIFICAR" &&
     (porElTope || campoRechazado === "receptor.documento");
-  if (rechazaronSacarlo)
-    return { cliente: clienteDelPropuesto(propuesto), hayQueIdentificar: !porElTope };
-  return {
-    cliente: porElTope ? clienteParaIdentificar(cliente) : cliente,
-    hayQueIdentificar: false,
-  };
+  if (rechazaronSacarlo) return clienteDelPropuesto(propuesto);
+  return porElTope ? clienteParaIdentificar(cliente) : cliente;
 }
 
 export function conDocumento(c: ClienteEscrito, documento: DocumentoElegido): ClienteEscrito {

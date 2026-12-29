@@ -102,7 +102,7 @@ export function PantallaDeEmitirDesdeUnTicket({
   // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
   const avisoDelTope =
     estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
-  const { cliente: clienteElegido, hayQueIdentificar } = clienteTrasElRechazo(
+  const clienteElegido = clienteTrasElRechazo(
     cliente,
     propuesto,
     campoRechazado,
@@ -110,13 +110,11 @@ export function PantallaDeEmitirDesdeUnTicket({
   );
   const invalidos = intentoElCliente ? camposDelClienteInvalidos(clienteElegido) : null;
   const camposConError: CamposConError = {
-    numero:
-      (campoRechazado === "receptor.documento" && !hayQueIdentificar) || invalidos?.numero === true,
+    numero: campoRechazado === "receptor.documento" || invalidos?.numero === true,
     nombre: campoRechazado === "receptor.nombre" || invalidos?.nombre === true,
     domicilio: campoRechazado === "receptor.domicilio" || invalidos?.domicilio === true,
     condicion:
       campoRechazado === "receptor.condicionIva" ||
-      hayQueIdentificar ||
       (intentoElCliente && faltaLaCondicion(clienteElegido)),
   };
   const condicionConError =

@@ -126,7 +126,7 @@ export function PantallaDeFacturarEstadia({
   const campoRechazado = estado.tipo === "rechazado" ? (estado.rechazo.campo ?? null) : null;
   const avisoDelTope =
     estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
-  const { cliente: clienteElegido, hayQueIdentificar } = clienteTrasElRechazo(
+  const clienteElegido = clienteTrasElRechazo(
     cliente,
     propuesto,
     campoRechazado,
@@ -134,14 +134,11 @@ export function PantallaDeFacturarEstadia({
   );
   const invalidos = intento ? camposDelClienteInvalidos(clienteElegido) : null;
   const camposConError: CamposConError = {
-    numero:
-      (campoRechazado === "receptor.documento" && !hayQueIdentificar) || invalidos?.numero === true,
+    numero: campoRechazado === "receptor.documento" || invalidos?.numero === true,
     nombre: campoRechazado === "receptor.nombre" || invalidos?.nombre === true,
     domicilio: campoRechazado === "receptor.domicilio" || invalidos?.domicilio === true,
     condicion:
-      campoRechazado === "receptor.condicionIva" ||
-      hayQueIdentificar ||
-      (intento && faltaLaCondicion(clienteElegido)),
+      campoRechazado === "receptor.condicionIva" || (intento && faltaLaCondicion(clienteElegido)),
   };
   const rechazoDelPaso1 = [
     "receptor.documento",
