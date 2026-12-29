@@ -1,3 +1,4 @@
+import { TEXTOS_DE_LA_DIFERENCIA_DEL_ARQUEO } from "./textos-de-la-diferencia-del-arqueo";
 import { TEXTOS_DE_CAJA_FUERTE } from "./textos-de-caja-fuerte";
 import { TEXTOS_DE_INGRESO_DE_DINERO } from "./textos-de-ingreso-de-dinero";
 import { TEXTOS_DE_MOVIMIENTOS_DE_CAJA } from "./textos-de-movimientos-de-caja";
@@ -97,18 +98,6 @@ export const TEXTOS_DE_CAJA = {
     ],
     fuente: { decision: "DEC-PAN-122" },
   },
-  // Auditoría de plata, punto 18 (texto aprobado el 29/12/2026, DEC-CAJ-154).
-  "caja.error.falta_explicar_la_diferencia": {
-    porDefecto: "Explicá la diferencia para cerrar.",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "src/composicion/errores-de-caja.ts",
-        nombre: "traducirErrorDeCaja",
-      },
-    ],
-    fuente: { decision: "DEC-CAJ-154" },
-  },
   // C2 (DEC-VEN-112; dueño, 17/12/2026, «No se devuelve sin la nota de crédito correspondiente»; texto aprobado por Padre en el plan): devolver dinero de un ticket facturado sin la nota de crédito autorizada que lo respalde.
   "caja.error.devolucion_requiere_nota_de_credito": {
     porDefecto: "Primero hay que emitir la nota de crédito.",
@@ -122,6 +111,7 @@ export const TEXTOS_DE_CAJA = {
     fuente: { decision: "DEC-VEN-112" },
   },
   ...TEXTOS_DEL_TOPE_DE_DEVOLUCION,
+  ...TEXTOS_DE_LA_DIFERENCIA_DEL_ARQUEO,
   // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
   ...TEXTOS_DE_CAJA_FUERTE,
   ...TEXTOS_DE_MOVIMIENTOS_DE_CAJA,
@@ -178,8 +168,6 @@ export const TEXTOS_DE_CAJA = {
   "caja.arqueo.contado": { porDefecto: "Contado" },
   "caja.arqueo.diferencia": { porDefecto: "Diferencia" },
   "caja.arqueo.observacion_opcional": { porDefecto: "Observación (opcional)" },
-  "caja.arqueo.explicacion_de_la_diferencia": { porDefecto: "¿Por qué hay diferencia?" },
-  "caja.arqueo.no_se_de_donde_sale": { porDefecto: "No sé de dónde sale" },
   "caja.arqueo.billetes": { porDefecto: "Billetes" },
   "caja.arqueo.cantidad": { porDefecto: "Cantidad" },
   "caja.arqueo.monedas": { porDefecto: "Monedas" },
