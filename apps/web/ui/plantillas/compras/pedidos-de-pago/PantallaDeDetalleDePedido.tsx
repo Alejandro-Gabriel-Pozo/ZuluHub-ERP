@@ -22,7 +22,7 @@ export type PedidoDeLaFicha = EstadoDelPedido &
       importe: string;
       pago?: Readonly<{ pagado: string; pendiente: string }> | null | undefined;
     }>[];
-    pagadas?: Readonly<{ n: number; total: number }> | null | undefined;
+    pagadas?: Readonly<{ n: number; de: number }> | null | undefined;
     avisos?: readonly Readonly<{ avisoId: string; linea: string; estado: string }>[] | undefined;
     envios: readonly Readonly<{
       intento: number;
@@ -84,7 +84,7 @@ export function PantallaDeDetalleDePedido({
         <p className={estilos["suave"]}>
           {textos.pagadas
             .replace("{n}", String(pedido.pagadas.n))
-            .replace("{total}", String(pedido.pagadas.total))}
+            .replace("{total}", String(pedido.pagadas.de))}
         </p>
       )}
       <ul className={estilos["lista"]}>

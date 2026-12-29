@@ -69,7 +69,7 @@ describe("cuánto se pagó del pedido", () => {
       pedido={{
         ...pedido([]),
         facturas: [{ ...factura, pago }],
-        pagadas: pago === null ? null : { n: 0, total: 1 },
+        pagadas: pago === null ? null : { n: 0, de: 1 },
       }}
       textos={textos}
       acciones={null}

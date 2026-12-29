@@ -74,7 +74,7 @@ export type DetalleDePedido = PedidoDeLista &
         pago: Readonly<{ pagado: string; pendiente: string }> | null;
       }>)[];
     /** Cuántas facturas del pedido están pagadas; `null` si alguna no se puede decir. */
-    pagadas: Readonly<{ n: number; total: number }> | null;
+    pagadas: Readonly<{ n: number; de: number }> | null;
     archivos: number;
     motivoDeAnulacion: string | null;
     envios: readonly EnvioDeDetalle[];

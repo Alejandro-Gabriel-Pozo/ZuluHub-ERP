@@ -413,7 +413,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // El aviso al anular una factura con productos que tomaron su costo (DEC-COM-236).
     // Las seis causas por las que no salió el correo de un pedido de pago (DEC-COM-237).
     // Los 13 de la sección «Adjuntos» de una factura (DEC-COM-245); el de «no disponibles» es compartido (DEC-PAN-145).
-    expect(Object.keys(de("compras"))).toHaveLength(477);
+    // Los 2 del pago de un pedido: «Pagado … · Pendiente …» y «… pagadas» (DEC-COM-270).
+    expect(Object.keys(de("compras"))).toHaveLength(479);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",

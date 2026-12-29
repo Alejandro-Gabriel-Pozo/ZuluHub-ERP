@@ -24,7 +24,7 @@ const USO_DE_PEDIDOS = [
 const DEL_MOTIVO = { decision: "DEC-COM-237" } as const;
 
 /** Cuánto se pagó de un pedido: son las palabras del dueño (respuestas del 25/12/2026, transmitidas por el orquestador). */
-const DEL_PAGO = { decision: "DEC-COM-268" } as const;
+const DEL_PAGO = { decision: "DEC-COM-270" } as const;
 
 /** Los archivos que llegan por correo (0280): las dos frases que aprobó el dueño (25/12/2026) y los motivos, pendientes. */
 const DEL_DUENO_ADJUNTOS = { decision: "DEC-COM-248" } as const;

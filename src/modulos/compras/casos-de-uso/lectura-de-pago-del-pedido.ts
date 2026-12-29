@@ -10,11 +10,11 @@ export type PagoDeLaLinea = Readonly<{ pagado: string; pendiente: string }>;
 /** Cuántas facturas del pedido están pagadas; `null` si de alguna no se puede decir. */
 export function cuantasPagadas(
   pagos: readonly (PagoDeLaLinea | null)[],
-): Readonly<{ n: number; total: number }> | null {
+): Readonly<{ n: number; de: number }> | null {
   if (pagos.some((p) => p === null)) return null;
   return {
     n: pagos.filter((p) => leerImporte(p?.pendiente ?? "") === 0n).length,
-    total: pagos.length,
+    de: pagos.length,
   };
 }
 

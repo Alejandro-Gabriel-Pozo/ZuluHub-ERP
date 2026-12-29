@@ -113,7 +113,7 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
       return r.dato;
     };
     expect((await ficha()).facturas[0]?.pago).toEqual({ pagado: "0.00", pendiente: "100.00" });
-    expect((await ficha()).pagadas).toEqual({ n: 0, total: 1 });
+    expect((await ficha()).pagadas).toEqual({ n: 0, de: 1 });
     // La factura debe 12.100 y se pidieron 100: recién baja lo pendiente del pedido cuando se debe menos que eso.
     const pago = pagoACuenta(m, {
       medios: [{ medio: "TRANSFERENCIA", importe: "12040.00" }],
@@ -126,7 +126,7 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
     ]);
     expect(dos.map((r) => r.ok)).toEqual([true, true]);
     expect((await ficha()).facturas[0]?.pago).toEqual({ pagado: "40.00", pendiente: "60.00" });
-    expect((await ficha()).pagadas).toEqual({ n: 0, total: 1 });
+    expect((await ficha()).pagadas).toEqual({ n: 0, de: 1 });
     valorDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "Se rehace" }));
     expect((await ficha()).facturas[0]?.pago).toBeNull();
     expect((await ficha()).pagadas).toBeNull();

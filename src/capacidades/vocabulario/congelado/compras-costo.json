@@ -206,7 +206,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-268"
+      "decision": "DEC-COM-270"
     }
   },
   "compras.pedidos_de_pago.pagadas": {
@@ -220,7 +220,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-268"
+      "decision": "DEC-COM-270"
     }
   },
   "compras.pedidos_de_pago.cerrar": {

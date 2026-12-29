@@ -54,7 +54,7 @@ export type PedidoParaLaFicha = PedidoParaLaLista &
       importe: string;
       pago: Readonly<{ pagado: string; pendiente: string }> | null;
     }>[];
-    pagadas: Readonly<{ n: number; total: number }> | null;
+    pagadas: Readonly<{ n: number; de: number }> | null;
     faltanLosDatos: boolean;
     /** El primer renglón de cada aviso, con las mismas palabras del mail. */
     avisos: readonly Readonly<{
