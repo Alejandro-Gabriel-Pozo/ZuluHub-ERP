@@ -77,9 +77,10 @@ describe.skipIf(base === null)("compras: volver a pedir lo de un pedido cerrado"
     expect(dos.map((r) => codigoDe(r))).toEqual(["ok", "ok"]);
     expect(await pedidos(m)).toBe(2);
     // El que ahora cuenta para «¿Este pago es el del pedido…?» es el abierto, no el cerrado.
-    expect(
-      await c.consultas.pedidoActivoDeLaFactura(m.e.gerente, { comprobanteId: factura }),
-    ).toMatchObject({ numero: 2 });
+    const vigente = await c.consultas.pedidoActivoDeLaFactura(m.e.gerente, {
+      comprobanteId: factura,
+    });
+    expect(vigente).toMatchObject({ ok: true, valor: { numero: 2 } });
   });
 
   it("dos pedidos distintos a la vez sobre lo de un pedido cerrado: entra uno", async () => {
