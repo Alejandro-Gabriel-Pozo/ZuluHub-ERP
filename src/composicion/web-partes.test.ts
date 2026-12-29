@@ -95,6 +95,7 @@ const CLAVES_DE_WEB = [
   "consultasDeTarifas",
   "consultasDeVentaSinEmision",
   "consultasDeVentas",
+  "consultaDeStockNoDescontado",
   "cuentaDelProveedor",
   "editarFotoDeProductoEnTx",
   "editarProductoEnTx",

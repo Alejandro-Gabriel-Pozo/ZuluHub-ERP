@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-154",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una salida o una devolución que deje el efectivo de la caja bajo cero avisa y deja constancia; no se bloquea.",
+  "que_cambia": "Vale lo del 26/11 (Q-D3). Deja sin efecto DEC-CAJ-103 y el bloqueo de DEC-CAJ-100. Ajustes y piso por sesión, a confirmar (DEC-CAJ-162). Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 19; el enunciado («salida o devolución»), del orquestador."
+}

@@ -59,6 +59,20 @@ export function situacionDeLaLinea(s: SituacionDeUnaLinea): ResultadoDeUnaLinea 
   return { queda, cambio: null };
 }
 
+/**
+ * Cuánto se pagó y cuánto falta de lo pedido de una factura, para mostrar en el pedido (dueño, 25/12/2026: «Muestra pagado y pendiente»). «Pendiente» es el mismo «queda» del aviso de cambios. `null` cuando lo que falta bajó
+ * por algo que no es un pago (factura anulada o nota de crédito): decir «Pagado» sería falso, y ese cambio ya lo explica el aviso.
+ */
+export function estadoDePagoDeLaLinea(
+  s: SituacionDeUnaLinea,
+): Readonly<{ pagado: bigint; pendiente: bigint }> | null {
+  if (s.anulada) return null;
+  const { queda } = situacionDeLaLinea(s);
+  // También con un pago directo: ese pago paga lo que queda DESPUÉS de la nota, así que «pagado todo lo pedido» sería falso.
+  if (s.acreditado > 0n && s.pendiente < s.pedido) return null;
+  return { pagado: s.pedido - queda, pendiente: queda };
+}
+
 export type DatosDelAviso = Readonly<{
   tipo: TipoDeCambio;
   /** «0005-00001187», o `null` si la factura no tiene número. */
