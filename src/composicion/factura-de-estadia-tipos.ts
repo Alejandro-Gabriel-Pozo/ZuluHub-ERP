@@ -14,6 +14,8 @@ export type EntradaDeFacturaDeEstadia = Readonly<{
   tiposElegidos?: Readonly<Record<string, string>>;
   /** Para ESTA factura: el nombre acortado a mano de un tipo (nombre completo → como sale). */
   nombresEnEstaFactura?: Readonly<Record<string, string>>;
+  /** Quien factura confirmó sacar al cliente que se le proponía. */
+  sinElClientePropuesto?: boolean;
 }>;
 
 export type ErrorDeFacturaDeEstadia =

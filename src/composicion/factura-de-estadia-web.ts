@@ -47,6 +47,7 @@ const formaDeEmitir = z.object({
   condicionDeVenta,
   noches,
   consumos,
+  sinElClientePropuesto: z.boolean().optional(),
 });
 
 export type VistaDeFacturaDeEstadia = VistaPreviaDeEstadia &
@@ -127,6 +128,7 @@ export function emitirDesdeEstadia(
           condicionDeVenta: entrada.condicionDeVenta,
           noches: entrada.noches,
           consumos: entrada.consumos,
+          ...(entrada.sinElClientePropuesto === true ? { sinElClientePropuesto: true } : {}),
         }),
       ),
     (s) => ({ comprobanteId: s.comprobanteId, yaExistia: s.yaExistia }),

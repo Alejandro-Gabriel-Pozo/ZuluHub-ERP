@@ -11,6 +11,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { GrupoDeOpciones } from "../../componentes/GrupoDeOpciones";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
+import { Superposicion } from "../../patrones/Superposicion";
 import { Texto } from "../../primitivas/Texto";
 import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
 import {
@@ -20,7 +21,7 @@ import {
 } from "./condicion-de-venta";
 import {
   camposDelClienteInvalidos,
-  clienteInicial,
+  clienteDelPropuesto,
   clienteParaIdentificar,
   esElAvisoDelTope,
   type ClienteEscrito,
@@ -54,6 +55,8 @@ export type PedidoDeFacturaDeEstadia = Readonly<{
   condicionDeVenta: readonly string[];
   noches: readonly string[];
   consumos: readonly string[];
+  /** Se confirmó sacar al cliente que la factura proponía. */
+  sinElClientePropuesto?: true;
 }>;
 
 export type PropsDePantallaDeFacturarEstadia = Readonly<{
@@ -92,7 +95,9 @@ export function PantallaDeFacturarEstadia({
   const puntos = aPuntosParaEmitir(puntosDeVenta);
   const [paso, setPaso] = useState<1 | 2>(1);
   const [intento, setIntento] = useState(false);
-  const [cliente, setCliente] = useState<ClienteEscrito>(clienteInicial);
+  const propuesto = estadia.clientePropuesto ?? null;
+  const [cliente, setCliente] = useState<ClienteEscrito>(() => clienteDelPropuesto(propuesto));
+  const [preguntando, setPreguntando] = useState(false);
   const [puntoElegido, setPuntoElegido] = useState("");
   const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>([]);
   const {
@@ -180,7 +185,19 @@ export function PantallaDeFacturarEstadia({
     if (await lectura.previsualizar()) setPaso(2);
   }
 
+  const sacaAlCliente = propuesto !== null && clienteElegido.documento === "SIN_IDENTIFICAR";
+
   function tocarEmitir(): void {
+    if (!editable || elegido === null) return;
+    if (sacaAlCliente) {
+      setPreguntando(true);
+      return;
+    }
+    enviar();
+  }
+
+  function enviar(): void {
+    setPreguntando(false);
     if (!editable || elegido === null) return;
     emitirFactura({
       estadiaId,
@@ -189,6 +206,7 @@ export function PantallaDeFacturarEstadia({
       condicionDeVenta: condicionDeVentaDelPedido(condicionDeVenta),
       noches: seleccion.noches,
       consumos: seleccion.consumos,
+      ...(sacaAlCliente ? { sinElClientePropuesto: true as const } : {}),
     });
   }
 
@@ -352,6 +370,34 @@ export function PantallaDeFacturarEstadia({
           </div>
         </div>
       </section>
+      {propuesto === null ? null : (
+        <Superposicion
+          abierta={preguntando}
+          titulo={pasos.botones.emitir}
+          proposito="confirmar"
+          alCerrar={() => setPreguntando(false)}
+          cerrable
+          etiquetaDeCerrar={texto(diccionario, "salon.texto.escritorio_cerrar")}
+        >
+          <Texto>
+            {texto(diccionario, "fiscal.pantalla.confirmar_sin_cliente", {
+              cliente: propuesto.nombre,
+            })}
+          </Texto>
+          <div className={estilos["acciones"]}>
+            <div className={estilos["accion"]}>
+              <Boton ancho="completo" variante="secundaria" alTocar={() => setPreguntando(false)}>
+                {pasos.botones.volver}
+              </Boton>
+            </div>
+            <div className={estilos["accion"]}>
+              <Boton ancho="completo" alTocar={enviar}>
+                {pasos.botones.emitir}
+              </Boton>
+            </div>
+          </div>
+        </Superposicion>
+      )}
     </div>
   );
 }

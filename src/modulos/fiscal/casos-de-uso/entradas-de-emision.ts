@@ -185,6 +185,8 @@ export type DeOrigen = Readonly<{
   huellaSinCondicion: string;
   sucursalEsperadaId: SucursalId;
   totalEsperado: Importe;
+  totalDeLaOperacion: Importe;
+  clienteExentoONoAlcanzado: boolean;
 }>;
 
 /** Lo que solo puede dar una factura de origen. */

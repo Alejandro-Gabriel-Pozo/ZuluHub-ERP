@@ -114,6 +114,12 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
       "Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.",
     largoMaximo: 120,
   },
+  // Dueño, 29/12/2026 (acta A-111, D3; DEC-FIS-098): al sacar al cliente que la factura proponía.
+  "fiscal.pantalla.confirmar_sin_cliente": {
+    porDefecto: "Esta venta es de {cliente}. ¿La facturás sin nombre?",
+    marcadores: ["cliente"],
+    largoMaximo: 160,
+  },
   "fiscal.pantalla.pendientes_titulo": { porDefecto: "Pendientes de facturar" },
   // Decisión 175 (lo menos posible) y el patrón del aviso vacío de `listado.html`; el vacío de comprobantes («Todavía no emitiste comprobantes») sería falso acá.
   "fiscal.pantalla.pendientes_vacio": { porDefecto: "No hay ventas pendientes de facturar" },

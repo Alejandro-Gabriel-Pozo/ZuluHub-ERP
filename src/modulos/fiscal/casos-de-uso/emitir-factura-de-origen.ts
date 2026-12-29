@@ -84,6 +84,12 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
   servicio?: PeriodoDeServicio;
   /** Solo para una estadía: la factura lleva además consumos (productos), y sale como «productos y servicios». */
   incluyeProductos?: boolean;
+  /**
+   * La operación entera cuando se factura de a partes: el tope de consumidor final sin identificar se mira sobre el mayor entre esto y el total de la factura (dueño, 29/12/2026). Sin esto, el de la factura.
+   */
+  totalDeLaOperacion?: Importe;
+  /** El cliente de la operación es exento o no alcanzado: en letra B no se puede facturar sin identificarlo (dueño, 29/12/2026). */
+  clienteExentoONoAlcanzado?: boolean;
 }>;
 
 /** Errores propios de esta puerta; el resto son los de emitir (`ErrorPropioAlEmitir`), el guard y la empresa que no opera. */
@@ -143,6 +149,8 @@ export async function emitirFacturaDeOrigenEnTx(
       huellaSinCondicion: huellaDeLaFacturaDeOrigen(origen, comoManual, false),
       sucursalEsperadaId: entrada.sucursalEsperadaId,
       totalEsperado: entrada.totalEsperado,
+      totalDeLaOperacion: entrada.totalDeLaOperacion ?? entrada.totalEsperado,
+      clienteExentoONoAlcanzado: entrada.clienteExentoONoAlcanzado === true,
     },
   );
 }

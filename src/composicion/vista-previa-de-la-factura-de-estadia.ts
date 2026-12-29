@@ -10,6 +10,7 @@ import { sucursalId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { calcularRenglones } from "../modulos/fiscal/publico";
 import { cargosAFacturarEnTx, type CargosAFacturar } from "../modulos/reservas/publico";
+import { clientePropuestoEnTx, type ClientePropuesto } from "./cliente-propuesto";
 import {
   armarLaFacturaEnTx,
   consumosElegidos,
@@ -46,6 +47,7 @@ export type VistaPreviaDeEstadia = Readonly<{
   }>[];
   total: string;
   avisos: FacturaArmadaDeEstadia["alojamiento"];
+  clientePropuesto: ClientePropuesto | null;
 }>;
 
 function pendientesDe(cuenta: CargosAFacturar): VistaPreviaDeEstadia["pendientes"] {
@@ -101,7 +103,19 @@ async function enTx(
     noches: entrada.noches ?? pendientes.noches.map((n) => n.noche),
     consumos: entrada.consumos ?? pendientes.consumos.map((c) => c.cargoId),
   };
-  const nada = { pendientes, seleccion, renglones: [], total: "0.00", avisos: null };
+  const clientePropuesto = await clientePropuestoEnTx(
+    tx,
+    contexto.empresaId,
+    cuenta.clienteParteId,
+  );
+  const nada = {
+    clientePropuesto,
+    pendientes,
+    seleccion,
+    renglones: [],
+    total: "0.00",
+    avisos: null,
+  };
   if (seleccion.noches.length + seleccion.consumos.length === 0) return ok(nada);
   const consumos = consumosElegidos(cuenta, seleccion.consumos);
   if (consumos === null) return err("CARGOS_NO_PENDIENTES");
@@ -122,6 +136,7 @@ async function enTx(
   );
   if (!calculo.ok) return err("SIN_NADA_QUE_FACTURAR");
   return ok({
+    clientePropuesto,
     pendientes,
     seleccion,
     renglones: armada.valor.renglones.map((r, i) => ({

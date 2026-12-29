@@ -1,0 +1,33 @@
+import {
+  crearDirectorioDePartes,
+  datosDeReceptorSugeridos,
+  type ReceptorSugerido,
+} from "../modulos/clientes/publico";
+import type { EmpresaId } from "../primitivas/identificadores/marca";
+import type { TxDeApp } from "./conexiones";
+
+/**
+ * El cliente que la factura propone (dueño, 29/12/2026): el de la venta o el de la estadía. Quien factura lo ve y lo puede cambiar; sacarlo pide confirmación y queda registrado.
+ * SUPUESTO: sin documento que ARCA admita no se propone, porque una factura sin documento sale sin nombre.
+ */
+export type ClientePropuesto = ReceptorSugerido &
+  Readonly<{ documento: NonNullable<ReceptorSugerido["documento"]> }>;
+
+const directorio = crearDirectorioDePartes();
+
+export async function clientePropuestoEnTx(
+  tx: TxDeApp,
+  empresa: EmpresaId,
+  parteId: string | null,
+): Promise<ClientePropuesto | null> {
+  if (parteId === null) return null;
+  const datos = await directorio.datosParaReceptor(tx, empresa, parteId);
+  const sugerido = datos === null ? null : datosDeReceptorSugeridos(datos);
+  return sugerido === null || sugerido.documento === null
+    ? null
+    : { ...sugerido, documento: sugerido.documento };
+}
+
+/** ¿La norma obliga a identificar a ese cliente sin mirar el importe? (en letra B; lo decide fiscal). */
+export const esExentoONoAlcanzado = (cliente: ClientePropuesto | null): boolean =>
+  cliente?.condicionIva === "EXENTO" || cliente?.condicionIva === "IVA_NO_ALCANZADO";

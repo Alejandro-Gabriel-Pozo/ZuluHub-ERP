@@ -65,6 +65,27 @@ export const clienteInicial: ClienteEscrito = {
   condicionIva: "",
 };
 
+/** El cliente que la factura propone (el de la venta o la estadía), tal como lo manda el servidor. */
+export type ClientePropuestoParaLaPantalla = Readonly<{
+  nombre: string;
+  documento: Readonly<{ tipo: string; numero: string }>;
+  condicionIva: string | null;
+}>;
+
+/** Los campos del paso «Cliente» ya completados con el propuesto; el domicilio no se propone. */
+export function clienteDelPropuesto(c: ClientePropuestoParaLaPantalla | null): ClienteEscrito {
+  const documento = c === null ? null : documentoElegidoDe(c.documento.tipo);
+  return c === null || documento === null
+    ? clienteInicial
+    : {
+        documento,
+        numero: c.documento.numero,
+        nombre: c.nombre,
+        domicilio: "",
+        condicionIva: c.condicionIva ?? "",
+      };
+}
+
 export function conDocumento(c: ClienteEscrito, documento: DocumentoElegido): ClienteEscrito {
   // Cada tipo escribe y da formato distinto a su número: al cambiar de tipo se limpia (recortar un CUIT a DNI dejaría un documento válido pero equivocado).
   return { ...c, documento, numero: "" };

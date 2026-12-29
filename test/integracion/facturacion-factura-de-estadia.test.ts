@@ -393,6 +393,8 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       condicionDeVenta: ["CONTADO"],
       noches: [FECHA_DE_NEGOCIO, dia(1)],
       consumos: [consumo],
+      // La estadía tiene un cliente con documento: sin él se factura solo confirmándolo.
+      sinElClientePropuesto: true,
       ...cambios,
     });
     // Facturar es después de que rigen los datos fiscales del escenario.
@@ -456,6 +458,56 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     );
     expect(error(await emitir(p.alFacturar, p.entrada()))).toBe("CARGOS_NO_PENDIENTES");
     expect(await comprobantesDe(p.e.empresa)).toBe(1);
+  });
+
+  it("propone el cliente de la estadía; sacarlo sin confirmar no escribe nada y, confirmado, queda quién en la auditoría", async () => {
+    const p = await preparar();
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(
+        { transacciones: m.entorno as unknown as Transacciones<TxDeApp>, reglas: m.reglas },
+        p.alFacturar,
+        { estadiaId: p.estadiaId, sucursalId: p.e.sucursal },
+      ),
+    );
+    expect(vista.clientePropuesto).toMatchObject({ nombre: "Huésped", documento: { tipo: "DNI" } });
+    expect(error(await emitir(p.alFacturar, p.entrada({ sinElClientePropuesto: false })))).toEqual({
+      codigo: "RECEPTOR_INVALIDO",
+    });
+    expect(await comprobantesDe(p.e.empresa)).toBe(0);
+    const entrada = p.entrada();
+    const [uno, dos] = await Promise.all([
+      emitir(p.alFacturar, entrada),
+      emitir(p.alFacturar, entrada),
+    ]);
+    expect(valorDe(uno).comprobanteId).toBe(valorDe(dos).comprobanteId);
+    expect(await comprobantesDe(p.e.empresa)).toBe(1);
+    const auditado = await m.filas(
+      "select actor_persona_id, despues from auditoria where empresa_id = $1 and accion = 'ESTADIA_FACTURADA'",
+      [p.e.empresa],
+    );
+    expect(auditado).toHaveLength(1);
+    expect(auditado[0]?.["actor_persona_id"]).toBe(p.e.gerente.personaId);
+    expect(auditado[0]?.["despues"]).toHaveProperty("sinElClientePropuesto");
+  });
+
+  it("el tope de consumidor final se mira sobre toda la estadía: facturar una sola noche tampoco sale sin identificar", async () => {
+    const p = await preparar("12000000");
+    expect(
+      error(await emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO], consumos: [] }))),
+    ).toBe("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
+    expect(await comprobantesDe(p.e.empresa)).toBe(0);
+  });
+
+  it("un cliente exento no se saca: en letra B hay que identificarlo", async () => {
+    const p = await preparar();
+    await m.dueno.query("update parte set condicion_iva = 'EXENTO' where empresa_id = $1", [
+      p.e.empresa,
+    ]);
+    expect(error(await emitir(p.alFacturar, p.entrada()))).toEqual({
+      codigo: "RECEPTOR_INVALIDO",
+      campo: "documento",
+    });
+    expect(await comprobantesDe(p.e.empresa)).toBe(0);
   });
 
   it("la vista previa dice lo mismo que se emite y no escribe; sin elegir, propone todo lo pendiente", async () => {

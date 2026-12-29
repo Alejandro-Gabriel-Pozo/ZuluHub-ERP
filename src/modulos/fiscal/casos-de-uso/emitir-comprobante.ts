@@ -7,7 +7,7 @@ import { importeATexto, importesIguales } from "../../../primitivas/dinero/impor
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
-import type { OrigenDeComprobante } from "../dominio/comprobante-emitido";
+import { letraDeComprobante, type OrigenDeComprobante } from "../dominio/comprobante-emitido";
 import {
   armarComprobanteNuevo,
   type ContextoDeEmision,
@@ -266,13 +266,24 @@ export async function emitirEnTx(
   if (pedido.clase === "FACTURA" && contenido.valor.receptor.documento.tipo === "SIN_IDENTIFICAR") {
     const tope = topeVigente(await tx.topeDeConsumidorFinal.versiones(), hoy.valor);
     if (tope === null) return err("TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE");
+    // De a partes se mira la operación entera (la estadía), no esta factura sola.
+    const operacion = deOrigen?.totalDeLaOperacion.unidades ?? 0n;
     const medido = evaluarTopeDeConsumidorFinal(
       contenido.valor.receptor,
       pedido.clase,
-      contenido.valor.total.unidades,
+      operacion > contenido.valor.total.unidades ? operacion : contenido.valor.total.unidades,
       tope,
     );
     if (medido === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
+  }
+
+  // Un cliente exento o no alcanzado no se factura como consumidor final sin nombre en letra B: la norma obliga a identificarlo (dueño, 29/12/2026).
+  if (
+    deOrigen?.clienteExentoONoAlcanzado === true &&
+    contenido.valor.receptor.documento.tipo === "SIN_IDENTIFICAR" &&
+    letraDeComprobante(contenido.valor.tipo) === "B"
+  ) {
+    return err({ codigo: "RECEPTOR_INVALIDO", campo: "documento" });
   }
 
   // 6. Alta.
