@@ -22,6 +22,13 @@ export type EntradaDePersonasParaMostrar = Readonly<{ ids: readonly string[] }>;
 export type ErrorAlPedirPersonasParaMostrar =
   MotivoDeRechazo | ErrorDePersistencia | "ENTRADA_INVALIDA";
 
+/** Lo que se PERMITE pedir: hasta el tope de ids con forma de uuid, cada uno una vez; cualquier otra cosa, `null`. */
+function idsPedidos(ids: readonly string[]): PersonaId[] | null {
+  if (!Array.isArray(ids) || ids.length > MAXIMO_DE_PERSONAS_POR_CONSULTA) return null;
+  if (!ids.every((id) => typeof id === "string" && esUuidCanonico(id))) return null;
+  return [...new Set(ids)].map((id) => personaId(id as string));
+}
+
 /**
  * El valor con que se muestra a cada persona pedida, para las pantallas que hoy reciben solo ids (caja, ventas, cierre): su CORREO (el
  * dueño decidió que se muestre el correo, sin nombre: fila «Respuestas 24 a 27», 26A, del 15/11/2026). Pide `permisos.ver_propios` al guard
@@ -50,16 +57,42 @@ export function armarPersonasParaMostrar({
           () => tx.autorizacion.delActor(contexto),
         );
         if (!permiso.ok) return permiso;
-        // Lo que se PERMITE: una lista de hasta `MAXIMO_DE_PERSONAS_POR_CONSULTA` ids con forma de uuid; cualquier otra cosa se rechaza.
-        if (!Array.isArray(entrada.ids) || entrada.ids.length > MAXIMO_DE_PERSONAS_POR_CONSULTA) {
-          return err("ENTRADA_INVALIDA");
-        }
-        if (!entrada.ids.every((id) => typeof id === "string" && esUuidCanonico(id))) {
-          return err("ENTRADA_INVALIDA");
-        }
-        const pedidas = [...new Set(entrada.ids)].map(personaId);
+        const pedidas = idsPedidos(entrada.ids);
+        if (pedidas === null) return err("ENTRADA_INVALIDA");
         const filas = await tx.membresias.emailsDeMiembros(empresaId, pedidas);
         return ok(new Map(filas.map((fila) => [fila.personaId, fila.email])));
+      },
+    );
+  };
+}
+
+/**
+ * El «nombre para mostrar» de cada persona pedida en la empresa del contexto (DEC-IDE-017). Solo vuelven las que lo tienen cargado; qué se muestra sin él lo decide quien lo usa. Mismo permiso,
+ * mismo alcance y mismos topes que `personasParaMostrar`. Aparte y no dentro de ella: el dueño pidió el nombre en el informe de anulaciones y en la precuenta, no en cada pantalla.
+ */
+export function armarNombresDePersonas({
+  transacciones,
+  reglas,
+}: DependenciasDeConsultasDeIdentidad) {
+  return async function nombresDePersonas(
+    contexto: ContextoOperativo,
+    entrada: EntradaDePersonasParaMostrar,
+  ): Promise<Resultado<ReadonlyMap<PersonaId, string>, ErrorAlPedirPersonasParaMostrar>> {
+    return transacciones.ejecutar(
+      { contexto, aislamiento: "read committed", soloLectura: true },
+      async (
+        tx,
+      ): Promise<Resultado<ReadonlyMap<PersonaId, string>, ErrorAlPedirPersonasParaMostrar>> => {
+        const permiso = await exigirAccion(
+          reglas,
+          DECLARACIONES_DE_CONSULTAS.nombresDePersonas.accion,
+          () => tx.autorizacion.delActor(contexto),
+        );
+        if (!permiso.ok) return permiso;
+        const pedidas = idsPedidos(entrada.ids);
+        if (pedidas === null) return err("ENTRADA_INVALIDA");
+        const filas = await tx.membresias.nombresParaMostrar(contexto.empresaId, pedidas);
+        return ok(new Map(filas.map((fila) => [fila.personaId, fila.nombre])));
       },
     );
   };
