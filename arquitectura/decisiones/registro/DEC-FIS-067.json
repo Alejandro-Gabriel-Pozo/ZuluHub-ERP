@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-067",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con una nota de crédito parcial autorizada, la pantalla de anular propone el importe que falta acreditar, que se puede cambiar y no tiene tope.",
+  "que_cambia": "Abre en anular solo una parte con lo que falta por alícuota; sin notas, el total como antes. No cambia D-11 ni el aviso al 100 %. SUPUESTO de Padre hasta que responda el dueño: cuentan solo las autorizadas.",
+  "donde": "Dueño 28/12/2026 (vía Padre): Sí, que proponga lo que falta. Contar solo las notas autorizadas es de Padre (29/12/2026), pendiente de consulta al dueño sobre las que están en trámite en ARCA."
+}

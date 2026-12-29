@@ -14,7 +14,7 @@ import { Texto } from "../../primitivas/Texto";
 import estilos from "./PantallaDeAnularComprobante.module.css";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import {
-  anulacionTotal,
+  eleccionInicial,
   escribirImporte,
   pasarAUnaParte,
   problemaDelMotivo,
@@ -61,7 +61,7 @@ export function PantallaDeAnularComprobante({
   esperaEntreVerificacionesMs,
   diccionario = {},
 }: PropsDePantallaDeAnularComprobante) {
-  const [eleccion, setEleccion] = useState<EleccionDeAnulacion>(anulacionTotal);
+  const [eleccion, setEleccion] = useState<EleccionDeAnulacion>(() => eleccionInicial(factura));
   const [paso, setPaso] = useState<1 | 2>(1);
   const [motivo, setMotivo] = useState("");
   // DEC-FIS-045: la nota precarga la condición de la factura y la persona la ve antes de confirmar; sin ella (anterior a 0188), se pide.
@@ -188,17 +188,14 @@ export function PantallaDeAnularComprobante({
                 <span>{vista.queAnular.fila.rotulo}</span>
                 <span className={estilos["importe"]}>{vista.queAnular.fila.importe}</span>
               </p>
-              {cambiarDeModo}
             </>
           )}
+          {cambiarDeModo}
+          {/* En los dos modos se puede salir sin anular (DEC-PAN-138). */}
           <div className={estilos["acciones"]}>
-            {vista.queAnular.parcial ? (
-              <div className={estilos["accion"]}>{cambiarDeModo}</div>
-            ) : (
-              <a className={estilos["cancelar"]} href={vista.hrefDeCancelar}>
-                {vista.botones.cancelar}
-              </a>
-            )}
+            <a className={estilos["cancelar"]} href={vista.hrefDeCancelar}>
+              {vista.botones.cancelar}
+            </a>
             <div className={estilos["accion"]}>
               <Boton
                 ancho="completo"
