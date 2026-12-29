@@ -1600,3 +1600,18 @@ Y bueno eso te responde de si sabrías si es fijo o modificable. Por eso las opc
   - Sobre esto último, el orquestador lee (SUPUESTO suyo, en DEC-FIS-081): como el precio siempre es modificable, el sistema no puede saber si es fijo; se ofrecen las dos salidas (facturar la seña o dar recibo), decide quien factura, sin trabar el cobro y sin una marca nueva de precio fijo o modificable por tarifa.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-92. Importe propuesto al acreditar el resto de una factura
+
+- Fecha: 28/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño): «Cuando una factura ya tiene una nota de crédito parcial y se abre la pantalla para acreditar el resto, ¿querés que la pantalla proponga el importe que falta, por ejemplo $600, dejándote cambiarlo y sin poner ningún tope?»
+- Respuesta del dueño:
+
+```text
+Sí, que proponga lo que falta
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Se asienta en DEC-CCL-042. La pantalla propone el importe que falta por acreditar, editable y sin tope; el aviso al 100 % sigue y la regla «sin tope» (D-11) no cambia.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

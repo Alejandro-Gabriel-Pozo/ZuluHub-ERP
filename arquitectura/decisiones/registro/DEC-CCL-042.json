@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-042",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Con una nota de crédito parcial ya hecha, la pantalla para acreditar el resto propone el importe que falta, editable y sin tope.",
+  "que_cambia": "Antes proponía el total de la factura. El aviso al llegar al 100 % sigue y la regla «sin tope» (D-11) no cambia. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre): «Sí, que proponga lo que falta». Pregunta y respuesta literal: acta A-92."
+}
