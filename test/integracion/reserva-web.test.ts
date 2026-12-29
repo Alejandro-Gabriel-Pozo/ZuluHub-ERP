@@ -285,6 +285,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "permiteConsumos",
       "precio",
       "salida",
+      "salidaSiSaleHoy",
       "telefono",
       "tipo",
       "titular",
@@ -294,6 +295,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       estado: "CONFIRMADA",
       entrada: dia(0),
       salida: dia(2),
+      salidaSiSaleHoy: null,
       noches: 2,
       adultos: 2,
       menores: 1,
@@ -743,6 +745,9 @@ describe.skipIf(base === null)("reserva de la web", () => {
     const mitad = dato(await ver(r.reservaId)).habitaciones;
     expect(mitad.find((h) => h.id === uno)?.estado).toBe("EN_CASA");
     expect(mitad.find((h) => h.id === otro)?.estado).toBe("CONFIRMADA");
+    // Si se registrara la salida hoy quedaría la primera noche: con esa fecha la ficha avisa solo lo que queda.
+    expect(mitad.find((h) => h.id === uno)?.salidaSiSaleHoy).toBe(dia(1));
+    expect(mitad.find((h) => h.id === otro)?.salidaSiSaleHoy).toBeNull();
 
     expect(dato(await salida(uno))).toEqual({ estadiaId: uno, yaEstaba: false });
     expect(await estadoDe(uno)).toBe("FINALIZADA");

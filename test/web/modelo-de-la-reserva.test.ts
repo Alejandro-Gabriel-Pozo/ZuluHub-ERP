@@ -111,6 +111,7 @@ describe("armarLaReserva", () => {
       habitaciones: [
         habitacion({
           estado,
+          salidaSiSaleHoy: "2026-12-15",
           precio: {
             noches: totales.map((t, i) => noche(t, `2026-12-1${String(2 + i)}`)),
             total: null,
@@ -129,6 +130,18 @@ describe("armarLaReserva", () => {
         "El saldo no incluye 2 noches sin precio.",
       );
       expect(aviso(conNoches("EN_CASA", "100.00", "0.00"))).toBeNull();
+    });
+
+    it("si se va antes, cuenta solo las sin precio que quedan en la estadía", () => {
+      const datos = conNoches("EN_CASA", null, null, null);
+      const hasta = (salidaSiSaleHoy: string) =>
+        aviso({
+          ...datos,
+          habitaciones: datos.habitaciones.map((h) => ({ ...h, salidaSiSaleHoy })),
+        });
+      expect(hasta("2026-12-13")).toBe("El saldo no incluye 1 noche sin precio.");
+      expect(hasta("2026-12-14")).toBe("El saldo no incluye 2 noches sin precio.");
+      expect(hasta("2026-12-12")).toBeNull();
     });
 
     it("solo junto a «Registrar salida»: sin ese botón no sale, ni sin el precio leído", () => {

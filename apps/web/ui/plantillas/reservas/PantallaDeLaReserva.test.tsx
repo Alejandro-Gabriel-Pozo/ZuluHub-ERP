@@ -180,6 +180,7 @@ describe("PantallaDeLaReserva", () => {
         h.habitacion === "102"
           ? {
               ...h,
+              salidaSiSaleHoy: "2026-12-15",
               precio: {
                 noches: [{ noche: "2026-12-12", total, regalable: true, conceptos: [] }],
                 total,

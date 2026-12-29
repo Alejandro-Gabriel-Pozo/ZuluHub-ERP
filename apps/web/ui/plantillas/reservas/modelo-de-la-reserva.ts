@@ -89,6 +89,8 @@ export type DatosDeLaReserva = Readonly<{
     camaId: string | null;
     parteId: string | null;
     precio: PrecioLeido | null;
+    /** En la casa: la salida que queda si se registra hoy (la calcula el servidor). */
+    salidaSiSaleHoy?: string | null | undefined;
   }>[];
 }>;
 
@@ -259,7 +261,7 @@ function tarjetaDe(
         ? `${texto(d, "stock.accion.motivo")}: ${e.motivoDeCancelacion}`
         : null,
     botones,
-    avisoDeSalida: avisoAlRegistrarLaSalida(e.precio, botones, d),
+    avisoDeSalida: avisoAlRegistrarLaSalida(e, botones, d),
     titular:
       e.titular === datos.huesped.titular
         ? null

@@ -18,14 +18,16 @@ export const avisoDeNochesSinPrecio = (cuantas: number, d: DiccionarioResuelto):
     : texto(d, "reservas.cuenta.saldo_sin_noches", { noches: cuantasNoches(cuantas, d) });
 
 /**
- * Avisa, sin trabar, antes de registrar la salida (dueño, 29/12: «A, y que avise al registrar la salida»): una noche que nunca tuvo precio no se cobra después. Cuenta todas las sin precio de la estadía,
- * también las que todavía no pasaron (con una salida anticipada salen de la estadía). Sin el botón, o sin el precio leído, no dice nada.
+ * Avisa, sin trabar, antes de registrar la salida (dueño, 28/12: «A, y que avise al registrar la salida»): una noche que nunca tuvo precio no se cobra después. Cuenta solo las sin precio que QUEDAN en la
+ * estadía si se registra hoy (`salidaSiSaleHoy`, la regla del servidor): las que se pierden por irse antes no son para cargar. Sin el botón, sin el precio o sin esa fecha, no dice nada.
  */
 export const avisoAlRegistrarLaSalida = (
-  precio: PrecioLeido | null,
+  habitacion: Readonly<{ precio: PrecioLeido | null; salidaSiSaleHoy?: string | null | undefined }>,
   botones: readonly BotonDeLaHabitacion[],
   d: DiccionarioResuelto,
-): string | null =>
-  precio === null || !botones.some((b) => b.accion === "salida")
-    ? null
-    : avisoDeNochesSinPrecio(precio.noches.filter((n) => n.total === null).length, d);
+): string | null => {
+  const { precio, salidaSiSaleHoy: hasta } = habitacion;
+  if (precio === null || hasta == null || !botones.some((b) => b.accion === "salida")) return null;
+  const quedan = precio.noches.filter((n) => n.total === null && n.noche < hasta);
+  return avisoDeNochesSinPrecio(quedan.length, d);
+};
