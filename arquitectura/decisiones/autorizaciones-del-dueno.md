@@ -2555,3 +2555,15 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
   - El primero es el criterio de cómo construirlos. INTERPRETACIÓN del orquestador, no decisión del dueño: vale para las necesidades en que una referencia no existe y hoy se deja escribir libre (elegir entre las existentes o dar de alta, y el servidor rechaza lo demás) y para la forma de esos PR. No cierra ninguna decisión ajena.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-121. Tope de archivos declarados en la prueba de alcance
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño): «¿Autorizás subir de 32 a 33 el tope de archivos declarados en la prueba de alcance, declarando `nombre-o-razon-social.ts`, para destrabar #1541, #1527 y el PR final?»
+- Respuesta del dueño (quien: dueño), en el chat del orquestador:
+
+```text
+Sí, autorizo subir el tope a 33
+```
+
+- Origen: lo transmitió el orquestador.
