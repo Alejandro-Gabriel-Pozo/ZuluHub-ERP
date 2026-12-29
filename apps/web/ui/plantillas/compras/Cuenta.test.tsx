@@ -18,7 +18,8 @@ import { textosDeCuenta } from "./cuenta/textos-de-cuenta";
  * La cuenta del proveedor (Compras CP-2c-1) en un navegador real: «Pagar a cuenta» y «Registrar anticipo» no guardan sin lo necesario, un doble toque es UN solo envío, el repetido se ve como éxito, el reparto del anticipo
  * se precarga en partes iguales (el sobrante a la primera) y no guarda si no suma 100, «Quitar» una retención no llama al servidor, «Anular» pide el motivo, y el operador no ve nada. Sin violaciones de accesibilidad (axe).
  */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const refrescar = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refrescar }) }));
 
 const GENERICO = {
   codigo: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -76,6 +77,38 @@ const guardar = (dialogo: ReturnType<typeof page.getByRole>) =>
   dialogo.getByRole("button", { name: "Guardar" });
 
 describe("PanelDeCuenta · Pagar a cuenta", () => {
+  it("con el aviso de otro pago no vuelve a leer la ficha y el mismo «Guardar» registra igual; viaja lo que se vio de cada factura", async () => {
+    refrescar.mockClear();
+    const aviso = {
+      codigo: "COMPRAS_OTRO_PAGO_REGISTRADO",
+      clave: "compras.pagos.otro_pago_mientras_mirabas",
+      presentacion: "AVISO",
+      parametros: { importe: "1200.00" },
+    } as never;
+    const accion = vi
+      .fn<Accion>(() => Promise.resolve(CUENTA_INICIAL))
+      .mockImplementationOnce(() => Promise.resolve({ estado: "ERROR", error: aviso }));
+    await render(panel(accion, "PAGO"));
+    const dialogo = await abrir("Pagar a cuenta");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio 1"), "TRANSFERENCIA");
+    await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "400");
+    tocar(guardar(dialogo));
+    await expect.element(dialogo.getByText(/mirabas la pantalla: \$\s1\.200,00\./)).toBeVisible();
+    // Con el aviso puesto no se muestra cuánto «se cancela de la deuda»: puede que ya no se deba nada.
+    expect(dialogo.getByText(/Se cancela de la deuda/).elements()).toHaveLength(0);
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await expect.element(guardar(dialogo)).toBeEnabled();
+    tocar(guardar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
+    const [primero, segundo] = accion.mock.calls.map((llamada) => llamada[1]);
+    const visto = `visto:${FACTURAS[0]?.comprobanteId ?? ""}`;
+    expect(primero?.get(visto)).toBe("500.00|");
+    expect(segundo?.get(visto)).toBe("500.00|");
+    expect(primero?.get("avisado")).toBeNull();
+    expect(segundo?.get("avisado")).toBe("1200.00");
+    expect(refrescar).not.toHaveBeenCalled();
+  });
+
   it("«Guardar» queda apagado sin medio e importe; con transferencia viajan la fecha, el modo, el medio y el importe; sin violaciones de accesibilidad", async () => {
     const accion = vi.fn<Accion>(() => Promise.resolve(CUENTA_INICIAL));
     await render(panel(accion, "PAGO"));

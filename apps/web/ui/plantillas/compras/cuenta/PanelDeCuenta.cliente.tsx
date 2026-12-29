@@ -12,7 +12,6 @@ import { CampoNumero } from "../../../componentes/CampoNumero";
 import { OpcionesExcluyentes } from "../../../componentes/OpcionesExcluyentes";
 import { Selector } from "../../../componentes/Selector";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
-import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
 import { useFormularioConReintento } from "../../../patrones/useFormularioConReintento";
@@ -45,6 +44,8 @@ import {
   PreguntasDelPedido,
   type PedidoDeLasFacturas,
 } from "./PreguntasDelPedido.cliente";
+import { ErrorDelPago } from "./ErrorDelPago";
+import { conLoQueSeVio, esElAvisoDeOtroPago } from "./lo-que-se-vio";
 import { FacturasAElegir } from "./FacturasAElegir.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
@@ -112,7 +113,7 @@ export function PanelDeCuenta({
       porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
-  const envio = useFormularioConReintento(accion, CUENTA_INICIAL);
+  const envio = useFormularioConReintento(conLoQueSeVio(accion, facturas), CUENTA_INICIAL);
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
@@ -121,7 +122,8 @@ export function PanelDeCuenta({
   }, [ruta]);
   useEffect(() => {
     // Un rechazo puede ser porque otra persona ya actuó: la ficha de atrás se vuelve a leer (y la clave del intento se renueva).
-    if (huboError) router.refresh();
+    // Con el aviso de otro pago NO se vuelve a leer: lo elegido tiene que seguir ahí para poder registrar igual.
+    if (huboError && !esElAvisoDeOtroPago(resultado)) router.refresh();
   }, [huboError, resultado, router]);
 
   const titulo = tipo === "PAGO" ? textos.pagarACuenta : textos.registrarAnticipo;
@@ -355,7 +357,7 @@ export function PanelDeCuenta({
                     <Aviso tono="aviso">{textos.sumaDePorcentajes}</Aviso>
                   ) : null}
                 </Pila>
-              ) : (
+              ) : esElAvisoDeOtroPago(resultado) ? null : (
                 <Pila separacion={1}>
                   <Texto>
                     {textos.seCancelaDeLaDeuda}: {formatearImporte(resumen.seCancela)}
@@ -375,7 +377,7 @@ export function PanelDeCuenta({
                 }}
                 textos={textos}
               />
-              {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
+              <ErrorDelPago resultado={resultado} />
               <BotonesDeGuardarConReintento
                 listo={listo}
                 envio={envio}

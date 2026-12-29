@@ -30,7 +30,7 @@ import {
   hoyParaElPago,
 } from "./pago-de-factura";
 import { dependenciasDeSesion } from "./sesion";
-import { respuestasSobrePedidosDe } from "./respuestas-sobre-pedidos";
+import { loQueSeVioDe, respuestasSobrePedidosDe } from "./respuestas-sobre-pedidos";
 
 /**
  * La cuenta del proveedor (Compras CP-2c-1): «Pagar a cuenta», «Registrar anticipo» y anular un pago o una retención. Finas a propósito (ADR-015, punto 2): la empresa y quién actúa salen de la SESIÓN, nunca del formulario ni de
@@ -207,6 +207,7 @@ export async function pagarACuentaDelProveedor(
         retenciones: retencionesDe(datos),
         ...cajaDe(datos),
         ...respuestasSobrePedidosDe(datos),
+        ...loQueSeVioDe(datos),
         ...(modo === "ELEGIR" ? { imputaciones: facturasDe(datos) } : { loMasAntiguo: true }),
       }),
     ),

@@ -36,6 +36,7 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
         "c.ticket_id as ticket_id",
         "c.folio_id as folio_id",
         sql<string | null>`r.noche::text`.as("noche"),
+        "r.clave_de_ocupacion as clave",
         sql<string>`c.importe::text`.as("importe"),
         sql<string>`c.fecha_negocio::text`.as("fecha_negocio"),
         "c.anula_cargo_id as anula_cargo_id",
@@ -50,6 +51,7 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
     renglonId: f.renglon_id,
     productoId: f.producto_id,
     noche: f.noche,
+    clave: f.clave,
     ticketId: f.ticket_id,
     importe: f.importe,
     fechaNegocio: f.fecha_negocio,
@@ -222,14 +224,14 @@ export function crearRepositorioDeCuenta(db: Kysely<ReservasDb>): RepositorioDeC
         .execute();
       return filas.map(aCargo);
     },
-    async saldo(empresa, cuentaId) {
+    async sumaDeLosCargos(empresa, cuentaId) {
       const f = await db
         .selectFrom("cargo_de_folio")
-        .select(sql<string>`coalesce(sum(importe), 0)::numeric(18,2)::text`.as("saldo"))
+        .select(sql<string>`coalesce(sum(importe), 0)::numeric(18,2)::text`.as("suma"))
         .where("empresa_id", "=", empresa)
         .where("folio_id", "=", cuentaId)
         .executeTakeFirstOrThrow();
-      return f.saldo;
+      return f.suma;
     },
   };
 }

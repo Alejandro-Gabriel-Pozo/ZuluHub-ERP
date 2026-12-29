@@ -40,7 +40,8 @@ export type PrecioLeido = Readonly<{
  * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Si no hay con qué (ni una tarifa ni precio a mano), se dice quién lo resuelve (DEC-PAN-138) nombrando un permiso que ALCANCE:
  * «Ajustar el precio pactado» basta solo para escribirlo a mano; el de tarifa no (pide además verlas). Sin concepto de dónde tomarlo, o viendo las tarifas y que ninguna sirva, hace falta una tarifa.
  */
-function ponerDe(
+/** Si «Poner precio» se ofrece (ventana) o qué falta para poder (aviso). La usa también «Cuenta de la estadía». */
+export function ponerDe(
   precio: PrecioLeido,
   sinPrecio: number,
   ajustar: boolean,

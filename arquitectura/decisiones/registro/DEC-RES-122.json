@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Noche sin precio: la cuenta avisa «El saldo no incluye (N noches) sin precio.» y, si ninguna tiene precio y no hay consumos ni cobros, el saldo dice «Sin precio».",
-  "que_cambia": "El aviso dice «1 noche» o la cantidad de noches, según corresponda. Sin construir.",
+  "que_cambia": "El aviso dice «1 noche» o la cantidad de noches, según corresponda. Texto construido en #1478.",
   "donde": "Dueño 28/12/2026 (vía Padre): «La A, y que el saldo diga «Sin precio»». Preguntas y respuestas: acta A-85."
 }

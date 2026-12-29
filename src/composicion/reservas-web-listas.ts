@@ -65,12 +65,14 @@ export type DependenciasDeReservasWeb = Readonly<{
     | "cambiarArmadoDeLaEstadia"
     | "vincularEstadiaConCliente"
     | "ajustarPrecio"
+    | "pasarNochesALaCuenta"
     | "quitarRenglones"
     | "copiarPrecioPactado"
     | "pactarPrecio"
   >;
   consultas: () => Pick<
     ConsultasDeReservas,
+    | "cuentaDeLaEstadia"
     | "listarTiposDeHabitacion"
     | "listarTiposDeEmpresa"
     | "listarHabitaciones"

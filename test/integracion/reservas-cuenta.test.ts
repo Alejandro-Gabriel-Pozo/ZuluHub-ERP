@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { Capacidad } from "../../src/modulos/reservas/publico";
@@ -6,6 +7,11 @@ import type { Resultado } from "../../src/primitivas/resultado/resultado";
 import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import { productoDeBase } from "./catalogo-apoyo";
 import { crearBaseAparte, crearEntornoDePrueba } from "./entorno";
+import {
+  pasarLasNochesALaCuenta,
+  verLaCuentaDeLaEstadia,
+  type DependenciasDeCuentaDeEstadiaWeb,
+} from "../../src/composicion/cuenta-de-estadia-web";
 import { ahoraDeLaCorrida, hoyDeNegocio } from "./reloj-de-la-corrida";
 import {
   armarCasosDeReservas,
@@ -48,6 +54,20 @@ const valor = <T, E>(r: Resultado<T, E>): T => {
   return r.valor;
 };
 const error = <T, E>(r: Resultado<T, E>): E | null => (r.ok ? null : r.error);
+const MIGRACION_0256 = new URL(
+  "../../migraciones/0256_cuenta_de_estadia_sin_documento.sql",
+  import.meta.url,
+);
+const REVERSION_0256 = new URL(
+  "../../migraciones/reversiones/0256_revertir_cuenta_de_estadia_sin_documento.sql",
+  import.meta.url,
+);
+const reglaPideDocumento = async (cliente: pg.Client): Promise<boolean> =>
+  (
+    await cliente.query<{ pide: boolean }>(
+      "select position('documento_numero' in pg_get_functiondef('public.folio_validar_alta'::regproc)) > 0 as pide",
+    )
+  ).rows[0]?.pide === true;
 /** La 01:30 de Argentina de un día (UTC-3, sin horario de verano). */
 const a0130 = (fecha: string): Date => new Date(`${fecha}T01:30:00-03:00`);
 
@@ -203,6 +223,51 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       ).toBe("CLAVE_REUTILIZADA");
     });
 
+    it("con el documento faltante la cuenta se abre igual; dos aperturas a la vez dejan una sola (DEC-RES-118)", async () => {
+      const sinDocumento = id();
+      await dueno.query(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
+         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Sin documento', true, $3)`,
+        [sinDocumento, m.empresa, m.persona],
+      );
+      const e = await enCasa({ parte: sinDocumento });
+      const abrir = () => casos.abrirCuentaDeLaEstadia(m.ctx(), { id: id(), estadiaId: e.id });
+      const [una, otra] = await Promise.all([abrir(), abrir()]);
+      expect([una.ok, otra.ok]).toEqual([true, true]);
+      expect(
+        (
+          await dueno.query<{ n: string }>(
+            "select count(*)::text as n from folio where empresa_id = $1 and responsable_parte_id = $2",
+            [m.empresa, sinDocumento],
+          )
+        ).rows[0]?.n,
+      ).toBe("1");
+    });
+
+    it("la reversión de la 0256 frena (55000) si hay una cuenta sin documento y la regla queda como estaba", async () => {
+      await expect(dueno.query(await readFile(REVERSION_0256, "utf8"))).rejects.toMatchObject({
+        code: "55000",
+      });
+      expect(await reglaPideDocumento(dueno)).toBe(false);
+    });
+
+    it("sin esas cuentas, la reversión de la 0256 vuelve a pedir documento, se puede repetir y la migración se vuelve a aplicar", async () => {
+      const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+      const cliente = new pg.Client({ connectionString: aparte.base.dueno });
+      await cliente.connect();
+      try {
+        const reversion = await readFile(REVERSION_0256, "utf8");
+        await cliente.query(reversion);
+        await cliente.query(reversion);
+        expect(await reglaPideDocumento(cliente)).toBe(true);
+        await cliente.query(await readFile(MIGRACION_0256, "utf8"));
+        expect(await reglaPideDocumento(cliente)).toBe(false);
+      } finally {
+        await cliente.end();
+        await aparte.destruir();
+      }
+    });
+
     it("sin cliente identificado no se abre; con otro responsable lo decide gerencia o administración", async () => {
       const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
       const sin = await enCasa({ parte: null });
@@ -211,8 +276,8 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       ).toBe("CLIENTE_NO_IDENTIFICADO");
       const atajo = id();
       await dueno.query(
-        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
-         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Alta rápida', true, $3)`,
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, estado, creado_por)
+         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Ficha inactiva', true, 'INACTIVA', $3)`,
         [atajo, m.empresa, m.persona],
       );
       const e = await enCasa();
@@ -253,7 +318,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       const e = await enCasa();
       const pase = { id: id(), estadiaId: e.id, renglonIds: e.renglones.slice(0, 2) };
       expect(valor(await casos.pasarNochesALaCuenta(operadorLuego(), pase))).toMatchObject({
-        saldo: "200.00",
+        sumaDeLosCargos: "200.00",
         yaEstaba: false,
       });
       expect(valor(await casos.pasarNochesALaCuenta(operadorLuego(), pase)).yaEstaba).toBe(true);
@@ -267,7 +332,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       ).toBe("CLAVE_REUTILIZADA");
       expect((await cargosDe(e.id)).map((c) => c.importe)).toEqual(["100.00", "100.00"]);
       const cuenta = await cuentaDe(e.id);
-      expect(cuenta.saldo).toBe("200.00");
+      expect(cuenta.enLaCuenta).toBe("200.00");
       expect(cuenta.sinPasar.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
     });
 
@@ -302,8 +367,19 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       );
       valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
       const cuenta = await cuentaDe(e.id);
-      expect(cuenta.saldo).toBe("200.00");
+      expect(cuenta.enLaCuenta).toBe("200.00");
       expect(cuenta.sinPasar.map((r) => r.noche)).toEqual([dia(2), dia(3)]);
+    });
+
+    it("la salida no se traba aunque el cliente sea un exento sin CUIT (DEC-FIS-066): la regla es de la factura, no de la salida", async () => {
+      const exento = id();
+      await dueno.query(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, documento_tipo, documento_numero, condicion_iva, creado_por)
+         values ($1, $2, gen_random_uuid(), 'HUMANA', 'Exento Sin Cuit', 'DNI', '30123456', 'EXENTO', $3)`,
+        [exento, m.empresa, m.persona],
+      );
+      const e = await enCasa({ parte: exento });
+      expect(error(await casos.registrarSalida(m.ctx(), { estadiaId: e.id }))).toBeNull();
     });
 
     it("las noches no dormidas van como cargo aparte, con la estadía finalizada, y una sola vez aunque lo pidan dos a la vez", async () => {
@@ -342,7 +418,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         "NOCHE_NO_DORMIDA",
         "NOCHE_NO_DORMIDA",
       ]);
-      expect((await cuentaDe(e.id)).saldo).toBe("200.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("200.00");
     });
 
     it("dos pases a la vez de las mismas noches dejan un solo cargo por noche y una sola cuenta", async () => {
@@ -419,7 +495,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         ["70.00", false, false],
         ["100.00", false, false],
       ]);
-      expect((await cuentaDe(e.id)).saldo).toBe("170.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("170.00");
     });
 
     it("ponerla en cero baja el saldo: pide cortesía Y ajustar precio; la cortesía delegada sola alcanza solo si la noche no está en la cuenta", async () => {
@@ -456,11 +532,11 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
         ),
       ).toBe("CORTESIA_SIN_MOTIVO");
       expect(error(await casos.ajustarPrecio(soloCortesia, aCero(0)))).toBe("SIN_PERMISO");
-      expect((await cuentaDe(e.id)).saldo).toBe("200.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("200.00");
       valor(await casos.ajustarPrecio(soloCortesia, aCero(2)));
       const regalo = aCero(0);
       valor(await casos.ajustarPrecio(losDos, regalo));
-      expect((await cuentaDe(e.id)).saldo).toBe("100.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("100.00");
       // Quién, cuándo y por qué quedan en la operación y en la noche.
       const rastro = await dueno.query<{ por: string; cuando: Date; motivo: string }>(
         `select p.hecho_por as por, p.hecho_en as cuando, r.motivo_de_cortesia as motivo
@@ -483,7 +559,7 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
           motivo: "No correspondía",
         }),
       );
-      expect((await cuentaDe(e.id)).saldo).toBe("100.00");
+      expect((await cuentaDe(e.id)).enLaCuenta).toBe("100.00");
       expect((await cargosDe(e.id)).length).toBe(3);
     });
   });
@@ -511,6 +587,156 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
           [e.id],
         ),
       ).toBe(0);
+    });
+
+    it("la lectura para la pantalla dice de quién es, los nombres de lo que figura y qué noches hoy se pueden pasar, con la misma regla del pase", async () => {
+      const e = await enCasa();
+      const antes = await cuentaDe(e.id);
+      expect(antes).toMatchObject({
+        cuenta: null,
+        enLaCuenta: "0.00",
+        saldo: "400.00",
+        delCliente: null,
+        estadia: { titular: "Ana Pérez", estado: "EN_CASA", entrada: dia(0), salida: dia(4) },
+      });
+      expect(antes.productos.map((p) => p.id)).toEqual([alojamiento]);
+      // Hoy solo se puede la noche de la entrada: las que siguen todavía no llegaron.
+      const posibles = antes.sinPasar.filter((r) => r.sePuedePasar).map((r) => r.id);
+      expect(posibles).toHaveLength(1);
+      const aunNo = antes.sinPasar.find((r) => !r.sePuedePasar);
+      expect(aunNo).toMatchObject({ noche: dia(1), desde: dia(2) });
+      expect(
+        error(
+          await casos.pasarNochesALaCuenta(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: [aunNo?.id ?? ""],
+          }),
+        ),
+      ).toBe("NOCHE_TODAVIA_NO_SE_PUEDE_PASAR");
+      valor(
+        await casos.pasarNochesALaCuenta(m.ctx(), {
+          id: id(),
+          estadiaId: e.id,
+          renglonIds: posibles,
+        }),
+      );
+      const despues = await cuentaDe(e.id);
+      expect(despues.sinPasar.some((r) => r.sePuedePasar)).toBe(false);
+      expect(despues.cargos).toHaveLength(1);
+      expect(despues.delCliente).toBeNull();
+    });
+
+    it("avisa del cliente que falta o de su documento", async () => {
+      const sin = await enCasa({ parte: null });
+      expect((await cuentaDe(sin.id)).delCliente).toBe("SIN_CLIENTE");
+      const sinDocumento = await crearParte(dueno, m);
+      const e = await enCasa({ parte: sinDocumento });
+      await dueno.query(
+        "update parte set documento_tipo = null, documento_numero = null, documento_pais = null where id = $1",
+        [sinDocumento],
+      );
+      expect((await cuentaDe(e.id)).delCliente).toBe("SIN_DOCUMENTO");
+    });
+
+    it("por la pantalla: pasar con doble clic y dos personas a la vez deja un solo cargo por noche; la sucursal ajena no ve nada", async () => {
+      const web = {
+        casosDeUso: () => casos,
+        consultas: () => consultas,
+        consultasDeVentas: () => ({
+          fichaDelTicketDelDia: () =>
+            Promise.resolve({ ok: false as const, error: "SIN_PERMISO" as const }),
+        }),
+        respuesta: { registrar: () => undefined },
+      } as unknown as DependenciasDeCuentaDeEstadiaWeb;
+      const e = await enCasa();
+      const ver = async () => {
+        const r = await verLaCuentaDeLaEstadia(web, m.ctx(), m.sucursal, e.id);
+        if (!r.ok) throw new Error(JSON.stringify(r.error));
+        return r.dato;
+      };
+      const antes = await ver();
+      expect(antes).toMatchObject({
+        abierta: false,
+        saldo: "400.00",
+        habitacion: expect.any(String) as string,
+      });
+      expect(antes.entro).toBe(true);
+      expect(antes.paraPasar).toHaveLength(1);
+      const pasar = (clave: string) =>
+        pasarLasNochesALaCuenta(web, m.ctx(), m.sucursal, {
+          estadiaId: e.id,
+          clave,
+          renglonIds: antes.paraPasar,
+        });
+      // El mismo envío dos veces (doble clic): la misma respuesta.
+      const clave = id();
+      const [a, b] = await Promise.all([pasar(clave), pasar(clave)]);
+      expect([a.ok, b.ok]).toEqual([true, true]);
+      // Otra persona con la pantalla vieja: se le avisa que los datos cambiaron y no se pasa nada de nuevo.
+      const tarde = await pasar(id());
+      expect(tarde).toMatchObject({
+        ok: false,
+        error: { codigo: "FISCAL_VERSION_DESACTUALIZADA" },
+      });
+      const despues = await ver();
+      expect(despues.cargos).toHaveLength(1);
+      expect(despues.saldo).toBe("400.00");
+      expect(despues.paraPasar).toEqual([]);
+      expect(despues.noches.every((n) => n.desde !== null)).toBe(true);
+      expect((await verLaCuentaDeLaEstadia(web, m.ctx(), otra.sucursal, e.id)).ok).toBe(false);
+      expect((await verLaCuentaDeLaEstadia(web, m.ctx(), "", e.id)).ok).toBe(false);
+    });
+
+    it("SIN DOCUMENTO SE PUEDE pasar: la cuenta se abre, queda un cargo y la pantalla sigue avisando (DEC-RES-118)", async () => {
+      const sinDocumento = await crearParte(dueno, m);
+      const e = await enCasa({ parte: sinDocumento });
+      await dueno.query(
+        "update parte set documento_tipo = null, documento_numero = null, documento_pais = null where id = $1",
+        [sinDocumento],
+      );
+      const web = {
+        casosDeUso: () => casos,
+        consultas: () => consultas,
+        consultasDeVentas: () => ({ fichaDelTicketDelDia: () => Promise.reject(new Error("no")) }),
+        respuesta: { registrar: () => undefined },
+      } as unknown as DependenciasDeCuentaDeEstadiaWeb;
+      const ver = async () => {
+        const r = await verLaCuentaDeLaEstadia(web, m.ctx(), m.sucursal, e.id);
+        if (!r.ok) throw new Error(JSON.stringify(r.error));
+        return r.dato;
+      };
+      const antes = await ver();
+      const pasado = await pasarLasNochesALaCuenta(web, m.ctx(), m.sucursal, {
+        estadiaId: e.id,
+        clave: id(),
+        renglonIds: antes.paraPasar,
+      });
+      expect(pasado.ok).toBe(true);
+      const despues = await ver();
+      expect(despues).toMatchObject({ abierta: true, delCliente: "SIN_DOCUMENTO" });
+      expect(despues.cargos).toHaveLength(1);
+      expect(despues.saldo).toBe("400.00");
+    });
+
+    it("NOCHE SIN PRECIO: la lectura las nombra y no las suma al saldo; con precio no hay ninguna", async () => {
+      const sinPrecio = valor(
+        await casos.crearEstadia(m.ctx(), {
+          id: id(),
+          habitacionId: await habitacion(),
+          entrada: dia(0),
+          salida: dia(2),
+          titular: "Sin Precio",
+          adultos: 2,
+          menores: 0,
+        }),
+      ).estadia;
+      expect(await cuentaDe(sinPrecio.id)).toMatchObject({
+        nochesSinPrecio: [dia(0), dia(1)],
+        saldo: "0.00",
+      });
+      const conPrecio = await enCasa();
+      expect((await cuentaDe(conPrecio.id)).nochesSinPrecio).toEqual([]);
     });
 
     it("otra empresa no ve ni carga la cuenta ajena", async () => {

@@ -1,6 +1,6 @@
 /**
  * Los textos de la cuenta bancaria del proveedor (0281; prefijo `compras.cuentas.`): la ficha, la carga de facturas y el pedido de pago. Los aprobó el dueño el 25/12/2026 (DEC-COM-250); «CBU cargado y confirmado»
- * es un supuesto del orquestador, pendiente de su OK (DEC-COM-251).
+ * y «Reenviar», el 26/12 (DEC-COM-251).
  */
 const USO = [
   {
@@ -54,7 +54,16 @@ const DUENO_5 = { decision: "DEC-COM-257" } as const;
 const CORRECCION = { decision: "DEC-COM-261" } as const;
 const SIN_CONTACTO = { decision: "DEC-COM-262" } as const;
 const DUENO = { decision: "DEC-COM-250" } as const;
-const PADRE = { decision: "DEC-COM-251" } as const;
+const DUENO_7 = { decision: "DEC-COM-263" } as const;
+/** El aviso al pagar a cuenta sale por el código de error de compras. */
+const USO_AL_PAGAR_A_CUENTA = [
+  {
+    como: "FUNCION",
+    archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+    nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+  },
+] as const;
+const DUENO_6 = { decision: "DEC-COM-251" } as const;
 
 export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   "compras.cuentas.titulo": {
@@ -79,7 +88,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   },
   "compras.cuentas.cargar": {
     porDefecto: "Cargar CBU",
-    usos: USO,
+    usos: [...USO, ...USO_AL_PEDIR],
     fuente: DUENO,
   },
   "compras.cuentas.cuit_del_titular": {
@@ -143,7 +152,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   "compras.cuentas.cargado_y_chequeado": {
     porDefecto: "CBU cargado y confirmado",
     usos: USO,
-    fuente: PADRE,
+    fuente: DUENO_6,
   },
   "compras.cuentas.con_problema": {
     porDefecto: "Con problema",
@@ -169,7 +178,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     porDefecto:
       "Este CBU tiene un problema. Cargá el número de nuevo y confirmalo para que salga en el mail.",
     largoMaximo: 120,
-    usos: USO_DE_PEDIDOS,
+    usos: [...USO_DE_PEDIDOS, ...USO_AL_PEDIR],
     fuente: DUENO_2,
   },
   "compras.cuentas.para_resolver": {
@@ -186,7 +195,7 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   "compras.cuentas.reenviar": {
     porDefecto: "Reenviar",
     usos: USO_DE_PEDIDOS,
-    fuente: PADRE,
+    fuente: DUENO_6,
   },
   "compras.cuentas.como_se_hablo": {
     porDefecto: "Cómo se habló",
@@ -331,5 +340,13 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     largoMaximo: 106,
     usos: USO,
     fuente: SIN_CONTACTO,
+  },
+  "compras.pagos.otro_pago_mientras_mirabas": {
+    porDefecto:
+      "Se registró otro pago de esta factura mientras mirabas la pantalla: $\u00a0{importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.",
+    marcadores: ["importe"],
+    largoMaximo: 200,
+    usos: USO_AL_PAGAR_A_CUENTA,
+    fuente: DUENO_7,
   },
 } as const;

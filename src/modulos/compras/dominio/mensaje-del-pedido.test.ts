@@ -182,3 +182,62 @@ describe("el correo del pedido de pago", () => {
     expect(nombreDelTipoDeComprobante(null)).toBe("Comprobante");
   });
 });
+
+describe("bordes del correo del pedido", () => {
+  const factura = BASE.facturas[1] as (typeof BASE.facturas)[number];
+
+  it("sin sucursales, el asunto es solo el proveedor", () => {
+    const m = armarMensajeDelPedido({ ...BASE, porSucursal: [] });
+    expect(m.asunto).toBe("Pedido de pago · Frigorífico del Sur");
+  });
+
+  it("sin punto de venta o sin número, la línea no inventa un número", () => {
+    for (const cambio of [{ puntoDeVenta: null }, { numero: null }]) {
+      const m = armarMensajeDelPedido({ ...BASE, facturas: [{ ...factura, ...cambio }] });
+      expect(m.texto).toContain("\nFactura B · 01/12/2026 · $ 1.500,50\n");
+    }
+  });
+
+  it("los blancos de titular, banco, sucursal, nota y archivos se colapsan; varios archivos van separados por coma", () => {
+    const m = armarMensajeDelPedido({
+      ...BASE,
+      facturas: [
+        {
+          ...factura,
+          nombreDelTipo: " Factura   B ",
+          reparto: [{ sucursal: " Norte \n ", porcentaje: "100.00" }],
+        },
+      ],
+      porSucursal: [{ sucursal: " Norte \t", total: "1.00" }],
+      nota: "  dos \n líneas ",
+      archivos: [" a.pdf ", "b\n.pdf"],
+      cuenta: {
+        titular: " Uno \n Dos ",
+        cuit: "30123456789",
+        banco: " Banco \t X ",
+        cbu: "1",
+        alias: null,
+      },
+    });
+    expect(m.texto).toContain("\nFactura B 0012-00000007 · 01/12/2026 · repartida Norte 100 % · ");
+    expect(m.texto).toContain("\nLe toca a cada sucursal: Norte $ 1,00\n");
+    expect(m.texto).toContain("\nNota: dos líneas\n");
+    expect(m.texto).toContain("\na.pdf, b .pdf\n");
+    expect(m.texto).toContain("\nTitular: Uno Dos · CUIT 30123456789\nBanco: Banco X\nCBU: 1\n");
+    expect(m.texto.endsWith("retención.\n")).toBe(true);
+  });
+
+  it("solo se saca el «,00» del final del porcentaje", () => {
+    const m = armarMensajeDelPedido({
+      ...BASE,
+      facturas: [{ ...factura, reparto: [{ sucursal: "A", porcentaje: "10.005" }] }],
+    });
+    expect(m.texto).toContain("repartida A 10,005 %");
+  });
+
+  it("el nombre del tipo no acepta nada antes ni después", () => {
+    expect(nombreDelTipoDeComprobante("X_FACTURA_A")).toBe("Comprobante");
+    expect(nombreDelTipoDeComprobante("FACTURA_AB")).toBe("Comprobante");
+    expect(nombreDelTipoDeComprobante("NOTA_DEBITO_A")).toBe("Nota de débito A");
+  });
+});
