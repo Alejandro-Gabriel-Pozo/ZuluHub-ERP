@@ -73,6 +73,12 @@ export type EntradaWebDePagoACuenta = Readonly<{
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
 }>;
 
+/** Lo contestado a «¿Este pago es el del pedido…?», una respuesta por pedido. */
+const DEL_PEDIDO = z
+  .array(z.strictObject({ pedidoId: identificador, esElPago: z.boolean() }))
+  .max(100)
+  .optional();
+
 const FORMA_DE_PAGAR = z.strictObject({
   ...COMUN,
   imputaciones: z
@@ -92,10 +98,7 @@ const FORMA_DE_PAGAR = z.strictObject({
     .max(1000)
     .optional(),
   avisado: texto.optional(),
-  delPedido: z
-    .array(z.strictObject({ pedidoId: identificador, esElPago: z.boolean() }))
-    .max(100)
-    .optional(),
+  delPedido: DEL_PEDIDO,
 });
 
 export function entradaDePagoACuenta(
@@ -249,12 +252,14 @@ export type EntradaWebDeAplicarAnticipo = Readonly<{
   pagoId: string;
   comprobanteId: string;
   importe: string;
+  delPedido?: readonly Readonly<{ pedidoId: string; esElPago: boolean }>[] | undefined;
 }>;
 const FORMA_DE_APLICAR = z.strictObject({
   clave: identificador,
   pagoId: identificador,
   comprobanteId: identificador,
   importe: texto,
+  delPedido: DEL_PEDIDO,
 });
 export function entradaDeAplicarAnticipo(
   crudo: unknown,

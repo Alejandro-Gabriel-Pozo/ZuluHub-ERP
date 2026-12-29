@@ -148,6 +148,16 @@ export type LoDeLaCuentaParaLaPantalla = Readonly<{
   }>[];
 }>;
 
+const pedidoParaPreguntar = (x: {
+  pedidoId: string;
+  numero: number;
+  comprobanteIds: readonly string[];
+}) => ({
+  pedidoId: x.pedidoId,
+  etiqueta: etiquetaDelPedido(x.numero),
+  comprobanteIds: x.comprobanteIds,
+});
+
 /** Los pagos del proveedor y sus facturas abiertas, para la ficha. Una lectura: no escribe. Con alcance menor que TODAS o sin permiso, el genérico. */
 export function cargarLaCuentaDelProveedor(
   d: DependenciasDeCuentaDelProveedorWeb,
@@ -174,11 +184,7 @@ export function cargarLaCuentaDelProveedor(
         valor: {
           pagos: pagos.valor,
           facturas: facturas.valor,
-          pedidos: pedidos.valor.map((x) => ({
-            pedidoId: x.pedidoId,
-            etiqueta: etiquetaDelPedido(x.numero),
-            comprobanteIds: x.comprobanteIds,
-          })),
+          pedidos: pedidos.valor.map(pedidoParaPreguntar),
           anticipos: anticipos.valor,
         },
       };
@@ -298,6 +304,8 @@ export function cargarLosAnticiposDelComprobante(
     Readonly<{
       aplicaciones: AplicacionesDelComprobanteParaLaPantalla;
       anticipos: AnticiposParaLaPantalla;
+      /** El pedido activo del comprobante, si tiene, para preguntar al aplicar. */
+      pedidos: LoDeLaCuentaParaLaPantalla["pedidos"];
     }>
   >
 > {
@@ -312,9 +320,17 @@ export function cargarLosAnticiposDelComprobante(
         .consultas()
         .anticiposSinFacturaAplicada(contexto, { proveedorId: aplicaciones.valor.proveedorId });
       if (!anticipos.ok) return anticipos;
+      // Sin poder leer los pedidos no se ofrece la pregunta y el servidor rechaza aplicar a una factura pedida.
+      const pedidos = await d
+        .consultas()
+        .pedidosActivosDeLasFacturas(contexto, { comprobanteIds: [comprobanteId] });
       return {
         ok: true as const,
-        valor: { aplicaciones: aplicaciones.valor, anticipos: anticipos.valor },
+        valor: {
+          aplicaciones: aplicaciones.valor,
+          anticipos: anticipos.valor,
+          pedidos: pedidos.ok ? pedidos.valor.map(pedidoParaPreguntar) : [],
+        },
       };
     },
     (s) => s as never,

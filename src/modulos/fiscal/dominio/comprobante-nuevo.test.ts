@@ -357,6 +357,26 @@ describe("armarComprobanteNuevo: errores", () => {
     ).toEqual(invalida);
   });
 
+  it("el vencimiento de pago no puede ser anterior a hoy (ARCA 10036): hoy pasa, ayer no", () => {
+    const con = (vencimientoDePago: string) =>
+      armar(
+        entradaDeFactura(consumidorFinal, uno, {
+          concepto: "SERVICIOS",
+          servicio: {
+            desde: fecha("2026-10-01"),
+            hasta: fecha("2026-10-02"),
+            vencimientoDePago: fecha(vencimientoDePago),
+          },
+        }),
+        contextoDeEmision({ hoy: fecha("2026-10-13") }),
+      );
+    expect(con("2026-10-13").ok).toBe(true);
+    expect(con("2026-10-12")).toEqual({
+      ok: false,
+      error: { codigo: "FECHAS_DE_SERVICIO_INVALIDAS" },
+    });
+  });
+
   it("el orden: renglones, modo de precio, fechas, condición de venta y total", () => {
     const contexto = contextoDeEmision({
       emisor: emisorInstantaneo({ condicionIva: "MONOTRIBUTO" }),

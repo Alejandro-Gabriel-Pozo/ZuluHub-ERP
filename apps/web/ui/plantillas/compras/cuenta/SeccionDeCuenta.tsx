@@ -96,6 +96,7 @@ export function SeccionDeCuenta({
                     disponible: f.pendiente,
                   }))}
                   tope={a.pendiente}
+                  pedidos={pedidos}
                   textos={textos}
                 />
               )}
