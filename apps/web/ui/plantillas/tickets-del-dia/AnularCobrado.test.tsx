@@ -171,10 +171,13 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
   const ENTERA = "Si anulás este cobro, la mesa no se vuelve a abrir.";
   const RECOBRAR = "Para volver a cobrarla, hacé una venta nueva en Venta rápida.";
 
+  const COMPARTIDO =
+    "Es parte de un plato compartido. Si lo volvés a vender, avisale a quien controla el stock: puede descontarse dos veces.";
+
   it.each([
     ["PARTE", false, `${PARTE} ${RECOBRAR}`],
     ["ENTERA", false, `${ENTERA} ${RECOBRAR}`],
-    ["PARTE", true, PARTE],
+    ["PARTE", true, `${PARTE} ${COMPARTIDO}`],
   ] as const)(
     "el ticket de una mesa (%s, plato compartido: %s) avisa ANTES de confirmar; con plato compartido no manda a venderlo de nuevo",
     async (forma, conPlatoCompartido, aviso) => {
