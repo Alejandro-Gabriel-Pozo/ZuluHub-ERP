@@ -73,6 +73,12 @@ export interface ConsumoDeStock {
     contexto: ContextoOperativo,
     entrada: EntradaDeSinDescontar,
   ): Promise<Readonly<{ yaEstaba: boolean }>>;
+  /** Los nombres de lo que la venta de ese ejemplar no descontó (para avisarle a quien cobró). No autoriza: la acción la exige quien llama. */
+  nombresNoDescontadosEnTx(
+    tx: TxDeStock,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ ejemplarId: string; alcance: AlcanceDeSucursales }>,
+  ): Promise<readonly string[]>;
   /** Lo anulado después de enviarlo que se perdió o se consumió. */
   registrarSalidaPorPerdidaEnTx(
     tx: TxDeStock,
@@ -178,6 +184,14 @@ export const crearConsumoDeStock = ({ reglas }: DependenciasDePuertosDeStock): C
     registrarSalidaPorVenta(tx, contexto, reglas, entrada),
   registrarSinDescontarEnTx: (tx, contexto, entrada) =>
     registrarSinDescontar(tx, contexto, entrada),
+  nombresNoDescontadosEnTx: async (tx, contexto, { ejemplarId, alcance }) => {
+    const filas = await tx.coberturaDeConsumoDeStock.noDescontados(contexto.empresaId, {
+      alcance,
+      entidad: "ejemplar_de_ticket",
+      entidadId: ejemplarId,
+    });
+    return [...new Set(filas.flatMap((f) => (f.nombre ? [f.nombre] : [])))];
+  },
   registrarSalidaPorPerdidaEnTx: (tx, contexto, entrada) =>
     registrarSalidaPorPerdida(tx, contexto, reglas, entrada),
 });

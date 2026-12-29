@@ -5,6 +5,7 @@ import {
   traducirMovimiento,
   type ErrorDeStock,
 } from "../modulos/stock/publico";
+import type { LecturaDeStockNoDescontado } from "../modulos/ventas/publico";
 import type {
   ErrorDelStock,
   ExistenciaNegativaSinConfirmar,
@@ -50,6 +51,17 @@ function comoErrorDeVentas(error: unknown): ErrorDelStock | ExistenciaNegativaSi
     return { error: "EXISTENCIA_NEGATIVA_SIN_CONFIRMAR", detalle: detalle ?? [] };
   }
   return error as ErrorDelStock;
+}
+
+/** Los nombres de lo que la venta no descontó, para la consulta de ventas que se lo dice a quien cobra (DEC-STK-034). */
+export function crearLecturaDeStockNoDescontado(
+  reglas: ReglasDeEmpresa,
+): LecturaDeStockNoDescontado {
+  const puertos = crearPuertosDeStock({ reglas });
+  return {
+    nombresNoDescontadosEnTx: (tx, contexto, entrada) =>
+      puertos.consumoDeStock.nombresNoDescontadosEnTx(comoTxDeApp(tx), contexto, entrada),
+  };
 }
 
 export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<object> {

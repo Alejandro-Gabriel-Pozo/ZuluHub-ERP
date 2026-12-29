@@ -6,6 +6,10 @@ export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_VENTAS } fr
 export { crearCasosDeUsoDeVentas, type CasosDeUsoDeVentas } from "./casos-de-uso/casos-de-uso";
 export { crearConsultasDeVentas, type ConsultasDeVentas } from "./consultas/consultas";
 export {
+  crearConsultaDeStockNoDescontado,
+  type LecturaDeStockNoDescontado,
+} from "./consultas/stock-no-descontado";
+export {
   crearTicketACobrar,
   type ErrorDeTicketACobrar,
   type TicketACobrar,

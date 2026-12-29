@@ -1,8 +1,14 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { crearStockDeVentas } from "../../src/composicion/stock-de-ventas";
+import {
+  crearLecturaDeStockNoDescontado,
+  crearStockDeVentas,
+} from "../../src/composicion/stock-de-ventas";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { personaId } from "../../src/primitivas/identificadores/marca";
-import { cerrarYCobrarEnTx } from "../../src/modulos/ventas/publico";
+import {
+  cerrarYCobrarEnTx,
+  crearConsultaDeStockNoDescontado,
+} from "../../src/modulos/ventas/publico";
 import {
   crearCasosDeUsoDeStock,
   crearConsultasDeStock,
@@ -538,6 +544,39 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
         [empresa],
       )
     ).rows;
+
+  it("quien cobra sin permiso de stock recibe los NOMBRES de lo que no se descontó, y otra empresa no recibe nada (DEC-STK-034)", async () => {
+    const e = await m.escenario();
+    const otra = await m.escenario();
+    const a = await articuloDeBase(m.dueno, e, { clase: "REVENTA" });
+    await m.precio({
+      empresa: e.empresa,
+      producto: a.producto,
+      precio: "1000",
+      desde: "2026-01-01T00:00:00Z",
+    });
+    const { cuenta } = await cuentaCon(e, [{ producto: a.producto, cantidad: "2" }]);
+    const ejemplarId = nuevoId();
+    valorDe(await cerrar(e.operador, cuenta, ejemplarId));
+    const consulta = crearConsultaDeStockNoDescontado({
+      transacciones: m.entorno as unknown as Parameters<
+        typeof crearConsultaDeStockNoDescontado
+      >[0]["transacciones"],
+      reglas: REGLAS_DE_PRUEBA_CON_STOCK,
+      stock: crearLecturaDeStockNoDescontado(REGLAS_DE_PRUEBA_CON_STOCK),
+    });
+    const [{ nombre }] = (
+      await m.dueno.query<{ nombre: string }>("select nombre from producto where id = $1", [
+        a.producto,
+      ])
+    ).rows as [{ nombre: string }];
+    expect(valorDe(await consulta.stockNoDescontadoDeUnaVenta(e.operador, { ejemplarId }))).toEqual(
+      [nombre],
+    );
+    expect(
+      valorDe(await consulta.stockNoDescontadoDeUnaVenta(otra.operador, { ejemplarId })),
+    ).toEqual([]);
+  });
 
   it("sin depósito de venta la venta se cierra igual, no descuenta y queda anotado producto, cantidad y motivo una sola vez (dueño, 29/12/2026: «Avisa y cobra»)", async () => {
     const e = await m.escenario();

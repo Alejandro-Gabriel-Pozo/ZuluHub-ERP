@@ -604,6 +604,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.cobertura.al_cargar":
         "No descuenta stock al vender: {insumos} no tiene artículo ni receta",
       "stock.cobertura.al_vender": "No descontó stock de: {insumos} (sin artículo ni receta)",
+      "stock.cobertura.y_mas": "y {cantidad} más",
       "stock.cobertura.no_descontado":
         "Se cobró, pero no se descontó stock de: {productos}. Revisá el depósito «De venta» y la receta, o avisale a quien administra el stock.",
       "stock.excepciones.vacio": "Sin excepciones en el día",

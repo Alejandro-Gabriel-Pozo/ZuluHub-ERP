@@ -14,10 +14,6 @@ import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
  */
 export type EntradaDeCoberturaDeInsumos = Readonly<{ productoIds: readonly string[] }>;
 export type EntradaDeCoberturaDeUnaVenta = Readonly<{ ejemplarId: string }>;
-export type InsumoSinCobertura = InsumoSinCoberturaLeido &
-  /** Presente en lo que no se pudo descontar por depósito o receta (no en el insumo «sin artículo ni receta»). */
-  Readonly<{ motivo?: string }>;
-
 /** Los insumos de una carga son pocos (las líneas de las opciones de un grupo): se acota para que un pedido enorme no lea de más. */
 const MAXIMO_DE_INSUMOS = 200;
 
@@ -52,27 +48,15 @@ export function armarConsultasDeCoberturaDeConsumo(leer: Lector) {
     coberturaDeUnaVenta: (
       contexto: ContextoOperativo,
       entrada: EntradaDeCoberturaDeUnaVenta,
-    ): Promise<RDeConsulta<readonly InsumoSinCobertura[]>> =>
+    ): Promise<RDeConsulta<readonly InsumoSinCoberturaLeido[]>> =>
       leer(
         contexto,
         DECLARACIONES_DE_CONSULTAS.coberturaDeUnaVenta.accion,
-        async (tx, alcance): Promise<readonly InsumoSinCobertura[]> => {
-          const sinReceta = await tx.coberturaDeConsumoDeStock.deUnEjemplar(contexto.empresaId, {
+        async (tx, alcance): Promise<readonly InsumoSinCoberturaLeido[]> => {
+          return tx.coberturaDeConsumoDeStock.deUnEjemplar(contexto.empresaId, {
             alcance,
             ejemplarId: entrada.ejemplarId,
           });
-          const noDescontados = await tx.coberturaDeConsumoDeStock.noDescontados(
-            contexto.empresaId,
-            { alcance, entidad: "ejemplar_de_ticket", entidadId: entrada.ejemplarId },
-          );
-          return [
-            ...sinReceta,
-            ...noDescontados.map((r) => ({
-              insumoId: r.productoId,
-              nombre: r.nombre,
-              motivo: r.motivo,
-            })),
-          ];
         },
       ),
   };

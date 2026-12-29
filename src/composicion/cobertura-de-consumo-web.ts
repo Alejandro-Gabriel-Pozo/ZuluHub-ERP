@@ -12,6 +12,10 @@ import type { Web } from "./web";
 
 export type DependenciasDelAvisoDeCobertura = Readonly<{
   consultas: () => Pick<ReturnType<Web["consultasDeStock"]>, "coberturaDeUnaVenta">;
+  noDescontado: () => Pick<
+    ReturnType<Web["consultaDeStockNoDescontado"]>,
+    "stockNoDescontadoDeUnaVenta"
+  >;
 }>;
 
 /** Lo que suma el aviso a la venta cobrada: los nombres de los insumos que no descontaron; ausente si no hay nada o no corresponde. */
@@ -30,22 +34,23 @@ export async function conAvisoDeCobertura<
 ): Promise<Respuesta<V & AvisoDeCoberturaParaLaPantalla>> {
   if (!respuesta.ok || respuesta.dato.yaExistia) return respuesta;
   const ejemplarId = respuesta.dato.ejemplarId;
-  // Un fallo al leer (de la base o de la red) nunca toca la venta: se queda sin aviso.
-  const leidos = await Promise.resolve()
-    .then(() => d.consultas().coberturaDeUnaVenta(contexto, { ejemplarId }))
-    .catch(() => null);
-  if (leidos === null || !leidos.ok) return respuesta;
-  const nombresDe = (conMotivo: boolean) => [
+  // Un fallo al leer (de la base, de la red o sin permiso) nunca toca la venta: se queda sin ese aviso, y el otro sale igual.
+  const [deCobertura, deNoDescontado] = await Promise.all([
+    Promise.resolve()
+      .then(() => d.consultas().coberturaDeUnaVenta(contexto, { ejemplarId }))
+      .catch(() => null),
+    Promise.resolve()
+      .then(() => d.noDescontado().stockNoDescontadoDeUnaVenta(contexto, { ejemplarId }))
+      .catch(() => null),
+  ]);
+  const sinCobertura = [
     ...new Set(
-      leidos.valor.flatMap((i) =>
-        (i.motivo !== undefined) !== conMotivo || i.nombre === null || i.nombre === ""
-          ? []
-          : [i.nombre],
-      ),
+      deCobertura?.ok === true
+        ? deCobertura.valor.flatMap((i) => (i.nombre === null || i.nombre === "" ? [] : [i.nombre]))
+        : [],
     ),
   ];
-  const sinCobertura = nombresDe(false);
-  const noDescontado = nombresDe(true);
+  const noDescontado = deNoDescontado?.ok === true ? deNoDescontado.valor : [];
   if (sinCobertura.length === 0 && noDescontado.length === 0) return respuesta;
   return {
     ok: true,

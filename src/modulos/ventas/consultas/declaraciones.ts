@@ -12,6 +12,8 @@ export const DECLARACIONES_DE_CONSULTAS = {
   fichaDeCuenta: { accion: "ventas.ver" },
   fichaDeTicket: { accion: "ventas.ver" },
   ventaDeLaCuenta: { accion: "ventas.ver" },
+  // El aviso de lo que no se descontó al cobrar: lo ve quien cierra la cuenta, sin permiso de stock (DEC-STK-034).
+  stockNoDescontadoDeUnaVenta: { accion: "cuentas.cerrar" },
   ticketsDelDia: { accion: "ventas.ver" },
   fichaDelTicketDelDia: { accion: "ventas.ver" },
   listarTickets: { accion: "ventas.ver" },

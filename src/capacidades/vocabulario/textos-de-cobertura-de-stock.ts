@@ -25,4 +25,10 @@ export const TEXTOS_DE_STOCK_COBERTURA = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-030" },
   },
+  "stock.cobertura.y_mas": {
+    porDefecto: "y {cantidad} más",
+    marcadores: ["cantidad"],
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
 } as const;
