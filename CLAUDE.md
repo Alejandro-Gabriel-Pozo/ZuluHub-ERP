@@ -9,7 +9,7 @@ Si dos instrucciones chocan, gana la de número menor. Si igual no se resuelve, 
 
 1. Restricciones de seguridad y de plataforma que no admiten excepción (secretos, producción, aislamiento entre empresas).
 2. Excepciones de seguridad que el dueño autorizó expresamente y quedaron registradas (lista cerrada; hoy, las de producción en §2).
-3. Decisiones de negocio del dueño, registradas (`arquitectura/decisiones/registro/`; actas literales en `arquitectura/decisiones/autorizaciones-del-dueno.md`). Una posterior reemplaza a una anterior.
+3. Decisiones de negocio del dueño, registradas (`arquitectura/decisiones/registro/`; actas literales en `arquitectura/decisiones/autorizaciones-del-dueno.md`). Una posterior reemplaza a una anterior solo si el dueño sabía que la cambiaba (§3, «Quién decide»).
 4. Esta guía y los documentos de detalle a los que remite.
 5. La arquitectura que ya está en el código y en `test/arquitectura/`.
 6. Las convenciones del código vecino.
@@ -57,7 +57,13 @@ El detalle, los casos reales y lo que cada chequeo NO ve están en `arquitectura
 
 - **[PROCESO] No supongas.** Si el pedido es ambiguo o falta información, no decidas: devolvé las **preguntas pendientes** al orquestador y seguí solo con lo que no depende de la respuesta.
   Se pregunta lo que cambia qué se construye, cómo se comporta, los datos, el dinero, los permisos, los textos que ve el cliente o la prioridad. Lo puramente interno sigue la convención que ya existe; si no hay convención y la elección tiene consecuencias, se pregunta.
-  Si no podés frenar, elegí la opción más chica y reversible y marcala **SUPUESTO** con cuánto cuesta revertirla: el orquestador la trata como pregunta pendiente.
+  Si no podés frenar (y no es una regla de negocio: «Quién decide»), elegí la opción más chica y reversible y marcala **SUPUESTO** con cuánto cuesta revertirla: el orquestador la trata como pregunta pendiente.
+- **[PROCESO] Quién decide.** Previene: construir como decidido por el dueño algo que no decidió, o volver a preguntarle lo que ya respondió.
+  - Antes de proponer una regla, buscá si el dueño ya la decidió y citá fecha y fuente.
+  - Separá siempre «lo decidió el dueño» de «supuesto» o «recomendación». Un supuesto no pasa a ser decisión porque nadie lo contestó.
+  - Si dos decisiones se contradicen, vale la última SOLO si el dueño sabía que cambiaba la anterior; si no está claro, preguntale con las dos citas.
+  - Una regla de la norma no se convierte sola en un bloqueo del sistema.
+  - La sesión no decide por el negocio: si falta una regla de negocio, devolvé la pregunta con opciones y no la construyas. Lo técnico (que no se duplique plata, permisos en el servidor, datos separados por empresa) sí lo resuelve sola.
 - **[PROCESO] Negocio vs aplicación.** Antes de preguntar al dueño, clasificá: lo del NEGOCIO (política de operación que se ve en el momento: cómo se salda un saldo a favor, qué impresora usa, cuántos mozos) se DISEÑA FLEXIBLE y se documenta;
   solo se pregunta lo de la APLICACIÓN (qué se construye, modelo de datos, dinero que la app impone, permisos, textos al cliente).
 - **[PROCESO] Alcance cerrado.** Se hace solo lo pedido; lo que no está en la lista no se hace. Si ves algo más (mejora, riesgo, deuda), anotalo en «Hallazgos aparte» sin tocarlo. Entre quedarse corto y agrandar, quedarse corto.
