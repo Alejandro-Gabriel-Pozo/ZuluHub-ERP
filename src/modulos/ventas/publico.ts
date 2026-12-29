@@ -11,6 +11,12 @@ export {
   type TicketACobrar,
 } from "./consultas/ticket-a-cobrar";
 export type { VentaDeLaCuenta } from "./consultas/venta-de-la-cuenta";
+export {
+  renglonesDeTicketsCargadosEnTx,
+  type ErrorDeRenglonesDeHabitacion,
+  type TicketCargadoParaFacturar,
+  type TxDeRenglonesDeHabitacion,
+} from "./casos-de-uso/renglones-cargados-a-habitacion";
 export type { DependenciasDeVentas, TxDeVentas } from "./casos-de-uso/contrato";
 export type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./consultas/contrato";
 export type { ErrorDeVentas } from "./casos-de-uso/errores";
