@@ -21,11 +21,16 @@ export function ProveedorDeLaConsultaDeLaVenta({
 export function useRevisarSiEntro(
   enviado: () => Readonly<{ cuentaId: string; ejemplarId: string; vuelto: string }> | null,
   alEntrar: () => void,
+  /** La cuenta, cuando no hace falta mostrar el resultado acá (la hoja «Sin confirmar»): alcanza con saber que entró. */
+  soloLaCuenta?: string,
 ) {
   const preguntar = useContext(Consulta);
   const [encontrada, setEncontrada] = useState<CobroRecuperado | undefined>(undefined);
   const revisar = async (): Promise<ResultadoDeRevisar> => {
-    const mandado = enviado();
+    const mandado =
+      soloLaCuenta === undefined
+        ? enviado()
+        : { cuentaId: soloLaCuenta, ejemplarId: "", vuelto: "0.00" };
     if (preguntar === undefined || mandado === null) return { tipo: "SIN_RESPUESTA" };
     let respuesta;
     try {

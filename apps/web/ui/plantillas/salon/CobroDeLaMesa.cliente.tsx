@@ -7,7 +7,8 @@ import { ImprimirCuenta, type ImpresionDeCuentas } from "./ImprimirCuenta.client
 import { useCuentaMostrada } from "./useCuentaMostrada.cliente";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
-import { useCobroRegistrado } from "../cobrar/useCobroRegistrado.cliente";
+import { ConLoPendiente } from "../cobrar/LoPendiente.cliente";
+import { useCobroRegistrado, type PreguntarPorLaVenta } from "../cobrar/useCobroRegistrado.cliente";
 import { FranjaDeCaja } from "../venta/FranjaDeCaja.cliente";
 import type { CobroPreparado, TicketAnulado, VentaCobrada } from "../cobrar/modelo-de-cobro";
 import type { VentaACuentaDelCobro } from "../cobrar/modelo-de-vender-a-cuenta";
@@ -52,6 +53,8 @@ export type PropsDeCobroDeLaMesa = Readonly<{
   textoImprimirCuenta: string;
   /** Sin permiso para imprimir: a quién pedírselo (DEC-PAN-138); `null` si puede o no se sabe. */
   motivoSinImprimir: string | null;
+  /** Cómo preguntar si lo mandado entró («Ver si entró»). */
+  preguntar?: PreguntarPorLaVenta | undefined;
   acciones: Readonly<{
     cobrar: Accion<VentaCobrada>;
     anular: Accion<TicketAnulado>;
@@ -82,6 +85,7 @@ export function CobroDeLaMesa({
   textoImprimirCuenta,
   motivoSinImprimir,
   acciones,
+  preguntar,
 }: PropsDeCobroDeLaMesa) {
   const router = useRouter();
   // Solo anota: si se recarga con el cobro hecho, lo muestra `CobroRegistradoDeLaMesa`.
@@ -90,60 +94,73 @@ export function CobroDeLaMesa({
   // Impresa de nuevo, el aviso se apaga; el botón y su papel quedan a la vista.
   const [impresa, setImpresa] = useState(false);
   return (
-    <PantallaDeCobro
-      cuenta={[]}
-      total={total}
-      preparado={preparado}
+    <ConLoPendiente
+      llave={registro.llave}
+      cuentaId={cuentaId}
       textos={textos}
-      // Sin caja lista, «Cobrar» sale apagado: acá se dice por qué, como en la venta rápida (DEC-PAN-138).
-      aviso={
-        <>
-          {cambio && !impresa ? (
-            <Aviso tono="aviso">
-              {avisoDeCambio}
-              {motivoSinImprimir === null ? null : ` ${motivoSinImprimir}`}
-            </Aviso>
-          ) : null}
-          {cambio ? (
-            <ImprimirCuenta
-              cuentaId={cuentaId}
-              rotulo={textoImprimirCuenta}
-              impresion={impresion}
-              alImprimir={() => {
-                setImpresa(true);
-              }}
-            />
-          ) : null}
-          <FranjaDeCaja preparado={preparado} cobro={{ textos, rutaParaAbrirLaCaja }} />
-        </>
-      }
-      dividirPorPorcentaje={textosDeDividir}
-      cobrar={acciones.cobrar}
-      anular={acciones.anular}
-      imprimir={acciones.imprimir}
-      cuentaExistente={{ cuentaId }}
-      aCuenta={aCuenta}
-      registro={registro}
-      deLaDivision={
-        deLaDivision === undefined
-          ? undefined
-          : {
-              rotuloDeVolver: deLaDivision.ultima ? textos.volver : deLaDivision.volverALasCuentas,
-              mesaCobrada: deLaDivision.ultima ? deLaDivision.mesaCobrada : null,
-              conPlatoCompartido: deLaDivision.conPlatoCompartido === true,
-            }
-      }
-      alVolver={() => {
-        router.push(rutaDeLaCuentaDeMesa(mesaId));
+      preguntar={preguntar}
+      alEntrar={() => {
+        // La página releída ya no tiene la cuenta por cobrar: muestra lo que quedó registrado (DEC-VEN-165).
+        router.refresh();
       }}
-      alNuevaVenta={() => {
-        // La última cuenta deja la mesa libre: se vuelve al salón; si quedan cuentas, a la lista de cuentas de la mesa.
-        router.push(
-          deLaDivision !== undefined && !deLaDivision.ultima
-            ? rutaDeLaCuentaDeMesa(mesaId)
-            : RUTA_DEL_SALON,
-        );
-      }}
-    />
+    >
+      <PantallaDeCobro
+        cuenta={[]}
+        total={total}
+        preparado={preparado}
+        textos={textos}
+        // Sin caja lista, «Cobrar» sale apagado: acá se dice por qué, como en la venta rápida (DEC-PAN-138).
+        aviso={
+          <>
+            {cambio && !impresa ? (
+              <Aviso tono="aviso">
+                {avisoDeCambio}
+                {motivoSinImprimir === null ? null : ` ${motivoSinImprimir}`}
+              </Aviso>
+            ) : null}
+            {cambio ? (
+              <ImprimirCuenta
+                cuentaId={cuentaId}
+                rotulo={textoImprimirCuenta}
+                impresion={impresion}
+                alImprimir={() => {
+                  setImpresa(true);
+                }}
+              />
+            ) : null}
+            <FranjaDeCaja preparado={preparado} cobro={{ textos, rutaParaAbrirLaCaja }} />
+          </>
+        }
+        dividirPorPorcentaje={textosDeDividir}
+        cobrar={acciones.cobrar}
+        anular={acciones.anular}
+        imprimir={acciones.imprimir}
+        cuentaExistente={{ cuentaId }}
+        aCuenta={aCuenta}
+        registro={registro}
+        deLaDivision={
+          deLaDivision === undefined
+            ? undefined
+            : {
+                rotuloDeVolver: deLaDivision.ultima
+                  ? textos.volver
+                  : deLaDivision.volverALasCuentas,
+                mesaCobrada: deLaDivision.ultima ? deLaDivision.mesaCobrada : null,
+                conPlatoCompartido: deLaDivision.conPlatoCompartido === true,
+              }
+        }
+        alVolver={() => {
+          router.push(rutaDeLaCuentaDeMesa(mesaId));
+        }}
+        alNuevaVenta={() => {
+          // La última cuenta deja la mesa libre: se vuelve al salón; si quedan cuentas, a la lista de cuentas de la mesa.
+          router.push(
+            deLaDivision !== undefined && !deLaDivision.ultima
+              ? rutaDeLaCuentaDeMesa(mesaId)
+              : RUTA_DEL_SALON,
+          );
+        }}
+      />
+    </ConLoPendiente>
   );
 }

@@ -144,6 +144,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
           <ProveedorDeLaConsultaDeLaVenta preguntar={verLaVentaDeLaCuentaAccion}>
             <CobroDeLaMesa
               quien={contexto.personaId ?? ""}
+              preguntar={verLaVentaDeLaCuentaAccion}
               mesaId={mesaId}
               cuentaId={aCobrar.cuentaId}
               total={aCobrar.total}

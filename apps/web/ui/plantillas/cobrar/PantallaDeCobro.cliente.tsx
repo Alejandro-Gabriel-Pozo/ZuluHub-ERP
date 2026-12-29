@@ -34,7 +34,7 @@ import {
   type PagoEnEdicion,
   type VentaCobrada,
 } from "./modelo-de-cobro";
-import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
+import { useEnvioDelPedido, VentaEnCurso } from "./useEnvioDelPedido.cliente";
 import { useRevisarSiEntro } from "./useRevisarSiEntro.cliente";
 import { useVentaSinCobro } from "./useVentaSinCobro.cliente";
 import type { PropsDePantallaDeCobro } from "./props-de-la-pantalla-de-cobro";
@@ -89,6 +89,12 @@ export function PantallaDeCobro({
     mandar: olvidandoElRechazo(cobrar, registro),
     textos: { sinConexion: textos.noSePuedeEnviar, verificando: textos.verificando },
     esperaEntreVerificacionesMs,
+    recordar: {
+      operacion: "cobro",
+      rotulo: textos.cobrar,
+      total: total.monto,
+      llave: registro?.llave,
+    },
   });
 
   const [dividiendo, setDividiendo] = useState(false);
@@ -330,7 +336,15 @@ export function PantallaDeCobro({
     );
 
   if (aCuentaVendida.hoja !== null && encontrada === undefined) {
-    return <RevisarSiEntro value={revisar}>{aCuentaVendida.hoja}</RevisarSiEntro>;
+    return (
+      <RevisarSiEntro value={revisar}>
+        <VentaEnCurso
+          value={registro === undefined ? undefined : { llave: registro.llave, salir: alVolver }}
+        >
+          {aCuentaVendida.hoja}
+        </VentaEnCurso>
+      </RevisarSiEntro>
+    );
   }
 
   if (dividiendo && dividirPorPorcentaje !== undefined) {
@@ -359,7 +373,7 @@ export function PantallaDeCobro({
           {enResultado ? null : (
             <VolverConPalabra
               etiqueta={textos.volverALaCuenta}
-              deshabilitado={congelado}
+              deshabilitado={congelado && !(envio.puedeDejarlo && registro !== undefined)}
               alTocar={alVolver}
             />
           )}

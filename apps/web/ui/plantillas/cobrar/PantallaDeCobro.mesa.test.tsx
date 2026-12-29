@@ -315,7 +315,7 @@ describe("cobrar sin respuesta", () => {
 
 describe("lo que se recuerda del cobro", () => {
   it("un rechazo del servidor olvida el envío: al recargar no se muestra un vuelto que no es", async () => {
-    const registro = { anotar: vi.fn(), visto: vi.fn(), olvidar: vi.fn() };
+    const registro = { llave: "yo:mesa:m1", anotar: vi.fn(), visto: vi.fn(), olvidar: vi.fn() };
     const cobrar = vi.fn<Cobrar>(() =>
       Promise.resolve({ ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") }),
     );

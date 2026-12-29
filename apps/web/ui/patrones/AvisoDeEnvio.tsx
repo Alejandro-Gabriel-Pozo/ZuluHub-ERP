@@ -1,4 +1,5 @@
 import { useContext, useRef, useState } from "react";
+import { horaParaMostrar } from "../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { texto } from "../../../../src/capacidades/vocabulario/vocabulario";
 import { Aviso } from "../componentes/Aviso";
 import { Boton } from "../componentes/Boton.cliente";
@@ -56,14 +57,6 @@ const SE_PUEDE_PREGUNTAR: ReadonlySet<OperacionEnviada> = new Set([
   "cargo_a_habitacion",
 ]);
 
-const horaDeAhora = (): string =>
-  new Intl.DateTimeFormat("es-AR", {
-    timeZone: "America/Argentina/Buenos_Aires",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date());
-
 /** El aviso con «Ver si entró» (DEC-VEN-170): pregunta sin reenviar y dice a qué hora revisó. Se desmonta si se vuelve a mandar, y con eso olvida lo revisado. */
 function AvisoConRevision({
   dicho,
@@ -82,7 +75,7 @@ function AvisoConRevision({
     const resultado = await revisar();
     enVuelo.current = false;
     setPreguntando(false);
-    setRevision({ resultado, hora: horaDeAhora() });
+    setRevision({ resultado, hora: horaParaMostrar(new Date().toISOString()) });
   };
   return (
     <Aviso

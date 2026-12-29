@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -17,7 +17,7 @@ import type {
 import type { VentaACuenta } from "./modelo-de-vender-a-cuenta";
 import { rotuloDeYaSalio } from "./textos-de-cargar-a-la-habitacion";
 import type { TextosDeCobrar } from "./textos-de-cobrar";
-import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
+import { useEnvioDelPedido, VentaEnCurso } from "./useEnvioDelPedido.cliente";
 
 export type PropsDeHojaDeCargarALaHabitacion = Readonly<{
   /** El total que cotizó el servidor y vio quien vende (es el `totalEsperado`). */
@@ -63,7 +63,11 @@ export function HojaDeCargarALaHabitacion({
       verificando: textosDelCobro.verificando,
     },
     esperaEntreVerificacionesMs,
+    recordar: { operacion: "cargo_a_habitacion", rotulo: carga.textos.cargar, total: total.monto },
   });
+  const venta = useContext(VentaEnCurso);
+  // Sin confirmar y ya sin reintentos: se puede salir de la venta sin perderlo (DEC-VEN-171).
+  const salir = envio.puedeDejarlo && venta !== undefined ? venta.salir : null;
   const congelado =
     envio.enCurso || envio.estado.tipo === "incierto" || envio.estado.tipo === "hecho";
   const cargada = envio.estado.tipo === "hecho" ? envio.estado.valor : null;
@@ -88,9 +92,9 @@ export function HojaDeCargarALaHabitacion({
     <section className={estilos["vista"]} data-pie-que-crece="" aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
         <VolverConPalabra
-          etiqueta={textosDelCobro.volverAlCobro}
-          deshabilitado={congelado}
-          alTocar={alVolver}
+          etiqueta={salir === null ? textosDelCobro.volverAlCobro : textosDelCobro.volver}
+          deshabilitado={congelado && salir === null}
+          alTocar={salir ?? alVolver}
         />
         <h2 id={idDelTitulo} ref={tituloRef} tabIndex={-1} className={estilos["titulo"]}>
           {carga.textos.elegir}

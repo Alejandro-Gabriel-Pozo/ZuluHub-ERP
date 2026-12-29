@@ -172,6 +172,12 @@ export const TEXTOS_DE_VENTAS = {
     usos: [USO_DE_TEXTOS_DEL_ENVIO],
     fuente: { decision: "DEC-VEN-170" },
   },
+  "ventas.envio.pendiente": {
+    porDefecto: "Sin confirmar",
+    largoMaximo: 20,
+    usos: [USO_DE_TEXTOS_DEL_ENVIO],
+    fuente: { decision: "DEC-VEN-171" },
+  },
   "ventas.envio.devolucion_verificando": {
     porDefecto: "Verificando la devolución. Todavía no se sabe si entró.",
     largoMaximo: 130,

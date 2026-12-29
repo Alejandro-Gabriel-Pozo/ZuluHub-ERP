@@ -1,8 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { OperacionEnviada } from "../../patrones/AvisoDeEnvio";
+import {
+  anotarPendiente,
+  leerPendiente,
+  resolverPendiente,
+  useALaVista,
+} from "../../patrones/pendientes-de-confirmar";
 import { useEnvioConClave, type EnvioConClave } from "../../patrones/useEnvioConClave";
+
+/** De qué mostrador o mesa es la venta, y cómo se sale de ella; la declara la pantalla de cobro para sus hojas. */
+export const VentaEnCurso = createContext<
+  Readonly<{ llave: string; salir: () => void }> | undefined
+>(undefined);
 
 export type EnvioDelPedido<R> = Readonly<{
   envio: EnvioConClave<R, ErrorPublico>;
@@ -22,6 +34,18 @@ type Opciones<R> = Readonly<{
   mandar: (pedido: unknown) => Promise<Respuesta<R>>;
   textos: Readonly<{ sinConexion: string; verificando: string }>;
   esperaEntreVerificacionesMs?: number | undefined;
+  /**
+   * Con esto, lo mandado y sin confirmar se recuerda en la pestaña (DEC-VEN-171). El id es la cuenta del pedido, o `id`; la llave, la de la venta en curso.
+   */
+  recordar?:
+    | Readonly<{
+        operacion: OperacionEnviada;
+        rotulo: string;
+        total: string;
+        llave?: string | undefined;
+        id?: string;
+      }>
+    | undefined;
 }>;
 
 /**
@@ -36,19 +60,37 @@ export function useEnvioDelPedido<R>({
   mandar,
   textos,
   esperaEntreVerificacionesMs,
+  recordar,
 }: Opciones<R>): EnvioDelPedido<R> {
+  const venta = useContext(VentaEnCurso);
+  // Sin mostrador ni mesa de quien recordarlo (ni id propio), no se recuerda.
+  const llave = recordar?.llave ?? venta?.llave ?? (recordar?.id === undefined ? undefined : "");
+  const [alAbrir] = useState(() =>
+    recordar?.id === undefined ? undefined : leerPendiente(recordar.id),
+  );
+  const mirar = useALaVista(recordar?.id ?? null);
+  const enviado = useRef<string | null>(recordar?.id ?? null);
   const delToque = useRef<Readonly<Record<string, unknown>> | null>(null);
-  const fijado = useRef<Readonly<Record<string, unknown>> | null>(null);
+  const fijado = useRef<Readonly<Record<string, unknown>> | null>(alAbrir?.pedido ?? null);
   const [inesperado, setInesperado] = useState<ErrorPublico | null>(null);
 
   const envio = useEnvioConClave<R, ErrorPublico>({
     textos,
+    pendiente: alAbrir,
     ...(esperaEntreVerificacionesMs === undefined ? {} : { esperaEntreVerificacionesMs }),
     enviar: async (clave) => {
       // Solo el primer envío del intento fija; los reintentos usan lo ya fijado, aunque la pantalla haya cambiado.
       fijado.current ??= delToque.current;
       const pedido = fijado.current;
       if (pedido === null) throw new Error("Sin pedido fijado");
+      const delPedido = typeof pedido["cuentaId"] === "string" ? pedido["cuentaId"] : undefined;
+      const suId = recordar?.id ?? delPedido;
+      if (recordar !== undefined && llave !== undefined && suId !== undefined) {
+        enviado.current = suId;
+        mirar(suId);
+        const { operacion, rotulo, total } = recordar;
+        anotarPendiente({ id: suId, llave, operacion, clave, pedido, mandar, rotulo, total });
+      }
       // Lo que lance (red cortada) es «incierto» y se reintenta con la misma clave y el mismo pedido.
       const respuesta = await mandar({ ...pedido, claveIdempotencia: clave });
       if (!respuesta.ok && respuesta.error.presentacion === "INESPERADO") {
@@ -57,6 +99,7 @@ export function useEnvioDelPedido<R>({
       }
       fijado.current = null;
       setInesperado(null);
+      if (suId !== undefined) resolverPendiente(suId, respuesta.ok ? "HECHO" : "RECHAZADO");
       return respuesta.ok
         ? { ok: true, valor: respuesta.dato }
         : { ok: false, rechazo: respuesta.error };
@@ -70,6 +113,7 @@ export function useEnvioDelPedido<R>({
       if (envio.enCurso) return;
       fijado.current = null;
       setInesperado(null);
+      if (enviado.current !== null) resolverPendiente(enviado.current, "HECHO");
       envio.resuelto();
     },
     enviar: (pedido) => {

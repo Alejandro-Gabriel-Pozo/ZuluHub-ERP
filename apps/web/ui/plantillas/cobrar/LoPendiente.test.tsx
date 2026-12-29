@@ -1,0 +1,235 @@
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render } from "vitest-browser-react";
+import { page, userEvent } from "vitest/browser";
+import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import { declararDuenio } from "../../patrones/pendientes-de-confirmar";
+import { AnularElTicket } from "./AnularElTicket.cliente";
+import { ConLoPendiente } from "./LoPendiente.cliente";
+import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
+import type { CobroPreparado, TicketAnulado, VentaCobrada } from "./modelo-de-cobro";
+import { textosDeCobrar } from "./textos-de-cobrar";
+import { useCobroRegistrado, type PreguntarPorLaVenta } from "./useCobroRegistrado.cliente";
+
+/**
+ * Salir de un cobro sin confirmar y volver (DEC-VEN-171). Previene: perder la clave al salir (cobrar dos veces), poder armar otro cobro mientras tanto y que «Sin confirmar» quede colgado.
+ */
+const TOTAL = { moneda: "ARS", monto: "800.00" };
+const LISTO: CobroPreparado = {
+  estado: "LISTO",
+  cajaId: "caja-1",
+  opciones: {
+    medios: [
+      {
+        id: "m-efectivo",
+        tipo: "EFECTIVO",
+        nombre: null,
+        cuentas: [],
+        datosQuePide: { cupon: false, ultimos4: false, marca: false, cuotas: false, dni: false },
+        datosQueSePiden: { cupon: false, ultimos4: false, marca: false, cuotas: false, dni: false },
+      },
+    ],
+    marcasDeTarjeta: [],
+  },
+};
+const VENTA: VentaCobrada = {
+  ticketId: "t1",
+  ejemplarId: "e1",
+  numero: 7,
+  estado: "COBRADO",
+  total: TOTAL,
+  cobros: [],
+};
+const LLAVE = "yo:mostrador";
+type Cobrar = (pedido: unknown) => Promise<Respuesta<VentaCobrada>>;
+const cortada = () => Promise.reject(new Error("red cortada"));
+const boton = (nombre: string) => page.getByRole("button", { name: nombre, exact: true });
+let contador = 0;
+const nuevoId = () => `id-${String(++contador)}`;
+
+function Mostrador({
+  cobrar,
+  preguntar,
+  alEntrar,
+  sacarLaHoja,
+}: Readonly<{
+  cobrar: Cobrar;
+  preguntar: PreguntarPorLaVenta;
+  alEntrar: () => void;
+  sacarLaHoja?: boolean;
+}>) {
+  const [cobrando, setCobrando] = useState(true);
+  const { registro } = useCobroRegistrado(LLAVE, undefined);
+  const textos = textosDeCobrar();
+  return (
+    <ConLoPendiente llave={LLAVE} textos={textos} preguntar={preguntar} alEntrar={alEntrar}>
+      {cobrando && sacarLaHoja !== true ? (
+        <PantallaDeCobro
+          cuenta={[]}
+          total={TOTAL}
+          preparado={LISTO}
+          textos={textos}
+          cobrar={cobrar}
+          anular={vi.fn()}
+          imprimir={vi.fn()}
+          alVolver={() => {
+            setCobrando(false);
+          }}
+          alNuevaVenta={vi.fn()}
+          cuentaExistente={{ cuentaId: "cuenta-1" }}
+          nuevoId={nuevoId}
+          registro={registro}
+          esperaEntreVerificacionesMs={10}
+        />
+      ) : (
+        <p>Mostrador</p>
+      )}
+    </ConLoPendiente>
+  );
+}
+
+const noFigura: PreguntarPorLaVenta = () => Promise.resolve({ ok: true, dato: null });
+
+async function cobrarSinRespuestaYSalir(
+  cobrar: Cobrar,
+  preguntar: PreguntarPorLaVenta = noFigura,
+  alEntrar: () => void = vi.fn(),
+) {
+  const alCobrar = vi.fn<Cobrar>(cobrar);
+  await render(<Mostrador cobrar={alCobrar} preguntar={preguntar} alEntrar={alEntrar} />);
+  await userEvent.fill(page.getByRole("textbox", { name: "Importe" }).first(), TOTAL.monto);
+  await userEvent.click(boton("Cobrar"));
+  await expect.element(boton("Volver a la cuenta")).toBeEnabled();
+  await userEvent.click(boton("Volver a la cuenta"));
+  await expect.element(boton("Sin confirmar")).toBeVisible();
+  return alCobrar;
+}
+
+let persona = 0;
+afterEach(async () => {
+  await cleanup();
+  declararDuenio(`otra-${String(++persona)}`);
+  sessionStorage.clear();
+});
+
+describe("salir de un cobro sin confirmar", () => {
+  it("deja «Sin confirmar» en lugar de la venta, sin otro «Cobrar»; volver a la hoja reenvía la misma clave y el mismo pedido", async () => {
+    let hayRed = false;
+    const alEntrar = vi.fn();
+    const alCobrar = await cobrarSinRespuestaYSalir(
+      () => (hayRed ? Promise.resolve({ ok: true, dato: VENTA }) : cortada()),
+      noFigura,
+      alEntrar,
+    );
+    await expect.element(boton("Cobrar")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Mostrador")).not.toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.dblClick(boton("Sin confirmar"));
+    await expect.element(boton("Ver si entró")).toBeVisible();
+    hayRed = true;
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(boton("Sin confirmar")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Mostrador")).toBeVisible();
+    expect(alEntrar).toHaveBeenCalledTimes(1);
+    expect(new Set(alCobrar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+
+  it("«Volver» desde la hoja la deja otra vez en «Sin confirmar», sin mandar nada", async () => {
+    const alCobrar = await cobrarSinRespuestaYSalir(cortada);
+    const antes = alCobrar.mock.calls.length;
+    await userEvent.click(boton("Sin confirmar"));
+    await userEvent.dblClick(boton("Volver"));
+    await expect.element(boton("Sin confirmar")).toBeVisible();
+    expect(alCobrar.mock.calls.length).toBe(antes);
+  });
+
+  it("sobrevive a ir a otra pantalla y volver; otra persona en la pestaña no lo ve", async () => {
+    await cobrarSinRespuestaYSalir(cortada);
+    await cleanup();
+    const otra = () => (
+      <Mostrador cobrar={cortada} preguntar={noFigura} alEntrar={vi.fn()} sacarLaHoja />
+    );
+    await render(otra());
+    await expect.element(boton("Sin confirmar")).toBeVisible();
+    declararDuenio("empresa:otra-persona");
+    await expect.element(boton("Sin confirmar")).not.toBeInTheDocument();
+  });
+
+  it("«Ver si entró» que lo encuentra quita «Sin confirmar» sin reenviar", async () => {
+    const alEntrar = vi.fn();
+    const alCobrar = await cobrarSinRespuestaYSalir(
+      cortada,
+      () =>
+        Promise.resolve({
+          ok: true,
+          dato: { ...VENTA, aCuenta: false, habitacion: null, mesa: null },
+        }),
+      alEntrar,
+    );
+    const antes = alCobrar.mock.calls.length;
+    await userEvent.click(boton("Sin confirmar"));
+    await userEvent.click(boton("Ver si entró"));
+    await expect.element(boton("Sin confirmar")).not.toBeInTheDocument();
+    await expect.element(page.getByText("Mostrador")).toBeVisible();
+    expect(alEntrar).toHaveBeenCalledTimes(1);
+    expect(alCobrar.mock.calls.length).toBe(antes);
+  });
+
+  it("si la respuesta llega sola después de irse, «Sin confirmar» desaparece", async () => {
+    let contestar: () => void = () => undefined;
+    const alEntrar = vi.fn();
+    const cobrar: Cobrar = () =>
+      new Promise((listo) => {
+        contestar = () => {
+          listo({ ok: true, dato: VENTA });
+        };
+      });
+    const pantalla = await render(
+      <Mostrador cobrar={cobrar} preguntar={noFigura} alEntrar={alEntrar} />,
+    );
+    await userEvent.fill(page.getByRole("textbox", { name: "Importe" }).first(), TOTAL.monto);
+    await userEvent.click(boton("Cobrar"));
+    await pantalla.rerender(
+      <Mostrador cobrar={cobrar} preguntar={noFigura} alEntrar={alEntrar} sacarLaHoja />,
+    );
+    await expect.element(boton("Sin confirmar")).toBeVisible();
+    contestar();
+    await expect.element(boton("Sin confirmar")).not.toBeInTheDocument();
+    expect(alEntrar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("anular un ticket sin confirmar", () => {
+  it("se puede «Volver» y al reabrir conserva el motivo, la clave y el pedido", async () => {
+    const anular = vi.fn<(pedido: unknown) => Promise<Respuesta<TicketAnulado>>>(cortada);
+    const alCancelar = vi.fn();
+    const dibujar = () =>
+      render(
+        <AnularElTicket
+          venta={{ ticketId: "t-anular", ejemplarId: "e1", numero: 7 }}
+          textos={textosDeCobrar()}
+          anular={anular}
+          alCancelar={alCancelar}
+          alAnulado={vi.fn()}
+          nuevoId={nuevoId}
+          esperaEntreVerificacionesMs={10}
+        />,
+      );
+    await dibujar();
+    await userEvent.fill(page.getByRole("textbox", { name: "Motivo" }), "se equivocó");
+    await userEvent.click(boton("Anular"));
+    await expect.element(boton("Volver")).toBeEnabled();
+    await userEvent.click(boton("Volver"));
+    expect(alCancelar).toHaveBeenCalledTimes(1);
+    const antes = anular.mock.calls.length;
+    await cleanup();
+    await dibujar();
+    await expect.element(page.getByRole("textbox", { name: "Motivo" })).toHaveValue("se equivocó");
+    await userEvent.click(boton("Anular"));
+    await vi.waitFor(() => {
+      expect(anular.mock.calls.length).toBe(antes + 1);
+    });
+    expect(new Set(anular.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});
