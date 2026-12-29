@@ -11,7 +11,6 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { GrupoDeOpciones } from "../../componentes/GrupoDeOpciones";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
-import { Superposicion } from "../../patrones/Superposicion";
 import { Texto } from "../../primitivas/Texto";
 import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
 import {
@@ -19,6 +18,7 @@ import {
   condicionDeVentaVisible,
   vistaDeCondicionDeVenta,
 } from "./condicion-de-venta";
+import { ConfirmarSinCliente } from "./ConfirmarSinCliente.cliente";
 import {
   camposDelClienteInvalidos,
   clienteDelPropuesto,
@@ -371,32 +371,13 @@ export function PantallaDeFacturarEstadia({
         </div>
       </section>
       {propuesto === null ? null : (
-        <Superposicion
+        <ConfirmarSinCliente
           abierta={preguntando}
-          titulo={pasos.botones.emitir}
-          proposito="confirmar"
-          alCerrar={() => setPreguntando(false)}
-          cerrable
-          etiquetaDeCerrar={texto(diccionario, "salon.texto.escritorio_cerrar")}
-        >
-          <Texto>
-            {texto(diccionario, "fiscal.pantalla.confirmar_sin_cliente", {
-              cliente: propuesto.nombre,
-            })}
-          </Texto>
-          <div className={estilos["acciones"]}>
-            <div className={estilos["accion"]}>
-              <Boton ancho="completo" variante="secundaria" alTocar={() => setPreguntando(false)}>
-                {pasos.botones.volver}
-              </Boton>
-            </div>
-            <div className={estilos["accion"]}>
-              <Boton ancho="completo" alTocar={enviar}>
-                {pasos.botones.emitir}
-              </Boton>
-            </div>
-          </div>
-        </Superposicion>
+          cliente={propuesto.nombre}
+          alVolver={() => setPreguntando(false)}
+          alConfirmar={enviar}
+          diccionario={diccionario}
+        />
       )}
     </div>
   );

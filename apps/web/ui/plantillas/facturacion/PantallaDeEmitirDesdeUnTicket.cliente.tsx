@@ -13,7 +13,7 @@ import estilos from "./PantallaDeEmitirFactura.module.css";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import {
   camposDelClienteInvalidos,
-  clienteInicial,
+  clienteDelPropuesto,
   clienteParaIdentificar,
   esElAvisoDelTope,
   type ClienteEscrito,
@@ -37,6 +37,7 @@ import {
 } from "./pedido-de-emision-de-un-ticket";
 import { PasoDeRevisar, PasoDelCliente, type CamposConError } from "./PasosDeEmision";
 import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
+import { ConfirmarSinCliente } from "./ConfirmarSinCliente.cliente";
 import { condicionDeVentaVisible, vistaDeCondicionDeVenta } from "./condicion-de-venta";
 import { useEnvioDeLaEmision, type EmitirLaFactura } from "./useEnvioDeLaEmision.cliente";
 
@@ -79,7 +80,9 @@ export function PantallaDeEmitirDesdeUnTicket({
   const [paso, setPaso] = useState<1 | 2>(1);
   const [intentoElCliente, setIntentoElCliente] = useState(false);
   const [bloqueos, setBloqueos] = useState(0);
-  const [cliente, setCliente] = useState<ClienteEscrito>(clienteInicial);
+  const propuesto = ticket.clientePropuesto ?? null;
+  const [cliente, setCliente] = useState<ClienteEscrito>(() => clienteDelPropuesto(propuesto));
+  const [preguntando, setPreguntando] = useState(false);
   const [puntoElegido, setPuntoElegido] = useState("");
   // DEC-FIS-045: se tilda al facturar, sin ninguna marcada de entrada; no se deduce de cómo se cobró la venta.
   const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>([]);
@@ -163,11 +166,24 @@ export function PantallaDeEmitirDesdeUnTicket({
     setPaso(2);
   }
 
+  const sacaAlCliente = propuesto !== null && clienteElegido.documento === "SIN_IDENTIFICAR";
+
   function tocarEmitir(): void {
     if (!editable || elegido === null) return;
-    emitirFactura(
-      armarElPedidoDelTicket(clienteElegido, ticket.ticketId, elegido.id, condicionDeVenta),
-    );
+    if (sacaAlCliente) {
+      setPreguntando(true);
+      return;
+    }
+    enviar();
+  }
+
+  function enviar(): void {
+    setPreguntando(false);
+    if (!editable || elegido === null) return;
+    emitirFactura({
+      ...armarElPedidoDelTicket(clienteElegido, ticket.ticketId, elegido.id, condicionDeVenta),
+      ...(sacaAlCliente ? { sinElClientePropuesto: true as const } : {}),
+    });
   }
 
   return (
@@ -308,6 +324,15 @@ export function PantallaDeEmitirDesdeUnTicket({
           </div>
         </div>
       </section>
+      {propuesto === null ? null : (
+        <ConfirmarSinCliente
+          abierta={preguntando}
+          cliente={propuesto.nombre}
+          alVolver={() => setPreguntando(false)}
+          alConfirmar={enviar}
+          diccionario={diccionario}
+        />
+      )}
     </div>
   );
 }

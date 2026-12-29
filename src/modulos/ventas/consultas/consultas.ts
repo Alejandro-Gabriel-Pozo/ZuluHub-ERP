@@ -387,6 +387,7 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
           numero: t.ticket.numero,
           numeroDeCorreccion: numeroDeCorreccion(t.ticket.ejemplarVigente),
           sucursalId: t.ticket.sucursalId,
+          clienteParteId: t.ticket.cargadoAParteId,
           ejemplarVigenteId: t.ejemplarVigenteId,
           total: importe(t.total),
           totalVigente: importe(t.total),

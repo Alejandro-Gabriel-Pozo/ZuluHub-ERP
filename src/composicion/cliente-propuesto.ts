@@ -3,7 +3,10 @@ import {
   datosDeReceptorSugeridos,
   type ReceptorSugerido,
 } from "../modulos/clientes/publico";
+import type { ContextoOperativo } from "../contexto/contexto";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
+import { ok } from "../primitivas/resultado/resultado";
+import type { Transacciones } from "../puertos/transacciones";
 import type { TxDeApp } from "./conexiones";
 
 /**
@@ -26,6 +29,19 @@ export async function clientePropuestoEnTx(
   return sugerido === null || sugerido.documento === null
     ? null
     : { ...sugerido, documento: sugerido.documento };
+}
+
+/** El propuesto para una pantalla, en su propia lectura. Quien llama ya autorizó ver la operación. */
+export function leerClientePropuesto(
+  transacciones: Transacciones<TxDeApp>,
+  contexto: ContextoOperativo,
+  parteId: string | null,
+): Promise<ClientePropuesto | null> {
+  return transacciones
+    .ejecutar({ contexto, soloLectura: true }, async (tx) =>
+      ok(await clientePropuestoEnTx(tx, contexto.empresaId, parteId)),
+    )
+    .then((r) => (r.ok ? r.valor : null));
 }
 
 /** ¿La norma obliga a identificar a ese cliente sin mirar el importe? (en letra B; lo decide fiscal). */

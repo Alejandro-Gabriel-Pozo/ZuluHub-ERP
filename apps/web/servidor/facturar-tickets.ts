@@ -10,6 +10,7 @@ import {
   type PendientesDeFacturarParaLaPantalla,
   type TicketParaEmitirParaLaPantalla,
 } from "../../../src/composicion/facturar-tickets-web";
+import { leerClientePropuesto } from "../../../src/composicion/cliente-propuesto";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -28,6 +29,8 @@ const dependencias: DependenciasDeFacturarTicketsWeb = {
   casosDeUso: web.casosDeUsoDeVentas,
   consultas: web.consultasDeVentas,
   respuesta: dependenciasDeSesion.respuesta,
+  clientePropuesto: (contexto, parteId) =>
+    leerClientePropuesto(web.facturaDeEstadia().transacciones, contexto, parteId),
 };
 
 /**
