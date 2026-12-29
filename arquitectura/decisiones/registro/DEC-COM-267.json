@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
   "decision": "El correo del pedido de pago sigue la maqueta v3: tabla con «Total a pagar», asunto y total de un mismo cálculo, texto y HTML, y adjuntos «Proveedor - Número - Sucursal».",
-  "que_cambia": "El asunto, el cuerpo y el nombre de los archivos del correo a Administración. Sin ningún archivo no dice nada de adjuntos (no hay frase aprobada).",
-  "donde": "Maqueta v3 que el dueño aprobó el 25/12/2026, transmitida por Padre el 29/12; mensaje-del-pedido.ts, mensaje-del-pedido-html.ts, nombre-del-adjunto-del-pedido.ts"
+  "que_cambia": "El asunto, el cuerpo y el nombre de los archivos del correo a Administración. Sin ningún archivo no dice nada de adjuntos (SUPUESTO: no hay frase aprobada).",
+  "donde": "Según Padre, el dueño aprobó el 25/12/2026 la maqueta v2 del correo con ajustes; la v3 es la v2 con esos ajustes. No figura en autorizaciones-del-dueno.md. mensaje-del-pedido*.ts, nombre-del-adjunto-del-pedido.ts"
 }
