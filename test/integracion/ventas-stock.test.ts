@@ -825,7 +825,6 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
       desde: "2026-01-01T00:00:00Z",
     });
     const caja = await m.cajaAbierta(e);
-    const antes = await sinCambios(e);
     const r = await m.casos.venderYCobrar(
       e.gerente,
       pedidoDeMostrador(e, caja, a.producto, "1", "1000.00"),
