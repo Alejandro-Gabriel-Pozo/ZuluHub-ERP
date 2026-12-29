@@ -33,7 +33,7 @@ import { leerMateriasPrimas } from "./materias-primas-de-cliente";
  *  1. Revisa el pedido (cliente de la lista cerrada, modo, archivo `scripts/clientes/<codigo>-materias-primas.json` y su contenido contra la lista de lo permitido) y el candado de host. Sin tocar la base.
  *  2. Con la cadena del dueño (`PEDERNAL_DB_MIGRACIONES`), SOLO LECTURA: la clave de contexto vigente, la empresa, la marca y la persona que firma (`identidad-de-carga.ts`).
  *  3. Con la misma cadena, SOLO DDL: crea el login efímero `carga_tmp_<hex>` miembro de `pedernal_app` (vence a los 30 minutos) y, SIEMPRE al final, lo borra y verifica (`rol-efimero-de-carga.ts`).
- *  4. Con ese login y el contexto operativo firmado de la persona (GERENTE, si no ADMINISTRADOR; la auditoría queda a su nombre) llama a los casos de uso del catálogo y del stock
+ *  4. Con ese login y el contexto operativo firmado de la persona (GERENTE, si no ADMINISTRADOR: firma para los permisos; lo que carga NO queda a su nombre, migración 0360) llama a los casos de uso del catálogo y del stock
  *     (`cargar-materias-primas-de-cliente.ts`). Es lo ÚNICO que escribe datos de negocio; no hay SQL propio.
  *  El informe lleva el id de la corrida de GitHub, la hora de Argentina (UTC-3), lo que hizo cada paso y el mapa «nombre → id». Salida: 0 hecho, 1 rechazo o falla, 2 datos o uso incorrectos.
  */

@@ -89,6 +89,8 @@ export type ErrorDeVentas =
   | "TICKET_NO_FACTURABLE"
   /** 0242: el ticket está incluido en una factura cargada vigente: primero se anula la factura. */
   | "TICKET_EN_FACTURA_CARGADA"
+  /** 0275: un cobro del ticket está vinculado a una factura cargada a mano: primero se desvincula. */
+  | "COBRO_EN_FACTURA_CARGADA"
   | "IDENTIFICADOR_INVALIDO"
   | "CLAVE_INVALIDA"
   | "CLAVE_REUTILIZADA"

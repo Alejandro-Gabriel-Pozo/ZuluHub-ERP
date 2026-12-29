@@ -31,6 +31,8 @@ const USO_AL_PEDIR = [
 /** Por qué no salió el correo, en el detalle del pedido: el dueño pidió avisarlo; las palabras las aceptó el orquestador por delegación. */
 const DEL_MOTIVO = { decision: "DEC-COM-237" } as const;
 
+/** Cuánto se pagó de un pedido: son las palabras del dueño (respuestas del 25/12/2026, transmitidas por el orquestador). */
+const DEL_PAGO = { decision: "DEC-COM-270" } as const;
 /** Cuando los archivos de un pedido pasan lo que admite un correo: las palabras del dueño (25/12/2026), transmitidas por el orquestador. */
 const DE_LOS_ARCHIVOS = { decision: "DEC-COM-271" } as const;
 const USO_AL_PEDIR_PAGO = [
@@ -130,6 +132,18 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     porDefecto: "Hubo un pago o cambió la deuda de una factura",
     usos: USO_DE_PEDIDOS,
     fuente: DEL_MOTIVO,
+  },
+  "compras.pedidos_de_pago.pagado_pendiente": {
+    porDefecto: "Pagado {pagado} · Pendiente {pendiente}",
+    marcadores: ["pagado", "pendiente"],
+    usos: USO_DE_PEDIDOS,
+    fuente: DEL_PAGO,
+  },
+  "compras.pedidos_de_pago.pagadas": {
+    porDefecto: "{n} de {total} pagadas",
+    marcadores: ["n", "total"],
+    usos: USO_DE_PEDIDOS,
+    fuente: DEL_PAGO,
   },
   "compras.pedidos_de_pago.archivos_exceden": {
     porDefecto:

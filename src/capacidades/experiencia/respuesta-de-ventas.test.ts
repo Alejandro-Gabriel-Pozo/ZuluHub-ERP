@@ -29,6 +29,7 @@ describe("códigos públicos de ventas", () => {
       VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
       VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
       VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
+      VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",
     });
     // Nombra el permiso con el mismo nombre que se ve en «Roles».
     expect(CATALOGO_DE_TEXTOS["ventas.error.venta_compensada"].porDefecto).toContain(
