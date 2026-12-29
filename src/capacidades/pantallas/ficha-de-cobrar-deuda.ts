@@ -111,6 +111,10 @@ export const FICHA_DE_COBRAR_DEUDA = {
       usos: ["aviso de saldo a favor para quien lo puede aplicar"],
       fuente: DE_DISENO,
     },
+    "cuenta_corriente.saldo_a_favor.tope": {
+      usos: ["aviso al aplicar: el importe pasa lo que queda del saldo a favor elegido"],
+      fuente: DE_DISENO,
+    },
     "cuenta_corriente.cobrar_deuda.tope": {
       usos: ["modelo-de-cobrar-deuda.ts: se quiere cobrar más de lo que debe"],
       fuente: COBRAR_DEUDA,

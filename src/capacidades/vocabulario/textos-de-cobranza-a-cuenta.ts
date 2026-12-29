@@ -75,7 +75,7 @@ export const TEXTOS_DE_COBRANZA_A_CUENTA = {
     usos: [
       {
         como: "FUNCION",
-        archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
         nombre: "topeDelSaldoAFavor",
       },
     ] as const,

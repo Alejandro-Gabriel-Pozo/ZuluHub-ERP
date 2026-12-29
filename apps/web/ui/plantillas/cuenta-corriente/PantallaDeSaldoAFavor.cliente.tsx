@@ -22,8 +22,8 @@ import {
   topeSuperado,
   type HojaDeSaldoAFavor,
 } from "./modelo-de-saldo-a-favor";
-import { topeDeLaDeuda } from "./textos-de-cobrar-deuda";
-import { topeDelSaldoAFavor, type TextosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
+import { topeDeLaDeuda, topeDelSaldoAFavor } from "./textos-de-cobrar-deuda";
+import type { TextosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
 
 type Hecho = Readonly<{ yaExistia: boolean }>;
 type Accion = (pedido: unknown) => Promise<Respuesta<Hecho>>;

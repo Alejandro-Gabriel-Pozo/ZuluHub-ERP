@@ -86,3 +86,7 @@ export function avisoDeCobroReciente(nombre: string, importe: string, minutos: n
     minutos: String(minutos),
   });
 }
+
+/** El tope al aplicar saldo a favor: nació con el flujo de recepción, que entra por «Cobrar deuda» (DEC-CCL-053). */
+export const topeDelSaldoAFavor = (importe: string): string =>
+  texto({}, "cuenta_corriente.saldo_a_favor.tope", { importe });
