@@ -3,8 +3,8 @@
   "fecha": "2026-12-07",
   "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "Campo «Motivo de la diferencia» en las cinco pantallas que cargan un comprobante; obligatorio solo si la diferencia supera $ 1 por alícuota, lo valida el servidor y queda con quién y cuándo.",
-  "que_cambia": "La persona puede escribir el motivo que el servidor ya exigía (antes quedaba trabada). Dentro del tope el campo no aparece. Revertir: sacar el campo de las pantallas (el servidor sigue exigiendo el motivo).",
+  "que_cambia": "Corregida por DEC-COM-273 (dueño, 29/12/2026, A-117): el motivo de la diferencia es opcional en las cinco pantallas.",
   "donde": "Respuesta del dueño del 07/12/2026 (11:35 UTC, vía Padre) y maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026; catalogo-compras-costo.ts (compras.factura.motivo_de_la_diferencia)"
 }

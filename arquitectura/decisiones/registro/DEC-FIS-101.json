@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-101",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un ticket se puede facturar por partes a distintos clientes; las facturas vigentes no suman más que el ticket y el mismo renglón o importe no se factura dos veces.",
+  "que_cambia": "Vale lo del 14/11. Tampoco con dos personas a la vez. Después de migrar, con plan previo (por renglón, por importe o las dos): no se construye todavía. Mientras tanto se divide la cuenta antes de cobrar. A-115: entra antes de migrar, según la lista que confirme el dueño.",
+  "donde": "Dueño 29/12/2026, acta A-111, D5 y E4."
+}

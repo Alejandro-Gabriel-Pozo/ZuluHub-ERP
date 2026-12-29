@@ -19,6 +19,14 @@ const USO_DE_PEDIDOS = [
     nombre: "textosDePedidos",
   },
 ] as const;
+const DUENO_CERRADO = { decision: "DEC-COM-264" } as const;
+const USO_AL_PEDIR = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedir-pago.ts",
+    nombre: "textosDePedirPago",
+  },
+] as const;
 
 /** Por qué no salió el correo, en el detalle del pedido: el dueño pidió avisarlo; las palabras las aceptó el orquestador por delegación. */
 const DEL_MOTIVO = { decision: "DEC-COM-237" } as const;
@@ -76,6 +84,14 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     porDefecto: "Respuestas a los pedidos de pago",
     usos: USO,
     fuente: { decision: "DEC-COM-213" },
+  },
+  "compras.pedidos_de_pago.factura_ya_pedida": {
+    porDefecto:
+      "La {comprobante} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.",
+    marcadores: ["comprobante", "pedido"],
+    largoMaximo: 160,
+    usos: USO_AL_PEDIR,
+    fuente: DUENO_CERRADO,
   },
   "compras.pedidos_de_pago.sin_enviar": {
     porDefecto: "Sin enviar",
