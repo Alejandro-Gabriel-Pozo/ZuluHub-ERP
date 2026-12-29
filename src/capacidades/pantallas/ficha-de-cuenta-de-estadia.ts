@@ -63,6 +63,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.calendario.noches": de(YA_APROBADO),
     "reservas.reserva.poner_precio": de(YA_APROBADO),
     "reservas.cuenta.pasar": de(YA_APROBADO),
+    "ventas.ticket.cobros": de(YA_APROBADO),
     "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),
     "fiscal.pantalla.estadia_ya_facturada": {
       usos: ["apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.tsx"],
