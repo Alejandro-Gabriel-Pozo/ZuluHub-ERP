@@ -24,6 +24,7 @@ import {
   type SalidaDePrecio,
 } from "./precio-en-tx";
 import { traducirErrores } from "./traducir";
+import { conElTipoVendido } from "./tipo-de-la-noche";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 
@@ -150,29 +151,32 @@ export function armarCopiarPrecioPactado(dependencias: DependenciasDeReservas) {
             hechoEn: contexto.ahora,
           });
           if (pactoId === undefined) return err("CLAVE_REUTILIZADA");
+          const copiados = libres.flatMap((noche) =>
+            origen.map((r) => {
+              // La tarifa, el valor y el origen del precio son los de la noche de origen: no se vuelve a cotizar.
+              const deTarifa = alCopiarSigueSiendoDeTarifa(r);
+              return {
+                noche,
+                productoId: r.productoId,
+                clave: r.clave,
+                cantidad: r.cantidad,
+                importe: r.importe,
+                origen: deTarifa ? ("TARIFA" as const) : ("PACTADO" as const),
+                tarifaId: deTarifa ? r.tarifaId : null,
+                valorId: deTarifa ? r.valorId : null,
+                origenDelPrecio: deTarifa ? r.origenDelPrecio : null,
+                motivoDeCortesia: null,
+                noDormidaPorPactoId: null,
+                // La copia es la misma venta: conserva su tipo; si la noche de origen no lo tiene, el de la habitación de la noche nueva.
+                tipoVendidoId: r.tipoVendidoId,
+              };
+            }),
+          );
           await tx.renglonesPactados.insertarRenglones(
             contexto.empresaId,
             estadia,
             pactoId,
-            libres.flatMap((noche) =>
-              origen.map((r) => {
-                // La tarifa, el valor y el origen del precio son los de la noche de origen: no se vuelve a cotizar.
-                const deTarifa = alCopiarSigueSiendoDeTarifa(r);
-                return {
-                  noche,
-                  productoId: r.productoId,
-                  clave: r.clave,
-                  cantidad: r.cantidad,
-                  importe: r.importe,
-                  origen: deTarifa ? ("TARIFA" as const) : ("PACTADO" as const),
-                  tarifaId: deTarifa ? r.tarifaId : null,
-                  valorId: deTarifa ? r.valorId : null,
-                  origenDelPrecio: deTarifa ? r.origenDelPrecio : null,
-                  motivoDeCortesia: null,
-                  noDormidaPorPactoId: null,
-                };
-              }),
-            ),
+            await conElTipoVendido(tx, contexto, estadia.id, copiados),
           );
           await constanciaDePrecio(tx, contexto, previo.valor.persona, {
             accion: "PRECIO_PACTADO",

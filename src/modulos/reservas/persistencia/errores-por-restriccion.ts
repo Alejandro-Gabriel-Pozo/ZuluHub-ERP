@@ -374,6 +374,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   cobro_de_reserva_sena_de_su_ingreso: "NO_TRADUCIDA",
   cobro_de_reserva_tope: "COBRO_SUPERA_EL_SALDO",
   cobro_de_reserva_con_tope: "COBRO_SUPERA_EL_SALDO",
+  renglon_pactado_tipo_vendido_fkey: "NO_TRADUCIDA",
   estadia_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
   ocupacion_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
 };

@@ -2957,6 +2957,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "origen_del_precio",
             "motivo_de_cortesia",
             "no_dormida_por_pacto_id",
+            "tipo_vendido_id", // 0289
           ].map((c) => `renglon_pactado.${c}`),
           ...[
             "id",
