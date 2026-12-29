@@ -2004,5 +2004,6 @@ RESUMEN: 1 sí · 2 sí · 3 sí, con una precisión · 4 sí · 5 sí, como la 
   - Contesta la lista de choques entre lo anotado el 20/11/2026 (repo de documentos, `11-especificaciones/decisiones-del-dueno-2026-11.md`), la maqueta `maqueta-reservas-v3.html` y lo asentado el 25/12 y el 29/12.
   - La precisión del punto 3 (cuándo aparece «Emitir factura») el dueño la presenta como «no entregar algo a medias», no como regla del negocio.
   - Quedan SIN DECIDIR: de qué factura se descuenta la seña (punto 6: hay una propuesta suya) y qué política de retención se aplica (punto 7).
+  - Textos que quedan sin objeto, según confirmó Fiscal y lo transmitió el orquestador (29/12): «Seña ya facturada en (factura)» y «Hay una seña facturada de (importe) sin acreditar.», porque la factura final lleva el renglón «Anticipo recibido (factura N° …)» y ya no se acredita. Tampoco se usa «Facturar la seña»: el botón dice «Emitir factura» (punto 3).
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
