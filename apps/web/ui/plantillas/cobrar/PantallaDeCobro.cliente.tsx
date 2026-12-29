@@ -13,6 +13,7 @@ import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { RevisarSiEntro } from "../../patrones/revisar-si-entro";
+import { useEnLinea } from "../../patrones/useEnLinea";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
@@ -97,6 +98,9 @@ export function PantallaDeCobro({
     },
   });
 
+  // En la mesa salir es ir a otra página: sin conexión daría la página de error del navegador y se perdería lo sin confirmar.
+  const enLinea = useEnLinea();
+  const sePuedeIr = cuentaExistente === undefined || enLinea;
   const [dividiendo, setDividiendo] = useState(false);
   const idDelTitulo = useId();
   // Con el ticket del cliente a la vista, la barra es la suya (`TicketDelCliente`): esta no se dibuja.
@@ -339,7 +343,7 @@ export function PantallaDeCobro({
     return (
       <RevisarSiEntro value={revisar}>
         <VentaEnCurso
-          value={registro === undefined ? undefined : { llave: registro.llave, salir: alVolver }}
+          value={registro && { llave: registro.llave, salir: sePuedeIr ? alVolver : null }}
         >
           {aCuentaVendida.hoja}
         </VentaEnCurso>
@@ -373,7 +377,9 @@ export function PantallaDeCobro({
           {enResultado ? null : (
             <VolverConPalabra
               etiqueta={textos.volverALaCuenta}
-              deshabilitado={congelado && !(envio.puedeDejarlo && registro !== undefined)}
+              deshabilitado={
+                congelado && !(envio.puedeDejarlo && registro !== undefined && sePuedeIr)
+              }
               alTocar={alVolver}
             />
           )}

@@ -9,11 +9,13 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import {
+  pendienteDeLaLlave,
   useAlResolver,
   usePendienteSuelto,
   type Pendiente,
   type Resolucion,
 } from "../../patrones/pendientes-de-confirmar";
+import { useEnLinea } from "../../patrones/useEnLinea";
 import { RevisarSiEntro } from "../../patrones/revisar-si-entro";
 import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilos from "./Cobrar.module.css";
@@ -32,6 +34,7 @@ export function ConLoPendiente({
   textos,
   preguntar,
   alEntrar,
+  volverALaMesa,
   children,
 }: Readonly<{
   llave: string;
@@ -40,10 +43,16 @@ export function ConLoPendiente({
   textos: TextosDeCobrar;
   preguntar: PreguntarPorLaVenta | undefined;
   alEntrar: () => void;
+  /**
+   * En el cobro de una mesa: la hoja se abre DIRECTO (ya se tocó «Sin confirmar» en la mesa) y su «Volver» regresa a la mesa. Sin conexión no se habilita: ir a otra página daría error y se perdería.
+   */
+  volverALaMesa?: (() => void) | undefined;
   children: ReactNode;
 }>) {
   const suelto = usePendienteSuelto(llave, cuentaId);
-  const [hoja, setHoja] = useState<Pendiente | null>(null);
+  const [hoja, setHoja] = useState<Pendiente | null>(() =>
+    volverALaMesa === undefined ? null : (pendienteDeLaLlave(llave, cuentaId) ?? null),
+  );
   const oyente = useCallback(
     (pendiente: Pendiente, resolucion: Resolucion, aLaVista: boolean) => {
       // Con la hoja original a la vista, ella muestra su resultado.
@@ -62,9 +71,13 @@ export function ConLoPendiente({
       <HojaSinConfirmar
         pendiente={hoja}
         textos={textos}
-        alVolver={() => {
-          setHoja(null);
-        }}
+        necesitaConexion={volverALaMesa !== undefined}
+        alVolver={
+          volverALaMesa ??
+          (() => {
+            setHoja(null);
+          })
+        }
       />
     );
   return (
@@ -103,8 +116,15 @@ export function ConLoPendiente({
 function HojaSinConfirmar({
   pendiente,
   textos,
+  necesitaConexion,
   alVolver,
-}: Readonly<{ pendiente: Pendiente; textos: TextosDeCobrar; alVolver: () => void }>) {
+}: Readonly<{
+  pendiente: Pendiente;
+  textos: TextosDeCobrar;
+  necesitaConexion: boolean;
+  alVolver: () => void;
+}>) {
+  const enLinea = useEnLinea();
   const idDelTitulo = useId();
   const tituloRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -122,10 +142,14 @@ function HojaSinConfirmar({
     },
   });
   const { revisar } = useRevisarSiEntro(() => null, resolver, pendiente.id);
-  const puedeSalir = envio.puedeDejarlo || envio.estado.tipo === "rechazado";
+  const puedeSalir =
+    (envio.puedeDejarlo || envio.estado.tipo === "rechazado") && (!necesitaConexion || enLinea);
 
   return (
-    <section className={estilos["vista"]} aria-labelledby={idDelTitulo}>
+    <section
+      className={`${estilos["vista"] ?? ""} ${estilos["vistaDeCobro"] ?? ""}`}
+      aria-labelledby={idDelTitulo}
+    >
       <FranjaSinConexion texto={textos.sinConexion} />
       <header className={estilos["encabezado"]}>
         <VolverConPalabra etiqueta={textos.volver} deshabilitado={!puedeSalir} alTocar={alVolver} />

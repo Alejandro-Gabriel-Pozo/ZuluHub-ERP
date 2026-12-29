@@ -13,7 +13,7 @@ import { useEnvioConClave, type EnvioConClave } from "../../patrones/useEnvioCon
 
 /** De qué mostrador o mesa es la venta, y cómo se sale de ella; la declara la pantalla de cobro para sus hojas. */
 export const VentaEnCurso = createContext<
-  Readonly<{ llave: string; salir: () => void }> | undefined
+  Readonly<{ llave: string; salir: (() => void) | null }> | undefined
 >(undefined);
 
 export type EnvioDelPedido<R> = Readonly<{

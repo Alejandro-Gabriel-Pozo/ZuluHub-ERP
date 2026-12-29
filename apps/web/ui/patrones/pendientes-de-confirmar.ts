@@ -3,9 +3,9 @@ import type { Respuesta } from "../../../../src/capacidades/experiencia/respuest
 import type { OperacionEnviada } from "./AvisoDeEnvio";
 
 /**
- * Lo que se mandó desde ESTA pestaña y todavía no está confirmado (dueño, 28/12/2026; DEC-VEN-171): con esto se puede salir de la hoja («Volver»), ir a otra pantalla y volver a ella («Sin confirmar»)
- * sin perder la clave de idempotencia ni el pedido. Vive SOLO en memoria: nada en disco ni en el servidor, otra pestaña o equipo no lo ve, y al recargar rige DEC-VEN-165 (se pregunta). El servidor sigue
- * siendo la única verdad: reenviar usa la misma clave y el mismo pedido. Se borra al cambiar de persona o de empresa.
+ * Lo que se mandó desde ESTA página y todavía no está confirmado (dueño, 28/12/2026; DEC-VEN-171): con esto se puede salir de la hoja («Volver») y volver a ella («Sin confirmar») sin perder la clave de
+ * idempotencia ni el pedido. Vive SOLO en memoria: nada en disco ni en el servidor, otra pestaña o equipo no lo ve. Ir de la mesa a su cobro lo conserva; el MENÚ vuelve a cargar la página y lo pierde,
+ * igual que recargar: ahí rige DEC-VEN-165 (se pregunta). El servidor sigue siendo la única verdad: reenviar usa la misma clave y el mismo pedido. Se borra al cambiar de persona o de empresa.
  */
 export type Pendiente = Readonly<{
   /** La cuenta que se vende o se cobra, o `anulacion:<ticket>`. */
@@ -58,6 +58,12 @@ export function resolverPendiente(id: string, resolucion: Resolucion): void {
 }
 
 export const leerPendiente = (id: string): Pendiente | undefined => pendientes.get(id);
+
+/** El de este mostrador o mesa, esté o no a la vista. */
+export const pendienteDeLaLlave = (llave: string, cuentaId?: string): Pendiente | undefined =>
+  [...pendientes.values()].find(
+    (p) => p.llave === llave && (cuentaId === undefined || p.id === cuentaId),
+  );
 
 /** De otra persona o empresa no se ve nada. */
 export function declararDuenio(quien: string): void {

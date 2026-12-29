@@ -13,6 +13,10 @@ import { declararDuenio } from "../../patrones/pendientes-de-confirmar";
 import { AnularElTicket } from "./AnularElTicket.cliente";
 import { ConLoPendiente } from "./LoPendiente.cliente";
 import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
+import { textosDeCargarALaHabitacion } from "./textos-de-cargar-a-la-habitacion";
+import { textosDeVenderACuenta } from "./textos-de-vender-a-cuenta";
+import { ProveedorDeLaConsultaDeLaVenta } from "./useRevisarSiEntro.cliente";
+import { ProveedorDeCargaALaHabitacion } from "./useVentaSinCobro.cliente";
 import type { CobroPreparado, TicketAnulado, VentaCobrada } from "./modelo-de-cobro";
 import { textosDeCobrar } from "./textos-de-cobrar";
 import { useCobroRegistrado, type PreguntarPorLaVenta } from "./useCobroRegistrado.cliente";
@@ -58,17 +62,25 @@ function Mostrador({
   preguntar,
   alEntrar,
   sacarLaHoja,
+  volverALaMesa,
 }: Readonly<{
   cobrar: Cobrar;
   preguntar: PreguntarPorLaVenta;
   alEntrar: () => void;
   sacarLaHoja?: boolean;
+  volverALaMesa?: () => void;
 }>) {
   const [cobrando, setCobrando] = useState(true);
   const { registro } = useCobroRegistrado(LLAVE, undefined);
   const textos = textosDeCobrar();
   return (
-    <ConLoPendiente llave={LLAVE} textos={textos} preguntar={preguntar} alEntrar={alEntrar}>
+    <ConLoPendiente
+      llave={LLAVE}
+      textos={textos}
+      preguntar={preguntar}
+      alEntrar={alEntrar}
+      volverALaMesa={volverALaMesa}
+    >
       {cobrando && sacarLaHoja !== true ? (
         <PantallaDeCobro
           cuenta={[]}
@@ -163,7 +175,7 @@ describe("salir de un cobro sin confirmar", () => {
     expect(alCobrar.mock.calls.length).toBe(antes);
   });
 
-  it("sobrevive a ir a otra pantalla y volver; otra persona en la pestaña no lo ve", async () => {
+  it("sobrevive a que la pantalla se vuelva a montar sin recargar la página; otra persona no lo ve", async () => {
     await cobrarSinRespuestaYSalir(cortada);
     await cleanup();
     const otra = () => (
@@ -250,5 +262,139 @@ describe("anular un ticket sin confirmar", () => {
       expect(anular.mock.calls.length).toBe(antes + 1);
     });
     expect(new Set(anular.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});
+
+describe("«Ver si entró» en las hojas que mandan su propio envío", () => {
+  const REGISTRADA = { ...VENTA, aCuenta: true, habitacion: null, mesa: null };
+  const VENDIDA = {
+    ticketId: "t1",
+    ejemplarId: "e1",
+    numero: 7,
+    estado: "EMITIDO" as const,
+    fechaNegocio: "2026-12-28",
+    total: TOTAL,
+    yaExistia: false,
+  };
+
+  /** La venta con su contenedor real: lo que quedara suelto taparía el resultado. */
+  function Venta({ confirmar }: Readonly<{ confirmar: () => Promise<Respuesta<typeof VENDIDA>> }>) {
+    const { registro } = useCobroRegistrado(LLAVE, undefined);
+    const textos = textosDeCobrar();
+    const preguntar: PreguntarPorLaVenta = () => Promise.resolve({ ok: true, dato: REGISTRADA });
+    return (
+      <ConLoPendiente llave={LLAVE} textos={textos} preguntar={preguntar} alEntrar={vi.fn()}>
+        <ProveedorDeLaConsultaDeLaVenta preguntar={preguntar}>
+          <ProveedorDeCargaALaHabitacion
+            carga={{
+              habitaciones: [
+                { estadiaId: "es-1", habitacion: "12", titular: "Ana Pérez", puedeCargar: true },
+              ],
+              confirmar,
+              textos: textosDeCargarALaHabitacion(),
+            }}
+          >
+            <PantallaDeCobro
+              cuenta={[]}
+              total={TOTAL}
+              preparado={LISTO}
+              textos={textos}
+              cobrar={vi.fn()}
+              anular={vi.fn()}
+              imprimir={vi.fn()}
+              alVolver={vi.fn()}
+              alNuevaVenta={vi.fn()}
+              cuentaExistente={{ cuentaId: "cuenta-1" }}
+              nuevoId={nuevoId}
+              registro={registro}
+              esperaEntreVerificacionesMs={10}
+              aCuenta={{
+                clientes: [
+                  {
+                    parteId: "c1",
+                    nombre: "Agencia Cóndor",
+                    cuit: null,
+                    plazoDias: 30,
+                    estado: "HABILITADA",
+                  },
+                ],
+                verCliente: () =>
+                  Promise.resolve({
+                    ok: true,
+                    dato: {
+                      nombre: "Agencia Cóndor",
+                      cuit: null,
+                      estado: "HABILITADA",
+                      saldo: TOTAL,
+                      disponible: TOTAL,
+                      excedido: false,
+                      puedeAprobarElExceso: false,
+                      saldoDespues: TOTAL,
+                      excedeEn: { moneda: "ARS", monto: "0.00" },
+                    },
+                  }),
+                confirmar,
+                textos: textosDeVenderACuenta(),
+              }}
+            />
+          </ProveedorDeCargaALaHabitacion>
+        </ProveedorDeLaConsultaDeLaVenta>
+      </ConLoPendiente>
+    );
+  }
+
+  const revisarYVerElResultado = async () => {
+    await userEvent.click(boton("Ver si entró"));
+    await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
+    await expect.element(boton("Sin confirmar")).not.toBeInTheDocument();
+  };
+
+  it("vender a cuenta: muestra el resultado, sin «Sin confirmar» encima", async () => {
+    await render(<Venta confirmar={cortada} />);
+    await userEvent.click(boton("Vender a cuenta corriente"));
+    await userEvent.selectOptions(page.getByRole("combobox", { name: "Cliente" }), "c1");
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await revisarYVerElResultado();
+  });
+
+  it("cargar a la habitación: muestra el resultado, sin «Sin confirmar» encima", async () => {
+    await render(<Venta confirmar={cortada} />);
+    await userEvent.click(boton("Cargar a la habitación"));
+    await userEvent.click(page.getByRole("button", { name: /12 · Ana Pérez/ }));
+    await userEvent.click(boton("Cargar a la habitación"));
+    await revisarYVerElResultado();
+  });
+});
+
+describe("en la mesa", () => {
+  it("sin conexión no se puede «Volver» (ni desde el cobro ni desde la hoja), y la hoja se abre directo", async () => {
+    const volverALaMesa = vi.fn();
+    const alCobrar = vi.fn<Cobrar>(cortada);
+    await render(<Mostrador cobrar={alCobrar} preguntar={noFigura} alEntrar={vi.fn()} />);
+    await userEvent.fill(page.getByRole("textbox", { name: "Importe" }).first(), TOTAL.monto);
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(boton("Volver a la cuenta")).toBeEnabled();
+    simularConexion(false);
+    await expect.element(boton("Volver a la cuenta")).toBeDisabled();
+    simularConexion(true);
+    // Se vuelve a la mesa: la página del cobro se desmonta y, al entrar de nuevo, abre directo la hoja.
+    await cleanup();
+    await render(
+      <Mostrador
+        cobrar={alCobrar}
+        preguntar={noFigura}
+        alEntrar={vi.fn()}
+        volverALaMesa={volverALaMesa}
+        sacarLaHoja
+      />,
+    );
+    await expect.element(boton("Ver si entró")).toBeVisible();
+    await expect.element(boton("Sin confirmar")).not.toBeInTheDocument();
+    simularConexion(false);
+    await expect.element(boton("Volver")).toBeDisabled();
+    simularConexion(true);
+    await userEvent.click(boton("Volver"));
+    expect(volverALaMesa).toHaveBeenCalledTimes(1);
+    restaurarConexion();
   });
 });

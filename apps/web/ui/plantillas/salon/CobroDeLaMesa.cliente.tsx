@@ -99,6 +99,9 @@ export function CobroDeLaMesa({
       cuentaId={cuentaId}
       textos={textos}
       preguntar={preguntar}
+      volverALaMesa={() => {
+        router.push(rutaDeLaCuentaDeMesa(mesaId));
+      }}
       alEntrar={() => {
         // La página releída ya no tiene la cuenta por cobrar: muestra lo que quedó registrado (DEC-VEN-165).
         router.refresh();

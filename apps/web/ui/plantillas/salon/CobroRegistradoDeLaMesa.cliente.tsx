@@ -67,6 +67,9 @@ export function CobroRegistradoDeLaMesa({
       cuentaId={cuentaPedida}
       textos={textos}
       preguntar={preguntar}
+      volverALaMesa={() => {
+        router.push(rutaDeLaCuentaDeMesa(mesaId));
+      }}
       alEntrar={reintentar}
     >
       {contenido}

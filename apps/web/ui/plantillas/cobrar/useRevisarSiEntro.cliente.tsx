@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { resolverPendiente } from "../../patrones/pendientes-de-confirmar";
 import type { ResultadoDeRevisar } from "../../patrones/revisar-si-entro";
 import { rotuloDeCargado } from "./textos-de-cargar-a-la-habitacion";
 import type { CobroRecuperado, PreguntarPorLaVenta } from "./useCobroRegistrado.cliente";
@@ -46,6 +47,8 @@ export function useRevisarSiEntro(
     const venta = respuesta.dato;
     if (venta === null) return { tipo: "NO_FIGURA" };
     alEntrar();
+    // También lo que mandó una hoja (vender a cuenta, habitación) queda resuelto: si no, «Sin confirmar» taparía el resultado.
+    resolverPendiente(mandado.cuentaId, "HECHO");
     setEncontrada({
       cuentaId: mandado.cuentaId,
       venta,
