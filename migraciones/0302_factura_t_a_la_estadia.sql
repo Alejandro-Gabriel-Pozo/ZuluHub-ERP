@@ -2,7 +2,7 @@
 --
 --  * `factura_t_de_estadia`: la T vinculada a una estadía. Su `id` lo elige la aplicación (idempotencia). `noche_en_factura_t`: qué noches cubre. `quita_de_factura_t`: «Quitar la T vinculada»
 --    (no se borra nada: la quita es un registro nuevo y el vínculo deja de valer). Las tres son de solo alta.
---  * Vale mientras no tenga quita. Una estadía tiene a lo sumo una T vigente y una T está en una sola estadía (SUPUESTO del brief).
+--  * Vale mientras no tenga quita. Una estadía tiene a lo sumo una T vigente y una T está en una sola estadía (SUPUESTO, DEC-FIS-131).
 --  * La MISMA noche no queda en la T y en una factura del sistema (ni a la vez): lo frenan disparadores de los dos lados, con transacciones serializables y la noche tomada.
 --  * Con la T vigente la noche no se anula, y el comprobante no se anula (primero «Quitar») ni pasa a «a cuenta» (duplicaría la deuda que ya está en la cuenta de la estadía).
 --  * Carga manual de la factura T: su total trae descontado el IVA que se le devuelve al turista (`reintegro`); para una manual T, total = neto + no gravado + exento + IVA − reintegro, y el reintegro no supera el IVA.
