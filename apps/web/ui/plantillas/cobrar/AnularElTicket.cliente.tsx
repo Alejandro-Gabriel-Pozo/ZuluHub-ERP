@@ -146,7 +146,7 @@ export function AnularElTicket({
           <Aviso tono="aviso">
             {deLaMesa.forma === "PARTE" ? textos.anularParteDividida : textos.anularMesaEntera}
             {/* Con un plato compartido no se sugiere la venta nueva: duplicaría el descuento y cobraría el plato entero. */}
-            {deLaMesa.conPlatoCompartido ? null : ` ${textos.paraVolverACobrarla}`}
+            {` ${deLaMesa.conPlatoCompartido ? textos.platoCompartidoStock : textos.paraVolverACobrarla}`}
           </Aviso>
         )}
         {cobrado ? (
