@@ -53,8 +53,9 @@
   font-weight: var(--tipo-peso-fuerte);
 }
 
+/* El nombre de una nota pide lugar para leerse: si no lo tiene al lado del importe y el estado, ellos bajan de renglón. */
 .descripcion {
-  flex: 1;
+  flex: 1 1 min(15ch, 100%);
   min-width: 0;
   font-weight: var(--tipo-peso-fuerte);
   overflow-wrap: anywhere;

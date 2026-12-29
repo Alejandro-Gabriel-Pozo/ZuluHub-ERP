@@ -28,6 +28,7 @@
 
 .cabecera {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--espacio-3);
   padding: var(--espacio-3) var(--espacio-4);
@@ -35,7 +36,8 @@
 }
 
 .titulo {
-  /* Un título sin espacios (un correo largo) se parte en vez de ensanchar la página. */
+  /* Un título pide lugar para una palabra larga: si al lado del menú no lo hay (letra grande en el celular), baja a su renglón. Sin espacios (un correo largo) se parte en vez de ensanchar la página. */
+  flex: 1 1 min(12ch, 100%);
   min-width: 0;
   overflow-wrap: anywhere;
   margin: 0;
