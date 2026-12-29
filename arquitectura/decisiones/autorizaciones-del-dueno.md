@@ -2252,8 +2252,25 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
 ```
 
 - Anotaciones de Registro (no son palabras del dueño):
-  - Los enunciados de las 28 preguntas y sus opciones no están copiados acá. Donde la respuesta no se entiende sin ellos (1 a 5, 9, 11 a 14, 17 y 24) no se asentó ninguna decisión.
-  - En el punto 21 quedan asentados el corte y su alcance; qué parte de QH-15 contradice se confirma aparte.
-  - Los puntos 19 y 27 pueden chocar con decisiones que no se nombran (piso de efectivo en otras salidas; permiso para anular un ingreso en efectivo): se preguntan antes de cambiarlas.
+  - El orquestador mandó después los enunciados de la hoja (abajo, texto suyo). Las respuestas 6, 7, 8, 10, 16, 18 a 23 y 25 a 27 se asentaron con lo que dice el texto del dueño; 15 ya estaba decidida y 28 es un pedido de trabajo.
+  - Según el orquestador, la pregunta 19 decía «una salida o devolución que deje el efectivo bajo cero». Si los ajustes y el piso por sesión también pasan a avisar queda a confirmar (DEC-CAJ-162).
+  - Según el orquestador: en 27, para ese caso reemplaza DEC-CAJ-143; en 10, DEC-RES-111 sigue vigente hasta después de migrar; en 21, de QH-15 cae que el corte sea fijo.
+  - Enunciados del orquestador (no son palabras del dueño):
+
+```text
+1) ¿Quién enciende «Cobro de señas»? a) el negocio desde su configuración (A-103 p.3); b) la plataforma, como en #1515.
+2) Cobrar una seña sin cliente vinculado (hoy el botón no aparece): a) el cobro busca o crea la ficha (A-69 p.5); b) el botón aparece y dice por qué no se puede; c) como está.
+3) Cancelar o «no vino» con seña (hoy no toca la seña; no existe «pendiente de resolver» ni devolución, A-94 p.12): a) no se enciende el cobro de señas hasta tener «pendiente de resolver» y la devolución; b) se enciende igual y se resuelve a mano.
+4) «No se presentó» (hoy cualquier rol, desde las 00:00 del día de entrada): a) desde las 04:00 del día siguiente, antes solo gerencia (08/12, DEC-RES-013); b) como está, avisando.
+5) Un toque equivocado (entrada, salida, no vino, cancelar) no se revierte: a) gerencia o administración, con motivo, misma jornada (08/12, QH-10); b) recepción, con confirmación antes y «deshacer»; c) como está.
+9) Huésped con pasaporte (hoy no crea ficha y no avisa; falta el país): a) agregar el país a la estadía (migración) y mientras un aviso; b) solo el aviso.
+11) Bloquear una habitación con reservas (hoy se rechaza): a) permitirlo con la lista de reservas afectadas (D-6); b) como está.
+12) Tarifa (hoy solo por habitación y noche): a) construir también por persona, salida, turno y mes (D-14); b) solo habitación y noche por ahora.
+13) «No se presentó» en varias noches (QH-19): a) toda la estadía; b) solo la primera noche.
+14) Candado que impide encender Reservas sin política de salida anticipada (A-85: «queda a criterio del negocio… modificar a mano los saldos»): a) sacarlo; b) dejarlo.
+17) La factura de estadía espera entera (A-76, redactada por otro asistente): a) avisa que falta pasar una noche y deja facturar lo elegido (A-91); b) traba como está.
+24) Arqueo (hoy el efectivo se cuenta billete por billete): a) también se puede cargar el total, configurable; b) como está.
+```
+
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
