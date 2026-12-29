@@ -1870,3 +1870,20 @@ Esto NO es ningún «mergeá» ni autoriza migrar.
 
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-97. Tipo vendido por noche con la migración, y delegación de textos
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Va con migración: Responder la pregunta del tipo vendido por noche: si va con la migración del hotel o en un segundo paso después /// los textos aprobalos vos: Más adelante, cuando te mande el próximo .md: textos de Auditoría, de Caja y el de la seña, y quién ve lo esperado en el arqueo ciego
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - El mensaje responde repitiendo líneas del orquestador. «Va con migración» contesta lo del tipo vendido por noche: va en la rama de integración, en la misma corrida de migración que el hotel (DEC-RES-132).
+  - «los textos aprobalos vos» delega en el orquestador la aprobación de los textos de Auditoría, de Caja y el de la seña. Vale solo para esa lista, no para textos futuros.
+  - El orquestador lee que la delegación incluye decidir quién ve lo esperado en el arqueo ciego (SUPUESTO suyo). Eso no es un texto sino un permiso, y la frase del dueño habla de textos: queda a confirmar antes de asentarlo.
+  - Con esa delegación el orquestador aprobó los textos de Auditoría de DEC-AUD-016.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
