@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-049",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un cliente dado de baja que debe puede pagar, pero no puede tomar deuda nueva; al cobrarle no se lo reactiva.",
+  "que_cambia": "Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 35 (enunciado del orquestador)."
+}

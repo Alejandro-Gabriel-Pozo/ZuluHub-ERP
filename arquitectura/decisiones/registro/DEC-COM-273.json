@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-273",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La diferencia entre el total del papel y el calculado se muestra; el motivo es opcional.",
+  "que_cambia": "Corrige DEC-COM-120 y DEC-COM-175: motivo opcional en las cinco pantallas que cargan un comprobante. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-116 punto 51 y acta A-117 (175)."
+}

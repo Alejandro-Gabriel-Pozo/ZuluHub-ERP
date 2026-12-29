@@ -24,6 +24,7 @@ import {
 import { esImporteEnCero } from "../venta/modelo-de-la-cuenta";
 import {
   avisoDeConsumoSinCobertura,
+  avisoDeStockNoDescontado,
   avisoDeExistenciaNegativa,
   rotuloDelTicket,
   type TextosDeCobrar,
@@ -35,6 +36,7 @@ export type VentaCobradaConAviso = VentaCobrada &
     existenciaNegativa?: readonly string[] | undefined;
     /** Los insumos de opciones que esta venta llevó sin artículo ni receta (no descontaron nada; DEC-STK-026). */
     consumoSinCobertura?: readonly string[] | undefined;
+    stockNoDescontado?: readonly string[] | undefined;
   }>;
 
 export type PropsDeResultadoDelCobro = Readonly<{
@@ -192,6 +194,9 @@ export function ResultadoDelCobro({
       )}
       {venta.consumoSinCobertura === undefined || venta.consumoSinCobertura.length === 0 ? null : (
         <Aviso tono="aviso">{avisoDeConsumoSinCobertura(venta.consumoSinCobertura)}</Aviso>
+      )}
+      {venta.stockNoDescontado === undefined || venta.stockNoDescontado.length === 0 ? null : (
+        <Aviso tono="aviso">{avisoDeStockNoDescontado(venta.stockNoDescontado)}</Aviso>
       )}
       {deLaDivision?.mesaCobrada == null ? null : (
         <Aviso tono="info">{deLaDivision.mesaCobrada}</Aviso>

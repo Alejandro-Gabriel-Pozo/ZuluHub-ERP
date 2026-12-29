@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-184",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Los tickets de otros días se buscan con selector de fecha y por número, mesa o importe, solo de las sucursales que la persona ve; se ven y se reimprimen.",
+  "que_cambia": "Anular o devolver sigue las reglas de siempre y no modifica una caja cerrada. Sin migración: puede ir antes si no obliga a repetir el ensayo. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-114, punto 46."
+}

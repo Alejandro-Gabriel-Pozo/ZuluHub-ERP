@@ -241,6 +241,19 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("con el pedido cerrado, «Pedir el pago» avisa al elegir la factura y deja enviar", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    await pagina.getByRole("checkbox").check();
+    await pagina
+      .getByText(/La factura C 00005-00001187 ya se pidió en el pedido PP-000001, que está cerrado/)
+      .waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(await pagina.getByRole("button", { name: /^Enviar/ }).isEnabled()).toBe(true);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("ficha del proveedor → «Cargar CBU» con DOBLE CLIC (una versión) → «Confirmar CBU» → se lee confirmado", async () => {
     await mundo.mundo.dueno.query("update parte set email = $2 where id = $1", [
       proveedor,

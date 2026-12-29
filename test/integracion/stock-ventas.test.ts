@@ -357,23 +357,21 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
       expect(await c.existencia(dep, sal.articulo)).toBe("5.0000");
     });
 
-    it("la conversión de la unidad de venta a la base es exacta o se rechaza (CONVERSION_NO_EXACTA), y una dimensión distinta también (DIMENSION_DISTINTA)", async () => {
+    it("la conversión de la unidad de venta a la base es exacta o no se descuenta (CONVERSION_NO_EXACTA, DIMENSION_DISTINTA): la venta pasa (dueño, 29/12/2026: «Avisa y cobra»)", async () => {
       const queso = await reventa({ unidadBase: "KILOGRAMO", dimension: "MASA" });
       await meter(queso.articulo, "5");
       const antes = await movimientos();
       // 0,05 g son 0,00005 kg: no entra en 4 decimales.
-      for (const [cantidad, unidad, esperado] of [
-        ["0.05", "GRAMO", "CONVERSION_NO_EXACTA"],
-        ["1", "LITRO", "DIMENSION_DISTINTA"],
-        ["1", "UNIDAD", "DIMENSION_DISTINTA"],
+      for (const [cantidad, unidad] of [
+        ["0.05", "GRAMO"],
+        ["1", "LITRO"],
+        ["1", "UNIDAD"],
       ] as const) {
         expect(
-          await vender([linea(queso.producto, cantidad, { unidadDeVentaId: unidad })]),
+          valorDe(await vender([linea(queso.producto, cantidad, { unidadDeVentaId: unidad })]))
+            .movimientoId,
           `${cantidad} ${unidad}`,
-        ).toEqual({
-          ok: false,
-          error: esperado,
-        });
+        ).toBeNull();
       }
       expect(await movimientos()).toBe(antes);
       const vendida = valorDe(
@@ -385,7 +383,7 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
       expect(await c.existencia(dep, queso.articulo)).toBe("4.7500");
     });
 
-    it("una venta por peso con una opción que consume no está definida y se rechaza (S-9, OPCION_CON_CONSUMO_EN_VENTA_POR_PESO)", async () => {
+    it("una venta por peso con una opción que consume descuenta el plato y deja anotada la opción, sin frenar (dueño, 29/12/2026: «Avisa y cobra»)", async () => {
       const sal = await insumo();
       await meter(sal.articulo, "5");
       const harina = await insumo({ unidadBase: "KILOGRAMO", dimension: "MASA" });
@@ -395,16 +393,17 @@ describe.skipIf(base === null)("stock: puertos de venta", () => {
       });
       const conSal = await opcion(pan.producto, { consumos: [[sal.producto, "1", false]] });
       const sinConsumo = await opcion(pan.producto);
-      const antes = await movimientos();
-      expect(
+      const conOpcion = valorDe(
         await vender([
           linea(pan.producto, "2", {
             unidadDeVentaId: "KILOGRAMO",
             opciones: [{ versionDeOpcionId: conSal }],
           }),
         ]),
-      ).toEqual({ ok: false, error: "OPCION_CON_CONSUMO_EN_VENTA_POR_PESO" });
-      expect(await movimientos()).toBe(antes);
+      );
+      // La receta del pan descuenta; la sal de la opción no, y queda anotada.
+      expect(await renglonesDe(conOpcion.movimientoId as string)).toHaveLength(1);
+      expect(await c.existencia(dep, sal.articulo)).toBe("5.0000");
       // Una opción que no consume sí se puede vender por peso.
       expect(
         valorDe(

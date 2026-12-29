@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-272",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una factura sin datos fiscales confirmados se carga marcada «Datos fiscales sin confirmar» y queda en pendientes; su IVA se muestra aparte y no suma como crédito fiscal hasta confirmarlos.",
+  "que_cambia": "Al confirmar se revisa qué facturas cambian y queda registro. La deuda con el proveedor no cambia. Corrige DEC-COM-140 y DEC-COM-141. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-116, punto 50."
+}
