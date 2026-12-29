@@ -2092,3 +2092,18 @@ Sí a las tres, mergeá #1512
   - Decisión: sí a las tres.
 - El «mergeá» vale solo para #1512. No autoriza migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-109. Textos del rechazo por tope de notas de crédito
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir, como la copió el orquestador:
+
+```text
+Apruebi los 2 textos pero de nuevo el segundo texto me parece sobredomiensionar
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a dos textos que le propuso para el rechazo de la nota de crédito que supera el tope: (1) sin nada en trámite, «La nota no puede superar lo que falta acreditar de la factura: {importe}.»; (2) con una en trámite, «Hay una nota de crédito de {importe} en trámite en ARCA. Esperá a que se resuelva o bajá el importe de esta nota.»
+  - INTERPRETACIÓN, no decisión: (1) queda aprobado; (2) queda aprobada la parte ya vigente, «Hay una nota de crédito de {importe} en trámite en ARCA.», y la frase agregada se saca por sobredimensionada (SUPUESTO del orquestador, reversible).
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
