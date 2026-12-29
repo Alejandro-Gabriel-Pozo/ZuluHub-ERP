@@ -23,9 +23,10 @@ import type { FiscalDb } from "./tablas";
 export type FacturaParaCargar = Readonly<{
   id: ComprobanteId;
   estado: EstadoDeComprobanteArca;
-  /** De dónde nace (`MANUAL`, o el origen de una venta): solo la emitida a mano se carga; la que nace de una venta ya tiene su cargo por ella. */
+  /** De dónde nace (`MANUAL`, `ESTADIA`, o el origen de una venta): se cargan las dos primeras (`ORIGENES_QUE_SE_CARGAN`); la que nace de una venta ya tiene su cargo por ella. */
   origenTipo: string;
-  total: Importe;
+  /** Lo que va a la cuenta corriente: el total o, si se cobró una parte, lo que falta (0276). `null` si la condición de venta no es «cuenta corriente»: no deja deuda. */
+  aCuenta: Importe | null;
   /** El cliente del directorio que figura como receptor; `null` si se emitió sin elegirlo. */
   clienteId: string | null;
   /** La persona que la emitió (el comprobante la guarda): el actor de lo que se asienta por ella. */
@@ -39,6 +40,9 @@ export type FacturaParaCargar = Readonly<{
   /** Cuándo se creó (el barrido mira desde el corte por este instante). */
   creadoEn: Date;
 }>;
+
+/** Los orígenes de factura que dejan su propio cargo (0276): la hecha a mano y la de una estadía. La que nace de un ticket ya lo tiene por el ticket. */
+export const ORIGENES_QUE_SE_CARGAN: readonly string[] = ["MANUAL", "ESTADIA"];
 
 /** El número de un comprobante, para nombrarlo en pantalla («B 0001-00000123»): su tipo, el punto de venta y el número que le dio ARCA. */
 export type NumeroDeComprobante = Readonly<{
@@ -59,10 +63,10 @@ export interface LecturasDeFacturasParaCargar {
   /** La factura con ese id (`null`: no existe en la empresa, o el comprobante no es una factura). */
   deLaFactura(empresa: EmpresaId, id: string): Promise<FacturaParaCargar | null>;
   /**
-   * Las facturas AUTORIZADAS, emitidas a mano y con cliente del directorio, creadas desde `desde`, de la más vieja a la más nueva, hasta `limite`, y SIGUIENDO a `despuesDe` (paginación por cursor:
+   * Las facturas AUTORIZADAS que dejan deuda (a mano o de estadía, a cuenta corriente y con cliente del directorio), creadas desde `desde`, de la más vieja a la más nueva, hasta `limite`, y SIGUIENDO a `despuesDe` (paginación por cursor:
    * el `cursor` de la última de la página anterior; `null` para el principio). El cursor es el `(creado_en, id)` exacto de la base, como texto: no pierde microsegundos.
    */
-  autorizadasManualesDesde(
+  autorizadasParaCargarDesde(
     empresa: EmpresaId,
     desde: Date,
     limite: number,
@@ -95,6 +99,8 @@ export function crearLecturasDeFacturasParaCargar(
           "origen_tipo",
           "moneda",
           "total",
+          "importe_a_cuenta",
+          "condicion_de_venta",
           "receptor_parte_id",
           "creado_por",
           "sucursal_id",
@@ -116,7 +122,10 @@ export function crearLecturasDeFacturasParaCargar(
         id: comprobanteId(f.id),
         estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
         origenTipo: f.origen_tipo,
-        total: importeDesdeTexto(moneda(f.moneda), f.total),
+        aCuenta:
+          f.condicion_de_venta?.includes("CUENTA_CORRIENTE") === true
+            ? importeDesdeTexto(moneda(f.moneda), f.importe_a_cuenta ?? f.total)
+            : null,
         clienteId: f.receptor_parte_id,
         emitidaPor: personaId(f.creado_por),
         sucursalId: f.sucursal_id === null ? null : sucursalId(f.sucursal_id),
@@ -150,13 +159,14 @@ export function crearLecturasDeFacturasParaCargar(
       );
     },
 
-    async autorizadasManualesDesde(empresa, desde, limite, despuesDe) {
+    async autorizadasParaCargarDesde(empresa, desde, limite, despuesDe) {
       let consulta = db
         .selectFrom("comprobante")
         .select(["id", sql<string>`(creado_en::text || '|' || id::text)`.as("cursor")])
         .where("empresa_id", "=", empresa)
         .where("estado", "=", "AUTORIZADO")
-        .where("origen_tipo", "=", "MANUAL")
+        .where("origen_tipo", "in", [...ORIGENES_QUE_SE_CARGAN])
+        .where(sql<boolean>`'CUENTA_CORRIENTE' = any(condicion_de_venta)`)
         .where("receptor_parte_id", "is not", null)
         .where("tipo_comprobante", "in", [...TIPOS_DE_FACTURA])
         .where("creado_en", ">=", desde);

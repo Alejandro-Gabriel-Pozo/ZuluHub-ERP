@@ -5,7 +5,7 @@ import { corteDeFacturas } from "./corte-de-facturas";
 import type { TxDeApp } from "./conexiones";
 
 /**
- * A (dueño, 18/12/2026, «Un cargo en cuenta corriente»; DEC-CCL-021): una factura emitida a mano, AUTORIZADA, a un cliente del directorio con cuenta habilitada deja un cargo en su cuenta corriente. Mismo diseño que las notas de
+ * A (dueño, 18/12/2026, «Un cargo en cuenta corriente»; DEC-CCL-021): una factura AUTORIZADA, hecha a mano o de una estadía (0276), a cuenta corriente y a un cliente del directorio con cuenta habilitada deja un cargo en su cuenta. Mismo diseño que las notas de
  * crédito (DEC-CCL-020): el BARRIDO del cron encola una tarea por factura (clave determinista) y el MANEJADOR la carga en una transacción propia con el contexto de la persona que la emitió; nada corre dentro de la autorización fiscal.
  * Nace APAGADO: cada empresa lo enciende con la perilla `cargar_facturas_a_cuenta` y fija desde cuándo con `corte_de_cargo_de_facturas` (AAAAMMDD); las facturas anteriores al corte NO se cargan solas (regularizarlas cambia saldos reales).
  */
@@ -49,7 +49,7 @@ export async function barrerLasFacturasDeUnaEmpresa(
     pagina < PAGINAS_MAXIMAS_POR_PASADA && nuevas < FACTURAS_POR_EMPRESA_Y_PASADA;
     pagina += 1
   ) {
-    const facturas = await tx.lecturasDeFacturasParaCargar.autorizadasManualesDesde(
+    const facturas = await tx.lecturasDeFacturasParaCargar.autorizadasParaCargarDesde(
       empresa,
       corte,
       FACTURAS_POR_PAGINA,

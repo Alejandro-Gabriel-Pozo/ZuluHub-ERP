@@ -18,6 +18,7 @@ type Caso = Readonly<{
   marca?: "CARGADA" | "SIN_EFECTO" | null;
   origen?: string;
   cliente?: string | null;
+  aCuenta?: null;
   encendida?: boolean;
   corte?: number | "ILIMITADO";
   creadoEn?: string;
@@ -42,6 +43,7 @@ const armar = (c: Caso) => {
       deLaFactura: () =>
         Promise.resolve({
           origenTipo: c.origen ?? "MANUAL",
+          aCuenta: c.aCuenta === undefined ? "a cuenta" : c.aCuenta,
           clienteId: c.cliente === undefined ? "cliente" : c.cliente,
           creadoEn: new Date(c.creadoEn ?? "2026-12-19T10:00:00.000Z"),
         }),
@@ -61,6 +63,9 @@ describe("rutaDeLaNotaSobreFactura", () => {
   it("una factura que se va a cargar y todavía no se cargó hace esperar a la nota", async () => {
     expect(await ruta({})).toBe("PENDIENTE");
   });
+  it("la factura de una estadía a cuenta corriente también hace esperar a la nota (0276)", async () => {
+    expect(await ruta({ origen: "ESTADIA" })).toBe("PENDIENTE");
+  });
   it.each([
     ["la perilla apagada", { encendida: false }],
     ["sin corte (0)", { corte: 0 }],
@@ -68,6 +73,7 @@ describe("rutaDeLaNotaSobreFactura", () => {
     ["una factura anterior al corte", { creadoEn: "2026-12-17T10:00:00.000Z" }],
     ["una factura de otro origen", { origen: "EJEMPLAR_DE_VENTA" }],
     ["una factura sin cliente", { cliente: null }],
+    ["una factura que no es a cuenta corriente", { aCuenta: null }],
   ] as const)("%s: no hay cargo ni lo habrá, la nota sigue su camino", async (_n, caso) => {
     expect(await ruta(caso)).toBe("NINGUNA");
   });

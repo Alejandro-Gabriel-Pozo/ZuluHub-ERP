@@ -208,6 +208,8 @@ export type FiscalDb = {
     sucursal_nombre: Generated<string | null>;
     /** 0188: los códigos de la condición de venta, en el orden canónico (DEC-FIS-045). Nula en lo anterior a la versión 7. */
     condicion_de_venta: string[] | null;
+    /** 0276: lo que va a la cuenta corriente cuando es menos que el total; nulo = el total. */
+    importe_a_cuenta: Generated<string | null>;
   };
   /** 0009: los renglones del comprobante, de solo inserción. `posicion` desde 1. */
   comprobante_linea: {

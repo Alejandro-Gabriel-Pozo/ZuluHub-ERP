@@ -138,7 +138,10 @@ describe.skipIf(base === null)("cuenta corriente: cargar la factura a la cuenta 
   const numeros = new Map<string, number>();
   const factura = async (m: Mundo, parte: string): Promise<string> => {
     const ej = viaDueno(dueno);
-    const datos = datosDeComprobante(m, { receptor_parte_id: parte });
+    const datos = datosDeComprobante(m, {
+      receptor_parte_id: parte,
+      condicion_de_venta: ["CUENTA_CORRIENTE"],
+    });
     const id = datos["id"] as string;
     const numero = (numeros.get(m.empresa) ?? 0) + 1;
     numeros.set(m.empresa, numero);
