@@ -13,7 +13,7 @@ import {
  * (los nueve son el prefijo, cada código de ARCA, y que los tres no son tipos de Fiscal) y `test/arquitectura/compras-fuente-unica.test.ts` (los nueve siguen siendo los de Fiscal).
  *
  * SUPUESTOS (DEC-CVC-030; a confirmar con el contador, preguntas P5 y P1): el 83 no lleva letra (`letra: null`); la letra de la factura T es «T»; ninguno de los tres discrimina IVA y el importador toma sus importes TAL COMO VIENEN (no
- * pasan por `calcularDesglose`); la carga a mano de los tres se rechaza (los tiques son de controlador fiscal y la T manual no se construye hasta la P1 del contador).
+ * pasan por `calcularDesglose`); la carga a mano de los dos tiques se rechaza (son de controlador fiscal); la factura T SÍ se carga a mano (DEC-CVC-060).
  */
 export const TIPOS_ADICIONALES_DE_VENTA_CARGADA = [
   "TIQUE_FACTURA_A",
@@ -37,7 +37,7 @@ export type FichaDeVentaCargada = Readonly<{
   clase: ClaseDeVentaCargada;
   /** El código de ARCA. */
   codigo: number;
-  /** ¿Se puede cargar a mano? Solo los nueve de siempre; los tres adicionales entran por el importador. */
+  /** ¿Se puede cargar a mano? Los nueve de siempre y la factura T (DEC-CVC-060); los tiques entran solo por el importador. */
   cargaManual: boolean;
 }>;
 
@@ -55,14 +55,16 @@ export const FICHA_DE_TIPO_DE_VENTA_CARGADA: Readonly<
   TIQUE_FACTURA_A: { letra: "A", clase: "TIQUE", codigo: 81, cargaManual: false },
   TIQUE: { letra: null, clase: "TIQUE", codigo: 83, cargaManual: false },
   // La ficha de la T es UNA sola (`tipos-de-factura-t.ts`, DEC-FIS-036): el importador y `fiscal` leen de la misma.
-  FACTURA_T: { ...FICHA_DE_TIPO_DE_COMPROBANTE_T.FACTURA_T, cargaManual: false },
+  FACTURA_T: { ...FICHA_DE_TIPO_DE_COMPROBANTE_T.FACTURA_T, cargaManual: true },
 };
 
 export function esTipoDeVentaCargada(texto: string): texto is TipoDeVentaCargada {
   return (TIPOS_DE_VENTA_CARGADA as readonly string[]).includes(texto);
 }
 
-/** ¿Se puede cargar a mano? Falso para los tres adicionales y para todo lo que no es un tipo conocido (cierra por defecto). */
-export function esTipoDeCargaManual(texto: string): texto is TipoDeComprobanteFiscal {
+export type TipoDeCargaManual = TipoDeComprobanteFiscal | "FACTURA_T";
+
+/** ¿Se puede cargar a mano? Falso para los tiques y para todo lo que no es un tipo conocido (cierra por defecto). */
+export function esTipoDeCargaManual(texto: string): texto is TipoDeCargaManual {
   return esTipoDeVentaCargada(texto) && FICHA_DE_TIPO_DE_VENTA_CARGADA[texto].cargaManual;
 }

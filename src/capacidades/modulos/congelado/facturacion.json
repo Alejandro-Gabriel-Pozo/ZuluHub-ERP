@@ -14,6 +14,10 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
+    "comprobantes.quitar_factura_t": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
     "comprobantes.emitir_manual": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"

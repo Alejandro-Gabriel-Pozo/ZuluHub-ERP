@@ -4,6 +4,7 @@
 // guard primero y ARCA siempre fuera de la transacción. La composición los arma con `crearCasosDeUsoDeFacturacion`
 // y registra los manejadores de la cola con los tipos `TRABAJO_VALIDAR_COMPROBANTE` y `TRABAJO_RECONCILIAR`; `contextoDeSistema` es el contexto de esos trabajos (sin persona).
 export { DECLARACIONES_DE_FACTURACION } from "../casos-de-uso/declaraciones-de-facturacion";
+export { DECLARACIONES_DE_FACTURA_T } from "../casos-de-uso/declaraciones-de-factura-t";
 export {
   crearCasosDeUsoDeFacturacion,
   type CasosDeUsoDeFacturacion,

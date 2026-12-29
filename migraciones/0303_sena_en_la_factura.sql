@@ -12,8 +12,8 @@
 DO $$
 BEGIN
   IF to_regclass('public.cobro_de_reserva') IS NULL OR to_regclass('public.facturacion_de_estadia') IS NULL OR to_regclass('public.cargo_facturado') IS NULL
-     OR to_regprocedure('public.factura_de_estadia_sigue_valiendo(uuid, uuid)') IS NULL THEN
-    RAISE EXCEPTION '0303 necesita 0259, 0300 y 0301 aplicadas antes' USING ERRCODE = '55000';
+     OR to_regprocedure('public.factura_de_estadia_sigue_valiendo(uuid, uuid)') IS NULL OR to_regprocedure('public.cargo_en_factura_del_sistema(uuid, uuid)') IS NULL THEN
+    RAISE EXCEPTION '0303 necesita 0259, 0300, 0301 y 0302 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.factura_de_sena') IS NOT NULL OR to_regclass('public.sena_descontada') IS NOT NULL THEN
     RAISE EXCEPTION 'las tablas de 0303 ya existen: hay que revisarlas antes de migrar' USING ERRCODE = '55000';
@@ -360,3 +360,12 @@ CREATE POLICY factura_de_sena_app_leer ON factura_de_sena FOR SELECT TO pedernal
 CREATE POLICY factura_de_sena_app_alta ON factura_de_sena FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
 CREATE POLICY sena_descontada_app_leer ON sena_descontada FOR SELECT TO pedernal_app USING (empresa_id = (SELECT app_empresa_id()));
 CREATE POLICY sena_descontada_app_alta ON sena_descontada FOR INSERT TO pedernal_app WITH CHECK (empresa_id = (SELECT app_empresa_id()) AND empresa_operable(empresa_id));
+
+-- La factura T (0302) pregunta si el cargo está en una factura del sistema: desde acá, con la misma regla que el resto («la facturación sigue valiendo»), incluida la que la seña cubrió entera.
+CREATE OR REPLACE FUNCTION cargo_en_factura_del_sistema(p_empresa uuid, p_cargo uuid) RETURNS boolean LANGUAGE sql STABLE
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+  SELECT EXISTS (SELECT 1 FROM public.cargo_facturado cf
+                  WHERE cf.empresa_id = p_empresa AND cf.cargo_id = p_cargo
+                    AND public.facturacion_de_estadia_sigue_valiendo(cf.empresa_id, cf.facturacion_id))
+$$;

@@ -133,18 +133,20 @@ export function useCerrarSinConsumo({
         <HojaDeCerrarSinConsumo
           textos={textos}
           conParteCompartida={cerrando.platos.some((p) => p.compartida)}
+          preguntarQuePaso={cerrando.platos.some((p) => !p.quitable && p.preguntarQuePaso)}
           ocupado={ocupado}
           error={error}
           alCancelar={() => {
             setCerrando(null);
           }}
-          alConfirmar={(motivo) => {
+          alConfirmar={(motivo, destino) => {
             void ejecutar(
               cerrar,
               {
                 cuentaId: cerrando.cuentaId,
                 motivo,
                 lineasVistas: cerrando.platos.map((p) => p.id),
+                ...(destino === "" ? {} : { destino }),
               },
               (dato) => {
                 setCerrando(null);

@@ -6,6 +6,8 @@ export const PERMISOS_DE_FACTURACION = {
   "comprobantes.emitir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // H7 facturación §B.4.9 (F6): las consultas del facturador; mirar lo emitido lo pueden los tres roles.
   "comprobantes.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // «Quitar la T vinculada» (A-79, 26/12): solo gerente y administrador. Vincularla es `comprobantes.emitir`.
+  "comprobantes.quitar_factura_t": ["GERENTE", "ADMINISTRADOR"],
   // H7 facturación §C (F5). Emitir a mano (P10, DECIDIDO), la nota de crédito (P9, recomendada A), descartar y
   // reintentar (ASUMIDO): los tres roles. Resincronizar una serie (QF1) y cambiar el ambiente de un punto de venta
   // (QF2): solo el gerente (DECIDIDO, dueño 2026-10-13).

@@ -32,19 +32,14 @@ describe("los tipos de un comprobante de venta cargado", () => {
   });
 
   it.each([
-    ["TIQUE_FACTURA_A", "A", "TIQUE", 81],
-    ["TIQUE", null, "TIQUE", 83],
-    ["FACTURA_T", "T", "FACTURA", 195],
+    ["TIQUE_FACTURA_A", "A", "TIQUE", 81, false],
+    ["TIQUE", null, "TIQUE", 83, false],
+    ["FACTURA_T", "T", "FACTURA", 195, true],
   ] as const)(
-    "%s: letra %s, clase %s y código de ARCA %i, no se carga a mano",
-    (tipo, letra, clase, codigo) => {
-      expect(FICHA_DE_TIPO_DE_VENTA_CARGADA[tipo]).toEqual({
-        letra,
-        clase,
-        codigo,
-        cargaManual: false,
-      });
-      expect(esTipoDeCargaManual(tipo)).toBe(false);
+    "%s: letra %s, clase %s y código de ARCA %i; carga a mano: %s",
+    (tipo, letra, clase, codigo, cargaManual) => {
+      expect(FICHA_DE_TIPO_DE_VENTA_CARGADA[tipo]).toEqual({ letra, clase, codigo, cargaManual });
+      expect(esTipoDeCargaManual(tipo)).toBe(cargaManual);
       expect(esTipoDeVentaCargada(tipo)).toBe(true);
     },
   );

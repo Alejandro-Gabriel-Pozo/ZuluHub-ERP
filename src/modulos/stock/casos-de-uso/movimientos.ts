@@ -43,6 +43,8 @@ export type EntradaDeRegistrarEntrada = Readonly<{
    * repetir la misma clave devuelve lo hecho, con o sin confirmación.
    */
   confirmaExistenciaPrevia?: boolean | undefined;
+  /** Lo que la persona confirmó (nivel `AVISAR`): en una entrada, `stock.lote_vencido`; en una salida, `stock.existencia_negativa`. */
+  confirmaciones?: readonly string[] | undefined;
 }>;
 export type SalidaDeRegistrarEntrada = Readonly<{ movimientoId: string; yaExistia: boolean }>;
 
@@ -50,8 +52,6 @@ export type EntradaDeRegistrarSalida = Readonly<
   Omit<EntradaDeRegistrarEntrada, "motivo"> & {
     /** `CONSUMO_INTERNO`, `MERMA`, `ROTURA`, `VENCIMIENTO` (exige además `stock.ajustar`, S-7) u `OTRA_SALIDA`. `VENTA` no: solo por el puerto de ventas. */
     motivo: string;
-    /** `["stock.existencia_negativa"]` cuando la persona confirmó que va a quedar en negativo (nivel `AVISAR`). */
-    confirmaciones?: readonly string[] | undefined;
   }
 >;
 export type SalidaDeRegistrarSalida = Readonly<{
@@ -129,7 +129,7 @@ function armarEntradaOSalida<S extends SalidaDeRegistrarEntrada | SalidaDeRegist
         }
         const detalle = leerDetalle(pedido.detalle, false);
         if (!detalle.ok) return detalle;
-        const confirmaciones = entrada ? ok([]) : leerConfirmaciones(pedido.confirmaciones);
+        const confirmaciones = leerConfirmaciones(pedido.confirmaciones, entrada);
         if (!confirmaciones.ok) return confirmaciones;
         // Solo una entrada con motivo que declara costo (compra, carga inicial) puede traer `costoUnitario`.
         const admiteCosto = entrada && buscarMotivo(clase, pedido.motivo)?.entraConCosto === true;

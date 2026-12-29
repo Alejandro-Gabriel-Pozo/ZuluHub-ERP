@@ -2520,6 +2520,17 @@ describe.skipIf(base === null)(
           await c.query(deMotivos);
           await c.query(deCargoEnCuenta);
           await c.query(deCajaFuerte);
+          // La factura T de una estadía (0302) usa columnas de la importación (0166): se baja antes que ella.
+          await c.query(
+            await readFile(
+              join(
+                CARPETA_DE_MIGRACIONES,
+                "reversiones",
+                "0302_revertir_factura_t_a_la_estadia.sql",
+              ),
+              "utf8",
+            ),
+          );
           await c.query(deImportacion);
           await c.query(deTiques);
           await c.query(deVinculos);
