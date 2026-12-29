@@ -559,9 +559,7 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
     const ejemplarId = nuevoId();
     valorDe(await cerrar(e.operador, cuenta, ejemplarId));
     const consulta = crearConsultaDeStockNoDescontado({
-      transacciones: m.entorno as unknown as Parameters<
-        typeof crearConsultaDeStockNoDescontado
-      >[0]["transacciones"],
+      transacciones: m.entorno,
       reglas: REGLAS_DE_PRUEBA_CON_STOCK,
       stock: crearLecturaDeStockNoDescontado(REGLAS_DE_PRUEBA_CON_STOCK),
     });
