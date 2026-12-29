@@ -23,6 +23,10 @@ export {
   type ErrorDelConsumo,
   type TxDeConsumo,
 } from "./casos-de-uso/consumos-en-tx";
+export {
+  habitacionPorNocheEnTx,
+  type HabitacionDeLaNoche,
+} from "./casos-de-uso/habitacion-por-noche-en-tx";
 export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";
@@ -77,7 +81,7 @@ export type {
 export type { Habitacion, TipoDeLaHabitacion } from "./persistencia/repositorio-de-habitaciones";
 export type { CapacidadVigente, TipoDeHabitacion } from "./persistencia/repositorio-de-tipos";
 export type { TipoDeEmpresa } from "./persistencia/repositorio-de-tipos-de-empresa";
-export { ESTADOS_DE_ESTADIA, type EstadoDeEstadia } from "./dominio/estadias";
+export { ESTADOS_DE_ESTADIA, salidaAcortada, type EstadoDeEstadia } from "./dominio/estadias";
 export { HABITACIONES_DE_UNA_RESERVA } from "./dominio/reservas";
 export {
   ENCUADRES_DE_TIPO,

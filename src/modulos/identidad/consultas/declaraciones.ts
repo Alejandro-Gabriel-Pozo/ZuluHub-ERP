@@ -21,4 +21,6 @@ export const DECLARACIONES_DE_CONSULTAS = {
   // El correo con que se muestra a una persona en historiales y listas de cualquier pantalla: los tres roles (como `sucursalesElegibles`, es lo propio de quien opera,
   // no administración). SUPUESTO DEC-0464: la acción es la misma que la de las sucursales elegibles; el alcance es la empresa del contexto.
   personasParaMostrar: { accion: "permisos.ver_propios" },
+  // El nombre para mostrar de esas personas (DEC-IDE-017): quién puede EDITARLO es otra cosa (`usuarios.editar_nombre`).
+  nombresDePersonas: { accion: "permisos.ver_propios" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

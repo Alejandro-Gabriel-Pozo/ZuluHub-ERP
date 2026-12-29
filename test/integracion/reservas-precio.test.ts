@@ -191,7 +191,11 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
   });
 
   /** Una tarifa de hoy a sesenta días con el precio de la habitación doble para ese tipo. */
-  const tarifaPara = async (tipo: string, importe = "70000"): Promise<string> => {
+  const tarifaPara = async (
+    tipo: string,
+    importe = "70000",
+    producto = alojamiento,
+  ): Promise<string> => {
     const t = valor(
       await tarifas.crearTarifa(m.ctx(), {
         id: id(),
@@ -199,7 +203,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         nombre: nombreUnico("Rack"),
         unidadDeCobro: "UNIDAD_NOCHE",
         redondeo: "100",
-        conceptoBase: { id: id(), productoId: alojamiento, cobro: "POR_CANTIDAD_DE_ADULTOS" },
+        conceptoBase: { id: id(), productoId: producto, cobro: "POR_CANTIDAD_DE_ADULTOS" },
       }),
     ).tarifa;
     const p = valor(
@@ -220,7 +224,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
             id: id(),
             periodoId: p.periodo.id,
             categoriaId: tipo,
-            productoId: alojamiento,
+            productoId: producto,
             clave: "ADULTOS",
             adultos: 2,
             importe,
@@ -230,6 +234,96 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
     );
     return t.id;
   };
+
+  describe("con tarifa después de la salida: no se suman productos (DEC-RES-123)", () => {
+    const luego = () => m.ctx(new Date(ahoraDeLaCorrida().getTime() + 2 * 86_400_000));
+    /** Finalizada, con dos tarifas que sirven: la de su alojamiento y una de otro producto. Con `conPrecio`, una noche queda con precio y otra sin. */
+    const finalizada = async (
+      conPrecio: boolean,
+      despues: "dejar una" | "quitar todo" = "dejar una",
+    ) => {
+      const h = await habitacion();
+      const paquete = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Paquete") });
+      const propia = await tarifaPara(h.tipo);
+      const otraTarifa = await tarifaPara(h.tipo, "90000", paquete);
+      const e = valor(
+        await casos.crearEstadia(
+          m.ctx(),
+          pedido(h.habitacion, { entrada: dia(0), salida: dia(2) }),
+        ),
+      ).estadia;
+      if (conPrecio) {
+        const puesto = valor(await casos.pactarPrecio(m.ctx(), aMano(e.id, "200")));
+        valor(
+          await casos.quitarRenglones(m.ctx(), {
+            id: id(),
+            estadiaId: e.id,
+            renglonIds: puesto.renglones
+              .filter((r) => despues === "quitar todo" || r.noche === dia(1))
+              .map((r) => r.id),
+            motivo: "Se cargó de más",
+          }),
+        );
+      }
+      valor(await casos.registrarEntrada(m.ctx(), { estadiaId: e.id }));
+      valor(await casos.registrarSalida(luego(), { estadiaId: e.id }));
+      const ofrecidas = valor(
+        await consultas.opcionesDePrecio(m.ctx(), { estadiaId: e.id }),
+      ).tarifas.map((t) => t.tarifaId);
+      const poner = (tarifaId: string) =>
+        casos.pactarPrecio(m.ctx(), {
+          id: id(),
+          estadiaId: e.id,
+          tarifaId,
+          motivo: "Faltaba cargarla",
+        });
+      return { e, propia, otraTarifa, ofrecidas, poner };
+    };
+
+    it("la tarifa de otro producto no se ofrece y el servidor la rechaza, también dos veces a la vez; la del mismo producto entra", async () => {
+      const f = await finalizada(true);
+      expect(f.ofrecidas).toContain(f.propia);
+      expect(f.ofrecidas).not.toContain(f.otraTarifa);
+      const dos = await Promise.all([f.poner(f.otraTarifa), f.poner(f.otraTarifa)]);
+      expect(dos.map(error)).toEqual(["ESTADIA_CERRADA", "ESTADIA_CERRADA"]);
+      expect(await vigentes(f.e.id)).toHaveLength(1);
+      expect(error(await f.poner(f.propia))).toBeNull();
+      expect(await vigentes(f.e.id)).toHaveLength(2);
+    });
+
+    it("sin haber tenido nunca precio no se puede cobrar después de la salida: ni con tarifa, ni a mano, ni dos a la vez, y no se ofrece (dueño, 29/12: A)", async () => {
+      const f = await finalizada(false);
+      expect(f.ofrecidas).toEqual([]);
+      expect(valor(await consultas.opcionesDePrecio(m.ctx(), { estadiaId: f.e.id }))).toMatchObject(
+        { hayConcepto: false, sinProductoPropio: true },
+      );
+      const aManoTarde = () =>
+        casos.pactarPrecio(m.ctx(), {
+          id: id(),
+          estadiaId: f.e.id,
+          total: "100",
+          motivo: "Faltaba cargarla",
+        });
+      const todo = await Promise.all([f.poner(f.propia), f.poner(f.otraTarifa), aManoTarde()]);
+      expect(todo.map(error)).toEqual(["ESTADIA_CERRADA", "ESTADIA_CERRADA", "ESTADIA_CERRADA"]);
+      expect(await vigentes(f.e.id)).toEqual([]);
+    });
+
+    it("lo que tuvo precio alguna vez, aunque se haya quitado, se puede volver a cargar con su producto y no con otro", async () => {
+      const f = await finalizada(true, "quitar todo");
+      expect(f.ofrecidas).toContain(f.propia);
+      expect(f.ofrecidas).not.toContain(f.otraTarifa);
+      expect(error(await f.poner(f.otraTarifa))).toBe("ESTADIA_CERRADA");
+      const aMano = await casos.pactarPrecio(m.ctx(), {
+        id: id(),
+        estadiaId: f.e.id,
+        total: "150",
+        motivo: "Faltaba cargarla",
+      });
+      expect(error(aMano)).toBeNull();
+      expect((await vigentes(f.e.id)).map((r) => r.importe)).toEqual(["75.00", "75.00"]);
+    });
+  });
 
   describe("la lista «Sin precio»", () => {
     it("trae las habitaciones abiertas con alguna noche sin precio, solo de la sucursal y la empresa de quien mira, con el permiso de pactar", async () => {
@@ -1513,6 +1607,7 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
         total: "0.00",
         motivoDeCortesia: "x",
         noche: null,
+        motivo: null,
         visto: null,
       };
       expect(accionDelPrecio(cero)).toBe("estadias.dar_cortesia");

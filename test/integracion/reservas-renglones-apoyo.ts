@@ -27,6 +27,9 @@ const REVERSION_DE_LOS_CONSUMOS = archivoDe(
   "_revertir_consumos_a_la_habitacion.sql",
 );
 
+const MIGRACION_DE_LAS_FACTURADAS = archivoDe(".", "_factura_de_estadia.sql");
+const REVERSION_DE_LAS_FACTURADAS = archivoDe("reversiones", "_revertir_factura_de_estadia.sql");
+
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
 
@@ -64,11 +67,11 @@ export const aplicarLosRenglones = async () =>
   `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}`;
 
 /** La cuenta de la estadía cuelga de los renglones: se quita antes y se pone después. */
-// Los consumos a la habitación (0254) cuelgan de la cuenta: se quitan antes y se vuelven a poner después.
+// Los consumos a la habitación (0254) y las noches facturadas (0301) cuelgan de la cuenta: se quitan antes y se vuelven a poner después.
 const revertirLaCuenta = async () =>
-  `${await leer(REVERSION_DE_LOS_CONSUMOS)}\n${await leer(REVERSION_DE_LA_CUENTA)}`;
+  `${await leer(REVERSION_DE_LAS_FACTURADAS)}\n${await leer(REVERSION_DE_LOS_CONSUMOS)}\n${await leer(REVERSION_DE_LA_CUENTA)}`;
 const aplicarLaCuenta = async () =>
-  `${await leer(MIGRACION_DE_LA_CUENTA)}\n${await leer(MIGRACION_DE_LOS_CONSUMOS)}\n${await leer(MIGRACION_DEL_DOCUMENTO)}\n${await leer(MIGRACION_DE_LA_CUENTA_SIN_DOCUMENTO)}`;
+  `${await leer(MIGRACION_DE_LA_CUENTA)}\n${await leer(MIGRACION_DE_LOS_CONSUMOS)}\n${await leer(MIGRACION_DEL_DOCUMENTO)}\n${await leer(MIGRACION_DE_LA_CUENTA_SIN_DOCUMENTO)}\n${await leer(MIGRACION_DE_LAS_FACTURADAS)}`;
 
 /** Los conceptos de tarifa referencian los armados: quien revierte los armados los quita antes y los vuelve a poner al final. */
 export const revertirLosConceptos = () => leer(REVERSION_DE_CONCEPTOS);

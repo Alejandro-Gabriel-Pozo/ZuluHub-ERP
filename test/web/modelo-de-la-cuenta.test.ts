@@ -15,7 +15,7 @@ const CUENTA: CuentaLeida = {
   delCliente: null,
   abierta: true,
   entro: true,
-  estadiaAbierta: true,
+  admitePrecio: true,
   nochesSinPrecio: [],
   opcionesDePrecio: null,
   saldo: "100.00",
@@ -72,6 +72,6 @@ describe("modelo de la cuenta: noches sin precio", () => {
     ).sinPrecio?.poner;
     expect(no?.href).toBeNull();
     expect(no?.motivo).toContain("No tenés permiso");
-    expect(armar({ ...UNA, estadiaAbierta: false }).sinPrecio?.poner).toBeNull();
+    expect(armar({ ...UNA, admitePrecio: false }).sinPrecio?.poner).toBeNull();
   });
 });

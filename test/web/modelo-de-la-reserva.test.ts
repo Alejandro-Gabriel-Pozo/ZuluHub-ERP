@@ -99,6 +99,58 @@ describe("armarLaReserva", () => {
     expect(armarLaReserva(DATOS, TODAS).habitaciones.tarjetas[1]?.cuenta?.aviso).toBeNull();
   });
 
+  describe("aviso al registrar la salida: noches sin precio (dueño, 29/12)", () => {
+    const noche = (total: string | null, n: string) => ({
+      noche: n,
+      total,
+      regalable: true,
+      conceptos: [],
+    });
+    const conNoches = (estado: "EN_CASA" | "CONFIRMADA", ...totales: (string | null)[]) => ({
+      ...DATOS,
+      habitaciones: [
+        habitacion({
+          estado,
+          salidaSiSaleHoy: "2026-12-15",
+          precio: {
+            noches: totales.map((t, i) => noche(t, `2026-12-1${String(2 + i)}`)),
+            total: null,
+          },
+        }),
+      ],
+    });
+    const aviso = (datos: DatosDeLaReserva, ofertas = TODAS) =>
+      armarLaReserva(datos, ofertas).habitaciones.tarjetas[0]?.avisoDeSalida;
+
+    it("dice cuántas, en singular y plural, y no sale si todas tienen precio (también $ 0)", () => {
+      expect(aviso(conNoches("EN_CASA", "100.00", null))).toBe(
+        "El saldo no incluye 1 noche sin precio.",
+      );
+      expect(aviso(conNoches("EN_CASA", null, null))).toBe(
+        "El saldo no incluye 2 noches sin precio.",
+      );
+      expect(aviso(conNoches("EN_CASA", "100.00", "0.00"))).toBeNull();
+    });
+
+    it("si se va antes, cuenta solo las sin precio que quedan en la estadía", () => {
+      const datos = conNoches("EN_CASA", null, null, null);
+      const hasta = (salidaSiSaleHoy: string) =>
+        aviso({
+          ...datos,
+          habitaciones: datos.habitaciones.map((h) => ({ ...h, salidaSiSaleHoy })),
+        });
+      expect(hasta("2026-12-13")).toBe("El saldo no incluye 1 noche sin precio.");
+      expect(hasta("2026-12-14")).toBe("El saldo no incluye 2 noches sin precio.");
+      expect(hasta("2026-12-12")).toBeNull();
+    });
+
+    it("solo junto a «Registrar salida»: sin ese botón no sale, ni sin el precio leído", () => {
+      expect(aviso(conNoches("CONFIRMADA", null))).toBeNull();
+      expect(aviso(conNoches("EN_CASA", null), { ...TODAS, registrarSalida: false })).toBeNull();
+      expect(aviso({ ...DATOS, habitaciones: [habitacion({ estado: "EN_CASA" })] })).toBeNull();
+    });
+  });
+
   it("el título lleva el número y el huésped muestra sus datos con los textos del catálogo", () => {
     const r = armarLaReserva(DATOS, TODAS);
     expect(r.titulo).toBe("Reserva N.º 17");
