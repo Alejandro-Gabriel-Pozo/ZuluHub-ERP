@@ -1124,6 +1124,34 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         ...resto,
       });
 
+    // Dueño, 29/12/2026 (DEC-CAJ-157): lo de otra persona pide permiso propio.
+    it("el operador no cierra ni cancela el cierre de la caja que abrió o empezó a cerrar otra persona, y no escribe nada; el gerente sí", async () => {
+      const m = await mundo();
+      const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+      const sesion = await abrir(m);
+      const comoOperador = () => conAhora(operador(), en(1, 70));
+      const pedido = {
+        sesionId: sesion,
+        conteo: BILLETE_DE_MIL,
+        otros: [],
+        conformeGeneral: false,
+        observacion: "No sé de dónde sale",
+      };
+      expect(await casos().cerrarSesion(comoOperador(), pedido)).toEqual({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+      await casos().iniciarCierre(ctxEn(m, 1, 10), { sesionId: sesion });
+      expect(await casos().cancelarCierre(comoOperador(), { sesionId: sesion })).toEqual({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+      expect(await filas("select estado from sesion_caja where id = $1", [sesion])).toEqual([
+        { estado: "EN_CIERRE" },
+      ]);
+      expect((await cerrar(m, sesion)).ok).toBe(true);
+    });
+
     it("cierra con el arqueo calculado en la transacción: estado, billetes, monedas, línea de efectivo y auditoría", async () => {
       const m = await mundo();
       const sesion = await abrir(m, { fondo: "1000.00" });

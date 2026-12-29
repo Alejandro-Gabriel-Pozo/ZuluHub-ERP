@@ -126,6 +126,9 @@ const DEL_ADMINISTRADOR_DE_CAJA = [
   "salidas_de_dinero.registrar",
   "devoluciones.registrar",
   "movimientos_caja.anular_de_otros",
+  "sesiones_caja.cerrar_de_otros",
+  "sesiones_caja.cancelar_cierre_de_otros",
+  "cobros.corregir_medio_de_otros",
 ] as const;
 
 /** Los tres roles: caja del turno (decisiones 123, 145 y 161), cierre del día y ventas (decisiones 155 y 161). */
@@ -468,9 +471,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 277 acciones (8 de presupuestos, 3 de la caja fuerte, 43 de reservas: 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 41 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 9 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 3 de T1b y 1 de compensar de C)", () => {
+  it("hay 280 acciones (8 de presupuestos, 3 de la caja fuerte, 43 de reservas: 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 10 de armados y camas y 5 de tarifas): 39 de empresa (5 de roles propios y su asignación), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 44 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 49 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 9 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 3 de T1b y 1 de compensar de C)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(277);
+    expect(todas).toHaveLength(280);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect(porPrefijo("presupuestos")).toBe(8);
     expect([
@@ -514,7 +517,7 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
       porPrefijo("ventas"),
       porPrefijo("cuentas"),
       porPrefijo("tickets"),
-    ]).toEqual([5, 4, 4, 4, 4, 1, 1, 4, 1, 5, 2]);
+    ]).toEqual([5, 4, 4, 6, 4, 2, 1, 4, 1, 5, 2]);
     expect([
       porPrefijo("partes"),
       porPrefijo("proveedores"),
@@ -644,11 +647,11 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     for (const accion of tabla.ADMINISTRADOR) expect(tabla.GERENTE).toContain(accion);
   });
 
-  it("E0-T1: caja, cierre y ventas dan lo que dice la especificación, rol por rol (45 acciones)", () => {
+  it("E0-T1: caja, cierre y ventas dan lo que dice la especificación, rol por rol (48 acciones)", () => {
     const de = (modulo: "caja" | "cierre" | "ventas") =>
       Object.keys(CATALOGO_DE_MODULOS[modulo].acciones) as (keyof typeof PERMISOS_DE_EMPRESA)[];
     const nuevas = [...de("caja"), ...de("cierre"), ...de("ventas")];
-    expect(nuevas).toHaveLength(45);
+    expect(nuevas).toHaveLength(48);
     expect([...nuevas].sort()).toEqual(
       [
         ...SOLO_DEL_GERENTE_DE_CAJA,
