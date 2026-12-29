@@ -30,7 +30,14 @@ export type CuentaLeida = Readonly<{
   saldo: string;
   /** Los cobros de seña, en orden. */
   cobros?:
-    | readonly Readonly<{ id: string; fecha: string; importe: string; anulado?: boolean }>[]
+    | readonly Readonly<{
+        id: string;
+        fecha: string;
+        importe: string;
+        anulado?: boolean;
+        /** Lo dice el servidor: caja abierta y sin factura. */
+        sePuedeAnular?: boolean;
+      }>[]
     | undefined;
   cargos: readonly Readonly<{
     id: string;
@@ -200,7 +207,9 @@ export function armarLaCuenta(
               descripcion: c.anulado ? texto(d, "ventas.ticket.anulado") : "",
               desde: null,
             })),
-            anulables: (cuenta.cobros ?? []).filter((c) => !c.anulado).map((c) => c.id),
+            anulables: (cuenta.cobros ?? [])
+              .filter((c) => c.sePuedeAnular === true)
+              .map((c) => c.id),
           },
     noches: {
       titulo: texto(d, "reservas.cuenta.noches_sin_pasar"),

@@ -19,6 +19,9 @@ export type CobroDeSena = Readonly<{
   salida: string;
 }>;
 
+/** Un cobro con lo que dice si todavía se puede anular. */
+export type CobroConEstado = CobroDeSena & Readonly<{ anulado: boolean; cajaCerrada: boolean }>;
+
 type TxDeLecturaDeCobros = Pick<
   TxDeReservas,
   "estadias" | "cobrosDeEstadia" | "movimientosDeDinero"
@@ -73,11 +76,11 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
   tx: TxDeLecturaDeCobros,
   contexto: ContextoOperativo,
   dato: Donde,
-): Promise<readonly (CobroDeSena & Readonly<{ anulado: boolean }>)[] | null> {
+): Promise<readonly CobroConEstado[] | null> {
   const estadia = await tx.estadias.porId(contexto.empresaId, dato.estadiaId);
   if (estadia === null || estadia.sucursalId !== dato.sucursalId) return null;
   const cobros = await tx.cobrosDeEstadia.deLaEstadia(contexto.empresaId, estadia.id);
-  const leidos: (CobroDeSena & Readonly<{ anulado: boolean }>)[] = [];
+  const leidos: CobroConEstado[] = [];
   for (const c of cobros) {
     const ingreso = await tx.movimientosDeDinero.obtener(contexto.empresaId, c.ingresoId);
     if (ingreso === null) throw new Error("un cobro sin su ingreso de dinero");
@@ -94,6 +97,7 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
       entrada: estadia.entrada,
       salida: estadia.salida,
       anulado: c.anulado,
+      cajaCerrada: c.cajaCerrada,
     });
   }
   return leidos;

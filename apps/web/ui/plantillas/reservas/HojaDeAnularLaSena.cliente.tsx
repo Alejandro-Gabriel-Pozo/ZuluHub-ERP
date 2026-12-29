@@ -2,6 +2,7 @@
 
 import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
+import { Texto } from "../../primitivas/Texto";
 import {
   HojaDeAccionConMotivo,
   type ResultadoDeHoja,
@@ -23,9 +24,12 @@ export type TextosDeAnularLaSena = Readonly<{
 export function HojaDeAnularLaSena({
   accion,
   textos,
+  detalle,
 }: Readonly<{
   accion: (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja>;
   textos: TextosDeAnularLaSena;
+  /** La fecha y el importe de la seña que se anula, como se ven en la lista. */
+  detalle: string;
 }>) {
   return (
     <HojaDeAccionConMotivo
@@ -33,11 +37,13 @@ export function HojaDeAnularLaSena({
       inicial={{ estado: "INICIAL" }}
       botonDeAbrir={textos.anular}
       botonDeConfirmar={textos.anular}
+      varianteDeAbrir="secundaria"
       titulo={textos.anular}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
       sinConexion={textos.sinConexion}
       campo={({ valor, alCambiar }) => (
         <>
+          <Texto>{detalle}</Texto>
           <Aviso tono="aviso">{textos.soloSi}</Aviso>
           <Campo
             dato="motivo-de-anulacion-de-movimiento-de-caja"

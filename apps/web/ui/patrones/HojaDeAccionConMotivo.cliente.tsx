@@ -42,6 +42,8 @@ export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   accionDelError?: ((resultado: Extract<R, { estado: "ERROR" }>) => ReactNode) | undefined;
   /** `peligro` (anular): abre y confirma en rojo. `neutro` (cancelar una orden): abre secundario y confirma primario. */
   tono?: "peligro" | "neutro";
+  /** El botón que abre, si no va con el color del tono: en una fila de una lista abre secundario y el rojo queda en la hoja. */
+  varianteDeAbrir?: "secundaria" | undefined;
   proposito?: PropositoDeSuperposicion;
   /** Lo que se dice sin conexión; si se pasa, la confirmación sale apagada sin conexión (no hay modo sin conexión). */
   sinConexion?: string | undefined;
@@ -68,6 +70,7 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   campo,
   accionDelError,
   tono = "peligro",
+  varianteDeAbrir,
   proposito = "editar",
   sinConexion,
   esUnAvisoQueConfirma,
@@ -125,7 +128,7 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
     <>
       <span ref={envolturaDelBoton}>
         <Boton
-          variante={tono === "peligro" ? "peligro" : "secundaria"}
+          variante={varianteDeAbrir ?? (tono === "peligro" ? "peligro" : "secundaria")}
           alTocar={() => setAbierta(true)}
         >
           {botonDeAbrir}

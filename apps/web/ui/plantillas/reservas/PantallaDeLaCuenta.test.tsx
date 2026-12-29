@@ -306,8 +306,10 @@ describe("los cobros anulados", () => {
       {
         ...CUENTA,
         cobros: [
-          { id: "p1", fecha: "2026-12-26", importe: "80.00", anulado: true },
-          { id: "p2", fecha: "2026-12-26", importe: "90.00", anulado: false },
+          { id: "p1", fecha: "2026-12-26", importe: "80.00", anulado: true, sePuedeAnular: false },
+          { id: "p2", fecha: "2026-12-26", importe: "90.00", anulado: false, sePuedeAnular: true },
+          // Vigente, pero con la caja cerrada o ya facturada: el servidor dice que no se ofrece.
+          { id: "p3", fecha: "2026-12-26", importe: "70.00", anulado: false, sePuedeAnular: false },
         ],
       },
       "r-1",

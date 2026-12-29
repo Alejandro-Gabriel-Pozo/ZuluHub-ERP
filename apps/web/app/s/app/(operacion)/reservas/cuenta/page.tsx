@@ -68,6 +68,9 @@ export default async function PaginaDeLaCuenta({
         cerrar: texto(d, "vidriera.producto.cerrar"),
         sinConexion: texto(d, "conexion.no_se_puede_enviar"),
       };
+      const detalles = new Map(
+        (cuenta.cobros?.renglones ?? []).map((r) => [r.id, `${r.fecha} · ${r.importe}`]),
+      );
       const claves = new Map([...anulables].map((id) => [id, nuevaClaveDeReservas()]));
       const hojaDe = (cobroId: string): ReactNode => {
         const clave = claves.get(cobroId);
@@ -75,6 +78,7 @@ export default async function PaginaDeLaCuenta({
           <HojaDeAnularLaSena
             accion={anularSenaAccion.bind(null, estadiaId, cobroId, clave, ruta)}
             textos={textos}
+            detalle={detalles.get(cobroId) ?? ""}
           />
         );
       };

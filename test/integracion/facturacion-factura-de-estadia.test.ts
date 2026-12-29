@@ -586,15 +586,24 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     ),
   });
 
+  const ofrecidas = async (p: Preparada) =>
+    valorDe(
+      await h.consultas.cuentaDeLaEstadia(p.alFacturar, { estadiaId: p.estadiaId }),
+    ).cobros.map((c) => c.sePuedeAnular);
+
   it("una seña facturada no se anula y una anulada no se factura; las dos cosas a la vez dejan una sola", async () => {
     const p = await preparar();
     const facturada = await senaFacturada(p, "500.00");
+    // Con factura, la cuenta no ofrece «Anular».
+    expect(await ofrecidas(p)).toEqual([false]);
     expect((await anular(p, facturada.cobroId)).ok).toBe(false);
     expect(await vivos(p)).toEqual({ facturas: 1, anuladas: 0 });
 
     const q = await preparar();
     const cobroId = await cobrarSena(q, "400.00");
+    expect(await ofrecidas(q)).toEqual([true]);
     valorDe(await anular(q, cobroId));
+    expect(await ofrecidas(q)).toEqual([false]);
     expect((await facturarSena(q, cobroId)).ok).toBe(false);
     expect(await vivos(q)).toEqual({ facturas: 0, anuladas: 1 });
 

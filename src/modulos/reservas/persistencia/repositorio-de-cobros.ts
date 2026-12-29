@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ReservasDb } from "./esquema";
 
@@ -16,7 +16,12 @@ export type CobroDeEstadia = Readonly<{
 }>;
 
 /** Un cobro como se lee: con si fue anulado (el cobro no se toca: la anulación es otra fila). */
-export type CobroDeEstadiaLeido = CobroDeEstadia & Readonly<{ anulado: boolean }>;
+export type CobroDeEstadiaLeido = CobroDeEstadia &
+  Readonly<{
+    anulado: boolean;
+    /** La caja donde entró la plata ya cerró: ese ingreso no se puede anular. */
+    cajaCerrada: boolean;
+  }>;
 
 export type AnulacionDeCobro = Readonly<{
   /** El que mandó la pantalla: la clave de idempotencia. */
@@ -56,6 +61,14 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
           )
           .$castTo<boolean>()
           .as("anulado"),
+        sql<boolean>`exists (
+          select 1 from cobro k
+            join movimiento_caja mc on mc.empresa_id = k.empresa_id and mc.id = k.movimiento_id
+            join sesion_caja sc on sc.empresa_id = mc.empresa_id and sc.id = mc.sesion_id
+           where k.empresa_id = cobro_de_reserva.empresa_id and k.origen_tipo = 'caja.movimiento_de_dinero'
+             and k.origen_id = cobro_de_reserva.ingreso_id and sc.estado = 'CERRADA')`.as(
+          "caja_cerrada",
+        ),
         "id",
         "sucursal_id",
         "estadia_id",
@@ -70,6 +83,7 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
   type Fila = Awaited<ReturnType<ReturnType<typeof base>["execute"]>>[number];
   const aCobro = (f: Fila): CobroDeEstadiaLeido => ({
     anulado: f.anulado,
+    cajaCerrada: f.caja_cerrada,
     id: f.id,
     sucursalId: f.sucursal_id,
     estadiaId: f.estadia_id,

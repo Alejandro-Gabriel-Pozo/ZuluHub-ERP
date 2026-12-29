@@ -50,7 +50,13 @@ export type CuentaDeEstadiaParaLaPantalla = Readonly<{
   abierta: boolean;
   saldo: string;
   /** Los cobros de seña, en orden: el día de Argentina (`aaaa-mm-dd`) y el importe (texto decimal). */
-  cobros: readonly Readonly<{ id: string; fecha: string; importe: string; anulado: boolean }>[];
+  cobros: readonly Readonly<{
+    id: string;
+    fecha: string;
+    importe: string;
+    anulado: boolean;
+    sePuedeAnular: boolean;
+  }>[];
   cargos: readonly Readonly<{
     id: string;
     fecha: string;
@@ -121,6 +127,7 @@ export async function verLaCuentaDeLaEstadia(
         cobros: c.cobros.map((x) => ({
           id: x.cobroId,
           anulado: x.anulado,
+          sePuedeAnular: x.sePuedeAnular,
           fecha: diaCivilEnArgentina(x.creadoEn),
           importe: x.total.monto,
         })),
