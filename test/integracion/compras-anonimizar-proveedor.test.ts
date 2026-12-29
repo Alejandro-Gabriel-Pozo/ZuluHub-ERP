@@ -42,7 +42,7 @@ describe.skipIf(base === null)("compras: anonimizar un proveedor", () => {
         fechaDePago: "2026-10-11",
         medios: [{ medio: "TRANSFERENCIA", importe }],
         ...extra,
-      } as never),
+      }),
     ).pagoId;
   const impedimentos = async (m: MundoDePagos) => {
     const r = await anonimizar(m);
@@ -213,7 +213,7 @@ describe.skipIf(base === null)("compras: anonimizar un proveedor", () => {
     const anulado = await c.casos.anularPago(m.e.gerente, {
       pagoId: (pago as { pagoId: string }).pagoId,
       motivo: "Prueba",
-    } as never);
+    });
     expect(anulado.ok).toBe(false);
     expect(codigoDe(await pedir())).toBe("PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE");
     expect(
