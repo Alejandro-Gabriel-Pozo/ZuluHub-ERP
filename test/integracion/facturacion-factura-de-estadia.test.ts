@@ -1,3 +1,4 @@
+import { verFacturaDeEstadia } from "../../src/composicion/factura-de-estadia-web";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import pg from "pg";
@@ -540,6 +541,21 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(await descontado(p)).toBe("500.00");
     expect(valorDe(await emitir(p.alFacturar, entrada)).yaExistia).toBe(true);
     expect(await descontado(p)).toBe("500.00");
+  });
+
+  it("la pantalla abre sin receptor: la primera lectura manda solo la estadía", async () => {
+    const p = await preparar();
+    const respuesta = await verFacturaDeEstadia(
+      {
+        factura: () => dependencias(),
+        consultasDeVentas: () => m.consultas,
+        respuesta: { registrar: () => undefined },
+      },
+      p.alFacturar,
+      p.e.sucursal,
+      { estadiaId: p.estadiaId },
+    );
+    expect(respuesta).toMatchObject({ ok: true, dato: { renglones: { length: 2 } } });
   });
 
   it("la seña se descuenta solo al mismo receptor: la del huésped no baja la factura de la empresa, y dos finales a la vez no la descuentan dos veces", async () => {

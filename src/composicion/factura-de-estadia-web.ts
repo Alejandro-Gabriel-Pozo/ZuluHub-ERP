@@ -39,7 +39,8 @@ const formaDeVista = z.object({
   noches: noches.optional(),
   consumos: consumos.optional(),
   senas: senas.optional(),
-  receptor: z.unknown(),
+  // La primera lectura de la pantalla todavía no tiene receptor: sin `.optional()` se rechaza entera.
+  receptor: z.unknown().optional(),
 });
 const formaDeEmitir = z.object({
   estadiaId: identificador,
