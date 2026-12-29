@@ -1,4 +1,5 @@
 import type { ReglasDeEmpresa } from "../../capacidades/permisos/empresa";
+import type { AlcanceDeSucursales } from "../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../contexto/contexto";
 import type { Resultado } from "../../primitivas/resultado/resultado";
 import {
@@ -13,6 +14,8 @@ import {
   registrarSalidaPorPerdida,
   registrarSalidaPorVenta,
 } from "./casos-de-uso/salida-por-venta";
+import { registrarSinDescontar, type OrigenSinDescontar } from "./casos-de-uso/sin-descontar";
+import type { SinDescontar } from "./dominio/explosion-tolerante";
 import { registrarCorreccionDeRecepcion } from "./casos-de-uso/correccion-por-origen";
 import { anularSalidaPorOrigen, registrarSalidaPorOrigen } from "./casos-de-uso/salida-por-origen";
 import type {
@@ -52,6 +55,12 @@ export type DependenciasDePuertosDeStock = Readonly<{ reglas: ReglasDeEmpresa }>
 
 type R<S> = Resultado<S, ErrorDeStock>;
 
+export type EntradaDeSinDescontar = Readonly<{
+  origen: OrigenSinDescontar;
+  sucursalId: string;
+  renglones: readonly SinDescontar[];
+}>;
+
 /** Salida por una venta (`registrarSalidaPorVentaEnTx`): ventas la llama al cerrar la cuenta (D132), en el paso 7 del cierre. */
 export interface ConsumoDeStock {
   registrarSalidaPorVentaEnTx(
@@ -59,6 +68,18 @@ export interface ConsumoDeStock {
     contexto: ContextoOperativo,
     entrada: EntradaDeSalidaPorVenta,
   ): Promise<R<SalidaDeSalidaPorVenta>>;
+  /** Constancia de lo que no se pudo descontar (sin depósito de venta): no escribe stock. */
+  registrarSinDescontarEnTx(
+    tx: TxDeStock,
+    contexto: ContextoOperativo,
+    entrada: EntradaDeSinDescontar,
+  ): Promise<Readonly<{ yaEstaba: boolean }>>;
+  /** Los nombres de lo que la venta de ese ejemplar no descontó (para avisarle a quien cobró). No autoriza: la acción la exige quien llama. */
+  nombresNoDescontadosEnTx(
+    tx: TxDeStock,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ ejemplarId: string; alcance: AlcanceDeSucursales }>,
+  ): Promise<readonly string[]>;
   /** Lo anulado después de enviarlo que se perdió o se consumió. */
   registrarSalidaPorPerdidaEnTx(
     tx: TxDeStock,
@@ -162,6 +183,16 @@ export type PuertosDeStock = Readonly<{
 export const crearConsumoDeStock = ({ reglas }: DependenciasDePuertosDeStock): ConsumoDeStock => ({
   registrarSalidaPorVentaEnTx: (tx, contexto, entrada) =>
     registrarSalidaPorVenta(tx, contexto, reglas, entrada),
+  registrarSinDescontarEnTx: (tx, contexto, entrada) =>
+    registrarSinDescontar(tx, contexto, entrada),
+  nombresNoDescontadosEnTx: async (tx, contexto, { ejemplarId, alcance }) => {
+    const filas = await tx.coberturaDeConsumoDeStock.noDescontados(contexto.empresaId, {
+      alcance,
+      entidad: "ejemplar_de_ticket",
+      entidadId: ejemplarId,
+    });
+    return [...new Set(filas.flatMap((f) => (f.nombre ? [f.nombre] : [])))];
+  },
   registrarSalidaPorPerdidaEnTx: (tx, contexto, entrada) =>
     registrarSalidaPorPerdida(tx, contexto, reglas, entrada),
 });
