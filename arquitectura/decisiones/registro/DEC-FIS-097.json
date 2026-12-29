@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-097",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Facturar antes de cobrar viene encendida de fábrica; el gerente la puede apagar desde su configuración. La usa quien ya factura.",
+  "que_cambia": "En las empresas que ya existen no cambia sola: se listan y decide el dueño. Antes de encenderla se resuelve DEC-1243. Sin «solo gerente y administrador»; las cuentas cerradas sin cobrar siguen siendo de ellos. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-111, D2 y C16."
+}

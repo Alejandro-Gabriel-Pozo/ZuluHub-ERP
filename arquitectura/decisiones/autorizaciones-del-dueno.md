@@ -2122,3 +2122,88 @@ Sí, dejalo como está
   - INTERPRETACIÓN, no decisión: sí a las dos; no se cambia el registro de «mostrada».
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-111. Respuestas a la auditoría, parte 2: facturación
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño): texto completo del archivo que adjuntó, como lo copió el orquestador.
+
+```text
+RESPUESTAS A LA AUDITORÍA, PARTE 2: FACTURACIÓN (29/12)
+
+Criterio: si una regla la propuso la sesión u otro asistente y choca con algo que dije yo con mis palabras, vale lo mío. El sistema avisa y el negocio decide, salvo que se duplique plata, se mezclen empresas, se salteen permisos o la norma lo prohíba.
+
+RESUMEN
+D1 b · D2 encendida · D3 construir, con un cambio · D4 construir · D5 varias facturas · D6 tope por ahora · C6 dejarla · C17 sumar servicios · seña mal cargada: B · resto de C: como recomienda Auditoría, salvo C1, C4, C9, C10 y C16, que van abajo.
+
+GRUPO D
+
+D1. (b) Botón «Resincronizar» en el Detalle, para el gerente y delegable. Va antes de que el hotel facture por el sistema, porque no lleva migración.
+- Lo que dije en A-107 (que es poco probable) no era un pedido de no construirlo.
+- Antes de resincronizar, consulta en ARCA el comprobante de ese número. Si es nuestro, lo registra; no emite otro.
+- Reintentar y descartar también tienen que tener pantalla (C4). No se descarta sin la respuesta de ARCA de que no lo autorizó.
+- El mensaje de quien está facturando dice qué pasó y a quién pedírselo.
+- Doble clic o dos personas a la vez: un solo comprobante.
+
+D2. ENCENDIDA de fábrica, como dije el 14/11. El gerente la puede apagar desde su configuración, sin pasar por la plataforma. En las empresas que ya existen no cambia sola: listámelas y decido.
+- La hoja del 26/11 decía «Sí (todo nace cerrado)» y no avisaba que cambiaba lo del 14/11.
+- Faltan en tu auditoría dos cosas de esas mismas hojas del 26/11: DEC-1243 condiciona encenderla a que «pendientes de facturar» incluya lo facturable sin cobrar, y P-3 aceptó un chequeo de esas condiciones. Lo de DEC-1243 se resuelve antes de encenderla. Decime si ya está hecho.
+- C16, quién: quien ya factura, como el 14/11 (Q-C). Queda sin efecto «solo gerente y administrador», que figura en DEC-1241 y en mis respuestas del 25/12 (plan C). Las cuentas cerradas sin cobrar siguen siendo de gerente y administrador.
+
+D3. Construir: la factura propone el cliente de la venta o de la estadía, y quien factura lo ve y lo puede cambiar. En la estadía, antes de que el hotel la use.
+- CAMBIA A-79 p.5, que impedía sacar el cliente. Si se saca, avisa y deja seguir: «Esta venta es de {cliente}. ¿La facturás sin nombre?», y queda registrado quién lo hizo.
+- Se traba solo donde la norma obliga a identificarlo: desde el tope vigente, y exento o no alcanzado.
+- El tope se mira sobre el total de la operación (toda la estadía), no factura por factura. Si se factura de a partes, se identifica al cliente en todas.
+
+D4. Construir lo ya definido, antes de que el hotel use la pantalla: un solo aviso, «Emitir B» y «Se emitió la T», sin motivo obligatorio y apagable por el gerente.
+
+D5. Vale lo del 14/11: un ticket se puede facturar por partes a distintos clientes.
+- Lo que sigue firme: la suma de las facturas vigentes no supera el ticket, y el mismo renglón o importe no se factura dos veces, tampoco con dos personas a la vez.
+- Va después de migrar. Pasame el plan y si se parte por renglón, por importe o de las dos formas. No lo construyas todavía.
+- Mientras tanto, la salida es dividir la cuenta antes de cobrar. Decime si hay algún caso que eso no resuelve.
+
+D6. Dejar el tope de #1511 POR AHORA, y por este motivo: si se acredita de más, hoy no hay cómo corregirlo, porque la nota de débito no tiene pantalla.
+- Cuando exista la nota de débito, vuelve lo que dije tres veces, «sin tope»: avisa con los números y deja seguir.
+- El doble clic y dos personas a la vez nunca generan dos notas.
+- Devolver plata es otra cuenta: ahí el tope es lo cobrado y no cambia.
+
+GRUPO C
+- C1. Construir la nota de débito después de migrar, y es la que sigue en prioridad: sin ella, una nota de crédito mal hecha no tiene arreglo.
+- C6. Dejarla: el operador puede hacer notas de crédito y cada empresa se lo puede quitar. Una nota sola no saca plata de la caja. Sus notas salen en «Para revisar» y en el resumen diario.
+- C9. Una nota en conflicto no puede ocupar el tope para siempre: se libera al resolverla con D1.
+- C10. No alcanza con dejarla. Yo decidí que deja cargo (CCL-021), así que apagada contradice eso y va en D. La fecha de corte es un paso obligatorio del alta de cada cliente. Si falta, la pantalla lo dice al emitir: «Esta factura no suma deuda en la cuenta del cliente.» Decime cómo está hoy el hotel.
+- C11. Mostrame dos ejemplos, una A y una B, con dos noches de distinto precio y consumos.
+- C15. Dejarla. Sigue pendiente del contador.
+- C17. Sumar servicios a la factura a mano. Si lleva migración, después de migrar. Decime también si conviene permitir descuento.
+- C2, C3, C5, C7, C8, C12, C13 y C14: como recomendás.
+
+GRUPO E, dos que no son técnicas como están escritas
+- E5, «Total facturado = cobrado»: no puede valer siempre. Con facturar antes de cobrar, factura por partes o señas, los dos números difieren. Decime dónde se exige y a quién traba. La regla técnica es que la factura coincida con lo que se está facturando, al centavo.
+- E4, «un cargo en una sola factura»: para tickets cambia con D5.
+
+GRUPO A2
+- 1. Queda el bloqueo de la noche facturada, pero tiene que tener salida: el mensaje ya aprobado, a quién pedírselo, y poder acreditar solo esa noche sin anular toda la factura. Decime si hoy se puede.
+- 4. Quedó reemplazada por A-91: se elige qué noches facturar. Lo que no se factura queda en «Pendientes de facturar», con la noche y el motivo.
+- 5. Ver D3: el tope es por operación.
+- 14. Sigue en «hoy». El plazo de pago del cliente se agrega como dato después de migrar.
+- 2, 3, 6 a 13 y 15: quedan. En la 3, falta construir la salida.
+
+SEÑA MAL CARGADA (actualización de la parte 1)
+B. Sin el permiso de cobranza a cuenta. Vale A-87, que es lo específico de señas: caja de ese cobro abierta y permiso de devolver. A-94 p.10 no agrega nada distinto para las señas. Si un hotel quiere que recepción pueda, le da el permiso.
+
+LO APROBADO Y NO CONSTRUIDO
+Antes de que el hotel facture estadías: 1, 4, 5 y 8. El 7 (señas), cuando el negocio encienda facturar señas. El resto, después de migrar.
+El punto 1 (0302) lleva migración: decime si obliga a repetir el ensayo y el respaldo, y cuánto atrasa. Lo pedí antes de migrar; si atrasa, me lo volvés a preguntar con ese dato.
+
+MÉTODO
+- Pasame aparte la parte 1. Las actas A-69, A-76, A-78, A-79, A-94 y A-103 salieron de respuestas que me redactó otro asistente y yo mandé: van en A2, no en A1.
+- Seguí con Caja y Ventas con el mismo formato.
+
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los grupos y números (D1 a D6, C1 a C17, E4, E5, A2) remiten a una lista de la auditoría que no está en el repositorio: lo que se contesta «como recomendás» o «quedan» no lleva decisión acá.
+  - Por lo que dice en MÉTODO, las actas A-69, A-76, A-78, A-79, A-94 y A-103 contestan textos que le redactó otro asistente: la idea de esas actas no se toma como propuesta por el dueño, sino como aprobada.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

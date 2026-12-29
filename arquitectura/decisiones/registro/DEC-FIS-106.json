@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-106",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La noche facturada sigue bloqueada, con salida: el mensaje aprobado, a quién pedírselo y poder acreditar solo esa noche sin anular toda la factura.",
+  "que_cambia": "Completa DEC-FIS-073. Falta comprobar si hoy se puede acreditar una sola noche. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-111, grupo A2, punto 1."
+}
