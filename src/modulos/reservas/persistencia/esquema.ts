@@ -336,4 +336,18 @@ export type ReservasDb = {
     origen_del_tipo: string | null;
     creado_en: Generated<Date>;
   };
+  /** 0259: el vínculo de cada cobro de seña con su estadía. El importe es el del ingreso de Caja. */
+  cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cliente_parte_id: string;
+    ingreso_id: string;
+    asiento_id: string;
+    huella: string;
+    cobrado_por: string;
+    cobrado_en: Date;
+    creado_en: Generated<Date>;
+  };
 };

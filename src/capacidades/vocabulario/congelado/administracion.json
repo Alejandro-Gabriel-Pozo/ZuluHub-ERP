@@ -207,6 +207,19 @@
       "decision": "DEC-RES-110"
     }
   },
+  "roles.accion.reservas.registrar_cobro": {
+    "porDefecto": "Registrar cobros de reservas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-129"
+    }
+  },
   "roles.accion.tipos_de_empresa.editar": {
     "porDefecto": "Editar los tipos de la empresa",
     "usos": [

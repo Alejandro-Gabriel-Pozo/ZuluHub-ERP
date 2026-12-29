@@ -456,6 +456,7 @@ describe("el catálogo comercial de módulos", () => {
           "estadias.liquidar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "estadias.cargar_consumo": { capacidad: null, efecto: "CREA_AMPLIA" },
           "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
+          "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
         },
       },
       presupuestos: {
@@ -502,9 +503,9 @@ describe("el catálogo comercial de módulos", () => {
     // 9 de facturación (2 de H7, 6 de F5 y 1 de F7), 49 de catálogo, carta y stock (54 menos las 6 retiradas por las
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
     // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 38 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1, y tres de la caja fuerte), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 17 de salón y comandas (E7, y la de cerrar una cuenta sin consumo), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos) más 5 de tarifas, 3 del precio pactado (la de cortesía incluida) y 3 de la cuenta de la estadía.
-    // Las 2 últimas: cargar consumos a la habitación y volver a permitirlos (DEC-RES-101 y 110).
+    // Las 2 de consumos: cargar consumos a la habitación y volver a permitirlos (DEC-RES-101 y 110). Y 1 del cobro de la seña de una estadía (DEC-RES-129).
     // Y 4 de presupuestos (P2) 1 del precio de sus renglones (DEC-VEN-124) 1 de su plantilla (DEC-VEN-126) 1 de firmarlo (DEC-VEN-127) y 1 de cambiar el CBU y el alias (DEC-VEN-135).
-    expect(todas).toHaveLength(32 + 9 + 46 + 43 + 56 + 17 + 5 + 9 + 10 + 46 + 8 + 2);
+    expect(todas).toHaveLength(32 + 9 + 46 + 43 + 56 + 17 + 5 + 9 + 10 + 46 + 8 + 2 + 1);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -798,6 +799,7 @@ const EFECTOS_DE_EMPRESA = {
     "puntos_de_venta.crear",
     "puntos_de_venta.editar",
     "recepciones.registrar",
+    "reservas.registrar_cobro",
     "roles.crear",
     "roles.editar",
     "rubros_de_gasto.administrar",

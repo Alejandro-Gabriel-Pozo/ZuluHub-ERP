@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-129",
+  "fecha": "2026-12-28",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Cobrar la seña de una estadía tiene permiso propio, «Registrar cobros de reservas»: de fábrica gerente, administrador y recepción. El botón dice «Registrar cobro».",
+  "que_cambia": "Los roles de fábrica son un supuesto a confirmar: el dueño no los dijo. Para cobrar hace falta además el permiso de Caja de ingresos de dinero y la caja abierta.",
+  "donde": "Textos del 28/12: «Qprovados los textos», leído «Aprobados los textos» (SUPUESTO del orquestador por el error de tipeo). Roles de fábrica: supuesto del orquestador."
+}

@@ -202,6 +202,7 @@
     "recepciones.confirmar": ["ADMINISTRADOR", "GERENTE"],
     "recepciones.registrar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "recepciones.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "reservas.registrar_cobro": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "roles.archivar": ["GERENTE"],
     "roles.crear": ["GERENTE"],
     "roles.editar": ["GERENTE"],

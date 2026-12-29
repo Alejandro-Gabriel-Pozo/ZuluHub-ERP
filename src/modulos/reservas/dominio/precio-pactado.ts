@@ -176,13 +176,23 @@ export function sumaDeImportes(importes: readonly string[]): string {
 }
 
 /**
- * EL SALDO de una estadía: lo que ya está en su cuenta más las noches pactadas que todavía no se pasaron (todavía no hay cobros que restar). La única que lo calcula: pasar una noche no lo cambia.
+ * EL SALDO de una estadía: lo que ya está en su cuenta más las noches pactadas que todavía no se pasaron, menos lo cobrado. La única que lo calcula: pasar una noche no lo cambia. Puede quedar
+ * negativo (a favor del huésped) si se baja un precio después de cobrar.
  */
 export function saldoDeLaEstadia(
   enLaCuenta: string,
   sinPasar: readonly Readonly<{ importe: string }>[],
+  cobrados: readonly string[] = [],
 ): string {
-  return sumaDeImportes([enLaCuenta, ...sinPasar.map((r) => r.importe)]);
+  const debe = sumaDeImportes([enLaCuenta, ...sinPasar.map((r) => r.importe)]);
+  return importeATexto(
+    restar(importeDesdeTexto(ARS, debe), importeDesdeTexto(ARS, sumaDeImportes(cobrados))),
+  );
+}
+
+/** ¿Este cobro pasa lo que falta pagar? Cobrar exactamente el saldo se puede; con saldo cero o a favor, nada. */
+export function superaElSaldo(saldo: string, importe: string): boolean {
+  return restar(importeDesdeTexto(ARS, saldo), importeDesdeTexto(ARS, importe)).unidades < 0n;
 }
 
 export type TotalDeUnaNoche = Readonly<{ noche: string; total: string }>;
