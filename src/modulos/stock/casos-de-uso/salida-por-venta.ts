@@ -4,7 +4,9 @@ import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
-import { explotarConsumo, type LineaVendida, type OpcionElegida } from "../dominio/explosion";
+import type { LineaVendida, OpcionElegida } from "../dominio/explosion";
+import { explotarLoQueSePueda } from "../dominio/explosion-tolerante";
+import { registrarSinDescontar } from "./sin-descontar";
 import { huellaDeComando } from "../dominio/huella";
 import { MOTIVO_DE_VENTA } from "../dominio/motivos";
 import {
@@ -39,9 +41,9 @@ export const claveDeLaReversionDeVenta = (ejemplarId: string): string =>
  * cuenta de ventas) y no autoriza: deja en `accion` la que puso ventas. La IDENTIDAD es el origen (el ejemplar del ticket): lo PRIMERO que hace
  * es buscar una salida de ese ejemplar y, si la hay, la devuelve con `yaExistia` aunque la receta haya cambiado entre las dos llamadas (el
  * primer hecho manda; la base lo impone con el único de origen aunque cambie la clave). Después explota cada línea con las versiones selladas
- * de lo vendido (`explotarConsumo`: una sola regla, pura), escribe UN movimiento `VENTA` con la `fecha_negocio` del ticket y devuelve las
+ * de lo vendido (`explotarConsumo`: una sola regla, pura; lo que no deja descontar lo separa `explotarLoQueSePueda`), escribe UN movimiento `VENTA` con la `fecha_negocio` del ticket y devuelve las
  * excepciones `FALTA_RECETA` (la venta pasa, D140) y los avisos. Si ninguna línea descuenta no escribe nada (`movimientoId: null`). Un error de
- * acá (depósito, producto, unidad, control de existencia negativa) lo devuelve el llamador y revierte su transacción entera: ni número ni ticket.
+ * acá (depósito, producto, control de existencia negativa) lo devuelve el llamador y revierte su transacción entera: ni número ni ticket. Una receta mal cargada no es error: queda anotada (`registrarSinDescontar`).
  * Con el módulo apagado, en solo lectura o en desarrollo devuelve el motivo y no escribe (P20).
  */
 export async function registrarSalidaPorVenta(
@@ -170,34 +172,44 @@ async function registrarSalidaDeLoPedido(
     variante: l.varianteId === null ? null : (elegidas.valor.variantes.get(l.varianteId) ?? null),
     opciones: l.opcionIds.map((id) => elegidas.valor.opciones.get(id) as OpcionElegida),
   }));
-  const explosion = explotarConsumo({
+  const posible = explotarLoQueSePueda({
     lineas: aVender,
     productos: paraExplotar,
     articulosDeInsumos: elegidas.valor.articulosDeInsumos,
   });
-  if (!explosion.ok) {
-    switch (explosion.error.codigo) {
+  if (!posible.ok) {
+    switch (posible.error.codigo) {
       case "PRODUCTO_DESCONOCIDO":
         return err("PRODUCTO_NO_ENCONTRADO");
       case "FUERA_DE_RANGO":
         return err("CANTIDAD_INVALIDA");
       default:
-        return err(explosion.error.codigo);
+        return err(posible.error.codigo);
     }
   }
+  const { explosion } = posible.valor;
+  // Un plato compartido sale aparte: sus avisos se juntan en el ejemplar de la venta.
+  const deLaVenta = "ejemplarDeLaVenta" in entrada ? leerId(entrada.ejemplarDeLaVenta) : null;
+  // «Avisa y cobra»: lo que la receta no deja descontar queda anotado, en la misma transacción.
+  await registrarSinDescontar(tx, contexto, {
+    origen: {
+      entidad: identidad === SALIDA_DE_VENTA ? "ejemplar_de_ticket" : "anulacion_de_item",
+      id: deLaVenta ?? ejemplarId,
+    },
+    sucursalId: deposito.valor.sucursalId,
+    renglones: posible.valor.sinDescontar,
+  });
 
   // DEC-STK-026: lo que se vendió sin de dónde descontar queda registrado (para el aviso al cobrar); la venta pasa igual.
   if (identidad.avisaSinCobertura) {
-    // Un plato compartido sale aparte: sus avisos se juntan en el ejemplar de la venta.
-    const deLaVenta = "ejemplarDeLaVenta" in entrada ? leerId(entrada.ejemplarDeLaVenta) : null;
     await registrarConsumoSinCobertura(tx, contexto, {
       ejemplarId: deLaVenta ?? ejemplarId,
       sucursalId: deposito.valor.sucursalId,
-      avisos: explosion.valor.avisos,
+      avisos: explosion.avisos,
     });
   }
 
-  const renglones: RenglonDeLibro[] = explosion.valor.renglones.map((r) => ({
+  const renglones: RenglonDeLibro[] = explosion.renglones.map((r) => ({
     depositoId: deposito.valor.id,
     articuloId: r.articuloId,
     composicionId: r.composicionId,
@@ -207,8 +219,8 @@ async function registrarSalidaDeLoPedido(
     return ok({
       movimientoId: null,
       yaExistia: false,
-      excepciones: explosion.valor.excepciones,
-      avisos: explosion.valor.avisos,
+      excepciones: explosion.excepciones,
+      avisos: explosion.avisos,
     });
   }
   const registrado = await registrarMovimientoEnTx(tx, contexto, {
@@ -239,9 +251,9 @@ async function registrarSalidaDeLoPedido(
   return ok({
     movimientoId: registrado.valor.movimiento.id,
     yaExistia: false,
-    excepciones: explosion.valor.excepciones,
+    excepciones: explosion.excepciones,
     avisos: [
-      ...explosion.valor.avisos,
+      ...explosion.avisos,
       ...registrado.valor.excepciones.map((negativa) => ({
         tipo: "EXISTENCIA_NEGATIVA" as const,
         ...negativa,

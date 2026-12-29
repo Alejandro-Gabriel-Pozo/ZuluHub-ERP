@@ -325,6 +325,7 @@ const TABLAS_DE_NEGOCIO = [
   "facturacion_de_estadia", // 0301
   "cargo_facturado", // 0301
   "cobro_de_reserva", // 0259
+  "anulacion_de_cobro_de_reserva", // 0288
   "factura_de_sena", // 0303
   "sena_descontada", // 0303
   "bloqueo", // 0172
@@ -738,6 +739,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "facturacion_de_estadia:SELECT", // 0301
           "cargo_facturado:SELECT", // 0301
           "cobro_de_reserva:SELECT", // 0259
+          "anulacion_de_cobro_de_reserva:SELECT", // 0288
           "factura_de_sena:SELECT", // 0303
           "sena_descontada:SELECT", // 0303
           "bloqueo:SELECT", // 0172
@@ -3032,6 +3034,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cobrado_por",
             "cobrado_en",
           ].map((c) => `cobro_de_reserva.${c}`),
+          // 0288: la anulación de un cobro de seña
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "motivo",
+            "anulado_por",
+            "anulado_en",
+          ].map((c) => `anulacion_de_cobro_de_reserva.${c}`),
           // 0303: la factura de la seña y lo que cada factura final le descontó (`vuelta` la pone la base).
           ...[
             "id",

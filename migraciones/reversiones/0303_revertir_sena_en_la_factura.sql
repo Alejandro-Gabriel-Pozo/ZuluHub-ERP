@@ -25,6 +25,8 @@ END
 $$;
 
 DROP TRIGGER comprobante_nota_de_sena ON public.comprobante;
+DROP TRIGGER anulacion_de_cobro_de_reserva_sena_facturada ON public.anulacion_de_cobro_de_reserva;
+DROP FUNCTION public.anulacion_de_sena_facturada();
 CREATE OR REPLACE FUNCTION facturacion_de_estadia_validar_alta() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$

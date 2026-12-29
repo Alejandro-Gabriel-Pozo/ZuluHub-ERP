@@ -128,7 +128,7 @@ describe("FormularioDeFichaDeProducto", () => {
     await render(formulario());
     await userEvent.click(campo("Nombre"));
     const recorrido: string[] = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 9; i++) {
       await userEvent.tab();
       recorrido.push(
         document.activeElement?.getAttribute("name") ?? document.activeElement?.textContent ?? "?",
@@ -138,12 +138,22 @@ describe("FormularioDeFichaDeProducto", () => {
       "nombreDeCocina",
       "codigo",
       "codigoDeBarras",
+      "¿La unidad está mal?",
       "alicuota",
       "seccionDeCartaId",
       "Secciones",
       "foto",
       "Guardar",
     ]);
+  });
+
+  it("la unidad mal cargada: los pasos están plegados bajo la unidad y se abren al tocar", async () => {
+    await render(formulario());
+    const pasos = page.getByText("No se cambia. Dejá su existencia en cero", { exact: false });
+    await expect.element(pasos).not.toBeVisible();
+    await userEvent.click(page.getByText("¿La unidad está mal?"));
+    await expect.element(pasos).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("«Secciones» es un enlace a la lista de secciones, junto al campo de la sección (maqueta `productos-secciones.html`), que no envía nada", async () => {

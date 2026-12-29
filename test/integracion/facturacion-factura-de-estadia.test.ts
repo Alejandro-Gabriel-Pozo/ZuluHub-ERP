@@ -1,3 +1,4 @@
+import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
 import { verFacturaDeEstadia } from "../../src/composicion/factura-de-estadia-web";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -563,6 +564,46 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       { estadiaId: p.estadiaId },
     );
     expect(respuesta).toMatchObject({ ok: true, dato: { renglones: { length: 2 } } });
+  });
+
+  const anular = (p: Preparada, cobroId: string) =>
+    crearAnulacionDeCobroDeReservas({
+      transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+      reglas: m.reglas,
+    }).anularCobroDeEstadia(p.alFacturar, {
+      id: randomUUID(),
+      estadiaId: p.estadiaId,
+      cobroId,
+      motivo: "Se cargó mal el importe",
+    });
+  const vivos = async (p: Preparada) => ({
+    facturas: await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+      p.e.empresa,
+    ]),
+    anuladas: await m.contar(
+      "select count(*) as n from anulacion_de_cobro_de_reserva where empresa_id = $1",
+      [p.e.empresa],
+    ),
+  });
+
+  it("una seña facturada no se anula y una anulada no se factura; las dos cosas a la vez dejan una sola", async () => {
+    const p = await preparar();
+    const facturada = await senaFacturada(p, "500.00");
+    expect((await anular(p, facturada.cobroId)).ok).toBe(false);
+    expect(await vivos(p)).toEqual({ facturas: 1, anuladas: 0 });
+
+    const q = await preparar();
+    const cobroId = await cobrarSena(q, "400.00");
+    valorDe(await anular(q, cobroId));
+    expect((await facturarSena(q, cobroId)).ok).toBe(false);
+    expect(await vivos(q)).toEqual({ facturas: 0, anuladas: 1 });
+
+    const r = await preparar();
+    const otro = await cobrarSena(r, "300.00");
+    const [a, f] = await Promise.all([anular(r, otro), facturarSena(r, otro)]);
+    expect([a.ok, f.ok].filter(Boolean)).toHaveLength(1);
+    const quedo = await vivos(r);
+    expect(quedo.facturas + quedo.anuladas).toBe(1);
   });
 
   it("la seña se descuenta solo al mismo receptor: la del huésped no baja la factura de la empresa, y dos finales a la vez no la descuentan dos veces", async () => {

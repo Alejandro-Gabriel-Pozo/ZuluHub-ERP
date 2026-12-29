@@ -130,6 +130,9 @@ BEGIN
   SELECT m.importe INTO v_cobrado FROM public.cobro_de_reserva c
     JOIN public.movimiento_de_dinero m ON m.empresa_id = c.empresa_id AND m.id = c.ingreso_id
    WHERE c.empresa_id = NEW.empresa_id AND c.id = NEW.cobro_id AND c.estadia_id = NEW.estadia_id;
+  IF EXISTS (SELECT 1 FROM public.anulacion_de_cobro_de_reserva a WHERE a.empresa_id = NEW.empresa_id AND a.cobro_id = NEW.cobro_id) THEN
+    RAISE EXCEPTION 'no se factura una seña anulada' USING ERRCODE = '23514', CONSTRAINT = 'factura_de_sena_cobro_anulado';
+  END IF;
   IF NOT EXISTS (
     SELECT 1 FROM public.comprobante c
      WHERE c.id = NEW.comprobante_id AND c.empresa_id = NEW.empresa_id AND c.clase = 'FACTURA' AND c.total = v_cobrado
@@ -144,6 +147,22 @@ BEGIN
     RAISE EXCEPTION 'esa seña ya está facturada' USING ERRCODE = '23505', CONSTRAINT = 'factura_de_sena_un_vigente_uk';
   END IF;
   SELECT count(*) + 1 INTO NEW.vuelta FROM public.factura_de_sena f WHERE f.empresa_id = NEW.empresa_id AND f.cobro_id = NEW.cobro_id;
+  RETURN NEW;
+END
+$$;
+
+-- Una seña con factura que sigue valiendo no se anula (0288): quedaría plata devuelta con su factura y su IVA en pie. Antes va la nota de crédito.
+CREATE FUNCTION anulacion_de_sena_facturada() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+BEGIN
+  PERFORM 1 FROM public.estadia e WHERE e.id = NEW.estadia_id AND e.empresa_id = NEW.empresa_id FOR UPDATE;
+  IF EXISTS (
+    SELECT 1 FROM public.factura_de_sena f
+     WHERE f.empresa_id = NEW.empresa_id AND f.cobro_id = NEW.cobro_id AND public.factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)
+  ) THEN
+    RAISE EXCEPTION 'la seña tiene una factura: antes va su nota de crédito' USING ERRCODE = '23514', CONSTRAINT = 'anulacion_de_cobro_de_reserva_con_factura';
+  END IF;
   RETURN NEW;
 END
 $$;
@@ -313,6 +332,7 @@ CREATE TRIGGER factura_de_sena_alta BEFORE INSERT ON factura_de_sena FOR EACH RO
 CREATE TRIGGER factura_de_sena_solo_insercion BEFORE UPDATE ON factura_de_sena FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER factura_de_sena_sin_borrado BEFORE DELETE ON factura_de_sena FOR EACH ROW EXECUTE FUNCTION sin_borrado();
 CREATE TRIGGER factura_de_sena_sin_truncate BEFORE TRUNCATE ON factura_de_sena FOR EACH STATEMENT EXECUTE FUNCTION sin_borrado();
+CREATE TRIGGER anulacion_de_cobro_de_reserva_sena_facturada BEFORE INSERT ON anulacion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION anulacion_de_sena_facturada();
 CREATE TRIGGER sena_descontada_alta BEFORE INSERT ON sena_descontada FOR EACH ROW EXECUTE FUNCTION sena_descontada_validar_alta();
 CREATE TRIGGER sena_descontada_solo_insercion BEFORE UPDATE ON sena_descontada FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER sena_descontada_sin_borrado BEFORE DELETE ON sena_descontada FOR EACH ROW EXECUTE FUNCTION sin_borrado();
@@ -326,7 +346,7 @@ CREATE TRIGGER comprobante_nota_de_sena BEFORE INSERT ON comprobante
 
 REVOKE ALL ON factura_de_sena, sena_descontada FROM PUBLIC;
 REVOKE ALL ON FUNCTION sena_facturada_en_firme(uuid, uuid), facturacion_de_estadia_sigue_valiendo(uuid, uuid), sena_descontada_vigente(uuid, uuid),
-  factura_de_sena_validar_alta(), sena_descontada_validar_alta(), sena_descontada_verificar_tope(), nota_de_sena_validar_alta() FROM PUBLIC;
+  factura_de_sena_validar_alta(), sena_descontada_validar_alta(), sena_descontada_verificar_tope(), nota_de_sena_validar_alta(), anulacion_de_sena_facturada() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION sena_facturada_en_firme(uuid, uuid), facturacion_de_estadia_sigue_valiendo(uuid, uuid), sena_descontada_vigente(uuid, uuid) TO pedernal_app;
 GRANT SELECT ON factura_de_sena, sena_descontada TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, estadia_id, cobro_id, comprobante_id, alicuota, huella, hecha_por, hecha_en) ON factura_de_sena TO pedernal_app;

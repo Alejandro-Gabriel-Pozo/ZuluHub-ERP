@@ -2246,6 +2246,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
     },
+    "ventas.stockNoDescontadoDeUnaVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "stock.coberturaDeUnaVenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
@@ -3150,6 +3154,12 @@
     "reservas.verReserva": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.anularCobroDeEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T7, PR 1 (anular una seña): el servidor; el botón en la lista «Cobros» va en el siguiente.",
+      "tramo": "T7, segundo PR: la pantalla.",
+      "vence": "2027-03-15"
     },
     "reservas.registrarCobroDeEstadia": {
       "estado": "CON_PANTALLA",
