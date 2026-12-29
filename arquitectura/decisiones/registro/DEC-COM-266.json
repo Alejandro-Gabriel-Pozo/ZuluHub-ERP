@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-266",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "3e: dos ajustes de saldo que se compensan no son pendientes; una factura dada de baja con un ajuste sigue pendiente y traba la anonimización.",
+  "que_cambia": "Cuándo se puede anonimizar un proveedor. Para destrabar una factura dada de baja: anular el ajuste y pagarla o aplicarle un anticipo.",
+  "donde": "Supuestos aceptados por Padre el 29/12/2026 sobre la regla del dueño (acta A-78, 3e); anonimizacion-de-partes.ts y repositorio-de-saldos.ts"
+}
