@@ -878,7 +878,7 @@ describe("Nuevo gasto", () => {
     });
   });
 
-  it("repartido y fuera del tope (DEC-COM-274): el motivo es opcional; el primer «Guardar» avisa en pesos y el segundo manda lo confirmado", async () => {
+  it("repartido y fuera del tope (DEC-COM-287): el motivo es opcional; el primer «Guardar» avisa en pesos y el segundo manda lo confirmado", async () => {
     const aviso = {
       codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR",
       clave: "compras.error.diferencia_a_revisar",

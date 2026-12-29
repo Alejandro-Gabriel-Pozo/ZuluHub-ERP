@@ -1,6 +1,6 @@
 import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
-import { conElImporteEnPesos } from "../confirmaciones-de-carga.cliente";
+import { conElImporteEnPesos } from "../confirmaciones-de-carga";
 import type { TextosDeNuevaCompra } from "./textos-de-nueva-compra";
 
 /**

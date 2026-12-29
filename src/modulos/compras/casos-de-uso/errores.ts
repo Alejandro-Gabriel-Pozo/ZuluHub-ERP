@@ -257,6 +257,6 @@ export type ErrorDeCompras =
   | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>
   /** La fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (COM-03b): `fecha` es esa vigencia, `dd/mm/aaaa` en hora de Argentina, armada por el servidor. */
   | Readonly<{ error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES"; fecha: string }>
-  /** Aviso que se confirma (DEC-COM-274). */
+  /** Aviso que se confirma (DEC-COM-287). */
   | DiferenciaSinConfirmar
   | Readonly<{ error: "OTRO_PAGO_REGISTRADO"; importe: string }>;

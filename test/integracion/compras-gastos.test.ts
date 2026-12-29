@@ -697,7 +697,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     expect(suma).toBe(1210050);
   });
 
-  // DEC-COM-274: 12.100 calculado, una alícuota: tope $ 1,00. Repartido o no, la misma regla.
+  // DEC-COM-287: 12.100 calculado, una alícuota: tope $ 1,00. Repartido o no, la misma regla.
   const cargado = async (comprobanteId: string) =>
     (await distribucion(comprobanteId)).map((f) => f.importe).sort();
 

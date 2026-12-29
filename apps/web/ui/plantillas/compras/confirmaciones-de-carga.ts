@@ -1,11 +1,9 @@
-"use client";
-
 import { useRef } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 
 /**
- * El aviso que se confirma con un segundo toque al cargar un comprobante del proveedor: la diferencia con el total del papel (DEC-COM-274). La pantalla no decide nada: devuelve al servidor el importe que él avisó, y el servidor lo compara contra
+ * El aviso que se confirma con un segundo toque al cargar un comprobante del proveedor: la diferencia con el total del papel (DEC-COM-287). La pantalla no decide nada: devuelve al servidor el importe que él avisó, y el servidor lo compara contra
  * lo que se manda ahora (si cambió, vuelve a avisar).
  */
 export type Confirmado = Readonly<{ diferencia?: string }>;

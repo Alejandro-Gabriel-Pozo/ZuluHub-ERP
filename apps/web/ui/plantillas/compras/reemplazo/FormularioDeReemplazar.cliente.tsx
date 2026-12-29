@@ -40,11 +40,7 @@ import {
   numeroParaElMotivo,
 } from "./modelo-de-reemplazo";
 import type { TextosDeReemplazo } from "./textos-de-reemplazo";
-import {
-  conConfirmado,
-  conElImporteEnPesos,
-  useConfirmaciones,
-} from "../confirmaciones-de-carga.cliente";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 /** Qué se reemplaza: una factura que llega sola (N3/N4: los productos de la factura nueva se eligen) o el comprobante de una compra (N1/N2: las líneas son los renglones de la compra y no se eligen). */

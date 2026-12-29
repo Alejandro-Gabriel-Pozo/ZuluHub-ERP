@@ -1,5 +1,5 @@
 /**
- * Lo que la persona ya CONFIRMÓ después de un aviso del servidor al cargar un comprobante del proveedor: hoy, la diferencia con el total del papel (DEC-COM-274). La confirmación nombra el VALOR avisado (el importe), así que si lo
+ * Lo que la persona ya CONFIRMÓ después de un aviso del servidor al cargar un comprobante del proveedor: hoy, la diferencia con el total del papel (DEC-COM-287). La confirmación nombra el VALOR avisado (el importe), así que si lo
  * escrito cambia deja de valer y el servidor vuelve a avisar. No entra en la huella del pedido: no cambia lo que se guarda.
  */
 export type ConfirmacionesDeCarga = Readonly<{

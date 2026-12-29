@@ -28,11 +28,7 @@ import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
 import { rutaDeLaCompra } from "../rutas-de-compras";
 import type { TextosDeFacturaDeLaCompra } from "./textos-de-factura-de-la-compra";
-import {
-  conConfirmado,
-  conElImporteEnPesos,
-  useConfirmaciones,
-} from "../confirmaciones-de-carga.cliente";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 export type PropsDeFormularioDeCargarLaFactura = Readonly<{

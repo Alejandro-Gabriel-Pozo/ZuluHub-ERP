@@ -65,7 +65,7 @@ export type DiferenciaSinConfirmar = Readonly<{
 export type ErrorDeLaDiferencia = DiferenciaSinConfirmar | "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE";
 
 /**
- * Lo que decide el tope con el estado, el motivo y lo confirmado (dueño, 29/12, DEC-COM-274: «Muestra la diferencia. El motivo es opcional.»). Fuera del tope pasa con un motivo, o sin él si la persona confirmó ESE importe; si no, avisa. Dentro
+ * Lo que decide el tope con el estado, el motivo y lo confirmado (dueño, 29/12, DEC-COM-287: «Muestra la diferencia. El motivo es opcional.»). Fuera del tope pasa con un motivo, o sin él si la persona confirmó ESE importe; si no, avisa. Dentro
  * (igual o redondeo), un motivo que viene se rechaza (sin motivos de adorno). Devuelve el motivo a guardar (`null` si no hay).
  */
 export function resolverLaDiferencia(

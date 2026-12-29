@@ -33,11 +33,7 @@ import {
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
 import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
-import {
-  conConfirmado,
-  conElImporteEnPesos,
-  useConfirmaciones,
-} from "../confirmaciones-de-carga.cliente";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 export type PropsDePantallaDeNuevoGasto = Readonly<{

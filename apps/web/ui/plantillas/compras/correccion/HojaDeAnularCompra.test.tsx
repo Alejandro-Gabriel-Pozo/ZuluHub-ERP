@@ -5,7 +5,7 @@ import { violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import { HojaDeAnularCompra } from "./HojaDeAnularCompra.cliente";
 import type { ResultadoDeAnular } from "./resultado-de-correccion";
 
-/** «Anular» una compra cuya mercadería ya se usó: primero avisa que el stock queda en negativo y recién el segundo «Anular» confirma (DEC-COM-272). */
+/** «Anular» una compra cuya mercadería ya se usó: primero avisa que el stock queda en negativo y recién el segundo «Anular» confirma (DEC-COM-286). */
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 type Accion = (previo: ResultadoDeAnular, datos: FormData) => Promise<ResultadoDeAnular>;

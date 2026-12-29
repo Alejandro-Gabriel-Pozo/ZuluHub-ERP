@@ -43,7 +43,7 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_CAJA_NO_DISPONIBLE: "compras.error.caja_no_disponible",
   // Crédito fiscal por fecha (COM-03b, DEC-COM-136): la condición de IVA a la fecha del comprobante es distinta de la del período elegido y falta el motivo.
   COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
-  // Aviso que se confirma: la diferencia con el total del papel fuera del tope (DEC-COM-274).
+  // Aviso que se confirma: la diferencia con el total del papel fuera del tope (DEC-COM-287).
   COMPRAS_DIFERENCIA_SIN_CONFIRMAR: "compras.error.diferencia_a_revisar",
   // Datos fiscales (COM-03b, decisión del dueño del 06/12/2026): la fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (lleva la fecha), o la empresa no cargó ninguno.
   COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: "compras.error.fecha_anterior_a_los_datos_fiscales",
@@ -57,7 +57,7 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_PAGO_EL_PEDIDO_CAMBIO: "compras.pagos.el_pedido_cambio",
   COMPRAS_ANTICIPO_EL_PEDIDO_CAMBIO: "compras.anticipos.el_pedido_cambio",
   COMPRAS_OTRO_PAGO_REGISTRADO: "compras.pagos.otro_pago_mientras_mirabas",
-  // Anular una compra ya pagada (DEC-COM-272): primero se anula el pago.
+  // Anular una compra ya pagada (DEC-COM-286): primero se anula el pago.
   COMPRAS_ANULAR_COMPRA_PAGADA: "compras.error.anular_compra_pagada",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;

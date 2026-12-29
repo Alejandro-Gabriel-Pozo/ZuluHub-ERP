@@ -149,7 +149,7 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-136" },
   },
-  // Aviso de la diferencia con el total del papel fuera del tope (dueño, 29/12, DEC-COM-274): muestra la diferencia; el motivo es opcional. La diferencia la arma el servidor.
+  // Aviso de la diferencia con el total del papel fuera del tope (dueño, 29/12, DEC-COM-287): muestra la diferencia; el motivo es opcional. La diferencia la arma el servidor.
   "compras.error.diferencia_a_revisar": {
     porDefecto:
       "La diferencia con el total de la factura es de $ {importe}. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
@@ -162,7 +162,7 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
         nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
       },
     ],
-    fuente: { decision: "DEC-COM-274" },
+    fuente: { decision: "DEC-COM-287" },
   },
   // Campo del motivo de la diferencia con el total del papel (COM-02b): la etiqueta la aprobó el dueño el 07/12/2026 (DEC-COM-175); es el único texto nuevo de ese cambio.
   "compras.factura.motivo_de_la_diferencia": {

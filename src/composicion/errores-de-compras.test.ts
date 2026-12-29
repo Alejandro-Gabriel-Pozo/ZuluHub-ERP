@@ -70,7 +70,7 @@ describe("traducirErrorDeCompras", () => {
     expect(traducirErrorDeCompras("MOTIVO_DE_CONDICION_NO_CORRESPONDE")).toEqual(GENERICO);
   });
 
-  it("el aviso de la diferencia que se confirma lleva su importe (DEC-COM-274)", () => {
+  it("el aviso de la diferencia que se confirma lleva su importe (DEC-COM-287)", () => {
     expect(
       traducirErrorDeCompras({ error: "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR", importe: "2.50" }),
     ).toEqual({ codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR", parametros: { importe: "2.50" } });

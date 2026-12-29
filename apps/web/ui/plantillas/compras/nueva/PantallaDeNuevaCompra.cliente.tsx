@@ -40,7 +40,7 @@ import { useEnvioDeLaCompra } from "./useEnvioDeLaCompra.cliente";
 import { useBusquedaEnLista } from "./useBusquedaEnLista";
 import { useLecturaDemorada } from "./useLecturaDemorada";
 import { useRemitoEscrito } from "./useRemitoEscrito";
-import { conConfirmado, useConfirmaciones } from "../confirmaciones-de-carga.cliente";
+import { conConfirmado, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "./NuevaCompra.module.css";
 
 export type { PropsDePantallaDeNuevaCompra };

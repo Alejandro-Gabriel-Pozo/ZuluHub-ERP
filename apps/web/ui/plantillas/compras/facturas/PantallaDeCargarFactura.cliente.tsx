@@ -44,11 +44,7 @@ import { rutaDeLaFactura } from "../rutas-de-compras";
 import { comoRegistro } from "./apoyo-de-facturas";
 import { armarElPedidoDeFactura } from "./modelo-de-cargar-factura";
 import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
-import {
-  conConfirmado,
-  conElImporteEnPesos,
-  useConfirmaciones,
-} from "../confirmaciones-de-carga.cliente";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 export type PropsDePantallaDeCargarFactura = Readonly<{

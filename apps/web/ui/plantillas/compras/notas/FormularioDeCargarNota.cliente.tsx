@@ -41,7 +41,7 @@ import {
   conElImporteEnPesos,
   esAvisoConfirmable,
   useConfirmaciones,
-} from "../confirmaciones-de-carga.cliente";
+} from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 export type PropsDeFormularioDeCargarNota = Readonly<{

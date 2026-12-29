@@ -68,7 +68,7 @@ export async function anularLaCompra(
     async (entrada) => {
       const resultado = await d.casosDeUso().anularCompra(contexto, entrada);
       if (resultado.ok) return resultado;
-      // Lo que entró ya se usó: se avisa con el texto de stock y el segundo «Anular» confirma (DEC-COM-272).
+      // Lo que entró ya se usó: se avisa con el texto de stock y el segundo «Anular» confirma (DEC-COM-286).
       if (resultado.error === "COMPRA_CONSUMIDA") {
         consumida = true;
         return err("STOCK_CONTROL_AVISA" as const);

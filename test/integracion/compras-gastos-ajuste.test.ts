@@ -338,7 +338,7 @@ describe.skipIf(base === null)("compras: ajustar la imputación de un gasto", ()
     expect(valorDe(await ajustar(m))).toMatchObject({ numero: 1, yaExistia: false });
   });
 
-  it("DEC-COM-274: un gasto cargado con la diferencia confirmada se puede repartir al ajustar (dos veces a la vez, un ajuste)", async () => {
+  it("DEC-COM-287: un gasto cargado con la diferencia confirmada se puede repartir al ajustar (dos veces a la vez, un ajuste)", async () => {
     const m = await armar("12105.00");
     const clave = nuevoId();
     const [uno, otro] = await Promise.all([

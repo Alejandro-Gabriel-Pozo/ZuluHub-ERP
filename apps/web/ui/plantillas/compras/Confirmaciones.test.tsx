@@ -3,7 +3,7 @@ import {
   errorDeCodigo,
   type ErrorPublico,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { conConfirmado, confirmadoDe, esAvisoConfirmable } from "./confirmaciones-de-carga.cliente";
+import { conConfirmado, confirmadoDe, esAvisoConfirmable } from "./confirmaciones-de-carga";
 
 const DIFERENCIA = {
   codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR",
@@ -12,7 +12,7 @@ const DIFERENCIA = {
   parametros: { importe: "400.00" },
 } as ErrorPublico;
 
-describe("Confirmaciones de la carga (DEC-COM-274)", () => {
+describe("Confirmaciones de la carga (DEC-COM-287)", () => {
   it("del aviso sale el importe que avisó el servidor; de cualquier otro error, nada", () => {
     expect(confirmadoDe(DIFERENCIA)).toEqual({ diferencia: "400.00" });
     expect(confirmadoDe(errorDeCodigo("COMPRAS_REMITO_REPETIDO"))).toEqual({});

@@ -167,7 +167,7 @@ export const TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS = {
         nombre: "anularLaCompra",
       },
     ],
-    fuente: { decision: "DEC-COM-272" },
+    fuente: { decision: "DEC-COM-286" },
   },
   "compras.error.anular_con_caja_cerrada": {
     porDefecto: "La caja ya cerró. Corregilo con un ajuste en el día de hoy, con motivo.",
