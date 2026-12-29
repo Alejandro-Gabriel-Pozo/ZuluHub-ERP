@@ -329,13 +329,12 @@ export type DetalleParaLaPantalla = Readonly<{
   motivo: string | null;
   motivoDeDescarte: string | null;
   notasQueLoCitan: DetalleDeComprobante["notasQueLoCitan"];
-  acreditado: DetalleDeComprobante["acreditado"];
-  acreditacion: DetalleDeComprobante["acreditacion"];
   ultimoIntento: IntentoParaLaPantalla | null;
   serie: DetalleDeComprobante["serie"];
   creadoEn: string;
   version: number;
-}>;
+}> &
+  Pick<DetalleDeComprobante, "acreditado" | "faltaAcreditar" | "acreditacion">;
 
 export function presentarDetalle(c: DetalleDeComprobante): DetalleParaLaPantalla {
   return {
@@ -367,6 +366,7 @@ export function presentarDetalle(c: DetalleDeComprobante): DetalleParaLaPantalla
     motivoDeDescarte: c.motivoDeDescarte,
     notasQueLoCitan: c.notasQueLoCitan,
     acreditado: c.acreditado,
+    ...(c.faltaAcreditar === undefined ? {} : { faltaAcreditar: c.faltaAcreditar }),
     acreditacion: c.acreditacion,
     ultimoIntento:
       c.ultimoIntento === null

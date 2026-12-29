@@ -71,6 +71,68 @@ describe("anular, paso 1: qué anular", () => {
     legibleYTocable();
   });
 
+  it("con una parte ya acreditada abre proponiendo lo que falta, editable (dueño, 28/12/2026)", async () => {
+    const [primera, segunda] = factura.alicuotas.map((a) => a.alicuota) as [string, string];
+    await render(
+      enArmazon({
+        factura: {
+          ...factura,
+          faltaAcreditar: {
+            total: "600.00",
+            alicuotas: [
+              { alicuota: primera, total: "600.00" },
+              { alicuota: segunda, total: "0.00" },
+            ],
+          },
+        },
+      }),
+    );
+    const campos = page.getByRole("textbox").elements() as HTMLInputElement[];
+    expect(campos.map((c) => c.value)).toEqual(["600,00", ""]);
+    await expect.element(page.getByText("$ 600,00")).toBeVisible();
+    await userEvent.fill(campos[0] as HTMLInputElement, "200000");
+    await expect.element(page.getByText("$ 200.000,00")).toBeVisible();
+  });
+
+  it.each(["16px", "24px", "28px"])(
+    "lo ya anulado no parte la cifra en dos renglones a 360 px con letra de %s",
+    async (letra) => {
+      await page.viewport(360, 1800);
+      document.documentElement.style.fontSize = letra;
+      try {
+        await render(
+          enArmazon({
+            factura: {
+              ...factura,
+              acreditado: "400000.00",
+              faltaAcreditar: {
+                total: "600.00",
+                alicuotas: factura.alicuotas.map((a) => ({
+                  alicuota: a.alicuota,
+                  total: "300.00",
+                })),
+              },
+            },
+          }),
+        );
+        await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
+        const cifra = page.getByText("$\u00a0400.000,00", { exact: true }).element();
+        const rango = document.createRange();
+        rango.selectNodeContents(cifra);
+        expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
+      } finally {
+        document.documentElement.style.fontSize = "";
+      }
+    },
+  );
+
+  it("en «solo una parte» también se puede «Cancelar» (DEC-PAN-138)", async () => {
+    await render(enArmazon());
+    await userEvent.click(page.getByRole("button", { name: "Anular solo una parte" }));
+    await expect.element(page.getByRole("link", { name: "Cancelar" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Anular el total" })).toBeVisible();
+  });
+
   it("solo una parte: una fila por alícuota, con coma o con punto; suma exacta, aviso sin bloqueo; accesible y tocable en 390 y 1280 px", async () => {
     await page.viewport(390, 1800);
     await render(enArmazon());

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-040",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Ante una venta compensada se dice que primero se anula la compensación, o a quién pedírselo; a quien ya puede compensar no se le dice eso: se le muestra el acceso.",
+  "que_cambia": "Cambia ese aviso; no cambia qué se puede anular.",
+  "donde": "Dueño 26/12/2026 09:22 (vía Padre). Texto de M1 para la venta compensada: sí. A quien ya tiene ese permiso no le muestra o pedile a alguien, sino el acceso a la compensación."
+}
