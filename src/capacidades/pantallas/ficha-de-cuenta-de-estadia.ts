@@ -32,7 +32,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "apps/web/servidor/factura-de-estadia.ts",
     "apps/web/ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente.tsx",
     "apps/web/ui/plantillas/facturacion/modelo-de-factura-de-estadia.ts",
-    "apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.ts",
+    "apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.tsx",
   ],
   rutas: ["/reservas/cuenta", "/reservas/cuenta/facturar"],
   titulo: "reservas.cuenta.titulo",
@@ -65,7 +65,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.cuenta.pasar": de(YA_APROBADO),
     "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),
     "fiscal.pantalla.estadia_ya_facturada": {
-      usos: ["apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.ts"],
+      usos: ["apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.tsx"],
       fuente: {
         decidio:
           "el dueño, 25/12/2026 (textos de la factura de la estadía, texto 7) y 29/12/2026 (respuestas 13 d y e)",
