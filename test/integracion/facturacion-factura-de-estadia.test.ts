@@ -425,6 +425,13 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
 
   /** Cobra una seña en caja y devuelve el id del cobro. */
   async function cobrarSena(p: Preparada, monto: string): Promise<string> {
+    // El cobro de señas nace apagado por empresa (#1515): la prueba lo enciende, fechado antes del reloj de las pruebas.
+    await m.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+       select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1
+       on conflict do nothing`,
+      [p.e.empresa, "2020-01-01T00:00:00Z"],
+    );
     const caja = await m.cajaAbierta(p.e, { fondo: "0.00" });
     return valorDe(
       await crearCobroDeReservas(dependencias()).registrarCobroDeEstadia(p.e.gerente, {
