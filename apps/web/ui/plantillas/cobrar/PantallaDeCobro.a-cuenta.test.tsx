@@ -463,3 +463,31 @@ describe("vender a cuenta sin respuesta", () => {
     expect(new Set(confirmar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
   });
 });
+
+describe("vender a cuenta sin respuesta en un teléfono", () => {
+  it.each(["", "24px", "28px"])(
+    "a 360×640 con letra %s el aviso va arriba del botón, sin quedar tapado; es accesible",
+    async (letra) => {
+      await page.viewport(360, 640);
+      try {
+        document.documentElement.style.fontSize = letra;
+        await cobro({ confirmar: () => Promise.reject(new Error("red cortada")) });
+        await abrirYElegir("c-agencia");
+        await userEvent.click(boton("Confirmar venta a cuenta"));
+        const aviso = page.getByText("Todavía no figura la venta a cuenta.", { exact: false });
+        await expect.element(aviso).toBeVisible();
+        const region = page.getByRole("region", { name: "Confirmar venta a cuenta" }).element();
+        const caja = region.getBoundingClientRect();
+        const bajoElBoton = boton("Confirmar venta a cuenta").element().getBoundingClientRect();
+        expect(caja.bottom).toBeLessThanOrEqual(bajoElBoton.top);
+        // Lo que se ve en el comienzo del aviso es el aviso, no otra cosa encima.
+        const arriba = document.elementFromPoint(caja.left + caja.width / 2, caja.top + 4);
+        expect(region.contains(arriba)).toBe(true);
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        await page.viewport(1280, 720);
+      }
+    },
+  );
+});

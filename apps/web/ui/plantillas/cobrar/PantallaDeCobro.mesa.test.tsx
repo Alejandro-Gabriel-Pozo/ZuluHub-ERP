@@ -424,3 +424,22 @@ describe("«Ver si entró» (DEC-VEN-170)", () => {
     expect(preguntar).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("cobrar sin respuesta en un teléfono", () => {
+  it.each(["24px", "28px"])("a 360×640 con letra %s es accesible", async (letra) => {
+    await page.viewport(360, 640);
+    try {
+      document.documentElement.style.fontSize = letra;
+      await hojaDeLaMesa(() => Promise.reject(new Error("red cortada")));
+      await userEvent.fill(importes().first(), TOTAL.monto);
+      await userEvent.click(boton("Cobrar"));
+      await expect
+        .element(page.getByText("Todavía no figura el cobro.", { exact: false }))
+        .toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      await page.viewport(1280, 720);
+    }
+  });
+});

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import { restaurarConexion, simularConexion } from "../../pruebas/ayudas";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import {
@@ -543,19 +544,32 @@ describe("PantallaDeLaMesa", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("una acción que ni llega a una respuesta (red caída) dice que quedó sin confirmar y no recarga", async () => {
+  const SIN_CONFIRMAR =
+    "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.";
+  const quitarSinRespuesta = async () => {
     const acciones = accionesFalsas();
-    acciones.quitar.mockImplementation(() => Promise.reject(new Error("sin red")));
+    acciones.quitar.mockImplementation(() => Promise.reject(new Error("sin respuesta")));
     await render(pantalla(fichaConPlatos, acciones));
     await userEvent.click(page.getByRole("button", { name: "Quitar" }).first());
-    await expect
-      .element(
-        page.getByText(
-          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
-        ),
-      )
-      .toBeVisible();
-    expect(router.refresh).not.toHaveBeenCalled();
+    await expect.element(page.getByText(SIN_CONFIRMAR)).toBeVisible();
+  };
+
+  it("con internet y sin respuesta del servidor dice que quedó sin confirmar y relee la mesa", async () => {
+    await quitarSinRespuesta();
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("sin internet no relee; al volver, relee y saca el aviso", async () => {
+    simularConexion(false);
+    try {
+      await quitarSinRespuesta();
+      expect(router.refresh).not.toHaveBeenCalled();
+      simularConexion(true);
+      await expect.element(page.getByText(SIN_CONFIRMAR)).not.toBeInTheDocument();
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      restaurarConexion();
+    }
   });
 
   it("mientras una acción está en vuelo ninguna otra sale", async () => {
@@ -782,8 +796,9 @@ describe("PantallaDeLaMesa", () => {
         (c) => (c as unknown as [{ lineaId: string }])[0].lineaId,
       );
       expect(ids[0]).toBe(ids[1]);
+      // Una relectura por el pedido sin respuesta y otra por el que entró.
       await vi.waitFor(() => {
-        expect(router.refresh).toHaveBeenCalledTimes(1);
+        expect(router.refresh).toHaveBeenCalledTimes(2);
       });
       // Con el éxito el intento terminó: lo siguiente es otra línea.
       await abrirYAgregar();

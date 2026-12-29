@@ -64,6 +64,7 @@ const USO_AL_PAGAR_A_CUENTA = [
   },
 ] as const;
 const DUENO_6 = { decision: "DEC-COM-251" } as const;
+const DUENO_8 = { decision: "DEC-COM-259" } as const;
 
 export const TEXTOS_DE_CUENTAS_BANCARIAS = {
   "compras.cuentas.titulo": {
@@ -314,6 +315,13 @@ export const TEXTOS_DE_CUENTAS_BANCARIAS = {
     largoMaximo: 109,
     usos: USO_AL_PAGAR,
     fuente: DUENO_5,
+  },
+  "compras.anticipos.el_pedido_cambio": {
+    porDefecto:
+      "No se aplicó el anticipo. El pedido cambió mientras lo aplicabas. Revisalo y volvé a intentar.",
+    largoMaximo: 100,
+    usos: USO_AL_PAGAR_A_CUENTA,
+    fuente: DUENO_8,
   },
   "compras.cuentas.cuit_del_titular_invalido": {
     porDefecto: "El CUIT del titular no es válido. Revisá los números.",

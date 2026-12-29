@@ -153,7 +153,7 @@ export function HojaDeVenderACuenta({
   };
 
   return (
-    <section className={estilos["vista"]} aria-labelledby={idDelTitulo}>
+    <section className={estilos["vista"]} data-pie-que-crece="" aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
         <VolverConPalabra
           etiqueta={salir === null ? textosDelCobro.volverAlCobro : textosDelCobro.volver}
@@ -221,7 +221,6 @@ export function HojaDeVenderACuenta({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-        <AvisoDeEnvio operacion="venta_a_cuenta" envio={envio} />
         {excede && !congelado ? (
           <Boton
             variante="secundaria"
@@ -234,7 +233,19 @@ export function HojaDeVenderACuenta({
           </Boton>
         ) : null}
       </div>
+      {/* El aviso va en el pie, arriba del botón: en un teléfono, al final del contenido quedaba tapado. */}
       <div className={estilos["pie"]}>
+        {envio.estado.tipo !== "incierto" ? null : (
+          // Con letra grande puede no entrar: se desplaza él, y con el teclado se llega a todo.
+          <div
+            className={estilos["avisoDelPie"]}
+            role="region"
+            aria-label={textos.confirmar}
+            tabIndex={0}
+          >
+            <AvisoDeEnvio operacion="venta_a_cuenta" envio={envio} />
+          </div>
+        )}
         <Boton
           ancho="completo"
           deshabilitado={!puedeConfirmar || envio.apagado}

@@ -105,6 +105,12 @@ export function useSinConfirmar(id: string | null): boolean {
   return id !== null && pendientes.has(id);
 }
 
+/** ¿Queda algo mandado sin confirmar, con su hoja a la vista o no? Lo mira la franja «Sin conexión» (DEC-VEN-166). */
+export function useHayPendientes(): boolean {
+  useVersion();
+  return pendientes.size > 0;
+}
+
 /** Para una lista de cuentas: cuáles tienen algo sin confirmar. */
 export function useCuentasSinConfirmar(): Readonly<{ has: (id: string) => boolean }> {
   useVersion();

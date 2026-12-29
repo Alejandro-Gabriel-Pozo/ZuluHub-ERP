@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
-import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  simularConexion,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
+import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { declararDuenio } from "../../patrones/pendientes-de-confirmar";
 import { AnularElTicket } from "./AnularElTicket.cliente";
 import { ConLoPendiente } from "./LoPendiente.cliente";
@@ -133,6 +138,20 @@ describe("salir de un cobro sin confirmar", () => {
     await expect.element(page.getByText("Mostrador")).toBeVisible();
     expect(alEntrar).toHaveBeenCalledTimes(1);
     expect(new Set(alCobrar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+
+  it("sin internet, con la venta dejada en «Sin confirmar», la franja no dice que no se envió nada", async () => {
+    await cobrarSinRespuestaYSalir(cortada);
+    await render(<FranjaSinConexion texto="No se envió nada." />);
+    simularConexion(false);
+    try {
+      await expect
+        .element(page.getByText("Lo último que enviaste está sin confirmar.", { exact: false }))
+        .toBeVisible();
+      await expect.element(page.getByText("No se envió nada.")).not.toBeInTheDocument();
+    } finally {
+      restaurarConexion();
+    }
   });
 
   it("«Volver» desde la hoja la deja otra vez en «Sin confirmar», sin mandar nada", async () => {
