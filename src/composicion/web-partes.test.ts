@@ -65,6 +65,7 @@ const CLAVES_DE_WEB = [
   "casosDeUsoDeVentaSinEmision",
   "casosDeUsoDeVentas",
   "cobroACuenta",
+  "cobroDeReservas",
   "cobranzaACuenta",
   "lecturasDeCobrarDeuda",
   "consultasDeLaCobranzaACuenta",
