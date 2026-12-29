@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-077",
+  "fecha": "2026-12-28",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la factura de la estadía lleva noches y consumos en un solo comprobante por defecto; lo que no quedó facturado va en otra.",
+  "que_cambia": "Si se corrige: facturar noches y consumos por separado. Sin construir.",
+  "donde": "Orquestador 28/12/2026. Sin confirmación del dueño."
+}
