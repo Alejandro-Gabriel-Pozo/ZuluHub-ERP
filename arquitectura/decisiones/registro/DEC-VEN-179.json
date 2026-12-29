@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-179",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El precio abierto lo pueden poner gerente y administrador, delegable; el tope lo carga cada empresa, viene vacío y vacío no limita.",
+  "que_cambia": "Como el 14/11. El servidor deja de aceptarlo del operador ahora, sin esperar la pantalla; si no lleva migración, en un PR chico aparte.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 34 (enunciado del orquestador)."
+}

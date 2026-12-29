@@ -2274,3 +2274,65 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
 
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-113. Respuestas a la auditoría de Ventas, preguntas 29 a 44
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS A LA AUDITORÍA DE VENTAS, 29 A 44 (29/12)
+29 a · 30 a · 31 b · 32 a · 33 a · 34 a · 35 a · 36 a · 37 a · 38 a · 39 a · 40 a · 41 a · 42 a · 43 a · 44 solo algunas
+CON EL CLIENTE DELANTE
+29. a. Con una sola caja abierta no pregunta nada. Con dos, se elige. Si es de la jornada anterior, avisa antes de cobrar en qué caja entra (ya definido el 25/12). El servidor controla que la persona pueda usar esa caja.
+30. a. Pasame los textos. Si falta un permiso, dice cuál y a quién pedírselo.
+31. b. Después de migrar, como quedó el 17/11. Es lo primero de Ventas después de la migración, junto con la 32.
+32. a. Las dos formas, en la mesa y en el cobro, como el 14/11. La suma de las partes da exacta. Venta rápida también, si no agranda mucho el trabajo: decime cuánto.
+33. a. Queda registrada como cerrada en $ 0, con quién y cuándo. El stock se descuenta una sola vez. Si la cuenta ya se le mostró al cliente con importe, sigue lo definido el 25/12: pide autorización.
+34. a. Como el 14/11: gerente y administrador, delegable. - Tope: lo carga cada empresa. De fábrica viene vacío y no inventa un número. Si está vacío, no limita. - AHORA, sin esperar la pantalla: que el servidor deje de aceptarlo del operador. Hoy contradice lo que decidí. Si no lleva migración, va en un PR chico aparte.
+35. a. Puede pagar, no puede tomar deuda nueva. Al cobrarle no se lo reactiva.
+36. a. Al volver se cancela el cierre y se puede cobrar. Lo que ya se haya contado queda registrado, para que salir y volver a entrar no sirva para ver la diferencia y corregir el conteo.
+37. a.
+38. a. El envío dudoso queda aparte, marcado «Sin confirmar», y se puede seguir vendiendo. - Esa misma venta no se vuelve a cobrar hasta saber si entró, o hasta descartar el envío en el servidor (28/12, punto C). - Recargar o cambiar de pantalla no lo pierde.
+39. a. Se devuelve solo lo que falta. Todo lo devuelto, por todos los medios, nunca supera lo cobrado. Si tiene factura, queda la nota de crédito pendiente.
+PLATA Y CONTROL
+40. a. Vale lo del 19/11. Solo el efectivo mueve el conteo de la caja; lo demás queda registrado con su medio.
+41. a. Como el 14/11.
+42. a. Con DNI alcanza; pasaporte o documento extranjero, también. El CUIT se pide solo cuando la factura lo necesita. Sigue siendo solo para clientes habilitados. Lleva migración: después de migrar.
+43. a. Con motivo y registro nuevo. Quién puede: lo que contesté en la 23. Lleva migración: después de migrar. Mientras tanto, se anula el cobro y se rehace, si hoy se puede: confirmame.
+44. Una por una, pero solo estas. Las otras cinco quedan como están: anular exige motivo; cuenta corriente solo a habilitados; topes de mesas, sillas y cantidad; no se anula un ticket con factura vigente; venta rápida sin comanda. - El día no se cierra con cuentas abiertas: choca con lo que contesté en la 20 y la 22. Tiene que avisar y dejar cerrar. Lo que quede abierto se ve al día siguiente. - Comensales obligatorios para abrir mesa: ¿quién lo pidió? Me inclino por proponer un número que se pueda cambiar. - Tickets del día solo hoy: ¿cómo busco uno de ayer con el cliente enfrente? - Ticket solo se anula entero: ¿qué se hace hoy si sobra un solo plato? - Combos con IVA mixto rechazados: ¿el rechazo es al armar el combo o al vender? Con el cliente enfrente no puede trabar.
+EL SCRIPT DE ACTIVAR MÓDULOS
+No se corre con «todo» sobre ninguna empresa que ya exista. Corregilo: en una empresa existente, primero muestra qué cambiaría y no toca nada hasta confirmarlo. Las perillas de negocio, como «facturar antes de cobrar», quedan fuera de «todo».
+ORDEN
+Nada de esto atrasa la migración del hotel. Antes puede entrar solo lo que no lleve migración, sirva por sí solo y no obligue a repetir el ensayo. Pasame cuáles cumplen: creo que 30, 34 (el servidor), 35, 36 y 37, pero verificalo.
+PENDIENTE DE LAS AUDITORÍAS
+Faltan Pagos, Compras y Stock, con el mismo formato.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - En el punto 44 lo que el dueño pregunta sobre comensales, tickets de otro día, anular un solo plato y combos con IVA mixto no es decisión: queda SIN DECIDIR. Lo mismo el número de comensales propuesto («me inclino»).
+  - El punto de ORDEN es una prioridad de trabajo: no lleva decisión.
+  - Enunciados resumidos por el orquestador (no son palabras del dueño):
+
+```text
+29 dos cajas abiertas/caja de jornada anterior (a: elegir la caja al cobrar; b: mensaje);
+30 mensajes sin salida (a: un texto por caso);
+31 cobrar en partes (a antes de migrar; b después);
+32 dividir cuenta (a: dos formas en mesa y cobro; b: como está);
+33 mesa en $0 (a: permitir cerrar con aviso);
+34 precio abierto (a: como 14/11 con tope configurable; b: no construirlo);
+35 cliente de baja que debe (a: permitir cobrarle);
+36 salir de «Contar» (a: cancelar el cierre al volver);
+37 día en cierre apaga productos (a: dejar armar la cuenta);
+38 cobro sin confirmar congela mostrador (a: permitir venta nueva);
+39 devolución parcial por otro medio (a: devolver el resto por el medio que se elija);
+40 «salida de dinero» solo efectivo (a: todos los medios / b solo efectivo);
+41 cortesía a $0 (a: motivo opcional de la lista);
+42 cuenta corriente exige CUIT (a: permitir DNI);
+43 corregir medio con jornada abierta (a: sí, con motivo; migración);
+44 las diez reglas restantes (a: dejarlas; b: pasar una por una).
+```
+
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

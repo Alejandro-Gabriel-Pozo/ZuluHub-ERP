@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-176",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Todo mensaje que frena en el mostrador dice la salida; si falta un permiso, cuál es y a quién pedírselo.",
+  "que_cambia": "Los textos se le muestran al dueño antes de construir.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 30 (enunciado del orquestador)."
+}
