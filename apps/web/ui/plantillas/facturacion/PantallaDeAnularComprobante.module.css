@@ -82,6 +82,12 @@
   overflow-wrap: anywhere;
 }
 
+/* Un importe no se corta entre sus cifras: la que cede es la etiqueta (dictamen de Diseño; a 360 px «$ 50,0 / 0»). */
+.fila > .importe {
+  min-width: min-content;
+  overflow-wrap: break-word;
+}
+
 .fila[data-fuerte="true"] {
   border-bottom: var(--borde-grosor-fuerte) solid var(--color-texto);
   font-weight: var(--tipo-peso-fuerte);

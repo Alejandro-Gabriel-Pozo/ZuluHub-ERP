@@ -24,6 +24,7 @@ import {
 } from "./reservas-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { crearParte } from "./reservas-estadia-cliente-apoyo";
+import { casosDelCobroDeEstadia } from "./reservas-cobro-casos";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -863,3 +864,5 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
     });
   });
 });
+
+casosDelCobroDeEstadia();

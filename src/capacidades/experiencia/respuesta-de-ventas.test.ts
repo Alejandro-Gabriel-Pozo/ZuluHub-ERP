@@ -12,6 +12,7 @@ describe("códigos públicos de ventas", () => {
     expect(CLAVES_DE_ERRORES_DE_VENTAS).toEqual({
       VENTAS_ACCION_NO_PERMITIDA: "ventas.error.accion_no_permitida",
       VENTAS_TICKET_CON_FACTURA_VIGENTE: "ventas.error.ticket_con_factura_vigente",
+      VENTAS_TICKET_CON_NOTA_PARCIAL: "ventas.error.ticket_con_nota_parcial",
       VENTAS_VENTA_A_CERO_A_CUENTA: "ventas.error.venta_a_cero_a_cuenta",
       VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
       VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
@@ -27,7 +28,12 @@ describe("códigos públicos de ventas", () => {
       VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
       VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
       VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
+      VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
     });
+    // Nombra el permiso con el mismo nombre que se ve en «Roles».
+    expect(CATALOGO_DE_TEXTOS["ventas.error.venta_compensada"].porDefecto).toContain(
+      `con el permiso «${CATALOGO_DE_TEXTOS["roles.accion.cuenta_corriente.compensar"].porDefecto}»`,
+    );
     expect(CATALOGO_DE_TEXTOS["ventas.error.deuda_cambio"].porDefecto).toBe(
       "Esa deuda cambió. Revisá y volvé a cobrar.",
     );

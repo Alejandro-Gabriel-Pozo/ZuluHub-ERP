@@ -1,3 +1,4 @@
+import { ORIGEN_DE_LA_COBRANZA } from "../casos-de-uso/devolucion-en-tx";
 import { cobrosPorOrigen } from "./cobros-por-origen";
 import type { CajaParaVentas } from "./contrato";
 import { devolverElRestoEnTx } from "./devolver-el-resto";
@@ -14,5 +15,7 @@ export const cajaParaVentas: CajaParaVentas = {
   opcionesDeCobro,
   registrarCobroEnTx,
   cobrosPorOrigen,
+  restoPorDevolverEnTx: (tx, empresa, cobranzaId) =>
+    tx.movimientosDeDinero.devolvibleDeOrigen(empresa, ORIGEN_DE_LA_COBRANZA, cobranzaId),
   devolverElRestoEnTx,
 };

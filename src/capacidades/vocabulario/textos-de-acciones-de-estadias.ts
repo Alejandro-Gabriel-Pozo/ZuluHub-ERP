@@ -58,4 +58,10 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
     undefined,
     { decision: "DEC-RES-110" },
   ),
+  // La seña de una estadía: el nombre del permiso está en los textos del 28/12 (DEC-RES-129).
+  "roles.accion.reservas.registrar_cobro": nombreDeAccionDeRol(
+    "Registrar cobros de reservas",
+    undefined,
+    { decision: "DEC-RES-129" },
+  ),
 } as const;

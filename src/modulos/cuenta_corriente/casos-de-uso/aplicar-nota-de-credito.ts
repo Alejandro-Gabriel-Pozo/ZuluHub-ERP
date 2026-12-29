@@ -57,9 +57,11 @@ export type EntradaDeAplicarNotaDeCredito = Readonly<{
   facturaId?: string | null;
   /** El total de la nota. */
   nota: Importe;
-  /** Lo que la factura del ticket tiene acreditado EN FIRME (esta nota incluida), y lo ya devuelto CON respaldo de notas: ambos los lee la composición con el ticket ya tomado. */
+  /** Lo que la factura del ticket tiene acreditado EN FIRME (esta nota incluida), y lo ya devuelto en la caja (con y sin nota): ambos los lee la composición con el ticket ya tomado. */
   acreditadoFirme: Importe;
-  devueltoConRespaldo: Importe;
+  devueltoEnCaja: Importe;
+  /** La cobranza y las devoluciones que componen lo devuelto, para la auditoría; `null` si el ticket no se cobró en la caja. */
+  vinculo?: Readonly<{ cobranzaId: string; devolucionIds: readonly string[] }> | null;
 }>;
 
 export type ErrorAlAplicarNotaDeCredito = ErrorDelLibro | "ACTOR_REQUERIDO" | "DATOS_INVALIDOS";
@@ -97,11 +99,20 @@ export async function aplicarNotaDeCreditoEnTx(
     entrada.nota.unidades <= 0n ||
     entrada.nota.moneda !== ARS ||
     entrada.acreditadoFirme.moneda !== ARS ||
-    entrada.devueltoConRespaldo.moneda !== ARS
+    entrada.devueltoEnCaja.moneda !== ARS
   ) {
     return err("DATOS_INVALIDOS");
   }
   const cero = importeCero(ARS);
+  // El rastro que une la nota con lo ya devuelto en la caja, en la auditoría de la misma transacción.
+  const devueltoAlAplicar =
+    entrada.vinculo === undefined || entrada.vinculo === null
+      ? {}
+      : {
+          cobranzaId: entrada.vinculo.cobranzaId,
+          devueltoEnCaja: importeATexto(entrada.devueltoEnCaja),
+          devolucionIds: entrada.vinculo.devolucionIds,
+        };
 
   const previa = await tx.notasAplicadas.deLaNota(empresaId, entrada.comprobanteId);
   if (previa !== null) {
@@ -130,7 +141,7 @@ export async function aplicarNotaDeCreditoEnTx(
       accion: "cuenta_corriente.nota_de_credito_sin_efecto",
       entidad: "nota_de_credito_aplicada_a_cuenta",
       entidadId: entrada.comprobanteId,
-      despues: { comprobanteId: entrada.comprobanteId, motivo },
+      despues: { comprobanteId: entrada.comprobanteId, motivo, ...devueltoAlAplicar },
     });
     return ok({ resultado: "SIN_EFECTO", asignado: cero, yaExistia: false });
   };
@@ -167,7 +178,7 @@ export async function aplicarNotaDeCreditoEnTx(
             entrada.ticketId as string,
           ),
           acreditadoFirme: entrada.acreditadoFirme,
-          devueltoConRespaldo: entrada.devueltoConRespaldo,
+          devuelto: entrada.devueltoEnCaja,
         })
       : asignableALaFactura({
           nota: entrada.nota,
@@ -261,6 +272,7 @@ export async function aplicarNotaDeCreditoEnTx(
       asignado: importeATexto(asignable),
       imputado: importeATexto(imputado),
       excedente: importeATexto(excedente),
+      ...devueltoAlAplicar,
     },
   });
   return ok({ resultado: "APLICADA", asignado: asignable, yaExistia: false });

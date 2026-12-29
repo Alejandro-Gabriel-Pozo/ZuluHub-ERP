@@ -28,7 +28,7 @@ describe("el modelo del detalle", () => {
     expect(m.total).toBe("$ 9.000,00");
     expect(m.anulado).toMatchObject({
       titulo: "Ya anulado con notas de crédito",
-      cifra: "$ 0,00",
+      cifra: "$\u00a00,00",
       notas: [],
       sinNotas: "Sin notas",
     });
@@ -67,13 +67,13 @@ describe("el modelo del detalle", () => {
       }),
     );
     expect(parcial.anulacion).toBe("Anulación parcial");
-    expect(parcial.anulado?.cifra).toBe("$ 4.500,00");
+    expect(parcial.anulado?.cifra).toBe("$\u00a04.500,00");
     expect(parcial.anulado?.sinNotas).toBeNull();
     expect(parcial.anulado?.notas).toEqual([
       {
         id: "n1",
         nombre: "Nota de crédito B 00001-00000045",
-        total: "$ 4.500,00",
+        total: "$\u00a04.500,00",
         estado: { texto: "Autorizada", tono: "exito" },
       },
     ]);

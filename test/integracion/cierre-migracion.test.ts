@@ -1,4 +1,5 @@
 import { readFile, readdir } from "node:fs/promises";
+import { revertirElCobro } from "./reservas-renglones-apoyo";
 import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
@@ -780,6 +781,7 @@ describe.skipIf(base === null)("migración 0026: el cierre del día", () => {
           "utf8",
         );
         await c.query("begin");
+        await c.query(await revertirElCobro()); // apunta a los movimientos de dinero y al libro
         await c.query(deMotivos);
         await c.query(deCargoEnCuenta);
         await c.query(deCajaFuerte);

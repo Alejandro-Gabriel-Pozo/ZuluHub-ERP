@@ -156,6 +156,12 @@ export function armarAnularDevolucion({ transacciones, reglas }: DependenciasDeC
             originales.push(egreso);
           }
 
+          // El ticket se toma `FOR UPDATE` antes de mirar nada: anular una devolución se turna con devolver, con aplicar una nota de crédito y con anular el ticket. Sin la lectura de la transacción, falla cerrado.
+          if (origen.tipo === ORIGEN_DE_LA_COBRANZA) {
+            if (tx.bloquearTicketDeLaCobranza === undefined) return err("DEVOLUCION_NO_DISPONIBLE");
+            await tx.bloquearTicketDeLaCobranza(empresaId, origen.id);
+          }
+
           // Idempotencia: la anulación de la línea 1 con esta clave. Misma huella → lo hecho; otra → `CLAVE_REUTILIZADA`.
           const huellaDeLaLinea = (egreso: MovimientoConSesion) =>
             huellaDeAnulacion({ movimientoId: egreso.id, motivo: motivo.valor });

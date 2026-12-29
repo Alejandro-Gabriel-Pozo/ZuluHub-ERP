@@ -31,7 +31,12 @@ import type { RubrosParaCaja } from "./rubros-para-caja";
  * C2 (dueño, 17/12/2026): lo único que Caja mira de la facturación de un ticket para devolver dinero: si está FACTURADO y cuánto tiene acreditado en firme (notas de crédito AUTORIZADAS) SIN contar lo que esas notas ya asignaron a la cuenta del cliente (C1: una nota no respalda dos cosas). Lo
  * arma la composición con ventas (qué comprobantes facturaron el ticket de la cobranza) y fiscal (su estado y sus notas); Caja no importa ninguno de los dos.
  */
-export type FacturacionDeLaCobranza = Readonly<{ facturado: boolean; acreditadoFirme: Importe }>;
+export type FacturacionDeLaCobranza = Readonly<{
+  facturado: boolean;
+  acreditadoFirme: Importe;
+  /** Lo que las notas de crédito ya asignaron a la cuenta del cliente: esa plata no sale además por la caja. */
+  puestoAFavor: Importe;
+}>;
 
 /**
  * Lo que recibe el trabajo de una transacción de la configuración de caja (ADR-004, G5): los repositorios del módulo, la lectura de

@@ -18,6 +18,7 @@ import {
   saldoDeLaEstadia,
   totalesPorNoche,
   sumaMenorQue,
+  superaElSaldo,
 } from "./precio-pactado";
 
 const f = (t: string) => t as FechaCivil;
@@ -273,5 +274,21 @@ describe("saldo de la estadía", () => {
     expect(saldoDeLaEstadia("100.00", sinPasar("100.00"))).toBe(
       saldoDeLaEstadia("0.00", sinPasar("100.00", "100.00")),
     );
+  });
+});
+
+describe("el saldo con cobros", () => {
+  it("resta lo cobrado, con centavos exactos, y puede quedar a favor", () => {
+    expect(saldoDeLaEstadia("100.10", [{ importe: "0.20" }], ["0.30"])).toBe("100.00");
+    expect(saldoDeLaEstadia("0.00", [{ importe: "200.00" }], ["80.00", "120.00"])).toBe("0.00");
+    expect(saldoDeLaEstadia("0.00", [{ importe: "50.00" }], ["80.00"])).toBe("-30.00");
+  });
+
+  it("cobrar justo el saldo se puede; un centavo más, o con saldo cero o a favor, no", () => {
+    expect(superaElSaldo("100.00", "100.00")).toBe(false);
+    expect(superaElSaldo("100.00", "99.99")).toBe(false);
+    expect(superaElSaldo("100.00", "100.01")).toBe(true);
+    expect(superaElSaldo("0.00", "0.01")).toBe(true);
+    expect(superaElSaldo("-30.00", "0.01")).toBe(true);
   });
 });
