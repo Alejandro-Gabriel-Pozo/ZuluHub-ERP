@@ -140,6 +140,7 @@ export function crearFacturadorDeTickets(reglas: ReglasDeEmpresa): FacturadorDeT
           comprobanteId: v.comprobanteId,
           vigente: v.vigente,
           motivoNoVigente: v.motivoNoVigente,
+          ...(v.acreditadoEnParte === true ? { acreditadoEnParte: true as const } : {}),
         })),
       );
     },

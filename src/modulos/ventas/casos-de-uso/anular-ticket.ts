@@ -227,6 +227,9 @@ async function anular(
     return err({
       error: "TICKET_CON_COMPROBANTE_VIGENTE",
       comprobanteId: comprobante.valor.vigente.comprobanteId,
+      ...(comprobante.valor.vigente.acreditadoEnParte === true
+        ? { acreditadoEnParte: true as const }
+        : {}),
     });
   }
 

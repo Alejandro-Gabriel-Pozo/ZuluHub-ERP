@@ -691,6 +691,39 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     expect(ficha.sinDevolucionAlAnular).toBe(true);
   });
 
+  it("pagada en parte y compensada en parte: no se avisa saldo a favor y anular sigue pidiendo anular la compensación", async () => {
+    const { clienteId, ticketId } = await venta();
+    await pagar(clienteId, "400.00");
+    const anularCompensacion = await compensar(clienteId, ticketId, "600.00");
+    expect((await delDia(ticketId)).quedaAFavorAlAnular).toBeUndefined();
+    expect(await m.casos.anularTicket(e.gerente, await pedidoDeAnulacion(ticketId))).toEqual({
+      ok: false,
+      error: "ANULACION_DE_VENTA_COMPENSADA",
+    });
+    expect((await anularCompensacion()).ok).toBe(true);
+    expect((await delDia(ticketId)).quedaAFavorAlAnular?.monto).toBe("400.00");
+  });
+
+  it("con nota de crédito por una parte, anular se rechaza igual y el motivo lo dice; sin nota, el de siempre", async () => {
+    const { ticketId } = await venta();
+    await facturarAntesDeCobrar(true);
+    const f = valorDe(await facturar(ticketId));
+    await facturarAntesDeCobrar(false);
+    await fiscal.autorizar(e, f.comprobanteId);
+    const pedido = await pedidoDeAnulacion(ticketId);
+    const conFactura = { error: "TICKET_CON_COMPROBANTE_VIGENTE", comprobanteId: f.comprobanteId };
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({ ok: false, error: conFactura });
+    const nota = await fiscal.notaDeCredito(e, f.comprobanteId, "400.00");
+    // Sin autorizar por ARCA la nota no cuenta.
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({ ok: false, error: conFactura });
+    await fiscal.autorizar(e, nota);
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({
+      ok: false,
+      error: { ...conFactura, acreditadoEnParte: true },
+    });
+    expect(await estado(ticketId)).toBe("EMITIDO");
+  });
+
   /** Gasta en otra venta del cliente parte del saldo a favor que dejó la nota. */
   const usarElCredito = async (clienteId: string, ticketId: string, monto: string) => {
     const [credito] = await m.filas<{ id: string }>(

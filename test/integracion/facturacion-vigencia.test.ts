@@ -129,7 +129,7 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
     const factura = await p.facturaAutorizada();
     exito(await p.validar(await p.nota(factura, "60.50")));
     expect(await p.vigencia(factura)).toEqual([
-      { comprobanteId: factura, vigente: true, motivoNoVigente: null },
+      { comprobanteId: factura, vigente: true, motivoNoVigente: null, acreditadoEnParte: true },
     ]);
     exito(await p.validar(await p.nota(factura, "60.50")));
     expect(await p.vigencia(factura)).toEqual([
