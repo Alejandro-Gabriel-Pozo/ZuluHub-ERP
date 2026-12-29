@@ -50,7 +50,7 @@ const version = (parcial: Partial<VersionDePlanLeida>): VersionDePlanLeida => ({
   numero: 1,
   estado: "PUBLICADA",
   version: 1,
-  nombreComercial: "Plan Hoteles del Neuquén",
+  nombreComercial: "Plan Hotel Ejemplo",
   modulos: ["administracion", "clientes", "salon"],
   perillas: PERILLAS,
   ...parcial,
@@ -343,7 +343,7 @@ describe("aplicar, en dos tiempos", () => {
     const borrador = b.llamadas[0]?.json;
     // Módulos actuales ∪ el pedido; nombre y perillas del plan que rige; el borrador nace (versión esperada nula).
     expect(borrador?.["modulos"]).toEqual(["administracion", "clientes", "salon", MODULO]);
-    expect(borrador?.["nombreComercial"]).toBe("Plan Hoteles del Neuquén");
+    expect(borrador?.["nombreComercial"]).toBe("Plan Hotel Ejemplo");
     expect(borrador?.["perillas"]).toEqual(PERILLAS);
     expect(borrador?.["versionEsperada"]).toBeNull();
     const asignacion = b.llamadas[2]?.json;

@@ -332,17 +332,17 @@ describe("título de la página y título visible (DEC-CAT-055)", () => {
     const m = metadatosDePagina({
       pagina: {
         tipo: "PORTAL",
-        tituloDePagina: texto({}, "portal.titulo_de_pagina", { sitio: "Hoteles del Neuquén" }),
+        tituloDePagina: texto({}, "portal.titulo_de_pagina", { sitio: "Hotel Ejemplo" }),
         linea: vista.lineaSuperior,
         lugares: vista.tarjetas.map((t) => t.nombre),
       },
-      sitio: "Hoteles del Neuquén",
+      sitio: "Hotel Ejemplo",
       host: "carta.ejemplo.com.ar",
       ruta: "/portal/CODIGO",
       superficieIndexable: true,
       imagen: null,
     });
-    expect(m.titulo).toBe("Cartas de Hoteles del Neuquén");
+    expect(m.titulo).toBe("Cartas de Hotel Ejemplo");
     expect(vista.titulo).toBe("Elegí dónde ir");
     expect(vista.lineaSuperior).toBe("Nuestros locales");
   });

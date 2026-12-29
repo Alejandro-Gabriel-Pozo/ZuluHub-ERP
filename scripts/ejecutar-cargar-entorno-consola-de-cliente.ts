@@ -46,7 +46,7 @@ import { VARIABLE_DEL_HOST_DE_LA_BASE, hostDeLaBaseCoincide } from "./host-de-la
 
 /**
  * Lo que hace `scripts/cargar-entorno-consola-de-cliente.ts` (workflow `cargar-entorno-consola-de-cliente.yml`): deja la consola de plataforma DEDICADA de un cliente con base propia
- * (hoy, Hoteles del Neuquén) con sus variables SIN que nadie vea ni pegue ningún secreto. Decisión del dueño, 14/12/2026, «Si» (DEC-CI-004; FICHA-HDN-1b §5): consola de SOLO
+ * (hoy, el hotel) con sus variables SIN que nadie vea ni pegue ningún secreto. Decisión del dueño, 14/12/2026, «Si» (DEC-CI-004; FICHA-HDN-1b §5): consola de SOLO
  * LECTURA en la etapa 1.
  *
  * Qué carga (en el proyecto de Vercel de la consola del cliente, destino `production`, sensible, valor al azar de esta corrida que nadie ve):
