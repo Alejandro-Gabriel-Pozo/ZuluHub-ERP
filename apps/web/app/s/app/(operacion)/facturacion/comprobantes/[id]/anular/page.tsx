@@ -6,6 +6,7 @@ import { verElComprobante } from "../../../../../../../../servidor/facturacion";
 import { puedeEmitirNotasDeCredito } from "../../../../../../../../servidor/modulos";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { aFacturaParaAnular } from "../../../../../../../../ui/plantillas/facturacion/eleccion-de-anulacion";
+import { AvisoDeNotaEnTramite } from "../../../../../../../../ui/plantillas/facturacion/AvisoDeNotaEnTramite";
 import { porQueNoSeAnula } from "../../../../../../../../ui/plantillas/facturacion/modelo-de-anulacion";
 import { PantallaDeAnularComprobante } from "../../../../../../../../ui/plantillas/facturacion/PantallaDeAnularComprobante.cliente";
 import { emitirNotaDeCreditoAccion } from "../../../../../acciones-de-facturacion";
@@ -38,6 +39,11 @@ export default async function PaginaDeAnularComprobante({
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const noSeAnula = porQueNoSeAnula(respuesta.dato);
     if (noSeAnula !== null) return <ErrorDelDetalle error={errorDeCodigo(noSeAnula)} />;
+    // Todo lo que falta ya está en trámite en ARCA: no se pide otra nota (dueño, 29/12/2026).
+    const { enTramiteQueCubre } = respuesta.dato;
+    if (enTramiteQueCubre !== undefined) {
+      return <AvisoDeNotaEnTramite comprobanteId={id} importe={enTramiteQueCubre} />;
+    }
     return (
       <PantallaDeAnularComprobante
         factura={aFacturaParaAnular(respuesta.dato)}

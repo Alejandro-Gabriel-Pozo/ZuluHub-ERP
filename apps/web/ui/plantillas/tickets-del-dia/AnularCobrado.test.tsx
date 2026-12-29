@@ -1,3 +1,4 @@
+import { accesoALaNotaDeCredito, type AccesoALaNota } from "../cobrar/acceso-a-la-nota";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -113,8 +114,10 @@ function armar(
   hoja: HojaDeDevolver | null,
   ficha: FichaDelTicketParaLaPantalla = FICHA,
   accesoACompensar?: Readonly<{ href: string; texto: string }>,
+  accesoALaNota?: AccesoALaNota,
+  respuesta: Respuesta<TicketAnulado> = ANULADO,
 ) {
-  const anular = vi.fn<Anular>(() => Promise.resolve(ANULADO));
+  const anular = vi.fn<Anular>(() => Promise.resolve(respuesta));
   const elemento = (
     <FichaDelTicket
       ficha={ficha}
@@ -122,6 +125,7 @@ function armar(
       textosDeCobrar={textosDeCobrar()}
       anular={anular}
       accesoACompensar={accesoACompensar}
+      accesoALaNota={accesoALaNota}
       imprimir={() => Promise.resolve({ ok: false, error: { codigo: "x" } as never })}
       hojaDeDevolver={hoja}
       devolver={() => Promise.resolve({ ok: false, error: { codigo: "x" } as never })}
@@ -477,5 +481,65 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
         },
       ],
     });
+  });
+});
+
+describe("anular una venta con la factura acreditada en parte", () => {
+  const rechazo = (codigo: string, clave: string, parametros?: Record<string, string>) =>
+    ({
+      ok: false,
+      error: { codigo, clave, presentacion: "AVISO", ...(parametros ? { parametros } : {}) },
+    }) as Respuesta<TicketAnulado>;
+  const PARCIAL = rechazo("VENTAS_TICKET_CON_NOTA_PARCIAL", "ventas.error.ticket_con_nota_parcial");
+  const TEXTO =
+    "Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto.";
+  const intentar = async (elemento: React.ReactElement) => {
+    await render(elemento);
+    await userEvent.click(boton("Anular"));
+    await userEvent.fill(hoja().getByRole("textbox", { name: "Motivo" }), "Se cobró de más");
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
+  };
+
+  it("dice el motivo con el acceso directo a hacer la nota", async () => {
+    const acceso = accesoALaNotaDeCredito({ permitida: true, motivo: null }, UUID);
+    await intentar(armar(HOJA, FICHA, undefined, acceso, PARCIAL).elemento);
+    await expect.element(hoja().getByText(TEXTO)).toBeVisible();
+    await expect
+      .element(hoja().getByRole("link", { name: "Anular con nota de crédito" }))
+      .toHaveAttribute("href", `/facturacion/comprobantes/${UUID}/anular`);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin permiso no hay acceso y dice a quién pedírselo", async () => {
+    const motivo = "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso (X).";
+    const acceso = accesoALaNotaDeCredito({ permitida: false, motivo }, UUID);
+    await intentar(armar(HOJA, FICHA, undefined, acceso, PARCIAL).elemento);
+    await expect.element(hoja().getByText(TEXTO)).toBeVisible();
+    await expect.element(hoja().getByText(motivo)).toBeVisible();
+    expect(hoja().getByRole("link").elements()).toHaveLength(0);
+  });
+
+  it("con el resto en trámite dice cuánto, sin acceso, y entra a 360 px con la letra más grande", async () => {
+    const enTramite = rechazo("FISCAL_NOTA_EN_TRAMITE", "error.fiscal_nota_en_tramite", {
+      importe: "1234567.89",
+    });
+    const acceso = accesoALaNotaDeCredito({ permitida: true, motivo: null }, UUID);
+    await page.viewport(360, 780);
+    document.documentElement.style.setProperty("--tipo-familia-cuerpo", "DejaVu Sans");
+    document.documentElement.style.fontSize = "28px";
+    try {
+      await intentar(armar(HOJA, FICHA, undefined, acceso, enTramite).elemento);
+      const aviso = hoja().getByText(
+        /Hay una nota de crédito de \$\s1\.234\.567,89 en trámite en ARCA\./,
+      );
+      await expect.element(aviso).toBeVisible();
+      expect(aviso.element().closest("[data-tono]")?.getAttribute("data-tono")).toBe("aviso");
+      expect(aviso.element().scrollWidth).toBeLessThanOrEqual(aviso.element().clientWidth);
+      expect(hoja().getByRole("link").elements()).toHaveLength(0);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+      await page.viewport(390, 844);
+    }
   });
 });

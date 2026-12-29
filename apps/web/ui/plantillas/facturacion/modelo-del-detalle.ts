@@ -80,7 +80,9 @@ export type DetalleParaMostrar = Readonly<{
     estado: EstadoVisible;
   }>[];
   acreditado: string | null;
-  /** Lo que falta acreditar según las notas autorizadas (lo calcula el servidor); solo si ya hay una parte. */
+  /** Sin resto por acreditar y con algo en trámite en ARCA: cuánto es (lo calcula el servidor). */
+  enTramiteQueCubre?: string | undefined;
+  /** Lo que falta acreditar (lo calcula el servidor); solo si ya hay una parte. */
   faltaAcreditar?:
     | Readonly<{
         total: string;
