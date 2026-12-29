@@ -100,6 +100,7 @@ const FORMA_DE_CERRAR_SIN_CONSUMO = z.object({
   cuentaId: identificador,
   motivo: texto,
   lineasVistas: z.array(identificador).max(MAXIMO_DE_LINEAS_A_DIVIDIR),
+  destino: z.enum(["VOLVIO_O_NO_SE_PREPARO", "SE_PERDIO"]).optional(),
 });
 
 const FORMA_DE_AGREGAR_AL_PEDIDO = z.object({

@@ -279,6 +279,7 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
         motivo: "se fueron",
         lineasVistas: vistas,
         sucursalDeTrabajo: w.e.sucursal,
+        destino: "VOLVIO_O_NO_SE_PREPARO",
       }),
     );
     // Solo la gaseosa propia de la cuenta avisa; la compartida sigue en la otra.
