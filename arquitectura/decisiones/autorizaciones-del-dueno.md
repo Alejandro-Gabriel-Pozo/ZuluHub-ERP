@@ -2417,3 +2417,27 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
   - El bloque FALTA son pedidos de trabajo, salvo el aviso de caja bajo cero en pagos a proveedores.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-117. Pagos y Compras: 55, 56, las 50 decisiones, cortesías y método
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS 55 Y 56, Y LAS 50 DE PAGOS Y COMPRAS (29/12)
+55. a. Con el permiso de reintegrar y registro. No se reintegra más que el saldo a favor disponible, y el mismo saldo no se aplica y se reintegra a la vez. Si después se anula el ajuste, primero hay que deshacer el reintegro, y el mensaje lo dice.
+56. a, separando dos fechas: - Período del GASTO, para los informes: avisa y deja cargar, antes o después. - Período del IVA: no cambia. Va del mes del comprobante al actual, como contesté el 04/12 (compras, §4). Mover el gasto no mueve el IVA.
+DE LAS 50, CAMBIAN - 042. A un proveedor desactivado se le puede pagar lo que se le debe. Para un pago a cuenta nuevo, avisa y deja seguir. - 023. Se combina con mi C4 de hoy: repartir en rubros por importe o por porcentaje, con suma exacta. - 215. Cambia por mi C3: el pedido se arma aunque falten el correo o la recepción. Se descarga y se marca «enviado por otro medio». - 175. Cambia por la 51: motivo opcional, en las cinco pantallas.
+QUEDAN, PERO CON SALIDA. Decime si hoy la tienen: - 018. Si una orden de compra salió mal, ¿se puede anular y hacer otra? Si no se puede, eso va en la lista cerrada. - 231. Si hubo un pago después de armar el pedido, que ofrezca actualizar el importe y mandarlo, no solo frenarlo. - 008, 010 y 228. El mensaje dice qué hay que deshacer antes y lleva ahí.
+El resto queda como está. Fuente que faltaba: 076, motivo del ajuste de saldo, está en mis respuestas del 04/12 (compras, §3 B).
+CORTESÍAS (completa la 41 de hoy) Hay tres respuestas distintas: motivo opcional (14/11) y obligatorio (17/12, C3, y 22/12, ítem 102). Vale OPCIONAL. Sigue en pie lo demás del 17/12: permiso propio, quién la hizo y reporte por usuario y día.
+MÉTODO Cuando me pregunten algo, citen TODAS las respuestas que haya sobre ese tema, no solo la primera.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los números de tres cifras son entradas DEC-COM. Los enunciados de 55 y 56 no están copiados acá.
+  - La fuente del 04/12 sobre el motivo del ajuste de saldo está en el repo de documentos, `decisiones-del-dueno-2026-12.md`, entrada del 04/12 «Respuesta en bloque: LIVA-1, CP-5, GS-4 y CP-4»; ahí figura como resumen, no como cita literal.
+  - Sobre cortesías se asienta lo de Ventas (A-113 punto 41). Las noches de cortesía de Reservas, que piden motivo, no se cambian sin confirmarlo.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
