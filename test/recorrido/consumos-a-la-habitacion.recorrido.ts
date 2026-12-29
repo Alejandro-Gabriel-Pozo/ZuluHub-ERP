@@ -294,6 +294,7 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
       .click();
     await pagina.waitForURL(/\/reservas\/reserva\?id=[0-9a-f-]{36}$/);
     await pagina.getByRole("link", { name: "Registrar cobro" }).click();
+    await pagina.waitForURL(`${mundo.url}/reservas/cobro?**`);
     await pagina.getByRole("heading", { name: "Registrar cobro" }).waitFor();
     await pagina.getByLabel("Importe", { exact: true }).fill("500");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
