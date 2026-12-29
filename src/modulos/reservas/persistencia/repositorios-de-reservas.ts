@@ -5,6 +5,7 @@ import { crearRepositorioDeArmados, type RepositorioDeArmados } from "./reposito
 import { crearRepositorioDeReservas, type RepositorioDeReservas } from "./repositorio-de-reservas";
 import { crearRepositorioDeEstadias, type RepositorioDeEstadias } from "./repositorio-de-estadias";
 import { crearRepositorioDeCuenta, type RepositorioDeCuenta } from "./repositorio-de-cuenta";
+import { crearRepositorioDeCobros, type RepositorioDeCobros } from "./repositorio-de-cobros";
 import {
   crearRepositorioDeFacturacion,
   type RepositorioDeFacturacionDeEstadia,
@@ -38,6 +39,7 @@ export type RepositoriosDeReservas = Readonly<{
   disponibilidad: RepositorioDeDisponibilidad;
   renglonesPactados: RepositorioDePrecio;
   cuentasDeEstadia: RepositorioDeCuenta;
+  cobrosDeEstadia: RepositorioDeCobros;
   facturacionDeEstadia: RepositorioDeFacturacionDeEstadia;
 }>;
 
@@ -57,6 +59,7 @@ export function crearRepositoriosDeReservas(db: {
     disponibilidad: crearRepositorioDeDisponibilidad(tablas),
     renglonesPactados: crearRepositorioDePrecio(tablas),
     cuentasDeEstadia: crearRepositorioDeCuenta(tablas),
+    cobrosDeEstadia: crearRepositorioDeCobros(tablas),
     facturacionDeEstadia: crearRepositorioDeFacturacion(tablas),
   };
 }

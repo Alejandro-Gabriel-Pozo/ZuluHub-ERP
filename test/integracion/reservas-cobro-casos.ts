@@ -1,0 +1,347 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
+import type { TxDeApp } from "../../src/composicion/conexiones";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
+import { cobrosDeSenaDeLaEstadiaEnTx } from "../../src/modulos/reservas/publico";
+import type { Transacciones } from "../../src/puertos/transacciones";
+import { ayudantesDeHabitaciones } from "./consumos-apoyo";
+import { crearBaseAparte } from "./entorno";
+import { nombreUnico } from "./unicos";
+import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
+
+/**
+ * EL COBRO DE LA SEÑA de una estadía (T5, PR 1) con una base real y los roles reales: el ingreso en caja, la seña en la cuenta del cliente y el vínculo con la estadía, todo junto o nada.
+ * Previene: cobrar dos veces por un doble clic, dos cajas que juntas cobran más que el saldo, plata en caja sin estadía, cobrar una noche sin precio y ver o cobrar datos de otra empresa o sucursal.
+ */
+
+/** Se registran desde `reservas-cuenta.test.ts`: es el mismo tema (la cuenta de la estadía). */
+export function casosDelCobroDeEstadia(): void {
+  const base = inject("baseDePruebas");
+
+  const migracion = (ruta: string) =>
+    readFile(new URL(`../../migraciones/${ruta}`, import.meta.url), "utf8");
+
+  describe.skipIf(base === null)("reservas: cobro de la seña de una estadía", () => {
+    let m: MundoDeVentas;
+    let h: ReturnType<typeof ayudantesDeHabitaciones>;
+    let e: EscenarioDeVentas;
+    let otra: EscenarioDeVentas;
+    let caja: Awaited<ReturnType<MundoDeVentas["cajaAbierta"]>>;
+    let cobro: ReturnType<typeof crearCobroDeReservas>;
+
+    beforeAll(async () => {
+      if (base === null) return;
+      m = await montarVentas(base, { conexiones: 16, cuentaCorriente: true, habitaciones: true });
+      h = ayudantesDeHabitaciones(m);
+      e = await m.escenario();
+      otra = await m.escenario();
+      caja = await m.cajaAbierta(e, { fondo: "0.00" });
+      cobro = crearCobroDeReservas({
+        transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+        reglas: m.reglas,
+      });
+    });
+    afterAll(async () => {
+      if (base === null) return;
+      await m.cerrar();
+    });
+
+    /** Una estadía de dos noches; con `total`, ese precio pactado repartido en las dos. */
+    const estadia = async (
+      total: string | null = "200",
+      opciones: Parameters<typeof h.estadia>[2] = {},
+    ): Promise<string> => {
+      const estadiaId = await h.estadia(e.gerente, e.sucursal, opciones);
+      if (total !== null) {
+        valorDe(
+          await h.casos.pactarPrecio(e.gerente, {
+            id: randomUUID(),
+            estadiaId,
+            productoId: e.producto,
+            total,
+          }),
+        );
+      }
+      return estadiaId;
+    };
+    const cobrar = (
+      estadiaId: string,
+      monto: string,
+      o: Readonly<{ id?: string; contexto?: ContextoOperativo; cajaId?: string }> = {},
+    ) =>
+      cobro.registrarCobroDeEstadia(o.contexto ?? e.gerente, {
+        id: o.id ?? randomUUID(),
+        estadiaId,
+        cajaId: o.cajaId ?? caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto },
+          },
+        ],
+      });
+    const fallo = async (r: ReturnType<typeof cobrar>) => {
+      const s = await r;
+      return s.ok ? null : s.error;
+    };
+    const cuenta = async (estadiaId: string) =>
+      valorDe(await h.consultas.cuentaDeLaEstadia(e.gerente, { estadiaId }));
+    /** Todo lo que un cobro escribe: para comprobar que un rechazo no deja nada. */
+    const escrito = async () => ({
+      ingresos: await m.contar(
+        "select count(*) as n from movimiento_de_dinero where empresa_id = $1",
+        [e.empresa],
+      ),
+      enCaja: await m.contar("select count(*) as n from movimiento_caja where empresa_id = $1", [
+        e.empresa,
+      ]),
+      senas: await m.contar(
+        "select count(*) as n from asiento_de_saldo where empresa_id = $1 and clase = 'SENA'",
+        [e.empresa],
+      ),
+      cobros: await m.contar("select count(*) as n from cobro_de_reserva where empresa_id = $1", [
+        e.empresa,
+      ]),
+    });
+    const sinEscribir = async (correr: () => Promise<unknown>) => {
+      const antes = await escrito();
+      const r = await correr();
+      expect(await escrito()).toEqual(antes);
+      return r;
+    };
+
+    it("cobra una parte y después el resto: la plata entra a la caja como seña y el saldo baja; ni un peso más", async () => {
+      const id = await estadia("200");
+      const antes = await escrito();
+      const primero = valorDe(await cobrar(id, "80.00"));
+      expect(primero).toMatchObject({ yaEstaba: false, total: { moneda: "ARS", monto: "80.00" } });
+      expect(await cuenta(id)).toMatchObject({
+        saldo: "120.00",
+        cobros: [{ cobroId: primero.cobroId, total: { monto: "80.00" }, sucursalId: e.sucursal }],
+      });
+      expect(await sinEscribir(() => fallo(cobrar(id, "120.01")))).toBe("COBRO_SUPERA_EL_SALDO");
+      valorDe(await cobrar(id, "120.00"));
+      expect((await cuenta(id)).saldo).toBe("0.00");
+      expect(await sinEscribir(() => fallo(cobrar(id, "0.01")))).toBe("COBRO_SUPERA_EL_SALDO");
+      expect(await escrito()).toEqual({
+        ingresos: antes.ingresos + 2,
+        enCaja: antes.enCaja + 2,
+        senas: antes.senas + 2,
+        cobros: antes.cobros + 2,
+      });
+      expect(
+        await m.contar(
+          "select count(*) as n from auditoria_empresa where accion = 'COBRO_DE_ESTADIA_REGISTRADO' and entidad_id = $1",
+          [id],
+        ),
+      ).toBe(2);
+      // Pasar las noches a la cuenta no cambia lo que falta pagar.
+      const noches = (await cuenta(id)).sinPasar.filter((r) => r.sePuedePasar).map((r) => r.id);
+      valorDe(
+        await h.casos.pasarNochesALaCuenta(e.gerente, {
+          id: randomUUID(),
+          estadiaId: id,
+          renglonIds: noches,
+        }),
+      );
+      expect((await cuenta(id)).saldo).toBe("0.00");
+    });
+
+    it("la misma clave dos veces, una después de otra y a la vez, deja un solo cobro; con otro pedido, CLAVE_REUTILIZADA", async () => {
+      const id = await estadia("200");
+      const clave = randomUUID();
+      const antes = await escrito();
+      const dos = await Promise.all([
+        cobrar(id, "50.00", { id: clave }),
+        cobrar(id, "50.00", { id: clave }),
+      ]);
+      expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
+      expect(valorDe(await cobrar(id, "50.00", { id: clave }))).toMatchObject({
+        yaEstaba: true,
+        total: { monto: "50.00" },
+      });
+      expect((await escrito()).cobros).toBe(antes.cobros + 1);
+      expect((await escrito()).ingresos).toBe(antes.ingresos + 1);
+      expect(await sinEscribir(() => fallo(cobrar(id, "60.00", { id: clave })))).toBe(
+        "CLAVE_REUTILIZADA",
+      );
+      const otraEstadia = await estadia("200");
+      expect(await sinEscribir(() => fallo(cobrar(otraEstadia, "50.00", { id: clave })))).toBe(
+        "CLAVE_REUTILIZADA",
+      );
+    });
+
+    it("dos cobros a la vez que juntos pasan el saldo: entra uno solo y del otro no queda nada", async () => {
+      const id = await estadia("200");
+      const antes = await escrito();
+      const dos = await Promise.all([cobrar(id, "150.00"), cobrar(id, "150.00")]);
+      expect(dos.filter((r) => r.ok)).toHaveLength(1);
+      expect(dos.map((r) => (r.ok ? "ok" : r.error)).sort()).toEqual([
+        "COBRO_SUPERA_EL_SALDO",
+        "ok",
+      ]);
+      expect(await escrito()).toEqual({
+        ingresos: antes.ingresos + 1,
+        enCaja: antes.enCaja + 1,
+        senas: antes.senas + 1,
+        cobros: antes.cobros + 1,
+      });
+      expect((await cuenta(id)).saldo).toBe("50.00");
+    });
+
+    it("no se cobra una noche sin precio, una estadía sin cliente o cancelada, ni con la caja cerrada", async () => {
+      const sinPrecio = await estadia(null);
+      expect(await sinEscribir(() => fallo(cobrar(sinPrecio, "1.00")))).toBe(
+        "COBRO_SUPERA_EL_SALDO",
+      );
+      const sinCliente = await estadia("200", { conFicha: false });
+      expect(await sinEscribir(() => fallo(cobrar(sinCliente, "1.00")))).toBe(
+        "CLIENTE_NO_IDENTIFICADO",
+      );
+      const cancelada = await estadia("200", { entrar: false });
+      valorDe(
+        await h.casos.cancelarEstadia(e.gerente, { estadiaId: cancelada, motivo: "No viaja" }),
+      );
+      expect(await sinEscribir(() => fallo(cobrar(cancelada, "1.00")))).toBe("ESTADIA_CERRADA");
+      const sinTurno = (
+        await m.dueno.query<{ id: string }>(
+          "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, $3) returning id",
+          [e.empresa, e.sucursal, nombreUnico("Caja")],
+        )
+      ).rows[0]?.id as string;
+      const id = await estadia("200");
+      expect(await sinEscribir(() => fallo(cobrar(id, "1.00", { cajaId: sinTurno })))).toBe(
+        "SIN_SESION_ABIERTA",
+      );
+    });
+
+    it("al huésped de alta rápida, sin rol de cliente, se le puede cobrar la seña (SUPUESTO DEC-RES-128)", async () => {
+      const id = await estadia("200", { conFicha: false });
+      const parteId = randomUUID();
+      await m.dueno.query(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
+       values ($1, $2, gen_random_uuid(), 'HUMANA', 'Al paso', true, $3)`,
+        [parteId, e.empresa, e.gerente.personaId],
+      );
+      valorDe(await h.casos.vincularEstadiaConCliente(e.gerente, { estadiaId: id, parteId }));
+      expect(valorDe(await cobrar(id, "10.00")).yaEstaba).toBe(false);
+    });
+
+    it("el operador de la sucursal cobra; otra empresa no ve la estadía ni usa la caja, y la lectura respeta la sucursal", async () => {
+      const id = await estadia("200");
+      valorDe(await cobrar(id, "10.00", { contexto: e.operador }));
+      expect(await sinEscribir(() => fallo(cobrar(id, "10.00", { contexto: otra.gerente })))).toBe(
+        "ESTADIA_NO_ENCONTRADA",
+      );
+      const ajena = await m.cajaAbierta(otra, { fondo: "0.00" });
+      expect(await sinEscribir(() => fallo(cobrar(id, "10.00", { cajaId: ajena.cajaId })))).toBe(
+        "CAJA_NO_ENCONTRADA",
+      );
+      const leer = (contexto: ContextoOperativo, sucursalId: string) =>
+        (m.entorno as unknown as Transacciones<TxDeApp>)
+          .ejecutar({ contexto, soloLectura: true }, async (tx) => ({
+            ok: true as const,
+            valor: await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, { estadiaId: id, sucursalId }),
+          }))
+          .then(valorDe);
+      expect(await leer(e.gerente, e.sucursal)).toHaveLength(1);
+      expect(await leer(e.gerente, randomUUID())).toBeNull();
+      expect(await leer(otra.gerente, otra.sucursal)).toBeNull();
+    });
+
+    it("el tope lo sostiene también la base: si la aplicación calculara de más, no se cobra", async () => {
+      const id = await estadia("200");
+      const reales = m.entorno as unknown as Transacciones<TxDeApp>;
+      const inflado = crearCobroDeReservas({
+        reglas: m.reglas,
+        transacciones: {
+          ejecutar: (opciones, trabajo) =>
+            reales.ejecutar(opciones, (tx) =>
+              trabajo({
+                ...tx,
+                renglonesPactados: {
+                  ...tx.renglonesPactados,
+                  vigentes: async (empresa, estadiaId) =>
+                    (await tx.renglonesPactados.vigentes(empresa, estadiaId)).map((r) => ({
+                      ...r,
+                      importe: "999999.00",
+                    })),
+                },
+              }),
+            ),
+        },
+      });
+      const antes = await escrito();
+      const r = await inflado.registrarCobroDeEstadia(e.gerente, {
+        id: randomUUID(),
+        estadiaId: id,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto: "200.01" },
+          },
+        ],
+      });
+      expect(r.ok ? null : r.error).toBe("COBRO_SUPERA_EL_SALDO");
+      expect(await escrito()).toEqual(antes);
+    });
+
+    it("0259 se revierte sin datos, avisa si se repite y se puede volver a aplicar", async () => {
+      if (base === null) return;
+      const aparte = await crearBaseAparte(base);
+      const d = new pg.Client({ connectionString: aparte.base.dueno });
+      await d.connect();
+      try {
+        const existe = async () =>
+          (
+            await d.query<{ si: boolean }>(
+              "select to_regclass('public.cobro_de_reserva') is not null as si",
+            )
+          ).rows[0]?.si;
+        const enUnaTransaccion = async (sql: string) => {
+          await d.query("begin");
+          try {
+            await d.query(sql);
+            await d.query("commit");
+          } catch (e) {
+            await d.query("rollback");
+            throw e;
+          }
+        };
+        const reversion = await migracion("reversiones/0259_revertir_cobro_de_reserva.sql");
+        expect(await existe()).toBe(true);
+        await enUnaTransaccion(reversion);
+        expect(await existe()).toBe(false);
+        await expect(enUnaTransaccion(reversion)).rejects.toThrow(/0259 no está aplicada/);
+        await enUnaTransaccion(await migracion("0259_cobro_de_reserva.sql"));
+        expect(await existe()).toBe(true);
+      } finally {
+        await d.end();
+        await aparte.destruir();
+      }
+    });
+
+    it("la reversión de 0259 frena si hay cobros y no toca nada", async () => {
+      const reversion = await readFile(
+        new URL(
+          "../../migraciones/reversiones/0259_revertir_cobro_de_reserva.sql",
+          import.meta.url,
+        ),
+        "utf8",
+      );
+      const antes = await escrito();
+      await m.dueno.query("begin");
+      await expect(m.dueno.query(reversion)).rejects.toThrow(
+        /no se revierte sin decisión del dueño/,
+      );
+      await m.dueno.query("rollback");
+      expect(await escrito()).toEqual(antes);
+    });
+  });
+}

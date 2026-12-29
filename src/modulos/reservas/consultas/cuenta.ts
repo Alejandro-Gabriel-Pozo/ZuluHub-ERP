@@ -22,6 +22,7 @@ import {
 } from "../casos-de-uso/cuenta-en-tx";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
+import { cobrosDeSenaDeLaEstadiaEnTx, type CobroDeSena } from "./cobros-en-tx";
 import { nombresDeLoCobrado } from "./precio";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -34,13 +35,14 @@ export type CuentaDeLaEstadia = Readonly<{
   /** `null` si todavía no se abrió. */
   cuenta: Cuenta | null;
   cargos: readonly Cargo[];
-  /** La suma de los cargos (texto decimal): «saldo hoy». */
   /** Las noches sin precio cargado: no están en `sinPasar` ni en `saldo`. Vacía en una cancelada o que no se presentó. */
   nochesSinPrecio: readonly string[];
   /** Solo lo que ya está en la cuenta (la suma de sus cargos). No se muestra como «saldo». */
   enLaCuenta: string;
-  /** Todo lo que la estadía debe: la cuenta más las noches sin pasar (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
+  /** Lo que falta pagar: la cuenta más las noches sin pasar menos lo cobrado (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
   saldo: string;
+  /** Los cobros de seña de la estadía, en el orden en que se hicieron. */
+  cobros: readonly CobroDeSena[];
   /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
   sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
   /** El encabezado: qué habitación, de quién y cuándo. */
@@ -129,6 +131,11 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
             cuenta === null
               ? "0.00"
               : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
+          const cobros =
+            (await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, {
+              estadiaId: estadia.id,
+              sucursalId: estadia.sucursalId,
+            })) ?? [];
           return ok({
             cuenta,
             cargos,
@@ -141,7 +148,12 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
                     renglones.map((r) => r.noche),
                   ),
             enLaCuenta,
-            saldo: saldoDeLaEstadia(enLaCuenta, sinPasar),
+            saldo: saldoDeLaEstadia(
+              enLaCuenta,
+              sinPasar,
+              cobros.map((c) => c.total.monto),
+            ),
+            cobros,
             sinPasar,
             estadia: {
               habitacion: fila.habitacion,

@@ -185,6 +185,10 @@
     "estadias.habilitar_consumos": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "reservas.registrar_cobro": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }
