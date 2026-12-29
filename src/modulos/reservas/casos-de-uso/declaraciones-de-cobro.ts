@@ -13,4 +13,16 @@ export const DECLARACIONES_DE_COBRO = {
       },
     },
   },
+  // Anular una seña mal cargada (DEC-RES-125 y 126): pide TODOS los permisos de la operación, ninguno nuevo. La acción de entrada es la de anular una cobranza a cuenta.
+  anularCobroDeEstadia: {
+    accion: "cuenta_corriente.anular_cobranza_a_cuenta",
+    tambien: ["folios.ver", "movimientos_caja.anular", "devoluciones.registrar"],
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/reservas-anular-cobro-casos.ts",
+        it: "la misma clave dos veces, una después de otra y a la vez, anula una sola vez",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

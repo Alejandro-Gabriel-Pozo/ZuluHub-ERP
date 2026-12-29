@@ -122,6 +122,7 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeReservas, E>(
           ).filter((r) => r.liquidacionId === null);
           const cobrados: string[] = [];
           for (const c of await tx.cobrosDeEstadia.deLaEstadia(contexto.empresaId, estadia.id)) {
+            if (c.anulado) continue;
             const ingreso = await tx.movimientosDeDinero.obtener(contexto.empresaId, c.ingresoId);
             if (ingreso === null) throw new Error("un cobro sin su ingreso de dinero");
             cobrados.push(importeATexto(ingreso.importe));
