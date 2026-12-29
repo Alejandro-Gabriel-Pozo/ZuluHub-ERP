@@ -217,21 +217,45 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await comprobantes()).toBe(facturas);
   });
 
-  it("DEC-COM-288: el punto de venta no se escribe, se elige de la ficha; quien puede editarla da de alta otro y la compra se guarda con él", async () => {
+  const conRol = async (rol: "OPERADOR" | "GERENTE") => {
+    const c = dueno();
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("update membresia set rol = $3 where empresa_id = $1 and persona_id = $2", [
+      mundo.empresa,
+      persona,
+      rol,
+    ]);
+    await c.query("commit");
+  };
+
+  it("DEC-COM-288: el punto de venta no se escribe; quien no edita la ficha solo elige, quien la edita da de alta otro y la compra se guarda con él", async () => {
     const facturas = await comprobantes();
+    const alta = pagina.locator("option", { hasText: "+ Dar de alta otro" });
     await cargar();
     await pagina.getByLabel("Tipo").waitFor();
     await cargarLaFactura("1191", "2000", "FACTURA_C");
-    await pagina.getByLabel("Punto de venta").nth(1).selectOption({ label: "+ Dar de alta otro" });
-    await pagina.getByRole("textbox", { name: "Punto de venta" }).last().fill("7");
-    await pagina.getByRole("button", { name: "Agregar punto de venta" }).click();
-    await pagina
-      .getByRole("textbox", { name: "Punto de venta" })
-      .nth(1)
-      .waitFor({ state: "detached" });
-    await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
-    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
-    expect(await comprobantes()).toBe(facturas + 1);
+    expect(await alta.count()).toBe(0);
+    await conRol("GERENTE");
+    try {
+      await cargar();
+      await pagina.getByLabel("Tipo").waitFor();
+      await cargarLaFactura("1191", "2000", "FACTURA_C");
+      await pagina
+        .getByLabel("Punto de venta")
+        .nth(1)
+        .selectOption({ label: "+ Dar de alta otro" });
+      await pagina.getByRole("textbox", { name: "Punto de venta" }).last().fill("7");
+      await pagina.getByRole("button", { name: "Agregar punto de venta" }).click();
+      await pagina
+        .getByRole("button", { name: "Agregar punto de venta" })
+        .waitFor({ state: "detached" });
+      await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
+      await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+      expect(await comprobantes()).toBe(facturas + 1);
+    } finally {
+      await conRol("OPERADOR");
+    }
   });
 
   it("con la empresa responsable inscripto (datos fiscales confirmados) la factura A se guarda con su IVA: total calculado y total del papel coinciden", async () => {
