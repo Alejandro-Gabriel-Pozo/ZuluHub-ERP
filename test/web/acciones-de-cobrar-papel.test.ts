@@ -16,6 +16,7 @@ vi.mock("../../apps/web/servidor/cobrar", () => ({
   },
   anularElTicketDelMostrador: () => Promise.resolve({ ok: false }),
   cobrarLaVentaDelMostrador: () => Promise.resolve({ ok: false }),
+  laVentaDeLaCuenta: () => Promise.resolve({ ok: false }),
 }));
 
 import * as acciones from "../../apps/web/app/s/app/acciones-de-cobrar";
@@ -27,6 +28,7 @@ describe("la acción de servidor del papel del ticket expuesta a Next", () => {
       "cobrarLaMesaAccion",
       "cobrarLaVentaAccion",
       "papelDelTicketAccion",
+      "verLaVentaDeLaCuentaAccion",
     ]);
     expect(acciones.papelDelTicketAccion.constructor.name).toBe("AsyncFunction");
   });
