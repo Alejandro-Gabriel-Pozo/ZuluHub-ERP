@@ -1,3 +1,4 @@
+import { crearRepositorioDeSenas, type RepositorioDeSenasFacturadas } from "./repositorio-de-senas";
 import type { Kysely } from "kysely";
 import type { ReservasDb } from "./esquema";
 import { crearRepositorioDeBloqueos, type RepositorioDeBloqueos } from "./repositorio-de-bloqueos";
@@ -41,6 +42,7 @@ export type RepositoriosDeReservas = Readonly<{
   cuentasDeEstadia: RepositorioDeCuenta;
   cobrosDeEstadia: RepositorioDeCobros;
   facturacionDeEstadia: RepositorioDeFacturacionDeEstadia;
+  senasFacturadas: RepositorioDeSenasFacturadas;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -61,5 +63,6 @@ export function crearRepositoriosDeReservas(db: {
     cuentasDeEstadia: crearRepositorioDeCuenta(tablas),
     cobrosDeEstadia: crearRepositorioDeCobros(tablas),
     facturacionDeEstadia: crearRepositorioDeFacturacion(tablas),
+    senasFacturadas: crearRepositorioDeSenas(tablas),
   };
 }

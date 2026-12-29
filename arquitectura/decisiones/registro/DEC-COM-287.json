@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-287",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Con la diferencia del total fuera del tope se muestra la diferencia y se carga al confirmar; el motivo es opcional. Un gasto repartido entre sucursales también.",
+  "que_cambia": "Cambia DEC-COM-175 y 232: no se exige motivo ni se rechaza el gasto repartido. SUPUESTO: se confirma con un segundo toque; la diferencia va entera a la sucursal mayor (empate: la primera) y si la deja en negativo es TOTAL_INVALIDO.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 51 a: «Muestra la diferencia. El motivo es opcional.», y gasto repartido aprobado el mismo día"
+}

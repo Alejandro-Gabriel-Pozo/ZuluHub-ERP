@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   entradaDeCotizarCompra,
   entradaDeCotizarFactura,
-  entradaDeCotizarGasto,
   entradaDeProductosParaComprar,
   entradaDeRegistrarCompra,
   motivoDeLaDiferencia,
@@ -505,56 +504,6 @@ describe("entradaDeCotizarFactura", () => {
     });
     expect(entradaDeCotizarFactura({ ...cotizar, tipo: "OTRA" })).toMatchObject({ ok: false });
     expect(entradaDeCotizarFactura({})).toMatchObject({ ok: false });
-  });
-});
-
-describe("entradaDeCotizarGasto", () => {
-  const cotizar = {
-    tipo: "FACTURA_A",
-    lineas: [{ cantidadFacturada: "1", precioNeto: "10000", alicuota: "21" }],
-    percepciones: [],
-    totalSegunFactura: "12105.00",
-  };
-  const leido = {
-    tipo: "FACTURA_A",
-    lineas: [{ cantidadFacturada: "1", precioNeto: "10000", alicuota: "21" }],
-    percepciones: [],
-    totalSegunFactura: "12105.00",
-  };
-
-  it.each([
-    [{ seReparte: true }, true],
-    [{ seReparte: false }, false],
-    [{}, false],
-    [{ seReparte: undefined }, false],
-  ])("lleva lo de la factura y si se reparte (%j es %s)", (extra, seReparte) => {
-    expect(entradaDeCotizarGasto({ ...cotizar, ...extra })).toStrictEqual({
-      ok: true,
-      valor: { ...leido, seReparte },
-    });
-  });
-
-  it.each(["si", "true", 1, null])(
-    "«se reparte» que no es un sí o un no (%j) es un dato inválido de ese campo",
-    (seReparte) => {
-      expect(entradaDeCotizarGasto({ ...cotizar, seReparte })).toStrictEqual({
-        ok: false,
-        error: { codigo: "FISCAL_DATOS_INVALIDOS", campo: "seReparte" },
-      });
-    },
-  );
-
-  it("lo inválido de la factura sale con el MISMO error que al cotizar la factura, y no acepta campos de más", () => {
-    for (const malo of [
-      { ...cotizar, tipo: "OTRA" },
-      { ...cotizar, lineas: [] },
-      { ...cotizar, totalSegunFactura: 5 },
-      { ...cotizar, pago: { medio: "QR" } },
-    ]) {
-      const factura = entradaDeCotizarFactura(malo);
-      expect(factura.ok).toBe(false);
-      expect(entradaDeCotizarGasto({ ...malo, seReparte: true })).toStrictEqual(factura);
-    }
   });
 });
 

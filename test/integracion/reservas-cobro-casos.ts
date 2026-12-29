@@ -454,7 +454,8 @@ export function casosDelCobroDeEstadia(): void {
         };
         const reversion = await migracion("reversiones/0259_revertir_cobro_de_reserva.sql");
         expect(await existe()).toBe(true);
-        // 0288 cuelga de 0259: primero sale ella.
+        // 0303 (la seña en la factura) cuelga de 0288, y 0288 de 0259: salen en ese orden.
+        await enUnaTransaccion(await migracion("reversiones/0303_revertir_sena_en_la_factura.sql"));
         await enUnaTransaccion(
           await migracion("reversiones/0288_revertir_anulacion_de_cobro_de_reserva.sql"),
         );
@@ -462,6 +463,8 @@ export function casosDelCobroDeEstadia(): void {
         expect(await existe()).toBe(false);
         await expect(enUnaTransaccion(reversion)).rejects.toThrow(/0259 no está aplicada/);
         await enUnaTransaccion(await migracion("0259_cobro_de_reserva.sql"));
+        await enUnaTransaccion(await migracion("0288_anulacion_de_cobro_de_reserva.sql"));
+        await enUnaTransaccion(await migracion("0303_sena_en_la_factura.sql"));
         expect(await existe()).toBe(true);
       } finally {
         await d.end();
