@@ -156,4 +156,16 @@ describe.skipIf(base === null)("facturación: el tope de las notas de crédito",
     });
     expect((await p.pedirNota("121.00")).ok).toBe(true);
   });
+
+  it("sobre una nota de débito no hay tope (nadie lo pidió): dos notas de crédito por su total entran", async () => {
+    const p = await preparar();
+    const debito = exito(
+      await p.casos.emitirNotaDeDebito(p.como(), notaManual(p.factura, porImporte("10.00"))),
+    );
+    await p.validar(debito.comprobanteId);
+    const pedir = () =>
+      p.casos.emitirNotaDeCredito(p.como(), notaManual(debito.comprobanteId, porImporte("10.00")));
+    expect((await pedir()).ok).toBe(true);
+    expect((await pedir()).ok).toBe(true);
+  });
 });

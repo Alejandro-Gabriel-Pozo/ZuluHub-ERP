@@ -15,7 +15,7 @@ import type { EstadoDeComprobanteArca } from "./estados-de-comprobante";
  * deduce siempre de las notas, nunca se guarda. Una sola regla en un solo lugar: el detalle y el listado la llaman
  * con lo que leyeron y no vuelven a decidir qué nota cuenta.
  *
- * - Al EMITIR hay tope (`excesoDeAcreditacion`, dueño 29/12/2026): autorizadas más en trámite no pasan el total. Lo ya guardado o traído de ARCA puede
+ * - Al EMITIR contra una factura hay tope (`excesoDeAcreditacion`, dueño 29/12/2026): autorizadas más en trámite no pasan el total. Lo ya guardado o traído de ARCA puede
  *   superarlo; entonces la etiqueta es `TOTAL`, sin aviso.
  * - Solo restan las notas de CRÉDITO. Una nota de débito que cita al comprobante no acredita nada.
  */
@@ -245,8 +245,8 @@ export type NotaQueSupera = Readonly<{
 }>;
 
 /**
- * El tope de las notas de crédito (dueño, 29/12/2026): las autorizadas y las en trámite (`CUENTA_COMO_ACREDITADA`), más la `nueva`, no pasan lo
- * facturado. Una rechazada o descartada libera su importe sola porque se calcula al leer. No cambia qué habilita devolver plata (solo las firmes).
+ * El tope de las notas de crédito (dueño, 29/12/2026): las autorizadas y las en trámite (`CUENTA_COMO_ACREDITADA`), más la `nueva`, no pasan el total de
+ * la factura (sobre una nota de débito no hay tope: nadie lo pidió). Una rechazada o descartada libera su importe sola porque se calcula al leer. No cambia qué habilita devolver plata (solo las firmes).
  */
 export function excesoDeAcreditacion(
   facturado: Importe,

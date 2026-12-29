@@ -276,8 +276,8 @@ export async function emitirEnTx(
     if (medido === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
   }
 
-  // El tope de las notas de crédito (dueño, 29/12/2026). SERIALIZABLE: de dos a la vez sobre el mismo asociado, una se repite y ve a la otra.
-  if (pedido.clase === "NOTA_CREDITO" && asociado !== null) {
+  // El tope de las notas de crédito de una FACTURA (dueño, 29/12/2026). SERIALIZABLE: de dos a la vez, una se repite y ve a la otra.
+  if (pedido.clase === "NOTA_CREDITO" && asociado?.clase === "FACTURA") {
     const notas = await tx.lecturas.notasQueCitanA(empresaId, [asociado.id]);
     const exceso = excesoDeAcreditacion(
       asociado.importes.total,

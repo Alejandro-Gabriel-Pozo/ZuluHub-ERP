@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "El servidor rechaza una nota de crédito que, sumada a las autorizadas y en trámite, supere lo facturado, y dice cuánto hay en trámite en ARCA.",
-  "que_cambia": "En trámite: PENDIENTE, EN_VALIDACION, INCIERTO y CONFLICTO (D-30). Reemplaza D-11 y D-83 (sin tope). SUPUESTO por tope de plata: también vale sobre una nota de débito. SUPUESTO: el aviso dice solo lo en trámite.",
-  "donde": "Dueño 29/12/2026, A-94 punto 2, opción A (vía Padre). CONFLICTO: D-30, dueño 28/10/2026 (suma mientras no se descarte); aplicarlo al tope es lectura. Supuestos: Padre y sesión M1."
+  "decision": "El servidor rechaza una nota de crédito que, sumada a las autorizadas y en trámite, supere el total de la factura, y dice cuánto hay en trámite en ARCA.",
+  "que_cambia": "Reemplaza D-11 y D-83 (sin tope) para facturas (dueño 29/12, punto 2 A). En trámite: PENDIENTE, EN_VALIDACION, INCIERTO y CONFLICTO (D-30). Sobre una nota de débito no hay tope. SUPUESTO: el aviso dice solo lo en trámite.",
+  "donde": "Dueño 29/12/2026, A-94 punto 2, opción A (vía Padre). CONFLICTO: D-30, dueño 28/10/2026 (suma mientras no se descarte); aplicarlo al tope es lectura. Supuesto del aviso: Padre."
 }
