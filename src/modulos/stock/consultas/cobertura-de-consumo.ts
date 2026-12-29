@@ -14,6 +14,8 @@ import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
  */
 export type EntradaDeCoberturaDeInsumos = Readonly<{ productoIds: readonly string[] }>;
 export type EntradaDeCoberturaDeUnaVenta = Readonly<{ ejemplarId: string }>;
+export type InsumoSinCobertura = InsumoSinCoberturaLeido;
+
 /** Los insumos de una carga son pocos (las líneas de las opciones de un grupo): se acota para que un pedido enorme no lea de más. */
 const MAXIMO_DE_INSUMOS = 200;
 
@@ -48,16 +50,12 @@ export function armarConsultasDeCoberturaDeConsumo(leer: Lector) {
     coberturaDeUnaVenta: (
       contexto: ContextoOperativo,
       entrada: EntradaDeCoberturaDeUnaVenta,
-    ): Promise<RDeConsulta<readonly InsumoSinCoberturaLeido[]>> =>
-      leer(
-        contexto,
-        DECLARACIONES_DE_CONSULTAS.coberturaDeUnaVenta.accion,
-        async (tx, alcance): Promise<readonly InsumoSinCoberturaLeido[]> => {
-          return tx.coberturaDeConsumoDeStock.deUnEjemplar(contexto.empresaId, {
-            alcance,
-            ejemplarId: entrada.ejemplarId,
-          });
-        },
+    ): Promise<RDeConsulta<readonly InsumoSinCobertura[]>> =>
+      leer(contexto, DECLARACIONES_DE_CONSULTAS.coberturaDeUnaVenta.accion, (tx, alcance) =>
+        tx.coberturaDeConsumoDeStock.deUnEjemplar(contexto.empresaId, {
+          alcance,
+          ejemplarId: entrada.ejemplarId,
+        }),
       ),
   };
 }

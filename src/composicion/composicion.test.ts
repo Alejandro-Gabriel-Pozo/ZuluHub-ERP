@@ -69,6 +69,7 @@ import {
   DECLARACIONES_DE_VENTAS,
   DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
   DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
+  DECLARACIONES_DE_STOCK_NO_DESCONTADO,
 } from "../modulos/ventas/publico";
 import {
   DECLARACIONES_DE_CIERRE,
@@ -697,6 +698,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeVentas: { conGuard: DECLARACIONES_DE_VENTAS },
   consultasDeVentas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTAS },
   consultasDeServicio: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_SERVICIO },
+  consultaDeStockNoDescontado: { conGuard: DECLARACIONES_DE_STOCK_NO_DESCONTADO },
   facturaDeEstadia: {
     sinGuard:
       "no es un caso de uso: entrega la transacción y las reglas a `emitirFacturaDeEstadia` y a su vista previa, que piden «comprobantes.emitir» y la sucursal antes de leer (`facturacion-factura-de-estadia.test.ts`)",

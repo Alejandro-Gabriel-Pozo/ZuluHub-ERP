@@ -5,7 +5,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
-import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
+import { DECLARACIONES_DE_STOCK_NO_DESCONTADO } from "./declaraciones";
 
 /** Lo que la consulta le pregunta a stock: los NOMBRES de lo que la venta no descontó (nunca cantidades ni existencias). Lo cumple la composición. */
 export type LecturaDeStockNoDescontado = Readonly<{
@@ -34,7 +34,7 @@ export function crearConsultaDeStockNoDescontado(
         async (tx): Promise<Resultado<readonly string[], MotivoDeRechazo>> => {
           const permiso = await exigirAccion(
             d.reglas,
-            DECLARACIONES_DE_CONSULTAS.stockNoDescontadoDeUnaVenta.accion,
+            DECLARACIONES_DE_STOCK_NO_DESCONTADO.stockNoDescontadoDeUnaVenta.accion,
             () => tx.autorizacion.delActor(contexto),
           );
           if (!permiso.ok) return permiso;

@@ -1,4 +1,5 @@
 import type { ReglasDeEmpresa } from "../../capacidades/permisos/empresa";
+import type { AlcanceDeSucursales } from "../../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../../contexto/contexto";
 import type { Resultado } from "../../primitivas/resultado/resultado";
 import {
