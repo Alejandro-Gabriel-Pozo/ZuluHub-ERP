@@ -51,10 +51,11 @@ const conCorreo: Personas = () =>
 function dependencias(
   informe: Consulta,
   personas: Personas = conCorreo,
+  nombres: Personas = () => Promise.resolve(ok(new Map())),
 ): DependenciasDeAnulacionesWeb {
   return {
     consultas: () => ({ informeDeAnulaciones: informe }),
-    consultasDeIdentidad: () => ({ personasParaMostrar: personas }),
+    consultasDeIdentidad: () => ({ personasParaMostrar: personas, nombresDePersonas: nombres }),
     respuesta: { registrar: () => undefined },
   };
 }
@@ -103,6 +104,25 @@ describe("anulacionesParaLaPantalla", () => {
       },
     });
     expect(Object.keys(r.ok ? (r.dato.detalle[0] ?? {}) : {})).not.toContain("quien");
+  });
+
+  it("con nombre para mostrar sale «Nombre (correo)»; una falla al pedir los nombres no se esconde", async () => {
+    const informe: Consulta = () => Promise.resolve(ok(INFORME));
+    const conNombre = await anulacionesParaLaPantalla(
+      dependencias(informe, conCorreo, () =>
+        Promise.resolve(ok(new Map([[personaId(PERSONA), "Ana Paz"]]))),
+      ),
+      CONTEXTO,
+      PEDIDO,
+    );
+    expect(conNombre.ok && conNombre.dato.porPersona[0]?.persona).toBe("Ana Paz (ana@ejemplo.com)");
+    expect(conNombre.ok && conNombre.dato.detalle[0]?.persona).toBe("Ana Paz (ana@ejemplo.com)");
+    const rota = await anulacionesParaLaPantalla(
+      dependencias(informe, conCorreo, () => Promise.resolve(err("ENTRADA_INVALIDA"))),
+      CONTEXTO,
+      PEDIDO,
+    );
+    expect(rota.ok).toBe(false);
   });
 
   it("sin permiso para ver personas, sale sin correo; otra falla de identidad no se esconde", async () => {

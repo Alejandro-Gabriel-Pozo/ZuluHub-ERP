@@ -176,6 +176,17 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
         .execute();
       return filas.length;
     },
+    async productosQueTuvo(empresa, estadiaId) {
+      const filas = await db
+        .selectFrom("renglon_pactado")
+        .select("producto_id")
+        .distinct()
+        .where("empresa_id", "=", empresa)
+        .where("estadia_id", "=", estadiaId)
+        .execute();
+      return filas.map((f) => f.producto_id);
+    },
+
     async productoAnulado(empresa, estadiaId) {
       const f = await db
         .selectFrom("renglon_pactado")

@@ -40,9 +40,12 @@ export const DATOS_DEL_PRECIO_DE_RESERVAS = {
     "src/primitivas/dinero/forma-del-importe.ts",
     "El importe de un concepto de una noche al corregirlo: texto decimal con punto y hasta dos decimales.",
   ),
-  "motivo-del-precio": DEL_PRECIO(
-    "src/primitivas/texto/motivo-de-precio.ts",
-    "Por qué se corrige o se quita un precio, o por qué se regala la noche: obligatorio, de 1 a 200 caracteres.",
-    ["estadias.ajustar_precio", "estadias.dar_cortesia"],
-  ),
+  "motivo-del-precio": {
+    ...DEL_PRECIO(
+      "src/primitivas/texto/motivo-de-precio.ts",
+      "Por qué se corrige o se quita un precio, por qué se regala la noche o por qué se le pone precio después de la salida: obligatorio, de 1 a 200 caracteres.",
+      ["estadias.ajustar_precio", "estadias.dar_cortesia"],
+    ),
+    consumidores: [VENTANAS_DEL_PRECIO, VENTANA_DE_PONER],
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

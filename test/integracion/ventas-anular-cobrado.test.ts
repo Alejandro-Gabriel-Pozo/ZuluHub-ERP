@@ -622,6 +622,55 @@ describe.skipIf(base === null)("ventas: anular un ticket cobrado devuelve el din
       expect(await esperadoDeLaSesion(caja)).toBe(0);
     });
 
+    it("el doble clic de verdad: la MISMA anulación cuatro veces a la vez deja una anulación y un solo juego de egresos", async () => {
+      for (let vuelta = 0; vuelta < 3; vuelta += 1) {
+        const e = await m.escenario();
+        const caja = await m.cajaAbierta(e);
+        const t = await vender(e, caja, [["EFECTIVO", "6000.00"]]);
+        const unico = pedido(e, t, caja);
+        const resultados = await Promise.all(
+          [1, 2, 3, 4].map(() => m.casos.anularTicket(e.gerente, unico)),
+        );
+        expect(resultados.some((r) => r.ok)).toBe(true);
+        for (const r of resultados) {
+          if (!r.ok) expect(esConcurrenciaAgotada(r.error), JSON.stringify(r.error)).toBe(true);
+        }
+        expect(resultados.filter((r) => r.ok && !r.valor.yaExistia)).toHaveLength(1);
+        expect(await devueltoPorMedio(t)).toEqual({ EFECTIVO: "6000.00" });
+        expect(await esperadoDeLaSesion(caja)).toBe(0);
+      }
+    });
+
+    it("el mismo «Devolver» (misma clave) cuatro veces a la vez deja un solo egreso", async () => {
+      for (let vuelta = 0; vuelta < 3; vuelta += 1) {
+        const e = await m.escenario();
+        const caja = await m.cajaAbierta(e);
+        const t = await vender(e, caja, [["EFECTIVO", "8000.00"]]);
+        const unico = {
+          claveDeIdempotencia: nuevaClave(),
+          cajaId: caja.cajaId,
+          cobranzaId: t.cobranzaId,
+          lineas: [
+            {
+              medioDePagoId: caja.medios["EFECTIVO"] as string,
+              cuentaDeCobroId: null,
+              importe: ars("3000.00"),
+            },
+          ],
+          motivo: "Producto en mal estado",
+        };
+        const resultados = await Promise.all(
+          [1, 2, 3, 4].map(() => m.caja.devolverDinero(e.gerente, unico)),
+        );
+        expect(resultados.some((r) => r.ok)).toBe(true);
+        for (const r of resultados) {
+          if (!r.ok) expect(esConcurrenciaAgotada(r.error), JSON.stringify(r.error)).toBe(true);
+        }
+        expect(await devueltoPorMedio(t)).toEqual({ EFECTIVO: "3000.00" });
+        expect(await esperadoDeLaSesion(caja)).toBe(5000);
+      }
+    });
+
     it("anular y «Devolver» a la vez sobre la misma cobranza: nunca sale más de lo cobrado y no queda nada a medias", async () => {
       const e = await m.escenario();
       const caja = await m.cajaAbierta(e);
