@@ -1904,3 +1904,24 @@ Si borra los 3 respaldos / El arqueo ciego todos después se declarar? / No se d
   - Anonimizar: el orquestador lee que no hay que sobredimensionarlo y que lo que falte construir de anonimización (vaciado de 3e parte 2, H2 y criterios del punto 6) no se construye. DEC-COM-266, DEC-COM-269 y la migración 0284 quedan. No se marcó ninguna entrada como «no se construye»: falta identificar cuáles son.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-99. Factura final menor que la seña ya facturada
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Primer mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Que?: Responder A o B sobre la factura final menor que la seña ya facturada
+```
+
+- Después de la explicación del orquestador con un ejemplo, el dueño escribió:
+
+```text
+Pero deberia dejar. Mira si transfiere se le hace seña por menos, cancela reserva a tiempo y dice no pasa nada el monto lo uso en restaurante?
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El orquestador lee que el dueño elige la opción B: se puede emitir una factura final menor que la seña ya facturada, y la nota de crédito sale parcial por esa parte, sin bloqueo (DEC-FIS-090, pendiente del OK del dueño).
+  - Queda abierto, sin decidir, para Fiscal y Caja: la seña que no se usa en la estadía y se aplica a otra venta, como el restaurante.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
