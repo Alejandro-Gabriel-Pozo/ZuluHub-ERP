@@ -41,6 +41,8 @@ export const ROTULO_DE_PERILLA: Readonly<Record<string, string>> = {
   cargar_facturas_a_cuenta: "Cargar facturas a la cuenta",
   cargar_facturas_cargadas_a_cuenta: "Cargar facturas a mano a la cuenta",
   corte_de_cargo_de_facturas: "Corte del cargo de facturas",
+  // `cobro_de_senas`: aprobado por delegación del dueño de los textos de la seña (acta A-97). Texto de la consola de plataforma.
+  cobro_de_senas: "Cobro de señas",
 };
 
 export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {
