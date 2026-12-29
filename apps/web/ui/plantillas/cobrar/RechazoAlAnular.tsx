@@ -41,5 +41,14 @@ export function RechazoAlAnular({
       </Aviso>
     );
   }
-  return <ErrorDeRespuesta error={conImportesDeLaPantalla(rechazo)} />;
+  const conImportes = conImportesDeLaPantalla(rechazo);
+  // La nota en trámite es un aviso (como en la pantalla de anular el comprobante), no una falla.
+  if (rechazo.clave === "error.fiscal_nota_en_tramite") {
+    return (
+      <Aviso tono="aviso">
+        <p>{texto({}, conImportes.clave, conImportes.parametros)}</p>
+      </Aviso>
+    );
+  }
+  return <ErrorDeRespuesta error={conImportes} />;
 }

@@ -533,6 +533,7 @@ describe("anular una venta con la factura acreditada en parte", () => {
         /Hay una nota de crédito de \$\s1\.234\.567,89 en trámite en ARCA\./,
       );
       await expect.element(aviso).toBeVisible();
+      expect(aviso.element().closest("[data-tono]")?.getAttribute("data-tono")).toBe("aviso");
       expect(aviso.element().scrollWidth).toBeLessThanOrEqual(aviso.element().clientWidth);
       expect(hoja().getByRole("link").elements()).toHaveLength(0);
     } finally {
