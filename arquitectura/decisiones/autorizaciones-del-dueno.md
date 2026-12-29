@@ -1945,7 +1945,8 @@ Estas queriendo imponer reglas de negocio
 - Anotaciones del orquestador (no son palabras del dueño):
   - El orquestador lee que el dueño no quiere que el sistema condicione al negocio con el orden factura final y después nota, con 4a y 4b juntas como condición para habilitar el cobro de señas, ni con «Facturar la seña» como camino único: serían recomendaciones. La seña se habilitaría con la perilla por cliente y la nota de crédito automática (4b) se sacaría salvo que el dueño la pida (DEC-FIS-091, pendiente del OK del dueño). No se edita ninguna acta anterior.
 - Anotaciones de Registro (no son palabras del dueño):
-  - Por cómo está redactado, lo que sigue a «Para que sepas qué sigue firme» y a cada «idem» parece texto del orquestador pegado por el dueño («sí es tuyo textual», «una propuesta de Fiscal que yo acepté»). Las palabras propias del dueño serían las frases que lo introducen. Falta confirmarlo.
+  - El orquestador confirmó que lo que sigue a «Para que sepas qué sigue firme» y a cada «idem» es texto suyo, pegado por el dueño. Las palabras del dueño son solo las frases que lo introducen: «Eso también es imponer reglas de negocio», «Esta pero no me di cuenta que vos fondicionaste al negocio» e «idem».
+  - El dueño no dijo que se saque la nota de crédito automática: fue una deducción del orquestador. La 4b queda pendiente, sin construir, hasta que el dueño diga si el sistema la propone armada o solo avisa.
   - «Nunca 4a sola» es una decisión del dueño (A-94, punto 1) y sigue asentada en DEC-FIS-083 mientras no confirme el cambio.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
