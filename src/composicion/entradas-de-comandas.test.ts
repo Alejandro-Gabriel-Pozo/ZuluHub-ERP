@@ -128,7 +128,7 @@ describe("entradas de las comandas y de la impresión", () => {
     expect(leerElPedidoDeCambiarNota({ cuentaId: "x", lineaId: OTRO, nota: "a" }).ok).toBe(false);
   });
 
-  it("quitar sin enviar: solo la cuenta y la línea; el motivo y lo demás se descartan", () => {
+  it("quitar sin enviar: la cuenta, la línea y el motivo si hace falta; lo demás se descarta", () => {
     expect(
       leerElPedidoDeQuitarSinEnviar({
         cuentaId: ID,
@@ -136,7 +136,11 @@ describe("entradas de las comandas y de la impresión", () => {
         motivo: "otro",
         sucursalId: "x",
       }),
-    ).toEqual({ ok: true, valor: { cuentaId: ID, lineaId: OTRO } });
+    ).toEqual({ ok: true, valor: { cuentaId: ID, lineaId: OTRO, motivo: "otro" } });
+    expect(leerElPedidoDeQuitarSinEnviar({ cuentaId: ID, lineaId: OTRO })).toEqual({
+      ok: true,
+      valor: { cuentaId: ID, lineaId: OTRO },
+    });
     for (const malo of [{ cuentaId: ID }, { cuentaId: ID, lineaId: "x" }, undefined, null]) {
       expect(leerElPedidoDeQuitarSinEnviar(malo).ok).toBe(false);
     }

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-084",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.»",
+  "que_cambia": "Reemplaza el texto propuesto, que decía «se están facturando» y la factura puede estar emitida. Sin construir.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 13 (d y e). Texto completo: acta A-94."
+}

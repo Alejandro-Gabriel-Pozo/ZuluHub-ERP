@@ -33,7 +33,7 @@ export type NocheElegida = Readonly<{
 export async function armarNochesDeLaEstadia(
   tx: TxDeApp,
   contexto: ContextoOperativo,
-  entrada: EntradaDeFacturaDeEstadia,
+  entrada: Pick<EntradaDeFacturaDeEstadia, "estadiaId" | "sucursalId" | "noches" | "tiposElegidos">,
   cuenta: CargosAFacturar,
 ): Promise<
   Resultado<

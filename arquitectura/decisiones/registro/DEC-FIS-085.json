@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-085",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La factura de la estadía vence hoy de fábrica (o con el plazo del cliente), usa la alícuota vigente al facturar y sale sin precio de lista ni descuento por ahora.",
+  "que_cambia": "La nota de crédito de una seña usa la alícuota con que salió la seña. Pendiente: elegir si se muestra el descuento, de fábrica «no mostrar». Sin construir.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 8 (a, b y c); el enunciado, del orquestador. Acta A-94."
+}

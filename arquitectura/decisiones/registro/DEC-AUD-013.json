@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-013",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Corregir un cobro en efectivo a otro medio lo autoriza un segundo usuario, con la forma del plan B; si no hay quien, se corrige, queda «sin autorizar» y va primero en «Para revisar».",
+  "que_cambia": "Hasta que exista esa autorización: motivo y «Para revisar». Sin construir. Después de migrar, salvo que no lleve migración, sirva solo y no repita el ensayo.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 20; el enunciado, del orquestador. Acta A-94."
+}

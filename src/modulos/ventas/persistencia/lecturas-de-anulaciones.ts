@@ -36,6 +36,10 @@ export type AnulacionDelInforme = Readonly<{
   ticket: number | null;
   /** Solo en PRODUCTO: si la línea había salido en una comanda. */
   enviada: boolean | null;
+  /** PRODUCTO y CUENTA: la cuenta ya se le había mostrado al cliente (`cuenta_mostrada`) cuando se anuló. */
+  cuentaMostrada: boolean;
+  /** Solo en TICKET: estaba cargado a la cuenta corriente de un cliente. */
+  aCuentaCorriente: boolean;
   /** Solo en PRODUCTO: ver `quePasoConElProducto`. */
   quePaso: QuePasoConElProducto | null;
 }>;
@@ -96,7 +100,7 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
              and fecha_de_negocio_de(c.empresa_id, c.sucursal_id, c.resuelta_en) between ${desde}::date and ${hasta}::date
              and coalesce(c.motivo, '') <> all(${MOTIVOS_QUE_NO_SON_ANULACION}::text[])
         ), tickets as (
-          select t.id, t.cuenta_id, t.numero, k.ejemplar_base_id, e.total as importe, k.hecha_por as quien, k.hecha_en as cuando, k.motivo
+          select t.id, t.cuenta_id, t.numero, t.cargado_a_parte_id is not null as a_cuenta_corriente, k.ejemplar_base_id, e.total as importe, k.hecha_por as quien, k.hecha_en as cuando, k.motivo
             from ticket_correccion k
             join ticket t on t.empresa_id = k.empresa_id and t.id = k.ticket_id
             join ticket_ejemplar e on e.empresa_id = k.empresa_id and e.id = k.ejemplar_base_id
@@ -147,17 +151,21 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
           select 'PRODUCTO' as tipo, l.id as linea_id, l.quien, l.cuando, l.descripcion as producto, l.cantidad, l.importe, l.motivo, l.cuenta_id,
                  null::integer as ticket,
                  exists (select 1 from ascendencia a join renglon_de_envio r on r.empresa_id = ${empresa} and r.linea_id = a.nodo where a.linea_id = l.id) as enviada,
-                 (select a.destino from anulacion_posterior a where a.empresa_id = ${empresa} and a.linea_id = l.id) as destino
+                 (select a.destino from anulacion_posterior a where a.empresa_id = ${empresa} and a.linea_id = l.id) as destino,
+                 exists (select 1 from cuenta_mostrada v where v.empresa_id = ${empresa} and v.cuenta_id = l.cuenta_id and v.mostrada_en < l.cuando) as mostrada,
+                 false as a_cuenta_corriente
             from lineas l
           union all
-          select 'CUENTA', null, quien, cuando, null, null, importe, motivo, id, null, null, null from cuentas
+          select 'CUENTA', null, quien, cuando, null, null, importe, motivo, id, null, null, null,
+                 exists (select 1 from cuenta_mostrada v where v.empresa_id = ${empresa} and v.cuenta_id = c.id and v.mostrada_en < c.cuando), false
+            from cuentas c
           union all
-          select 'TICKET', null, quien, cuando, null, null, importe, motivo, cuenta_id, numero, null, null from tickets
+          select 'TICKET', null, quien, cuando, null, null, importe, motivo, cuenta_id, numero, null, null, false, a_cuenta_corriente from tickets
         )`;
 
       const detalle = await sql<Fila>`${base}
         select b.tipo, b.quien, b.cuando, b.producto, b.cantidad::text as cantidad, b.importe::numeric(18,2)::text as importe, b.motivo,
-               b.ticket, b.enviada, b.destino, m.numero as mesa
+               b.ticket, b.enviada, b.destino, b.mostrada, b.a_cuenta_corriente, m.numero as mesa
           from bajas b
           left join ocupacion_de_mesa o on o.empresa_id = ${empresa} and o.cuenta_id = b.cuenta_id
           -- Una parte de una cuenta dividida no ocupa mesa: la mesa es la de la cuenta madre.
@@ -191,6 +199,8 @@ export function crearLecturasDeAnulaciones(db: Kysely<VentasDb>): LecturasDeAnul
           mesa: f["mesa"] === null ? null : Number(f["mesa"]),
           ticket: f["ticket"] === null ? null : Number(f["ticket"]),
           enviada: f["enviada"] === null ? null : f["enviada"] === true,
+          cuentaMostrada: f["mostrada"] === true,
+          aCuentaCorriente: f["a_cuenta_corriente"] === true,
           quePaso:
             f["tipo"] === "PRODUCTO"
               ? quePasoConElProducto({
