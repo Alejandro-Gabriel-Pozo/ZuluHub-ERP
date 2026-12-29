@@ -94,7 +94,7 @@ export function BloqueDeFactura({
           etiqueta: textos.tiposDeFactura[t] ?? t,
         }))}
       />
-      <div className={estilos["fila"]}>
+      <>
         <SelectorDePuntoDeVenta
           acciones={puntosDeVenta}
           proveedorId={proveedorId}
@@ -115,7 +115,7 @@ export function BloqueDeFactura({
             cambiar({ numero });
           }}
         />
-      </div>
+      </>
       <Campo
         dato="fecha-de-factura"
         etiqueta={textos.fechaDeLaFactura}

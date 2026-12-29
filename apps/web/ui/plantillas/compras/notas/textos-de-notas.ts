@@ -30,6 +30,9 @@ export type TextosDeNotas = Readonly<{
   puntoDeVenta: string;
   darDeAltaOtroPuntoDeVenta: string;
   agregarPuntoDeVenta: string;
+  numeroDelPuntoDeVenta: string;
+  declaralosEnLaFicha: string;
+  sinConexion: string;
   numero: string;
   fecha: string;
   periodo: string;
@@ -77,6 +80,9 @@ export function textosDeNotas(): TextosDeNotas {
     puntoDeVenta: texto({}, "fiscal.pantalla.rotulo_punto_de_venta"),
     darDeAltaOtroPuntoDeVenta: texto({}, "compras.factura.dar_de_alta_otro_punto_de_venta"),
     agregarPuntoDeVenta: texto({}, "compras.ficha.agregar_punto_de_venta"),
+    numeroDelPuntoDeVenta: texto({}, "compras.ficha.numero_del_punto_de_venta"),
+    declaralosEnLaFicha: texto({}, "compras.error.puntos_de_venta_donde"),
+    sinConexion: texto({}, "conexion.no_se_puede_enviar"),
     numero: texto({}, "compras.recepcion.numero"),
     fecha: texto({}, "fiscal.pantalla.rotulo_fecha"),
     periodo: texto({}, "compras.factura.periodo"),

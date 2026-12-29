@@ -153,7 +153,7 @@ export function FormularioDeCargarNota({
             etiqueta: nombreDelTipo(t),
           }))}
         />
-        <div className={estilos["fila"]}>
+        <>
           <SelectorDePuntoDeVenta
             acciones={puntosDeVenta}
             proveedorId={proveedorId}
@@ -174,7 +174,7 @@ export function FormularioDeCargarNota({
               cambiar({ numero });
             }}
           />
-        </div>
+        </>
         <Campo
           dato="fecha-de-factura"
           etiqueta={textos.fecha}
