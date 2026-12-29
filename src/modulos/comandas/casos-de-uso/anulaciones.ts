@@ -286,12 +286,22 @@ async function renglonDeSalidaDe(
   return null;
 }
 
-export type EntradaDeQuitarSinEnviar = Readonly<{ cuentaId: string; lineaId: string }>;
-export type SalidaDeQuitarSinEnviar = Readonly<{ yaEstabaQuitada: boolean }>;
+export type EntradaDeQuitarSinEnviar = Readonly<{
+  cuentaId: string;
+  lineaId: string;
+  /** Solo hace falta si la cuenta ya se mostró. */
+  motivo?: string | undefined;
+}>;
+/** `faltaElMotivo`: la cuenta ya se mostró y no vino el motivo; no se escribió nada. */
+export type SalidaDeQuitarSinEnviar = Readonly<{
+  yaEstabaQuitada: boolean;
+  faltaElMotivo?: true;
+}>;
 
 /**
  * `quitarSinEnviar` (E7 §3.5, D114): quitar un plato que todavía no se mandó a cocina se hace sin trámite (no se pide texto: el motivo es el código
- * interno `SIN_ENVIAR`) y no imprime nada. Con el plato ya enviado, `LINEA_YA_ENVIADA` (para eso, `anularItemEnviado`). Repetir devuelve `yaEstabaQuitada`.
+ * interno `SIN_ENVIAR`) y no imprime nada. Con la cuenta ya MOSTRADA (impresa o abierto el cobro, DEC-VEN-150) baja lo que el cliente vio: pide el motivo de una persona (dueño, 29/12/2026,
+ * DEC-SAL-028). Con el plato ya enviado, `LINEA_YA_ENVIADA` (para eso, `anularItemEnviado`). Repetir devuelve `yaEstabaQuitada`.
  */
 async function quitar(
   tx: TxDeComandas,
@@ -312,15 +322,19 @@ async function quitar(
   if (linea === null || linea.cuentaId !== cuenta.id) return err("LINEA_NO_ENCONTRADA");
   const fila = await tx.envios.filaDeComanda(empresaId, linea.id);
   if (fila !== null && fila.envioId !== null) return err("LINEA_YA_ENVIADA");
+  const escrito = entrada.motivo?.trim() ?? "";
   if (linea.estado !== "VIGENTE") {
-    return linea.motivoDeAnulacion === MOTIVO_SIN_ENVIAR
-      ? ok({ yaEstabaQuitada: true })
-      : err("LINEA_NO_VIGENTE");
+    const repetido =
+      linea.motivoDeAnulacion === MOTIVO_SIN_ENVIAR ||
+      (escrito !== "" && linea.motivoDeAnulacion === escrito);
+    return repetido ? ok({ yaEstabaQuitada: true }) : err("LINEA_NO_VIGENTE");
   }
+  const mostrada = await tx.cuentasMostradas.estaMostrada(empresaId, cuenta.id);
+  if (mostrada && escrito === "") return ok({ yaEstabaQuitada: false, faltaElMotivo: true });
   const anulada = await anularLineaEnTx(tx, contexto, persona.valor, {
     cuentaId: cuenta.id,
     lineaId: linea.id,
-    motivoDelSistema: MOTIVO_SIN_ENVIAR,
+    ...(mostrada ? { motivo: escrito } : { motivoDelSistema: MOTIVO_SIN_ENVIAR }),
   });
   if (!anulada.ok) return anulada;
   return ok({ yaEstabaQuitada: anulada.valor.yaEstabaAnulada });

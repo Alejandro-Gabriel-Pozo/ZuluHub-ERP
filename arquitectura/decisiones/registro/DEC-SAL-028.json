@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-028",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "CLIENTE",
+  "decision": "Con la cuenta ya mostrada, quitar un plato sin enviar pide el motivo. Mostrada es haberla impreso o haber abierto el cobro.",
+  "que_cambia": "Antes se quitaba sin escribir nada y bajaba un total que el cliente ya había visto. No pide autorización todavía.",
+  "donde": "Dueño 29/12/2026, auditoría de plata punto 16 (vía Padre): «el motivo puede entrar antes»; src/modulos/comandas/casos-de-uso/anulaciones.ts"
+}
