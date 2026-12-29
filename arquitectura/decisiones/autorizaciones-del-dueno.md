@@ -2336,3 +2336,22 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
 
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-114. Comensales, tickets de otros días, anular un plato y combos con IVA distinto
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS 45 A 48 (29/12)
+45. a, con un cambio: no es obligatorio y no propone 1. Queda «Sin cargar» y se puede completar en cualquier momento, hasta cobrar. - Las mesas sin cargar no cuentan como una persona: en los informes van aparte («{n} mesas sin comensales cargados») y no entran en el promedio por cubierto ni en la rotación. - Si alguna empresa lo quiere obligatorio, lo enciende en su configuración. - Si hoy la base lo exige y hace falta migración, va después de migrar. Decímelo.
+46. a. Selector de fecha y búsqueda por número, mesa o importe. - Muestra solo las sucursales que esa persona puede ver. - Desde ahí se ve y se reimprime. Anular o devolver sigue las reglas de siempre, y no modifica una caja ya cerrada. - Sin migración: puede ir antes, si no obliga a repetir el ensayo.
+47. a. La corrección por renglón va después de migrar. Mientras tanto se usa «Devolver» por el importe del plato. - Que la pantalla avise que el stock no cambia: «La devolución no devuelve el producto al stock.» Si el plato no se consumió, se corrige con un ajuste. - Cuando se construya: elegir el renglón devuelve la plata, resuelve el stock y deja pendiente la nota de crédito, todo junto o nada.
+48. b, como el 14/11. Lo del 22/12 lo propuso un asistente y queda sin efecto. - El reparto es en proporción al precio suelto de cada producto, y suma exacto, al centavo. - En la factura, cada parte va con su IVA. En el ticket, el cliente ve el combo a un solo precio. - Si a un producto le falta el precio suelto, lo avisa al armar el combo. Al vender nunca traba. - Antes de encenderlo, que Fiscal revise la forma de repartir y me diga si hay que consultarla con el contador. - Va cuando se haga la pantalla de combos. No es para ahora.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Contesta lo que en A-113 (punto 44) había quedado sin decidir: 45, comensales obligatorios; 46, tickets de ayer; 47, anular un solo plato; 48, combos con IVA distinto.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
