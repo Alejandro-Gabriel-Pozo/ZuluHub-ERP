@@ -25,6 +25,8 @@ export function useUnaAccionALaVez() {
   useEffect(() => {
     if (!sinConfirmar) return;
     const releer = () => {
+      // Releída la mesa se ve qué entró: el aviso ya no dice nada (antes quedaba «Sin conexión» hasta la próxima acción).
+      setError(null);
       router.refresh();
     };
     window.addEventListener("online", releer);
@@ -51,6 +53,8 @@ export function useUnaAccionALaVez() {
       }
     } catch {
       setError(ERROR_SIN_RESPUESTA);
+      // Con internet, el que no contestó fue el servidor: se relee ya, porque lo pedido pudo haber entrado.
+      if (navigator.onLine) router.refresh();
     } finally {
       enVuelo.current = false;
       setOcupado(false);

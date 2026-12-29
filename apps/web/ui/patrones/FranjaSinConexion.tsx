@@ -1,5 +1,7 @@
+import { useContext } from "react";
 import { texto as textoDelCatalogo } from "../../../../src/capacidades/vocabulario/vocabulario";
 import { Icono } from "../iconos/Icono";
+import { YaHayFranja } from "./FranjaDelArmazon.cliente";
 import { useHaySinConfirmar } from "./envios-sin-confirmar";
 import { useEnLinea } from "./useEnLinea";
 import estilos from "./FranjaSinConexion.module.css";
@@ -18,7 +20,8 @@ export function FranjaSinConexion({ texto }: PropsDeFranjaSinConexion) {
   const enLinea = useEnLinea();
   // Con algo mandado sin confirmar no se puede decir que no se envió nada (dueño, 28/12/2026; DEC-VEN-166).
   const sinConfirmar = useHaySinConfirmar();
-  if (enLinea) return null;
+  const repetida = useContext(YaHayFranja);
+  if (enLinea || repetida) return null;
   return (
     <div className={estilos["franja"]} role="status">
       <Icono clave="sin-conexion" tamano="medio" decorativo />

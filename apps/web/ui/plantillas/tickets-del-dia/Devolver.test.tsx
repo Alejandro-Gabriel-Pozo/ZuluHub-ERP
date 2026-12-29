@@ -624,3 +624,28 @@ describe("devolver y anular una devolución sin respuesta", () => {
     expect(new Set(devolver.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
   });
 });
+
+describe("«Devolver» sin respuesta en un teléfono", () => {
+  it.each(["24px", "28px"])("a 360×640 con letra %s es accesible", async (letra) => {
+    await page.viewport(360, 640);
+    try {
+      document.documentElement.style.fontSize = letra;
+      const { elemento } = armar(HOJA, {
+        devolver: () => Promise.reject(new Error("red cortada")),
+      });
+      await render(elemento(FICHA));
+      await userEvent.click(boton("Devolver"));
+      const hoja = page.getByRole("dialog");
+      await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "1000");
+      await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+      await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+      await expect
+        .element(page.getByText("Todavía no figura la devolución.", { exact: false }))
+        .toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      await page.viewport(1280, 720);
+    }
+  });
+});
