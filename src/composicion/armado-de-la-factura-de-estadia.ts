@@ -90,12 +90,14 @@ export function consumosElegidos(
 
 /** La identidad de un receptor para comparar: tipo y número de documento en su forma canónica. Dos sin identificar son el mismo: SUPUESTO (DEC-FIS-109). */
 function claveDeDocumento(tipo: unknown, numero: unknown): string {
-  if (tipo === undefined || tipo === "SIN_IDENTIFICAR") return "SIN_IDENTIFICAR";
+  // Lo que no sea texto no identifica a nadie: cuenta como sin identificar y la emisión lo rechaza por el dato.
+  if (typeof tipo !== "string" || tipo === "SIN_IDENTIFICAR") return "SIN_IDENTIFICAR";
+  const escrito = typeof numero === "string" ? numero.trim() : "";
   const canonico = numeroDeDocumentoDesdeTexto(
     tipo as Parameters<typeof numeroDeDocumentoDesdeTexto>[0],
-    String(numero ?? "").trim(),
+    escrito,
   );
-  return `${String(tipo)}:${canonico.ok ? canonico.valor : String(numero)}`;
+  return `${tipo}:${canonico.ok ? canonico.valor : escrito}`;
 }
 
 const documentoDe = (receptor: SeleccionDeEstadia["receptor"]): string => {
