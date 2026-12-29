@@ -58,6 +58,7 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
             <Texto variante="suave">{textos.sinResultados}</Texto>
           ) : (
             <FormularioDePedirPago
+              proveedor={proveedorNombre ?? "—"}
               accion={pedirPagoAccion.bind(null, id, nuevaClaveDeCuenta())}
               facturas={facturasParaElegir(facturas)}
               rutaDeVuelta={rutaDeLaFichaDelProveedor(id)}
