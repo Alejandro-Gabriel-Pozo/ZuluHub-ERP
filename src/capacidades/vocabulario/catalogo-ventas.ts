@@ -159,6 +159,19 @@ export const TEXTOS_DE_VENTAS = {
     usos: [USO_DE_TEXTOS_DEL_ENVIO],
     fuente: { decision: "DEC-VEN-168" },
   },
+  "ventas.envio.ver_si_entro": {
+    porDefecto: "Ver si entró",
+    largoMaximo: 20,
+    usos: [USO_DE_TEXTOS_DEL_ENVIO],
+    fuente: { decision: "DEC-VEN-170" },
+  },
+  "ventas.envio.revisado_a_las": {
+    porDefecto: "Revisado a las {hora}.",
+    largoMaximo: 40,
+    marcadores: ["hora"],
+    usos: [USO_DE_TEXTOS_DEL_ENVIO],
+    fuente: { decision: "DEC-VEN-170" },
+  },
   "ventas.envio.devolucion_verificando": {
     porDefecto: "Verificando la devolución. Todavía no se sabe si entró.",
     largoMaximo: 130,

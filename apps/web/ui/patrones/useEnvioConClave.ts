@@ -53,6 +53,10 @@ export type EnvioConClave<R, E> = Readonly<{
   enviar: () => void;
   /** Vuelve a «en reposo» después de mostrar un resultado. */
   reiniciar: () => void;
+  /**
+   * El resultado se supo por OTRA vía (se preguntó y el servidor ya lo tiene registrado): el intento terminó y no se reintenta más. Con un pedido en vuelo no hace nada: su respuesta manda.
+   */
+  resuelto: () => void;
   puedeEnviar: boolean;
   /**
    * Quedó sin respuesta y ya no va a reintentar solo. Quien lo quiera puede volver a ofrecer el botón: `enviar` reintenta con la MISMA clave. Con conexión, y sin un pedido en vuelo.
@@ -141,6 +145,12 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
     setEstado({ tipo: "reposo" });
   }, []);
 
+  const resuelto = useCallback(() => {
+    if (enVuelo.current) return;
+    clave.current = null;
+    setEstado({ tipo: "reposo" });
+  }, []);
+
   const puedeEnviar = enLinea && !enCurso && estado.tipo !== "incierto";
   const motivoQueNoPuede = !enLinea
     ? opciones.textos.sinConexion
@@ -158,6 +168,7 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
     enCurso,
     enviar,
     reiniciar,
+    resuelto,
     puedeEnviar,
     sinRespuesta,
     apagado: bloqueado && !sinRespuesta,

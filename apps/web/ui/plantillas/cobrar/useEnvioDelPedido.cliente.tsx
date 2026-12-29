@@ -13,6 +13,8 @@ export type EnvioDelPedido<R> = Readonly<{
   enviar: (pedido: Readonly<Record<string, unknown>>) => void;
   /** El último error inesperado devuelto como valor, mientras el intento sigue incierto (para mostrar su referencia `PD-…`). */
   inesperado: ErrorPublico | null;
+  /** El cobro apareció registrado al preguntar: se suelta lo fijado y no se reintenta. */
+  resolver: () => void;
 }>;
 
 type Opciones<R> = Readonly<{
@@ -64,6 +66,12 @@ export function useEnvioDelPedido<R>({
   return {
     envio,
     inesperado,
+    resolver: () => {
+      if (envio.enCurso) return;
+      fijado.current = null;
+      setInesperado(null);
+      envio.resuelto();
+    },
     enviar: (pedido) => {
       delToque.current = pedido;
       envio.enviar();

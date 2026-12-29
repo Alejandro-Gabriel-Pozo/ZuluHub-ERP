@@ -5,6 +5,7 @@ import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Texto } from "../../primitivas/Texto";
 import { VistaDelCobroRecuperado } from "../cobrar/CobroRecuperado.cliente";
 import { NoSePudoRevisar } from "../cobrar/NoSePudoRevisar";
+import { ProveedorDeLaConsultaDeLaVenta } from "../cobrar/useRevisarSiEntro.cliente";
 import { useCobroRegistrado, type PreguntarPorLaVenta } from "../cobrar/useCobroRegistrado.cliente";
 import {
   PantallaDeVentaRapida,
@@ -74,10 +75,12 @@ export function VentaRapidaConRecuperacion({
         </div>
       )}
       <div hidden={recuperado !== null}>
-        <PantallaDeVentaRapida
-          {...venta}
-          cobro={cobro === undefined ? undefined : { ...cobro, registro }}
-        />
+        <ProveedorDeLaConsultaDeLaVenta preguntar={preguntar}>
+          <PantallaDeVentaRapida
+            {...venta}
+            cobro={cobro === undefined ? undefined : { ...cobro, registro }}
+          />
+        </ProveedorDeLaConsultaDeLaVenta>
       </div>
     </>
   );
