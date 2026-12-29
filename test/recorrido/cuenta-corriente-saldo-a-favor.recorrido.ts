@@ -235,5 +235,36 @@ describe.skipIf(base === null)(
       await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
       expect(vigilante.tomar()).toEqual([]);
     });
+
+    it("dos pestañas: la segunda pide más de lo que quedó; el rechazo queda a la vista con el saldo nuevo y lo elegido", async () => {
+      const ruta = `${RUTA_DE_COBRAR_DEUDA}/${sembrado.clienteId}/saldo-a-favor`;
+      const elegirYEscribir = async (p: Page, monto: string) => {
+        const combo = p.getByRole("combobox", { name: "Saldo a favor", exact: true });
+        await combo.selectOption({ index: 1 });
+        await p
+          .getByRole("combobox", { name: "Deuda a la que se aplica" })
+          .selectOption({ index: 1 });
+        await p.getByRole("textbox", { name: "Importe a aplicar" }).fill(monto);
+      };
+      // Quedan $200 a favor; las dos pestañas se abren con ese saldo.
+      await ir(ruta);
+      const segunda = await contexto.newPage();
+      await segunda.goto(`${mundo.url}${ruta}`);
+      await segunda.waitForLoadState("networkidle");
+      await elegirYEscribir(segunda, "200");
+      await elegirYEscribir(pagina, "150");
+      await pagina.getByRole("button", { name: "Aplicar", exact: true }).click();
+      await pagina.getByText("$ 50,00", { exact: true }).waitFor();
+      const imputado = await imputadoAFavor();
+
+      await segunda.getByRole("button", { name: "Aplicar", exact: true }).click();
+      await segunda.getByText("$ 50,00", { exact: true }).waitFor();
+      await segunda.getByRole("alert").first().waitFor();
+      expect(
+        await segunda.getByRole("textbox", { name: "Importe a aplicar" }).inputValue(),
+      ).toContain("200");
+      expect(await imputadoAFavor()).toBe(imputado);
+      await segunda.close();
+    });
   },
 );

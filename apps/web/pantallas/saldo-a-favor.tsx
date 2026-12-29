@@ -29,8 +29,6 @@ export function paginaDelSaldoAFavor(parteId: string) {
       const hoja = respuesta.dato;
       return (
         <PantallaDeSaldoAFavor
-          // Después de aplicar o deshacer la página se relee: una hoja nueva es un formulario nuevo (y una clave nueva).
-          key={`${hoja.saldoAFavor.monto}-${String(hoja.aplicaciones.length)}`}
           hoja={hoja}
           textos={textos}
           conexion={{

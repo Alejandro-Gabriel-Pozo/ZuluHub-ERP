@@ -155,6 +155,51 @@ describe("PantallaDeSaldoAFavor", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("otra persona usó el saldo: la hoja se relee y el rechazo sigue a la vista con lo elegido; al mandar de nuevo se olvida", async () => {
+    let rechaza = true;
+    const aplicar = vi.fn<Accion>(() =>
+      Promise.resolve(
+        rechaza ? { ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") } : HECHO,
+      ),
+    );
+    const pantalla = (hoja: HojaDeSaldoAFavor) => (
+      <PantallaDeSaldoAFavor
+        hoja={hoja}
+        textos={textosDeSaldoAFavor()}
+        conexion={CONEXION}
+        puedeAplicar
+        puedeDeshacer
+        aplicar={aplicar}
+        deshacer={() => Promise.resolve(HECHO)}
+        hrefDeLaFicha={null}
+      />
+    );
+    const vista = await render(pantalla(HOJA));
+    const credito = page.getByRole("combobox", { name: "Saldo a favor" });
+    const importe = page.getByRole("textbox", { name: "Importe a aplicar" });
+    await userEvent.selectOptions(credito, "credito-1");
+    await userEvent.fill(importe, "300");
+    tocar(boton("Aplicar"));
+    const rechazo = page.getByText("Esta acción no está permitida");
+    await expect.element(rechazo).toBeVisible();
+    await vi.waitFor(() => {
+      expect(refrescar).toHaveBeenCalled();
+    });
+    await vista.rerender(pantalla({ ...HOJA, saldoAFavor: { moneda: "ARS", monto: "300.00" } }));
+    await expect.element(page.getByText("$ 300,00", { exact: true })).toBeVisible();
+    await expect.element(rechazo).toBeVisible();
+    await expect.element(credito).toHaveValue("credito-1");
+    await expect.element(importe).toHaveValue("300,00");
+    rechaza = false;
+    tocar(boton("Aplicar"));
+    await expect.element(rechazo).not.toBeInTheDocument();
+    expect(aplicar).toHaveBeenCalledTimes(2);
+    const claves = aplicar.mock.calls.map(
+      (c) => (c[0] as Record<string, unknown>)["claveIdempotencia"],
+    );
+    expect(claves[0]).not.toBe(claves[1]);
+  });
+
   it("deshacer manda el par sin importe", async () => {
     const { deshacer } = await saldo();
     tocar(boton("Deshacer"));

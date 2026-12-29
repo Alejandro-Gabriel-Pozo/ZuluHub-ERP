@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useId } from "react";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { CampoImporte } from "../../componentes/CampoImporte";
@@ -58,11 +58,36 @@ function useRefrescarAlTerminar(hecho: boolean) {
   }, [hecho, router]);
 }
 
+/** Lo que se había elegido y el rechazo del servidor: sobreviven a la relectura de la hoja. */
+type Conservado = Readonly<{
+  rechazo: ErrorPublico;
+  creditoId: string;
+  cargoId: string;
+  importe: string;
+}>;
+
+/**
+ * Cada hoja releída (otro saldo u otra aplicación) es un formulario nuevo, con su clave de idempotencia nueva. Si el servidor había rechazado (por ejemplo, porque otra persona usó el saldo), el
+ * formulario nuevo conserva lo elegido y deja el rechazo a la vista: sin eso, quedaría vacío y parecería que se aplicó. Se olvida en el próximo envío.
+ */
+export function PantallaDeSaldoAFavor(props: PropsDePantallaDeSaldoAFavor) {
+  const [conservado, setConservado] = useState<Conservado | null>(null);
+  const { hoja } = props;
+  return (
+    <HojaDelSaldo
+      key={`${hoja.saldoAFavor.monto}-${String(hoja.aplicaciones.length)}`}
+      {...props}
+      conservado={conservado}
+      conservar={setConservado}
+    />
+  );
+}
+
 /**
  * «Aplicar saldo a favor» (T1b-2b; maqueta T1b-2, B): el saldo a favor del cliente, la deuda a la que se aplica, el importe y «Aplicar»; debajo, cada aplicación vigente con «Deshacer». El saldo a favor
  * que se usa lo elige quien cobra (siempre a mano) y lo que se deshace lo decide el servidor. Cada envío lleva su clave de idempotencia (un doble clic o un reintento no aplica ni deshace dos veces) y, al terminar, la página se relee.
  */
-export function PantallaDeSaldoAFavor({
+function HojaDelSaldo({
   hoja,
   textos,
   conexion,
@@ -73,14 +98,22 @@ export function PantallaDeSaldoAFavor({
   deshacer,
   hrefDeLaFicha,
   esperaEntreVerificacionesMs,
-}: PropsDePantallaDeSaldoAFavor) {
+  conservado,
+  conservar,
+}: PropsDePantallaDeSaldoAFavor &
+  Readonly<{ conservado: Conservado | null; conservar: (c: Conservado | null) => void }>) {
   const idDelTitulo = useId();
   const creditos = creditosParaElegir(hoja);
   const deudas = deudasParaElegir(hoja, textos);
   // Siempre a mano: aunque haya un solo saldo a favor, queda sin elegir hasta que la persona lo elige (DEC-CCL-017).
-  const [creditoId, setCreditoId] = useState("");
-  const [cargoId, setCargoId] = useState(deudas.length === 1 ? (deudas[0]?.valor ?? "") : "");
-  const [importe, setImporte] = useState("");
+  const sigue = (opciones: readonly Readonly<{ valor: string }>[], valor: string | undefined) =>
+    opciones.some((o) => o.valor === valor) ? valor : undefined;
+  const [creditoId, setCreditoId] = useState(() => sigue(creditos, conservado?.creditoId) ?? "");
+  const [cargoId, setCargoId] = useState(
+    () =>
+      sigue(deudas, conservado?.cargoId) ?? (deudas.length === 1 ? (deudas[0]?.valor ?? "") : ""),
+  );
+  const [importe, setImporte] = useState(conservado?.importe ?? "");
   const { envio, enviar, inesperado } = useEnvioDelPedido<Hecho>({
     mandar: aplicar,
     textos: conexion,
@@ -88,7 +121,12 @@ export function PantallaDeSaldoAFavor({
   });
   const hecho = envio.estado.tipo === "hecho";
   // También tras un rechazo: otra persona pudo haber usado el saldo, y lo que se muestra tiene que ser lo de la base.
-  useRefrescarAlTerminar(hecho || envio.estado.tipo === "rechazado");
+  const rechazo = envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null;
+  useEffect(() => {
+    if (rechazo !== null) conservar({ rechazo, creditoId, cargoId, importe });
+  }, [rechazo, creditoId, cargoId, importe, conservar]);
+  useRefrescarAlTerminar(hecho || rechazo !== null);
+  const aLaVista = rechazo ?? (envio.enCurso || hecho ? null : (conservado?.rechazo ?? null));
   const excedido = topeSuperado(hoja, creditoId, cargoId, importe);
   const congelado = envio.enCurso || envio.estado.tipo === "incierto" || hecho;
   const puede = sePuedeAplicar({ hoja, puede: puedeAplicar, creditoId, cargoId, importe });
@@ -133,7 +171,7 @@ export function PantallaDeSaldoAFavor({
           )}
         </Aviso>
       )}
-      {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
+      {aLaVista === null ? null : <ErrorDeRespuesta error={aLaVista} />}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
       <div className={estilos["acciones"]}>
         {hrefDeLaFicha === null ? null : (
@@ -148,7 +186,9 @@ export function PantallaDeSaldoAFavor({
           enviando={envio.enCurso}
           textoEnviando={conexion.enviando}
           alTocar={() => {
-            if (puede) enviar(pedidoDeAplicar(hoja, creditoId, cargoId, importe));
+            if (!puede) return;
+            conservar(null);
+            enviar(pedidoDeAplicar(hoja, creditoId, cargoId, importe));
           }}
         >
           {textos.aplicar}
@@ -187,6 +227,9 @@ export function PantallaDeSaldoAFavor({
                     puede={puedeDeshacer}
                     motivo={motivoSinDeshacer}
                     deshacer={deshacer}
+                    alMandar={() => {
+                      conservar(null);
+                    }}
                     esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
                   />
                 ))}
@@ -207,6 +250,7 @@ function FilaDeAplicacion({
   puede,
   motivo,
   deshacer,
+  alMandar,
   esperaEntreVerificacionesMs,
 }: Readonly<{
   hoja: HojaDeSaldoAFavor;
@@ -216,6 +260,7 @@ function FilaDeAplicacion({
   puede: boolean;
   motivo: string | null | undefined;
   deshacer: Accion;
+  alMandar: () => void;
   esperaEntreVerificacionesMs: number | undefined;
 }>) {
   const { envio, enviar, inesperado } = useEnvioDelPedido<Hecho>({
@@ -237,7 +282,9 @@ function FilaDeAplicacion({
           enviando={envio.enCurso}
           textoEnviando={conexion.enviando}
           alTocar={() => {
-            if (puede) enviar(pedidoDeDeshacer(hoja, aplicacion));
+            if (!puede) return;
+            alMandar();
+            enviar(pedidoDeDeshacer(hoja, aplicacion));
           }}
         >
           {textos.deshacer}
