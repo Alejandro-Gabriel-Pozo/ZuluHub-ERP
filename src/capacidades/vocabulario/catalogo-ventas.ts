@@ -13,11 +13,6 @@ const USO_DE_TEXTOS_DE_COBRAR = {
   archivo: "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
   nombre: "textosDeCobrar",
 } as const;
-const USO_DE_TEXTOS_DEL_ENVIO = {
-  como: "FUNCION",
-  archivo: "apps/web/ui/patrones/AvisoDeEnvio.tsx",
-  nombre: "textosDelEnvio",
-} as const;
 const FUENTE_DE_COBRAR_COMO_LA_MAQUETA = { decision: "DEC-0769" } as const;
 const USO_DE_TEXTOS_DE_TICKETS_DEL_DIA = {
   como: "FUNCION",

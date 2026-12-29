@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-173",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Sin confirmar: el mostrador queda congelado, sobrevive al menú en la pestaña, en la mesa reemplaza solo Cobrar y al anular va donde estaba Anular.",
+  "que_cambia": "Supuestos sobre DEC-VEN-171. El del mostrador congelado lo mantiene el padre: cargar lo mismo dos veces cobra y descuenta stock dos veces.",
+  "donde": "Supuestos del orquestador. apps/web/ui/plantillas/cobrar/LoPendiente.cliente.tsx"
+}
