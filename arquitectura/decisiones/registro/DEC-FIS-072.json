@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-072",
+  "fecha": "2026-12-28",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Un comprobante de servicios no se puede crear con vencimiento de pago anterior al día de Argentina en que se pide: ARCA lo rechaza (10036).",
+  "que_cambia": "Antes se creaba y lo rechazaba ARCA; ahora se frena al pedirlo, con el mensaje existente de fechas de servicio. La demora hasta reservar el número queda para la migración 0301.",
+  "donde": "Padre 28/12, opción (a) del plan P3. src/modulos/fiscal/dominio/comprobante-nuevo.ts"
+}

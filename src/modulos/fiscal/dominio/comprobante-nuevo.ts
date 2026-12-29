@@ -131,7 +131,7 @@ export type ContextoDeEmision = Readonly<{
   ambiente: Ambiente;
   origen: OrigenDeComprobante;
   emisor: InstantaneaDeEmisor;
-  /** El día de hoy en Argentina: el piso del vencimiento de pago que hereda una nota de crédito. */
+  /** El día de hoy en Argentina: el piso del vencimiento de pago (el que se escribe y el que hereda una nota de crédito). */
   hoy: FechaCivil;
 }>;
 
@@ -210,10 +210,16 @@ export function modoDePrecioAdmitido(letra: LetraDeComprobante, modo: ModoDePrec
   return letra !== "C" || modo === "IVA_INCLUIDO";
 }
 
-function servicioValido(concepto: Concepto, servicio: PeriodoDeServicio | null): boolean {
+function servicioValido(
+  concepto: Concepto,
+  servicio: PeriodoDeServicio | null,
+  hoy: FechaCivil,
+): boolean {
   if (concepto === "PRODUCTOS") return servicio === null;
   // Las fechas son `YYYY-MM-DD`: el orden del texto es el orden del calendario.
-  return servicio !== null && servicio.desde <= servicio.hasta;
+  // El vencimiento de pago no puede ser anterior a la fecha del comprobante (ARCA lo rechaza: WSFEv1 RG 4291 v4.8, error 10036), y la fecha nunca es anterior a hoy.
+  // Previene gastar un número en un comprobante que ARCA va a rechazar. No cubre que el número se reserve otro día (necesita migración).
+  return servicio !== null && servicio.desde <= servicio.hasta && servicio.vencimientoDePago >= hoy;
 }
 
 /**
@@ -230,7 +236,7 @@ export function armarContenido(
   if (!modoDePrecioAdmitido(letra, entrada.modoDePrecio)) {
     return err({ codigo: "MODO_DE_PRECIO_INVALIDO_PARA_C" });
   }
-  if (!servicioValido(entrada.concepto, entrada.servicio)) {
+  if (!servicioValido(entrada.concepto, entrada.servicio, contexto.hoy)) {
     return err({ codigo: "FECHAS_DE_SERVICIO_INVALIDAS" });
   }
   const condicionDeVenta = condicionesDeVentaValidas(entrada.condicionDeVenta);
