@@ -1887,3 +1887,20 @@ Va con migración: Responder la pregunta del tipo vendido por noche: si va con l
   - Con esa delegación el orquestador aprobó los textos de Auditoría de DEC-AUD-016.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-98. Respaldos del repositorio, arqueo ciego, política de penalidad y alcance de anonimizar
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Si borra los 3 respaldos / El arqueo ciego todos después se declarar? / No se donde esta pero si es política de negocio / Te estas atrasando metiendo cosas como anonimizar, etc. Es gestión interna la app. Si no se filtra nada no hace daño tener datos y estas sobredomensionando
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - Responde preguntas del orquestador: borrar los 3 respaldos cifrados del repositorio público; quién ve lo esperado en el arqueo ciego; dónde está la decisión del 08/12 sobre la penalidad.
+  - Arqueo ciego (DEC-AUD-017): el orquestador lee que nadie ve lo esperado antes de declarar el conteo y que quienes hoy lo ven, lo ven después. La frase está escrita como pregunta.
+  - Penalidad (DEC-RES-130): configurable por hotel; de fábrica, con menos de 48 horas se retiene. Queda como política de negocio confirmada.
+  - Anonimizar: el orquestador lee que no hay que sobredimensionarlo y que lo que falte construir de anonimización (vaciado de 3e parte 2, H2 y criterios del punto 6) no se construye. DEC-COM-266, DEC-COM-269 y la migración 0284 quedan. No se marcó ninguna entrada como «no se construye»: falta identificar cuáles son.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

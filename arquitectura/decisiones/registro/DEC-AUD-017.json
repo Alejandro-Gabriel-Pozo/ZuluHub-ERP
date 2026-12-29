@@ -1,10 +1,10 @@
 {
   "id": "DEC-AUD-017",
   "fecha": "2026-12-29",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: en el arqueo ciego nadie ve lo esperado antes de declarar el conteo.",
-  "que_cambia": "Quién ve lo esperado es un permiso y no está delegado: falta la respuesta del dueño. Complementa DEC-AUD-015. Sin construir.",
-  "donde": "Orquestador 29/12/2026. Acta A-97."
+  "estado": "CONFIRMADA",
+  "decision": "En el arqueo ciego nadie ve lo esperado antes de declarar el conteo; quienes hoy lo ven, lo ven después de declarar.",
+  "que_cambia": "Lectura del orquestador de una frase escrita como pregunta: «El arqueo ciego todos después se declarar?». Complementa DEC-AUD-015. Sin construir.",
+  "donde": "Dueño 29/12/2026 (vía Padre). Cita literal: acta A-98."
 }
