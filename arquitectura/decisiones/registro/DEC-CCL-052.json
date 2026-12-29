@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-052",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Recepción aplica saldo a favor (A-119) viendo solo deudas abiertas y saldo de sus sucursales; deshacer es permiso aparte de gerente y administrador.",
+  "que_cambia": "Permiso nuevo cuenta_corriente.deshacer_saldo_a_favor; la plantilla OPERADOR suma aplicar (migración 0278); un rol propio con la clave vieja conserva aplicar y pierde deshacer.",
+  "donde": "Acta A-119 (dueño, 29/12/2026) y mensajes del Padre del 29/12/2026 sobre permisos y la migración 0278"
+}

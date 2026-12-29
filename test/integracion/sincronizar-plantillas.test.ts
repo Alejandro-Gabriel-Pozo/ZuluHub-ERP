@@ -126,6 +126,7 @@ describe.skipIf(base === null)("sincronizar plantillas (base real)", () => {
       expect(semilla.versiones.map((v) => [v.clave, v.numero, v.autor])).toEqual([
         ["ADMINISTRADOR", 1, "migracion:0094"],
         ["OPERADOR", 1, "migracion:0094"],
+        ["OPERADOR", 2, "migracion:0278"],
       ]);
       const declaracion = { ...(await declaracionReal()), ...extra };
       const esperado = esperadoDeLaSincronizacion(
@@ -142,15 +143,21 @@ describe.skipIf(base === null)("sincronizar plantillas (base real)", () => {
         sinSincronizar: esperado.sinSincronizar,
         versiones: esperado.versiones.map((v) => ({
           clave: v.clave,
-          numero: 2,
+          // La que sigue a la vigente que dejaron las migraciones (0278 ya dejó una versión 2 del operador).
+          numero: ultima(semilla.versiones, v.clave).numero + 1,
           agregadas: v.agregadas,
         })),
       });
       const despues = await versiones(cliente);
-      // Versión 1 intacta; una versión 2 por cada plantilla que aporta algo, de la sincronización; las demás, sin tocar.
-      expect(despues.filter((v) => v.numero === 1)).toEqual(semilla.versiones);
-      expect(despues.filter((v) => v.numero > 1).map((v) => [v.clave, v.numero, v.autor])).toEqual(
-        esperado.versiones.map((v) => [v.clave, 2, AUTOR_DE_LA_SINCRONIZACION]),
+      // Lo de las migraciones intacto; una versión más por cada plantilla que aporta algo, de la sincronización; las demás, sin tocar.
+      const nuevas = despues.filter((v) => v.numero > ultima(semilla.versiones, v.clave).numero);
+      expect(despues.filter((v) => !nuevas.includes(v))).toEqual(semilla.versiones);
+      expect(nuevas.map((v) => [v.clave, v.numero, v.autor])).toEqual(
+        esperado.versiones.map((v) => [
+          v.clave,
+          ultima(semilla.versiones, v.clave).numero + 1,
+          AUTOR_DE_LA_SINCRONIZACION,
+        ]),
       );
       for (const v of esperado.versiones) {
         expect(ultima(despues, v.clave).acciones).toEqual(
@@ -357,7 +364,8 @@ describe.skipIf(base === null)("sincronizar plantillas (base real)", () => {
     await aplicarMigraciones(dueno, await carpetaCon());
     const r = await aplicarMigraciones(dueno, await carpetaCon(NUEVAS));
     expect(r.plantillas).toBeUndefined();
-    expect(await versiones(cliente)).toHaveLength(2);
+    // Las dos de la semilla (0094) y la del operador que deja la 0278.
+    expect(await versiones(cliente)).toHaveLength(3);
   });
 
   it("una declaración que falta o no sirve se rechaza con un error claro, sin tocar las plantillas", async () => {

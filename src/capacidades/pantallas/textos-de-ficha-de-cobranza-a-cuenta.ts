@@ -118,7 +118,7 @@ export const BOTONES_DE_LA_COBRANZA_A_CUENTA = [
   {
     id: "deshacer-aplicacion",
     texto: "cuenta_corriente.saldo_a_favor.deshacer",
-    hace: { envia: "cuenta_corriente.aplicar_saldo_a_favor" },
+    hace: { envia: "cuenta_corriente.deshacer_saldo_a_favor" },
     sinPermiso: "APAGADO",
   },
   {
