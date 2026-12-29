@@ -1,0 +1,11 @@
+{
+  "id": "DEC-RES-133",
+  "fecha": "2026-12-29",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Se declara en la pantalla el botón «Registrar cobro», cuyo texto ya se decidió aparte.",
+  "que_cambia": "Nada de negocio: es el asiento técnico de la pantalla. La decisión del texto y del permiso está en DEC-RES-129 (acta A-94).",
+  "donde": "src/capacidades/vocabulario/textos-de-la-reserva.ts",
+  "motivo": "Cambio técnico: la pantalla del cobro usa textos ya aprobados y un interruptor por empresa apagado de base."
+}

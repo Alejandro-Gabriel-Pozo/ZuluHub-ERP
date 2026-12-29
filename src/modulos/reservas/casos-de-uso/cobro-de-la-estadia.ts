@@ -1,8 +1,11 @@
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import { exigirPerilla, type ErrorDePerilla } from "../../../capacidades/planes/derechos";
+import type { ClavePerilla } from "../../../capacidades/planes/perillas";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import {
   dejarConstancia,
@@ -34,7 +37,11 @@ export type SalidaDeRegistrarCobro = Readonly<{
   yaEstaba: boolean;
 }>;
 
-export type DependenciasDeCobroDeReservas<Tx extends TxDeReservas, E> = Readonly<{
+/** La transacción del cobro, además, lee lo que el plan enciende. */
+export type TxDeCobroDeReservas = TxDeReservas &
+  Readonly<{ derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa"> }>;
+
+export type DependenciasDeCobroDeReservas<Tx extends TxDeCobroDeReservas, E> = Readonly<{
   transacciones: Transacciones<Tx>;
   reglas: ReglasDeEmpresa;
   sena: SenaParaReservas<Tx, E>;
@@ -61,12 +68,12 @@ const huellaDelPedido = (e: EntradaDeRegistrarCobro): string =>
 /**
  * Cobrar la seña de una estadía (guard `reservas.registrar_cobro`, y el de Caja `ingresos_de_dinero.registrar` que exige la pieza de la seña; la sucursal en el alcance; la caja abierta): la plata
  * entra a la caja, queda como seña del cliente y atada a la estadía, todo junto o nada. No se cobra una estadía cancelada o que no se presentó, ni sin cliente, ni más que el saldo (una noche sin
- * precio no se cobra). Repetición (`YA_ESTABA`): el mismo id con el mismo pedido devuelve lo hecho. Concurrencia: la cuenta y la estadía se toman `FOR UPDATE`; dos cobros a la vez se serializan.
+ * precio no se cobra), y solo si el plan de la empresa enciende `cobro_de_senas`. Repetición (`YA_ESTABA`): el mismo id con el mismo pedido devuelve lo hecho. Concurrencia: la cuenta y la estadía se toman `FOR UPDATE`; dos cobros a la vez se serializan.
  */
-export function armarRegistrarCobroDeEstadia<Tx extends TxDeReservas, E>(
+export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
   d: DependenciasDeCobroDeReservas<Tx, E>,
 ) {
-  type Fallo = ErrorDeReservas | ErrorPrevio | E;
+  type Fallo = ErrorDeReservas | ErrorPrevio | ErrorDePerilla<ClavePerilla> | E;
   return async function registrarCobroDeEstadia(
     contexto: ContextoOperativo,
     entrada: EntradaDeRegistrarCobro,
@@ -108,6 +115,13 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeReservas, E>(
               yaEstaba: true,
             });
           }
+          // Después de reconocer la repetición: apagarlo no impide saber que un cobro ya hecho entró.
+          const incluido = exigirPerilla(
+            await tx.derechos.deLaEmpresa(contexto),
+            "cobro_de_senas",
+            { empresaId: contexto.empresaId },
+          );
+          if (!incluido.ok) return incluido;
           if (estadia.estado === "CANCELADA" || estadia.estado === "NO_SHOW") {
             return err("ESTADIA_CERRADA");
           }
