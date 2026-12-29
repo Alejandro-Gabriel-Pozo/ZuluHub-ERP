@@ -78,6 +78,8 @@ describe("las tablas de traducción", () => {
     ]);
     // Los que arma la entrada de la web y no el módulo (`entradas-de-facturacion.ts`).
     const delBorde = new Set(["FISCAL_DATOS_INVALIDOS", "FISCAL_CONFIGURACION_DATOS_INVALIDOS"]);
+    // El tope de las notas elige el código según haya o no algo en trámite (`errores-fiscales-de-notas.ts`).
+    usados.add("FISCAL_NOTA_EN_TRAMITE");
     for (const codigo of Object.keys(CODIGOS_PUBLICOS).filter((c) => c.startsWith("FISCAL_"))) {
       expect(usados.has(codigo) || delBorde.has(codigo), codigo).toBe(true);
     }
@@ -614,6 +616,22 @@ describe("la causa de un error de ARCA elige el texto; el código sigue siendo e
         clave: "error.fiscal_arca_certificado_vencido",
         presentacion: "AVISO",
       },
+    });
+  });
+});
+
+describe("el tope de las notas de crédito", () => {
+  const traducir = (enTramite: string | null) =>
+    traducirErrorFiscal({ codigo: "NOTA_SUPERA_LO_FACTURADO", enTramite, falta: "600.00" });
+
+  it("con algo en trámite dice cuánto; sin nada en trámite, cuánto falta acreditar", () => {
+    expect(traducir("50.00")).toEqual({
+      codigo: "FISCAL_NOTA_EN_TRAMITE",
+      parametros: { importe: "50.00" },
+    });
+    expect(traducir(null)).toEqual({
+      codigo: "FISCAL_NOTA_SUPERA_LO_FACTURADO",
+      parametros: { importe: "600.00" },
     });
   });
 });
