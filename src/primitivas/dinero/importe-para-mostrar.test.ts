@@ -88,5 +88,9 @@ describe("un importe guardado, más grande que lo que se tipea", () => {
       expect(importeGuardadoParaMostrar(no).ok, no).toBe(false);
     }
     expect(importeParaMostrar("1987654321.00").ok).toBe(false);
+    // Hasta 9 enteros las dos dicen lo mismo.
+    for (const texto of ["0", "5", "1500.5", "3000.00", "999999999.99"]) {
+      expect(importeGuardadoParaMostrar(texto), texto).toEqual(importeParaMostrar(texto));
+    }
   });
 });

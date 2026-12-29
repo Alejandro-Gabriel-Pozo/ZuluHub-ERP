@@ -163,8 +163,12 @@ describe("el correo del pedido de pago (maqueta v3)", () => {
     expect(con([true, false, true])).toContain(
       "\nSe adjuntan 2 de 3 facturas. Faltan los archivos de estas facturas:\nA 0005-00000002\n",
     );
-    expect(con([false, false])).not.toContain("adjunt");
-    expect(con([false, false])).not.toContain("Faltan");
+    expect(con([false, false])).toContain(
+      "\nNo se adjunta ninguna factura. Faltan los archivos de estas facturas:\nA 0005-00000001\nA 0005-00000002\n",
+    );
+    expect(con([false])).toContain(
+      "\nNo se adjunta la factura. Falta el archivo de esta factura:\nA 0005-00000001\n",
+    );
   });
 
   it("lo que no es factura conserva su nombre; sin número no se inventa uno", () => {

@@ -109,11 +109,20 @@ const totalDeLasFilas = (d: DatosDelMensaje): string => {
   return dinero(importeATexto(suma));
 };
 
-/** La frase de los adjuntos (maqueta v3). Sin ningún archivo no se dice nada: no hay frase aprobada para ese caso. */
+/** La frase de los adjuntos (maqueta v3; sin ningún archivo, las dos frases del dueño del 29/12/2026: si no dijera nada, Administración creería que el adjunto se perdió). */
 const adjuntosDe = (facturas: readonly FacturaDelMensaje[]): ContenidoDelPedido["adjuntos"] => {
   const con = facturas.filter((f) => f.tieneArchivo).length;
   const todas = facturas.length;
-  if (con === 0) return null;
+  const faltan = facturas.filter((f) => !f.tieneArchivo).map((f) => rotuloDeFactura(f).corto);
+  if (con === 0) {
+    return {
+      frase:
+        todas === 1
+          ? "No se adjunta la factura. Falta el archivo de esta factura:"
+          : "No se adjunta ninguna factura. Faltan los archivos de estas facturas:",
+      faltan,
+    };
+  }
   if (con === todas) {
     return {
       frase: todas === 1 ? "Se adjunta la factura." : `Se adjuntan ${String(todas)} facturas.`,
@@ -123,7 +132,7 @@ const adjuntosDe = (facturas: readonly FacturaDelMensaje[]): ContenidoDelPedido[
   const verbo = con === 1 ? "Se adjunta" : "Se adjuntan";
   return {
     frase: `${verbo} ${String(con)} de ${String(todas)} facturas. Faltan los archivos de estas facturas:`,
-    faltan: facturas.filter((f) => !f.tieneArchivo).map((f) => rotuloDeFactura(f).corto),
+    faltan,
   };
 };
 

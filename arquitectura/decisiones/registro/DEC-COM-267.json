@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-267",
   "fecha": "2026-12-29",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "COMERCIAL",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: si ninguna factura tiene archivo, el correo del pedido no dice nada de adjuntos. El resto sigue la maqueta aprobada por el dueño.",
-  "que_cambia": "El asunto, el cuerpo y el nombre de los archivos del correo a Administración. Sin ningún archivo no dice nada de adjuntos (SUPUESTO: no hay frase aprobada).",
-  "donde": "Dueño, 25/12/2026: a las 14:41 aprobó la maqueta como base con 9 cambios y a las 14:46 la versión 2 con 5 ajustes; la v3 es la v2 con ellos (acta por asentar). mensaje-del-pedido*.ts, nombre-del-adjunto-del-pedido.ts"
+  "estado": "CONFIRMADA",
+  "decision": "El correo del pedido sigue la maqueta aprobada y, sin ningún archivo, lo dice y nombra las facturas que faltan, en singular si es una sola.",
+  "que_cambia": "El asunto, el cuerpo y el nombre de los archivos del correo a Administración.",
+  "donde": "Dueño, 25/12/2026 14:41 y 14:46 (maqueta) y respuesta 7 del 29/12/2026: «A: aprobada. Si no dice nada, administración cree que el adjunto se perdió» (actas por asentar, transmitidas por Padre). mensaje-del-pedido*.ts"
 }
