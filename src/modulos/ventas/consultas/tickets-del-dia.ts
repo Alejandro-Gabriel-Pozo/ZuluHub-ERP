@@ -225,6 +225,8 @@ export type FichaDelTicketDelDia = Readonly<{
   saldado?: SaldadoParaMostrar;
   /** Venta a cuenta con pagos: lo que quedará a favor del cliente al anularla. */
   quedaAFavorAlAnular?: ImporteJson;
+  /** Solo si queda menos que lo pagado (parte del saldo ya se usó): lo pagado. */
+  yaPagadoAlAnular?: ImporteJson;
   /** Cobrada en la caja y con notas de crédito en la cuenta: anular no devuelve plata por la caja. */
   sinDevolucionAlAnular?: true;
 }>;

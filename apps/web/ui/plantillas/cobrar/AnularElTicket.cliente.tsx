@@ -33,6 +33,8 @@ export type PropsDeAnularElTicket = Readonly<{
   devolucion?: DevolucionAlAnular | null | undefined;
   /** Venta a cuenta con pagos: lo que el cliente ya pagó y le queda a favor al anularla (lo calcula el servidor). Se avisa antes de anular (dueño, 26/12/2026). */
   quedaAFavor?: Readonly<{ monto: string }> | undefined;
+  /** Solo cuando queda menos que lo pagado, porque parte del saldo ya se usó en otra venta: lo pagado. */
+  yaPagado?: Readonly<{ monto: string }> | undefined;
   /** Solo si quien anula puede compensar: ante una venta compensada se le ofrece ir en vez de decirle a quién pedírselo (dueño, 26/12/2026). El servidor decide igual. */
   accesoACompensar?: Readonly<{ href: string; texto: string }> | undefined;
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
@@ -56,6 +58,7 @@ export function AnularElTicket({
   textos,
   devolucion,
   quedaAFavor,
+  yaPagado,
   accesoACompensar,
   anular,
   alCancelar,
@@ -186,7 +189,10 @@ export function AnularElTicket({
         ) : null}
         {quedaAFavor === undefined ? null : (
           <Aviso tono="aviso">
-            {avisoDeLoQueQuedaAFavor(formatearImporteSinCortes(quedaAFavor.monto))}
+            {avisoDeLoQueQuedaAFavor(
+              formatearImporteSinCortes(quedaAFavor.monto),
+              yaPagado === undefined ? undefined : formatearImporteSinCortes(yaPagado.monto),
+            )}
           </Aviso>
         )}
         <Campo

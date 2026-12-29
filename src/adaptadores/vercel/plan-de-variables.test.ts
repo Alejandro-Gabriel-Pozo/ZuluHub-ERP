@@ -539,7 +539,7 @@ describe("leerPedidoDeVercel (proyectos de clientes con base propia)", () => {
     expect(leerPedidoDeVercel("production")?.proyecto).toBe(PROYECTO_DE_VERCEL);
   });
 
-  it("la lista real tiene un solo cliente, Hoteles del Neuquén; cualquier otro no resuelve a ningún proyecto (falla cerrado)", () => {
+  it("la lista real tiene un solo cliente, Hotel Ejemplo; cualquier otro no resuelve a ningún proyecto (falla cerrado)", () => {
     expect(Object.keys(PROYECTOS_DE_VERCEL_DE_CLIENTES)).toEqual(["cliente-hdn"]);
     for (const texto of [
       "cliente-ejemplo",
@@ -633,7 +633,7 @@ describe("leerTokenDeVercel con otra variable (el token de la consola de un clie
 });
 
 describe("leerConsolaDeCliente (consola de plataforma dedicada de un cliente; dueño, 14/12/2026)", () => {
-  it("la lista real tiene solo a Hoteles del Neuquén", () => {
+  it("la lista real tiene solo a Hotel Ejemplo", () => {
     expect([...CLIENTES_CON_CONSOLA]).toEqual(["cliente-hdn"]);
     expect(DOMINIO_DE_LAS_CONSOLAS).toBe("pedernal.com.ar");
   });
