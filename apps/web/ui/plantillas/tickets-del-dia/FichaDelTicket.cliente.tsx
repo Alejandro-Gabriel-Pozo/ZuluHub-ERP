@@ -318,6 +318,7 @@ export function FichaDelTicket({
           }}
           textos={textosDeCobrar}
           quedaAFavor={ficha.quedaAFavorAlAnular}
+          yaPagado={ficha.yaPagadoAlAnular}
           accesoACompensar={accesoACompensar}
           devolucion={
             // Lo que ya quedó a favor por una nota de crédito no se devuelve otra vez por la caja.
