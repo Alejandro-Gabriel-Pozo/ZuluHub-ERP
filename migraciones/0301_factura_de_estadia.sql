@@ -1,12 +1,12 @@
--- 0301_factura_de_estadia: qué noches de la cuenta de una estadía están en qué factura (PR P1; plan aprobado por el orquestador, 29/12).
+-- 0301_factura_de_estadia: qué noches y consumos de la cuenta de una estadía están en qué factura (PR P1; plan aprobado por el orquestador, 29/12).
 --
 --  * `facturacion_de_estadia`: una factura pedida desde una estadía. Su `id` lo elige la aplicación (es la idempotencia) y es el `origen_id` del comprobante.
---  * `cargo_facturado`: qué cargo (una noche) cubre y de dónde salió el tipo de habitación que se imprimió. Las dos tablas son de solo alta: nada se corrige ni se borra.
---  * Una noche está en A LO SUMO UNA factura que siga valiendo (`cargo_facturado_un_vigente_uk`, con un número de vuelta por cargo: dos a la vez calculan el mismo y choca el índice, sea cual sea el aislamiento).
+--  * `cargo_facturado`: qué cargo (una noche o un consumo) cubre y, en las noches, de dónde salió el tipo de habitación que se imprimió. Las dos tablas son de solo alta: nada se corrige ni se borra.
+--  * Una estadía puede tener varias facturas, cada una con los cargos que cubre. Por defecto la aplicación propone una sola con noches y consumos (la base no lo impone).
+--  * Un cargo está en A LO SUMO UNA factura que siga valiendo (`cargo_facturado_un_vigente_uk`, con un número de vuelta por cargo: dos a la vez calculan el mismo y choca el índice, sea cual sea el aislamiento).
 --  * Una factura deja de valer si ARCA la rechaza, se descarta, quedó en un ambiente que su punto de venta dejó, o la acreditan por completo notas de crédito AUTORIZADAS: la misma regla que
 --    `motivoDeNoVigencia` (`fiscal/dominio/acreditacion.ts`); `facturacion-de-estadia-vinculo.test.ts` compara las dos. Nunca vuelve a valer, así que no hay que "liberar" nada.
---  * SUPUESTO (DEC-FIS-073), pendiente del OK del dueño: una noche con factura vigente no se anula (`cargo_facturado_no_se_anula`). Se quita borrando ese disparador, antes de migrar.
---  * Solo noches: los consumos cargados a la habitación todavía no se facturan desde la estadía.
+--  * Un cargo con factura vigente no se anula (`cargo_facturado_no_se_anula`; decisión del dueño, acta A-89).
 --  * Es ADITIVA: tablas, funciones y disparadores nuevos; no toca filas. Reversión: `migraciones/reversiones/0301_revertir_factura_de_estadia.sql` (FRENA con datos).
 DO $$
 BEGIN
@@ -50,7 +50,7 @@ CREATE TABLE cargo_facturado (
   estadia_id     uuid NOT NULL,
   cargo_id       uuid NOT NULL,
   vuelta         integer NOT NULL,                 -- la fija la base: cuántas facturas tuvo ya esta noche, más una
-  origen_del_tipo text NOT NULL,
+  origen_del_tipo text,                            -- solo en las noches; en un consumo queda vacío
   creado_en      timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT cargo_facturado_pkey PRIMARY KEY (empresa_id, facturacion_id, cargo_id),
   CONSTRAINT cargo_facturado_un_vigente_uk UNIQUE (empresa_id, cargo_id, vuelta),
@@ -106,9 +106,12 @@ BEGIN
   -- La noche se toma: anularla a la vez espera, o esta espera a la anulación.
   SELECT * INTO v_cargo FROM public.cargo_de_folio c
    WHERE c.id = NEW.cargo_id AND c.empresa_id = NEW.empresa_id AND c.folio_id = NEW.folio_id FOR UPDATE;
-  IF NOT FOUND OR v_cargo.estadia_id <> NEW.estadia_id OR v_cargo.origen NOT IN ('NOCHE_LIQUIDADA', 'NOCHE_NO_DORMIDA')
+  IF NOT FOUND OR v_cargo.estadia_id <> NEW.estadia_id OR v_cargo.origen NOT IN ('NOCHE_LIQUIDADA', 'NOCHE_NO_DORMIDA', 'CONSUMO')
      OR v_cargo.anula_cargo_id IS NOT NULL OR v_cargo.anulado_por_id IS NOT NULL THEN
-    RAISE EXCEPTION 'se factura una noche viva de la cuenta de esa estadía' USING ERRCODE = '23514', CONSTRAINT = 'cargo_facturado_de_su_noche';
+    RAISE EXCEPTION 'se factura un cargo vivo de la cuenta de esa estadía' USING ERRCODE = '23514', CONSTRAINT = 'cargo_facturado_de_su_noche';
+  END IF;
+  IF (v_cargo.origen = 'CONSUMO') <> (NEW.origen_del_tipo IS NULL) THEN
+    RAISE EXCEPTION 'el origen del tipo va en las noches y no en los consumos' USING ERRCODE = '23514', CONSTRAINT = 'cargo_facturado_tipo_ck';
   END IF;
   IF EXISTS (
     SELECT 1 FROM public.cargo_facturado cf
@@ -116,14 +119,14 @@ BEGIN
      WHERE cf.empresa_id = NEW.empresa_id AND cf.cargo_id = NEW.cargo_id
        AND public.factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)
   ) THEN
-    RAISE EXCEPTION 'esa noche ya está facturada' USING ERRCODE = '23505', CONSTRAINT = 'cargo_facturado_un_vigente_uk';
+    RAISE EXCEPTION 'ese cargo ya está facturado' USING ERRCODE = '23505', CONSTRAINT = 'cargo_facturado_un_vigente_uk';
   END IF;
   SELECT count(*) + 1 INTO NEW.vuelta FROM public.cargo_facturado cf WHERE cf.empresa_id = NEW.empresa_id AND cf.cargo_id = NEW.cargo_id;
   RETURN NEW;
 END
 $$;
 
--- Al confirmar: la facturación cubre noches y suman exactamente lo que dice la factura.
+-- Al confirmar: la facturación cubre cargos y suman exactamente lo que dice la factura.
 CREATE FUNCTION facturacion_de_estadia_verificar_total() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
@@ -144,13 +147,13 @@ BEGIN
     JOIN public.comprobante m ON m.id = f.comprobante_id AND m.empresa_id = f.empresa_id
    WHERE f.empresa_id = NEW.empresa_id AND f.id = v_facturacion;
   IF v_suma IS NULL OR v_suma IS DISTINCT FROM v_total THEN
-    RAISE EXCEPTION 'las noches facturadas suman el total de la factura' USING ERRCODE = '23514', CONSTRAINT = 'facturacion_total_de_sus_noches';
+    RAISE EXCEPTION 'los cargos facturados suman el total de la factura' USING ERRCODE = '23514', CONSTRAINT = 'facturacion_total_de_sus_noches';
   END IF;
   RETURN NULL;
 END
 $$;
 
--- El freno: anular una noche es cargar su inverso, y con factura vigente no se puede.
+-- El freno: anular un cargo es cargar su inverso, y con factura vigente no se puede.
 CREATE FUNCTION cargo_facturado_frenar_anulacion() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
@@ -162,7 +165,7 @@ BEGIN
      WHERE cf.empresa_id = NEW.empresa_id AND cf.cargo_id = NEW.anula_cargo_id
        AND public.factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)
   ) THEN
-    RAISE EXCEPTION 'una noche facturada no se anula' USING ERRCODE = '23514', CONSTRAINT = 'cargo_facturado_no_se_anula';
+    RAISE EXCEPTION 'un cargo facturado no se anula' USING ERRCODE = '23514', CONSTRAINT = 'cargo_facturado_no_se_anula';
   END IF;
   RETURN NEW;
 END

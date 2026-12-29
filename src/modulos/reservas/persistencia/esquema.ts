@@ -310,7 +310,7 @@ export type ReservasDb = {
     anulado_por_id: string | null;
     creado_en: Generated<Date>;
   };
-  /** 0301: una factura pedida desde una estadía y las noches que cubre. Solo alta. */
+  /** 0301: una factura pedida desde una estadía y los cargos que cubre. Solo alta. */
   facturacion_de_estadia: {
     id: Generated<string>;
     empresa_id: string;
@@ -332,7 +332,8 @@ export type ReservasDb = {
     cargo_id: string;
     /** La fija la base. */
     vuelta: Generated<number>;
-    origen_del_tipo: string;
+    /** Nulo en un consumo. */
+    origen_del_tipo: string | null;
     creado_en: Generated<Date>;
   };
 };

@@ -33,6 +33,7 @@ import { SesionDePrueba, type Intento } from "./sesiones";
 
 /**
  * 0301: el vínculo entre las noches de la cuenta de una estadía y su factura, por SQL con el rol de la aplicación y facturas emitidas por el caso de uso real (ARCA falsa).
+ * También un consumo cargado a la habitación (acta A-89: un cargo facturado no se anula).
  * Previene: la misma noche en dos facturas (también a la vez), una factura que no suma sus noches, una noche facturada que se anula, una factura rechazada o acreditada que deja la noche
  * trabada para siempre, y una regla de «sigue valiendo» distinta en la base y en fiscal.
  */
@@ -376,6 +377,87 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
       }
     },
   );
+
+  /**
+   * Un cargo de CONSUMO para la misma cuenta. El ticket y su carga a la habitación los prueban los archivos de consumos: acá se escribe el cargo con el dueño y los disparadores apagados,
+   * que es lo que 0301 mira.
+   */
+  async function unConsumo(p: Preparado, n: Noche) {
+    const cargo = randomUUID();
+    const ticket = randomUUID();
+    await dueno.query("begin");
+    await dueno.query("set local session_replication_role = replica");
+    await dueno.query(
+      `insert into cargo_de_folio (id, empresa_id, sucursal_id, folio_id, origen, estadia_id, ticket_id, importe, fecha_negocio, cargado_por, cargado_en)
+       values ($1, $2, $3, $4, 'CONSUMO', $5, $6, '121.00', '2026-12-20', $7, $8)`,
+      [
+        cargo,
+        p.e.empresa,
+        p.e.sucursal,
+        n.folio,
+        n.estadia,
+        ticket,
+        p.e.persona,
+        ahoraDeLaCorrida(),
+      ],
+    );
+    await dueno.query("commit");
+    return { cargo, ticket };
+  }
+
+  it("un consumo entra en la misma factura que la noche, suman el total, y facturado no se factura de nuevo ni se anula", async () => {
+    const p = await preparar();
+    const n = await unaNoche(p);
+    const { cargo: consumo, ticket } = await unConsumo(p, n);
+    const f = await facturaDe(p, "242.00");
+    const s = await abrir(p.e);
+    try {
+      acepta(await insertar(s, "facturacion_de_estadia", filaDeFacturacion(p, n, f)));
+      acepta(await insertar(s, "cargo_facturado", filaDeCargo(p, n, f)));
+      // El tipo de habitación va en las noches y no en los consumos.
+      expect(
+        fallo(await insertar(s, "cargo_facturado", { ...filaDeCargo(p, n, f), cargo_id: consumo })),
+      ).toBe("cargo_facturado_tipo_ck");
+      acepta(
+        await insertar(s, "cargo_facturado", {
+          ...filaDeCargo(p, n, f),
+          cargo_id: consumo,
+          origen_del_tipo: null,
+        }),
+      );
+      expect(fallo(await s.confirmar())).toBe("ok");
+    } finally {
+      await s.cerrar();
+    }
+    const otra = await facturaDe(p);
+    const t = await abrir(p.e);
+    try {
+      acepta(await insertar(t, "facturacion_de_estadia", filaDeFacturacion(p, n, otra)));
+      expect(
+        fallo(
+          await insertar(t, "cargo_facturado", {
+            ...filaDeCargo(p, n, otra),
+            cargo_id: consumo,
+            origen_del_tipo: null,
+          }),
+        ),
+      ).toBe("cargo_facturado_un_vigente_uk");
+      expect(
+        fallo(
+          await insertar(t, "cargo_de_folio", {
+            ...inverso(p, n),
+            origen: "CONSUMO",
+            ticket_id: ticket,
+            renglon_id: null,
+            producto_id: null,
+            anula_cargo_id: consumo,
+          }),
+        ),
+      ).toBe("cargo_facturado_no_se_anula");
+    } finally {
+      await t.cerrar();
+    }
+  });
 
   it("facturar exige serializable: con read committed no entra", async () => {
     const p = await preparar();
