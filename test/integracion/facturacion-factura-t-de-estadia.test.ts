@@ -459,4 +459,97 @@ describe.skipIf(base === null)("0302: la factura T de una estadía", () => {
       await aparte.destruir();
     }
   });
+
+  it("con comprobantes ya cargados (a mano, importados, pendientes y anulados), 0302 se aplica sin tocarlos; con una T a mano con reintegro la reversión frena", async () => {
+    const reversion = await readFile(REVERSION, "utf8");
+    const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+    const cliente = new pg.Client({ connectionString: aparte.base.dueno });
+    await cliente.connect();
+    /** Una fila cargada sin disparadores ni claves foráneas; los controles de la tabla (los que 0302 vuelve a crear) sí se aplican. */
+    const fila = async (cambios: Readonly<Record<string, string | number | null>>) => {
+      const valores: Record<string, string | number | null> = {
+        id: randomUUID(),
+        empresa_id: randomUUID(),
+        punto_de_venta_externo_id: randomUUID(),
+        sucursal_id: randomUUID(),
+        clase: "FACTURA",
+        tipo: "FACTURA_B",
+        numero: numeroUnico(),
+        fecha_del_comprobante: "2026-12-20",
+        neto_gravado: "1000.00",
+        no_gravado: "0.00",
+        exento: "0.00",
+        iva: "210.00",
+        total: "1210.00",
+        a_cuenta: "true",
+        estado: "REGISTRADO",
+        fecha_negocio: "2026-12-20",
+        registrado_por: randomUUID(),
+        clave_idempotencia: `fila-${randomUUID()}`,
+        huella: "a".repeat(64),
+        ...cambios,
+      };
+      const columnas = Object.keys(valores);
+      const marcas = columnas.map((_, i) => `$${i + 1}`).join(",");
+      await cliente.query("set session_replication_role = replica");
+      await cliente.query(
+        `insert into comprobante_de_venta_cargado (${columnas.join(",")}) values (${marcas})`,
+        Object.values(valores),
+      );
+      await cliente.query("set session_replication_role = origin");
+    };
+    const sinImportes = {
+      neto_gravado: null,
+      no_gravado: null,
+      exento: null,
+      iva: null,
+      a_cuenta: "false",
+    };
+    const importada = () => ({
+      origen: "ARCA",
+      importacion_id: randomUUID(),
+      fila_de_importacion: 1,
+    });
+    const deLaT = { tipo: "FACTURA_T", total: "1000.00", reintegro: "210.00" };
+    const todas = async () =>
+      (
+        await cliente.query<{ t: string }>(
+          "select string_agg(to_jsonb(c)::text, '|' order by c.id) as t from comprobante_de_venta_cargado c",
+        )
+      ).rows[0]?.t;
+    try {
+      await cliente.query(`begin; ${reversion} commit;`);
+      await fila({});
+      await fila({ ...sinImportes, estado: "PENDIENTE_DE_COMPLETAR" });
+      await fila({
+        estado: "ANULADO",
+        anulado_por: randomUUID(),
+        anulado_en: "2026-12-21T12:00:00Z",
+        motivo_de_anulacion: "x",
+      });
+      await fila({ ...importada(), ...deLaT });
+      await fila({
+        ...importada(),
+        ...sinImportes,
+        clase: "TIQUE",
+        tipo: "TIQUE",
+        a_cuenta: "true",
+      });
+      const antes = await todas();
+      await cliente.query(await readFile(MIGRACION, "utf8"));
+      expect(await todas()).toBe(antes);
+      // Sin T a mano con reintegro, baja y vuelve a subir con las mismas filas.
+      await cliente.query(`begin; ${reversion} commit;`);
+      await cliente.query(await readFile(MIGRACION, "utf8"));
+      expect(await todas()).toBe(antes);
+      await fila(deLaT);
+      await expect(cliente.query(`begin; ${reversion} commit;`)).rejects.toThrow(
+        "hay facturas T cargadas a mano",
+      );
+      await cliente.query("rollback");
+    } finally {
+      await cliente.end();
+      await aparte.destruir();
+    }
+  });
 });
