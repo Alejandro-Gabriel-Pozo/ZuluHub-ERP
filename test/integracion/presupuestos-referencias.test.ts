@@ -256,6 +256,60 @@ describe.skipIf(base === null)("presupuestos: orden de compra y expediente", () 
     expect(valor(await registrar({})).yaEstaba).toBe(false);
   });
 
+  // DEC-PAN-145: «si falla el almacén de archivos, el presupuesto se guarda igual sin el adjunto».
+  it("sin almacén de archivos el presupuesto se guarda igual; solo el adjunto no entra, y no queda nada a medias", async () => {
+    const sinAlmacen = crearCasosDeUsoDePresupuestos({ transacciones: entorno, reglas: ABIERTO });
+    const { presupuesto: p } = valor(
+      await sinAlmacen.crearPresupuesto(m.ctx(), {
+        id: id(),
+        sucursalId: m.sucursal,
+        contenido: {
+          parteId: cliente,
+          modoDePrecio: "IVA_INCLUIDO",
+          validezHasta: "2027-01-31",
+          titulo: "Sin almacén",
+          subtitulo: null,
+          destinatario: null,
+          servicioDesde: null,
+          servicioHasta: null,
+          secciones: [
+            {
+              titulo: "Restaurante",
+              descripcion: null,
+              renglones: [
+                {
+                  fecha: null,
+                  descripcion: "Almuerzo",
+                  cantidad: "1",
+                  precioUnitario: "100",
+                  descuento: null,
+                  alicuota: "21",
+                  unidad: null,
+                  codigo: null,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    );
+    const adjunto = await sinAlmacen.registrarReferenciaDePresupuesto(m.ctx(), {
+      id: id(),
+      presupuestoId: p.id,
+      clase: "ORDEN_DE_COMPRA",
+      situacion: "ARCHIVO",
+      versionEsperada: 0,
+      bytes: pdf("sin almacén"),
+    });
+    expect(error(adjunto)).toBe("ALMACEN_NO_DISPONIBLE");
+    expect(await filas(p.id)).toBe(0);
+    const guardado = await dueno.query<{ titulo: string; version: number }>(
+      "select titulo, version from presupuesto where empresa_id = $1 and id = $2",
+      [m.empresa, p.id],
+    );
+    expect(guardado.rows).toEqual([{ titulo: "Sin almacén", version: p.version }]);
+  });
+
   it("quién puede: el operador no, con el módulo cerrado nadie y otra empresa no lo ve ni lo baja", async () => {
     const p = await crear();
     valor(await casos.registrarReferenciaDePresupuesto(m.ctx(), pedido(p.id)));
