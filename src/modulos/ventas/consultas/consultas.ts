@@ -390,8 +390,7 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
           clienteParteId: t.ticket.cargadoAParteId,
           ejemplarVigenteId: t.ejemplarVigenteId,
           total: importe(t.total),
-          totalVigente: importe(t.total),
-          // `unidadImpresa`: la unidad que se factura (`null` para la unidad base): la misma regla que usa `emitirComprobanteDeTicket`.
+          totalVigente: importe(t.total), // `unidadImpresa`, abajo: la unidad que se factura (`null` para la base), como en `emitirComprobanteDeTicket`.
           lineas: t.renglones.map((r) => ({ ...r, unidadImpresa: unidadDelRenglon(r) })),
         });
       }),
