@@ -47,6 +47,7 @@ export default async function PaginaDeFacturarLaEstadia({
         <VolverALaReserva href={volver} />
         <PantallaDeFacturarEstadia
           estadiaId={estadiaId}
+          cuenta={volver}
           estadia={vista.dato}
           discriminaIva={discrimina.dato.discriminaIva}
           puntosDeVenta={puntos.dato.items}

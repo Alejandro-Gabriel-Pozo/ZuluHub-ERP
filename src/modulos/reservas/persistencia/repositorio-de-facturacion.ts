@@ -3,7 +3,8 @@ import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ReservasDb } from "./esquema";
 
 /**
- * Qué cargos de una cuenta están en qué factura (0301). Solo alta: nada se corrige ni se borra. Si una factura sigue valiendo lo dice la base (`factura_de_estadia_sigue_valiendo`): una sola regla.
+ * Qué cargos de una cuenta están en qué facturación y cuánta seña descontó cada una (0301 y 0303). Solo alta: nada se corrige ni se borra. Si una facturación sigue valiendo lo dice la base
+ * (`facturacion_de_estadia_sigue_valiendo`): una sola regla.
  */
 export type OrigenDelTipoFacturado = "ELEGIDO" | "VENDIDO" | "HABITACION" | "SIN_TIPO";
 
@@ -12,20 +13,23 @@ export type AltaDeFacturacionDeEstadia = Readonly<{
   sucursalId: string;
   cuentaId: string;
   estadiaId: string;
-  comprobanteId: string;
+  /** `null`: las señas facturadas cubren todo y no hay factura. */
+  comprobanteId: string | null;
   huella: string;
   hechaPor: string;
   hechaEn: Date;
   /** `origenDelTipo` es `null` en un consumo. */
   cargos: readonly Readonly<{ cargoId: string; origenDelTipo: OrigenDelTipoFacturado | null }>[];
+  /** Cuánto de cada seña se descontó, por renglón del comprobante (0 si no hay comprobante). */
+  descuentos: readonly Readonly<{ cobroId: string; posicion: number; importe: string }>[];
 }>;
 
 export interface RepositorioDeFacturacionDeEstadia {
   porId(
     empresa: EmpresaId,
     id: string,
-  ): Promise<Readonly<{ estadiaId: string; comprobanteId: string; huella: string }> | null>;
-  /** Los cargos de esa cuenta que están en una factura que sigue valiendo. */
+  ): Promise<Readonly<{ estadiaId: string; comprobanteId: string | null; huella: string }> | null>;
+  /** Los cargos de esa cuenta que están en una facturación que sigue valiendo. */
   cargosConFactura(empresa: EmpresaId, cuentaId: string): Promise<ReadonlySet<string>>;
   insertar(empresa: EmpresaId, alta: AltaDeFacturacionDeEstadia): Promise<void>;
 }
@@ -57,7 +61,7 @@ export function crearRepositorioDeFacturacion(
         .select("cf.cargo_id")
         .where("cf.empresa_id", "=", empresa)
         .where("cf.folio_id", "=", cuentaId)
-        .where(sql<boolean>`factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)`)
+        .where(sql<boolean>`facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)`)
         .execute();
       return new Set(filas.map((f) => f.cargo_id));
     },
@@ -88,6 +92,23 @@ export function crearRepositorioDeFacturacion(
             facturacion_id: alta.id,
             cargo_id: c.cargoId,
             origen_del_tipo: c.origenDelTipo,
+          })
+          .execute();
+      }
+      // En orden de cobro y renglón, como los cargos.
+      for (const d of [...alta.descuentos].sort((a, b) =>
+        a.cobroId === b.cobroId ? a.posicion - b.posicion : a.cobroId < b.cobroId ? -1 : 1,
+      )) {
+        await db
+          .insertInto("sena_descontada")
+          .values({
+            empresa_id: empresa,
+            facturacion_id: alta.id,
+            folio_id: alta.cuentaId,
+            estadia_id: alta.estadiaId,
+            cobro_id: d.cobroId,
+            posicion: d.posicion,
+            importe: d.importe,
           })
           .execute();
       }
