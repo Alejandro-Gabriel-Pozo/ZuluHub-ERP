@@ -12,7 +12,12 @@ import {
   TIPOS_DE_DOCUMENTO as TIPOS_QUE_SE_OFRECEN,
   type DatosDeCargarReserva,
 } from "./modelo-de-cargar-reserva";
-import { precioDe, type OfertasDelPrecio, type PrecioLeido } from "./modelo-del-precio";
+import {
+  loQueSePuedeConElPrecio,
+  precioDe,
+  type OfertasDelPrecio,
+  type PrecioLeido,
+} from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { enlaceALaCuenta } from "./enlace-a-la-cuenta";
 import { consumosDe } from "./consumos-de-la-habitacion";
@@ -273,16 +278,7 @@ function tarjetaDe(
     consumos: ABIERTA.has(e.estado) ? consumosDe(e, ofertas, d) : null,
     cuenta: enlaceALaCuenta(e, datos.id, ofertas.verCuenta, d),
     version: e.version,
-    precio: precioDe(
-      e.precio,
-      {
-        ajustar: ABIERTA.has(e.estado) && puede(ofertas.ajustarPrecio),
-        copiar: ABIERTA.has(e.estado) && puede(ofertas.copiarPrecio),
-        cortesia: ABIERTA.has(e.estado) && puede(ofertas.darCortesia),
-        abierta: ABIERTA.has(e.estado),
-      },
-      d,
-    ),
+    precio: precioDe(e.precio, loQueSePuedeConElPrecio(e.estado, ofertas), d),
     modificar: modificarDe(e, datos.hoy, ofertas, extras, d),
   };
 }

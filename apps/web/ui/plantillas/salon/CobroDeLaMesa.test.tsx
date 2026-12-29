@@ -114,7 +114,13 @@ describe("CobroDeLaMesa: la cuenta mostrada", () => {
   it("el aviso ofrece «Imprimir cuenta»; si se corta la red, lo dice", async () => {
     await mesa(LISTO, "/caja", registrar(true));
     await page.getByRole("button", { name: "Imprimir cuenta" }).click();
-    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+        ),
+      )
+      .toBeVisible();
     expect(imprimirCuenta).toHaveBeenCalledWith(expect.objectContaining({ cuentaId: "cuenta-1" }));
   });
 

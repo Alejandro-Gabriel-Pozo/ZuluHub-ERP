@@ -218,8 +218,8 @@ export function AnularElTicket({
             <Boton
               variante="peligro"
               ancho="completo"
-              deshabilitado={envio.bloqueado && !envio.sinRespuesta}
-              motivo={envio.sinRespuesta ? undefined : envio.motivoQueNoPuede}
+              deshabilitado={envio.apagado}
+              motivo={envio.motivoDelBoton}
               enviando={envio.enCurso}
               textoEnviando={textos.enviando}
               alTocar={alAnular}

@@ -21,8 +21,8 @@ export type CuentaLeida = Readonly<{
   delCliente: "SIN_CLIENTE" | "SIN_DOCUMENTO" | null;
   abierta: boolean;
   nochesSinPrecio: readonly string[];
-  /** La habitación está confirmada o en la casa: la ficha deja poner precio. */
-  estadiaAbierta: boolean;
+  /** La ficha deja poner precio (no está cancelada ni sin presentarse). */
+  admitePrecio: boolean;
   opcionesDePrecio: PrecioLeido["opciones"] | null;
   /** `false` mientras no se registró la entrada. */
   entro: boolean;
@@ -213,7 +213,9 @@ function avisoSinPrecio(
   const cuantas = cuenta.nochesSinPrecio.length;
   const aviso = avisoDeNochesSinPrecio(cuantas, d);
   if (aviso === null) return null;
-  if (!cuenta.estadiaAbierta) return { texto: aviso, poner: null };
+  if (!cuenta.admitePrecio || cuenta.opcionesDePrecio?.sinProductoPropio === true) {
+    return { texto: aviso, poner: null };
+  }
   const opciones = cuenta.opcionesDePrecio ?? null;
   const poner =
     opciones === null

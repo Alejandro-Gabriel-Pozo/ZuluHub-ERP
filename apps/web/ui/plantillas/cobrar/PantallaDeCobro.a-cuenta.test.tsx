@@ -433,3 +433,61 @@ describe("PantallaDeCobro: vender a cuenta corriente", () => {
     expect(confirmar).not.toHaveBeenCalled();
   });
 });
+
+describe("vender a cuenta sin respuesta", () => {
+  it("avisa que quedó sin confirmar y deja volver a confirmar, con la misma clave", async () => {
+    let cortada = true;
+    const { confirmar } = await cobro({
+      confirmar: () =>
+        cortada
+          ? Promise.reject(new Error("red cortada"))
+          : Promise.resolve({ ok: true, dato: VENDIDA }),
+    });
+    await abrirYElegir("c-agencia");
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await expect
+      .element(
+        page.getByText(
+          "Todavía no figura la venta a cuenta. Volvé a tocar “Confirmar venta a cuenta”: si la anterior entró, no se carga dos veces.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(boton("Confirmar venta a cuenta")).toBeEnabled();
+    const antes = confirmar.mock.calls.length;
+    cortada = false;
+    await userEvent.click(boton("Confirmar venta a cuenta"));
+    await vi.waitFor(() => {
+      expect(confirmar.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(confirmar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});
+
+describe("vender a cuenta sin respuesta en un teléfono", () => {
+  it.each(["", "24px", "28px"])(
+    "a 360×640 con letra %s el aviso va arriba del botón, sin quedar tapado; es accesible",
+    async (letra) => {
+      await page.viewport(360, 640);
+      try {
+        document.documentElement.style.fontSize = letra;
+        await cobro({ confirmar: () => Promise.reject(new Error("red cortada")) });
+        await abrirYElegir("c-agencia");
+        await userEvent.click(boton("Confirmar venta a cuenta"));
+        const aviso = page.getByText("Todavía no figura la venta a cuenta.", { exact: false });
+        await expect.element(aviso).toBeVisible();
+        const region = page.getByRole("region", { name: "Confirmar venta a cuenta" }).element();
+        const caja = region.getBoundingClientRect();
+        const bajoElBoton = boton("Confirmar venta a cuenta").element().getBoundingClientRect();
+        expect(caja.bottom).toBeLessThanOrEqual(bajoElBoton.top);
+        // Lo que se ve en el comienzo del aviso es el aviso, no otra cosa encima.
+        const arriba = document.elementFromPoint(caja.left + caja.width / 2, caja.top + 4);
+        expect(region.contains(arriba)).toBe(true);
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        await page.viewport(1280, 720);
+      }
+    },
+  );
+});

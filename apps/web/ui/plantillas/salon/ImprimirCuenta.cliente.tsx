@@ -11,6 +11,7 @@ import {
   type DocumentoAImprimir,
 } from "./ImpresionDelDocumento.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
+import { useMarcarSinConfirmar } from "../../patrones/envios-sin-confirmar";
 import { ERROR_SIN_RESPUESTA } from "./useUnaAccionALaVez.cliente";
 
 /** Lo que responde «Imprimir cuenta». */
@@ -59,6 +60,9 @@ export function ImprimirCuenta({ cuentaId, rotulo, impresion, alImprimir }: Prop
   const [pidiendo, setPidiendo] = useState(false);
   const enVuelo = useRef(false);
   const intento = useRef<{ clave: string; respondidoEn: number | null } | null>(null);
+  useMarcarSinConfirmar(
+    pidiendo || (respuesta !== null && !respuesta.ok && respuesta.error === ERROR_SIN_RESPUESTA),
+  );
   if (!impresion.puede) return null;
 
   const pedir = async () => {

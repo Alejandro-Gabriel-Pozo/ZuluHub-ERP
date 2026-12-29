@@ -23,6 +23,10 @@ export {
   type ErrorDelConsumo,
   type TxDeConsumo,
 } from "./casos-de-uso/consumos-en-tx";
+export {
+  habitacionPorNocheEnTx,
+  type HabitacionDeLaNoche,
+} from "./casos-de-uso/habitacion-por-noche-en-tx";
 export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";

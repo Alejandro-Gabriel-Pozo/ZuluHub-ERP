@@ -6,6 +6,7 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import type { ClaveDeIcono } from "../../iconos/catalogo";
 import type { ClaveDeArea, ClaveDeFila } from "../../navegacion/menu";
+import { ConFranjaDelArmazon } from "../../patrones/FranjaDelArmazon.cliente";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { IndicadorDeSesion } from "../../patrones/IndicadorDeSesion.cliente";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
@@ -141,9 +142,11 @@ export function ArmazonDeOperacion({
         />
       }
     >
-      <ProveedorDeLaSucursal nombre={sucursal?.armada.actual ?? null}>
-        {children}
-      </ProveedorDeLaSucursal>
+      <ConFranjaDelArmazon>
+        <ProveedorDeLaSucursal nombre={sucursal?.armada.actual ?? null}>
+          {children}
+        </ProveedorDeLaSucursal>
+      </ConFranjaDelArmazon>
     </PlantillaOperacion>
   );
 }
