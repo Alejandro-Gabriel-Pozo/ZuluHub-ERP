@@ -262,6 +262,26 @@ describe.skipIf(base === null)("reservas: ficha del huésped al registrar la ent
     expect(await de(m, "30111008")).toEqual({ ...ficha, activa: false });
   });
 
+  // DEC-RES-109: «si la ficha está desactivada, la reserva se puede guardar igual».
+  it("con la ficha del documento desactivada la reserva se guarda y la entrada se registra, sin tocar la ficha", async () => {
+    const doc = { documentoTipo: "DNI", documentoNumero: "30111009" };
+    const primera = await nuevaEstadia(m, { ...doc, titular: "Ficha Apagada" });
+    await entrar(m, primera);
+    const parteId = await parteDe(primera);
+    await dueno.query("update parte set estado = 'INACTIVA' where id = $1", [parteId]);
+    const antes = await fichas(m);
+
+    const e = await nuevaEstadia(m, { ...doc, titular: "Vuelve a Reservar" });
+    const r = await entrar(m, e);
+    expect(r.ficha).toEqual({ estado: "SIN_FICHA", motivo: "FICHA_INACTIVA" });
+    expect(r.estadia.estado).toBe("EN_CASA");
+    expect(await parteDe(e)).toBeNull();
+    expect(await fichas(m)).toEqual(antes);
+    expect(await filas("select estado from parte where id = $1", [parteId])).toEqual([
+      { estado: "INACTIVA" },
+    ]);
+  });
+
   it("sin permiso para crear clientes la entrada se registra igual, sin ficha", async () => {
     // El actor tal como lo lee la base, sin la acción de dar de alta clientes.
     const recortado = crearEntornoDeReservas(propia.base, 2, (tx) => ({

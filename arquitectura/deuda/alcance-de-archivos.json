@@ -21,6 +21,10 @@
       "maximo": 60,
       "motivo": "Primitiva de texto, contacto, domicilio o identificadores que valida el dato en un solo lugar (una regla, un lugar); se declara a propósito."
     },
+    "src/primitivas/texto/nombre-o-razon-social.ts": {
+      "maximo": 52,
+      "motivo": "La regla del nombre o razón social la usan el receptor y el tercero identificado: la alcanza cerca del 50 % de las pruebas. Salida, después de migrar: partir esa regla."
+    },
     "src/primitivas/texto/texto-de-una-linea.ts": {
       "maximo": 58,
       "motivo": "Primitiva de texto, contacto, domicilio o identificadores que valida el dato en un solo lugar (una regla, un lugar); se declara a propósito."
