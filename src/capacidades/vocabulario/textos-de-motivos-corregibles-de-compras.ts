@@ -158,6 +158,17 @@ export const TEXTOS_DE_MOTIVOS_CORREGIBLES_DE_COMPRAS = {
     ],
     fuente: { decision: "DEC-PAN-122" },
   },
+  "compras.error.anular_compra_pagada": {
+    porDefecto: "Primero anulá el pago de esta compra. Después podés anular la compra.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/correccion-de-compra-web.ts",
+        nombre: "anularLaCompra",
+      },
+    ],
+    fuente: { decision: "DEC-COM-272" },
+  },
   "compras.error.anular_con_caja_cerrada": {
     porDefecto: "La caja ya cerró. Corregilo con un ajuste en el día de hoy, con motivo.",
     usos: [

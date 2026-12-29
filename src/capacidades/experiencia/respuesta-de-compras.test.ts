@@ -51,6 +51,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_PAGO_EL_PEDIDO_CAMBIO: "compras.pagos.el_pedido_cambio",
       COMPRAS_ANTICIPO_EL_PEDIDO_CAMBIO: "compras.anticipos.el_pedido_cambio",
       COMPRAS_OTRO_PAGO_REGISTRADO: "compras.pagos.otro_pago_mientras_mirabas",
+      COMPRAS_ANULAR_COMPRA_PAGADA: "compras.error.anular_compra_pagada",
       COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
     });
     const texto = (c: keyof typeof CLAVES_DE_ERRORES_DE_COMPRAS) =>

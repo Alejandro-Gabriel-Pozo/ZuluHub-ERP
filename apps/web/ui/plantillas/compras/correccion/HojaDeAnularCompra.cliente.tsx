@@ -22,7 +22,7 @@ export type PropsDeHojaDeAnularCompra = Readonly<{
 /**
  * «Anular» la compra (maqueta `compra-corregir-anular.html`, `vHoja`): el botón al pie de la ficha abre una hoja que pide el motivo, con «Cancelar» y «Anular». «Anular» queda apagado hasta escribir
  * el motivo y no se vuelve a tocar mientras envía. Repetir la anulación es seguro en el servidor (una compra ya anulada la rechaza sin escribir). Si salió bien recarga la ficha, que ya se ve «Anulada»; si no,
- * el error ya traducido (el genérico) queda en la hoja y la ficha de atrás se vuelve a leer (otra persona pudo anularla antes); si la compra ya se consumió, junto al aviso va «Corregir».
+ * el error ya traducido (el genérico) queda en la hoja y la ficha de atrás se vuelve a leer (otra persona pudo anularla antes); si la compra ya se consumió, se avisa que el stock queda en negativo, con «Corregir» al lado, y el siguiente «Anular» confirma.
  * Mostrar no es autorizar: el servidor decide si se puede.
  */
 export function HojaDeAnularCompra({
@@ -32,7 +32,11 @@ export function HojaDeAnularCompra({
 }: PropsDeHojaDeAnularCompra) {
   return (
     <HojaDeAccionConMotivo
-      accion={accion}
+      accion={(previo: ResultadoDeAnular, datos: FormData) => {
+        // Con el aviso de stock negativo a la vista, el siguiente «Anular» es la confirmación.
+        if (previo.estado === "ERROR" && previo.consumida) datos.set("confirmaStockNegativo", "si");
+        return accion(previo, datos);
+      }}
       inicial={ANULAR_INICIAL}
       botonDeAbrir={textos.anular}
       botonDeConfirmar={textos.anular}

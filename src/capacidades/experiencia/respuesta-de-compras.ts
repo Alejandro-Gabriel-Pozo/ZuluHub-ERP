@@ -59,6 +59,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_PAGO_EL_PEDIDO_CAMBIO: "compras.pagos.el_pedido_cambio",
   COMPRAS_ANTICIPO_EL_PEDIDO_CAMBIO: "compras.anticipos.el_pedido_cambio",
   COMPRAS_OTRO_PAGO_REGISTRADO: "compras.pagos.otro_pago_mientras_mirabas",
+  // Anular una compra ya pagada (DEC-COM-272): primero se anula el pago.
+  COMPRAS_ANULAR_COMPRA_PAGADA: "compras.error.anular_compra_pagada",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 
