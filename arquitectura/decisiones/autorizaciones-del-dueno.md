@@ -1491,3 +1491,27 @@ Qprovados los textos
   - El orquestador lee que la opción A acota DEC-RES-124 y no la reemplaza (SUPUESTO del orquestador): se puede poner precio a noches sin precio en una estadía que ya tuvo precio en alguna noche, vigente o anulada, porque el producto sale de ahí; no se permite cuando la estadía nunca tuvo precio. Se asienta en DEC-RES-127. La definición exacta del caso está pedida a Reservas.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-89. Noche ya facturada, sus textos y la factura de la estadía antes de migrar
+
+- Fecha: 28/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño; como la transmitió): «¿Una noche que ya está facturada se bloquea, de modo que para bajarla, anularla o cambiarla haya que hacer antes la nota de crédito de esa factura, o querés que el sistema avise y deje cambiarla igual? Recomiendo bloquear…»
+- Respuesta del dueño:
+
+```text
+Sí, bloquear. Y aprobado textos
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Tu «Si dale» significa que la factura de la estadía entre antes de migrar el hotel?»
+- Respuesta del dueño (contestó repitiendo la pregunta):
+
+```text
+Si:
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La regla es DEC-FIS-073. El detalle viene de una propuesta de Fiscal: se corrige con la nota de crédito por el total de esa factura autorizada por ARCA, se liberan los cargos, se corrige y se factura de nuevo; con la factura pendiente o incierta la noche también queda bloqueada; rechazada o descartada, se libera sola; una noche agregada después va en otra factura; no hay nota de crédito parcial en esta tanda.
+  - «aprobado textos» se lee como los cuatro textos del archivo textos-factura-estadia-para-ok-2026-12-29.md (SUPUESTO del orquestador), en DEC-FIS-074: «Esta noche ya está facturada en {factura}. Para cambiarla, hacé antes la nota de crédito de esa factura.»; el renglón «Facturada en {factura}» con el acceso «Ver factura»; el motivo «Lista para facturar»; y, reusado, «Estos cargos ya se están facturando. Mirá la factura en la lista de comprobantes.».
+  - La segunda respuesta es DEC-FIS-075.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

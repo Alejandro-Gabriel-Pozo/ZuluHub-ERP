@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-075",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "La factura de la estadía entra antes de migrar el hotel.",
+  "que_cambia": "La migración del hotel espera a la factura de la estadía.",
+  "donde": "Dueño 28/12/2026 (vía Padre): «Si:», a la pregunta del acta A-89."
+}
