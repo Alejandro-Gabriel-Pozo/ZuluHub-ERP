@@ -23,10 +23,10 @@ import {
   importeDeLaCajaParaMostrar,
   totalesPorMedio,
   type TotalParaMostrar,
+  type BloqueosDeLaCaja,
 } from "./modelo-de-la-caja";
 import type { ConteoDeLaCaja } from "./modelo-de-conteo-de-caja";
 import { armarElPedidoDeSesion } from "./pedidos-de-caja";
-import type { BloqueosDeLaCaja } from "./PantallaDeCaja";
 import estilos from "./PantallaDeCaja.module.css";
 import { useEnvioDeCaja } from "./useEnvioDeCaja";
 

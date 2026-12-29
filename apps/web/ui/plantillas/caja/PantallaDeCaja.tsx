@@ -4,15 +4,9 @@ import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { BloqueDeCaja, type AccionesDelServidorDeCaja } from "./BloqueDeCaja.cliente";
 import { RUTAS_DE_CAJA, type AccionesDeLaPantallaDeCaja } from "./lista-de-caja";
-import type { CajaDeLaPantalla } from "./modelo-de-la-caja";
+import type { BloqueosDeLaCaja, CajaDeLaPantalla } from "./modelo-de-la-caja";
 import type { ConteoDeLaCaja } from "./modelo-de-conteo-de-caja";
 import estilos from "./PantallaDeCaja.module.css";
-
-/** Lo que no se puede hacer sobre la caja que abrió (o el cierre que inició) OTRA persona, con a quién pedírselo (DEC-PAN-138). `null`: se puede. */
-export type BloqueosDeLaCaja = Readonly<{
-  cerrar: Readonly<{ motivo: string | null }> | null;
-  cancelarCierre: Readonly<{ motivo: string | null }> | null;
-}>;
 
 /** Una caja con lo que hay que contar si su sesión está en cierre (o por qué no se pudo leer). */
 export type CajaParaDibujar = Readonly<{
