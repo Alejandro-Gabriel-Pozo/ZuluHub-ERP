@@ -369,7 +369,11 @@ export const DATOS_DE_CAJA = {
         "Motivo, obligatorio, al anular un movimiento de dinero de la caja (registro espejo, el mismo día): nada se borra.",
       ),
     ],
-    consumidores: [ANULAR_SALIDA, "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx"],
+    consumidores: [
+      ANULAR_SALIDA,
+      "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx",
+      "apps/web/ui/plantillas/reservas/HojaDeAnularLaSena.cliente.tsx",
+    ],
     ponerPor: ["movimientos_caja.anular", "movimientos_caja.anular_de_otros"],
     requiere: REQUIERE_CAJA,
   },

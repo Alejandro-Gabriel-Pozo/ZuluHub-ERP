@@ -29,7 +29,9 @@ export type CuentaLeida = Readonly<{
   entro: boolean;
   saldo: string;
   /** Los cobros de seña, en orden. */
-  cobros?: readonly Readonly<{ id: string; fecha: string; importe: string }>[] | undefined;
+  cobros?:
+    | readonly Readonly<{ id: string; fecha: string; importe: string; anulado?: boolean }>[]
+    | undefined;
   cargos: readonly Readonly<{
     id: string;
     fecha: string;
@@ -68,7 +70,12 @@ export type CuentaArmada = Readonly<{
   cargos: readonly RenglonArmado[];
   sinCargos: string;
   /** «Cobros»; `null` sin ninguno. */
-  cobros: Readonly<{ titulo: string; renglones: readonly RenglonArmado[] }> | null;
+  cobros: Readonly<{
+    titulo: string;
+    renglones: readonly RenglonArmado[];
+    /** Los que todavía se pueden anular (quien mira decide si se ofrece). */
+    anulables: readonly string[];
+  }> | null;
   /** «Emitir factura»; `null` si no hay nada en la cuenta o quien mira no puede emitir. */
   facturar: Readonly<{ texto: string; href: string }> | null;
   /** Las noches sin pasar, partidas en las que hoy se pueden (con el botón pegado) y las que no. */
@@ -190,9 +197,10 @@ export function armarLaCuenta(
               id: c.id,
               fecha: fecha(c.fecha),
               importe: formatearImporte(c.importe),
-              descripcion: "",
+              descripcion: c.anulado ? texto(d, "ventas.ticket.anulado") : "",
               desde: null,
             })),
+            anulables: (cuenta.cobros ?? []).filter((c) => !c.anulado).map((c) => c.id),
           },
     noches: {
       titulo: texto(d, "reservas.cuenta.noches_sin_pasar"),

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cargarLaCuentaDeLaEstadia } from "../../../../../../servidor/cuenta-de-estadia";
 import { quedaAlgoPorFacturar } from "../../../../../../servidor/factura-de-estadia";
@@ -6,6 +8,9 @@ import { nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { armarLaCuenta } from "../../../../../../ui/plantillas/reservas/modelo-de-la-cuenta";
 import { PantallaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/PantallaDeLaCuenta";
+import { HojaDeAnularLaSena } from "../../../../../../ui/plantillas/reservas/HojaDeAnularLaSena.cliente";
+import { rutaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/rutas-de-reservas";
+import { anularSenaAccion } from "../../../acciones-de-anular-sena";
 import { pasarNochesAccion } from "../../../acciones-de-cuenta-de-estadia";
 
 const unico = (v: string | string[] | undefined): string => (typeof v === "string" ? v : "");
@@ -45,6 +50,39 @@ export default async function PaginaDeLaCuenta({
         motivo: oferta.permitida ? null : oferta.motivo,
       };
     }
-    return conTitulo(cuenta.titulo, <PantallaDeLaCuenta cuenta={cuenta} pasar={pasar} />);
+    // «Anular» una seña: se ofrece a quien puede devolver y anular en la caja (anular una seña pide el permiso de devolver, DEC-RES-126); el servidor lo vuelve a decidir.
+    let anular: ((cobroId: string) => ReactNode) | undefined;
+    const anulables = new Set(cuenta.cobros?.anulables ?? []);
+    if (
+      anulables.size > 0 &&
+      (await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar")).permitida &&
+      (await ofertaConNombreDelPermiso(contexto, "movimientos_caja.anular")).permitida
+    ) {
+      const ruta = rutaDeLaCuenta(estadiaId, unico(consulta["reserva"]));
+      const d = {};
+      const textos = {
+        anular: texto(d, "ventas.ticket.anular"),
+        soloSi: texto(d, "caja.ingreso.anular_solo_si"),
+        motivo: texto(d, "ventas.ticket.motivo"),
+        cancelar: texto(d, "caja.accion.cancelar"),
+        cerrar: texto(d, "vidriera.producto.cerrar"),
+        sinConexion: texto(d, "conexion.no_se_puede_enviar"),
+      };
+      const claves = new Map([...anulables].map((id) => [id, nuevaClaveDeReservas()]));
+      const hojaDe = (cobroId: string): ReactNode => {
+        const clave = claves.get(cobroId);
+        return clave === undefined ? null : (
+          <HojaDeAnularLaSena
+            accion={anularSenaAccion.bind(null, estadiaId, cobroId, clave, ruta)}
+            textos={textos}
+          />
+        );
+      };
+      anular = hojaDe;
+    }
+    return conTitulo(
+      cuenta.titulo,
+      <PantallaDeLaCuenta cuenta={cuenta} pasar={pasar} anular={anular} />,
+    );
   });
 }
