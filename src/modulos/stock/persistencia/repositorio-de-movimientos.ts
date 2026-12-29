@@ -75,6 +75,8 @@ export interface MovimientosYSaldos {
   /** La anulación de este movimiento, si la hay (una sola: `anula_a` es único). */
   anulacionDe(empresa: EmpresaId, movimientoId: string): Promise<Movimiento | null>;
   renglonesDe(empresa: EmpresaId, movimientoId: string): Promise<RenglonGuardado[]>;
+  /** Los nombres de los productos OCULTOS en el depósito a los que ese movimiento les sumó existencia (una anulación; DEC-STK-041). La regla de «oculto» es la de la base (0049). */
+  ocultosQueRecibieron(empresa: EmpresaId, movimientoId: string): Promise<readonly string[]>;
   /** Los motivos sembrados (tabla global). */
   motivos(): Promise<MotivoGuardado[]>;
   /**
@@ -217,6 +219,18 @@ function crearMovimientosYSaldos(db: Kysely<StockDb>): MovimientosYSaldos {
         .orderBy("id")
         .execute();
       return filas.map(aMovimiento);
+    },
+    async ocultosQueRecibieron(empresa, movimientoId) {
+      if (!esUuid(movimientoId)) return [];
+      const { rows } = await sql<{ nombre: string }>`
+        select distinct p.nombre
+          from renglon_de_movimiento r
+          join articulo_de_stock a on a.empresa_id = r.empresa_id and a.id = r.articulo_id
+          join producto p on p.empresa_id = a.empresa_id and p.id = a.producto_id
+         where r.empresa_id = ${empresa} and r.movimiento_id = ${movimientoId} and r.cantidad > 0
+           and producto_oculto_en_el_deposito(r.empresa_id, r.articulo_id, r.deposito_id)
+         order by p.nombre`.execute(db);
+      return rows.map((f) => f.nombre);
     },
     anulacionDe(empresa, movimientoId) {
       if (!esUuid(movimientoId)) return Promise.resolve(null);

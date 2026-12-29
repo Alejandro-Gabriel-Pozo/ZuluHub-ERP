@@ -318,6 +318,7 @@ export async function registrarMovimientoEnTx(
     movimiento,
     renglones: ordenados,
     lotes: pedido.lotes,
+    confirmaciones: pedido.confirmaciones,
   });
   if (!conLotes.ok) return conLotes;
 

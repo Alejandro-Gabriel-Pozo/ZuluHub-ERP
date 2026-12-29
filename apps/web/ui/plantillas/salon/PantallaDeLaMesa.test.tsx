@@ -227,6 +227,7 @@ const pantalla = (
     }}
     rutaDeImpresoras={null}
     mesasParaUnir={null}
+    largoMaximoDelMotivo={500}
     capacidad={capacidadDe()}
     catalogo={null}
     {...extra}

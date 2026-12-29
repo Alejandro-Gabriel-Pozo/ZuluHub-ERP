@@ -749,4 +749,59 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
       ).toEqual({ ok: false, error: "CLAVE_REUTILIZADA" });
     });
   });
+
+  describe("el cliente del directorio como receptor", () => {
+    async function cliente(e: EscenarioDeCasos): Promise<string> {
+      const { rows } = await dueno.query<{ id: string }>(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
+         values (gen_random_uuid(), $1, gen_random_uuid(), 'JURIDICA', 'Empresa Cliente', $2) returning id`,
+        [e.empresa, e.como(new Date()).personaId],
+      );
+      return rows[0]?.id as string;
+    }
+    const delComprobante = async (empresa: string) =>
+      await filas<{ id: string; receptor_parte_id: string | null }>(
+        "select id, receptor_parte_id from comprobante where empresa_id = $1",
+        [empresa],
+      );
+
+    it("queda en el comprobante; el mismo envío dos veces a la vez da uno solo y con otro cliente es otro pedido", async () => {
+      const p = await preparar();
+      const uno = await cliente(p.e);
+      const otro = await cliente(p.e);
+      const pedido = facturaManual(p.e, { receptorParteId: uno });
+      const dos = await Promise.all([
+        p.casos.emitirComprobanteManual(p.como(), pedido),
+        p.casos.emitirComprobanteManual(p.como(), pedido),
+      ]);
+      expect(dos.map((r) => r.ok)).toEqual([true, true]);
+      expect(await delComprobante(p.e.empresa)).toEqual([
+        { id: pedido.clave, receptor_parte_id: uno },
+      ]);
+      expect(
+        await p.casos.emitirComprobanteManual(p.como(), { ...pedido, receptorParteId: otro }),
+      ).toEqual({ ok: false, error: "CLAVE_REUTILIZADA" });
+    });
+
+    it("un cliente de otra empresa, desactivado o inventado no escribe nada", async () => {
+      const p = await preparar();
+      const q = await preparar();
+      const ajeno = await cliente(q.e);
+      const inactivo = await cliente(p.e);
+      await dueno.query("update parte set estado = 'INACTIVA' where id = $1", [inactivo]);
+      for (const receptorParteId of [ajeno, inactivo, randomUUID(), "no-es-un-id"]) {
+        expect(
+          await p.casos.emitirComprobanteManual(p.como(), facturaManual(p.e, { receptorParteId })),
+        ).toEqual({ ok: false, error: "RECEPTOR_NO_ENCONTRADO" });
+      }
+      expect(await delComprobante(p.e.empresa)).toEqual([]);
+    });
+
+    it("emitido, el receptor no se cambia: la aplicación no tiene permiso de escribirlo", async () => {
+      const [fila] = await filas<{ puede: boolean }>(
+        "select has_column_privilege('pedernal_app', 'comprobante', 'receptor_parte_id', 'UPDATE') as puede",
+      );
+      expect(fila?.puede).toBe(false);
+    });
+  });
 });

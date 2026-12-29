@@ -6,12 +6,14 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
+import { limitarElTexto } from "../caja/modelo-de-la-caja";
 import estilos from "./PantallaDeLaMesa.module.css";
 import type { TextosDeLaMesa } from "./modelo-de-la-mesa";
 
 export type PropsDeHojaDeQuitarConMotivo = Readonly<{
   nombreDelPlato: string;
   textos: Pick<TextosDeLaMesa, "quitar" | "motivo" | "cancelar" | "cerrar">;
+  largoMaximoDelMotivo: number;
   ocupado: boolean;
   error: ErrorPublico | null;
   alQuitar: (motivo: string) => void;
@@ -22,6 +24,7 @@ export type PropsDeHojaDeQuitarConMotivo = Readonly<{
 export function HojaDeQuitarConMotivo({
   nombreDelPlato,
   textos,
+  largoMaximoDelMotivo,
   ocupado,
   error,
   alQuitar,
@@ -43,7 +46,9 @@ export function HojaDeQuitarConMotivo({
           etiqueta={textos.motivo}
           autoComplete="off"
           valor={motivo}
-          alCambiar={setMotivo}
+          alCambiar={(valor) => {
+            setMotivo(limitarElTexto(valor, largoMaximoDelMotivo));
+          }}
           deshabilitado={ocupado}
         />
         {error === null ? null : <ErrorDeRespuesta error={error} />}

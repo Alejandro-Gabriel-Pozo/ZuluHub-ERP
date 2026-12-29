@@ -5,7 +5,10 @@ import type { EmpresaNoOpera } from "../../../contexto/estados";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 
 /** El control que mira una salida (declarado en `capacidades/controles`, D-E5-4): el tipo falla si alguien lo quita del catálogo. */
-export type ControlDeStock = Extract<ClaveDeControl, "stock.existencia_negativa">;
+export type ControlDeStock = Extract<
+  ClaveDeControl,
+  "stock.existencia_negativa" | "stock.lote_vencido"
+>;
 
 /** Un saldo que quedaría negativo: lo que informan los errores del control (E5 §3.2, `registrarSalida`). */
 export type DetalleDeNegativo = Readonly<{
@@ -71,6 +74,8 @@ export type ErrorDeStock =
       control: ControlDeStock;
       detalle: readonly DetalleDeNegativo[];
     }>
+  /** Entra mercadería ya vencida sin confirmar: es un AVISO (nada se escribió); se confirma con `confirmaciones: ["stock.lote_vencido"]` (DEC-STK-039). */
+  | Readonly<{ error: "LOTE_VENCIDO_SIN_CONFIRMAR"; fecha: string }>
   /** La carga inicial sobre un depósito que ya tiene existencia: es un AVISO (nada se escribió); confirmar con `confirmaExistenciaPrevia` la registra igual (P-8). */
   | Readonly<{ error: "YA_HAY_EXISTENCIA" }>
   // conteos

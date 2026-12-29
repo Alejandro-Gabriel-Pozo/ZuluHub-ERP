@@ -1,5 +1,6 @@
 "use client";
 
+import { AvisoDeLoteVencido, tituloDeLoteVencido } from "../AvisoDeLoteVencido.cliente";
 import { useRef, useState } from "react";
 import type { CodigoDeStock } from "../../../../../../src/capacidades/experiencia/respuesta-de-stock";
 import {
@@ -66,6 +67,7 @@ export function FormularioDeCargaInicial({
     { ...FILA_VACIA(1), articuloId: articulos[0]?.valor ?? "" },
   ]);
   const [avisado, setAvisado] = useState(false);
+  const [vencido, setVencido] = useState<string | null>(null);
 
   /** Cambiar cualquier dato descarta la confirmación: lo que se confirma es lo que se vio. */
   const cambiaFilas = (nuevas: readonly FilaDeCarga[]) => {
@@ -88,7 +90,12 @@ export function FormularioDeCargaInicial({
       previo,
       datos,
     );
-    setAvisado(resultado?.error?.codigo === CODIGO_DE_AVISO);
+    const titulo = tituloDeLoteVencido(resultado?.error);
+    // El aviso de lote vencido no descarta la confirmación de existencia previa que ya se dio.
+    setAvisado((previa) =>
+      titulo === null ? resultado?.error?.codigo === CODIGO_DE_AVISO : previa,
+    );
+    setVencido(titulo);
     return resultado;
   };
 
@@ -194,6 +201,14 @@ export function FormularioDeCargaInicial({
         <p>{texto({}, "stock.carga.sin_costo", { n: String(resumen.sinCosto) })}</p>
       )}
       <p>{texto({}, "stock.carga.es_de_hoy")}</p>
+      {vencido === null ? null : (
+        <AvisoDeLoteVencido
+          titulo={vencido}
+          alCorregir={() => {
+            setVencido(null);
+          }}
+        />
+      )}
       <div className={estilos["acciones"]}>
         <a className={estilos["secundario"]} href={hrefDeCancelar}>
           {texto({}, "catalogo.accion.cancelar")}

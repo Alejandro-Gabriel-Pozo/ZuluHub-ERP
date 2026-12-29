@@ -9,7 +9,7 @@ import {
   texto,
   type ErrorDeEntrada,
 } from "./entradas-de-facturacion";
-import { motivoDeLaDiferencia } from "./entradas-de-comprar";
+import { formaDeConfirmado, motivoDeLaDiferencia } from "./entradas-de-comprar";
 import { entradaDeListarRecepciones } from "./entradas-de-recepciones";
 
 /**
@@ -51,6 +51,7 @@ const formaDeNota = z.strictObject({
   totalSegunNota: decimal,
   /** El motivo de la diferencia con el total del papel (COM-02b): lo manda la pantalla solo después de que el servidor lo pidió; que corresponda lo decide el servidor al guardar. */
   motivoDeLaDiferencia: motivoDeLaDiferencia.nullish(),
+  confirmado: formaDeConfirmado.nullish(),
 });
 
 const formaDeRegistrar = z.strictObject({
@@ -73,6 +74,7 @@ export type EntradaWebDeRegistrarNota = Readonly<{
     importes: readonly Readonly<{ alicuota: string | null; neto: string }>[];
     totalSegunNota: string;
     motivoDeLaDiferencia?: string | null | undefined;
+    confirmado?: Readonly<{ diferencia?: string | undefined }> | null | undefined;
   }>;
   devoluciones?: readonly string[] | undefined;
 }>;

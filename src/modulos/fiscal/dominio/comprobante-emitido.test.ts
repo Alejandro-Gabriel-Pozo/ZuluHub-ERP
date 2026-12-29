@@ -65,6 +65,9 @@ describe("catálogo de orígenes", () => {
       "SUSCRIPCION",
       "ESTADIA",
       "REEMISION_DE_ESTADIA",
+      // La factura de una seña cobrada (0303) y su reemisión tras un rechazo.
+      "SENA_DE_ESTADIA",
+      "REEMISION_DE_SENA_DE_ESTADIA",
     ]);
   });
 

@@ -1,4 +1,6 @@
 import { ERRORES_DE_COBRO_POR_RESTRICCION } from "./errores-de-cobro-por-restriccion";
+import { ERRORES_DE_FACTURA_T } from "./errores-de-factura-t";
+import { ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION } from "./errores-de-facturacion-por-restriccion";
 
 /**
  * Restricción de la base → error de negocio (ADR-004) de los tipos de habitación y las habitaciones (0168, 0172, 0173 y 0175). Una prueba compara este mapa con las restricciones reales de las once
@@ -332,31 +334,9 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   cargo_inmutable: "NO_TRADUCIDA",
   cargo_coherente: "NO_TRADUCIDA",
   renglon_cargado_coherente: "NO_TRADUCIDA",
-  // 0301: las noches facturadas. Quien factura todavía no existe; la anulación de una noche facturada sale como error genérico hasta que tenga texto aprobado.
-  facturacion_de_estadia_pkey: "NO_TRADUCIDA",
-  facturacion_id_empresa_estadia_uk: "NO_TRADUCIDA",
-  facturacion_comprobante_uk: "NO_TRADUCIDA",
-  facturacion_empresa_fkey: "NO_TRADUCIDA",
-  facturacion_vinculo_fkey: "NO_TRADUCIDA",
-  facturacion_folio_fkey: "NO_TRADUCIDA",
-  facturacion_comprobante_fkey: "NO_TRADUCIDA",
-  facturacion_hecha_por_fkey: "NO_TRADUCIDA",
-  facturacion_huella_ck: "NO_TRADUCIDA",
-  cargo_facturado_pkey: "NO_TRADUCIDA",
-  cargo_facturado_un_vigente_uk: "NO_TRADUCIDA",
-  cargo_facturado_empresa_fkey: "NO_TRADUCIDA",
-  cargo_facturado_facturacion_fkey: "NO_TRADUCIDA",
-  cargo_facturado_folio_fkey: "NO_TRADUCIDA",
-  cargo_facturado_cargo_fkey: "NO_TRADUCIDA",
-  cargo_facturado_tipo_ck: "NO_TRADUCIDA",
-  facturacion_persona_del_contexto: "NO_TRADUCIDA",
-  facturacion_de_su_comprobante: "NO_TRADUCIDA",
-  cargo_facturado_aislamiento: "NO_TRADUCIDA",
-  cargo_facturado_de_su_noche: "NO_TRADUCIDA",
-  facturacion_total_de_sus_noches: "NO_TRADUCIDA",
-  cargo_facturado_no_se_anula: "NO_TRADUCIDA",
-  facturacion_con_su_total: "NO_TRADUCIDA",
-  cargo_facturado_con_su_total: "NO_TRADUCIDA",
+  ...ERRORES_DE_FACTURA_T,
+  // La factura de la estadía y de la seña (0301 y 0303).
+  ...ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION,
   // El cobro de la seña, su anulación y sus devoluciones (0259, 0288 y 0310).
   ...ERRORES_DE_COBRO_POR_RESTRICCION,
   estadia_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",

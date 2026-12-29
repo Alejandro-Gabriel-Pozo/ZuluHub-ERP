@@ -17,6 +17,8 @@ export const MODULO_DE_FACTURACION = {
   acciones: {
     "comprobantes.emitir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "comprobantes.ver": { capacidad: null, efecto: "LECTURA" },
+    // Quitar la factura T de una estadía (0302; dueño, A-79): corrige lo ya hecho.
+    "comprobantes.quitar_factura_t": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     // H7 facturación §C (F5): emitir a mano CREA un cargo (la factura y la nota de débito) y no se permite en
     // solo lectura; la nota de crédito, descartar, reintentar y resincronizar cierran lo que ya existe.
     // Cambiar el ambiente habilita a emitir con valor fiscal: amplía.

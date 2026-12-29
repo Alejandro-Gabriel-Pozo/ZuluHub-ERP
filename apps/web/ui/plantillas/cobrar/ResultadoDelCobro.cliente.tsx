@@ -24,7 +24,9 @@ import {
 import { esImporteEnCero } from "../venta/modelo-de-la-cuenta";
 import {
   avisoDeConsumoSinCobertura,
+  avisoDeStockNoDescontado,
   avisoDeExistenciaNegativa,
+  avisoDeStockAOcultos,
   rotuloDelTicket,
   type TextosDeCobrar,
 } from "./textos-de-cobrar";
@@ -35,6 +37,7 @@ export type VentaCobradaConAviso = VentaCobrada &
     existenciaNegativa?: readonly string[] | undefined;
     /** Los insumos de opciones que esta venta llevó sin artículo ni receta (no descontaron nada; DEC-STK-026). */
     consumoSinCobertura?: readonly string[] | undefined;
+    stockNoDescontado?: readonly string[] | undefined;
   }>;
 
 export type PropsDeResultadoDelCobro = Readonly<{
@@ -129,6 +132,9 @@ export function ResultadoDelCobro({
           <div data-ticket>{rotuloDelTicket(anulado.ticket.numero)}</div>
           <div data-motivo-anulado>{anulado.motivo}</div>
         </Aviso>
+        {anulado.ticket.productosOcultos === undefined ? null : (
+          <Aviso tono="aviso">{avisoDeStockAOcultos(anulado.ticket.productosOcultos)}</Aviso>
+        )}
         <Boton ancho="completo" alTocar={alNuevaVenta}>
           {rotuloFinal}
         </Boton>
@@ -192,6 +198,9 @@ export function ResultadoDelCobro({
       )}
       {venta.consumoSinCobertura === undefined || venta.consumoSinCobertura.length === 0 ? null : (
         <Aviso tono="aviso">{avisoDeConsumoSinCobertura(venta.consumoSinCobertura)}</Aviso>
+      )}
+      {venta.stockNoDescontado === undefined || venta.stockNoDescontado.length === 0 ? null : (
+        <Aviso tono="aviso">{avisoDeStockNoDescontado(venta.stockNoDescontado)}</Aviso>
       )}
       {deLaDivision?.mesaCobrada == null ? null : (
         <Aviso tono="info">{deLaDivision.mesaCobrada}</Aviso>

@@ -11,6 +11,7 @@ describe("códigos públicos de stock", () => {
   it("son exactamente estos, con su texto exacto", () => {
     expect(CLAVES_DE_ERRORES_DE_STOCK).toEqual({
       STOCK_CONTROL_AVISA: "stock.error.control_avisa",
+      STOCK_LOTE_VENCIDO_AVISA: "stock.lote_vencido.titulo",
       STOCK_YA_HAY_EXISTENCIA: "stock.carga.ya_hay_existencia",
       STOCK_TRANSFERENCIA_AL_MISMO_DEPOSITO: "stock.error.transferencia_al_mismo_deposito",
       STOCK_DETALLE_REQUERIDO: "stock.error.detalle_requerido",
@@ -60,11 +61,14 @@ describe("códigos públicos de stock", () => {
         presentacion: "AVISO",
         estadoHttp: 422,
       });
-      expect(errorDeCodigo(codigo as keyof typeof CLAVES_DE_ERRORES_DE_STOCK)).toEqual({
-        codigo,
-        clave,
-        presentacion: "AVISO",
-      });
+      // El aviso de lote vencido lleva la fecha: sin ella cierra con el genérico (su texto exacto se prueba en `errores-de-stock.test.ts`).
+      if (codigo !== "STOCK_LOTE_VENCIDO_AVISA") {
+        expect(errorDeCodigo(codigo as keyof typeof CLAVES_DE_ERRORES_DE_STOCK)).toEqual({
+          codigo,
+          clave,
+          presentacion: "AVISO",
+        });
+      }
     },
   );
 });

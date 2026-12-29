@@ -103,6 +103,7 @@ const formaDeFactura = z.object({
   ...comunDeEmision,
   puntoDeVentaId: identificador,
   receptor,
+  receptorParteId: identificador.optional(),
 });
 
 const formaDeNota = z.object({
@@ -227,6 +228,7 @@ export function entradaDeFactura(
     servicio: periodo.valor,
     modoDePrecio: f.modoDePrecio,
     receptor: f.receptor,
+    ...(f.receptorParteId === undefined ? {} : { receptorParteId: f.receptorParteId }),
     renglones: renglones.valor,
     condicionDeVenta: f.condicionDeVenta,
   });

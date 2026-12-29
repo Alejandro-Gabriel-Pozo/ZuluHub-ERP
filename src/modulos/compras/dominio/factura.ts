@@ -15,6 +15,7 @@ import type { CampoDeHuella } from "./huella";
 import { leerMotivoDeCondicion } from "./condicion-del-periodo";
 import { leerMotivoDeLaDiferencia } from "./diferencia-del-total";
 import { leerPeriodo } from "./periodo";
+import { leerConfirmaciones, type ConfirmacionesDeCarga } from "./confirmaciones-de-carga";
 
 /**
  * Lo puro de la factura que viaja con la compra (N2, E9 §3.5): leer lo que manda la pantalla como lista de PERMITIDOS, aplanarlo para la huella, la percepción
@@ -57,6 +58,8 @@ export type FacturaPedida = Readonly<{
   motivoDeCondicionDistinta?: string;
   /** El motivo de la diferencia con el total del papel (COM-02): solo lo trae lo que informó la persona; el servidor decide si corresponde (el tope de la diferencia). */
   motivoDeLaDiferencia?: string;
+  /** Lo que la persona confirmó tras un aviso; no entra en la huella. */
+  confirmado?: ConfirmacionesDeCarga;
 }>;
 
 export type ErrorDeFactura =
@@ -145,6 +148,8 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
   if (motivo === undefined) return err("MOTIVO_REQUERIDO");
   const motivoDif = leerMotivoDeLaDiferencia(f["motivoDeLaDiferencia"]);
   if (motivoDif === undefined) return err("MOTIVO_REQUERIDO");
+  const confirmado = leerConfirmaciones(f["confirmado"]);
+  if (confirmado === undefined) return err("RENGLONES_INVALIDOS");
   return ok({
     tipo: tipo as TipoDeComprobanteDeProveedor,
     puntoDeVenta: f["puntoDeVenta"] as number,
@@ -159,6 +164,7 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
     ...(periodo === null ? {} : { periodo }),
     ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
     ...(motivoDif === null ? {} : { motivoDeLaDiferencia: motivoDif }),
+    ...(confirmado === null ? {} : { confirmado }),
   });
 }
 

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-064",
+  "fecha": "2026-12-29",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una venta no queda en una factura electrónica y en una cargada a mano; el rechazo dice qué pasó, qué hacer y quién lo resuelve.",
+  "que_cambia": "La regla es del dueño (29/12/2026: lo impide la base). Los dos textos los escribió la sesión con su criterio y se le muestran al final; cambiarlos es el catálogo.",
+  "donde": "migraciones/0275_ticket_en_una_sola_factura.sql; catalogo-ventas.ts y catalogo-venta_sin_emision.ts. Vía Padre."
+}

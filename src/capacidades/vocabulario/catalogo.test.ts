@@ -413,8 +413,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // El aviso al anular una factura con productos que tomaron su costo (DEC-COM-236).
     // Las seis causas por las que no salió el correo de un pedido de pago (DEC-COM-237).
     // Los 13 de la sección «Adjuntos» de una factura (DEC-COM-245); el de «no disponibles» es compartido (DEC-PAN-145).
-    // Los 3 de los archivos que pesan demasiado para un correo (DEC-COM-271).
-    expect(Object.keys(de("compras"))).toHaveLength(480);
+    // Los 2 del pago de un pedido (DEC-COM-270), el de la factura de un pedido cerrado (DEC-COM-264) y los 3 de los archivos que pesan demasiado (DEC-COM-271).
+    // Anular una compra pagada (DEC-COM-286, +1) y el aviso de la diferencia, sin el del motivo obligatorio ni el de no repartir (DEC-COM-287, +1 −2).
+    expect(Object.keys(de("compras"))).toHaveLength(483);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -504,7 +505,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     });
   });
 
-  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 el del cobro sin depósito de venta de DEC-STK-016 y los diecinueve de Diferencias observadas de DEC-STK-023), y ninguno más", () => {
+  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 el del cobro sin depósito de venta de DEC-STK-016 los diecinueve de Diferencias observadas de DEC-STK-023 y el aviso de venta sin descontar de DEC-STK-030 y los cuatro del lote vencido de DEC-STK-039), y ninguno más", () => {
     expect(
       Object.fromEntries(
         claves
@@ -602,9 +603,17 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.estado.anulado": "Anulado",
       "stock.excepciones.aviso": "Quedó stock en negativo en: {articulos}",
       "stock.excepciones.pantalla": "Excepciones",
+      "stock.lote_vencido.titulo": "Este lote venció el {fecha}",
+      "stock.lote_vencido.detalle":
+        "Va a entrar marcado «Vencido»: no se usa para vender ni producir",
+      "stock.lote_vencido.corregir": "Corregir la fecha",
+      "stock.lote_vencido.cargar": "Cargar igual",
       "stock.cobertura.al_cargar":
         "No descuenta stock al vender: {insumos} no tiene artículo ni receta",
       "stock.cobertura.al_vender": "No descontó stock de: {insumos} (sin artículo ni receta)",
+      "stock.cobertura.y_mas": "y {cantidad} más",
+      "stock.cobertura.no_descontado":
+        "Se cobró, pero no se descontó stock de: {productos}. Revisá el depósito «De venta» y la receta, o avisale a quien administra el stock.",
       "stock.excepciones.vacio": "Sin excepciones en el día",
       "stock.carga.valor": "Valor",
       "stock.carga.agregar_articulo": "Agregar artículo",

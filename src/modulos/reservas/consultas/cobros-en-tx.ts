@@ -21,6 +21,9 @@ export type CobroDeSena = Readonly<{
   clienteId: string;
   sucursalId: string;
   creadoEn: Date;
+  /** Las fechas de la estadía (`AAAA-MM-DD`): el período del servicio de su factura. */
+  entrada: string;
+  salida: string;
 }>;
 
 /** Un cobro con su historia: si se anuló y cuánto se devolvió. */
@@ -37,6 +40,8 @@ const soloElCobro = (c: CobroDeSenaConHistoria): CobroDeSena => ({
   clienteId: c.clienteId,
   sucursalId: c.sucursalId,
   creadoEn: c.creadoEn,
+  entrada: c.entrada,
+  salida: c.salida,
 });
 
 type TxDeLecturaDeCobros = Pick<
@@ -104,6 +109,8 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
       clienteId: c.clienteId,
       sucursalId: c.sucursalId,
       creadoEn: c.cobradoEn,
+      entrada: estadia.entrada,
+      salida: estadia.salida,
       anulado: c.anulado,
     });
   }

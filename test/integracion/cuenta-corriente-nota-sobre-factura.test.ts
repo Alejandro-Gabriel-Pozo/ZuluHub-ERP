@@ -154,7 +154,11 @@ describe.skipIf(base === null)(
       }> | null = null,
     ): Promise<string> => {
       const ej = viaDueno(dueno);
-      const datos = datosDeComprobante(m, { receptor_parte_id: parte, ...cambios });
+      const datos = datosDeComprobante(m, {
+        receptor_parte_id: parte,
+        condicion_de_venta: ["CUENTA_CORRIENTE"],
+        ...cambios,
+      });
       const id = datos["id"] as string;
       const clave = `${m.empresa}/${datos["tipo_comprobante"] as string}`;
       const numero = (numeros.get(clave) ?? 0) + 1;

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-155",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Se guarda la hora real de cada operación y la jornada a la que va; antes de cerrar, el aviso dice qué mesas y ventas quedan sin cobrar.",
+  "que_cambia": "Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 20."
+}

@@ -102,11 +102,12 @@ const dependencias: DependenciasDeImpresion = {
 };
 
 /** Pide el intento inmediato de un comprobante recién emitido, sin esperar ni cambiar lo que ve la persona. Exportada: facturar un ticket emite igual. */
-export function conIntentoInmediato<D extends Readonly<{ comprobanteId: string }>>(
+export function conIntentoInmediato<D extends Readonly<{ comprobanteId: string | null }>>(
   contexto: ContextoOperativo,
   respuesta: Respuesta<D>,
 ): Respuesta<D> {
-  if (respuesta.ok) {
+  // Sin comprobante (la seña cubrió todo) no hay nada que mandar a ARCA.
+  if (respuesta.ok && respuesta.dato.comprobanteId !== null) {
     despacharPorClavesDespuesDeConfirmar(
       contexto.empresaId,
       clavesDeLaValidacionInicial(comprobanteId(respuesta.dato.comprobanteId)),
