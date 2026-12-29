@@ -13,7 +13,20 @@ const FUENTE = { decision: "DEC-IDE-015" } as const;
 /** Avisos de error y de «sin sucursal»: los aprobó el dueño (25/12/2026). */
 const DE_LOS_AVISOS = { decision: "DEC-PAN-146" } as const;
 
+/** Las marcas para revisar: las aprobó el orquestador por delegación del dueño (29/12/2026; acta pendiente de Registro). */
+const DE_LAS_MARCAS = { decision: "DEC-PAN-148" } as const;
+
 export const TEXTOS_DEL_INFORME_DE_ANULACIONES = {
+  "ventas.anulaciones.cuenta_mostrada": {
+    porDefecto: "Con la cuenta ya mostrada",
+    usos: USOS,
+    fuente: DE_LAS_MARCAS,
+  },
+  "ventas.anulaciones.a_cuenta_corriente": {
+    porDefecto: "A cuenta corriente",
+    usos: USOS,
+    fuente: DE_LAS_MARCAS,
+  },
   "ventas.anulaciones.por_persona": { porDefecto: "Por persona", usos: USOS, fuente: FUENTE },
   "ventas.anulaciones.por_producto": { porDefecto: "Por producto", usos: USOS, fuente: FUENTE },
   "ventas.anulaciones.nota": {
