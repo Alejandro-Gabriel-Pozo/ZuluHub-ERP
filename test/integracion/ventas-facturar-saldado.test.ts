@@ -32,7 +32,12 @@ import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { empresaId } from "../../src/primitivas/identificadores/marca";
 import type { Transacciones } from "../../src/puertos/transacciones";
+import {
+  aplicarNotaDeCreditoEnTx,
+  type TxDeNotaDeCredito,
+} from "../../src/modulos/cuenta_corriente/publico";
 import { HUELLA, claveNueva } from "./caja-apoyo";
+import { ajustarPerilla } from "./marcas-apoyo";
 import { cuitUnico, sufijoUnico } from "./unicos";
 import {
   REGLAS_DE_PRUEBA_CON_CUENTA_CORRIENTE,
@@ -447,6 +452,312 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     const { clienteId, ticketId } = await venta();
     await notaDeCredito(clienteId, ticketId);
     expect(await traban(clienteId)).toBe(false);
+  });
+
+  /** Anular una venta a cuenta con su nota de crédito (dueño, 26/12/2026: «que el mismo importe no quede a favor dos veces»). */
+  const saldoDe = async (clienteId: string) =>
+    (
+      await m.filas<{ s: string }>(
+        "select coalesce(sum(importe), 0)::text as s from asiento_de_saldo where parte_id = $1 and sentido = 'A_COBRAR'",
+        [clienteId],
+      )
+    )[0]?.s;
+  const facturarAntesDeCobrar = async (encendida: boolean) => {
+    const [emp] = await m.filas<{ tenant_id: string }>(
+      "select tenant_id from empresa where id = $1",
+      [e.empresa],
+    );
+    await ajustarPerilla(
+      m.dueno,
+      String(emp?.tenant_id),
+      "facturar_antes_de_cobrar",
+      encendida ? "1" : "0",
+      { empresa: e.empresa },
+    );
+  };
+  /** La nota de crédito total, autorizada por ARCA, sin aplicar todavía a la cuenta. */
+  const notaTotalAutorizada = async (ticketId: string): Promise<string> => {
+    await facturarAntesDeCobrar(true);
+    const f = valorDe(await facturar(ticketId));
+    await facturarAntesDeCobrar(false);
+    await fiscal.autorizar(e, f.comprobanteId);
+    const nota = await fiscal.notaDeCredito(e, f.comprobanteId, "1000.00");
+    await fiscal.autorizar(e, nota);
+    return nota;
+  };
+  /** La misma secuencia que la composición: el ticket tomado primero y después la cuenta. */
+  const aplicarALaCuenta = (nota: string, ticketId: string) =>
+    m.entorno.ejecutar({ contexto: e.gerente }, async (tx) => {
+      await (tx as unknown as TxDeApp).documentos.bloquearTicket(
+        empresaId(e.empresa),
+        ticketId as never,
+      );
+      return aplicarNotaDeCreditoEnTx(tx as unknown as TxDeNotaDeCredito, ctx(), {
+        comprobanteId: nota,
+        ticketId,
+        nota: ars("1000.00"),
+        acreditadoFirme: ars("1000.00"),
+        devueltoEnCaja: ars("0.00"),
+      });
+    });
+  const pedidoDeAnulacion = async (ticketId: string) => {
+    const [ejemplar] = await m.filas<{ id: string }>(
+      "select id from ticket_ejemplar where ticket_id = $1 and numero_de_ejemplar = 1",
+      [ticketId],
+    );
+    return {
+      sucursalDeTrabajo: e.sucursal,
+      claveIdempotencia: claveNueva(),
+      ticketId,
+      ejemplarBaseId: ejemplar?.id as string,
+      ejemplarNuevoId: nuevoId(),
+      motivo: "Se cargó mal",
+    };
+  };
+
+  it.each([
+    ["sin pagar", null, "0.00"],
+    ["pagada en parte", "400.00", "-400.00"],
+    ["pagada entera", "1000.00", "-1000.00"],
+  ])(
+    "anular una venta %s con su nota aplicada deja a favor exactamente lo pagado, y repetirlo no suma",
+    async (_, monto, esperado) => {
+      const { clienteId, ticketId } = await venta();
+      if (monto !== null) await pagar(clienteId, monto);
+      valorDe(await aplicarALaCuenta(await notaTotalAutorizada(ticketId), ticketId));
+      // Lo que se avisa antes de anular es lo que de verdad queda a favor.
+      expect((await delDia(ticketId)).quedaAFavorAlAnular?.monto).toBe(monto ?? undefined);
+      const pedido = await pedidoDeAnulacion(ticketId);
+      valorDe(await m.casos.anularTicket(e.gerente, pedido));
+      expect(await saldoDe(clienteId)).toBe(esperado);
+      expect(valorDe(await m.casos.anularTicket(e.gerente, pedido)).yaExistia).toBe(true);
+      expect(await saldoDe(clienteId)).toBe(esperado);
+      expect(await estado(ticketId)).toBe("ANULADO");
+    },
+  );
+
+  it("anular antes de que la nota llegue a la cuenta: al aplicarla después no suma nada", async () => {
+    const { clienteId, ticketId } = await venta();
+    await pagar(clienteId, "1000.00");
+    const nota = await notaTotalAutorizada(ticketId);
+    valorDe(await m.casos.anularTicket(e.gerente, await pedidoDeAnulacion(ticketId)));
+    valorDe(await aplicarALaCuenta(nota, ticketId));
+    expect(await saldoDe(clienteId)).toBe("-1000.00");
+  });
+
+  it("cobrada en la caja y con la nota aplicada: se anula sin devolver plata, que ya está a favor", async () => {
+    const { clienteId, ticketId } = await venta();
+    const caja = await m.cajaAbierta(e);
+    const pedido = await pedidoDeAnulacion(ticketId);
+    valorDe(
+      await m.casos.cobrar(e.gerente, {
+        claveIdempotencia: claveNueva(),
+        ticketId,
+        ejemplarId: pedido.ejemplarBaseId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto: "1000.00" },
+          },
+        ],
+      }),
+    );
+    valorDe(await aplicarALaCuenta(await notaTotalAutorizada(ticketId), ticketId));
+    expect(await saldoDe(clienteId)).toBe("-1000.00");
+    const egresos = () =>
+      m.contar("select count(*) as n from movimiento_caja where empresa_id = $1", [e.empresa]);
+    expect((await delDia(ticketId)).quedaAFavorAlAnular?.monto).toBe("1000.00");
+    const antes = await egresos();
+    const anulada = valorDe(
+      await m.casos.anularTicket(e.gerente, { ...pedido, cajaId: caja.cajaId }),
+    );
+    expect(anulada.devolucion).toBeNull();
+    expect(await egresos()).toBe(antes);
+    expect(await saldoDe(clienteId)).toBe("-1000.00");
+  });
+
+  it("una venta compensada no se anula hasta anular la compensación; nada queda escrito", async () => {
+    const { clienteId, ticketId } = await venta();
+    const anularCompensacion = await compensar(clienteId, ticketId);
+    const pedido = await pedidoDeAnulacion(ticketId);
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({
+      ok: false,
+      error: "ANULACION_DE_VENTA_COMPENSADA",
+    });
+    expect(await estado(ticketId)).toBe("EMITIDO");
+    expect(await saldoDe(clienteId)).toBe("0.00");
+    expect((await anularCompensacion()).ok).toBe(true);
+    valorDe(await m.casos.anularTicket(e.gerente, pedido));
+    expect(await saldoDe(clienteId)).toBe("0.00");
+  });
+
+  it("dos personas anulando a la vez: anula una sola y lo pagado queda a favor una vez", async () => {
+    for (let ronda = 0; ronda < 3; ronda++) {
+      const { clienteId, ticketId } = await venta();
+      await pagar(clienteId, "1000.00");
+      valorDe(await aplicarALaCuenta(await notaTotalAutorizada(ticketId), ticketId));
+      const [uno, dos] = [await pedidoDeAnulacion(ticketId), await pedidoDeAnulacion(ticketId)];
+      m.armarBarrera(2);
+      const rs = await Promise.all([
+        m.casos.anularTicket(e.gerente, uno),
+        m.casos.anularTicket(e.gerente, dos),
+      ]).finally(m.soltarBarrera);
+      expect(rs.filter((r) => r.ok)).toHaveLength(1);
+      expect(await saldoDe(clienteId)).toBe("-1000.00");
+    }
+  });
+
+  it("anular y aplicar la nota a la vez: gane quien gane, lo pagado queda a favor una sola vez", async () => {
+    for (let ronda = 0; ronda < 4; ronda++) {
+      const { clienteId, ticketId } = await venta();
+      await pagar(clienteId, "1000.00");
+      const nota = await notaTotalAutorizada(ticketId);
+      const pedido = await pedidoDeAnulacion(ticketId);
+      const [anulada] = await Promise.all([
+        m.casos.anularTicket(e.gerente, pedido),
+        // Si pierde contra la anulación por un conflicto, el barrido la vuelve a intentar.
+        aplicarALaCuenta(nota, ticketId).catch(() => null),
+      ]);
+      if (!anulada.ok) valorDe(await m.casos.anularTicket(e.gerente, pedido));
+      valorDe(await aplicarALaCuenta(nota, ticketId));
+      expect(await saldoDe(clienteId), `ronda ${String(ronda)}`).toBe("-1000.00");
+    }
+  });
+
+  /** Una nota de crédito por una parte, autorizada y aplicada a la cuenta. */
+  const notaParcialAplicada = async (ticketId: string, monto: string) => {
+    await facturarAntesDeCobrar(true);
+    const f = valorDe(await facturar(ticketId));
+    await facturarAntesDeCobrar(false);
+    await fiscal.autorizar(e, f.comprobanteId);
+    const nota = await fiscal.notaDeCredito(e, f.comprobanteId, monto);
+    await fiscal.autorizar(e, nota);
+    valorDe(
+      await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) => {
+        await (tx as unknown as TxDeApp).documentos.bloquearTicket(
+          empresaId(e.empresa),
+          ticketId as never,
+        );
+        return aplicarNotaDeCreditoEnTx(tx as unknown as TxDeNotaDeCredito, ctx(), {
+          comprobanteId: nota,
+          ticketId,
+          nota: ars(monto),
+          acreditadoFirme: ars(monto),
+          devueltoEnCaja: ars("0.00"),
+        });
+      }),
+    );
+  };
+  const cobrarEnCaja = async (ticketId: string) => {
+    const caja = await m.cajaAbierta(e);
+    const pedido = await pedidoDeAnulacion(ticketId);
+    valorDe(
+      await m.casos.cobrar(e.gerente, {
+        claveIdempotencia: claveNueva(),
+        ticketId,
+        ejemplarId: pedido.ejemplarBaseId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto: "1000.00" },
+          },
+        ],
+      }),
+    );
+  };
+
+  it("con una nota parcial no se avisa que queda a favor: la anulación se va a rechazar", async () => {
+    const { clienteId, ticketId } = await venta();
+    await pagar(clienteId, "400.00");
+    await notaParcialAplicada(ticketId, "500.00");
+    const ficha = await delDia(ticketId);
+    expect(ficha.quedaAFavorAlAnular).toBeUndefined();
+    expect(ficha.sinDevolucionAlAnular).toBeUndefined();
+    expect((await m.casos.anularTicket(e.gerente, await pedidoDeAnulacion(ticketId))).ok).toBe(
+      false,
+    );
+  });
+
+  it("cobrada en la caja con una nota parcial: ni aviso ni promesa de devolver en caja", async () => {
+    const { ticketId } = await venta();
+    await cobrarEnCaja(ticketId);
+    await notaParcialAplicada(ticketId, "400.00");
+    const ficha = await delDia(ticketId);
+    expect(ficha.quedaAFavorAlAnular).toBeUndefined();
+    expect(ficha.sinDevolucionAlAnular).toBe(true);
+  });
+
+  it("pagada en parte y compensada en parte: no se avisa saldo a favor y anular sigue pidiendo anular la compensación", async () => {
+    const { clienteId, ticketId } = await venta();
+    await pagar(clienteId, "400.00");
+    const anularCompensacion = await compensar(clienteId, ticketId, "600.00");
+    expect((await delDia(ticketId)).quedaAFavorAlAnular).toBeUndefined();
+    expect(await m.casos.anularTicket(e.gerente, await pedidoDeAnulacion(ticketId))).toEqual({
+      ok: false,
+      error: "ANULACION_DE_VENTA_COMPENSADA",
+    });
+    expect((await anularCompensacion()).ok).toBe(true);
+    expect((await delDia(ticketId)).quedaAFavorAlAnular?.monto).toBe("400.00");
+  });
+
+  it("con nota de crédito por una parte, anular se rechaza igual y el motivo lo dice; sin nota, el de siempre", async () => {
+    const { ticketId } = await venta();
+    await facturarAntesDeCobrar(true);
+    const f = valorDe(await facturar(ticketId));
+    await facturarAntesDeCobrar(false);
+    await fiscal.autorizar(e, f.comprobanteId);
+    const pedido = await pedidoDeAnulacion(ticketId);
+    const conFactura = { error: "TICKET_CON_COMPROBANTE_VIGENTE", comprobanteId: f.comprobanteId };
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({ ok: false, error: conFactura });
+    const nota = await fiscal.notaDeCredito(e, f.comprobanteId, "400.00");
+    // Sin autorizar por ARCA la nota no cuenta.
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({ ok: false, error: conFactura });
+    await fiscal.autorizar(e, nota);
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({
+      ok: false,
+      error: { ...conFactura, acreditadoEnParte: true },
+    });
+    expect(await estado(ticketId)).toBe("EMITIDO");
+  });
+
+  /** Gasta en otra venta del cliente parte del saldo a favor que dejó la nota. */
+  const usarElCredito = async (clienteId: string, ticketId: string, monto: string) => {
+    const [credito] = await m.filas<{ id: string }>(
+      "select excedente_asiento_id as id from nota_de_credito_aplicada_a_cuenta where ticket_id = $1",
+      [ticketId],
+    );
+    const cargo = await asiento(clienteId, "A_COBRAR", "CARGO_DE_VENTA_A_CUENTA", "1000.00");
+    valorDe(
+      await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) =>
+        imputarEnTx(tx as unknown as TxDeApp, e.gerente, {
+          saldanteId: credito?.id as string,
+          repartos: [{ saldadoId: cargo, importe: ars(monto) }],
+          clave: claveNueva(),
+        }),
+      ),
+    );
+  };
+
+  it.each([
+    ["600.00", "1000.00"],
+    ["1000.00", undefined],
+  ])("con %s del saldo a favor ya usados, el aviso es %s", async (usado, aviso) => {
+    for (const enCaja of [false, true]) {
+      const { clienteId, ticketId } = await venta();
+      if (enCaja) await cobrarEnCaja(ticketId);
+      else await pagar(clienteId, "1000.00");
+      valorDe(await aplicarALaCuenta(await notaTotalAutorizada(ticketId), ticketId));
+      expect((await delDia(ticketId)).quedaAFavorAlAnular?.monto).toBe("1000.00");
+      await usarElCredito(clienteId, ticketId, usado);
+      const ficha = await delDia(ticketId);
+      expect(ficha.quedaAFavorAlAnular?.monto).toBe(aviso);
+      // Cobrada en la caja, anular sigue sin devolver plata aunque el aviso no salga.
+      expect(ficha.sinDevolucionAlAnular).toBe(enCaja ? true : undefined);
+    }
   });
 
   it("el detalle del servicio marca la venta saldada y no la suma en lo cobrado", async () => {

@@ -69,7 +69,12 @@ export type ErrorDeVentas =
   /** E1: el ticket ya tiene un comprobante vigente en fiscal (la pantalla muestra ese comprobante). */
   | Readonly<{ error: "TICKET_YA_FACTURADO"; comprobanteId: string }>
   /** E4 §3.8: el ticket tiene un comprobante vigente en fiscal (también «Confirmando»): no se anula hasta acreditarlo con una nota de crédito. */
-  | Readonly<{ error: "TICKET_CON_COMPROBANTE_VIGENTE"; comprobanteId: string }>
+  | Readonly<{
+      error: "TICKET_CON_COMPROBANTE_VIGENTE";
+      comprobanteId: string;
+      /** La factura ya tiene nota de crédito por una parte: falta la del resto. */
+      acreditadoEnParte?: true;
+    }>
   /** E1: fiscal rechazó facturar (punto de venta, certificado, total, receptor…): `causa` es el error de fiscal ya traducido por la composición. */
   | Readonly<{ error: "FACTURACION_FALLIDA"; causa: ErrorDelFacturador }>
   | "FACTURACION_NO_DISPONIBLE"
@@ -121,6 +126,10 @@ export type ErrorDeVentas =
   | "CARGO_A_HABITACION_NO_DISPONIBLE"
   /** Un ticket cargado a una habitación no se cobra en la caja del bar. */
   | "TICKET_CARGADO_A_HABITACION"
+  /** Las notas de crédito aplicadas cubren solo una parte de lo que la anulación desharía: no se anula. */
+  | "ANULACION_CON_NOTA_PARCIAL"
+  /** La venta tiene una compensación aplicada: primero se anula la compensación. */
+  | "ANULACION_DE_VENTA_COMPENSADA"
   /** CC-5: una venta a cuenta de total 0 no existe (un cargo de cero no entra al libro): `venderACuenta` la rechaza antes de abrir nada, con o sin la confirmación de cortesía. */
   | "VENTA_A_CERO_A_CUENTA"
   | "CUENTA_NO_ABIERTA"

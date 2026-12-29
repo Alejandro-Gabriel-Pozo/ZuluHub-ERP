@@ -210,13 +210,15 @@ describe.skipIf(base === null)(
       const e = await m.escenario();
       const caja = await m.cajaAbierta(e);
       const t = await vender(e, caja, [["EFECTIVO", "6000.00"]]);
-      expect(falla(await devolver(e, caja, t, [["TRANSFERENCIA", "7000.00"]]))).toBe(
-        "DEVOLUCION_SUPERA_LO_COBRADO",
-      );
+      expect(falla(await devolver(e, caja, t, [["TRANSFERENCIA", "7000.00"]]))).toMatchObject({
+        error: "DEVOLUCION_SUPERA_EL_TOPE",
+        parametros: { importe: "6000.00", devuelto: "0.00" },
+      });
       valorDe(await devolver(e, caja, t, [["TRANSFERENCIA", "2000.00"]]));
-      expect(falla(await devolver(e, caja, t, [["TARJETA_DEBITO", "5000.00"]]))).toBe(
-        "DEVOLUCION_SUPERA_LO_COBRADO",
-      );
+      expect(falla(await devolver(e, caja, t, [["TARJETA_DEBITO", "5000.00"]]))).toMatchObject({
+        error: "DEVOLUCION_SUPERA_EL_TOPE",
+        parametros: { importe: "4000.00", devuelto: "2000.00" },
+      });
       const ok = valorDe(await devolver(e, caja, t, [["TARJETA_DEBITO", "4000.00"]]));
       expect(ok.quedaPorDevolver).toEqual(ars("0.00"));
       expect(await devueltoVigente(t)).toBe(6000);
@@ -271,10 +273,12 @@ describe.skipIf(base === null)(
         expect(pasaron, `ronda ${i}`).toBe(1);
         for (const r of rechazadas) {
           const error = r.ok ? null : r.error;
-          expect(
-            error === "DEVOLUCION_SUPERA_LO_COBRADO" || esConcurrenciaAgotada(error),
-            `ronda ${i}`,
-          ).toBe(true);
+          const superaElTope =
+            typeof error === "object" &&
+            error !== null &&
+            "error" in error &&
+            error.error === "DEVOLUCION_SUPERA_EL_TOPE";
+          expect(superaElTope || esConcurrenciaAgotada(error), `ronda ${i}`).toBe(true);
         }
         expect(await devueltoVigente(t), `ronda ${i}`).toBeLessThanOrEqual(6000);
         expect(await egresos(t), `ronda ${i}`).toBe(1);

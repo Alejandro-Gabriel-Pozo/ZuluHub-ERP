@@ -88,7 +88,7 @@ describe("asignableALaCuenta", () => {
         importeDelCargo: ars(cargo),
         yaAsignadoDelTicket: ars(yaAsignado),
         acreditadoFirme: ars(acreditado),
-        devueltoConRespaldo: ars(devuelto),
+        devuelto: ars(devuelto),
       }),
     );
 
@@ -167,7 +167,7 @@ describe("topes de la nota: lo que el tope deja y lo que no", () => {
         importeDelCargo: ars(cargo),
         yaAsignadoDelTicket: ars("0.00"),
         acreditadoFirme: ars(acreditado),
-        devueltoConRespaldo: ars("0.00"),
+        devuelto: ars("0.00"),
       }),
     );
   const factura = (nota: string, cargo: string, ya: string) =>

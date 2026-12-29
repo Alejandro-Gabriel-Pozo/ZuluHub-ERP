@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import "../../../test/propiedades/configuracion";
 import { PARAMETROS_DE_CATALOGO } from "./respuesta-de-catalogo";
 import { PARAMETROS_DE_COMPRAS } from "./respuesta-de-compras";
+import { PARAMETROS_DE_CAJA } from "./respuesta-de-caja";
 import { PARAMETROS_DE_SALON } from "./respuesta-de-salon";
 import {
   CODIGOS_PUBLICOS,
@@ -78,6 +79,7 @@ describe("propiedades del traductor de respuestas", () => {
           expect(publico.codigo).toBe(
             Object.hasOwn(PARAMETROS_DE_CATALOGO, codigo) ||
               Object.hasOwn(PARAMETROS_DE_COMPRAS, codigo) ||
+              Object.hasOwn(PARAMETROS_DE_CAJA, codigo) ||
               Object.hasOwn(PARAMETROS_DE_SALON, codigo)
               ? "CATALOGO_ACCION_NO_PERMITIDA"
               : codigo,

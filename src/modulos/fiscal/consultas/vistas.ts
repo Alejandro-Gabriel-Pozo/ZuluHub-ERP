@@ -6,6 +6,7 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import {
   acreditacionDe,
   CUENTA_COMO_ACREDITADA,
+  type ImportesAAcreditar,
   type EtiquetaDeAcreditacion,
   type NotaParaAcreditar,
 } from "../dominio/acreditacion";
@@ -198,6 +199,11 @@ export type DetalleDeComprobante = Readonly<{
    * sin tope). `null` en una nota de crédito: no se acredita.
    */
   acreditado: string | null;
+  /** Lo que falta acreditar según las notas AUTORIZADAS, por alícuota; solo existe si alguna ya acreditó una parte (`faltaAcreditar`). */
+  faltaAcreditar?: Readonly<{
+    total: string;
+    alicuotas: readonly Readonly<{ alicuota: string; total: string }>[];
+  }>;
   /** La etiqueta de la factura, calculada de lo acreditado (D-12); `null` en una nota de crédito. */
   acreditacion: EtiquetaDeAcreditacion | null;
   ultimoIntento: UltimoIntentoVisto | null;
@@ -212,6 +218,7 @@ export function detalleDe(
   c: ComprobanteGuardado,
   adicionales: Readonly<{
     notasQueLoCitan: readonly NotaQueCita[];
+    faltaAcreditar?: ImportesAAcreditar | null;
     ultimoIntento: IntentoDeArca | null;
     serie: SerieGuardada | null;
   }>,
@@ -291,6 +298,17 @@ export function detalleDe(
     motivoDeDescarte: c.motivoDeDescarte,
     notasQueLoCitan: adicionales.notasQueLoCitan.map(notaQueCitaVista),
     acreditado: acreditacion === null ? null : importeATexto(acreditacion.acreditado),
+    ...(adicionales.faltaAcreditar === undefined || adicionales.faltaAcreditar === null
+      ? {}
+      : {
+          faltaAcreditar: {
+            total: importeATexto(adicionales.faltaAcreditar.total),
+            alicuotas: adicionales.faltaAcreditar.alicuotas.map((a) => ({
+              alicuota: a.alicuota,
+              total: importeATexto(a.total),
+            })),
+          },
+        }),
     acreditacion: acreditacion?.etiqueta ?? null,
     ultimoIntento:
       adicionales.ultimoIntento === null ? null : ultimoIntentoVisto(adicionales.ultimoIntento),

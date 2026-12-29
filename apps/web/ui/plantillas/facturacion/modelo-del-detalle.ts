@@ -10,6 +10,7 @@ import {
   formatearCantidadConUnidad,
   formatearFecha,
   formatearImporte,
+  formatearImporteSinCortes,
   formatearNumeroDeDocumento,
   formatearPuntoDeVenta,
 } from "../../patrones/formato-fiscal";
@@ -79,6 +80,13 @@ export type DetalleParaMostrar = Readonly<{
     estado: EstadoVisible;
   }>[];
   acreditado: string | null;
+  /** Lo que falta acreditar según las notas autorizadas (lo calcula el servidor); solo si ya hay una parte. */
+  faltaAcreditar?:
+    | Readonly<{
+        total: string;
+        alicuotas: readonly Readonly<{ alicuota: string; total: string }>[];
+      }>
+    | undefined;
   acreditacion: "NINGUNA" | "PARCIAL" | "TOTAL" | null;
   ultimoIntento: Readonly<{
     mensajes: readonly Readonly<{
@@ -274,12 +282,12 @@ export function anuladoDe(
     .map((n) => ({
       id: n.id,
       nombre: nombreDe(d, n.tipo, n.numero),
-      total: formatearImporte(n.total),
+      total: formatearImporteSinCortes(n.total),
       estado: estadoDe(d, n.estado),
     }));
   return {
     titulo: texto(d, "fiscal.pantalla.ya_anulado"),
-    cifra: detalle.acreditado === null ? null : formatearImporte(detalle.acreditado),
+    cifra: detalle.acreditado === null ? null : formatearImporteSinCortes(detalle.acreditado),
     notas,
     sinNotas: notas.length === 0 ? texto(d, "fiscal.pantalla.sin_notas") : null,
   };

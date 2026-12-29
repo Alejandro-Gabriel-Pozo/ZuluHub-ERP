@@ -20,11 +20,6 @@ export type DevolucionSinNotaNueva = Readonly<{
 export interface RepositorioDeDevolucionesSinNota {
   /** Alta de la constancia. `devolucion_id` es único por empresa: la misma devolución no se registra dos veces. */
   insertar(nueva: DevolucionSinNotaNueva): Promise<void>;
-  /** De esos pedidos de devolución, los que se hicieron sin nota de crédito (sus identificadores en minúscula). Solo lectura. */
-  deLasDevoluciones(
-    empresa: EmpresaId,
-    devolucionIds: readonly string[],
-  ): Promise<ReadonlySet<string>>;
 }
 
 export function crearRepositorioDeDevolucionesSinNota(
@@ -44,17 +39,6 @@ export function crearRepositorioDeDevolucionesSinNota(
           autorizada_en: nueva.autorizadaEn,
         })
         .execute();
-    },
-
-    async deLasDevoluciones(empresa, devolucionIds) {
-      if (devolucionIds.length === 0) return new Set();
-      const filas = await db
-        .selectFrom("devolucion_sin_nota_de_credito")
-        .select("devolucion_id")
-        .where("empresa_id", "=", empresa)
-        .where("devolucion_id", "in", devolucionIds)
-        .execute();
-      return new Set(filas.map((f) => f.devolucion_id.toLowerCase()));
     },
   };
 }
