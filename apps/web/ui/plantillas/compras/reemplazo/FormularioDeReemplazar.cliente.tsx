@@ -40,6 +40,11 @@ import {
   numeroParaElMotivo,
 } from "./modelo-de-reemplazo";
 import type { TextosDeReemplazo } from "./textos-de-reemplazo";
+import {
+  conConfirmado,
+  conElImporteEnPesos,
+  useConfirmaciones,
+} from "../confirmaciones-de-carga.cliente";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 /** Qué se reemplaza: una factura que llega sola (N3/N4: los productos de la factura nueva se eligen) o el comprobante de una compra (N1/N2: las líneas son los renglones de la compra y no se eligen). */
@@ -128,6 +133,7 @@ export function FormularioDeReemplazar({
       : { comprobanteId: que.comprobanteId };
 
   const { estado } = envio;
+  const confirmar = useConfirmaciones();
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -155,7 +161,9 @@ export function FormularioDeReemplazar({
 
   const tocar = () => {
     if (!editable || pedido === null || conPasosPendientes) return;
-    comprar({ ...idsDelPedido, ...pedido });
+    const rechazo = estado.tipo === "rechazado" ? estado.rechazo : null;
+    const confirmado = confirmar(Object.values(idsDelPedido)[0] ?? "", rechazo);
+    comprar(conConfirmado({ ...idsDelPedido, ...pedido }, "factura", confirmado));
   };
 
   return (
@@ -237,8 +245,8 @@ export function FormularioDeReemplazar({
         </Aviso>
       ) : null}
 
-      {estado.tipo === "rechazado" && !pideElMotivo ? (
-        <ErrorDelDetalle error={estado.rechazo} />
+      {estado.tipo === "rechazado" ? (
+        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && (cuentas.error ?? productos.error) !== null ? (
         <ErrorDelDetalle error={(cuentas.error ?? productos.error)!} />

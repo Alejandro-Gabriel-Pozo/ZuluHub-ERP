@@ -616,12 +616,13 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
 
   describe("el motivo de la diferencia (COM-02b)", () => {
     const REQUERIDO = {
-      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
-      clave: "compras.error.motivo_de_diferencia_requerido",
+      codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR",
+      clave: "compras.error.diferencia_a_revisar",
+      parametros: { importe: "50.00" },
       presentacion: "AVISO",
     } as const;
     const TEXTO_DEL_REQUERIDO =
-      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+      "La diferencia con el total de la factura es de $ 50,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
     const MOTIVO = "El proveedor redondeó el total a mano";
     const campo = () => page.getByLabelText("Motivo de la diferencia");
 
@@ -658,7 +659,7 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
       tocar(boton("Comprar y recibir"));
       await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
       expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
-      expect(document.body.textContent).not.toContain("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect(document.body.textContent).not.toContain("DIFERENCIA_SIN_CONFIRMAR");
       expect((page.getByLabelText("Número").nth(1).element() as HTMLInputElement).value).toBe(
         "1187",
       );

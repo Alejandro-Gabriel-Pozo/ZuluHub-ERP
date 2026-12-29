@@ -70,20 +70,13 @@ describe("traducirErrorDeCompras", () => {
     expect(traducirErrorDeCompras("MOTIVO_DE_CONDICION_NO_CORRESPONDE")).toEqual(GENERICO);
   });
 
-  it("falta el motivo de la diferencia con el total sale con su texto propio (el del dueño, 05/12/2026); un motivo que no corresponde sale como el genérico", () => {
-    expect(traducirErrorDeCompras("MOTIVO_DE_DIFERENCIA_REQUERIDO")).toEqual({
-      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
-    });
+  it("el aviso de la diferencia que se confirma lleva su importe (DEC-COM-274)", () => {
+    expect(
+      traducirErrorDeCompras({ error: "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR", importe: "2.50" }),
+    ).toEqual({ codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR", parametros: { importe: "2.50" } });
     expect(traducirErrorDeCompras("MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE")).toEqual(GENERICO);
   });
 
-  it("la diferencia que no se reparte entre sucursales lleva su código y solo el importe como parámetro (DEC-COM-232)", () => {
-    const error = { error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE", importe: "5.00", otro: "x" };
-    expect(traducirErrorDeCompras(error)).toEqual({
-      codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE",
-      parametros: { importe: "5.00" },
-    });
-  });
   it("una factura ya cargada sale como COMPRAS_FACTURA_REPETIDA y no lleva el id", () => {
     expect(
       traducirErrorDeCompras({ error: "COMPROBANTE_YA_REGISTRADO", comprobanteId: ID }),

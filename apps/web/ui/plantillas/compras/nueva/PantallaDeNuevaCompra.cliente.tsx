@@ -40,6 +40,7 @@ import { useEnvioDeLaCompra } from "./useEnvioDeLaCompra.cliente";
 import { useBusquedaEnLista } from "./useBusquedaEnLista";
 import { useLecturaDemorada } from "./useLecturaDemorada";
 import { useRemitoEscrito } from "./useRemitoEscrito";
+import { conConfirmado, useConfirmaciones } from "../confirmaciones-de-carga.cliente";
 import estilos from "./NuevaCompra.module.css";
 
 export type { PropsDePantallaDeNuevaCompra };
@@ -117,6 +118,7 @@ export function PantallaDeNuevaCompra({
   const { estado } = envio;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
+  const confirmar = useConfirmaciones();
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const elError =
     estado.tipo === "rechazado"
@@ -161,15 +163,15 @@ export function PantallaDeNuevaCompra({
       comprar(armarElPedidoDeRecepcion(proveedor.id, remito, renglones, contraOrden?.ordenId));
       return;
     }
-    comprar(
-      armarElPedido(
-        proveedor.id,
-        hayDepositoAElegir ? depositoId : null,
-        remito,
-        renglones,
-        conFactura ? facturaParaGuardar : undefined,
-      ),
+    const rechazo = envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null;
+    const pedido = armarElPedido(
+      proveedor.id,
+      hayDepositoAElegir ? depositoId : null,
+      remito,
+      renglones,
+      conFactura ? facturaParaGuardar : undefined,
     );
+    comprar(conConfirmado(pedido, "factura", confirmar(proveedor.id, rechazo)));
   };
 
   const agregarElProducto = (productoId: string) => {
@@ -358,7 +360,7 @@ export function PantallaDeNuevaCompra({
         </p>
       )}
 
-      <DondeSeCorrige error={pideElMotivo ? null : elError} textos={textos} />
+      <DondeSeCorrige error={elError} textos={textos} />
       {incierto ? (
         <AvisoDeEnvioIncierto
           motivo={envio.motivoQueNoPuede}

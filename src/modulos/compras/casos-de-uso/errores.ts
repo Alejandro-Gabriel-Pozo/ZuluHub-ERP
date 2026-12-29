@@ -1,3 +1,4 @@
+import type { DiferenciaSinConfirmar } from "../dominio/diferencia-del-total";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
@@ -189,7 +190,6 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "MOTIVO_DE_CONDICION_REQUERIDO",
   "DATOS_FISCALES_SIN_CARGAR",
   "MOTIVO_DE_CONDICION_NO_CORRESPONDE",
-  "MOTIVO_DE_DIFERENCIA_REQUERIDO",
   "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE",
   "IMPUTACION_INVALIDA",
   "IMPUTACION_CAMBIO",
@@ -257,6 +257,6 @@ export type ErrorDeCompras =
   | Readonly<{ error: "FUNCION_NO_INCLUIDA"; perilla: string }>
   /** La fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (COM-03b): `fecha` es esa vigencia, `dd/mm/aaaa` en hora de Argentina, armada por el servidor. */
   | Readonly<{ error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES"; fecha: string }>
-  /** DEC-COM-232: el importe es la diferencia con el total del papel, en texto decimal exacto. */
-  | Readonly<{ error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE"; importe: string }>
+  /** Aviso que se confirma (DEC-COM-274). */
+  | DiferenciaSinConfirmar
   | Readonly<{ error: "OTRO_PAGO_REGISTRADO"; importe: string }>;

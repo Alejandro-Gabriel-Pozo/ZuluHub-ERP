@@ -1437,9 +1437,10 @@
       "decision": "DEC-COM-136"
     }
   },
-  "compras.error.motivo_de_diferencia_requerido": {
-    "porDefecto": "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.",
-    "largoMaximo": 120,
+  "compras.error.diferencia_a_revisar": {
+    "porDefecto": "La diferencia con el total de la factura es de $ {importe}. Podés escribir el motivo. Si está bien, volvé a tocar el botón.",
+    "marcadores": ["importe"],
+    "largoMaximo": 200,
     "usos": [
       {
         "como": "FUNCION",
@@ -1448,7 +1449,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-121"
+      "decision": "DEC-COM-274"
     }
   },
   "compras.factura.motivo_de_la_diferencia": {
@@ -1461,21 +1462,6 @@
     ],
     "fuente": {
       "decision": "DEC-COM-175"
-    }
-  },
-  "compras.error.diferencia_no_se_reparte": {
-    "porDefecto": "La diferencia es de $ {importe} y no se reparte entre sucursales. Revisá renglones, percepciones o el total. Si el papel está así, cargala a una sola sucursal, con motivo.",
-    "marcadores": ["importe"],
-    "largoMaximo": 200,
-    "usos": [
-      {
-        "como": "FUNCION",
-        "archivo": "src/capacidades/experiencia/respuesta-de-compras.ts",
-        "nombre": "CLAVES_DE_ERRORES_DE_COMPRAS"
-      }
-    ],
-    "fuente": {
-      "decision": "DEC-COM-232"
     }
   },
   "compras.error.fecha_anterior_a_los_datos_fiscales": {
