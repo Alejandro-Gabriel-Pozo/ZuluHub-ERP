@@ -1,4 +1,4 @@
-import { ok } from "../resultado/resultado";
+import { err, ok } from "../resultado/resultado";
 import { describe, expect, it } from "vitest";
 import {
   precioUnitarioParaMostrar,
@@ -85,7 +85,7 @@ describe("un importe guardado, más grande que lo que se tipea", () => {
       ok("9.999.999.999.999.999,99"),
     );
     for (const no of ["10000000000000000", "-1", "1.234", "", "1e3"]) {
-      expect(importeGuardadoParaMostrar(no).ok, no).toBe(false);
+      expect(importeGuardadoParaMostrar(no), no).toEqual(err("IMPORTE_NO_MOSTRABLE"));
     }
     expect(importeParaMostrar("1987654321.00").ok).toBe(false);
     // Hasta 9 enteros las dos dicen lo mismo.
