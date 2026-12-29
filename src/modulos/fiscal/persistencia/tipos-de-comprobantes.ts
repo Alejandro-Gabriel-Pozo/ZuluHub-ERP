@@ -219,6 +219,30 @@ export interface RepositorioDeComprobantes {
    */
   enVueloVencidos(empresa: EmpresaId, ahora: Date, limite: number): Promise<ComprobanteGuardado[]>;
   /**
+   * `true` si OTRO comprobante de la serie tiene ese número (en vuelo o autorizado): entonces lo que ARCA informa en él es de ese otro, aunque sus
+   * datos sean iguales (dos facturas idénticas el mismo día).
+   */
+  numeroDeOtro(
+    empresa: EmpresaId,
+    serie: Readonly<{
+      puntoDeVentaId: PuntoDeVentaId;
+      tipo: TipoDeComprobante;
+      ambiente: Ambiente;
+    }>,
+    numero: bigint,
+    propio: ComprobanteId,
+  ): Promise<boolean>;
+  /** Los `PENDIENTE` y en `CONFLICTO` de una serie, del más viejo al más nuevo. */
+  sinResolverDeLaSerie(
+    empresa: EmpresaId,
+    serie: Readonly<{
+      puntoDeVentaId: PuntoDeVentaId;
+      tipo: TipoDeComprobante;
+      ambiente: Ambiente;
+    }>,
+    limite: number,
+  ): Promise<readonly ComprobanteId[]>;
+  /**
    * Los ids de los comprobantes `PENDIENTE` de la empresa, los más viejos primero, hasta `limite`: los de una
    * serie (`serie`, para reencolarlos al resincronizarla) y/o los creados antes de un instante (`creadosAntesDe`,
    * los que la reconciliación reencola si quedaron sin trabajo).

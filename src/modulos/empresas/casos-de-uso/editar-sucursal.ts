@@ -1,3 +1,5 @@
+import { fechaDeNegocio } from "../../../primitivas/tiempo/fecha-de-negocio";
+import { datosDeJornada } from "../datos-de-jornada";
 import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
@@ -61,6 +63,7 @@ type ErrorPropioAlEditarSucursal = Extract<
 export type ErrorAlEditarSucursal =
   | ErrorPropioAlEditarSucursal
   | "SUCURSAL_DUPLICADA"
+  | "CORTE_CAMBIARIA_EL_DIA"
   | ErrorDeAlcance
   | MotivoDeRechazo
   | EmpresaNoOpera
@@ -107,7 +110,11 @@ export function armarEditarSucursal({ transacciones, reglas }: DependenciasDeEmp
       ): Promise<
         Resultado<
           SalidaDeEditarSucursal,
-          ErrorPropioAlEditarSucursal | ErrorDeAlcance | MotivoDeRechazo | EmpresaNoOpera
+          | ErrorPropioAlEditarSucursal
+          | "CORTE_CAMBIARIA_EL_DIA"
+          | ErrorDeAlcance
+          | MotivoDeRechazo
+          | EmpresaNoOpera
         >
       > => {
         const permiso = await exigirAccion(reglas, DECLARACIONES.editarSucursal.accion, () =>
@@ -146,6 +153,20 @@ export function armarEditarSucursal({ transacciones, reglas }: DependenciasDeEmp
         const cambiaNombre = nombre.valor !== actual.nombre;
         const cambiaHora = nuevaHora !== undefined && nuevaHora !== actual.horaDeCorte;
         const cambiaContacto = contactoQueCambia(actual.contacto, contacto.valor);
+        // El corte nuevo rige desde la jornada SIGUIENTE: si aplicarlo ahora cambiara qué día es hoy, no se toca nada (dueño, 29/12/2026, DEC-CAJ-172). Lo ya registrado conserva su fecha.
+        if (cambiaHora) {
+          const jornada = await datosDeJornada(tx, actual.id);
+          if (!jornada.ok) return jornada;
+          const conElDeAntes = fechaDeNegocio(
+            contexto.ahora,
+            jornada.valor.zonaHoraria,
+            actual.horaDeCorte,
+          );
+          const conElNuevo = fechaDeNegocio(contexto.ahora, jornada.valor.zonaHoraria, nuevaHora);
+          if (!conElDeAntes.ok || !conElNuevo.ok || conElDeAntes.valor !== conElNuevo.valor) {
+            return err("CORTE_CAMBIARIA_EL_DIA");
+          }
+        }
         const editada = await tx.sucursales.editar(actual.id, actual.version, {
           ...(cambiaNombre ? { nombre: nombre.valor } : {}),
           ...(cambiaHora ? { horaDeCorte: nuevaHora } : {}),

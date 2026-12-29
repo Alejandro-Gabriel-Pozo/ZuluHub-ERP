@@ -337,7 +337,8 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
         [m.sucursal],
       );
       const empresas = armarEmpresasConGanchos(entorno, [ganchoDeSucursalDeCaja]);
-      const r = await empresas.editarSucursal(m.ctx(), {
+      // A las 23:59 todos estos cortes dan el mismo día: el cambio no mueve el día de hoy (DEC-CAJ-172).
+      const r = await empresas.editarSucursal(conAhora(m.ctx(), en(10, 0, "23:59")), {
         sucursalId: m.sucursal,
         versionEsperada: sucursal?.version as number,
         nombre: sucursal?.nombre as string,

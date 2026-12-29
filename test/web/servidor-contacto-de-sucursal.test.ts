@@ -106,6 +106,7 @@ describe("la ficha del contacto", () => {
         id: ID,
         nombre: "Casa central",
         contacto: { telefono: "+54 11 4321-0000", correo: null, web: null },
+        horaDeCorte: "00:00",
         version: 3,
       },
     });
@@ -158,7 +159,7 @@ describe("la ficha del contacto", () => {
 const pedido = (cambios: Record<string, unknown>) => ({ sucursalId: ID, ...cambios });
 
 describe("guardar el contacto", () => {
-  it("misma sucursal: edita con la elegida del servidor y el nombre de la ficha leída; empresa y hora de corte del navegador se descartan", async () => {
+  it("misma sucursal: edita con la elegida del servidor y el nombre de la ficha leída; la empresa del navegador se descarta; la hora de corte viaja", async () => {
     const r = await guardarElContactoDeLaSucursal(
       pedido({
         empresaId: "otra-empresa",
@@ -177,7 +178,7 @@ describe("guardar el contacto", () => {
       telefono: "011 5555-0000",
     });
     expect(mundo.ediciones[0]).not.toHaveProperty("empresaId");
-    expect(mundo.ediciones[0]).not.toHaveProperty("horaDeCorte");
+    expect(mundo.ediciones[0]).toMatchObject({ horaDeCorte: "03:00" });
   });
 
   it("con una sola abierta y ninguna elegida (la toma el servidor): la mostrada coincide y edita", async () => {

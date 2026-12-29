@@ -32,7 +32,7 @@ const dependencias: DependenciasDeSucursalWeb = {
 };
 
 /** Lo único que se toma del pedido del navegador (lista blanca). */
-const CAMPOS_DEL_PEDIDO = ["versionEsperada", "telefono", "correo", "web"] as const;
+const CAMPOS_DEL_PEDIDO = ["versionEsperada", "telefono", "correo", "web", "horaDeCorte"] as const;
 
 function soloLoPermitido(entrada: unknown): Record<string, unknown> {
   const tomado: Record<string, unknown> = {};

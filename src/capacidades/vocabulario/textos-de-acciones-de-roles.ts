@@ -1,3 +1,4 @@
+import { TEXTOS_DE_ACCIONES_SOBRE_LO_DE_OTROS } from "./textos-de-acciones-sobre-lo-de-otros";
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
 import { TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS } from "./textos-de-acciones-de-otros-modulos";
@@ -6,8 +7,7 @@ import { TEXTOS_DE_ACCIONES_DE_STOCK } from "./textos-de-acciones-de-stock";
 import { TEXTOS_DE_ACCIONES_DE_TIPOS_DE_EMPRESA } from "./textos-de-acciones-de-tipos-de-empresa";
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 /**
- * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de
- * `src/capacidades/modulos/catalogo.ts` y `textos-de-acciones-de-roles.test.ts` falla si el catálogo y este archivo no coinciden (acción sin nombre o nombre sin acción).
+ * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de `src/capacidades/modulos/catalogo.ts` y `textos-de-acciones-de-roles.test.ts` falla si el catálogo y este archivo no coinciden (acción sin nombre o nombre sin acción).
  * Fuente: el dueño aprobó la tabla completa el 26/11/2026 (Excel de roles propios, hoja Acciones: «esta aprobado todo el excel y las decisiones»), con la corrección de que las cinco de
  * `transformaciones.*` dicen «orden de producción» y `composiciones.editar` dice «Editar las recetas»; DEC-IDE-002 lo asienta.
  * La clave de las tres acciones «confirmar» dice «validar» porque el catálogo rechaza todo nombre que contenga «firma» (`NOMBRE_DE_SECRETO`, como `compras.*` y `ventas.*`):
@@ -28,7 +28,6 @@ const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" }; //
 /** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
 const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
   nombreDeAccionDeRol(porDefecto, largoMaximo, fuente);
-
 export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ...TEXTOS_DE_ACCIONES_DE_ESTADIAS,
   ...TEXTOS_DE_ACCIONES_DE_TIPOS_DE_EMPRESA,
@@ -96,6 +95,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.vidrieras.administrar_cuentas_de_imagen": nombre(
     "Administrar las cuentas de imagen",
   ),
+  ...TEXTOS_DE_ACCIONES_SOBRE_LO_DE_OTROS,
   ...TEXTOS_DE_ACCIONES_DE_STOCK,
   ...TEXTOS_DE_ACCIONES_DE_PEDIDOS_DE_PAGO,
   "roles.accion.costos.ver": nombre("Ver los costos"),

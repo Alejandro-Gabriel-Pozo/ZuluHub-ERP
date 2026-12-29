@@ -380,8 +380,6 @@ describe.skipIf(base === null)(
             puntoDeVentaId: puntoDeVentaId(p.e.pv),
             tipo: "FACTURA_B",
             ambiente: "HOMOLOGACION",
-            ultimoVistoEnArca: ARCA_ADELANTE,
-            motivo: "otro sistema usó el punto de venta",
           });
         const rs = await juntas(2, () => resincronizar(p.casos));
         expect(rs.filter((r) => r.ok)).toHaveLength(1);

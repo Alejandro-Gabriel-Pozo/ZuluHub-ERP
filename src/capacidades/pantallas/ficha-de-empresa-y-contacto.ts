@@ -8,6 +8,11 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  */
 
 const t = <F>(fuente: F, ...usos: readonly string[]) => ({ usos, fuente }) as const;
+const FUENTE_DEL_CORTE = {
+  decidio:
+    "el dueño, 29/12/2026: un corte por sucursal, a las 04:00 en el hotel, desde la jornada siguiente (DEC-CAJ-172)",
+  donde: "arquitectura/decisiones/registro/DEC-CAJ-172.json",
+} as const;
 const FUENTE_1 = {
   decidio: "según el catálogo: «Dueño, 2026-10-29, cuestionario de las 17:45Z, pregunta 3.»",
   donde: "src/capacidades/vocabulario/catalogo-fiscal-configuracion.ts (comentario de la clave)",
@@ -72,6 +77,10 @@ export const FICHA_DE_CONTACTO_DE_LA_SUCURSAL = {
     "sucursal.correo": t(FUENTE_3, "sesion/PantallaDeContactoDeLaSucursal.cliente.tsx"),
     "sucursal.telefono": t(FUENTE_3, "sesion/PantallaDeContactoDeLaSucursal.cliente.tsx"),
     "sucursal.web": t(FUENTE_3, "sesion/PantallaDeContactoDeLaSucursal.cliente.tsx"),
+    "sucursal.hora_de_corte": t(
+      FUENTE_DEL_CORTE,
+      "sesion/PantallaDeContactoDeLaSucursal.cliente.tsx",
+    ),
   },
   estadoDeLaFicha: "TERMINADA",
 } as const satisfies FichaDePantalla;

@@ -432,9 +432,7 @@ describe.skipIf(base === null)("fiscal F4: ambiente, resincronizar y no enviado"
       puntoDeVentaId: puntoDeVentaId(e.puntoDeVenta),
       tipo: "FACTURA_B",
       ambiente: "HOMOLOGACION",
-      ultimoVistoEnArca: 9n,
       ultimoDeArca: 9n,
-      motivo: "otro sistema usó el punto de venta",
       ...cambios,
     });
     const resincronizar = (e: Escenario, cambios: Partial<EntradaDeResincronizarSerie> = {}) =>
@@ -442,7 +440,7 @@ describe.skipIf(base === null)("fiscal F4: ambiente, resincronizar y no enviado"
         resincronizarEnTx(tx, e.como(T0), entrada(e, cambios)),
       );
 
-    it("vuelve a LIBRE con el último de ARCA, audita el antes y el después con el motivo, y se vuelve a numerar sin romper la secuencia de ARCA", async () => {
+    it("vuelve a LIBRE con el último de ARCA, audita el antes y el después, y se vuelve a numerar sin romper la secuencia de ARCA", async () => {
       const { e, c } = await bloqueada(4, 9n);
       expect(await series(e)).toEqual([["HOMOLOGACION", "BLOQUEADA", "4", null]]);
       // Mientras está bloqueada no se reserva.
@@ -466,8 +464,6 @@ describe.skipIf(base === null)("fiscal F4: ambiente, resincronizar y no enviado"
           estado: "LIBRE",
           ambiente: "HOMOLOGACION",
           ultimoNumero: "9",
-          ultimoVistoEnArca: "9",
-          motivo: "otro sistema usó el punto de venta",
         },
       });
       // El siguiente comprobante es el 10 y ARCA (que exige secuencia) lo acepta.
@@ -487,14 +483,9 @@ describe.skipIf(base === null)("fiscal F4: ambiente, resincronizar y no enviado"
       expect(await auditoria(e, "SERIE_RESINCRONIZADA")).toHaveLength(1);
     });
 
-    it("nunca hacia atrás, y nunca con un dato viejo: no escribe ni audita nada", async () => {
+    it("nunca hacia atrás: no escribe ni audita nada", async () => {
       const { e } = await bloqueada(4, 9n);
-      expect(await resincronizar(e, { ultimoVistoEnArca: 3n, ultimoDeArca: 3n })).toEqual(
-        err("DESFASE_HACIA_ATRAS"),
-      );
-      expect(await resincronizar(e, { ultimoVistoEnArca: 8n })).toEqual(
-        err("ULTIMO_DISTINTO_DEL_DE_ARCA"),
-      );
+      expect(await resincronizar(e, { ultimoDeArca: 3n })).toEqual(err("DESFASE_HACIA_ATRAS"));
       expect(await series(e)).toEqual([["HOMOLOGACION", "BLOQUEADA", "4", null]]);
       expect(await auditoria(e, "SERIE_RESINCRONIZADA")).toEqual([]);
     });
@@ -694,9 +685,7 @@ describe.skipIf(base === null)("fiscal F4: ambiente, resincronizar y no enviado"
           puntoDeVentaId: puntoDeVentaId(e.puntoDeVenta),
           tipo: "FACTURA_B",
           ambiente: "HOMOLOGACION",
-          ultimoVistoEnArca: 1n,
           ultimoDeArca: 1n,
-          motivo: "el número 1 lo emitió otro sistema",
         }),
       );
       expect(salida).toEqual(ok({ ultimoNumero: 1n }));
