@@ -35,7 +35,12 @@ const libroDe = (
   total: Fila,
   centros: Partial<Record<Sentido, readonly string[]>> = {},
   llamadas: string[] = [],
+  sinSaldar = false,
 ) => ({
+  hayFacturasOPagosSinSaldar: (empresa: string, parte: string, sentido: Sentido) => {
+    llamadas.push(`sin-saldar|${empresa}|${parte}|${sentido}`);
+    return Promise.resolve(sinSaldar);
+  },
   saldoDeParte: (empresa: string, parte: string, sentido: Sentido) => {
     llamadas.push(`total|${empresa}|${parte}|${sentido}`);
     return Promise.resolve(importeDesdeTexto(ARS, total[sentido] ?? "0.00"));
@@ -58,12 +63,13 @@ describe("la fuente del libro de saldos (decisión del dueño, 25/11/2026)", () 
   it("sin saldo en ningún sentido ni centro no impide; mira total y centros de los dos sentidos, de esta empresa y esta parte", async () => {
     const llamadas: string[] = [];
     expect(await fuenteDeSaldoDelLibro(libroDe({}, {}, llamadas))(EMPRESA, PARTE)).toEqual([]);
-    expect(llamadas).toEqual(
-      ["A_COBRAR", "A_PAGAR"].flatMap((s) => [
+    expect(llamadas).toEqual([
+      ...["A_COBRAR", "A_PAGAR"].flatMap((s) => [
         `total|${EMPRESA}|${PARTE}|${s}`,
         `centros|${EMPRESA}|${PARTE}|${s}`,
       ]),
-    );
+      `sin-saldar|${EMPRESA}|${PARTE}|A_PAGAR`,
+    ]);
     expect(
       await fuenteDeSaldoDelLibro(libroDe({}, { A_COBRAR: ["0.00", "0.00"] }))(EMPRESA, PARTE),
     ).toEqual([]);
@@ -82,11 +88,19 @@ describe("la fuente del libro de saldos (decisión del dueño, 25/11/2026)", () 
     },
   );
 
+  it("con saldo cero, una factura o un pago sin saldar del proveedor impide como operación pendiente", async () => {
+    expect(await fuenteDeSaldoDelLibro(libroDe({}, {}, [], true))(EMPRESA, PARTE)).toEqual([
+      { modulo: "saldos_de_partes", motivo: "OPERACIONES_PENDIENTES" },
+    ]);
+  });
+
   it("falla CERRADO: si no puede leer el total o el desglose, la excepción sale", async () => {
     const sinTotal = { ...libroDe({}), saldoDeParte: () => Promise.reject(roto) };
     const sinDesglose = { ...libroDe({}), saldoPorCentroDeCosto: () => Promise.reject(roto) };
     await expect(fuenteDeSaldoDelLibro(sinTotal)(EMPRESA, PARTE)).rejects.toBe(roto);
     await expect(fuenteDeSaldoDelLibro(sinDesglose)(EMPRESA, PARTE)).rejects.toBe(roto);
+    const sinPartidas = { ...libroDe({}), hayFacturasOPagosSinSaldar: () => Promise.reject(roto) };
+    await expect(fuenteDeSaldoDelLibro(sinPartidas)(EMPRESA, PARTE)).rejects.toBe(roto);
   });
 });
 

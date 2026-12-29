@@ -22,6 +22,9 @@ export type ClaseDeAsiento = Readonly<{
 /** La seña de una reserva (0182): la única clase que no cuenta en el saldo mientras está retenida (`persistencia/sena-retenida.ts`). */
 export const CLASE_DE_LA_SENA = "SENA";
 
+/** El ajuste a mano del saldo: no es una factura ni un pago, y no se imputa a ninguno. */
+export const CLASE_DEL_AJUSTE_DE_SALDO = "AJUSTE_DE_SALDO";
+
 export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
   {
     sentido: "A_PAGAR",

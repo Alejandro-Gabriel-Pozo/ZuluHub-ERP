@@ -1446,6 +1446,7 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0281_cuenta_bancaria_y_rebotes.sql" &&
             // 0282 (respuesta al aplicar un anticipo) cuelga de 0196 y de 0281.
             f !== "0282_respuesta_de_aplicacion_sobre_pedido.sql" &&
+            f !== "0284_cuenta_de_parte_anonimizada.sql" &&
             // 0209 (factura cargada a la cuenta) cuelga del libro (asiento_de_saldo) y de los comprobantes.
             f !== "0209_cargo_de_factura_a_cuenta.sql" &&
             // 0210 (nota de crédito sobre factura cargada) cuelga de 0199 y de 0209.
