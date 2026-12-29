@@ -50,7 +50,5 @@ export const ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION: Readonly<Record<
   sena_descontada_hasta_lo_facturado: "NO_TRADUCIDA",
   sena_descontada_con_tope: "NO_TRADUCIDA",
   sena_descontada_con_su_total: "NO_TRADUCIDA",
-  nota_de_sena_aislamiento: "NO_TRADUCIDA",
-  nota_de_sena_hasta_lo_no_descontado: "NO_TRADUCIDA",
   cobro_de_reserva_de_su_estadia_uk: "NO_TRADUCIDA",
 };

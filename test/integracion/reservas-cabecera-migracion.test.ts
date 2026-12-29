@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { revertirElCobro } from "./reservas-renglones-apoyo";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
@@ -356,12 +357,7 @@ describe.skipIf(base === null)("migración 0176: cabecera de reserva (SQL direct
       await c.connect();
       try {
         // El cobro de la seña (0259) lleva «reserva» en los nombres de sus funciones y no depende de la cabecera: se quita antes para que la foto hable solo de ella.
-        await c.query(
-          await readFile(
-            join(CARPETA_DE_MIGRACIONES, "reversiones/0259_revertir_cobro_de_reserva.sql"),
-            "utf8",
-          ),
-        );
+        await c.query(await revertirElCobro());
         const con = await fotoCompleta(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
