@@ -199,11 +199,13 @@ export type DetalleDeComprobante = Readonly<{
    * sin tope). `null` en una nota de crédito: no se acredita.
    */
   acreditado: string | null;
-  /** Lo que falta acreditar según las notas AUTORIZADAS, por alícuota; solo existe si alguna ya acreditó una parte (`faltaAcreditar`). */
+  /** Lo que falta acreditar, por alícuota; solo existe si alguna nota ya cuenta y queda resto (`faltaAcreditar`). */
   faltaAcreditar?: Readonly<{
     total: string;
     alicuotas: readonly Readonly<{ alicuota: string; total: string }>[];
   }>;
+  /** Sin resto por acreditar y con algo en trámite en ARCA: cuánto es (`enTramiteQueCubre`). */
+  enTramiteQueCubre?: string;
   /** La etiqueta de la factura, calculada de lo acreditado (D-12); `null` en una nota de crédito. */
   acreditacion: EtiquetaDeAcreditacion | null;
   ultimoIntento: UltimoIntentoVisto | null;
@@ -219,6 +221,7 @@ export function detalleDe(
   adicionales: Readonly<{
     notasQueLoCitan: readonly NotaQueCita[];
     faltaAcreditar?: ImportesAAcreditar | null;
+    enTramiteQueCubre?: string | null;
     ultimoIntento: IntentoDeArca | null;
     serie: SerieGuardada | null;
   }>,
@@ -298,6 +301,9 @@ export function detalleDe(
     motivoDeDescarte: c.motivoDeDescarte,
     notasQueLoCitan: adicionales.notasQueLoCitan.map(notaQueCitaVista),
     acreditado: acreditacion === null ? null : importeATexto(acreditacion.acreditado),
+    ...(typeof adicionales.enTramiteQueCubre === "string"
+      ? { enTramiteQueCubre: adicionales.enTramiteQueCubre }
+      : {}),
     ...(adicionales.faltaAcreditar === undefined || adicionales.faltaAcreditar === null
       ? {}
       : {

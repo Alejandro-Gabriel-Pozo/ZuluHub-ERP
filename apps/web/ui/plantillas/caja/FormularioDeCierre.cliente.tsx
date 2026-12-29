@@ -7,7 +7,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { CampoNumero } from "../../componentes/CampoNumero";
-import { formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearImporteSinCortes } from "../../patrones/formato-fiscal";
 import { limitarElTexto } from "./modelo-de-la-caja";
 import {
   CONTEO_EN_BLANCO,
@@ -87,6 +87,13 @@ export function FormularioDeCierre({
           estado.conformes[fila.clave] === true,
         ).tono !== null,
     );
+  const sugerida = texto({}, "caja.arqueo.no_se_de_donde_sale");
+  // Corregido el conteo hasta que no hay diferencia, la respuesta de un toque ya no dice nada: no se guarda en un cierre sin diferencia.
+  if (!hayDiferencia && observacion === sugerida) setObservacion("");
+  // El pedido de explicar se va apenas se explica.
+  const rechazo = cierre.rechazo ?? cancelacion.rechazo;
+  const yaExplicada =
+    rechazo?.clave === "caja.error.falta_explicar_la_diferencia" && observacion.trim() !== "";
   return (
     <CuerpoDeFormularioDeCaja
       alEnviar={() => {
@@ -113,7 +120,7 @@ export function FormularioDeCierre({
         cierre.envio.estado.tipo === "incierto" || cancelacion.envio.estado.tipo === "incierto"
       }
       referenciaIncierta={cierre.referenciaIncierta ?? cancelacion.referenciaIncierta}
-      rechazo={cierre.rechazo ?? cancelacion.rechazo}
+      rechazo={yaExplicada ? null : rechazo}
       motivoQueNoPuede={cierre.envio.motivoQueNoPuede}
     >
       <div>
@@ -148,7 +155,7 @@ export function FormularioDeCierre({
                   regla={vista.reglaDeBilletes}
                 />
                 <span className={estilos["subtotal"]}>
-                  {subtotal === null ? "" : formatearImporte(subtotal)}
+                  {subtotal === null ? "" : formatearImporteSinCortes(subtotal)}
                 </span>
               </div>
             );
@@ -164,7 +171,7 @@ export function FormularioDeCierre({
         />
         <p className={estilos["fila"]}>
           <span className={estilos["suave"]}>{texto({}, "caja.arqueo.total_contado")}</span>
-          <strong>{total === null ? "" : formatearImporte(total)}</strong>
+          <strong>{total === null ? "" : formatearImporteSinCortes(total)}</strong>
         </p>
         <p className={estilos["fila"]}>
           <span className={estilos["suave"]}>{texto({}, "caja.arqueo.diferencia")}</span>
@@ -246,11 +253,12 @@ export function FormularioDeCierre({
           <Boton
             variante="secundaria"
             alTocar={() => {
-              setObservacion(texto({}, "caja.arqueo.no_se_de_donde_sale"));
+              // Nunca pisa lo que la persona ya escribió.
+              if (observacion.trim() === "") setObservacion(sugerida);
             }}
             enviando={ocupado}
           >
-            {texto({}, "caja.arqueo.no_se_de_donde_sale")}
+            {sugerida}
           </Boton>
         </div>
       ) : null}

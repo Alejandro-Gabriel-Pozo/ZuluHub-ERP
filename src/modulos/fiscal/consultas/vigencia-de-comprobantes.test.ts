@@ -123,7 +123,8 @@ describe("vigenciaDeComprobantes", () => {
     expect(r).toEqual({
       ok: true,
       valor: [
-        { comprobanteId: A, vigente: true, motivoNoVigente: null },
+        // La total en trámite no la deja no vigente, y se dice cuánto hay en trámite.
+        { comprobanteId: A, vigente: true, motivoNoVigente: null, restoEnTramite: "100.00" },
         { comprobanteId: B, vigente: true, motivoNoVigente: null, acreditadoEnParte: true },
         { comprobanteId: C, vigente: true, motivoNoVigente: null },
       ],
