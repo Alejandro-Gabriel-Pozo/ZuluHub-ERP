@@ -14,6 +14,7 @@ import {
   crearRepositorioDeAsientos,
   crearRepositorioDeImputaciones,
   crearRepositorioDeSaldos,
+  imputarEnTx,
   registrarAsientoEnTx,
   type SaldosDb,
   type TxDeSaldos,
@@ -209,6 +210,27 @@ describe.skipIf(base === null)("clientes: anonimizar una parte", () => {
       }),
     );
   };
+  /** Imputa el pago contra el cargo pendiente: saldar es esto, no solo que el saldo dé cero. */
+  const saldar = async (parteId: string, saldanteId: string) => {
+    const [cargo] = await c.filas<{ id: string; importe: string }>(
+      "select id, importe::text as importe from asiento_de_saldo where parte_id = $1 and importe > 0",
+      [parteId],
+    );
+    valorDe(
+      await libro.ejecutar({ contexto: e.gerente }, (tx) =>
+        imputarEnTx(tx, e.gerente, {
+          saldanteId,
+          repartos: [
+            {
+              saldadoId: String(cargo?.id),
+              importe: importeDesdeTexto(ARS, String(cargo?.importe)),
+            },
+          ],
+          clave: randomUUID(),
+        }),
+      ),
+    );
+  };
   const saldoDe = async (id: string) =>
     String(
       (
@@ -368,8 +390,11 @@ describe.skipIf(base === null)("clientes: anonimizar una parte", () => {
     expect((await asentar(enContra, CARGO, "100.00")).ok).toBe(true);
     expect(await anonimizar(enContra)).toEqual({ ok: false, error: IMPEDIDA });
     await intacta(enContra);
-    expect((await asentar(enContra, PAGO, "-100.00")).ok).toBe(true);
+    const pago = valorDe(await asentar(enContra, PAGO, "-100.00"));
     expect(await saldoDe(enContra)).toBe("0.00");
+    // Con saldo cero pero la factura sin saldar, sigue impedida (dueño, 3e).
+    expect((await anonimizar(enContra)).ok).toBe(false);
+    await saldar(enContra, pago.asientoId);
     expect(valorDe(await anonimizar(enContra))).toEqual({ yaEstabaAnonimizada: false });
 
     const aFavor = await persona();
