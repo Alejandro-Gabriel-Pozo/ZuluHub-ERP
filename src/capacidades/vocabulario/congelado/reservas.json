@@ -893,6 +893,13 @@
       "decision": "DEC-RES-074"
     }
   },
+  "reservas.reserva.registrar_cobro": {
+    "porDefecto": "Registrar cobro",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-129"
+    }
+  },
   "reservas.reserva.poner_precio": {
     "porDefecto": "Poner precio",
     "usos": ["DE_FICHA"],

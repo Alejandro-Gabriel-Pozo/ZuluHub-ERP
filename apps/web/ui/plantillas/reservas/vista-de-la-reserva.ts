@@ -156,6 +156,9 @@ export type TarjetaDeLaReserva = Readonly<{
   consumos?: ConsumosDeLaTarjeta | null | undefined;
   /** «Ver cuenta», con su dirección; `null` si no se ofrece. */
   cuenta?: Readonly<{ texto: string; href: string; aviso?: string | null }> | null | undefined;
+  /** «Registrar cobro»: con `href` lleva a la hoja; sin él va apagado con el `motivo`. */
+  cobro?:
+    Readonly<{ texto: string; href: string | null; motivo: string | null }> | null | undefined;
   precio: PrecioDeLaTarjeta | null;
   /** El id de la estadía. */
   id: string;
