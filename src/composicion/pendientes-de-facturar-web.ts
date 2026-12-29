@@ -19,7 +19,7 @@ import {
 
 /**
  * «Pendientes de facturar» completa: las ventas sin factura y, cuando se terminan, las estadías y señas de la misma sucursal. La composición es el único lugar donde se juntan Ventas y Reservas.
- * Primero las ventas y después las estadías (SUPUESTO (DEC-FIS-120)); cada tramo tiene su cursor. Quien ve las ventas pero no puede emitir no ve las estadías (falla cerrado).
+ * Primero las ventas y después las estadías (DEC-FIS-120); cada tramo tiene su cursor. Quien ve las ventas pero no puede emitir no ve las estadías (falla cerrado).
  */
 export type DependenciasDePendientesDeFacturarWeb = DependenciasDeFacturarTicketsWeb &
   Readonly<{
