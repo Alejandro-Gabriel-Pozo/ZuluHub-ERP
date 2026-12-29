@@ -2441,3 +2441,142 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
   - Sobre cortesías se asienta lo de Ventas (A-113 punto 41). Las noches de cortesía de Reservas, que piden motivo, no se cambian sin confirmarlo.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-118. Respuestas a la auditoría de Stock
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS A LA AUDITORÍA DE STOCK (29/12)
+D1, D2 y REGLA 4 (error de receta). Avisa y cobra. Lo que no se pudo descontar queda en una lista, «Ventas sin descontar», con producto, cantidad y motivo. Al corregir el depósito o la receta, se descuenta desde ahí, una sola vez.
+D4. Avisa y deja. Entra marcado «Vencido» y no se usa para vender ni producir.
+D5. Avisa el negativo y deja. La anulación mueve todo junto o nada.
+57. Anular y avisar. El stock vuelve al producto oculto y ofrece volver a mostrarlo. Reemplaza lo del 13/11.
+58. Avisa y deja, marcado «Cargado con fecha pasada», con las dos fechas. - Si hay un conteo posterior a esa fecha: «Hay un conteo del {fecha}. Puede que esto ya esté contado.» - No cambia conteos aplicados ni costos ya calculados.
+59. Apagada para el hotel. Decime si la regla 36 (lote obligatorio) sigue pidiéndolo con la perilla apagada: no tendría que hacerlo.
+60. Sí al aviso, NO a limitarlo por rol. Una empresa puede no usar el módulo de Compras. - El aviso dice que recibir la compra y anular el ticket ya suman solos, con acceso a cada uno. - Si hay una entrada parecida del mismo producto en los últimos días, la muestra. - Doble clic: una sola entrada.
+61. Sí, y además poder resolverlo: al «Cerrar sin consumo» con platos enviados, pregunta qué pasó, igual que al anular lo enviado (25/12, plan B). Si no se puede descontar, avisa y va a «Ventas sin descontar».
+R1, PLATO COMPARTIDO. El aviso y el listado entran ya. Pasame también horas de la solución de fondo: que no se pueda descontar dos veces.
+COMPRAS, C1 (esperaba a Stock). Anular una compra con mercadería ya consumida: avisa que el stock queda en negativo y deja. Si está pagada, primero se deshace el pago, y el mensaje lo dice.
+LISTA CERRADA - a, b, c, d, g y h: entran. - e (rinde medido) y f (packaging): ponelos aparte, con horas. Los decido al ver la lista. El packaging no se construye sin mostrarme antes el diseño. - h: si no aparece la lista de materias primas sin control, armala de nuevo.
+UNA DUDA. «La unidad después no se cambia»: ¿desde cuándo, y qué hace alguien que la cargó mal? No está entre las 40 reglas y necesita una salida.
+El resto de las 40 queda como está.
+Ya están contestadas todas las auditorías. Ahora pasame LA LISTA CERRADA completa: cada cosa, horas, si lleva migración, de qué depende y si el hotel la necesita el primer día.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los enunciados de D1, D2, D4, D5 y de las preguntas 57 a 61 no están copiados acá.
+  - «Lo del 13/11» del punto 57 es la entrada «Producto oculto: no se le puede sumar existencia» (`decisiones-del-dueno-2026-11.md`, repo de documentos).
+  - «La unidad después no se cambia» es una pregunta del dueño: queda SIN DECIDIR. En el repo de documentos figura el 12/11 como resuelta por el ingeniero, «a corregir por el dueño», a partir de «no cambiarle la naturaleza».
+  - El pedido de LA LISTA CERRADA es un pedido de trabajo y no lleva decisión.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-119. Mensajes del dueño del 29/12 en el chat del orquestador
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensajes del dueño (quien: dueño), como los copió el orquestador, cada uno literal:
+
+```text
+(a) «Sí, la seña se descuenta solo al mismo receptor»
+(b) «La empresa paga a cuenta corriente»
+    «A cc a los días o a veces más tiempo...»
+    «Y a veces transfiere y tiene saldo a cuenta»
+    «Sí, antes de migrar»
+(c) «Que recepción aplique el saldo a favor»
+(d) «Sí, facturar ahora viene marcado»
+(e) «Igual hasta el 3 tenes tiempo asi que fíjate como mejoras. Si necesitas librerías o algo para reducir la necesidad de escritura de codigo está aprobado»
+(f) «La carta la cargó el workflow»
+    «Dejala como está»
+(g) «Mergeá los que den verde»
+    «Si»
+(h) «Varias condiciones de venta: NO. Suma deuda por lo que no se cobró: total menos cobrado. Si no hay cobros registrados, pregunta cuánto queda a cuenta corriente.»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - (a) es sobre la seña y la factura final (actas A-103 a A-108).
+  - (b) es sobre la empresa a cuenta corriente: se construye antes de migrar.
+  - (d) es al cobrar una seña o adelanto de empresa.
+  - (e): «el 3» lo lee como el 3 de enero (SUPUESTO suyo).
+  - (f) es sobre la carta de Hoteles del Neuquén.
+  - (g): «Mergeá los que den verde» lo reiteró; «Si» contesta su pedido de «mergeá» explícito para el PR que trae `main` a integración y toca `CLAUDE.md`.
+  - (h) es una línea de las respuestas del dueño «a las 7» del 29/12.
+
+### RELEVADO por Diagnóstico desde la sesión del dueño (el orquestador no lo oyó)
+
+```text
+«Sí, elegir o dar de alta»
+«Es mas seguro.y problema del negocio si no lo da de alta»
+«Aplica eso a otras necesidades asi de las que vienen. Ya que eso es mas seguro»
+«Aprobados, usá esos tres textos»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - «Sí, elegir o dar de alta» es sobre el punto de venta del proveedor y reemplaza el punto 49 de A-116 («avisa y deja cargar»): en compras se elige de los puntos activos de la ficha o se da de alta, sin escritura libre ni nada preelegido; el alta exige `proveedores.editar_ficha` y el servidor sigue rechazando un punto no declarado.
+  - El alcance de «Aplica eso a otras necesidades» está PENDIENTE de confirmar: no se aplica a otros casos todavía.
+  - Los textos aprobados del piloto son los de caja bajo cero y lote vencido; para el punto de venta ya no hay texto de aviso.
+  - Textos, según el orquestador: caja bajo cero, «La caja va a quedar en {importe} en efectivo», «Revisá el importe antes de seguir», «Corregir», «Registrar igual». Lote vencido, «Este lote venció el {fecha}», «Va a entrar marcado «Vencido»: no se usa para vender ni producir», «Corregir la fecha», «Cargar igual».
+
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: lo transmitió el orquestador.
+
+## A-120. Cinco respuestas del 29/12 numeradas por el dueño
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuestas del dueño (quien: dueño), como las copió el orquestador. Llegaron juntas y numeradas por el dueño, que no escribió a qué pregunta contesta cada una:
+
+```text
+1) «No todo a main completo»
+2) «Las acepto»
+3) «publico, fin»
+4) «luego las borro a menos que bloqueen algo»
+5) «despues»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño): la asociación de cada respuesta a una pregunta es INTERPRETACIÓN del orquestador sobre su archivo `preguntas-del-dia-2026-12-29.md`.
+  - 1, pregunta 7 (administración de Pagos): quedó primero como PENDIENTE_DE_ACLARAR, porque la puntuación es ambigua. DECIDIDA con la respuesta posterior, abajo.
+  - 2, pregunta 8: acepta DEC-FIS-109 y DEC-FIS-120. DEC-FIS-114 sigue sin revisar.
+  - 3, pregunta 10: el repositorio sigue público, sin escanear el historial.
+  - 4, pregunta 11: las ramas `claude/capturas-quitar` y `claude/indice-reglas-29-12` no se tocan; las borra el dueño.
+  - 5: confirmar la lista y «Cargar materias primas» quedan para después.
+- Anotaciones de Registro (no son palabras del dueño): DEC-FIS-109 y DEC-FIS-120 todavía no están en la rama de integración (están en las ramas de sus sesiones), así que su estado se cambia ahí, citando esta acta.
+- Dos mensajes posteriores del dueño (quien: dueño), como los copió el orquestador, sin que el dueño dijera a qué pregunta responde el primero:
+
+```text
+«La forma más segura con menos codigo y que sirva para la servuccion como hicimos con el pto de venta del proveedor...»
+
+«Si: que los cinco PR de administración de Pagos entran antes de migrar (28 a 39 horas más)/// asi que gestionar bien»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El segundo mensaje contesta la pregunta 7 y queda DECIDIDO: los cinco PR de administración de Pagos entran antes de migrar. Reemplaza el estado pendiente de «No todo a main completo», que queda citada arriba como respuesta anterior.
+  - El primero es el criterio de cómo construirlos. INTERPRETACIÓN del orquestador, no decisión del dueño: vale para las necesidades en que una referencia no existe y hoy se deja escribir libre (elegir entre las existentes o dar de alta, y el servidor rechaza lo demás) y para la forma de esos PR. No cierra ninguna decisión ajena.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-121. Tope de archivos declarados en la prueba de alcance
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño): «¿Autorizás subir de 32 a 33 el tope de archivos declarados en la prueba de alcance, declarando `nombre-o-razon-social.ts`, para destrabar #1541, #1527 y el PR final?»
+- Respuesta del dueño (quien: dueño), en el chat del orquestador:
+
+```text
+Sí, autorizo subir el tope a 33
+```
+
+- Origen: lo transmitió el orquestador.
+
+## A-122. Reparto entre sucursales de la diferencia de un gasto
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño): «cómo se reparte entre sucursales la diferencia de un gasto. Hoy va entera a la sucursal de mayor importe. Con un gasto de $5.000 calculados y $9.000 en el papel, repartido 60/40, la pantalla muestra «Casa central · 60 % · $7.000» y «Norte · 40 % · $2.000»»
+- Respuesta del dueño (quien: dueño), en el chat del orquestador:
+
+```text
+la regla que ya aprobé...
+```
+
+- Lectura de Padre (no son palabras del dueño): se entiende como la regla de centavos ya aprobada (mayor resto y, si empatan, el de mayor importe).
+- Origen: lo transmitió el orquestador.
