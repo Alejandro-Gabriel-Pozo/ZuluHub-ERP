@@ -22,6 +22,10 @@ import { textosDeVenderACuenta } from "../../../../../../../../ui/plantillas/cob
 import { textosDeDividirEnElCobro } from "../../../../../../../../ui/plantillas/cobrar/textos-de-dividir-en-el-cobro";
 import { textosDeDividir } from "../../../../../../../../ui/plantillas/salon/textos-de-dividir";
 import { CobroDeLaMesa } from "../../../../../../../../ui/plantillas/salon/CobroDeLaMesa.cliente";
+import {
+  MesaConPlatosSinEnviar,
+  platosSinEnviar,
+} from "../../../../../../../../ui/plantillas/salon/MesaConPlatosSinEnviar";
 import { MesaSinCuentaParaCobrar } from "../../../../../../../../ui/plantillas/salon/MesaSinCuentaParaCobrar";
 import { CobroRegistradoDeLaMesa } from "../../../../../../../../ui/plantillas/salon/CobroRegistradoDeLaMesa.cliente";
 import {
@@ -89,7 +93,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
     }
     // Nada que cobrar: puede ser una recarga con el cobro ya hecho, y ahí se muestra lo que quedó (DEC-VEN-165).
     if (aCobrar === undefined) {
-      // Sin cuenta para cobrar (libre, unida o ya cobrada) se dice dónde buscar el ticket. Con platos sin enviar la mesa SÍ tiene cuenta: queda como siempre (D86).
+      // Sin cuenta para cobrar (libre, unida o ya cobrada) se dice dónde buscar el ticket. Con platos sin enviar la mesa SÍ tiene cuenta: se dice cuáles son (D86, DEC-VEN-172).
       const sinCuenta =
         mesa.modo === "LIBRE" ||
         (mesa.modo === "SOLO_LECTURA" &&
@@ -97,6 +101,7 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
             (h) => !h.cobrada && (cuenta === undefined || h.cuentaId === cuenta),
           ));
       const veVentas = await ofertaConNombreDelPermiso(contexto, "ventas.ver");
+      const sinEnviar = platosSinEnviar(mesa, cuenta);
       return conTitulo(
         mesa.titulo,
         <ProveedorDelPermisoDeDevolver
@@ -123,6 +128,8 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
                       : texto({}, claveDelNombreDeLaAccion("ventas.ver") as ClaveDeTexto)
                   }
                 />
+              ) : sinEnviar.length > 0 ? (
+                <MesaConPlatosSinEnviar mesaId={mesaId} platos={sinEnviar} />
               ) : (
                 generico
               )

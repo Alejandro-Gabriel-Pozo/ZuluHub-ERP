@@ -424,6 +424,34 @@
       "decision": "DEC-VEN-169"
     }
   },
+  "ventas.cobro.mesa_con_platos_sin_enviar": {
+    "porDefecto": "Esta mesa tiene platos sin enviar o en espera: {platos}. Envialos o sacalos antes de cobrar.",
+    "largoMaximo": 130,
+    "marcadores": ["platos"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx",
+        "nombre": "MesaConPlatosSinEnviar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-172"
+    }
+  },
+  "ventas.cobro.volver_a_la_mesa": {
+    "porDefecto": "Volver a la mesa",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx",
+        "nombre": "MesaConPlatosSinEnviar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-172"
+    }
+  },
   "ventas.cobro.mesa_sin_cuenta": {
     "porDefecto": "Esta mesa no tiene una cuenta para cobrar. Si la acabás de cobrar, buscá el ticket en Tickets del día antes de cobrar de nuevo.",
     "largoMaximo": 140,

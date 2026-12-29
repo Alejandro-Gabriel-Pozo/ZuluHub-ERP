@@ -36,7 +36,15 @@ export function AvisoDeEnvio({
 }>) {
   const enLinea = useEnLinea();
   const revisar = useContext(RevisarSiEntro);
-  if (!enLinea || envio.estado.tipo !== "incierto") return null;
+  if (envio.estado.tipo !== "incierto") return null;
+  // Sin conexión lo dice la franja, pero con efectivo por entregar además se avisa acá: la franja queda detrás de la hoja.
+  if (!enLinea) {
+    return enEfectivo ? (
+      <Aviso tono="aviso">
+        <Texto>{textosDelEnvio(operacion).noEntregar}</Texto>
+      </Aviso>
+    ) : null;
+  }
   const t = textosDelEnvio(operacion);
   const dicho = envio.sinRespuesta ? t.noFigura : t.verificando;
   const completo = enEfectivo ? `${dicho} ${t.noEntregar}` : dicho;
