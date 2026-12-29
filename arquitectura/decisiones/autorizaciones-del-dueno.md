@@ -1578,10 +1578,17 @@ También me refería a que uno se supone que estas cosas como señas pueden exis
 Ojo que si se cobro significa que esta pendiente eso lo sabes, no?...cualquier cosa consulta a Arca lo basico es que lo que no esta prohibido, esta permitido, y lo que no se puede afirmar al 100% no bloquea las otras soluciones como el caso de dar recibo o facturar.
 ```
 
+- Otra aclaración del dueño sobre la seña y el recibo, el mismo día:
+
+```text
+Sobre lo ee arca si... Pero arca y cos tampoxo sabes al 100% si el hotel con esa tarifa ofrece una tarifa fija y no esta sujeta a modificaciones. Si esta sujeta a modificaciones es valido el recibo entendés?
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - La respuesta 1 es DEC-FIS-078 y la 2 es DEC-FIS-079 (carga manual, migración 0302).
   - Con «eso ya lo habamos» el dueño recuerda lo decidido el 25/12 (v3.1): la seña se factura el día que se cobra, con la factura del anticipo al cobrar (PR 4a) y A1 (PR 4b). Lo decidido no cambia. La última respuesta trae antes de migrar la factura de la seña al cobrarla (4a), en DEC-FIS-080; la nota de crédito de la seña (4b, A1) no se mencionó y sigue como estaba.
   - El orquestador lee la aclaración así (SUPUESTO suyo): la seña se puede cobrar sin traba fiscal; los caminos son facturarla o dar un recibo de esa plata; ninguno bloquea; sin reglas nuevas, solo las existentes y avisos contextuales en pantalla (DEC-FIS-081). Queda así hasta que Fiscal verifique la norma y diga qué recibo corresponde.
   - Sobre esa otra aclaración, el orquestador lee (SUPUESTO suyo, también en DEC-FIS-081): una seña cobrada ya es un pendiente de facturar que el sistema conoce; se factura o se da recibo desde pendientes; lo que no se puede afirmar al 100% no bloquea.
+  - Sobre esta última, el orquestador lee (SUPUESTO suyo, en DEC-FIS-081): que el recibo sea válido depende de si el precio del hotel es fijo o modificable; el sistema no lo sabe, así que ofrece facturar o dar recibo y decide quien factura.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

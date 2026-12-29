@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
   "decision": "SUPUESTO: una seña cobrada queda como pendiente de facturar que el sistema conoce; desde pendientes se factura o se da recibo, sin traba; lo que no se afirma al 100% no bloquea.",
-  "que_cambia": "Matiza DEC-FIS-080, con avisos contextuales y sin reglas nuevas. Falta que Fiscal verifique la norma y diga qué recibo corresponde; si con precio fijado la factura es obligatoria, el recibo no la reemplaza. Sin construir.",
+  "que_cambia": "Que valga el recibo depende de si la tarifa del hotel es fija o sujeta a modificaciones; el sistema no lo sabe, ofrece factura o recibo y decide quien factura. Matiza DEC-FIS-080. Falta que Fiscal verifique la norma y el recibo. Sin construir.",
   "donde": "Lectura del orquestador de lo que dijo el dueño el 28/12/2026. Cita literal: acta A-91."
 }
