@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-271",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si los archivos de un pedido pasan lo que admite un correo, la persona elige sacar facturas o mandar sin archivos, con los textos del dueño.",
+  "que_cambia": "Antes se rechazaba sin salida. Con «Mandar sin archivos» no viaja ninguno de ese proveedor y queda registrado.",
+  "donde": "Respuesta del dueño, 25/12/2026 14:36 (acta A-95, en el PR de Registro). enviar-pedido-de-pago.ts, FormularioDePedirPago.cliente.tsx"
+}
