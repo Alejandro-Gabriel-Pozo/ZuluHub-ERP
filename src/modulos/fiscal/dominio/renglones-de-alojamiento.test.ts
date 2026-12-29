@@ -34,6 +34,8 @@ const noche = (dia: number, cambios: Cambios = {}): NocheDeAlojamiento => {
     habitacionId: "h1",
     noche: fechaDeNumeroDeDia(numeroDeDiaCivil(2026, 12, 24) + dia),
     tipoVendido: "Doble",
+    tipoDeLaHabitacion: null,
+    tipoElegido: null,
     conceptos: [
       { nombre: "Alojamiento", importe, alicuota, incluido: false },
       ...incluidos.map((nombre) => ({
@@ -120,19 +122,6 @@ describe("renglones del alojamiento: el texto", () => {
   it("la frase de la habitación: siempre con la cantidad y el nombre sin tocar", () => {
     expect(fraseDeHabitaciones(1, "Doble")).toBe("1 habitación tipo Doble");
     expect(fraseDeHabitaciones(2, "Suite con vista")).toBe("2 habitaciones tipo Suite con vista");
-  });
-
-  it("nombre largo: se acorta el tipo por palabras; fechas e incluidos quedan enteros", () => {
-    const tipoVendido = "Doble ".repeat(13).trim();
-    const incluidos = ["Desayuno buffet con productos regionales de la zona y del valle"];
-    const [texto] = textos([noche(0, { tipoVendido, incluidos })]);
-    expect(texto!.length).toBeLessThanOrEqual(200);
-    expect(texto).toContain("del 24/12 al 25/12/2026, con desayuno buffet");
-    expect(texto).toMatch(/del valle$/);
-    expect(texto).not.toContain("…");
-    expect(codigo([noche(0, { incluidos: ["x".repeat(200)] })])).toEqual({
-      codigo: "NOMBRE_DEL_TIPO_DEMASIADO_LARGO",
-    });
   });
 });
 
@@ -239,13 +228,6 @@ describe("renglones del alojamiento: plata y datos", () => {
     ).toBeNull();
   });
 
-  it("falta el tipo: dice cuántas noches; una sin cargo no lo pide", () => {
-    expect(
-      codigo([noche(0, { tipoVendido: null }), noche(1, { tipoVendido: "  " }), noche(2)]),
-    ).toEqual({ codigo: "FALTA_EL_TIPO", noches: 2 });
-    expect(codigo([noche(0, { tipoVendido: null, importe: pesos("0") }), noche(1)])).toBe("ok");
-  });
-
   it("varios productos en la noche: se suman; con IVA distinto no se arma y dice cuántas noches", () => {
     const concepto = (nombre: string, monto: string, alicuota: CodigoDeAlicuota) => ({
       nombre,
@@ -310,6 +292,8 @@ describe("renglones del alojamiento: los bordes", () => {
     habitacionId: "h1",
     noche: dia(n),
     tipoVendido: "Doble",
+    tipoDeLaHabitacion: null,
+    tipoElegido: null,
     conceptos: [cobrado()],
     noDormida: false,
     precioDeLista: null,
@@ -365,12 +349,13 @@ describe("renglones del alojamiento: los bordes", () => {
 
     const relleno = (largoFinal: number) => "x".repeat(largoFinal - `${BASE}, con `.length);
 
-    it("justo en el tope entra entero; si ni la primera palabra del tipo entra, no se arma", () => {
+    it("justo en el tope entra entero y no se informa nada", () => {
       const justo = relleno(LIMITES_DE_COMPROBANTE.descripcion);
-      expect(textos([conIncluidos(justo)])[0]).toHaveLength(LIMITES_DE_COMPROBANTE.descripcion);
-      expect(error([conIncluidos(`${justo}x`)])).toEqual({
-        codigo: "NOMBRE_DEL_TIPO_DEMASIADO_LARGO",
-      });
+      const r = renglonesDeAlojamiento([conIncluidos(justo)], { mostrarDescuento: false });
+      expect(r.ok && r.valor.renglones[0]!.descripcion).toHaveLength(
+        LIMITES_DE_COMPROBANTE.descripcion,
+      );
+      expect(r.ok && r.valor.nombresAcortados).toEqual([]);
     });
   });
 
@@ -425,5 +410,100 @@ describe("renglones del alojamiento: los bordes", () => {
       expect(error([noche(0, { conceptos: [] })])).toEqual(invalido);
       expect(error([noche(0, { conceptos: [cobrado(), cobrado("-1.00")] })])).toEqual(invalido);
     });
+  });
+});
+
+describe("renglones del alojamiento: el tipo no traba y nunca se cambia en silencio", () => {
+  const armarTodo = (
+    noches: readonly NocheDeAlojamiento[],
+    nombresEnEstaFactura?: ReadonlyMap<string, string>,
+  ) => {
+    const r = renglonesDeAlojamiento(noches, {
+      mostrarDescuento: false,
+      ...(nombresEnEstaFactura === undefined ? {} : { nombresEnEstaFactura }),
+    });
+    if (!r.ok) throw new Error(r.error.codigo);
+    return r.valor;
+  };
+
+  it("vendida single y asignada doble: dice single y no avisa", () => {
+    const r = armarTodo([noche(0, { tipoVendido: "Single", tipoDeLaHabitacion: "Doble" })]);
+    expect(r.renglones[0]!.descripcion).toContain("habitación tipo Single,");
+    expect(r.tipoTomadoDeLaHabitacion).toEqual([]);
+  });
+
+  it("sin tipo vendido usa el de la habitación de ESA noche y lo informa", () => {
+    const r = armarTodo([
+      noche(0, { tipoVendido: null, tipoDeLaHabitacion: "Doble" }),
+      noche(1, { tipoVendido: " ", tipoDeLaHabitacion: "Triple" }),
+    ]);
+    expect(r.renglones.map((x) => x.descripcion)).toEqual([
+      expect.stringContaining("habitación tipo Doble, del 24/12 al 25/12/2026"),
+      expect.stringContaining("habitación tipo Triple, del 25/12 al 26/12/2026"),
+    ]);
+    expect(r.tipoTomadoDeLaHabitacion.map((n) => n.tipo)).toEqual(["Doble", "Triple"]);
+    expect(r.sinTipo).toEqual([]);
+  });
+
+  it("lo elegido al facturar manda sobre lo vendido y la habitación", () => {
+    const r = armarTodo([
+      noche(0, { tipoVendido: "Single", tipoDeLaHabitacion: "Doble", tipoElegido: "Triple" }),
+    ]);
+    expect(r.renglones[0]!.descripcion).toContain("habitación tipo Triple,");
+  });
+
+  it("sin vendido ni habitación: «Noche de alojamiento» con fechas e incluidos, y lo informa", () => {
+    const sin = { tipoVendido: null };
+    const r = armarTodo([noche(0, sin), noche(1, sin), noche(0, { ...sin, habitacionId: "h2" })]);
+    expect(r.renglones.map((x) => x.descripcion)).toContain(
+      "Noche de alojamiento, del 24/12 al 25/12/2026, con desayuno",
+    );
+    expect(r.sinTipo).toHaveLength(3);
+    const noUsada = armarTodo([noche(0, { ...sin, noDormida: true })]);
+    expect(noUsada.renglones[0]!.descripcion).toBe(
+      "Noche reservada y no utilizada, del 24/12 al 25/12/2026",
+    );
+  });
+
+  const largo = "Doble ".repeat(13).trim();
+  const incluidos = ["Desayuno buffet con productos regionales de la zona y del valle"];
+
+  it("el nombre que no entra se acorta por palabras y se informa; fechas e incluidos quedan", () => {
+    const r = armarTodo([noche(0, { tipoVendido: largo, incluidos })]);
+    const texto = r.renglones[0]!.descripcion;
+    expect(texto.length).toBeLessThanOrEqual(200);
+    expect(texto).toContain("del 24/12 al 25/12/2026, con desayuno buffet");
+    expect(texto).toMatch(/del valle$/);
+    expect(r.nombresAcortados.map((n) => n.completo)).toEqual([largo]);
+    expect(r.nombresAcortados[0]!.enElRenglon).toMatch(/^Doble( Doble)*$/);
+  });
+
+  it("si no entra ni una palabra del tipo, sale sin el tipo y se informa", () => {
+    const enormes = ["x".repeat(130)];
+    const tipo = "Suite".repeat(12);
+    const r = armarTodo([noche(0, { tipoVendido: tipo, incluidos: enormes })]);
+    expect(r.renglones[0]!.descripcion).toBe(
+      `Noche de alojamiento, del 24/12 al 25/12/2026, con ${enormes[0]!}`,
+    );
+    expect(r.nombresAcortados).toEqual([{ completo: tipo, enElRenglon: null }]);
+  });
+
+  it("si ni sin el tipo entra, no se arma", () => {
+    const r = renglonesDeAlojamiento([noche(0, { incluidos: ["x".repeat(200)] })], {
+      mostrarDescuento: false,
+    });
+    expect(r).toEqual({ ok: false, error: { codigo: "RENGLON_DEMASIADO_LARGO" } });
+  });
+
+  it("el nombre acortado a mano vale para esta factura; uno inválido se rechaza", () => {
+    const noches = [noche(0, { tipoVendido: largo, incluidos })];
+    const r = armarTodo(noches, new Map([[largo, "Doble"]]));
+    expect(r.renglones[0]!.descripcion).toContain("habitación tipo Doble, del");
+    expect(r.nombresAcortados).toEqual([]);
+    const mal = renglonesDeAlojamiento(noches, {
+      mostrarDescuento: false,
+      nombresEnEstaFactura: new Map([[largo, "  "]]),
+    });
+    expect(mal).toEqual({ ok: false, error: { codigo: "NOMBRE_DEL_TIPO_INVALIDO" } });
   });
 });
