@@ -10,6 +10,7 @@ import type {
 import { comprobanteId, intentoId, type ComprobanteId } from "../dominio/identificadores";
 import { esFueraDeSecuencia } from "../dominio/numeracion";
 import type { ContextoDeSistema } from "./contrato";
+import { registrarSiArcaYaLoTiene } from "./registrar-antes-de-reenviar";
 import {
   contextoDeSistema,
   opcionesDe,
@@ -72,6 +73,8 @@ export type SalidaDeValidarComprobante =
   | Readonly<{ tipo: "SERIE_OCUPADA" }>
   /** La serie está bloqueada: el comprobante sigue `PENDIENTE` hasta resincronizarla. */
   | Readonly<{ tipo: "SERIE_BLOQUEADA" }>
+  /** ARCA ya tenía un pedido anterior como nuestro: quedó autorizado con ese número y no se envió nada. */
+  | Readonly<{ tipo: "REGISTRADO_SIN_ENVIAR"; numero: bigint }>
   /**
    * Se pidió la autorización. `cerrado`: TXb movió el comprobante (si es `false`, otro ya lo había resuelto).
    */
@@ -90,6 +93,7 @@ export type ErrorAlValidarComprobante =
   | ErrorPropioAlCerrar
   | EmpresaNoOpera
   | ErrorDeEmision
+  | "VERSION_DESACTUALIZADA"
   | ErrorDePersistencia;
 
 export function armarValidarComprobante(dependencias: DependenciasDeFacturacion) {
@@ -106,6 +110,15 @@ export function armarValidarComprobante(dependencias: DependenciasDeFacturacion)
       );
     }
     const { empresaId } = contexto;
+
+    // 0. Si ya se había pedido antes, se pregunta a ARCA y, si es nuestro, se registra sin enviar.
+    const previo = await registrarSiArcaYaLoTiene(dependencias, contexto, entrada.comprobanteId);
+    if (!previo.ok) return previo;
+    if (previo.valor.tipo === "REGISTRADO") {
+      return ok({ tipo: "REGISTRADO_SIN_ENVIAR", numero: previo.valor.numero });
+    }
+    if (previo.valor.tipo === "OCUPADA") return ok({ tipo: "SERIE_OCUPADA" });
+    if (previo.valor.tipo === "BLOQUEADA") return ok({ tipo: "SERIE_BLOQUEADA" });
 
     // 1. TXa: tomar el comprobante y reservar su número.
     const tomar = (ultimoDelServicio: bigint | null) =>
@@ -308,6 +321,8 @@ export function crearManejadorDeValidarComprobante(
           return { tipo: "HECHO", nota: `NADA_QUE_VALIDAR: ${r.valor.estado}` };
         case "SERIE_BLOQUEADA":
           return { tipo: "HECHO", nota: "SERIE_BLOQUEADA: espera la resincronización" };
+        case "REGISTRADO_SIN_ENVIAR":
+          return { tipo: "HECHO", nota: "ARCA ya lo tenía: quedó registrado sin enviar" };
         case "SERIE_OCUPADA":
           return { tipo: "ERROR", error: "SERIE_OCUPADA", definitivo: false };
         case "ENVIADO":
@@ -321,7 +336,8 @@ export function crearManejadorDeValidarComprobante(
     }
     const error = r.error;
     if (typeof error === "string") {
-      return { tipo: "ERROR", error, definitivo: true };
+      // `VERSION_DESACTUALIZADA`: otro lo movió mientras se registraba; se reintenta.
+      return { tipo: "ERROR", error, definitivo: error !== "VERSION_DESACTUALIZADA" };
     }
     if ("codigo" in error && error.codigo === "EMPRESA_NO_OPERA") {
       return { tipo: "ERROR", error: `${error.codigo}: ${error.motivo}`, definitivo: true };
