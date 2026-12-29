@@ -108,7 +108,7 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     marcadores: ["numero"],
   },
   // Encargo S5 (`orquestacion-ola-1.md`), decisión 57 (`catalogo-y-niveles-maqueta.md:1333`) y el prototipo `listado.html` (`index.html:11`): el título de la lista y el enlace que lleva a ella.
-  // Dueño, 25/12/2026 (textos de la factura de la estadía, texto 7), elegido para este caso el 29/12/2026 (respuestas 13 d y e; acta A-94).
+  // Dueño, 25/12/2026 (textos de la factura de la estadía, texto 7), elegido para este caso el 29/12/2026 (respuestas 13 d y e; acta A-94, DEC-FIS-084).
   "fiscal.pantalla.estadia_ya_facturada": {
     porDefecto:
       "Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.",
