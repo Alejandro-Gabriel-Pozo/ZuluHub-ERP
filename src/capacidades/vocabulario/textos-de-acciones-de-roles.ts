@@ -1,5 +1,6 @@
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
+import { TEXTOS_DE_ACCIONES_DE_FACTURA_T } from "./textos-de-acciones-de-factura-t";
 import { TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS } from "./textos-de-acciones-de-otros-modulos";
 import { TEXTOS_DE_ACCIONES_DE_PEDIDOS_DE_PAGO } from "./textos-de-acciones-de-pedidos-de-pago";
 import { TEXTOS_DE_ACCIONES_DE_STOCK } from "./textos-de-acciones-de-stock";
@@ -14,7 +15,6 @@ import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
  * `claveDelNombreDeLaAccion` (`nombre-de-la-accion.ts`) es el único lugar que lo sabe.
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-IDE-002" };
-const FUENTE_DE_QUITAR_LA_T: FuenteDeTexto = { decision: "DEC-FIS-130" }; // Las palabras del dueño (A-79).
 const FUENTE_DE_GASTOS: FuenteDeTexto = { decision: "DEC-COM-026" };
 /** Los nombres de los diez permisos de «Comprobantes de venta cargados» (CVC-2a): DEC-CVC-017 (aceptados por el orquestador, delegación fila 173, con las palabras de la maqueta v14). */
 const FUENTE_DE_VENTAS_CARGADAS: FuenteDeTexto = { decision: "DEC-CVC-017" };
@@ -66,11 +66,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.emisores.validar_regla": nombre("Confirmar la regla del emisor fiscal"),
   "roles.accion.comprobantes.emitir": nombre("Emitir comprobantes"),
   "roles.accion.comprobantes.ver": nombre("Ver los comprobantes"),
-  "roles.accion.comprobantes.quitar_factura_t": nombre(
-    "Quitar la T vinculada",
-    undefined,
-    FUENTE_DE_QUITAR_LA_T,
-  ),
+  ...TEXTOS_DE_ACCIONES_DE_FACTURA_T,
   "roles.accion.comprobantes.emitir_manual": nombre("Emitir un comprobante a mano"),
   "roles.accion.notas_de_credito.emitir": nombre("Emitir notas de crédito"),
   "roles.accion.comprobantes.descartar": nombre("Descartar un comprobante pendiente"),

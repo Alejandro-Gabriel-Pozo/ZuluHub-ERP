@@ -1,3 +1,5 @@
+import { ERRORES_DE_FACTURA_T } from "./errores-de-factura-t";
+
 /**
  * Restricción de la base → error de negocio (ADR-004) de los tipos de habitación y las habitaciones (0168, 0172, 0173 y 0175). Una prueba compara este mapa con las restricciones reales de las once
  * tablas y con las que lanzan sus disparadores: no puede faltar ni sobrar ninguna. `NO_TRADUCIDA`: red de seguridad sin error de negocio (la decide antes el dominio o el caso de uso);
@@ -355,34 +357,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   cargo_facturado_no_se_anula: "NO_TRADUCIDA",
   facturacion_con_su_total: "NO_TRADUCIDA",
   cargo_facturado_con_su_total: "NO_TRADUCIDA",
-  // La factura T de una estadía (0302): `composicion/factura-t-de-estadia.ts` traduce las que puede causar quien la usa.
-  factura_t_de_estadia_pkey: "NO_TRADUCIDA",
-  factura_t_id_empresa_uk: "NO_TRADUCIDA",
-  factura_t_una_por_estadia: "NO_TRADUCIDA",
-  factura_t_en_una_estadia: "NO_TRADUCIDA",
-  factura_t_empresa_fkey: "NO_TRADUCIDA",
-  factura_t_vinculo_fkey: "NO_TRADUCIDA",
-  factura_t_folio_fkey: "NO_TRADUCIDA",
-  factura_t_comprobante_fkey: "NO_TRADUCIDA",
-  factura_t_hecha_por_fkey: "NO_TRADUCIDA",
-  factura_t_huella_ck: "NO_TRADUCIDA",
-  noche_en_factura_t_pkey: "NO_TRADUCIDA",
-  noche_en_factura_t_un_vigente_uk: "NO_TRADUCIDA",
-  noche_en_factura_t_empresa_fkey: "NO_TRADUCIDA",
-  noche_en_factura_t_vinculo_fkey: "NO_TRADUCIDA",
-  noche_en_factura_t_folio_fkey: "NO_TRADUCIDA",
-  noche_en_factura_t_cargo_fkey: "NO_TRADUCIDA",
-  quita_de_factura_t_pkey: "NO_TRADUCIDA",
-  quita_de_factura_t_empresa_fkey: "NO_TRADUCIDA",
-  quita_de_factura_t_vinculo_fkey: "NO_TRADUCIDA",
-  quita_de_factura_t_persona_fkey: "NO_TRADUCIDA",
-  quita_de_factura_t_motivo_ck: "NO_TRADUCIDA",
-  factura_t_aislamiento: "NO_TRADUCIDA",
-  factura_t_persona_del_contexto: "NO_TRADUCIDA",
-  factura_t_de_su_comprobante: "NO_TRADUCIDA",
-  noche_en_factura_t_de_su_vinculo: "NO_TRADUCIDA",
-  noche_en_factura_t_de_su_estadia: "NO_TRADUCIDA",
-  factura_t_con_noches: "NO_TRADUCIDA",
+  ...ERRORES_DE_FACTURA_T,
   // El cobro de la seña de una estadía (0259).
   cobro_de_reserva_pkey: "CLAVE_REUTILIZADA",
   cobro_de_reserva_ingreso_uk: "NO_TRADUCIDA",
