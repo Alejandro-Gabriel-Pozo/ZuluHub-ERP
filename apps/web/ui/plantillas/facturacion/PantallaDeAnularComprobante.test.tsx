@@ -126,12 +126,6 @@ describe("anular, paso 1: qué anular", () => {
     },
   );
 
-  /** Cuántos renglones dibujados ocupa el texto de un elemento. */
-  const renglonesDe = (el: Element): number => {
-    const rango = document.createRange();
-    rango.selectNodeContents(el);
-    return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size;
-  };
   const millones = {
     ...factura,
     importes: { total: "987654321.00" },
