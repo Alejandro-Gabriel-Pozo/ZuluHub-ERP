@@ -102,7 +102,10 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
     cambios: Record<string, unknown> = {},
   ): Promise<string> => {
     const ej = viaDueno(dueno);
-    const datos = datosDeComprobante(m.e, cambios);
+    const datos = datosDeComprobante(m.e, {
+      condicion_de_venta: ["CUENTA_CORRIENTE"],
+      ...cambios,
+    });
     const id = datos["id"] as string;
     const numero = (facturasDe.get(m.empresa) ?? 0) + 1;
     facturasDe.set(m.empresa, numero);
@@ -228,6 +231,66 @@ describe.skipIf(base === null)("cuenta corriente: la factura cargada a la cuenta
     const asiento = await cargo(m, parte, factura);
     expect(rechazadaPor(await marcar(m, { factura, asiento }))).toBe("aceptada");
     expect(await contar("factura_cargada_a_cuenta", m)).toBe(1);
+  });
+
+  it("0276: la factura de una estadía a cuenta corriente se carga como la hecha a mano", async () => {
+    const m = await mundo();
+    const parte = await cliente(m);
+    const factura = await facturaAutorizada(m, {
+      receptor_parte_id: parte,
+      origen_tipo: "ESTADIA",
+    });
+    const asiento = await cargo(m, parte, factura);
+    expect(rechazadaPor(await marcar(m, { factura, asiento }))).toBe("aceptada");
+  });
+
+  it("0276: sin la condición «cuenta corriente» no se carga, y la marca sin efecto lo dice", async () => {
+    const m = await mundo();
+    const parte = await cliente(m);
+    const factura = await facturaAutorizada(m, {
+      receptor_parte_id: parte,
+      condicion_de_venta: ["CONTADO"],
+    });
+    const asiento = await cargo(m, parte, factura);
+    expect(rechazadaPor(await marcar(m, { factura, asiento }))).toBe(
+      "factura_cargada_factura_valida",
+    );
+    const sinEfecto = { factura, resultado: "SIN_EFECTO" as const };
+    expect(rechazadaPor(await marcar(m, { ...sinEfecto, motivo: "SIN_CUENTA_CORRIENTE" }))).toBe(
+      "aceptada",
+    );
+  });
+
+  it("0276: con una parte cobrada se carga solo lo que va a la cuenta, ni el total ni otra cosa", async () => {
+    const m = await mundo();
+    const parte = await cliente(m);
+    const factura = await facturaAutorizada(m, {
+      receptor_parte_id: parte,
+      importe_a_cuenta: "21.00",
+    });
+    const porElTotal = await cargo(m, parte, factura, { importe: "121.00" });
+    expect(rechazadaPor(await marcar(m, { factura, asiento: porElTotal }))).toBe(
+      "factura_cargada_factura_valida",
+    );
+    const otra = await facturaAutorizada(m, {
+      receptor_parte_id: parte,
+      importe_a_cuenta: "21.00",
+    });
+    const porLoQueFalta = await cargo(m, parte, otra, { importe: "21.00" });
+    expect(
+      rechazadaPor(await marcar(m, { factura: otra, asiento: porLoQueFalta, importe: "21.00" })),
+    ).toBe("aceptada");
+    await dueno.query("begin");
+    const rechazada = await insertarComprobante(
+      viaDueno(dueno),
+      datosDeComprobante(m.e, {
+        receptor_parte_id: parte,
+        condicion_de_venta: ["CONTADO"],
+        importe_a_cuenta: "21.00",
+      }),
+    );
+    await dueno.query("rollback");
+    expect(rechazadaPor(rechazada)).toBe("comprobante_importe_a_cuenta_ck");
   });
 
   it("IDEMPOTENCIA: marcar dos veces la misma factura la rechaza la única (una sola marca y un solo asiento)", async () => {
