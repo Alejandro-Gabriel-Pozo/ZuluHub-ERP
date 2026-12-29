@@ -273,6 +273,14 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.error.ticket_con_factura_vigente": {
     porDefecto: "Primero acreditá la factura con una nota de crédito",
   },
+  // Texto literal del dueño (28/12/2026, DEC-CCL-041): anular con la factura acreditada solo en parte.
+  "ventas.error.ticket_con_nota_parcial": {
+    porDefecto:
+      "Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto.",
+    largoMaximo: 140,
+    usos: AL_TRADUCIR_UN_COBRO,
+    fuente: { decision: "DEC-CCL-041" },
+  },
   // Venta a cuenta corriente de total 0 (`venderACuenta`, CC-5): texto propio aprobado por el dueño el 26/11/2026 («Apruebo el texto», sobre el aviso de ventas en $0; DEC-VEN-003).
   "ventas.error.venta_a_cero_a_cuenta": {
     porDefecto: "No se puede cargar a cuenta una venta de $0.",

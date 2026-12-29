@@ -41,7 +41,7 @@ export const conSaldado = (saldado: SaldadoParaMostrar | undefined) =>
 /**
  * Lo que se anticipa ANTES de anular una venta a cuenta (dueño, 26/12/2026):
  * - `quedaAFavorAlAnular`: lo que el cliente ya pagó y le queda a favor. Cobrada en la caja, lo que las notas dejaron a favor; si no, lo pagado desde la cuenta. No sale si las notas cubren solo una parte (la
- *   anulación se rechaza) ni si ese saldo a favor ya se usó entero.
+ *   anulación se rechaza) ni si ese saldo a favor ya se usó entero, ni con una compensación vigente (anular pide deshacerla antes).
  * - `sinDevolucionAlAnular`: cobrada en la caja y con notas en la cuenta, anular no devuelve plata (ya está a favor, o se rechaza), aunque el aviso no salga.
  */
 export async function anticipoDeLaAnulacion(
@@ -65,10 +65,13 @@ export async function anticipoDeLaAnulacion(
     notas.creditoSinUsar !== null &&
     importeAJson(notas.creditoSinUsar).monto === CERO;
   if (segun === "PARCIAL" || usado) return sinDevolucion;
-  const importe = cobrado
-    ? notas.asignado
-    : (await tx.saldadoDeVentas.deLosTickets(contexto.empresaId, [ticket.id])).get(ticket.id)
-        ?.cobrado;
+  const saldado = (await tx.saldadoDeVentas.deLosTickets(contexto.empresaId, [ticket.id])).get(
+    ticket.id,
+  );
+  // La misma condición con la que `anularTicket` corta la venta compensada.
+  const compensada = saldado !== undefined && importeAJson(saldado.compensado).monto !== CERO;
+  if (segun === "SIN_NOTAS" && compensada) return sinDevolucion;
+  const importe = cobrado ? notas.asignado : saldado?.cobrado;
   if (importe === undefined) return sinDevolucion;
   const json = importeAJson(importe);
   return json.monto === CERO ? sinDevolucion : { ...sinDevolucion, quedaAFavorAlAnular: json };

@@ -514,6 +514,20 @@
   "ventas.error.ticket_con_factura_vigente": {
     "porDefecto": "Primero acreditá la factura con una nota de crédito"
   },
+  "ventas.error.ticket_con_nota_parcial": {
+    "porDefecto": "Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto.",
+    "largoMaximo": 140,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-041"
+    }
+  },
   "ventas.error.venta_a_cero_a_cuenta": {
     "porDefecto": "No se puede cargar a cuenta una venta de $0.",
     "usos": [

@@ -52,6 +52,11 @@ const CON_FACTURA_VIGENTE = {
   codigo: "VENTAS_TICKET_CON_FACTURA_VIGENTE" satisfies CodigoDeVentas,
 } as const;
 
+/** La factura ya tiene nota de crédito por una parte: el texto dice cómo seguir (dueño, 28/12/2026). */
+const CON_NOTA_PARCIAL = {
+  codigo: "VENTAS_TICKET_CON_NOTA_PARCIAL" satisfies CodigoDeVentas,
+} as const;
+
 /** Los motivos de cobrar o anular que la persona puede corregir y su código público (DEC-PAN-122). Lista de permitidos: solo estos nombres. */
 const CODIGO_DE_COBRO_CORREGIBLE = {
   SIN_SESION_ABIERTA: "VENTAS_CAJA_CERRADA",
@@ -106,7 +111,9 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
     error !== null &&
     (error as { error?: unknown }).error === "TICKET_CON_COMPROBANTE_VIGENTE"
   ) {
-    return CON_FACTURA_VIGENTE;
+    return (error as { acreditadoEnParte?: unknown }).acreditadoEnParte === true
+      ? CON_NOTA_PARCIAL
+      : CON_FACTURA_VIGENTE;
   }
   if (typeof error === "string" && INESPERADOS_DEL_MODULO.has(error)) return error;
   if (
