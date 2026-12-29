@@ -19,7 +19,7 @@ const venta = (cambios: Partial<Venta> = {}): Respuesta<Venta> => ({
   dato: { ejemplarId: EJEMPLAR, yaExistia: false, numero: 7, ...cambios },
 });
 
-const alVender = (resultado: () => unknown) => {
+const alVender = (resultado: () => unknown, noDescontado: () => unknown = () => ok([])) => {
   const pedidos: unknown[] = [];
   const d = {
     consultas: () => ({
@@ -28,11 +28,24 @@ const alVender = (resultado: () => unknown) => {
         return Promise.resolve(resultado());
       },
     }),
+    noDescontado: () => ({
+      stockNoDescontadoDeUnaVenta: () => Promise.resolve(noDescontado()),
+    }),
   } as unknown as DependenciasDelAvisoDeCobertura;
   return { d, pedidos };
 };
 
 describe("conAvisoDeCobertura", () => {
+  it("dado quien cobra sin permiso de stock, cuando la venta no descontó, entonces igual recibe los nombres (DEC-STK-034)", async () => {
+    const { d } = alVender(
+      () => err({ error: "PERMISO_DENEGADO" }),
+      () => ok(["Milanesa"]),
+    );
+    const r = await conAvisoDeCobertura(d, contexto, venta());
+    expect(r).toMatchObject({ ok: true, dato: { stockNoDescontado: ["Milanesa"] } });
+    expect(r.ok && "consumoSinCobertura" in r.dato).toBe(false);
+  });
+
   it("dado una venta nueva con dos insumos sin cobertura (uno repetido), cuando se cobra, entonces suma sus nombres sin repetir y por orden, y pide por el ejemplar", async () => {
     const { d, pedidos } = alVender(() =>
       ok([{ nombre: "Salsa" }, { nombre: "Guarnición" }, { nombre: "Salsa" }]),
@@ -91,6 +104,7 @@ describe("conAvisoDeCobertura", () => {
     ]) {
       const d = {
         consultas: () => ({ coberturaDeUnaVenta: falla }),
+        noDescontado: () => ({ stockNoDescontadoDeUnaVenta: falla }),
       } as unknown as DependenciasDelAvisoDeCobertura;
       expect(await conAvisoDeCobertura(d, contexto, original)).toBe(original);
     }
