@@ -88,7 +88,7 @@ export function consumosElegidos(
   return elegidos;
 }
 
-/** La identidad de un receptor para comparar: tipo y número de documento en su forma canónica. Dos sin identificar son el mismo (SUPUESTO). */
+/** La identidad de un receptor para comparar: tipo y número de documento en su forma canónica. Dos sin identificar son el mismo: SUPUESTO (DEC-FIS-109). */
 function claveDeDocumento(tipo: unknown, numero: unknown): string {
   if (tipo === undefined || tipo === "SIN_IDENTIFICAR") return "SIN_IDENTIFICAR";
   const canonico = numeroDeDocumentoDesdeTexto(
