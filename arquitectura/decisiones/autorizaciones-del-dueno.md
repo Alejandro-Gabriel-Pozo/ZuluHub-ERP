@@ -2567,3 +2567,16 @@ Sí, autorizo subir el tope a 33
 ```
 
 - Origen: lo transmitió el orquestador.
+
+## A-122. Reparto entre sucursales de la diferencia de un gasto
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño): «cómo se reparte entre sucursales la diferencia de un gasto. Hoy va entera a la sucursal de mayor importe. Con un gasto de $5.000 calculados y $9.000 en el papel, repartido 60/40, la pantalla muestra «Casa central · 60 % · $7.000» y «Norte · 40 % · $2.000»»
+- Respuesta del dueño (quien: dueño), en el chat del orquestador:
+
+```text
+la regla que ya aprobé...
+```
+
+- Lectura de Padre (no son palabras del dueño): se entiende como la regla de centavos ya aprobada (mayor resto y, si empatan, el de mayor importe).
+- Origen: lo transmitió el orquestador.
