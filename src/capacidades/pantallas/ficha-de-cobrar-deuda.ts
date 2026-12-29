@@ -20,6 +20,11 @@ const NOCHE: FuenteDeTexto = {
   donde: "arquitectura/decisiones/registro/DEC-CCL-035.json",
 };
 
+const RECEPCION: FuenteDeTexto = {
+  decidio: "el dueño, 29/12/2026 (A-119: «Que recepción aplique el saldo a favor»)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-052.json",
+};
+
 export const FICHA_DE_COBRAR_DEUDA = {
   archivos: [
     "apps/web/app/s/app/(operacion)/caja/cobrar-deuda/page.tsx",
@@ -51,6 +56,12 @@ export const FICHA_DE_COBRAR_DEUDA = {
       hace: { envia: "cuenta_corriente.cobrar_a_cuenta" },
       sinPermiso: "APAGADO",
     },
+    {
+      id: "aplicar-saldo-a-favor",
+      texto: "cuenta_corriente.saldo_a_favor.aplicar_titulo",
+      hace: { navega: "/caja/cuenta-corriente/[parteId]/saldo-a-favor" },
+      sinPermiso: "AUSENTE",
+    },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
@@ -81,6 +92,10 @@ export const FICHA_DE_COBRAR_DEUDA = {
     "cuenta_corriente.cobrar_deuda.saldo_a_favor": {
       usos: ["aviso: el cliente tiene saldo a favor"],
       fuente: COBRAR_DEUDA,
+    },
+    "cuenta_corriente.saldo_a_favor.aplicar_titulo": {
+      usos: ["enlace a «Aplicar saldo a favor» cuando el cliente tiene saldo y se puede aplicar"],
+      fuente: RECEPCION,
     },
     "cuenta_corriente.cobrar_deuda.tope": {
       usos: ["modelo-de-cobrar-deuda.ts: se quiere cobrar más de lo que debe"],

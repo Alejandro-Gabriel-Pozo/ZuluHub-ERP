@@ -59,6 +59,7 @@ async function saldo(o: Partial<{ puede: boolean; aplicar: Accion; deshacer: Acc
       textos={textosDeSaldoAFavor()}
       conexion={CONEXION}
       puedeAplicar={o.puede ?? true}
+      puedeDeshacer={o.puede ?? true}
       aplicar={aplicar}
       deshacer={deshacer}
       hrefDeLaFicha="/caja/cuenta-corriente/cliente-1"

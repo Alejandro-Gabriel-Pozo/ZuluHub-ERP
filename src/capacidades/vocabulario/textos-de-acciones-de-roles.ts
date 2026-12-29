@@ -391,6 +391,9 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.cuenta_corriente.aplicar_saldo_a_favor": nombre(
     "Aplicar el saldo a favor de un cliente",
   ),
+  "roles.accion.cuenta_corriente.deshacer_saldo_a_favor": nombre(
+    "Deshacer la aplicación de un saldo a favor",
+  ),
   "roles.accion.cuenta_corriente.anular_cobranza_a_cuenta": nombre("Anular una cobranza a cuenta"),
   "roles.accion.transformaciones.ver": nombre("Ver las órdenes de producción"),
   "roles.accion.transformaciones.abrir": nombre("Abrir una orden de producción"),

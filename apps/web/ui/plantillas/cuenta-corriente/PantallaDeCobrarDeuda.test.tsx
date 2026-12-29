@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
+import { render, cleanup } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import {
   errorDeCodigo,
@@ -105,6 +105,7 @@ async function pantalla(
     puedeCobrar: boolean;
     motivo: string;
     ticketId: string;
+    aplicar: string;
     cobrar: Cobrar;
     buscar: Buscar;
     reciente: (pedido: unknown) => Promise<Respuesta<RecienCobrado>>;
@@ -127,6 +128,7 @@ async function pantalla(
       cobroReciente={o.reciente ?? (() => Promise.resolve({ ok: true, dato: { cobro: null } }))}
       intentoDe={INTENTO}
       ticketId={o.ticketId}
+      hrefDeAplicarSaldo={o.aplicar}
       nuevoId={() => `id-${String(++contador)}`}
       esperaEntreVerificacionesMs={10}
       esperaDeLaVistaPreviaMs={0}
@@ -150,6 +152,19 @@ describe("PantallaDeCobrarDeuda", () => {
     await pantalla();
     expect(marcas().map((c) => c.checked)).toEqual([true, false]);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("con saldo a favor ofrece aplicarlo solo a quien puede; sin saldo no lo ofrece", async () => {
+    const enlace = () => page.getByRole("link", { name: "Aplicar saldo a favor" });
+    await pantalla({ hoja: { ...HOJA, tieneSaldoAFavor: true }, aplicar: "/aplicar" });
+    await expect.element(enlace()).toHaveAttribute("href", "/aplicar");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await cleanup();
+    await pantalla({ hoja: { ...HOJA, tieneSaldoAFavor: true } });
+    expect(enlace().elements()).toHaveLength(0);
+    await cleanup();
+    await pantalla({ aplicar: "/aplicar" });
+    expect(enlace().elements()).toHaveLength(0);
   });
 
   it("llegando por un ticket, marca su deuda", async () => {

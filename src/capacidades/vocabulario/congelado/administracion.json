@@ -3613,6 +3613,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.cuenta_corriente.deshacer_saldo_a_favor": {
+    "porDefecto": "Deshacer la aplicación de un saldo a favor",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.cuenta_corriente.anular_cobranza_a_cuenta": {
     "porDefecto": "Anular una cobranza a cuenta",
     "usos": [

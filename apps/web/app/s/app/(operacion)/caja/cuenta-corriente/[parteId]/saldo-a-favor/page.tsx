@@ -2,6 +2,8 @@ import { pantallaDeOperacion } from "../../../../../../../../pantallas/operacion
 import {
   leerLaHojaDelSaldoAFavor,
   puedeAplicarSaldoAFavor,
+  puedeDeshacerAplicacionDeSaldo,
+  puedeVerLaCuenta,
 } from "../../../../../../../../servidor/saldo-a-favor";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { textosDeCobrar } from "../../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
@@ -16,7 +18,7 @@ import {
 type PropsDePagina = Readonly<{ params: Promise<{ parteId: string }> }>;
 
 // `/caja/cuenta-corriente/[parteId]/saldo-a-favor`: «Aplicar saldo a favor» (T1b-2b; maqueta T1b-2, B), desde la ficha. Del navegador viene solo el id del cliente: el servidor lo valida contra la empresa.
-// «Aplicar» y «Deshacer» salen apagados sin `cuenta_corriente.aplicar_saldo_a_favor` (ayuda: el servidor decide).
+// «Aplicar» sale apagado sin `cuenta_corriente.aplicar_saldo_a_favor` y «Deshacer» sin `cuenta_corriente.deshacer_saldo_a_favor` (ayuda: el servidor decide).
 export default async function PaginaDelSaldoAFavor({ params }: PropsDePagina) {
   const { parteId } = await params;
   const textos = textosDeSaldoAFavor();
@@ -39,9 +41,10 @@ export default async function PaginaDelSaldoAFavor({ params }: PropsDePagina) {
             enviando: cobrar.enviando,
           }}
           puedeAplicar={await puedeAplicarSaldoAFavor(contexto)}
+          puedeDeshacer={await puedeDeshacerAplicacionDeSaldo(contexto)}
           aplicar={aplicarSaldoAFavorAccion}
           deshacer={deshacerAplicacionAccion}
-          hrefDeLaFicha={rutaDeLaFichaDeCuenta(parteId)}
+          hrefDeLaFicha={(await puedeVerLaCuenta(contexto)) ? rutaDeLaFichaDeCuenta(parteId) : null}
         />
       );
     },

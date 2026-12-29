@@ -36,9 +36,8 @@ export type DependenciasDeSaldoAFavorWeb = Readonly<{
   >;
   consultasDeLaCobranza: () => Pick<
     ReturnType<typeof crearConsultasDeLaCobranzaACuenta>,
-    "saldoAFavorDelCliente"
+    "hojaParaAplicarSaldo"
   >;
-  cuenta: () => Pick<ReturnType<Web["consultasDeCuentaCorriente"]>, "verEstadoDeCuenta">;
   respuesta: DependenciasDeRespuesta;
 }>;
 
@@ -92,35 +91,26 @@ export async function hojaDelSaldoAFavor(
   if (!entrada.ok) return { ok: false, error: GENERICO };
   const clienteId = entrada.valor.parteId;
   return conTraduccion(d, async () => {
-    const estado = await d.cuenta().verEstadoDeCuenta(contexto, { parteId: clienteId });
-    if (!estado.ok) return estado;
-    const e = estado.valor;
-    const aFavor = await d.consultasDeLaCobranza().saldoAFavorDelCliente(contexto, { clienteId });
-    if (!aFavor.ok) return aFavor;
-    const linea = new Map(e.lineas.map((l) => [l.asientoId, l]));
+    const hoja = await d.consultasDeLaCobranza().hojaParaAplicarSaldo(contexto, { clienteId });
+    if (!hoja.ok) return hoja;
+    const h = hoja.valor;
+    const aplicadas = new Map(h.aplicadas.map((a) => [a.cargoId, a]));
     return ok({
-      cliente: { id: e.cuenta.parteId, nombre: e.cliente.nombre },
-      saldoAFavor: aFavor.valor.total,
-      creditos: aFavor.valor.creditos.map((c) => ({
+      cliente: h.cliente,
+      saldoAFavor: h.saldoAFavor.total,
+      creditos: h.saldoAFavor.creditos.map((c) => ({
         creditoId: c.creditoId,
         fecha: instanteIsoEnArgentina(new Date(c.registradoEn)).slice(0, 10),
         pendiente: c.pendiente,
       })),
-      deudas: e.cargosPendientes.map((c) => ({
-        cargoId: c.asientoId,
-        fecha: c.fechaDeNegocio,
-        venceEl: c.venceEl,
-        vencida: c.vencida,
-        pendiente: c.pendiente,
-        ticket: linea.get(c.asientoId)?.ticket ?? null,
-      })),
-      aplicaciones: aFavor.valor.aplicaciones.map((a) => {
-        const l = linea.get(a.cargoId);
+      deudas: h.deudas,
+      aplicaciones: h.saldoAFavor.aplicaciones.map((a) => {
+        const deuda = aplicadas.get(a.cargoId);
         return {
           creditoId: a.creditoId,
           cargoId: a.cargoId,
           importe: a.importe,
-          deuda: l === undefined ? null : { fecha: l.fechaDeNegocio, ticket: l.ticket },
+          deuda: deuda === undefined ? null : { fecha: deuda.fecha, ticket: deuda.ticket },
         };
       }),
     });
@@ -139,14 +129,14 @@ export async function aplicarElSaldoAFavor(
   return conTraduccion(d, async () => {
     const aFavor = await d
       .consultasDeLaCobranza()
-      .saldoAFavorDelCliente(contexto, { clienteId: e.clienteId });
+      .hojaParaAplicarSaldo(contexto, { clienteId: e.clienteId });
     if (!aFavor.ok) return aFavor;
     // El crédito lo eligió la persona: tiene que ser un saldo a favor DE ESTE cliente (la lista sale del libro de la empresa): uno abierto o uno que ya tiene aplicaciones (si se aplicó del todo, ya no figura
     // abierto y repetir el mismo pedido tiene que devolver lo hecho, no rechazarse). Uno de otro cliente u otra empresa no está: es el genérico, sin decir si existe.
     // El tope («que alcance») NO se adelanta acá: lo impone el libro en la base, en la misma transacción, y así un reintento con la misma clave sigue siendo idempotente aunque el saldo ya haya bajado.
     const esDelCliente =
-      aFavor.valor.creditos.some((c) => c.creditoId === e.creditoId) ||
-      aFavor.valor.aplicaciones.some((a) => a.creditoId === e.creditoId);
+      aFavor.valor.saldoAFavor.creditos.some((c) => c.creditoId === e.creditoId) ||
+      aFavor.valor.saldoAFavor.aplicaciones.some((a) => a.creditoId === e.creditoId);
     if (!esDelCliente) return err("SALDO_A_FAVOR_NO_ENCONTRADO");
     const r = await d.cobranza().aplicarSaldoAFavor(contexto, {
       claveDeIdempotencia: e.claveIdempotencia,
@@ -170,9 +160,9 @@ export async function deshacerLaAplicacion(
   return conTraduccion(d, async () => {
     const aFavor = await d
       .consultasDeLaCobranza()
-      .saldoAFavorDelCliente(contexto, { clienteId: e.clienteId });
+      .hojaParaAplicarSaldo(contexto, { clienteId: e.clienteId });
     if (!aFavor.ok) return aFavor;
-    const aplicacion = aFavor.valor.aplicaciones.find(
+    const aplicacion = aFavor.valor.saldoAFavor.aplicaciones.find(
       (a) => a.creditoId === e.creditoId && a.cargoId === e.cargoId,
     );
     // Sin aplicación vigente (ya deshecha, de otro cliente o inventada): si la clave ya hizo esto, el caso de uso devuelve lo hecho; si no, el genérico.

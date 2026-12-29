@@ -34,11 +34,14 @@ export type PropsDePantallaDeSaldoAFavor = Readonly<{
   hoja: HojaDeSaldoAFavor;
   textos: TextosDeSaldoAFavor;
   conexion: TextosDeConexion;
-  /** `cuenta_corriente.aplicar_saldo_a_favor` (el mismo permiso hace y deshace): sin él, los botones salen apagados. Ayuda: el servidor decide. */
+  /** `cuenta_corriente.aplicar_saldo_a_favor`: sin él, «Aplicar» sale apagado. Ayuda: el servidor decide. */
   puedeAplicar: boolean;
+  /** `cuenta_corriente.deshacer_saldo_a_favor` (gerente o administrador): sin él, «Deshacer» sale apagado. */
+  puedeDeshacer: boolean;
   aplicar: Accion;
   deshacer: Accion;
-  hrefDeLaFicha: string;
+  /** La ficha de la cuenta, para quien puede verla; `null` sin ese permiso (no se ofrece). */
+  hrefDeLaFicha: string | null;
   esperaEntreVerificacionesMs?: number | undefined;
 }>;
 
@@ -59,6 +62,7 @@ export function PantallaDeSaldoAFavor({
   textos,
   conexion,
   puedeAplicar,
+  puedeDeshacer,
   aplicar,
   deshacer,
   hrefDeLaFicha,
@@ -117,9 +121,11 @@ export function PantallaDeSaldoAFavor({
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
       <div className={estilos["acciones"]}>
-        <EnlaceDeAccion href={hrefDeLaFicha} variante="secundaria">
-          {textos.verCuenta}
-        </EnlaceDeAccion>
+        {hrefDeLaFicha === null ? null : (
+          <EnlaceDeAccion href={hrefDeLaFicha} variante="secundaria">
+            {textos.verCuenta}
+          </EnlaceDeAccion>
+        )}
         <Boton
           // Hecho, queda apagado hasta que la página se relea (otro toque sería otro intento, con otra clave: aplicaría dos veces).
           deshabilitado={!puede || hecho || envio.bloqueado}
@@ -163,7 +169,7 @@ export function PantallaDeSaldoAFavor({
                     aplicacion={a}
                     textos={textos}
                     conexion={conexion}
-                    puede={puedeAplicar}
+                    puede={puedeDeshacer}
                     deshacer={deshacer}
                     esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
                   />
