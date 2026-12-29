@@ -482,7 +482,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(valorDe(uno).comprobanteId).toBe(valorDe(dos).comprobanteId);
     expect(await comprobantesDe(p.e.empresa)).toBe(1);
     const auditado = await m.filas(
-      "select actor_persona_id, despues from auditoria where empresa_id = $1 and accion = 'ESTADIA_FACTURADA'",
+      "select actor_persona_id, despues from auditoria_empresa where empresa_id = $1 and accion = 'ESTADIA_FACTURADA'",
       [p.e.empresa],
     );
     expect(auditado).toHaveLength(1);
