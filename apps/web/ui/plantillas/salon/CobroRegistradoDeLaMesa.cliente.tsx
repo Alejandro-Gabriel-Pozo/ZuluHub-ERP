@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { ConLoPendiente } from "../cobrar/LoPendiente.cliente";
 import { VistaDelCobroRecuperado } from "../cobrar/CobroRecuperado.cliente";
 import { NoSePudoRevisar } from "../cobrar/NoSePudoRevisar";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
@@ -60,10 +61,26 @@ export function CobroRegistradoDeLaMesa({
       ...(esRecarga === undefined ? {} : { esRecarga }),
     },
   );
+  const cuerpo = (contenido: ReactNode) => (
+    <ConLoPendiente
+      llave={`${quien}:mesa:${mesaId}`}
+      cuentaId={cuentaPedida}
+      textos={textos}
+      preguntar={preguntar}
+      volverALaMesa={() => {
+        router.push(rutaDeLaCuentaDeMesa(mesaId));
+      }}
+      alEntrar={reintentar}
+    >
+      {contenido}
+    </ConLoPendiente>
+  );
   if (recuperado === null) {
-    if (buscando) return null;
+    if (buscando) return cuerpo(null);
     // La consulta falló (red inestable): no se sabe; se dice y se puede volver a preguntar.
-    return sinRespuesta ? <NoSePudoRevisar textos={textos} alReintentar={reintentar} /> : sinCobro;
+    return cuerpo(
+      sinRespuesta ? <NoSePudoRevisar textos={textos} alReintentar={reintentar} /> : sinCobro,
+    );
   }
   const { mesa } = recuperado.venta;
   return (

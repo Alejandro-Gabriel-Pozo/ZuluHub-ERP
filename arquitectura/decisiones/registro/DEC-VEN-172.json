@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-172",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con platos sin enviar o en espera el cobro sigue trabando. Al entrar al cobro se dice cuáles son y se ofrece Volver a la mesa.",
+  "que_cambia": "Antes decía que la acción no estaba permitida y no había salida.",
+  "donde": "Dueño 28/12/2026 (vía orquestador), texto E8 aprobado. apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx"
+}

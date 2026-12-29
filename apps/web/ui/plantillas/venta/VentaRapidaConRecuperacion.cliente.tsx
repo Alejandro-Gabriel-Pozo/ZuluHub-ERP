@@ -1,10 +1,13 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Texto } from "../../primitivas/Texto";
+import { ConLoPendiente } from "../cobrar/LoPendiente.cliente";
 import { VistaDelCobroRecuperado } from "../cobrar/CobroRecuperado.cliente";
 import { NoSePudoRevisar } from "../cobrar/NoSePudoRevisar";
+import { ProveedorDeLaConsultaDeLaVenta } from "../cobrar/useRevisarSiEntro.cliente";
 import { useCobroRegistrado, type PreguntarPorLaVenta } from "../cobrar/useCobroRegistrado.cliente";
 import {
   PantallaDeVentaRapida,
@@ -37,6 +40,12 @@ export function VentaRapidaConRecuperacion({
       ...(esRecarga === undefined ? {} : { esRecarga }),
     });
   const { cobro } = venta;
+  // Lo sin confirmar que entra por «Sin confirmar» (o solo) vacía el mostrador: la venta ya está hecha.
+  const [mostrador, setMostrador] = useState(0);
+  const alEntrar = useCallback(() => {
+    setMostrador((n) => n + 1);
+    reintentar();
+  }, [reintentar]);
   return (
     <>
       {recuperado === null || cobro === undefined ? null : (
@@ -74,10 +83,20 @@ export function VentaRapidaConRecuperacion({
         </div>
       )}
       <div hidden={recuperado !== null}>
-        <PantallaDeVentaRapida
-          {...venta}
-          cobro={cobro === undefined ? undefined : { ...cobro, registro }}
-        />
+        {cobro === undefined ? (
+          <PantallaDeVentaRapida {...venta} cobro={cobro} />
+        ) : (
+          <ConLoPendiente
+            llave={registro.llave}
+            textos={cobro.textos}
+            preguntar={preguntar}
+            alEntrar={alEntrar}
+          >
+            <ProveedorDeLaConsultaDeLaVenta preguntar={preguntar}>
+              <PantallaDeVentaRapida key={mostrador} {...venta} cobro={{ ...cobro, registro }} />
+            </ProveedorDeLaConsultaDeLaVenta>
+          </ConLoPendiente>
+        )}
       </div>
     </>
   );

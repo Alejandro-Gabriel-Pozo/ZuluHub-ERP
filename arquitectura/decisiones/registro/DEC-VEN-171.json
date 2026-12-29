@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-171",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con algo sin confirmar, la mesa o la venta muestra Sin confirmar, que vuelve a la hoja. Dice Volver y no Cancelar, también al anular un ticket.",
+  "que_cambia": "Antes la hoja no dejaba salir hasta saber el resultado.",
+  "donde": "Dueño (vía orquestador), tramo b. apps/web/ui/patrones/pendientes-de-confirmar.ts"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-170",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con un cobro sin confirmar, Ver si entró pregunta sin reenviar: si figura muestra el resultado y si no, repite el aviso con la hora de la revisión.",
+  "que_cambia": "Se suma un botón en las hojas de cobro, venta a cuenta y cargo a la habitación.",
+  "donde": "Dueño (vía orquestador), tramo b del corte de red. apps/web/ui/patrones/AvisoDeEnvio.tsx"
+}
