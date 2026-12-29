@@ -17,7 +17,6 @@ import {
   crearConsultasDeReservas,
   type EstadiaPendiente,
 } from "../../src/modulos/reservas/publico";
-import { sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
 import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
@@ -38,12 +37,6 @@ import { FECHA_DE_NEGOCIO, nuevoId, valorDe } from "./ventas-apoyo";
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
-
-const dia = (mas: number): string => {
-  const d = sumarDiasCiviles(FECHA_DE_NEGOCIO as never, mas);
-  if (!d.ok) throw new Error(d.error);
-  return d.valor;
-};
 
 describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () => {
   let m: MundoDeSalon;

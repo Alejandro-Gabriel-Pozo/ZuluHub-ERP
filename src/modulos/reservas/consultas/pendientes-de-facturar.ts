@@ -17,9 +17,8 @@ import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
-import { elRenglonSePuedePasar } from "../casos-de-uso/cuenta-en-tx";
+import { cargosPorFacturar, elRenglonSePuedePasar } from "../casos-de-uso/cuenta-en-tx";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import { cargosPorFacturar } from "../dominio/cargos-por-facturar";
 import type { CursorDeEstadiasPendientes } from "../persistencia/repositorio-de-pendientes-de-facturar";
 import { cobrosDeSenaDeLaEstadiaEnTx } from "./cobros-en-tx";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
@@ -192,7 +191,7 @@ export function crearConsultaDePendientesDeFacturar(dependencias: DependenciasDe
           );
           if (!alcance.ok) return alcance;
 
-          const juntadas: (EstadiaPendiente & { cursor: CursorDeEstadiasPendientes })[] = [];
+          const juntadas: { estadia: EstadiaPendiente; cursor: CursorDeEstadiasPendientes }[] = [];
           let cursor = despuesDe ?? null;
           let quedan = false;
           for (let vuelta = 0; vuelta < MAXIMO_DE_VUELTAS; vuelta++) {
@@ -203,7 +202,7 @@ export function crearConsultaDePendientesDeFacturar(dependencias: DependenciasDe
             });
             for (const c of candidatas) {
               const p = await pendienteDe(tx, contexto, sucursalId, c.estadiaId, hoy.valor);
-              if (p !== null) juntadas.push({ ...p, cursor: c });
+              if (p !== null) juntadas.push({ estadia: p, cursor: c });
               cursor = c;
             }
             quedan = candidatas.length > limite;
@@ -216,7 +215,7 @@ export function crearConsultaDePendientesDeFacturar(dependencias: DependenciasDe
               : quedan
                 ? cursor
                 : null;
-          return ok({ estadias: pagina.map(({ cursor: _, ...estadia }) => estadia), siguiente });
+          return ok({ estadias: pagina.map((j) => j.estadia), siguiente });
         },
       );
     },
