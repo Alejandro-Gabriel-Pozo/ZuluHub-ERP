@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-264",
-  "fecha": "2026-12-29",
+  "fecha": "2026-12-28",
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "3d: un pedido cerrado a mano no impide volver a pedir sus facturas; se avisa antes de enviar y el mismo botón envía.",
   "que_cambia": "Pedir el pago de facturas. Texto: la factura ya se pidió en el pedido (PP), que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.",
-  "donde": "Dueño 26/12/2026 (3d, acta A-78) y 29/12/2026 («Apruebo el texto 3d.», vía Padre); migración 0283; textos-de-respuestas-de-pedidos.ts"
+  "donde": "Dueño 26/12/2026 (3d, acta A-78) y 28/12/2026 hora de Argentina («Apruebo el texto 3d.», vía Padre); migración 0283; textos-de-respuestas-de-pedidos.ts"
 }
