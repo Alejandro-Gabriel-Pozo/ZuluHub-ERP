@@ -73,6 +73,7 @@ export type TxDeFacturacion = Omit<TxDeNumeracion, "empresas" | "puntosDeVenta" 
       | "enVueloVencidos"
       | "pendientes"
       | "sinResolverDeLaSerie"
+      | "numeroDeOtro"
     >;
     intentos: Pick<RepositorioDeIntentos, "registrar" | "delComprobante">;
     certificados: Pick<RepositorioDeCertificados, "vigente">;

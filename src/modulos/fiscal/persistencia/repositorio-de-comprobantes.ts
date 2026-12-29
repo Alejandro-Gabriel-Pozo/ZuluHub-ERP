@@ -343,5 +343,21 @@ export function crearRepositorioDeComprobantes(db: Kysely<FiscalDb>): Repositori
         .execute();
       return filas.map((f) => comprobanteId(f.id));
     },
+
+    async numeroDeOtro(empresa, serie, numero, propio) {
+      const fila = await db
+        .selectFrom("comprobante")
+        .select("id")
+        .where("empresa_id", "=", empresa)
+        .where("punto_de_venta_id", "=", serie.puntoDeVentaId)
+        .where("tipo_comprobante", "=", serie.tipo)
+        .where("ambiente", "=", serie.ambiente)
+        .where("numero_reservado", "=", numero.toString())
+        .where("estado", "in", ["EN_VALIDACION", "INCIERTO", "AUTORIZADO"])
+        .where("id", "<>", propio)
+        .limit(1)
+        .executeTakeFirst();
+      return fila !== undefined;
+    },
   };
 }

@@ -139,6 +139,7 @@ export async function registrarLosPropiosEnTx(
 ): Promise<Resultado<number, "VERSION_DESACTUALIZADA">> {
   const { empresaId, personaId, ahora } = contexto;
   const registrados = new Set<string>();
+  const numeros = new Set<bigint>();
   for (const c of consultados) {
     const { id } = c.comprobante;
     await tx.intentos.registrar({
@@ -154,7 +155,12 @@ export async function registrarLosPropiosEnTx(
       iniciadoEn: c.consultadoEn,
       duracionEnMs: 0,
     });
-    if (c.propio === null || registrados.has(id)) continue;
+    // Dos pendientes idénticos que pidieron el mismo número: se registra uno solo.
+    if (c.propio === null || registrados.has(id) || numeros.has(c.numero)) continue;
+    // Si OTRO comprobante nuestro ya tiene ese número, lo que ARCA informa en él es de ese, aunque los datos sean iguales.
+    const { puntoDeVentaId, tipo, ambiente } = c.comprobante;
+    const serie = { puntoDeVentaId, tipo, ambiente };
+    if (await tx.comprobantes.numeroDeOtro(empresaId, serie, c.numero, c.comprobante.id)) continue;
     const actual = await tx.comprobantes.obtener(empresaId, id);
     if (actual === null || actual.version !== c.comprobante.version) {
       return err("VERSION_DESACTUALIZADA");
@@ -198,6 +204,7 @@ export async function registrarLosPropiosEnTx(
       },
     });
     registrados.add(id);
+    numeros.add(c.numero);
   }
   return ok(registrados.size);
 }

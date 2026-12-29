@@ -167,4 +167,50 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
     expect(await p.serie()).toEqual({ estado: "BLOQUEADA", ultimo: "1" });
     expect(await p.autorizaciones()).toBe(0);
   });
+
+  it("el número que ya tiene OTRO comprobante nuestro no se reclama, aunque las dos facturas sean idénticas", async () => {
+    const e = await crearEscenarioDeCasos(dueno, propia.base, { rol: "GERENTE" });
+    const reloj = new RelojDePrueba(new Date());
+    const falsa = new EmisionFalsa();
+    const casos = casosDeFacturacion(
+      entorno,
+      { HOMOLOGACION: falsa, PRODUCCION: new EmisionFalsa() },
+      reloj,
+    );
+    const como = () => e.como(reloj.ahora());
+    const emitir = async () =>
+      exito(await casos.emitirComprobanteManual(como(), facturaManual(e))).comprobanteId;
+    const validar = async (id: ComprobanteId) =>
+      exito(await casos.validarComprobante(e.sistema(reloj.ahora()), { comprobanteId: id }));
+    // El primero se pierde y vuelve a pendiente; su gemelo sale con ese número.
+    const perdida = await emitir();
+    falsa.programar("INCIERTO");
+    await validar(perdida);
+    reloj.avanzar(6);
+    exito(await casos.reconciliarComprobantes(e.sistema(reloj.ahora())));
+    const gemela = await emitir();
+    await validar(gemela);
+    // Un tercero se rechaza por fuera de secuencia con ARCA en otro número: la serie queda bloqueada.
+    const tercera = await emitir();
+    const pedido = falsa.pedidos.at(-1);
+    if (pedido === undefined) throw new Error("no salió el pedido");
+    falsa.fijarUltimo(pedido.puntoDeVenta, pedido.tipo, 5n);
+    await validar(tercera);
+    expect(
+      exito(
+        await casos.resincronizarSerie(como(), {
+          puntoDeVentaId: puntoDeVentaId(e.pv),
+          tipo: pedido.tipo,
+          ambiente: "HOMOLOGACION",
+          ultimoVistoEnArca: 5n,
+          motivo: "Se revisó en ARCA",
+        }),
+      ),
+    ).toMatchObject({ registrados: 0 });
+    const { rows } = await dueno.query<{ estado: string }>(
+      "select estado from comprobante where id = $1",
+      [perdida],
+    );
+    expect(rows).toEqual([{ estado: "PENDIENTE" }]);
+  });
 });
