@@ -1441,8 +1441,15 @@ La 1, dejarlo como está
 Anular con motivo
 ```
 
+- Respuesta del dueño a los supuestos del orquestador sobre esa anulación:
+
+```text
+No te corrigió porque estoy de acuerdo: Corregirme solo si no querés el supuesto del permiso (anular una seña siempre pide el permiso de devolver) o el de caja cerrada.// Debe pedir todos los permisos correspondientes
+```
+
 - Anotaciones del orquestador y de Registro (no son palabras del dueño de esta respuesta):
   - Se asienta en DEC-RES-125. Cambia lo que dice la especificación de caja y cobros: «Anular la seña no se puede».
-  - El permiso para hacerlo es el de devolver, que es delegable, por lo que el dueño definió sobre anular un ingreso en efectivo (A-66, punto B2). Ahí mismo definió que un ingreso ya aplicado no se anula sin deshacer antes la aplicación.
+  - Los supuestos que confirma esa respuesta (DEC-RES-126): anular una seña mal cargada siempre pide el permiso de devolver, con cualquier medio de pago; solo con la caja de ese cobro abierta (con la caja cerrada, la corrección es la devolución citando el cobro); y exige todos los permisos que correspondan a la operación.
+  - El dueño había definido además, sobre anular un ingreso (A-66, punto B2), que un ingreso ya aplicado no se anula sin deshacer antes la aplicación.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
