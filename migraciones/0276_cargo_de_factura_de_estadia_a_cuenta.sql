@@ -1,5 +1,6 @@
 -- 0276_cargo_de_factura_de_estadia_a_cuenta: la factura de una ESTADÍA a una empresa del directorio, a cuenta corriente, deja su deuda como la factura hecha a mano (dueño, 29/12/2026: «La empresa paga a
--- cuenta corriente», «Sí, antes de migrar»). Y la deuda es lo que no se cobró, no siempre el total (dueño, 29/12/2026: «total menos cobrado. Si no hay cobros registrados, pregunta cuánto queda»).
+-- cuenta corriente», «Sí, antes de migrar»). Y la deuda es lo que no se cobró, no siempre el total (dueño, 29/12/2026, texto literal relatado por el orquestador a las 15:27 UTC, todavía sin acta: «Varias
+-- condiciones de venta: NO. Suma deuda por lo que no se cobró: total menos cobrado. Si no hay cobros registrados, pregunta cuánto queda a cuenta corriente.»).
 -- ADITIVA: no rellena ni cambia filas.
 --  1. `comprobante.importe_a_cuenta`: lo que va a la cuenta cuando es menos que el total; NULL = el total. Lo fija quien emite y no se modifica (no está en las columnas que un UPDATE puede cambiar).
 --  2. `factura_cargada_validar` (0209): acepta también las de origen ESTADIA, exige la condición «cuenta corriente» y el importe que va a la cuenta.
