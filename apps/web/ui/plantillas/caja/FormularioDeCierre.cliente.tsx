@@ -90,10 +90,11 @@ export function FormularioDeCierre({
   const sugerida = texto({}, "caja.arqueo.no_se_de_donde_sale");
   // Corregido el conteo hasta que no hay diferencia, la respuesta de un toque ya no dice nada: no se guarda en un cierre sin diferencia.
   if (!hayDiferencia && observacion === sugerida) setObservacion("");
-  // El pedido de explicar se va apenas se explica.
+  // El pedido de explicar se va apenas se explica, o si al corregir el conteo ya no hay diferencia.
   const rechazo = cierre.rechazo ?? cancelacion.rechazo;
-  const yaExplicada =
-    rechazo?.clave === "caja.error.falta_explicar_la_diferencia" && observacion.trim() !== "";
+  const yaResuelta =
+    rechazo?.clave === "caja.error.falta_explicar_la_diferencia" &&
+    (observacion.trim() !== "" || !hayDiferencia);
   return (
     <CuerpoDeFormularioDeCaja
       alEnviar={() => {
@@ -120,7 +121,7 @@ export function FormularioDeCierre({
         cierre.envio.estado.tipo === "incierto" || cancelacion.envio.estado.tipo === "incierto"
       }
       referenciaIncierta={cierre.referenciaIncierta ?? cancelacion.referenciaIncierta}
-      rechazo={yaExplicada ? null : rechazo}
+      rechazo={yaResuelta ? null : rechazo}
       motivoQueNoPuede={cierre.envio.motivoQueNoPuede}
     >
       <div>
