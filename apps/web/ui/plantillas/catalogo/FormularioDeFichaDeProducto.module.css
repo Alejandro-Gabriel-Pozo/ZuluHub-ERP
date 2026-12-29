@@ -32,3 +32,10 @@
   font-weight: var(--tipo-peso-fuerte);
   text-decoration: none;
 }
+
+.plegable > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+  cursor: pointer;
+}
