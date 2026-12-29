@@ -1,9 +1,13 @@
+import { redirect } from "next/navigation";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   discriminaIvaParaEmitir,
   puntosDeVentaParaEmitirDe,
 } from "../../../../../../../servidor/facturacion";
-import { cargarLaFacturaDeLaEstadia } from "../../../../../../../servidor/factura-de-estadia";
+import {
+  cargarLaFacturaDeLaEstadia,
+  sinPendientes,
+} from "../../../../../../../servidor/factura-de-estadia";
 import { sucursalDeTrabajo } from "../../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFacturarEstadia } from "../../../../../../../ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente";
@@ -33,6 +37,7 @@ export default async function PaginaDeFacturarLaEstadia({
     if (!sucursal.ok) return <ErrorDelDetalle error={sucursal.error} />;
     const vista = await cargarLaFacturaDeLaEstadia(contexto, { estadiaId });
     if (!vista.ok) return <ErrorDelDetalle error={vista.error} />;
+    if (sinPendientes(vista.dato)) redirect(volver);
     const discrimina = await discriminaIvaParaEmitir(contexto);
     if (!discrimina.ok) return <ErrorDelDetalle error={discrimina.error} />;
     const puntos = await puntosDeVentaParaEmitirDe(contexto, sucursal.dato);

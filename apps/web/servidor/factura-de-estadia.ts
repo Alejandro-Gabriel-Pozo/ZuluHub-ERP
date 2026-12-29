@@ -30,6 +30,22 @@ export async function cargarLaFacturaDeLaEstadia(
     : sucursal;
 }
 
+/** Si no queda ni una noche ni un consumo sin facturar, «Emitir factura» no se ofrece (llevaría a una pantalla vacía). Ante un error no se decide: la pantalla de facturar lo muestra. */
+export async function quedaAlgoPorFacturar(
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<boolean> {
+  const vista = await cargarLaFacturaDeLaEstadia(contexto, {
+    estadiaId,
+    noches: [],
+    consumos: [],
+  });
+  return !vista.ok || !sinPendientes(vista.dato);
+}
+
+export const sinPendientes = (vista: Pick<VistaDeFacturaDeEstadia, "pendientes">): boolean =>
+  vista.pendientes.noches.length + vista.pendientes.consumos.length === 0;
+
 export function verLaFacturaDeLaEstadia(
   pedido: unknown,
 ): Promise<Respuesta<VistaDeFacturaDeEstadia>> {

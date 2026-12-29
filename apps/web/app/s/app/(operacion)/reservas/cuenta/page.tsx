@@ -1,5 +1,6 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cargarLaCuentaDeLaEstadia } from "../../../../../../servidor/cuenta-de-estadia";
+import { quedaAlgoPorFacturar } from "../../../../../../servidor/factura-de-estadia";
 import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
 import { nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -21,11 +22,15 @@ export default async function PaginaDeLaCuenta({
     const respuesta = await cargarLaCuentaDeLaEstadia(contexto, estadiaId);
     if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
     const leida = respuesta.dato;
+    let facturar = await ofertaConNombreDelPermiso(contexto, "comprobantes.emitir");
+    if (facturar.permitida && !(await quedaAlgoPorFacturar(contexto, estadiaId))) {
+      facturar = { ...facturar, permitida: false };
+    }
     const cuenta = armarLaCuenta(leida, unico(consulta["reserva"]), {
       vincular: await ofertaConNombreDelPermiso(contexto, "estadias.editar"),
       entrada: await ofertaConNombreDelPermiso(contexto, "estadias.registrar_entrada"),
       ajustarPrecio: await ofertaConNombreDelPermiso(contexto, "estadias.ajustar_precio"),
-      facturar: await ofertaConNombreDelPermiso(contexto, "comprobantes.emitir"),
+      facturar,
     });
     let pasar;
     if (leida.paraPasar.length > 0) {
