@@ -64,7 +64,11 @@ const FORMA_DE_CAMBIAR_NOTA = z.object({
   lineaId: identificador,
   nota: texto,
 });
-const FORMA_DE_QUITAR_SIN_ENVIAR = z.object({ cuentaId: identificador, lineaId: identificador });
+const FORMA_DE_QUITAR_SIN_ENVIAR = z.object({
+  cuentaId: identificador,
+  lineaId: identificador,
+  motivo: texto.optional(),
+});
 const FORMA_DE_REGISTRAR_IMPRESORA = z.object({
   impresoraId: identificador,
   nombre: texto,
