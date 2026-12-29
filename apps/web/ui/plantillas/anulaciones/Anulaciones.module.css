@@ -29,3 +29,22 @@
   text-align: right;
   white-space: nowrap;
 }
+
+/* «Nombre (correo)» no tiene dónde cortarse: se parte donde haga falta, para que en el celular no empuje las cifras fuera de la pantalla. */
+.tabla .persona {
+  min-width: 9ch;
+  overflow-wrap: anywhere;
+}
+
+/* En «Por persona» es la primera de tres columnas y se queda con lo que sobra: con un piso bajo entra también con fuentes anchas. En «Detalle», que se desliza igual, no se achica tanto. */
+.tabla .persona:first-child {
+  min-width: 6ch;
+}
+
+/* En pantallas angostas, menos aire entre columnas: con 360 px entran persona, anulaciones e importe. */
+@media (max-width: 30rem) {
+  .tabla th,
+  .tabla td {
+    padding-inline: var(--espacio-2);
+  }
+}
