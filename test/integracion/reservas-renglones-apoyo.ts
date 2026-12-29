@@ -30,7 +30,8 @@ const REVERSION_DE_LOS_CONSUMOS = archivoDe(
 const MIGRACION_DE_LAS_FACTURADAS = archivoDe(".", "_factura_de_estadia.sql");
 const REVERSION_DE_LAS_FACTURADAS = archivoDe("reversiones", "_revertir_factura_de_estadia.sql");
 
-const MIGRACION_DEL_COBRO = archivoDe(".", "_cobro_de_reserva.sql");
+// Con el número: `_cobro_de_reserva.sql` es también el final de la anulación (0288).
+const MIGRACION_DEL_COBRO = archivoDe(".", "0259_cobro_de_reserva.sql");
 const REVERSION_DEL_COBRO = archivoDe("reversiones", "_revertir_cobro_de_reserva.sql");
 const MIGRACION_DE_LA_ANULACION = archivoDe(".", "_anulacion_de_cobro_de_reserva.sql");
 const REVERSION_DE_LA_ANULACION = archivoDe(
