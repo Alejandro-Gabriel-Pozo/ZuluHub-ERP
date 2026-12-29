@@ -1,16 +1,28 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { importeCero, importeDesdeTexto, sumar, type Importe } from "../primitivas/dinero/importe";
+import {
+  importeCero,
+  importeDesdeTexto,
+  restar,
+  sumar,
+  type Importe,
+} from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { sumarDiasCiviles, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import {
+  descontarAnticipos,
   LIMITES_DE_COMPROBANTE,
   renglonesDeAlojamiento,
+  type AnticipoDisponible,
   type RenglonDeOrigen,
   type RenglonesDeAlojamiento,
 } from "../modulos/fiscal/publico";
-import type { CargosAFacturar } from "../modulos/reservas/publico";
+import {
+  senasDeLaEstadiaEnTx,
+  type CargosAFacturar,
+  type SenaDeLaEstadia,
+} from "../modulos/reservas/publico";
 import { renglonesDeTicketsCargadosEnTx } from "../modulos/ventas/publico";
 import type { TxDeApp } from "./conexiones";
 import type {
@@ -29,12 +41,21 @@ import {
  */
 export type SeleccionDeEstadia = Pick<
   EntradaDeFacturaDeEstadia,
-  "estadiaId" | "sucursalId" | "noches" | "consumos" | "tiposElegidos" | "nombresEnEstaFactura"
+  | "estadiaId"
+  | "sucursalId"
+  | "noches"
+  | "consumos"
+  | "senas"
+  | "tiposElegidos"
+  | "nombresEnEstaFactura"
 >;
 
 export type FacturaArmadaDeEstadia = Readonly<{
   renglones: readonly RenglonDeOrigen[];
+  /** Lo que queda por facturar: los cargos menos la seña descontada. Cero: la seña cubre todo y no hay factura. */
   total: Importe;
+  /** Cuánto se descontó de cada seña, por renglón (1 es el primero). */
+  descuentos: readonly Readonly<{ cobroId: string; posicion: number; importe: Importe }>[];
   elegidas: readonly NocheElegida[];
   desde: FechaCivil;
   hasta: FechaCivil;
@@ -62,6 +83,40 @@ export function consumosElegidos(
     elegidos.push(cargo);
   }
   return elegidos;
+}
+
+/**
+ * De qué señas se descuenta y cuánto queda disponible de cada una. Solo cuenta lo facturado y autorizado. Sin elegir, todas; una factura de seña todavía sin autorizar frena (salvo que quien factura
+ * la deje afuera). Elegir un cobro que no es de la estadía es una selección inválida.
+ */
+function senasADescontar(
+  senas: readonly SenaDeLaEstadia[],
+  elegidas: readonly string[] | undefined,
+): Resultado<readonly AnticipoDisponible[], ErrorDeFacturaDeEstadia> {
+  if (elegidas !== undefined && !elegidas.every((id) => senas.some((s) => s.cobroId === id))) {
+    return err("SELECCION_INVALIDA");
+  }
+  const consideradas = senas.filter((s) => elegidas?.includes(s.cobroId) ?? true);
+  if (consideradas.some((s) => s.factura !== null && !s.factura.autorizada)) {
+    return err("SENA_EN_TRAMITE");
+  }
+  return ok(
+    consideradas.flatMap((s) => {
+      const disponible = restar(
+        importeDesdeTexto(ARS, s.facturadoEnFirme),
+        importeDesdeTexto(ARS, s.descontado),
+      );
+      return disponible.unidades > 0n
+        ? [
+            {
+              id: s.cobroId,
+              alicuota: (s.factura?.alicuota ?? null) as AnticipoDisponible["alicuota"],
+              disponible,
+            },
+          ]
+        : [];
+    }),
+  );
 }
 
 export async function armarLaFacturaEnTx(
@@ -139,5 +194,28 @@ export async function armarLaFacturaEnTx(
   if (desde === null || hasta === null)
     throw new RangeError("la estadía no tiene un período válido");
 
-  return ok({ renglones, total, elegidas, desde, hasta, alojamiento: avisos });
+  const senas = senasADescontar(
+    await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId),
+    entrada.senas,
+  );
+  if (!senas.ok) return senas;
+  const neto = descontarAnticipos(renglones, senas.valor);
+  if (!neto.ok) return err("DATO_DE_FACTURA_INVALIDO");
+  // Sin descuentos queda el total de los cargos tal cual; con descuentos, lo que queda es cargos menos seña.
+  const descuentos = neto.valor.descuentos.map((d) => ({
+    cobroId: d.id,
+    posicion: d.posicion,
+    importe: d.importe,
+  }));
+  const aFacturar = descuentos.reduce((queda, d) => restar(queda, d.importe), total);
+
+  return ok({
+    renglones: neto.valor.renglones,
+    total: aFacturar,
+    descuentos,
+    elegidas,
+    desde,
+    hasta,
+    alojamiento: avisos,
+  });
 }

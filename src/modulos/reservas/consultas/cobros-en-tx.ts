@@ -14,6 +14,9 @@ export type CobroDeSena = Readonly<{
   clienteId: string;
   sucursalId: string;
   creadoEn: Date;
+  /** Las fechas de la estadía (`AAAA-MM-DD`): el período del servicio de su factura. */
+  entrada: string;
+  salida: string;
 }>;
 
 /**
@@ -42,6 +45,8 @@ export async function cobrosDeSenaDeLaEstadiaEnTx(
       clienteId: c.clienteId,
       sucursalId: c.sucursalId,
       creadoEn: c.cobradoEn,
+      entrada: estadia.entrada,
+      salida: estadia.salida,
     });
   }
   return leidos;

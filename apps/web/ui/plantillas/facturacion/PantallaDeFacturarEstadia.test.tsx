@@ -48,6 +48,7 @@ afterEach(async () => {
 const pantalla = (props: Partial<PropsDePantallaDeFacturarEstadia> = {}) => (
   <PantallaDeFacturarEstadia
     estadiaId={ESTADIA}
+    cuenta="/reservas/cuenta"
     estadia={VISTA}
     discriminaIva
     puntosDeVenta={[PUNTO_1]}

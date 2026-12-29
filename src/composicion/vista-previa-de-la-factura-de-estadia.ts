@@ -26,7 +26,7 @@ import type { ErrorDeFacturaDeEstadia } from "./factura-de-estadia-tipos";
  */
 export type EntradaDeVistaPrevia = Pick<
   SeleccionDeEstadia,
-  "estadiaId" | "sucursalId" | "tiposElegidos" | "nombresEnEstaFactura"
+  "estadiaId" | "sucursalId" | "senas" | "tiposElegidos" | "nombresEnEstaFactura"
 > &
   Readonly<{ noches?: readonly string[]; consumos?: readonly string[] }>;
 
@@ -45,6 +45,8 @@ export type VistaPreviaDeEstadia = Readonly<{
     importe: string;
   }>[];
   total: string;
+  /** La seña ya facturada que esta factura descuenta, por cobro. Los renglones y el total ya vienen netos. */
+  descontado: readonly Readonly<{ cobroId: string; importe: string }>[];
   avisos: FacturaArmadaDeEstadia["alojamiento"];
 }>;
 
@@ -101,7 +103,14 @@ async function enTx(
     noches: entrada.noches ?? pendientes.noches.map((n) => n.noche),
     consumos: entrada.consumos ?? pendientes.consumos.map((c) => c.cargoId),
   };
-  const nada = { pendientes, seleccion, renglones: [], total: "0.00", avisos: null };
+  const nada = {
+    pendientes,
+    seleccion,
+    renglones: [],
+    total: "0.00",
+    descontado: [],
+    avisos: null,
+  };
   if (seleccion.noches.length + seleccion.consumos.length === 0) return ok(nada);
   const consumos = consumosElegidos(cuenta, seleccion.consumos);
   if (consumos === null) return err("CARGOS_NO_PENDIENTES");
@@ -114,13 +123,14 @@ async function enTx(
     consumos,
   );
   if (!armada.ok) return armada;
+  // Con la seña cubriendo todo no hay factura ni nada que calcular: los renglones van en cero.
   const calculo = calcularRenglones(
     ARS,
     armada.valor.renglones.map((r) => ({ ...r, descuento: null })),
     "IVA_INCLUIDO",
     POLITICA_VIGENTE,
   );
-  if (!calculo.ok) return err("SIN_NADA_QUE_FACTURAR");
+  if (!calculo.ok && armada.valor.total.unidades > 0n) return err("SIN_NADA_QUE_FACTURAR");
   return ok({
     pendientes,
     seleccion,
@@ -129,9 +139,17 @@ async function enTx(
       cantidad: cantidadATexto(r.cantidad),
       precioUnitario: precioUnitarioATexto(r.precioUnitario),
       alicuota: r.alicuota,
-      importe: importeATexto(calculo.valor.renglones[i] ?? importeCero(ARS)),
+      importe: importeATexto((calculo.ok ? calculo.valor.renglones[i] : null) ?? importeCero(ARS)),
     })),
     total: importeATexto(armada.valor.total),
+    descontado: [...new Set(armada.valor.descuentos.map((d) => d.cobroId))].map((cobroId) => ({
+      cobroId,
+      importe: importeATexto(
+        armada.valor.descuentos
+          .filter((d) => d.cobroId === cobroId)
+          .reduce((suma, d) => sumar(suma, d.importe), importeCero(ARS)),
+      ),
+    })),
     avisos: armada.valor.alojamiento,
   });
 }
