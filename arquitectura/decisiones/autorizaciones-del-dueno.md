@@ -1453,3 +1453,40 @@ No te corrigió porque estoy de acuerdo: Corregirme solo si no querés el supues
   - El dueño había definido además, sobre anular un ingreso (A-66, punto B2), que un ingreso ya aplicado no se anula sin deshacer antes la aplicación.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-88. Pedido de pago cerrado, noche sin precio tras la salida, platos sin enviar y textos
+
+- Fecha: 28/12/2026 (hora de Argentina; mensajes entre las 23:30 y las 23:58)
+- Cita 1 (28/12):
+
+```text
+Apruebo el texto 3d. El supuesto de la estadía es xq sino uno podria cargar en una estadia pasada se entiende?
+```
+
+- Cita 2 (28/12):
+
+```text
+A, y que avise al registrar la salida
+```
+
+- Cita 3 (28/12):
+
+```text
+Que los platos sigan trabando
+```
+
+- Cita 4 (28/12):
+
+```text
+Qprovados los textos
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Cita 1: aprueba el texto 3d de Pagos, el aviso en «Pedir el pago», antes del botón: «La factura {factura} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.»
+  - Cita 2: es la opción A de #1486: una noche que nunca tuvo precio no se puede cobrar después de la salida, hay que cargarla antes; y se avisa al registrar la salida con «El saldo no incluye {noches} sin precio.». El dueño no objetó reusar ese texto: es SUPUESTO del orquestador. La lista de salidas con saldo o sin precio (A-67, punto 3) no se construye ahora. El orquestador la considera la regla de DEC-RES-123 y DEC-RES-124.
+  - Cita 3: el cobro con platos sin enviar o en espera sigue trabando, con el texto ya aprobado «Esta mesa tiene platos sin enviar o en espera: {platos}. Envialos o sacalos antes de cobrar.» y el botón «Volver a la mesa».
+  - Cita 4: se lee como «Aprobados los textos» (SUPUESTO del orquestador por el error de tipeo), sobre el archivo de textos del 28/12: «Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto.», la etiqueta de permiso «Registrar cobros de reservas» y el botón «Registrar cobro».
+  - Sin aprobar ni decidir: retener la seña al cancelar (queda solo devolver), las noches no dormidas en estadías finalizadas y el saldo a favor usado en parte.
+- Nota de Registro: DEC-RES-124 dice que después de la salida se puede poner precio a una noche que quedó sin precio (A-85). La lectura de la cita 2 dice que una noche que nunca tuvo precio no se puede cobrar después de la salida. No se modificó DEC-RES-124 hasta aclarar si son dos casos distintos o si la cita 2 la reemplaza.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
