@@ -28,6 +28,8 @@ export type Cargo = Readonly<{
   /** `null` en un consumo. */
   renglonId: string | null;
   productoId: string | null;
+  /** La clave del renglón (`INCLUIDO`: lo que la tarifa trae sin cargo); `null` en un consumo o en un precio a mano. */
+  clave: string | null;
   /** La noche del renglón; `null` en un consumo. */
   noche: string | null;
   /** El ticket del bar; `null` en una noche. */
@@ -102,5 +104,5 @@ export interface RepositorioDeCuenta {
   /** Todos los cargos de la cuenta, con sus inversos: primero las noches, después los consumos, por momento. */
   cargos(empresa: EmpresaId, cuentaId: string): Promise<readonly Cargo[]>;
   /** La suma de los cargos (texto decimal, la hace la base). */
-  saldo(empresa: EmpresaId, cuentaId: string): Promise<string>;
+  sumaDeLosCargos(empresa: EmpresaId, cuentaId: string): Promise<string>;
 }

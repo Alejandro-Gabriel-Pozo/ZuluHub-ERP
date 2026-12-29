@@ -1,0 +1,61 @@
+import type { FichaDePantalla } from "./ficha-de-mesas";
+
+/**
+ * LA FICHA DE LA PANTALLA «CUENTA DE LA ESTADÍA» (DEC-RES-115): los cargos, el saldo y las noches sin pasar de una habitación, con una sola acción. No tiene fila de menú: se llega con «Ver cuenta» desde la
+ * ficha de la reserva. La comprueba `test/web/ficha-de-reservas.test.ts`.
+ */
+const DEL_DUENO = {
+  decidio: "el dueño, 26/12/2026: la pantalla y sus textos (DEC-RES-115)",
+  donde:
+    "Pedernal-docs: acta A-84; arquitectura/decisiones/registro/DEC-RES-115.json del repositorio de código",
+} as const;
+const YA_APROBADO = {
+  decidio: "el dueño, textos ya aprobados en otras pantallas, que se reusan tal cual",
+  donde:
+    "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md; src/capacidades/vocabulario",
+} as const;
+const USO = "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts";
+const de = (fuente: typeof DEL_DUENO | typeof YA_APROBADO) => ({ usos: [USO], fuente });
+
+export const FICHA_DE_CUENTA_DE_ESTADIA = {
+  archivos: [
+    "apps/web/app/s/app/(operacion)/reservas/cuenta/page.tsx",
+    "apps/web/app/s/app/acciones-de-cuenta-de-estadia.ts",
+    "apps/web/servidor/cuenta-de-estadia.ts",
+    "apps/web/ui/plantillas/reservas/PantallaDeLaCuenta.tsx",
+    "apps/web/ui/plantillas/reservas/BotonDePasarNoches.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/VolverALaReserva.cliente.tsx",
+    "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts",
+    "apps/web/ui/plantillas/reservas/enlace-a-la-cuenta.ts",
+  ],
+  rutas: ["/reservas/cuenta"],
+  titulo: "reservas.cuenta.titulo",
+  acceso: "folios.ver",
+  botones: [
+    {
+      id: "pasar-noches",
+      texto: "reservas.cuenta.pasar",
+      hace: { envia: "estadias.liquidar" },
+      sinPermiso: "APAGADO",
+    },
+  ],
+  estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
+  estadoDeLaFicha: "EN_CONSTRUCCION",
+  textos: {
+    "reservas.cuenta.titulo": de(DEL_DUENO),
+    "reservas.cuenta.noches_sin_pasar": de(DEL_DUENO),
+    "reservas.cuenta.sin_cargos": de(DEL_DUENO),
+    "reservas.cuenta.se_puede_desde": de(DEL_DUENO),
+    "reservas.cuenta.falta_documento": de(DEL_DUENO),
+    "reservas.cuenta.primero_cliente": de(DEL_DUENO),
+    "reservas.cuenta.primero_entrada": de(DEL_DUENO),
+    "reservas.reserva.vincular_cliente": de(YA_APROBADO),
+    "reservas.reserva.ver_reserva": de(YA_APROBADO),
+    "reservas.cuenta.saldo_sin_noches": de(DEL_DUENO),
+    "catalogo.precio.sin_precio": de(YA_APROBADO),
+    "reservas.calendario.noche": de(YA_APROBADO),
+    "reservas.calendario.noches": de(YA_APROBADO),
+    "reservas.reserva.poner_precio": de(YA_APROBADO),
+    "reservas.cuenta.pasar": de(YA_APROBADO),
+  },
+} as const satisfies FichaDePantalla;

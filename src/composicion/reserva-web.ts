@@ -61,6 +61,8 @@ export type HabitacionDeLaReserva = Readonly<{
   permiteConsumos: boolean;
   /** Por qué no se le puede cargar (`null`: se puede), con la misma regla que la carga. */
   motivoSinConsumos: MotivoSinConsumos | null;
+  /** Huésped en la casa sin documento y con saldo: avisa, no frena (DEC-RES-118). Sin permiso de ver cuentas, `false`. */
+  avisarDocumento: boolean;
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
   habitacionId: string;
@@ -177,9 +179,18 @@ export async function verLaReserva(
       (deLaSucursal ?? []).map((h) => [h.habitacion.id, h.tipo?.tipoId ?? null]),
     );
     const precios = new Map<string, HabitacionDeLaReserva["precio"]>();
+    const sinDocumentoConPendiente = new Set<string>();
     // De a una: cada lectura abre su transacción.
     for (const e of habitaciones) {
       if (e.estado === "CANCELADA" || e.estado === "NO_SHOW") continue;
+      if (e.estado === "EN_CASA" && e.parteId !== null) {
+        const cuenta = await parte(d, () =>
+          d.consultas().cuentaDeLaEstadia(contexto, { estadiaId: e.id }),
+        );
+        if (cuenta?.delCliente === "SIN_DOCUMENTO" && cuenta.saldo !== "0.00") {
+          sinDocumentoConPendiente.add(e.id);
+        }
+      }
       const precio = await parte(d, () =>
         d.consultas().precioDeLaEstadia(contexto, { estadiaId: e.id }),
       );
@@ -252,6 +263,7 @@ export async function verLaReserva(
             armadoId: e.armadoId,
             camaId: e.camaId,
             parteId: e.parteId,
+            avisarDocumento: sinDocumentoConPendiente.has(e.id),
             precio: precios.get(e.id) ?? null,
           }))
           .sort(porNombre),

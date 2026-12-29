@@ -15,6 +15,7 @@ import {
   leerLoVisto,
   mismasNoches,
   sumaDeImportes,
+  saldoDeLaEstadia,
   totalesPorNoche,
   sumaMenorQue,
 } from "./precio-pactado";
@@ -250,5 +251,27 @@ describe("hayNocheGratisSinMotivo", () => {
     expect(hayNocheGratisSinMotivo([])).toBe(false);
     expect(hayNocheGratisSinMotivo([r("1", "0.00"), r("1", "0.01")])).toBe(false);
     expect(hayNocheGratisSinMotivo([r("1", "0.00", "Aniversario"), r("1", "0.00")])).toBe(false);
+  });
+});
+
+describe("saldo de la estadía", () => {
+  const sinPasar = (...importes: string[]) => importes.map((importe) => ({ importe }));
+
+  it("es la cuenta más las noches sin pasar, exacto a dos decimales", () => {
+    expect(saldoDeLaEstadia("0.10", sinPasar("0.20"))).toBe("0.30");
+    expect(saldoDeLaEstadia("100.00", sinPasar("100.00", "150.50"))).toBe("350.50");
+    expect(saldoDeLaEstadia("9999999999999.99", sinPasar("0.01"))).toBe("10000000000000.00");
+  });
+
+  it("sin cuenta es lo pendiente; sin noches pendientes es la cuenta, aun negativa por un contraasiento", () => {
+    expect(saldoDeLaEstadia("0.00", sinPasar("400.00"))).toBe("400.00");
+    expect(saldoDeLaEstadia("-30.00", [])).toBe("-30.00");
+    expect(saldoDeLaEstadia("0.00", [])).toBe("0.00");
+  });
+
+  it("pasar una noche (deja de estar pendiente y entra a la cuenta) no cambia el saldo", () => {
+    expect(saldoDeLaEstadia("100.00", sinPasar("100.00"))).toBe(
+      saldoDeLaEstadia("0.00", sinPasar("100.00", "100.00")),
+    );
   });
 });

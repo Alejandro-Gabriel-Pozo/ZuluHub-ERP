@@ -2905,16 +2905,12 @@
       "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
     "reservas.cuentaDeLaEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.pasarNochesALaCuenta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.noPermitirConsumos": {
       "estado": "CON_PANTALLA",
