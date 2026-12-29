@@ -14,6 +14,7 @@ import { AnularElTicket } from "./AnularElTicket.cliente";
 import { ConLoPendiente } from "./LoPendiente.cliente";
 import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
 import { textosDeCargarALaHabitacion } from "./textos-de-cargar-a-la-habitacion";
+import type { VentaACuenta } from "./modelo-de-vender-a-cuenta";
 import { textosDeVenderACuenta } from "./textos-de-vender-a-cuenta";
 import { ProveedorDeLaConsultaDeLaVenta } from "./useRevisarSiEntro.cliente";
 import { ProveedorDeCargaALaHabitacion } from "./useVentaSinCobro.cliente";
@@ -267,18 +268,8 @@ describe("anular un ticket sin confirmar", () => {
 
 describe("«Ver si entró» en las hojas que mandan su propio envío", () => {
   const REGISTRADA = { ...VENTA, aCuenta: true, habitacion: null, mesa: null };
-  const VENDIDA = {
-    ticketId: "t1",
-    ejemplarId: "e1",
-    numero: 7,
-    estado: "EMITIDO" as const,
-    fechaNegocio: "2026-12-28",
-    total: TOTAL,
-    yaExistia: false,
-  };
-
   /** La venta con su contenedor real: lo que quedara suelto taparía el resultado. */
-  function Venta({ confirmar }: Readonly<{ confirmar: () => Promise<Respuesta<typeof VENDIDA>> }>) {
+  function Venta({ confirmar }: Readonly<{ confirmar: () => Promise<Respuesta<VentaACuenta>> }>) {
     const { registro } = useCobroRegistrado(LLAVE, undefined);
     const textos = textosDeCobrar();
     const preguntar: PreguntarPorLaVenta = () => Promise.resolve({ ok: true, dato: REGISTRADA });
