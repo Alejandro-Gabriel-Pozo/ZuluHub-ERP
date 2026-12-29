@@ -9,6 +9,7 @@ import { hoyDeNegocio } from "../integracion/reloj-de-la-corrida";
 import { armarCasosDeReservas, crearEntornoDeReservas } from "../integracion/reservas-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
+import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
@@ -354,6 +355,88 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
       `${mundo.url}/reservas/cuenta/facturar?estadia=${estadia}&reserva=${reservaId}`,
     );
     await pagina.waitForURL(/\/reservas\/cuenta\?estadia=/);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("desde el menú, «Calendario» → «Ver reserva» → «Registrar cobro»: con la caja abierta, cobrar una parte con doble toque deja UN cobro y se ve en la cuenta", async () => {
+    await fijarElCorteDelRecorrido(mundo.mundo.dueno, mundo.empresa);
+    // La sucursal del recorrido no tiene caja: se crea una con su efectivo y se abre por pantalla.
+    await mundo.mundo.dueno.query(
+      "insert into caja (empresa_id, sucursal_id, nombre) select $1, id, 'Caja 1' from sucursal where empresa_id = $1 order by creado_en limit 1",
+      [mundo.empresa],
+    );
+    await mundo.mundo.dueno.query(
+      "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
+      [mundo.empresa],
+    );
+    // El cobro de señas nace apagado: la plataforma lo enciende para la empresa.
+    await mundo.mundo.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por)
+       select tenant_id, id, 'cobro_de_senas', 1, '1', now(), 'recorrido', 'recorrido' from empresa where id = $1`,
+      [mundo.empresa],
+    );
+    await pagina.goto(`${mundo.url}/caja`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Abrir caja" }).first().click();
+    await pagina.getByLabel("Fondo inicial").fill("0");
+    await pagina.getByRole("button", { name: "Abrir caja" }).last().click();
+    await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    // De acá en adelante cobra RECEPCIÓN (operador), sin permisos de Cuenta corriente: la misma persona con otro rol, como lo dejaría un traspaso (lo cambia el dueño de la base).
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("update membresia set rol = 'OPERADOR' where empresa_id = $1", [mundo.empresa]);
+    await c.query("commit");
+    await c.query(
+      `insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id, activa)
+       select m.empresa_id, m.persona_id, s.id, true from membresia m, sucursal s
+        where m.empresa_id = $1 and s.id = (select sucursal_id from caja where empresa_id = $1 limit 1)
+       on conflict do nothing`,
+      [mundo.empresa],
+    );
+    const sucursal = (
+      await c.query<{ nombre: string }>(
+        "select s.nombre from sucursal s join caja k on k.sucursal_id = s.id where k.empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.nombre as string;
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Calendario", exact: true }).click();
+    await pagina.waitForURL("**/reservas/calendario");
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByRole("main")
+      .getByRole("region", { name: "Calendario" })
+      .getByRole("button", { name: /^Gómez, Luz/ })
+      .first()
+      .click();
+    await pagina
+      .getByRole("dialog", { name: "Gómez, Luz" })
+      .getByRole("link", { name: "Ver reserva" })
+      .click();
+    await pagina.waitForURL(/\/reservas\/reserva\?id=[0-9a-f-]{36}$/);
+    await pagina.getByRole("link", { name: "Registrar cobro" }).click();
+    await pagina.waitForURL(`${mundo.url}/reservas/cobro?**`);
+    await pagina.getByRole("heading", { name: "Registrar cobro" }).waitFor();
+    // El nombre de la sucursal en la caja se lee también sin permisos de Cuenta corriente.
+    await pagina
+      .getByText(`Caja 1 · ${sucursal} · sesión abierta hoy`)
+      .first()
+      .waitFor({ state: "attached" });
+    await pagina.getByLabel("Importe", { exact: true }).fill("500");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?500,00$/ }).dblclick();
+    await pagina.waitForURL(/\/reservas\/cuenta\?/);
+    await pagina.getByRole("heading", { name: "Cobros" }).waitFor();
+    expect(
+      await contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1"),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from movimiento_de_dinero where empresa_id = $1 and sentido = 'ENTRADA'",
+      ),
+    ).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
 });
