@@ -155,6 +155,8 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     await ir(`/compras/facturas/${facturaId}/notas`);
     await pagina.getByRole("link", { name: "Cargar nota de crédito" }).click();
     await pagina.waitForURL(`**/compras/facturas/${facturaId}/notas/nueva?clase=credito`);
+    // El enlace carga la página entera: lo escrito antes de que la pantalla responda no le llega y «Guardar» queda apagado.
+    await pagina.waitForLoadState("networkidle");
     await pagina.getByLabel("Tipo").selectOption("NOTA_CREDITO_C");
     await pagina.getByLabel("Punto de venta").selectOption("1");
     await pagina.getByLabel("Número").fill(String(numeroUnico()));

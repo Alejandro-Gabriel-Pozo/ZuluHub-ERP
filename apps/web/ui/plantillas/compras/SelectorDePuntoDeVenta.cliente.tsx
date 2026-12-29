@@ -35,7 +35,7 @@ const OTRO = "otro";
 const comoEnElPapel = (numero: number): string => String(numero).padStart(5, "0");
 
 /**
- * El punto de venta de un comprobante del proveedor: se ELIGE entre los de su ficha o se da de alta otro (dueño, 29/12: «¿para qué le vamos a dejar escribir? O le dé de alta o elija entre los que existen»; DEC-COM-288). Nada viene elegido y no
+ * El punto de venta de un comprobante del proveedor: se ELIGE entre los de su ficha o se da de alta otro (dueño, 29/12: «¿para qué le vamos a dejar escribir? O le dé de alta o elija entre los que existen»; DEC-COM-289). Nada viene elegido y no
  * hay número libre en el comprobante. El alta es un acto aparte (queda en la ficha aunque el comprobante no se guarde) y repetirla no duplica. Solo la ve quien puede editar la ficha.
  */
 export function SelectorDePuntoDeVenta({

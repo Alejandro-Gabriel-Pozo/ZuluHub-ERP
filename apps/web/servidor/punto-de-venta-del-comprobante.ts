@@ -11,7 +11,7 @@ import { conLaEmpresa } from "./con-la-empresa";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
- * El punto de venta al cargar un comprobante del proveedor (DEC-COM-288): leer los de la ficha y dar de alta otro. El permiso del alta (`proveedores.editar_ficha`) lo decide el servidor dentro de su transacción; `puedeDarDeAlta` solo esconde la opción.
+ * El punto de venta al cargar un comprobante del proveedor (DEC-COM-289): leer los de la ficha y dar de alta otro. El permiso del alta (`proveedores.editar_ficha`) lo decide el servidor dentro de su transacción; `puedeDarDeAlta` solo esconde la opción.
  */
 const dependencias: DependenciasDeFichaDeProveedorWeb = {
   consultas: web.consultasDeCompras,

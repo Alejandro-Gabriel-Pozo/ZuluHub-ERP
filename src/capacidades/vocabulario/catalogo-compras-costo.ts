@@ -179,7 +179,7 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
         nombre: "textosDeNotas",
       },
     ],
-    fuente: { decision: "DEC-COM-288" },
+    fuente: { decision: "DEC-COM-289" },
   },
   // Campo del motivo de la diferencia con el total del papel (COM-02b): la etiqueta la aprobó el dueño el 07/12/2026 (DEC-COM-175); es el único texto nuevo de ese cambio.
   "compras.factura.motivo_de_la_diferencia": {

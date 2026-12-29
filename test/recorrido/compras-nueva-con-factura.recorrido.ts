@@ -229,7 +229,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     await c.query("commit");
   };
 
-  it("DEC-COM-288: el punto de venta no se escribe; quien no edita la ficha solo elige, quien la edita da de alta otro y la compra se guarda con él", async () => {
+  it("DEC-COM-289: el punto de venta no se escribe; quien no edita la ficha solo elige, quien la edita da de alta otro y la compra se guarda con él", async () => {
     const facturas = await comprobantes();
     const alta = pagina.locator("option", { hasText: "+ Dar de alta otro" });
     await cargar();

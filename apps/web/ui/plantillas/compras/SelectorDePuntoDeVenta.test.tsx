@@ -59,7 +59,7 @@ const servidor = (puedeDarDeAlta: boolean) => ({
 
 const selector = () => page.getByRole("combobox", { name: "Punto de venta" });
 
-describe("SelectorDePuntoDeVenta (DEC-COM-288)", () => {
+describe("SelectorDePuntoDeVenta (DEC-COM-289)", () => {
   it("nada viene elegido, se elige entre los de la ficha y con otro proveedor el elegido se descarta", async () => {
     await render(<Pantalla acciones={servidor(false)} />);
     await expect.element(selector()).toBeEnabled();
