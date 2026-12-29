@@ -246,10 +246,12 @@ describe.skipIf(base === null)("migraciones", () => {
         "0281_cuenta_bancaria_y_rebotes.sql",
         "0282_respuesta_de_aplicacion_sobre_pedido.sql",
         "0284_cuenta_de_parte_anonimizada.sql",
+        "0288_anulacion_de_cobro_de_reserva.sql",
         "0290_motivos_por_empresa.sql",
         "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
         "0301_factura_de_estadia.sql",
+        "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -477,10 +479,12 @@ describe.skipIf(base === null)("migraciones", () => {
           "0281_cuenta_bancaria_y_rebotes.sql",
           "0282_respuesta_de_aplicacion_sobre_pedido.sql",
           "0284_cuenta_de_parte_anonimizada.sql",
+          "0288_anulacion_de_cobro_de_reserva.sql",
           "0290_motivos_por_empresa.sql",
           "0291_nombre_para_mostrar.sql",
           "0300_origen_estadia.sql",
           "0301_factura_de_estadia.sql",
+          "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         ],
       });
     } finally {
@@ -815,10 +819,12 @@ describe.skipIf(base === null)("migraciones", () => {
         "0281_cuenta_bancaria_y_rebotes.sql",
         "0282_respuesta_de_aplicacion_sobre_pedido.sql",
         "0284_cuenta_de_parte_anonimizada.sql",
+        "0288_anulacion_de_cobro_de_reserva.sql",
         "0290_motivos_por_empresa.sql",
         "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
         "0301_factura_de_estadia.sql",
+        "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
       ]);
     } finally {
       await aparte.destruir();

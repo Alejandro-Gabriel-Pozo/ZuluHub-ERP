@@ -20,7 +20,8 @@ export type LoPedibleDelProveedor = Readonly<{
   hayDestinatario: boolean;
   /** 0281: cómo está la cuenta del proveedor, sin ningún número. */
   cuentaBancaria: EstadoDeLaCuenta;
-  facturas: readonly FacturaAbiertaDelProveedor[];
+  /** `pedidoCerrado`: el número del pedido cerrado en el que ya se pidió, para avisarlo; `null` si no hubo. */
+  facturas: readonly (FacturaAbiertaDelProveedor & Readonly<{ pedidoCerrado: number | null }>)[];
 }>;
 
 /**
@@ -37,11 +38,15 @@ export function facturasPediblesDentro(
   return conAlcanceTotal(tx, contexto, async () => {
     const abiertas = await facturasAbiertasDelProveedorDentro(tx, contexto, entrada, libro);
     if (!abiertas.ok) return abiertas;
-    const facturas: FacturaAbiertaDelProveedor[] = [];
+    const facturas: LoPedibleDelProveedor["facturas"][number][] = [];
     for (const factura of abiertas.valor) {
       if (facturas.length === MAXIMO_DE_FACTURAS_DEL_PEDIDO) break;
       const c = await tx.comprobantesDeProveedor.obtener(empresaId, factura.comprobanteId);
-      if (c !== null && (await sePuedePedir(tx, empresaId, c))) facturas.push(factura);
+      if (c === null || !(await sePuedePedir(tx, empresaId, c))) continue;
+      // Si se puede pedir y hay un pedido vigente, está cerrado.
+      const anterior = await tx.pedidosDePago.pedidoVigenteDeLaFactura(empresaId, c.id);
+      const pedido = anterior === null ? null : await tx.pedidosDePago.porId(empresaId, anterior);
+      facturas.push({ ...factura, pedidoCerrado: pedido?.numero ?? null });
     }
     const nombres = await directorio.nombresParaMostrar(tx, empresaId, [entrada.proveedorId]);
     return ok({

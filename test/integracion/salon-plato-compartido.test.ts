@@ -217,11 +217,25 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
     expect(await avisos(w)).toBe(1);
   });
 
-  it("dos personas cobran las dos cuentas a la vez: el compartido sale una sola vez", async () => {
-    const w = await dividida();
-    const r = await Promise.all([cobrar(w, w.uno, "150.00"), cobrar(w, w.dos, "150.00")]);
-    expect(r.map((x) => x.ok)).toEqual([true, true]);
-    expect(await existencia(w)).toBe("7.0000");
+  it("dos personas cobran las dos cuentas a la vez: el compartido sale una sola vez (cruzadas de verdad, 20 rondas)", async () => {
+    for (let ronda = 0; ronda < 20; ronda++) {
+      const w = await dividida();
+      const orden = ronda % 2 === 0 ? [w.uno, w.dos] : [w.dos, w.uno];
+      // La barrera obliga a que las dos transacciones hayan leído antes de que cualquiera escriba.
+      m.armarBarrera(2);
+      let r;
+      try {
+        r = await Promise.all(orden.map((cuentaId) => cobrar(w, cuentaId, "150.00")));
+      } finally {
+        m.soltarBarrera();
+      }
+      expect(
+        r.map((x) => x.ok),
+        `ronda ${ronda}`,
+      ).toEqual([true, true]);
+      // La entera de cada cuenta y el compartido una sola vez: 10 − 3.
+      expect(await existencia(w), `ronda ${ronda}`).toBe("7.0000");
+    }
   });
 
   it("anular en parte la parte de un compartido se rechaza sin escribir", async () => {

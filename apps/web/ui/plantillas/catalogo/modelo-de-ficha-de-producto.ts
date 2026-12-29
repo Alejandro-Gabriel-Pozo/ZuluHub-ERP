@@ -73,6 +73,8 @@ export type FichaArmada = Readonly<{
   /** Solo se ven. */
   clase: Readonly<{ etiqueta: string; valor: string }>;
   unidad: Readonly<{ etiqueta: string; valor: string }>;
+  /** Qué hacer si la unidad se cargó mal (la unidad no se cambia). */
+  unidadMal: Readonly<{ titulo: string; pasos: string }>;
   nombre: Readonly<{ etiqueta: string; valor: string }>;
   /** `null` si la clase no se vende. */
   nombreDeCocina: Readonly<{ etiqueta: string; valor: string }> | null;
@@ -145,6 +147,10 @@ export function armarLaFicha(f: FichaDeLaPantalla, d: DiccionarioResuelto = {}):
     unidad: {
       etiqueta: texto(d, "catalogo.dato.unidad"),
       valor: nombrar(CLAVE_DE_TEXTO_DE_UNIDAD, f.unidadBaseId, d),
+    },
+    unidadMal: {
+      titulo: texto(d, "catalogo.ficha.unidad_mal_titulo"),
+      pasos: texto(d, "catalogo.ficha.unidad_mal_pasos"),
     },
     nombre: { etiqueta: texto(d, "catalogo.dato.nombre"), valor: f.nombre },
     nombreDeCocina: f.seVende
