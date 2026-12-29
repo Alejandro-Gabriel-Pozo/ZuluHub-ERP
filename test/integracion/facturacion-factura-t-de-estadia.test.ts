@@ -322,6 +322,43 @@ describe.skipIf(base === null)("0302: la factura T de una estadía", () => {
     valorDe(await vincular(p, p.vinculo()));
   });
 
+  it("una facturación que la seña cubrió entera (sin comprobante) frena la T mientras valga la factura de la seña", async () => {
+    const p = await preparar();
+    const salida = valorDe(await facturarB(p, p.b()));
+    // Se arma a mano, como queda en la base: la facturación sin comprobante y la seña facturada que la cubre.
+    const cobro = randomUUID();
+    await sinDisparadores(
+      `insert into factura_de_sena (empresa_id, sucursal_id, estadia_id, cobro_id, comprobante_id, vuelta, huella, hecha_por, hecha_en)
+       values ($1, $2, $3, $4, $5, 1, $6, $7, now())`,
+      [
+        p.datos.empresa,
+        p.datos.sucursal,
+        p.estadiaId,
+        cobro,
+        salida.comprobanteId,
+        "a".repeat(64),
+        p.datos.persona,
+      ],
+    );
+    await sinDisparadores(
+      `insert into sena_descontada (empresa_id, facturacion_id, folio_id, estadia_id, cobro_id, posicion, importe, vuelta)
+       select empresa_id, id, folio_id, estadia_id, $2, 0, 2000, 1 from facturacion_de_estadia where empresa_id = $1`,
+      [p.datos.empresa, cobro],
+    );
+    await sinDisparadores(
+      "update facturacion_de_estadia set comprobante_id = null where empresa_id = $1",
+      [p.datos.empresa],
+    );
+    expect((await vincular(p, p.vinculo())).ok).toBe(false);
+    expect(await vinculos(p)).toBe(0);
+    await sinDisparadores(
+      `update punto_de_venta set ambiente = 'PRODUCCION' where empresa_id = $1
+          and id = (select punto_de_venta_id from comprobante where id = $2)`,
+      [p.datos.empresa, salida.comprobanteId],
+    );
+    valorDe(await vincular(p, p.vinculo()));
+  });
+
   it("facturar en B y vincular la T a la vez: entra exactamente uno", async () => {
     for (let ronda = 0; ronda < 6; ronda += 1) {
       const p = await preparar();

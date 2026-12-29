@@ -1,4 +1,4 @@
-import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
   evaluarDiferenciaDelTotal,
   resolverLaDiferencia,
@@ -26,14 +26,10 @@ export type TopeDeLaDiferencia = Readonly<{
 export function resolverElTopeDeLaDiferencia(
   calculado: Parameters<typeof evaluarDiferenciaDelTotal>[0],
   motivo: string | null,
-  /** `true`: el comprobante se reparte entre dos o más sucursales (DEC-COM-232): fuera del tope no entra, ni con motivo. */
-  seReparte = false,
+  confirmada?: string,
 ): R<TopeDeLaDiferencia> {
   const diferencia = evaluarDiferenciaDelTotal(calculado);
-  if (seReparte && diferencia.estado === "FUERA_DEL_TOPE") {
-    return err({ error: "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE", importe: diferencia.diferencia });
-  }
-  const resuelta = resolverLaDiferencia(diferencia, motivo);
+  const resuelta = resolverLaDiferencia(diferencia, motivo, confirmada);
   return resuelta.ok ? ok({ diferencia, motivoDeLaDiferencia: resuelta.valor }) : resuelta;
 }
 
@@ -45,13 +41,15 @@ export const columnasDeLosControles = (p: ConControl) => ({
   motivoDeDiferenciaDeTotal: p.tope.motivoDeLaDiferencia,
 });
 
-/** Lo que los dos controles suman al `despues` de la auditoría: solo lo que hubo (el motivo de la condición y el de la diferencia con la diferencia evaluada). */
+/** Lo que los controles suman al `despues` de la auditoría: solo lo que hubo (el motivo de la condición y la diferencia fuera del tope con su motivo si lo dieron). */
 export const auditoriaDeLosControles = (p: ConControl) => ({
   ...auditoriaDelControl(p.credito),
-  ...(p.tope.motivoDeLaDiferencia === null
-    ? {}
-    : {
+  ...(p.tope.diferencia.estado === "FUERA_DEL_TOPE"
+    ? {
         diferenciaDelTotal: p.tope.diferencia.diferencia,
-        motivoDeLaDiferencia: p.tope.motivoDeLaDiferencia,
-      }),
+        ...(p.tope.motivoDeLaDiferencia === null
+          ? {}
+          : { motivoDeLaDiferencia: p.tope.motivoDeLaDiferencia }),
+      }
+    : {}),
 });

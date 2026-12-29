@@ -1630,6 +1630,8 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "ticket_de_comprobante_disponible",
         // 0302: una factura T vinculada a una estadía no se anula ni pasa «a cuenta».
         "comprobante_cargado_con_factura_t",
+        // 0275: el cobro de una venta que ya tiene factura electrónica no se vincula.
+        "vcvc_ticket_facturado",
       ];
       const reales = [
         ...deLasTablas.map((f) => f.nombre),

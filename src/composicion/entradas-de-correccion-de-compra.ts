@@ -40,9 +40,17 @@ export function entradaDeCorregirCompra(
   return leer(FORMA_DE_CORREGIR, crudo);
 }
 
-export type EntradaWebDeAnularCompra = Readonly<{ recepcionId: string; motivo: string }>;
+export type EntradaWebDeAnularCompra = Readonly<{
+  recepcionId: string;
+  motivo: string;
+  confirmaStockNegativo?: boolean | undefined;
+}>;
 
-const FORMA_DE_ANULAR = z.strictObject({ recepcionId: identificador, motivo: texto });
+const FORMA_DE_ANULAR = z.strictObject({
+  recepcionId: identificador,
+  motivo: texto,
+  confirmaStockNegativo: z.boolean().optional(),
+});
 
 export function entradaDeAnularCompra(
   crudo: unknown,

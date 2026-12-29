@@ -40,6 +40,9 @@ export {
   cargosAFacturarEnTx,
   facturacionDeEstadiaEnTx,
   registrarFacturacionDeEstadiaEnTx,
+  senasDeLaEstadiaEnTx,
+  facturaDeSenaEnTx,
+  registrarFacturaDeSenaEnTx,
   type CargosAFacturar,
   type TxDeFacturacionDeEstadia,
 } from "./casos-de-uso/facturacion-en-tx";
@@ -48,6 +51,7 @@ export type {
   MotivoDeQuitarFacturaT,
   RepositorioDeFacturaT,
 } from "./persistencia/repositorio-de-factura-t";
+export type { SenaDeLaEstadia } from "./persistencia/repositorio-de-senas";
 export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";
