@@ -8,6 +8,8 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { AnularElTicket } from "./AnularElTicket.cliente";
 import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
+import { useSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilos from "./Cobrar.module.css";
 import type { PapelDeTicket } from "./PapelDelTicket.cliente";
 import { TicketDelCliente } from "./TicketDelCliente.cliente";
@@ -87,6 +89,7 @@ export function ResultadoDelCobro({
   esperaEntreVerificacionesMs,
 }: PropsDeResultadoDelCobro) {
   const [anulando, setAnulando] = useState(false);
+  const sinConfirmar = useSinConfirmar(`anulacion:${venta.ticketId}`);
   const permisoDeDevolver = usePermisoDeDevolver();
   const [anulado, setAnulado] = useState<Readonly<{
     ticket: TicketAnulado;
@@ -235,7 +238,7 @@ export function ResultadoDelCobro({
               setAnulando(true);
             }}
           >
-            {textos.anular}
+            {sinConfirmar ? rotuloDeSinConfirmar() : textos.anular}
           </Boton>
         </div>
         <Boton ancho="completo" alTocar={alNuevaVenta}>
