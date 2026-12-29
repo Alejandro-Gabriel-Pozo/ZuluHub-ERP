@@ -184,24 +184,33 @@ describe("PantallaDeAnulaciones", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("a 360 px, con un nombre y un correo largos, «Por persona» entra entera", async () => {
-    await page.viewport(360, 844);
-    const larga = "Sofía Paz (sofia.paz.recepcion@hotel-de-prueba.example)";
-    await render(
-      <PantallaDeAnulaciones
-        {...PROPS}
-        informe={{
-          ...INFORME,
-          porPersona: INFORME.porPersona.map((p) => ({ ...p, persona: larga })),
-        }}
-      />,
-    );
-    const zonas = [...document.querySelectorAll('[aria-label^="Por persona: "]')];
-    expect(zonas.length).toBeGreaterThan(0);
-    for (const zona of zonas) {
-      expect(zona.scrollWidth).toBeLessThanOrEqual(zona.clientWidth);
-    }
-  });
+  // La app usa la fuente del sistema, que cambia de equipo en equipo: se mide también con una ancha.
+  it.each([
+    ["la del equipo", ""],
+    ["una ancha", '"DejaVu Sans", Verdana, sans-serif'],
+  ])(
+    "a 360 px, con un nombre y un correo largos, «Por persona» entra entera (fuente: %s)",
+    async (_, fuente) => {
+      await page.viewport(360, 844);
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente || null);
+      const larga = "Sofía Paz (sofia.paz.recepcion@hotel-de-prueba.example)";
+      await render(
+        <PantallaDeAnulaciones
+          {...PROPS}
+          informe={{
+            ...INFORME,
+            porPersona: INFORME.porPersona.map((p) => ({ ...p, persona: larga })),
+          }}
+        />,
+      );
+      const zonas = [...document.querySelectorAll('[aria-label^="Por persona: "]')];
+      expect(zonas.length).toBeGreaterThan(0);
+      for (const zona of zonas) {
+        expect(zona.scrollWidth).toBeLessThanOrEqual(zona.clientWidth);
+      }
+      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+    },
+  );
 
   it("sin permiso para ver personas, dice «Sin dato»: nunca «null» ni un id", async () => {
     const sinPersona = <T extends object>(filas: readonly T[]) =>
