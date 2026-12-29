@@ -36,7 +36,7 @@ describe.skipIf(base === null)("web: facturar antes de cobrar", () => {
     d = {
       casosDeUso: () => m.casos,
       consultas: () => m.consultas,
-      clientePropuesto: async () => null,
+      clientePropuesto: () => Promise.resolve(null),
       respuesta: { registrar: () => undefined },
     };
   });
