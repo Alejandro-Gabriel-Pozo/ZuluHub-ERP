@@ -81,4 +81,5 @@ export type CodigoFiscal = keyof typeof CLAVES_DE_ERRORES_FISCALES;
 /** Los marcadores que cada código exige en su texto: sin ellos sale el genérico. */
 export const PARAMETROS_DE_FISCAL: Readonly<Partial<Record<CodigoFiscal, readonly string[]>>> = {
   FISCAL_NOTA_EN_TRAMITE: ["importe"],
+  FISCAL_NOTA_SUPERA_LO_FACTURADO: ["importe"],
 };

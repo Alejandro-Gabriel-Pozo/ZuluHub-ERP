@@ -43,9 +43,9 @@ describe.skipIf(base === null)("facturación: el tope de las notas de crédito",
     if (!r.ok) throw new Error(`tenía que ser un éxito: ${JSON.stringify(r.error)}`);
     return r.valor;
   };
-  const supera = (enTramite: string | null) => ({
+  const supera = (enTramite: string | null, falta: string) => ({
     ok: false,
-    error: { codigo: "NOTA_SUPERA_LO_FACTURADO", enTramite },
+    error: { codigo: "NOTA_SUPERA_LO_FACTURADO", enTramite, falta },
   });
   const porImporte = (total: string) => ({ renglones: [renglon(total, "1", "21")] });
 
@@ -90,7 +90,7 @@ describe.skipIf(base === null)("facturación: el tope de las notas de crédito",
       const p = await preparar();
       const resultados = await Promise.all([p.pedirNota("100.00"), p.pedirNota("100.00")]);
       expect(resultados.filter((r) => r.ok)).toHaveLength(1);
-      expect(resultados.find((r) => !r.ok)).toEqual(supera("100.00"));
+      expect(resultados.find((r) => !r.ok)).toEqual(supera("100.00", "21.00"));
       expect(await p.notasGuardadas()).toEqual(["100.00"]);
     }
   });
@@ -120,11 +120,11 @@ describe.skipIf(base === null)("facturación: el tope de las notas de crédito",
     const autorizada = exito(await p.pedirNota("21.00"));
     await p.validar(autorizada.comprobanteId);
     const enTramite = exito(await p.pedirNota("50.00"));
-    expect(await p.pedirNota("50.01")).toEqual(supera("50.00"));
+    expect(await p.pedirNota("50.01")).toEqual(supera("50.00", "50.00"));
     p.falsa.programar("RECHAZA");
     await p.validar(enTramite.comprobanteId);
-    // Sin nada en trámite no hay importe que informar.
-    expect(await p.pedirNota("100.01")).toEqual(supera(null));
+    // Sin nada en trámite se dice cuánto falta acreditar.
+    expect(await p.pedirNota("100.01")).toEqual(supera(null, "100.00"));
     expect((await p.pedirNota("100.00")).ok).toBe(true);
   });
 
@@ -133,14 +133,14 @@ describe.skipIf(base === null)("facturación: el tope de las notas de crédito",
     const incierta = exito(await p.pedirNota("121.00"));
     p.falsa.programar("INCIERTO");
     await p.validar(incierta.comprobanteId);
-    expect(await p.pedirNota("0.01")).toEqual(supera("121.00"));
+    expect(await p.pedirNota("0.01")).toEqual(supera("121.00", "0.00"));
   });
 
   it("una nota en CONFLICTO ocupa su importe y al descartarla lo libera: no queda trabado en el servidor", async () => {
     const p = await preparar();
     const nota = exito(await p.pedirNota("121.00"));
     await p.enConflicto(nota.comprobanteId);
-    expect(await p.pedirNota("121.00")).toEqual(supera("121.00"));
+    expect(await p.pedirNota("121.00")).toEqual(supera("121.00", "0.00"));
     const guardada = await dueno.query<{ estado: string; version: number }>(
       "select estado, version from comprobante where id = $1",
       [nota.comprobanteId],

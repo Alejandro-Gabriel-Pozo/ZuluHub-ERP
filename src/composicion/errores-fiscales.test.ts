@@ -621,12 +621,17 @@ describe("la causa de un error de ARCA elige el texto; el código sigue siendo e
 });
 
 describe("el tope de las notas de crédito", () => {
-  it("con algo en trámite dice cuánto; sin nada en trámite sale el genérico", () => {
-    expect(traducirErrorFiscal({ codigo: "NOTA_SUPERA_LO_FACTURADO", enTramite: "50.00" })).toEqual(
-      { codigo: "FISCAL_NOTA_EN_TRAMITE", parametros: { importe: "50.00" } },
-    );
-    expect(traducirErrorFiscal({ codigo: "NOTA_SUPERA_LO_FACTURADO", enTramite: null })).toEqual({
+  const traducir = (enTramite: string | null) =>
+    traducirErrorFiscal({ codigo: "NOTA_SUPERA_LO_FACTURADO", enTramite, falta: "600.00" });
+
+  it("con algo en trámite dice cuánto; sin nada en trámite, cuánto falta acreditar", () => {
+    expect(traducir("50.00")).toEqual({
+      codigo: "FISCAL_NOTA_EN_TRAMITE",
+      parametros: { importe: "50.00" },
+    });
+    expect(traducir(null)).toEqual({
       codigo: "FISCAL_NOTA_SUPERA_LO_FACTURADO",
+      parametros: { importe: "600.00" },
     });
   });
 });

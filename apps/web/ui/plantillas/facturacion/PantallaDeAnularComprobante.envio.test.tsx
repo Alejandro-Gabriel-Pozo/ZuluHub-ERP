@@ -209,36 +209,43 @@ describe("anular: el envío es idempotente por intento", () => {
   });
 });
 
-describe("anular: el rechazo por una nota en trámite", () => {
-  it("dice cuánto hay en trámite con el importe como en la pantalla, y entra a 360 px con la letra más grande", async () => {
-    const servidor = servidorFalso(() =>
-      Promise.resolve({
-        ok: false,
-        error: {
-          codigo: "FISCAL_NOTA_EN_TRAMITE",
-          clave: "error.fiscal_nota_en_tramite",
-          presentacion: "AVISO",
-          parametros: { importe: "1234567.89" },
-        },
-      }),
-    );
-    await page.viewport(360, 780);
-    document.documentElement.style.setProperty("--tipo-familia-cuerpo", "DejaVu Sans");
-    document.documentElement.style.fontSize = "28px";
-    try {
-      await render(enArmazon({ emitir: servidor.emitir }));
-      await conMotivo();
-      tocar(boton("Anular comprobante"));
-      const aviso = page.getByText(
-        /Hay una nota de crédito de \$\s1\.234\.567,89 en trámite en ARCA\./,
+describe("anular: el rechazo del tope de las notas", () => {
+  it.each([
+    [
+      "FISCAL_NOTA_EN_TRAMITE",
+      "error.fiscal_nota_en_tramite",
+      /Hay una nota de crédito de \$\s1\.234\.567,89 en trámite en ARCA\./,
+    ],
+    [
+      "FISCAL_NOTA_SUPERA_LO_FACTURADO",
+      "error.fiscal_nota_supera_lo_facturado",
+      /La nota no puede superar lo que falta acreditar de la factura: \$\s1\.234\.567,89\./,
+    ],
+  ] as const)(
+    "%s dice el importe como en la pantalla y entra a 360 px con la letra más grande",
+    async (codigo, clave, frase) => {
+      const servidor = servidorFalso(() =>
+        Promise.resolve({
+          ok: false,
+          error: { codigo, clave, presentacion: "AVISO", parametros: { importe: "1234567.89" } },
+        }),
       );
-      await expect.element(aviso).toBeVisible();
-      const el = aviso.element();
-      expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth);
-      expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(360);
-    } finally {
-      document.documentElement.style.fontSize = "";
-      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
-    }
-  });
+      await page.viewport(360, 780);
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", "DejaVu Sans");
+      document.documentElement.style.fontSize = "28px";
+      try {
+        await render(enArmazon({ emitir: servidor.emitir }));
+        await conMotivo();
+        tocar(boton("Anular comprobante"));
+        const aviso = page.getByText(frase);
+        await expect.element(aviso).toBeVisible();
+        const el = aviso.element();
+        expect(el.scrollWidth).toBeLessThanOrEqual(el.clientWidth);
+        expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(360);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+      }
+    },
+  );
 });

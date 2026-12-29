@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "La pantalla de anular propone lo que falta acreditar. Las notas de crédito autorizadas más las en trámite no superan el total de la factura.",
-  "que_cambia": "Cambia D-11: hay tope al emitir (DEC-FIS-068). Devolver plata sigue contando solo las autorizadas. La propuesta de la pantalla con las en trámite va en el PR de pantallas.",
+  "que_cambia": "Cambia D-11: hay tope al emitir (DEC-FIS-094). Devolver plata sigue contando solo las autorizadas. SUPUESTO: la propuesta de la pantalla descuenta las en trámite (se deduce del tope); va en el PR de pantallas.",
   "donde": "Dueño 28/12/2026 (vía Padre): que proponga lo que falta. Dueño 29/12/2026 (vía Padre), punto 2, opción A: autorizadas más en trámite no superan el total."
 }
