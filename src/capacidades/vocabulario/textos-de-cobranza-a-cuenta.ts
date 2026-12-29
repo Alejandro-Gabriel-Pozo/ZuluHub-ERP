@@ -69,6 +69,18 @@ export const TEXTOS_DE_COBRANZA_A_CUENTA = {
   "cuenta_corriente.saldo_a_favor.deuda": deSaldo("Deuda a la que se aplica"),
   "cuenta_corriente.saldo_a_favor.importe": deSaldo("Importe a aplicar"),
   "cuenta_corriente.saldo_a_favor.aplicar": deSaldo("Aplicar"),
+  "cuenta_corriente.saldo_a_favor.tope": {
+    porDefecto: "No podés aplicar más que el saldo a favor: {importe}.",
+    marcadores: ["importe"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-saldo-a-favor.ts",
+        nombre: "topeDelSaldoAFavor",
+      },
+    ] as const,
+    fuente: { decision: "DEC-CCL-053" },
+  },
   "cuenta_corriente.saldo_a_favor.deshacer": deSaldo("Deshacer"),
   "cuenta_corriente.movimiento.saldo_a_favor_aplicado": deSaldo("Saldo a favor aplicado"),
   "cuenta_corriente.cobro_a_cuenta.anular_titulo": deSaldo("Anular cobranza a cuenta"),

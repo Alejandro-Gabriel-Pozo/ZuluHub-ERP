@@ -260,7 +260,12 @@ export function PantallaDeCobrarDeuda({
         </div>
       </dl>
       {hoja.hayDeudaEnOtraSucursal ? <Aviso tono="aviso">{textos.otraSucursal}</Aviso> : null}
-      {hoja.tieneSaldoAFavor ? <AvisoDeSaldo textos={textos} href={hrefDeAplicarSaldo} /> : null}
+      {hoja.tieneSaldoAFavor ? (
+        <AvisoDeSaldo
+          textos={textos}
+          href={hoja.tieneSaldoAFavorAplicable ? (hrefDeAplicarSaldo ?? null) : null}
+        />
+      ) : null}
       {!hayDeuda ? null : (
         <fieldset className={estilos["marcas"]} disabled={congelado}>
           <legend>{textos.quePaga}</legend>

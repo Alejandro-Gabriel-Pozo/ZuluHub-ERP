@@ -203,7 +203,7 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Buscar", exact: true }).click();
       await pagina.getByRole("link", { name: sembrado.clienteNombre, exact: true }).click();
       await pagina.getByRole("link", { name: "Aplicar saldo a favor", exact: true }).click();
-      await pagina.waitForURL(`**${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/saldo-a-favor`);
+      await pagina.waitForURL(`**${RUTA_DE_COBRAR_DEUDA}/${c}/saldo-a-favor`);
       await pagina.waitForLoadState("networkidle");
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
       expect(await pagina.getByRole("link", { name: "Ver cuenta" }).count()).toBe(0);
@@ -219,6 +219,20 @@ describe.skipIf(base === null)(
       expect(
         await pagina.getByRole("button", { name: "Deshacer", exact: true }).first().isDisabled(),
       ).toBe(true);
+      // «Volver» regresa a la hoja de ese cliente (no a la ficha, que no puede ver) y ahí se cobra el resto.
+      await pagina.getByRole("link", { name: "Volver", exact: true }).click();
+      await pagina.waitForURL(`**${RUTA_DE_COBRAR_DEUDA}/${c}`);
+      await pagina.getByText("Total que debe", { exact: true }).waitFor();
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByRole("textbox", { name: "Importe" }).fill("100");
+      await pagina.getByRole("button", { name: "Cobrar $ 100,00", exact: true }).click();
+      const otraVez = pagina.getByRole("button", { name: "Sí, cobrar", exact: true });
+      await otraVez
+        .or(pagina.getByText("Cobro registrado", { exact: true }))
+        .first()
+        .waitFor();
+      if (await otraVez.isVisible()) await otraVez.click();
+      await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
       expect(vigilante.tomar()).toEqual([]);
     });
   },

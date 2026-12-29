@@ -56,6 +56,7 @@ const HOJA: HojaDeCobrarDeuda = {
   deudas: [deuda(1, "2026-12-02"), deuda(2, "2026-12-09")],
   hayDeudaEnOtraSucursal: false,
   tieneSaldoAFavor: false,
+  tieneSaldoAFavorAplicable: false,
   sucursal: "Centro",
   cajas: [
     {
@@ -156,11 +157,19 @@ describe("PantallaDeCobrarDeuda", () => {
 
   it("con saldo a favor ofrece aplicarlo solo a quien puede; sin saldo no lo ofrece", async () => {
     const enlace = () => page.getByRole("link", { name: "Aplicar saldo a favor" });
-    await pantalla({ hoja: { ...HOJA, tieneSaldoAFavor: true }, aplicar: "/aplicar" });
+    const conSaldo = { ...HOJA, tieneSaldoAFavor: true, tieneSaldoAFavorAplicable: true };
+    await pantalla({ hoja: conSaldo, aplicar: "/aplicar" });
+    await expect
+      .element(page.getByText("Este cliente tiene saldo a favor.", { exact: true }))
+      .toBeVisible();
     await expect.element(enlace()).toHaveAttribute("href", "/aplicar");
     expect(await violacionesDeAccesibilidad()).toEqual([]);
     await cleanup();
-    await pantalla({ hoja: { ...HOJA, tieneSaldoAFavor: true } });
+    await pantalla({ hoja: conSaldo });
+    expect(enlace().elements()).toHaveLength(0);
+    await cleanup();
+    // El saldo está en otra sucursal: no se ofrece aplicarlo desde acá.
+    await pantalla({ hoja: { ...HOJA, tieneSaldoAFavor: true }, aplicar: "/aplicar" });
     expect(enlace().elements()).toHaveLength(0);
     await cleanup();
     await pantalla({ aplicar: "/aplicar" });

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useId } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -18,9 +19,11 @@ import {
   pedidoDeAplicar,
   pedidoDeDeshacer,
   sePuedeAplicar,
+  topeSuperado,
   type HojaDeSaldoAFavor,
 } from "./modelo-de-saldo-a-favor";
-import type { TextosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
+import { topeDeLaDeuda } from "./textos-de-cobrar-deuda";
+import { topeDelSaldoAFavor, type TextosDeSaldoAFavor } from "./textos-de-saldo-a-favor";
 
 type Hecho = Readonly<{ yaExistia: boolean }>;
 type Accion = (pedido: unknown) => Promise<Respuesta<Hecho>>;
@@ -38,6 +41,8 @@ export type PropsDePantallaDeSaldoAFavor = Readonly<{
   puedeAplicar: boolean;
   /** `cuenta_corriente.deshacer_saldo_a_favor` (gerente o administrador): sin él, «Deshacer» sale apagado. */
   puedeDeshacer: boolean;
+  /** Por qué «Deshacer» está apagado (nombra el permiso que falta); `null` si se puede o no se sabe. */
+  motivoSinDeshacer?: string | null | undefined;
   aplicar: Accion;
   deshacer: Accion;
   /** La ficha de la cuenta, para quien puede verla; `null` sin ese permiso (no se ofrece). */
@@ -63,6 +68,7 @@ export function PantallaDeSaldoAFavor({
   conexion,
   puedeAplicar,
   puedeDeshacer,
+  motivoSinDeshacer,
   aplicar,
   deshacer,
   hrefDeLaFicha,
@@ -81,7 +87,9 @@ export function PantallaDeSaldoAFavor({
     esperaEntreVerificacionesMs,
   });
   const hecho = envio.estado.tipo === "hecho";
-  useRefrescarAlTerminar(hecho);
+  // También tras un rechazo: otra persona pudo haber usado el saldo, y lo que se muestra tiene que ser lo de la base.
+  useRefrescarAlTerminar(hecho || envio.estado.tipo === "rechazado");
+  const excedido = topeSuperado(hoja, creditoId, cargoId, importe);
   const congelado = envio.enCurso || envio.estado.tipo === "incierto" || hecho;
   const puede = sePuedeAplicar({ hoja, puede: puedeAplicar, creditoId, cargoId, importe });
 
@@ -118,6 +126,13 @@ export function PantallaDeSaldoAFavor({
         alCambiar={setImporte}
         deshabilitado={congelado}
       />
+      {excedido === null ? null : (
+        <Aviso tono="aviso">
+          {(excedido.de === "SALDO" ? topeDelSaldoAFavor : topeDeLaDeuda)(
+            formatearImporte(excedido.monto),
+          )}
+        </Aviso>
+      )}
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
       <div className={estilos["acciones"]}>
@@ -170,6 +185,7 @@ export function PantallaDeSaldoAFavor({
                     textos={textos}
                     conexion={conexion}
                     puede={puedeDeshacer}
+                    motivo={motivoSinDeshacer}
                     deshacer={deshacer}
                     esperaEntreVerificacionesMs={esperaEntreVerificacionesMs}
                   />
@@ -189,6 +205,7 @@ function FilaDeAplicacion({
   textos,
   conexion,
   puede,
+  motivo,
   deshacer,
   esperaEntreVerificacionesMs,
 }: Readonly<{
@@ -197,6 +214,7 @@ function FilaDeAplicacion({
   textos: TextosDeSaldoAFavor;
   conexion: TextosDeConexion;
   puede: boolean;
+  motivo: string | null | undefined;
   deshacer: Accion;
   esperaEntreVerificacionesMs: number | undefined;
 }>) {
@@ -215,7 +233,7 @@ function FilaDeAplicacion({
         <Boton
           variante="secundaria"
           deshabilitado={!puede || hecho || envio.bloqueado}
-          motivo={envio.motivoQueNoPuede}
+          motivo={puede ? envio.motivoQueNoPuede : (motivo ?? undefined)}
           enviando={envio.enCurso}
           textoEnviando={conexion.enviando}
           alTocar={() => {

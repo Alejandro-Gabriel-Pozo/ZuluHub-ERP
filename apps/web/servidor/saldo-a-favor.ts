@@ -11,7 +11,7 @@ import {
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
-import { puedeLaAccion } from "./permisos-de-la-persona";
+import { ofertaConNombreDelPermiso, puedeLaAccion } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -56,6 +56,16 @@ export function puedeAplicarSaldoAFavor(contexto: ContextoOperativo): Promise<bo
 
 export function puedeDeshacerAplicacionDeSaldo(contexto: ContextoOperativo): Promise<boolean> {
   return puedeLaAccion(contexto, "cuenta_corriente.deshacer_saldo_a_favor");
+}
+
+/** Por qué «Deshacer» sale apagado (nombra el permiso); `null` si se puede o no se pudo saber. */
+export async function motivoSinDeshacerAplicacion(
+  contexto: ContextoOperativo,
+): Promise<string | null> {
+  return (
+    (await ofertaConNombreDelPermiso(contexto, "cuenta_corriente.deshacer_saldo_a_favor")).motivo ??
+    null
+  );
 }
 
 /** El enlace a la ficha solo se ofrece a quien puede abrirla. */

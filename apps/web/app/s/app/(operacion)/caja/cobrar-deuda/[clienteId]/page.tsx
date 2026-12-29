@@ -10,7 +10,7 @@ import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetall
 import { textosDeCobrar } from "../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { PantallaDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente";
 import { textosDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda";
-import { rutaDelSaldoAFavor } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
+import { rutaDelSaldoAFavorAlCobrar } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import {
   buscarCobroDeDeudaAccion,
   cobrarDeudaAccion,
@@ -61,7 +61,7 @@ export default async function PaginaDeCobrarDeuda({ params, searchParams }: Prop
           // Identificadores opacos: otro usuario en el mismo dispositivo no lee ni reintenta el intento ajeno.
           intentoDe={`${contexto.empresaId}:${contexto.personaId ?? ""}:${clienteId}`}
           cobroReciente={cobroRecienteAccion}
-          hrefDeAplicarSaldo={aplica ? rutaDelSaldoAFavor(clienteId) : null}
+          hrefDeAplicarSaldo={aplica ? rutaDelSaldoAFavorAlCobrar(clienteId) : null}
           ticketId={typeof ticket === "string" ? ticket : undefined}
         />
       );

@@ -43,3 +43,6 @@ export function textosDeSaldoAFavor(): TextosDeSaldoAFavor {
     mostrador: texto({}, "navegacion.grupo.mostrador"),
   };
 }
+
+export const topeDelSaldoAFavor = (importe: string): string =>
+  texto({}, "cuenta_corriente.saldo_a_favor.tope", { importe });

@@ -15,6 +15,7 @@ export type TextosDeCobrarDeuda = Readonly<{
   quePaga: string;
   otraSucursal: string;
   saldoAFavor: string;
+  saldoAFavorParaAplicar: string;
   aplicarSaldo: string;
   movimiento: string;
   caja: string;
@@ -46,6 +47,7 @@ export function textosDeCobrarDeuda(): TextosDeCobrarDeuda {
     quePaga: texto({}, "cuenta_corriente.cobrar_deuda.que_paga"),
     otraSucursal: texto({}, "cuenta_corriente.cobrar_deuda.otra_sucursal"),
     saldoAFavor: texto({}, "cuenta_corriente.cobrar_deuda.saldo_a_favor"),
+    saldoAFavorParaAplicar: texto({}, "cuenta_corriente.cobrar_deuda.saldo_a_favor_para_aplicar"),
     aplicarSaldo: texto({}, "cuenta_corriente.saldo_a_favor.aplicar_titulo"),
     movimiento: texto({}, "cuenta_corriente.movimiento.movimiento"),
     caja: texto({}, "cuenta_corriente.cobro.caja"),

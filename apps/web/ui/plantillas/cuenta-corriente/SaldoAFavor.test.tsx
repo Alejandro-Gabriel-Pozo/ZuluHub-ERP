@@ -119,7 +119,7 @@ describe("PantallaDeSaldoAFavor", () => {
       page.getByRole("combobox", { name: "Saldo a favor" }),
       "credito-2",
     );
-    await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "300");
+    await userEvent.fill(page.getByRole("textbox", { name: "Importe a aplicar" }), "200");
     await userEvent.dblClick(boton("Aplicar"));
     await vi.waitFor(() => {
       expect(refrescar).toHaveBeenCalled();
@@ -131,8 +131,28 @@ describe("PantallaDeSaldoAFavor", () => {
       clienteId: "cliente-1",
       creditoId: "credito-2",
       cargoId: "cargo-1",
-      monto: "300.00",
+      monto: "200.00",
     });
+  });
+
+  it("un importe mayor que el saldo elegido o que la deuda se dice antes de mandar, y «Aplicar» queda apagado", async () => {
+    const { aplicar } = await saldo();
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: "Saldo a favor" }),
+      "credito-2",
+    );
+    const importe = page.getByRole("textbox", { name: "Importe a aplicar" });
+    await userEvent.fill(importe, "200,01");
+    await expect
+      .element(
+        page.getByText("No podés aplicar más que el saldo a favor: $ 200,00.", { exact: true }),
+      )
+      .toBeVisible();
+    await expect.element(boton("Aplicar")).toBeDisabled();
+    await userEvent.fill(importe, "200");
+    await expect.element(boton("Aplicar")).toBeEnabled();
+    expect(aplicar).not.toHaveBeenCalled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
   it("deshacer manda el par sin importe", async () => {

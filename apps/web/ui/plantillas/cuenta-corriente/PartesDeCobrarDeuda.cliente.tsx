@@ -142,21 +142,22 @@ export function ReciboDeLoQueYaEntro({
   );
 }
 
-/** El cliente tiene saldo a favor: se avisa y, a quien puede aplicarlo, se le ofrece el camino. */
+/**
+ * El cliente tiene saldo a favor. A quien puede aplicarlo (y lo tiene a la vista en sus sucursales) se le dice y se le ofrece el camino; al resto, el aviso de siempre.
+ */
 export function AvisoDeSaldo({
   textos,
   href,
-}: Readonly<{ textos: TextosDeCobrarDeuda; href: string | null | undefined }>) {
+}: Readonly<{ textos: TextosDeCobrarDeuda; href: string | null }>) {
+  if (href === null) return <Aviso tono="aviso">{textos.saldoAFavor}</Aviso>;
   return (
     <>
-      <Aviso tono="aviso">{textos.saldoAFavor}</Aviso>
-      {typeof href !== "string" ? null : (
-        <p>
-          <EnlaceDeAccion href={href} variante="secundaria">
-            {textos.aplicarSaldo}
-          </EnlaceDeAccion>
-        </p>
-      )}
+      <Aviso tono="aviso">{textos.saldoAFavorParaAplicar}</Aviso>
+      <p>
+        <EnlaceDeAccion href={href} variante="secundaria">
+          {textos.aplicarSaldo}
+        </EnlaceDeAccion>
+      </p>
     </>
   );
 }

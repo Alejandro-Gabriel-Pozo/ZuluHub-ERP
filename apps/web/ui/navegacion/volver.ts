@@ -13,6 +13,7 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/caja/cajas/nuevo": "/caja/cajas",
   "/caja/cuenta-corriente/[parteId]": "/caja/cuenta-corriente",
   "/caja/cobrar-deuda/[clienteId]": "/caja/cobrar-deuda",
+  "/caja/cobrar-deuda/[clienteId]/saldo-a-favor": "/caja/cobrar-deuda/[clienteId]",
   "/caja/cuenta-corriente/[parteId]/cobrar": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/condiciones": "/caja/cuenta-corriente/[parteId]",
