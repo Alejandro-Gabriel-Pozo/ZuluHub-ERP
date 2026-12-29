@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
@@ -37,6 +38,8 @@ export function VentanaDePonerPrecio({
   // La primera opción que hay: una tarifa o, sin ninguna, «A mano».
   const [elegida, setElegida] = useState(poner.opciones[0]?.valor ?? "");
   const [total, setTotal] = useState("");
+  const [motivo, setMotivo] = useState("");
+  const pideMotivo = poner.pideMotivo === true;
   const tarifa = poner.tarifas.find((t) => t.tarifaId === elegida);
   const aMano = tarifa === undefined && poner.aMano;
   // El reparto del total escrito. `para` dice de qué total es: uno de otro total no vale.
@@ -84,7 +87,7 @@ export function VentanaDePonerPrecio({
       confirmar={textos.guardar}
       cancelar={textos.volver}
       cerrar={textos.cerrar}
-      completo={previa !== null}
+      completo={previa !== null && (!pideMotivo || motivo.trim() !== "")}
     >
       {/* Sin tarifas no hay nada que elegir: queda solo el importe. */}
       {poner.tarifas.length === 0 ? null : (
@@ -124,6 +127,16 @@ export function VentanaDePonerPrecio({
             </div>
           </dl>
         </>
+      )}
+      {!pideMotivo ? null : (
+        <Campo
+          dato="motivo-del-precio"
+          etiqueta={textos.motivo}
+          nombre="motivo"
+          valor={motivo}
+          alCambiar={setMotivo}
+          autoComplete="off"
+        />
       )}
       {poner.nota === null ? null : <p className={estilos["suave"]}>{poner.nota}</p>}
     </VentanaDeReservas>

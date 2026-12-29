@@ -5,7 +5,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { estaAbierta } from "../dominio/estadias";
+import { admitePrecioNuevo, estaAbierta } from "../dominio/estadias";
 import {
   nochesSinPrecio,
   repartirElTotal,
@@ -87,11 +87,15 @@ export async function opcionesDePrecioEnTx(
       vigentes.map((r) => r.noche),
     ),
   );
-  if (libres.size === 0 || !estaAbierta(estadia.estado)) {
+  if (libres.size === 0 || !admitePrecioNuevo(estadia.estado)) {
     return ok({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: false });
   }
   const puede = async (accion: ClaveAccion) =>
     (await exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto))).ok;
+  // Después de la salida, sin «ajustar el precio pactado» no se ofrece ninguna forma: la ficha dice que hay que pedirlo (DEC-RES-124).
+  if (!estaAbierta(estadia.estado) && !(await puede("estadias.ajustar_precio"))) {
+    return ok({ faltaParaLasTarifas: "estadias.pactar_precio", tarifas: [], hayConcepto: true });
+  }
   const falta = !(await puede("estadias.pactar_precio"))
     ? "estadias.pactar_precio"
     : !(await puede("tarifas.ver"))
@@ -123,7 +127,7 @@ export async function repartoAManoEnTx(
   estadia: Estadia,
   total: string,
 ): Promise<R<RepartoAMano>> {
-  if (!estaAbierta(estadia.estado)) return err("ESTADIA_CERRADA");
+  if (!admitePrecioNuevo(estadia.estado)) return err("ESTADIA_CERRADA");
   const vigentes = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
   const libres = nochesSinPrecio(
     estadia.entrada as FechaCivil,

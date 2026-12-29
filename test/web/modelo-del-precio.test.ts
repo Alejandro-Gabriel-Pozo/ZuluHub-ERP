@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { precioDe } from "../../apps/web/ui/plantillas/reservas/modelo-del-precio";
+import {
+  loQueSePuedeConElPrecio,
+  precioDe,
+} from "../../apps/web/ui/plantillas/reservas/modelo-del-precio";
 
 /**
  * «Poner precio» en la ficha: qué sale según lo que la persona puede y lo que hay. Previene: nombrar un permiso que no alcanza para cargar el precio, y ofrecer una
@@ -91,5 +94,47 @@ describe("«Poner precio»: la nota de la ventana y el total en $ 0", () => {
     expect(con(false)).toBe(
       "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Dar una noche de cortesía».",
     );
+  });
+});
+
+describe("después de la salida (DEC-RES-123 y 124)", () => {
+  const PRECIO = {
+    noches: [
+      {
+        noche: "2026-12-12",
+        total: "100.00",
+        regalable: true,
+        conceptos: [{ id: "c", producto: "Alojamiento", importe: "100.00" }],
+      },
+      { noche: "2026-12-13", total: null, regalable: true, conceptos: [] },
+    ],
+    total: "100.00",
+    opciones: { faltaParaLasTarifas: null, tarifas: [], hayConcepto: true },
+  };
+  const ver = (ofertas: Parameters<typeof loQueSePuedeConElPrecio>[1]) =>
+    precioDe(PRECIO, loQueSePuedeConElPrecio("FINALIZADA", ofertas), {});
+  const TODO = { ajustarPrecio: true, copiarPrecio: true, darCortesia: true };
+
+  it("ofrece editar y cortesía en la noche con precio y «Poner precio» con motivo; no quitar ni copiar", () => {
+    const r = ver(TODO);
+    expect(r?.noches.map((n) => [n.editar, n.quitar, n.copiar, n.cortesia])).toEqual([
+      [true, false, false, true],
+      [false, false, false, false],
+    ]);
+    expect(r?.poner).toMatchObject({ tipo: "VENTANA", pideMotivo: true });
+  });
+
+  it("sin permiso de ajustar no hay editar ni «Poner precio» a mano", () => {
+    const r = ver({ ajustarPrecio: false });
+    expect(r?.noches.every((n) => !n.editar && !n.cortesia)).toBe(true);
+    expect(r?.poner?.tipo).toBe("AVISO");
+  });
+
+  it("en una abierta no se pide motivo y una cancelada no ofrece nada", () => {
+    const abierta = precioDe(PRECIO, loQueSePuedeConElPrecio("EN_CASA", TODO), {});
+    expect(abierta?.poner).not.toHaveProperty("pideMotivo");
+    const cancelada = precioDe(PRECIO, loQueSePuedeConElPrecio("CANCELADA", TODO), {});
+    expect(cancelada?.poner).toBeNull();
+    expect(cancelada?.noches.every((n) => !n.editar && !n.cortesia)).toBe(true);
   });
 });

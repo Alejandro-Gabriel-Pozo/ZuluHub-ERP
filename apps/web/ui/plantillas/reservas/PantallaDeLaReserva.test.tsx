@@ -581,6 +581,28 @@ describe("PantallaDeLaReserva", () => {
       expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ tarifaId: "t1" });
     });
 
+    it("después de la salida pide el motivo: sin él «Guardar» queda apagado, y viaja con el pedido (DEC-RES-123 y 124)", async () => {
+      enviados.length = 0;
+      const datos = conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true });
+      await mostrar(
+        {
+          ...datos,
+          habitaciones: datos.habitaciones.map((h) => ({ ...h, estado: "FINALIZADA" as const })),
+        },
+        { ajustarPrecio: true },
+      );
+      const ventana = await abrir();
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeDisabled();
+      await userEvent.fill(ventana.getByLabelText("Motivo"), "Faltaba cargarla");
+      await userEvent.click(guardar);
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({
+        tarifaId: "t1",
+        motivo: "Faltaba cargarla",
+      });
+    });
+
     it("a mano muestra el reparto antes de dejar guardar, y viaja lo que se vio", async () => {
       enviados.length = 0;
       await mostrar(conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }), {

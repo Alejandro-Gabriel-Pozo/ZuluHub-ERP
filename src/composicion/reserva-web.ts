@@ -195,9 +195,8 @@ export async function verLaReserva(
         d.consultas().precioDeLaEstadia(contexto, { estadiaId: e.id }),
       );
       if (precio === null) continue;
-      const faltan =
-        (e.estado === "CONFIRMADA" || e.estado === "EN_CASA") &&
-        precio.noches.some((n) => n.total === null);
+      // Acá no entran canceladas ni no presentadas: a todas las demás se les puede completar (DEC-RES-124).
+      const faltan = precio.noches.some((n) => n.total === null);
       const opciones = faltan
         ? await parte(d, () => d.consultas().opcionesDePrecio(contexto, { estadiaId: e.id }))
         : null;
