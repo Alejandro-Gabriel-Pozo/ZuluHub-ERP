@@ -43,6 +43,7 @@ const forma = z.strictObject({
   facturas: z
     .array(z.strictObject({ comprobanteId: identificador, importe: texto }))
     .max(MAXIMO_DE_FACTURAS_DEL_PEDIDO),
+  sinArchivosDe: z.array(identificador).max(1).optional(),
 });
 
 export function leerLoPedible(

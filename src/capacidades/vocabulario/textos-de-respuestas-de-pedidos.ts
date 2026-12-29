@@ -31,6 +31,16 @@ const USO_AL_PEDIR = [
 /** Por qué no salió el correo, en el detalle del pedido: el dueño pidió avisarlo; las palabras las aceptó el orquestador por delegación. */
 const DEL_MOTIVO = { decision: "DEC-COM-237" } as const;
 
+/** Cuando los archivos de un pedido pasan lo que admite un correo: las palabras del dueño (25/12/2026), transmitidas por el orquestador. */
+const DE_LOS_ARCHIVOS = { decision: "DEC-COM-271" } as const;
+const USO_AL_PEDIR_PAGO = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedir-pago.ts",
+    nombre: "textosDePedirPago",
+  },
+] as const;
+
 /** Los archivos que llegan por correo (0280): las dos frases que aprobó el dueño (25/12/2026) y los motivos, pendientes. */
 const DEL_DUENO_ADJUNTOS = { decision: "DEC-COM-248" } as const;
 const DE_LOS_MOTIVOS = { decision: "DEC-COM-249" } as const;
@@ -120,6 +130,24 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     porDefecto: "Hubo un pago o cambió la deuda de una factura",
     usos: USO_DE_PEDIDOS,
     fuente: DEL_MOTIVO,
+  },
+  "compras.pedidos_de_pago.archivos_exceden": {
+    porDefecto:
+      "Los archivos de {proveedor} pesan más de lo que admite un mail. Sacá facturas o mandalo sin archivos.",
+    marcadores: ["proveedor"],
+    largoMaximo: 120,
+    usos: USO_AL_PEDIR_PAGO,
+    fuente: DE_LOS_ARCHIVOS,
+  },
+  "compras.pedidos_de_pago.sacar_facturas": {
+    porDefecto: "Sacar facturas",
+    usos: USO_AL_PEDIR_PAGO,
+    fuente: DE_LOS_ARCHIVOS,
+  },
+  "compras.pedidos_de_pago.mandar_sin_archivos": {
+    porDefecto: "Mandar sin archivos",
+    usos: USO_AL_PEDIR_PAGO,
+    fuente: DE_LOS_ARCHIVOS,
   },
   "compras.pedidos_de_pago.cerrar": {
     porDefecto: "Cerrar pedido",

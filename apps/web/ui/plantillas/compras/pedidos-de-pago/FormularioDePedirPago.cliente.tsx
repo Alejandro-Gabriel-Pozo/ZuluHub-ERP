@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Aviso } from "../../../componentes/Aviso";
+import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
 import { CampoImporte } from "../../../componentes/CampoImporte";
-import { Aviso } from "../../../componentes/Aviso";
 import { Casilla } from "../../../componentes/Casilla";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
 import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
@@ -41,6 +42,8 @@ export type PropsDeFormularioDePedirPago = Readonly<{
   /** A dónde vuelve «Cancelar» (la ficha del proveedor). */
   rutaDeVuelta: string;
   textos: TextosDePedirPago;
+  /** El nombre del proveedor, para el aviso de archivos que pesan demasiado. */
+  proveedor: string;
 }>;
 
 const INICIAL: ResultadoDePedirPago = { estado: "INICIAL" };
@@ -58,6 +61,7 @@ export function FormularioDePedirPago({
   facturas,
   rutaDeVuelta,
   textos,
+  proveedor,
 }: PropsDeFormularioDePedirPago) {
   const router = useRouter();
   const [importes, setImportes] = useState<Readonly<Record<string, string>>>({});
@@ -67,6 +71,14 @@ export function FormularioDePedirPago({
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
+  // «Mandar sin archivos» es el mismo envío con un «sí» aparte; cualquier otro envío lo manda vacío. NO es un botón de envío: si lo fuera, sería el primero del formulario y Enter en un campo lo dispararía.
+  const formulario = useRef<HTMLFormElement>(null);
+  const sinArchivos = useRef<HTMLInputElement>(null);
+  const marcarSinArchivos = (valor: "" | "si") => {
+    if (sinArchivos.current !== null) sinArchivos.current.value = valor;
+  };
+  const [rechazoDescartado, setRechazoDescartado] = useState<ResultadoDePedirPago | null>(null);
+  const pesanDemasiado = resultado.estado === "ERROR" && resultado.error.campo === "archivos";
   useEffect(() => {
     if (ruta !== null) window.location.assign(ruta);
   }, [ruta]);
@@ -79,7 +91,15 @@ export function FormularioDePedirPago({
   const importeDe = (f: FacturaPedible) => importes[f.comprobanteId] ?? f.pendiente;
   const listo = marcadas.length > 0 && marcadas.every((f) => esPositivo(importeDe(f)));
   return (
-    <form action={envio.enviar} onReset={sinReiniciar}>
+    <form
+      ref={formulario}
+      action={(datos) => {
+        envio.enviar(datos);
+        // Los datos ya salieron con lo elegido: el próximo envío arranca sin el «sí».
+        marcarSinArchivos("");
+      }}
+      onReset={sinReiniciar}
+    >
       <ProveedorDeEnvioDeFormulario value={envio.enviando}>
         <Pila separacion={3}>
           <Texto>{textos.elegirFacturas}</Texto>
@@ -91,6 +111,8 @@ export function FormularioDePedirPago({
                 marcada={elegidas[f.comprobanteId] === true}
                 alCambiar={(marcada) => {
                   setElegidas((actuales) => ({ ...actuales, [f.comprobanteId]: marcada }));
+                  // Con otras facturas elegidas el aviso de antes ya no dice la verdad.
+                  setRechazoDescartado(resultado);
                 }}
               />
               {elegidas[f.comprobanteId] === true ? (
@@ -129,7 +151,44 @@ export function FormularioDePedirPago({
               </Aviso>
             ),
           )}
-          {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
+          <input ref={sinArchivos} type="hidden" name="sinArchivos" defaultValue="" />
+          {resultado.estado === "ERROR" && !pesanDemasiado ? (
+            <ErrorDeRespuesta error={resultado.error} />
+          ) : null}
+          {pesanDemasiado && resultado !== rechazoDescartado ? (
+            <Aviso
+              tono="aviso"
+              accion={
+                <Pila separacion={2}>
+                  <Boton
+                    variante="secundaria"
+                    alTocar={() => {
+                      setRechazoDescartado(resultado);
+                      // El botón desaparece con el aviso: el foco va a la primera factura elegida, que es lo que se va a sacar.
+                      formulario.current
+                        ?.querySelector<HTMLInputElement>('input[type="checkbox"]:checked')
+                        ?.focus();
+                    }}
+                  >
+                    {textos.sacarFacturas}
+                  </Boton>
+                  <Boton
+                    variante="secundaria"
+                    enviando={envio.enviando}
+                    deshabilitado={!listo || envio.incierto || !envio.enLinea}
+                    alTocar={() => {
+                      marcarSinArchivos("si");
+                      formulario.current?.requestSubmit();
+                    }}
+                  >
+                    {textos.mandarSinArchivos}
+                  </Boton>
+                </Pila>
+              }
+            >
+              <Texto>{textos.archivosExceden.replace("{proveedor}", () => proveedor)}</Texto>
+            </Aviso>
+          ) : null}
           <BotonesDeGuardarConReintento
             listo={listo}
             envio={envio}
