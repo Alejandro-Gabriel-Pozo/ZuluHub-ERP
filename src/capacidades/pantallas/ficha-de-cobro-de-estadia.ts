@@ -4,10 +4,10 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * LA FICHA DE «REGISTRAR COBRO» de una estadía (T5): el saldo, la caja, uno o varios medios y «Cobrar {importe}». No tiene fila de menú: se llega con «Registrar cobro» desde la habitación de la reserva.
  * No tiene textos propios: reusa los ya aprobados de los otros cobros. La comprueba `test/web/ficha-de-reservas.test.ts`.
  */
-const DEL_28 = {
+const DEL_29 = {
   decidio:
-    "el dueño, 29/12/2026: los textos «Registrar cobros de reservas» y «Registrar cobro» (DEC-RES-129)",
-  donde: "arquitectura/decisiones/registro/DEC-RES-129.json del repositorio de código",
+    "el dueño, 29/12/2026: los textos «Registrar cobros de reservas» y «Registrar cobro» (acta A-94, punto 10)",
+  donde: "arquitectura/decisiones/autorizaciones-del-dueno.md (A-94) del repositorio de código",
 } as const;
 const YA_APROBADO = {
   decidio: "el dueño, textos ya aprobados en otras pantallas, que se reusan tal cual",
@@ -15,7 +15,7 @@ const YA_APROBADO = {
     "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md; src/capacidades/vocabulario",
 } as const;
 const PAGINA = "apps/web/app/s/app/(operacion)/reservas/cobro/page.tsx";
-const de = (fuente: typeof DEL_28 | typeof YA_APROBADO) => ({ usos: [PAGINA], fuente });
+const de = (fuente: typeof DEL_29 | typeof YA_APROBADO) => ({ usos: [PAGINA], fuente });
 
 export const FICHA_DE_COBRO_DE_ESTADIA = {
   archivos: [
@@ -40,7 +40,7 @@ export const FICHA_DE_COBRO_DE_ESTADIA = {
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   estadoDeLaFicha: "EN_CONSTRUCCION",
   textos: {
-    "reservas.reserva.registrar_cobro": de(DEL_28),
+    "reservas.reserva.registrar_cobro": de(DEL_29),
     "reservas.bloqueos.habitacion": de(YA_APROBADO),
     "cuenta_corriente.lista.saldo": de(YA_APROBADO),
     "cuenta_corriente.cobro.caja": de(YA_APROBADO),

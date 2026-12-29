@@ -24,7 +24,7 @@ export type SalidaDeCobrarACuenta = Readonly<{
   asientoDeSenaId?: string;
 }>;
 
-/** A quién se le puede cobrar. `TAMBIEN_ALTA_RAPIDA` vale solo para una seña (DEC-RES-128): el huésped cargado al paso, sin rol de cliente. */
+/** A quién se le puede cobrar. `TAMBIEN_ALTA_RAPIDA` vale solo para una seña (acta A-94, punto 11): el huésped cargado al paso, sin rol de cliente. */
 export type QuienPuedeCobrarse = "CLIENTE_IDENTIFICADO" | "TAMBIEN_ALTA_RAPIDA";
 
 /**

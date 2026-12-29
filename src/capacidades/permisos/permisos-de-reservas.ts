@@ -59,7 +59,7 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.cargar_consumo": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Volver a «sí» en «Permite cargar consumos a la habitación» (dueño, 25/12/2026); pasarlo a «no» va con `estadias.editar`. Delegable.
   "estadias.habilitar_consumos": ["GERENTE", "ADMINISTRADOR"],
-  // Cobrar la seña de una estadía (DEC-RES-129): recepción u operador, gerente y administrador, delegable. Además exige el permiso de Caja.
+  // Cobrar la seña de una estadía (acta A-94, punto 10): recepción u operador, gerente y administrador, delegable. Además exige el permiso de Caja.
   "reservas.registrar_cobro": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["reservas"]["acciones"],

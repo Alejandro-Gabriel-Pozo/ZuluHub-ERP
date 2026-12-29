@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-128",
   "fecha": "2026-12-28",
-  "quien": "dueño",
+  "quien": "padre",
   "tipo": "DINERO",
-  "estado": "CONFIRMADA",
+  "estado": "PENDIENTE_DE_OK",
   "decision": "La seña de una estadía se le puede cobrar a un huésped de alta rápida, sin rol de cliente. Un saldo a favor o una deuda siguen pidiendo cliente identificado.",
-  "que_cambia": "Recepción cobra la seña sin completar la ficha. Sin documento no queda saldo a favor: si se cancela, la seña se devuelve, se retiene o queda pendiente de resolver.",
-  "donde": "Dueño, 29/12/2026, punto 11, opción A (transmitido por Padre)."
+  "que_cambia": "Supuesto del orquestador, sin OK del dueño: recepción cobra la seña sin completar la ficha. Si no, habría que identificar al huésped antes de cobrarle.",
+  "donde": "Orquestador 29/12/2026 (plan de T5): «queda como SUPUESTO mío declarado»."
 }

@@ -207,8 +207,7 @@ export const CATALOGO_DE_PERILLAS = {
     base: { limite: "ILIMITADO" },
     modulo: "administracion",
   },
-  // Cobrar la seña de una estadía (dueño, 29/12/2026: «el cobro de señas en el sistema se habilita en un cliente recién cuando están los dos», el cobro y su facturación; «hasta entonces el botón no
-  // aparece»). Base apagada: la plataforma la enciende por empresa. La verifica `registrarCobroDeEstadia` con `exigirPerilla`.
+  // Cobrar la seña de una estadía. Base apagada: la plataforma la enciende por empresa cuando el negocio quiera. La verifica `registrarCobroDeEstadia` con `exigirPerilla`.
   cobro_de_senas: {
     ambito: "EMPRESA",
     tipo: "INTERRUPTOR",

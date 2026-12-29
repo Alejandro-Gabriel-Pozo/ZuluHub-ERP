@@ -238,7 +238,7 @@ export function casosDelCobroDeEstadia(): void {
       );
     });
 
-    it("al huésped de alta rápida, sin rol de cliente, se le puede cobrar la seña (DEC-RES-128)", async () => {
+    it("al huésped de alta rápida, sin rol de cliente, se le puede cobrar la seña (acta A-94, punto 11)", async () => {
       const id = await estadia("200", { conFicha: false });
       const parteId = randomUUID();
       await m.dueno.query(

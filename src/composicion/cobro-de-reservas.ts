@@ -19,7 +19,7 @@ import type { TxDeApp } from "./conexiones";
 /** La transacción de la cobranza a cuenta más la lectura del ingreso, para saber de qué sucursal es la caja. */
 type TxDeCobroDeSena = TxDeCobranzaACuenta & Pick<TxDeApp, "movimientosDeDinero">;
 
-/** La seña se le puede tomar también a un alta rápida (DEC-RES-128); eso lo fija este código, nunca el pedido. */
+/** La seña se le puede tomar también a un alta rápida (acta A-94, punto 11); eso lo fija este código, nunca el pedido. */
 export function crearSenaParaReservas<Tx extends TxDeCobroDeSena>(
   reglas: ReglasDeEmpresa,
 ): SenaParaReservas<Tx, ErrorAlCobrarAlClienteEnTx> {

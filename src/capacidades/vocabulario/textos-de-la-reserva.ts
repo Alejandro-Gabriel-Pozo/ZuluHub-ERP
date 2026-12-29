@@ -25,7 +25,7 @@ const conPermiso = (porDefecto: string) =>
   ({ ...delDueño(porDefecto), marcadores: ["permiso"] }) as const;
 
 export const TEXTOS_DE_LA_RESERVA = {
-  // El botón de la seña: textos confirmados por el dueño (DEC-RES-129).
+  // El botón de la seña: textos confirmados por el dueño (acta A-94, punto 10).
   "reservas.reserva.registrar_cobro": {
     porDefecto: "Registrar cobro",
     usos: ["DE_FICHA"],
