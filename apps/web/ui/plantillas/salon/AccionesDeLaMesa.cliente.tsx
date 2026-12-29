@@ -2,6 +2,7 @@
 
 import { Boton } from "../../componentes/Boton.cliente";
 import { useSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { useEnLinea } from "../../patrones/useEnLinea";
 import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilos from "./PantallaDeLaMesa.module.css";
 
@@ -50,11 +51,13 @@ export function AccionesDeLaMesa({
   alCambiarDeMesa,
 }: PropsDeAccionesDeLaMesa) {
   const sinConfirmar = useSinConfirmar(cuentaId);
+  // Volver a la hoja es ir a otra página: sin conexión daría la del navegador y se perdería lo sin confirmar, igual que «Volver» (DEC-VEN-171).
+  const enLinea = useEnLinea();
   return (
     <div className={estilos["acciones"]}>
       {puedeCobrar ? (
         <Boton
-          deshabilitado={ocupado || (cobrarApagado && !sinConfirmar)}
+          deshabilitado={ocupado || (sinConfirmar ? !enLinea : cobrarApagado)}
           motivo={
             sinConfirmar
               ? undefined
