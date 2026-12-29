@@ -87,6 +87,7 @@ describe("«Pedir el pago»", () => {
       .element(page.getByRole("button", { name: "Sacar facturas" }))
       .not.toBeInTheDocument();
     await expect.element(page.getByRole("checkbox")).toBeChecked();
+    await expect.element(page.getByRole("checkbox")).toHaveFocus();
 
     // Al cambiar las facturas elegidas el aviso de antes se va.
     await enviar().click();

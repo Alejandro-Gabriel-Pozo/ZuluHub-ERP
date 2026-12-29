@@ -146,6 +146,10 @@ export function FormularioDePedirPago({
                     variante="secundaria"
                     alTocar={() => {
                       setRechazoDescartado(resultado);
+                      // El botón desaparece con el aviso: el foco va a la primera factura elegida, que es lo que se va a sacar.
+                      formulario.current
+                        ?.querySelector<HTMLInputElement>('input[type="checkbox"]:checked')
+                        ?.focus();
                     }}
                   >
                     {textos.sacarFacturas}
