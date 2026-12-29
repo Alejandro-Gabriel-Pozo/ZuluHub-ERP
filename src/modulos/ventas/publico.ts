@@ -10,6 +10,7 @@ export {
   type ErrorDeTicketACobrar,
   type TicketACobrar,
 } from "./consultas/ticket-a-cobrar";
+export type { VentaDeLaCuenta } from "./consultas/venta-de-la-cuenta";
 export type { DependenciasDeVentas, TxDeVentas } from "./casos-de-uso/contrato";
 export type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./consultas/contrato";
 export type { ErrorDeVentas } from "./casos-de-uso/errores";
