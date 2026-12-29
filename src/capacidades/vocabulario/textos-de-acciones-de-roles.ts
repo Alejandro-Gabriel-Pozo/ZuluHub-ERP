@@ -1,6 +1,5 @@
 import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
 import { TEXTOS_DE_ACCIONES_DE_ESTADIAS } from "./textos-de-acciones-de-estadias";
-import { TEXTOS_DE_ACCIONES_DE_FACTURA_T } from "./textos-de-acciones-de-factura-t";
 import { TEXTOS_DE_ACCIONES_DE_OTROS_MODULOS } from "./textos-de-acciones-de-otros-modulos";
 import { TEXTOS_DE_ACCIONES_DE_PEDIDOS_DE_PAGO } from "./textos-de-acciones-de-pedidos-de-pago";
 import { TEXTOS_DE_ACCIONES_DE_STOCK } from "./textos-de-acciones-de-stock";
@@ -66,7 +65,6 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.emisores.validar_regla": nombre("Confirmar la regla del emisor fiscal"),
   "roles.accion.comprobantes.emitir": nombre("Emitir comprobantes"),
   "roles.accion.comprobantes.ver": nombre("Ver los comprobantes"),
-  ...TEXTOS_DE_ACCIONES_DE_FACTURA_T,
   "roles.accion.comprobantes.emitir_manual": nombre("Emitir un comprobante a mano"),
   "roles.accion.notas_de_credito.emitir": nombre("Emitir notas de crédito"),
   "roles.accion.comprobantes.descartar": nombre("Descartar un comprobante pendiente"),
