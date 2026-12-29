@@ -263,6 +263,12 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.cobros": { porDefecto: "Cobros" },
   // Devolver lo cobrado de un ticket desde su ficha (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026; la maqueta M3 es de otra cosa). «Devolver» figura «A CONFIRMAR» en M3 y «Devoluciones» es la sección de la ficha:
   // los dos esperan la aceptación del orquestador por delegación (filas 173 y 174). El motivo, «Cancelar», «Anular», «Anulado» y el genérico reusan las claves aprobadas.
+  // Dueño, respuesta 47: la hoja de devolver avisa que el stock no cambia.
+  "ventas.ticket.devolucion_sin_stock": {
+    porDefecto: "La devolución no devuelve el producto al stock.",
+    usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
+    fuente: { decision: "DEC-STK-032" },
+  },
   "ventas.ticket.devolver": {
     porDefecto: "Devolver",
     usos: [

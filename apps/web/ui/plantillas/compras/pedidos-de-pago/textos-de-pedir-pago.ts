@@ -1,6 +1,6 @@
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
 
-/** Los textos de «Pedir el pago de facturas a Administración»; los de los archivos que pesan demasiado son del dueño (DEC-COM-271). */
+/** Los textos de «Pedir el pago de facturas a Administración»: el aviso de una factura de un pedido cerrado (DEC-COM-264) y los de los archivos que pesan demasiado, del dueño (DEC-COM-271). */
 export type TextosDePedirPago = Readonly<{
   titulo: string;
   elegirFacturas: string;
@@ -16,6 +16,8 @@ export type TextosDePedirPago = Readonly<{
   reintentar: string;
   verificando: string;
   noSePuedeEnviar: string;
+  /** Con `{comprobante}` («factura A …» o «nota de débito A …») y `{pedido}` por completar. */
+  yaPedida: string;
   /** Con el marcador `{proveedor}`. */
   archivosExceden: string;
   sacarFacturas: string;
@@ -38,6 +40,7 @@ export function textosDePedirPago(): TextosDePedirPago {
     reintentar: texto({}, "estado.reintentar"),
     verificando: texto({}, "conexion.verificando"),
     noSePuedeEnviar: texto({}, "conexion.no_se_puede_enviar"),
+    yaPedida: texto({}, "compras.pedidos_de_pago.factura_ya_pedida"),
     archivosExceden: texto({}, "compras.pedidos_de_pago.archivos_exceden"),
     sacarFacturas: texto({}, "compras.pedidos_de_pago.sacar_facturas"),
     mandarSinArchivos: texto({}, "compras.pedidos_de_pago.mandar_sin_archivos"),

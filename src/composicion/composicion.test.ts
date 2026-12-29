@@ -4,6 +4,7 @@ import {
 } from "../modulos/venta_sin_emision/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
+  DECLARACIONES_DE_COBRO_DE_RESERVAS,
   DECLARACIONES_DE_RESERVAS,
 } from "../modulos/reservas/publico";
 import {
@@ -69,6 +70,7 @@ import {
   DECLARACIONES_DE_VENTAS,
   DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
   DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
+  DECLARACIONES_DE_STOCK_NO_DESCONTADO,
 } from "../modulos/ventas/publico";
 import {
   DECLARACIONES_DE_CIERRE,
@@ -697,6 +699,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeVentas: { conGuard: DECLARACIONES_DE_VENTAS },
   consultasDeVentas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTAS },
   consultasDeServicio: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_SERVICIO },
+  consultaDeStockNoDescontado: { conGuard: DECLARACIONES_DE_STOCK_NO_DESCONTADO },
   facturaDeEstadia: {
     sinGuard:
       "no es un caso de uso: entrega la transacción y las reglas a `emitirFacturaDeEstadia` y a su vista previa, que piden «comprobantes.emitir» y la sucursal antes de leer (`facturacion-factura-de-estadia.test.ts`)",
@@ -721,6 +724,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeVentaSinEmision: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION },
   // PR-RES-1: tipos de habitación y habitaciones; cada caso y consulta exige su acción de `reservas` dentro de su transacción.
   casosDeUsoDeReservas: { conGuard: DECLARACIONES_DE_RESERVAS },
+  cobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   consultasDeReservas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_RESERVAS },
   // T2 de Reservas: las tarifas; cada caso y consulta exige su acción de `reservas` (módulo interno, D-32) dentro de su transacción.
   casosDeUsoDeTarifas: { conGuard: DECLARACIONES_DE_TARIFAS },

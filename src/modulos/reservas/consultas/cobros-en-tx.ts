@@ -16,19 +16,61 @@ export type CobroDeSena = Readonly<{
   creadoEn: Date;
 }>;
 
+type TxDeLecturaDeCobros = Pick<
+  TxDeReservas,
+  "estadias" | "cobrosDeEstadia" | "movimientosDeDinero"
+>;
+type Donde = Readonly<{ estadiaId: string; sucursalId: string }>;
+
 /**
- * Los cobros de seña de una estadía, DENTRO de la transacción de quien los lee (la facturación): acá no hay guard (lo exige quien llama); sí el filtro por empresa y la sucursal.
- * `null`: la estadía no existe en la empresa o es de otra sucursal.
+ * Los cobros de seña VIGENTES de una estadía (los anulados no están: quien factura no puede contar plata anulada), DENTRO de la transacción de quien los lee: acá no hay guard (lo exige quien llama);
+ * sí el filtro por empresa y la sucursal. `null`: la estadía no existe en la empresa o es de otra sucursal.
  */
 export async function cobrosDeSenaDeLaEstadiaEnTx(
-  tx: Pick<TxDeReservas, "estadias" | "cobrosDeEstadia" | "movimientosDeDinero">,
+  tx: TxDeLecturaDeCobros,
   contexto: ContextoOperativo,
-  dato: Readonly<{ estadiaId: string; sucursalId: string }>,
+  dato: Donde,
 ): Promise<readonly CobroDeSena[] | null> {
+  const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, dato);
+  return todos === null
+    ? null
+    : todos
+        .filter((c) => !c.anulado)
+        .map(
+          ({
+            cobroId,
+            estadiaId,
+            reservaId,
+            ingresoId,
+            asientoId,
+            total,
+            clienteId,
+            sucursalId,
+            creadoEn,
+          }) => ({
+            cobroId,
+            estadiaId,
+            reservaId,
+            ingresoId,
+            asientoId,
+            total,
+            clienteId,
+            sucursalId,
+            creadoEn,
+          }),
+        );
+}
+
+/** Todos, también los anulados (con `anulado`): es para mostrar la historia de la cuenta, no para sumar plata. */
+export async function todosLosCobrosDeLaEstadiaEnTx(
+  tx: TxDeLecturaDeCobros,
+  contexto: ContextoOperativo,
+  dato: Donde,
+): Promise<readonly (CobroDeSena & Readonly<{ anulado: boolean }>)[] | null> {
   const estadia = await tx.estadias.porId(contexto.empresaId, dato.estadiaId);
   if (estadia === null || estadia.sucursalId !== dato.sucursalId) return null;
   const cobros = await tx.cobrosDeEstadia.deLaEstadia(contexto.empresaId, estadia.id);
-  const leidos: CobroDeSena[] = [];
+  const leidos: (CobroDeSena & Readonly<{ anulado: boolean }>)[] = [];
   for (const c of cobros) {
     const ingreso = await tx.movimientosDeDinero.obtener(contexto.empresaId, c.ingresoId);
     if (ingreso === null) throw new Error("un cobro sin su ingreso de dinero");
@@ -42,6 +84,7 @@ export async function cobrosDeSenaDeLaEstadiaEnTx(
       clienteId: c.clienteId,
       sucursalId: c.sucursalId,
       creadoEn: c.cobradoEn,
+      anulado: c.anulado,
     });
   }
   return leidos;

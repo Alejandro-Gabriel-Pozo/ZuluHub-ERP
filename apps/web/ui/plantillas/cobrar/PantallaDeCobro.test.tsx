@@ -467,6 +467,24 @@ describe("PantallaDeCobro: cobrar", () => {
     expect(page.getByText(/No descontó stock/).elements()).toHaveLength(0);
   });
 
+  it("NO SE DESCONTÓ (DEC-STK-030): nombra los primeros 5 productos y cuenta el resto, sin tocar el cobro", async () => {
+    const conAviso: VentaCobradaConAviso = {
+      ...VENTA,
+      stockNoDescontado: ["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete"],
+    };
+    await hoja({ cobrar: () => Promise.resolve({ ok: true, dato: conAviso }) });
+    tocar(boton("Cobrar"));
+    await expect
+      .element(
+        page.getByText(
+          "Se cobró, pero no se descontó stock de: Uno, Dos, Tres, Cuatro, Cinco y 2 más.",
+          { exact: false },
+        ),
+      )
+      .toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("STOCK EN NEGATIVO: sin el dato (quien cobra no mira stock, o no quedó nada), o con la lista vacía, el resultado no avisa nada", async () => {
     const vacia: VentaCobradaConAviso = { ...VENTA, existenciaNegativa: [] };
     await hoja({ cobrar: () => Promise.resolve({ ok: true, dato: vacia }) });

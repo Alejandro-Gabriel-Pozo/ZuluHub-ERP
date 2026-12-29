@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-158",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Se quita de fábrica, y queda delegable, cerrar la caja de otro, cancelar el cierre de otro y corregir el medio de un cobro ajeno. Cerrar el día y cancelar un cierre propio se quedan.",
+  "que_cambia": "Corregir un cobro propio en efectivo pide un segundo usuario; sin nadie, se hace y va a «Para revisar». En empresas existentes no cambia nada sin mostrar antes la lista. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 23."
+}

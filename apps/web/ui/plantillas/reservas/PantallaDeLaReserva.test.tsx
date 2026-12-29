@@ -1077,3 +1077,35 @@ describe("«Permite cargar consumos a la habitación»", () => {
     await expect.element(page.getByText("Pedilo a quien edita clientes.")).toBeVisible();
   });
 });
+
+describe("«Registrar cobro» en la tarjeta", () => {
+  const datos: DatosDeLaReserva = {
+    ...DATOS,
+    habitaciones: [
+      habitacion({ porCobrar: true }),
+      habitacion({ id: "e2", habitacion: "102", porCobrar: false }),
+    ],
+  };
+  const con = (cobro: { permitida: boolean; motivo: string | null }) => (
+    <PantallaDeLaReserva
+      reserva={armarLaReserva(datos, {}, { productos: null, clientes: null, cobro })}
+      acciones={{}}
+    />
+  );
+
+  it("sale solo en la habitación con saldo y lleva a su cobro", async () => {
+    await render(con({ permitida: true, motivo: null }));
+    await expect
+      .element(tarjeta("101").getByRole("link", { name: "Registrar cobro" }))
+      .toHaveAttribute("href", expect.stringContaining("/reservas/cobro?estadia=e1"));
+    expect(tarjeta("102").getByRole("link", { name: "Registrar cobro" }).query()).toBeNull();
+  });
+
+  it("sin permiso sale apagado y dice cuál pedir", async () => {
+    await render(con({ permitida: false, motivo: "Pedí el permiso (Registrar cobros)." }));
+    await expect
+      .element(tarjeta("101").getByRole("button", { name: "Registrar cobro" }))
+      .toBeDisabled();
+    await expect.element(page.getByText("Pedí el permiso (Registrar cobros).")).toBeVisible();
+  });
+});

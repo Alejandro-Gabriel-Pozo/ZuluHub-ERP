@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-029",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una mesa en $ 0 se puede cerrar: queda registrada con quién y cuándo, y el stock se descuenta una sola vez.",
+  "que_cambia": "Si la cuenta ya se mostró al cliente con importe, pide autorización (definido el 25/12). Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 33 (enunciado del orquestador)."
+}
