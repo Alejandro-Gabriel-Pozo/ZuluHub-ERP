@@ -17,7 +17,10 @@ import type {
  * la carga de autorización. No hay auditoría ni trabajos: por tipos, una consulta no escribe.
  */
 export type TxDeConsultasDeIdentidad = Readonly<{
-  membresias: Pick<RepositorioDeMembresias, "listarConEmail" | "emailsDeMiembros">;
+  membresias: Pick<
+    RepositorioDeMembresias,
+    "listarConEmail" | "emailsDeMiembros" | "nombresParaMostrar"
+  >;
   asignaciones: Pick<RepositorioDeAsignaciones, "activasDeLaEmpresa">;
   invitaciones: Pick<RepositorioDeInvitaciones, "pendientesDeLaEmpresa">;
   traspasos: Pick<RepositorioDeTraspasos, "enCurso">;
