@@ -57,6 +57,31 @@ const lista = armarLosPendientes(
   },
 );
 
+/** Con estadías y señas, y el motivo más largo (noches sin pasar): el caso que más empuja el ancho. */
+const conEstadias = armarLosPendientes(
+  {},
+  {
+    tickets: [],
+    siguiente: null,
+    estadias: [
+      {
+        estadiaId: T1,
+        reservaId: null,
+        titular: "Ana Pérez",
+        habitacion: "101",
+        entrada: "2026-11-09",
+        salida: "2026-11-12",
+        porFacturar: "1234567890.00",
+        sinPasar: [
+          { noche: "2026-11-09", productos: ["Alojamiento"] },
+          { noche: "2026-11-10", productos: ["Alojamiento", "Desayuno"] },
+        ],
+        senas: [{ cobroId: T2, fecha: "2026-11-01", importe: "50000.00" }],
+      },
+    ],
+  },
+);
+
 afterEach(async () => {
   await page.viewport(390, 844);
 });
@@ -130,5 +155,16 @@ describe("pendientes de facturar", () => {
       legibleYTocable();
       await unmount();
     }
+  });
+
+  it("estadías y señas: cada una con su motivo y su enlace, sin desborde en 360 px", async () => {
+    await page.viewport(360, 1600);
+    await render(enArmazon(<PantallaDePendientesDeFacturar pendientes={conEstadias} />));
+    await expect.element(page.getByText("Seña sin facturar")).toBeVisible();
+    await expect.element(page.getByText(/^Falta pasar a la cuenta: 09\/11/)).toBeVisible();
+    expect(document.querySelectorAll('a[href^="/reservas/cuenta?"]').length).toBe(2);
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    legibleYTocable();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
   });
 });

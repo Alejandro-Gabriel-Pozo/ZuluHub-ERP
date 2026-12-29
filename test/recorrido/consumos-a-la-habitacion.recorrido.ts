@@ -306,7 +306,15 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
       .getByRole("link", { name: "Ver reserva" })
       .click();
     await pagina.getByRole("link", { name: "Ver cuenta" }).click();
-    await pagina.getByRole("link", { name: "Emitir factura" }).click();
+    await pagina.getByRole("link", { name: "Emitir factura" }).waitFor();
+    // Desde el menú hasta «Pendientes de facturar»: la estadía está en la lista y de su fila se llega a facturarla (o a su cuenta si quedan noches sin pasar).
+    await pagina.goto(`${mundo.url}/facturacion/comprobantes`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("link", { name: "Pendientes de facturar" }).click();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/pendientes$/);
+    await pagina.waitForLoadState("networkidle");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("link", { name: /Gómez, Luz.*Lista para facturar/ }).click();
     await pagina.waitForURL(/\/reservas\/cuenta\/facturar\?/);
     await pagina.waitForLoadState("networkidle");
     // Una casilla por la noche pasada y otra por el consumo, las dos marcadas de entrada.

@@ -20,6 +20,8 @@ export const DECLARACIONES_DE_CONSULTAS_DE_RESERVAS = {
   /** Las reservas a las que les falta precio: las ve quien puede pactar (DEC-RES-094). */
   estadiasSinPrecio: { accion: "estadias.pactar_precio" },
   cuentaDeLaEstadia: { accion: "folios.ver" },
+  /** «Pendientes de facturar»: lo ve quien puede facturar (la misma acción que emitir). */
+  estadiasPendientesDeFacturar: { accion: "comprobantes.emitir" },
   /** La lista para elegir a qué habitación cargar un consumo del bar: la ve quien puede cargarlo. */
   habitacionesParaCargar: { accion: "estadias.cargar_consumo" },
   listarArmados: { accion: "armados.ver" },

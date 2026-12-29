@@ -43,6 +43,11 @@ export {
   type CargosAFacturar,
   type TxDeFacturacionDeEstadia,
 } from "./casos-de-uso/facturacion-en-tx";
+export type {
+  EntradaDeEstadiasPendientes,
+  EstadiaPendiente,
+  EstadiasPendientes,
+} from "./consultas/pendientes-de-facturar";
 export type { OrigenDelTipoFacturado } from "./persistencia/repositorio-de-facturacion";
 export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";

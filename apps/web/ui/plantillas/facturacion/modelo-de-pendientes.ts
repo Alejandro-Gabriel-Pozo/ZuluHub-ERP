@@ -4,13 +4,12 @@ import {
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { direccionDeEmitirDesdeUnTicket, direccionDePendientes } from "./filtros-del-listado";
 import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
+import { rutaDeFacturarLaEstadia, rutaDeLaCuenta } from "../reservas/rutas-de-reservas";
 
 /**
- * El modelo de vista de «Pendientes de facturar» (E1 §3.6): los tickets cobrados sin comprobante vigente, de la sucursal con la que
- * trabaja la persona. De lo que entrega `facturar-tickets-web.ts` solo se ve lo que sigue: el número de la venta, el día y el total. Es
- * una lista blanca a propósito: el motivo (nunca facturado o anulado), la sucursal, la cuenta y la mesa de origen no están en el modelo, así
- * que no pueden aparecer (decisión 175: sin texto propio para distinguirlos). Tocar una fila abre Emitir desde ese ticket. Chequeo:
- * `test/web/pendientes-modelo.test.ts`.
+ * El modelo de vista de «Pendientes de facturar» (E1 §3.6; acta A-103): las ventas sin comprobante vigente y, después, las estadías con algo sin facturar y las señas sin factura, de la sucursal con
+ * la que trabaja la persona. Es una lista blanca: de cada fila solo sale qué es, de cuándo, cuánto y el motivo (columna «Motivo», DEC-FIS-087). La venta lleva a Emitir desde su ticket; la estadía, a
+ * facturarla o a su cuenta si todavía hay noches sin pasar; la seña, a la cuenta. Ningún importe se calcula acá. Chequeo: `test/web/pendientes-modelo.test.ts`.
  */
 
 /** Lo que la lista necesita de `PendientesDeFacturarParaLaPantalla`: un subconjunto estructural (la UI no importa la composición). */
@@ -22,23 +21,37 @@ export type PendientesParaMostrar = Readonly<{
     total: Readonly<{ moneda: string; monto: string }>;
   }>[];
   siguiente: Readonly<{ fechaNegocio: string; numero: number; sucursalId: string }> | null;
+  estadias?: readonly Readonly<{
+    estadiaId: string;
+    reservaId: string | null;
+    titular: string;
+    habitacion: string;
+    entrada: string;
+    salida: string;
+    porFacturar: string | null;
+    sinPasar: readonly Readonly<{ noche: string; productos: readonly string[] }>[];
+    senas: readonly Readonly<{ cobroId: string; fecha: string; importe: string }>[];
+  }>[];
+  siguienteDeEstadias?: Readonly<{ entrada: string; estadiaId: string }> | null;
 }>;
 
 type FilaDePendiente = Readonly<{
   id: string;
-  /** El enlace a Emitir desde ese ticket. */
   href: string;
-  /** «Venta N.º 124». */
-  venta: string;
-  /** «14/10/2026». */
-  fecha: string;
-  /** «$ 12.000,00». */
-  total: string;
+  /** «Venta N.º 124», o el titular de la estadía. */
+  titulo: string;
+  /** El día de la venta; en una estadía, la habitación y las fechas; en una seña, la habitación y la fecha del cobro. */
+  detalle: readonly string[];
+  /** «$ 12.000,00»; `null` si todavía no hay nada en la cuenta. */
+  total: string | null;
+  motivo: string;
 }>;
 
 export type PendientesArmados = Readonly<{
   filas: readonly FilaDePendiente[];
-  /** El aviso de la lista vacía, o `null` si hay tickets. */
+  /** El rótulo de la columna del motivo. */
+  rotuloDelMotivo: string;
+  /** El aviso de la lista vacía, o `null` si hay algo que mostrar. */
   vacio: string | null;
   siguiente: Readonly<{ href: string; texto: string }> | null;
 }>;
@@ -55,26 +68,96 @@ export function direccionDeLaPaginaDePendientes(
   return `${direccionDePendientes()}?${parametros.toString()}`;
 }
 
+export function direccionDeLaPaginaDeEstadias(
+  cursor: NonNullable<PendientesParaMostrar["siguienteDeEstadias"]>,
+): string {
+  const parametros = new URLSearchParams({
+    despuesEntrada: cursor.entrada,
+    despuesEstadia: cursor.estadiaId,
+  });
+  return `${direccionDePendientes()}?${parametros.toString()}`;
+}
+
+/** «25/12 (Alojamiento) y 26/12 (Alojamiento, Desayuno)»: el formato del texto aprobado (DEC-FIS-069). */
+function nochesEnPalabras(
+  noches: readonly Readonly<{ noche: string; productos: readonly string[] }>[],
+): string {
+  const partes = noches.map(
+    (n) => `${formatearFecha(n.noche).slice(0, 5)} (${n.productos.join(", ")})`,
+  );
+  const ultima = partes.pop() ?? "";
+  return partes.length === 0 ? ultima : `${partes.join(", ")} y ${ultima}`;
+}
+
+function filasDeLaEstadia(
+  d: DiccionarioResuelto,
+  e: NonNullable<PendientesParaMostrar["estadias"]>[number],
+): FilaDePendiente[] {
+  const reservaId = e.reservaId ?? "";
+  const habitacion = texto(d, "reservas.cargar_reserva.habitacion_n", { n: e.habitacion });
+  const filas: FilaDePendiente[] = [];
+  if (e.porFacturar !== null || e.sinPasar.length > 0) {
+    const falta = e.sinPasar.length > 0;
+    filas.push({
+      id: e.estadiaId,
+      href: falta
+        ? rutaDeLaCuenta(e.estadiaId, reservaId)
+        : rutaDeFacturarLaEstadia(e.estadiaId, reservaId),
+      titulo: e.titular,
+      detalle: [habitacion, `${formatearFecha(e.entrada)} – ${formatearFecha(e.salida)}`],
+      total: e.porFacturar === null ? null : formatearImporte(e.porFacturar),
+      motivo: falta
+        ? texto(d, "fiscal.pantalla.pendientes_falta_pasar", {
+            noches: nochesEnPalabras(e.sinPasar),
+          })
+        : texto(d, "fiscal.pantalla.pendientes_lista_para_facturar"),
+    });
+  }
+  for (const s of e.senas) {
+    filas.push({
+      id: s.cobroId,
+      href: rutaDeLaCuenta(e.estadiaId, reservaId),
+      titulo: e.titular,
+      detalle: [habitacion, formatearFecha(s.fecha)],
+      total: formatearImporte(s.importe),
+      motivo: texto(d, "fiscal.pantalla.pendientes_sena_sin_facturar"),
+    });
+  }
+  return filas;
+}
+
 export function armarLosPendientes(
   d: DiccionarioResuelto,
   pagina: PendientesParaMostrar,
 ): PendientesArmados {
-  return {
-    filas: pagina.tickets.map((t) => ({
+  const filas: readonly FilaDePendiente[] = [
+    ...pagina.tickets.map((t) => ({
       id: t.ticketId,
       href: direccionDeEmitirDesdeUnTicket(t.ticketId),
-      venta: texto(d, "fiscal.pantalla.emitir_venta_numero", { numero: String(t.numero) }),
-      fecha: formatearFecha(t.fechaNegocio),
+      titulo: texto(d, "fiscal.pantalla.emitir_venta_numero", { numero: String(t.numero) }),
+      detalle: [formatearFecha(t.fechaNegocio)],
       total: formatearImporte(t.total.monto),
+      motivo: texto(d, "fiscal.pantalla.pendientes_lista_para_facturar"),
     })),
-    vacio: pagina.tickets.length === 0 ? texto(d, "fiscal.pantalla.pendientes_vacio") : null,
-    siguiente:
-      pagina.siguiente === null
+    ...(pagina.estadias ?? []).flatMap((e) => filasDeLaEstadia(d, e)),
+  ];
+  const siguiente =
+    pagina.siguiente !== null
+      ? direccionDeLaPaginaDePendientes(pagina.siguiente)
+      : pagina.siguienteDeEstadias == null
         ? null
-        : {
-            href: direccionDeLaPaginaDePendientes(pagina.siguiente),
-            texto: texto(d, "fiscal.pantalla.listado_pagina_siguiente"),
-          },
+        : direccionDeLaPaginaDeEstadias(pagina.siguienteDeEstadias);
+  return {
+    filas,
+    rotuloDelMotivo: texto(d, "fiscal.pantalla.pendientes_rotulo_motivo"),
+    vacio:
+      filas.length === 0 && siguiente === null
+        ? texto(d, "fiscal.pantalla.pendientes_vacio")
+        : null,
+    siguiente:
+      siguiente === null
+        ? null
+        : { href: siguiente, texto: texto(d, "fiscal.pantalla.listado_pagina_siguiente") },
   };
 }
 
@@ -86,6 +169,11 @@ export function pedidoDeLosPendientes(
     const valor = params[nombre];
     return Array.isArray(valor) ? (valor[0] as string | undefined) : (valor as string | undefined);
   };
+  const entrada = uno("despuesEntrada");
+  const estadiaId = uno("despuesEstadia");
+  if (entrada !== undefined && estadiaId !== undefined) {
+    return { despuesDeEstadia: { entrada, estadiaId } };
+  }
   const fechaNegocio = uno("despuesFecha");
   const numero = uno("despuesNumero");
   const sucursalId = uno("despuesSucursal");
