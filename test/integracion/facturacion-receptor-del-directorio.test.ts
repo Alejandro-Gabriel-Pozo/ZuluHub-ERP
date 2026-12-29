@@ -50,7 +50,7 @@ describe.skipIf(base === null)("facturación: el cliente del directorio como rec
     const { rows } = await dueno.query<{ id: string }>(
       `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
        values (gen_random_uuid(), $1, gen_random_uuid(), 'JURIDICA', 'Empresa Cliente', $2) returning id`,
-      [e.empresa, e.gerente],
+      [e.empresa, e.como(new Date()).personaId],
     );
     return rows[0]?.id as string;
   }
