@@ -1509,9 +1509,16 @@ Sí, bloquear. Y aprobado textos
 Si:
 ```
 
+- Pregunta del orquestador (no son palabras del dueño): «¿Querés que la factura de los consumos cargados a la habitación también entre antes de migrar el hotel»
+- Respuesta del dueño (contestó repitiendo la pregunta, empezando por «Si»; el resto de la repetición no se transmitió):
+
+```text
+Si:
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - La regla es DEC-FIS-073. El detalle viene de una propuesta de Fiscal: se corrige con la nota de crédito por el total de esa factura autorizada por ARCA, se liberan los cargos, se corrige y se factura de nuevo; con la factura pendiente o incierta la noche también queda bloqueada; rechazada o descartada, se libera sola; una noche agregada después va en otra factura; no hay nota de crédito parcial en esta tanda.
   - «aprobado textos» se lee como los cuatro textos del archivo textos-factura-estadia-para-ok-2026-12-29.md (SUPUESTO del orquestador), en DEC-FIS-074: «Esta noche ya está facturada en {factura}. Para cambiarla, hacé antes la nota de crédito de esa factura.»; el renglón «Facturada en {factura}» con el acceso «Ver factura»; el motivo «Lista para facturar»; y, reusado, «Estos cargos ya se están facturando. Mirá la factura en la lista de comprobantes.».
-  - La segunda respuesta es DEC-FIS-075.
+  - La segunda y la tercera respuesta son DEC-FIS-075.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
