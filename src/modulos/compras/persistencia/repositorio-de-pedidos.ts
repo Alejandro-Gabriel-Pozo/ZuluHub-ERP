@@ -6,6 +6,7 @@ import {
   crearRepositorioDeEnviosDePedido,
   type RepositorioDeEnviosDePedido,
 } from "./repositorio-de-envios-de-pedido";
+import { ABIERTOS_PRIMERO } from "./repositorio-de-cierres";
 import { esUuid } from "./filas";
 import type {
   DestinatarioVigente,
@@ -165,6 +166,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           ),
         ),
       )
+      .orderBy(ABIERTOS_PRIMERO)
       .limit(1)
       .executeTakeFirst();
     return fila?.id ?? null;
