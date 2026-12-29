@@ -11,6 +11,8 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  */
 export const CLAVES_DE_ERRORES_DE_STOCK = {
   STOCK_CONTROL_AVISA: "stock.error.control_avisa",
+  // No es un fallo: entra mercadería ya vencida y la pantalla pide confirmar (DEC-STK-036).
+  STOCK_LOTE_VENCIDO_AVISA: "stock.lote_vencido.titulo",
   STOCK_YA_HAY_EXISTENCIA: "stock.carga.ya_hay_existencia",
   STOCK_TRANSFERENCIA_AL_MISMO_DEPOSITO: "stock.error.transferencia_al_mismo_deposito",
   STOCK_DETALLE_REQUERIDO: "stock.error.detalle_requerido",
@@ -32,3 +34,8 @@ export const CLAVES_DE_ERRORES_DE_STOCK = {
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeStock = keyof typeof CLAVES_DE_ERRORES_DE_STOCK;
+
+/** Los marcadores que cada código exige en su texto. */
+export const PARAMETROS_DE_STOCK: Readonly<Partial<Record<CodigoDeStock, readonly string[]>>> = {
+  STOCK_LOTE_VENCIDO_AVISA: ["fecha"],
+};

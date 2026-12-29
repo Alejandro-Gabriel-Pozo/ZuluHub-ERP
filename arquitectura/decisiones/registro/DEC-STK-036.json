@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-036",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "La mercadería que llega ya vencida se puede cargar a mano: avisa, deja seguir, entra marcada «Vencido» y no se usa para vender ni producir.",
+  "que_cambia": "Control stock.lote_vencido (nace en avisar) en la entrada manual y la carga inicial, con auditoría de quién siguió. Producción y compras siguen igual. Revertir: volver al rechazo.",
+  "donde": "Dueño 29/12/2026, decisiones de stock D4: «Avisa y deja. Entra marcado Vencido y no se usa para vender ni producir.» Textos aprobados el 29/12: acta A-119, relevada por Padre."
+}

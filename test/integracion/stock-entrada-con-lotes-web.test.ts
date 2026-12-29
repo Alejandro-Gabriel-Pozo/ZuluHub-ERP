@@ -191,7 +191,7 @@ describe.skipIf(base === null)("entrada con lote de la web", () => {
     const a = await controlado();
     const sinControl = await c.articulo(e);
     expect(codigoDe(await entrar(a.articulo, { loteCodigo: "L-1", loteVence: "2000-01-01" }))).toBe(
-      "STOCK_VENCIMIENTO_PASADO",
+      "STOCK_LOTE_VENCIDO_AVISA",
     );
     expect(codigoDe(await entrar(a.articulo, { loteCodigo: "L-1" }))).toBe(
       "LOTE_VENCIMIENTO_REQUERIDO",

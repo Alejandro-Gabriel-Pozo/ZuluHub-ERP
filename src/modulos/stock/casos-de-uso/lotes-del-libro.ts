@@ -18,6 +18,7 @@ import { llaveDeSaldo } from "../persistencia/repositorio-de-movimientos";
 import type { ControlDeLote } from "../persistencia/repositorio-de-lotes";
 import type { TxDeStock } from "./contrato";
 import type { ErrorDeStock } from "./errores";
+import { CONTROL_DE_LOTE_VENCIDO, ingresarLoteVencido } from "./lote-vencido";
 
 /**
  * Los lotes en el libro (E6 §3.2, «Asignación de lotes en el libro»), SOLO para los artículos con control de lote ACTIVO: sin control no se
@@ -57,6 +58,10 @@ export type LotesDelPedido = Readonly<{
    * se pisan en silencio, una gana y la otra se rechaza. Las entradas de compras y producción no lo piden y siguen como siempre.
    */
   exigirMismasFechas?: boolean;
+  /** La entrada MANUAL (no producción ni compras): un lote ya vencido no se rechaza, lo decide el control `stock.lote_vencido` (avisar y dejar seguir; DEC-STK-036). */
+  vencidoSeAvisa?: boolean;
+  /** La persona confirmó que entra vencida (lo completa el libro con las confirmaciones del pedido). */
+  vencidoConfirmado?: boolean;
   /** De cuál lote sale lo que resta (por defecto el que vence antes: FEFO). La conciliación de una tanda saca la diferencia del más lejano. */
   sentidoDeLaResta?: SentidoDeLosLotes;
   /** Por `llaveDeSaldo(depósito, artículo)`: el lote que recibe lo que suma un ajuste (por defecto el «sin asignar»). El del excedente de una conciliación. */
@@ -77,6 +82,8 @@ export async function asignarLotesDelLibro(
     /** En el orden en que se escribieron (el número de renglón es la posición + 1). */
     renglones: readonly RenglonDeLibro[];
     lotes: LotesDelPedido | undefined;
+    /** Los controles que la persona confirmó en este pedido. */
+    confirmaciones?: readonly string[] | undefined;
   }>,
 ): Promise<Resultado<null, ErrorDeStock>> {
   const { movimiento, renglones } = datos;
@@ -168,15 +175,10 @@ export async function asignarLotesDelLibro(
             { loteId: await sinAsignar(r.articuloId), unidades: r.cantidad.unidades },
           ]);
         } else {
-          const resultado = await lotesDeUnaEntrada(
-            tx,
-            contexto,
-            movimiento,
-            control,
-            r,
-            propios,
-            datos.lotes,
-          );
+          const resultado = await lotesDeUnaEntrada(tx, contexto, movimiento, control, r, propios, {
+            ...datos.lotes,
+            vencidoConfirmado: datos.confirmaciones?.includes(CONTROL_DE_LOTE_VENCIDO) ?? false,
+          });
           if (!resultado.ok) return resultado;
           await escribir(indice, resultado.valor);
         }
@@ -232,7 +234,8 @@ async function lotesDeUnaEntrada(
     for (const fecha of [vence, elabora]) {
       if (fecha !== null && !esFechaCivil(fecha)) return err("VENCIMIENTO_REQUERIDO");
     }
-    if (estaVencido(vence, movimiento.fechaDeNegocio)) return err("VENCIMIENTO_PASADO");
+    const vencido = estaVencido(vence, movimiento.fechaDeNegocio);
+    if (vencido && lotes?.vencidoSeAvisa !== true) return err("VENCIMIENTO_PASADO");
     const identidad = JSON.stringify([propio.codigo, propio.referenciaDeOrigen ?? null]);
     if (vistos.has(identidad)) return err("RENGLON_REPETIDO");
     vistos.add(identidad);
@@ -256,6 +259,17 @@ async function lotesDeUnaEntrada(
         por: persona,
         en: contexto.ahora,
       });
+    }
+    if (vencido && vence !== null) {
+      const aceptado = await ingresarLoteVencido(tx, contexto, {
+        depositoId: renglon.depositoId,
+        movimientoId: movimiento.id,
+        articuloId: renglon.articuloId,
+        codigo: propio.codigo,
+        fecha: vence,
+        confirmado: lotes?.vencidoConfirmado === true,
+      });
+      if (!aceptado.ok) return aceptado;
     }
     if (
       lotes?.exigirMismasFechas === true &&

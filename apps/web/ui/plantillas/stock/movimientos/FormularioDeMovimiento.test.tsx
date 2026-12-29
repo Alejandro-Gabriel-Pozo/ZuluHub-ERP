@@ -235,4 +235,40 @@ describe("FormularioDeMovimiento", () => {
       loteVence: "2099-06-01",
     });
   });
+
+  it("lote ya vencido (DEC-STK-036): muestra el aviso; «Corregir la fecha» no manda nada y «Cargar igual» reenvía confirmando", async () => {
+    const aviso = {
+      error: {
+        codigo: "STOCK_LOTE_VENCIDO_AVISA",
+        clave: "stock.lote_vencido.titulo",
+        presentacion: "AVISO",
+        parametros: { fecha: "01/12/2026" },
+      } as never,
+    };
+    const accion = vi.fn<AccionDeFormulario>(() => Promise.resolve(aviso));
+    await render(formulario("ENTRADA", accion, true, CON_LOTES));
+    await userEvent.fill(page.getByLabelText("Cantidad"), "5");
+    await userEvent.fill(page.getByLabelText("Lote"), "L-1");
+    await userEvent.fill(page.getByLabelText("Vence"), "2026-12-01");
+    tocar(page.getByRole("button", { name: "Registrar" }));
+    const cuadro = page.getByRole("dialog");
+    await expect
+      .element(cuadro.getByRole("heading", { name: "Este lote venció el 01/12/2026" }))
+      .toBeVisible();
+    await expect
+      .element(cuadro.getByText("Va a entrar marcado «Vencido»: no se usa para vender ni producir"))
+      .toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.click(cuadro.getByRole("button", { name: "Corregir la fecha" }));
+    expect(page.getByRole("dialog").elements()).toHaveLength(0);
+    expect(accion).toHaveBeenCalledTimes(1);
+    expect(accion.mock.calls[0]?.[1].get("confirmarVencido")).toBeNull();
+
+    tocar(page.getByRole("button", { name: "Registrar" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Cargar igual" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
+    expect(accion.mock.calls[2]?.[1].get("confirmarVencido")).toBe("1");
+    expect(accion.mock.calls[2]?.[1].get("loteVence")).toBe("2026-12-01");
+  });
 });

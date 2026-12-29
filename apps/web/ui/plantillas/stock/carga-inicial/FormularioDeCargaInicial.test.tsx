@@ -126,6 +126,32 @@ describe("FormularioDeCargaInicial", () => {
     expect(accion.mock.calls[2]?.[1].get("confirmar")).toBeNull();
   });
 
+  it("lote ya vencido después de confirmar la existencia previa: «Cargar igual» manda las DOS confirmaciones", async () => {
+    const existencia = { error: errorDeCodigo("STOCK_YA_HAY_EXISTENCIA") };
+    const vencido = {
+      error: {
+        codigo: "STOCK_LOTE_VENCIDO_AVISA",
+        clave: "stock.lote_vencido.titulo",
+        presentacion: "AVISO",
+        parametros: { fecha: "01/12/2026" },
+      } as never,
+    };
+    const respuestas = [existencia, vencido, { error: null }];
+    const accion = vi.fn<AccionDeFormulario>(() =>
+      Promise.resolve(respuestas.shift() ?? { error: null }),
+    );
+    await render(grilla(accion));
+    await userEvent.fill(page.getByLabelText("Cantidad"), "3");
+    tocar(registrar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    await expect.element(registrar()).toBeEnabled();
+    tocar(registrar());
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Cargar igual" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
+    expect(accion.mock.calls[2]?.[1].get("confirmar")).toBe("1");
+    expect(accion.mock.calls[2]?.[1].get("confirmarVencido")).toBe("1");
+  });
+
   it("una fila de un artículo controlado por lote pide «Lote» y «Vence»; sin vencimiento en el control pide solo «Lote»; sin control no pide nada", async () => {
     await render(grilla(ok, true, CON_LOTES));
     await userEvent.fill(page.getByLabelText("Cantidad"), "4");
