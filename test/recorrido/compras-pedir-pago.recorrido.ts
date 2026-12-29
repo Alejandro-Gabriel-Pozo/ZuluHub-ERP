@@ -249,4 +249,45 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     );
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("ficha del proveedor → «Aplicar anticipo» a una factura pedida: pregunta si es el del pedido, no deja aplicar sin contestar y un DOBLE CLIC es UNA aplicación", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    // Se anula el pago del recorrido anterior: la factura vuelve a deber.
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Anular" }).first().click();
+    const anular = pagina.getByRole("dialog");
+    await anular.getByLabel("Motivo").fill("Se cargó de más");
+    await anular.getByRole("button", { name: "Anular" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Registrar anticipo" }).click();
+    const anticipo = pagina.getByRole("dialog");
+    await anticipo.getByLabel("Medio 1").selectOption({ label: "Transferencia" });
+    await anticipo.getByLabel("Importe transferido 1").pressSequentially("400");
+    await anticipo.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Aplicar anticipo" }).first().click();
+    const hoja = pagina.getByRole("dialog");
+    const aplicar = hoja.getByRole("button", { name: "Aplicar anticipo" });
+    expect(await aplicar.isDisabled()).toBe(true);
+    await hoja.getByLabel("¿Este pago es el del pedido PP-000001?").selectOption({ label: "No" });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.setViewportSize({ width: 360, height: 800 });
+    await pagina.screenshot({ path: "/tmp/claude-0/s/756771732688/scratchpad/aplicar-360.png" });
+    await pagina.setViewportSize({ width: 1280, height: 800 });
+    await aplicar.dblclick();
+    await expect
+      .poll(() =>
+        contar(
+          "select count(*) as n from respuesta_de_aplicacion_sobre_pedido where empresa_id = $1 and not es_del_pedido",
+        ),
+      )
+      .toBe(1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });
