@@ -1,10 +1,10 @@
 {
   "id": "DEC-FIS-109",
   "fecha": "2026-12-29",
-  "quien": "sesión",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CONFIRMADA",
   "decision": "Si hay una factura de seña que ARCA todavía no autorizó, la factura final de la estadía no se emite, salvo que quien factura la deje afuera del descuento.",
-  "que_cambia": "Sin OK del dueño lo de la seña en trámite: si se corrige, la final sale sin esperar. Confirmado (dueño, 29/12): la seña se descuenta solo al mismo receptor (mismo documento). Supuesto: dos sin identificar son el mismo.",
-  "donde": "src/composicion/armado-de-la-factura-de-estadia.ts (SENA_EN_TRAMITE)"
+  "que_cambia": "Si se corrige, la final sale sin esperar. La seña se descuenta solo al mismo receptor (dueño, 29/12); que dos sin identificar sean el mismo sigue siendo supuesto.",
+  "donde": "Dueño 29/12/2026: «Las acepto», acta A-120 (que se refiera a esta es interpretación del orquestador). src/composicion/armado-de-la-factura-de-estadia.ts"
 }
