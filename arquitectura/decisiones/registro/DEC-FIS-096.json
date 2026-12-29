@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-096",
+  "fecha": "2026-12-29",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si hay una factura de seña que ARCA todavía no autorizó, la factura final de la estadía no se emite, salvo que quien factura la deje afuera del descuento.",
+  "que_cambia": "Supuesto de la sesión (aceptado por el orquestador, sin OK del dueño): evita declarar el IVA dos veces o descontar una factura que ARCA puede rechazar. Si se corrige, la final saldría sin esperar. Falta el texto de pantalla: hoy no se llega porque no hay botón de factura de seña.",
+  "donde": "src/composicion/armado-de-la-factura-de-estadia.ts (SENA_EN_TRAMITE)"
+}
