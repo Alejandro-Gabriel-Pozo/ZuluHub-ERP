@@ -46,6 +46,12 @@ const REVERSION = new URL(
   import.meta.url,
 );
 const MIGRACION = new URL("../../migraciones/0301_factura_de_estadia.sql", import.meta.url);
+// 0303 se apoya en 0301: para bajar 0301 primero se baja 0303.
+const REVERSION_DE_0303 = new URL(
+  "../../migraciones/reversiones/0303_revertir_sena_en_la_factura.sql",
+  import.meta.url,
+);
+const MIGRACION_0303 = new URL("../../migraciones/0303_sena_en_la_factura.sql", import.meta.url);
 
 const exito = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
   if (!r.ok) throw new Error(`tenía que ser un éxito: ${JSON.stringify(r.error)}`);
@@ -565,6 +571,33 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
     }
   });
 
+  it("0303 aplicada SOBRE facturas de 0301 ya existentes: todas siguen valiendo igual que antes", async () => {
+    const [reversionDe0303, migracion] = await Promise.all([
+      readFile(REVERSION_DE_0303, "utf8"),
+      readFile(MIGRACION_0303, "utf8"),
+    ]);
+    const contar = async (funcion: string) =>
+      (
+        await dueno.query<{ total: string; vigentes: string }>(
+          `select count(*)::text as total, count(*) filter (where ${funcion})::text as vigentes from facturacion_de_estadia f`,
+        )
+      ).rows[0];
+    await dueno.query("begin");
+    try {
+      await dueno.query(reversionDe0303);
+      const antes = await contar(
+        "factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)",
+      );
+      expect(Number(antes?.total)).toBeGreaterThan(0);
+      await dueno.query(migracion);
+      expect(await contar("facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)")).toEqual(
+        antes,
+      );
+    } finally {
+      await dueno.query("rollback");
+    }
+  });
+
   it("la reversión frena con noches facturadas y, sin datos, baja y vuelve a subir", async () => {
     const reversion = await readFile(REVERSION, "utf8");
     await expect(dueno.query(reversion)).rejects.toMatchObject({ code: "55000" });
@@ -572,9 +605,13 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
     const cliente = new pg.Client({ connectionString: aparte.base.dueno });
     await cliente.connect();
     try {
+      const reversionDe0303 = await readFile(REVERSION_DE_0303, "utf8");
+      await cliente.query(`begin; ${reversionDe0303} commit;`);
+      await expect(cliente.query(reversionDe0303)).rejects.toMatchObject({ code: "55000" });
       await cliente.query(`begin; ${reversion} commit;`);
       await expect(cliente.query(reversion)).rejects.toMatchObject({ code: "55000" });
       await cliente.query(await readFile(MIGRACION, "utf8"));
+      await cliente.query(await readFile(MIGRACION_0303, "utf8"));
       const hay = await cliente.query<{ t: string }>(
         "select to_regclass('public.cargo_facturado')::text as t",
       );

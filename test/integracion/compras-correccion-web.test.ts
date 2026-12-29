@@ -276,7 +276,7 @@ describe.skipIf(base === null)("composición web: corregir y anular una compra",
     }
   });
 
-  it("anular una compra ya consumida: el genérico, se avisa (`consumida`) para ofrecer «Corregir», y no cambia nada", async () => {
+  it("anular una compra ya consumida: avisa que el stock queda en negativo y no cambia nada; confirmando, se anula una sola vez aunque llegue dos veces", async () => {
     const e = await c.escenario();
     const m = await comprar(e);
     valorDe(
@@ -290,11 +290,29 @@ describe.skipIf(base === null)("composición web: corregir y anular una compra",
     );
     const antes = await espejos(m);
     const r = await anularLaCompra(d, e.gerente, { recepcionId: m.recepcionId, motivo: "Quiero" });
-    esGenerico(r.respuesta);
+    expect(r.respuesta.ok ? null : r.respuesta.error.codigo).toBe("STOCK_CONTROL_AVISA");
     expect(r.consumida).toBe(true);
     expect(await espejos(m)).toBe(antes);
     expect((await ficha(e, m.recepcionId)).estado).toBe("RECIBIDA_SIN_FACTURAR");
     expect(await auditorias(e, "COMPRA_ANULADA")).toBe(0);
+
+    const confirmada = {
+      recepcionId: m.recepcionId,
+      motivo: "Quiero",
+      confirmaStockNegativo: true,
+    };
+    const dos = await Promise.all([
+      anularLaCompra(d, e.gerente, confirmada),
+      anularLaCompra(d, e.gerente, confirmada),
+    ]);
+    expect(dos.filter((x) => x.respuesta.ok)).toHaveLength(1);
+    expect(await espejos(m)).toBe(antes + 1);
+    expect(await auditorias(e, "COMPRA_ANULADA")).toBe(1);
+    const saldo = await c.dueno.query<{ existencia: string }>(
+      "select s.existencia from saldo_de_stock s join articulo_de_stock a on a.id = s.articulo_id where s.deposito_id = $1 and a.producto_id = $2",
+      [m.deposito, m.producto],
+    );
+    expect(saldo.rows[0]?.existencia.startsWith("-")).toBe(true);
   });
 
   it("una compra anulada no se corrige", async () => {

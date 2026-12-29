@@ -144,7 +144,7 @@ function fraseDeIncluidos(incluidos: readonly string[]): string {
 }
 
 /** «del 24/12 al 26/12/2026»; con años distintos, las dos fechas completas. */
-function fraseDeFechas(desde: FechaCivil, hasta: FechaCivil): string {
+export function fraseDeFechas(desde: FechaCivil, hasta: FechaCivil): string {
   const inicio = fechaParaMostrar(desde);
   const fin = fechaParaMostrar(hasta);
   return `del ${inicio.slice(6) === fin.slice(6) ? inicio.slice(0, 5) : inicio} al ${fin}`;

@@ -165,6 +165,19 @@ export const motivoDeLaDiferencia = z
     message: "motivo de la diferencia inválido",
   });
 
+/** Lo que la persona confirmó tras un aviso del servidor (la diferencia con el total): cada campo nombra el valor avisado. Lo comparten la factura, el gasto y la nota. */
+export const formaDeConfirmado = z.strictObject({
+  diferencia: decimal.optional(),
+});
+
+/** Solo lo que vino confirmado (sin claves en `undefined`). */
+export const confirmadoQueSale = (c: z.infer<typeof formaDeConfirmado> | null | undefined) =>
+  c === undefined || c === null
+    ? {}
+    : {
+        confirmado: c.diferencia === undefined ? {} : { diferencia: c.diferencia },
+      };
+
 export const formaDeFactura = z.strictObject({
   tipo: z.enum(TIPOS_DE_COMPROBANTE_DE_PROVEEDOR),
   puntoDeVenta: entero,
@@ -179,6 +192,7 @@ export const formaDeFactura = z.strictObject({
   cuitDelProveedor: texto.nullish(),
   condicionIva: texto.nullish(),
   motivoDeLaDiferencia: motivoDeLaDiferencia.nullish(),
+  confirmado: formaDeConfirmado.nullish(),
 });
 
 export type FacturaWebDeRegistrarCompra = Readonly<{
@@ -199,6 +213,7 @@ export type FacturaWebDeRegistrarCompra = Readonly<{
   cuitDelProveedor: string | null;
   condicionIva: string | null;
   motivoDeLaDiferencia: string | null;
+  confirmado?: Readonly<{ diferencia?: string }>;
 }>;
 
 /** La factura leída con su forma, a la que acepta el caso de uso: los opcionales en blanco son `null`. Un solo lugar para «Comprar y recibir» y para «Cambiar el comprobante de la compra». */
@@ -220,6 +235,7 @@ export const aFacturaWeb = (f: z.infer<typeof formaDeFactura>): FacturaWebDeRegi
   cuitDelProveedor: enBlancoEsNada(f.cuitDelProveedor),
   condicionIva: enBlancoEsNada(f.condicionIva),
   motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
+  ...confirmadoQueSale(f.confirmado),
 });
 
 /**
@@ -259,19 +275,6 @@ export function entradaDeCotizarFactura(
     percepciones: aPercepcionesWeb(forma.valor.percepciones),
     totalSegunFactura: forma.valor.totalSegunFactura,
   });
-}
-
-const formaDeCotizarGasto = formaDeCotizarFactura.extend({ seReparte: z.boolean().optional() });
-
-/** «Cotizar el gasto»: lo de la factura más si se va a repartir entre dos o más partes (cambia qué diferencia se puede guardar). */
-export function entradaDeCotizarGasto(
-  crudo: unknown,
-): Resultado<EntradaWebDeCotizarFactura & Readonly<{ seReparte: boolean }>, ErrorDeEntrada> {
-  const forma = leer(formaDeCotizarGasto, crudo);
-  if (!forma.ok) return forma;
-  const { seReparte, ...factura } = forma.valor;
-  const comun = entradaDeCotizarFactura(factura);
-  return comun.ok ? ok({ ...comun.valor, seReparte: seReparte === true }) : comun;
 }
 
 const formaDeRegistrar = z.object({

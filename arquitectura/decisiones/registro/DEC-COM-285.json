@@ -3,8 +3,8 @@
   "fecha": "2026-12-29",
   "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "Al cargar una factura con un punto de venta que no está en la ficha, el aviso muestra los que ya están; declararlo sigue siendo de gerente o administrador, delegable.",
-  "que_cambia": "La misma factura (proveedor, tipo, punto de venta y número) no se carga dos veces. Reemplaza el rechazo sin salida. Sin construir.",
-  "donde": "Dueño 29/12/2026, acta A-116, punto 49."
+  "que_cambia": "Sin efecto: «Sí, elegir o dar de alta» (se elige de la ficha o se da de alta, sin escritura libre; el servidor rechaza el no declarado). El alcance de aplicarlo a otros casos está pendiente de confirmar.",
+  "donde": "Dueño 29/12/2026, acta A-116 punto 49. Corregida por acta A-119, relevado por Diagnóstico desde la sesión del dueño; el orquestador no lo oyó."
 }

@@ -267,15 +267,15 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
     it("justo en el tope ($ 1,00) se carga sin motivo; un centavo más lo exige", async () => {
       const x = await montar();
       expect((await fila(camino.id(await cargar(x, "1.00"))))?.motivo).toBeNull();
-      expect(codigo(await cargar(x, "1.01"))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
-      expect(codigo(await cargar(x, "-1.01"))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect(codigo(await cargar(x, "1.01"))).toBe("DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR");
+      expect(codigo(await cargar(x, "-1.01"))).toBe("DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR");
     });
 
     it("diferencia de $ 3,00 sin motivo: se rechaza y no escribe NADA; con motivo y la MISMA clave se carga una vez, con quién y cuándo", async () => {
       const x = await montar();
       const clave = nuevoId();
       const antes = await conteo(x);
-      expect(codigo(await cargar(x, "3.00", {}, clave))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect(codigo(await cargar(x, "3.00", {}, clave))).toBe("DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR");
       expect(diferenciaDeConteos(antes, await conteo(x))).toEqual({});
 
       const r = await cargar(
@@ -337,7 +337,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       const antes = await conteo(x);
       // Sin motivo: rechazada antes de escribir, sin rastro y sin consumir la clave.
       expect(codigo(await cargar(x, "3.00", { numero }, clave))).toBe(
-        "MOTIVO_DE_DIFERENCIA_REQUERIDO",
+        "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR",
       );
       expect(diferenciaDeConteos(antes, await conteo(x))).toEqual({});
       // Con motivo y la misma clave: entra, y repetirlo seguido es el mismo comprobante.
@@ -358,7 +358,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       const numeroB = numeroUnico();
       const motivoB = "Otro motivo del mismo papel";
       expect(codigo(await cargar(x, "3.00", { numero: numeroB }, claveB))).toBe(
-        "MOTIVO_DE_DIFERENCIA_REQUERIDO",
+        "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR",
       );
       c.armarBarrera(2);
       let resultados;
@@ -387,7 +387,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
         estadoDeLaDiferencia: "REDONDEO",
         diferenciaDentroDelTope: true,
       });
-      expect(codigo(r)).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect(codigo(r)).toBe("DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR");
     });
   });
 
@@ -412,8 +412,8 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
         }),
       });
     expect((await fila(idDe(await dos("2316.50"))))?.motivo).toBeNull();
-    expect(codigo(await dos("2317.01"))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
-    expect(codigo(await dos("2312.99"))).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+    expect(codigo(await dos("2317.01"))).toBe("DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR");
+    expect(codigo(await dos("2312.99"))).toBe("DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR");
     expect((await fila(idDe(await dos("2317.00"))))?.motivo).toBeNull();
     // Un pedido que AFIRME dos alícuotas con una sola real sigue con tope $ 1,00.
     const una = await c.casos.registrarFactura(m.e.operador, {
@@ -421,7 +421,7 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       proveedorId: m.proveedor,
       factura: facturaA(m, "1212.00", { cantidadDeAlicuotas: 2, topeDeLaDiferencia: "2.00" }),
     });
-    expect(codigo(una)).toBe("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+    expect(codigo(una)).toBe("DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR");
   });
 
   it("concurrencia: dos cargas iguales a la vez (misma clave, fuera del tope, con motivo) dejan UN comprobante", async () => {
