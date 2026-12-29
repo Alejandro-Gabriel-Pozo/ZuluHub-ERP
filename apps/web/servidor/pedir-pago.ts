@@ -58,8 +58,15 @@ export async function enviarElPedidoDelFormulario(
     if (!campo.startsWith(CAMPO_DE_FACTURA) || typeof valor !== "string") continue;
     facturas.push({ comprobanteId: campo.slice(CAMPO_DE_FACTURA.length), importe: valor });
   }
+  // Del navegador sale solo el «sí»: el proveedor es el ligado a la acción.
+  const sinArchivosDe = textoDe(datos, "sinArchivos") === "si" ? [proveedorId] : [];
   const r = await conLaEmpresa((contexto) =>
-    pedirElPago(dependencias, contexto, { clave, nota: textoDe(datos, "nota"), facturas }),
+    pedirElPago(dependencias, contexto, {
+      clave,
+      nota: textoDe(datos, "nota"),
+      facturas,
+      sinArchivosDe,
+    }),
   );
   return r.ok
     ? { estado: "HECHO", ruta: rutaDeLaFichaDelProveedor(proveedorId) }

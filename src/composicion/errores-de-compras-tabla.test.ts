@@ -163,7 +163,6 @@ const POR_TEXTO: readonly (readonly [string, string])[] = [
   ["PEDIDO_DE_PAGO_CLAVE_REUTILIZADA", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["PEDIDO_DE_PAGO_FACTURA_NO_PEDIBLE", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["PEDIDO_DE_PAGO_EXCEDE_EL_SALDO", "COMPRAS_ACCION_NO_PERMITIDA"],
-  ["PEDIDO_DE_PAGO_ARCHIVOS_EXCEDEN", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["DESTINATARIO_INVALIDO", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["DESTINATARIO_NO_CONFIGURADO", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["CBU_INVALIDO", "COMPRAS_CBU_INVALIDO"],
@@ -229,6 +228,13 @@ const POR_OBJETO: readonly (readonly [string, string])[] = [
 describe("cada error de compras sale con su código", () => {
   it.each(POR_TEXTO)("%s → %s", (error, codigo) => {
     expect(traducirErrorDeCompras(error)).toEqual({ codigo });
+  });
+
+  it("los archivos que pesan demasiado salen como el genérico, marcados con su campo (DEC-COM-271)", () => {
+    expect(traducirErrorDeCompras("PEDIDO_DE_PAGO_ARCHIVOS_EXCEDEN")).toEqual({
+      codigo: "COMPRAS_ACCION_NO_PERMITIDA",
+      campo: "archivos",
+    });
   });
 
   it.each(POR_OBJETO)("{ error: %s } → %s", (error, codigo) => {
