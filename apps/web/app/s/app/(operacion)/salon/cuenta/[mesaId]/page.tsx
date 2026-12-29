@@ -1,3 +1,4 @@
+import { LARGO_MAXIMO_DE_LA_EXPLICACION } from "../../../../../../../../../src/modulos/cierre/publico";
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { FranjaDelServicioDeLaPagina } from "../../../../../../../pantallas/franja-del-servicio";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
@@ -168,6 +169,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
           textosDeImprimir={armarLosTextosDeImprimir()}
           puede={cocina}
           mesasParaUnir={paraUnir}
+          largoMaximoDelMotivo={LARGO_MAXIMO_DE_LA_EXPLICACION}
           capacidad={capacidad}
           rutaDeImpresoras={configurarImpresoras ? RUTA_DE_IMPRESORAS : null}
           cuentaNuevaId={nuevoIdDeCuentaDeMesa()}

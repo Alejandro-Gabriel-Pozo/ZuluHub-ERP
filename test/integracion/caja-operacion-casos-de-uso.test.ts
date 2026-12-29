@@ -1232,7 +1232,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
       expect(fila?.cerrada_por).not.toBe(m.persona);
     });
 
-    // Auditoría de plata, punto 18 (dueño, 29/12/2026, DEC-CAJ-154).
+    // Auditoría de plata, punto 18 (dueño, 29/12/2026, DEC-CAJ-170).
     const CORTO = { billetes: [{ denominacion: 500, cantidad: 1 }], monedas: pesos("0.00") };
 
     it("con diferencia y sin explicación no cierra ni escribe nada; «No sé de dónde sale» alcanza; repetir ya cerrada no la pide", async () => {

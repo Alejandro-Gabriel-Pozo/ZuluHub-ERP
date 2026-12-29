@@ -164,7 +164,7 @@ export function armarCerrarSesion({ transacciones, reglas }: DependenciasDeCaja)
         if (!decision.ok) return decision;
         const { lineas, billetes, observacion } = decision.valor;
         const conDiferencia = hayDiferenciaDeArqueo(lineas);
-        // Con diferencia se pide decir por qué («No sé de dónde sale» vale: no impide cerrar; dueño, 29/12/2026, DEC-CAJ-154). Va acá y no en el dominio: repetir un cierre ya guardado no la pide.
+        // Con diferencia se pide decir por qué («No sé de dónde sale» vale: no impide cerrar; dueño, 29/12/2026, DEC-CAJ-170). Va acá y no en el dominio: repetir un cierre ya guardado no la pide.
         if (conDiferencia && observacion === null) return err("FALTA_EXPLICAR_LA_DIFERENCIA");
 
         const cerrada = await tx.sesiones.cerrar(

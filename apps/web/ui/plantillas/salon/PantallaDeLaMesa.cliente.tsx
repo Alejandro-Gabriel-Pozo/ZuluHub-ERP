@@ -48,6 +48,7 @@ export function PantallaDeLaMesa({
   puede,
   rutaDeImpresoras,
   mesasParaUnir,
+  largoMaximoDelMotivo,
   capacidad,
   catalogo,
 }: PropsDePantallaDeLaMesa) {
@@ -112,6 +113,7 @@ export function PantallaDeLaMesa({
     textos,
     ocupado,
     error,
+    largoMaximoDelMotivo,
     puedeEnviar: puede.enviar,
     acciones,
     cocina,
@@ -349,6 +351,7 @@ export function PantallaDeLaMesa({
         <AnularEnLaMesa
           plato={anulando}
           textos={textos}
+          largoMaximoDelMotivo={largoMaximoDelMotivo}
           ocupado={ocupado}
           error={error}
           anular={cocina.anular}

@@ -1,10 +1,10 @@
 {
   "id": "DEC-CAJ-155",
   "fecha": "2026-12-29",
-  "quien": "padre",
+  "quien": "dueño",
+  "tipo": "DINERO",
   "estado": "CONFIRMADA",
-  "tipo": "CLIENTE",
-  "decision": "Textos del arqueo con diferencia: el rótulo ¿Por qué hay diferencia?, el botón No sé de dónde sale y el aviso Explicá la diferencia para cerrar.",
-  "que_cambia": "Solo rótulos de la hoja Cerrar caja.",
-  "donde": "Padre 29/12/2026, por la delegación de textos del dueño (acta A-97); src/capacidades/vocabulario/textos-de-la-diferencia-del-arqueo.ts"
+  "decision": "Se guarda la hora real de cada operación y la jornada a la que va; antes de cerrar, el aviso dice qué mesas y ventas quedan sin cobrar.",
+  "que_cambia": "Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 20."
 }
