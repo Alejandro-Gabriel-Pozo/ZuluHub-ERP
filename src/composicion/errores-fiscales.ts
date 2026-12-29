@@ -34,6 +34,7 @@ import {
   type ErrorDeCertificado,
 } from "./errores-fiscales-de-certificado";
 import { CAMPOS_DEL_TOPE, ERRORES_DEL_TOPE } from "./errores-fiscales-del-tope";
+import { errorDeNotaQueSupera } from "./errores-fiscales-de-notas";
 
 /**
  * El traductor de los errores del facturador a la forma pública (ADR-016): de lo que devuelven los casos de uso y
@@ -249,6 +250,7 @@ export const FISCAL_POR_ERROR_CON_CODIGO: Readonly<Record<ErrorConCodigo["codigo
     ASOCIADO_DE_OTRO_EMISOR: "FISCAL_ASOCIADO_DE_OTRO_EMISOR",
     ASOCIADO_DE_OTRO_AMBIENTE: "FISCAL_ASOCIADO_DE_OTRO_AMBIENTE",
     ASOCIADO_NO_ASOCIABLE: "FISCAL_ASOCIADO_NO_ASOCIABLE",
+    NOTA_SUPERA_LO_FACTURADO: "FISCAL_NOTA_SUPERA_LO_FACTURADO",
     MOTIVO_INVALIDO: "FISCAL_MOTIVO_INVALIDO",
     SERVICIO_NO_DISPONIBLE: "FISCAL_ARCA_NO_DISPONIBLE",
     SIN_CREDENCIAL: "FISCAL_ARCA_CERTIFICADO_NO_SIRVE",
@@ -279,6 +281,8 @@ export function traducirErrorFiscal(error: unknown): unknown {
     return campo === undefined ? { codigo } : { codigo, campo };
   }
   if (esObjeto(error)) {
+    const deNota = errorDeNotaQueSupera(error);
+    if (deNota !== null) return deNota;
     const codigo = codigoDeErrorConCodigo(error, FISCAL_POR_ERROR_CON_CODIGO);
     if (codigo === undefined) return error;
     const campo = campoDeError(error);

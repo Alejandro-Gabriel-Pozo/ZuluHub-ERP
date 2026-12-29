@@ -13,6 +13,7 @@ import { Insignia } from "../../componentes/Insignia";
 import { Texto } from "../../primitivas/Texto";
 import estilos from "./PantallaDeAnularComprobante.module.css";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
+import { conImportesDeLaPantalla } from "../../patrones/importes-del-rechazo";
 import {
   eleccionInicial,
   escribirImporte,
@@ -243,7 +244,10 @@ export function PantallaDeAnularComprobante({
           />
           <Revision vista={vista} />
           {estado.tipo === "rechazado" ? (
-            <ErrorDelDetalle error={estado.rechazo} diccionario={diccionario} />
+            <ErrorDelDetalle
+              error={conImportesDeLaPantalla(estado.rechazo)}
+              diccionario={diccionario}
+            />
           ) : null}
           {incierto ? (
             <Aviso

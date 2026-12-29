@@ -205,10 +205,11 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
     p.falsa.programar("INCIERTO");
     await p.validar(pendiente);
     expect((await p.vigencia(factura))[0]).toMatchObject({ vigente: true });
+    const segunda = await p.facturaAutorizada();
+    const rechazada = await p.nota(segunda, "121.00");
     p.falsa.programar("RECHAZA");
-    const otra = await p.nota(factura, "121.00");
-    await p.validar(otra);
-    expect((await p.vigencia(factura))[0]).toMatchObject({ vigente: true });
+    await p.validar(rechazada);
+    expect((await p.vigencia(segunda))[0]).toMatchObject({ vigente: true });
   });
 
   it("una factura rechazada por ARCA es RECHAZADO y una descartada, DESCARTADO", async () => {
