@@ -1,6 +1,5 @@
 "use client";
 
-import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
