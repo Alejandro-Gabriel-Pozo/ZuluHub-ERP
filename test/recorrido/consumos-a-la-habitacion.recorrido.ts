@@ -9,12 +9,14 @@ import { hoyDeNegocio } from "../integracion/reloj-de-la-corrida";
 import { armarCasosDeReservas, crearEntornoDeReservas } from "../integracion/reservas-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
  * Consumos a la habitación (DEC-RES-101 a 112) en la app REAL construida, con navegador y base reales: con un huésped en la casa, la mesa se carga a su habitación desde el cobro (habitación y titular a la
  * vista; DOBLE TOQUE: un ticket y un cargo), sin abrir la caja; el ticket impreso lleva la firma; y en la ficha de la reserva el «sí o no» se apaga y la habitación pasa a mostrarse sin poder cargar. Lo que
- * las de componentes no ven: las páginas en el servidor (permisos, módulo, sucursal), las acciones de servidor y la CSP.
+ * las de componentes no ven: las páginas en el servidor (permisos, módulo, sucursal), las acciones de servidor y la CSP. Al final, desde el menú hasta la cuenta, se emite la factura de la estadía
+ * (la noche y el consumo) con DOBLE TOQUE y queda UNA sola, autorizada por la ARCA simulada.
  */
 const base = inject("baseDePruebas");
 const CELULAR = { width: 390, height: 844 } as const;
@@ -250,6 +252,100 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.reload();
     await pagina.getByText("Se puede pasar desde el").waitFor();
     expect(await cargos()).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  /** Lo que la empresa necesita para facturar, cargado por sus pantallas. */
+  const prepararLaFacturacion = async () => {
+    const domicilio = async () => {
+      await pagina.getByLabel("Calle").fill("Avenida Siempre Viva");
+      await pagina.getByLabel("Número", { exact: true }).fill("742");
+      await pagina.getByLabel("Localidad").fill("Rosario");
+      await pagina.getByLabel("Provincia").selectOption({ label: "Santa Fe" });
+      await pagina.getByLabel("Código postal").fill("2000");
+    };
+    await pagina.goto(`${mundo.url}/configuracion-fiscal/datos-fiscales`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Razón social").fill("Hostería Zulú SA");
+    await pagina
+      .getByLabel("Condición frente al IVA")
+      .selectOption({ label: "IVA Responsable Inscripto" });
+    await domicilio();
+    await pagina.getByLabel("Ingresos Brutos").selectOption({ label: "Número de inscripción" });
+    await pagina.getByLabel("Número de inscripción").fill("901-123456-7");
+    await pagina.getByLabel("Inicio de actividades").fill("2020-01-01");
+    await pagina.getByRole("button", { name: "Confirmar" }).click();
+    await pagina.waitForURL(/\/configuracion-fiscal$/);
+    await pagina.goto(`${mundo.url}/configuracion-fiscal/puntos-de-venta/nuevo`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByLabel("Número de punto de venta").fill("1");
+    await domicilio();
+    await pagina.getByRole("button", { name: "Guardar" }).click();
+    await pagina.waitForURL(/\/configuracion-fiscal\/puntos-de-venta$/);
+    await pagina.getByRole("link", { name: /^00001/ }).click();
+    await pagina.getByRole("button", { name: "Activar" }).click();
+    await pagina.getByRole("button", { name: "Desactivar" }).waitFor();
+  };
+
+  it("desde el menú hasta la cuenta, «Emitir factura»: elegir, ver la vista previa y emitir con doble toque deja UNA factura autorizada con la noche y el consumo", async () => {
+    await prepararLaFacturacion();
+    await pagina.goto(`${mundo.url}/salon`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Calendario", exact: true }).click();
+    await pagina.waitForURL("**/reservas/calendario");
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByRole("main")
+      .getByRole("region", { name: "Calendario" })
+      .getByRole("button", { name: /^Gómez, Luz/ })
+      .first()
+      .click();
+    await pagina
+      .getByRole("dialog", { name: "Gómez, Luz" })
+      .getByRole("link", { name: "Ver reserva" })
+      .click();
+    await pagina.getByRole("link", { name: "Ver cuenta" }).click();
+    await pagina.getByRole("link", { name: "Emitir factura" }).click();
+    await pagina.waitForURL(/\/reservas\/cuenta\/facturar\?/);
+    await pagina.waitForLoadState("networkidle");
+    // Una casilla por la noche pasada y otra por el consumo, las dos marcadas de entrada.
+    const elegibles = pagina.getByRole("group", { name: "Renglones" }).getByRole("checkbox");
+    expect(await elegibles.count()).toBe(2);
+    for (const casilla of await elegibles.all()) expect(await casilla.isChecked()).toBe(true);
+    await pagina.getByRole("checkbox", { name: "Contado" }).check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Siguiente" }).click();
+    await pagina.getByRole("region", { name: "Revisar" }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Emitir factura" }).dblclick();
+    await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
+    expect(await contar("select count(*)::text as n from comprobante where empresa_id = $1")).toBe(
+      1,
+    );
+    expect(
+      await contar("select count(*)::text as n from cargo_facturado where empresa_id = $1"),
+    ).toBe(2);
+    await expect
+      .poll(
+        () =>
+          contar(
+            "select count(*)::text as n from comprobante where empresa_id = $1 and estado = 'AUTORIZADO'",
+          ),
+        { timeout: 30_000 },
+      )
+      .toBe(1);
+    // Con todo facturado, la cuenta ya no ofrece «Emitir factura» y la dirección de facturar vuelve a la cuenta.
+    await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
+    await pagina.getByRole("link", { name: "Ver cuenta" }).click();
+    await pagina.waitForURL(/\/reservas\/cuenta\?estadia=/);
+    await pagina.waitForLoadState("networkidle");
+    expect(await pagina.getByRole("link", { name: "Emitir factura" }).count()).toBe(0);
+    const estadia = new URL(pagina.url()).searchParams.get("estadia") ?? "";
+    await pagina.goto(
+      `${mundo.url}/reservas/cuenta/facturar?estadia=${estadia}&reserva=${reservaId}`,
+    );
+    await pagina.waitForURL(/\/reservas\/cuenta\?estadia=/);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

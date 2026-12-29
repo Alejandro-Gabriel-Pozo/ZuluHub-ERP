@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-127",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una noche que nunca tuvo precio no se puede cobrar después de la salida: hay que cargarla antes. Al registrar la salida se avisa.",
+  "que_cambia": "Acota DEC-RES-124: vale para una estadía sin precio en ninguna noche, ni vigente ni anulado; si alguna lo tuvo, se puede poner precio (alcance según el orquestador). Aviso reusado: supuesto. Construido en #1486 y #1490.",
+  "donde": "Dueño 28/12/2026 (vía Padre): «A, y que avise al registrar la salida». Opciones literales: acta A-88."
+}

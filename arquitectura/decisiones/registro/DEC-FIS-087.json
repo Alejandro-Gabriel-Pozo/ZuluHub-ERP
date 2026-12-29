@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-087",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Aprobados en la cuenta y en pendientes: el aviso de noche ya facturada, «Facturada en (factura)» con «Ver factura», y el motivo «Lista para facturar».",
+  "que_cambia": "A quien no puede hacer la nota de crédito se le dice a quién pedírsela. Los textos están en DEC-FIS-074.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 13 (a, b y c); el enunciado, del orquestador. Acta A-94."
+}

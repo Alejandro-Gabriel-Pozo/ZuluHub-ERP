@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-063",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Al refacturar, el cobro pasa de la factura anterior a la nueva, no se carga otra vez; cargar la factura y vincular el cobro son dos pasos distintos.",
+  "que_cambia": "La plata entró una sola vez: la refacturación no puede sumar un segundo cobro. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre), punto 4 de las respuestas del 28/12. Cita literal: acta A-82."
+}

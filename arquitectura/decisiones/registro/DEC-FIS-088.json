@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-088",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Textos de la seña: «La seña es parte del precio: corresponde facturarla el día que se cobra.», «La seña se cobró el (fecha).», el botón «Facturar la seña» y el renglón del anticipo.",
+  "que_cambia": "Renglón: «Seña de la estadía del (desde) al (hasta)». «Facturar la seña» no se usa: el botón dice «Emitir factura» (acta A-103 punto 3). Claves fiscal.sena.aviso_se_factura, cobrada_otro_dia y renglon_anticipo, que Fiscal ajusta al construir. Sin construir.",
+  "donde": "Orquestador 29/12/2026, por delegación del dueño de los textos de Auditoría, Caja y la seña (acta A-97); vale solo para esa lista."
+}
