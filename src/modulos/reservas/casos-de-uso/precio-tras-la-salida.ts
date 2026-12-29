@@ -35,3 +35,16 @@ export async function admitePonerPrecio(
   }
   return ok(null);
 }
+
+/**
+ * ¿Ponerlo sumaría un producto que la estadía finalizada no tenía? Vale para la tarifa (sus conceptos) igual que para lo escrito a mano (DEC-RES-123). Sin ninguna noche con precio no hay con qué
+ * comparar y se permite: si no, esas noches no se podrían cobrar nunca.
+ */
+export function sumaProductos(
+  estadia: Estadia,
+  vigentes: readonly Renglon[],
+  nuevos: readonly Readonly<{ productoId: string }>[],
+): boolean {
+  if (estaAbierta(estadia.estado) || vigentes.length === 0) return false;
+  return nuevos.some((n) => !vigentes.some((v) => v.productoId === n.productoId));
+}

@@ -24,7 +24,7 @@ import { dejarConstancia } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { leerElPrecio, type PrecioLeido, type PrecioPedido } from "./leer-precio";
-import { admitePonerPrecio } from "./precio-tras-la-salida";
+import { admitePonerPrecio, sumaProductos } from "./precio-tras-la-salida";
 
 /**
  * Lo del precio pactado que se hace DENTRO de una transacción ya abierta y con la estadía tomada: lo usan los casos de uso del precio y el alta de la estadía y de la reserva (alta y precio
@@ -261,6 +261,7 @@ export async function pactarEnTx(
       noDormidaPorPactoId: null,
     }));
   }
+  if (sumaProductos(estadia, vigentes, renglones)) return err("ESTADIA_CERRADA");
   // En la misma transacción que escribe: lo que se guarda es lo que la persona vio.
   if (precio.visto !== null && !mismasNoches(precio.visto, totalesPorNoche(renglones))) {
     return err("VERSION_DESACTUALIZADA");

@@ -636,6 +636,52 @@ describe("PantallaDeLaReserva", () => {
       });
     });
 
+    it("si el rechazo y el reparto dicen lo mismo (otra pestaña ganó), el aviso sale una sola vez", async () => {
+      const error = {
+        codigo: "FISCAL_VERSION_DESACTUALIZADA",
+        clave: "error.fiscal_version_desactualizada",
+        presentacion: "AVISO",
+      } satisfies ErrorPublico;
+      let guardado = false;
+      const rechaza = vi.fn(() => {
+        guardado = true;
+        return Promise.resolve({ error });
+      });
+      const reparto = vi.fn(() =>
+        Promise.resolve(
+          guardado
+            ? ({ tipo: "ERROR", error } as const)
+            : ({
+                tipo: "REPARTO",
+                noches: [{ fecha: "12/12/2026", importe: "$ 1,00" }],
+                totalParaMostrar: "$ 1,00",
+                visto: [{ noche: "2026-12-12", total: "1.00" }],
+              } as const),
+        ),
+      );
+      await render(
+        <PantallaDeLaReserva
+          reserva={armarLaReserva(
+            conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }),
+            { ajustarPrecio: true },
+          )}
+          acciones={{}}
+          poner={{ e1: rechaza }}
+          repartos={{ e1: reparto }}
+        />,
+      );
+      const ventana = await abrir();
+      await userEvent.fill(ventana.getByLabelText("Total de las noches sin precio"), "1");
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeEnabled();
+      await userEvent.click(guardar);
+      await vi.waitFor(() => expect(reparto).toHaveBeenCalledTimes(2));
+      await expect
+        .element(ventana.getByText("Los datos cambiaron", { exact: false }))
+        .toBeVisible();
+      expect(ventana.getByText("Los datos cambiaron", { exact: false }).all()).toHaveLength(1);
+    });
+
     it("si el servidor rechaza, el aviso recibe el foco y queda a la vista", async () => {
       const rechaza = vi.fn(() =>
         Promise.resolve({

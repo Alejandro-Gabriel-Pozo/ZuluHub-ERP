@@ -48,6 +48,8 @@ export function VentanaDePonerPrecio({
     reparto: RepartoParaLaVentana;
   }> | null>(null);
   const [vuelta, setVuelta] = useState(0);
+  // El aviso del último rechazo ya se muestra arriba: el reparto que falla por lo mismo no lo repite.
+  const [rechazo, setRechazo] = useState<string | null>(null);
   useEffect(() => {
     if (!aMano || !/\d/.test(total)) return;
     // Una respuesta vieja no pisa a la del total que se ve.
@@ -69,6 +71,7 @@ export function VentanaDePonerPrecio({
   const enviar: AccionDeFormulario = async (previo, datos) => {
     if (reparto?.tipo === "REPARTO") datos.set("visto", JSON.stringify(reparto.visto));
     const resultado = await accion(previo, datos);
+    setRechazo(resultado.error?.clave ?? null);
     // Rechazado (por ejemplo, otra persona puso precio a una noche): se vuelve a pedir el reparto.
     if (resultado.error !== null) {
       setVisto(null);
@@ -110,7 +113,9 @@ export function VentanaDePonerPrecio({
         />
       )}
       {reparto?.tipo === "CERO" ? <p className={estilos["suave"]}>{poner.cero}</p> : null}
-      {reparto?.tipo === "ERROR" ? <ErrorDeRespuesta error={reparto.error} /> : null}
+      {reparto?.tipo === "ERROR" && reparto.error.clave !== rechazo ? (
+        <ErrorDeRespuesta error={reparto.error} />
+      ) : null}
       {previa === null ? null : (
         <>
           {tarifa !== undefined ? null : <p className={estilos["suave"]}>{poner.noches}</p>}

@@ -13,10 +13,12 @@ import {
   sumaDeImportes,
   totalesPorNoche,
 } from "../dominio/precio-pactado";
+import type { Renglon } from "../persistencia/repositorio-de-precio";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { renglonesDeLaTarifa } from "./precio-en-tx";
+import { sumaProductos } from "./precio-tras-la-salida";
 import { productoDeLaCortesia } from "./producto-de-la-cortesia";
 
 /**
@@ -48,6 +50,7 @@ async function tarifasQueSirven(
   reglas: ReglasDeEmpresa,
   estadia: Estadia,
   libres: ReadonlySet<string>,
+  vigentes: readonly Renglon[],
 ): Promise<R<readonly OpcionDeTarifa[]>> {
   const tarifas = await tx.tarifas.listarTarifas(contexto.empresaId, [estadia.sucursalId]);
   const salida: OpcionDeTarifa[] = [];
@@ -61,7 +64,8 @@ async function tarifasQueSirven(
       return hecho;
     }
     const renglones = sinNochesEnCero(hecho.valor);
-    if (renglones.length === 0) continue;
+    // Finalizada, no se ofrece lo que el servidor no dejaría guardar (DEC-RES-123).
+    if (renglones.length === 0 || sumaProductos(estadia, vigentes, renglones)) continue;
     salida.push({
       tarifaId: tarifa.id,
       nombre: tarifa.nombre,
@@ -102,7 +106,9 @@ export async function opcionesDePrecioEnTx(
       ? "tarifas.ver"
       : null;
   const tarifas =
-    falta === null ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres) : ok([]);
+    falta === null
+      ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres, vigentes)
+      : ok([]);
   if (!tarifas.ok) return tarifas;
   const concepto = await productoDeLaCortesia(tx, contexto, estadia, vigentes);
   return ok({
