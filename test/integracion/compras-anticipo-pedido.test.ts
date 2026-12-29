@@ -84,7 +84,7 @@ describe.skipIf(base === null)("compras: aplicar un anticipo a una factura pedid
         empresaId: comoEmpresaId(m.e.empresa),
         datos: { pedidoId },
         intentos: 1,
-      } as never,
+      },
       new Date(),
     );
     const aplicar = (
