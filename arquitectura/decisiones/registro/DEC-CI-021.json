@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-021",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Cuando se le pregunta algo al dueño, se citan todas las respuestas que haya sobre el tema, no solo la primera.",
+  "que_cambia": "Regla de trabajo de las sesiones.",
+  "donde": "Dueño 29/12/2026, acta A-117, «Método»."
+}

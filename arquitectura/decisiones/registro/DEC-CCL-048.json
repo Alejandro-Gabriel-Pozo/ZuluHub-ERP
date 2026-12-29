@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-048",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Pasar el límite de crédito avisa cuánto se pasa, deja seguir y va a «Para revisar»; cada empresa puede pedir aprobación. Con límite cero se sigue pidiendo aprobación.",
+  "que_cambia": "Corrige DEC-CCL-008 (quedaba bloqueado para todos). DEC-1221 sigue. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 26."
+}

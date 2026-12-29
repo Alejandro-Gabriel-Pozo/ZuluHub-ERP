@@ -3,6 +3,7 @@ import {
   datosDeReceptorSugeridos,
   type ReceptorSugerido,
 } from "../modulos/clientes/publico";
+import { senasDeLaEstadiaEnTx } from "../modulos/reservas/publico";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { ok } from "../primitivas/resultado/resultado";
@@ -29,6 +30,21 @@ export async function clientePropuestoEnTx(
   return sugerido === null || sugerido.documento === null
     ? null
     : { ...sugerido, documento: sugerido.documento };
+}
+
+/**
+ * En una estadía con una seña facturada vigente no se propone cliente (queda consumidor final, como antes): proponer el documento del huésped dejaría sin descontar una seña
+ * facturada sin identificar. PROVISORIO hasta que el dueño decida qué pasa cuando los receptores no coinciden. La regla del exento sigue usando al cliente.
+ */
+export async function propuestoEnLaEstadiaEnTx(
+  tx: TxDeApp,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+  cliente: ClientePropuesto | null,
+): Promise<ClientePropuesto | null> {
+  if (cliente === null) return null;
+  const senas = await senasDeLaEstadiaEnTx(tx, contexto, estadiaId);
+  return senas.some((s) => s.factura !== null) ? null : cliente;
 }
 
 /** El propuesto para una pantalla, en su propia lectura. Quien llama ya autorizó ver la operación. */

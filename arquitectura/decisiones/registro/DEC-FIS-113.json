@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-113",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El aviso de turista del exterior es el de Fiscal y sale aunque todavía no se sepa cómo paga; avisa, no traba.",
+  "que_cambia": "Completa DEC-FIS-100. Las dos partes del aviso, según el orquestador. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-115, «Próxima hoja de textos»."
+}

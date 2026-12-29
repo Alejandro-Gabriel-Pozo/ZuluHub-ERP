@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-167",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El medio de un cobro se puede corregir con la jornada abierta, con motivo y registro nuevo; quién puede, según DEC-CAJ-158.",
+  "que_cambia": "Lleva migración. Mientras tanto se anula el cobro y se rehace, falta confirmar que hoy se puede. Sin construir. A-115: entra antes de migrar, según la lista que confirme el dueño.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 43 (enunciado del orquestador)."
+}

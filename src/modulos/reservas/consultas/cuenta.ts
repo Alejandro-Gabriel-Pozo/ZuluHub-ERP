@@ -22,7 +22,7 @@ import {
 } from "../casos-de-uso/cuenta-en-tx";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
-import { cobrosDeSenaDeLaEstadiaEnTx, type CobroDeSena } from "./cobros-en-tx";
+import { todosLosCobrosDeLaEstadiaEnTx, type CobroDeSena } from "./cobros-en-tx";
 import { nombresDeLoCobrado } from "./precio";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -41,8 +41,8 @@ export type CuentaDeLaEstadia = Readonly<{
   enLaCuenta: string;
   /** Lo que falta pagar: la cuenta más las noches sin pasar menos lo cobrado (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
   saldo: string;
-  /** Los cobros de seña de la estadía, en el orden en que se hicieron. */
-  cobros: readonly CobroDeSena[];
+  /** Los cobros de seña de la estadía, en el orden en que se hicieron; uno anulado sigue en la lista y no cuenta en el saldo. */
+  cobros: readonly (CobroDeSena & Readonly<{ anulado: boolean }>)[];
   /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
   sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
   /** El encabezado: qué habitación, de quién y cuándo. */
@@ -83,6 +83,36 @@ function desdeCuando(noche: string, entrada: string): string {
 /** La cuenta de una estadía (guard `folios.ver`; la sucursal en el alcance de quien mira): sus cargos, el saldo y lo que falta pasar. Los importes los suma la base. */
 export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
   return {
+    /** Si el cobro de ese intento (su clave) está registrado en esa estadía. Solo lee: es lo que se pregunta tras un corte, sin volver a cobrar. */
+    cobroDeLaClave: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ estadiaId: string; clave: string }>,
+    ): Promise<R<Readonly<{ entro: boolean }>>> => {
+      if (![entrada.estadiaId, entrada.clave].every((v) => ES_UUID.test(v))) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<Readonly<{ entro: boolean }>>> => {
+          const permiso = await exigirAccion(dependencias.reglas, D.cobroDeLaClave.accion, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const estadia = await tx.estadias.porId(contexto.empresaId, entrada.estadiaId);
+          if (estadia === null) return err("ESTADIA_NO_ENCONTRADA");
+          const alcance = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            aSucursalId(estadia.sucursalId),
+          );
+          if (!alcance.ok) return alcance;
+          const cobro = await tx.cobrosDeEstadia.porId(
+            contexto.empresaId,
+            entrada.clave.toLowerCase(),
+          );
+          return ok({ entro: cobro?.estadiaId === estadia.id });
+        },
+      );
+    },
     cuentaDeLaEstadia: async (
       contexto: ContextoOperativo,
       entrada: EntradaDeLaCuentaDeLaEstadia,
@@ -132,7 +162,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
               ? "0.00"
               : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
           const cobros =
-            (await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, {
+            (await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
               estadiaId: estadia.id,
               sucursalId: estadia.sucursalId,
             })) ?? [];
@@ -151,7 +181,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
             saldo: saldoDeLaEstadia(
               enLaCuenta,
               sinPasar,
-              cobros.map((c) => c.total.monto),
+              cobros.filter((c) => !c.anulado).map((c) => c.total.monto),
             ),
             cobros,
             sinPasar,

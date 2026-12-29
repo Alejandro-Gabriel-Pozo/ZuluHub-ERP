@@ -17,7 +17,18 @@ export type InsumoSinCoberturaLeido = Readonly<{
   nombre: string | null;
 }>;
 
+export type NoDescontadoLeido = Readonly<{
+  productoId: string;
+  nombre: string | null;
+  motivo: string;
+}>;
+
 export interface LecturasDeCoberturaDeConsumo {
+  /** Lo que de ese origen (la venta o la anulación) no descontó stock, sin repetir producto y motivo. */
+  noDescontados(
+    empresa: EmpresaId,
+    filtro: Readonly<{ alcance: AlcanceDeSucursales; entidad: string; entidadId: string }>,
+  ): Promise<NoDescontadoLeido[]>;
   /** Los insumos sin cobertura de la venta de ese ejemplar, sin repetir, en el orden en que se registraron. */
   deUnEjemplar(
     empresa: EmpresaId,
@@ -29,6 +40,25 @@ export function crearLecturasDeCoberturaDeConsumo(
   db: Kysely<StockDb>,
 ): LecturasDeCoberturaDeConsumo {
   return {
+    async noDescontados(empresa, filtro) {
+      if (!esUuid(filtro.entidadId)) return [];
+      if (filtro.alcance !== "TODAS" && filtro.alcance.length === 0) return [];
+      const { rows } = await sql<{ producto_id: string; motivo: string; nombre: string | null }>`
+        select distinct on (a.despues ->> 'productoId', a.despues ->> 'motivo')
+               a.despues ->> 'productoId' as producto_id, a.despues ->> 'motivo' as motivo, p.nombre as nombre
+          from auditoria_empresa a
+          left join producto p
+            on p.empresa_id = a.empresa_id and p.id = (a.despues ->> 'productoId')::uuid
+         where a.empresa_id = ${empresa} and a.accion = 'STOCK_NO_DESCONTADO'
+           and a.entidad = ${filtro.entidad} and a.entidad_id = ${filtro.entidadId}
+           ${
+             filtro.alcance === "TODAS"
+               ? sql``
+               : sql`and a.despues ->> 'sucursalId' in (${sql.join([...filtro.alcance])})`
+           }
+         order by a.despues ->> 'productoId', a.despues ->> 'motivo', a.id`.execute(db);
+      return rows.map((r) => ({ productoId: r.producto_id, motivo: r.motivo, nombre: r.nombre }));
+    },
     async deUnEjemplar(empresa, filtro) {
       if (!esUuid(filtro.ejemplarId)) return [];
       if (filtro.alcance !== "TODAS" && filtro.alcance.length === 0) return [];

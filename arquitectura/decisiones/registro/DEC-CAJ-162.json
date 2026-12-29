@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-162",
+  "fecha": "2026-12-29",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO a confirmar: los ajustes negativos, la anulación de movimientos y el piso por sesión siguen bloqueando como hasta ahora.",
+  "que_cambia": "Si también pasan a avisar, cambian DEC-CAJ-104, DEC-CAJ-111 y DEC-CAJ-114. El dueño contestó solo por salidas y devoluciones.",
+  "donde": "Sale de A-112 punto 19; no es palabra del dueño."
+}

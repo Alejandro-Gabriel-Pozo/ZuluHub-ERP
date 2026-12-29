@@ -1,5 +1,6 @@
 "use client";
 
+import type { PedidoDeEmision } from "./pedido-de-emision";
 import { useEffect, useRef, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { EstadiaParaFacturar, Seleccion } from "./modelo-de-factura-de-estadia";
@@ -93,10 +94,10 @@ export function useLecturaDeLaEstadia({
       setError(null);
     },
     /** Pide la vista previa de lo elegido; `true` si quedó lista para revisar. */
-    async previsualizar(): Promise<boolean> {
+    async previsualizar(receptor: PedidoDeEmision["receptor"]): Promise<boolean> {
       setLeyendo(true);
       try {
-        const respuesta = await verVista({ estadiaId, ...seleccion });
+        const respuesta = await verVista({ estadiaId, ...seleccion, receptor });
         if (respuesta.ok) {
           setVista(respuesta.dato);
           return true;

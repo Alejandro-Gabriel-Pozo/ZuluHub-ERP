@@ -22,6 +22,8 @@ export const CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION = {
   VENTA_SIN_EMISION_FALTA_ELEGIR_TICKETS: "ventas_cargadas.error.falta_elegir_tickets",
   VENTA_SIN_EMISION_TICKET_NO_DISPONIBLE: "ventas_cargadas.error.ticket_no_disponible",
   VENTA_SIN_EMISION_FACTURA_MENOR_QUE_TICKETS: "ventas_cargadas.error.factura_menor_que_tickets",
+  // 0275 (dueño, 29/12/2026): la venta de ese cobro ya tiene factura electrónica (DEC-CVC-064).
+  VENTA_SIN_EMISION_COBRO_DE_VENTA_FACTURADA: "ventas_cargadas.error.cobro_de_venta_facturada",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentaSinEmision = keyof typeof CLAVES_DE_ERRORES_DE_VENTA_SIN_EMISION;

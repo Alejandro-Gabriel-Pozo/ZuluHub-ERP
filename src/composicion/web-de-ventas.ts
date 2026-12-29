@@ -1,5 +1,6 @@
 import {
   crearCasosDeUsoDeVentas,
+  crearConsultaDeStockNoDescontado,
   crearConsultasDeServicio,
   crearConsultasDeVentas,
 } from "../modulos/ventas/publico";
@@ -11,7 +12,7 @@ import {
 import { crearFacturadorDeTickets } from "./facturacion-de-tickets";
 import { crearMesaDelTicket } from "./mesa-del-ticket";
 import { perezoso } from "./perezoso";
-import { crearStockDeVentas } from "./stock-de-ventas";
+import { crearLecturaDeStockNoDescontado, crearStockDeVentas } from "./stock-de-ventas";
 import type { BaseDeWeb } from "./web-base";
 
 export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
@@ -41,6 +42,14 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         facturador: crearFacturadorDeTickets(reglas),
         habitacionDelTicket: crearHabitacionDelTicket(),
         mesaDelTicket: crearMesaDelTicket(),
+      }),
+    ),
+    /** Lo que la venta cobrada no pudo descontar de stock: lo lee quien cobra (DEC-STK-034). */
+    consultaDeStockNoDescontado: perezoso(() =>
+      crearConsultaDeStockNoDescontado({
+        transacciones: conexiones.transaccionesDeApp(),
+        reglas,
+        stock: crearLecturaDeStockNoDescontado(reglas),
       }),
     ),
     /** La factura de una estadía (P2): la vista previa y la emisión corren en la transacción compuesta. */

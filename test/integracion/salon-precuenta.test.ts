@@ -316,6 +316,24 @@ describe.skipIf(base === null)("salón: la precuenta y la cuenta mostrada", () =
     },
   );
 
+  it("DOS PESTAÑAS: dos personas quitan el mismo plato con motivos distintos: se quita una vez, y a la otra le dice que ya no está", async () => {
+    const w = await mundo();
+    const a = await mesa(w, 1);
+    const plato = await agregar(w, a.cuenta);
+    valorDe(await mostrar(w, a.cuenta));
+    const [uno, dos] = await Promise.all([
+      quitar(w, a.cuenta, plato, "Se arrepintió"),
+      quitar(w, a.cuenta, plato, "Cargado de más"),
+    ]);
+    expect([valorDe(uno).yaEstabaQuitada, valorDe(dos).yaEstabaQuitada].sort()).toEqual([
+      false,
+      true,
+    ]);
+    expect((await lineaDe(plato))?.estado).toBe("ANULADA");
+    // La pestaña vieja, sin motivo, tampoco recibe un rechazo.
+    expect(valorDe(await quitar(w, a.cuenta, plato))).toEqual({ yaEstabaQuitada: true });
+  });
+
   it("el motivo no puede ser un código del sistema; sin la cuenta mostrada se quita sin pedirlo, como siempre", async () => {
     const w = await mundo();
     const a = await mesa(w, 1);
