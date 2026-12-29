@@ -35,6 +35,8 @@ import {
   type PuntoParaEmitir,
 } from "./modelo-de-emision";
 import { armarElPedido } from "./pedido-de-emision";
+import type { BuscarClientesDelDirectorio } from "./ClienteDelDirectorio.cliente";
+import { useACuentaDeLaFactura } from "./useACuentaDeLaFactura.cliente";
 import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
 import { condicionDeVentaVisible, vistaDeCondicionDeVenta } from "./condicion-de-venta";
 import {
@@ -52,6 +54,8 @@ export type PropsDePantallaDeEmitirFactura = Readonly<{
   puntosDeVenta: readonly PuntoParaEmitir[];
   /** La acción del servidor que emite la factura (la página pasa `emitirFacturaAccion`). */
   emitir: EmitirLaFactura;
+  /** La búsqueda en el directorio, para una factura a cuenta corriente. */
+  buscarClientes: BuscarClientesDelDirectorio;
   /** Adónde va al terminar. Por defecto, una navegación completa al detalle del comprobante. */
   irA?: (ruta: string) => void;
   /** Espera entre las verificaciones automáticas de un envío incierto (para las pruebas). */
@@ -74,6 +78,7 @@ export function PantallaDeEmitirFactura({
   discriminaIva,
   puntosDeVenta,
   emitir,
+  buscarClientes,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
   diccionario = {},
@@ -137,6 +142,15 @@ export function PantallaDeEmitirFactura({
   const editable = !envio.enCurso && !incierto && !hecho;
   const calculo = calcularLaEmision(renglones);
   const elegido = puntoDeVentaElegido(puntos, puntoElegido);
+  const aCuenta = useACuentaDeLaFactura({
+    buscar: buscarClientes,
+    condicionDeVenta,
+    total: calculo?.total ?? "",
+    diccionario,
+    error: vistaDelCliente(diccionario, clienteElegido).campoInvalido,
+    deshabilitado: !editable,
+    alCambiar: editado,
+  });
   const pasos = vistaDeLosPasos(diccionario);
 
   // Al terminar, abre el detalle del comprobante. El botón sigue bloqueado hasta que la navegación cambie la página.
@@ -188,9 +202,16 @@ export function PantallaDeEmitirFactura({
   }
 
   function tocarEmitir(): void {
-    if (!editable || elegido === null) return;
+    if (!editable || elegido === null || !aCuenta.valido) return;
     emitirFactura(
-      armarElPedido(clienteElegido, renglones, elegido.id, discriminaIva, condicionDeVenta),
+      armarElPedido(
+        clienteElegido,
+        renglones,
+        elegido.id,
+        discriminaIva,
+        condicionDeVenta,
+        aCuenta.pedido,
+      ),
     );
   }
 
@@ -253,6 +274,7 @@ export function PantallaDeEmitirFactura({
             }}
           />
         ) : null}
+        {paso === 1 ? aCuenta.cliente : null}
         {paso === 2 ? (
           <PasoDeLosRenglones
             vista={vistaDeLosRenglones(diccionario, discriminaIva)}
@@ -296,6 +318,7 @@ export function PantallaDeEmitirFactura({
                 valor: condicionDeVentaVisible(diccionario, condicionDeVenta),
               }}
             />
+            {aCuenta.importe}
             {/* Dueño, 2026-11-03, cuestionario “Emitir”, «Errores»: el error del servidor se ve en el paso final y se vuelve con «Volver». Lo cambió el dueño el 2026-11-06 (Q21): si el servidor dice qué campo del cliente falló, se vuelve a ese paso y se lo marca; el aviso queda para los errores sin campo. */}
             {estado.tipo === "rechazado" ? (
               <ErrorDelDetalle error={estado.rechazo} diccionario={diccionario} />
@@ -346,7 +369,11 @@ export function PantallaDeEmitirFactura({
                 alTocar={tocarEmitir}
                 enviando={envio.enCurso || hecho}
                 textoEnviando={pasos.botones.enviando}
-                deshabilitado={!envio.enCurso && !hecho && (elegido === null || envio.bloqueado)}
+                deshabilitado={
+                  !envio.enCurso &&
+                  !hecho &&
+                  (elegido === null || !aCuenta.valido || envio.bloqueado)
+                }
                 // Con el resultado incierto el aviso de arriba ya dice «Verificando…»: no se repite junto al botón (dueño, 2026-11-03, cuestionario “Emitir”, «Verificando»: sin salida de «Verificando si se registró…», texto ya aprobado: D-93).
                 motivo={incierto ? undefined : envio.motivoQueNoPuede}
               >

@@ -1,4 +1,5 @@
 import "server-only";
+import { buscarClientesDelDirectorio } from "./directorio";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
@@ -381,4 +382,9 @@ export function verElModeloDeImpresion(
     }
     return respuesta;
   });
+}
+
+/** El buscador de «Emitir» a cuenta corriente: los clientes activos del directorio (`directorio.ts`). */
+export async function buscarClientesParaFacturar(escrito: string) {
+  return buscarClientesDelDirectorio(escrito);
 }

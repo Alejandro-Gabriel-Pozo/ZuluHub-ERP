@@ -62,6 +62,7 @@ export const TEXTOS_DE_FISCAL_PANTALLAS = {
     marcadores: ["cae", "vencimiento"],
   },
   "fiscal.pantalla.rotulo_cliente": { porDefecto: "Cliente" },
+  "fiscal.pantalla.emitir_importe_a_cuenta": { porDefecto: "Importe a cuenta corriente" },
   "fiscal.pantalla.rotulo_punto_de_venta": { porDefecto: "Punto de venta" },
   "fiscal.pantalla.rotulo_renglones": { porDefecto: "Renglones" },
   "fiscal.pantalla.rotulo_total": { porDefecto: "Total" },

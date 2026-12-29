@@ -5,7 +5,10 @@ import {
 } from "../../../../../../../servidor/facturacion";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeEmitirFactura } from "../../../../../../../ui/plantillas/facturacion/PantallaDeEmitirFactura.cliente";
-import { emitirFacturaAccion } from "../../../../acciones-de-facturacion";
+import {
+  buscarClientesParaFacturarAccion,
+  emitirFacturaAccion,
+} from "../../../../acciones-de-facturacion";
 
 // Tope de la función para la página Y para las Server Actions que aloja (`emitirFacturaAccion`): 90 s. El despacho inmediato (`after()`) espera
 // a ARCA: login de WSAA 20 s + último autorizado 15 s + autorizar 25 s + consulta de validación 15 s = 75 s de peor caso, más 15 s de margen.
@@ -32,6 +35,7 @@ export default async function PaginaDeEmitirFactura() {
         discriminaIva={discrimina.dato.discriminaIva}
         puntosDeVenta={puntos.dato.items}
         emitir={emitirFacturaAccion}
+        buscarClientes={buscarClientesParaFacturarAccion}
       />
     );
   });

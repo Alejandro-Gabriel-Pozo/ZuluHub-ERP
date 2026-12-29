@@ -63,6 +63,9 @@ export const FICHA_DE_EMITIR_Y_ANULAR = {
     "apps/web/app/s/app/acciones-de-facturacion.ts",
     "apps/web/app/s/app/acciones-de-facturar-tickets.ts",
     `${PLANTILLAS}CampoDeCondicionDeVenta.tsx`,
+    `${PLANTILLAS}ClienteDelDirectorio.cliente.tsx`,
+    `${PLANTILLAS}useACuentaDeLaFactura.cliente.tsx`,
+    `${PLANTILLAS}a-cuenta.ts`,
     `${PLANTILLAS}PantallaDeAnularComprobante.cliente.tsx`,
     `${PLANTILLAS}PantallaDeEmitirDesdeUnTicket.cliente.tsx`,
     `${PLANTILLAS}PantallaDeEmitirFactura.cliente.tsx`,
@@ -86,6 +89,24 @@ export const FICHA_DE_EMITIR_Y_ANULAR = {
     [ANULAR]: "notas_de_credito.emitir",
   },
   campos: [
+    {
+      id: "busqueda-del-directorio",
+      ruta: EMITIR,
+      dato: "busqueda-de-cliente-de-la-factura-a-mano",
+      rotulo: "fiscal.pantalla.rotulo_cliente",
+    },
+    {
+      id: "cliente-del-directorio",
+      ruta: EMITIR,
+      dato: "cliente-de-la-factura-a-mano",
+      rotulo: "fiscal.pantalla.rotulo_cliente",
+    },
+    {
+      id: "importe-a-cuenta",
+      ruta: EMITIR,
+      dato: "importe-a-cuenta-de-la-factura",
+      rotulo: "fiscal.pantalla.emitir_importe_a_cuenta",
+    },
     {
       id: "documento",
       ruta: EMITIR,
