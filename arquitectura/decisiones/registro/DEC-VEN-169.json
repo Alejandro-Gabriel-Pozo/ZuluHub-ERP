@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-169",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La pantalla de cobro recargada dice que no se pudo revisar si entró, o que la mesa no tiene una cuenta para cobrar y dónde buscar el ticket antes de cobrar de nuevo.",
+  "que_cambia": "Antes decía que la acción no estaba permitida.",
+  "donde": "Dueño 28/12/2026 (vía orquestador), textos B, E4 y E5. apps/web/ui/plantillas/salon/MesaSinCuentaParaCobrar.tsx"
+}

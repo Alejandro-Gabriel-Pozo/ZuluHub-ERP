@@ -241,3 +241,6 @@ export type {
   SalidaDeAnularCompensacion,
 } from "./casos-de-uso/anular-compensacion";
 export type { CobroReciente } from "./casos-de-uso/cobro-reciente";
+
+export { repetirSiOtroGano } from "./casos-de-uso/comun";
+export type { QuienPuedeCobrarse } from "./casos-de-uso/cliente-del-cobro";

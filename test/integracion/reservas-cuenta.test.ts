@@ -24,6 +24,7 @@ import {
 } from "./reservas-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { crearParte } from "./reservas-estadia-cliente-apoyo";
+import { casosDelCobroDeEstadia } from "./reservas-cobro-casos";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -758,4 +759,110 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
       ).toBe("ESTADIA_NO_ENCONTRADA");
     });
   });
+
+  describe("poner precio después de la salida (DEC-RES-123 y 124)", () => {
+    /** Una estadía finalizada con tres noches con precio y UNA sin precio (`dia(1)`). */
+    const salida = async () => {
+      const e = await enCasa();
+      const noche = (await cuentaDeNoches(e.id)).find((r) => r.noche === dia(1));
+      valor(
+        await casos.quitarRenglones(m.ctx(), {
+          id: id(),
+          estadiaId: e.id,
+          renglonIds: [noche?.id as string],
+          motivo: "Se cargó de más",
+        }),
+      );
+      valor(
+        await casos.registrarSalida(
+          m.ctx(new Date(ahoraDeLaCorrida().getTime() + 3 * 86_400_000)),
+          {
+            estadiaId: e.id,
+          },
+        ),
+      );
+      return e;
+    };
+    const aMano = (estadiaId: string, extra: Record<string, unknown> = {}) => ({
+      id: id(),
+      estadiaId,
+      total: "150",
+      motivo: "Faltaba cargarla",
+      ...extra,
+    });
+    const pactosDe = async (estadiaId: string) =>
+      (
+        await dueno.query<{ motivo: string | null }>(
+          "select motivo from pacto_de_precio where estadia_id = $1 and tipo = 'PACTAR' order by hecho_en, id",
+          [estadiaId],
+        )
+      ).rows;
+
+    it("con permiso y motivo pone el precio SOLO a la noche sin precio, deja registro y repetir no duplica", async () => {
+      const e = await salida();
+      const antes = await cuentaDe(e.id);
+      expect(antes).toMatchObject({ nochesSinPrecio: [dia(1)], saldo: "300.00" });
+      const pedido = aMano(e.id);
+      expect(valor(await casos.pactarPrecio(m.ctx(), pedido)).yaEstaba).toBe(false);
+      expect(valor(await casos.pactarPrecio(m.ctx(), pedido)).yaEstaba).toBe(true);
+      expect(await cuentaDe(e.id)).toMatchObject({ nochesSinPrecio: [], saldo: "450.00" });
+      expect((await pactosDe(e.id)).map((p) => p.motivo)).toContain("Faltaba cargarla");
+      // Con todas con precio ya no hay nada que poner: una con precio solo se ajusta.
+      expect(error(await casos.pactarPrecio(m.ctx(), aMano(e.id)))).toBe("SIN_NOCHES_SIN_PRECIO");
+    });
+
+    it("sin el permiso de ajustar el precio, sin motivo, como cortesía o con otro producto no se escribe nada", async () => {
+      const e = await salida();
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      expect(error(await casos.pactarPrecio(operador(), aMano(e.id)))).toBe("SIN_PERMISO");
+      expect(error(await casos.pactarPrecio(m.ctx(), aMano(e.id, { motivo: undefined })))).toBe(
+        "MOTIVO_INVALIDO",
+      );
+      expect(
+        error(
+          await casos.pactarPrecio(
+            m.ctx(),
+            aMano(e.id, { total: "0", motivoDeCortesia: "Atención" }),
+          ),
+        ),
+      ).toBe("ESTADIA_CERRADA");
+      const otro = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Cochera") });
+      expect(error(await casos.pactarPrecio(m.ctx(), aMano(e.id, { productoId: otro })))).toBe(
+        "ESTADIA_CERRADA",
+      );
+      expect((await cuentaDe(e.id)).nochesSinPrecio).toEqual([dia(1)]);
+    });
+
+    it("una noche con precio se puede ajustar y regalar con motivo después de la salida", async () => {
+      const e = await salida();
+      const vigentes = await cuentaDeNoches(e.id);
+      const [una, otraNoche] = [dia(0), dia(2)].map(
+        (n) => vigentes.find((r) => r.noche === n)?.id as string,
+      );
+      valor(
+        await casos.ajustarPrecio(m.ctx(), {
+          id: id(),
+          estadiaId: e.id,
+          motivo: "Acuerdo",
+          cambios: [
+            { renglonId: una as string, importe: "80" },
+            { renglonId: otraNoche as string, importe: "0", motivoDeCortesia: "Atención" },
+          ],
+        }),
+      );
+      expect((await cuentaDe(e.id)).saldo).toBe("180.00");
+    });
+
+    it("dos personas a la vez: entra un solo precio", async () => {
+      const e = await salida();
+      const [a, b] = await Promise.all([
+        casos.pactarPrecio(m.ctx(), aMano(e.id)),
+        casos.pactarPrecio(m.ctx(), aMano(e.id, { total: "200" })),
+      ]);
+      expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+      expect((await cuentaDeNoches(e.id)).filter((r) => r.noche === dia(1))).toHaveLength(1);
+    });
+  });
 });
+
+casosDelCobroDeEstadia();

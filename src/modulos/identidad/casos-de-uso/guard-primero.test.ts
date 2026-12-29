@@ -392,6 +392,8 @@ describe("P7: el guard va primero en cada consulta de identidad", () => {
     traspasoEnCurso: (c) => c.traspasoEnCurso(contexto),
     personasParaMostrar: (c) =>
       c.personasParaMostrar(contexto, { ids: ["00000000-0000-4000-8000-000000000001"] }),
+    nombresDePersonas: (c) =>
+      c.nombresDePersonas(contexto, { ids: ["00000000-0000-4000-8000-000000000001"] }),
     listarRoles: (c) => c.listarRoles(contexto),
     verRol: (c) => c.verRol(contexto, { rolId: "r-1" }),
     historialDelRol: (c) => c.historialDelRol(contexto, { rolId: "r-1" }),
@@ -412,6 +414,7 @@ describe("P7: el guard va primero en cada consulta de identidad", () => {
       "listarInvitacionesPendientes",
       "listarMiembros",
       "listarRoles",
+      "nombresDePersonas",
       "personasParaMostrar",
       "rolesAsignables",
       "traspasoEnCurso",

@@ -15,6 +15,8 @@ import type {
   VentaCobrada,
 } from "./modelo-de-cobro";
 import { textosDeCobrar } from "./textos-de-cobrar";
+import type { PreguntarPorLaVenta } from "./useCobroRegistrado.cliente";
+import { ProveedorDeLaConsultaDeLaVenta } from "./useRevisarSiEntro.cliente";
 
 /**
  * La hoja de cobro en modo «cuenta existente» (SAL-D, cobrar la mesa; DEC-1039: se reutiliza la de la venta rápida): el pedido lleva el id de la cuenta de la mesa y NO lleva líneas ni propina; la clave y el id del ejemplar
@@ -283,9 +285,37 @@ describe("tras cobrar, sin permiso para devolver (DEC-PAN-138)", () => {
   );
 });
 
+describe("cobrar sin respuesta", () => {
+  it("agotados los reintentos avisa que quedó sin confirmar y deja volver a tocar «Cobrar», con la misma clave", async () => {
+    let cortada = true;
+    const { alCobrar } = await hojaDeLaMesa(() =>
+      cortada
+        ? Promise.reject(new Error("red cortada"))
+        : Promise.resolve({ ok: true, dato: VENTA }),
+    );
+    await userEvent.click(boton("Cobrar"));
+    await expect
+      .element(
+        page.getByText(
+          "Todavía no figura el cobro. Volvé a tocar “Cobrar”: si el anterior entró, no se cobra dos veces.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(boton("Cobrar")).toBeEnabled();
+    const antes = alCobrar.mock.calls.length;
+    cortada = false;
+    await userEvent.click(boton("Cobrar"));
+    await vi.waitFor(() => {
+      expect(alCobrar.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(alCobrar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});
+
 describe("lo que se recuerda del cobro", () => {
   it("un rechazo del servidor olvida el envío: al recargar no se muestra un vuelto que no es", async () => {
-    const registro = { anotar: vi.fn(), visto: vi.fn(), olvidar: vi.fn() };
+    const registro = { llave: "yo:mesa:m1", anotar: vi.fn(), visto: vi.fn(), olvidar: vi.fn() };
     const cobrar = vi.fn<Cobrar>(() =>
       Promise.resolve({ ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") }),
     );
@@ -310,5 +340,106 @@ describe("lo que se recuerda del cobro", () => {
       expect(registro.olvidar).toHaveBeenCalled();
     });
     expect(registro.anotar).toHaveBeenCalledWith("cuenta-de-la-mesa", expect.any(String), "0.00");
+  });
+});
+
+describe("«Ver si entró» (DEC-VEN-170)", () => {
+  const NO_FIGURA =
+    "Todavía no figura el cobro. Volvé a tocar “Cobrar”: si el anterior entró, no se cobra dos veces.";
+  const REGISTRADA = { ...VENTA, aCuenta: false, habitacion: null, mesa: null };
+  const cortada = () => Promise.reject(new Error("red cortada"));
+
+  async function sinRespuesta(preguntar: PreguntarPorLaVenta) {
+    const alCobrar = vi.fn<Cobrar>(cortada);
+    await render(
+      <ProveedorDeLaConsultaDeLaVenta preguntar={preguntar}>
+        <PantallaDeCobro
+          cuenta={[]}
+          total={TOTAL}
+          preparado={LISTO}
+          textos={textosDeCobrar()}
+          cobrar={alCobrar}
+          anular={vi.fn()}
+          imprimir={vi.fn()}
+          alVolver={vi.fn()}
+          alNuevaVenta={vi.fn()}
+          cuentaExistente={{ cuentaId: "cuenta-de-la-mesa" }}
+          nuevoId={nuevoId}
+          esperaEntreVerificacionesMs={10}
+        />
+      </ProveedorDeLaConsultaDeLaVenta>,
+    );
+    await userEvent.fill(importes().first(), TOTAL.monto);
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(boton("Ver si entró")).toBeVisible();
+    return alCobrar;
+  }
+
+  it("si no figura, repite el aviso con la hora; pregunta por la cuenta y no reenvía el cobro", async () => {
+    const preguntar = vi.fn<PreguntarPorLaVenta>(() => Promise.resolve({ ok: true, dato: null }));
+    const alCobrar = await sinRespuesta(preguntar);
+    const antes = alCobrar.mock.calls.length;
+    await userEvent.click(boton("Ver si entró"));
+    await expect.element(page.getByText(/Revisado a las \d{2}:\d{2}\./)).toBeVisible();
+    await expect.element(page.getByText(NO_FIGURA, { exact: false })).toBeVisible();
+    expect(preguntar).toHaveBeenCalledWith({ cuentaId: "cuenta-de-la-mesa" });
+    expect(alCobrar.mock.calls.length).toBe(antes);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("si la consulta no contesta, lo dice y no afirma que revisó", async () => {
+    await sinRespuesta(cortada);
+    await userEvent.click(boton("Ver si entró"));
+    await expect
+      .element(page.getByText("No se pudo revisar si entró. Probá de nuevo cuando haya conexión."))
+      .toBeVisible();
+    expect(page.getByText(/Revisado a las/).elements()).toHaveLength(0);
+  });
+
+  it("si figura, muestra el resultado sin mandar otro cobro", async () => {
+    const alCobrar = await sinRespuesta(() => Promise.resolve({ ok: true, dato: REGISTRADA }));
+    const antes = alCobrar.mock.calls.length;
+    await userEvent.click(boton("Ver si entró"));
+    await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
+    await expect.element(boton("Cobrar")).not.toBeInTheDocument();
+    expect(alCobrar.mock.calls.length).toBe(antes);
+  });
+
+  it("dos toques seguidos preguntan una sola vez", async () => {
+    let contestar: () => void = () => undefined;
+    const preguntar = vi.fn<PreguntarPorLaVenta>(
+      () =>
+        new Promise((listo) => {
+          contestar = () => {
+            listo({ ok: true, dato: null });
+          };
+        }),
+    );
+    await sinRespuesta(preguntar);
+    const elemento = boton("Ver si entró").element() as HTMLButtonElement;
+    elemento.click();
+    elemento.click();
+    contestar();
+    await expect.element(page.getByText(/Revisado a las/)).toBeVisible();
+    expect(preguntar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("cobrar sin respuesta en un teléfono", () => {
+  it.each(["24px", "28px"])("a 360×640 con letra %s es accesible", async (letra) => {
+    await page.viewport(360, 640);
+    try {
+      document.documentElement.style.fontSize = letra;
+      await hojaDeLaMesa(() => Promise.reject(new Error("red cortada")));
+      await userEvent.fill(importes().first(), TOTAL.monto);
+      await userEvent.click(boton("Cobrar"));
+      await expect
+        .element(page.getByText("Todavía no figura el cobro.", { exact: false }))
+        .toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      await page.viewport(1280, 720);
+    }
   });
 });

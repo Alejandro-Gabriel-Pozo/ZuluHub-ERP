@@ -322,6 +322,9 @@ const TABLAS_DE_NEGOCIO = [
   "vinculo_folio_estadia", // la cuenta de la estadía
   "liquidacion", // la cuenta de la estadía
   "cargo_de_folio", // la cuenta de la estadía
+  "facturacion_de_estadia", // 0301
+  "cargo_facturado", // 0301
+  "cobro_de_reserva", // 0259
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -730,6 +733,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "vinculo_folio_estadia:SELECT", // la cuenta de la estadía
           "liquidacion:SELECT", // la cuenta de la estadía
           "cargo_de_folio:SELECT", // la cuenta de la estadía
+          "facturacion_de_estadia:SELECT", // 0301
+          "cargo_facturado:SELECT", // 0301
+          "cobro_de_reserva:SELECT", // 0259
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -2988,6 +2994,40 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "anula_cargo_id",
           ].map((c) => `cargo_de_folio.${c}`),
           "cargo_de_folio.ticket_id", // 0254
+          // 0301
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "estadia_id",
+            "comprobante_id",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `facturacion_de_estadia.${c}`),
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "facturacion_id",
+            "folio_id",
+            "estadia_id",
+            "cargo_id",
+            "origen_del_tipo",
+          ].map((c) => `cargo_facturado.${c}`),
+          // 0259: el cobro de la seña de una estadía
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cliente_parte_id",
+            "ingreso_id",
+            "asiento_id",
+            "huella",
+            "cobrado_por",
+            "cobrado_en",
+          ].map((c) => `cobro_de_reserva.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

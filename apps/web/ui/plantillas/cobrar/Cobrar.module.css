@@ -94,6 +94,13 @@
   box-shadow: var(--sombra-elevada);
 }
 
+/* En el cobro, el aviso va encima del botón con su espacio. */
+.vistaDeCobro .pie {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
 /* El pie que además lleva un aviso: va al pie de la pantalla pero ocupa su lugar, así nunca tapa la última fila por más que el aviso crezca. */
 .vista[data-pie-que-crece] {
   padding-bottom: 0;

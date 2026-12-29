@@ -19,6 +19,7 @@ describe("códigos públicos de «Mesas»", () => {
       SALON_SERVICIO_NO_ABIERTO: "salon.texto.no_hay_un_servicio_abierto",
       SALON_UNICO_PLATO_DE_LA_CUENTA: "salon.error.unico_plato_de_la_cuenta",
       SALON_CUENTA_CAMBIO: "salon.error.cuenta_cambio",
+      SALON_ENVIO_SIN_RESPUESTA: "error.envio_sin_respuesta",
       SALON_PAPEL_DE_LA_CUENTA: "salon.error.no_se_pudo_armar_el_papel",
       SALON_UNIR_NO_SE_PUEDEN_UNIR: "salon.texto.unir_no_se_pueden_unir",
       SALON_UNIR_MESA_LIBRE: "salon.texto.unir_mesa_libre",

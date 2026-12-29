@@ -1,7 +1,12 @@
 import { ok } from "../primitivas/resultado/resultado";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { EstadoDeEstadia, MotivoSinConsumos } from "../modulos/reservas/publico";
+import {
+  salidaAcortada,
+  type EstadoDeEstadia,
+  type MotivoSinConsumos,
+} from "../modulos/reservas/publico";
+import type { FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import { aRespuestaDeExcepcion } from "./a-respuesta";
 import { parte } from "./calendario-web";
 import {
@@ -50,6 +55,8 @@ export type HabitacionDeLaReserva = Readonly<{
   /** La primera noche y el primer día libre otra vez (`aaaa-mm-dd`). */
   entrada: string;
   salida: string;
+  /** En la casa: la salida que queda si se registra hoy (`salidaAcortada`, la misma regla del servidor); `null` en las demás. */
+  salidaSiSaleHoy: string | null;
   noches: number;
   adultos: number;
   menores: number;
@@ -95,6 +102,8 @@ export type HabitacionDeLaReserva = Readonly<{
         total: string;
       }>[];
       hayConcepto: boolean;
+      /** Finalizada que nunca tuvo precio: no se ofrece cargarlo. */
+      sinProductoPropio?: boolean | undefined;
     }> | null;
   }> | null;
 }>;
@@ -195,9 +204,8 @@ export async function verLaReserva(
         d.consultas().precioDeLaEstadia(contexto, { estadiaId: e.id }),
       );
       if (precio === null) continue;
-      const faltan =
-        (e.estado === "CONFIRMADA" || e.estado === "EN_CASA") &&
-        precio.noches.some((n) => n.total === null);
+      // Acá no entran canceladas ni no presentadas: a todas las demás se les puede completar (DEC-RES-124).
+      const faltan = precio.noches.some((n) => n.total === null);
       const opciones = faltan
         ? await parte(d, () => d.consultas().opcionesDePrecio(contexto, { estadiaId: e.id }))
         : null;
@@ -246,6 +254,14 @@ export async function verLaReserva(
             cama: e.camaId === null ? null : (nombreDeLaCama.get(e.camaId) ?? null),
             entrada: e.entrada,
             salida: e.salida,
+            salidaSiSaleHoy:
+              e.estado === "EN_CASA"
+                ? (salidaAcortada(
+                    hoy.valor as FechaCivil,
+                    e.entrada as FechaCivil,
+                    e.salida as FechaCivil,
+                  ) ?? e.salida)
+                : null,
             noches: e.noches,
             adultos: e.adultos,
             menores: e.menores,

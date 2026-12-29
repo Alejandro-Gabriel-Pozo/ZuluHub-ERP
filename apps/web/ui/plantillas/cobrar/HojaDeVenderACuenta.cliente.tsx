@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import {
   errorDeCodigo,
   type ErrorPublico,
@@ -9,6 +9,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Selector } from "../../componentes/Selector";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
@@ -23,7 +24,7 @@ import {
 } from "./modelo-de-vender-a-cuenta";
 import type { TextosDeCobrar } from "./textos-de-cobrar";
 import { rotuloDelCuit, rotuloDelPlazo } from "./textos-de-vender-a-cuenta";
-import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
+import { useEnvioDelPedido, VentaEnCurso } from "./useEnvioDelPedido.cliente";
 
 export type PropsDeHojaDeVenderACuenta = Readonly<{
   /** El total de la venta: el que cotizó el servidor y vio quien vende (es el `totalEsperado`). */
@@ -94,7 +95,11 @@ export function HojaDeVenderACuenta({
       verificando: textosDelCobro.verificando,
     },
     esperaEntreVerificacionesMs,
+    recordar: { operacion: "venta_a_cuenta", rotulo: textos.confirmar, total: total.monto },
   });
+  const venta = useContext(VentaEnCurso);
+  // Sin confirmar y ya sin reintentos: se puede salir de la venta sin perderlo (DEC-VEN-171).
+  const salir = envio.puedeDejarlo && venta !== undefined ? venta.salir : null;
   const congelado =
     envio.enCurso || envio.estado.tipo === "incierto" || envio.estado.tipo === "hecho";
 
@@ -148,12 +153,12 @@ export function HojaDeVenderACuenta({
   };
 
   return (
-    <section className={estilos["vista"]} aria-labelledby={idDelTitulo}>
+    <section className={estilos["vista"]} data-pie-que-crece="" aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
         <VolverConPalabra
-          etiqueta={textosDelCobro.volverAlCobro}
-          deshabilitado={congelado}
-          alTocar={alVolver}
+          etiqueta={salir === null ? textosDelCobro.volverAlCobro : textosDelCobro.volver}
+          deshabilitado={congelado && salir === null}
+          alTocar={salir ?? alVolver}
         />
         <h2 id={idDelTitulo} ref={tituloRef} tabIndex={-1} className={estilos["titulo"]}>
           {textos.titulo}
@@ -228,11 +233,23 @@ export function HojaDeVenderACuenta({
           </Boton>
         ) : null}
       </div>
+      {/* El aviso va en el pie, arriba del botón: en un teléfono, al final del contenido quedaba tapado. */}
       <div className={estilos["pie"]}>
+        {envio.estado.tipo !== "incierto" ? null : (
+          // Con letra grande puede no entrar: se desplaza él, y con el teclado se llega a todo.
+          <div
+            className={estilos["avisoDelPie"]}
+            role="region"
+            aria-label={textos.confirmar}
+            tabIndex={0}
+          >
+            <AvisoDeEnvio operacion="venta_a_cuenta" envio={envio} />
+          </div>
+        )}
         <Boton
           ancho="completo"
-          deshabilitado={!puedeConfirmar || envio.bloqueado}
-          motivo={envio.motivoQueNoPuede}
+          deshabilitado={!puedeConfirmar || envio.apagado}
+          motivo={envio.motivoDelBoton}
           enviando={envio.enCurso}
           textoEnviando={textosDelCobro.enviando}
           alTocar={alConfirmar}

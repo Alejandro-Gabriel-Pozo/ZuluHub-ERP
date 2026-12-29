@@ -52,7 +52,10 @@ function comoTxDeApp(tx: object): TxDeApp {
   return tx as TxDeApp;
 }
 
-function aRenglon(r: RenglonDeFactura): Resultado<RenglonDeOrigen, "DATO_DE_FACTURA_INVALIDO"> {
+/** Lo usa también la factura de la estadía (sus consumos son renglones de ticket). */
+export function aRenglonDeOrigen(
+  r: RenglonDeFactura,
+): Resultado<RenglonDeOrigen, "DATO_DE_FACTURA_INVALIDO"> {
   if (!(CODIGOS_DE_ALICUOTA as readonly string[]).includes(r.alicuota)) {
     return err("DATO_DE_FACTURA_INVALIDO");
   }
@@ -78,7 +81,7 @@ function aEntradaDeFiscal(
   if (!receptor.ok) return err({ codigo: "RECEPTOR_INVALIDO" });
   const renglones: RenglonDeOrigen[] = [];
   for (const r of entrada.renglones) {
-    const convertido = aRenglon(r);
+    const convertido = aRenglonDeOrigen(r);
     if (!convertido.ok) return convertido;
     renglones.push(convertido.valor);
   }

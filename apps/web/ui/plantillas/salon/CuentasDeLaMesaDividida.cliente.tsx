@@ -3,6 +3,9 @@
 import type { ReactNode } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import type { CuentaHijaArmada } from "./modelo-de-dividir";
+import { useCuentasSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { useEnLinea } from "../../patrones/useEnLinea";
+import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilos from "./PantallaDeLaMesa.module.css";
 import type { TextosDeDividir } from "./textos-de-dividir";
 
@@ -40,6 +43,9 @@ export function CuentasDeLaMesaDividida({
   alCobrar,
   imprimir,
 }: PropsDeCuentasDeLaMesaDividida) {
+  const pendientes = useCuentasSinConfirmar();
+  // «Sin confirmar» va a otra página: sin conexión se apaga, igual que «Volver» (DEC-VEN-171).
+  const enLinea = useEnLinea();
   return (
     <ul className={estilos["cuentas"]}>
       {cuentas.map((c) => (
@@ -51,19 +57,21 @@ export function CuentasDeLaMesaDividida({
           </span>
           {puedeCobrar && (c.cobrable || faltaEnviar(c) || (!c.cobrada && c.hayEnEspera)) ? (
             <Boton
-              deshabilitado={ocupado || !c.cobrable}
+              deshabilitado={ocupado || (pendientes.has(c.cuentaId) ? !enLinea : !c.cobrable)}
               motivo={
-                faltaEnviar(c)
-                  ? enviarAntesDeCobrar
-                  : !c.cobrada && c.hayEnEspera
-                    ? pedirAntesDeCobrar
-                    : undefined
+                pendientes.has(c.cuentaId)
+                  ? undefined
+                  : faltaEnviar(c)
+                    ? enviarAntesDeCobrar
+                    : !c.cobrada && c.hayEnEspera
+                      ? pedirAntesDeCobrar
+                      : undefined
               }
               alTocar={() => {
                 alCobrar(c);
               }}
             >
-              {textos.cobrar}
+              {pendientes.has(c.cuentaId) ? rotuloDeSinConfirmar() : textos.cobrar}
             </Boton>
           ) : null}
           {c.cobrada || c.platos.length === 0 ? null : imprimir(c)}

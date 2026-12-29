@@ -1,4 +1,9 @@
+import { useContext } from "react";
+import { texto as textoDelCatalogo } from "../../../../src/capacidades/vocabulario/vocabulario";
 import { Icono } from "../iconos/Icono";
+import { YaHayFranja } from "./FranjaDelArmazon.cliente";
+import { useHaySinConfirmar } from "./envios-sin-confirmar";
+import { useHayPendientes } from "./pendientes-de-confirmar";
 import { useEnLinea } from "./useEnLinea";
 import estilos from "./FranjaSinConexion.module.css";
 
@@ -14,11 +19,16 @@ export type PropsDeFranjaSinConexion = Readonly<{
  */
 export function FranjaSinConexion({ texto }: PropsDeFranjaSinConexion) {
   const enLinea = useEnLinea();
-  if (enLinea) return null;
+  // Con algo mandado sin confirmar no se puede decir que no se envió nada (dueño, 28/12/2026; DEC-VEN-166).
+  const enHojas = useHaySinConfirmar();
+  const salidos = useHayPendientes();
+  const sinConfirmar = enHojas || salidos;
+  const repetida = useContext(YaHayFranja);
+  if (enLinea || repetida) return null;
   return (
     <div className={estilos["franja"]} role="status">
       <Icono clave="sin-conexion" tamano="medio" decorativo />
-      <span>{texto}</span>
+      <span>{sinConfirmar ? textoDelCatalogo({}, "error.envio_sin_respuesta") : texto}</span>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMarcarSinConfirmar } from "./envios-sin-confirmar";
 import { useEnLinea } from "./useEnLinea";
 
 /**
@@ -33,6 +34,8 @@ export type OpcionesDeEnvio<R, E> = Readonly<{
   enviar: (clave: string) => Promise<RespuestaDeEnvio<R, E>>;
   /** Textos ya resueltos de por qué no se puede enviar ahora. */
   textos: Readonly<{ sinConexion: string; verificando: string }>;
+  /** Un intento que ya se mandó y sigue sin confirmar: arranca incierto, con su clave, y no reintenta solo (DEC-VEN-171). */
+  pendiente?: Readonly<{ clave: string }> | undefined;
   /** Genera la clave de un intento nuevo. Por defecto, un UUID aleatorio del navegador. */
   nuevaClave?: () => string;
   /** Espera antes de cada reintento automático, en milisegundos. */
@@ -52,23 +55,40 @@ export type EnvioConClave<R, E> = Readonly<{
   enviar: () => void;
   /** Vuelve a «en reposo» después de mostrar un resultado. */
   reiniciar: () => void;
+  /**
+   * El resultado se supo por OTRA vía (se preguntó y el servidor ya lo tiene registrado): el intento terminó y no se reintenta más. Con un pedido en vuelo no hace nada: su respuesta manda.
+   */
+  resuelto: () => void;
   puedeEnviar: boolean;
   /**
    * Quedó sin respuesta y ya no va a reintentar solo. Quien lo quiera puede volver a ofrecer el botón: `enviar` reintenta con la MISMA clave. Con conexión, y sin un pedido en vuelo.
    */
   sinRespuesta: boolean;
+  /** `bloqueado` para un botón que deja volver a tocar cuando quedó sin respuesta (DEC-VEN-166). */
+  apagado: boolean;
+  /** El motivo de ese botón: con el resultado incierto no lleva ninguno (lo dice el aviso de la hoja). */
+  motivoDelBoton: string | undefined;
   /** No se puede ni intentar (sin conexión o verificando), sin contar el pedido en vuelo: es el `deshabilitado` del botón. */
   bloqueado: boolean;
+  /** Sin confirmar y sin nada en vuelo ni reintento por venir (o sin conexión): se puede salir de la hoja sin perderlo. */
+  puedeDejarlo: boolean;
   /** Por qué no se puede enviar ahora (sin conexión, verificando), o `undefined`. */
   motivoQueNoPuede: string | undefined;
 }>;
 
 export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioConClave<R, E> {
   const enLinea = useEnLinea();
-  const [estado, setEstado] = useState<EstadoDeEnvio<R, E>>({ tipo: "reposo" });
+  const [estado, setEstado] = useState<EstadoDeEnvio<R, E>>(() =>
+    opciones.pendiente === undefined
+      ? { tipo: "reposo" }
+      : {
+          tipo: "incierto",
+          reintentos: opciones.verificacionesAutomaticas ?? VERIFICACIONES_POR_DEFECTO,
+        },
+  );
   const [enCurso, setEnCurso] = useState(false);
   // La clave del intento pendiente: vive entre reintentos y se descarta al saber el resultado.
-  const clave = useRef<string | null>(null);
+  const clave = useRef<string | null>(opciones.pendiente?.clave ?? null);
   const enVuelo = useRef(false);
   const montado = useRef(true);
   // Siempre las opciones de la última pintura, sin volver a armar los callbacks.
@@ -136,6 +156,12 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
     setEstado({ tipo: "reposo" });
   }, []);
 
+  const resuelto = useCallback(() => {
+    if (enVuelo.current) return;
+    clave.current = null;
+    setEstado({ tipo: "reposo" });
+  }, []);
+
   const puedeEnviar = enLinea && !enCurso && estado.tipo !== "incierto";
   const motivoQueNoPuede = !enLinea
     ? opciones.textos.sinConexion
@@ -143,14 +169,23 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
       ? opciones.textos.verificando
       : undefined;
 
+  // Lo mandado y todavía sin contestar, o incierto: la franja de sin conexión lo tiene que saber.
+  useMarcarSinConfirmar(enCurso || hayIncierto);
+  const sinRespuesta = enLinea && !enCurso && hayIncierto && reintentosHechos >= maximo;
+  const bloqueado = !puedeEnviar && !enCurso;
+
   return {
     estado,
     enCurso,
     enviar,
     reiniciar,
+    resuelto,
     puedeEnviar,
-    sinRespuesta: enLinea && !enCurso && hayIncierto && reintentosHechos >= maximo,
-    bloqueado: !puedeEnviar && !enCurso,
+    sinRespuesta,
+    apagado: bloqueado && !sinRespuesta,
+    motivoDelBoton: enLinea && hayIncierto ? undefined : motivoQueNoPuede,
+    bloqueado,
+    puedeDejarlo: hayIncierto && !enCurso && (sinRespuesta || !enLinea),
     motivoQueNoPuede,
   };
 }

@@ -1,6 +1,7 @@
 import { TEXTOS_DE_CONSUMOS } from "./textos-de-consumos";
 import type { UsosDeTexto } from "./uso-y-fuente-de-texto";
 import { TEXTOS_DE_ANULAR_UN_TICKET_COBRADO } from "./textos-de-anular-un-ticket-cobrado";
+import { TEXTOS_DE_VENTAS_DEL_ENVIO } from "./textos-del-envio-sin-confirmar";
 import { TEXTOS_DEL_SERVICIO } from "./textos-del-servicio-de-la-sucursal";
 import { TEXTOS_DEL_INFORME_DE_ANULACIONES } from "./textos-del-informe-de-anulaciones";
 /**
@@ -140,12 +141,61 @@ export const TEXTOS_DE_VENTAS = {
     usos: [USO_DE_TEXTOS_DE_COBRAR],
     fuente: FUENTE_DE_COBRAR_COMO_LA_MAQUETA,
   },
+  ...TEXTOS_DE_VENTAS_DEL_ENVIO,
   // Dueño, 28/12/2026 («Si» a la pregunta del orquestador; DEC-VEN-167): venta rápida recargada con un cobro sin respuesta que no figura.
   "ventas.cobro.ultimo_no_figura": {
     porDefecto: "El último cobro no figura. Antes de cobrar de nuevo, revisalo en Tickets del día.",
     largoMaximo: 100,
     usos: [USO_DE_TEXTOS_DE_COBRAR],
     fuente: { decision: "DEC-VEN-167" },
+  },
+  // Dueño, 28/12/2026 (textos de Diseño, B, E4 y E5; DEC-VEN-169): la pantalla de cobro recargada.
+  "ventas.cobro.no_se_pudo_revisar": {
+    porDefecto: "No se pudo revisar si entró. Probá de nuevo cuando haya conexión.",
+    largoMaximo: 80,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
+  },
+  // Dueño, 28/12/2026 (texto E8, «Si traba»; DEC-VEN-172).
+  "ventas.cobro.mesa_con_platos_sin_enviar": {
+    porDefecto:
+      "Esta mesa tiene platos sin enviar o en espera: {platos}. Envialos o sacalos antes de cobrar.",
+    largoMaximo: 130,
+    marcadores: ["platos"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx",
+        nombre: "MesaConPlatosSinEnviar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-172" },
+  },
+  "ventas.cobro.volver_a_la_mesa": {
+    porDefecto: "Volver a la mesa",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx",
+        nombre: "MesaConPlatosSinEnviar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-172" },
+  },
+  "ventas.cobro.mesa_sin_cuenta": {
+    porDefecto:
+      "Esta mesa no tiene una cuenta para cobrar. Si la acabás de cobrar, buscá el ticket en Tickets del día antes de cobrar de nuevo.",
+    largoMaximo: 140,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
+  },
+  "ventas.cobro.mesa_sin_cuenta_sin_permiso": {
+    porDefecto:
+      "Esta mesa no tiene una cuenta para cobrar. Si la acabás de cobrar, pedile a alguien con el permiso «{permiso}» que busque el ticket antes de cobrar de nuevo.",
+    largoMaximo: 170,
+    marcadores: ["permiso"],
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
   },
   "ventas.cobro.volver_al_cobro": {
     porDefecto: "Volver al cobro",

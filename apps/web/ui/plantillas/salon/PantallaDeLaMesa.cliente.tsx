@@ -298,6 +298,7 @@ export function PantallaDeLaMesa({
             }
             faltaEnviar={mesa.hayParaEnviar}
             faltaPedir={mesa.hayEnEspera}
+            cuentaId={mesa.cuentaId}
             alCobrar={() => {
               router.push(rutaDeCobrarLaMesa(mesaId));
             }}

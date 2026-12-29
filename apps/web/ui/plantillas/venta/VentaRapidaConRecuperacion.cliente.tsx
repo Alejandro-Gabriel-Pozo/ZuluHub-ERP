@@ -1,9 +1,13 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Texto } from "../../primitivas/Texto";
+import { ConLoPendiente } from "../cobrar/LoPendiente.cliente";
 import { VistaDelCobroRecuperado } from "../cobrar/CobroRecuperado.cliente";
+import { NoSePudoRevisar } from "../cobrar/NoSePudoRevisar";
+import { ProveedorDeLaConsultaDeLaVenta } from "../cobrar/useRevisarSiEntro.cliente";
 import { useCobroRegistrado, type PreguntarPorLaVenta } from "../cobrar/useCobroRegistrado.cliente";
 import {
   PantallaDeVentaRapida,
@@ -30,15 +34,18 @@ export function VentaRapidaConRecuperacion({
     esperasMs?: readonly number[] | undefined;
     esRecarga?: (() => boolean) | undefined;
   }>) {
-  const { recuperado, noFigura, registro, descartar } = useCobroRegistrado(
-    `${quien}:mostrador`,
-    preguntar,
-    {
+  const { recuperado, noFigura, sinRespuesta, registro, descartar, reintentar } =
+    useCobroRegistrado(`${quien}:mostrador`, preguntar, {
       ...(esperasMs === undefined ? {} : { esperasMs }),
       ...(esRecarga === undefined ? {} : { esRecarga }),
-    },
-  );
+    });
   const { cobro } = venta;
+  // Lo sin confirmar que entra por «Sin confirmar» (o solo) vacía el mostrador: la venta ya está hecha.
+  const [mostrador, setMostrador] = useState(0);
+  const alEntrar = useCallback(() => {
+    setMostrador((n) => n + 1);
+    reintentar();
+  }, [reintentar]);
   return (
     <>
       {recuperado === null || cobro === undefined ? null : (
@@ -56,23 +63,40 @@ export function VentaRapidaConRecuperacion({
           />
         </div>
       )}
-      {!noFigura || cobro === undefined ? null : (
-        <Aviso
-          tono="aviso"
-          accion={
-            <EnlaceDeAccion href={RUTA_DE_TICKETS_DEL_DIA} variante="secundaria">
-              {cobro.textos.ticketsDelDia}
-            </EnlaceDeAccion>
-          }
-        >
-          <Texto>{cobro.textos.ultimoNoFigura}</Texto>
-        </Aviso>
+      {!sinRespuesta || recuperado !== null || cobro === undefined ? null : (
+        <div className={estilos["sobreLaVenta"]}>
+          <NoSePudoRevisar textos={cobro.textos} alReintentar={reintentar} />
+        </div>
+      )}
+      {!noFigura || sinRespuesta || cobro === undefined ? null : (
+        <div className={estilos["sobreLaVenta"]}>
+          <Aviso
+            tono="aviso"
+            accion={
+              <EnlaceDeAccion href={RUTA_DE_TICKETS_DEL_DIA} variante="secundaria">
+                {cobro.textos.ticketsDelDia}
+              </EnlaceDeAccion>
+            }
+          >
+            <Texto>{cobro.textos.ultimoNoFigura}</Texto>
+          </Aviso>
+        </div>
       )}
       <div hidden={recuperado !== null}>
-        <PantallaDeVentaRapida
-          {...venta}
-          cobro={cobro === undefined ? undefined : { ...cobro, registro }}
-        />
+        {cobro === undefined ? (
+          <PantallaDeVentaRapida {...venta} cobro={cobro} />
+        ) : (
+          <ConLoPendiente
+            llave={registro.llave}
+            textos={cobro.textos}
+            preguntar={preguntar}
+            alEntrar={alEntrar}
+          >
+            <ProveedorDeLaConsultaDeLaVenta preguntar={preguntar}>
+              <PantallaDeVentaRapida key={mostrador} {...venta} cobro={{ ...cobro, registro }} />
+            </ProveedorDeLaConsultaDeLaVenta>
+          </ConLoPendiente>
+        )}
       </div>
     </>
   );

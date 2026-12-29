@@ -357,6 +357,7 @@ export function ponerElPrecioDeLaEstadia(
       ponerElPrecio(dependencias, contexto, sucursalId, {
         estadiaId,
         id: clave,
+        ...(textoDe(datos, "motivo") === "" ? {} : { motivo: textoDe(datos, "motivo") }),
         ...(tarifa === undefined
           ? { total: textoDe(datos, "total"), visto: repartoVisto(textoDe(datos, "visto")) }
           : { tarifaId: tarifa.tarifaId, visto: tarifa.visto }),

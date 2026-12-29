@@ -297,6 +297,7 @@ export const FICHA_DE_RESERVA = {
     "reservas.calendario.finalizada": de(USO_DEL_MODELO, "estado de una habitación"),
     "reservas.calendario.noche": de(USO_DEL_MODELO, "línea de la habitación"),
     "reservas.calendario.noches": de(USO_DEL_MODELO, "línea de la habitación"),
+    "reservas.cuenta.saldo_sin_noches": de(USO_DEL_MODELO, "aviso junto a «Registrar salida»"),
     "fiscal.pantalla.config_cert_titular": de(USO_DEL_MODELO, "dato del huésped"),
     "fiscal.pantalla.listado_rotulo_documento": de(USO_DEL_MODELO, "dato del huésped"),
     "fiscal.pantalla.documento_dni": de(USO_DEL_MODELO, "tipo del documento del titular"),

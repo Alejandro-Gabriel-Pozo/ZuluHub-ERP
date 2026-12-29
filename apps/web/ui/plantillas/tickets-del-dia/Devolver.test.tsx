@@ -5,7 +5,12 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  simularConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { FichaDelTicket } from "./FichaDelTicket.cliente";
@@ -449,6 +454,37 @@ describe("las devoluciones hechas y «Anular»", () => {
     await expect.element(hoja.getByText("Esta acción no está permitida")).toBeVisible();
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
+
+  it("«Anular» una devolución: usa su texto y repite la misma clave", async () => {
+    let cortada = true;
+    const { anularDevolucion, elemento } = armar(CON_DEVOLUCIONES, {
+      anular: () => (cortada ? Promise.reject(new Error("red cortada")) : Promise.resolve(ANULADA)),
+    });
+    await render(elemento(FICHA));
+    await userEvent.click(
+      document.querySelector("[data-devolucion] button") as unknown as HTMLElement,
+    );
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Se cargó mal");
+    const anular = () => hoja.getByRole("button", { name: "Anular", exact: true });
+    await userEvent.click(anular());
+    await expect
+      .element(
+        page.getByText(
+          "Todavía no figura la anulación de la devolución. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(anular()).toBeEnabled();
+    const antes = anularDevolucion.mock.calls.length;
+    cortada = false;
+    await userEvent.click(anular());
+    await vi.waitFor(() => {
+      expect(anularDevolucion.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(anularDevolucion.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
 });
 
 describe("sin permiso para devolver (DEC-PAN-138)", () => {
@@ -560,4 +596,94 @@ describe("sin permiso para devolver (DEC-PAN-138)", () => {
     await expect.element(deLaDevolucion).toHaveAccessibleDescription(MOTIVO);
     expect(page.getByText(MOTIVO).elements()).toHaveLength(1);
   });
+});
+
+describe("devolver y anular una devolución sin respuesta", () => {
+  it("«Devolver»: avisa que quedó sin confirmar y deja volver a tocar, con la misma clave", async () => {
+    let cortada = true;
+    const { devolver, elemento } = armar(HOJA, {
+      devolver: () => (cortada ? Promise.reject(new Error("red cortada")) : Promise.resolve(HECHA)),
+    });
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "1000");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+    const enviar = () => hoja.getByRole("button", { name: "Devolver", exact: true });
+    await userEvent.click(enviar());
+    await expect
+      .element(
+        page.getByText(
+          "Todavía no figura la devolución. Volvé a tocar “Devolver”: si la anterior entró, no se devuelve dos veces. No entregues la plata hasta que figure.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(enviar()).toBeEnabled();
+    const antes = devolver.mock.calls.length;
+    cortada = false;
+    await userEvent.click(enviar());
+    await vi.waitFor(() => {
+      expect(devolver.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(devolver.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});
+
+describe("«Devolver» sin respuesta en un teléfono", () => {
+  it.each(["24px", "28px"])("a 360×640 con letra %s es accesible", async (letra) => {
+    await page.viewport(360, 640);
+    try {
+      document.documentElement.style.fontSize = letra;
+      const { elemento } = armar(HOJA, {
+        devolver: () => Promise.reject(new Error("red cortada")),
+      });
+      await render(elemento(FICHA));
+      await userEvent.click(boton("Devolver"));
+      const hoja = page.getByRole("dialog");
+      await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "1000");
+      await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+      await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+      await expect
+        .element(page.getByText("Todavía no figura la devolución.", { exact: false }))
+        .toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      await page.viewport(1280, 720);
+    }
+  });
+});
+
+describe("«Devolver» en efectivo sin conexión", () => {
+  afterEach(() => {
+    restaurarConexion();
+  });
+
+  it.each(["", "24px", "28px"])(
+    "con letra %s dice que no se entregue la plata y la hoja se puede deslizar con el teclado",
+    async (letra) => {
+      await page.viewport(360, 640);
+      try {
+        document.documentElement.style.fontSize = letra;
+        const { elemento } = armar(HOJA, {
+          devolver: () => Promise.reject(new Error("red cortada")),
+        });
+        await render(elemento(FICHA));
+        await userEvent.click(boton("Devolver"));
+        const hoja = page.getByRole("dialog");
+        await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "1000");
+        await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+        await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+        simularConexion(false);
+        await expect
+          .element(page.getByText("No entregues la plata hasta que figure.", { exact: true }))
+          .toBeVisible();
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        await page.viewport(1280, 720);
+      }
+    },
+  );
 });

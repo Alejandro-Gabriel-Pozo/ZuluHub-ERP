@@ -172,6 +172,34 @@ describe("PantallaDeLaReserva", () => {
     expect(a.cancelar).not.toHaveBeenCalled();
   });
 
+  it("avisa las noches sin precio junto a «Registrar salida» y no la traba: un doble toque manda una sola", async () => {
+    const a = acciones();
+    const sinPrecio = (total: string | null): DatosDeLaReserva => ({
+      ...DATOS,
+      habitaciones: DATOS.habitaciones.map((h) =>
+        h.habitacion === "102"
+          ? {
+              ...h,
+              salidaSiSaleHoy: "2026-12-15",
+              precio: {
+                noches: [{ noche: "2026-12-12", total, regalable: true, conceptos: [] }],
+                total,
+              },
+            }
+          : h,
+      ),
+    });
+    const aviso = "El saldo no incluye 1 noche sin precio.";
+    const conPrecio = await render(pantalla(TODAS, a, sinPrecio("100.00")));
+    expect(tarjeta("102").getByText(aviso).query()).toBeNull();
+    await conPrecio.unmount();
+    await render(pantalla(TODAS, a, sinPrecio(null)));
+    await expect.element(tarjeta("102").getByText(aviso)).toBeVisible();
+    expect(tarjeta("101").getByText(aviso).query()).toBeNull();
+    await userEvent.dblClick(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
+    await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
+  });
+
   it("un rechazo del servidor sale con el mensaje general y deja la tarjeta como estaba", async () => {
     const a = acciones({ error: GENERICO });
     await render(pantalla(TODAS, a));
@@ -581,6 +609,28 @@ describe("PantallaDeLaReserva", () => {
       expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ tarifaId: "t1" });
     });
 
+    it("después de la salida pide el motivo: sin él «Guardar» queda apagado, y viaja con el pedido (DEC-RES-123 y 124)", async () => {
+      enviados.length = 0;
+      const datos = conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true });
+      await mostrar(
+        {
+          ...datos,
+          habitaciones: datos.habitaciones.map((h) => ({ ...h, estado: "FINALIZADA" as const })),
+        },
+        { ajustarPrecio: true },
+      );
+      const ventana = await abrir();
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeDisabled();
+      await userEvent.fill(ventana.getByLabelText("Motivo"), "Faltaba cargarla");
+      await userEvent.click(guardar);
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({
+        tarifaId: "t1",
+        motivo: "Faltaba cargarla",
+      });
+    });
+
     it("a mano muestra el reparto antes de dejar guardar, y viaja lo que se vio", async () => {
       enviados.length = 0;
       await mostrar(conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }), {
@@ -612,6 +662,52 @@ describe("PantallaDeLaReserva", () => {
         total: "80000.00",
         visto: JSON.stringify([{ noche: "2026-12-12", total: "80000.00" }]),
       });
+    });
+
+    it("si el rechazo y el reparto dicen lo mismo (otra pestaña ganó), el aviso sale una sola vez", async () => {
+      const error = {
+        codigo: "FISCAL_VERSION_DESACTUALIZADA",
+        clave: "error.fiscal_version_desactualizada",
+        presentacion: "AVISO",
+      } satisfies ErrorPublico;
+      let guardado = false;
+      const rechaza = vi.fn(() => {
+        guardado = true;
+        return Promise.resolve({ error });
+      });
+      const reparto = vi.fn(() =>
+        Promise.resolve(
+          guardado
+            ? ({ tipo: "ERROR", error } as const)
+            : ({
+                tipo: "REPARTO",
+                noches: [{ fecha: "12/12/2026", importe: "$ 1,00" }],
+                totalParaMostrar: "$ 1,00",
+                visto: [{ noche: "2026-12-12", total: "1.00" }],
+              } as const),
+        ),
+      );
+      await render(
+        <PantallaDeLaReserva
+          reserva={armarLaReserva(
+            conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }),
+            { ajustarPrecio: true },
+          )}
+          acciones={{}}
+          poner={{ e1: rechaza }}
+          repartos={{ e1: reparto }}
+        />,
+      );
+      const ventana = await abrir();
+      await userEvent.fill(ventana.getByLabelText("Total de las noches sin precio"), "1");
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeEnabled();
+      await userEvent.click(guardar);
+      await vi.waitFor(() => expect(reparto).toHaveBeenCalledTimes(2));
+      await expect
+        .element(ventana.getByText("Los datos cambiaron", { exact: false }))
+        .toBeVisible();
+      expect(ventana.getByText("Los datos cambiaron", { exact: false }).all()).toHaveLength(1);
     });
 
     it("si el servidor rechaza, el aviso recibe el foco y queda a la vista", async () => {

@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Después de registrar la salida se puede ajustar el precio o dar cortesía sobre lo ya cargado, desde la reserva, con el mismo permiso y registro; no se pueden añadir productos.",
-  "que_cambia": "La salida registrada no cierra el ajuste ni la cortesía de lo cargado, y no admite cargar productos nuevos. Sin permiso nuevo. Sin construir.",
+  "que_cambia": "Después de la salida no se suma ningún producto: solo los que la estadía ya tuvo. Si nunca tuvo precio, no se cobra. Dueño 28/12: «A, y que avise al registrar la salida» (DEC-RES-127).",
   "donde": "Dueño 28/12/2026 (vía Padre): «Ojo con algo se puede dar cortesia sobre eso, pero no añadir productos». Pregunta y respuestas: acta A-85."
 }

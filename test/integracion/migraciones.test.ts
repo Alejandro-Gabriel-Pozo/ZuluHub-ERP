@@ -238,14 +238,17 @@ describe.skipIf(base === null)("migraciones", () => {
         "0254_consumos_a_la_habitacion.sql",
         "0255_responsable_con_documento.sql",
         "0256_cuenta_de_estadia_sin_documento.sql",
+        "0259_cobro_de_reserva.sql",
         "0260_anulacion_posterior.sql",
         "0261_precuenta_y_cuenta_mostrada.sql",
         "0280_adjuntos_de_respuestas.sql",
         "0281_cuenta_bancaria_y_rebotes.sql",
         "0282_respuesta_de_aplicacion_sobre_pedido.sql",
+        "0284_cuenta_de_parte_anonimizada.sql",
         "0290_motivos_por_empresa.sql",
         "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
+        "0301_factura_de_estadia.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -465,14 +468,17 @@ describe.skipIf(base === null)("migraciones", () => {
           "0254_consumos_a_la_habitacion.sql",
           "0255_responsable_con_documento.sql",
           "0256_cuenta_de_estadia_sin_documento.sql",
+          "0259_cobro_de_reserva.sql",
           "0260_anulacion_posterior.sql",
           "0261_precuenta_y_cuenta_mostrada.sql",
           "0280_adjuntos_de_respuestas.sql",
           "0281_cuenta_bancaria_y_rebotes.sql",
           "0282_respuesta_de_aplicacion_sobre_pedido.sql",
+          "0284_cuenta_de_parte_anonimizada.sql",
           "0290_motivos_por_empresa.sql",
           "0291_nombre_para_mostrar.sql",
           "0300_origen_estadia.sql",
+          "0301_factura_de_estadia.sql",
         ],
       });
     } finally {
@@ -799,14 +805,17 @@ describe.skipIf(base === null)("migraciones", () => {
         "0254_consumos_a_la_habitacion.sql",
         "0255_responsable_con_documento.sql",
         "0256_cuenta_de_estadia_sin_documento.sql",
+        "0259_cobro_de_reserva.sql",
         "0260_anulacion_posterior.sql",
         "0261_precuenta_y_cuenta_mostrada.sql",
         "0280_adjuntos_de_respuestas.sql",
         "0281_cuenta_bancaria_y_rebotes.sql",
         "0282_respuesta_de_aplicacion_sobre_pedido.sql",
+        "0284_cuenta_de_parte_anonimizada.sql",
         "0290_motivos_por_empresa.sql",
         "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
+        "0301_factura_de_estadia.sql",
       ]);
     } finally {
       await aparte.destruir();

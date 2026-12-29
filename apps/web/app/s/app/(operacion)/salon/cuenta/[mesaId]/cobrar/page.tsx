@@ -1,3 +1,6 @@
+import { claveDelNombreDeLaAccion } from "../../../../../../../../../../src/capacidades/vocabulario/nombre-de-la-accion";
+import type { ClaveDeTexto } from "../../../../../../../../../../src/capacidades/vocabulario/catalogo";
+import { texto } from "../../../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { errorDeCodigo } from "../../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { ofertaConNombreDelPermiso } from "../../../../../../../../servidor/permisos-de-la-persona";
@@ -8,6 +11,7 @@ import { accionesDeLaPantallaDeCaja } from "../../../../../../../../servidor/ofe
 import { clientesParaVenderDeLaPagina } from "../../../../../../../../servidor/vender-a-cuenta";
 import { cerrarLaMesaALaHabitacionAccion } from "../../../../../acciones-de-cargar-a-la-habitacion";
 import { cargaDeLaPagina } from "../../../../../../../../servidor/cargar-a-la-habitacion";
+import { ProveedorDeLaConsultaDeLaVenta } from "../../../../../../../../ui/plantillas/cobrar/useRevisarSiEntro.cliente";
 import { ProveedorDeCargaALaHabitacion } from "../../../../../../../../ui/plantillas/cobrar/useVentaSinCobro.cliente";
 import { puedeCobrarLaMesa } from "../../../../../../../../servidor/ofertas-de-salon";
 import { cargarLaFichaDeLaMesa } from "../../../../../../../../servidor/salon";
@@ -18,6 +22,11 @@ import { textosDeVenderACuenta } from "../../../../../../../../ui/plantillas/cob
 import { textosDeDividirEnElCobro } from "../../../../../../../../ui/plantillas/cobrar/textos-de-dividir-en-el-cobro";
 import { textosDeDividir } from "../../../../../../../../ui/plantillas/salon/textos-de-dividir";
 import { CobroDeLaMesa } from "../../../../../../../../ui/plantillas/salon/CobroDeLaMesa.cliente";
+import {
+  MesaConPlatosSinEnviar,
+  platosSinEnviar,
+} from "../../../../../../../../ui/plantillas/salon/MesaConPlatosSinEnviar";
+import { MesaSinCuentaParaCobrar } from "../../../../../../../../ui/plantillas/salon/MesaSinCuentaParaCobrar";
 import { CobroRegistradoDeLaMesa } from "../../../../../../../../ui/plantillas/salon/CobroRegistradoDeLaMesa.cliente";
 import {
   armarLaMesa,
@@ -84,6 +93,15 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
     }
     // Nada que cobrar: puede ser una recarga con el cobro ya hecho, y ahí se muestra lo que quedó (DEC-VEN-165).
     if (aCobrar === undefined) {
+      // Sin cuenta para cobrar (libre, unida o ya cobrada) se dice dónde buscar el ticket. Con platos sin enviar la mesa SÍ tiene cuenta: se dice cuáles son (D86, DEC-VEN-172).
+      const sinCuenta =
+        mesa.modo === "LIBRE" ||
+        (mesa.modo === "SOLO_LECTURA" &&
+          !mesa.cuentasHijas.some(
+            (h) => !h.cobrada && (cuenta === undefined || h.cuentaId === cuenta),
+          ));
+      const veVentas = await ofertaConNombreDelPermiso(contexto, "ventas.ver");
+      const sinEnviar = platosSinEnviar(mesa, cuenta);
       return conTitulo(
         mesa.titulo,
         <ProveedorDelPermisoDeDevolver
@@ -101,7 +119,21 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
             cobrar={cobrarLaMesaAccion}
             anular={anularElTicketAccion}
             imprimir={papelDelTicketAccion}
-            sinCobro={generico}
+            sinCobro={
+              sinCuenta ? (
+                <MesaSinCuentaParaCobrar
+                  permisoQueFalta={
+                    veVentas.permitida
+                      ? null
+                      : texto({}, claveDelNombreDeLaAccion("ventas.ver") as ClaveDeTexto)
+                  }
+                />
+              ) : sinEnviar.length > 0 ? (
+                <MesaConPlatosSinEnviar mesaId={mesaId} platos={sinEnviar} />
+              ) : (
+                generico
+              )
+            }
           />
         </ProveedorDelPermisoDeDevolver>,
       );
@@ -116,66 +148,71 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
       mesa.titulo,
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <ProveedorDeCargaALaHabitacion carga={carga}>
-          <CobroDeLaMesa
-            quien={contexto.personaId ?? ""}
-            mesaId={mesaId}
-            cuentaId={aCobrar.cuentaId}
-            total={aCobrar.total}
-            preparado={preparado.dato}
-            textos={textosDeCobrar()}
-            // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
-            rutaParaAbrirLaCaja={
-              (await accionesDeLaPantallaDeCaja(contexto)).abrir ? RUTA_DE_LA_CAJA : null
-            }
-            textosDeDividir={textosDeDividirEnElCobro()}
-            deLaDivision={
-              hija === undefined
-                ? undefined
-                : {
-                    // Es la última si ninguna otra cuenta de la mesa sigue sin cobrar.
-                    ultima: mesa.cuentasHijas.every(
-                      (h) => h.cobrada || h.cuentaId === hija.cuentaId,
-                    ),
-                    volverALasCuentas: t.volverALasCuentas,
-                    mesaCobrada: t.mesaCobrada,
-                    conPlatoCompartido: hija.grupos.some((g) => g.platos.some((x) => x.compartida)),
-                  }
-            }
-            aCuenta={
-              clientes.ok && clientes.dato.clientes.length > 0
-                ? {
-                    clientes: clientes.dato.clientes,
-                    verCliente: verElClienteParaVenderAccion,
-                    confirmar: cerrarLaMesaACuentaAccion,
-                    textos: textosDeVenderACuenta(),
-                  }
-                : undefined
-            }
-            acciones={{
-              cobrar: cobrarLaMesaAccion,
-              anular: anularElTicketAccion,
-              imprimir: papelDelTicketAccion,
-              registrarMostrada: registrarCuentaMostradaAccion,
-            }}
-            avisoDeCambio={textosDeLaMesa().cuentaCambio}
-            textoImprimirCuenta={textosDeLaMesa().imprimirCuenta}
-            motivoSinImprimir={paraImprimir.permitida ? null : paraImprimir.motivo}
-            impresion={{
-              imprimirCuenta: imprimirCuentaAccion,
-              textos: {
-                ...armarLosTextosDeImprimir(),
-                sinImpresora: textosDeLaMesa().sinImpresoraDeCuenta,
-              },
-              acciones: {
-                imprimir: imprimirDocumentoAccion,
-                reimprimir: reimprimirDocumentoAccion,
-                declarar: declararImpresionAccion,
-                papel: papelDelDocumentoAccion,
-              },
-              puede: paraImprimir.permitida,
-              configurarImpresoras: null,
-            }}
-          />
+          <ProveedorDeLaConsultaDeLaVenta preguntar={verLaVentaDeLaCuentaAccion}>
+            <CobroDeLaMesa
+              quien={contexto.personaId ?? ""}
+              preguntar={verLaVentaDeLaCuentaAccion}
+              mesaId={mesaId}
+              cuentaId={aCobrar.cuentaId}
+              total={aCobrar.total}
+              preparado={preparado.dato}
+              textos={textosDeCobrar()}
+              // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
+              rutaParaAbrirLaCaja={
+                (await accionesDeLaPantallaDeCaja(contexto)).abrir ? RUTA_DE_LA_CAJA : null
+              }
+              textosDeDividir={textosDeDividirEnElCobro()}
+              deLaDivision={
+                hija === undefined
+                  ? undefined
+                  : {
+                      // Es la última si ninguna otra cuenta de la mesa sigue sin cobrar.
+                      ultima: mesa.cuentasHijas.every(
+                        (h) => h.cobrada || h.cuentaId === hija.cuentaId,
+                      ),
+                      volverALasCuentas: t.volverALasCuentas,
+                      mesaCobrada: t.mesaCobrada,
+                      conPlatoCompartido: hija.grupos.some((g) =>
+                        g.platos.some((x) => x.compartida),
+                      ),
+                    }
+              }
+              aCuenta={
+                clientes.ok && clientes.dato.clientes.length > 0
+                  ? {
+                      clientes: clientes.dato.clientes,
+                      verCliente: verElClienteParaVenderAccion,
+                      confirmar: cerrarLaMesaACuentaAccion,
+                      textos: textosDeVenderACuenta(),
+                    }
+                  : undefined
+              }
+              acciones={{
+                cobrar: cobrarLaMesaAccion,
+                anular: anularElTicketAccion,
+                imprimir: papelDelTicketAccion,
+                registrarMostrada: registrarCuentaMostradaAccion,
+              }}
+              avisoDeCambio={textosDeLaMesa().cuentaCambio}
+              textoImprimirCuenta={textosDeLaMesa().imprimirCuenta}
+              motivoSinImprimir={paraImprimir.permitida ? null : paraImprimir.motivo}
+              impresion={{
+                imprimirCuenta: imprimirCuentaAccion,
+                textos: {
+                  ...armarLosTextosDeImprimir(),
+                  sinImpresora: textosDeLaMesa().sinImpresoraDeCuenta,
+                },
+                acciones: {
+                  imprimir: imprimirDocumentoAccion,
+                  reimprimir: reimprimirDocumentoAccion,
+                  declarar: declararImpresionAccion,
+                  papel: papelDelDocumentoAccion,
+                },
+                puede: paraImprimir.permitida,
+                configurarImpresoras: null,
+              }}
+            />
+          </ProveedorDeLaConsultaDeLaVenta>
         </ProveedorDeCargaALaHabitacion>
       </ProveedorDelPermisoDeDevolver>,
     );

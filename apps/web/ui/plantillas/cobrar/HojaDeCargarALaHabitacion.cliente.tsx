@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
@@ -16,7 +17,7 @@ import type {
 import type { VentaACuenta } from "./modelo-de-vender-a-cuenta";
 import { rotuloDeYaSalio } from "./textos-de-cargar-a-la-habitacion";
 import type { TextosDeCobrar } from "./textos-de-cobrar";
-import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
+import { useEnvioDelPedido, VentaEnCurso } from "./useEnvioDelPedido.cliente";
 
 export type PropsDeHojaDeCargarALaHabitacion = Readonly<{
   /** El total que cotizó el servidor y vio quien vende (es el `totalEsperado`). */
@@ -62,7 +63,11 @@ export function HojaDeCargarALaHabitacion({
       verificando: textosDelCobro.verificando,
     },
     esperaEntreVerificacionesMs,
+    recordar: { operacion: "cargo_a_habitacion", rotulo: carga.textos.cargar, total: total.monto },
   });
+  const venta = useContext(VentaEnCurso);
+  // Sin confirmar y ya sin reintentos: se puede salir de la venta sin perderlo (DEC-VEN-171).
+  const salir = envio.puedeDejarlo && venta !== undefined ? venta.salir : null;
   const congelado =
     envio.enCurso || envio.estado.tipo === "incierto" || envio.estado.tipo === "hecho";
   const cargada = envio.estado.tipo === "hecho" ? envio.estado.valor : null;
@@ -87,9 +92,9 @@ export function HojaDeCargarALaHabitacion({
     <section className={estilos["vista"]} data-pie-que-crece="" aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
         <VolverConPalabra
-          etiqueta={textosDelCobro.volverAlCobro}
-          deshabilitado={congelado}
-          alTocar={alVolver}
+          etiqueta={salir === null ? textosDelCobro.volverAlCobro : textosDelCobro.volver}
+          deshabilitado={congelado && salir === null}
+          alTocar={salir ?? alVolver}
         />
         <h2 id={idDelTitulo} ref={tituloRef} tabIndex={-1} className={estilos["titulo"]}>
           {carga.textos.elegir}
@@ -122,7 +127,9 @@ export function HojaDeCargarALaHabitacion({
       </div>
       {/* El rechazo sale en el pie, arriba del botón: con muchas habitaciones, al final de la lista no se vería. */}
       <div className={estilos["pie"]}>
-        {envio.estado.tipo !== "rechazado" && inesperado === null ? null : (
+        {envio.estado.tipo !== "rechazado" &&
+        inesperado === null &&
+        envio.estado.tipo !== "incierto" ? null : (
           // Con letra grande el aviso puede no entrar: se desplaza él, y con el teclado se llega a todo.
           <div
             className={estilos["avisoDelPie"]}
@@ -134,12 +141,13 @@ export function HojaDeCargarALaHabitacion({
               <Rechazo error={envio.estado.rechazo} habitacion={nombre} />
             ) : null}
             {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+            <AvisoDeEnvio operacion="cargo_a_habitacion" envio={envio} />
           </div>
         )}
         <Boton
           ancho="completo"
-          deshabilitado={elegida === null || envio.bloqueado}
-          motivo={envio.motivoQueNoPuede}
+          deshabilitado={elegida === null || envio.apagado}
+          motivo={envio.motivoDelBoton}
           enviando={envio.enCurso}
           textoEnviando={textosDelCobro.enviando}
           alTocar={alConfirmar}

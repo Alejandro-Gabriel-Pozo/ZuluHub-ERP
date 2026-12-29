@@ -264,3 +264,34 @@ describe("Cargar a la habitación", () => {
     }
   });
 });
+
+describe("cargar a la habitación sin respuesta", () => {
+  it("avisa que quedó sin confirmar y deja volver a confirmar, con la misma clave", async () => {
+    let cortada = true;
+    const { confirmar } = await cobro({
+      confirmar: () =>
+        cortada
+          ? Promise.reject(new Error("red cortada"))
+          : Promise.resolve({ ok: true, dato: CARGADA }),
+    });
+    await abrir();
+    await habitacion(/12 · Ana Pérez/).click();
+    await userEvent.click(confirmarCarga());
+    await expect
+      .element(
+        page.getByText(
+          "Todavía no figura el cargo a la habitación. Volvé a tocar “Cargar a la habitación”: si el anterior entró, no se carga dos veces.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(confirmarCarga()).toBeEnabled();
+    const antes = confirmar.mock.calls.length;
+    cortada = false;
+    await userEvent.click(confirmarCarga());
+    await vi.waitFor(() => {
+      expect(confirmar.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(confirmar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});
