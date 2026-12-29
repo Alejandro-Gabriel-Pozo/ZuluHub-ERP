@@ -1,4 +1,4 @@
-/** La caja quedaría bajo cero: avisa y deja seguir (textos aprobados por el dueño el 29/12/2026, DEC-CAJ-163; se usan exactos). */
+/** La caja quedaría bajo cero: avisa y deja seguir (textos aprobados por el dueño el 29/12/2026, DEC-CAJ-174; se usan exactos). */
 const DONDE = [
   {
     como: "FUNCION",
@@ -6,7 +6,7 @@ const DONDE = [
     nombre: "useAvisoDeEfectivoNegativo",
   },
 ] as const;
-const FUENTE = { decision: "DEC-CAJ-163" } as const;
+const FUENTE = { decision: "DEC-CAJ-174" } as const;
 
 export const TEXTOS_DEL_EFECTIVO_NEGATIVO = {
   "caja.error.efectivo_negativo_avisa": {

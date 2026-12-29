@@ -198,7 +198,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-163"
+      "decision": "DEC-CAJ-174"
     }
   },
   "caja.aviso.revisa_el_importe": {
@@ -211,7 +211,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-163"
+      "decision": "DEC-CAJ-174"
     }
   },
   "caja.accion.corregir": {
@@ -224,7 +224,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-163"
+      "decision": "DEC-CAJ-174"
     }
   },
   "caja.accion.registrar_igual": {
@@ -237,7 +237,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-163"
+      "decision": "DEC-CAJ-174"
     }
   },
   "caja.fuerte.titulo": {

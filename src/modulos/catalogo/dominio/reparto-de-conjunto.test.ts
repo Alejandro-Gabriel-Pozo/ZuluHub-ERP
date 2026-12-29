@@ -51,7 +51,7 @@ describe("repartirPrecioDelConjunto", () => {
     ]);
   });
 
-  it("DEC-COM-272: con restos iguales el centavo va primero al de mayor precio de lista, y entre iguales al primero", () => {
+  it("DEC-COM-288: con restos iguales el centavo va primero al de mayor precio de lista, y entre iguales al primero", () => {
     // 100 entre 1, 1 y 4: los tres restos empatan y sobran dos centavos.
     expect(reparto("100", ["1", "21"], ["1", "21"], ["4", "21"]).partes).toEqual([
       "16.67",
