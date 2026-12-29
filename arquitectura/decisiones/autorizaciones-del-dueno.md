@@ -2028,3 +2028,20 @@ La 1. No we que caso seria.by el sistemanno ve quien oaga a menos q alguien le "
   - INTERPRETACIÓN, no decisión: (1) no existe el caso «otro pagador», porque el sistema no sabe quién pagó salvo que alguien se lo diga; sobre «primera factura de la estadía» no contestó. (2) La política de cancelación es por tramos de días antes de la entrada con porcentaje de devolución, y un texto que escribe el hotel (el ejemplo es del dueño); no contestó si rige la del día de reservar o la del día de cancelar. (3) «Asi» confirma lo retenido como cargo «penalidad». (4) Queda SIN DECIDIR; el orquestador se lo explica de nuevo.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-105. Política de cancelación vigente al reservar; comprobantes en conflicto
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir, como la copió el orquestador:
+
+```text
+2. Rige la política con la cual se reservo
+4. Son 2 pasos distintos, no es mas facil q lo de qrca vaya por un lado y luego(de confirmador) vaya lo otro?
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a los puntos 2 y 4 de la hoja `respuestas-que-necesito-2026-12-29-c`.
+  - Punto 2, decisión: rige la política vigente al reservar.
+  - Punto 4: no es decisión, es una pregunta o propuesta del dueño sobre los botones Descartar y Reintentar de los comprobantes en conflicto. Queda SIN DECIDIR; la resuelve el orquestador con Fiscal y M1. No cambia D-30 ni el tope de las notas de crédito.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
