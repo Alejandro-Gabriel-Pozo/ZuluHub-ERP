@@ -36,6 +36,14 @@ export {
 export { DECLARACIONES_DE_COBRO as DECLARACIONES_DE_COBRO_DE_RESERVAS } from "./casos-de-uso/declaraciones-de-cobro";
 export type { MedioDelCobro, SenaParaReservas } from "./casos-de-uso/puertos-de-cobro";
 export { cobrosDeSenaDeLaEstadiaEnTx, type CobroDeSena } from "./consultas/cobros-en-tx";
+export {
+  cargosAFacturarEnTx,
+  facturacionDeEstadiaEnTx,
+  registrarFacturacionDeEstadiaEnTx,
+  type CargosAFacturar,
+  type TxDeFacturacionDeEstadia,
+} from "./casos-de-uso/facturacion-en-tx";
+export type { OrigenDelTipoFacturado } from "./persistencia/repositorio-de-facturacion";
 export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";

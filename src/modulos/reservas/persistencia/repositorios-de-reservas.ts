@@ -6,6 +6,10 @@ import { crearRepositorioDeReservas, type RepositorioDeReservas } from "./reposi
 import { crearRepositorioDeEstadias, type RepositorioDeEstadias } from "./repositorio-de-estadias";
 import { crearRepositorioDeCuenta, type RepositorioDeCuenta } from "./repositorio-de-cuenta";
 import { crearRepositorioDeCobros, type RepositorioDeCobros } from "./repositorio-de-cobros";
+import {
+  crearRepositorioDeFacturacion,
+  type RepositorioDeFacturacionDeEstadia,
+} from "./repositorio-de-facturacion";
 import { crearRepositorioDePrecio, type RepositorioDePrecio } from "./repositorio-de-precio";
 import {
   crearRepositorioDeDisponibilidad,
@@ -36,6 +40,7 @@ export type RepositoriosDeReservas = Readonly<{
   renglonesPactados: RepositorioDePrecio;
   cuentasDeEstadia: RepositorioDeCuenta;
   cobrosDeEstadia: RepositorioDeCobros;
+  facturacionDeEstadia: RepositorioDeFacturacionDeEstadia;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -55,5 +60,6 @@ export function crearRepositoriosDeReservas(db: {
     renglonesPactados: crearRepositorioDePrecio(tablas),
     cuentasDeEstadia: crearRepositorioDeCuenta(tablas),
     cobrosDeEstadia: crearRepositorioDeCobros(tablas),
+    facturacionDeEstadia: crearRepositorioDeFacturacion(tablas),
   };
 }

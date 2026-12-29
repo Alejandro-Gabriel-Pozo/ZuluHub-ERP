@@ -11,6 +11,8 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { AnularElTicket } from "../cobrar/AnularElTicket.cliente";
 import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
+import { useSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import { TicketDelCliente } from "../cobrar/TicketDelCliente.cliente";
@@ -78,6 +80,7 @@ export function FichaDelTicket({
 }: PropsDeFichaDelTicket) {
   const router = useRouter();
   const [anulando, setAnulando] = useState(false);
+  const sinConfirmar = useSinConfirmar(`anulacion:${ficha.ticketId}`);
   const [devolviendo, setDevolviendo] = useState(false);
   const [anulandoLaDevolucion, setAnulandoLaDevolucion] = useState<string | null>(null);
   const [huboRechazo, setHuboRechazo] = useState(false);
@@ -301,7 +304,7 @@ export function FichaDelTicket({
                 setAnulando(true);
               }}
             >
-              {textos.anular}
+              {sinConfirmar ? rotuloDeSinConfirmar() : textos.anular}
             </Boton>
           </div>
         </div>

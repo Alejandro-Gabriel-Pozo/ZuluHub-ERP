@@ -1,6 +1,7 @@
 import { TEXTOS_DE_CONSUMOS } from "./textos-de-consumos";
 import type { UsosDeTexto } from "./uso-y-fuente-de-texto";
 import { TEXTOS_DE_ANULAR_UN_TICKET_COBRADO } from "./textos-de-anular-un-ticket-cobrado";
+import { TEXTOS_DE_VENTAS_DEL_ENVIO } from "./textos-del-envio-sin-confirmar";
 import { TEXTOS_DEL_SERVICIO } from "./textos-del-servicio-de-la-sucursal";
 import { TEXTOS_DEL_INFORME_DE_ANULACIONES } from "./textos-del-informe-de-anulaciones";
 /**
@@ -11,11 +12,6 @@ const USO_DE_TEXTOS_DE_COBRAR = {
   como: "FUNCION",
   archivo: "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
   nombre: "textosDeCobrar",
-} as const;
-const USO_DE_TEXTOS_DEL_ENVIO = {
-  como: "FUNCION",
-  archivo: "apps/web/ui/patrones/AvisoDeEnvio.tsx",
-  nombre: "textosDelEnvio",
 } as const;
 const FUENTE_DE_COBRAR_COMO_LA_MAQUETA = { decision: "DEC-0769" } as const;
 const USO_DE_TEXTOS_DE_TICKETS_DEL_DIA = {
@@ -145,78 +141,7 @@ export const TEXTOS_DE_VENTAS = {
     usos: [USO_DE_TEXTOS_DE_COBRAR],
     fuente: FUENTE_DE_COBRAR_COMO_LA_MAQUETA,
   },
-  // Dueño, 28/12/2026 (textos de Diseño aprobados; DEC-VEN-168): lo que dice cada hoja mientras el envío no está confirmado.
-  "ventas.envio.cobro_verificando": {
-    porDefecto: "Verificando el cobro. Todavía no se sabe si entró.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.cobro_no_figura": {
-    porDefecto:
-      "Todavía no figura el cobro. Volvé a tocar “Cobrar”: si el anterior entró, no se cobra dos veces.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.devolucion_verificando": {
-    porDefecto: "Verificando la devolución. Todavía no se sabe si entró.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.devolucion_no_figura": {
-    porDefecto:
-      "Todavía no figura la devolución. Volvé a tocar “Devolver”: si la anterior entró, no se devuelve dos veces.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.anulacion_de_devolucion_verificando": {
-    porDefecto: "Verificando la anulación de la devolución. Todavía no se sabe si entró.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.anulacion_de_devolucion_no_figura": {
-    porDefecto:
-      "Todavía no figura la anulación de la devolución. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.venta_a_cuenta_verificando": {
-    porDefecto: "Verificando la venta a cuenta. Todavía no se sabe si entró.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.venta_a_cuenta_no_figura": {
-    porDefecto:
-      "Todavía no figura la venta a cuenta. Volvé a tocar “Confirmar venta a cuenta”: si la anterior entró, no se carga dos veces.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.cargo_a_habitacion_verificando": {
-    porDefecto: "Verificando el cargo a la habitación. Todavía no se sabe si entró.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.cargo_a_habitacion_no_figura": {
-    porDefecto:
-      "Todavía no figura el cargo a la habitación. Volvé a tocar “Cargar a la habitación”: si el anterior entró, no se carga dos veces.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
-  "ventas.envio.no_entregues_la_plata": {
-    porDefecto: "No entregues la plata hasta que figure.",
-    largoMaximo: 130,
-    usos: [USO_DE_TEXTOS_DEL_ENVIO],
-    fuente: { decision: "DEC-VEN-168" },
-  },
+  ...TEXTOS_DE_VENTAS_DEL_ENVIO,
   // Dueño, 28/12/2026 («Si» a la pregunta del orquestador; DEC-VEN-167): venta rápida recargada con un cobro sin respuesta que no figura.
   "ventas.cobro.ultimo_no_figura": {
     porDefecto: "El último cobro no figura. Antes de cobrar de nuevo, revisalo en Tickets del día.",
@@ -230,6 +155,32 @@ export const TEXTOS_DE_VENTAS = {
     largoMaximo: 80,
     usos: [USO_DE_TEXTOS_DE_COBRAR],
     fuente: { decision: "DEC-VEN-169" },
+  },
+  // Dueño, 28/12/2026 (texto E8, «Si traba»; DEC-VEN-172).
+  "ventas.cobro.mesa_con_platos_sin_enviar": {
+    porDefecto:
+      "Esta mesa tiene platos sin enviar o en espera: {platos}. Envialos o sacalos antes de cobrar.",
+    largoMaximo: 130,
+    marcadores: ["platos"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx",
+        nombre: "MesaConPlatosSinEnviar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-172" },
+  },
+  "ventas.cobro.volver_a_la_mesa": {
+    porDefecto: "Volver a la mesa",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx",
+        nombre: "MesaConPlatosSinEnviar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-172" },
   },
   "ventas.cobro.mesa_sin_cuenta": {
     porDefecto:

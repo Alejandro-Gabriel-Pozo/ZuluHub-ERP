@@ -38,7 +38,7 @@ import {
  * de su propia transacción: el comprobante, su trabajo de validación, su auditoría y lo que quien llama guarde del vínculo son todo o nada.
  *
  * Es el cuerpo de `emitirComprobanteManual` (`emitirEnTx`) con el origen como dato, y fijos por contrato, no por parámetro: la clase es FACTURA,
- * el precio lleva el IVA incluido (D-85) y sin descuento, y el concepto lo da el origen: los demás son PRODUCTOS sin período; una estadía (`ESTADIA` o su reemisión) es SERVICIOS con su período. Antes de escribir:
+ * el precio lleva el IVA incluido (D-85) y sin descuento, y el concepto lo da el origen: los demás son PRODUCTOS sin período; una estadía (`ESTADIA` o su reemisión) es SERVICIOS con su período, o PRODUCTOS_Y_SERVICIOS si además lleva consumos. Antes de escribir:
  *  1. Guard (`comprobantes.emitir`, COMPLETA_CIERRA: completa algo ya vendido y se puede aunque el plan haya bajado; la factura libre sigue con
  *     `comprobantes.emitir_manual`). Fiscal lo vuelve a verificar aunque quien llama ya lo haya hecho: un caso de uso no confía en quien lo llama.
  *  2. El origen es de la lista de permitidos y los dos ids (el del origen y el del comprobante) son un uuid.
@@ -82,6 +82,8 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
    * `vencimientoDePago` no puede quedar antes de la fecha del comprobante, que se fija al reservar el número (ARCA lo rechaza, error 10036): lo elige quien llama.
    */
   servicio?: PeriodoDeServicio;
+  /** Solo para una estadía: la factura lleva además consumos (productos), y sale como «productos y servicios». */
+  incluyeProductos?: boolean;
 }>;
 
 /** Errores propios de esta puerta; el resto son los de emitir (`ErrorPropioAlEmitir`), el guard y la empresa que no opera. */
@@ -114,11 +116,16 @@ export async function emitirFacturaDeOrigenEnTx(
   const esServicio =
     entrada.origen.tipo === "ESTADIA" || entrada.origen.tipo === "REEMISION_DE_ESTADIA";
   if (esServicio !== (entrada.servicio !== undefined)) return err("ORIGEN_INVALIDO");
+  if (entrada.incluyeProductos === true && !esServicio) return err("ORIGEN_INVALIDO");
   const origen = { tipo: entrada.origen.tipo, id: origenId(entrada.origen.id) };
   const comoManual: EntradaDeComprobanteManual = {
     clave: entrada.comprobanteId,
     puntoDeVentaId: entrada.puntoDeVentaId,
-    concepto: esServicio ? "SERVICIOS" : "PRODUCTOS",
+    concepto: !esServicio
+      ? "PRODUCTOS"
+      : entrada.incluyeProductos === true
+        ? "PRODUCTOS_Y_SERVICIOS"
+        : "SERVICIOS",
     servicio: entrada.servicio ?? null,
     modoDePrecio: "IVA_INCLUIDO",
     receptor: entrada.receptor,

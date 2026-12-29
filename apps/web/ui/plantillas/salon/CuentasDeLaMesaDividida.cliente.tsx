@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import type { CuentaHijaArmada } from "./modelo-de-dividir";
+import { useCuentasSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilos from "./PantallaDeLaMesa.module.css";
 import type { TextosDeDividir } from "./textos-de-dividir";
 
@@ -40,6 +42,7 @@ export function CuentasDeLaMesaDividida({
   alCobrar,
   imprimir,
 }: PropsDeCuentasDeLaMesaDividida) {
+  const pendientes = useCuentasSinConfirmar();
   return (
     <ul className={estilos["cuentas"]}>
       {cuentas.map((c) => (
@@ -63,7 +66,7 @@ export function CuentasDeLaMesaDividida({
                 alCobrar(c);
               }}
             >
-              {textos.cobrar}
+              {pendientes.has(c.cuentaId) ? rotuloDeSinConfirmar() : textos.cobrar}
             </Boton>
           ) : null}
           {c.cobrada || c.platos.length === 0 ? null : imprimir(c)}
