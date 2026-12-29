@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: el orden final y nota, 4a junto con 4b y facturar la seña desde Pendientes son recomendaciones, no condiciones; la seña se habilita con la perilla por cliente.",
-  "que_cambia": "Enmendaría DEC-FIS-083. La nota de crédito (4b) queda pendiente, sin construir: falta que el dueño diga si el sistema la propone armada o solo avisa. Que la saque no lo dijo. No se aplica sin su OK.",
-  "donde": "Lectura del orquestador, 29/12/2026. Cita del dueño con texto del orquestador pegado: acta A-100."
+  "decision": "SUPUESTO: la factura de la estadía sale por el saldo pendiente (total menos lo ya facturado, incluida la seña); no se factura dos veces y en el camino normal no hay nota de crédito automática.",
+  "que_cambia": "Deja en revisión «primero la final y después la nota» de DEC-FIS-083. 4a con 4b juntas queda como recomendación. El cálculo (por noche o por importe) lo diseña Fiscal. Sin construir.",
+  "donde": "Lectura del orquestador, 29/12/2026. Citas del dueño: actas A-100 y A-101."
 }

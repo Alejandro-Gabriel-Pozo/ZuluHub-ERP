@@ -1950,3 +1950,19 @@ Estas queriendo imponer reglas de negocio
   - «Nunca 4a sola» es una decisión del dueño (A-94, punto 1) y sigue asentada en DEC-FIS-083 mientras no confirme el cambio.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-101. La factura de la estadía sale por el saldo pendiente
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Es que el saldo q facturarle debe salir del saldo de la estadia si ya hay una parte facturada solo queda 1 pendiente esa parte no te entiendo como la hiciste mal para no darte cuenta
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Contesta la pregunta sobre si el sistema propone la nota de crédito de la seña ya armada: queda sin objeto.
+  - La factura de la estadía sale por el saldo pendiente (total menos lo ya facturado, incluida la factura de la seña): no se factura dos veces, y en el camino normal no hay nota de crédito automática ni propuesta (DEC-FIS-091, pendiente del OK del dueño). En DEC-FIS-083 queda en revisión «primero la final y después la nota»; 4a y 4b juntas sigue como recomendación.
+  - El cálculo (por noche o por importe) lo diseña Fiscal y viene después.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
