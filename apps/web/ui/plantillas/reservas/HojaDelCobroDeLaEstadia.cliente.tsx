@@ -31,7 +31,7 @@ import { cobrarImporte, entraEnLaCaja } from "../cuenta-corriente/textos-de-cobr
 import { pedidoDelCobro, seCobraDe, type CajaDelCobro } from "./modelo-del-cobro-de-la-estadia";
 import estilos from "./Reserva.module.css";
 
-export type TextosDeLaHoja = Readonly<{
+type TextosDeLaHoja = Readonly<{
   saldo: string;
   caja: string;
   sinElegirCaja: string;

@@ -19,7 +19,7 @@ export const RUTA_DE_LA_CUENTA = "/reservas/cuenta";
 export const rutaDeLaCuenta = (estadiaId: string, reservaId: string): string =>
   `${RUTA_DE_LA_CUENTA}?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
 
-export const RUTA_DEL_COBRO = "/reservas/cobro";
+const RUTA_DEL_COBRO = "/reservas/cobro";
 
 /** «Registrar cobro» de una estadía; `reservaId` es a dónde se vuelve. La página valida los dos. */
 export const rutaDelCobro = (estadiaId: string, reservaId: string): string =>

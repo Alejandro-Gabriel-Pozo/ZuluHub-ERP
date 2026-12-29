@@ -171,6 +171,12 @@ describe("HojaDelCobroDeLaEstadia", () => {
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
+  it("con saldo cero se lee el saldo y no hay nada para cobrar", async () => {
+    await render(hoja({ saldo: "0.00" }));
+    await expect.element(page.getByText("$ 0,00", { exact: true }).first()).toBeVisible();
+    await expect.element(boton()).toBeDisabled();
+  });
+
   describe.each(["system-ui", '"DejaVu Sans", Verdana, sans-serif'])("a 360 px con %s", (letra) => {
     it.each([16, 24, 28])(
       "con letra de %i px los millones no se parten ni corren la pantalla",
