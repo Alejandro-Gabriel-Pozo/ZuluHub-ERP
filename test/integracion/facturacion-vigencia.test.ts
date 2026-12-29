@@ -175,7 +175,7 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
       importeATexto(restar(importeDesdeTexto(ARS, de), importeDesdeTexto(ARS, cuanto)));
     const pendientes = (await ver()).notasQueLoCitan.filter((n) => n.estado !== "AUTORIZADO");
     for (const n of pendientes.filter((n) => n.estado !== "RECHAZADO")) {
-      await p.validar(n.id as ComprobanteId);
+      await p.validar(n.id);
     }
     expect((await ver()).faltaAcreditar).toEqual({
       total: resta(inicial.importes.total, "150.00"),
