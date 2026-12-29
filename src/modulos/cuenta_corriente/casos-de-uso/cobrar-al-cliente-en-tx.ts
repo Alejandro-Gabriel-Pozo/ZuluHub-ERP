@@ -41,6 +41,12 @@ import {
 import type { AlcanceDeLaDeuda } from "./cargos-para-el-reparto";
 import { esLoQueSeMostro, repartoDeLaDeuda } from "./reparto-de-la-deuda";
 import type { TxDeCuentaCorriente } from "./contrato";
+import {
+  clienteIdentificado,
+  salidaDeLaSena,
+  type QuienPuedeCobrarse,
+  type SalidaDeCobrarACuenta,
+} from "./cliente-del-cobro";
 import type {
   CajaParaCuentaCorriente,
   CobroDeLaCobranza,
@@ -71,17 +77,7 @@ export type EntradaDeCobrarACuenta = Readonly<{
   esperado?: readonly Readonly<{ cargoId: string; importe: ImporteJson }>[];
 }>;
 
-export type SalidaDeCobrarACuenta = Readonly<{
-  /** El ingreso de dinero de Caja: el origen de los asientos y lo que identifica a la cobranza para anularla. */
-  ingresoId: string;
-  total: ImporteJson;
-  /** Cuánto se imputó a la deuda y a qué cargos, lo más antiguo primero. */
-  imputado: ImporteJson;
-  imputaciones: readonly Readonly<{ cargoId: string; importe: ImporteJson }>[];
-  /** Lo que quedó a favor del cliente (cero si no sobró). */
-  aFavor: ImporteJson;
-  yaExistia: boolean;
-}>;
+export type { SalidaDeCobrarACuenta };
 
 type ErrorPropio =
   | CodigoDeCajaParaCuentaCorriente
@@ -126,6 +122,7 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   destino: DestinoDelCobro,
   entrada: EntradaDeCobrarACuenta,
   alcanceDeLaDeuda: AlcanceDeLaDeuda = "TODA_O_NADA",
+  quien: QuienPuedeCobrarse = "CLIENTE_IDENTIFICADO",
 ): Promise<Resultado<SalidaDeCobrarACuenta, ErrorAlCobrarAlClienteEnTx>> {
   const deCaja = await exigirAccion(d.reglas, "ingresos_de_dinero.registrar", () =>
     tx.autorizacion.delActor(contexto),
@@ -143,7 +140,9 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   ) {
     return err("DEUDA_CAMBIO");
   }
-  const cliente = await clienteIdentificado(tx, contexto, entrada.clienteId);
+  // El alta rápida solo se admite para una seña: un saldo a favor o una deuda son de un cliente identificado (CC-015).
+  const admiteAltaRapida = destino === "SENA" && quien === "TAMBIEN_ALTA_RAPIDA";
+  const cliente = await clienteIdentificado(tx, contexto, entrada.clienteId, admiteAltaRapida);
   if (!cliente.ok) return cliente;
 
   const ingreso = await d.caja.registrarIngresoEnTx(tx, contexto, persona, {
@@ -178,7 +177,7 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
       accion: "SENA_REGISTRADA",
       despues: { clienteId: entrada.clienteId, total: importeATexto(total) },
     });
-    return ok(salidaDeLaSena(ingresoId, total, false));
+    return ok(salidaDeLaSena(ingresoId, total, false, sena.valor.asientoId));
   }
 
   // Los cargos abiertos, leídos AHORA (serializable) y dentro del alcance de quien cobra.
@@ -277,46 +276,6 @@ export const UNICAS_DE_LA_COBRANZA = [
   "imputacion_de_saldo_clave_uk",
 ] as const;
 
-/**
- * El cliente de la cobranza (CC-015 del dueño): existe en la empresa (si no, `CLIENTE_NO_ENCONTRADO`: otra empresa es inexistente), está activo, no es un atajo y tiene el rol de cliente activo
- * (si no, `CLIENTE_NO_IDENTIFICADO`). Devuelve el nombre con que Caja anota quién pagó.
- */
-async function clienteIdentificado(
-  tx: TxDeCobranzaACuenta,
-  contexto: ContextoOperativo,
-  clienteId: string,
-): Promise<
-  Resultado<Readonly<{ nombre: string }>, "CLIENTE_NO_ENCONTRADO" | "CLIENTE_NO_IDENTIFICADO">
-> {
-  if (!esUuidCanonico(clienteId)) return err("CLIENTE_NO_ENCONTRADO");
-  const parte = await tx.partes.obtener(contexto.empresaId, clienteId);
-  if (parte === null) return err("CLIENTE_NO_ENCONTRADO");
-  if (parte.estado !== "ACTIVA" || parte.esAtajo || parte.nombre === null) {
-    return err("CLIENTE_NO_IDENTIFICADO");
-  }
-  const roles = await tx.partes.rolesDe(contexto.empresaId, [clienteId]);
-  if (!roles.some((r) => r.rol === "CUSTOMER" && r.activo)) return err("CLIENTE_NO_IDENTIFICADO");
-  const nombre = parte.apellido === null ? parte.nombre : `${parte.nombre} ${parte.apellido}`;
-  return ok({ nombre });
-}
-
-/** La seña no salda deuda ni queda como saldo a favor: todo el total es la seña. */
-function salidaDeLaSena(
-  ingresoId: string,
-  total: Importe,
-  yaExistia: boolean,
-): SalidaDeCobrarACuenta {
-  const cero = importeAJson(importeCero(ARS));
-  return {
-    ingresoId,
-    total: importeAJson(total),
-    imputado: cero,
-    imputaciones: [],
-    aFavor: cero,
-    yaExistia,
-  };
-}
-
 /** La repetición: los asientos del ingreso dicen qué se hizo. Si son de otro cliente, la clave se usó para otro pedido. */
 async function lohecho(
   tx: TxDeCobranzaACuenta,
@@ -354,7 +313,7 @@ async function lohecho(
           )
         ).length > 0;
   if (!marcadasIguales) return err("CLAVE_REUTILIZADA");
-  if (sena !== null) return ok(salidaDeLaSena(ingresoId, total, true));
+  if (sena !== null) return ok(salidaDeLaSena(ingresoId, total, true, sena.id));
   const cero = importeCero(ARS);
   const positivo = (a: AsientoGuardado | null): Importe =>
     a === null ? cero : { ...a.importe, unidades: -a.importe.unidades };
