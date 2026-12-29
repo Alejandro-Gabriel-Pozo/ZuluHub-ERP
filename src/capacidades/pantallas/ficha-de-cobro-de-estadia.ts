@@ -6,7 +6,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  */
 const DEL_28 = {
   decidio:
-    "el dueño, 28/12/2026: los textos «Registrar cobros de reservas» y «Registrar cobro» (SUPUESTO del orquestador por un error de tipeo; pendiente de su OK, DEC-RES-129)",
+    "el dueño, 29/12/2026: los textos «Registrar cobros de reservas» y «Registrar cobro» (DEC-RES-129)",
   donde: "arquitectura/decisiones/registro/DEC-RES-129.json del repositorio de código",
 } as const;
 const YA_APROBADO = {

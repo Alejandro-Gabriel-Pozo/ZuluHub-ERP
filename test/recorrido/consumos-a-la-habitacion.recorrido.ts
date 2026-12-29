@@ -266,6 +266,12 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
       "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
       [mundo.empresa],
     );
+    // El cobro de señas nace apagado: la plataforma lo enciende para la empresa.
+    await mundo.mundo.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por)
+       select tenant_id, id, 'cobro_de_senas', 1, '1', now(), 'recorrido', 'recorrido' from empresa where id = $1`,
+      [mundo.empresa],
+    );
     await pagina.goto(`${mundo.url}/caja`);
     await pagina.waitForLoadState("networkidle");
     await pagina.getByRole("button", { name: "Abrir caja" }).first().click();

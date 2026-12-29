@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-129",
   "fecha": "2026-12-28",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Cobrar la seña de una estadía tiene permiso propio, «Registrar cobros de reservas»: de fábrica gerente, administrador y recepción. El botón dice «Registrar cobro».",
-  "que_cambia": "Los roles de fábrica son un supuesto a confirmar: el dueño no los dijo. Para cobrar hace falta además el permiso de Caja de ingresos de dinero y la caja abierta.",
-  "donde": "Textos del 28/12: «Qprovados los textos», leído «Aprobados los textos» (SUPUESTO del orquestador por el error de tipeo). Roles de fábrica: supuesto del orquestador. Pantalla: /reservas/cobro («Registrar cobro» en la habitación con saldo)."
+  "estado": "CONFIRMADA",
+  "decision": "Cobrar la seña tiene permiso propio, «Registrar cobros de reservas» (gerente, administrador, recepción), y botón «Registrar cobro». Apagado por empresa hasta que esté también su facturación.",
+  "que_cambia": "Lo enciende la plataforma por empresa («Cobro de señas»). Para cobrar hacen falta además el permiso de Caja de ingresos de dinero y la caja abierta. El rótulo de la consola espera su OK.",
+  "donde": "Dueño, 29/12/2026 (transmitido por Padre): «Sí a la etiqueta, al botón y a los tres roles. Sí, era «Aprobados». Se habilita junto con el punto 1». Pantalla /reservas/cobro; perilla cobro_de_senas."
 }

@@ -280,6 +280,7 @@
 }
 
 .saldo {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--espacio-2);
@@ -289,7 +290,9 @@
   font-size: var(--tipo-tamano-grande);
 }
 
-/* Con la letra muy grande en un celular angosto, un saldo de millones se achica hasta entrar en vez de partirse entre sus cifras o correr la pantalla. */
-.saldo > .importe {
-  font-size: min(1em, 9vw);
+/* Cuando el renglón del saldo mide menos que un importe de millones (letra muy grande en un celular angosto), el importe pasa a la letra base en vez de partirse entre sus cifras o correr la pantalla. */
+@container (max-width: 9.5em) {
+  .saldo > .importe {
+    font-size: var(--tipo-tamano-base);
+  }
 }

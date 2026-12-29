@@ -41,6 +41,8 @@ export const ROTULO_DE_PERILLA: Readonly<Record<string, string>> = {
   cargar_facturas_a_cuenta: "Cargar facturas a la cuenta",
   cargar_facturas_cargadas_a_cuenta: "Cargar facturas a mano a la cuenta",
   corte_de_cargo_de_facturas: "Corte del cargo de facturas",
+  // `cobro_de_senas`: las palabras del dueño del 29/12/2026 («el cobro de señas en el sistema se habilita en un cliente…»). Texto de la consola de plataforma, pendiente de su OK (DEC-RES-129).
+  cobro_de_senas: "Cobro de señas",
 };
 
 export const ROTULO_DE_MODULO: Readonly<Record<string, string>> = {

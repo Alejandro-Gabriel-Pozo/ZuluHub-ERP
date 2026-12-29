@@ -232,8 +232,7 @@ export const FICHA_DE_RESERVA = {
     "reservas.reserva.registrar_cobro": {
       usos: ["botón de la habitación con saldo (enlace-a-la-cuenta.ts)"],
       fuente: {
-        decidio:
-          "el dueño, 28/12/2026, sobre los textos de la seña (lectura de un error de tipeo pendiente de su OK; DEC-RES-129)",
+        decidio: "el dueño, 29/12/2026, sobre los textos de la seña (DEC-RES-129)",
         donde:
           "Pedernal-docs: textos del 28/12; arquitectura/decisiones/registro/DEC-RES-129.json del repositorio de código",
       },

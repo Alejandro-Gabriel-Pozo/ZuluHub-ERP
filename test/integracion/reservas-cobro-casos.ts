@@ -45,6 +45,9 @@ export function casosDelCobroDeEstadia(): void {
       h = ayudantesDeHabitaciones(m);
       e = await m.escenario();
       otra = await m.escenario();
+      // El cobro de señas nace apagado: se enciende en las dos empresas, como lo haría la plataforma.
+      await encender(e.empresa, 1, "1");
+      await encender(otra.empresa, 1, "1");
       caja = await m.cajaAbierta(e, { fondo: "0.00" });
       cobro = crearCobroDeReservas({
         transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
@@ -55,6 +58,15 @@ export function casosDelCobroDeEstadia(): void {
       if (base === null) return;
       await m.cerrar();
     });
+
+    /** El ajuste de la plataforma sobre `cobro_de_senas` de una empresa (`1` encendido, `0` apagado). */
+    const encender = (empresa: string, numero: number, valor: "0" | "1") =>
+      m.dueno.query(
+        `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+         select tenant_id, id, 'cobro_de_senas', $2, $3, $4, 'prueba', 'prueba', $4 from empresa where id = $1`,
+        // Fechado antes del reloj de las pruebas.
+        [empresa, numero, valor, "2020-01-01T00:00:00Z"],
+      );
 
     /** Una estadía de dos noches; con `total`, ese precio pactado repartido en las dos. */
     const estadia = async (
@@ -226,7 +238,7 @@ export function casosDelCobroDeEstadia(): void {
       );
     });
 
-    it("al huésped de alta rápida, sin rol de cliente, se le puede cobrar la seña (SUPUESTO DEC-RES-128)", async () => {
+    it("al huésped de alta rápida, sin rol de cliente, se le puede cobrar la seña (DEC-RES-128)", async () => {
       const id = await estadia("200", { conFicha: false });
       const parteId = randomUUID();
       await m.dueno.query(
@@ -370,6 +382,21 @@ export function casosDelCobroDeEstadia(): void {
           registrarElCobroDeLaEstadia(d, e.gerente, e.sucursal, { ...nuevo(), cajaId: sinTurno }),
         ),
       ).toMatchObject({ error: { codigo: "VENTAS_CAJA_CERRADA" } });
+    });
+
+    it("nace apagado por empresa: apagado no se cobra ni queda nada, y un cobro ya hecho se sigue reconociendo", async () => {
+      const id = await estadia("200");
+      const clave = randomUUID();
+      valorDe(await cobrar(id, "10.00", { id: clave }));
+      await encender(e.empresa, 2, "0");
+      try {
+        const r = await sinEscribir(() => fallo(cobrar(id, "10.00")));
+        expect(r).toMatchObject({ codigo: "FUNCION_NO_INCLUIDA", perilla: "cobro_de_senas" });
+        expect(valorDe(await cobrar(id, "10.00", { id: clave })).yaEstaba).toBe(true);
+      } finally {
+        await encender(e.empresa, 3, "1");
+      }
+      valorDe(await cobrar(id, "10.00"));
     });
 
     it("0259 se revierte sin datos, avisa si se repite y se puede volver a aplicar", async () => {
