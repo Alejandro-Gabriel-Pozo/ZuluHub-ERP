@@ -6,6 +6,7 @@ import {
   crearRepositorioDeEnviosDePedido,
   type RepositorioDeEnviosDePedido,
 } from "./repositorio-de-envios-de-pedido";
+import { ABIERTOS_PRIMERO } from "./repositorio-de-cierres";
 import { esUuid } from "./filas";
 import type {
   DestinatarioVigente,
@@ -165,19 +166,7 @@ export function crearRepositorioDePedidos(db: Kysely<ComprasDb>): RepositorioDeP
           ),
         ),
       )
-      // Con uno abierto y otros cerrados (0283), el vigente es el abierto; entre cerrados, el último.
-      .orderBy(
-        (eb) =>
-          eb.exists(
-            eb
-              .selectFrom("cierre_de_pedido as c")
-              .select("c.id")
-              .whereRef("c.empresa_id", "=", "p.empresa_id")
-              .whereRef("c.pedido_id", "=", "p.id"),
-          ),
-        "asc",
-      )
-      .orderBy("p.registrado_en", "desc")
+      .orderBy(ABIERTOS_PRIMERO)
       .limit(1)
       .executeTakeFirst();
     return fila?.id ?? null;
