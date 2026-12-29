@@ -3,7 +3,11 @@ import { importeDesdeTexto, type ImporteJson } from "../../../primitivas/dinero/
 import { moneda } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import type { ClaseDeComprobante } from "./comprobante-emitido";
+import {
+  letraDeComprobante,
+  type ClaseDeComprobante,
+  type TipoDeComprobante,
+} from "./comprobante-emitido";
 import type { Receptor } from "./receptor";
 
 /**
@@ -178,3 +182,14 @@ export function decidirAnulacionDelTope(
     anulaA,
   });
 }
+
+/**
+ * Un cliente exento o no alcanzado no se factura como consumidor final sin nombre en letra B: la norma obliga a identificarlo sin mirar el importe (dueño, 29/12/2026).
+ */
+export const faltaIdentificarAlExento = (
+  contenido: Readonly<{ tipo: TipoDeComprobante; receptor: Pick<Receptor, "documento"> }>,
+  clienteExentoONoAlcanzado: boolean | undefined,
+): boolean =>
+  clienteExentoONoAlcanzado === true &&
+  contenido.receptor.documento.tipo === "SIN_IDENTIFICAR" &&
+  letraDeComprobante(contenido.tipo) === "B";
