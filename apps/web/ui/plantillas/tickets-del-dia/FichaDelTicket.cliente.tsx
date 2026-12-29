@@ -322,7 +322,7 @@ export function FichaDelTicket({
           devolucion={
             // Lo que ya quedó a favor por una nota de crédito no se devuelve otra vez por la caja.
             ficha.estado === "COBRADO" &&
-            ficha.quedaAFavorAlAnular === undefined &&
+            ficha.sinDevolucionAlAnular === undefined &&
             hojaDeDevolver !== null
               ? devolucionAlAnularDeLaHoja(hojaDeDevolver)
               : null

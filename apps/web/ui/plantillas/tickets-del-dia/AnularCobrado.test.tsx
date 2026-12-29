@@ -283,6 +283,7 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
         ...FICHA,
         estado,
         quedaAFavorAlAnular: { moneda: "ARS", monto: "1234.50" },
+        ...(estado === "COBRADO" ? { sinDevolucionAlAnular: true as const } : {}),
       });
       const { unmount } = await render(elemento);
       await userEvent.click(boton("Anular"));
@@ -302,6 +303,23 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
       expect(Object.keys(anular.mock.calls[0]?.[0] as object)).not.toContain("cajaId");
       await unmount();
     }
+  });
+
+  it("con notas en la cuenta y sin aviso, anular una cobrada no promete devolver en la caja", async () => {
+    const { anular, elemento } = armar(HOJA, {
+      ...FICHA,
+      estado: "COBRADO",
+      sinDevolucionAlAnular: true,
+    });
+    await render(elemento);
+    await userEvent.click(boton("Anular"));
+    await userEvent.fill(hoja().getByRole("textbox"), "Se cargó mal");
+    expect(hoja().element().textContent).not.toContain("Se devuelve en caja");
+    await userEvent.click(delCuadro("Anular"));
+    await vi.waitFor(() => {
+      expect(anular).toHaveBeenCalledTimes(1);
+    });
+    expect(Object.keys(anular.mock.calls[0]?.[0] as object)).not.toContain("cajaId");
   });
 
   it("venta compensada: sin permiso dice a quién pedírselo; con permiso muestra el acceso a compensar", async () => {

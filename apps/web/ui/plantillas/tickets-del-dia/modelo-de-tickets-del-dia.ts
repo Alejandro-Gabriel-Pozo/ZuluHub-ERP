@@ -67,6 +67,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   clienteId?: string;
   saldado?: SaldadoParaLaPantalla;
   quedaAFavorAlAnular?: Importe;
+  sinDevolucionAlAnular?: true;
 }>;
 
 export type EstadoEscrito =
