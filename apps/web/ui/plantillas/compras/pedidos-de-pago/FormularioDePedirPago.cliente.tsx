@@ -45,6 +45,10 @@ export type PropsDeFormularioDePedirPago = Readonly<{
 
 const INICIAL: ResultadoDePedirPago = { estado: "INICIAL" };
 
+/** «factura A 0001-…» o «nota de débito A 0001-…», para seguir a «La»; sin tipo o número (una raya) se llama factura. */
+const comprobanteDelAviso = (nombre: string): string =>
+  nombre === "—" ? "factura —" : nombre.charAt(0).toLocaleLowerCase("es-AR") + nombre.slice(1);
+
 /**
  * Elegir facturas, cuánto pedir de cada una (arranca en lo pendiente), una nota y «Enviar pedido». El total es una vista previa exacta (sin decimales flotantes): el servidor vuelve a hacer la cuenta y a validar cada
  * importe contra lo que se debe. La clave del intento viene ligada a la acción, así que un doble toque o un reintento es UN pedido y UN correo. Sin conexión o con el envío incierto no se manda otro distinto.
@@ -119,7 +123,7 @@ export function FormularioDePedirPago({
                 <Texto>
                   {textos.yaPedida
                     // El texto aprobado ya dice «La factura»: del nombre va lo que sigue.
-                    .replace("{factura}", f.nombre.replace(/^Factura /, ""))
+                    .replace("{comprobante}", comprobanteDelAviso(f.nombre))
                     .replace("{pedido}", f.pedidoCerrado)}
                 </Texto>
               </Aviso>

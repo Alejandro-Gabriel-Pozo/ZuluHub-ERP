@@ -233,7 +233,7 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     await c.dueno.query("commit");
   };
 
-  it("3a: el primer contacto de un proveedor que no tenía no cuenta como cambiado (pide el origen); borrado y vuelto a cargar, sí", async () => {
+  it("3a: con el primer contacto de una ficha que ya existía, quien lo cargó espera y otra persona confirma diciendo de dónde salió; borrado y vuelto a cargar, sí", async () => {
     const m = await armarMundo(c);
     await deAntes(m);
     const editar = async (cambios: Record<string, unknown>) => {
@@ -251,18 +251,21 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     };
     await editar({ email: "ventas@proveedor.test" });
     const { cuentaId } = valorDe(await cargar(m, 80, 0));
-    const sinOrigen = await c.casos.confirmarCuentaBancaria(m.e.gerente, {
-      proveedorId: m.proveedor,
-      cuentaId,
-      medio: "EMAIL",
-      contacto: "ventas@proveedor.test",
-      como: "TELEFONO",
-      atendio: "Marta",
-      habladoEl: "2026-10-01",
-    });
-    expect(codigoDe(sinOrigen)).toBe("CUENTA_INVALIDA");
-    // Quien lo cargó puede confirmarlo, diciendo de dónde salió.
-    expect(codigoDe(await confirmar(m, cuentaId))).toBe("ok");
+    const porOtra = (extra: Record<string, unknown>) =>
+      c.casos.confirmarCuentaBancaria(m.e.administrador, {
+        proveedorId: m.proveedor,
+        cuentaId,
+        medio: "EMAIL",
+        contacto: "ventas@proveedor.test",
+        como: "TELEFONO",
+        atendio: "Marta",
+        habladoEl: "2026-10-01",
+        ...extra,
+      });
+    // Quien lo cargó espera (3a sin decidir); otra persona puede, diciendo de dónde salió.
+    expect(codigoDe(await confirmar(m, cuentaId))).toBe("CONTACTO_RECIEN_CAMBIADO");
+    expect(codigoDe(await porOtra({}))).toBe("CUENTA_INVALIDA");
+    expect(codigoDe(await porOtra({ origenDelContacto: "FACTURA" }))).toBe("ok");
     await editar({ email: "" });
     await editar({ email: "ventas@proveedor.test" });
     const nueva = valorDe(await cargar(m, 81, 1)).cuentaId;

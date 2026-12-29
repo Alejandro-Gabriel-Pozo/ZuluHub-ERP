@@ -12,8 +12,11 @@ export type CambioDeContacto = Readonly<{
 
 const SIN_CAMBIO: CambioDeContacto = { cambiado: false, por: [], anterior: null };
 
+/** 3a, sin decisión del dueño todavía (DEC-COM-265): apagado, quien carga el primer contacto de una ficha que ya existía espera como con cualquier cambio. */
+const EL_PRIMER_CONTACTO_NO_ESPERA: boolean = false;
+
 /**
- * ¿La ficha nunca tuvo teléfono ni correo y lo único que pasó fue cargarle el primero, en una sola edición? Entonces no es un «contacto cambiado», como en un proveedor nuevo (dueño, 26/12/2026, 3a). Falla cerrado: un valor
+ * ¿La ficha nunca tuvo teléfono ni correo y lo único que pasó fue cargarle el primero, en una sola edición? Entonces no es un «contacto cambiado», como en un proveedor nuevo (lectura pendiente de OK de 3a). Falla cerrado: un valor
  * anterior guardado, dos ediciones, un contacto puesto al crearla o una edición sin valor guardado (anterior a 0281) alcanzan para que no lo sea. Borrado y vuelto a cargar cuenta como cambiado.
  */
 async function esSuPrimerContacto(
@@ -50,7 +53,10 @@ export async function contactosCambiadosDesde(
   parteId: string,
   desde: Date,
 ): Promise<Readonly<{ email: CambioDeContacto; telefono: CambioDeContacto }>> {
-  if (!esUuid(parteId) || (await esSuPrimerContacto(db, empresa, parteId))) {
+  if (
+    !esUuid(parteId) ||
+    (EL_PRIMER_CONTACTO_NO_ESPERA && (await esSuPrimerContacto(db, empresa, parteId)))
+  ) {
     return { email: SIN_CAMBIO, telefono: SIN_CAMBIO };
   }
   const ediciones = await sql<{ campo: string; persona: string | null }>`

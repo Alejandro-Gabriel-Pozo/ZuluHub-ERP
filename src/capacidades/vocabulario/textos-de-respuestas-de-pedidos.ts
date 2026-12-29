@@ -75,8 +75,8 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
   },
   "compras.pedidos_de_pago.factura_ya_pedida": {
     porDefecto:
-      "La factura {factura} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.",
-    marcadores: ["factura", "pedido"],
+      "La {comprobante} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.",
+    marcadores: ["comprobante", "pedido"],
     largoMaximo: 160,
     usos: USO_AL_PEDIR,
     fuente: DUENO_CERRADO,

@@ -16,7 +16,7 @@ export type TextosDePedirPago = Readonly<{
   reintentar: string;
   verificando: string;
   noSePuedeEnviar: string;
-  /** Con `{factura}` y `{pedido}` por completar. */
+  /** Con `{comprobante}` («factura A …» o «nota de débito A …») y `{pedido}` por completar. */
   yaPedida: string;
 }>;
 

@@ -90,4 +90,27 @@ describe("«Pedir el pago»", () => {
     boton.click();
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
   });
+
+  it("con una nota de débito el aviso la nombra como lo que es", async () => {
+    await pantalla(
+      vi.fn<Accion>(() => new Promise(() => undefined)),
+      [
+        {
+          comprobanteId: FACTURA,
+          nombre: "Nota de débito A 0001-00000007",
+          vence: null,
+          pendiente: "10.00",
+          pedidoCerrado: "PP-000002",
+        },
+      ],
+    );
+    await page.getByRole("checkbox", { name: /00000007/ }).click();
+    await expect
+      .element(
+        page.getByText(
+          "La nota de débito A 0001-00000007 ya se pidió en el pedido PP-000002, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.",
+        ),
+      )
+      .toBeVisible();
+  });
 });
