@@ -2207,3 +2207,53 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
   - Por lo que dice en MÉTODO, las actas A-69, A-76, A-78, A-79, A-94 y A-103 contestan textos que le redactó otro asistente: la idea de esas actas no se toma como propuesta por el dueño, sino como aprobada.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-112. Respuestas a las 28 preguntas de la auditoría: Reservas, facturación y Caja
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño): texto de su archivo adjunto, como lo copió el orquestador.
+
+```text
+RESPUESTAS A LAS 28 PREGUNTAS DE LA AUDITORÍA (29/12)
+1 a · 2 a · 3 a · 4 a · 5 a y b · 6 a · 7 b · 8 a · 9 a · 10 a · 11 a · 12 b · 13 a · 14 a · 15 ya decidida · 16 a · 17 a · 18 a · 19 a · 20 a · 21 a · 22 a · 23 una parte · 24 a · 25 a · 26 a · 27 b · 28 b
+RESERVAS Y SEÑAS
+1. a. El gerente, desde la configuración.
+2. a. Busca o crea la ficha ahí mismo, con lo mínimo y sin exigir documento. Mientras no esté, b.
+3. a. Es lo del 08/12 (QH-16: la devolución va antes). No es una traba al negocio: si se cancela y la seña no queda en ningún lado, se pierde el rastro de la plata.
+4. a. Antes de las 04:00, si el huésped avisa que no viene, se usa «Cancelar», que no espera a nadie.
+5. Las dos, según el caso: - confirmación antes, siempre; - recepción puede deshacer lo suyo en la misma jornada si después no pasó nada: sin cargos, cobros, factura ni habitación ocupada o vendida a otro; - si ya pasó algo, gerencia o administración, con motivo (QH-10). Es un registro nuevo, no borra el anterior.
+6. a. Muestra lo que falta pagar, avisa y deja salir. El saldo queda guardado y en «Para resolver».
+7. b. Vale A-108, que es posterior: recepción cancela y confirma lo que propone la política del hotel. Si hace falta otra cosa y no tiene permiso, la seña queda «pendiente de resolver». Reemplaza en esto a DEC-RES-007.
+8. a. Con la estadía cerrada también se puede corregir un dato de la misma persona, con registro. La factura ya emitida no cambia.
+9. a. El aviso, ahora. El país, después de migrar.
+10. a. Después de migrar. Ya lo había aceptado el 25/12: si el alojamiento lo paga una empresa o agencia, los consumos van a la cuenta del huésped. Mientras tanto, que el aviso diga la salida: cobrar el consumo en el momento.
+11. a. No cancela ni mueve ninguna reserva sola. Las afectadas quedan en «Para resolver» hasta reubicarlas.
+12. b por ahora: la primera entrega es solo el hotel (P1, 08/12). D-14 sigue en pie para después.
+13. a, y se configura por hotel. Figura «sin contestar», pero lo contesté el 08/12 (QH-19): toda la estadía, y el hotel lo puede cambiar.
+14. a. Sacarlo. Son mis palabras de A-85.
+FACTURACIÓN
+16. a. Avisa y deja facturar el resto; esa noche queda en «Pendientes de facturar». Lo que nunca hace es emitirla con un IVA que no corresponde. La solución de fondo sigue siendo un renglón por cada IVA.
+17. a.
+18. a. El automático y el botón consultan primero en ARCA y usan la misma clave: nunca dos comprobantes.
+CAJA
+19. a. También lo contesté el 26/11 (Q-D3): avisar y dejar constancia. CAJ-103 queda sin efecto.
+20. a. Se guarda la hora real y la jornada a la que va. El aviso antes de cerrar dice qué mesas y ventas quedan sin cobrar.
+21. a, pero por SUCURSAL. Contradice lo del 08/12 (QH-15): un solo corte a las 04:00 por sucursal, para hotel y restaurante. El hotel arranca en 04:00. - El cambio rige desde la jornada siguiente y no mueve nada ya registrado. - La fecha de las facturas sigue siendo la del calendario. - Decime si conviene antes de que el hotel empiece a usar la caja y si lleva migración.
+22. a. Muestra las mesas abiertas. Lo que se cobre después entra en la caja que esté abierta en ese momento.
+23. Una parte: - se queda: cerrar el día y cancelar un cierre propio; - se le quita de fábrica, y es delegable: cerrar la caja de otro, cancelar el cierre de otro y corregir el medio de un cobro ajeno; - corregir el medio de un cobro propio en efectivo: segundo usuario, como ya contesté hoy (punto 20 de la hoja de 29). Si no hay nadie, se hace igual y va a «Para revisar». A las empresas que ya existen no se les cambia nada sin mostrarme la lista.
+24. a.
+25. a, después de migrar y con un plan antes. La plata sale de la caja donde se devuelve, y la devolución nombra la venta y la sucursal original. No se devuelve dos veces entre dos sucursales.
+26. a. Avisa cuánto se pasa, deja seguir y va a «Para revisar». Cada empresa puede elegir que pida aprobación. Límite en cero sigue pidiendo aprobación, como ya estaba (DEC-1221).
+27. b. Es lo del 08/12: el operador anula solo lo suyo, en el día y con motivo. Con la caja de ese ingreso todavía abierta y si no se aplicó a nada. Las señas siguen por la opción B: permiso de devolver.
+EL RESTO
+28. b. Facturación ya la contesté en la parte 2. De Reservas y Caja, pasame solo las que bloquean, obligan a algo o limitan quién puede, con qué hacen hoy y quién las propuso. Las demás, dejalas y decime cuántas son.
+ORDEN: nada de esto atrasa la migración. Lo que lleve migración va después, salvo que me muestres por qué conviene antes. Decime cuáles hacen falta antes de que el hotel empiece a usar cada módulo.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los enunciados de las 28 preguntas y sus opciones no están copiados acá. Donde la respuesta no se entiende sin ellos (1 a 5, 9, 11 a 14, 17 y 24) no se asentó ninguna decisión.
+  - En el punto 21 quedan asentados el corte y su alcance; qué parte de QH-15 contradice se confirma aparte.
+  - Los puntos 19 y 27 pueden chocar con decisiones que no se nombran (piso de efectivo en otras salidas; permiso para anular un ingreso en efectivo): se preguntan antes de cambiarlas.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

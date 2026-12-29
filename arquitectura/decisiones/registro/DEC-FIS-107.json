@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-107",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Si una noche no se puede facturar con el IVA que corresponde, se avisa y se deja facturar el resto; esa noche queda en «Pendientes de facturar».",
+  "que_cambia": "Corrige DEC-FIS-063. Nunca se emite con un IVA que no corresponde. La solución de fondo sigue siendo un renglón por cada IVA. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 16."
+}
