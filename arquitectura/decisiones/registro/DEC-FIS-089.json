@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Texto del botón «Dar recibo» de la seña (fiscal.sena.dar_recibo).",
-  "que_cambia": "Aprueba solo el rótulo. Cuándo se ofrece no queda decidido acá: DEC-FIS-083 manda facturar la seña a cuenta del precio, salvo depósito en garantía. No se aprobó la leyenda del recibo. Sin construir.",
+  "que_cambia": "Aprueba solo el rótulo, para el depósito en garantía (supuesto reversible del orquestador). No se construye ahora, ni va en la factura de la seña (4a y 4b): rige DEC-FIS-083. La leyenda del recibo no se aprobó.",
   "donde": "Orquestador 29/12/2026, por delegación del dueño de los textos de Auditoría, Caja y la seña (acta A-97); vale solo para esa lista."
 }
