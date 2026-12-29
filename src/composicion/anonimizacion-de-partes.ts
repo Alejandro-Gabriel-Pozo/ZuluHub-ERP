@@ -152,7 +152,7 @@ export function fuenteDeDiferenciasDeConciliacion(
 
 /** Lo que la anonimización mira de una venta a cuenta: con qué se saldó y si su factura ya salió (lo arma `saldado-de-ventas.ts`). */
 export type LecturasDeLaVentaSaldada = Readonly<{
-  saldado: SaldadoDeVentas;
+  saldado: Pick<SaldadoDeVentas, "deLosTickets">;
   /** Los comprobantes de esa lista que ya salieron (autorizados) y siguen valiendo. */
   emitidos(empresa: EmpresaId, comprobanteIds: readonly string[]): Promise<ReadonlySet<string>>;
 }>;

@@ -393,9 +393,13 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
     });
   });
 
-  it.each(["600.00", "1000.00"])(
+  it.each([
+    // Con nota parcial la factura sigue vigente: no se anula. Con la nota total se anula sin devolver caja, porque ya está a favor.
+    ["600.00", false, "EMITIDO_O_COBRADO"],
+    ["1000.00", true, "ANULADO"],
+  ])(
     "anular el ticket no devuelve lo que ya quedó a favor (nota de %s)",
-    async (monto) => {
+    async (monto, anula, queda) => {
       const t = await ticket();
       await aplicar(await t.nota(monto));
       const r = await m.casos.anularTicket(e.gerente, {
@@ -407,8 +411,13 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
         motivo: "Se cargó mal",
         cajaId: t.cajaId,
       });
-      expect(r.ok).toBe(false);
+      expect(r.ok).toBe(anula);
+      const [fila] = await m.filas<{ estado: string }>("select estado from ticket where id = $1", [
+        t.ticketId,
+      ]);
+      expect(fila?.estado === "ANULADO" ? "ANULADO" : "EMITIDO_O_COBRADO").toBe(queda);
       expect(await devuelto(t.cobranzaId)).toBe("0.00");
+      expect(await aFavor(t.ticketId)).toBe(monto);
     },
   );
 

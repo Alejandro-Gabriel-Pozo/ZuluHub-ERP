@@ -18,6 +18,7 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
   VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
+  VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

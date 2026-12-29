@@ -17,7 +17,12 @@ import { esUuid, numeroDeCorreccion } from "../casos-de-uso/calculo";
 import type { RenglonParaFacturar, TicketDeJornada } from "../persistencia/tipos-de-lecturas";
 import { esImprimible } from "./documento-del-ticket";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
-import { conSaldado, saldadosParaMostrar, type SaldadoParaMostrar } from "./saldados";
+import {
+  conSaldado,
+  quedaAFavorAlAnular,
+  saldadosParaMostrar,
+  type SaldadoParaMostrar,
+} from "./saldados";
 
 /**
  * Las dos lecturas de «Tickets del día» (DDD:293): la lista de la jornada y la ficha de un ticket. Solo leen; las registra `consultas.ts`.
@@ -218,6 +223,8 @@ export type FichaDelTicketDelDia = Readonly<{
   cliente?: ClienteDelTicket;
   /** Solo en una venta a cuenta EMITIDO que ya se saldó desde la cuenta. */
   saldado?: SaldadoParaMostrar;
+  /** Venta a cuenta con pagos: lo que quedará a favor del cliente al anularla. */
+  quedaAFavorAlAnular?: ImporteJson;
 }>;
 
 export type ErrorDeFichaDelTicketDelDia =
@@ -241,6 +248,7 @@ export async function fichaDelTicketDelDia(
   if (vigente === undefined || original === undefined) {
     throw new Error(`el ticket ${t.id} no tiene su ejemplar vigente o el original`);
   }
+  const aFavor = await quedaAFavorAlAnular(tx, contexto, t);
   const facturados = await facturadosDe(tx, contexto, dependencias, [t.id]);
   if (!facturados.ok) return facturados;
   const clientes = await clientesDe(tx, contexto, [
@@ -295,6 +303,7 @@ export async function fichaDelTicketDelDia(
     cobros,
     imprimible: esImprimible(t.estado),
     ...conCliente(clientes.get(t.id)),
+    ...(aFavor === null ? {} : { quedaAFavorAlAnular: aFavor }),
     ...conSaldado(
       (await saldadosParaMostrar(tx, contexto, [{ ticketId: t.id, estado: t.estado }])).get(t.id),
     ),

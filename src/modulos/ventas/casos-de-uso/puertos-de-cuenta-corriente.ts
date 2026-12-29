@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { Importe } from "../../../primitivas/dinero/importe";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 
@@ -56,6 +57,12 @@ export interface CuentaCorrienteDeVentas<Tx> {
     contexto: ContextoOperativo,
     entrada: Readonly<{ cobranzaId: string }>,
   ): Promise<Resultado<CargoACuenta, ErrorDelCargoACuenta>>;
+  /** Lo que las notas de crédito ya cancelaron del cargo de la venta, y el cargo. Con el ticket ya tomado. */
+  notasDelTicketEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ ticketId: string }>,
+  ): Promise<Readonly<{ asignadoPorNotas: Importe; cargo: Importe }>>;
   /** El espejo del cargo al anular el ticket, en la misma transacción. */
   anularEnTx(
     tx: Tx,

@@ -5,6 +5,7 @@ import {
   anularCobranzaDeVentaEnTx,
   cargarVentaEnTx,
   cobrarVentaEnTx,
+  notasEnLaCuentaDelTicketEnTx,
   type ErrorDelCargoDeVenta,
   type TxDeCargoDeVenta,
 } from "../modulos/cuenta_corriente/publico";
@@ -20,6 +21,7 @@ const PIEZAS = [
   "asientos",
   "imputaciones",
   "saldos",
+  "notasAplicadas",
   "auditoria",
   "autorizacion",
 ] as const;
@@ -65,6 +67,13 @@ export function crearCuentaCorrienteDeVentas(
     async anularCobranzaEnTx(tx, contexto, entrada) {
       const r = await anularCobranzaDeVentaEnTx(comoTxDeCargo(tx), contexto, entrada);
       return r.ok ? ok(r.valor) : err(codigoDelCargo(r.error));
+    },
+    async notasDelTicketEnTx(tx, contexto, entrada) {
+      return notasEnLaCuentaDelTicketEnTx(
+        comoTxDeCargo(tx) as TxDeCargoDeVenta & Parameters<typeof notasEnLaCuentaDelTicketEnTx>[0],
+        contexto,
+        entrada,
+      );
     },
     async anularEnTx(tx, contexto, entrada) {
       const r = await anularCargoDeVentaEnTx(comoTxDeCargo(tx), contexto, entrada);

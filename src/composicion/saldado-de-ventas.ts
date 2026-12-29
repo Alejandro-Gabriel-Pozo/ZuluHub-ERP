@@ -1,5 +1,9 @@
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
-import { ORIGEN_DEL_CARGO_DE_VENTA } from "../modulos/cuenta_corriente/publico";
+import {
+  ORIGEN_DEL_CARGO_DE_VENTA,
+  crearRepositorioDeNotasAplicadas,
+  type CuentaDelClienteDb,
+} from "../modulos/cuenta_corriente/publico";
 import {
   comprobantesEmitidosQueValen,
   crearLecturasDeComprobantes,
@@ -15,6 +19,11 @@ export function armarSaldadoDeVentas(
 ): SaldadoDeVentas {
   const lectura = crearLecturaDeSaldado(db.withTables<SaldosDb>());
   return {
+    asignadoPorNotas: (empresa, ticketId) =>
+      crearRepositorioDeNotasAplicadas(db.withTables<CuentaDelClienteDb>()).asignadoDelTicket(
+        empresa,
+        ticketId,
+      ),
     deLosTickets: (empresa, ticketIds, bloquear) =>
       lectura.deLosCargos(empresa, ORIGEN_DEL_CARGO_DE_VENTA, ticketIds, bloquear),
   };
