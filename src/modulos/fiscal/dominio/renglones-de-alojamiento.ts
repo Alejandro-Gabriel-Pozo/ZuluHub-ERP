@@ -23,7 +23,7 @@ import { LIMITES_DE_COMPROBANTE } from "./comprobante-nuevo";
  * LOS RENGLONES DE LA FACTURA DEL ALOJAMIENTO (PR 2; especificación v3.1 del dueño, DEC-FIS-058; la frase de la habitación es DEC-FIS-059). Puro: recibe las noches ya cargadas, una por habitación y noche, y devuelve el texto, la cantidad (noches × habitaciones),
  * el precio por noche (IVA incluido) y los datos del renglón. NO reparte plata: usa el importe de cada noche, así la suma de los renglones es la suma de las noches al centavo.
  *  - Va en un renglón cada tramo de noches SEGUIDAS con igual tipo, precio, alícuota, incluidos, clase (dormida o no) y cantidad de habitaciones. Una noche sin cargo (importe 0) no sale.
- *  - El tipo sale de lo que eligió quien factura; si no, del vendido; si no, del de la habitación ocupada ESA noche; si no hay ninguno, el renglón va sin tipo. No traba: se informa de dónde salió (DEC-FIS-080).
+ *  - El tipo sale de lo que eligió quien factura; si no, del vendido; si no, del de la habitación ocupada ESA noche; si no hay ninguno, el renglón va sin tipo. No traba: se informa de dónde salió (DEC-FIS-082).
  *  - Las fechas, la cantidad y lo incluido no se cortan: si el texto no entra, se acorta el nombre del tipo por palabras enteras, o se saca, y se informa (`nombresAcortados`): nunca en silencio. Solo si ni sin el tipo entra, no se arma.
  *  - El precio de lista y el descuento son datos del renglón (nunca una línea negativa) y solo si se pide mostrarlos y la lista supera lo cobrado.
  */
