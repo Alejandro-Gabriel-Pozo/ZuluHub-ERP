@@ -40,6 +40,7 @@ import {
   useEnvioDeLaDeuda,
   VistaDelReparto,
   ReciboDeLoQueYaEntro,
+  AvisoDeSaldo,
 } from "./PartesDeCobrarDeuda.cliente";
 import { AvisoDeCobroReciente, useAvisoDeCobroReciente } from "./AvisoDeCobroReciente.cliente";
 import type {
@@ -72,6 +73,8 @@ export type PropsDePantallaDeCobrarDeuda = Readonly<{
   /** De qué es el intento (empresa y cliente), para conservar su clave hasta saber la respuesta. */
   intentoDe: string;
   esperaDeLaVistaPreviaMs?: number;
+  /** La pantalla de aplicar el saldo a favor de este cliente; `null` sin la acción de aplicar (no se ofrece). */
+  hrefDeAplicarSaldo?: string | null | undefined;
   /** El ticket por el que se llegó: su deuda arranca marcada. */
   ticketId?: string | undefined;
   nuevoId?: () => string;
@@ -96,6 +99,7 @@ export function PantallaDeCobrarDeuda({
   cobroReciente,
   esperaDeLaVistaPreviaMs = ESPERA_DE_LA_VISTA_PREVIA_MS,
   ticketId,
+  hrefDeAplicarSaldo,
   nuevoId = uuid,
   esperaEntreVerificacionesMs,
 }: PropsDePantallaDeCobrarDeuda) {
@@ -256,7 +260,12 @@ export function PantallaDeCobrarDeuda({
         </div>
       </dl>
       {hoja.hayDeudaEnOtraSucursal ? <Aviso tono="aviso">{textos.otraSucursal}</Aviso> : null}
-      {hoja.tieneSaldoAFavor ? <Aviso tono="aviso">{textos.saldoAFavor}</Aviso> : null}
+      {hoja.tieneSaldoAFavor ? (
+        <AvisoDeSaldo
+          textos={textos}
+          href={hoja.tieneSaldoAFavorAplicable ? (hrefDeAplicarSaldo ?? null) : null}
+        />
+      ) : null}
       {!hayDeuda ? null : (
         <fieldset className={estilos["marcas"]} disabled={congelado}>
           <legend>{textos.quePaga}</legend>
