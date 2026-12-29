@@ -123,3 +123,45 @@ describe("claves del objeto", () => {
     expect(claveDefinitivaDe("e", "a")).toBe("archivos/e/a");
   });
 });
+
+describe("bordes del nombre", () => {
+  it("espacios al borde y repetidos se colapsan; varios + o - iniciales y el blanco que sigue se sacan", () => {
+    expect(nombreDeArchivoParaMostrar("  a   b.pdf  ", "application/pdf")).toBe("a b.pdf");
+    expect(nombreDeArchivoParaMostrar("+-  - nota.pdf", "application/pdf")).toBe("- nota.pdf");
+    expect(nombreDeArchivoParaMostrar("a-b+c.pdf", "application/pdf")).toBe("a-b+c.pdf");
+  });
+
+  it("recorta: sin extensión corta parejo; una «extensión» de más de cinco no se conserva; no deja blanco antes de la extensión", () => {
+    const max = LARGO_MAXIMO_DEL_NOMBRE_DE_ARCHIVO;
+    expect(nombreDeArchivoParaMostrar("a".repeat(max + 10), "application/pdf")).toBe(
+      "a".repeat(max),
+    );
+    expect(nombreDeArchivoParaMostrar(`${"a".repeat(max)}.abcdef`, "application/pdf")).toBe(
+      "a".repeat(max),
+    );
+    expect(nombreDeArchivoParaMostrar(`${"a".repeat(max)}.ab`, "application/pdf")).toBe(
+      `${"a".repeat(max - 3)}.ab`,
+    );
+    expect(
+      nombreDeArchivoParaMostrar(`${"a".repeat(max - 5)} ${"b".repeat(20)}.pdf`, "application/pdf"),
+    ).toBe(`${"a".repeat(max - 5)}.pdf`);
+    // La extensión es la del final, no un punto del medio.
+    expect(nombreDeArchivoParaMostrar(`x.y ${"a".repeat(max)}`, "application/pdf")).toHaveLength(
+      max,
+    );
+  });
+
+  it("la huella es exactamente 64 hexadecimales", () => {
+    const con = (huellaSha256: string) =>
+      datosDeLaSubidaDesdeEntrada({
+        nombre: "a.pdf",
+        tipo: "application/pdf",
+        tamanoEnBytes: 1,
+        huellaSha256,
+      }).ok;
+    expect(con(H)).toBe(true);
+    expect(con(`${H}a`)).toBe(false);
+    expect(con(`z${H}`)).toBe(false);
+    expect(con(`${H.slice(1)}g`)).toBe(false);
+  });
+});
