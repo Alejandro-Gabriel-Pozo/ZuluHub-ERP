@@ -1559,8 +1559,15 @@ para lo de un solo comprobante no aplica para varias señas o pagos parciales...
 1 después facturar eligiendo, 2 sí marcar antes de migrar/// o sea facturar puede ser en el momento o despues, eso ya lo habamos sino se factura va otro comprobante te acordas?
 ```
 
+- Pregunta del orquestador (no son palabras del dueño), después de lo anterior: «¿Querés que la factura de la seña al cobrarla (4a) entre antes de migrar junto con el cobro de la seña, o aceptás que las primeras señas queden sin factura el día del cobro hasta que esté?»
+- Respuesta del dueño:
+
+```text
+Que entre antes de migrar
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - La respuesta 1 es DEC-FIS-078 y la 2 es DEC-FIS-079 (carga manual, migración 0302).
-  - Con «eso ya lo habamos» el dueño recuerda lo decidido el 25/12 (v3.1): la seña se factura el día que se cobra, con la factura del anticipo al cobrar (PR 4a) y A1 (PR 4b). Eso no cambia ni se construye ahora.
+  - Con «eso ya lo habamos» el dueño recuerda lo decidido el 25/12 (v3.1): la seña se factura el día que se cobra, con la factura del anticipo al cobrar (PR 4a) y A1 (PR 4b). Lo decidido no cambia. La última respuesta trae antes de migrar la factura de la seña al cobrarla (4a), en DEC-FIS-080; la nota de crédito de la seña (4b, A1) no se mencionó y sigue como estaba.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
