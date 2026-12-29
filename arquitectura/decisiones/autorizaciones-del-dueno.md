@@ -1526,15 +1526,25 @@ Si:
 ## A-90. Textos de consumos facturados y un solo comprobante de la estadía
 
 - Fecha: 28/12/2026 (hora de Argentina)
-- Respuesta del dueño (entera, como la transmitió el orquestador):
+- Respuesta del dueño. Pegó el mensaje del orquestador; sus palabras son «Si :» al principio y lo que sigue a «//»:
 
 ```text
-Si : • Los textos de consumos («Este consumo ya está facturado…» y «Facturado en…») quedan como aceptados por mí. • Un solo comprobante para noches y consumos queda como supuesto de dinero, a confirmar por vos // para lo de un solo comprobante no aplica para varias señas o pagos parciales..., o clien5e extranjeros que es fact T y B...
+Si :
+```
+
+```text
+para lo de un solo comprobante no aplica para varias señas o pagos parciales..., o clien5e extranjeros que es fact T y B...
+```
+
+- Texto del orquestador, citado por el dueño en esa respuesta (no son palabras del dueño):
+
+```text
+• Los textos de consumos («Este consumo ya está facturado…» y «Facturado en…») quedan como aceptados por mí. • Un solo comprobante para noches y consumos queda como supuesto de dinero, a confirmar por vos
 ```
 
 - Anotaciones del orquestador y de Registro (no son palabras del dueño):
   - El orquestador la lee así: los textos de consumos quedan aceptados (DEC-FIS-076), y el comprobante único queda confirmado como regla por defecto con límites: no aplica con varias señas o pagos parciales, ni con clientes extranjeros, que llevan factura T por el alojamiento y B por los consumos (DEC-FIS-077).
   - La lectura de los límites es SUPUESTO del orquestador hasta que Fiscal conteste cómo se arma.
-  - No consta acá cuánto de la respuesta repite el mensaje del orquestador y cuánto son palabras propias del dueño.
+  - «Si :» responde que sí a las dos viñetas. En la primera, «aceptados por mí» es la redacción del orquestador, y «a confirmar por vos» no es palabra del dueño.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
