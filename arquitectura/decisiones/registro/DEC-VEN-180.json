@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-180",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con el día en cierre se puede seguir armando la cuenta.",
+  "que_cambia": "Los productos no se apagan por estar el día en cierre. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 37 (enunciado del orquestador)."
+}

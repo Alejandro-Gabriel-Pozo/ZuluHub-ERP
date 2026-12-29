@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-034",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El aviso de lo que no se descontó al cobrar lo ve todo el que cobra, solo con los nombres de los productos; no abre ningún permiso de ver stock.",
+  "que_cambia": "Mozo y cajero ven el aviso; sin cantidades ni existencias. Si se corrige: la consulta exige una acción de gerente y administrador.",
+  "donde": "Supuesto del orquestador tras el dictamen de Diseño sobre el PR 1532. src/modulos/ventas/consultas/declaraciones.ts"
+}

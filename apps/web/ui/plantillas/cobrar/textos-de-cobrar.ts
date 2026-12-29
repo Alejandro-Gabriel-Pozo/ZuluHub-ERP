@@ -48,6 +48,7 @@ export type TextosDeCobrar = Readonly<{
   anularSinRespuesta: string;
   anularMesaEntera: string;
   paraVolverACobrarla: string;
+  platoCompartidoStock: string;
   reversoEnPosnet: string;
   devueltoEnParteAntes: string;
   ventaCompensadaConAcceso: string;
@@ -114,6 +115,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     anularSinRespuesta: texto({}, "ventas.ticket.anular_sin_respuesta"),
     anularMesaEntera: texto({}, "ventas.ticket.anular_mesa_entera"),
     paraVolverACobrarla: texto({}, "ventas.ticket.para_volver_a_cobrarla"),
+    platoCompartidoStock: texto({}, "ventas.ticket.plato_compartido_stock"),
     devueltoEnParteAntes: texto({}, "ventas.ticket.devuelto_en_parte_antes"),
     ventaCompensadaConAcceso: texto({}, "ventas.ticket.venta_compensada_con_acceso"),
     seDevuelveEnCaja: texto({}, "ventas.ticket.se_devuelve_en_caja"),
@@ -150,6 +152,21 @@ export const avisoDeExistenciaNegativa = (articulos: readonly string[]): string 
 /** «No descontó stock de: Salsa casera (sin artículo ni receta)» (DEC-STK-026): los nombres tal como los dio el servidor, separados por comas. */
 export const avisoDeConsumoSinCobertura = (insumos: readonly string[]): string =>
   texto({}, "stock.cobertura.al_vender", { insumos: insumos.join(", ") });
+
+/** Con muchos productos el aviso empujaba «Nueva venta» fuera de la pantalla del teléfono: se nombran estos y el resto se cuenta. */
+const NOMBRES_EN_EL_AVISO = 5;
+
+/** «No se descontó stock de: Milanesa. …» (dueño, 29/12/2026): qué pasó, qué se puede hacer y quién lo resuelve. */
+export const avisoDeStockNoDescontado = (productos: readonly string[]): string => {
+  const primeros = productos.slice(0, NOMBRES_EN_EL_AVISO).join(", ");
+  const resto = productos.length - NOMBRES_EN_EL_AVISO;
+  return texto({}, "stock.cobertura.no_descontado", {
+    productos:
+      resto > 0
+        ? `${primeros} ${texto({}, "stock.cobertura.y_mas", { cantidad: String(resto) })}`
+        : primeros,
+  });
+};
 
 /** El rótulo de un dato: «Cupón (opcional)», como en la maqueta de los datos del cobro (el texto «(opcional)» ya lleva sus paréntesis). */
 export const rotuloDeUnDato = (dato: string, opcional: string): string => `${dato} ${opcional}`;

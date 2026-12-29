@@ -159,6 +159,10 @@ export function FormularioDeFichaDeProducto({
               error={errorDe("codigoDeBarras")}
             />
             <SoloLectura etiqueta={ficha.unidad.etiqueta} valor={ficha.unidad.valor} />
+            <details className={estilos["plegable"]}>
+              <summary>{ficha.unidadMal.titulo}</summary>
+              <p>{ficha.unidadMal.pasos}</p>
+            </details>
             {ficha.alicuota === null ? null : (
               <Selector
                 dato="alicuota-de-iva-de-producto"

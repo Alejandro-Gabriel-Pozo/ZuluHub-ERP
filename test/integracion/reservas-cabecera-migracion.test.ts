@@ -356,12 +356,12 @@ describe.skipIf(base === null)("migración 0176: cabecera de reserva (SQL direct
       await c.connect();
       try {
         // El cobro de la seña (0259) lleva «reserva» en los nombres de sus funciones y no depende de la cabecera: se quita antes para que la foto hable solo de ella.
-        await c.query(
-          await readFile(
-            join(CARPETA_DE_MIGRACIONES, "reversiones/0259_revertir_cobro_de_reserva.sql"),
-            "utf8",
-          ),
-        );
+        for (const quitar of [
+          "reversiones/0288_revertir_anulacion_de_cobro_de_reserva.sql",
+          "reversiones/0259_revertir_cobro_de_reserva.sql",
+        ]) {
+          await c.query(await readFile(join(CARPETA_DE_MIGRACIONES, quitar), "utf8"));
+        }
         const con = await fotoCompleta(c);
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");

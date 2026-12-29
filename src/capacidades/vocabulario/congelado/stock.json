@@ -581,5 +581,22 @@
     "fuente": {
       "decision": "DEC-STK-026"
     }
+  },
+  "stock.cobertura.no_descontado": {
+    "porDefecto": "Se cobró, pero no se descontó stock de: {productos}. Revisá el depósito «De venta» y la receta, o avisale a quien administra el stock.",
+    "largoMaximo": 160,
+    "marcadores": ["productos"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
+  },
+  "stock.cobertura.y_mas": {
+    "porDefecto": "y {cantidad} más",
+    "marcadores": ["cantidad"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-030"
+    }
   }
 }

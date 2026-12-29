@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Texto del botón «Dar recibo» de la seña (fiscal.sena.dar_recibo).",
-  "que_cambia": "Aprueba solo el rótulo. Cuándo se ofrece lo fija el dueño (DEC-FIS-092): siempre, junto a facturar. El recibo imprimible va después de migrar. La leyenda del recibo no se aprobó.",
+  "que_cambia": "Aprueba solo el rótulo. Cuándo se ofrece lo fija el dueño (DEC-FIS-092): siempre, junto a facturar. La leyenda del recibo no se aprobó. A-115: entra antes de migrar, según la lista que confirme el dueño.",
   "donde": "Orquestador 29/12/2026, por delegación del dueño de los textos de Auditoría, Caja y la seña (acta A-97); vale solo para esa lista."
 }

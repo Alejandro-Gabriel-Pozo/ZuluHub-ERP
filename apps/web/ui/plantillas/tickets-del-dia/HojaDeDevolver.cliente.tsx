@@ -7,6 +7,7 @@ import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
+import { Aviso } from "../../componentes/Aviso";
 import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte, formatearImporteSinCortes } from "../../patrones/formato-fiscal";
@@ -159,6 +160,7 @@ export function HojaDeDevolver({
       etiquetaDeCerrar={textosDeCobrar.cerrar}
     >
       <div className={estilosDeCobrar["cuerpo"]}>
+        <Aviso tono="aviso">{textos.devolucionSinStock}</Aviso>
         {hoja.lineas.map((l) => (
           <CampoImporte
             key={claveDeLaLinea(l)}

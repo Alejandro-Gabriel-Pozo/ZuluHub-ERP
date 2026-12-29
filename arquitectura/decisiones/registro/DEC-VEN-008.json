@@ -3,8 +3,8 @@
   "fecha": "2026-11-30",
   "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "«Salida de dinero» saca solo efectivo y la ve quien tiene movimientos_caja.registrar_manual (incluye al operador, como hoy en el servidor); la maqueta M2 decía solo gerente y administrador.",
-  "que_cambia": "Quién ve la entrada del menú y sale por el efectivo. Revertir: cambiar la acción de la fila del menú y el piso del caso de uso (una línea cada uno). Quién es el tercero y otros medios, sin cambio.",
+  "que_cambia": "Corregida por DEC-CAJ-166 (dueño, 29/12/2026, A-113 punto 40) en que solo sacaba efectivo; quién ve la entrada del menú no cambia.",
   "donde": "Mensaje del dueño, 30/11/2026: «Acepto tus recomendaciones»; fila salida-de-dinero en menu-filas-ventas.ts"
 }

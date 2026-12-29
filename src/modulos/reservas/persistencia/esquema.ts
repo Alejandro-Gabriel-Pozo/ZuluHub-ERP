@@ -351,4 +351,16 @@ export type ReservasDb = {
     cobrado_en: Date;
     creado_en: Generated<Date>;
   };
+  /** 0288: la anulación de un cobro de seña (solo alta; una por cobro). */
+  anulacion_de_cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    motivo: string;
+    anulado_por: string;
+    anulado_en: Date;
+    creado_en: Generated<Date>;
+  };
 };
