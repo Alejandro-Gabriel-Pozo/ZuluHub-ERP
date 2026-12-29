@@ -8,32 +8,28 @@ import { sucursalId } from "../primitivas/identificadores/marca";
 import { uuidV5DeLista } from "../primitivas/identificadores/uuid-determinista";
 import { huellaDeComando } from "../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
-import {
-  fechaCivilDesdeTexto,
-  sumarDiasCiviles,
-  type FechaCivil,
-} from "../primitivas/tiempo/fecha-civil";
+import { sumarDiasCiviles, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../primitivas/tiempo/fecha-civil-hasta-hoy";
-import { nombreDeTipoDeHabitacionDesdeTexto } from "../primitivas/texto/nombre-de-tipo-de-habitacion";
 import { esErrorDePersistencia, type Transacciones } from "../puertos/transacciones";
 import {
   emitirFacturaDeOrigenEnTx,
   LIMITES_DE_COMPROBANTE,
   puntoDeVentaId,
   renglonesDeAlojamiento,
-  type NocheDeAlojamiento,
   type RenglonDeOrigen,
 } from "../modulos/fiscal/publico";
 import {
   cargosAFacturarEnTx,
   facturacionDeEstadiaEnTx,
-  habitacionPorNocheEnTx,
   registrarFacturacionDeEstadiaEnTx,
-  type CargosAFacturar,
-  type OrigenDelTipoFacturado,
 } from "../modulos/reservas/publico";
 import { renglonesDeTicketsCargadosEnTx } from "../modulos/ventas/publico";
 import type { TxDeApp } from "./conexiones";
+import type {
+  EntradaDeFacturaDeEstadia,
+  ErrorDeFacturaDeEstadia,
+} from "./factura-de-estadia-tipos";
+import { armarNochesDeLaEstadia, fecha } from "./noches-de-la-factura-de-estadia";
 import { receptorDeEntrada } from "./entradas-de-facturacion";
 import { aRenglonDeOrigen } from "./facturacion-de-tickets";
 
@@ -47,41 +43,11 @@ import { aRenglonDeOrigen } from "./facturacion-de-tickets";
  * Una factura por defecto lleva todo lo pendiente (eso lo propone la pantalla); acá se factura lo que se pide.
  */
 
-/** Las noches se eligen por fecha (la noche entera: alojamiento y lo que trae); los consumos, por su cargo. */
-export type EntradaDeFacturaDeEstadia = Readonly<{
-  facturacionId: string;
-  estadiaId: string;
-  sucursalId: string;
-  puntoDeVentaId: string;
-  receptor: Readonly<Record<string, unknown>>;
-  condicionDeVenta: readonly string[];
-  noches: readonly string[];
-  consumos: readonly string[];
-  /** El tipo que eligió quien factura para una noche (`AAAA-MM-DD` → nombre). */
-  tiposElegidos?: Readonly<Record<string, string>>;
-  /** Para ESTA factura: el nombre acortado a mano de un tipo (nombre completo → como sale). */
-  nombresEnEstaFactura?: Readonly<Record<string, string>>;
-}>;
-
+export type { EntradaDeFacturaDeEstadia, ErrorDeFacturaDeEstadia };
 export type SalidaDeFacturaDeEstadia = Readonly<{
   comprobanteId: string;
   yaExistia: boolean;
 }>;
-
-export type ErrorDeFacturaDeEstadia =
-  | "IDENTIFICADOR_INVALIDO"
-  | "CLAVE_REUTILIZADA"
-  | "SELECCION_INVALIDA"
-  | "ESTADIA_SIN_CUENTA"
-  /** Alguna noche o consumo elegido no está pendiente: ya facturado, anulado o inexistente. */
-  | "CARGOS_NO_PENDIENTES"
-  | "CONSUMO_NO_COINCIDE"
-  | "NOMBRE_DEL_TIPO_INVALIDO"
-  | "SIN_NADA_QUE_FACTURAR"
-  | "DATO_DE_FACTURA_INVALIDO"
-  /** Los errores de fiscal, ventas, el guard y los renglones de alojamiento, tal cual. */
-  | Readonly<Record<string, unknown>>
-  | (string & {});
 
 export type DependenciasDeFacturaDeEstadia = Readonly<{
   transacciones: Transacciones<TxDeApp>;
@@ -93,14 +59,9 @@ type R = Resultado<SalidaDeFacturaDeEstadia, ErrorDeFacturaDeEstadia>;
 const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Fijo para siempre: de él sale el id del comprobante de cada facturación. */
 const ESPACIO = "4b8f2c1d-9a37-4e65-8c0f-1d2e3f4a5b6c";
-const INCLUIDAS: ReadonlySet<string | null> = new Set(["INCLUIDO", "MENOR_INCLUIDO"]);
 /** La noche entera o un consumo: nadie elige más que esto de una estadía. */
 const MAXIMO_DE_ELEGIDOS = 1000;
 
-const fecha = (texto: string): FechaCivil | null => {
-  const r = fechaCivilDesdeTexto(texto);
-  return r.ok ? r.valor : null;
-};
 const sinRepetir = (lista: readonly string[]) => new Set(lista).size === lista.length;
 
 function validar(e: EntradaDeFacturaDeEstadia): ErrorDeFacturaDeEstadia | null {
@@ -145,79 +106,6 @@ const huellaDe = (e: EntradaDeFacturaDeEstadia): string =>
     ],
   );
 
-type NocheElegida = Readonly<{
-  noche: string;
-  origenDelTipo: OrigenDelTipoFacturado;
-  cargoIds: readonly string[];
-}>;
-
-/** Las noches elegidas, armadas como las pide fiscal, con los productos de la cuenta y la habitación de cada una. */
-async function armarNoches(
-  tx: TxDeApp,
-  contexto: ContextoOperativo,
-  entrada: EntradaDeFacturaDeEstadia,
-  cuenta: CargosAFacturar,
-): Promise<
-  Resultado<
-    Readonly<{ noches: readonly NocheDeAlojamiento[]; elegidas: readonly NocheElegida[] }>,
-    ErrorDeFacturaDeEstadia
-  >
-> {
-  const fechas = [...entrada.noches].sort();
-  const habitaciones = await habitacionPorNocheEnTx(tx, contexto, {
-    estadiaId: entrada.estadiaId,
-    sucursalId: entrada.sucursalId,
-    noches: fechas,
-  });
-  if (habitaciones === null) return err("ESTADIA_SIN_CUENTA");
-  const noches: NocheDeAlojamiento[] = [];
-  const elegidas: NocheElegida[] = [];
-  for (const [indice, noche] of fechas.entries()) {
-    const cargos = cuenta.pendientes.filter((c) => c.origen !== "CONSUMO" && c.noche === noche);
-    const dia = fecha(noche);
-    if (cargos.length === 0 || dia === null) return err("CARGOS_NO_PENDIENTES");
-    let elegido: string | null = null;
-    const escrito = entrada.tiposElegidos?.[noche];
-    if (escrito !== undefined) {
-      const nombre = nombreDeTipoDeHabitacionDesdeTexto(escrito);
-      if (!nombre.ok) return err("NOMBRE_DEL_TIPO_INVALIDO");
-      elegido = nombre.valor;
-    }
-    const conceptos = [];
-    for (const c of cargos) {
-      const producto =
-        c.productoId === null
-          ? null
-          : await tx.productos.obtener(contexto.empresaId, c.productoId as never);
-      if (producto === null) return err("DATO_DE_FACTURA_INVALIDO");
-      conceptos.push({
-        nombre: producto.nombre,
-        importe: importeDesdeTexto(ARS, c.importe),
-        alicuota: producto.alicuota as NocheDeAlojamiento["conceptos"][number]["alicuota"],
-        incluido: INCLUIDAS.has(c.clave),
-      });
-    }
-    const deLaHabitacion = habitaciones[indice]?.tipoDeLaHabitacion ?? null;
-    noches.push({
-      habitacionId: entrada.estadiaId,
-      noche: dia,
-      tipoVendido: null,
-      tipoDeLaHabitacion: deLaHabitacion,
-      tipoElegido: elegido,
-      conceptos,
-      noDormida: cargos.some((c) => c.origen === "NOCHE_NO_DORMIDA"),
-      precioDeLista: null,
-    });
-    elegidas.push({
-      noche,
-      origenDelTipo:
-        elegido !== null ? "ELEGIDO" : deLaHabitacion !== null ? "HABITACION" : "SIN_TIPO",
-      cargoIds: cargos.map((c) => c.id),
-    });
-  }
-  return ok({ noches, elegidas });
-}
-
 async function enTx(
   tx: TxDeApp,
   { reglas }: DependenciasDeFacturaDeEstadia,
@@ -254,7 +142,7 @@ async function enTx(
   if (consumos.some((c) => c === undefined || c.ticketId === null)) {
     return err("CARGOS_NO_PENDIENTES");
   }
-  const armadas = await armarNoches(tx, contexto, entrada, cuenta);
+  const armadas = await armarNochesDeLaEstadia(tx, contexto, entrada, cuenta);
   if (!armadas.ok) return armadas;
 
   const renglones: RenglonDeOrigen[] = [];
