@@ -259,8 +259,9 @@ describe("anular un ticket sin confirmar", () => {
     await dibujar();
     await expect.element(page.getByRole("textbox", { name: "Motivo" })).toHaveValue("se equivocó");
     await userEvent.click(boton("Anular"));
+    // Vuelve a mandar y, sin respuesta, reintenta solo: cuántas veces depende del reloj; que sea siempre lo mismo, no.
     await vi.waitFor(() => {
-      expect(anular.mock.calls.length).toBe(antes + 1);
+      expect(anular.mock.calls.length).toBeGreaterThan(antes);
     });
     expect(new Set(anular.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
   });
