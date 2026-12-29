@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { digitoVerificadorDeBloque } from "../../src/primitivas/banco/cbu";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { proveedorDeBase } from "../integracion/compras-apoyo";
+import { rubroDeBase } from "../integracion/compras-gastos-apoyo";
 import { cuitUnico } from "../integracion/unicos";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
@@ -276,14 +277,70 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     expect(await aplicar.isDisabled()).toBe(true);
     await hoja.getByLabel("¿Este pago es el del pedido PP-000001?").selectOption({ label: "No" });
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    await pagina.setViewportSize({ width: 360, height: 800 });
-    await pagina.screenshot({ path: "/tmp/claude-0/s/756771732688/scratchpad/aplicar-360.png" });
-    await pagina.setViewportSize({ width: 1280, height: 800 });
     await aplicar.dblclick();
     await expect
       .poll(() =>
         contar(
           "select count(*) as n from respuesta_de_aplicacion_sobre_pedido where empresa_id = $1 and not es_del_pedido",
+        ),
+      )
+      .toBe(1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("detalle de un gasto pedido → «Aplicar anticipo»: también pregunta y no deja aplicar sin contestar", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    const c = mundo.mundo.dueno;
+    const persona = (
+      await c.query<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.persona_id as string;
+    await rubroDeBase(c, { empresa: mundo.empresa, persona }, "Electricidad");
+
+    await ir("/compras/gastos/nuevo");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Distribuidora");
+    await pagina.getByRole("option", { name: /Distribuidora Central/ }).click();
+    await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
+    await pagina.getByLabel("Punto de venta").fill("5");
+    await pagina.getByLabel("Número").fill("2001");
+    await pagina.getByLabel("Fecha de la factura").fill("2026-11-22");
+    await pagina.getByLabel("Rubro 1", { exact: true }).selectOption({ label: "Electricidad" });
+    await pagina.getByLabel("Neto de la línea").pressSequentially("5000");
+    await pagina.getByLabel("Total según la factura").pressSequentially("5000");
+    await pagina.getByLabel("Casa central").pressSequentially("100");
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.waitForURL(/\/compras\/gastos\/[0-9a-f-]{36}/);
+    const gasto = pagina.url().split("?")[0]?.split("/").at(-1) ?? "";
+
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    await pagina.getByRole("checkbox", { name: /00005-00002001/ }).check();
+    await pagina.getByRole("button", { name: /^Enviar/ }).click();
+    await pagina.waitForURL(new RegExp(`/compras/proveedores/${proveedor}$`));
+
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Registrar anticipo" }).click();
+    const anticipo = pagina.getByRole("dialog");
+    await anticipo.getByLabel("Medio 1").selectOption({ label: "Transferencia" });
+    await anticipo.getByLabel("Importe transferido 1").pressSequentially("300");
+    await anticipo.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+
+    await ir(`/compras/gastos/${gasto}`);
+    await pagina.getByRole("button", { name: "Aplicar anticipo" }).click();
+    const hoja = pagina.getByRole("dialog");
+    const aplicar = hoja.getByRole("button", { name: "Aplicar anticipo" });
+    expect(await aplicar.isDisabled()).toBe(true);
+    await hoja.getByLabel(/¿Este pago es el del pedido PP-/).selectOption({ label: "Sí" });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await aplicar.dblclick();
+    await expect
+      .poll(() =>
+        contar(
+          "select count(*) as n from respuesta_de_aplicacion_sobre_pedido where empresa_id = $1 and es_del_pedido",
         ),
       )
       .toBe(1);

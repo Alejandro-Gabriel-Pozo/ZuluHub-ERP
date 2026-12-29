@@ -271,10 +271,6 @@ describe.skipIf(base === null)("recorrido de compras: la cuenta del proveedor", 
       .waitFor();
     expect(await pagosDelProveedor()).toBe(pagosAntes + 1);
     expect(await violacionesGravesDeAxe(otraPestana)).toEqual([]);
-    await otraPestana.setViewportSize({ width: 360, height: 800 });
-    await otraPestana.screenshot({ path: "/tmp/claude-0/s/756771732688/scratchpad/aviso-360.png" });
-    await otraPestana.setViewportSize({ width: 1280, height: 800 });
-    await otraPestana.screenshot({ path: "/tmp/claude-0/s/756771732688/scratchpad/aviso-pc.png" });
     await segundo.getByRole("button", { name: "Guardar" }).click();
     await expect.poll(pagosDelProveedor).toBe(pagosAntes + 2);
     await otraPestana.getByRole("dialog").waitFor({ state: "detached" });

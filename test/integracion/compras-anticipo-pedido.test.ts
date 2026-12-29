@@ -6,6 +6,7 @@ import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import {
+  crearManejadorDeAvisarCambio,
   crearManejadorDeEnviarPedidoDePago,
   crearRepasoDeFacturasCambiadas,
 } from "../../src/modulos/compras/publico";
@@ -142,6 +143,34 @@ describe.skipIf(base === null)("compras: aplicar un anticipo a una factura pedid
     // «No es el pago del pedido»: el repaso avisa una sola vez.
     expect(await repasar()).toBe(1);
     expect(await repasar()).toBe(0);
+  });
+
+  it("«no» le llega a Administración: el aviso sale por correo, una sola vez, con lo que queda por pagar", async () => {
+    const { m, aplicar, repasar } = await armar();
+    valorDe(await aplicar("400.00", false));
+    expect(await repasar()).toBe(1);
+    const [aviso] = await c.filas<{ id: string }>(
+      "select id from aviso_de_cambio where empresa_id = $1",
+      [m.e.empresa],
+    );
+    const correo = crearCorreoFalso();
+    const avisar = crearManejadorDeAvisarCambio({
+      transacciones: c.entorno,
+      correo,
+      dominioDeRespuestas: "respuestas.hotel.test",
+      maximoDeIntentos: 5,
+    });
+    const trabajo = {
+      id: nuevoId(),
+      tipo: "avisar_cambio_de_factura",
+      empresaId: comoEmpresaId(m.e.empresa),
+      datos: { avisoId: aviso?.id },
+      intentos: 1,
+    } as unknown as Parameters<typeof avisar>[0];
+    expect(await avisar(trabajo, new Date())).toEqual({ tipo: "HECHO" });
+    await avisar(trabajo, new Date());
+    expect(correo.enviados()).toHaveLength(1);
+    expect(correo.enviados()[0]?.mensaje.texto).toContain("$ 11.700,00");
   });
 
   it("«sí» no avisa; «no» deshecho antes del repaso tampoco", async () => {
