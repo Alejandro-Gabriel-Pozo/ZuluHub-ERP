@@ -153,7 +153,7 @@ export function armarEditarSucursal({ transacciones, reglas }: DependenciasDeEmp
         const cambiaNombre = nombre.valor !== actual.nombre;
         const cambiaHora = nuevaHora !== undefined && nuevaHora !== actual.horaDeCorte;
         const cambiaContacto = contactoQueCambia(actual.contacto, contacto.valor);
-        // El corte nuevo rige desde la jornada SIGUIENTE: si aplicarlo ahora cambiara qué día es hoy, no se toca nada (dueño, 29/12/2026, DEC-CAJ-156). Lo ya registrado conserva su fecha.
+        // El corte nuevo rige desde la jornada SIGUIENTE: si aplicarlo ahora cambiara qué día es hoy, no se toca nada (dueño, 29/12/2026, DEC-CAJ-172). Lo ya registrado conserva su fecha.
         if (cambiaHora) {
           const jornada = await datosDeJornada(tx, actual.id);
           if (!jornada.ok) return jornada;

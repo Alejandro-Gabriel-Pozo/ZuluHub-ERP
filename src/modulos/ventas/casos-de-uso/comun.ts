@@ -127,7 +127,7 @@ export type OpcionesDeLaVenta = Readonly<{
 
 /**
  * Vender un producto sin precio escribiendo el importe es ponerle precio: exige `productos.cambiar_precio` (gerente y administrador de fábrica, delegable; dueño, 14/11/2026 y 29/12/2026,
- * DEC-VEN-176). Se consulta solo si el pedido trae un precio.
+ * DEC-VEN-187). Se consulta solo si el pedido trae un precio.
  */
 export const autorizacionDePrecioAbierto =
   (

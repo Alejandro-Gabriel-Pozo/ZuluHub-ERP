@@ -137,7 +137,7 @@ export function armarCerrarSesion({ transacciones, reglas }: DependenciasDeCaja)
         if (!previo.ok) return previo;
         const sesion = await cargarSesion(tx, contexto, entrada.sesionId);
         if (!sesion.ok) return sesion;
-        // Cerrar la caja que abrió OTRA persona pide su permiso (dueño, 29/12/2026, DEC-CAJ-157).
+        // Cerrar la caja que abrió OTRA persona pide su permiso (dueño, 29/12/2026, DEC-CAJ-173).
         if (sesion.valor.abiertaPor !== previo.valor.persona) {
           const deOtros = await exigirAccion(reglas, "sesiones_caja.cerrar_de_otros", () =>
             tx.autorizacion.delActor(contexto),

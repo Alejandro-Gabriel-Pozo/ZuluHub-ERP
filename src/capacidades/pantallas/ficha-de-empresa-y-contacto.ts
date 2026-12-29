@@ -10,8 +10,8 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
 const t = <F>(fuente: F, ...usos: readonly string[]) => ({ usos, fuente }) as const;
 const FUENTE_DEL_CORTE = {
   decidio:
-    "el dueño, 29/12/2026: un corte por sucursal, a las 04:00 en el hotel, desde la jornada siguiente (DEC-CAJ-156)",
-  donde: "arquitectura/decisiones/registro/DEC-CAJ-156.json",
+    "el dueño, 29/12/2026: un corte por sucursal, a las 04:00 en el hotel, desde la jornada siguiente (DEC-CAJ-172)",
+  donde: "arquitectura/decisiones/registro/DEC-CAJ-172.json",
 } as const;
 const FUENTE_1 = {
   decidio: "según el catálogo: «Dueño, 2026-10-29, cuestionario de las 17:45Z, pregunta 3.»",

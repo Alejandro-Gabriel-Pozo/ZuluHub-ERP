@@ -426,7 +426,7 @@ describe.skipIf(base === null)(
         ]);
       });
 
-      // Dueño, 29/12/2026 (DEC-CAJ-156): el corte nuevo rige desde la jornada siguiente.
+      // Dueño, 29/12/2026 (DEC-CAJ-172): el corte nuevo rige desde la jornada siguiente.
       it("el corte cambia si hoy sigue siendo el mismo día; si lo cambiaría, no se guarda; repetirlo no suma", async () => {
         const e = await escenario();
         const pedido = {

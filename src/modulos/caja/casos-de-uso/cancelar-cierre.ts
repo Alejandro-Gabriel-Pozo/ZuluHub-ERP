@@ -61,7 +61,7 @@ export function armarCancelarCierre({ transacciones, reglas }: DependenciasDeCaj
         const decision = decidirCancelarCierre(sesion.valor.estado);
         if (!decision.ok) return decision;
         if (decision.valor === "YA_ESTABA") return ok({ yaEstabaAbierta: true });
-        // Cancelar el cierre que inició OTRA persona pide su permiso (dueño, 29/12/2026, DEC-CAJ-157).
+        // Cancelar el cierre que inició OTRA persona pide su permiso (dueño, 29/12/2026, DEC-CAJ-173).
         if (sesion.valor.cierreIniciadoPor !== previo.valor.persona) {
           const deOtros = await exigirAccion(reglas, "sesiones_caja.cancelar_cierre_de_otros", () =>
             tx.autorizacion.delActor(contexto),

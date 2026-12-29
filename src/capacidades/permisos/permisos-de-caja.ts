@@ -28,7 +28,7 @@ export const PERMISOS_DE_CAJA = {
   "sesiones_caja.iniciar_cierre": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "sesiones_caja.cancelar_cierre": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "sesiones_caja.cerrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
-  // Sobre lo de OTRA persona (dueño, 29/12/2026, DEC-CAJ-157): de fábrica no las tiene el operador; delegables.
+  // Sobre lo de OTRA persona (dueño, 29/12/2026, DEC-CAJ-173): de fábrica no las tiene el operador; delegables.
   "sesiones_caja.cerrar_de_otros": ["GERENTE", "ADMINISTRADOR"],
   "sesiones_caja.cancelar_cierre_de_otros": ["GERENTE", "ADMINISTRADOR"],
   // Movimientos manuales (decisión 123): el ajuste es de quien administra o gerencia; el operador anula solo lo suyo

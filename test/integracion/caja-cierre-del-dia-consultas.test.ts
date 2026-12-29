@@ -327,7 +327,7 @@ describe.skipIf(base === null)("cierre del día de caja: consultas y permisos", 
 
   // =============================================================================================
   describe("permisos, alcance, solo lectura y aislamiento (e3b §4.7)", () => {
-    it("los tres roles declaran, dan el conforme y miran; corregir un cobro de otra persona no es del operador (DEC-CAJ-157)", async () => {
+    it("los tres roles declaran, dan el conforme y miran; corregir un cobro de otra persona no es del operador (DEC-CAJ-173)", async () => {
       const m = await mundo();
       const j = await listo(m, [
         { medio: "TARJETA_CREDITO", cuenta: "terminal", importe: "100.00" },

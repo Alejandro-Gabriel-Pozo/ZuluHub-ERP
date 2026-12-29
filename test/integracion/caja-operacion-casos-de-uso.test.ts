@@ -1124,7 +1124,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         ...resto,
       });
 
-    // Dueño, 29/12/2026 (DEC-CAJ-157): lo de otra persona pide permiso propio.
+    // Dueño, 29/12/2026 (DEC-CAJ-173): lo de otra persona pide permiso propio.
     it("el operador no cierra ni cancela el cierre de la caja que abrió o empezó a cerrar otra persona, y no escribe nada; el gerente sí", async () => {
       const m = await mundo();
       const operador = await sumarPersona(dueno, m, "OPERADOR", true);

@@ -203,7 +203,7 @@ export const TEXTOS_DE_SESION_Y_EMPRESA = {
     porDefecto: "Ya tuviste otro rol en esta empresa. Pedile al gerente que lo resuelva.",
     largoMaximo: 160,
   },
-  // El texto lo redactó Caja con el criterio del dueño del 29/12/2026 (DEC-CAJ-156).
+  // El texto lo redactó Caja con el criterio del dueño del 29/12/2026 (DEC-CAJ-172).
   "error.corte_cambiaria_el_dia": {
     porDefecto:
       "Si se cambia ahora, cambia qué día es hoy. Guardalo más tarde, cuando hayan pasado las dos horas de corte.",

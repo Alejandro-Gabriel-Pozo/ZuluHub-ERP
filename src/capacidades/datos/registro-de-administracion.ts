@@ -14,7 +14,7 @@ const CONTACTO_PROPOSITO: Proposito = {
 const CORTE_PROPOSITO: Proposito = {
   para: "Desde qué hora empieza el día de la sucursal (caja, ventas y cierre del día).",
   fuente:
-    "arquitectura/propuestas/auditoria-invariantes/00-mapa.md (la hora de corte de la sucursal) y DEC-CAJ-156 (dueño, 29/12/2026)",
+    "arquitectura/propuestas/auditoria-invariantes/00-mapa.md (la hora de corte de la sucursal) y DEC-CAJ-172 (dueño, 29/12/2026)",
 };
 const INVITAR = "apps/web/ui/plantillas/usuarios/FormularioDeInvitacion.cliente.tsx";
 const INVITAR_PROPOSITO: Proposito = {

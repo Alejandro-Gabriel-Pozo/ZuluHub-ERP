@@ -1257,7 +1257,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-157"
+      "decision": "DEC-CAJ-173"
     }
   },
   "roles.accion.sesiones_caja.cancelar_cierre_de_otros": {
@@ -1270,7 +1270,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-157"
+      "decision": "DEC-CAJ-173"
     }
   },
   "roles.accion.cobros.corregir_medio_de_otros": {
@@ -1283,7 +1283,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-157"
+      "decision": "DEC-CAJ-173"
     }
   },
   "roles.accion.stock.ver": {
