@@ -326,6 +326,7 @@ const TABLAS_DE_NEGOCIO = [
   "cargo_facturado", // 0301
   "cobro_de_reserva", // 0259
   "anulacion_de_cobro_de_reserva", // 0288
+  "devolucion_de_cobro_de_reserva", // 0310
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -738,6 +739,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "cargo_facturado:SELECT", // 0301
           "cobro_de_reserva:SELECT", // 0259
           "anulacion_de_cobro_de_reserva:SELECT", // 0288
+          "devolucion_de_cobro_de_reserva:SELECT", // 0310
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -3041,6 +3043,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "anulado_por",
             "anulado_en",
           ].map((c) => `anulacion_de_cobro_de_reserva.${c}`),
+          // 0310: la devolución de un cobro de seña
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "movimiento_de_dinero_id",
+            "asiento_id",
+            "motivo",
+            "huella",
+            "devuelto_por",
+            "devuelto_en",
+          ].map((c) => `devolucion_de_cobro_de_reserva.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

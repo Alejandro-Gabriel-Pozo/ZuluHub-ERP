@@ -29,6 +29,21 @@ export type AnulacionDeCobro = Readonly<{
   anuladoEn: Date;
 }>;
 
+export type DevolucionDeCobro = Readonly<{
+  /** El que mandó la pantalla: la clave de idempotencia. */
+  id: string;
+  sucursalId: string;
+  estadiaId: string;
+  cobroId: string;
+  /** La salida de Caja: de ahí sale el importe. */
+  movimientoDeDineroId: string;
+  asientoId: string;
+  motivo: string;
+  huella: string;
+  devueltoPor: string;
+  devueltoEn: Date;
+}>;
+
 export interface RepositorioDeCobros {
   porId(empresa: EmpresaId, id: string): Promise<CobroDeEstadiaLeido | null>;
   /** Los cobros de una estadía, en el orden en que se hicieron. */
@@ -39,6 +54,14 @@ export interface RepositorioDeCobros {
   anulacionPorId(empresa: EmpresaId, id: string): Promise<AnulacionDeCobro | null>;
   /** Un segundo intento sobre el mismo cobro choca con `anulacion_de_cobro_de_reserva_cobro_uk`. */
   insertarAnulacion(empresa: EmpresaId, anulacion: AnulacionDeCobro): Promise<void>;
+  /** La devolución con esa clave. */
+  devolucionPorId(empresa: EmpresaId, id: string): Promise<DevolucionDeCobro | null>;
+  /** Las devoluciones de los cobros de una estadía. */
+  devolucionesDeLaEstadia(
+    empresa: EmpresaId,
+    estadiaId: string,
+  ): Promise<readonly DevolucionDeCobro[]>;
+  insertarDevolucion(empresa: EmpresaId, devolucion: DevolucionDeCobro): Promise<void>;
 }
 
 export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeCobros {
@@ -80,7 +103,66 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
     cobradoPor: f.cobrado_por,
     cobradoEn: f.cobrado_en,
   });
+  const devoluciones = (empresa: EmpresaId) =>
+    db
+      .selectFrom("devolucion_de_cobro_de_reserva")
+      .select([
+        "id",
+        "sucursal_id",
+        "estadia_id",
+        "cobro_id",
+        "movimiento_de_dinero_id",
+        "asiento_id",
+        "motivo",
+        "huella",
+        "devuelto_por",
+        "devuelto_en",
+      ])
+      .where("empresa_id", "=", empresa);
+  type FilaDevuelta = Awaited<ReturnType<ReturnType<typeof devoluciones>["execute"]>>[number];
+  const aDevolucion = (f: FilaDevuelta): DevolucionDeCobro => ({
+    id: f.id,
+    sucursalId: f.sucursal_id,
+    estadiaId: f.estadia_id,
+    cobroId: f.cobro_id,
+    movimientoDeDineroId: f.movimiento_de_dinero_id,
+    asientoId: f.asiento_id,
+    motivo: f.motivo,
+    huella: f.huella,
+    devueltoPor: f.devuelto_por,
+    devueltoEn: f.devuelto_en,
+  });
   return {
+    async devolucionPorId(empresa, id) {
+      const f = await devoluciones(empresa).where("id", "=", id).executeTakeFirst();
+      return f === undefined ? null : aDevolucion(f);
+    },
+    async devolucionesDeLaEstadia(empresa, estadiaId) {
+      const filas = await devoluciones(empresa)
+        .where("estadia_id", "=", estadiaId)
+        .orderBy("devuelto_en")
+        .orderBy("id")
+        .execute();
+      return filas.map(aDevolucion);
+    },
+    async insertarDevolucion(empresa, d) {
+      await db
+        .insertInto("devolucion_de_cobro_de_reserva")
+        .values({
+          id: d.id,
+          empresa_id: empresa,
+          sucursal_id: d.sucursalId,
+          estadia_id: d.estadiaId,
+          cobro_id: d.cobroId,
+          movimiento_de_dinero_id: d.movimientoDeDineroId,
+          asiento_id: d.asientoId,
+          motivo: d.motivo,
+          huella: d.huella,
+          devuelto_por: d.devueltoPor,
+          devuelto_en: d.devueltoEn,
+        })
+        .execute();
+    },
     async porId(empresa, id) {
       const f = await base(empresa).where("id", "=", id).executeTakeFirst();
       return f === undefined ? null : aCobro(f);

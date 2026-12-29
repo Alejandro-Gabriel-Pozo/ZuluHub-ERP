@@ -362,4 +362,19 @@ export type ReservasDb = {
     anulado_en: Date;
     creado_en: Generated<Date>;
   };
+  /** 0310: una devolución (total o parcial) de un cobro de seña (solo alta). */
+  devolucion_de_cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    movimiento_de_dinero_id: string;
+    asiento_id: string;
+    motivo: string;
+    huella: string;
+    devuelto_por: string;
+    devuelto_en: Date;
+    creado_en: Generated<Date>;
+  };
 };

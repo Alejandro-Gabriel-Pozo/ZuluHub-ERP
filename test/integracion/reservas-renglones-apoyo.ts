@@ -39,6 +39,12 @@ const REVERSION_DE_LA_ANULACION = archivoDe(
   "_revertir_anulacion_de_cobro_de_reserva.sql",
 );
 
+const MIGRACION_DE_LA_DEVOLUCION = archivoDe(".", "_devolucion_de_cobro_de_reserva.sql");
+const REVERSION_DE_LA_DEVOLUCION = archivoDe(
+  "reversiones",
+  "_revertir_devolucion_de_cobro_de_reserva.sql",
+);
+
 const leer = (archivo: string): Promise<string> =>
   readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
 
@@ -62,7 +68,7 @@ const REVERSION_DE_LA_NOCHE_SIN_CARGO = archivoDe(
 
 /** 0259 (y 0288, que cuelga de ella) apuntan a la estadía, al ingreso de Caja y al libro: las pruebas que revierten algo de eso las quitan primero. */
 export const revertirElCobro = async () =>
-  `${await leer(REVERSION_DE_LA_ANULACION)}\n${await leer(REVERSION_DEL_COBRO)}`;
+  `${await leer(REVERSION_DE_LA_DEVOLUCION)}\n${await leer(REVERSION_DE_LA_ANULACION)}\n${await leer(REVERSION_DEL_COBRO)}`;
 
 export const revertirLaNocheSinCargo = () => leer(REVERSION_DE_LA_NOCHE_SIN_CARGO);
 export const aplicarLaNocheSinCargo = () => leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO);
@@ -77,7 +83,7 @@ export const aplicarLosIncluidosCopiados = () => leer(MIGRACION_DE_INCLUIDOS);
 export const revertirLosRenglones = async () =>
   `${await revertirElCobro()}\n${await leer(REVERSION_DE_LA_NOCHE_SIN_CARGO)}\n${await revertirLosIncluidosCopiados()}\n${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
 export const aplicarLosRenglones = async () =>
-  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}\n${await leer(MIGRACION_DE_LA_ANULACION)}`;
+  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}\n${await leer(MIGRACION_DE_LA_ANULACION)}\n${await leer(MIGRACION_DE_LA_DEVOLUCION)}`;
 
 /** La cuenta de la estadía cuelga de los renglones: se quita antes y se pone después. */
 // Los consumos a la habitación (0254) y las noches facturadas (0301) cuelgan de la cuenta: se quitan antes y se vuelven a poner después.

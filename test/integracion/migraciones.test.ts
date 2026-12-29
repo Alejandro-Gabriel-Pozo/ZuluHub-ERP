@@ -250,6 +250,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
         "0301_factura_de_estadia.sql",
+        "0310_devolucion_de_cobro_de_reserva.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -481,6 +482,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0291_nombre_para_mostrar.sql",
           "0300_origen_estadia.sql",
           "0301_factura_de_estadia.sql",
+          "0310_devolucion_de_cobro_de_reserva.sql",
         ],
       });
     } finally {
@@ -819,6 +821,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
         "0301_factura_de_estadia.sql",
+        "0310_devolucion_de_cobro_de_reserva.sql",
       ]);
     } finally {
       await aparte.destruir();

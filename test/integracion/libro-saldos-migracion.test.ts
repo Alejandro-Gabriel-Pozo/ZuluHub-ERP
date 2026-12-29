@@ -1450,6 +1450,7 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             // 0259 (cobro de la seña) cuelga del libro (asiento_de_saldo).
             f !== "0259_cobro_de_reserva.sql" &&
             f !== "0288_anulacion_de_cobro_de_reserva.sql" &&
+            f !== "0310_devolucion_de_cobro_de_reserva.sql" &&
             f !== "0284_cuenta_de_parte_anonimizada.sql" &&
             // 0209 (factura cargada a la cuenta) cuelga del libro (asiento_de_saldo) y de los comprobantes.
             f !== "0209_cargo_de_factura_a_cuenta.sql" &&
