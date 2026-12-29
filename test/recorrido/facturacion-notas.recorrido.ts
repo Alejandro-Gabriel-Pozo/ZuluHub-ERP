@@ -227,6 +227,16 @@ describe.skipIf(base === null)(
       // La factura original sigue AUTORIZADA y no se puede decir que quedó anulada del todo.
       expect(await pagina.locator("article").innerText()).not.toContain("Anulación total");
       await sinViolacionesDeAxe();
+      // Dueño, 28/12/2026 (DEC-FIS-067): al volver a anular, la pantalla propone LO QUE FALTA (200 − 50), editable, en el celular más angosto.
+      const antes = pagina.viewportSize();
+      await pagina.setViewportSize({ width: 360, height: 780 });
+      await pagina.getByRole("link", { name: "Anular con nota de crédito" }).click();
+      await pagina.waitForURL(/\/anular$/);
+      const importe = pagina.getByLabel("Importe a anular", { exact: true });
+      await importe.waitFor();
+      expect(await importe.inputValue()).toBe("150,00");
+      await sinViolacionesDeAxe();
+      if (antes !== null) await pagina.setViewportSize(antes);
       pantallaLimpia();
     });
 
