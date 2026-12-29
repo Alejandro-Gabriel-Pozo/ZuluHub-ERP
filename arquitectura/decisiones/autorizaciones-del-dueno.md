@@ -2473,3 +2473,51 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
   - El pedido de LA LISTA CERRADA es un pedido de trabajo y no lleva decisión.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-119. Mensajes del dueño del 29/12 en el chat del orquestador
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensajes del dueño (quien: dueño), como los copió el orquestador, cada uno literal:
+
+```text
+(a) «Sí, la seña se descuenta solo al mismo receptor»
+(b) «La empresa paga a cuenta corriente»
+    «A cc a los días o a veces más tiempo...»
+    «Y a veces transfiere y tiene saldo a cuenta»
+    «Sí, antes de migrar»
+(c) «Que recepción aplique el saldo a favor»
+(d) «Sí, facturar ahora viene marcado»
+(e) «Igual hasta el 3 tenes tiempo asi que fíjate como mejoras. Si necesitas librerías o algo para reducir la necesidad de escritura de codigo está aprobado»
+(f) «La carta la cargó el workflow»
+    «Dejala como está»
+(g) «Mergeá los que den verde»
+    «Si»
+(h) «Varias condiciones de venta: NO. Suma deuda por lo que no se cobró: total menos cobrado. Si no hay cobros registrados, pregunta cuánto queda a cuenta corriente.»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - (a) es sobre la seña y la factura final (actas A-103 a A-108).
+  - (b) es sobre la empresa a cuenta corriente: se construye antes de migrar.
+  - (d) es al cobrar una seña o adelanto de empresa.
+  - (e): «el 3» lo lee como el 3 de enero (SUPUESTO suyo).
+  - (f) es sobre la carta de Hoteles del Neuquén.
+  - (g): «Mergeá los que den verde» lo reiteró; «Si» contesta su pedido de «mergeá» explícito para el PR que trae `main` a integración y toca `CLAUDE.md`.
+  - (h) es una línea de las respuestas del dueño «a las 7» del 29/12.
+
+### RELEVADO por Diagnóstico desde la sesión del dueño (el orquestador no lo oyó)
+
+```text
+«Sí, elegir o dar de alta»
+«Es mas seguro.y problema del negocio si no lo da de alta»
+«Aplica eso a otras necesidades asi de las que vienen. Ya que eso es mas seguro»
+«Aprobados, usá esos tres textos»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - «Sí, elegir o dar de alta» es sobre el punto de venta del proveedor y reemplaza el punto 49 de A-116 («avisa y deja cargar»): en compras se elige de los puntos activos de la ficha o se da de alta, sin escritura libre ni nada preelegido; el alta exige `proveedores.editar_ficha` y el servidor sigue rechazando un punto no declarado.
+  - El alcance de «Aplica eso a otras necesidades» está PENDIENTE de confirmar: no se aplica a otros casos todavía.
+  - Los textos aprobados del piloto son los de caja bajo cero y lote vencido; para el punto de venta ya no hay texto de aviso.
+  - Textos, según el orquestador: caja bajo cero, «La caja va a quedar en {importe} en efectivo», «Revisá el importe antes de seguir», «Corregir», «Registrar igual». Lote vencido, «Este lote venció el {fecha}», «Va a entrar marcado «Vencido»: no se usa para vender ni producir», «Corregir la fecha», «Cargar igual».
+
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: lo transmitió el orquestador.
