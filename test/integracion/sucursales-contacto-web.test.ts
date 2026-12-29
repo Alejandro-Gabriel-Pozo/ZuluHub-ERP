@@ -427,6 +427,22 @@ describe.skipIf(base === null)("sucursales: contacto de la sucursal elegida (web
     expect(await guardado(e.mundo.sucursal)).toMatchObject({ nombre: "Casa matriz", web: null });
   });
 
+  it("la hora de corte que cambiaría el día se rechaza bajo su campo, con su propio código, y no guarda nada", async () => {
+    const e = await nuevo();
+    // Las 02:00 de Argentina: con corte a las 00:00 es «hoy»; con corte a las 04:00 pasaría a ser ayer.
+    const deMadrugada = { ...e.como(), ahora: new Date("2026-11-10T05:00:00Z") };
+    const r = await editarContactoDeSucursal(d(), deMadrugada, {
+      sucursalId: e.mundo.sucursal,
+      versionEsperada: 1,
+      horaDeCorte: "04:00",
+    });
+    expect(r).toMatchObject({
+      ok: false,
+      error: { codigo: "CORTE_CAMBIARIA_EL_DIA", campo: "horaDeCorte" },
+    });
+    expect(await guardado(e.mundo.sucursal)).toMatchObject({ version: 1 });
+  });
+
   it("la respuesta es solo la lista blanca: con la hora de corte, sin empresa, zona horaria ni nada interno", async () => {
     const e = await nuevo();
     const ficha = datosDe(

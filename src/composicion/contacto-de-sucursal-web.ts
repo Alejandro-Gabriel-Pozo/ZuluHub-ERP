@@ -69,6 +69,10 @@ function conCodigoPublico(error: unknown): unknown {
   if (error === "HORA_DE_CORTE_INVALIDA") {
     return { codigo: "FISCAL_CONFIGURACION_DATOS_INVALIDOS", campo: "horaDeCorte" };
   }
+  // El corte que cambiaría el día conserva su texto, pero va bajo el campo y le lleva el foco: con letra grande, arriba queda fuera de la pantalla.
+  if (error === "CORTE_CAMBIARIA_EL_DIA") {
+    return { codigo: "CORTE_CAMBIARIA_EL_DIA", campo: "horaDeCorte" };
+  }
   return typeof error === "string" && Object.hasOwn(CAMPO_DE_CONTACTO, error)
     ? {
         codigo: "FISCAL_CONFIGURACION_DATOS_INVALIDOS",

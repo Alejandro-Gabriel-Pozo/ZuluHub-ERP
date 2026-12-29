@@ -237,6 +237,26 @@ describe("errores", () => {
     await expect.element(campo(etiqueta)).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("la hora de corte que cambiaría el día se dice bajo su campo y le lleva el foco", async () => {
+    guardar.mockResolvedValue({
+      ok: false,
+      error: { ...errorDeCodigo("CORTE_CAMBIARIA_EL_DIA"), campo: "horaDeCorte" },
+    });
+    await render(pantalla());
+    await campo("Hora de corte de la jornada").fill("04:00");
+    tocar(boton("Guardar"));
+    await expect
+      .element(campo("Hora de corte de la jornada"))
+      .toHaveAttribute("aria-invalid", "true");
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(campo("Hora de corte de la jornada").element()),
+    );
+    await expect
+      .element(page.getByText("Si se cambia ahora, cambia qué día es hoy.", { exact: false }))
+      .toBeVisible();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
   it("al volver a escribir en el campo marcado, el error se va", async () => {
     guardar.mockResolvedValue(conCampo("telefono"));
     await render(pantalla());
