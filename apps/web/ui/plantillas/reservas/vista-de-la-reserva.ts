@@ -111,6 +111,8 @@ export type PonerPrecioDeLaTarjeta =
       cero: string;
       /** Que no hay tarifa que sirva y que se puede escribir a mano. */
       nota: string | null;
+      /** Después de la salida se exige el porqué (DEC-RES-123 y 124). */
+      pideMotivo?: boolean;
     }>;
 
 export type TextosDelPrecio = Readonly<{

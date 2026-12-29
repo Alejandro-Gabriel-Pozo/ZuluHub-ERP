@@ -41,8 +41,8 @@ export type CuentaDeEstadiaParaLaPantalla = Readonly<{
   entro: boolean;
   /** Las noches sin precio cargado: no están en el saldo. */
   nochesSinPrecio: readonly string[];
-  /** La habitación está confirmada o en la casa: la ficha deja poner precio. */
-  estadiaAbierta: boolean;
+  /** La ficha deja poner precio: confirmada, en la casa o finalizada (DEC-RES-124). */
+  admitePrecio: boolean;
   /** Con qué se puede poner precio; `null` si no falta ninguna, está cerrada o no se pudo leer. */
   opcionesDePrecio: NonNullable<HabitacionDeLaReserva["precio"]>["opciones"];
   /** `false` si todavía no se abrió. */
@@ -87,7 +87,7 @@ export async function verLaCuentaDeLaEstadia(
     const leida = await d.consultas().cuentaDeLaEstadia(contexto, { estadiaId });
     if (!leida.ok) return conError(leida.error, d);
     const c = leida.valor;
-    const estadiaAbierta = c.estadia.estado === "CONFIRMADA" || c.estadia.estado === "EN_CASA";
+    const admitePrecio = c.estadia.estado !== "CANCELADA" && c.estadia.estado !== "NO_SHOW";
     const nombres = new Map(c.productos.map((p) => [p.id, p.nombre]));
     const numeros = new Map<string, number>();
     // El número del ticket lo lee Ventas, con su permiso: sin él el consumo figura sin número.
@@ -108,9 +108,9 @@ export async function verLaCuentaDeLaEstadia(
         delCliente: c.delCliente,
         entro: c.estadia.estado === "EN_CASA" || c.estadia.estado === "FINALIZADA",
         nochesSinPrecio: c.nochesSinPrecio,
-        estadiaAbierta,
+        admitePrecio,
         opcionesDePrecio:
-          estadiaAbierta && c.nochesSinPrecio.length > 0
+          admitePrecio && c.nochesSinPrecio.length > 0
             ? await parte(d, () => d.consultas().opcionesDePrecio(contexto, { estadiaId }))
             : null,
         abierta: c.cuenta !== null,

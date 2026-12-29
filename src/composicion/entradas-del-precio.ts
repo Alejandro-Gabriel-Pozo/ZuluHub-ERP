@@ -32,6 +32,8 @@ const FORMA_DE_PONER = z.union([
   z.strictObject({
     ...DE_UNA_ESTADIA,
     tarifaId: identificador,
+    // Solo después de la salida (DEC-RES-124).
+    motivo: texto.optional(),
     visto: z
       .array(z.strictObject({ noche: FECHA, total: texto }))
       .min(1)
@@ -40,6 +42,7 @@ const FORMA_DE_PONER = z.union([
   z.strictObject({
     ...DE_UNA_ESTADIA,
     total: texto,
+    motivo: texto.optional(),
     // El reparto que se vio antes de guardar.
     visto: z
       .array(z.strictObject({ noche: FECHA, total: texto }))
