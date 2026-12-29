@@ -396,7 +396,7 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
         conteo: conteoDe("9000.00"),
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       }),
     );
     expect(

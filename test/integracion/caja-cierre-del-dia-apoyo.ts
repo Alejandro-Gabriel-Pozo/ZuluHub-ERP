@@ -230,7 +230,7 @@ export async function jornadaConCobros(
             contado: pesos(opciones.noEfectivoContado ?? centavosATexto(p.total)),
           })),
     conformeGeneral: opciones.conforme === true,
-    observacion: null,
+    observacion: "No sé de dónde sale",
   });
   if (!cerrada.ok) throw new Error(`no se pudo cerrar la sesión: ${JSON.stringify(cerrada.error)}`);
   return lista;
@@ -264,6 +264,6 @@ export async function cerrarElDia(
     reconocimientos: controles.valor.controles
       .filter((c) => c.severidad === "RECONOCIBLE" && c.cantidad > 0)
       .map((c) => ({ modulo: c.modulo, clave: c.clave, texto: opciones.texto ?? null })),
-    observacion: null,
+    observacion: "No sé de dónde sale",
   });
 }
