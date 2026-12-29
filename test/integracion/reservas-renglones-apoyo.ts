@@ -58,8 +58,8 @@ const REVERSION_DE_LA_NOCHE_SIN_CARGO = archivoDe(
 );
 
 /** La seña en la factura (0303) cuelga del cobro (0259) y de la factura de estadía (0301): se quita antes que ellos y se vuelve a poner después. */
-export const revertirLaSena = () => leer(REVERSION_DE_LA_SENA);
-export const aplicarLaSena = () => leer(MIGRACION_DE_LA_SENA);
+const revertirLaSena = () => leer(REVERSION_DE_LA_SENA);
+const aplicarLaSena = () => leer(MIGRACION_DE_LA_SENA);
 
 /** 0259 apunta a la estadía, al ingreso de Caja y al libro: las pruebas que revierten algo de eso la quitan primero (y antes, 0303). */
 export const revertirElCobro = async () =>
