@@ -1,0 +1,138 @@
+import { exigirSucursal } from "../capacidades/permisos/alcance";
+import { exigirAccion } from "../capacidades/permisos/exigir";
+import type { ContextoOperativo } from "../contexto/contexto";
+import { cantidadATexto } from "../primitivas/cantidad/cantidad";
+import { importeATexto, importeDesdeTexto, sumar, importeCero } from "../primitivas/dinero/importe";
+import { ARS } from "../primitivas/dinero/moneda";
+import { precioUnitarioATexto } from "../primitivas/dinero/precio-unitario";
+import { sucursalId } from "../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
+import { cargosAFacturarEnTx, type CargosAFacturar } from "../modulos/reservas/publico";
+import {
+  armarLaFacturaEnTx,
+  consumosElegidos,
+  type FacturaArmadaDeEstadia,
+  type SeleccionDeEstadia,
+} from "./armado-de-la-factura-de-estadia";
+import type { TxDeApp } from "./conexiones";
+import type { DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
+import type { ErrorDeFacturaDeEstadia } from "./factura-de-estadia-tipos";
+
+/**
+ * Lo que se ve ANTES de emitir: qué noches y consumos quedan por facturar y qué diría la factura con lo elegido (sin elegir, todo lo pendiente). Arma con la misma función que emite
+ * (`armarLaFacturaEnTx`). No escribe. Pide lo mismo que emitir («Emitir comprobantes» y la sucursal). La pantalla no calcula ningún importe: todos salen de acá.
+ */
+export type EntradaDeVistaPrevia = Pick<
+  SeleccionDeEstadia,
+  "estadiaId" | "sucursalId" | "tiposElegidos" | "nombresEnEstaFactura"
+> &
+  Readonly<{ noches?: readonly string[]; consumos?: readonly string[] }>;
+
+export type VistaPreviaDeEstadia = Readonly<{
+  pendientes: Readonly<{
+    noches: readonly Readonly<{ noche: string; importe: string; noUtilizada: boolean }>[];
+    consumos: readonly Readonly<{ cargoId: string; ticketId: string; importe: string }>[];
+  }>;
+  seleccion: Readonly<{ noches: readonly string[]; consumos: readonly string[] }>;
+  renglones: readonly Readonly<{
+    descripcion: string;
+    cantidad: string;
+    precioUnitario: string;
+    alicuota: string | null;
+  }>[];
+  total: string;
+  avisos: FacturaArmadaDeEstadia["alojamiento"];
+}>;
+
+function pendientesDe(cuenta: CargosAFacturar): VistaPreviaDeEstadia["pendientes"] {
+  const noches = new Map<string, { total: string[]; noUtilizada: boolean }>();
+  const consumos: { cargoId: string; ticketId: string; importe: string }[] = [];
+  for (const c of cuenta.pendientes) {
+    if (c.origen === "CONSUMO") {
+      if (c.ticketId !== null)
+        consumos.push({ cargoId: c.id, ticketId: c.ticketId, importe: c.importe });
+      continue;
+    }
+    if (c.noche === null) continue;
+    const previa = noches.get(c.noche) ?? { total: [], noUtilizada: false };
+    previa.total.push(c.importe);
+    previa.noUtilizada ||= c.origen === "NOCHE_NO_DORMIDA";
+    noches.set(c.noche, previa);
+  }
+  return {
+    noches: [...noches]
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([noche, n]) => ({
+        noche,
+        importe: importeATexto(
+          n.total.reduce((s, i) => sumar(s, importeDesdeTexto(ARS, i)), importeCero(ARS)),
+        ),
+        noUtilizada: n.noUtilizada,
+      })),
+    consumos,
+  };
+}
+
+async function enTx(
+  tx: TxDeApp,
+  { reglas }: DependenciasDeFacturaDeEstadia,
+  contexto: ContextoOperativo,
+  entrada: EntradaDeVistaPrevia,
+): Promise<Resultado<VistaPreviaDeEstadia, ErrorDeFacturaDeEstadia>> {
+  const permiso = await exigirAccion(reglas, "comprobantes.emitir", () =>
+    tx.autorizacion.delActor(contexto),
+  );
+  if (!permiso.ok) return permiso;
+  const alcance = exigirSucursal(
+    await tx.autorizacion.sucursalesDelActor(contexto),
+    sucursalId(entrada.sucursalId),
+  );
+  if (!alcance.ok) return alcance;
+  const cuenta = await cargosAFacturarEnTx(tx, contexto, entrada);
+  if (cuenta === null) return err("ESTADIA_SIN_CUENTA");
+  const pendientes = pendientesDe(cuenta);
+  const seleccion = {
+    noches: entrada.noches ?? pendientes.noches.map((n) => n.noche),
+    consumos: entrada.consumos ?? pendientes.consumos.map((c) => c.cargoId),
+  };
+  const nada = { pendientes, seleccion, renglones: [], total: "0.00", avisos: null };
+  if (seleccion.noches.length + seleccion.consumos.length === 0) return ok(nada);
+  const consumos = consumosElegidos(cuenta, seleccion.consumos);
+  if (consumos === null) return err("CARGOS_NO_PENDIENTES");
+  const armada = await armarLaFacturaEnTx(
+    tx,
+    reglas,
+    contexto,
+    { ...entrada, ...seleccion },
+    cuenta,
+    consumos,
+  );
+  if (!armada.ok) return armada;
+  return ok({
+    pendientes,
+    seleccion,
+    renglones: armada.valor.renglones.map((r) => ({
+      descripcion: r.descripcion,
+      cantidad: cantidadATexto(r.cantidad),
+      precioUnitario: precioUnitarioATexto(r.precioUnitario),
+      alicuota: r.alicuota,
+    })),
+    total: importeATexto(armada.valor.total),
+    avisos: armada.valor.alojamiento,
+  });
+}
+
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function previsualizarFacturaDeEstadia(
+  dependencias: DependenciasDeFacturaDeEstadia,
+  contexto: ContextoOperativo,
+  entrada: EntradaDeVistaPrevia,
+) {
+  if (!ES_UUID.test(entrada.estadiaId) || !ES_UUID.test(entrada.sucursalId)) {
+    return err("IDENTIFICADOR_INVALIDO" as const);
+  }
+  return dependencias.transacciones.ejecutar({ contexto }, (tx) =>
+    enTx(tx, dependencias, contexto, entrada),
+  );
+}
