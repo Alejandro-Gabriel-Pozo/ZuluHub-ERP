@@ -56,3 +56,20 @@ export interface SenaParaReservas<Tx, E> {
     correr: () => Promise<Resultado<T, F | ErrorDePersistencia>>,
   ): Promise<Resultado<T, F | ErrorDePersistencia>>;
 }
+
+export interface AnulacionDeSenaParaReservas<Tx, E> {
+  /**
+   * Anula el ingreso de Caja de una seña y la seña en la cuenta del cliente, en la transacción de quien llama. Exige lo de Caja con los permisos REALES de la persona (quien llama ya exigió los
+   * suyos). Repetir con la misma clave devuelve lo hecho.
+   */
+  anularEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    persona: PersonaId,
+    entrada: Readonly<{ clave: string; ingresoId: string; motivo: string }>,
+  ): Promise<Resultado<Readonly<{ yaExistia: boolean }>, E>>;
+  /** Vuelve a correr UNA vez lo que chocó con otro pedido igual hecho a la vez (el doble clic). */
+  repetirSiOtroGano<T, F>(
+    correr: () => Promise<Resultado<T, F | ErrorDePersistencia>>,
+  ): Promise<Resultado<T, F | ErrorDePersistencia>>;
+}
