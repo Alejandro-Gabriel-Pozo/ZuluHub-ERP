@@ -37,6 +37,8 @@
 
 .fila {
   display: flex;
+  /* Con letra grande en un celular, la nota (un importe) baja de renglón en vez de salirse de la pantalla. */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--espacio-3);
   min-height: var(--objetivo-minimo);
@@ -72,6 +74,7 @@
 }
 
 .nota {
+  margin-left: auto;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

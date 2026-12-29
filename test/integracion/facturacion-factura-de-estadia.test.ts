@@ -313,7 +313,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
   });
 
   /** Una estadía de dos noches de $1000, en la casa, con las dos noches pasadas a la cuenta y un consumo de $1000. */
-  async function preparar() {
+  async function preparar(precioDeLasDosNoches = "2000") {
     const e = await escenarioFacturable(m);
     const habitacionId = await h.habitacion(e.gerente, e.sucursal);
     const estadiaId = randomUUID();
@@ -326,7 +326,12 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         titular: "Ana Pérez",
         adultos: 2,
         menores: 0,
-        precio: { id: randomUUID(), productoId: e.producto, total: "2000" },
+        precio: {
+          id: randomUUID(),
+          productoId: e.producto,
+          total: precioDeLasDosNoches,
+          ...(precioDeLasDosNoches === "0" ? { motivoDeCortesia: "Atención" } : {}),
+        },
       }),
     );
     const parte = await m.dueno.query<{ id: string }>(
@@ -479,6 +484,20 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(error(await previa({ noches: [FECHA_DE_NEGOCIO], consumos: [] }))).toBe(
       "CARGOS_NO_PENDIENTES",
     );
+  });
+
+  it("las noches en cero (cortesía) no se ofrecen para facturar; queda lo que sí tiene importe", async () => {
+    const p = await preparar("0");
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(
+        { transacciones: m.entorno as unknown as Transacciones<TxDeApp>, reglas: m.reglas },
+        p.alFacturar,
+        { estadiaId: p.estadiaId, sucursalId: p.e.sucursal },
+      ),
+    );
+    expect(vista.pendientes.noches).toEqual([]);
+    expect(vista.pendientes.consumos.map((c) => c.cargoId)).toEqual([p.consumo]);
+    expect(vista.total).toBe("1000.00");
   });
 
   it("de a partes: una noche en una factura y el resto en otra", async () => {

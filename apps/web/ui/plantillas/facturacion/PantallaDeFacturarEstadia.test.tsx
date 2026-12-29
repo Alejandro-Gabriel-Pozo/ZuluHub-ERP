@@ -48,6 +48,7 @@ afterEach(async () => {
 const pantalla = (props: Partial<PropsDePantallaDeFacturarEstadia> = {}) => (
   <PantallaDeFacturarEstadia
     estadiaId={ESTADIA}
+    cuenta="/reservas/cuenta"
     estadia={VISTA}
     discriminaIva
     puntosDeVenta={[PUNTO_1]}
@@ -74,7 +75,7 @@ describe("facturar una estadía", () => {
         },
       }),
     );
-    for (const n of [/20\/12\/2026/, /21\/12\/2026/, /Venta N\.º 12/]) {
+    for (const n of [/20\/12\/2026/, /21\/12\/2026/, /Ticket N\.º 12/]) {
       await expect.element(casilla(n)).toBeChecked();
     }
     await userEvent.click(casilla(/21\/12\/2026/));
@@ -112,13 +113,132 @@ describe("facturar una estadía", () => {
       await page.viewport(ancho, alto);
       const { unmount } = await render(pantalla());
       expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
-      for (const n of [/20\/12\/2026/, /21\/12\/2026/, /Venta N\.º 12/]) {
+      for (const n of [/20\/12\/2026/, /21\/12\/2026/, /Ticket N\.º 12/]) {
         await userEvent.click(casilla(n));
       }
       await tildarLaCondicionSiHaceFalta();
       await userEvent.click(boton("Siguiente"));
       await expect.element(casilla(/20\/12\/2026/)).toBeVisible();
       await unmount();
+    }
+  });
+
+  const revisar = async () => {
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+  };
+
+  it("si la vista previa no tiene respuesta, lo dice y se puede volver a tocar «Siguiente»", async () => {
+    let intentos = 0;
+    await render(
+      pantalla({
+        verVista: () =>
+          ++intentos === 1
+            ? Promise.reject(new TypeError("Failed to fetch"))
+            : Promise.resolve({ ok: true, dato: VISTA }),
+      }),
+    );
+    await revisar();
+    await expect.element(page.getByText(/No se pudo completar/)).toBeVisible();
+    await userEvent.click(boton("Siguiente"));
+    await expect.element(boton("Emitir factura")).toBeVisible();
+  });
+
+  const CAMBIARON = {
+    codigo: "FISCAL_VERSION_DESACTUALIZADA",
+    clave: "error.fiscal_version_desactualizada",
+    presentacion: "AVISO",
+  } as const;
+  const SIN_LA_DEL_21: EstadiaParaFacturar = {
+    ...VISTA,
+    pendientes: { ...VISTA.pendientes, noches: VISTA.pendientes.noches.slice(0, 1) },
+  };
+
+  it("si otra persona ya facturó al emitir, vuelve a leer la cuenta, muestra lo que queda y avisa", async () => {
+    const pedidas: unknown[] = [];
+    await render(
+      pantalla({
+        emitir: () => Promise.resolve({ ok: false, error: CAMBIARON }),
+        verVista: (p) => {
+          pedidas.push(p);
+          return Promise.resolve({ ok: true, dato: pedidas.length === 1 ? VISTA : SIN_LA_DEL_21 });
+        },
+      }),
+    );
+    await revisar();
+    await userEvent.click(boton("Emitir factura"));
+    await expect.element(page.getByText(/Los datos cambiaron/)).toBeVisible();
+    await expect.element(casilla(/20\/12\/2026/)).toBeChecked();
+    expect(casilla(/21\/12\/2026/).elements()).toEqual([]);
+    expect(pedidas.at(-1)).toEqual({ estadiaId: ESTADIA });
+  });
+
+  it("si al releer no queda nada por facturar, vuelve a la cuenta", async () => {
+    const idas: string[] = [];
+    let veces = 0;
+    await render(
+      pantalla({
+        irA: (r) => idas.push(r),
+        verVista: () =>
+          Promise.resolve(
+            ++veces === 1
+              ? { ok: false, error: CAMBIARON }
+              : { ok: true, dato: { ...VISTA, pendientes: { noches: [], consumos: [] } } },
+          ),
+      }),
+    );
+    await revisar();
+    await vi.waitFor(() => expect(idas).toEqual(["/reservas/cuenta"]));
+  });
+
+  const GRANDE = "9259258.89";
+  const CON_MILLONES: EstadiaParaFacturar = {
+    ...VISTA,
+    pendientes: {
+      noches: VISTA.pendientes.noches.map((n) => ({ ...n, importe: GRANDE })),
+      consumos: [{ cargoId: CARGO, importe: GRANDE }],
+    },
+    renglones: VISTA.renglones.map((r) => ({ ...r, precioUnitario: GRANDE, importe: GRANDE })),
+    total: GRANDE,
+  };
+  /** Cada importe en un solo renglón y nada fuera de la pantalla. */
+  const sinDesbordeNiImportesPartidos = () => {
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    const importes = [...document.body.querySelectorAll<HTMLElement>("dd, label span")].filter(
+      (el) => (el.textContent ?? "").startsWith("$"),
+    );
+    expect(importes.length).toBeGreaterThan(1);
+    for (const el of importes) {
+      const rango = document.createRange();
+      rango.selectNodeContents(el);
+      expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
+      expect(el.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+    }
+  };
+
+  it.each([
+    ["system-ui", 16],
+    ["system-ui", 28],
+    ['"DejaVu Sans"', 24],
+    ['"DejaVu Sans"', 28],
+  ])("a 360 px con fuente %s de %i px: los importes enteros y adentro", async (fuente, letra) => {
+    document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
+    document.documentElement.style.fontSize = `${String(letra)}px`;
+    await page.viewport(360, 2400);
+    try {
+      await render(
+        pantalla({
+          estadia: CON_MILLONES,
+          verVista: () => Promise.resolve({ ok: true, dato: CON_MILLONES }),
+        }),
+      );
+      sinDesbordeNiImportesPartidos();
+      await revisar();
+      await expect.element(boton("Emitir factura")).toBeVisible();
+      sinDesbordeNiImportesPartidos();
+    } finally {
+      document.documentElement.style.fontSize = "";
+      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
     }
   });
 });

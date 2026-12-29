@@ -53,7 +53,7 @@ function pendientesDe(cuenta: CargosAFacturar): VistaPreviaDeEstadia["pendientes
   const consumos: { cargoId: string; ticketId: string; importe: string }[] = [];
   for (const c of cuenta.pendientes) {
     if (c.origen === "CONSUMO") {
-      if (c.ticketId !== null)
+      if (c.ticketId !== null && importeDesdeTexto(ARS, c.importe).unidades !== 0n)
         consumos.push({ cargoId: c.id, ticketId: c.ticketId, importe: c.importe });
       continue;
     }
@@ -64,7 +64,9 @@ function pendientesDe(cuenta: CargosAFacturar): VistaPreviaDeEstadia["pendientes
     noches.set(c.noche, previa);
   }
   return {
+    // Una noche o un consumo en cero (una cortesía) no se factura: no se ofrece, y con solo eso no queda nada por facturar.
     noches: [...noches]
+      .filter(([, n]) => n.total.some((i) => importeDesdeTexto(ARS, i).unidades !== 0n))
       .sort(([a], [b]) => (a < b ? -1 : 1))
       .map(([noche, n]) => ({
         noche,

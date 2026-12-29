@@ -74,7 +74,7 @@ export function opcionesDeLaEstadia(
         etiqueta:
           numero === undefined
             ? formatearImporte(c.importe)
-            : texto(d, "fiscal.pantalla.emitir_venta_numero", { numero: String(numero) }),
+            : texto(d, "ventas.ticket.numero", { numero: String(numero) }),
         nota: numero === undefined ? undefined : formatearImporte(c.importe),
       };
     }),

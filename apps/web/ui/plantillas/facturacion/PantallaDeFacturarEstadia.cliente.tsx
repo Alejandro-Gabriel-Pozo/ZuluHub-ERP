@@ -58,6 +58,8 @@ export type PedidoDeFacturaDeEstadia = Readonly<{
 
 export type PropsDePantallaDeFacturarEstadia = Readonly<{
   estadiaId: string;
+  /** La cuenta de la estadía: adonde se vuelve si, al releer, no queda nada por facturar. */
+  cuenta: string;
   /** La vista previa de todo lo pendiente. */
   estadia: EstadiaParaFacturar;
   discriminaIva: boolean;
@@ -70,6 +72,14 @@ export type PropsDePantallaDeFacturarEstadia = Readonly<{
   diccionario?: DiccionarioResuelto;
 }>;
 
+/** Lo que se muestra si el pedido de la vista previa no tuvo respuesta: solo lee, así que reintentar es seguro. */
+const SIN_RESPUESTA: ErrorPublico = {
+  codigo: "ERROR_INTERNO",
+  clave: "error.inesperado",
+  presentacion: "INESPERADO",
+};
+const CAMBIARON_LOS_DATOS = "FISCAL_VERSION_DESACTUALIZADA";
+
 const irAPorDefecto = (ruta: string): void => {
   window.location.assign(ruta);
 };
@@ -80,6 +90,7 @@ const irAPorDefecto = (ruta: string): void => {
  */
 export function PantallaDeFacturarEstadia({
   estadiaId,
+  cuenta,
   estadia,
   discriminaIva,
   puntosDeVenta,
@@ -91,6 +102,7 @@ export function PantallaDeFacturarEstadia({
 }: PropsDePantallaDeFacturarEstadia) {
   const puntos = aPuntosParaEmitir(puntosDeVenta);
   const [paso, setPaso] = useState<1 | 2>(1);
+  const [leida, setLeida] = useState(estadia);
   const [vista, setVista] = useState(estadia);
   const [seleccion, setSeleccion] = useState<Seleccion>({
     noches: estadia.pendientes.noches.map((n) => n.noche),
@@ -157,6 +169,44 @@ export function PantallaDeFacturarEstadia({
     seccion.current?.focus();
   }, [pasoVisible]);
 
+  /** Otra persona facturó o anuló algo: se vuelve a leer la cuenta, se conserva lo que seguía elegido y se muestra el aviso en el paso 1. */
+  async function releer(aviso: ErrorPublico): Promise<void> {
+    const respuesta = await verVista({ estadiaId });
+    if (!respuesta.ok) {
+      setErrorDeLaVista(respuesta.error);
+      return;
+    }
+    const { noches, consumos } = respuesta.dato.pendientes;
+    if (noches.length + consumos.length === 0) {
+      irA(cuenta);
+      return;
+    }
+    setLeida(respuesta.dato);
+    setVista(respuesta.dato);
+    setSeleccion((previa) => ({
+      noches: previa.noches.filter((n) => noches.some((p) => p.noche === n)),
+      consumos: previa.consumos.filter((c) => consumos.some((p) => p.cargoId === c)),
+    }));
+    envio.reiniciar();
+    setErrorDeLaVista(aviso);
+    setPaso(1);
+  }
+
+  const releerAhora = useRef(releer);
+  useEffect(() => {
+    releerAhora.current = releer;
+  });
+  const rechazoPorCambio =
+    estado.tipo === "rechazado" && estado.rechazo.codigo === CAMBIARON_LOS_DATOS
+      ? estado.rechazo
+      : null;
+  useEffect(() => {
+    if (rechazoPorCambio === null) return;
+    releerAhora.current(rechazoPorCambio).catch(() => {
+      setErrorDeLaVista(SIN_RESPUESTA);
+    });
+  }, [rechazoPorCambio]);
+
   function editado(): void {
     envio.reiniciar();
     setErrorDeLaVista(null);
@@ -179,9 +229,13 @@ export function PantallaDeFacturarEstadia({
       if (respuesta.ok) {
         setVista(respuesta.dato);
         setPaso(2);
+      } else if (respuesta.error.codigo === CAMBIARON_LOS_DATOS) {
+        await releer(respuesta.error);
       } else {
         setErrorDeLaVista(respuesta.error);
       }
+    } catch {
+      setErrorDeLaVista(SIN_RESPUESTA);
     } finally {
       setLeyendo(false);
     }
@@ -224,7 +278,7 @@ export function PantallaDeFacturarEstadia({
             <GrupoDeOpciones
               dato="cargos-a-facturar-de-estadia"
               nombre={texto(diccionario, "fiscal.pantalla.rotulo_renglones")}
-              opciones={opcionesDeLaEstadia(diccionario, estadia)}
+              opciones={opcionesDeLaEstadia(diccionario, leida)}
               valor={idsElegidos(seleccion)}
               alCambiar={(ids) => {
                 setSeleccion(seleccionDe(ids));

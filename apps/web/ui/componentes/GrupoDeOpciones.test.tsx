@@ -173,3 +173,40 @@ describe("las casillas del grupo", () => {
     expect(getComputedStyle(document.body).fontVariantNumeric).toBe("tabular-nums");
   });
 });
+
+describe("con letra grande en un celular de 360 px", () => {
+  it.each([
+    ["system-ui", 16],
+    ["system-ui", 24],
+    ["system-ui", 28],
+    ['"DejaVu Sans"', 16],
+    ['"DejaVu Sans"', 24],
+    ['"DejaVu Sans"', 28],
+  ])("fuente %s de %i px: la nota entera, en un renglón y adentro", async (fuente, letra) => {
+    document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
+    document.documentElement.style.fontSize = `${String(letra)}px`;
+    await page.viewport(360, 1600);
+    try {
+      await render(
+        <GrupoDeOpciones
+          dato="eleccion-de-opcion-de-venta"
+          nombre="Guarnición"
+          opciones={[{ id: "a", etiqueta: "20/12/2026", nota: "$ 9.259.258,89" }]}
+          valor={[]}
+          alCambiar={() => undefined}
+          varias
+        />,
+      );
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+      const nota = page.getByText("$ 9.259.258,89").element();
+      expect(nota.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+      const rango = document.createRange();
+      rango.selectNodeContents(nota);
+      expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+      await page.viewport(390, 844);
+    }
+  });
+});
