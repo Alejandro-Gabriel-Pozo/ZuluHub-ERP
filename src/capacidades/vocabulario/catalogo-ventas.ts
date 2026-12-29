@@ -249,6 +249,14 @@ export const TEXTOS_DE_VENTAS = {
     fuente: { decision: "DEC-PAN-122" },
   },
   // 0242: un ticket incluido en una factura cargada no se anula (DEC-VEN-131).
+  // 0275 (dueño, 29/12/2026): no se factura por ARCA lo que ya está cargado a mano.
+  "ventas.error.cobro_en_factura_cargada": {
+    porDefecto:
+      "El cobro está en una factura cargada a mano. Desvinculalo ahí o pedíselo a quien cargue ventas.",
+    largoMaximo: 160,
+    usos: "pendiente",
+    fuente: { decision: "DEC-CVC-064" },
+  },
   "ventas.error.ticket_en_factura": {
     porDefecto: "El ticket está en una factura. Primero anulá la factura.",
     usos: AL_TRADUCIR_UN_COBRO,
