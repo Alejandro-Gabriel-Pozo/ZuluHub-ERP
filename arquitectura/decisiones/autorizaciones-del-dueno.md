@@ -1482,7 +1482,7 @@ Qprovados los textos
 ```
 
 - Anotaciones del orquestador (no son palabras del dueño):
-  - Cita 1: aprueba el texto 3d de Pagos, el aviso en «Pedir el pago», antes del botón: «La factura {factura} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.»
+  - Cita 1: aprueba el texto 3d de Pagos, el aviso en «Pedir el pago», antes del botón: «La factura {factura} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.» La segunda oración de la cita («El supuesto de la estadía es xq...») es sobre el supuesto de Reservas de la tarifa en la estadía, no sobre Pagos.
   - Cita 2: es la opción A de #1486: una noche que nunca tuvo precio no se puede cobrar después de la salida, hay que cargarla antes; y se avisa al registrar la salida con «El saldo no incluye {noches} sin precio.». El dueño no objetó reusar ese texto: es SUPUESTO del orquestador. La lista de salidas con saldo o sin precio (A-67, punto 3) no se construye ahora. El orquestador la considera la regla de DEC-RES-123 y DEC-RES-124.
   - Cita 3: el cobro con platos sin enviar o en espera sigue trabando, con el texto ya aprobado «Esta mesa tiene platos sin enviar o en espera: {platos}. Envialos o sacalos antes de cobrar.» y el botón «Volver a la mesa».
   - Cita 4: se lee como «Aprobados los textos» (SUPUESTO del orquestador por el error de tipeo), sobre el archivo de textos del 28/12: «Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto.», la etiqueta de permiso «Registrar cobros de reservas» y el botón «Registrar cobro».
