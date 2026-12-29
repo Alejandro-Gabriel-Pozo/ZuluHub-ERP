@@ -13,4 +13,10 @@ export const TEXTOS_DE_ACCIONES_DE_PEDIDOS_DE_PAGO = {
   "roles.accion.pedidos_de_pago.ver": nombre("Ver los pedidos de pago"),
   "roles.accion.pedidos_de_pago.anular": nombre("Anular un pedido de pago"),
   "roles.accion.pedidos_de_pago.configurar": nombre("Elegir a quién se piden los pagos"),
+  // Texto PROPUESTO, pendiente del OK del dueño (DEC-COM-251).
+  "roles.accion.cuentas_bancarias.gestionar": nombreDeAccionDeRol(
+    "Ver, cargar y confirmar el CBU de los proveedores",
+    undefined,
+    { decision: "DEC-COM-251" },
+  ),
 } as const;

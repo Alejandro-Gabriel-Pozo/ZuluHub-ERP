@@ -1,3 +1,4 @@
+import { etiquetaDelPedido } from "../modulos/compras/publico";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { ok } from "../primitivas/resultado/resultado";
@@ -20,6 +21,7 @@ import type { Web } from "./web";
 
 export type DependenciasDePagoDeFacturaWeb = Readonly<{
   casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "declararPago" | "anularPago">;
+  consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "pedidoActivoDeLaFactura">;
   consultasDeCaja: () => Pick<ReturnType<Web["consultasDeCaja"]>, "estadoDeLaCaja">;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -77,5 +79,22 @@ export function cajasAbiertasParaPagar(
         .filter((c) => c.estado === "ABIERTA")
         .map((c) => ({ cajaId: c.cajaId, nombre: c.nombre })),
     }),
+  );
+}
+
+export type PreguntaDelPedido = Readonly<{ pedidoId: string; etiqueta: string }> | null;
+
+/** En qué pedido activo está la factura, para preguntar «¿Este pago es el del pedido…?». */
+export function preguntaDelPedidoAlPagar(
+  d: DependenciasDePagoDeFacturaWeb,
+  contexto: ContextoOperativo,
+  comprobanteId: string,
+): Promise<Respuesta<PreguntaDelPedido>> {
+  return accionDeCompras(
+    d.respuesta,
+    {},
+    () => ok(null),
+    () => d.consultas().pedidoActivoDeLaFactura(contexto, { comprobanteId }),
+    (p) => (p === null ? null : { pedidoId: p.pedidoId, etiqueta: etiquetaDelPedido(p.numero) }),
   );
 }

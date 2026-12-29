@@ -204,6 +204,7 @@ export function AnularElTicket({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+        {envio.sinRespuesta ? <Aviso tono="aviso">{textos.anularSinRespuesta}</Aviso> : null}
         <div className={estilos["acciones"]}>
           <Boton
             variante="secundaria"
@@ -217,8 +218,8 @@ export function AnularElTicket({
             <Boton
               variante="peligro"
               ancho="completo"
-              deshabilitado={envio.bloqueado}
-              motivo={envio.motivoQueNoPuede}
+              deshabilitado={envio.bloqueado && !envio.sinRespuesta}
+              motivo={envio.sinRespuesta ? undefined : envio.motivoQueNoPuede}
               enviando={envio.enCurso}
               textoEnviando={textos.enviando}
               alTocar={alAnular}

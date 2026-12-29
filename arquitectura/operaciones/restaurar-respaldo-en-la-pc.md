@@ -60,10 +60,10 @@ Todo lo de Windows, Cloudflare y los instaladores está **NO VERIFICADO**: lleva
 
 En cada comando, Postgres te pide la contraseña que elegiste al instalar.
 
-1. Sacá del archivo de roles la línea del usuario `postgres`, que tu PC ya tiene: **(NV)**
+1. Prepará el archivo de roles (la copia viene de Neon: hay que sacar lo del usuario `postgres`, que tu PC ya tiene, y el «quién dio cada permiso»): **(NV)**
 
    ```powershell
-   Get-Content roles.sql | Where-Object { $_ -ne 'CREATE ROLE postgres;' } | Set-Content roles-sin-postgres.sql
+   Get-Content roles.sql | Where-Object { $_ -notmatch '^(CREATE|ALTER) ROLE postgres( |;)' } | ForEach-Object { if ($_ -like 'GRANT *') { $_ -replace ' GRANTED BY ("[^"]*"|[^ ;]+);$', ';' } else { $_ } } | Set-Content roles-sin-postgres.sql
    ```
 
 2. Creá los usuarios de la base:

@@ -306,6 +306,38 @@ describe("BotonDeImprimir", () => {
     expect(imprimir).not.toHaveBeenCalled();
   });
 
+  it("la precuenta que no se puede armar muestra solo su texto, sin «No se pudo imprimir» encima (DEC-VEN-163)", async () => {
+    const noSeArma = vi.fn(() =>
+      Promise.resolve<Respuesta<PapelParaImprimir>>({
+        ok: false,
+        error: {
+          codigo: "SALON_PAPEL_DE_LA_CUENTA",
+          clave: "salon.error.no_se_pudo_armar_el_papel",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    await render(
+      <BotonDeImprimir
+        textos={armarLosTextosDeImprimir()}
+        pedirImpresion={pedirImpresion}
+        cargarPapel={noSeArma}
+        declarar={declarar}
+      />,
+    );
+    tocar(imprimirBoton());
+    await expect
+      .element(
+        page.getByText(
+          "No se pudo armar el papel. Mostrá la cuenta en pantalla y avisale a quien administra el sistema.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(reintentar()).toBeVisible();
+    await expect.element(page.getByText("No se pudo imprimir")).not.toBeInTheDocument();
+    expect(imprimir).not.toHaveBeenCalled();
+  });
+
   it("sin permiso el botón sale apagado", async () => {
     await dibujar(true);
     await expect.element(imprimirBoton()).toBeDisabled();

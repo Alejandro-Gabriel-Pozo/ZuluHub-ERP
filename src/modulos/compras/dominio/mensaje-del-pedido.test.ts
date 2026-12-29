@@ -38,6 +38,7 @@ const BASE: DatosDelMensaje = {
     { sucursal: "Hostería C", total: "2970.50" },
   ],
   nota: "Pagar esta semana",
+  cuenta: null,
   archivos: ["Factura 4512.pdf"],
 };
 
@@ -66,6 +67,8 @@ describe("el correo del pedido de pago", () => {
         "",
         "Le toca a cada sucursal: Hostería A $ 7.000,00 · Hostería B $ 3.630,00 · Hostería C $ 2.970,50",
         "",
+        "CBU pendiente",
+        "",
         "Nota: Pagar esta semana",
         "",
         "Factura 4512.pdf",
@@ -74,6 +77,28 @@ describe("el correo del pedido de pago", () => {
         "",
       ].join("\n"),
     );
+  });
+
+  it("con cuenta lleva titular, CUIT, banco, CBU y alias; sin alias esa línea no sale; nunca dice «sin confirmar»", () => {
+    const cuenta = {
+      titular: "Frigorífico del Sur SA",
+      cuit: "30123456789",
+      banco: "Banco del Ejemplo",
+      cbu: "0000000000000000000000",
+      alias: "sur.frigorifico",
+    };
+    const completa = armarMensajeDelPedido({ ...BASE, cuenta }).texto;
+    expect(completa).toContain(
+      [
+        "Titular: Frigorífico del Sur SA · CUIT 30123456789",
+        "Banco: Banco del Ejemplo",
+        "CBU: 0000000000000000000000",
+        "Alias: sur.frigorifico",
+      ].join("\n"),
+    );
+    expect(completa).not.toContain("sin confirmar");
+    const sinAlias = armarMensajeDelPedido({ ...BASE, cuenta: { ...cuenta, alias: null } }).texto;
+    expect(sinAlias).not.toContain("Alias:");
   });
 
   it("sin nota, sin archivos, sin CUIT y con una sola sucursal: esas líneas no salen", () => {
@@ -155,5 +180,64 @@ describe("el correo del pedido de pago", () => {
     expect(nombreDelTipoDeComprobante("NOTA_CREDITO_A")).toBe("Comprobante");
     expect(nombreDelTipoDeComprobante("FACTURA_D")).toBe("Comprobante");
     expect(nombreDelTipoDeComprobante(null)).toBe("Comprobante");
+  });
+});
+
+describe("bordes del correo del pedido", () => {
+  const factura = BASE.facturas[1] as (typeof BASE.facturas)[number];
+
+  it("sin sucursales, el asunto es solo el proveedor", () => {
+    const m = armarMensajeDelPedido({ ...BASE, porSucursal: [] });
+    expect(m.asunto).toBe("Pedido de pago · Frigorífico del Sur");
+  });
+
+  it("sin punto de venta o sin número, la línea no inventa un número", () => {
+    for (const cambio of [{ puntoDeVenta: null }, { numero: null }]) {
+      const m = armarMensajeDelPedido({ ...BASE, facturas: [{ ...factura, ...cambio }] });
+      expect(m.texto).toContain("\nFactura B · 01/12/2026 · $ 1.500,50\n");
+    }
+  });
+
+  it("los blancos de titular, banco, sucursal, nota y archivos se colapsan; varios archivos van separados por coma", () => {
+    const m = armarMensajeDelPedido({
+      ...BASE,
+      facturas: [
+        {
+          ...factura,
+          nombreDelTipo: " Factura   B ",
+          reparto: [{ sucursal: " Norte \n ", porcentaje: "100.00" }],
+        },
+      ],
+      porSucursal: [{ sucursal: " Norte \t", total: "1.00" }],
+      nota: "  dos \n líneas ",
+      archivos: [" a.pdf ", "b\n.pdf"],
+      cuenta: {
+        titular: " Uno \n Dos ",
+        cuit: "30123456789",
+        banco: " Banco \t X ",
+        cbu: "1",
+        alias: null,
+      },
+    });
+    expect(m.texto).toContain("\nFactura B 0012-00000007 · 01/12/2026 · repartida Norte 100 % · ");
+    expect(m.texto).toContain("\nLe toca a cada sucursal: Norte $ 1,00\n");
+    expect(m.texto).toContain("\nNota: dos líneas\n");
+    expect(m.texto).toContain("\na.pdf, b .pdf\n");
+    expect(m.texto).toContain("\nTitular: Uno Dos · CUIT 30123456789\nBanco: Banco X\nCBU: 1\n");
+    expect(m.texto.endsWith("retención.\n")).toBe(true);
+  });
+
+  it("solo se saca el «,00» del final del porcentaje", () => {
+    const m = armarMensajeDelPedido({
+      ...BASE,
+      facturas: [{ ...factura, reparto: [{ sucursal: "A", porcentaje: "10.005" }] }],
+    });
+    expect(m.texto).toContain("repartida A 10,005 %");
+  });
+
+  it("el nombre del tipo no acepta nada antes ni después", () => {
+    expect(nombreDelTipoDeComprobante("X_FACTURA_A")).toBe("Comprobante");
+    expect(nombreDelTipoDeComprobante("FACTURA_AB")).toBe("Comprobante");
+    expect(nombreDelTipoDeComprobante("NOTA_DEBITO_A")).toBe("Nota de débito A");
   });
 });

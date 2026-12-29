@@ -21,6 +21,7 @@ export type PedidoDeLaFicha = EstadoDelPedido &
       numero: number | null;
       importe: string;
     }>[];
+    avisos?: readonly Readonly<{ avisoId: string; linea: string; estado: string }>[] | undefined;
     envios: readonly Readonly<{
       intento: number;
       enviado: boolean;
@@ -31,10 +32,17 @@ export type PedidoDeLaFicha = EstadoDelPedido &
 
 /** El detalle de un pedido: proveedor, total, estado, facturas, nota, cada intento de correo (con el porqué si no salió) y, si está anulado, el motivo. Los botones llegan armados (solo si hay permiso y corresponde). Página de servidor. */
 export function PantallaDeDetalleDePedido({
+  reintentar,
   pedido,
   textos,
   acciones,
-}: Readonly<{ pedido: PedidoDeLaFicha; textos: TextosDePedidos; acciones: ReactNode }>) {
+}: Readonly<{
+  pedido: PedidoDeLaFicha;
+  textos: TextosDePedidos;
+  acciones: ReactNode;
+  /** El botón para reenviar un aviso que no salió, al lado de su renglón (solo con permiso). */
+  reintentar?: ((avisoId: string) => ReactNode) | undefined;
+}>) {
   const nombres = facturasParaElegir(
     pedido.facturas.map((f) => ({ ...f, vencimientoDePago: null, pendiente: f.importe })),
   );
@@ -50,6 +58,11 @@ export function PantallaDeDetalleDePedido({
         {textos.titulo}
       </EnlaceDeAccion>
       <p className={estilos["suave"]}>{estadoDelPedido(pedido, textos)}</p>
+      {pedido.correo === "REBOTADO" && !pedido.anulado ? (
+        <p className={estilos["renglon"]} role="status">
+          {textos.noLlego}
+        </p>
+      ) : null}
       {renglon(textos.proveedor, pedido.proveedor ?? "—")}
       {renglon(textos.total, formatearImporte(pedido.total))}
       {pedido.nota === null ? null : renglon(textos.nota, pedido.nota)}
@@ -78,6 +91,14 @@ export function PantallaDeDetalleDePedido({
           ))}
         </ul>
       )}
+      {(pedido.avisos ?? []).map((a) => (
+        <div key={a.avisoId} className={estilos["linea"]}>
+          <p className={estilos["renglon"]} role="status">
+            {a.estado === "FALLO" ? `${a.linea} · ${textos.noSePudoEnviar}` : a.linea}
+          </p>
+          {a.estado === "FALLO" ? reintentar?.(a.avisoId) : null}
+        </div>
+      ))}
       {acciones}
     </div>
   );

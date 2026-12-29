@@ -7,6 +7,7 @@ import { ImprimirCuenta, type ImpresionDeCuentas } from "./ImprimirCuenta.client
 import { useCuentaMostrada } from "./useCuentaMostrada.cliente";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
+import { useCobroRegistrado } from "../cobrar/useCobroRegistrado.cliente";
 import { FranjaDeCaja } from "../venta/FranjaDeCaja.cliente";
 import type { CobroPreparado, TicketAnulado, VentaCobrada } from "../cobrar/modelo-de-cobro";
 import type { VentaACuentaDelCobro } from "../cobrar/modelo-de-vender-a-cuenta";
@@ -18,6 +19,8 @@ import { RUTA_DEL_SALON, rutaDeLaCuentaDeMesa } from "./rutas-del-salon";
 type Accion<R> = (pedido: unknown) => Promise<Respuesta<R>>;
 
 export type PropsDeCobroDeLaMesa = Readonly<{
+  /** La persona: lo que la pestaña recuerda del cobro es suyo (DEC-VEN-165). */
+  quien: string;
   mesaId: string;
   /** La cuenta de la mesa que se cobra (la que armó la ficha). */
   cuentaId: string;
@@ -64,6 +67,7 @@ export type PropsDeCobroDeLaMesa = Readonly<{
  * acá (anular el ticket de una mesa es de SAL-C2). Sin textos propios: todos llegan resueltos.
  */
 export function CobroDeLaMesa({
+  quien,
   mesaId,
   cuentaId,
   total,
@@ -80,6 +84,8 @@ export function CobroDeLaMesa({
   acciones,
 }: PropsDeCobroDeLaMesa) {
   const router = useRouter();
+  // Solo anota: si se recarga con el cobro hecho, lo muestra `CobroRegistradoDeLaMesa`.
+  const { registro } = useCobroRegistrado(`${quien}:mesa:${mesaId}`, undefined);
   const cambio = useCuentaMostrada(cuentaId, acciones.registrarMostrada);
   // Impresa de nuevo, el aviso se apaga; el botón y su papel quedan a la vista.
   const [impresa, setImpresa] = useState(false);
@@ -117,6 +123,7 @@ export function CobroDeLaMesa({
       imprimir={acciones.imprimir}
       cuentaExistente={{ cuentaId }}
       aCuenta={aCuenta}
+      registro={registro}
       deLaDivision={
         deLaDivision === undefined
           ? undefined

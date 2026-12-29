@@ -1,3 +1,4 @@
+import { cargarElAvisoDeCbu } from "../../../../../../../servidor/cuenta-bancaria";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { hoyEnArgentina } from "../../../../../../../pantallas/entrada-del-listado";
 import { cargarLoDeCargarFactura } from "../../../../../../../servidor/facturas";
@@ -27,6 +28,7 @@ export default async function PaginaDeCargarFactura() {
           textos={textosDeNuevaCompra()}
           textoDelBoton={textosDeFacturas().cargarFactura}
           buscarProductos={buscarProductosAccion}
+          avisoDeCbu={await cargarElAvisoDeCbu(contexto)}
           buscarProveedores={buscarProveedoresAccion}
           cotizarFactura={cotizarFacturaAccion}
           registrar={registrarFacturaAccion}

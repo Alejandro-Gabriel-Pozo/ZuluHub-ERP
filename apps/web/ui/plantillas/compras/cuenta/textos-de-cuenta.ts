@@ -11,6 +11,9 @@ import {
  */
 export type TextosDeCuenta = Readonly<{
   pagarACuenta: string;
+  esElDelPedido: string;
+  si: string;
+  no: string;
   registrarAnticipo: string;
   elegirFacturas: string;
   facturaConDiferencias: string;
@@ -85,6 +88,9 @@ export function textosDeCuenta(): TextosDeCuenta {
     noSePuedeEnviar: texto({}, "conexion.no_se_puede_enviar"),
     reintentar: texto({}, "estado.reintentar"),
     pagarACuenta: texto({}, "compras.cuenta.pagar_a_cuenta"),
+    esElDelPedido: texto({}, "compras.pagos.es_el_del_pedido"),
+    si: texto({}, "compras.pagos.si"),
+    no: texto({}, "compras.pagos.no"),
     registrarAnticipo: texto({}, "compras.cuenta.registrar_anticipo"),
     elegirFacturas: texto({}, "compras.cuenta.elegir_facturas"),
     facturaConDiferencias: texto({}, "compras.diferencia.sin_resolver_al_pagar"),

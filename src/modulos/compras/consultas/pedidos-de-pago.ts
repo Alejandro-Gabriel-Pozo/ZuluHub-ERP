@@ -8,7 +8,10 @@ import type {
 } from "../persistencia/pedidos-guardados";
 import { esUuid } from "../persistencia/filas";
 import { type Lector, type RDeConsulta } from "./comun";
-import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
+import type {
+  DependenciasDeConsultasDeCompras,
+  TxDeConsultasDeCompras,
+} from "../casos-de-uso/contrato";
 import {
   facturasPediblesDentro,
   type LoPedibleDelProveedor,
@@ -33,8 +36,12 @@ export type PedidoDeLista = Readonly<{
   cerrado: boolean;
   /** La razón social o el nombre; `null` si no se puede mostrar. */
   proveedorNombre: string | null;
-  /** `ENVIADO` si el correo salió; `EN_COLA` si todavía no; `FALLO` si el último intento falló definitivamente. */
-  correo: "ENVIADO" | "EN_COLA" | "FALLO";
+  /** Del ÚLTIMO envío pedido: `ENVIADO` si salió; `EN_COLA` si todavía no; `FALLO` si falló definitivamente; `REBOTADO` si salió y la dirección lo rechazó. */
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  /** El número del último envío pedido (1, salvo que se haya reenviado). */
+  numeroDeEnvio: number;
+  /** La cuenta que salió en el mail se marcó con problema o la reemplazaron, y el pedido sigue sin anular y con algo sin pagar: no hay que pagarlo así. */
+  paraResolver: boolean;
 }>;
 
 export type EnvioDeDetalle = Readonly<{
@@ -42,6 +49,16 @@ export type EnvioDeDetalle = Readonly<{
   resultado: EnvioRegistrado["resultado"];
   motivo: string | null;
   registradoEn: string;
+}>;
+
+export type AvisoDeDetalle = Readonly<{
+  avisoId: string;
+  tipo: "ANULADA" | "NOTA_PARCIAL" | "NOTA_TOTAL" | "PAGADA" | "PAGADA_PARCIAL";
+  puntoDeVenta: number | null;
+  numero: number | null;
+  importe: string;
+  nuevo: string;
+  estado: "ENVIADO" | "EN_COLA" | "FALLO";
 }>;
 
 export type DetalleDePedido = PedidoDeLista &
@@ -56,17 +73,71 @@ export type DetalleDePedido = PedidoDeLista &
     archivos: number;
     motivoDeAnulacion: string | null;
     envios: readonly EnvioDeDetalle[];
+    /** Salió con «CBU pendiente» y la cuenta ya está confirmada: se ofrece mandar los datos de transferencia. */
+    faltanLosDatos: boolean;
+    /** Las facturas del pedido que cambiaron y si el aviso salió. */
+    avisos: readonly AvisoDeDetalle[];
   }>;
 
 const ACCION = ["pedidos_de_pago.ver"] as const;
 /** Cuántos pedidos trae la lista como máximo. */
 export const MAXIMO_DE_PEDIDOS_EN_LA_LISTA = 100;
 
-const estadoDelCorreo = (envios: readonly EnvioRegistrado[]): PedidoDeLista["correo"] => {
-  if (envios.some((e) => e.resultado === "ENVIADO")) return "ENVIADO";
-  return envios.some((e) => e.resultado === "FALLO_DEFINITIVO") ? "FALLO" : "EN_COLA";
-};
+/** Cómo quedó el último envío pedido de un pedido. */
+type EstadoDelEnvio = Readonly<Pick<PedidoDeLista, "correo" | "numeroDeEnvio" | "paraResolver">>;
 
+async function estadoDelEnvio(
+  tx: TxDeConsultasDeCompras,
+  empresaId: Parameters<TxDeConsultasDeCompras["pedidosDePago"]["enviosDe"]>[0],
+  pedidoId: string,
+  envios: readonly EnvioRegistrado[],
+  anulado: boolean,
+): Promise<EstadoDelEnvio> {
+  const reenvios = await tx.pedidosDePago.reenviosDe(empresaId, pedidoId);
+  const numeroDeEnvio = reenvios.at(-1)?.numeroDeEnvio ?? 1;
+  const deEste = envios.filter((e) => e.numeroDeEnvio === numeroDeEnvio);
+  const enviado = deEste.some((e) => e.resultado === "ENVIADO");
+  const rebotado =
+    enviado && (await tx.pedidosDePago.rebotesDe(empresaId, pedidoId)).includes(numeroDeEnvio);
+  let paraResolver = false;
+  // El último envío que salió es el que Administración tiene en la mano.
+  const salio = envios.findLast((e) => e.resultado === "ENVIADO");
+  if (salio !== undefined && !anulado) {
+    // Qué versión de la cuenta llevó ese mail. Si después se marcó con problema o la reemplazaron, y queda algo sin pagar, no hay que pagar con lo que dice el mail.
+    const cuentaId = await tx.pedidosDePago.cuentaDelEnvio(
+      empresaId,
+      pedidoId,
+      salio.numeroDeEnvio,
+    );
+    const enviada = cuentaId === null ? null : await tx.cuentasBancarias.porId(empresaId, cuentaId);
+    if (enviada !== null) {
+      const vigente = await tx.cuentasBancarias.vigente(empresaId, enviada.proveedorId);
+      if (enviada.problema !== null || vigente?.id !== enviada.id) {
+        for (const linea of await tx.pedidosDePago.lineasDe(empresaId, pedidoId)) {
+          if ((await tx.pagosDeProveedor.vigenteDe(empresaId, linea.comprobanteId)) === null) {
+            paraResolver = true;
+          }
+        }
+      }
+    }
+  }
+  // Cambió una factura y Administración ya había respondido con un archivo: hay que revisarlo a mano.
+  if (!anulado) {
+    const avisos = await tx.avisosDeCambio.delPedido(empresaId, pedidoId);
+    if (avisos.some((a) => a.conRespuesta)) paraResolver = true;
+  }
+  let correo: PedidoDeLista["correo"] = "EN_COLA";
+  if (rebotado) correo = "REBOTADO";
+  else if (enviado) correo = "ENVIADO";
+  else if (deEste.some((e) => e.resultado === "FALLO_DEFINITIVO")) correo = "FALLO";
+  return { correo, numeroDeEnvio, paraResolver };
+}
+
+export type PedidoActivoDeFacturas = Readonly<{
+  pedidoId: string;
+  numero: number;
+  comprobanteIds: readonly string[];
+}>;
 /**
  * Las consultas del pedido de pago a Administración (0196): la lista, el detalle y el destinatario vigente. Piden `pedidos_de_pago.ver` y alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-196): la lista muestra
  * facturas de toda la empresa; falla cerrado). Nada sale de otra empresa y el token de respuesta nunca se devuelve.
@@ -78,7 +149,7 @@ export function armarConsultasDePedidosDePago(
   const aLista = (
     p: PedidoGuardado,
     anulado: boolean,
-    envios: readonly EnvioRegistrado[],
+    envio: EstadoDelEnvio,
     cerrado: boolean,
     proveedorNombre: string | null,
   ) => ({
@@ -93,7 +164,7 @@ export function armarConsultasDePedidosDePago(
     registradoEn: p.registradoEn.toISOString(),
     registradoPor: p.registradoPor,
     anulado,
-    correo: estadoDelCorreo(envios),
+    ...envio,
   });
   return {
     /** Lo que se puede pedir de un proveedor, para la pantalla. Guard `pedidos_de_pago.enviar` (no `ver`: es el paso previo a enviar) y alcance TODAS. */
@@ -130,7 +201,13 @@ export function armarConsultasDePedidosDePago(
             const envios = await tx.pedidosDePago.enviosDe(contexto.empresaId, p.id);
             const cierre = await tx.cierresDePedido.de(contexto.empresaId, p.id);
             filas.push(
-              aLista(p, anulado, envios, cierre !== null, nombres.get(p.proveedorId) ?? null),
+              aLista(
+                p,
+                anulado,
+                await estadoDelEnvio(tx, contexto.empresaId, p.id, envios, anulado),
+                cierre !== null,
+                nombres.get(p.proveedorId) ?? null,
+              ),
             );
           }
           return ok(filas);
@@ -170,11 +247,36 @@ export function armarConsultasDePedidosDePago(
             });
           }
           const cierre = await tx.cierresDePedido.de(contexto.empresaId, p.id);
+          const vigente = await tx.cuentasBancarias.vigente(contexto.empresaId, p.proveedorId);
+          const faltanLosDatos =
+            envios.some((e) => e.resultado === "ENVIADO") &&
+            vigente !== null &&
+            vigente.problema === null &&
+            vigente.confirmacion !== null &&
+            !(await tx.pedidosDePago.llevoCuenta(contexto.empresaId, p.id));
+          const avisos: AvisoDeDetalle[] = [];
+          for (const a of await tx.avisosDeCambio.delPedido(contexto.empresaId, p.id)) {
+            const c = await tx.comprobantesDeProveedor.obtener(contexto.empresaId, a.comprobanteId);
+            let estado: AvisoDeDetalle["estado"] = "EN_COLA";
+            if (a.envios.includes("ENVIADO")) estado = "ENVIADO";
+            else if (a.envios.at(-1) === "FALLO_DEFINITIVO") estado = "FALLO";
+            avisos.push({
+              avisoId: a.id,
+              tipo: a.tipo,
+              puntoDeVenta: c?.puntoDeVenta ?? null,
+              numero: c?.numero ?? null,
+              importe: a.importe,
+              nuevo: a.nuevo,
+              estado,
+            });
+          }
           return ok({
+            avisos,
+            faltanLosDatos,
             ...aLista(
               p,
               espejoId !== null,
-              envios,
+              await estadoDelEnvio(tx, contexto.empresaId, p.id, envios, espejoId !== null),
               cierre !== null,
               nombres.get(p.proveedorId) ?? null,
             ),
@@ -188,6 +290,52 @@ export function armarConsultasDePedidosDePago(
               registradoEn: e.registradoEn.toISOString(),
             })),
           });
+        },
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** El pedido activo (sin anular) en el que está esa factura, o `null`. Solo para preguntar al registrar su pago. */
+    pedidoActivoDeLaFactura(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ comprobanteId: string }>,
+    ) {
+      return leer(
+        contexto,
+        ["comprobantes_de_proveedor.pagar"] as const,
+        async (
+          tx,
+        ): Promise<Resultado<{ pedidoId: string; numero: number } | null, ErrorDeCompras>> => {
+          const { empresaId } = contexto;
+          const id = await tx.pedidosDePago.pedidoVigenteDeLaFactura(
+            empresaId,
+            entrada.comprobanteId,
+          );
+          const pedido = id === null ? null : await tx.pedidosDePago.porId(empresaId, id);
+          return ok(pedido?.numero == null ? null : { pedidoId: pedido.id, numero: pedido.numero });
+        },
+      ).then((r) => (r.ok ? r.valor : r));
+    },
+    /** Los pedidos activos en los que están esas facturas. Solo para preguntar al registrar un pago a cuenta. */
+    pedidosActivosDeLasFacturas(
+      contexto: Parameters<Lector>[0],
+      entrada: Readonly<{ comprobanteIds: readonly string[] }>,
+    ) {
+      return leer(
+        contexto,
+        ["comprobantes_de_proveedor.pagar"] as const,
+        async (tx): Promise<Resultado<readonly PedidoActivoDeFacturas[], ErrorDeCompras>> => {
+          const { empresaId } = contexto;
+          const porPedido = new Map<string, string[]>();
+          for (const comprobanteId of entrada.comprobanteIds) {
+            const id = await tx.pedidosDePago.pedidoVigenteDeLaFactura(empresaId, comprobanteId);
+            if (id !== null) porPedido.set(id, [...(porPedido.get(id) ?? []), comprobanteId]);
+          }
+          const salida: PedidoActivoDeFacturas[] = [];
+          for (const [pedidoId, comprobanteIds] of porPedido) {
+            const pedido = await tx.pedidosDePago.porId(empresaId, pedidoId);
+            if (pedido?.numero == null) continue;
+            salida.push({ pedidoId, numero: pedido.numero, comprobanteIds });
+          }
+          return ok(salida.sort((a, b) => a.numero - b.numero));
         },
       ).then((r) => (r.ok ? r.valor : r));
     },

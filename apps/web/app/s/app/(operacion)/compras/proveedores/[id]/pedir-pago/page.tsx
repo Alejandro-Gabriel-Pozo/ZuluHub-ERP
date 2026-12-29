@@ -4,6 +4,7 @@ import {
   cargarLoPedible,
   puedeElegirElDestinatario,
 } from "../../../../../../../../servidor/pedir-pago";
+import { texto } from "../../../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { EnlaceDeAccion } from "../../../../../../../../ui/componentes/EnlaceDeAccion";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { facturasParaElegir } from "../../../../../../../../ui/plantillas/compras/cuenta/modelo-de-pagos";
@@ -25,11 +26,28 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
       const pedible = await cargarLoPedible(contexto, id);
       if (!pedible.ok) return <ErrorDelDetalle error={pedible.error} />;
       const textos = textosDePedirPago();
-      const { proveedorNombre, hayDestinatario, facturas } = pedible.dato;
+      const { proveedorNombre, hayDestinatario, facturas, cuentaBancaria } = pedible.dato;
+      // Se avisa y se puede pedir igual: sin una cuenta confirmada el mail dice «CBU pendiente», sin número.
+      const avisoDelCbu = {
+        SIN_CUENTA: "compras.cuentas.falta",
+        SIN_CONFIRMAR: "compras.cuentas.sin_chequear",
+        CONFIRMADA: null,
+        CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
+      } as const;
+      const aviso = avisoDelCbu[cuentaBancaria];
       return conTitulo(
         textos.titulo,
         <Pila separacion={3}>
           <Texto>{proveedorNombre ?? "—"}</Texto>
+          {aviso === null ? null : <Texto>{texto({}, aviso)}</Texto>}
+          {aviso === null ? null : (
+            <EnlaceDeAccion href={rutaDeLaFichaDelProveedor(id)} variante="secundaria">
+              {/* Solo se puede confirmar lo que está sin confirmar; si no, lo que sigue es cargar el número. */}
+              {cuentaBancaria === "SIN_CONFIRMAR"
+                ? texto({}, "compras.cuentas.chequear_ahora")
+                : texto({}, "compras.cuentas.cargar")}
+            </EnlaceDeAccion>
+          )}
           {!hayDestinatario ? (
             (await puedeElegirElDestinatario(contexto)) ? (
               <EnlaceDeAccion href={RUTA_DEL_DESTINATARIO_DE_PEDIDOS}>
@@ -43,7 +61,11 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
               accion={pedirPagoAccion.bind(null, id, nuevaClaveDeCuenta())}
               facturas={facturasParaElegir(facturas)}
               rutaDeVuelta={rutaDeLaFichaDelProveedor(id)}
-              textos={textos}
+              textos={
+                aviso === null
+                  ? textos
+                  : { ...textos, guardar: texto({}, "compras.cuentas.enviar_con_pendiente") }
+              }
             />
           )}
         </Pila>,

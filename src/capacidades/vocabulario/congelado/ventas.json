@@ -199,6 +199,20 @@
       "decision": "DEC-0769"
     }
   },
+  "ventas.cobro.ultimo_no_figura": {
+    "porDefecto": "El último cobro no figura. Antes de cobrar de nuevo, revisalo en Tickets del día.",
+    "largoMaximo": 100,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-167"
+    }
+  },
   "ventas.cobro.volver_al_cobro": {
     "porDefecto": "Volver al cobro",
     "usos": [
@@ -343,6 +357,20 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-161"
+    }
+  },
+  "ventas.ticket.anular_sin_respuesta": {
+    "porDefecto": "Todavía no figura la anulación. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-164"
     }
   },
   "ventas.ticket.reverso_en_posnet": {

@@ -1403,6 +1403,19 @@
       "decision": "DEC-COM-196"
     }
   },
+  "roles.accion.cuentas_bancarias.gestionar": {
+    "porDefecto": "Ver, cargar y confirmar el CBU de los proveedores",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-251"
+    }
+  },
   "roles.accion.costos.ver": {
     "porDefecto": "Ver los costos",
     "usos": [

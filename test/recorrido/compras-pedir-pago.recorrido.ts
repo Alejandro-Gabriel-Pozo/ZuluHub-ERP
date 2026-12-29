@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { digitoVerificadorDeBloque } from "../../src/primitivas/banco/cbu";
 import { productoDeBase } from "../integracion/catalogo-apoyo";
 import { proveedorDeBase } from "../integracion/compras-apoyo";
+import { rubroDeBase } from "../integracion/compras-gastos-apoyo";
 import { cuitUnico } from "../integracion/unicos";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
- * «Pedir el pago de facturas a Administración» en la app REAL: se elige el destinatario, se carga una factura, se llega a la pantalla desde la ficha del proveedor y un DOBLE CLIC real en «Enviar pedido» es UN pedido
+ * «Pedir el pago de facturas a Administración» en la app REAL: se elige el destinatario, se carga una factura, se llega a la pantalla desde la ficha del proveedor y un DOBLE CLIC real en «Enviar con CBU pendiente» es UN pedido
  * y UN trabajo de correo. El correo va configurado con valores de prueba: el envío lo hace el trabajo, que acá no corre.
  */
 const base = inject("baseDePruebas");
@@ -90,7 +92,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await mundo?.cerrar();
   });
 
-  it("desde la ficha del proveedor: un DOBLE CLIC real en «Enviar pedido» es UN pedido", async () => {
+  it("desde la ficha del proveedor: un DOBLE CLIC real en «Enviar con CBU pendiente» es UN pedido", async () => {
     await ir("/compras/pedidos-de-pago/destinatario");
     await pagina.getByLabel("Email").fill("administracion@ejemplo.test");
     const guardado = pagina.waitForResponse((r) => r.request().method() === "POST");
@@ -127,7 +129,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
     await pagina.getByRole("checkbox").check();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
-    await pagina.getByRole("button", { name: "Enviar pedido", exact: true }).dblclick();
+    await pagina.getByRole("button", { name: "Enviar con CBU pendiente", exact: true }).dblclick();
     await pagina.waitForURL(new RegExp(`/compras/proveedores/${proveedor}$`));
     expect(await contar("select count(*) as n from pedido_de_pago where empresa_id = $1")).toBe(1);
     expect(
@@ -159,6 +161,190 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     expect(await contar("select count(*) as n from cierre_de_pedido where empresa_id = $1")).toBe(
       1,
     );
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("ficha del proveedor → «Cargar CBU» con DOBLE CLIC (una versión) → «Confirmar CBU» → se lee confirmado", async () => {
+    await mundo.mundo.dueno.query("update parte set email = $2 where id = $1", [
+      proveedor,
+      "ventas@ejemplo.test",
+    ]);
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByText("Falta anotar el número del CBU").waitFor();
+    await pagina.getByRole("button", { name: "Cargar CBU", exact: true }).click();
+    const bloque = (digitos: string) => `${digitos}${String(digitoVerificadorDeBloque(digitos))}`;
+    const cbu = `${bloque("0000001")}${bloque("0000000000001")}`;
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Titular", { exact: true }).fill("Distribuidora Central SA");
+    await hoja.getByLabel("CUIT del titular").fill(cuit);
+    await hoja.getByLabel("Banco").fill("Banco de Prueba");
+    // Como se copia de un resumen: con espacios.
+    await hoja.getByLabel("CBU", { exact: true }).fill(cbu.replace(/(\d{4})/g, "$1 "));
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await hoja.getByRole("button", { name: "Guardar", exact: true }).dblclick();
+    await pagina.getByText("CBU sin confirmar").waitFor();
+    expect(await pagina.getByText("CBU cargado y confirmado").count()).toBe(0);
+    expect(
+      await contar(
+        "select count(*) as n from cuenta_bancaria_del_proveedor where empresa_id = $1 and length(cbu) = 22",
+      ),
+    ).toBe(1);
+    expect(
+      await contar("select count(*) as n from cuenta_bancaria_del_proveedor where empresa_id = $1"),
+    ).toBe(1);
+
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Confirmar CBU", exact: true }).click();
+    await pagina.getByRole("dialog").getByLabel("Con quién se confirmó").selectOption({
+      label: "ventas@ejemplo.test",
+    });
+    const confirmacion = pagina.getByRole("dialog");
+    await confirmacion.getByLabel("Cómo se habló").selectOption({ label: "WhatsApp" });
+    await confirmacion.getByLabel("Nombre de quien atendió").fill("Marta");
+    await confirmacion.getByLabel("Fecha en que se habló").fill("2026-12-20");
+    await confirmacion.getByLabel("De dónde salió el contacto").selectOption({ label: "Factura" });
+    await pagina.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByText("CBU cargado y confirmado").waitFor();
+    // En un celular angosto con la letra grande, el número cargado no se sale de su bloque.
+    await pagina.setViewportSize({ width: 360, height: 800 });
+    // Por el CSSOM: la política de contenido no deja inyectar una hoja de estilo.
+    // Como texto: las pruebas no compilan con los tipos del navegador.
+    await pagina.evaluate('document.documentElement.style.fontSize = "28px"');
+    expect(
+      await pagina.evaluate(
+        '(() => { const e = [...document.querySelectorAll("section")].find((s) => s.textContent.includes("CUIT del titular")); return e.scrollWidth - e.clientWidth; })()',
+      ),
+    ).toBeLessThanOrEqual(0);
+    expect(
+      await contar("select count(*) as n from confirmacion_de_cuenta where empresa_id = $1"),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("ficha del proveedor → «Pagar a cuenta» una factura pedida: pregunta si es el del pedido, no deja guardar sin contestar y un DOBLE CLIC es UN pago", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Pagar a cuenta", exact: true }).click();
+    const hoja = pagina.getByRole("dialog");
+    await hoja.getByLabel("Medio 1").selectOption({ label: "Transferencia" });
+    await hoja.getByLabel("Importe transferido 1").pressSequentially("1000");
+    const guardar = hoja.getByRole("button", { name: "Guardar", exact: true });
+    expect(await guardar.isDisabled()).toBe(true);
+    await hoja.getByLabel("¿Este pago es el del pedido PP-000001?").selectOption({ label: "No" });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await guardar.dblclick();
+    await expect
+      .poll(() => contar("select count(*) as n from pago_a_proveedor where empresa_id = $1"))
+      .toBe(1);
+    await pagina.waitForLoadState("networkidle");
+    expect(
+      await contar(
+        "select count(*) as n from respuesta_de_pago_a_cuenta_sobre_pedido where empresa_id = $1 and not es_del_pedido",
+      ),
+    ).toBe(1);
+    expect(await contar("select count(*) as n from pago_a_proveedor where empresa_id = $1")).toBe(
+      1,
+    );
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("ficha del proveedor → «Aplicar anticipo» a una factura pedida: pregunta si es el del pedido, no deja aplicar sin contestar y un DOBLE CLIC es UNA aplicación", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    // Se anula el pago del recorrido anterior: la factura vuelve a deber.
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Anular" }).first().click();
+    const anular = pagina.getByRole("dialog");
+    await anular.getByLabel("Motivo").fill("Se cargó de más");
+    await anular.getByRole("button", { name: "Anular" }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Registrar anticipo" }).click();
+    const anticipo = pagina.getByRole("dialog");
+    await anticipo.getByLabel("Medio 1").selectOption({ label: "Transferencia" });
+    await anticipo.getByLabel("Importe transferido 1").pressSequentially("400");
+    await anticipo.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Aplicar anticipo" }).first().click();
+    const hoja = pagina.getByRole("dialog");
+    const aplicar = hoja.getByRole("button", { name: "Aplicar anticipo" });
+    expect(await aplicar.isDisabled()).toBe(true);
+    await hoja.getByLabel("¿Este pago es el del pedido PP-000001?").selectOption({ label: "No" });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await aplicar.dblclick();
+    await expect
+      .poll(() =>
+        contar(
+          "select count(*) as n from respuesta_de_aplicacion_sobre_pedido where empresa_id = $1 and not es_del_pedido",
+        ),
+      )
+      .toBe(1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("detalle de un gasto pedido → «Aplicar anticipo»: también pregunta y no deja aplicar sin contestar", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    const c = mundo.mundo.dueno;
+    const persona = (
+      await c.query<{ persona_id: string }>(
+        "select persona_id from membresia where empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.persona_id as string;
+    await rubroDeBase(c, { empresa: mundo.empresa, persona }, "Electricidad");
+
+    await ir("/compras/gastos/nuevo");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Distribuidora");
+    await pagina.getByRole("option", { name: /Distribuidora Central/ }).click();
+    await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
+    await pagina.getByLabel("Punto de venta").fill("5");
+    await pagina.getByLabel("Número").fill("2001");
+    await pagina.getByLabel("Fecha de la factura").fill("2026-11-22");
+    await pagina.getByLabel("Rubro 1", { exact: true }).selectOption({ label: "Electricidad" });
+    await pagina.getByLabel("Neto de la línea").pressSequentially("5000");
+    await pagina.getByLabel("Total según la factura").pressSequentially("5000");
+    await pagina.getByLabel("Casa central").pressSequentially("100");
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.waitForURL(/\/compras\/gastos\/[0-9a-f-]{36}/);
+    const gasto = pagina.url().split("?")[0]?.split("/").at(-1) ?? "";
+
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    await pagina.getByRole("checkbox", { name: /00005-00002001/ }).check();
+    await pagina.getByRole("button", { name: /^Enviar/ }).click();
+    await pagina.waitForURL(new RegExp(`/compras/proveedores/${proveedor}$`));
+
+    await ir(`/compras/proveedores/${proveedor}`);
+    await pagina.getByRole("button", { name: "Registrar anticipo" }).click();
+    const anticipo = pagina.getByRole("dialog");
+    await anticipo.getByLabel("Medio 1").selectOption({ label: "Transferencia" });
+    await anticipo.getByLabel("Importe transferido 1").pressSequentially("300");
+    await anticipo.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
+
+    await ir(`/compras/gastos/${gasto}`);
+    await pagina.getByRole("button", { name: "Aplicar anticipo" }).click();
+    const hoja = pagina.getByRole("dialog");
+    const aplicar = hoja.getByRole("button", { name: "Aplicar anticipo" });
+    expect(await aplicar.isDisabled()).toBe(true);
+    await hoja.getByLabel(/¿Este pago es el del pedido PP-/).selectOption({ label: "Sí" });
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await aplicar.dblclick();
+    await expect
+      .poll(() =>
+        contar(
+          "select count(*) as n from respuesta_de_aplicacion_sobre_pedido where empresa_id = $1 and es_del_pedido",
+        ),
+      )
+      .toBe(1);
+    await pagina.getByRole("dialog").waitFor({ state: "detached" });
     expect(vigilante.tomar()).toEqual([]);
   });
 });

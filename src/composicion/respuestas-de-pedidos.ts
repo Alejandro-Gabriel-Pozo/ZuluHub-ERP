@@ -1,6 +1,7 @@
 import { contextoDeSistema } from "../modulos/fiscal/publico";
 import {
   crearIngestaDeCorreoSinPedido,
+  crearIngestaDeRebote,
   crearIngestaDeRespuestaDePedido,
   tokenDeLaDireccionDeRespuesta,
   type DependenciasDeLaIngesta,
@@ -102,5 +103,28 @@ export function crearRecepcionDeCorreoDeRespuesta(d: DependenciasDeLaRecepcion) 
       );
     }
     return ok({ tipo: "RECIBIDA", estado: hecho.valor.estado, yaExistia: hecho.valor.yaExistia });
+  };
+}
+
+/**
+ * EL AVISO DE QUE UN MAIL REBOTÓ (0281): ubica el envío por el identificador del proveedor de correo (puerta pública, solo lectura) y lo anota con el contexto de sistema de esa empresa. Un aviso de otro mail
+ * del sistema (una invitación) no encuentra envío y se ignora. Solo falla si la base no está (el proveedor repite).
+ */
+export function crearRecepcionDeRebote(
+  d: Pick<DependenciasDeLaRecepcion, "publica" | "ingesta" | "ahora">,
+) {
+  const ingerir = crearIngestaDeRebote(d.ingesta);
+  return async function recibirRebote(
+    aviso: Readonly<{ emailId: string; destinatario: string }>,
+  ): Promise<Resultado<null, "BASE_NO_DISPONIBLE">> {
+    const buscado = await d.publica().leer((tx) => tx.pedidosDePago.porIdDeEnvio(aviso.emailId));
+    if (!buscado.ok) return err("BASE_NO_DISPONIBLE");
+    if (buscado.valor === null) return ok(null);
+    const hecho = await ingerir(contextoDeSistema(empresaId(buscado.valor.empresaId), d.ahora()), {
+      pedidoId: buscado.valor.pedidoId,
+      numeroDeEnvio: buscado.valor.numeroDeEnvio,
+      destinatarioRebotado: aviso.destinatario,
+    });
+    return hecho.ok ? ok(null) : err("BASE_NO_DISPONIBLE");
   };
 }

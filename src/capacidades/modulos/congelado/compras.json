@@ -189,6 +189,10 @@
     "pedidos_de_pago.configurar": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "cuentas_bancarias.gestionar": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
     }
   }
 }

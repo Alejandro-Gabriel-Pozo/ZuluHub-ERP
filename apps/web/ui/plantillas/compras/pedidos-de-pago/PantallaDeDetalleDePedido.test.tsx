@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import { BotonDeReenviarPedido } from "./BotonDeReenviarPedido.cliente";
 import { PantallaDeDetalleDePedido, type PedidoDeLaFicha } from "./PantallaDeDetalleDePedido";
 import { textosDePedidos, type CausaDeNoEnviado } from "./textos-de-pedidos";
 
@@ -16,6 +17,7 @@ const pedido = (envios: PedidoDeLaFicha["envios"]): PedidoDeLaFicha => ({
   motivoDeAnulacion: null,
   facturas: [],
   correo: "FALLO",
+  paraResolver: false,
   anulado: false,
   cerrado: false,
   envios,
@@ -51,5 +53,25 @@ describe("el porqué de un correo que no salió", () => {
     await render(detalle([intento(null), { ...intento("ARCHIVOS", true), intento: 2 }]));
     await expect.element(page.getByText(/^No se pudo enviar · /)).toBeVisible();
     for (const [, frase] of CASOS) expect(page.getByText(frase).query()).toBeNull();
+  });
+});
+
+describe("«Reenviar» deja ver que quedó en cola", () => {
+  it("al aceptarse, en lugar del botón se lee «Sin enviar»; repetir no hace falta", async () => {
+    let pedidos = 0;
+    await render(
+      <BotonDeReenviarPedido
+        accion={() => {
+          pedidos += 1;
+          return Promise.resolve({ error: null, hecho: true });
+        }}
+        texto="Reenviar"
+        trasEnviar="Sin enviar"
+      />,
+    );
+    await page.getByRole("button", { name: "Reenviar" }).click();
+    await expect.element(page.getByRole("status")).toHaveTextContent("Sin enviar");
+    await expect.element(page.getByRole("button")).not.toBeInTheDocument();
+    expect(pedidos).toBe(1);
   });
 });
