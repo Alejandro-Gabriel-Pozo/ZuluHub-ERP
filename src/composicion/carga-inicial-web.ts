@@ -1,3 +1,4 @@
+import { CONTROL_DE_LOTE_VENCIDO } from "../modulos/stock/publico";
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
@@ -53,6 +54,8 @@ const formaDeCarga = z
     depositoId: identificador,
     renglones: z.array(formaDeRenglon).min(1).max(MAXIMO_DE_RENGLONES),
     confirmar: z.enum(["", "1"]).optional(),
+    /** «Cargar igual» del aviso de lote vencido (DEC-STK-039); aparte del aviso de existencia previa. */
+    confirmarVencido: z.enum(["", "1"]).optional(),
   })
   .strict();
 
@@ -68,6 +71,7 @@ export type EntradaWebDeCargaInicial = Readonly<{
   }>[];
   /** La persona vio el aviso «este depósito ya tiene existencia» y lo confirmó. */
   confirmar: boolean;
+  confirmarVencido?: boolean;
 }>;
 
 /** Lo que manda el navegador a lo que recibe la composición: solo la FORMA. Un costo en blanco es «sin costo». */
@@ -87,6 +91,7 @@ export function entradaDeCargaInicial(
           loteVence: enBlanco(r.loteVence),
         })),
         confirmar: f.valor.confirmar === "1",
+        ...(f.valor.confirmarVencido === "1" ? { confirmarVencido: true } : {}),
       })
     : f;
 }
@@ -188,6 +193,7 @@ export function registrarLaCargaInicial(
         motivo: "CARGA_INICIAL",
         renglones,
         confirmaExistenciaPrevia: e.confirmar,
+        ...(e.confirmarVencido === true ? { confirmaciones: [CONTROL_DE_LOTE_VENCIDO] } : {}),
       });
     },
     (s): Hecho => ({ movimientoId: s.movimientoId, yaExistia: s.yaExistia }),

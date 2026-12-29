@@ -49,6 +49,10 @@ export {
 export { estadiasPendientesDeFacturarEnTx } from "./consultas/pendientes-de-facturar";
 export type { EstadiaPendiente, EstadiasPendientes } from "./consultas/pendientes-de-facturar";
 export type { OrigenDelTipoFacturado } from "./persistencia/repositorio-de-facturacion";
+export type {
+  MotivoDeQuitarFacturaT,
+  RepositorioDeFacturaT,
+} from "./persistencia/repositorio-de-factura-t";
 export type { SenaDeLaEstadia } from "./persistencia/repositorio-de-senas";
 export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";

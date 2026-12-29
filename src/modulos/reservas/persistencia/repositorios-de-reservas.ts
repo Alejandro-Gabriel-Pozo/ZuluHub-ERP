@@ -15,6 +15,7 @@ import {
   crearRepositorioDePendientesDeFacturar,
   type RepositorioDePendientesDeFacturar,
 } from "./repositorio-de-pendientes-de-facturar";
+import { crearRepositorioDeFacturaT, type RepositorioDeFacturaT } from "./repositorio-de-factura-t";
 import { crearRepositorioDePrecio, type RepositorioDePrecio } from "./repositorio-de-precio";
 import {
   crearRepositorioDeDisponibilidad,
@@ -47,6 +48,7 @@ export type RepositoriosDeReservas = Readonly<{
   cobrosDeEstadia: RepositorioDeCobros;
   facturacionDeEstadia: RepositorioDeFacturacionDeEstadia;
   pendientesDeFacturar: RepositorioDePendientesDeFacturar;
+  facturasT: RepositorioDeFacturaT;
   senasFacturadas: RepositorioDeSenasFacturadas;
 }>;
 
@@ -69,6 +71,7 @@ export function crearRepositoriosDeReservas(db: {
     cobrosDeEstadia: crearRepositorioDeCobros(tablas),
     facturacionDeEstadia: crearRepositorioDeFacturacion(tablas),
     pendientesDeFacturar: crearRepositorioDePendientesDeFacturar(tablas),
+    facturasT: crearRepositorioDeFacturaT(tablas),
     senasFacturadas: crearRepositorioDeSenas(tablas),
   };
 }

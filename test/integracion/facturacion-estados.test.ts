@@ -396,7 +396,8 @@ describe.skipIf(base === null)(
         // Una columna nueva tiene que decidir a propósito de qué lado está: este número cambia con ella.
         // 43 hasta 0018; 0019 suma el contacto congelado de la sucursal (teléfono, correo y web): contenido, inmutable.
         // 0188 suma la condición de venta (DEC-FIS-045): contenido, inmutable.
-        expect(contenido).toHaveLength(48);
+        // 0276 suma lo que va a la cuenta corriente (`importe_a_cuenta`): contenido, inmutable.
+        expect(contenido).toHaveLength(49);
         const otroValor = (c: { column_name: string; data_type: string }): string => {
           const n = c.column_name;
           switch (c.data_type) {
@@ -443,6 +444,7 @@ describe.skipIf(base === null)(
         await conAppDe(base!, e, async (s) => {
           for (const col of [
             "total",
+            "importe_a_cuenta",
             "iva",
             "neto_gravado",
             "exento",
