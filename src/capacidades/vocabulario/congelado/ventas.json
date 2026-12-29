@@ -627,6 +627,20 @@
       "decision": "DEC-VEN-161"
     }
   },
+  "ventas.ticket.plato_compartido_stock": {
+    "porDefecto": "Es parte de un plato compartido. Si lo volvés a vender, avisale a quien controla el stock: puede descontarse dos veces.",
+    "largoMaximo": 160,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-031"
+    }
+  },
   "ventas.ticket.anular_sin_respuesta": {
     "porDefecto": "Todavía no figura la anulación. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
     "largoMaximo": 120,
@@ -718,6 +732,19 @@
   "ventas.ticket.cobros": {
     "porDefecto": "Cobros"
   },
+  "ventas.ticket.devolucion_sin_stock": {
+    "porDefecto": "La devolución no devuelve el producto al stock.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/tickets-del-dia/textos-de-tickets-del-dia.ts",
+        "nombre": "textosDeTicketsDelDia"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-032"
+    }
+  },
   "ventas.ticket.devolver": {
     "porDefecto": "Devolver",
     "usos": [
@@ -791,6 +818,14 @@
     ],
     "fuente": {
       "decision": "DEC-PAN-122"
+    }
+  },
+  "ventas.error.cobro_en_factura_cargada": {
+    "porDefecto": "El cobro está en una factura cargada a mano. Desvinculalo ahí o pedíselo a quien cargue ventas.",
+    "largoMaximo": 160,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CVC-064"
     }
   },
   "ventas.error.ticket_en_factura": {

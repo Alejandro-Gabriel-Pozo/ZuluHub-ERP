@@ -11,6 +11,7 @@ import { ErrorDeRespuesta } from "./ErrorDeRespuesta";
 import { sinReiniciar } from "./sin-reinicio";
 import { Superposicion, type PropositoDeSuperposicion } from "./Superposicion";
 import { useEnLinea } from "./useEnLinea";
+import { useEsperaTrasElAviso } from "./useEsperaTrasElAviso";
 
 /** Lo que devuelve la acción de una hoja con motivo: nada todavía, hecho (con la ruta que se abre) o el error ya traducido. Un resultado con más campos en el error también sirve. */
 export type ResultadoDeHoja =
@@ -44,6 +45,10 @@ export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   proposito?: PropositoDeSuperposicion;
   /** Lo que se dice sin conexión; si se pasa, la confirmación sale apagada sin conexión (no hay modo sin conexión). */
   sinConexion?: string | undefined;
+  /**
+   * El resultado que es un aviso que se confirma con el mismo botón (p. ej. «el stock queda en negativo»): al aparecer, la hoja no atiende nada durante medio segundo (tampoco «Cancelar» ni cerrar) y al cerrarla se olvida, así que reabrirla arranca sin aviso.
+   */
+  esUnAvisoQueConfirma?: ((resultado: Extract<R, { estado: "ERROR" }>) => boolean) | undefined;
 }>;
 
 /**
@@ -65,16 +70,26 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   tono = "peligro",
   proposito = "editar",
   sinConexion,
+  esUnAvisoQueConfirma,
 }: PropsDeHojaDeAccionConMotivo<R>) {
   const router = useRouter();
   const enLinea = useEnLinea();
   const [abierta, setAbierta] = useState(false);
   const [motivo, setMotivo] = useState("");
   // React tipa el estado de la acción como `Awaited<R>`, que TypeScript no iguala a un `R` genérico: se mira como el resultado común, que es todo lo que acá se usa.
-  const [resultado, enviar, enviando] = useActionState(
-    accion as (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja>,
+  // Lo que se cerró con la hoja: ni se muestra ni se le pasa a la acción como resultado anterior.
+  const olvidado = useRef<ResultadoDeHoja | null>(null);
+  const [ultimo, enviar, enviando] = useActionState(
+    (previo: ResultadoDeHoja, datos: FormData): Promise<ResultadoDeHoja> =>
+      accion((previo === olvidado.current ? inicial : previo) as R, datos),
     inicial,
   );
+  const [olvidados, setOlvidados] = useState<ResultadoDeHoja | null>(null);
+  const resultado: ResultadoDeHoja = ultimo === olvidados ? inicial : ultimo;
+  const esAviso =
+    resultado.estado === "ERROR" &&
+    esUnAvisoQueConfirma?.(resultado as Extract<R, { estado: "ERROR" }>) === true;
+  const enEspera = useEsperaTrasElAviso(esAviso ? resultado : null);
   const envolturaDelBoton = useRef<HTMLSpanElement>(null);
   const estabaAbierta = useRef(false);
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
@@ -96,6 +111,11 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   }, [abierta]);
 
   function cerrar(): void {
+    if (enEspera()) return;
+    if (esAviso) {
+      olvidado.current = ultimo;
+      setOlvidados(ultimo);
+    }
     setAbierta(false);
     setMotivo("");
   }
@@ -119,7 +139,13 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
         cerrable={!enviando}
         etiquetaDeCerrar={textos.cerrar}
       >
-        <form action={enviar} onReset={sinReiniciar}>
+        <form
+          action={enviar}
+          onReset={sinReiniciar}
+          onSubmit={(evento) => {
+            if (enEspera()) evento.preventDefault();
+          }}
+        >
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
               {campo({ valor: motivo, alCambiar: setMotivo })}

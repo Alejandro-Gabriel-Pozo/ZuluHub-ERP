@@ -7,4 +7,15 @@ export const TEXTOS_DE_FORMA_DE_VENTA = {
   "catalogo.forma.titulo": { porDefecto: "Cómo se vende" },
   "catalogo.forma.porciones": { porDefecto: "Porciones" },
   "catalogo.forma.paso": { porDefecto: "Paso mínimo" },
+  // En la ficha del producto, bajo la unidad: qué hacer si se cargó mal (la unidad no se cambia, DEC-STK-033).
+  "catalogo.ficha.unidad_mal_titulo": {
+    porDefecto: "¿La unidad está mal?",
+    fuente: { decision: "DEC-STK-033" },
+  },
+  "catalogo.ficha.unidad_mal_pasos": {
+    porDefecto:
+      "No se cambia. Dejá su existencia en cero, sacalo de las recetas, cambiale el nombre, vaciale los códigos, desactivalo y creá otro. Lo hace quien administra el catálogo y el stock.",
+    largoMaximo: 200,
+    fuente: { decision: "DEC-STK-033" },
+  },
 } as const;

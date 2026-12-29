@@ -1,3 +1,4 @@
+import type { RepositorioDeSenasFacturadas } from "../persistencia/repositorio-de-senas";
 import type { RepositorioDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { RepositorioDeProductos } from "../../catalogo/publico";
@@ -44,6 +45,7 @@ export type TxDeReservas = LecturaDeEstados &
     facturacionDeEstadia: RepositorioDeFacturacionDeEstadia;
     /** El prefiltro de «Pendientes de facturar». */
     pendientesDeFacturar: RepositorioDePendientesDeFacturar;
+    senasFacturadas: RepositorioDeSenasFacturadas;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];
     /** Lo implementa este módulo para `tarifas` (vincular sucursales). */

@@ -10,6 +10,7 @@ import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
 import type { TxDeReservas } from "../casos-de-uso/contrato";
 import { cargosPorFacturar, elRenglonSePuedePasar } from "../casos-de-uso/cuenta-en-tx";
+import { senasDeLaEstadiaEnTx } from "../casos-de-uso/facturacion-en-tx";
 import type { CursorDeEstadiasPendientes } from "../persistencia/repositorio-de-pendientes-de-facturar";
 import { cobrosDeSenaDeLaEstadiaEnTx } from "./cobros-en-tx";
 import { nombresDeLoCobrado } from "./precio";
@@ -101,6 +102,23 @@ async function sinPasarDe(
     .map(([noche, productos]) => ({ noche, productos: [...productos] }));
 }
 
+/** Los cobros vigentes (los anulados no vienen) que no tienen una factura de seña que siga valiendo. El recibo no los saca. */
+async function senasSinFacturaDe(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+  sucursalId: string,
+) {
+  const cobros = (await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, { estadiaId, sucursalId })) ?? [];
+  if (cobros.length === 0) return cobros;
+  const facturadas = new Set(
+    (await senasDeLaEstadiaEnTx(tx, contexto, estadiaId)).flatMap((s) =>
+      s.factura === null ? [] : [s.cobroId],
+    ),
+  );
+  return cobros.filter((c) => !facturadas.has(c.cobroId));
+}
+
 async function pendienteDe(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
@@ -112,8 +130,8 @@ async function pendienteDe(
   if (fila === null) return null;
   const porFacturar = await porFacturarDe(tx, contexto, estadiaId);
   const sinPasar = await sinPasarDe(tx, contexto, fila, hoy);
-  const cobros = (await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, { estadiaId, sucursalId })) ?? [];
-  if (porFacturar === null && sinPasar.length === 0 && cobros.length === 0) return null;
+  const sinFactura = await senasSinFacturaDe(tx, contexto, estadiaId, sucursalId);
+  if (porFacturar === null && sinPasar.length === 0 && sinFactura.length === 0) return null;
   return {
     estadiaId,
     reservaId: fila.reservaId,
@@ -123,7 +141,7 @@ async function pendienteDe(
     salida: fila.salida,
     porFacturar,
     sinPasar,
-    senas: cobros.map((c) => {
+    senas: sinFactura.map((c) => {
       const dia = hoyEnArgentina(c.creadoEn);
       if (!dia.ok) throw new RangeError(`un cobro sin fecha: ${dia.error}`);
       return { cobroId: c.cobroId, fecha: dia.valor, importe: c.total.monto };

@@ -168,6 +168,9 @@ describe("«Devolver» en la ficha del ticket", () => {
       .element(hoja.getByRole("textbox", { name: "Transferencia · Banco Río" }))
       .toBeVisible();
     await expect.element(hoja.getByRole("textbox", { name: "Motivo" })).toBeVisible();
+    await expect
+      .element(hoja.getByText("La devolución no devuelve el producto al stock."))
+      .toBeVisible();
     const nombres = hoja
       .getByRole("button")
       .elements()

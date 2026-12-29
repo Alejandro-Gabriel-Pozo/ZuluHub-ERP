@@ -1,3 +1,5 @@
+import { ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION } from "./errores-de-facturacion-por-restriccion";
+
 /**
  * Restricción de la base → error de negocio (ADR-004) de los tipos de habitación y las habitaciones (0168, 0172, 0173 y 0175). Una prueba compara este mapa con las restricciones reales de las once
  * tablas y con las que lanzan sus disparadores: no puede faltar ni sobrar ninguna. `NO_TRADUCIDA`: red de seguridad sin error de negocio (la decide antes el dominio o el caso de uso);
@@ -330,31 +332,8 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   cargo_inmutable: "NO_TRADUCIDA",
   cargo_coherente: "NO_TRADUCIDA",
   renglon_cargado_coherente: "NO_TRADUCIDA",
-  // 0301: las noches facturadas. Quien factura todavía no existe; la anulación de una noche facturada sale como error genérico hasta que tenga texto aprobado.
-  facturacion_de_estadia_pkey: "NO_TRADUCIDA",
-  facturacion_id_empresa_estadia_uk: "NO_TRADUCIDA",
-  facturacion_comprobante_uk: "NO_TRADUCIDA",
-  facturacion_empresa_fkey: "NO_TRADUCIDA",
-  facturacion_vinculo_fkey: "NO_TRADUCIDA",
-  facturacion_folio_fkey: "NO_TRADUCIDA",
-  facturacion_comprobante_fkey: "NO_TRADUCIDA",
-  facturacion_hecha_por_fkey: "NO_TRADUCIDA",
-  facturacion_huella_ck: "NO_TRADUCIDA",
-  cargo_facturado_pkey: "NO_TRADUCIDA",
-  cargo_facturado_un_vigente_uk: "NO_TRADUCIDA",
-  cargo_facturado_empresa_fkey: "NO_TRADUCIDA",
-  cargo_facturado_facturacion_fkey: "NO_TRADUCIDA",
-  cargo_facturado_folio_fkey: "NO_TRADUCIDA",
-  cargo_facturado_cargo_fkey: "NO_TRADUCIDA",
-  cargo_facturado_tipo_ck: "NO_TRADUCIDA",
-  facturacion_persona_del_contexto: "NO_TRADUCIDA",
-  facturacion_de_su_comprobante: "NO_TRADUCIDA",
-  cargo_facturado_aislamiento: "NO_TRADUCIDA",
-  cargo_facturado_de_su_noche: "NO_TRADUCIDA",
-  facturacion_total_de_sus_noches: "NO_TRADUCIDA",
-  cargo_facturado_no_se_anula: "NO_TRADUCIDA",
-  facturacion_con_su_total: "NO_TRADUCIDA",
-  cargo_facturado_con_su_total: "NO_TRADUCIDA",
+  // La factura de la estadía y de la seña (0301 y 0303).
+  ...ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION,
   // El cobro de la seña de una estadía (0259).
   cobro_de_reserva_pkey: "CLAVE_REUTILIZADA",
   cobro_de_reserva_ingreso_uk: "NO_TRADUCIDA",
@@ -374,6 +353,17 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   cobro_de_reserva_sena_de_su_ingreso: "NO_TRADUCIDA",
   cobro_de_reserva_tope: "COBRO_SUPERA_EL_SALDO",
   cobro_de_reserva_con_tope: "COBRO_SUPERA_EL_SALDO",
+  cobro_de_reserva_id_empresa_estadia_uk: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_pkey: "CLAVE_REUTILIZADA",
+  anulacion_de_cobro_de_reserva_cobro_uk: "COBRO_YA_ANULADO",
+  anulacion_de_cobro_de_reserva_empresa_fkey: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_cobro_fkey: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_anulado_por_fkey: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_motivo_ck: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_aislamiento: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_persona_del_contexto: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_caja: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_libro: "NO_TRADUCIDA",
   estadia_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
   ocupacion_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
 };

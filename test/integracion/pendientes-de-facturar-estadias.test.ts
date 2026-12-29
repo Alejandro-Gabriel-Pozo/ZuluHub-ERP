@@ -6,6 +6,7 @@ import {
   emitirFacturaDeEstadia,
   type EntradaDeFacturaDeEstadia,
 } from "../../src/composicion/factura-de-estadia";
+import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
 import {
   listarTodoLoPendiente,
   type DependenciasDePendientesDeFacturarWeb,
@@ -168,8 +169,8 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
     const factura = valorDe(await emitir(e, entrada));
     // Pendiente de ARCA ya cuenta como facturada: no se ofrece dos veces.
     expect(await de(e, id)).toBeUndefined();
-    await fiscal.autorizar(e, factura.comprobanteId);
-    const nota = await fiscal.notaDeCredito(e, factura.comprobanteId, "3000.00");
+    await fiscal.autorizar(e, factura.comprobanteId as string);
+    const nota = await fiscal.notaDeCredito(e, factura.comprobanteId as string, "3000.00");
     expect(await de(e, id)).toBeUndefined();
     await fiscal.autorizar(e, nota);
     expect(await de(e, id)).toMatchObject({ porFacturar: "3000.00" });
@@ -271,6 +272,25 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
     const deDos = todas.find((p) => p.estadiaId === conDos)?.senas ?? [];
     expect(deDos.map((x) => x.importe).sort()).toEqual(["200.00", "300.00"]);
     for (const x of deDos) expect(x.fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // Con su factura de seña, ese cobro sale de la lista; el otro sigue.
+    const [facturado, queda] = deDos.map((x) => x.cobroId);
+    valorDe(
+      await emitirFacturaDeSena(
+        { transacciones: transacciones(), reglas: m.reglas },
+        { ...e.gerente, ahora: new Date(ahoraDeLaCorrida().getTime() + 60_000) },
+        {
+          facturacionId: randomUUID(),
+          estadiaId: conDos,
+          sucursalId: e.sucursal,
+          cobroId: facturado as string,
+          puntoDeVentaId: e.pv,
+          receptor: receptorConsumidorFinal(),
+          condicionDeVenta: ["CONTADO"],
+          alicuota: "21",
+        },
+      ),
+    );
+    expect((await de(e, conDos))?.senas.map((x) => x.cobroId)).toEqual([queda]);
     // Facturada entera, sigue por su seña y sin nada más por facturar.
     expect(todas.find((p) => p.estadiaId === facturada)).toMatchObject({
       porFacturar: null,

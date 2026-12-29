@@ -2,9 +2,16 @@
  * Entrada pública del módulo de ventas (ADR-001; E4 fase A: la cuenta y el ticket interno sin cobro): los demás módulos solo importan de acá.
  */
 export { DECLARACIONES as DECLARACIONES_DE_VENTAS } from "./casos-de-uso/declaraciones";
-export { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_VENTAS } from "./consultas/declaraciones";
+export {
+  DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
+  DECLARACIONES_DE_STOCK_NO_DESCONTADO,
+} from "./consultas/declaraciones";
 export { crearCasosDeUsoDeVentas, type CasosDeUsoDeVentas } from "./casos-de-uso/casos-de-uso";
 export { crearConsultasDeVentas, type ConsultasDeVentas } from "./consultas/consultas";
+export {
+  crearConsultaDeStockNoDescontado,
+  type LecturaDeStockNoDescontado,
+} from "./consultas/stock-no-descontado";
 export {
   crearTicketACobrar,
   type ErrorDeTicketACobrar,

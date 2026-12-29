@@ -317,10 +317,39 @@ export type ReservasDb = {
     sucursal_id: string;
     folio_id: string;
     estadia_id: string;
-    comprobante_id: string;
+    /** Nulo cuando las señas facturadas cubren todo: no hay factura en cero (0303). */
+    comprobante_id: string | null;
     huella: string;
     hecha_por: string;
     hecha_en: Date;
+    creado_en: Generated<Date>;
+  };
+  factura_de_sena: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    comprobante_id: string;
+    alicuota: string | null;
+    /** La fija la base. */
+    vuelta: Generated<number>;
+    huella: string;
+    hecha_por: string;
+    hecha_en: Date;
+    creado_en: Generated<Date>;
+  };
+  sena_descontada: {
+    empresa_id: string;
+    facturacion_id: string;
+    folio_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    /** El renglón del comprobante que se redujo; 0 si la facturación no tiene comprobante. */
+    posicion: number;
+    importe: string;
+    /** La fija la base. */
+    vuelta: Generated<number>;
     creado_en: Generated<Date>;
   };
   cargo_facturado: {
@@ -348,6 +377,18 @@ export type ReservasDb = {
     huella: string;
     cobrado_por: string;
     cobrado_en: Date;
+    creado_en: Generated<Date>;
+  };
+  /** 0288: la anulación de un cobro de seña (solo alta; una por cobro). */
+  anulacion_de_cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    motivo: string;
+    anulado_por: string;
+    anulado_en: Date;
     creado_en: Generated<Date>;
   };
 };

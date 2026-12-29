@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { cargosPorFacturar } from "../dominio/cargos-por-facturar";
 import type { Cargo } from "../persistencia/repositorio-de-cuenta";
 import type { AltaDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
+import type { AltaDeFacturaDeSena } from "../persistencia/repositorio-de-senas";
 import type { TxDeReservas } from "./contrato";
 
 /**
@@ -62,4 +63,31 @@ export function registrarFacturacionDeEstadiaEnTx(
   alta: AltaDeFacturacionDeEstadia,
 ): Promise<void> {
   return tx.facturacionDeEstadia.insertar(contexto.empresaId, alta);
+}
+
+/** Las señas de la estadía con lo facturado y lo ya descontado de cada una. */
+export function senasDeLaEstadiaEnTx(
+  tx: Pick<TxDeReservas, "senasFacturadas">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+) {
+  return tx.senasFacturadas.deLaEstadia(contexto.empresaId, estadiaId);
+}
+
+/** La factura de seña ya hecha con esa clave, o `null`. */
+export function facturaDeSenaEnTx(
+  tx: Pick<TxDeReservas, "senasFacturadas">,
+  contexto: ContextoOperativo,
+  id: string,
+) {
+  return tx.senasFacturadas.porId(contexto.empresaId, id);
+}
+
+/** Anota la factura de una seña, en la misma transacción en la que se emitió. */
+export function registrarFacturaDeSenaEnTx(
+  tx: Pick<TxDeReservas, "senasFacturadas">,
+  contexto: ContextoOperativo,
+  alta: AltaDeFacturaDeSena,
+): Promise<void> {
+  return tx.senasFacturadas.insertar(contexto.empresaId, alta);
 }

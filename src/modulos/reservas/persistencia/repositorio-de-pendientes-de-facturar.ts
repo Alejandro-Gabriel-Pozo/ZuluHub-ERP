@@ -6,7 +6,7 @@ export type CursorDeEstadiasPendientes = Readonly<{ entrada: string; estadiaId: 
 
 /**
  * El PREFILTRO de «Pendientes de facturar»: las estadías de una sucursal que PUEDEN tener algo por facturar. Es un superconjunto a propósito: qué está pendiente lo decide la consulta con las reglas
- * de cada dato (las señas, SOLO `cobrosDeSenaDeLaEstadiaEnTx`). Por eso acá el cobro entra sin mirar si tiene factura. Previene: recorrer todas las estadías y que una seña real quede afuera.
+ * de cada dato (las señas, SOLO `cobrosDeSenaDeLaEstadiaEnTx` menos las que ya tienen su factura). Por eso acá el cobro entra sin mirar si tiene factura o está anulado. Previene: recorrer todas las estadías y que una seña real quede afuera.
  */
 export interface RepositorioDePendientesDeFacturar {
   candidatas(
@@ -41,7 +41,7 @@ export function crearRepositorioDePendientesDeFacturar(
                            and not exists (select 1 from cargo_facturado cf
                                              join facturacion_de_estadia f on f.id = cf.facturacion_id and f.empresa_id = cf.empresa_id
                                             where cf.empresa_id = c.empresa_id and cf.cargo_id = c.id
-                                              and factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)))
+                                              and facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)))
            )
          order by e.entrada, e.id
          limit ${limite}`.execute(db);
