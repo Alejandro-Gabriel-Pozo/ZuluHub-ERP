@@ -186,3 +186,48 @@ export function facturacionDeFacturas(
   }
   return { facturado, acreditadoFirme };
 }
+
+/** Los importes por los que se acredita un comprobante: el total y cada alícuota (sin alícuotas en la letra C). */
+export type ImportesAAcreditar = Readonly<{
+  total: Importe;
+  alicuotas: readonly Readonly<{ alicuota: string; total: Importe }>[];
+}>;
+
+/** Una nota que cita al comprobante, con su desglose por alícuota. */
+export type NotaConDesglose = NotaParaAcreditar & ImportesAAcreditar;
+
+/**
+ * Lo que FALTA acreditar, para proponerlo en la pantalla de anular (dueño, 28/12/2026: «Sí, que proponga lo que falta»): lo facturado menos las notas de crédito AUTORIZADAS
+ * (`CUENTA_COMO_ACREDITADA_FIRME`), en el total y en cada alícuota, sin negativos. Es solo una propuesta: se puede cambiar y no hay tope (D-11). `null` cuando no hay nada distinto que proponer (sin notas
+ * autorizadas, o ya acreditado por completo): la pantalla queda como siempre.
+ */
+export function faltaAcreditar(
+  comprobante: ImportesAAcreditar,
+  notas: readonly NotaConDesglose[],
+): ImportesAAcreditar | null {
+  const cero = importeCero(comprobante.total.moneda);
+  const cuentan = notas.filter(
+    (n) => claseDeComprobante(n.tipo) === "NOTA_CREDITO" && CUENTA_COMO_ACREDITADA_FIRME[n.estado],
+  );
+  const menos = (facturado: Importe, acreditados: readonly Importe[]): Importe => {
+    const resto = acreditados.reduce((queda, a) => restar(queda, a), facturado);
+    return resto.unidades < 0n ? cero : resto;
+  };
+  const total = menos(
+    comprobante.total,
+    cuentan.map((n) => n.total),
+  );
+  if (cuentan.length === 0 || total.unidades === 0n) return null;
+  return {
+    total,
+    alicuotas: comprobante.alicuotas.map((a) => ({
+      alicuota: a.alicuota,
+      total: menos(
+        a.total,
+        cuentan.flatMap((n) =>
+          n.alicuotas.filter((x) => x.alicuota === a.alicuota).map((x) => x.total),
+        ),
+      ),
+    })),
+  };
+}

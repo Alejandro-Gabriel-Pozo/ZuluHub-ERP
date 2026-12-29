@@ -67,10 +67,13 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  clienteId?: string;
   saldado?: SaldadoParaLaPantalla;
   cargadoAHabitacion?: Readonly<{ habitacion: string | null }> | undefined;
   /** El ticket es de una mesa: entera o una parte de una dividida (DEC-VEN-156). */
   deLaMesa: Readonly<{ forma: "PARTE" | "ENTERA"; conPlatoCompartido: boolean }> | null;
+  quedaAFavorAlAnular?: Importe;
+  sinDevolucionAlAnular?: true;
 }>;
 
 export type EstadoEscrito =

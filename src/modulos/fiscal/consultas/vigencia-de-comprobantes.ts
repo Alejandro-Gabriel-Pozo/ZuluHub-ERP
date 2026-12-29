@@ -4,7 +4,12 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { motivoDeNoVigencia, type MotivoDeNoVigencia } from "../dominio/acreditacion";
+import {
+  CUENTA_COMO_ACREDITADA_FIRME,
+  acreditacionDe,
+  motivoDeNoVigencia,
+  type MotivoDeNoVigencia,
+} from "../dominio/acreditacion";
 import type { ComprobanteParaVigencia } from "../persistencia/lecturas-de-vigencia";
 import type { DependenciasDeConsultasDeFacturacion, TxDeConsultasDeFacturacion } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
@@ -22,6 +27,8 @@ export type VigenciaDeUnComprobante = Readonly<{
   vigente: boolean;
   /** `null` si sigue vigente. */
   motivoNoVigente: MotivoDeNoVigencia | null;
+  /** Sigue vigente y tiene notas de crédito AUTORIZADAS por una parte; solo viaja cuando es así. */
+  acreditadoEnParte?: true;
 }>;
 
 export type ErrorAlPedirLaVigencia =
@@ -74,8 +81,18 @@ export async function vigenciaDeComprobantesEnTx(
   for (const id of comprobanteIds) {
     const comprobante = porId.get(id);
     if (comprobante === undefined) continue;
-    const motivo = motivoDeNoVigencia(comprobante, notas.get(id) ?? []);
-    salida.push({ comprobanteId: id, vigente: motivo === null, motivoNoVigente: motivo });
+    const citan = notas.get(id) ?? [];
+    const motivo = motivoDeNoVigencia(comprobante, citan);
+    const enParte =
+      motivo === null &&
+      acreditacionDe(comprobante.tipo, comprobante.total, citan, CUENTA_COMO_ACREDITADA_FIRME)
+        ?.etiqueta === "PARCIAL";
+    salida.push({
+      comprobanteId: id,
+      vigente: motivo === null,
+      motivoNoVigente: motivo,
+      ...(enParte ? { acreditadoEnParte: true as const } : {}),
+    });
   }
   return ok(salida);
 }

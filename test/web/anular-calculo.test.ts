@@ -3,6 +3,7 @@ import {
   anulacionTotal,
   aFacturaParaAnular,
   calcularLaAnulacion,
+  eleccionInicial,
   escribirImporte,
   filasDeLaFactura,
   leerImporte,
@@ -223,5 +224,34 @@ describe("la factura que viaja al navegador", () => {
     expect(aFacturaParaAnular(conFactura({ concepto: "SERVICIOS", servicio })).servicio).toEqual(
       servicio,
     );
+  });
+});
+
+describe("con qué abre la pantalla (dueño, 28/12/2026: que proponga lo que falta)", () => {
+  const falta = (total: string, ...alicuotas: readonly (readonly [string, string])[]) => ({
+    total,
+    alicuotas: alicuotas.map(([alicuota, t]) => ({ alicuota, total: t })),
+  });
+
+  it("sin notas autorizadas, el total como siempre", () => {
+    expect(eleccionInicial(factura)).toEqual(anulacionTotal);
+  });
+  it("con una parte acreditada, «solo una parte» con lo que falta en cada alícuota, y se puede cambiar sin tope", () => {
+    const [a, b] = factura.alicuotas.map((x) => x.alicuota) as [string, string];
+    const e = eleccionInicial({
+      ...factura,
+      faltaAcreditar: falta("600.00", [a, "600.00"], [b, "0.00"]),
+    });
+    expect(e).toEqual({ parcial: true, importes: { [a]: "600.00", [b]: "" } });
+    expect(calcularLaAnulacion(factura, e).aAnular).toBe("600.00");
+    expect(calcularLaAnulacion(factura, escribirImporte(e, a, "999999.00")).sePuedeSeguir).toBe(
+      true,
+    );
+  });
+  it("letra C: un solo importe", () => {
+    expect(eleccionInicial({ ...facturaC, faltaAcreditar: falta("600.00") })).toEqual({
+      parcial: true,
+      importes: { C: "600.00" },
+    });
   });
 });

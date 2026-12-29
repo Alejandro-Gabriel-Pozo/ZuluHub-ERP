@@ -10,6 +10,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_ACCION_NO_PERMITIDA: "ventas.error.accion_no_permitida",
   VENTAS_TICKET_CON_FACTURA_VIGENTE: "ventas.error.ticket_con_factura_vigente",
+  VENTAS_TICKET_CON_NOTA_PARCIAL: "ventas.error.ticket_con_nota_parcial",
   VENTAS_TICKET_EN_FACTURA_CARGADA: "ventas.error.ticket_en_factura",
   VENTAS_VENTA_A_CERO_A_CUENTA: "ventas.error.venta_a_cero_a_cuenta",
   // Motivos que la persona puede corregir (DEC-PAN-122).
@@ -26,6 +27,7 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
   VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
+  VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

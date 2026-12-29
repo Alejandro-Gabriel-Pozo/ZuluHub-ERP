@@ -170,7 +170,7 @@ describe("paso 2, motivo y revisar", () => {
     });
     expect(revision.anulado).toMatchObject({
       titulo: "Ya anulado con notas de crédito",
-      cifra: "$ 0,00",
+      cifra: "$\u00a00,00",
       sinNotas: "Sin notas",
     });
   });
@@ -200,10 +200,10 @@ describe("paso 2, motivo y revisar", () => {
       ],
     });
     const { revision } = armarLaVista({}, f, anulacionTotal);
-    expect(revision.anulado?.cifra).toBe("$ 100.000,00");
+    expect(revision.anulado?.cifra).toBe("$\u00a0100.000,00");
     expect(revision.anulado?.notas.map((n) => [n.nombre, n.total, n.estado.texto])).toEqual([
-      ["Nota de crédito B 00001-00000012", "$ 50.000,00", "Autorizada"],
-      ["Nota de crédito B 00001-00000013", "$ 50.000,00", "Validando"],
+      ["Nota de crédito B 00001-00000012", "$\u00a050.000,00", "Autorizada"],
+      ["Nota de crédito B 00001-00000013", "$\u00a050.000,00", "Validando"],
     ]);
     expect(JSON.stringify(revision)).not.toMatch(/supera|tope|excede/i);
   });

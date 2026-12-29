@@ -242,7 +242,7 @@ describe.skipIf(base === null)(
       ticketId: string | null,
       importe: string,
       acreditadoFirme = importe,
-      devueltoConRespaldo = "0.00",
+      devueltoEnCaja = "0.00",
     ) =>
       // Como el trabajo real: toda la transacción envuelta en el reintento de «otro ya aplicó esta nota».
       repetirSiLaNotaYaSeAplico(() =>
@@ -252,7 +252,7 @@ describe.skipIf(base === null)(
             ticketId,
             nota: ars(importe),
             acreditadoFirme: ars(acreditadoFirme),
-            devueltoConRespaldo: ars(devueltoConRespaldo),
+            devueltoEnCaja: ars(devueltoEnCaja),
           }),
         ),
       );
@@ -436,7 +436,7 @@ describe.skipIf(base === null)(
           ticketId: ticket,
           nota: ars("10.00"),
           acreditadoFirme: ars("10.00"),
-          devueltoConRespaldo: ars("0.00"),
+          devueltoEnCaja: ars("0.00"),
         }),
       );
       expect(r).toEqual({ ok: false, error: "ACTOR_REQUERIDO" });
