@@ -184,6 +184,25 @@ describe("PantallaDeAnulaciones", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
+  it("a 360 px, con un nombre y un correo largos, «Por persona» entra entera", async () => {
+    await page.viewport(360, 844);
+    const larga = "Sofía Paz (sofia.paz.recepcion@hotelesdelneuquen.example)";
+    await render(
+      <PantallaDeAnulaciones
+        {...PROPS}
+        informe={{
+          ...INFORME,
+          porPersona: INFORME.porPersona.map((p) => ({ ...p, persona: larga })),
+        }}
+      />,
+    );
+    const zonas = [...document.querySelectorAll('[aria-label^="Por persona: "]')];
+    expect(zonas.length).toBeGreaterThan(0);
+    for (const zona of zonas) {
+      expect(zona.scrollWidth).toBeLessThanOrEqual(zona.clientWidth);
+    }
+  });
+
   it("sin permiso para ver personas, dice «Sin dato»: nunca «null» ni un id", async () => {
     const sinPersona = <T extends object>(filas: readonly T[]) =>
       filas.map((f) => ({ ...f, persona: null }));

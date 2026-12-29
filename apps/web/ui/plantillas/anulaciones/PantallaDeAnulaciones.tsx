@@ -24,18 +24,28 @@ export type PropsDePantallaDeAnulaciones = Readonly<{
 }>;
 
 /** Una tabla que se desliza sola (no la página): la zona recibe el foco para moverla con el teclado y lleva el nombre de su bloque. */
-function Tabla({ nombre, datos }: { nombre: string; datos: TablaArmada }) {
+function Tabla({
+  nombre,
+  datos,
+  columnaDePersona,
+}: {
+  nombre: string;
+  datos: TablaArmada;
+  columnaDePersona: string;
+}) {
+  const claseDe = (i: number): string | undefined =>
+    datos.numericas[i] === true
+      ? estilos["numerica"]
+      : datos.encabezados[i] === columnaDePersona
+        ? estilos["persona"]
+        : undefined;
   return (
     <div className={estilos["contenedor"]} role="region" aria-label={nombre} tabIndex={0}>
       <table className={estilos["tabla"]}>
         <thead>
           <tr>
             {datos.encabezados.map((e, i) => (
-              <th
-                key={e}
-                scope="col"
-                className={datos.numericas[i] === true ? estilos["numerica"] : undefined}
-              >
+              <th key={e} scope="col" className={claseDe(i)}>
                 {e}
               </th>
             ))}
@@ -45,10 +55,7 @@ function Tabla({ nombre, datos }: { nombre: string; datos: TablaArmada }) {
           {datos.filas.map((fila, f) => (
             <tr key={f}>
               {fila.map((celda, i) => (
-                <td
-                  key={i}
-                  className={datos.numericas[i] === true ? estilos["numerica"] : undefined}
-                >
+                <td key={i} className={claseDe(i)}>
                   {celda}
                 </td>
               ))}
@@ -65,7 +72,9 @@ function Totales({
   titulo,
   nota,
   porTipo,
+  columnaDePersona,
 }: {
+  columnaDePersona: string;
   titulo: string;
   nota?: string;
   porTipo: readonly TotalesDeUnTipo[];
@@ -77,7 +86,11 @@ function Totales({
       {porTipo.map(({ rotulo, tabla }) => (
         <div key={rotulo}>
           <h3>{rotulo}</h3>
-          <Tabla nombre={`${titulo}: ${rotulo}`} datos={tabla} />
+          <Tabla
+            nombre={`${titulo}: ${rotulo}`}
+            datos={tabla}
+            columnaDePersona={columnaDePersona}
+          />
         </div>
       ))}
     </section>
@@ -125,9 +138,22 @@ export function PantallaDeAnulaciones({
         <p>{textos.vacio}</p>
       ) : (
         <>
-          <Totales titulo={textos.porPersona} nota={textos.nota} porTipo={armado.porPersona} />
-          <Totales titulo={textos.porProducto} porTipo={armado.porProducto} />
-          <Totales titulo={textos.detalle} porTipo={armado.detalle} />
+          <Totales
+            columnaDePersona={textos.persona}
+            titulo={textos.porPersona}
+            nota={textos.nota}
+            porTipo={armado.porPersona}
+          />
+          <Totales
+            columnaDePersona={textos.persona}
+            titulo={textos.porProducto}
+            porTipo={armado.porProducto}
+          />
+          <Totales
+            columnaDePersona={textos.persona}
+            titulo={textos.detalle}
+            porTipo={armado.detalle}
+          />
         </>
       )}
     </div>
