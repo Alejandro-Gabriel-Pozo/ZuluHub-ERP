@@ -148,6 +148,7 @@ const pantalla = (
     }}
     rutaDeImpresoras={null}
     mesasParaUnir={null}
+    largoMaximoDelMotivo={500}
     capacidad={armarLaCapacidadDeLaMesa({ sillas: 4, ocupacion: null }, [])}
     catalogo={catalogo}
     {...extra}

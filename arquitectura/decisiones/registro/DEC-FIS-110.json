@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-110",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La factura de la estadía ya no espera entera: avisa que falta pasar una noche y deja facturar lo elegido.",
+  "que_cambia": "Corrige DEC-FIS-063. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 17 (enunciado del orquestador)."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-047",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La fecha de corte de la cuenta corriente es un paso obligatorio del alta de cada cliente; si falta, se dice al emitir: «Esta factura no suma deuda en la cuenta del cliente.»",
+  "que_cambia": "Completa DEC-CCL-021 (la factura a mano deja cargo): que quede apagada la contradice. Falta informar cómo está hoy el hotel. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-111, C10."
+}

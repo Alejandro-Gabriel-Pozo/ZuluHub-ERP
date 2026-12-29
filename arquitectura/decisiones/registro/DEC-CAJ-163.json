@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-163",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al cobrar, con una sola caja abierta no se pregunta nada; con dos se elige; si es de la jornada anterior avisa antes en qué caja entra.",
+  "que_cambia": "Corrige DEC-0502. El servidor controla que la persona pueda usar esa caja. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 29 (enunciado del orquestador)."
+}

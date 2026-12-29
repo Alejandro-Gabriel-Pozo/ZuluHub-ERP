@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-111",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El reintegro de IVA de la factura T se descuenta con un renglón cuyo importe sale de la T cargada, una sola vez, y no supera el IVA del alojamiento.",
+  "que_cambia": "Doble clic o dos personas a la vez no restan dos veces. Si se quita la T, el renglón se anula con otro registro. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-115, punto 1 («Opción 1»)."
+}
