@@ -1,3 +1,5 @@
+import { fechaParaMostrar } from "../primitivas/tiempo/fecha-para-mostrar";
+import type { FechaCivil } from "../primitivas/tiempo/fecha-civil";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { CodigoDeStock } from "../capacidades/experiencia/respuesta-de-stock";
 import type { MotivoDeRechazo } from "../capacidades/permisos/guard";
@@ -118,6 +120,14 @@ export function traducirErrorDeStock(error: unknown): unknown {
   }
   if (typeof error === "object" && error !== null) {
     const nombre = (error as { error?: unknown }).error;
+    // La fecha que la persona escribió vuelve en su aviso (DEC-STK-039); es el único dato que sale de un error con forma de objeto.
+    const fecha = (error as { fecha?: unknown }).fecha;
+    if (nombre === "LOTE_VENCIDO_SIN_CONFIRMAR" && typeof fecha === "string") {
+      return {
+        codigo: "STOCK_LOTE_VENCIDO_AVISA" satisfies CodigoDeStock,
+        parametros: { fecha: fechaParaMostrar(fecha as FechaCivil) },
+      };
+    }
     if (typeof nombre === "string" && Object.hasOwn(CODIGO_DE_ERROR_DE_OBJETO, nombre)) {
       return { codigo: CODIGO_DE_ERROR_DE_OBJETO[nombre] };
     }
