@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-095",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un comprobante en conflicto de número se resuelve resincronizando y reintentando solo con el número siguiente, sin confirmación de una persona en los casos claros.",
+  "que_cambia": "Según Fiscal, van a una persona: posible duplicado propio, segundo conflicto, rechazo del reintento, último número menor que el nuestro y descartar. No cambia cuánto cuenta contra el tope (D-30). Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-106 («Ok A»). La opción y los casos para una persona son enunciado del orquestador y de Fiscal."
+}

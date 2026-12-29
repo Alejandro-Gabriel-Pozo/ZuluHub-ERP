@@ -2045,3 +2045,20 @@ La 1. No we que caso seria.by el sistemanno ve quien oaga a menos q alguien le "
   - Punto 4: no es decisión, es una pregunta o propuesta del dueño sobre los botones Descartar y Reintentar de los comprobantes en conflicto. Queda SIN DECIDIR; la resuelve el orquestador con Fiscal y M1. No cambia D-30 ni el tope de las notas de crédito.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-106. Comprobante en conflicto y reservas al migrar
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir, como la copió el orquestador:
+
+```text
+2. No hay reservas. 1. Ok A. Igual no es mas fácil 1ue el sistema vea si arca responde qntes de mandae que solo mandary luego ver?
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a la hoja `respuestas-que-necesito-2026-12-29-d`: punto 1, cómo se resuelve un comprobante en CONFLICTO (opción A: resincronizar y reintentar solo con el número siguiente, sin confirmación humana en los casos claros); punto 2, qué política de cancelación rige para las reservas que ya existen al migrar sin política guardada.
+  - Punto 1, decisión: aprobada la opción A. Los casos que siguen yendo a una persona son de Fiscal, no del dueño: posible duplicado propio, segundo conflicto, rechazo del reintento, último número menor que el nuestro y descartar.
+  - Punto 2, INTERPRETACIÓN: «No hay reservas» quiere decir que al migrar no hay reservas previas; la regla para reservas sin política queda SIN OBJETO.
+  - La pregunta sobre ver si ARCA responde antes de mandar no es decisión: queda SIN DECIDIR hasta que conteste Fiscal.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
