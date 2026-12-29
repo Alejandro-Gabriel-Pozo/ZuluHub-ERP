@@ -11,6 +11,7 @@ import {
 } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
 
 /**
@@ -189,6 +190,29 @@ export function casosDeAnularElCobroDeEstadia(): void {
         await sinEscribir(() => fallo(anular({ estadiaId: ajena.estadiaId, cobroId: s.cobroId }))),
       ).toBe("COBRO_NO_ENCONTRADO");
       expect(await sinEscribir(() => fallo(anular(s, { motivo: "   " })))).toBe("MOTIVO_INVALIDO");
+    });
+
+    it("los permisos son los de la persona, ninguno se da por cumplido: sin devolver no anula, y sin «anular de otros» no anula lo ajeno", async () => {
+      const s = await conSena();
+      const delegado = (acciones: readonly string[]) =>
+        personaConRolPropio(m.dueno, {
+          empresa: e.empresa,
+          sucursal: e.sucursal,
+          acciones,
+          ahora: e.gerente.ahora,
+        });
+      const sinDevolver = await delegado(["folios.ver", "movimientos_caja.anular"]);
+      expect(await sinEscribir(() => fallo(anular(s, { contexto: sinDevolver })))).toBe(
+        "SIN_PERMISO",
+      );
+      const sinLoAjeno = await delegado([
+        "folios.ver",
+        "movimientos_caja.anular",
+        "devoluciones.registrar",
+      ]);
+      expect(await sinEscribir(() => fallo(anular(s, { contexto: sinLoAjeno })))).toBe(
+        "MOVIMIENTO_DE_OTRA_PERSONA",
+      );
     });
 
     it("un hotel sin el módulo Cuenta corriente anula igual, una sola vez aunque dos lo pidan a la vez", async () => {
