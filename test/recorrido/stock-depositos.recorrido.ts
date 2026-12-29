@@ -547,9 +547,7 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
       expect(await lotesDe(articulo)).toEqual({ lotes: "0", existencia: "0" });
       await cuadro.getByRole("button", { name: "Corregir la fecha" }).click();
       await cuadro.waitFor({ state: "hidden" });
-      await expect
-        .poll(() => pagina.evaluate(() => document.activeElement?.getAttribute("name") ?? ""))
-        .toMatch(/^loteVence/);
+      await expect.poll(() => pagina.locator(":focus").getAttribute("name")).toMatch(/^loteVence/);
       await pagina.getByRole("button", { name: "Registrar" }).click();
       await cuadro.waitFor();
       await pagina.waitForTimeout(700);
