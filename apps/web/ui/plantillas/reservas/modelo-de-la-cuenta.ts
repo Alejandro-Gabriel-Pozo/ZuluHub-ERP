@@ -7,6 +7,7 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
 import { rutaDeLaParte } from "../clientes/modelo-de-directorio";
 import { civil } from "./fechas-del-calendario";
+import { avisoDeNochesSinPrecio } from "./noches-sin-precio";
 import { ponerDe, type PrecioLeido } from "./modelo-del-precio";
 import { rutaDeLaReserva } from "./rutas-de-reservas";
 
@@ -210,12 +211,8 @@ function avisoSinPrecio(
   d: DiccionarioResuelto,
 ): CuentaArmada["sinPrecio"] {
   const cuantas = cuenta.nochesSinPrecio.length;
-  if (cuantas === 0) return null;
-  const noches =
-    cuantas === 1
-      ? texto(d, "reservas.calendario.noche")
-      : texto(d, "reservas.calendario.noches", { n: String(cuantas) });
-  const aviso = texto(d, "reservas.cuenta.saldo_sin_noches", { noches });
+  const aviso = avisoDeNochesSinPrecio(cuantas, d);
+  if (aviso === null) return null;
   if (!cuenta.estadiaAbierta) return { texto: aviso, poner: null };
   const opciones = cuenta.opcionesDePrecio ?? null;
   const poner =

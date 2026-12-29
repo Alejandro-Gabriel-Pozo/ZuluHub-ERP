@@ -172,6 +172,33 @@ describe("PantallaDeLaReserva", () => {
     expect(a.cancelar).not.toHaveBeenCalled();
   });
 
+  it("avisa las noches sin precio junto a «Registrar salida» y no la traba: un doble toque manda una sola", async () => {
+    const a = acciones();
+    const sinPrecio = (total: string | null): DatosDeLaReserva => ({
+      ...DATOS,
+      habitaciones: DATOS.habitaciones.map((h) =>
+        h.habitacion === "102"
+          ? {
+              ...h,
+              precio: {
+                noches: [{ noche: "2026-12-12", total, regalable: true, conceptos: [] }],
+                total,
+              },
+            }
+          : h,
+      ),
+    });
+    const aviso = "El saldo no incluye 1 noche sin precio.";
+    const conPrecio = await render(pantalla(TODAS, a, sinPrecio("100.00")));
+    expect(tarjeta("102").getByText(aviso).query()).toBeNull();
+    await conPrecio.unmount();
+    await render(pantalla(TODAS, a, sinPrecio(null)));
+    await expect.element(tarjeta("102").getByText(aviso)).toBeVisible();
+    expect(tarjeta("101").getByText(aviso).query()).toBeNull();
+    await userEvent.dblClick(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
+    await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
+  });
+
   it("un rechazo del servidor sale con el mensaje general y deja la tarjeta como estaba", async () => {
     const a = acciones({ error: GENERICO });
     await render(pantalla(TODAS, a));
