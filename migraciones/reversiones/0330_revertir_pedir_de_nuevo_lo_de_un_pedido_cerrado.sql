@@ -1,8 +1,8 @@
--- 0283_revertir_pedir_de_nuevo_lo_de_un_pedido_cerrado: el candado vuelve a la función de 0281 (un pedido cerrado vuelve a impedir pedir sus facturas). No borra datos: las facturas ya pedidas dos veces quedan como están.
+-- 0330_revertir_pedir_de_nuevo_lo_de_un_pedido_cerrado: el candado vuelve a la función de 0281 (un pedido cerrado vuelve a impedir pedir sus facturas). No borra datos: las facturas ya pedidas dos veces quedan como están.
 -- Se corre en UNA sola transacción, con el dueño de la base. Repetirla avisa (55000) solo si 0281 ya no está.
 --
 --     BEGIN;
---     \i migraciones/reversiones/0283_revertir_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql
+--     \i migraciones/reversiones/0330_revertir_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql
 --     COMMIT;
 DO $$
 BEGIN
@@ -33,7 +33,7 @@ $$;
 DO $$
 BEGIN
   IF to_regclass('public.migracion') IS NOT NULL THEN
-    DELETE FROM public.migracion WHERE nombre = '0283_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql';
+    DELETE FROM public.migracion WHERE nombre = '0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql';
   END IF;
 END
 $$;

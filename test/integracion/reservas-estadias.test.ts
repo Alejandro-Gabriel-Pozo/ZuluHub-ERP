@@ -802,6 +802,54 @@ describe.skipIf(base === null)("reservas: estadías", () => {
       ).toBe("ESTADIA_CERRADA");
     });
 
+    it("mudado y se va el mismo día: la salida entra, la estadía queda en la habitación donde durmió, y repetirla o hacerla dos a la vez no duplica", async () => {
+      for (const [diaDeMudanza, salidaQueQueda] of [
+        [0, 1],
+        [2, 2],
+      ] as const) {
+        const vieja = await habitacion();
+        const nueva = await habitacion();
+        const e = valor(await crear(vieja, { entrada: dia(0), salida: dia(5) })).estadia;
+        const enCasa = valor(await casos.registrarEntrada(m.ctx(), { estadiaId: e.id })).estadia;
+        const ahora = dentroDe(diaDeMudanza);
+        valor(
+          await casos.reprogramarEstadia(ahora(), {
+            estadiaId: e.id,
+            versionEsperada: enCasa.version,
+            habitacionId: nueva,
+            entrada: dia(0),
+            salida: dia(5),
+          }),
+        );
+        // El día de la entrada la primera noche se cobra en la habitación nueva; después, la última dormida es la de la vieja.
+        const donde = diaDeMudanza === 0 ? nueva : vieja;
+        const dos = await Promise.all(
+          [0, 1].map(async () => casos.registrarSalida(ahora(), { estadiaId: e.id })),
+        );
+        const hechas = dos.map((r) => valor(r));
+        expect(hechas.map((r) => r.yaEstaba).sort()).toEqual([false, true]);
+        const repetida = valor(await casos.registrarSalida(ahora(), { estadiaId: e.id }));
+        expect(repetida.yaEstaba).toBe(true);
+        expect(repetida.estadia).toMatchObject({
+          estado: "FINALIZADA",
+          habitacionId: donde,
+          salida: dia(salidaQueQueda),
+        });
+        expect(
+          await filas(
+            "select recurso_id from ocupacion_de_agenda where estadia_id = $1 and vigente",
+            [e.id],
+          ),
+        ).toEqual([{ recurso_id: donde }]);
+        expect(
+          await filas("select 1 from auditoria_empresa where accion = $1 and entidad_id = $2", [
+            "ESTADIA_SALIDA_REGISTRADA",
+            e.id,
+          ]),
+        ).toHaveLength(1);
+      }
+    });
+
     it("con el huésped adentro: la entrada no se mueve; se alarga la salida y se cambia de habitación DESDE HOY (las noches vividas quedan donde se vivieron)", async () => {
       const vieja = await habitacion();
       const nueva = await habitacion();

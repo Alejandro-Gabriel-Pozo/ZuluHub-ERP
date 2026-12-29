@@ -19,6 +19,10 @@ export const RUTA_DE_LA_CUENTA = "/reservas/cuenta";
 export const rutaDeLaCuenta = (estadiaId: string, reservaId: string): string =>
   `${RUTA_DE_LA_CUENTA}?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
 
+/** Facturar la estadía desde su cuenta; lleva lo mismo que la cuenta para poder volver a ella. */
+export const rutaDeFacturarLaEstadia = (estadiaId: string, reservaId: string): string =>
+  `${RUTA_DE_LA_CUENTA}/facturar?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
+
 /** La dirección de la tarifa con ese id. La página lo valida. */
 export const rutaDeLaTarifa = (tarifaId: string): string =>
   `${RUTA_DE_LA_TARIFA}?id=${encodeURIComponent(tarifaId)}`;

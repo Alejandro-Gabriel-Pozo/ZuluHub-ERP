@@ -172,6 +172,8 @@ export type TarjetaDeLaReserva = Readonly<{
   motivo: string | null;
   /** Solo las acciones que la persona puede hacer y que el estado permite. */
   botones: readonly BotonDeLaHabitacion[];
+  /** «El saldo no incluye {noches} sin precio.», junto a «Registrar salida»; avisa y no traba. */
+  avisoDeSalida?: string | null | undefined;
   /** «Titular: …» si el de esta habitación no es el de la primera (el del grupo «Huésped»); si no, `null`. */
   titular: string | null;
   /** «Cliente: …» si la habitación tiene un cliente vinculado que se pudo nombrar; si no, `null`. */

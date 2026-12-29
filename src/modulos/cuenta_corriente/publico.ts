@@ -87,6 +87,7 @@ export {
   type ErrorDelCargoDeVenta,
   type TxDeCargoDeVenta,
 } from "./casos-de-uso/cargar-venta";
+export { notasEnLaCuentaDelTicketEnTx } from "./casos-de-uso/notas-en-la-cuenta-del-ticket";
 export {
   COLUMNAS_DE_LA_EXPORTACION,
   FILAS_MAXIMAS_DE_LA_EXPORTACION,
@@ -241,3 +242,6 @@ export type {
   SalidaDeAnularCompensacion,
 } from "./casos-de-uso/anular-compensacion";
 export type { CobroReciente } from "./casos-de-uso/cobro-reciente";
+
+export { repetirSiOtroGano } from "./casos-de-uso/comun";
+export type { QuienPuedeCobrarse } from "./casos-de-uso/cliente-del-cobro";

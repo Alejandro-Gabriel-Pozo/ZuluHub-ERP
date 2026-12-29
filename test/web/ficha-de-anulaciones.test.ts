@@ -54,7 +54,12 @@ describe("ficha de la pantalla «Anulaciones»", () => {
       "ventas.anulaciones.sin_sucursal":
         "No tenés ninguna sucursal asignada. Pedile a quien administra tu cuenta que te la asigne.",
     } as const;
+    const lasMarcas = {
+      "ventas.anulaciones.cuenta_mostrada": "Con la cuenta ya mostrada",
+      "ventas.anulaciones.a_cuenta_corriente": "A cuenta corriente",
+    } as const;
     for (const [decision, textos] of [
+      ["DEC-PAN-148", lasMarcas],
       ["DEC-IDE-015", aprobados],
       ["DEC-PAN-146", losAvisos],
     ] as const) {
@@ -68,7 +73,9 @@ describe("ficha de la pantalla «Anulaciones»", () => {
     const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) =>
       c.startsWith("ventas.anulaciones."),
     );
-    expect(propios.sort()).toEqual(Object.keys({ ...aprobados, ...losAvisos }).sort());
+    expect(propios.sort()).toEqual(
+      Object.keys({ ...aprobados, ...losAvisos, ...lasMarcas }).sort(),
+    );
   });
 
   it("es solo lectura y la ve el gerente y el administrador", () => {

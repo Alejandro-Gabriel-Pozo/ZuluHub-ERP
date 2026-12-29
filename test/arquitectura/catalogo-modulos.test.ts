@@ -47,6 +47,7 @@ import {
 } from "../../src/modulos/venta_sin_emision/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
+  DECLARACIONES_DE_COBRO_DE_RESERVAS,
   DECLARACIONES_DE_RESERVAS,
 } from "../../src/modulos/reservas/publico";
 import {
@@ -381,6 +382,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
     ),
     "modulos/reservas": accionesDe(
       DECLARACIONES_DE_RESERVAS,
+      DECLARACIONES_DE_COBRO_DE_RESERVAS,
       DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
     ),
     "modulos/presupuestos": accionesDe(

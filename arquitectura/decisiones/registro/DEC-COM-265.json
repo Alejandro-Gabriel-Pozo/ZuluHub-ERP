@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-265",
   "fecha": "2026-12-26",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "3a sin resolver: el dueño dijo que el primer contacto «se anota de dónde salió, como en uno nuevo»; la frase «no cuenta como cambiado» no está en sus palabras.",
-  "que_cambia": "Nada mientras esté pendiente: quien carga el primer contacto de una ficha que ya existía espera 30 días para confirmar el CBU y otra persona puede confirmarlo.",
-  "donde": "Dueño 26/12/2026, acta A-78 punto 3a: «Si un proveedor que ya existía no tenía contacto y se le carga el primero, se anota de dónde salió, como en uno nuevo.» cambios-de-contacto.ts"
+  "estado": "CONFIRMADA",
+  "decision": "3a: quien carga el primer contacto de un proveedor que ya existía espera 30 días para confirmar el CBU; otra persona con el permiso lo confirma enseguida (DEC-COM-268).",
+  "que_cambia": "Nada: el sistema ya se comporta así.",
+  "donde": "Dueño 29/12/2026, punto 3, respuesta A (acta A-94, vía Padre); cierra lo pendiente del 26/12, acta A-78 punto 3a. cambios-de-contacto.ts"
 }

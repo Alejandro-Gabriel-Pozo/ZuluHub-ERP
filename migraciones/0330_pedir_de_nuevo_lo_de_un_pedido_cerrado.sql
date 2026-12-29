@@ -1,7 +1,7 @@
--- 0283_pedir_de_nuevo_lo_de_un_pedido_cerrado: un pedido cerrado a mano deja de impedir que sus facturas se vuelvan a pedir; la pantalla avisa y deja seguir (dueño, 26/12/2026, 3d; DEC-COM-264).
+-- 0330_pedir_de_nuevo_lo_de_un_pedido_cerrado: un pedido cerrado a mano deja de impedir que sus facturas se vuelvan a pedir; la pantalla avisa y deja seguir (dueño, 26/12/2026, 3d; DEC-COM-264).
 -- Cambia SOLO la función del candado «una factura, un pedido» de 0281: un pedido cerrado (`cierre_de_pedido`, 0207) ya no cuenta. No toca tablas ni datos. Dos pedidos ABIERTOS con la misma factura siguen
 -- rechazados, con el mismo bloqueo por factura (dos pedidos a la vez: entra uno).
--- Reversión: `migraciones/reversiones/0283_revertir_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql` (vuelve a la función de 0281; las filas ya cargadas quedan).
+-- Reversión: `migraciones/reversiones/0330_revertir_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql` (vuelve a la función de 0281; las filas ya cargadas quedan).
 -- DEPENDE de 0207 y 0281. Solo corre contra el Postgres local de las pruebas; nunca contra Neon (la aplica `migrar.yml`).
 DO $$
 BEGIN

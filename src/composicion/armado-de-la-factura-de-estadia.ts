@@ -1,0 +1,143 @@
+import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
+import type { ContextoOperativo } from "../contexto/contexto";
+import { importeCero, importeDesdeTexto, sumar, type Importe } from "../primitivas/dinero/importe";
+import { ARS } from "../primitivas/dinero/moneda";
+import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
+import { sumarDiasCiviles, type FechaCivil } from "../primitivas/tiempo/fecha-civil";
+import {
+  LIMITES_DE_COMPROBANTE,
+  renglonesDeAlojamiento,
+  type RenglonDeOrigen,
+  type RenglonesDeAlojamiento,
+} from "../modulos/fiscal/publico";
+import type { CargosAFacturar } from "../modulos/reservas/publico";
+import { renglonesDeTicketsCargadosEnTx } from "../modulos/ventas/publico";
+import type { TxDeApp } from "./conexiones";
+import type {
+  EntradaDeFacturaDeEstadia,
+  ErrorDeFacturaDeEstadia,
+} from "./factura-de-estadia-tipos";
+import { aRenglonDeOrigen } from "./facturacion-de-tickets";
+import {
+  armarNochesDeLaEstadia,
+  fecha,
+  type NocheElegida,
+} from "./noches-de-la-factura-de-estadia";
+
+/**
+ * QUÉ DICE la factura de una estadía para una selección: renglones, total, período y avisos. Un solo lugar: lo usan la emisión y la vista previa, así lo que se ve antes de emitir es lo que sale.
+ */
+export type SeleccionDeEstadia = Pick<
+  EntradaDeFacturaDeEstadia,
+  "estadiaId" | "sucursalId" | "noches" | "consumos" | "tiposElegidos" | "nombresEnEstaFactura"
+>;
+
+export type FacturaArmadaDeEstadia = Readonly<{
+  renglones: readonly RenglonDeOrigen[];
+  total: Importe;
+  elegidas: readonly NocheElegida[];
+  desde: FechaCivil;
+  hasta: FechaCivil;
+  /** `null` si la factura no lleva renglones de noches. */
+  alojamiento: Pick<
+    RenglonesDeAlojamiento,
+    "tipoTomadoDeLaHabitacion" | "sinTipo" | "nombresAcortados"
+  > | null;
+}>;
+
+type CargoPendiente = CargosAFacturar["pendientes"][number];
+
+export const enOrden = (registro: Readonly<Record<string, string>> | undefined) =>
+  Object.entries(registro ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
+
+/** Los cargos de consumo elegidos; `null` si alguno no está pendiente. */
+export function consumosElegidos(
+  cuenta: CargosAFacturar,
+  ids: readonly string[],
+): readonly CargoPendiente[] | null {
+  const elegidos: CargoPendiente[] = [];
+  for (const id of ids) {
+    const cargo = cuenta.pendientes.find((c) => c.id === id && c.origen === "CONSUMO");
+    if (cargo === undefined || cargo.ticketId === null) return null;
+    elegidos.push(cargo);
+  }
+  return elegidos;
+}
+
+export async function armarLaFacturaEnTx(
+  tx: TxDeApp,
+  reglas: ReglasDeEmpresa,
+  contexto: ContextoOperativo,
+  entrada: SeleccionDeEstadia,
+  cuenta: CargosAFacturar,
+  consumos: readonly CargoPendiente[],
+): Promise<Resultado<FacturaArmadaDeEstadia, ErrorDeFacturaDeEstadia>> {
+  const armadas = await armarNochesDeLaEstadia(tx, contexto, entrada, cuenta);
+  if (!armadas.ok) return armadas;
+  const { elegidas } = armadas.valor;
+  const renglones: RenglonDeOrigen[] = [];
+  let avisos: FacturaArmadaDeEstadia["alojamiento"] = null;
+  let total = importeCero(ARS);
+  if (armadas.valor.noches.length > 0) {
+    const alojamiento = renglonesDeAlojamiento(armadas.valor.noches, {
+      mostrarDescuento: false,
+      nombresEnEstaFactura: new Map(enOrden(entrada.nombresEnEstaFactura)),
+    });
+    if (alojamiento.ok) {
+      for (const r of alojamiento.valor.renglones) {
+        renglones.push({
+          descripcion: r.descripcion,
+          cantidad: r.cantidad,
+          unidad: null,
+          codigo: null,
+          precioUnitario: r.precioUnitario,
+          alicuota: r.alicuota,
+        });
+      }
+      total = sumar(total, alojamiento.valor.total);
+      const { tipoTomadoDeLaHabitacion, sinTipo, nombresAcortados } = alojamiento.valor;
+      avisos = { tipoTomadoDeLaHabitacion, sinTipo, nombresAcortados };
+    } else if (alojamiento.error.codigo !== "SIN_NOCHES_A_FACTURAR" || consumos.length === 0) {
+      // Solo noches sin cargo junto con consumos: las noches no salen en un renglón y la factura es la de los consumos.
+      return alojamiento;
+    }
+  }
+
+  if (consumos.length > 0) {
+    const tickets = await renglonesDeTicketsCargadosEnTx(
+      tx,
+      contexto,
+      {
+        estadiaId: entrada.estadiaId,
+        ticketIds: consumos.map((c) => c?.ticketId as string),
+        largoMaximoDeLaDescripcion: LIMITES_DE_COMPROBANTE.descripcion,
+      },
+      reglas,
+    );
+    if (!tickets.ok) return tickets;
+    for (const cargo of consumos) {
+      const ticket = tickets.valor.find((t) => t.ticketId === cargo.ticketId);
+      const importe = importeDesdeTexto(ARS, cargo.importe);
+      if (
+        ticket === undefined ||
+        importeDesdeTexto(ARS, ticket.total).unidades !== importe.unidades
+      ) {
+        return err("CONSUMO_NO_COINCIDE");
+      }
+      for (const r of ticket.renglones) {
+        const convertido = aRenglonDeOrigen(r);
+        if (!convertido.ok) return convertido;
+        renglones.push(convertido.valor);
+      }
+      total = sumar(total, importe);
+    }
+  }
+  const desde = fecha(elegidas[0]?.noche ?? cuenta.entrada);
+  const ultima = elegidas.at(-1)?.noche;
+  const siguiente = ultima === undefined ? null : sumarDiasCiviles(fecha(ultima) as FechaCivil, 1);
+  const hasta = siguiente === null ? fecha(cuenta.salida) : siguiente.ok ? siguiente.valor : null;
+  if (desde === null || hasta === null)
+    throw new RangeError("la estadía no tiene un período válido");
+
+  return ok({ renglones, total, elegidas, desde, hasta, alojamiento: avisos });
+}

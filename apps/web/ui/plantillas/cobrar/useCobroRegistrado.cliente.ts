@@ -31,6 +31,8 @@ export type CobroRecuperado = Readonly<{
 
 /** Lo que la pantalla de cobro usa para anotar, marcar como visto y olvidar. */
 export type RegistroDelCobro = Readonly<{
+  /** El mostrador o la mesa de quien cobra. */
+  llave: string;
   anotar: (cuentaId: string, ejemplarId: string, vuelto: string) => void;
   visto: () => void;
   olvidar: () => void;
@@ -156,6 +158,7 @@ export function useCobroRegistrado(
 
   const registro = useMemo<RegistroDelCobro>(
     () => ({
+      llave,
       anotar: (cuentaId, ejemplarId, vuelto) => {
         setNoFigura(false);
         setSinRespuesta(false);

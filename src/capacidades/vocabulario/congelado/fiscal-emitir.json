@@ -82,6 +82,10 @@
     "porDefecto": "Venta N.º {numero}",
     "marcadores": ["numero"]
   },
+  "fiscal.pantalla.estadia_ya_facturada": {
+    "porDefecto": "Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.",
+    "largoMaximo": 120
+  },
   "fiscal.pantalla.pendientes_titulo": {
     "porDefecto": "Pendientes de facturar"
   },

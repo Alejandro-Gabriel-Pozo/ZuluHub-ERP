@@ -1,0 +1,15 @@
+import { PARAMETROS_DE_CAJA } from "./respuesta-de-caja";
+import { PARAMETROS_DE_CATALOGO } from "./respuesta-de-catalogo";
+import { PARAMETROS_DE_COMPRAS } from "./respuesta-de-compras";
+import { PARAMETROS_DE_SALON } from "./respuesta-de-salon";
+
+const PARAMETROS: Readonly<Partial<Record<string, readonly string[]>>> = {
+  ...PARAMETROS_DE_CATALOGO,
+  ...PARAMETROS_DE_SALON,
+  ...PARAMETROS_DE_COMPRAS,
+  ...PARAMETROS_DE_CAJA,
+};
+
+/** Los parámetros que el código exige (los marcadores de su texto), o `undefined` si no declara ninguno. Un nombre heredado de `Object.prototype` no cuenta. */
+export const parametrosDeclarados = (codigo: string): readonly string[] | undefined =>
+  Object.hasOwn(PARAMETROS, codigo) ? PARAMETROS[codigo] : undefined;

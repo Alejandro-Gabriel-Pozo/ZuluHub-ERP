@@ -5,7 +5,12 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  simularConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { FichaDelTicket } from "./FichaDelTicket.cliente";
@@ -357,6 +362,40 @@ describe("«Devolver» en la ficha del ticket", () => {
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 
+  it("al pasar el tope dice cuánto se puede devolver y por qué, con los importes como plata", async () => {
+    const tope: Respuesta<never> = {
+      ok: false,
+      error: {
+        codigo: "CAJA_DEVOLUCION_SUPERA_EL_TOPE",
+        clave: "caja.error.devolucion_supera_el_tope",
+        presentacion: "AVISO",
+        parametros: {
+          importe: "300.00",
+          cobrado: "1000.00",
+          devuelto: "200.00",
+          afavor: "500.00",
+        },
+      },
+    };
+    const { elemento } = armar(HOJA, { devolver: () => Promise.resolve(tope) });
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "400");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Prueba");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    await expect
+      .element(
+        hoja.getByText(
+          "Se puede devolver hasta $ 300,00. De este ticket se cobraron $ 1.000,00, ya se devolvieron $ 200,00 y $ 500,00 quedaron a favor del cliente.",
+        ),
+      )
+      .toBeVisible();
+    // «$» y la cifra no se parten en dos renglones (dictamen de Diseño): el espacio entre ellos no corta.
+    expect(hoja.element().textContent).toContain("hasta $\u00a0300,00");
+    expect(hoja.element().textContent).toContain("se cobraron $\u00a01.000,00");
+  });
+
   it("«Cancelar» y Escape cierran la hoja sin mandar nada", async () => {
     const { devolver, elemento } = armar(HOJA);
     await render(elemento(FICHA));
@@ -648,4 +687,37 @@ describe("«Devolver» sin respuesta en un teléfono", () => {
       await page.viewport(1280, 720);
     }
   });
+});
+
+describe("«Devolver» en efectivo sin conexión", () => {
+  afterEach(() => {
+    restaurarConexion();
+  });
+
+  it.each(["", "24px", "28px"])(
+    "con letra %s dice que no se entregue la plata y la hoja se puede deslizar con el teclado",
+    async (letra) => {
+      await page.viewport(360, 640);
+      try {
+        document.documentElement.style.fontSize = letra;
+        const { elemento } = armar(HOJA, {
+          devolver: () => Promise.reject(new Error("red cortada")),
+        });
+        await render(elemento(FICHA));
+        await userEvent.click(boton("Devolver"));
+        const hoja = page.getByRole("dialog");
+        await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "1000");
+        await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+        await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+        simularConexion(false);
+        await expect
+          .element(page.getByText("No entregues la plata hasta que figure.", { exact: true }))
+          .toBeVisible();
+        expect(await violacionesDeAccesibilidad()).toEqual([]);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        await page.viewport(1280, 720);
+      }
+    },
+  );
 });

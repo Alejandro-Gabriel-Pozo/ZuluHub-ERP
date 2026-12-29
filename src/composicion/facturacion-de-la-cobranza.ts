@@ -10,7 +10,7 @@ import {
   type FiscalDb,
 } from "../modulos/fiscal/publico";
 import { crearRepositorioDeTickets, type VentasDb } from "../modulos/ventas/publico";
-import { importeCero, restar } from "../primitivas/dinero/importe";
+import { importeCero } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
 
@@ -32,7 +32,7 @@ export function armarFacturacionDeLaCobranza(
       ids,
       ARS,
     );
-    // C1: lo que una nota de crédito ya asignó a la cuenta del cliente NO respalda otra devolución (una nota no vale dos veces).
+    // Lo que una nota de crédito ya puso a favor del cliente, aunque ya lo haya usado.
     const ticket = await crearRepositorioDeTickets(db.withTables<VentasDb>()).ticketDeLaCobranza(
       empresa,
       cobranzaId,
@@ -43,10 +43,10 @@ export function armarFacturacionDeLaCobranza(
         : await crearRepositorioDeNotasAplicadas(
             db.withTables<CuentaDelClienteDb>(),
           ).asignadoDelTicket(empresa, ticket);
-    const libre = restar(f.acreditadoFirme, asignado);
     return {
       facturado: f.facturado,
-      acreditadoFirme: libre.unidades < 0n ? importeCero(ARS) : libre,
+      acreditadoFirme: f.acreditadoFirme,
+      puestoAFavor: asignado,
     };
   };
 }

@@ -653,6 +653,9 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "vinculo_folio_estadia",
       "liquidacion",
       "cargo_de_folio",
+      "facturacion_de_estadia",
+      "cargo_facturado",
+      "cobro_de_reserva",
       "tipo_de_habitacion_de_empresa",
     ];
     const DE_LOS_DISPARADORES = [
@@ -747,6 +750,20 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       // Los de los consumos a la habitación (0254).
       "cargo_estadia_no_en_casa",
       "cargo_de_su_ticket",
+      // Los de las noches facturadas (0301).
+      "facturacion_persona_del_contexto",
+      "facturacion_de_su_comprobante",
+      "cargo_facturado_aislamiento",
+      "cargo_facturado_de_su_noche",
+      "facturacion_total_de_sus_noches",
+      "cargo_facturado_no_se_anula",
+      "cobro_de_reserva_aislamiento",
+      "cobro_de_reserva_persona_del_contexto",
+      "cobro_de_reserva_estadia_viva",
+      "cobro_de_reserva_cliente_de_la_estadia",
+      "cobro_de_reserva_ingreso_de_la_sucursal",
+      "cobro_de_reserva_sena_de_su_ingreso",
+      "cobro_de_reserva_tope",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {

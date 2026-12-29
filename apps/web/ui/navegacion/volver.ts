@@ -135,6 +135,8 @@ export const YA_VUELVEN: readonly string[] = [
   "/clientes/nuevo",
   // La cuenta de la estadía trae su «Volver» a la reserva desde la que se abrió (la dirección pide el id de la reserva, que no está en la ruta).
   "/reservas/cuenta",
+  // Facturar la estadía trae su «Volver» a la cuenta, con la misma dirección (la flecha común no puede saber de qué estadía venía).
+  "/reservas/cuenta/facturar",
   "/compras/[id]",
   "/compras/devoluciones/[id]",
   "/compras/diferencias/tolerancias",

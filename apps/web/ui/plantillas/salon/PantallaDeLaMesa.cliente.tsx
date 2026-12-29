@@ -111,6 +111,7 @@ export function PantallaDeLaMesa({
   const delPedido = {
     textos,
     ocupado,
+    error,
     puedeEnviar: puede.enviar,
     acciones,
     cocina,
@@ -298,6 +299,7 @@ export function PantallaDeLaMesa({
             }
             faltaEnviar={mesa.hayParaEnviar}
             faltaPedir={mesa.hayEnEspera}
+            cuentaId={mesa.cuentaId}
             alCobrar={() => {
               router.push(rutaDeCobrarLaMesa(mesaId));
             }}

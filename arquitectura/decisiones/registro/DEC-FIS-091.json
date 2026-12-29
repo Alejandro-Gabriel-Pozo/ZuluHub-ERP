@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-091",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La factura final sale por el saldo: descuenta la seña ya facturada, sin nota de crédito automática. El renglón «Anticipo recibido» en negativo es solo presentación; total, neto e IVA son los de ARCA.",
+  "que_cambia": "Sale de la primera factura de la estadía hasta donde alcance y sigue en la próxima; quien factura lo ve y lo cambia. Nunca dos veces; si se anula, vuelve. Seña igual al total: no hay final; mayor: nota por la diferencia. La nota la decide una persona. Final T con seña B: avisa. Sin construir.",
+  "donde": "Dueño 29/12/2026: acta A-103 puntos 4, 5 y 6; acta A-108 («Sí a las tres», enunciado del orquestador); antes A-101. Reemplaza el texto de saldo del 25/12."
+}

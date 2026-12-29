@@ -27,6 +27,7 @@ import {
 import {
   crearCasosDeUsoDeVentas,
   crearConsultasDeServicio,
+  renglonesDeTicketsCargadosEnTx,
 } from "../../src/modulos/ventas/publico";
 import {
   crearCuentaDeEstadiaDeVentas,
@@ -192,6 +193,55 @@ describe.skipIf(base === null)("consumos a la habitación", () => {
         ).toBe(0);
       }
     }
+  });
+
+  /** Los renglones para facturar esos tickets, como los pide quien arma la factura de la estadía. */
+  const renglonesDe = (
+    estadiaId: string,
+    ticketIds: readonly string[],
+    contexto: ContextoOperativo = e.gerente,
+  ) =>
+    m.entorno.ejecutar({ contexto }, (tx) =>
+      renglonesDeTicketsCargadosEnTx(
+        tx as never,
+        contexto,
+        { estadiaId, ticketIds, largoMaximoDeLaDescripcion: 200 },
+        m.reglas,
+      ),
+    );
+
+  it("renglones para la factura de la estadía: los del ticket, con su precio, IVA y total", async () => {
+    const estadia = await estadiaEnCasa();
+    const primera = valorDe(await vender(pedido(estadia)));
+    const segunda = valorDe(await vender(pedido(estadia)));
+    const tickets = valorDe(await renglonesDe(estadia, [primera.ticketId, segunda.ticketId]));
+    expect(tickets.map((t) => [t.ticketId, t.total])).toEqual([
+      [primera.ticketId, "1000.00"],
+      [segunda.ticketId, "1000.00"],
+    ]);
+    for (const t of tickets) {
+      expect(t.renglones).toHaveLength(1);
+      expect(t.renglones[0]).toMatchObject({ cantidad: "1.0000", alicuota: "21" });
+    }
+    expect(valorDe(await renglonesDe(estadia, []))).toEqual([]);
+  });
+
+  it("renglones: un ticket anulado, de otra estadía, repetido o de otra empresa no sale, y no sale ninguno", async () => {
+    const estadia = await estadiaEnCasa();
+    const viva = valorDe(await vender(pedido(estadia)));
+    const anulada = pedido(estadia);
+    const venta = valorDe(await vender(anulada));
+    valorDe(await anular({ ticketId: venta.ticketId, ejemplarId: anulada.ejemplarId }));
+    const deOtra = valorDe(await vender(pedido(await estadiaEnCasa())));
+    for (const ids of [[viva.ticketId, venta.ticketId], [deOtra.ticketId], [randomUUID()]]) {
+      expect(error(await renglonesDe(estadia, ids))).toBe("TICKET_NO_FACTURABLE");
+    }
+    expect(error(await renglonesDe(estadia, [viva.ticketId, viva.ticketId]))).toBe(
+      "IDENTIFICADOR_INVALIDO",
+    );
+    expect(error(await renglonesDe(estadia, [viva.ticketId], otra.gerente))).toBe(
+      "TICKET_NO_FACTURABLE",
+    );
   });
 
   it("rechazos sin escribir: no llegó, ya salió, no permite, sin ficha, de otra sucursal o de otra empresa", async () => {

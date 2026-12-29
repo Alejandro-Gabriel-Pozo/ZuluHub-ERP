@@ -43,6 +43,8 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         mesaDelTicket: crearMesaDelTicket(),
       }),
     ),
+    /** La factura de una estadía (P2): la vista previa y la emisión corren en la transacción compuesta. */
+    facturaDeEstadia: () => ({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     /** Las lecturas del servicio de la sucursal (SAL-SRV): el abierto, la lista y el detalle. */
     consultasDeServicio: perezoso(() =>
       crearConsultasDeServicio({

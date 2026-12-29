@@ -121,7 +121,11 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   cargadoAHabitacion?: CargadoAHabitacion;
   /** El ticket es de una mesa (entera o una parte): anularlo pide avisar antes (DEC-VEN-156). */
   deLaMesa: Readonly<{ forma: "PARTE" | "ENTERA"; conPlatoCompartido: boolean }> | null;
+  /** El cliente al que se cargó la venta: con él la pantalla arma el acceso a sus compensaciones. */
+  clienteId?: string;
   saldado?: SaldadoParaMostrar;
+  quedaAFavorAlAnular?: Importe;
+  sinDevolucionAlAnular?: true;
 }>;
 
 const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
@@ -177,6 +181,10 @@ export function fichaDelTicketParaLaPantalla(
       emitidoEn: f.emitidoEn,
       facturado: f.facturado,
       ...(f.saldado === undefined ? {} : { saldado: f.saldado }),
+      ...(f.quedaAFavorAlAnular === undefined
+        ? {}
+        : { quedaAFavorAlAnular: importe(f.quedaAFavorAlAnular) }),
+      ...(f.sinDevolucionAlAnular === undefined ? {} : { sinDevolucionAlAnular: true as const }),
       renglones: f.renglones.map((r) => ({
         lineaCuentaId: r.lineaCuentaId,
         descripcion: r.descripcion,
@@ -203,6 +211,7 @@ export function fichaDelTicketParaLaPantalla(
       })),
       imprimible: f.imprimible,
       ...cargado(f.cargadoAHabitacion),
+      ...(f.cliente === undefined ? {} : { clienteId: f.cliente.id }),
       anulacion:
         f.anulacion === null
           ? null

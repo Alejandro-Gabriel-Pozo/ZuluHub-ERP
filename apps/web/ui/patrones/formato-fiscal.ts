@@ -46,6 +46,11 @@ export function formatearImporte(texto: string): string {
   return formateado.startsWith("-") ? `-$ ${formateado.slice(1)}` : `$ ${formateado}`;
 }
 
+/** Para un importe dentro de una frase: «$» y la cifra no se parten en dos renglones (espacio que no corta). */
+export function formatearImporteSinCortes(texto: string): string {
+  return formatearImporte(texto).replaceAll(" ", "\u00a0");
+}
+
 /** «2.0000» pasa a «2»; «1.5000», a «1,5». */
 export function formatearCantidad(texto: string): string {
   return formatearDecimal(texto, 0);

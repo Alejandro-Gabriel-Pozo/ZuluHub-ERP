@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-045",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El aviso de nota de crédito por una parte lleva acceso directo a hacer la nota; si la nota por el resto ya está en trámite, no pide otra y dice que está en trámite.",
+  "que_cambia": "El texto es el de DEC-CCL-041. Sin construir.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 9; el enunciado, del orquestador. Acta A-94."
+}

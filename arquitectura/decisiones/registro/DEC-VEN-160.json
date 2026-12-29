@@ -1,10 +1,10 @@
 {
   "id": "DEC-VEN-160",
   "fecha": "2026-12-26",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Al anular la última parte de un plato compartido se pregunta qué pasó con el producto; sin respuesta no se anula. Mientras quede otra parte no se pregunta.",
-  "que_cambia": "Antes la pantalla mandaba «Volvió al stock» sin preguntar: no se descontaba lo perdido y el informe decía lo contrario.",
-  "donde": "Orquestador 26/12/2026, hallazgo de Diseño. src/modulos/comandas/casos-de-uso/anulacion-registrada.ts"
+  "estado": "CONFIRMADA",
+  "decision": "Al anular la última parte de un plato compartido se pregunta qué pasó con el producto, sin opción marcada; sin respuesta no se anula. No vuelve entero al stock ni se descuenta dos veces.",
+  "que_cambia": "Sin cita del dueño, supuesto de diseño (#1451): mientras quede otra parte no se pregunta. El dueño pidió confirmarle, con prueba, el caso de una mitad cobrada y la otra anulada.",
+  "donde": "Dueño 26/12/2026 07:49 (vía Padre), acta A-78, cita 2, punto 3. src/modulos/comandas/casos-de-uso/anulacion-registrada.ts"
 }

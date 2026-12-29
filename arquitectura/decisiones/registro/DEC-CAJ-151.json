@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-151",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "De un ticket se devuelve hasta lo cobrado menos lo ya devuelto y lo puesto a favor del cliente, también con permiso especial. La nota posterior documenta lo devuelto.",
+  "que_cambia": "Reemplaza en DEC-VEN-112 que la excepción sin nota no gastaba la nota: ahora toda devolución la gasta. Una devolución se anula y el pendiente reaparece. Lo que supera la nota pendiente va con el permiso; la constancia es por el total y la auditoría separa con y sin nota.",
+  "donde": "Dueño, 28/12/2026, vía Padre: La misma plata no vuelve al cliente dos veces, y el cliente nunca se queda sin lo suyo. Texto del tope dictado por el dueño. Sobre la nota parcial: Sí, que se pueda devolver con la nota y el permiso."
+}

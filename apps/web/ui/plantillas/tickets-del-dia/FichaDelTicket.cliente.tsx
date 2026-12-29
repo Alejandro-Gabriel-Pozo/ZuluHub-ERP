@@ -11,6 +11,8 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { AnularElTicket } from "../cobrar/AnularElTicket.cliente";
 import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
+import { useSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import { TicketDelCliente } from "../cobrar/TicketDelCliente.cliente";
@@ -42,6 +44,8 @@ export type PropsDeFichaDelTicket = Readonly<{
   /** Los textos de la hoja de anular y del «Ticket del cliente» (los mismos de la venta rápida: una sola hoja, un solo papel). */
   textosDeCobrar: TextosDeCobrar;
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
+  /** Solo si quien mira puede compensar (lo decide la página): ver `AnularElTicket`. */
+  accesoACompensar?: Readonly<{ href: string; texto: string }> | undefined;
   /** El papel del ticket (lectura: repetirla no cambia nada ni deja registro). */
   imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
   /** Lo cobrado por medio y las devoluciones hechas (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026); `null` si no se pudo leer (sin «Devolver» ni la sección). */
@@ -68,6 +72,7 @@ export function FichaDelTicket({
   textos,
   textosDeCobrar,
   anular,
+  accesoACompensar,
   imprimir,
   hojaDeDevolver,
   ofreceSinNota,
@@ -78,6 +83,7 @@ export function FichaDelTicket({
 }: PropsDeFichaDelTicket) {
   const router = useRouter();
   const [anulando, setAnulando] = useState(false);
+  const sinConfirmar = useSinConfirmar(`anulacion:${ficha.ticketId}`);
   const [devolviendo, setDevolviendo] = useState(false);
   const [anulandoLaDevolucion, setAnulandoLaDevolucion] = useState<string | null>(null);
   const [huboRechazo, setHuboRechazo] = useState(false);
@@ -301,7 +307,7 @@ export function FichaDelTicket({
                 setAnulando(true);
               }}
             >
-              {textos.anular}
+              {sinConfirmar ? rotuloDeSinConfirmar() : textos.anular}
             </Boton>
           </div>
         </div>
@@ -315,8 +321,13 @@ export function FichaDelTicket({
           }}
           textos={textosDeCobrar}
           deLaMesa={ficha.deLaMesa}
+          quedaAFavor={ficha.quedaAFavorAlAnular}
+          accesoACompensar={accesoACompensar}
           devolucion={
-            ficha.estado === "COBRADO" && hojaDeDevolver !== null
+            // Lo que ya quedó a favor por una nota de crédito no se devuelve otra vez por la caja.
+            ficha.estado === "COBRADO" &&
+            ficha.sinDevolucionAlAnular === undefined &&
+            hojaDeDevolver !== null
               ? devolucionAlAnularDeLaHoja(hojaDeDevolver)
               : null
           }

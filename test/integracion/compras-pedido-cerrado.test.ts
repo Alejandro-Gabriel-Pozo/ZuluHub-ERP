@@ -9,7 +9,7 @@ import { armarMundo, gastoDe, type MundoDePagos } from "./compras-pago-a-cuenta-
 import { codigoDe } from "./concurrencia-apoyo";
 
 /**
- * Volver a pedir lo de un pedido CERRADO a mano (DEC-COM-264; 0283): se avisa y deja seguir; uno abierto sigue impidiéndolo, también con dos pedidos a la vez.
+ * Volver a pedir lo de un pedido CERRADO a mano (DEC-COM-264; 0330): se avisa y deja seguir; uno abierto sigue impidiéndolo, también con dos pedidos a la vez.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000 });
@@ -93,7 +93,7 @@ describe.skipIf(base === null)("compras: volver a pedir lo de un pedido cerrado"
     expect(await pedidos(m)).toBe(2);
   });
 
-  it("REVERSIÓN de 0283: vuelve el candado de 0281 (lo de un pedido cerrado no se puede volver a pedir) y la migración se puede volver a aplicar", async () => {
+  it("REVERSIÓN de 0330: vuelve el candado de 0281 (lo de un pedido cerrado no se puede volver a pedir) y la migración se puede volver a aplicar", async () => {
     const leer = (ruta: string) =>
       readFile(join(import.meta.dirname, "../../migraciones", ruta), "utf8");
     const propia = await montarCompras(base as NonNullable<typeof base>);
@@ -106,10 +106,10 @@ describe.skipIf(base === null)("compras: volver a pedir lo de un pedido cerrado"
         ).rows[0]?.d ?? "";
       expect(await funcion()).toContain("cierre_de_pedido");
       await propia.dueno.query(
-        await leer("reversiones/0283_revertir_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql"),
+        await leer("reversiones/0330_revertir_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql"),
       );
       expect(await funcion()).not.toContain("cierre_de_pedido");
-      await propia.dueno.query(await leer("0283_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql"));
+      await propia.dueno.query(await leer("0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql"));
       expect(await funcion()).toContain("cierre_de_pedido");
     } finally {
       await propia.cerrar();

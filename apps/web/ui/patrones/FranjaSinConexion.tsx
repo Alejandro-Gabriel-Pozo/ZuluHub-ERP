@@ -3,6 +3,7 @@ import { texto as textoDelCatalogo } from "../../../../src/capacidades/vocabular
 import { Icono } from "../iconos/Icono";
 import { YaHayFranja } from "./FranjaDelArmazon.cliente";
 import { useHaySinConfirmar } from "./envios-sin-confirmar";
+import { useHayPendientes } from "./pendientes-de-confirmar";
 import { useEnLinea } from "./useEnLinea";
 import estilos from "./FranjaSinConexion.module.css";
 
@@ -19,7 +20,9 @@ export type PropsDeFranjaSinConexion = Readonly<{
 export function FranjaSinConexion({ texto }: PropsDeFranjaSinConexion) {
   const enLinea = useEnLinea();
   // Con algo mandado sin confirmar no se puede decir que no se envió nada (dueño, 28/12/2026; DEC-VEN-166).
-  const sinConfirmar = useHaySinConfirmar();
+  const enHojas = useHaySinConfirmar();
+  const salidos = useHayPendientes();
+  const sinConfirmar = enHojas || salidos;
   const repetida = useContext(YaHayFranja);
   if (enLinea || repetida) return null;
   return (

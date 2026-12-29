@@ -42,6 +42,8 @@ import type { ErrorDePersistencia } from "../puertos/transacciones";
  * una copia de sus datos viva en otro módulo. Chequeo: `test/integracion/clientes-anonimizar.test.ts` y `anonimizacion-de-partes.test.ts`.
  */
 
+const OPERACIONES_PENDIENTES = "OPERACIONES_PENDIENTES" as const;
+
 /**
  * Una fuente de impedimentos: un módulo que sabe algo de la parte y puede impedir que se anonimice. Devuelve los suyos (vacío: no impide) y NO captura errores: si no
  * puede leer, la excepción corta la transacción y no se anonimiza (falla cerrado). Los módulos que se conecten después (la ficha de cuenta corriente del cliente, CC-1;
@@ -70,9 +72,14 @@ export function crearImpedimentosDeAnonimizacion(
  * y lo que se le debe), en el total o en CUALQUIER centro de costo (un +10 en una sucursal y un −10 en otra suman cero pero siguen siendo saldo). Lee `saldo_de_parte` y
  * su desglose, que mantiene la base. LIMITACIÓN: solo ve lo que ya está asentado en el libro (proveedores, desde que Compras lo conecte); lo que no está en el libro (por
  * ejemplo las cuentas a cobrar de clientes) no lo ve.
+ * Además, con saldo cero, impide si al proveedor le queda una factura, un pago o una nota sin saldar (dueño, 26/12/2026, 3e: «si hay facturas o pagos pendientes, no se anonimiza»): una factura impaga y un
+ * anticipo sin aplicar del mismo monto se compensan en el saldo. Dos ajustes de saldo que se compensan no cuentan.
  */
 export function fuenteDeSaldoDelLibro(
-  saldos: Pick<RepositorioDeSaldos, "saldoDeParte" | "saldoPorCentroDeCosto">,
+  saldos: Pick<
+    RepositorioDeSaldos,
+    "saldoDeParte" | "saldoPorCentroDeCosto" | "hayFacturasOPagosSinSaldar"
+  >,
 ): FuenteDeImpedimentos {
   const cero = importeCero(ARS);
   return async (empresa, parteId) => {
@@ -83,7 +90,10 @@ export function fuenteDeSaldoDelLibro(
         return [{ modulo: "saldos_de_partes", motivo: "SALDO_DISTINTO_DE_CERO" }];
       }
     }
-    return [];
+    // Solo del lado de proveedores: del lado del cliente, la ficha de cuenta corriente ya impide y la seña retenida cuenta en el desglose.
+    return (await saldos.hayFacturasOPagosSinSaldar(empresa, parteId, "A_PAGAR"))
+      ? [{ modulo: "saldos_de_partes", motivo: OPERACIONES_PENDIENTES }]
+      : [];
   };
 }
 
@@ -107,7 +117,7 @@ export function fuenteDeCuentaDelCliente(
  *  Fuentes propias: saldo del libro y cuenta corriente (las de siempre), 1 órdenes de compra PEDIDAS, 4 tickets abiertos, 5 caja abierta con el cliente, 7 diferencias de conciliación ABIERTA o
  *  ESPERANDO_DOCUMENTO y 9 órdenes de compra en BORRADOR. Las otras cuatro de la lista del dueño NO tienen fuente propia (una regla, un lugar; decisión de Padre, 06/12/2026): 2 anticipos o pagos a cuenta
  *  sin aplicar, 3 cuentas a cobrar de clientes, 6 facturas o gastos sin pagar y 8 reintegros en curso viven TODAS en el libro de saldos (compras no tiene otra tabla de plata) y las cubre «saldo distinto
- *  de cero»; una prueba por caso lo demuestra (`test/integracion/clientes-anonimizar-pendientes.test.ts`). Un caso del libro con saldo cero y algo vivo exigiría su propia fuente.
+ *  de cero»; una prueba por caso lo demuestra (`test/integracion/clientes-anonimizar-pendientes.test.ts`). Con saldo cero y algo vivo (factura impaga compensada por un anticipo) lo ve la misma fuente del libro.
  */
 export const FUENTES_EXIGIDAS_PARA_ANONIMIZAR = [
   "SALDO_DEL_LIBRO",
@@ -119,8 +129,6 @@ export const FUENTES_EXIGIDAS_PARA_ANONIMIZAR = [
   "ORDENES_DE_COMPRA_EN_BORRADOR",
 ] as const;
 export type IdDeFuenteDeImpedimentos = (typeof FUENTES_EXIGIDAS_PARA_ANONIMIZAR)[number];
-
-const OPERACIONES_PENDIENTES = "OPERACIONES_PENDIENTES" as const;
 
 /** La fuente de una pregunta de sí o no: si responde que sí, la parte tiene operaciones pendientes en ese módulo. No captura errores: si no puede leer, no se anonimiza (falla cerrado). */
 function fuenteDePendientes(
@@ -152,7 +160,7 @@ export function fuenteDeDiferenciasDeConciliacion(
 
 /** Lo que la anonimización mira de una venta a cuenta: con qué se saldó y si su factura ya salió (lo arma `saldado-de-ventas.ts`). */
 export type LecturasDeLaVentaSaldada = Readonly<{
-  saldado: SaldadoDeVentas;
+  saldado: Pick<SaldadoDeVentas, "deLosTickets">;
   /** Los comprobantes de esa lista que ya salieron (autorizados) y siguen valiendo. */
   emitidos(empresa: EmpresaId, comprobanteIds: readonly string[]): Promise<ReadonlySet<string>>;
 }>;

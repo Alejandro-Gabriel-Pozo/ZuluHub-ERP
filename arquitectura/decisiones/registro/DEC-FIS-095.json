@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-095",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un comprobante en conflicto de número se resuelve resincronizando y reintentando solo con el número siguiente, sin confirmación de una persona en los casos claros.",
+  "que_cambia": "EN ESPERA (lectura del orquestador de A-107: punto de venta propio, «es poco probable»): no se construye, ni la consulta previa a ARCA ni Descartar/Reintentar; se retoma ante un conflicto real. Si se hace: según Fiscal, los casos dudosos van a una persona. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-106 («Ok A»); en espera por acta A-107. La opción y los casos para una persona son enunciado del orquestador y de Fiscal."
+}

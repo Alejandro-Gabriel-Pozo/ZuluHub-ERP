@@ -3,14 +3,17 @@ import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
-import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
+import {
+  importeAJson,
+  importeATexto,
+  sumar,
+  type ImporteJson,
+} from "../../../primitivas/dinero/importe";
 import { esUuidCanonico } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   claveDeLinea,
-  decidirDevolucion,
-  devolucionRespaldadaPorNota,
   devolucionIdDe,
   huellaDeLaDevolucion,
   validarLineasDeDevolucion,
@@ -18,6 +21,7 @@ import {
   type LineaDeDevolucionEntrada,
 } from "../dominio/devolucion";
 import { decidirPorHuella } from "../dominio/huella";
+import { decidirContraElTope, type ErrorDelTope } from "../dominio/tope-de-devolucion";
 import { exigirClave, type ErrorDeClave } from "../dominio/idempotencia-de-operacion";
 import { motivoObligatorio } from "../dominio/texto";
 import type { ErrorAlEgresar } from "../egreso/contrato";
@@ -30,7 +34,7 @@ import {
 } from "./comun";
 import type { DependenciasDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
-import { devueltoConRespaldoDeLaCobranza } from "./devuelto-con-respaldo";
+import { devueltoDeLaCobranza } from "./devuelto-de-la-cobranza";
 import {
   escribirDevolucionEnTx,
   ORIGEN_DE_LA_COBRANZA,
@@ -68,8 +72,8 @@ type ErrorPropio =
   | "COBRANZA_DE_OTRA_SUCURSAL"
   | "SIN_COBRO_PARA_DEVOLVER"
   | "DEVOLUCION_NO_DISPONIBLE"
-  /** C2: el ticket está facturado y las notas de crédito AUTORIZADAS no cubren lo ya devuelto más esta devolución. */
-  | "DEVOLUCION_REQUIERE_NOTA_DE_CREDITO"
+  /** El tope del ticket (dueño, 28/12/2026) y la nota de crédito que pide un ticket facturado (C2). */
+  | ErrorDelTope
   /** CCB-2 (DEC-CVC-029): un cobro de la cobranza sigue vinculado a un comprobante de venta cargado: primero se desvincula. */
   | "COBRO_CON_FACTURA_VINCULADA"
   | "CLAVE_REUTILIZADA";
@@ -84,7 +88,7 @@ export type ErrorAlDevolverDinero =
  * mismo; otra huella con la misma clave → `CLAVE_REUTILIZADA`), la cobranza (existe en la empresa, es de la sucursal de la caja, algo para devolver y la suma no lo supera:
  * ayuda temprana, la cerradura es la base de DM-1) y, por cada línea EN ORDEN, el egreso (`registrarEgresoEnTx`: sesión y jornada abiertas, medio y cuenta válidos) y su acto.
  * Todas las líneas, su auditoría `DEVOLUCION_REGISTRADA` (sin nombres ni datos de tarjeta) o nada. Una línea en efectivo que dejaría el efectivo esperado de la sesión por debajo de cero BLOQUEA toda la devolución (`CAJA_SIN_EFECTIVO_SUFICIENTE`, DEC-CAJ-103; el cliente
- * recupera su plata por otro medio, que no se mide) y no se escribe ninguna línea. C2 (dueño, 17/12/2026; supera a «NO consulta Facturación»): con el ticket FACTURADO, lo ya devuelto con respaldo más esta devolución no puede superar lo acreditado por notas de crédito AUTORIZADAS (`DEVOLUCION_REQUIERE_NOTA_DE_CREDITO`); la excepción exige `sinNotaDeCredito`, el permiso `devoluciones.registrar_sin_nota_de_credito` y el motivo, y deja la constancia `devolucion_sin_nota_de_credito` y su auditoría en la misma transacción. Ticket sin factura: sin cambios.
+ * recupera su plata por otro medio, que no se mide) y no se escribe ninguna línea. El tope es `cobrado − devuelto − puesto a favor` (`decidirContraElTope`, dueño 28/12/2026). C2 (dueño, 17/12/2026): con el ticket FACTURADO, lo que las notas de crédito AUTORIZADAS no cubren exige `sinNotaDeCredito`, el permiso `devoluciones.registrar_sin_nota_de_credito` y el motivo, y deja la constancia `devolucion_sin_nota_de_credito` y su auditoría en la misma transacción.
  */
 function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNota: boolean) {
   return async function devolverDinero(
@@ -188,35 +192,25 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
             ORIGEN_DE_LA_COBRANZA,
             entrada.cobranzaId,
           );
-          if (devolvible.unidades <= 0n) return err("SIN_COBRO_PARA_DEVOLVER");
-          const decidida = decidirDevolucion({ devolvible, lineas: entrada.lineas });
-          if (!decidida.ok) return decidida;
-
-          // C2: un ticket facturado solo devuelve lo que sus notas de crédito AUTORIZADAS respaldan; lo demás, con el permiso explícito. Sin las lecturas que trae la composición, falla cerrado.
+          // El tope (dueño, 28/12/2026) y la nota de un ticket facturado (C2). Sin las lecturas que trae la composición, falla cerrado.
           if (tx.facturacionDeLaCobranza === undefined || tx.devolucionesSinNota === undefined) {
             return err("DEVOLUCION_NO_DISPONIBLE");
           }
-          const { devolucionesSinNota } = tx;
           const facturacion = await tx.facturacionDeLaCobranza(empresaId, entrada.cobranzaId);
           if (facturacion === null) return err("COBRANZA_NO_ENCONTRADA");
-          let sinNotaUsada = false;
-          if (facturacion.facturado) {
-            const yaDevueltoConRespaldo = await devueltoConRespaldoDeLaCobranza(
-              { movimientosDeDinero: tx.movimientosDeDinero, devolucionesSinNota },
-              empresaId,
-              entrada.cobranzaId,
-            );
-            const respaldada = devolucionRespaldadaPorNota({
-              facturado: true,
-              acreditadoFirme: facturacion.acreditadoFirme,
-              yaDevueltoConRespaldo,
-              estaDevolucion: decidida.valor.total,
-            });
-            if (!respaldada) {
-              if (!sinNota) return err("DEVOLUCION_REQUIERE_NOTA_DE_CREDITO");
-              sinNotaUsada = true;
-            }
-          }
+          const devuelto = (await devueltoDeLaCobranza(tx, empresaId, entrada.cobranzaId)).total;
+          const cobrado = sumar(devolvible, devuelto);
+          if (cobrado.unidades <= 0n) return err("SIN_COBRO_PARA_DEVOLVER");
+          const decidida = forma.valor;
+          const contraElTope = decidirContraElTope({
+            ...facturacion,
+            cobrado,
+            devuelto,
+            estaDevolucion: decidida.total,
+            sinNota,
+          });
+          if (!contraElTope.ok) return contraElTope;
+          const { excepcion } = contraElTope.valor;
 
           const escrita = await escribirDevolucionEnTx(tx, contexto, previo.valor.persona, {
             cajaId: entrada.cajaId,
@@ -226,17 +220,18 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
             devolucionId,
             huella,
             motivo: motivo.valor,
-            lineas: decidida.valor.lineas,
-            total: decidida.valor.total,
+            lineas: decidida.lineas,
+            total: decidida.total,
           });
           if (!escrita.ok) return escrita;
           const { actos } = escrita.valor;
-          if (sinNotaUsada && tx.devolucionesSinNota !== undefined) {
+          // La constancia va por el total del pedido (la base exige la suma de sus líneas, 0197); cuánto fue con nota y cuánto sin nota queda en su auditoría.
+          if (excepcion !== null && tx.devolucionesSinNota !== undefined) {
             await tx.devolucionesSinNota.insertar({
               empresa: empresaId,
               devolucionId,
               cobranzaId: entrada.cobranzaId,
-              importe: decidida.valor.total,
+              importe: decidida.total,
               motivo: motivo.valor,
               autorizadaPor: previo.valor.persona,
               autorizadaEn: contexto.ahora,
@@ -248,7 +243,9 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
               despues: {
                 devolucionId,
                 cobranzaId: entrada.cobranzaId,
-                importeTotal: importeATexto(decidida.valor.total),
+                importeTotal: importeATexto(decidida.total),
+                importeConNota: importeATexto(excepcion.conNota),
+                importeSinNota: importeATexto(excepcion.sinNota),
                 motivo: motivo.valor,
               },
             });

@@ -711,7 +711,7 @@ describe.skipIf(base === null)("facturación: certificados, ticket de acceso e i
         // Vaciar una tabla a la que apuntan otras exige nombrarlas todas (también el puntero de ventas de 0029 la nota aplicada a la cuenta de 0199 y la factura cargada de 0207): el disparador frena el vaciado igual.
         denegado(
           await intento(dueno)(
-            "truncate comprobante, comprobante_linea, comprobante_alicuota, intento_arca, documento_de_ticket, nota_de_credito_aplicada_a_cuenta, factura_cargada_a_cuenta",
+            "truncate comprobante, comprobante_linea, comprobante_alicuota, intento_arca, documento_de_ticket, nota_de_credito_aplicada_a_cuenta, factura_cargada_a_cuenta, facturacion_de_estadia, cargo_facturado",
           ),
         );
         const id = randomUUID();

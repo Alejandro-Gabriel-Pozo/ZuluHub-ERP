@@ -49,6 +49,8 @@ export interface RepositorioDeNotasAplicadas {
   asignadoDelTicket(empresa: EmpresaId, ticketId: string): Promise<Importe>;
   /** Σ de lo asignado a la cuenta del cliente por las notas APLICADAS de esa factura cargada (cero si ninguna). */
   asignadoDeLaFactura(empresa: EmpresaId, facturaId: string): Promise<Importe>;
+  /** Los asientos de saldo a favor (el excedente) que dejaron las notas APLICADAS de ese ticket. */
+  excedentesDelTicket(empresa: EmpresaId, ticketId: string): Promise<readonly string[]>;
   insertar(nueva: NotaAplicadaNueva): Promise<void>;
 }
 
@@ -113,6 +115,20 @@ export function crearRepositorioDeNotasAplicadas(
         .where("resultado", "=", "APLICADA")
         .executeTakeFirstOrThrow();
       return importeDesdeTexto(ARS, f.total);
+    },
+
+    async excedentesDelTicket(empresa, ticketId) {
+      if (!esUuidCanonico(ticketId)) return [];
+      const filas = await db
+        .selectFrom("nota_de_credito_aplicada_a_cuenta")
+        .select("excedente_asiento_id")
+        .where("empresa_id", "=", empresa)
+        .where("ticket_id", "=", ticketId)
+        .where("resultado", "=", "APLICADA")
+        .execute();
+      return filas.flatMap((f) =>
+        f.excedente_asiento_id === null ? [] : [f.excedente_asiento_id],
+      );
     },
 
     async insertar(nueva) {

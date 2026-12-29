@@ -1,3 +1,4 @@
+import { crearRepositoriosDeSalon } from "../../src/modulos/salon/publico";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import {
@@ -48,7 +49,11 @@ export async function montarComandas(base: BaseDePruebas, conexiones = 14) {
   const m = await montarVentas(base, {
     conexiones,
     ajustarTx: (tx: TxDePrueba): TxDePrueba => {
-      const conComandas = { ...tx, ...crearRepositoriosDeComandas(tx.db) };
+      const conComandas = {
+        ...tx,
+        ...crearRepositoriosDeSalon(tx.db), // comandas pregunta al salón si la cuenta ya se mostró
+        ...crearRepositoriosDeComandas(tx.db),
+      };
       return {
         ...conComandas,
         autorizacion: {
