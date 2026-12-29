@@ -12,6 +12,7 @@ import {
 } from "../../src/composicion/pedidos-de-pago-web";
 import { nuevoId, valorDe } from "./clientes-apoyo";
 import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
+import { numeroUnico } from "./unicos";
 import { armarMundo, gastoDe, pagoACuenta, type MundoDePagos } from "./compras-pago-a-cuenta-apoyo";
 
 /**
@@ -46,7 +47,7 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
     consultas: () => c.consultas,
     respuesta: { registrar: () => undefined },
   });
-  const conPedido = async () => {
+  const conPedido = async (importe = "100.00") => {
     const m = await armarMundo(c);
     valorDe(
       await c.casos.configurarDestinatarioDePedidos(m.e.gerente, {
@@ -58,7 +59,7 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
       valorDe(
         await c.casos.enviarPedidoDePago(m.e.gerente, {
           clave: nuevoId().replaceAll("-", ""),
-          facturas: [{ comprobanteId: factura, importe: "100.00" }],
+          facturas: [{ comprobanteId: factura, importe }],
         }),
       ).pedidos[0]?.pedidoId ?? "";
     return { m, factura, pedidoId };
@@ -131,6 +132,56 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
     expect((await ficha()).facturas[0]?.pago).toBeNull();
     expect((await ficha()).pagadas).toBeNull();
   });
+
+  it.each([["la nota entra antes del pago"], ["el pago entra antes que la nota"]])(
+    "con nota de crédito y «Declarar pago» no dice que se pagó más de lo pagado: %s",
+    async (orden) => {
+      const { m, factura, pedidoId } = await conPedido("12100.00");
+      const proveedorId = (
+        await c.dueno.query(
+          "select proveedor_id as p from comprobante_de_proveedor where id = $1",
+          [factura],
+        )
+      ).rows[0] as { p: string };
+      const nota = async () =>
+        valorDe(
+          await c.casos.registrarNotaDeCredito(m.e.gerente, {
+            clave: nuevoId(),
+            proveedorId: proveedorId.p,
+            facturaId: factura,
+            nota: {
+              tipo: "NOTA_CREDITO_A",
+              puntoDeVenta: 5,
+              numero: numeroUnico(),
+              fecha: "2026-11-10",
+              importes: [{ alicuota: "0", neto: "1210.00" }],
+              totalSegunNota: "1210.00",
+            },
+          }),
+        );
+      const pago = async () =>
+        valorDe(
+          await c.casos.declararPago(m.e.gerente, {
+            clave: nuevoId(),
+            comprobanteId: factura,
+            fechaDePago: "2026-10-11",
+            medio: "TRANSFERENCIA",
+            delPedido: { pedidoId, esElPago: true },
+          }),
+        );
+      if (orden.startsWith("la nota")) {
+        await nota();
+        await pago();
+      } else {
+        await pago();
+        await nota();
+      }
+      const r = await fichaDelPedidoDePago(dependencias(), m.e.gerente, pedidoId);
+      if (!r.ok) throw new Error(JSON.stringify(r.error));
+      expect(r.dato.facturas[0]?.pago).toBeNull();
+      expect(r.dato.pagadas).toBeNull();
+    },
+  );
 
   it("un correo que no salió dice su causa (la que guardó el envío real); otra empresa no la ve", async () => {
     const { m, pedidoId } = await conPedido();

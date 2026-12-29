@@ -67,7 +67,8 @@ export function estadoDePagoDeLaLinea(
 ): Readonly<{ pagado: bigint; pendiente: bigint }> | null {
   if (s.anulada) return null;
   const { queda } = situacionDeLaLinea(s);
-  if (s.pago === null && s.acreditado > 0n && s.pendiente < s.pedido) return null;
+  // También con un pago directo: ese pago paga lo que queda DESPUÉS de la nota, así que «pagado todo lo pedido» sería falso.
+  if (s.acreditado > 0n && s.pendiente < s.pedido) return null;
   return { pagado: s.pedido - queda, pendiente: queda };
 }
 

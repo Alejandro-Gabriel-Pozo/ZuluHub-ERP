@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { fechaYHoraParaMostrar } from "../../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
-import { formatearImporte } from "../../../patrones/formato-fiscal";
+import { formatearImporte, formatearImporteSinCortes } from "../../../patrones/formato-fiscal";
 import { facturasParaElegir } from "../cuenta/modelo-de-pagos";
 import { RUTA_DE_PEDIDOS_DE_PAGO, rutaDeLaFactura } from "../rutas-de-compras";
 import { estadoDelPedido, type EstadoDelPedido } from "./modelo-de-pedidos";
@@ -60,8 +60,8 @@ export function PantallaDeDetalleDePedido({
     return pago === null ? null : (
       <span className={estilos["suave"]}>
         {textos.pagadoPendiente
-          .replace("{pagado}", formatearImporte(pago.pagado))
-          .replace("{pendiente}", formatearImporte(pago.pendiente))}
+          .replace("{pagado}", () => formatearImporteSinCortes(pago.pagado))
+          .replace("{pendiente}", () => formatearImporteSinCortes(pago.pendiente))}
       </span>
     );
   };

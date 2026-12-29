@@ -35,6 +35,10 @@ describe("lo pagado y lo que falta de una línea del pedido", () => {
   it("si lo que falta bajó por una anulación o una nota de crédito, no dice «pagado»", () => {
     expect(estado({ anulada: true, pendiente: 0n })).toBeNull();
     expect(estado({ acreditado: 3_000n, pendiente: 7_000n })).toBeNull();
+    // Con pago directo tampoco: pagó lo que quedaba después de la nota (antes o después del pago se ve igual).
+    expect(
+      estado({ pago: { id: "p", esDelPedido: true }, acreditado: 1_000n, pendiente: 0n }),
+    ).toBeNull();
     // Una nota que no llegó a tocar lo pedido no esconde nada.
     expect(estado({ acreditado: 1_000n, pendiente: 12_000n })).toEqual({
       pagado: 0n,
