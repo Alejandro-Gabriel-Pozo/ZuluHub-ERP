@@ -1663,7 +1663,7 @@ Esto NO es ningún «mergeá» ni autoriza migrar.
 ```
 
 - Anotaciones del orquestador (no son palabras del dueño):
-  - El punto 5 de la cita 3 («CBU sin confirmar») fue reemplazado después por el dueño, el 25/12 por la tarde: el número del CBU sale en el mail solo si está confirmado; «CBU sin confirmar» deja de existir; sin confirmar o «Con problema», se elige confirmarlo en el momento o mandar con «CBU pendiente», sin número, titular, banco ni alias. Las palabras literales de esas respuestas todavía no están en las actas.
+  - El punto 5 de la cita 3 («CBU sin confirmar») fue reemplazado después por el dueño, el 25/12 por la tarde: el número del CBU sale en el mail solo si está confirmado; «CBU sin confirmar» deja de existir; sin confirmar o «Con problema», se elige confirmarlo en el momento o mandar con «CBU pendiente», sin número, titular, banco ni alias. Las palabras literales están en A-96.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
 
@@ -1765,7 +1765,108 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
 - Anotaciones del orquestador y de Registro (no son palabras del dueño):
   - El dueño respondió a un archivo del orquestador con los puntos numerados; los enunciados y las opciones de ese archivo no están copiados acá.
   - Decisiones asentadas con esta acta: DEC-FIS-083 (punto 1; corrige DEC-FIS-080 y DEC-FIS-081), DEC-CCL-043 (2), DEC-COM-266 (5 y 6), DEC-RES-129 (10), DEC-RES-128 (11), DEC-RES-130 (12), DEC-FIS-084 (13 d y e), DEC-RES-131 (23) y DEC-CCL-044 (24).
-  - El punto 7 lo asienta Pagos (DEC-COM-267). Los puntos 8, 13 a a c y 15 a 22 esperan el enunciado para asentarse.
-  - La decisión del 08/12 sobre la penalidad que nombra el punto 12 no se encontró en las actas ni en los repositorios: queda con la cita de este punto.
+  - El punto 7 lo asienta Pagos (DEC-COM-267). Con los enunciados de abajo se asentaron además: DEC-COM-268 (3), DEC-COM-269 (4), DEC-FIS-085 (8 a a c), DEC-RES-132 (8 d), DEC-CCL-045 (9), DEC-FIS-087 (13 a a c) y DEC-AUD-008 a DEC-AUD-015 (15 a 22). Los puntos 14 y 25 a 29 no llevan decisión.
+  - La decisión del 08/12 sobre la penalidad que nombra el punto 12 no está localizada (ni en las actas ni en los repositorios, ni en las notas del orquestador): queda con la cita de este punto.
+  - Enunciados del orquestador a los que respondió el dueño (no son palabras del dueño; la flecha indica la respuesta que el orquestador resume):
+
+```text
+- 3 (COM): proveedor que ya existía y recibe su primer contacto: ¿espera de 30 días para confirmar el CBU? → respuesta A (misma persona espera 30 días; otra con permiso confirma enseguida; el pedido puede salir con «CBU nuevo sin confirmar»). Crear DEC.
+- 4 (COM): al anonimizar un proveedor con CBU «Con problema», ¿se vacían quién avisó y el detalle? → A (se vacían; queda quién lo registró y cuándo; desde ahora la auditoría deja de guardar el nombre de quien avisó). Crear DEC.
+- 8 (FIS): (a) vencimiento de pago de la factura de la estadía = hoy de fábrica (si el cliente tiene plazo cargado, ese); (b) alícuota de IVA vigente al facturar; la NC de una seña usa la alícuota con que salió la seña; (c) la factura sale sin precio de lista ni descuento por ahora (pendiente: elegir si se muestra el descuento, de fábrica «no mostrar»); (d) el tipo de habitación vendido NO queda sin guardar: se guarda en cada noche nueva, columna que admite vacío (respuesta NO). Crear DEC (puede ir junta o 2).
+- 9 (CCL/VEN): texto al anular una venta con nota de crédito por una parte: «Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto.» → sí, con acceso directo a hacer la nota; si ya está en trámite, dice que está en trámite. Crear DEC.
+- 13 a, b, c (FIS): a) aviso en la cuenta de una noche facturada que se quiere cambiar: «Esta noche ya está facturada en {factura}. Para cambiarla, hacé antes la nota de crédito de esa factura.» (a quien no puede hacer la nota, decirle a quién pedírsela); b) en el renglón de la noche: «Facturada en {factura}» con acceso «Ver factura»; c) columna «Motivo» de «Pendientes de facturar»: «Lista para facturar». → sí a los tres.
+- 15 a 22 (auditoría, tema CAJ/AUD según tu lista de familias): 15 reporte diario de excepciones por usuario; 16 motivo obligatorio al quitar un plato después de imprimir la cuenta; 17 motivo obligatorio al marcar «no vino»; 18 explicación obligatoria al reconocer una diferencia de arqueo; 19 anular un ticket cargado a cuenta corriente: ¿solo administrador o aviso al gerente?; 20 corregir un cobro de efectivo a otro medio: ¿administrador o segundo usuario?; 21 anular un consumo cargado a una habitación: ¿permiso propio delegable?; 22 arqueo ciego (diferencia después de declarar lo contado): ¿sí o no? → respuestas del dueño en A-94 (15 sí, mismo resumen/«Para revisar»; 16 sí; 17 sin motivo obligatorio; 18 sí sin impedir cierre; 19 aviso al gerente; 20 segundo usuario; 21 sí; 22 sí por empresa). Todas con «después de migrar salvo lo que no lleve migración, sirva solo y no repita el ensayo».
+- 14 y 25 a 29: sin DEC (aviso de próximo texto y tareas operativas).
+```
+
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-95. Etapa 1 de Pagos, informe y mail del lote (respuestas del 25/12 a las 14:36)
+
+- Fecha: 25/12/2026 (hora de Argentina, 14:36)
+- Mensaje del dueño (quien: dueño), completo y como lo copió el orquestador:
+
+```text
+RESPUESTAS (25/12, tanda de las 14:36)
+
+ETAPA 1: apruebo los diez textos (10 al 25) y los 30 días del texto 17. Ese aviso no traba. Pagos puede construirla en rama, sin que entre a main hasta migrar el hotel.
+INFORME: apruebo «Ticket», «Producto» y «Cuenta».
+
+LOTE: CAMBIO EL MAIL. Un mail por proveedor, con un solo CBU. Reemplaza lo que dije de un mail para varios proveedores.
+
+Asunto: Solicitud de pago PP-000041 · Almacén Los Ceibos SRL · $ 201.000,00
+
+Hola. Solicitamos el pago por transferencia de estas facturas:
+
+| Factura | Sucursal | Monto |
+|---|---|---|
+| A 0005-00001187 | Centro | $ 121.000,00 |
+| A 0005-00001190 | Lago | $ 80.000,00 |
+| Total | | $ 201.000,00 |
+
+Pagar antes del: 30/12/2026
+
+Datos para la transferencia
+Titular: Almacén Los Ceibos SRL
+CUIT: 30-00000000-1
+Banco: Banco del Ejemplo
+CBU: 0000000000000000000001
+Alias: ceibos.almacen
+
+Nota: (solo si se escribió una)
+
+Al pagar, respondé este correo con el comprobante de la transferencia y, si hubo, el certificado de retención.
+
+REGLAS
+- Tabla de verdad, que se lea bien en el celular, y también una versión de texto simple.
+- «Pagar antes del» es el vencimiento más próximo. Si no hay, no sale.
+- Si una factura tiene un pago parcial, el monto es lo que falta pagar.
+- Alias, sin confirmar y pendiente: como ya estaba decidido.
+- Si se tildan facturas de varios proveedores, se arma un pedido y un mail por cada uno. Antes de enviar avisa: «Se van a mandar {n} mails, uno por proveedor.»
+- Si uno falla, los demás salen igual. Muestra cuál falló y se reintenta solo ese, sin repetir los otros.
+
+TEXTOS DEL LOTE
+- 1, 2, 7 y 9: reemplazados por los del mail de arriba.
+- 41: queda solo el número de factura, sin el proveedor.
+- 37: «Los archivos de {proveedor} pesan más de lo que admite un mail. Sacá facturas o mandalo sin archivos.»
+- 27, 29, 30, 31, 36, 38, 39 y 40: aprobados.
+- El aviso a administración cuando cambia una factura ya pedida: mostrámelo antes de construir.
+
+Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-96. CBU sin confirmar, reintento del cobro y «Cobrar deuda» (respuestas del 25/12 a las 15:57)
+
+- Fecha: 25/12/2026 (hora de Argentina, 15:57)
+- Mensaje del dueño (quien: dueño), completo y como lo copió el orquestador:
+
+```text
+RESPUESTAS (25/12, tanda de las 15:57)
+
+1. CBU SIN CONFIRMAR: cierro esa puerta. Reemplaza lo que dije antes.
+- El número sale en el mail solo si está confirmado. Lo controla el servidor al enviar, no solo la pantalla.
+- Si está sin confirmar o «Con problema», al enviar se elige: confirmarlo ahora, o mandar el pedido con «CBU pendiente», sin número, titular, banco ni alias. La línea «CBU sin confirmar» deja de existir en el mail.
+- Confirmar pide con quién se habló, por qué medio y cuándo, por un contacto que ya teníamos. También vale un comprobante de una transferencia anterior a ese mismo CBU que el proveedor haya cobrado bien.
+- Si cambia el número, vuelve a «sin confirmar».
+- Si alguien cambia el CBU mientras otro envía, sale el confirmado o no sale. Nunca uno a medias. Con prueba de las dos acciones a la vez.
+- Decime cómo se manda el CBU cuando se confirma después de enviar. Hoy el reenvío está en la etapa 4: si hace falta, adelantá solo eso, sin duplicar el pedido.
+Mostrame los textos nuevos antes de darlos por cerrados.
+
+2. #1422, REINTENTO CON OTRAS MARCAS. Aclarame este caso: se cobra, se corta la red antes de ver la respuesta, el cajero cambia una marca y vuelve a cobrar. ¿Cobra dos veces?
+- El mismo intento con otro contenido no puede cobrar de nuevo: se rechaza y muestra el cobro que ya entró.
+- Si no se sabe si el anterior entró, la pantalla lo averigua antes de dejar cobrar otra vez.
+- Tiene que quedar resuelto, con prueba, antes de mergear la pantalla.
+
+3. #1422, PRUEBAS. Confirmame que existe y pasa la de dos cajas cobrando la misma deuda a la vez. No la nombraste.
+
+4. PANTALLA «COBRAR DEUDA». Si el importe supera lo marcado, el resto va a la deuda más vieja: mostrá antes de confirmar cuánto va a cada ticket, y que el comprobante diga lo mismo.
+
+Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

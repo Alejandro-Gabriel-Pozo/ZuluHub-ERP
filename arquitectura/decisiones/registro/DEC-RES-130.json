@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Al cancelar se propone según la política del hotel devolver, retener todo o parte, o dejar a favor si el cliente está identificado; la persona puede cambiarlo, con registro.",
-  "que_cambia": "Fábrica (dueño, 08/12): con menos de 48 horas se retiene. Retenido más devuelto más a favor es la seña cobrada. Una sola cancelación aunque haya doble clic o dos personas. Si retener lleva más trabajo, queda pendiente de resolver.",
-  "donde": "Dueño 29/12/2026 (vía Padre), punto 12. Texto completo: acta A-94."
+  "que_cambia": "Fábrica (la de 08/12 no localizada): con menos de 48 horas se retiene. Retenido más devuelto más a favor es la seña cobrada. Una sola cancelación aunque haya doble clic o dos personas. Si retener lleva más trabajo, queda pendiente de resolver.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 12: «Sí hay decisión mía, del 08/12: la penalidad la configura cada hotel». Acta A-94."
 }
