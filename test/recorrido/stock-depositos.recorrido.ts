@@ -511,6 +511,55 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de depósitos de stoc
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("lote ya vencido (DEC-STK-039): doble toque en «Registrar» no carga; «Corregir la fecha» deja el foco en «Vence»; «Cargar igual» carga un movimiento y un lote, en la entrada y en la carga inicial", async () => {
+    const lotesDe = async (articulo: string) =>
+      (
+        await mundo.mundo.dueno.query<{ lotes: string; existencia: string }>(
+          `select (select count(*) from lote where articulo_id = $1 and not es_sin_asignar)::text as lotes,
+                  (select coalesce(sum(existencia), 0)::text from saldo_de_stock where articulo_id = $1) as existencia`,
+          [articulo],
+        )
+      ).rows[0];
+    const controlado = async () => {
+      const { articulo } = await articuloDeBase(mundo.mundo.dueno, { empresa: mundo.empresa });
+      await pagina.goto(`${mundo.url}/stock/lotes?articulo=${articulo}`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByRole("button", { name: "Controlar por lote" }).click();
+      await pagina.getByRole("button", { name: "Dejar de controlar" }).waitFor();
+      return articulo;
+    };
+    for (const ruta of ["movimientos/entrada", "carga-inicial"]) {
+      const articulo = await controlado();
+      await pagina.goto(`${mundo.url}/stock/${ruta}`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Artículo").selectOption(articulo);
+      await pagina.getByLabel("Cantidad").fill("5");
+      await pagina.getByLabel("Lote", { exact: true }).fill("L-V");
+      await pagina.getByLabel("Vence", { exact: true }).fill("2020-01-01");
+      // En la carga inicial, el depósito de las pruebas anteriores ya tiene existencia: primero sale ese aviso.
+      if (ruta === "carga-inicial") {
+        await pagina.getByRole("button", { name: "Registrar" }).click();
+        await pagina.getByText("Este depósito ya tiene existencia", { exact: false }).waitFor();
+      }
+      await pagina.getByRole("button", { name: "Registrar" }).dblclick();
+      const cuadro = pagina.getByRole("dialog");
+      await cuadro.waitFor();
+      expect(await lotesDe(articulo)).toEqual({ lotes: "0", existencia: "0" });
+      await cuadro.getByRole("button", { name: "Corregir la fecha" }).click();
+      await cuadro.waitFor({ state: "hidden" });
+      await expect
+        .poll(() => pagina.evaluate(() => document.activeElement?.getAttribute("name") ?? ""))
+        .toMatch(/^loteVence/);
+      await pagina.getByRole("button", { name: "Registrar" }).click();
+      await cuadro.waitFor();
+      await pagina.waitForTimeout(700);
+      await cuadro.getByRole("button", { name: "Cargar igual" }).dblclick();
+      await pagina.waitForURL((url) => url.pathname !== `/stock/${ruta}`);
+      await pagina.waitForLoadState("networkidle");
+      expect(await lotesDe(articulo)).toEqual({ lotes: "1", existencia: "5.0000" });
+    }
+  });
+
   it("una Entrada de un artículo controlado por lote pide «Lote» y «Vence», se registra una sola vez (doble clic) y el lote aparece en «Lotes» con su vencimiento", async () => {
     const { articulo } = await articuloDeBase(mundo.mundo.dueno, { empresa: mundo.empresa });
     await pagina.goto(`${mundo.url}/stock/lotes?articulo=${articulo}`);

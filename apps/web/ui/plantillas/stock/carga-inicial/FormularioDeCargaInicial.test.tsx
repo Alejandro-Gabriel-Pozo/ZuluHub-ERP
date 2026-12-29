@@ -1,3 +1,4 @@
+import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "../../venta/useAperturaDelCobro.cliente";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -146,6 +147,8 @@ describe("FormularioDeCargaInicial", () => {
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
     await expect.element(registrar()).toBeEnabled();
     tocar(registrar());
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    await new Promise((listo) => setTimeout(listo, ESPERA_AL_ABRIR_EL_COBRO_MS + 50));
     await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Cargar igual" }));
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
     expect(accion.mock.calls[2]?.[1].get("confirmar")).toBe("1");

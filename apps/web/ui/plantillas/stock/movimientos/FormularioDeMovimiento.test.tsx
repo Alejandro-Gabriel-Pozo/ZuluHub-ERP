@@ -1,3 +1,4 @@
+import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "../../venta/useAperturaDelCobro.cliente";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -266,7 +267,13 @@ describe("FormularioDeMovimiento", () => {
 
     tocar(page.getByRole("button", { name: "Registrar" }));
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
-    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Cargar igual" }));
+    const cargar = page.getByRole("dialog").getByRole("button", { name: "Cargar igual" });
+    await expect.element(cargar).toBeVisible();
+    // Recién abierto, el segundo toque de un doble toque no carga (nadie leyó el aviso).
+    tocar(cargar);
+    expect(accion).toHaveBeenCalledTimes(2);
+    await new Promise((listo) => setTimeout(listo, ESPERA_AL_ABRIR_EL_COBRO_MS + 50));
+    await userEvent.click(cargar);
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
     expect(accion.mock.calls[2]?.[1].get("confirmarVencido")).toBe("1");
     expect(accion.mock.calls[2]?.[1].get("loteVence")).toBe("2026-12-01");
