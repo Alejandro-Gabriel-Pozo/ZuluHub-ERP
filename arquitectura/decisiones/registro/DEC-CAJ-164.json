@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-164",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Al salir de «Contar» y volver se cancela el cierre y se puede cobrar; lo ya contado queda registrado.",
+  "que_cambia": "Así salir y volver a entrar no sirve para ver la diferencia y corregir el conteo. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 36 (enunciado del orquestador)."
+}

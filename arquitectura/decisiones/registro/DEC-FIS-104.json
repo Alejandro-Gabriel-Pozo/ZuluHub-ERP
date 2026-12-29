@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-104",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "A la factura hecha a mano se le pueden sumar servicios.",
+  "que_cambia": "Falta contestar si conviene permitir descuento. Sin construir. A-115: entra antes de migrar, según la lista que confirme el dueño.",
+  "donde": "Dueño 29/12/2026, acta A-111, C17."
+}

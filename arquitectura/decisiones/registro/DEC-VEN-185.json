@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-185",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Anular un solo plato de un ticket cobrado se construye después de migrar; mientras tanto se usa «Devolver» por el importe y se avisa «La devolución no devuelve el producto al stock.»",
+  "que_cambia": "Si el plato no se consumió se corrige con un ajuste. Cuando se construya, elegir el renglón devuelve la plata, resuelve el stock y deja pendiente la nota de crédito, todo junto o nada. A-115: entra antes de migrar, según la lista que confirme el dueño.",
+  "donde": "Dueño 29/12/2026, acta A-114, punto 47."
+}

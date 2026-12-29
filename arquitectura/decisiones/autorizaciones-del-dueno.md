@@ -2122,3 +2122,322 @@ Sí, dejalo como está
   - INTERPRETACIÓN, no decisión: sí a las dos; no se cambia el registro de «mostrada».
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-111. Respuestas a la auditoría, parte 2: facturación
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño): texto completo del archivo que adjuntó, como lo copió el orquestador.
+
+```text
+RESPUESTAS A LA AUDITORÍA, PARTE 2: FACTURACIÓN (29/12)
+
+Criterio: si una regla la propuso la sesión u otro asistente y choca con algo que dije yo con mis palabras, vale lo mío. El sistema avisa y el negocio decide, salvo que se duplique plata, se mezclen empresas, se salteen permisos o la norma lo prohíba.
+
+RESUMEN
+D1 b · D2 encendida · D3 construir, con un cambio · D4 construir · D5 varias facturas · D6 tope por ahora · C6 dejarla · C17 sumar servicios · seña mal cargada: B · resto de C: como recomienda Auditoría, salvo C1, C4, C9, C10 y C16, que van abajo.
+
+GRUPO D
+
+D1. (b) Botón «Resincronizar» en el Detalle, para el gerente y delegable. Va antes de que el hotel facture por el sistema, porque no lleva migración.
+- Lo que dije en A-107 (que es poco probable) no era un pedido de no construirlo.
+- Antes de resincronizar, consulta en ARCA el comprobante de ese número. Si es nuestro, lo registra; no emite otro.
+- Reintentar y descartar también tienen que tener pantalla (C4). No se descarta sin la respuesta de ARCA de que no lo autorizó.
+- El mensaje de quien está facturando dice qué pasó y a quién pedírselo.
+- Doble clic o dos personas a la vez: un solo comprobante.
+
+D2. ENCENDIDA de fábrica, como dije el 14/11. El gerente la puede apagar desde su configuración, sin pasar por la plataforma. En las empresas que ya existen no cambia sola: listámelas y decido.
+- La hoja del 26/11 decía «Sí (todo nace cerrado)» y no avisaba que cambiaba lo del 14/11.
+- Faltan en tu auditoría dos cosas de esas mismas hojas del 26/11: DEC-1243 condiciona encenderla a que «pendientes de facturar» incluya lo facturable sin cobrar, y P-3 aceptó un chequeo de esas condiciones. Lo de DEC-1243 se resuelve antes de encenderla. Decime si ya está hecho.
+- C16, quién: quien ya factura, como el 14/11 (Q-C). Queda sin efecto «solo gerente y administrador», que figura en DEC-1241 y en mis respuestas del 25/12 (plan C). Las cuentas cerradas sin cobrar siguen siendo de gerente y administrador.
+
+D3. Construir: la factura propone el cliente de la venta o de la estadía, y quien factura lo ve y lo puede cambiar. En la estadía, antes de que el hotel la use.
+- CAMBIA A-79 p.5, que impedía sacar el cliente. Si se saca, avisa y deja seguir: «Esta venta es de {cliente}. ¿La facturás sin nombre?», y queda registrado quién lo hizo.
+- Se traba solo donde la norma obliga a identificarlo: desde el tope vigente, y exento o no alcanzado.
+- El tope se mira sobre el total de la operación (toda la estadía), no factura por factura. Si se factura de a partes, se identifica al cliente en todas.
+
+D4. Construir lo ya definido, antes de que el hotel use la pantalla: un solo aviso, «Emitir B» y «Se emitió la T», sin motivo obligatorio y apagable por el gerente.
+
+D5. Vale lo del 14/11: un ticket se puede facturar por partes a distintos clientes.
+- Lo que sigue firme: la suma de las facturas vigentes no supera el ticket, y el mismo renglón o importe no se factura dos veces, tampoco con dos personas a la vez.
+- Va después de migrar. Pasame el plan y si se parte por renglón, por importe o de las dos formas. No lo construyas todavía.
+- Mientras tanto, la salida es dividir la cuenta antes de cobrar. Decime si hay algún caso que eso no resuelve.
+
+D6. Dejar el tope de #1511 POR AHORA, y por este motivo: si se acredita de más, hoy no hay cómo corregirlo, porque la nota de débito no tiene pantalla.
+- Cuando exista la nota de débito, vuelve lo que dije tres veces, «sin tope»: avisa con los números y deja seguir.
+- El doble clic y dos personas a la vez nunca generan dos notas.
+- Devolver plata es otra cuenta: ahí el tope es lo cobrado y no cambia.
+
+GRUPO C
+- C1. Construir la nota de débito después de migrar, y es la que sigue en prioridad: sin ella, una nota de crédito mal hecha no tiene arreglo.
+- C6. Dejarla: el operador puede hacer notas de crédito y cada empresa se lo puede quitar. Una nota sola no saca plata de la caja. Sus notas salen en «Para revisar» y en el resumen diario.
+- C9. Una nota en conflicto no puede ocupar el tope para siempre: se libera al resolverla con D1.
+- C10. No alcanza con dejarla. Yo decidí que deja cargo (CCL-021), así que apagada contradice eso y va en D. La fecha de corte es un paso obligatorio del alta de cada cliente. Si falta, la pantalla lo dice al emitir: «Esta factura no suma deuda en la cuenta del cliente.» Decime cómo está hoy el hotel.
+- C11. Mostrame dos ejemplos, una A y una B, con dos noches de distinto precio y consumos.
+- C15. Dejarla. Sigue pendiente del contador.
+- C17. Sumar servicios a la factura a mano. Si lleva migración, después de migrar. Decime también si conviene permitir descuento.
+- C2, C3, C5, C7, C8, C12, C13 y C14: como recomendás.
+
+GRUPO E, dos que no son técnicas como están escritas
+- E5, «Total facturado = cobrado»: no puede valer siempre. Con facturar antes de cobrar, factura por partes o señas, los dos números difieren. Decime dónde se exige y a quién traba. La regla técnica es que la factura coincida con lo que se está facturando, al centavo.
+- E4, «un cargo en una sola factura»: para tickets cambia con D5.
+
+GRUPO A2
+- 1. Queda el bloqueo de la noche facturada, pero tiene que tener salida: el mensaje ya aprobado, a quién pedírselo, y poder acreditar solo esa noche sin anular toda la factura. Decime si hoy se puede.
+- 4. Quedó reemplazada por A-91: se elige qué noches facturar. Lo que no se factura queda en «Pendientes de facturar», con la noche y el motivo.
+- 5. Ver D3: el tope es por operación.
+- 14. Sigue en «hoy». El plazo de pago del cliente se agrega como dato después de migrar.
+- 2, 3, 6 a 13 y 15: quedan. En la 3, falta construir la salida.
+
+SEÑA MAL CARGADA (actualización de la parte 1)
+B. Sin el permiso de cobranza a cuenta. Vale A-87, que es lo específico de señas: caja de ese cobro abierta y permiso de devolver. A-94 p.10 no agrega nada distinto para las señas. Si un hotel quiere que recepción pueda, le da el permiso.
+
+LO APROBADO Y NO CONSTRUIDO
+Antes de que el hotel facture estadías: 1, 4, 5 y 8. El 7 (señas), cuando el negocio encienda facturar señas. El resto, después de migrar.
+El punto 1 (0302) lleva migración: decime si obliga a repetir el ensayo y el respaldo, y cuánto atrasa. Lo pedí antes de migrar; si atrasa, me lo volvés a preguntar con ese dato.
+
+MÉTODO
+- Pasame aparte la parte 1. Las actas A-69, A-76, A-78, A-79, A-94 y A-103 salieron de respuestas que me redactó otro asistente y yo mandé: van en A2, no en A1.
+- Seguí con Caja y Ventas con el mismo formato.
+
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los grupos y números (D1 a D6, C1 a C17, E4, E5, A2) remiten a una lista de la auditoría que no está en el repositorio: lo que se contesta «como recomendás» o «quedan» no lleva decisión acá.
+  - Por lo que dice en MÉTODO, las actas A-69, A-76, A-78, A-79, A-94 y A-103 contestan textos que le redactó otro asistente: la idea de esas actas no se toma como propuesta por el dueño, sino como aprobada.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-112. Respuestas a las 28 preguntas de la auditoría: Reservas, facturación y Caja
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño): texto de su archivo adjunto, como lo copió el orquestador.
+
+```text
+RESPUESTAS A LAS 28 PREGUNTAS DE LA AUDITORÍA (29/12)
+1 a · 2 a · 3 a · 4 a · 5 a y b · 6 a · 7 b · 8 a · 9 a · 10 a · 11 a · 12 b · 13 a · 14 a · 15 ya decidida · 16 a · 17 a · 18 a · 19 a · 20 a · 21 a · 22 a · 23 una parte · 24 a · 25 a · 26 a · 27 b · 28 b
+RESERVAS Y SEÑAS
+1. a. El gerente, desde la configuración.
+2. a. Busca o crea la ficha ahí mismo, con lo mínimo y sin exigir documento. Mientras no esté, b.
+3. a. Es lo del 08/12 (QH-16: la devolución va antes). No es una traba al negocio: si se cancela y la seña no queda en ningún lado, se pierde el rastro de la plata.
+4. a. Antes de las 04:00, si el huésped avisa que no viene, se usa «Cancelar», que no espera a nadie.
+5. Las dos, según el caso: - confirmación antes, siempre; - recepción puede deshacer lo suyo en la misma jornada si después no pasó nada: sin cargos, cobros, factura ni habitación ocupada o vendida a otro; - si ya pasó algo, gerencia o administración, con motivo (QH-10). Es un registro nuevo, no borra el anterior.
+6. a. Muestra lo que falta pagar, avisa y deja salir. El saldo queda guardado y en «Para resolver».
+7. b. Vale A-108, que es posterior: recepción cancela y confirma lo que propone la política del hotel. Si hace falta otra cosa y no tiene permiso, la seña queda «pendiente de resolver». Reemplaza en esto a DEC-RES-007.
+8. a. Con la estadía cerrada también se puede corregir un dato de la misma persona, con registro. La factura ya emitida no cambia.
+9. a. El aviso, ahora. El país, después de migrar.
+10. a. Después de migrar. Ya lo había aceptado el 25/12: si el alojamiento lo paga una empresa o agencia, los consumos van a la cuenta del huésped. Mientras tanto, que el aviso diga la salida: cobrar el consumo en el momento.
+11. a. No cancela ni mueve ninguna reserva sola. Las afectadas quedan en «Para resolver» hasta reubicarlas.
+12. b por ahora: la primera entrega es solo el hotel (P1, 08/12). D-14 sigue en pie para después.
+13. a, y se configura por hotel. Figura «sin contestar», pero lo contesté el 08/12 (QH-19): toda la estadía, y el hotel lo puede cambiar.
+14. a. Sacarlo. Son mis palabras de A-85.
+FACTURACIÓN
+16. a. Avisa y deja facturar el resto; esa noche queda en «Pendientes de facturar». Lo que nunca hace es emitirla con un IVA que no corresponde. La solución de fondo sigue siendo un renglón por cada IVA.
+17. a.
+18. a. El automático y el botón consultan primero en ARCA y usan la misma clave: nunca dos comprobantes.
+CAJA
+19. a. También lo contesté el 26/11 (Q-D3): avisar y dejar constancia. CAJ-103 queda sin efecto.
+20. a. Se guarda la hora real y la jornada a la que va. El aviso antes de cerrar dice qué mesas y ventas quedan sin cobrar.
+21. a, pero por SUCURSAL. Contradice lo del 08/12 (QH-15): un solo corte a las 04:00 por sucursal, para hotel y restaurante. El hotel arranca en 04:00. - El cambio rige desde la jornada siguiente y no mueve nada ya registrado. - La fecha de las facturas sigue siendo la del calendario. - Decime si conviene antes de que el hotel empiece a usar la caja y si lleva migración.
+22. a. Muestra las mesas abiertas. Lo que se cobre después entra en la caja que esté abierta en ese momento.
+23. Una parte: - se queda: cerrar el día y cancelar un cierre propio; - se le quita de fábrica, y es delegable: cerrar la caja de otro, cancelar el cierre de otro y corregir el medio de un cobro ajeno; - corregir el medio de un cobro propio en efectivo: segundo usuario, como ya contesté hoy (punto 20 de la hoja de 29). Si no hay nadie, se hace igual y va a «Para revisar». A las empresas que ya existen no se les cambia nada sin mostrarme la lista.
+24. a.
+25. a, después de migrar y con un plan antes. La plata sale de la caja donde se devuelve, y la devolución nombra la venta y la sucursal original. No se devuelve dos veces entre dos sucursales.
+26. a. Avisa cuánto se pasa, deja seguir y va a «Para revisar». Cada empresa puede elegir que pida aprobación. Límite en cero sigue pidiendo aprobación, como ya estaba (DEC-1221).
+27. b. Es lo del 08/12: el operador anula solo lo suyo, en el día y con motivo. Con la caja de ese ingreso todavía abierta y si no se aplicó a nada. Las señas siguen por la opción B: permiso de devolver.
+EL RESTO
+28. b. Facturación ya la contesté en la parte 2. De Reservas y Caja, pasame solo las que bloquean, obligan a algo o limitan quién puede, con qué hacen hoy y quién las propuso. Las demás, dejalas y decime cuántas son.
+ORDEN: nada de esto atrasa la migración. Lo que lleve migración va después, salvo que me muestres por qué conviene antes. Decime cuáles hacen falta antes de que el hotel empiece a usar cada módulo.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - El orquestador mandó después los enunciados de la hoja (abajo, texto suyo). Las respuestas 6, 7, 8, 10, 16, 18 a 23 y 25 a 27 se asentaron con lo que dice el texto del dueño; 15 ya estaba decidida y 28 es un pedido de trabajo.
+  - Según el orquestador, la pregunta 19 decía «una salida o devolución que deje el efectivo bajo cero». Si los ajustes y el piso por sesión también pasan a avisar queda a confirmar (DEC-CAJ-162).
+  - Según el orquestador: en 27, para ese caso reemplaza DEC-CAJ-143; en 10, DEC-RES-111 sigue vigente hasta después de migrar; en 21, de QH-15 cae que el corte sea fijo.
+  - Enunciados del orquestador (no son palabras del dueño):
+
+```text
+1) ¿Quién enciende «Cobro de señas»? a) el negocio desde su configuración (A-103 p.3); b) la plataforma, como en #1515.
+2) Cobrar una seña sin cliente vinculado (hoy el botón no aparece): a) el cobro busca o crea la ficha (A-69 p.5); b) el botón aparece y dice por qué no se puede; c) como está.
+3) Cancelar o «no vino» con seña (hoy no toca la seña; no existe «pendiente de resolver» ni devolución, A-94 p.12): a) no se enciende el cobro de señas hasta tener «pendiente de resolver» y la devolución; b) se enciende igual y se resuelve a mano.
+4) «No se presentó» (hoy cualquier rol, desde las 00:00 del día de entrada): a) desde las 04:00 del día siguiente, antes solo gerencia (08/12, DEC-RES-013); b) como está, avisando.
+5) Un toque equivocado (entrada, salida, no vino, cancelar) no se revierte: a) gerencia o administración, con motivo, misma jornada (08/12, QH-10); b) recepción, con confirmación antes y «deshacer»; c) como está.
+9) Huésped con pasaporte (hoy no crea ficha y no avisa; falta el país): a) agregar el país a la estadía (migración) y mientras un aviso; b) solo el aviso.
+11) Bloquear una habitación con reservas (hoy se rechaza): a) permitirlo con la lista de reservas afectadas (D-6); b) como está.
+12) Tarifa (hoy solo por habitación y noche): a) construir también por persona, salida, turno y mes (D-14); b) solo habitación y noche por ahora.
+13) «No se presentó» en varias noches (QH-19): a) toda la estadía; b) solo la primera noche.
+14) Candado que impide encender Reservas sin política de salida anticipada (A-85: «queda a criterio del negocio… modificar a mano los saldos»): a) sacarlo; b) dejarlo.
+17) La factura de estadía espera entera (A-76, redactada por otro asistente): a) avisa que falta pasar una noche y deja facturar lo elegido (A-91); b) traba como está.
+24) Arqueo (hoy el efectivo se cuenta billete por billete): a) también se puede cargar el total, configurable; b) como está.
+```
+
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-113. Respuestas a la auditoría de Ventas, preguntas 29 a 44
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS A LA AUDITORÍA DE VENTAS, 29 A 44 (29/12)
+29 a · 30 a · 31 b · 32 a · 33 a · 34 a · 35 a · 36 a · 37 a · 38 a · 39 a · 40 a · 41 a · 42 a · 43 a · 44 solo algunas
+CON EL CLIENTE DELANTE
+29. a. Con una sola caja abierta no pregunta nada. Con dos, se elige. Si es de la jornada anterior, avisa antes de cobrar en qué caja entra (ya definido el 25/12). El servidor controla que la persona pueda usar esa caja.
+30. a. Pasame los textos. Si falta un permiso, dice cuál y a quién pedírselo.
+31. b. Después de migrar, como quedó el 17/11. Es lo primero de Ventas después de la migración, junto con la 32.
+32. a. Las dos formas, en la mesa y en el cobro, como el 14/11. La suma de las partes da exacta. Venta rápida también, si no agranda mucho el trabajo: decime cuánto.
+33. a. Queda registrada como cerrada en $ 0, con quién y cuándo. El stock se descuenta una sola vez. Si la cuenta ya se le mostró al cliente con importe, sigue lo definido el 25/12: pide autorización.
+34. a. Como el 14/11: gerente y administrador, delegable. - Tope: lo carga cada empresa. De fábrica viene vacío y no inventa un número. Si está vacío, no limita. - AHORA, sin esperar la pantalla: que el servidor deje de aceptarlo del operador. Hoy contradice lo que decidí. Si no lleva migración, va en un PR chico aparte.
+35. a. Puede pagar, no puede tomar deuda nueva. Al cobrarle no se lo reactiva.
+36. a. Al volver se cancela el cierre y se puede cobrar. Lo que ya se haya contado queda registrado, para que salir y volver a entrar no sirva para ver la diferencia y corregir el conteo.
+37. a.
+38. a. El envío dudoso queda aparte, marcado «Sin confirmar», y se puede seguir vendiendo. - Esa misma venta no se vuelve a cobrar hasta saber si entró, o hasta descartar el envío en el servidor (28/12, punto C). - Recargar o cambiar de pantalla no lo pierde.
+39. a. Se devuelve solo lo que falta. Todo lo devuelto, por todos los medios, nunca supera lo cobrado. Si tiene factura, queda la nota de crédito pendiente.
+PLATA Y CONTROL
+40. a. Vale lo del 19/11. Solo el efectivo mueve el conteo de la caja; lo demás queda registrado con su medio.
+41. a. Como el 14/11.
+42. a. Con DNI alcanza; pasaporte o documento extranjero, también. El CUIT se pide solo cuando la factura lo necesita. Sigue siendo solo para clientes habilitados. Lleva migración: después de migrar.
+43. a. Con motivo y registro nuevo. Quién puede: lo que contesté en la 23. Lleva migración: después de migrar. Mientras tanto, se anula el cobro y se rehace, si hoy se puede: confirmame.
+44. Una por una, pero solo estas. Las otras cinco quedan como están: anular exige motivo; cuenta corriente solo a habilitados; topes de mesas, sillas y cantidad; no se anula un ticket con factura vigente; venta rápida sin comanda. - El día no se cierra con cuentas abiertas: choca con lo que contesté en la 20 y la 22. Tiene que avisar y dejar cerrar. Lo que quede abierto se ve al día siguiente. - Comensales obligatorios para abrir mesa: ¿quién lo pidió? Me inclino por proponer un número que se pueda cambiar. - Tickets del día solo hoy: ¿cómo busco uno de ayer con el cliente enfrente? - Ticket solo se anula entero: ¿qué se hace hoy si sobra un solo plato? - Combos con IVA mixto rechazados: ¿el rechazo es al armar el combo o al vender? Con el cliente enfrente no puede trabar.
+EL SCRIPT DE ACTIVAR MÓDULOS
+No se corre con «todo» sobre ninguna empresa que ya exista. Corregilo: en una empresa existente, primero muestra qué cambiaría y no toca nada hasta confirmarlo. Las perillas de negocio, como «facturar antes de cobrar», quedan fuera de «todo».
+ORDEN
+Nada de esto atrasa la migración del hotel. Antes puede entrar solo lo que no lleve migración, sirva por sí solo y no obligue a repetir el ensayo. Pasame cuáles cumplen: creo que 30, 34 (el servidor), 35, 36 y 37, pero verificalo.
+PENDIENTE DE LAS AUDITORÍAS
+Faltan Pagos, Compras y Stock, con el mismo formato.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - En el punto 44 lo que el dueño pregunta sobre comensales, tickets de otro día, anular un solo plato y combos con IVA mixto no es decisión: queda SIN DECIDIR. Lo mismo el número de comensales propuesto («me inclino»).
+  - El punto de ORDEN es una prioridad de trabajo: no lleva decisión.
+  - Enunciados resumidos por el orquestador (no son palabras del dueño):
+
+```text
+29 dos cajas abiertas/caja de jornada anterior (a: elegir la caja al cobrar; b: mensaje);
+30 mensajes sin salida (a: un texto por caso);
+31 cobrar en partes (a antes de migrar; b después);
+32 dividir cuenta (a: dos formas en mesa y cobro; b: como está);
+33 mesa en $0 (a: permitir cerrar con aviso);
+34 precio abierto (a: como 14/11 con tope configurable; b: no construirlo);
+35 cliente de baja que debe (a: permitir cobrarle);
+36 salir de «Contar» (a: cancelar el cierre al volver);
+37 día en cierre apaga productos (a: dejar armar la cuenta);
+38 cobro sin confirmar congela mostrador (a: permitir venta nueva);
+39 devolución parcial por otro medio (a: devolver el resto por el medio que se elija);
+40 «salida de dinero» solo efectivo (a: todos los medios / b solo efectivo);
+41 cortesía a $0 (a: motivo opcional de la lista);
+42 cuenta corriente exige CUIT (a: permitir DNI);
+43 corregir medio con jornada abierta (a: sí, con motivo; migración);
+44 las diez reglas restantes (a: dejarlas; b: pasar una por una).
+```
+
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-114. Comensales, tickets de otros días, anular un plato y combos con IVA distinto
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS 45 A 48 (29/12)
+45. a, con un cambio: no es obligatorio y no propone 1. Queda «Sin cargar» y se puede completar en cualquier momento, hasta cobrar. - Las mesas sin cargar no cuentan como una persona: en los informes van aparte («{n} mesas sin comensales cargados») y no entran en el promedio por cubierto ni en la rotación. - Si alguna empresa lo quiere obligatorio, lo enciende en su configuración. - Si hoy la base lo exige y hace falta migración, va después de migrar. Decímelo.
+46. a. Selector de fecha y búsqueda por número, mesa o importe. - Muestra solo las sucursales que esa persona puede ver. - Desde ahí se ve y se reimprime. Anular o devolver sigue las reglas de siempre, y no modifica una caja ya cerrada. - Sin migración: puede ir antes, si no obliga a repetir el ensayo.
+47. a. La corrección por renglón va después de migrar. Mientras tanto se usa «Devolver» por el importe del plato. - Que la pantalla avise que el stock no cambia: «La devolución no devuelve el producto al stock.» Si el plato no se consumió, se corrige con un ajuste. - Cuando se construya: elegir el renglón devuelve la plata, resuelve el stock y deja pendiente la nota de crédito, todo junto o nada.
+48. b, como el 14/11. Lo del 22/12 lo propuso un asistente y queda sin efecto. - El reparto es en proporción al precio suelto de cada producto, y suma exacto, al centavo. - En la factura, cada parte va con su IVA. En el ticket, el cliente ve el combo a un solo precio. - Si a un producto le falta el precio suelto, lo avisa al armar el combo. Al vender nunca traba. - Antes de encenderlo, que Fiscal revise la forma de repartir y me diga si hay que consultarla con el contador. - Va cuando se haga la pantalla de combos. No es para ahora.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Contesta lo que en A-113 (punto 44) había quedado sin decidir: 45, comensales obligatorios; 46, tickets de ayer; 47, anular un solo plato; 48, combos con IVA distinto.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-115. Orden antes de migrar, factura T, factura a mano y fecha de corte
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS (29/12, tanda de las 10:59)
+0. ORDEN: lo que ya aprobé entra ANTES de migrar el hotel. Reemplaza los «después de migrar» de mis respuestas anteriores. - Pasame una lista cerrada: cada cosa, horas estimadas, si lleva migración y de qué depende. Marcá cuáles son grandes y cuánto atrasa cada una. - Yo confirmo la lista. Desde ahí se congela: lo nuevo va después. - Con todo adentro: respaldo nuevo, ensayo completo con TODAS las migraciones, conteos y vuelta atrás probada.
+1. Opción 1. Con lo ya definido: el importe sale de la T cargada, una sola vez, y no supera el IVA del alojamiento. Doble clic o dos personas a la vez no restan dos veces. En el ejemplo, total $ 112.100, y pagado eso queda en cero. Si se quita la T, el renglón se anula con otro registro.
+2. Sí, construirlo. Elegir el cliente es opcional. - Suma deuda solo si la factura queda a cuenta corriente. Si se cobró en el momento, no. - Si los tickets o la estadía ya sumaron esa deuda, no se suma otra vez. - Una factura, un solo cargo, también con doble clic. - El servidor controla que el cliente sea de esa empresa. - Sacá «el dueño confirmó» de la ficha: no tiene fuente mía.
+3. La fecha de corte es el día en que el hotel empiece a usar el sistema. La fijo al migrar. Lo anterior no suma solo: lo que ya deben los clientes se carga como saldo inicial.
+PRÓXIMA HOJA DE TEXTOS - Turista del exterior: sí a lo de Fiscal. Si todavía no se sabe cómo paga, el aviso sale igual. Avisa, no traba. - «Pagado {pagado} · Pendiente {pendiente}»: figura como ya aprobado en tu hoja de esta mañana. No hace falta preguntarlo. - Los demás los espero con el texto exacto.
+DATOS QUE FALTAN - CAJ-162: pasame qué dice y quién lo propuso. No la doy por aprobada. - Consulta a producción por la 23: pasame el texto exacto antes. Solo lectura, sin nombres ni documentos.
+RAMAS - claude/indice-reglas-29-12: confirmame que no tiene nada sin mergear y la borro. - claude/capturas-quitar: sigue faltando saber si #1357 enlaza sus imágenes.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El aviso de turista del exterior es el de Fiscal, en sus dos partes, y sale aunque no se sepa cómo paga.
+  - «Pagado (pagado) · Pendiente (pendiente)» es el texto de DEC-COM-270, que pasa a aprobado con esta frase.
+- Anotaciones de Registro (no son palabras del dueño):
+  - El punto 0 reemplaza los «después de migrar» de las respuestas anteriores; cada decisión afectada lo dice. La lista de lo que entra la confirma el dueño.
+  - El enunciado de la «Opción 1» del punto 1 no está copiado acá.
+  - CAJ-162 sigue pendiente: el dueño no la dio por aprobada.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-116. Pagos y Compras: preguntas 49 a 53 y grupo C
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS PAGOS Y COMPRAS (29/12)
+49. a. El aviso muestra los puntos de venta que ya están en la ficha, por si es un error de tipeo. Declararlo sigue siendo de gerente o administrador, y delegable. La misma factura (proveedor, tipo, punto de venta y número) no se carga dos veces.
+50. a. Marcada «Datos fiscales sin confirmar», y en pendientes. Su IVA se muestra aparte y no suma como crédito fiscal hasta confirmarlos. Al confirmar, se revisa qué facturas cambian y queda registro. La deuda con el proveedor no cambia.
+51. a. Muestra la diferencia. El motivo es opcional.
+52. a. Las dos entran en la lista cerrada. Pasame horas, y si llevan migración.
+53. a. Si llega una factura en dólares, se carga en pesos con la cotización de la factura, anotando la moneda, el importe original y la cotización. Decime si hoy hay dónde anotarlo.
+GRUPO C
+1. Espera a Stock, de acuerdo.
+2. La caja cerrada no se modifica, pero tiene que haber salida: se corrige con un movimiento de hoy que nombra el original, y la deuda vuelve a quedar pendiente. Decime si hoy se puede.
+3. CAMBIAR. Ya lo definí el 25/12: Pagos funciona completo sin correo. Sin destinatario, el pedido se arma igual, se descarga y se marca «enviado por otro medio». Avisa que falta el destinatario.
+4. No la doy por aprobada. Quiero poder repartir un gasto en varios rubros, con importes que sumen el total exacto. Decime horas, y si lleva migración, antes de construir.
+5. Sí, pero si el resultado se corta, lo dice. Nunca una planilla incompleta sin aviso.
+FALTA
+- Quiero ver también las 15 A2, aunque las haya aprobado: qué hace hoy cada una, quién la propuso, qué motivo me dieron y a quién traba.
+- De las 199 DEC-COM, separá solo las que bloquean, obligan o limitan. El resto, cuántas son.
+- El CBU de proveedores está solo en la rama de integración: tiene que figurar en la lista cerrada.
+- La caja bajo cero para pagos a proveedores: avisa, igual que la 19.
+- Confirmá que el correo saliente funciona, con una prueba a mi dirección, no a la de un proveedor.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los enunciados de las preguntas no están copiados acá. En 52 no se entiende sin ellos qué dos cosas entran en la lista: no lleva decisión.
+  - En C3 el dueño dice que lo definió el 25/12; esa frase no está en las actas ni en el registro. Vale lo que contesta acá.
+  - Según el orquestador, 49 y 50 reemplazan DEC-COM-140, DEC-COM-141 y el rechazo de un punto de venta que no está en la ficha.
+  - El bloque FALTA son pedidos de trabajo, salvo el aviso de caja bajo cero en pagos a proveedores.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-117. Pagos y Compras: 55, 56, las 50 decisiones, cortesías y método
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS 55 Y 56, Y LAS 50 DE PAGOS Y COMPRAS (29/12)
+55. a. Con el permiso de reintegrar y registro. No se reintegra más que el saldo a favor disponible, y el mismo saldo no se aplica y se reintegra a la vez. Si después se anula el ajuste, primero hay que deshacer el reintegro, y el mensaje lo dice.
+56. a, separando dos fechas: - Período del GASTO, para los informes: avisa y deja cargar, antes o después. - Período del IVA: no cambia. Va del mes del comprobante al actual, como contesté el 04/12 (compras, §4). Mover el gasto no mueve el IVA.
+DE LAS 50, CAMBIAN - 042. A un proveedor desactivado se le puede pagar lo que se le debe. Para un pago a cuenta nuevo, avisa y deja seguir. - 023. Se combina con mi C4 de hoy: repartir en rubros por importe o por porcentaje, con suma exacta. - 215. Cambia por mi C3: el pedido se arma aunque falten el correo o la recepción. Se descarga y se marca «enviado por otro medio». - 175. Cambia por la 51: motivo opcional, en las cinco pantallas.
+QUEDAN, PERO CON SALIDA. Decime si hoy la tienen: - 018. Si una orden de compra salió mal, ¿se puede anular y hacer otra? Si no se puede, eso va en la lista cerrada. - 231. Si hubo un pago después de armar el pedido, que ofrezca actualizar el importe y mandarlo, no solo frenarlo. - 008, 010 y 228. El mensaje dice qué hay que deshacer antes y lleva ahí.
+El resto queda como está. Fuente que faltaba: 076, motivo del ajuste de saldo, está en mis respuestas del 04/12 (compras, §3 B).
+CORTESÍAS (completa la 41 de hoy) Hay tres respuestas distintas: motivo opcional (14/11) y obligatorio (17/12, C3, y 22/12, ítem 102). Vale OPCIONAL. Sigue en pie lo demás del 17/12: permiso propio, quién la hizo y reporte por usuario y día.
+MÉTODO Cuando me pregunten algo, citen TODAS las respuestas que haya sobre ese tema, no solo la primera.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los números de tres cifras son entradas DEC-COM. Los enunciados de 55 y 56 no están copiados acá.
+  - La fuente del 04/12 sobre el motivo del ajuste de saldo está en el repo de documentos, `decisiones-del-dueno-2026-12.md`, entrada del 04/12 «Respuesta en bloque: LIVA-1, CP-5, GS-4 y CP-4»; ahí figura como resumen, no como cita literal.
+  - Sobre cortesías se asienta lo de Ventas (A-113 punto 41). Las noches de cortesía de Reservas, que piden motivo, no se cambian sin confirmarlo.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

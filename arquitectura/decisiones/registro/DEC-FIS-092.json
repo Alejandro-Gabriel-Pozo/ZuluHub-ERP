@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Con una seña cobrada se ofrecen siempre recibo y factura, independientes: se puede emitir uno, los dos o ninguno.",
-  "que_cambia": "El recibo no saca la seña de «Seña sin facturar», salvo depósito en garantía. El recibo imprimible va después de migrar y no puede parecer una factura. Doble clic: un solo cobro y un solo recibo. El botón de factura, según DEC-FIS-083. Sin construir.",
+  "que_cambia": "El recibo no saca la seña de «Seña sin facturar», salvo depósito en garantía. El recibo imprimible no puede parecer una factura. Doble clic: un solo cobro y un solo recibo. El botón de factura, según DEC-FIS-083. Sin construir. A-115: entra antes de migrar, según la lista que confirme el dueño.",
   "donde": "Dueño 29/12/2026, acta A-103 punto 2; 20/11/2026, repo de documentos, decisiones-del-dueno-2026-11.md filas 346 y 349."
 }
