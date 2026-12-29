@@ -74,6 +74,12 @@ export interface ReversionDeStock {
     contexto: ContextoOperativo,
     entrada: EntradaDeReversionPorOrigen,
   ): Promise<R<SalidaDeReversionPorOrigen>>;
+  /** Los nombres de los productos ocultos a los que esa reversión les devolvió existencia (para avisar). No autoriza. */
+  ocultosQueRecibieron(
+    tx: TxDeStock,
+    contexto: ContextoOperativo,
+    movimientoId: string,
+  ): Promise<readonly string[]>;
 }
 
 /** El depósito de venta activo de una sucursal, o `null` (con stock activo y líneas que controlan, ventas falla cerrado: `STOCK_SIN_DEPOSITO_DE_VENTA`). */
@@ -166,7 +172,11 @@ export const crearConsumoDeStock = ({ reglas }: DependenciasDePuertosDeStock): C
     registrarSalidaPorPerdida(tx, contexto, reglas, entrada),
 });
 
-export const crearReversionDeStock = (): ReversionDeStock => ({ revertirPorOrigen });
+export const crearReversionDeStock = (): ReversionDeStock => ({
+  revertirPorOrigen,
+  ocultosQueRecibieron: (tx, contexto, movimientoId) =>
+    tx.movimientosDeStock.ocultosQueRecibieron(contexto.empresaId, movimientoId),
+});
 
 export const crearDepositoDeVenta = (): DepositoDeVenta => ({ deVenta: depositoDeVentaDe });
 

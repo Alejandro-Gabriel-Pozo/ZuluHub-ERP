@@ -11,6 +11,7 @@ import {
   type CasosDeUsoDeStock,
 } from "../../src/modulos/stock/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
+import { disponibilidadDeBase } from "./carta-publica-apoyo";
 import { grupoDeBase, opcionDeBase } from "./catalogo-apoyo";
 import { RONDAS, firme } from "./stock-casos-apoyo";
 import { articuloDeBase, depositoDeBase, existenciaDe } from "./stock-apoyo";
@@ -448,6 +449,24 @@ describe.skipIf(base === null)("ventas con stock: cerrar descuenta, anular devue
   });
 
   // ---- anular devuelve ------------------------------------------------------------------------------------------------------------
+
+  it("anular el ticket de un producto que se ocultó después devuelve el stock y lo nombra para avisar; anular de nuevo no suma (dueño, 29/12/2026)", async () => {
+    const mundo = await mundoNuevo();
+    const { e, dep } = mundo;
+    const a = await reventa(mundo, "10");
+    const t = await vender(mundo, [{ producto: a.producto, cantidad: "4" }]);
+    await disponibilidadDeBase(m.dueno, e.empresa, a.producto, null, true);
+    const [{ nombre }] = (
+      await m.dueno.query<{ nombre: string }>("select nombre from producto where id = $1", [
+        a.producto,
+      ])
+    ).rows as [{ nombre: string }];
+
+    expect(valorDe(await anular(e.gerente, t))).toMatchObject({ productosOcultos: [nombre] });
+    expect(await existencia(dep, a.articulo)).toBe("10.0000");
+    expect(await anular(e.gerente, t)).toMatchObject({ ok: false });
+    expect(await existencia(dep, a.articulo)).toBe("10.0000");
+  });
 
   it("anular el ticket devuelve la salida entera, con la clave derivada, la acción de ventas y el número del ticket; anular de nuevo no devuelve dos veces", async () => {
     const mundo = await mundoNuevo();

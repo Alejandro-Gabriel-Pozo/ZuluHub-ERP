@@ -18,6 +18,7 @@ import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import { TicketDelCliente } from "../cobrar/TicketDelCliente.cliente";
 import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
+import { avisoDeStockAOcultos } from "../cobrar/textos-de-cobrar";
 import { rotuloDelTicket, type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { RUTA_DE_TICKETS_DEL_DIA } from "../venta/rutas-de-venta";
 import {
@@ -87,6 +88,7 @@ export function FichaDelTicket({
   const [devolviendo, setDevolviendo] = useState(false);
   const [anulandoLaDevolucion, setAnulandoLaDevolucion] = useState<string | null>(null);
   const [huboRechazo, setHuboRechazo] = useState(false);
+  const [aOcultos, setAOcultos] = useState<readonly string[]>([]);
   const [papel, setPapel] = useState<PapelDeTicket | null>(null);
   const [pidiendoElPapel, setPidiendoElPapel] = useState(false);
   const [errorDelPapel, setErrorDelPapel] = useState<ErrorPublico | null>(null);
@@ -172,6 +174,9 @@ export function FichaDelTicket({
         }
       >
         {huboRechazo && estaAnulado ? <Aviso tono="peligro">{textos.noPermitido}</Aviso> : null}
+        {aOcultos.length === 0 ? null : (
+          <Aviso tono="aviso">{avisoDeStockAOcultos(aOcultos)}</Aviso>
+        )}
         {estaAnulado && ficha.anulacion !== null ? (
           <Aviso tono="info" titulo={textoDelEstadoEscrito}>
             <span data-motivo-anulado>{ficha.anulacion.motivo}</span>
@@ -335,7 +340,8 @@ export function FichaDelTicket({
           alCancelar={() => {
             setAnulando(false);
           }}
-          alAnulado={() => {
+          alAnulado={(ticket) => {
+            setAOcultos(ticket.productosOcultos ?? []);
             setHuboRechazo(false);
             setAnulando(false);
             router.refresh();

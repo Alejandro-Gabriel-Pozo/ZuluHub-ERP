@@ -147,6 +147,10 @@ export const rotuloDelTicket = (numero: number): string =>
 export const avisoDeExistenciaNegativa = (articulos: readonly string[]): string =>
   texto({}, "stock.excepciones.aviso", { articulos: articulos.join(", ") });
 
+/** «El stock volvió a Milanesa, que está oculto. …» (DEC-STK-035). */
+export const avisoDeStockAOcultos = (productos: readonly string[]): string =>
+  texto({}, "ventas.ticket.stock_a_oculto", { productos: productos.join(", ") });
+
 /** «No descontó stock de: Salsa casera (sin artículo ni receta)» (DEC-STK-026): los nombres tal como los dio el servidor, separados por comas. */
 export const avisoDeConsumoSinCobertura = (insumos: readonly string[]): string =>
   texto({}, "stock.cobertura.al_vender", { insumos: insumos.join(", ") });

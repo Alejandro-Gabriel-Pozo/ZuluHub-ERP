@@ -74,6 +74,8 @@ export type SalidaDeReversionDeStock = Readonly<{
   habiaSalida: boolean;
   /** `true`: la salida ya estaba revertida. */
   yaExistia: boolean;
+  /** Los productos OCULTOS que recibieron el stock devuelto ahora (DEC-STK-035); ausente si ninguno. */
+  devueltoAOcultos?: readonly string[] | undefined;
 }>;
 
 /** Un error de stock, ya traducido por la composición: ventas lo devuelve tal cual dentro de `STOCK_FALLIDO`. */

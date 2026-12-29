@@ -641,6 +641,21 @@
       "decision": "DEC-VEN-164"
     }
   },
+  "ventas.ticket.stock_a_oculto": {
+    "porDefecto": "El stock volvió a {productos}, que está oculto. Podés volver a mostrarlo desde su ficha, o avisale a quien administra el catálogo.",
+    "largoMaximo": 160,
+    "marcadores": ["productos"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cobrar/textos-de-cobrar.ts",
+        "nombre": "textosDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-035"
+    }
+  },
   "ventas.ticket.reverso_en_posnet": {
     "porDefecto": "Solo lo registra: el reverso se hace en el posnet",
     "usos": [

@@ -61,6 +61,8 @@ export type SalidaDeAnularTicket = Readonly<{
   /** Lo devuelto en caja; `null` si el ticket no estaba cobrado. */
   devolucion: DevolucionDeLaAnulacion | null;
   yaExistia: boolean;
+  /** Productos ocultos que recibieron stock con esta anulación (para avisar); ausente si ninguno o en una repetición. */
+  productosOcultos?: readonly string[] | undefined;
 }>;
 
 const FORMA_DE_IMPORTE = (v: unknown): v is ImporteJson =>
@@ -330,6 +332,7 @@ async function anular(
     });
     if (!espejo.ok) return espejo;
   }
+  const aOcultos = new Set<string>();
   if (dependencias.stock !== undefined) {
     const original = await tx.tickets.ejemplarDeNumero(empresaId, ticket.id, 1);
     if (original === null) throw new Error("el ticket no tiene su ejemplar original");
@@ -342,6 +345,7 @@ async function anular(
         detalle: detalleDeLaDevolucionDeStock(ticket.numero),
       });
       if (!devuelto.ok) return err({ error: "STOCK_FALLIDO", causa: devuelto.error });
+      for (const nombre of devuelto.valor.devueltoAOcultos ?? []) aOcultos.add(nombre);
     }
   }
   await tx.auditoria.registrar({
@@ -383,6 +387,7 @@ async function anular(
     numeroDeCorreccion: numeroDeCorreccion(ticket.ejemplarVigente + 1),
     devolucion,
     yaExistia: false,
+    ...(aOcultos.size === 0 ? {} : { productosOcultos: [...aOcultos] }),
   });
 }
 

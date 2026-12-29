@@ -324,6 +324,8 @@ export type TicketAnuladoParaLaPantalla = Readonly<{
     }>[];
   }> | null;
   yaExistia: boolean;
+  /** Productos ocultos que recibieron el stock devuelto (DEC-STK-035); ausente si ninguno. */
+  productosOcultos?: readonly string[] | undefined;
 }>;
 
 /**
@@ -360,6 +362,9 @@ export function anularElTicket(
               })),
             },
       yaExistia: anulado.yaExistia,
+      ...(anulado.productosOcultos === undefined
+        ? {}
+        : { productosOcultos: anulado.productosOcultos }),
     }),
   );
 }
