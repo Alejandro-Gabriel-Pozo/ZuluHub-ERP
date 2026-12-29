@@ -98,15 +98,15 @@ export function puntoDeVentaElegido(
   return puntos.find((p) => p.id === elegido) ?? null;
 }
 
-export const modoDelPunto = (puntos: readonly PuntoParaEmitir[]): "ninguno" | "uno" | "varios" => {
+const modoDelPunto = (puntos: readonly PuntoParaEmitir[]): "ninguno" | "uno" | "varios" => {
   if (puntos.length === 0) return "ninguno";
   return puntos.length === 1 ? "uno" : "varios";
 };
 
-export const esDePruebas = (p: PuntoParaEmitir): boolean => p.ambiente === "HOMOLOGACION";
+const esDePruebas = (p: PuntoParaEmitir): boolean => p.ambiente === "HOMOLOGACION";
 
 /** «00002», o «00002 · Pruebas» si es de pruebas (D-87). */
-export function etiquetaDelPunto(d: DiccionarioResuelto, p: PuntoParaEmitir): string {
+function etiquetaDelPunto(d: DiccionarioResuelto, p: PuntoParaEmitir): string {
   const numero = formatearPuntoDeVenta(p.numero);
   return esDePruebas(p)
     ? texto(d, "fiscal.pantalla.emitir_punto_de_venta_con_marca", {
@@ -257,6 +257,26 @@ export function vistaDeLosRenglones(
       texto(d, "fiscal.pantalla.emitir_renglon_numero", { numero: String(numero) }),
     quitar: (numero) =>
       texto(d, "fiscal.pantalla.emitir_quitar_renglon", { numero: String(numero) }),
+  };
+}
+
+/** El bloque del punto de venta de «Revisar»: el mismo para una factura a mano, de un ticket o de una estadía. */
+export function puntoDeVentaDeLaRevision(
+  d: DiccionarioResuelto,
+  puntos: readonly PuntoParaEmitir[],
+  puntoElegido: string,
+): VistaDeLaRevision["puntoDeVenta"] {
+  const elegido = puntoDeVentaElegido(puntos, puntoElegido);
+  const unico = puntos.length === 1 && elegido !== null ? etiquetaDelPunto(d, elegido) : "";
+  return {
+    rotulo: texto(d, "fiscal.pantalla.rotulo_punto_de_venta"),
+    modo: modoDelPunto(puntos),
+    texto: puntos.length === 0 ? texto(d, "fiscal.pantalla.config_cartel_ninguno_activo") : unico,
+    opciones: puntos.map((p) => ({ valor: p.id, etiqueta: etiquetaDelPunto(d, p) })),
+    avisoDePruebas:
+      elegido !== null && esDePruebas(elegido)
+        ? texto(d, "fiscal.pantalla.config_pv_aviso_pruebas")
+        : null,
   };
 }
 

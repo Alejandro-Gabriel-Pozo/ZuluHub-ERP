@@ -111,6 +111,7 @@ export function PantallaDeLaMesa({
   const delPedido = {
     textos,
     ocupado,
+    error,
     puedeEnviar: puede.enviar,
     acciones,
     cocina,

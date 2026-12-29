@@ -20,6 +20,7 @@ export type MarcaDeCuentaMostrada = Readonly<{
 export interface RepositorioDeCuentasMostradas {
   registrar(empresa: EmpresaId, marca: MarcaDeCuentaMostrada): Promise<void>;
   heredar(empresa: EmpresaId, desde: string, hacia: string): Promise<void>;
+  estaMostrada(empresa: EmpresaId, cuentaId: string): Promise<boolean>;
 }
 
 export function crearRepositorioDeCuentasMostradas(
@@ -39,6 +40,16 @@ export function crearRepositorioDeCuentasMostradas(
         })
         .onConflict((c) => c.columns(["empresa_id", "cuenta_id", "origen"]).doNothing())
         .execute();
+    },
+    async estaMostrada(empresa, cuentaId) {
+      const marca = await db
+        .selectFrom("cuenta_mostrada")
+        .select("origen")
+        .where("empresa_id", "=", empresa)
+        .where("cuenta_id", "=", cuentaId)
+        .limit(1)
+        .executeTakeFirst();
+      return marca !== undefined;
     },
     async heredar(empresa, desde, hacia) {
       await sql`

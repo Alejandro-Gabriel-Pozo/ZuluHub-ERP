@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-016",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Textos de Auditoría: «Con la cuenta ya mostrada», «A cuenta corriente», «No vino», «No vino, con plata cobrada», «Cobro en efectivo cambiado a otro medio», «Consumo de habitación anulado».",
+  "que_cambia": "Aprobados por el orquestador por delegación del dueño para esta lista; no vale para textos futuros. Las claves las define Auditoría. Sin construir.",
+  "donde": "Delegación del dueño del 29/12/2026: «los textos aprobalos vos». Acta A-97."
+}

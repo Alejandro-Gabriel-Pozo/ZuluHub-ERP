@@ -524,8 +524,10 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(correo.enviados()).toHaveLength(1);
       const mensaje = correo.enviados()[0]?.mensaje;
       expect(mensaje?.para).toBe("administracion@hotel.com");
-      expect(mensaje?.asunto).toContain("Pedido de pago ·");
-      expect(mensaje?.texto).toContain("Pedido PP-000001. Al pagar, respondé este correo");
+      expect(mensaje?.asunto).toMatch(/^Solicitud de pago PP-000001 · .+ · \$ 100,00$/);
+      expect(mensaje?.texto).toContain("Total a pagar: $ 100,00\n");
+      expect(mensaje?.texto).toContain("Al pagar, respondé este correo");
+      expect(mensaje?.html).toContain(">$\u00a0100,00</td></tr></table>");
       expect(mensaje?.texto).toContain("Nota: Pagar esta semana");
       expect(mensaje?.respondeA).toMatch(/^p-[0-9a-f]{32}@respuestas\.ejemplo\.test$/);
       // Repetir y a la vez: nada nuevo.
@@ -994,11 +996,53 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         tipo: "HECHO",
       });
       const adjuntos = correo.enviados()[0]?.mensaje.adjuntos ?? [];
-      expect(adjuntos.map((a) => [a.nombre, a.tipoDeContenido])).toEqual([
-        ["Factura 4512.pdf", "application/pdf"],
-      ]);
+      // El nombre sale del proveedor, el número y la sucursal, no del que tenía el archivo.
+      expect(adjuntos.map((a) => a.tipoDeContenido)).toEqual(["application/pdf"]);
+      expect(adjuntos[0]?.nombre).toMatch(/^.+ - A \d{4}-\d{8} - .+\.pdf$/);
       expect(adjuntos[0]?.contenido).toEqual(bytes);
-      expect(correo.enviados()[0]?.mensaje.texto).toContain("\nFactura 4512.pdf\n");
+      const texto = correo.enviados()[0]?.mensaje.texto;
+      expect(texto).toContain("\nSe adjunta la factura.\n");
+      expect(texto).toContain("Saldo de una factura de $ ");
+    });
+
+    it("con dos facturas y una sola con archivo, el correo (texto y HTML) nombra la que falta y el total es la suma", async () => {
+      const { m, factura } = await listo();
+      const otra = await gastoDe(c, m, "1000.00", "1210.00");
+      const bytes = new TextEncoder().encode("contenido de una factura");
+      const subidaId = nuevoId();
+      valorDe(
+        await c.casos.pedirSubidaDeAdjunto(m.e.gerente, {
+          subidaId,
+          objetivo: { tipo: "COMPROBANTE", id: factura },
+          nombre: "foto.pdf",
+          tipo: "application/pdf",
+          tamanoEnBytes: bytes.length,
+          huellaSha256: createHash("sha256").update(bytes).digest("hex"),
+        }),
+      );
+      c.almacen.subir(`pendientes/${m.e.empresa}/${subidaId}`, bytes, "application/pdf");
+      valorDe(await c.casos.confirmarSubidaDeAdjunto(m.e.gerente, { subidaId }));
+      const pedido = valorDe(
+        await enviar(m, [
+          { comprobanteId: factura, importe: "100.10" },
+          { comprobanteId: otra, importe: "1210.00" },
+        ]),
+      ).pedidos[0];
+      const correo = crearCorreoFalso();
+      expect(await manejadorCon(correo)(trabajoDe(m, pedido?.pedidoId ?? ""), ahora)).toEqual({
+        tipo: "HECHO",
+      });
+      const mensaje = correo.enviados()[0]?.mensaje;
+      expect(mensaje?.asunto.endsWith("$ 1.310,10")).toBe(true);
+      expect(mensaje?.texto).toContain("Total a pagar: $ 1.310,10\n");
+      expect(mensaje?.html).toContain(">$\u00a01.310,10</td></tr></table>");
+      for (const salida of [mensaje?.texto, mensaje?.html]) {
+        expect(salida).toContain(
+          "Se adjunta 1 de 2 facturas. Faltan los archivos de estas facturas:",
+        );
+        expect(salida).toContain("CBU pendiente");
+      }
+      expect(mensaje?.adjuntos).toHaveLength(1);
     });
 
     it("un pedido de otra empresa no se manda: el trabajo falla sin enviar", async () => {

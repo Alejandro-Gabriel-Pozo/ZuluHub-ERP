@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-148",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El informe de anulaciones marca lo anulado después de mostrar la cuenta y el ticket que estaba en cuenta corriente, en la columna Mesa o ticket.",
+  "que_cambia": "Textos: Con la cuenta ya mostrada y A cuenta corriente. Solo informa: no traba nada. La marca va en Mesa o ticket.",
+  "donde": "Lugar: dueño 29/12/2026 (vía Padre): «Sí, dejalo como está», acta A-110. Textos: orquestador por delegación del dueño, DEC-AUD-016 y acta A-97."
+}

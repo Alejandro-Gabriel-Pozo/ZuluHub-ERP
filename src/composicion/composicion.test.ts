@@ -697,6 +697,10 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeVentas: { conGuard: DECLARACIONES_DE_VENTAS },
   consultasDeVentas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTAS },
   consultasDeServicio: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_SERVICIO },
+  facturaDeEstadia: {
+    sinGuard:
+      "no es un caso de uso: entrega la transacción y las reglas a `emitirFacturaDeEstadia` y a su vista previa, que piden «comprobantes.emitir» y la sucursal antes de leer (`facturacion-factura-de-estadia.test.ts`)",
+  },
   casosDeUsoDeComandas: { conGuard: DECLARACIONES_DE_COMANDAS },
   consultasDeComandas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMANDAS },
   casosDeUsoDeSalon: { conGuard: DECLARACIONES_DE_SALON },

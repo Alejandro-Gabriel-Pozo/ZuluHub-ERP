@@ -28,6 +28,8 @@ const INFORME: InformeDeAnulacionesParaLaPantalla = {
       ticket: null,
       enviada: false,
       quePaso: null,
+      cuentaMostrada: false,
+      aCuentaCorriente: false,
     },
     {
       ...BASE,
@@ -40,6 +42,8 @@ const INFORME: InformeDeAnulacionesParaLaPantalla = {
       ticket: null,
       enviada: null,
       quePaso: null,
+      cuentaMostrada: false,
+      aCuentaCorriente: false,
     },
     {
       ...BASE,
@@ -52,6 +56,8 @@ const INFORME: InformeDeAnulacionesParaLaPantalla = {
       ticket: 7,
       enviada: null,
       quePaso: null,
+      cuentaMostrada: false,
+      aCuentaCorriente: false,
     },
   ],
   porPersona: [
@@ -208,6 +214,37 @@ describe("PantallaDeAnulaciones", () => {
       for (const zona of zonas) {
         expect(zona.scrollWidth).toBeLessThanOrEqual(zona.clientWidth);
       }
+      document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+    },
+  );
+
+  it("marca en «Mesa o ticket» lo anulado con la cuenta ya mostrada y el ticket que estaba en cuenta corriente", async () => {
+    const marcado = {
+      ...INFORME,
+      detalle: INFORME.detalle.map((d) => ({
+        ...d,
+        cuentaMostrada: d.tipo === "PRODUCTO",
+        aCuentaCorriente: d.tipo === "TICKET",
+      })),
+    };
+    await render(<PantallaDeAnulaciones {...PROPS} informe={marcado} />);
+    expect(celdasDeLaFila("Se cayó")).toContain("Mesa 4 · Con la cuenta ya mostrada");
+    expect(celdasDeLaFila("Se fueron")?.join()).not.toContain("cuenta");
+    expect(celdasDeLaFila("Mal cargado")?.join()).toContain("· A cuenta corriente");
+  });
+
+  it.each(["16px", "24px", "28px"])(
+    "a 360 px con letra de %s y fuente ancha, las marcas no hacen deslizar la página",
+    async (letra) => {
+      await page.viewport(360, 844);
+      document.documentElement.style.fontSize = letra;
+      document.documentElement.style.setProperty(
+        "--tipo-familia-cuerpo",
+        '"DejaVu Sans", Verdana, sans-serif',
+      );
+      await render(<PantallaDeAnulaciones {...PROPS} informe={INFORME} />);
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+      document.documentElement.style.removeProperty("font-size");
       document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
     },
   );

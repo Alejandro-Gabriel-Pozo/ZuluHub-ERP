@@ -1,4 +1,5 @@
-import { importeParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
+import { importeGuardadoParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
+import { escaparHtml } from "./escapar-html";
 
 /**
  * EL AVISO A ADMINISTRACIÓN DE QUE CAMBIÓ UNA FACTURA YA PEDIDA (dueño, 25/12/2026). Qué cambió sale de comparar lo pedido con lo que hoy se debe; los textos son los del dueño, palabra por palabra. El primer
@@ -73,7 +74,7 @@ export type DatosDelAviso = Readonly<{
 }>;
 
 const pesos = (texto: string): string => {
-  const mostrado = importeParaMostrar(texto);
+  const mostrado = importeGuardadoParaMostrar(texto);
   if (!mostrado.ok) throw new RangeError("el importe del aviso no se puede mostrar");
   return `$ ${mostrado.valor}`;
 };
@@ -96,9 +97,6 @@ export function lineaDelCambio(
       return `Cambió el monto de ${factura}: ahora hay que pagar ${pesos(d.nuevo)}, no ${pesos(d.importe)}, porque ya se pagó una parte por otro medio.`;
   }
 }
-
-const escaparHtml = (t: string): string =>
-  t.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 /** El texto y su versión con el primer renglón destacado (estilos en línea; se lee impreso en blanco y negro). El asunto lo pone quien envía: el mismo del pedido. */
 export function armarAvisoDeCambio(d: DatosDelAviso): Readonly<{ texto: string; html: string }> {

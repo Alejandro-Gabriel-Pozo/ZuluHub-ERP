@@ -67,11 +67,21 @@
   margin: 0;
 }
 
+/* La etiqueta queda siempre al lado de su control; con letra grande en un celular, la nota (un importe) baja de renglón en vez de salirse de la pantalla. */
+.texto {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--espacio-3);
+}
+
 .etiqueta {
   flex: 1;
 }
 
 .nota {
+  margin-left: auto;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
