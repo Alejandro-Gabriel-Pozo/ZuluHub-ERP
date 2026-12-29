@@ -117,7 +117,12 @@ function traducirErrorDelCobro(error: unknown): unknown {
   if (error === "SIN_SESION_ABIERTA") return { codigo: "VENTAS_CAJA_CERRADA" };
   if (error === "CAJA_EN_CIERRE") return { codigo: "VENTAS_CAJA_EN_CIERRE" };
   // Apagado para esta empresa: el genérico, como cualquier función que el plan no trae.
-  if (Object(error).codigo === "FUNCION_NO_INCLUIDA") {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "codigo" in error &&
+    error.codigo === "FUNCION_NO_INCLUIDA"
+  ) {
     return { codigo: "CATALOGO_ACCION_NO_PERMITIDA" };
   }
   return traducirErrorDeReservas(error);
