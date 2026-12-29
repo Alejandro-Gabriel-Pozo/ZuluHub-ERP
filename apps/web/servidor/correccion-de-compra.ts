@@ -66,6 +66,7 @@ export async function anularLaCompraDeLaPantalla(
     const anulacion = await anularLaCompra(dependencias, contexto, {
       recepcionId,
       motivo: textoDe(datos, "motivo"),
+      confirmaStockNegativo: textoDe(datos, "confirmaStockNegativo") === "si",
     });
     consumida = anulacion.consumida;
     return anulacion.respuesta;
