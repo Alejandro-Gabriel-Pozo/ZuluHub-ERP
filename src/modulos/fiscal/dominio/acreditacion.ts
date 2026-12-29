@@ -31,9 +31,8 @@ export type EtiquetaDeAcreditacion = (typeof ETIQUETAS_DE_ACREDITACION)[number];
  *  - `AUTORIZADO` cuenta. Las pendientes cuentan (D-15, confirmada por el dueño): `PENDIENTE` y `EN_VALIDACION`
  *    («Validando») e `INCIERTO` («Confirmando»); si ARCA la rechaza (`RECHAZADO`) deja de contar.
  *  - `DESCARTADO` no cuenta: nunca existió para ARCA.
- *  - `CONFLICTO` («Número usado por otro sistema»): el dueño no lo decidió. Se cuenta como pendiente, porque todavía
- *    puede emitirse (reintentar la devuelve a `PENDIENTE`) y D-15 quiere evitar mostrar de menos mientras no es
- *    definitivo; deja de contar si se la descarta. PREGUNTA ABIERTA al dueño.
+ *  - `CONFLICTO` («Número usado por otro sistema») cuenta mientras no se la descarte (D-30, dueño 28/10/2026): todavía
+ *    puede emitirse, porque reintentar la devuelve a `PENDIENTE`.
  */
 export const CUENTA_COMO_ACREDITADA: Readonly<Record<EstadoDeComprobanteArca, boolean>> = {
   PENDIENTE: true,
