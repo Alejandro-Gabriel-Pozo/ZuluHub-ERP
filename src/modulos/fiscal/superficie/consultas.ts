@@ -57,7 +57,6 @@ export {
 } from "../persistencia/lecturas-de-notas-de-credito";
 export {
   crearLecturasDeFacturasParaCargar,
-  ORIGENES_QUE_SE_CARGAN,
   type FacturaAutorizada,
   type FacturaParaCargar,
   type LecturasDeFacturasParaCargar,

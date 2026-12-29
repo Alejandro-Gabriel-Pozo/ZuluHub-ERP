@@ -1,6 +1,5 @@
 import { valorDePerilla } from "../capacidades/planes/derechos";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { ORIGENES_QUE_SE_CARGAN } from "../modulos/fiscal/publico";
 import type { EmpresaId } from "../primitivas/identificadores/marca";
 import { corteDeFacturas } from "./barrido-de-facturas-a-cuenta";
 import type { TxDeApp } from "./conexiones";
@@ -23,12 +22,7 @@ export async function rutaDeLaNotaSobreFactura(
   const marca = await tx.facturasCargadas.deLaFactura(empresa, facturaId);
   if (marca !== null) return marca.resultado === "CARGADA" ? "CARGADA" : "NINGUNA";
   const factura = await tx.lecturasDeFacturasParaCargar.deLaFactura(empresa, facturaId);
-  if (
-    factura === null ||
-    !ORIGENES_QUE_SE_CARGAN.includes(factura.origenTipo) ||
-    factura.clienteId === null ||
-    factura.aCuenta === null
-  ) {
+  if (factura === null || factura.clienteId === null || factura.aCuenta === null) {
     return "NINGUNA";
   }
   const derechos = await tx.derechos.deLaEmpresa(contexto);

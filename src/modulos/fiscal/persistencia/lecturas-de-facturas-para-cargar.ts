@@ -23,9 +23,12 @@ import type { FiscalDb } from "./tablas";
 export type FacturaParaCargar = Readonly<{
   id: ComprobanteId;
   estado: EstadoDeComprobanteArca;
-  /** De dónde nace (`MANUAL`, `ESTADIA`, o el origen de una venta): se cargan las dos primeras (`ORIGENES_QUE_SE_CARGAN`); la que nace de una venta ya tiene su cargo por ella. */
+  /** De dónde nace (`MANUAL`, `ESTADIA`, o el origen de una venta). */
   origenTipo: string;
-  /** Lo que va a la cuenta corriente: el total o, si se cobró una parte, lo que falta (0276). `null` si la condición de venta no es «cuenta corriente»: no deja deuda. */
+  /**
+   * Lo que esta factura deja en la cuenta corriente: el total o, si se cobró una parte, lo que falta (0276). `null` si no deja deuda propia: la condición de venta no es «cuenta corriente», o nace de una
+   * venta (su cargo ya sale de ella).
+   */
   aCuenta: Importe | null;
   /** El cliente del directorio que figura como receptor; `null` si se emitió sin elegirlo. */
   clienteId: string | null;
@@ -42,7 +45,7 @@ export type FacturaParaCargar = Readonly<{
 }>;
 
 /** Los orígenes de factura que dejan su propio cargo (0276): la hecha a mano y la de una estadía. La que nace de un ticket ya lo tiene por el ticket. */
-export const ORIGENES_QUE_SE_CARGAN: readonly string[] = ["MANUAL", "ESTADIA"];
+const ORIGENES_QUE_SE_CARGAN: readonly string[] = ["MANUAL", "ESTADIA"];
 
 /** El número de un comprobante, para nombrarlo en pantalla («B 0001-00000123»): su tipo, el punto de venta y el número que le dio ARCA. */
 export type NumeroDeComprobante = Readonly<{
@@ -123,6 +126,7 @@ export function crearLecturasDeFacturasParaCargar(
         estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
         origenTipo: f.origen_tipo,
         aCuenta:
+          ORIGENES_QUE_SE_CARGAN.includes(f.origen_tipo) &&
           f.condicion_de_venta?.includes("CUENTA_CORRIENTE") === true
             ? importeDesdeTexto(moneda(f.moneda), f.importe_a_cuenta ?? f.total)
             : null,

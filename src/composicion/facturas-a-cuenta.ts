@@ -3,7 +3,7 @@ import {
   cargarFacturaEnTx,
   repetirSiLaFacturaYaSeCargo,
 } from "../modulos/cuenta_corriente/publico";
-import { contextoDeSistema, ORIGENES_QUE_SE_CARGAN } from "../modulos/fiscal/publico";
+import { contextoDeSistema } from "../modulos/fiscal/publico";
 import { empresaId as aEmpresaId, type EmpresaId } from "../primitivas/identificadores/marca";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
@@ -71,11 +71,7 @@ export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): Ma
     if (PENDIENTES.has(factura.estado)) {
       return { tipo: "ERROR", error: "FACTURA_TODAVIA_NO_AUTORIZADA", definitivo: false };
     }
-    if (
-      !ORIGENES_QUE_SE_CARGAN.includes(factura.origenTipo) ||
-      factura.clienteId === null ||
-      factura.aCuenta === null
-    ) {
+    if (factura.clienteId === null || factura.aCuenta === null) {
       return { tipo: "HECHO", nota: "FACTURA_SIN_EFECTO" };
     }
     if (factura.sucursalId === null) {
