@@ -2521,3 +2521,26 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
 
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: lo transmitió el orquestador.
+
+## A-120. Cinco respuestas del 29/12 numeradas por el dueño
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuestas del dueño (quien: dueño), como las copió el orquestador. Llegaron juntas y numeradas por el dueño, que no escribió a qué pregunta contesta cada una:
+
+```text
+1) «No todo a main completo»
+2) «Las acepto»
+3) «publico, fin»
+4) «luego las borro a menos que bloqueen algo»
+5) «despues»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño): la asociación de cada respuesta a una pregunta es INTERPRETACIÓN del orquestador sobre su archivo `preguntas-del-dia-2026-12-29.md`.
+  - 1, pregunta 7 (administración de Pagos): PENDIENTE_DE_ACLARAR. La puntuación es ambigua; el orquestador le pregunta al dueño y no se toma como decidida.
+  - 2, pregunta 8: acepta DEC-FIS-109 y DEC-FIS-120. DEC-FIS-114 sigue sin revisar.
+  - 3, pregunta 10: el repositorio sigue público, sin escanear el historial.
+  - 4, pregunta 11: las ramas `claude/capturas-quitar` y `claude/indice-reglas-29-12` no se tocan; las borra el dueño.
+  - 5: confirmar la lista y «Cargar materias primas» quedan para después.
+- Anotaciones de Registro (no son palabras del dueño): DEC-FIS-109 y DEC-FIS-120 todavía no están en la rama de integración (están en las ramas de sus sesiones), así que su estado se cambia ahí, citando esta acta.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
