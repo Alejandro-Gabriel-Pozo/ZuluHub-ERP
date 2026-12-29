@@ -2,7 +2,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--espacio-3);
-  padding: var(--espacio-3) var(--espacio-4);
+  /* El margen lateral no pasa del 5 % de la pantalla: con letra grande en un celular deja lugar a un importe entero. */
+  padding: var(--espacio-3) min(var(--espacio-4), 5vw);
   border: var(--borde-grosor-fuerte) solid currentcolor;
   border-radius: var(--radio-base);
   color: var(--color-texto);
