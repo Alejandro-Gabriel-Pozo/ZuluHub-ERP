@@ -68,7 +68,7 @@ export function direccionDeLaPaginaDePendientes(
   return `${direccionDePendientes()}?${parametros.toString()}`;
 }
 
-export function direccionDeLaPaginaDeEstadias(
+function direccionDeLaPaginaDeEstadias(
   cursor: NonNullable<PendientesParaMostrar["siguienteDeEstadias"]>,
 ): string {
   const parametros = new URLSearchParams({
