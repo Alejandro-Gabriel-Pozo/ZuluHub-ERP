@@ -1,0 +1,70 @@
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import type { Cargo } from "../persistencia/repositorio-de-cuenta";
+import type { AltaDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
+import type { TxDeReservas } from "./contrato";
+
+/**
+ * Lo que Reservas presta a quien factura una estadía, DENTRO de su transacción. Sin guard (lo exige quien llama); sí el filtro por empresa y sucursal. Va junto a `habitacionPorNocheEnTx`.
+ */
+export type TxDeFacturacionDeEstadia = Pick<
+  TxDeReservas,
+  "estadias" | "cuentasDeEstadia" | "facturacionDeEstadia"
+>;
+
+export type CargosAFacturar = Readonly<{
+  cuentaId: string;
+  entrada: string;
+  salida: string;
+  /** Los cargos vivos (ni inversos ni anulados) que no están en ninguna factura que siga valiendo. */
+  pendientes: readonly Cargo[];
+}>;
+
+/**
+ * Los cargos por facturar de la estadía, con la cuenta tomada `FOR UPDATE`: dos que facturan a la vez se ponen en fila sobre ella. `null`: la estadía no existe en la empresa, es de otra
+ * sucursal o todavía no tiene cuenta.
+ */
+export async function cargosAFacturarEnTx(
+  tx: TxDeFacturacionDeEstadia,
+  contexto: ContextoOperativo,
+  dato: Readonly<{ estadiaId: string; sucursalId: string }>,
+): Promise<CargosAFacturar | null> {
+  const { empresaId } = contexto;
+  const estadia = await tx.estadias.porId(empresaId, dato.estadiaId);
+  if (estadia === null || estadia.sucursalId !== dato.sucursalId) return null;
+  const principal = await tx.cuentasDeEstadia.principalDe(empresaId, estadia.id);
+  if (principal === null) return null;
+  const cuenta = await tx.cuentasDeEstadia.bloquear(empresaId, principal.id);
+  if (cuenta === null) return null;
+  const facturados = await tx.facturacionDeEstadia.cargosConFactura(empresaId, cuenta.id);
+  const cargos = await tx.cuentasDeEstadia.cargos(empresaId, cuenta.id);
+  return {
+    cuentaId: cuenta.id,
+    entrada: estadia.entrada,
+    salida: estadia.salida,
+    pendientes: cargos.filter(
+      (c) =>
+        c.estadiaId === estadia.id &&
+        c.anulaCargoId === null &&
+        c.anuladoPorId === null &&
+        !facturados.has(c.id),
+    ),
+  };
+}
+
+/** La facturación ya hecha con esa clave, o `null`. */
+export function facturacionDeEstadiaEnTx(
+  tx: Pick<TxDeFacturacionDeEstadia, "facturacionDeEstadia">,
+  contexto: ContextoOperativo,
+  id: string,
+) {
+  return tx.facturacionDeEstadia.porId(contexto.empresaId, id);
+}
+
+/** Anota la factura y sus cargos, en la misma transacción en la que se emitió. */
+export function registrarFacturacionDeEstadiaEnTx(
+  tx: Pick<TxDeFacturacionDeEstadia, "facturacionDeEstadia">,
+  contexto: ContextoOperativo,
+  alta: AltaDeFacturacionDeEstadia,
+): Promise<void> {
+  return tx.facturacionDeEstadia.insertar(contexto.empresaId, alta);
+}
