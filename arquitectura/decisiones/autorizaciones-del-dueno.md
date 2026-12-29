@@ -1572,9 +1572,16 @@ Que entre antes de migrar
 También me refería a que uno se supone que estas cosas como señas pueden existir desde fiscal. ¿Por qué? Porque la reglamentación dice que si se fija el precio se tiene que facturar la seña. Entonces vos no es como que tenés una regla, sino que es, bueno, facturarlo o hacerle un recibo por esa plata que se recibió. Ninguna es como bloqueante y no 3w como que requierq mqs reglas creo q las que ya ecisten para facturar quiza reflqs desde el frontend o algo así contectuales pero no se que más...
 ```
 
+- Otra aclaración del dueño sobre la seña, el mismo día:
+
+```text
+Ojo que si se cobro significa que esta pendiente eso lo sabes, no?...cualquier cosa consulta a Arca lo basico es que lo que no esta prohibido, esta permitido, y lo que no se puede afirmar al 100% no bloquea las otras soluciones como el caso de dar recibo o facturar.
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
   - La respuesta 1 es DEC-FIS-078 y la 2 es DEC-FIS-079 (carga manual, migración 0302).
   - Con «eso ya lo habamos» el dueño recuerda lo decidido el 25/12 (v3.1): la seña se factura el día que se cobra, con la factura del anticipo al cobrar (PR 4a) y A1 (PR 4b). Lo decidido no cambia. La última respuesta trae antes de migrar la factura de la seña al cobrarla (4a), en DEC-FIS-080; la nota de crédito de la seña (4b, A1) no se mencionó y sigue como estaba.
   - El orquestador lee la aclaración así (SUPUESTO suyo): la seña se puede cobrar sin traba fiscal; los caminos son facturarla o dar un recibo de esa plata; ninguno bloquea; sin reglas nuevas, solo las existentes y avisos contextuales en pantalla (DEC-FIS-081). Queda así hasta que Fiscal verifique la norma y diga qué recibo corresponde.
+  - Sobre esa otra aclaración, el orquestador lee (SUPUESTO suyo, también en DEC-FIS-081): una seña cobrada ya es un pendiente de facturar que el sistema conoce; se factura o se da recibo desde pendientes; lo que no se puede afirmar al 100% no bloquea.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
