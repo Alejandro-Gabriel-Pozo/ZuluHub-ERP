@@ -3,8 +3,8 @@
   "fecha": "2026-12-28",
   "quien": "padre",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
+  "estado": "CORREGIDA",
   "decision": "SUPUESTO: una seña cobrada queda como pendiente de facturar que el sistema conoce; desde pendientes se factura o se da recibo, sin traba; lo que no se afirma al 100% no bloquea.",
   "que_cambia": "Ofrecer factura o recibo es palabra del dueño; lo demás es lectura del orquestador: sin marca de precio fijo o modificable por tarifa, decide quien factura. Matiza DEC-FIS-080. Textos, detalles y la norma (Fiscal) pendientes. Sin construir.",
-  "donde": "Lectura del orquestador de lo que dijo el dueño el 28/12/2026. Cita literal: acta A-91."
+  "donde": "Corregida por DEC-FIS-083 (dueño, 29/12/2026). Lectura del orquestador de lo que dijo el dueño el 28/12/2026. Cita literal: acta A-91."
 }

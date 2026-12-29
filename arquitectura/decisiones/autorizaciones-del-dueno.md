@@ -1666,3 +1666,106 @@ Esto NO es ningún «mergeá» ni autoriza migrar.
   - El punto 5 de la cita 3 («CBU sin confirmar») fue reemplazado después por el dueño, el 25/12 por la tarde: el número del CBU sale en el mail solo si está confirmado; «CBU sin confirmar» deja de existir; sin confirmar o «Con problema», se elige confirmarlo en el momento o mandar con «CBU pendiente», sin número, titular, banco ni alias. Las palabras literales de esas respuestas todavía no están en las actas.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-94. Respuestas del dueño a los 29 puntos pendientes
+
+- Fecha: 29/12/2026 (hora de Argentina; mañana del 29/12)
+- Respuesta del dueño (quien: dueño), completa y sin tocar:
+
+```text
+RESPUESTAS A «TODO LO QUE TENÉS QUE RESPONDER» (29/12)
+
+RESUMEN
+1 A con condición · 2 A · 3 A · 4 A · 5 A · 6 A con una precisión en (b) · 7 A · 8 sí a (a), (b) y (c); NO a (d) · 9 sí · 10 sí · 11 A · 12 las dos: retener y devolver · 13 a, b y c sí; d y e con otro texto ya aprobado · 14 de acuerdo · 15 sí · 16 sí · 17 sin motivo obligatorio · 18 sí · 19 aviso al gerente · 20 segundo usuario · 21 sí · 22 sí · 23 sí · 24 texto nuevo · 25 a 29 abajo.
+
+BLOQUE 1
+
+1. A: 4a y 4b van siempre juntos. Nunca 4a sola.
+- Condición: el cobro de señas en el sistema se habilita en un cliente recién cuando están los dos. Hasta entonces el botón no aparece y el hotel sigue como hoy.
+- Así la migración no depende de 4b. Si 4a y 4b no llegan, o si llevan migración y obligan a repetir el ensayo, el hotel se migra sin cobro de señas y los dos entran después. Decime si llevan migración.
+- Sobre lo «NO VERIFICADO»: no depende solo de si congela el precio. En servicios, el IVA nace al terminar la prestación o al cobrar todo o parte del precio, lo que ocurra antes (Ley de IVA, art. 5 inc. b; RG 5866/2026, art. 1). Una seña a cuenta del precio se factura al cobrarla, aunque no lo congele. La excepción es un depósito en garantía de verdad, con condiciones escritas, y eso sigue para el contador. Por eso no elijo B. Que Fiscal lo coteje y corrija el aviso.
+- Sigue lo del 25/12: primero la final y después la nota; la seña baja lo que falta pagar desde que se cobra, sin esperar a ARCA; y la prueba de que la nota de la seña no baja la deuda de otra venta es obligatoria.
+
+2. A. Autorizadas + en trámite no pueden superar el total de la factura: lo controla el servidor, también si se edita el importe y con dos personas a la vez.
+- Si ARCA rechaza una, su importe vuelve a estar disponible solo.
+- La pantalla lo explica: «Hay una nota de crédito de {importe} en trámite en ARCA.»
+- No cambia lo del 28/12: para DEVOLVER plata cuentan solo las autorizadas. Son dos cuentas distintas.
+
+3. A. Ya lo había contestado el 26/12 (tanda de las 19:06). Los 30 días valen para la MISMA persona que cargó el contacto. Otra persona con el permiso puede confirmar el CBU enseguida. Mientras tanto el pedido puede salir con «CBU nuevo sin confirmar»: no se traba.
+
+4. A. Decime además cuántos nombres de quien avisó ya quedaron en la auditoría y si hay forma de vaciarlos dejando registro. Solo la cantidad, sin tocar nada.
+
+5. A. Reemplaza, en ese punto, lo que dije el 26/12 en 3e.
+
+6. (a) Sí. (b) Sí, mientras ese ajuste esté pendiente. Si ya se compensó, vale (a) y no impide. Cuando no se puede anonimizar, el mensaje dice qué falta resolver y lleva ahí.
+
+7. A: aprobada. Si no dice nada, administración cree que el adjunto se perdió. Con una sola factura, en singular: «No se adjunta la factura. Falta el archivo de esta factura:».
+
+8.
+- (a) Sí, como valor de fábrica. Si el cliente tiene un plazo de pago cargado, se usa ese.
+- (b) Sí. La nota de crédito de una seña usa la alícuota con la que salió esa seña.
+- (c) Sí por ahora. Sigue pendiente lo del 25/12: elegir si se muestra el descuento, de fábrica «no mostrar».
+- (d) NO. Ya lo definí el 25/12, el 26/12 y el 28/12: el tipo vendido se guarda en cada noche nueva, también con precio a mano. La columna admite vacío, va en la rama de integración y a main después de migrar. Las noches viejas no se completan solas. Mientras tanto, el orden aprobado: tipo vendido, habitación asignada esa noche, aviso.
+
+BLOQUE 2
+
+9. Sí. Con acceso directo a hacer la nota. Si la nota por el resto ya está en trámite, no pide otra: dice que está en trámite.
+
+10. Sí a la etiqueta, al botón y a los tres roles. Sí, era «Aprobados». Se habilita junto con el punto 1. Para anular rige lo ya definido: el operador anula solo lo suyo, en el día y con motivo; el resto, quien tenga el permiso.
+
+11. A. Sin documento no se puede dejar saldo a favor: si se cancela, la seña se devuelve, se retiene o queda pendiente de resolver.
+
+12. Las dos. Sí hay decisión mía, del 08/12: la penalidad la configura cada hotel y, de fábrica, al cancelar con menos de 48 horas se retiene la seña. NO construir «solo devolver».
+- Al cancelar, el sistema propone según la política y la persona puede cambiarlo, con registro: devolver, retener todo o una parte, o dejar a favor si el cliente está identificado.
+- Cancelación a tiempo: propone devolver.
+- La penalidad se calcula en el momento de cancelar. Retenido + devuelto + a favor = seña cobrada, siempre.
+- Seña ya facturada y retenida: no se emite nada más. Devuelta: nota de crédito por lo devuelto. Cobrada sin factura y retenida: va a «Pendientes de facturar».
+- Doble clic o dos personas cancelando a la vez: una sola cancelación y un solo movimiento.
+- Si retener lleva más trabajo, pasame el plan. Mientras tanto la seña queda «pendiente de resolver»; no se devuelve sola.
+
+13.
+- a. Sí. A quien no puede hacer la nota, decile a quién pedírsela.
+- b. Sí.
+- c. Sí.
+- d y e. CAMBIAR por el que ya aprobé el 25/12 para este mismo caso (texto 7): «Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.» El propuesto dice «se están facturando» y la factura puede estar emitida.
+
+14. De acuerdo.
+
+BLOQUE 3
+Criterio: el sistema avisa y el negocio decide. Un control no deja esperando al cliente. Todo va después de migrar, salvo lo que no lleve migración, sirva por sí solo y no obligue a repetir el ensayo.
+
+15. Sí, pero que sea el mismo resumen diario y la misma lista «Para revisar» ya aprobados, no otro reporte.
+16. Sí. Es parte de lo aprobado el 25/12: con la cuenta mostrada, bajar lo que se cobra pide autorización. El motivo puede entrar antes.
+17. No obligatorio. Se escribiría «no vino» y no controla nada. Queda quién y cuándo, el motivo es opcional, y sale en el reporte del 15, destacado si la reserva tenía plata cobrada. Entiendo que habla de reservas del hotel; si es otra cosa, decímelo.
+18. Sí, sin impedir el cierre: «No sé de dónde sale» es una respuesta válida.
+19. Alcanza con el aviso al gerente, con motivo y en «Para revisar». No solo administrador.
+20. Un segundo usuario, con la misma forma de autorizar del plan B. Si no hay quien autorice, se corrige igual, queda «sin autorizar» y va primero en «Para revisar». Hasta que exista esa autorización: motivo y «Para revisar».
+21. Sí, permiso propio y delegable, con motivo. Al crearlo, quien hoy puede sigue pudiendo. Si el consumo ya está facturado, primero la nota de crédito.
+22. Sí, configurable por empresa. Se puede volver a contar, pero el primer conteo queda registrado.
+
+BLOQUE 4
+
+23. Sí. Arriba: «5 noches reservadas · 2 utilizadas». En cada noche no dormida: «No utilizada», con texto y no solo con color. No cambia precios ni lo que se debe.
+
+24. Solo cuando queda menos: «El cliente ya pagó {importe} de esta venta. Al anularla, le quedan {disponible} a favor: el resto ya lo usó en otra venta.» Si queda todo, sigue el texto ya aprobado. El importe lo calcula el servidor al confirmar.
+
+BLOQUE 5
+
+25. Borro cuatro. `claude/capturas-quitar` espera: falta que me confirmes si #1357 enlaza sus cuatro imágenes. Si no las enlaza, la borro también.
+26. Sí, me importa. Sacá el nombre de los archivos actuales, sin reescribir el historial. Decime además, sin hacer nada:
+- si en el repositorio o en su historial hay claves o datos de clientes, huéspedes o proveedores. Si aparece una clave, avisame enseguida: hay que cambiarla;
+- si hay un motivo para que el repositorio sea público, y qué se pierde o cuánto cuesta pasarlo a privado.
+27. Sí, repetilo justo antes de migrar, solo cantidades. Cualquier consulta a producción, aunque sea de solo lectura, me la pasás antes con el texto exacto.
+28. Sí.
+29. Sí, sin cambios.
+
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - El dueño respondió a un archivo del orquestador con los puntos numerados; los enunciados y las opciones de ese archivo no están copiados acá.
+  - Decisiones asentadas con esta acta: DEC-FIS-083 (punto 1; corrige DEC-FIS-080 y DEC-FIS-081), DEC-CCL-043 (2), DEC-COM-266 (5 y 6), DEC-RES-129 (10), DEC-RES-128 (11), DEC-RES-130 (12), DEC-FIS-084 (13 d y e), DEC-RES-131 (23) y DEC-CCL-044 (24).
+  - El punto 7 lo asienta Pagos (DEC-COM-267). Los puntos 8, 13 a a c y 15 a 22 esperan el enunciado para asentarse.
+  - La decisión del 08/12 sobre la penalidad que nombra el punto 12 no se encontró en las actas ni en los repositorios: queda con la cita de este punto.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
