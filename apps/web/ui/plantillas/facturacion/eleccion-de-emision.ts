@@ -82,7 +82,7 @@ export function clienteDelPropuesto(c: ClientePropuestoParaLaPantalla | null): C
         numero: c.documento.numero,
         nombre: c.nombre,
         domicilio: "",
-        // SUPUESTO: con DNI y sin condición cargada en la ficha, consumidor final; con otro documento la elige quien factura.
+        // SUPUESTO (DEC-FIS-115): con DNI y sin condición cargada en la ficha, consumidor final; con otro documento la elige quien factura.
         condicionIva: c.condicionIva ?? (documento === "DNI" ? "CONSUMIDOR_FINAL" : ""),
       };
 }

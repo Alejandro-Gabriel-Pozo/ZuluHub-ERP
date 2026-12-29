@@ -11,7 +11,7 @@ import type { TxDeApp } from "./conexiones";
 
 /**
  * El cliente que la factura propone (dueño, 29/12/2026): el de la venta o el de la estadía. Quien factura lo ve y lo puede cambiar; sacarlo pide confirmación y queda registrado.
- * SUPUESTO: sin documento que ARCA admita no se propone, porque una factura sin documento sale sin nombre.
+ * SUPUESTO (DEC-FIS-115): sin documento que ARCA admita no se propone, porque una factura sin documento sale sin nombre.
  */
 export type ClientePropuesto = ReceptorSugerido &
   Readonly<{ documento: NonNullable<ReceptorSugerido["documento"]> }>;
