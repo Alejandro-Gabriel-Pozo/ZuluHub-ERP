@@ -188,17 +188,14 @@ export function PantallaDeAnularComprobante({
                 <span>{vista.queAnular.fila.rotulo}</span>
                 <span className={estilos["importe"]}>{vista.queAnular.fila.importe}</span>
               </p>
-              {cambiarDeModo}
             </>
           )}
+          {cambiarDeModo}
+          {/* En los dos modos se puede salir sin anular (DEC-PAN-138). */}
           <div className={estilos["acciones"]}>
-            {vista.queAnular.parcial ? (
-              <div className={estilos["accion"]}>{cambiarDeModo}</div>
-            ) : (
-              <a className={estilos["cancelar"]} href={vista.hrefDeCancelar}>
-                {vista.botones.cancelar}
-              </a>
-            )}
+            <a className={estilos["cancelar"]} href={vista.hrefDeCancelar}>
+              {vista.botones.cancelar}
+            </a>
             <div className={estilos["accion"]}>
               <Boton
                 ancho="completo"

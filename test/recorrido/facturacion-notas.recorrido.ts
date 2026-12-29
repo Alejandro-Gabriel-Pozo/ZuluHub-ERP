@@ -240,6 +240,18 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Siguiente" }).click();
       await pagina.getByText("Ya anulado con notas de crédito").waitFor();
       expect(await pagina.locator("main").textContent()).toContain("$\u00a050,00");
+      // Se mide lo DIBUJADO: ningún importe de la revisión ocupa más de un renglón (la cifra no se parte entre dígitos).
+      const partidos = await pagina.evaluate(`
+        [...document.querySelectorAll("main dd, main li span")]
+          .filter((el) => el.textContent.startsWith("$"))
+          .filter((el) => {
+            const rango = document.createRange();
+            rango.selectNodeContents(el);
+            return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+          })
+          .map((el) => el.textContent)
+      `);
+      expect(partidos).toEqual([]);
       if (antes !== null) await pagina.setViewportSize(antes);
       pantallaLimpia();
     });
