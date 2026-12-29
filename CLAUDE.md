@@ -66,6 +66,7 @@ El detalle, los casos reales y lo que cada chequeo NO ve están en `arquitectura
   - La sesión no decide por el negocio: si falta una regla de negocio, devolvé la pregunta con opciones y no la construyas. Lo técnico (que no se duplique plata, permisos en el servidor, datos separados por empresa) sí lo resuelve sola.
 - **[PROCESO] Negocio vs aplicación.** Antes de preguntar al dueño, clasificá: lo del NEGOCIO (política de operación que se ve en el momento: cómo se salda un saldo a favor, qué impresora usa, cuántos mozos) se DISEÑA FLEXIBLE y se documenta;
   solo se pregunta lo de la APLICACIÓN (qué se construye, modelo de datos, dinero que la app impone, permisos, textos al cliente).
+  Va flexible solo si la app permite cualquiera de las opciones sin imponer ninguna; si tiene que imponer una, se pregunta con las opciones y no se construye («Quién decide»).
 - **[PROCESO] Alcance cerrado.** Se hace solo lo pedido; lo que no está en la lista no se hace. Si ves algo más (mejora, riesgo, deuda), anotalo en «Hallazgos aparte» sin tocarlo. Entre quedarse corto y agrandar, quedarse corto.
 - **[PROCESO] Cambios mínimos.** Cambios mínimos y enfocados; no inventar librerías ni APIs; avisar antes de sumar una dependencia.
 - **[BLOQUEA: `fuente-unica.test.ts`, `fuente-unica-limites-de-division.test.ts`; lo que estas pruebas no ven es PROCESO] Una regla, un lugar.** Un mismo límite o cálculo no se escribe en dos lugares. Antes de crear una función, regla o constante, buscá si ya tiene dueño (registro de contratos, `primitivas/`, el `publico.ts` del módulo).
