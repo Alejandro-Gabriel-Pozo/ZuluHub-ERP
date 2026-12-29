@@ -82,7 +82,15 @@ describe("facturar una estadía", () => {
     await tildarLaCondicionSiHaceFalta();
     await userEvent.click(boton("Siguiente"));
     await expect.element(page.getByText("$ 2.500,00")).toBeVisible();
-    expect(pedidas).toEqual([{ estadiaId: ESTADIA, noches: ["2026-12-20"], consumos: [CARGO] }]);
+    expect(pedidas).toEqual([
+      {
+        estadiaId: ESTADIA,
+        noches: ["2026-12-20"],
+        consumos: [CARGO],
+        // A quién va la factura: decide qué señas se descuentan.
+        receptor: expect.objectContaining({ documento: { tipo: "SIN_IDENTIFICAR" } }),
+      },
+    ]);
     const emitir = boton("Emitir factura");
     tocar(emitir);
     tocar(emitir);
