@@ -34,6 +34,15 @@ const UUID_QUE_NO_EXISTE = "99999999-9999-4999-8999-999999999999";
 const SIN_PERMISO = { ok: false, error: "SIN_PERMISO" };
 type TipoDeMedio = keyof MundoDeCobro["medios"];
 
+/** El rechazo por el tope de un ticket de 10.000 sin notas de crédito. */
+const superaElTope = (importe: string, devuelto: string) => ({
+  ok: false,
+  error: {
+    error: "DEVOLUCION_SUPERA_EL_TOPE",
+    parametros: { importe, cobrado: "10000.00", devuelto, afavor: "0.00" },
+  },
+});
+
 describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
@@ -290,16 +299,14 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
       const c = await cobranza(m, [["EFECTIVO", "10000.00"]]);
       const primera = await exito(devolver(m, c, [linea(m, "TRANSFERENCIA", "3000.00")]));
       expect(primera.quedaPorDevolver).toEqual(pesos("7000.00"));
-      expect(await devolver(m, c, [linea(m, "TRANSFERENCIA", "7000.01")])).toEqual({
-        ok: false,
-        error: "DEVOLUCION_SUPERA_LO_COBRADO",
-      });
+      expect(await devolver(m, c, [linea(m, "TRANSFERENCIA", "7000.01")])).toEqual(
+        superaElTope("7000.00", "3000.00"),
+      );
       const segunda = await exito(devolver(m, c, [linea(m, "TRANSFERENCIA", "7000.00")]));
       expect(segunda.quedaPorDevolver).toEqual(pesos("0.00"));
-      expect(await devolver(m, c, [linea(m, "TRANSFERENCIA", "1.00")])).toEqual({
-        ok: false,
-        error: "SIN_COBRO_PARA_DEVOLVER",
-      });
+      expect(await devolver(m, c, [linea(m, "TRANSFERENCIA", "1.00")])).toEqual(
+        superaElTope("0.00", "10000.00"),
+      );
       expect(await actosDe(m)).toHaveLength(2);
     });
 
@@ -456,7 +463,7 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
 
   // ===========================================================================================
   describe("concurrencia", () => {
-    it("dos gerentes devuelven 7.000 sobre 10.000 a la vez, en los dos órdenes: una entra y la otra es DEVOLUCION_SUPERA_LO_COBRADO; nunca las dos", async () => {
+    it("dos gerentes devuelven 7.000 sobre 10.000 a la vez, en los dos órdenes: una entra y la otra pasa el tope; nunca las dos", async () => {
       const m = await mundo();
       await abrir(m);
       const segundo = await sumarPersona(dueno, m, "ADMINISTRADOR");
@@ -473,7 +480,7 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
           JSON.stringify(resultados),
         ).toHaveLength(1);
         for (const r of resultados.filter((r) => !r.ok)) {
-          expect(r).toEqual({ ok: false, error: "DEVOLUCION_SUPERA_LO_COBRADO" });
+          expect(r).toEqual(superaElTope("3000.00", "7000.00"));
         }
         expect(
           await contar(
