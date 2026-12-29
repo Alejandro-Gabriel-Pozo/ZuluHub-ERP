@@ -204,7 +204,7 @@
   flex: 1 1 8rem;
 }
 
-/* El importe nunca ensancha la tarjeta: baja entero de renglón y, solo si ni así entra (muy largo con letra muy grande), se corta, como en «Revisar». */
+/* El importe baja de renglón entero; si ni así entra (muy largo con letra muy grande), el «$» queda en el renglón de arriba. Las cifras no se cortan. En celular va en la letra base para que entre. */
 .tarjetasEnTodoAncho .cifras {
   max-width: 100%;
   margin-left: auto;
@@ -214,4 +214,10 @@
   overflow-wrap: break-word;
   text-align: right;
   white-space: normal;
+}
+
+@media (max-width: 63.9375rem) {
+  .tarjetasEnTodoAncho .importe {
+    font-size: var(--tipo-tamano-base);
+  }
 }

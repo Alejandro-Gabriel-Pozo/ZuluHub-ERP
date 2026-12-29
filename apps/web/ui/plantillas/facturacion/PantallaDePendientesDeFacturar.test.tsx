@@ -71,7 +71,7 @@ const conEstadias = armarLosPendientes(
         habitacion: "101",
         entrada: "2026-11-09",
         salida: "2026-11-12",
-        porFacturar: "1234567890.00",
+        porFacturar: "1234567890.12",
         sinPasar: [
           { noche: "2026-11-09", productos: ["Alojamiento"] },
           { noche: "2026-11-10", productos: ["Alojamiento", "Desayuno"] },
@@ -194,6 +194,13 @@ describe("pendientes de facturar", () => {
           expect(datos?.getBoundingClientRect().width).toBeGreaterThanOrEqual(
             Math.min(8 * letra, util) - 1,
           );
+          // La primera cifra queda dentro de la tarjeta y de la pantalla: un importe cortado por la izquierda se lee como otro número.
+          const texto = document.createRange();
+          texto.selectNodeContents(cifras?.firstElementChild as Element);
+          for (const r of texto.getClientRects()) {
+            expect(r.left).toBeGreaterThanOrEqual(tarjeta.getBoundingClientRect().left);
+            expect(r.left).toBeGreaterThanOrEqual(0);
+          }
           // El importe no se sale de la tarjeta.
           expect(cifras?.getBoundingClientRect().right).toBeLessThanOrEqual(
             tarjeta.getBoundingClientRect().right,
