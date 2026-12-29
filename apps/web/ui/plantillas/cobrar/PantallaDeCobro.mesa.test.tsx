@@ -282,3 +282,33 @@ describe("tras cobrar, sin permiso para devolver (DEC-PAN-138)", () => {
     },
   );
 });
+
+describe("lo que se recuerda del cobro", () => {
+  it("un rechazo del servidor olvida el envío: al recargar no se muestra un vuelto que no es", async () => {
+    const registro = { anotar: vi.fn(), visto: vi.fn(), olvidar: vi.fn() };
+    const cobrar = vi.fn<Cobrar>(() =>
+      Promise.resolve({ ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") }),
+    );
+    await render(
+      <PantallaDeCobro
+        cuenta={[]}
+        total={TOTAL}
+        preparado={LISTO}
+        textos={textosDeCobrar()}
+        cobrar={cobrar}
+        anular={vi.fn()}
+        imprimir={vi.fn()}
+        alVolver={vi.fn()}
+        alNuevaVenta={vi.fn()}
+        nuevoId={nuevoId}
+        registro={registro}
+        cuentaExistente={{ cuentaId: "cuenta-de-la-mesa" }}
+      />,
+    );
+    await userEvent.click(boton("Cobrar"));
+    await vi.waitFor(() => {
+      expect(registro.olvidar).toHaveBeenCalled();
+    });
+    expect(registro.anotar).toHaveBeenCalledWith("cuenta-de-la-mesa", expect.any(String), "0.00");
+  });
+});

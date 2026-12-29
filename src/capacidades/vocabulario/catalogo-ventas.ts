@@ -140,6 +140,13 @@ export const TEXTOS_DE_VENTAS = {
     usos: [USO_DE_TEXTOS_DE_COBRAR],
     fuente: FUENTE_DE_COBRAR_COMO_LA_MAQUETA,
   },
+  // Dueño, 28/12/2026 («Si» a la pregunta del orquestador; DEC-VEN-167): venta rápida recargada con un cobro sin respuesta que no figura.
+  "ventas.cobro.ultimo_no_figura": {
+    porDefecto: "El último cobro no figura. Antes de cobrar de nuevo, revisalo en Tickets del día.",
+    largoMaximo: 100,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-167" },
+  },
   "ventas.cobro.volver_al_cobro": {
     porDefecto: "Volver al cobro",
     usos: [USO_DE_TEXTOS_DE_COBRAR],

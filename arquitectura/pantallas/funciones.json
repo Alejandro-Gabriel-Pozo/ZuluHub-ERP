@@ -2709,6 +2709,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.ventaDeLaCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "ventas.ticketsDelDia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia"
