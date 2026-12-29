@@ -156,6 +156,17 @@ export function armarRegistrarSalida(dependencias: DependenciasDeReservas) {
               });
             }
             nochesLiberadas = diasEntre(acortada, e.salida as FechaCivil);
+            // Mudado y se va sin haber dormido en la habitación nueva: la base exige que la última noche sea de la habitación de la estadía, y al finalizar ya no se puede cambiar; se vuelve antes, en la misma transacción.
+            const dondeDurmio = tramos.filter((t) => t.desde < acortada).at(-1)?.habitacionId;
+            if (dondeDurmio !== undefined && dondeDurmio !== e.habitacionId) {
+              const devuelta = await tx.estadias.reprogramar(contexto.empresaId, e.id, e.version, {
+                habitacionId: dondeDurmio,
+                entrada: e.entrada,
+                salida: acortada,
+              });
+              if (devuelta === null)
+                throw new Error("la habitación no se pudo fijar estando tomada");
+            }
             await marcarLasNoDormidas(tx, contexto, previo.valor.persona, e, acortada);
           }
           const cambiada = await tx.estadias.registrarSalida(contexto.empresaId, e.id, {
