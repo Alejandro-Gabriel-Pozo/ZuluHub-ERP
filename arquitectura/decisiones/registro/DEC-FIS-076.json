@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-076",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En consumos se lee «Este consumo ya está facturado en (factura). Para cambiarlo, hacé antes la nota de crédito de esa factura.» y «Facturado en (factura)» con «Ver factura».",
+  "que_cambia": "Variantes de los textos de la noche facturada (DEC-FIS-074). Texto de interfaz, no fiscal ni legal; reversible cambiando el catálogo. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre). Cita literal: acta A-90."
+}

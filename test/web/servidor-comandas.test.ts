@@ -140,7 +140,7 @@ describe("servidor de comandas", () => {
     expect(Object.keys((r as { dato: object }).dato)).not.toContain("enviadoEn");
   });
 
-  it("quitar un plato sin enviar: el pedido lleva solo la cuenta y la línea; el motivo, la sucursal y lo demás del navegador se descartan", async () => {
+  it("quitar un plato sin enviar: el pedido lleva la cuenta, la línea y el motivo; la sucursal y lo demás del navegador se descartan", async () => {
     const { quitarElPlatoSinEnviar } = await cargar();
     const LINEA = "33333333-3333-4333-8333-333333333333";
     const r = await quitarElPlatoSinEnviar({
@@ -153,6 +153,7 @@ describe("servidor de comandas", () => {
     expect(mundo.llamadas.find((l) => l.caso === "quitarSinEnviar")?.entrada).toEqual({
       cuentaId: CUENTA,
       lineaId: LINEA,
+      motivo: "otro",
     });
     expect(mundo.llamadas.find((l) => l.caso === "mapaDeMesas")?.entrada).toMatchObject({
       sucursalId: SUCURSAL,

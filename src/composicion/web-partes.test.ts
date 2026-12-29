@@ -98,6 +98,7 @@ const CLAVES_DE_WEB = [
   "editarFotoDeProductoEnTx",
   "editarProductoEnTx",
   "editarSeccionDeCartaDeProductoEnTx",
+  "facturaDeEstadia",
   "hostPublicoDeLaCarta",
   "imagenesExternas",
   "lecturasCompartidas",

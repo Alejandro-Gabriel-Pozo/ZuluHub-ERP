@@ -9,10 +9,11 @@ import { rutaDeLaParte } from "../clientes/modelo-de-directorio";
 import { civil } from "./fechas-del-calendario";
 import { avisoDeNochesSinPrecio } from "./noches-sin-precio";
 import { ponerDe, type PrecioLeido } from "./modelo-del-precio";
-import { rutaDeLaReserva } from "./rutas-de-reservas";
+import { rutaDeFacturarLaEstadia, rutaDeLaReserva } from "./rutas-de-reservas";
 
 /** El modelo de vista de «Cuenta de la estadía»: solo da formato a lo que entrega el servidor; no suma. Qué se puede lo decide el servidor; acá solo se dice por qué hoy no y adónde ir. */
 export type CuentaLeida = Readonly<{
+  estadiaId?: string;
   habitacion: string;
   titular: string;
   entrada: string;
@@ -68,6 +69,8 @@ export type CuentaArmada = Readonly<{
   sinCargos: string;
   /** «Cobros»; `null` sin ninguno. */
   cobros: Readonly<{ titulo: string; renglones: readonly RenglonArmado[] }> | null;
+  /** «Emitir factura»; `null` si no hay nada en la cuenta o quien mira no puede emitir. */
+  facturar: Readonly<{ texto: string; href: string }> | null;
   /** Las noches sin pasar, partidas en las que hoy se pueden (con el botón pegado) y las que no. */
   noches: Readonly<{
     titulo: string;
@@ -95,6 +98,7 @@ export type OfertasDeLaCuenta = Readonly<{
   vincular: OfertaParaDestrabar;
   entrada: OfertaParaDestrabar;
   ajustarPrecio: OfertaParaDestrabar;
+  facturar?: OfertaParaDestrabar;
 }>;
 const NADA: OfertaParaDestrabar = { permitida: false, motivo: null };
 
@@ -138,6 +142,10 @@ export function armarLaCuenta(
       fila: { id: n, fecha: fecha(n), importe: sinPrecio, descripcion: "", desde: null },
     })),
   ].sort((a, b) => a.cuando.localeCompare(b.cuando));
+  const hayQueFacturar =
+    ofertas.facturar?.permitida === true &&
+    cuenta.estadiaId !== undefined &&
+    cuenta.cargos.some((c) => !c.anulado);
   return {
     titulo: texto(d, "reservas.cuenta.titulo"),
     encabezado: {
@@ -166,6 +174,12 @@ export function armarLaCuenta(
         desde: null,
       };
     }),
+    facturar: hayQueFacturar
+      ? {
+          texto: texto(d, "fiscal.pantalla.emitir_titulo"),
+          href: rutaDeFacturarLaEstadia(cuenta.estadiaId ?? "", reservaId),
+        }
+      : null,
     sinCargos: texto(d, "reservas.cuenta.sin_cargos"),
     cobros:
       (cuenta.cobros ?? []).length === 0

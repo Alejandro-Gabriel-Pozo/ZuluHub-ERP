@@ -27,8 +27,14 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "apps/web/ui/plantillas/reservas/VolverALaReserva.cliente.tsx",
     "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts",
     "apps/web/ui/plantillas/reservas/enlace-a-la-cuenta.ts",
+    "apps/web/app/s/app/(operacion)/reservas/cuenta/facturar/page.tsx",
+    "apps/web/app/s/app/acciones-de-factura-de-estadia.ts",
+    "apps/web/servidor/factura-de-estadia.ts",
+    "apps/web/ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente.tsx",
+    "apps/web/ui/plantillas/facturacion/modelo-de-factura-de-estadia.ts",
+    "apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.tsx",
   ],
-  rutas: ["/reservas/cuenta"],
+  rutas: ["/reservas/cuenta", "/reservas/cuenta/facturar"],
   titulo: "reservas.cuenta.titulo",
   acceso: "folios.ver",
   botones: [
@@ -58,5 +64,14 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.reserva.poner_precio": de(YA_APROBADO),
     "reservas.cuenta.pasar": de(YA_APROBADO),
     "ventas.ticket.cobros": de(YA_APROBADO),
+    "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),
+    "fiscal.pantalla.estadia_ya_facturada": {
+      usos: ["apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.tsx"],
+      fuente: {
+        decidio:
+          "el dueño, 25/12/2026 (textos de la factura de la estadía, texto 7) y 29/12/2026 (respuestas 13 d y e)",
+        donde: "Pedernal-docs; arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-94",
+      },
+    },
   },
 } as const satisfies FichaDePantalla;

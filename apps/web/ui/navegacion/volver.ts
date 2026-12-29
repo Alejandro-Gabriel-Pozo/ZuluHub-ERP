@@ -137,6 +137,8 @@ export const YA_VUELVEN: readonly string[] = [
   "/reservas/cuenta",
   // Igual que la cuenta: trae su «Volver» a la reserva desde la que se abrió.
   "/reservas/cobro",
+  // Facturar la estadía trae su «Volver» a la cuenta, con la misma dirección (la flecha común no puede saber de qué estadía venía).
+  "/reservas/cuenta/facturar",
   "/compras/[id]",
   "/compras/devoluciones/[id]",
   "/compras/diferencias/tolerancias",

@@ -23,6 +23,8 @@ export type InformeDeAnulacionesParaLaPantalla = Readonly<{
     ticket: number | null;
     enviada: boolean | null;
     quePaso: "VOLVIO_O_NO_SE_PREPARO" | "SE_PERDIO" | "SIN_DATO" | null;
+    cuentaMostrada: boolean;
+    aCuentaCorriente: boolean;
   }>[];
   porPersona: readonly Readonly<{
     tipo: Tipo;
@@ -80,9 +82,17 @@ export function armarLasAnulaciones(
     SE_PERDIO: t.sePerdio,
     SIN_DATO: t.sinDato,
   } as const;
-  // Un ticket anulado se busca por su número; lo demás, por la mesa (sin mesa, queda vacío).
-  const mesaOTicket = (a: InformeDeAnulacionesParaLaPantalla["detalle"][number]): string =>
+  // Un ticket anulado se busca por su número; lo demás, por la mesa (sin mesa, queda vacío). Al lado, las marcas para revisar (DEC-PAN-148).
+  const lugar = (a: InformeDeAnulacionesParaLaPantalla["detalle"][number]): string =>
     a.ticket !== null ? t.numeroDeTicket(a.ticket) : a.mesa !== null ? t.numeroDeMesa(a.mesa) : "";
+  const mesaOTicket = (a: InformeDeAnulacionesParaLaPantalla["detalle"][number]): string =>
+    [
+      lugar(a),
+      a.cuentaMostrada ? t.cuentaMostrada : "",
+      a.aCuentaCorriente ? t.aCuentaCorriente : "",
+    ]
+      .filter((parte) => parte !== "")
+      .join(" · ");
   return {
     porPersona: porTipo(informe.porPersona, (_tipo, filas) => ({
       encabezados: [t.persona, t.anulaciones, t.importe],

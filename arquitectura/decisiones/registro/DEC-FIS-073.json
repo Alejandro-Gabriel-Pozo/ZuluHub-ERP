@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-073",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una noche ya facturada se bloquea: para bajarla, anularla o cambiarla hay que hacer antes la nota de crédito de esa factura.",
+  "que_cambia": "Según la propuesta de Fiscal (vía orquestador): NC total autorizada por ARCA; pendiente o incierta, bloqueada; rechazada o descartada, libre; noche agregada después, otra factura; sin NC parcial por ahora. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre): «Sí, bloquear. Y aprobado textos». Acta A-89."
+}

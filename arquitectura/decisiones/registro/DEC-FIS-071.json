@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-071",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Consumidor final sobre un cliente identificado: el aviso tiene que decir qué falta («que diga qué falta»), con acceso directo a la ficha; al volver sigue donde estaba.",
+  "que_cambia": "«Para facturar a este cliente falta (el dato). Completalo en su ficha.»; «faltan (datos). Completalos en su ficha.»; «Revisá (el dato) de este cliente en su ficha.»; «Revisá los datos del cliente.» solo si no se sabe cuál es. Sin construir.",
+  "donde": "Dueño 28/12/2026, tanda 18:31 (vía Padre). Acta A-84."
+}
