@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Los comensales no son obligatorios ni se propone 1: queda «Sin cargar» y se completa hasta cobrar; una empresa puede encenderlos como obligatorios.",
-  "que_cambia": "En informes las mesas sin cargar van aparte («(n) mesas sin comensales cargados») y no entran en el promedio por cubierto ni en la rotación. Si la base lo exige y pide migración, después de migrar. Sin construir.",
+  "que_cambia": "En informes las mesas sin cargar van aparte («(n) mesas sin comensales cargados») y no entran en el promedio por cubierto ni en la rotación. Puede pedir migración. Sin construir. A-115: entra antes de migrar, según la lista que confirme el dueño.",
   "donde": "Dueño 29/12/2026, acta A-114, punto 45."
 }

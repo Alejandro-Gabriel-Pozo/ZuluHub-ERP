@@ -5,6 +5,6 @@
   "tipo": "DATOS",
   "estado": "CONFIRMADA",
   "decision": "Para la cuenta corriente alcanza con DNI, pasaporte o documento extranjero; el CUIT se pide solo cuando la factura lo necesita.",
-  "que_cambia": "Cambia la exigencia de CUIT de la migración 0106. Sigue siendo solo para clientes habilitados. Lleva migración: después de migrar. Sin construir.",
+  "que_cambia": "Cambia la exigencia de CUIT de la migración 0106. Sigue siendo solo para clientes habilitados. Lleva migración. Sin construir. A-115: entra antes de migrar, según la lista que confirme el dueño.",
   "donde": "Dueño 29/12/2026, acta A-113, punto 42 (enunciado del orquestador)."
 }

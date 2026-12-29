@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "La plata de una devolución sale de la caja donde se devuelve, y la devolución nombra la venta y la sucursal original; no se devuelve dos veces entre dos sucursales.",
-  "que_cambia": "Después de migrar, con un plan antes. Sin construir.",
+  "que_cambia": "Con un plan antes. Sin construir. A-115: entra antes de migrar, según la lista que confirme el dueño.",
   "donde": "Dueño 29/12/2026, acta A-112, punto 25."
 }

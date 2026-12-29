@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Después de migrar, si el alojamiento lo paga una empresa o agencia, los consumos van a la cuenta del huésped; mientras tanto el aviso dice cobrar el consumo en el momento.",
-  "que_cambia": "Reemplaza DEC-RES-111 recién con el segundo folio, después de migrar. Sin construir.",
+  "que_cambia": "Reemplaza DEC-RES-111 recién con el segundo folio, después de migrar. Sin construir. A-115: entra antes de migrar, según la lista que confirme el dueño.",
   "donde": "Dueño 29/12/2026, acta A-112, punto 10 (enunciado del orquestador)."
 }

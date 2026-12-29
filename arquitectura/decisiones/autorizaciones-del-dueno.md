@@ -2355,3 +2355,30 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
   - Contesta lo que en A-113 (punto 44) había quedado sin decidir: 45, comensales obligatorios; 46, tickets de ayer; 47, anular un solo plato; 48, combos con IVA distinto.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-115. Orden antes de migrar, factura T, factura a mano y fecha de corte
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS (29/12, tanda de las 10:59)
+0. ORDEN: lo que ya aprobé entra ANTES de migrar el hotel. Reemplaza los «después de migrar» de mis respuestas anteriores. - Pasame una lista cerrada: cada cosa, horas estimadas, si lleva migración y de qué depende. Marcá cuáles son grandes y cuánto atrasa cada una. - Yo confirmo la lista. Desde ahí se congela: lo nuevo va después. - Con todo adentro: respaldo nuevo, ensayo completo con TODAS las migraciones, conteos y vuelta atrás probada.
+1. Opción 1. Con lo ya definido: el importe sale de la T cargada, una sola vez, y no supera el IVA del alojamiento. Doble clic o dos personas a la vez no restan dos veces. En el ejemplo, total $ 112.100, y pagado eso queda en cero. Si se quita la T, el renglón se anula con otro registro.
+2. Sí, construirlo. Elegir el cliente es opcional. - Suma deuda solo si la factura queda a cuenta corriente. Si se cobró en el momento, no. - Si los tickets o la estadía ya sumaron esa deuda, no se suma otra vez. - Una factura, un solo cargo, también con doble clic. - El servidor controla que el cliente sea de esa empresa. - Sacá «el dueño confirmó» de la ficha: no tiene fuente mía.
+3. La fecha de corte es el día en que el hotel empiece a usar el sistema. La fijo al migrar. Lo anterior no suma solo: lo que ya deben los clientes se carga como saldo inicial.
+PRÓXIMA HOJA DE TEXTOS - Turista del exterior: sí a lo de Fiscal. Si todavía no se sabe cómo paga, el aviso sale igual. Avisa, no traba. - «Pagado {pagado} · Pendiente {pendiente}»: figura como ya aprobado en tu hoja de esta mañana. No hace falta preguntarlo. - Los demás los espero con el texto exacto.
+DATOS QUE FALTAN - CAJ-162: pasame qué dice y quién lo propuso. No la doy por aprobada. - Consulta a producción por la 23: pasame el texto exacto antes. Solo lectura, sin nombres ni documentos.
+RAMAS - claude/indice-reglas-29-12: confirmame que no tiene nada sin mergear y la borro. - claude/capturas-quitar: sigue faltando saber si #1357 enlaza sus imágenes.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El aviso de turista del exterior es el de Fiscal, en sus dos partes, y sale aunque no se sepa cómo paga.
+  - «Pagado (pagado) · Pendiente (pendiente)» es el texto de DEC-COM-270, que pasa a aprobado con esta frase.
+- Anotaciones de Registro (no son palabras del dueño):
+  - El punto 0 reemplaza los «después de migrar» de las respuestas anteriores; cada decisión afectada lo dice. La lista de lo que entra la confirma el dueño.
+  - El enunciado de la «Opción 1» del punto 1 no está copiado acá.
+  - CAJ-162 sigue pendiente: el dueño no la dio por aprobada.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
