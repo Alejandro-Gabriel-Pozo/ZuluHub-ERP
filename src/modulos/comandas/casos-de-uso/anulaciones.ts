@@ -298,6 +298,10 @@ export type SalidaDeQuitarSinEnviar = Readonly<{
   faltaElMotivo?: true;
 }>;
 
+const DEL_SISTEMA: readonly string[] = Object.values(MOTIVO_DEL_SISTEMA);
+const seQuitoAMano = (motivo: string | null): boolean =>
+  motivo === MOTIVO_SIN_ENVIAR || (motivo !== null && !DEL_SISTEMA.includes(motivo));
+
 /**
  * `quitarSinEnviar` (E7 §3.5, D114): quitar un plato que todavía no se mandó a cocina se hace sin trámite (no se pide texto: el motivo es el código
  * interno `SIN_ENVIAR`) y no imprime nada. Con la cuenta ya MOSTRADA (impresa o abierto el cobro, DEC-VEN-150) baja lo que el cliente vio: pide el motivo de una persona (dueño, 29/12/2026,
@@ -324,10 +328,10 @@ async function quitar(
   if (fila !== null && fila.envioId !== null) return err("LINEA_YA_ENVIADA");
   const escrito = entrada.motivo?.trim() ?? "";
   if (linea.estado !== "VIGENTE") {
-    const repetido =
-      linea.motivoDeAnulacion === MOTIVO_SIN_ENVIAR ||
-      (escrito !== "" && linea.motivoDeAnulacion === escrito);
-    return repetido ? ok({ yaEstabaQuitada: true }) : err("LINEA_NO_VIGENTE");
+    // Sin enviar y ya sacado por una persona (otra pantalla, u otro intento que sí entró): ya está quitado, y la pantalla relee. Lo que movió el sistema (unir, dividir, trasladar) no cuenta.
+    return seQuitoAMano(linea.motivoDeAnulacion)
+      ? ok({ yaEstabaQuitada: true })
+      : err("LINEA_NO_VIGENTE");
   }
   const mostrada = await tx.cuentasMostradas.estaMostrada(empresaId, cuenta.id);
   if (mostrada && escrito === "") return ok({ yaEstabaQuitada: false, faltaElMotivo: true });

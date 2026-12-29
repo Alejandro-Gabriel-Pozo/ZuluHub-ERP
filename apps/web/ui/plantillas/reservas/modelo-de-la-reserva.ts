@@ -19,7 +19,7 @@ import {
   type PrecioLeido,
 } from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
-import { enlaceALaCuenta } from "./enlace-a-la-cuenta";
+import { cobroDeLaTarjeta, enlaceALaCuenta, type OfertaDeCobro } from "./enlace-a-la-cuenta";
 import { consumosDe } from "./consumos-de-la-habitacion";
 import { avisoAlRegistrarLaSalida, cuantasNoches } from "./noches-sin-precio";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
@@ -83,6 +83,7 @@ export type DatosDeLaReserva = Readonly<{
     /** Por qué hoy no se le puede cargar, con la regla del servidor; ausente o `null`: no se avisa nada. */
     motivoSinConsumos?: string | null | undefined;
     avisarDocumento?: boolean | undefined;
+    porCobrar?: boolean | undefined;
     version: number;
     habitacionId: string;
     titular: string;
@@ -103,6 +104,8 @@ export type DatosDeLaReserva = Readonly<{
 export type ExtrasDeLaReserva = Readonly<{
   productos: DatosDeCargarReserva["habitaciones"] | null;
   clientes: readonly Readonly<{ id: string; nombre: string; activo: boolean }>[] | null;
+  /** Si puede registrar cobros; ausente: no se ofrece. */
+  cobro?: OfertaDeCobro | null;
   /** La ficha que ya tiene el documento del titular. */
   fichaDelTitular?: Readonly<{ id: string; nombre: string; activo: boolean }> | null;
 }>;
@@ -277,6 +280,7 @@ function tarjetaDe(
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
     consumos: ABIERTA.has(e.estado) ? consumosDe(e, ofertas, d) : null,
     cuenta: enlaceALaCuenta(e, datos.id, ofertas.verCuenta, d),
+    cobro: cobroDeLaTarjeta(e, datos.id, extras.cobro, d),
     version: e.version,
     precio: precioDe(e.precio, loQueSePuedeConElPrecio(e.estado, ofertas), d),
     modificar: modificarDe(e, datos.hoy, ofertas, extras, d),

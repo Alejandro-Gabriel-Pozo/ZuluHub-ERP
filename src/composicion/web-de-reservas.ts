@@ -1,5 +1,6 @@
 import { crearCasosDeUsoDeReservas, crearConsultasDeReservas } from "../modulos/reservas/publico";
 import { crearCasosDeUsoDeTarifas, crearConsultasDeTarifas } from "../modulos/tarifas/publico";
+import { crearCobroDeReservas } from "./cobro-de-reservas";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
 
@@ -11,6 +12,10 @@ export function armarWebDeReservas({ conexiones, reglas }: BaseDeWeb) {
      */
     casosDeUsoDeReservas: perezoso(() =>
       crearCasosDeUsoDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    /** La seña de una estadía («Registrar cobro»). */
+    cobroDeReservas: perezoso(() =>
+      crearCobroDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
     consultasDeReservas: perezoso(() =>
       crearConsultasDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
