@@ -190,6 +190,58 @@ describe("anular, paso 1: qué anular", () => {
     },
   );
 
+  /** Las palabras de un elemento que se dibujan partidas en dos renglones (el guion es un corte válido). */
+  const palabrasCortadas = (el: Element): string[] => {
+    const nodos = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const cortadas: string[] = [];
+    for (let nodo = nodos.nextNode() as Text | null; nodo; nodo = nodos.nextNode() as Text | null) {
+      for (const m of nodo.data.matchAll(/[^\s-]+/g)) {
+        const rango = document.createRange();
+        rango.setStart(nodo, m.index);
+        rango.setEnd(nodo, m.index + m[0].length);
+        if (new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1) {
+          cortadas.push(m[0]);
+        }
+      }
+    }
+    return cortadas;
+  };
+
+  it.each(
+    ["system-ui", '"DejaVu Sans"'].flatMap((fuente) =>
+      ["24px", "28px"].map((letra) => [fuente, letra] as const),
+    ),
+  )(
+    "a 360 px con %s y letra de %s: ni el título ni los nombres de las notas se cortan a mitad de palabra",
+    async (fuente, letra) => {
+      await page.viewport(360, 2400);
+      document.documentElement.style.fontSize = letra;
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
+      try {
+        await render(
+          enArmazon({
+            factura: {
+              ...factura,
+              notasQueLoCitan: factura.notasQueLoCitan.map((n) => ({ ...n, total: "400000.00" })),
+              acreditado: "800000.00",
+            },
+          }),
+        );
+        expect(palabrasCortadas(document.body.querySelector("h1") as Element)).toEqual([]);
+        await irAlPaso2();
+        const notas = [...document.body.querySelectorAll("li")].filter((li) =>
+          (li.textContent ?? "").startsWith("Nota"),
+        );
+        expect(notas.length).toBe(2);
+        expect(notas.flatMap(palabrasCortadas)).toEqual([]);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+      }
+    },
+  );
+
   it("en «solo una parte» también se puede «Cancelar» (DEC-PAN-138)", async () => {
     await render(enArmazon());
     await userEvent.click(page.getByRole("button", { name: "Anular solo una parte" }));

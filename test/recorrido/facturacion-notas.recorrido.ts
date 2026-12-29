@@ -275,6 +275,25 @@ describe.skipIf(base === null)(
         await entraEntero();
         await pagina.getByRole("button", { name: "Anular solo una parte" }).click();
         await entraEntero();
+        // Ni el título de la barra ni el nombre de una nota se cortan a mitad de palabra (dictamen de Diseño).
+        await pagina.getByRole("button", { name: "Siguiente" }).click();
+        const cortadas = await pagina.evaluate(`(() => {
+          const salida = [];
+          for (const el of document.querySelectorAll("h1, main li")) {
+            const nodos = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            for (let nodo = nodos.nextNode(); nodo; nodo = nodos.nextNode()) {
+              for (const m of nodo.data.matchAll(/[^\\s-]+/g)) {
+                const rango = document.createRange();
+                rango.setStart(nodo, m.index);
+                rango.setEnd(nodo, m.index + m[0].length);
+                if (new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1) salida.push(m[0]);
+              }
+            }
+          }
+          return salida;
+        })()`);
+        expect(cortadas).toEqual([]);
+        await pagina.getByRole("button", { name: "Volver" }).click();
       }
       await importe.fill("150");
       await pagina.evaluate(
