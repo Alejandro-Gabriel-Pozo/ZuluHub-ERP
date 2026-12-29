@@ -113,6 +113,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   clienteId?: string;
   saldado?: SaldadoParaMostrar;
   quedaAFavorAlAnular?: Importe;
+  sinDevolucionAlAnular?: true;
 }>;
 
 const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
@@ -171,6 +172,7 @@ export function fichaDelTicketParaLaPantalla(
       ...(f.quedaAFavorAlAnular === undefined
         ? {}
         : { quedaAFavorAlAnular: importe(f.quedaAFavorAlAnular) }),
+      ...(f.sinDevolucionAlAnular === undefined ? {} : { sinDevolucionAlAnular: true as const }),
       renglones: f.renglones.map((r) => ({
         lineaCuentaId: r.lineaCuentaId,
         descripcion: r.descripcion,

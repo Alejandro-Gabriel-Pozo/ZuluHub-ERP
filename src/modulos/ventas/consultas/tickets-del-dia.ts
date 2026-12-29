@@ -19,7 +19,7 @@ import { esImprimible } from "./documento-del-ticket";
 import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./contrato";
 import {
   conSaldado,
-  quedaAFavorAlAnular,
+  anticipoDeLaAnulacion,
   saldadosParaMostrar,
   type SaldadoParaMostrar,
 } from "./saldados";
@@ -225,6 +225,8 @@ export type FichaDelTicketDelDia = Readonly<{
   saldado?: SaldadoParaMostrar;
   /** Venta a cuenta con pagos: lo que quedará a favor del cliente al anularla. */
   quedaAFavorAlAnular?: ImporteJson;
+  /** Cobrada en la caja y con notas de crédito en la cuenta: anular no devuelve plata por la caja. */
+  sinDevolucionAlAnular?: true;
 }>;
 
 export type ErrorDeFichaDelTicketDelDia =
@@ -248,7 +250,7 @@ export async function fichaDelTicketDelDia(
   if (vigente === undefined || original === undefined) {
     throw new Error(`el ticket ${t.id} no tiene su ejemplar vigente o el original`);
   }
-  const aFavor = await quedaAFavorAlAnular(tx, contexto, t);
+  const anticipo = await anticipoDeLaAnulacion(tx, contexto, t, ficha.cobranza?.id ?? null);
   const facturados = await facturadosDe(tx, contexto, dependencias, [t.id]);
   if (!facturados.ok) return facturados;
   const clientes = await clientesDe(tx, contexto, [
@@ -303,7 +305,7 @@ export async function fichaDelTicketDelDia(
     cobros,
     imprimible: esImprimible(t.estado),
     ...conCliente(clientes.get(t.id)),
-    ...(aFavor === null ? {} : { quedaAFavorAlAnular: aFavor }),
+    ...anticipo,
     ...conSaldado(
       (await saldadosParaMostrar(tx, contexto, [{ ticketId: t.id, estado: t.estado }])).get(t.id),
     ),

@@ -626,6 +626,107 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     }
   });
 
+  /** Una nota de crédito por una parte, autorizada y aplicada a la cuenta. */
+  const notaParcialAplicada = async (ticketId: string, monto: string) => {
+    await facturarAntesDeCobrar(true);
+    const f = valorDe(await facturar(ticketId));
+    await facturarAntesDeCobrar(false);
+    await fiscal.autorizar(e, f.comprobanteId);
+    const nota = await fiscal.notaDeCredito(e, f.comprobanteId, monto);
+    await fiscal.autorizar(e, nota);
+    valorDe(
+      await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) => {
+        await (tx as unknown as TxDeApp).documentos.bloquearTicket(
+          empresaId(e.empresa),
+          ticketId as never,
+        );
+        return aplicarNotaDeCreditoEnTx(tx as unknown as TxDeNotaDeCredito, ctx(), {
+          comprobanteId: nota,
+          ticketId,
+          nota: ars(monto),
+          acreditadoFirme: ars(monto),
+          devueltoEnCaja: ars("0.00"),
+        });
+      }),
+    );
+  };
+  const cobrarEnCaja = async (ticketId: string) => {
+    const caja = await m.cajaAbierta(e);
+    const pedido = await pedidoDeAnulacion(ticketId);
+    valorDe(
+      await m.casos.cobrar(e.gerente, {
+        claveIdempotencia: claveNueva(),
+        ticketId,
+        ejemplarId: pedido.ejemplarBaseId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto: "1000.00" },
+          },
+        ],
+      }),
+    );
+  };
+
+  it("con una nota parcial no se avisa que queda a favor: la anulación se va a rechazar", async () => {
+    const { clienteId, ticketId } = await venta();
+    await pagar(clienteId, "400.00");
+    await notaParcialAplicada(ticketId, "500.00");
+    const ficha = await delDia(ticketId);
+    expect(ficha.quedaAFavorAlAnular).toBeUndefined();
+    expect(ficha.sinDevolucionAlAnular).toBeUndefined();
+    expect((await m.casos.anularTicket(e.gerente, await pedidoDeAnulacion(ticketId))).ok).toBe(
+      false,
+    );
+  });
+
+  it("cobrada en la caja con una nota parcial: ni aviso ni promesa de devolver en caja", async () => {
+    const { ticketId } = await venta();
+    await cobrarEnCaja(ticketId);
+    await notaParcialAplicada(ticketId, "400.00");
+    const ficha = await delDia(ticketId);
+    expect(ficha.quedaAFavorAlAnular).toBeUndefined();
+    expect(ficha.sinDevolucionAlAnular).toBe(true);
+  });
+
+  /** Gasta en otra venta del cliente parte del saldo a favor que dejó la nota. */
+  const usarElCredito = async (clienteId: string, ticketId: string, monto: string) => {
+    const [credito] = await m.filas<{ id: string }>(
+      "select excedente_asiento_id as id from nota_de_credito_aplicada_a_cuenta where ticket_id = $1",
+      [ticketId],
+    );
+    const cargo = await asiento(clienteId, "A_COBRAR", "CARGO_DE_VENTA_A_CUENTA", "1000.00");
+    valorDe(
+      await m.entorno.ejecutar({ contexto: e.gerente }, async (tx) =>
+        imputarEnTx(tx as unknown as TxDeApp, e.gerente, {
+          saldanteId: credito?.id as string,
+          repartos: [{ saldadoId: cargo, importe: ars(monto) }],
+          clave: claveNueva(),
+        }),
+      ),
+    );
+  };
+
+  it.each([
+    ["600.00", "1000.00"],
+    ["1000.00", undefined],
+  ])("con %s del saldo a favor ya usados, el aviso es %s", async (usado, aviso) => {
+    for (const enCaja of [false, true]) {
+      const { clienteId, ticketId } = await venta();
+      if (enCaja) await cobrarEnCaja(ticketId);
+      else await pagar(clienteId, "1000.00");
+      valorDe(await aplicarALaCuenta(await notaTotalAutorizada(ticketId), ticketId));
+      expect((await delDia(ticketId)).quedaAFavorAlAnular?.monto).toBe("1000.00");
+      await usarElCredito(clienteId, ticketId, usado);
+      const ficha = await delDia(ticketId);
+      expect(ficha.quedaAFavorAlAnular?.monto).toBe(aviso);
+      // Cobrada en la caja, anular sigue sin devolver plata aunque el aviso no salga.
+      expect(ficha.sinDevolucionAlAnular).toBe(enCaja ? true : undefined);
+    }
+  });
+
   it("el detalle del servicio marca la venta saldada y no la suma en lo cobrado", async () => {
     const servicioId = nuevoId();
     valorDe(await m.casos.abrirServicio(e.gerente, { servicioId, sucursalId: e.sucursal }));
