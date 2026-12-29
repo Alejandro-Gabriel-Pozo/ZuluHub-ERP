@@ -227,6 +227,32 @@ describe.skipIf(base === null)(
       // La factura original sigue AUTORIZADA y no se puede decir que quedó anulada del todo.
       expect(await pagina.locator("article").innerText()).not.toContain("Anulación total");
       await sinViolacionesDeAxe();
+      // Dueño, 28/12/2026 (DEC-FIS-067): al volver a anular, la pantalla propone LO QUE FALTA (200 − 50), editable, en el celular más angosto.
+      const antes = pagina.viewportSize();
+      await pagina.setViewportSize({ width: 360, height: 780 });
+      await pagina.getByRole("link", { name: "Anular con nota de crédito" }).click();
+      await pagina.waitForURL(/\/anular$/);
+      const importe = pagina.getByLabel("Importe a anular", { exact: true });
+      await importe.waitFor();
+      expect(await importe.inputValue()).toBe("150,00");
+      await sinViolacionesDeAxe();
+      // En la revisión, lo ya anulado no se parte: «$» y la cifra quedan en un solo renglón.
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByText("Ya anulado con notas de crédito").waitFor();
+      expect(await pagina.locator("main").textContent()).toContain("$\u00a050,00");
+      // Se mide lo DIBUJADO: ningún importe de la revisión ocupa más de un renglón (la cifra no se parte entre dígitos).
+      const partidos = await pagina.evaluate(`
+        [...document.querySelectorAll("main dd, main li span")]
+          .filter((el) => el.textContent.startsWith("$"))
+          .filter((el) => {
+            const rango = document.createRange();
+            rango.selectNodeContents(el);
+            return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1;
+          })
+          .map((el) => el.textContent)
+      `);
+      expect(partidos).toEqual([]);
+      if (antes !== null) await pagina.setViewportSize(antes);
       pantallaLimpia();
     });
 

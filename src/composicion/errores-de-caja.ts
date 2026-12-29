@@ -240,6 +240,17 @@ export function traducirErrorDeCaja(error: unknown): unknown {
   if (typeof error === "string" && Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
     return { codigo: CODIGO_DE_ERROR_PROPIO[error as ErrorPropio] };
   }
+  // El tope del ticket viaja con sus importes: el texto dice cuánto se puede devolver.
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { error?: unknown }).error === "DEVOLUCION_SUPERA_EL_TOPE"
+  ) {
+    return {
+      codigo: "CAJA_DEVOLUCION_SUPERA_EL_TOPE" satisfies CodigoDeCaja,
+      parametros: (error as { parametros?: unknown }).parametros,
+    };
+  }
   // El ingreso sin decir quién pagó no es un fallo: el control pide confirmar y la pantalla ofrece «Confirmar».
   if (
     typeof error === "object" &&

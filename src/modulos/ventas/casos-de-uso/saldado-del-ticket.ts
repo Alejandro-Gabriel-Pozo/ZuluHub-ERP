@@ -15,6 +15,15 @@ export type SaldadoDelTicket = Readonly<{
 }>;
 
 export type SaldadoDeVentas = Readonly<{
+  /**
+   * Lo que hace falta para anticipar la anulación de una venta a cuenta: lo que las notas ya cancelaron (`asignado`), lo que anular desharía (`porCancelar`: el cargo, o lo que queda por devolver si se cobró en
+   * la caja, con su `cobranzaId`) y el saldo a favor de esas notas que sigue sin usar (`null` si no dejaron ninguno).
+   */
+  notasParaAnular(
+    empresa: EmpresaId,
+    ticketId: string,
+    cobranzaId: string | null,
+  ): Promise<Readonly<{ asignado: Importe; porCancelar: Importe; creditoSinUsar: Importe | null }>>;
   /** Por id de ticket; un ticket sin cargo vigente en la cuenta no figura. Con `"bloquear"` el cargo queda tomado hasta el fin de la transacción. */
   deLosTickets(
     empresa: EmpresaId,

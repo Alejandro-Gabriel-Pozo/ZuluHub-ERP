@@ -34,6 +34,8 @@ export type FacturaParaAnular = Readonly<{
   receptor: DetalleParaMostrar["receptor"];
   notasQueLoCitan: DetalleParaMostrar["notasQueLoCitan"];
   acreditado: string | null;
+  /** Lo que falta acreditar (solo notas autorizadas; lo calcula el servidor): la pantalla lo propone, editable. */
+  faltaAcreditar?: DetalleParaMostrar["faltaAcreditar"];
   /** `TOTAL` si ya está acreditado al 100 % (o más) por otras notas de crédito (D-11, D-12, D-15, D-16): el paso 1 lo avisa, sin bloquear. */
   acreditacion: DetalleParaMostrar["acreditacion"];
 }>;
@@ -72,6 +74,7 @@ export function aFacturaParaAnular(f: FacturaParaAnular): FacturaParaAnular {
       estado: n.estado,
     })),
     acreditado: f.acreditado,
+    ...(f.faltaAcreditar === undefined ? {} : { faltaAcreditar: f.faltaAcreditar }),
     acreditacion: f.acreditacion,
   };
 }
@@ -114,6 +117,26 @@ export type EleccionDeAnulacion = Readonly<{
 
 /** El total: todo lo facturado (lo que se ofrece primero). */
 export const anulacionTotal: EleccionDeAnulacion = { parcial: false, importes: {} };
+
+/**
+ * Con qué abre la pantalla: el total, como siempre; o, si notas autorizadas ya acreditaron una parte, «solo una parte» con LO QUE FALTA cargado en cada alícuota (dueño, 28/12/2026: «que proponga lo que
+ * falta»). Se puede cambiar y no hay tope (D-11).
+ */
+export function eleccionInicial(f: FacturaParaAnular): EleccionDeAnulacion {
+  const falta = f.faltaAcreditar;
+  if (falta === undefined) return anulacionTotal;
+  const importes = Object.fromEntries(
+    filasDeLaFactura(f).map((fila) => {
+      const monto =
+        fila.alicuota === null
+          ? falta.total
+          : falta.alicuotas.find((a) => a.alicuota === fila.alicuota)?.total;
+      const importe = monto === undefined ? null : leerImporte(monto);
+      return [fila.clave, importe !== null && esMayorQueCero(importe) ? (monto as string) : ""];
+    }),
+  );
+  return { parcial: true, importes };
+}
 
 export const pasarAUnaParte = (e: EleccionDeAnulacion): EleccionDeAnulacion => ({
   ...e,

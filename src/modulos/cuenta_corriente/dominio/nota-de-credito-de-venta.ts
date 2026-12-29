@@ -57,8 +57,8 @@ export function repartirLaNotaDeCredito(
 
 /**
  * Cuánto de la nota se asigna a la CUENTA del cliente (C1; dueño y Padre, 17/12/2026): lo menor entre (a) el importe de la nota, (b) lo que el ticket cargó a cuenta corriente menos lo que otras notas
- * ya le asignaron (la parte pagada por otros medios NO se toca acá: esa plata sale por «devolver») y (c) lo que la factura tiene acreditado en firme menos lo ya devuelto con respaldo y lo ya asignado
- * (la misma nota no puede respaldar una devolución Y bajar la deuda). Nunca negativo. Importes exactos, misma moneda. Regla única con Caja: `devuelto con respaldo + asignado a cuenta ≤ acreditado en firme`.
+ * ya le asignaron (la parte pagada por otros medios NO se toca acá: esa plata sale por «devolver») y (c) lo que la factura tiene acreditado en firme menos lo ya devuelto y lo ya asignado
+ * (la misma nota no puede respaldar una devolución Y bajar la deuda). Nunca negativo. Importes exactos, misma moneda. Regla única con Caja: `devuelto (con y sin nota) + asignado a cuenta ≤ acreditado en firme`.
  * Chequeo: `nota-de-credito-de-venta.test.ts`.
  */
 export function asignableALaCuenta(
@@ -67,15 +67,12 @@ export function asignableALaCuenta(
     importeDelCargo: Importe;
     yaAsignadoDelTicket: Importe;
     acreditadoFirme: Importe;
-    devueltoConRespaldo: Importe;
+    devuelto: Importe;
   }>,
 ): Importe {
   const cero = importeCero(d.nota.moneda);
   const hastaElCargo = restar(d.importeDelCargo, d.yaAsignadoDelTicket);
-  const hastaLoAcreditado = restar(
-    d.acreditadoFirme,
-    sumar(d.devueltoConRespaldo, d.yaAsignadoDelTicket),
-  );
+  const hastaLoAcreditado = restar(d.acreditadoFirme, sumar(d.devuelto, d.yaAsignadoDelTicket));
   let asignable = d.nota;
   // Stryker disable next-line EqualityOperator: con un tope igual a lo asignable da lo mismo cuál de los dos se elige (valen igual).
   if (hastaElCargo.unidades < asignable.unidades) asignable = hastaElCargo;

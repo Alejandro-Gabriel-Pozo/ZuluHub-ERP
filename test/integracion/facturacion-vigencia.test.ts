@@ -8,7 +8,7 @@ import {
   type EntradaDeFacturaDeOrigen,
 } from "../../src/modulos/fiscal/publico";
 import { cantidadDesdeTexto } from "../../src/primitivas/cantidad/cantidad";
-import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { importeATexto, importeDesdeTexto, restar } from "../../src/primitivas/dinero/importe";
 import { ARS } from "../../src/primitivas/dinero/moneda";
 import { precioUnitarioDesdeTexto } from "../../src/primitivas/dinero/precio-unitario";
 import { sucursalId } from "../../src/primitivas/identificadores/marca";
@@ -129,12 +129,61 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
     const factura = await p.facturaAutorizada();
     exito(await p.validar(await p.nota(factura, "60.50")));
     expect(await p.vigencia(factura)).toEqual([
-      { comprobanteId: factura, vigente: true, motivoNoVigente: null },
+      { comprobanteId: factura, vigente: true, motivoNoVigente: null, acreditadoEnParte: true },
     ]);
     exito(await p.validar(await p.nota(factura, "60.50")));
     expect(await p.vigencia(factura)).toEqual([
       { comprobanteId: factura, vigente: false, motivoNoVigente: "ACREDITADO_TOTAL" },
     ]);
+  });
+
+  // Dueño, 28/12/2026: la pantalla de anular propone lo que falta, contando solo las notas AUTORIZADAS y por alícuota.
+  it("lo que falta acreditar: solo las notas autorizadas, por alícuota, y dos a la vez no se ocultan", async () => {
+    const p = await preparar();
+    const factura = exito(
+      await p.casos.emitirComprobanteManual(
+        p.como(),
+        facturaManual(p.e, {
+          renglones: [renglon("700.00", "1", "21"), renglon("300.00", "1", "10.5")],
+        }),
+      ),
+    ).comprobanteId;
+    exito(await p.validar(factura));
+    const ver = async () =>
+      exito(await p.consultas.verComprobante(p.como(), { comprobanteId: factura }));
+    const inicial = await ver();
+    expect(inicial.faltaAcreditar).toBeUndefined();
+    const total = (alicuota: string) =>
+      inicial.alicuotas.find((a) => a.alicuota === alicuota)?.total as string;
+    const parcial = (monto: string, alicuota: "21" | "10.5") =>
+      p.casos.emitirNotaDeCredito(
+        p.como(),
+        notaManual(factura, {
+          modoDePrecio: "IVA_INCLUIDO",
+          renglones: [renglon(monto, "1", alicuota)],
+        }),
+      );
+    const primera = exito(await parcial("100.00", "21")).comprobanteId;
+    const segunda = exito(await parcial("50.00", "10.5")).comprobanteId;
+    // Todavía sin autorizar: no cuentan.
+    expect((await ver()).faltaAcreditar).toBeUndefined();
+    await Promise.all([p.validar(primera), p.validar(segunda)]);
+    p.falsa.programar("RECHAZA");
+    await p.validar(exito(await parcial("10.00", "21")).comprobanteId);
+    // Si ARCA autorizó las dos de arriba, las dos se restan, cada una en su alícuota; la rechazada no.
+    const resta = (de: string, cuanto: string) =>
+      importeATexto(restar(importeDesdeTexto(ARS, de), importeDesdeTexto(ARS, cuanto)));
+    const pendientes = (await ver()).notasQueLoCitan.filter((n) => n.estado !== "AUTORIZADO");
+    for (const n of pendientes.filter((n) => n.estado !== "RECHAZADO")) {
+      await p.validar(n.id);
+    }
+    expect((await ver()).faltaAcreditar).toEqual({
+      total: resta(inicial.importes.total, "150.00"),
+      alicuotas: inicial.alicuotas.map((a) => ({
+        alicuota: a.alicuota,
+        total: resta(total(a.alicuota), a.alicuota === "21" ? "100.00" : "50.00"),
+      })),
+    });
   });
 
   it("una nota parcial autorizada no la deja no vigente", async () => {

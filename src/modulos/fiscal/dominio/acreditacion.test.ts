@@ -2,7 +2,11 @@ import type { Ambiente } from "./comprobante-nuevo";
 import { describe, expect, it } from "vitest";
 import { importeATexto, importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { TIPOS_DE_COMPROBANTE, claseDeComprobante } from "./comprobante-emitido";
+import {
+  TIPOS_DE_COMPROBANTE,
+  claseDeComprobante,
+  type TipoDeComprobante,
+} from "./comprobante-emitido";
 import {
   CUENTA_COMO_ACREDITADA,
   CUENTA_COMO_ACREDITADA_FIRME,
@@ -11,6 +15,7 @@ import {
   acreditadoPor,
   etiquetaDeAcreditacion,
   facturacionDeFacturas,
+  faltaAcreditar,
   motivoDeNoVigencia,
   type NotaParaAcreditar,
 } from "./acreditacion";
@@ -358,5 +363,72 @@ describe("facturacionDeFacturas (C2: ¿el ticket está facturado y cuánto tiene
         factura("900.00", [nota("900.00")], "DESCARTADO"),
       ),
     ).toEqual({ facturado: true, acreditado: "1250.50" });
+  });
+});
+
+describe("faltaAcreditar: lo que la pantalla propone acreditar (dueño, 28/12/2026)", () => {
+  const ars = (monto: string) => importeDesdeTexto(ARS, monto);
+  const factura = {
+    total: ars("1000.00"),
+    alicuotas: [
+      { alicuota: "21", total: ars("700.00") },
+      { alicuota: "10.5", total: ars("300.00") },
+    ],
+  };
+  const nota = (
+    total: string,
+    alicuotas: readonly (readonly [string, string])[] = [],
+    estado: EstadoDeComprobanteArca = "AUTORIZADO",
+    tipo: TipoDeComprobante = "NOTA_CREDITO_B",
+  ) => ({
+    tipo,
+    estado,
+    total: ars(total),
+    alicuotas: alicuotas.map(([alicuota, t]) => ({ alicuota, total: ars(t) })),
+  });
+  const falta = (total: string, a21: string, a105: string) => ({
+    total: ars(total),
+    alicuotas: [
+      { alicuota: "21", total: ars(a21) },
+      { alicuota: "10.5", total: ars(a105) },
+    ],
+  });
+
+  it("sin notas no propone nada distinto", () => {
+    expect(faltaAcreditar(factura, [])).toBeNull();
+  });
+  it("una y dos notas parciales, por alícuota", () => {
+    const primera = nota("400.00", [["21", "400.00"]]);
+    expect(faltaAcreditar(factura, [primera])).toEqual(falta("600.00", "300.00", "300.00"));
+    expect(faltaAcreditar(factura, [primera, nota("100.00", [["10.5", "100.00"]])])).toEqual(
+      falta("500.00", "300.00", "200.00"),
+    );
+  });
+  it.each([
+    "PENDIENTE",
+    "EN_VALIDACION",
+    "INCIERTO",
+    "CONFLICTO",
+    "RECHAZADO",
+    "DESCARTADO",
+  ] as const)("una nota %s no cuenta", (estado) => {
+    expect(faltaAcreditar(factura, [nota("400.00", [["21", "400.00"]], estado)])).toBeNull();
+  });
+  it("una nota de débito no cuenta", () => {
+    expect(faltaAcreditar(factura, [nota("400.00", [], "AUTORIZADO", "NOTA_DEBITO_B")])).toBeNull();
+  });
+  it("sin alícuotas (letra C) va por el total", () => {
+    expect(faltaAcreditar({ total: ars("1000.00"), alicuotas: [] }, [nota("400.00")])).toEqual({
+      total: ars("600.00"),
+      alicuotas: [],
+    });
+  });
+  it("una alícuota acreditada de más queda en cero, sin negativos", () => {
+    expect(faltaAcreditar(factura, [nota("800.00", [["21", "800.00"]])])).toEqual(
+      falta("200.00", "0.00", "300.00"),
+    );
+  });
+  it.each(["1000.00", "1400.00"])("acreditada por %s no propone nada: queda como hoy", (total) => {
+    expect(faltaAcreditar(factura, [nota(total, [["21", total]])])).toBeNull();
   });
 });

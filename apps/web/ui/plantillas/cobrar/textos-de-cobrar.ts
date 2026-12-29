@@ -50,6 +50,7 @@ export type TextosDeCobrar = Readonly<{
   paraVolverACobrarla: string;
   reversoEnPosnet: string;
   devueltoEnParteAntes: string;
+  ventaCompensadaConAcceso: string;
   seDevuelveEnCaja: string;
   abrirLaCajaParaDevolver: string;
   caja: string;
@@ -114,6 +115,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     anularMesaEntera: texto({}, "ventas.ticket.anular_mesa_entera"),
     paraVolverACobrarla: texto({}, "ventas.ticket.para_volver_a_cobrarla"),
     devueltoEnParteAntes: texto({}, "ventas.ticket.devuelto_en_parte_antes"),
+    ventaCompensadaConAcceso: texto({}, "ventas.ticket.venta_compensada_con_acceso"),
     seDevuelveEnCaja: texto({}, "ventas.ticket.se_devuelve_en_caja"),
     abrirLaCajaParaDevolver: texto({}, "ventas.ticket.abrir_la_caja_para_devolver"),
     reversoEnPosnet: texto({}, "ventas.ticket.reverso_en_posnet"),
@@ -151,3 +153,10 @@ export const avisoDeConsumoSinCobertura = (insumos: readonly string[]): string =
 
 /** El rótulo de un dato: «Cupón (opcional)», como en la maqueta de los datos del cobro (el texto «(opcional)» ya lleva sus paréntesis). */
 export const rotuloDeUnDato = (dato: string, opcional: string): string => `${dato} ${opcional}`;
+
+/** El aviso de la hoja «Anular» de una venta a cuenta con pagos (dueño, 26/12/2026): quien llama manda el importe con `formatearImporteSinCortes`. */
+export function avisoDeLoQueQuedaAFavor(importeFormateado: string): string {
+  return texto({}, "ventas.ticket.anular_queda_a_favor", {
+    importe: importeFormateado,
+  });
+}
