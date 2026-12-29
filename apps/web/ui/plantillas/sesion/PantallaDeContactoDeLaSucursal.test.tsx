@@ -74,11 +74,12 @@ function puerta<R>() {
 }
 
 describe("lo que muestra", () => {
-  it("los tres campos con sus rótulos aprobados, precargados con el contacto guardado, y Guardar y Cancelar", async () => {
+  it("los campos con sus rótulos aprobados, precargados con lo guardado, y Guardar y Cancelar", async () => {
     await render(pantalla());
     expect(valor("Teléfono")).toBe("011 4555-1234");
     expect(valor("Correo")).toBe("");
     expect(valor("Web")).toBe("www.hotelcentro.com");
+    expect(valor("Hora de corte de la jornada")).toBe("00:00");
     await expect.element(boton("Guardar")).toBeVisible();
     await expect.element(boton("Cancelar")).toBeVisible();
     // Sin ayudas, placeholders ni contadores.
@@ -312,6 +313,10 @@ describe.each([
     await userEvent.tab();
     expect(document.activeElement).toBe(campo("Web").element());
     await userEvent.tab();
+    const hora = campo("Hora de corte de la jornada").element();
+    expect(document.activeElement).toBe(hora);
+    // El campo de hora del navegador recibe un Tab por cada parte (hora, minutos) antes de salir.
+    for (let i = 0; i < 4 && document.activeElement === hora; i++) await userEvent.tab();
     expect(document.activeElement).toBe(boton("Guardar").element());
   });
 });
