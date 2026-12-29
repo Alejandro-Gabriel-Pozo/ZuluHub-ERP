@@ -33,9 +33,9 @@
   text-decoration: none;
 }
 
+/* `list-item` conserva la flechita (con `flex` se pierde y no parece tocable); el relleno da el alto táctil. */
 .plegable > summary {
-  display: flex;
-  align-items: center;
-  min-height: var(--objetivo-minimo);
+  display: list-item;
+  padding-block: var(--espacio-3);
   cursor: pointer;
 }

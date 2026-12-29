@@ -14,8 +14,8 @@ export const TEXTOS_DE_FORMA_DE_VENTA = {
   },
   "catalogo.ficha.unidad_mal_pasos": {
     porDefecto:
-      "No se cambia. Dejá su existencia en cero, sacalo de las recetas, cambiale el nombre, desactivalo y creá otro. Lo hace quien administra el catálogo y el stock.",
-    largoMaximo: 160,
+      "No se cambia. Dejá su existencia en cero, sacalo de las recetas, cambiale el nombre, vaciale los códigos, desactivalo y creá otro. Lo hace quien administra el catálogo y el stock.",
+    largoMaximo: 200,
     fuente: { decision: "DEC-STK-033" },
   },
 } as const;
