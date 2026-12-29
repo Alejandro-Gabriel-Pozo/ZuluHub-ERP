@@ -13,7 +13,6 @@ import {
   entradaDeDeshacerAplicacion,
 } from "./entradas-de-saldo-a-favor";
 import { traducirErrorDeCobrar } from "./errores-de-cobrar";
-import type { Web } from "./web";
 
 /**
  * Las acciones de la web del saldo a favor y de la anulación de una cobranza a cuenta (T1b-2b; DEC-CCL-012 a 014): la hoja de «Aplicar saldo a favor» (el saldo, las deudas abiertas y lo ya aplicado),
