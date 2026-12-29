@@ -10,6 +10,7 @@ import {
   formatearCantidadConUnidad,
   formatearFecha,
   formatearImporte,
+  formatearImporteSinCortes,
   formatearNumeroDeDocumento,
   formatearPuntoDeVenta,
 } from "../../patrones/formato-fiscal";
@@ -281,12 +282,12 @@ export function anuladoDe(
     .map((n) => ({
       id: n.id,
       nombre: nombreDe(d, n.tipo, n.numero),
-      total: formatearImporte(n.total),
+      total: formatearImporteSinCortes(n.total),
       estado: estadoDe(d, n.estado),
     }));
   return {
     titulo: texto(d, "fiscal.pantalla.ya_anulado"),
-    cifra: detalle.acreditado === null ? null : formatearImporte(detalle.acreditado),
+    cifra: detalle.acreditado === null ? null : formatearImporteSinCortes(detalle.acreditado),
     notas,
     sinNotas: notas.length === 0 ? texto(d, "fiscal.pantalla.sin_notas") : null,
   };

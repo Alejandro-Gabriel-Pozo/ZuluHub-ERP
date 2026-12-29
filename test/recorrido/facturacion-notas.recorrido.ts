@@ -236,6 +236,10 @@ describe.skipIf(base === null)(
       await importe.waitFor();
       expect(await importe.inputValue()).toBe("150,00");
       await sinViolacionesDeAxe();
+      // En la revisión, lo ya anulado no se parte: «$» y la cifra quedan en un solo renglón.
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByText("Ya anulado con notas de crédito").waitFor();
+      expect(await pagina.locator("main").textContent()).toContain("$\u00a050,00");
       if (antes !== null) await pagina.setViewportSize(antes);
       pantallaLimpia();
     });
