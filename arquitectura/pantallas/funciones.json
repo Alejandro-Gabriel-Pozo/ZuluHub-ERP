@@ -3158,10 +3158,12 @@
       "vence": "2027-03-15"
     },
     "reservas.registrarCobroDeEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Primer PR del cobro de la seña (T5): el servidor; la pantalla «Registrar cobro» va en el siguiente.",
-      "tramo": "T5, segundo PR: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cobro"
+    },
+    "reservas.cobroDeLaClave": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cobro"
     },
     "carta.ocultarProducto": {
       "estado": "CON_PANTALLA",

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { diaCivilEnArgentina } from "../primitivas/tiempo/instante-en-argentina";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { aRespuestaDeExcepcion, errDelRechazo } from "./a-respuesta";
 import { identificador, leer } from "./entradas-de-facturacion";
@@ -48,6 +49,8 @@ export type CuentaDeEstadiaParaLaPantalla = Readonly<{
   /** `false` si todavía no se abrió. */
   abierta: boolean;
   saldo: string;
+  /** Los cobros de seña, en orden: el día de Argentina (`aaaa-mm-dd`) y el importe (texto decimal). */
+  cobros: readonly Readonly<{ id: string; fecha: string; importe: string }>[];
   cargos: readonly Readonly<{
     id: string;
     fecha: string;
@@ -115,6 +118,11 @@ export async function verLaCuentaDeLaEstadia(
             : null,
         abierta: c.cuenta !== null,
         saldo: c.saldo,
+        cobros: c.cobros.map((x) => ({
+          id: x.cobroId,
+          fecha: diaCivilEnArgentina(x.creadoEn),
+          importe: x.total.monto,
+        })),
         cargos: c.cargos
           .filter((x) => !INCLUIDAS.has(x.clave))
           .map((x) => ({

@@ -83,6 +83,36 @@ function desdeCuando(noche: string, entrada: string): string {
 /** La cuenta de una estadía (guard `folios.ver`; la sucursal en el alcance de quien mira): sus cargos, el saldo y lo que falta pasar. Los importes los suma la base. */
 export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
   return {
+    /** Si el cobro de ese intento (su clave) está registrado en esa estadía. Solo lee: es lo que se pregunta tras un corte, sin volver a cobrar. */
+    cobroDeLaClave: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ estadiaId: string; clave: string }>,
+    ): Promise<R<Readonly<{ entro: boolean }>>> => {
+      if (![entrada.estadiaId, entrada.clave].every((v) => ES_UUID.test(v))) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<Readonly<{ entro: boolean }>>> => {
+          const permiso = await exigirAccion(dependencias.reglas, D.cobroDeLaClave.accion, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const estadia = await tx.estadias.porId(contexto.empresaId, entrada.estadiaId);
+          if (estadia === null) return err("ESTADIA_NO_ENCONTRADA");
+          const alcance = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            aSucursalId(estadia.sucursalId),
+          );
+          if (!alcance.ok) return alcance;
+          const cobro = await tx.cobrosDeEstadia.porId(
+            contexto.empresaId,
+            entrada.clave.toLowerCase(),
+          );
+          return ok({ entro: cobro?.estadiaId === estadia.id });
+        },
+      );
+    },
     cuentaDeLaEstadia: async (
       contexto: ContextoOperativo,
       entrada: EntradaDeLaCuentaDeLaEstadia,
