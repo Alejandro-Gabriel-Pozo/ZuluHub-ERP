@@ -168,29 +168,42 @@ describe("pendientes de facturar", () => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
   });
 
-  it("a 360 px con letra 24 y 28 el importe baja de renglón y los datos no quedan aplastados", async () => {
-    await page.viewport(360, 3000);
-    for (const letra of [24, 28]) {
+  it.each([
+    ["system-ui", 24],
+    ["system-ui", 28],
+    ['"DejaVu Sans"', 24],
+    ['"DejaVu Sans"', 28],
+  ])(
+    "a 360 px con fuente %s de %i px: el importe entero y adentro, y los datos sin aplastar",
+    async (fuente, letra) => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
       document.documentElement.style.fontSize = `${String(letra)}px`;
-      const vista = await render(
-        enArmazon(<PantallaDePendientesDeFacturar pendientes={conEstadias} />),
-      );
-      await expect.element(page.getByText("Seña sin facturar")).toBeVisible();
-      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
-      for (const tarjeta of document.querySelectorAll('a[href^="/reservas/"]')) {
-        const [datos] = tarjeta.children;
-        const estilo = getComputedStyle(tarjeta);
-        const util =
-          tarjeta.clientWidth -
-          Number.parseFloat(estilo.paddingLeft) -
-          Number.parseFloat(estilo.paddingRight);
-        // Los datos toman al menos 8rem o todo el ancho útil de la tarjeta.
-        expect(datos?.getBoundingClientRect().width).toBeGreaterThanOrEqual(
-          Math.min(8 * letra, util) - 1,
-        );
+      await page.viewport(360, 3000);
+      try {
+        await render(enArmazon(<PantallaDePendientesDeFacturar pendientes={conEstadias} />));
+        await expect.element(page.getByText("Seña sin facturar")).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+        for (const tarjeta of document.querySelectorAll('a[href^="/reservas/"]')) {
+          const [datos, cifras] = tarjeta.children;
+          const estilo = getComputedStyle(tarjeta);
+          const util =
+            tarjeta.clientWidth -
+            Number.parseFloat(estilo.paddingLeft) -
+            Number.parseFloat(estilo.paddingRight);
+          // Los datos toman al menos 8rem o todo el ancho útil de la tarjeta.
+          expect(datos?.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+            Math.min(8 * letra, util) - 1,
+          );
+          // El importe va en un solo renglón.
+          const rango = document.createRange();
+          rango.selectNodeContents(cifras?.firstElementChild as Element);
+          expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
+          expect(cifras?.getBoundingClientRect().right).toBeLessThanOrEqual(360);
+        }
+      } finally {
+        document.documentElement.style.fontSize = "";
+        document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
       }
-      await vista.unmount();
-    }
-    document.documentElement.style.fontSize = "";
-  });
+    },
+  );
 });
