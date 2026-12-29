@@ -236,6 +236,50 @@ describe.skipIf(base === null)(
       await importe.waitFor();
       expect(await importe.inputValue()).toBe("150,00");
       await sinViolacionesDeAxe();
+      // Con la letra al 175 % (28 px) a 360 px: la página no desborda, los botones entran enteros y ningún rótulo se escribe letra por letra (dictamen de Diseño).
+      await pagina.evaluate('document.documentElement.style.fontSize = "28px"');
+      const entraEntero = async () => {
+        const fallas = await pagina.evaluate(`[
+          ...(document.documentElement.scrollWidth > window.innerWidth ? ["la página desborda"] : []),
+          ...[...document.querySelectorAll("main button, main a[href]")]
+            .filter((el) => el.getBoundingClientRect().right > window.innerWidth || el.scrollWidth > el.clientWidth)
+            .map((el) => el.textContent),
+          ...[...document.querySelectorAll("main p > span:first-child")]
+            .filter((el) => !el.textContent.startsWith("$"))
+            .flatMap((el) => {
+              // Un rótulo puede pasar a dos renglones si no entra ni solo; lo que no puede es cortar una palabra ni quedar apretado al lado del importe.
+              const texto = el.firstChild;
+              const renglones = (desde, hasta) => {
+                const rango = document.createRange();
+                rango.setStart(texto, desde);
+                rango.setEnd(texto, hasta);
+                return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size;
+              };
+              const cortadas = [...texto.data.matchAll(/\\S+/g)]
+                .filter((m) => renglones(m.index, m.index + m[0].length) > 1)
+                .map((m) => "palabra cortada: " + m[0]);
+              const apretado = renglones(0, texto.data.length) > 1 && el.getBoundingClientRect().width < el.parentElement.getBoundingClientRect().width - 1;
+              return apretado ? [...cortadas, "rótulo apretado: " + el.textContent] : cortadas;
+            }),
+        ]`);
+        expect(fallas).toEqual([]);
+      };
+      // Con la fuente del sistema y con una ancha (la del CI y la de muchos celulares).
+      for (const fuente of ["system-ui", "DejaVu Sans"]) {
+        await pagina.evaluate(
+          `document.documentElement.style.setProperty("--tipo-familia-cuerpo", "${fuente}")`,
+        );
+        await importe.fill("987654321");
+        await entraEntero();
+        await pagina.getByRole("button", { name: "Anular el total" }).click();
+        await entraEntero();
+        await pagina.getByRole("button", { name: "Anular solo una parte" }).click();
+        await entraEntero();
+      }
+      await importe.fill("150");
+      await pagina.evaluate(
+        'document.documentElement.style.removeProperty("--tipo-familia-cuerpo"); document.documentElement.style.fontSize = ""',
+      );
       // En la revisión, lo ya anulado no se parte: «$» y la cifra quedan en un solo renglón.
       await pagina.getByRole("button", { name: "Siguiente" }).click();
       await pagina.getByText("Ya anulado con notas de crédito").waitFor();
