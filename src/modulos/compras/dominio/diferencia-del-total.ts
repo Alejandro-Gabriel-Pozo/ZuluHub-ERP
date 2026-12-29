@@ -6,7 +6,7 @@ import { leerImporte, textoDeImporte } from "./decimal";
 
 /**
  * El tope de la diferencia entre el total que dice el papel y el que calcula el sistema (COM-02, decisión del dueño del 05/12/2026): hasta $ 1 por cada alícuota distinta del comprobante (mínimo $ 1) pasa solo, con el aviso de
- * siempre (redondeo); más que eso exige un motivo y queda registrado quién lo cargó y cuándo (`registrado_por` y `registrado_en` de la misma fila). Una sola regla para todos los caminos de carga (compra, factura, gasto, nota de crédito y de
+ * siempre (redondeo); más que eso se avisa y, confirmado (con motivo opcional), queda registrado quién lo cargó y cuándo (`registrado_por` y `registrado_en` de la misma fila). Una sola regla para todos los caminos de carga (compra, factura, gasto, nota de crédito y de
  * débito); se calcula en el SERVIDOR con las alícuotas que `calcularComprobante` sacó de las líneas ya validadas, nunca con un tope, una cantidad de alícuotas o un estado que mande la pantalla. Todo en centavos enteros. Puro: sin reloj ni azar.
  *
  * SUPUESTO (DEC-COM-122): `EXENTO` y `NO_GRAVADO` cuentan como una alícuota más si aparecen (así las trae `importesPorAlicuota`); un comprobante B o C, que no discrimina, es una sola.
@@ -24,7 +24,7 @@ export type DiferenciaDelTotal = Readonly<{
 }>;
 
 /**
- * `IGUAL`: la diferencia no pasa de la tolerancia de ARCA (1 centavo), sin aviso. `REDONDEO`: pasa de ahí pero no del tope: se carga con el aviso y sin motivo. `FUERA_DEL_TOPE`: pasa del tope: exige motivo. Un total que no se puede leer es un
+ * `IGUAL`: la diferencia no pasa de la tolerancia de ARCA (1 centavo), sin aviso. `REDONDEO`: pasa de ahí pero no del tope: se carga con el aviso y sin motivo. `FUERA_DEL_TOPE`: pasa del tope: se avisa. Un total que no se puede leer es un
  * dato roto (el cálculo ya lo validó): falla en voz alta, no se inventa un estado.
  */
 export function evaluarDiferenciaDelTotal(
@@ -56,18 +56,27 @@ export function evaluarDiferenciaDelTotal(
 /** El motivo de la diferencia se lee igual que los demás motivos del módulo (una línea, de 1 a 500 caracteres, con una letra): una sola implementación. */
 export const leerMotivoDeLaDiferencia = leerMotivoDeCondicion;
 
-export type ErrorDeLaDiferencia =
-  "MOTIVO_DE_DIFERENCIA_REQUERIDO" | "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE";
+export type DiferenciaSinConfirmar = Readonly<{
+  error: "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR";
+  /** El importe de la diferencia, en pesos: se muestra y es lo que se confirma. */
+  importe: string;
+}>;
+
+export type ErrorDeLaDiferencia = DiferenciaSinConfirmar | "MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE";
 
 /**
- * Lo que decide el tope con el estado y el motivo del pedido: fuera del tope se exige motivo; dentro (igual o redondeo), un motivo que viene se rechaza (sin motivos de adorno). Devuelve el motivo a guardar (`null` si no hizo falta).
+ * Lo que decide el tope con el estado, el motivo y lo confirmado (dueño, 29/12, DEC-COM-287: «Muestra la diferencia. El motivo es opcional.»). Fuera del tope pasa con un motivo, o sin él si la persona confirmó ESE importe; si no, avisa. Dentro
+ * (igual o redondeo), un motivo que viene se rechaza (sin motivos de adorno). Devuelve el motivo a guardar (`null` si no hay).
  */
 export function resolverLaDiferencia(
   diferencia: DiferenciaDelTotal,
   motivo: string | null,
+  confirmada?: string,
 ): Resultado<string | null, ErrorDeLaDiferencia> {
   if (diferencia.estado === "FUERA_DEL_TOPE") {
-    return motivo === null ? err("MOTIVO_DE_DIFERENCIA_REQUERIDO") : ok(motivo);
+    return motivo !== null || confirmada === diferencia.diferencia
+      ? ok(motivo)
+      : err({ error: "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR", importe: diferencia.diferencia });
   }
   return motivo === null ? ok(null) : err("MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE");
 }

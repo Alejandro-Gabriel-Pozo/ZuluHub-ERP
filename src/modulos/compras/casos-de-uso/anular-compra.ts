@@ -8,7 +8,7 @@ import {
   type CantidadConSigno,
 } from "../../../primitivas/cantidad/con-signo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { registrarMovimientoEnTx } from "../../stock/publico";
+import { CONTROL_DE_NEGATIVO, registrarMovimientoEnTx } from "../../stock/publico";
 import { huellaDeComando } from "../dominio/huella";
 import { esUuid } from "../dominio/identificadores";
 import {
@@ -26,14 +26,19 @@ import { dejarRastroDeLosVinculosDeshechos } from "./rastro-de-vinculos-deshecho
 
 type R<S> = Resultado<S, ErrorDeCompras>;
 
-export type EntradaDeAnularCompra = Readonly<{ recepcionId: string; motivo: string }>;
+export type EntradaDeAnularCompra = Readonly<{
+  recepcionId: string;
+  motivo: string;
+  /** La persona ya leyó que el stock va a quedar en negativo y confirma igual. */
+  confirmaStockNegativo?: boolean | undefined;
+}>;
 export type SalidaDeAnularCompra = Readonly<{ anulada: true }>;
 
 /**
  * Anular una compra (E9 §3.5): una anulación ESPEJO de su entrada de stock (mismo depósito y renglones con la cantidad opuesta, y el mismo costo congelado), del espejo de la conciliación atajo, de su factura (queda `ANULADO`: libera el número), y la
  * recepción queda `ANULADA` con quién, cuándo y por qué; nada se borra. Una compra con pago vigente no se anula (`COMPROBANTE_YA_PAGADO`, con el id del pago): primero se anula el pago, que devuelve el efectivo a la caja (DEC-0410, SUPUESTO). Una compra con devoluciones vigentes tampoco (`COMPRA_CON_DEVOLUCIONES`, con sus números; DEC-COM-190): primero se anulan las devoluciones, que no se anulan solas. Guard `recepciones.anular` (gerente y administrador) y, si hubo entrada, también
- * `stock.anular`. Si lo que entró ya se consumió (la existencia actual del depósito es menor que lo que entró) no se anula: `COMPRA_CONSUMIDA`, se corrige
- * (D143). Todo o nada: si el espejo falla, la compra sigue como estaba. Repetición (`RECHAZA_LA_REPETICION`): anular una compra ya anulada es
+ * `stock.anular`. Si lo que entró ya se consumió (la existencia actual del depósito es menor que lo que entró) avisa con `COMPRA_CONSUMIDA` y no escribe nada; confirmado, anula y el stock queda en negativo
+ * (dueño, 29/12/2026, DEC-COM-286). El nivel de control de stock solo admite PERMITIR y AVISAR (0086): siempre se puede anular. Todo o nada: si el espejo falla, la compra sigue como estaba. Repetición (`RECHAZA_LA_REPETICION`): anular una compra ya anulada es
  * `RECEPCION_YA_ANULADA` y no escribe nada; el estado de la recepción bajo bloqueo es lo que decide, así que dos anulaciones a la vez dejan un solo espejo.
  */
 export function armarAnularCompra(dependencias: DependenciasDeCompras) {
@@ -141,7 +146,12 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
               const hay = existencias.find((e) => e.productoId === productoId);
               const existencia = cantidadConSignoDesdeTexto(hay?.existencia ?? "0");
               if (!existencia.ok) throw new RangeError("stock: la existencia no es una cantidad");
-              if (compararConSigno(existencia.valor, cantidad) < 0) return err("COMPRA_CONSUMIDA");
+              if (
+                compararConSigno(existencia.valor, cantidad) < 0 &&
+                entrada.confirmaStockNegativo !== true
+              ) {
+                return err("COMPRA_CONSUMIDA");
+              }
             }
 
             const guardados = await tx.movimientosDeStock.renglonesDe(empresaId, movimientoId);
@@ -170,7 +180,7 @@ export function armarAnularCompra(dependencias: DependenciasDeCompras) {
               hechoEn: contexto.ahora,
               fechaDeNegocio: null,
               renglones: espejo,
-              confirmaciones: [],
+              confirmaciones: entrada.confirmaStockNegativo === true ? [CONTROL_DE_NEGATIVO] : [],
             });
             if (!registrado.ok) return registrado;
           }

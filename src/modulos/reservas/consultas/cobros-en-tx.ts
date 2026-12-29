@@ -14,6 +14,9 @@ export type CobroDeSena = Readonly<{
   clienteId: string;
   sucursalId: string;
   creadoEn: Date;
+  /** Las fechas de la estadía (`AAAA-MM-DD`): el período del servicio de su factura. */
+  entrada: string;
+  salida: string;
 }>;
 
 type TxDeLecturaDeCobros = Pick<
@@ -47,6 +50,8 @@ export async function cobrosDeSenaDeLaEstadiaEnTx(
             clienteId,
             sucursalId,
             creadoEn,
+            entrada,
+            salida,
           }) => ({
             cobroId,
             estadiaId,
@@ -57,6 +62,8 @@ export async function cobrosDeSenaDeLaEstadiaEnTx(
             clienteId,
             sucursalId,
             creadoEn,
+            entrada,
+            salida,
           }),
         );
 }
@@ -84,6 +91,8 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
       clienteId: c.clienteId,
       sucursalId: c.sucursalId,
       creadoEn: c.cobradoEn,
+      entrada: estadia.entrada,
+      salida: estadia.salida,
       anulado: c.anulado,
     });
   }

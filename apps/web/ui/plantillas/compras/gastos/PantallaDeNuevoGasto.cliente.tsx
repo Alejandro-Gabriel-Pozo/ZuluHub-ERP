@@ -28,12 +28,12 @@ import {
 import {
   GASTO_VACIO,
   armarElPedidoDelGasto,
-  conElImporteEnPesos,
   gastoParaCotizar,
   type GastoEscrito,
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
 import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
 
 export type PropsDePantallaDeNuevoGasto = Readonly<{
@@ -114,10 +114,8 @@ export function PantallaDeNuevoGasto({
     proveedor === null ? null : armarElPedidoDelGasto(proveedor.id, gasto, pideCuit, cuentas.dato);
 
   const { estado } = envio;
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
-  // El rechazo por repartir ya se ve junto al total: abajo no se repite y el aviso se trae a la vista.
-  const porRepartir =
-    estado.tipo === "rechazado" && estado.rechazo.codigo === cuentas.dato?.rechazo?.codigo;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -143,7 +141,7 @@ export function PantallaDeNuevoGasto({
 
   const tocar = () => {
     if (!editable || pedido === null) return;
-    comprar(pedido);
+    confirmar(pedido.proveedorId, (c) => comprar(conConfirmado(pedido, "gasto", c)));
   };
 
   // Lo escrito contra la pantalla recién abierta; ni que el período se haya tocado a mano ni las marcas internas del motivo son datos (solo su texto). Guardado, se apaga antes de salir a la ficha.
@@ -205,7 +203,6 @@ export function PantallaDeNuevoGasto({
         sucursales={sucursales}
         cuentas={cuentas.dato}
         pideElMotivo={pideElMotivo}
-        rechazadoPorRepartir={porRepartir ? estado : null}
         pideCuit={pideCuit}
         textos={textos}
         deGastos={deGastos}
@@ -213,7 +210,7 @@ export function PantallaDeNuevoGasto({
         deshabilitado={!editable}
       />
 
-      {estado.tipo === "rechazado" && !pideElMotivo && !porRepartir ? (
+      {estado.tipo === "rechazado" ? (
         <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (

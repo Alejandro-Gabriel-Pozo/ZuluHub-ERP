@@ -1,5 +1,6 @@
 import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
+import { conElImporteEnPesos } from "../confirmaciones-de-carga";
 import type { TextosDeNuevaCompra } from "./textos-de-nueva-compra";
 
 /**
@@ -13,7 +14,7 @@ export function DondeSeCorrige({
   if (error === null) return null;
   return (
     <>
-      <ErrorDelDetalle error={error} />
+      <ErrorDelDetalle error={conElImporteEnPesos(error)} />
       {error.codigo === "COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO" ? (
         <p>{textos.declaralosEnLaFicha}</p>
       ) : null}
