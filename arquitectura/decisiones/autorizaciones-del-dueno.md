@@ -1920,8 +1920,15 @@ Que?: Responder A o B sobre la factura final menor que la seña ya facturada
 Pero deberia dejar. Mira si transfiere se le hace seña por menos, cancela reserva a tiempo y dice no pasa nada el monto lo uso en restaurante?
 ```
 
+- Cuando el orquestador volvió a pedirle que eligiera entre A y B, el dueño contestó:
+
+```text
+Estas queriendo imponer reglas de negocio
+```
+
 - Anotaciones del orquestador (no son palabras del dueño):
-  - El orquestador lee que el dueño elige la opción B: se puede emitir una factura final menor que la seña ya facturada, y la nota de crédito sale parcial por esa parte, sin bloqueo (DEC-FIS-090, pendiente del OK del dueño).
-  - Queda abierto, sin decidir, para Fiscal y Caja: la seña que no se usa en la estadía y se aplica a otra venta, como el restaurante.
+  - No se decide A ni B: es política de negocio y la resuelve cada negocio en el momento. No se asienta ninguna decisión sobre esa elección.
+  - Según el orquestador, sobre la seña queda firme: primero la factura final y después la nota de crédito (DEC-FIS-083); la factura final nunca se bloquea por ser menor que la seña; y la nota automática no supera a la final.
+  - Queda abierto, como pregunta y no como decisión, para Fiscal y Caja: la seña que no se usa en la estadía y se aplica a otra venta, como el restaurante.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
