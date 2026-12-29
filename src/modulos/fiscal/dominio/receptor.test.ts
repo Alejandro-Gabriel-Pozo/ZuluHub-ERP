@@ -461,3 +461,37 @@ describe("numeroDeDocumentoParaImprimir (un comprobante ya emitido está congela
     }
   });
 });
+
+describe("la B a un exento o no alcanzado se identifica con CUIT (RG 1415 Anexo II A.II.c)", () => {
+  const exentos = ["EXENTO", "IVA_NO_ALCANZADO"] as const;
+  const conCuit = (condicionIva: (typeof exentos)[number]): Receptor => ({
+    ...inscripto,
+    condicionIva,
+  });
+
+  it("con nombre, domicilio y CUIT pasa", () => {
+    for (const condicionIva of exentos) {
+      expect(validarReceptor(conCuit(condicionIva), contexto("B")).ok).toBe(true);
+    }
+  });
+
+  it("sin CUIT, sin nombre o sin domicilio se rechaza y dice el campo", () => {
+    for (const condicionIva of exentos) {
+      const base = conCuit(condicionIva);
+      const de = (cambios: Partial<Receptor>) =>
+        validarReceptor({ ...base, ...cambios }, contexto("B"));
+      expect(de({ documento: { tipo: "DNI", numero: "30123456" } })).toEqual(invalido("documento"));
+      expect(de({ documento: { tipo: "SIN_IDENTIFICAR" } })).toEqual(invalido("documento"));
+      expect(de({ documento: { tipo: "SIN_IDENTIFICAR" }, nombre: null })).toEqual(
+        invalido("nombre"),
+      );
+      expect(de({ domicilio: null })).toEqual(invalido("domicilio"));
+    }
+  });
+
+  it("no cambia el consumidor final ni la C", () => {
+    expect(validarReceptor(consumidorFinal, contexto("B")).ok).toBe(true);
+    const sinDatos = { ...consumidorFinal, condicionIva: "EXENTO" as const, domicilio: "Calle 1" };
+    expect(validarReceptor(sinDatos, contexto("C")).ok).toBe(true);
+  });
+});
