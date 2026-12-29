@@ -95,10 +95,16 @@ describe("resolverLaDiferencia", () => {
     diferencia: "0.00",
     tope: "1.00",
   });
-  it("fuera del tope y sin motivo: se rechaza", () => {
-    expect(resolverLaDiferencia(con("FUERA_DEL_TOPE"), null)).toEqual({
+  it("fuera del tope, sin motivo y sin confirmar ESE importe: avisa con la diferencia; confirmado, pasa sin motivo (DEC-COM-287)", () => {
+    const aviso = {
       ok: false,
-      error: "MOTIVO_DE_DIFERENCIA_REQUERIDO",
+      error: { error: "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR", importe: "0.00" },
+    };
+    expect(resolverLaDiferencia(con("FUERA_DEL_TOPE"), null)).toEqual(aviso);
+    expect(resolverLaDiferencia(con("FUERA_DEL_TOPE"), null, "9.00")).toEqual(aviso);
+    expect(resolverLaDiferencia(con("FUERA_DEL_TOPE"), null, "0.00")).toEqual({
+      ok: true,
+      valor: null,
     });
   });
   it("fuera del tope y con motivo: se guarda el motivo", () => {
