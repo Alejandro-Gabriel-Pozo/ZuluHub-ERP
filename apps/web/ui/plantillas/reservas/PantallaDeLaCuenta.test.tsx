@@ -257,4 +257,45 @@ describe("PantallaDeLaCuenta", () => {
       document.documentElement.style.fontSize = "";
     }
   });
+
+  describe.each(["system-ui", '"DejaVu Sans", Verdana, sans-serif'])(
+    "los cobros a 360 px con %s",
+    (letra) => {
+      it.each([16, 24, 28])(
+        "con letra de %i px los millones del cobro y del saldo no se parten ni se salen",
+        async (tamano) => {
+          await page.viewport(360, 740);
+          document.documentElement.style.fontSize = `${String(tamano)}px`;
+          document.body.style.fontFamily = letra;
+          try {
+            await pintar(
+              {
+                ...CUENTA,
+                noches: [],
+                cargos: [],
+                cobros: [{ id: "p", fecha: "2026-12-26", importe: "98765432.10" }],
+                saldo: "-98765432.10",
+              },
+              { vincular: SI, entrada: SI, ajustarPrecio: SI },
+            );
+            await expect.element(page.getByRole("heading", { name: "Cobros" })).toBeVisible();
+            expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+            const importes = [...document.querySelectorAll("span, strong")].filter(
+              (e) => e.children.length === 0 && e.textContent.includes("98.765.432,10"),
+            );
+            expect(importes.length).toBeGreaterThanOrEqual(2);
+            for (const importe of importes) {
+              const rango = document.createRange();
+              rango.selectNodeContents(importe);
+              expect(rango.getClientRects()).toHaveLength(1);
+              expect(importe.getBoundingClientRect().right).toBeLessThanOrEqual(360);
+            }
+          } finally {
+            document.documentElement.style.fontSize = "";
+            document.body.style.fontFamily = "";
+          }
+        },
+      );
+    },
+  );
 });
