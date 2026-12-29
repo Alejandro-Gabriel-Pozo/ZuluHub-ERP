@@ -18,3 +18,11 @@ BEGIN
 END
 $$;
 REVOKE ALL ON FUNCTION renglon_validar_producto_oculto() FROM PUBLIC;
+
+DO $$
+BEGIN
+  IF to_regclass('public.migracion') IS NOT NULL THEN
+    DELETE FROM public.migracion WHERE nombre = '0342_anular_con_producto_oculto.sql';
+  END IF;
+END
+$$;
