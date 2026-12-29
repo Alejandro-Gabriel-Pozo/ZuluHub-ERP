@@ -54,6 +54,9 @@ const REVERSION_DE_LA_NOCHE_SIN_CARGO = archivoDe(
   "_revertir_noche_sin_cargo_con_motivo.sql",
 );
 
+/** 0259 apunta a la estadía, al ingreso de Caja y al libro: las pruebas que revierten algo de eso la quitan primero. */
+export const revertirElCobro = () => leer(REVERSION_DEL_COBRO);
+
 export const revertirLaNocheSinCargo = () => leer(REVERSION_DE_LA_NOCHE_SIN_CARGO);
 export const aplicarLaNocheSinCargo = () => leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO);
 
@@ -65,7 +68,7 @@ export const aplicarLosIncluidosCopiados = () => leer(MIGRACION_DE_INCLUIDOS);
  * renglones y cuelgan de los armados) se quitan antes que ellos y se vuelven a poner después.
  */
 export const revertirLosRenglones = async () =>
-  `${await leer(REVERSION_DEL_COBRO)}\n${await leer(REVERSION_DE_LA_NOCHE_SIN_CARGO)}\n${await revertirLosIncluidosCopiados()}\n${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
+  `${await revertirElCobro()}\n${await leer(REVERSION_DE_LA_NOCHE_SIN_CARGO)}\n${await revertirLosIncluidosCopiados()}\n${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
 export const aplicarLosRenglones = async () =>
   `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}`;
 

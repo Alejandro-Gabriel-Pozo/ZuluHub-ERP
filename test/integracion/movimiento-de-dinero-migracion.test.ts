@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { revertirElCobro } from "./reservas-renglones-apoyo";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import pg from "pg";
@@ -1501,6 +1502,7 @@ describe.skipIf(base === null)("migración 0091: movimiento de dinero (SQL direc
           "utf8",
         );
         await c.query(deLaMarca);
+        await c.query(await revertirElCobro());
         const reversion = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
         const migracion = await readFile(join(CARPETA_DE_MIGRACIONES, MIGRACION), "utf8");
         const estado = async () =>
