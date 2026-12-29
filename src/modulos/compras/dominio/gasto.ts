@@ -170,8 +170,8 @@ export function conceptosDelComprobante(
 export type ErrorDelRepartoDelCargo = "IMPUTACION_INVALIDA" | "TOTAL_INVALIDO";
 
 /**
- * El reparto del CARGO del gasto entre sucursales: lo que cada sucursal carga es la suma de sus conceptos (`repartoDelGasto`), y la diferencia entre el total que dice el papel y el calculado (a lo sumo un centavo en una
- * factura que coincide; Compras no frena por ella) se suma a la sucursal de MAYOR importe (si empatan, la primera del orden fijo; DEC-COM-232) o, en un gasto de la regla anterior, a la primera. Suman exacto el total según la factura (lo exige también la base). Una sucursal que
+ * El reparto del CARGO del gasto entre sucursales: lo que cada sucursal carga es la suma de sus conceptos (`repartoDelGasto`), y la diferencia entre el total que dice el papel y el calculado (un centavo en una
+ * factura que coincide; fuera del tope puede ser cualquier importe que la persona haya confirmado, DEC-COM-287) se suma a la sucursal de MAYOR importe (si empatan, la primera del orden fijo; DEC-COM-232) o, en un gasto de la regla anterior, a la primera. Suman exacto el total según la factura (lo exige también la base). Una sucursal que
  * quedaría con cero no lleva fila de cargo (el libro no admite importes en cero; la imputación del gasto sí la guarda); si la diferencia dejara a esa sucursal en negativo, o no quedara ninguna fila, `TOTAL_INVALIDO`.
  */
 export function repartoDelCargoDelGasto(

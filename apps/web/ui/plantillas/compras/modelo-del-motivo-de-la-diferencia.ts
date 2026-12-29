@@ -5,8 +5,8 @@
  */
 export type EstadoDeLaDiferencia = "IGUAL" | "REDONDEO" | "FUERA_DEL_TOPE";
 
-/** El código público con el que el servidor rechaza una diferencia fuera del tope que vino sin motivo. */
-export const CODIGO_DEL_MOTIVO_REQUERIDO = "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO";
+/** El código público con el que el servidor avisa una diferencia fuera del tope (se confirma; el motivo es opcional). */
+export const CODIGO_DEL_MOTIVO_REQUERIDO = "COMPRAS_DIFERENCIA_SIN_CONFIRMAR";
 
 export type MotivoEscrito = Readonly<{
   /** Lo que escribió la persona, tal cual. */

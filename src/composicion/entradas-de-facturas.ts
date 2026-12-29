@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { ALICUOTAS_DE_COMPRA } from "../modulos/compras/publico";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
-import { aPercepcionesWeb, formaDeFactura, type PercepcionWeb } from "./entradas-de-comprar";
+import {
+  aPercepcionesWeb,
+  confirmadoQueSale,
+  formaDeFactura,
+  type PercepcionWeb,
+} from "./entradas-de-comprar";
 import { entradaDeListarRecepciones } from "./entradas-de-recepciones";
 import {
   decimal,
@@ -64,6 +69,7 @@ export type EntradaWebDeRegistrarFactura = Readonly<{
     cuitDelProveedor: string | null;
     condicionIva: string | null;
     motivoDeLaDiferencia: string | null;
+    confirmado?: Readonly<{ diferencia?: string }>;
   }>;
 }>;
 
@@ -90,6 +96,7 @@ export const aFacturaSeparadaWeb = (
   cuitDelProveedor: enBlancoEsNada(f.cuitDelProveedor),
   condicionIva: enBlancoEsNada(f.condicionIva),
   motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
+  ...confirmadoQueSale(f.confirmado),
 });
 
 export function entradaDeRegistrarFactura(

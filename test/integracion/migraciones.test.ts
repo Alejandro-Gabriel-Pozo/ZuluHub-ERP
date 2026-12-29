@@ -252,6 +252,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
         "0301_factura_de_estadia.sql",
+        "0303_sena_en_la_factura.sql",
         "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         "0360_carga_por_script_sin_autor.sql",
       ]);
@@ -487,6 +488,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0291_nombre_para_mostrar.sql",
           "0300_origen_estadia.sql",
           "0301_factura_de_estadia.sql",
+          "0303_sena_en_la_factura.sql",
           "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
           "0360_carga_por_script_sin_autor.sql",
         ],
@@ -829,6 +831,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0291_nombre_para_mostrar.sql",
         "0300_origen_estadia.sql",
         "0301_factura_de_estadia.sql",
+        "0303_sena_en_la_factura.sql",
         "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         "0360_carga_por_script_sin_autor.sql",
       ]);

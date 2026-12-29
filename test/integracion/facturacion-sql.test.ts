@@ -521,6 +521,7 @@ describe.skipIf(base === null)("facturación: la migración 0009 contra una base
         "comprobante.comprobante_coherente_con_serie",
         "comprobante.comprobante_con_sucursal",
         "comprobante.comprobante_cuadra",
+        "comprobante.comprobante_nota_de_sena", // 0303
         "comprobante.comprobante_sin_borrado",
         "comprobante.comprobante_sin_truncate",
         "comprobante.comprobante_version",

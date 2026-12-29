@@ -55,7 +55,7 @@ export function verLaFacturaDeLaEstadia(
 /** Idempotente por la clave de la pantalla; después pide el intento inmediato de ARCA, como las otras emisiones. */
 export function emitirLaFacturaDeLaEstadia(
   pedido: unknown,
-): Promise<Respuesta<Readonly<{ comprobanteId: string; yaExistia: boolean }>>> {
+): Promise<Respuesta<Readonly<{ comprobanteId: string | null; yaExistia: boolean }>>> {
   return conLaEmpresa(async (contexto) => {
     const sucursal = await sucursalDeTrabajo(contexto);
     if (!sucursal.ok) return sucursal;
