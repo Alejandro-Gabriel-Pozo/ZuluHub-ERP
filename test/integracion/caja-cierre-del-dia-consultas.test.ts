@@ -327,7 +327,7 @@ describe.skipIf(base === null)("cierre del día de caja: consultas y permisos", 
 
   // =============================================================================================
   describe("permisos, alcance, solo lectura y aislamiento (e3b §4.7)", () => {
-    it("los tres roles pueden corregir, declarar y dar el conforme (cobros.corregir_medio y declaraciones_de_total.registrar: G A O) y mirar", async () => {
+    it("los tres roles declaran, dan el conforme y miran; corregir un cobro de otra persona no es del operador (DEC-CAJ-173)", async () => {
       const m = await mundo();
       const j = await listo(m, [
         { medio: "TARJETA_CREDITO", cuenta: "terminal", importe: "100.00" },
@@ -342,10 +342,11 @@ describe.skipIf(base === null)("cierre del día de caja: consultas y permisos", 
       ] as const;
       for (const [i, [rol, contexto]] of roles.entries()) {
         const ctx = conAhora(contexto(), j.ctx(45).ahora);
+        // Los cobros los registró el gerente: para el operador son de otra persona.
         expect(
           (await corregir(m, j, i, "TARJETA_DEBITO", "terminal", ctx)).ok,
           `${rol}: corregir`,
-        ).toBe(true);
+        ).toBe(rol !== "OPERADOR");
         const declarada = await caja.casos.declararTotal(ctx, {
           claveDeIdempotencia: claveNueva(),
           ...j.entrada,
@@ -371,7 +372,7 @@ describe.skipIf(base === null)("cierre del día de caja: consultas y permisos", 
         await contar("select count(*) as n from correccion_de_medio where empresa_id = $1", [
           m.empresa,
         ]),
-      ).toBe(3);
+      ).toBe(2);
     });
 
     it("un operador sin la sucursal asignada no corrige, no declara ni mira esa jornada (SUCURSAL_FUERA_DE_ALCANCE) y no escribe nada", async () => {

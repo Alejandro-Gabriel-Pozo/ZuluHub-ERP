@@ -178,11 +178,14 @@ describe("el catálogo comercial de módulos", () => {
           "sesiones_caja.iniciar_cierre": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "sesiones_caja.cancelar_cierre": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "sesiones_caja.cerrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "sesiones_caja.cerrar_de_otros": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "sesiones_caja.cancelar_cierre_de_otros": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "movimientos_caja.registrar_manual": { capacidad: null, efecto: "CREA_AMPLIA" },
           "movimientos_caja.ajustar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "movimientos_caja.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "movimientos_caja.anular_de_otros": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "cobros.corregir_medio": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "cobros.corregir_medio_de_otros": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "declaraciones_de_total.registrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "salidas_de_dinero.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
           "devoluciones.registrar": { capacidad: null, efecto: "CREA_AMPLIA" },
@@ -479,12 +482,12 @@ describe("el catálogo comercial de módulos", () => {
     ]);
   });
 
-  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 45 de caja, cierre y ventas (30 + 4 + 11) y 55 de clientes y compras (9 + 46), sin repetir ninguna", () => {
+  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 48 de caja, cierre y ventas (33 + 4 + 11) y 55 de clientes y compras (9 + 46), sin repetir ninguna", () => {
     const cuantas = (
       m: "catalogo" | "vidriera" | "stock" | "caja" | "cierre" | "ventas" | "clientes" | "compras",
     ) => Object.keys(CATALOGO_DE_MODULOS[m].acciones).length;
     expect([cuantas("catalogo"), cuantas("vidriera"), cuantas("stock")]).toEqual([8, 12, 26]);
-    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([30, 4, 11]);
+    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([33, 4, 11]);
     expect([cuantas("clientes"), cuantas("compras")]).toEqual([9, 46]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     // 30 de administración (18 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
@@ -492,7 +495,8 @@ describe("el catálogo comercial de módulos", () => {
     // decisiones 138 y 133 y `depositos.asignar_emisor`, que E5 retiró: el piloto no exige emisor, D156, más `costos.ver`
     // de E5-T10, más `vidrieras.ocultar_en_empresa` de la 22A y `vidrieras.administrar_portal` del portal), 38 de caja, cierre y ventas (E0-T1; una más del ingreso de dinero, PR-E1, y tres de la caja fuerte), 42 de clientes y compras (E9-T1, T11, N3-2b, N3-4, N4-1, N4-3, N4-4, N4-5, la exportación del 25/11/2026, las 3 de notas de débito de NOTAS-1 y la de rubros de gasto de GS-1, y la de tolerancias de las diferencias de DIF-1), 17 de salón y comandas (E7, y la de cerrar una cuenta sin consumo), 6 de lotes de E6-T7, 5 de producción de E6-T8 y 8 de cuenta corriente (CC-1, CC-2, CC-5 y las 3 de T1b) y 13 de reservas (tipos de habitación y habitaciones, PR-1 de Reservas, y 3 de bloqueos) más 5 de tarifas, 3 del precio pactado (la de cortesía incluida) y 3 de la cuenta de la estadía.
     // Y 4 de presupuestos (P2) 1 del precio de sus renglones (DEC-VEN-124) 1 de su plantilla (DEC-VEN-126) 1 de firmarlo (DEC-VEN-127) y 1 de cambiar el CBU y el alias (DEC-VEN-135).
-    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 17 + 5 + 9 + 10 + 46 + 8);
+    // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173).
+    expect(todas).toHaveLength(30 + 9 + 46 + 42 + 55 + 17 + 5 + 9 + 10 + 46 + 8 + 3);
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -828,6 +832,7 @@ const EFECTOS_DE_EMPRESA = {
     "cajas.desactivar",
     "camas.desactivar",
     "cobros.corregir_medio",
+    "cobros.corregir_medio_de_otros",
     "comprobantes.descartar",
     "comprobantes.emitir",
     "comprobantes.reintentar",
@@ -890,7 +895,9 @@ const EFECTOS_DE_EMPRESA = {
     "series.resincronizar",
     "servicio.cerrar",
     "sesiones_caja.cancelar_cierre",
+    "sesiones_caja.cancelar_cierre_de_otros",
     "sesiones_caja.cerrar",
+    "sesiones_caja.cerrar_de_otros",
     "sesiones_caja.iniciar_cierre",
     "stock.anular",
     "sucursales.desactivar",

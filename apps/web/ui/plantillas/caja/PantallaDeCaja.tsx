@@ -4,7 +4,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { BloqueDeCaja, type AccionesDelServidorDeCaja } from "./BloqueDeCaja.cliente";
 import { RUTAS_DE_CAJA, type AccionesDeLaPantallaDeCaja } from "./lista-de-caja";
-import type { CajaDeLaPantalla } from "./modelo-de-la-caja";
+import type { BloqueosDeLaCaja, CajaDeLaPantalla } from "./modelo-de-la-caja";
 import type { ConteoDeLaCaja } from "./modelo-de-conteo-de-caja";
 import estilos from "./PantallaDeCaja.module.css";
 
@@ -13,6 +13,7 @@ export type CajaParaDibujar = Readonly<{
   caja: CajaDeLaPantalla;
   conteo: ConteoDeLaCaja | null;
   errorDelConteo: ErrorPublico | null;
+  bloqueos?: BloqueosDeLaCaja | undefined;
 }>;
 
 export type PropsDePantallaDeCaja = Readonly<{
@@ -65,6 +66,7 @@ export function PantallaDeCaja({
           caja={c.caja}
           conteo={c.conteo}
           errorDelConteo={c.errorDelConteo}
+          bloqueos={c.bloqueos}
           permisos={permisos}
           acciones={acciones}
           largoMaximoDelTexto={largoMaximoDelTexto}

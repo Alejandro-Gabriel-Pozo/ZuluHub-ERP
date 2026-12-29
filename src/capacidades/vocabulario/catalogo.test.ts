@@ -145,6 +145,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
         "error.ya_es_miembro",
         "error.rol_distinto_al_anterior",
         "error.empresa_no_opera",
+        "error.corte_cambiaria_el_dia",
       ].sort(),
     );
   });

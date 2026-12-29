@@ -1,3 +1,4 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -125,6 +126,13 @@ export function armarCorregirMedioDeCobro({ transacciones, reglas }: Dependencia
           if (cobro === null) return err("COBRO_NO_ENCONTRADO");
           const alcance = await exigirAlcance(tx, contexto, cobro.sucursalId);
           if (!alcance.ok) return alcance;
+          // Corregir el cobro que registró OTRA persona pide su permiso (dueño, 29/12/2026, DEC-CAJ-173).
+          if (cobro.registradoPor !== previo.valor.persona) {
+            const deOtros = await exigirAccion(reglas, "cobros.corregir_medio_de_otros", () =>
+              tx.autorizacion.delActor(contexto),
+            );
+            if (!deOtros.ok) return deOtros;
+          }
 
           const clave = exigirClave(entrada.claveDeIdempotencia);
           if (!clave.ok) return clave;

@@ -16,12 +16,18 @@ const CONTACTO: ContactoDeLaSucursal = {
   telefono: "011 4555-1234",
   correo: null,
   web: "www.hotelcentro.com",
+  horaDeCorte: "00:00",
 };
 const IGUALES = valoresDelContacto(CONTACTO);
 
 describe("valoresDelContacto", () => {
   it("el contacto guardado se precarga y lo que no hay queda vacío", () => {
-    expect(IGUALES).toEqual({ telefono: "011 4555-1234", correo: "", web: "www.hotelcentro.com" });
+    expect(IGUALES).toEqual({
+      telefono: "011 4555-1234",
+      correo: "",
+      web: "www.hotelcentro.com",
+      horaDeCorte: "00:00",
+    });
   });
 });
 
@@ -73,7 +79,12 @@ describe("armarElPedidoDeContacto", () => {
 
   it("varios cambios viajan juntos", () => {
     expect(
-      armarElPedidoDeContacto(SUCURSAL, CONTACTO, { telefono: "", correo: "x@y.com", web: "" }),
+      armarElPedidoDeContacto(SUCURSAL, CONTACTO, {
+        telefono: "",
+        correo: "x@y.com",
+        web: "",
+        horaDeCorte: "00:00",
+      }),
     ).toEqual({
       sucursalId: SUCURSAL.sucursalId,
       versionEsperada: 7,

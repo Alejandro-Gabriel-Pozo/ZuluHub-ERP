@@ -74,6 +74,14 @@
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
     },
+    "sesiones_caja.cerrar_de_otros": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "sesiones_caja.cancelar_cierre_de_otros": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
     "movimientos_caja.registrar_manual": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
@@ -91,6 +99,10 @@
       "efecto": "COMPLETA_CIERRA"
     },
     "cobros.corregir_medio": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
+    "cobros.corregir_medio_de_otros": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
     },

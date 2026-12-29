@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-172",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "CLIENTE",
+  "decision": "Cada sucursal tiene una sola hora de corte, para hotel y restaurante, y se cambia desde su pantalla. Rige desde la jornada siguiente y no mueve lo registrado. El hotel arranca en 04:00.",
+  "que_cambia": "Si al guardar el corte nuevo cambiaría qué día es hoy, no se guarda y se pide hacerlo más tarde.",
+  "donde": "Dueño 29/12/2026, punto 21 (vía Padre); src/modulos/empresas/casos-de-uso/editar-sucursal.ts. El texto del rechazo lo redactó Caja con el criterio del dueño."
+}

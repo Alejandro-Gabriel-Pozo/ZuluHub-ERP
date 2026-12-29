@@ -1124,6 +1124,59 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         ...resto,
       });
 
+    // Dueño, 29/12/2026 (DEC-CAJ-173): lo de otra persona pide permiso propio.
+    it("el operador no cierra ni cancela el cierre de la caja que abrió o empezó a cerrar otra persona, y no escribe nada; el gerente sí", async () => {
+      const m = await mundo();
+      const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+      const sesion = await abrir(m);
+      const comoOperador = () => conAhora(operador(), en(1, 70));
+      const pedido = {
+        sesionId: sesion,
+        conteo: BILLETE_DE_MIL,
+        otros: [],
+        conformeGeneral: false,
+        observacion: "No sé de dónde sale",
+      };
+      expect(await casos().cerrarSesion(comoOperador(), pedido)).toEqual({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+      await casos().iniciarCierre(ctxEn(m, 1, 10), { sesionId: sesion });
+      expect(await casos().cancelarCierre(comoOperador(), { sesionId: sesion })).toEqual({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+      expect(await filas("select estado from sesion_caja where id = $1", [sesion])).toEqual([
+        { estado: "EN_CIERRE" },
+      ]);
+      expect((await cerrar(m, sesion)).ok).toBe(true);
+    });
+
+    it("sin el permiso, el operador tampoco INICIA el cierre de la caja que abrió otra persona: queda abierta y sin auditoría; quien puede la inicia una sola vez", async () => {
+      const m = await mundo();
+      const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+      const sesion = await abrir(m);
+      const estado = () => filas("select estado from sesion_caja where id = $1", [sesion]);
+      const iniciados = () =>
+        filas(
+          "select id from auditoria_empresa where empresa_id = $1 and accion = 'SESION_CAJA_CIERRE_INICIADO'",
+          [m.empresa],
+        );
+      expect(
+        await casos().iniciarCierre(conAhora(operador(), en(1, 70)), { sesionId: sesion }),
+      ).toEqual({ ok: false, error: "SIN_PERMISO" });
+      expect(await estado()).toEqual([{ estado: "ABIERTA" }]);
+      expect(await iniciados()).toHaveLength(0);
+
+      const [a, b] = await Promise.all([
+        casos().iniciarCierre(ctxEn(m, 1, 80), { sesionId: sesion }),
+        casos().iniciarCierre(ctxEn(m, 1, 80), { sesionId: sesion }),
+      ]);
+      expect(a.ok && b.ok).toBe(true);
+      expect(await estado()).toEqual([{ estado: "EN_CIERRE" }]);
+      expect(await iniciados()).toHaveLength(1);
+    });
+
     it("cierra con el arqueo calculado en la transacción: estado, billetes, monedas, línea de efectivo y auditoría", async () => {
       const m = await mundo();
       const sesion = await abrir(m, { fondo: "1000.00" });
