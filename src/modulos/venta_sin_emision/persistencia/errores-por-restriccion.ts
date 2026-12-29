@@ -167,6 +167,8 @@ export const ERRORES_DE_VENTA_SIN_EMISION_POR_RESTRICCION: Readonly<Record<strin
   cvc_c_iva_calculado_ck: "NO_TRADUCIDA",
   cvc_c_otros_tributos_ck: "NO_TRADUCIDA",
   cvc_c_reintegro_ck: "NO_TRADUCIDA",
+  // 0302: anular o pasar «a cuenta» una factura T vinculada a una estadía (todavía sin texto propio).
+  comprobante_cargado_con_factura_t: "NO_TRADUCIDA",
   cvc_c_reintegro_forma_ck: "NO_TRADUCIDA",
   cvc_c_tipo_documento_ck: "NO_TRADUCIDA",
   cvc_c_tipo_documento_forma_ck: "NO_TRADUCIDA",

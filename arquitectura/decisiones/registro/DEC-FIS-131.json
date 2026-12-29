@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-131",
+  "fecha": "2026-12-29",
+  "quien": "sesión",
+  "tipo": "DATOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: una estadía tiene a lo sumo una factura T vigente y una T está en una sola estadía. En la T cargada a mano las líneas van con IVA incluido y el reintegro se deriva (líneas menos total).",
+  "que_cambia": "Lo impide la base (0302). Ampliarlo a varias T por estadía es una migración aditiva; cambiar cómo se cargan las líneas de la T es solo de la aplicación.",
+  "donde": "Plan de la 0302 aceptado por el orquestador (29/12/2026); migración 0302 y primitivas/comprobante-fiscal/desglose.ts."
+}

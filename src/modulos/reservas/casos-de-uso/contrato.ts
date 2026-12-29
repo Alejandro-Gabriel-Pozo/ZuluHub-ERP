@@ -1,4 +1,5 @@
 import type { RepositorioDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
+import type { RepositorioDeFacturaT } from "../persistencia/repositorio-de-factura-t";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { RepositorioDeProductos } from "../../catalogo/publico";
 import type { TxDeClientes } from "../../clientes/publico";
@@ -41,6 +42,7 @@ export type TxDeReservas = LecturaDeEstados &
     movimientosDeDinero: LecturaDeIngresos;
     /** Qué cargos están en qué factura (0301): lo usa quien factura una estadía. */
     facturacionDeEstadia: RepositorioDeFacturacionDeEstadia;
+    facturasT: RepositorioDeFacturaT;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];
     /** Lo implementa este módulo para `tarifas` (vincular sucursales). */

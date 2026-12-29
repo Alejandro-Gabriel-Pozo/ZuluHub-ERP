@@ -336,6 +336,42 @@ export type ReservasDb = {
     origen_del_tipo: string | null;
     creado_en: Generated<Date>;
   };
+  /** 0302: la factura T (cargada en «Comprobantes de venta») vinculada a una estadía, sus noches y «Quitar». */
+  factura_t_de_estadia: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    folio_id: string;
+    estadia_id: string;
+    comprobante_cargado_id: string;
+    /** Las dos vueltas las fija la base. */
+    vuelta_de_estadia: Generated<number>;
+    vuelta_de_comprobante: Generated<number>;
+    huella: string;
+    hecha_por: string;
+    hecha_en: Date;
+    creado_en: Generated<Date>;
+  };
+  noche_en_factura_t: {
+    empresa_id: string;
+    sucursal_id: string;
+    vinculo_id: string;
+    folio_id: string;
+    estadia_id: string;
+    cargo_id: string;
+    vuelta: Generated<number>;
+    creado_en: Generated<Date>;
+  };
+  quita_de_factura_t: {
+    empresa_id: string;
+    vinculo_id: string;
+    folio_id: string;
+    estadia_id: string;
+    motivo: string;
+    quitada_por: string;
+    quitada_en: Date;
+    creado_en: Generated<Date>;
+  };
   /** 0259: el vínculo de cada cobro de seña con su estadía. El importe es el del ingreso de Caja. */
   cobro_de_reserva: {
     id: string;
