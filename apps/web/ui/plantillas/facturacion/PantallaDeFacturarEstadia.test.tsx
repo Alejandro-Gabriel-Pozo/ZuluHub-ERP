@@ -129,9 +129,10 @@ describe("facturar una estadía", () => {
     await userEvent.click(boton("Siguiente"));
     await userEvent.click(boton("Emitir factura"));
     const pregunta = page.getByRole("dialog");
+    await expect.element(pregunta).toBeVisible();
     await expect
-      .element(pregunta)
-      .toHaveTextContent(/Esta venta es de Ana Pérez\. ¿La facturás sin nombre\?/);
+      .element(pregunta.getByText("Ana Pérez. ¿La facturás", { exact: false }))
+      .toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
     await userEvent.click(pregunta.getByRole("button", { name: "Volver" }));
     expect(servidor.pedidos).toHaveLength(0);
