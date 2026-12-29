@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-112",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Al emitir a mano se puede elegir el cliente, es opcional; suma deuda solo si la factura queda a cuenta corriente y no si esa deuda ya la sumaron los tickets o la estadía.",
+  "que_cambia": "Una factura, un solo cargo, también con doble clic. El servidor controla que el cliente sea de la empresa. Se quita «el dueño confirmó» de la ficha de la pantalla: no tiene fuente. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-115, punto 2."
+}

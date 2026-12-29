@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-186",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Se pueden armar combos con productos de distinto IVA; el precio se reparte en proporción al precio suelto de cada uno y suma exacto; la factura lleva cada IVA y el ticket un solo precio.",
+  "que_cambia": "Corrige DEC-VEN-110. Sin precio suelto se avisa al armar; al vender nunca traba. Antes de encenderlo, Fiscal revisa el reparto y dice si va al contador. Con la pantalla de combos; no es para ahora.",
+  "donde": "Dueño 29/12/2026, acta A-114, punto 48."
+}
