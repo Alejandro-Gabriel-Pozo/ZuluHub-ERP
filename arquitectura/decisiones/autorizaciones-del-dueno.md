@@ -1967,3 +1967,17 @@ Es que el saldo q facturarle debe salir del saldo de la estadia si ya hay una pa
   - Puntos pendientes para consultar al contador, anotados por el orquestador: cómo mostrar en la factura el descuento de la seña; y la seña emitida a otro receptor o con otra letra que la factura final.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-102. La seña y la factura de cierre ya estaban resueltas
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Todo eso que qhora dimos vuelta ya lo habiamos resuelto. De hecho hay maquetas que declaraban el anticipo recibido y lo restaban a la factura que cerraba la reserva...
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Esta acta no cambia ninguna decisión: queda pendiente la lista de choques entre lo asentado y lo resuelto el 20/11, para que el dueño la mire.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
