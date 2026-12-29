@@ -81,6 +81,8 @@ export type ErrorDeVentaSinEmision =
   | "COBRO_ANULADO"
   /** 0216: el ingreso del cobro está asentado en la cuenta de un cliente (cobranza a cuenta o seña). */
   | "COBRO_DE_CUENTA_CORRIENTE"
+  /** 0275: la venta de ese cobro ya tiene factura electrónica. */
+  | "COBRO_DE_VENTA_FACTURADA"
   /** 0216: la plata del cobro ya se devolvió entera. */
   | "COBRO_DEVUELTO"
   /** 0222: lo vinculado superaría el total del comprobante. */
