@@ -89,6 +89,8 @@ export async function montarSalon(
     stock?: boolean;
     cuentaCorriente?: boolean;
     habitaciones?: boolean;
+    /** E1: arma también fiscal sobre la misma conexión (ver `montarVentas`). */
+    facturacion?: boolean;
     /** Envuelve la transacción ya armada (para inyectar una falla o una barrera). */
     ajustarTx?: (tx: TxDePrueba) => TxDePrueba;
   }> = {},
