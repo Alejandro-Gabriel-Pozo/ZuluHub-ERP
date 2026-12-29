@@ -37,6 +37,8 @@ export type PropsDePantallaDeLaMesa = Readonly<{
   }>;
   /** Las mesas a las que se puede unir esta (`mesasParaUnir`); `null` si no se pudieron leer: no se ofrece unir. */
   mesasParaUnir: readonly MesaParaUnir[] | null;
+  /** El largo máximo del motivo al quitar o anular un plato: lo dice la primitiva del dato, la pantalla lo recibe. */
+  largoMaximoDelMotivo: number;
   /** Adónde lleva «Configurar impresoras»; `null` si la persona no puede ir (el enlace no se ofrece). */
   rutaDeImpresoras: string | null;
   /** Los comensales y las sillas (capacidad operativa): al abrir, al corregir y al unir. */
