@@ -223,6 +223,86 @@ describe.skipIf(base === null)("compras: cuenta del proveedor y rebotes", () => 
     ).toEqual([{ confirmado_por: m.e.administrador.personaId }]);
   });
 
+  /** Un proveedor «de antes» (no nuevo). La fecha de alta es inmutable: se cambia salteando los disparadores, solo en la prueba. */
+  const deAntes = async (m: MundoDePagos) => {
+    await c.dueno.query("begin");
+    await c.dueno.query("set local session_replication_role = replica");
+    await c.dueno.query("update parte set creado_en = now() - interval '400 days' where id = $1", [
+      m.proveedor,
+    ]);
+    await c.dueno.query("commit");
+  };
+
+  it("3a: el primer contacto de un proveedor que no tenía no cuenta como cambiado (pide el origen); borrado y vuelto a cargar, sí", async () => {
+    const m = await armarMundo(c);
+    await deAntes(m);
+    const editar = async (cambios: Record<string, unknown>) => {
+      const [parte] = await c.filas<{ version: number }>(
+        "select version from parte where id = $1",
+        [m.proveedor],
+      );
+      valorDe(
+        await c.clientes.editarParte(m.e.gerente, {
+          parteId: m.proveedor,
+          versionEsperada: Number(parte?.version),
+          cambios,
+        }),
+      );
+    };
+    await editar({ email: "ventas@proveedor.test" });
+    const { cuentaId } = valorDe(await cargar(m, 80, 0));
+    const sinOrigen = await c.casos.confirmarCuentaBancaria(m.e.gerente, {
+      proveedorId: m.proveedor,
+      cuentaId,
+      medio: "EMAIL",
+      contacto: "ventas@proveedor.test",
+      como: "TELEFONO",
+      atendio: "Marta",
+      habladoEl: "2026-10-01",
+    });
+    expect(codigoDe(sinOrigen)).toBe("CUENTA_INVALIDA");
+    // Quien lo cargó puede confirmarlo, diciendo de dónde salió.
+    expect(codigoDe(await confirmar(m, cuentaId))).toBe("ok");
+    await editar({ email: "" });
+    await editar({ email: "ventas@proveedor.test" });
+    const nueva = valorDe(await cargar(m, 81, 1)).cuentaId;
+    expect(codigoDe(await confirmar(m, nueva))).toBe("CONTACTO_RECIEN_CAMBIADO");
+  });
+
+  it("3a: sumar un teléfono a quien ya tenía correo sigue contando como cambiado", async () => {
+    const m = await armarMundo(c);
+    await deAntes(m);
+    await c.filas("update parte set email = $2 where id = $1", [
+      m.proveedor,
+      "ventas@proveedor.test",
+    ]);
+    const [parte] = await c.filas<{ version: number }>("select version from parte where id = $1", [
+      m.proveedor,
+    ]);
+    valorDe(
+      await c.clientes.editarParte(m.e.gerente, {
+        parteId: m.proveedor,
+        versionEsperada: Number(parte?.version),
+        cambios: { telefono: "299 4111111" },
+      }),
+    );
+    const { cuentaId } = valorDe(await cargar(m, 82, 0));
+    expect(
+      codigoDe(
+        await c.casos.confirmarCuentaBancaria(m.e.gerente, {
+          proveedorId: m.proveedor,
+          cuentaId,
+          medio: "TELEFONO",
+          contacto: "299 4111111",
+          como: "TELEFONO",
+          atendio: "Marta",
+          habladoEl: "2026-10-01",
+          origenDelContacto: "FACTURA",
+        }),
+      ),
+    ).toBe("CONTACTO_RECIEN_CAMBIADO");
+  });
+
   /** Un mundo con destinatario y una factura con saldo. */
   const listo = async () => {
     const m = await armarMundo(c);
