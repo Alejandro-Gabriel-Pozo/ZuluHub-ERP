@@ -12,7 +12,12 @@ import { huellaDeAnulacion, huellaDeMovimientoManual } from "../dominio/idempote
 import { validarParDeCobro, type ErrorDeParDeCobro } from "../dominio/medios";
 import type { TipoDeMedio } from "../estados";
 import { sumarImportes } from "../dominio/importes";
-import { decidirEgresoDeEfectivo, decidirMovimientoManual } from "../dominio/movimiento";
+import { decidirMovimientoManual } from "../dominio/movimiento";
+import {
+  decidirSaldoDelEgreso,
+  dejarConstanciaDelSaldo,
+  type ExcepcionDeEfectivoNegativo,
+} from "./saldo-bajo-cero";
 import { tomarLaSesionParaMover } from "./sesion-para-mover";
 import type {
   EntradaDeAnularEgresoPorOrigen,
@@ -159,12 +164,16 @@ export async function registrarEgresoEnTx(
         (m) => m.medioDePagoId === medio.id && m.cuentaDeCobroId === null,
       )
     : [];
+  let excepcion: ExcepcionDeEfectivoNegativo | null = null;
   if (esEfectivo) {
-    const piso = decidirEgresoDeEfectivo(
-      sumarImportes(delEfectivo.map((m) => m.importe)),
-      movimiento.valor.importe,
-    );
-    if (!piso.ok) return piso;
+    const saldo = await decidirSaldoDelEgreso(tx, contexto, {
+      sucursalId: entrada.sucursalId,
+      esperadoAntes: sumarImportes(delEfectivo.map((m) => m.importe)),
+      egreso: movimiento.valor.importe,
+      confirmaciones: entrada.confirmaciones,
+    });
+    if (!saldo.ok) return saldo;
+    excepcion = saldo.valor;
   }
 
   const movimientoId = await tx.movimientos.insertarSiNoExiste({
@@ -210,6 +219,7 @@ export async function registrarEgresoEnTx(
       origenId: entrada.origen.id,
     },
   });
+  await dejarConstanciaDelSaldo(tx, contexto, persona, movimientoId, excepcion);
   return ok({
     movimientoId,
     sesionId: sesion.id,

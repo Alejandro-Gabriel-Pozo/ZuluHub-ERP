@@ -396,3 +396,4 @@ export type {
 export type { SesionDeConsulta } from "./consultas/comun";
 export type { ErrorAlConsultarElEstadoDeLaCaja } from "./consultas/estado-de-la-caja";
 export type { ErrorAlVerLaUltimaSesion } from "./consultas/ultima-sesion-de-la-caja";
+export { CONTROL_DE_EFECTIVO_NEGATIVO } from "./egreso/saldo-bajo-cero";

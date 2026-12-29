@@ -40,6 +40,12 @@ import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
  * `caja-operacion-arqueo.test.ts`.
  */
 
+/** C10: la salida o devolución que dejaría la caja bajo cero no escribe: avisa. */
+const AVISO_DE_CAJA_EN_NEGATIVO = expect.objectContaining({
+  codigo: "CONTROL_REQUIERE_CONFIRMACION",
+  control: "caja.efectivo_negativo",
+}) as unknown;
+
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 90_000 });
 
@@ -1778,7 +1784,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         importe: pesos("999999999.00"),
         motivo: "Retiro del dueño",
       });
-      expect(r).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+      expect(r).toEqual({ ok: false, error: AVISO_DE_CAJA_EN_NEGATIVO });
       expect(await esperadoDe(sesion)).toBe("100.00");
       expect(await foto(m)).toBe(antes);
       expect(await auditorias(m, "MOVIMIENTO_MANUAL_REGISTRADO")).toBe(0);
