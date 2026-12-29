@@ -22,7 +22,12 @@ const IGUALES = valoresDelContacto(CONTACTO);
 
 describe("valoresDelContacto", () => {
   it("el contacto guardado se precarga y lo que no hay queda vacío", () => {
-    expect(IGUALES).toEqual({ telefono: "011 4555-1234", correo: "", web: "www.hotelcentro.com" });
+    expect(IGUALES).toEqual({
+      telefono: "011 4555-1234",
+      correo: "",
+      web: "www.hotelcentro.com",
+      horaDeCorte: "00:00",
+    });
   });
 });
 

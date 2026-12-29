@@ -1,9 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { accionesDelServidor, CAJA_ABIERTA, PERMISOS_TODOS } from "./ayudas-de-pruebas";
 import { PantallaDeCaja } from "./PantallaDeCaja";
+
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 /** La caja que abrió otra persona, sin el permiso de cerrarla (DEC-CAJ-173, DEC-PAN-138): el botón sale apagado y dice a quién pedírselo. Que el servidor lo rechace se prueba en la base. */
 const MOTIVO =
