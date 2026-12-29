@@ -104,6 +104,43 @@ describe("facturar una estadía", () => {
     });
   });
 
+  it("propone el cliente; al sacarlo pregunta antes de emitir, «Volver» no emite y confirmar lo dice en el pedido", async () => {
+    const servidor = servidorFalso();
+    const conCliente: EstadiaParaFacturar = {
+      ...VISTA,
+      clientePropuesto: {
+        nombre: "Ana Pérez",
+        documento: { tipo: "DNI", numero: "30111222" },
+        condicionIva: "CONSUMIDOR_FINAL",
+      },
+    };
+    await render(
+      pantalla({
+        estadia: conCliente,
+        emitir: servidor.emitir,
+        verVista: () => Promise.resolve({ ok: true, dato: conCliente }),
+      }),
+    );
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /documento/i }),
+      "SIN_IDENTIFICAR",
+    );
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    await userEvent.click(boton("Emitir factura"));
+    const pregunta = page.getByRole("dialog");
+    await expect
+      .element(pregunta)
+      .toHaveTextContent(/Esta venta es de Ana Pérez\. ¿La facturás sin nombre\?/);
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await userEvent.click(pregunta.getByRole("button", { name: "Volver" }));
+    expect(servidor.pedidos).toHaveLength(0);
+    await userEvent.click(boton("Emitir factura"));
+    await userEvent.click(pregunta.getByRole("button", { name: "Emitir factura" }));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({ sinElClientePropuesto: true });
+  });
+
   it("sin nada elegido no pasa a Revisar; accesible en los dos anchos", async () => {
     for (const [ancho, alto] of [
       [390, 2000],
