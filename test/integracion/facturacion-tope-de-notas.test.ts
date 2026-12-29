@@ -75,7 +75,14 @@ describe.skipIf(base === null)("facturación: el tope de las notas de crédito",
           [e.empresa, factura],
         )
       ).rows.map((f) => f.total);
-    return { casos, como, falsa, factura, validar, pedirNota, notasGuardadas };
+    /** ARCA tiene ese número con otros datos (lo usó otro sistema) y la reconciliación deja la nota en CONFLICTO. */
+    const enConflicto = async (id: ComprobanteId) => {
+      falsa.programar("AUTORIZA_CON_OTROS_DATOS");
+      await validar(id);
+      reloj.avanzar(6);
+      await casos.reconciliarComprobantes(e.sistema(reloj.ahora()));
+    };
+    return { casos, como, falsa, factura, validar, enConflicto, pedirNota, notasGuardadas };
   }
 
   it("dos notas a la vez que juntas superan la factura: entra una sola y la otra dice cuánto hay en trámite", async () => {
@@ -127,5 +134,26 @@ describe.skipIf(base === null)("facturación: el tope de las notas de crédito",
     p.falsa.programar("INCIERTO");
     await p.validar(incierta.comprobanteId);
     expect(await p.pedirNota("0.01")).toEqual(supera("121.00"));
+  });
+
+  it("una nota en CONFLICTO ocupa su importe y al descartarla lo libera: no queda trabado en el servidor", async () => {
+    const p = await preparar();
+    const nota = exito(await p.pedirNota("121.00"));
+    await p.enConflicto(nota.comprobanteId);
+    expect(await p.pedirNota("121.00")).toEqual(supera("121.00"));
+    const guardada = await dueno.query<{ estado: string; version: number }>(
+      "select estado, version from comprobante where id = $1",
+      [nota.comprobanteId],
+    );
+    expect(guardada.rows[0]?.estado).toBe("CONFLICTO");
+    const descarte = {
+      comprobanteId: nota.comprobanteId,
+      motivo: "Número usado por otro sistema",
+      versionEsperada: guardada.rows[0]?.version ?? 0,
+    };
+    expect(exito(await p.casos.descartarComprobante(p.como(), descarte))).toEqual({
+      yaEstaba: false,
+    });
+    expect((await p.pedirNota("121.00")).ok).toBe(true);
   });
 });
