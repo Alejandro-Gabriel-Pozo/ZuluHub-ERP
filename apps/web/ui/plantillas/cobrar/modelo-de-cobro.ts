@@ -364,7 +364,7 @@ export type TicketAnulado = Readonly<{
   ticketId: string;
   numero: number;
   estado: string;
-  /** Productos ocultos que recibieron el stock devuelto (DEC-STK-035). */
+  /** Productos ocultos que recibieron el stock devuelto (DEC-STK-041). */
   productosOcultos?: readonly string[] | undefined;
 }>;
 

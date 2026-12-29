@@ -1,4 +1,4 @@
--- 0342_anular_con_producto_oculto: anular devuelve el stock aunque el producto esté oculto (DEC-STK-035).
+-- 0342_anular_con_producto_oculto: anular devuelve el stock aunque el producto esté oculto (DEC-STK-041).
 -- Decisión del dueño, 29/12/2026 (vía Padre), punto 57: «Anular y avisar. El stock vuelve al producto oculto y ofrece volver a mostrarlo. Reemplaza lo del 13/11.»
 --
 -- Qué cambia: la restricción `renglon_producto_oculto` (0049) deja pasar los renglones de una ANULACIÓN. Todo lo demás sigue igual: un oculto no recibe entradas, recepciones,

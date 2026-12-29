@@ -75,7 +75,7 @@ export interface MovimientosYSaldos {
   /** La anulación de este movimiento, si la hay (una sola: `anula_a` es único). */
   anulacionDe(empresa: EmpresaId, movimientoId: string): Promise<Movimiento | null>;
   renglonesDe(empresa: EmpresaId, movimientoId: string): Promise<RenglonGuardado[]>;
-  /** Los nombres de los productos OCULTOS en el depósito a los que ese movimiento les sumó existencia (una anulación; DEC-STK-035). La regla de «oculto» es la de la base (0049). */
+  /** Los nombres de los productos OCULTOS en el depósito a los que ese movimiento les sumó existencia (una anulación; DEC-STK-041). La regla de «oculto» es la de la base (0049). */
   ocultosQueRecibieron(empresa: EmpresaId, movimientoId: string): Promise<readonly string[]>;
   /** Los motivos sembrados (tabla global). */
   motivos(): Promise<MotivoGuardado[]>;

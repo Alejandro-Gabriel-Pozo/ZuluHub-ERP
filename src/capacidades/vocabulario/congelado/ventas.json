@@ -656,7 +656,7 @@
     }
   },
   "ventas.ticket.stock_a_oculto": {
-    "porDefecto": "El stock volvió a {productos}, que está oculto. Podés volver a mostrarlo desde su ficha, o avisale a quien administra el catálogo.",
+    "porDefecto": "El stock volvió a productos ocultos: {productos}. Podés volver a mostrarlos desde su ficha, o avisale a quien administra el catálogo.",
     "largoMaximo": 160,
     "marcadores": ["productos"],
     "usos": [
@@ -667,7 +667,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-STK-035"
+      "decision": "DEC-STK-041"
     }
   },
   "ventas.ticket.reverso_en_posnet": {

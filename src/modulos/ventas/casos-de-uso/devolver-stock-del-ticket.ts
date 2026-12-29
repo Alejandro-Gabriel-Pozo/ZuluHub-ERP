@@ -10,7 +10,7 @@ import type { StockDeVentas } from "./puertos-de-stock";
 
 /**
  * Devuelve, en la transacción de la anulación, la salida de stock del ticket: lo propio (ejemplar original) y, aparte, los platos compartidos que ya no le quedan cobrados a ninguna otra cuenta.
- * Entrega los nombres de los productos OCULTOS que recibieron stock, para avisar (DEC-STK-035).
+ * Entrega los nombres de los productos OCULTOS que recibieron stock, para avisar (DEC-STK-041).
  */
 export async function devolverStockDelTicket(
   tx: TxDeVentas,

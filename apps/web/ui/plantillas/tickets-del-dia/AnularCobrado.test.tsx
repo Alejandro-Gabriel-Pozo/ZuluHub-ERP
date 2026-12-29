@@ -192,18 +192,30 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
     },
   );
 
-  it("si el stock volvió a un producto oculto, anulado el ticket lo avisa en la ficha (DEC-STK-035)", async () => {
+  it("si el stock volvió a un producto oculto, anulado el ticket lo avisa en la ficha (DEC-STK-041)", async () => {
     const { anular, elemento } = armar(HOJA);
     anular.mockResolvedValueOnce({
       ok: true,
-      dato: { ticketId: UUID, numero: 14, estado: "ANULADO", productosOcultos: ["Milanesa"] },
+      dato: {
+        ticketId: UUID,
+        numero: 14,
+        estado: "ANULADO",
+        productosOcultos: ["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete"],
+      },
     });
     await render(elemento);
     await userEvent.click(boton("Anular"));
     await userEvent.fill(hoja().getByRole("textbox", { name: "Motivo" }), "Se cobró mal");
     await userEvent.click(delCuadro("Anular y devolver el dinero"));
     await expect
-      .element(page.getByText("El stock volvió a Milanesa, que está oculto.", { exact: false }))
+      .element(
+        page.getByText(
+          "El stock volvió a productos ocultos: Uno, Dos, Tres, Cuatro, Cinco y 2 más.",
+          {
+            exact: false,
+          },
+        ),
+      )
       .toBeVisible();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });

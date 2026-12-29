@@ -69,11 +69,11 @@ export const TEXTOS_DE_ANULAR_UN_TICKET_COBRADO = {
   // Dueño, 29/12/2026 (punto 57): «Anular y avisar» y ofrecer volver a mostrar el producto.
   "ventas.ticket.stock_a_oculto": {
     porDefecto:
-      "El stock volvió a {productos}, que está oculto. Podés volver a mostrarlo desde su ficha, o avisale a quien administra el catálogo.",
+      "El stock volvió a productos ocultos: {productos}. Podés volver a mostrarlos desde su ficha, o avisale a quien administra el catálogo.",
     largoMaximo: 160,
     marcadores: ["productos"],
     usos: USO,
-    fuente: { decision: "DEC-STK-035" },
+    fuente: { decision: "DEC-STK-041" },
   },
   "ventas.ticket.reverso_en_posnet": {
     porDefecto: "Solo lo registra: el reverso se hace en el posnet",
