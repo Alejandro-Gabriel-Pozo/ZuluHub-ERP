@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-132",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "El tipo de habitación vendido se guarda en cada noche nueva, también con precio a mano.",
+  "que_cambia": "Columna que admite vacío, en la rama de integración y en la misma migración del hotel; las noches viejas no se completan solas. Mientras tanto: tipo vendido, habitación asignada esa noche, aviso. Sin construir.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 8 d, acta A-94; «Va con migración», acta A-97 (reemplaza «a main después de migrar»)."
+}

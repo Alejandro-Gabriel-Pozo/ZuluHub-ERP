@@ -1171,3 +1171,954 @@ RESPUESTAS (26/12, tanda de las 09:22) 1. Tipo de habitación: sí, se cierra cu
   - Los dos textos que A-78 marca como SUPUESTO del orquestador quedan resueltos acá: «Tiene ventas sin facturar. Facturalas primero.» aprobado, y «Pedile a un gerente o administrador que la facture.» cambiado por el de la respuesta 10.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-80. Anular ventas con nota de crédito parcial o compensadas, y plata ya devuelta
+
+- Fecha: 26/12/2026
+- Pregunta del orquestador (no son palabras del dueño): «¿Aprobás que no se anule una venta cuando la nota de crédito aplicada es solo parcial, ni cuando está compensada, hasta anular la compensación?»
+- Cita 1 (26/12; respuesta del dueño):
+
+```text
+Lo apruebo.
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿De acuerdo con esto: si ya devolviste la plata y después emitís la nota de crédito, esa plata no queda además a favor del cliente?»
+- Cita 2 (26/12; respuesta del dueño):
+
+```text
+Y si: ¿De acuerdo con esto: si ya devolviste la plata y después emitís la nota de crédito, esa plata no queda además a favor del cliente?. Porque deberian de estar vinculados llevar o algo asi el mismo sha??
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La cita 2 es un sí a la regla, y pide que la devolución y la nota de crédito queden vinculadas.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-81. CBU del proveedor: confirmación de DEC-COM-251 y textos al cargarlo
+
+- Fecha: 26/12/2026
+- Cita 1 (26/12, noche; archivo de respuestas del dueño, como lo copió el orquestador):
+
+```text
+DEC-COM-251: sí, confirmada. Ya había aprobado los dos textos, «CBU cargado y confirmado» y «Reenviar», en la tanda del 26/12 de las 07:49, con sus condiciones.
+```
+
+- Cita 2 (26/12, noche; archivo de preguntas, antes de la pregunta que sigue):
+
+```text
+DEC-COM-261 y 262: pegame los textos exactos de CBU y alias y te los cierro. Hasta entonces siguen pendientes. Las reglas no cambian: el CBU se valida por sus dígitos, el alias no se puede validar así, y ningún texto puede dar a entender que el sistema comprobó de quién es la cuenta.
+```
+
+- Pregunta del orquestador (26/12, cerca de las 22:20; no son palabras del dueño): pidió el OK a estos cuatro textos exactos:
+  - «El CUIT del titular no es válido. Revisá los números.» (cuit_del_titular_invalido)
+  - «El alias no es válido. Usá de 6 a 20 letras sin acento, números, puntos o guiones.» (alias_invalido)
+  - «Otra persona cambió el CBU. Volvé a abrir la ficha y revisalo.» (cbu_cambiado)
+  - «Este proveedor no tiene teléfono ni email. Cargá al menos uno en sus datos para poder confirmar.» (sin_contacto)
+- Cita 3 (26/12; respuesta del dueño a esa pregunta):
+
+```text
+Si tal cual
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Las citas y los textos son los que copió el orquestador; de su pregunta se asientan los cuatro textos, no la redacción completa.
+  - DEC-COM-261 y DEC-COM-262 las asienta Pagos.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-82. Tiques y factura T, cobro en varias facturas, carga con atraso, refacturación y medios de pago
+
+- Fecha: 28/12/2026
+
+- Respuesta del dueño:
+
+```text
+5, tiques y factura T: que se puedan cargar a mano, figuren o no en ARCA. El aviso de factura T que ya aprobaste manda a cargarla en comprobantes de venta, y hoy esa carga la rechaza.
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «8. Un cobro en más de una factura. Hoy un cobro puede estar vinculado a una sola factura vigente. ¿Se mantiene así?»
+- Respuesta del dueño:
+
+```text
+8, un cobro en varias facturas: queda como está por ahora, pero no como regla definitiva.
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «9. Carga diaria. ¿Cargan las facturas del otro sistema todos los días, o a veces con atraso? Eso define si el control «cobrado menos que lo mostrado» avisa el mismo día o después.»
+- Respuesta del dueño:
+
+```text
+9, carga diaria: que funcione también si cargan con atraso, así no dependés de esa respuesta.
+```
+
+- Respuesta del dueño:
+
+```text
+la plata entró una sola vez. El cobro de la B 2912 tiene que pasar a la 2914, no cargarse de nuevo. (Acá una cosa es cargar la fac y vincular la, sino se vinculo no hay problema)
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Reciben cheques, aunque sea de vez en cuando?»
+- Respuesta del dueño:
+
+```text
+Si
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Alguna empresa paga varias facturas con una sola transferencia?»
+- Respuesta del dueño:
+
+```text
+Sí.
+```
+
+- Sobre el ticket y el comprobante del otro sistema. Antes, el dueño había dicho:
+
+```text
+A lo q yo me refiero es que el comprobante si es de restaurante debe crear un ticket   o deben crear antes un ticket en pedernal para vincular el cobro y descontar stock
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Confirmás que el ticket se hace siempre primero en Pedernal, y que el comprobante del otro sistema solo se carga y vincula después?»
+- Respuesta del dueño (la doble barra, como la transmitió el orquestador):
+
+```text
+Sí, ticket primero en Pedernal y después vinculo el comprobante. // Por ahora. Eso asi no construimos nada nuevo
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - No consta si las facturas 2912 y 2914 son datos reales o de prueba; las decisiones no llevan esos números. El paréntesis de esa respuesta no se traduce a regla.
+  - Las respuestas sobre cheques y transferencias son datos del negocio: no llevan decisión.
+  - Sobre una fila de una hoja de ejemplo el dueño aclaró que era maqueta: no se asienta nada de ella.
+  - La respuesta sobre el ticket primero vale «por ahora» y no pide construir nada. No cambia DEC-CVC-060.
+  - Dato del orquestador, leído en la migración 0154: las líneas del comprobante cargado llevan concepto, neto, IVA y alícuota, no producto.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-84. Textos de la factura de estadía y de la «Cuenta de la estadía»
+
+- Fecha: 28/12/2026
+- Cita 1 (28/12; sobre la hoja de textos de la factura de estadía y «Pendientes de facturar»):
+
+```text
+Aprobados los cuatro textos de la factura
+```
+
+- Cita 2 (28/12, 18:31; texto 4, como la transmitió el orquestador):
+
+```text
+que diga qué falta
+```
+
+- Cita 3 (28/12, 18:31; «Cuenta de la estadía»):
+
+```text
+Sin cliente vinculado: botón apagado y, al lado, «Para pasar las noches, primero vinculá un cliente.», con el acceso «Vincular cliente».
+```
+
+```text
+El huésped no entró: «Para pasar las noches, primero registrá la entrada del huésped.», una sola vez y con acceso a la reserva. Reemplaza a «Se puede pasar desde el…» hasta que entre.
+```
+
+```text
+En 2 y 3, si no tiene permiso para hacerlo, dice a quién pedírselo. El servidor lo controla igual.
+```
+
+```text
+Sin documento: de acuerdo, #1478 no se mergea sin la migración y la prueba. Va a la rama de integración y a main después de migrar el hotel, con mis condiciones del 26/12.
+```
+
+- Cita 4 (28/12, 18:31):
+
+```text
+Acta: los tres aprobados el 26/12 (tanda de las 08:32) son: «Cuenta de la estadía» «Noches sin pasar a la cuenta» «Todavía no hay cargos en esta cuenta.»
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - La cita 4 identifica los «tres primeros» de la cita 5 de A-79.
+  - Las cuatro formas del texto 4 y el texto de la hoja de los textos 1 a 3 los transmitió el orquestador; están en DEC-FIS-068 a DEC-FIS-071.
+  - «Sin pasar a la cuenta: {importe}», bajo el saldo, es una propuesta del dueño («Si demora este PR, va aparte»); no queda confirmada como definitiva y no lleva decisión.
+  - El número A-83 queda reservado para los textos de «Verificando», que todavía no se asientan.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-85. Cobro del alojamiento, noche sin precio y salida anticipada
+
+- Fecha: 28/12/2026
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Confirmás como tuyas las tres respuestas del cobro del alojamiento: sí cobrar sin documento, pagar todo al llegar es seña, y devolver con el permiso que ya existe en Caja?»
+- Respuesta del dueño:
+
+```text
+Si
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Querés que la cuenta avise cuando una noche no tiene precio cargado?»
+- Respuesta del dueño:
+
+```text
+Sí, que avise cuando una noche no tiene precio
+```
+
+- Sobre la salida anticipada, el dueño dijo (los puntos suspensivos son de la cita como se transmitió):
+
+```text
+si te vas 1 noche antes te la cobro, si ya te la reservé... Ergo queda a criterio del negocio con esto de que pueda modificar a mano los saldos
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Querés que después de registrar la salida se pueda seguir ajustando el precio de una noche o dando cortesía desde la pantalla de la reserva, con el mismo permiso y registro de hoy?»
+- Respuesta del dueño:
+
+```text
+Si
+```
+
+- Aclaración del dueño, el mismo día, sobre lo anterior:
+
+```text
+Ojo con algo se puede dar cortesia sobre eso, pero no añadir productos
+```
+
+- Pregunta del orquestador sobre el aviso de noche sin precio (no son palabras del dueño; resumida como la transmitió): qué frase aprobaba, A «El saldo no incluye 2 noches sin precio.» o B «Hay noches sin precio: no están en el saldo.», y si aprobaba que el saldo diga «Sin precio» cuando ninguna noche tiene precio y no hay consumos ni cobros.
+- Respuesta del dueño:
+
+```text
+La A, y que el saldo diga «Sin precio»
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Querés que después de registrar la salida se pueda poner precio a una noche que quedó sin precio, con el permiso de ajustar precios y con motivo, sin consumos nuevos?»
+- Respuesta del dueño:
+
+```text
+Si
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El «Si» confirma las tres respuestas del cobro: DEC-RES-119, DEC-RES-120 y DEC-RES-121 (con motivo y quién).
+  - El texto del aviso de noche sin precio quedó aprobado: «El saldo no incluye {noches} sin precio.», con «1 noche» o la cantidad de noches (DEC-RES-122).
+  - El «Si» a la pregunta sobre ajustar después de la salida, con la aclaración que le sigue, es DEC-RES-123: se ajusta lo ya cargado y no se añaden productos.
+  - El «Si» sobre la noche que quedó sin precio es DEC-RES-124, que completa DEC-RES-123.
+  - Para la salida anticipada rige DEC-RES-060: las noches no dormidas se cobran por defecto y se corrigen con ajuste de precio o cortesía, con permiso, motivo y registro; el saldo no se edita. No se asienta una decisión nueva.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-86. Pagos: aviso de otro pago registrado mientras se miraba la pantalla (pregunta 2c)
+
+- Fecha: 26/12/2026 y 28/12/2026
+- Texto del aviso (dueño, 26/12 noche, como lo transmitió el orquestador):
+
+```text
+Se registró otro pago de esta factura mientras mirabas la pantalla: {importe}. Si el tuyo es otro pago, registralo igual: lo que supere la deuda queda a favor del proveedor.
+```
+
+- Aclaración del mismo día:
+
+```text
+El mismo pago enviado dos veces por doble clic o corte de red se registra una sola vez y no muestra este aviso.
+```
+
+- Última oración de la respuesta del 26/12, después reemplazada:
+
+```text
+Si supera la deuda, sigue pidiendo confirmar y un motivo, como ya definí
+```
+
+- Respuesta del dueño del 28/12, que la reemplaza:
+
+```text
+La 1, dejarlo como está
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - «La 1, dejarlo como está» significa que el excedente queda a favor del proveedor sin pedir confirmación ni motivo (D1 sin cambios).
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-87. Seña mal cargada
+
+- Fecha: 28/12/2026
+- Pregunta del orquestador (no son palabras del dueño): «Si alguien carga mal el importe de una seña, ¿querés que se pueda anularla con motivo, porque el dinero nunca entró como se cargó, o que se corrija devolviendo y volviendo a cobrar?»
+- Respuesta del dueño:
+
+```text
+Anular con motivo
+```
+
+- Respuesta del dueño a los supuestos del orquestador sobre esa anulación:
+
+```text
+No te corrigió porque estoy de acuerdo: Corregirme solo si no querés el supuesto del permiso (anular una seña siempre pide el permiso de devolver) o el de caja cerrada.// Debe pedir todos los permisos correspondientes
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño de esta respuesta):
+  - Se asienta en DEC-RES-125. Cambia lo que dice la especificación de caja y cobros: «Anular la seña no se puede».
+  - Los supuestos que confirma esa respuesta (DEC-RES-126): anular una seña mal cargada siempre pide el permiso de devolver, con cualquier medio de pago; solo con la caja de ese cobro abierta (con la caja cerrada, la corrección es la devolución citando el cobro); y exige todos los permisos que correspondan a la operación.
+  - El dueño había definido además, sobre anular un ingreso (A-66, punto B2), que un ingreso ya aplicado no se anula sin deshacer antes la aplicación.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-88. Pedido de pago cerrado, noche sin precio tras la salida, platos sin enviar y textos
+
+- Fecha: 28/12/2026 (hora de Argentina; mensajes entre las 23:30 y las 23:58)
+- Cita 1 (28/12):
+
+```text
+Apruebo el texto 3d. El supuesto de la estadía es xq sino uno podria cargar en una estadia pasada se entiende?
+```
+
+- Cita 2 (28/12):
+
+```text
+A, y que avise al registrar la salida
+```
+
+- Cita 3 (28/12):
+
+```text
+Que los platos sigan trabando
+```
+
+- Cita 4 (28/12):
+
+```text
+Qprovados los textos
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Cita 1: aprueba el texto 3d de Pagos, el aviso en «Pedir el pago», antes del botón: «La factura {factura} ya se pidió en el pedido {pedido}, que está cerrado. Si la pedís de nuevo, revisá que no se haya pagado.» La segunda oración de la cita («El supuesto de la estadía es xq...») es sobre el supuesto de Reservas de la tarifa en la estadía, no sobre Pagos.
+  - Cita 2: es la opción A de #1486: una noche que nunca tuvo precio no se puede cobrar después de la salida, hay que cargarla antes; y se avisa al registrar la salida con «El saldo no incluye {noches} sin precio.». El dueño no objetó reusar ese texto: es SUPUESTO del orquestador. La lista de salidas con saldo o sin precio (A-67, punto 3) no se construye ahora. El orquestador la considera la regla de DEC-RES-123 y DEC-RES-124.
+  - Cita 3: el cobro con platos sin enviar o en espera sigue trabando, con el texto ya aprobado «Esta mesa tiene platos sin enviar o en espera: {platos}. Envialos o sacalos antes de cobrar.» y el botón «Volver a la mesa».
+  - Cita 4: se lee como «Aprobados los textos» (SUPUESTO del orquestador por el error de tipeo), sobre el archivo de textos del 28/12: «Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto.», la etiqueta de permiso «Registrar cobros de reservas» y el botón «Registrar cobro».
+  - Sin aprobar ni decidir: retener la seña al cancelar (queda solo devolver), las noches no dormidas en estadías finalizadas y el saldo a favor usado en parte.
+  - Opciones que el orquestador le escribió al dueño para la cita 2 (no son palabras del dueño): «Opción A (estricta): una noche que NUNCA tuvo precio no se puede cobrar después de la salida (hay que cargarla antes)» y «Opción B (como está): se cobra con la tarifa elegida o la primera.»
+  - El orquestador lee que la opción A acota DEC-RES-124 y no la reemplaza (SUPUESTO del orquestador): se puede poner precio a noches sin precio en una estadía que ya tuvo precio en alguna noche, vigente o anulada, porque el producto sale de ahí; no se permite cuando la estadía nunca tuvo precio. Se asienta en DEC-RES-127. La definición exacta del caso está pedida a Reservas.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-89. Noche ya facturada, sus textos y la factura de la estadía antes de migrar
+
+- Fecha: 28/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño; como la transmitió): «¿Una noche que ya está facturada se bloquea, de modo que para bajarla, anularla o cambiarla haya que hacer antes la nota de crédito de esa factura, o querés que el sistema avise y deje cambiarla igual? Recomiendo bloquear…»
+- Respuesta del dueño:
+
+```text
+Sí, bloquear. Y aprobado textos
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Tu «Si dale» significa que la factura de la estadía entre antes de migrar el hotel?»
+- Respuesta del dueño (contestó repitiendo la pregunta):
+
+```text
+Si:
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «¿Querés que la factura de los consumos cargados a la habitación también entre antes de migrar el hotel»
+- Respuesta del dueño (contestó repitiendo la pregunta, empezando por «Si»; el resto de la repetición no se transmitió):
+
+```text
+Si:
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La regla es DEC-FIS-073. El detalle viene de una propuesta de Fiscal: se corrige con la nota de crédito por el total de esa factura autorizada por ARCA, se liberan los cargos, se corrige y se factura de nuevo; con la factura pendiente o incierta la noche también queda bloqueada; rechazada o descartada, se libera sola; una noche agregada después va en otra factura; no hay nota de crédito parcial en esta tanda.
+  - «aprobado textos» se lee como los cuatro textos del archivo textos-factura-estadia-para-ok-2026-12-29.md (SUPUESTO del orquestador), en DEC-FIS-074: «Esta noche ya está facturada en {factura}. Para cambiarla, hacé antes la nota de crédito de esa factura.»; el renglón «Facturada en {factura}» con el acceso «Ver factura»; el motivo «Lista para facturar»; y, reusado, «Estos cargos ya se están facturando. Mirá la factura en la lista de comprobantes.».
+  - La segunda y la tercera respuesta son DEC-FIS-075.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-90. Textos de consumos facturados y un solo comprobante de la estadía
+
+- Fecha: 28/12/2026 (hora de Argentina)
+- Respuesta del dueño. Pegó el mensaje del orquestador; sus palabras son «Si :» al principio y lo que sigue a «//»:
+
+```text
+Si :
+```
+
+```text
+para lo de un solo comprobante no aplica para varias señas o pagos parciales..., o clien5e extranjeros que es fact T y B...
+```
+
+- Texto del orquestador, citado por el dueño en esa respuesta (no son palabras del dueño):
+
+```text
+• Los textos de consumos («Este consumo ya está facturado…» y «Facturado en…») quedan como aceptados por mí. • Un solo comprobante para noches y consumos queda como supuesto de dinero, a confirmar por vos
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - El orquestador la lee así: los textos de consumos quedan aceptados (DEC-FIS-076), y el comprobante único queda confirmado como regla por defecto con límites: no aplica con varias señas o pagos parciales, ni con clientes extranjeros, que llevan factura T por el alojamiento y B por los consumos (DEC-FIS-077).
+  - La lectura de los límites es SUPUESTO del orquestador hasta que Fiscal conteste cómo se arma.
+  - «Si :» responde que sí a las dos viñetas. En la primera, «aceptados por mí» es la redacción del orquestador, y «a confirmar por vos» no es palabra del dueño.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-91. Cuándo se factura la estadía y la marca de las noches con factura T
+
+- Fecha: 28/12/2026 (hora de Argentina)
+- Preguntas del orquestador (no son palabras del dueño): «(1) Cuando entra una seña o un pago parcial, ¿hay que facturar esa plata en el momento, antes de pasar las noches, o alcanza con facturar después las noches y los consumos, eligiendo cuáles van en cada factura? Facturar en el momento es un tramo aparte y más grande. (2) Cuando se hace la factura T de un cliente extranjero en ARCA y se carga en el sistema, ¿querés que las noches queden marcadas como ya facturadas antes de migrar el hotel? Eso suma una migración más. Sin ella esas noches seguirían en pendientes y se podrían facturar de nuevo.»
+- Respuesta del dueño:
+
+```text
+1 después facturar eligiendo, 2 sí marcar antes de migrar/// o sea facturar puede ser en el momento o despues, eso ya lo habamos sino se factura va otro comprobante te acordas?
+```
+
+- Pregunta del orquestador (no son palabras del dueño), después de lo anterior: «¿Querés que la factura de la seña al cobrarla (4a) entre antes de migrar junto con el cobro de la seña, o aceptás que las primeras señas queden sin factura el día del cobro hasta que esté?»
+- Respuesta del dueño:
+
+```text
+Que entre antes de migrar
+```
+
+- Aclaración del dueño sobre la factura de la seña, el mismo día:
+
+```text
+También me refería a que uno se supone que estas cosas como señas pueden existir desde fiscal. ¿Por qué? Porque la reglamentación dice que si se fija el precio se tiene que facturar la seña. Entonces vos no es como que tenés una regla, sino que es, bueno, facturarlo o hacerle un recibo por esa plata que se recibió. Ninguna es como bloqueante y no 3w como que requierq mqs reglas creo q las que ya ecisten para facturar quiza reflqs desde el frontend o algo así contectuales pero no se que más...
+```
+
+- Otra aclaración del dueño sobre la seña, el mismo día:
+
+```text
+Ojo que si se cobro significa que esta pendiente eso lo sabes, no?...cualquier cosa consulta a Arca lo basico es que lo que no esta prohibido, esta permitido, y lo que no se puede afirmar al 100% no bloquea las otras soluciones como el caso de dar recibo o facturar.
+```
+
+- Otra aclaración del dueño sobre la seña y el recibo, el mismo día:
+
+```text
+Sobre lo ee arca si... Pero arca y cos tampoxo sabes al 100% si el hotel con esa tarifa ofrece una tarifa fija y no esta sujeta a modificaciones. Si esta sujeta a modificaciones es valido el recibo entendés?
+```
+
+- Pregunta del orquestador (no son palabras del dueño): «Y hoy el precio y saldo es modificable cierto?». Contestó que el precio se modifica a mano con permiso y motivo, y que el saldo lo calcula el servidor.
+- Lo que dijo el dueño a partir de eso:
+
+```text
+Y bueno eso te responde de si sabrías si es fijo o modificable. Por eso las opciones para resolver...
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La respuesta 1 es DEC-FIS-078 y la 2 es DEC-FIS-079 (carga manual, migración 0302).
+  - Con «eso ya lo habamos» el dueño recuerda lo decidido el 25/12 (v3.1): la seña se factura el día que se cobra, con la factura del anticipo al cobrar (PR 4a) y A1 (PR 4b). Lo decidido no cambia. La última respuesta trae antes de migrar la factura de la seña al cobrarla (4a), en DEC-FIS-080; la nota de crédito de la seña (4b, A1) no se mencionó y sigue como estaba.
+  - El orquestador lee la aclaración así (SUPUESTO suyo): la seña se puede cobrar sin traba fiscal; los caminos son facturarla o dar un recibo de esa plata; ninguno bloquea; sin reglas nuevas, solo las existentes y avisos contextuales en pantalla (DEC-FIS-081). Queda así hasta que Fiscal verifique la norma y diga qué recibo corresponde.
+  - Sobre esa otra aclaración, el orquestador lee (SUPUESTO suyo, también en DEC-FIS-081): una seña cobrada ya es un pendiente de facturar que el sistema conoce; se factura o se da recibo desde pendientes; lo que no se puede afirmar al 100% no bloquea.
+  - Sobre esta última, el orquestador lee (SUPUESTO suyo, en DEC-FIS-081): que el recibo sea válido depende de si el precio del hotel es fijo o modificable; el sistema no lo sabe, así que ofrece facturar o dar recibo y decide quien factura.
+  - Sobre esto último, el orquestador lee (SUPUESTO suyo, en DEC-FIS-081): como el precio siempre es modificable, el sistema no puede saber si es fijo; se ofrecen las dos salidas (facturar la seña o dar recibo), decide quien factura, sin trabar el cobro y sin una marca nueva de precio fijo o modificable por tarifa.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-92. Importe propuesto al acreditar el resto de una factura
+
+- Fecha: 28/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño): «Cuando una factura ya tiene una nota de crédito parcial y se abre la pantalla para acreditar el resto, ¿querés que la pantalla proponga el importe que falta, por ejemplo $600, dejándote cambiarlo y sin poner ningún tope?»
+- Respuesta del dueño:
+
+```text
+Sí, que proponga lo que falta
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Se asienta en DEC-CCL-042. La pantalla propone el importe que falta por acreditar, editable y sin tope; el aviso al 100 % sigue y la regla «sin tope» (D-11) no cambia.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-93. Maqueta del mail del pedido de pago
+
+- Fecha: 25/12/2026 (hora de Argentina)
+- Palabra del dueño (quien: dueño), como la copió el orquestador, con sus errores de tipeo.
+- Cita 1 (25/12, 14:41):
+
+```text
+MAQUETA DEL MAIL: aprobada como base, con estos cambios
+
+1. Encabezado con color: «Solicitud de pago», el nombre del proveedor y, chico, PP-000041. Que se lea también impreso en blanco y negro.
+2. La última fila de la tabla dice «Total a pagar».
+3. Pago parcial: debajo del monto, en chico, «Saldo de una factura de $ 121.000,00».
+4. CBU sin confirmar: «CBU sin confirmar. No transfieras hasta que te avisemos.» Al confirmarlo, el sistema avisa en el mismo hilo.
+5. Sin CBU: «CBU pendiente. Te lo mandamos en este mismo correo.» Al cargarlo y confirmarlo, sale en el mismo hilo y con el mismo pedido, sin crear otro.
+6. Antes de «Al pagar…»: «Se adjuntan {n} facturas.» o «Se adjunta la factura.» Si faltan algunas, dice cuántas van y lista las que faltan.
+7. Nombre de cada adjunto: «Proveedor - Número - Sucursal.pdf».
+8. Factura repartida entre sucursales: una sola fila, con el reparto escrito, nunca dos filas con el mismo número.
+9. La respuesta se reconoce por el hilo y la dirección de respuesta, con el PP del asunto como ayuda. Si no es seguro, va a «Sin asignar».
+
+Todo lo demás queda como en la maqueta. Decime si los avisos de 4 y 5 entran en la etapa 2 o en la 4. Si van en la 4, hasta entonces no uses esas frases, para no prometer algo que el sistema no hace.
+
+Antes de darlo por terminado, mostrame una captura del mail real en Gmail del celular y en computadora. Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Cita 2 (25/12, 14:45; al abrir la maqueta v2):
+
+```text
+Me parece innecesario lode pagar antes
+```
+
+- Cita 3 (25/12, 14:46):
+
+```text
+MAQUETA V2: APROBADA, con estos ajustes
+
+1. Sacá «Pagar antes del» de todo el mail y de la versión de texto. Si hay una urgencia, va en la nota. El vencimiento se sigue viendo dentro del sistema, al armar el lote.
+2. En la vista de celular, el asunto dice $ 201.000,00 y el total $ 161.000,00. Tienen que salir del mismo cálculo. Agregá una prueba que falle si asunto, suma de facturas y total no coinciden.
+3. Factura repartida: el adjunto lleva las sucursales, «Proveedor - Número - Centro y Lago.pdf». Con más de dos, «Varias sucursales».
+4. Apruebo «Se adjunta 1 de 2 facturas. Faltan los archivos de estas facturas:». Con más de una, «Se adjuntan {n} de {m} facturas.»
+5. Hasta la etapa 4, el mail dice solo «CBU sin confirmar» o «CBU pendiente», sin prometer un aviso.
+
+Con esto el diseño del mail queda cerrado. Falta solo la captura del mail real en celular y computadora, cuando esté construido.
+
+Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El punto 5 de la cita 3 («CBU sin confirmar») fue reemplazado después por el dueño, el 25/12 por la tarde: el número del CBU sale en el mail solo si está confirmado; «CBU sin confirmar» deja de existir; sin confirmar o «Con problema», se elige confirmarlo en el momento o mandar con «CBU pendiente», sin número, titular, banco ni alias. Las palabras literales están en A-96.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-94. Respuestas del dueño a los 29 puntos pendientes
+
+- Fecha: 29/12/2026 (hora de Argentina; mañana del 29/12)
+- Respuesta del dueño (quien: dueño), completa y sin tocar:
+
+```text
+RESPUESTAS A «TODO LO QUE TENÉS QUE RESPONDER» (29/12)
+
+RESUMEN
+1 A con condición · 2 A · 3 A · 4 A · 5 A · 6 A con una precisión en (b) · 7 A · 8 sí a (a), (b) y (c); NO a (d) · 9 sí · 10 sí · 11 A · 12 las dos: retener y devolver · 13 a, b y c sí; d y e con otro texto ya aprobado · 14 de acuerdo · 15 sí · 16 sí · 17 sin motivo obligatorio · 18 sí · 19 aviso al gerente · 20 segundo usuario · 21 sí · 22 sí · 23 sí · 24 texto nuevo · 25 a 29 abajo.
+
+BLOQUE 1
+
+1. A: 4a y 4b van siempre juntos. Nunca 4a sola.
+- Condición: el cobro de señas en el sistema se habilita en un cliente recién cuando están los dos. Hasta entonces el botón no aparece y el hotel sigue como hoy.
+- Así la migración no depende de 4b. Si 4a y 4b no llegan, o si llevan migración y obligan a repetir el ensayo, el hotel se migra sin cobro de señas y los dos entran después. Decime si llevan migración.
+- Sobre lo «NO VERIFICADO»: no depende solo de si congela el precio. En servicios, el IVA nace al terminar la prestación o al cobrar todo o parte del precio, lo que ocurra antes (Ley de IVA, art. 5 inc. b; RG 5866/2026, art. 1). Una seña a cuenta del precio se factura al cobrarla, aunque no lo congele. La excepción es un depósito en garantía de verdad, con condiciones escritas, y eso sigue para el contador. Por eso no elijo B. Que Fiscal lo coteje y corrija el aviso.
+- Sigue lo del 25/12: primero la final y después la nota; la seña baja lo que falta pagar desde que se cobra, sin esperar a ARCA; y la prueba de que la nota de la seña no baja la deuda de otra venta es obligatoria.
+
+2. A. Autorizadas + en trámite no pueden superar el total de la factura: lo controla el servidor, también si se edita el importe y con dos personas a la vez.
+- Si ARCA rechaza una, su importe vuelve a estar disponible solo.
+- La pantalla lo explica: «Hay una nota de crédito de {importe} en trámite en ARCA.»
+- No cambia lo del 28/12: para DEVOLVER plata cuentan solo las autorizadas. Son dos cuentas distintas.
+
+3. A. Ya lo había contestado el 26/12 (tanda de las 19:06). Los 30 días valen para la MISMA persona que cargó el contacto. Otra persona con el permiso puede confirmar el CBU enseguida. Mientras tanto el pedido puede salir con «CBU nuevo sin confirmar»: no se traba.
+
+4. A. Decime además cuántos nombres de quien avisó ya quedaron en la auditoría y si hay forma de vaciarlos dejando registro. Solo la cantidad, sin tocar nada.
+
+5. A. Reemplaza, en ese punto, lo que dije el 26/12 en 3e.
+
+6. (a) Sí. (b) Sí, mientras ese ajuste esté pendiente. Si ya se compensó, vale (a) y no impide. Cuando no se puede anonimizar, el mensaje dice qué falta resolver y lleva ahí.
+
+7. A: aprobada. Si no dice nada, administración cree que el adjunto se perdió. Con una sola factura, en singular: «No se adjunta la factura. Falta el archivo de esta factura:».
+
+8.
+- (a) Sí, como valor de fábrica. Si el cliente tiene un plazo de pago cargado, se usa ese.
+- (b) Sí. La nota de crédito de una seña usa la alícuota con la que salió esa seña.
+- (c) Sí por ahora. Sigue pendiente lo del 25/12: elegir si se muestra el descuento, de fábrica «no mostrar».
+- (d) NO. Ya lo definí el 25/12, el 26/12 y el 28/12: el tipo vendido se guarda en cada noche nueva, también con precio a mano. La columna admite vacío, va en la rama de integración y a main después de migrar. Las noches viejas no se completan solas. Mientras tanto, el orden aprobado: tipo vendido, habitación asignada esa noche, aviso.
+
+BLOQUE 2
+
+9. Sí. Con acceso directo a hacer la nota. Si la nota por el resto ya está en trámite, no pide otra: dice que está en trámite.
+
+10. Sí a la etiqueta, al botón y a los tres roles. Sí, era «Aprobados». Se habilita junto con el punto 1. Para anular rige lo ya definido: el operador anula solo lo suyo, en el día y con motivo; el resto, quien tenga el permiso.
+
+11. A. Sin documento no se puede dejar saldo a favor: si se cancela, la seña se devuelve, se retiene o queda pendiente de resolver.
+
+12. Las dos. Sí hay decisión mía, del 08/12: la penalidad la configura cada hotel y, de fábrica, al cancelar con menos de 48 horas se retiene la seña. NO construir «solo devolver».
+- Al cancelar, el sistema propone según la política y la persona puede cambiarlo, con registro: devolver, retener todo o una parte, o dejar a favor si el cliente está identificado.
+- Cancelación a tiempo: propone devolver.
+- La penalidad se calcula en el momento de cancelar. Retenido + devuelto + a favor = seña cobrada, siempre.
+- Seña ya facturada y retenida: no se emite nada más. Devuelta: nota de crédito por lo devuelto. Cobrada sin factura y retenida: va a «Pendientes de facturar».
+- Doble clic o dos personas cancelando a la vez: una sola cancelación y un solo movimiento.
+- Si retener lleva más trabajo, pasame el plan. Mientras tanto la seña queda «pendiente de resolver»; no se devuelve sola.
+
+13.
+- a. Sí. A quien no puede hacer la nota, decile a quién pedírsela.
+- b. Sí.
+- c. Sí.
+- d y e. CAMBIAR por el que ya aprobé el 25/12 para este mismo caso (texto 7): «Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.» El propuesto dice «se están facturando» y la factura puede estar emitida.
+
+14. De acuerdo.
+
+BLOQUE 3
+Criterio: el sistema avisa y el negocio decide. Un control no deja esperando al cliente. Todo va después de migrar, salvo lo que no lleve migración, sirva por sí solo y no obligue a repetir el ensayo.
+
+15. Sí, pero que sea el mismo resumen diario y la misma lista «Para revisar» ya aprobados, no otro reporte.
+16. Sí. Es parte de lo aprobado el 25/12: con la cuenta mostrada, bajar lo que se cobra pide autorización. El motivo puede entrar antes.
+17. No obligatorio. Se escribiría «no vino» y no controla nada. Queda quién y cuándo, el motivo es opcional, y sale en el reporte del 15, destacado si la reserva tenía plata cobrada. Entiendo que habla de reservas del hotel; si es otra cosa, decímelo.
+18. Sí, sin impedir el cierre: «No sé de dónde sale» es una respuesta válida.
+19. Alcanza con el aviso al gerente, con motivo y en «Para revisar». No solo administrador.
+20. Un segundo usuario, con la misma forma de autorizar del plan B. Si no hay quien autorice, se corrige igual, queda «sin autorizar» y va primero en «Para revisar». Hasta que exista esa autorización: motivo y «Para revisar».
+21. Sí, permiso propio y delegable, con motivo. Al crearlo, quien hoy puede sigue pudiendo. Si el consumo ya está facturado, primero la nota de crédito.
+22. Sí, configurable por empresa. Se puede volver a contar, pero el primer conteo queda registrado.
+
+BLOQUE 4
+
+23. Sí. Arriba: «5 noches reservadas · 2 utilizadas». En cada noche no dormida: «No utilizada», con texto y no solo con color. No cambia precios ni lo que se debe.
+
+24. Solo cuando queda menos: «El cliente ya pagó {importe} de esta venta. Al anularla, le quedan {disponible} a favor: el resto ya lo usó en otra venta.» Si queda todo, sigue el texto ya aprobado. El importe lo calcula el servidor al confirmar.
+
+BLOQUE 5
+
+25. Borro cuatro. `claude/capturas-quitar` espera: falta que me confirmes si #1357 enlaza sus cuatro imágenes. Si no las enlaza, la borro también.
+26. Sí, me importa. Sacá el nombre de los archivos actuales, sin reescribir el historial. Decime además, sin hacer nada:
+- si en el repositorio o en su historial hay claves o datos de clientes, huéspedes o proveedores. Si aparece una clave, avisame enseguida: hay que cambiarla;
+- si hay un motivo para que el repositorio sea público, y qué se pierde o cuánto cuesta pasarlo a privado.
+27. Sí, repetilo justo antes de migrar, solo cantidades. Cualquier consulta a producción, aunque sea de solo lectura, me la pasás antes con el texto exacto.
+28. Sí.
+29. Sí, sin cambios.
+
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - El dueño respondió a un archivo del orquestador con los puntos numerados; los enunciados y las opciones de ese archivo no están copiados acá.
+  - Decisiones asentadas con esta acta: DEC-FIS-083 (punto 1; corrige DEC-FIS-080 y DEC-FIS-081), DEC-CCL-043 (2), DEC-COM-266 (5 y 6), DEC-RES-129 (10), DEC-RES-128 (11), DEC-RES-130 (12), DEC-FIS-084 (13 d y e), DEC-RES-131 (23) y DEC-CCL-044 (24).
+  - El punto 7 lo asienta Pagos (DEC-COM-267). Con los enunciados de abajo se asentaron además: DEC-COM-268 (3), DEC-COM-269 (4), DEC-FIS-085 (8 a a c), DEC-RES-132 (8 d), DEC-CCL-045 (9), DEC-FIS-087 (13 a a c) y DEC-AUD-008 a DEC-AUD-015 (15 a 22). Los puntos 14 y 25 a 29 no llevan decisión.
+  - La decisión del 08/12 sobre la penalidad que nombra el punto 12 no está localizada (ni en las actas ni en los repositorios, ni en las notas del orquestador): queda con la cita de este punto.
+  - Enunciados del orquestador a los que respondió el dueño (no son palabras del dueño; la flecha indica la respuesta que el orquestador resume):
+
+```text
+- 3 (COM): proveedor que ya existía y recibe su primer contacto: ¿espera de 30 días para confirmar el CBU? → respuesta A (misma persona espera 30 días; otra con permiso confirma enseguida; el pedido puede salir con «CBU nuevo sin confirmar»). Crear DEC.
+- 4 (COM): al anonimizar un proveedor con CBU «Con problema», ¿se vacían quién avisó y el detalle? → A (se vacían; queda quién lo registró y cuándo; desde ahora la auditoría deja de guardar el nombre de quien avisó). Crear DEC.
+- 8 (FIS): (a) vencimiento de pago de la factura de la estadía = hoy de fábrica (si el cliente tiene plazo cargado, ese); (b) alícuota de IVA vigente al facturar; la NC de una seña usa la alícuota con que salió la seña; (c) la factura sale sin precio de lista ni descuento por ahora (pendiente: elegir si se muestra el descuento, de fábrica «no mostrar»); (d) el tipo de habitación vendido NO queda sin guardar: se guarda en cada noche nueva, columna que admite vacío (respuesta NO). Crear DEC (puede ir junta o 2).
+- 9 (CCL/VEN): texto al anular una venta con nota de crédito por una parte: «Esta venta tiene una nota de crédito por una parte. Para anularla, hacé antes la nota de crédito por el resto.» → sí, con acceso directo a hacer la nota; si ya está en trámite, dice que está en trámite. Crear DEC.
+- 13 a, b, c (FIS): a) aviso en la cuenta de una noche facturada que se quiere cambiar: «Esta noche ya está facturada en {factura}. Para cambiarla, hacé antes la nota de crédito de esa factura.» (a quien no puede hacer la nota, decirle a quién pedírsela); b) en el renglón de la noche: «Facturada en {factura}» con acceso «Ver factura»; c) columna «Motivo» de «Pendientes de facturar»: «Lista para facturar». → sí a los tres.
+- 15 a 22 (auditoría, tema CAJ/AUD según tu lista de familias): 15 reporte diario de excepciones por usuario; 16 motivo obligatorio al quitar un plato después de imprimir la cuenta; 17 motivo obligatorio al marcar «no vino»; 18 explicación obligatoria al reconocer una diferencia de arqueo; 19 anular un ticket cargado a cuenta corriente: ¿solo administrador o aviso al gerente?; 20 corregir un cobro de efectivo a otro medio: ¿administrador o segundo usuario?; 21 anular un consumo cargado a una habitación: ¿permiso propio delegable?; 22 arqueo ciego (diferencia después de declarar lo contado): ¿sí o no? → respuestas del dueño en A-94 (15 sí, mismo resumen/«Para revisar»; 16 sí; 17 sin motivo obligatorio; 18 sí sin impedir cierre; 19 aviso al gerente; 20 segundo usuario; 21 sí; 22 sí por empresa). Todas con «después de migrar salvo lo que no lleve migración, sirva solo y no repita el ensayo».
+- 14 y 25 a 29: sin DEC (aviso de próximo texto y tareas operativas).
+```
+
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-95. Etapa 1 de Pagos, informe y mail del lote (respuestas del 25/12 a las 14:36)
+
+- Fecha: 25/12/2026 (hora de Argentina, 14:36)
+- Mensaje del dueño (quien: dueño), completo y como lo copió el orquestador:
+
+```text
+RESPUESTAS (25/12, tanda de las 14:36)
+
+ETAPA 1: apruebo los diez textos (10 al 25) y los 30 días del texto 17. Ese aviso no traba. Pagos puede construirla en rama, sin que entre a main hasta migrar el hotel.
+INFORME: apruebo «Ticket», «Producto» y «Cuenta».
+
+LOTE: CAMBIO EL MAIL. Un mail por proveedor, con un solo CBU. Reemplaza lo que dije de un mail para varios proveedores.
+
+Asunto: Solicitud de pago PP-000041 · Almacén Los Ceibos SRL · $ 201.000,00
+
+Hola. Solicitamos el pago por transferencia de estas facturas:
+
+| Factura | Sucursal | Monto |
+|---|---|---|
+| A 0005-00001187 | Centro | $ 121.000,00 |
+| A 0005-00001190 | Lago | $ 80.000,00 |
+| Total | | $ 201.000,00 |
+
+Pagar antes del: 30/12/2026
+
+Datos para la transferencia
+Titular: Almacén Los Ceibos SRL
+CUIT: 30-00000000-1
+Banco: Banco del Ejemplo
+CBU: 0000000000000000000001
+Alias: ceibos.almacen
+
+Nota: (solo si se escribió una)
+
+Al pagar, respondé este correo con el comprobante de la transferencia y, si hubo, el certificado de retención.
+
+REGLAS
+- Tabla de verdad, que se lea bien en el celular, y también una versión de texto simple.
+- «Pagar antes del» es el vencimiento más próximo. Si no hay, no sale.
+- Si una factura tiene un pago parcial, el monto es lo que falta pagar.
+- Alias, sin confirmar y pendiente: como ya estaba decidido.
+- Si se tildan facturas de varios proveedores, se arma un pedido y un mail por cada uno. Antes de enviar avisa: «Se van a mandar {n} mails, uno por proveedor.»
+- Si uno falla, los demás salen igual. Muestra cuál falló y se reintenta solo ese, sin repetir los otros.
+
+TEXTOS DEL LOTE
+- 1, 2, 7 y 9: reemplazados por los del mail de arriba.
+- 41: queda solo el número de factura, sin el proveedor.
+- 37: «Los archivos de {proveedor} pesan más de lo que admite un mail. Sacá facturas o mandalo sin archivos.»
+- 27, 29, 30, 31, 36, 38, 39 y 40: aprobados.
+- El aviso a administración cuando cambia una factura ya pedida: mostrámelo antes de construir.
+
+Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-96. CBU sin confirmar, reintento del cobro y «Cobrar deuda» (respuestas del 25/12 a las 15:57)
+
+- Fecha: 25/12/2026 (hora de Argentina, 15:57)
+- Mensaje del dueño (quien: dueño), completo y como lo copió el orquestador:
+
+```text
+RESPUESTAS (25/12, tanda de las 15:57)
+
+1. CBU SIN CONFIRMAR: cierro esa puerta. Reemplaza lo que dije antes.
+- El número sale en el mail solo si está confirmado. Lo controla el servidor al enviar, no solo la pantalla.
+- Si está sin confirmar o «Con problema», al enviar se elige: confirmarlo ahora, o mandar el pedido con «CBU pendiente», sin número, titular, banco ni alias. La línea «CBU sin confirmar» deja de existir en el mail.
+- Confirmar pide con quién se habló, por qué medio y cuándo, por un contacto que ya teníamos. También vale un comprobante de una transferencia anterior a ese mismo CBU que el proveedor haya cobrado bien.
+- Si cambia el número, vuelve a «sin confirmar».
+- Si alguien cambia el CBU mientras otro envía, sale el confirmado o no sale. Nunca uno a medias. Con prueba de las dos acciones a la vez.
+- Decime cómo se manda el CBU cuando se confirma después de enviar. Hoy el reenvío está en la etapa 4: si hace falta, adelantá solo eso, sin duplicar el pedido.
+Mostrame los textos nuevos antes de darlos por cerrados.
+
+2. #1422, REINTENTO CON OTRAS MARCAS. Aclarame este caso: se cobra, se corta la red antes de ver la respuesta, el cajero cambia una marca y vuelve a cobrar. ¿Cobra dos veces?
+- El mismo intento con otro contenido no puede cobrar de nuevo: se rechaza y muestra el cobro que ya entró.
+- Si no se sabe si el anterior entró, la pantalla lo averigua antes de dejar cobrar otra vez.
+- Tiene que quedar resuelto, con prueba, antes de mergear la pantalla.
+
+3. #1422, PRUEBAS. Confirmame que existe y pasa la de dos cajas cobrando la misma deuda a la vez. No la nombraste.
+
+4. PANTALLA «COBRAR DEUDA». Si el importe supera lo marcado, el resto va a la deuda más vieja: mostrá antes de confirmar cuánto va a cada ticket, y que el comprobante diga lo mismo.
+
+Esto NO es ningún «mergeá» ni autoriza migrar.
+```
+
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-97. Tipo vendido por noche con la migración, y delegación de textos
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Va con migración: Responder la pregunta del tipo vendido por noche: si va con la migración del hotel o en un segundo paso después /// los textos aprobalos vos: Más adelante, cuando te mande el próximo .md: textos de Auditoría, de Caja y el de la seña, y quién ve lo esperado en el arqueo ciego
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - El mensaje responde repitiendo líneas del orquestador. «Va con migración» contesta lo del tipo vendido por noche: va en la rama de integración, en la misma corrida de migración que el hotel (DEC-RES-132).
+  - «los textos aprobalos vos» delega en el orquestador la aprobación de los textos de Auditoría, de Caja y el de la seña. Vale solo para esa lista, no para textos futuros.
+  - Quién ve lo esperado en el arqueo ciego es un permiso y no está delegado. Queda como SUPUESTO del orquestador, pendiente del OK del dueño: nadie lo ve antes de declarar el conteo (DEC-AUD-017).
+  - Con esa delegación el orquestador aprobó los textos de Auditoría de DEC-AUD-016.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-98. Respaldos del repositorio, arqueo ciego, política de penalidad y alcance de anonimizar
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Si borra los 3 respaldos / El arqueo ciego todos después se declarar? / No se donde esta pero si es política de negocio / Te estas atrasando metiendo cosas como anonimizar, etc. Es gestión interna la app. Si no se filtra nada no hace daño tener datos y estas sobredomensionando
+```
+
+- Anotaciones del orquestador y de Registro (no son palabras del dueño):
+  - Responde preguntas del orquestador: borrar los 3 respaldos cifrados del repositorio público; quién ve lo esperado en el arqueo ciego; dónde está la decisión del 08/12 sobre la penalidad.
+  - Arqueo ciego (DEC-AUD-017): el orquestador lee que nadie ve lo esperado antes de declarar el conteo y que quienes hoy lo ven, lo ven después. La frase está escrita como pregunta.
+  - Penalidad (DEC-RES-130): configurable por hotel; de fábrica, con menos de 48 horas se retiene. Queda como política de negocio confirmada.
+  - Anonimizar: el orquestador lee que no hay que sobredimensionarlo y que lo que falte construir de anonimización (vaciado de 3e parte 2, H2 y criterios del punto 6) no se construye. DEC-COM-266, DEC-COM-269 y la migración 0284 quedan. No se marcó ninguna entrada como «no se construye»: falta identificar cuáles son.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-99. Factura final menor que la seña ya facturada
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Primer mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Que?: Responder A o B sobre la factura final menor que la seña ya facturada
+```
+
+- Después de la explicación del orquestador con un ejemplo, el dueño escribió:
+
+```text
+Pero deberia dejar. Mira si transfiere se le hace seña por menos, cancela reserva a tiempo y dice no pasa nada el monto lo uso en restaurante?
+```
+
+- Cuando el orquestador volvió a pedirle que eligiera entre A y B, el dueño contestó:
+
+```text
+Estas queriendo imponer reglas de negocio
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - No se decide A ni B: es política de negocio y la resuelve cada negocio en el momento. No se asienta ninguna decisión sobre esa elección.
+  - Según el orquestador, sobre la seña queda firme: primero la factura final y después la nota de crédito (DEC-FIS-083); la factura final nunca se bloquea por ser menor que la seña; y la nota automática no supera a la final.
+  - Queda abierto, como pregunta y no como decisión, para Fiscal y Caja: la seña que no se usa en la estadía y se aplica a otra venta, como el restaurante.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-100. El sistema no condiciona al negocio en la seña
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador. Incluye texto del orquestador pegado por el dueño (ver la anotación de Registro):
+
+```text
+«Eso también es imponer reglas de negocio:» y «Esta pero no me di cuenta que vos fondicionaste al negocio: Para que sepas qué sigue firme: primero la factura final y después la nota de la seña (DEC-FIS-083), el cobro de señas solo cuando estén 4a y 4b juntas, y el botón de «Facturar la seña» desde Pendientes.,/// idem: «El cobro de señas solo cuando estén 4a y 4b juntas» sí es tuyo textual: «Nunca 4a sola… el cobro de señas en el sistema se habilita en un cliente recién cuando están los dos». /// Idem: El botón de “Facturar la seña” desde Pendientes» es una propuesta de Fiscal que yo acepté.»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El orquestador lee que el dueño no quiere que el sistema condicione al negocio con el orden factura final y después nota, con 4a y 4b juntas como condición para habilitar el cobro de señas, ni con «Facturar la seña» como camino único: serían recomendaciones. La seña se habilitaría con la perilla por cliente y la nota de crédito automática (4b) se sacaría salvo que el dueño la pida (DEC-FIS-091, pendiente del OK del dueño). No se edita ninguna acta anterior.
+- Anotaciones de Registro (no son palabras del dueño):
+  - El orquestador confirmó que lo que sigue a «Para que sepas qué sigue firme» y a cada «idem» es texto suyo, pegado por el dueño. Las palabras del dueño son solo las frases que lo introducen: «Eso también es imponer reglas de negocio», «Esta pero no me di cuenta que vos fondicionaste al negocio» e «idem».
+  - El dueño no dijo que se saque la nota de crédito automática: fue una deducción del orquestador. La 4b queda pendiente, sin construir, hasta que el dueño diga si el sistema la propone armada o solo avisa.
+  - «Nunca 4a sola» es una decisión del dueño (A-94, punto 1) y sigue asentada en DEC-FIS-083 mientras no confirme el cambio.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-101. La factura de la estadía sale por el saldo pendiente
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Es que el saldo q facturarle debe salir del saldo de la estadia si ya hay una parte facturada solo queda 1 pendiente esa parte no te entiendo como la hiciste mal para no darte cuenta
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Contesta la pregunta sobre si el sistema propone la nota de crédito de la seña ya armada: queda sin objeto.
+  - La factura de la estadía sale por el saldo pendiente (total menos lo ya facturado, incluida la factura de la seña): no se factura dos veces, y en el camino normal no hay nota de crédito automática ni propuesta (DEC-FIS-091, pendiente del OK del dueño). En DEC-FIS-083 queda en revisión «primero la final y después la nota»; 4a y 4b juntas sigue como recomendación.
+  - El cálculo (por noche o por importe) lo diseña Fiscal y viene después.
+  - Puntos pendientes para consultar al contador, anotados por el orquestador: cómo mostrar en la factura el descuento de la seña; y la seña emitida a otro receptor o con otra letra que la factura final.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-102. La seña y la factura de cierre ya estaban resueltas
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Mensaje del dueño (quien: dueño), como lo copió el orquestador:
+
+```text
+Todo eso que qhora dimos vuelta ya lo habiamos resuelto. De hecho hay maquetas que declaraban el anticipo recibido y lo restaban a la factura que cerraba la reserva...
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Esta acta no cambia ninguna decisión: queda pendiente la lista de choques entre lo asentado y lo resuelto el 20/11, para que el dueño la mire.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-103. Respuestas del dueño a «Choques 20/11 vs. 29/12»
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), completa y como la copió el orquestador:
+
+```text
+RESPUESTAS A «CHOQUES 20/11 VS. 29/12» (29/12). Regla general: vale lo del 20/11, salvo donde acá dice otra cosa. Esto corrige los puntos 1 y 12 de mis respuestas de esta mañana en lo que se contradigan.
+RESUMEN: 1 sí · 2 sí · 3 sí, con una precisión · 4 sí · 5 sí, como la maqueta · 6 sí, falta definir de qué factura se descuenta la seña · 7 textos aprobados con dos cambios; recepción sí puede confirmar lo que propone la política · 8 sí a preparar el PR, sin mergear.
+1. Sí. El sistema ofrece facturar la seña al cobrarla. Si no se factura, queda en «Pendientes» como «Seña sin facturar» y no bloquea nada. «Se factura al cobrarla» es lo que pide la norma para una seña a cuenta del precio, no una traba del sistema. El pendiente muestra la fecha del cobro.
+2. Sí. Recibo y factura se ofrecen siempre y son independientes: se puede emitir uno, los dos o ninguno. El recibo no saca la seña de «Seña sin facturar», salvo que se haya tomado como depósito en garantía. El recibo imprimible va después de migrar. No puede parecer una factura. Si la seña se cobró dos veces por doble clic, no hay dos cobros ni dos recibos.
+3. Sí: una perilla por cliente, la enciende el negocio, y ninguna modalidad se bloquea. Retiro la condición de esta mañana sobre el COBRO de señas. Una precisión, que no es una regla del negocio sino no entregar algo a medias: el botón «Emitir factura» de la seña aparece cuando la factura final ya sabe descontarla. Si no, el IVA se declara dos veces. Hasta entonces se puede cobrar la seña, y queda «Seña sin facturar». Si la seña se facturó por fuera (en ARCA), se puede anotar esa factura. Mientras la final no sepa descontarla, avisa antes de emitir: «Esta estadía tiene una seña ya facturada de {importe}. Si facturás el total, el IVA se declara dos veces.»
+4. Sí, vale el saldo. «Primero la final y después la nota» queda sin efecto. También quedan sin efecto, del 25/12: el PR 4b como nota de crédito automática: pasa a ser «la final descuenta la seña facturada»; la última frase del texto 14 («Al facturar, el sistema emite la nota de crédito de la seña»); el aviso de nota de la seña pendiente a fin de mes. La nota queda para devoluciones y errores: la decide una persona y el sistema la arma, por no más que lo facturado. Sigue la prueba de que no baje la deuda de otra venta. Casos que tienen que estar resueltos y probados: Seña facturada igual al total: no hay factura final, porque no se emite por $ 0. La estadía figura como facturada. Seña facturada mayor que el total: nota de crédito por la diferencia, y esa plata se devuelve o queda a favor. Una parte de las señas facturada y otra no: se descuenta de la final solo la facturada. La otra es un pago previo. La seña baja lo que falta pagar desde que se cobra, esté facturada o no. Seña facturada en B y estadía que lleva factura T: avisa antes de emitir y no lo resuelve solo. Decime qué propone Fiscal.
+5. Sí, como la maqueta v3: «Anticipo recibido (factura N° …)» en negativo, solo de presentación. Reemplaza el texto de saldo que yo había puesto el 25/12. El total impreso, el neto y el IVA son exactamente los que autorizó ARCA, en A y en B. Si hay varias señas facturadas, un renglón por cada una. La seña con solo recibo no va como renglón negativo: es un pago, no cambia el total de la factura.
+6. Sí, vale lo posterior: se puede facturar de a partes. Al cerrar la cuenta, lo que quede sin facturar va a «Pendientes de facturar». Una noche o un consumo está en una sola factura vigente. Lo garantiza la base. Falta definir de qué factura se descuenta la seña. Propuesta: el sistema la descuenta de la primera factura que se emita a quien pagó la seña, hasta donde alcance, y lo que sobre pasa a la siguiente. Quien factura lo ve y lo puede cambiar. La seña facturada no se descuenta dos veces, con doble clic ni con dos personas facturando a la vez. Si la factura que la descontó se anula, la seña vuelve a estar disponible para descontar.
+7. Plan: sí, después de migrar. Textos: Título: «Seña de la reserva cancelada». «Devolver», «Retener», «Pendiente de resolver» y «Devuelto»: sí. CAMBIAR «Dejar a favor» por «Dejar a favor del cliente». Solo aparece si el cliente está identificado. CAMBIAR «Propuesto según la política» por «Propuesto según la política del hotel». Los apruebo yo, no los aprueba el orquestador. Si aparece otro texto, me lo pasás. Permisos: Recepción SÍ puede confirmar lo que propone la política: la regla ya la fijó el hotel y el huésped está esperando. Para devolver plata hace falta, además, el permiso de devoluciones que ya existe. CAMBIAR la propuesta pide un permiso propio y delegable. De fábrica, gerencia y administración, con motivo y registro. Quien no lo tiene y necesita algo distinto la deja «Pendiente de resolver», y va a «Para resolver». Reglas: SIN DECIDIR, no lo construyas como regla: si se aplica la política vigente al reservar o la del día en que se cancela. Mostrame las dos opciones con un ejemplo. Las 48 horas se cuentan hasta la hora de entrada del hotel, en hora de Argentina. Retenido + devuelto + a favor + pendiente = seña cobrada, siempre.
+8. Sí, prepará el PR de `CLAUDE.md` y pasame el texto completo. No lo mergees: eso espera mi confirmación aparte. Que diga, corto: antes de proponer una regla, buscar si ya la decidí y citar fecha y fuente; separar siempre «lo decidió el dueño» de «supuesto» o «recomendación»; si dos decisiones se contradicen, vale la última SOLO si yo sabía que cambiaba la anterior. Si no está claro, preguntarme con las dos citas, como hiciste en esta hoja; que una regla de la norma no se convierte sola en un bloqueo del sistema. La sesión no decide por el negocio: si falta una regla de negocio, la pregunta con opciones y no la construye. Lo técnico (que no se duplique plata, permisos en el servidor, datos separados por empresa) sí lo resuelve sola; un supuesto no pasa a ser decisión porque nadie lo contestó.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Contesta la lista de choques entre lo anotado el 20/11/2026 (repo de documentos, `11-especificaciones/decisiones-del-dueno-2026-11.md`), la maqueta `maqueta-reservas-v3.html` y lo asentado el 25/12 y el 29/12.
+  - La precisión del punto 3 (cuándo aparece «Emitir factura») el dueño la presenta como «no entregar algo a medias», no como regla del negocio.
+  - Quedan SIN DECIDIR: de qué factura se descuenta la seña (punto 6: hay una propuesta suya) y qué política de retención se aplica (punto 7).
+  - Textos que quedan sin objeto, según confirmó Fiscal y lo transmitió el orquestador (29/12): «Seña ya facturada en (factura)» y «Hay una seña facturada de (importe) sin acreditar.», porque la factura final lleva el renglón «Anticipo recibido (factura N° …)» y ya no se acredita. Tampoco se usa «Facturar la seña»: el botón dice «Emitir factura» (punto 3).
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-104. Seña y otro pagador, política de cancelación y penalidad
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir su escritura, como la copió el orquestador:
+
+```text
+La 1. No we que caso seria.by el sistemanno ve quien oaga a menos q alguien le "diga"
+2. La política de cancelación % hasta. Y u. Texyo armado por ejemplo: Políticas de cancelación
+•	15 o más días antes de la fecha de ingreso: devolución del 70% importe del depositado. O el monto depositado podrá ser utilizado como crédito para una futura reserva, siempre quedando la tarifa sujeta a modificación.
+•	Entre 4 y 15 días antes de la fecha de ingreso: devolución del 0 % del importe depositado. El monto depositado podrá ser utilizado como crédito para una futura reserva, siempre quedando la tarifa sujeta a modificación.
+•	3 días previos de aviso: Se perderá el monto depositado.
+3. Asi
+4.no entiendo el caso
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a la hoja `respuestas-que-necesito-2026-12-29-c`: punto 1, de qué factura se descuenta la seña («si la seña se pagó a nombre de otra persona o empresa que la que se factura»); punto 2, política de retención vigente al reservar o al cancelar; punto 3, lo retenido como cargo «penalidad» (supuesto técnico suyo del 21/12); punto 4, botones Descartar y Reintentar del comprobante.
+  - INTERPRETACIÓN, no decisión: (1) no existe el caso «otro pagador», porque el sistema no sabe quién pagó salvo que alguien se lo diga; sobre «primera factura de la estadía» no contestó. (2) La política de cancelación es por tramos de días antes de la entrada con porcentaje de devolución, y un texto que escribe el hotel (el ejemplo es del dueño); no contestó si rige la del día de reservar o la del día de cancelar. (3) «Asi» confirma lo retenido como cargo «penalidad». (4) Queda SIN DECIDIR; el orquestador se lo explica de nuevo.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-105. Política de cancelación vigente al reservar; comprobantes en conflicto
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir, como la copió el orquestador:
+
+```text
+2. Rige la política con la cual se reservo
+4. Son 2 pasos distintos, no es mas facil q lo de qrca vaya por un lado y luego(de confirmador) vaya lo otro?
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a los puntos 2 y 4 de la hoja `respuestas-que-necesito-2026-12-29-c`.
+  - Punto 2, decisión: rige la política vigente al reservar.
+  - Punto 4: no es decisión, es una pregunta o propuesta del dueño sobre los botones Descartar y Reintentar de los comprobantes en conflicto. Queda SIN DECIDIR; la resuelve el orquestador con Fiscal y M1. No cambia D-30 ni el tope de las notas de crédito.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-106. Comprobante en conflicto y reservas al migrar
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir, como la copió el orquestador:
+
+```text
+2. No hay reservas. 1. Ok A. Igual no es mas fácil 1ue el sistema vea si arca responde qntes de mandae que solo mandary luego ver?
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a la hoja `respuestas-que-necesito-2026-12-29-d`: punto 1, cómo se resuelve un comprobante en CONFLICTO (opción A: resincronizar y reintentar solo con el número siguiente, sin confirmación humana en los casos claros); punto 2, qué política de cancelación rige para las reservas que ya existen al migrar sin política guardada.
+  - Punto 1, decisión: aprobada la opción A. Los casos que siguen yendo a una persona son de Fiscal, no del dueño: posible duplicado propio, segundo conflicto, rechazo del reintento, último número menor que el nuestro y descartar.
+  - Punto 2, INTERPRETACIÓN: «No hay reservas» quiere decir que al migrar no hay reservas previas; la regla para reservas sin política queda SIN OBJETO.
+  - La pregunta sobre ver si ARCA responde antes de mandar no es decisión: queda SIN DECIDIR hasta que conteste Fiscal.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-107. Punto de venta exclusivo y conflicto de numeración
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir, como la copió el orquestador:
+
+```text
+Sí, ese punto de venta es solo de este sistema / Y si hay otro sistema ko de que emitan al mismo tiempo es poco probable...
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a su pregunta sobre si otro sistema o persona emite con el mismo punto de venta (el conflicto de numeración con ARCA solo aparece así).
+  - INTERPRETACIÓN, no decisión: (1) el punto de venta es exclusivo de este sistema; (2) el conflicto es muy improbable, así que la resincronización automática (DEC-FIS-095) y la consulta previa a ARCA quedan en espera y se retoman si aparece un conflicto real; los botones Descartar y Reintentar en pantalla tampoco se construyen.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-108. Negocio vs aplicación, mergeo de #1512 y de qué factura se descuenta la seña
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal, como la copió el orquestador:
+
+```text
+Sí a las tres, mergeá #1512
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a tres preguntas que le puso en el chat: (1) si queda así la aclaración de «Negocio vs aplicación» (se diseña flexible solo si la aplicación permite cualquiera de las opciones sin imponer ninguna; si impone una, se pregunta); (2) confirmar el mergeo de #1512 (PR de `CLAUDE.md`, regla «Quién decide»); (3) si la seña se descuenta de la primera factura que se emita de la estadía, hasta donde alcance, lo que sobre pasa a la siguiente, y quien factura lo ve y lo puede cambiar.
+  - Decisión: sí a las tres.
+- El «mergeá» vale solo para #1512. No autoriza migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-109. Textos del rechazo por tope de notas de crédito
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir, como la copió el orquestador:
+
+```text
+Apruebi los 2 textos pero de nuevo el segundo texto me parece sobredomiensionar
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a dos textos que le propuso para el rechazo de la nota de crédito que supera el tope: (1) sin nada en trámite, «La nota no puede superar lo que falta acreditar de la factura: {importe}.»; (2) con una en trámite, «Hay una nota de crédito de {importe} en trámite en ARCA. Esperá a que se resuelva o bajá el importe de esta nota.»
+  - INTERPRETACIÓN, no decisión: (1) queda aprobado; (2) queda aprobada la parte ya vigente, «Hay una nota de crédito de {importe} en trámite en ARCA.», y la frase agregada se saca por sobredimensionada (SUPUESTO del orquestador, reversible).
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-110. Informe de anulaciones: marca en «Mesa o ticket» y cuenta mostrada
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal, como la copió el orquestador:
+
+```text
+Sí, dejalo como está
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a si la marca del informe de anulaciones (#1514) queda en la columna «Mesa o ticket» y si una cuenta sigue contando como «mostrada» igual que hoy aunque la impresión falle («No hay impresoras»).
+  - INTERPRETACIÓN, no decisión: sí a las dos; no se cambia el registro de «mostrada».
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
