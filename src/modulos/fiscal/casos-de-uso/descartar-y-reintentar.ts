@@ -31,8 +31,7 @@ import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprob
  * Los dos aplican el MISMO alcance de sucursal que el Detalle (D-39, `exigirComprobanteEnAlcance`): el comprobante de una sucursal que la
  * persona no tiene se responde `COMPROBANTE_NO_ENCONTRADO`, igual que uno que no existe.
  *
- * Descartar pregunta antes a ARCA por los números que se habían pedido (dueño, 29/12/2026). Solo un `PENDIENTE` o un `CONFLICTO`, con
- * motivo; `EN_VALIDACION` o `INCIERTO` → `COMPROBANTE_YA_ENVIADO` (hay que esperar a ARCA); dos veces → «ya
+ * Descartar pregunta antes a ARCA por los números que se habían pedido (dueño, 29/12/2026). Solo un `PENDIENTE` o un `CONFLICTO`; `EN_VALIDACION` o `INCIERTO` → `COMPROBANTE_YA_ENVIADO` (hay que esperar a ARCA); dos veces → «ya
  * estaba». Si el trabajo de validación corre a la vez, SERIALIZABLE deja ganar a uno: o queda descartado sin
  * número, o en validación (y el descarte da `VERSION_DESACTUALIZADA` o `COMPROBANTE_YA_ENVIADO`).
  *
@@ -41,9 +40,13 @@ import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprob
  * trabajo vivo no se toca (`encolado: false`).
  */
 
+/** Lo que queda como motivo del descarte cuando la persona no escribió ninguno (la base lo exige). */
+const MOTIVO_SIN_ESCRIBIR = "Sin motivo escrito";
+
 export type EntradaDeDescartarComprobante = Readonly<{
   comprobanteId: ComprobanteId;
-  motivo: string;
+  /** La persona no tiene que escribirlo (dueño, 29/12/2026): si falta, queda el de abajo. */
+  motivo?: string;
   /** La versión que vio la pantalla: si cambió, `VERSION_DESACTUALIZADA`. */
   versionEsperada: number;
 }>;
@@ -92,7 +95,6 @@ export function armarDescartarComprobante(dependencias: DependenciasDeFacturacio
       return err("ESTADO_NO_DESCARTABLE");
     }
     if (c.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
-    if (entrada.motivo.trim() === "") return err("MOTIVO_DE_DESCARTE_INVALIDO");
     return ok(c);
   }
 
@@ -134,7 +136,7 @@ export function armarDescartarComprobante(dependencias: DependenciasDeFacturacio
         const propios = await losPropios(tx, contexto.empresaId, consultados.valor);
         if (propios.length > 0) return err("ESTADO_NO_DESCARTABLE");
         await guardarLasConsultas(tx, contexto.empresaId, consultados.valor);
-        const motivo = entrada.motivo.trim();
+        const motivo = entrada.motivo?.trim() || MOTIVO_SIN_ESCRIBIR;
         const movido = await tx.comprobantes.transicionar(
           contexto.empresaId,
           c.valor.id,

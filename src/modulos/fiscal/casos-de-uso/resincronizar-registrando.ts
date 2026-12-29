@@ -28,6 +28,8 @@ import { contenidoEnVuelo } from "./reconciliar-comprobantes";
 
 /** Cuántos comprobantes sin resolver de la serie se preguntan en una resincronización. */
 const SIN_RESOLVER_POR_RESINCRONIZACION = 200;
+/** Tope de días que se admiten para la fecha de un comprobante sin resolver. */
+const DIAS_POSIBLES = 60;
 
 export type Serie = Readonly<{
   puntoDeVentaId: PuntoDeVentaId;
@@ -64,18 +66,28 @@ export async function numerosDelComprobante(
     if (!dia.ok) throw new RangeError(`no hay fecha del intento: ${dia.error}`);
     return dia.valor;
   };
-  const intentados: NumeroIntentado[] = [];
-  const vistos = new Set<bigint>();
-  for (const i of await tx.intentos.delComprobante(empresaId, comprobante.id)) {
-    if (i.operacion !== "AUTORIZAR" || i.numero === null || vistos.has(i.numero)) continue;
-    vistos.add(i.numero);
-    // La fecha del comprobante es la del día en que reservó: la del pedido, o la anterior si pasó la medianoche entre los dos.
-    const dia = diaDe(i.iniciadoEn);
+  const antesDe = (dia: FechaCivil): FechaCivil => {
     const anterior = sumarDiasCiviles(dia, -1);
     if (!anterior.ok) throw new RangeError("no hay día anterior al del intento");
-    intentados.push({ comprobante, numero: i.numero, fechas: [dia, anterior.valor] });
+    return anterior.valor;
+  };
+  // Cuentan también las consultas: si el proceso murió a mitad del envío no quedó el intento de autorizar, solo la pregunta de la reconciliación por ese número.
+  const ultimos = new Map<bigint, FechaCivil>();
+  for (const i of await tx.intentos.delComprobante(empresaId, comprobante.id)) {
+    if (i.numero === null || (i.operacion !== "AUTORIZAR" && i.operacion !== "CONSULTAR")) continue;
+    const dia = diaDe(i.iniciadoEn);
+    const visto = ultimos.get(i.numero);
+    if (visto === undefined || dia > visto) ultimos.set(i.numero, dia);
   }
-  return intentados;
+  // La fecha que ARCA tenga es la del día en que se reservó: entre el pedido del comprobante (o el día anterior, por la medianoche) y el último intento.
+  const desde = antesDe(diaDe(comprobante.creadoEn));
+  return [...ultimos].map(([numero, hasta]) => {
+    const fechas: FechaCivil[] = [];
+    for (let dia = hasta; dia >= desde && fechas.length < DIAS_POSIBLES; dia = antesDe(dia)) {
+      fechas.push(dia);
+    }
+    return { comprobante, numero, fechas };
+  });
 }
 
 /** Los números intentados por los comprobantes sin resolver de una serie. */

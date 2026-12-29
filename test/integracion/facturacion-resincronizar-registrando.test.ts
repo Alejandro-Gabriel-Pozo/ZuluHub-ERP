@@ -76,13 +76,11 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
     exito(await casos.reconciliarComprobantes(e.sistema(reloj.ahora())));
     if (llego || camino === "DESFASE") falsa.fijarUltimo(puntoDeVenta, tipo, anterior);
     if (llego) await falsa.autorizar(pedido);
-    const resincronizar = (ultimoVistoEnArca: bigint) =>
+    const resincronizar = () =>
       casos.resincronizarSerie(como(), {
         puntoDeVentaId: puntoDeVentaId(e.pv),
         tipo,
         ambiente: "HOMOLOGACION",
-        ultimoVistoEnArca,
-        motivo: "Se revisó en ARCA",
       });
     const laPerdida = async () =>
       (
@@ -114,7 +112,7 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
       const p = await bloqueada(camino, true);
       const enviados = p.falsa.pedidos.length;
       const n = p.pedido.numero;
-      expect(exito(await p.resincronizar(n))).toEqual({
+      expect(exito(await p.resincronizar())).toEqual({
         ultimoNumero: n,
         reencolados: 0,
         registrados: 1,
@@ -127,11 +125,11 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
 
   it("si ARCA no lo tiene, resincroniza como antes: el pendiente vuelve a la cola y el conflicto sigue", async () => {
     const pendiente = await bloqueada("DESFASE", false);
-    expect(exito(await pendiente.resincronizar(1n))).toMatchObject({ registrados: 0 });
+    expect(exito(await pendiente.resincronizar())).toMatchObject({ registrados: 0 });
     expect(await pendiente.laPerdida()).toEqual({ estado: "PENDIENTE", numero: null });
     expect(await pendiente.serie()).toEqual({ estado: "LIBRE", ultimo: "1" });
     const conflicto = await bloqueada("CONFLICTO", false);
-    expect(exito(await conflicto.resincronizar(7n))).toMatchObject({ registrados: 0 });
+    expect(exito(await conflicto.resincronizar())).toMatchObject({ registrados: 0 });
     expect(await conflicto.laPerdida()).toEqual({ estado: "CONFLICTO", numero: null });
   });
 
@@ -139,10 +137,10 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
     for (let vuelta = 0; vuelta < 3; vuelta += 1) {
       const p = await bloqueada("DESFASE", true);
       const n = p.pedido.numero;
-      const resultados = await Promise.all([p.resincronizar(n), p.resincronizar(n)]);
+      const resultados = await Promise.all([p.resincronizar(), p.resincronizar()]);
       expect(resultados.filter((r) => r.ok)).toHaveLength(1);
       expect(await p.autorizaciones()).toBe(1);
-      expect((await p.resincronizar(n)).ok).toBe(false);
+      expect((await p.resincronizar()).ok).toBe(false);
     }
   });
 
@@ -151,7 +149,7 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
     const consultar = vi
       .spyOn(p.falsa, "consultar")
       .mockResolvedValue({ tipo: "CONSULTA_FALLIDA", detalle: "sin respuesta" });
-    expect(await p.resincronizar(p.pedido.numero)).toEqual({
+    expect(await p.resincronizar()).toEqual({
       ok: false,
       error: { codigo: "SERVICIO_NO_DISPONIBLE", detalle: "sin respuesta" },
     });
@@ -160,12 +158,64 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
     expect(await p.serie()).toEqual({ estado: "BLOQUEADA", ultimo: "1" });
   });
 
-  it("si quien confirma vio otro último número, tampoco queda registrado a medias", async () => {
-    const p = await bloqueada("DESFASE", true);
-    expect((await p.resincronizar(9n)).ok).toBe(false);
-    expect(await p.laPerdida()).toEqual({ estado: "PENDIENTE", numero: null });
-    expect(await p.serie()).toEqual({ estado: "BLOQUEADA", ultimo: "1" });
-    expect(await p.autorizaciones()).toBe(0);
+  it("el proceso muere a mitad del envío: queda solo la consulta de la reconciliación y con ella se encuentra lo que ARCA procesó tarde, sin volver a enviar", async () => {
+    const e = await crearEscenarioDeCasos(dueno, propia.base, { rol: "GERENTE" });
+    const reloj = new RelojDePrueba(new Date());
+    const falsa = new EmisionFalsa();
+    // El proceso muere apenas sale el pedido: nada de lo que venía después se escribe.
+    let muerto = false;
+    const autorizar = falsa.autorizar.bind(falsa);
+    let pedido: Parameters<typeof autorizar>[0] | undefined;
+    falsa.autorizar = (...args: Parameters<typeof autorizar>) => {
+      pedido = args[0];
+      muerto = true;
+      return Promise.reject(new Error("proceso muerto"));
+    };
+    const casos = casosDeFacturacion(
+      {
+        ...entorno,
+        ejecutar: ((...args: Parameters<typeof entorno.ejecutar>) =>
+          muerto
+            ? Promise.reject(new Error("proceso muerto"))
+            : entorno.ejecutar(...args)) as typeof entorno.ejecutar,
+      },
+      { HOMOLOGACION: falsa, PRODUCCION: new EmisionFalsa() },
+      reloj,
+    );
+    const emitido = exito(
+      await casos.emitirComprobanteManual(e.como(reloj.ahora()), facturaManual(e)),
+    );
+    const validar = () =>
+      casos.validarComprobante(e.sistema(reloj.ahora()), {
+        comprobanteId: emitido.comprobanteId,
+      });
+    await expect(validar()).rejects.toThrow("proceso muerto");
+    muerto = false;
+    falsa.autorizar = autorizar;
+    if (pedido === undefined) throw new Error("no salió el pedido");
+    const intentos = async () =>
+      (
+        await dueno.query<{ operacion: string }>(
+          "select operacion from intento_arca where comprobante_id = $1",
+          [emitido.comprobanteId],
+        )
+      ).rows.map((f) => f.operacion);
+    expect(await intentos()).toEqual([]);
+
+    // La reconciliación pregunta, ARCA todavía no lo tiene y vuelve a pendiente. Después ARCA lo procesa.
+    reloj.avanzar(6);
+    exito(await casos.reconciliarComprobantes(e.sistema(reloj.ahora())));
+    expect(await intentos()).toEqual(["CONSULTAR"]);
+    await autorizar(pedido);
+    const enviados = falsa.pedidos.length;
+
+    exito(await validar());
+    expect(falsa.pedidos).toHaveLength(enviados);
+    const { rows } = await dueno.query<{ estado: string; numero: string }>(
+      "select estado, numero::text as numero from comprobante where id = $1",
+      [emitido.comprobanteId],
+    );
+    expect(rows).toEqual([{ estado: "AUTORIZADO", numero: pedido.numero.toString() }]);
   });
 
   it("el número que ya tiene OTRO comprobante nuestro no se reclama, aunque las dos facturas sean idénticas", async () => {
@@ -202,8 +252,6 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
           puntoDeVentaId: puntoDeVentaId(e.pv),
           tipo: pedido.tipo,
           ambiente: "HOMOLOGACION",
-          ultimoVistoEnArca: 5n,
-          motivo: "Se revisó en ARCA",
         }),
       ),
     ).toMatchObject({ registrados: 0 });

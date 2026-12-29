@@ -1,4 +1,3 @@
-import { LIMITES_DE_COMPROBANTE } from "../dominio/comprobante-nuevo";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -44,9 +43,6 @@ export type EntradaDeResincronizarSerie = Readonly<{
   puntoDeVentaId: PuntoDeVentaId;
   tipo: TipoDeComprobante;
   ambiente: Ambiente;
-  /** El último número que la persona vio en la pantalla (lo que informaba ARCA) y confirmó. */
-  ultimoVistoEnArca: bigint;
-  motivo: string;
 }>;
 
 export type SalidaDeResincronizarSerie = Readonly<{
@@ -59,7 +55,6 @@ export type SalidaDeResincronizarSerie = Readonly<{
 
 export type ErrorAlResincronizarSerie =
   | ErrorPropioAlResincronizar
-  | "MOTIVO_INVALIDO"
   | "VERSION_DESACTUALIZADA"
   | MotivoDeRechazo
   | EmpresaNoOpera
@@ -71,8 +66,8 @@ export type ErrorAlResincronizarSerie =
  * (`resincronizar-registrando.ts`). Dos fases, porque preguntarle a ARCA es un efecto
  * externo (ADR-007): una transacción de lectura con el guard (la serie tiene que estar `BLOQUEADA`), afuera el
  * último autorizado de ARCA con tiempo límite, y una transacción con el guard otra vez que aplica
- * `resincronizarEnTx` (si ARCA cambió mientras la persona miraba → `ULTIMO_DISTINTO_DEL_DE_ARCA`; hacia atrás →
- * `DESFASE_HACIA_ATRAS`, a soporte), audita `SERIE_RESINCRONIZADA` y reencola los `PENDIENTE` de esa serie.
+ * `resincronizarEnTx` (hacia atrás → `DESFASE_HACIA_ATRAS`, a soporte). La persona no informa número ni motivo (dueño, 29/12/2026): los pone la
+ * consulta a ARCA, audita `SERIE_RESINCRONIZADA` y reencola los `PENDIENTE` de esa serie.
  * Repetirla encuentra la serie `LIBRE`: `SERIE_NO_BLOQUEADA`, sin escribir.
  */
 export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion) {
@@ -85,7 +80,6 @@ export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion)
     entrada: EntradaDeResincronizarSerie,
   ): Promise<Resultado<SalidaDeResincronizarSerie, ErrorAlResincronizarSerie>> {
     const { empresaId } = contexto;
-    const motivo = entrada.motivo.trim();
 
     const lectura = await transacciones.ejecutar(
       { contexto, soloLectura: true },
@@ -98,15 +92,13 @@ export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion)
             emisorId: EmisorId;
             intentados: readonly NumeroIntentado[];
           }>,
-          ErrorPropioAlResincronizar | "MOTIVO_INVALIDO" | MotivoDeRechazo | EmpresaNoOpera
+          ErrorPropioAlResincronizar | MotivoDeRechazo | EmpresaNoOpera
         >
       > => {
         const permiso = await exigirAccion(reglas, accion, () =>
           tx.autorizacion.delActor(contexto),
         );
         if (!permiso.ok) return permiso;
-        if (motivo === "" || motivo.length > LIMITES_DE_COMPROBANTE.motivo)
-          return err("MOTIVO_INVALIDO");
         const opera = await empresaOpera(tx, empresaId);
         if (!opera.ok) return opera;
         const serie = await tx.series.obtener(
@@ -164,9 +156,7 @@ export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion)
           puntoDeVentaId: entrada.puntoDeVentaId,
           tipo: entrada.tipo,
           ambiente: entrada.ambiente,
-          ultimoVistoEnArca: entrada.ultimoVistoEnArca,
           ultimoDeArca: ultimo.valor,
-          motivo,
         });
         if (!libre.ok) return libre;
         const reencolados = await reencolarLosPendientes(tx, empresaId, entrada);

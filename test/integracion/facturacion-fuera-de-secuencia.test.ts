@@ -202,13 +202,11 @@ describe.skipIf(base === null)(
         },
         validar: (id: ComprobanteId) =>
           casos.validarComprobante(e.sistema(reloj.ahora()), { comprobanteId: id }),
-        resincronizar: (ultimoVistoEnArca: bigint) =>
+        resincronizar: () =>
           casos.resincronizarSerie(e.como(reloj.ahora()), {
             puntoDeVentaId: puntoDeVentaId(e.pv),
             tipo: "FACTURA_B",
             ambiente: "HOMOLOGACION",
-            ultimoVistoEnArca,
-            motivo: "otro sistema usó el punto de venta",
           }),
       };
     }
@@ -341,17 +339,12 @@ describe.skipIf(base === null)(
         await p.validar(segundo.id);
         await terminarTrabajos(segundo.id);
 
-        // Visto distinto de lo que ARCA dice: no se resincroniza con un dato viejo.
-        expect(await p.resincronizar(3n)).toEqual({
-          ok: false,
-          error: "ULTIMO_DISTINTO_DEL_DE_ARCA",
-        });
-        expect(await p.resincronizar(5n)).toEqual({
+        expect(await p.resincronizar()).toEqual({
           ok: true,
           valor: { ultimoNumero: 5n, reencolados: 1, registrados: 0 },
         });
         expect(await serie(p.e)).toMatchObject({ estado: "LIBRE", ultimo: "5" });
-        expect(await p.resincronizar(5n)).toEqual({ ok: false, error: "SERIE_NO_BLOQUEADA" });
+        expect(await p.resincronizar()).toEqual({ ok: false, error: "SERIE_NO_BLOQUEADA" });
 
         expect(await p.validar(segundo.id)).toMatchObject({
           ok: true,
@@ -390,7 +383,7 @@ describe.skipIf(base === null)(
           valor: { numero: 8n, desenlace: "RECHAZADO", serieBloqueada: true },
         });
         expect(await serie(p.e)).toMatchObject({ estado: "BLOQUEADA", ultimo: "7" });
-        expect(await p.resincronizar(4n)).toEqual({ ok: false, error: "DESFASE_HACIA_ATRAS" });
+        expect(await p.resincronizar()).toEqual({ ok: false, error: "DESFASE_HACIA_ATRAS" });
         expect(await serie(p.e)).toMatchObject({ estado: "BLOQUEADA", ultimo: "7" });
       });
 
@@ -518,10 +511,10 @@ describe.skipIf(base === null)(
         await esperaBloqueada(p, id);
 
         // ARCA no responde: no se puede resincronizar a ciegas.
-        expect(await p.resincronizar(0n)).toMatchObject({ ok: false });
+        expect(await p.resincronizar()).toMatchObject({ ok: false });
         expect(await serie(p.e)).toMatchObject({ estado: "BLOQUEADA" });
         p.falsa.servicioCaido = false;
-        expect(await p.resincronizar(0n)).toEqual({
+        expect(await p.resincronizar()).toEqual({
           ok: true,
           valor: { ultimoNumero: 0n, reencolados: 0, registrados: 0 },
         });
