@@ -69,8 +69,19 @@ describe.skipIf(base === null)("informe de anulaciones: marcas para revisar", ()
       >[0]["transacciones"],
       reglas: m.reglas,
     });
-    const quitar = async (cuentaId: string, lineaId: string, contexto = e.gerente) =>
-      valorDe(await comandas.quitarSinEnviar(contexto, { cuentaId, lineaId }));
+    const quitar = async (
+      cuentaId: string,
+      lineaId: string,
+      contexto = e.gerente,
+      motivo?: string,
+    ) =>
+      valorDe(
+        await comandas.quitarSinEnviar(contexto, {
+          cuentaId,
+          lineaId,
+          ...(motivo === undefined ? {} : { motivo }),
+        }),
+      );
 
     /** El reloj de la prueba está fijo: cada paso posterior ocurre un minuto después. */
     const despues = (minutos: number) => ({
@@ -85,7 +96,11 @@ describe.skipIf(base === null)("informe de anulaciones: marcas para revisar", ()
         sucursalDeTrabajo: e.sucursal,
       }),
     );
-    await quitar(a.cuentaId, a.lineas[1] as string, despues(2));
+    // Con la cuenta mostrada, quitar pide el motivo (DEC-SAL-028): sin él no se quita.
+    expect(await quitar(a.cuentaId, a.lineas[1] as string, despues(2))).toMatchObject({
+      faltaElMotivo: true,
+    });
+    await quitar(a.cuentaId, a.lineas[1] as string, despues(2), "Se arrepintió");
 
     const b = await mesaConPlatos(1);
     valorDe(
