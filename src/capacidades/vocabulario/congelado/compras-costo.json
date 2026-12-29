@@ -195,6 +195,34 @@
       "decision": "DEC-COM-237"
     }
   },
+  "compras.pedidos_de_pago.pagado_pendiente": {
+    "porDefecto": "Pagado {pagado} · Pendiente {pendiente}",
+    "marcadores": ["pagado", "pendiente"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-268"
+    }
+  },
+  "compras.pedidos_de_pago.pagadas": {
+    "porDefecto": "{n} de {total} pagadas",
+    "marcadores": ["n", "total"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-268"
+    }
+  },
   "compras.pedidos_de_pago.cerrar": {
     "porDefecto": "Cerrar pedido",
     "usos": [

@@ -7,6 +7,8 @@ import type {
   EnvioRegistrado,
 } from "../persistencia/pedidos-guardados";
 import { esUuid } from "../persistencia/filas";
+import { estadoDePagoDeLaLinea } from "../dominio/aviso-de-cambio";
+import { leerImporte, textoDeImporte } from "../dominio/decimal";
 import { type Lector, type RDeConsulta } from "./comun";
 import type {
   DependenciasDeConsultasDeCompras,
@@ -69,7 +71,11 @@ export type DetalleDePedido = PedidoDeLista &
         tipo: string | null;
         puntoDeVenta: number | null;
         numeroDeFactura: number | null;
+        /** Lo pagado y lo que falta de lo pedido (texto decimal); `null` si no se puede decir o el pedido está anulado. */
+        pago: Readonly<{ pagado: string; pendiente: string }> | null;
       }>)[];
+    /** Cuántas facturas del pedido están pagadas; `null` si alguna no se puede decir. */
+    pagadas: Readonly<{ n: number; total: number }> | null;
     archivos: number;
     motivoDeAnulacion: string | null;
     envios: readonly EnvioDeDetalle[];
@@ -131,6 +137,42 @@ async function estadoDelEnvio(
   else if (enviado) correo = "ENVIADO";
   else if (deEste.some((e) => e.resultado === "FALLO_DEFINITIVO")) correo = "FALLO";
   return { correo, numeroDeEnvio, paraResolver };
+}
+
+/** Por factura del pedido, lo pagado y lo que falta, con la deuda de HOY. Sin poder leer la deuda, `null`: no se muestra nada (nunca «pagado» por no haber podido leer). */
+async function pagosDeLasLineas(
+  tx: TxDeConsultasDeCompras,
+  contexto: Parameters<Lector>[0],
+  libro: DependenciasDeConsultasDeCompras["libroDeProveedores"],
+  proveedorId: string,
+  lineas: readonly LineaDePedido[],
+): Promise<ReadonlyMap<string, Readonly<{ pagado: string; pendiente: string }>> | null> {
+  const { empresaId } = contexto;
+  const abiertos = await libro.cargosAbiertosDelProveedor(tx, contexto, { proveedorId });
+  if (!abiertos.ok) return null;
+  const pendientes = new Map(
+    abiertos.valor.map((a) => [a.comprobanteId, leerImporte(a.pendiente) ?? 0n]),
+  );
+  const salida = new Map<string, { pagado: string; pendiente: string }>();
+  for (const linea of lineas) {
+    const c = await tx.comprobantesDeProveedor.obtener(empresaId, linea.comprobanteId);
+    if (c === null) continue;
+    const pago = await tx.pagosDeProveedor.vigenteDe(empresaId, linea.comprobanteId);
+    const estado = estadoDePagoDeLaLinea({
+      pedido: leerImporte(linea.importe) ?? 0n,
+      anulada: c.estado === "ANULADO",
+      pago: pago === null ? null : { id: pago.id, esDelPedido: true },
+      acreditado:
+        leerImporte(await tx.notasDeCredito.acreditadoDe(empresaId, linea.comprobanteId)) ?? 0n,
+      pendiente: pendientes.get(linea.comprobanteId) ?? 0n,
+    });
+    if (estado === null) continue;
+    salida.set(linea.comprobanteId, {
+      pagado: textoDeImporte(estado.pagado),
+      pendiente: textoDeImporte(estado.pendiente),
+    });
+  }
+  return salida;
 }
 
 export type PedidoActivoDeFacturas = Readonly<{
@@ -234,7 +276,12 @@ export function armarConsultasDePedidosDePago(
             p.proveedorId,
           ]);
           const facturas = [];
-          for (const linea of await tx.pedidosDePago.lineasDe(contexto.empresaId, p.id)) {
+          const lineas = await tx.pedidosDePago.lineasDe(contexto.empresaId, p.id);
+          const pagos =
+            espejoId === null
+              ? await pagosDeLasLineas(tx, contexto, libro, p.proveedorId, lineas)
+              : null;
+          for (const linea of lineas) {
             const c = await tx.comprobantesDeProveedor.obtener(
               contexto.empresaId,
               linea.comprobanteId,
@@ -244,8 +291,15 @@ export function armarConsultasDePedidosDePago(
               tipo: c?.tipo ?? null,
               puntoDeVenta: c?.puntoDeVenta ?? null,
               numeroDeFactura: c?.numero ?? null,
+              pago: pagos?.get(linea.comprobanteId) ?? null,
             });
           }
+          const pagadas = facturas.some((f) => f.pago === null)
+            ? null
+            : {
+                n: facturas.filter((f) => leerImporte(f.pago?.pendiente ?? "") === 0n).length,
+                total: facturas.length,
+              };
           const cierre = await tx.cierresDePedido.de(contexto.empresaId, p.id);
           const vigente = await tx.cuentasBancarias.vigente(contexto.empresaId, p.proveedorId);
           const faltanLosDatos =
@@ -271,6 +325,7 @@ export function armarConsultasDePedidosDePago(
             });
           }
           return ok({
+            pagadas,
             avisos,
             faltanLosDatos,
             ...aLista(

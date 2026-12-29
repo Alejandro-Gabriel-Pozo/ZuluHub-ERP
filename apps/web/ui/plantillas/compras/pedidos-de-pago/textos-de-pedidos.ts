@@ -34,6 +34,10 @@ export type TextosDePedidos = Readonly<{
   cerrarHoja: string;
   sinResultados: string;
   respuestas: string;
+  /** Con los marcadores `{pagado}` y `{pendiente}`. */
+  pagadoPendiente: string;
+  /** Con los marcadores `{n}` y `{total}`. */
+  pagadas: string;
 }>;
 
 export function textosDePedidos(): TextosDePedidos {
@@ -68,5 +72,7 @@ export function textosDePedidos(): TextosDePedidos {
     cerrarHoja: texto({}, "vidriera.producto.cerrar"),
     sinResultados: texto({}, "catalogo.lista.sin_resultados"),
     respuestas: texto({}, "compras.pedidos_de_pago.respuestas_titulo"),
+    pagadoPendiente: texto({}, "compras.pedidos_de_pago.pagado_pendiente"),
+    pagadas: texto({}, "compras.pedidos_de_pago.pagadas"),
   };
 }

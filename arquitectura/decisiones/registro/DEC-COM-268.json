@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-268",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El detalle de un pedido muestra lo pagado y lo pendiente de cada factura y cuántas están pagadas; no lo dice si una factura se anuló o bajó por nota de crédito.",
+  "que_cambia": "El detalle del pedido de pago. SUPUESTO: un pago de la parte no pedida de una factura no cuenta como pagado del pedido.",
+  "donde": "Textos del dueño según Padre (respuestas del 25/12/2026); no figuran en autorizaciones-del-dueno.md. aviso-de-cambio.ts, pedidos-de-pago.ts, PantallaDeDetalleDePedido.tsx"
+}

@@ -12,7 +12,7 @@ import {
 } from "../../src/composicion/pedidos-de-pago-web";
 import { nuevoId, valorDe } from "./clientes-apoyo";
 import { montarCompras, type MontajeDeCompras } from "./compras-casos-apoyo";
-import { armarMundo, gastoDe, type MundoDePagos } from "./compras-pago-a-cuenta-apoyo";
+import { armarMundo, gastoDe, pagoACuenta, type MundoDePagos } from "./compras-pago-a-cuenta-apoyo";
 
 /**
  * «Pedidos de pago» por la composición web y con base real: lo que muestran la lista y el detalle, que cerrar dos veces (también dos personas a la vez) deja UN cierre y UNA auditoría, y que ni quien no tiene permiso
@@ -96,12 +96,40 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
       "motivoDeAnulacion",
       "nota",
       "numeroDeEnvio",
+      "pagadas",
       "paraResolver",
       "pedidoId",
       "proveedor",
       "registradoEn",
       "total",
     ]);
+  });
+
+  it("el detalle dice lo pagado y lo pendiente con la deuda de hoy; un pago repetido no suma dos veces y el pedido anulado no dice nada", async () => {
+    const { m, factura, pedidoId } = await conPedido();
+    const ficha = async () => {
+      const r = await fichaDelPedidoDePago(dependencias(), m.e.gerente, pedidoId);
+      if (!r.ok) throw new Error(JSON.stringify(r.error));
+      return r.dato;
+    };
+    expect((await ficha()).facturas[0]?.pago).toEqual({ pagado: "0.00", pendiente: "100.00" });
+    expect((await ficha()).pagadas).toEqual({ n: 0, total: 1 });
+    // La factura debe 12.100 y se pidieron 100: recién baja lo pendiente del pedido cuando se debe menos que eso.
+    const pago = pagoACuenta(m, {
+      medios: [{ medio: "TRANSFERENCIA", importe: "12040.00" }],
+      imputaciones: [{ comprobanteId: factura, importe: "12040.00" }],
+      delPedido: [{ pedidoId, esElPago: true }],
+    }) as never;
+    const dos = await Promise.all([
+      c.casos.declararPagoACuenta(m.e.gerente, pago),
+      c.casos.declararPagoACuenta(m.e.gerente, pago),
+    ]);
+    expect(dos.map((r) => r.ok)).toEqual([true, true]);
+    expect((await ficha()).facturas[0]?.pago).toEqual({ pagado: "40.00", pendiente: "60.00" });
+    expect((await ficha()).pagadas).toEqual({ n: 0, total: 1 });
+    valorDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "Se rehace" }));
+    expect((await ficha()).facturas[0]?.pago).toBeNull();
+    expect((await ficha()).pagadas).toBeNull();
   });
 
   it("un correo que no salió dice su causa (la que guardó el envío real); otra empresa no la ve", async () => {

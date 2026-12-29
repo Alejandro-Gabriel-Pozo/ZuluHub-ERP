@@ -56,6 +56,39 @@ describe("el porqué de un correo que no salió", () => {
   });
 });
 
+describe("cuánto se pagó del pedido", () => {
+  const factura = {
+    comprobanteId: "f1",
+    tipo: "FACTURA_A",
+    puntoDeVenta: 1,
+    numero: 7,
+    importe: "100.00",
+  };
+  const conPago = (pago: { pagado: string; pendiente: string } | null) => (
+    <PantallaDeDetalleDePedido
+      pedido={{
+        ...pedido([]),
+        facturas: [{ ...factura, pago }],
+        pagadas: pago === null ? null : { n: 0, total: 1 },
+      }}
+      textos={textos}
+      acciones={null}
+    />
+  );
+
+  it("por factura dice lo pagado y lo pendiente, y arriba cuántas están pagadas", async () => {
+    await render(conPago({ pagado: "40.00", pendiente: "60.00" }));
+    await expect.element(page.getByText("0 de 1 pagadas")).toBeVisible();
+    await expect.element(page.getByText(/^Pagado .*40,00 · Pendiente .*60,00$/)).toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
+  it("cuando no se puede decir, no muestra nada", async () => {
+    await render(conPago(null));
+    expect(page.getByText(/Pagado|pagadas/).query()).toBeNull();
+  });
+});
+
 describe("«Reenviar» deja ver que quedó en cola", () => {
   it("al aceptarse, en lugar del botón se lee «Sin enviar»; repetir no hace falta", async () => {
     let pedidos = 0;

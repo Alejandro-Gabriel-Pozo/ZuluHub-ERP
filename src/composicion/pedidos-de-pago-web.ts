@@ -52,7 +52,9 @@ export type PedidoParaLaFicha = PedidoParaLaLista &
       puntoDeVenta: number | null;
       numero: number | null;
       importe: string;
+      pago: Readonly<{ pagado: string; pendiente: string }> | null;
     }>[];
+    pagadas: Readonly<{ n: number; total: number }> | null;
     faltanLosDatos: boolean;
     /** El primer renglón de cada aviso, con las mismas palabras del mail. */
     avisos: readonly Readonly<{
@@ -125,6 +127,7 @@ export function fichaDelPedidoDePago(
       nota: p.nota,
       motivoDeAnulacion: p.motivoDeAnulacion,
       faltanLosDatos: p.faltanLosDatos,
+      pagadas: p.pagadas,
       avisos: p.avisos.map((a) => ({
         avisoId: a.avisoId,
         estado: a.estado,
@@ -144,6 +147,7 @@ export function fichaDelPedidoDePago(
         puntoDeVenta: f.puntoDeVenta,
         numero: f.numeroDeFactura,
         importe: f.importe,
+        pago: f.pago,
       })),
       envios: p.envios.map((e) => ({
         intento: e.intento,
