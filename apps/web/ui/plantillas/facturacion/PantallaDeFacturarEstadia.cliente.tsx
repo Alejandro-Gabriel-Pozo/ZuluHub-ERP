@@ -58,8 +58,6 @@ export type PedidoDeFacturaDeEstadia = Readonly<{
 
 export type PropsDePantallaDeFacturarEstadia = Readonly<{
   estadiaId: string;
-  /** La cuenta de la estadía: adonde se vuelve si, al releer, no queda nada por facturar. */
-  cuenta: string;
   /** La vista previa de todo lo pendiente. */
   estadia: EstadiaParaFacturar;
   discriminaIva: boolean;
@@ -82,7 +80,6 @@ const irAPorDefecto = (ruta: string): void => {
  */
 export function PantallaDeFacturarEstadia({
   estadiaId,
-  cuenta,
   estadia,
   discriminaIva,
   puntosDeVenta,
@@ -117,9 +114,6 @@ export function PantallaDeFacturarEstadia({
     alCambiarLosDatos: () => {
       envio.reiniciar();
       setPaso(1);
-    },
-    sinNadaPendiente: () => {
-      irA(cuenta);
     },
   });
   const { leida, vista, seleccion, leyendo, error: errorDeLaVista } = lectura;
@@ -196,6 +190,10 @@ export function PantallaDeFacturarEstadia({
       noches: seleccion.noches,
       consumos: seleccion.consumos,
     });
+  }
+
+  if (lectura.todoFacturado !== null) {
+    return <ErrorDelDetalle error={lectura.todoFacturado} diccionario={diccionario} />;
   }
 
   return (

@@ -48,7 +48,6 @@ afterEach(async () => {
 const pantalla = (props: Partial<PropsDePantallaDeFacturarEstadia> = {}) => (
   <PantallaDeFacturarEstadia
     estadiaId={ESTADIA}
-    cuenta="/reservas/cuenta"
     estadia={VISTA}
     discriminaIva
     puntosDeVenta={[PUNTO_1]}
@@ -167,18 +166,16 @@ describe("facturar una estadía", () => {
     );
     await revisar();
     await userEvent.click(boton("Emitir factura"));
-    await expect.element(page.getByText(/Los datos cambiaron/)).toBeVisible();
+    await expect.element(page.getByText(/Otra persona ya facturó o está facturando/)).toBeVisible();
     await expect.element(casilla(/20\/12\/2026/)).toBeChecked();
     expect(casilla(/21\/12\/2026/).elements()).toEqual([]);
     expect(pedidas.at(-1)).toEqual({ estadiaId: ESTADIA });
   });
 
-  it("si al releer no queda nada por facturar, vuelve a la cuenta", async () => {
-    const idas: string[] = [];
+  it("si al releer no queda nada por facturar, lo avisa y ya no ofrece seguir", async () => {
     let veces = 0;
     await render(
       pantalla({
-        irA: (r) => idas.push(r),
         verVista: () =>
           Promise.resolve(
             ++veces === 1
@@ -188,7 +185,8 @@ describe("facturar una estadía", () => {
       }),
     );
     await revisar();
-    await vi.waitFor(() => expect(idas).toEqual(["/reservas/cuenta"]));
+    await expect.element(page.getByText(/Otra persona ya facturó o está facturando/)).toBeVisible();
+    expect(boton("Siguiente").elements()).toEqual([]);
   });
 
   const GRANDE = "9259258.89";

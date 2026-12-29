@@ -11,6 +11,8 @@ const SIN_RESPUESTA: ErrorPublico = {
   presentacion: "INESPERADO",
 };
 const CAMBIARON_LOS_DATOS = "FISCAL_VERSION_DESACTUALIZADA";
+/** En esta pantalla ese código es «lo elegido ya no está pendiente»: lo dice el texto aprobado por el dueño para la estadía. */
+const YA_FACTURADA = "fiscal.pantalla.estadia_ya_facturada";
 
 type Opciones = Readonly<{
   estadiaId: string;
@@ -21,7 +23,6 @@ type Opciones = Readonly<{
   rechazo: ErrorPublico | null;
   /** Se releyó la cuenta porque otra persona la cambió: la pantalla vuelve a elegir. */
   alCambiarLosDatos: () => void;
-  sinNadaPendiente: () => void;
 }>;
 
 /**
@@ -34,7 +35,6 @@ export function useLecturaDeLaEstadia({
   verVista,
   rechazo,
   alCambiarLosDatos,
-  sinNadaPendiente,
 }: Opciones) {
   const [leida, setLeida] = useState(estadia);
   const [vista, setVista] = useState(estadia);
@@ -44,8 +44,10 @@ export function useLecturaDeLaEstadia({
   });
   const [leyendo, setLeyendo] = useState(false);
   const [error, setError] = useState<ErrorPublico | null>(null);
+  const [todoFacturado, setTodoFacturado] = useState<ErrorPublico | null>(null);
 
-  async function releer(aviso: ErrorPublico): Promise<void> {
+  async function releer(rechazado: ErrorPublico): Promise<void> {
+    const aviso: ErrorPublico = { ...rechazado, clave: YA_FACTURADA };
     const respuesta = await verVista({ estadiaId });
     if (!respuesta.ok) {
       setError(respuesta.error);
@@ -53,7 +55,7 @@ export function useLecturaDeLaEstadia({
     }
     const { noches, consumos } = respuesta.dato.pendientes;
     if (noches.length + consumos.length === 0) {
-      sinNadaPendiente();
+      setTodoFacturado(aviso);
       return;
     }
     setLeida(respuesta.dato);
@@ -84,6 +86,8 @@ export function useLecturaDeLaEstadia({
     seleccion,
     leyendo,
     error,
+    /** Al releer no quedó nada por facturar: la pantalla muestra solo este aviso (y «volver», que es de la página). */
+    todoFacturado,
     elegir: setSeleccion,
     olvidarElError: () => {
       setError(null);
