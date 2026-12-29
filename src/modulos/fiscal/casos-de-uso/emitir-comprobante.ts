@@ -7,6 +7,7 @@ import { importeATexto, importesIguales } from "../../../primitivas/dinero/impor
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
+import { importeACuentaAGuardar } from "../dominio/importe-a-cuenta";
 import type { OrigenDeComprobante } from "../dominio/comprobante-emitido";
 import {
   armarComprobanteNuevo,
@@ -282,6 +283,8 @@ export async function emitirEnTx(
     if (medido === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
   }
 
+  const aCuenta = importeACuentaAGuardar(pedido, origen.tipo, contenido.valor);
+  if (!aCuenta.ok) return aCuenta;
   // 6. Alta.
   const alta = await tx.comprobantes.crear({
     id: deOrigen === null ? comprobanteId(entrada.clave) : deOrigen.comprobanteId,
@@ -297,6 +300,7 @@ export async function emitirEnTx(
     versionDeRepresentacion: VERSION_DE_REPRESENTACION_ACTUAL,
     creadoPor: contexto.personaId,
     receptorParteId: parteId ?? null,
+    importeACuenta: aCuenta.valor,
   });
   // El id es la clave y no había comprobante con esa clave: otro id en uso es otro comprobante con ese uuid.
   if (!alta.ok) return err("CLAVE_REUTILIZADA");

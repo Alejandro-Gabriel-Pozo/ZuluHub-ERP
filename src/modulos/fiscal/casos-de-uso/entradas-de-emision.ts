@@ -3,7 +3,7 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { EmpresaNoOpera } from "../../../contexto/estados";
 import { cantidadATexto } from "../../../primitivas/cantidad/cantidad";
 import { porcentajeATexto } from "../../../primitivas/cantidad/porcentaje";
-import { type Importe } from "../../../primitivas/dinero/importe";
+import { importeATexto, type Importe } from "../../../primitivas/dinero/importe";
 import { precioUnitarioATexto } from "../../../primitivas/dinero/precio-unitario";
 import type { SucursalId } from "../../../primitivas/identificadores/marca";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
@@ -38,6 +38,8 @@ export type EntradaDeComprobanteManual = Readonly<{
   receptor: Receptor;
   /** El cliente del directorio al que se le emite, si es uno: queda en el comprobante y no se cambia después. Se valida que sea de la empresa. */
   receptorParteId?: string;
+  /** Lo que va a la cuenta corriente si es menos que el total (`dominio/importe-a-cuenta.ts`); sin declarar, el total. */
+  importeACuenta?: Importe;
   renglones: readonly RenglonAFacturar[];
   /** Los códigos tildados (DEC-FIS-045); el dominio los valida y los deja en el orden canónico. */
   condicionDeVenta: readonly string[];
@@ -73,6 +75,7 @@ export type ErrorPropioAlEmitir =
   | "CLAVE_REUTILIZADA"
   | "PUNTO_DE_VENTA_NO_ENCONTRADO"
   | "RECEPTOR_NO_ENCONTRADO"
+  | "IMPORTE_A_CUENTA_INVALIDO"
   | "PUNTO_DE_VENTA_INACTIVO"
   | ErrorDeSucursalCerrada
   | ErrorDeAlcance
@@ -128,9 +131,11 @@ const condicionParaLaHuella = (
   return { condicionDeVenta: validas.ok ? validas.valor : elegidas };
 };
 
-/** El cliente entra a la huella SOLO si viene (los pedidos ya guardados no cambian): la misma clave con otro cliente no es el mismo pedido. */
-const conElCliente = (e: Readonly<{ receptorParteId?: string }>) =>
-  e.receptorParteId === undefined ? {} : { receptorParteId: e.receptorParteId };
+/** El cliente y el importe a cuenta entran a la huella SOLO si vienen (los pedidos ya guardados no cambian): la misma clave con otro cliente u otro importe no es el mismo pedido. */
+const conElCliente = (e: Readonly<{ receptorParteId?: string; importeACuenta?: Importe }>) => ({
+  ...(e.receptorParteId === undefined ? {} : { receptorParteId: e.receptorParteId }),
+  ...(e.importeACuenta === undefined ? {} : { importeACuenta: importeATexto(e.importeACuenta) }),
+});
 
 /**
  * La huella del pedido canónico (§B.4.1): SHA-256 de lo que la persona pidió (clase, punto de venta, concepto y

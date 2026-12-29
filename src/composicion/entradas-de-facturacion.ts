@@ -21,6 +21,8 @@ import {
   type EntradaDeResincronizarSerie,
   type PedidoDeListado,
 } from "../modulos/fiscal/publico";
+import { importeDesdeTexto } from "../primitivas/dinero/importe";
+import { ARS } from "../primitivas/dinero/moneda";
 import { cantidadDesdeTexto } from "../primitivas/cantidad/cantidad";
 import { porcentajeDesdeTexto } from "../primitivas/cantidad/porcentaje";
 import { precioUnitarioDesdeTexto } from "../primitivas/dinero/precio-unitario";
@@ -104,6 +106,7 @@ const formaDeFactura = z.object({
   puntoDeVentaId: identificador,
   receptor,
   receptorParteId: identificador.optional(),
+  importeACuenta: texto.optional(),
 });
 
 const formaDeNota = z.object({
@@ -221,6 +224,11 @@ export function entradaDeFactura(
   if (!renglones.ok) return renglones;
   const periodo = aServicio(f.servicio);
   if (!periodo.ok) return periodo;
+  const aCuenta =
+    f.importeACuenta === undefined
+      ? ok(undefined)
+      : convertir("importeACuenta", () => importeDesdeTexto(ARS, f.importeACuenta ?? ""));
+  if (!aCuenta.ok) return aCuenta;
   return ok({
     clave: f.clave,
     puntoDeVentaId: puntoDeVentaId(f.puntoDeVentaId),
@@ -229,6 +237,7 @@ export function entradaDeFactura(
     modoDePrecio: f.modoDePrecio,
     receptor: f.receptor,
     ...(f.receptorParteId === undefined ? {} : { receptorParteId: f.receptorParteId }),
+    ...(aCuenta.valor === undefined ? {} : { importeACuenta: aCuenta.valor }),
     renglones: renglones.valor,
     condicionDeVenta: f.condicionDeVenta,
   });
