@@ -138,7 +138,7 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
   });
 
   // Dueño, 28/12/2026: la pantalla de anular propone lo que falta, contando solo las notas AUTORIZADAS y por alícuota.
-  it("lo que falta acreditar: solo las notas autorizadas, por alícuota, y dos a la vez no se ocultan", async () => {
+  it("lo que falta acreditar: las autorizadas y las en trámite, por alícuota, y una rechazada vuelve a proponerse", async () => {
     const p = await preparar();
     const factura = exito(
       await p.casos.emitirComprobanteManual(
@@ -165,8 +165,12 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
       );
     const primera = exito(await parcial("100.00", "21")).comprobanteId;
     const segunda = exito(await parcial("50.00", "10.5")).comprobanteId;
-    // Todavía sin autorizar: no cuentan.
-    expect((await ver()).faltaAcreditar).toBeUndefined();
+    // Todavía sin autorizar: ya se restan (dueño, 29/12/2026), pero la factura no se da por acreditada en parte.
+    expect((await ver()).faltaAcreditar?.total).toBe(
+      importeATexto(
+        restar(importeDesdeTexto(ARS, inicial.importes.total), importeDesdeTexto(ARS, "150.00")),
+      ),
+    );
     await Promise.all([p.validar(primera), p.validar(segunda)]);
     p.falsa.programar("RECHAZA");
     await p.validar(exito(await parcial("10.00", "21")).comprobanteId);
@@ -184,6 +188,28 @@ describe.skipIf(base === null)("facturación E1-T2: la vigencia de los comproban
         total: resta(total(a.alicuota), a.alicuota === "21" ? "100.00" : "50.00"),
       })),
     });
+  });
+
+  it("cuando lo que falta está en trámite, el detalle y la vigencia dicen cuánto es; autorizado o rechazado, ya no", async () => {
+    const p = await preparar();
+    const factura = await p.facturaAutorizada();
+    const autorizada = await p.nota(factura, "21.00");
+    exito(await p.validar(autorizada));
+    const resto = await p.nota(factura, "100.00");
+    const ver = async () =>
+      exito(await p.consultas.verComprobante(p.como(), { comprobanteId: factura }));
+    expect(await ver()).toMatchObject({ enTramiteQueCubre: "100.00" });
+    expect((await ver()).faltaAcreditar).toBeUndefined();
+    expect((await p.vigencia(factura))[0]).toMatchObject({
+      vigente: true,
+      acreditadoEnParte: true,
+      restoEnTramite: "100.00",
+    });
+    p.falsa.programar("RECHAZA");
+    await p.validar(resto);
+    expect((await ver()).enTramiteQueCubre).toBeUndefined();
+    expect((await ver()).faltaAcreditar?.total).toBe("100.00");
+    expect((await p.vigencia(factura))[0]).not.toHaveProperty("restoEnTramite");
   });
 
   it("una nota parcial autorizada no la deja no vigente", async () => {

@@ -203,17 +203,18 @@ export type ImportesAAcreditar = Readonly<{
 export type NotaConDesglose = NotaParaAcreditar & ImportesAAcreditar;
 
 /**
- * Lo que FALTA acreditar, para proponerlo en la pantalla de anular (dueño, 28/12/2026: «Sí, que proponga lo que falta»): lo facturado menos las notas de crédito AUTORIZADAS
- * (`CUENTA_COMO_ACREDITADA_FIRME`), en el total y en cada alícuota, sin negativos. Es solo una propuesta: se puede cambiar y no hay tope (D-11). `null` cuando no hay nada distinto que proponer (sin notas
- * autorizadas, o ya acreditado por completo): la pantalla queda como siempre.
+ * Lo que falta acreditar, por el total y por alícuota: lo facturado menos las notas de CRÉDITO que cuentan según `cuenta`, sin negativos. Sobre una
+ * factura cuentan las autorizadas y las en trámite (dueño, 29/12/2026); sobre una nota de débito, solo las autorizadas. Es una propuesta: se puede
+ * cambiar (el tope lo impone `excesoDeAcreditacion`). `null` cuando no hay nada distinto que proponer (sin notas que cuenten, o sin resto).
  */
 export function faltaAcreditar(
   comprobante: ImportesAAcreditar,
   notas: readonly NotaConDesglose[],
+  cuenta: CuentaDeAcreditacion,
 ): ImportesAAcreditar | null {
   const cero = importeCero(comprobante.total.moneda);
   const cuentan = notas.filter(
-    (n) => claseDeComprobante(n.tipo) === "NOTA_CREDITO" && CUENTA_COMO_ACREDITADA_FIRME[n.estado],
+    (n) => claseDeComprobante(n.tipo) === "NOTA_CREDITO" && cuenta[n.estado],
   );
   const menos = (facturado: Importe, acreditados: readonly Importe[]): Importe => {
     const resto = acreditados.reduce((queda, a) => restar(queda, a), facturado);
@@ -261,4 +262,19 @@ export function excesoDeAcreditacion(
     codigo: "NOTA_SUPERA_LO_FACTURADO",
     enTramite: enTramite.unidades === 0n ? null : importeATexto(enTramite),
   };
+}
+
+/**
+ * Lo en trámite cuando entre autorizadas y en trámite ya no queda nada por acreditar de una factura (dueño, 29/12/2026: no se pide otra, se dice
+ * que está en trámite); `null` si queda resto o no hay nada en trámite. Texto decimal.
+ */
+export function enTramiteQueCubre(
+  facturado: Importe,
+  notas: readonly NotaParaAcreditar[],
+): string | null {
+  const contadas = acreditadoPor(notas, facturado, CUENTA_COMO_ACREDITADA);
+  if (contadas.unidades < facturado.unidades) return null;
+  const firmes = acreditadoPor(notas, facturado, CUENTA_COMO_ACREDITADA_FIRME);
+  const enTramite = restar(contadas, firmes);
+  return enTramite.unidades === 0n ? null : importeATexto(enTramite);
 }

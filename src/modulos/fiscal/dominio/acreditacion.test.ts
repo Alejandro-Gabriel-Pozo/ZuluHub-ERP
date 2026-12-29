@@ -16,6 +16,7 @@ import {
   etiquetaDeAcreditacion,
   excesoDeAcreditacion,
   facturacionDeFacturas,
+  enTramiteQueCubre,
   faltaAcreditar,
   motivoDeNoVigencia,
   type NotaParaAcreditar,
@@ -387,6 +388,8 @@ describe("faltaAcreditar: lo que la pantalla propone acreditar (dueño, 28/12/20
     total: ars(total),
     alicuotas: alicuotas.map(([alicuota, t]) => ({ alicuota, total: ars(t) })),
   });
+  const firmes = (f: typeof factura, n: ReturnType<typeof nota>[]) =>
+    faltaAcreditar(f, n, CUENTA_COMO_ACREDITADA_FIRME);
   const falta = (total: string, a21: string, a105: string) => ({
     total: ars(total),
     alicuotas: [
@@ -396,12 +399,12 @@ describe("faltaAcreditar: lo que la pantalla propone acreditar (dueño, 28/12/20
   });
 
   it("sin notas no propone nada distinto", () => {
-    expect(faltaAcreditar(factura, [])).toBeNull();
+    expect(firmes(factura, [])).toBeNull();
   });
   it("una y dos notas parciales, por alícuota", () => {
     const primera = nota("400.00", [["21", "400.00"]]);
-    expect(faltaAcreditar(factura, [primera])).toEqual(falta("600.00", "300.00", "300.00"));
-    expect(faltaAcreditar(factura, [primera, nota("100.00", [["10.5", "100.00"]])])).toEqual(
+    expect(firmes(factura, [primera])).toEqual(falta("600.00", "300.00", "300.00"));
+    expect(firmes(factura, [primera, nota("100.00", [["10.5", "100.00"]])])).toEqual(
       falta("500.00", "300.00", "200.00"),
     );
   });
@@ -413,24 +416,24 @@ describe("faltaAcreditar: lo que la pantalla propone acreditar (dueño, 28/12/20
     "RECHAZADO",
     "DESCARTADO",
   ] as const)("una nota %s no cuenta", (estado) => {
-    expect(faltaAcreditar(factura, [nota("400.00", [["21", "400.00"]], estado)])).toBeNull();
+    expect(firmes(factura, [nota("400.00", [["21", "400.00"]], estado)])).toBeNull();
   });
   it("una nota de débito no cuenta", () => {
-    expect(faltaAcreditar(factura, [nota("400.00", [], "AUTORIZADO", "NOTA_DEBITO_B")])).toBeNull();
+    expect(firmes(factura, [nota("400.00", [], "AUTORIZADO", "NOTA_DEBITO_B")])).toBeNull();
   });
   it("sin alícuotas (letra C) va por el total", () => {
-    expect(faltaAcreditar({ total: ars("1000.00"), alicuotas: [] }, [nota("400.00")])).toEqual({
+    expect(firmes({ total: ars("1000.00"), alicuotas: [] }, [nota("400.00")])).toEqual({
       total: ars("600.00"),
       alicuotas: [],
     });
   });
   it("una alícuota acreditada de más queda en cero, sin negativos", () => {
-    expect(faltaAcreditar(factura, [nota("800.00", [["21", "800.00"]])])).toEqual(
+    expect(firmes(factura, [nota("800.00", [["21", "800.00"]])])).toEqual(
       falta("200.00", "0.00", "300.00"),
     );
   });
   it.each(["1000.00", "1400.00"])("acreditada por %s no propone nada: queda como hoy", (total) => {
-    expect(faltaAcreditar(factura, [nota(total, [["21", total]])])).toBeNull();
+    expect(firmes(factura, [nota(total, [["21", total]])])).toBeNull();
   });
 });
 
@@ -462,5 +465,31 @@ describe("excesoDeAcreditacion: el tope al emitir (dueño, 29/12/2026)", () => {
 
   it("una nota de débito no ocupa lugar", () => {
     expect(exceso("121.00", nota("50.00", "AUTORIZADO", "NOTA_DEBITO_B"))).toBeNull();
+  });
+});
+
+describe("sobre una factura cuentan también las notas en trámite (dueño, 29/12/2026)", () => {
+  const factura = { total: importe("121.00"), alicuotas: [] };
+  const conDesglose = (total: string, estado: EstadoDeComprobanteArca) => ({
+    ...nota(total, estado),
+    alicuotas: [],
+  });
+
+  it.each(["PENDIENTE", "EN_VALIDACION", "INCIERTO", "CONFLICTO"] as const)(
+    "una nota %s se resta de lo que se propone",
+    (estado) => {
+      expect(
+        faltaAcreditar(factura, [conDesglose("21.00", estado)], CUENTA_COMO_ACREDITADA),
+      ).toEqual({ total: importe("100.00"), alicuotas: [] });
+    },
+  );
+
+  it("sin resto y con algo en trámite dice cuánto; con resto, o todo autorizado, o rechazado, no", () => {
+    const total = importe("121.00");
+    expect(enTramiteQueCubre(total, [nota("121.00", "PENDIENTE")])).toBe("121.00");
+    expect(enTramiteQueCubre(total, [nota("21.00"), nota("100.00", "INCIERTO")])).toBe("100.00");
+    expect(enTramiteQueCubre(total, [nota("120.99", "PENDIENTE")])).toBeNull();
+    expect(enTramiteQueCubre(total, [nota("121.00")])).toBeNull();
+    expect(enTramiteQueCubre(total, [nota("121.00", "RECHAZADO")])).toBeNull();
   });
 });

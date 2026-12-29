@@ -721,6 +721,14 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       ok: false,
       error: { ...conFactura, acreditadoEnParte: true },
     });
+    // La ficha da la factura, para ir a hacer la nota por el resto.
+    expect((await delDia(ticketId)).facturaId).toBe(f.comprobanteId);
+    // Pedida la nota por el resto y sin respuesta de ARCA: se dice cuánto hay en trámite.
+    await fiscal.notaDeCredito(e, f.comprobanteId, "600.00");
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({
+      ok: false,
+      error: { ...conFactura, acreditadoEnParte: true, restoEnTramite: "600.00" },
+    });
     expect(await estado(ticketId)).toBe("EMITIDO");
   });
 
