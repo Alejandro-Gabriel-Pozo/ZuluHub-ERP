@@ -239,10 +239,14 @@ export function faltaAcreditar(
   };
 }
 
-/** Por qué no entra una nota de crédito: `enTramite` es lo que todavía no autorizó ARCA (texto decimal), o `null` si no hay nada en trámite. */
+/**
+ * Por qué no entra una nota de crédito (textos decimales): `enTramite` es lo que todavía no autorizó ARCA, o `null` si no hay nada; `falta`, lo que
+ * queda por acreditar contando lo autorizado y lo en trámite.
+ */
 export type NotaQueSupera = Readonly<{
   codigo: "NOTA_SUPERA_LO_FACTURADO";
   enTramite: string | null;
+  falta: string;
 }>;
 
 /**
@@ -261,6 +265,11 @@ export function excesoDeAcreditacion(
   return {
     codigo: "NOTA_SUPERA_LO_FACTURADO",
     enTramite: enTramite.unidades === 0n ? null : importeATexto(enTramite),
+    falta: importeATexto(
+      contadas.unidades < facturado.unidades
+        ? restar(facturado, contadas)
+        : importeCero(facturado.moneda),
+    ),
   };
 }
 

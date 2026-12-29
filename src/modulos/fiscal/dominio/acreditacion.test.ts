@@ -440,22 +440,25 @@ describe("faltaAcreditar: lo que la pantalla propone acreditar (dueño, 28/12/20
 describe("excesoDeAcreditacion: el tope al emitir (dueño, 29/12/2026)", () => {
   const exceso = (nueva: string, ...notas: NotaParaAcreditar[]) =>
     excesoDeAcreditacion(importe("121.00"), notas, importe(nueva));
-  const supera = (enTramite: string | null) => ({
+  const supera = (enTramite: string | null, falta: string) => ({
     codigo: "NOTA_SUPERA_LO_FACTURADO",
     enTramite,
+    falta,
   });
 
   it("hasta el total entra, justo incluido; un centavo más no", () => {
     expect(exceso("121.00")).toBeNull();
-    expect(exceso("121.01")).toEqual(supera(null));
+    expect(exceso("121.01")).toEqual(supera(null, "121.00"));
     expect(exceso("60.50", nota("60.50"))).toBeNull();
-    expect(exceso("60.51", nota("60.50"))).toEqual(supera(null));
+    expect(exceso("60.51", nota("60.50"))).toEqual(supera(null, "60.50"));
   });
 
   it.each(["PENDIENTE", "EN_VALIDACION", "INCIERTO", "CONFLICTO"] as const)(
     "%s cuenta y se informa como en trámite, sin lo autorizado",
     (estado) => {
-      expect(exceso("0.01", nota("21.00"), nota("100.00", estado))).toEqual(supera("100.00"));
+      expect(exceso("0.01", nota("21.00"), nota("100.00", estado))).toEqual(
+        supera("100.00", "0.00"),
+      );
     },
   );
 
