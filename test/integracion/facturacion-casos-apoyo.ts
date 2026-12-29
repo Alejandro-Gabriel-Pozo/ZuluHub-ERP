@@ -1,3 +1,5 @@
+import { crearRepositorioDePartes } from "../../src/modulos/clientes/persistencia/repositorios-de-partes";
+import type { ClientesDb } from "../../src/modulos/clientes/persistencia/esquema";
 import { randomUUID } from "node:crypto";
 import type { Kysely } from "kysely";
 import type pg from "pg";
@@ -99,6 +101,7 @@ export function crearEntornoDeFacturacion(
         datosFiscales: crearRepositorioDeDatosFiscales(fiscal),
         domicilios: crearRepositorioDeDomicilios(fiscal),
         topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
+        partes: crearRepositorioDePartes(db.withTables<ClientesDb>()),
         trabajos: crearTrabajosDePostgres(db.withTables<TrabajosDb>()),
         auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
         autorizacion: conFacturacion(crearAutorizacionDePostgres(db.withTables<AutorizacionDb>())),

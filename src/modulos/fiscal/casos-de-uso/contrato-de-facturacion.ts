@@ -74,6 +74,10 @@ export type TxDeFacturacion = Omit<TxDeNumeracion, "empresas" | "puntosDeVenta" 
     domicilios: Pick<RepositorioDeDomicilios, "obtener">;
     /** El tope de consumidor final sin identificar (dato global de la plataforma, solo lectura): se lee SOLO al emitir una factura sin identificar. */
     topeDeConsumidorFinal: LecturaDelTope;
+    /** El cliente del directorio que la factura nombra (la composición pasa el repositorio de clientes): tiene que ser de la empresa. */
+    partes: Readonly<{
+      obtener(empresa: EmpresaId, id: string): Promise<Readonly<{ estado: string }> | null>;
+    }>;
     trabajos: TrabajosReencolables;
   }>;
 
