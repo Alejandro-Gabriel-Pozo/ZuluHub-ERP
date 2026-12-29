@@ -41,6 +41,7 @@ import {
   useEnvioDeLaDeuda,
   VistaDelReparto,
   ReciboDeLoQueYaEntro,
+  AvisoDeSaldo,
 } from "./PartesDeCobrarDeuda.cliente";
 import { AvisoDeCobroReciente, useAvisoDeCobroReciente } from "./AvisoDeCobroReciente.cliente";
 import type {
@@ -260,14 +261,7 @@ export function PantallaDeCobrarDeuda({
         </div>
       </dl>
       {hoja.hayDeudaEnOtraSucursal ? <Aviso tono="aviso">{textos.otraSucursal}</Aviso> : null}
-      {hoja.tieneSaldoAFavor ? <Aviso tono="aviso">{textos.saldoAFavor}</Aviso> : null}
-      {hoja.tieneSaldoAFavor && typeof hrefDeAplicarSaldo === "string" ? (
-        <div className={estilos["acciones"]}>
-          <EnlaceDeAccion href={hrefDeAplicarSaldo} variante="secundaria">
-            {textos.aplicarSaldo}
-          </EnlaceDeAccion>
-        </div>
-      ) : null}
+      {hoja.tieneSaldoAFavor ? <AvisoDeSaldo textos={textos} href={hrefDeAplicarSaldo} /> : null}
       {!hayDeuda ? null : (
         <fieldset className={estilos["marcas"]} disabled={congelado}>
           <legend>{textos.quePaga}</legend>

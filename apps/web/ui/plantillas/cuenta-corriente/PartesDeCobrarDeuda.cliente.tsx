@@ -1,5 +1,6 @@
 "use client";
 
+import { Aviso } from "../../componentes/Aviso";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
@@ -138,5 +139,24 @@ export function ReciboDeLoQueYaEntro({
         ))}
       </ul>
     </Recibo>
+  );
+}
+
+/** El cliente tiene saldo a favor: se avisa y, a quien puede aplicarlo, se le ofrece el camino. */
+export function AvisoDeSaldo({
+  textos,
+  href,
+}: Readonly<{ textos: TextosDeCobrarDeuda; href: string | null | undefined }>) {
+  return (
+    <>
+      <Aviso tono="aviso">{textos.saldoAFavor}</Aviso>
+      {typeof href !== "string" ? null : (
+        <p>
+          <EnlaceDeAccion href={href} variante="secundaria">
+            {textos.aplicarSaldo}
+          </EnlaceDeAccion>
+        </p>
+      )}
+    </>
   );
 }

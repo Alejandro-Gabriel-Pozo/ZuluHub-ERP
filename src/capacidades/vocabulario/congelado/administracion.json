@@ -3614,7 +3614,7 @@
     }
   },
   "roles.accion.cuenta_corriente.deshacer_saldo_a_favor": {
-    "porDefecto": "Deshacer la aplicación de un saldo a favor",
+    "porDefecto": "Deshacer un saldo aplicado",
     "usos": [
       {
         "como": "FUNCION",
