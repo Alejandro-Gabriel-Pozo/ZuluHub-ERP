@@ -1,4 +1,4 @@
--- 0278_revertir: saca «aplicar saldo a favor» de la plantilla OPERADOR con una versión nueva (las versiones son de solo inserción: no se borra ninguna).
+-- 0278_revertir: saca «aplicar saldo a favor» de la plantilla OPERADOR.
 -- FRENA (55000) si ya se usó: un rol propio con la acción nueva «deshacer», o una aplicación de saldo a favor hecha por una persona con rol OPERADOR.
 -- Se corre a mano, en UNA sola transacción y con el dueño de la base (evade RLS).
 --
@@ -22,10 +22,23 @@ $$;
 
 LOCK TABLE public.version_de_plantilla IN SHARE ROW EXCLUSIVE MODE;
 
-INSERT INTO public.version_de_plantilla (clave, numero, acciones, autor)
-SELECT v.clave, v.numero + 1, array_remove(v.acciones, 'cuenta_corriente.aplicar_saldo_a_favor'), 'reversion:0278'
-  FROM (SELECT clave, numero, acciones FROM public.version_de_plantilla WHERE clave = 'OPERADOR' ORDER BY numero DESC LIMIT 1) AS v
- WHERE 'cuenta_corriente.aplicar_saldo_a_favor' = ANY (v.acciones);
+-- Si la versión vigente es la que agregó la 0278, se borra y la base queda como estaba (el catálogo es de solo inserción: su disparador se apaga solo para este borrado, como en 0209).
+-- Si después hubo otras versiones, no se borra nada: se agrega una sin la acción.
+DO $$
+DECLARE
+  v_ultima record;
+BEGIN
+  SELECT numero, acciones, autor INTO v_ultima FROM public.version_de_plantilla WHERE clave = 'OPERADOR' ORDER BY numero DESC LIMIT 1;
+  IF v_ultima.autor = 'migracion:0278' THEN
+    ALTER TABLE public.version_de_plantilla DISABLE TRIGGER version_de_plantilla_solo_insercion;
+    DELETE FROM public.version_de_plantilla WHERE clave = 'OPERADOR' AND numero = v_ultima.numero;
+    ALTER TABLE public.version_de_plantilla ENABLE TRIGGER version_de_plantilla_solo_insercion;
+  ELSIF 'cuenta_corriente.aplicar_saldo_a_favor' = ANY (v_ultima.acciones) THEN
+    INSERT INTO public.version_de_plantilla (clave, numero, acciones, autor)
+    VALUES ('OPERADOR', v_ultima.numero + 1, array_remove(v_ultima.acciones, 'cuenta_corriente.aplicar_saldo_a_favor'), 'reversion:0278');
+  END IF;
+END
+$$;
 
 DO $$
 BEGIN

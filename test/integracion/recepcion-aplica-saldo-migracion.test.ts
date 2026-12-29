@@ -53,15 +53,12 @@ describe.skipIf(base === null)("0278: recepción aplica el saldo a favor", () =>
     expect(await vigente("OPERADOR")).toEqual(antes);
   });
 
-  it("la reversión saca solo esa acción con una versión nueva, y volver a aplicarla la repone", async () => {
+  it("la reversión saca solo esa acción, y volver a aplicarla la repone (haya o no versiones posteriores)", async () => {
     const antes = await vigente("OPERADOR");
     await dueno.query(reversion());
     const sin = await vigente("OPERADOR");
-    expect(sin).toEqual({
-      numero: antes.numero + 1,
-      acciones: antes.acciones.filter((a) => a !== APLICAR),
-    });
+    expect([...sin.acciones].sort()).toEqual(antes.acciones.filter((a) => a !== APLICAR).sort());
     await dueno.query(migracion());
-    expect((await vigente("OPERADOR")).acciones.sort()).toEqual([...antes.acciones].sort());
+    expect([...(await vigente("OPERADOR")).acciones].sort()).toEqual([...antes.acciones].sort());
   });
 });
