@@ -238,7 +238,10 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
   describe("con tarifa después de la salida: no se suman productos (DEC-RES-123)", () => {
     const luego = () => m.ctx(new Date(ahoraDeLaCorrida().getTime() + 2 * 86_400_000));
     /** Finalizada, con dos tarifas que sirven: la de su alojamiento y una de otro producto. Con `conPrecio`, una noche queda con precio y otra sin. */
-    const finalizada = async (conPrecio: boolean) => {
+    const finalizada = async (
+      conPrecio: boolean,
+      despues: "dejar una" | "quitar todo" = "dejar una",
+    ) => {
       const h = await habitacion();
       const paquete = await productoDeBase(dueno, m.empresa, { nombre: nombreUnico("Paquete") });
       const propia = await tarifaPara(h.tipo);
@@ -255,7 +258,9 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
           await casos.quitarRenglones(m.ctx(), {
             id: id(),
             estadiaId: e.id,
-            renglonIds: [puesto.renglones.find((r) => r.noche === dia(1))?.id as string],
+            renglonIds: puesto.renglones
+              .filter((r) => despues === "quitar todo" || r.noche === dia(1))
+              .map((r) => r.id),
             motivo: "Se cargó de más",
           }),
         );
@@ -286,10 +291,37 @@ describe.skipIf(base === null)("reservas: precio pactado", () => {
       expect(await vigentes(f.e.id)).toHaveLength(2);
     });
 
-    it("sin ninguna noche con precio la tarifa se permite: si no, esas noches no se podrían cobrar nunca", async () => {
+    it("sin haber tenido nunca precio no se puede cobrar después de la salida: ni con tarifa, ni a mano, ni dos a la vez, y no se ofrece (dueño, 29/12: A)", async () => {
       const f = await finalizada(false);
-      expect(f.ofrecidas).toContain(f.otraTarifa);
-      expect(error(await f.poner(f.otraTarifa))).toBeNull();
+      expect(f.ofrecidas).toEqual([]);
+      expect(valor(await consultas.opcionesDePrecio(m.ctx(), { estadiaId: f.e.id }))).toMatchObject(
+        { hayConcepto: false, sinProductoPropio: true },
+      );
+      const aManoTarde = () =>
+        casos.pactarPrecio(m.ctx(), {
+          id: id(),
+          estadiaId: f.e.id,
+          total: "100",
+          motivo: "Faltaba cargarla",
+        });
+      const todo = await Promise.all([f.poner(f.propia), f.poner(f.otraTarifa), aManoTarde()]);
+      expect(todo.map(error)).toEqual(["ESTADIA_CERRADA", "ESTADIA_CERRADA", "ESTADIA_CERRADA"]);
+      expect(await vigentes(f.e.id)).toEqual([]);
+    });
+
+    it("lo que tuvo precio alguna vez, aunque se haya quitado, se puede volver a cargar con su producto y no con otro", async () => {
+      const f = await finalizada(true, "quitar todo");
+      expect(f.ofrecidas).toContain(f.propia);
+      expect(f.ofrecidas).not.toContain(f.otraTarifa);
+      expect(error(await f.poner(f.otraTarifa))).toBe("ESTADIA_CERRADA");
+      const aMano = await casos.pactarPrecio(m.ctx(), {
+        id: id(),
+        estadiaId: f.e.id,
+        total: "150",
+        motivo: "Faltaba cargarla",
+      });
+      expect(error(aMano)).toBeNull();
+      expect((await vigentes(f.e.id)).map((r) => r.importe)).toEqual(["75.00", "75.00"]);
     });
   });
 

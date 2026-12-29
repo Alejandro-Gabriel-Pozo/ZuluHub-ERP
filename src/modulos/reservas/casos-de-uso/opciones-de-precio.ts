@@ -13,12 +13,11 @@ import {
   sumaDeImportes,
   totalesPorNoche,
 } from "../dominio/precio-pactado";
-import type { Renglon } from "../persistencia/repositorio-de-precio";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { renglonesDeLaTarifa } from "./precio-en-tx";
-import { sumaProductos } from "./precio-tras-la-salida";
+import { productosPropios, sumaProductos } from "./precio-tras-la-salida";
 import { productoDeLaCortesia } from "./producto-de-la-cortesia";
 
 /**
@@ -41,6 +40,8 @@ export type OpcionesDePrecio = Readonly<{
   tarifas: readonly OpcionDeTarifa[];
   /** Si hay de dónde tomar el concepto de un precio escrito a mano. */
   hayConcepto: boolean;
+  /** Finalizada que nunca tuvo precio: después de la salida no se cobra y no se ofrece nada. */
+  sinProductoPropio?: boolean;
 }>;
 
 /** Las tarifas activas de la sucursal cotizadas sobre las noches `libres`; la que no tiene valor o no es para ese tipo de habitación no se ofrece. */
@@ -50,7 +51,7 @@ async function tarifasQueSirven(
   reglas: ReglasDeEmpresa,
   estadia: Estadia,
   libres: ReadonlySet<string>,
-  vigentes: readonly Renglon[],
+  propios: ReadonlySet<string> | null,
 ): Promise<R<readonly OpcionDeTarifa[]>> {
   const tarifas = await tx.tarifas.listarTarifas(contexto.empresaId, [estadia.sucursalId]);
   const salida: OpcionDeTarifa[] = [];
@@ -65,7 +66,7 @@ async function tarifasQueSirven(
     }
     const renglones = sinNochesEnCero(hecho.valor);
     // Finalizada, no se ofrece lo que el servidor no dejaría guardar (DEC-RES-123).
-    if (renglones.length === 0 || sumaProductos(estadia, vigentes, renglones)) continue;
+    if (renglones.length === 0 || sumaProductos(propios, renglones)) continue;
     salida.push({
       tarifaId: tarifa.id,
       nombre: tarifa.nombre,
@@ -96,6 +97,15 @@ export async function opcionesDePrecioEnTx(
   }
   const puede = async (accion: ClaveAccion) =>
     (await exigirAccion(reglas, accion, () => tx.autorizacion.delActor(contexto))).ok;
+  const propios = await productosPropios(tx, contexto, estadia);
+  if (propios?.size === 0) {
+    return ok({
+      faltaParaLasTarifas: null,
+      tarifas: [],
+      hayConcepto: false,
+      sinProductoPropio: true,
+    });
+  }
   // Después de la salida, sin «ajustar el precio pactado» no se ofrece ninguna forma: la ficha dice que hay que pedirlo (DEC-RES-124).
   if (!estaAbierta(estadia.estado) && !(await puede("estadias.ajustar_precio"))) {
     return ok({ faltaParaLasTarifas: "estadias.pactar_precio", tarifas: [], hayConcepto: true });
@@ -107,7 +117,7 @@ export async function opcionesDePrecioEnTx(
       : null;
   const tarifas =
     falta === null
-      ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres, vigentes)
+      ? await tarifasQueSirven(tx, contexto, reglas, estadia, libres, propios)
       : ok([]);
   if (!tarifas.ok) return tarifas;
   const concepto = await productoDeLaCortesia(tx, contexto, estadia, vigentes);

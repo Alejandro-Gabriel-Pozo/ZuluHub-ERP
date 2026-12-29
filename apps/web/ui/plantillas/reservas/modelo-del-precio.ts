@@ -33,6 +33,7 @@ export type PrecioLeido = Readonly<{
       total: string;
     }>[];
     hayConcepto: boolean;
+    sinProductoPropio?: boolean | undefined;
   }> | null;
 }>;
 
@@ -49,7 +50,7 @@ export function ponerDe(
   d: DiccionarioResuelto,
 ): PonerPrecioDeLaTarjeta | null {
   const opciones = precio.opciones ?? null;
-  if (opciones === null) return null;
+  if (opciones === null || opciones.sinProductoPropio === true) return null;
   const conPermiso = (permiso: ClaveDeTexto) =>
     texto(d, "error.sin_permiso_con_nombre", { permiso: texto(d, permiso) });
   const { tarifas, faltaParaLasTarifas: falta } = opciones;

@@ -216,7 +216,9 @@ function avisoSinPrecio(
       ? texto(d, "reservas.calendario.noche")
       : texto(d, "reservas.calendario.noches", { n: String(cuantas) });
   const aviso = texto(d, "reservas.cuenta.saldo_sin_noches", { noches });
-  if (!cuenta.admitePrecio) return { texto: aviso, poner: null };
+  if (!cuenta.admitePrecio || cuenta.opcionesDePrecio?.sinProductoPropio === true) {
+    return { texto: aviso, poner: null };
+  }
   const opciones = cuenta.opcionesDePrecio ?? null;
   const poner =
     opciones === null

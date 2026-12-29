@@ -124,6 +124,15 @@ describe("después de la salida (DEC-RES-123 y 124)", () => {
     expect(r?.poner).toMatchObject({ tipo: "VENTANA", pideMotivo: true });
   });
 
+  it("si nunca tuvo precio no se ofrece cargarlo después de la salida (dueño, 29/12: A)", () => {
+    const r = precioDe(
+      { ...PRECIO, opciones: { ...PRECIO.opciones, hayConcepto: false, sinProductoPropio: true } },
+      loQueSePuedeConElPrecio("FINALIZADA", TODO),
+      {},
+    );
+    expect(r?.poner).toBeNull();
+  });
+
   it("sin permiso de ajustar no hay editar ni «Poner precio» a mano", () => {
     const r = ver({ ajustarPrecio: false });
     expect(r?.noches.every((n) => !n.editar && !n.cortesia)).toBe(true);

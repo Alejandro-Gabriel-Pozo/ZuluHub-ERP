@@ -24,7 +24,7 @@ import { dejarConstancia } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { leerElPrecio, type PrecioLeido, type PrecioPedido } from "./leer-precio";
-import { admitePonerPrecio, sumaProductos } from "./precio-tras-la-salida";
+import { admitePonerPrecio, productosPropios, sumaProductos } from "./precio-tras-la-salida";
 
 /**
  * Lo del precio pactado que se hace DENTRO de una transacción ya abierta y con la estadía tomada: lo usan los casos de uso del precio y el alta de la estadía y de la reserva (alta y precio
@@ -213,7 +213,7 @@ export async function pactarEnTx(
       : err("CLAVE_REUTILIZADA");
   }
   const vigentes = await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id);
-  const admite = await admitePonerPrecio(tx, contexto, reglas, estadia, precio, vigentes);
+  const admite = await admitePonerPrecio(tx, contexto, reglas, estadia, precio);
   if (!admite.ok) return admite;
   const sinPrecio = nochesSinPrecio(
     estadia.entrada as FechaCivil,
@@ -261,7 +261,8 @@ export async function pactarEnTx(
       noDormidaPorPactoId: null,
     }));
   }
-  if (sumaProductos(estadia, vigentes, renglones)) return err("ESTADIA_CERRADA");
+  const propios = await productosPropios(tx, contexto, estadia);
+  if (sumaProductos(propios, renglones)) return err("ESTADIA_CERRADA");
   // En la misma transacción que escribe: lo que se guarda es lo que la persona vio.
   if (precio.visto !== null && !mismasNoches(precio.visto, totalesPorNoche(renglones))) {
     return err("VERSION_DESACTUALIZADA");

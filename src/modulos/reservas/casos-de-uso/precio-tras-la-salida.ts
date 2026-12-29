@@ -4,7 +4,6 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { estaAbierta } from "../dominio/estadias";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
-import type { Renglon } from "../persistencia/repositorio-de-precio";
 import type { TxDeReservas } from "./contrato";
 import type { PrecioLeido } from "./leer-precio";
 
@@ -18,7 +17,6 @@ export async function admitePonerPrecio(
   reglas: ReglasDeEmpresa,
   estadia: Estadia,
   precio: PrecioLeido,
-  vigentes: readonly Renglon[],
 ) {
   const cerrada: Resultado<null, "ESTADIA_CERRADA"> = err("ESTADIA_CERRADA");
   if (estaAbierta(estadia.estado)) return ok(null);
@@ -28,23 +26,27 @@ export async function admitePonerPrecio(
   );
   if (!puede.ok) return puede;
   if (precio.motivo === null) return err("MOTIVO_INVALIDO" as const);
-  if (precio.modo === "MANUAL") {
-    if (precio.motivoDeCortesia !== null) return cerrada;
-    const ajeno = !vigentes.some((r) => r.productoId === precio.productoId);
-    if (precio.productoId !== null && ajeno) return cerrada;
-  }
+  if (precio.modo === "MANUAL" && precio.motivoDeCortesia !== null) return cerrada;
   return ok(null);
 }
 
 /**
- * ¿Ponerlo sumaría un producto que la estadía finalizada no tenía? Vale para la tarifa (sus conceptos) igual que para lo escrito a mano (DEC-RES-123). Sin ninguna noche con precio no hay con qué
- * comparar y se permite: si no, esas noches no se podrían cobrar nunca.
+ * Los productos con los que se le puede poner precio: en una abierta, cualquiera (`null`); FINALIZADA, solo los que la estadía ya tuvo cargados alguna vez, vigentes o anulados (dueño, 29/12: que no
+ * se carguen cosas en una estadía pasada). Si nunca tuvo ninguno, el conjunto queda vacío y después de la salida no se cobra: el precio se carga antes.
  */
-export function sumaProductos(
+export async function productosPropios(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
   estadia: Estadia,
-  vigentes: readonly Renglon[],
+): Promise<ReadonlySet<string> | null> {
+  if (estaAbierta(estadia.estado)) return null;
+  return new Set(await tx.renglonesPactados.productosQueTuvo(contexto.empresaId, estadia.id));
+}
+
+/** ¿Ponerlo sumaría un producto que no es propio? Vale igual para la tarifa (sus conceptos) y para lo escrito a mano. */
+export function sumaProductos(
+  propios: ReadonlySet<string> | null,
   nuevos: readonly Readonly<{ productoId: string }>[],
 ): boolean {
-  if (estaAbierta(estadia.estado) || vigentes.length === 0) return false;
-  return nuevos.some((n) => !vigentes.some((v) => v.productoId === n.productoId));
+  return propios !== null && nuevos.some((n) => !propios.has(n.productoId));
 }
