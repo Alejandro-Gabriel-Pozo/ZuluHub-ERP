@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-067",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con una nota de crédito parcial autorizada, la pantalla de anular propone el importe que falta acreditar, que se puede cambiar y no tiene tope.",
+  "que_cambia": "Abre en anular solo una parte con lo que falta en cada alícuota, contando solo notas autorizadas; sin notas propone el total como antes. No cambia D-11 ni el aviso al acreditado completo.",
+  "donde": "Dueño 28/12/2026 (vía Padre): Sí, que proponga lo que falta."
+}

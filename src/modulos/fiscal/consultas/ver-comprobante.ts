@@ -3,6 +3,12 @@ import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import {
+  CUENTA_COMO_ACREDITADA_FIRME,
+  faltaAcreditar,
+  type NotaConDesglose,
+} from "../dominio/acreditacion";
+import { claseDeComprobante } from "../dominio/comprobante-emitido";
 import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 import { exigirComprobanteEnAlcance } from "./comprobante-en-alcance";
 import type { DependenciasDeConsultasDeFacturacion } from "./contrato";
@@ -52,6 +58,21 @@ export function armarVerComprobante({
         const comprobante = await tx.comprobantes.obtener(empresaId, entrada.comprobanteId);
         if (comprobante === null) return err("COMPROBANTE_NO_ENCONTRADO");
         const notasQueLoCitan = await tx.lecturas.notasQueCitan(empresaId, comprobante.id);
+        // Lo que falta acreditar mira solo las notas de crédito AUTORIZADAS, cada una con su desglose (una autorizada ya no cambia).
+        const autorizadas: NotaConDesglose[] = [];
+        if (claseDeComprobante(comprobante.tipo) !== "NOTA_CREDITO") {
+          for (const cita of notasQueLoCitan) {
+            if (!CUENTA_COMO_ACREDITADA_FIRME[cita.estado]) continue;
+            const nota = await tx.comprobantes.obtener(empresaId, cita.id);
+            if (nota === null) throw new Error("invariante rota: una nota citada que no existe");
+            autorizadas.push({
+              tipo: nota.tipo,
+              estado: cita.estado,
+              total: nota.importes.total,
+              alicuotas: nota.desglose,
+            });
+          }
+        }
         const intentos = await tx.intentos.delComprobante(empresaId, comprobante.id);
         const serie = await tx.series.obtener(
           empresaId,
@@ -62,6 +83,10 @@ export function armarVerComprobante({
         return ok(
           detalleDe(comprobante, {
             notasQueLoCitan,
+            faltaAcreditar: faltaAcreditar(
+              { total: comprobante.importes.total, alicuotas: comprobante.desglose },
+              autorizadas,
+            ),
             // Los intentos vienen por orden de inicio: el último es el más reciente.
             ultimoIntento: intentos.at(-1) ?? null,
             serie,

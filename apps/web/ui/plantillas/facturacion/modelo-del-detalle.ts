@@ -79,6 +79,13 @@ export type DetalleParaMostrar = Readonly<{
     estado: EstadoVisible;
   }>[];
   acreditado: string | null;
+  /** Lo que falta acreditar según las notas autorizadas (lo calcula el servidor); solo si ya hay una parte. */
+  faltaAcreditar?:
+    | Readonly<{
+        total: string;
+        alicuotas: readonly Readonly<{ alicuota: string; total: string }>[];
+      }>
+    | undefined;
   acreditacion: "NINGUNA" | "PARCIAL" | "TOTAL" | null;
   ultimoIntento: Readonly<{
     mensajes: readonly Readonly<{
