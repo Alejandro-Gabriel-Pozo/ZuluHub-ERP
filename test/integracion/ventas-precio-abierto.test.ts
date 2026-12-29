@@ -77,13 +77,18 @@ describe.skipIf(base === null)("ventas: precio abierto", () => {
     expect(t.total.monto).toBe("1701.00");
   });
 
-  it("cualquiera de los tres roles puede, y la auditoría deja quién y que fue precio abierto", async () => {
+  // Dueño, 14/11 y 29/12/2026 (DEC-VEN-176): poner el precio es de quien puede cambiar precios.
+  it("el administrador y el gerente pueden, y la auditoría deja quién y que fue precio abierto; el operador no y no se escribe nada", async () => {
     const c = await cuenta(e.operador);
+    expect(codigo(await agregar(c, abierto, { precioAbierto: "10" }, nuevoId(), e.operador))).toBe(
+      "SIN_PERMISO",
+    );
+    expect(await lineas(c)).toEqual([]);
     const lineaId = nuevoId();
-    valorDe(await agregar(c, abierto, { precioAbierto: "10" }, lineaId, e.operador));
+    valorDe(await agregar(c, abierto, { precioAbierto: "10" }, lineaId, e.administrador));
     const a = await m.auditoria(e.empresa, "LINEA_AGREGADA");
     const fila = a.find((x) => x["entidad_id"] === lineaId);
-    expect(fila?.["actor_persona_id"]).toBe(e.personaDelOperador);
+    expect(fila?.["actor_persona_id"]).toBe(e.administrador.personaId);
     expect(fila?.["despues"]).toMatchObject({
       origenDelPrecio: "ABIERTO",
       precioUnitario: "10.000000",

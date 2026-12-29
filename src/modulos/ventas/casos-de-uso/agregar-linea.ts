@@ -27,6 +27,7 @@ import {
   type OpcionesDeLaVenta,
   exigirUuid,
   prepararComando,
+  autorizacionDePrecioAbierto,
   traducir,
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
@@ -236,6 +237,11 @@ export async function agregarLineaConMarcaEnTx(
   if (!precio.ok) return precio;
   const precioUnitario = precio.valor.precioUnitario;
   const esAbierto = precio.valor.origen === "ABIERTO";
+  if (esAbierto) {
+    if (ventaOpciones.autorizarPrecioAbierto === undefined) return err("SIN_PERMISO");
+    const permitido = await ventaOpciones.autorizarPrecioAbierto();
+    if (!permitido.ok) return permitido;
+  }
   const decision = decidirAgregarLinea({
     estadoDeLaCuenta: cuenta.estado,
     precioUnitario,
@@ -355,7 +361,10 @@ async function agregar(
     "cuentas.agregar_linea",
   ]);
   if (!persona.ok) return persona;
-  return agregarLineaEnTx(tx, contexto, persona.valor, entrada, { stock: dependencias.stock });
+  return agregarLineaEnTx(tx, contexto, persona.valor, entrada, {
+    stock: dependencias.stock,
+    autorizarPrecioAbierto: autorizacionDePrecioAbierto(tx, contexto, dependencias.reglas),
+  });
 }
 
 export function armarAgregarLinea(dependencias: DependenciasDeVentas) {

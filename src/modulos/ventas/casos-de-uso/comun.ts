@@ -121,7 +121,22 @@ export type OpcionesDeLaVenta = Readonly<{
   stock?: StockDeVentas<TxDeVentas> | undefined;
   /** El puerto de la cuenta corriente (CC-2): quien llama lo pasa de sus dependencias; sin él, cerrar a nombre de un cliente se rechaza. */
   cuentaCorriente?: CuentaCorrienteDeVentas<TxDeVentas> | undefined;
+  /** ¿Quien vende puede escribir un precio? (`autorizacionDePrecioAbierto`). Sin pasarlo, ningún precio abierto entra (denegar por defecto). */
+  autorizarPrecioAbierto?: (() => Promise<Resultado<unknown, MotivoDeRechazo>>) | undefined;
 }>;
+
+/**
+ * Vender un producto sin precio escribiendo el importe es ponerle precio: exige `productos.cambiar_precio` (gerente y administrador de fábrica, delegable; dueño, 14/11/2026 y 29/12/2026,
+ * DEC-VEN-176). Se consulta solo si el pedido trae un precio.
+ */
+export const autorizacionDePrecioAbierto =
+  (
+    tx: Readonly<{ autorizacion: TxDeVentas["autorizacion"] }>,
+    contexto: ContextoOperativo,
+    reglas: ReglasDeEmpresa,
+  ) =>
+  () =>
+    exigirAcciones(reglas, ["productos.cambiar_precio"], () => tx.autorizacion.delActor(contexto));
 
 /** Un uuid que manda la aplicación: lo demás nunca puede ser el id de nada. */
 export function exigirUuid(...ids: readonly string[]): Resultado<null, "IDENTIFICADOR_INVALIDO"> {
