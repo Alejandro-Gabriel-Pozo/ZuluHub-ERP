@@ -2007,3 +2007,24 @@ RESUMEN: 1 sí · 2 sí · 3 sí, con una precisión · 4 sí · 5 sí, como la 
   - Textos que quedan sin objeto, según confirmó Fiscal y lo transmitió el orquestador (29/12): «Seña ya facturada en (factura)» y «Hay una seña facturada de (importe) sin acreditar.», porque la factura final lleva el renglón «Anticipo recibido (factura N° …)» y ya no se acredita. Tampoco se usa «Facturar la seña»: el botón dice «Emitir factura» (punto 3).
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-104. Seña y otro pagador, política de cancelación y penalidad
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir su escritura, como la copió el orquestador:
+
+```text
+La 1. No we que caso seria.by el sistemanno ve quien oaga a menos q alguien le "diga"
+2. La política de cancelación % hasta. Y u. Texyo armado por ejemplo: Políticas de cancelación
+•	15 o más días antes de la fecha de ingreso: devolución del 70% importe del depositado. O el monto depositado podrá ser utilizado como crédito para una futura reserva, siempre quedando la tarifa sujeta a modificación.
+•	Entre 4 y 15 días antes de la fecha de ingreso: devolución del 0 % del importe depositado. El monto depositado podrá ser utilizado como crédito para una futura reserva, siempre quedando la tarifa sujeta a modificación.
+•	3 días previos de aviso: Se perderá el monto depositado.
+3. Asi
+4.no entiendo el caso
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a la hoja `respuestas-que-necesito-2026-12-29-c`: punto 1, de qué factura se descuenta la seña («si la seña se pagó a nombre de otra persona o empresa que la que se factura»); punto 2, política de retención vigente al reservar o al cancelar; punto 3, lo retenido como cargo «penalidad» (supuesto técnico suyo del 21/12); punto 4, botones Descartar y Reintentar del comprobante.
+  - INTERPRETACIÓN, no decisión: (1) no existe el caso «otro pagador», porque el sistema no sabe quién pagó salvo que alguien se lo diga; sobre «primera factura de la estadía» no contestó. (2) La política de cancelación es por tramos de días antes de la entrada con porcentaje de devolución, y un texto que escribe el hotel (el ejemplo es del dueño); no contestó si rige la del día de reservar o la del día de cancelar. (3) «Asi» confirma lo retenido como cargo «penalidad». (4) Queda SIN DECIDIR; el orquestador se lo explica de nuevo.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

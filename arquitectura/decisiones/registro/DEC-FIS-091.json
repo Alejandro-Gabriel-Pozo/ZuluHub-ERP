@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "La factura final sale por el saldo: descuenta la seña ya facturada, sin nota de crédito automática. El renglón «Anticipo recibido» en negativo es solo presentación; total, neto e IVA son los de ARCA.",
-  "que_cambia": "Seña igual al total: no hay final; mayor: nota por la diferencia. Se descuenta solo lo facturado, nunca dos veces; anulada esa factura, vuelve. La nota la decide una persona. Final T con seña B: avisa. SIN DECIDIR: de qué factura se descuenta. Sin construir.",
+  "que_cambia": "Seña igual al total: no hay final; mayor: nota por la diferencia. Se descuenta solo lo facturado, una vez; anulada esa factura, vuelve. La nota la decide una persona. Final T con seña B: avisa. SIN DECIDIR: de qué factura se descuenta; quién pagó no es criterio (lectura de A-104). Sin construir.",
   "donde": "Dueño 29/12/2026, acta A-103 puntos 4, 5 y 6; antes A-101. Reemplaza el texto de saldo del 25/12."
 }
