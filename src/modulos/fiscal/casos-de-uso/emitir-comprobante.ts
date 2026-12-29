@@ -7,6 +7,7 @@ import { importeATexto, importesIguales } from "../../../primitivas/dinero/impor
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
+import { excesoDeAcreditacion } from "../dominio/acreditacion";
 import type { OrigenDeComprobante } from "../dominio/comprobante-emitido";
 import {
   armarComprobanteNuevo,
@@ -273,6 +274,17 @@ export async function emitirEnTx(
       tope,
     );
     if (medido === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
+  }
+
+  // El tope de las notas de crédito de una FACTURA (dueño, 29/12/2026). SERIALIZABLE: de dos a la vez, una se repite y ve a la otra.
+  if (pedido.clase === "NOTA_CREDITO" && asociado?.clase === "FACTURA") {
+    const notas = await tx.lecturas.notasQueCitanA(empresaId, [asociado.id]);
+    const exceso = excesoDeAcreditacion(
+      asociado.importes.total,
+      notas.get(asociado.id) ?? [],
+      contenido.valor.total,
+    );
+    if (exceso !== null) return err(exceso);
   }
 
   // 6. Alta.

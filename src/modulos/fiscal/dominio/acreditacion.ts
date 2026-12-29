@@ -1,4 +1,10 @@
-import { importeCero, restar, sumar, type Importe } from "../../../primitivas/dinero/importe";
+import {
+  importeATexto,
+  importeCero,
+  restar,
+  sumar,
+  type Importe,
+} from "../../../primitivas/dinero/importe";
 import { claseDeComprobante, type TipoDeComprobante } from "./comprobante-emitido";
 import type { Ambiente } from "./comprobante-nuevo";
 import type { EstadoDeComprobanteArca } from "./estados-de-comprobante";
@@ -9,7 +15,8 @@ import type { EstadoDeComprobanteArca } from "./estados-de-comprobante";
  * deduce siempre de las notas, nunca se guarda. Una sola regla en un solo lugar: el detalle y el listado la llaman
  * con lo que leyeron y no vuelven a decidir qué nota cuenta.
  *
- * - No hay tope: lo acreditado puede superar el total (D-11); entonces la etiqueta es `TOTAL`, sin aviso.
+ * - Al EMITIR contra una factura hay tope (`excesoDeAcreditacion`, dueño 29/12/2026): autorizadas más en trámite no pasan el total. Lo ya guardado o traído de ARCA puede
+ *   superarlo; entonces la etiqueta es `TOTAL`, sin aviso.
  * - Solo restan las notas de CRÉDITO. Una nota de débito que cita al comprobante no acredita nada.
  */
 
@@ -24,9 +31,8 @@ export type EtiquetaDeAcreditacion = (typeof ETIQUETAS_DE_ACREDITACION)[number];
  *  - `AUTORIZADO` cuenta. Las pendientes cuentan (D-15, confirmada por el dueño): `PENDIENTE` y `EN_VALIDACION`
  *    («Validando») e `INCIERTO` («Confirmando»); si ARCA la rechaza (`RECHAZADO`) deja de contar.
  *  - `DESCARTADO` no cuenta: nunca existió para ARCA.
- *  - `CONFLICTO` («Número usado por otro sistema»): el dueño no lo decidió. Se cuenta como pendiente, porque todavía
- *    puede emitirse (reintentar la devuelve a `PENDIENTE`) y D-15 quiere evitar mostrar de menos mientras no es
- *    definitivo; deja de contar si se la descarta. PREGUNTA ABIERTA al dueño.
+ *  - `CONFLICTO` («Número usado por otro sistema») cuenta mientras no se la descarte (D-30, dueño 28/10/2026): todavía
+ *    puede emitirse, porque reintentar la devuelve a `PENDIENTE`.
  */
 export const CUENTA_COMO_ACREDITADA: Readonly<Record<EstadoDeComprobanteArca, boolean>> = {
   PENDIENTE: true,
@@ -229,5 +235,39 @@ export function faltaAcreditar(
         ),
       ),
     })),
+  };
+}
+
+/**
+ * Por qué no entra una nota de crédito (textos decimales): `enTramite` es lo que todavía no autorizó ARCA, o `null` si no hay nada; `falta`, lo que
+ * queda por acreditar contando lo autorizado y lo en trámite.
+ */
+export type NotaQueSupera = Readonly<{
+  codigo: "NOTA_SUPERA_LO_FACTURADO";
+  enTramite: string | null;
+  falta: string;
+}>;
+
+/**
+ * El tope de las notas de crédito (dueño, 29/12/2026): las autorizadas y las en trámite (`CUENTA_COMO_ACREDITADA`), más la `nueva`, no pasan el total de
+ * la factura (sobre una nota de débito no hay tope: nadie lo pidió). Una rechazada o descartada libera su importe sola porque se calcula al leer. No cambia qué habilita devolver plata (solo las firmes).
+ */
+export function excesoDeAcreditacion(
+  facturado: Importe,
+  notas: readonly NotaParaAcreditar[],
+  nueva: Importe,
+): NotaQueSupera | null {
+  const contadas = acreditadoPor(notas, facturado, CUENTA_COMO_ACREDITADA);
+  if (sumar(contadas, nueva).unidades <= facturado.unidades) return null;
+  const firmes = acreditadoPor(notas, facturado, CUENTA_COMO_ACREDITADA_FIRME);
+  const enTramite = restar(contadas, firmes);
+  return {
+    codigo: "NOTA_SUPERA_LO_FACTURADO",
+    enTramite: enTramite.unidades === 0n ? null : importeATexto(enTramite),
+    falta: importeATexto(
+      contadas.unidades < facturado.unidades
+        ? restar(facturado, contadas)
+        : importeCero(facturado.moneda),
+    ),
   };
 }

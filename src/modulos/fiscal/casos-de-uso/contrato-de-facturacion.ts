@@ -43,7 +43,7 @@ export type TxDeFacturacion = Omit<TxDeNumeracion, "empresas" | "puntosDeVenta" 
      * La sucursal de un comprobante guardado: lo único que se lee para decidir si la persona lo alcanza (D-39) antes de leer el
      * resto (`consultas/comprobante-en-alcance.ts`), y la de la factura que una nota corrige (D-51).
      */
-    lecturas: Pick<LecturasDeComprobantes, "sucursalDelComprobante">;
+    lecturas: Pick<LecturasDeComprobantes, "sucursalDelComprobante" | "notasQueCitanA">;
     /**
      * Una sucursal de la empresa, abierta o cerrada (la composición pasa el repositorio de empresas, que ya cumple esto): emitir
      * exige la del punto de venta abierta (D-50).
