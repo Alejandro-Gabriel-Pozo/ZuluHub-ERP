@@ -63,7 +63,8 @@ export type FichaDeCaja = Readonly<{
 const DE_LA_DIFERENCIA_DEL_ARQUEO: FuenteDeTexto = {
   decidio:
     "el dueño, 29/12/2026: explicar la diferencia sin impedir el cierre, «No sé de dónde sale» vale; textos aprobados por su delegación (acta A-97)",
-  donde: "arquitectura/decisiones/registro/DEC-CAJ-154.json",
+  donde:
+    "Pedernal-docs, acta A-97 (delegación de textos, citada por el orquestador); arquitectura/decisiones/registro/DEC-CAJ-154.json",
 };
 
 const REUTILIZADOS: FuenteDeTexto = {
