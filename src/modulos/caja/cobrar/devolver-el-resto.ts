@@ -69,6 +69,11 @@ export async function devolverElRestoEnTx(
     return ok({ devolucionId: null, total: importeAJson(total), lineas: [] });
   }
   if (cajaId === null) return err("CAJA_OBLIGATORIA");
+  // Lo que una nota de crédito ya puso a favor del cliente no sale además por la caja (dueño, 28/12/2026). Sin la lectura de la composición, falla cerrado.
+  if (tx.facturacionDeLaCobranza === undefined) return err("DEVOLUCION_NO_DISPONIBLE");
+  const facturacion = await tx.facturacionDeLaCobranza(empresaId, entrada.cobranzaId);
+  if (facturacion === null) return err("COBRANZA_NO_ENCONTRADA");
+  if (facturacion.puestoAFavor.unidades > 0n) return err("DEVOLUCION_SUPERA_LO_COBRADO");
 
   const devolucionId = devolucionIdDe(clave.valor);
   const escrita = await escribirDevolucionEnTx(tx, contexto, persona, {

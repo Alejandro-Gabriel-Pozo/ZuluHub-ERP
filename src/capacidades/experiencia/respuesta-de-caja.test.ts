@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CATALOGO_DE_TEXTOS } from "../vocabulario/catalogo";
 import { CODIGOS_PUBLICOS, errorDeCodigo } from "./respuesta";
-import { CLAVES_DE_ERRORES_DE_CAJA } from "./respuesta-de-caja";
+import { CLAVES_DE_ERRORES_DE_CAJA, PARAMETROS_DE_CAJA } from "./respuesta-de-caja";
 
 /**
  * Los códigos de la configuración de caja: cada uno con SU texto del catálogo (aprobado en la maqueta `medios.html`, 09/11/2026) y mostrado como un
@@ -21,8 +21,13 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_FUERTE_SIN_SALDO_SUFICIENTE: "caja.fuerte.error.sin_saldo",
       CAJA_FUERTE_SALDO_CAMBIO: "caja.fuerte.error.saldo_cambio",
       CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
+      CAJA_DEVOLUCION_SUPERA_EL_TOPE: "caja.error.devolucion_supera_el_tope",
       CAJA_INGRESO_SIN_IDENTIFICAR: "caja.salida.sin_identificar",
     });
+    // Texto literal del dueño (28/12/2026, DEC-CAJ-151).
+    expect(CATALOGO_DE_TEXTOS["caja.error.devolucion_supera_el_tope"].porDefecto).toBe(
+      "Se puede devolver hasta {importe}. De este ticket se cobraron {cobrado}, ya se devolvieron {devuelto} y {afavor} quedaron a favor del cliente.",
+    );
     expect(CATALOGO_DE_TEXTOS["caja.error.devolucion_requiere_nota_de_credito"].porDefecto).toBe(
       "Primero hay que emitir la nota de crédito.",
     );
@@ -58,11 +63,13 @@ describe("códigos públicos de la configuración de caja", () => {
         presentacion: "AVISO",
         estadoHttp: 422,
       });
-      expect(errorDeCodigo(codigo as keyof typeof CLAVES_DE_ERRORES_DE_CAJA)).toEqual({
-        codigo,
-        clave,
-        presentacion: "AVISO",
-      });
+      const c = codigo as keyof typeof CLAVES_DE_ERRORES_DE_CAJA;
+      // Un código que exige parámetros sin ellos cierra con el genérico (por diseño); el resto sale tal cual.
+      if (Object.hasOwn(PARAMETROS_DE_CAJA, c)) {
+        expect(errorDeCodigo(c)).toMatchObject({ codigo: "CATALOGO_ACCION_NO_PERMITIDA" });
+      } else {
+        expect(errorDeCodigo(c)).toEqual({ codigo, clave, presentacion: "AVISO" });
+      }
     },
   );
 });

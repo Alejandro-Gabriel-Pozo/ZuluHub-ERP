@@ -1,6 +1,7 @@
 import { TEXTOS_DE_CAJA_FUERTE } from "./textos-de-caja-fuerte";
 import { TEXTOS_DE_INGRESO_DE_DINERO } from "./textos-de-ingreso-de-dinero";
 import { TEXTOS_DE_MOVIMIENTOS_DE_CAJA } from "./textos-de-movimientos-de-caja";
+import { TEXTOS_DEL_TOPE_DE_DEVOLUCION } from "./textos-del-tope-de-devolucion";
 
 const ROTULO_DEL_MOVIMIENTO = {
   como: "FUNCION",
@@ -108,6 +109,7 @@ export const TEXTOS_DE_CAJA = {
     ],
     fuente: { decision: "DEC-VEN-112" },
   },
+  ...TEXTOS_DEL_TOPE_DE_DEVOLUCION,
   // DEC-CAJ-100 / DEC-CAJ-103 (aprobado por el dueño el 05/12/2026, «mensaje por motivo corregible»): una salida en efectivo, o una devolución en efectivo, que dejaría la caja por debajo de cero.
   ...TEXTOS_DE_CAJA_FUERTE,
   ...TEXTOS_DE_MOVIMIENTOS_DE_CAJA,

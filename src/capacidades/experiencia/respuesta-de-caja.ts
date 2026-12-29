@@ -23,8 +23,15 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   CAJA_FUERTE_SALDO_CAMBIO: "caja.fuerte.error.saldo_cambio",
   // C2 (DEC-VEN-112): devolver dinero de un ticket facturado exige la nota de crédito.
   CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
+  // Dueño, 28/12/2026: al llegar al tope del ticket dice cuánto se puede devolver y por qué.
+  CAJA_DEVOLUCION_SUPERA_EL_TOPE: "caja.error.devolucion_supera_el_tope",
   // Ingreso de dinero sin decir quién pagó: la pantalla ofrece confirmarlo. Reusa el texto aprobado «Sin identificar».
   CAJA_INGRESO_SIN_IDENTIFICAR: "caja.salida.sin_identificar",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeCaja = keyof typeof CLAVES_DE_ERRORES_DE_CAJA;
+
+/** Los marcadores que cada código exige en su texto: sin ellos sale el genérico. */
+export const PARAMETROS_DE_CAJA: Readonly<Partial<Record<CodigoDeCaja, readonly string[]>>> = {
+  CAJA_DEVOLUCION_SUPERA_EL_TOPE: ["importe", "cobrado", "devuelto", "afavor"],
+};

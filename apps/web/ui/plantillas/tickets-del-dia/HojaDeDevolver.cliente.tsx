@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
-import { formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearImporte, formatearImporteSinCortes } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import { type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
@@ -21,6 +21,20 @@ import {
   type HojaDeDevolver,
 } from "./modelo-de-devolver";
 import type { TextosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
+
+/** Los importes del rechazo (el tope del ticket) llegan como texto decimal y se muestran como el resto de la hoja. */
+const conImportesDeLaPantalla = (error: ErrorPublico): ErrorPublico =>
+  error.parametros === undefined
+    ? error
+    : {
+        ...error,
+        parametros: Object.fromEntries(
+          Object.entries(error.parametros).map(([nombre, v]) => [
+            nombre,
+            formatearImporteSinCortes(v),
+          ]),
+        ),
+      };
 
 export type PropsDeHojaDeDevolver = Readonly<{
   hoja: HojaDeDevolver;
@@ -249,7 +263,7 @@ export function HojaDeDevolver({
           />
         ) : null}
         {envio.estado.tipo === "rechazado" ? (
-          <ErrorDeRespuesta error={envio.estado.rechazo} />
+          <ErrorDeRespuesta error={conImportesDeLaPantalla(envio.estado.rechazo)} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
         <div className={estilosDeCobrar["acciones"]}>

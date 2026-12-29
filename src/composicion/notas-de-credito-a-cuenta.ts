@@ -2,7 +2,7 @@ import {
   aplicarNotaDeCreditoEnTx,
   repetirSiLaNotaYaSeAplico,
 } from "../modulos/cuenta_corriente/publico";
-import { devueltoConRespaldoDeLaCobranza } from "../modulos/caja/publico";
+import { devueltoDeLaCobranza } from "../modulos/caja/publico";
 import { contextoDeSistema, facturacionDeComprobantes } from "../modulos/fiscal/publico";
 import { importeCero } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
@@ -177,7 +177,9 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
           if (ruta === "CARGADA") facturaId = actual.asociadoId;
         }
         let acreditadoFirme = importeCero(ARS);
-        let devueltoConRespaldo = importeCero(ARS);
+        let devueltoEnCaja = importeCero(ARS);
+        let vinculo: Readonly<{ cobranzaId: string; devolucionIds: readonly string[] }> | null =
+          null;
         if (documento !== null) {
           // 1) El ticket primero (el orden de bloqueo de devolver); recién después se lee lo acreditado y lo devuelto.
           await tx.documentos.bloquearTicket(empresaDelTrabajo, documento.ticketId);
@@ -192,11 +194,9 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
           ).acreditadoFirme;
           const cobranza = await tx.tickets.cobranzaDeTicket(empresaDelTrabajo, documento.ticketId);
           if (cobranza !== null) {
-            devueltoConRespaldo = await devueltoConRespaldoDeLaCobranza(
-              tx,
-              empresaDelTrabajo,
-              cobranza.id,
-            );
+            const hecho = await devueltoDeLaCobranza(tx, empresaDelTrabajo, cobranza.id);
+            devueltoEnCaja = hecho.total;
+            vinculo = { cobranzaId: cobranza.id, devolucionIds: hecho.devolucionIds };
           }
         }
         const r = await aplicarNotaDeCreditoEnTx(tx, contexto, {
@@ -205,7 +205,8 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
           facturaId,
           nota: actual.total,
           acreditadoFirme,
-          devueltoConRespaldo,
+          devueltoEnCaja,
+          vinculo,
         });
         return r.ok ? ok(r.valor) : err(r.error);
       }),
