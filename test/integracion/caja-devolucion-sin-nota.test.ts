@@ -47,6 +47,7 @@ describe.skipIf(base === null)(
     let facturacion: FacturacionDeLaCobranza | "AUSENTE" = {
       facturado: false,
       acreditadoFirme: importe("0.00"),
+      puestoAFavor: importe("0.00"),
     };
     let fallaLaConstancia = false;
 
@@ -94,7 +95,11 @@ describe.skipIf(base === null)(
     const en = (minutos = 0) => new Date(instanteLocal(1, "10:00").getTime() + minutos * 60_000);
     const ctxEn = (m: MundoDeCobro, minutos = 5) => conAhora(m.ctx(), en(minutos));
     const facturado = (acreditado: string) => {
-      facturacion = { facturado: true, acreditadoFirme: importe(acreditado) };
+      facturacion = {
+        facturado: true,
+        acreditadoFirme: importe(acreditado),
+        puestoAFavor: importe("0.00"),
+      };
     };
 
     const abrir = async (m: MundoDeCobro): Promise<void> => {
@@ -174,7 +179,11 @@ describe.skipIf(base === null)(
       });
 
     it("un ticket SIN factura se devuelve como siempre: sin nota, sin constancia", async () => {
-      facturacion = { facturado: false, acreditadoFirme: importe("0.00") };
+      facturacion = {
+        facturado: false,
+        acreditadoFirme: importe("0.00"),
+        puestoAFavor: importe("0.00"),
+      };
       const m = await mundo();
       await abrir(m);
       const c = await cobranza(m, "10000.00");
@@ -260,13 +269,16 @@ describe.skipIf(base === null)(
       expect(await auditorias(m, "DEVOLUCION_SIN_NOTA_DE_CREDITO")).toBe(0);
     });
 
-    it("la excepción NO gasta el respaldo de las notas: 700 por excepción y después 500 respaldados por una nota de 500", async () => {
-      facturado("500.00");
+    it("toda devolución gasta la nota: con 700 devueltos sin nota, una nota de 500 no habilita nada y una de 1.000 habilita 300 (DEC-CAJ-151)", async () => {
+      facturado("0.00");
       const m = await mundo();
       await abrir(m);
       const c = await cobranza(m, "10000.00");
       expect((await devolver(m, c, "700.00", { sinNotaDeCredito: true })).ok).toBe(true);
-      expect((await devolver(m, c, "500.00")).ok).toBe(true);
+      facturado("500.00");
+      expect(await devolver(m, c, "500.00")).toEqual(REQUIERE_NOTA);
+      facturado("1000.00");
+      expect((await devolver(m, c, "300.00")).ok).toBe(true);
       expect(await devolver(m, c, "0.01")).toEqual(REQUIERE_NOTA);
       expect(await constancias(m)).toHaveLength(1);
     });
@@ -294,7 +306,7 @@ describe.skipIf(base === null)(
       expect(await foto(m)).toBe(antes);
     });
 
-    it("CONCURRENCIA: dos devoluciones de 400 sobre 600 de respaldo, a la vez, en los dos órdenes: entra una sola y la otra pide la nota", async () => {
+    it("CONCURRENCIA: dos devoluciones de 400 sobre 600 de respaldo, a la vez, en los dos órdenes: entra una sola y a la otra le dice cuánto queda", async () => {
       facturado("600.00");
       const m = await mundo();
       await abrir(m);
@@ -318,7 +330,20 @@ describe.skipIf(base === null)(
           resultados.filter((r) => r.ok),
           JSON.stringify(resultados),
         ).toHaveLength(1);
-        for (const r of resultados.filter((r) => !r.ok)) expect(r).toEqual(REQUIERE_NOTA);
+        for (const r of resultados.filter((r) => !r.ok)) {
+          expect(r).toEqual({
+            ok: false,
+            error: {
+              error: "DEVOLUCION_SUPERA_EL_TOPE",
+              parametros: {
+                importe: "200.00",
+                cobrado: "10000.00",
+                devuelto: "400.00",
+                afavor: "0.00",
+              },
+            },
+          });
+        }
         expect(
           await contar(
             "select coalesce(sum(importe), 0) as n from movimiento_de_dinero where devuelve_origen_id = $1",
@@ -357,13 +382,17 @@ describe.skipIf(base === null)(
           error: "DEVOLUCION_NO_DISPONIBLE",
         });
       } finally {
-        facturacion = { facturado: false, acreditadoFirme: importe("0.00") };
+        facturacion = {
+          facturado: false,
+          acreditadoFirme: importe("0.00"),
+          puestoAFavor: importe("0.00"),
+        };
       }
       expect(await foto(m)).toBe(antes);
     });
 
     it("anular la devolución hecha por excepción libera lo devuelto: después, una devolución respaldada entra", async () => {
-      facturado("500.00");
+      facturado("0.00");
       const m = await mundo();
       await abrir(m);
       const c = await cobranza(m, "10000.00");
@@ -375,6 +404,7 @@ describe.skipIf(base === null)(
         motivo: "Se devolvió por error",
       });
       expect(anulada.ok).toBe(true);
+      facturado("500.00");
       expect((await devolver(m, c, "500.00", {}, ctxEn(m, 15))).ok).toBe(true);
       // La constancia se conserva (no se borra: la anulación es un registro nuevo).
       expect(await constancias(m)).toHaveLength(1);

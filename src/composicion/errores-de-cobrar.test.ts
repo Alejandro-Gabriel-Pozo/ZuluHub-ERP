@@ -105,6 +105,13 @@ describe("traducirErrorDeCobrar", () => {
       comprobanteId: ID,
     });
     expect(salida).toEqual({ codigo: "VENTAS_TICKET_CON_FACTURA_VIGENTE" });
+    expect(
+      traducirErrorDeCobrar({
+        error: "TICKET_CON_COMPROBANTE_VIGENTE",
+        comprobanteId: "c",
+        acreditadoEnParte: true,
+      }),
+    ).toEqual({ codigo: "VENTAS_TICKET_CON_NOTA_PARCIAL" });
     expect(JSON.stringify(salida)).not.toContain(ID);
     for (const error of ["OTRO_INVENTADO", { error: "OTRO_INVENTADO", comprobanteId: ID }]) {
       expect(traducirErrorDeCobrar(error)).toEqual(GENERICO);

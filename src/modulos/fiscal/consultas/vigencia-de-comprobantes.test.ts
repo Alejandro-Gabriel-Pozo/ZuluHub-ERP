@@ -124,7 +124,7 @@ describe("vigenciaDeComprobantes", () => {
       ok: true,
       valor: [
         { comprobanteId: A, vigente: true, motivoNoVigente: null },
-        { comprobanteId: B, vigente: true, motivoNoVigente: null },
+        { comprobanteId: B, vigente: true, motivoNoVigente: null, acreditadoEnParte: true },
         { comprobanteId: C, vigente: true, motivoNoVigente: null },
       ],
     });

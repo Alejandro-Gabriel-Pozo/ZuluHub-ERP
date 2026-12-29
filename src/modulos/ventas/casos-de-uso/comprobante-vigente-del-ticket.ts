@@ -12,7 +12,11 @@ import type { ErrorDeVentas } from "./errores";
  */
 export type ComprobanteDelTicket = Readonly<{
   documentos: readonly DocumentoDeTicket[];
-  vigente: Readonly<{ documentoId: string; comprobanteId: string }> | null;
+  vigente: Readonly<{
+    documentoId: string;
+    comprobanteId: string;
+    acreditadoEnParte?: true;
+  }> | null;
   caido: DocumentoDeTicket | null;
 }>;
 
@@ -48,7 +52,11 @@ export async function consultarComprobanteDelTicket(
   return estado.vigente
     ? ok({
         documentos,
-        vigente: { documentoId: delPuntero.id, comprobanteId: delPuntero.comprobanteId },
+        vigente: {
+          documentoId: delPuntero.id,
+          comprobanteId: delPuntero.comprobanteId,
+          ...(estado.acreditadoEnParte === true ? { acreditadoEnParte: true as const } : {}),
+        },
         caido: null,
       })
     : ok({ documentos, vigente: null, caido: delPuntero });
