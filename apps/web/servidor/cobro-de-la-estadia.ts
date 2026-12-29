@@ -21,10 +21,7 @@ const deLaEstadia: DependenciasDeCobroDeLaEstadiaWeb = {
   ...dependencias,
   cobro: web.cobroDeReservas,
   cajas: web.consultasDeVentas,
-  nombreDeLaSucursal: async (contexto, sucursalId) => {
-    const nombre = await web.cobroACuenta().nombreDeLaSucursal(contexto, { sucursalId });
-    return nombre.ok ? nombre.valor : null;
-  },
+  sucursales: web.consultasDeEmpresas,
 };
 
 const PERMISOS_PARA_COBRAR = ["reservas.registrar_cobro", "ingresos_de_dinero.registrar"] as const;

@@ -278,6 +278,25 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.getByLabel("Fondo inicial").fill("0");
     await pagina.getByRole("button", { name: "Abrir caja" }).last().click();
     await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    // De acá en adelante cobra RECEPCIÓN (operador), sin permisos de Cuenta corriente: la misma persona con otro rol, como lo dejaría un traspaso (lo cambia el dueño de la base).
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("update membresia set rol = 'OPERADOR' where empresa_id = $1", [mundo.empresa]);
+    await c.query("commit");
+    await c.query(
+      `insert into asignacion_sucursal (empresa_id, persona_id, sucursal_id, activa)
+       select m.empresa_id, m.persona_id, s.id, true from membresia m, sucursal s
+        where m.empresa_id = $1 and s.id = (select sucursal_id from caja where empresa_id = $1 limit 1)
+       on conflict do nothing`,
+      [mundo.empresa],
+    );
+    const sucursal = (
+      await c.query<{ nombre: string }>(
+        "select s.nombre from sucursal s join caja k on k.sucursal_id = s.id where k.empresa_id = $1 limit 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.nombre as string;
     const menu = await abrirAreaDelMenu(pagina, "Ventas");
     await menu.getByRole("link", { name: "Calendario", exact: true }).click();
     await pagina.waitForURL("**/reservas/calendario");
@@ -296,6 +315,11 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.getByRole("link", { name: "Registrar cobro" }).click();
     await pagina.waitForURL(`${mundo.url}/reservas/cobro?**`);
     await pagina.getByRole("heading", { name: "Registrar cobro" }).waitFor();
+    // El nombre de la sucursal en la caja se lee también sin permisos de Cuenta corriente.
+    await pagina
+      .getByText(`Caja 1 · ${sucursal} · sesión abierta hoy`)
+      .first()
+      .waitFor({ state: "attached" });
     await pagina.getByLabel("Importe", { exact: true }).fill("500");
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("button", { name: /^Cobrar \$\s?500,00$/ }).dblclick();

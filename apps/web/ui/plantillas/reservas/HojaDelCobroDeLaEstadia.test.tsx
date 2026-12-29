@@ -171,6 +171,20 @@ describe("HojaDelCobroDeLaEstadia", () => {
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
+  it("sin conexión «Cobrar» queda apagado, dice por qué y no manda nada", async () => {
+    const conexion = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    try {
+      const cobrar = vi.fn<Cobrar>(() => Promise.resolve(HECHO));
+      await render(hoja({ cobrar }));
+      window.dispatchEvent(new Event("offline"));
+      await expect.element(boton()).toBeDisabled();
+      await expect.element(page.getByText(textosDeCobrar().noSePuedeEnviar)).toBeVisible();
+      expect(cobrar).not.toHaveBeenCalled();
+    } finally {
+      conexion.mockRestore();
+    }
+  });
+
   it("con saldo cero se lee el saldo y no hay nada para cobrar", async () => {
     await render(hoja({ saldo: "0.00" }));
     await expect.element(page.getByText("$ 0,00", { exact: true }).first()).toBeVisible();

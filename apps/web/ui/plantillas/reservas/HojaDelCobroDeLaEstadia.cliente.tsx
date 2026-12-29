@@ -239,9 +239,13 @@ export function HojaDelCobroDeLaEstadia({
       {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
       <Boton
         ancho="completo"
-        deshabilitado={envio.estado.tipo === "incierto" ? envio.apagado : !puede || congelado}
+        deshabilitado={
+          envio.estado.tipo === "incierto" ? envio.apagado : !puede || congelado || envio.apagado
+        }
         motivo={
-          envio.estado.tipo === "incierto" ? envio.motivoDelBoton : (motivoSinPermiso ?? undefined)
+          envio.estado.tipo === "incierto"
+            ? envio.motivoDelBoton
+            : (motivoSinPermiso ?? envio.motivoDelBoton)
         }
         enviando={envio.enCurso}
         alTocar={alCobrar}

@@ -11,6 +11,7 @@ import {
 } from "../../src/composicion/cobro-de-la-estadia-web";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
+import { crearConsultasDeEmpresas } from "../../src/modulos/empresas/publico";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { cobrosDeSenaDeLaEstadiaEnTx } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
@@ -38,6 +39,7 @@ export function casosDelCobroDeEstadia(): void {
     let otra: EscenarioDeVentas;
     let caja: Awaited<ReturnType<MundoDeVentas["cajaAbierta"]>>;
     let cobro: ReturnType<typeof crearCobroDeReservas>;
+    let sucursales: ReturnType<typeof crearConsultasDeEmpresas>;
 
     beforeAll(async () => {
       if (base === null) return;
@@ -53,6 +55,7 @@ export function casosDelCobroDeEstadia(): void {
         transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
         reglas: m.reglas,
       });
+      sucursales = crearConsultasDeEmpresas({ transacciones: m.entorno, reglas: m.reglas });
     });
     afterAll(async () => {
       if (base === null) return;
@@ -318,13 +321,41 @@ export function casosDelCobroDeEstadia(): void {
         respuesta: { registrar: () => undefined },
         cobro: () => cobro,
         cajas: () => m.consultas,
-        nombreDeLaSucursal: () => Promise.resolve("Centro"),
+        sucursales: () => sucursales,
       };
+      // El nombre de la sucursal lo tiene que ver también el operador, sin permisos de Cuenta corriente.
+      const nombre = (
+        await m.dueno.query<{ nombre: string }>("select nombre from sucursal where id = $1", [
+          e.sucursal,
+        ])
+      ).rows[0]?.nombre;
       const id = await estadia("200");
+      const delOperador = await verElCobroDeLaEstadia(d, e.operador, e.sucursal, id);
+      expect(delOperador).toMatchObject({ ok: true, dato: { sucursal: nombre } });
+      // Dos cobros a la vez que juntos pasan el saldo: entra uno y el otro dice que la deuda cambió.
+      const carrera = await estadia("300");
+      const deLaCarrera = () =>
+        registrarElCobroDeLaEstadia(d, e.gerente, e.sucursal, {
+          estadiaId: carrera,
+          claveIdempotencia: randomUUID(),
+          cajaId: caja.cajaId,
+          cobros: [
+            {
+              medioDePagoId: caja.medios.EFECTIVO as string,
+              cuentaDeCobroId: null,
+              importe: { moneda: "ARS", monto: "200.00" },
+            },
+          ],
+        });
+      const aLaVez = await Promise.all([deLaCarrera(), deLaCarrera()]);
+      expect(aLaVez.map((r) => (r.ok ? "ok" : r.error.codigo)).sort()).toEqual([
+        "VENTAS_DEUDA_CAMBIO",
+        "ok",
+      ]);
       const hoja = await verElCobroDeLaEstadia(d, e.gerente, e.sucursal, id);
       expect(hoja).toMatchObject({
         ok: true,
-        dato: { saldo: "200.00", conCliente: true, sucursal: "Centro" },
+        dato: { saldo: "200.00", conCliente: true, sucursal: nombre },
       });
       const pedido = {
         estadiaId: id,

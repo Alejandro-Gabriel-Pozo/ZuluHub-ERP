@@ -32,7 +32,8 @@ export type DependenciasDeCobroDeLaEstadiaWeb = DependenciasDeReservasWeb &
       ReturnType<Web["consultasDeVentas"]>,
       "estadoDeCajasParaCobrar" | "opcionesParaCobrar"
     >;
-    nombreDeLaSucursal: (contexto: ContextoOperativo, sucursalId: string) => Promise<string | null>;
+    /** El nombre de la sucursal sale de las que la persona puede elegir (lo ven los tres roles): no pide permiso de Cuenta corriente ni de administración. */
+    sucursales: () => Pick<ReturnType<Web["consultasDeEmpresas"]>, "sucursalesElegibles">;
   }>;
 
 export type HojaDelCobroDeLaEstadia = Readonly<{
@@ -75,6 +76,8 @@ export async function verElCobroDeLaEstadia(
       if (!leidas.ok) return conError(leidas.error, d);
       opciones = presentarLasOpciones(leidas.valor);
     }
+    const elegibles = await d.sucursales().sucursalesElegibles(contexto);
+    if (!elegibles.ok) return conError(elegibles.error, d);
     const c = cuenta.valor;
     return {
       ok: true,
@@ -84,7 +87,7 @@ export async function verElCobroDeLaEstadia(
         titular: c.estadia.titular,
         saldo: c.saldo,
         conCliente: c.estadia.parteId !== null,
-        sucursal: await d.nombreDeLaSucursal(contexto, sucursalId),
+        sucursal: elegibles.valor.find((s) => String(s.id) === sucursalId)?.nombre ?? null,
         cajas: cajas.cajas,
         jornadaActual: cajas.jornadaActual,
         opciones,
@@ -116,6 +119,8 @@ const formaDeLaPregunta = z.strictObject({
 function traducirErrorDelCobro(error: unknown): unknown {
   if (error === "SIN_SESION_ABIERTA") return { codigo: "VENTAS_CAJA_CERRADA" };
   if (error === "CAJA_EN_CIERRE") return { codigo: "VENTAS_CAJA_EN_CIERRE" };
+  // Otra persona cobró mientras tanto: lo que se quería cobrar ya no es lo que se debe.
+  if (error === "COBRO_SUPERA_EL_SALDO") return { codigo: "VENTAS_DEUDA_CAMBIO" };
   // Apagado para esta empresa: el genérico, como cualquier función que el plan no trae.
   if (
     typeof error === "object" &&
