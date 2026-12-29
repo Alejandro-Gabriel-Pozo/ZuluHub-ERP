@@ -283,6 +283,34 @@ describe("tras cobrar, sin permiso para devolver (DEC-PAN-138)", () => {
   );
 });
 
+describe("cobrar sin respuesta", () => {
+  it("agotados los reintentos avisa que quedó sin confirmar y deja volver a tocar «Cobrar», con la misma clave", async () => {
+    let cortada = true;
+    const { alCobrar } = await hojaDeLaMesa(() =>
+      cortada
+        ? Promise.reject(new Error("red cortada"))
+        : Promise.resolve({ ok: true, dato: VENTA }),
+    );
+    await userEvent.click(boton("Cobrar"));
+    await expect
+      .element(
+        page.getByText(
+          "Todavía no figura el cobro. Volvé a tocar “Cobrar”: si el anterior entró, no se cobra dos veces.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(boton("Cobrar")).toBeEnabled();
+    const antes = alCobrar.mock.calls.length;
+    cortada = false;
+    await userEvent.click(boton("Cobrar"));
+    await vi.waitFor(() => {
+      expect(alCobrar.mock.calls.length).toBe(antes + 1);
+    });
+    // El nuevo toque lleva la MISMA clave y el mismo pedido: no entra dos veces.
+    expect(new Set(alCobrar.mock.calls.map((c) => JSON.stringify(c[0]))).size).toBe(1);
+  });
+});
+
 describe("lo que se recuerda del cobro", () => {
   it("un rechazo del servidor olvida el envío: al recargar no se muestra un vuelto que no es", async () => {
     const registro = { anotar: vi.fn(), visto: vi.fn(), olvidar: vi.fn() };
@@ -310,5 +338,24 @@ describe("lo que se recuerda del cobro", () => {
       expect(registro.olvidar).toHaveBeenCalled();
     });
     expect(registro.anotar).toHaveBeenCalledWith("cuenta-de-la-mesa", expect.any(String), "0.00");
+  });
+});
+
+describe("cobrar sin respuesta en un teléfono", () => {
+  it.each(["24px", "28px"])("a 360×640 con letra %s es accesible", async (letra) => {
+    await page.viewport(360, 640);
+    try {
+      document.documentElement.style.fontSize = letra;
+      await hojaDeLaMesa(() => Promise.reject(new Error("red cortada")));
+      await userEvent.fill(importes().first(), TOTAL.monto);
+      await userEvent.click(boton("Cobrar"));
+      await expect
+        .element(page.getByText("Todavía no figura el cobro.", { exact: false }))
+        .toBeVisible();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    } finally {
+      document.documentElement.style.fontSize = "";
+      await page.viewport(1280, 720);
+    }
   });
 });

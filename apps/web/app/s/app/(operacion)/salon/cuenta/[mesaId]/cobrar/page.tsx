@@ -1,3 +1,6 @@
+import { claveDelNombreDeLaAccion } from "../../../../../../../../../../src/capacidades/vocabulario/nombre-de-la-accion";
+import type { ClaveDeTexto } from "../../../../../../../../../../src/capacidades/vocabulario/catalogo";
+import { texto } from "../../../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { errorDeCodigo } from "../../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { ofertaConNombreDelPermiso } from "../../../../../../../../servidor/permisos-de-la-persona";
@@ -18,6 +21,7 @@ import { textosDeVenderACuenta } from "../../../../../../../../ui/plantillas/cob
 import { textosDeDividirEnElCobro } from "../../../../../../../../ui/plantillas/cobrar/textos-de-dividir-en-el-cobro";
 import { textosDeDividir } from "../../../../../../../../ui/plantillas/salon/textos-de-dividir";
 import { CobroDeLaMesa } from "../../../../../../../../ui/plantillas/salon/CobroDeLaMesa.cliente";
+import { MesaSinCuentaParaCobrar } from "../../../../../../../../ui/plantillas/salon/MesaSinCuentaParaCobrar";
 import { CobroRegistradoDeLaMesa } from "../../../../../../../../ui/plantillas/salon/CobroRegistradoDeLaMesa.cliente";
 import {
   armarLaMesa,
@@ -84,6 +88,14 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
     }
     // Nada que cobrar: puede ser una recarga con el cobro ya hecho, y ahí se muestra lo que quedó (DEC-VEN-165).
     if (aCobrar === undefined) {
+      // Sin cuenta para cobrar (libre, unida o ya cobrada) se dice dónde buscar el ticket. Con platos sin enviar la mesa SÍ tiene cuenta: queda como siempre (D86).
+      const sinCuenta =
+        mesa.modo === "LIBRE" ||
+        (mesa.modo === "SOLO_LECTURA" &&
+          !mesa.cuentasHijas.some(
+            (h) => !h.cobrada && (cuenta === undefined || h.cuentaId === cuenta),
+          ));
+      const veVentas = await ofertaConNombreDelPermiso(contexto, "ventas.ver");
       return conTitulo(
         mesa.titulo,
         <ProveedorDelPermisoDeDevolver
@@ -101,7 +113,19 @@ export default async function PaginaDeCobrarLaMesa({ params, searchParams }: Pro
             cobrar={cobrarLaMesaAccion}
             anular={anularElTicketAccion}
             imprimir={papelDelTicketAccion}
-            sinCobro={generico}
+            sinCobro={
+              sinCuenta ? (
+                <MesaSinCuentaParaCobrar
+                  permisoQueFalta={
+                    veVentas.permitida
+                      ? null
+                      : texto({}, claveDelNombreDeLaAccion("ventas.ver") as ClaveDeTexto)
+                  }
+                />
+              ) : (
+                generico
+              )
+            }
           />
         </ProveedorDelPermisoDeDevolver>,
       );

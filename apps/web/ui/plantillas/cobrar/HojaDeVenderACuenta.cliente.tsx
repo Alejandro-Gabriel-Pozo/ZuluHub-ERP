@@ -9,6 +9,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Selector } from "../../componentes/Selector";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
@@ -148,7 +149,7 @@ export function HojaDeVenderACuenta({
   };
 
   return (
-    <section className={estilos["vista"]} aria-labelledby={idDelTitulo}>
+    <section className={estilos["vista"]} data-pie-que-crece="" aria-labelledby={idDelTitulo}>
       <header className={estilos["encabezado"]}>
         <VolverConPalabra
           etiqueta={textosDelCobro.volverAlCobro}
@@ -228,11 +229,23 @@ export function HojaDeVenderACuenta({
           </Boton>
         ) : null}
       </div>
+      {/* El aviso va en el pie, arriba del botón: en un teléfono, al final del contenido quedaba tapado. */}
       <div className={estilos["pie"]}>
+        {envio.estado.tipo !== "incierto" ? null : (
+          // Con letra grande puede no entrar: se desplaza él, y con el teclado se llega a todo.
+          <div
+            className={estilos["avisoDelPie"]}
+            role="region"
+            aria-label={textos.confirmar}
+            tabIndex={0}
+          >
+            <AvisoDeEnvio operacion="venta_a_cuenta" envio={envio} />
+          </div>
+        )}
         <Boton
           ancho="completo"
-          deshabilitado={!puedeConfirmar || envio.bloqueado}
-          motivo={envio.motivoQueNoPuede}
+          deshabilitado={!puedeConfirmar || envio.apagado}
+          motivo={envio.motivoDelBoton}
           enviando={envio.enCurso}
           textoEnviando={textosDelCobro.enviando}
           alTocar={alConfirmar}

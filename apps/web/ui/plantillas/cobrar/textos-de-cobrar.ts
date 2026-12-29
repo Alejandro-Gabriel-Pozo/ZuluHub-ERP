@@ -30,6 +30,8 @@ export type TextosDeCobrar = Readonly<{
   resultado: string;
   noSePudo: string;
   ultimoNoFigura: string;
+  noSePudoRevisar: string;
+  reintentar: string;
   ticketsDelDia: string;
   volverAlCobro: string;
   abrirCaja: string;
@@ -94,6 +96,8 @@ export function textosDeCobrar(): TextosDeCobrar {
     resultado: texto({}, "ventas.cobro.resultado"),
     noSePudo: texto({}, "ventas.cobro.no_se_pudo"),
     ultimoNoFigura: texto({}, "ventas.cobro.ultimo_no_figura"),
+    noSePudoRevisar: texto({}, "ventas.cobro.no_se_pudo_revisar"),
+    reintentar: texto({}, "estado.reintentar"),
     ticketsDelDia: texto({}, "ventas.tickets.titulo"),
     volverAlCobro: texto({}, "ventas.cobro.volver_al_cobro"),
     abrirCaja: texto({}, "caja.sesion.abrir"),

@@ -10,6 +10,7 @@ import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/diner
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
@@ -157,7 +158,6 @@ export function PantallaDeCobro({
   const alCobrar = () => {
     cobrarConfirmando(false);
   };
-
   // «Usar en el cobro»: una fila por parte con su importe y un medio distinto si hay (se cambia en cada fila); no cobra nada.
   const usarElReparto = (importes: readonly string[]) => {
     const filas = filasDelReparto(importes, medios, nuevoId);
@@ -303,10 +303,11 @@ export function PantallaDeCobro({
           {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
         </div>
         <div className={estilos["pie"]}>
+          <AvisoDeEnvio operacion="cobro" envio={envio} />
           <Boton
             ancho="completo"
-            deshabilitado={preparado.estado !== "LISTO" || !estado.listo || envio.bloqueado}
-            motivo={envio.motivoQueNoPuede}
+            deshabilitado={preparado.estado !== "LISTO" || !estado.listo || envio.apagado}
+            motivo={envio.motivoDelBoton}
             enviando={envio.enCurso}
             textoEnviando={textos.enviando}
             alTocar={alCobrar}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { useMarcarSinConfirmar } from "../../patrones/envios-sin-confirmar";
 import type { VentaCobrada } from "./modelo-de-cobro";
 import { rotuloDeCargado } from "./textos-de-cargar-a-la-habitacion";
 
@@ -87,6 +88,9 @@ export function useCobroRegistrado(
   const [noFigura, setNoFigura] = useState(false);
   const [vuelta, setVuelta] = useState(0);
   const [sinRespuesta, setSinRespuesta] = useState(false);
+  // El cobro recordado cuyo resultado no se vio y todavía no se comprobó: para la franja «Sin conexión», está sin confirmar como cualquier envío (DEC-VEN-166).
+  const [porVerificar, setPorVerificar] = useState(false);
+  useMarcarSinConfirmar(porVerificar && recuperado === null);
   const ultima = useRef({ preguntar, esperasMs, esRecarga });
   useEffect(() => {
     ultima.current = { preguntar, esperasMs, esRecarga };
@@ -129,8 +133,8 @@ export function useCobroRegistrado(
         return;
       }
       // «No figura» solo cuando el servidor contestó que no está; si no contestó, no se sabe.
+      setSinRespuesta(respuesta?.ok !== true);
       if (respuesta?.ok === true) setNoFigura(!pendiente.visto);
-      else setSinRespuesta(true);
       const siguiente = esperas[vez + 1];
       if (siguiente !== undefined) {
         temporizador = setTimeout(() => void probar(vez + 1, pendiente), siguiente);
@@ -138,6 +142,7 @@ export function useCobroRegistrado(
     };
     temporizador = setTimeout(
       () => {
+        setPorVerificar(aplica && intento?.visto === false);
         if (aplica && intento !== null) void probar(0, intento);
         else setBuscando(false);
       },
@@ -153,6 +158,8 @@ export function useCobroRegistrado(
     () => ({
       anotar: (cuentaId, ejemplarId, vuelto) => {
         setNoFigura(false);
+        setSinRespuesta(false);
+        setPorVerificar(false);
         guardar(llave, { cuentaId, ejemplarId, vuelto, visto: false });
       },
       visto: () => {
@@ -161,12 +168,15 @@ export function useCobroRegistrado(
       },
       olvidar: () => {
         setNoFigura(false);
+        setSinRespuesta(false);
+        setPorVerificar(false);
         guardar(llave, null);
       },
     }),
     [llave],
   );
   const descartar = useCallback(() => {
+    setPorVerificar(false);
     guardar(llave, null);
     setRecuperado(null);
   }, [llave]);

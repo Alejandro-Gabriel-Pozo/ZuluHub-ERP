@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useMarcarSinConfirmar } from "./envios-sin-confirmar";
 import { useEnLinea } from "./useEnLinea";
 
 /**
@@ -57,6 +58,10 @@ export type EnvioConClave<R, E> = Readonly<{
    * Quedó sin respuesta y ya no va a reintentar solo. Quien lo quiera puede volver a ofrecer el botón: `enviar` reintenta con la MISMA clave. Con conexión, y sin un pedido en vuelo.
    */
   sinRespuesta: boolean;
+  /** `bloqueado` para un botón que deja volver a tocar cuando quedó sin respuesta (DEC-VEN-166). */
+  apagado: boolean;
+  /** El motivo de ese botón: con el resultado incierto no lleva ninguno (lo dice el aviso de la hoja). */
+  motivoDelBoton: string | undefined;
   /** No se puede ni intentar (sin conexión o verificando), sin contar el pedido en vuelo: es el `deshabilitado` del botón. */
   bloqueado: boolean;
   /** Por qué no se puede enviar ahora (sin conexión, verificando), o `undefined`. */
@@ -143,14 +148,21 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
       ? opciones.textos.verificando
       : undefined;
 
+  // Lo mandado y todavía sin contestar, o incierto: la franja de sin conexión lo tiene que saber.
+  useMarcarSinConfirmar(enCurso || hayIncierto);
+  const sinRespuesta = enLinea && !enCurso && hayIncierto && reintentosHechos >= maximo;
+  const bloqueado = !puedeEnviar && !enCurso;
+
   return {
     estado,
     enCurso,
     enviar,
     reiniciar,
     puedeEnviar,
-    sinRespuesta: enLinea && !enCurso && hayIncierto && reintentosHechos >= maximo,
-    bloqueado: !puedeEnviar && !enCurso,
+    sinRespuesta,
+    apagado: bloqueado && !sinRespuesta,
+    motivoDelBoton: enLinea && hayIncierto ? undefined : motivoQueNoPuede,
+    bloqueado,
     motivoQueNoPuede,
   };
 }
