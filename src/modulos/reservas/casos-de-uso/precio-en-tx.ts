@@ -16,7 +16,6 @@ import {
   sinNochesEnCero,
   mismasNoches,
   totalesPorNoche,
-  type TotalDeUnaNoche,
 } from "../dominio/precio-pactado";
 import { vigenteYProxima } from "../dominio/vigencia";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
