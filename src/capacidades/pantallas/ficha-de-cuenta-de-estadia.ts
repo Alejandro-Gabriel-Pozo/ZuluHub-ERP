@@ -32,6 +32,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "apps/web/servidor/factura-de-estadia.ts",
     "apps/web/ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente.tsx",
     "apps/web/ui/plantillas/facturacion/modelo-de-factura-de-estadia.ts",
+    "apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.ts",
   ],
   rutas: ["/reservas/cuenta", "/reservas/cuenta/facturar"],
   titulo: "reservas.cuenta.titulo",

@@ -39,12 +39,12 @@ import {
   seleccionDe,
   vistaDeLaRevisionDeLaEstadia,
   type EstadiaParaFacturar,
-  type Seleccion,
 } from "./modelo-de-factura-de-estadia";
 import estilos from "./PantallaDeEmitirFactura.module.css";
 import { PasoDeRevisar, PasoDelCliente, type CamposConError } from "./PasosDeEmision";
 import { receptorDe, type PedidoDeEmision } from "./pedido-de-emision";
 import { useEnvioDeLaEmision, type EmitirLaFactura } from "./useEnvioDeLaEmision.cliente";
+import { useLecturaDeLaEstadia } from "./useLecturaDeLaEstadia.cliente";
 
 /** Lo que viaja al facturar: la selección, el punto de venta, el receptor y la condición. Ningún importe: los pone el servidor desde la cuenta. */
 export type PedidoDeFacturaDeEstadia = Readonly<{
@@ -72,14 +72,6 @@ export type PropsDePantallaDeFacturarEstadia = Readonly<{
   diccionario?: DiccionarioResuelto;
 }>;
 
-/** Lo que se muestra si el pedido de la vista previa no tuvo respuesta: solo lee, así que reintentar es seguro. */
-const SIN_RESPUESTA: ErrorPublico = {
-  codigo: "ERROR_INTERNO",
-  clave: "error.inesperado",
-  presentacion: "INESPERADO",
-};
-const CAMBIARON_LOS_DATOS = "FISCAL_VERSION_DESACTUALIZADA";
-
 const irAPorDefecto = (ruta: string): void => {
   window.location.assign(ruta);
 };
@@ -102,15 +94,7 @@ export function PantallaDeFacturarEstadia({
 }: PropsDePantallaDeFacturarEstadia) {
   const puntos = aPuntosParaEmitir(puntosDeVenta);
   const [paso, setPaso] = useState<1 | 2>(1);
-  const [leida, setLeida] = useState(estadia);
-  const [vista, setVista] = useState(estadia);
-  const [seleccion, setSeleccion] = useState<Seleccion>({
-    noches: estadia.pendientes.noches.map((n) => n.noche),
-    consumos: estadia.pendientes.consumos.map((c) => c.cargoId),
-  });
   const [intento, setIntento] = useState(false);
-  const [leyendo, setLeyendo] = useState(false);
-  const [errorDeLaVista, setErrorDeLaVista] = useState<ErrorPublico | null>(null);
   const [cliente, setCliente] = useState<ClienteEscrito>(clienteInicial);
   const [puntoElegido, setPuntoElegido] = useState("");
   const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>([]);
@@ -125,6 +109,20 @@ export function PantallaDeFacturarEstadia({
   });
 
   const { estado } = envio;
+  const lectura = useLecturaDeLaEstadia({
+    estadiaId,
+    estadia,
+    verVista,
+    rechazo: estado.tipo === "rechazado" ? estado.rechazo : null,
+    alCambiarLosDatos: () => {
+      envio.reiniciar();
+      setPaso(1);
+    },
+    sinNadaPendiente: () => {
+      irA(cuenta);
+    },
+  });
+  const { leida, vista, seleccion, leyendo, error: errorDeLaVista } = lectura;
   const campoRechazado = estado.tipo === "rechazado" ? (estado.rechazo.campo ?? null) : null;
   const avisoDelTope =
     estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
@@ -169,47 +167,9 @@ export function PantallaDeFacturarEstadia({
     seccion.current?.focus();
   }, [pasoVisible]);
 
-  /** Otra persona facturó o anuló algo: se vuelve a leer la cuenta, se conserva lo que seguía elegido y se muestra el aviso en el paso 1. */
-  async function releer(aviso: ErrorPublico): Promise<void> {
-    const respuesta = await verVista({ estadiaId });
-    if (!respuesta.ok) {
-      setErrorDeLaVista(respuesta.error);
-      return;
-    }
-    const { noches, consumos } = respuesta.dato.pendientes;
-    if (noches.length + consumos.length === 0) {
-      irA(cuenta);
-      return;
-    }
-    setLeida(respuesta.dato);
-    setVista(respuesta.dato);
-    setSeleccion((previa) => ({
-      noches: previa.noches.filter((n) => noches.some((p) => p.noche === n)),
-      consumos: previa.consumos.filter((c) => consumos.some((p) => p.cargoId === c)),
-    }));
-    envio.reiniciar();
-    setErrorDeLaVista(aviso);
-    setPaso(1);
-  }
-
-  const releerAhora = useRef(releer);
-  useEffect(() => {
-    releerAhora.current = releer;
-  });
-  const rechazoPorCambio =
-    estado.tipo === "rechazado" && estado.rechazo.codigo === CAMBIARON_LOS_DATOS
-      ? estado.rechazo
-      : null;
-  useEffect(() => {
-    if (rechazoPorCambio === null) return;
-    releerAhora.current(rechazoPorCambio).catch(() => {
-      setErrorDeLaVista(SIN_RESPUESTA);
-    });
-  }, [rechazoPorCambio]);
-
   function editado(): void {
     envio.reiniciar();
-    setErrorDeLaVista(null);
+    lectura.olvidarElError();
     if (rechazoDelPaso1) setPaso(1);
   }
 
@@ -223,22 +183,7 @@ export function PantallaDeFacturarEstadia({
       return;
     }
     editado();
-    setLeyendo(true);
-    try {
-      const respuesta = await verVista({ estadiaId, ...seleccion });
-      if (respuesta.ok) {
-        setVista(respuesta.dato);
-        setPaso(2);
-      } else if (respuesta.error.codigo === CAMBIARON_LOS_DATOS) {
-        await releer(respuesta.error);
-      } else {
-        setErrorDeLaVista(respuesta.error);
-      }
-    } catch {
-      setErrorDeLaVista(SIN_RESPUESTA);
-    } finally {
-      setLeyendo(false);
-    }
+    if (await lectura.previsualizar()) setPaso(2);
   }
 
   function tocarEmitir(): void {
@@ -281,7 +226,7 @@ export function PantallaDeFacturarEstadia({
               opciones={opcionesDeLaEstadia(diccionario, leida)}
               valor={idsElegidos(seleccion)}
               alCambiar={(ids) => {
-                setSeleccion(seleccionDe(ids));
+                lectura.elegir(seleccionDe(ids));
                 editado();
               }}
               varias
