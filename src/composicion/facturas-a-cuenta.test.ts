@@ -45,7 +45,7 @@ function armar(
   ]);
   const tx = {
     derechos: { deLaEmpresa: () => Promise.resolve({ empresaId: EMPRESA, perillas }) },
-    lecturasDeFacturasParaCargar: { autorizadasManualesDesde: pedir },
+    lecturasDeFacturasParaCargar: { autorizadasParaCargarDesde: pedir },
     facturasCargadas: {
       yaMarcadas: () =>
         Promise.resolve(new Set((opciones.marcadas ?? []).map((m) => m.toLowerCase()))),

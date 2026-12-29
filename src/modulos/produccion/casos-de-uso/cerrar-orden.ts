@@ -73,7 +73,7 @@ export function armarCerrarOrden(dependencias: DependenciasDeProduccion) {
         const confirmaciones: ControlDeStock[] = [];
         for (const c of (entrada.confirmaciones ?? []) as unknown[]) {
           if (c !== CONTROL_DE_NEGATIVO) return err("IDENTIFICADOR_INVALIDO");
-          confirmaciones.push(c);
+          confirmaciones.push(CONTROL_DE_NEGATIVO);
         }
         const leidos: {
           productoId: string;

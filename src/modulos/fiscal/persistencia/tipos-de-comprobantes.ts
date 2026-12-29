@@ -151,6 +151,8 @@ export type AltaDeComprobante = Readonly<{
   /** La versión de la representación impresa que se sella al nacer. */
   versionDeRepresentacion: number;
   creadoPor: PersonaId;
+  /** El cliente del directorio; ausente o `null`: el receptor solo queda congelado en sus columnas. */
+  receptorParteId?: string | null;
 }>;
 
 /**

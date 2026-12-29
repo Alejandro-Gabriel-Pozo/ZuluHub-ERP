@@ -36,6 +36,8 @@ export type EntradaDeComprobanteManual = Readonly<{
   servicio: PeriodoDeServicio | null;
   modoDePrecio: ModoDePrecio;
   receptor: Receptor;
+  /** El cliente del directorio al que se le emite, si es uno: queda en el comprobante y no se cambia después. Se valida que sea de la empresa. */
+  receptorParteId?: string;
   renglones: readonly RenglonAFacturar[];
   /** Los códigos tildados (DEC-FIS-045); el dominio los valida y los deja en el orden canónico. */
   condicionDeVenta: readonly string[];
@@ -70,6 +72,7 @@ export type ErrorPropioAlEmitir =
   | "CLAVE_INVALIDA"
   | "CLAVE_REUTILIZADA"
   | "PUNTO_DE_VENTA_NO_ENCONTRADO"
+  | "RECEPTOR_NO_ENCONTRADO"
   | "PUNTO_DE_VENTA_INACTIVO"
   | ErrorDeSucursalCerrada
   | ErrorDeAlcance
@@ -125,6 +128,10 @@ const condicionParaLaHuella = (
   return { condicionDeVenta: validas.ok ? validas.valor : elegidas };
 };
 
+/** El cliente entra a la huella SOLO si viene (los pedidos ya guardados no cambian): la misma clave con otro cliente no es el mismo pedido. */
+const conElCliente = (e: Readonly<{ receptorParteId?: string }>) =>
+  e.receptorParteId === undefined ? {} : { receptorParteId: e.receptorParteId };
+
 /**
  * La huella del pedido canónico (§B.4.1): SHA-256 de lo que la persona pidió (clase, punto de venta, concepto y
  * fechas, modo, receptor o asociado, renglones, motivo y condición de venta), con cantidades y precios como texto exacto.
@@ -141,7 +148,7 @@ export function huellaDelPedido(pedido: Pedido, conCondicion = true): string {
     ...condicionParaLaHuella(entrada.condicionDeVenta, conCondicion),
   };
   return pedido.clase === "FACTURA"
-    ? huellaDe({ ...comun, receptor: pedido.entrada.receptor })
+    ? huellaDe({ ...comun, receptor: pedido.entrada.receptor, ...conElCliente(pedido.entrada) })
     : huellaDe({
         ...comun,
         asociado: pedido.entrada.comprobanteAsociadoId,
@@ -168,6 +175,7 @@ export function huellaDeLaFacturaDeOrigen(
     renglones: renglones.map(renglonCanonico),
     ...condicionParaLaHuella(entrada.condicionDeVenta, conCondicion),
     receptor,
+    ...conElCliente(entrada),
     origen: { tipo: origen.tipo, id: origen.id },
   });
 }

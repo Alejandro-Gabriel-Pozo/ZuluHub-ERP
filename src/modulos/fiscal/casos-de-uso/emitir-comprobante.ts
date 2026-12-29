@@ -149,6 +149,13 @@ export async function emitirEnTx(
     return esElMismo(previo) ? ok(salidaDe(previo, true)) : err("CLAVE_REUTILIZADA");
   }
 
+  // El cliente nombrado tiene que ser uno activo de ESTA empresa (la base no lo exige). Va después de la repetición: repetir no depende de cómo quedó el cliente.
+  const parteId = pedido.clase === "FACTURA" ? pedido.entrada.receptorParteId : undefined;
+  if (parteId !== undefined) {
+    const parte = UUID.test(parteId) ? await tx.partes.obtener(empresaId, parteId) : null;
+    if (parte === null || parte.estado !== "ACTIVA") return err("RECEPTOR_NO_ENCONTRADO");
+  }
+
   // 4. El punto de venta (activo, de una sucursal abierta), el emisor, sus datos y su certificado.
   if (pv.estado !== "ACTIVO") return err("PUNTO_DE_VENTA_INACTIVO");
   // PP-E1-1 (decisión 175): el punto de venta de un documento de origen es de la sucursal de ese documento, nunca la que pida el navegador.
@@ -300,6 +307,7 @@ export async function emitirEnTx(
     huella,
     versionDeRepresentacion: VERSION_DE_REPRESENTACION_ACTUAL,
     creadoPor: contexto.personaId,
+    receptorParteId: parteId ?? null,
   });
   // El id es la clave y no había comprobante con esa clave: otro id en uso es otro comprobante con ese uuid.
   if (!alta.ok) return err("CLAVE_REUTILIZADA");

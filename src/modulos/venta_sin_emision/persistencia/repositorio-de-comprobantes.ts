@@ -29,6 +29,8 @@ export type AltaDeComprobante = Readonly<{
   exento: string;
   iva: string;
   total: string;
+  /** Solo la factura T: el IVA devuelto al turista. */
+  reintegro: string | null;
   medioDePagoId: string | null;
   aCuenta: boolean;
   referencia: string | null;
@@ -131,6 +133,7 @@ export function crearRepositorioDeComprobantesCargados(
           exento: alta.exento,
           iva: alta.iva,
           total: alta.total,
+          reintegro: alta.reintegro,
           medio_de_pago_id: alta.medioDePagoId,
           a_cuenta: alta.aCuenta,
           referencia: alta.referencia,

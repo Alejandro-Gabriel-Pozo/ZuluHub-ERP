@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-130",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "«Quitar la T vinculada»: solo gerente y administrador, con motivo; el vínculo no se borra, se compensa con un registro nuevo, y un doble clic no lo hace dos veces.",
+  "que_cambia": "Permiso comprobantes.quitar_factura_t y su nombre en Roles («Quitar la T vinculada»). Vincular es comprobantes.emitir. Las noches vuelven a quedar por facturar; no anula la factura en ARCA.",
+  "donde": "Dueño 26/12/2026, acta A-79 (cierre de factura T, 08:27, punto C; 08:31, puntos 3 y 6). Migración 0302."
+}
