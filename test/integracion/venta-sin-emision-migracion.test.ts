@@ -446,6 +446,13 @@ describe.skipIf(base === null)("migración 0154: base de venta sin emisión (SQL
           join(CARPETA_DE_MIGRACIONES, "reversiones/0154_revertir_venta_sin_emision_base.sql"),
           "utf8",
         );
+        // La factura T de una estadía (0302) cuelga del comprobante: se baja primero.
+        await c.query(
+          await readFile(
+            join(CARPETA_DE_MIGRACIONES, "reversiones/0302_revertir_factura_t_a_la_estadia.sql"),
+            "utf8",
+          ),
+        );
         // El cargo en cuenta corriente (0242) cuelga del comprobante: se baja primero.
         await c.query(
           await readFile(

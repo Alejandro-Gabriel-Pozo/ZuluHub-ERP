@@ -28,6 +28,7 @@ function Banco({
   accion,
   conPlatos = true,
   compartido = false,
+  platos: propios,
   alRecargar = () => undefined,
   alAbrir = () => undefined,
   error = null,
@@ -35,6 +36,7 @@ function Banco({
   accion: ReturnType<typeof cierre> | null;
   conPlatos?: boolean;
   compartido?: boolean;
+  platos?: readonly PlatoArmado[];
   alRecargar?: () => void;
   alAbrir?: () => void;
   error?: ErrorPublico | null;
@@ -60,7 +62,7 @@ function Banco({
   });
   return (
     <main>
-      {c.boton("c1", conPlatos ? (compartido ? compartidos : platos) : [])}
+      {c.boton("c1", propios ?? (conPlatos ? (compartido ? compartidos : platos) : []))}
       {c.hoja}
     </main>
   );
@@ -113,6 +115,28 @@ describe("Cerrar cuenta sin consumo", () => {
     });
     await expect.element(hoja).not.toBeInTheDocument();
     expect(alRecargar).toHaveBeenCalledTimes(1);
+  });
+
+  it("con platos que ya fueron a cocina pregunta qué pasó: sin elegir no se cierra, y manda lo elegido", async () => {
+    const accion = cierre({ avisos: [], yaExistia: false });
+    const enCocina = [
+      { id: "l1", quitable: false, preguntarQuePaso: true },
+    ] as unknown as readonly PlatoArmado[];
+    await render(<Banco accion={accion} platos={enCocina} />);
+    await abrir();
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "se fueron");
+    const confirmar = hoja.getByRole("button", { name: "Cerrar sin cobrar" });
+    await expect.element(confirmar).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.click(hoja.getByRole("radio", { name: "Se perdió o se consumió" }));
+    await userEvent.click(confirmar);
+    expect(accion).toHaveBeenCalledExactlyOnceWith({
+      cuentaId: "c1",
+      motivo: "se fueron",
+      lineasVistas: ["l1"],
+      destino: "SE_PERDIO",
+    });
   });
 
   it("al abrir la confirmación se olvida lo que volvió mal de otra acción", async () => {

@@ -825,6 +825,14 @@
       "decision": "DEC-PAN-122"
     }
   },
+  "ventas.error.cobro_en_factura_cargada": {
+    "porDefecto": "El cobro está en una factura cargada a mano. Desvinculalo ahí o pedíselo a quien cargue ventas.",
+    "largoMaximo": 160,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CVC-064"
+    }
+  },
   "ventas.error.ticket_en_factura": {
     "porDefecto": "El ticket está en una factura. Primero anulá la factura.",
     "usos": [

@@ -8,6 +8,7 @@ import {
   type PuertosDeLaCargaDeMateriasPrimas,
 } from "../../scripts/ejecutar-cargar-materias-primas-de-cliente";
 import { puertosRealesDeMateriasPrimas } from "../../scripts/puertos-de-la-carga-de-materias-primas";
+import { dondeFigura } from "./donde-figura";
 import { crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba } from "./entorno";
 import { crearMembresiaDeBase, crearPersonaDeBase } from "./fixtures-identidad";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
@@ -49,8 +50,10 @@ describe.skipIf(base === null)("corrida de la carga de materias primas, de punta
       await propia.destruir();
     });
     const e = await crearEmpresaActiva(entorno);
+    let gerente = "";
     if (opciones.conGerente !== false) {
       const g = await crearPersonaDeBase(dueno);
+      gerente = g.id;
       await dueno.query("update persona set usuario_auth_id = $2 where id = $1", [
         g.id,
         randomUUID(),
@@ -141,6 +144,7 @@ describe.skipIf(base === null)("corrida de la carga de materias primas, de punta
       aperturas: () => aperturas,
       dueno,
       empresa: e.empresa,
+      gerente,
       cadena: propia.base.dueno,
     };
   };
@@ -159,9 +163,11 @@ describe.skipIf(base === null)("corrida de la carga de materias primas, de punta
     expect(texto).toContain("Login efímero borrado y verificado");
   });
 
-  it("`aplicar` carga las materias primas REALES del archivo (la cuenta sale de él), controladas, con su unidad; repetirla no cambia nada; la auditoría queda a nombre del gerente", async () => {
+  it("`aplicar` carga las materias primas REALES del archivo (la cuenta sale de él), controladas, con su unidad; repetirla no cambia nada; nada figura a nombre del gerente", async () => {
     const m = await montar();
+    const antesDeCargar = await dondeFigura(m.dueno, m.gerente);
     expect(await m.correr("aplicar")).toBe(0);
+    expect(await dondeFigura(m.dueno, m.gerente)).toEqual(antesDeCargar);
     expect(await m.productos()).toBe(TOTAL);
     expect(await m.articulos()).toBe(TOTAL);
     expect(m.aperturas()).toBe(1);
@@ -186,11 +192,11 @@ describe.skipIf(base === null)("corrida de la carga de materias primas, de punta
     expect(await m.correr("aplicar")).toBe(0);
     expect(await m.huellas()).toEqual(despues);
 
-    const actores = await m.dueno.query<{ n: string }>(
-      "select count(distinct actor_persona_id) as n from auditoria_empresa where empresa_id = $1 and accion = 'PRODUCTO_CREADO'",
+    const actores = await m.dueno.query<{ actor: string | null; origen: string | null }>(
+      "select distinct actor_persona_id as actor, despues->>'_origen' as origen from auditoria_empresa where empresa_id = $1 and accion = 'PRODUCTO_CREADO'",
       [m.empresa],
     );
-    expect(actores.rows[0]?.n).toBe("1");
+    expect(actores.rows).toEqual([{ actor: null, origen: "CARGA_POR_SCRIPT" }]);
     const mapa = m.lineas.find((l) => l.startsWith("{"));
     expect(Object.keys(JSON.parse(mapa ?? "{}") as object)).toHaveLength(TOTAL);
   });

@@ -656,6 +656,12 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "facturacion_de_estadia",
       "cargo_facturado",
       "cobro_de_reserva",
+      "factura_t_de_estadia",
+      "noche_en_factura_t",
+      "quita_de_factura_t",
+      "anulacion_de_cobro_de_reserva",
+      "factura_de_sena",
+      "sena_descontada",
       "tipo_de_habitacion_de_empresa",
     ];
     const DE_LOS_DISPARADORES = [
@@ -757,6 +763,13 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "cargo_facturado_de_su_noche",
       "facturacion_total_de_sus_noches",
       "cargo_facturado_no_se_anula",
+      // Los de la factura T de una estadía (0302).
+      "factura_t_aislamiento",
+      "factura_t_persona_del_contexto",
+      "factura_t_de_su_comprobante",
+      "noche_en_factura_t_de_su_vinculo",
+      "noche_en_factura_t_de_su_estadia",
+      "factura_t_con_noches",
       "cobro_de_reserva_aislamiento",
       "cobro_de_reserva_persona_del_contexto",
       "cobro_de_reserva_estadia_viva",
@@ -764,6 +777,19 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "cobro_de_reserva_ingreso_de_la_sucursal",
       "cobro_de_reserva_sena_de_su_ingreso",
       "cobro_de_reserva_tope",
+      "anulacion_de_cobro_de_reserva_aislamiento",
+      "anulacion_de_cobro_de_reserva_persona_del_contexto",
+      "anulacion_de_cobro_de_reserva_caja",
+      "anulacion_de_cobro_de_reserva_libro",
+      "anulacion_de_cobro_de_reserva_con_factura",
+      // 0303: la factura de la seña, su descuento y la nota de crédito de esa factura.
+      "factura_de_sena_aislamiento",
+      "factura_de_sena_persona_del_contexto",
+      "factura_de_sena_de_su_cobro",
+      "sena_descontada_aislamiento",
+      "sena_descontada_hasta_lo_facturado",
+      "sena_descontada_mismo_receptor",
+      "factura_de_sena_cobro_anulado",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {

@@ -644,7 +644,7 @@ describe.skipIf(base === null)("migración 0028: ventas", () => {
       // de cada tabla el que frena.
       const todas = await intentoDelDueno(
         dueno,
-        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", "cargo_de_folio", "cargo_facturado", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
+        `truncate ${[...TABLAS, "documento_de_ticket", "ticket_de_comprobante_cargado", "cargo_de_folio", "cargo_facturado", "noche_en_factura_t", ...TABLAS_DE_SALON_Y_COMANDAS].join(", ")}`,
       );
       denegado(todas);
       if (!todas.ok) expect(todas.mensaje).toMatch(/no admite borrados|solo inserción/);

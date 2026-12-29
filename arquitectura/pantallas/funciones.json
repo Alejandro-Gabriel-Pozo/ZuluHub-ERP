@@ -1409,6 +1409,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app"
     },
+    "fiscal.quitarFacturaT": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de la factura T de la estadía va en el PR siguiente (0302, PR C), que depende de la factura de estadía con señas.",
+      "tramo": "0302, PR C: pantalla para vincular y quitar la factura T.",
+      "vence": "2027-02-15"
+    },
+    "fiscal.vincularFacturaT": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de la factura T de la estadía va en el PR siguiente (0302, PR C), que depende de la factura de estadía con señas.",
+      "tramo": "0302, PR C: pantalla para vincular y quitar la factura T.",
+      "vence": "2027-02-15"
+    },
     "fiscal.activarPuntoDeVenta": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/configuracion-fiscal"
@@ -2245,6 +2257,10 @@
     "stock.coberturaDeInsumos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
+    },
+    "ventas.stockNoDescontadoDeUnaVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
     "stock.coberturaDeUnaVenta": {
       "estado": "CON_PANTALLA",
@@ -3150,6 +3166,12 @@
     "reservas.verReserva": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.anularCobroDeEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T7, PR 1 (anular una seña): el servidor; el botón en la lista «Cobros» va en el siguiente.",
+      "tramo": "T7, segundo PR: la pantalla.",
+      "vence": "2027-03-15"
     },
     "reservas.registrarCobroDeEstadia": {
       "estado": "CON_PANTALLA",

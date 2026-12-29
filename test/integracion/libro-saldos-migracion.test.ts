@@ -1449,6 +1449,9 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0282_respuesta_de_aplicacion_sobre_pedido.sql" &&
             // 0259 (cobro de la seña) cuelga del libro (asiento_de_saldo).
             f !== "0259_cobro_de_reserva.sql" &&
+            // 0303 (la seña en la factura) cuelga de 0259.
+            f !== "0303_sena_en_la_factura.sql" &&
+            f !== "0288_anulacion_de_cobro_de_reserva.sql" &&
             f !== "0284_cuenta_de_parte_anonimizada.sql" &&
             // 0330 (candado de una factura por pedido) cuelga de 0207 y de 0281.
             f !== "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql" &&
@@ -1466,6 +1469,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0250_no_anular_ingreso_aplicado.sql" &&
             // 0251 (no anular en caja lo de compras) necesita los pagos y reintegros de proveedor (0133, 0136).
             !f.startsWith("0251_") &&
+            // 0275 (un ticket en una sola factura) reemplaza una función de 0216.
+            f !== "0275_ticket_en_una_sola_factura.sql" &&
             // 0242 (factura cargada a mano a la cuenta) cuelga del libro y de 0209.
             f !== "0242_comprobante_cargado_a_cuenta.sql"
           )

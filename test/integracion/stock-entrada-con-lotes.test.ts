@@ -171,14 +171,13 @@ describe.skipIf(base === null)("entrada con lotes", () => {
     await losLotesSuman(a.articulo);
   });
 
-  it("todo o nada: lotes que no suman, repetidos, sin vencimiento, con vencimiento pasado o en un artículo SIN control se rechazan y no escriben nada", async () => {
+  it("todo o nada: lotes que no suman, repetidos, sin vencimiento o en un artículo SIN control se rechazan y no escriben nada", async () => {
     const a = await controlado();
     const sinControl = await c.articulo(e);
     const casos: [string, unknown, string, string][] = [
       ["no suman", [lote("L-A", "4")], "5", "RENGLONES_INVALIDOS"],
       ["repetido", [lote("L-A", "2"), lote("L-A", "3")], "5", "RENGLON_REPETIDO"],
       ["sin vencimiento", [{ codigo: "L-A", cantidad: "5" }], "5", "VENCIMIENTO_REQUERIDO"],
-      ["vencimiento pasado", [lote("L-A", "5", "2000-01-01")], "5", "VENCIMIENTO_PASADO"],
       ["código inválido", [lote("L A", "5")], "5", "IDENTIFICADOR_INVALIDO"],
       ["cantidad cero", [lote("L-A", "0")], "5", "CANTIDAD_INVALIDA"],
     ];
@@ -192,6 +191,48 @@ describe.skipIf(base === null)("entrada con lotes", () => {
     expect(await c.existencia(deposito, a.articulo)).toBe("0");
     expect(await c.existencia(deposito, sinControl.articulo)).toBe("0");
     expect((await leerLotes(a.articulo)).lotes.filter((l) => !l.sinAsignar)).toHaveLength(0);
+  });
+
+  it("mercadería ya vencida: sin confirmar avisa y no escribe nada; confirmada entra una sola vez aunque llegue dos veces y queda quién siguió (dueño, 29/12/2026)", async () => {
+    const a = await controlado();
+    const clave = randomUUID();
+    const lotes = [lote("L-V", "5", "2000-01-01")];
+    const excepciones = async (empresa: string) =>
+      (
+        await c.dueno.query<{ n: string }>(
+          "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'CONTROL_EXCEPCION' and despues ->> 'lote' = 'L-V'",
+          [empresa],
+        )
+      ).rows[0]?.n;
+
+    expect(await entrar(a.producto, lotes, "5", { clave })).toEqual({
+      ok: false,
+      error: { error: "LOTE_VENCIDO_SIN_CONFIRMAR", fecha: "2000-01-01" },
+    });
+    expect(await c.existencia(deposito, a.articulo)).toBe("0");
+    expect((await leerLotes(a.articulo)).lotes.filter((l) => !l.sinAsignar)).toHaveLength(0);
+
+    const confirmado = { clave, confirmaciones: ["stock.lote_vencido"] };
+    const rs = await aLaVez(
+      c,
+      [
+        () => entrar(a.producto, lotes, "5", confirmado),
+        () => entrar(a.producto, lotes, "5", confirmado, e.administrador),
+      ],
+      0,
+    );
+    expect(rs.every((r) => r.ok)).toBe(true);
+    expect(new Set(rs.flatMap((r) => (r.ok ? [r.valor.movimientoId] : []))).size).toBe(1);
+    expect(await c.existencia(deposito, a.articulo)).toBe("5.0000");
+    expect(await resumen(a.articulo)).toEqual(
+      expect.arrayContaining([["L-V", "2000-01-01", "5.0000"]]),
+    );
+    expect(await excepciones(e.empresa)).toBe("1");
+    expect(await excepciones(otra.empresa)).toBe("0");
+    // La confirmación del lote vencido no vale para una salida, ni la de existencia negativa para una entrada.
+    expect(
+      await entrar(a.producto, lotes, "5", { confirmaciones: ["stock.existencia_negativa"] }),
+    ).toEqual({ ok: false, error: "IDENTIFICADOR_INVALIDO" });
   });
 
   it("con control de lote SIN vencimiento los lotes no piden fecha; el mismo artículo dos veces en el pedido es ambiguo", async () => {

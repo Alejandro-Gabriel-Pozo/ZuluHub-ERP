@@ -38,6 +38,11 @@ export const CATALOGO_DE_CONTROLES = {
     descripcion: "Una salida o una transferencia que deja la existencia de un artículo en negativo",
     nivelDeNacimiento: "AVISAR",
   },
+  // stock (S04, dueño 29/12/2026): la mercadería que llega ya vencida se puede registrar; entra marcada «Vencido» y no se usa para vender ni producir (DEC-STK-039).
+  "stock.lote_vencido": {
+    descripcion: "Mercadería que entra con la fecha de vencimiento ya pasada",
+    nivelDeNacimiento: "AVISAR",
+  },
   // caja (PR-I1, tercero identificado; lo verifican PR-S2 y los PR del ingreso): un ingreso, un cobro o una salida de dinero sin nadie identificado.
   "caja.ingreso_sin_identificar": {
     descripcion: "Un ingreso de dinero sin ticket ni factura sin nadie identificado",

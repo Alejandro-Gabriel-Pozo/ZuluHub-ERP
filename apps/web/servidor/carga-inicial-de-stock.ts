@@ -68,6 +68,7 @@ export async function registrarLaCargaInicialDeLaSucursal(
         depositoId: textoDe(datos, "depositoId"),
         renglones: renglonesDe(datos),
         confirmar: textoDe(datos, "confirmar"),
+        confirmarVencido: textoDe(datos, "confirmarVencido"),
       });
     }),
     RUTAS_DE_STOCK.existencias,
