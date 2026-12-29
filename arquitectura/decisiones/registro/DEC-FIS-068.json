@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-068",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El servidor rechaza una nota de crédito que, sumada a las autorizadas y en trámite, supere lo facturado, y dice cuánto hay en trámite en ARCA.",
+  "que_cambia": "En trámite: PENDIENTE, EN_VALIDACION, INCIERTO y CONFLICTO. SUPUESTO de Padre: el importe del aviso es solo lo en trámite. Sin nada en trámite, texto genérico.",
+  "donde": "Dueño 29/12/2026 (vía Padre), punto 2, opción A, y texto del punto 9. El tope en este PR y los supuestos son de Padre, 29/12/2026."
+}

@@ -1,4 +1,10 @@
-import { importeCero, restar, sumar, type Importe } from "../../../primitivas/dinero/importe";
+import {
+  importeATexto,
+  importeCero,
+  restar,
+  sumar,
+  type Importe,
+} from "../../../primitivas/dinero/importe";
 import { claseDeComprobante, type TipoDeComprobante } from "./comprobante-emitido";
 import type { Ambiente } from "./comprobante-nuevo";
 import type { EstadoDeComprobanteArca } from "./estados-de-comprobante";
@@ -9,7 +15,8 @@ import type { EstadoDeComprobanteArca } from "./estados-de-comprobante";
  * deduce siempre de las notas, nunca se guarda. Una sola regla en un solo lugar: el detalle y el listado la llaman
  * con lo que leyeron y no vuelven a decidir qué nota cuenta.
  *
- * - No hay tope: lo acreditado puede superar el total (D-11); entonces la etiqueta es `TOTAL`, sin aviso.
+ * - Al EMITIR hay tope (`excesoDeAcreditacion`, dueño 29/12/2026): autorizadas más en trámite no pasan el total. Lo ya guardado o traído de ARCA puede
+ *   superarlo; entonces la etiqueta es `TOTAL`, sin aviso.
  * - Solo restan las notas de CRÉDITO. Una nota de débito que cita al comprobante no acredita nada.
  */
 
@@ -229,5 +236,30 @@ export function faltaAcreditar(
         ),
       ),
     })),
+  };
+}
+
+/** Por qué no entra una nota de crédito: `enTramite` es lo que todavía no autorizó ARCA (texto decimal), o `null` si no hay nada en trámite. */
+export type NotaQueSupera = Readonly<{
+  codigo: "NOTA_SUPERA_LO_FACTURADO";
+  enTramite: string | null;
+}>;
+
+/**
+ * El tope de las notas de crédito (dueño, 29/12/2026): las autorizadas y las en trámite (`CUENTA_COMO_ACREDITADA`), más la `nueva`, no pasan lo
+ * facturado. Una rechazada o descartada libera su importe sola porque se calcula al leer. No cambia qué habilita devolver plata (solo las firmes).
+ */
+export function excesoDeAcreditacion(
+  facturado: Importe,
+  notas: readonly NotaParaAcreditar[],
+  nueva: Importe,
+): NotaQueSupera | null {
+  const contadas = acreditadoPor(notas, facturado, CUENTA_COMO_ACREDITADA);
+  if (sumar(contadas, nueva).unidades <= facturado.unidades) return null;
+  const firmes = acreditadoPor(notas, facturado, CUENTA_COMO_ACREDITADA_FIRME);
+  const enTramite = restar(contadas, firmes);
+  return {
+    codigo: "NOTA_SUPERA_LO_FACTURADO",
+    enTramite: enTramite.unidades === 0n ? null : importeATexto(enTramite),
   };
 }

@@ -67,6 +67,18 @@
       "decision": "DEC-FIS-001"
     }
   },
+  "error.fiscal_nota_en_tramite": {
+    "porDefecto": "Hay una nota de crédito de {importe} en trámite en ARCA.",
+    "largoMaximo": 160,
+    "marcadores": ["importe"],
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-FIS-068"
+    }
+  },
+  "error.fiscal_nota_supera_lo_facturado": {
+    "porDefecto": "Esta acción no está permitida"
+  },
   "error.fiscal_receptor_invalido_para_a": {
     "porDefecto": "Una factura A necesita el CUIT del cliente.",
     "largoMaximo": 160
