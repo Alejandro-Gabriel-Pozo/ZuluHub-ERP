@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "La factura de la seña (4a) y su nota de crédito (4b) van siempre juntas; el cobro de señas se habilita en un cliente recién cuando están las dos. La seña a cuenta del precio se factura al cobrarla.",
-  "que_cambia": "Si no llegan, o piden otro ensayo, el hotel se migra sin cobro de señas y entran después. Excepción: depósito en garantía con condiciones escritas, sigue para el contador. Sin construir.",
+  "que_cambia": "Si no llegan, o piden otro ensayo, el hotel se migra sin cobro de señas y entran después. Excepción: depósito en garantía con condiciones escritas, sigue para el contador. En revisión: DEC-FIS-091, pendiente. Sin construir.",
   "donde": "Dueño 29/12/2026 (vía Padre), punto 1. Texto completo: acta A-94."
 }

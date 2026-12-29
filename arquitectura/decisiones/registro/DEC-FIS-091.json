@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-091",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: el orden final y nota, 4a junto con 4b y facturar la seña desde Pendientes son recomendaciones, no condiciones; la seña se habilita con la perilla por cliente.",
+  "que_cambia": "Enmendaría DEC-FIS-083 y sacaría la nota de crédito automática (4b). Sin esa nota, seña y factura final declaran dos veces la misma plata si nadie la hace a mano. No se aplica sin el OK del dueño.",
+  "donde": "Lectura del orquestador, 29/12/2026. Cita literal: acta A-100."
+}
