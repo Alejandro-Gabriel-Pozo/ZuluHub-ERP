@@ -136,7 +136,6 @@ describe.skipIf(base === null)("facturación: resincronizar registra lo que ARCA
   it("dos veces a la vez: se registra una sola vez y la otra no escribe nada", async () => {
     for (let vuelta = 0; vuelta < 3; vuelta += 1) {
       const p = await bloqueada("DESFASE", true);
-      const n = p.pedido.numero;
       const resultados = await Promise.all([p.resincronizar(), p.resincronizar()]);
       expect(resultados.filter((r) => r.ok)).toHaveLength(1);
       expect(await p.autorizaciones()).toBe(1);
