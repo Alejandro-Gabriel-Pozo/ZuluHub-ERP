@@ -7,7 +7,7 @@ import {
   type ImporteJson,
 } from "../../../../../src/primitivas/dinero/importe";
 import { ARS } from "../../../../../src/primitivas/dinero/moneda";
-import { formatearCantidad, formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearCantidad, formatearImporteSinCortes } from "../../patrones/formato-fiscal";
 import {
   diferenciaDe,
   sumaDeImportes,
@@ -98,7 +98,7 @@ export function vistaDelConteo(c: ConteoDeLaCaja): VistaDelConteo {
   return {
     efectivo: {
       esperado: esperadoDelEfectivo,
-      esperadoParaMostrar: formatearImporte(esperadoDelEfectivo),
+      esperadoParaMostrar: formatearImporteSinCortes(esperadoDelEfectivo),
     },
     billetes: c.denominaciones.map((d) => ({ denominacion: d, etiqueta: etiquetaDeBillete(d) })),
     reglaDeBilletes: reglaDeBilletes(c.cantidadMaximaDeBilletes),
@@ -165,7 +165,7 @@ export function diferenciaDelEfectivo(
   const dif = diferenciaDe(total, esperado);
   return dif === null
     ? { texto: "", tono: null }
-    : { texto: formatearImporte(dif), tono: tonoDeLaDiferencia(dif) };
+    : { texto: formatearImporteSinCortes(dif), tono: tonoDeLaDiferencia(dif) };
 }
 
 /** La diferencia de un medio que no es el efectivo: «Conforme», «Sin declarar» o contado menos esperado. */
@@ -178,7 +178,7 @@ export function diferenciaDeUnMedio(
   const dif = contado === "" ? null : diferenciaDe(contado, fila.esperado);
   return dif === null
     ? { texto: texto({}, "caja.sin_declarar"), tono: null }
-    : { texto: formatearImporte(dif), tono: tonoDeLaDiferencia(dif) };
+    : { texto: formatearImporteSinCortes(dif), tono: tonoDeLaDiferencia(dif) };
 }
 
 /** Escribir el total contado de una línea la saca de «conforme» (maqueta: declarar un total anula el «conforme»). */
