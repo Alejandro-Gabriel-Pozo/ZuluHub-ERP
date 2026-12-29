@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-096",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "«Resincronizar» en el Detalle, para el gerente y delegable; antes consulta en ARCA el comprobante de ese número y, si es nuestro, lo registra y no emite otro.",
+  "que_cambia": "Reintentar y descartar tienen pantalla; no se descarta sin que ARCA conteste que no lo autorizó. Dice qué pasó y a quién pedírselo. Doble clic o dos personas: un comprobante. Libera el tope de una nota en conflicto. Antes de que el hotel facture. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-111, D1 (b), C4 y C9."
+}

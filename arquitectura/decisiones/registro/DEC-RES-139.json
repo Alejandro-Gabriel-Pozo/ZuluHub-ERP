@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-139",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El cobro de señas no se enciende hasta que existan «pendiente de resolver» y la devolución al cancelar o no presentarse.",
+  "que_cambia": "Si se cancela y la seña no queda en ningún lado, se pierde el rastro de la plata (motivo del dueño, QH-16).",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 3 (enunciado del orquestador)."
+}

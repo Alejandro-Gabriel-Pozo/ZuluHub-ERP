@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-141",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "Un toque equivocado (entrada, salida, no vino, cancelar) pide confirmación antes; recepción deshace lo suyo en la misma jornada si después no pasó nada.",
+  "que_cambia": "Nada: ni cargos, cobros, factura, ni habitación ocupada o vendida a otro. Si pasó algo, gerencia o administración, con motivo. Es un registro nuevo, no borra el anterior. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 5 (enunciado del orquestador)."
+}

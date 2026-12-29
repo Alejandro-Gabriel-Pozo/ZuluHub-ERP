@@ -6,5 +6,5 @@
   "estado": "CONFIRMADA",
   "decision": "Ajuste manual del saldo de un proveedor: motivo obligatorio, queda quién y cuándo, no se borra (se anula con un espejo) y lleva clave de idempotencia. «Debemos más» suma; «Debemos menos» resta.",
   "que_cambia": "Cómo se corrige lo que se le debe a un proveedor sin tocar facturas: un asiento de ajuste con motivo; corregir es anular y cargar otro. Repetir el pedido no duplica. Revertir: quitar los dos casos de uso.",
-  "donde": "Condiciones del dueño del 04/12/2026; brief PR-CP-5 de Diseño, relayado por el orquestador, punto 3.2"
+  "donde": "Dueño 04/12/2026, respuesta en bloque (compras, §3 B, según A-117); resumen en decisiones-del-dueno-2026-12.md del repo de documentos; brief PR-CP-5, punto 3.2."
 }

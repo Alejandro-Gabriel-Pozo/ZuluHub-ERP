@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-018",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "Si una regla la propuso la sesión u otro asistente y choca con algo que el dueño dijo con sus palabras, vale lo del dueño.",
+  "que_cambia": "El sistema avisa y el negocio decide, salvo que se duplique plata, se mezclen empresas, se salteen permisos o la norma lo prohíba.",
+  "donde": "Dueño 29/12/2026, acta A-111, «Criterio»."
+}
