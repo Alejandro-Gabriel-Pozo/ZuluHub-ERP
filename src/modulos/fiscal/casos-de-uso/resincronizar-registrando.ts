@@ -1,0 +1,230 @@
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { sumarDiasCiviles, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import { fechaDeNegocio } from "../../../primitivas/tiempo/fecha-de-negocio";
+import type { TipoDeComprobante } from "../dominio/comprobante-emitido";
+import type { Ambiente } from "../dominio/comprobante-nuevo";
+import type { DatosConsultados } from "../dominio/estados-de-comprobante";
+import { intentoId, solicitudId, type PuntoDeVentaId } from "../dominio/identificadores";
+import { coincideConLoRegistrado } from "../dominio/reconciliacion-de-comprobante";
+import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
+import {
+  encolarValidacion,
+  type TiemposLimite,
+  type TxDeFacturacion,
+} from "./contrato-de-facturacion";
+import type {
+  EmisionElectronica,
+  ErrorDeEmision,
+  PuntoDeVentaParaEmision,
+} from "./emision-electronica";
+import { consultarConLimite, idDeIntento } from "./llamadas-a-arca";
+import { contenidoEnVuelo } from "./reconciliar-comprobantes";
+
+/**
+ * Antes de resincronizar una serie se pregunta a ARCA por cada número que sus comprobantes sin resolver ya intentaron (dueño, 29/12/2026: «si es
+ * nuestro, lo registra; no emite otro»). Sin esto, un pedido que ARCA procesó tarde se reenviaría con otro número: dos comprobantes.
+ */
+
+/** Cuántos comprobantes sin resolver de la serie se preguntan en una resincronización. */
+const SIN_RESOLVER_POR_RESINCRONIZACION = 200;
+
+export type Serie = Readonly<{
+  puntoDeVentaId: PuntoDeVentaId;
+  tipo: TipoDeComprobante;
+  ambiente: Ambiente;
+}>;
+
+/** Un número que un comprobante sin resolver llegó a pedirle a ARCA, y las fechas que pudo haber llevado. */
+export type NumeroIntentado = Readonly<{
+  comprobante: ComprobanteGuardado;
+  numero: bigint;
+  fechas: readonly FechaCivil[];
+}>;
+
+/** Lo que ARCA contestó de un número intentado; `datos` solo si es el nuestro. */
+export type NumeroConsultado = NumeroIntentado &
+  Readonly<{
+    desenlace: "ENCONTRADO" | "NO_ENCONTRADO";
+    consultadoEn: Date;
+    propio: Readonly<{ datos: DatosConsultados; codigo: string; vence: FechaCivil }> | null;
+  }>;
+
+export async function numerosIntentados(
+  tx: TxDeFacturacion,
+  contexto: ContextoOperativo,
+  serie: Serie,
+): Promise<readonly NumeroIntentado[]> {
+  const { empresaId } = contexto;
+  const empresa = await tx.empresas.obtener(empresaId);
+  if (empresa === null) throw new Error(`la empresa ${empresaId} no es visible`);
+  const diaDe = (instante: Date): FechaCivil => {
+    const dia = fechaDeNegocio(instante, empresa.zonaHoraria, "00:00");
+    if (!dia.ok) throw new RangeError(`no hay fecha del intento: ${dia.error}`);
+    return dia.valor;
+  };
+  const ids = await tx.comprobantes.sinResolverDeLaSerie(
+    empresaId,
+    serie,
+    SIN_RESOLVER_POR_RESINCRONIZACION,
+  );
+  const intentados: NumeroIntentado[] = [];
+  for (const id of ids) {
+    const comprobante = await tx.comprobantes.obtener(empresaId, id);
+    if (comprobante === null) throw new Error("un comprobante listado que no existe");
+    const vistos = new Set<bigint>();
+    for (const i of await tx.intentos.delComprobante(empresaId, id)) {
+      if (i.operacion !== "AUTORIZAR" || i.numero === null || vistos.has(i.numero)) continue;
+      vistos.add(i.numero);
+      // La fecha del comprobante es la del día en que reservó: la del pedido, o la anterior si pasó la medianoche entre los dos.
+      const dia = diaDe(i.iniciadoEn);
+      const anterior = sumarDiasCiviles(dia, -1);
+      if (!anterior.ok) throw new RangeError("no hay día anterior al del intento");
+      intentados.push({ comprobante, numero: i.numero, fechas: [dia, anterior.valor] });
+    }
+  }
+  return intentados;
+}
+
+/** Pregunta por cada número. Si UNA consulta no responde, no se resincroniza: no saber no es «no está». */
+export async function consultarLosIntentados(
+  servicio: EmisionElectronica,
+  puntoDeVenta: PuntoDeVentaParaEmision,
+  tipo: TipoDeComprobante,
+  intentados: readonly NumeroIntentado[],
+  tiempos: TiemposLimite,
+  ahora: () => Date,
+): Promise<Resultado<readonly NumeroConsultado[], ErrorDeEmision>> {
+  const consultados: NumeroConsultado[] = [];
+  for (const intentado of intentados) {
+    const consultadoEn = ahora();
+    const r = await consultarConLimite(servicio, puntoDeVenta, tipo, intentado.numero, tiempos);
+    if (r.tipo === "CONSULTA_FALLIDA") {
+      return err({ codigo: "SERVICIO_NO_DISPONIBLE", detalle: r.detalle });
+    }
+    const { comprobante, numero, fechas } = intentado;
+    const esPropio =
+      r.tipo === "ENCONTRADO" &&
+      fechas.includes(r.datos.fecha) &&
+      coincideConLoRegistrado(
+        {
+          solicitud: solicitudId(comprobante.id),
+          numero,
+          fecha: r.datos.fecha,
+          contenido: contenidoEnVuelo(comprobante),
+        },
+        r.datos,
+      );
+    consultados.push({
+      ...intentado,
+      desenlace: r.tipo,
+      consultadoEn,
+      propio:
+        r.tipo === "ENCONTRADO" && esPropio
+          ? { datos: r.datos, codigo: r.codigo, vence: r.vence }
+          : null,
+    });
+  }
+  return ok(consultados);
+}
+
+/**
+ * Guarda la evidencia de las consultas y registra como autorizados los que ARCA tiene como nuestros, con su número y su CAE. Va en la MISMA
+ * transacción que la resincronización, que deja la serie al día. Si el comprobante cambió desde que se preguntó, no se escribe nada.
+ */
+export async function registrarLosPropiosEnTx(
+  tx: TxDeFacturacion,
+  contexto: ContextoOperativo,
+  consultados: readonly NumeroConsultado[],
+): Promise<Resultado<number, "VERSION_DESACTUALIZADA">> {
+  const { empresaId, personaId, ahora } = contexto;
+  const registrados = new Set<string>();
+  for (const c of consultados) {
+    const { id } = c.comprobante;
+    await tx.intentos.registrar({
+      id: intentoId(idDeIntento(id, "CONSULTAR", c.numero, c.consultadoEn)),
+      empresaId,
+      comprobanteId: id,
+      operacion: "CONSULTAR",
+      numero: c.numero,
+      desenlace: c.desenlace,
+      mensajes: [],
+      respuesta: null,
+      huellaDelPedido: null,
+      iniciadoEn: c.consultadoEn,
+      duracionEnMs: 0,
+    });
+    if (c.propio === null || registrados.has(id)) continue;
+    const actual = await tx.comprobantes.obtener(empresaId, id);
+    if (actual === null || actual.version !== c.comprobante.version) {
+      return err("VERSION_DESACTUALIZADA");
+    }
+    // La base no deja saltar a AUTORIZADO: pasa por PENDIENTE (si estaba en conflicto) y por EN_VALIDACION con el número que ARCA tiene.
+    let version = actual.version;
+    if (actual.estado === "CONFLICTO") {
+      const liberado = await tx.comprobantes.transicionar(empresaId, id, version, {
+        a: "PENDIENTE",
+      });
+      if (liberado === null) return err("VERSION_DESACTUALIZADA");
+      version = liberado.version;
+    }
+    const enValidacion = await tx.comprobantes.transicionar(empresaId, id, version, {
+      a: "EN_VALIDACION",
+      numeroReservado: c.numero,
+      fechaEmision: c.propio.datos.fecha,
+    });
+    if (enValidacion === null) return err("VERSION_DESACTUALIZADA");
+    const autorizado = await tx.comprobantes.transicionar(empresaId, id, enValidacion.version, {
+      a: "AUTORIZADO",
+      cae: c.propio.codigo,
+      caeVence: c.propio.vence,
+      autorizadoEn: ahora,
+      resueltoPor: "RECONCILIACION",
+    });
+    if (autorizado === null) return err("VERSION_DESACTUALIZADA");
+    await tx.auditoria.registrar({
+      empresaId,
+      actorPersonaId: personaId,
+      accion: "COMPROBANTE_AUTORIZADO",
+      entidad: "comprobante",
+      entidadId: id,
+      antes: { estado: actual.estado },
+      despues: {
+        estado: autorizado.estado,
+        resolucion: "AUTORIZADO_POR_CONSULTA",
+        numero: c.numero.toString(),
+        cae: c.propio.codigo,
+        caeVence: c.propio.vence,
+      },
+    });
+    registrados.add(id);
+  }
+  return ok(registrados.size);
+}
+
+/** Cuántos pendientes de la serie reencola una resincronización (el resto lo levanta la reconciliación). */
+const PENDIENTES_POR_RESINCRONIZACION = 200;
+
+/** Con la serie libre, los `PENDIENTE` que quedan vuelven a la cola; los que ARCA ya tenía quedaron autorizados y no figuran. */
+export async function reencolarLosPendientes(
+  tx: TxDeFacturacion,
+  empresaId: ContextoOperativo["empresaId"],
+  serie: Serie,
+): Promise<number> {
+  const pendientes = await tx.comprobantes.pendientes(
+    empresaId,
+    {
+      serie: {
+        puntoDeVentaId: serie.puntoDeVentaId,
+        tipo: serie.tipo,
+        ambiente: serie.ambiente,
+      },
+    },
+    PENDIENTES_POR_RESINCRONIZACION,
+  );
+  let reencolados = 0;
+  for (const id of pendientes) {
+    if (await encolarValidacion(tx, empresaId, id)) reencolados += 1;
+  }
+  return reencolados;
+}

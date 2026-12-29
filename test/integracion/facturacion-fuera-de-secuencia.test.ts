@@ -348,7 +348,7 @@ describe.skipIf(base === null)(
         });
         expect(await p.resincronizar(5n)).toEqual({
           ok: true,
-          valor: { ultimoNumero: 5n, reencolados: 1 },
+          valor: { ultimoNumero: 5n, reencolados: 1, registrados: 0 },
         });
         expect(await serie(p.e)).toMatchObject({ estado: "LIBRE", ultimo: "5" });
         expect(await p.resincronizar(5n)).toEqual({ ok: false, error: "SERIE_NO_BLOQUEADA" });
@@ -523,7 +523,7 @@ describe.skipIf(base === null)(
         p.falsa.servicioCaido = false;
         expect(await p.resincronizar(0n)).toEqual({
           ok: true,
-          valor: { ultimoNumero: 0n, reencolados: 0 },
+          valor: { ultimoNumero: 0n, reencolados: 0, registrados: 0 },
         });
         expect(await serie(p.e)).toMatchObject({ estado: "LIBRE", ultimo: "0" });
         const siguiente = await p.emitir();

@@ -785,7 +785,7 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
       ).toEqual({ ok: false, error: "ULTIMO_DISTINTO_DEL_DE_ARCA" });
       expect(
         await p.casos.resincronizarSerie(p.como(), { ...resincronizar, ultimoVistoEnArca: 1n }),
-      ).toEqual({ ok: true, valor: { ultimoNumero: 1n, reencolados: 0 } });
+      ).toEqual({ ok: true, valor: { ultimoNumero: 1n, reencolados: 0, registrados: 0 } });
       expect(await serie(p.e)).toMatchObject({ estado: "LIBRE", ultimo: "1" });
       // Repetirla: la serie ya está LIBRE, se rechaza con su nombre y no escribe ni audita de nuevo.
       const resincronizaciones = () =>
@@ -858,7 +858,7 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
           ultimoVistoEnArca: 5n,
           motivo: "desfase con ARCA",
         }),
-      ).toEqual({ ok: true, valor: { ultimoNumero: 5n, reencolados: 1 } });
+      ).toEqual({ ok: true, valor: { ultimoNumero: 5n, reencolados: 1, registrados: 0 } });
       expect((await trabajos(id)).filter((t) => t.estado === "PENDIENTE")).toHaveLength(1);
       expect(await serie(p.e)).toMatchObject({ estado: "LIBRE", ultimo: "5" });
     });
