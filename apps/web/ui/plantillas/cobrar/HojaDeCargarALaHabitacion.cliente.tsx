@@ -5,7 +5,7 @@ import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/re
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
-import { AvisoSinConfirmar } from "../../patrones/AvisoSinConfirmar";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
@@ -123,7 +123,9 @@ export function HojaDeCargarALaHabitacion({
       </div>
       {/* El rechazo sale en el pie, arriba del botón: con muchas habitaciones, al final de la lista no se vería. */}
       <div className={estilos["pie"]}>
-        {envio.estado.tipo !== "rechazado" && inesperado === null && !envio.sinRespuesta ? null : (
+        {envio.estado.tipo !== "rechazado" &&
+        inesperado === null &&
+        envio.estado.tipo !== "incierto" ? null : (
           // Con letra grande el aviso puede no entrar: se desplaza él, y con el teclado se llega a todo.
           <div
             className={estilos["avisoDelPie"]}
@@ -135,7 +137,7 @@ export function HojaDeCargarALaHabitacion({
               <Rechazo error={envio.estado.rechazo} habitacion={nombre} />
             ) : null}
             {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-            {envio.sinRespuesta ? <AvisoSinConfirmar /> : null}
+            <AvisoDeEnvio operacion="cargo_a_habitacion" envio={envio} />
           </div>
         )}
         <Boton

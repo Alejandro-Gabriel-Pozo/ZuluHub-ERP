@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
-import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
@@ -101,9 +101,7 @@ export function HojaDeAnularDevolucion({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-        {envio.sinRespuesta ? (
-          <Aviso tono="aviso">{textosDeCobrar.anularSinRespuesta}</Aviso>
-        ) : null}
+        <AvisoDeEnvio operacion="anulacion_de_devolucion" envio={envio} />
         <div className={estilosDeCobrar["acciones"]}>
           <Boton
             variante="secundaria"

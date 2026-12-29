@@ -9,7 +9,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
 import { Selector } from "../../componentes/Selector";
-import { AvisoSinConfirmar } from "../../patrones/AvisoSinConfirmar";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import estilos from "./Cobrar.module.css";
@@ -217,7 +217,7 @@ export function HojaDeVenderACuenta({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-        {envio.sinRespuesta ? <AvisoSinConfirmar /> : null}
+        <AvisoDeEnvio operacion="venta_a_cuenta" envio={envio} />
         {excede && !congelado ? (
           <Boton
             variante="secundaria"

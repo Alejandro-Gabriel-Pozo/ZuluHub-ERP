@@ -60,7 +60,7 @@ export type EnvioConClave<R, E> = Readonly<{
   sinRespuesta: boolean;
   /** `bloqueado` para un botón que deja volver a tocar cuando quedó sin respuesta (DEC-VEN-166). */
   apagado: boolean;
-  /** El motivo de ese botón: con el reintento a mano no lleva ninguno. */
+  /** El motivo de ese botón: con el resultado incierto no lleva ninguno (lo dice el aviso de la hoja). */
   motivoDelBoton: string | undefined;
   /** No se puede ni intentar (sin conexión o verificando), sin contar el pedido en vuelo: es el `deshabilitado` del botón. */
   bloqueado: boolean;
@@ -161,7 +161,7 @@ export function useEnvioConClave<R, E>(opciones: OpcionesDeEnvio<R, E>): EnvioCo
     puedeEnviar,
     sinRespuesta,
     apagado: bloqueado && !sinRespuesta,
-    motivoDelBoton: sinRespuesta ? undefined : motivoQueNoPuede,
+    motivoDelBoton: enLinea && hayIncierto ? undefined : motivoQueNoPuede,
     bloqueado,
     motivoQueNoPuede,
   };

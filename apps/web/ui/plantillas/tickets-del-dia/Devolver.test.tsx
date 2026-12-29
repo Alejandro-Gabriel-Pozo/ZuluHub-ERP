@@ -450,7 +450,7 @@ describe("las devoluciones hechas y «Anular»", () => {
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 
-  it("«Anular» una devolución: usa el texto de anular y repite la misma clave", async () => {
+  it("«Anular» una devolución: usa su texto y repite la misma clave", async () => {
     let cortada = true;
     const { anularDevolucion, elemento } = armar(CON_DEVOLUCIONES, {
       anular: () => (cortada ? Promise.reject(new Error("red cortada")) : Promise.resolve(ANULADA)),
@@ -466,7 +466,7 @@ describe("las devoluciones hechas y «Anular»", () => {
     await expect
       .element(
         page.getByText(
-          "Todavía no figura la anulación. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
+          "Todavía no figura la anulación de la devolución. Volvé a tocar “Anular”: si la anterior entró, no se anula dos veces.",
         ),
       )
       .toBeVisible();
@@ -609,7 +609,7 @@ describe("devolver y anular una devolución sin respuesta", () => {
     await expect
       .element(
         page.getByText(
-          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+          "Todavía no figura la devolución. Volvé a tocar “Devolver”: si la anterior entró, no se devuelve dos veces. No entregues la plata hasta que figure.",
         ),
       )
       .toBeVisible();

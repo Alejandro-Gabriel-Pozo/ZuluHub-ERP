@@ -295,7 +295,7 @@ describe("cobrar sin respuesta", () => {
     await expect
       .element(
         page.getByText(
-          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+          "Todavía no figura el cobro. Volvé a tocar “Cobrar”: si el anterior entró, no se cobra dos veces.",
         ),
       )
       .toBeVisible();

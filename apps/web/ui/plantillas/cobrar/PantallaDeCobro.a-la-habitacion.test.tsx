@@ -280,7 +280,7 @@ describe("cargar a la habitación sin respuesta", () => {
     await expect
       .element(
         page.getByText(
-          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+          "Todavía no figura el cargo a la habitación. Volvé a tocar “Cargar a la habitación”: si el anterior entró, no se carga dos veces.",
         ),
       )
       .toBeVisible();

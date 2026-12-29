@@ -7,7 +7,7 @@ import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
-import { AvisoSinConfirmar } from "../../patrones/AvisoSinConfirmar";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
@@ -87,6 +87,17 @@ export function HojaDeDevolver({
     rechazoAvisado.current = rechazo;
     alRechazado?.();
   }, [rechazo, alRechazado]);
+
+  // ¿Sale plata en mano? Algún importe escrito en un medio en efectivo, de los del cobro o de los sumados.
+  const saleEfectivo =
+    hoja.lineas.some(
+      (l) => l.medioTipo === "EFECTIVO" && importeEscrito(importes[claveDeLaLinea(l)] ?? ""),
+    ) ||
+    otras.some(
+      (o) =>
+        importeEscrito(o.importe) &&
+        hoja.medios.some((m) => m.medioDePagoId === o.medioId && m.medioTipo === "EFECTIVO"),
+    );
 
   const alDevolver = () => {
     const escrito = motivo.trim();
@@ -253,7 +264,7 @@ export function HojaDeDevolver({
           <ErrorDeRespuesta error={envio.estado.rechazo} />
         ) : null}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
-        {envio.sinRespuesta ? <AvisoSinConfirmar /> : null}
+        <AvisoDeEnvio operacion="devolucion" envio={envio} enEfectivo={saleEfectivo} />
         <div className={estilosDeCobrar["acciones"]}>
           <Boton
             variante="secundaria"

@@ -448,7 +448,7 @@ describe("vender a cuenta sin respuesta", () => {
     await expect
       .element(
         page.getByText(
-          "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+          "Todavía no figura la venta a cuenta. Volvé a tocar “Confirmar venta a cuenta”: si la anterior entró, no se carga dos veces.",
         ),
       )
       .toBeVisible();

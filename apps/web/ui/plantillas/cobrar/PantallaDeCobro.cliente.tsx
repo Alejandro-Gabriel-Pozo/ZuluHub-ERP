@@ -11,7 +11,7 @@ import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/diner
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
-import { AvisoSinConfirmar } from "../../patrones/AvisoSinConfirmar";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
@@ -338,7 +338,7 @@ export function PantallaDeCobro({
           {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
         </div>
         <div className={estilos["pie"]}>
-          {envio.sinRespuesta ? <AvisoSinConfirmar /> : null}
+          <AvisoDeEnvio operacion="cobro" envio={envio} />
           <Boton
             ancho="completo"
             deshabilitado={preparado.estado !== "LISTO" || !estado.listo || envio.apagado}

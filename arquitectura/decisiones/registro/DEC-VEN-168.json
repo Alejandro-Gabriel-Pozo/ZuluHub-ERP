@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-168",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Con un envío de dinero sin confirmar, cada hoja dice que verifica y después que todavía no figura y que se vuelva a tocar. Al devolver efectivo, que no se entregue la plata.",
+  "que_cambia": "Antes la hoja decía que verificaba si se registró y el botón quedaba apagado.",
+  "donde": "Dueño 28/12/2026 (vía orquestador), respuestas A1 a A5. apps/web/ui/patrones/AvisoDeEnvio.tsx"
+}
