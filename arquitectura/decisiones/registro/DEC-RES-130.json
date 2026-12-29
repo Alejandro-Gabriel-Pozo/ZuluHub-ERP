@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Al cancelar se propone según la política del hotel devolver, retener todo o parte, o dejar a favor si el cliente está identificado; la persona puede cambiarlo, con registro.",
-  "que_cambia": "Retenido más devuelto más a favor más pendiente es la seña cobrada. Una sola cancelación aunque haya doble clic o dos personas. 48 horas hasta la hora de entrada, hora argentina. Va después de migrar. SIN DECIDIR: política vigente al reservar o al cancelar.",
+  "que_cambia": "De fábrica, con menos de 48 horas (hasta la hora de entrada, hora argentina) se retiene. Retenido + devuelto + a favor + pendiente = seña cobrada. Una sola cancelación con doble clic o dos personas. Va después de migrar. SIN DECIDIR: política al reservar o al cancelar.",
   "donde": "Dueño 29/12/2026: acta A-94 punto 12 y acta A-103 punto 7."
 }
