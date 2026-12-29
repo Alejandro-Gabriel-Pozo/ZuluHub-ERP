@@ -31,6 +31,7 @@ const CONTACTO: ContactoDeLaSucursal = {
   telefono: "011 4555-1234",
   correo: null,
   web: "www.hotelcentro.com",
+  horaDeCorte: "00:00",
 };
 const BIEN: Respuesta<unknown> = { ok: true, dato: { version: 8 } };
 const conCampo = (campo: string): Respuesta<never> => ({

@@ -118,6 +118,7 @@ export const TEXTOS_DE_SESION_Y_EMPRESA = {
   "sucursal.telefono": { porDefecto: "Teléfono" },
   "sucursal.correo": { porDefecto: "Correo" },
   "sucursal.web": { porDefecto: "Web" },
+  "sucursal.hora_de_corte": { porDefecto: "Hora de corte de la jornada" },
   "sesion.estado_activa": { porDefecto: "Sesión activa" },
   "sesion.estado_por_vencer": { porDefecto: "Sesión por vencer" },
   "sesion.estado_vencida": { porDefecto: "Sesión vencida" },
@@ -200,6 +201,12 @@ export const TEXTOS_DE_SESION_Y_EMPRESA = {
   "error.ya_es_miembro": { porDefecto: "Ya sos parte de esta empresa.", largoMaximo: 120 },
   "error.rol_distinto_al_anterior": {
     porDefecto: "Ya tuviste otro rol en esta empresa. Pedile al gerente que lo resuelva.",
+    largoMaximo: 160,
+  },
+  // El texto lo redactó Caja con el criterio del dueño del 29/12/2026 (DEC-CAJ-156).
+  "error.corte_cambiaria_el_dia": {
+    porDefecto:
+      "Si se cambia ahora, cambia qué día es hoy. Guardalo más tarde, cuando hayan pasado las dos horas de corte.",
     largoMaximo: 160,
   },
   "error.empresa_no_opera": {

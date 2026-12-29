@@ -11,6 +11,11 @@ const CONTACTO_PROPOSITO: Proposito = {
   fuente:
     "Pedernal-docs/11-especificaciones/diseno-contacto-de-la-sucursal.md §4 (casos de uso) y D-98",
 };
+const CORTE_PROPOSITO: Proposito = {
+  para: "Desde qué hora empieza el día de la sucursal (caja, ventas y cierre del día).",
+  fuente:
+    "arquitectura/propuestas/auditoria-invariantes/00-mapa.md (la hora de corte de la sucursal) y DEC-CAJ-156 (dueño, 29/12/2026)",
+};
 const INVITAR = "apps/web/ui/plantillas/usuarios/FormularioDeInvitacion.cliente.tsx";
 const INVITAR_PROPOSITO: Proposito = {
   para: "Invitar por mail a una persona a la empresa, con su rol y, si es Empleado, sus sucursales (pantalla «Usuarios», tramo U2).",
@@ -62,6 +67,13 @@ export const DATOS_DE_ADMINISTRACION = {
   telefono: {
     ficha: "src/primitivas/contacto/telefono.ts",
     propositos: [CONTACTO_PROPOSITO],
+    consumidores: [CONTACTO],
+    ponerPor: ["sucursales.editar"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "hora-de-corte-de-la-sucursal": {
+    ficha: "src/modulos/empresas/dominio/sucursal.ts",
+    propositos: [CORTE_PROPOSITO],
     consumidores: [CONTACTO],
     ponerPor: ["sucursales.editar"],
     requiere: REQUIERE_ADMINISTRACION,

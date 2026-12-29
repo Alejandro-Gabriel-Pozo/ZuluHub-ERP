@@ -12,13 +12,13 @@ export default async function PaginaDeContactoDeLaSucursal() {
   return pantallaDeOperacion({ titulo: "sucursal.contacto_titulo" }, async ({ contexto }) => {
     const ficha = await cargarElContactoDeLaSucursal(contexto);
     if (!ficha.ok) return <ErrorDelDetalle error={ficha.error} />;
-    const { id, nombre, version, contacto } = ficha.dato;
+    const { id, nombre, version, contacto, horaDeCorte } = ficha.dato;
     return (
       <PantallaDeContactoDeLaSucursal
         sucursalId={id}
         nombre={nombre}
         version={version}
-        contacto={contacto}
+        contacto={{ ...contacto, horaDeCorte }}
         guardar={guardarContactoDeSucursalAccion}
         rutaAlGuardar={RUTAS_DE_CUENTA.cuenta}
         rutaAlCancelar={RUTAS_DE_CUENTA.cuenta}
