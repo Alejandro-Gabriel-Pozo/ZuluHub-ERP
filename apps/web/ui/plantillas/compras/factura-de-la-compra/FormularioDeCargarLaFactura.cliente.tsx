@@ -103,8 +103,7 @@ export function FormularioDeCargarLaFactura({
 
   const tocar = () => {
     if (!editable || completa === null) return;
-    const rechazo = estado.tipo === "rechazado" ? estado.rechazo : null;
-    const confirmado = confirmar(recepcionId, rechazo);
+    const confirmado = confirmar(recepcionId, estado);
     comprar(conConfirmado({ recepcionId, factura: completa }, "factura", confirmado));
   };
 

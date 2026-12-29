@@ -157,8 +157,7 @@ export function FormularioDeReemplazar({
 
   const tocar = () => {
     if (!editable || pedido === null || conPasosPendientes) return;
-    const rechazo = estado.tipo === "rechazado" ? estado.rechazo : null;
-    const confirmado = confirmar(Object.values(idsDelPedido)[0] ?? "", rechazo);
+    const confirmado = confirmar(Object.values(idsDelPedido)[0] ?? "", estado);
     comprar(conConfirmado({ ...idsDelPedido, ...pedido }, "factura", confirmado));
   };
 

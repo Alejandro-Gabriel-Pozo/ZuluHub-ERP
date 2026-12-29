@@ -151,8 +151,7 @@ export function PantallaDeCargarFactura({
 
   const tocar = () => {
     if (!editable || pedido === null) return;
-    const rechazo = estado.tipo === "rechazado" ? estado.rechazo : null;
-    comprar(conConfirmado(pedido, "factura", confirmar(proveedor?.id ?? "", rechazo)));
+    comprar(conConfirmado(pedido, "factura", confirmar(proveedor?.id ?? "", estado)));
   };
 
   const sinGuardar =

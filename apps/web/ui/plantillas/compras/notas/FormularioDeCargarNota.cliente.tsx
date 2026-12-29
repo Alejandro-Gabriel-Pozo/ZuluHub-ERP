@@ -284,8 +284,7 @@ export function FormularioDeCargarNota({
         ancho="completo"
         alTocar={() => {
           if (!editable || pedido === null) return;
-          const rechazo = estado.tipo === "rechazado" ? estado.rechazo : null;
-          comprar(conConfirmado(pedido, "nota", confirmar(facturaId, rechazo)));
+          comprar(conConfirmado(pedido, "nota", confirmar(facturaId, estado)));
         }}
         enviando={envio.enCurso || hecho}
         textoEnviando={textos.enviando}

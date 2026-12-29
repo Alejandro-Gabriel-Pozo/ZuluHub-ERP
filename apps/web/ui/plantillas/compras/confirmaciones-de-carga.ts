@@ -21,6 +21,9 @@ export function confirmadoDe(error: ErrorPublico | null): Confirmado {
     : {};
 }
 
+/** Lo que la pantalla sabe del último envío. */
+type EstadoDelEnvio = Readonly<{ tipo: string; rechazo?: ErrorPublico }>;
+
 /**
  * Junta lo confirmado de un aviso tras otro. `deQuien` es el proveedor o el comprobante: con otro, lo anterior no vale. Se llama en el toque del botón.
  */
@@ -29,7 +32,8 @@ export function useConfirmaciones() {
     deQuien: "",
     confirmado: {},
   });
-  return (deQuien: string, rechazo: ErrorPublico | null): Confirmado => {
+  return (deQuien: string, estado: EstadoDelEnvio): Confirmado => {
+    const rechazo = estado.tipo === "rechazado" ? (estado.rechazo ?? null) : null;
     const anterior = juntado.current.deQuien === deQuien ? juntado.current.confirmado : {};
     const confirmado = { ...anterior, ...confirmadoDe(rechazo) };
     juntado.current = { deQuien, confirmado };

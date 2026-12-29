@@ -163,7 +163,6 @@ export function PantallaDeNuevaCompra({
       comprar(armarElPedidoDeRecepcion(proveedor.id, remito, renglones, contraOrden?.ordenId));
       return;
     }
-    const rechazo = envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null;
     const pedido = armarElPedido(
       proveedor.id,
       hayDepositoAElegir ? depositoId : null,
@@ -171,7 +170,7 @@ export function PantallaDeNuevaCompra({
       renglones,
       conFactura ? facturaParaGuardar : undefined,
     );
-    comprar(conConfirmado(pedido, "factura", confirmar(proveedor.id, rechazo)));
+    comprar(conConfirmado(pedido, "factura", confirmar(proveedor.id, estado)));
   };
 
   const agregarElProducto = (productoId: string) => {

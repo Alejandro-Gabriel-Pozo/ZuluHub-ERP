@@ -141,8 +141,7 @@ export function PantallaDeNuevoGasto({
 
   const tocar = () => {
     if (!editable || pedido === null) return;
-    const rechazo = estado.tipo === "rechazado" ? estado.rechazo : null;
-    comprar(conConfirmado(pedido, "gasto", confirmar(pedido.proveedorId, rechazo)));
+    comprar(conConfirmado(pedido, "gasto", confirmar(pedido.proveedorId, estado)));
   };
 
   // Lo escrito contra la pantalla recién abierta; ni que el período se haya tocado a mano ni las marcas internas del motivo son datos (solo su texto). Guardado, se apaga antes de salir a la ficha.
