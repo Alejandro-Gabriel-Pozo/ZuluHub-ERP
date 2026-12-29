@@ -13,7 +13,7 @@ const FUENTE = { decision: "DEC-IDE-015" } as const;
 /** Avisos de error y de «sin sucursal»: los aprobó el dueño (25/12/2026). */
 const DE_LOS_AVISOS = { decision: "DEC-PAN-146" } as const;
 
-/** Las marcas para revisar: las aprobó el orquestador por delegación del dueño (29/12/2026; acta pendiente de Registro). */
+/** Las marcas para revisar: las aprobó el orquestador por delegación del dueño (29/12/2026; acta A-97). */
 const DE_LAS_MARCAS = { decision: "DEC-PAN-148" } as const;
 
 export const TEXTOS_DEL_INFORME_DE_ANULACIONES = {

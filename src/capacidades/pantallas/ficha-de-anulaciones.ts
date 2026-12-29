@@ -41,7 +41,7 @@ const YA_EXISTENTE: FuenteDeTexto = {
 };
 const DE_LAS_MARCAS: FuenteDeTexto = {
   decidio: "el orquestador, por delegación del dueño (29/12/2026: «los textos aprobalos vos»)",
-  donde: "arquitectura/decisiones/registro/DEC-PAN-148.json (acta pendiente de Registro)",
+  donde: "DEC-PAN-148 (delegación del dueño, acta A-97)",
 };
 const USO = "apps/web/ui/plantillas/anulaciones/textos-de-anulaciones.ts";
 const propio = (donde: string): TextoDeFicha => ({ usos: [USO, donde], fuente: DEL_INFORME });
