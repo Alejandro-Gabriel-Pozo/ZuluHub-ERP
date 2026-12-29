@@ -186,7 +186,7 @@ describe("PantallaDeAnulaciones", () => {
 
   it("a 360 px, con un nombre y un correo largos, «Por persona» entra entera", async () => {
     await page.viewport(360, 844);
-    const larga = "Sofía Paz (sofia.paz.recepcion@hotelesdelneuquen.example)";
+    const larga = "Sofía Paz (sofia.paz.recepcion@hotel-de-prueba.example)";
     await render(
       <PantallaDeAnulaciones
         {...PROPS}
