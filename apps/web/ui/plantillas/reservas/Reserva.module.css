@@ -288,3 +288,8 @@
   border-top: 1px solid var(--color-borde);
   font-size: var(--tipo-tamano-grande);
 }
+
+/* Con la letra muy grande en un celular angosto, un saldo de millones se achica hasta entrar en vez de partirse entre sus cifras o correr la pantalla. */
+.saldo > .importe {
+  font-size: min(1em, 9vw);
+}

@@ -9,6 +9,8 @@ import { hoyDeNegocio } from "../integracion/reloj-de-la-corrida";
 import { armarCasosDeReservas, crearEntornoDeReservas } from "../integracion/reservas-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { abrirElServicioDelSalon } from "./apoyo/servicio-abierto";
+import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 
 /**
@@ -250,6 +252,57 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.reload();
     await pagina.getByText("Se puede pasar desde el").waitFor();
     expect(await cargos()).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("desde el menú, «Calendario» → «Ver reserva» → «Registrar cobro»: con la caja abierta, cobrar una parte con doble toque deja UN cobro y se ve en la cuenta", async () => {
+    await fijarElCorteDelRecorrido(mundo.mundo.dueno, mundo.empresa);
+    // La sucursal del recorrido no tiene caja: se crea una con su efectivo y se abre por pantalla.
+    await mundo.mundo.dueno.query(
+      "insert into caja (empresa_id, sucursal_id, nombre) select $1, id, 'Caja 1' from sucursal where empresa_id = $1 order by creado_en limit 1",
+      [mundo.empresa],
+    );
+    await mundo.mundo.dueno.query(
+      "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
+      [mundo.empresa],
+    );
+    await pagina.goto(`${mundo.url}/caja`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Abrir caja" }).first().click();
+    await pagina.getByLabel("Fondo inicial").fill("0");
+    await pagina.getByRole("button", { name: "Abrir caja" }).last().click();
+    await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Calendario", exact: true }).click();
+    await pagina.waitForURL("**/reservas/calendario");
+    await pagina.waitForLoadState("networkidle");
+    await pagina
+      .getByRole("main")
+      .getByRole("region", { name: "Calendario" })
+      .getByRole("button", { name: /^Gómez, Luz/ })
+      .first()
+      .click();
+    await pagina
+      .getByRole("dialog", { name: "Gómez, Luz" })
+      .getByRole("link", { name: "Ver reserva" })
+      .click();
+    await pagina.waitForURL(/\/reservas\/reserva\?id=[0-9a-f-]{36}$/);
+    await pagina.getByRole("link", { name: "Registrar cobro" }).click();
+    await pagina.getByRole("heading", { name: "Registrar cobro" }).waitFor();
+    await pagina.getByLabel("Importe", { exact: true }).fill("500");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: /^Cobrar \$\s?500,00$/ }).dblclick();
+    await pagina.waitForURL(/\/reservas\/cuenta\?/);
+    await pagina.getByRole("heading", { name: "Cobros" }).waitFor();
+    expect(
+      await contar("select count(*)::text as n from cobro_de_reserva where empresa_id = $1"),
+    ).toBe(1);
+    expect(
+      await contar(
+        "select count(*)::text as n from movimiento_de_dinero where empresa_id = $1 and sentido = 'ENTRADA'",
+      ),
+    ).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

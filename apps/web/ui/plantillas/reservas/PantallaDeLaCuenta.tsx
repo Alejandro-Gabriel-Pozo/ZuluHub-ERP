@@ -106,6 +106,12 @@ export function PantallaDeLaCuenta({
           )}
         </div>
       )}
+      {cuenta.cobros === null ? null : (
+        <section aria-label={cuenta.cobros.titulo} className={estilos["seccion"]}>
+          <h2 className={estilos["subtitulo"]}>{cuenta.cobros.titulo}</h2>
+          <Filas renglones={cuenta.cobros.renglones} />
+        </section>
+      )}
       <p className={estilos["saldo"]}>
         <strong>{cuenta.saldo.rotulo}</strong>
         <strong className={estilos["importe"]}>{cuenta.saldo.importe}</strong>

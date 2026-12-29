@@ -2,6 +2,13 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import type { Respuesta } from "../../src/capacidades/experiencia/respuesta";
+import {
+  preguntarPorElCobro,
+  registrarElCobroDeLaEstadia,
+  verElCobroDeLaEstadia,
+  type DependenciasDeCobroDeLaEstadiaWeb,
+} from "../../src/composicion/cobro-de-la-estadia-web";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
@@ -290,6 +297,79 @@ export function casosDelCobroDeEstadia(): void {
       });
       expect(r.ok ? null : r.error).toBe("COBRO_SUPERA_EL_SALDO");
       expect(await escrito()).toEqual(antes);
+    });
+
+    it("la hoja de la pantalla: caja y saldo del servidor, doble envío un solo cobro, «¿entró?», y sus rechazos con qué hacer", async () => {
+      const d: DependenciasDeCobroDeLaEstadiaWeb = {
+        casosDeUso: () => h.casos,
+        consultas: () => h.consultas,
+        respuesta: { registrar: () => undefined },
+        cobro: () => cobro,
+        cajas: () => m.consultas,
+        nombreDeLaSucursal: () => Promise.resolve("Centro"),
+      };
+      const id = await estadia("200");
+      const hoja = await verElCobroDeLaEstadia(d, e.gerente, e.sucursal, id);
+      expect(hoja).toMatchObject({
+        ok: true,
+        dato: { saldo: "200.00", conCliente: true, sucursal: "Centro" },
+      });
+      const pedido = {
+        estadiaId: id,
+        claveIdempotencia: randomUUID(),
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto: "30.00" },
+          },
+        ],
+      };
+      const pregunta = { estadiaId: id, claveIdempotencia: pedido.claveIdempotencia };
+      const preguntar = () => preguntarPorElCobro(d, e.gerente, e.sucursal, pregunta);
+      expect(await preguntar()).toMatchObject({ ok: true, dato: { entro: false } });
+      const antes = await escrito();
+      const dos = await Promise.all([
+        registrarElCobroDeLaEstadia(d, e.gerente, e.sucursal, pedido),
+        registrarElCobroDeLaEstadia(d, e.gerente, e.sucursal, pedido),
+      ]);
+      expect(dos.map((r) => (r.ok ? r.dato.yaEstaba : null)).sort()).toEqual([false, true]);
+      expect((await escrito()).cobros).toBe(antes.cobros + 1);
+      expect((await escrito()).enCaja).toBe(antes.enCaja + 1);
+      expect(await preguntar()).toMatchObject({ ok: true, dato: { entro: true } });
+
+      const rechazo = async (correr: () => Promise<Respuesta<unknown>>) => {
+        const r = await sinEscribir(correr);
+        return (r as Respuesta<unknown>).ok
+          ? null
+          : (r as Extract<Respuesta<unknown>, { ok: false }>);
+      };
+      const nuevo = () => ({ ...pedido, claveIdempotencia: randomUUID() });
+      // Lo que el servidor no espera, la sucursal y la empresa: ni escribe ni cuenta que la estadía existe.
+      for (const [contexto, sucursal, crudo] of [
+        [e.gerente, e.sucursal, { ...nuevo(), sucursalId: e.sucursal }],
+        [e.gerente, randomUUID(), nuevo()],
+        [e.gerente, "", nuevo()],
+        [otra.gerente, otra.sucursal, nuevo()],
+      ] as const) {
+        expect(
+          await rechazo(() => registrarElCobroDeLaEstadia(d, contexto, sucursal, crudo)),
+        ).not.toBeNull();
+      }
+      expect((await verElCobroDeLaEstadia(d, e.gerente, randomUUID(), id)).ok).toBe(false);
+      expect((await preguntarPorElCobro(d, otra.gerente, otra.sucursal, pregunta)).ok).toBe(false);
+      const sinTurno = (
+        await m.dueno.query<{ id: string }>(
+          "insert into caja (empresa_id, sucursal_id, nombre) values ($1, $2, $3) returning id",
+          [e.empresa, e.sucursal, nombreUnico("Caja")],
+        )
+      ).rows[0]?.id as string;
+      expect(
+        await rechazo(() =>
+          registrarElCobroDeLaEstadia(d, e.gerente, e.sucursal, { ...nuevo(), cajaId: sinTurno }),
+        ),
+      ).toMatchObject({ error: { codigo: "VENTAS_CAJA_CERRADA" } });
     });
 
     it("0259 se revierte sin datos, avisa si se repite y se puede volver a aplicar", async () => {
