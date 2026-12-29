@@ -373,6 +373,11 @@
     "marcadores": ["importe"],
     "largoMaximo": 120
   },
+  "ventas.ticket.anular_queda_a_favor_en_parte": {
+    "porDefecto": "El cliente ya pagó {importe} de esta venta. Al anularla, le quedan {disponible} a favor: el resto ya lo usó en otra venta.",
+    "marcadores": ["importe", "disponible"],
+    "largoMaximo": 160
+  },
   "ventas.ticket.estado.saldado_con_nota_de_credito": {
     "porDefecto": "Saldado con nota de crédito"
   },

@@ -277,6 +277,63 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
     expect(Object.keys(anular.mock.calls[0]?.[0] as object)).not.toContain("cajaId");
   });
 
+  it("saldo a favor usado en parte: dice lo pagado y lo que queda, y anular no se traba", async () => {
+    const { anular, elemento } = armar(HOJA, {
+      ...FICHA,
+      estado: "EMITIDO",
+      quedaAFavorAlAnular: { moneda: "ARS", monto: "400.00" },
+      yaPagadoAlAnular: { moneda: "ARS", monto: "1000.00" },
+    });
+    // Sin respuesta todavía: el segundo toque cae con el envío en vuelo.
+    anular.mockImplementation(() => new Promise(() => {}));
+    await render(elemento);
+    await userEvent.click(boton("Anular"));
+    await expect
+      .element(
+        hoja().getByText(
+          /El cliente ya pagó \$\s1\.000,00 de esta venta\. Al anularla, le quedan \$\s400,00 a favor: el resto ya lo usó en otra venta\./,
+        ),
+      )
+      .toBeVisible();
+    expect(
+      hoja()
+        .getByText(/ese importe queda a su favor/)
+        .elements(),
+    ).toHaveLength(0);
+    await userEvent.fill(hoja().getByRole("textbox"), "Se cargó mal");
+    await userEvent.dblClick(delCuadro("Anular"));
+    await vi.waitFor(() => {
+      expect(anular).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it.each([16, 24, 28])(
+    "el aviso del saldo usado en parte entra a 360 px con DejaVu y letra de %i px, sin desborde",
+    async (letra) => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", '"DejaVu Sans"');
+      await page.viewport(360, 2400);
+      document.documentElement.style.fontSize = `${String(letra)}px`;
+      try {
+        const { elemento } = armar(HOJA, {
+          ...FICHA,
+          estado: "EMITIDO",
+          quedaAFavorAlAnular: { moneda: "ARS", monto: "999999999.99" },
+          yaPagadoAlAnular: { moneda: "ARS", monto: "999999999.99" },
+        });
+        await render(elemento);
+        await userEvent.click(boton("Anular"));
+        await expect.element(hoja().getByText(/a favor: el resto ya lo usó/)).toBeVisible();
+        const cuadro = hoja().element();
+        expect(cuadro.scrollWidth).toBeLessThanOrEqual(cuadro.clientWidth);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+      } finally {
+        document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+        document.documentElement.style.fontSize = "";
+        await page.viewport(414, 896);
+      }
+    },
+  );
+
   it("venta a cuenta con pagos: avisa cuánto queda a favor antes de anular y no ofrece devolver plata por la caja", async () => {
     for (const estado of ["EMITIDO", "COBRADO"]) {
       const { anular, elemento } = armar(HOJA, {

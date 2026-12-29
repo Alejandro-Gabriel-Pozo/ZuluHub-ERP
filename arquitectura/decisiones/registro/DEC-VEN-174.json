@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-174",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "CLIENTE",
+  "decision": "Al anular una venta a cuenta con saldo a favor ya usado en parte, el aviso dice lo pagado y lo que queda disponible. Si queda todo, sigue el texto anterior.",
+  "que_cambia": "Antes mostraba como disponible todo lo pagado aunque una parte ya se hubiera usado en otra venta.",
+  "donde": "Dueño 29/12/2026, auditoría de plata punto 24 (vía Padre); src/modulos/ventas/consultas/saldados.ts"
+}
