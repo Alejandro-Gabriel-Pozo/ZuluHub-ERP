@@ -50,10 +50,11 @@ export type NumeroConsultado = NumeroIntentado &
     propio: Readonly<{ datos: DatosConsultados; codigo: string; vence: FechaCivil }> | null;
   }>;
 
-export async function numerosIntentados(
+/** Los números que ese comprobante ya le pidió a ARCA, con las fechas que pudo haber llevado cada uno. */
+export async function numerosDelComprobante(
   tx: TxDeFacturacion,
   contexto: ContextoOperativo,
-  serie: Serie,
+  comprobante: ComprobanteGuardado,
 ): Promise<readonly NumeroIntentado[]> {
   const { empresaId } = contexto;
   const empresa = await tx.empresas.obtener(empresaId);
@@ -63,6 +64,27 @@ export async function numerosIntentados(
     if (!dia.ok) throw new RangeError(`no hay fecha del intento: ${dia.error}`);
     return dia.valor;
   };
+  const intentados: NumeroIntentado[] = [];
+  const vistos = new Set<bigint>();
+  for (const i of await tx.intentos.delComprobante(empresaId, comprobante.id)) {
+    if (i.operacion !== "AUTORIZAR" || i.numero === null || vistos.has(i.numero)) continue;
+    vistos.add(i.numero);
+    // La fecha del comprobante es la del día en que reservó: la del pedido, o la anterior si pasó la medianoche entre los dos.
+    const dia = diaDe(i.iniciadoEn);
+    const anterior = sumarDiasCiviles(dia, -1);
+    if (!anterior.ok) throw new RangeError("no hay día anterior al del intento");
+    intentados.push({ comprobante, numero: i.numero, fechas: [dia, anterior.valor] });
+  }
+  return intentados;
+}
+
+/** Los números intentados por los comprobantes sin resolver de una serie. */
+export async function numerosIntentados(
+  tx: TxDeFacturacion,
+  contexto: ContextoOperativo,
+  serie: Serie,
+): Promise<readonly NumeroIntentado[]> {
+  const { empresaId } = contexto;
   const ids = await tx.comprobantes.sinResolverDeLaSerie(
     empresaId,
     serie,
@@ -72,16 +94,7 @@ export async function numerosIntentados(
   for (const id of ids) {
     const comprobante = await tx.comprobantes.obtener(empresaId, id);
     if (comprobante === null) throw new Error("un comprobante listado que no existe");
-    const vistos = new Set<bigint>();
-    for (const i of await tx.intentos.delComprobante(empresaId, id)) {
-      if (i.operacion !== "AUTORIZAR" || i.numero === null || vistos.has(i.numero)) continue;
-      vistos.add(i.numero);
-      // La fecha del comprobante es la del día en que reservó: la del pedido, o la anterior si pasó la medianoche entre los dos.
-      const dia = diaDe(i.iniciadoEn);
-      const anterior = sumarDiasCiviles(dia, -1);
-      if (!anterior.ok) throw new RangeError("no hay día anterior al del intento");
-      intentados.push({ comprobante, numero: i.numero, fechas: [dia, anterior.valor] });
-    }
+    intentados.push(...(await numerosDelComprobante(tx, contexto, comprobante)));
   }
   return intentados;
 }
@@ -129,17 +142,34 @@ export async function consultarLosIntentados(
 }
 
 /**
- * Guarda la evidencia de las consultas y registra como autorizados los que ARCA tiene como nuestros, con su número y su CAE. Va en la MISMA
- * transacción que la resincronización, que deja la serie al día. Si el comprobante cambió desde que se preguntó, no se escribe nada.
+ * De lo que ARCA contestó, lo que es de ESE comprobante: coincide en los datos y su número no lo tiene otro comprobante nuestro. Se mira dentro de
+ * la transacción que escribe.
  */
-export async function registrarLosPropiosEnTx(
+export async function losPropios(
   tx: TxDeFacturacion,
-  contexto: ContextoOperativo,
+  empresaId: ContextoOperativo["empresaId"],
   consultados: readonly NumeroConsultado[],
-): Promise<Resultado<number, "VERSION_DESACTUALIZADA">> {
-  const { empresaId, personaId, ahora } = contexto;
-  const registrados = new Set<string>();
-  const numeros = new Set<bigint>();
+): Promise<
+  readonly (NumeroConsultado & Readonly<{ propio: NonNullable<NumeroConsultado["propio"]> }>)[]
+> {
+  const propios: (NumeroConsultado &
+    Readonly<{ propio: NonNullable<NumeroConsultado["propio"]> }>)[] = [];
+  for (const c of consultados) {
+    const { propio, comprobante: p } = c;
+    if (propio === null) continue;
+    const serie = { puntoDeVentaId: p.puntoDeVentaId, tipo: p.tipo, ambiente: p.ambiente };
+    if (await tx.comprobantes.numeroDeOtro(empresaId, serie, c.numero, p.id)) continue;
+    propios.push({ ...c, propio });
+  }
+  return propios;
+}
+
+/** La evidencia de las consultas, como intentos del comprobante. */
+export async function guardarLasConsultas(
+  tx: TxDeFacturacion,
+  empresaId: ContextoOperativo["empresaId"],
+  consultados: readonly NumeroConsultado[],
+): Promise<void> {
   for (const c of consultados) {
     const { id } = c.comprobante;
     await tx.intentos.registrar({
@@ -155,54 +185,84 @@ export async function registrarLosPropiosEnTx(
       iniciadoEn: c.consultadoEn,
       duracionEnMs: 0,
     });
+  }
+}
+
+/**
+ * Registra como autorizado, con el número y el CAE de ARCA, un comprobante `PENDIENTE` o en `CONFLICTO` que ARCA tiene como nuestro. La base no
+ * deja saltar a `AUTORIZADO`: pasa por `PENDIENTE` (si estaba en conflicto) y por `EN_VALIDACION` con ese número. Dejar la serie al día es de quien
+ * llama, en la MISMA transacción.
+ */
+export async function autorizarElPropioEnTx(
+  tx: TxDeFacturacion,
+  contexto: ContextoOperativo,
+  actual: ComprobanteGuardado,
+  numero: bigint,
+  propio: NonNullable<NumeroConsultado["propio"]>,
+): Promise<Resultado<null, "VERSION_DESACTUALIZADA">> {
+  const { empresaId, personaId, ahora } = contexto;
+  const { id } = actual;
+  let version = actual.version;
+  if (actual.estado === "CONFLICTO") {
+    const liberado = await tx.comprobantes.transicionar(empresaId, id, version, { a: "PENDIENTE" });
+    if (liberado === null) return err("VERSION_DESACTUALIZADA");
+    version = liberado.version;
+  }
+  const enValidacion = await tx.comprobantes.transicionar(empresaId, id, version, {
+    a: "EN_VALIDACION",
+    numeroReservado: numero,
+    fechaEmision: propio.datos.fecha,
+  });
+  if (enValidacion === null) return err("VERSION_DESACTUALIZADA");
+  const autorizado = await tx.comprobantes.transicionar(empresaId, id, enValidacion.version, {
+    a: "AUTORIZADO",
+    cae: propio.codigo,
+    caeVence: propio.vence,
+    autorizadoEn: ahora,
+    resueltoPor: "RECONCILIACION",
+  });
+  if (autorizado === null) return err("VERSION_DESACTUALIZADA");
+  await tx.auditoria.registrar({
+    empresaId,
+    actorPersonaId: personaId,
+    accion: "COMPROBANTE_AUTORIZADO",
+    entidad: "comprobante",
+    entidadId: id,
+    antes: { estado: actual.estado },
+    despues: {
+      estado: autorizado.estado,
+      resolucion: "AUTORIZADO_POR_CONSULTA",
+      numero: numero.toString(),
+      cae: propio.codigo,
+      caeVence: propio.vence,
+    },
+  });
+  return ok(null);
+}
+
+/**
+ * Guarda la evidencia y registra los que ARCA tiene como nuestros. Va en la MISMA transacción que la resincronización, que deja la serie al día.
+ * Si un comprobante cambió desde que se preguntó, no se escribe nada.
+ */
+export async function registrarLosPropiosEnTx(
+  tx: TxDeFacturacion,
+  contexto: ContextoOperativo,
+  consultados: readonly NumeroConsultado[],
+): Promise<Resultado<number, "VERSION_DESACTUALIZADA">> {
+  const { empresaId } = contexto;
+  await guardarLasConsultas(tx, empresaId, consultados);
+  const registrados = new Set<string>();
+  const numeros = new Set<bigint>();
+  for (const c of await losPropios(tx, empresaId, consultados)) {
+    const { id } = c.comprobante;
     // Dos pendientes idénticos que pidieron el mismo número: se registra uno solo.
-    if (c.propio === null || registrados.has(id) || numeros.has(c.numero)) continue;
-    // Si OTRO comprobante nuestro ya tiene ese número, lo que ARCA informa en él es de ese, aunque los datos sean iguales.
-    const { puntoDeVentaId, tipo, ambiente } = c.comprobante;
-    const serie = { puntoDeVentaId, tipo, ambiente };
-    if (await tx.comprobantes.numeroDeOtro(empresaId, serie, c.numero, c.comprobante.id)) continue;
+    if (registrados.has(id) || numeros.has(c.numero)) continue;
     const actual = await tx.comprobantes.obtener(empresaId, id);
     if (actual === null || actual.version !== c.comprobante.version) {
       return err("VERSION_DESACTUALIZADA");
     }
-    // La base no deja saltar a AUTORIZADO: pasa por PENDIENTE (si estaba en conflicto) y por EN_VALIDACION con el número que ARCA tiene.
-    let version = actual.version;
-    if (actual.estado === "CONFLICTO") {
-      const liberado = await tx.comprobantes.transicionar(empresaId, id, version, {
-        a: "PENDIENTE",
-      });
-      if (liberado === null) return err("VERSION_DESACTUALIZADA");
-      version = liberado.version;
-    }
-    const enValidacion = await tx.comprobantes.transicionar(empresaId, id, version, {
-      a: "EN_VALIDACION",
-      numeroReservado: c.numero,
-      fechaEmision: c.propio.datos.fecha,
-    });
-    if (enValidacion === null) return err("VERSION_DESACTUALIZADA");
-    const autorizado = await tx.comprobantes.transicionar(empresaId, id, enValidacion.version, {
-      a: "AUTORIZADO",
-      cae: c.propio.codigo,
-      caeVence: c.propio.vence,
-      autorizadoEn: ahora,
-      resueltoPor: "RECONCILIACION",
-    });
-    if (autorizado === null) return err("VERSION_DESACTUALIZADA");
-    await tx.auditoria.registrar({
-      empresaId,
-      actorPersonaId: personaId,
-      accion: "COMPROBANTE_AUTORIZADO",
-      entidad: "comprobante",
-      entidadId: id,
-      antes: { estado: actual.estado },
-      despues: {
-        estado: autorizado.estado,
-        resolucion: "AUTORIZADO_POR_CONSULTA",
-        numero: c.numero.toString(),
-        cae: c.propio.codigo,
-        caeVence: c.propio.vence,
-      },
-    });
+    const r = await autorizarElPropioEnTx(tx, contexto, actual, c.numero, c.propio);
+    if (!r.ok) return r;
     registrados.add(id);
     numeros.add(c.numero);
   }

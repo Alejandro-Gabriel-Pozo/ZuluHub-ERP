@@ -8,8 +8,21 @@ import type { ComprobanteId } from "../dominio/identificadores";
 import { exigirComprobanteEnAlcance } from "../consultas/comprobante-en-alcance";
 import { traducirErroresDeFiscal } from "../persistencia/traducir";
 import { empresaOpera } from "./comun";
-import { encolarValidacion, type DependenciasDeFacturacion } from "./contrato-de-facturacion";
+import {
+  encolarValidacion,
+  opcionesDe,
+  type DependenciasDeFacturacion,
+  type TxDeFacturacion,
+} from "./contrato-de-facturacion";
 import { DECLARACIONES_DE_FACTURACION } from "./declaraciones-de-facturacion";
+import type { ErrorDeEmision } from "./emision-electronica";
+import {
+  consultarLosIntentados,
+  guardarLasConsultas,
+  losPropios,
+  numerosDelComprobante,
+} from "./resincronizar-registrando";
+import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 
 /**
  * Descartar y reintentar un comprobante (spec H7 facturación §B.4.4). Cada uno en una transacción SERIALIZABLE,
@@ -18,7 +31,7 @@ import { DECLARACIONES_DE_FACTURACION } from "./declaraciones-de-facturacion";
  * Los dos aplican el MISMO alcance de sucursal que el Detalle (D-39, `exigirComprobanteEnAlcance`): el comprobante de una sucursal que la
  * persona no tiene se responde `COMPROBANTE_NO_ENCONTRADO`, igual que uno que no existe.
  *
- * Descartar: solo un `PENDIENTE` o un `CONFLICTO` (nunca llegó a ARCA con ese número, o lo usó otro sistema), con
+ * Descartar pregunta antes a ARCA por los números que se habían pedido (dueño, 29/12/2026). Solo un `PENDIENTE` o un `CONFLICTO`, con
  * motivo; `EN_VALIDACION` o `INCIERTO` → `COMPROBANTE_YA_ENVIADO` (hay que esperar a ARCA); dos veces → «ya
  * estaba». Si el trabajo de validación corre a la vez, SERIALIZABLE deja ganar a uno: o queda descartado sin
  * número, o en validación (y el descarte da `VERSION_DESACTUALIZADA` o `COMPROBANTE_YA_ENVIADO`).
@@ -45,59 +58,97 @@ export type ErrorPropioAlDescartar =
   | "MOTIVO_DE_DESCARTE_INVALIDO";
 
 export type ErrorAlDescartarComprobante =
-  ErrorPropioAlDescartar | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;
+  ErrorPropioAlDescartar | MotivoDeRechazo | EmpresaNoOpera | ErrorDeEmision | ErrorDePersistencia;
 
-export function armarDescartarComprobante({ transacciones, reglas }: DependenciasDeFacturacion) {
+export function armarDescartarComprobante(dependencias: DependenciasDeFacturacion) {
+  const { transacciones, reglas, emision, reloj } = dependencias;
+  type Rechazo = ErrorPropioAlDescartar | MotivoDeRechazo | EmpresaNoOpera;
+
+  /** Las comprobaciones de descartar, dentro de la transacción: valen para la lectura previa y para la escritura. */
+  async function descartable(
+    tx: TxDeFacturacion,
+    contexto: ContextoOperativo,
+    entrada: EntradaDeDescartarComprobante,
+  ): Promise<Resultado<ComprobanteGuardado | "YA_ESTABA", Rechazo>> {
+    const permiso = await exigirAccion(
+      reglas,
+      DECLARACIONES_DE_FACTURACION.descartarComprobante.accion,
+      () => tx.autorizacion.delActor(contexto),
+    );
+    if (!permiso.ok) return permiso;
+    const opera = await empresaOpera(tx, contexto.empresaId);
+    if (!opera.ok) return opera;
+    // D-39 extendido: la sucursal del comprobante contra el alcance de la persona ANTES de leer nada más; si no corresponde, lo
+    // mismo que si no existiera (nunca «ya estaba», «versión desactualizada» ni «estado no descartable»).
+    const enAlcance = await exigirComprobanteEnAlcance(tx, contexto, entrada.comprobanteId);
+    if (!enAlcance.ok) return enAlcance;
+    const c = await tx.comprobantes.obtener(contexto.empresaId, entrada.comprobanteId);
+    if (c === null) return err("COMPROBANTE_NO_ENCONTRADO");
+    if (c.estado === "DESCARTADO") return ok("YA_ESTABA");
+    if (c.estado === "EN_VALIDACION" || c.estado === "INCIERTO") {
+      return err("COMPROBANTE_YA_ENVIADO");
+    }
+    if (c.estado !== "PENDIENTE" && c.estado !== "CONFLICTO") {
+      return err("ESTADO_NO_DESCARTABLE");
+    }
+    if (c.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+    if (entrada.motivo.trim() === "") return err("MOTIVO_DE_DESCARTE_INVALIDO");
+    return ok(c);
+  }
+
   return async function descartarComprobante(
     contexto: ContextoOperativo,
     entrada: EntradaDeDescartarComprobante,
   ): Promise<Resultado<SalidaDeDescartarComprobante, ErrorAlDescartarComprobante>> {
+    // 1. Lectura: si se puede descartar y qué números llegó a pedirle a ARCA.
+    const lectura = await transacciones.ejecutar({ contexto, soloLectura: true }, async (tx) => {
+      const c = await descartable(tx, contexto, entrada);
+      if (!c.ok) return c;
+      if (c.valor === "YA_ESTABA") return ok(null);
+      const intentados = await numerosDelComprobante(tx, contexto, c.valor);
+      return ok({ comprobante: c.valor, intentados });
+    });
+    if (!lectura.ok) return traducirErroresDeFiscal(lectura, [] as const);
+    if (lectura.valor === null) return ok({ yaEstaba: true });
+    const { comprobante, intentados } = lectura.valor;
+
+    // 2. Afuera: no se descarta sin la respuesta de ARCA de que no lo autorizó (dueño, 29/12/2026). Sin número pedido no hay qué preguntar.
+    const consultados = await consultarLosIntentados(
+      emision.para(contexto.empresaId, comprobante.emisorId, comprobante.ambiente),
+      { cuit: comprobante.emisor.cuit, numero: comprobante.emisor.puntoDeVentaNumero },
+      comprobante.tipo,
+      intentados,
+      opcionesDe(dependencias).tiempos,
+      () => reloj.ahora(),
+    );
+    if (!consultados.ok) return consultados;
+
+    // 3. Escritura: las mismas comprobaciones (la versión frena a quien haya enviado o resuelto mientras tanto).
     const resultado = await transacciones.ejecutar(
       { contexto },
-      async (
-        tx,
-      ): Promise<
-        Resultado<
-          SalidaDeDescartarComprobante,
-          ErrorPropioAlDescartar | MotivoDeRechazo | EmpresaNoOpera
-        >
-      > => {
-        const permiso = await exigirAccion(
-          reglas,
-          DECLARACIONES_DE_FACTURACION.descartarComprobante.accion,
-          () => tx.autorizacion.delActor(contexto),
-        );
-        if (!permiso.ok) return permiso;
-        const opera = await empresaOpera(tx, contexto.empresaId);
-        if (!opera.ok) return opera;
-        // D-39 extendido: la sucursal del comprobante contra el alcance de la persona ANTES de leer nada más; si no corresponde, lo
-        // mismo que si no existiera (nunca «ya estaba», «versión desactualizada» ni «estado no descartable»).
-        const enAlcance = await exigirComprobanteEnAlcance(tx, contexto, entrada.comprobanteId);
-        if (!enAlcance.ok) return enAlcance;
-        const c = await tx.comprobantes.obtener(contexto.empresaId, entrada.comprobanteId);
-        if (c === null) return err("COMPROBANTE_NO_ENCONTRADO");
-        if (c.estado === "DESCARTADO") return ok({ yaEstaba: true });
-        if (c.estado === "EN_VALIDACION" || c.estado === "INCIERTO") {
-          return err("COMPROBANTE_YA_ENVIADO");
-        }
-        if (c.estado !== "PENDIENTE" && c.estado !== "CONFLICTO") {
-          return err("ESTADO_NO_DESCARTABLE");
-        }
-        if (c.version !== entrada.versionEsperada) return err("VERSION_DESACTUALIZADA");
+      async (tx): Promise<Resultado<SalidaDeDescartarComprobante, Rechazo>> => {
+        const c = await descartable(tx, contexto, entrada);
+        if (!c.ok) return c;
+        if (c.valor === "YA_ESTABA") return ok({ yaEstaba: true });
+        // ARCA lo tiene como nuestro: no se descarta; se registra al resincronizar o en el próximo envío.
+        const propios = await losPropios(tx, contexto.empresaId, consultados.valor);
+        if (propios.length > 0) return err("ESTADO_NO_DESCARTABLE");
+        await guardarLasConsultas(tx, contexto.empresaId, consultados.valor);
         const motivo = entrada.motivo.trim();
-        if (motivo === "") return err("MOTIVO_DE_DESCARTE_INVALIDO");
-        const movido = await tx.comprobantes.transicionar(contexto.empresaId, c.id, c.version, {
-          a: "DESCARTADO",
-          motivo,
-        });
+        const movido = await tx.comprobantes.transicionar(
+          contexto.empresaId,
+          c.valor.id,
+          c.valor.version,
+          { a: "DESCARTADO", motivo },
+        );
         if (movido === null) throw new Error("el comprobante cambió dentro de la transacción");
         await tx.auditoria.registrar({
           empresaId: contexto.empresaId,
           actorPersonaId: contexto.personaId,
           accion: "COMPROBANTE_DESCARTADO",
           entidad: "comprobante",
-          entidadId: c.id,
-          antes: { estado: c.estado },
+          entidadId: c.valor.id,
+          antes: { estado: c.valor.estado },
           despues: { estado: movido.estado, motivo },
         });
         return ok({ yaEstaba: false });
