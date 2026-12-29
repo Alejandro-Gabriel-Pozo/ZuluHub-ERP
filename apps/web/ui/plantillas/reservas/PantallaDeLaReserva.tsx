@@ -115,6 +115,7 @@ export function PantallaDeLaReserva({
                   verElReparto={repartos[t.id]}
                 />
               )}
+              {t.avisoDeSalida == null ? null : <p>{t.avisoDeSalida}</p>}
               {t.botones.length === 0 ? null : (
                 <AccionesDeLaHabitacion
                   titulo={t.titulo}

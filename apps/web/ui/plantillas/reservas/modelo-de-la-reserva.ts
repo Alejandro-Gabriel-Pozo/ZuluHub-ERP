@@ -21,6 +21,7 @@ import {
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
 import { enlaceALaCuenta } from "./enlace-a-la-cuenta";
 import { consumosDe } from "./consumos-de-la-habitacion";
+import { avisoAlRegistrarLaSalida, cuantasNoches } from "./noches-sin-precio";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
@@ -93,6 +94,8 @@ export type DatosDeLaReserva = Readonly<{
     camaId: string | null;
     parteId: string | null;
     precio: PrecioLeido | null;
+    /** En la casa: la salida que queda si se registra hoy (la calcula el servidor). */
+    salidaSiSaleHoy?: string | null | undefined;
   }>[];
 }>;
 
@@ -132,11 +135,6 @@ const TIPOS_DE_DOCUMENTO: Readonly<Record<string, ClaveDeTexto>> = {
   CDI: "fiscal.pantalla.documento_cdi",
   PASAPORTE: "fiscal.pantalla.documento_pasaporte",
 };
-
-const cuantasNoches = (n: number, d: DiccionarioResuelto): string =>
-  n === 1
-    ? texto(d, "reservas.calendario.noche")
-    : texto(d, "reservas.calendario.noches", { n: String(n) });
 
 const conValor = (rotulo: string, valor: string | null): DatoDelHuesped[] =>
   valor === null || valor === "" ? [] : [{ rotulo, valor }];
@@ -249,6 +247,7 @@ function tarjetaDe(
   const cliente = e.parteId === null ? undefined : extras.clientes?.find((c) => c.id === e.parteId);
   const estado = ESTADOS[e.estado];
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
+  const botones = botonesDe(e, ofertas, d);
   return {
     id: e.id,
     titulo: tituloDeLaHabitacion(e.habitacion, d),
@@ -266,7 +265,8 @@ function tarjetaDe(
       e.estado === "CANCELADA" && e.motivoDeCancelacion !== null
         ? `${texto(d, "stock.accion.motivo")}: ${e.motivoDeCancelacion}`
         : null,
-    botones: botonesDe(e, ofertas, d),
+    botones,
+    avisoDeSalida: avisoAlRegistrarLaSalida(e, botones, d),
     titular:
       e.titular === datos.huesped.titular
         ? null
