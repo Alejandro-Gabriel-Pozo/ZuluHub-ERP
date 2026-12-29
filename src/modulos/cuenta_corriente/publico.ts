@@ -199,6 +199,10 @@ export type {
   SalidaDeAnularCobranzaACuenta,
   ErrorAlAnularCobranzaACuenta,
 } from "./casos-de-uso/anular-cobranza-a-cuenta";
+export {
+  anularLaSenaEnElLibroEnTx,
+  type ErrorAlAnularLaSenaEnElLibro,
+} from "./casos-de-uso/anular-sena-en-el-libro";
 export type {
   EntradaDeAplicarSaldoAFavor,
   SalidaDeAplicarSaldoAFavor,

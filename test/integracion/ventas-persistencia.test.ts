@@ -67,6 +67,11 @@ describe.skipIf(base === null)("ventas: la persistencia contra el esquema real",
       (await leer("0254_consumos_a_la_habitacion.sql"))
         .split("-- El ticket que nace cargado")[1]
         ?.split("-- Los disparadores de las noches")[0] ?? "";
+    // De 0275 solo lo que protege a las tablas de ventas (facturar un ticket); el vínculo del cobro lo traduce ventas cargadas.
+    const de0275 =
+      (await leer("0275_ticket_en_una_sola_factura.sql")).split(
+        "CREATE FUNCTION documento_de_ticket_sin_cobro_cargado",
+      )[1] ?? "";
     const migracion = [
       ...(await Promise.all(
         [
@@ -83,6 +88,7 @@ describe.skipIf(base === null)("ventas: la persistencia contra el esquema real",
       de0242,
       de0246,
       de0254,
+      de0275,
     ].join("\n");
     const deDisparadores = [...migracion.matchAll(/CONSTRAINT = '(\w+)'/g)].map(
       (m) => m[1] as string,

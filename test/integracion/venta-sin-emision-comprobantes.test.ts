@@ -1597,6 +1597,8 @@ describe.skipIf(base === null)("venta sin emisión: comprobantes cargados", () =
         "cvc_c_sin_medio_ni_cobros",
         // 0242: un ticket que no se puede incluir en la factura.
         "ticket_de_comprobante_disponible",
+        // 0275: el cobro de una venta que ya tiene factura electrónica no se vincula.
+        "vcvc_ticket_facturado",
       ];
       const reales = [
         ...deLasTablas.map((f) => f.nombre),
