@@ -7,6 +7,7 @@ import type {
   EnvioRegistrado,
 } from "../persistencia/pedidos-guardados";
 import { esUuid } from "../persistencia/filas";
+import { cuantasPagadas, pagosDeLasLineas } from "../casos-de-uso/lectura-de-pago-del-pedido";
 import { type Lector, type RDeConsulta } from "./comun";
 import type {
   DependenciasDeConsultasDeCompras,
@@ -69,7 +70,11 @@ export type DetalleDePedido = PedidoDeLista &
         tipo: string | null;
         puntoDeVenta: number | null;
         numeroDeFactura: number | null;
+        /** Lo pagado y lo que falta de lo pedido (texto decimal); `null` si no se puede decir o el pedido está anulado. */
+        pago: Readonly<{ pagado: string; pendiente: string }> | null;
       }>)[];
+    /** Cuántas facturas del pedido están pagadas; `null` si alguna no se puede decir. */
+    pagadas: Readonly<{ n: number; de: number }> | null;
     archivos: number;
     motivoDeAnulacion: string | null;
     envios: readonly EnvioDeDetalle[];
@@ -234,7 +239,12 @@ export function armarConsultasDePedidosDePago(
             p.proveedorId,
           ]);
           const facturas = [];
-          for (const linea of await tx.pedidosDePago.lineasDe(contexto.empresaId, p.id)) {
+          const lineas = await tx.pedidosDePago.lineasDe(contexto.empresaId, p.id);
+          const pagos =
+            espejoId === null
+              ? await pagosDeLasLineas(tx, contexto, libro, p.proveedorId, lineas)
+              : null;
+          for (const linea of lineas) {
             const c = await tx.comprobantesDeProveedor.obtener(
               contexto.empresaId,
               linea.comprobanteId,
@@ -244,8 +254,10 @@ export function armarConsultasDePedidosDePago(
               tipo: c?.tipo ?? null,
               puntoDeVenta: c?.puntoDeVenta ?? null,
               numeroDeFactura: c?.numero ?? null,
+              pago: pagos?.get(linea.comprobanteId) ?? null,
             });
           }
+          const pagadas = cuantasPagadas(facturas.map((f) => f.pago));
           const cierre = await tx.cierresDePedido.de(contexto.empresaId, p.id);
           const vigente = await tx.cuentasBancarias.vigente(contexto.empresaId, p.proveedorId);
           const faltanLosDatos =
@@ -271,6 +283,7 @@ export function armarConsultasDePedidosDePago(
             });
           }
           return ok({
+            pagadas,
             avisos,
             faltanLosDatos,
             ...aLista(
