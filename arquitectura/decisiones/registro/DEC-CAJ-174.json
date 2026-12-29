@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-174",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una salida, devolución o pago que dejaría la caja bajo cero avisa y deja seguir, con registro. La caja fuerte sigue bloqueando. Textos aprobados.",
+  "que_cambia": "Cambia DEC-CAJ-100 en esos caminos: control caja.efectivo_negativo (nace en avisar). Ajustes y anulaciones siguen bloqueando. Compras queda para su entrega.",
+  "donde": "Dueño 29/12/2026 vía el orquestador, acta A-119 que asienta Registro. Aviso de caja en negativo con los botones Corregir y Registrar igual, en textos-del-efectivo-negativo.ts"
+}
