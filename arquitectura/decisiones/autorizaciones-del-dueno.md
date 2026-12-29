@@ -2536,11 +2536,22 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
 ```
 
 - Anotaciones del orquestador (no son palabras del dueño): la asociación de cada respuesta a una pregunta es INTERPRETACIÓN del orquestador sobre su archivo `preguntas-del-dia-2026-12-29.md`.
-  - 1, pregunta 7 (administración de Pagos): PENDIENTE_DE_ACLARAR. La puntuación es ambigua; el orquestador le pregunta al dueño y no se toma como decidida.
+  - 1, pregunta 7 (administración de Pagos): quedó primero como PENDIENTE_DE_ACLARAR, porque la puntuación es ambigua. DECIDIDA con la respuesta posterior, abajo.
   - 2, pregunta 8: acepta DEC-FIS-109 y DEC-FIS-120. DEC-FIS-114 sigue sin revisar.
   - 3, pregunta 10: el repositorio sigue público, sin escanear el historial.
   - 4, pregunta 11: las ramas `claude/capturas-quitar` y `claude/indice-reglas-29-12` no se tocan; las borra el dueño.
   - 5: confirmar la lista y «Cargar materias primas» quedan para después.
 - Anotaciones de Registro (no son palabras del dueño): DEC-FIS-109 y DEC-FIS-120 todavía no están en la rama de integración (están en las ramas de sus sesiones), así que su estado se cambia ahí, citando esta acta.
+- Dos mensajes posteriores del dueño (quien: dueño), como los copió el orquestador, sin que el dueño dijera a qué pregunta responde el primero:
+
+```text
+«La forma más segura con menos codigo y que sirva para la servuccion como hicimos con el pto de venta del proveedor...»
+
+«Si: que los cinco PR de administración de Pagos entran antes de migrar (28 a 39 horas más)/// asi que gestionar bien»
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - El segundo mensaje contesta la pregunta 7 y queda DECIDIDO: los cinco PR de administración de Pagos entran antes de migrar. Reemplaza el estado pendiente de «No todo a main completo», que queda citada arriba como respuesta anterior.
+  - El primero es el criterio de cómo construirlos. INTERPRETACIÓN del orquestador, no decisión del dueño: vale para las necesidades en que una referencia no existe y hoy se deja escribir libre (elegir entre las existentes o dar de alta, y el servidor rechaza lo demás) y para la forma de esos PR. No cierra ninguna decisión ajena.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
