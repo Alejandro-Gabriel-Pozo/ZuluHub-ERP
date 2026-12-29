@@ -3,7 +3,7 @@ import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/impo
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { esUuidCanonico, type EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import { CLASE_DE_LA_SENA, type Sentido } from "../dominio/clases";
+import { CLASE_DE_LA_SENA, CLASE_DEL_AJUSTE_DE_SALDO, type Sentido } from "../dominio/clases";
 import type { Reparto } from "../dominio/distribucion";
 import { estaVencida } from "../dominio/vencida";
 import { importeQueCuenta, senaRetenidaDeLaParte } from "./sena-retenida";
@@ -94,6 +94,12 @@ export interface RepositorioDeSaldos extends LecturasDeVariasPartes {
     sentido: Sentido,
     hoy: FechaCivil,
   ): Promise<CargoPendiente[]>;
+  /** ¿Queda algún cargo o crédito sin saldar (una factura, un pago, una nota)? Los ajustes a mano no cuentan, ni los anulados. Aunque el saldo dé cero. */
+  hayFacturasOPagosSinSaldar(
+    empresa: EmpresaId,
+    parteId: string,
+    sentido: Sentido,
+  ): Promise<boolean>;
   /** Los saldos a favor con algo por aplicar, y lo que les queda. */
   creditosAbiertos(
     empresa: EmpresaId,
@@ -215,6 +221,14 @@ export function crearRepositorioDeSaldos(db: Kysely<SaldosDb>): RepositorioDeSal
     async cargosAbiertos(empresa, parteId, sentido, hoy) {
       const partidas = await partidasAbiertas(db, empresa, [parteId], sentido, "CARGOS");
       return partidas.map((p) => ({ ...aPartida(p), vencida: estaVencida(p.venceEl, hoy) }));
+    },
+
+    async hayFacturasOPagosSinSaldar(empresa, parteId, sentido) {
+      for (const lado of ["CARGOS", "CREDITOS"] as const) {
+        const partidas = await partidasAbiertas(db, empresa, [parteId], sentido, lado);
+        if (partidas.some((p) => p.clase !== CLASE_DEL_AJUSTE_DE_SALDO)) return true;
+      }
+      return false;
     },
 
     async creditosAbiertos(empresa, parteId, sentido) {
