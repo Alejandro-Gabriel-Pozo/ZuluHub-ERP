@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-277",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un gasto se puede repartir en varios rubros, con importes que sumen el total exacto.",
+  "que_cambia": "Corrige DEC-COM-031 (no aprobada). Antes de construir se informan las horas y si lleva migración.",
+  "donde": "Dueño 29/12/2026, acta A-116, grupo C, punto 4."
+}

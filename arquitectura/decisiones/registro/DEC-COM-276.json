@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-276",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Pagos funciona sin correo: sin destinatario el pedido se arma igual, se descarga y se marca «enviado por otro medio», avisando que falta el destinatario.",
+  "que_cambia": "El destinatario deja de ser obligatorio. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-116, grupo C, punto 3."
+}

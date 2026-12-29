@@ -2382,3 +2382,38 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
   - CAJ-162 sigue pendiente: el dueño no la dio por aprobada.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-116. Pagos y Compras: preguntas 49 a 53 y grupo C
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS PAGOS Y COMPRAS (29/12)
+49. a. El aviso muestra los puntos de venta que ya están en la ficha, por si es un error de tipeo. Declararlo sigue siendo de gerente o administrador, y delegable. La misma factura (proveedor, tipo, punto de venta y número) no se carga dos veces.
+50. a. Marcada «Datos fiscales sin confirmar», y en pendientes. Su IVA se muestra aparte y no suma como crédito fiscal hasta confirmarlos. Al confirmar, se revisa qué facturas cambian y queda registro. La deuda con el proveedor no cambia.
+51. a. Muestra la diferencia. El motivo es opcional.
+52. a. Las dos entran en la lista cerrada. Pasame horas, y si llevan migración.
+53. a. Si llega una factura en dólares, se carga en pesos con la cotización de la factura, anotando la moneda, el importe original y la cotización. Decime si hoy hay dónde anotarlo.
+GRUPO C
+1. Espera a Stock, de acuerdo.
+2. La caja cerrada no se modifica, pero tiene que haber salida: se corrige con un movimiento de hoy que nombra el original, y la deuda vuelve a quedar pendiente. Decime si hoy se puede.
+3. CAMBIAR. Ya lo definí el 25/12: Pagos funciona completo sin correo. Sin destinatario, el pedido se arma igual, se descarga y se marca «enviado por otro medio». Avisa que falta el destinatario.
+4. No la doy por aprobada. Quiero poder repartir un gasto en varios rubros, con importes que sumen el total exacto. Decime horas, y si lleva migración, antes de construir.
+5. Sí, pero si el resultado se corta, lo dice. Nunca una planilla incompleta sin aviso.
+FALTA
+- Quiero ver también las 15 A2, aunque las haya aprobado: qué hace hoy cada una, quién la propuso, qué motivo me dieron y a quién traba.
+- De las 199 DEC-COM, separá solo las que bloquean, obligan o limitan. El resto, cuántas son.
+- El CBU de proveedores está solo en la rama de integración: tiene que figurar en la lista cerrada.
+- La caja bajo cero para pagos a proveedores: avisa, igual que la 19.
+- Confirmá que el correo saliente funciona, con una prueba a mi dirección, no a la de un proveedor.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los enunciados de las preguntas no están copiados acá. En 52 no se entiende sin ellos qué dos cosas entran en la lista: no lleva decisión.
+  - En C3 el dueño dice que lo definió el 25/12; esa frase no está en las actas ni en el registro. Vale lo que contesta acá.
+  - Según el orquestador, 49 y 50 reemplazan DEC-COM-140, DEC-COM-141 y el rechazo de un punto de venta que no está en la ficha.
+  - El bloque FALTA son pedidos de trabajo, salvo el aviso de caja bajo cero en pagos a proveedores.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
