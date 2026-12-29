@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-035",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "El control por lote queda apagado para el hotel; con la perilla apagada no se pide lote.",
+  "que_cambia": "Falta verificar que la regla 36 (lote obligatorio) no lo pida con la perilla apagada.",
+  "donde": "Dueño 29/12/2026, acta A-118, 59."
+}

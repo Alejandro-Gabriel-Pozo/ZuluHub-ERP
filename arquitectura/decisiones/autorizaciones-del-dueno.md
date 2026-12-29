@@ -2441,3 +2441,35 @@ Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
   - Sobre cortesías se asienta lo de Ventas (A-113 punto 41). Las noches de cortesía de Reservas, que piden motivo, no se cambian sin confirmarlo.
 - Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-118. Respuestas a la auditoría de Stock
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), como la copió el orquestador:
+
+```text
+RESPUESTAS A LA AUDITORÍA DE STOCK (29/12)
+D1, D2 y REGLA 4 (error de receta). Avisa y cobra. Lo que no se pudo descontar queda en una lista, «Ventas sin descontar», con producto, cantidad y motivo. Al corregir el depósito o la receta, se descuenta desde ahí, una sola vez.
+D4. Avisa y deja. Entra marcado «Vencido» y no se usa para vender ni producir.
+D5. Avisa el negativo y deja. La anulación mueve todo junto o nada.
+57. Anular y avisar. El stock vuelve al producto oculto y ofrece volver a mostrarlo. Reemplaza lo del 13/11.
+58. Avisa y deja, marcado «Cargado con fecha pasada», con las dos fechas. - Si hay un conteo posterior a esa fecha: «Hay un conteo del {fecha}. Puede que esto ya esté contado.» - No cambia conteos aplicados ni costos ya calculados.
+59. Apagada para el hotel. Decime si la regla 36 (lote obligatorio) sigue pidiéndolo con la perilla apagada: no tendría que hacerlo.
+60. Sí al aviso, NO a limitarlo por rol. Una empresa puede no usar el módulo de Compras. - El aviso dice que recibir la compra y anular el ticket ya suman solos, con acceso a cada uno. - Si hay una entrada parecida del mismo producto en los últimos días, la muestra. - Doble clic: una sola entrada.
+61. Sí, y además poder resolverlo: al «Cerrar sin consumo» con platos enviados, pregunta qué pasó, igual que al anular lo enviado (25/12, plan B). Si no se puede descontar, avisa y va a «Ventas sin descontar».
+R1, PLATO COMPARTIDO. El aviso y el listado entran ya. Pasame también horas de la solución de fondo: que no se pueda descontar dos veces.
+COMPRAS, C1 (esperaba a Stock). Anular una compra con mercadería ya consumida: avisa que el stock queda en negativo y deja. Si está pagada, primero se deshace el pago, y el mensaje lo dice.
+LISTA CERRADA - a, b, c, d, g y h: entran. - e (rinde medido) y f (packaging): ponelos aparte, con horas. Los decido al ver la lista. El packaging no se construye sin mostrarme antes el diseño. - h: si no aparece la lista de materias primas sin control, armala de nuevo.
+UNA DUDA. «La unidad después no se cambia»: ¿desde cuándo, y qué hace alguien que la cargó mal? No está entre las 40 reglas y necesita una salida.
+El resto de las 40 queda como está.
+Ya están contestadas todas las auditorías. Ahora pasame LA LISTA CERRADA completa: cada cosa, horas, si lleva migración, de qué depende y si el hotel la necesita el primer día.
+Esto NO es ningún «mergeá» ni autoriza migrar ni desplegar.
+```
+
+- Anotaciones de Registro (no son palabras del dueño):
+  - Los enunciados de D1, D2, D4, D5 y de las preguntas 57 a 61 no están copiados acá.
+  - «Lo del 13/11» del punto 57 es la entrada «Producto oculto: no se le puede sumar existencia» (`decisiones-del-dueno-2026-11.md`, repo de documentos).
+  - «La unidad después no se cambia» es una pregunta del dueño: queda SIN DECIDIR. En el repo de documentos figura el 12/11 como resuelta por el ingeniero, «a corregir por el dueño», a partir de «no cambiarle la naturaleza».
+  - El pedido de LA LISTA CERRADA es un pedido de trabajo y no lleva decisión.
+- Estas respuestas no son ningún «mergeá» ni autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

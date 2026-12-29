@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-033",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Al anular, el stock vuelve aunque el producto esté oculto: avisa y ofrece volver a mostrarlo.",
+  "que_cambia": "Reemplaza en esto la regla del 13/11 de que a un producto oculto no se le suma existencia. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-118, 57."
+}

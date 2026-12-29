@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-031",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Una mercadería vencida se puede ingresar: avisa y deja, entra marcada «Vencido» y no se usa para vender ni producir.",
+  "que_cambia": "Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-118, D4."
+}

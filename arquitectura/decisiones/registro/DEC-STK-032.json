@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-032",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Si una anulación deja el stock en negativo, avisa y deja; la anulación mueve todo junto o nada.",
+  "que_cambia": "Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-118, D5."
+}

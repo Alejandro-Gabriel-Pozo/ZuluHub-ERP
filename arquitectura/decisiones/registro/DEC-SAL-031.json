@@ -1,0 +1,10 @@
+{
+  "id": "DEC-SAL-031",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Al «Cerrar sin consumo» con platos enviados pregunta qué pasó, igual que al anular lo enviado; si no se puede descontar, avisa y va a «Ventas sin descontar».",
+  "que_cambia": "Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-118, 61."
+}

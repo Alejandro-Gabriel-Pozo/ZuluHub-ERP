@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-030",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Un error de receta no frena el cobro: avisa y cobra; lo que no se pudo descontar queda en «Ventas sin descontar», con producto, cantidad y motivo.",
+  "que_cambia": "Función nueva: necesita pantalla y ficha. Al corregir el depósito o la receta se descuenta desde ahí, una sola vez. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-118, D1, D2 y regla 4."
+}

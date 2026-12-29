@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-034",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Cargar con fecha pasada avisa y deja, marcado «Cargado con fecha pasada», con las dos fechas; si hay un conteo posterior: «Hay un conteo del (fecha). Puede que esto ya esté contado.»",
+  "que_cambia": "No cambia conteos aplicados ni costos ya calculados. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-118, 58."
+}
