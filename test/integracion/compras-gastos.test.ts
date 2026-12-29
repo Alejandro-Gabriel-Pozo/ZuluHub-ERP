@@ -701,7 +701,7 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
   const cargado = async (comprobanteId: string) =>
     (await distribucion(comprobanteId)).map((f) => f.importe).sort();
 
-  it("fuera del tope en un gasto repartido: avisa la diferencia sin escribir nada; confirmada ESA diferencia se carga sin motivo (dos veces a la vez, uno solo) y va a la sucursal de mayor importe", async () => {
+  it("fuera del tope en un gasto repartido: avisa la diferencia sin escribir nada; confirmada ESA diferencia se carga sin motivo (dos veces a la vez, uno solo) y se reparte por porcentaje", async () => {
     const m = await armar();
     const clave = nuevoId();
     const sinConfirmar = pedido(m, clave, { totalSegunFactura: "12105.00" });
@@ -725,24 +725,27 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     const [uno, dos] = await Promise.all([registrar(m, confirmado), registrar(m, confirmado)]);
     expect(valorDe(dos).comprobanteId).toBe(valorDe(uno).comprobanteId);
     expect(await gastos(m)).toBe(1);
-    expect(await cargado(valorDe(uno).comprobanteId)).toEqual(["4840.00", "7265.00"]);
+    expect(await cargado(valorDe(uno).comprobanteId)).toEqual(["4842.00", "7263.00"]);
   });
 
-  it("una diferencia negativa que dejaría en negativo a la sucursal de mayor importe es TOTAL_INVALIDO aun confirmada: no escribe nada ni consume la clave (dos veces a la vez)", async () => {
+  it("una diferencia grande de menos también va por porcentaje: confirmada, ninguna sucursal queda en negativo; sin confirmarla no escribe nada ni consume la clave", async () => {
     const m = await armar();
     const clave = nuevoId();
-    const malo = pedido(m, clave, {
-      totalSegunFactura: "100.00",
-      confirmado: { diferencia: "12000.00" },
-    });
+    const sinConfirmar = pedido(m, clave, { totalSegunFactura: "100.00" });
     const antes = [await gastos(m), await imputaciones(m), await cargos(m), await auditorias(m)];
-    const rechazados = await Promise.all([registrar(m, malo), registrar(m, malo)]);
-    expect(rechazados.map(codigoDe)).toEqual(["TOTAL_INVALIDO", "TOTAL_INVALIDO"]);
+    expect(await registrar(m, sinConfirmar)).toMatchObject({
+      ok: false,
+      error: { error: "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR", importe: "12000.00" },
+    });
     expect([await gastos(m), await imputaciones(m), await cargos(m), await auditorias(m)]).toEqual(
       antes,
     );
-    // La clave quedó libre: el mismo intento, ya corregido, entra una vez.
-    valorDe(await registrar(m, pedido(m, clave)));
+    const confirmado = {
+      ...sinConfirmar,
+      gasto: { ...sinConfirmar.gasto, confirmado: { diferencia: "12000.00" } },
+    };
+    const r = valorDe(await registrar(m, confirmado));
+    expect(await cargado(r.comprobanteId)).toEqual(["40.00", "60.00"]);
     expect(await gastos(m)).toBe(1);
   });
 

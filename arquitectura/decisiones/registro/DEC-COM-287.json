@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Con la diferencia del total fuera del tope se muestra la diferencia y se carga al confirmar; el motivo es opcional. Un gasto repartido entre sucursales también.",
-  "que_cambia": "Cambia DEC-COM-175 y 232: no se exige motivo ni se rechaza el gasto repartido. SUPUESTO: se confirma con un segundo toque; la diferencia va entera a la sucursal mayor (empate: la primera) y si la deja en negativo es TOTAL_INVALIDO.",
-  "donde": "Dueño 29/12/2026 (vía Padre), punto 51 a: «Muestra la diferencia. El motivo es opcional.», y gasto repartido aprobado el mismo día"
+  "que_cambia": "Cambia DEC-COM-175 y 232: no se exige motivo ni se rechaza el gasto repartido. La diferencia se reparte por porcentaje con la regla de centavos de DEC-COM-218. Se confirma con un segundo toque.",
+  "donde": "Dueño 29/12/2026 (vía Padre): «Muestra la diferencia. El motivo es opcional.»; sobre el reparto: «la regla que ya aprobé...» (leída por Padre como DEC-COM-218; acta A-122)."
 }

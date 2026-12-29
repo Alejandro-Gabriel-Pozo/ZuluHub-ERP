@@ -252,6 +252,64 @@ describe("el reparto del cargo del gasto", () => {
     expect(total(vacio)).toBe("TOTAL_INVALIDO");
   });
 
+  describe("la diferencia con el papel, por porcentaje (regla vigente, DEC-COM-218 y DEC-COM-287)", () => {
+    const vigente = (neto: string, papel: string, a: string, b: string) =>
+      total(
+        repartoDelCargoDelGasto(
+          calcular(neto, "NO_GRAVADO", papel),
+          [
+            { sucursalId: A, porcentaje: a },
+            { sucursalId: B, porcentaje: b },
+          ],
+          REGLA_VIGENTE,
+        ),
+      );
+
+    it("5.000 calculados y 9.000 en el papel, 60/40: 5.400 y 3.600 (ejemplo de Diseño)", () => {
+      expect(vigente("5000", "9000.00", "60", "40")).toEqual([`${A}:5400.00`, `${B}:3600.00`]);
+    });
+
+    it("de menos también va por porcentaje: 12.000 calculados y 100 en el papel, 60/40: 60 y 40", () => {
+      expect(vigente("12000", "100.00", "60", "40")).toEqual([`${A}:60.00`, `${B}:40.00`]);
+    });
+
+    it("los centavos: mayor resto; con restos iguales, el de mayor porcentaje y si siguen, el primero del orden", () => {
+      // 0,01 entre 50/50: empatan en todo, va al primero.
+      expect(vigente("100", "100.01", "50", "50")).toEqual([`${A}:50.01`, `${B}:50.00`]);
+      // 0,02 entre 25/75: restos 0,5 y 1,5 centavos empatan en el medio centavo: el de mayor porcentaje.
+      expect(vigente("100", "100.02", "25", "75")).toEqual([`${A}:25.00`, `${B}:75.02`]);
+    });
+
+    it("un total en cero en el papel no tiene cargo que repartir", () => {
+      expect(vigente("100", "0.00", "60", "40")).toBe("TOTAL_INVALIDO");
+    });
+
+    it("propiedad: las partes suman exactamente el total del papel y ninguna es negativa", () => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 1, max: 99_999_999 }),
+          fc.integer({ min: 1, max: 99_999_999 }),
+          fc.integer({ min: 1, max: 9_999 }),
+          (neto, papel, centesimas) => {
+            const texto = (c: number) => (c / 100).toFixed(2);
+            const r = repartoDelCargoDelGasto(
+              calcular(texto(neto), "NO_GRAVADO", texto(papel)),
+              [
+                { sucursalId: A, porcentaje: texto(centesimas) },
+                { sucursalId: B, porcentaje: texto(10_000 - centesimas) },
+              ],
+              REGLA_VIGENTE,
+            );
+            if (!r.ok) throw new Error(r.error);
+            const suma = r.valor.reduce((a, p) => a + BigInt(p.importe.replace(".", "")), 0n);
+            expect(suma).toBe(BigInt(papel));
+            expect(r.valor.every((p) => !p.importe.startsWith("-"))).toBe(true);
+          },
+        ),
+      );
+    });
+  });
+
   it("una imputación inválida es IMPUTACION_INVALIDA", () => {
     expect(
       total(cargoAnterior(calcular("100", "21", "121"), [{ sucursalId: A, porcentaje: "99" }])),
