@@ -325,6 +325,9 @@ const TABLAS_DE_NEGOCIO = [
   "facturacion_de_estadia", // 0301
   "cargo_facturado", // 0301
   "cobro_de_reserva", // 0259
+  "factura_t_de_estadia", // 0302
+  "noche_en_factura_t", // 0302
+  "quita_de_factura_t", // 0302
   "anulacion_de_cobro_de_reserva", // 0288
   "factura_de_sena", // 0303
   "sena_descontada", // 0303
@@ -739,6 +742,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "facturacion_de_estadia:SELECT", // 0301
           "cargo_facturado:SELECT", // 0301
           "cobro_de_reserva:SELECT", // 0259
+          "factura_t_de_estadia:SELECT", // 0302
+          "noche_en_factura_t:SELECT", // 0302
+          "quita_de_factura_t:SELECT", // 0302
           "anulacion_de_cobro_de_reserva:SELECT", // 0288
           "factura_de_sena:SELECT", // 0303
           "sena_descontada:SELECT", // 0303
@@ -3034,6 +3040,29 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cobrado_por",
             "cobrado_en",
           ].map((c) => `cobro_de_reserva.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "estadia_id",
+            "comprobante_cargado_id",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `factura_t_de_estadia.${c}`), // 0302
+          ...["empresa_id", "sucursal_id", "vinculo_id", "folio_id", "estadia_id", "cargo_id"].map(
+            (c) => `noche_en_factura_t.${c}`,
+          ), // 0302
+          ...[
+            "empresa_id",
+            "vinculo_id",
+            "folio_id",
+            "estadia_id",
+            "motivo",
+            "quitada_por",
+            "quitada_en",
+          ].map((c) => `quita_de_factura_t.${c}`), // 0302
           // 0288: la anulación de un cobro de seña
           ...[
             "id",

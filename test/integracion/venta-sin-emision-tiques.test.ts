@@ -125,7 +125,7 @@ describe.skipIf(base === null)("venta sin emisión: tiques y factura T", () => {
     expect(error(await alta([{ tipo: "FACTURA_X", numero: 1 }]))).toBe("TIPO_INVALIDO");
   });
 
-  it.each(["TIQUE_FACTURA_A", "TIQUE", "FACTURA_T"])(
+  it.each(["TIQUE_FACTURA_A", "TIQUE"])(
     "cargar a mano un %s se rechaza con TIPO_INVALIDO y no deja nada escrito",
     async (tipo) => {
       const antes = Number(

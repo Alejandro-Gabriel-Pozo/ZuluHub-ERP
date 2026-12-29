@@ -123,6 +123,22 @@ BEGIN
 END
 $$;
 
+-- La pregunta de la factura T vuelve a la de 0302 (si 0302 sigue aplicada).
+DO $do$
+BEGIN
+  IF to_regclass('public.factura_t_de_estadia') IS NOT NULL THEN
+    CREATE OR REPLACE FUNCTION public.cargo_en_factura_del_sistema(p_empresa uuid, p_cargo uuid) RETURNS boolean LANGUAGE sql STABLE
+      SET search_path = pg_catalog, public, pg_temp AS
+    $$
+      SELECT EXISTS (SELECT 1 FROM public.cargo_facturado cf
+                       JOIN public.facturacion_de_estadia f ON f.id = cf.facturacion_id AND f.empresa_id = cf.empresa_id
+                      WHERE cf.empresa_id = p_empresa AND cf.cargo_id = p_cargo
+                        AND (f.comprobante_id IS NULL OR public.factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)))
+    $$;
+  END IF;
+END
+$do$;
+
 DROP TRIGGER factura_de_sena_sin_borrado ON public.factura_de_sena;
 DROP TRIGGER factura_de_sena_sin_truncate ON public.factura_de_sena;
 DROP TRIGGER sena_descontada_sin_borrado ON public.sena_descontada;

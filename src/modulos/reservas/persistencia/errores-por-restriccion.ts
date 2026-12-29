@@ -1,3 +1,4 @@
+import { ERRORES_DE_FACTURA_T } from "./errores-de-factura-t";
 import { ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION } from "./errores-de-facturacion-por-restriccion";
 
 /**
@@ -332,6 +333,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   cargo_inmutable: "NO_TRADUCIDA",
   cargo_coherente: "NO_TRADUCIDA",
   renglon_cargado_coherente: "NO_TRADUCIDA",
+  ...ERRORES_DE_FACTURA_T,
   // La factura de la estadía y de la seña (0301 y 0303).
   ...ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION,
   // El cobro de la seña de una estadía (0259).
