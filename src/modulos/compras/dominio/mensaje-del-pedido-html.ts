@@ -1,5 +1,5 @@
 import { escaparHtml } from "./escapar-html";
-import type { ContenidoDelPedido, PALABRAS_DEL_CORREO } from "./mensaje-del-pedido";
+import { PALABRAS_DEL_CORREO, type ContenidoDelPedido } from "./mensaje-del-pedido-contenido";
 
 /**
  * El HTML del correo del pedido (maqueta v3): estilos en línea (los programas de correo descartan las hojas de estilo), ancho fluido y encabezado claro con letra oscura y borde grueso (se lee igual impreso en blanco y negro).
@@ -19,7 +19,8 @@ const numeroEntero = (rotulo: string): string => {
   return `${escaparHtml(rotulo.slice(0, corte))}<span style="white-space:nowrap">${escaparHtml(rotulo.slice(corte))}</span>`;
 };
 
-export function htmlDelPedido(c: ContenidoDelPedido, p: typeof PALABRAS_DEL_CORREO): string {
+export function htmlDelPedido(c: ContenidoDelPedido): string {
+  const p = PALABRAS_DEL_CORREO;
   const e = escaparHtml;
   const filas = c.filas
     .map((f) => {
