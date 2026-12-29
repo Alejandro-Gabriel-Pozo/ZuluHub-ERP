@@ -141,6 +141,7 @@ export function crearFacturadorDeTickets(reglas: ReglasDeEmpresa): FacturadorDeT
           vigente: v.vigente,
           motivoNoVigente: v.motivoNoVigente,
           ...(v.acreditadoEnParte === true ? { acreditadoEnParte: true as const } : {}),
+          ...(v.restoEnTramite === undefined ? {} : { restoEnTramite: v.restoEnTramite }),
         })),
       );
     },

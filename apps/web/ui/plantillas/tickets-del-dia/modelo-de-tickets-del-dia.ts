@@ -44,6 +44,8 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   totalVigente: Importe;
   emitidoPor: string | null;
   emitidoEn: string;
+  /** El comprobante vigente del ticket, para ir a hacer su nota de crédito. */
+  facturaId?: string | undefined;
   facturado: boolean;
   renglones: readonly Readonly<{
     lineaCuentaId: string;

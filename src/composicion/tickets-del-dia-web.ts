@@ -85,6 +85,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   emitidoPor: string | null;
   emitidoEn: string;
   facturado: boolean;
+  facturaId?: string;
   renglones: readonly Readonly<{
     lineaCuentaId: string;
     descripcion: string;
@@ -169,6 +170,7 @@ export function fichaDelTicketParaLaPantalla(
       emitidoPor: correoDe(f.emitidoPor),
       emitidoEn: f.emitidoEn,
       facturado: f.facturado,
+      ...(f.facturaId === undefined ? {} : { facturaId: f.facturaId }),
       ...(f.saldado === undefined ? {} : { saldado: f.saldado }),
       ...(f.quedaAFavorAlAnular === undefined
         ? {}
