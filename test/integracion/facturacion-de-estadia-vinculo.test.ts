@@ -590,9 +590,9 @@ describe.skipIf(base === null)("0301: noches facturadas de una estadía", () => 
       );
       expect(Number(antes?.total)).toBeGreaterThan(0);
       await dueno.query(migracion);
-      expect(
-        await contar("facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)"),
-      ).toEqual(antes);
+      expect(await contar("facturacion_de_estadia_sigue_valiendo(f.empresa_id, f.id)")).toEqual(
+        antes,
+      );
     } finally {
       await dueno.query("rollback");
     }
