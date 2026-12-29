@@ -14,8 +14,9 @@ import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import {
   camposDelClienteInvalidos,
   clienteDelPropuesto,
-  clienteParaIdentificar,
+  clienteTrasElRechazo,
   esElAvisoDelTope,
+  faltaLaCondicion,
   type ClienteEscrito,
 } from "./eleccion-de-emision";
 import { direccionDelDetalle } from "./filtros-del-listado";
@@ -101,13 +102,22 @@ export function PantallaDeEmitirDesdeUnTicket({
   // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
   const avisoDelTope =
     estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
-  const clienteElegido = avisoDelTope === null ? cliente : clienteParaIdentificar(cliente);
+  const { cliente: clienteElegido, hayQueIdentificar } = clienteTrasElRechazo(
+    cliente,
+    propuesto,
+    campoRechazado,
+    avisoDelTope !== null,
+  );
   const invalidos = intentoElCliente ? camposDelClienteInvalidos(clienteElegido) : null;
   const camposConError: CamposConError = {
-    numero: campoRechazado === "receptor.documento" || invalidos?.numero === true,
+    numero:
+      (campoRechazado === "receptor.documento" && !hayQueIdentificar) || invalidos?.numero === true,
     nombre: campoRechazado === "receptor.nombre" || invalidos?.nombre === true,
     domicilio: campoRechazado === "receptor.domicilio" || invalidos?.domicilio === true,
-    condicion: campoRechazado === "receptor.condicionIva",
+    condicion:
+      campoRechazado === "receptor.condicionIva" ||
+      hayQueIdentificar ||
+      (intentoElCliente && faltaLaCondicion(clienteElegido)),
   };
   const condicionConError =
     campoRechazado === "condicionDeVenta" || (intentoElCliente && condicionDeVenta.length === 0);
@@ -156,12 +166,15 @@ export function PantallaDeEmitirDesdeUnTicket({
   function seguirDelCliente(): void {
     if (
       Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean) ||
+      faltaLaCondicion(clienteElegido) ||
       condicionDeVenta.length === 0
     ) {
       setIntentoElCliente(true);
       setBloqueos((n) => n + 1);
       return;
     }
+    // Lo que se ve es lo que queda: el cliente repuesto tras un rechazo no se pierde al seguir.
+    setCliente(clienteElegido);
     editado();
     setPaso(2);
   }

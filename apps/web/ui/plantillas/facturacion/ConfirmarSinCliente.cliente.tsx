@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import {
   texto,
   type DiccionarioResuelto,
@@ -7,6 +8,7 @@ import {
 import { Boton } from "../../componentes/Boton.cliente";
 import { Superposicion } from "../../patrones/Superposicion";
 import { Texto } from "../../primitivas/Texto";
+import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "../venta/useAperturaDelCobro.cliente";
 import { vistaDeLosPasos } from "./modelo-de-emision";
 import estilos from "./PantallaDeEmitirFactura.module.css";
 
@@ -25,6 +27,16 @@ export function ConfirmarSinCliente({
   diccionario: DiccionarioResuelto;
 }>) {
   const { botones } = vistaDeLosPasos(diccionario);
+  // El botón de la hoja cae donde estaba el de la pantalla: el segundo toque de un doble toque no puede confirmar solo.
+  const recienAbierta = useRef(false);
+  useEffect(() => {
+    if (!abierta) return;
+    recienAbierta.current = true;
+    const espera = setTimeout(() => {
+      recienAbierta.current = false;
+    }, ESPERA_AL_ABRIR_EL_COBRO_MS);
+    return () => clearTimeout(espera);
+  }, [abierta]);
   return (
     <Superposicion
       abierta={abierta}
@@ -42,7 +54,12 @@ export function ConfirmarSinCliente({
           </Boton>
         </div>
         <div className={estilos["accion"]}>
-          <Boton ancho="completo" alTocar={alConfirmar}>
+          <Boton
+            ancho="completo"
+            alTocar={() => {
+              if (!recienAbierta.current) alConfirmar();
+            }}
+          >
             {botones.emitir}
           </Boton>
         </div>

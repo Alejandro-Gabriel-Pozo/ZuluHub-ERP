@@ -137,9 +137,54 @@ describe("facturar una estadía", () => {
     await userEvent.click(pregunta.getByRole("button", { name: "Volver" }));
     expect(servidor.pedidos).toHaveLength(0);
     await userEvent.click(boton("Emitir factura"));
+    // Pasada la espera del doble toque, confirmar emite.
+    await new Promise((r) => setTimeout(r, 600));
     await userEvent.click(pregunta.getByRole("button", { name: "Emitir factura" }));
     await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
     expect(servidor.pedidos[0]).toMatchObject({ sinElClientePropuesto: true });
+  });
+
+  const conPropuesto = (condicionIva: string | null): EstadiaParaFacturar => ({
+    ...VISTA,
+    clientePropuesto: {
+      nombre: "Ana Pérez",
+      documento: { tipo: condicionIva === null ? "CUIT" : "DNI", numero: "20111111112" },
+      condicionIva,
+    },
+  });
+
+  it("un doble toque en el celular no salta la pregunta: la hoja queda abierta y no se emite", async () => {
+    await page.viewport(360, 740);
+    const servidor = servidorFalso();
+    const estadia = conPropuesto("CONSUMIDOR_FINAL");
+    await render(
+      pantalla({
+        estadia,
+        emitir: servidor.emitir,
+        verVista: () => Promise.resolve({ ok: true, dato: estadia }),
+      }),
+    );
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /documento/i }),
+      "SIN_IDENTIFICAR",
+    );
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    await new Promise((r) => setTimeout(r, 150));
+    tocar(page.getByRole("dialog").getByRole("button", { name: "Emitir factura" }));
+    await new Promise((r) => setTimeout(r, 200));
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    expect(servidor.pedidos).toHaveLength(0);
+  });
+
+  it("con CUIT y sin condición cargada no pasa de paso: marca la condición", async () => {
+    await render(pantalla({ estadia: conPropuesto(null) }));
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    await expect
+      .element(page.getByRole("combobox", { name: /condición/i }))
+      .toHaveAttribute("aria-invalid", "true");
   });
 
   it("sin nada elegido no pasa a Revisar; accesible en los dos anchos", async () => {

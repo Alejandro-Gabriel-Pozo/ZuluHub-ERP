@@ -22,8 +22,9 @@ import { ConfirmarSinCliente } from "./ConfirmarSinCliente.cliente";
 import {
   camposDelClienteInvalidos,
   clienteDelPropuesto,
-  clienteParaIdentificar,
+  clienteTrasElRechazo,
   esElAvisoDelTope,
+  faltaLaCondicion,
   type ClienteEscrito,
 } from "./eleccion-de-emision";
 import { direccionDelDetalle } from "./filtros-del-listado";
@@ -125,13 +126,22 @@ export function PantallaDeFacturarEstadia({
   const campoRechazado = estado.tipo === "rechazado" ? (estado.rechazo.campo ?? null) : null;
   const avisoDelTope =
     estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
-  const clienteElegido = avisoDelTope === null ? cliente : clienteParaIdentificar(cliente);
+  const { cliente: clienteElegido, hayQueIdentificar } = clienteTrasElRechazo(
+    cliente,
+    propuesto,
+    campoRechazado,
+    avisoDelTope !== null,
+  );
   const invalidos = intento ? camposDelClienteInvalidos(clienteElegido) : null;
   const camposConError: CamposConError = {
-    numero: campoRechazado === "receptor.documento" || invalidos?.numero === true,
+    numero:
+      (campoRechazado === "receptor.documento" && !hayQueIdentificar) || invalidos?.numero === true,
     nombre: campoRechazado === "receptor.nombre" || invalidos?.nombre === true,
     domicilio: campoRechazado === "receptor.domicilio" || invalidos?.domicilio === true,
-    condicion: campoRechazado === "receptor.condicionIva",
+    condicion:
+      campoRechazado === "receptor.condicionIva" ||
+      hayQueIdentificar ||
+      (intento && faltaLaCondicion(clienteElegido)),
   };
   const rechazoDelPaso1 = [
     "receptor.documento",
@@ -176,11 +186,14 @@ export function PantallaDeFacturarEstadia({
     if (
       nadaElegido ||
       condicionDeVenta.length === 0 ||
-      Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean)
+      Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean) ||
+      faltaLaCondicion(clienteElegido)
     ) {
       setIntento(true);
       return;
     }
+    // Lo que se ve es lo que queda: el cliente repuesto tras un rechazo no se pierde al seguir.
+    setCliente(clienteElegido);
     editado();
     if (await lectura.previsualizar()) setPaso(2);
   }

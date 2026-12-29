@@ -87,6 +87,32 @@ export function clienteDelPropuesto(c: ClientePropuestoParaLaPantalla | null): C
       };
 }
 
+/** Con un documento, la condición frente al IVA hay que elegirla: se marca antes de pasar de paso, no recién al emitir. */
+export const faltaLaCondicion = (c: ClienteEscrito): boolean =>
+  c.documento !== "SIN_IDENTIFICAR" && c.condicionIva === "";
+
+/**
+ * El cliente que se muestra cuando el servidor no aceptó sacarle el nombre al propuesto: vuelve entero (documento, nombre y condición) para que se vea qué revisar.
+ * `hayQueIdentificar`: lo rechazó por quién es (exento o no alcanzado) y no por el tope; ahí se marca la condición, que es el campo a la vista.
+ */
+export function clienteTrasElRechazo(
+  cliente: ClienteEscrito,
+  propuesto: ClientePropuestoParaLaPantalla | null,
+  campoRechazado: string | null,
+  porElTope: boolean,
+): Readonly<{ cliente: ClienteEscrito; hayQueIdentificar: boolean }> {
+  const rechazaronSacarlo =
+    propuesto !== null &&
+    cliente.documento === "SIN_IDENTIFICAR" &&
+    (porElTope || campoRechazado === "receptor.documento");
+  if (rechazaronSacarlo)
+    return { cliente: clienteDelPropuesto(propuesto), hayQueIdentificar: !porElTope };
+  return {
+    cliente: porElTope ? clienteParaIdentificar(cliente) : cliente,
+    hayQueIdentificar: false,
+  };
+}
+
 export function conDocumento(c: ClienteEscrito, documento: DocumentoElegido): ClienteEscrito {
   // Cada tipo escribe y da formato distinto a su número: al cambiar de tipo se limpia (recortar un CUIT a DNI dejaría un documento válido pero equivocado).
   return { ...c, documento, numero: "" };
