@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Al cancelar se propone según la política del hotel devolver, retener todo o parte, o dejar a favor si el cliente está identificado; la persona puede cambiarlo, con registro.",
-  "que_cambia": "Rige la política vigente al reservar. De fábrica se retiene con menos de 48 horas (a la hora de entrada, Argentina). Lo retenido es un cargo «penalidad». Retenido+devuelto+a favor+pendiente=seña. Una cancelación por vez. Tras migrar. INTERPRETACIÓN: tramos por días y % más texto del hotel.",
+  "que_cambia": "Rige la política vigente al reservar. De fábrica se retiene con menos de 48 horas (a la hora de entrada, Argentina). Lo retenido es un cargo «penalidad». Retenido+devuelto+a favor+pendiente=seña. Una por vez. INTERPRETACIÓN: tramos por días y % más texto del hotel. A-115: antes de migrar.",
   "donde": "Dueño 29/12/2026: acta A-94 punto 12, acta A-103 punto 7, acta A-104 puntos 2 y 3 y acta A-105 punto 2."
 }

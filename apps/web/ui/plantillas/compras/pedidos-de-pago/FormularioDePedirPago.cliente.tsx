@@ -26,6 +26,8 @@ export type FacturaPedible = Readonly<{
   vence: string | null;
   /** Lo que falta pagar, texto decimal canónico. */
   pendiente: string;
+  /** El pedido cerrado en el que ya se pidió («PP-000001»); se avisa y se puede pedir igual. */
+  pedidoCerrado?: string | null;
 }>;
 
 export type ResultadoDePedirPago =
@@ -45,6 +47,10 @@ export type PropsDeFormularioDePedirPago = Readonly<{
 }>;
 
 const INICIAL: ResultadoDePedirPago = { estado: "INICIAL" };
+
+/** «factura A 0001-…» o «nota de débito A 0001-…», para seguir a «La»; sin tipo o número (una raya) se llama factura. */
+const comprobanteDelAviso = (nombre: string): string =>
+  nombre === "—" ? "factura —" : nombre.charAt(0).toLocaleLowerCase("es-AR") + nombre.slice(1);
 
 /**
  * Elegir facturas, cuánto pedir de cada una (arranca en lo pendiente), una nota y «Enviar pedido». El total es una vista previa exacta (sin decimales flotantes): el servidor vuelve a hacer la cuenta y a validar cada
@@ -133,6 +139,18 @@ export function FormularioDePedirPago({
           <Texto>
             {textos.total}: {formatearImporte(sumaDeImportes(marcadas.map(importeDe)))}
           </Texto>
+          {marcadas.map((f) =>
+            f.pedidoCerrado == null ? null : (
+              <Aviso key={f.comprobanteId} tono="aviso">
+                <Texto>
+                  {textos.yaPedida
+                    // El texto aprobado ya dice «La factura»: del nombre va lo que sigue.
+                    .replace("{comprobante}", comprobanteDelAviso(f.nombre))
+                    .replace("{pedido}", f.pedidoCerrado)}
+                </Texto>
+              </Aviso>
+            ),
+          )}
           <input ref={sinArchivos} type="hidden" name="sinArchivos" defaultValue="" />
           {resultado.estado === "ERROR" && !pesanDemasiado ? (
             <ErrorDeRespuesta error={resultado.error} />

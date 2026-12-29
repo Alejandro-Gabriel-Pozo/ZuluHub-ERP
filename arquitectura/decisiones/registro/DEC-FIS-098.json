@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-098",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "La factura propone el cliente de la venta o de la estadía; quien factura lo ve y lo puede cambiar. Si lo saca: «Esta venta es de (cliente). ¿La facturás sin nombre?», y queda quién.",
+  "que_cambia": "Cambia el punto 5 de A-79, que impedía sacar el cliente. Se traba solo donde la norma obliga a identificarlo: desde el tope vigente, y exento o no alcanzado. En la estadía, antes de que el hotel la use. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-111, D3."
+}

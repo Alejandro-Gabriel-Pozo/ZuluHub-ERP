@@ -3,8 +3,8 @@
   "fecha": "2026-12-05",
   "quien": "sesión",
   "tipo": "DINERO",
-  "estado": "CONFIRMADA",
+  "estado": "CORREGIDA",
   "decision": "Un saldo a favor que nace de un ajuste manual del saldo no se reintegra: no es plata puesta por la empresa. SUPUESTO de Diseño.",
-  "que_cambia": "Qué créditos se reintegran. Revertir, costo bajo: sumar el origen del ajuste manual a la regla esCreditoReintegrable, en un solo lugar.",
+  "que_cambia": "Corregida por DEC-COM-279 (dueño, 29/12/2026, A-117 punto 55): el saldo de un ajuste manual se puede reintegrar.",
   "donde": "Dueño 22/12/2026, hoja 5 (vía Padre), pregunta 8: «A.» SUPUESTO del brief PR-CP-4 de Diseño §3.1(b); decide el dueño"
 }

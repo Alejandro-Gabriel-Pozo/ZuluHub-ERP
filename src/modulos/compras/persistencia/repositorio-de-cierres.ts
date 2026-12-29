@@ -1,7 +1,10 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
+
+/** El orden de los pedidos (con el alias `p`): primero los abiertos y, entre iguales, el último. Con uno abierto y otros cerrados (0330), el vigente es el abierto. */
+export const ABIERTOS_PRIMERO = sql`exists (select 1 from cierre_de_pedido c where c.empresa_id = p.empresa_id and c.pedido_id = p.id), p.registrado_en desc`;
 
 export type CierreGuardado = Readonly<{ pedidoId: string; cerradoPor: string; cerradoEn: Date }>;
 

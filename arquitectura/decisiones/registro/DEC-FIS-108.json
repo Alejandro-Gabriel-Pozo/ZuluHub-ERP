@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-108",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "El reintento automático de un comprobante en conflicto sigue: el automático y el botón consultan primero en ARCA y usan la misma clave; nunca salen dos comprobantes.",
+  "que_cambia": "Completa DEC-FIS-095 y DEC-FIS-096 y cierra la duda sobre si el automático seguía. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-112, punto 18."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-031",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Antes de anular el cobro de una parte con un plato compartido se avisa que volver a venderlo puede descontar el stock dos veces.",
+  "que_cambia": "Un aviso de lectura en la hoja de anular. Revertir: sacar la clave y su línea.",
+  "donde": "Dueño 26/12/2026, acta A-79 punto 7: «Es parte de un plato compartido. Si lo volvés a vender, avisale a quien controla el stock: puede descontarse dos veces.» Orden de construirlo: 29/12, vía Padre."
+}

@@ -8,6 +8,7 @@ import { CampoNumero } from "../../componentes/CampoNumero";
 import { OpcionesExcluyentes } from "../../componentes/OpcionesExcluyentes";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
+import { limitarElTexto } from "../caja/modelo-de-la-caja";
 import { Texto } from "../../primitivas/Texto";
 import { REGLA_DE_MEDIDA } from "../venta/ControlDeCantidad.cliente";
 import estilos from "./PantallaDeLaMesa.module.css";
@@ -38,6 +39,7 @@ export type PropsDeHojaDeAnularItem = Readonly<{
     volvio: string;
     sePerdio: string;
   }>;
+  largoMaximoDelMotivo: number;
   /** Hay un pedido en vuelo: la hoja no se cierra ni se manda otra vez. */
   ocupado: boolean;
   /** El rechazo del servidor (el genérico, por ejemplo), dentro de la hoja: la pantalla de atrás queda inerte. */
@@ -57,6 +59,7 @@ export function HojaDeAnularItem({
   textos,
   ocupado,
   error,
+  largoMaximoDelMotivo,
   alAnular,
   alCancelar,
 }: PropsDeHojaDeAnularItem) {
@@ -92,7 +95,9 @@ export function HojaDeAnularItem({
           etiqueta={textos.motivo}
           autoComplete="off"
           valor={motivo}
-          alCambiar={setMotivo}
+          alCambiar={(valor) => {
+            setMotivo(limitarElTexto(valor, largoMaximoDelMotivo));
+          }}
           deshabilitado={ocupado}
         />
         {!preguntarQuePaso ? null : (

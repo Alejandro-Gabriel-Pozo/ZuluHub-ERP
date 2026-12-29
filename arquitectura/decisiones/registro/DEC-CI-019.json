@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-019",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "El script de activar módulos no corre «todo» sobre una empresa existente: primero muestra qué cambiaría y no toca nada sin confirmación; las perillas de negocio quedan fuera de «todo».",
+  "que_cambia": "Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-113, «El script de activar módulos» (enunciado del orquestador)."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-274",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Una factura en dólares se carga en pesos con la cotización de la factura, anotando la moneda, el importe original y la cotización.",
+  "que_cambia": "Falta informar si hoy hay dónde anotarlo. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-116, punto 53."
+}
