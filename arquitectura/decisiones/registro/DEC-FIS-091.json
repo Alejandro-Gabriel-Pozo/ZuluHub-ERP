@@ -1,10 +1,10 @@
 {
   "id": "DEC-FIS-091",
   "fecha": "2026-12-29",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "DINERO",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: la factura de la estadía sale por el saldo pendiente (total menos lo ya facturado, incluida la seña); no se factura dos veces y en el camino normal no hay nota de crédito automática.",
-  "que_cambia": "Deja en revisión «primero la final y después la nota» de DEC-FIS-083. 4a con 4b juntas queda como recomendación. El cálculo (por noche o por importe) lo diseña Fiscal. Sin construir.",
-  "donde": "Lectura del orquestador, 29/12/2026. Citas del dueño: actas A-100 y A-101."
+  "estado": "CONFIRMADA",
+  "decision": "La factura final sale por el saldo: descuenta la seña ya facturada, sin nota de crédito automática. El renglón «Anticipo recibido» en negativo es solo presentación; total, neto e IVA son los de ARCA.",
+  "que_cambia": "Seña igual al total: no hay final; mayor: nota por la diferencia. Se descuenta solo lo facturado, nunca dos veces; anulada esa factura, vuelve. La nota la decide una persona. Final T con seña B: avisa. SIN DECIDIR: de qué factura se descuenta. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-103 puntos 4, 5 y 6; antes A-101. Reemplaza el texto de saldo del 25/12."
 }

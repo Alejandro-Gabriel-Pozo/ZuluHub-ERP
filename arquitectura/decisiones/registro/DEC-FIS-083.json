@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
-  "decision": "La factura de la seña (4a) y su nota de crédito (4b) van siempre juntas; el cobro de señas se habilita en un cliente recién cuando están las dos. La seña a cuenta del precio se factura al cobrarla.",
-  "que_cambia": "Si no llegan, o piden otro ensayo, el hotel se migra sin cobro de señas y entran después. Excepción: depósito en garantía con condiciones escritas, sigue para el contador. En revisión: DEC-FIS-091, pendiente. Sin construir.",
-  "donde": "Dueño 29/12/2026 (vía Padre), punto 1. Texto completo: acta A-94."
+  "decision": "El sistema ofrece facturar la seña al cobrarla; si no se factura queda como «Seña sin facturar», con la fecha del cobro, y no bloquea nada. El cobro de señas no espera a la factura ni a la nota.",
+  "que_cambia": "«Emitir factura» de la seña aparece cuando la final ya la descuenta; hasta entonces se cobra y queda sin facturar. Si se facturó en ARCA se puede anotar. Perilla por cliente; ninguna modalidad se bloquea. Depósito en garantía: excepción. Sin 4b automática. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-103 puntos 1, 3 y 4. Corrige A-94 punto 1 (condición «4a y 4b juntas») y el orden «primero la final y después la nota»."
 }

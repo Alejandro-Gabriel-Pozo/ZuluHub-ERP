@@ -5,6 +5,6 @@
   "tipo": "PERMISOS",
   "estado": "CONFIRMADA",
   "decision": "Cobrar la seña de una estadía tiene permiso propio, «Registrar cobros de reservas»: de fábrica gerente, administrador y recepción. El botón dice «Registrar cobro».",
-  "que_cambia": "Anular: el operador anula solo lo suyo, en el día y con motivo; el resto, quien tenga el permiso. Se habilita junto con las señas (DEC-FIS-083). Para cobrar hace falta además el permiso de Caja y la caja abierta.",
+  "que_cambia": "Anular: el operador anula solo lo suyo, en el día y con motivo; el resto, quien tenga el permiso. Ya no espera a la factura de la seña (acta A-103 punto 3). Para cobrar hace falta además el permiso de Caja y la caja abierta.",
   "donde": "Dueño 29/12/2026 (vía Padre), punto 10: «Sí a la etiqueta, al botón y a los tres roles. Sí, era «Aprobados».» Acta A-94."
 }
