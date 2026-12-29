@@ -527,7 +527,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(mensaje?.asunto).toMatch(/^Solicitud de pago PP-000001 · .+ · \$ 100,00$/);
       expect(mensaje?.texto).toContain("Total a pagar: $ 100,00\n");
       expect(mensaje?.texto).toContain("Al pagar, respondé este correo");
-      expect(mensaje?.html).toContain(">$ 100,00</td></tr></table>");
+      expect(mensaje?.html).toContain(">$\u00a0100,00</td></tr></table>");
       expect(mensaje?.texto).toContain("Nota: Pagar esta semana");
       expect(mensaje?.respondeA).toMatch(/^p-[0-9a-f]{32}@respuestas\.ejemplo\.test$/);
       // Repetir y a la vez: nada nuevo.
@@ -1035,7 +1035,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       const mensaje = correo.enviados()[0]?.mensaje;
       expect(mensaje?.asunto.endsWith("$ 1.310,10")).toBe(true);
       expect(mensaje?.texto).toContain("Total a pagar: $ 1.310,10\n");
-      expect(mensaje?.html).toContain(">$ 1.310,10</td></tr></table>");
+      expect(mensaje?.html).toContain(">$\u00a01.310,10</td></tr></table>");
       for (const salida of [mensaje?.texto, mensaje?.html]) {
         expect(salida).toContain(
           "Se adjunta 1 de 2 facturas. Faltan los archivos de estas facturas:",

@@ -1,4 +1,4 @@
-import { importeParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
+import { importeGuardadoParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
 import { escaparHtml } from "./escapar-html";
 
 /**
@@ -74,7 +74,7 @@ export type DatosDelAviso = Readonly<{
 }>;
 
 const pesos = (texto: string): string => {
-  const mostrado = importeParaMostrar(texto);
+  const mostrado = importeGuardadoParaMostrar(texto);
   if (!mostrado.ok) throw new RangeError("el importe del aviso no se puede mostrar");
   return `$ ${mostrado.valor}`;
 };

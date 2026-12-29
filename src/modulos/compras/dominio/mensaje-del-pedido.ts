@@ -1,4 +1,4 @@
-import { importeParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
+import { importeGuardadoParaMostrar } from "../../../primitivas/dinero/importe-para-mostrar";
 import {
   importeCero,
   importeDesdeTexto,
@@ -13,7 +13,7 @@ import { htmlDelPedido } from "./mensaje-del-pedido-html";
 /**
  * EL CORREO DEL PEDIDO DE PAGO A ADMINISTRACIÓN (0196; maqueta v3 aprobada por el dueño el 25/12/2026, DEC-COM-267). Función pura: arma UNA sola vez el contenido y de él salen el asunto, el texto simple y el HTML, así los tres
  * dicen lo mismo. El total del asunto y el de «Total a pagar» es la suma de las filas; si no coincide con el total guardado del pedido, no se arma nada (nunca sale un correo con importes que no cierran).
- * Los importes salen con `importeParaMostrar` (texto a texto, nunca `number`). Sin reloj ni azar.
+ * Los importes salen con `importeGuardadoParaMostrar` (texto a texto, nunca `number`). Sin reloj ni azar.
  */
 export type FacturaDelMensaje = Readonly<{
   /** «Factura A», «Nota de débito B»…: el nombre que ya usa el sistema para el tipo. */
@@ -69,7 +69,7 @@ const BLANCOS = /\s+/g;
 const limpio = (texto: string): string => texto.replace(BLANCOS, " ").trim();
 
 const dinero = (texto: string): string => {
-  const mostrado = importeParaMostrar(texto);
+  const mostrado = importeGuardadoParaMostrar(texto);
   // Un importe que no se puede mostrar es un defecto de quien arma los datos: el texto no sale a medias.
   if (!mostrado.ok) throw new RangeError("el importe del pedido no se puede mostrar");
   return `$ ${mostrado.valor}`;

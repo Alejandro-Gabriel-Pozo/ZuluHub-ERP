@@ -90,7 +90,7 @@ describe("el correo del pedido de pago (maqueta v3)", () => {
     expect(m.asunto.endsWith(total)).toBe(true);
     expect(m.texto).toContain(`Total a pagar: ${total}\n`);
     expect(m.html).toContain(`colspan="2">Total a pagar</td>`);
-    expect(m.html).toContain(`>${total}</td></tr></table>`);
+    expect(m.html).toContain(">$\u00a0161.000,00</td></tr></table>");
   });
 
   it("si las filas no suman el total guardado del pedido, no se arma ningún correo", () => {
@@ -175,9 +175,7 @@ describe("el correo del pedido de pago (maqueta v3)", () => {
         { ...REPARTIDA, puntoDeVenta: null },
       ],
     });
-    expect(m.html).toContain(
-      '>Nota de débito A <span style="white-space:nowrap">0005-00001187</span></td>',
-    );
+    expect(m.html).toContain(">Nota de débito A 0005-00001187</td>");
     expect(m.texto).toContain("\nNota de débito A 0005-00001187 · ");
     expect(m.texto).toContain("\nFactura A · Centro $ 48.000,00");
   });
@@ -194,6 +192,25 @@ describe("el correo del pedido de pago (maqueta v3)", () => {
     expect(m.html).not.toContain("<img");
     expect(m.html).toContain("&lt;img src=x");
     expect(m.asunto.includes("\n")).toBe(false);
+  });
+
+  it("un saldo no separa el signo de la cifra", () => {
+    expect(armarMensajeDelPedido(BASE).html).toContain("de $\u00a0121.000,00</span>");
+  });
+
+  it("de 999.999.999,99 para arriba el correo sale igual: 1.987.654.321,00", () => {
+    for (const [importe, mostrado] of [
+      ["999999999.99", "999.999.999,99"],
+      ["1987654321.00", "1.987.654.321,00"],
+    ] as const) {
+      const m = armarMensajeDelPedido({
+        ...BASE,
+        facturas: [{ ...PARCIAL, importe, totalDeLaFactura: importe }],
+        total: importe,
+      });
+      expect(m.asunto.endsWith(`$ ${mostrado}`)).toBe(true);
+      expect(m.html).toContain(`$\u00a0${mostrado}</td></tr></table>`);
+    }
   });
 
   it("un importe que no se puede mostrar no sale a medias (lanza)", () => {

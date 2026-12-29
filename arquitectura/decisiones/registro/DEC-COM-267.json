@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "COMERCIAL",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "El correo del pedido de pago sigue la maqueta v3: tabla con «Total a pagar», asunto y total de un mismo cálculo, texto y HTML, y adjuntos «Proveedor - Número - Sucursal».",
+  "decision": "SUPUESTO: si ninguna factura tiene archivo, el correo del pedido no dice nada de adjuntos. El resto sigue la maqueta aprobada por el dueño.",
   "que_cambia": "El asunto, el cuerpo y el nombre de los archivos del correo a Administración. Sin ningún archivo no dice nada de adjuntos (SUPUESTO: no hay frase aprobada).",
-  "donde": "Según Padre, el dueño aprobó el 25/12/2026 la maqueta v2 del correo con ajustes; la v3 es la v2 con esos ajustes. No figura en autorizaciones-del-dueno.md. mensaje-del-pedido*.ts, nombre-del-adjunto-del-pedido.ts"
+  "donde": "Dueño, 25/12/2026: a las 14:41 aprobó la maqueta como base con 9 cambios y a las 14:46 la versión 2 con 5 ajustes; la v3 es la v2 con ellos (acta por asentar). mensaje-del-pedido*.ts, nombre-del-adjunto-del-pedido.ts"
 }
