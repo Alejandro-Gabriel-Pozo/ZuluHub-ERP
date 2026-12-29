@@ -229,7 +229,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
                 contado: pesos(textoDe(o.declarado)),
               })),
               conformeGeneral,
-              observacion: null,
+              observacion: "No sé de dónde sale",
             });
             if (!cierre.ok) throw new Error(`no cerró: ${JSON.stringify(cierre.error)}`);
 
@@ -319,7 +319,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
         conteo: { billetes: [{ denominacion: 20000, cantidad: 50_000 }], monedas: pesos("0.30") },
         otros: [],
         conformeGeneral: true,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       expect(cierre.ok && cierre.valor.arqueo[0]).toMatchObject({
         esperado: pesos("1000000000.30"),
@@ -401,7 +401,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
         conteo: { billetes: [{ denominacion: 100, cantidad: 1 }], monedas: pesos("50.00") },
         otros: [],
         conformeGeneral: true,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       const nueva = await abrir(m, en(3, 0, "05:30"));
       expect(await sello(nueva.sesionId)).toEqual({
@@ -458,7 +458,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
         conteo: { billetes: [{ denominacion: 100, cantidad: 1 }], monedas: CERO },
         otros: [],
         conformeGeneral: true,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       const antes = await filas("select * from sesion_caja where id = $1", [sesionId]);
       for (const corte of ["06:00", "23:59", "00:00"]) await cambiarElCorte(m, corte);

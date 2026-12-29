@@ -19,7 +19,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *
  *  6. Sin ingreso, egreso, ajuste ni anulación de movimientos: la maqueta los trae y se reemplazan por el acto único de ingreso y salida de dinero (decisión del 18/11): no se construyen con la versión
  *     vieja. La lista de la jornada es solo de lectura y cada movimiento se muestra por su NOMBRE (PR-CAJ-2, F-06): un egreso por su origen (pago a proveedor, salida de dinero, devolución o egreso manual) y el ingreso de un reintegro del proveedor como «Reintegro del proveedor» (texto de Compras, reusado); nunca la clase interna.
- *  7. Cierre con diferencia: el arqueo muestra la diferencia con su signo (en rojo si falta, en aviso si sobra) y deja cerrar (criterio permisivo del 18/11, SUPUESTO P2, DEC-0768): no pide nota ni bloquea, y no suma texto.
+ *  7. Cierre con diferencia: el arqueo muestra la diferencia con su signo (en rojo si falta, en aviso si sobra) y deja cerrar, pero pide decir por qué; «No sé de dónde sale» vale (dueño, 29/12/2026, DEC-CAJ-154; reemplaza el SUPUESTO P2, DEC-0768).
  *  8. «Volver» en «Contar» solo vuelve a la vista anterior y no cancela el cierre (SUPUESTO, DEC-0455).
  *
  * SUPUESTOS DE ESTE TRAMO (el dueño no los respondió; se declaran con su costo de revertir): P1 (DEC-0766), permisos del cierre = la tabla de a9 (`sesiones_caja.iniciar_cierre`, `cancelar_cierre`, `cerrar`,
@@ -59,6 +59,12 @@ export type FichaDeCaja = Readonly<{
   textos: Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
+
+const DE_LA_DIFERENCIA_DEL_ARQUEO: FuenteDeTexto = {
+  decidio:
+    "el dueño, 29/12/2026: explicar la diferencia sin impedir el cierre, «No sé de dónde sale» vale; textos aprobados por su delegación (acta A-97)",
+  donde: "arquitectura/decisiones/registro/DEC-CAJ-154.json",
+};
 
 const REUTILIZADOS: FuenteDeTexto = {
   decidio:
@@ -221,6 +227,14 @@ export const FICHA_DE_CAJA = {
     "caja.arqueo.observacion_opcional": {
       usos: ["FormularioDeCierre.cliente.tsx"],
       fuente: REUTILIZADOS,
+    },
+    "caja.arqueo.explicacion_de_la_diferencia": {
+      usos: ["FormularioDeCierre.cliente.tsx"],
+      fuente: DE_LA_DIFERENCIA_DEL_ARQUEO,
+    },
+    "caja.arqueo.no_se_de_donde_sale": {
+      usos: ["FormularioDeCierre.cliente.tsx"],
+      fuente: DE_LA_DIFERENCIA_DEL_ARQUEO,
     },
     "caja.arqueo.billetes": { usos: ["FormularioDeCierre.cliente.tsx"], fuente: REUTILIZADOS },
     "caja.arqueo.cantidad": { usos: ["FormularioDeCierre.cliente.tsx"], fuente: REUTILIZADOS },
