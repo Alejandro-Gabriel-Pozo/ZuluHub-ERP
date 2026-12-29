@@ -228,6 +228,8 @@ export {
   type ConceptoDeLaNoche,
   type ErrorDeRenglonesDeAlojamiento,
   type NocheDeAlojamiento,
+  type NocheSinTipoPropio,
+  type OpcionesDeRenglonesDeAlojamiento,
   type RenglonDeAlojamiento,
   type RenglonesDeAlojamiento,
 } from "../dominio/renglones-de-alojamiento";

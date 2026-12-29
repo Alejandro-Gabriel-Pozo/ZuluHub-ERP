@@ -217,6 +217,35 @@ export const TEXTOS_DE_VENTAS = {
     usos: [USO_DE_TEXTOS_DEL_ENVIO],
     fuente: { decision: "DEC-VEN-168" },
   },
+  // Dueño, 28/12/2026 («Si» a la pregunta del orquestador; DEC-VEN-167): venta rápida recargada con un cobro sin respuesta que no figura.
+  "ventas.cobro.ultimo_no_figura": {
+    porDefecto: "El último cobro no figura. Antes de cobrar de nuevo, revisalo en Tickets del día.",
+    largoMaximo: 100,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-167" },
+  },
+  // Dueño, 28/12/2026 (textos de Diseño, B, E4 y E5; DEC-VEN-169): la pantalla de cobro recargada.
+  "ventas.cobro.no_se_pudo_revisar": {
+    porDefecto: "No se pudo revisar si entró. Probá de nuevo cuando haya conexión.",
+    largoMaximo: 80,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
+  },
+  "ventas.cobro.mesa_sin_cuenta": {
+    porDefecto:
+      "Esta mesa no tiene una cuenta para cobrar. Si la acabás de cobrar, buscá el ticket en Tickets del día antes de cobrar de nuevo.",
+    largoMaximo: 140,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
+  },
+  "ventas.cobro.mesa_sin_cuenta_sin_permiso": {
+    porDefecto:
+      "Esta mesa no tiene una cuenta para cobrar. Si la acabás de cobrar, pedile a alguien con el permiso «{permiso}» que busque el ticket antes de cobrar de nuevo.",
+    largoMaximo: 170,
+    marcadores: ["permiso"],
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
+  },
   "ventas.cobro.volver_al_cobro": {
     porDefecto: "Volver al cobro",
     usos: [USO_DE_TEXTOS_DE_COBRAR],

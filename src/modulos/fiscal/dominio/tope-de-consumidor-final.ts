@@ -15,7 +15,7 @@ import type { Receptor } from "./receptor";
  * lo cambió. Acá solo hay las reglas puras: cuál versión rige en una fecha, si un total necesita identificar a quien compra y qué se acepta al cargar o anular una versión.
  * Todo en centavos (`bigint`, ARS); sin reloj ni azar (la fecha de emisión y la de hoy entran por parámetro).
  *
- * Supuesto del diseño, que el contador confirma (una línea): se compara con «mayor o igual» (el total que LLEGA al tope ya necesita documento).
+ * Se compara con «mayor o igual» (el total que LLEGA al tope ya necesita documento): la norma dice «igual o superior» (RG 5866/2026 art. 1 inc. f).
  * Previene: el rechazo de ARCA después de crear el comprobante y de reservar el número (queda `RECHAZADO` y con el número gastado), y un monto de la norma
  * escrito en el código. Chequeo: `tope-de-consumidor-final.test.ts` (los bordes de un centavo en cada lado, y una prueba por cada cláusula de las reglas).
  */

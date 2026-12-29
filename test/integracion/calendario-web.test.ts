@@ -446,8 +446,11 @@ describe.skipIf(base === null)("calendario de la web", () => {
 
   it("LO QUE NO OCUPA no se dibuja: una estadía cancelada y un bloqueo levantado desde hoy", async () => {
     const { mundo, h1, h4 } = await hotel();
-    const e = await estadia(mundo, h1, dia(1), dia(3), { titular: "Cancelada" });
-    await estadia(mundo, h1, dia(4), dia(5), { titular: "Vigente" });
+    // Todo cae dentro del mes siguiente y se mira ESE mes: con días contados desde hoy, a fin de mes la vigente quedaba afuera de la vista.
+    const mesQueViene = `${mas(`${hoyDeNegocio().slice(0, 7)}-01`, 31).slice(0, 7)}-01`;
+    const noche = (n: number) => mas(mesQueViene, n);
+    const e = await estadia(mundo, h1, noche(1), noche(3), { titular: "Cancelada" });
+    await estadia(mundo, h1, noche(4), noche(5), { titular: "Vigente" });
     valor(
       await casos.cancelarEstadia(mundo.ctx(), { estadiaId: e.id, motivo: "Lo pidió el huésped" }),
     );
@@ -455,15 +458,15 @@ describe.skipIf(base === null)("calendario de la web", () => {
       await bloquearLaHabitacion(d, mundo.ctx(), mundo.sucursal, {
         claveDeCreacion: randomUUID(),
         habitacionId: h4,
-        desde: dia(1),
-        hasta: dia(5),
+        desde: noche(1),
+        hasta: noche(5),
         motivo: "Obra",
       }),
     );
     dato(await levantarElBloqueo(d, mundo.ctx(), mundo.sucursal, { bloqueoId: bloqueo.bloqueoId }));
-    const c = dato(await ver(mundo, { vista: "mes" }));
+    const c = dato(await ver(mundo, { vista: "mes", desde: mesQueViene }));
     expect(c.estadias?.map((x) => x.huesped)).toEqual(["Vigente"]);
-    // El bloqueo levantado desde hoy ya no bloquea ninguna noche que falte: no queda nada que dibujar.
+    // El bloqueo levantado desde hoy (todavía no había empezado) ya no bloquea ninguna noche que falte: no queda nada que dibujar.
     expect(c.bloqueos).toEqual([]);
   });
 

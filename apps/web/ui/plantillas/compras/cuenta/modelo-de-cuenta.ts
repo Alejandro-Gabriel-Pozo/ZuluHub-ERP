@@ -229,6 +229,8 @@ export function repartoEnPartesIguales(cantidad: number): readonly string[] {
 
 export type FacturaAbiertaParaElegir = Readonly<{
   comprobanteId: string;
+  /** Los pagos a cuenta que ya tenía imputados al leerla. */
+  pagosImputados?: readonly string[] | undefined;
   /** El nombre ya armado («Factura A 0001-00000123»). */
   nombre: string;
   /** El vencimiento ya con formato; `null` si no tiene. */

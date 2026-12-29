@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-067",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En la factura de alojamiento el tipo no traba: sale el vendido, si falta el de la habitación de esa noche, y si no, «Noche de alojamiento». Un nombre que no entra se acorta a la vista.",
+  "que_cambia": "Antes la factura no salía sin tipo o con un nombre largo. Ahora sale y se avisa de dónde salió el tipo o qué se acortó.",
+  "donde": "Dueño 26/12/2026 (vía Padre), acta A-79, tandas 09:01 y 09:23; nombre largo confirmado 28/12 (vía Padre). src/modulos/fiscal/dominio/renglones-de-alojamiento.ts"
+}

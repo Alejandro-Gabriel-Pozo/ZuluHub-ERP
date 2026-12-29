@@ -27,6 +27,7 @@ async function mesa(
 ) {
   await render(
     <CobroDeLaMesa
+      quien="persona-1"
       mesaId="mesa-1"
       cuentaId="cuenta-1"
       total={{ moneda: "ARS", monto: "800.00" }}

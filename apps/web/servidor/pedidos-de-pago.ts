@@ -110,7 +110,7 @@ export async function enviarLosDatosDesdeSuFicha(
   );
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));
-  redirect(rutaDelPedidoDePago(pedidoId));
+  return { error: null, hecho: true };
 }
 
 export async function reintentarElAvisoDesdeSuFicha(
@@ -122,5 +122,5 @@ export async function reintentarElAvisoDesdeSuFicha(
   );
   if (!r.ok) return { error: r.error };
   revalidatePath(rutaDelPedidoDePago(pedidoId));
-  redirect(rutaDelPedidoDePago(pedidoId));
+  return { error: null, hecho: true };
 }

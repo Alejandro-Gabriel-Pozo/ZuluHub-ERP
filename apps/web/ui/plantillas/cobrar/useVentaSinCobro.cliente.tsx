@@ -12,6 +12,7 @@ import {
 } from "./modelo-de-cargar-a-la-habitacion";
 import { comoVentaCobrada, type VentaACuenta } from "./modelo-de-vender-a-cuenta";
 import { rotuloDeCargado } from "./textos-de-cargar-a-la-habitacion";
+import { olvidandoElRechazo } from "./useCobroRegistrado.cliente";
 import { useVenderACuenta, type EntradaDeVentaSinCobro } from "./useVenderACuenta.cliente";
 
 const CargaALaHabitacion = createContext<CargaALaHabitacionDelCobro | undefined>(undefined);
@@ -34,7 +35,12 @@ export function useHayCargaALaHabitacion(): boolean {
  */
 export function useVentaSinCobro(entrada: EntradaDeVentaSinCobro) {
   const cuentaCorriente = useVenderACuenta(entrada);
-  const carga = useContext(CargaALaHabitacion);
+  const declarada = useContext(CargaALaHabitacion);
+  const { registro } = entrada;
+  const carga =
+    declarada === undefined
+      ? undefined
+      : { ...declarada, confirmar: olvidandoElRechazo(declarada.confirmar, registro) };
   const [abierta, setAbierta] = useState(false);
   const [cargada, setCargada] = useState<Readonly<{
     venta: VentaACuenta;

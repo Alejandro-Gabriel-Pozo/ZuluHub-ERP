@@ -1,10 +1,10 @@
 {
   "id": "DEC-COM-251",
   "fecha": "2026-12-25",
-  "quien": "padre",
+  "quien": "dueño",
   "tipo": "PERMISOS",
-  "estado": "PENDIENTE_DE_OK",
-  "decision": "Permiso delegable para ver, cargar, confirmar y marcar el CBU; puede confirmar quien cargó; se reenvía solo un pedido rebotado, igual y a la dirección de hoy",
+  "estado": "CONFIRMADA",
+  "decision": "Permiso «Ver, cargar y confirmar el CBU de los proveedores»; puede confirmar quien cargó; textos «CBU cargado y confirmado» (solo si quedó) y «Reenviar» (mismo pedido y número, un solo mail)",
   "que_cambia": "Quién ve y cambia a dónde se le paga a un proveedor",
-  "donde": "permisos-de-compras.ts; cuentas-bancarias.ts; reenviar-pedido-de-pago.ts"
+  "donde": "Dueño 26/12/2026, acta A-78 (puntos 3b, 3c y cita 2, punto 1); permisos-de-compras.ts; reenviar-pedido-de-pago.ts"
 }

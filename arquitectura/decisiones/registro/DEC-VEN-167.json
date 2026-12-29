@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-167",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En venta rápida, si un cobro quedó sin respuesta y no figura, se dice «El último cobro no figura. Antes de cobrar de nuevo, revisalo en Tickets del día.»",
+  "que_cambia": "Antes la venta rápida recargada quedaba vacía y se podía cobrar dos veces.",
+  "donde": "Dueño 28/12/2026 (vía orquestador), respuesta «Si» a la pregunta por ese texto. apps/web/ui/plantillas/venta/VentaRapidaConRecuperacion.cliente.tsx"
+}

@@ -327,3 +327,16 @@ describe("la nota de crédito toma el concepto y el período del comprobante que
     );
   });
 });
+
+describe("la regla del exento (DEC-FIS-066) no toca las notas", () => {
+  it("se puede acreditar una B ya emitida a un exento con DNI: la nota copia su receptor", () => {
+    const receptor: Receptor = {
+      nombre: "Asociación Civil del Sur",
+      documento: { tipo: "DNI", numero: "30123456" },
+      condicionIva: "EXENTO",
+      domicilio: "Calle 1",
+    };
+    const nota = arma({ ...facturaB, receptor });
+    expect(nota.ok && nota.valor.receptor).toEqual(receptor);
+  });
+});
