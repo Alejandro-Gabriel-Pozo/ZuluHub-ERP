@@ -2062,3 +2062,18 @@ La 1. No we que caso seria.by el sistemanno ve quien oaga a menos q alguien le "
   - La pregunta sobre ver si ARCA responde antes de mandar no es decisión: queda SIN DECIDIR hasta que conteste Fiscal.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-107. Punto de venta exclusivo y conflicto de numeración
+
+- Fecha: 29/12/2026 (hora de Argentina)
+- Respuesta del dueño (quien: dueño), literal y sin corregir, como la copió el orquestador:
+
+```text
+Sí, ese punto de venta es solo de este sistema / Y si hay otro sistema ko de que emitan al mismo tiempo es poco probable...
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - Responde a su pregunta sobre si otro sistema o persona emite con el mismo punto de venta (el conflicto de numeración con ARCA solo aparece así).
+  - INTERPRETACIÓN, no decisión: (1) el punto de venta es exclusivo de este sistema; (2) el conflicto es muy improbable, así que la resincronización automática (DEC-FIS-095) y la consulta previa a ARCA quedan en espera y se retoman si aparece un conflicto real; los botones Descartar y Reintentar en pantalla tampoco se construyen.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
