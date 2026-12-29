@@ -3,7 +3,6 @@ import {
   ocultarSecretos,
 } from "../src/adaptadores/postgres/describir-falla-de-base";
 import { leerEstadoDeModulos } from "../src/adaptadores/postgres/estado-de-modulos";
-import { leerEstadoDePerillas } from "../src/adaptadores/postgres/estado-de-perillas";
 import { armarPlataforma } from "../src/composicion/plataforma";
 import { PEDERNAL_DB_PLATAFORMA } from "../src/composicion/entorno-de-plataforma";
 import { activarModulosDeCliente } from "./ejecutar-activar-modulos-de-cliente";
@@ -33,9 +32,9 @@ const modo =
   process.argv[3] === "todo"
     ? process.argv[3]
     : undefined;
-// En `ver` no hay conexión de plataforma: no se arma nada que la necesite.
+// En `ver` y `todo` (no escriben) no hay conexión de plataforma: no se arma nada que la necesite.
 const plataforma =
-  modo === "aplicar" || modo === "desactivar" || modo === "todo"
+  modo === "aplicar" || modo === "desactivar"
     ? armarPlataforma({ registrar: (detalle) => console.error(`Entorno: ${detalle}`) })
     : null;
 try {
@@ -45,7 +44,6 @@ try {
     seleccion: process.argv[4],
     entorno: process.env,
     leerEstado: leerEstadoDeModulos,
-    leerEstadoDePerillas,
     ejecutarCaso: async (caso, json, email, salida) => {
       if (plataforma === null) return { codigo: 2, datos: new Map() };
       return ejecutorDeCasos({
