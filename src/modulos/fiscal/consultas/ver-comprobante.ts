@@ -89,9 +89,11 @@ export function armarVerComprobante({
               cuentan,
               cuenta,
             ),
-            enTramiteQueCubre: esFactura
-              ? enTramiteQueCubre(comprobante.importes.total, cuentan)
-              : null,
+            enTramiteQueCubre: enTramiteQueCubre(
+              comprobante.tipo,
+              comprobante.importes.total,
+              cuentan,
+            ),
             // Los intentos vienen por orden de inicio: el último es el más reciente.
             ultimoIntento: intentos.at(-1) ?? null,
             serie,

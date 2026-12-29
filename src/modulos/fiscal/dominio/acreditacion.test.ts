@@ -489,10 +489,14 @@ describe("sobre una factura cuentan también las notas en trámite (dueño, 29/1
 
   it("sin resto y con algo en trámite dice cuánto; con resto, o todo autorizado, o rechazado, no", () => {
     const total = importe("121.00");
-    expect(enTramiteQueCubre(total, [nota("121.00", "PENDIENTE")])).toBe("121.00");
-    expect(enTramiteQueCubre(total, [nota("21.00"), nota("100.00", "INCIERTO")])).toBe("100.00");
-    expect(enTramiteQueCubre(total, [nota("120.99", "PENDIENTE")])).toBeNull();
-    expect(enTramiteQueCubre(total, [nota("121.00")])).toBeNull();
-    expect(enTramiteQueCubre(total, [nota("121.00", "RECHAZADO")])).toBeNull();
+    expect(enTramiteQueCubre("FACTURA_B", total, [nota("121.00", "PENDIENTE")])).toBe("121.00");
+    expect(enTramiteQueCubre("FACTURA_B", total, [nota("21.00"), nota("100.00", "INCIERTO")])).toBe(
+      "100.00",
+    );
+    expect(enTramiteQueCubre("FACTURA_B", total, [nota("120.99", "PENDIENTE")])).toBeNull();
+    expect(enTramiteQueCubre("FACTURA_B", total, [nota("121.00")])).toBeNull();
+    expect(enTramiteQueCubre("FACTURA_B", total, [nota("121.00", "RECHAZADO")])).toBeNull();
+    // Sobre una nota de débito no hay tope: tampoco este aviso.
+    expect(enTramiteQueCubre("NOTA_DEBITO_B", total, [nota("121.00", "PENDIENTE")])).toBeNull();
   });
 });

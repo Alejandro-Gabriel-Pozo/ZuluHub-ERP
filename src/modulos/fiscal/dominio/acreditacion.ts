@@ -275,12 +275,14 @@ export function excesoDeAcreditacion(
 
 /**
  * Lo en trámite cuando entre autorizadas y en trámite ya no queda nada por acreditar de una factura (dueño, 29/12/2026: no se pide otra, se dice
- * que está en trámite); `null` si queda resto o no hay nada en trámite. Texto decimal.
+ * que está en trámite); `null` si queda resto, no hay nada en trámite o no es una factura. Texto decimal.
  */
 export function enTramiteQueCubre(
+  tipo: TipoDeComprobante,
   facturado: Importe,
   notas: readonly NotaParaAcreditar[],
 ): string | null {
+  if (claseDeComprobante(tipo) !== "FACTURA") return null;
   const contadas = acreditadoPor(notas, facturado, CUENTA_COMO_ACREDITADA);
   if (contadas.unidades < facturado.unidades) return null;
   const firmes = acreditadoPor(notas, facturado, CUENTA_COMO_ACREDITADA_FIRME);

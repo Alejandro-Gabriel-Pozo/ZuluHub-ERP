@@ -11,7 +11,6 @@ import {
   motivoDeNoVigencia,
   type MotivoDeNoVigencia,
 } from "../dominio/acreditacion";
-import { claseDeComprobante } from "../dominio/comprobante-emitido";
 import type { ComprobanteParaVigencia } from "../persistencia/lecturas-de-vigencia";
 import type { DependenciasDeConsultasDeFacturacion, TxDeConsultasDeFacturacion } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
@@ -92,9 +91,7 @@ export async function vigenciaDeComprobantesEnTx(
       acreditacionDe(comprobante.tipo, comprobante.total, citan, CUENTA_COMO_ACREDITADA_FIRME)
         ?.etiqueta === "PARCIAL";
     const restoEnTramite =
-      motivo === null && claseDeComprobante(comprobante.tipo) === "FACTURA"
-        ? enTramiteQueCubre(comprobante.total, citan)
-        : null;
+      motivo === null ? enTramiteQueCubre(comprobante.tipo, comprobante.total, citan) : null;
     salida.push({
       comprobanteId: id,
       vigente: motivo === null,
