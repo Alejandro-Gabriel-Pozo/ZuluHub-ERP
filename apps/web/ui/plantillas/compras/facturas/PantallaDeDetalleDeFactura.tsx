@@ -3,6 +3,7 @@ import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../../componentes/Insignia";
 import { RUTA_DE_FACTURAS, rutaDeConciliar } from "../rutas-de-compras";
 import { AnularConciliacion } from "./AccionesDeLaConciliacion.cliente";
+import { CorregirElCosto, type PropsDeCorregirElCosto } from "./CorregirElCosto.cliente";
 import { TomarElCosto, type PropsDeTomarElCosto } from "./TomarElCosto.cliente";
 import {
   armarLaFichaDeFactura,
@@ -30,6 +31,8 @@ export type PropsDePantallaDeDetalleDeFactura = Readonly<{
   accionesDeAnular?: Readonly<Record<string, AccionDeAnular>>;
   /** `tomarElCostoAccion`: sin ella no se dibuja ningún botón de «Tomar el costo de la factura». */
   tomarElCosto?: PropsDeTomarElCosto["tomar"];
+  /** `corregirElCostoAccion`: sin ella no se dibuja «Corregir» en un costo tomado. */
+  corregirElCosto?: PropsDeCorregirElCosto["corregir"];
   /** Lo de los anticipos (Compras CP-2c-2: «Aplicar anticipo» y lo aplicado): lo arma la página solo si la persona puede ver o hacer algo; sin ello, el detalle queda como estaba. */
   anticipos?: ReactNode;
   /** El historial de la factura (tramo 3b), ya armado por la página; arriba de todo. Sin él, el detalle queda como estaba. */
@@ -52,6 +55,7 @@ export function PantallaDeDetalleDeFactura({
   acciones,
   accionesDeAnular = {},
   tomarElCosto,
+  corregirElCosto,
   anticipos,
   historial,
   anular,
@@ -95,6 +99,25 @@ export function PantallaDeDetalleDeFactura({
                 {l.costos.map((k) => (
                   <li key={k.clave} className={estilos["linea"]}>
                     <span className={estilos["detalle"]}>{k.tomado ?? k.titulo}</span>
+                    {k.sePuedeCorregir && corregirElCosto !== undefined ? (
+                      <CorregirElCosto
+                        comprobanteId={ficha.comprobanteId}
+                        recepcionId={k.recepcionId}
+                        linea={k.linea}
+                        correccionesVistas={k.correccionesVistas}
+                        hoja={k.hoja}
+                        corregir={corregirElCosto}
+                        textos={{
+                          corregir: textos.corregir,
+                          precioNeto: textos.precioNeto,
+                          motivo: textos.motivo,
+                          cancelar: textos.cancelar,
+                          cerrar: textos.cerrar,
+                          enviando: textos.enviando,
+                          reintentar: textos.reintentar,
+                        }}
+                      />
+                    ) : null}
                     {k.sePuedeTomar && tomarElCosto !== undefined ? (
                       <TomarElCosto
                         comprobanteId={ficha.comprobanteId}

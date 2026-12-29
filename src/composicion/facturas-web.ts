@@ -10,6 +10,7 @@ import {
   entradaDeListarFacturas,
   entradaDeRegistrarFactura,
   entradaDeTomarElCosto,
+  entradaDeCorregirElCosto,
 } from "./entradas-de-facturas";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
@@ -34,7 +35,11 @@ export type DependenciasDeFacturasWeb = Readonly<{
   >;
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCompras"]>,
-    "registrarFactura" | "conciliarFactura" | "anularConciliacion" | "tomarElCosto"
+    | "registrarFactura"
+    | "conciliarFactura"
+    | "anularConciliacion"
+    | "tomarElCosto"
+    | "corregirCostoRecibido"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -115,6 +120,7 @@ export type FichaDeFacturaParaLaPantalla = Readonly<{
       recibida: string;
       estado: "SE_PUEDE_TOMAR" | "TOMADO";
       precioNeto: string;
+      correccionesVistas: number;
     }>[];
   }>[];
 }>;
@@ -371,6 +377,28 @@ export function tomarElCostoDeLaFactura(
     crudo,
     entradaDeTomarElCosto,
     (entrada) => d.casosDeUso().tomarElCosto(contexto, entrada),
+    (salida) => ({
+      recepcionId: salida.recepcionId,
+      linea: salida.linea,
+      yaExistia: salida.yaExistia,
+    }),
+  );
+}
+
+/**
+ * «Corregir» el costo que una línea recibida tomó de la factura (`corregirCostoRecibido`, una transacción: la corrección, el ajuste del promedio del stock y la auditoría). Mismos permisos y misma
+ * sucursal que tomarlo; dos personas a la vez dejan una (la otra recibe el genérico y vuelve a mirar).
+ */
+export function corregirElCostoDeLoRecibido(
+  d: DependenciasDeFacturasWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<CostoTomadoParaLaPantalla>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    entradaDeCorregirElCosto,
+    (entrada) => d.casosDeUso().corregirCostoRecibido(contexto, entrada),
     (salida) => ({
       recepcionId: salida.recepcionId,
       linea: salida.linea,

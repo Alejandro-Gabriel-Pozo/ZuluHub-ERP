@@ -70,6 +70,7 @@ export type FichaDeFacturaParaLaPantalla = Readonly<{
       recibida: string;
       estado: "SE_PUEDE_TOMAR" | "TOMADO";
       precioNeto: string;
+      correccionesVistas: number;
     }>[];
   }>[];
   conciliaciones: readonly Readonly<{
@@ -231,6 +232,9 @@ export type FichaDeFacturaArmada = Readonly<{
       tomado: string | null;
       /** El botón se ofrece: se puede tomar y quien mira tiene el permiso. */
       sePuedeTomar: boolean;
+      /** Se ofrece «Corregir»: el costo ya se tomó y quien mira tiene el permiso (el mismo de tomarlo). */
+      sePuedeCorregir: boolean;
+      correccionesVistas: number;
       /** Lo que muestra la hoja del botón, ya con el precio de la factura que se va a tomar (no se escribe nada). */
       hoja: Readonly<{ producto: string; sucursalYCantidad: string; precioNeto: string }>;
     }>[];
@@ -294,6 +298,8 @@ export function armarLaFichaDeFactura(
           titulo: sucursal,
           tomado: k.estado === "TOMADO" ? `${sucursal} · ${precioNeto}` : null,
           sePuedeTomar: k.estado === "SE_PUEDE_TOMAR" && acciones.tomarElCosto,
+          sePuedeCorregir: k.estado === "TOMADO" && acciones.tomarElCosto,
+          correccionesVistas: k.correccionesVistas,
           hoja: {
             producto: l.producto ?? SIN_DATO,
             sucursalYCantidad: `${sucursal}: ${cantidadConUnidad(k.recibida, l.unidadDeStockId)}`,

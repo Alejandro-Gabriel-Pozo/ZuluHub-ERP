@@ -664,6 +664,8 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
           recibida: "1000.0000",
           estado: "SE_PUEDE_TOMAR",
           precioNeto: "1.000000",
+          correccionesVistas: 0,
+          correccionesVistas: 0,
         },
       ]);
       const hecho = dato(await tomar(x, recepcion));

@@ -102,11 +102,35 @@ export async function costoVigenteDeLaLineaSeparada(
   linea: LineaDeRecepcion,
 ): Promise<R<string | null>> {
   if (linea.costoPorUnidadDeStock !== null) return ok(linea.costoPorUnidadDeStock);
-  const toma = (await tx.correccionesDeCompra.deLaRecepcion(contexto.empresaId, recepcionId))
-    .filter((c) => c.linea === linea.numero && c.precioNuevo !== null)
-    .at(-1);
-  if (toma === undefined) return ok(null);
-  const origen = leerMotivoDelCostoTomado(toma.motivo);
+  const delaLinea = (
+    await tx.correccionesDeCompra.deLaRecepcion(contexto.empresaId, recepcionId)
+  ).filter((c) => c.linea === linea.numero);
+  const vigente = delaLinea.filter((c) => c.precioNuevo !== null).at(-1);
+  if (vigente === undefined) return ok(null);
+  return costoConElPrecio(
+    tx,
+    contexto,
+    dependencias,
+    linea,
+    delaLinea,
+    vigente.precioNuevo as string,
+  );
+}
+
+/**
+ * El costo por unidad de stock de una línea cuyo costo se tomó de la factura, con el precio dado: el IVA y la unidad salen de la línea de la factura que la TOMA anota en su motivo (la primera
+ * corrección con «precio por»; las que corrigen el precio después no la cambian). `COSTO_SIN_FACTURA_UNICA` si la línea no tiene un costo tomado.
+ */
+export async function costoConElPrecio(
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeCompras,
+  linea: LineaDeRecepcion,
+  delaLinea: readonly Readonly<{ precioPorTipo: string | null; motivo: string }>[],
+  precio: string,
+): Promise<R<string>> {
+  const toma = delaLinea.find((c) => c.precioPorTipo !== null);
+  const origen = toma === undefined ? null : leerMotivoDelCostoTomado(toma.motivo);
   if (origen === null) return err("COSTO_SIN_FACTURA_UNICA");
   const renglon = await renglonDeLaFactura(tx, contexto, dependencias, origen, false);
   if (!renglon.ok) return renglon;
@@ -114,10 +138,55 @@ export async function costoVigenteDeLaLineaSeparada(
     tx,
     contexto,
     linea,
-    toma.precioNuevo as string,
+    precio,
     renglon.valor.alicuota,
     renglon.valor.precioPor,
   );
+}
+
+/**
+ * Ajusta el costo de una línea recibida de una recepción separada en CADA depósito donde entró: con un solo depósito, sobre lo recibido vigente (con las correcciones de lo recibido); con varios, sobre
+ * lo que entró a cada uno (esas líneas no se corrigen, así que lo que entró es lo recibido). Lo ya consumido conserva el costo con que salió.
+ */
+export async function ajustarElCostoDeLoRecibido(
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  dependencias: DependenciasDeCompras,
+  que: Readonly<{
+    recepcionId: string;
+    productoId: string;
+    entradas: readonly Readonly<{ depositoId: string; cantidad: string }>[];
+    recibida: string;
+    costoAnterior: string | null;
+    costoNuevo: string;
+  }>,
+): Promise<
+  R<
+    readonly Readonly<{
+      depositoId: string;
+      promedioAntes: string | null;
+      promedioDespues: string | null;
+    }>[]
+  >
+> {
+  const ajustes = [];
+  for (const e of que.entradas) {
+    const ajuste = await dependencias.stock.ajusteDeCostoPorOrigen.ajustar(tx, contexto, {
+      origen: { tipo: "CORRECCION_DE_COMPRA", id: que.recepcionId },
+      depositoId: e.depositoId,
+      productoId: que.productoId,
+      costoAnterior: que.costoAnterior,
+      costoNuevo: que.costoNuevo,
+      cantidadQueEntro: que.entradas.length === 1 ? que.recibida : e.cantidad,
+    });
+    if (!ajuste.ok) return ajuste;
+    ajustes.push({
+      depositoId: e.depositoId,
+      promedioAntes: ajuste.valor.costoAntes,
+      promedioDespues: ajuste.valor.costoDespues,
+    });
+  }
+  return ok(ajustes);
 }
 
 /**
@@ -270,28 +339,15 @@ export function armarTomarElCosto(dependencias: DependenciasDeCompras) {
             ultimaCompraEn: recepcion.hechoEn,
           });
 
-          // Un depósito, lo recibido vigente (con las correcciones de lo recibido); varios, lo que entró a cada uno (esas líneas no se corrigen, así que lo que entró es lo recibido).
-          const ajustes: {
-            depositoId: string;
-            promedioAntes: string | null;
-            promedioDespues: string | null;
-          }[] = [];
-          for (const e of entradas) {
-            const ajuste = await dependencias.stock.ajusteDeCostoPorOrigen.ajustar(tx, contexto, {
-              origen: { tipo: "CORRECCION_DE_COMPRA", id: recepcion.id },
-              depositoId: e.depositoId,
-              productoId: linea.productoId,
-              costoAnterior: null,
-              costoNuevo: costo.valor,
-              cantidadQueEntro: entradas.length === 1 ? saldo.recibida : e.cantidad,
-            });
-            if (!ajuste.ok) return ajuste;
-            ajustes.push({
-              depositoId: e.depositoId,
-              promedioAntes: ajuste.valor.costoAntes,
-              promedioDespues: ajuste.valor.costoDespues,
-            });
-          }
+          const ajustes = await ajustarElCostoDeLoRecibido(tx, contexto, dependencias, {
+            recepcionId: recepcion.id,
+            productoId: linea.productoId,
+            entradas,
+            recibida: saldo.recibida,
+            costoAnterior: null,
+            costoNuevo: costo.valor,
+          });
+          if (!ajustes.ok) return ajustes;
 
           await tx.auditoria.registrar({
             empresaId,
@@ -308,7 +364,7 @@ export function armarTomarElCosto(dependencias: DependenciasDeCompras) {
               costoPorUnidad: costo.valor,
               comprobanteId: elegida.valor.comprobanteId,
               lineaDeFactura: elegida.valor.lineaDeFactura,
-              ajustes,
+              ajustes: ajustes.valor,
             },
           });
           return ok({

@@ -10,6 +10,7 @@ import {
   listarLasFacturas,
   registrarLaFactura,
   tomarElCostoDeLaFactura,
+  corregirElCostoDeLoRecibido,
   type CostoTomadoParaLaPantalla,
   type DatosParaConciliarParaLaPantalla,
   type DependenciasDeFacturasWeb,
@@ -185,6 +186,13 @@ export function tomarElCostoDelFormulario(
   pedido: unknown,
 ): Promise<Respuesta<CostoTomadoParaLaPantalla>> {
   return conLaEmpresa((contexto) => tomarElCostoDeLaFactura(dependencias, contexto, pedido));
+}
+
+/** «Corregir» el costo de lo recibido: el precio y el motivo viajan como texto; la sucursal, el permiso y la versión los decide el servidor. */
+export function corregirElCostoDelFormulario(
+  pedido: unknown,
+): Promise<Respuesta<CostoTomadoParaLaPantalla>> {
+  return conLaEmpresa((contexto) => corregirElCostoDeLoRecibido(dependencias, contexto, pedido));
 }
 
 /** «Anular» la factura de una ficha: si ya estaba anulada también vuelve a la ficha, que la muestra así. */

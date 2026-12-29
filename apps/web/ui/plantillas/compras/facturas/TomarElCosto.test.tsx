@@ -3,6 +3,7 @@ import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
+import { CorregirElCosto } from "./CorregirElCosto.cliente";
 import { PantallaDeDetalleDeFactura } from "./PantallaDeDetalleDeFactura";
 import { TomarElCosto } from "./TomarElCosto.cliente";
 import type { AccionesDeLaFactura, FichaDeFacturaParaLaPantalla } from "./modelo-de-facturas";
@@ -75,6 +76,7 @@ const FICHA: FichaDeFacturaParaLaPantalla = {
           recibida: "1200.0000",
           estado: "SE_PUEDE_TOMAR",
           precioNeto: "1.000000",
+          correccionesVistas: 0,
         },
         {
           recepcionId: "8e8e8e8e-1111-4222-8333-444444444444",
@@ -84,6 +86,7 @@ const FICHA: FichaDeFacturaParaLaPantalla = {
           recibida: "800.0000",
           estado: "TOMADO",
           precioNeto: "1.000000",
+          correccionesVistas: 1,
         },
       ],
     },
@@ -282,5 +285,68 @@ describe("«Tomar el costo de la factura»", () => {
     tocar(boton("Tomar el costo de la factura"));
     await expect.element(page.getByText("Precio neto: $ 1,00", { exact: true })).toBeVisible();
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+});
+
+describe("«Corregir» el costo tomado", () => {
+  const corregirEnLaHoja = () =>
+    page.getByRole("dialog").getByRole("button", { name: "Corregir", exact: true });
+
+  it("se ofrece solo en el costo ya tomado y con el permiso", async () => {
+    const servidor = servidorFalso();
+    const { unmount } = await render(detalle(servidor, { corregirElCosto: servidor.tomar }));
+    await expect.element(boton("Corregir")).toBeVisible();
+    expect(page.getByRole("button", { name: "Corregir", exact: true }).elements()).toHaveLength(1);
+    await unmount();
+    await render(
+      detalle(servidor, {
+        acciones: { ...TODO, tomarElCosto: false },
+        corregirElCosto: servidor.tomar,
+      }),
+    );
+    await expect.element(boton("Corregir")).not.toBeInTheDocument();
+  });
+
+  it("pide precio y motivo; un triple toque es UN pedido, con la clave, la línea y las correcciones vistas", async () => {
+    const servidor = servidorFalso(
+      () => new Promise((resolver) => setTimeout(() => resolver(HECHA), 60)),
+    );
+    const irA = vi.fn();
+    await render(
+      <CorregirElCosto
+        comprobanteId={ID}
+        recepcionId={ID_RECEPCION}
+        linea={1}
+        correccionesVistas={1}
+        hoja={{
+          producto: "Harina 000",
+          sucursalYCantidad: "Casa central: 1.200 Gramo",
+          precioNeto: "Precio neto: $ 1,00",
+        }}
+        corregir={servidor.tomar}
+        textos={textos}
+        irA={irA}
+      />,
+    );
+    tocar(boton("Corregir"));
+    await expect.element(corregirEnLaHoja()).toBeDisabled();
+    await userEvent.fill(page.getByRole("textbox", { name: "Precio neto" }), "1,50");
+    await userEvent.fill(page.getByRole("textbox", { name: "Motivo" }), "Precio mal cargado");
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    tocar(corregirEnLaHoja());
+    tocar(corregirEnLaHoja());
+    tocar(corregirEnLaHoja());
+    await vi.waitFor(() => expect(irA).toHaveBeenCalledTimes(1));
+    expect(servidor.pedidos).toHaveLength(1);
+    const pedido = servidor.pedidos[0] as Record<string, unknown>;
+    expect(Object.keys(pedido).sort()).toEqual([
+      "clave",
+      "correccionesVistas",
+      "linea",
+      "motivo",
+      "precio",
+      "recepcionId",
+    ]);
+    expect(pedido).toMatchObject({ precio: "1.50", correccionesVistas: 1 });
   });
 });
