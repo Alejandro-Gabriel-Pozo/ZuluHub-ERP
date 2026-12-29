@@ -80,11 +80,7 @@ function devolucionGuardada(
     return null;
   }
   if (!Array.isArray(lineas)) return null;
-  return {
-    devolucionId,
-    total,
-    lineas: lineas as DevolucionDeLaAnulacion["lineas"],
-  };
+  return { devolucionId, total, lineas: lineas as DevolucionDeLaAnulacion["lineas"] };
 }
 
 /**
