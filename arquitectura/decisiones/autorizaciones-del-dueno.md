@@ -1548,3 +1548,19 @@ para lo de un solo comprobante no aplica para varias señas o pagos parciales...
   - «Si :» responde que sí a las dos viñetas. En la primera, «aceptados por mí» es la redacción del orquestador, y «a confirmar por vos» no es palabra del dueño.
 - Estas respuestas no autorizan migrar ni desplegar.
 - Origen: el dueño respondió en el chat del orquestador, que lo transmitió.
+
+## A-91. Cuándo se factura la estadía y la marca de las noches con factura T
+
+- Fecha: 28/12/2026 (hora de Argentina)
+- Preguntas del orquestador (no son palabras del dueño): «(1) Cuando entra una seña o un pago parcial, ¿hay que facturar esa plata en el momento, antes de pasar las noches, o alcanza con facturar después las noches y los consumos, eligiendo cuáles van en cada factura? Facturar en el momento es un tramo aparte y más grande. (2) Cuando se hace la factura T de un cliente extranjero en ARCA y se carga en el sistema, ¿querés que las noches queden marcadas como ya facturadas antes de migrar el hotel? Eso suma una migración más. Sin ella esas noches seguirían en pendientes y se podrían facturar de nuevo.»
+- Respuesta del dueño:
+
+```text
+1 después facturar eligiendo, 2 sí marcar antes de migrar/// o sea facturar puede ser en el momento o despues, eso ya lo habamos sino se factura va otro comprobante te acordas?
+```
+
+- Anotaciones del orquestador (no son palabras del dueño):
+  - La respuesta 1 es DEC-FIS-078 y la 2 es DEC-FIS-079 (carga manual, migración 0302).
+  - Con «eso ya lo habamos» el dueño recuerda lo decidido el 25/12 (v3.1): la seña se factura el día que se cobra, con la factura del anticipo al cobrar (PR 4a) y A1 (PR 4b). Eso no cambia ni se construye ahora.
+- Estas respuestas no autorizan migrar ni desplegar.
+- Origen: el dueño respondió en el chat del orquestador, que lo transmitió.

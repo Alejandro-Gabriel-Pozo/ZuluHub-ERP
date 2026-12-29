@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-079",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Las noches facturadas con una factura T cargada a mano quedan marcadas como ya facturadas, y eso entra antes de migrar el hotel.",
+  "que_cambia": "Lleva una migración más (0302, según el orquestador). Sin la marca se podrían facturar de nuevo. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre): «1 después facturar eligiendo, 2 sí marcar antes de migrar». Acta A-91."
+}

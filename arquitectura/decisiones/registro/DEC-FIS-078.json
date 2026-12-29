@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-078",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "En esta tanda la factura de noches y consumos se hace después, eligiendo qué cargos entran en cada comprobante.",
+  "que_cambia": "Puede haber varias facturas por estadía; un cargo va entero en una sola factura vigente. Facturar la plata en el momento no cambia lo ya decidido ni se construye ahora. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre): «1 después facturar eligiendo, 2 sí marcar antes de migrar». Acta A-91."
+}
