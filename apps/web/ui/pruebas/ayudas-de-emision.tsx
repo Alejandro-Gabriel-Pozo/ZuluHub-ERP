@@ -61,6 +61,14 @@ export const enArmazon = (props: Partial<PropsDePantallaDeEmitirFactura> = {}) =
       discriminaIva
       puntosDeVenta={[PUNTO_1]}
       emitir={servidorFalso().emitir}
+      directorio={{
+        buscar: () =>
+          Promise.resolve({
+            ok: true,
+            dato: [{ id: "cliente-1", nombre: "Agencia Sur S.A.", documento: "30712345671" }],
+          }),
+        cuentas: [{ parteId: "cliente-1", estado: "HABILITADA" }],
+      }}
       irA={() => undefined}
       esperaEntreVerificacionesMs={20}
       {...props}

@@ -8,6 +8,7 @@ import {
   type Mundo,
 } from "./fiscal-apoyo";
 import type { Intento, SesionDePrueba } from "./sesiones";
+import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 
 /**
  * Apoyo de las pruebas de la migración 0009 (facturación). Todo el armado del escenario se hace con el
@@ -87,7 +88,8 @@ export async function crearEscenario(
     razonSocial?: string;
     /** Ingresos Brutos de los datos fiscales vigentes (por omisión, un número con la condición anterior LOCAL). */
     iibb?: Readonly<{ numero: string | null; condicion: string | null }>;
-    /** Desde cuándo rigen (y cuándo se confirmaron) los datos fiscales. Por omisión, el reloj de la base (ahora); una prueba que fija su propio reloj pasa un instante fijo. */
+    /** Desde cuándo rigen (y cuándo se confirmaron) los datos fiscales. Por omisión, el reloj de la corrida: en los últimos 20 minutos del día
+     * va una hora atrás del de la base, y con `now()` la factura salía «antes» de que rigieran. Una prueba con reloj propio pasa un instante fijo. */
     vigenteDesde?: Date;
   } = {},
 ): Promise<Escenario> {
@@ -113,9 +115,9 @@ export async function crearEscenario(
     ],
   );
   await c.query(
-    `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = coalesce($3::timestamptz, now()), confirmada_en = coalesce($3::timestamptz, now()),
+    `update datos_fiscales set estado = 'CONFIRMADA', numero = 1, vigente_desde = $3::timestamptz, confirmada_en = $3::timestamptz,
             confirmada_por = $2, motivo = 'alta' where id = $1`,
-    [datosFiscales, m.persona, opciones.vigenteDesde ?? null],
+    [datosFiscales, m.persona, opciones.vigenteDesde ?? ahoraDeLaCorrida()],
   );
   const pvNumero = opciones.pvNumero ?? 1;
   const pv = await crearPuntoDeVenta(c, m, { numero: pvNumero, domicilio, activo: true });

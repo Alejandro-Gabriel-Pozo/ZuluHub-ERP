@@ -37,7 +37,13 @@ describe.skipIf(base === null)(
 
     beforeAll(async () => {
       if (base === null) return;
-      mundo = await armarMundoDelRecorrido(base);
+      // La empresa carga sola las facturas a cuenta (perillas del plan): sin eso «Emitir» no ofrece cliente ni importe.
+      mundo = await armarMundoDelRecorrido(base, {
+        perillas: {
+          cargar_facturas_a_cuenta: { tipo: "INTERRUPTOR", encendida: true },
+          corte_de_cargo_de_facturas: { tipo: "LIMITE", limite: 20260101 },
+        },
+      });
       const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
       navegador = await chromium.launch({
         ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),
@@ -432,6 +438,46 @@ describe.skipIf(base === null)(
       await pagina.locator("[data-ticket]").waitFor();
       expect(await pagina.locator("[data-ticket]").innerText()).toContain("ABC123456");
       await sinViolacionesDeAxe();
+      vigilante.tomar();
+    });
+
+    it("Emitir a cuenta corriente: se busca el cliente, se baja el importe y un doble clic emite UNA factura (0276)", async () => {
+      const { rows: clientes } = await mundo.mundo.dueno.query<{ id: string }>(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
+         select gen_random_uuid(), $1, gen_random_uuid(), 'JURIDICA', 'Agencia Del Sur SA', persona_id from membresia where empresa_id = $1 limit 1
+         returning id`,
+        [mundo.empresa],
+      );
+      const cliente = clientes[0]?.id;
+      await mundo.mundo.dueno.query(
+        "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+        [mundo.empresa, cliente],
+      );
+      await ir("/facturacion/comprobantes/emitir");
+      await pagina.getByRole("checkbox", { name: "Cuenta Corriente" }).check();
+      await pagina.getByRole("textbox", { name: "Cliente" }).fill("agencia");
+      await pagina.getByRole("combobox", { name: "Cuenta Corriente" }).selectOption(cliente ?? "");
+      await sinViolacionesDeAxe();
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByLabel("Descripción").fill("Traslado al aeropuerto");
+      await pagina.getByLabel("Precio con IVA").fill("1000,00");
+      await pagina.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 21 %" });
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina
+        .getByRole("region", { name: "Cuenta Corriente" })
+        .getByText("Agencia Del Sur SA")
+        .waitFor();
+      const importe = pagina.getByRole("textbox", { name: "Importe a cuenta corriente" });
+      expect(await importe.inputValue()).toBe("1.000,00");
+      await importe.fill("400");
+      await sinViolacionesDeAxe();
+      await pagina.getByRole("button", { name: "Emitir factura" }).dblclick();
+      await pagina.waitForURL(/\/facturacion\/comprobantes\/[0-9a-f-]{36}$/);
+      const { rows } = await mundo.mundo.dueno.query<{ id: string; a: string; parte: string }>(
+        "select id, importe_a_cuenta::text as a, receptor_parte_id as parte from comprobante where empresa_id = $1 and receptor_parte_id is not null",
+        [mundo.empresa],
+      );
+      expect(rows).toEqual([{ id: idDelComprobante(), a: "400.00", parte: cliente }]);
       vigilante.tomar();
     });
 

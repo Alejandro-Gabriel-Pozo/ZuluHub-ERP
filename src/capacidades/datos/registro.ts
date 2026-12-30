@@ -49,6 +49,7 @@ import { DATOS_DE_STOCK_EXCEPCIONES } from "./registro-de-stock-excepciones";
 import { DATOS_DE_STOCK_MOVIMIENTOS } from "./registro-de-stock-movimientos";
 import { DATOS_DE_VENTAS } from "./registro-de-ventas";
 import { DATOS_DEL_CLIENTE_DE_LA_CARGA } from "./registro-de-cliente-de-la-carga";
+import { DATOS_DEL_CLIENTE_DE_LA_FACTURA } from "./registro-de-cliente-de-la-factura";
 import { DATOS_DE_VENTA_SIN_EMISION } from "./registro-de-venta-sin-emision";
 import type { DefinicionDeDato } from "./tipos-de-datos";
 
@@ -132,6 +133,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   ventas: DATOS_DE_VENTAS,
   "venta-sin-emision": DATOS_DE_VENTA_SIN_EMISION,
   "cliente-de-la-carga": DATOS_DEL_CLIENTE_DE_LA_CARGA,
+  "cliente-de-la-factura": DATOS_DEL_CLIENTE_DE_LA_FACTURA,
 } as const;
 
 export const REGISTRO_DE_DATOS = {
@@ -187,6 +189,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_VENTAS,
   ...DATOS_DE_VENTA_SIN_EMISION,
   ...DATOS_DEL_CLIENTE_DE_LA_CARGA,
+  ...DATOS_DEL_CLIENTE_DE_LA_FACTURA,
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
 
 export type IdDeDato = keyof typeof REGISTRO_DE_DATOS;
