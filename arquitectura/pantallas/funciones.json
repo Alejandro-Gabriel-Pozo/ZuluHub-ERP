@@ -2298,6 +2298,22 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
     },
+    "ventas.ticketsDeLosEjemplares": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.pendientesDeDescontar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.descontarPendiente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.ajustarPendiente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
     "ventas.platosCompartidosAnulados": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/excepciones"

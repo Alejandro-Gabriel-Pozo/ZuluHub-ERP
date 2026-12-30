@@ -176,7 +176,7 @@ describe("la página de la ficha de datos de un producto", () => {
     mundo.clasificaciones = [];
     mundo.clasificacion = { ok: true, dato: CLASIFICACION };
     mundo.pedidosDeControl = [];
-    mundo.control = { ok: true, dato: { controlado: false } };
+    mundo.control = { ok: true, dato: { controlado: false, porLote: false } };
     responde({ ok: true, dato: FICHA });
     puede(["productos.ver", "productos.editar"]);
     // Por defecto la tarjeta de «Ocultar» no se pudo leer (módulo sin activar): la ficha sigue sin ella.
@@ -583,15 +583,24 @@ describe("la página de la ficha de datos de un producto", () => {
 
 describe("el tilde «Se controla el stock» en la página de la ficha (PR-3)", () => {
   const INSUMO = { ...FICHA, claseDeUso: "INSUMO", seVende: false, admiteControlDeStock: true };
-  const conStock = (acciones: string[], activos = ["catalogo", "stock"]) => {
-    mundo.permisos = { ok: true, valor: { acciones, modulos: { activos, enSoloLectura: [] } } };
+  const conStock = (
+    acciones: string[],
+    activos = ["catalogo", "stock"],
+    funciones: string[] = [],
+  ) => {
+    mundo.permisos = {
+      ok: true,
+      valor: { acciones, funcionesEncendidas: funciones, modulos: { activos, enSoloLectura: [] } },
+    };
   };
+  const casillaDeLote = (marcado: string) =>
+    /<input[^>]*name="controlarPorLote"[^>]*>/.exec(marcado)?.[0];
   const casilla = (marcado: string) =>
     /<input[^>]*name="seControlaElStock"[^>]*>/.exec(marcado)?.[0];
 
   beforeEach(() => {
     mundo.visibilidad = { ok: false, error: errorDeCodigo("MODULO_EN_DESARROLLO") };
-    mundo.control = { ok: true, dato: { controlado: false } };
+    mundo.control = { ok: true, dato: { controlado: false, porLote: false } };
     mundo.pedidosDeControl = [];
     responde({ ok: true, dato: INSUMO });
   });
@@ -609,16 +618,35 @@ describe("el tilde «Se controla el stock» en la página de la ficha (PR-3)", (
 
   it("insumo tildado → casilla marcada", async () => {
     conStock(["productos.ver", "productos.editar", "stock.ver", "articulos.controlar"]);
-    mundo.control = { ok: true, dato: { controlado: true } };
+    mundo.control = { ok: true, dato: { controlado: true, porLote: false } };
     expect(casilla(await html())).toMatch(/checked/);
   });
 
   it("operador: se ve apagada, con su estado real", async () => {
     conStock(["productos.ver", "stock.ver"]);
-    mundo.control = { ok: true, dato: { controlado: true } };
+    mundo.control = { ok: true, dato: { controlado: true, porLote: false } };
     const c = casilla(await html());
     expect(c).toMatch(/checked/);
     expect(c).toMatch(/disabled/);
+  });
+
+  it("«Controlar por lote»: con stock controlado y la función encendida; apagada solo si ya está puesto; sin permiso, apagada", async () => {
+    const gerente = ["productos.ver", "stock.ver", "lotes.controlar", "lotes.dejar_de_controlar"];
+    const con = (porLote: boolean, controlado = true) => {
+      mundo.control = { ok: true, dato: { controlado, porLote } };
+    };
+    conStock(gerente, undefined, ["lotes"]);
+    con(false);
+    expect(casillaDeLote(await html())).not.toMatch(/checked|disabled/);
+    con(false, false);
+    expect(casillaDeLote(await html())).toBeUndefined();
+    conStock(gerente);
+    con(false);
+    expect(casillaDeLote(await html())).toBeUndefined();
+    con(true);
+    expect(casillaDeLote(await html())).toMatch(/checked/);
+    conStock(["productos.ver", "stock.ver"]);
+    expect(casillaDeLote(await html())).toMatch(/disabled/);
   });
 
   it("si la lectura falla (módulo sin activar, sin permiso) no se dibuja nada: ni casilla ni aviso", async () => {
@@ -665,7 +693,7 @@ describe("«Se produce en tanda» y la franja de stock propio en la página de l
 
   beforeEach(() => {
     mundo.visibilidad = { ok: false, error: errorDeCodigo("MODULO_EN_DESARROLLO") };
-    mundo.control = { ok: true, dato: { controlado: false } };
+    mundo.control = { ok: true, dato: { controlado: false, porLote: false } };
     mundo.pedidosDeControl = [];
     mundo.existencia = { ok: true, dato: { existencia: "12.5000", unidadId: "KG" } };
     mundo.pedidosDeExistencia = [];
@@ -685,7 +713,7 @@ describe("«Se produce en tanda» y la franja de stock propio en la página de l
 
   it("encendido: la franja muestra la existencia propia", async () => {
     conPlan(["produccion"]);
-    mundo.control = { ok: true, dato: { controlado: true } };
+    mundo.control = { ok: true, dato: { controlado: true, porLote: false } };
     expect(await texto()).toContain("Tiene stock propio: 12,5 KG");
     expect(mundo.pedidosDeExistencia).toEqual([ID]);
     expect(casilla(await html())).toMatch(/checked/);
@@ -693,7 +721,7 @@ describe("«Se produce en tanda» y la franja de stock propio en la página de l
 
   it("encendido y sin poder leer la existencia: no hay franja ni número inventado", async () => {
     conPlan(["produccion"]);
-    mundo.control = { ok: true, dato: { controlado: true } };
+    mundo.control = { ok: true, dato: { controlado: true, porLote: false } };
     mundo.existencia = { ok: false, error: errorDeCodigo("CATALOGO_ACCION_NO_PERMITIDA") };
     const t = await texto();
     expect(t).not.toContain("Tiene stock propio");
