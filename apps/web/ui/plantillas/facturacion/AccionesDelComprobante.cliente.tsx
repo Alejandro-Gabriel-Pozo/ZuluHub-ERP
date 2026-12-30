@@ -92,10 +92,10 @@ export function AccionesDelComprobante({
         if (!r.ok) setError(r.error);
         else if (r.enProceso === true) {
           clearTimeout(relectura.current);
-          relectura.current = setTimeout(
-            () => router.refresh(),
-            RELECTURA_DE_LO_QUE_SIGUE_EN_PROCESO_EN_MS,
-          );
+          relectura.current = setTimeout(() => {
+            // Sin conexión no se relee: se perdería la pantalla (igual que al tocar).
+            if (navigator.onLine) router.refresh();
+          }, RELECTURA_DE_LO_QUE_SIGUE_EN_PROCESO_EN_MS);
         }
         // Solo con respuesta se vuelve a leer: sin conexión, releer perdería la pantalla.
         router.refresh();

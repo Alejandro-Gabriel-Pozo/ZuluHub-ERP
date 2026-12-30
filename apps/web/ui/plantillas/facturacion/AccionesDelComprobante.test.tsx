@@ -156,4 +156,24 @@ describe("AccionesDelComprobante", () => {
       vi.useRealTimers();
     }
   });
+
+  it("si para entonces no hay conexión, no se vuelve a leer sola", async () => {
+    router.refresh.mockReset();
+    const sigue = vi.fn<AccionDeGestion>(() => Promise.resolve({ ok: true, enProceso: true }));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const enLinea = vi.spyOn(navigator, "onLine", "get");
+    try {
+      await render(
+        <AccionesDelComprobante resincronizar={null} reintentar={oferta(sigue)} descartar={null} />,
+      );
+      tocar(boton("Reintentar"));
+      await vi.waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
+      enLinea.mockReturnValue(false);
+      await vi.advanceTimersByTimeAsync(25_000);
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    } finally {
+      enLinea.mockRestore();
+      vi.useRealTimers();
+    }
+  });
 });
