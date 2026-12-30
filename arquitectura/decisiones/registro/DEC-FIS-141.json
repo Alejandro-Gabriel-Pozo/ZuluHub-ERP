@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-141",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: no se ofrece ni se factura la seña de una reserva cancelada, ni una seña con plata devuelta o retenida; se dice el motivo.",
+  "que_cambia": "Qué ofrece Pendientes. Facturar solo lo que queda de una seña y qué hacer con la de una cancelada son decisiones pendientes.",
+  "donde": "src/modulos/reservas/consultas/sena-para-facturar.ts; src/capacidades/vocabulario/catalogo-fiscal-emitir.ts."
+}

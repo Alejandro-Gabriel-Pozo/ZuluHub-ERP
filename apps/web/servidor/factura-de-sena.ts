@@ -10,6 +10,7 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { conIntentoInmediato } from "./facturacion";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { sucursalDeTrabajo } from "./reservas";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -19,12 +20,27 @@ const dependencias: DependenciasDeFacturaDeSenaWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
+/** Lo que hace falta para la pantalla: ver y emitir la factura de la seña, y elegir el punto de venta. */
+const PERMISOS = ["comprobantes.emitir", "comprobantes.emitir_manual"] as const;
+
+/** El rechazo por permiso nombra cuál pedir (DEC-PAN-138). */
+async function conElPermiso<T>(
+  contexto: ContextoOperativo,
+  respuesta: Respuesta<T>,
+): Promise<Respuesta<T>> {
+  return respuesta.ok
+    ? respuesta
+    : { ok: false, error: await errorConElPermisoQueFalta(contexto, respuesta.error, PERMISOS) };
+}
+
 export async function cargarLaSenaAFacturar(
   contexto: ContextoOperativo,
   pedido: unknown,
 ): Promise<Respuesta<SenaPorFacturar>> {
   const sucursal = await sucursalDeTrabajo(contexto);
-  return sucursal.ok ? verSenaAFacturar(dependencias, contexto, sucursal.dato, pedido) : sucursal;
+  return sucursal.ok
+    ? conElPermiso(contexto, await verSenaAFacturar(dependencias, contexto, sucursal.dato, pedido))
+    : sucursal;
 }
 
 /** Idempotente por la clave de la pantalla; después pide el intento inmediato de ARCA, como las otras emisiones. */
@@ -34,9 +50,12 @@ export function emitirLaFacturaDeLaSena(
   return conLaEmpresa(async (contexto) => {
     const sucursal = await sucursalDeTrabajo(contexto);
     if (!sucursal.ok) return sucursal;
-    return conIntentoInmediato(
+    return conElPermiso(
       contexto,
-      await emitirDesdeSena(dependencias, contexto, sucursal.dato, pedido),
+      conIntentoInmediato(
+        contexto,
+        await emitirDesdeSena(dependencias, contexto, sucursal.dato, pedido),
+      ),
     );
   });
 }

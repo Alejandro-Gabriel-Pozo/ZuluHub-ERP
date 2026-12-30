@@ -152,6 +152,13 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
       "La seña es mayor que lo que queda por facturar de la estadía. Revisá sus facturas en la lista de comprobantes.",
     largoMaximo: 160,
   },
+  // SUPUESTO (DEC-FIS-141): textos fiscales pendientes del dueño.
+  "error.fiscal_sena_de_reserva_cancelada": { porDefecto: "La reserva está cancelada." },
+  "error.fiscal_sena_con_devoluciones": {
+    porDefecto:
+      "De esta seña ya se devolvió o se retuvo plata y por ahora no se puede facturar desde acá. Consultá con administración.",
+    largoMaximo: 160,
+  },
   "error.fiscal_nota_en_tramite": {
     porDefecto: "Hay una nota de crédito de {importe} en trámite en ARCA.",
     largoMaximo: 160,

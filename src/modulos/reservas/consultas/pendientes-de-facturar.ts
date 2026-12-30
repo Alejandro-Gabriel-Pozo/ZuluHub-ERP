@@ -12,7 +12,7 @@ import type { TxDeReservas } from "../casos-de-uso/contrato";
 import { cargosPorFacturar, elRenglonSePuedePasar } from "../casos-de-uso/cuenta-en-tx";
 import { senasDeLaEstadiaEnTx } from "../casos-de-uso/facturacion-en-tx";
 import type { CursorDeEstadiasPendientes } from "../persistencia/repositorio-de-pendientes-de-facturar";
-import { cobrosDeSenaDeLaEstadiaEnTx } from "./cobros-en-tx";
+import { senasFacturablesEnTx } from "./sena-para-facturar";
 import { nombresDeLoCobrado } from "./precio";
 
 /**
@@ -102,14 +102,14 @@ async function sinPasarDe(
     .map(([noche, productos]) => ({ noche, productos: [...productos] }));
 }
 
-/** Los cobros vigentes (los anulados no vienen) que no tienen una factura de seña que siga valiendo. El recibo no los saca. */
+/** Las señas que se pueden facturar (`sena-para-facturar.ts`) y no tienen una factura que siga valiendo. El recibo no las saca. */
 async function senasSinFacturaDe(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   estadiaId: string,
   sucursalId: string,
 ) {
-  const cobros = (await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, { estadiaId, sucursalId })) ?? [];
+  const cobros = await senasFacturablesEnTx(tx, contexto, { estadiaId, sucursalId });
   if (cobros.length === 0) return cobros;
   const facturadas = new Set(
     (await senasDeLaEstadiaEnTx(tx, contexto, estadiaId)).flatMap((s) =>
