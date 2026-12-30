@@ -1,0 +1,11 @@
+{
+  "id": "DEC-FIS-139",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "SIN_DECISION",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La seña se factura desde «Pendientes de facturar». Si supera lo que queda por facturar se muestra el genérico «Esta acción no está permitida.» hasta que haya texto propio.",
+  "que_cambia": "Solo dónde se entra y un aviso genérico ya usado. El texto propio está pendiente del dueño.",
+  "donde": "src/composicion/factura-de-sena-web.ts; src/capacidades/vocabulario/catalogo-fiscal-emitir.ts; acta A-103.",
+  "motivo": "No cambia dinero, permisos ni texto fiscal: la factura y sus reglas ya existían en el servidor."
+}
