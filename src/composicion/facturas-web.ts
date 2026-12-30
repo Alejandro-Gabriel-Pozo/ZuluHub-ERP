@@ -99,6 +99,7 @@ export type FichaDeFacturaParaLaPantalla = Readonly<{
   numero: number | null;
   fechaNegocio: string;
   totalSegunFactura: string;
+  enDolares: Readonly<{ totalOriginal: string; cotizacion: string }> | null;
   estado: EstadoDeFacturaSeparada;
   lineas: readonly Readonly<{
     numero: number;
@@ -165,6 +166,7 @@ export function fichaDeLaFactura(
       numero: f.numero,
       fechaNegocio: f.fechaNegocio,
       totalSegunFactura: f.totalSegunFactura,
+      enDolares: f.enDolares === null ? null : { ...f.enDolares },
       estado: f.estado,
       productosConCostoTomado: [...f.productosConCostoTomado],
       lineas: f.lineas.map((l) => ({

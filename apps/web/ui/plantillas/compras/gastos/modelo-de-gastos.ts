@@ -3,6 +3,7 @@ import {
   formatearFecha,
   formatearImporte,
 } from "../../../patrones/formato-fiscal";
+import { anotacionEnDolares } from "../anotacion-en-dolares";
 import {
   paginaSiguienteDe,
   type EnlaceDePaginaSiguiente,
@@ -45,6 +46,8 @@ export type FichaDeGastoParaLaPantalla = Readonly<{
   fechaDelComprobante: string | null;
   fechaDeVencimientoDePago: string | null;
   periodo: string | null;
+  enDolares?: Readonly<{ totalOriginal: string; cotizacion: string }> | null | undefined;
+  periodoDelGasto?: string | null | undefined;
   estado: EstadoDelGasto;
   /** El motivo de la anulación; `null` si no está anulado. */
   motivoDeAnulacion: string | null;
@@ -139,6 +142,8 @@ export type FichaDeGastoArmada = Readonly<{
   proveedor: string;
   fechas: readonly string[];
   periodo: string;
+  /** El total en dólares con su cotización y el período del gasto, si se anotaron. */
+  anotaciones: readonly string[];
   renglones: readonly Readonly<{ id: number; rubro: string; detalle: string }>[];
   imputaciones: readonly Readonly<{ id: string; sucursal: string; detalle: string }>[];
   totalSegunFactura: string | null;
@@ -170,6 +175,12 @@ export function armarLaFichaDelGasto(
       f === null ? [] : [formatearFecha(f)],
     ),
     periodo: periodoParaMostrar(ficha.periodo),
+    anotaciones: [
+      anotacionEnDolares(ficha.enDolares ?? null, deLaFactura),
+      ficha.periodoDelGasto
+        ? `${textos.periodoDelGasto}: ${periodoParaMostrar(ficha.periodoDelGasto)}`
+        : null,
+    ].filter((x): x is string => x !== null),
     renglones: ficha.renglones.map((r) => ({
       id: r.numero,
       rubro: r.rubro,

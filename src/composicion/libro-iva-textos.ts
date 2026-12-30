@@ -88,6 +88,7 @@ export const textoDeLaClase = (clase: "FACTURA" | "NOTA_DE_DEBITO" | "NOTA_DE_CR
       ? t("fiscal.pantalla.tipo_nota_de_debito")
       : t("fiscal.pantalla.tipo_nota_de_credito");
 export const marcaDeAnulacion = (): string => t("caja.movimiento.anulacion");
+export const marcaDeConfirmacion = (): string => t("compras.libro_iva.marca_de_alta_posterior");
 
 /** El nombre del archivo: el título, el período y la fecha de descarga, todo de datos ya validados o del reloj del servidor (nada escrito por la persona). */
 export const nombreDelArchivoDelLibroIva = (

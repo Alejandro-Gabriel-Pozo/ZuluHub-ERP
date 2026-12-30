@@ -13,7 +13,11 @@ function Pantalla() {
       <CamposEnDolares
         valor={valor}
         alCambiar={setValor}
-        textos={{ totalEnDolares: "Total en dólares", cotizacion: "Cotización" }}
+        textos={{
+          totalEnDolares: "Total en dólares",
+          cotizacion: "Cotización",
+          faltaCompletar: "Falta completar",
+        }}
       />
       <output>{`${valor.totalOriginal}|${valor.cotizacion}|${String(faltaUnoDeLosDos(valor))}`}</output>
     </>
@@ -27,12 +31,16 @@ describe("Factura en dólares (DEC-COM-274)", () => {
     const cotizacion = page.getByRole("textbox", { name: "Cotización" });
     await userEvent.fill(cotizacion, "1475,123456");
     await expect.element(page.getByRole("status")).toHaveTextContent("|1475.123456|true");
+    // Se marca el campo que falta, no el que ya está (DEC-PAN-138).
+    await expect.element(total).toHaveAttribute("aria-invalid", "true");
+    await expect.element(cotizacion).not.toHaveAttribute("aria-invalid", "true");
     await userEvent.fill(total, "10,125");
     await expect.element(page.getByRole("status")).not.toHaveTextContent("10.125");
     await userEvent.fill(total, "0");
     await expect.element(page.getByRole("status")).toHaveTextContent("0.00|1475.123456|true");
     await userEvent.fill(total, "10,12");
     await expect.element(page.getByRole("status")).toHaveTextContent("10.12|1475.123456|false");
+    await expect.element(total).not.toHaveAttribute("aria-invalid", "true");
     expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 });

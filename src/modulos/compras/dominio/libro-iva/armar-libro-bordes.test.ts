@@ -36,6 +36,7 @@ const base: ComprobanteParaElLibro = {
   estado: "REGISTRADO",
   anuladoEn: null,
   motivoDeAnulacion: null,
+  confirmacion: null,
 };
 const filaBase = filasDeUnComprobante(base, "2026-10", "2026-10")[0] as FilaDelLibro;
 const fila = (cambios: Partial<FilaDelLibro>): FilaDelLibro => ({ ...filaBase, ...cambios });

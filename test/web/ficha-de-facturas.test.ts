@@ -51,6 +51,7 @@ describe("ficha de las pantallas «Facturas»", () => {
       "/compras/facturas/nueva": "nueva/page.tsx",
       "/compras/facturas/[id]": "[id]/page.tsx",
       "/compras/facturas/[id]/conciliar": "[id]/conciliar/page.tsx",
+      "/compras/facturas/sin-confirmar": "sin-confirmar/page.tsx",
     };
     for (const ruta of FICHA_DE_FACTURAS.rutas) {
       const pagina = paginas[ruta];
