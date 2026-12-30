@@ -533,6 +533,20 @@ describe("«Anular» un ingreso en efectivo sin el permiso de devolver (DEC-CAJ-
   });
 });
 
+describe("una seña de reserva en la lista de ingresos", () => {
+  it("se muestra sin «Devolver» ni «Anular»; los demás ingresos los conservan", async () => {
+    const ingresos = [
+      listado({ id: "sena", concepto: "Seña de la estadía", deReserva: true }),
+      listado({ id: "comun" }),
+    ];
+    await render(pantalla(armar().acciones, [{ ...CAJA, ingresos }]));
+    await expect.element(page.getByText("Seña de la estadía", { exact: false })).toBeVisible();
+    expect(page.getByRole("button", { name: "Anular", exact: true }).elements()).toHaveLength(1);
+    expect(page.getByRole("button", { name: "Devolver", exact: true }).elements()).toHaveLength(1);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+});
+
 describe("el aviso de la hoja «Anular» según quién mira (DEC-CAJ-145)", () => {
   const abrirAnular = async (permitida: boolean) => {
     await render(

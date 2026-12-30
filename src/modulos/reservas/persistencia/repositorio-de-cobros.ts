@@ -69,6 +69,8 @@ export interface RepositorioDeCobros {
     estadiaId: string,
   ): Promise<readonly DevolucionDeCobro[]>;
   insertarDevolucion(empresa: EmpresaId, devolucion: DevolucionDeCobro): Promise<void>;
+  /** De estos ingresos de dinero de Caja, cuáles son cobros de una estadía (anulados o no). Solo lectura. */
+  ingresosConCobro(empresa: EmpresaId, ingresoIds: readonly string[]): Promise<ReadonlySet<string>>;
 }
 
 export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeCobros {
@@ -151,6 +153,16 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
     devueltoEn: f.devuelto_en,
   });
   return {
+    async ingresosConCobro(empresa, ingresoIds) {
+      if (ingresoIds.length === 0) return new Set<string>();
+      const filas = await db
+        .selectFrom("cobro_de_reserva")
+        .select("ingreso_id")
+        .where("empresa_id", "=", empresa)
+        .where("ingreso_id", "in", [...ingresoIds])
+        .execute();
+      return new Set(filas.map((f) => f.ingreso_id));
+    },
     async devolucionPorId(empresa, id) {
       const f = await devoluciones(empresa).where("id", "=", id).executeTakeFirst();
       return f === undefined ? null : aDevolucion(f);

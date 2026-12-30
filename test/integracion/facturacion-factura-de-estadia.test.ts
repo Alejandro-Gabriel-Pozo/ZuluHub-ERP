@@ -1,3 +1,5 @@
+import { ticketsPorCobranzaDeLaComposicion } from "../../src/composicion/cierre-de-caja";
+import { crearConsultasDeCaja } from "../../src/modulos/caja/publico";
 import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
 import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
 import { verFacturaDeEstadia } from "../../src/composicion/factura-de-estadia-web";
@@ -514,6 +516,21 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         [p.e.empresa],
       )
     )[0]?.["t"];
+
+  it("la seña aparece en la lista de ingresos de Caja marcada como de reserva: desde ahí no se anula ni se devuelve", async () => {
+    const p = await preparar();
+    await cobrarSena(p, "500.00");
+    const [sesion] = await m.filas("select id from sesion_caja where empresa_id = $1", [
+      p.e.empresa,
+    ]);
+    const lista = valorDe(
+      await crearConsultasDeCaja({
+        ...dependencias(),
+        tickets: ticketsPorCobranzaDeLaComposicion,
+      }).ingresosDeLaSesion(p.e.gerente, { sesionId: String(sesion?.["id"]) }),
+    );
+    expect(lista.ingresos.map((i) => [i.importe.monto, i.deReserva])).toEqual([["500.00", true]]);
+  });
 
   it("la seña se factura una sola vez por lo cobrado; mientras ARCA no la autoriza la final espera, salvo que se la deje afuera", async () => {
     const p = await preparar();
