@@ -154,6 +154,8 @@ const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
   // Solo se pide cuando «no se presentó» se marca en la jornada de la entrada (DEC-RES-140).
   "estadias.marcar_no_show_anticipado": "src/modulos/reservas/casos-de-uso/estadias-ciclo.ts",
+  // Solo se pide cuando el ticket que se anula está cargado a una habitación (DEC-AUD-014); la pide `anularTicket`, de ventas.
+  "consumos.anular": "src/modulos/ventas/casos-de-uso/anular-ticket.ts",
   // Solo se piden cuando lo que se toca es de otra persona (DEC-CAJ-173).
   "sesiones_caja.cerrar_de_otros": "src/modulos/caja/casos-de-uso/cerrar-sesion.ts",
   "sesiones_caja.cancelar_cierre_de_otros": "src/modulos/caja/casos-de-uso/cancelar-cierre.ts",

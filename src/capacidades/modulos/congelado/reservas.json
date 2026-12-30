@@ -194,6 +194,10 @@
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
     },
+    "consumos.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
     "estadias.habilitar_consumos": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
