@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-191",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Con el día o la caja en cierre, «Cobrar» queda encendido: tocarlo vuelve a preguntar el estado y solo pasa al cobro si el cierre se canceló.",
+  "que_cambia": "SUPUESTO sobre DEC-VEN-190, que decía apagado. El servidor igual rechaza cobrar. Revertir: volver a apagar el botón (un PR).",
+  "donde": "PR de Ventas del punto 37; dictamen de Diseño del 30/12/2026"
+}

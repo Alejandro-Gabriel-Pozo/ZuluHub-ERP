@@ -275,6 +275,30 @@ describe.skipIf(base === null)("composición web: cobrar un ticket a cuenta (CC-
     expect(registrados).toEqual([]);
   });
 
+  it("a un cliente DESACTIVADO se le ve y se le cobra el ticket que debe, y sigue desactivado (DEC-CCL-056)", async () => {
+    const c = await cliente();
+    const t = await aCuenta(c);
+    await m.dueno.query("update parte set estado = 'INACTIVA' where id = $1", [c]);
+    const hoja = await ticketACobrarDelCliente(d, e.gerente, { clienteId: c });
+    expect(hoja.ok && hoja.dato?.ticket.ticketId).toBe(t.ticketId);
+    const r = await cobrar(await pedido(t, { medio: "TRANSFERENCIA" }));
+    expect(r.ok && r.dato.saldoDelCliente).toEqual({ moneda: "ARS", monto: "0.00" });
+    expect(await cobranzasDe(t.ticketId)).toBe(1);
+    expect(
+      (await m.filas<{ estado: string }>("select estado from parte where id = $1", [c]))[0]?.estado,
+    ).toBe("INACTIVA");
+  });
+
+  it("una parte sin el rol de cliente (un proveedor) no muestra cargos ni saldo por esta vía", async () => {
+    const c = await cliente();
+    await aCuenta(c);
+    await m.dueno.query("update parte_rol set activo = false where parte_id = $1", [c]);
+    expect(await ticketACobrarDelCliente(d, e.gerente, { clienteId: c })).toEqual({
+      ok: true,
+      dato: null,
+    });
+  });
+
   it("el importe sale del ticket: un pedido con importe, sucursal o cliente de más se rechaza entero y no cobra nada", async () => {
     const c = await cliente();
     const t = await aCuenta(c);

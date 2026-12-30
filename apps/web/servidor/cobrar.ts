@@ -100,6 +100,11 @@ export async function cobroDeLaPagina(
   return cobroParaLaPantalla(dependencias, contexto, sucursal.dato);
 }
 
+/** El mismo estado, para volver a preguntarlo desde la venta sin releer la página. */
+export function leerElCobroDeLaVenta(): Promise<Respuesta<CobroPreparadoParaLaPantalla>> {
+  return conLaEmpresa((contexto) => cobroDeLaPagina(contexto));
+}
+
 /** Cobra la venta del mostrador en un acto (idempotente por la clave de la pantalla). */
 export function cobrarLaVentaDelMostrador(
   pedido: unknown,

@@ -20,6 +20,7 @@ import { RenglonesDeLaSeccion } from "./RenglonesDeLaSeccion.cliente";
 import { SeccionesDeLaVenta } from "./SeccionesDeLaVenta.cliente";
 import { HojaDeProducto, type LineaElegida } from "./HojaDeProducto.cliente";
 import estilos from "./VentaRapida.module.css";
+import { useCajaAlDia } from "./useCajaAlDia";
 import { useCotizacionDeLaCuenta } from "./useCotizacionDeLaCuenta.cliente";
 import { useVentaACero } from "./useVentaACero.cliente";
 import type { PromocionElegida, PromocionParaLaVenta } from "./modelo-de-venta-de-promocion";
@@ -147,6 +148,14 @@ export function PantallaDeVentaRapida({
     (linea.promocion === undefined ? porId : promocionesPorId).get(linea.productoId)?.nombre ?? "";
   const formaAbierta = abierto === null ? null : formaDeCantidad(abierto);
 
+  const cobrarAhora = () => {
+    if (cotizacion === null) return;
+    const pide = confirmacionDeCero(cuenta, nombreDeLaLinea, cotizacion);
+    if (pide.tipo === "NINGUNA" || (pide.tipo === "LINEA" && cero.confirmoCero)) abrirElCobro();
+    else cero.abrir(pide);
+  };
+  const cajaAlDia = useCajaAlDia(cobro?.preparado, cobro?.releer, cobrarAhora);
+
   // El cobro es una vista de la pantalla (maqueta `vCobro`, DDD:294): mientras está abierto no se dibuja la venta; al volver, la cuenta sigue como estaba.
   if (cobro !== undefined && (cobrando || cero.venta !== null) && cotizacion !== null) {
     return (
@@ -154,7 +163,7 @@ export function PantallaDeVentaRapida({
         <PantallaDeCobroConCaja
           cuenta={cuenta}
           total={cotizacion.total}
-          preparado={cobro.preparado}
+          preparado={cajaAlDia.preparado ?? cobro.preparado}
           textos={cobro.textos}
           cobrar={cobro.cobrar}
           anular={cobro.anular}
@@ -180,9 +189,9 @@ export function PantallaDeVentaRapida({
     );
   }
 
-  // Sin caja abierta, o sin permiso, se avisa en la barra y «Cobrar» queda apagado; con el día en cierre o cerrado tampoco se arma la cuenta (maqueta `franjaCaja` y `bloqueaAgregar`).
-  const preparado = cobro?.preparado;
-  const sinJornada = preparado?.estado === "NO_PERMITIDO" && !preparado.jornadaAbierta;
+  // Sin caja abierta, o sin permiso, se avisa en la barra y «Cobrar» queda apagado; con el día en cierre la cuenta se arma (DEC-VEN-190) y con el día cerrado tampoco (maqueta `franjaCaja` y `bloqueaAgregar`).
+  const preparado = cajaAlDia.preparado;
+  const sinJornada = preparado?.estado === "NO_PERMITIDO" && preparado.motivo === "DIA_CERRADO";
   /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la cuenta es siempre el producto, con su nombre completo. */
   const tarjeta = (p: ProductoDeLaVenta, etiqueta: string, enFamilia: boolean) => {
     const enLaCuenta = cantidadDelProductoEnLaCuenta(cuenta, p.id);
@@ -309,19 +318,14 @@ export function PantallaDeVentaRapida({
           <div ref={envolturaDeCobrar} className={estilos["envolturaDeCobrar"]}>
             <Boton
               deshabilitado={
-                (preparado?.estado !== "LISTO" && preparado?.estado !== "ELEGIR_CAJA") ||
+                (preparado?.estado !== "LISTO" &&
+                  preparado?.estado !== "ELEGIR_CAJA" &&
+                  !cajaAlDia.enCierre) ||
                 cotizacion === null ||
                 !FORMA_DEL_IMPORTE.test(cotizacion.total.monto)
               }
-              alTocar={() => {
-                if (cotizacion === null) return;
-                const pide = confirmacionDeCero(cuenta, nombreDeLaLinea, cotizacion);
-                if (pide.tipo === "NINGUNA" || (pide.tipo === "LINEA" && cero.confirmoCero)) {
-                  abrirElCobro();
-                } else {
-                  cero.abrir(pide);
-                }
-              }}
+              enviando={cajaAlDia.releyendo}
+              alTocar={cajaAlDia.enCierre ? cajaAlDia.cobrarReleyendo : cobrarAhora}
             >
               {cobro.textos.cobrar}
             </Boton>
@@ -344,7 +348,7 @@ export function PantallaDeVentaRapida({
           confirmacion={cero.abierta}
           cuenta={cuenta}
           total={cotizacion.total}
-          preparado={cobro.preparado}
+          preparado={cajaAlDia.preparado ?? cobro.preparado}
           textos={cobro.textos}
           cobrar={cobro.cobrar}
           alCancelar={cero.cerrar}

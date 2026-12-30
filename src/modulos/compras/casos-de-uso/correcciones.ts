@@ -17,6 +17,7 @@ import {
 } from "../dominio/correccion";
 import { decidirPorHuella, huellaDeComando } from "../dominio/huella";
 import type { LineaDeRecepcion } from "../persistencia/repositorio-de-recepciones";
+import { condicionParaElCosto } from "./condicion-del-credito";
 import { autorizar, exigirAlcanceDeSucursal, traducir } from "./comun";
 import type { DependenciasDeCompras, TxDeCompras } from "./contrato";
 import type { ErrorDeCompras } from "./errores";
@@ -135,7 +136,7 @@ export async function alicuotaDeUnaLineaDeFactura(
   alicuotaDeLaLinea: AlicuotaDeCompra | null,
 ): Promise<R<AlicuotaDeCompra | null>> {
   const condicion = discriminaIva(tipo)
-    ? await dependencias.ivaDeLaEmpresa.condicion(tx, contexto)
+    ? await condicionParaElCosto(tx, contexto, dependencias)
     : null;
   return alicuotaQueEntraAlCosto(condicion, tipo, alicuotaDeLaLinea);
 }

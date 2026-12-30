@@ -53,6 +53,8 @@ export type FichaDeGasto = Readonly<{
   fechaDeVencimientoDePago: string | null;
   fechaNegocio: string;
   periodo: string | null;
+  enDolares: Readonly<{ totalOriginal: string; cotizacion: string }> | null;
+  periodoDelGasto: string | null;
   estado: EstadoDeGasto;
   /** Solo si está anulado: el motivo que escribió quien lo anuló. */
   motivoDeAnulacion: string | null;
@@ -210,6 +212,8 @@ export async function fichaDeGastoDentro(
     fechaDeVencimientoDePago: c.fechaDeVencimientoDePago,
     fechaNegocio: c.fechaNegocio,
     periodo: gasto.periodo,
+    enDolares: c.enDolares,
+    periodoDelGasto: c.periodoDelGasto,
     estado: estadoDeGasto(c.estado),
     motivoDeAnulacion: c.estado === "ANULADO" ? c.motivoDeAnulacion : null,
     renglones: lineas.map((l) => ({

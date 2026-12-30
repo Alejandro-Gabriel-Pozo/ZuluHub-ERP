@@ -200,21 +200,21 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await comprobantes()).toBe(1);
   });
 
-  it("una factura A de una empresa SIN datos fiscales cargados se rechaza diciéndolo y la compra no se guarda", async () => {
+  it("una factura A de una empresa SIN datos fiscales cargados se guarda marcada y sin crédito fiscal (DEC-COM-272); un DOBLE CLIC es UNA compra", async () => {
     const compras = await recepciones();
-    const facturas = await comprobantes();
     await cargar();
     await pagina.getByLabel("Tipo").waitFor();
-    await cargarLaFactura("1190", "2420", "FACTURA_A");
+    await cargarLaFactura("1189", "2420", "FACTURA_A");
     await pagina.getByText("Total calculado").waitFor();
-    await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
-    await pagina
-      .getByText(
-        "La empresa todavía no tiene datos fiscales cargados. Pedile a un administrador que los cargue.",
-      )
-      .waitFor();
-    expect(await recepciones()).toBe(compras);
-    expect(await comprobantes()).toBe(facturas);
+    await pagina.getByRole("button", { name: "Comprar y recibir" }).dblclick();
+    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+    expect(await recepciones()).toBe(compras + 1);
+    expect(
+      await contar(
+        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and numero = 1189 and datos_fiscales_sin_confirmar and credito_fiscal_computable = 0",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
   });
 
   const conRol = async (rol: "OPERADOR" | "GERENTE") => {
@@ -291,10 +291,43 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await recepciones()).toBe(compras + 1);
     expect(
       await contar(
-        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and tipo = 'FACTURA_A' and iva = 420 and total_calculado = 2420",
+        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and numero = 1190 and tipo = 'FACTURA_A' and iva = 420 and total_calculado = 2420",
         [mundo.empresa],
       ),
     ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("lo cargado sin datos fiscales queda en pendientes: se entra desde Compras y con un DOBLE CLIC queda UNA confirmación con su crédito (DEC-COM-272)", async () => {
+    await conRol("GERENTE");
+    await ir("/compras");
+    await pagina.getByRole("link", { name: "Datos fiscales sin confirmar" }).click();
+    await pagina.waitForURL(/\/compras\/facturas\/sin-confirmar$/);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Confirmar datos fiscales" }).click();
+    await pagina
+      .getByRole("dialog")
+      .getByRole("button", { name: "Confirmar datos fiscales" })
+      .dblclick();
+    await pagina.getByText("No hay comprobantes pendientes.").waitFor();
+    expect(
+      await contar(
+        "select count(*) as n from confirmacion_fiscal_de_comprobante where empresa_id = $1 and credito_fiscal = 420",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("una compra con factura en dólares muestra en su detalle el total en dólares y la cotización (DEC-COM-274)", async () => {
+    await cargar();
+    await pagina.getByLabel("Tipo").waitFor();
+    await cargarLaFactura("1194", "2420", "FACTURA_A");
+    await pagina.getByLabel("Total en dólares").pressSequentially("100");
+    await pagina.getByLabel("Cotización").pressSequentially("1475,5");
+    await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
+    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+    await pagina.getByText("Total en dólares: US$ 100,00 · Cotización: 1.475,5").waitFor();
     expect(vigilante.tomar()).toEqual([]);
   });
 

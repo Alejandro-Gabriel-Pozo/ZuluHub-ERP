@@ -36,6 +36,7 @@ const comprobante = (n: number, anulado = false): ComprobanteParaElLibro => ({
   estado: anulado ? "ANULADO" : "REGISTRADO",
   anuladoEn: anulado ? new Date("2026-10-20T15:00:00Z") : null,
   motivoDeAnulacion: anulado ? "x" : null,
+  confirmacion: null,
 });
 
 /** Una base de mentira: `contar` dice `cuenta` y las lecturas devuelven de a `limite` desde el id siguiente. */

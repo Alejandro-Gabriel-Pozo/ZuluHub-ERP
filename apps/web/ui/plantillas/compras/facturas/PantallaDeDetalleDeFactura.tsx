@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../../componentes/Insignia";
-import { RUTA_DE_FACTURAS, rutaDeConciliar } from "../rutas-de-compras";
+import { RUTA_DE_FACTURAS, RUTA_DE_SIN_CONFIRMAR, rutaDeConciliar } from "../rutas-de-compras";
 import { AnularConciliacion } from "./AccionesDeLaConciliacion.cliente";
 import { CorregirElCosto, type PropsDeCorregirElCosto } from "./CorregirElCosto.cliente";
 import { TomarElCosto, type PropsDeTomarElCosto } from "./TomarElCosto.cliente";
@@ -41,6 +41,8 @@ export type PropsDePantallaDeDetalleDeFactura = Readonly<{
   anular?: ReactNode;
   /** La sección «Adjuntos», ya armada por la página; sin ella (no se pudieron leer) el detalle queda como estaba. */
   adjuntos?: ReactNode;
+  /** La marca «Datos fiscales sin confirmar», con su enlace; solo viene si este comprobante está pendiente. */
+  sinConfirmar?: string | undefined;
 }>;
 
 /**
@@ -60,6 +62,7 @@ export function PantallaDeDetalleDeFactura({
   historial,
   anular,
   adjuntos,
+  sinConfirmar,
 }: PropsDePantallaDeDetalleDeFactura) {
   const f = armarLaFichaDeFactura(ficha, textos, sucursales, acciones);
   return (
@@ -69,11 +72,17 @@ export function PantallaDeDetalleDeFactura({
       </EnlaceDeAccion>
       {historial}
       <Insignia tono={f.anulada ? "peligro" : "neutro"}>{f.estado}</Insignia>
+      {sinConfirmar === undefined ? null : (
+        <EnlaceDeAccion href={RUTA_DE_SIN_CONFIRMAR} variante="secundaria">
+          {sinConfirmar}
+        </EnlaceDeAccion>
+      )}
       <p className={estilos["suave"]}>{f.proveedorYFecha}</p>
       <p className={estilos["renglon"]}>
         <span className={estilos["suave"]}>{f.total.rotulo}</span>
         <span>{f.total.valor}</span>
       </p>
+      {f.enDolares === null ? null : <p className={estilos["suave"]}>{f.enDolares}</p>}
       <ul className={estilos["lista"]}>
         {f.lineas.map((l) => (
           <li key={l.clave} className={estilos["tarjeta"]}>

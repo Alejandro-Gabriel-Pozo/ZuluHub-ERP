@@ -1,5 +1,14 @@
-import type { ClaveAccion } from "../modulos/catalogo";
-import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import {
+  DE_LA_MAQUETA,
+  USO,
+  DEL_HISTORIAL,
+  DE_LOS_BUSCADORES,
+  DEL_PEDIDO,
+  DE_ANULAR_LA_FACTURA,
+  DE_LA_DIFERENCIA,
+  DE_SIN_DATOS_FISCALES,
+  type FichaDeFacturas,
+} from "./fuentes-de-facturas";
 
 /**
  * LA FICHA DE LAS PANTALLAS «FACTURAS» (DDD:174: toda pantalla nueva nace con ficha; Compras 4, la factura de la empresa y su conciliación, PR B). Cuatro rutas: la lista de facturas (`/compras/facturas`), «Cargar factura»
@@ -17,78 +26,6 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *     línea recibida, no de la conciliación).
  *  5. «Cargar factura» es el bloque de la factura de «Nueva compra» (los mismos datos y textos) con un producto por línea y sin remito, sin depósito y sin sucursal.
  */
-
-type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
-type TextoDeFicha = Readonly<{ usos: readonly string[]; fuente: FuenteDeTexto }>;
-type BotonDeFicha = Readonly<{
-  id: string;
-  texto: ClaveDeTexto;
-  hace: Readonly<{ navega: string }> | Readonly<{ envia: ClaveAccion }>;
-  /** Sin permiso el botón no se ofrece (denegar por defecto); el servidor vuelve a decidir al actuar. */
-  sinPermiso: "APAGADO" | "AUSENTE";
-}>;
-
-export type FichaDeFacturas = Readonly<{
-  archivos: readonly string[];
-  rutas: readonly string[];
-  /** La acción que exige la lectura de cada ruta. */
-  accesos: Readonly<Record<string, ClaveAccion>>;
-  botones: readonly BotonDeFicha[];
-  /** El error y la falta de permiso salen con el mensaje genérico aprobado. */
-  estados: Readonly<
-    Record<
-      | "FALTA_RECIBIR"
-      | "FALTA_CONCILIAR"
-      | "CONCILIADA_EN_PARTE"
-      | "CONCILIADA"
-      | "ANULADA"
-      | "VACIA"
-      | "SIN_PERMISO"
-      | "ERROR",
-      ClaveDeTexto
-    >
-  >;
-  textos: Readonly<Partial<Record<ClaveDeTexto, TextoDeFicha>>>;
-  estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
-}>;
-
-const DE_LA_MAQUETA: FuenteDeTexto = {
-  decidio:
-    "el dueño: textos del prototipo aprobado de compras (09/11/2026, compra.html), «Falta conciliar» y «Conciliada en parte» aprobados el 25/11/2026 y, para los nuevos, aceptación del orquestador por delegación de textos (DDD:173) con el chat del dueño del 25/11/2026 (DEC-0935)",
-  donde:
-    "Pedernal-docs 10-ux-ui, maquetas compra.html y compra-conciliar.html; 11-especificaciones/plan-de-pantallas-compras-4-2026-11-25.md §4 y §5; decisiones-del-dueno-2026-11.md filas 173 y 174",
-};
-const USO = "apps/web/ui/plantillas/compras/facturas/";
-
-const DEL_HISTORIAL: FuenteDeTexto = {
-  decidio:
-    "el dueño pidió el historial arriba de la factura (17/12/2026); el orquestador aceptó el inventario, solo con palabras ya aprobadas (DEC-COM-201, filas 173 y 174 del 15/11/2026)",
-  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-200 y DEC-COM-201",
-};
-
-const DE_LOS_BUSCADORES: FuenteDeTexto = {
-  decidio: "el dueño, hoja 4 del 22/12/2026, «3. A» y «4. A» (DEC-COM-217)",
-  donde:
-    "arquitectura/decisiones/registro/DEC-COM-217.json (hoja 4 del dueño; todavía no está en Pedernal-docs)",
-};
-const DEL_PEDIDO: FuenteDeTexto = {
-  decidio:
-    "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el historial el pedido de pago cuyo correo no salió (DEC-COM-214)",
-  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174; DEC-COM-214",
-};
-
-const DE_ANULAR_LA_FACTURA: FuenteDeTexto = {
-  decidio:
-    "el dueño delegó textos y pantallas en el orquestador (filas 173 y 174); solo con palabras ya aprobadas: anular desde el detalle una factura cargada sola (aprobado por el orquestador el 23/12/2026); y el dueño, ese día (respuesta «13 A»): cada botón de anular dice qué anula",
-  donde: "Pedernal-docs decisiones-del-dueno-2026-11.md filas 173 y 174",
-};
-
-const DE_LA_DIFERENCIA: FuenteDeTexto = {
-  decidio:
-    "el dueño, 07/12/2026 (DEC-COM-175): la etiqueta «Motivo de la diferencia», obligatoria solo si la diferencia supera $ 1 por alícuota; maqueta `compras-motivo-de-la-diferencia.html` aprobada el 07/12/2026",
-  donde:
-    "Pedernal-docs, brief `PR-COM-02b-motivo-de-la-diferencia-en-pantalla.md` de Compras y maqueta `compras-motivo-de-la-diferencia.html` (10-ux-ui) (commit c430ba2); DEC-COM-175",
-};
 
 export const FICHA_DE_FACTURAS = {
   archivos: [
@@ -125,20 +62,41 @@ export const FICHA_DE_FACTURAS = {
     "apps/web/ui/plantillas/compras/facturas/HistorialDeLaFactura.tsx",
     "apps/web/ui/plantillas/compras/facturas/modelo-del-historial.ts",
     "apps/web/ui/plantillas/compras/facturas/textos-del-historial.ts",
+    "apps/web/app/s/app/(operacion)/compras/facturas/sin-confirmar/page.tsx",
+    "apps/web/app/s/app/acciones-de-datos-fiscales.ts",
+    "apps/web/servidor/datos-fiscales.ts",
+    "src/composicion/datos-fiscales-web.ts",
+    "apps/web/ui/plantillas/compras/sin-confirmar/PantallaDeSinConfirmar.tsx",
+    "apps/web/ui/plantillas/compras/sin-confirmar/ConfirmarDatosFiscales.cliente.tsx",
+    "apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts",
   ],
   rutas: [
     "/compras/facturas",
     "/compras/facturas/nueva",
     "/compras/facturas/[id]",
     "/compras/facturas/[id]/conciliar",
+    "/compras/facturas/sin-confirmar",
   ],
   accesos: {
     "/compras/facturas": "comprobantes_de_proveedor.ver",
     "/compras/facturas/nueva": "comprobantes_de_proveedor.registrar",
     "/compras/facturas/[id]": "comprobantes_de_proveedor.ver",
     "/compras/facturas/[id]/conciliar": "conciliaciones.conciliar",
+    "/compras/facturas/sin-confirmar": "compras.corregir",
   },
   botones: [
+    {
+      id: "ver-sin-datos-fiscales",
+      texto: "compras.sin_datos_fiscales.titulo",
+      hace: { navega: "/compras/facturas/sin-confirmar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "confirmar-datos-fiscales",
+      texto: "compras.sin_datos_fiscales.boton",
+      hace: { envia: "compras.corregir" },
+      sinPermiso: "AUSENTE",
+    },
     {
       id: "cargar-factura",
       texto: "compras.factura.cargar_factura",
@@ -229,6 +187,18 @@ export const FICHA_DE_FACTURAS = {
     ERROR: "compras.error.sin_permiso",
   },
   textos: {
+    "compras.sin_datos_fiscales.titulo": {
+      usos: ["apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts"],
+      fuente: DE_SIN_DATOS_FISCALES,
+    },
+    "compras.sin_datos_fiscales.boton": {
+      usos: ["apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts"],
+      fuente: DE_SIN_DATOS_FISCALES,
+    },
+    "compras.sin_datos_fiscales.vacio": {
+      usos: ["apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts"],
+      fuente: DE_SIN_DATOS_FISCALES,
+    },
     "compras.factura.cargada_por": {
       usos: [`${USO}textos-del-historial.ts`, "fila de quién cargó la factura, en el historial"],
       fuente: DEL_HISTORIAL,
@@ -398,3 +368,5 @@ export const FICHA_DE_FACTURAS = {
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",
 } as const satisfies FichaDeFacturas;
+
+export type { FichaDeFacturas };

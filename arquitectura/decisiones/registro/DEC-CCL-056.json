@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-056",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un cliente dado de baja puede pagar lo que debe; no toma deuda nueva y al cobrarle no se lo reactiva.",
+  "que_cambia": "Se le cobra hasta lo que debe (sin saldo a favor ni seña, CC-015). Antes la cobranza se rechazaba. Revertir: un PR.",
+  "donde": "autorizaciones-del-dueno.md, A-113 (29/12/2026), punto 35 «a»"
+}

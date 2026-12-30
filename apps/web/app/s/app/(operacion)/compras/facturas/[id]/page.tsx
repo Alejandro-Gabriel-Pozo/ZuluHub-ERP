@@ -10,6 +10,7 @@ import {
   cargarLaFichaDeFactura,
   cargarLasSucursalesConNombre,
 } from "../../../../../../../servidor/facturas";
+import { cargarLoSinConfirmar } from "../../../../../../../servidor/datos-fiscales";
 import { cargarLosAdjuntos } from "../../../../../../../servidor/adjuntos-de-factura";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { AdjuntosDeLaFactura } from "../../../../../../../ui/plantillas/compras/adjuntos/AdjuntosDeLaFactura.cliente";
@@ -19,6 +20,7 @@ import { HistorialDeLaFactura } from "../../../../../../../ui/plantillas/compras
 import { textosDelHistorial } from "../../../../../../../ui/plantillas/compras/facturas/textos-del-historial";
 import { PantallaDeDetalleDeFactura } from "../../../../../../../ui/plantillas/compras/facturas/PantallaDeDetalleDeFactura";
 import { nombreDeLaFacturaDeLaEmpresa } from "../../../../../../../ui/plantillas/compras/facturas/modelo-de-facturas";
+import { textosDeSinConfirmar } from "../../../../../../../ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar";
 import { textosDeFacturas } from "../../../../../../../ui/plantillas/compras/facturas/textos-de-facturas";
 import { RUTA_DE_FACTURAS } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { textosDeCompras } from "../../../../../../../ui/plantillas/compras/textos-de-compras";
@@ -57,10 +59,17 @@ export default async function PaginaDelDetalleDeFactura({
       // Si los adjuntos no se pueden leer (sin acceso o sin base), el detalle sale igual sin la sección.
       const adjuntos = await cargarLosAdjuntos(contexto, id);
       const puedeAdjuntar = adjuntos.ok && adjuntos.dato.puedeEscribir;
+      const pendientes = await cargarLoSinConfirmar(contexto);
       return conTitulo(
         nombreDeLaFacturaDeLaEmpresa(ficha.dato),
         <PantallaDeDetalleDeFactura
           ficha={ficha.dato}
+          sinConfirmar={
+            pendientes.ok &&
+            pendientes.dato.some((x) => x.comprobanteId === ficha.dato.comprobanteId)
+              ? textosDeSinConfirmar().titulo
+              : undefined
+          }
           historial={
             rastro.ok ? (
               <HistorialDeLaFactura

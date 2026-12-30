@@ -144,18 +144,23 @@ describe("resolverLaCondicionDelCredito", () => {
       return resolverLaCondicionDelCredito(tx, contexto, dependencias, pedido({ fecha }));
     };
 
-    it("sin ninguna versión confirmada: DATOS_FISCALES_SIN_CARGAR", async () => {
-      expect(await rechazo("2026-01-20", { tipo: "SIN_VERSIONES" })).toEqual({
-        ok: false,
-        error: "DATOS_FISCALES_SIN_CARGAR",
-      });
+    const MARCADA = {
+      ok: true,
+      valor: {
+        condicion: "SIN_CONFIRMAR",
+        sinConfirmar: true,
+        condicionALaFecha: null,
+        motivoDeCondicionDistinta: null,
+        condicionDelPeriodo: null,
+      },
+    };
+
+    it("sin ninguna versión confirmada: se carga marcada «sin confirmar» (DEC-COM-272)", async () => {
+      expect(await rechazo("2026-01-20", { tipo: "SIN_VERSIONES" })).toEqual(MARCADA);
     });
 
-    it("fecha anterior a la versión más antigua: lleva esa vigencia como dd/mm/aaaa en hora de Argentina", async () => {
-      expect(await rechazo("2026-02-28", { tipo: "DESDE", desde })).toEqual({
-        ok: false,
-        error: { error: "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES", fecha: "01/03/2026" },
-      });
+    it("fecha anterior a la versión más antigua: también se carga marcada", async () => {
+      expect(await rechazo("2026-02-28", { tipo: "DESDE", desde })).toEqual(MARCADA);
     });
 
     it("el mismo día en que rigen los datos ya no es «anterior»: sigue el genérico", async () => {

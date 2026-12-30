@@ -24,4 +24,14 @@ export const DECLARACIONES_DE_COSTO_DE_LO_RECIBIDO = {
       },
     },
   },
+  confirmarDatosFiscales: {
+    accion: "compras.corregir",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/compras-fecha-anterior-a-los-datos-fiscales.test.ts",
+        it: "confirmar: repetir devuelve la misma fila, dos a la vez dejan una y solo gerente o administrador de esa empresa",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;
