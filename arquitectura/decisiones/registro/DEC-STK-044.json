@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-044",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una sucursal sin ningún depósito recibe sola el «Depósito de venta», al crearla o al empezar a controlar stock de un producto.",
+  "que_cambia": "Si la sucursal ya tiene algún depósito no se toca. Una sucursal existente con todo ya controlado lo recibe con el próximo producto que se controle, o se carga a mano.",
+  "donde": "src/modulos/stock/casos-de-uso/deposito-de-venta.ts; el automatismo lo pidió el dueño (punto 2 de la lista de Stock, vía Padre); el momento y el nombre son de la sesión."
+}
