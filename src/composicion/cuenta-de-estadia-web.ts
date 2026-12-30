@@ -59,6 +59,12 @@ export type CuentaDeEstadiaParaLaPantalla = Readonly<{
     sePuedeDevolver: boolean;
     /** Lo devuelto hasta ahora (texto decimal); `"0.00"` si nada. */
     devuelto: string;
+    resoluciones: readonly Readonly<{
+      id: string;
+      tipo: "RETENCION" | "A_FAVOR";
+      importe: string;
+    }>[];
+    porResolver: Readonly<{ propuesto: string; retener: boolean; aFavor: boolean }> | null;
   }>[];
   cargos: readonly Readonly<{
     id: string;
@@ -133,6 +139,8 @@ export async function verLaCuentaDeLaEstadia(
           sePuedeAnular: x.sePuedeAnular,
           sePuedeDevolver: x.sePuedeDevolver,
           devuelto: x.devuelto.monto,
+          resoluciones: x.resoluciones,
+          porResolver: x.porResolver,
           fecha: diaCivilEnArgentina(x.creadoEn),
           importe: x.total.monto,
         })),

@@ -3196,10 +3196,8 @@
       "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.anularResolucionDeSena": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Anular una retención de seña o un «a favor»: el servidor; la pantalla es el tramo 3.",
-      "tramo": "Tramo 3: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.anularCobroDeEstadia": {
       "estado": "CON_PANTALLA",
@@ -3214,10 +3212,8 @@
       "ruta": "web:/s/app/reservas/cobro"
     },
     "reservas.resolverSenaDeEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Retener la seña de una cancelada o dejarla a favor: el servidor; la pantalla es el tramo 3.",
-      "tramo": "Tramo 3: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.cobroDeLaClave": {
       "estado": "CON_PANTALLA",

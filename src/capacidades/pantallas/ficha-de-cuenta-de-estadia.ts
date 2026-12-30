@@ -27,6 +27,10 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "apps/web/app/s/app/acciones-de-anular-sena.ts",
     "apps/web/ui/plantillas/reservas/DevolverLaSena.cliente.tsx",
     "apps/web/app/s/app/acciones-de-devolver-sena.ts",
+    "apps/web/app/s/app/(operacion)/reservas/cuenta/resolver-la-sena.tsx",
+    "apps/web/ui/plantillas/reservas/ResolverLaSena.cliente.tsx",
+    "apps/web/app/s/app/acciones-de-resolver-sena.ts",
+    "apps/web/servidor/resolucion-de-sena.ts",
     "apps/web/ui/plantillas/reservas/BotonDePasarNoches.cliente.tsx",
     "apps/web/ui/plantillas/reservas/VolverALaReserva.cliente.tsx",
     "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts",
@@ -83,6 +87,12 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "ventas.error.caja_cerrada": de(YA_APROBADO),
     "caja.sesion.abrir": de(YA_APROBADO),
     "catalogo.dato.sin_elegir": de(YA_APROBADO),
+    // La seña de una cancelada: «Retener», «Dejar a favor del cliente» y anular eso (DEC-RES-134).
+    "reservas.sena.titulo": de(DEL_DUENO),
+    "reservas.sena.retener": de(DEL_DUENO),
+    "reservas.sena.dejar_a_favor": de(DEL_DUENO),
+    "reservas.sena.propuesto": de(DEL_DUENO),
+    "ventas.cobro.importe": de(YA_APROBADO),
     "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),
     "fiscal.pantalla.aviso_no_suma_deuda": de({
       decidio:

@@ -12,14 +12,10 @@ import {
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { horaDelDiaDesdeTexto, minutosDelDia } from "../../../primitivas/tiempo/hora-del-dia";
-import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import { motivoObligatorio } from "../../caja/publico";
 import { todosLosCobrosDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import { loDelCliente } from "../consultas/cuenta";
-import { POLITICA_DE_CANCELACION_DE_FABRICA, retencionPropuesta } from "../dominio/cancelacion";
-import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import {
   dejarConstancia,
   ES_UUID,
@@ -31,10 +27,11 @@ import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
+import { propuestaDeRetencion, type TipoDeResolucion } from "./propuesta-de-sena";
 import type { RetencionDeSenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
 
-export type TipoDeResolucion = "RETENCION" | "A_FAVOR";
+export type { TipoDeResolucion };
 
 export type EntradaDeResolverSena = Readonly<{
   /** Lo genera la pantalla por intento: es el id de la resolución y la clave de idempotencia. */
@@ -71,26 +68,6 @@ type ErrorDeResolucion =
   | "RESOLUCION_NO_ENCONTRADA"
   | "RESOLUCION_YA_ANULADA"
   | "CLAVE_REUTILIZADA";
-
-const HORA_EN_MS = 60 * 60 * 1000;
-
-/** Las horas de aviso: de la cancelación a la hora de entrada de la habitación, en hora de Argentina. No presentarse no avisó nada. */
-async function horasDeAviso(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  estadia: Estadia,
-): Promise<number> {
-  if (estadia.estado !== "CANCELADA") return 0;
-  const cancelada = await tx.estadias.canceladaEn(contexto.empresaId, estadia.id);
-  const habitacion = await tx.habitaciones.porId(contexto.empresaId, estadia.habitacionId);
-  const hora = habitacion === null ? null : horaDelDiaDesdeTexto(habitacion.horaEntrada);
-  if (cancelada === null || hora === null || !hora.ok) {
-    throw new Error("invariante rota: una cancelada sin cuándo o sin hora de entrada");
-  }
-  const entrada =
-    inicioDelDiaEnArgentina(estadia.entrada).getTime() + minutosDelDia(hora.valor) * 60_000;
-  return (entrada - cancelada.getTime()) / HORA_EN_MS;
-}
 
 const importeValido = (importe: ImporteJson): Importe | null => {
   if (importe.moneda !== ARS) return null;
@@ -182,11 +159,7 @@ export function armarResolverSenaDeEstadia<Tx extends TxDeReservas, E>(
             importeDesdeTexto(ARS, cobro.aFavor.monto),
           );
           if (importe.unidades > libre.unidades) return err("IMPORTE_SUPERA_LA_SENA");
-          const propuesto = retencionPropuesta(
-            POLITICA_DE_CANCELACION_DE_FABRICA,
-            await horasDeAviso(tx, contexto, estadia),
-            libre,
-          );
+          const propuesto = await propuestaDeRetencion(tx, contexto, estadia, libre);
           if (entrada.tipo === "A_FAVOR" || !importesIguales(importe, propuesto)) {
             const cambia = await exigir("estadias.cambiar_destino_de_sena");
             if (!cambia.ok) return cambia;

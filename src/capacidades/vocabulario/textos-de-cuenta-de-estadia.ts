@@ -37,4 +37,10 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
   },
   "reservas.cuenta.pasar": texto("Pasar las noches a la cuenta", { decision: "DEC-RES-063" }),
   "reservas.cuenta.devuelto": texto("Devuelto", { decision: "DEC-RES-134" }),
+  "reservas.sena.titulo": texto("Seña de la reserva cancelada", { decision: "DEC-RES-134" }),
+  "reservas.sena.retener": texto("Retener", { decision: "DEC-RES-134" }),
+  "reservas.sena.dejar_a_favor": texto("Dejar a favor del cliente", { decision: "DEC-RES-134" }),
+  "reservas.sena.propuesto": texto("Propuesto según la política del hotel", {
+    decision: "DEC-RES-134",
+  }),
 } as const;

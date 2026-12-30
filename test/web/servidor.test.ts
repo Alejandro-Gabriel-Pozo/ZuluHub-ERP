@@ -103,6 +103,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "consultasDeVentas",
       "cuentaDelProveedor",
       "devolucionDeCobroDeReservas",
+      "resolucionDeSenaDeReservas",
       "editarFotoDeProductoEnTx",
       "editarProductoEnTx",
       "editarSeccionDeCartaDeProductoEnTx",

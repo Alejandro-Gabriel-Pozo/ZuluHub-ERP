@@ -5,6 +5,11 @@ import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
 import { crearResolucionDeSenaDeReservas } from "../../src/composicion/resolucion-de-sena-de-reservas";
+import {
+  anularLaResolucionDeSena,
+  resolverLaSenaDeLaEstadia,
+  type DependenciasDeResolverLaSenaWeb,
+} from "../../src/composicion/resolver-sena-de-la-estadia-web";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
@@ -228,6 +233,69 @@ export function casosDeRetenerLaSena(): void {
 
       const viva = await conSena(false);
       expect(await fallo(resolver(viva, "RETENCION", "100.00"))).toBe("TRANSICION_NO_PERMITIDA");
+    });
+
+    it("desde la pantalla: la cuenta propone y ofrece, el doble toque es una sola, otra sucursal no entra y anular vuelve a ofrecer", async () => {
+      const dePantalla: DependenciasDeResolverLaSenaWeb = {
+        casosDeUso: () => h.casos,
+        consultas: () => h.consultas,
+        respuesta: { registrar: () => undefined },
+        resolucion: () => resolucion,
+      };
+      const s = await conSena();
+      const enLaCuenta = async () => {
+        const c = valorDe(
+          await h.consultas.cuentaDeLaEstadia(e.gerente, { estadiaId: s.estadiaId }),
+        ).cobros[0];
+        return { porResolver: c?.porResolver, resoluciones: c?.resoluciones };
+      };
+      expect(await enLaCuenta()).toEqual({
+        porResolver: { propuesto: "100.00", retener: true, aFavor: true },
+        resoluciones: [],
+      });
+      const pedido = {
+        estadiaId: s.estadiaId,
+        cobroId: s.cobroId,
+        claveIdempotencia: randomUUID(),
+        tipo: "RETENCION",
+        importe: "100.00",
+        motivo: "",
+      };
+      const enviar = (
+        crudo: unknown = pedido,
+        contexto = e.gerente,
+        sucursal: string = e.sucursal,
+      ) => resolverLaSenaDeLaEstadia(dePantalla, contexto, sucursal, crudo);
+      const ajenos = await Promise.all([
+        enviar(pedido, e.gerente, randomUUID()),
+        enviar(pedido, otra.gerente, otra.sucursal),
+        enviar({ ...pedido, sucursalId: e.sucursal }),
+        enviar({ ...pedido, importe: "-100.00" }),
+      ]);
+      expect(ajenos.map((r) => r.ok)).toEqual([false, false, false, false]);
+      expect(await resoluciones(s)).toBe(0);
+
+      const dos = await Promise.all([enviar(), enviar()]);
+      expect(dos.map((r) => r.ok)).toEqual([true, true]);
+      expect(await resoluciones(s)).toBe(1);
+      expect(await penalidades(s)).toBe(1);
+      const resuelta = await enLaCuenta();
+      expect(resuelta.porResolver).toBeNull();
+      expect(resuelta.resoluciones).toMatchObject([{ tipo: "RETENCION", importe: "100.00" }]);
+
+      const anulacionPedida = {
+        estadiaId: s.estadiaId,
+        resolucionId: resuelta.resoluciones?.[0]?.id,
+        claveIdempotencia: randomUUID(),
+        motivo: "Se retuvo por error",
+      };
+      const anular = () =>
+        anularLaResolucionDeSena(dePantalla, e.gerente, e.sucursal, anulacionPedida);
+      expect((await Promise.all([anular(), anular()])).map((r) => r.ok)).toEqual([true, true]);
+      expect(await enLaCuenta()).toEqual({
+        porResolver: { propuesto: "100.00", retener: true, aFavor: true },
+        resoluciones: [],
+      });
     });
   });
 }

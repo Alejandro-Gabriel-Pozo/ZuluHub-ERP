@@ -52,6 +52,8 @@ export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   proposito?: PropositoDeSuperposicion;
   /** Lo que se dice sin conexión; si se pasa, la confirmación sale apagada sin conexión (no hay modo sin conexión). */
   sinConexion?: string | undefined;
+  /** Se puede confirmar sin motivo (confirmar lo que propone el sistema). El servidor decide si hacía falta. */
+  motivoOpcional?: boolean | undefined;
   /**
    * El resultado que es un aviso que se confirma con el mismo botón (p. ej. «el stock queda en negativo»): al aparecer, la hoja no atiende nada durante medio segundo (tampoco «Cancelar» ni cerrar) y al cerrarla se olvida, así que reabrirla arranca sin aviso.
    */
@@ -79,6 +81,7 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   sinAbrir,
   proposito = "editar",
   sinConexion,
+  motivoOpcional,
   esUnAvisoQueConfirma,
 }: PropsDeHojaDeAccionConMotivo<R>) {
   const router = useRouter();
@@ -129,7 +132,8 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
     setMotivo("");
   }
 
-  const apagada = motivo.trim() === "" || (sinConexion !== undefined && !enLinea);
+  const apagada =
+    (motivoOpcional !== true && motivo.trim() === "") || (sinConexion !== undefined && !enLinea);
   return (
     <>
       {sinAbrir === true ? null : (
