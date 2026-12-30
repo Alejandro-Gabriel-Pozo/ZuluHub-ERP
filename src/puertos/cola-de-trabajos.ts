@@ -61,6 +61,8 @@ export interface ColaDeTrabajos {
    * condicionada). Devuelve sus ids.
    */
   adelantarPorPrefijo(empresaId: EmpresaId, prefijo: string, ahora: Date): Promise<string[]>;
+  /** La causa guardada del primero de esos trabajos que no terminó bien (`PENDIENTE` o `FALLIDO`), o `null`. */
+  causaPendiente(ids: readonly string[]): Promise<string | null>;
   /**
    * Las empresas que encolaron algún trabajo de ese tipo desde `desde` (en cualquier estado), sin repetir, hasta
    * `limite`. Es lo único que el cron puede saber de las empresas sin romper el aislamiento: ver la cola de todas es lo

@@ -111,7 +111,7 @@ export type ProcesadorDeTrabajos = Readonly<{
     prefijo: string,
     ahora: Date,
     opciones?: OpcionesDeDespacho,
-  ): Promise<void>;
+  ): Promise<Readonly<{ causa: string | null }>>;
   /** Toma y ejecuta un trabajo. No lanza. */
   procesarUno(id: string, ahora: Date): Promise<ResultadoDeProcesar>;
 }>;
@@ -281,9 +281,15 @@ export function crearProcesadorDeTrabajos(
         ids = await enLaCola(ahora, (cola) => cola.adelantarPorPrefijo(empresaId, prefijo, ahora));
       } catch (error) {
         informar({ trabajoId: null, fase: "despachar", mensaje: textoDeExcepcionSegura(error) });
-        return;
+        return { causa: null };
       }
       await despacharAhora(ids, ahora, opciones);
+      try {
+        return { causa: await enLaCola(ahora, (cola) => cola.causaPendiente(ids)) };
+      } catch (error) {
+        informar({ trabajoId: null, fase: "despachar", mensaje: textoDeExcepcionSegura(error) });
+        return { causa: null };
+      }
     },
 
     async procesarPendientes({ ahora, limite }) {

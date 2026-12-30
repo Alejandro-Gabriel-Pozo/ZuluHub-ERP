@@ -113,6 +113,7 @@ function colaEnMemoria(
     },
     idsPorClaves: opciones.porClaves ?? (() => Promise.resolve([])),
     adelantarPorPrefijo: () => Promise.resolve([]),
+    causaPendiente: () => Promise.resolve(null),
     empresasConTrabajosDe: () => Promise.resolve([]),
   };
   const transacciones: Transacciones<TxDeCola> = {
