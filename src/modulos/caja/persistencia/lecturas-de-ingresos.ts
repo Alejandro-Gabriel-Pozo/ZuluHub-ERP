@@ -15,6 +15,8 @@ export type IngresoDeLaSesion = Readonly<{
   concepto: string | null;
   terceroNombre: string | null;
   anulado: boolean;
+  registradoPor: string;
+  registradoEn: Date;
   /** Lo devuelto hasta ahora (las devoluciones anuladas no cuentan); cero si no se devolvió nada. */
   devuelto: Importe;
   /** Con qué se cobró, en el orden de los cobros. */
@@ -70,8 +72,10 @@ export function crearLecturasDeIngresos(db: Kysely<CajaDb>): LecturasDeIngresos 
         concepto: string | null;
         tercero_nombre: string | null;
         devuelto: string;
+        registrado_por: string;
+        registrado_en: Date;
       }>`
-        select i.id, i.importe::text as importe, i.concepto, i.tercero_nombre,
+        select i.id, i.importe::text as importe, i.concepto, i.tercero_nombre, i.registrado_por, i.registrado_en,
                (select coalesce(sum(d.importe), 0)::numeric(18,2)::text from movimiento_de_dinero d
                  where d.empresa_id = i.empresa_id and d.devuelve_a = i.id and ${DEVOLUCION_SIN_ANULAR}) as devuelto
           from movimiento_de_dinero i
@@ -103,6 +107,8 @@ export function crearLecturasDeIngresos(db: Kysely<CajaDb>): LecturasDeIngresos 
           concepto: acto.concepto,
           terceroNombre: acto.tercero_nombre,
           anulado: suyos.some((c) => c.anulado),
+          registradoPor: acto.registrado_por,
+          registradoEn: acto.registrado_en,
           devuelto: importeDesdeTexto(ARS, acto.devuelto),
           medios: suyos.map((c) => ({
             medioTipo: c.medio_tipo,

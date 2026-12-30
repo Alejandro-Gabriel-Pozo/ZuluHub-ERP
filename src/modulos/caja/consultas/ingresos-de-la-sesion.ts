@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esPropioDeHoy } from "../propio-de-hoy";
 import type { TipoDeMedio } from "../estados";
 import { exigirPermisoDeConsulta, sesionParaMirar, type ErrorDeConsultaDeSesion } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
@@ -17,6 +18,8 @@ export type IngresoVisto = Readonly<{
   /** Quién pagó; `null`: «sin identificar». */
   quienPago: string | null;
   anulado: boolean;
+  /** Lo cargó hoy quien está mirando: puede anularlo aunque sea efectivo y no pueda devolver (DEC-CAJ-160). El servidor decide igual al enviar. */
+  propioDeHoy: boolean;
   /** Lo devuelto hasta ahora; cero si nada. */
   devuelto: ImporteJson;
   medios: readonly Readonly<{
@@ -64,6 +67,12 @@ export function armarIngresosDeLaSesion({ transacciones, reglas }: DependenciasD
             concepto: i.concepto,
             quienPago: i.terceroNombre,
             anulado: i.anulado,
+            propioDeHoy: esPropioDeHoy(
+              { por: i.registradoPor, en: i.registradoEn },
+              contexto.personaId,
+              contexto.ahora,
+              sesion.valor,
+            ),
             devuelto: importeAJson(i.devuelto),
             medios: i.medios,
           })),

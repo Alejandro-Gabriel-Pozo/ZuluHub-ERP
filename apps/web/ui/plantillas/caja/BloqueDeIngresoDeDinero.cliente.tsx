@@ -1,12 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Insignia } from "../../componentes/Insignia";
-import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import {
   FormularioDeIngresoDeDinero,
@@ -57,16 +56,6 @@ export function BloqueDeIngresoDeDinero({
 }>) {
   const [vista, setVista] = useState<Vista>({ tipo: "formulario", vez: 0 });
   const router = useRouter();
-  const permisoDeDevolver = usePermisoDeDevolver();
-  const idDelMotivo = useId();
-  // El recién registrado en efectivo no lo anula quien no puede devolver (DEC-CAJ-143): el motivo se escribe en su tarjeta, una sola vez.
-  const motivoDelResultado =
-    (vista.tipo === "registrado" || vista.tipo === "anulando") &&
-    medios.find((m) => m.medioDePagoId === vista.ingreso.valores.medioDePagoId)?.tipo ===
-      "EFECTIVO" &&
-    !permisoDeDevolver.permitida
-      ? permisoDeDevolver.motivo
-      : null;
   const vacio = () => {
     setVista({ tipo: "formulario", vez: vista.vez + 1 });
   };
@@ -92,8 +81,6 @@ export function BloqueDeIngresoDeDinero({
           ingreso={vista.ingreso}
           medios={medios}
           estado={vista.tipo}
-          motivo={motivoDelResultado}
-          idDelMotivo={idDelMotivo}
           anular={acciones.anular}
           alCambiar={(tipo) => {
             setVista({ tipo, ingreso: vista.ingreso, vez: vista.vez });
@@ -111,7 +98,6 @@ export function BloqueDeIngresoDeDinero({
         )}
         anular={acciones.anular}
         devolver={acciones.devolver}
-        motivoYaEscritoEn={motivoDelResultado === null ? undefined : idDelMotivo}
         alCambiar={() => {
           router.refresh();
         }}
@@ -124,8 +110,6 @@ function ResultadoDelIngreso({
   ingreso,
   medios,
   estado,
-  motivo,
-  idDelMotivo,
   anular,
   alCambiar,
   alOtroIngreso,
@@ -133,9 +117,6 @@ function ResultadoDelIngreso({
   ingreso: IngresoRegistrado;
   medios: readonly MedioDelIngreso[];
   estado: "registrado" | "anulando" | "anulado";
-  /** Por qué «Anular» está apagado, o nulo si no lo está. */
-  motivo: string | null;
-  idDelMotivo: string;
   anular: AccionesDeIngresoDeDinero["anular"];
   alCambiar: (estado: "registrado" | "anulando" | "anulado") => void;
   alOtroIngreso: () => void;
@@ -184,8 +165,6 @@ function ResultadoDelIngreso({
           {estado === "anulado" ? null : (
             <Boton
               variante="secundaria"
-              deshabilitado={motivo !== null}
-              descritoPor={motivo === null ? undefined : idDelMotivo}
               alTocar={() => {
                 alCambiar("anulando");
               }}
@@ -195,11 +174,6 @@ function ResultadoDelIngreso({
           )}
           <Boton alTocar={alOtroIngreso}>{texto({}, "caja.ingreso.guardar")}</Boton>
         </div>
-      )}
-      {motivo === null ? null : (
-        <p id={idDelMotivo} className={estilos["motivoDelPermiso"]} data-motivo-del-permiso>
-          {motivo}
-        </p>
       )}
     </div>
   );
