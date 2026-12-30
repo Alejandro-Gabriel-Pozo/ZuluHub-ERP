@@ -95,7 +95,7 @@ export function armarExportarExistencias(
               alcance: await alcanceDelActor(tx, contexto),
               sucursalId: sucursal,
             })
-          ).map((d) => [d.id as string, d.nombre]),
+          ).map((d) => [d.id, d.nombre]),
         );
         let total = exactoDeImporte(importeCero(ARS));
         const salida = filas.map((f): FilaDeExistenciaParaExportar => {
