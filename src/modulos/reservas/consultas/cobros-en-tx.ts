@@ -201,3 +201,35 @@ export async function haySenaSinResolver(
     return restar(importeDesdeTexto(ARS, c.libreEnLaCuenta), aFavor).unidades > 0n;
   });
 }
+
+/** ¿El cobro tiene una retención o un «a favor» vigente? Con eso no se anula. */
+export async function tieneResolucion(
+  tx: Pick<TxDeReservas, "cobrosDeEstadia">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+  cobroId: string,
+): Promise<boolean> {
+  const todas = await tx.cobrosDeEstadia.resolucionesDeLaEstadia(contexto.empresaId, estadiaId);
+  return todas.some((r) => !r.anulada && r.cobroId === cobroId);
+}
+
+/** ¿Lo pedido toca plata que se dejó a favor del cliente? Sin nada a favor, el tope de siempre lo dicen Caja y el libro. */
+export async function superaLoQueSePuedeDevolver(
+  tx: TxDeLecturaDeCobros,
+  contexto: ContextoOperativo,
+  estadia: Readonly<{ id: string; sucursalId: string }>,
+  cobroId: string,
+  importe: ImporteJson,
+): Promise<boolean> {
+  const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
+    estadiaId: estadia.id,
+    sucursalId: estadia.sucursalId,
+  });
+  const cobro = (todos ?? []).find((c) => c.cobroId === cobroId);
+  if (cobro === undefined || importeDesdeJson(cobro.aFavor).unidades === 0n) return false;
+  const disponible = restar(
+    importeDesdeJson(loQueSigueCobrado(cobro)),
+    importeDesdeJson(cobro.aFavor),
+  );
+  return importeDesdeJson(importe).unidades > disponible.unidades;
+}

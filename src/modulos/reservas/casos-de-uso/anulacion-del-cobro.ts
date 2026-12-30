@@ -13,7 +13,7 @@ import {
 } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
-import { estaDescontado } from "../consultas/cobros-en-tx";
+import { estaDescontado, tieneResolucion } from "../consultas/cobros-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
 import type { AnulacionDeSenaParaReservas } from "./puertos-de-cobro";
@@ -44,7 +44,7 @@ export type DependenciasDeAnulacionDeCobro<Tx extends TxDeReservas, E> = Readonl
 export function armarAnularCobroDeEstadia<Tx extends TxDeReservas, E>(
   d: DependenciasDeAnulacionDeCobro<Tx, E>,
 ) {
-  type Fallo = ErrorDeReservas | ErrorPrevio | "COBRO_YA_DESCONTADO" | E;
+  type Fallo = ErrorDeReservas | ErrorPrevio | "COBRO_YA_DESCONTADO" | "SENA_YA_RESUELTA" | E;
   return async function anularCobroDeEstadia(
     contexto: ContextoOperativo,
     entrada: EntradaDeAnularCobro,
@@ -88,6 +88,9 @@ export function armarAnularCobroDeEstadia<Tx extends TxDeReservas, E>(
           if (cobro.anulado) return err("COBRO_YA_ANULADO");
           if (await estaDescontado(tx, contexto, estadia, cobroId)) {
             return err("COBRO_YA_DESCONTADO");
+          }
+          if (await tieneResolucion(tx, contexto, estadia.id, cobroId)) {
+            return err("SENA_YA_RESUELTA");
           }
           const anulado = await d.anulacion.anularEnTx(tx, contexto, persona, {
             clave: id,
