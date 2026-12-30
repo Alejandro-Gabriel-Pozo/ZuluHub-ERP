@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -28,13 +29,17 @@ const DOS: CobroPreparado = {
   ],
 };
 
-const pantalla = () => (
+const pantalla = (
+  cobrar: ComponentProps<typeof PantallaDeCobroConCaja>["cobrar"] = vi.fn(),
+  cuentaExistente?: { cuentaId: string },
+) => (
   <PantallaDeCobroConCaja
     cuenta={[]}
     total={{ moneda: "ARS", monto: "1000.00" }}
     preparado={DOS}
     textos={textosDeCobrar()}
-    cobrar={vi.fn()}
+    cobrar={cobrar}
+    cuentaExistente={cuentaExistente}
     anular={vi.fn()}
     imprimir={vi.fn()}
     alVolver={vi.fn()}
@@ -53,7 +58,35 @@ describe("cobrar con dos cajas abiertas (DEC-CAJ-175)", () => {
       .toBeVisible();
     await expect.element(cobrar).toBeEnabled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+    // Cambiar de caja conserva lo escrito.
+    await userEvent.fill(page.getByLabelText("Importe"), "1500");
     await userEvent.selectOptions(page.getByLabelText("Caja"), "c1");
+    await vi.waitFor(() => {
+      expect((page.getByLabelText("Importe").element() as HTMLInputElement).value).toMatch(
+        /^1\.500/,
+      );
+    });
     expect(page.getByText(/La plata entra en/).elements()).toHaveLength(0);
+  });
+
+  it("si el servidor responde un error inesperado no se sabe si entró: la caja queda trabada y el reintento lleva la MISMA clave", async () => {
+    const cobrar = vi.fn<ComponentProps<typeof PantallaDeCobroConCaja>["cobrar"]>(() =>
+      Promise.resolve({
+        ok: false,
+        error: { codigo: "ERROR_INTERNO", clave: "error.inesperado", presentacion: "INESPERADO" },
+      }),
+    );
+    await render(pantalla(cobrar, { cuentaId: "0b0b0b0b-1111-4222-8333-444444444444" }));
+    await userEvent.selectOptions(page.getByLabelText("Caja"), "c1");
+    await userEvent.click(page.getByRole("button", { name: "Cobrar", exact: true }));
+    await expect.element(page.getByLabelText("Caja")).toBeDisabled();
+    await vi.waitFor(() => expect(cobrar.mock.calls.length).toBeGreaterThanOrEqual(2), {
+      timeout: 8000,
+    });
+    await expect.element(page.getByLabelText("Caja")).toBeDisabled();
+    const claves = cobrar.mock.calls.map(
+      ([p]) => (p as { claveIdempotencia: string }).claveIdempotencia,
+    );
+    expect(new Set(claves).size).toBe(1);
   });
 });
