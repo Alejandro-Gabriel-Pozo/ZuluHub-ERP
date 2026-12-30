@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { fechaDeNegocio } from "../../src/primitivas/tiempo/fecha-de-negocio";
+import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { sucursalDeBase } from "./stock-apoyo";
 import {
   montarStock,
@@ -18,8 +19,8 @@ import { abrirConteoDe, contarEn } from "./stock-conteo-hora-apoyo";
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
 
-/** El reloj real: la base fecha `registrado_en` con el suyo, y la marca de «fecha pasada» compara contra eso. */
-const AHORA = new Date();
+/** Cerca del reloj real: la base fecha `registrado_en` con el suyo, y la marca de «fecha pasada» compara contra eso. */
+const AHORA = ahoraDeLaCorrida();
 const diaDe = (instante: Date): string => {
   const dia = fechaDeNegocio(instante, "America/Argentina/Buenos_Aires", "04:00");
   return dia.ok ? dia.valor : "";

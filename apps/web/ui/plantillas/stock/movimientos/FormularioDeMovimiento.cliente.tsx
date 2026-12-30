@@ -109,7 +109,6 @@ export function FormularioDeMovimiento({
   const conAviso: AccionDeFormulario = async (previo, datos) => {
     if (avisado) datos.set("confirmar", "1");
     for (const nombre of CONFIRMACIONES_DE_CARGA) {
-      if (datos.get(nombre) === "1") aceptados.current.add(nombre);
       if (aceptados.current.has(nombre)) datos.set(nombre, "1");
     }
     // Cuando la acción sale bien, Next redirige y el pedido no devuelve valor: por eso `| undefined`.
@@ -273,6 +272,9 @@ export function FormularioDeMovimiento({
         <AvisoDeCargaAMano
           aviso={avisoDeCarga}
           textos={aviso}
+          alConfirmar={() => {
+            aceptados.current.add(avisoDeCarga.confirmacion);
+          }}
           alCerrar={() => {
             setAvisoDeCarga(null);
           }}

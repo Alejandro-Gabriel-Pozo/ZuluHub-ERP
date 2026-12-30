@@ -15,7 +15,7 @@ import { useAperturaDelCobro } from "../venta/useAperturaDelCobro.cliente";
 
 const sinAccion = () => undefined;
 
-/** Los campos ocultos con los que la persona confirma; el formulario los recuerda entre un aviso y el siguiente. */
+/** Los campos con los que la persona confirma; el formulario los recuerda y los manda en este envío y en los que siguen. */
 export const CONFIRMACIONES_DE_CARGA = ["confirmarFecha", "confirmarParecida"] as const;
 
 export type AvisoDeCarga = Readonly<{
@@ -56,7 +56,14 @@ export function AvisoDeCargaAMano({
   aviso,
   textos,
   alCerrar,
-}: Readonly<{ aviso: AvisoDeCarga; textos: TextosDeAvisoDeCarga; alCerrar: () => void }>) {
+  alConfirmar,
+}: Readonly<{
+  aviso: AvisoDeCarga;
+  textos: TextosDeAvisoDeCarga;
+  alCerrar: () => void;
+  /** Se llama al tocar el botón de confirmar, ANTES de que el formulario se envíe. */
+  alConfirmar: () => void;
+}>) {
   // El botón de confirmar aparece donde estaba «Registrar»: la misma espera del cobro ignora el segundo toque de un doble toque (nadie leyó el aviso todavía).
   const { esperaAlAbrirElCobro: recienAbierto, abrirElCobro: empezarLaEspera } =
     useAperturaDelCobro(false, sinAccion);
@@ -74,7 +81,6 @@ export function AvisoDeCargaAMano({
       cerrable
       etiquetaDeCerrar={texto({}, "catalogo.accion.cancelar")}
     >
-      <input type="hidden" name={aviso.confirmacion} value="1" />
       <div className={estilosDeCobrar["cuerpo"]}>
         {esParecida ? (
           <>
@@ -95,6 +101,7 @@ export function AvisoDeCargaAMano({
           <div
             onClickCapture={(e) => {
               if (recienAbierto.current) e.preventDefault();
+              else alConfirmar();
             }}
           >
             <BotonDeEnvio ancho="completo">{textos.confirmar}</BotonDeEnvio>
