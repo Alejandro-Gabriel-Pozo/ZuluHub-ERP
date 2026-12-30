@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-295",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El detalle de un pedido frenado por un pago ofrece Actualizar el importe: se propone lo pedido antes, sin pasar de lo que se debe, la persona lo puede cambiar, y el pedido viejo queda anulado con el motivo Se actualizó el importe.",
+  "que_cambia": "Construye DEC-COM-282. El importe propuesto y el texto son supuestos para la hoja del dueño.",
+  "donde": "DEC-COM-282 (dueño, 29/12/2026); orden de Padre del 30/12 para seguir con C2."
+}

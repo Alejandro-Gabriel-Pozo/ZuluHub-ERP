@@ -4,6 +4,7 @@ import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   leerLoPedible,
   pedirElPago,
+  actualizarElPedido,
   type DependenciasDePedirPagoWeb,
   type LoPedibleParaLaPantalla,
 } from "../../../src/composicion/pedir-pago-web";
@@ -30,8 +31,9 @@ const dependencias: DependenciasDePedirPagoWeb = {
 export function cargarLoPedible(
   contexto: ContextoOperativo,
   proveedorId: string,
+  reemplaza?: string,
 ): Promise<Respuesta<LoPedibleParaLaPantalla>> {
-  return leerLoPedible(dependencias, contexto, proveedorId);
+  return leerLoPedible(dependencias, contexto, proveedorId, reemplaza);
 }
 
 /** Si se ofrece pedir el pago: el permiso, haya o no correo (DEC-COM-276). Solo ayuda para mostrar: el servidor vuelve a decidir al leer y al enviar. */
@@ -48,11 +50,7 @@ export async function puedeElegirElDestinatario(contexto: ContextoOperativo): Pr
 
 const CAMPO_DE_FACTURA = "factura:";
 
-export async function enviarElPedidoDelFormulario(
-  proveedorId: string,
-  clave: string,
-  datos: FormData,
-): Promise<ResultadoDePedirPago> {
+function delFormulario(proveedorId: string, clave: string, datos: FormData) {
   const facturas: { comprobanteId: string; importe: string }[] = [];
   for (const [campo, valor] of datos.entries()) {
     if (!campo.startsWith(CAMPO_DE_FACTURA) || typeof valor !== "string") continue;
@@ -60,13 +58,16 @@ export async function enviarElPedidoDelFormulario(
   }
   // Del navegador sale solo el «sí»: el proveedor es el ligado a la acción.
   const sinArchivosDe = textoDe(datos, "sinArchivos") === "si" ? [proveedorId] : [];
+  return { clave, nota: textoDe(datos, "nota"), facturas, sinArchivosDe };
+}
+
+export async function enviarElPedidoDelFormulario(
+  proveedorId: string,
+  clave: string,
+  datos: FormData,
+): Promise<ResultadoDePedirPago> {
   const r = await conLaEmpresa((contexto) =>
-    pedirElPago(dependencias, contexto, {
-      clave,
-      nota: textoDe(datos, "nota"),
-      facturas,
-      sinArchivosDe,
-    }),
+    pedirElPago(dependencias, contexto, delFormulario(proveedorId, clave, datos)),
   );
   return r.ok
     ? {
@@ -76,5 +77,23 @@ export async function enviarElPedidoDelFormulario(
             ? rutaDeLaFichaDelProveedor(proveedorId)
             : rutaDelPedidoDePago(r.dato.pedidoSinCorreo),
       }
+    : { estado: "ERROR", error: r.error };
+}
+
+/** El pedido que se reemplaza viaja ligado a la acción; al terminar se va al pedido nuevo. */
+export async function actualizarElPedidoDelFormulario(
+  proveedorId: string,
+  pedidoId: string,
+  clave: string,
+  datos: FormData,
+): Promise<ResultadoDePedirPago> {
+  const r = await conLaEmpresa((contexto) =>
+    actualizarElPedido(dependencias, contexto, {
+      ...delFormulario(proveedorId, clave, datos),
+      pedidoId,
+    }),
+  );
+  return r.ok
+    ? { estado: "HECHO", ruta: rutaDelPedidoDePago(r.dato.pedidoId) }
     : { estado: "ERROR", error: r.error };
 }

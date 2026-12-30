@@ -179,7 +179,7 @@ export function armarConsultasDePedidosDePago(
     /** Lo que se puede pedir de un proveedor, para la pantalla. Guard `pedidos_de_pago.enviar` (no `ver`: es el paso previo a enviar) y alcance TODAS. */
     facturasPediblesDelProveedor(
       contexto: Parameters<Lector>[0],
-      entrada: Readonly<{ proveedorId: string }>,
+      entrada: Readonly<{ proveedorId: string; reemplaza?: string | undefined }>,
     ): Promise<RDeConsulta<LoPedibleDelProveedor>> {
       return leer(contexto, ["pedidos_de_pago.enviar"] as const, (tx) =>
         facturasPediblesDentro(tx, contexto, entrada, libro),

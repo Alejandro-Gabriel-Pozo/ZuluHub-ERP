@@ -1,4 +1,5 @@
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import { MOTIVOS_DEL_ENVIO } from "../dominio/motivos-del-envio";
 import { esClasePagable } from "../dominio/pago";
 import type { TxDeCompras, TxDeConsultasDeCompras } from "./contrato";
 
@@ -20,9 +21,30 @@ export async function sePuedePedir(
     estado: string;
     clase: Parameters<typeof esClasePagable>[0];
   }>,
+  /** El pedido que se está reemplazando (actualizar el importe): el suyo no lo impide. */
+  reemplaza?: string,
 ): Promise<boolean> {
   if (comprobante.estado === "ANULADO" || !esClasePagable(comprobante.clase)) return false;
   if ((await tx.pagosDeProveedor.vigenteDe(empresaId, comprobante.id)) !== null) return false;
   const pedido = await tx.pedidosDePago.pedidoVigenteDeLaFactura(empresaId, comprobante.id);
-  return pedido === null || (await tx.cierresDePedido.de(empresaId, pedido)) !== null;
+  return (
+    pedido === null ||
+    pedido === reemplaza ||
+    (await tx.cierresDePedido.de(empresaId, pedido)) !== null
+  );
+}
+
+/** Si el correo del pedido no salió porque después se pagó algo: solo entonces se puede actualizar el importe (DEC-COM-282). Una regla, un lugar. */
+export async function sePuedeActualizar(
+  tx: Pick<TxDeCompras | TxDeConsultasDeCompras, "pedidosDePago">,
+  empresaId: EmpresaId,
+  pedidoId: string,
+): Promise<boolean> {
+  const envios = await tx.pedidosDePago.enviosDe(empresaId, pedidoId);
+  const ultimo = envios.at(-1);
+  return (
+    !envios.some((e) => e.resultado === "ENVIADO") &&
+    ultimo?.resultado === "FALLO_DEFINITIVO" &&
+    ultimo.motivo === MOTIVOS_DEL_ENVIO.DEUDA_CAMBIADA
+  );
 }

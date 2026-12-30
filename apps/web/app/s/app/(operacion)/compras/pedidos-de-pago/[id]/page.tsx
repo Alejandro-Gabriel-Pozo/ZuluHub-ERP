@@ -10,6 +10,7 @@ import { puedeElegirElDestinatario } from "../../../../../../../servidor/pedir-p
 import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
 import {
   RUTA_DEL_DESTINATARIO_DE_PEDIDOS,
+  rutaParaActualizarElPedido,
   rutaDelPdfDelPedido,
 } from "../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -57,6 +58,13 @@ export default async function PaginaDelPedidoDePago({
       const anulable =
         !anulado &&
         (correo === "FALLO" || correo === "REBOTADO" || correo === "SIN_ENVIAR" || paraResolver);
+      // El correo no salió porque después se pagó algo (DEC-COM-282): se ofrece rehacerlo con el importe al día. El servidor vuelve a decidir.
+      const actualizable =
+        puede &&
+        reintentarAvisos &&
+        !anulado &&
+        correo === "FALLO" &&
+        pedido.dato.envios.at(-1)?.causa === "DEUDA_CAMBIADA";
       return conTitulo(
         pedido.dato.etiqueta,
         <PantallaDeDetalleDePedido
@@ -78,6 +86,11 @@ export default async function PaginaDelPedidoDePago({
               {puedeMandarAMano ? (
                 <EnlaceDeAccion href={rutaDelPdfDelPedido(id)} variante="secundaria">
                   {textos.descargar}
+                </EnlaceDeAccion>
+              ) : null}
+              {actualizable ? (
+                <EnlaceDeAccion href={rutaParaActualizarElPedido(pedido.dato.proveedorId, id)}>
+                  {textos.actualizarElImporte}
                 </EnlaceDeAccion>
               ) : null}
               {marcar ? (

@@ -487,4 +487,43 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     ).toBe(1);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("pedido frenado por un pago: detalle → «Actualizar el importe» viene con la factura elegida y un DOBLE CLIC deja el viejo anulado y UN pedido nuevo (DEC-COM-282)", async () => {
+    pagina = await contexto.newPage();
+    vigilante = await vigilar(pagina, HOST_DEL_RECORRIDO);
+    const c = mundo.mundo.dueno;
+    const viejo = (
+      await c.query<{ id: string }>(
+        "select id from pedido_de_pago where empresa_id = $1 and numero = 1",
+        [mundo.empresa],
+      )
+    ).rows[0]?.id as string;
+    // Lo que deja el trabajo del correo cuando hubo un pago después del pedido.
+    await c.query(
+      "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, motivo) values ($1, $2, 1, 'FALLO_DEFINITIVO', 'Lo que se debe de una factura del pedido cambió antes de enviarse')",
+      [mundo.empresa, viejo],
+    );
+    const antes = await contar("select count(*) as n from pedido_de_pago where empresa_id = $1");
+    await ir(`/compras/pedidos-de-pago/${viejo}`);
+    await pagina.getByRole("link", { name: "Actualizar el importe" }).click();
+    await pagina.waitForURL(/\/pedir-pago\?actualiza=/);
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago?actualiza=${viejo}`);
+    expect(await pagina.getByRole("checkbox").count()).toBe(1);
+    expect(await pagina.getByRole("checkbox").isChecked()).toBe(true);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // La factura tiene 30 MB de archivos: el primer intento avisa y se manda sin ellos.
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.getByText(/^Los archivos de Distribuidora Central pesan más/).waitFor();
+    await pagina.getByRole("button", { name: "Mandar sin archivos", exact: true }).dblclick();
+    await pagina.waitForURL(/\/compras\/pedidos-de-pago\/[0-9a-f-]{36}$/);
+    expect(await contar("select count(*) as n from pedido_de_pago where empresa_id = $1")).toBe(
+      antes + 2,
+    );
+    expect(
+      await contar(
+        "select count(*) as n from pedido_de_pago where empresa_id = $1 and anula_a is not null",
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });
