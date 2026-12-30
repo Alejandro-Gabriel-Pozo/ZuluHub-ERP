@@ -253,7 +253,7 @@ const esImporteValido = (valor: unknown): valor is string =>
   typeof valor === "string" && precioDeVentaDesdeTexto(valor).ok;
 
 /** Los parámetros que son una fecha civil ya armada por el servidor (`dd/mm/aaaa`, hora de Argentina), no un importe: su forma la decide esta lista y la comprobación de calendario de abajo. */
-const PARAMETROS_QUE_SON_FECHA: readonly string[] = ["fecha"];
+const PARAMETROS_QUE_SON_FECHA: readonly string[] = ["fecha", "desde", "hasta"];
 const FORMA_DE_FECHA_PUBLICA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
 /**

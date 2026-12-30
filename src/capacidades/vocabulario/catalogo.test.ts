@@ -619,6 +619,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.carga_a_mano.registrar_igual": "Registrar igual",
       "stock.lotes.quedara_vencido":
         "Va a quedar marcado «Vencido»: no se usa para vender ni producir",
+      "stock.error.fecha_fuera_de_rango":
+        "La fecha tiene que estar entre el {desde} y el {hasta}, que es el día en curso.",
       "stock.cobertura.al_cargar":
         "No descuenta stock al vender: {insumos} no tiene artículo ni receta",
       "stock.cobertura.al_vender": "No descontó stock de: {insumos} (sin artículo ni receta)",

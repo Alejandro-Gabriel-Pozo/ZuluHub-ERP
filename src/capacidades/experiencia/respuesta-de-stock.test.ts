@@ -16,6 +16,7 @@ describe("códigos públicos de stock", () => {
       STOCK_FECHA_PASADA_AVISA: "stock.carga_a_mano.fecha_pasada",
       STOCK_CONTEO_POSTERIOR_AVISA: "stock.carga_a_mano.conteo_posterior",
       STOCK_ENTRADA_PARECIDA_AVISA: "stock.carga_a_mano.parecida",
+      STOCK_FECHA_FUERA_DE_RANGO: "stock.error.fecha_fuera_de_rango",
       STOCK_TRANSFERENCIA_AL_MISMO_DEPOSITO: "stock.error.transferencia_al_mismo_deposito",
       STOCK_DETALLE_REQUERIDO: "stock.error.detalle_requerido",
       STOCK_CANTIDAD_INVALIDA: "stock.error.cantidad_invalida",
@@ -69,6 +70,7 @@ describe("códigos públicos de stock", () => {
         "STOCK_LOTE_VENCIDO_AVISA",
         "STOCK_CONTEO_POSTERIOR_AVISA",
         "STOCK_ENTRADA_PARECIDA_AVISA",
+        "STOCK_FECHA_FUERA_DE_RANGO",
       ];
       if (!conDatos.includes(codigo)) {
         expect(errorDeCodigo(codigo as keyof typeof CLAVES_DE_ERRORES_DE_STOCK)).toEqual({

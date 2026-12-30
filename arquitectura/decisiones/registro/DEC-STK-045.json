@@ -3,8 +3,8 @@
   "fecha": "2026-12-30",
   "quien": "padre",
   "tipo": "CLIENTE",
-  "estado": "CONFIRMADA",
-  "decision": "Textos de la carga a mano: «Fecha», «Ya hay una entrada parecida», con la cantidad y la fecha, y «Registrar igual».",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos de la carga a mano: «Fecha», «Ya hay una entrada parecida», con la cantidad y la fecha, «Registrar igual» y, para una fecha fuera de rango, hasta qué día se puede.",
   "que_cambia": "Cómo se nombran el campo de fecha y el aviso de entrada parecida de DEC-STK-036 y DEC-STK-042.",
   "donde": "Orquestador (Padre), respuesta al plan de Stock 2 del 30/12/2026."
 }

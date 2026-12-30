@@ -83,14 +83,16 @@ describe.skipIf(base === null)("stock: carga a mano con avisos", () => {
   it("el día de hoy no avisa; uno futuro, anterior al 2000 o mal escrito se rechaza sin escribir", async () => {
     const n = await nuevo();
     valorDe(await entrar(n, { fecha: HOY }));
-    const casos: readonly (readonly [string, string])[] = [
-      [diaDe(new Date(AHORA.getTime() + 2 * DIA_EN_MS)), "FECHA_FUTURA_NO_ADMITIDA"],
-      ["1999-12-31", "FECHA_PASADA_NO_ADMITIDA"],
-      ["20/11/2026", "FECHA_PASADA_NO_ADMITIDA"],
-    ];
-    for (const [fecha, error] of casos) {
-      expect(await entrar(n, { fecha }), fecha).toEqual({ ok: false, error });
+    for (const fecha of [diaDe(new Date(AHORA.getTime() + 2 * DIA_EN_MS)), "1999-12-31"]) {
+      expect(await entrar(n, { fecha }), fecha).toEqual({
+        ok: false,
+        error: { error: "FECHA_DE_CARGA_FUERA_DE_RANGO", desde: "2000-01-01", hasta: HOY },
+      });
     }
+    expect(await entrar(n, { fecha: "20/11/2026" })).toEqual({
+      ok: false,
+      error: "FECHA_PASADA_NO_ADMITIDA",
+    });
     expect(await movimientosDe(n.dep)).toBe(1);
     const lista = valorDe(await c.consultas.movimientosDelDeposito(n.quien, { depositoId: n.dep }));
     expect(lista.movimientos.map((m) => m.fechaPasada)).toEqual([false]);
@@ -200,5 +202,44 @@ describe.skipIf(base === null)("stock: carga a mano con avisos", () => {
     valorDe(b);
     expect(await movimientosDe(n.dep)).toBe(2);
     expect(await c.existencia(n.dep, n.articulo)).toBe("12.0000");
+  });
+
+  it("con el corte tarde, el día calendario de hoy todavía no empezó: se rechaza diciendo hasta qué día se puede", async () => {
+    const sucursal = await sucursalDeBase(c.dueno, e.empresa, { corte: "19:00" });
+    const dep = await c.deposito(e, { sucursal });
+    const a = await c.articulo(e);
+    // 18:52 en Buenos Aires del 20: la jornada en curso es la del 19.
+    const quien = { ...e.gerente, ahora: new Date("2026-11-20T21:52:00Z") };
+    const cargar = (fecha: string) =>
+      c.casos.registrarEntrada(quien, {
+        clave: nuevoId(),
+        depositoId: dep,
+        motivo: "COMPRA",
+        fecha,
+        renglones: [{ productoId: a.producto, cantidad: "1", unidadId: "UNIDAD" }],
+      });
+    expect(await cargar("2026-11-20")).toEqual({
+      ok: false,
+      error: { error: "FECHA_DE_CARGA_FUERA_DE_RANGO", desde: "2000-01-01", hasta: "2026-11-19" },
+    });
+    valorDe(await cargar("2026-11-19"));
+  });
+
+  it("cambiar el corte de la sucursal no marca como atrasado un movimiento normal ni le quita la marca al atrasado", async () => {
+    const n = await nuevo();
+    valorDe(await entrar(n));
+    valorDe(await entrar(n, { fecha: AYER_PASADO, confirmaFechaPasada: true }));
+    const marcas = async () =>
+      valorDe(await c.consultas.movimientosDelDeposito(n.quien, { depositoId: n.dep }))
+        .movimientos.map((m) => m.fechaPasada)
+        .sort();
+    expect(await marcas()).toEqual([false, true]);
+    for (const corte of ["23:59", "00:00"]) {
+      await c.dueno.query(
+        "update sucursal set hora_de_corte = $2 where id = (select sucursal_id from deposito where id = $1)",
+        [n.dep, corte],
+      );
+      expect(await marcas(), corte).toEqual([false, true]);
+    }
   });
 });
