@@ -6,6 +6,7 @@ import type { VentasDb } from "./esquema";
 
 /** Una línea que sigue vigente en la cuenta de un ticket anulado ese día. */
 export type LineaDeTicketAnulado = Readonly<{
+  ticketId: string;
   numero: number;
   cuentaId: CuentaId;
   lineaId: LineaId;
@@ -25,12 +26,13 @@ export function crearLecturasDeTicketsAnulados(db: Kysely<VentasDb>): LecturasDe
   return {
     async lineasCopiadasDeTicketsAnulados(empresa, sucursal, fecha) {
       const { rows } = await sql<{
+        ticket_id: string;
         numero: number;
         cuenta_id: string;
         linea_id: string;
         descripcion: string;
       }>`
-        select t.numero, t.cuenta_id, l.id as linea_id, l.descripcion
+        select t.id as ticket_id, t.numero, t.cuenta_id, l.id as linea_id, l.descripcion
           from ticket_correccion k
           join ticket t on t.empresa_id = k.empresa_id and t.id = k.ticket_id
           join linea_cuenta l on l.empresa_id = t.empresa_id and l.cuenta_id = t.cuenta_id and l.estado = 'VIGENTE'
@@ -39,6 +41,7 @@ export function crearLecturasDeTicketsAnulados(db: Kysely<VentasDb>): LecturasDe
          order by t.numero, l.posicion, l.id
       `.execute(db);
       return rows.map((f) => ({
+        ticketId: f.ticket_id,
         numero: Number(f.numero),
         cuentaId: cuentaId(f.cuenta_id),
         lineaId: lineaId(f.linea_id),

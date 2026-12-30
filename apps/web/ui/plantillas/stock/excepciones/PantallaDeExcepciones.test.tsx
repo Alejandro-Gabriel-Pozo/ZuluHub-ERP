@@ -18,7 +18,7 @@ const textos = {
 const armar = (
   d: Readonly<{ fecha: string; filas: Parameters<typeof armarLasExcepciones>[0]["filas"] }>,
   platosCompartidos: Parameters<typeof armarLasExcepciones>[0]["platosCompartidos"] = [],
-) => armarLasExcepciones({ ...d, platosCompartidos }, (numero) => `Ticket N.º ${numero}`);
+) => armarLasExcepciones({ ...d, platosCompartidos }, (numero) => `Ticket N.º ${numero}`, true);
 
 const conFilas = armar({
   fecha: "2026-12-10",
@@ -57,7 +57,7 @@ describe("PantallaDeExcepciones", () => {
     await render(
       <PantallaDeExcepciones
         vista={armar({ fecha: "2026-12-11", filas: [] }, [
-          { id: "c:r", numero: 12, producto: "Gaseosa" },
+          { id: "c:r", ticketId: "t1", numero: 12, producto: "Gaseosa" },
         ])}
         textos={textos}
       />,
@@ -66,7 +66,11 @@ describe("PantallaDeExcepciones", () => {
       .element(page.getByRole("heading", { name: "Platos compartidos de tickets anulados" }))
       .toBeVisible();
     await expect.element(page.getByText("Gaseosa", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Ticket N.º 12", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Ticket N.º 12" }))
+      .toHaveAttribute("href", "/ventas/tickets-del-dia/t1");
+    // Sin existencias en negativo pero con casos, el día NO está sin excepciones.
+    expect(page.getByText("Sin excepciones en el día").elements()).toHaveLength(0);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 

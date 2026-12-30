@@ -11,7 +11,12 @@ import type { DependenciasDeConsultasDeVentas, TxDeConsultasDeVentas } from "./c
 import { DECLARACIONES_DE_PLATOS_COMPARTIDOS_ANULADOS } from "./declaraciones";
 
 /** Un plato que hay que mirar: se anuló el ticket de una parte y otra parte sigue en pie. */
-export type PlatoCompartidoAnulado = Readonly<{ id: string; numero: number; producto: string }>;
+export type PlatoCompartidoAnulado = Readonly<{
+  id: string;
+  ticketId: string;
+  numero: number;
+  producto: string;
+}>;
 
 async function listar(
   tx: TxDeConsultasDeVentas,
@@ -52,7 +57,7 @@ async function listar(
     if (plato === undefined || !plato.partes.some((p) => p.controlaStock)) continue;
     if (!quedaOtraParteEnPie(plato, l.lineaId)) continue;
     const id = `${l.cuentaId}:${plato.raizId}`;
-    casos.set(id, { id, numero: l.numero, producto: l.producto });
+    casos.set(id, { id, ticketId: l.ticketId, numero: l.numero, producto: l.producto });
   }
   return ok([...casos.values()]);
 }

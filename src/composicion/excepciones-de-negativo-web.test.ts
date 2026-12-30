@@ -57,7 +57,7 @@ const montar = (
 
 describe("excepcionesDelDia", () => {
   it("dado un día, cuando se arma, entonces pide los platos compartidos del MISMO día y sucursal y los entrega", async () => {
-    const caso = { id: "c:r", numero: 12, producto: "Gaseosa" };
+    const caso = { id: "c:r", ticketId: "t1", numero: 12, producto: "Gaseosa" };
     const { d, llamadas } = montar(undefined, undefined, () => ok([caso]));
     const r = await excepcionesDelDia(d, contexto, SUC, {});
     if (!r.ok) throw new Error("debía salir");

@@ -12,7 +12,7 @@ const dato = (filas: ExcepcionesDeLaComposicion["filas"]): ExcepcionesDeLaCompos
   platosCompartidos: [],
 });
 const armar = (d: ExcepcionesDeLaComposicion) =>
-  armarLasExcepciones(d, (numero) => `Ticket N.º ${numero}`);
+  armarLasExcepciones(d, (numero) => `Ticket N.º ${numero}`, true);
 
 describe("armarLasExcepciones", () => {
   it("dado dos excepciones, cuando se arma, entonces conserva el orden, el día y la existencia exacta (sin pasar por Number)", () => {
@@ -58,11 +58,28 @@ describe("armarLasExcepciones: platos compartidos", () => {
   it("dado un plato de un ticket anulado, cuando se arma, entonces lleva su producto y el rótulo del ticket", () => {
     const vista = armar({
       ...dato([]),
-      platosCompartidos: [{ id: "c:r", numero: 12, producto: "Gaseosa" }],
+      platosCompartidos: [{ id: "c:r", ticketId: "t1", numero: 12, producto: "Gaseosa" }],
     });
     expect(vista.platosCompartidos).toEqual([
-      { id: "c:r", producto: "Gaseosa", ticket: "Ticket N.º 12" },
+      {
+        id: "c:r",
+        producto: "Gaseosa",
+        ticket: "Ticket N.º 12",
+        href: "/ventas/tickets-del-dia/t1",
+      },
     ]);
+  });
+
+  it("dado quien no puede ver ventas, cuando se arma, entonces el ticket no lleva enlace", () => {
+    const vista = armarLasExcepciones(
+      {
+        ...dato([]),
+        platosCompartidos: [{ id: "c:r", ticketId: "t1", numero: 12, producto: "Gaseosa" }],
+      },
+      (numero) => `Ticket N.º ${numero}`,
+      false,
+    );
+    expect(vista.platosCompartidos.map((p) => p.href)).toEqual([null]);
   });
 });
 

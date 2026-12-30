@@ -29,7 +29,10 @@ export function PantallaDeExcepciones({ vista, textos }: PropsDePantallaDeExcepc
         textos={{ fecha: textos.fecha, aplicar: textos.aplicar }}
       />
       {vista.filas.length === 0 ? (
-        <p className={estilos["suave"]}>{textos.vacio}</p>
+        // El día está vacío solo si las DOS listas lo están.
+        vista.platosCompartidos.length === 0 ? (
+          <p className={estilos["suave"]}>{textos.vacio}</p>
+        ) : null
       ) : (
         <ul className={estilos["lista"]} aria-label={textos.articulo}>
           {vista.filas.map((fila) => (
@@ -56,7 +59,13 @@ export function PantallaDeExcepciones({ vista, textos }: PropsDePantallaDeExcepc
             {vista.platosCompartidos.map((plato) => (
               <li key={plato.id} className={estilos["tarjeta"]}>
                 <strong className={estilos["titulo"]}>{plato.producto}</strong>
-                <span>{plato.ticket}</span>
+                {plato.href === null ? (
+                  <span>{plato.ticket}</span>
+                ) : (
+                  <a className={estilos["enlace"]} href={plato.href}>
+                    {plato.ticket}
+                  </a>
+                )}
               </li>
             ))}
           </ul>

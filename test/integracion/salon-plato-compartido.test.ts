@@ -433,7 +433,10 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
     const w = await cobradas("uno");
     valorDe((await anularElTicket(w, w.uno)).hecho);
     expect(valorDe(await listados(w))).toEqual([
-      expect.objectContaining({ producto: expect.any(String) as string }),
+      expect.objectContaining({
+        ticketId: expect.any(String) as string,
+        producto: expect.any(String) as string,
+      }),
     ]);
     // Otro día no lo muestra.
     expect(valorDe(await listados(w, "2020-01-01"))).toEqual([]);
