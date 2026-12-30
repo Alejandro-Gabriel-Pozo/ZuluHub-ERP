@@ -329,6 +329,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "estadias.marcar_no_show"
       | "estadias.marcar_no_show_anticipado"
       | "estadias.cambiar_destino_de_sena"
+      | "estadias.configurar_cancelacion"
       | "armados.ver"
       | "camas.ver"
       | "armados.crear"
@@ -352,6 +353,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "estadias.liquidar"
       | "estadias.cargar_consumo"
       | "estadias.habilitar_consumos"
+      | "consumos.anular"
       | "reservas.registrar_cobro"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.

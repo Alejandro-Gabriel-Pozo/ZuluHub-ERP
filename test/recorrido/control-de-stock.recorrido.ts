@@ -2,7 +2,7 @@ import { chromium, type Browser, type BrowserContext, type Page } from "playwrig
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
-import { depositoDeBase, existenciaDe } from "../integracion/stock-apoyo";
+import { existenciaDe } from "../integracion/stock-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
@@ -143,7 +143,7 @@ describe.skipIf(base === null || !stockAbierto)(
           [empresa],
         )
       ).rows[0]?.persona_id as string;
-      // Una gaseosa de reventa con su artículo de stock, a $ 800, SIN existencias, y el depósito de venta de la sucursal (la empresa no tiene fila de nivel: el control nace en AVISAR).
+      // Una gaseosa de reventa con su artículo de stock, a $ 800, SIN existencias, con el depósito de venta de la sucursal, que nació solo al controlar el insumo (la empresa no tiene fila de nivel: el control nace en AVISAR).
       const gaseosa = await productoDeBase(c, empresa, { nombre: "Gaseosa", clase: "REVENTA" });
       await precioDeBase(c, {
         empresa,
@@ -158,7 +158,12 @@ describe.skipIf(base === null || !stockAbierto)(
           [empresa, gaseosa],
         )
       ).rows[0]?.id as string;
-      const deposito = await depositoDeBase(c, { empresa, sucursal }, { deVenta: true });
+      const deposito = (
+        await c.query<{ id: string }>(
+          "select id from deposito where empresa_id = $1 and sucursal_id = $2 and de_venta",
+          [empresa, sucursal],
+        )
+      ).rows[0]?.id as string;
       // La caja con su sesión abierta de hoy y el efectivo (abrirla es otra pantalla; ver `cobrar.recorrido.ts`).
       const caja = (
         await c.query<{ id: string }>(

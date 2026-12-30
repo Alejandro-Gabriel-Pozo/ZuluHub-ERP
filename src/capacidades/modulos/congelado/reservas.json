@@ -102,6 +102,10 @@
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
     },
+    "estadias.configurar_cancelacion": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "armados.ver": {
       "capacidad": null,
       "efecto": "LECTURA"
@@ -189,6 +193,10 @@
     "estadias.cargar_consumo": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"
+    },
+    "consumos.anular": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
     },
     "estadias.habilitar_consumos": {
       "capacidad": null,

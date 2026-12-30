@@ -1,3 +1,6 @@
+import type { Contexto } from "../contexto/contexto";
+import { facturacionSinCobrarEnTx } from "./facturacion-sin-cobrar";
+import { armarDerechosEnTx } from "./tx-de-caja";
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
 import { armarAnonimizacionDePartesEnTx } from "./anonimizacion-de-partes";
 import { crearRepositoriosDeCatalogo } from "../modulos/catalogo/publico";
@@ -92,11 +95,14 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   /** Con qué se saldó cada venta a cuenta (ventas lo usa para facturar y para mostrar el estado). */
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  /** La perilla `facturar_antes_de_cobrar` para el control del cierre del día (DEC-1243), que no recibe el contexto. */
+  Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   /** Lo que «Comprobantes de venta cargados» lee de fiscal (CVC-2b y 2c): los puntos del sistema ACTIVOS (DEC-CVC-014), las letras del emisor en una fecha y el tope de consumidor final. */
   PiezasDeFiscalParaVentaSinEmision;
 
 export function armarPiezasDeModulosEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
+  contexto: Contexto,
 ): PiezasDeModulosEnTx {
   const catalogo = crearRepositoriosDeCatalogo(db);
   return {
@@ -126,6 +132,7 @@ export function armarPiezasDeModulosEnTx(
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
     saldadoDeVentas: armarSaldadoDeVentas(db),
+    facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
   };
 }
 
