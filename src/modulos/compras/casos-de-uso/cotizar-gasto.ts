@@ -22,10 +22,13 @@ export function cotizarElGastoDentro(
   if (!conNeto.ok) return conNeto;
   return cotizarFacturaDentro({
     ...factura,
-    lineas: lineas.map((l, i) => ({
-      cantidadFacturada: l.cantidadFacturada,
-      precioNeto: String(conNeto.valor[i]?.["precioNeto"] ?? ""),
-      alicuota: l.alicuota,
-    })),
+    lineas: lineas.map((l, i) => {
+      const neto = conNeto.valor[i]?.["precioNeto"];
+      return {
+        cantidadFacturada: l.cantidadFacturada,
+        precioNeto: typeof neto === "string" ? neto : "",
+        alicuota: l.alicuota,
+      };
+    }),
   });
 }
