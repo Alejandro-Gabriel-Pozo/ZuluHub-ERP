@@ -142,7 +142,13 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   }
   // El alta rápida solo se admite para una seña: un saldo a favor o una deuda son de un cliente identificado (CC-015).
   const admiteAltaRapida = destino === "SENA" && quien === "TAMBIEN_ALTA_RAPIDA";
-  const cliente = await clienteIdentificado(tx, contexto, entrada.clienteId, admiteAltaRapida);
+  const cliente = await clienteIdentificado(
+    tx,
+    contexto,
+    entrada.clienteId,
+    admiteAltaRapida,
+    destino === "A_DEUDA",
+  );
   if (!cliente.ok) return cliente;
 
   const ingreso = await d.caja.registrarIngresoEnTx(tx, contexto, persona, {
@@ -191,6 +197,8 @@ export async function cobrarAlClienteEnTx<Tx extends TxDeCobranzaACuenta>(
   );
   if (!reparto.ok) return reparto;
   const { imputaciones, imputado, excedente, distribuciones } = reparto.valor;
+  // El desactivado paga lo que debe y nada más: un saldo a favor es de un cliente activo (CC-015). El error deshace el ingreso ya registrado.
+  if (cliente.valor.deBaja && excedente.unidades > 0n) return err("IMPORTE_SUPERA_LO_ADEUDADO");
   if (entrada.esperado !== undefined && !esLoQueSeMostro(imputaciones, entrada.esperado)) {
     return err("DEUDA_CAMBIO");
   }
