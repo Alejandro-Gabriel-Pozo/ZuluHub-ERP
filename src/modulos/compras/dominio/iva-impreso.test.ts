@@ -78,4 +78,12 @@ describe("IVA impreso (A-68)", () => {
       ),
     ).toBe("IVA_IMPRESO_INVALIDO");
   });
+
+  it("con el comprobante entero en IVA cero no pide ni guarda motivo, aunque venga uno", () => {
+    for (const motivo of [undefined, "El papel no trae IVA"]) {
+      const c = valor(factura("0", motivo === undefined ? {} : { motivo }));
+      expect([c.iva, c.creditoFiscalComputable]).toEqual(["0.00", "0.00"]);
+      expect(c.motivoDeIvaImpreso).toBeUndefined();
+    }
+  });
 });

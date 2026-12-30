@@ -44,4 +44,13 @@ describe("IVA según la factura (A-68)", () => {
     expect(alicuotasConIva(["21", "0", null, "EXENTO", "10.5", "21"])).toEqual(["10.5", "21"]);
     expect(ivaImpresoParaElServidor({ importes: { "27": "1" }, motivo: "" }, ["21"])).toEqual({});
   });
+
+  it("con el IVA escrito en cero no pide motivo ni lo manda", async () => {
+    await render(<Pantalla />);
+    await userEvent.fill(page.getByRole("textbox", { name: "IVA 21 % según la factura" }), "0");
+    await expect.element(page.getByRole("textbox", { name: "Motivo" })).not.toBeInTheDocument();
+    expect(
+      ivaImpresoParaElServidor({ importes: { "21": "0.00" }, motivo: "quedó de antes" }, ["21"]),
+    ).toEqual({ ivaImpreso: { importes: [{ alicuota: "21", importe: "0.00" }], motivo: null } });
+  });
 });

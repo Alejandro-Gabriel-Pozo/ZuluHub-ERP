@@ -69,7 +69,12 @@ export function aplicarIvaImpreso<A extends string | null>(
       computable: impreso < presente.tope ? impreso : presente.tope,
     });
   }
-  if (!fuera) return ok({ porAlicuota, motivo: null });
+  // Con el comprobante entero en IVA cero no hay motivo que guardar (la base no lo admite sobre un IVA cero, 0332): no se pide ni se toma, y no queda nadie trabado.
+  let total = 0n;
+  for (const [alicuota, presente] of presentes) {
+    total += porAlicuota.get(alicuota)?.iva ?? presente.iva;
+  }
+  if (!fuera || total === 0n) return ok({ porAlicuota, motivo: null });
   const motivo = motivoDeAnulacionDesdeTexto(entrada.motivo);
   return motivo.ok ? ok({ porAlicuota, motivo: motivo.valor }) : err("IVA_IMPRESO_SIN_MOTIVO");
 }

@@ -13,6 +13,15 @@ const CON_IVA = ["2.5", "5", "10.5", "21", "27"] as const;
 export const alicuotasConIva = (alicuotas: readonly (string | null)[]): readonly string[] =>
   CON_IVA.filter((a) => alicuotas.includes(a));
 
+/** Si hay algo escrito que justificar: con todas las alícuotas en cero el comprobante no lleva IVA y el servidor no pide motivo. */
+export function pideMotivoDelIva(
+  escrito: IvaImpresoEscrito,
+  alicuotas: readonly string[],
+): boolean {
+  const escritos = alicuotas.map((a) => escrito.importes[a] ?? "");
+  return escritos.some((i) => i !== "") && !escritos.every((i) => /^0+(\.0+)?$/.test(i));
+}
+
 /**
  * Lo que sale en el pedido: solo lo escrito de una alícuota que las líneas tienen (cambiar la alícuota no deja viajar un importe de otra) y, si hay algo, el motivo. `{}` si no se escribió nada.
  * Que haga falta el motivo y qué se computa lo decide el servidor.
@@ -31,6 +40,6 @@ export function ivaImpresoParaElServidor(
     return importe === "" ? [] : [{ alicuota, importe }];
   });
   if (importes.length === 0) return {};
-  const motivo = escrito.motivo.trim();
+  const motivo = pideMotivoDelIva(escrito, alicuotas) ? escrito.motivo.trim() : "";
   return { ivaImpreso: { importes, motivo: motivo === "" ? null : motivo } };
 }
