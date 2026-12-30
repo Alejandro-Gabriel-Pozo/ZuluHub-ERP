@@ -88,7 +88,7 @@ describe("ficha de las pantallas de «Gastos»", () => {
     for (const clave of propios) {
       const decision =
         clave === "compras.gasto.repartir_por" || clave === "compras.gasto.neto_a_repartir"
-          ? "DEC-COM-293"
+          ? "DEC-COM-296"
           : clave === "compras.gasto.agregar_rubro" || clave === "compras.gasto.suma_de_porcentajes"
             ? "DEC-COM-029"
             : clave === "compras.gasto.aviso_salida_de_caja"

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-296",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Rótulos del reparto del gasto en rubros: «Repartir por» (con «Importe» y «Porcentaje») y «Neto a repartir».",
+  "que_cambia": "Son descriptivos. Revertir: cambiar las claves compras.gasto.repartir_por y compras.gasto.neto_a_repartir.",
+  "donde": "Aceptados por el orquestador el 30/12/2026 (delegación de textos)."
+}

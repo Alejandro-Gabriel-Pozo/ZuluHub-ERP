@@ -1536,7 +1536,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-293"
+      "decision": "DEC-COM-296"
     }
   },
   "compras.gasto.neto_a_repartir": {
@@ -1549,7 +1549,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-293"
+      "decision": "DEC-COM-296"
     }
   },
   "compras.gasto.sin_sucursal": {
