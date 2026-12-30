@@ -30,6 +30,8 @@ export type IngresoListado = Readonly<{
   anulado: boolean;
   /** Lo cargó hoy quien mira (DEC-CAJ-160): lo anula aunque sea efectivo. */
   propioDeHoy?: boolean;
+  /** Es el cobro de una estadía: se gestiona desde la cuenta de la estadía, acá no se ofrece nada. */
+  deReserva?: boolean;
   /** Lo devuelto hasta ahora; `"0.00"` si nada. */
   devuelto: Readonly<{ monto: string }>;
   medios: readonly Readonly<{

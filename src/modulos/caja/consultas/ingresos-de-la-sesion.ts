@@ -20,6 +20,8 @@ export type IngresoVisto = Readonly<{
   anulado: boolean;
   /** Lo cargó hoy quien está mirando: puede anularlo aunque sea efectivo y no pueda devolver (DEC-CAJ-160). El servidor decide igual al enviar. */
   propioDeHoy: boolean;
+  /** Es el cobro de una estadía: se anula o devuelve desde Reservas, no desde esta lista. */
+  deReserva: boolean;
   /** Lo devuelto hasta ahora; cero si nada. */
   devuelto: ImporteJson;
   medios: readonly Readonly<{
@@ -60,6 +62,10 @@ export function armarIngresosDeLaSesion({ transacciones, reglas }: DependenciasD
           sesion.valor.id,
           MAXIMO_DE_INGRESOS_POR_PEDIDO + 1,
         );
+        const deReserva = await tx.ingresosDeReserva(
+          contexto.empresaId,
+          filas.map((i) => i.id),
+        );
         return ok({
           ingresos: filas.slice(0, MAXIMO_DE_INGRESOS_POR_PEDIDO).map((i) => ({
             id: i.id,
@@ -75,6 +81,7 @@ export function armarIngresosDeLaSesion({ transacciones, reglas }: DependenciasD
             ),
             devuelto: importeAJson(i.devuelto),
             medios: i.medios,
+            deReserva: deReserva.has(i.id),
           })),
           hayMas: filas.length > MAXIMO_DE_INGRESOS_POR_PEDIDO,
         });

@@ -34,6 +34,7 @@ export function useACuentaDeLaFactura({
   error,
   deshabilitado,
   alCambiar,
+  ofrecerImporte = true,
 }: Readonly<{
   /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada. */
   directorio: DirectorioParaLaCuenta | null;
@@ -45,6 +46,8 @@ export function useACuentaDeLaFactura({
   deshabilitado: boolean;
   /** Cualquier cambio descarta el resultado anterior: el próximo toque es otro intento. */
   alCambiar: () => void;
+  /** `false`: lo cobrado lo descuenta el servidor (una estadía con cobros): no hay importe que declarar. */
+  ofrecerImporte?: boolean;
 }>): Readonly<{
   cliente: ReactNode;
   importe: ReactNode;
@@ -57,7 +60,7 @@ export function useACuentaDeLaFactura({
   const aCuenta = aCuentaDeLaFactura({
     condicionDeVenta,
     clienteId: elegido?.id ?? null,
-    escrito,
+    escrito: ofrecerImporte ? escrito : null,
     total,
   });
   const rotuloDeLaCuenta = texto(
@@ -105,17 +108,19 @@ export function useACuentaDeLaFactura({
           <p className={estilos["rotulo"]}>{rotuloDeLaCuenta}</p>
           <p className={estilos["dato"]}>{nombreConDocumento(elegido)}</p>
           {aviso}
-          <CampoImporte
-            dato="importe-a-cuenta-de-la-factura"
-            etiqueta={texto(diccionario, "fiscal.pantalla.emitir_importe_a_cuenta")}
-            valor={aCuenta.importe}
-            error={aCuenta.valido ? undefined : error}
-            deshabilitado={deshabilitado}
-            alCambiar={(valor) => {
-              setEscrito(valor);
-              alCambiar();
-            }}
-          />
+          {ofrecerImporte ? (
+            <CampoImporte
+              dato="importe-a-cuenta-de-la-factura"
+              etiqueta={texto(diccionario, "fiscal.pantalla.emitir_importe_a_cuenta")}
+              valor={aCuenta.importe}
+              error={aCuenta.valido ? undefined : error}
+              deshabilitado={deshabilitado}
+              alCambiar={(valor) => {
+                setEscrito(valor);
+                alCambiar();
+              }}
+            />
+          ) : null}
         </section>
       ),
   };
