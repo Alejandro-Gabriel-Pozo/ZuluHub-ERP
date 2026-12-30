@@ -1,8 +1,21 @@
+import type { ClaveAccion } from "../../../../../../../../../src/capacidades/modulos/catalogo";
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { FORMA_DE_ID } from "../../../../../../../pantallas/comprobante-por-id";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { verElComprobante } from "../../../../../../../servidor/facturacion";
 import { puedeEmitirNotasDeCredito } from "../../../../../../../servidor/modulos";
+import { ofertaConNombreDelPermiso } from "../../../../../../../servidor/permisos-de-la-persona";
+import {
+  AccionesDelComprobante,
+  type AccionDeGestion,
+  type OfertaDeGestion,
+} from "../../../../../../../ui/plantillas/facturacion/AccionesDelComprobante.cliente";
+import { gestionDelComprobante } from "../../../../../../../ui/plantillas/facturacion/gestion-del-comprobante";
+import {
+  descartarComprobanteAccion,
+  reintentarComprobanteAccion,
+  resincronizarSerieAccion,
+} from "../../../../acciones-de-facturacion";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import {
   accionDeAnularDelDetalle,
@@ -37,6 +50,45 @@ export default async function PaginaDeDetalleDeComprobante({
     const puedeAnular =
       porQueNoSeAnula(dato) !== "FISCAL_ASOCIADO_NO_ASOCIABLE" &&
       (await puedeEmitirNotasDeCredito(contexto));
+    const gestiona = gestionDelComprobante({
+      estado: dato.estado,
+      serieBloqueada: dato.serie?.estado === "BLOQUEADA",
+    });
+    const oferta = async (
+      corresponde: boolean,
+      accion: ClaveAccion,
+      enviar: AccionDeGestion,
+    ): Promise<OfertaDeGestion | null> =>
+      corresponde
+        ? { ...(await ofertaConNombreDelPermiso(contexto, accion)), accion: enviar }
+        : null;
+    const gestion =
+      !gestiona.descartar && !gestiona.resincronizar && !gestiona.reintentar ? null : (
+        <AccionesDelComprobante
+          resincronizar={await oferta(
+            gestiona.resincronizar,
+            "series.resincronizar",
+            resincronizarSerieAccion.bind(
+              null,
+              { puntoDeVentaId: dato.puntoDeVentaId, tipo: dato.tipo, ambiente: dato.ambiente },
+              dato.id,
+            ),
+          )}
+          reintentar={await oferta(
+            gestiona.reintentar,
+            "comprobantes.reintentar",
+            reintentarComprobanteAccion.bind(null, { comprobanteId: dato.id }),
+          )}
+          descartar={await oferta(
+            gestiona.descartar,
+            "comprobantes.descartar",
+            descartarComprobanteAccion.bind(null, {
+              comprobanteId: dato.id,
+              versionEsperada: dato.version,
+            }),
+          )}
+        />
+      );
     // El título real es el único h1 (el de un error sigue siendo el genérico del catálogo).
     return conTitulo(
       armarElDetalle(dato, {}).titulo,
@@ -44,6 +96,7 @@ export default async function PaginaDeDetalleDeComprobante({
         detalle={dato}
         anular={accionDeAnularDelDetalle({}, dato, puedeAnular)}
         imprimir={accionDeImprimirDelDetalle({}, dato)}
+        gestion={gestion}
       />,
     );
   });

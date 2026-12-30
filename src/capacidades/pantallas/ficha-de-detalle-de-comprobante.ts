@@ -71,11 +71,24 @@ const FUENTE_13 = {
   donde: "src/capacidades/vocabulario/catalogo-fiscal-pantallas.ts (comentario de la clave)",
 } as const;
 
+const FUENTE_14 = {
+  decidio:
+    "el dueño, 29/12/2026 (D1 b y C4): «Resincronizar», «Reintentar» y «Descartar» (DEC-FIS-138)",
+  donde: "arquitectura/decisiones/autorizaciones-del-dueno.md",
+} as const;
+const FUENTE_15 = {
+  decidio:
+    "según el catálogo: textos genéricos ya en uso en otras hojas de confirmación (se reutilizan)",
+  donde: "src/capacidades/vocabulario/catalogo-*.ts (comentario de cada clave)",
+} as const;
+
 export const FICHA_DE_DETALLE_DE_UN_COMPROBANTE = {
   archivos: [
     "apps/web/app/s/app/(operacion)/facturacion/comprobantes/[id]/page.tsx",
     "apps/web/ui/plantillas/facturacion/PantallaDeDetalleDeComprobante.tsx",
     "apps/web/ui/plantillas/facturacion/modelo-del-detalle.ts",
+    "apps/web/ui/plantillas/facturacion/AccionesDelComprobante.cliente.tsx",
+    "apps/web/ui/plantillas/facturacion/gestion-del-comprobante.ts",
   ],
   rutas: ["/facturacion/comprobantes/[id]"],
   titulo: "fiscal.pantalla.titulo",
@@ -93,9 +106,39 @@ export const FICHA_DE_DETALLE_DE_UN_COMPROBANTE = {
       hace: { navega: "/facturacion/comprobantes/[id]/anular" },
       sinPermiso: "APAGADO",
     },
+    {
+      id: "resincronizar",
+      texto: "fiscal.pantalla.accion_resincronizar",
+      hace: { envia: "series.resincronizar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "reintentar",
+      texto: "estado.reintentar",
+      hace: { envia: "comprobantes.reintentar" },
+      sinPermiso: "APAGADO",
+    },
+    {
+      id: "descartar",
+      texto: "fiscal.pantalla.accion_descartar",
+      hace: { envia: "comprobantes.descartar" },
+      sinPermiso: "APAGADO",
+    },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    "fiscal.pantalla.accion_resincronizar": t(FUENTE_14, "AccionesDelComprobante.cliente.tsx"),
+    "fiscal.pantalla.accion_descartar": t(FUENTE_14, "AccionesDelComprobante.cliente.tsx"),
+    "estado.reintentar": t(FUENTE_14, "AccionesDelComprobante.cliente.tsx"),
+    "caja.accion.cancelar": t(
+      FUENTE_15,
+      "AccionesDelComprobante.cliente.tsx (confirmar descartar)",
+    ),
+    "vidriera.producto.cerrar": t(
+      FUENTE_15,
+      "AccionesDelComprobante.cliente.tsx (confirmar descartar)",
+    ),
+    "conexion.no_se_puede_enviar": t(FUENTE_15, "AccionesDelComprobante.cliente.tsx"),
     "fiscal.pantalla.anulacion_parcial": t(FUENTE_1, "modelo-del-detalle.ts"),
     "fiscal.pantalla.anulacion_total": t(FUENTE_1, "modelo-del-detalle.ts"),
     "fiscal.pantalla.aviso_conflicto_detalle": t(FUENTE_2, "modelo-del-detalle.ts"),

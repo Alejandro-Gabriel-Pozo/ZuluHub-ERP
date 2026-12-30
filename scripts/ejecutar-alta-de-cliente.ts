@@ -84,8 +84,8 @@ export type DominioDeCliente = Readonly<{
 export type PaqueteDeCliente = Readonly<{
   adminEmail: string;
   vigenteDesde: string;
-  /** Desde qué día (`AAAA-MM-DD`, Argentina) las facturas a cuenta corriente suman deuda (DEC-CCL-047): paso obligatorio del alta. */
-  fechaDeCorte: string;
+  /** Desde qué día (`AAAA-MM-DD`, Argentina) las facturas a cuenta corriente suman deuda (DEC-CCL-047): paso obligatorio del alta de quien tiene el módulo; `null` sin él. */
+  fechaDeCorte: string | null;
   marca: Readonly<{
     codigo: string;
     nombreVisible: string;
@@ -171,13 +171,9 @@ export function leerPaqueteDeCliente(
 
   const problemas: string[] = [];
   const raiz = leerSeccion(
-    {
-      adminEmail: json["adminEmail"],
-      vigenteDesde: json["vigenteDesde"],
-      fechaDeCorte: json["fechaDeCorte"],
-    },
+    { adminEmail: json["adminEmail"], vigenteDesde: json["vigenteDesde"] },
     "(raíz)",
-    ["adminEmail", "vigenteDesde", "fechaDeCorte"],
+    ["adminEmail", "vigenteDesde"],
     [],
     problemas,
   );
@@ -225,13 +221,18 @@ export function leerPaqueteDeCliente(
       );
     }
   }
-  if (typeof raiz["fechaDeCorte"] === "string" && !fechaCivilDesdeTexto(raiz["fechaDeCorte"]).ok) {
+  // La fecha de corte es de la cuenta corriente: se pide solo a quien tiene el módulo (que la tenga o no lo decide el negocio).
+  const conCuentaCorriente = modulos.includes("cuenta_corriente");
+  const fechaDeCorte = json["fechaDeCorte"] ?? null;
+  if (conCuentaCorriente && fechaDeCorte === null) {
+    problemas.push("fechaDeCorte: falta (obligatoria con el módulo cuenta_corriente)");
+  } else if (!conCuentaCorriente && fechaDeCorte !== null) {
+    problemas.push("fechaDeCorte: no se esperaba este campo sin el módulo cuenta_corriente");
+  } else if (
+    conCuentaCorriente &&
+    (typeof fechaDeCorte !== "string" || !fechaCivilDesdeTexto(fechaDeCorte).ok)
+  ) {
     problemas.push("fechaDeCorte: tiene que ser una fecha AAAA-MM-DD");
-  }
-  if (!modulos.includes("cuenta_corriente")) {
-    problemas.push(
-      "plan.modulos: falta cuenta_corriente (la fecha de corte es de la cuenta corriente)",
-    );
   }
   if (!esObjeto(planCrudo?.["perillas"])) problemas.push("plan.perillas: tiene que ser un objeto");
   for (const campo of Object.keys(planCrudo ?? {})) {
@@ -295,7 +296,7 @@ export function leerPaqueteDeCliente(
     paquete: {
       adminEmail: raiz["adminEmail"] as string,
       vigenteDesde: raiz["vigenteDesde"] as string,
-      fechaDeCorte: raiz["fechaDeCorte"] as string,
+      fechaDeCorte: fechaDeCorte as string | null,
       marca: marca as PaqueteDeCliente["marca"],
       plan: {
         ...(planBase as { codigo: string; nombreComercial: string }),
@@ -335,14 +336,9 @@ export function problemasDelSecretoPersonal(texto: string | undefined): readonly
 /** Cuánto después de la corrida empieza a regir la marca (la corrida espera ese tiempo antes del alta de la empresa). */
 export const MINUTOS_HASTA_QUE_RIGE_LA_MARCA = 6;
 
-const CAMPOS_DEL_ARCHIVO = [
-  "marca",
-  "plan",
-  "dominios",
-  "zonaHoraria",
-  "moneda",
-  "fechaDeCorte",
-] as const;
+const CAMPOS_DEL_ARCHIVO = ["marca", "plan", "dominios", "zonaHoraria", "moneda"] as const;
+/** Va o no según los módulos del plan: lo decide `leerPaqueteDeCliente`. */
+const CAMPO_DE_LA_CUENTA_CORRIENTE = "fechaDeCorte";
 
 /**
  * Arma el paquete COMPLETO del alta con tres fuentes: el secreto (solo lo personal), el archivo versionado del cliente (marca, plan, perillas, módulos, dominios, zona horaria y moneda) y el reloj de la
@@ -375,7 +371,10 @@ export function armarPaqueteDeCliente(
   const problemas: string[] = [];
   const datos = leerSeccion(personal, nombre, CAMPOS_PERSONALES, [], problemas);
   for (const campo of Object.keys(archivo)) {
-    if (!(CAMPOS_DEL_ARCHIVO as readonly string[]).includes(campo)) {
+    if (
+      campo !== CAMPO_DE_LA_CUENTA_CORRIENTE &&
+      !(CAMPOS_DEL_ARCHIVO as readonly string[]).includes(campo)
+    ) {
       problemas.push(`archivo del cliente: ${campo}: no se esperaba este campo`);
     }
   }
@@ -614,31 +613,31 @@ export function pasosDeAltaDeCliente(p: PaqueteDeCliente, codigo: string): reado
     });
   }
   // DEC-CCL-047: la llave encendida y la fecha desde la que las facturas a cuenta suman deuda, como ajustes de la empresa (no del plan: así no cambia un plan ya publicado).
-  const ajustes = [
-    ["cargar_facturas_a_cuenta", { tipo: "INTERRUPTOR", encendida: true }],
-    [
-      "corte_de_cargo_de_facturas",
-      { tipo: "LIMITE", limite: Number(p.fechaDeCorte.replaceAll("-", "")) },
-    ],
-  ] as const;
-  for (const [perilla, valor] of ajustes) {
-    const nombre = `ajustar-${perilla.replaceAll("_", "-")}`;
-    pasos.push({
-      nombre,
-      caso: "ajustarPerilla",
-      json: (c) => ({
-        claveDeIdempotencia: clave(nombre),
-        tenantId: c.tenantId,
-        empresaId: c.empresaId,
-        perilla,
-        valor,
-        vigenteDesde: p.vigenteDesde,
-        motivo: MOTIVO,
-        numeroEsperado: null,
-        reemplazaProgramada: false,
-      }),
-      delInstante: true,
-    });
+  if (p.fechaDeCorte !== null) {
+    const corte = Number(p.fechaDeCorte.replaceAll("-", ""));
+    const ajustes = [
+      ["cargar_facturas_a_cuenta", { tipo: "INTERRUPTOR", encendida: true }],
+      ["corte_de_cargo_de_facturas", { tipo: "LIMITE", limite: corte }],
+    ] as const;
+    for (const [perilla, valor] of ajustes) {
+      const nombre = `ajustar-${perilla.replaceAll("_", "-")}`;
+      pasos.push({
+        nombre,
+        caso: "ajustarPerilla",
+        json: (c) => ({
+          claveDeIdempotencia: clave(nombre),
+          tenantId: c.tenantId,
+          empresaId: c.empresaId,
+          perilla,
+          valor,
+          vigenteDesde: p.vigenteDesde,
+          motivo: MOTIVO,
+          numeroEsperado: null,
+          reemplazaProgramada: false,
+        }),
+        delInstante: true,
+      });
+    }
   }
   return pasos;
 }

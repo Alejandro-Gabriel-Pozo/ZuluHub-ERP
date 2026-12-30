@@ -334,6 +334,69 @@ describe.skipIf(base === null)("cola de trabajos: el procesador contra una base 
     });
   });
 
+  describe("el «intentar ahora» de una persona (despacharYaPorPrefijo)", () => {
+    const encolarCon = async (clave: string) => {
+      await entorno.ejecutar({ contexto: comoEmpresa(empresa.empresa) }, async (tx) =>
+        ok(
+          await tx.trabajos.encolar({
+            empresaId: empresa.empresa,
+            tipo: "demo",
+            datos: {},
+            claveDeIdempotencia: clave,
+          }),
+        ),
+      );
+      const { rows } = await dueno.query<{ id: string }>(
+        "select id from trabajo where clave_idempotencia = $1",
+        [clave],
+      );
+      return rows[0]!.id;
+    };
+
+    it("corre ya el que esperaba su turno: doble toque y el cron a la vez son UNA sola ejecución; si falla queda en cola con la causa", async () => {
+      const prefijo = `${nombreUnico("intento")}:`;
+      const id = await encolarCon(`${prefijo}1`);
+      let ejecuciones = 0;
+      const caido = procesador(() => {
+        ejecuciones += 1;
+        return Promise.resolve({ tipo: "ERROR", error: "ARCA_NO_RESPONDE", definitivo: false });
+      });
+      await caido.procesarUno(id, AHORA_DE_PRUEBA);
+      expect((await fila(id)).estado).toBe("PENDIENTE");
+      // Todavía no le toca: el cron no lo corre; la persona sí lo puede pedir.
+      await caido.procesarPendientes({ ahora: AHORA_DE_PRUEBA, limite: 10 });
+      expect(ejecuciones).toBe(1);
+      await Promise.all([
+        caido.despacharYaPorPrefijo(empresa.empresa, prefijo, AHORA_DE_PRUEBA, {
+          esperarHastaTerminar: true,
+        }),
+        caido.despacharYaPorPrefijo(empresa.empresa, prefijo, AHORA_DE_PRUEBA, {
+          esperarHastaTerminar: true,
+        }),
+        caido.procesarPendientes({ ahora: AHORA_DE_PRUEBA, limite: 10 }),
+      ]);
+      expect(ejecuciones).toBe(2);
+      expect(await fila(id)).toMatchObject({
+        estado: "PENDIENTE",
+        ultimo_error: "ARCA_NO_RESPONDE",
+      });
+    });
+
+    it("no toca los trabajos de otra empresa ni los de otro prefijo", async () => {
+      const prefijo = `${nombreUnico("intento")}:`;
+      await encolarCon(`${prefijo}1`);
+      const otra = await crearEmpresaActiva(entorno);
+      expect(
+        await enLaCola((c) => c.adelantarPorPrefijo(otra.empresa, prefijo, AHORA_DE_PRUEBA)),
+      ).toEqual([]);
+      expect(
+        await enLaCola((c) =>
+          c.adelantarPorPrefijo(empresa.empresa, `${prefijo}otro`, AHORA_DE_PRUEBA),
+        ),
+      ).toEqual([]);
+    });
+  });
+
   describe("empresas con trabajos de un tipo (el cron sabe a quién barrerle lo que quedó en vuelo)", () => {
     const tipo = () => `tipo-${nombreUnico("empresas")}`;
     const encolarCon = async (e: EmpresaDePrueba, t: string, clave: string, creadoEn?: string) => {

@@ -11,6 +11,7 @@ import {
   MODULOS_INICIALES_DE_LA_MARCA,
   modulosDisponibles,
   modulosParaActivar,
+  pasosDeAltaDeCliente,
   ordenarPorRequisitos,
   type EntradaDeAltaDeCliente,
 } from "../../scripts/ejecutar-alta-de-cliente";
@@ -468,11 +469,29 @@ describe("alta de un cliente: el secreto solo trae lo personal y el archivo lo d
     expect(problemas(SECRETO, "no es un objeto")).toContain("archivo del cliente");
   });
 
+  it("sin el módulo cuenta_corriente la fecha no se pide, no se ajusta nada y sobra si viene (DEC-CCL-047 no obliga a tener cuenta corriente)", () => {
+    const sinModulo = { ...PAQUETE.plan, modulos: ["clientes"] };
+    const sinFecha: Record<string, unknown> = { ...PAQUETE, plan: sinModulo };
+    delete sinFecha["fechaDeCorte"];
+    const leido = leerPaqueteDeCliente(JSON.stringify(sinFecha));
+    expect(leido.ok && leido.paquete.fechaDeCorte).toBeNull();
+    expect(
+      leido.ok &&
+        pasosDeAltaDeCliente(leido.paquete, "hdn").filter((x) => x.caso === "ajustarPerilla"),
+    ).toEqual([]);
+    const conFecha = leerPaqueteDeCliente(JSON.stringify({ ...PAQUETE, plan: sinModulo }));
+    expect(conFecha.ok ? [] : conFecha.problemas).toEqual([
+      "fechaDeCorte: no se esperaba este campo sin el módulo cuenta_corriente",
+    ]);
+  });
+
   it("el archivo real de hdn: solo le falta la fecha de corte, que todavía no está decidida (DEC-CCL-047: sin ella no hay alta)", () => {
     const archivo: unknown = JSON.parse(
       readFileSync(join(import.meta.dirname, "../../scripts/clientes/hdn.json"), "utf8"),
     );
-    expect(problemas(SECRETO, archivo)).toBe("archivo del cliente: fechaDeCorte: falta");
+    expect(problemas(SECRETO, archivo)).toBe(
+      "fechaDeCorte: falta (obligatoria con el módulo cuenta_corriente)",
+    );
     expect(problemas(SECRETO, { ...(archivo as object), fechaDeCorte: "2026-12-01" })).toEqual([]);
     expect(problemas(SECRETO, { ...(archivo as object), fechaDeCorte: "1/12/2026" })).toContain(
       "fechaDeCorte: tiene que ser una fecha AAAA-MM-DD",

@@ -30,6 +30,7 @@ export function PantallaDeCobroConCaja(props: ComponentProps<typeof PantallaDeCo
     <PantallaDeCobro
       {...props}
       key={caja === undefined ? "sin-caja" : "con-caja"}
+      eleccion={elegida}
       preparado={
         caja === undefined
           ? preparado

@@ -348,6 +348,17 @@ export const TEXTOS_DE_FISCAL_PANTALLAS = {
     usos: "pendiente",
     fuente: { decision: "DEC-CCL-047" },
   },
+  // Dueño, 29/12/2026 (D1 b y C4): los botones del detalle de un comprobante trabado, con sus palabras. «Reintentar» es `estado.reintentar`.
+  "fiscal.pantalla.accion_resincronizar": {
+    porDefecto: "Resincronizar",
+    usos: "pendiente",
+    fuente: { decision: "DEC-FIS-138" },
+  },
+  "fiscal.pantalla.accion_descartar": {
+    porDefecto: "Descartar",
+    usos: "pendiente",
+    fuente: { decision: "DEC-FIS-138" },
+  },
   "fiscal.pantalla.detalle_anular_motivo": {
     porDefecto: "Solo se anula una factura o una nota de débito Autorizada.",
     largoMaximo: 120,
