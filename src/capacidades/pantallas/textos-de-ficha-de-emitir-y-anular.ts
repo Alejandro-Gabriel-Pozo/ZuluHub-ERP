@@ -48,6 +48,13 @@ const DE_LA_VENTA_POR_APROBAR: FuenteDeTexto = {
     "Pedernal-docs 11-especificaciones/e1-facturador-especificacion.md §10; src/capacidades/vocabulario/catalogo-fiscal-emitir.ts",
 };
 
+const DEL_CLIENTE_A_CUENTA: FuenteDeTexto = {
+  decidio:
+    "el dueño pidió preguntar cuánto queda a cuenta (A-115 y A-119, 29/12/2026); las palabras «Importe a cuenta corriente» las puso el orquestador (fila 173) y esperan su OK",
+  donde:
+    "arquitectura/decisiones/registro/DEC-FIS-135.json (todavía no está en Pedernal-docs) y autorizaciones-del-dueno.md",
+};
+
 const declarar = (
   fuente: FuenteDeTexto,
   usos: readonly string[],
@@ -180,5 +187,10 @@ export const TEXTOS_DE_EMITIR_Y_ANULAR: Readonly<Partial<Record<ClaveDeTexto, Te
       "estado.reintentar",
       "error.referencia",
     ],
+  ),
+  ...declarar(
+    DEL_CLIENTE_A_CUENTA,
+    [`${PLANTILLAS}useACuentaDeLaFactura.cliente.tsx`],
+    ["fiscal.pantalla.emitir_importe_a_cuenta", "fiscal.pantalla.emitir_sin_cuenta_corriente"],
   ),
 };

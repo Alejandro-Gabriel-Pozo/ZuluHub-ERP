@@ -11,6 +11,7 @@ import {
 } from "../../../primitivas/identificadores/marca";
 import { fechaCivilDesdeTexto, type FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
 import { claseDeComprobante } from "../dominio/comprobante-emitido";
+import { ORIGENES_QUE_SE_CARGAN } from "../dominio/importe-a-cuenta";
 import {
   ESTADOS_DE_COMPROBANTE_ARCA,
   type EstadoDeComprobanteArca,
@@ -45,8 +46,6 @@ export type FacturaParaCargar = Readonly<{
 }>;
 
 /** Los orígenes de factura que dejan su propio cargo (0276): la hecha a mano y la de una estadía. La que nace de una venta ya lo tiene por ella. */
-const ORIGENES_QUE_SE_CARGAN: readonly string[] = ["MANUAL", "ESTADIA"];
-
 /** El número de un comprobante, para nombrarlo en pantalla («B 0001-00000123»): su tipo, el punto de venta y el número que le dio ARCA. */
 export type NumeroDeComprobante = Readonly<{
   id: string;

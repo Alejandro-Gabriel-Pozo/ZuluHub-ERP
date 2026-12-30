@@ -325,6 +325,10 @@ export function valoresDelComprobante(alta: AltaDeComprobante) {
     punto_de_venta_domicilio: formatearDomicilio(c.emisor.domicilioDelPuntoDeVenta),
     // El receptor se congela en las columnas (clientes §B.6.3); si además es un cliente del directorio, queda cuál. Sin UPDATE: no se cambia.
     receptor_parte_id: alta.receptorParteId ?? null,
+    importe_a_cuenta:
+      alta.importeACuenta === undefined || alta.importeACuenta === null
+        ? null
+        : importeATexto(alta.importeACuenta),
     receptor_nombre: c.receptor.nombre,
     receptor_documento_tipo: documento.tipo,
     receptor_documento_numero: documento.tipo === "SIN_IDENTIFICAR" ? null : documento.numero,
