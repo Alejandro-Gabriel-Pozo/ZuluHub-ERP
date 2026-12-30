@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-137",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si la factura de la seña todavía no está autorizada, la de la estadía espera y lo dice: esperar unos minutos y, si no cambia, mirarla en la lista de comprobantes.",
+  "que_cambia": "Texto de la sesión. Si se corrige: ofrecer facturar la estadía dejando afuera esa seña.",
+  "donde": "src/composicion/factura-de-estadia-web.ts y src/capacidades/vocabulario/catalogo-fiscal-emitir.ts"
+}
