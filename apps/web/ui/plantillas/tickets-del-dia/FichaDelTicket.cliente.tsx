@@ -63,9 +63,7 @@ export type PropsDeFichaDelTicket = Readonly<{
 }>;
 
 /**
- * La ficha de un ticket de la jornada (maqueta `tickets-del-dia.html`, `vFicha`): la franja de estado, la jornada, cuándo y quién (el correo; si falta, no se dibuja la línea), los renglones tal como los entrega el servidor
- * (el anulado, los del original), el «Total» (el original), los «Cobros» con su medio, su cuenta y el nombre de la caja, y el pie: «Imprimir ticket» solo si el servidor dice que se puede y «Anular» en todo lo que no está anulado.
- * La pantalla NO esconde «Anular» por permiso, factura ni día cerrado (Interfaz sobria): el servidor responde y la respuesta se muestra dentro de la hoja.
+ * La ficha de un ticket de la jornada (maqueta `tickets-del-dia.html`, `vFicha`): la franja de estado, la jornada, cuándo y quién (el correo; si falta, no se dibuja la línea), los renglones tal como los entrega el servidor (el anulado, los del original), el «Total» (el original), los «Cobros» con su medio, su cuenta y el nombre de la caja, y el pie: «Imprimir ticket» solo si el servidor dice que se puede y «Anular» en todo lo que no está anulado. La pantalla NO esconde «Anular» por permiso, factura ni día cerrado (Interfaz sobria): el servidor responde y la respuesta se muestra dentro de la hoja.
  *  - «Imprimir ticket»: pide el papel y muestra «Ticket del cliente» (la vista de la venta rápida) con su «Volver» a la ficha. Guarda síncrona: un doble toque pide el papel una sola vez.
  *  - «Anular»: abre la hoja compartida con el ejemplar VIGENTE como base (idempotente por intento, como en el resultado del cobro). Anulado, la hoja se cierra y la ficha se vuelve a leer del servidor.
  *  - Ante CUALQUIER rechazo se vuelve a leer la ficha (no se adivina el motivo): si volvió anulada (otra persona ya lo anuló), la hoja se cierra y arriba queda el aviso genérico; si no, la hoja sigue abierta con su error.
