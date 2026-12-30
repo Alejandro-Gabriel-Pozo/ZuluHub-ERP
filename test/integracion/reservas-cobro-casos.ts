@@ -17,8 +17,15 @@ import { cobrosDeSenaDeLaEstadiaEnTx } from "../../src/modulos/reservas/publico"
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
 import { crearBaseAparte } from "./entorno";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
-import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
+import {
+  FECHA_DE_NEGOCIO,
+  montarVentas,
+  valorDe,
+  type EscenarioDeVentas,
+  type MundoDeVentas,
+} from "./ventas-apoyo";
 
 /**
  * EL COBRO DE LA SEÑA de una estadía (T5, PR 1) con una base real y los roles reales: el ingreso en caja, la seña en la cuenta del cliente y el vínculo con la estadía, todo junto o nada.
@@ -267,6 +274,128 @@ export function casosDelCobroDeEstadia(): void {
       ]);
       expect(juntos.map((r) => r.ok)).toEqual([true, true]);
       expect(await fichas()).toBe(antes + 2);
+    });
+
+    /** Habitaciones de una misma reserva, sin cliente, por 200 cada una; con `dni`, ese documento en todas. */
+    const reservaDe = async (cuantas: number, dni?: string): Promise<readonly string[]> => {
+      const habitaciones = [];
+      for (let i = 0; i < cuantas; i += 1) {
+        habitaciones.push({
+          id: randomUUID(),
+          habitacionId: await h.habitacion(e.gerente, e.sucursal),
+          entrada: FECHA_DE_NEGOCIO,
+          salida: "2026-11-11",
+          titular: "Ana Pérez",
+          adultos: 2,
+          menores: 0,
+          ...(dni === undefined ? {} : { documentoTipo: "DNI", documentoNumero: dni }),
+        });
+      }
+      valorDe(await h.casos.crearReserva(e.gerente, { id: randomUUID(), habitaciones }));
+      for (const { id } of habitaciones) {
+        valorDe(
+          await h.casos.pactarPrecio(e.gerente, {
+            id: randomUUID(),
+            estadiaId: id,
+            productoId: e.producto,
+            total: "200",
+          }),
+        );
+      }
+      return habitaciones.map((x) => x.id);
+    };
+    const fichasDeLaEmpresa = (empresa = e.empresa) =>
+      m.contar("select count(*) as n from parte where empresa_id = $1", [empresa]);
+    const clienteDe = async (estadiaId: string) => (await cuenta(estadiaId)).estadia.parteId;
+
+    it.each([
+      ["sin documento", undefined],
+      ["con DNI", "30111222"],
+    ])(
+      "reserva de dos habitaciones %s: una sola ficha, en las dos, y la segunda se cobra",
+      async (_nombre, dni) => {
+        const [primera, segunda] = (await reservaDe(2, dni)) as [string, string];
+        const antes = await fichasDeLaEmpresa();
+        valorDe(await cobrar(primera, "10.00"));
+        expect(await clienteDe(segunda)).toBe(await clienteDe(primera));
+        valorDe(await cobrar(segunda, "10.00"));
+        expect(await fichasDeLaEmpresa()).toBe(antes + 1);
+      },
+    );
+
+    it("dos cobros a la vez en habitaciones distintas de la misma reserva: una sola ficha", async () => {
+      const [primera, segunda] = (await reservaDe(2)) as [string, string];
+      const antes = await fichasDeLaEmpresa();
+      const dos = await Promise.all([cobrar(primera, "10.00"), cobrar(segunda, "20.00")]);
+      expect(dos.map((r) => r.ok)).toEqual([true, true]);
+      expect(await fichasDeLaEmpresa()).toBe(antes + 1);
+      expect(await clienteDe(segunda)).toBe(await clienteDe(primera));
+    });
+
+    it("con clientes distintos en la reserva no elige, y un DNI de otra ficha lo dice; nada queda escrito", async () => {
+      const [primera, segunda, tercera] = (await reservaDe(3)) as [string, string, string];
+      for (const estadiaId of [primera, segunda]) {
+        const parteId = randomUUID();
+        await m.dueno.query(
+          `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, es_atajo, creado_por)
+           values ($1, $2, gen_random_uuid(), 'HUMANA', 'Otra', true, $3)`,
+          [parteId, e.empresa, e.gerente.personaId],
+        );
+        valorDe(await h.casos.vincularEstadiaConCliente(e.gerente, { estadiaId, parteId }));
+      }
+      expect(await sinEscribir(() => fallo(cobrar(tercera, "10.00")))).toBe(
+        "CLIENTES_DISTINTOS_EN_LA_RESERVA",
+      );
+      const [conDni] = (await reservaDe(1, "30333444")) as [string];
+      valorDe(await cobrar(conDni, "10.00"));
+      const [mismoDni] = (await reservaDe(1, "30333444")) as [string];
+      const antes = await fichasDeLaEmpresa();
+      expect(await sinEscribir(() => fallo(cobrar(mismoDni, "10.00")))).toBe(
+        "DOCUMENTO_DE_OTRA_FICHA",
+      );
+      expect(await fichasDeLaEmpresa()).toBe(antes);
+    });
+
+    it("sin poder crear fichas o editar la estadía no se cobra sin cliente, y la ficha de otra empresa no cuenta", async () => {
+      const [primera] = (await reservaDe(1, "30555666")) as [string];
+      for (const acciones of [
+        ["reservas.registrar_cobro", "ingresos_de_dinero.registrar", "estadias.editar"],
+        ["reservas.registrar_cobro", "ingresos_de_dinero.registrar", "partes.crear"],
+      ] as const) {
+        const contexto = await personaConRolPropio(m.dueno, {
+          empresa: e.empresa,
+          sucursal: e.sucursal,
+          acciones: [...acciones],
+          ahora: e.gerente.ahora,
+        });
+        expect(await sinEscribir(() => fallo(cobrar(primera, "10.00", { contexto })))).toBe(
+          "SIN_PERMISO",
+        );
+      }
+      // La otra empresa tiene una ficha con el mismo DNI: acá no se propone ni se vincula.
+      const ajena = randomUUID();
+      valorDe(
+        await h.casos.crearEstadia(otra.gerente, {
+          id: ajena,
+          habitacionId: await h.habitacion(otra.gerente, otra.sucursal),
+          entrada: FECHA_DE_NEGOCIO,
+          salida: "2026-11-11",
+          titular: "Ana Ajena",
+          adultos: 1,
+          menores: 0,
+          documentoTipo: "DNI",
+          documentoNumero: "30555666",
+        }),
+      );
+      valorDe(await h.casos.registrarEntrada(otra.gerente, { estadiaId: ajena }));
+      const antes = await fichasDeLaEmpresa(otra.empresa);
+      valorDe(await cobrar(primera, "10.00"));
+      expect(await fichasDeLaEmpresa(otra.empresa)).toBe(antes);
+      const { rows } = await m.dueno.query<{ empresa_id: string }>(
+        "select p.empresa_id from estadia e join parte p on p.id = e.parte_id where e.id = $1",
+        [primera],
+      );
+      expect(rows[0]?.empresa_id).toBe(e.empresa);
     });
 
     it("al huésped de alta rápida, sin rol de cliente, se le puede cobrar la seña (acta A-94, punto 11)", async () => {

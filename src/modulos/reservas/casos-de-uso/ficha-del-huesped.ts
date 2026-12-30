@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearRegistroDePartes } from "../../clientes/publico";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, prepararCaso } from "./comun";
@@ -104,7 +105,7 @@ async function crearYVincular(
  * (nombre, teléfono y correo), sin buscar por esos datos: atarle plata a la ficha de otra persona por un parecido es peor que una ficha repetida (SUPUESTO (DEC-RES-152); «Vincular cliente» antes de cobrar la evita).
  * Si el documento ya es de otra ficha no la vincula sola: la propone. Va en la transacción del cobro: si el cobro no entra, no queda ficha.
  */
-export async function fichaParaCobrarEnTx(
+async function fichaParaCobrarEnTx(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   reglas: DependenciasDeReservas["reglas"],
@@ -119,6 +120,59 @@ export async function fichaParaCobrarEnTx(
     return conDocumento;
   }
   return crearYVincular(tx, contexto, reglas, persona, estadia, null);
+}
+
+type ErrorAlBuscarAQuienCobrar =
+  | "SIN_PERMISO"
+  | "CLIENTE_NO_IDENTIFICADO"
+  | "DOCUMENTO_DE_OTRA_FICHA"
+  | "CLIENTES_DISTINTOS_EN_LA_RESERVA";
+
+/**
+ * A quién cobrarle una estadía sin cliente. Primero la reserva: si otra habitación ya tiene uno, es ese; si hay dos distintos, no se elige. Si ninguna, se arma la ficha (`fichaParaCobrarEnTx`). El
+ * cliente queda en TODAS las habitaciones de la reserva que no tengan, como con «Vincular cliente»: una sola ficha por reserva. Quien llama ya tomó esas estadías (`bloquearLasDeLaReserva`).
+ * Vincular pide `estadias.editar` y el alta, además, `partes.crear`.
+ */
+export async function clienteParaCobrarEnTx(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  persona: PersonaId,
+  estadia: Estadia,
+): Promise<Resultado<string, ErrorAlBuscarAQuienCobrar>> {
+  const puede = await prepararCaso(tx, contexto, reglas, "estadias.editar");
+  if (!puede.ok) return err("SIN_PERMISO");
+  const reservaId = estadia.reservaId;
+  const hermanas =
+    reservaId === null ? [] : await tx.estadias.delaReserva(contexto.empresaId, reservaId);
+  const clientes = [...new Set(hermanas.flatMap((h) => (h.parteId === null ? [] : [h.parteId])))];
+  if (clientes.length > 1) return err("CLIENTES_DISTINTOS_EN_LA_RESERVA");
+  let parteId = clientes[0];
+  if (parteId === undefined) {
+    const ficha = await fichaParaCobrarEnTx(tx, contexto, reglas, persona, estadia);
+    if (ficha.estado === "PROPUESTA") return err("DOCUMENTO_DE_OTRA_FICHA");
+    if (ficha.estado === "SIN_FICHA") {
+      return err(ficha.motivo === "SIN_PERMISO" ? "SIN_PERMISO" : "CLIENTE_NO_IDENTIFICADO");
+    }
+    parteId = ficha.parteId;
+  }
+  // La estadía suelta con ficha nueva ya quedó vinculada al crearse; las demás habitaciones de la reserva, acá.
+  if (reservaId === null) return ok(parteId);
+  const hecho = await tx.estadias.vincularLasDeLaReserva(contexto.empresaId, reservaId, parteId);
+  // Con las estadías tomadas y un solo cliente posible, «otra parte» es imposible.
+  if (hecho.estado === "OTRA_PARTE" || hecho.estado === "NO_EXISTE") {
+    throw new Error("reservas: las habitaciones de la reserva no se pudieron vincular");
+  }
+  for (const e of hecho.estado === "VINCULADAS" ? hecho.vinculadas : []) {
+    await dejarConstancia(tx, contexto, persona, {
+      accion: "ESTADIA_VINCULADA_CON_CLIENTE",
+      entidad: "estadia",
+      entidadId: e.id,
+      antes: { parteId: null },
+      despues: { parteId, sucursalId: e.sucursalId },
+    });
+  }
+  return ok(parteId);
 }
 
 /**
