@@ -1,4 +1,3 @@
-import { LIMITES_DE_COMPROBANTE } from "../dominio/comprobante-nuevo";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -20,7 +19,6 @@ import type { PuntoDeVentaGuardado } from "../persistencia/repositorios";
 import { traducirErroresDeFiscal } from "../persistencia/traducir";
 import { empresaOpera, puntoDeVentaParaEmision } from "./comun";
 import {
-  encolarValidacion,
   opcionesDe,
   type DependenciasDeFacturacion,
   type TxDeFacturacion,
@@ -29,6 +27,13 @@ import { DECLARACIONES_DE_FACTURACION } from "./declaraciones-de-facturacion";
 import type { ErrorDeEmision, PuntoDeVentaParaEmision } from "./emision-electronica";
 import { puntosDeVentaConLimite, ultimoAutorizadoConLimite } from "./llamadas-a-arca";
 import { resincronizarEnTx, type ErrorPropioAlResincronizar } from "./numeracion-en-tx";
+import {
+  consultarLosIntentados,
+  numerosIntentados,
+  reencolarLosPendientes,
+  registrarLosPropiosEnTx,
+  type NumeroIntentado,
+} from "./resincronizar-registrando";
 
 // =================================================================================================
 // Resincronizar una serie bloqueada (§B.4.6, QF1)
@@ -38,12 +43,11 @@ export type EntradaDeResincronizarSerie = Readonly<{
   puntoDeVentaId: PuntoDeVentaId;
   tipo: TipoDeComprobante;
   ambiente: Ambiente;
-  /** El último número que la persona vio en la pantalla (lo que informaba ARCA) y confirmó. */
-  ultimoVistoEnArca: bigint;
-  motivo: string;
 }>;
 
 export type SalidaDeResincronizarSerie = Readonly<{
+  /** Cuántos comprobantes resultó que ARCA ya tenía y quedaron registrados como autorizados. */
+  registrados: number;
   ultimoNumero: bigint;
   /** Cuántos comprobantes `PENDIENTE` de la serie se volvieron a encolar. */
   reencolados: number;
@@ -51,21 +55,19 @@ export type SalidaDeResincronizarSerie = Readonly<{
 
 export type ErrorAlResincronizarSerie =
   | ErrorPropioAlResincronizar
-  | "MOTIVO_INVALIDO"
+  | "VERSION_DESACTUALIZADA"
   | MotivoDeRechazo
   | EmpresaNoOpera
   | ErrorDeEmision
   | ErrorDePersistencia;
 
-/** Cuántos pendientes de la serie reencola una resincronización (el resto lo levanta la reconciliación). */
-const PENDIENTES_POR_RESINCRONIZACION = 200;
-
 /**
- * Sacar una serie de `BLOQUEADA` (spec H7 facturación §B.4.6). Dos fases, porque preguntarle a ARCA es un efecto
+ * Sacar una serie de `BLOQUEADA` (spec H7 facturación §B.4.6). Antes, se pregunta por los números ya intentados y se registra lo que sea nuestro
+ * (`resincronizar-registrando.ts`). Dos fases, porque preguntarle a ARCA es un efecto
  * externo (ADR-007): una transacción de lectura con el guard (la serie tiene que estar `BLOQUEADA`), afuera el
  * último autorizado de ARCA con tiempo límite, y una transacción con el guard otra vez que aplica
- * `resincronizarEnTx` (si ARCA cambió mientras la persona miraba → `ULTIMO_DISTINTO_DEL_DE_ARCA`; hacia atrás →
- * `DESFASE_HACIA_ATRAS`, a soporte), audita `SERIE_RESINCRONIZADA` y reencola los `PENDIENTE` de esa serie.
+ * `resincronizarEnTx` (hacia atrás → `DESFASE_HACIA_ATRAS`, a soporte). La persona no informa número ni motivo (dueño, 29/12/2026): los pone la
+ * consulta a ARCA, audita `SERIE_RESINCRONIZADA` y reencola los `PENDIENTE` de esa serie.
  * Repetirla encuentra la serie `LIBRE`: `SERIE_NO_BLOQUEADA`, sin escribir.
  */
 export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion) {
@@ -78,7 +80,6 @@ export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion)
     entrada: EntradaDeResincronizarSerie,
   ): Promise<Resultado<SalidaDeResincronizarSerie, ErrorAlResincronizarSerie>> {
     const { empresaId } = contexto;
-    const motivo = entrada.motivo.trim();
 
     const lectura = await transacciones.ejecutar(
       { contexto, soloLectura: true },
@@ -86,16 +87,18 @@ export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion)
         tx,
       ): Promise<
         Resultado<
-          Readonly<{ puntoDeVenta: PuntoDeVentaParaEmision; emisorId: EmisorId }>,
-          ErrorPropioAlResincronizar | "MOTIVO_INVALIDO" | MotivoDeRechazo | EmpresaNoOpera
+          Readonly<{
+            puntoDeVenta: PuntoDeVentaParaEmision;
+            emisorId: EmisorId;
+            intentados: readonly NumeroIntentado[];
+          }>,
+          ErrorPropioAlResincronizar | MotivoDeRechazo | EmpresaNoOpera
         >
       > => {
         const permiso = await exigirAccion(reglas, accion, () =>
           tx.autorizacion.delActor(contexto),
         );
         if (!permiso.ok) return permiso;
-        if (motivo === "" || motivo.length > LIMITES_DE_COMPROBANTE.motivo)
-          return err("MOTIVO_INVALIDO");
         const opera = await empresaOpera(tx, empresaId);
         if (!opera.ok) return opera;
         const serie = await tx.series.obtener(
@@ -108,13 +111,24 @@ export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion)
         if (serie.estado !== "BLOQUEADA") return err("SERIE_NO_BLOQUEADA");
         const datos = await puntoDeVentaParaEmision(tx, empresaId, entrada.puntoDeVentaId);
         if (datos === null) throw new Error("la serie existe pero su punto de venta no es visible");
-        return ok({ puntoDeVenta: datos.paraEmision, emisorId: serie.emisorId });
+        const intentados = await numerosIntentados(tx, contexto, entrada);
+        return ok({ puntoDeVenta: datos.paraEmision, emisorId: serie.emisorId, intentados });
       },
     );
     if (!lectura.ok) return lectura;
 
+    const servicio = emision.para(empresaId, lectura.valor.emisorId, entrada.ambiente);
+    const consultados = await consultarLosIntentados(
+      servicio,
+      lectura.valor.puntoDeVenta,
+      entrada.tipo,
+      lectura.valor.intentados,
+      opciones.tiempos,
+      () => dependencias.reloj.ahora(),
+    );
+    if (!consultados.ok) return consultados;
     const ultimo = await ultimoAutorizadoConLimite(
-      emision.para(empresaId, lectura.valor.emisorId, entrada.ambiente),
+      servicio,
       lectura.valor.puntoDeVenta,
       entrada.tipo,
       opciones.tiempos,
@@ -128,38 +142,29 @@ export function armarResincronizarSerie(dependencias: DependenciasDeFacturacion)
       ): Promise<
         Resultado<
           SalidaDeResincronizarSerie,
-          ErrorPropioAlResincronizar | MotivoDeRechazo | EmpresaNoOpera
+          ErrorPropioAlResincronizar | "VERSION_DESACTUALIZADA" | MotivoDeRechazo | EmpresaNoOpera
         >
       > => {
         const permiso = await exigirAccion(reglas, accion, () =>
           tx.autorizacion.delActor(contexto),
         );
         if (!permiso.ok) return permiso;
+        const registrados = await registrarLosPropiosEnTx(tx, contexto, consultados.valor);
+        if (!registrados.ok) return registrados;
+        // Si la serie ya no está bloqueada (otra resincronización ganó), esto falla y la transacción deshace también lo de arriba.
         const libre = await resincronizarEnTx(tx, contexto, {
           puntoDeVentaId: entrada.puntoDeVentaId,
           tipo: entrada.tipo,
           ambiente: entrada.ambiente,
-          ultimoVistoEnArca: entrada.ultimoVistoEnArca,
           ultimoDeArca: ultimo.valor,
-          motivo,
         });
         if (!libre.ok) return libre;
-        const pendientes = await tx.comprobantes.pendientes(
-          empresaId,
-          {
-            serie: {
-              puntoDeVentaId: entrada.puntoDeVentaId,
-              tipo: entrada.tipo,
-              ambiente: entrada.ambiente,
-            },
-          },
-          PENDIENTES_POR_RESINCRONIZACION,
-        );
-        let reencolados = 0;
-        for (const id of pendientes) {
-          if (await encolarValidacion(tx, empresaId, id)) reencolados += 1;
-        }
-        return ok({ ultimoNumero: libre.valor.ultimoNumero, reencolados });
+        const reencolados = await reencolarLosPendientes(tx, empresaId, entrada);
+        return ok({
+          ultimoNumero: libre.valor.ultimoNumero,
+          reencolados,
+          registrados: registrados.valor,
+        });
       },
     );
   };

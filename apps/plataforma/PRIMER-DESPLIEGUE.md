@@ -94,9 +94,9 @@ falla a mitad, el informe nombra lo que ya quedó escrito en Vercel: repetirla c
 7. Comprobar que `/ingreso/alta` responde con `Cache-Control: private, no-store`.
 8. Comprobar el encabezado de IP de confianza para el límite de intentos (mismo punto 14 de la guía de la web).
 
-## 5. La consola de un cliente con base propia (hoy, Hoteles del Neuquén; solo lectura)
+## 5. La consola de un cliente con base propia (hoy, el hotel; solo lectura)
 
-Decisión del dueño, 14/12/2026, «Si» (DEC-CI-004; FICHA-HDN-1 opción A y FICHA-HDN-1b): la consola de HDN es **otra instancia del mismo código**, con su propio proyecto de Vercel,
+Decisión del dueño, 14/12/2026, «Si» (DEC-CI-004; FICHA-HDN-1 opción A y FICHA-HDN-1b): la consola del hotel es **otra instancia del mismo código**, con su propio proyecto de Vercel,
 apuntando a la base del hotel y **solo de lectura** en esta etapa (la base lo impide: la consola entra con el rol `pedernal_plataforma_lectura`, que solo puede leer; el rol que escribe,
 `pedernal_plataforma`, sigue **sin login** en la base del hotel). Vive en un subdominio **de Pedernal**, nunca del hotel. Pasar a escritura (etapa 2) es otra decisión.
 

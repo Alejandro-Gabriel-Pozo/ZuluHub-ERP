@@ -356,27 +356,18 @@ describe("resincronizar y cambiar de ambiente", () => {
     puntoDeVentaId: ID,
     tipo: "FACTURA_B",
     ambiente: "HOMOLOGACION",
-    ultimoVistoEnArca: "13",
-    motivo: "Otro sistema usó el punto de venta",
     ...cambios,
   });
 
-  it("el último número que vio la persona llega como texto y se vuelve bigint", () => {
-    const r = entradaDeResincronizar(resincronizar());
-    expect(r.ok && r.valor.ultimoVistoEnArca).toBe(13n);
-    const cero = entradaDeResincronizar(resincronizar({ ultimoVistoEnArca: "0" }));
-    expect(cero.ok && cero.valor.ultimoVistoEnArca).toBe(0n);
+  it("la persona no informa número ni motivo: lo que mande de más se descarta", () => {
+    const r = entradaDeResincronizar(resincronizar({ ultimoVistoEnArca: "13", motivo: "x" }));
+    expect(r.ok && Object.keys(r.valor).sort()).toEqual(["ambiente", "puntoDeVentaId", "tipo"]);
   });
 
-  it.each(["007", "1e3", "-1", "1.5", "123456789", 13, null])(
-    "rechaza el último número %s",
-    (v) => {
-      expect(mal(entradaDeResincronizar(resincronizar({ ultimoVistoEnArca: v }))).error).toEqual({
-        codigo: "FISCAL_DATOS_INVALIDOS",
-        campo: "ultimoVistoEnArca",
-      });
-    },
-  );
+  it("descartar no pide motivo", () => {
+    const r = entradaDeDescartar({ comprobanteId: ID, versionEsperada: 1 });
+    expect(r.ok && "motivo" in r.valor).toBe(false);
+  });
 
   it("el tipo y el ambiente son de una lista cerrada", () => {
     expect(mal(entradaDeResincronizar(resincronizar({ tipo: "FACTURA_Z" }))).error).toEqual({

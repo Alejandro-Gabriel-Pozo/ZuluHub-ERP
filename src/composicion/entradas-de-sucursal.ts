@@ -28,6 +28,7 @@ const formaDeContacto = z.object({
   telefono: texto.nullable().optional(),
   correo: texto.nullable().optional(),
   web: texto.nullable().optional(),
+  horaDeCorte: texto.optional(),
 });
 
 export type EntradaDeFichaDeContacto = Readonly<{ sucursalId: SucursalId | null }>;
@@ -37,7 +38,7 @@ export type EntradaDeEditarContacto = Readonly<{
   sucursalId: SucursalId | null;
   versionEsperada: number;
 }> &
-  Pick<EntradaDeEditarSucursal, "telefono" | "correo" | "web">;
+  Pick<EntradaDeEditarSucursal, "telefono" | "correo" | "web" | "horaDeCorte">;
 
 const aSucursal = (id: string | null | undefined): SucursalId | null =>
   id === null || id === undefined ? null : sucursalId(id);
@@ -61,6 +62,7 @@ export function entradaDeEditarContacto(
     telefono: f.telefono,
     correo: f.correo,
     web: f.web,
+    horaDeCorte: f.horaDeCorte,
   });
 }
 

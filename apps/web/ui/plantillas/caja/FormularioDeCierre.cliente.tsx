@@ -7,7 +7,7 @@ import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { CampoNumero } from "../../componentes/CampoNumero";
-import { formatearImporte } from "../../patrones/formato-fiscal";
+import { formatearImporteSinCortes } from "../../patrones/formato-fiscal";
 import { limitarElTexto } from "./modelo-de-la-caja";
 import {
   CONTEO_EN_BLANCO,
@@ -37,6 +37,9 @@ export type PropsDeFormularioDeCierre = Readonly<{
   /** Lo que el servidor deja hacer hoy (solo una ayuda: el guard decide al enviar). */
   puedeCerrar: boolean;
   puedeCancelarCierre: boolean;
+  /** Por qué no puede, cuando la caja es de otra persona y falta el permiso. */
+  motivoDeCerrar?: string | undefined;
+  motivoDeCancelar?: string | undefined;
   /** El largo máximo de la observación: lo dice la primitiva del dato, la pantalla lo recibe. */
   largoMaximoDeLaObservacion: number;
   alCerrar: () => void;
@@ -61,6 +64,8 @@ export function FormularioDeCierre({
   alCerrar,
   alCancelarElCierre,
   alVolver,
+  motivoDeCerrar,
+  motivoDeCancelar,
 }: PropsDeFormularioDeCierre) {
   const vista = vistaDelConteo(conteo);
   const [estado, setEstado] = useState<EstadoDelConteo>(CONTEO_EN_BLANCO);
@@ -76,6 +81,24 @@ export function FormularioDeCierre({
   const ocupado = cierre.ocupado || cancelacion.ocupado;
   const total = totalContadoDelEfectivo(conteo.denominaciones, estado.billetes, estado.monedas);
   const difDelEfectivo = diferenciaDelEfectivo(total, vista.efectivo.esperado);
+  // La vista previa de la pantalla; quién decide si hay diferencia es el servidor al cerrar.
+  const hayDiferencia =
+    difDelEfectivo.tono !== null ||
+    vista.otros.some(
+      (fila) =>
+        diferenciaDeUnMedio(
+          fila,
+          estado.contados[fila.clave] ?? "",
+          estado.conformes[fila.clave] === true,
+        ).tono !== null,
+    );
+  const sugerida = texto({}, "caja.arqueo.no_se_de_donde_sale");
+  // Corregido el conteo hasta que no hay diferencia, la respuesta de un toque ya no dice nada: no se guarda en un cierre sin diferencia.
+  if (!hayDiferencia && observacion === sugerida) setObservacion("");
+  // El pedido de explicar se va apenas se explica.
+  const rechazo = cierre.rechazo ?? cancelacion.rechazo;
+  const yaExplicada =
+    rechazo?.clave === "caja.error.falta_explicar_la_diferencia" && observacion.trim() !== "";
   return (
     <CuerpoDeFormularioDeCaja
       alEnviar={() => {
@@ -102,8 +125,9 @@ export function FormularioDeCierre({
         cierre.envio.estado.tipo === "incierto" || cancelacion.envio.estado.tipo === "incierto"
       }
       referenciaIncierta={cierre.referenciaIncierta ?? cancelacion.referenciaIncierta}
-      rechazo={cierre.rechazo ?? cancelacion.rechazo}
-      motivoQueNoPuede={cierre.envio.motivoQueNoPuede}
+      rechazo={yaExplicada ? null : rechazo}
+      motivoQueNoPuede={motivoDeCerrar ?? cierre.envio.motivoQueNoPuede}
+      motivoDeCancelar={motivoDeCancelar}
     >
       <div>
         <Boton variante="secundaria" alTocar={alVolver} enviando={ocupado}>
@@ -137,7 +161,7 @@ export function FormularioDeCierre({
                   regla={vista.reglaDeBilletes}
                 />
                 <span className={estilos["subtotal"]}>
-                  {subtotal === null ? "" : formatearImporte(subtotal)}
+                  {subtotal === null ? "" : formatearImporteSinCortes(subtotal)}
                 </span>
               </div>
             );
@@ -153,7 +177,7 @@ export function FormularioDeCierre({
         />
         <p className={estilos["fila"]}>
           <span className={estilos["suave"]}>{texto({}, "caja.arqueo.total_contado")}</span>
-          <strong>{total === null ? "" : formatearImporte(total)}</strong>
+          <strong>{total === null ? "" : formatearImporteSinCortes(total)}</strong>
         </p>
         <p className={estilos["fila"]}>
           <span className={estilos["suave"]}>{texto({}, "caja.arqueo.diferencia")}</span>
@@ -217,7 +241,12 @@ export function FormularioDeCierre({
       })}
       <Campo
         dato="observacion-de-cierre-de-caja"
-        etiqueta={texto({}, "caja.arqueo.observacion_opcional")}
+        etiqueta={texto(
+          {},
+          hayDiferencia
+            ? "caja.arqueo.explicacion_de_la_diferencia"
+            : "caja.arqueo.observacion_opcional",
+        )}
         valor={observacion}
         alCambiar={(v) => {
           setObservacion(limitarElTexto(v, largoMaximoDeLaObservacion));
@@ -225,6 +254,20 @@ export function FormularioDeCierre({
         autoComplete="off"
         deshabilitado={ocupado}
       />
+      {hayDiferencia ? (
+        <div>
+          <Boton
+            variante="secundaria"
+            alTocar={() => {
+              // Nunca pisa lo que la persona ya escribió.
+              if (observacion.trim() === "") setObservacion(sugerida);
+            }}
+            enviando={ocupado}
+          >
+            {sugerida}
+          </Boton>
+        </div>
+      ) : null}
     </CuerpoDeFormularioDeCaja>
   );
 }

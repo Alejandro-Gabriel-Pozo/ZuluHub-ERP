@@ -21,9 +21,9 @@ import type { Web } from "./web";
  *    cuál de las tres es; sin elegir y con varias para elegir, `FISCAL_SUCURSAL_NO_ELEGIDA`. Nunca se asume «todas».
  *  - **El permiso es del caso de uso.** La ficha exige `sucursales.ver` y editar exige `sucursales.editar` al guard dentro de su
  *    transacción: acá no se decide ningún permiso.
- *  - **Solo el contacto.** El nombre de la sucursal NO viene del navegador: el caso de uso lo exige, así que se vuelve a mandar el que
+ *  - **El contacto y la hora de corte.** El nombre de la sucursal NO viene del navegador: el caso de uso lo exige, así que se vuelve a mandar el que
  *    la ficha acaba de leer. Si alguien lo cambió en el medio, la versión ya no coincide y sale `FISCAL_VERSION_DESACTUALIZADA` sin
- *    escribir: no se pisa un cambio ajeno. La hora de corte no se manda: no se toca.
+ *    escribir: no se pisa un cambio ajeno. La hora de corte solo viaja si se cambió.
  *  - **Repetir no duplica ni audita dos veces.** Es la regla natural del caso de uso (`SIN_CAMBIOS`): guardar lo que ya está guardado
  *    devuelve la versión vigente sin escribir, aunque la versión del pedido haya quedado vieja. Por eso el pedido no lleva clave.
  *  - **Dos a la vez no se pisan.** Lleva la versión: quien guarda con una vieja recibe `FISCAL_VERSION_DESACTUALIZADA`.
@@ -45,6 +45,8 @@ export type ContactoDeSucursalParaLaPantalla = Readonly<{
   id: string;
   nombre: string;
   contacto: Readonly<{ telefono: string | null; correo: string | null; web: string | null }>;
+  /** `HH:MM`: desde qué hora empieza el día de la sucursal (caja, ventas y cierre). */
+  horaDeCorte: string;
   /** La que la pantalla manda de vuelta como `versionEsperada` al guardar. */
   version: number;
 }>;
@@ -64,6 +66,13 @@ const CAMPO_DE_CONTACTO: Readonly<Record<ErrorDeContactoDeSucursal, string>> = {
  * Es exhaustiva por tipo: un error de contacto nuevo en el dominio no compila hasta que se le dé su campo.
  */
 function conCodigoPublico(error: unknown): unknown {
+  if (error === "HORA_DE_CORTE_INVALIDA") {
+    return { codigo: "FISCAL_CONFIGURACION_DATOS_INVALIDOS", campo: "horaDeCorte" };
+  }
+  // El corte que cambiaría el día conserva su texto, pero va bajo el campo y le lleva el foco: con letra grande, arriba queda fuera de la pantalla.
+  if (error === "CORTE_CAMBIARIA_EL_DIA") {
+    return { codigo: "CORTE_CAMBIARIA_EL_DIA", campo: "horaDeCorte" };
+  }
   return typeof error === "string" && Object.hasOwn(CAMPO_DE_CONTACTO, error)
     ? {
         codigo: "FISCAL_CONFIGURACION_DATOS_INVALIDOS",
@@ -118,6 +127,7 @@ export function fichaDeContactoDeSucursal(
         correo: ficha.contacto.correo,
         web: ficha.contacto.web,
       },
+      horaDeCorte: ficha.horaDeCorte,
       version: ficha.version,
     }),
   );
@@ -147,6 +157,7 @@ export function editarContactoDeSucursal(
           telefono: entrada.telefono,
           correo: entrada.correo,
           web: entrada.web,
+          horaDeCorte: entrada.horaDeCorte,
         });
         return editada.ok ? editada : err(conCodigoPublico(editada.error));
       }),

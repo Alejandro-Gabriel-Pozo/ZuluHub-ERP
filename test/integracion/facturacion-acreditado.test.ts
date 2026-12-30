@@ -28,11 +28,11 @@ import { crearEntornoDeConsultas } from "./facturacion-consultas-apoyo";
  * Lo ya acreditado de una factura (D-16) y el motivo obligatorio de la nota de crédito (D-17), contra una base real
  * con el rol limitado de la aplicación y ARCA siempre falsa. Las notas se emiten con el caso de uso REAL
  * (`emitirNotaDeCredito`) y se miran con las consultas reales (`verComprobante`, `listarComprobantes`). Cubre:
- *  1. La cifra y la etiqueta: pendientes que cuentan, rechazadas y descartadas que no, sin tope.
+ *  1. La cifra y la etiqueta: pendientes que cuentan, rechazadas y descartadas que no, hasta el total.
  *  2. El listado trae la misma etiqueta que el detalle, con una consulta agregada por página (sin N+1).
  *  3. El aislamiento por empresa: la nota de otra empresa nunca suma.
  *  4. La idempotencia: la misma clave devuelve la misma nota y lo acreditado no se duplica.
- *  5. La concurrencia: notas parciales simultáneas con claves distintas quedan todas, sin tope.
+ *  5. La concurrencia: notas parciales simultáneas con claves distintas quedan todas (el tope, en `facturacion-tope-de-notas.test.ts`).
  *  6. El motivo: obligatorio y de hasta 200 caracteres en la nota de crédito; opcional en la de débito.
  */
 
@@ -185,7 +185,7 @@ describe.skipIf(base === null)(
         expect(enLaLista.find((i) => i.id === nota.comprobanteId)?.acreditacion).toBeNull();
       });
 
-      it("bordes: un centavo menos es PARCIAL, el total exacto es TOTAL, un centavo más es TOTAL (sin tope ni aviso)", async () => {
+      it("bordes: un centavo menos es PARCIAL, el total exacto es TOTAL, un centavo más no se puede emitir", async () => {
         const p = await preparar();
         const f1 = await p.facturaAutorizada();
         await p.notaPendiente(f1, "120.99");
@@ -201,12 +201,13 @@ describe.skipIf(base === null)(
         expect(await p.acreditacionEnLista(f2)).toBe("TOTAL");
 
         const f3 = await p.facturaAutorizada();
-        await p.notaPendiente(f3, "121.01");
-        expect(await p.detalle(f3)).toMatchObject({ acreditado: "121.01", acreditacion: "TOTAL" });
-        expect(await p.acreditacionEnLista(f3)).toBe("TOTAL");
+        expect(
+          await p.casos.emitirNotaDeCredito(p.como(), p.pedidoDeNota(f3, "121.01")),
+        ).toMatchObject({ ok: false, error: { codigo: "NOTA_SUPERA_LO_FACTURADO" } });
+        expect(await p.detalle(f3)).toMatchObject({ acreditado: "0.00", acreditacion: "NINGUNA" });
       });
 
-      it("varias notas suman exacto, también pasándose del total", async () => {
+      it("varias notas suman exacto, hasta el total y no más", async () => {
         const p = await preparar();
         const factura = await p.facturaAutorizada();
         for (const total of ["33.33", "33.33", "33.33"]) await p.notaPendiente(factura, total);
@@ -214,14 +215,12 @@ describe.skipIf(base === null)(
           acreditado: "99.99",
           acreditacion: "PARCIAL",
         });
-        await p.notaPendiente(factura, "21.02");
+        await p.notaPendiente(factura, "21.01");
+        expect(
+          await p.casos.emitirNotaDeCredito(p.como(), p.pedidoDeNota(factura, "0.01")),
+        ).toMatchObject({ ok: false, error: { codigo: "NOTA_SUPERA_LO_FACTURADO" } });
         expect(await p.detalle(factura)).toMatchObject({
-          acreditado: "121.01",
-          acreditacion: "TOTAL",
-        });
-        await p.notaPendiente(factura, "100.00");
-        expect(await p.detalle(factura)).toMatchObject({
-          acreditado: "221.01",
+          acreditado: "121.00",
           acreditacion: "TOTAL",
         });
         expect(await p.acreditacionEnLista(factura)).toBe("TOTAL");
@@ -336,7 +335,7 @@ describe.skipIf(base === null)(
         const facturaA = await a.facturaAutorizada();
         const facturaB = await b.facturaAutorizada();
         await a.notaPendiente(facturaA, "40.00");
-        await b.notaPendiente(facturaB, "121.00");
+        await b.notaPendiente(facturaB, "116.00");
         await b.notaPendiente(facturaB, "5.00");
 
         expect(await a.detalle(facturaA)).toMatchObject({
@@ -344,7 +343,7 @@ describe.skipIf(base === null)(
           acreditacion: "PARCIAL",
         });
         expect(await b.detalle(facturaB)).toMatchObject({
-          acreditado: "126.00",
+          acreditado: "121.00",
           acreditacion: "TOTAL",
         });
         expect(await a.acreditacionEnLista(facturaA)).toBe("PARCIAL");
@@ -517,29 +516,6 @@ describe.skipIf(base === null)(
           });
           expect(await p.acreditacionEnLista(factura)).toBe("TOTAL");
         }
-      });
-
-      it("sin tope: dos notas por el total completo a la vez quedan las dos y se pasa del total", async () => {
-        const p = await preparar();
-        const factura = await p.facturaAutorizada();
-        // Dos pedidos distintos (claves distintas), cada uno armado una vez para que el reintento repita su clave.
-        const pedidos = [p.pedidoDeNota(factura, "121.00"), p.pedidoDeNota(factura, "121.00")];
-        barrera = crearBarrera(2);
-        try {
-          await Promise.all(
-            pedidos.map((pedido, i) =>
-              reintentarSiAgotada(() => p.casos.emitirNotaDeCredito(p.como(), pedido), {
-                contexto: `nota ${i} por el total`,
-              }),
-            ),
-          );
-        } finally {
-          barrera = null;
-        }
-        expect(await p.detalle(factura)).toMatchObject({
-          acreditado: "242.00",
-          acreditacion: "TOTAL",
-        });
       });
     });
 

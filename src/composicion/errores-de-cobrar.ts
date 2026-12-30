@@ -1,3 +1,4 @@
+import type { CodigoFiscal } from "../capacidades/experiencia/respuesta-fiscal";
 import {
   errorDeCodigo,
   clasificarError,
@@ -117,6 +118,14 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
     error !== null &&
     (error as { error?: unknown }).error === "TICKET_CON_COMPROBANTE_VIGENTE"
   ) {
+    // Lo que falta ya está en trámite en ARCA: se dice cuánto, no se pide otra nota (dueño, 29/12/2026).
+    const restoEnTramite = (error as { restoEnTramite?: unknown }).restoEnTramite;
+    if (typeof restoEnTramite === "string") {
+      return {
+        codigo: "FISCAL_NOTA_EN_TRAMITE" satisfies CodigoFiscal,
+        parametros: { importe: restoEnTramite },
+      };
+    }
     return (error as { acreditadoEnParte?: unknown }).acreditadoEnParte === true
       ? CON_NOTA_PARCIAL
       : CON_FACTURA_VIGENTE;

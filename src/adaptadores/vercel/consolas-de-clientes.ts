@@ -8,7 +8,7 @@ import {
 export const DOMINIO_DE_LAS_CONSOLAS = "pedernal.com.ar";
 
 /**
- * Los clientes con base propia que tienen su CONSOLA de plataforma dedicada (dueño, 14/12/2026, «Si»: consola de HDN de solo lectura, HDN-1 opción A; DEC-CI-004). Lista CERRADA.
+ * Los clientes con base propia que tienen su CONSOLA de plataforma dedicada (dueño, 14/12/2026, «Si»: consola del hotel de solo lectura, HDN-1 opción A; DEC-CI-004). Lista CERRADA.
  * El proyecto de Vercel y el host NO se escriben: salen del código del cliente (`pedernal-plataforma-<codigo>` y `consola-<codigo>.pedernal.com.ar`), así que ninguna consola puede
  * apuntar al proyecto de otro cliente, a la consola de preview (`pedernal-plataforma`) ni a un dominio del cliente. El id del proyecto lo da Vercel cuando el dueño lo crea y se
  * confirma contra su API en cada corrida (por nombre y equipo). Previene: cargar variables o desplegar la consola en el proyecto equivocado por un texto libre.

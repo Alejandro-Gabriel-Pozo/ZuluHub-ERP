@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type Empresa, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la «Pizza muzzarella» se vende por FRACCIONES (dueño, 16/12/2026: «la pizza va por fracciones, no por la opción Media»): se ofrecen ½ y ⅛ (porciones 2
+ * SITUACIÓN REAL (restaurante del hotel): la «Pizza muzzarella» se vende por FRACCIONES (dueño, 16/12/2026: «la pizza va por fracciones, no por la opción Media»): se ofrecen ½ y ⅛ (porciones 2
  * y 8, paso mínimo 0,125) y el precio es el de la pizza entera. Vender ½ cobra la mitad, baja de stock la mitad de la receta y la mitad de lo que consume una opción; ½ + ½ vale lo mismo que una entera y
  * baja el stock una sola vez; una fracción cuyo valor no es centavo exacto se redondea UNA vez, hacia arriba, y el cobro coincide con el ticket; una cantidad que no es múltiplo del paso se rechaza sin
  * escribir nada; repetir la venta (clic doble o reintento) no cobra ni descuenta dos veces; anular devuelve exactamente lo que salió, una sola vez; y otra empresa no ve ni cambia ese stock.

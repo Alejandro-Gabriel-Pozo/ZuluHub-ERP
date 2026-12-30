@@ -139,7 +139,7 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
         conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: pesos("50.00") },
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       expect(cerrada.ok).toBe(true);
       expect(await intento()).toEqual({ ok: true, valor: { yaEstabaEnAuditoria: false } });
@@ -306,7 +306,7 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
             ...j.entrada,
             huellaVista: huellaBuena,
             reconocimientos: [],
-            observacion: null,
+            observacion: "No sé de dónde sale",
           });
           expect(cerrar, falla).toEqual({
             ok: false,
@@ -569,7 +569,7 @@ describe.skipIf(base === null)("cierre del día: el aporte de caja", () => {
         conteo: { billetes: [{ denominacion: 500, cantidad: 2 }], monedas: pesos("10.00") },
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       expect(cerrada.ok).toBe(true);
       await empezarElCierre(cierre, hoy);

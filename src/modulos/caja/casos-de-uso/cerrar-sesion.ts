@@ -1,3 +1,4 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -60,7 +61,11 @@ export type SalidaDeCerrarSesion = Readonly<{
 }>;
 
 type ErrorPropio =
-  "SESION_NO_ENCONTRADA" | "SESION_CERRADA" | "CONFORME_NO_ADMITIDO_EN_EFECTIVO" | ErrorDeArqueo;
+  | "SESION_NO_ENCONTRADA"
+  | "SESION_CERRADA"
+  | "CONFORME_NO_ADMITIDO_EN_EFECTIVO"
+  | "FALTA_EXPLICAR_LA_DIFERENCIA"
+  | ErrorDeArqueo;
 
 export type ErrorAlCerrarSesion =
   ErrorPropio | MotivoDeRechazo | EmpresaNoOpera | ErrorDeAlcance | ErrorDePersistencia;
@@ -132,6 +137,13 @@ export function armarCerrarSesion({ transacciones, reglas }: DependenciasDeCaja)
         if (!previo.ok) return previo;
         const sesion = await cargarSesion(tx, contexto, entrada.sesionId);
         if (!sesion.ok) return sesion;
+        // Cerrar la caja que abrió OTRA persona pide su permiso (dueño, 29/12/2026, DEC-CAJ-173).
+        if (sesion.valor.abiertaPor !== previo.valor.persona) {
+          const deOtros = await exigirAccion(reglas, "sesiones_caja.cerrar_de_otros", () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!deOtros.ok) return deOtros;
+        }
 
         const efectivo = await tx.mediosDePago.obtenerEfectivo(empresaId);
         if (efectivo === null) throw new Error("invariante rota: una sesión sin medio efectivo");
@@ -159,6 +171,9 @@ export function armarCerrarSesion({ transacciones, reglas }: DependenciasDeCaja)
         }
         if (!decision.ok) return decision;
         const { lineas, billetes, observacion } = decision.valor;
+        const conDiferencia = hayDiferenciaDeArqueo(lineas);
+        // Con diferencia se pide decir por qué («No sé de dónde sale» vale: no impide cerrar; dueño, 29/12/2026, DEC-CAJ-170). Va acá y no en el dominio: repetir un cierre ya guardado no la pide.
+        if (conDiferencia && observacion === null) return err("FALTA_EXPLICAR_LA_DIFERENCIA");
 
         const cerrada = await tx.sesiones.cerrar(
           empresaId,
@@ -171,7 +186,6 @@ export function armarCerrarSesion({ transacciones, reglas }: DependenciasDeCaja)
         if (!cerrada) return err("SESION_NO_ENCONTRADA");
         await tx.arqueos.guardar(empresaId, sesion.valor.id, lineas, billetes);
 
-        const conDiferencia = hayDiferenciaDeArqueo(lineas);
         const deEfectivo = lineas.filter((l) => l.medioDePagoId === efectivo.id);
         await dejarConstancia(tx, contexto, previo.valor.persona, {
           accion: "SESION_CAJA_CERRADA",

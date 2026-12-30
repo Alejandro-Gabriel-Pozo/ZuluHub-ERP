@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la mesa pide 2 milanesas napolitanas ($4000) y paga $3000 en efectivo y $1000 con tarjeta de débito. La caja suma cada
+ * SITUACIÓN REAL (restaurante del hotel): la mesa pide 2 milanesas napolitanas ($4000) y paga $3000 en efectivo y $1000 con tarjeta de débito. La caja suma cada
  * medio por su importe, la mesa queda cobrada y cerrada, y el stock baja una sola vez (400 g de nalga y 2 huevos). Lo mismo en el mostrador (`venderYCobrar`).
  *
  * FUENTE: cerrar y cobrar la mesa con stock (`cerrarYCobrarEnTx`; `ventas-stock.test.ts`, «mesa»), cobro con varios medios (`ventas-cobro.test.ts`, «cobrar: … dos medios») y venta y cobro en el

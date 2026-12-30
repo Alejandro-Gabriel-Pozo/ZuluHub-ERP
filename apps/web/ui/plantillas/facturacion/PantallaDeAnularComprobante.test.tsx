@@ -126,6 +126,122 @@ describe("anular, paso 1: qué anular", () => {
     },
   );
 
+  const millones = {
+    ...factura,
+    importes: { total: "987654321.00" },
+    alicuotas: factura.alicuotas.map((a) => ({ ...a, total: "493827160.50" })),
+  };
+  /** Un rótulo puede pasar a dos renglones si no entra ni solo: lo que no puede es cortar una palabra ni quedar apretado al lado del importe. */
+  const rotuloLegible = (el: Element) => {
+    const texto = el.firstChild as Text;
+    const renglones = (desde: number, hasta: number): number => {
+      const rango = document.createRange();
+      rango.setStart(texto, desde);
+      rango.setEnd(texto, hasta);
+      return new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size;
+    };
+    for (const m of texto.data.matchAll(/\S+/g)) {
+      expect(renglones(m.index, m.index + m[0].length), m[0]).toBe(1);
+    }
+    if (renglones(0, texto.data.length) > 1) {
+      const fila = el.parentElement as HTMLElement;
+      expect(el.getBoundingClientRect().width, texto.data).toBeGreaterThanOrEqual(
+        fila.getBoundingClientRect().width - 1,
+      );
+    }
+  };
+  const sinDesborde = () => {
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+    for (const el of document.body.querySelectorAll<HTMLElement>("button, a[href]")) {
+      expect(el.getBoundingClientRect().right, el.textContent ?? "").toBeLessThanOrEqual(
+        window.innerWidth,
+      );
+      expect(el.scrollWidth, el.textContent ?? "").toBeLessThanOrEqual(el.clientWidth);
+    }
+  };
+
+  it.each(["system-ui", '"DejaVu Sans"'])(
+    "a 360 px con letra de 28 px y fuente %s: los botones entran enteros y los rótulos no se cortan",
+    async (fuente) => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
+      await page.viewport(360, 2400);
+      document.documentElement.style.fontSize = "28px";
+      try {
+        await render(enArmazon({ factura: millones }));
+        sinDesborde();
+        await userEvent.click(page.getByRole("button", { name: "Anular solo una parte" }));
+        sinDesborde();
+        const rotulos = () =>
+          [...document.body.querySelectorAll("p > span:first-child")].filter(
+            (el) => !(el.textContent ?? "").startsWith("$"),
+          );
+        expect(rotulos().length).toBeGreaterThan(1);
+        rotulos().forEach(rotuloLegible);
+        for (const campo of page.getByRole("textbox").elements()) {
+          await userEvent.fill(campo, "987654321");
+        }
+        sinDesborde();
+        await userEvent.click(page.getByRole("button", { name: "Siguiente" }));
+        sinDesborde();
+      } finally {
+        document.documentElement.style.fontSize = "";
+        document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+      }
+    },
+  );
+
+  /** Las palabras de un elemento que se dibujan partidas en dos renglones (el guion es un corte válido). */
+  const palabrasCortadas = (el: Element): string[] => {
+    const nodos = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const cortadas: string[] = [];
+    for (let nodo = nodos.nextNode() as Text | null; nodo; nodo = nodos.nextNode() as Text | null) {
+      for (const m of nodo.data.matchAll(/[^\s-]+/g)) {
+        const rango = document.createRange();
+        rango.setStart(nodo, m.index);
+        rango.setEnd(nodo, m.index + m[0].length);
+        if (new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size > 1) {
+          cortadas.push(m[0]);
+        }
+      }
+    }
+    return cortadas;
+  };
+
+  it.each(
+    ["system-ui", '"DejaVu Sans"'].flatMap((fuente) =>
+      ["24px", "28px"].map((letra) => [fuente, letra] as const),
+    ),
+  )(
+    "a 360 px con %s y letra de %s: ni el título ni los nombres de las notas se cortan a mitad de palabra",
+    async (fuente, letra) => {
+      await page.viewport(360, 2400);
+      document.documentElement.style.fontSize = letra;
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
+      try {
+        await render(
+          enArmazon({
+            factura: {
+              ...factura,
+              notasQueLoCitan: factura.notasQueLoCitan.map((n) => ({ ...n, total: "400000.00" })),
+              acreditado: "800000.00",
+            },
+          }),
+        );
+        expect(palabrasCortadas(document.body.querySelector("h1") as Element)).toEqual([]);
+        await irAlPaso2();
+        const notas = [...document.body.querySelectorAll("li")].filter((li) =>
+          (li.textContent ?? "").startsWith("Nota"),
+        );
+        expect(notas.length).toBe(2);
+        expect(notas.flatMap(palabrasCortadas)).toEqual([]);
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+      }
+    },
+  );
+
   it("en «solo una parte» también se puede «Cancelar» (DEC-PAN-138)", async () => {
     await render(enArmazon());
     await userEvent.click(page.getByRole("button", { name: "Anular solo una parte" }));

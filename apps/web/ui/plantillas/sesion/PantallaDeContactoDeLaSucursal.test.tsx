@@ -31,6 +31,7 @@ const CONTACTO: ContactoDeLaSucursal = {
   telefono: "011 4555-1234",
   correo: null,
   web: "www.hotelcentro.com",
+  horaDeCorte: "00:00",
 };
 const BIEN: Respuesta<unknown> = { ok: true, dato: { version: 8 } };
 const conCampo = (campo: string): Respuesta<never> => ({
@@ -73,11 +74,12 @@ function puerta<R>() {
 }
 
 describe("lo que muestra", () => {
-  it("los tres campos con sus rótulos aprobados, precargados con el contacto guardado, y Guardar y Cancelar", async () => {
+  it("los campos con sus rótulos aprobados, precargados con lo guardado, y Guardar y Cancelar", async () => {
     await render(pantalla());
     expect(valor("Teléfono")).toBe("011 4555-1234");
     expect(valor("Correo")).toBe("");
     expect(valor("Web")).toBe("www.hotelcentro.com");
+    expect(valor("Hora de corte de la jornada")).toBe("00:00");
     await expect.element(boton("Guardar")).toBeVisible();
     await expect.element(boton("Cancelar")).toBeVisible();
     // Sin ayudas, placeholders ni contadores.
@@ -235,6 +237,26 @@ describe("errores", () => {
     await expect.element(campo(etiqueta)).toHaveAttribute("aria-invalid", "true");
   });
 
+  it("la hora de corte que cambiaría el día se dice bajo su campo y le lleva el foco", async () => {
+    guardar.mockResolvedValue({
+      ok: false,
+      error: { ...errorDeCodigo("CORTE_CAMBIARIA_EL_DIA"), campo: "horaDeCorte" },
+    });
+    await render(pantalla());
+    await campo("Hora de corte de la jornada").fill("04:00");
+    tocar(boton("Guardar"));
+    await expect
+      .element(campo("Hora de corte de la jornada"))
+      .toHaveAttribute("aria-invalid", "true");
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(campo("Hora de corte de la jornada").element()),
+    );
+    await expect
+      .element(page.getByText("Si se cambia ahora, cambia qué día es hoy.", { exact: false }))
+      .toBeVisible();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
   it("al volver a escribir en el campo marcado, el error se va", async () => {
     guardar.mockResolvedValue(conCampo("telefono"));
     await render(pantalla());
@@ -311,6 +333,10 @@ describe.each([
     await userEvent.tab();
     expect(document.activeElement).toBe(campo("Web").element());
     await userEvent.tab();
+    const hora = campo("Hora de corte de la jornada").element();
+    expect(document.activeElement).toBe(hora);
+    // El campo de hora del navegador recibe un Tab por cada parte (hora, minutos) antes de salir.
+    for (let i = 0; i < 4 && document.activeElement === hora; i++) await userEvent.tab();
     expect(document.activeElement).toBe(boton("Guardar").element());
   });
 });

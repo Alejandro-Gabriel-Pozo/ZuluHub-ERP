@@ -352,7 +352,7 @@ describe.skipIf(base === null)("operación de caja: concurrencia e idempotencia"
           conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: CERO },
           otros: [],
           conformeGeneral: false,
-          observacion: null,
+          observacion: "No sé de dónde sale",
         };
         const rs = await aLaVez([
           () => casos().cerrarSesion(ctxEn(m, 1, 30), pedido),
@@ -385,7 +385,7 @@ describe.skipIf(base === null)("operación de caja: concurrencia e idempotencia"
           conteo: { billetes: [{ denominacion: 1000, cantidad }], monedas: CERO },
           otros: [],
           conformeGeneral: false,
-          observacion: null,
+          observacion: "No sé de dónde sale",
         });
         const rs = await aLaVez([
           () => casos().cerrarSesion(ctxEn(m, 1, 30), conBilletes(1)),
@@ -445,7 +445,7 @@ describe.skipIf(base === null)("operación de caja: concurrencia e idempotencia"
               conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: CERO },
               otros: [],
               conformeGeneral: false,
-              observacion: null,
+              observacion: "No sé de dónde sale",
             }),
           ...Array.from({ length: 5 }, () => () => ingreso(m, sesion)),
         ] as const);

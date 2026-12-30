@@ -671,21 +671,16 @@ describe("numeracion-en-tx: el cuerpo transaccional sin guard", () => {
 });
 
 describe("resincronizarEnTx: la salida de BLOQUEADA", () => {
-  const resincronizar = (
-    tx: TxDeNumeracion,
-    cambios: Partial<{ ultimoVistoEnArca: bigint; ultimoDeArca: bigint }> = {},
-  ) =>
+  const resincronizar = (tx: TxDeNumeracion, cambios: Partial<{ ultimoDeArca: bigint }> = {}) =>
     resincronizarEnTx(tx, contexto, {
       puntoDeVentaId: pvActivo.id,
       tipo: "FACTURA_B",
       ambiente: "HOMOLOGACION",
-      ultimoVistoEnArca: 12n,
       ultimoDeArca: 12n,
-      motivo: "otro sistema usó el punto de venta",
       ...cambios,
     });
 
-  it("vuelve a LIBRE con el último de ARCA y deja la auditoría con el antes, el después y el motivo", async () => {
+  it("vuelve a LIBRE con el último de ARCA y deja la auditoría con el antes, el después", async () => {
     const { mundo, tx } = armar({ serie: serieBloqueada(7n, "desfase con ARCA") });
     expect(await resincronizar(tx)).toEqual(ok({ ultimoNumero: 12n }));
     expect([...mundo.series.values()][0]).toMatchObject({ estado: "LIBRE", ultimoNumero: 12n });
@@ -706,8 +701,6 @@ describe("resincronizarEnTx: la salida de BLOQUEADA", () => {
           estado: "LIBRE",
           ambiente: "HOMOLOGACION",
           ultimoNumero: "12",
-          ultimoVistoEnArca: "12",
-          motivo: "otro sistema usó el punto de venta",
         },
       },
     ]);
@@ -743,14 +736,9 @@ describe("resincronizarEnTx: la salida de BLOQUEADA", () => {
     expect(await resincronizar(tx)).toEqual(err("SERIE_NO_ENCONTRADA"));
   });
 
-  it("si ARCA cambió mientras la persona miraba, o informa menos de lo que la serie usó, no escribe nada", async () => {
+  it("si ARCA informa menos de lo que la serie usó, no escribe nada", async () => {
     const { mundo, tx } = armar({ serie: serieBloqueada(7n) });
-    expect(await resincronizar(tx, { ultimoVistoEnArca: 11n })).toEqual(
-      err("ULTIMO_DISTINTO_DEL_DE_ARCA"),
-    );
-    expect(await resincronizar(tx, { ultimoVistoEnArca: 6n, ultimoDeArca: 6n })).toEqual(
-      err("DESFASE_HACIA_ATRAS"),
-    );
+    expect(await resincronizar(tx, { ultimoDeArca: 6n })).toEqual(err("DESFASE_HACIA_ATRAS"));
     expect(mundo.guardados).toEqual([]);
     expect(mundo.auditoria).toEqual([]);
   });

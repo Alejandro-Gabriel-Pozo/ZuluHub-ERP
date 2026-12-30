@@ -141,7 +141,7 @@ describe.skipIf(base === null)("puerto de cobrar: concurrencia e idempotencia", 
       conteo: CONTEO_EN_CERO,
       otros: [],
       conformeGeneral: true,
-      observacion: null,
+      observacion: "No sé de dónde sale",
     });
   const cobrar = (m: MundoDeCobro, cambios: Parameters<typeof entradaDeCobro>[1] = {}) =>
     cobrarComoVentas(entorno, ctxEn(m, 1, 5), entradaDeCobro(m, cambios));

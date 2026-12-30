@@ -26,6 +26,8 @@ export const CLAVES_DE_ERRORES_FISCALES = {
   FISCAL_ASOCIADO_DE_OTRO_EMISOR: "error.fiscal_asociado_de_otro_emisor",
   FISCAL_ASOCIADO_DE_OTRO_AMBIENTE: "error.fiscal_asociado_de_otro_ambiente",
   FISCAL_ASOCIADO_NO_ASOCIABLE: "error.fiscal_asociado_no_asociable",
+  FISCAL_NOTA_EN_TRAMITE: "error.fiscal_nota_en_tramite",
+  FISCAL_NOTA_SUPERA_LO_FACTURADO: "error.fiscal_nota_supera_lo_facturado",
   FISCAL_MOTIVO_INVALIDO: "error.fiscal_motivo_invalido",
   FISCAL_RECEPTOR_INVALIDO: "error.fiscal_receptor_invalido",
   FISCAL_RECEPTOR_INVALIDO_PARA_A: "error.fiscal_receptor_invalido_para_a",
@@ -47,7 +49,6 @@ export const CLAVES_DE_ERRORES_FISCALES = {
   FISCAL_ESTADO_NO_REINTENTABLE: "error.fiscal_estado_no_reintentable",
   FISCAL_SERIE_NO_ENCONTRADA: "error.fiscal_serie_no_encontrada",
   FISCAL_SERIE_NO_BLOQUEADA: "error.fiscal_serie_no_bloqueada",
-  FISCAL_ULTIMO_DISTINTO_DEL_DE_ARCA: "error.fiscal_ultimo_distinto_del_de_arca",
   FISCAL_DESFASE_HACIA_ATRAS: "error.fiscal_desfase_hacia_atras",
   FISCAL_ARCA_NO_DISPONIBLE: "error.fiscal_arca_no_disponible",
   FISCAL_ARCA_CERTIFICADO_NO_SIRVE: "error.fiscal_arca_certificado_no_sirve",
@@ -75,3 +76,9 @@ export const CLAVES_DE_ERRORES_FISCALES = {
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoFiscal = keyof typeof CLAVES_DE_ERRORES_FISCALES;
+
+/** Los marcadores que cada código exige en su texto: sin ellos sale el genérico. */
+export const PARAMETROS_DE_FISCAL: Readonly<Partial<Record<CodigoFiscal, readonly string[]>>> = {
+  FISCAL_NOTA_EN_TRAMITE: ["importe"],
+  FISCAL_NOTA_SUPERA_LO_FACTURADO: ["importe"],
+};
