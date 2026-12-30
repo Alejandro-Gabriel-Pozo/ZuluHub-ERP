@@ -1,3 +1,4 @@
+import { fechaDeNegocio } from "../../src/primitivas/tiempo/fecha-de-negocio";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
@@ -77,6 +78,7 @@ describe.skipIf(base === null)(
       casos = crearCasosDeUsoDeEmpresas({
         transacciones: entorno,
         reglas: REGLAS_DE_EMPRESA,
+        fechaDeNegocio,
         ganchosDeSucursal: [],
         ganchosAlDesactivarSucursal: [],
       });

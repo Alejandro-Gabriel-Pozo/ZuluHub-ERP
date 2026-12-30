@@ -5,10 +5,12 @@ import {
 } from "../../../../../../../servidor/cobrar-deuda";
 import { errorConElPermisoQueFalta } from "../../../../../../../servidor/permisos-de-la-persona";
 import { PERMISOS_PARA_VER_LA_DEUDA } from "../../../../../../../servidor/cobrar-deuda";
+import { puedeAplicarSaldoAFavor } from "../../../../../../../servidor/saldo-a-favor";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { textosDeCobrar } from "../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { PantallaDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/PantallaDeCobrarDeuda.cliente";
 import { textosDeCobrarDeuda } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda";
+import { rutaDelSaldoAFavorAlCobrar } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import {
   buscarCobroDeDeudaAccion,
   cobrarDeudaAccion,
@@ -43,6 +45,7 @@ export default async function PaginaDeCobrarDeuda({ params, searchParams }: Prop
         );
       }
       const permiso = await permisoParaCobrarDeuda(contexto);
+      const aplica = await puedeAplicarSaldoAFavor(contexto);
       return (
         <PantallaDeCobrarDeuda
           // Cada cliente que se abre es un intento nuevo: la clave del formulario no se arrastra.
@@ -58,6 +61,7 @@ export default async function PaginaDeCobrarDeuda({ params, searchParams }: Prop
           // Identificadores opacos: otro usuario en el mismo dispositivo no lee ni reintenta el intento ajeno.
           intentoDe={`${contexto.empresaId}:${contexto.personaId ?? ""}:${clienteId}`}
           cobroReciente={cobroRecienteAccion}
+          hrefDeAplicarSaldo={aplica ? rutaDelSaldoAFavorAlCobrar(clienteId) : null}
           ticketId={typeof ticket === "string" ? ticket : undefined}
         />
       );

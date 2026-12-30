@@ -1738,6 +1738,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "version_de_representacion",
           "creado_por",
           "condicion_de_venta", // 0188 (DEC-FIS-045): la elige quien emite
+          "importe_a_cuenta", // 0276: lo que va a la cuenta cuando es menos que el total
         ].map((c) => `comprobante.${c}`),
         ...[
           "empresa_id",

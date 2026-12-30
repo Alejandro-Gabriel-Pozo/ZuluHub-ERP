@@ -1471,6 +1471,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             !f.startsWith("0251_") &&
             // 0275 (un ticket en una sola factura) reemplaza una función de 0216.
             f !== "0275_ticket_en_una_sola_factura.sql" &&
+            // 0276 (factura de estadía a cuenta) cuelga de 0209 y de 0210.
+            f !== "0276_cargo_de_factura_de_estadia_a_cuenta.sql" &&
             // 0242 (factura cargada a mano a la cuenta) cuelga del libro y de 0209.
             f !== "0242_comprobante_cargado_a_cuenta.sql"
           )

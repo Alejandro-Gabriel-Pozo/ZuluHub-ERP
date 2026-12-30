@@ -26,6 +26,7 @@ import {
   avisoDeConsumoSinCobertura,
   avisoDeStockNoDescontado,
   avisoDeExistenciaNegativa,
+  avisoDeStockAOcultos,
   rotuloDelTicket,
   type TextosDeCobrar,
 } from "./textos-de-cobrar";
@@ -131,6 +132,9 @@ export function ResultadoDelCobro({
           <div data-ticket>{rotuloDelTicket(anulado.ticket.numero)}</div>
           <div data-motivo-anulado>{anulado.motivo}</div>
         </Aviso>
+        {anulado.ticket.productosOcultos === undefined ? null : (
+          <Aviso tono="aviso">{avisoDeStockAOcultos(anulado.ticket.productosOcultos)}</Aviso>
+        )}
         <Boton ancho="completo" alTocar={alNuevaVenta}>
           {rotuloFinal}
         </Boton>

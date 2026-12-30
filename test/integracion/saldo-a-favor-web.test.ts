@@ -78,7 +78,6 @@ describe.skipIf(base === null)(
       d = {
         cobranza: () => crearCobranzaACuenta({ transacciones, reglas }),
         consultasDeLaCobranza: () => crearConsultasDeLaCobranzaACuenta({ transacciones, reglas }),
-        cuenta,
         respuesta,
       };
     });
@@ -148,6 +147,81 @@ describe.skipIf(base === null)(
       if (!h.ok) throw new Error("sin hoja");
       return h.dato;
     };
+
+    it("RECEPCIÓN (A-119): ve la hoja, aplica con doble clic una sola vez y no puede deshacer; el gerente sí", async () => {
+      const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
+      const creditoId = await creditoDe(clienteId);
+      const laHoja = await hojaDelSaldoAFavor(d, e.operador, { parteId: clienteId });
+      expect(laHoja.ok && laHoja.dato.saldoAFavor.monto).toBe("500.00");
+      const pedido = {
+        claveIdempotencia: nuevaClave(),
+        clienteId,
+        creditoId,
+        cargoId,
+        monto: "300.00",
+      };
+      const [a, b] = await Promise.all([
+        aplicarElSaldoAFavor(d, e.operador, pedido),
+        aplicarElSaldoAFavor(d, e.operador, pedido),
+      ]);
+      expect([a.ok, b.ok]).toEqual([true, true]);
+      expect((await hoja(clienteId)).saldoAFavor.monto).toBe("200.00");
+      const deshacer = { claveIdempotencia: nuevaClave(), clienteId, creditoId, cargoId };
+      expect((await deshacerLaAplicacion(d, e.operador, deshacer)).ok).toBe(false);
+      expect((await hoja(clienteId)).saldoAFavor.monto).toBe("200.00");
+      expect((await deshacerLaAplicacion(d, e.gerente, deshacer)).ok).toBe(true);
+    });
+
+    it("RECEPCIÓN: dos personas a la vez sobre el mismo saldo no aplican más de lo que hay", async () => {
+      const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
+      const creditoId = await creditoDe(clienteId);
+      const pedido = () => ({
+        claveIdempotencia: nuevaClave(),
+        clienteId,
+        creditoId,
+        cargoId,
+        monto: "400.00",
+      });
+      const [a, b] = await Promise.all([
+        aplicarElSaldoAFavor(d, e.operador, pedido()),
+        aplicarElSaldoAFavor(d, e.gerente, pedido()),
+      ]);
+      expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+      expect((await hoja(clienteId)).saldoAFavor.monto).toBe("100.00");
+    });
+
+    it("RECEPCIÓN de otra sucursal: no ve las deudas ni el saldo, y no puede aplicarlos; otra empresa tampoco", async () => {
+      const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
+      const creditoId = await creditoDe(clienteId);
+      // La misma persona de recepción, ahora asignada solo a la otra sucursal.
+      await m.dueno.query(
+        "update asignacion_sucursal set sucursal_id = $1 where empresa_id = $2 and persona_id = $3",
+        [e.otraSucursal, e.empresa, e.personaDelOperador],
+      );
+      const otra = e.operador;
+      const h = await hojaDelSaldoAFavor(d, otra, { parteId: clienteId });
+      expect(h.ok && [h.dato.saldoAFavor.monto, h.dato.deudas, h.dato.creditos]).toEqual([
+        "0.00",
+        [],
+        [],
+      ]);
+      const pedido = {
+        claveIdempotencia: nuevaClave(),
+        clienteId,
+        creditoId,
+        cargoId,
+        monto: "100.00",
+      };
+      expect((await aplicarElSaldoAFavor(d, otra, pedido)).ok).toBe(false);
+      const ajena = await m.escenario();
+      expect((await hojaDelSaldoAFavor(d, ajena.operador, { parteId: clienteId })).ok).toBe(false);
+      expect((await aplicarElSaldoAFavor(d, ajena.operador, pedido)).ok).toBe(false);
+      expect((await hoja(clienteId)).saldoAFavor.monto).toBe("500.00");
+      await m.dueno.query(
+        "update asignacion_sucursal set sucursal_id = $1 where empresa_id = $2 and persona_id = $3",
+        [e.sucursal, e.empresa, e.personaDelOperador],
+      );
+    });
 
     it("aplicar: baja el saldo a favor y la deuda; la misma clave otra vez no aplica dos veces; deshacer devuelve todo", async () => {
       const { clienteId, cargoId } = await conSaldoAFavorYUnaDeuda();
