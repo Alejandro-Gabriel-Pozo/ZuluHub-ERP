@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-138",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El detalle de un comprobante tiene «Resincronizar» (gerente y delegable), «Reintentar» y «Descartar»; no se descarta sin la respuesta de ARCA de que no lo autorizó.",
+  "que_cambia": "Sin esos botones, un comprobante trabado no tiene cómo resolverse desde la pantalla.",
+  "donde": "Dueño 29/12/2026 (D1 b y C4), arquitectura/decisiones/autorizaciones-del-dueno.md"
+}

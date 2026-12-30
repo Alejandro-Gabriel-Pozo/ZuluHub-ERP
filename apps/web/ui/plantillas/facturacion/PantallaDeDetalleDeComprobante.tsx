@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { DiccionarioResuelto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -21,6 +22,8 @@ export type PropsDePantallaDeDetalleDeComprobante = Readonly<{
   anular?: AccionDeAnularDelDetalle | null;
   /** «Imprimir» (D-97), o `null`/ausente si no se ofrece. Lo decide la página con `accionDeImprimirDelDetalle` (solo Autorizado). */
   imprimir?: AccionDeImprimirDelDetalle | null;
+  /** Resincronizar, reintentar y descartar (`AccionesDelComprobante`), armadas por la página. */
+  gestion?: ReactNode;
 }>;
 
 /**
@@ -32,6 +35,7 @@ export function PantallaDeDetalleDeComprobante({
   diccionario = {},
   anular = null,
   imprimir = null,
+  gestion = null,
 }: PropsDePantallaDeDetalleDeComprobante) {
   const m = armarElDetalle(detalle, diccionario);
   return (
@@ -114,6 +118,8 @@ export function PantallaDeDetalleDeComprobante({
           )}
         </section>
       )}
+
+      {gestion}
 
       {anular === null && imprimir === null ? null : (
         <div className={estilos["acciones"]}>

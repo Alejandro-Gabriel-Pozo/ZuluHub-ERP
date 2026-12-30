@@ -1,0 +1,125 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition, type ReactNode } from "react";
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import {
+  texto,
+  type DiccionarioResuelto,
+} from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { Aviso } from "../../componentes/Aviso";
+import { Boton } from "../../componentes/Boton.cliente";
+import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
+import { Superposicion } from "../../patrones/Superposicion";
+import { Pila } from "../../primitivas/Pila";
+
+/** Una acción ya ligada a su comprobante: del navegador no viaja nada. */
+export type AccionDeGestion = () => Promise<
+  Readonly<{ ok: true }> | Readonly<{ ok: false; error: ErrorPublico }>
+>;
+
+/** Lo que se ofrece: permitida, o apagada con a quién pedírselo (DEC-PAN-138). */
+export type OfertaDeGestion = Readonly<{
+  permitida: boolean;
+  motivo: string | null;
+  accion: AccionDeGestion;
+}>;
+
+export type PropsDeAccionesDelComprobante = Readonly<{
+  /** `null`: la acción no corresponde a este comprobante. */
+  resincronizar: OfertaDeGestion | null;
+  reintentar: OfertaDeGestion | null;
+  descartar: OfertaDeGestion | null;
+  diccionario?: DiccionarioResuelto;
+}>;
+
+/**
+ * Resincronizar, reintentar y descartar un comprobante trabado. No piden número ni motivo (dueño, 29/12/2026). Mientras una se envía ninguna se puede tocar; descartar se confirma porque no se deshace.
+ * Al terminar, bien o mal, la pantalla se vuelve a leer: otra persona pudo actuar antes.
+ */
+export function AccionesDelComprobante({
+  resincronizar,
+  reintentar,
+  descartar,
+  diccionario = {},
+}: PropsDeAccionesDelComprobante) {
+  const router = useRouter();
+  const [enviando, empezar] = useTransition();
+  const [confirmando, setConfirmando] = useState(false);
+  const [error, setError] = useState<ErrorPublico | null>(null);
+  const [sinRespuesta, setSinRespuesta] = useState(false);
+  // Varios toques seguidos caen antes de que la pantalla se vuelva a dibujar: el freno no puede ser solo el estado.
+  const enVuelo = useRef(false);
+
+  function enviar(accion: AccionDeGestion): void {
+    if (enVuelo.current) return;
+    enVuelo.current = true;
+    empezar(async () => {
+      setError(null);
+      setSinRespuesta(false);
+      try {
+        const r = await accion();
+        if (!r.ok) setError(r.error);
+      } catch {
+        setSinRespuesta(true);
+      }
+      enVuelo.current = false;
+      setConfirmando(false);
+      router.refresh();
+    });
+  }
+
+  const boton = (
+    oferta: OfertaDeGestion | null,
+    rotulo: string,
+    alTocar: (accion: AccionDeGestion) => void,
+    variante: "primaria" | "secundaria" | "peligro",
+  ): ReactNode =>
+    oferta === null ? null : oferta.permitida ? (
+      <Boton variante={variante} deshabilitado={enviando} alTocar={() => alTocar(oferta.accion)}>
+        {rotulo}
+      </Boton>
+    ) : (
+      <Boton variante={variante} deshabilitado motivo={oferta.motivo ?? undefined}>
+        {rotulo}
+      </Boton>
+    );
+
+  if (resincronizar === null && reintentar === null && descartar === null) return null;
+  const rotuloDeDescartar = texto(diccionario, "fiscal.pantalla.accion_descartar");
+  return (
+    <Pila separacion={3}>
+      {error === null ? null : <ErrorDelDetalle error={error} diccionario={diccionario} />}
+      {sinRespuesta ? (
+        <Aviso tono="aviso">{texto(diccionario, "conexion.no_se_puede_enviar")}</Aviso>
+      ) : null}
+      {boton(
+        resincronizar,
+        texto(diccionario, "fiscal.pantalla.accion_resincronizar"),
+        enviar,
+        "primaria",
+      )}
+      {boton(reintentar, texto(diccionario, "estado.reintentar"), enviar, "primaria")}
+      {boton(descartar, rotuloDeDescartar, () => setConfirmando(true), "peligro")}
+      {descartar === null ? null : (
+        <Superposicion
+          abierta={confirmando}
+          proposito="confirmar"
+          titulo={rotuloDeDescartar}
+          alCerrar={() => setConfirmando(false)}
+          cerrable={!enviando}
+          etiquetaDeCerrar={texto(diccionario, "vidriera.producto.cerrar")}
+        >
+          <Pila separacion={3}>
+            <Boton variante="secundaria" alTocar={() => setConfirmando(false)}>
+              {texto(diccionario, "caja.accion.cancelar")}
+            </Boton>
+            <Boton variante="peligro" enviando={enviando} alTocar={() => enviar(descartar.accion)}>
+              {rotuloDeDescartar}
+            </Boton>
+          </Pila>
+        </Superposicion>
+      )}
+    </Pila>
+  );
+}
