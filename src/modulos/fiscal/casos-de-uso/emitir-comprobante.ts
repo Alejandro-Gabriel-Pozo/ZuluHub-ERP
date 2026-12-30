@@ -24,7 +24,11 @@ import {
 import type { CondicionIva } from "../dominio/emisor";
 import { letraParaFactura } from "../dominio/letra-de-comprobante";
 import { ingresosBrutosDeclarados } from "../dominio/datos-fiscales";
-import { evaluarTopeDeConsumidorFinal, topeVigente } from "../dominio/tope-de-consumidor-final";
+import {
+  evaluarTopeDeConsumidorFinal,
+  faltaIdentificarAlExento,
+  topeVigente,
+} from "../dominio/tope-de-consumidor-final";
 import { versionVigente } from "../dominio/vigencia";
 import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 import { traducirErroresDeFiscal } from "../persistencia/traducir";
@@ -273,14 +277,18 @@ export async function emitirEnTx(
   if (pedido.clase === "FACTURA" && contenido.valor.receptor.documento.tipo === "SIN_IDENTIFICAR") {
     const tope = topeVigente(await tx.topeDeConsumidorFinal.versiones(), hoy.valor);
     if (tope === null) return err("TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE");
+    const operacion = deOrigen?.totalDeLaOperacion.unidades ?? 0n; // de a partes se mira la estadía entera
     const medido = evaluarTopeDeConsumidorFinal(
       contenido.valor.receptor,
       pedido.clase,
-      contenido.valor.total.unidades,
+      operacion > contenido.valor.total.unidades ? operacion : contenido.valor.total.unidades,
       tope,
     );
     if (medido === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
   }
+
+  if (faltaIdentificarAlExento(contenido.valor, deOrigen?.clienteExentoONoAlcanzado))
+    return err({ codigo: "RECEPTOR_INVALIDO", campo: "documento" });
 
   // 6. Alta.
   const alta = await tx.comprobantes.crear({
