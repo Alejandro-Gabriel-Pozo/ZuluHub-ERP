@@ -28,14 +28,17 @@ export async function registrarSinDescontar(
     entidad: datos.origen.entidad,
     entidadId: datos.origen.id,
   });
-  const llave = (r: Readonly<{ productoId: string; motivo: string }>) =>
-    `${r.productoId}|${r.motivo}`;
+  // Por renglón: el mismo producto en dos renglones (u otra variante u opciones) son dos pendientes distintos.
+  const llave = (
+    r: Readonly<{ renglon?: string | null | undefined; productoId: string; motivo: string }>,
+  ) => `${r.renglon ?? ""}|${r.productoId}|${r.motivo}`;
   const anotados = new Set(previas.map(llave));
   let escritas = 0;
-  // Dos líneas del mismo producto y motivo quedan en una sola constancia con la suma de sus cantidades.
+  // Lo que un mismo renglón deja del mismo producto y motivo queda en una sola constancia con sus cantidades.
   const juntas = new Map<string, SinDescontar[]>();
   for (const r of datos.renglones) juntas.set(llave(r), [...(juntas.get(llave(r)) ?? []), r]);
-  for (const [clave, renglones] of [...juntas].sort(([a], [b]) => (a < b ? -1 : 1))) {
+  // En el orden de los renglones del ticket: la lista los muestra así.
+  for (const [clave, renglones] of juntas) {
     const [primero] = renglones;
     if (primero === undefined || anotados.has(clave)) continue;
     await tx.auditoria.registrar({
@@ -45,6 +48,14 @@ export async function registrarSinDescontar(
       entidad: datos.origen.entidad,
       entidadId: datos.origen.id,
       despues: {
+        ...(primero.renglon === undefined
+          ? {}
+          : {
+              renglon: primero.renglon,
+              ...(primero.venta === undefined
+                ? {}
+                : { venta: { ...primero.venta, opciones: [...primero.venta.opciones] } }),
+            }),
         productoId: primero.productoId,
         cantidades: renglones.map((r) => r.cantidad),
         motivo: primero.motivo,

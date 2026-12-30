@@ -196,6 +196,7 @@ export const SIN_VOLVER: Readonly<Record<string, string>> = {
   "/stock/excepciones": "es una pestaña de Stock",
   "/stock/lotes": "es una pestaña de Stock",
   "/stock/movimientos": "es una pestaña de Stock",
+  "/stock/sin-descontar": "es una pestaña de Stock",
   "/stock/valorizado": "es una pestaña de Stock",
 };
 

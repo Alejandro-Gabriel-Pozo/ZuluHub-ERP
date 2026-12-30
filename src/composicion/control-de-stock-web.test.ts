@@ -30,7 +30,7 @@ const montar = (cambios: Partial<Montaje> = {}) => {
     registrados: [],
     controlar: () => ok({ articuloId: "a1", yaExistia: false }),
     dejar: () => ok({ yaEstaba: false }),
-    leer: () => ok({ controlado: true }),
+    leer: () => ok({ controlado: true, porLote: false }),
     ...cambios,
   };
   const d = {
@@ -58,11 +58,13 @@ const codigoDe = (r: { ok: boolean; error?: { codigo: string } }) =>
   r.ok ? "OK" : (r.error?.codigo ?? "?");
 
 describe("verElControlDeStock", () => {
-  it("pide la consulta con el contexto y el producto, y devuelve solo «controlado»", async () => {
-    const { m, d } = montar({ leer: () => ok({ controlado: true, otro: "no sale" }) });
+  it("pide la consulta con el contexto y el producto, y devuelve solo «controlado» y «porLote»", async () => {
+    const { m, d } = montar({
+      leer: () => ok({ controlado: true, porLote: true, otro: "no sale" }),
+    });
     expect(await verElControlDeStock(d, contexto, ID)).toEqual({
       ok: true,
-      dato: { controlado: true },
+      dato: { controlado: true, porLote: true },
     });
     expect(m.llamadas).toEqual([
       { que: "leer", entrada: { c: contexto, entrada: { productoId: ID } } },
