@@ -2,7 +2,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
 
 /**
  * LA FICHA DE LA PESTAÑA «VENTAS SIN DESCONTAR» DE STOCK (DEC-STK-030; DDD:174: toda pantalla tiene su ficha). Muestra lo vendido que no se pudo descontar en la sucursal elegida, lo más viejo primero, con su
- * ticket y el motivo. Se mira con `stock.ver`; «Descontar» y «Ya lo ajusté» exigen `stock.ajustar` (DEC-STK-044) y el servidor lo vuelve a comprobar en cada acción.
+ * ticket y el motivo. Se mira con `stock.ver`; «Descontar» y «Ya lo ajusté» exigen `stock.ajustar` (DEC-STK-049) y el servidor lo vuelve a comprobar en cada acción.
  */
 
 const DEL_DUENO = {
