@@ -67,6 +67,8 @@ describe.skipIf(base === null || !stockAbierto)("recorrido de ventas sin descont
     expect(await pagina.getByRole("button", { name: "Descontar" }).count()).toBe(0);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("button", { name: "Ya lo ajusté" }).click();
+    // La confirmación ignora el segundo toque del mismo gesto.
+    await pagina.waitForTimeout(600);
     await pagina.getByRole("button", { name: "Confirmar" }).click();
     await pagina.getByText("No hay ventas sin descontar").waitFor();
     expect(vigilante.tomar()).toEqual([]);

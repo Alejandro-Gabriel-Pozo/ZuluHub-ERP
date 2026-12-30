@@ -34,7 +34,7 @@ export type FilaSinDescontar = Readonly<{
   cantidad: string;
   motivo: string;
   sePuedeDescontar: boolean;
-  /** AAAA-MM-DDTHH:MM:SS.sssZ del conteo posterior a la venta, o `null`. */
+  /** El día de negocio (AAAA-MM-DD) de un conteo posterior a la venta, o `null`. */
   conteoPosterior: string | null;
 }>;
 
@@ -84,7 +84,7 @@ export function ventasSinDescontar(
             cantidad: f.cantidad,
             motivo: f.motivo,
             sePuedeDescontar: f.sePuedeDescontar,
-            conteoPosterior: f.conteoPosterior?.toISOString() ?? null,
+            conteoPosterior: f.conteoPosterior,
           };
         }),
       });

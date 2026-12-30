@@ -6,6 +6,7 @@ import {
 } from "../../../primitivas/cantidad/con-signo";
 import { sucursalId } from "../../../primitivas/identificadores/marca";
 import { esUuid } from "../persistencia/filas";
+import { jornadasDe } from "../casos-de-uso/lectura-de-lotes";
 import { depositoDeVentaDe } from "../casos-de-uso/lectura-de-venta";
 import { sePuedeRecalcular } from "../casos-de-uso/pendientes";
 import type { EntidadDePendiente } from "../persistencia/pendientes-de-descontar";
@@ -25,8 +26,8 @@ export type PendienteParaMostrar = Readonly<{
   cantidad: string;
   motivo: string;
   sePuedeDescontar: boolean;
-  /** Cuándo se aplicó un conteo del depósito de venta posterior a la venta (puede que ya esté contado); `null` si no hubo. */
-  conteoPosterior: Date | null;
+  /** El día de negocio de la sucursal (AAAA-MM-DD) de un conteo del depósito de venta posterior a la venta (puede que ya esté contado); `null` si no hubo. */
+  conteoPosterior: string | null;
 }>;
 
 export type PendientesDeLaSucursal = Readonly<{
@@ -64,6 +65,16 @@ export function armarConsultasDePendientes(leer: Lector) {
         const deposito = await depositoDeVentaDe(tx, contexto, sucursal);
         const filas: PendienteParaMostrar[] = [];
         for (const p of leidos.slice(0, TOPE_DE_PENDIENTES)) {
+          const conteo =
+            deposito === null
+              ? null
+              : await tx.pendientesDeStock.ultimoConteoAplicadoDespues(
+                  contexto.empresaId,
+                  deposito.depositoId,
+                  p.anotadoEn,
+                );
+          const delConteo =
+            conteo === null ? null : await jornadasDe(tx, [sucursalId(sucursal)], conteo);
           filas.push({
             id: p.id,
             entidad: p.entidad,
@@ -73,14 +84,7 @@ export function armarConsultasDePendientes(leer: Lector) {
             cantidad: total(p.cantidades),
             motivo: p.motivo,
             sePuedeDescontar: sePuedeRecalcular(p),
-            conteoPosterior:
-              deposito === null
-                ? null
-                : await tx.pendientesDeStock.ultimoConteoAplicadoDespues(
-                    contexto.empresaId,
-                    deposito.depositoId,
-                    p.anotadoEn,
-                  ),
+            conteoPosterior: delConteo?.get(sucursal) ?? null,
           });
         }
         return { filas, hayMas: leidos.length > TOPE_DE_PENDIENTES };

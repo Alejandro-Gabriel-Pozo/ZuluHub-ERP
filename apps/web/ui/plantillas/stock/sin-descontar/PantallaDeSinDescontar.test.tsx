@@ -4,6 +4,7 @@ import { page } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../../pruebas/ayudas";
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
 import { errorDeCodigo } from "../../../../../../src/capacidades/experiencia/respuesta";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../../patrones/useEsperaTrasElAviso";
 import { armarSinDescontar } from "./modelo-de-sin-descontar";
 import { PantallaDeSinDescontar } from "./PantallaDeSinDescontar";
 import { textosDeSinDescontar } from "./textos-de-sin-descontar";
@@ -93,6 +94,8 @@ describe("PantallaDeSinDescontar", () => {
     );
     await page.getByRole("button", { name: "Descontar" }).click();
     await expect.element(page.getByText(texto({}, "stock.error.control_avisa"))).toBeVisible();
+    // Pasado el instante del mismo gesto, el segundo toque sí confirma.
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 50));
     await page.getByRole("button", { name: "Descontar" }).click();
     await expect
       .poll(() => descontar.mock.calls)
@@ -102,7 +105,39 @@ describe("PantallaDeSinDescontar", () => {
       ]);
     await page.getByRole("button", { name: "Ya lo ajusté" }).click();
     expect(ajustar).not.toHaveBeenCalled();
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 50));
     await page.getByRole("button", { name: "Confirmar" }).click();
     await expect.poll(() => ajustar.mock.calls).toEqual([["7"]]);
+  });
+
+  it("un doble toque en «Ya lo ajusté» no confirma solo", async () => {
+    const ajustar = vi.fn().mockResolvedValue({ ok: true, dato: null });
+    await render(
+      <PantallaDeSinDescontar
+        vista={armar([fila])}
+        puedeResolver
+        acciones={{ ...sinAcciones, ajustar }}
+        textos={textos}
+      />,
+    );
+    await page.getByRole("button", { name: "Ya lo ajusté" }).dblClick();
+    await expect.element(page.getByRole("button", { name: "Confirmar" })).toBeVisible();
+    expect(ajustar).not.toHaveBeenCalled();
+  });
+
+  it("si al descontar todavía falta el depósito, lo dice en un aviso", async () => {
+    const descontar = vi
+      .fn()
+      .mockResolvedValue({ ok: true, dato: { motivo: "SIN_DEPOSITO_DE_VENTA" } });
+    await render(
+      <PantallaDeSinDescontar
+        vista={armar([fila])}
+        puedeResolver
+        acciones={{ ...sinAcciones, descontar }}
+        textos={textos}
+      />,
+    );
+    await page.getByRole("button", { name: "Descontar" }).click();
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Falta el depósito «De venta»");
   });
 });

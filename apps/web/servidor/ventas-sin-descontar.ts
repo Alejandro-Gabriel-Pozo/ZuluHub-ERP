@@ -1,5 +1,6 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
+import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
 import {
   ajustarUnaVentaPendiente,
   descontarUnaVentaPendiente,
@@ -11,6 +12,7 @@ import {
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { laSucursalDeStock } from "./stock";
 
@@ -23,30 +25,56 @@ const dependencias: DependenciasDeSinDescontarWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
+/** El rechazo por permiso sale con su nombre, para saber a quién pedírselo (DEC-PAN-138). */
+async function diciendoElPermiso<D>(
+  contexto: ContextoOperativo,
+  respuesta: Respuesta<D>,
+  accion: ClaveAccion,
+): Promise<Respuesta<D>> {
+  return respuesta.ok
+    ? respuesta
+    : {
+        ...respuesta,
+        error: await errorConElPermisoQueFalta(contexto, respuesta.error, [accion]),
+      };
+}
+
 export async function cargarLasVentasSinDescontar(
   contexto: ContextoOperativo,
 ): Promise<Respuesta<SinDescontarParaLaPantalla>> {
   const sucursal = await laSucursalDeStock(contexto);
-  if (!sucursal.ok) return sucursal;
-  return ventasSinDescontar(dependencias, contexto, sucursal.dato);
+  if (!sucursal.ok) return diciendoElPermiso(contexto, sucursal, "stock.ver");
+  return diciendoElPermiso(
+    contexto,
+    await ventasSinDescontar(dependencias, contexto, sucursal.dato),
+    "stock.ver",
+  );
 }
 
 export function descontarLaVentaPendiente(
   pendienteId: string,
   confirmar: boolean,
 ): Promise<Respuesta<ResultadoDeDescontar>> {
-  return conLaEmpresa((contexto) =>
-    descontarUnaVentaPendiente(dependencias, contexto, {
-      pendienteId,
-      ...(confirmar ? { confirmar: "1" } : {}),
-    }),
+  return conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await descontarUnaVentaPendiente(dependencias, contexto, {
+        pendienteId,
+        ...(confirmar ? { confirmar: "1" } : {}),
+      }),
+      "stock.ajustar",
+    ),
   );
 }
 
 export function ajustarLaVentaPendiente(
   pendienteId: string,
 ): Promise<Respuesta<Readonly<{ hecho: true }>>> {
-  return conLaEmpresa((contexto) =>
-    ajustarUnaVentaPendiente(dependencias, contexto, { pendienteId }),
+  return conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(
+      contexto,
+      await ajustarUnaVentaPendiente(dependencias, contexto, { pendienteId }),
+      "stock.ajustar",
+    ),
   );
 }

@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../../componentes/Boton.cliente";
+import { Aviso } from "../../../componentes/Aviso";
 import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
+import { useEsperaTrasElAviso } from "../../../patrones/useEsperaTrasElAviso";
 import type { TarjetaDeSinDescontar } from "./modelo-de-sin-descontar";
 import estilos from "./SinDescontar.module.css";
 
@@ -46,27 +48,45 @@ export function TarjetaSinDescontar({
     Extract<Respuesta<unknown>, { ok: false }>["error"] | null
   >(null);
   const [motivo, setMotivo] = useState<string | null>(null);
-  const [aConfirmar, setAConfirmar] = useState(false);
+  const [aConfirmar, setAConfirmar] = useState<object | null>(null);
   const negativoAvisado = rechazo?.codigo === "STOCK_CONTROL_AVISA";
+  // Lo que se confirma tocando otra vez no responde al segundo toque del mismo gesto (ni a un Enter que quedó apretado): no se deshace.
+  const esperaPorElNegativo = useEsperaTrasElAviso(negativoAvisado ? rechazo : null);
+  const esperaPorElAjuste = useEsperaTrasElAviso(aConfirmar);
+
+  /** Lo que ya cerró otra persona (o la anulación del ticket) sale de la lista. */
+  const rechazar = (error: Extract<Respuesta<unknown>, { ok: false }>["error"]) => {
+    setRechazo(error);
+    if (error.codigo === "STOCK_PENDIENTE_YA_RESUELTO") router.refresh();
+  };
 
   const descontar = () => {
+    if (negativoAvisado && esperaPorElNegativo()) return;
     iniciar(async () => {
       const r = await acciones.descontar(tarjeta.id, negativoAvisado);
-      setRechazo(r.ok ? null : r.error);
-      if (!r.ok) return;
+      if (!r.ok) {
+        rechazar(r.error);
+        return;
+      }
+      setRechazo(null);
       setMotivo(r.dato.motivo);
       if (r.dato.motivo === null) router.refresh();
     });
   };
   const ajustar = () => {
-    if (!aConfirmar) {
-      setAConfirmar(true);
+    if (aConfirmar === null) {
+      setAConfirmar({});
       return;
     }
+    if (esperaPorElAjuste()) return;
     iniciar(async () => {
       const r = await acciones.ajustar(tarjeta.id);
-      setRechazo(r.ok ? null : r.error);
-      if (r.ok) router.refresh();
+      if (!r.ok) {
+        rechazar(r.error);
+        return;
+      }
+      setRechazo(null);
+      router.refresh();
     });
   };
 
@@ -87,10 +107,12 @@ export function TarjetaSinDescontar({
       <span>
         {textos.cantidad}: {tarjeta.cantidad}
       </span>
-      <span className={estilos["suave"]}>
-        {motivo === null ? tarjeta.motivo : (textos.motivos[motivo] ?? tarjeta.motivo)}
-      </span>
+      <span className={estilos["suave"]}>{tarjeta.motivo}</span>
       {tarjeta.aviso === null ? null : <span>{tarjeta.aviso}</span>}
+      {motivo === null ? null : (
+        // Se intentó y todavía falta corregir eso: sin este aviso parecería que el botón no anda.
+        <Aviso tono="peligro">{textos.motivos[motivo] ?? tarjeta.motivo}</Aviso>
+      )}
       {rechazo === null ? null : <ErrorDelDetalle error={rechazo} />}
       {puedeResolver ? (
         <div className={estilos["acciones"]}>
@@ -100,7 +122,7 @@ export function TarjetaSinDescontar({
             </Boton>
           ) : null}
           <Boton variante="secundaria" enviando={enviando} alTocar={ajustar}>
-            {aConfirmar ? textos.confirmar : textos.yaAjustado}
+            {aConfirmar === null ? textos.yaAjustado : textos.confirmar}
           </Boton>
         </div>
       ) : null}

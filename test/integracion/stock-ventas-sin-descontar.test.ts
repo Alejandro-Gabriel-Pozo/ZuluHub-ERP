@@ -97,7 +97,7 @@ describe.skipIf(base === null)("stock: ventas sin descontar", () => {
           motivo: "Error del cajero",
         }),
       );
-    return { e, deposito, ejemplarId, ponerDeVenta, existencia, anular };
+    return { e, deposito, articulo: a.articulo, ejemplarId, ponerDeVenta, existencia, anular };
   };
   const marcas = (empresa: string) =>
     m.contar(
@@ -168,6 +168,37 @@ describe.skipIf(base === null)("stock: ventas sin descontar", () => {
     await expect(resolver()).rejects.toMatchObject({
       constraint: "auditoria_empresa_sin_descontar_resuelto_uk",
     });
+  });
+
+  it("la fecha del conteo posterior es la jornada de la sucursal: a las 23:30 es ese día y a las 02:00, antes del corte, el anterior", async () => {
+    const v = await vendidoSinDeposito();
+    await v.ponerDeVenta();
+    await m.dueno.query("update sucursal set hora_de_corte = '04:00' where id = $1", [
+      v.e.sucursal,
+    ]);
+    // Un conteo nace abierto y después se aplica.
+    const conteo = async (cuando: string) => {
+      const id = nuevoId();
+      await m.dueno.query(
+        "insert into conteo_fisico (id, empresa_id, deposito_id, abierto_por, abierto_en) values ($1, $2, $3, $4, $5)",
+        [id, v.e.empresa, v.deposito, v.e.gerente.personaId, cuando],
+      );
+      await m.dueno.query(
+        "insert into conteo_registro (id, empresa_id, conteo_id, articulo_id, cantidad_contada, existencia_al_registrar, registrado_por, registrado_en) values ($1, $2, $3, $4, 10, 10, $5, $6)",
+        [nuevoId(), v.e.empresa, id, v.articulo, v.e.gerente.personaId, cuando],
+      );
+      await m.dueno.query(
+        "update conteo_fisico set estado = 'APLICADO', resuelto_por = $2, resuelto_en = $3 where id = $1",
+        [id, v.e.gerente.personaId, cuando],
+      );
+    };
+    const fecha = async () => (await lista(v.e)).filas[0]!.conteoPosterior;
+    // 23:30 del 4 de enero en Argentina (02:30 del 5 en UTC).
+    await conteo("2027-01-05T02:30:00Z");
+    expect(await fecha()).toBe("2027-01-04");
+    // 02:00 del 6 de enero en Argentina: todavía la jornada del 5.
+    await conteo("2027-01-06T05:00:00Z");
+    expect(await fecha()).toBe("2027-01-05");
   });
 
   it("si sigue sin depósito de venta, «Descontar» dice por qué y no escribe nada", async () => {

@@ -64,7 +64,7 @@ export function armarSinDescontar(
           ? textos.sinDetalle
           : textos.motivo(f.motivo),
       sePuedeDescontar: f.sePuedeDescontar,
-      aviso: f.conteoPosterior === null ? null : textos.conteo(f.conteoPosterior.slice(0, 10)),
+      aviso: f.conteoPosterior === null ? null : textos.conteo(f.conteoPosterior),
     })),
   };
 }
