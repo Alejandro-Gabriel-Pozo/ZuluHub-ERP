@@ -213,7 +213,6 @@ const DEL_ADMINISTRADOR_DE_RESERVAS = [
   "estadias.ajustar_precio",
   "estadias.dar_cortesia",
   "estadias.habilitar_consumos",
-  "estadias.marcar_no_show_anticipado",
   "tarifas.crear",
   "tarifas.editar",
   "tarifas.pausar",
@@ -424,6 +423,8 @@ const SOLO_DEL_GERENTE = [
   // La plantilla del presupuesto lleva el CBU que se imprime (piso SOLO_GERENTE de 0223; DEC-VEN-126).
   "presupuestos.configurar_documento",
   "presupuestos.cambiar_datos_de_cobro",
+  // «No se presentó» en la jornada de la entrada (DEC-RES-140; dueño: «antes, solo gerencia»), sin piso: delegable.
+  "estadias.marcar_no_show_anticipado",
 ] as const;
 
 /** Presupuestos (P2; SUPUESTO (DEC-VEN-117)): gerente y administrador. */

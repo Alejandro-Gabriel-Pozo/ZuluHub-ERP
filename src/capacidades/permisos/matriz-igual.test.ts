@@ -278,7 +278,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["estadias.cancelar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.registrar_salida", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.marcar_no_show", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
-  ["estadias.marcar_no_show_anticipado", ["GERENTE", "ADMINISTRADOR"]],
+  ["estadias.marcar_no_show_anticipado", ["GERENTE"]],
   ["armados.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["camas.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["armados.crear", ["GERENTE", "ADMINISTRADOR"]],
@@ -315,7 +315,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
 
 /** Cifras del congelado: filas, y cuántas acciones puede cada rol. */
 const FILAS = 290;
-const PUEDEN = { GERENTE: 290, ADMINISTRADOR: 262, OPERADOR: 100 } as const satisfies Record<
+const PUEDEN = { GERENTE: 290, ADMINISTRADOR: 261, OPERADOR: 100 } as const satisfies Record<
   RolDeEmpresa,
   number
 >;

@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "«Solo gerencia» (DEC-RES-140) es un permiso delegable de «no se presentó» el mismo día de la entrada: de fábrica gerente y administrador; el día usa el corte de la sucursal.",
-  "que_cambia": "Recepción no lo puede marcar en la jornada de la entrada salvo que se le dé el permiso. El texto del permiso es nuevo y va a la hoja del dueño.",
+  "decision": "«Solo gerencia» (DEC-RES-140) es un permiso delegable de «no se presentó» el mismo día de la entrada: de fábrica solo el gerente; el día usa el corte de la sucursal.",
+  "que_cambia": "Administración y recepción no lo pueden marcar en la jornada de la entrada salvo que se le dé el permiso. El texto del permiso es nuevo y va a la hoja del dueño.",
   "donde": "src/capacidades/permisos/permisos-de-reservas.ts; DEC-RES-140 (dueño, 29/12/2026, acta A-112 punto 4)."
 }

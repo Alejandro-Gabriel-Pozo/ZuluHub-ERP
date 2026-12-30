@@ -678,8 +678,9 @@ describe.skipIf(base === null)("reservas: estadías", () => {
       valor(await crear(hab, { entrada: dia(2), salida: dia(4) }));
     });
 
-    it("«no se presentó» con corte 04:00: hasta las 03:59 del día siguiente solo gerencia; desde las 04:00 también recepción, y dos a la vez dejan una marca", async () => {
+    it("«no se presentó» con corte 04:00: hasta las 03:59 del día siguiente solo el gerente; desde las 04:00 también recepción, y dos a la vez dejan una marca", async () => {
       const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const administrador = await sumarPersonaDeReservas(dueno, m, "ADMINISTRADOR");
       const corte = (hora: string) =>
         dueno.query("update sucursal set hora_de_corte = $2 where id = $1", [m.sucursal, hora]);
       const local = (d: number, hora: string) => new Date(`${dia(d)}T${hora}:00-03:00`);
@@ -693,6 +694,7 @@ describe.skipIf(base === null)("reservas: estadías", () => {
         expect(error(await marcar(m.ctx, local(2, "02:00")))).toBe("NO_SHOW_ANTICIPADO");
         for (const ahora of [local(2, "12:00"), local(3, "03:59")]) {
           expect(error(await marcar(operador, ahora))).toBe("SIN_PERMISO");
+          expect(error(await marcar(administrador, ahora))).toBe("SIN_PERMISO");
         }
         expect(await estadoDe(e.id)).toBe("CONFIRMADA");
         const [a, b] = await Promise.all([

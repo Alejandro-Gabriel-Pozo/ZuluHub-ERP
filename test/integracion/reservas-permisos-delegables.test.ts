@@ -18,7 +18,7 @@ import { nombreUnico } from "./unicos";
 
 /**
  * Todo permiso de Reservas se puede delegar al operador (dueño, 22/12/2026: «Los permisos tienen que ser delegables al operador igual»). Delegar es sumar la acción en Roles: lo único que lo
- * impide es un piso `SOLO_GERENTE` en la base o una acción que de fábrica sea solo del gerente (que no se marca delegable). Previene: que una acción nueva de Reservas quede bloqueada para
+ * impide es un piso `SOLO_GERENTE` en la base; una acción que de fábrica sea solo del gerente se avisa acá, salvo las que el dueño pidió así (`SOLO_GERENTE_DE_FABRICA`, sin piso: se delegan igual). Previene: que una acción nueva de Reservas quede bloqueada para
  * el operador por código. No ve: un tope por rol escrito dentro de un caso de uso (lo cubre la prueba de punta a punta para el precio y la cortesía).
  */
 const base = inject("baseDePruebas");
@@ -26,13 +26,22 @@ vi.setConfig({ testTimeout: 60_000 });
 
 const ACCIONES = Object.keys(MODULO_DE_RESERVAS.acciones) as (keyof typeof PERMISOS_DE_EMPRESA)[];
 
+/** De fábrica solo del gerente por decisión del dueño, delegables en un rol propio: «no se presentó» el mismo día de la entrada (DEC-RES-140). */
+const SOLO_GERENTE_DE_FABRICA: ReadonlySet<string> = new Set([
+  "estadias.marcar_no_show_anticipado",
+]);
+
 /** Las acciones que no se podrían delegar. */
 const noDelegables = (
   acciones: readonly string[],
   rolesDeFabrica: (accion: string) => readonly string[],
   soloGerente: ReadonlySet<string>,
 ): string[] =>
-  acciones.filter((a) => soloGerente.has(a) || !rolesDeFabrica(a).includes("ADMINISTRADOR"));
+  acciones.filter(
+    (a) =>
+      soloGerente.has(a) ||
+      (!SOLO_GERENTE_DE_FABRICA.has(a) && !rolesDeFabrica(a).includes("ADMINISTRADOR")),
+  );
 
 const deFabrica = (a: string): readonly string[] =>
   PERMISOS_DE_EMPRESA[a as keyof typeof PERMISOS_DE_EMPRESA];
@@ -77,7 +86,7 @@ describe.skipIf(base === null)("reservas: permisos delegables", () => {
       ahora: ahoraDeLaCorrida(),
     });
 
-  it("ninguna acción de Reservas tiene piso ni es solo del gerente, y un rol propio las admite todas", async () => {
+  it("ninguna acción de Reservas tiene piso, solo las que pidió el dueño son del gerente, y un rol propio las admite todas", async () => {
     const pisos = await dueno.query<{ accion: string }>(
       "select accion from piso_de_plataforma where tipo = 'SOLO_GERENTE'",
     );
