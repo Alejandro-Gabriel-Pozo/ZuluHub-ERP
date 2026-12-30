@@ -120,6 +120,13 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     marcadores: ["cliente"],
     largoMaximo: 160,
   },
+  // Dueño, 29/12/2026: seña facturada a otros datos, no se descuenta y se avisa. El texto lo resuelve la sesión con su criterio y se le muestra junto a los demás.
+  "fiscal.pantalla.sena_con_otros_datos": {
+    porDefecto:
+      "Hay {importe} de seña facturados con otros datos de cliente: esta factura no los descuenta. Para descontarlos, facturá con los mismos datos que la seña.",
+    marcadores: ["importe"],
+    largoMaximo: 200,
+  },
   "fiscal.pantalla.pendientes_titulo": { porDefecto: "Pendientes de facturar" },
   // Decisión 175 (lo menos posible) y el patrón del aviso vacío de `listado.html`; el vacío de comprobantes («Todavía no emitiste comprobantes») sería falso acá.
   "fiscal.pantalla.pendientes_vacio": { porDefecto: "No hay ventas pendientes de facturar" },
