@@ -118,6 +118,7 @@ import {
 } from "../../src/adaptadores/postgres/sesion";
 import type { AdminsDePlataforma } from "../../src/puertos/admins-de-plataforma";
 import type { ConstanciaSinRepetir } from "../../src/puertos/auditoria";
+import { armarNotaDeCreditoPendiente } from "../../src/composicion/facturacion-de-la-cobranza";
 import type { AuditoriaDePlataforma } from "../../src/puertos/auditoria-de-plataforma";
 import type { CargaDeAutorizacionDePlataforma } from "../../src/puertos/autorizacion-de-plataforma";
 import type { CargaDeAutorizacion } from "../../src/puertos/autorizacion";
@@ -254,6 +255,7 @@ export type TxDePrueba = Readonly<{
   /** Los tickets con un cobro vinculado a un comprobante cargado (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
   Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   TxDeIdentidad;
 
@@ -282,6 +284,7 @@ export function crearEntornoDePrueba(
       ...armarPiezasDeCajaEnTx(db),
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       saldadoDeVentas: armarSaldadoDeVentas(db),
+      notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
       facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),

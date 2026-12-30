@@ -1,3 +1,7 @@
+import {
+  crearLecturasDePendientesDeDescontar,
+  type LecturasDePendientesDeDescontar,
+} from "./pendientes-de-descontar";
 import type { Kysely } from "kysely";
 import type { ProductosParaStock } from "../../catalogo/publico";
 import type { StockDb } from "./esquema";
@@ -66,6 +70,7 @@ export type RepositoriosDeStock = Readonly<{
   excepcionesDeNegativoDeStock: LecturasDeExcepcionesDeNegativo;
   /** Los insumos que se vendieron sin artículo ni receta (DEC-STK-026): solo lectura de la auditoría del cierre. */
   coberturaDeConsumoDeStock: LecturasDeCoberturaDeConsumo;
+  pendientesDeStock: LecturasDePendientesDeDescontar;
 }>;
 
 export function crearRepositoriosDeStock(db: {
@@ -90,5 +95,6 @@ export function crearRepositoriosDeStock(db: {
     diferenciasObservadasDeStock: crearLecturasDeDiferenciaObservada(conexion),
     excepcionesDeNegativoDeStock: crearLecturasDeExcepcionesDeNegativo(conexion),
     coberturaDeConsumoDeStock: crearLecturasDeCoberturaDeConsumo(conexion),
+    pendientesDeStock: crearLecturasDePendientesDeDescontar(conexion),
   };
 }
