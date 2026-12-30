@@ -298,6 +298,27 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("lo cargado sin datos fiscales queda en pendientes: se entra desde Compras y con un DOBLE CLIC queda UNA confirmación con su crédito (DEC-COM-272)", async () => {
+    await conRol("GERENTE");
+    await ir("/compras");
+    await pagina.getByRole("link", { name: "Datos fiscales sin confirmar" }).click();
+    await pagina.waitForURL(/\/compras\/facturas\/sin-confirmar$/);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Confirmar datos fiscales" }).click();
+    await pagina
+      .getByRole("dialog")
+      .getByRole("button", { name: "Confirmar datos fiscales" })
+      .dblclick();
+    await pagina.getByText("No hay comprobantes pendientes.").waitFor();
+    expect(
+      await contar(
+        "select count(*) as n from confirmacion_fiscal_de_comprobante where empresa_id = $1 and credito_fiscal = 420",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("IVA impreso (A-68): fuera de la tolerancia pide el motivo y no guarda nada; con él, un DOBLE CLIC guarda UNA compra con el IVA del papel y el computable en su tope", async () => {
     const compras = await recepciones();
     await cargar();
