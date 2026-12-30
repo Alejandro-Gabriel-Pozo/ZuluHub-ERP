@@ -665,6 +665,8 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "devolucion_de_cobro_de_reserva",
       "resolucion_de_sena",
       "anulacion_de_resolucion_de_sena",
+      "politica_de_cancelacion",
+      "tramo_de_cancelacion",
       "tipo_de_habitacion_de_empresa",
     ];
     const DE_LOS_DISPARADORES = [
@@ -804,6 +806,10 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "factura_de_sena_de_un_pago",
       "sena_descontada_de_un_pago",
       "devolucion_de_cobro_de_reserva_de_un_pago",
+      // 0313: la política de cancelación.
+      "politica_de_cancelacion_persona_del_contexto",
+      "politica_de_cancelacion_momento",
+      "tramo_de_cancelacion_politica_cerrada",
       // 0312: retener la seña o dejarla a favor.
       "resolucion_de_sena_aislamiento",
       "resolucion_de_sena_persona_del_contexto",
