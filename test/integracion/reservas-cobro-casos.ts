@@ -16,6 +16,7 @@ import type { ContextoOperativo } from "../../src/contexto/contexto";
 import { cobrosDeSenaDeLaEstadiaEnTx } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
+import { encenderCobroDeSenas } from "./interruptor-apoyo";
 import { crearBaseAparte } from "./entorno";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { nombreUnico } from "./unicos";
@@ -57,6 +58,8 @@ export function casosDelCobroDeEstadia(): void {
       // El cobro de señas nace apagado: se enciende en las dos empresas, como lo haría la plataforma.
       await encender(e.empresa, 1, "1");
       await encender(otra.empresa, 1, "1");
+      await encenderCobroDeSenas(m, e.gerente);
+      await encenderCobroDeSenas(m, otra.gerente);
       caja = await m.cajaAbierta(e, { fondo: "0.00" });
       cobro = crearCobroDeReservas({
         transacciones: m.entorno as unknown as Transacciones<TxDeApp>,

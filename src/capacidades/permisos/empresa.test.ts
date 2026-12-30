@@ -196,6 +196,7 @@ const DEL_OPERADOR_DE_RESERVAS = [
   "consumos.anular",
   "estadias.cargar_consumo",
   "reservas.registrar_cobro",
+  "reservas.configurar_cobro_de_senas",
   "estadias.marcar_no_show",
   "estadias.pactar_precio",
   "estadias.registrar_entrada",

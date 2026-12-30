@@ -48,6 +48,7 @@ import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/fact
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
 import { comoEmpresa } from "./entorno";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
+import { encenderCobroDeSenas } from "./interruptor-apoyo";
 import { FECHA_DE_NEGOCIO, nuevoId, valorDe } from "./ventas-apoyo";
 
 /**
@@ -441,6 +442,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
          and not exists (select 1 from ajuste_de_perilla x where x.empresa_id = $1 and x.perilla = 'cobro_de_senas')`,
       [p.e.empresa, "2020-01-01T00:00:00Z"],
     );
+    await encenderCobroDeSenas(m, p.e.gerente);
     const caja = await m.cajaAbierta(p.e, { fondo: "0.00" });
     return valorDe(
       await crearCobroDeReservas(dependencias()).registrarCobroDeEstadia(p.e.gerente, {

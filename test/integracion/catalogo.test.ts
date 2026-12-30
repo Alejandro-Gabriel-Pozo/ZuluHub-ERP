@@ -336,6 +336,7 @@ const TABLAS_DE_NEGOCIO = [
   "devolucion_de_cobro_de_reserva", // 0310
   "resolucion_de_sena", // 0312
   "anulacion_de_resolucion_de_sena", // 0312
+  "interruptor_de_empresa", // 0322
   "politica_de_cancelacion", // 0313
   "tramo_de_cancelacion", // 0313
   "bloqueo", // 0172
@@ -759,6 +760,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "devolucion_de_cobro_de_reserva:SELECT", // 0310
           "resolucion_de_sena:SELECT", // 0312
           "anulacion_de_resolucion_de_sena:SELECT", // 0312
+          "interruptor_de_empresa:SELECT", // 0322
           "politica_de_cancelacion:SELECT", // 0313
           "tramo_de_cancelacion:SELECT", // 0313
           "bloqueo:SELECT", // 0172
@@ -3176,6 +3178,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "anulado_por",
             "anulado_en",
           ].map((c) => `anulacion_de_resolucion_de_sena.${c}`),
+          // 0322: lo que el negocio enciende o apaga
+          ...["id", "empresa_id", "clave", "numero", "encendido", "cambiado_por"].map(
+            (c) => `interruptor_de_empresa.${c}`,
+          ),
           ...["id", "empresa_id", "sucursal_id", "texto", "creada_por"].map(
             (c) => `politica_de_cancelacion.${c}`,
           ),

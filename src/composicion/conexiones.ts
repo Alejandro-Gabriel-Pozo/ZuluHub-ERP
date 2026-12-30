@@ -64,6 +64,8 @@ import {
   type LecturaDeSucursalBloqueada,
   type RepositorioDeEmpresas,
   type RepositorioDeSucursales,
+  crearRepositorioDeInterruptores,
+  type RepositorioDeInterruptores,
 } from "../modulos/empresas/publico";
 import {
   crearRepositorioDeAsignaciones,
@@ -158,6 +160,7 @@ export type TxDeApp = PiezasDeModulosEnTx &
   Readonly<{
     tenants: RepositorioDeTenants;
     empresas: RepositorioDeEmpresas;
+    interruptoresDeEmpresa: RepositorioDeInterruptores;
     sucursales: RepositorioDeSucursales;
     jornadas: ReturnType<typeof crearRepositorioDeJornadas>;
     /** La sucursal leída con `FOR SHARE`: dar de alta un punto de venta exige que siga abierta (el cierre concurrente espera). */
@@ -259,6 +262,7 @@ function armarTx(db: ConexionDeTx, c: Contexto, autorizacion: CargaDeAutorizacio
   return sumarCuentaDelComprobante({
     tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
     empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
+    interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
     sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
     jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
     sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),

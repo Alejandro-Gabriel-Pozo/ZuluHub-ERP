@@ -1,3 +1,4 @@
+import type { RepositorioDeInterruptores } from "../../empresas/publico";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirPerilla, type ErrorDePerilla } from "../../../capacidades/planes/derechos";
 import type { ClavePerilla } from "../../../capacidades/planes/perillas";
@@ -41,7 +42,10 @@ export type SalidaDeRegistrarCobro = Readonly<{
 
 /** La transacción del cobro, además, lee lo que el plan enciende. */
 export type TxDeCobroDeReservas = TxDeReservas &
-  Readonly<{ derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa"> }>;
+  Readonly<{
+    derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa">;
+    interruptoresDeEmpresa: Pick<RepositorioDeInterruptores, "ultimo">;
+  }>;
 
 export type DependenciasDeCobroDeReservas<Tx extends TxDeCobroDeReservas, E> = Readonly<{
   transacciones: Transacciones<Tx>;
@@ -129,6 +133,12 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
             { empresaId: contexto.empresaId },
           );
           if (!incluido.ok) return incluido;
+          // Además del plan, el negocio lo tiene que haber encendido (DEC-RES-137).
+          const interruptor = await tx.interruptoresDeEmpresa.ultimo(
+            contexto.empresaId,
+            "cobro_de_senas",
+          );
+          if (interruptor?.encendido !== true) return err("COBRO_DE_SENAS_APAGADO");
           if (estadia.estado === "CANCELADA" || estadia.estado === "NO_SHOW") {
             return err("ESTADIA_CERRADA");
           }

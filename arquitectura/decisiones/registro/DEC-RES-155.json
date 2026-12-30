@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-155",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El «Cobro de señas» lo enciende quien tiene un permiso propio, de fábrica solo el gerente; rige si además el plan lo incluye, y sin haberlo encendido está apagado.",
+  "que_cambia": "SUPUESTO el nombre del permiso, «Encender o apagar el cobro de señas», y que el plan es el tope (orquestador, 30/12). Las empresas que ya lo usaban lo tienen que encender.",
+  "donde": "src/capacidades/planes/interruptores-del-negocio.ts; migración 0322; DEC-RES-137."
+}

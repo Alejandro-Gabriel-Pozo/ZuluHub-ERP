@@ -58,6 +58,8 @@ import {
 } from "../../src/modulos/cierre/publico";
 import {
   crearRepositorioDeEmpresas,
+  crearRepositorioDeInterruptores,
+  type RepositorioDeInterruptores,
   crearRepositorioDeSucursales,
   type EmpresasDb,
   type RepositorioDeEmpresas,
@@ -192,6 +194,7 @@ export type TxDePrueba = Readonly<{
   db: Kysely<SinTablas>;
   tenants: RepositorioDeTenants;
   empresas: RepositorioDeEmpresas;
+  interruptoresDeEmpresa: RepositorioDeInterruptores;
   sucursales: RepositorioDeSucursales;
   /** La jornada de la sucursal y la foto de sus controles (E3b, 0026). */
   jornadas: RepositorioDeJornadas;
@@ -276,6 +279,7 @@ export function crearEntornoDePrueba(
       db,
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
+      interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
       sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
       jornadas: crearRepositorioDeJornadas(db.withTables<CierreDb>()),
       sucursalBloqueada: crearLecturaDeSucursalBloqueada(db.withTables<EmpresasDb>()),

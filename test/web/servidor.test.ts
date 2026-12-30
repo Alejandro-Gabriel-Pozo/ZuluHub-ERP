@@ -78,6 +78,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "configuracionPublicaDeHost",
       "consultaDePlatosCompartidosAnulados",
       "consultaDeStockNoDescontado",
+      "configuracionDeLaEmpresa",
       "consultasDeCaja",
       "consultasDeCatalogo",
       "consultasDeCierre",

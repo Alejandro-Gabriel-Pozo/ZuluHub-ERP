@@ -210,6 +210,7 @@
     "recepciones.confirmar": ["ADMINISTRADOR", "GERENTE"],
     "recepciones.registrar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "recepciones.ver": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "reservas.configurar_cobro_de_senas": ["GERENTE"],
     "reservas.registrar_cobro": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "roles.archivar": ["GERENTE"],
     "roles.crear": ["GERENTE"],
