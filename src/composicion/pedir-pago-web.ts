@@ -13,7 +13,10 @@ import type { Web } from "./web";
  * decide `enviarPedidoDePago`. Acá solo: sin el correo y la recepción configurados el pedido se arma sin mandarlo (DEC-COM-276), y del navegador salen solo la clave ligada, la nota y las facturas con su importe.
  */
 export type DependenciasDePedirPagoWeb = Readonly<{
-  casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "enviarPedidoDePago">;
+  casosDeUso: () => Pick<
+    ReturnType<Web["casosDeUsoDeCompras"]>,
+    "enviarPedidoDePago" | "actualizarPedidoDePago"
+  >;
   consultas: () => Pick<ReturnType<Web["consultasDeCompras"]>, "facturasPediblesDelProveedor">;
   envioConfigurado: () => boolean;
   respuesta: DependenciasDeRespuesta;
@@ -35,6 +38,8 @@ export type LoPedibleParaLaPantalla = Readonly<{
     pendiente: string;
     /** La etiqueta del pedido cerrado en el que ya se pidió («PP-000001»), o `null`. */
     pedidoCerrado: string | null;
+    /** Solo al actualizar un pedido: el importe que se propone. */
+    sugerido?: string;
   }>[];
 }>;
 
@@ -51,11 +56,16 @@ export function leerLoPedible(
   d: DependenciasDePedirPagoWeb,
   contexto: ContextoOperativo,
   proveedorId: string,
+  reemplaza?: string,
 ): Promise<Respuesta<LoPedibleParaLaPantalla>> {
   return accionDeCompras(
     d.respuesta,
-    { proveedorId },
-    (crudo) => leer(z.strictObject({ proveedorId: identificador }), crudo),
+    { proveedorId, reemplaza },
+    (crudo) =>
+      leer(
+        z.strictObject({ proveedorId: identificador, reemplaza: identificador.optional() }),
+        crudo,
+      ),
     async (entrada) => d.consultas().facturasPediblesDelProveedor(contexto, entrada),
     (salida) => ({
       proveedorNombre: salida.proveedorNombre,
@@ -71,6 +81,7 @@ export function leerLoPedible(
         vencimientoDePago: f.vencimientoDePago,
         pendiente: f.pendiente,
         pedidoCerrado: f.pedidoCerrado === null ? null : etiquetaDelPedido(f.pedidoCerrado),
+        ...(f.sugerido === undefined ? {} : { sugerido: f.sugerido }),
       })),
     }),
   );
@@ -93,5 +104,25 @@ export function pedirElPago(
       pedidos: salida.pedidos.length,
       pedidoSinCorreo: salida.pedidos.find((p) => !p.porCorreo)?.pedidoId ?? null,
     }),
+  );
+}
+
+const formaDeActualizar = forma.extend({ pedidoId: identificador });
+
+/** «Actualizar el importe» (DEC-COM-282): reemplaza el pedido frenado por uno con los importes que la persona confirma. */
+export function actualizarElPedido(
+  d: DependenciasDePedirPagoWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ pedidoId: string }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    (entrada) => leer(formaDeActualizar, entrada),
+    async (entrada) =>
+      d
+        .casosDeUso()
+        .actualizarPedidoDePago(contexto, { ...entrada, sinCorreo: !d.envioConfigurado() }),
+    (salida) => ({ pedidoId: salida.pedidoId }),
   );
 }

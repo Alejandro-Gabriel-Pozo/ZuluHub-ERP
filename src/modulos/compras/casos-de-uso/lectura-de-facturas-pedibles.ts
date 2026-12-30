@@ -2,6 +2,8 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { estadoDeLaCuentaDentro, type EstadoDeLaCuenta } from "./lectura-de-cuenta-bancaria";
 import { ok } from "../../../primitivas/resultado/resultado";
 import { crearDirectorioDePartes } from "../../clientes/publico";
+import { leerImporte } from "../dominio/decimal";
+import { esUuid } from "../dominio/identificadores";
 import type { DependenciasDeConsultasDeCompras, TxDeConsultasDeCompras } from "./contrato";
 import {
   conAlcanceTotal,
@@ -9,9 +11,13 @@ import {
   type FacturaAbiertaDelProveedor,
   type RLectura,
 } from "./lectura-de-pagos-a-cuenta";
-import { MAXIMO_DE_FACTURAS_DEL_PEDIDO, sePuedePedir } from "./pedibilidad";
+import { MAXIMO_DE_FACTURAS_DEL_PEDIDO, sePuedeActualizar, sePuedePedir } from "./pedibilidad";
 
 const directorio = crearDirectorioDePartes();
+
+/** SUPUESTO (DEC-COM-295): al actualizar se propone lo pedido antes, o lo que se debe si es menos; la persona lo puede cambiar. */
+const menorImporte = (a: string, b: string): string =>
+  (leerImporte(a) ?? 0n) <= (leerImporte(b) ?? 0n) ? a : b;
 
 /** Lo que necesita la pantalla de «pedir el pago» de un proveedor. */
 export type LoPedibleDelProveedor = Readonly<{
@@ -21,7 +27,8 @@ export type LoPedibleDelProveedor = Readonly<{
   /** 0281: cómo está la cuenta del proveedor, sin ningún número. */
   cuentaBancaria: EstadoDeLaCuenta;
   /** `pedidoCerrado`: el número del pedido cerrado en el que ya se pidió, para avisarlo; `null` si no hubo. */
-  facturas: readonly (FacturaAbiertaDelProveedor & Readonly<{ pedidoCerrado: number | null }>)[];
+  facturas: readonly (FacturaAbiertaDelProveedor &
+    Readonly<{ pedidoCerrado: number | null; sugerido?: string }>)[];
 }>;
 
 /**
@@ -31,22 +38,46 @@ export type LoPedibleDelProveedor = Readonly<{
 export function facturasPediblesDentro(
   tx: TxDeConsultasDeCompras,
   contexto: ContextoOperativo,
-  entrada: Readonly<{ proveedorId: string }>,
+  entrada: Readonly<{ proveedorId: string; reemplaza?: string | undefined }>,
   libro: DependenciasDeConsultasDeCompras["libroDeProveedores"],
 ): Promise<RLectura<LoPedibleDelProveedor>> {
   const { empresaId } = contexto;
   return conAlcanceTotal(tx, contexto, async () => {
     const abiertas = await facturasAbiertasDelProveedorDentro(tx, contexto, entrada, libro);
     if (!abiertas.ok) return abiertas;
+    // Al actualizar un pedido solo van sus facturas, con lo que se había pedido (sin pasar de lo que se debe hoy).
+    const suyas = new Map<string, string>();
+    const { reemplaza } = entrada;
+    if (reemplaza !== undefined) {
+      const viejo = esUuid(reemplaza) ? await tx.pedidosDePago.porId(empresaId, reemplaza) : null;
+      const vale =
+        viejo !== null &&
+        viejo.anulaA === null &&
+        viejo.proveedorId === entrada.proveedorId &&
+        (await tx.pedidosDePago.espejoDe(empresaId, viejo.id)) === null &&
+        (await sePuedeActualizar(tx, empresaId, viejo.id));
+      // Si el pedido ya no se puede actualizar, no se ofrece ninguna factura.
+      for (const l of vale ? await tx.pedidosDePago.lineasDe(empresaId, viejo.id) : []) {
+        suyas.set(l.comprobanteId, l.importe);
+      }
+    }
     const facturas: LoPedibleDelProveedor["facturas"][number][] = [];
     for (const factura of abiertas.valor) {
       if (facturas.length === MAXIMO_DE_FACTURAS_DEL_PEDIDO) break;
       const c = await tx.comprobantesDeProveedor.obtener(empresaId, factura.comprobanteId);
-      if (c === null || !(await sePuedePedir(tx, empresaId, c))) continue;
+      const pedidoAntes = suyas.get(factura.comprobanteId);
+      if (reemplaza !== undefined && pedidoAntes === undefined) continue;
+      if (c === null || !(await sePuedePedir(tx, empresaId, c, reemplaza))) continue;
       // Si se puede pedir y hay un pedido vigente, está cerrado.
       const anterior = await tx.pedidosDePago.pedidoVigenteDeLaFactura(empresaId, c.id);
       const pedido = anterior === null ? null : await tx.pedidosDePago.porId(empresaId, anterior);
-      facturas.push({ ...factura, pedidoCerrado: pedido?.numero ?? null });
+      facturas.push({
+        ...factura,
+        pedidoCerrado: pedido === null || pedido.id === reemplaza ? null : pedido.numero,
+        ...(pedidoAntes === undefined
+          ? {}
+          : { sugerido: menorImporte(pedidoAntes, factura.pendiente) }),
+      });
     }
     const nombres = await directorio.nombresParaMostrar(tx, empresaId, [entrada.proveedorId]);
     return ok({

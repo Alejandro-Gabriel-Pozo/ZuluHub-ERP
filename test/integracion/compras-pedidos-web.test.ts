@@ -101,6 +101,7 @@ describe.skipIf(base === null)("pedidos de pago: composición web", () => {
       "paraResolver",
       "pedidoId",
       "proveedor",
+      "proveedorId",
       "registradoEn",
       "total",
     ]);

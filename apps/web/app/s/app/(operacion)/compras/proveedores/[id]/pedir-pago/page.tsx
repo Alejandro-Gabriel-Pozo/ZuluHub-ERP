@@ -14,15 +14,24 @@ import { rutaDeLaFichaDelProveedor } from "../../../../../../../../ui/plantillas
 import { RUTA_DEL_DESTINATARIO_DE_PEDIDOS } from "../../../../../../../../ui/plantillas/compras/rutas-de-compras";
 import { Pila } from "../../../../../../../../ui/primitivas/Pila";
 import { Texto } from "../../../../../../../../ui/primitivas/Texto";
-import { pedirPagoAccion } from "../../../../../acciones-de-pedir-pago";
+import { actualizarPedidoAccion, pedirPagoAccion } from "../../../../../acciones-de-pedir-pago";
 
 // `/compras/proveedores/[id]/pedir-pago`: elegir las facturas de un proveedor y mandarle el pedido de pago a Administración. El id es lo único que viene de la dirección. Sin permiso o sin alcance sale el genérico; sin correo, recepción o destinatario el pedido se arma sin mandarlo. La clave del intento la fija la página y viaja ligada a la acción: un doble toque o un reintento es un solo pedido. Leer no escribe.
-export default async function PaginaDePedirElPago({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaDePedirElPago({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ actualiza?: string | string[] }>;
+}) {
   const { id } = await params;
+  // `?actualiza=<pedido>`: el mismo formulario, con las facturas de ese pedido; lo que se puede lo decide el servidor.
+  const { actualiza } = await searchParams;
+  const reemplaza = typeof actualiza === "string" ? actualiza : undefined;
   return pantallaDeOperacion(
     { titulo: "compras.compra.compras", actual: "proveedores" },
     async ({ contexto }) => {
-      const pedible = await cargarLoPedible(contexto, id);
+      const pedible = await cargarLoPedible(contexto, id, reemplaza);
       if (!pedible.ok) return <ErrorDelDetalle error={pedible.error} />;
       const textos = textosDePedirPago();
       const { proveedorNombre, porCorreo, hayDestinatario, facturas, cuentaBancaria } =
@@ -68,7 +77,11 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
           ) : (
             <FormularioDePedirPago
               proveedor={proveedorNombre ?? "—"}
-              accion={pedirPagoAccion.bind(null, id, nuevaClaveDeCuenta())}
+              accion={
+                reemplaza === undefined
+                  ? pedirPagoAccion.bind(null, id, nuevaClaveDeCuenta())
+                  : actualizarPedidoAccion.bind(null, id, reemplaza, nuevaClaveDeCuenta())
+              }
               facturas={facturasParaElegir(facturas)}
               rutaDeVuelta={rutaDeLaFichaDelProveedor(id)}
               textos={

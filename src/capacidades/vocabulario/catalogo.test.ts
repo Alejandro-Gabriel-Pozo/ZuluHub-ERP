@@ -419,8 +419,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // «+ Dar de alta otro» del selector de punto de venta (DEC-COM-289).
     // «Repartir por» y «Neto a repartir» del gasto en rubros (DEC-COM-296) y el aviso del rubro en cero.
     // El ajuste de saldo con un reintegro vigente (DEC-COM-297).
-
-    expect(Object.keys(de("compras"))).toHaveLength(502);
+    expect(Object.keys(de("compras"))).toHaveLength(503);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",

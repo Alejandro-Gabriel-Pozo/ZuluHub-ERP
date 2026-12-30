@@ -114,6 +114,11 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     usos: USO_DE_PEDIDOS,
     fuente: { decision: "DEC-COM-293" },
   },
+  "compras.pedidos_de_pago.actualizar_el_importe": {
+    porDefecto: "Actualizar el importe",
+    usos: USO_DE_PEDIDOS,
+    fuente: { decision: "DEC-COM-295" },
+  },
   "compras.pedidos_de_pago.no_va_por_correo": {
     porDefecto: "No se envía por correo.",
     usos: USO_DE_PEDIDOS,

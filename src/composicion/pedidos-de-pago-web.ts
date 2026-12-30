@@ -45,6 +45,7 @@ export type PedidoParaLaLista = Readonly<{
 
 export type PedidoParaLaFicha = PedidoParaLaLista &
   Readonly<{
+    proveedorId: string;
     nota: string | null;
     motivoDeAnulacion: string | null;
     facturas: readonly Readonly<{
@@ -125,6 +126,7 @@ export function fichaDelPedidoDePago(
     (entrada) => d.consultas().obtenerPedidoDePago(contexto, entrada),
     (p) => ({
       ...aLaLista(p),
+      proveedorId: p.proveedorId,
       nota: p.nota,
       motivoDeAnulacion: p.motivoDeAnulacion,
       faltanLosDatos: p.faltanLosDatos,

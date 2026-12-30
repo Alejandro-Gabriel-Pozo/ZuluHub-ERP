@@ -3,7 +3,6 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok } from "../../../primitivas/resultado/resultado";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../dominio/identificadores";
-import { MOTIVOS_DEL_ENVIO } from "../dominio/motivos-del-envio";
 import { autorizar, exigirAlcanceDeTodas, traducir } from "./comun";
 import { DECLARACIONES } from "./declaraciones";
 import {
@@ -16,6 +15,7 @@ import {
   type TxConTrabajos,
 } from "./enviar-pedido-de-pago";
 import type { ErrorDeCompras } from "./errores";
+import { sePuedeActualizar } from "./pedibilidad";
 import { anularPedidoEnTx } from "./pedidos-de-pago";
 
 /** El motivo que queda en la anulación del pedido reemplazado. */
@@ -91,13 +91,7 @@ export function armarActualizarPedidoDePago(dependencias: DependenciasDeCompras)
             if ((await tx.pedidosDePago.espejoDe(empresaId, pedido.id)) !== null) {
               return err("PEDIDO_DE_PAGO_YA_ANULADO");
             }
-            const envios = await tx.pedidosDePago.enviosDe(empresaId, pedido.id);
-            const ultimo = envios.at(-1);
-            if (
-              envios.some((e) => e.resultado === "ENVIADO") ||
-              ultimo?.resultado !== "FALLO_DEFINITIVO" ||
-              ultimo.motivo !== MOTIVOS_DEL_ENVIO.DEUDA_CAMBIADA
-            ) {
+            if (!(await sePuedeActualizar(tx, empresaId, pedido.id))) {
               return err("PEDIDO_DE_PAGO_INVALIDO");
             }
             await anularPedidoEnTx(tx, contexto, pedido, MOTIVO_DE_IMPORTE_ACTUALIZADO, persona);
