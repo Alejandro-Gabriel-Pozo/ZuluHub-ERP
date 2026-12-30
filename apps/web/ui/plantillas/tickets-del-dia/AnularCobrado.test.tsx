@@ -6,6 +6,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
+import { resolverPendiente } from "../../patrones/pendientes-de-confirmar";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
@@ -26,6 +27,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 beforeEach(() => {
   router.push.mockReset();
   router.refresh.mockReset();
+  // Lo «sin confirmar» vive en la memoria de la página (DEC-VEN-171): un envío que un test deja en vuelo no pasa al siguiente.
+  resolverPendiente(`anulacion:${UUID}`, "HECHO");
 });
 afterEach(() => {
   restaurarConexion();

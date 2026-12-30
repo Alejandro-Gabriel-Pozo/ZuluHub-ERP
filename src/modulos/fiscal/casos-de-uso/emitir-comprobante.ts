@@ -54,7 +54,7 @@ import {
 
 /**
  * Emitir a mano (spec H7 facturación §B.4.1 y §B.4.3): una factura (`emitirComprobanteManual`), una nota de crédito (`emitirNotaDeCredito`) o una de débito (`emitirNotaDeDebito`). Cada uno exige SU acción al guard (§C: la NC es
- * `notas_de_credito.emitir`; la factura y la ND, `comprobantes.emitir_manual`), y comparten el cuerpo, en UNA transacción SERIALIZABLE: 
+ * `notas_de_credito.emitir`; la factura y la ND, `comprobantes.emitir_manual`), y comparten el cuerpo, en UNA transacción SERIALIZABLE:
  *  1. Guard. 2. La empresa opera. 3. Repetición: un comprobante con origen `(MANUAL, clave)` en CUALQUIER estado con la misma
  *     huella del pedido devuelve ese (`yaExistia`, sin escribir ni auditar); con otra huella, `CLAVE_REUTILIZADA`. 4. El punto de
  *     venta (activo, emisor activo), los datos fiscales VIGENTES del emisor, sus domicilios y un certificado `VIGENTE` y no vencido
