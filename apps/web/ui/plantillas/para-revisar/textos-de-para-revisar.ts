@@ -19,9 +19,9 @@ export function textosDeParaRevisar() {
     desmarcar: texto({}, "para_revisar.desmarcar"),
     revisadoPor: texto({}, "para_revisar.revisado_por"),
     laRevisaOtraPersona: texto({}, "para_revisar.la_revisa_otra_persona"),
-    sinRevisar: (cantidad: string) => texto({ cantidad }, "para_revisar.sin_revisar"),
+    sinRevisar: (cantidad: string) => texto({}, "para_revisar.sin_revisar", { cantidad }),
     sinRevisarPropias: (cantidad: string) =>
-      texto({ cantidad }, "para_revisar.sin_revisar_propias"),
+      texto({}, "para_revisar.sin_revisar_propias", { cantidad }),
     tipos: {
       STOCK_NEGATIVO: texto({}, "para_revisar.tipo.stock_negativo"),
       LOTE_VENCIDO: texto({}, "para_revisar.tipo.lote_vencido"),
