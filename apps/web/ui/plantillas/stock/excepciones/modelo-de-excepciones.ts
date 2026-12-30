@@ -16,6 +16,7 @@ type ExcepcionDeLaComposicion = Readonly<{
 export type ExcepcionesDeLaComposicion = Readonly<{
   fecha: string;
   filas: readonly ExcepcionDeLaComposicion[];
+  platosCompartidos: readonly Readonly<{ id: string; numero: number; producto: string }>[];
 }>;
 
 type FilaDeExcepcion = Readonly<{
@@ -29,6 +30,7 @@ export type VistaDeExcepciones = Readonly<{
   accion: string;
   fecha: string;
   filas: readonly FilaDeExcepcion[];
+  platosCompartidos: readonly Readonly<{ id: string; producto: string; ticket: string }>[];
 }>;
 
 /** Lo que vino en la dirección: solo `fecha`, y solo si es un texto (el servidor valida su forma). */
@@ -39,7 +41,11 @@ export function leerLasExcepciones(
   return typeof fecha === "string" && fecha !== "" ? { fecha } : {};
 }
 
-export function armarLasExcepciones(dato: ExcepcionesDeLaComposicion): VistaDeExcepciones {
+/** `rotuloDelTicket` es el texto aprobado con su marcador `{numero}`. */
+export function armarLasExcepciones(
+  dato: ExcepcionesDeLaComposicion,
+  rotuloDelTicket: (numero: number) => string,
+): VistaDeExcepciones {
   return {
     accion: RUTAS_DE_STOCK.excepciones,
     fecha: dato.fecha,
@@ -48,6 +54,11 @@ export function armarLasExcepciones(dato: ExcepcionesDeLaComposicion): VistaDeEx
       nombre: f.nombre ?? "",
       deposito: f.deposito ?? "",
       existencia: formatearCantidad(f.existenciaResultante),
+    })),
+    platosCompartidos: dato.platosCompartidos.map((p) => ({
+      id: p.id,
+      producto: p.producto,
+      ticket: rotuloDelTicket(p.numero),
     })),
   };
 }

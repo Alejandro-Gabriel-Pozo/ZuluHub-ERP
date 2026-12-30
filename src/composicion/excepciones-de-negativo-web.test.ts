@@ -29,10 +29,17 @@ const fila = (cambios: Record<string, unknown> = {}) => ({
 const montar = (
   lista: () => unknown = () => ok({ estado: "LISTA", fecha: "2026-12-10", filas: [fila()] }),
   depositos: () => unknown = () => ok([{ id: D1, nombre: "Cocina", activo: true }]),
+  platos: () => unknown = () => ok([]),
 ) => {
   const llamadas: { que: string; entrada: unknown }[] = [];
   const registros: string[] = [];
   const d = {
+    platosCompartidos: () => ({
+      platosCompartidosAnulados: (_c: unknown, entrada: unknown) => {
+        llamadas.push({ que: "platos", entrada });
+        return Promise.resolve(platos());
+      },
+    }),
     consultas: () => ({
       listarDepositos: (_c: unknown, entrada: unknown) => {
         llamadas.push({ que: "depositos", entrada });
@@ -49,6 +56,23 @@ const montar = (
 };
 
 describe("excepcionesDelDia", () => {
+  it("dado un día, cuando se arma, entonces pide los platos compartidos del MISMO día y sucursal y los entrega", async () => {
+    const caso = { id: "c:r", numero: 12, producto: "Gaseosa" };
+    const { d, llamadas } = montar(undefined, undefined, () => ok([caso]));
+    const r = await excepcionesDelDia(d, contexto, SUC, {});
+    if (!r.ok) throw new Error("debía salir");
+    expect(llamadas.find((x) => x.que === "platos")?.entrada).toStrictEqual({
+      sucursalId: SUC,
+      fecha: "2026-12-10",
+    });
+    expect(r.dato.platosCompartidos).toEqual([caso]);
+  });
+
+  it("dado que la lectura de los platos se rechaza, cuando se arma, entonces no sale el reporte como si no hubiera casos", async () => {
+    const { d } = montar(undefined, undefined, () => err("SIN_PERMISO"));
+    expect((await excepcionesDelDia(d, contexto, SUC, {})).ok).toBe(false);
+  });
+
   it("dado ningún día en el pedido, cuando se arma, entonces deja que la consulta ponga la jornada de hoy de la sucursal (no calcula el día acá) y nombra el depósito de cada fila", async () => {
     const { d, llamadas } = montar();
     const r = await excepcionesDelDia(d, contexto, SUC, {});
@@ -60,6 +84,7 @@ describe("excepcionesDelDia", () => {
     // Los nombres de los depósitos salen de la lista de ESTA sucursal.
     expect(llamadas.find((x) => x.que === "depositos")?.entrada).toStrictEqual({ sucursalId: SUC });
     expect(r.dato).toEqual({
+      platosCompartidos: [],
       fecha: "2026-12-10",
       filas: [
         {
@@ -76,7 +101,10 @@ describe("excepcionesDelDia", () => {
   it("dado un día pedido, cuando se arma, entonces lo respeta tal cual", async () => {
     const { d, llamadas } = montar(() => ok({ estado: "LISTA", fecha: "2026-12-01", filas: [] }));
     const r = await excepcionesDelDia(d, contexto, SUC, { fecha: "2026-12-01" });
-    expect(r).toEqual({ ok: true, dato: { fecha: "2026-12-01", filas: [] } });
+    expect(r).toEqual({
+      ok: true,
+      dato: { fecha: "2026-12-01", filas: [], platosCompartidos: [] },
+    });
     expect(llamadas.find((x) => x.que === "excepciones")?.entrada).toMatchObject({
       fecha: "2026-12-01",
     });

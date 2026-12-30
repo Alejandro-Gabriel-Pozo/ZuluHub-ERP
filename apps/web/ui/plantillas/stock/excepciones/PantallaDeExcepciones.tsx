@@ -11,11 +11,12 @@ export type PropsDePantallaDeExcepciones = Readonly<{
     deposito: string;
     existencia: string;
     vacio: string;
+    platosCompartidos: string;
   }>;
 }>;
 
 /**
- * «Excepciones» (DEC-STK-025): el día elegido y una tarjeta por artículo que quedó en negativo (cuál, en qué depósito y cuánto existe). Es para mirar: no guarda nada ni cambia el control ni las
+ * «Excepciones» (DEC-STK-025): el día elegido y una tarjeta por artículo que quedó en negativo (cuál, en qué depósito y cuánto existe). Abajo, solo si los hay, los platos compartidos de tickets anulados (DEC-STK-031). Es para mirar: no guarda nada ni cambia el control ni las
  * ventas. Los textos llegan resueltos.
  */
 export function PantallaDeExcepciones({ vista, textos }: PropsDePantallaDeExcepciones) {
@@ -47,6 +48,19 @@ export function PantallaDeExcepciones({ vista, textos }: PropsDePantallaDeExcepc
             </li>
           ))}
         </ul>
+      )}
+      {vista.platosCompartidos.length === 0 ? null : (
+        <section>
+          <h2 className={estilos["titulo"]}>{textos.platosCompartidos}</h2>
+          <ul className={estilos["lista"]} aria-label={textos.platosCompartidos}>
+            {vista.platosCompartidos.map((plato) => (
+              <li key={plato.id} className={estilos["tarjeta"]}>
+                <strong className={estilos["titulo"]}>{plato.producto}</strong>
+                <span>{plato.ticket}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

@@ -4,10 +4,15 @@
 export { DECLARACIONES as DECLARACIONES_DE_VENTAS } from "./casos-de-uso/declaraciones";
 export {
   DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
+  DECLARACIONES_DE_PLATOS_COMPARTIDOS_ANULADOS,
   DECLARACIONES_DE_STOCK_NO_DESCONTADO,
 } from "./consultas/declaraciones";
 export { crearCasosDeUsoDeVentas, type CasosDeUsoDeVentas } from "./casos-de-uso/casos-de-uso";
 export { crearConsultasDeVentas, type ConsultasDeVentas } from "./consultas/consultas";
+export {
+  crearConsultaDePlatosCompartidosAnulados,
+  type PlatoCompartidoAnulado,
+} from "./consultas/platos-compartidos-anulados";
 export {
   crearConsultaDeStockNoDescontado,
   type LecturaDeStockNoDescontado,

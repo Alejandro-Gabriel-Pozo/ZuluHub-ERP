@@ -22,7 +22,7 @@ export type TxDeConsultasDeVentas = LecturasDeCatalogo &
   TxDeLecturaDeCaja &
   Readonly<{
     lecturasDeVentas: LecturasDeVentas;
-    cuentas: Pick<RepositorioDeCuentas, "obtener" | "lineasDeCuenta">;
+    cuentas: Pick<RepositorioDeCuentas, "obtener" | "lineasDeCuenta" | "partesCompartidas">;
     /** El servicio abierto de la sucursal (0119). */
     servicios: Pick<
       RepositorioDeServicios,
