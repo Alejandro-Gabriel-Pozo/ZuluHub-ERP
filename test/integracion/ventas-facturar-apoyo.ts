@@ -15,7 +15,6 @@ import {
   crearEscenario as crearEscenarioDeFacturacion,
   type Escenario as EscenarioFiscal,
 } from "./facturacion-apoyo";
-import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import {
   nuevaClave,
   nuevoId,
@@ -58,12 +57,7 @@ export async function escenarioFacturable(
     persona,
     emisor: fila.emisor,
   };
-  // Rigen desde el reloj de la corrida: en los últimos 20 minutos del día ese reloj va una hora atrás del de la base, y con `now()`
-  // los datos fiscales todavía «no regían» al facturar (SIN_DATOS_FISCALES_VIGENTES).
-  const fiscal = await crearEscenarioDeFacturacion(m.dueno, {
-    mundo,
-    vigenteDesde: ahoraDeLaCorrida(),
-  });
+  const fiscal = await crearEscenarioDeFacturacion(m.dueno, { mundo });
   await cargarCertificado(m.propia.base, fiscal, "HOMOLOGACION");
   const pvDeOtraSucursal = await crearPuntoDeVenta(m.dueno, mundo, {
     numero: 2,
