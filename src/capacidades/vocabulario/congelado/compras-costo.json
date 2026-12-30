@@ -142,7 +142,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-276"
+      "decision": "DEC-COM-293"
     }
   },
   "compras.pedidos_de_pago.marcar_por_otro_medio": {
@@ -155,7 +155,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-COM-276"
+      "decision": "DEC-COM-293"
     }
   },
   "compras.pedidos_de_pago.no_se_pudo_enviar": {

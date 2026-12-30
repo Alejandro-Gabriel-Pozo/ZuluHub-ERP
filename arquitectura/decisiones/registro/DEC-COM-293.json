@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-293",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Textos nuevos del pedido de pago sin correo: el aviso Falta el destinatario y el botón Marcar enviado por otro medio.",
+  "que_cambia": "Qué lee quien pide un pago cuando el sistema no puede mandar el correo. Van a la hoja del dueño; cambiarlos es editar dos textos.",
+  "donde": "Arman las palabras del dueño de DEC-COM-276; src/capacidades/vocabulario/textos-de-respuestas-de-pedidos.ts."
+}
