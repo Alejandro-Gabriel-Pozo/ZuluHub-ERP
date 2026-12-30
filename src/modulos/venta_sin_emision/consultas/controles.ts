@@ -6,7 +6,7 @@ import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/pedido-de-comprobante";
-import { centavosDeUnImporte } from "../dominio/desglose";
+import { centavosDeUnImporte } from "../../../primitivas/comprobante-fiscal/desglose";
 import type { DependenciasDeVentaSinEmision, TxDeVentaSinEmision } from "../casos-de-uso/contrato";
 import type { ErrorDeVentaSinEmision } from "../casos-de-uso/errores";
 import { armarConsultasDeComprobantes } from "./comprobantes";

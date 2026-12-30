@@ -30,18 +30,6 @@ const usoDeCorregir = (nombre: string): UsosDeTexto => [
   { como: "FUNCION", archivo: ARCHIVO_DE_CORREGIR, nombre },
 ];
 const DE_LA_MAQUETA: FuenteDeTexto = { decision: "DEC-CVC-012" };
-const ARCHIVO_DE_LOS_COBROS = "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts";
-const usoDeLosCobros: UsosDeTexto = [
-  { como: "FUNCION", archivo: ARCHIVO_DE_LOS_COBROS, nombre: "textosDeCobros" },
-];
-/** CVC-3, el selector de cobros: los textos de la maqueta v14. */
-const delSelector = (porDefecto: string, fuente: FuenteDeTexto = DE_LA_MAQUETA) => ({
-  porDefecto,
-  usos: usoDeLosCobros,
-  fuente,
-});
-/** CVC-3: los que la maqueta no redacta, aceptados por delegación (DEC-CVC-065). */
-const DEL_SELECTOR: FuenteDeTexto = { decision: "DEC-CVC-065" };
 const ARCHIVO_DE_LA_LISTA =
   "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts";
 const usoDeLaLista = (nombre: string): UsosDeTexto => [
@@ -401,54 +389,4 @@ export const TEXTOS_DE_VENTA_SIN_EMISION = {
     usos: usoDeLaLista("textosDeComprobantesCargados"),
     fuente: { decision: "DEC-CVC-039" },
   },
-  // CVC-3: «Elegir cobros», vincular y desvincular.
-  "ventas_cargadas.cobros.titulo": delSelector("Cobros de esta factura"),
-  "ventas_cargadas.cobros.elegir": delSelector("Elegir cobros"),
-  "ventas_cargadas.cobros.para_vincular": delSelector("Cobros para vincular"),
-  "ventas_cargadas.cobros.vincular": delSelector("Vincular"),
-  "ventas_cargadas.cobros.tipo": delSelector("Tipo de cobro"),
-  "ventas_cargadas.cobros.ingreso_de_dinero": delSelector("Ingreso de dinero"),
-  "ventas_cargadas.cobros.ticket": delSelector("Ticket"),
-  "ventas_cargadas.cobros.ticket_numero": {
-    ...delSelector("Ticket {numero}"),
-    marcadores: ["numero"],
-  },
-  "ventas_cargadas.cobros.ya_esta_en": {
-    ...delSelector("Ya está en la factura {numero}"),
-    marcadores: ["numero"],
-  },
-  "ventas_cargadas.cobros.buscar": delSelector("Buscar por número o importe"),
-  "ventas_cargadas.cobros.sin_cobros": delSelector(
-    "Sin cobros vinculados: elegí el medio de pago.",
-  ),
-  "ventas_cargadas.cobros.queda_sin_cobro": delSelector(
-    "Esta factura queda sin cobro vinculado hasta que se registre el cobro.",
-    { decision: "DEC-CVC-015" },
-  ),
-  "ventas_cargadas.cobros.medio_derivado": delSelector("Sale de los cobros vinculados."),
-  "ventas_cargadas.cobros.diferencia_contra_la_caja": delSelector("Diferencia contra la caja"),
-  "ventas_cargadas.cobros.vinculados": delSelector("Cobros vinculados"),
-  "ventas_cargadas.cobros.seleccionado": delSelector("Seleccionado", DEL_SELECTOR),
-  "ventas_cargadas.cobros.total_de_la_factura": delSelector("Total de la factura", DEL_SELECTOR),
-  "ventas_cargadas.cobros.diferencia": delSelector("Diferencia", DEL_SELECTOR),
-  "ventas_cargadas.cobros.desvincular": delSelector("Desvincular", DEL_SELECTOR),
-  "ventas_cargadas.cobros.suma": delSelector("Suma de cobros", DEL_SELECTOR),
-  "ventas_cargadas.cobros.vacio": delSelector("No hay cobros para vincular.", DEL_SELECTOR),
-  "ventas_cargadas.lista.sin_cobro_vinculado": {
-    porDefecto: "Sin cobro vinculado",
-    usos: usoDeLaLista("textosDeComprobantesCargados"),
-    fuente: DE_LA_MAQUETA,
-  },
-  "ventas_cargadas.error.cobro_ya_vinculado": delSelector(
-    "Ese cobro ya está en otra factura. Elegí otro.",
-    DEL_SELECTOR,
-  ),
-  "ventas_cargadas.error.cobro_en_nota_de_credito": delSelector(
-    "A una nota de crédito no se le vinculan cobros. Vinculalo a la factura.",
-    DEL_SELECTOR,
-  ),
-  "ventas_cargadas.error.unico_cobro": delSelector(
-    "Para cambiar el único cobro, corregí la factura.",
-    DEL_SELECTOR,
-  ),
 } as const;

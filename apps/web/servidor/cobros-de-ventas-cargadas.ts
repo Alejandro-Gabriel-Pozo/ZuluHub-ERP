@@ -19,6 +19,7 @@ import {
 } from "../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { textosDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -77,3 +78,21 @@ export async function desvincularElCobroDeLaPantalla(
   refrescar(comprobanteId);
   return { error: respuesta.ok ? null : respuesta.error };
 }
+
+/**
+ * El cobro que dice el formulario: un medio, «Pendiente de cobro», los cobros de caja elegidos (cada uno llega como «id|importe»; el servidor valida todo) o, al corregir sin tocarlo, conservar el del anterior.
+ */
+export const cobroDelFormulario = (medio: string, datos: FormData) =>
+  medio === "PENDIENTE"
+    ? { tipo: "A_CUENTA" }
+    : medio === "CONSERVAR"
+      ? { tipo: "CONSERVAR" }
+      : medio === "COBROS"
+        ? {
+            tipo: "COBROS",
+            cobros: textosDe(datos, "cobroElegido").map((par) => {
+              const [cobroId = "", importeCubierto = ""] = par.split("|");
+              return { cobroId, importeCubierto };
+            }),
+          }
+        : { tipo: "MEDIO", medioDePagoId: medio };

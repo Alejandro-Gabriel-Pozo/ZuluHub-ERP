@@ -12,7 +12,7 @@ import {
   entradaDeCobrosParaVincular,
   entradaDeDesvincularCobro,
   entradaDeVincularCobros,
-} from "./entradas-de-venta-sin-emision";
+} from "./entradas-de-cobros-de-venta-cargada";
 import { accionDeVentaSinEmision } from "./errores-de-venta-sin-emision";
 import type { Web } from "./web";
 

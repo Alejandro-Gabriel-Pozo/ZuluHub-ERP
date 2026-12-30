@@ -13,21 +13,14 @@ import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.c
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
-import { ClienteYTickets } from "./ClienteYTickets.cliente";
-import { CobrosDelFormulario } from "./CobrosDelFormulario.cliente";
-import { SelectorDeCobros } from "./SelectorDeCobros.cliente";
-import { repartir, type BuscarCobros, type CobroElegido } from "./modelo-de-cobros";
+import { useCobroDeLaCarga, type CobrosDeLaCorreccion } from "./CobrosDelFormulario.cliente";
+import type { BuscarCobros } from "./modelo-de-cobros";
 import type { TextosDeCobros } from "./textos-de-cobros";
-import type {
-  ClienteParaElegir,
-  ResultadoDeClientes,
-  ResultadoDeTickets,
-} from "./modelo-de-cliente-y-tickets";
+import type { ResultadoDeClientes, ResultadoDeTickets } from "./modelo-de-cliente-y-tickets";
 import { BuscadorDeFacturaDeLaNota } from "./BuscadorDeFacturaDeLaNota.cliente";
 import {
   CLASES_DE_LA_CARGA,
   COBRO_CONSERVADO,
-  COBRO_PENDIENTE,
   letraDelTipo,
   letrasDelPunto,
   numeroSugerido,
@@ -63,15 +56,8 @@ export type PropsDeFormularioDeCargaDeComprobante = Readonly<{
   /** Adónde lleva «Cargar otro»: la misma pantalla, que abre con otro id de intento. */
   rutaDeCargar: string;
   /** Con valores iniciales y textos de corrección el formulario CORRIGE una factura (CVC-3d-2b): precargado, con motivo, sin elegir la clase ni el cobro. */
-  correccion?: Readonly<{
-    inicial: ValoresInicialesDeLaCarga;
-    textos: TextosDeLaCorreccion;
-    /** La factura que se reemplaza (sus cobros figuran como propios en el selector). */
-    comprobanteId: string;
-    /** Los cobros que tiene hoy y el total con el que los cubre. */
-    cobros: readonly CobroElegido[];
-    total: string;
-  }>;
+  correccion?: CobrosDeLaCorreccion &
+    Readonly<{ inicial: ValoresInicialesDeLaCarga; textos: TextosDeLaCorreccion }>;
 }>;
 
 const SIN_RESULTADO: ResultadoDeLaCarga = { error: null, guardado: null };
@@ -112,15 +98,7 @@ export function FormularioDeCargaDeComprobante({
   const [renglones, setRenglones] = useState<readonly RenglonDeLaCarga[]>(
     inicial?.renglones ?? [renglonNuevo(datos, 0)],
   );
-  const [eligiendoCobros, setEligiendoCobros] = useState(false);
-  const teniaCobros = (correccion?.cobros.length ?? 0) > 0;
-  // Al corregir una factura con cobros, sacarlos todos obliga a elegir el medio; sin cobros previos se conserva el que tenía.
-  const [cobro, setCobro] = useState(
-    correccion === undefined || teniaCobros ? "" : COBRO_CONSERVADO,
-  );
-  const [elegidos, setElegidos] = useState<readonly CobroElegido[]>(correccion?.cobros ?? []);
   const [motivo, setMotivo] = useState("");
-  const [cliente, setCliente] = useState<ClienteParaElegir | null>(inicial?.cliente ?? null);
   const [documento, setDocumento] = useState(inicial?.documento ?? "");
   const [nombre, setNombre] = useState(inicial?.nombre ?? "");
   const [cae, setCae] = useState(inicial?.cae ?? "");
@@ -131,29 +109,25 @@ export function FormularioDeCargaDeComprobante({
   const sugerido =
     letra === "" ? null : numeroSugerido(datos, puntoId, letra as LetraDeLaCarga, clase);
   const totales = letra === "" ? null : totalesDeLaCarga(letra as LetraDeLaCarga, renglones, clase);
-  const admiteCobros = clase !== "NOTA_CREDITO";
-  const conCobros = admiteCobros && elegidos.length > 0;
-  const reparto = totales === null || !conCobros ? null : repartir(totales.total, elegidos);
-  // Corregir sin tocar los cobros ni el total los deja exactamente como estaban.
-  const sinTocarLosCobros =
-    correccion !== undefined &&
-    totales?.total === correccion.total &&
-    elegidos.length === correccion.cobros.length &&
-    elegidos.every((e) => correccion.cobros.some((c) => c.cobroId === e.cobroId));
-  const cobroQueViaja = conCobros ? (sinTocarLosCobros ? COBRO_CONSERVADO : "COBROS") : cobro;
+  const cobroDeLaCarga = useCobroDeLaCarga({
+    datos,
+    clase,
+    total: totales?.total ?? null,
+    correccion,
+    textos,
+    textosDeCobros,
+    buscarCobros,
+    fecha,
+    inicial,
+    buscarClientes,
+    buscarTickets,
+  });
+  const { cobroQueViaja } = cobroDeLaCarga;
   // El total que se ve es el que viaja (el servidor lo recalcula y rechaza si no cierra); se agrega acá, dentro de la acción, para que el estado del envío siga a la acción de React.
   const [resultado, enviar, enviando] = useActionState(
     (previo: ResultadoDeLaCarga, formData: FormData) => {
       formData.set("total", totales?.total ?? "");
-      // Conservar el cobro es no mandar nada: el servidor lo toma así.
-      if (cobroQueViaja === COBRO_CONSERVADO) formData.delete("cobro");
-      else formData.set("cobro", cobroQueViaja);
-      formData.delete("cobroElegido");
-      if (cobroQueViaja === "COBROS") {
-        for (const c of reparto?.cubiertos ?? []) {
-          formData.append("cobroElegido", `${c.cobroId}|${c.importeCubierto}`);
-        }
-      }
+      cobroDeLaCarga.ponerEnElFormulario(formData);
       return accion(previo, formData);
     },
     SIN_RESULTADO,
@@ -363,48 +337,7 @@ export function FormularioDeCargaDeComprobante({
                 <Texto>{`${textos.total}: ${totales.total}`}</Texto>
               </Pila>
             )}
-            {admiteCobros ? (
-              <CobrosDelFormulario
-                elegidos={elegidos}
-                alElegir={setElegidos}
-                alPedirElegir={() => {
-                  setEligiendoCobros(true);
-                }}
-                reparto={reparto}
-                total={totales?.total ?? ""}
-                seElijeElMedio={correccion === undefined || teniaCobros}
-                textos={textosDeCobros}
-              />
-            ) : null}
-            {conCobros || (correccion !== undefined && !teniaCobros) ? null : (
-              <Selector
-                dato="cobro-de-la-carga-de-comprobante"
-                etiqueta={textos.medioDePago}
-                nombre="cobro"
-                valor={cobro}
-                alCambiar={setCobro}
-                textoDeElegir={textos.elegir}
-                opciones={[
-                  ...datos.medios.map((m) => ({ valor: m.id, etiqueta: m.nombre ?? m.tipo })),
-                  { valor: COBRO_PENDIENTE, etiqueta: textos.pendienteDeCobro },
-                ]}
-              />
-            )}
-            {cobro === COBRO_PENDIENTE && !conCobros ? (
-              <Texto>{textosDeCobros.quedaSinCobro}</Texto>
-            ) : null}
-            {!conCobros && (cobro === COBRO_PENDIENTE || inicial?.aCuenta === true) ? (
-              <ClienteYTickets
-                buscarClientes={buscarClientes}
-                buscarTickets={buscarTickets}
-                elegido={cliente}
-                alElegir={setCliente}
-                fecha={fecha}
-                total={totales?.total ?? ""}
-                conTickets={clase === "FACTURA"}
-                textos={textos.clienteYTickets}
-              />
-            ) : null}
+            {cobroDeLaCarga.seccion}
             <Campo
               dato="documento-del-receptor-de-la-carga-de-comprobante"
               etiqueta={textos.numeroDeDocumento}
@@ -443,8 +376,7 @@ export function FormularioDeCargaDeComprobante({
               factura: factura?.id ?? "",
               totales,
             }) &&
-            // Con cobros, al menos uno tiene que aportar algo.
-            (cobroQueViaja !== "COBROS" || (reparto?.cubiertos.length ?? 0) > 0) &&
+            cobroDeLaCarga.alcanza &&
             (correccion === undefined || motivo.trim() !== "") ? (
               <BotonDeEnvio>{textos.guardar}</BotonDeEnvio>
             ) : (
@@ -453,21 +385,7 @@ export function FormularioDeCargaDeComprobante({
           </Pila>
         </ProveedorDeEnvioDeFormulario>
       </form>
-      {eligiendoCobros && admiteCobros ? (
-        <SelectorDeCobros
-          buscar={buscarCobros}
-          elegidos={elegidos}
-          propioDe={correccion?.comprobanteId ?? null}
-          textos={textosDeCobros}
-          alCerrar={() => {
-            setEligiendoCobros(false);
-          }}
-          alVincular={(nuevos) => {
-            setElegidos(nuevos);
-            setEligiendoCobros(false);
-          }}
-        />
-      ) : null}
+      {cobroDeLaCarga.hoja}
     </>
   );
 }

@@ -49,7 +49,8 @@ import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { eleccionDeTicketsDe } from "./clientes-de-ventas-cargadas";
-import { textoDe, textosDe } from "./formularios-de-caja";
+import { cobroDelFormulario } from "./cobros-de-ventas-cargadas";
+import { textoDe } from "./formularios-de-caja";
 import { sucursalDelPedido } from "./sucursal-elegida";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -223,24 +224,6 @@ const opcionalDe = (datos: FormData, nombre: string): string | null => {
   const escrito = textoDe(datos, nombre).trim();
   return escrito === "" ? null : escrito;
 };
-
-/**
- * El cobro que dice el formulario: un medio, «Pendiente de cobro», los cobros de caja elegidos (cada uno llega como «id|importe»; el servidor valida todo) o, al corregir sin tocarlo, conservar el del anterior.
- */
-const cobroDelFormulario = (medio: string, datos: FormData) =>
-  medio === "PENDIENTE"
-    ? { tipo: "A_CUENTA" }
-    : medio === "CONSERVAR"
-      ? { tipo: "CONSERVAR" }
-      : medio === "COBROS"
-        ? {
-            tipo: "COBROS",
-            cobros: textosDe(datos, "cobroElegido").map((par) => {
-              const [cobroId = "", importeCubierto = ""] = par.split("|");
-              return { cobroId, importeCubierto };
-            }),
-          }
-        : { tipo: "MEDIO", medioDePagoId: medio };
 
 /**
  * Carga la factura o la nota (CVC-3c-2 y 3c-3; la clase y la letra del formulario arman el tipo y la factura que corrige es opcional: el servidor exige la de la nota de crédito): la empresa, la persona y la sucursal las decide el servidor; la clave es el id del intento que ligó la página (doble clic y reintento son UNA carga). El cobro es un medio de pago

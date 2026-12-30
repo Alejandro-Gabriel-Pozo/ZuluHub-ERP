@@ -19,6 +19,7 @@ const FORMULARIO_DE_CARGA =
   "apps/web/ui/plantillas/ventas-cargadas/FormularioDeCargaDeComprobante.cliente.tsx";
 const FUENTE_DE_LA_CARGA =
   "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3c-cargar-comprobante-a-mano.md` §2 (maqueta v14, DEC-CVC-012; DEC-CVC-046); aceptada por delegación de pantallas (fila 174); quién: los tres roles (ventas_cargadas.cargar), el operador en su sucursal";
+const COBRO_DE_LA_CARGA = "apps/web/ui/plantillas/ventas-cargadas/CobrosDelFormulario.cliente.tsx";
 const BUSCADOR_DE_FACTURA =
   "apps/web/ui/plantillas/ventas-cargadas/BuscadorDeFacturaDeLaNota.cliente.tsx";
 const CARGAR = ["ventas_cargadas.cargar"] as const;
@@ -27,19 +28,6 @@ const FORMULARIO_DEL_IMPORTADOR =
 const FORMULARIO_DE_ANULAR =
   "apps/web/ui/plantillas/ventas-cargadas/FormularioDeAnularComprobante.cliente.tsx";
 const FICHA_DE_COMPROBANTE = "src/primitivas/comprobante-fiscal/tipos-de-comprobante.ts";
-const SELECTOR_DE_COBROS = "apps/web/ui/plantillas/ventas-cargadas/SelectorDeCobros.cliente.tsx";
-const COBROS_DEL_DETALLE = "apps/web/ui/plantillas/ventas-cargadas/CobrosDelDetalle.cliente.tsx";
-const FUENTE_DEL_SELECTOR =
-  "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-4a-UI-elegir-y-vincular-cobros.md` §1 (maqueta v14, DEC-CVC-012); quién: los tres roles (ventas_cargadas.vincular_cobros), cada uno en su sucursal";
-const VINCULAR = ["ventas_cargadas.vincular_cobros"] as const;
-const filtroDelSelector = (para: string) => ({
-  ficha: "src/primitivas/tiempo/fecha-civil.ts",
-  propositos: [{ para, fuente: FUENTE_DEL_SELECTOR }] as const,
-  consumidores: [SELECTOR_DE_COBROS] as const,
-  ponerPor: VINCULAR,
-  requiere: REQUIERE_DEL_SELECTOR,
-});
-const REQUIERE_DEL_SELECTOR = { modulo: "venta_sin_emision", estadoDeEmpresa: ["ACTIVE"] } as const;
 const REQUIERE = { modulo: "venta_sin_emision", estadoDeEmpresa: ["ACTIVE"] } as const;
 const FUENTE =
   "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3a-2-administrar-puntos-de-venta-y-conceptos.md` (DEC-CVC-034; maqueta v14, DEC-CVC-012); aceptada por delegación de pantallas (fila 174)";
@@ -257,7 +245,7 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
         fuente: FUENTE_DE_LA_CARGA,
       },
     ],
-    consumidores: [FORMULARIO_DE_CARGA],
+    consumidores: [COBRO_DE_LA_CARGA],
     ponerPor: CARGAR,
     requiere: REQUIERE,
   },
@@ -369,34 +357,6 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
       },
     ],
     consumidores: [FORMULARIO_DE_CARGA],
-    ponerPor: ["ventas_cargadas.corregir"],
-    requiere: REQUIERE,
-  },
-  "tipo-de-cobro-del-selector": filtroDelSelector(
-    "Ver solo los cobros de tickets o solo los ingresos de dinero al elegir qué vincular (filtro de lectura).",
-  ),
-  "desde-del-selector-de-cobros": filtroDelSelector(
-    "Primer día de caja de los cobros que se ofrecen (filtro de lectura).",
-  ),
-  "hasta-del-selector-de-cobros": filtroDelSelector(
-    "Último día de caja de los cobros que se ofrecen (filtro de lectura).",
-  ),
-  "busqueda-del-selector-de-cobros": filtroDelSelector(
-    "Número de ticket o importe del cobro que se busca (filtro de lectura).",
-  ),
-  "cobro-para-vincular": filtroDelSelector(
-    "Marcar el cobro de caja que corresponde a la factura: dice de qué plata es la factura, no crea ni mueve ningún cobro.",
-  ),
-  "motivo-de-la-desvinculacion-de-un-cobro": {
-    ficha: "src/primitivas/texto/texto-de-una-linea.ts",
-    propositos: [
-      {
-        para: "Por qué se desvincula un cobro de una factura (de 1 a 500 caracteres, una línea, con al menos una letra): queda en el vínculo y en la auditoría junto con quién y cuándo.",
-        fuente:
-          "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-4a-UI-elegir-y-vincular-cobros.md` §3; DEC-CVC-019; quién: gerente y administrador (ventas_cargadas.corregir)",
-      },
-    ],
-    consumidores: [COBROS_DEL_DETALLE],
     ponerPor: ["ventas_cargadas.corregir"],
     requiere: REQUIERE,
   },
