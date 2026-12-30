@@ -1469,7 +1469,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-COM-295"
+      "decision": "DEC-COM-299"
     }
   },
   "compras.gasto.titulo_lista": {
