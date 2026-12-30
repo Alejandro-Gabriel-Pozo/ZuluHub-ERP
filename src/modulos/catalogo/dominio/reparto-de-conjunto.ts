@@ -9,7 +9,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
  * El reparto del precio de un combo entre sus componentes, al centavo (E8 §3.2, ADR-006; el dueño confirmó el reparto proporcional al valor de lista el 12/11/2026):
  * una función PURA, sin base ni reloj. Recibe el importe de la línea en el ejemplar (ya redondeado por el ticket: la línea no se redondea sola) y, por cada unidad
  * de componente EN ORDEN `(posición, unidad)`, su precio de lista congelado (sin recargos; precio abierto = 0) y su alícuota. Devuelve la parte de cada componente
- * (la suma es EXACTAMENTE el importe; el centavo sobrante va al mayor resto y, a igual resto, al primero de la lista: lo decide `prorratear`) y las partes por
+ * (la suma es EXACTAMENTE el importe; el centavo sobrante va al mayor resto y, a igual resto, al de mayor precio de lista, y recién entre iguales al primero: DEC-COM-288, lo aplica `prorratear`) y las partes por
  * alícuota, que son las que van a la factura. Depende solo de `(importe, precios sellados)`: una corrección que repite la línea repite las mismas partes.
  * Previene: un combo facturado con un centavo de más o de menos, o con el precio de lista de HOY en una corrección de ayer.
  */
@@ -45,7 +45,7 @@ export function repartirPrecioDelConjunto(
   if (importe.unidades !== 0n && pesos.every((p) => p.numerador === 0n)) {
     return err("CONJUNTO_SIN_PRECIOS_DE_REFERENCIA");
   }
-  const partes = prorratear(importe, pesos);
+  const partes = prorratear(importe, pesos, { desempate: "MAYOR_IMPORTE" });
   // `Map` conserva el orden de la primera aparición de cada alícuota.
   const sumas = new Map<string, Importe>();
   for (const [i, parte] of partes.entries()) {

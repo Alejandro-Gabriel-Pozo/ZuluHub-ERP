@@ -28,7 +28,12 @@ export type CobroDeSena = Readonly<{
 
 /** Un cobro con su historia: si se anuló y cuánto se devolvió. */
 export type CobroDeSenaConHistoria = CobroDeSena &
-  Readonly<{ anulado: boolean; devuelto: ImporteJson; tipo: "SENA" | "PAGO" }>;
+  Readonly<{
+    anulado: boolean;
+    cajaCerrada: boolean;
+    devuelto: ImporteJson;
+    tipo: "SENA" | "PAGO";
+  }>;
 
 const soloElCobro = (c: CobroDeSena): CobroDeSena => ({
   cobroId: c.cobroId,
@@ -123,6 +128,7 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
       entrada: estadia.entrada,
       salida: estadia.salida,
       anulado: c.anulado,
+      cajaCerrada: c.cajaCerrada,
       tipo: c.tipo,
     });
   }

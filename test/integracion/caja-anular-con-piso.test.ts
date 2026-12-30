@@ -17,6 +17,12 @@ import {
  * el caso del dueño (ingreso 100, gasto 80), anular dos veces a la vez, anulación contra egreso a la vez, idempotencia, sesión en cierre o cerrada, permisos, aislamiento, el ajuste y el dinero.
  * La anulación de una devolución (que no mide el piso) la cubren las pruebas existentes de `caja-devolucion`, que pasan sin modificarse.
  */
+/** C10: la salida o devolución que dejaría la caja bajo cero no escribe: avisa. */
+const AVISO_DE_CAJA_EN_NEGATIVO = expect.objectContaining({
+  codigo: "CONTROL_REQUIERE_CONFIRMACION",
+  control: "caja.efectivo_negativo",
+}) as unknown;
+
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -216,7 +222,9 @@ describe.skipIf(base === null)(
           }),
         ]);
         expect([anulacion.ok, egreso.ok].filter(Boolean), `ronda ${i}`).toHaveLength(1);
-        expect(anulacion.ok ? egreso : anulacion, `ronda ${i}`).toEqual(SIN_EFECTIVO);
+        expect(anulacion.ok ? egreso : anulacion, `ronda ${i}`).toEqual(
+          anulacion.ok ? { ok: false, error: AVISO_DE_CAJA_EN_NEGATIVO } : SIN_EFECTIVO,
+        );
         const final = await esperado(m, sesion);
         expect(Number(final), `ronda ${i}`).toBeGreaterThanOrEqual(0);
         expect(final).toBe(anulacion.ok ? "1000.00" : "6000.00");

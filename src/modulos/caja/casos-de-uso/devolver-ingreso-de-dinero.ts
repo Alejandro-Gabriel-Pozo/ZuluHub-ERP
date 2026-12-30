@@ -48,6 +48,8 @@ export type EntradaDeDevolverIngresoDeDinero = Readonly<{
   /** Hasta lo que queda por devolver del ingreso. */
   importe: ImporteJson;
   motivo: string;
+  /** C10: lo que la persona confirmó (`caja.efectivo_negativo`). No entra en la huella de idempotencia. */
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 export type SalidaDeDevolverIngresoDeDinero = Readonly<{
@@ -195,6 +197,7 @@ export async function devolverIngresoDeDineroEnTx(
     huella,
     motivo: motivo.valor,
     linea,
+    confirmaciones: entrada.confirmaciones ?? [],
   });
   if (!escrita.ok) return escrita;
   return ok({

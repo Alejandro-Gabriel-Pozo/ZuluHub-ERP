@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ImporteJson } from "../primitivas/dinero/importe";
+import { confirmacionDeEfectivoNegativo } from "./errores-de-caja";
 import { ARS } from "../primitivas/dinero/moneda";
 import { ok, type Resultado } from "../primitivas/resultado/resultado";
 import {
@@ -39,6 +40,8 @@ const formaDeDevolver = z.strictObject({
   motivo: texto,
   /** C2: pedir la excepción «sin nota de crédito». Si falta es `false`; el permiso lo exige el caso de uso, no esta capa. */
   sinNotaDeCredito: z.boolean().optional(),
+  /** C10: la persona tocó «Registrar igual» en el aviso de la caja en negativo. */
+  confirmaEfectivoNegativo: z.boolean().optional(),
 });
 const formaDeAnular = z.strictObject({
   claveIdempotencia: identificador,
@@ -57,6 +60,7 @@ export type EntradaWebDeDevolver = Readonly<{
   }>[];
   motivo: string;
   sinNotaDeCredito?: boolean;
+  confirmaciones?: readonly string[];
 }>;
 export type EntradaWebDeAnularDevolucion = Readonly<{
   claveDeIdempotencia: string;
@@ -75,6 +79,7 @@ export function entradaDeDevolver(crudo: unknown): Resultado<EntradaWebDeDevolve
   const forma = leer(formaDeDevolver, crudo);
   if (!forma.ok) return forma;
   const { claveIdempotencia, cobranzaId, lineas, motivo, sinNotaDeCredito } = forma.valor;
+  const { confirmaEfectivoNegativo } = forma.valor;
   return ok({
     claveDeIdempotencia: claveIdempotencia,
     cobranzaId,
@@ -85,6 +90,7 @@ export function entradaDeDevolver(crudo: unknown): Resultado<EntradaWebDeDevolve
     })),
     motivo,
     ...(sinNotaDeCredito === true ? { sinNotaDeCredito: true } : {}),
+    ...confirmacionDeEfectivoNegativo(confirmaEfectivoNegativo),
   });
 }
 

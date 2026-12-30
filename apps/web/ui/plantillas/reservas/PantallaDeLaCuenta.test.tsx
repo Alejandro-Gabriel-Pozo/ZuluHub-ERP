@@ -299,3 +299,32 @@ describe("PantallaDeLaCuenta", () => {
     },
   );
 });
+
+describe("los cobros anulados", () => {
+  it("un cobro anulado lo dice y no ofrece «Anular»; el vigente sí", async () => {
+    const cuenta = armarLaCuenta(
+      {
+        ...CUENTA,
+        cobros: [
+          { id: "p1", fecha: "2026-12-26", importe: "80.00", anulado: true, sePuedeAnular: false },
+          { id: "p2", fecha: "2026-12-26", importe: "90.00", anulado: false, sePuedeAnular: true },
+          // Vigente, pero con la caja cerrada o ya facturada: el servidor dice que no se ofrece.
+          { id: "p3", fecha: "2026-12-26", importe: "70.00", anulado: false, sePuedeAnular: false },
+        ],
+      },
+      "r-1",
+      { vincular: SI, entrada: SI, ajustarPrecio: SI },
+    );
+    expect(cuenta.cobros?.anulables).toEqual(["p2"]);
+    await render(
+      <PantallaDeLaCuenta
+        cuenta={cuenta}
+        anular={(id) =>
+          cuenta.cobros?.anulables.includes(id) === true ? <button>Anular</button> : null
+        }
+      />,
+    );
+    await expect.element(page.getByText("Anulado")).toBeVisible();
+    expect(page.getByRole("button", { name: "Anular" }).elements()).toHaveLength(1);
+  });
+});

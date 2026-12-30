@@ -25,6 +25,12 @@ import {
  * importe, tras el cierre), la concurrencia (mismo origen, orígenes distintos, ingreso contra inicio del cierre, anulación contra egreso, dos anulaciones), la caja sin sesión, la anulación
  * (espejo, piso de cero, ya anulada, sin ingreso, sesión cerrada), la atomicidad con la transacción de quien llama, el aislamiento entre empresas, el dinero y las fechas.
  */
+/** C10: la salida o devolución que dejaría la caja bajo cero no escribe: avisa. */
+const AVISO_DE_CAJA_EN_NEGATIVO = expect.objectContaining({
+  codigo: "CONTROL_REQUIERE_CONFIRMACION",
+  control: "caja.efectivo_negativo",
+}) as unknown;
+
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 180_000 });
 
@@ -302,7 +308,9 @@ describe.skipIf(base === null)("caja: ingreso por origen (reintegro del proveedo
       ]);
       expect([anulacion.ok, egreso.ok].filter(Boolean), `ronda ${i}`).toHaveLength(1);
       const rechazada = anulacion.ok ? egreso : anulacion;
-      expect(rechazada, `ronda ${i}`).toEqual(SIN_EFECTIVO);
+      expect(rechazada, `ronda ${i}`).toEqual(
+        anulacion.ok ? { ok: false, error: AVISO_DE_CAJA_EN_NEGATIVO } : SIN_EFECTIVO,
+      );
       const final = Number(await esperado(m, sesion));
       expect(final, `ronda ${i}`).toBeGreaterThanOrEqual(0);
       expect(final).toBe(anulacion.ok ? 1000 : 6000);

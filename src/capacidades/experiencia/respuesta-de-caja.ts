@@ -19,6 +19,8 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   // DEC-CAJ-170: cerrar con diferencia pide decir por qué.
   CAJA_FALTA_EXPLICAR_LA_DIFERENCIA: "caja.error.falta_explicar_la_diferencia",
   CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
+  // C10 (dueño, 29/12): la caja quedaría bajo cero; la pantalla ofrece «Registrar igual».
+  CAJA_EFECTIVO_NEGATIVO_AVISA: "caja.error.efectivo_negativo_avisa",
   // DEC-CAJ-147: el movimiento es de un pago o reintegro de proveedor vigente.
   CAJA_SE_ANULA_EN_COMPRAS: "caja.error.se_anula_en_compras",
   CAJA_FUERTE_SIN_SALDO_SUFICIENTE: "caja.fuerte.error.sin_saldo",
@@ -36,4 +38,5 @@ export type CodigoDeCaja = keyof typeof CLAVES_DE_ERRORES_DE_CAJA;
 /** Los marcadores que cada código exige en su texto: sin ellos sale el genérico. */
 export const PARAMETROS_DE_CAJA: Readonly<Partial<Record<CodigoDeCaja, readonly string[]>>> = {
   CAJA_DEVOLUCION_SUPERA_EL_TOPE: ["importe", "cobrado", "devuelto", "afavor"],
+  CAJA_EFECTIVO_NEGATIVO_AVISA: ["saldo"],
 };
