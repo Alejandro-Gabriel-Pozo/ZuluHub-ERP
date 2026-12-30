@@ -40,7 +40,7 @@ export type RenglonDeGastoEscrito = Readonly<{
   alicuota: string;
 }>;
 
-export type FormaDeReparto = "IMPORTE" | "PORCENTAJE";
+type FormaDeReparto = "IMPORTE" | "PORCENTAJE";
 
 /** Lo escrito en la pantalla. `porcentajes` va por sucursal (el id) o `SIN_SUCURSAL`: una fila por sucursal, sin botón de «agregar sucursal». */
 export type GastoEscrito = Readonly<{
