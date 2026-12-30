@@ -2674,6 +2674,14 @@
       "decision": "DEC-COM-116"
     }
   },
+  "compras.cuenta.error_ajuste_con_reintegro": {
+    "porDefecto": "Este ajuste tiene un reintegro. Primero anulá el reintegro.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-COM-294"
+    }
+  },
   "compras.cuenta.registrar_reintegro": {
     "porDefecto": "Registrar reintegro",
     "usos": [
