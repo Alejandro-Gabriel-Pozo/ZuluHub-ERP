@@ -228,7 +228,7 @@ describe.skipIf(base === null)("corregir el medio con la jornada abierta", () =>
     expect(egreso.ok).toBe(true);
     const excepciones = async () =>
       (
-        await dueno.query(
+        await dueno.query<{ control: string; aceptado: string }>(
           `select despues->>'control' as control, despues->>'avisoAceptado' as aceptado from auditoria_empresa
             where empresa_id = $1 and accion = 'CONTROL_EXCEPCION' and entidad = 'correccion_de_medio'`,
           [x.m.empresa],
