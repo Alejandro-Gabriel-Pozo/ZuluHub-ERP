@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
   "decision": "Si al vender no se puede descontar stock, se cobra igual, se avisa y queda anotado para descontarlo una sola vez desde «Ventas sin descontar». Reemplaza a DEC-0002.",
-  "que_cambia": "El cierre deja de rechazar por falta de depósito, conversión u opción en venta por peso; auditoría STOCK_NO_DESCONTADO y aviso en el cobro. La lista va en otro cambio. Revertir: volver al rechazo.",
+  "que_cambia": "El cierre ya no rechaza; auditoría STOCK_NO_DESCONTADO, aviso al cobrar y lista en Stock (0343) con «Descontar» y «Ya lo ajusté». Revertir: volver al rechazo.",
   "donde": "Dueño 29/12/2026, vía Padre, stock D1, D2 y regla 4: «Avisa y cobra. Lo que no se pudo descontar queda en una lista, Ventas sin descontar, con producto, cantidad y motivo. Al corregir el depósito o la receta, se descuenta desde ahí, una sola vez.»"
 }
