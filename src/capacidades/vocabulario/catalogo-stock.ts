@@ -283,6 +283,12 @@ export const TEXTOS_DE_STOCK = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-025" },
   },
+  // El listado de platos compartidos de tickets anulados (DEC-STK-031).
+  "stock.excepciones.platos_compartidos": {
+    porDefecto: "Platos compartidos de tickets anulados",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-031" },
+  },
   "stock.excepciones.vacio": {
     porDefecto: "Sin excepciones en el día",
     usos: ["DE_FICHA"],

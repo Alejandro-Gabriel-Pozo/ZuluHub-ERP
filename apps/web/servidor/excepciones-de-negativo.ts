@@ -17,6 +17,7 @@ import { laSucursalDeStock } from "./stock";
 
 const dependencias: DependenciasDeExcepcionesWeb = {
   consultas: web.consultasDeStock,
+  platosCompartidos: web.consultaDePlatosCompartidosAnulados,
   respuesta: dependenciasDeSesion.respuesta,
 };
 

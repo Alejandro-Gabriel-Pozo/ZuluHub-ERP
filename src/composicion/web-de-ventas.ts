@@ -1,5 +1,6 @@
 import {
   crearCasosDeUsoDeVentas,
+  crearConsultaDePlatosCompartidosAnulados,
   crearConsultaDeStockNoDescontado,
   crearConsultasDeServicio,
   crearConsultasDeVentas,
@@ -50,6 +51,13 @@ export function armarWebDeVentas({ conexiones, reglas }: BaseDeWeb) {
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
         stock: crearLecturaDeStockNoDescontado(reglas),
+      }),
+    ),
+    /** Los platos compartidos de tickets anulados, para corregir con un ajuste (DEC-STK-031). */
+    consultaDePlatosCompartidosAnulados: perezoso(() =>
+      crearConsultaDePlatosCompartidosAnulados({
+        transacciones: conexiones.transaccionesDeApp(),
+        reglas,
       }),
     ),
     /** La factura de una estadía (P2): la vista previa y la emisión corren en la transacción compuesta. */

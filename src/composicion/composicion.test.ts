@@ -72,6 +72,7 @@ import {
   DECLARACIONES_DE_VENTAS,
   DECLARACIONES_DE_CONSULTAS_DE_SERVICIO,
   DECLARACIONES_DE_CONSULTAS_DE_VENTAS,
+  DECLARACIONES_DE_PLATOS_COMPARTIDOS_ANULADOS,
   DECLARACIONES_DE_STOCK_NO_DESCONTADO,
 } from "../modulos/ventas/publico";
 import {
@@ -701,6 +702,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeVentas: { conGuard: DECLARACIONES_DE_VENTAS },
   consultasDeVentas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTAS },
   consultasDeServicio: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_SERVICIO },
+  consultaDePlatosCompartidosAnulados: {
+    conGuard: DECLARACIONES_DE_PLATOS_COMPARTIDOS_ANULADOS,
+  },
   consultaDeStockNoDescontado: { conGuard: DECLARACIONES_DE_STOCK_NO_DESCONTADO },
   facturaDeEstadia: {
     sinGuard:
