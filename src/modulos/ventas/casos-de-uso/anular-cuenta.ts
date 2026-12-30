@@ -1,6 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { calcularLasLineas } from "./calculo";
 import { exigirPermisoSiEstaMostrada, type QuienSaca } from "./cuenta-mostrada";
 import { decidirAnularCuenta } from "../dominio/decisiones";
 import { cuentaId } from "../dominio/identificadores";
@@ -40,10 +41,10 @@ export async function anularCuentaEnTx(
   const decision = decidirAnularCuenta(cuenta.estado);
   if (!decision.ok) return decision;
   if (decision.valor === "YA_ESTABA_ANULADA") return ok({ yaEstabaAnulada: true });
-  // Con todo ya anulado no saca nada: es la salida de la «cuenta con todo anulado».
+  // Con todo ya anulado (o todo a $ 0) no baja nada: es la salida de la «cuenta con todo anulado».
   if (
     entrada.reglas !== undefined &&
-    (await tx.cuentas.lineasDeCuenta(empresaId, cuenta.id)).some((l) => l.estado === "VIGENTE")
+    calcularLasLineas(await tx.cuentas.lineasDeCuenta(empresaId, cuenta.id)).total.unidades > 0n
   ) {
     const autorizada = await exigirPermisoSiEstaMostrada(tx, entrada.reglas, contexto, cuenta.id);
     if (!autorizada.ok) return autorizada;

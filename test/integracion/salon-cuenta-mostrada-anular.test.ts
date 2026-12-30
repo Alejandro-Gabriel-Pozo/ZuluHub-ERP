@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearCasosDeUsoDeComandas, type TxDeComandas } from "../../src/modulos/comandas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
+import { articuloDeBase } from "./stock-apoyo";
 import { montarSalon, reglasDeSalon, type MundoDeSalon } from "./salon-apoyo";
 import {
   REGLAS_DE_PRUEBA,
@@ -170,5 +171,37 @@ describe.skipIf(base === null)("sacar algo de una cuenta ya mostrada", () => {
         expect(await x.vigentes()).toBe(2);
       }
     }
+  });
+
+  it("un plato de $ 0 no baja lo que se cobra: el operador lo saca de una cuenta mostrada, y anula la que quedó en $ 0", async () => {
+    const x = await mundo();
+    const gratis = await articuloDeBase(m.dueno, x.e, { clase: "REVENTA" });
+    const desde = "2026-01-01T00:00:00Z";
+    await m.precio({ empresa: x.e.empresa, producto: gratis.producto, precio: "0", desde });
+    const agregarGratis = async () => {
+      const lineaId = nuevoId();
+      valorDe(
+        await m.salon.agregarAlPedido(x.e.gerente, {
+          cuentaId: x.cuenta,
+          lineaId,
+          productoId: gratis.producto,
+          opcionIds: [],
+          cantidad: "1",
+          confirmaciones: ["VENTA_A_CERO"],
+        }),
+      );
+      return lineaId;
+    };
+    const cortesia = await agregarGratis();
+    await agregarGratis();
+    valorDe(await x.imprimir());
+    valorDe(
+      await comandas.quitarSinEnviar(x.e.operador, {
+        cuentaId: x.cuenta,
+        lineaId: cortesia,
+        motivo: "No lo quiso",
+      }),
+    );
+    valorDe(await m.casos.anularCuenta(x.e.operador, { cuentaId: x.cuenta, motivo: "Se fue" }));
   });
 });

@@ -59,7 +59,8 @@ export async function anularLineaEnTx(
     const lineas = await tx.cuentas.lineasDeCuenta(empresaId, cuenta.id);
     return ok({ yaEstabaAnulada: true, totalProvisorio: aJson(calcularLasLineas(lineas)) });
   }
-  if (entrada.reglas !== undefined) {
+  // Sacar algo de $ 0 no baja lo que se cobra: no pide permiso (DEC-CAJ-181).
+  if (entrada.reglas !== undefined && calcularLasLineas([linea]).total.unidades > 0n) {
     const autorizada = await exigirPermisoSiEstaMostrada(tx, entrada.reglas, contexto, cuenta.id);
     if (!autorizada.ok) return autorizada;
   }
