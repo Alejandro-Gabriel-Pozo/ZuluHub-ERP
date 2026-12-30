@@ -4,10 +4,8 @@ import { UNIDADES, type CodigoDeUnidad } from "../../../primitivas/unidades/unid
 import { esNumeroDeComprobanteValido, esPuntoDeVentaValido } from "./comprobante";
 import { huellaDeComando, type CampoDeHuella } from "./huella";
 export { MAXIMO_DEL_MOTIVO_DE_ANULACION, motivoDeAnulacionDesdeTexto } from "./motivo";
-import { textoDeUnaLineaDesdeTexto } from "../../../primitivas/texto/texto-de-una-linea";
 import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determinista";
 import { esUuid } from "./identificadores";
-import { motivoDeAnulacionDesdeTexto } from "./motivo";
 
 /**
  * Lo puro de «Comprar y recibir» (`registrarCompra`, E9 §3.5): leer lo que manda la pantalla como lista de PERMITIDOS (cada campo, su forma y su largo: lo que no

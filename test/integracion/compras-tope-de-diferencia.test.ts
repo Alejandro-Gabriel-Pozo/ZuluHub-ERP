@@ -685,4 +685,46 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       ).toBe(1);
     },
   );
+
+  it("la reversión de 0332 FRENA si hay excedente o motivo guardado; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
+    const sql = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0332_revertir_iva_impreso.sql"),
+      "utf8",
+    );
+    const consulta =
+      "select (select count(*)::int from information_schema.columns where table_name = 'importe_por_alicuota' and column_name in ('iva_computable', 'iva_no_computable')) as n, (select count(*)::int from migracion where nombre = '0332_iva_impreso.sql') as m";
+    const conDatos = new pg.Client({ connectionString: c.propia.base.dueno });
+    await conDatos.connect();
+    try {
+      await conDatos.query("begin");
+      await expect(conDatos.query(sql)).rejects.toMatchObject({ code: "55000" });
+      await conDatos.query("rollback");
+      expect((await conDatos.query(consulta)).rows[0]).toEqual({ n: 2, m: 1 });
+    } finally {
+      await conDatos.end();
+    }
+
+    const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+    try {
+      const limpio = new pg.Client({ connectionString: aparte.base.dueno });
+      await limpio.connect();
+      try {
+        await limpio.query(sql);
+        await limpio.query(sql);
+        expect((await limpio.query(consulta)).rows[0]).toEqual({ n: 0, m: 0 });
+      } finally {
+        await limpio.end();
+      }
+      await reaplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+      const vuelta = new pg.Client({ connectionString: aparte.base.dueno });
+      await vuelta.connect();
+      try {
+        expect((await vuelta.query(consulta)).rows[0]).toEqual({ n: 2, m: 1 });
+      } finally {
+        await vuelta.end();
+      }
+    } finally {
+      await aparte.destruir();
+    }
+  });
 });
