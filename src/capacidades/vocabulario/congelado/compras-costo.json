@@ -119,6 +119,19 @@
       "decision": "DEC-COM-223"
     }
   },
+  "compras.pedidos_de_pago.por_otro_medio": {
+    "porDefecto": "Enviado por otro medio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/pedidos-de-pago/textos-de-pedidos.ts",
+        "nombre": "textosDePedidos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-276"
+    }
+  },
   "compras.pedidos_de_pago.no_se_pudo_enviar": {
     "porDefecto": "No se pudo enviar",
     "usos": [

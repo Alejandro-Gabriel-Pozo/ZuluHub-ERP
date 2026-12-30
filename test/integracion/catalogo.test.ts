@@ -105,6 +105,7 @@ const TABLAS_DE_NEGOCIO = [
   "pedido_de_pago_factura", // 0196
   "pedido_de_pago_archivo", // 0196
   "envio_de_pedido", // 0196
+  "envio_por_otro_medio", // 0336
   "respuesta_de_pedido", // 0206
   "cierre_de_pedido", // 0207
   "correo_sin_pedido", // 0280
@@ -837,6 +838,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedido_de_pago_factura:SELECT", // 0196
           "pedido_de_pago_archivo:SELECT", // 0196
           "envio_de_pedido:SELECT", // 0196
+          "envio_por_otro_medio:SELECT", // 0336
           "respuesta_de_pedido:SELECT", // 0206
           "cierre_de_pedido:SELECT", // 0207
           "correo_sin_pedido:SELECT", // 0280
@@ -2336,6 +2338,9 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         "reenvio_de_pedido.motivo",
         "reenvio_de_pedido.destinatario",
         "reenvio_de_pedido.pedido_por",
+        "envio_por_otro_medio.empresa_id", // 0336
+        "envio_por_otro_medio.pedido_id", // 0336
+        "envio_por_otro_medio.registrado_por", // 0336
         "envio_de_pedido.numero_de_envio",
         "aviso_de_cambio.empresa_id",
         "aviso_de_cambio.pedido_id",

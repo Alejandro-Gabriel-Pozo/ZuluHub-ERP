@@ -2,7 +2,7 @@ import type { TextosDePedidos } from "./textos-de-pedidos";
 
 /** El modelo de vista de «Pedidos de pago»: puro. */
 export type EstadoDelPedido = Readonly<{
-  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO" | "SIN_ENVIAR" | "OTRO_MEDIO";
   paraResolver: boolean;
   anulado: boolean;
   cerrado: boolean;
@@ -17,6 +17,8 @@ export function estadoDelPedido(p: EstadoDelPedido, t: TextosDePedidos): string 
         EN_COLA: t.sinEnviar,
         FALLO: t.noSePudoEnviar,
         REBOTADO: t.noSePudoEnviar,
+        SIN_ENVIAR: t.sinEnviar,
+        OTRO_MEDIO: t.porOtroMedio,
       }[p.correo];
   return [base, p.paraResolver ? t.paraResolver : null, p.cerrado ? t.cerrado : null]
     .filter((x) => x !== null)

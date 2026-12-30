@@ -35,7 +35,7 @@ export type PedidoParaLaLista = Readonly<{
   proveedor: string | null;
   total: string;
   registradoEn: string;
-  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO" | "SIN_ENVIAR" | "OTRO_MEDIO";
   numeroDeEnvio: number;
   paraResolver: boolean;
   anulado: boolean;
@@ -77,7 +77,7 @@ type DeLaConsulta = Readonly<{
   proveedorNombre: string | null;
   total: string;
   registradoEn: string;
-  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO";
+  correo: "ENVIADO" | "EN_COLA" | "FALLO" | "REBOTADO" | "SIN_ENVIAR" | "OTRO_MEDIO";
   numeroDeEnvio: number;
   paraResolver: boolean;
   anulado: boolean;

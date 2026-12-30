@@ -162,6 +162,66 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       "enviar_pedido_de_pago",
     ]);
 
+  it("0336: sin destinatario o sin correo el pedido se arma igual, sin destinatario y sin trabajo de correo", async () => {
+    const m = await armarMundo(c);
+    const factura = await gastoDe(c, m, "10000.00", "12100.00");
+    const armado = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]));
+    expect(armado.pedidos).toHaveLength(1);
+    const { m: otro, factura: suya } = await listo();
+    valorDe(
+      await enviar(otro, [{ comprobanteId: suya, importe: "100.00" }], undefined, {
+        sinCorreo: true,
+      }),
+    );
+    for (const mundo of [m, otro]) {
+      expect(await pedidos(mundo, "destinatario is null")).toBe(1);
+      expect(await trabajos(mundo)).toBe(0);
+    }
+  });
+
+  it("0336: marcar enviado por otro medio dos veces (también a la vez) deja una marca y una auditoría; solo lo que el sistema no manda, sin anular y de la empresa", async () => {
+    const m = await armarMundo(c);
+    const factura = await gastoDe(c, m, "10000.00", "12100.00");
+    const pedidoId = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+      .pedidos[0]?.pedidoId as string;
+    const marcar = (quien = m.e.gerente, id = pedidoId) =>
+      c.casos.marcarPedidoPorOtroMedio(quien, { pedidoId: id });
+    const marcas = () =>
+      c.contar("select count(*) as n from envio_por_otro_medio where empresa_id = $1", [
+        m.e.empresa,
+      ]);
+    expect(codigoDe(await marcar(m.e.operador))).toBe("SIN_PERMISO");
+    const ajeno = await armarMundo(c);
+    expect(codigoDe(await marcar(ajeno.e.gerente))).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    expect(await marcas()).toBe(0);
+    c.armarBarrera(2);
+    let rs;
+    try {
+      rs = await Promise.all([marcar(), marcar(m.e.administrador)]);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(rs.map((r) => valorDe(r).yaExistia).sort()).toEqual([false, true]);
+    expect(valorDe(await marcar()).yaExistia).toBe(true);
+    expect(await marcas()).toBe(1);
+    expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ENVIADO_POR_OTRO_MEDIO")).toHaveLength(1);
+
+    // Uno que está en la cola del correo no se marca: todavía puede salir.
+    const { m: conCorreo, factura: suya } = await listo();
+    const enCola = valorDe(await enviar(conCorreo, [{ comprobanteId: suya, importe: "100.00" }]))
+      .pedidos[0]?.pedidoId as string;
+    expect(codigoDe(await marcar(conCorreo.e.gerente, enCola))).toBe("PEDIDO_DE_PAGO_INVALIDO");
+    // Ni uno anulado.
+    const factura2 = await gastoDe(c, m, "10000.00", "12100.00");
+    const anulado = valorDe(await enviar(m, [{ comprobanteId: factura2, importe: "100.00" }]))
+      .pedidos[0]?.pedidoId as string;
+    valorDe(
+      await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId: anulado, motivo: "Mal armado" }),
+    );
+    expect(codigoDe(await marcar(m.e.gerente, anulado))).toBe("PEDIDO_DE_PAGO_YA_ANULADO");
+    expect(await marcas()).toBe(1);
+  });
+
   it("I2: enviar el mismo pedido dos veces (misma clave, también a la vez) deja un pedido, un trabajo y una auditoría y devuelve yaExistia; con otro contenido, PEDIDO_DE_PAGO_CLAVE_REUTILIZADA", async () => {
     const { m, factura } = await listo();
     const clave = nuevoId().replaceAll("-", "");
@@ -212,7 +272,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     expect(await trabajos(m)).toBe(1);
   });
 
-  it("pedir más de lo que se debe, una factura de otra empresa, un importe inválido o sin destinatario se rechaza sin escribir", async () => {
+  it("pedir más de lo que se debe, una factura de otra empresa, un importe inválido se rechaza sin escribir", async () => {
     const { m, factura } = await listo();
     const otro = await listo();
     expect(codigoDe(await enviar(m, [{ comprobanteId: factura, importe: "12100.01" }]))).toBe(
@@ -228,14 +288,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     expect(codigoDe(await enviar(m, [{ comprobanteId: otro.factura, importe: "10.00" }]))).toBe(
       "COMPROBANTE_NO_ENCONTRADO",
     );
-    // Sin destinatario configurado.
-    const sin = await armarMundo(c);
-    const f = await gastoDe(c, sin, "1000.00", "1210.00");
-    expect(codigoDe(await enviar(sin, [{ comprobanteId: f, importe: "10.00" }]))).toBe(
-      "DESTINATARIO_NO_CONFIGURADO",
-    );
     expect(await pedidos(m)).toBe(0);
-    expect(await pedidos(sin)).toBe(0);
     expect(await trabajos(m)).toBe(0);
   });
 
