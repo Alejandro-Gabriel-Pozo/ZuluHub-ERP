@@ -291,7 +291,11 @@ export function BloqueDeGasto({
         >
           {deGastos.agregarRubro}
         </Boton>
-        {errorDeRubros === null ? null : <ErrorDelDetalle error={errorDeRubros} />}
+        {errorDeRubros === null ? null : (
+          <div data-aviso-del-reparto>
+            <ErrorDelDetalle error={errorDeRubros} />
+          </div>
+        )}
         <CamposDePercepciones
           valor={gasto.percepciones}
           alCambiar={(percepciones) => {
@@ -368,7 +372,11 @@ export function BloqueDeGasto({
           }}
           regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
         />
-        {errorDeSucursales === null ? null : <ErrorDelDetalle error={errorDeSucursales} />}
+        {errorDeSucursales === null ? null : (
+          <div data-aviso-del-reparto>
+            <ErrorDelDetalle error={errorDeSucursales} />
+          </div>
+        )}
       </fieldset>
     </>
   );

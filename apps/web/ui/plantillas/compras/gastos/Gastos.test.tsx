@@ -807,6 +807,25 @@ describe("Nuevo gasto", () => {
     },
   );
 
+  it("al rechazar «Guardar», la vista va hasta el aviso de los rubros aunque haya quedado arriba del pie", async () => {
+    const error = {
+      ...errorDeCodigo("COMPRAS_GASTO_RUBRO_SIN_IMPORTE"),
+      campo: "rubros",
+    };
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false, error }));
+    await render(pantalla(servidor));
+    await cargarElGasto();
+    boton("Guardar").element().scrollIntoView({ block: "end" });
+    tocar(boton("Guardar"));
+    const texto = "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes.";
+    await expect.element(page.getByText(texto)).toBeVisible();
+    await vi.waitFor(() => {
+      const caja = page.getByText(texto).element().getBoundingClientRect();
+      expect(caja.top).toBeGreaterThanOrEqual(0);
+      expect(caja.bottom).toBeLessThanOrEqual(window.innerHeight);
+    });
+  });
+
   it("percepciones (PERCEP-1): los seis campos por tipo; sale la lista por tipo con el cargo; «otro tributo» sin descripción deja «Guardar» apagado", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));

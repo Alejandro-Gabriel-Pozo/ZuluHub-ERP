@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Respuesta } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../../componentes/Aviso";
 import {
@@ -144,6 +144,15 @@ export function PantallaDeNuevoGasto({
   const errorDeSucursales =
     errorDeRubros === null && error?.codigo === "COMPRAS_GASTO_IMPUTACION_INVALIDA" ? error : null;
 
+  // Al rechazar «Guardar», el aviso de los porcentajes puede quedar arriba de lo que se ve en el celular: se lleva la vista hasta él. No al cotizar mientras se escribe.
+  const pantalla = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (estado.tipo !== "rechazado") return;
+    pantalla.current
+      ?.querySelector("[data-aviso-del-reparto]")
+      ?.scrollIntoView({ block: "center" });
+  }, [estado]);
+
   const opcionesDeProveedor = (proveedores.dato ?? []).map((p) => ({
     valor: p.id,
     etiqueta: p.nombre,
@@ -166,7 +175,7 @@ export function PantallaDeNuevoGasto({
     );
 
   return (
-    <div className={estilos["pantalla"]}>
+    <div className={estilos["pantalla"]} ref={pantalla}>
       <AvisoDeCambiosSinGuardar hayCambios={sinGuardar} />
       <div className={estilos["proveedor"]}>
         <BuscadorEnLista
