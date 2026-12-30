@@ -3,11 +3,13 @@ import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   discriminaIvaParaEmitir,
   puntosDeVentaParaEmitirDe,
+  seCarganLasFacturasACuenta,
 } from "../../../../../../../servidor/facturacion";
 import {
   cargarLaFacturaDeLaEstadia,
   sinPendientes,
 } from "../../../../../../../servidor/factura-de-estadia";
+import { clientesParaVenderDeLaPagina } from "../../../../../../../servidor/vender-a-cuenta";
 import { sucursalDeTrabajo } from "../../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeFacturarEstadia } from "../../../../../../../ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente";
@@ -17,6 +19,7 @@ import {
   emitirFacturaDeEstadiaAccion,
   verFacturaDeEstadiaAccion,
 } from "../../../../acciones-de-factura-de-estadia";
+import { buscarClientesParaFacturarAccion } from "../../../../acciones-de-facturacion";
 
 // La misma espera a ARCA que las otras emisiones (ver `emitir/page.tsx`).
 export const maxDuration = 90;
@@ -42,6 +45,8 @@ export default async function PaginaDeFacturarLaEstadia({
     if (!discrimina.ok) return <ErrorDelDetalle error={discrimina.error} />;
     const puntos = await puntosDeVentaParaEmitirDe(contexto, sucursal.dato);
     if (!puntos.ok) return <ErrorDelDetalle error={puntos.error} />;
+    const cuentas = await clientesParaVenderDeLaPagina(contexto);
+    const seCargan = await seCarganLasFacturasACuenta(contexto);
     return (
       <>
         <VolverALaReserva href={volver} />
@@ -53,6 +58,14 @@ export default async function PaginaDeFacturarLaEstadia({
           puntosDeVenta={puntos.dato.items}
           verVista={verFacturaDeEstadiaAccion}
           emitir={emitirFacturaDeEstadiaAccion}
+          directorio={
+            seCargan
+              ? {
+                  buscar: buscarClientesParaFacturarAccion,
+                  cuentas: cuentas.ok ? cuentas.dato.clientes : null,
+                }
+              : null
+          }
         />
       </>
     );

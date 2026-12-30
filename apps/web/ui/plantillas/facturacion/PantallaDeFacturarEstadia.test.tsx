@@ -363,3 +363,56 @@ describe("facturar una estadía", () => {
     }
   });
 });
+
+describe("facturar una estadía a cuenta corriente", () => {
+  const directorio = {
+    buscar: () =>
+      Promise.resolve({
+        ok: true as const,
+        dato: [{ id: "cliente-1", nombre: "Agencia", documento: null }],
+      }),
+    cuentas: null,
+  };
+
+  async function hastaRevisar(estadia: EstadiaParaFacturar) {
+    const servidor = servidorFalso();
+    await render(
+      pantalla({
+        estadia,
+        emitir: servidor.emitir,
+        verVista: () => Promise.resolve({ ok: true, dato: estadia }),
+        directorio,
+      }),
+    );
+    await userEvent.click(page.getByRole("checkbox", { name: /^cuenta corriente$/i }));
+    await userEvent.fill(page.getByRole("textbox", { name: "Cliente" }), "agencia");
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /^cuenta corriente$/i }),
+      "cliente-1",
+    );
+    await userEvent.click(boton("Siguiente"));
+    return servidor;
+  }
+  const importe = () => page.getByRole("textbox", { name: "Importe a cuenta corriente" });
+
+  it("con cobros no se pregunta el importe: viaja solo a quién va", async () => {
+    const servidor = await hastaRevisar({ ...VISTA, hayCobros: true });
+    await expect.element(boton("Emitir factura")).toBeEnabled();
+    expect(importe().query()).toBeNull();
+    await userEvent.dblClick(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({ receptorParteId: "cliente-1" });
+    expect(servidor.pedidos[0]).not.toHaveProperty("importeACuenta");
+  });
+
+  it("sin cobros se pregunta cuánto queda a cuenta, y viaja si es menos que el total", async () => {
+    const servidor = await hastaRevisar({ ...VISTA, hayCobros: false });
+    await userEvent.fill(importe(), "400");
+    tocar(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({
+      receptorParteId: "cliente-1",
+      importeACuenta: "400.00",
+    });
+  });
+});

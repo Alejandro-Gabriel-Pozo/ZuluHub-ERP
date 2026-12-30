@@ -36,6 +36,8 @@ export type EstadiaParaFacturar = Readonly<{
   }>[];
   total: string;
   clientePropuesto?: ClientePropuestoParaLaPantalla | null;
+  /** La estadía ya tiene cobros: a cuenta corriente va lo que falta cobrar, sin preguntar el importe. */
+  hayCobros?: boolean;
 }>;
 
 export type Seleccion = Readonly<{ noches: readonly string[]; consumos: readonly string[] }>;
