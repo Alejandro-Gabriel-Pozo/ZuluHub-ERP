@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
   "decision": "Al bloquear con reservas: «Hay N reservas en esas noches. Quedan en «Para resolver» hasta cambiarlas de habitación.», «Bloquear igual» y la lista «Para resolver» en «Bloqueos».",
-  "que_cambia": "SUPUESTO el lugar de la lista (sección de «Bloqueos») y que bloquea con reservas quien ya puede bloquear (también recepción), que además puede registrar la entrada en esa habitación.",
+  "que_cambia": "SUPUESTO el lugar de la lista (sección de «Bloqueos») y que bloquea con reservas quien ya puede bloquear (también recepción), que además puede registrar la entrada en esa habitación. Con una sola reserva, el texto va en singular.",
   "donde": "Orquestador 30/12/2026; dueño, acta A-112 punto 11 (DEC-RES-143)."
 }
