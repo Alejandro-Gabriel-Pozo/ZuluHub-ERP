@@ -10,9 +10,9 @@ import { Selector } from "../../componentes/Selector";
 import { Aviso } from "../../componentes/Aviso";
 import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
-import { conImportesDeLaPantalla } from "../../patrones/importes-del-rechazo";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
+import { CODIGO_DE_AVISO_DE_EFECTIVO, useAvisoDeEfectivoNegativo } from "../caja/efectivo-negativo";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import { type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { useEnvioDelPedido } from "../cobrar/useEnvioDelPedido.cliente";
@@ -83,11 +83,13 @@ export function HojaDeDevolver({
   }, [hecho, alDevuelto]);
 
   const rechazo = envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null;
+  const aviso = useAvisoDeEfectivoNegativo(rechazo, [importes, otras, motivo, sinNota]);
   const rechazoAvisado = useRef<unknown>(null);
   useEffect(() => {
     if (rechazo === null || rechazoAvisado.current === rechazo) return;
     rechazoAvisado.current = rechazo;
-    alRechazado?.();
+    // El aviso de la caja en negativo no cambió nada en el servidor: no hay qué releer.
+    if (rechazo.codigo !== CODIGO_DE_AVISO_DE_EFECTIVO) alRechazado?.();
   }, [rechazo, alRechazado]);
 
   // ¿Sale plata en mano? Algún importe escrito en un medio en efectivo, de los del cobro o de los sumados.
@@ -129,7 +131,9 @@ export function HojaDeDevolver({
       setSinMotivo(true);
       return;
     }
+    if (!aviso.alEnviar()) return;
     enviar({
+      ...(aviso.activo ? { confirmaEfectivoNegativo: true } : {}),
       cobranzaId: hoja.cobranzaId,
       lineas,
       motivo: escrito,
@@ -263,9 +267,8 @@ export function HojaDeDevolver({
             apagada={congelado}
           />
         ) : null}
-        {envio.estado.tipo === "rechazado" ? (
-          <ErrorDeRespuesta error={conImportesDeLaPantalla(envio.estado.rechazo)} />
-        ) : null}
+        {aviso.rechazo === null ? null : <ErrorDeRespuesta error={aviso.rechazo} />}
+        {aviso.indicacion}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
         <AvisoDeEnvio operacion="devolucion" envio={envio} enEfectivo={saleEfectivo} />
         <div className={estilosDeCobrar["acciones"]}>
@@ -273,9 +276,9 @@ export function HojaDeDevolver({
             variante="secundaria"
             ancho="completo"
             deshabilitado={congelado}
-            alTocar={alCancelar}
+            alTocar={aviso.activo ? aviso.corregir : alCancelar}
           >
-            {textosDeCobrar.cancelar}
+            {aviso.activo ? aviso.textoDeCorregir : textosDeCobrar.cancelar}
           </Boton>
           <Boton
             ancho="completo"
@@ -285,7 +288,7 @@ export function HojaDeDevolver({
             textoEnviando={textosDeCobrar.enviando}
             alTocar={alDevolver}
           >
-            {textos.devolver}
+            {aviso.activo ? aviso.textoDeRegistrarIgual : textos.devolver}
           </Boton>
         </div>
       </div>

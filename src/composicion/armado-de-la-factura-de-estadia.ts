@@ -67,6 +67,8 @@ export type FacturaArmadaDeEstadia = Readonly<{
     RenglonesDeAlojamiento,
     "tipoTomadoDeLaHabitacion" | "sinTipo" | "nombresAcortados"
   > | null;
+  /** Señas facturadas a otro documento, que esta factura no descuenta. */
+  senaConOtrosDatos: Importe;
 }>;
 
 type CargoPendiente = CargosAFacturar["pendientes"][number];
@@ -146,6 +148,27 @@ function senasADescontar(
   );
 }
 
+/**
+ * Lo facturado de señas a OTRO documento y todavía sin descontar: esta factura no lo baja y se avisa sin bloquear (dueño, 29/12/2026). Una seña todavía sin autorizar cuenta por lo cobrado.
+ */
+function senaFacturadaAOtro(
+  senas: readonly SenaDeLaEstadia[],
+  elegidas: readonly string[] | undefined,
+  receptor: string,
+): Importe {
+  return senas.reduce((suma, s) => {
+    if (s.factura === null || !(elegidas?.includes(s.cobroId) ?? true)) return suma;
+    if (claveDeDocumento(s.factura.documento.tipo, s.factura.documento.numero) === receptor)
+      return suma;
+    const facturado = s.factura.autorizada ? s.facturadoEnFirme : s.cobrado;
+    const sinDescontar = restar(
+      importeDesdeTexto(ARS, facturado),
+      importeDesdeTexto(ARS, s.descontado),
+    );
+    return sinDescontar.unidades > 0n ? sumar(suma, sinDescontar) : suma;
+  }, importeCero(ARS));
+}
+
 export async function armarLaFacturaEnTx(
   tx: TxDeApp,
   reglas: ReglasDeEmpresa,
@@ -221,11 +244,8 @@ export async function armarLaFacturaEnTx(
   if (desde === null || hasta === null)
     throw new RangeError("la estadía no tiene un período válido");
 
-  const senas = senasADescontar(
-    await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId),
-    entrada.senas,
-    documentoDe(entrada.receptor),
-  );
+  const deLaEstadia = await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId);
+  const senas = senasADescontar(deLaEstadia, entrada.senas, documentoDe(entrada.receptor));
   if (!senas.ok) return senas;
   const neto = descontarAnticipos(renglones, senas.valor);
   if (!neto.ok) return err("DATO_DE_FACTURA_INVALIDO");
@@ -245,5 +265,10 @@ export async function armarLaFacturaEnTx(
     desde,
     hasta,
     alojamiento: avisos,
+    senaConOtrosDatos: senaFacturadaAOtro(
+      deLaEstadia,
+      entrada.senas,
+      documentoDe(entrada.receptor),
+    ),
   });
 }

@@ -13,11 +13,7 @@ import {
   type ErrorDeClave,
 } from "../dominio/idempotencia-de-operacion";
 import { sumarImportes, type ErrorDeImporte } from "../dominio/importes";
-import {
-  decidirEgresoDeEfectivo,
-  decidirMovimientoManual,
-  type ErrorDeEgresoDeEfectivo,
-} from "../dominio/movimiento";
+import { decidirMovimientoManual, type ErrorDeEgresoDeEfectivo } from "../dominio/movimiento";
 import { exigirSesionAbierta } from "../dominio/sesion";
 import {
   cargarSesion,
@@ -28,6 +24,12 @@ import {
   REINTENTOS_EN_LA_SESION_DE_CAJA,
 } from "./comun";
 import type { DependenciasDeCaja } from "./contrato";
+import {
+  decidirSaldoDelEgreso,
+  dejarConstanciaDelSaldo,
+  type AvisoDeEfectivoNegativo,
+  type ExcepcionDeEfectivoNegativo,
+} from "../egreso/saldo-bajo-cero";
 import { DECLARACIONES } from "./declaraciones";
 import { traducirErrores } from "./traducir";
 
@@ -39,6 +41,8 @@ export type EntradaDeRegistrarMovimientoManual = Readonly<{
   /** El monto en positivo: el egreso se guarda con signo negativo. Solo efectivo. */
   importe: ImporteJson;
   motivo: string;
+  /** C10: lo que la persona confirmó (`caja.efectivo_negativo`). No entra en la huella de idempotencia. */
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 export type SalidaDeRegistrarMovimientoManual = Readonly<{
@@ -52,6 +56,7 @@ type ErrorPropio =
   | ErrorDeImporte
   | "MOTIVO_INVALIDO"
   | ErrorDeEgresoDeEfectivo
+  | AvisoDeEfectivoNegativo
   | "CLAVE_REUTILIZADA"
   | "SESION_NO_ENCONTRADA"
   | "SESION_EN_CIERRE"
@@ -140,12 +145,16 @@ export function armarRegistrarMovimientoManual({ transacciones, reglas }: Depend
           const delEfectivo = (await tx.movimientos.paraSumar(empresaId, sesion.valor.id)).filter(
             (m) => m.medioDePagoId === efectivo.id && m.cuentaDeCobroId === null,
           );
+          let excepcion: ExcepcionDeEfectivoNegativo | null = null;
           if (movimiento.valor.clase === "EGRESO_MANUAL") {
-            const piso = decidirEgresoDeEfectivo(
-              sumarImportes(delEfectivo.map((m) => m.importe)),
-              movimiento.valor.importe,
-            );
-            if (!piso.ok) return piso;
+            const saldo = await decidirSaldoDelEgreso(tx, contexto, {
+              sucursalId: sesion.valor.sucursalId,
+              esperadoAntes: sumarImportes(delEfectivo.map((m) => m.importe)),
+              egreso: movimiento.valor.importe,
+              confirmaciones: entrada.confirmaciones ?? [],
+            });
+            if (!saldo.ok) return saldo;
+            excepcion = saldo.valor;
           }
 
           const movimientoId = await tx.movimientos.insertar({
@@ -174,6 +183,13 @@ export function armarRegistrarMovimientoManual({ transacciones, reglas }: Depend
               motivo: movimiento.valor.motivo,
             },
           });
+          await dejarConstanciaDelSaldo(
+            tx,
+            contexto,
+            previo.valor.persona,
+            movimientoId,
+            excepcion,
+          );
           return ok({ movimientoId, yaExistia: false });
         },
       );

@@ -62,7 +62,7 @@ export type EntradaDeRegistrarSalidaDeDinero = Readonly<{
   rubroId?: string | null | undefined;
   /** La sucursal a la que se imputa el gasto (una sola por salida): de la empresa y dentro del alcance de quien carga. `null` o ausente: la sucursal de la caja. Solo con rubro. */
   sucursalImputadaId?: string | null | undefined;
-  /** Controles que la persona confirmó (hoy solo `caja.salida_sin_identificar`). */
+  /** Controles que la persona confirmó: `caja.salida_sin_identificar` y `caja.efectivo_negativo`. */
   confirmaciones?: readonly string[] | undefined;
 }>;
 
@@ -259,6 +259,7 @@ export function armarRegistrarSalidaDeDinero({ transacciones, reglas }: Dependen
               cuentaDeCobroId: entrada.cuentaDeCobroId,
               tiposAdmitidos: [medio.tipo],
             },
+            confirmaciones: entrada.confirmaciones ?? [],
           });
           if (!egreso.ok) return egreso;
           // El egreso es de ESTE pedido (su clave sale de la del pedido): si ya existía sin acto, la base estaría rota (el acto y el egreso nacen juntos).

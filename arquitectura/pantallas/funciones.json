@@ -3188,10 +3188,8 @@
       "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.anularCobroDeEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T7, PR 1 (anular una seña): el servidor; el botón en la lista «Cobros» va en el siguiente.",
-      "tramo": "T7, segundo PR: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.devolverCobroDeEstadia": {
       "estado": "SOLO_SERVIDOR",

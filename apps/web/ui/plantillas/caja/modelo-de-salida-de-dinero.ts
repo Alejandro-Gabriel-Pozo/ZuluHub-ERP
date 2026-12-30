@@ -100,6 +100,7 @@ export const armarElPedidoDeSalida = (
   medioDePagoId: string,
   valores: ValoresDeLaSalida,
   categoriasConRubro: readonly string[],
+  confirmaEfectivoNegativo = false,
 ) => ({
   claveDeIdempotencia,
   cajaId,
@@ -113,6 +114,7 @@ export const armarElPedidoDeSalida = (
   ...(categoriasConRubro.includes(valores.categoria)
     ? { rubroId: valores.rubroId, sucursalImputadaId: valores.sucursalImputadaId }
     : {}),
+  ...(confirmaEfectivoNegativo ? { confirmaEfectivoNegativo: true } : {}),
 });
 
 /** El pedido de anular una salida (registro espejo con motivo). */

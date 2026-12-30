@@ -1,3 +1,4 @@
+import type { AvisoDeEfectivoNegativo } from "./saldo-bajo-cero";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { ImporteJson } from "../../../primitivas/dinero/importe";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
@@ -40,6 +41,11 @@ export type EntradaDeEgresoPorOrigen = Readonly<{
   medio?: MedioDelEgreso | undefined;
   /** Lo escribe quien paga (la pantalla): caja no inventa textos. */
   motivo: string;
+  /**
+   * C10: presente = si la caja quedaría bajo cero, rige el control `caja.efectivo_negativo` (avisa y deja seguir con la confirmación). Ausente = se bloquea (lo de siempre).
+   * No entra en la huella de idempotencia.
+   */
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 export type SalidaDeEgresoPorOrigen = Readonly<{
@@ -60,6 +66,7 @@ export type ErrorAlEgresar =
   | "MOTIVO_INVALIDO"
   | "CLAVE_REUTILIZADA"
   | ErrorDeEgresoDeEfectivo
+  | AvisoDeEfectivoNegativo
   | "CAJA_NO_ENCONTRADA"
   | "CAJA_INACTIVA"
   | "CAJA_DE_OTRA_SUCURSAL"

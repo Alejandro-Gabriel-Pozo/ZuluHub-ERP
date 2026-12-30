@@ -26,6 +26,12 @@ import { claveNueva, conAhora, instanteLocal, pesos } from "./caja-operacion-apo
  * iniciar el cierre, dos anulaciones a la vez), los permisos, el aislamiento por empresa y sucursal, las validaciones, la atomicidad con falla inyectada y la integridad del pedido
  * al anular. El tope y el bloqueo por cobranza son de la base (DM-1: `devolucion-de-un-cobro-migracion.test.ts`).
  */
+/** C10: la salida o devolución que dejaría la caja bajo cero no escribe: avisa. */
+const AVISO_DE_CAJA_EN_NEGATIVO = expect.objectContaining({
+  codigo: "CONTROL_REQUIERE_CONFIRMACION",
+  control: "caja.efectivo_negativo",
+}) as unknown;
+
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -317,7 +323,7 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
       const antes = await foto(m);
       expect(await devolver(m, c, [linea(m, "EFECTIVO", "5000.00")])).toEqual({
         ok: false,
-        error: "CAJA_SIN_EFECTIVO_SUFICIENTE",
+        error: AVISO_DE_CAJA_EN_NEGATIVO,
       });
       expect(await actosDe(m)).toHaveLength(0);
       expect(await auditorias(m, "DEVOLUCION_REGISTRADA")).toBe(0);
@@ -337,7 +343,7 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
       const antes = await foto(m);
       expect(
         await devolver(m, c, [linea(m, "EFECTIVO", "5000.01"), linea(m, "TRANSFERENCIA", "10.00")]),
-      ).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+      ).toEqual({ ok: false, error: AVISO_DE_CAJA_EN_NEGATIVO });
       expect(await foto(m)).toBe(antes);
       await exito(
         devolver(m, c, [linea(m, "EFECTIVO", "5000.00"), linea(m, "TRANSFERENCIA", "10.00")]),
@@ -387,7 +393,7 @@ describe.skipIf(base === null)("caja: devolver dinero de un cobro de ticket", ()
           `ronda ${i}: ${JSON.stringify([d, sal])}`,
         ).toHaveLength(1);
         const rechazada = d.ok ? sal : d;
-        expect(rechazada).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+        expect(rechazada).toEqual({ ok: false, error: AVISO_DE_CAJA_EN_NEGATIVO });
         expect(await registradoDe(m, "EFECTIVO")).toBe("200.00");
       }
     });

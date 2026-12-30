@@ -23,6 +23,8 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "apps/web/app/s/app/acciones-de-cuenta-de-estadia.ts",
     "apps/web/servidor/cuenta-de-estadia.ts",
     "apps/web/ui/plantillas/reservas/PantallaDeLaCuenta.tsx",
+    "apps/web/ui/plantillas/reservas/HojaDeAnularLaSena.cliente.tsx",
+    "apps/web/app/s/app/acciones-de-anular-sena.ts",
     "apps/web/ui/plantillas/reservas/BotonDePasarNoches.cliente.tsx",
     "apps/web/ui/plantillas/reservas/VolverALaReserva.cliente.tsx",
     "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts",
@@ -64,6 +66,14 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.reserva.poner_precio": de(YA_APROBADO),
     "reservas.cuenta.pasar": de(YA_APROBADO),
     "ventas.ticket.cobros": de(YA_APROBADO),
+    // «Anular» una seña (T7): los textos de anular un ingreso y un ticket, reusados tal cual.
+    "ventas.ticket.anular": de(YA_APROBADO),
+    "ventas.ticket.anulado": de(YA_APROBADO),
+    "ventas.ticket.motivo": de(YA_APROBADO),
+    "caja.ingreso.anular_solo_si": de(YA_APROBADO),
+    "caja.accion.cancelar": de(YA_APROBADO),
+    "vidriera.producto.cerrar": de(YA_APROBADO),
+    "conexion.no_se_puede_enviar": de(YA_APROBADO),
     "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),
     "fiscal.pantalla.estadia_ya_facturada": {
       usos: ["apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.tsx"],

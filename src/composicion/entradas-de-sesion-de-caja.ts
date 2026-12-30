@@ -11,7 +11,10 @@ import {
   texto,
   type ErrorDeEntrada,
 } from "./entradas-de-facturacion";
-import { CONTROL_DE_INGRESO_SIN_IDENTIFICAR } from "./errores-de-caja";
+import {
+  CONTROL_DE_INGRESO_SIN_IDENTIFICAR,
+  confirmacionDeEfectivoNegativo,
+} from "./errores-de-caja";
 
 /**
  * La frontera de las acciones de la pantalla «Caja» del mostrador (abrir, contar y cerrar, movimientos, ajustes y anulaciones): de lo que manda el navegador a lo que reciben los
@@ -71,6 +74,8 @@ const formaDeCierre = z.object({
   observacion: textoOpcional,
 });
 const formaDeMovimiento = z.object({
+  /** C10: la persona tocó «Registrar igual». */
+  confirmaEfectivoNegativo: z.boolean().optional(),
   claveDeIdempotencia: identificador,
   sesionId: identificador,
   sentido: z.enum(["INGRESO", "EGRESO"]),
@@ -93,6 +98,8 @@ const formaDeAnulacion = z.object({
 });
 /** La salida de dinero sin compra (maqueta `salida-de-dinero.html`): la categoría es de lista cerrada (la valida el dominio); «quién recibió» es un nombre escrito o nada. */
 const formaDeSalidaDeDinero = z.object({
+  /** C10: la persona tocó «Registrar igual». */
+  confirmaEfectivoNegativo: z.boolean().optional(),
   claveDeIdempotencia: identificador,
   cajaId: identificador,
   medioDePagoId: identificador,
@@ -126,6 +133,8 @@ const formaDeAnulacionDeIngreso = z.object({
 });
 
 const formaDeDevolucionDeIngreso = z.object({
+  /** C10: la persona tocó «Registrar igual». */
+  confirmaEfectivoNegativo: z.boolean().optional(),
   claveDeIdempotencia: identificador,
   cajaId: identificador,
   ingresoId: identificador,
@@ -159,6 +168,7 @@ export type EntradaWebDeCierreDeCaja = Readonly<{
   observacion: string | null;
 }>;
 export type EntradaWebDeMovimientoDeCaja = Readonly<{
+  confirmaciones?: readonly string[];
   claveDeIdempotencia: string;
   sesionId: string;
   sentido: "INGRESO" | "EGRESO";
@@ -181,6 +191,7 @@ export type EntradaWebDeAnulacionDeMovimiento = Readonly<{
 }>;
 
 export type EntradaWebDeSalidaDeDinero = Readonly<{
+  confirmaciones?: readonly string[];
   claveDeIdempotencia: string;
   cajaId: string;
   medioDePagoId: string;
@@ -243,6 +254,7 @@ export function entradaDeMovimientoDeCaja(
         sentido: forma.valor.sentido,
         importe: enPesos(forma.valor.importe),
         motivo: forma.valor.motivo,
+        ...confirmacionDeEfectivoNegativo(forma.valor.confirmaEfectivoNegativo),
       })
     : forma;
 }
@@ -290,6 +302,7 @@ export function entradaDeSalidaDeDinero(
     referencia: v.referencia ?? undefined,
     rubroId: v.rubroId ?? undefined,
     sucursalImputadaId: v.sucursalImputadaId ?? undefined,
+    ...confirmacionDeEfectivoNegativo(v.confirmaEfectivoNegativo),
   });
 }
 
@@ -312,6 +325,7 @@ export type EntradaWebDeAnulacionDeIngreso = Readonly<{
 }>;
 
 export type EntradaWebDeDevolucionDeIngreso = Readonly<{
+  confirmaciones?: readonly string[];
   claveDeIdempotencia: string;
   cajaId: string;
   ingresoId: string;
@@ -325,7 +339,13 @@ export function entradaDeDevolucionDeIngreso(
   crudo: unknown,
 ): Resultado<EntradaWebDeDevolucionDeIngreso, ErrorDeEntrada> {
   const forma = leer(formaDeDevolucionDeIngreso, crudo);
-  return forma.ok ? ok({ ...forma.valor, importe: enPesos(forma.valor.importe) }) : forma;
+  if (!forma.ok) return forma;
+  const { confirmaEfectivoNegativo, ...v } = forma.valor;
+  return ok({
+    ...v,
+    importe: enPesos(v.importe),
+    ...confirmacionDeEfectivoNegativo(confirmaEfectivoNegativo),
+  });
 }
 
 export function entradaDeIngresoDeDinero(

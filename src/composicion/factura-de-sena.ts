@@ -25,12 +25,14 @@ import {
   type RenglonDeOrigen,
 } from "../modulos/fiscal/publico";
 import {
+  clienteDeLaEstadiaEnTx,
   cobrosDeSenaDeLaEstadiaEnTx,
   facturaDeSenaEnTx,
   porFacturarDeLaEstadiaEnTx,
   registrarFacturaDeSenaEnTx,
   senasDeLaEstadiaEnTx,
 } from "../modulos/reservas/publico";
+import { clientePropuestoEnTx, esExentoONoAlcanzado } from "./cliente-propuesto";
 import type { TxDeApp } from "./conexiones";
 import { receptorDeEntrada } from "./entradas-de-facturacion";
 import type { DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
@@ -167,6 +169,14 @@ async function enTx(
         },
       ],
       totalEsperado: total,
+      // El exento o no alcanzado se identifica también en la seña: facturada sin nombre, la factura final (que sí lo identifica) no podría descontarla.
+      clienteExentoONoAlcanzado: esExentoONoAlcanzado(
+        await clientePropuestoEnTx(
+          tx,
+          contexto.empresaId,
+          await clienteDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId),
+        ),
+      ),
       servicio: { desde, hasta, vencimientoDePago: hoy.valor },
     },
     reglas,

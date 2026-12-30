@@ -218,6 +218,18 @@ describe("facturar una estadía", () => {
       .not.toHaveAttribute("aria-invalid", "true");
   });
 
+  it("una seña facturada con otros datos se avisa al revisar, sin frenar la emisión", async () => {
+    const conAviso: EstadiaParaFacturar = { ...VISTA, senaConOtrosDatos: "500.00" };
+    await render(pantalla({ verVista: () => Promise.resolve({ ok: true, dato: conAviso }) }));
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    await expect
+      .element(page.getByText(/\$ 500,00 de seña facturados con otros datos/))
+      .toBeVisible();
+    await expect.element(boton("Emitir factura")).toBeEnabled();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+  });
+
   it("con CUIT y sin condición cargada no pasa de paso: marca la condición", async () => {
     await render(pantalla({ estadia: conPropuesto(null) }));
     await tildarLaCondicionSiHaceFalta();
