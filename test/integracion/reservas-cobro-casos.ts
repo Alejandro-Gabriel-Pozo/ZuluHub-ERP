@@ -277,18 +277,25 @@ export function casosDelCobroDeEstadia(): void {
     });
 
     /** Habitaciones de una misma reserva, sin cliente, por 200 cada una; con `dni`, ese documento en todas. */
-    const reservaDe = async (cuantas: number, dni?: string): Promise<readonly string[]> => {
+    const reservaDe = async (
+      cuantas: number,
+      dni?: string,
+      titulares: readonly Readonly<{ titular: string; documentoNumero?: string }>[] = [],
+    ): Promise<readonly string[]> => {
       const habitaciones = [];
       for (let i = 0; i < cuantas; i += 1) {
+        const suyo = titulares[i];
         habitaciones.push({
           id: randomUUID(),
           habitacionId: await h.habitacion(e.gerente, e.sucursal),
           entrada: FECHA_DE_NEGOCIO,
           salida: "2026-11-11",
-          titular: "Ana Pérez",
+          titular: suyo?.titular ?? "Ana Pérez",
           adultos: 2,
           menores: 0,
-          ...(dni === undefined ? {} : { documentoTipo: "DNI", documentoNumero: dni }),
+          ...((suyo?.documentoNumero ?? dni) === undefined
+            ? {}
+            : { documentoTipo: "DNI", documentoNumero: suyo?.documentoNumero ?? dni }),
         });
       }
       valorDe(await h.casos.crearReserva(e.gerente, { id: randomUUID(), habitaciones }));
@@ -320,6 +327,38 @@ export function casosDelCobroDeEstadia(): void {
         expect(await clienteDe(segunda)).toBe(await clienteDe(primera));
         valorDe(await cobrar(segunda, "10.00"));
         expect(await fichasDeLaEmpresa()).toBe(antes + 1);
+      },
+    );
+
+    it.each([
+      [
+        "con DNI distintos",
+        [
+          { titular: "Juan Uno", documentoNumero: "30555001" },
+          { titular: "Maria Dos", documentoNumero: "30555002" },
+        ],
+      ],
+      ["sin documento y otro nombre", [{ titular: "Juan Uno" }, { titular: "Maria Dos" }]],
+    ])(
+      "habitaciones de dos personas %s: cada cobro arma la ficha de la suya, también a la vez",
+      async (_nombre, titulares) => {
+        const [juan, maria] = (await reservaDe(2, undefined, titulares)) as [string, string];
+        valorDe(await cobrar(juan, "10.00"));
+        expect(await clienteDe(maria)).toBeNull();
+        valorDe(await cobrar(maria, "10.00"));
+        expect(await clienteDe(maria)).not.toBe(await clienteDe(juan));
+
+        // Dos personas cobrando a la vez, una cada habitación.
+        const otros = titulares.map((t) => ({
+          titular: `${t.titular} Bis`,
+          ...("documentoNumero" in t ? { documentoNumero: `4${t.documentoNumero.slice(1)}` } : {}),
+        }));
+        const [a, b] = (await reservaDe(2, undefined, otros)) as [string, string];
+        const antes = await fichasDeLaEmpresa();
+        const dos = await Promise.all([cobrar(a, "10.00"), cobrar(b, "20.00")]);
+        expect(dos.map((r) => r.ok)).toEqual([true, true]);
+        expect(await fichasDeLaEmpresa()).toBe(antes + 2);
+        expect(await clienteDe(a)).not.toBe(await clienteDe(b));
       },
     );
 

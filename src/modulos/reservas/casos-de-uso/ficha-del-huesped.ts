@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { crearRegistroDePartes } from "../../clientes/publico";
+import { esLaMismaPersona } from "../dominio/misma-persona";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
@@ -129,9 +130,9 @@ type ErrorAlBuscarAQuienCobrar =
   | "CLIENTES_DISTINTOS_EN_LA_RESERVA";
 
 /**
- * A quién cobrarle una estadía sin cliente. Primero la reserva: si otra habitación ya tiene uno, es ese; si hay dos distintos, no se elige. Si ninguna, se arma la ficha (`fichaParaCobrarEnTx`). El
- * cliente queda en TODAS las habitaciones de la reserva que no tengan, como con «Vincular cliente»: una sola ficha por reserva. Quien llama ya tomó esas estadías (`bloquearLasDeLaReserva`).
- * Vincular pide `estadias.editar` y el alta, además, `partes.crear`.
+ * A quién cobrarle una estadía sin cliente. Primero las otras habitaciones de la reserva de la MISMA persona (`esLaMismaPersona`): si alguna ya tiene cliente, es ese; si hay dos distintos, no se
+ * elige. Si ninguna, se arma la ficha (`fichaParaCobrarEnTx`). El cliente queda solo en las habitaciones sin cliente de esa persona: las de otro titular no se tocan, porque el vínculo no se cambia.
+ * Quien llama ya tomó las estadías de la reserva (`bloquearLasDeLaReserva`). Vincular pide `estadias.editar` y el alta, además, `partes.crear`.
  */
 export async function clienteParaCobrarEnTx(
   tx: TxDeReservas,
@@ -143,9 +144,10 @@ export async function clienteParaCobrarEnTx(
   const puede = await prepararCaso(tx, contexto, reglas, "estadias.editar");
   if (!puede.ok) return err("SIN_PERMISO");
   const reservaId = estadia.reservaId;
-  const hermanas =
-    reservaId === null ? [] : await tx.estadias.delaReserva(contexto.empresaId, reservaId);
-  const clientes = [...new Set(hermanas.flatMap((h) => (h.parteId === null ? [] : [h.parteId])))];
+  const suyas = (
+    reservaId === null ? [] : await tx.estadias.delaReserva(contexto.empresaId, reservaId)
+  ).filter((h) => h.id !== estadia.id && esLaMismaPersona(h, estadia));
+  const clientes = [...new Set(suyas.flatMap((h) => (h.parteId === null ? [] : [h.parteId])))];
   if (clientes.length > 1) return err("CLIENTES_DISTINTOS_EN_LA_RESERVA");
   let parteId = clientes[0];
   if (parteId === undefined) {
@@ -156,14 +158,12 @@ export async function clienteParaCobrarEnTx(
     }
     parteId = ficha.parteId;
   }
-  // La estadía suelta con ficha nueva ya quedó vinculada al crearse; las demás habitaciones de la reserva, acá.
-  if (reservaId === null) return ok(parteId);
-  const hecho = await tx.estadias.vincularLasDeLaReserva(contexto.empresaId, reservaId, parteId);
-  // Con las estadías tomadas y un solo cliente posible, «otra parte» es imposible.
-  if (hecho.estado === "OTRA_PARTE" || hecho.estado === "NO_EXISTE") {
-    throw new Error("reservas: las habitaciones de la reserva no se pudieron vincular");
-  }
-  for (const e of hecho.estado === "VINCULADAS" ? hecho.vinculadas : []) {
+  // La ficha nueva ya quedó en esta habitación al crearse («ya estaba»); falta esta si el cliente vino de otra, y las demás de la misma persona.
+  for (const e of [estadia, ...suyas.filter((h) => h.parteId === null)]) {
+    const hecho = await tx.estadias.vincularConCliente(contexto.empresaId, e.id, parteId);
+    if (hecho === "YA_ESTABA") continue;
+    // Con las estadías tomadas y sin cliente, otro resultado es imposible.
+    if (hecho !== "VINCULADA") throw new Error("reservas: una habitación no se pudo vincular");
     await dejarConstancia(tx, contexto, persona, {
       accion: "ESTADIA_VINCULADA_CON_CLIENTE",
       entidad: "estadia",
