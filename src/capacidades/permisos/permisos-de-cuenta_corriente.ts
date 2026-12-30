@@ -13,9 +13,10 @@ export const PERMISOS_DE_CUENTA_CORRIENTE = {
   // CC-5 (C3 del dueño, 26/11/2026): ver el saldo y el crédito de UN cliente al venderle a cuenta: los mismos roles que cargan a cuenta (el cajero incluido).
   "cuenta_corriente.consultar_al_vender": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // T1b (CC-013 del dueño, dueño 05/12/2026; nombres DEC-CCL-014): cobrar a cuenta lo hace quien está en la caja (el operador incluido; además exige `ingresos_de_dinero.registrar`);
-  // aplicar o deshacer un saldo a favor y anular una cobranza, gerente y administrador.
+  // deshacer la aplicación de un saldo a favor y anular una cobranza, gerente y administrador. Aplicarlo, también recepción (dueño, 29/12/2026, A-119).
   "cuenta_corriente.cobrar_a_cuenta": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
-  "cuenta_corriente.aplicar_saldo_a_favor": ["GERENTE", "ADMINISTRADOR"],
+  "cuenta_corriente.aplicar_saldo_a_favor": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "cuenta_corriente.deshacer_saldo_a_favor": ["GERENTE", "ADMINISTRADOR"],
   "cuenta_corriente.anular_cobranza_a_cuenta": ["GERENTE", "ADMINISTRADOR"],
   // C (dueño, 18/12/2026, «Si»; DEC-CCL-023): compensar las dos cuentas de una parte (cliente y proveedor) y anular una compensación: gerente y administrador, delegable en un rol propio.
   "cuenta_corriente.compensar": ["GERENTE", "ADMINISTRADOR"],

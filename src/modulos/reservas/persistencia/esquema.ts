@@ -1,11 +1,12 @@
 import type { Generated } from "kysely";
+import type { EsquemaDeFacturaT } from "./esquema-de-factura-t";
 
 /**
  * Las tablas de los tipos de habitación y las habitaciones (Reservas, PR-1; migración 0168), de los bloqueos con su ocupación de agenda (migración 0172) de las estadías (migración 0173) y de los armados y las camas (migración 0175). En la base se llaman por su forma general (`categoria_de_recurso`, `recurso`) porque
  * la reserva de otros recursos (una cabaña, una sala) va a reusarlas; acá el módulo las nombra como las ve el hotel. Las fechas (`date`) y las horas (`time`) se leen como texto
  * (`::text`): la conexión no tiene intérprete para esos tipos y una fecha civil nunca pasa por `Date`. La versión, la hora de cambio y la identidad las cuidan los disparadores.
  */
-export type ReservasDb = {
+export type ReservasDb = EsquemaDeFacturaT & {
   categoria_de_recurso: {
     id: string;
     empresa_id: string;
@@ -251,6 +252,7 @@ export type ReservasDb = {
     anulado_por_pacto_id: string | null;
     motivo_de_anulacion: string | null;
     no_dormida_por_pacto_id: string | null;
+    tipo_vendido_id: string | null;
     liquidacion_id: Generated<string | null>;
     creado_en: Generated<Date>;
   };

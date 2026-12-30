@@ -2,14 +2,13 @@ import {
   eleccionDeTicketsDesde,
   type EleccionDeTickets,
 } from "../../../primitivas/cuentas/eleccion-de-tickets";
+import { esNumeroDeComprobanteValido } from "../../../primitivas/comprobante-fiscal/tipos-de-comprobante";
 import {
-  claseDeTipoDeComprobante,
-  esNumeroDeComprobanteValido,
-  esTipoDeComprobanteFiscal,
-  FICHA_DE_TIPO_DE_COMPROBANTE,
-  type LetraDeComprobante,
-  type TipoDeComprobanteFiscal,
-} from "../../../primitivas/comprobante-fiscal/tipos-de-comprobante";
+  esTipoDeCargaManual,
+  FICHA_DE_TIPO_DE_VENTA_CARGADA,
+  type LetraDeVentaCargada,
+  type TipoDeCargaManual,
+} from "../../../primitivas/comprobante-fiscal/tipos-de-venta-cargada";
 import { cuitDesdeTexto } from "../../../primitivas/identificacion-fiscal/cuit";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
@@ -79,16 +78,19 @@ export type DatosDelComprobante = Readonly<{
 
 export type PedidoValido = Readonly<{
   puntoId: string;
-  tipo: TipoDeComprobanteFiscal;
+  tipo: TipoDeCargaManual;
   clase: string;
-  letra: LetraDeComprobante;
+  letra: LetraDeVentaCargada | null;
   numero: number;
   fecha: string;
   clienteId: string | null;
   receptorDocumento: string | null;
   receptorNombre: string | null;
   facturaAsociadaId: string | null;
+  /** En la factura T, `totalEnCentavos` es el del papel: las líneas menos `reintegroEnCentavos`. */
   desglose: Desglose;
+  /** El IVA devuelto al turista: solo en la factura T y solo si lo hay (se DERIVA, líneas − total, como en el importador). */
+  reintegroEnCentavos: bigint | null;
   cobro: CobroPedido;
   referencia: string | null;
   cae: string | null;
@@ -124,7 +126,7 @@ export function validarPedido(
   ahora: Date,
 ): Resultado<PedidoValido, ErrorDeVentaSinEmision> {
   if (!ES_UUID.test(datos.puntoId)) return err("IDENTIFICADOR_INVALIDO");
-  if (!esTipoDeComprobanteFiscal(datos.tipo)) return err("TIPO_INVALIDO");
+  if (!esTipoDeCargaManual(datos.tipo)) return err("TIPO_INVALIDO");
   const tipo = datos.tipo;
   if (!Number.isInteger(datos.numero) || !esNumeroDeComprobanteValido(datos.numero)) {
     return err("NUMERO_DE_COMPROBANTE_INVALIDO");
@@ -136,7 +138,7 @@ export function validarPedido(
   const facturaAsociadaId = idONulo(datos.facturaAsociadaId);
   if (clienteId === undefined || facturaAsociadaId === undefined)
     return err("IDENTIFICADOR_INVALIDO");
-  const clase = claseDeTipoDeComprobante(tipo);
+  const { clase, letra } = FICHA_DE_TIPO_DE_VENTA_CARGADA[tipo];
   if (clase === "NOTA_DE_CREDITO" && facturaAsociadaId === null)
     return err("FACTURA_ASOCIADA_REQUERIDA");
   if (clase === "FACTURA" && facturaAsociadaId !== null) return err("FACTURA_ASOCIADA_NO_ADMITIDA");
@@ -145,7 +147,10 @@ export function validarPedido(
   if (!desglose.ok) return err(desglose.error);
   const totalDelPapel = centavosDeUnImporte(datos.total);
   if (totalDelPapel === null) return err("IMPORTE_INVALIDO");
-  if (totalDelPapel !== desglose.valor.totalEnCentavos) return err("TOTAL_NO_CUADRA");
+  const reintegro = desglose.valor.totalEnCentavos - totalDelPapel;
+  // Solo la factura T puede decir menos que sus líneas, y nunca menos que el IVA que traen.
+  const maximoReintegro = tipo === "FACTURA_T" ? desglose.valor.ivaEnCentavos : 0n;
+  if (reintegro < 0n || reintegro > maximoReintegro) return err("TOTAL_NO_CUADRA");
   for (const linea of datos.lineas) {
     if (!ES_UUID.test(linea.conceptoId)) return err("IDENTIFICADOR_INVALIDO");
   }
@@ -163,7 +168,6 @@ export function validarPedido(
       receptorDocumento = texto.valor;
     }
   }
-  const letra = FICHA_DE_TIPO_DE_COMPROBANTE[tipo].letra;
   if (letra === "A" && (receptorDocumento === null || !cuitDesdeTexto(receptorDocumento).ok)) {
     return err("RECEPTOR_SIN_CUIT");
   }
@@ -212,7 +216,8 @@ export function validarPedido(
     receptorDocumento,
     receptorNombre,
     facturaAsociadaId,
-    desglose: desglose.valor,
+    desglose: { ...desglose.valor, totalEnCentavos: totalDelPapel },
+    reintegroEnCentavos: reintegro === 0n ? null : reintegro,
     cobro: cobro.valor,
     referencia,
     cae,

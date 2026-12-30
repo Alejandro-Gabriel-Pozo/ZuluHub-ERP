@@ -1,3 +1,4 @@
+import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "../../venta/useAperturaDelCobro.cliente";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -124,6 +125,34 @@ describe("FormularioDeCargaInicial", () => {
     tocar(registrar());
     await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
     expect(accion.mock.calls[2]?.[1].get("confirmar")).toBeNull();
+  });
+
+  it("lote ya vencido después de confirmar la existencia previa: «Cargar igual» manda las DOS confirmaciones", async () => {
+    const existencia = { error: errorDeCodigo("STOCK_YA_HAY_EXISTENCIA") };
+    const vencido = {
+      error: {
+        codigo: "STOCK_LOTE_VENCIDO_AVISA",
+        clave: "stock.lote_vencido.titulo",
+        presentacion: "AVISO",
+        parametros: { fecha: "01/12/2026" },
+      } as never,
+    };
+    const respuestas = [existencia, vencido, { error: null }];
+    const accion = vi.fn<AccionDeFormulario>(() =>
+      Promise.resolve(respuestas.shift() ?? { error: null }),
+    );
+    await render(grilla(accion));
+    await userEvent.fill(page.getByLabelText("Cantidad"), "3");
+    tocar(registrar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    await expect.element(registrar()).toBeEnabled();
+    tocar(registrar());
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    await new Promise((listo) => setTimeout(listo, ESPERA_AL_ABRIR_EL_COBRO_MS + 50));
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Cargar igual" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
+    expect(accion.mock.calls[2]?.[1].get("confirmar")).toBe("1");
+    expect(accion.mock.calls[2]?.[1].get("confirmarVencido")).toBe("1");
   });
 
   it("una fila de un artículo controlado por lote pide «Lote» y «Vence»; sin vencimiento en el control pide solo «Lote»; sin control no pide nada", async () => {

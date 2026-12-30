@@ -125,6 +125,25 @@ describe.skipIf(base === null)("stock: producto oculto (carta real T9)", () => {
     expect(await c.existencia(dep, a.articulo)).toBe("0.0000");
   });
 
+  it("anular una salida devuelve el stock al producto oculto, una sola vez aunque lleguen dos a la vez; lo demás sigue rechazado (dueño, 29/12/2026)", async () => {
+    const a = await c.articulo(e);
+    const dep = await c.deposito(e);
+    valorDe(await entrar(a.producto, dep, "5"));
+    const salida = valorDe(await sacar(a.producto, dep, "2"));
+    await ocultar(a.producto);
+    const anular = () =>
+      c.casos.anularMovimiento(e.gerente, {
+        clave: nuevoId(),
+        movimientoId: salida.movimientoId,
+        detalle: "Se cargó mal",
+      });
+    const [uno, dos] = await Promise.all([anular(), anular()]);
+    expect([uno.ok, dos.ok].filter(Boolean)).toHaveLength(1);
+    expect(await c.existencia(dep, a.articulo)).toBe("5.0000");
+    expect(quedo(await entrar(a.producto, dep, "1"))).toContain("PRODUCTO_OCULTO");
+    expect(await c.existencia(dep, a.articulo)).toBe("5.0000");
+  });
+
   it("oculto solo en un local: ese local rechaza, el otro sigue recibiendo; mostrarlo de nuevo reabre las entradas", async () => {
     const a = await c.articulo(e);
     const otraSucursal = await sucursalDeBase(c.dueno, e.empresa);

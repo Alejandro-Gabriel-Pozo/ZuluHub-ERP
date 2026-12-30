@@ -30,11 +30,16 @@ import { rutaDeLaCompra } from "../rutas-de-compras";
 import type { TextosDeFacturaDeLaCompra } from "./textos-de-factura-de-la-compra";
 import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
+import type { AccionesDePuntoDeVenta } from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDeFormularioDeCargarLaFactura = Readonly<{
   textos: TextosDeFacturaDeLaCompra;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor). */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
+  /** El proveedor del comprobante: sus puntos de venta. */
+  proveedorId: string | null;
   recepcionId: string;
   /** Los renglones recibidos: el producto y la cantidad vienen precargados; el precio lo escribe la persona de la factura. */
   renglones: readonly RenglonEscrito[];
@@ -62,6 +67,8 @@ const SIN_COTIZADOS: ReadonlyMap<string, RenglonCotizado> = new Map();
 export function FormularioDeCargarLaFactura({
   textos,
   hoy,
+  puntosDeVenta,
+  proveedorId,
   recepcionId,
   renglones,
   pideCuit,
@@ -119,6 +126,8 @@ export function FormularioDeCargarLaFactura({
         }
       />
       <BloqueDeFactura
+        puntosDeVenta={puntosDeVenta}
+        proveedorId={proveedorId}
         factura={factura}
         alCambiar={(nueva) => {
           setFactura(nueva);

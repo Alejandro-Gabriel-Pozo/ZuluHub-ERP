@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-120",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Pendientes de facturar» muestra primero las ventas y después las estadías; el «Motivo» va en todas las filas; una estadía entra solo si tiene algo facturable ahora.",
+  "que_cambia": "Facturable ahora: cargos de la cuenta sin factura que valga, noches que ya se pueden pasar y no se pasaron, o señas sin factura. Revertir: cambiar el orden o la condición en la composición y la consulta.",
+  "donde": "Dueño 29/12/2026 (vía Padre): «Las acepto», acta A-120; que responda a la pregunta 8 (esta decisión) es interpretación de Padre. src/composicion/pendientes-de-facturar-web.ts."
+}

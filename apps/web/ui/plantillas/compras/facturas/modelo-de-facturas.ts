@@ -44,6 +44,7 @@ export type FichaDeFacturaParaLaPantalla = Readonly<{
   /** Los productos que tomaron el costo de esta factura: se avisa antes de anularla. */
   productosConCostoTomado: readonly string[];
   comprobanteId: string;
+  proveedorId: string;
   proveedor: string | null;
   tipo: string | null;
   puntoDeVenta: number | null;

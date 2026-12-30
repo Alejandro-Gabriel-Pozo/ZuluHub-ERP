@@ -1,6 +1,10 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { CONTROL_DE_NEGATIVO, motivosManualesDe } from "../modulos/stock/publico";
+import {
+  CONTROL_DE_LOTE_VENCIDO,
+  CONTROL_DE_NEGATIVO,
+  motivosManualesDe,
+} from "../modulos/stock/publico";
 import { err, ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import {
@@ -100,6 +104,9 @@ const comoHecho = (s: Hecho): Hecho => ({ movimientoId: s.movimientoId, yaExisti
 /** Lo que confirma la persona que vio el aviso: solo el control de existencia negativa, y solo si lo confirmó (con el nivel PERMITIR el servidor no lo necesita y no cambia nada). */
 const confirmaciones = (confirmar: boolean) =>
   confirmar ? { confirmaciones: [CONTROL_DE_NEGATIVO] } : {};
+/** En una entrada, lo único que se confirma es el lote vencido (DEC-STK-039). */
+const confirmacionDeVencido = (confirmar: boolean | undefined) =>
+  confirmar === true ? { confirmaciones: [CONTROL_DE_LOTE_VENCIDO] } : {};
 
 /** Registra una entrada (`entrada: true`) o una salida a mano de un artículo en un depósito de la sucursal. El costo por unidad solo corresponde a la entrada por compra (lo decide el servidor). */
 export function registrarElMovimiento(
@@ -149,7 +156,11 @@ export function registrarElMovimiento(
         },
       ];
       return entrada
-        ? d.casosDeUso().registrarEntrada(contexto, { ...base, renglones })
+        ? d.casosDeUso().registrarEntrada(contexto, {
+            ...base,
+            renglones,
+            ...confirmacionDeVencido(e.confirmarVencido),
+          })
         : d
             .casosDeUso()
             .registrarSalida(contexto, { ...base, renglones, ...confirmaciones(e.confirmar) });

@@ -40,6 +40,53 @@ export type ErrorAlVerSaldoAFavor =
   | EmpresaNoOpera
   | ErrorDePersistencia;
 
+/** El saldo a favor y sus aplicaciones vigentes, leídos en la transacción de quien llama (que ya pasó su guard y sabe que el cliente es de la empresa). Lo comparten la consulta y la hoja de «Aplicar». */
+export async function leerSaldoAFavor(
+  tx: TxDeCobranzaACuenta,
+  contexto: ContextoOperativo,
+  clienteId: string,
+): Promise<Resultado<SaldoAFavorDelCliente, "CUENTA_DEMASIADO_GRANDE">> {
+  const abiertos = (await creditosAbiertos(tx, contexto, clienteId, "A_COBRAR")).filter(
+    (c) => creditoAplicable(c.clase) && c.pendiente.unidades > 0n,
+  );
+  abiertos.sort(
+    (a, b) =>
+      a.registradoEn.getTime() - b.registradoEn.getTime() || a.asientoId.localeCompare(b.asientoId),
+  );
+  let total = importeCero(ARS);
+  for (const c of abiertos) total = sumar(total, c.pendiente);
+  // Las aplicaciones vigentes: de cada saldo a favor original (aplicado del todo o no), los pares con algo imputado.
+  const libro = await movimientosDeLasPartes(
+    tx,
+    contexto,
+    [clienteId],
+    "A_COBRAR",
+    MOVIMIENTOS_MAXIMOS_DEL_CLIENTE,
+  );
+  if (libro.length > MOVIMIENTOS_MAXIMOS_DEL_CLIENTE) return err("CUENTA_DEMASIADO_GRANDE");
+  const aplicaciones: { creditoId: string; cargoId: string; importe: ImporteJson }[] = [];
+  for (const m of libro) {
+    if (m.naturaleza !== "ORIGINAL" || m.anulado || !creditoAplicable(m.clase)) continue;
+    for (const par of await tx.imputaciones.paresVigentesDe(contexto.empresaId, m.asientoId)) {
+      if (par.saldanteId !== m.asientoId || par.importe.unidades <= 0n) continue;
+      aplicaciones.push({
+        creditoId: par.saldanteId,
+        cargoId: par.saldadoId,
+        importe: importeAJson(par.importe),
+      });
+    }
+  }
+  return ok({
+    creditos: abiertos.map((c) => ({
+      creditoId: c.asientoId,
+      registradoEn: c.registradoEn.toISOString(),
+      pendiente: importeAJson(c.pendiente),
+    })),
+    total: importeAJson(total),
+    aplicaciones,
+  });
+}
+
 /**
  * El saldo a favor del cliente (T1b-2a, cabecera de «Cobrar a cuenta»; T1b-2b, el diálogo de aplicarlo): solo lo que se puede APLICAR (`creditoAplicable`: la clase CREDITO_A_FAVOR; una SEÑA no
  * entra, DEC-CCL-013). Solo lectura, con la acción de ver la cuenta. Un cliente de otra empresa o inexistente es `CLIENTE_NO_ENCONTRADO` (sin oráculo).
@@ -69,49 +116,7 @@ export function armarSaldoAFavorDelCliente<Tx extends TxDeCobranzaACuenta>(
         if ((await tx.partes.obtener(contexto.empresaId, entrada.clienteId)) === null) {
           return err("CLIENTE_NO_ENCONTRADO");
         }
-        const abiertos = (
-          await creditosAbiertos(tx, contexto, entrada.clienteId, "A_COBRAR")
-        ).filter((c) => creditoAplicable(c.clase) && c.pendiente.unidades > 0n);
-        abiertos.sort(
-          (a, b) =>
-            a.registradoEn.getTime() - b.registradoEn.getTime() ||
-            a.asientoId.localeCompare(b.asientoId),
-        );
-        let total = importeCero(ARS);
-        for (const c of abiertos) total = sumar(total, c.pendiente);
-        // Las aplicaciones vigentes: de cada saldo a favor original (aplicado del todo o no), los pares con algo imputado.
-        const libro = await movimientosDeLasPartes(
-          tx,
-          contexto,
-          [entrada.clienteId],
-          "A_COBRAR",
-          MOVIMIENTOS_MAXIMOS_DEL_CLIENTE,
-        );
-        if (libro.length > MOVIMIENTOS_MAXIMOS_DEL_CLIENTE) return err("CUENTA_DEMASIADO_GRANDE");
-        const aplicaciones: { creditoId: string; cargoId: string; importe: ImporteJson }[] = [];
-        for (const m of libro) {
-          if (m.naturaleza !== "ORIGINAL" || m.anulado || !creditoAplicable(m.clase)) continue;
-          for (const par of await tx.imputaciones.paresVigentesDe(
-            contexto.empresaId,
-            m.asientoId,
-          )) {
-            if (par.saldanteId !== m.asientoId || par.importe.unidades <= 0n) continue;
-            aplicaciones.push({
-              creditoId: par.saldanteId,
-              cargoId: par.saldadoId,
-              importe: importeAJson(par.importe),
-            });
-          }
-        }
-        return ok({
-          creditos: abiertos.map((c) => ({
-            creditoId: c.asientoId,
-            registradoEn: c.registradoEn.toISOString(),
-            pendiente: importeAJson(c.pendiente),
-          })),
-          total: importeAJson(total),
-          aplicaciones,
-        });
+        return leerSaldoAFavor(tx, contexto, entrada.clienteId);
       },
     );
   };

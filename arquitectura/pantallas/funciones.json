@@ -1351,6 +1351,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
     },
+    "cuenta_corriente.hojaParaAplicarSaldo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-a-favor"
+    },
     "cuenta_corriente.saldoAFavorDelCliente": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
@@ -1412,6 +1416,18 @@
     "empresas.sucursalesElegibles": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app"
+    },
+    "fiscal.quitarFacturaT": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de la factura T de la estadía va en el PR siguiente (0302, PR C), que depende de la factura de estadía con señas.",
+      "tramo": "0302, PR C: pantalla para vincular y quitar la factura T.",
+      "vence": "2027-02-15"
+    },
+    "fiscal.vincularFacturaT": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de la factura T de la estadía va en el PR siguiente (0302, PR C), que depende de la factura de estadía con señas.",
+      "tramo": "0302, PR C: pantalla para vincular y quitar la factura T.",
+      "vence": "2027-02-15"
     },
     "fiscal.activarPuntoDeVenta": {
       "estado": "CON_PANTALLA",

@@ -83,11 +83,18 @@ export async function registrarComprobante(
   if (cobro.tipo === "CONSERVAR") return err("COBRO_INVALIDO");
   if (punto.estado !== "ACTIVO") return err("PUNTO_INACTIVO");
 
-  const letras = await tx.letrasDelEmisor.letrasPermitidas(empresaId, punto.emisorId, pedido.fecha);
-  if (letras === null) return err("LETRA_NO_VERIFICABLE");
-  if (!letras.includes(pedido.letra)) return err("LETRA_NO_PERMITIDA");
+  // La factura T no se juzga contra la condición del emisor ni el tope de consumidor final: la emitió ARCA y acá solo se anota (DEC-CVC-053, como el importador).
+  if (pedido.letra !== "T") {
+    const letras = await tx.letrasDelEmisor.letrasPermitidas(
+      empresaId,
+      punto.emisorId,
+      pedido.fecha,
+    );
+    if (letras === null) return err("LETRA_NO_VERIFICABLE");
+    if (!letras.some((l) => l === pedido.letra)) return err("LETRA_NO_PERMITIDA");
+  }
 
-  if (pedido.clase === "FACTURA" && !pedido.identificado) {
+  if (pedido.clase === "FACTURA" && pedido.letra !== "T" && !pedido.identificado) {
     const tope = await tx.controlDelTope.evaluar(pedido.fecha, pedido.desglose.totalEnCentavos);
     if (tope === "SIN_TOPE") return err("TOPE_NO_DISPONIBLE");
     if (tope === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
@@ -138,6 +145,10 @@ export async function registrarComprobante(
     exento: importeATextoDeCentavos(pedido.desglose.exentoEnCentavos),
     iva: importeATextoDeCentavos(pedido.desglose.ivaEnCentavos),
     total: importeATextoDeCentavos(pedido.desglose.totalEnCentavos),
+    reintegro:
+      pedido.reintegroEnCentavos === null
+        ? null
+        : importeATextoDeCentavos(pedido.reintegroEnCentavos),
     medioDePagoId: cobro.tipo === "MEDIO" ? cobro.medioDePagoId : null,
     aCuenta: cobro.tipo === "A_CUENTA",
     referencia: pedido.referencia,

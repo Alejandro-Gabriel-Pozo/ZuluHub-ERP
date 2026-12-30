@@ -159,6 +159,7 @@ export const COLUMNAS_DE_FISCAL = {
     "sucursal_web",
     "sucursal_nombre", // 0022: el nombre de la sucursal al emitir; lo copia la base.
     "condicion_de_venta", // 0188: la condición de venta que eligió quien emite (DEC-FIS-045).
+    "importe_a_cuenta", // 0276: lo que va a la cuenta corriente cuando es menos que el total.
   ],
   comprobante_linea: [
     "empresa_id",
@@ -409,6 +410,7 @@ export const ERRORES_DE_FISCAL_POR_RESTRICCION = {
   comprobante_condicion_de_venta_ck: "NO_TRADUCIDA", // 0188: catálogo cerrado; el dominio la valida antes (CONDICION_DE_VENTA_INVALIDA)
   comprobante_condicion_de_venta_obligatoria_ck: "NO_TRADUCIDA", // 0188: el dominio la exige siempre y el alta sella la versión 7
   comprobante_datos_fiscales_fkey: "DATOS_FISCALES_NO_ENCONTRADOS",
+  comprobante_importe_a_cuenta_ck: "NO_TRADUCIDA", // 0276: lo valida quien emite antes de escribirlo
   comprobante_asociado_fkey: "COMPROBANTE_ASOCIADO_NO_ENCONTRADO",
   comprobante_identidad_uk: "COMPROBANTE_YA_EXISTE", // el alta del repositorio lo absorbe y devuelve el existente
   comprobante_manual_uk: "COMPROBANTE_YA_EXISTE", // idem: una clave manual nunca da dos comprobantes

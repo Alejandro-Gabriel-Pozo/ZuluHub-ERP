@@ -233,6 +233,19 @@
       "decision": "DEC-RES-084"
     }
   },
+  "roles.accion.comprobantes.quitar_factura_t": {
+    "porDefecto": "Quitar la T vinculada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-130"
+    }
+  },
   "roles.accion.armados.ver": {
     "porDefecto": "Ver los armados",
     "usos": [
@@ -3602,6 +3615,19 @@
   },
   "roles.accion.cuenta_corriente.aplicar_saldo_a_favor": {
     "porDefecto": "Aplicar el saldo a favor de un cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.cuenta_corriente.deshacer_saldo_a_favor": {
+    "porDefecto": "Deshacer un saldo aplicado",
     "usos": [
       {
         "como": "FUNCION",

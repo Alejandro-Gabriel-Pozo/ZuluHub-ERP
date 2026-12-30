@@ -91,6 +91,8 @@ export function listarLasFacturas(
 export type FichaDeFacturaParaLaPantalla = Readonly<{
   productosConCostoTomado: readonly string[];
   comprobanteId: string;
+  /** Con él se eligen los puntos de venta al reemplazar el comprobante. */
+  proveedorId: string;
   proveedor: string | null;
   tipo: string | null;
   puntoDeVenta: number | null;
@@ -156,6 +158,7 @@ export function fichaDeLaFactura(
     },
     (f) => ({
       comprobanteId: f.comprobanteId,
+      proveedorId: f.proveedorId,
       proveedor: f.proveedorNombre,
       tipo: f.tipo,
       puntoDeVenta: f.puntoDeVenta,

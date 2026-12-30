@@ -1,0 +1,32 @@
+/**
+ * Restricciones de la factura T de una estadía (0302), parte de `errores-por-restriccion.ts`. `composicion/factura-t-de-estadia.ts` traduce las que puede causar quien la usa (una carrera).
+ */
+export const ERRORES_DE_FACTURA_T = {
+  factura_t_de_estadia_pkey: "NO_TRADUCIDA",
+  factura_t_id_empresa_uk: "NO_TRADUCIDA",
+  factura_t_una_por_estadia: "NO_TRADUCIDA",
+  factura_t_en_una_estadia: "NO_TRADUCIDA",
+  factura_t_empresa_fkey: "NO_TRADUCIDA",
+  factura_t_vinculo_fkey: "NO_TRADUCIDA",
+  factura_t_folio_fkey: "NO_TRADUCIDA",
+  factura_t_comprobante_fkey: "NO_TRADUCIDA",
+  factura_t_hecha_por_fkey: "NO_TRADUCIDA",
+  factura_t_huella_ck: "NO_TRADUCIDA",
+  noche_en_factura_t_pkey: "NO_TRADUCIDA",
+  noche_en_factura_t_un_vigente_uk: "NO_TRADUCIDA",
+  noche_en_factura_t_empresa_fkey: "NO_TRADUCIDA",
+  noche_en_factura_t_vinculo_fkey: "NO_TRADUCIDA",
+  noche_en_factura_t_folio_fkey: "NO_TRADUCIDA",
+  noche_en_factura_t_cargo_fkey: "NO_TRADUCIDA",
+  quita_de_factura_t_pkey: "NO_TRADUCIDA",
+  quita_de_factura_t_empresa_fkey: "NO_TRADUCIDA",
+  quita_de_factura_t_vinculo_fkey: "NO_TRADUCIDA",
+  quita_de_factura_t_persona_fkey: "NO_TRADUCIDA",
+  quita_de_factura_t_motivo_ck: "NO_TRADUCIDA",
+  factura_t_aislamiento: "NO_TRADUCIDA",
+  factura_t_persona_del_contexto: "NO_TRADUCIDA",
+  factura_t_de_su_comprobante: "NO_TRADUCIDA",
+  noche_en_factura_t_de_su_vinculo: "NO_TRADUCIDA",
+  noche_en_factura_t_de_su_estadia: "NO_TRADUCIDA",
+  factura_t_con_noches: "NO_TRADUCIDA",
+} as const;

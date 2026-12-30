@@ -175,7 +175,10 @@ export const DATOS_DE_COMPRAS = {
         "Número del punto de venta que se agrega a la ficha de un proveedor o que se pide agregar (el pedido lo aprueba quien administra).",
       ),
     ],
-    consumidores: [HOJA_DE_LA_FICHA],
+    consumidores: [
+      HOJA_DE_LA_FICHA,
+      "apps/web/ui/plantillas/compras/SelectorDePuntoDeVenta.cliente.tsx",
+    ],
     ponerPor: EDITAR_O_PEDIR_FICHA,
     requiere: REQUIERE_COMPRAS,
   },

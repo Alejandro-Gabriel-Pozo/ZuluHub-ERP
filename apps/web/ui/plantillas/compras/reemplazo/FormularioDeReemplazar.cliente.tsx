@@ -42,6 +42,7 @@ import {
 import type { TextosDeReemplazo } from "./textos-de-reemplazo";
 import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
+import type { AccionesDePuntoDeVenta } from "../SelectorDePuntoDeVenta.cliente";
 
 /** Qué se reemplaza: una factura que llega sola (N3/N4: los productos de la factura nueva se eligen) o el comprobante de una compra (N1/N2: las líneas son los renglones de la compra y no se eligen). */
 export type QueSeReemplaza =
@@ -58,6 +59,10 @@ export type PropsDeFormularioDeReemplazar = Readonly<{
   textos: TextosDeReemplazo;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
+  /** El proveedor del comprobante: sus puntos de venta. */
+  proveedorId: string | null;
   que: QueSeReemplaza;
   /** El importe (total según la factura) de la que se reemplaza, como TEXTO decimal: solo para saber si la nueva difiere. */
   importeOriginal: string;
@@ -87,6 +92,8 @@ const SIN_COTIZADOS: ReadonlyMap<string, RenglonCotizado> = new Map();
 export function FormularioDeReemplazar({
   textos,
   hoy,
+  puntosDeVenta,
+  proveedorId,
   que,
   importeOriginal,
   conPasosPendientes,
@@ -192,6 +199,8 @@ export function FormularioDeReemplazar({
       )}
 
       <BloqueDeFactura
+        puntosDeVenta={puntosDeVenta}
+        proveedorId={proveedorId}
         factura={factura}
         alCambiar={(nueva) => {
           setFactura(nueva);

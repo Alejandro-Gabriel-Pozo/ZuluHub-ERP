@@ -122,9 +122,22 @@ export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<objec
         entrada,
       );
       if (!r.ok) return err(r.error as ErrorDelStock);
+      const { anulacionId, habiaSalida, yaExistia } = r.valor;
+      const devueltoAOcultos =
+        anulacionId === null || yaExistia
+          ? []
+          : await puertos.reversionDeStock.ocultosQueRecibieron(
+              comoTxDeApp(tx),
+              contexto,
+              anulacionId,
+            );
       return {
         ok: true,
-        valor: { habiaSalida: r.valor.habiaSalida, yaExistia: r.valor.yaExistia },
+        valor: {
+          habiaSalida,
+          yaExistia,
+          ...(devueltoAOcultos.length === 0 ? {} : { devueltoAOcultos }),
+        },
       };
     },
     traducirFalla(error) {
