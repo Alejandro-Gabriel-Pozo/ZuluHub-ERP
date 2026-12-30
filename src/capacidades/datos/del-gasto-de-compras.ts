@@ -7,6 +7,8 @@ import type { Proposito } from "./tipos-de-datos";
 
 /** El bloque del gasto (comprobante, renglones por rubro y reparto) y la pantalla que lo contiene. */
 export const NUEVO_GASTO = "apps/web/ui/plantillas/compras/gastos/BloqueDeGasto.cliente.tsx";
+/** Cómo se reparte el gasto entre rubros: el selector y, por porcentaje, el neto y su alícuota. */
+export const FORMA_DEL_REPARTO = "apps/web/ui/plantillas/compras/gastos/FormaDelReparto.tsx";
 export const PANTALLA_DE_NUEVO_GASTO =
   "apps/web/ui/plantillas/compras/gastos/PantallaDeNuevoGasto.cliente.tsx";
 export const REGISTRAR_UN_GASTO = ["gastos.registrar"] as const;

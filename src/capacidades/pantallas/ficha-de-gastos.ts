@@ -105,6 +105,7 @@ export const FICHA_DE_GASTOS = {
     "apps/web/servidor/gastos.ts",
     "apps/web/ui/plantillas/compras/gastos/AnularGasto.cliente.tsx",
     "apps/web/ui/plantillas/compras/gastos/BloqueDeGasto.cliente.tsx",
+    "apps/web/ui/plantillas/compras/gastos/FormaDelReparto.tsx",
     "apps/web/ui/plantillas/compras/gastos/PantallaDeAjustarImputacion.cliente.tsx",
     "apps/web/ui/plantillas/compras/gastos/PantallaDeFichaDeGasto.tsx",
     "apps/web/ui/plantillas/compras/gastos/PantallaDeListaDeGastos.tsx",

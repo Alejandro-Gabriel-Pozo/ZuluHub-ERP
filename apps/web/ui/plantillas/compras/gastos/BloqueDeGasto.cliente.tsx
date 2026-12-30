@@ -37,6 +37,7 @@ import {
   alicuotasDelGasto,
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
+import { FormaDelReparto } from "./FormaDelReparto";
 import estilos from "../nueva/NuevaCompra.module.css";
 import {
   SelectorDePuntoDeVenta,
@@ -197,43 +198,13 @@ export function BloqueDeGasto({
             }}
           />
         ) : null}
-        <Selector
-          dato="forma-de-reparto-del-gasto"
-          etiqueta={deGastos.repartirPor}
-          valor={gasto.forma}
-          alCambiar={(forma) => {
-            cambiar({ forma: forma === "PORCENTAJE" ? "PORCENTAJE" : "IMPORTE" });
-          }}
-          opciones={[
-            { valor: "IMPORTE", etiqueta: deGastos.importe },
-            { valor: "PORCENTAJE", etiqueta: deGastos.porcentaje },
-          ]}
+        <FormaDelReparto
+          gasto={gasto}
+          alCambiar={cambiar}
+          alicuotas={alicuotas}
+          textos={textos}
+          deGastos={deGastos}
         />
-        {porPorcentaje ? (
-          <>
-            <CampoImporte
-              dato="neto-a-repartir-del-gasto"
-              etiqueta={deGastos.netoARepartir}
-              valor={gasto.netoARepartir}
-              alCambiar={(netoARepartir) => {
-                cambiar({ netoARepartir });
-              }}
-            />
-            {discrimina ? (
-              <Selector
-                dato="alicuota-de-linea"
-                etiqueta={textos.iva}
-                valor={gasto.alicuotaARepartir}
-                alCambiar={(alicuotaARepartir) => {
-                  cambiar({ alicuotaARepartir });
-                }}
-                opciones={alicuotas}
-              />
-            ) : gasto.tipo === "" ? null : (
-              <Texto>{textos.sinIvaDiscriminado}</Texto>
-            )}
-          </>
-        ) : null}
         {gasto.renglones.map((r, i) => (
           <section
             key={r.id}
