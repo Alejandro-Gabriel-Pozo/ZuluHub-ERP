@@ -3209,11 +3209,13 @@
       "tramo": "Tramo 3: la pantalla.",
       "vence": "2027-03-15"
     },
+    "reservas.verPoliticaDeCancelacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/politica-de-cancelacion"
+    },
     "reservas.cargarPoliticaDeCancelacion": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Cargar la política de cancelación de la sucursal: el servidor; la pantalla es el tramo 3.",
-      "tramo": "Tramo 3: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/politica-de-cancelacion"
     },
     "reservas.anularCobroDeEstadia": {
       "estado": "CON_PANTALLA",

@@ -19,6 +19,7 @@ import { crearConsultasDePrecio } from "./precio";
 import { crearConsultasDeCuenta } from "./cuenta";
 import { crearConsultasParaCargar } from "./para-cargar";
 import { crearConsultaDelHuespedRecurrente } from "./huesped-recurrente";
+import { crearConsultaDePoliticaDeCancelacion } from "./politica-de-cancelacion";
 import { crearConsultasDeLaReserva } from "./reservas";
 import { crearConsultasDeDisponibilidad } from "./disponibilidad";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
@@ -243,6 +244,7 @@ export function crearConsultasDeReservas(dependencias: DependenciasDeReservas) {
     ...crearConsultasDePrecio(dependencias),
     ...crearConsultasDeCuenta(dependencias),
     ...crearConsultasParaCargar(dependencias),
+    ...crearConsultaDePoliticaDeCancelacion(dependencias),
     ...crearConsultaDelHuespedRecurrente(dependencias),
     ...crearConsultasDeArmados(dependencias),
     ...crearConsultasDeLaReserva(dependencias),

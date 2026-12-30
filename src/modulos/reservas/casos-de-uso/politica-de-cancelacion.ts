@@ -3,6 +3,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { textoDePoliticaDeCancelacionDesdeTexto } from "../../../primitivas/texto/texto-de-politica-de-cancelacion";
 import {
   LARGO_MAXIMO_DEL_TEXTO_DE_CANCELACION,
   tramosValidos,
@@ -21,11 +22,18 @@ export type EntradaDeCargarPolitica = Readonly<{
   tramos: readonly TramoDeCancelacion[];
   /** El que escribe el hotel para mostrar. */
   texto?: string | undefined;
+  /** La versión que la pantalla mostraba (`null`: ninguna, regía la de fábrica). Si ya hay otra más nueva, no se guarda. */
+  anteriorId: string | null;
 }>;
 
 export type SalidaDeCargarPolitica = Readonly<{ politicaId: string; yaEstaba: boolean }>;
 
-type Fallo = ErrorDeReservas | ErrorPrevio | "POLITICA_INVALIDA" | "CLAVE_REUTILIZADA";
+type Fallo =
+  | ErrorDeReservas
+  | ErrorPrevio
+  | "POLITICA_INVALIDA"
+  | "CLAVE_REUTILIZADA"
+  | "VERSION_DESACTUALIZADA";
 
 const igual = (a: readonly TramoDeCancelacion[], b: readonly TramoDeCancelacion[]): boolean => {
   const clave = (t: readonly TramoDeCancelacion[]) =>
@@ -48,15 +56,19 @@ export function armarCargarPoliticaDeCancelacion(dependencias: DependenciasDeRes
     contexto: ContextoOperativo,
     entrada: EntradaDeCargarPolitica,
   ): Promise<Resultado<SalidaDeCargarPolitica, Fallo | ErrorDePersistencia>> {
-    if (![entrada.id, entrada.sucursalId].every((v) => ES_UUID.test(v))) {
+    const anterior = entrada.anteriorId;
+    const ids = [entrada.id, entrada.sucursalId, ...(anterior === null ? [] : [anterior])];
+    if (!ids.every((v) => typeof v === "string" && ES_UUID.test(v))) {
       return err("IDENTIFICADOR_INVALIDO");
     }
     const id = entrada.id.toLowerCase();
     const sucursal = entrada.sucursalId.toLowerCase();
-    const texto = (entrada.texto ?? "").trim();
-    if (!tramosValidos(entrada.tramos) || texto.length > LARGO_MAXIMO_DEL_TEXTO_DE_CANCELACION) {
-      return err("POLITICA_INVALIDA");
-    }
+    const leido = textoDePoliticaDeCancelacionDesdeTexto(
+      entrada.texto ?? "",
+      LARGO_MAXIMO_DEL_TEXTO_DE_CANCELACION,
+    );
+    if (!tramosValidos(entrada.tramos) || !leido.ok) return err("POLITICA_INVALIDA");
+    const texto = leido.valor;
     const declaracion = DECLARACIONES_DE_COBRO.cargarPoliticaDeCancelacion;
     const correr = () =>
       dependencias.transacciones.ejecutar(
@@ -76,6 +88,11 @@ export function armarCargarPoliticaDeCancelacion(dependencias: DependenciasDeRes
               igual(hecha.tramos, entrada.tramos)
               ? ok({ politicaId: id, yaEstaba: true })
               : err("CLAVE_REUTILIZADA");
+          }
+          // Con la transacción serializable, dos que guardan a la vez sobre la misma versión no pueden entrar las dos: una se repite y la encuentra cambiada.
+          const vigente = await tx.politicasDeCancelacion.vigente(contexto.empresaId, sucursal);
+          if ((vigente?.id ?? null) !== (anterior?.toLowerCase() ?? null)) {
+            return err("VERSION_DESACTUALIZADA");
           }
           await tx.politicasDeCancelacion.insertar(contexto.empresaId, {
             id,
@@ -102,6 +119,6 @@ export function armarCargarPoliticaDeCancelacion(dependencias: DependenciasDeRes
     if (!hecho.ok && typeof hecho.error === "object" && "restriccion" in hecho.error) {
       if (hecho.error.restriccion === "politica_de_cancelacion_pkey") hecho = await correr();
     }
-    return traducirErrores(hecho, ["CLAVE_REUTILIZADA"]);
+    return traducirErrores(hecho, ["CLAVE_REUTILIZADA", "VERSION_DESACTUALIZADA"]);
   };
 }

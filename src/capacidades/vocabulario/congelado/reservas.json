@@ -1614,6 +1614,127 @@
       "decision": "DEC-RES-077"
     }
   },
+  "reservas.politica.titulo": {
+    "porDefecto": "Política de cancelación",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.tramo": {
+    "porDefecto": "Tramo {numero}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    },
+    "marcadores": ["numero"]
+  },
+  "reservas.politica.dias": {
+    "porDefecto": "Días antes de la entrada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.porcentaje": {
+    "porDefecto": "Porcentaje que se devuelve",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.destino": {
+    "porDefecto": "Lo que no se devuelve",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.retener": {
+    "porDefecto": "Retener",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.a_favor": {
+    "porDefecto": "Dejar a favor del cliente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.agregar": {
+    "porDefecto": "Agregar tramo",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.quitar": {
+    "porDefecto": "Quitar tramo {numero}",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    },
+    "marcadores": ["numero"]
+  },
+  "reservas.politica.texto": {
+    "porDefecto": "Texto para mostrar",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.error.dias": {
+    "porDefecto": "Poné un número entero de días, entre 0 y 365.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.error.porcentaje": {
+    "porDefecto": "Poné un porcentaje entero, entre 0 y 100.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.error.destino": {
+    "porDefecto": "Elegí qué pasa con lo que no se devuelve.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.error.repetidos": {
+    "porDefecto": "Hay dos tramos con los mismos días. Dejá uno.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.error.caracter": {
+    "porDefecto": "El texto tiene un carácter que no se admite.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.politica.error.largo": {
+    "porDefecto": "El texto es demasiado largo.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
+  "reservas.error.politica_cambio": {
+    "porDefecto": "Otra persona cambió la política. Revisá la vigente y volvé a guardar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-152"
+    }
+  },
   "reservas.cuenta.titulo": {
     "porDefecto": "Cuenta de la estadía",
     "usos": ["DE_FICHA"],

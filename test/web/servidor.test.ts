@@ -46,6 +46,7 @@ describe("apps/web/servidor/composicion.ts", () => {
     const { web } = await import("../../apps/web/servidor/composicion");
     expect(Object.keys(web).sort()).toEqual([
       "anulacionDeCobroDeReservas",
+      "politicaDeCancelacion",
       "autenticacion",
       "barridoDeAutenticacion",
       "cargaDeFacturas",

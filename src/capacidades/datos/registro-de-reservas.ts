@@ -22,6 +22,21 @@ const CALENDARIO_DE_HABITACIONES =
 const DOMINIO = "src/modulos/reservas/dominio/habitaciones.ts";
 const DOMINIO_DE_ARMADOS = "src/modulos/reservas/dominio/armados.ts";
 const DOMINIO_DE_BLOQUEOS = "src/modulos/reservas/dominio/bloqueos.ts";
+const PANTALLA_DE_LA_POLITICA = "apps/web/ui/plantillas/reservas/PantallaDeLaPolitica.cliente.tsx";
+const DE_CANCELACION = (ficha: string, para: string): DefinicionDeDato => ({
+  ficha,
+  propositos: [
+    {
+      para,
+      fuente:
+        "arquitectura/decisiones/autorizaciones-del-dueno.md A-104 punto 2 (la política de cancelación por tramos) y DEC-RES-152; quién: Gerente y Administrador (o el rol al que se delegue)",
+    },
+  ],
+  consumidores: [PANTALLA_DE_LA_POLITICA],
+  ponerPor: ["estadias.configurar_cancelacion"],
+  requiere: { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] },
+});
+const DOMINIO_DE_CANCELACION = "src/modulos/reservas/dominio/cancelacion.ts";
 const REQUIERE_RESERVAS = { modulo: "reservas", estadoDeEmpresa: ["ACTIVE"] } as const;
 const PONER_TIPOS = ["tipos_de_habitacion.crear", "tipos_de_habitacion.editar"] as const;
 const PONER_NOMBRE_DE_TIPO = [...PONER_TIPOS, "tipos_de_empresa.editar"] as const;
@@ -347,4 +362,20 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["estadias.editar"],
     requiere: REQUIERE_RESERVAS,
   },
+  "dias-de-aviso-de-un-tramo-de-cancelacion": DE_CANCELACION(
+    DOMINIO_DE_CANCELACION,
+    "Con cuántos días de aviso antes de la entrada rige un tramo de la política de cancelación.",
+  ),
+  "porcentaje-que-se-devuelve-de-un-tramo": DE_CANCELACION(
+    DOMINIO_DE_CANCELACION,
+    "Qué porcentaje de la seña se devuelve en ese tramo.",
+  ),
+  "destino-de-lo-no-devuelto-de-un-tramo": DE_CANCELACION(
+    DOMINIO_DE_CANCELACION,
+    "Qué pasa con lo que no se devuelve: se retiene o queda a favor del cliente.",
+  ),
+  "texto-de-la-politica-de-cancelacion": DE_CANCELACION(
+    "src/primitivas/texto/texto-de-politica-de-cancelacion.ts",
+    "El texto que escribe el hotel para mostrarle al huésped su política.",
+  ),
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

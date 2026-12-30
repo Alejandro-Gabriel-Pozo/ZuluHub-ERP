@@ -8,8 +8,10 @@ import type { TxDeApp } from "../../src/composicion/conexiones";
 import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
 import { crearResolucionDeSenaDeReservas } from "../../src/composicion/resolucion-de-sena-de-reservas";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
+import { guardarPolitica, verPolitica } from "../../src/composicion/politica-de-cancelacion-web";
 import {
   armarCargarPoliticaDeCancelacion,
+  crearConsultasDeReservas,
   type EntradaDeCargarPolitica,
 } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
@@ -33,7 +35,7 @@ export function casosDeLaPoliticaDeCancelacion(): void {
     let e: EscenarioDeVentas;
     let otra: EscenarioDeVentas;
     let transacciones: Transacciones<TxDeApp>;
-    let cargar: ReturnType<typeof armarCargarPoliticaDeCancelacion>;
+    let guardar: ReturnType<typeof armarCargarPoliticaDeCancelacion>;
 
     beforeAll(async () => {
       if (base === null) return;
@@ -47,17 +49,29 @@ export function casosDeLaPoliticaDeCancelacion(): void {
         [e.empresa, "2020-01-01T00:00:00Z"],
       );
       transacciones = m.entorno as unknown as Transacciones<TxDeApp>;
-      cargar = armarCargarPoliticaDeCancelacion({ transacciones, reglas: m.reglas });
+      guardar = armarCargarPoliticaDeCancelacion({ transacciones, reglas: m.reglas });
     });
     afterAll(async () => {
       if (base === null) return;
       await m.cerrar();
     });
 
-    const pedido = (
-      porcentaje: number,
-      o: Partial<EntradaDeCargarPolitica> = {},
-    ): EntradaDeCargarPolitica => ({
+    type Pedido = Omit<EntradaDeCargarPolitica, "anteriorId"> &
+      Partial<Pick<EntradaDeCargarPolitica, "anteriorId">>;
+    const vigente = async (): Promise<string | null> =>
+      (
+        await m.dueno.query<{ id: string }>(
+          "select id from politica_de_cancelacion where empresa_id = $1 and sucursal_id = $2 order by creada_en desc limit 1",
+          [e.empresa, e.sucursal],
+        )
+      ).rows[0]?.id ?? null;
+    /** Guarda como la pantalla: diciendo qué versión veía (por defecto, la vigente). */
+    const cargar = async (contexto: ContextoOperativo, p: Pedido) =>
+      guardar(contexto, {
+        ...p,
+        anteriorId: p.anteriorId === undefined ? await vigente() : p.anteriorId,
+      });
+    const pedido = (porcentaje: number, o: Partial<Pedido> = {}): Pedido => ({
       id: randomUUID(),
       sucursalId: e.sucursal,
       tramos: [
@@ -97,14 +111,87 @@ export function casosDeLaPoliticaDeCancelacion(): void {
       expect(await fallo(cargar(e.gerente, { ...p, texto: "Otro" }))).toBe("CLAVE_REUTILIZADA");
     });
 
-    it("dos cargas distintas a la vez entran las dos y rige la última", async () => {
+    it("dos personas guardando a la vez sobre la misma versión: entra una sola y la otra se entera", async () => {
       const antes = await versiones();
+      const anteriorId = await vigente();
       const dos = await Promise.all([
-        cargar(e.gerente, pedido(10)),
-        cargar(e.administrador, pedido(20)),
+        cargar(e.gerente, pedido(10, { anteriorId })),
+        cargar(e.administrador, pedido(20, { anteriorId })),
       ]);
-      expect(dos.map((r) => r.ok)).toEqual([true, true]);
-      expect(await versiones()).toBe(antes + 2);
+      expect(dos.map((r) => (r.ok ? "ok" : r.error)).sort()).toEqual([
+        "VERSION_DESACTUALIZADA",
+        "ok",
+      ]);
+      expect(await versiones()).toBe(antes + 1);
+      // Con la versión vieja tampoco entra después; mirando la vigente, sí.
+      expect(await fallo(cargar(e.gerente, pedido(30, { anteriorId })))).toBe(
+        "VERSION_DESACTUALIZADA",
+      );
+      valorDe(await cargar(e.gerente, pedido(30)));
+    });
+
+    it("desde la web: sin ninguna muestra la de fábrica sin guardarla, guarda en días como horas y no deja pasar a otra sucursal ni sin permiso", async () => {
+      const nueva = await m.escenario();
+      const d = {
+        consultas: () => crearConsultasDeReservas({ transacciones, reglas: m.reglas }),
+        casos: () => ({ cargarPoliticaDeCancelacion: guardar }),
+        respuesta: { registrar: () => undefined },
+      };
+      const ver = () => verPolitica(d, nueva.gerente, nueva.sucursal);
+      const antes = await ver();
+      expect(antes.ok && [antes.dato.politicaId, antes.dato.tramos.map((t) => t.dias)]).toEqual([
+        null,
+        [2, 0],
+      ]);
+      const cuantas = () =>
+        m.contar("select count(*) as n from politica_de_cancelacion where empresa_id = $1", [
+          nueva.empresa,
+        ]);
+      expect(await cuantas()).toBe(0);
+      const pedidoWeb = {
+        clave: randomUUID(),
+        anteriorId: null,
+        texto: "• Con 3 días, se pierde.",
+        tramos: [{ dias: 15, porcentaje: 70, destino: "A_FAVOR" }],
+      };
+      const guardado = await guardarPolitica(d, nueva.gerente, nueva.sucursal, pedidoWeb);
+      expect(guardado.ok).toBe(true);
+      expect(
+        (
+          await m.dueno.query(
+            "select horas_antes from tramo_de_cancelacion where empresa_id = $1",
+            [nueva.empresa],
+          )
+        ).rows,
+      ).toEqual([{ horas_antes: 360 }]);
+      const despues = await ver();
+      expect(despues.ok && despues.dato.tramos).toEqual(pedidoWeb.tramos);
+      const viejo = await guardarPolitica(d, nueva.gerente, nueva.sucursal, {
+        ...pedidoWeb,
+        clave: randomUUID(),
+      });
+      expect(viejo.ok ? "" : viejo.error.codigo).toBe("RESERVAS_POLITICA_CAMBIO");
+      for (const [quien, sucursal] of [
+        [nueva.operador, nueva.sucursal],
+        [nueva.gerente, ""],
+      ] as const) {
+        expect((await verPolitica(d, quien, sucursal)).ok).toBe(false);
+        expect(
+          (await guardarPolitica(d, quien, sucursal, { ...pedidoWeb, clave: randomUUID() })).ok,
+        ).toBe(false);
+      }
+      // La sucursal de otra empresa: no se ve nada suyo (todo se filtra por empresa) y no se puede guardar.
+      const ajena = await verPolitica(d, nueva.gerente, e.sucursal);
+      expect(ajena.ok && ajena.dato.politicaId).toBe(null);
+      expect(
+        (
+          await guardarPolitica(d, nueva.gerente, e.sucursal, {
+            ...pedidoWeb,
+            clave: randomUUID(),
+          })
+        ).ok,
+      ).toBe(false);
+      expect(await cuantas()).toBe(1);
     });
 
     it("valida los tramos, pide el permiso y no entra a una sucursal de otra empresa", async () => {
@@ -131,6 +218,9 @@ export function casosDeLaPoliticaDeCancelacion(): void {
       });
       expect(await fallo(cargar(recepcion, pedido(50)))).toBe("SIN_PERMISO");
       expect(await fallo(cargar(otra.gerente, pedido(50)))).not.toBe("ok");
+      expect(await fallo(cargar(e.gerente, pedido(50, { texto: "<x>" })))).toBe(
+        "POLITICA_INVALIDA",
+      );
       expect(await versiones()).toBe(antes);
     });
 

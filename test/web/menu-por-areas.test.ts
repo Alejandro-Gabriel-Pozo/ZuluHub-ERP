@@ -456,6 +456,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "cierre.control.cortesias",
       ],
       [
+        "politica-de-cancelacion",
+        "ventas",
+        "reservas",
+        "reservas",
+        "estadias.configurar_cancelacion",
+        "/reservas/politica-de-cancelacion",
+        "reservas.politica.titulo",
+      ],
+      [
         "clientes",
         "ventas",
         "clientes",
@@ -1017,6 +1026,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "tarifas",
     "sin-precio",
     "cortesias",
+    "politica-de-cancelacion",
     "clientes",
     "presupuestos",
     "productos",

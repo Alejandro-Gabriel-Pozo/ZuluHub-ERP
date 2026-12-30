@@ -233,6 +233,28 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("desde el menú, «Política de cancelación»: se precarga la de fábrica y «Guardar» con doble toque deja UNA versión", async () => {
+    await pagina.goto(`${mundo.url}/salon`);
+    await pagina.waitForLoadState("networkidle");
+    const menu = await abrirAreaDelMenu(pagina, "Ventas");
+    await menu.getByRole("link", { name: "Política de cancelación", exact: true }).click();
+    await pagina.waitForURL("**/reservas/politica-de-cancelacion");
+    await pagina.waitForLoadState("networkidle");
+    const dias = pagina.getByRole("textbox", { name: "Días antes de la entrada" });
+    expect(await dias.first().inputValue()).toBe("2");
+    await dias.first().fill("15");
+    await pagina
+      .getByRole("textbox", { name: "Texto para mostrar" })
+      .fill("• Con 3 días, se pierde.");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Guardar" }).dblclick();
+    await pagina.getByText("Guardado").waitFor();
+    expect(
+      await contar("select count(*)::text as n from politica_de_cancelacion where empresa_id = $1"),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("desde la reserva se ve la cuenta y la noche se pasa con doble toque: un solo cargo", async () => {
     await pagina.goto(`${mundo.url}/reservas/reserva?id=${reservaId}`);
     await pagina.waitForLoadState("networkidle");
