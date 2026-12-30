@@ -127,6 +127,13 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     marcadores: ["importe"],
     largoMaximo: 200,
   },
+  // Misma regla, con un huésped exento o no alcanzado y la seña sin identificar: no hay cómo descontarla sin rehacer su factura.
+  "fiscal.pantalla.sena_a_rehacer": {
+    porDefecto:
+      "Hay {importe} de seña facturados sin identificar y este cliente tiene que ir identificado. Anulá la factura de la seña con una nota de crédito y facturala de nuevo a su nombre.",
+    marcadores: ["importe"],
+    largoMaximo: 200,
+  },
   "fiscal.pantalla.pendientes_titulo": { porDefecto: "Pendientes de facturar" },
   // Decisión 175 (lo menos posible) y el patrón del aviso vacío de `listado.html`; el vacío de comprobantes («Todavía no emitiste comprobantes») sería falso acá.
   "fiscal.pantalla.pendientes_vacio": { porDefecto: "No hay ventas pendientes de facturar" },

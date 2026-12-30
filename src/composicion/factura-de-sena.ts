@@ -25,7 +25,7 @@ import {
   type RenglonDeOrigen,
 } from "../modulos/fiscal/publico";
 import {
-  cargosAFacturarEnTx,
+  clienteDeLaEstadiaEnTx,
   cobrosDeSenaDeLaEstadiaEnTx,
   facturaDeSenaEnTx,
   porFacturarDeLaEstadiaEnTx,
@@ -113,8 +113,6 @@ async function enTx(
   // Primero lo que toma la cuenta (`FOR UPDATE`): dos que facturan la misma estadía se ponen en fila antes de leer señas y cobros.
   const porFacturar = await porFacturarDeLaEstadiaEnTx(tx, contexto, entrada);
   const cobros = await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, entrada);
-  const cuenta = await cargosAFacturarEnTx(tx, contexto, entrada);
-  if (cuenta === null) return err("COBRO_NO_ENCONTRADO");
   const cobro = cobros?.find((c) => c.cobroId === entrada.cobroId);
   if (cobro === undefined) return err("COBRO_NO_ENCONTRADO");
   const senas = await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId);
@@ -173,7 +171,11 @@ async function enTx(
       totalEsperado: total,
       // El exento o no alcanzado se identifica también en la seña: facturada sin nombre, la factura final (que sí lo identifica) no podría descontarla.
       clienteExentoONoAlcanzado: esExentoONoAlcanzado(
-        await clientePropuestoEnTx(tx, contexto.empresaId, cuenta.clienteParteId),
+        await clientePropuestoEnTx(
+          tx,
+          contexto.empresaId,
+          await clienteDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId),
+        ),
       ),
       servicio: { desde, hasta, vencimientoDePago: hoy.valor },
     },

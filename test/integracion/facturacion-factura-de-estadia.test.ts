@@ -975,6 +975,16 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     const p = await preparar();
     const sena = await senaFacturada(p, "500.00");
     await volverExento(p);
+    const previa = () =>
+      previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+        estadiaId: p.estadiaId,
+        sucursalId: p.e.sucursal,
+        receptor: huespedExento,
+      });
+    expect(valorDe(await previa())).toMatchObject({
+      senaConOtrosDatos: "500.00",
+      senaARehacer: true,
+    });
     expect((await acreditar(p, sena.comprobanteId, "500.00")).ok).toBe(true);
     const [nota] = await m.filas(
       "select id from comprobante where empresa_id = $1 and estado = 'PENDIENTE'",
