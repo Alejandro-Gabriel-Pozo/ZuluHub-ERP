@@ -137,4 +137,23 @@ describe("AccionesDelComprobante", () => {
     expect(router.refresh).not.toHaveBeenCalled();
     await expect.element(boton("Reintentar")).toBeEnabled();
   });
+
+  it("si el intento sigue en proceso, se vuelve a leer una vez más, sola", async () => {
+    router.refresh.mockReset();
+    const sigue = vi.fn<AccionDeGestion>(() => Promise.resolve({ ok: true, enProceso: true }));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await render(
+        <AccionesDelComprobante resincronizar={null} reintentar={oferta(sigue)} descartar={null} />,
+      );
+      tocar(boton("Reintentar"));
+      await vi.waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
+      await vi.advanceTimersByTimeAsync(25_000);
+      expect(router.refresh).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(router.refresh).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

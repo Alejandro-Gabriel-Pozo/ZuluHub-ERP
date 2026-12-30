@@ -376,6 +376,7 @@ describe.skipIf(base === null)("cola de trabajos: el procesador contra una base 
         caido.procesarPendientes({ ahora: AHORA_DE_PRUEBA, limite: 10 }),
       ]);
       expect(ejecuciones).toBe(2);
+      expect(await enLaCola((c) => c.causaPendiente([id]))).toBe("ARCA_NO_RESPONDE");
       expect(await fila(id)).toMatchObject({
         estado: "PENDIENTE",
         ultimo_error: "ARCA_NO_RESPONDE",
