@@ -97,6 +97,11 @@ const control = vi.hoisted((): { puede: boolean; pedidos: unknown[]; resultado: 
   pedidos: [],
   resultado: null,
 }));
+const lote = vi.hoisted((): { puede: boolean; pedidos: unknown[]; acciones: string[] } => ({
+  puede: true,
+  pedidos: [],
+  acciones: [],
+}));
 vi.mock("../../apps/web/servidor/control-de-stock", () => ({
   fijarElControl: (
     _contexto: unknown,
@@ -110,6 +115,16 @@ vi.mock("../../apps/web/servidor/control-de-stock", () => ({
       ...(confirmarCuentasAbiertas ? { confirmarCuentasAbiertas } : {}),
     });
     return Promise.resolve(control.resultado);
+  },
+  fijarElLote: (_contexto: unknown, productoId: string, porLote: boolean) => {
+    lote.pedidos.push({ productoId, porLote });
+    return Promise.resolve(control.resultado);
+  },
+}));
+vi.mock("../../apps/web/servidor/ofertas-de-stock", () => ({
+  puedeEnStock: (_contexto: unknown, accion: string) => {
+    lote.acciones.push(accion);
+    return Promise.resolve(lote.puede);
   },
 }));
 vi.mock("../../apps/web/servidor/ofertas-de-catalogo", () => ({
@@ -147,6 +162,7 @@ beforeEach(() => {
     producto: PRODUCTO,
   });
   Object.assign(control, { puede: true, pedidos: [], resultado: ok({ yaEstaba: false }) });
+  Object.assign(lote, { puede: true, pedidos: [], acciones: [] });
 });
 
 describe("la lectura de la ficha", () => {
@@ -158,7 +174,7 @@ describe("la lectura de la ficha", () => {
 
 describe("guardarLaFicha", () => {
   it("si sale bien, vuelve a la ficha del producto (con la versión nueva) y con la marca de «guardado» tras escribir una vez con el contexto del servidor", async () => {
-    await expect(guardarLaFicha(ID, 4, null, formulario(COMPLETO))).rejects.toThrow(
+    await expect(guardarLaFicha(ID, 4, null, null, formulario(COMPLETO))).rejects.toThrow(
       `${REDIRIGIO} /catalogo/productos/${ID}?guardado=1`,
     );
     expect(mundo.contextos).toEqual([CONTEXTO]);
@@ -184,6 +200,7 @@ describe("guardarLaFicha", () => {
       guardarLaFicha(
         ID,
         4,
+        null,
         null,
         formulario({
           ...COMPLETO,
@@ -219,6 +236,7 @@ describe("guardarLaFicha", () => {
         ID,
         4,
         null,
+        null,
         formulario({ nombre: "Milanesa", nombreDeCocina: "", codigo: "" }),
       ),
     ).rejects.toThrow(REDIRIGIO);
@@ -236,6 +254,7 @@ describe("guardarLaFicha", () => {
         ID,
         4,
         null,
+        null,
         formulario({ nombre: "Milanesa", alicuota: new File(["x"], "alicuota.txt") }),
       ),
     ).rejects.toThrow(REDIRIGIO);
@@ -243,7 +262,7 @@ describe("guardarLaFicha", () => {
   });
 
   it("sin nombre en el formulario: «Falta el nombre», sin escribir y sin volver", async () => {
-    const r = await guardarLaFicha(ID, 4, null, formulario({}));
+    const r = await guardarLaFicha(ID, 4, null, null, formulario({}));
     expect(r.error?.codigo).toBe("CATALOGO_FALTA_EL_NOMBRE");
     expect(r.error?.campo).toBe("nombre");
     expect(mundo.ediciones).toEqual([]);
@@ -251,7 +270,7 @@ describe("guardarLaFicha", () => {
 
   it("el error del servidor vuelve a la pantalla ya traducido, sin redirigir", async () => {
     mundo.resultado = err("PRODUCTO_DUPLICADO");
-    const r = await guardarLaFicha(ID, 4, null, formulario(COMPLETO));
+    const r = await guardarLaFicha(ID, 4, null, null, formulario(COMPLETO));
     expect(r).toEqual({
       error: {
         codigo: "CATALOGO_NOMBRE_REPETIDO",
@@ -264,28 +283,32 @@ describe("guardarLaFicha", () => {
 
   it("dos pestañas: la que llega con la versión vieja recibe el genérico y no vuelve a la ficha", async () => {
     mundo.resultado = err("VERSION_DESACTUALIZADA");
-    const r = await guardarLaFicha(ID, 3, null, formulario(COMPLETO));
+    const r = await guardarLaFicha(ID, 3, null, null, formulario(COMPLETO));
     expect(r.error?.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
     expect(mundo.ediciones[0]).toMatchObject({ versionEsperada: 3 });
   });
 
   it("un producto que no es de la empresa (no existe para ella) es el genérico y no se escribe", async () => {
     mundo.producto = null;
-    const r = await guardarLaFicha(ID, 4, null, formulario(COMPLETO));
+    const r = await guardarLaFicha(ID, 4, null, null, formulario(COMPLETO));
     expect(r.error?.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
     expect(mundo.ediciones).toEqual([]);
   });
 
   it("repetir el mismo guardado (doble toque) manda dos pedidos idénticos y el servidor decide: ambos terminan igual", async () => {
-    await expect(guardarLaFicha(ID, 4, null, formulario(COMPLETO))).rejects.toThrow(REDIRIGIO);
-    await expect(guardarLaFicha(ID, 4, null, formulario(COMPLETO))).rejects.toThrow(REDIRIGIO);
+    await expect(guardarLaFicha(ID, 4, null, null, formulario(COMPLETO))).rejects.toThrow(
+      REDIRIGIO,
+    );
+    await expect(guardarLaFicha(ID, 4, null, null, formulario(COMPLETO))).rejects.toThrow(
+      REDIRIGIO,
+    );
     expect(mundo.ediciones[0]).toEqual(mundo.ediciones[1]);
   });
 });
 
 describe("el tilde «Se controla el stock»", () => {
   const guardarConControl = (visto: boolean | null, campos: Record<string, string> = {}) =>
-    guardarLaFicha(ID, 4, visto, formulario({ ...COMPLETO, ...campos }));
+    guardarLaFicha(ID, 4, visto, null, formulario({ ...COMPLETO, ...campos }));
 
   it("sin casilla dibujada (control visto null) no toca el control, aunque el formulario traiga la marca", async () => {
     await expect(guardarConControl(null, { seControlaElStock: "on" })).rejects.toThrow(REDIRIGIO);
@@ -346,6 +369,38 @@ describe("el tilde «Se controla el stock»", () => {
     control.resultado = { ok: false, error: { clave: "catalogo.error.accion_no_permitida" } };
     const r = await guardarConControl(false, { seControlaElStock: "on" });
     expect(r).toEqual({ error: { clave: "catalogo.error.accion_no_permitida" } });
+    expect(mundo.ediciones).toEqual([]);
+  });
+});
+
+describe("el tilde «Controlar por lote»", () => {
+  const guardar = (controlVisto: boolean, loteVisto: boolean | null, campos = {}) =>
+    guardarLaFicha(ID, 4, controlVisto, loteVisto, formulario({ ...COMPLETO, ...campos }));
+  const MARCADOS = { seControlaElStock: "on", controlarPorLote: "on" };
+
+  it("tildarlo lo enciende y destildarlo lo apaga, cada uno con su permiso", async () => {
+    await expect(guardar(true, false, MARCADOS)).rejects.toThrow(REDIRIGIO);
+    await expect(guardar(true, true, { seControlaElStock: "on" })).rejects.toThrow(REDIRIGIO);
+    expect(lote.pedidos).toEqual([
+      { productoId: ID, porLote: true },
+      { productoId: ID, porLote: false },
+    ]);
+    expect(lote.acciones).toEqual(["lotes.controlar", "lotes.dejar_de_controlar"]);
+  });
+
+  it("sin cambios, sin casilla dibujada, sin permiso o dejando de controlar el stock, no toca el lote", async () => {
+    await expect(guardar(true, true, MARCADOS)).rejects.toThrow(REDIRIGIO);
+    await expect(guardar(true, null, MARCADOS)).rejects.toThrow(REDIRIGIO);
+    await expect(guardar(true, true)).rejects.toThrow(REDIRIGIO);
+    lote.puede = false;
+    await expect(guardar(true, true, { seControlaElStock: "on" })).rejects.toThrow(REDIRIGIO);
+    expect(lote.pedidos).toEqual([]);
+  });
+
+  it("si el servidor lo rechaza, vuelve el error y la ficha no se guarda", async () => {
+    control.resultado = { ok: false, error: { codigo: "CATALOGO_ACCION_NO_PERMITIDA" } };
+    const r = await guardar(true, false, MARCADOS);
+    expect(r.error?.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
     expect(mundo.ediciones).toEqual([]);
   });
 });
