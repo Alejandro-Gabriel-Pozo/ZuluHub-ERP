@@ -77,7 +77,7 @@ export async function armarNochesDeLaEstadia(
     noches.push({
       habitacionId: entrada.estadiaId,
       noche: dia,
-      tipoVendido: null,
+      tipoVendido: habitaciones[indice]?.tipoVendido ?? null,
       tipoDeLaHabitacion: deLaHabitacion,
       tipoElegido: elegido,
       conceptos,

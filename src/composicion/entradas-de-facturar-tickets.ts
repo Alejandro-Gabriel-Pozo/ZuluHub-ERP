@@ -78,6 +78,8 @@ const formaDePendientes = z.object({
       sucursalId: identificador,
     })
     .optional(),
+  /** El cursor del tramo de estadías (viene después del de las ventas). */
+  despuesDeEstadia: z.object({ entrada: z.iso.date(), estadiaId: identificador }).optional(),
 });
 
 export type EntradaWebDePendientes = z.output<typeof formaDePendientes>;

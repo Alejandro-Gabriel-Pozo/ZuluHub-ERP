@@ -1,5 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { saldoDeLaEstadia } from "../dominio/precio-pactado";
+import { cargosPorFacturar } from "../dominio/cargos-por-facturar";
 import type { Cargo } from "../persistencia/repositorio-de-cuenta";
 import type { AltaDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
 import type { AltaDeFacturaDeSena } from "../persistencia/repositorio-de-senas";
@@ -53,13 +54,7 @@ export async function cargosAFacturarEnTx(
     ),
     entrada: estadia.entrada,
     salida: estadia.salida,
-    pendientes: cargos.filter(
-      (c) =>
-        c.estadiaId === estadia.id &&
-        c.anulaCargoId === null &&
-        c.anuladoPorId === null &&
-        !facturados.has(c.id),
-    ),
+    pendientes: cargosPorFacturar(cargos, estadia.id, facturados),
   };
 }
 

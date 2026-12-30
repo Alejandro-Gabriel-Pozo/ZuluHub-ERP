@@ -14,6 +14,7 @@ import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reser
 import type { RepositorioDeEstadias } from "../persistencia/repositorio-de-estadias";
 import type { RepositorioDeCuenta } from "../persistencia/repositorio-de-cuenta";
 import type { RepositorioDeCobros } from "../persistencia/repositorio-de-cobros";
+import type { RepositorioDePendientesDeFacturar } from "../persistencia/repositorio-de-pendientes-de-facturar";
 import type { LecturaDeIngresos } from "./puertos-de-cobro";
 import type { RepositorioDePrecio } from "../persistencia/repositorio-de-precio";
 import type { TiposPorSucursal, TxDeTarifas } from "../../tarifas/publico";
@@ -43,6 +44,8 @@ export type TxDeReservas = LecturaDeEstados &
     movimientosDeDinero: LecturaDeIngresos;
     /** Qué cargos están en qué factura (0301): lo usa quien factura una estadía. */
     facturacionDeEstadia: RepositorioDeFacturacionDeEstadia;
+    /** El prefiltro de «Pendientes de facturar». */
+    pendientesDeFacturar: RepositorioDePendientesDeFacturar;
     facturasT: RepositorioDeFacturaT;
     senasFacturadas: RepositorioDeSenasFacturadas;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */

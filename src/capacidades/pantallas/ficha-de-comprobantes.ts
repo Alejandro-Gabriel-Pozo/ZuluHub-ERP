@@ -135,6 +135,23 @@ const FUENTE_26 = {
     "según el catálogo: «Fuente: dueño, 13/11/2026, `decisiones-del-dueno-2026-11.md` línea 110: ‹Mostrador› es el grupo del área Ventas que contiene ‹Venta rápida›.»",
   donde: "src/capacidades/vocabulario/catalogo-sesion-y-empresa.ts (comentario de la clave)",
 } as const;
+const FUENTE_27 = {
+  decidio:
+    "el dueño, 29/12/2026, punto 13 c: columna «Motivo» de «Pendientes de facturar», «Lista para facturar» (DEC-FIS-074 y DEC-FIS-087)",
+  donde: "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-94",
+} as const;
+const FUENTE_28 = {
+  decidio: "el dueño, 29/12/2026: «Seña sin facturar», con la fecha del cobro (DEC-FIS-083)",
+  donde: "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-103 punto 1",
+} as const;
+const FUENTE_29 = {
+  decidio: "el dueño, 28/12/2026: el aviso de las noches sin pasar a la cuenta (DEC-FIS-069)",
+  donde: "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-84",
+} as const;
+const FUENTE_30 = {
+  decidio: "según el catálogo: la habitación de «Cargar reserva», reusada",
+  donde: "src/capacidades/vocabulario/textos-de-cargar-reserva.ts",
+} as const;
 
 export const FICHA_DE_LISTADO_DE_COMPROBANTES = {
   archivos: [
@@ -250,6 +267,11 @@ export const FICHA_DE_LISTADO_DE_COMPROBANTES = {
       "modelo-del-listado.ts",
     ),
     "fiscal.pantalla.pendientes_vacio": t(FUENTE_23, "modelo-de-pendientes.ts"),
+    "fiscal.pantalla.pendientes_rotulo_motivo": t(FUENTE_27, "modelo-de-pendientes.ts"),
+    "fiscal.pantalla.pendientes_lista_para_facturar": t(FUENTE_27, "modelo-de-pendientes.ts"),
+    "fiscal.pantalla.pendientes_sena_sin_facturar": t(FUENTE_28, "modelo-de-pendientes.ts"),
+    "fiscal.pantalla.pendientes_falta_pasar": t(FUENTE_29, "modelo-de-pendientes.ts"),
+    "reservas.cargar_reserva.habitacion_n": t(FUENTE_30, "modelo-de-pendientes.ts"),
     "fiscal.pantalla.rotulo_cliente": t(FUENTE_24, "modelo-del-listado.ts"),
     "fiscal.pantalla.rotulo_fecha": t(FUENTE_24, "modelo-del-listado.ts"),
     "fiscal.pantalla.rotulo_punto_de_venta": t(
