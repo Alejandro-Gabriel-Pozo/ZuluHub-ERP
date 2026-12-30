@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-151",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La política de cancelación la carga quien tiene un permiso propio, de fábrica gerente y administrador. Con menos aviso que el menor tramo cargado rige ese tramo.",
+  "que_cambia": "SUPUESTOS a confirmar. El nombre del permiso es nuevo y va a la hoja del dueño. La pantalla para cargarla llega con el tramo 3.",
+  "donde": "src/modulos/reservas/dominio/cancelacion.ts; src/capacidades/permisos/permisos-de-reservas.ts; migración 0313."
+}
