@@ -44,6 +44,11 @@ export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   tono?: "peligro" | "neutro";
   /** El botón que abre, si no va con el color del tono: en una fila de una lista abre secundario y el rojo queda en la hoja. */
   varianteDeAbrir?: "secundaria" | undefined;
+  /**
+   * La acción ya no se ofrece: no sale el botón, pero una hoja que está abierta sigue a la vista con su rechazo hasta que la persona la cierre. Sin esto, la relectura tras el rechazo la desmonta y
+   * parece que salió bien. La hoja tiene que quedar montada aunque no se ofrezca.
+   */
+  sinAbrir?: boolean | undefined;
   proposito?: PropositoDeSuperposicion;
   /** Lo que se dice sin conexión; si se pasa, la confirmación sale apagada sin conexión (no hay modo sin conexión). */
   sinConexion?: string | undefined;
@@ -71,6 +76,7 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   accionDelError,
   tono = "peligro",
   varianteDeAbrir,
+  sinAbrir,
   proposito = "editar",
   sinConexion,
   esUnAvisoQueConfirma,
@@ -126,14 +132,16 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   const apagada = motivo.trim() === "" || (sinConexion !== undefined && !enLinea);
   return (
     <>
-      <span ref={envolturaDelBoton}>
-        <Boton
-          variante={varianteDeAbrir ?? (tono === "peligro" ? "peligro" : "secundaria")}
-          alTocar={() => setAbierta(true)}
-        >
-          {botonDeAbrir}
-        </Boton>
-      </span>
+      {sinAbrir === true ? null : (
+        <span ref={envolturaDelBoton}>
+          <Boton
+            variante={varianteDeAbrir ?? (tono === "peligro" ? "peligro" : "secundaria")}
+            alTocar={() => setAbierta(true)}
+          >
+            {botonDeAbrir}
+          </Boton>
+        </span>
+      )}
       <Superposicion
         abierta={abierta}
         proposito={proposito}

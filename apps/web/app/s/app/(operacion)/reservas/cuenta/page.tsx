@@ -51,13 +51,13 @@ export default async function PaginaDeLaCuenta({
       };
     }
     // «Anular» una seña: se ofrece a quien puede devolver y anular en la caja (anular una seña pide el permiso de devolver, DEC-RES-126); el servidor lo vuelve a decidir.
+    // Cada cobro lleva su hoja aunque hoy no se ofrezca: si deja de poder anularse con la hoja abierta, el rechazo tiene que quedar a la vista.
     let anular: ((cobroId: string) => ReactNode) | undefined;
-    const anulables = new Set(cuenta.cobros?.anulables ?? []);
-    if (
-      anulables.size > 0 &&
-      (await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar")).permitida &&
-      (await ofertaConNombreDelPermiso(contexto, "movimientos_caja.anular")).permitida
-    ) {
+    if (cuenta.cobros !== null) {
+      const puede =
+        (await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar")).permitida &&
+        (await ofertaConNombreDelPermiso(contexto, "movimientos_caja.anular")).permitida;
+      const anulables = new Set(puede ? cuenta.cobros.anulables : []);
       const ruta = rutaDeLaCuenta(estadiaId, unico(consulta["reserva"]));
       const d = {};
       const textos = {
@@ -69,9 +69,9 @@ export default async function PaginaDeLaCuenta({
         sinConexion: texto(d, "conexion.no_se_puede_enviar"),
       };
       const detalles = new Map(
-        (cuenta.cobros?.renglones ?? []).map((r) => [r.id, `${r.fecha} · ${r.importe}`]),
+        cuenta.cobros.renglones.map((r) => [r.id, `${r.fecha} · ${r.importe}`]),
       );
-      const claves = new Map([...anulables].map((id) => [id, nuevaClaveDeReservas()]));
+      const claves = new Map([...detalles.keys()].map((id) => [id, nuevaClaveDeReservas()]));
       const hojaDe = (cobroId: string): ReactNode => {
         const clave = claves.get(cobroId);
         return clave === undefined ? null : (
@@ -79,6 +79,7 @@ export default async function PaginaDeLaCuenta({
             accion={anularSenaAccion.bind(null, estadiaId, cobroId, clave, ruta)}
             textos={textos}
             detalle={detalles.get(cobroId) ?? ""}
+            ofrecida={anulables.has(cobroId)}
           />
         );
       };

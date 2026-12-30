@@ -25,11 +25,14 @@ export function HojaDeAnularLaSena({
   accion,
   textos,
   detalle,
+  ofrecida,
 }: Readonly<{
   accion: (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja>;
   textos: TextosDeAnularLaSena;
   /** La fecha y el importe de la seña que se anula, como se ven en la lista. */
   detalle: string;
+  /** Si hoy se puede anular. En `false` no hay botón, y una hoja ya abierta sigue mostrando por qué se rechazó. */
+  ofrecida: boolean;
 }>) {
   return (
     <HojaDeAccionConMotivo
@@ -38,6 +41,7 @@ export function HojaDeAnularLaSena({
       botonDeAbrir={textos.anular}
       botonDeConfirmar={textos.anular}
       varianteDeAbrir="secundaria"
+      sinAbrir={!ofrecida}
       titulo={textos.anular}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
       sinConexion={textos.sinConexion}
