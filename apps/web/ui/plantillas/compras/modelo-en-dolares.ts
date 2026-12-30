@@ -3,9 +3,13 @@ export type EnDolaresEscrito = Readonly<{ totalOriginal: string; cotizacion: str
 
 export const EN_DOLARES_VACIO: EnDolaresEscrito = { totalOriginal: "", cotizacion: "" };
 
-/** `true` si se escribió uno solo de los dos: falta el otro y no se puede enviar. */
+const esCero = (texto: string): boolean => /^0+(\.0*)?$/.test(texto);
+
+/** `true` si no se puede enviar: se escribió uno solo de los dos, o alguno en cero (el servidor lo rechazaría sin decir qué campo). */
 export const faltaUnoDeLosDos = (dolares: EnDolaresEscrito): boolean =>
-  (dolares.totalOriginal === "") !== (dolares.cotizacion === "");
+  (dolares.totalOriginal === "") !== (dolares.cotizacion === "") ||
+  esCero(dolares.totalOriginal) ||
+  esCero(dolares.cotizacion);
 
 /** Lo que sale en el pedido: los dos o nada. */
 export const enDolaresParaElServidor = (

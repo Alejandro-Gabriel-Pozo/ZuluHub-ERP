@@ -240,6 +240,9 @@ export function BloqueDeFactura({
           cambiar({ totalSegunFactura });
         }}
       />
+      {cuentas === null ? null : (
+        <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
+      )}
       <CamposEnDolares
         valor={factura.enDolares}
         alCambiar={(enDolares) => {
@@ -247,9 +250,6 @@ export function BloqueDeFactura({
         }}
         textos={textos}
       />
-      {cuentas === null ? null : (
-        <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
-      )}
       <CampoDelMotivoDeLaDiferencia
         motivo={factura.motivo}
         huella={huellaDeLaFactura(factura, renglones, cotizados)}
