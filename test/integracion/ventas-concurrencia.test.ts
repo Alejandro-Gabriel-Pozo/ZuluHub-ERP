@@ -988,7 +988,7 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia", () => {
     fechaDeNegocio: FECHA_DE_NEGOCIO,
   });
 
-  it("P26: abrirCuenta contra iniciarAuditoria a la vez: o la cuenta entra y la auditoría la ve como impedimento, o la venta recibe JORNADA_EN_AUDITORIA", async () => {
+  it("P26: abrirCuenta contra iniciarAuditoria a la vez: o la cuenta entra antes y la auditoría la avisa, o la venta recibe JORNADA_EN_AUDITORIA", async () => {
     const resultados = new Set<string>();
     for (let i = 0; i < RONDAS; i++) {
       const s = await sucursalConJornada();
@@ -1001,31 +1001,24 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia", () => {
         (v) => firme(() => v.cierre.iniciarAuditoria(s.administrador, entradaDeJornada(s))),
       );
       const ctx = `ronda ${i}: abrirCuenta=${codigo(abrir)} iniciarAuditoria=${codigo(iniciar)}`;
-      const estado = await estadoDeJornada(s);
+      // La auditoría empieza en los dos órdenes (una cuenta abierta no la impide, DEC-CAJ-168).
+      expect(iniciar.ok, ctx).toBe(true);
+      expect(await estadoDeJornada(s), ctx).toBe("EN_AUDITORIA");
       if (abrir.ok) {
         resultados.add("entró la venta");
-        expect(codigo(iniciar), ctx).toBe("JORNADA_CON_IMPEDIMENTOS");
-        if (!iniciar.ok && typeof iniciar.error === "object" && iniciar.error !== null) {
-          expect(JSON.stringify(iniciar.error), ctx).toContain("ventas.cuentas_abiertas");
-        }
-        expect(estado, ctx).toBe("ABIERTA");
         expect(await cuentasAbiertas(s), ctx).toBe(1);
       } else {
         resultados.add("ganó la auditoría");
         expect(codigo(abrir), ctx).toBe("JORNADA_EN_AUDITORIA");
-        expect(iniciar.ok, ctx).toBe(true);
-        expect(estado, ctx).toBe("EN_AUDITORIA");
         expect(await cuentasAbiertas(s), ctx).toBe(0);
       }
-      // Nunca una cuenta abierta con la jornada ya en auditoría.
-      if (estado === "EN_AUDITORIA") expect(await cuentasAbiertas(s), ctx).toBe(0);
     }
     expect([...resultados].sort()).toEqual(
       RONDAS >= 3 ? ["entró la venta", "ganó la auditoría"] : [...resultados].sort(),
     );
   });
 
-  it("P26: cerrarCuenta contra iniciarAuditoria a la vez: el ticket entra antes de la auditoría, o la auditoría ve la cuenta como impedimento; nunca un ticket nuevo ya en auditoría", async () => {
+  it("P26: cerrarCuenta contra iniciarAuditoria a la vez: el ticket entra antes de la auditoría o no entra; nunca un ticket nuevo ya en auditoría", async () => {
     const resultados = new Set<string>();
     for (let i = 0; i < RONDAS; i++) {
       const s = await sucursalConJornada();
@@ -1038,41 +1031,40 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia", () => {
       );
       const ctx = `ronda ${i}: cerrarCuenta=${codigo(cerrar)} iniciarAuditoria=${codigo(iniciar)}`;
       const estado = await estadoDeJornada(s);
-      // La auditoría no puede confirmar con la cuenta todavía abierta: si confirmó, el ticket ya estaba.
-      expect(cerrar.ok, ctx).toBe(true);
-      if (iniciar.ok) {
+      // La cuenta abierta ya no impide empezar (DEC-CAJ-168); lo que no puede pasar es un ticket nuevo con la jornada ya en auditoría.
+      expect(iniciar.ok, ctx).toBe(true);
+      expect(estado, ctx).toBe("EN_AUDITORIA");
+      if (cerrar.ok) {
         resultados.add("cerró y empezó la auditoría");
-        expect(estado, ctx).toBe("EN_AUDITORIA");
         expect(await ticketsDeLaCuenta(cuenta), ctx).toBe(1);
         // El ticket se emitió ANTES que la auditoría (orden de los asientos de la misma base).
         const orden = await m.filas<{ accion: string; id: string }>(
           `select accion, id from auditoria_empresa
             where empresa_id = $1 and accion in ('TICKET_EMITIDO', 'JORNADA_EN_AUDITORIA')
               and (entidad_id = $2 or entidad_id = $3) order by id`,
-          [s.empresa, cerrar.ok ? cerrar.valor.ticketId : "", `${s.sucursal}:${FECHA_DE_NEGOCIO}`],
+          [s.empresa, cerrar.valor.ticketId, `${s.sucursal}:${FECHA_DE_NEGOCIO}`],
         );
         expect(
           orden.map((f) => f.accion),
           ctx,
         ).toEqual(["TICKET_EMITIDO", "JORNADA_EN_AUDITORIA"]);
-        // Y con la jornada en auditoría, una venta nueva ya no entra.
-        const tarde = await m.casos.abrirCuenta(s.gerente, {
-          cuentaId: nuevoId(),
-          sucursalId: s.sucursal,
-        });
-        expect(codigo(tarde), ctx).toBe("JORNADA_EN_AUDITORIA");
       } else {
-        resultados.add("la auditoría vio la cuenta");
-        expect(codigo(iniciar), ctx).toBe("JORNADA_CON_IMPEDIMENTOS");
-        expect(estado, ctx).toBe("ABIERTA");
+        resultados.add("ganó la auditoría");
+        expect(codigo(cerrar), ctx).toBe("JORNADA_EN_AUDITORIA");
+        expect(await ticketsDeLaCuenta(cuenta), ctx).toBe(0);
       }
-      await comprobarTicketCoherente(cuenta, ctx);
-      if (estado === "EN_AUDITORIA") expect(await cuentasAbiertas(s), ctx).toBe(0);
+      // En los dos órdenes, con la jornada en auditoría una venta nueva ya no entra.
+      const tarde = await m.casos.abrirCuenta(s.gerente, {
+        cuentaId: nuevoId(),
+        sucursalId: s.sucursal,
+      });
+      expect(codigo(tarde), ctx).toBe("JORNADA_EN_AUDITORIA");
+      if (cerrar.ok) await comprobarTicketCoherente(cuenta, ctx);
     }
     expect([...resultados].length).toBeGreaterThan(0);
   });
 
-  it("P26: agregarLinea contra iniciarAuditoria a la vez: la auditoría nunca confirma con una cuenta abierta", async () => {
+  it("P26: agregarLinea contra iniciarAuditoria a la vez: la línea entra antes de la auditoría o no entra", async () => {
     for (let i = 0; i < Math.max(1, Math.ceil(RONDAS / 2)); i++) {
       const s = await sucursalConJornada();
       const { cuenta } = await cuentaConLinea(m, s, s.gerente);
@@ -1091,10 +1083,9 @@ describe.skipIf(base === null)("ventas: concurrencia e idempotencia", () => {
         (v) => firme(() => v.cierre.iniciarAuditoria(s.administrador, entradaDeJornada(s))),
       );
       const ctx = `ronda ${i}: agregarLinea=${codigo(agregar)} iniciarAuditoria=${codigo(iniciar)}`;
-      // La cuenta está abierta: la auditoría no puede empezar y la línea entra.
-      expect(codigo(iniciar), ctx).toBe("JORNADA_CON_IMPEDIMENTOS");
-      expect(codigo(agregar), ctx).toBe("ok");
-      expect(await estadoDeJornada(s), ctx).toBe("ABIERTA");
+      expect(iniciar.ok, ctx).toBe(true);
+      expect(["ok", "JORNADA_EN_AUDITORIA"], ctx).toContain(codigo(agregar));
+      expect(await estadoDeJornada(s), ctx).toBe("EN_AUDITORIA");
       expect((await estadoDeCuenta(cuenta)).estado, ctx).toBe("ABIERTA");
     }
   });

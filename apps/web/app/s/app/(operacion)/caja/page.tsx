@@ -21,6 +21,17 @@ import {
   cerrarCajaAccion,
   iniciarCierreDeCajaAccion,
 } from "../../acciones-de-sesion-de-caja";
+import { rotuloDeMesa } from "../../../../../../../src/modulos/salon/publico";
+import { cargarElMapaDeMesas } from "../../../../../servidor/salon";
+
+/** Las mesas con cuenta abierta, para mostrarlas al contar la caja (DEC-CAJ-157). Es un dato de MÁS: sin salón o sin permiso de verlo no se muestra y la caja se cierra igual. */
+async function mesasAbiertas(): Promise<readonly string[]> {
+  const mapa = await cargarElMapaDeMesas();
+  if (!mapa.ok) return [];
+  return mapa.dato.mesas
+    .filter((m) => m.estado === "OCUPADA" || m.estado === "EN_PEDIDO")
+    .map((m) => rotuloDeMesa(m.numero));
+}
 
 // `/caja`: la pantalla «Caja» del mostrador de la sucursal elegida en el dispositivo (maqueta `caja.html`): abrir, jornada, contar y cerrar. Sin sucursal elegida no se asume «todas»: sale el
 // genérico. Sin ninguna caja en la sucursal, dice qué falta y adónde ir. Con el módulo `caja` en desarrollo el servidor rechaza la lectura y sale su motivo. Con una sesión en cierre se lee además lo que hay que contar.
@@ -59,8 +70,10 @@ export default async function PaginaDeLaCaja() {
           : { caja, conteo: null, errorDelConteo: conteo.error, bloqueos };
       }),
     );
+    const abiertas = cajas.some((c) => c.conteo !== null) ? await mesasAbiertas() : [];
     return (
       <PantallaDeCaja
+        mesasAbiertas={abiertas}
         cajas={cajas}
         permisos={await accionesDeLaPantallaDeCaja(contexto)}
         acciones={{
