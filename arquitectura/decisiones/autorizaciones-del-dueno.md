@@ -2580,3 +2580,16 @@ la regla que ya aprobé...
 
 - Lectura de Padre (no son palabras del dueño): se entiende como la regla de centavos ya aprobada (mayor resto y, si empatan, el de mayor importe).
 - Origen: lo transmitió el orquestador.
+
+## A-123. Cobrar al salir: es un pago de la estadía
+
+- Fecha: 30/12/2026 (hora de Argentina)
+- Pregunta del orquestador (no son palabras del dueño): si lo cobrado al salir se marca solo como pago de la estadía, desde el día de salida (o finalizada), decidido por la base y no por quien cobra, y antes de ese día sigue siendo seña.
+- Respuesta del dueño (quien: dueño):
+
+```text
+Lo que armaste si es mas seguro, lo tomo
+```
+
+- Lectura de Padre (no son palabras del dueño): confirma la regla tal como está construida.
+- Origen: lo transmitió el orquestador a la sesión de Reservas.

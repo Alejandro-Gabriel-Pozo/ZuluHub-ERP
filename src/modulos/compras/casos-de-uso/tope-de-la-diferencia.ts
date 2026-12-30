@@ -17,6 +17,8 @@ type R<S> = Resultado<S, ErrorDeCompras>;
 export type TopeDeLaDiferencia = Readonly<{
   diferencia: DiferenciaDelTotal;
   motivoDeLaDiferencia: string | null;
+  /** El motivo del IVA impreso fuera de su tolerancia (lo decide `calcularComprobante`). */
+  motivoDeIvaImpreso: string | null;
 }>;
 
 /**
@@ -24,13 +26,17 @@ export type TopeDeLaDiferencia = Readonly<{
  * ya calculó `calcularComprobante` con las líneas validadas por el servidor (las alícuotas y los totales no vienen de la pantalla) y corre ANTES de escribir nada: el rechazo no deja rastro ni consume la clave.
  */
 export function resolverElTopeDeLaDiferencia(
-  calculado: Parameters<typeof evaluarDiferenciaDelTotal>[0],
+  calculado: Parameters<typeof evaluarDiferenciaDelTotal>[0] &
+    Readonly<{ motivoDeIvaImpreso?: string }>,
   motivo: string | null,
   confirmada?: string,
 ): R<TopeDeLaDiferencia> {
   const diferencia = evaluarDiferenciaDelTotal(calculado);
   const resuelta = resolverLaDiferencia(diferencia, motivo, confirmada);
-  return resuelta.ok ? ok({ diferencia, motivoDeLaDiferencia: resuelta.valor }) : resuelta;
+  const motivoDeIvaImpreso = calculado.motivoDeIvaImpreso ?? null;
+  return resuelta.ok
+    ? ok({ diferencia, motivoDeLaDiferencia: resuelta.valor, motivoDeIvaImpreso })
+    : resuelta;
 }
 
 type ConControl = Readonly<{ credito: CondicionDelCredito; tope: TopeDeLaDiferencia }>;
@@ -39,11 +45,13 @@ type ConControl = Readonly<{ credito: CondicionDelCredito; tope: TopeDeLaDiferen
 export const columnasDeLosControles = (p: ConControl) => ({
   ...columnasDelControl(p.credito),
   motivoDeDiferenciaDeTotal: p.tope.motivoDeLaDiferencia,
+  motivoDeIvaImpreso: p.tope.motivoDeIvaImpreso,
 });
 
 /** Lo que los controles suman al `despues` de la auditoría: solo lo que hubo (el motivo de la condición y la diferencia fuera del tope con su motivo si lo dieron). */
 export const auditoriaDeLosControles = (p: ConControl) => ({
   ...auditoriaDelControl(p.credito),
+  ...(p.tope.motivoDeIvaImpreso === null ? {} : { motivoDeIvaImpreso: p.tope.motivoDeIvaImpreso }),
   ...(p.tope.diferencia.estado === "FUERA_DEL_TOPE"
     ? {
         diferenciaDelTotal: p.tope.diferencia.diferencia,

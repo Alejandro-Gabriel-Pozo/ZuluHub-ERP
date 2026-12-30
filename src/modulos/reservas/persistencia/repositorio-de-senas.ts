@@ -81,7 +81,7 @@ export function crearRepositorioDeSenas(db: Kysely<ReservasDb>): RepositorioDeSe
           left join factura_de_sena f on f.empresa_id = c.empresa_id and f.cobro_id = c.id
                 and factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)
           left join comprobante k on k.empresa_id = f.empresa_id and k.id = f.comprobante_id
-         where c.empresa_id = ${empresa} and c.estadia_id = ${estadiaId}
+         where c.empresa_id = ${empresa} and c.estadia_id = ${estadiaId} and c.tipo = 'SENA'
          order by c.cobrado_en, c.id
       `.execute(db);
       return rows.map((r) => ({

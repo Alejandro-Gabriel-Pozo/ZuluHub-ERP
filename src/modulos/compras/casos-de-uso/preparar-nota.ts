@@ -37,6 +37,7 @@ export async function prepararLaNota(
       alicuota: i.alicuota,
     })),
     totalSegunFactura: nota.totalSegunNota,
+    ivaImpreso: nota.ivaImpreso,
     condicionDeLaEmpresa: credito.valor.condicion,
   });
   if (!calculado.ok) return calculado;
