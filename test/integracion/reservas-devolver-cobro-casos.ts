@@ -468,6 +468,39 @@ export function casosDeDevolverElCobroDeEstadia(): void {
       ).toBe("COBRO_YA_DESCONTADO");
     });
 
+    it("cancelada con seña queda «pendiente de resolver» hasta que se devuelve toda; la ficha trae la jornada", async () => {
+      const estadiaId = await h.estadia(e.gerente, e.sucursal, { conReserva: true, entrar: false });
+      valorDe(
+        await h.casos.pactarPrecio(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          productoId: e.producto,
+          total: "200",
+        }),
+      );
+      const cobroId = randomUUID();
+      valorDe(await cobrar(estadiaId, "100.00", cobroId));
+      const { rows } = await m.dueno.query<{ reserva_id: string }>(
+        "select reserva_id from estadia where id = $1",
+        [estadiaId],
+      );
+      const reservaId = rows[0]?.reserva_id as string;
+      const laFicha = async () => {
+        const ficha = valorDe(await h.consultas.verReserva(e.gerente, { reservaId }));
+        return { pendiente: ficha.habitaciones[0]?.senaPendiente, jornada: ficha.jornada };
+      };
+      // Todavía no está cancelada: no es un pendiente.
+      expect((await laFicha()).pendiente).toBe(false);
+      valorDe(await h.casos.cancelarEstadia(e.gerente, { estadiaId, motivo: "No viaja" }));
+      const cancelada = await laFicha();
+      expect(cancelada.pendiente).toBe(true);
+      expect(cancelada.jornada).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      valorDe(await devolver({ estadiaId, cobroId }, "40.00"));
+      expect((await laFicha()).pendiente).toBe(true);
+      valorDe(await devolver({ estadiaId, cobroId }, "60.00"));
+      expect((await laFicha()).pendiente).toBe(false);
+    });
+
     it("con la caja en cierre no sale la plata y no queda nada a medias", async () => {
       const aparte = await m.cajaAbierta(e, { fondo: "0.00" });
       const s = await conSena("50.00", aparte);

@@ -1,16 +1,14 @@
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { motivoDeCancelacionDesdeTexto } from "../../../primitivas/texto/motivo-de-cancelacion-de-estadia";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
-import { fechaDeNegocio } from "../../../primitivas/tiempo/fecha-de-negocio";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { datosDeJornada } from "../../empresas/publico";
 import { diasEntre } from "../dominio/bloqueos";
 import { puedeMarcarNoShow, puedeRegistrarEntrada, salidaAcortada } from "../dominio/estadias";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
+import { jornadaDeHoy } from "./jornada";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
@@ -247,18 +245,6 @@ export function armarCancelarEstadia(dependencias: DependenciasDeReservas) {
       ["TRANSICION_NO_PERMITIDA", "MOTIVO_INVALIDO"],
     );
   };
-}
-
-/** El día de negocio de ahora en la sucursal: su zona y su hora de corte, la misma regla que usan Caja y el pago al salir. */
-async function jornadaDeHoy(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  sucursalId: string,
-): Promise<Resultado<FechaCivil, "FECHA_INVALIDA">> {
-  const datos = await datosDeJornada(tx, aSucursalId(sucursalId));
-  if (!datos.ok) throw new Error("invariante rota: una estadía sin su sucursal");
-  const jornada = fechaDeNegocio(contexto.ahora, datos.valor.zonaHoraria, datos.valor.horaDeCorte);
-  return jornada.ok ? ok(jornada.valor) : err("FECHA_INVALIDA");
 }
 
 /**

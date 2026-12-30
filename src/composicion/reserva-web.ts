@@ -72,6 +72,8 @@ export type HabitacionDeLaReserva = Readonly<{
   avisarDocumento: boolean;
   /** Tiene cliente y le queda saldo: se le puede registrar un cobro. Sin permiso de ver cuentas, `false`. */
   porCobrar: boolean;
+  /** Cancelada o no presentada con seña «Pendiente de resolver». */
+  senaPendiente: boolean;
   /** Modificar la habitación (DEC-RES-049): la versión que se ve (viaja ligada con cada cambio), el titular y su contacto de ESTA habitación, el armado y la cama elegidos y el cliente vinculado. */
   version: number;
   habitacionId: string;
@@ -114,6 +116,8 @@ export type ReservaParaLaPantalla = Readonly<{
   id: string;
   /** El día de negocio de Argentina (`aaaa-mm-dd`): desde cuándo se ofrecen las fechas al reprogramar. */
   hoy: string;
+  /** El día de negocio (con el corte de la sucursal). */
+  jornada: string;
   numero: number;
   huesped: Readonly<{
     titular: string;
@@ -172,7 +176,7 @@ export async function verLaReserva(
   try {
     const ficha = await d.consultas().verReserva(contexto, { reservaId });
     if (!ficha.ok) return conError(ficha.error, d);
-    const { reserva, habitaciones } = ficha.valor;
+    const { reserva, habitaciones, jornada } = ficha.valor;
     const primera = habitaciones[0];
     if (reserva.sucursalId !== sucursalId || primera === undefined) {
       return respuestaGenericaDeReservas();
@@ -245,6 +249,7 @@ export async function verLaReserva(
       dato: {
         id: reserva.id,
         hoy: hoy.valor,
+        jornada,
         numero: reserva.numero,
         huesped: {
           titular: primera.titular,
@@ -292,6 +297,7 @@ export async function verLaReserva(
             parteId: e.parteId,
             avisarDocumento: sinDocumentoConPendiente.has(e.id),
             porCobrar: conSaldoPorCobrar.has(e.id),
+            senaPendiente: e.senaPendiente,
             precio: precios.get(e.id) ?? null,
           }))
           .sort(porNombre),
