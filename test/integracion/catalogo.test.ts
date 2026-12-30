@@ -128,6 +128,7 @@ const TABLAS_DE_NEGOCIO = [
   "nota_de_credito_aplicada_a_cuenta", // 0199
   "factura_cargada_a_cuenta", // 0209
   "compensacion_de_saldo", // 0211
+  "saldo_inicial_del_cliente", // 0277
   "huella_de_email_de_admin", // 0138
   "retencion_de_pago", // 0133
   "dato_de_retencion", // 0133
@@ -853,6 +854,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
           "factura_cargada_a_cuenta:SELECT", // 0209
           "compensacion_de_saldo:SELECT", // 0211
+          "saldo_inicial_del_cliente:SELECT", // 0277
           "retencion_de_pago:SELECT", // 0133
           "dato_de_retencion:SELECT", // 0133
           "reintegro_de_proveedor:SELECT", // 0136
@@ -1288,6 +1290,14 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:salida_marcada.marca_id",
           "pedernal_app:salida_marcada.vigente",
           // 0106: la ficha de cuenta corriente cambia plazo, límite, estado y motivo (nada de lo que la identifica)
+          // 0277: el saldo inicial solo se anula
+          ...[
+            "anulado_por",
+            "anulado_en",
+            "anulacion_asiento_id",
+            "anulacion_clave",
+            "motivo_de_anulacion",
+          ].map((c) => `pedernal_app:saldo_inicial_del_cliente.${c}`),
           ...["plazo_dias", "limite", "estado", "motivo_de_suspension"].map(
             (c) => `pedernal_app:cuenta_del_cliente.${c}`,
           ),
@@ -2395,6 +2405,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "motivo_sin_efecto",
           "resultado",
         ].map((c) => `factura_cargada_a_cuenta.${c}`),
+        // 0277: el saldo inicial de un cliente (alta)
+        ...[
+          "empresa_id",
+          "parte_id",
+          "sucursal_id",
+          "importe",
+          "asiento_id",
+          "clave_idempotencia",
+          "cargado_por",
+          "cargado_en",
+        ].map((c) => `saldo_inicial_del_cliente.${c}`),
         // 0211: la compensación entre las dos cuentas de una parte (solo inserción; sin UPDATE ni DELETE)
         ...[
           "asiento_a_cobrar_id",

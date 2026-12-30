@@ -5,6 +5,7 @@ import { FICHA_DE_COBRAR_DEUDA } from "../../src/capacidades/pantallas/ficha-de-
 import { RUTA_DE_LA_CUENTA_CORRIENTE } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { FICHA_DE_COMPENSAR } from "../../src/capacidades/pantallas/ficha-de-compensar";
+import { FICHA_DE_SALDO_INICIAL } from "../../src/capacidades/pantallas/ficha-de-saldo-inicial";
 import { FICHA_DE_CUENTA_CORRIENTE } from "../../src/capacidades/pantallas/ficha-de-cuenta-corriente";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
@@ -45,6 +46,7 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
     const declarados = {
       ...ficha.textos,
       ...FICHA_DE_COMPENSAR.textos,
+      ...FICHA_DE_SALDO_INICIAL.textos,
       ...FICHA_DE_COBRAR_DEUDA.textos,
     };
     expect(Object.keys(declarados).sort()).toEqual(delCatalogo.sort());
@@ -54,7 +56,8 @@ describe("ficha de las pantallas de la cuenta corriente", () => {
     const citados = ficha.archivos
       .filter((a) => a.includes("plantillas/cuenta-corriente/") || a.includes("page.tsx"))
       .flatMap((a) => claves(readFileSync(a, "utf8")));
-    for (const c of citados) expect(Object.keys(ficha.textos), c).toContain(c);
+    const suyos = [...Object.keys(ficha.textos), ...Object.keys(FICHA_DE_SALDO_INICIAL.textos)];
+    for (const c of citados) expect(suyos, c).toContain(c);
   });
 
   it("el acceso existe en el módulo y es el de la fila del menú", () => {

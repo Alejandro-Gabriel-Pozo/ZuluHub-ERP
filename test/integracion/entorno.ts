@@ -33,6 +33,7 @@ import {
   crearRepositorioDeLineasDeConjunto,
   crearRepositorioDeDocumentos,
   crearRepositorioDeServicios,
+  hayServicioPorCerrar,
   crearRepositorioDeLecturas,
   crearRepositorioDeTickets,
   type LecturaDeTicketsParaCuentas,
@@ -276,12 +277,9 @@ export function crearEntornoDePrueba(
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       lineasDeConjunto: crearRepositorioDeLineasDeConjunto(db.withTables<VentasDb>()),
       servicios: crearRepositorioDeServicios(db.withTables<VentasDb>()),
-      hayServicioAbierto: async (empresa, sucursal) =>
-        (await crearRepositorioDeServicios(db.withTables<VentasDb>()).abiertoDeLaSucursal(
-          empresa,
-          sucursal,
-          "VER",
-        )) !== null,
+      hayServicioAbierto: hayServicioPorCerrar(
+        crearRepositorioDeServicios(db.withTables<VentasDb>()),
+      ),
       tickets: crearRepositorioDeTickets(db.withTables<VentasDb>()),
       bloquearTicketDeLaCobranza: (empresa, cobranza) =>
         crearRepositorioDeTickets(db.withTables<VentasDb>()).bloquearTicketDeLaCobranza(

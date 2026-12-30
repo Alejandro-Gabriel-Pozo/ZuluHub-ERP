@@ -9,4 +9,10 @@ export const TEXTOS_DE_ACCIONES_DE_COMPENSACION = {
     undefined,
     FUENTE,
   ),
+  // 0277 (dueño, 29/12/2026, A-115): el permiso de cargar y anular lo que un cliente ya debía; las palabras las puso el orquestador (DEC-CCL-054).
+  "roles.accion.cuenta_corriente.cargar_saldo_inicial": nombreDeAccionDeRol(
+    "Cargar el saldo inicial de un cliente",
+    undefined,
+    { decision: "DEC-CCL-054" },
+  ),
 } as const;

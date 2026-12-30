@@ -1774,7 +1774,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
           "ventas.tickets_por_cobrar",
         ].sort(),
       );
-      expect(porClave.get("ventas.cuentas_abiertas")?.severidad).toBe("BLOQUEA");
+      expect(porClave.get("ventas.cuentas_abiertas")?.severidad).toBe("RECONOCIBLE");
       expect(porClave.get("ventas.servicio_sin_cerrar")?.severidad).toBe("BLOQUEA");
       expect(porClave.get("ventas.tickets_por_cobrar")?.severidad).toBe("RECONOCIBLE");
       expect(porClave.get("ventas.cortesias")?.severidad).toBe("RECONOCIBLE");
@@ -1794,30 +1794,14 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
       ]);
     });
 
-    it("una cuenta abierta BLOQUEA (cantidad 1) e iniciarAuditoria devuelve el impedimento; anulada la cuenta, se puede iniciar", async () => {
+    it("una cuenta abierta AVISA (cantidad 1) y deja empezar el cierre; anulada la cuenta, ya no cuenta", async () => {
       const s = await conJornada();
       const { cuenta } = await cuentaCon(s, s.gerente, [{ productoId: e.producto }]);
-      const c = await control(s, "ventas.cuentas_abiertas");
-      expect(c).toMatchObject({
-        severidad: "BLOQUEA",
+      expect(await control(s, "ventas.cuentas_abiertas")).toMatchObject({
+        severidad: "RECONOCIBLE",
         cantidad: 1,
         referencias: [`ventas.cuenta:${cuenta}`],
       });
-
-      const rechazo = await iniciar(s);
-      expect(rechazo.ok).toBe(false);
-      expect(!rechazo.ok && rechazo.error).toEqual({
-        codigo: "JORNADA_CON_IMPEDIMENTOS",
-        impedimentos: [
-          {
-            modulo: "ventas",
-            clave: "ventas.cuentas_abiertas",
-            cantidad: 1,
-            referencias: [`ventas.cuenta:${cuenta}`],
-          },
-        ],
-      });
-      expect((await controles(s)).estado).toBe("ABIERTA");
 
       // Con dos cuentas abiertas, la cantidad es 2.
       const otra = await cuentaCon(s, s.gerente, []);
@@ -1829,7 +1813,7 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
         }),
       );
 
-      // La salida: anularla.
+      // Anularla la saca del aviso.
       valorDe(
         await m.casos.anularCuenta(s.gerente, { cuentaId: cuenta, motivo: "Se fue el cliente" }),
       );
@@ -2025,24 +2009,19 @@ describe.skipIf(base === null)("ventas: consultas y aporte al cierre del día", 
       const sB = await conJornada();
       const enB = await cuentaCon(sB, sB.gerente, [{ productoId: e.producto }]);
       const tA = await emitir(sA);
-      // A no ve la cuenta abierta de B: puede empezar a auditar; B no.
+      // A no ve la cuenta abierta de B.
       expect((await control(sA, "ventas.cuentas_abiertas")).cantidad).toBe(0);
       expect((await control(sB, "ventas.cuentas_abiertas")).cantidad).toBe(1);
       expect((await control(sB, "ventas.tickets_por_cobrar")).cantidad).toBe(0);
       expect((await control(sA, "ventas.tickets_por_cobrar")).referencias).toEqual([
         `ventas.ticket:${tA.ticketId}`,
       ]);
+      // Auditar A no toca el estado de B.
       expect(valorDe(await iniciar(sA))).toEqual({ yaEstabaEnAuditoria: false });
-      const bloqueada = await iniciar(sB);
-      expect(!bloqueada.ok && codigo(bloqueada)).toBe("JORNADA_CON_IMPEDIMENTOS");
       expect((await controles(sB)).estado).toBe("ABIERTA");
-      valorDe(
-        await m.casos.anularCuenta(sB.gerente, {
-          cuentaId: enB.cuenta,
-          motivo: "Se fue el cliente",
-        }),
-      );
-      expect(valorDe(await iniciar(sB))).toEqual({ yaEstabaEnAuditoria: false });
+      expect((await control(sB, "ventas.cuentas_abiertas")).referencias).toEqual([
+        `ventas.cuenta:${enB.cuenta}`,
+      ]);
     });
 
     it("tampoco se mezclan las fechas: lo emitido un día no cuenta en el control de otro día de la misma sucursal", async () => {

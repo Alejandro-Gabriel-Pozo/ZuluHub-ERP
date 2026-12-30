@@ -39,6 +39,12 @@ const PROPOSITO_DE_COMPENSAR = (para: string): Proposito => ({
   fuente:
     "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (cuenta corriente de la parte) y arquitectura/decisiones/registro/DEC-CCL-023.json (compensar las dos cuentas de una parte; se anula entera)",
 });
+const SALDO_INICIAL = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoInicial.cliente.tsx";
+const PROPOSITO_DEL_SALDO_INICIAL = (para: string): Proposito => ({
+  para,
+  fuente:
+    "arquitectura/decisiones/autorizaciones-del-dueno.md (A-115, punto 3) y arquitectura/decisiones/registro/DEC-CCL-054.json; quién: gerente o administrador (cuenta_corriente.cargar_saldo_inicial)",
+});
 const REQUIERE_CUENTA_CORRIENTE = {
   modulo: "cuenta_corriente",
   estadoDeEmpresa: ["ACTIVE"],
@@ -262,6 +268,28 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     ],
     consumidores: [VENDER],
     ponerPor: ["cuenta_corriente.cargar_a_cuenta"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "importe-del-saldo-inicial": {
+    ficha: "src/primitivas/dinero/forma-del-importe.ts",
+    propositos: [
+      PROPOSITO_DEL_SALDO_INICIAL(
+        "Lo que el cliente ya debía cuando la empresa empezó a usar el sistema: más que cero; queda un solo saldo inicial vigente por cliente.",
+      ),
+    ],
+    consumidores: [SALDO_INICIAL],
+    ponerPor: ["cuenta_corriente.cargar_saldo_inicial"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "motivo-de-anulacion-del-saldo-inicial": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      PROPOSITO_DEL_SALDO_INICIAL(
+        "Motivo, obligatorio, con el que se anula un saldo inicial mal cargado: queda junto al registro y en la auditoría.",
+      ),
+    ],
+    consumidores: [SALDO_INICIAL],
+    ponerPor: ["cuenta_corriente.cargar_saldo_inicial"],
     requiere: REQUIERE_CUENTA_CORRIENTE,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;
