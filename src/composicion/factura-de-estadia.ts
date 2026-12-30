@@ -1,8 +1,19 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
+import {
+  clientePropuestoEnTx,
+  esExentoONoAlcanzado,
+  propuestoEnLaEstadiaEnTx,
+} from "./cliente-propuesto";
 import { exigirAccion } from "../capacidades/permisos/exigir";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { importeATexto, importeCero, sumar, type Importe } from "../primitivas/dinero/importe";
+import {
+  importeATexto,
+  importeDesdeTexto,
+  importeCero,
+  sumar,
+  type Importe,
+} from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { sucursalId } from "../primitivas/identificadores/marca";
 import { uuidV5DeLista } from "../primitivas/identificadores/uuid-determinista";
@@ -137,6 +148,8 @@ async function enTx(
   if (renglones.length === 0 || (total.unidades <= 0n && descuentos.length === 0)) {
     return err("SIN_NADA_QUE_FACTURAR");
   }
+  /** El cliente propuesto que se sacó, si se sacó: queda en la auditoría. */
+  let sinElCliente: string | null = null;
   const registrar = async (comprobanteId: string | null): Promise<R> => {
     await registrarFacturacionDeEstadiaEnTx(tx, contexto, {
       id: entrada.facturacionId,
@@ -176,6 +189,7 @@ async function enTx(
           cobroId: d.cobroId,
           importe: d.importe,
         })),
+        ...(sinElCliente === null ? {} : { sinElClientePropuesto: sinElCliente }),
       },
     });
     return ok({ comprobanteId, yaExistia: false });
@@ -184,6 +198,13 @@ async function enTx(
 
   const receptor = receptorDeEntrada(entrada.receptor);
   if (!receptor.ok) return err({ codigo: "RECEPTOR_INVALIDO" });
+  const cliente = await clientePropuestoEnTx(tx, contexto.empresaId, cuenta.clienteParteId);
+  // Sacar al cliente propuesto se confirma (la pantalla pregunta antes) y queda en la auditoría quién lo hizo.
+  const propuesto = await propuestoEnLaEstadiaEnTx(tx, contexto, entrada.estadiaId, cliente);
+  if (propuesto !== null && receptor.valor.documento.tipo === "SIN_IDENTIFICAR") {
+    if (entrada.sinElClientePropuesto !== true) return err({ codigo: "RECEPTOR_INVALIDO" });
+    sinElCliente = cuenta.clienteParteId;
+  }
   const hoy = hoyEnArgentina(contexto.ahora);
   if (!hoy.ok) throw new RangeError(`no hay fecha de hoy: ${hoy.error}`);
   const emitida = await emitirFacturaDeOrigenEnTx(
@@ -200,6 +221,8 @@ async function enTx(
       totalEsperado: total,
       servicio: { desde, hasta, vencimientoDePago: hoy.valor },
       incluyeProductos: consumos.length > 0,
+      totalDeLaOperacion: importeDesdeTexto(ARS, cuenta.totalDeLaEstadia),
+      clienteExentoONoAlcanzado: esExentoONoAlcanzado(cliente),
     },
     reglas,
   );

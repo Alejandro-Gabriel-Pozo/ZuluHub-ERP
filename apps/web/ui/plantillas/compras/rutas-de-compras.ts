@@ -175,3 +175,7 @@ export function rutaDeLaDiferencia(diferenciaId: string): string {
 }
 
 export const RUTA_DE_TOLERANCIAS = `${RUTA_DE_DIFERENCIAS}/tolerancias`;
+
+/** La ficha de un proveedor (donde se declaran o se piden sus puntos de venta). */
+export const rutaDelProveedor = (proveedorId: string): string =>
+  `${RUTA_DE_COMPRAS}/proveedores/${encodeURIComponent(proveedorId)}`;

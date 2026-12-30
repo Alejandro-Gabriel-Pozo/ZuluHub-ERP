@@ -25,7 +25,11 @@ import {
 import type { CondicionIva } from "../dominio/emisor";
 import { letraParaFactura } from "../dominio/letra-de-comprobante";
 import { ingresosBrutosDeclarados } from "../dominio/datos-fiscales";
-import { evaluarTopeDeConsumidorFinal, topeVigente } from "../dominio/tope-de-consumidor-final";
+import {
+  evaluarTopeDeConsumidorFinal,
+  faltaIdentificarAlExento,
+  topeVigente,
+} from "../dominio/tope-de-consumidor-final";
 import { versionVigente } from "../dominio/vigencia";
 import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 import { traducirErroresDeFiscal } from "../persistencia/traducir";
@@ -167,7 +171,6 @@ export async function emitirEnTx(
   const abierta = await sucursalDelPuntoDeVentaAbierta(tx, empresaId, pv);
   if (!abierta.ok) return abierta;
   const emisor = await tx.emisores.obtener(empresaId, pv.emisorId);
-  // La clave foránea compuesta garantiza que el emisor del punto de venta existe y es de la empresa.
   if (emisor === null) throw new Error(`el emisor ${pv.emisorId} del punto de venta no existe`);
   if (!emisor.activo) return err("EMISOR_INACTIVO");
   const datos = versionVigente(await tx.datosFiscales.confirmadas(empresaId, emisor.id), ahora);
@@ -264,25 +267,26 @@ export async function emitirEnTx(
     );
   }
   if (!contenido.ok) return contenido;
-  // Guarda de integridad: se cobró X, no se factura Y. Dos implementaciones de la misma regla (la de quien cobra y esta) no pueden diferir
-  // ni un centavo; si difieren, no se escribe nada.
+  // Guarda de integridad: se cobró X, no se factura Y. La regla de quien cobra y esta no pueden diferir ni un centavo; si difieren, no se escribe nada.
   if (deOrigen !== null && !importesIguales(contenido.valor.total, deOrigen.totalEsperado)) {
     return err("TOTAL_NO_COINCIDE");
   }
-  // El tope de consumidor final sin identificar (RG 5700/2025): ya con el receptor válido y el total FINAL calculado, y ANTES del alta, para que un rechazo no deje comprobante,
-  // auditoría, trabajo ni número, ni consuma la clave. Solo se lee el tope cuando hay algo que decidir (una factura sin identificar): una con documento no lo toca.
+  // Tope de consumidor final sin identificar (RG 5700/2025): con el receptor válido y el total FINAL, ANTES del alta, para que un rechazo no deje comprobante, auditoría, trabajo ni número, ni consuma la clave.
   if (pedido.clase === "FACTURA" && contenido.valor.receptor.documento.tipo === "SIN_IDENTIFICAR") {
     const tope = topeVigente(await tx.topeDeConsumidorFinal.versiones(), hoy.valor);
     if (tope === null) return err("TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE");
+    const operacion = deOrigen?.totalDeLaOperacion.unidades ?? 0n; // de a partes se mira la estadía entera
     const medido = evaluarTopeDeConsumidorFinal(
       contenido.valor.receptor,
       pedido.clase,
-      contenido.valor.total.unidades,
+      operacion > contenido.valor.total.unidades ? operacion : contenido.valor.total.unidades,
       tope,
     );
     if (medido === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
   }
 
+  if (faltaIdentificarAlExento(contenido.valor, deOrigen?.clienteExentoONoAlcanzado))
+    return err({ codigo: "RECEPTOR_INVALIDO", campo: "documento" });
   const aCuenta = importeACuentaAGuardar(pedido, origen.tipo, contenido.valor);
   if (!aCuenta.ok) return aCuenta;
   // 6. Alta.

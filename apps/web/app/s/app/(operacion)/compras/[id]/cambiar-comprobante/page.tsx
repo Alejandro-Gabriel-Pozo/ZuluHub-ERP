@@ -16,6 +16,10 @@ import { PantallaDeReemplazo } from "../../../../../../../ui/plantillas/compras/
 import { textosDeReemplazo } from "../../../../../../../ui/plantillas/compras/reemplazo/textos-de-reemplazo";
 import { buscarProductosAccion, cotizarFacturaAccion } from "../../../../acciones-de-comprar";
 import { cambiarElComprobanteAccion } from "../../../../acciones-de-reemplazo";
+import {
+  darDeAltaPuntoDeVentaAccion,
+  puntosDeVentaDelProveedorAccion,
+} from "../../../../acciones-de-punto-de-venta";
 
 // `/compras/[id]/cambiar-comprobante`: «Cambiar el comprobante de la compra» (N1/N2; maqueta de Diseño 2, pantalla 11). El id de la compra es lo único que viene de la dirección. La factura que se está mirando la fija la lectura del
 // servidor (`facturaVigenteVistaId`: si otra persona la cambia antes, el servidor no escribe nada); las líneas de la factura nueva son los renglones de la compra, no se eligen. Lo recibido y su costo no se tocan. Nace cerrada: sin
@@ -46,6 +50,11 @@ export default async function PaginaDeCambiarElComprobante({
       return (
         <PantallaDeReemplazo pasos={pasos} textos={textos}>
           <FormularioDeReemplazar
+            puntosDeVenta={{
+              cargar: puntosDeVentaDelProveedorAccion,
+              darDeAlta: darDeAltaPuntoDeVentaAccion,
+            }}
+            proveedorId={ficha.dato.proveedorId}
             hoy={hoyEnArgentina(new Date())}
             textos={textos}
             que={{

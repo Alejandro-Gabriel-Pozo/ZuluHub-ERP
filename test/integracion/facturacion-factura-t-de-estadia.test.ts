@@ -210,6 +210,8 @@ describe.skipIf(base === null)("0302: la factura T de una estadía", () => {
       condicionDeVenta: ["CONTADO"],
       noches: [FECHA_DE_NEGOCIO, dia(1)],
       consumos: [],
+      // La estadía tiene un cliente con documento: sin él se factura solo confirmándolo.
+      sinElClientePropuesto: true,
       ...cambios,
     });
     return { e, datos, estadiaId, t, vinculo, b, alFacturar };

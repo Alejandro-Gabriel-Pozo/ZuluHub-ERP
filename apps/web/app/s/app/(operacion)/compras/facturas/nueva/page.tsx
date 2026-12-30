@@ -12,6 +12,10 @@ import {
   cotizarFacturaAccion,
 } from "../../../../acciones-de-comprar";
 import { registrarFacturaAccion } from "../../../../acciones-de-facturas";
+import {
+  darDeAltaPuntoDeVentaAccion,
+  puntosDeVentaDelProveedorAccion,
+} from "../../../../acciones-de-punto-de-venta";
 
 // `/compras/facturas/nueva`: cargar la factura de la empresa (maqueta `compra-conciliar.html`, estado `cargar`). NO hay sucursal ni stock: la factura es de la empresa y se concilia después con lo recibido. La empresa
 // y la persona las decide el servidor: del navegador solo sale lo que se escribe (proveedor, productos, importes) y la clave del envío. Sin permiso para registrar la pantalla no se abre (el genérico): nace cerrada;
@@ -24,6 +28,10 @@ export default async function PaginaDeCargarFactura() {
       if (!previo.ok) return <ErrorDelDetalle error={previo.error} />;
       return (
         <PantallaDeCargarFactura
+          puntosDeVenta={{
+            cargar: puntosDeVentaDelProveedorAccion,
+            darDeAlta: darDeAltaPuntoDeVentaAccion,
+          }}
           hoy={hoyEnArgentina(new Date())}
           textos={textosDeNuevaCompra()}
           textoDelBoton={textosDeFacturas().cargarFactura}
