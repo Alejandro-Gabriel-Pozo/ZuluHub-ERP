@@ -42,6 +42,7 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
   },
 }));
 vi.mock("../../apps/web/servidor/facturacion", () => ({
+  seCarganLasFacturasACuenta: () => Promise.resolve(true),
   discriminaIvaParaEmitir: (contexto: unknown) => {
     mundo.lecturas.push({ cual: "discriminaIva", contexto });
     return Promise.resolve(mundo.discrimina);

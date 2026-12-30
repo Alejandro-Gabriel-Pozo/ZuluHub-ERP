@@ -100,6 +100,12 @@ describe("PantallaDeEmitirFactura a cuenta corriente", () => {
     await expect.element(aviso).toBeVisible();
   });
 
+  it("con la carga a cuenta apagada para la empresa no se ofrece cliente ni importe", async () => {
+    await render(enArmazon({ directorio: null }));
+    await userEvent.click(page.getByRole("checkbox", { name: /^cuenta corriente$/i }));
+    expect(page.getByRole("textbox", { name: "Cliente" }).query()).toBeNull();
+  });
+
   it("sin elegir cliente no se pide importe ni viaja nada de la cuenta", async () => {
     const servidor = await hastaRevisar({ conCliente: false });
     expect(importe().query()).toBeNull();

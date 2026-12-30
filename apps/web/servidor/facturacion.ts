@@ -388,3 +388,8 @@ export function verElModeloDeImpresion(
 export async function buscarClientesParaFacturar(escrito: string) {
   return buscarClientesDelDirectorio(escrito);
 }
+
+/** Si la empresa carga sola las facturas a cuenta; si no, «Emitir» no ofrece cuenta ni importe. */
+export function seCarganLasFacturasACuenta(contexto: ContextoOperativo): Promise<boolean> {
+  return web.cargaDeFacturas().seCargan(contexto);
+}

@@ -56,7 +56,7 @@ export type PropsDePantallaDeEmitirFactura = Readonly<{
   puntosDeVenta: readonly PuntoParaEmitir[];
   /** La acción del servidor que emite la factura (la página pasa `emitirFacturaAccion`). */
   emitir: EmitirLaFactura;
-  directorio: DirectorioParaLaCuenta;
+  directorio: DirectorioParaLaCuenta | null;
   /** Adónde va al terminar (por defecto, al detalle del comprobante) y, para las pruebas, la espera entre verificaciones. */
   irA?: (ruta: string) => void;
   esperaEntreVerificacionesMs?: number;

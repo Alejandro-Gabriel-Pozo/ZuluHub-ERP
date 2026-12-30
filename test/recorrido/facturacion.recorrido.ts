@@ -37,7 +37,13 @@ describe.skipIf(base === null)(
 
     beforeAll(async () => {
       if (base === null) return;
-      mundo = await armarMundoDelRecorrido(base);
+      // La empresa carga sola las facturas a cuenta (perillas del plan): sin eso «Emitir» no ofrece cliente ni importe.
+      mundo = await armarMundoDelRecorrido(base, {
+        perillas: {
+          cargar_facturas_a_cuenta: { tipo: "INTERRUPTOR", encendida: true },
+          corte_de_cargo_de_facturas: { tipo: "LIMITE", limite: 20260101 },
+        },
+      });
       const ejecutable = process.env["PEDERNAL_NAVEGADOR"];
       navegador = await chromium.launch({
         ...(ejecutable === undefined || ejecutable === "" ? {} : { executablePath: ejecutable }),

@@ -2,6 +2,7 @@ import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   discriminaIvaParaEmitir,
   puntosDeVentaParaEmitir,
+  seCarganLasFacturasACuenta,
 } from "../../../../../../../servidor/facturacion";
 import { clientesParaVenderDeLaPagina } from "../../../../../../../servidor/vender-a-cuenta";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
@@ -33,15 +34,20 @@ export default async function PaginaDeEmitirFactura() {
     if (!puntos.ok) return <ErrorDelDetalle error={puntos.error} />;
     // Para avisar al elegir un cliente sin cuenta habilitada o suspendida; si no se puede leer (módulo cerrado), no se avisa y el servidor decide igual.
     const cuentas = await clientesParaVenderDeLaPagina(contexto);
+    const seCargan = await seCarganLasFacturasACuenta(contexto);
     return (
       <PantallaDeEmitirFactura
         discriminaIva={discrimina.dato.discriminaIva}
         puntosDeVenta={puntos.dato.items}
         emitir={emitirFacturaAccion}
-        directorio={{
-          buscar: buscarClientesParaFacturarAccion,
-          cuentas: cuentas.ok ? cuentas.dato.clientes : null,
-        }}
+        directorio={
+          seCargan
+            ? {
+                buscar: buscarClientesParaFacturarAccion,
+                cuentas: cuentas.ok ? cuentas.dato.clientes : null,
+              }
+            : null
+        }
       />
     );
   });

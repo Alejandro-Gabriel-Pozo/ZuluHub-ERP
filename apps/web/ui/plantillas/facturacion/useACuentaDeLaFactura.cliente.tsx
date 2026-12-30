@@ -35,7 +35,8 @@ export function useACuentaDeLaFactura({
   deshabilitado,
   alCambiar,
 }: Readonly<{
-  directorio: DirectorioParaLaCuenta;
+  /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada. */
+  directorio: DirectorioParaLaCuenta | null;
   condicionDeVenta: readonly string[];
   total: string;
   diccionario: DiccionarioResuelto;
@@ -63,9 +64,10 @@ export function useACuentaDeLaFactura({
     diccionario,
     "fiscal.pantalla.condicion_de_venta_cuenta_corriente",
   );
-  const cuenta = directorio.cuentas?.find((c) => c.parteId === elegido?.id);
+  const cuenta = directorio?.cuentas?.find((c) => c.parteId === elegido?.id);
   const aviso =
-    elegido === null || directorio.cuentas === null ? null : cuenta === undefined ? (
+    elegido === null || directorio === null || directorio.cuentas === null ? null : cuenta ===
+      undefined ? (
       <Aviso tono="aviso">
         {texto(diccionario, "fiscal.pantalla.emitir_sin_cuenta_corriente")}
       </Aviso>
@@ -77,25 +79,26 @@ export function useACuentaDeLaFactura({
   return {
     valido: aCuenta.valido,
     pedido: aCuenta.pedido,
-    cliente: condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
-      <>
-        <ElegirClienteDelDirectorio
-          buscar={directorio.buscar}
-          elegido={elegido}
-          textos={{
-            cliente: texto(diccionario, "fiscal.pantalla.rotulo_cliente"),
-            cuenta: rotuloDeLaCuenta,
-            sinElegir: texto(diccionario, "catalogo.dato.sin_elegir"),
-          }}
-          alElegir={(nuevo) => {
-            setElegido(nuevo);
-            setEscrito(null);
-            alCambiar();
-          }}
-        />
-        {aviso}
-      </>
-    ) : null,
+    cliente:
+      directorio !== null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
+        <>
+          <ElegirClienteDelDirectorio
+            buscar={directorio.buscar}
+            elegido={elegido}
+            textos={{
+              cliente: texto(diccionario, "fiscal.pantalla.rotulo_cliente"),
+              cuenta: rotuloDeLaCuenta,
+              sinElegir: texto(diccionario, "catalogo.dato.sin_elegir"),
+            }}
+            alElegir={(nuevo) => {
+              setElegido(nuevo);
+              setEscrito(null);
+              alCambiar();
+            }}
+          />
+          {aviso}
+        </>
+      ) : null,
     importe:
       aCuenta.importe === null || elegido === null ? null : (
         <section className={estilos["tarjeta"]} aria-label={rotuloDeLaCuenta}>
