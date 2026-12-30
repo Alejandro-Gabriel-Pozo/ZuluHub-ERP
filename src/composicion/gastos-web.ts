@@ -194,6 +194,8 @@ export function fichaDelGasto(
       fechaDelComprobante: f.fechaDelComprobante,
       fechaDeVencimientoDePago: f.fechaDeVencimientoDePago,
       periodo: f.periodo,
+      enDolares: f.enDolares === null ? null : { ...f.enDolares },
+      periodoDelGasto: f.periodoDelGasto,
       estado: f.estado,
       motivoDeAnulacion: f.motivoDeAnulacion,
       renglones: f.renglones.map((r) => ({

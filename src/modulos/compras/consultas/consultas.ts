@@ -23,6 +23,7 @@ import { armarConsultasDeRespuestasDePedidos } from "./respuestas-de-pedidos";
 import { armarConsultasDelRastro } from "./rastro-de-la-factura";
 import { armarConsultasDePagosACuenta } from "./pagos-a-cuenta";
 import { armarConsultasDelLibroIva } from "./libro-iva";
+import { armarConsultasDeDatosFiscales } from "./datos-fiscales";
 import { armarConsultasDelGastoPorRubro } from "./gasto-por-rubro";
 import type { SalidasDelInformeDeGasto } from "../casos-de-uso/salidas-del-informe-de-gasto";
 
@@ -60,6 +61,7 @@ export function crearConsultasDeCompras(
     ...armarConsultasDeCuentasBancarias(leer),
     ...armarConsultasDelRastro(leer, d),
     ...armarConsultasDelLibroIva(leer),
+    ...armarConsultasDeDatosFiscales(leer),
     ...armarConsultasDelGastoPorRubro(crearLectorConSnapshot(d), salidasDelInforme),
   };
 }

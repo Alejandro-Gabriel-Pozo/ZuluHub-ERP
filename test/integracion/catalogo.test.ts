@@ -112,6 +112,7 @@ const TABLAS_DE_NEGOCIO = [
   "revision_de_adjuntos", // 0280
   "cuenta_bancaria_del_proveedor", // 0281
   "confirmacion_de_cuenta", // 0281
+  "confirmacion_fiscal_de_comprobante", // 0335
   "problema_de_cuenta", // 0281
   "contacto_anterior_de_parte", // 0281
   "pedido_cuenta", // 0281
@@ -693,6 +694,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor:SELECT",
           "conciliacion:SELECT",
           "configuracion_de_compras:SELECT",
+          "confirmacion_fiscal_de_comprobante:SELECT", // 0335
           "correccion_de_compra:SELECT",
           "correccion_de_lo_recibido:SELECT",
           "medio_de_un_pago:SELECT",
@@ -2300,6 +2302,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         "cuenta_bancaria_del_proveedor.cbu",
         "cuenta_bancaria_del_proveedor.alias",
         "cuenta_bancaria_del_proveedor.cargado_por",
+        "confirmacion_fiscal_de_comprobante.empresa_id", // 0335
+        "confirmacion_fiscal_de_comprobante.comprobante_id", // 0335
+        "confirmacion_fiscal_de_comprobante.condicion_de_iva", // 0335
+        "confirmacion_fiscal_de_comprobante.credito_fiscal", // 0335
+        "confirmacion_fiscal_de_comprobante.confirmado_por", // 0335
+        "confirmacion_fiscal_de_comprobante.clave_idempotencia", // 0335
+        "confirmacion_fiscal_de_comprobante.huella", // 0335
         "confirmacion_de_cuenta.empresa_id",
         "confirmacion_de_cuenta.cuenta_id",
         "confirmacion_de_cuenta.medio",
@@ -4104,6 +4113,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.total_original", // 0334
           "comprobante_de_proveedor.cotizacion", // 0334
           "comprobante_de_proveedor.periodo_del_gasto", // 0334
+          "comprobante_de_proveedor.datos_fiscales_sin_confirmar", // 0333
           "comprobante_de_proveedor.neto_gravado",
           "comprobante_de_proveedor.nivel",
           "comprobante_de_proveedor.naturaleza", // 0130

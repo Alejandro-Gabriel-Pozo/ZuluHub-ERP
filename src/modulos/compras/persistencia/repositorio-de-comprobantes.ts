@@ -41,6 +41,7 @@ export type AltaDeComprobante = Readonly<{
   /** El mes de IVA (primer día del mes) elegido; `null` = el mes de la fecha del comprobante. Ausente (`undefined`) no se escribe. */
   periodo?: string | null;
   periodoDeInformes?: string;
+  datosFiscalesSinConfirmar?: true;
   enDolares?: Readonly<{ totalOriginal: string; cotizacion: string }>;
   /** Solo un gasto la trae: la regla de centavos de su reparto (0235). */
   reglaDeReparto?: ReglaDeReparto;
@@ -308,6 +309,9 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           ...(alta.periodoDeInformes === undefined
             ? {}
             : { periodo_del_gasto: alta.periodoDeInformes }),
+          ...(alta.datosFiscalesSinConfirmar === undefined
+            ? {}
+            : { datos_fiscales_sin_confirmar: true }),
           ...(alta.enDolares === undefined
             ? {}
             : {

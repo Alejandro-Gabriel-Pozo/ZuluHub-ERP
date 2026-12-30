@@ -72,6 +72,7 @@ export const direccionDeLaListaDeOrdenes = (despues: string | null): string =>
 
 /** «Facturas» (Compras 4, la factura de la empresa y su conciliación): la lista, «Cargar factura», el detalle y «Conciliar». El id es un UUID que sale de la consulta del servidor, nunca de un texto libre. */
 export const RUTA_DE_FACTURAS = `${RUTA_DE_COMPRAS}/facturas`;
+export const RUTA_DE_SIN_CONFIRMAR = `${RUTA_DE_FACTURAS}/sin-confirmar`;
 export const RUTA_DE_CARGAR_FACTURA = `${RUTA_DE_FACTURAS}/nueva`;
 export const rutaDeLaFactura = (comprobanteId: string): string =>
   `${RUTA_DE_FACTURAS}/${comprobanteId}`;

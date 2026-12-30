@@ -105,11 +105,13 @@ export function crearCobroACuenta(d: DependenciasDeCobroACuenta) {
       return leer(
         contexto,
         async (tx) => {
+          // El desactivado sigue pudiendo pagar lo que debe (DEC-CCL-056); quien no es cliente, está anonimizado o es de otra empresa no muestra nada.
           const cliente = await directorio.parteParaOperacion(
             tx,
             contexto.empresaId,
             entrada.clienteId,
             "CUSTOMER",
+            { admiteDeBaja: true },
           );
           if (!cliente.ok) return ok(null);
           const hoy = hoyEnArgentina(contexto.ahora);
@@ -203,11 +205,13 @@ export function crearCobroACuenta(d: DependenciasDeCobroACuenta) {
     ): Promise<Resultado<ImporteJson | null, ErrorDeCobroACuenta>> {
       if (!UUID.test(entrada.clienteId)) return Promise.resolve(err("IDENTIFICADOR_INVALIDO"));
       return leer(contexto, async (tx) => {
+        // El desactivado sigue pudiendo pagar lo que debe (DEC-CCL-056); quien no es cliente, está anonimizado o es de otra empresa no muestra nada.
         const cliente = await directorio.parteParaOperacion(
           tx,
           contexto.empresaId,
           entrada.clienteId,
           "CUSTOMER",
+          { admiteDeBaja: true },
         );
         if (!cliente.ok) return ok(null);
         return ok(importeAJson(await saldoDeParte(tx, contexto, cliente.valor.id, "A_COBRAR")));
