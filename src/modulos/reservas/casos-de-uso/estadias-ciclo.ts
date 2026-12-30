@@ -9,7 +9,7 @@ import { puedeMarcarNoShow, puedeRegistrarEntrada, salidaAcortada } from "../dom
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
 import { jornadaDeHoy } from "./jornada";
-import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
+import type { DependenciasDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
 import { anularPorCambio, marcarLasNoDormidas } from "./precio-por-cambio";
