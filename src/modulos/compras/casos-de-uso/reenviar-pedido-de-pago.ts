@@ -154,13 +154,16 @@ export function armarEnviarDatosDeTransferencia(dependencias: DependenciasDeComp
           if (vigente === null || !puedeSalirEnElMail(vigente)) {
             return err("PEDIDO_DE_PAGO_SIN_DATOS_PENDIENTES");
           }
+          const destinatario =
+            reenvios.find((r) => r.numeroDeEnvio === salio.numeroDeEnvio)?.destinatario ??
+            pedido.destinatario;
+          // Solo hay datos que completar en lo que salió por correo, así que hay a quién.
+          if (destinatario === null) return err("PEDIDO_DE_PAGO_SIN_DATOS_PENDIENTES");
           const siguiente = (ultimo?.numeroDeEnvio ?? 1) + 1;
           await tx.pedidosDePago.anotarReenvio(empresaId, pedido.id, {
             numeroDeEnvio: siguiente,
             motivo: "DATOS_DE_TRANSFERENCIA",
-            destinatario:
-              reenvios.find((r) => r.numeroDeEnvio === salio.numeroDeEnvio)?.destinatario ??
-              pedido.destinatario,
+            destinatario,
             por: persona,
           });
           await tx.trabajos.encolar({
