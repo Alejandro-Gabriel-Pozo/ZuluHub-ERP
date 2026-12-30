@@ -126,6 +126,19 @@ describe.skipIf(base === null)("composición web: cobrar deuda", () => {
     });
   });
 
+  it("un cliente DESACTIVADO que debe aparece en el buscador y se abre su hoja: se le puede cobrar desde el mostrador (DEC-CCL-056)", async () => {
+    const marca = sufijoUnico();
+    const c = await cliente(`De baja ${marca}`);
+    await aCuenta(c);
+    await m.cajaAbierta(e);
+    await m.dueno.query("update parte set estado = 'INACTIVA' where id = $1", [c]);
+    expect(await buscarDeudores(d, e.operador, `baja ${marca}`)).toEqual({
+      ok: true,
+      dato: { corta: false, clientes: [{ clienteId: c, nombre: `De baja ${marca}` }] },
+    });
+    expect((await hojaDeCobrarDeuda(d, e.operador, e.sucursal, c)).ok).toBe(true);
+  });
+
   it("la hoja: las deudas con su ticket y el total, sin más datos de la cuenta; una sucursal que no se ve es rechazo y un cliente de otra empresa no existe", async () => {
     const c = await cliente(`Hoja ${sufijoUnico()}`);
     const ticket = await aCuenta(c);

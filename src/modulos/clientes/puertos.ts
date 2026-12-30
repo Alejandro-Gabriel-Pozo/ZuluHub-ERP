@@ -89,12 +89,13 @@ export interface DirectorioDePartes {
     empresa: EmpresaId,
     parteId: string,
   ): Promise<DatosParaReceptor | null>;
-  /** La parte de la empresa, activa y con el rol que se exige, o el motivo por el que no sirve. */
+  /** La parte de la empresa, activa y con el rol que se exige, o el motivo por el que no sirve. `admiteDeBaja` deja pasar a la desactivada, para cobrarle lo que ya debe (DEC-CCL-056). */
   parteParaOperacion(
     tx: Pick<TxDeClientes, "partes">,
     empresa: EmpresaId,
     parteId: string,
     exigirRol: RolDeParte,
+    opciones?: Readonly<{ admiteDeBaja: boolean }>,
   ): Promise<Resultado<ParteParaOperacion, ErrorDeParteParaOperacion>>;
 }
 
@@ -142,12 +143,14 @@ export function crearDirectorioDePartes(): DirectorioDePartes {
         condicionIva: p.condicionIva,
       };
     },
-    async parteParaOperacion(tx, empresa, parteId, exigirRol) {
+    async parteParaOperacion(tx, empresa, parteId, exigirRol, opciones) {
       if (!esUuid(parteId)) return err("PARTE_NO_ENCONTRADA");
       const parte = await tx.partes.obtener(empresa, parteId);
       if (parte === null) return err("PARTE_NO_ENCONTRADA");
       if (parte.estado === "ANONIMIZADA") return err("PARTE_ANONIMIZADA");
-      if (parte.estado === "INACTIVA") return err("PARTE_INACTIVA");
+      if (parte.estado === "INACTIVA" && opciones?.admiteDeBaja !== true) {
+        return err("PARTE_INACTIVA");
+      }
       const roles = (await tx.partes.rolesDe(empresa, [parte.id]))
         .filter((r) => r.activo)
         .map((r) => r.rol);

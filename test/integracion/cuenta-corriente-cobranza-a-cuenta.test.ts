@@ -342,6 +342,38 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
     expect(await foto(e)).toBe(antes);
   });
 
+  it("DESACTIVADO (DEC-CCL-056): paga lo que debe y sigue desactivado; ni un peso de más, ni seña de saldo a favor, y repetir no cobra dos veces", async () => {
+    const c = await cliente();
+    const cargo = await deuda(c);
+    await m.dueno.query("update parte set estado = 'INACTIVA' where id = $1", [c]);
+    // De más: se rechaza entero, sin ingreso ni asiento.
+    const antes = await foto(e);
+    expect(await cobrar(c, ["1200.00"])).toEqual({
+      ok: false,
+      error: "IMPORTE_SUPERA_LO_ADEUDADO",
+    });
+    expect(await foto(e)).toBe(antes);
+    const clave = nuevaClave();
+    expect(valorDe(await cobrar(c, ["400.00"], { clave })).imputado).toEqual(pesos("400.00"));
+    expect(valorDe(await cobrar(c, ["400.00"], { clave })).yaExistia).toBe(true);
+    expect(await pendiente(cargo)).toBe("600.00");
+    expect(await saldo(c)).toBe("600.00");
+    expect(
+      (await m.filas<{ estado: string }>("select estado from parte where id = $1", [c]))[0]?.estado,
+    ).toBe("INACTIVA");
+  });
+
+  it("DESACTIVADO y CONCURRENCIA: dos cajas le cobran todo a la vez: entra una sola y no queda saldo a favor", async () => {
+    const c = await cliente();
+    await deuda(c);
+    await m.dueno.query("update parte set estado = 'INACTIVA' where id = $1", [c]);
+    const antes = await ingresos(e);
+    const [a, b] = await Promise.all([cobrar(c, ["1000.00"]), cobrar(c, ["1000.00"])]);
+    expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+    expect(await ingresos(e)).toBe(antes + 1);
+    expect(await saldo(c)).toBe("0.00");
+  });
+
   it("IDEMPOTENCIA: la misma cobranza dos veces deja un solo ingreso, un asiento por clase y una imputación", async () => {
     const c = await cliente();
     await deuda(c);
