@@ -69,6 +69,8 @@ export type CobroParaVincular = Readonly<{
   /** Cuánto de este cobro se puede vincular hoy (0216): lo no devuelto de su origen que no cubren otros vínculos, hasta su importe. `null` si ya está vinculado. */
   disponible: string | null;
   tipo: TipoDeCobro;
+  /** El número del ticket cobrado; `null` si el cobro no es de un ticket. */
+  ticketNumero: number | null;
   /** Si el cobro ya está en un comprobante vigente: cuál (tipo, punto y número). */
   vinculadoA: Readonly<{
     comprobanteId: string;
@@ -90,6 +92,30 @@ export type FiltroDeCobros = Readonly<{
   tipo?: TipoDeCobro | undefined;
   sucursalId?: string | undefined;
   soloLibres?: boolean | undefined;
+  /** Lo buscado, ya interpretado: coincide el número de ticket O el importe del cobro (igual exacto). */
+  buscar?: BusquedaDeCobro | undefined;
+}>;
+
+/** Al menos uno de los dos; el importe es texto decimal («67800.00»). */
+export type BusquedaDeCobro = Readonly<{
+  ticketNumero?: number | undefined;
+  importe?: string | undefined;
+}>;
+
+/** Un cobro que hoy está vinculado a un comprobante. */
+export type CobroVinculado = Readonly<{
+  cobroId: string;
+  tipo: TipoDeCobro;
+  ticketNumero: number | null;
+  caja: string;
+  registradoEn: Date;
+  fechaDeNegocio: string;
+  medioTipo: string | null;
+  medioNombre: string | null;
+  importe: string;
+  importeCubierto: string;
+  /** Hasta cuánto de este cobro puede cubrir ESTE comprobante hoy (para recalcular al corregirlo); `null` si la base no lo deja vincular. */
+  disponible: string | null;
 }>;
 
 export interface LecturasDeControles {
@@ -120,6 +146,8 @@ export interface LecturasDeControles {
     despuesDe: string | null,
     limite: number,
   ): Promise<readonly VinculoConCobroAnulado[]>;
+  /** Los cobros con vínculo vigente a un comprobante, en el orden en que se vincularon. */
+  cobrosVinculados(empresa: EmpresaId, comprobanteId: string): Promise<readonly CobroVinculado[]>;
   /** Los cobros de caja de las sucursales del alcance, sin anular, para elegir cuáles vincular. */
   cobrosParaVincular(
     empresa: EmpresaId,
@@ -132,6 +160,22 @@ export interface LecturasDeControles {
 
 const ORIGEN_DE_TICKET = "ventas.cobranza_de_ticket";
 const ORIGEN_DE_INGRESO = "caja.movimiento_de_dinero";
+
+const tipoDelOrigen = (origen: string): TipoDeCobro =>
+  origen === ORIGEN_DE_TICKET
+    ? "TICKET"
+    : origen === ORIGEN_DE_INGRESO
+      ? "INGRESO_DE_DINERO"
+      : "OTRO";
+
+/** El ticket de un cobro (`cobro` es el alias `co`): su número, si el cobro es de un ticket. */
+const TICKET_DEL_COBRO = sql`
+          LEFT JOIN cobranza_de_ticket k ON k.empresa_id = co.empresa_id AND k.id = co.origen_id AND co.origen_tipo = ${sql.lit(ORIGEN_DE_TICKET)}
+          LEFT JOIN ticket t ON t.empresa_id = k.empresa_id AND t.id = k.ticket_id`;
+
+/** La factura (alias `c`) no tiene ningún vínculo vigente con un cobro. La usan el control y la marca de la lista: una sola regla. */
+export const SIN_COBRO_VINCULADO = sql<boolean>`NOT EXISTS (SELECT 1 FROM vinculo_de_cobro_de_venta_cargada v
+                            WHERE v.empresa_id = c.empresa_id AND v.comprobante_id = c.id AND v.vigente)`;
 
 /** `AND <columna> = ANY(<alcance>)` o nada si el alcance es todo; una lista vacía no deja pasar nada. */
 const delAlcance = (columna: ReturnType<typeof sql.ref>, alcance: Alcance) =>
@@ -215,8 +259,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
           JOIN punto_de_venta_externo p ON p.empresa_id = c.empresa_id AND p.id = c.punto_de_venta_externo_id
          WHERE c.empresa_id = ${empresa} AND c.estado = 'REGISTRADO' AND c.clase = 'FACTURA'
            ${delAlcance(sql.ref("c.sucursal_id"), alcance)}
-           AND NOT EXISTS (SELECT 1 FROM vinculo_de_cobro_de_venta_cargada v
-                            WHERE v.empresa_id = c.empresa_id AND v.comprobante_id = c.id AND v.vigente)
+           AND ${SIN_COBRO_VINCULADO}
            ${despuesDe === null ? sql`` : sql`AND (c.fecha_del_comprobante, c.id) < (${despuesDe.fecha}::date, ${despuesDe.id}::uuid)`}
          ORDER BY c.fecha_del_comprobante DESC, c.id DESC
          LIMIT ${limite}`.execute(db);
@@ -298,6 +341,48 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
       }));
     },
 
+    async cobrosVinculados(empresa, comprobanteId) {
+      const { rows } = await sql<{
+        cobro_id: string;
+        origen_tipo: string;
+        ticket_numero: number | null;
+        caja: string;
+        registrado_en: Date;
+        fecha_de_negocio: string;
+        medio_tipo: string | null;
+        medio_nombre: string | null;
+        importe: string;
+        importe_cubierto: string;
+        disponible: string | null;
+      }>`
+        SELECT v.cobro_id, co.origen_tipo, t.numero AS ticket_numero, ca.nombre AS caja, m.registrado_en,
+               s.fecha_negocio::text AS fecha_de_negocio, mp.tipo AS medio_tipo, mp.nombre AS medio_nombre,
+               m.importe::text AS importe, v.importe_cubierto::text AS importe_cubierto,
+               ventas_cargadas_disponible_del_cobro(v.empresa_id, v.cobro_id)::numeric(18,2)::text AS disponible
+          FROM vinculo_de_cobro_de_venta_cargada v
+          JOIN cobro co ON co.empresa_id = v.empresa_id AND co.movimiento_id = v.cobro_id
+          JOIN movimiento_caja m ON m.empresa_id = v.empresa_id AND m.id = v.cobro_id
+          JOIN sesion_caja s ON s.empresa_id = m.empresa_id AND s.id = m.sesion_id
+          JOIN caja ca ON ca.empresa_id = s.empresa_id AND ca.id = s.caja_id
+          LEFT JOIN medio_de_pago mp ON mp.empresa_id = m.empresa_id AND mp.id = m.medio_de_pago_id
+          ${TICKET_DEL_COBRO}
+         WHERE v.empresa_id = ${empresa} AND v.comprobante_id = ${comprobanteId}::uuid AND v.vigente
+         ORDER BY v.vinculado_en, v.id`.execute(db);
+      return rows.map((r) => ({
+        cobroId: r.cobro_id,
+        tipo: tipoDelOrigen(r.origen_tipo),
+        ticketNumero: r.ticket_numero,
+        caja: r.caja,
+        registradoEn: r.registrado_en,
+        fechaDeNegocio: r.fecha_de_negocio,
+        medioTipo: r.medio_tipo,
+        medioNombre: r.medio_nombre,
+        importe: r.importe,
+        importeCubierto: r.importe_cubierto,
+        disponible: r.disponible,
+      }));
+    },
+
     async cobrosParaVincular(empresa, alcance, filtro, despuesDe, limite) {
       if (alcance !== null && alcance.length === 0) return [];
       const tipo = filtro.tipo;
@@ -312,6 +397,7 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
         medio_nombre: string | null;
         importe: string;
         origen_tipo: string;
+        ticket_numero: number | null;
         disponible: string | null;
         comprobante_id: string | null;
         comprobante_tipo: string | null;
@@ -320,13 +406,14 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
       }>`
         SELECT m.id AS cobro_id, ca.sucursal_id, ca.id AS caja_id, ca.nombre AS caja, m.registrado_en,
                s.fecha_negocio::text AS fecha_de_negocio, mp.tipo AS medio_tipo, mp.nombre AS medio_nombre,
-               m.importe::text AS importe, co.origen_tipo, d.disponible::text AS disponible,
+               m.importe::text AS importe, co.origen_tipo, t.numero AS ticket_numero, d.disponible::text AS disponible,
                cv.id AS comprobante_id, cv.tipo AS comprobante_tipo, pv.numero AS punto_numero, cv.numero AS comprobante_numero
           FROM cobro co
           JOIN movimiento_caja m ON m.empresa_id = co.empresa_id AND m.id = co.movimiento_id
           JOIN sesion_caja s ON s.empresa_id = m.empresa_id AND s.id = m.sesion_id
           JOIN caja ca ON ca.empresa_id = s.empresa_id AND ca.id = s.caja_id
           LEFT JOIN medio_de_pago mp ON mp.empresa_id = m.empresa_id AND mp.id = m.medio_de_pago_id
+          ${TICKET_DEL_COBRO}
           LEFT JOIN vinculo_de_cobro_de_venta_cargada v
                  ON v.empresa_id = co.empresa_id AND v.cobro_id = co.movimiento_id AND v.vigente
           LEFT JOIN comprobante_de_venta_cargado cv ON cv.empresa_id = v.empresa_id AND cv.id = v.comprobante_id
@@ -344,6 +431,11 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
            ${tipo === "INGRESO_DE_DINERO" ? sql`AND co.origen_tipo = ${ORIGEN_DE_INGRESO}` : sql``}
            ${tipo === "OTRO" ? sql`AND co.origen_tipo NOT IN (${ORIGEN_DE_TICKET}, ${ORIGEN_DE_INGRESO})` : sql``}
            ${filtro.soloLibres === true ? sql`AND v.id IS NULL` : sql``}
+           ${
+             filtro.buscar === undefined
+               ? sql``
+               : sql`AND (t.numero = ${filtro.buscar.ticketNumero ?? null}::int OR m.importe = ${filtro.buscar.importe ?? null}::numeric)`
+           }
            ${despuesDe === null ? sql`` : sql`AND (m.registrado_en, m.id) < (${despuesDe.registradoEn}::timestamptz, ${despuesDe.id}::uuid)`}
          ORDER BY m.registrado_en DESC, m.id DESC
          LIMIT ${limite}`.execute(db);
@@ -358,12 +450,8 @@ export function crearLecturasDeControles(db: Kysely<VentaSinEmisionDb>): Lectura
         medioNombre: r.medio_nombre,
         importe: r.importe,
         disponible: r.disponible,
-        tipo:
-          r.origen_tipo === ORIGEN_DE_TICKET
-            ? "TICKET"
-            : r.origen_tipo === ORIGEN_DE_INGRESO
-              ? "INGRESO_DE_DINERO"
-              : "OTRO",
+        tipo: tipoDelOrigen(r.origen_tipo),
+        ticketNumero: r.ticket_numero,
         vinculadoA:
           r.comprobante_id === null
             ? null

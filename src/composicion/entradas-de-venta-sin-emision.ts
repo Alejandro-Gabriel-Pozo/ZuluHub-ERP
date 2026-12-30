@@ -182,16 +182,15 @@ const formaDeLaLinea = z.strictObject({
   alicuota: texto,
   importe: decimal,
 });
+const losCobros = z
+  .array(z.strictObject({ cobroId: identificador, importeCubierto: decimal }))
+  .min(1)
+  .max(MAXIMO_DE_COBROS_POR_COMPROBANTE);
+const cobroConCobros = z.strictObject({ tipo: z.literal("COBROS"), cobros: losCobros });
 const formaDelCobro = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("MEDIO"), medioDePagoId: identificador }),
   z.strictObject({ tipo: z.literal("A_CUENTA") }),
-  z.strictObject({
-    tipo: z.literal("COBROS"),
-    cobros: z
-      .array(z.strictObject({ cobroId: identificador, importeCubierto: decimal }))
-      .min(1)
-      .max(MAXIMO_DE_COBROS_POR_COMPROBANTE),
-  }),
+  cobroConCobros,
 ]);
 const formaDeCargarComprobante = z.strictObject({
   clave: texto,
@@ -226,6 +225,7 @@ const formaDelCobroDeLaCorreccion = z.discriminatedUnion("tipo", [
   z.strictObject({ tipo: z.literal("MEDIO"), medioDePagoId: identificador }),
   z.strictObject({ tipo: z.literal("A_CUENTA") }),
   z.strictObject({ tipo: z.literal("CONSERVAR") }),
+  cobroConCobros,
 ]);
 const formaDeCorregirComprobante = z.strictObject({
   clave: texto,
@@ -377,4 +377,54 @@ export function entradaDeCorregirComprobante(
   crudo: unknown,
 ): Resultado<EntradaWebDeCorregirComprobante, ErrorDeEntrada> {
   return leer(formaDeCorregirComprobante, crudo);
+}
+
+/** CVC-3, el selector de cobros. La sucursal la liga la página y la consulta la verifica contra el alcance; `buscar` es lo que la persona escribe (número de ticket o importe). */
+export type EntradaWebDeCobrosParaVincular = Readonly<{
+  sucursalId: string;
+  tipo?: "TICKET" | "INGRESO_DE_DINERO" | undefined;
+  desde?: string | undefined;
+  hasta?: string | undefined;
+  buscar?: string | undefined;
+  despuesDe?: Readonly<{ registradoEn: string; id: string }> | undefined;
+}>;
+export type EntradaWebDeVincularCobros = Readonly<{
+  comprobanteId: string;
+  cobros: readonly Readonly<{ cobroId: string; importeCubierto: string }>[];
+}>;
+export type EntradaWebDeDesvincularCobro = Readonly<{
+  comprobanteId: string;
+  cobroId: string;
+  motivo: string;
+}>;
+
+const formaDeCobrosParaVincular = z.strictObject({
+  sucursalId: identificador,
+  tipo: z.enum(["TICKET", "INGRESO_DE_DINERO"]).optional(),
+  desde: fechaDeFiltro.optional(),
+  hasta: fechaDeFiltro.optional(),
+  buscar: texto.optional(),
+  despuesDe: z.strictObject({ registradoEn: z.iso.datetime(), id: identificador }).optional(),
+});
+const formaDeVincularCobros = z.strictObject({ comprobanteId: identificador, cobros: losCobros });
+const formaDeDesvincularCobro = z.strictObject({
+  comprobanteId: identificador,
+  cobroId: identificador,
+  motivo: texto,
+});
+
+export function entradaDeCobrosParaVincular(
+  crudo: unknown,
+): Resultado<EntradaWebDeCobrosParaVincular, ErrorDeEntrada> {
+  return leer(formaDeCobrosParaVincular, crudo);
+}
+export function entradaDeVincularCobros(
+  crudo: unknown,
+): Resultado<EntradaWebDeVincularCobros, ErrorDeEntrada> {
+  return leer(formaDeVincularCobros, crudo);
+}
+export function entradaDeDesvincularCobro(
+  crudo: unknown,
+): Resultado<EntradaWebDeDesvincularCobro, ErrorDeEntrada> {
+  return leer(formaDeDesvincularCobro, crudo);
 }

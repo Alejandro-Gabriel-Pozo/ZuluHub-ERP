@@ -49,7 +49,7 @@ import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { eleccionDeTicketsDe } from "./clientes-de-ventas-cargadas";
-import { textoDe } from "./formularios-de-caja";
+import { textoDe, textosDe } from "./formularios-de-caja";
 import { sucursalDelPedido } from "./sucursal-elegida";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -225,6 +225,24 @@ const opcionalDe = (datos: FormData, nombre: string): string | null => {
 };
 
 /**
+ * El cobro que dice el formulario: un medio, «Pendiente de cobro», los cobros de caja elegidos (cada uno llega como «id|importe»; el servidor valida todo) o, al corregir sin tocarlo, conservar el del anterior.
+ */
+const cobroDelFormulario = (medio: string, datos: FormData) =>
+  medio === "PENDIENTE"
+    ? { tipo: "A_CUENTA" }
+    : medio === "CONSERVAR"
+      ? { tipo: "CONSERVAR" }
+      : medio === "COBROS"
+        ? {
+            tipo: "COBROS",
+            cobros: textosDe(datos, "cobroElegido").map((par) => {
+              const [cobroId = "", importeCubierto = ""] = par.split("|");
+              return { cobroId, importeCubierto };
+            }),
+          }
+        : { tipo: "MEDIO", medioDePagoId: medio };
+
+/**
  * Carga la factura o la nota (CVC-3c-2 y 3c-3; la clase y la letra del formulario arman el tipo y la factura que corrige es opcional: el servidor exige la de la nota de crédito): la empresa, la persona y la sucursal las decide el servidor; la clave es el id del intento que ligó la página (doble clic y reintento son UNA carga). El cobro es un medio de pago
  * o «Pendiente de cobro» (a cuenta). Sale bien con `{ guardado }` (la pantalla ofrece «Cargar otro»); si no, devuelve el error ya traducido y el formulario conserva lo escrito.
  */
@@ -249,7 +267,7 @@ export async function cargarElComprobanteDeLaPantalla(
       receptorNombre: opcionalDe(datos, "nombre"),
       lineas: renglonesDe(datos),
       total: textoDe(datos, "total"),
-      cobro: medio === "PENDIENTE" ? { tipo: "A_CUENTA" } : { tipo: "MEDIO", medioDePagoId: medio },
+      cobro: cobroDelFormulario(medio, datos),
       cae: opcionalDe(datos, "cae"),
     }),
   );
@@ -281,7 +299,7 @@ export function cargarLosDatosParaCorregir(
 
 /**
  * Corrige una factura (CVC-3d-2b; `ventas_cargadas.corregir`): anula la errónea y crea la correcta en una sola transacción. El comprobante, la versión que se vio, la clave del comprobante nuevo (el id del intento) y lo que el
- * formulario no edita los liga la página con `bind`; la persona escribe el motivo y los datos. El cobro NO viaja: el servidor conserva el del anterior (DEC-CVC-020). Repetir con la misma clave devuelve lo ya corregido (no duplica).
+ * formulario no edita los liga la página con `bind`; la persona escribe el motivo y los datos. Sin tocar el cobro, el servidor conserva el del anterior (DEC-CVC-020); los cobros vinculados se pueden cambiar (CVC-3). Repetir con la misma clave devuelve lo ya corregido (no duplica).
  * Si sale bien vuelve al detalle del comprobante nuevo; si no, devuelve el error ya traducido y el formulario conserva lo escrito.
  */
 export async function corregirElComprobanteDeLaPantalla(
@@ -306,7 +324,8 @@ export async function corregirElComprobanteDeLaPantalla(
         receptorNombre: opcionalDe(datos, "nombre"),
         lineas: renglonesDe(datos),
         total: textoDe(datos, "total"),
-        cobro: { tipo: "CONSERVAR" },
+        // Sin el campo (no se ofreció elegir medio ni cobros) se conserva el del anterior.
+        cobro: cobroDelFormulario(textoDe(datos, "cobro") || "CONSERVAR", datos),
         cae: opcionalDe(datos, "cae"),
         ...conservados,
         // Con el campo «Cliente» a la vista manda lo que dice (vacío: se le sacó); sin él, se conserva el que tenía.

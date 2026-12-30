@@ -64,6 +64,7 @@ export type {
 } from "./persistencia/lecturas-de-comprobantes";
 export type {
   CobroParaVincular,
+  CobroVinculado,
   FacturaConDiferencia,
   FacturaSinCobro,
   TipoDeCobro,
