@@ -43,7 +43,8 @@ export type Cuando = Readonly<{
 }>;
 
 /**
- * `fecha` (día de negocio `AAAA-MM-DD`, lo que escribe la pantalla) o `hechoEn` (instante); sin ninguno, ahora. Futuro: `FECHA_FUTURA_NO_ADMITIDA`; antes del 2000: `FECHA_PASADA_NO_ADMITIDA`.
+ * `fecha` (día de negocio `AAAA-MM-DD`, lo que escribe la pantalla) o `hechoEn` (instante); sin ninguno, ahora. Con `fecha`, un día futuro o anterior al 2000 es `FECHA_DE_CARGA_FUERA_DE_RANGO` (dice hasta qué
+ * día se puede: el de la jornada en curso, que con un corte tarde puede ser el de ayer). Con `hechoEn`: futuro `FECHA_FUTURA_NO_ADMITIDA`, antes del 2000 `FECHA_PASADA_NO_ADMITIDA`.
  * Un día anterior queda al inicio de esa jornada (su hora de corte).
  */
 export async function resolverCuando(
@@ -78,10 +79,10 @@ export async function resolverCuando(
     typeof pedido.fecha === "string" && pedido.hechoEn === undefined
       ? fechaCivilDesdeTexto(pedido.fecha)
       : null;
-  if (pedida === null || !pedida.ok || pedida.valor < PRIMER_DIA) {
-    return err("FECHA_PASADA_NO_ADMITIDA");
+  if (pedida === null || !pedida.ok) return err("FECHA_PASADA_NO_ADMITIDA");
+  if (pedida.valor < PRIMER_DIA || pedida.valor > hoy.valor) {
+    return err({ error: "FECHA_DE_CARGA_FUERA_DE_RANGO", desde: PRIMER_DIA, hasta: hoy.valor });
   }
-  if (pedida.valor > hoy.valor) return err("FECHA_FUTURA_NO_ADMITIDA");
   if (pedida.valor === hoy.valor) return ok({ hechoEn: contexto.ahora, diaPasado: null });
   // El inicio de esa jornada: la hora de corte más reciente vista desde el mediodía UTC del día siguiente, un día antes si cayó en la jornada siguiente.
   const referencia = new Date(Date.parse(`${pedida.valor}T12:00:00Z`) + DIA_EN_MS);

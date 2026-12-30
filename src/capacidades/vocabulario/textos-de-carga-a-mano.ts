@@ -24,5 +24,10 @@ export const TEXTOS_DE_CARGA_A_MANO = {
     porDefecto: "Recibir la compra y anular el ticket ya suman solos.",
     ...PARECIDA,
   },
+  "stock.error.fecha_fuera_de_rango": {
+    porDefecto: "La fecha tiene que estar entre el {desde} y el {hasta}, que es el día en curso.",
+    marcadores: ["desde", "hasta"],
+    ...DE_PADRE,
+  },
   "stock.carga_a_mano.registrar_igual": { porDefecto: "Registrar igual", ...DE_PADRE },
 } as const;

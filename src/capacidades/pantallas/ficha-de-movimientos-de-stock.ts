@@ -57,6 +57,10 @@ const DE_LA_CARGA_A_MANO = {
     fuente: FECHA_PASADA,
   },
   "stock.lote_vencido.corregir": { usos: ["aviso de fecha pasada (botón)"], fuente: FECHA_PASADA },
+  "stock.error.fecha_fuera_de_rango": {
+    usos: ["fecha futura o anterior al 2000"],
+    fuente: REDACCION,
+  },
 } as const;
 const COMUNES = {
   "stock.accion.cantidad": { usos: [USO], fuente: MAQUETA },

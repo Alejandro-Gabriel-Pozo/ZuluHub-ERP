@@ -6,10 +6,19 @@ import { describe, expect, it, vi } from "vitest";
  */
 vi.mock("server-only", () => ({}));
 const crudos = vi.hoisted(() => [] as unknown[]);
+const sinPermiso = vi.hoisted(() => ({ activo: false, pedidas: [] as unknown[] }));
+vi.mock("../../apps/web/servidor/permisos-de-la-persona", () => ({
+  errorConElPermisoQueFalta: (_c: unknown, error: unknown, acciones: unknown) => {
+    sinPermiso.pedidas.push(acciones);
+    return Promise.resolve({ ...(error as object), nombrado: true });
+  },
+}));
 vi.mock("../../src/composicion/movimientos-web", () => ({
   registrarElMovimiento: (_d: unknown, _c: unknown, _s: unknown, _e: unknown, crudo: unknown) => {
     crudos.push(crudo);
-    return Promise.resolve({ ok: true, dato: {} });
+    return Promise.resolve(
+      sinPermiso.activo ? { ok: false, error: { codigo: "SIN_PERMISO" } } : { ok: true, dato: {} },
+    );
   },
 }));
 vi.mock("../../apps/web/servidor/composicion", () => ({ web: {} }));
@@ -25,7 +34,8 @@ vi.mock("../../apps/web/servidor/formularios-de-caja", () => ({
     const valor = datos.get(nombre);
     return typeof valor === "string" ? valor : "";
   },
-  aLaLista: () => Promise.resolve({ error: null }),
+  aLaLista: (r: { ok: boolean; error?: unknown }) =>
+    Promise.resolve({ error: r.ok ? null : r.error }),
 }));
 
 import { registrarEntradaOSalidaDeStock } from "../../apps/web/servidor/movimientos-de-stock";
@@ -43,5 +53,12 @@ describe("la acción de entrada y salida de stock a mano", () => {
     for (const [nombre, valor] of Object.entries(campos)) datos.set(nombre, valor);
     await registrarEntradaOSalidaDeStock("clave", true, datos);
     expect(crudos).toEqual([expect.objectContaining({ clave: "clave", ...campos })]);
+  });
+
+  it("sin permiso nombra el que falta (DEC-PAN-138): primero el de la acción y después «ajustar»", async () => {
+    sinPermiso.activo = true;
+    const r = await registrarEntradaOSalidaDeStock("clave", false, new FormData());
+    expect(r).toEqual({ error: { codigo: "SIN_PERMISO", nombrado: true } });
+    expect(sinPermiso.pedidas).toEqual([["stock.registrar_salida", "stock.ajustar"]]);
   });
 });

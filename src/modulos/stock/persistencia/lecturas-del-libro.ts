@@ -263,7 +263,8 @@ export function crearLecturasDelLibro(db: Kysely<StockDb>): LecturasDelLibro {
                (select x.id from movimiento_de_stock x where x.empresa_id = m.empresa_id and x.anula_a = m.id) as anulado_por,
                m.registrado_en,
                (m.origen_tipo = 'MANUAL' and m.clase in ('ENTRADA', 'SALIDA')
-                 and r.fecha_negocio < public.fecha_de_negocio(m.registrado_en, e.zona_horaria, s.hora_de_corte)) as fecha_pasada
+                 and public.fecha_de_negocio(r.hecho_en, e.zona_horaria, s.hora_de_corte)
+                     < public.fecha_de_negocio(m.registrado_en, e.zona_horaria, s.hora_de_corte)) as fecha_pasada
           from renglon_de_movimiento r
           join movimiento_de_stock m on m.id = r.movimiento_id and m.empresa_id = r.empresa_id
           join articulo_de_stock a on a.id = r.articulo_id and a.empresa_id = r.empresa_id

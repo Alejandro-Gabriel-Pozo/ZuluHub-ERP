@@ -82,6 +82,8 @@ export type ErrorDeStock =
   | Readonly<{ error: "FECHA_PASADA_SIN_CONFIRMAR"; conteo: string | null }>
   /** Hay una entrada reciente del mismo artículo (DEC-STK-036): AVISO; se confirma con `confirmaParecida`. */
   | Readonly<{ error: "ENTRADA_PARECIDA"; cantidad: string; fecha: string }>
+  /** El día que se escribió en la carga a mano es futuro o anterior al 2000: `desde` y `hasta` (el día de negocio en curso) para decirlo. */
+  | Readonly<{ error: "FECHA_DE_CARGA_FUERA_DE_RANGO"; desde: string; hasta: string }>
   // conteos
   | "CONTEO_NO_ENCONTRADO"
   | "CONTEO_EN_CURSO"

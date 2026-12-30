@@ -672,6 +672,14 @@
       "decision": "DEC-STK-036"
     }
   },
+  "stock.error.fecha_fuera_de_rango": {
+    "porDefecto": "La fecha tiene que estar entre el {desde} y el {hasta}, que es el día en curso.",
+    "marcadores": ["desde", "hasta"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-045"
+    }
+  },
   "stock.carga_a_mano.registrar_igual": {
     "porDefecto": "Registrar igual",
     "usos": ["DE_FICHA"],

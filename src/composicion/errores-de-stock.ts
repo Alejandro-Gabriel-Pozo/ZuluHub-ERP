@@ -134,6 +134,16 @@ export function traducirErrorDeStock(error: unknown): unknown {
         parametros: { fecha: fechaParaMostrar(fecha as FechaCivil) },
       };
     }
+    if (nombre === "FECHA_DE_CARGA_FUERA_DE_RANGO") {
+      const { desde, hasta } = error as { desde?: unknown; hasta?: unknown };
+      return {
+        codigo: "STOCK_FECHA_FUERA_DE_RANGO" satisfies CodigoDeStock,
+        parametros: {
+          desde: fechaParaMostrar(desde as FechaCivil),
+          hasta: fechaParaMostrar(hasta as FechaCivil),
+        },
+      };
+    }
     if (nombre === "FECHA_PASADA_SIN_CONFIRMAR") {
       const conteo = (error as { conteo?: unknown }).conteo;
       return typeof conteo === "string"

@@ -96,6 +96,19 @@ describe("traducirErrorDeStock", () => {
     expect(traducirErrorDeStock(disfrazado)).toBe(disfrazado);
   });
 
+  it("una fecha fuera de rango dice desde y hasta cuándo se puede", () => {
+    expect(
+      traducirErrorDeStock({
+        error: "FECHA_DE_CARGA_FUERA_DE_RANGO",
+        desde: "2000-01-01",
+        hasta: "2026-11-19",
+      }),
+    ).toEqual({
+      codigo: "STOCK_FECHA_FUERA_DE_RANGO",
+      parametros: { desde: "01/01/2000", hasta: "19/11/2026" },
+    });
+  });
+
   it("los avisos de la carga a mano salen con su código y solo con la fecha y la cantidad (DEC-STK-036 y DEC-STK-042)", () => {
     expect(traducirErrorDeStock({ error: "FECHA_PASADA_SIN_CONFIRMAR", conteo: null })).toEqual({
       codigo: "STOCK_FECHA_PASADA_AVISA",
