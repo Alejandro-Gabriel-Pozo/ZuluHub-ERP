@@ -103,7 +103,7 @@ const esFaltaDeDatosFiscales = (error: ErrorDeCompras): boolean =>
     error.error === "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES");
 
 /**
- * La condición de HOY con la que se decide el IVA que entra al costo (DEC-0324). SUPUESTO (DEC-COM-272, pendiente del dueño): sin ningún dato fiscal confirmado el IVA NO entra al costo (como un responsable
+ * La condición de HOY con la que se decide el IVA que entra al costo (DEC-0324). SUPUESTO (DEC-COM-291, pendiente del dueño): sin ningún dato fiscal confirmado el IVA NO entra al costo (como un responsable
  * inscripto); si la empresa resulta monotributista o exenta, el costo se corrige a mano («Corregir»). Revertirlo: devolver `null` acá.
  */
 export async function condicionParaElCosto(

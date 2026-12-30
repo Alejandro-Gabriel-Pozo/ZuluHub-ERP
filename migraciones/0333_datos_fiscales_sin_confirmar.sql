@@ -1,7 +1,7 @@
 -- 0333_datos_fiscales_sin_confirmar: una factura sin datos fiscales confirmados de la empresa se carga MARCADA «Datos fiscales sin confirmar» y su IVA no suma crédito fiscal (dueño, 29/12, A-116 50; DEC-COM-272). Antes se rechazaba.
 -- ADITIVA: una columna con valor por defecto constante (no reescribe la tabla); lo cargado antes queda en falso. No cambia ni borra ningún dato.
 --  * La marca solo se escribe al insertar (GRANT por columna); nada de UPDATE ni DELETE. Una marcada no tiene crédito fiscal: la base lo impide.
---  * La base de comparación de una diferencia: el IVA fue costo (TOTAL) solo si no hay crédito Y los datos estaban confirmados; con los datos sin confirmar el IVA no entra al costo (SUPUESTO) y se compara el neto.
+--  * La base de comparación de una diferencia: el IVA fue costo (TOTAL) solo si no hay crédito Y los datos estaban confirmados; con los datos sin confirmar el IVA no entra al costo (SUPUESTO, DEC-COM-291) y se compara el neto.
 -- Reversión aparte: `migraciones/reversiones/0333_revertir_datos_fiscales_sin_confirmar.sql` (FRENA si hay comprobantes marcados).
 
 DO $$
