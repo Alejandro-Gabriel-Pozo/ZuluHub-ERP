@@ -78,6 +78,8 @@ describe("las tablas de traducción", () => {
     ]);
     // Los que arma la entrada de la web y no el módulo (`entradas-de-facturacion.ts`).
     const delBorde = new Set(["FISCAL_DATOS_INVALIDOS", "FISCAL_CONFIGURACION_DATOS_INVALIDOS"]);
+    // Lo arma la pantalla de facturar la estadía (`factura-de-estadia-web.ts`); lo comprueba `facturacion-factura-de-estadia.test.ts`.
+    usados.add("FISCAL_SENA_EN_TRAMITE");
     // El tope de las notas elige el código según haya o no algo en trámite (`errores-fiscales-de-notas.ts`).
     usados.add("FISCAL_NOTA_EN_TRAMITE");
     for (const codigo of Object.keys(CODIGOS_PUBLICOS).filter((c) => c.startsWith("FISCAL_"))) {
