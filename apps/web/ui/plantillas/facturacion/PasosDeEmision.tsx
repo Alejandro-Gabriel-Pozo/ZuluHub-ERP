@@ -266,6 +266,9 @@ export function PasoDeRevisar({
         {(vista.avisoDeSena ?? null) === null ? null : (
           <Aviso tono="aviso">{vista.avisoDeSena}</Aviso>
         )}
+        {(vista.avisoDeAlicuota ?? null) === null ? null : (
+          <Aviso tono="aviso">{vista.avisoDeAlicuota}</Aviso>
+        )}
       </section>
       <section className={estilos["tarjeta"]} aria-label={puntoDeVenta.rotulo}>
         {puntoDeVenta.modo === "varios" ? (

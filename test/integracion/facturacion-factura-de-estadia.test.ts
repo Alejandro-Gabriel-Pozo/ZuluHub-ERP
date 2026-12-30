@@ -1183,12 +1183,34 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(error(await emitir(p.alFacturar, p.entrada({ senas: [randomUUID()] })))).toBe(
       "SELECCION_INVALIDA",
     );
+    // Antes de emitir se avisa qué quedó sin descontar; no frena.
+    expect(await avisoDeAlicuota(p)).toBe("500.00");
     const salida = valorDe(await emitir(p.alFacturar, p.entrada()));
     const [c] = await m.filas("select total::text as total from comprobante where id = $1", [
       salida.comprobanteId,
     ]);
     expect(c).toEqual({ total: "3000.00" });
     expect(await descontado(p)).toBe("0.00");
+  });
+
+  const avisoDeAlicuota = async (p: Preparada) => {
+    const {
+      facturacionId: _clave,
+      puntoDeVentaId: _pv,
+      condicionDeVenta: _cv,
+      ...seleccion
+    } = p.entrada();
+    return valorDe(await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, seleccion))
+      .senaConOtraAlicuota;
+  };
+
+  it("una seña de la misma alícuota se descuenta sin aviso", async () => {
+    const p = await preparar();
+    const { cobroId } = await senaFacturada(p, "500.00");
+    expect(cobroId).toEqual(expect.any(String));
+    expect(await avisoDeAlicuota(p)).toBeNull();
+    valorDe(await emitir(p.alFacturar, p.entrada()));
+    expect(await descontado(p)).toBe("500.00");
   });
 
   it("letra C: la seña se descuenta aunque se haya elegido otra alícuota, y no queda guardada", async () => {

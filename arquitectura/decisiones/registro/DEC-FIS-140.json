@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-140",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: si una seña facturada no se puede descontar por tener otra alícuota, la factura de la estadía lo avisa antes de emitir, con el importe, y deja seguir.",
+  "que_cambia": "Qué ve quien factura. No cambia lo que se descuenta: sigue siendo solo de renglones de la misma alícuota.",
+  "donde": "src/composicion/armado-de-la-factura-de-estadia.ts; src/capacidades/vocabulario/catalogo-fiscal-emitir.ts."
+}

@@ -64,6 +64,8 @@ export type VistaPreviaDeEstadia = Readonly<{
   hayCobros: boolean;
   /** Lo facturado de señas a otros datos de cliente, que no se descuenta: se avisa (texto decimal) o `null`. */
   senaConOtrosDatos: string | null;
+  /** Lo facturado de señas con otra alícuota, que no se descuenta: se avisa sin frenar (texto decimal) o `null`. */
+  senaConOtraAlicuota: string | null;
   /** Esa seña salió sin identificar y el receptor de esta factura es exento o no alcanzado: no hay datos con los que descontarla, se rehace con una nota de crédito. */
   senaARehacer: boolean;
 }>;
@@ -140,6 +142,7 @@ async function enTx(
     descontado: [],
     avisos: null,
     senaConOtrosDatos: null,
+    senaConOtraAlicuota: null,
     senaARehacer: false,
   };
   if (seleccion.noches.length + seleccion.consumos.length === 0) return ok(nada);
@@ -192,6 +195,10 @@ async function enTx(
       ),
     })),
     avisos: armada.valor.alojamiento,
+    senaConOtraAlicuota:
+      armada.valor.senaConOtraAlicuota.unidades > 0n
+        ? importeATexto(armada.valor.senaConOtraAlicuota)
+        : null,
     senaConOtrosDatos:
       armada.valor.senaConOtrosDatos.unidades > 0n
         ? importeATexto(armada.valor.senaConOtrosDatos)

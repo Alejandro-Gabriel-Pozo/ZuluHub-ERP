@@ -134,6 +134,13 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     marcadores: ["importe"],
     largoMaximo: 200,
   },
+  // SUPUESTO (DEC-FIS-140): seña de otra alícuota, se avisa sin bloquear. Texto fiscal pendiente del dueño.
+  "fiscal.pantalla.sena_con_otra_alicuota": {
+    porDefecto:
+      "Hay {importe} de seña facturados con otra alícuota de IVA: esta factura no los descuenta. Para descontarlos, anulá la factura de la seña con una nota de crédito y facturala de nuevo.",
+    marcadores: ["importe"],
+    largoMaximo: 200,
+  },
   "fiscal.pantalla.pendientes_titulo": { porDefecto: "Pendientes de facturar" },
   // Decisión 175 (lo menos posible) y el patrón del aviso vacío de `listado.html`; el vacío de comprobantes («Todavía no emitiste comprobantes») sería falso acá.
   "fiscal.pantalla.pendientes_vacio": { porDefecto: "No hay ventas pendientes de facturar" },

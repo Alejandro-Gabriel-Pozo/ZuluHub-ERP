@@ -114,6 +114,25 @@ describe("facturar una estadía", () => {
     });
   });
 
+  it("una seña de otra alícuota se avisa al revisar y no impide emitir", async () => {
+    const servidor = servidorFalso();
+    const conAviso: EstadiaParaFacturar = { ...VISTA, senaConOtraAlicuota: "500.00" };
+    await render(
+      pantalla({
+        estadia: conAviso,
+        emitir: servidor.emitir,
+        verVista: () => Promise.resolve({ ok: true, dato: conAviso }),
+      }),
+    );
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    await expect
+      .element(page.getByText(/Hay \$ 500,00 de seña facturados con otra alícuota/))
+      .toBeVisible();
+    await userEvent.click(boton("Emitir factura"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+  });
+
   it("propone el cliente; al sacarlo pregunta antes de emitir, «Volver» no emite y confirmar lo dice en el pedido", async () => {
     const servidor = servidorFalso();
     const conCliente: EstadiaParaFacturar = {
