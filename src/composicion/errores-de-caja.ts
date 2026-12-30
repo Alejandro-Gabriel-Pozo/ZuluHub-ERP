@@ -268,6 +268,10 @@ export function traducirErrorDeCaja(error: unknown): unknown {
   ) {
     return { codigo: "CAJA_INGRESO_SIN_IDENTIFICAR" satisfies CodigoDeCaja };
   }
+  // Devolver con la caja contándose o ya cerrada: sin traducir, la pantalla lo tomaba como inesperado y quedaba «Verificando…» sin fin. Textos ya aprobados de Ventas (los mismos que usa la cuenta de la estadía).
+  const estadoDeLaCaja = (error as { codigo?: unknown } | null | undefined)?.codigo;
+  if (estadoDeLaCaja === "CAJA_EN_CIERRE") return { codigo: "VENTAS_CAJA_EN_CIERRE" };
+  if (estadoDeLaCaja === "SIN_SESION_ABIERTA") return { codigo: "VENTAS_CAJA_CERRADA" };
   // La caja quedaría bajo cero: tampoco es un fallo, avisa con el importe y la pantalla ofrece «Registrar igual».
   if (
     typeof error === "object" &&

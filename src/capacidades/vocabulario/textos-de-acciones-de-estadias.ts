@@ -15,6 +15,17 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
   "roles.accion.estadias.cancelar": nombre("Cancelar estadías"),
   "roles.accion.estadias.registrar_salida": nombre("Registrar salidas"),
   "roles.accion.estadias.marcar_no_show": nombre("Marcar que no se presentaron"),
+  // Texto nuevo, para la hoja del dueño: el permiso de «antes, solo gerencia».
+  "roles.accion.estadias.cambiar_destino_de_sena": nombreDeAccionDeRol(
+    "Cambiar lo propuesto sobre la seña al cancelar",
+    undefined,
+    { decision: "DEC-RES-135" },
+  ),
+  "roles.accion.estadias.marcar_no_show_anticipado": nombreDeAccionDeRol(
+    "Marcar que no se presentaron el mismo día de la entrada",
+    undefined,
+    { decision: "DEC-RES-140" },
+  ),
   // Precio pactado de Reservas (T3): SUPUESTO hasta que el orquestador apruebe el inventario de textos (DEC-RES-061).
   "roles.accion.estadias.pactar_precio": nombreDeAccionDeRol(
     "Pactar el precio con la tarifa",

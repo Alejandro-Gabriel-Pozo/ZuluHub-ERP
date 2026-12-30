@@ -30,6 +30,10 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.cancelar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "estadias.registrar_salida": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "estadias.marcar_no_show": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Marcarlo en la misma jornada de la entrada (DEC-RES-140; dueño: «antes, solo gerencia»): solo el gerente, cerrado por defecto y delegable en un rol propio (sin piso `SOLO_GERENTE`).
+  "estadias.marcar_no_show_anticipado": ["GERENTE"],
+  // Apartarse de lo que propone la política con la seña de una cancelada (DEC-RES-135): de fábrica gerencia y administración.
+  "estadias.cambiar_destino_de_sena": ["GERENTE", "ADMINISTRADOR"],
   "armados.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "camas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "armados.crear": ["GERENTE", "ADMINISTRADOR"],

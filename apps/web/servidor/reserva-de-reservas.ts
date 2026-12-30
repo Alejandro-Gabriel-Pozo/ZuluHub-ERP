@@ -36,6 +36,7 @@ import { dependenciasDeSesion } from "./sesion";
 import { dependencias, enLaSucursal, sucursalDeTrabajo } from "./reservas";
 import { textoDe } from "./formularios-de-caja";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { fechaParaMostrar } from "../../../src/primitivas/tiempo/fecha-para-mostrar";
 import { formatearImporte } from "../ui/patrones/formato-fiscal";
 import { civil } from "../ui/plantillas/reservas/fechas-del-calendario";
@@ -92,11 +93,18 @@ export function cambiarElPermisoDeConsumosDeLaEstadia(
 }
 
 export function marcarElNoShowDeLaEstadia(estadiaId: string): Promise<ResultadoDeAccion> {
-  return enLaSucursal(
-    (contexto, sucursalId) =>
-      marcarQueNoSePresento(dependencias, contexto, sucursalId, { estadiaId }),
-    POR_UNA_ESTADIA,
-  );
+  return enLaSucursal(async (contexto, sucursalId) => {
+    const hecho = await marcarQueNoSePresento(dependencias, contexto, sucursalId, { estadiaId });
+    if (hecho.ok) return hecho;
+    // Dice a quién pedírselo: el permiso común o, el mismo día de la entrada, el de antes de hora.
+    return {
+      ok: false,
+      error: await errorConElPermisoQueFalta(contexto, hecho.error, [
+        "estadias.marcar_no_show",
+        "estadias.marcar_no_show_anticipado",
+      ]),
+    };
+  }, POR_UNA_ESTADIA);
 }
 
 export function cancelarLaEstadia(estadiaId: string, datos: FormData): Promise<ResultadoDeAccion> {

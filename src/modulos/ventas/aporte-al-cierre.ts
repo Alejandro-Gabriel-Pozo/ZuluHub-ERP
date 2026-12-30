@@ -19,8 +19,9 @@ import type { RepositorioDeServicios } from "./persistencia/repositorio-de-servi
 /**
  * LO QUE VENTAS REVISA AL CIERRE DEL DÍA (E4 §3.15): implementa `AporteAlCierreDelDia` de `cierre`, que la composición registra. Solo lee y
  * reporta; el reconocimiento (quién y por qué) lo guarda `cierre`. Siete controles, por jornada `(sucursal, fecha de negocio)`:
- * `cuentas_abiertas` BLOQUEA (una cuenta abierta no se puede cerrar ni cobrar mientras se audita; la salida es anularla), `tickets_por_cobrar`
- * y `cortesias` piden reconocimiento, y `anulaciones`, `correcciones`, `pendientes_de_facturar` y `tickets_a_cuenta_corriente` (los cargados a la cuenta de un cliente, CC-2) informan. Determinista: la misma jornada da
+ * `cuentas_abiertas`, `tickets_por_cobrar` y `cortesias` (y `servicio_sin_cerrar` cuando hay mesas abiertas) piden reconocimiento (quién y por qué), y `anulaciones`, `correcciones`, `pendientes_de_facturar`,
+ * `tickets_a_habitacion` y `tickets_a_cuenta_corriente` (los cargados a la cuenta de un cliente, CC-2) informan. Las cuentas abiertas no bloquean: el día se puede cerrar con ellas, avisa y deja
+ * (dueño, DEC-CAJ-168); lo que quede abierto se cobra después y entra en la caja abierta en ese momento (DEC-CAJ-157). Determinista: la misma jornada da
  * la misma huella. `congelarEnTx` no escribe (tickets, anulaciones y correcciones ya son inmutables y con quién y cuándo). Si una lectura
  * falla, `APORTE_NO_DISPONIBLE`: el día no se cierra con un dato que no se pudo leer.
  */
@@ -34,7 +35,7 @@ export type TxDeAporteDeVentas = Readonly<{
     | "correccionesDeLaJornada"
   >;
   /** SAL-SRV: el servicio abierto de la sucursal (0119): un servicio sin cerrar impide empezar el cierre del día. */
-  servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal">;
+  servicios: Pick<RepositorioDeServicios, "abiertoDeLaSucursal" | "cuentasConAnclaAbiertas">;
   saldadoDeVentas: Pick<SaldadoDeVentas, "deLosTickets">;
 }>;
 
@@ -70,15 +71,18 @@ async function leerControles(
     l.correccionesDeLaJornada(empresaId, sucursalId, fechaDeNegocio),
     tx.servicios.abiertoDeLaSucursal(empresaId, sucursalId, "VER"),
   ]);
+  const mesas =
+    servicio === null ? [] : await tx.servicios.cuentasConAnclaAbiertas(empresaId, sucursalId);
   const saldados = await tx.saldadoDeVentas.deLosTickets(
     empresaId,
     tickets.filter((t) => t.estado === "EMITIDO").map((t) => t.ticketId),
   );
   return [
-    // SAL-SRV (D6): un servicio todavía abierto de esta jornada (o de una anterior) impide empezar el cierre del día; la salida es cerrarlo (resolviendo las mesas). Uno abierto de una jornada POSTERIOR no.
+    // SAL-SRV: un servicio abierto de esta jornada (o de una anterior) BLOQUEA mientras se pueda cerrar. Con mesas abiertas no se puede (0119, lo exige la base) y el día se cierra igual (DEC-CAJ-168):
+    // ahí solo avisa, y el servicio queda abierto hasta que se cobren o liberen. Uno de una jornada POSTERIOR no se cuenta.
     control(
       "servicio_sin_cerrar",
-      "BLOQUEA",
+      mesas.length > 0 ? "RECONOCIBLE" : "BLOQUEA",
       "ventas.servicio",
       servicio !== null && servicio.fechaNegocio <= fechaDeNegocio
         ? [{ numero: servicio.numero, id: servicio.id, datos: servicio.fechaNegocio }]
@@ -86,7 +90,7 @@ async function leerControles(
     ),
     control(
       "cuentas_abiertas",
-      "BLOQUEA",
+      "RECONOCIBLE",
       "ventas.cuenta",
       abiertas.map((c) => ({ numero: null, id: c.cuentaId, datos: c.totalProvisorio })),
     ),

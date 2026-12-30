@@ -1,6 +1,7 @@
 import { conTitulo, pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import { cargarLaFichaDeLaCuenta } from "../../../../../../../servidor/cuenta-corriente";
 import { puedeCompensar } from "../../../../../../../servidor/compensacion";
+import { puedeCargarSaldoInicial } from "../../../../../../../servidor/saldo-inicial";
 import { puedeAdministrarCuentas } from "../../../../../../../servidor/cuenta-corriente-escritura";
 import { Boton } from "../../../../../../../ui/componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../../../../../../ui/componentes/EnlaceDeAccion";
@@ -15,6 +16,7 @@ import {
   rutaDeCobrarACuenta,
   rutaDeCompensar,
   rutaDelSaldoAFavor,
+  rutaDelSaldoInicial,
   rutaDeLasCondicionesDeCuenta,
 } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { textosDeCompensar } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-compensar";
@@ -38,6 +40,7 @@ export default async function PaginaDeLaFichaDeCuenta({ params }: PropsDePagina)
     const ficha = respuesta.dato;
     const puede = await puedeAdministrarCuentas(contexto);
     const puedeComp = await puedeCompensar(contexto);
+    const puedeSaldoInicial = await puedeCargarSaldoInicial(contexto);
     return conTitulo(
       armarLaFichaDeLaCuenta(ficha, textos).titulo,
       <PantallaDeLaFichaDeCuenta
@@ -57,6 +60,11 @@ export default async function PaginaDeLaFichaDeCuenta({ params }: PropsDePagina)
             <EnlaceDeAccion href={rutaDelSaldoAFavor(ficha.parteId)} variante="secundaria">
               {textos.aplicarSaldoAFavor}
             </EnlaceDeAccion>
+            {puedeSaldoInicial ? (
+              <EnlaceDeAccion href={rutaDelSaldoInicial(ficha.parteId)} variante="secundaria">
+                {textos.saldoInicial}
+              </EnlaceDeAccion>
+            ) : null}
             {puedeComp ? (
               <EnlaceDeAccion href={rutaDeCompensar(ficha.parteId)} variante="secundaria">
                 {textosDeCompensar().titulo}

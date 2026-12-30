@@ -57,6 +57,13 @@ export interface ColaDeTrabajos {
   /** Los ids de los trabajos de la empresa con esas claves de idempotencia. */
   idsPorClaves(empresaId: EmpresaId, claves: readonly string[]): Promise<string[]>;
   /**
+   * Una persona pidió intentarlo ahora: los trabajos `PENDIENTE` de la empresa cuya clave empieza con `prefijo` quedan disponibles desde `ahora` (cambia solo CUÁNDO corren; la toma sigue siendo
+   * condicionada). Devuelve sus ids.
+   */
+  adelantarPorPrefijo(empresaId: EmpresaId, prefijo: string, ahora: Date): Promise<string[]>;
+  /** La causa guardada del primero de esos trabajos que no terminó bien (`PENDIENTE` o `FALLIDO`), o `null`. */
+  causaPendiente(ids: readonly string[]): Promise<string | null>;
+  /**
    * Las empresas que encolaron algún trabajo de ese tipo desde `desde` (en cualquier estado), sin repetir, hasta
    * `limite`. Es lo único que el cron puede saber de las empresas sin romper el aislamiento: ver la cola de todas es lo
    * que hace este rol, y no lee ninguna otra tabla. Sirve para saber a qué empresas barrerles lo que quedó en vuelo

@@ -139,6 +139,15 @@
   "ventas.cobro.abri_la_caja": {
     "porDefecto": "Abrí la caja para cobrar"
   },
+  "ventas.cobro.caja_de_otra_jornada": {
+    "porDefecto": "La plata entra en {caja}, que sigue abierta desde el {fecha}.",
+    "largoMaximo": 160,
+    "marcadores": ["caja", "fecha"],
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CAJ-175"
+    }
+  },
   "ventas.cobro.agregar_otro_medio": {
     "porDefecto": "Agregar otro medio"
   },
@@ -1013,6 +1022,11 @@
   "ventas.servicio.mesas_abiertas": {
     "porDefecto": "Mesas con cuenta abierta",
     "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx",
+        "nombre": "FormularioDeCierre"
+      },
       {
         "como": "FUNCION",
         "archivo": "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",

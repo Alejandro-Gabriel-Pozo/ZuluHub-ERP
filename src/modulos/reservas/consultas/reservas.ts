@@ -7,11 +7,13 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
+import { jornadaDeHoy } from "../casos-de-uso/jornada";
 import { motivoSinConsumos, type MotivoSinConsumos } from "../casos-de-uso/motivo-sin-consumos";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";
 import type { Reserva } from "../persistencia/repositorio-de-reservas";
+import { haySenaSinResolver } from "./cobros-en-tx";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -21,12 +23,19 @@ const LECTURA = { aislamiento: "read committed", soloLectura: true } as const;
 export type EntradaDeLaFichaDeReserva = Readonly<{ reservaId: string }>;
 /** La estadía de la ficha, con si permite cargar consumos a la habitación (0254). */
 export type HabitacionDeLaFicha = EstadiaDeLaLista &
-  Readonly<{ permiteConsumos: boolean; motivoSinConsumos: MotivoSinConsumos | null }>;
+  Readonly<{
+    permiteConsumos: boolean;
+    motivoSinConsumos: MotivoSinConsumos | null;
+    /** Cancelada o no presentada con seña sin resolver. */
+    senaPendiente: boolean;
+  }>;
 
 export type FichaDeReserva = Readonly<{
   reserva: Reserva;
   /** Sus habitaciones (una estadía cada una), por id. El estado, las personas y el total de la reserva se derivan de ellas: no se guardan. */
   habitaciones: readonly HabitacionDeLaFicha[];
+  /** El día de negocio de ahora en la sucursal (con su corte): con él se decide «No se presentó», como en el servidor. */
+  jornada: string;
 }>;
 
 /** La ficha de una reserva con todas sus habitaciones (guard `estadias.ver`; la sucursal de la reserva en el alcance de quien mira). Solo lee. */
@@ -71,9 +80,14 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
               ...fila,
               permiteConsumos: permite === true,
               motivoSinConsumos: motivoSinConsumos(permite === true, huesped, cuenta),
+              senaPendiente:
+                (fila.estado === "CANCELADA" || fila.estado === "NO_SHOW") &&
+                (await haySenaSinResolver(tx, contexto, fila.id)),
             });
           }
-          return ok({ reserva, habitaciones });
+          const jornada = await jornadaDeHoy(tx, contexto, reserva.sucursalId);
+          if (!jornada.ok) return jornada;
+          return ok({ reserva, habitaciones, jornada: jornada.valor });
         },
       );
     },

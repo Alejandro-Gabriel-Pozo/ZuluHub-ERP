@@ -35,3 +35,23 @@ export function decidirLaCaja(estado: EstadoDeLasCajas): DecisionDeLaCaja {
   if (estado.cajas.some((c) => c.estado === "EN_CIERRE")) return noPermitido;
   return { tipo: "ABRIR_LA_CAJA" };
 }
+
+export type DecisionParaCobrar =
+  | Exclude<DecisionDeLaCaja, { tipo: "LISTA" }>
+  | Readonly<{ tipo: "LISTA"; cajaId: string }>
+  /** Hay más de una abierta: la elige la persona (dueño, 29/12/2026). */
+  | Readonly<{ tipo: "ELEGIR"; cajaIds: readonly string[] }>;
+
+/**
+ * En qué caja entra un COBRO (dueño, 29/12/2026, DEC-CAJ-175): con una abierta no se pregunta, con más de una se elige, y la de una jornada anterior sirve (la pantalla avisa antes de cobrar). Solo para
+ * cobrar: devolver plata sigue con `decidirLaCaja`. El día de hoy en cierre o cerrado y la falta de caja abierta se resuelven igual que ahí; el caso de uso vuelve a exigir la caja y su jornada al escribir.
+ */
+export function decidirLaCajaParaCobrar(estado: EstadoDeLasCajas): DecisionParaCobrar {
+  const abiertas = estado.cajas.filter((c) => c.estado === "ABIERTA");
+  if (estado.jornadaActual.estado !== "ABIERTA" || abiertas.length === 0) {
+    return decidirLaCaja(estado);
+  }
+  const unica = abiertas[0];
+  if (abiertas.length === 1 && unica !== undefined) return { tipo: "LISTA", cajaId: unica.cajaId };
+  return { tipo: "ELEGIR", cajaIds: abiertas.map((c) => c.cajaId) };
+}

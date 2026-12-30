@@ -11,7 +11,7 @@ import {
   entradaDeOpcionesDeCobro,
 } from "./entradas-de-cobrar";
 import { accionDeCobrar } from "./errores-de-cobrar";
-import { decidirLaCaja } from "./decidir-la-caja";
+import { armarElCobroPreparado, type CobroPreparadoDeLaCaja } from "./caja-del-cobro-web";
 import type { Web } from "./web";
 
 /**
@@ -29,6 +29,8 @@ import type { Web } from "./web";
  * Nombres: el puerto de caja que usa ventas (`estadoDeCajasParaCobrar`, `opcionesDeCobro`) no se nombra fuera de `src/` (`cobrar-no-expuesto.test.ts`);
  * acá se llaman por dentro y hacia afuera salen como `cajasParaCobrar` y `opcionesDeCobroDeLaCaja`.
  */
+
+export type CobroPreparadoParaLaPantalla = CobroPreparadoDeLaCaja<OpcionesDeCobroParaLaPantalla>;
 
 export type DependenciasDeCobrarWeb = Readonly<{
   casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeVentas"]>, "venderYCobrar" | "anularTicket">;
@@ -173,13 +175,8 @@ export function opcionesDeCobroDeLaCaja(
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Qué caja usa el cobro (lo resuelve el servidor, la pantalla solo lo muestra)
+// Qué caja usa el cobro (lo resuelve el servidor, la pantalla solo lo muestra): `caja-del-cobro-web.ts`
 // ---------------------------------------------------------------------------------------------------------------
-
-export type CobroPreparadoParaLaPantalla =
-  | Readonly<{ estado: "LISTO"; cajaId: string; opciones: OpcionesDeCobroParaLaPantalla }>
-  | Readonly<{ estado: "ABRIR_LA_CAJA" | "SIN_CAJA_CREADA" }>
-  | Readonly<{ estado: "NO_PERMITIDO"; jornadaAbierta: boolean }>;
 
 /**
  * Todo lo que la pantalla necesita para abrir la hoja de cobro: la caja que se usa y sus opciones (medios, cuentas, datos y marcas). Son LECTURAS (`ventas.ver`): no escriben ni auditan. Si una
@@ -192,17 +189,9 @@ export async function cobroParaLaPantalla(
 ): Promise<Respuesta<CobroPreparadoParaLaPantalla>> {
   const cajas = await cajasParaCobrar(d, contexto, sucursalId);
   if (!cajas.ok) return { ok: false, error: cajas.error };
-  const decision = decidirLaCaja(cajas.dato);
-  if (decision.tipo === "NO_PERMITIDO") {
-    return {
-      ok: true,
-      dato: { estado: "NO_PERMITIDO", jornadaAbierta: decision.jornadaAbierta },
-    };
-  }
-  if (decision.tipo !== "LISTA") return { ok: true, dato: { estado: decision.tipo } };
-  const opciones = await opcionesDeCobroDeLaCaja(d, contexto, { cajaId: decision.cajaId });
-  if (!opciones.ok) return { ok: false, error: opciones.error };
-  return { ok: true, dato: { estado: "LISTO", cajaId: decision.cajaId, opciones: opciones.dato } };
+  return armarElCobroPreparado(cajas.dato, (cajaId) =>
+    opcionesDeCobroDeLaCaja(d, contexto, { cajaId }),
+  );
 }
 
 // ---------------------------------------------------------------------------------------------------------------

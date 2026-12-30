@@ -26,6 +26,10 @@ import {
   crearRepositorioDeComprobantesACuenta,
   type RepositorioDeComprobantesACuenta,
 } from "./repositorio-de-comprobantes-a-cuenta";
+import {
+  crearRepositorioDeSaldosIniciales,
+  type RepositorioDeSaldosIniciales,
+} from "./repositorio-de-saldos-iniciales";
 
 export type RepositoriosDeCuentaCorriente = Readonly<{
   cuentasDeClientes: RepositorioDeCuentasDeClientes;
@@ -39,6 +43,8 @@ export type RepositoriosDeCuentaCorriente = Readonly<{
   comprobantesACuenta: RepositorioDeComprobantesACuenta;
   /** C (0211): las compensaciones entre las dos cuentas de una misma parte. */
   compensaciones: RepositorioDeCompensaciones;
+  /** 0277: lo que cada cliente ya debía al empezar. */
+  saldosIniciales: RepositorioDeSaldosIniciales;
 }>;
 
 /** Los repositorios del módulo sobre la conexión de UNA transacción (la composición los suma a `TxDeApp`). */
@@ -53,5 +59,6 @@ export function crearRepositoriosDeCuentaCorriente(db: {
     facturasCargadas: crearRepositorioDeFacturasCargadas(tablas),
     comprobantesACuenta: crearRepositorioDeComprobantesACuenta(tablas),
     compensaciones: crearRepositorioDeCompensaciones(tablas),
+    saldosIniciales: crearRepositorioDeSaldosIniciales(tablas),
   };
 }

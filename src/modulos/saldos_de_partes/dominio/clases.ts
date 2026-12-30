@@ -25,6 +25,9 @@ export const CLASE_DE_LA_SENA = "SENA";
 /** La devolución de una seña (0310): el cargo que se imputa contra la seña por lo que se le devolvió al cliente. */
 export const CLASE_DE_LA_DEVOLUCION_DE_SENA = "DEVOLUCION_DE_SENA";
 
+/** La penalidad por cancelar (0312): el cargo que se imputa contra la seña por lo que el hotel retiene. */
+export const CLASE_DE_LA_PENALIDAD_DE_RESERVA = "PENALIDAD_DE_RESERVA";
+
 /** El ajuste a mano del saldo: no es una factura ni un pago, y no se imputa a ninguno. */
 export const CLASE_DEL_AJUSTE_DE_SALDO = "AJUSTE_DE_SALDO";
 
@@ -132,6 +135,14 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     exigeDetalle: false,
     admiteVencimiento: false,
   },
+  // 0312 (dueño 29/12/2026): lo retenido de una seña al cancelar; nace imputado a ella.
+  {
+    sentido: "A_COBRAR",
+    clase: "PENALIDAD_DE_RESERVA",
+    signo: "+",
+    exigeDetalle: false,
+    admiteVencimiento: false,
+  },
   // C1 (0198; dueño 17/12/2026): una nota de crédito de venta AUTORIZADA baja lo que debe el cliente; no vence.
   {
     sentido: "A_COBRAR",
@@ -155,6 +166,14 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     signo: "-",
     exigeDetalle: false,
     admiteVencimiento: false,
+  },
+  // 0277 (dueño 29/12/2026, A-115): lo que el cliente ya debía al empezar a usar el sistema; vence como cualquier cargo.
+  {
+    sentido: "A_COBRAR",
+    clase: "SALDO_INICIAL",
+    signo: "+",
+    exigeDetalle: false,
+    admiteVencimiento: true,
   },
   {
     sentido: "A_PAGAR",

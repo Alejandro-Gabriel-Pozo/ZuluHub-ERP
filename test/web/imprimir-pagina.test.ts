@@ -12,6 +12,16 @@ import { base } from "../utilidades/detalle-de-comprobante";
  * cada error por el camino común del detalle (texto del catálogo, sin código crudo; el inesperado con su referencia). Y el botón
  * «Imprimir» del detalle: aparece solo con el comprobante Autorizado y lleva a esta página.
  */
+// Los botones de un comprobante trabado: sus acciones son de servidor y el ruteo es del navegador.
+vi.mock("../../apps/web/app/s/app/acciones-de-facturacion", () => ({
+  descartarComprobanteAccion: vi.fn(),
+  reintentarComprobanteAccion: vi.fn(),
+  resincronizarSerieAccion: vi.fn(),
+}));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 vi.mock("server-only", () => ({}));
 // La sucursal de la barra (dueño, 02/12/2026) sale de otra consulta: acá no hay sucursales que mostrar.
 vi.mock("../../apps/web/servidor/sucursal-elegida", async (importOriginal) => ({

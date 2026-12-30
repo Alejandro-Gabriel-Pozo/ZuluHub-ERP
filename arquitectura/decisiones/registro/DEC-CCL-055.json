@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-055",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El cargo a la cuenta corriente de una factura de estadía vence a la fecha de emisión más el plazo de la ficha del cliente; el vencimiento impreso en la factura no cambia.",
+  "que_cambia": "En la cuenta del cliente la deuda deja de nacer vencida. Si el negocio quiere que venza el día impreso, o poder elegirlo al facturar, se cambia.",
+  "donde": "src/composicion/facturas-a-cuenta.ts; dictamen de Diseño sobre el PR 1569 y mensaje del Padre del 30/12/2026"
+}

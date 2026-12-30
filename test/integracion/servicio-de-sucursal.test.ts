@@ -340,6 +340,42 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
     expect(await abrir(e)).toMatchObject({ ok: false });
   });
 
+  it("el cierre del día con una mesa abierta AVISA y deja: el servicio queda abierto (la base no deja cerrarlo) y se reconocen los dos (DEC-CAJ-168)", async () => {
+    const e = await sinServicio();
+    const { servicioId, fechaNegocio } = valorDe(await abrir(e));
+    valorDe(
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: await mesa(e),
+      }),
+    );
+    expect(await cerrar(e, servicioId)).toMatchObject({ ok: false });
+    const entrada = { sucursalId: e.sucursal, fechaDeNegocio: fechaNegocio };
+    valorDe(await m.cierre.iniciarAuditoria(e.gerente, entrada));
+    const c = valorDe(await m.consultasDeCierre.controlesDeLaJornada(e.gerente, entrada));
+    const conHallazgos = c.controles.filter((x) => x.severidad !== "INFORMA" && x.cantidad > 0);
+    expect(conHallazgos.map((x) => [x.clave, x.severidad]).sort()).toEqual([
+      ["ventas.cuentas_abiertas", "RECONOCIBLE"],
+      ["ventas.servicio_sin_cerrar", "RECONOCIBLE"],
+    ]);
+    const cierre = {
+      ...entrada,
+      huellaVista: c.huella,
+      observacion: null,
+      reconocimientos: conHallazgos.map((x) => ({
+        modulo: x.modulo,
+        clave: x.clave,
+        texto: "Sigue mañana",
+      })),
+    };
+    valorDe(await m.cierre.cerrarJornada(e.gerente, cierre));
+    // Doble clic: el mismo pedido no cierra dos veces.
+    expect(valorDe(await m.cierre.cerrarJornada(e.gerente, cierre))).toMatchObject({
+      yaEstabaCerrada: true,
+    });
+  });
+
   it("la caja: con servicio abierto no se inicia el cierre (SERVICIO_ABIERTO); cerrado el servicio, sí", async () => {
     const e = await sinServicio();
     const { sesionId } = await m.cajaAbierta(e);
@@ -351,6 +387,26 @@ describe.skipIf(base === null)("servicio de la sucursal", () => {
     valorDe(await cerrar(e, servicioId));
     expect(valorDe(await m.caja.iniciarCierre(e.gerente, { sesionId })).yaEstabaEnCierre).toBe(
       false,
+    );
+  });
+
+  it("la caja: con una mesa abierta SÍ se inicia el cierre (el servicio no se puede cerrar; DEC-CAJ-157); liberada la mesa vuelve a pedir cerrar el servicio", async () => {
+    const e = await sinServicio();
+    const { sesionId } = await m.cajaAbierta(e);
+    valorDe(await abrir(e));
+    valorDe(
+      await m.salon.tomarPedido(e.gerente, {
+        comensales: 2,
+        cuentaId: nuevoId(),
+        mesaId: await mesa(e),
+      }),
+    );
+    expect(valorDe(await m.caja.iniciarCierre(e.gerente, { sesionId })).yaEstabaEnCierre).toBe(
+      false,
+    );
+    // Repetir el pedido no hace nada más.
+    expect(valorDe(await m.caja.iniciarCierre(e.gerente, { sesionId })).yaEstabaEnCierre).toBe(
+      true,
     );
   });
 

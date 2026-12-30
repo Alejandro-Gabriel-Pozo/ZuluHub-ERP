@@ -36,4 +36,5 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     largoMaximo: 120,
   },
   "reservas.cuenta.pasar": texto("Pasar las noches a la cuenta", { decision: "DEC-RES-063" }),
+  "reservas.cuenta.devuelto": texto("Devuelto", { decision: "DEC-RES-134" }),
 } as const;

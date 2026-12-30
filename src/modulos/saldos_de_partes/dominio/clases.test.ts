@@ -63,6 +63,13 @@ describe("las clases de asiento", () => {
       },
       {
         sentido: "A_COBRAR",
+        clase: "PENALIDAD_DE_RESERVA",
+        signo: "+",
+        exigeDetalle: false,
+        admiteVencimiento: false,
+      },
+      {
+        sentido: "A_COBRAR",
         clase: "NOTA_DE_CREDITO_DE_VENTA",
         signo: "-",
         exigeDetalle: false,
@@ -82,6 +89,14 @@ describe("las clases de asiento", () => {
         signo: "-",
         exigeDetalle: false,
         admiteVencimiento: false,
+      },
+      // 0277: lo que el cliente ya debía al empezar.
+      {
+        sentido: "A_COBRAR",
+        clase: "SALDO_INICIAL",
+        signo: "+",
+        exigeDetalle: false,
+        admiteVencimiento: true,
       },
     ]);
     expect(claseDe("A_PAGAR", "COMPENSACION")).toEqual({

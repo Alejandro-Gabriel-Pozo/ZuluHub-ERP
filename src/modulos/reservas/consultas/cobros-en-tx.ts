@@ -3,10 +3,12 @@ import {
   importeAJson,
   importeCero,
   importeDesdeJson,
+  importeDesdeTexto,
   restar,
   sumar,
   type ImporteJson,
 } from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
 import type { TxDeReservas } from "../casos-de-uso/contrato";
 
 /** Un cobro de seña de una estadía, como lo lee quien factura. */
@@ -32,6 +34,12 @@ export type CobroDeSenaConHistoria = CobroDeSena &
     anulado: boolean;
     cajaCerrada: boolean;
     devuelto: ImporteJson;
+    /** Lo retenido como penalidad y vigente (0312): ya no es plata del cliente. */
+    retenido: ImporteJson;
+    /** Lo dejado a favor del cliente y vigente: sigue siendo suyo, pero ya no está pendiente ni se devuelve. */
+    aFavor: ImporteJson;
+    /** Parte de lo que sigue cobrado ya se descontó (de una factura o una deuda): ni se devuelve ni se anula. */
+    descontado: boolean;
     tipo: "SENA" | "PAGO";
   }>;
 
@@ -83,10 +91,16 @@ export async function cobrosDeSenaDeLaEstadiaEnTx(
   return vigentes.filter((c) => c.tipo === "SENA").map(soloElCobro);
 }
 
-/** Lo cobrado menos lo devuelto. */
+/** Lo cobrado menos lo devuelto y lo retenido. */
 export const loQueSigueCobrado = (
-  c: Readonly<{ total: ImporteJson; devuelto: ImporteJson }>,
-): ImporteJson => importeAJson(restar(importeDesdeJson(c.total), importeDesdeJson(c.devuelto)));
+  c: Readonly<{ total: ImporteJson; devuelto: ImporteJson; retenido: ImporteJson }>,
+): ImporteJson =>
+  importeAJson(
+    restar(
+      restar(importeDesdeJson(c.total), importeDesdeJson(c.devuelto)),
+      importeDesdeJson(c.retenido),
+    ),
+  );
 
 /** Todos, también los anulados y los devueltos (`total` es lo que se cobró): es para mostrar la historia de la cuenta, no para sumar plata. */
 export async function todosLosCobrosDeLaEstadiaEnTx(
@@ -101,6 +115,9 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
     contexto.empresaId,
     estadia.id,
   );
+  const resoluciones = (
+    await tx.cobrosDeEstadia.resolucionesDeLaEstadia(contexto.empresaId, estadia.id)
+  ).filter((r) => !r.anulada);
   const leidos: CobroDeSenaConHistoria[] = [];
   for (const c of cobros) {
     const ingreso = await tx.movimientosDeDinero.obtener(contexto.empresaId, c.ingresoId);
@@ -114,8 +131,24 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
       if (salida === null) throw new Error("una devolución sin su salida de dinero");
       devuelto = sumar(devuelto, salida.importe);
     }
+    const resuelto = (tipo: "RETENCION" | "A_FAVOR") =>
+      resoluciones
+        .filter((r) => r.cobroId === c.id && r.tipo === tipo)
+        .reduce(
+          (suma, r) => sumar(suma, importeDesdeTexto(ingreso.importe.moneda, r.importe)),
+          importeCero(ingreso.importe.moneda),
+        );
+    const retenido = resuelto("RETENCION");
     leidos.push({
       devuelto: importeAJson(devuelto),
+      retenido: importeAJson(retenido),
+      aFavor: importeAJson(resuelto("A_FAVOR")),
+      descontado:
+        !c.anulado &&
+        restar(
+          restar(restar(ingreso.importe, devuelto), retenido),
+          importeDesdeTexto(devuelto.moneda, c.libreEnLaCuenta),
+        ).unidades > 0n,
       cobroId: c.id,
       estadiaId: c.estadiaId,
       reservaId: estadia.reservaId,
@@ -133,4 +166,70 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
     });
   }
   return leidos;
+}
+
+/** ¿El cobro tiene parte ya descontada? Para rechazar antes de tocar la caja; la base lo frena igual por el tope del saldo. */
+export async function estaDescontado(
+  tx: TxDeLecturaDeCobros,
+  contexto: ContextoOperativo,
+  estadia: Readonly<{ id: string; sucursalId: string }>,
+  cobroId: string,
+): Promise<boolean> {
+  const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
+    estadiaId: estadia.id,
+    sucursalId: estadia.sucursalId,
+  });
+  return (todos ?? []).some((c) => c.cobroId === cobroId && c.descontado);
+}
+
+/** ¿Queda plata de una seña sin usar en la cuenta del cliente? En una estadía cancelada o no presentada es la seña «Pendiente de resolver». Se deriva: no hay un estado guardado. */
+export async function haySenaSinResolver(
+  tx: Pick<TxDeReservas, "cobrosDeEstadia">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<boolean> {
+  const cobros = await tx.cobrosDeEstadia.deLaEstadia(contexto.empresaId, estadiaId);
+  const resoluciones = await tx.cobrosDeEstadia.resolucionesDeLaEstadia(
+    contexto.empresaId,
+    estadiaId,
+  );
+  return cobros.some((c) => {
+    if (c.anulado || c.tipo !== "SENA") return false;
+    const aFavor = resoluciones
+      .filter((r) => !r.anulada && r.cobroId === c.id && r.tipo === "A_FAVOR")
+      .reduce((suma, r) => sumar(suma, importeDesdeTexto(ARS, r.importe)), importeCero(ARS));
+    return restar(importeDesdeTexto(ARS, c.libreEnLaCuenta), aFavor).unidades > 0n;
+  });
+}
+
+/** ¿El cobro tiene una retención o un «a favor» vigente? Con eso no se anula. */
+export async function tieneResolucion(
+  tx: Pick<TxDeReservas, "cobrosDeEstadia">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+  cobroId: string,
+): Promise<boolean> {
+  const todas = await tx.cobrosDeEstadia.resolucionesDeLaEstadia(contexto.empresaId, estadiaId);
+  return todas.some((r) => !r.anulada && r.cobroId === cobroId);
+}
+
+/** ¿Lo pedido toca plata que se dejó a favor del cliente? Sin nada a favor, el tope de siempre lo dicen Caja y el libro. */
+export async function superaLoQueSePuedeDevolver(
+  tx: TxDeLecturaDeCobros,
+  contexto: ContextoOperativo,
+  estadia: Readonly<{ id: string; sucursalId: string }>,
+  cobroId: string,
+  importe: ImporteJson,
+): Promise<boolean> {
+  const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
+    estadiaId: estadia.id,
+    sucursalId: estadia.sucursalId,
+  });
+  const cobro = (todos ?? []).find((c) => c.cobroId === cobroId);
+  if (cobro === undefined || importeDesdeJson(cobro.aFavor).unidades === 0n) return false;
+  const disponible = restar(
+    importeDesdeJson(loQueSigueCobrado(cobro)),
+    importeDesdeJson(cobro.aFavor),
+  );
+  return importeDesdeJson(importe).unidades > disponible.unidades;
 }

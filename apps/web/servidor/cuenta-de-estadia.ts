@@ -7,6 +7,12 @@ import {
   type DependenciasDeAnularElCobroWeb,
 } from "../../../src/composicion/anular-cobro-de-la-estadia-web";
 import {
+  devolverElCobroDeLaEstadia,
+  verLaDevolucionDeSena,
+  type DependenciasDeDevolverElCobroWeb,
+  type HojaDeDevolverLaSena,
+} from "../../../src/composicion/devolver-cobro-de-la-estadia-web";
+import {
   pasarLasNochesALaCuenta,
   verLaCuentaDeLaEstadia,
   type CuentaDeEstadiaParaLaPantalla,
@@ -29,6 +35,44 @@ const deAnular: DependenciasDeAnularElCobroWeb = {
   ...dependencias,
   anulacion: web.anulacionDeCobroDeReservas,
 };
+
+const deDevolver: DependenciasDeDevolverElCobroWeb = {
+  ...dependencias,
+  devolucion: web.devolucionDeCobroDeReservas,
+  cajas: web.consultasDeVentas,
+  medios: web.consultasDeCaja,
+};
+
+export async function cargarLaDevolucionDeSena(
+  contexto: ContextoOperativo,
+): Promise<Respuesta<HojaDeDevolverLaSena>> {
+  const sucursal = await sucursalDeTrabajo(contexto);
+  return sucursal.ok ? verLaDevolucionDeSena(deDevolver, contexto, sucursal.dato) : sucursal;
+}
+
+/** La estadía la ligó la página; la clave, la caja, el medio, el importe y el motivo vienen de la hoja. */
+export function devolverLaSenaDeLaEstadia(
+  estadiaId: string,
+  pedido: unknown,
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
+  return conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    if (!sucursal.ok) return sucursal;
+    const hecho = await devolverElCobroDeLaEstadia(deDevolver, contexto, sucursal.dato, {
+      ...(typeof pedido === "object" && pedido !== null ? pedido : {}),
+      estadiaId,
+    });
+    if (hecho.ok) {
+      revalidatePath(RUTA_DE_LA_CUENTA);
+      revalidatePath(RUTA_DE_RESERVA);
+      return hecho;
+    }
+    return {
+      ok: false,
+      error: await errorConElPermisoQueFalta(contexto, hecho.error, ["devoluciones.registrar"]),
+    };
+  });
+}
 
 export async function cargarLaCuentaDeLaEstadia(
   contexto: ContextoOperativo,

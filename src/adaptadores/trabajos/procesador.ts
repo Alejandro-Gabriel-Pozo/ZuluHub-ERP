@@ -105,6 +105,13 @@ export type ProcesadorDeTrabajos = Readonly<{
     ahora: Date,
     opciones?: OpcionesDeDespacho,
   ): Promise<void>;
+  /** El «intentar ahora» de una persona: adelanta los trabajos pendientes de la empresa con ese prefijo de clave y los intenta. Mismo mejor esfuerzo y misma toma condicionada. */
+  despacharYaPorPrefijo(
+    empresaId: EmpresaId,
+    prefijo: string,
+    ahora: Date,
+    opciones?: OpcionesDeDespacho,
+  ): Promise<Readonly<{ causa: string | null }>>;
   /** Toma y ejecuta un trabajo. No lanza. */
   procesarUno(id: string, ahora: Date): Promise<ResultadoDeProcesar>;
 }>;
@@ -266,6 +273,23 @@ export function crearProcesadorDeTrabajos(
         return;
       }
       await despacharAhora(ids, ahora, opciones);
+    },
+
+    async despacharYaPorPrefijo(empresaId, prefijo, ahora, opciones) {
+      let ids: string[];
+      try {
+        ids = await enLaCola(ahora, (cola) => cola.adelantarPorPrefijo(empresaId, prefijo, ahora));
+      } catch (error) {
+        informar({ trabajoId: null, fase: "despachar", mensaje: textoDeExcepcionSegura(error) });
+        return { causa: null };
+      }
+      await despacharAhora(ids, ahora, opciones);
+      try {
+        return { causa: await enLaCola(ahora, (cola) => cola.causaPendiente(ids)) };
+      } catch (error) {
+        informar({ trabajoId: null, fase: "despachar", mensaje: textoDeExcepcionSegura(error) });
+        return { causa: null };
+      }
     },
 
     async procesarPendientes({ ahora, limite }) {

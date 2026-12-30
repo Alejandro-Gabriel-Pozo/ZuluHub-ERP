@@ -1,16 +1,25 @@
 import type { ReactNode } from "react";
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { conTitulo, pantallaDeOperacion } from "../../../../../../pantallas/operacion";
-import { cargarLaCuentaDeLaEstadia } from "../../../../../../servidor/cuenta-de-estadia";
+import {
+  cargarLaCuentaDeLaEstadia,
+  cargarLaDevolucionDeSena,
+} from "../../../../../../servidor/cuenta-de-estadia";
 import { quedaAlgoPorFacturar } from "../../../../../../servidor/factura-de-estadia";
 import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
 import { nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
+import { textosDeCobrar } from "../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
+import {
+  DevolverLaSena,
+  DevolverSinPermiso,
+} from "../../../../../../ui/plantillas/reservas/DevolverLaSena.cliente";
 import { armarLaCuenta } from "../../../../../../ui/plantillas/reservas/modelo-de-la-cuenta";
 import { PantallaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/PantallaDeLaCuenta";
 import { HojaDeAnularLaSena } from "../../../../../../ui/plantillas/reservas/HojaDeAnularLaSena.cliente";
 import { rutaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/rutas-de-reservas";
 import { anularSenaAccion } from "../../../acciones-de-anular-sena";
+import { devolverSenaAccion } from "../../../acciones-de-devolver-sena";
 import { pasarNochesAccion } from "../../../acciones-de-cuenta-de-estadia";
 
 const unico = (v: string | string[] | undefined): string => (typeof v === "string" ? v : "");
@@ -85,9 +94,67 @@ export default async function PaginaDeLaCuenta({
       };
       anular = hojaDe;
     }
+    // «Devolver» una seña: se ofrece a quien puede devolver; el tope, la caja y el estado del cobro los decide el servidor al enviar.
+    let devolver: ((cobroId: string, junto: ReactNode) => ReactNode) | undefined;
+    const paraDevolver =
+      cuenta.cobros === null
+        ? null
+        : await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
+    if (cuenta.cobros !== null && paraDevolver !== null && !paraDevolver.permitida) {
+      const devolvibles = new Set(cuenta.cobros.devolvibles);
+      const motivo = paraDevolver.motivo;
+      const sinPermiso = (cobroId: string, junto: ReactNode): ReactNode => (
+        <>
+          {motivo !== null && devolvibles.has(cobroId) ? (
+            <DevolverSinPermiso motivo={motivo} />
+          ) : null}
+          {junto}
+        </>
+      );
+      devolver = sinPermiso;
+    } else if (cuenta.cobros !== null) {
+      // Sin permiso para ver cajas o medios no se ofrece; la cuenta se muestra igual.
+      const hoja = await cargarLaDevolucionDeSena(contexto);
+      if (hoja.ok) {
+        const { jornadaActual, cajas: deLaSucursal, medios } = hoja.dato;
+        const cajas =
+          jornadaActual.estado !== "ABIERTA"
+            ? []
+            : deLaSucursal
+                .filter((c) => c.estado === "ABIERTA" && !c.jornadaVencida)
+                .map((c) => ({ cajaId: c.cajaId, etiqueta: c.nombre }));
+        const d = {};
+        const comunes = textosDeCobrar();
+        const textos = {
+          caja: texto(d, "cuenta_corriente.cobro.caja"),
+          sinElegirCaja: comunes.sinElegir,
+          sinCaja: texto(d, "ventas.error.caja_cerrada"),
+          abrirCaja: comunes.abrirCaja,
+          cancelar: texto(d, "caja.accion.cancelar"),
+        };
+        const devolvibles = new Set(cuenta.cobros.devolvibles);
+        const detalles = new Map(
+          cuenta.cobros.renglones.map((r) => [r.id, `${r.fecha} · ${r.importe}`]),
+        );
+        const accion = devolverSenaAccion.bind(null, estadiaId);
+        const hojaDe = (cobroId: string, junto: ReactNode): ReactNode => (
+          <DevolverLaSena
+            cobroId={cobroId}
+            detalle={detalles.get(cobroId) ?? ""}
+            cajas={cajas}
+            medios={medios}
+            textos={textos}
+            devolver={accion}
+            ofrecida={devolvibles.has(cobroId)}
+            junto={junto}
+          />
+        );
+        devolver = hojaDe;
+      }
+    }
     return conTitulo(
       cuenta.titulo,
-      <PantallaDeLaCuenta cuenta={cuenta} pasar={pasar} anular={anular} />,
+      <PantallaDeLaCuenta cuenta={cuenta} pasar={pasar} anular={anular} devolver={devolver} />,
     );
   });
 }

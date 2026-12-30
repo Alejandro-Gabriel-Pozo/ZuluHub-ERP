@@ -20,6 +20,7 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/caja/cuenta-corriente/[parteId]/anular-cobranza/[ingresoId]":
     "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/compensar": "/caja/cuenta-corriente/[parteId]",
+  "/caja/cuenta-corriente/[parteId]/saldo-inicial": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/saldo-a-favor": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/habilitar": "/caja/cuenta-corriente",
   "/caja/cuentas-de-cobro": "/cuenta",

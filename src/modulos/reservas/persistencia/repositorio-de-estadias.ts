@@ -306,6 +306,15 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
         salida_registrada_por: h.por,
         salida_registrada_en: h.en,
       }),
+    async canceladaEn(empresa, id) {
+      const f = await db
+        .selectFrom("estadia")
+        .select("cancelada_en")
+        .where("empresa_id", "=", empresa)
+        .where("id", "=", id)
+        .executeTakeFirst();
+      return f?.cancelada_en ?? null;
+    },
     cancelar: (empresa, id, h) =>
       transicion(empresa, id, "CONFIRMADA", {
         estado: "CANCELADA",

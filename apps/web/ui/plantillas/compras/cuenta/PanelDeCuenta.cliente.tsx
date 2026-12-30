@@ -44,10 +44,11 @@ import {
   PreguntasDelPedido,
   type PedidoDeLasFacturas,
 } from "./PreguntasDelPedido.cliente";
-import { ErrorDelPago } from "./ErrorDelPago";
-import { conLoQueSeVio, esElAvisoDeOtroPago } from "./lo-que-se-vio";
+import { conLoQueSeVio, esElAvisoDeOtroPago, sinNadaAvisado } from "./lo-que-se-vio";
 import { FacturasAElegir } from "./FacturasAElegir.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
+import { enviarConfirmando } from "../../caja/efectivo-negativo";
+import { RechazoDelPago, useAvisoDeCajaEnElPago } from "./AvisoDeCajaEnElPago";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
@@ -113,18 +114,21 @@ export function PanelDeCuenta({
       porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
-  const envio = useFormularioConReintento(conLoQueSeVio(accion, facturas), CUENTA_INICIAL);
+  const [avisado] = useState(sinNadaAvisado);
+  const envio = useFormularioConReintento(conLoQueSeVio(accion, facturas, avisado), CUENTA_INICIAL);
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
   useEffect(() => {
     if (ruta !== null) window.location.assign(ruta);
   }, [ruta]);
+  const escrito = { fecha, filas, retenciones, cajaId, motivoDeCaja };
+  const { aviso, esElDeCaja } = useAvisoDeCajaEnElPago(resultado, escrito);
   useEffect(() => {
     // Un rechazo puede ser porque otra persona ya actuó: la ficha de atrás se vuelve a leer (y la clave del intento se renueva).
     // Con el aviso de otro pago NO se vuelve a leer: lo elegido tiene que seguir ahí para poder registrar igual.
-    if (huboError && !esElAvisoDeOtroPago(resultado)) router.refresh();
-  }, [huboError, resultado, router]);
+    if (huboError && !esElAvisoDeOtroPago(resultado) && !esElDeCaja) router.refresh();
+  }, [huboError, resultado, router, esElDeCaja]);
 
   const titulo = tipo === "PAGO" ? textos.pagarACuenta : textos.registrarAnticipo;
   const filasDeFacturas: readonly FilaDeFacturaAbierta[] = facturas.map((f) => ({
@@ -133,7 +137,6 @@ export function PanelDeCuenta({
     elegida: elegidas[f.comprobanteId]?.elegida ?? false,
     importe: elegidas[f.comprobanteId]?.importe ?? "",
   }));
-  const escrito = { fecha, filas, retenciones, cajaId, motivoDeCaja };
   const aPreguntar = tipo === "PAGO" ? pedidosAPreguntar(pedidos, modo, elegidas) : [];
   const listo =
     tipo === "PAGO"
@@ -183,7 +186,7 @@ export function PanelDeCuenta({
         cerrable={!envio.enviando}
         etiquetaDeCerrar={textos.cerrar}
       >
-        <form action={envio.enviar} onReset={sinReiniciar}>
+        <form action={enviarConfirmando(aviso, envio.enviar)} onReset={sinReiniciar}>
           <ProveedorDeEnvioDeFormulario value={envio.enviando}>
             <Pila separacion={3}>
               {tipo === "PAGO" && avisaDiferencias(modo, facturas, elegidas) ? (
@@ -377,8 +380,9 @@ export function PanelDeCuenta({
                 }}
                 textos={textos}
               />
-              <ErrorDelPago resultado={resultado} />
+              <RechazoDelPago resultado={resultado} aviso={aviso} esElDeCaja={esElDeCaja} />
               <BotonesDeGuardarConReintento
+                aviso={aviso}
                 listo={listo}
                 envio={envio}
                 navegando={ruta !== null}

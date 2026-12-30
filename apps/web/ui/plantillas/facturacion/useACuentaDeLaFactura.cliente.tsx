@@ -34,8 +34,9 @@ export function useACuentaDeLaFactura({
   error,
   deshabilitado,
   alCambiar,
+  ofrecerImporte = true,
 }: Readonly<{
-  /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada. */
+  /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada y, a cuenta corriente, se avisa que no suma deuda. */
   directorio: DirectorioParaLaCuenta | null;
   condicionDeVenta: readonly string[];
   total: string;
@@ -45,6 +46,8 @@ export function useACuentaDeLaFactura({
   deshabilitado: boolean;
   /** Cualquier cambio descarta el resultado anterior: el próximo toque es otro intento. */
   alCambiar: () => void;
+  /** `false`: lo cobrado lo descuenta el servidor (una estadía con cobros): no hay importe que declarar. */
+  ofrecerImporte?: boolean;
 }>): Readonly<{
   cliente: ReactNode;
   importe: ReactNode;
@@ -57,7 +60,7 @@ export function useACuentaDeLaFactura({
   const aCuenta = aCuentaDeLaFactura({
     condicionDeVenta,
     clienteId: elegido?.id ?? null,
-    escrito,
+    escrito: ofrecerImporte ? escrito : null,
     total,
   });
   const rotuloDeLaCuenta = texto(
@@ -76,11 +79,17 @@ export function useACuentaDeLaFactura({
         {`${texto(diccionario, "fiscal.pantalla.condicion_de_venta_cuenta_corriente")}: ${texto(diccionario, "cuenta_corriente.estado.suspendida")}`}
       </Aviso>
     ) : null;
+  // DEC-CCL-047: la empresa todavía no carga las facturas a cuenta (sin fecha de corte). Avisa y deja seguir, al elegir la condición y otra vez al emitir.
+  const noSumaDeuda =
+    directorio === null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
+      <Aviso tono="aviso">{texto(diccionario, "fiscal.pantalla.aviso_no_suma_deuda")}</Aviso>
+    ) : null;
   return {
     valido: aCuenta.valido,
     pedido: aCuenta.pedido,
     cliente:
-      directorio !== null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
+      noSumaDeuda ??
+      (directorio !== null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
         <>
           <ElegirClienteDelDirectorio
             buscar={directorio.buscar}
@@ -98,25 +107,28 @@ export function useACuentaDeLaFactura({
           />
           {aviso}
         </>
-      ) : null,
+      ) : null),
     importe:
-      aCuenta.importe === null || elegido === null ? null : (
+      noSumaDeuda ??
+      (aCuenta.importe === null || elegido === null ? null : (
         <section className={estilos["tarjeta"]} aria-label={rotuloDeLaCuenta}>
           <p className={estilos["rotulo"]}>{rotuloDeLaCuenta}</p>
           <p className={estilos["dato"]}>{nombreConDocumento(elegido)}</p>
           {aviso}
-          <CampoImporte
-            dato="importe-a-cuenta-de-la-factura"
-            etiqueta={texto(diccionario, "fiscal.pantalla.emitir_importe_a_cuenta")}
-            valor={aCuenta.importe}
-            error={aCuenta.valido ? undefined : error}
-            deshabilitado={deshabilitado}
-            alCambiar={(valor) => {
-              setEscrito(valor);
-              alCambiar();
-            }}
-          />
+          {ofrecerImporte ? (
+            <CampoImporte
+              dato="importe-a-cuenta-de-la-factura"
+              etiqueta={texto(diccionario, "fiscal.pantalla.emitir_importe_a_cuenta")}
+              valor={aCuenta.importe}
+              error={aCuenta.valido ? undefined : error}
+              deshabilitado={deshabilitado}
+              alCambiar={(valor) => {
+                setEscrito(valor);
+                alCambiar();
+              }}
+            />
+          ) : null}
         </section>
-      ),
+      )),
   };
 }

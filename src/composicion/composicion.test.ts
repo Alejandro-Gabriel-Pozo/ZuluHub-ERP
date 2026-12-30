@@ -61,6 +61,8 @@ import { DECLARACIONES_DE_COBRO_A_CUENTA } from "./cobro-a-cuenta";
 import {
   DECLARACIONES_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_COMPENSACION,
+  DECLARACIONES_DE_SALDO_INICIAL,
+  DECLARACIONES_DE_CONSULTAS_DE_SALDO_INICIAL,
   DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA,
   DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA,
   DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION,
@@ -726,6 +728,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   casosDeUsoDeReservas: { conGuard: DECLARACIONES_DE_RESERVAS },
   cobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   anulacionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
+  devolucionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   consultasDeReservas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_RESERVAS },
   // T2 de Reservas: las tarifas; cada caso y consulta exige su acción de `reservas` (módulo interno, D-32) dentro de su transacción.
   casosDeUsoDeTarifas: { conGuard: DECLARACIONES_DE_TARIFAS },
@@ -737,6 +740,9 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeLaCobranzaACuenta: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA },
   lecturasDeCobrarDeuda: { conGuard: DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA },
   compensacion: { conGuard: DECLARACIONES_DE_COMPENSACION },
+  saldoInicial: {
+    conGuard: { ...DECLARACIONES_DE_SALDO_INICIAL, ...DECLARACIONES_DE_CONSULTAS_DE_SALDO_INICIAL },
+  },
   cargaDeFacturas: {
     sinGuard:
       "Solo dice si la empresa carga sola las facturas a cuenta (un sí o no de sus ajustes); no lee ni escribe datos.",

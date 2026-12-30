@@ -50,10 +50,10 @@ import type {
  *    clientes activos que se pudieron leer. El cliente vinculado se nombra si se pudo leer; el titular de una habitación, solo si no es el de la primera.
  */
 
-/** Lo que entrega la composición (`src/composicion/reserva-web.ts`, que la interfaz no importa). */
 export type DatosDeLaReserva = Readonly<{
   id: string;
   hoy: string;
+  jornada: string;
   numero: number;
   huesped: Readonly<{
     titular: string;
@@ -84,6 +84,7 @@ export type DatosDeLaReserva = Readonly<{
     motivoSinConsumos?: string | null | undefined;
     avisarDocumento?: boolean | undefined;
     porCobrar?: boolean | undefined;
+    senaPendiente?: boolean | undefined;
     version: number;
     habitacionId: string;
     titular: string;
@@ -95,8 +96,7 @@ export type DatosDeLaReserva = Readonly<{
     camaId: string | null;
     parteId: string | null;
     precio: PrecioLeido | null;
-    /** En la casa: la salida que queda si se registra hoy (la calcula el servidor). */
-    salidaSiSaleHoy?: string | null | undefined;
+    salidaSiSaleHoy?: string | null | undefined; // La calcula el servidor.
   }>[];
 }>;
 
@@ -155,7 +155,7 @@ function documentoDelTitular(
 }
 
 function botonesDe(
-  e: Habitacion,
+  e: Habitacion & Readonly<{ hoy: string }>,
   ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   d: DiccionarioResuelto,
 ): BotonDeLaHabitacion[] {
@@ -164,7 +164,7 @@ function botonesDe(
       ...(puede(ofertas.registrarEntrada)
         ? [{ accion: "entrada", texto: texto(d, "reservas.reserva.registrar_entrada") } as const]
         : []),
-      ...(puede(ofertas.noSePresento)
+      ...(puede(ofertas.noSePresento) && e.entrada <= e.hoy // Antes, el servidor lo rechaza.
         ? [{ accion: "no_show", texto: texto(d, "reservas.reserva.no_se_presento") } as const]
         : []),
       ...(puede(ofertas.cancelarEstadia)
@@ -250,7 +250,7 @@ function tarjetaDe(
   const cliente = e.parteId === null ? undefined : extras.clientes?.find((c) => c.id === e.parteId);
   const estado = ESTADOS[e.estado];
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
-  const botones = botonesDe(e, ofertas, d);
+  const botones = botonesDe({ ...e, hoy: datos.jornada }, ofertas, d);
   return {
     id: e.id,
     titulo: tituloDeLaHabitacion(e.habitacion, d),

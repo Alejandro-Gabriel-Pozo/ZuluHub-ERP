@@ -497,7 +497,7 @@ describe("migración 0106: cuenta del cliente", () => {
   });
 
   describe("siembra de las clases A_COBRAR", () => {
-    it("las tres clases existen con el signo y los indicadores del brief; las demás no (salvo las dos que suma 0182, la que suma 0198, la que suma 0209, la que suma 0211 y la que suma 0310)", async () => {
+    it("las tres clases existen con el signo y los indicadores del brief; las demás no (salvo las dos que suma 0182, la que suma 0198, la que suma 0209, la que suma 0211, la que suma 0277 y la que suma 0310)", async () => {
       if (base === null) return;
       const r = await dueno.query<{
         clase: string;
@@ -541,6 +541,15 @@ describe("migración 0106: cuenta del cliente", () => {
           exige_detalle: false,
           admite_vencimiento: false,
         },
+        // 0312 siembra la penalidad por cancelar.
+        {
+          clase: "PENALIDAD_DE_RESERVA",
+          signo: "+",
+          exige_detalle: false,
+          admite_vencimiento: false,
+        },
+        // 0277 siembra el saldo inicial de un cliente; la prueba `cuenta-corriente-saldo-inicial.test.ts`.
+        { clase: "SALDO_INICIAL", signo: "+", exige_detalle: false, admite_vencimiento: true },
         { clase: "SENA", signo: "-", exige_detalle: false, admite_vencimiento: false },
       ]);
     });

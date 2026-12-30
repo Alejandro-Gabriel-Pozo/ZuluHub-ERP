@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Textos al cancelar: «Seña de la reserva cancelada», «Devolver», «Retener», «Pendiente de resolver», «Devuelto», «Dejar a favor del cliente» y «Propuesto según la política del hotel».",
-  "que_cambia": "«Dejar a favor del cliente» solo aparece si está identificado. Los aprueba el dueño, no el orquestador; cualquier otro texto de esta pantalla se le pasa. Sin construir.",
+  "que_cambia": "«Dejar a favor del cliente» solo si está identificado. Textos nuevos de esta pantalla se le pasan al dueño. En uso: «Devuelto» en Cobros y «Pendiente de resolver» en la reserva cancelada. El resto, sin construir.",
   "donde": "Dueño 29/12/2026, acta A-103 punto 7."
 }

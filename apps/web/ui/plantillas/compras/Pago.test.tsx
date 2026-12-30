@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
+import { pasarLaEsperaDelAviso, sostenerEnter } from "../../pruebas/tecla-sostenida";
 import { conReinicio, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { PantallaDeFichaDeCompra } from "./ficha/PantallaDeFichaDeCompra";
 import type { FichaDeCompraParaLaPantalla } from "./ficha/modelo-de-ficha-de-compra";
@@ -109,6 +110,79 @@ const PAGADA = {
 };
 
 describe("FormularioDeDeclararPago", () => {
+  it("la caja quedaría bajo cero: avisa; «Registrar igual» reenvía confirmando y «Corregir» descarta el aviso (DEC-CAJ-169)", async () => {
+    const aviso: ResultadoDeDeclararPago = {
+      estado: "ERROR",
+      error: {
+        codigo: "CAJA_EFECTIVO_NEGATIVO_AVISA",
+        clave: "caja.error.efectivo_negativo_avisa",
+        presentacion: "AVISO",
+        parametros: { saldo: "-1420.00" },
+      } as never,
+    };
+    const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(aviso));
+    await render(
+      <FormularioDeDeclararPago
+        accion={accion}
+        importe="$ 2.420,00"
+        hoy="2026-11-24"
+        cajas={CAJAS}
+        admiteEfectivo
+        textos={textosDelFormulario()}
+      />,
+    );
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "EFECTIVO");
+    await userEvent.selectOptions(page.getByLabelText("Caja"), CAJAS[0]?.cajaId ?? "");
+    await userEvent.fill(page.getByLabelText("Motivo"), "Pago de la factura");
+    tocar(page.getByRole("button", { name: "Declarar pago" }));
+    const igual = page.getByRole("button", { name: "Registrar igual" });
+    await expect.element(igual).toBeVisible();
+    await expect.element(page.getByText("Revisá el importe antes de seguir")).toBeVisible();
+    expect((accion.mock.calls[0]?.[1] as FormData).get("confirmaEfectivoNegativo")).toBeNull();
+    await pasarLaEsperaDelAviso();
+    tocar(page.getByRole("button", { name: "Corregir" }));
+    await expect.element(page.getByRole("button", { name: "Declarar pago" })).toBeVisible();
+    tocar(page.getByRole("button", { name: "Declarar pago" }));
+    await expect.element(igual).toBeVisible();
+    await pasarLaEsperaDelAviso();
+    tocar(igual);
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
+    expect((accion.mock.calls[2]?.[1] as FormData).get("confirmaEfectivoNegativo")).toBe("si");
+  });
+
+  it("la caja quedaría bajo cero: un Enter sostenido sobre «Declarar pago» avisa y no confirma", async () => {
+    const aviso: ResultadoDeDeclararPago = {
+      estado: "ERROR",
+      error: {
+        codigo: "CAJA_EFECTIVO_NEGATIVO_AVISA",
+        clave: "caja.error.efectivo_negativo_avisa",
+        presentacion: "AVISO",
+        parametros: { saldo: "-1420.00" },
+      } as never,
+    };
+    const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(aviso));
+    await render(
+      <FormularioDeDeclararPago
+        accion={accion}
+        importe="$ 2.420,00"
+        hoy="2026-11-24"
+        cajas={CAJAS}
+        admiteEfectivo
+        textos={textosDelFormulario()}
+      />,
+    );
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "EFECTIVO");
+    await userEvent.selectOptions(page.getByLabelText("Caja"), CAJAS[0]?.cajaId ?? "");
+    await userEvent.fill(page.getByLabelText("Motivo"), "Pago de la factura");
+    const enviar = page.getByRole("button", { name: "Declarar pago" });
+    await expect.element(enviar).toBeEnabled();
+    (enviar.element() as HTMLElement).focus();
+    await sostenerEnter();
+    await expect.element(page.getByRole("button", { name: "Registrar igual" })).toBeVisible();
+    const confirmadas = accion.mock.calls.map(([, d]) => d.get("confirmaEfectivoNegativo"));
+    expect(confirmadas).toEqual([null]);
+  });
+
   it("sin el módulo Caja no se ofrece «Efectivo», y la transferencia se declara como siempre", async () => {
     const accion = vi.fn<AccionDeDeclarar>(() => Promise.resolve(DECLARAR_PAGO_INICIAL));
     await render(

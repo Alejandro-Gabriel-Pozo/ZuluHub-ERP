@@ -51,12 +51,13 @@ export type DatosDeContextoDeTrabajoDeUnaPersona = Readonly<{
   empresaId: EmpresaId;
   /** La persona a cuyo nombre queda registrado lo que hace el trabajo (la que originó el hecho). */
   personaId: PersonaId;
+  /** La marca del tenant de la empresa (`marcaDeLaEmpresaEnTx`): sin ella no se lee el rol de la persona y todo permiso se rechaza. */
+  marcaDeEntrada: MarcaComercialId;
   ahora: Date;
 }>;
 
 /**
- * Un trabajo en segundo plano que registra algo a nombre de la persona que lo originó (por ejemplo, la nota de crédito que bajó la deuda de un cliente queda a nombre de quien la emitió, C1). No entra por la puerta de
- * ninguna marca (`marcaDeEntrada: null`, como el sistema): lo único que cambia respecto de uno de sistema es el actor, que el libro y la auditoría exigen. Quien lo usa tiene que haber comprobado antes que la persona
+ * Un trabajo en segundo plano que registra algo a nombre de la persona que lo originó (por ejemplo, la nota de crédito que bajó la deuda de un cliente queda a nombre de quien la emitió, C1). Sus permisos son los de esa persona, leídos con la marca de la empresa; no es un pedido entrado por una puerta, la marca la pone el servidor. Quien lo usa tiene que haber comprobado antes que la persona
  * sigue teniendo acceso a la empresa; esta función no lo hace.
  */
 export function contextoDeTrabajoDeUnaPersona(
@@ -67,7 +68,7 @@ export function contextoDeTrabajoDeUnaPersona(
     tipo: "OPERATIVO",
     empresaId: datos.empresaId,
     personaId: datos.personaId,
-    marcaDeEntrada: null,
+    marcaDeEntrada: datos.marcaDeEntrada,
     ahora: datos.ahora,
   };
 }

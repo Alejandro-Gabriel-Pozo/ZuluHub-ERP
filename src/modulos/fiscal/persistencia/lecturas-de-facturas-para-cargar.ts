@@ -26,11 +26,15 @@ export type FacturaParaCargar = Readonly<{
   estado: EstadoDeComprobanteArca;
   /** De dónde nace (`MANUAL`, `ESTADIA`, o el origen de una venta). */
   origenTipo: string;
+  /** El id de ese origen: en una estadía, el de su facturación. */
+  origenId: string;
   /**
    * Lo que esta factura deja en la cuenta corriente: el total o, si se cobró una parte, lo que falta (0276). `null` si no deja deuda propia: la condición de venta no es «cuenta corriente», o nace de una
    * venta (su cargo ya sale de ella).
    */
   aCuenta: Importe | null;
+  /** `true` si no se declaró un importe a cuenta menor (0276): lo cobrado todavía no está contado. */
+  aCuentaEsElTotal: boolean;
   /** El cliente del directorio que figura como receptor; `null` si se emitió sin elegirlo. */
   clienteId: string | null;
   /** La persona que la emitió (el comprobante la guarda): el actor de lo que se asienta por ella. */
@@ -99,6 +103,7 @@ export function crearLecturasDeFacturasParaCargar(
           "tipo_comprobante",
           "estado",
           "origen_tipo",
+          "origen_id",
           "moneda",
           "total",
           "importe_a_cuenta",
@@ -124,11 +129,13 @@ export function crearLecturasDeFacturasParaCargar(
         id: comprobanteId(f.id),
         estado: deLaLista(ESTADOS_DE_COMPROBANTE_ARCA, f.estado, "estado de comprobante"),
         origenTipo: f.origen_tipo,
+        origenId: f.origen_id,
         aCuenta:
           ORIGENES_QUE_SE_CARGAN.includes(f.origen_tipo) &&
           f.condicion_de_venta?.includes("CUENTA_CORRIENTE") === true
             ? importeDesdeTexto(moneda(f.moneda), f.importe_a_cuenta ?? f.total)
             : null,
+        aCuentaEsElTotal: f.importe_a_cuenta === null,
         clienteId: f.receptor_parte_id,
         emitidaPor: personaId(f.creado_por),
         sucursalId: f.sucursal_id === null ? null : sucursalId(f.sucursal_id),

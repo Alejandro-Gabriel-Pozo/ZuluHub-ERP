@@ -56,6 +56,7 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
 const DATOS: DatosDeLaReserva = {
   id: "11111111-1111-4111-8111-111111111111",
   hoy: "2026-12-13",
+  jornada: "2026-12-13",
   numero: 17,
   huesped: {
     titular: "Pérez, Ana",
@@ -240,6 +241,29 @@ describe("armarLaReserva", () => {
       t.botones.map((b) => b.texto),
     );
     expect(textos).toEqual(["Registrar entrada", "No se presentó", "Cancelar", "Registrar salida"]);
+  });
+
+  it("una cancelada muestra «Ver cuenta» y «Pendiente de resolver» solo si su seña está sin resolver y se pueden ver cuentas", () => {
+    const de = (senaPendiente: boolean, verCuenta: boolean) =>
+      armarLaReserva(
+        {
+          ...DATOS,
+          habitaciones: [habitacion({ estado: "CANCELADA", senaPendiente })],
+        },
+        { ...TODAS, verCuenta },
+      ).habitaciones.tarjetas[0]?.cuenta;
+    expect(de(true, true)?.aviso).toBe("Pendiente de resolver");
+    expect(de(false, true)).toBeNull();
+    expect(de(true, false)).toBeNull();
+  });
+
+  it("«No se presentó» no se ofrece antes del día de la entrada", () => {
+    const acciones = (hoy: string) =>
+      armarLaReserva({ ...DATOS, jornada: hoy }, TODAS)
+        .habitaciones.tarjetas.find((t) => t.id === "e1")
+        ?.botones.map((b) => b.accion);
+    expect(acciones("2026-12-11")).toEqual(["entrada", "cancelar"]);
+    expect(acciones("2026-12-12")).toContain("no_show");
   });
 
   it("cada botón sale solo con el permiso de SU acción", () => {

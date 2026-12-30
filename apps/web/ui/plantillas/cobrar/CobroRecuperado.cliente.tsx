@@ -1,6 +1,6 @@
 "use client";
 
-import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
+import { PantallaDeCobroConCaja } from "./PantallaDeCobroConCaja.cliente";
 import type { PropsDePantallaDeCobro } from "./props-de-la-pantalla-de-cobro";
 import type { CobroRecuperado, RegistroDelCobro } from "./useCobroRegistrado.cliente";
 
@@ -27,7 +27,7 @@ export function VistaDelCobroRecuperado({
   ...resto
 }: Props) {
   return (
-    <PantallaDeCobro
+    <PantallaDeCobroConCaja
       {...resto}
       cuenta={[]}
       total={recuperado.venta.total}

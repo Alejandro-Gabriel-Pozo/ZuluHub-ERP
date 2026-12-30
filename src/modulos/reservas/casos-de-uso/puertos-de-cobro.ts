@@ -99,6 +99,8 @@ export interface DevolucionDeSenaParaReservas<Tx, E> {
       cuentaDeCobroId: string | null;
       importe: ImporteJson;
       motivo: string;
+      /** Los avisos de la caja que la persona ya confirmó. */
+      confirmaciones?: readonly string[] | undefined;
     }>,
   ): Promise<Resultado<DevolucionDeSena, E>>;
   /** Traduce los choques de Caja y vuelve a correr UNA vez lo que chocó con otro pedido igual hecho a la vez. */
@@ -107,4 +109,23 @@ export interface DevolucionDeSenaParaReservas<Tx, E> {
   ): Promise<Resultado<T, F | E | ErrorDePersistencia>>;
   /** Los reintentos que pide la sesión de caja. */
   reintentos: number;
+}
+
+export interface RetencionDeSenaParaReservas<Tx, E> {
+  /** Carga la penalidad en la cuenta del cliente, imputada a la seña, en la transacción de quien llama. Quien llama ya exigió los permisos. */
+  retenerEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ ingresoId: string; resolucionId: string; importe: Importe }>,
+  ): Promise<Resultado<Readonly<{ asientoId: string }>, E>>;
+  /** Anula ese cargo con su espejo: la seña vuelve a quedar libre. */
+  anularEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: Readonly<{ asientoId: string; clave: string }>,
+  ): Promise<Resultado<Readonly<{ asientoId: string }>, E>>;
+  /** Vuelve a correr UNA vez lo que chocó con otro pedido igual hecho a la vez (el doble clic). */
+  repetirSiOtroGano<T, F>(
+    correr: () => Promise<Resultado<T, F | ErrorDePersistencia>>,
+  ): Promise<Resultado<T, F | ErrorDePersistencia>>;
 }

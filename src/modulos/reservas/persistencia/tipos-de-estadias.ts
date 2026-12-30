@@ -111,6 +111,8 @@ export type EstadiaDeLaLista = Estadia &
  * violación, no una lectura previa. Cada cambio de estado es un `UPDATE` condicionado al estado de partida (0 filas = ya no estaba así, nunca un éxito); no se borra nada.
  */
 export interface RepositorioDeEstadias extends RepositorioDeEstadiasCliente {
+  /** Cuándo se canceló; `null` si no está cancelada. */
+  canceladaEn(empresa: EmpresaId, id: string): Promise<Date | null>;
   /** `undefined` si ya había una estadía con ese id. */
   insertar(empresa: EmpresaId, alta: AltaDeEstadia): Promise<Estadia | undefined>;
   /** Las noches de la ocupación, `[desde, hasta)`. Una superposición con otra ocupación vigente de la habitación sale como `Superposicion`. */

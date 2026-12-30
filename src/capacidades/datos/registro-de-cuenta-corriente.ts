@@ -22,6 +22,7 @@ const PROPOSITO_DE_COBRAR_DEUDA = (para: string): Proposito => ({
     "Pedernal-docs/11-especificaciones/briefs/cuenta-corriente/PR-CC-1-ficha-del-cliente-y-clases-a-cobrar.md (cobrar lo que el cliente debe); la pantalla la decidió el dueño el 25/12/2026: arquitectura/decisiones/registro/DEC-CCL-030.json",
 });
 const COBRAR_LA_ESTADIA = "apps/web/ui/plantillas/reservas/HojaDelCobroDeLaEstadia.cliente.tsx";
+const DEVOLVER_LA_SENA = "apps/web/ui/plantillas/reservas/DevolverLaSena.cliente.tsx";
 const VENDER = "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx";
 const SALDO_A_FAVOR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoAFavor.cliente.tsx";
 const ANULAR_COBRANZA =
@@ -38,6 +39,12 @@ const PROPOSITO_DE_COMPENSAR = (para: string): Proposito => ({
   para,
   fuente:
     "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (cuenta corriente de la parte) y arquitectura/decisiones/registro/DEC-CCL-023.json (compensar las dos cuentas de una parte; se anula entera)",
+});
+const SALDO_INICIAL = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoInicial.cliente.tsx";
+const PROPOSITO_DEL_SALDO_INICIAL = (para: string): Proposito => ({
+  para,
+  fuente:
+    "arquitectura/decisiones/autorizaciones-del-dueno.md (A-115, punto 3) y arquitectura/decisiones/registro/DEC-CCL-054.json; quién: gerente o administrador (cuenta_corriente.cargar_saldo_inicial)",
 });
 const REQUIERE_CUENTA_CORRIENTE = {
   modulo: "cuenta_corriente",
@@ -165,9 +172,25 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
         fuente:
           "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (revisión 3: todo cobro entra en el turno abierto de quien lo carga) y la maqueta T1b-2 «Cobrar a cuenta»; arquitectura/decisiones/registro/DEC-CCL-011.json",
       },
+      {
+        para: "Caja abierta de la sucursal de trabajo de donde sale la devolución de una seña (pantalla «Cuenta de la estadía»), cuando hay más de una abierta.",
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md (dueño, 28/12/2026, acta A-85: se devuelve con lo que ya existe en Caja); arquitectura/decisiones/registro/DEC-RES-121.json",
+      },
     ],
-    consumidores: [COBRAR_A_CUENTA, COBRANZA_A_CUENTA, COBRAR_DEUDA, COBRAR_LA_ESTADIA],
-    ponerPor: ["tickets.cobrar", "cuenta_corriente.cobrar_a_cuenta", "reservas.registrar_cobro"],
+    consumidores: [
+      COBRAR_A_CUENTA,
+      COBRANZA_A_CUENTA,
+      COBRAR_DEUDA,
+      COBRAR_LA_ESTADIA,
+      DEVOLVER_LA_SENA,
+    ],
+    ponerPor: [
+      "tickets.cobrar",
+      "cuenta_corriente.cobrar_a_cuenta",
+      "reservas.registrar_cobro",
+      "devoluciones.registrar",
+    ],
     requiere: { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] },
   },
   "saldo-a-favor-a-aplicar": {
@@ -262,6 +285,28 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
     ],
     consumidores: [VENDER],
     ponerPor: ["cuenta_corriente.cargar_a_cuenta"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "importe-del-saldo-inicial": {
+    ficha: "src/primitivas/dinero/forma-del-importe.ts",
+    propositos: [
+      PROPOSITO_DEL_SALDO_INICIAL(
+        "Lo que el cliente ya debía cuando la empresa empezó a usar el sistema: más que cero; queda un solo saldo inicial vigente por cliente.",
+      ),
+    ],
+    consumidores: [SALDO_INICIAL],
+    ponerPor: ["cuenta_corriente.cargar_saldo_inicial"],
+    requiere: REQUIERE_CUENTA_CORRIENTE,
+  },
+  "motivo-de-anulacion-del-saldo-inicial": {
+    ficha: "src/modulos/caja/dominio/texto.ts",
+    propositos: [
+      PROPOSITO_DEL_SALDO_INICIAL(
+        "Motivo, obligatorio, con el que se anula un saldo inicial mal cargado: queda junto al registro y en la auditoría.",
+      ),
+    ],
+    consumidores: [SALDO_INICIAL],
+    ponerPor: ["cuenta_corriente.cargar_saldo_inicial"],
     requiere: REQUIERE_CUENTA_CORRIENTE,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

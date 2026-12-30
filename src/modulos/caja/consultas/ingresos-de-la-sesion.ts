@@ -2,6 +2,7 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { esPropioDeHoy } from "../propio-de-hoy";
 import type { TipoDeMedio } from "../estados";
 import { exigirPermisoDeConsulta, sesionParaMirar, type ErrorDeConsultaDeSesion } from "./comun";
 import type { DependenciasDeConsultasDeCaja } from "./contrato";
@@ -17,6 +18,12 @@ export type IngresoVisto = Readonly<{
   /** Quién pagó; `null`: «sin identificar». */
   quienPago: string | null;
   anulado: boolean;
+  /** Lo cargó hoy quien está mirando: puede anularlo aunque sea efectivo y no pueda devolver (DEC-CAJ-160). El servidor decide igual al enviar. */
+  propioDeHoy: boolean;
+  /** Es el cobro de una estadía: se anula o devuelve desde Reservas, no desde esta lista. */
+  deReserva: boolean;
+  /** Está en la cuenta de un cliente: se anula desde Cuenta corriente, no desde esta lista. */
+  deCuentaCorriente: boolean;
   /** Lo devuelto hasta ahora; cero si nada. */
   devuelto: ImporteJson;
   medios: readonly Readonly<{
@@ -57,6 +64,17 @@ export function armarIngresosDeLaSesion({ transacciones, reglas }: DependenciasD
           sesion.valor.id,
           MAXIMO_DE_INGRESOS_POR_PEDIDO + 1,
         );
+        const deReserva = await tx.ingresosDeReserva(
+          contexto.empresaId,
+          filas.map((i) => i.id),
+        );
+        if (tx.ingresosConAsientoVigente === undefined) {
+          throw new Error("invariante rota: falta el puerto ingresosConAsientoVigente");
+        }
+        const enCuenta = await tx.ingresosConAsientoVigente(
+          contexto.empresaId,
+          filas.map((i) => i.id),
+        );
         return ok({
           ingresos: filas.slice(0, MAXIMO_DE_INGRESOS_POR_PEDIDO).map((i) => ({
             id: i.id,
@@ -64,8 +82,16 @@ export function armarIngresosDeLaSesion({ transacciones, reglas }: DependenciasD
             concepto: i.concepto,
             quienPago: i.terceroNombre,
             anulado: i.anulado,
+            propioDeHoy: esPropioDeHoy(
+              { por: i.registradoPor, en: i.registradoEn },
+              contexto.personaId,
+              contexto.ahora,
+              sesion.valor,
+            ),
             devuelto: importeAJson(i.devuelto),
             medios: i.medios,
+            deReserva: deReserva.has(i.id),
+            deCuentaCorriente: enCuenta.has(i.id),
           })),
           hayMas: filas.length > MAXIMO_DE_INGRESOS_POR_PEDIDO,
         });

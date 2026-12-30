@@ -677,6 +677,40 @@ describe.skipIf(base === null)("reservas: estadías", () => {
       expect(await auditorias(m, "ESTADIA_NO_SHOW", e.id)).toBe(1);
       valor(await crear(hab, { entrada: dia(2), salida: dia(4) }));
     });
+
+    it("«no se presentó» con corte 04:00: hasta las 03:59 del día siguiente solo el gerente; desde las 04:00 también recepción, y dos a la vez dejan una marca", async () => {
+      const operador = await sumarPersonaDeReservas(dueno, m, "OPERADOR");
+      const administrador = await sumarPersonaDeReservas(dueno, m, "ADMINISTRADOR");
+      const corte = (hora: string) =>
+        dueno.query("update sucursal set hora_de_corte = $2 where id = $1", [m.sucursal, hora]);
+      const local = (d: number, hora: string) => new Date(`${dia(d)}T${hora}:00-03:00`);
+      await corte("04:00");
+      try {
+        const hab = await habitacion();
+        const e = valor(await crear(hab, { entrada: dia(2), salida: dia(4) })).estadia;
+        const marcar = (quien: typeof operador, ahora: Date) =>
+          casos.marcarNoShow(quien(ahora), { estadiaId: e.id });
+        // 02:00 del día de la entrada todavía es la jornada anterior: ni gerencia.
+        expect(error(await marcar(m.ctx, local(2, "02:00")))).toBe("NO_SHOW_ANTICIPADO");
+        for (const ahora of [local(2, "12:00"), local(3, "03:59")]) {
+          expect(error(await marcar(operador, ahora))).toBe("SIN_PERMISO");
+          expect(error(await marcar(administrador, ahora))).toBe("SIN_PERMISO");
+        }
+        expect(await estadoDe(e.id)).toBe("CONFIRMADA");
+        const [a, b] = await Promise.all([
+          marcar(operador, local(3, "04:00")),
+          marcar(m.ctx, local(3, "04:00")),
+        ]);
+        expect([valor(a).yaEstaba, valor(b).yaEstaba].sort()).toEqual([false, true]);
+        expect(await auditorias(m, "ESTADIA_NO_SHOW", e.id)).toBe(1);
+
+        const otra = valor(await crear(hab, { entrada: dia(2), salida: dia(4) })).estadia;
+        valor(await casos.marcarNoShow(m.ctx(local(3, "03:59")), { estadiaId: otra.id }));
+        expect(await estadoDe(otra.id)).toBe("NO_SHOW");
+      } finally {
+        await corte("00:00");
+      }
+    });
   });
 
   describe("reprogramar", () => {

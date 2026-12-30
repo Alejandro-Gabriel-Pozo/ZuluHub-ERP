@@ -2,6 +2,8 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { importeDesdeTexto } from "../../../../../src/primitivas/dinero/importe";
+import { ARS } from "../../../../../src/primitivas/dinero/moneda";
 import { fechaParaMostrar } from "../../../../../src/primitivas/tiempo/fecha-para-mostrar";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
@@ -37,6 +39,9 @@ export type CuentaLeida = Readonly<{
         anulado?: boolean;
         /** Lo dice el servidor: caja abierta y sin factura. */
         sePuedeAnular?: boolean;
+        /** Lo dice el servidor: es una seña, sin factura y con algo sin devolver. */
+        sePuedeDevolver?: boolean;
+        devuelto?: string;
       }>[]
     | undefined;
   cargos: readonly Readonly<{
@@ -82,6 +87,8 @@ export type CuentaArmada = Readonly<{
     renglones: readonly RenglonArmado[];
     /** Los que todavía se pueden anular (quien mira decide si se ofrece). */
     anulables: readonly string[];
+    /** Los que todavía se pueden devolver (quien mira decide si se ofrece). */
+    devolvibles: readonly string[];
   }> | null;
   /** «Emitir factura»; `null` si no hay nada en la cuenta o quien mira no puede emitir. */
   facturar: Readonly<{ texto: string; href: string }> | null;
@@ -204,11 +211,14 @@ export function armarLaCuenta(
               id: c.id,
               fecha: fecha(c.fecha),
               importe: formatearImporte(c.importe),
-              descripcion: c.anulado ? texto(d, "ventas.ticket.anulado") : "",
+              descripcion: notaDelCobro(c, d),
               desde: null,
             })),
             anulables: (cuenta.cobros ?? [])
               .filter((c) => c.sePuedeAnular === true)
+              .map((c) => c.id),
+            devolvibles: (cuenta.cobros ?? [])
+              .filter((c) => c.sePuedeDevolver === true)
               .map((c) => c.id),
           },
     noches: {
@@ -221,6 +231,18 @@ export function armarLaCuenta(
     bloqueo,
     volver,
   };
+}
+
+/** «Anulado», o cuánto se devolvió; vacío si el cobro está entero. */
+function notaDelCobro(
+  c: NonNullable<CuentaLeida["cobros"]>[number],
+  d: DiccionarioResuelto,
+): string {
+  if (c.anulado === true) return texto(d, "ventas.ticket.anulado");
+  const devuelto = c.devuelto ?? "0.00";
+  return importeDesdeTexto(ARS, devuelto).unidades > 0n
+    ? `${texto(d, "reservas.cuenta.devuelto")} ${formatearImporte(devuelto)}`
+    : "";
 }
 
 const sinClienteNiCuenta = (cuenta: CuentaLeida): boolean =>

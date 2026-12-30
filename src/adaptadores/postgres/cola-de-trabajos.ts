@@ -154,6 +154,34 @@ export function crearColaDePostgres(db: Kysely<ColaDb>): ColaDeTrabajos {
       return filas.flatMap((f) => (f.empresa_id === null ? [] : [aEmpresaId(f.empresa_id)]));
     },
 
+    async adelantarPorPrefijo(empresa, prefijo, ahora) {
+      if (prefijo === "")
+        throw new RangeError("adelantarPorPrefijo: el prefijo no puede estar vacío");
+      // `starts_with` y no `LIKE`: un `_` o un `%` del prefijo no son comodines.
+      const filas = await db
+        .updateTable("trabajo")
+        .set({ proximo_intento: ahora })
+        .where("empresa_id", "=", empresa)
+        .where("estado", "=", "PENDIENTE")
+        .where(sql<boolean>`starts_with(clave_idempotencia, ${prefijo})`)
+        .returning("id")
+        .execute();
+      return filas.map((f) => f.id);
+    },
+
+    async causaPendiente(ids) {
+      if (ids.length === 0) return null;
+      const fila = await db
+        .selectFrom("trabajo")
+        .select("ultimo_error")
+        .where("id", "in", [...ids])
+        .where("estado", "in", ["PENDIENTE", "FALLIDO"])
+        .where("ultimo_error", "is not", null)
+        .limit(1)
+        .executeTakeFirst();
+      return fila?.ultimo_error ?? null;
+    },
+
     async idsPorClaves(empresa, claves) {
       if (claves.length === 0) return [];
       const filas = await db

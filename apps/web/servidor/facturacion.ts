@@ -51,6 +51,7 @@ import { conLaEmpresa } from "./con-la-empresa";
 import { web } from "./composicion";
 import { COOKIE_DE_SUCURSAL, OPCIONES_DE_COOKIE_DE_SUCURSAL } from "./cookies";
 import { despacharPorClavesDespuesDeConfirmar } from "./despacho-inmediato";
+import { intentarElEnvio } from "./intento-de-un-comprobante";
 import { dependenciasDeSesion } from "./sesion";
 import {
   elegidaEntre,
@@ -63,23 +64,15 @@ import {
  * Las acciones de servidor del facturador (H7 facturación): emitir una factura, una nota de crédito o de débito,
  * descartar, reintentar, resincronizar una serie, cambiar el ambiente de un punto de venta, y listar y ver
  * comprobantes. Finas a propósito (ADR-015, punto 2): solo resuelven DÓNDE y QUIÉN actúa y llaman a
- * `src/composicion/facturacion-web.ts`, donde se prueba todo lo demás. Ninguna decide reglas ni permisos (cada caso
- * de uso exige el suyo al guard dentro de su transacción) ni toca la base.
- *
+ * `src/composicion/facturacion-web.ts`, donde se prueba. Ninguna decide reglas ni permisos (los exige cada caso de uso).
  * Cada una:
  *  - vuelve a resolver la puerta (solo corre en un host de aplicación) y rechaza un pedido de OTRO origen (P-7), sin
  *    ejecutar nada: es `SIN_PERMISO`;
- *  - toma la persona, la empresa y la marca de la SESIÓN, el host y la cookie `pd_empresa` validada contra las
- *    empresas de la persona en esta marca; el pedido del navegador no puede traer otras (ni `empresaId`, ni
- *    `emisorId`, ni un ambiente de emisión: lo único que manda es el contenido del comprobante);
- *  - sin sesión: `SESION_VENCIDA`; sin una empresa elegida: `SIN_PERMISO`;
+ *  - toma persona, empresa y marca de la SESIÓN, el host y la cookie `pd_empresa` validada contra las empresas de la
+ *    persona en esta marca; el navegador no puede traer otras (ni `empresaId`, `emisorId` ni ambiente de emisión);
+ *  - sin sesión: `SESION_VENCIDA`; sin una empresa elegida: `SIN_PERMISO`; y
  *  - se repite sin duplicar: emitir con la misma clave da el mismo comprobante (`yaExistia`).
- *
- * Quien emite pide además el intento inmediato (ADR-007): después de confirmar, la misma solicitud intenta llevar el
- * comprobante a ARCA con `after()`, sin hacer esperar a la persona; si no llega, el cron lo levanta. Reintentar y
- * resincronizar no lo piden (no conocen el trabajo que encolan): los toma el cron.
- *
- * Los archivos `"use server"` de `app/` solo exponen estas funciones a Next (ver `app/s/app/acciones-de-facturacion.ts`).
+ * Quien emite, reintenta o resincroniza pide además el intento inmediato (ADR-007); si no llega, lo levanta el cron.
  */
 
 const dependencias: DependenciasDeImpresion = {
@@ -140,11 +133,23 @@ export function descartarElComprobante(entrada: unknown) {
 }
 
 export function reintentarElComprobante(entrada: unknown) {
-  return conLaEmpresa((contexto) => reintentarComprobante(dependencias, contexto, entrada));
+  return conLaEmpresa(async (contexto) =>
+    intentarElEnvio(
+      contexto,
+      await reintentarComprobante(dependencias, contexto, entrada),
+      (entrada as { comprobanteId?: unknown } | null)?.comprobanteId,
+    ),
+  );
 }
 
-export function resincronizarLaSerie(entrada: unknown) {
-  return conLaEmpresa((contexto) => resincronizarSerie(dependencias, contexto, entrada));
+export function resincronizarLaSerie(entrada: unknown, comprobante?: unknown) {
+  return conLaEmpresa(async (contexto) =>
+    intentarElEnvio(
+      contexto,
+      await resincronizarSerie(dependencias, contexto, entrada),
+      comprobante,
+    ),
+  );
 }
 
 export function cambiarElAmbiente(entrada: unknown) {

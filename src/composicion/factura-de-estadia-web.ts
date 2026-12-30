@@ -52,6 +52,8 @@ const formaDeEmitir = z.object({
   noches,
   consumos,
   sinElClientePropuesto: z.boolean().optional(),
+  receptorParteId: identificador.optional(),
+  importeACuenta: z.string().optional(),
   senas: senas.optional(),
 });
 
@@ -61,10 +63,12 @@ export type VistaDeFacturaDeEstadia = VistaPreviaDeEstadia &
     numerosDeTicket: Readonly<Record<string, number>>;
   }>;
 
-const conError = (error: unknown): unknown =>
-  error === "CARGOS_NO_PENDIENTES"
-    ? { codigo: "FISCAL_VERSION_DESACTUALIZADA" }
-    : traducirErrorFiscal(error);
+const conError = (error: unknown): unknown => {
+  if (error === "CARGOS_NO_PENDIENTES") return { codigo: "FISCAL_VERSION_DESACTUALIZADA" };
+  // La factura de una seña todavía sin autorizar frena la de la estadía: se dice qué pasa y qué hacer (DEC-PAN-138).
+  if (error === "SENA_EN_TRAMITE") return { codigo: "FISCAL_SENA_EN_TRAMITE" };
+  return traducirErrorFiscal(error);
+};
 
 const alResultado = <S>(r: Resultado<S, unknown>): Resultado<S, unknown> =>
   r.ok ? r : err(conError(r.error));
@@ -139,6 +143,12 @@ export function emitirDesdeEstadia(
           consumos: entrada.consumos,
           ...(entrada.sinElClientePropuesto === true ? { sinElClientePropuesto: true } : {}),
           ...(entrada.senas === undefined ? {} : { senas: entrada.senas }),
+          ...(entrada.receptorParteId === undefined
+            ? {}
+            : { receptorParteId: entrada.receptorParteId }),
+          ...(entrada.importeACuenta === undefined
+            ? {}
+            : { importeACuenta: entrada.importeACuenta }),
         }),
       ),
     (s) => ({ comprobanteId: s.comprobanteId, yaExistia: s.yaExistia }),

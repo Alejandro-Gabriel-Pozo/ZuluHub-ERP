@@ -7,7 +7,12 @@ import type { PuertosDeStock } from "../../stock/publico";
 import type { EgresoDeCaja, SalidasParaCompras } from "./puertos-de-caja";
 import type { TxDeCompras, TxDeConsultasDeCompras } from "./transaccion";
 
-export type { CodigoDeEgresoDeCaja, EgresoDeCaja, SalidasParaCompras } from "./puertos-de-caja";
+export type {
+  AvisoDeCajaBajoCero,
+  CodigoDeEgresoDeCaja,
+  EgresoDeCaja,
+  SalidasParaCompras,
+} from "./puertos-de-caja";
 export type { TxDeCompras, TxDeConsultasDeCompras } from "./transaccion";
 
 export type CodigoDelLibroDeProveedores =

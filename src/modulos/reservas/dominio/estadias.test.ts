@@ -158,12 +158,11 @@ describe("check-in, no-show y salida anticipada", () => {
     expect(puedeRegistrarEntrada(f("2026-12-22"), e, s).ok).toBe(true);
     expect(puedeRegistrarEntrada(s, e, s)).toEqual({ ok: false, error: "ESTADIA_VENCIDA" });
   });
-  it("«no se presentó» recién desde el día de la entrada", () => {
-    expect(puedeMarcarNoShow(f("2026-12-19"), f("2026-12-20"))).toEqual({
-      ok: false,
-      error: "NO_SHOW_ANTICIPADO",
-    });
-    expect(puedeMarcarNoShow(f("2026-12-20"), f("2026-12-20")).ok).toBe(true);
+  it("«no se presentó»: antes de la jornada de la entrada no; en ella es antes de hora; desde la siguiente es de hora (DEC-RES-140)", () => {
+    const marcar = (jornada: string) => puedeMarcarNoShow(f(jornada), f("2026-12-20"));
+    expect(marcar("2026-12-19")).toEqual({ ok: false, error: "NO_SHOW_ANTICIPADO" });
+    expect(marcar("2026-12-20")).toEqual({ ok: true, valor: "ANTES_DE_HORA" });
+    expect(marcar("2026-12-21")).toEqual({ ok: true, valor: "DE_HORA" });
   });
   it("salida anticipada: se acorta hasta hoy, con al menos la primera noche; sin acortar, nada", () => {
     const e = f("2026-12-20");

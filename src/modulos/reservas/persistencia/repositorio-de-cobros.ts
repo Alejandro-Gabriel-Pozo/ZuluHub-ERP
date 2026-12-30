@@ -1,6 +1,10 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ReservasDb } from "./esquema";
+import {
+  crearRepositorioDeResoluciones,
+  type RepositorioDeResoluciones,
+} from "./repositorio-de-resoluciones";
 
 export type CobroDeEstadia = Readonly<{
   /** El que mandó la pantalla: la clave de idempotencia. */
@@ -21,6 +25,8 @@ export type CobroDeEstadiaLeido = CobroDeEstadia &
     anulado: boolean;
     /** La caja donde entró la plata ya cerró: ese ingreso no se puede anular. */
     cajaCerrada: boolean;
+    /** Lo que la cuenta del cliente todavía tiene sin usar de este cobro (texto decimal); baja al devolverlo o al descontarlo de una factura o una deuda. */
+    libreEnLaCuenta: string;
     /** `PAGO`: cobrado al salir; no es una seña (0311). */
     tipo: "SENA" | "PAGO";
   }>;
@@ -51,7 +57,7 @@ export type DevolucionDeCobro = Readonly<{
   devueltoEn: Date;
 }>;
 
-export interface RepositorioDeCobros {
+export interface RepositorioDeCobros extends RepositorioDeResoluciones {
   porId(empresa: EmpresaId, id: string): Promise<CobroDeEstadiaLeido | null>;
   /** Los cobros de una estadía, en el orden en que se hicieron. */
   deLaEstadia(empresa: EmpresaId, estadiaId: string): Promise<readonly CobroDeEstadiaLeido[]>;
@@ -69,6 +75,8 @@ export interface RepositorioDeCobros {
     estadiaId: string,
   ): Promise<readonly DevolucionDeCobro[]>;
   insertarDevolucion(empresa: EmpresaId, devolucion: DevolucionDeCobro): Promise<void>;
+  /** De estos ingresos de dinero de Caja, cuáles son cobros de una estadía (anulados o no). Solo lectura. */
+  ingresosConCobro(empresa: EmpresaId, ingresoIds: readonly string[]): Promise<ReadonlySet<string>>;
 }
 
 export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeCobros {
@@ -94,6 +102,10 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
              and k.origen_id = cobro_de_reserva.ingreso_id and sc.estado = 'CERRADA')`.as(
           "caja_cerrada",
         ),
+        sql<string>`(select (s.tope - s.importe_imputado)::text from saldo_de_asiento s
+          where s.empresa_id = cobro_de_reserva.empresa_id and s.asiento_id = cobro_de_reserva.asiento_id)`.as(
+          "libre_en_la_cuenta",
+        ),
         "id",
         "sucursal_id",
         "estadia_id",
@@ -110,6 +122,7 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
   const aCobro = (f: Fila): CobroDeEstadiaLeido => ({
     anulado: f.anulado,
     cajaCerrada: f.caja_cerrada,
+    libreEnLaCuenta: f.libre_en_la_cuenta,
     tipo: f.tipo,
     id: f.id,
     sucursalId: f.sucursal_id,
@@ -151,6 +164,17 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
     devueltoEn: f.devuelto_en,
   });
   return {
+    ...crearRepositorioDeResoluciones(db),
+    async ingresosConCobro(empresa, ingresoIds) {
+      if (ingresoIds.length === 0) return new Set<string>();
+      const filas = await db
+        .selectFrom("cobro_de_reserva")
+        .select("ingreso_id")
+        .where("empresa_id", "=", empresa)
+        .where("ingreso_id", "in", [...ingresoIds])
+        .execute();
+      return new Set(filas.map((f) => f.ingreso_id));
+    },
     async devolucionPorId(empresa, id) {
       const f = await devoluciones(empresa).where("id", "=", id).executeTakeFirst();
       return f === undefined ? null : aDevolucion(f);
