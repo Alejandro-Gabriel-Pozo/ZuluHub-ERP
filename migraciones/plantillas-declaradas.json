@@ -95,6 +95,7 @@
     "estadias.cambiar_destino_de_sena": ["ADMINISTRADOR", "GERENTE"],
     "estadias.cancelar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.cargar_consumo": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "estadias.configurar_cancelacion": ["ADMINISTRADOR", "GERENTE"],
     "estadias.crear": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.dar_cortesia": ["ADMINISTRADOR", "GERENTE"],
     "estadias.editar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

@@ -26,6 +26,7 @@ CREATE TABLE politica_de_cancelacion (
   creada_por  uuid NOT NULL,
   creada_en   timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT politica_de_cancelacion_pkey PRIMARY KEY (id),
+  CONSTRAINT politica_de_cancelacion_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT politica_de_cancelacion_id_empresa_uk UNIQUE (id, empresa_id),
   CONSTRAINT politica_de_cancelacion_momento_uk UNIQUE (empresa_id, sucursal_id, creada_en),
   CONSTRAINT politica_de_cancelacion_sucursal_fkey FOREIGN KEY (sucursal_id, empresa_id) REFERENCES sucursal (id, empresa_id),
@@ -38,7 +39,8 @@ CREATE TABLE tramo_de_cancelacion (
   politica_id             uuid NOT NULL,
   horas_antes             integer NOT NULL,
   porcentaje_que_devuelve integer NOT NULL,
-  CONSTRAINT tramo_de_cancelacion_pkey PRIMARY KEY (politica_id, horas_antes),
+  CONSTRAINT tramo_de_cancelacion_pkey PRIMARY KEY (empresa_id, politica_id, horas_antes),
+  CONSTRAINT tramo_de_cancelacion_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT tramo_de_cancelacion_politica_fkey FOREIGN KEY (politica_id, empresa_id) REFERENCES politica_de_cancelacion (id, empresa_id),
   CONSTRAINT tramo_de_cancelacion_horas_ck CHECK (horas_antes BETWEEN 0 AND 8760),
   CONSTRAINT tramo_de_cancelacion_porcentaje_ck CHECK (porcentaje_que_devuelve BETWEEN 0 AND 100)

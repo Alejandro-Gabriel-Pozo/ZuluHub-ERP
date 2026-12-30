@@ -1,0 +1,228 @@
+import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { sql } from "kysely";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
+import type { TxDeApp } from "../../src/composicion/conexiones";
+import { crearResolucionDeSenaDeReservas } from "../../src/composicion/resolucion-de-sena-de-reservas";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
+import {
+  armarCargarPoliticaDeCancelacion,
+  type EntradaDeCargarPolitica,
+} from "../../src/modulos/reservas/publico";
+import type { Transacciones } from "../../src/puertos/transacciones";
+import { ayudantesDeHabitaciones } from "./consumos-apoyo";
+import { crearBaseAparte } from "./entorno";
+import { personaConRolPropio } from "./roles-propios-apoyo";
+import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
+
+/**
+ * LA POLÍTICA DE CANCELACIÓN por sucursal (0313; DEC-RES-130) con una base real y los roles reales.
+ * Previene: dos versiones por un doble clic, que se cambie la regla de reservas ya cargadas (editando, borrando, antedatando o agregando tramos) y que una empresa toque la de otra.
+ */
+
+/** Se registran desde `reservas-cuenta.test.ts`. */
+export function casosDeLaPoliticaDeCancelacion(): void {
+  const base = inject("baseDePruebas");
+
+  describe.skipIf(base === null)("reservas: la política de cancelación de la sucursal", () => {
+    let m: MundoDeVentas;
+    let h: ReturnType<typeof ayudantesDeHabitaciones>;
+    let e: EscenarioDeVentas;
+    let otra: EscenarioDeVentas;
+    let transacciones: Transacciones<TxDeApp>;
+    let cargar: ReturnType<typeof armarCargarPoliticaDeCancelacion>;
+
+    beforeAll(async () => {
+      if (base === null) return;
+      m = await montarVentas(base, { conexiones: 16, cuentaCorriente: true, habitaciones: true });
+      h = ayudantesDeHabitaciones(m);
+      e = await m.escenario();
+      otra = await m.escenario();
+      await m.dueno.query(
+        `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+         select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+        [e.empresa, "2020-01-01T00:00:00Z"],
+      );
+      transacciones = m.entorno as unknown as Transacciones<TxDeApp>;
+      cargar = armarCargarPoliticaDeCancelacion({ transacciones, reglas: m.reglas });
+    });
+    afterAll(async () => {
+      if (base === null) return;
+      await m.cerrar();
+    });
+
+    const pedido = (
+      porcentaje: number,
+      o: Partial<EntradaDeCargarPolitica> = {},
+    ): EntradaDeCargarPolitica => ({
+      id: randomUUID(),
+      sucursalId: e.sucursal,
+      tramos: [{ horasAntes: 0, porcentajeQueSeDevuelve: porcentaje }],
+      texto: "Politica de prueba",
+      ...o,
+    });
+    const versiones = () =>
+      m.contar("select count(*) as n from politica_de_cancelacion where empresa_id = $1", [
+        e.empresa,
+      ]);
+    const fallo = async (r: Promise<Readonly<{ ok: boolean; error?: unknown }>>) => {
+      const s = await r;
+      return s.ok ? "ok" : s.error;
+    };
+    /** Una escritura cruda con el rol de la aplicación, en el contexto dado. */
+    const comoLaApp = async (contexto: ContextoOperativo, consulta: ReturnType<typeof sql>) => {
+      try {
+        const r = await transacciones.ejecutar({ contexto }, async (tx) => {
+          await consulta.execute(tx.db);
+          return { ok: true as const, valor: null };
+        });
+        return r.ok ? "entro" : "rechazado";
+      } catch {
+        return "rechazado";
+      }
+    };
+
+    it("la misma carga dos veces, una después de otra y a la vez, deja una sola versión", async () => {
+      const p = pedido(80);
+      const antes = await versiones();
+      const dos = await Promise.all([cargar(e.gerente, p), cargar(e.gerente, p)]);
+      expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
+      expect(valorDe(await cargar(e.gerente, p)).yaEstaba).toBe(true);
+      expect(await versiones()).toBe(antes + 1);
+      expect(await fallo(cargar(e.gerente, { ...p, texto: "Otro" }))).toBe("CLAVE_REUTILIZADA");
+    });
+
+    it("dos cargas distintas a la vez entran las dos y rige la última", async () => {
+      const antes = await versiones();
+      const dos = await Promise.all([
+        cargar(e.gerente, pedido(10)),
+        cargar(e.administrador, pedido(20)),
+      ]);
+      expect(dos.map((r) => r.ok)).toEqual([true, true]);
+      expect(await versiones()).toBe(antes + 2);
+    });
+
+    it("valida los tramos, pide el permiso y no entra a una sucursal de otra empresa", async () => {
+      const antes = await versiones();
+      for (const tramos of [
+        [],
+        [{ horasAntes: 1.5, porcentajeQueSeDevuelve: 10 }],
+        [{ horasAntes: 0, porcentajeQueSeDevuelve: 101 }],
+        [
+          { horasAntes: 24, porcentajeQueSeDevuelve: 10 },
+          { horasAntes: 24, porcentajeQueSeDevuelve: 20 },
+        ],
+      ]) {
+        expect(await fallo(cargar(e.gerente, pedido(0, { tramos })))).toBe("POLITICA_INVALIDA");
+      }
+      const recepcion = await personaConRolPropio(m.dueno, {
+        empresa: e.empresa,
+        sucursal: e.sucursal,
+        acciones: ["estadias.cancelar"],
+        ahora: e.gerente.ahora,
+      });
+      expect(await fallo(cargar(recepcion, pedido(50)))).toBe("SIN_PERMISO");
+      expect(await fallo(cargar(otra.gerente, pedido(50)))).not.toBe("ok");
+      expect(await versiones()).toBe(antes);
+    });
+
+    it("la base no deja editarla, borrarla, antedatarla, agregarle tramos ni cargarla a nombre de otro", async () => {
+      const id = randomUUID();
+      valorDe(await cargar(e.gerente, pedido(30, { id })));
+      const intentos = [
+        sql`update politica_de_cancelacion set texto = 'x' where id = ${id}`,
+        sql`delete from politica_de_cancelacion where id = ${id}`,
+        sql`truncate politica_de_cancelacion cascade`,
+        sql`delete from tramo_de_cancelacion where politica_id = ${id}`,
+        sql`insert into tramo_de_cancelacion (empresa_id, politica_id, horas_antes, porcentaje_que_devuelve) values (${e.empresa}, ${id}, 48, 100)`,
+        sql`insert into politica_de_cancelacion (id, empresa_id, sucursal_id, creada_por, creada_en) values (${randomUUID()}, ${e.empresa}, ${e.sucursal}, ${e.gerente.personaId}, '2020-01-01')`,
+        sql`insert into politica_de_cancelacion (id, empresa_id, sucursal_id, creada_por) values (${randomUUID()}, ${e.empresa}, ${e.sucursal}, ${e.administrador.personaId})`,
+        sql`insert into politica_de_cancelacion (id, empresa_id, sucursal_id, creada_por) values (${randomUUID()}, ${otra.empresa}, ${otra.sucursal}, ${e.gerente.personaId})`,
+      ];
+      for (const intento of intentos) {
+        expect(await comoLaApp(e.gerente, intento)).toBe("rechazado");
+      }
+      expect(
+        await m.contar("select count(*) as n from tramo_de_cancelacion where politica_id = $1", [
+          id,
+        ]),
+      ).toBe(1);
+    });
+
+    it("cada reserva se rige por la versión que había cuando se cargó", async () => {
+      const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+      const cobro = crearCobroDeReservas({ transacciones, reglas: m.reglas });
+      const resolucion = crearResolucionDeSenaDeReservas({ transacciones, reglas: m.reglas });
+      const conSena = async () => {
+        const estadiaId = await h.estadia(e.gerente, e.sucursal, { entrar: false });
+        valorDe(
+          await h.casos.pactarPrecio(e.gerente, {
+            id: randomUUID(),
+            estadiaId,
+            productoId: e.producto,
+            total: "200",
+          }),
+        );
+        const cobroId = randomUUID();
+        valorDe(
+          await cobro.registrarCobroDeEstadia(e.gerente, {
+            id: cobroId,
+            estadiaId,
+            cajaId: caja.cajaId,
+            cobros: [
+              {
+                medioDePagoId: caja.medios.EFECTIVO as string,
+                cuentaDeCobroId: null,
+                importe: { moneda: "ARS", monto: "100.00" },
+              },
+            ],
+          }),
+        );
+        return { estadiaId, cobroId };
+      };
+      const propuesto = async (s: { estadiaId: string; cobroId: string }, monto: string) => {
+        valorDe(await h.casos.cancelarEstadia(e.gerente, { estadiaId: s.estadiaId, motivo: "No" }));
+        // Retener exactamente lo propuesto no pide motivo: si no fuera lo propuesto, se rechazaría.
+        return fallo(
+          resolucion.resolverSenaDeEstadia(e.gerente, {
+            id: randomUUID(),
+            ...s,
+            tipo: "RETENCION",
+            importe: { moneda: "ARS", monto },
+          }),
+        );
+      };
+      valorDe(await cargar(e.gerente, pedido(75)));
+      const vieja = await conSena();
+      valorDe(await cargar(e.gerente, pedido(40)));
+      const nueva = await conSena();
+      expect(await propuesto(vieja, "25.00")).toBe("ok");
+      expect(await propuesto(nueva, "60.00")).toBe("ok");
+    });
+
+    it("0313 no se revierte con políticas cargadas y sin ellas revierte y vuelve a aplicar", async () => {
+      const leer = (nombre: string) =>
+        readFile(new URL(`../../migraciones/${nombre}`, import.meta.url), "utf8");
+      const reversion = await leer("reversiones/0313_revertir_politica_de_cancelacion.sql");
+      await m.dueno.query("begin");
+      await expect(m.dueno.query(reversion)).rejects.toThrow(/sin decisión del dueño/);
+      await m.dueno.query("rollback");
+      const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+      const c = new pg.Client({ connectionString: aparte.base.dueno });
+      await c.connect();
+      try {
+        await c.query(reversion);
+        await c.query(await leer("0313_politica_de_cancelacion.sql"));
+        const hay = await c.query<{ t: string | null }>(
+          "select to_regclass('politica_de_cancelacion') as t",
+        );
+        expect(hay.rows[0]?.t).not.toBeNull();
+      } finally {
+        await c.end();
+        await aparte.destruir();
+      }
+    });
+  });
+}

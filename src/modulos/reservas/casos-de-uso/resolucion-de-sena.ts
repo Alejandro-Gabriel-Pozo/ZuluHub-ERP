@@ -18,7 +18,7 @@ import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transa
 import { motivoObligatorio } from "../../caja/publico";
 import { todosLosCobrosDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import { loDelCliente } from "../consultas/cuenta";
-import { POLITICA_DE_CANCELACION_DE_FABRICA, retencionPropuesta } from "../dominio/cancelacion";
+import { retencionPropuesta } from "../dominio/cancelacion";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import {
   dejarConstancia,
@@ -183,7 +183,7 @@ export function armarResolverSenaDeEstadia<Tx extends TxDeReservas, E>(
           );
           if (importe.unidades > libre.unidades) return err("IMPORTE_SUPERA_LA_SENA");
           const propuesto = retencionPropuesta(
-            POLITICA_DE_CANCELACION_DE_FABRICA,
+            await tx.politicasDeCancelacion.tramosDeLaEstadia(contexto.empresaId, estadia.id),
             await horasDeAviso(tx, contexto, estadia),
             libre,
           );
