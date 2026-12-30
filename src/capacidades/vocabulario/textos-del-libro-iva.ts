@@ -35,6 +35,18 @@ export const TEXTOS_DEL_LIBRO_IVA = {
     ],
     fuente: FUENTE,
   },
+  // La marca de la fila que trae el crédito confirmado después (DEC-COM-292, pendiente del visto del dueño).
+  "compras.libro_iva.marca_de_alta_posterior": {
+    porDefecto: "Crédito confirmado",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/libro-iva-textos.ts",
+        nombre: "marcaDeConfirmacion",
+      },
+    ],
+    fuente: { decision: "DEC-COM-292" },
+  },
   // Texto fiscal aprobado por el dueño el 23/12/2026 («Con ese texto.», DEC-COM-233).
   "compras.libro_iva.aviso_otro_tributo_uno": {
     porDefecto: "Hay 1 importe en «Otro tributo». Revisalo antes de cerrar el mes.",

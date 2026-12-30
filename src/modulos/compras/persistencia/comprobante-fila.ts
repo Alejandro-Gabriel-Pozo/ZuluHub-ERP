@@ -8,6 +8,12 @@ import type { TipoDeComprobanteDeProveedor } from "../dominio/comprobante";
 export type EstadoDeComprobante = "REGISTRADO" | "ANULADO";
 
 export type ComprobanteGuardado = Readonly<{
+  /** 0333: cargada sin datos fiscales confirmados de la empresa. */
+  datosFiscalesSinConfirmar: boolean;
+  /** La anotación de una factura en dólares (0334); la base guarda los dos o ninguno. */
+  enDolares: Readonly<{ totalOriginal: string; cotizacion: string }> | null;
+  /** El mes `AAAA-MM-01` al que se imputa el gasto para los informes, si se eligió otro que el del comprobante. */
+  periodoDelGasto: string | null;
   id: string;
   proveedorId: string;
   clase: string;
@@ -80,6 +86,10 @@ export const COLUMNAS = [
   "anulado_en",
   "motivo_de_anulacion",
   "version",
+  "datos_fiscales_sin_confirmar",
+  "total_original",
+  "cotizacion",
+  sql<string | null>`periodo_del_gasto::text`.as("periodo_del_gasto"),
   sql<string | null>`fecha_del_comprobante::text`.as("fecha_del_comprobante"),
   sql<string | null>`fecha_de_vencimiento_de_pago::text`.as("fecha_de_vencimiento_de_pago"),
   sql<string>`fecha_negocio::text`.as("fecha_negocio"),
@@ -120,6 +130,10 @@ export type Fila = {
   anulado_en: Date | null;
   motivo_de_anulacion: string | null;
   version: number;
+  datos_fiscales_sin_confirmar: boolean;
+  total_original: string | null;
+  cotizacion: string | null;
+  periodo_del_gasto: string | null;
 };
 
 export function aComprobante(f: Fila): ComprobanteGuardado {
@@ -167,5 +181,11 @@ export function aComprobante(f: Fila): ComprobanteGuardado {
     anuladoEn: f.anulado_en,
     motivoDeAnulacion: f.motivo_de_anulacion,
     version: f.version,
+    datosFiscalesSinConfirmar: f.datos_fiscales_sin_confirmar,
+    enDolares:
+      f.total_original === null || f.cotizacion === null
+        ? null
+        : { totalOriginal: f.total_original, cotizacion: f.cotizacion },
+    periodoDelGasto: f.periodo_del_gasto,
   };
 }
