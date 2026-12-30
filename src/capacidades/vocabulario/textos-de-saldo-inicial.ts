@@ -20,4 +20,7 @@ export const TEXTOS_DE_SALDO_INICIAL = {
   "cuenta_corriente.saldo_inicial.con_cobros": aceptado(
     "Este saldo inicial ya tiene cobros. Para anularlo, primero anulá la cobranza.",
   ),
+  "cuenta_corriente.saldo_inicial.cambio": aceptado(
+    "Otra persona cambió el saldo inicial. Revisalo y volvé a intentar.",
+  ),
 } as const;

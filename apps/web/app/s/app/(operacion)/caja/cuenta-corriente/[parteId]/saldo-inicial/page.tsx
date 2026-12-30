@@ -30,12 +30,14 @@ export default async function PaginaDelSaldoInicial({ params }: PropsDePagina) {
           clienteId={hoja.clienteId}
           nombre={hoja.nombre}
           vigente={hoja.vigente}
+          largoDelMotivo={hoja.largoDelMotivo}
           textos={{
             titulo: textos.saldoInicial,
             cargar: textos.cargarSaldoInicial,
             anular: textos.anularSaldoInicial,
             conCobros: textos.saldoInicialConCobros,
-            importe: saldo.importe,
+            cambio: textos.saldoInicialCambio,
+            importe: textos.importe,
             motivo: saldo.motivo,
             verCuenta: saldo.verCuenta,
           }}

@@ -55,6 +55,8 @@ export type EntradaDeCargarSaldoInicial = Readonly<{
 export type EntradaDeAnularSaldoInicial = Readonly<{
   claveDeIdempotencia: string;
   clienteId: string;
+  /** El saldo inicial que la persona VIO: si el vigente es otro (alguien lo anuló y cargó de nuevo), no se anula. */
+  saldoInicialId: string;
   motivo: string;
 }>;
 
@@ -70,6 +72,7 @@ type ErrorPropio =
   | "SALDO_INICIAL_YA_CARGADO"
   | "SALDO_INICIAL_NO_ENCONTRADO"
   | "SALDO_INICIAL_CON_COBROS"
+  | "SALDO_INICIAL_CAMBIO"
   | "MOTIVO_INVALIDO"
   | "VENCIMIENTO_INVALIDO";
 
@@ -88,7 +91,7 @@ const UNICAS = [
 export type HojaDelSaldoInicial = Readonly<{
   nombre: string | null;
   conCuenta: boolean;
-  vigente: Readonly<{ importe: Importe; cargadoEn: Date; conCobros: boolean }> | null;
+  vigente: Readonly<{ id: string; importe: Importe; cargadoEn: Date; conCobros: boolean }> | null;
 }>;
 
 type R = Resultado<SalidaDeSaldoInicial, ErrorPropio | MotivoDeRechazo | EmpresaNoOpera>;
@@ -215,6 +218,7 @@ export function crearCasosDeSaldoInicial<Tx extends TxDeSaldoInicial>(
       }
       const vigente = await tx.saldosIniciales.vigenteParaActualizar(empresaId, entrada.clienteId);
       if (vigente === null) return err("SALDO_INICIAL_NO_ENCONTRADO");
+      if (vigente.id !== entrada.saldoInicialId) return err("SALDO_INICIAL_CAMBIO");
       const alcance = exigirSucursal(
         await tx.autorizacion.sucursalesDelActor(contexto),
         sucursalId(vigente.sucursalId),
@@ -285,6 +289,7 @@ export function crearCasosDeSaldoInicial<Tx extends TxDeSaldoInicial>(
             vigente === null
               ? null
               : {
+                  id: vigente.id,
                   importe: vigente.importe,
                   cargadoEn: vigente.cargadoEn,
                   conCobros: estado !== null && estado.imputado.unidades > 0n,

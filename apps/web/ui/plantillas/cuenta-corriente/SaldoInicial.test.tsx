@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import {
   PantallaDeSaldoInicial,
@@ -24,11 +25,13 @@ async function pantalla(vigente: PropsDePantallaDeSaldoInicial["vigente"]) {
       clienteId="cliente-1"
       nombre="Agencia Sur S.A."
       vigente={vigente}
+      largoDelMotivo={500}
       textos={{
         titulo: "Saldo inicial",
         cargar: "Cargar saldo inicial",
         anular: "Anular saldo inicial",
         conCobros: "Este saldo inicial ya tiene cobros.",
+        cambio: "Otra persona cambió el saldo inicial.",
         importe: "Importe",
         motivo: "Motivo",
         verCuenta: "Ver cuenta",
@@ -62,6 +65,7 @@ describe("PantallaDeSaldoInicial", () => {
 
   it("anular pide motivo; con cobros no se ofrece", async () => {
     const { anular } = await pantalla({
+      id: "s-1",
       importe: "1500.00",
       fecha: "2026-12-30",
       conCobros: false,
@@ -75,8 +79,44 @@ describe("PantallaDeSaldoInicial", () => {
   });
 
   it("con cobros aplicados se dice por qué y el botón queda apagado", async () => {
-    await pantalla({ importe: "1500.00", fecha: "2026-12-30", conCobros: true });
+    await pantalla({ id: "s-1", importe: "1500.00", fecha: "2026-12-30", conCobros: true });
     await expect.element(page.getByText("Este saldo inicial ya tiene cobros.")).toBeVisible();
+    await expect.element(boton("Anular saldo inicial")).toBeDisabled();
+  });
+
+  it("si el rechazo llega y lo que se veía ya no está, dice que otra persona lo cambió", async () => {
+    const rechaza = () =>
+      Promise.resolve({ ok: false as const, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") });
+    const pantallaDe = (id: string, importe: string) => (
+      <PantallaDeSaldoInicial
+        clienteId="cliente-1"
+        nombre="Agencia Sur S.A."
+        vigente={{ id, importe, fecha: "2026-12-30", conCobros: false }}
+        largoDelMotivo={500}
+        textos={{
+          titulo: "Saldo inicial",
+          cargar: "Cargar saldo inicial",
+          anular: "Anular saldo inicial",
+          conCobros: "Con cobros",
+          cambio: "Otra persona cambió el saldo inicial.",
+          importe: "Importe",
+          motivo: "Motivo",
+          verCuenta: "Ver cuenta",
+        }}
+        conexion={{ sinConexion: "Sin conexión", verificando: "Verificando", enviando: "Enviando" }}
+        cargar={rechaza}
+        anular={rechaza}
+        hrefDeLaFicha="/x"
+      />
+    );
+    const vista = await render(pantallaDe("s-1", "1500.00"));
+    await userEvent.fill(page.getByRole("textbox", { name: "Motivo" }), "Mal cargado");
+    await userEvent.click(boton("Anular saldo inicial"));
+    await vi.waitFor(() => {
+      expect(refrescar).toHaveBeenCalled();
+    });
+    await vista.rerender(pantallaDe("s-2", "800.00"));
+    await expect.element(page.getByText("Otra persona cambió el saldo inicial.")).toBeVisible();
     await expect.element(boton("Anular saldo inicial")).toBeDisabled();
   });
 });

@@ -75,8 +75,21 @@ describe.skipIf(base === null)("cuenta corriente: saldo inicial del cliente (027
   });
   const cargar = (p: ReturnType<typeof pedido>, contexto: ContextoOperativo = e.gerente) =>
     casos.cargarSaldoInicial(contexto, p);
-  const anular = (clienteId: string, clave = randomUUID(), contexto = e.gerente) =>
+  const vigenteDe = async (parteId: string) =>
+    (
+      await m.filas<{ id: string }>(
+        "select id from saldo_inicial_del_cliente where parte_id = $1 and anulado_en is null",
+        [parteId],
+      )
+    )[0]?.id ?? randomUUID();
+  const anular = async (
+    clienteId: string,
+    clave = randomUUID(),
+    contexto = e.gerente,
+    visto?: string,
+  ) =>
     casos.anularSaldoInicial(contexto, {
+      saldoInicialId: visto ?? (await vigenteDe(clienteId)),
       claveDeIdempotencia: clave,
       clienteId,
       motivo: "Importe mal cargado",
@@ -118,11 +131,25 @@ describe.skipIf(base === null)("cuenta corriente: saldo inicial del cliente (027
     const p = await cliente();
     await cargar(pedido(p, "1500.00"));
     const clave = randomUUID();
-    const dos = await Promise.all([anular(p, clave), anular(p, clave)]);
+    const visto = await vigenteDe(p);
+    const dos = await Promise.all([
+      anular(p, clave, e.gerente, visto),
+      anular(p, clave, e.gerente, visto),
+    ]);
     expect(dos.map(resultado)).toEqual(["ok", "ok"]);
     expect((await asientos(p)).map((a) => a.naturaleza)).toEqual(["ORIGINAL", "ANULACION"]);
     expect(resultado(await anular(p))).toBe("SALDO_INICIAL_NO_ENCONTRADO");
     expect(resultado(await cargar(pedido(p, "900.00")))).toBe("ok");
+    expect(await vigentes(p)).toBe(1);
+  });
+
+  it("dos pestañas: la que quedó con el saldo viejo no anula el nuevo", async () => {
+    const p = await cliente();
+    await cargar(pedido(p, "1500.00"));
+    const visto = await vigenteDe(p);
+    await anular(p);
+    await cargar(pedido(p, "800.00"));
+    expect(resultado(await anular(p, randomUUID(), e.gerente, visto))).toBe("SALDO_INICIAL_CAMBIO");
     expect(await vigentes(p)).toBe(1);
   });
 

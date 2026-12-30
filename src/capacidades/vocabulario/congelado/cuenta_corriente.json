@@ -1627,5 +1627,18 @@
     "fuente": {
       "decision": "DEC-CCL-054"
     }
+  },
+  "cuenta_corriente.saldo_inicial.cambio": {
+    "porDefecto": "Otra persona cambió el saldo inicial. Revisalo y volvé a intentar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-054"
+    }
   }
 }

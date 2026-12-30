@@ -60,6 +60,7 @@ export type TextosDeCuentaCorriente = Readonly<{
   cargarSaldoInicial: string;
   anularSaldoInicial: string;
   saldoInicialConCobros: string;
+  saldoInicialCambio: string;
   compensacion: string;
   aplicarSaldoAFavor: string;
   anularCobranza: string;
@@ -122,6 +123,7 @@ export function textosDeCuentaCorriente(): TextosDeCuentaCorriente {
     cargarSaldoInicial: texto({}, "cuenta_corriente.saldo_inicial.cargar"),
     anularSaldoInicial: texto({}, "cuenta_corriente.saldo_inicial.anular"),
     saldoInicialConCobros: texto({}, "cuenta_corriente.saldo_inicial.con_cobros"),
+    saldoInicialCambio: texto({}, "cuenta_corriente.saldo_inicial.cambio"),
     compensacion: texto({}, "cuenta_corriente.movimiento.compensacion"),
     aplicarSaldoAFavor: texto({}, "cuenta_corriente.saldo_a_favor.aplicar_titulo"),
     anularCobranza: texto({}, "cuenta_corriente.cobro_a_cuenta.anular"),

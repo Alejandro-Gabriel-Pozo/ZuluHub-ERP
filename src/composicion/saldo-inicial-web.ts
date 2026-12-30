@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { LARGO_MAXIMO_DE_LA_EXPLICACION } from "../modulos/cierre/publico";
 import { importeATexto, importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
@@ -22,7 +23,12 @@ const GENERICO = errorDeCodigo("CAJA_ACCION_NO_PERMITIDA");
 
 const texto = z.string();
 const formaDeCargar = z.object({ claveIdempotencia: texto, clienteId: texto, monto: texto });
-const formaDeAnular = z.object({ claveIdempotencia: texto, clienteId: texto, motivo: texto });
+const formaDeAnular = z.object({
+  claveIdempotencia: texto,
+  clienteId: texto,
+  saldoInicialId: texto,
+  motivo: texto,
+});
 
 async function conTraduccion<T>(
   d: DependenciasDeSaldoInicialWeb,
@@ -39,8 +45,8 @@ async function conTraduccion<T>(
 export type HojaDelSaldoInicialParaLaPantalla = Readonly<{
   clienteId: string;
   nombre: string;
-  conCuenta: boolean;
-  vigente: Readonly<{ importe: string; fecha: string; conCobros: boolean }> | null;
+  largoDelMotivo: number;
+  vigente: Readonly<{ id: string; importe: string; fecha: string; conCobros: boolean }> | null;
 }>;
 
 export function hojaDelSaldoInicialWeb(
@@ -51,15 +57,18 @@ export function hojaDelSaldoInicialWeb(
   return conTraduccion(d, async () => {
     const r = await d.casos().hojaDelSaldoInicial(contexto, { clienteId });
     if (!r.ok) return r;
+    // Sin cuenta habilitada no hay dónde cargarlo: se dice de entrada, no con un formulario que siempre rechaza.
+    if (!r.valor.conCuenta) return err("CLIENTE_SIN_CUENTA_HABILITADA");
     const v = r.valor.vigente;
     return ok({
       clienteId,
       nombre: r.valor.nombre ?? "",
-      conCuenta: r.valor.conCuenta,
+      largoDelMotivo: LARGO_MAXIMO_DE_LA_EXPLICACION,
       vigente:
         v === null
           ? null
           : {
+              id: v.id,
               importe: importeATexto(v.importe),
               fecha: instanteIsoEnArgentina(v.cargadoEn).slice(0, 10),
               conCobros: v.conCobros,
@@ -103,6 +112,7 @@ export function anularElSaldoInicial(
     d.casos().anularSaldoInicial(contexto, {
       claveDeIdempotencia: e.data.claveIdempotencia,
       clienteId: e.data.clienteId,
+      saldoInicialId: e.data.saldoInicialId,
       motivo: e.data.motivo,
     }),
   );

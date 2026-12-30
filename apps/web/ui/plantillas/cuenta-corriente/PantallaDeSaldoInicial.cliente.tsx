@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
@@ -21,12 +21,14 @@ export type PropsDePantallaDeSaldoInicial = Readonly<{
   clienteId: string;
   nombre: string;
   /** El saldo inicial vigente; `null`: todavía no se cargó. */
-  vigente: Readonly<{ importe: string; fecha: string; conCobros: boolean }> | null;
+  vigente: Readonly<{ id: string; importe: string; fecha: string; conCobros: boolean }> | null;
+  largoDelMotivo: number;
   textos: Readonly<{
     titulo: string;
     cargar: string;
     anular: string;
     conCobros: string;
+    cambio: string;
     importe: string;
     motivo: string;
     verCuenta: string;
@@ -43,9 +45,19 @@ export type PropsDePantallaDeSaldoInicial = Readonly<{
  * idempotencia y, al terminar (bien o rechazado, porque otra persona pudo haberlo cargado), la página se relee. El servidor decide todo.
  */
 export function PantallaDeSaldoInicial(props: PropsDePantallaDeSaldoInicial) {
-  // Cada estado releído es un formulario nuevo, con su clave nueva.
-  return <Formulario key={props.vigente?.fecha ?? "sin-cargar"} {...props} />;
+  // Cada estado releído es un formulario nuevo, con su clave nueva; el rechazo sobrevive a la relectura, con lo que se veía al mandar.
+  const [rechazado, setRechazado] = useState<Rechazado | null>(null);
+  return (
+    <Formulario
+      key={props.vigente?.id ?? "sin-cargar"}
+      {...props}
+      rechazado={rechazado}
+      recordar={setRechazado}
+    />
+  );
 }
+
+type Rechazado = Readonly<{ error: ErrorPublico; visto: string | null }>;
 
 function Formulario({
   clienteId,
@@ -57,7 +69,11 @@ function Formulario({
   anular,
   hrefDeLaFicha,
   esperaEntreVerificacionesMs,
-}: PropsDePantallaDeSaldoInicial) {
+  largoDelMotivo,
+  rechazado,
+  recordar,
+}: PropsDePantallaDeSaldoInicial &
+  Readonly<{ rechazado: Rechazado | null; recordar: (r: Rechazado | null) => void }>) {
   const router = useRouter();
   const [escrito, setEscrito] = useState("");
   const { envio, enviar, inesperado } = useEnvioDelPedido<Hecho>({
@@ -65,7 +81,13 @@ function Formulario({
     textos: conexion,
     esperaEntreVerificacionesMs,
   });
-  const terminado = envio.estado.tipo === "hecho" || envio.estado.tipo === "rechazado";
+  const rechazo = envio.estado.tipo === "rechazado" ? envio.estado.rechazo : null;
+  const visto = vigente?.id ?? null;
+  // El formulario que mandó es el que recuerda: el nuevo (otra clave) nace sin estado de envío.
+  useEffect(() => {
+    if (rechazo !== null) recordar({ error: rechazo, visto });
+  }, [rechazo, visto, recordar]);
+  const terminado = envio.estado.tipo === "hecho" || rechazo !== null;
   useEffect(() => {
     if (terminado) router.refresh();
   }, [terminado, router]);
@@ -105,10 +127,16 @@ function Formulario({
           valor={escrito}
           alCambiar={setEscrito}
           autoComplete="off"
+          largoMaximo={largoDelMotivo}
           deshabilitado={congelado}
         />
       )}
-      {envio.estado.tipo === "rechazado" ? <ErrorDeRespuesta error={envio.estado.rechazo} /> : null}
+      {rechazado === null ? null : rechazado.visto !== visto ? (
+        // Lo que se veía al mandar ya no es lo que hay: otra persona lo cambió.
+        <Aviso tono="aviso">{textos.cambio}</Aviso>
+      ) : (
+        <ErrorDeRespuesta error={rechazado.error} />
+      )}
       {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
       <div className={estilos["acciones"]}>
         <EnlaceDeAccion href={hrefDeLaFicha} variante="secundaria">
@@ -122,10 +150,11 @@ function Formulario({
           textoEnviando={conexion.enviando}
           alTocar={() => {
             if (!puede) return;
+            recordar(null);
             enviar(
               vigente === null
                 ? { clienteId, monto: escrito }
-                : { clienteId, motivo: escrito.trim() },
+                : { clienteId, saldoInicialId: vigente.id, motivo: escrito.trim() },
             );
           }}
         >

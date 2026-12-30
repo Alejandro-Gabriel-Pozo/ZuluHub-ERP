@@ -50,6 +50,7 @@ export const FICHA_DE_SALDO_INICIAL = {
     "cuenta_corriente.saldo_inicial.cargar": texto,
     "cuenta_corriente.saldo_inicial.anular": texto,
     "cuenta_corriente.saldo_inicial.con_cobros": texto,
+    "cuenta_corriente.saldo_inicial.cambio": texto,
   },
   reutilizados: [],
   estadoDeLaFicha: "EN_CONSTRUCCION",
