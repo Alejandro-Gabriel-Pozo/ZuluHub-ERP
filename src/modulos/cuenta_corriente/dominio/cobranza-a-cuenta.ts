@@ -33,6 +33,9 @@ export const ORDEN_DE_LA_SENA = 3;
  */
 export const ORIGEN_DE_LA_DEVOLUCION_DE_LA_SENA = "reservas.devolucion_de_sena";
 export const ORDEN_DE_LA_DEVOLUCION_DE_LA_SENA = 4;
+/** El origen del cargo por lo retenido de una seña: el id es el de la resolución (0312). */
+export const ORIGEN_DE_LA_RETENCION_DE_LA_SENA = "reservas.retencion_de_sena";
+export const ORDEN_DE_LA_RETENCION_DE_LA_SENA = 5;
 /** A dónde va lo cobrado: a la deuda (lo que sobra queda a favor) o entero como seña, sin imputar. */
 export type DestinoDelCobro = "A_DEUDA" | "SENA";
 /** Los textos del espejo al anular: códigos, no textos que vea el cliente (el motivo queda en la auditoría). */
@@ -198,6 +201,10 @@ export const claveDeLaAnulacionDeLaCobranzaACuenta = (clave: string, orden: numb
 /** La clave de la imputación del cargo de una devolución contra su seña. */
 export const claveDeLaImputacionDeLaDevolucionDeSena = (movimientoId: string): string =>
   uuidV5DeLista(ESPACIO_DE_LA_IMPUTACION, [movimientoId, "DEVOLUCION_DE_SENA"]);
+
+/** La clave de la imputación del cargo de una retención contra su seña. */
+export const claveDeLaImputacionDeLaRetencionDeSena = (resolucionId: string): string =>
+  uuidV5DeLista(ESPACIO_DE_LA_IMPUTACION, [resolucionId, "PENALIDAD_DE_RESERVA"]);
 
 /** La clave de una aplicación (o de deshacerla) del saldo a favor: derivada de la clave del pedido. */
 export const claveDeLaAplicacion = (clave: string): string =>
