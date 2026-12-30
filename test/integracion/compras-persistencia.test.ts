@@ -35,6 +35,7 @@ const CON_ID = new Set([
   "COMPRA_CON_DEVOLUCIONES",
 ]);
 const TABLAS = [
+  "confirmacion_fiscal_de_comprobante", // 0335
   "respuesta_de_pago_sobre_pedido",
   "respuesta_de_pago_a_cuenta_sobre_pedido",
   "respuesta_de_aplicacion_sobre_pedido",
@@ -176,7 +177,16 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       join(import.meta.dirname, "../../migraciones", "0281_cuenta_bancaria_y_rebotes.sql"),
       "utf8",
     );
+    const confirmacionFiscal = await readFile(
+      join(
+        import.meta.dirname,
+        "../../migraciones",
+        "0335_confirmacion_de_datos_fiscales.sql",
+      ),
+      "utf8",
+    );
     const fijas = [
+      ...confirmacionFiscal.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...cuentas.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...notaPendiente.matchAll(/CONSTRAINT = '(\w+)'/g),
       ...cubiertaNoSeAnula.matchAll(/CONSTRAINT = '(\w+)'/g),

@@ -11,6 +11,7 @@ import {
   type EscenarioDeCompras,
   type MontajeDeCompras,
 } from "./compras-casos-apoyo";
+import { codigoDe } from "./concurrencia-apoyo";
 import { crearBaseAparte, cuitUnico } from "./entorno";
 import { crearDomicilio } from "./fiscal-apoyo";
 import { numeroUnico } from "./unicos";
@@ -371,6 +372,43 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
         [id],
       ),
     ).toBe(1);
+  });
+
+  it("confirmar: repetir devuelve la misma fila, dos a la vez dejan una y solo gerente o administrador de esa empresa", async () => {
+    const m = await armar();
+    c.usarLaCondicionReal(true);
+    const id = idDe(await cargarFactura(m, "2026-10-10"));
+    const confirmar = (quien = m.e.gerente, clave = nuevoId()) =>
+      c.casos.confirmarDatosFiscales(quien, { clave, comprobanteId: id });
+    const filas = () =>
+      c.contar(
+        "select count(*) as n from confirmacion_fiscal_de_comprobante where comprobante_id = $1",
+        [id],
+      );
+    // Todavía sin datos fiscales: no se puede confirmar.
+    expect(codigoDe(await confirmar())).toBe("DATOS_FISCALES_SIN_CARGAR");
+    await sembrarVersion(m, 1, "2026-01-01T03:00:00Z", "2025-12-20T12:00:00Z");
+    expect(codigoDe(await confirmar(m.e.operador))).toBe("SIN_PERMISO");
+    const otra = await armar();
+    expect(codigoDe(await confirmar(otra.e.gerente))).toBe("COMPROBANTE_NO_ENCONTRADO");
+    expect(await filas()).toBe(0);
+    c.armarBarrera(2);
+    let rs;
+    try {
+      rs = await Promise.all([confirmar(), confirmar(m.e.administrador)]);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(rs.some((r) => r.ok)).toBe(true);
+    expect(await filas()).toBe(1);
+    const repetida = valorDe(await confirmar());
+    expect(repetida).toMatchObject({ creditoFiscal: "210.00", yaExistia: true });
+    expect(await filas()).toBe(1);
+    expect(await fila(m, id)).toEqual({ ...MARCADA, iva: "210.00" });
+    expect((await c.auditoria(m.e.empresa, "COMPRA_CORREGIDA")).at(-1)).toMatchObject({
+      entidad_id: id,
+      despues: { tipo: "DATOS_FISCALES_CONFIRMADOS", creditoFiscal: "210.00" },
+    });
   });
 
   it("la reversión de 0335 deshace en una base limpia, se puede repetir y vuelve a aplicarse", async () => {

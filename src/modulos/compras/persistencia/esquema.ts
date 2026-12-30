@@ -241,6 +241,18 @@ export type ComprasDb = {
     iva_computable: Generated<string | null>;
     registrado_en: DeLaBase<Date>;
   };
+  confirmacion_fiscal_de_comprobante: {
+    empresa_id: string;
+    comprobante_id: string;
+    condicion_de_iva: string;
+    credito_fiscal: string;
+    /** Lo pone la base a partir de `confirmado_en`, en hora de Argentina (0335). */
+    periodo: DeLaBase<string>;
+    confirmado_por: string;
+    confirmado_en: DeLaBase<Date>;
+    clave_idempotencia: string;
+    huella: string;
+  };
   tributo_de_comprobante: {
     empresa_id: string;
     comprobante_id: string;
