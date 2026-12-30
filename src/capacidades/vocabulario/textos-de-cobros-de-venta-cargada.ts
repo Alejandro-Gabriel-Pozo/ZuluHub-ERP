@@ -2,7 +2,7 @@ import type { FuenteDeTexto, UsosDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
  * Los textos de «Comprobantes de venta cargados» del selector de cobros (CVC-3; prefijo `ventas_cargadas.`): los de la maqueta v14 (DEC-CVC-012 y 015) y los aceptados por delegación (DEC-CVC-065). Van en su
- * parte para que la del módulo no crezca sin fin.
+ * archivo y la parte del módulo (`catalogo-venta_sin_emision.ts`) los incorpora.
  */
 const usoDeLosCobros: UsosDeTexto = [
   {

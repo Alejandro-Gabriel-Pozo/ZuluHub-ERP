@@ -29,7 +29,6 @@ import { TEXTOS_DE_USUARIOS } from "./catalogo-usuarios";
 import { TEXTOS_DE_VENTAS } from "./catalogo-ventas";
 import { TEXTOS_DE_VENTA_SIN_EMISION } from "./catalogo-venta_sin_emision";
 import { TEXTOS_DE_VENTA_SIN_EMISION_IMPORTAR } from "./catalogo-venta_sin_emision-importar";
-import { TEXTOS_DE_VENTA_SIN_EMISION_COBROS } from "./catalogo-venta_sin_emision-cobros";
 
 /**
  * Datos congelados, UNO POR PARTE: cada archivo de `congelado/` es la parte del catálogo (`catalogo-<nombre>.ts`) serializada tal como se mudó a su archivo (E-3b; antes era una sola línea de 210 KB con todo el
@@ -56,7 +55,6 @@ const PARTES: ReadonlyArray<readonly [string, object]> = [
   ["ventas", TEXTOS_DE_VENTAS],
   ["venta_sin_emision", TEXTOS_DE_VENTA_SIN_EMISION],
   ["venta_sin_emision-importar", TEXTOS_DE_VENTA_SIN_EMISION_IMPORTAR],
-  ["venta_sin_emision-cobros", TEXTOS_DE_VENTA_SIN_EMISION_COBROS],
   ["stock", TEXTOS_DE_STOCK],
   ["produccion", TEXTOS_DE_PRODUCCION],
   ["cuenta_corriente", TEXTOS_DE_CUENTA_CORRIENTE],
@@ -118,7 +116,7 @@ describe("el catálogo de textos partido en archivos", () => {
 
   it("ninguna clave vive en dos archivos y las partes suman todo el catálogo", () => {
     const objetos = PARTES.map(([, parte]) => parte);
-    expect(PARTES).toHaveLength(28);
+    expect(PARTES).toHaveLength(27);
     expect(clavesRepetidas(objetos)).toEqual([]);
     const suma = objetos.reduce<number>((n, parte) => n + Object.keys(parte).length, 0);
     expect(suma).toBe(Object.keys(CATALOGO_DE_TEXTOS).length);
