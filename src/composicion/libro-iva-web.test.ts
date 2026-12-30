@@ -37,6 +37,7 @@ const base: ComprobanteParaElLibro = {
   estado: "REGISTRADO",
   anuladoEn: null,
   motivoDeAnulacion: null,
+  confirmacion: null,
 };
 const rango = {
   desde: "2026-10-01",

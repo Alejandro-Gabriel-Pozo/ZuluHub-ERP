@@ -21,6 +21,7 @@ import {
   encabezadoDelTributo,
   encabezadosDelLibroIva,
   marcaDeAnulacion,
+  marcaDeConfirmacion,
   nombreDelArchivoDelLibroIva,
   rotuloDeLosTotales,
   textoDeLaClase,
@@ -73,7 +74,11 @@ export function hojaDelLibroIva(libro: LibroIvaCompras): HojaDePlanilla {
   ];
   const filas = libro.filas.map((f): readonly Celda[] => [
     celdaDeFecha(f.fechaDelComprobante),
-    f.tipoDeFila === "ANULACION" ? celdaDeTexto(marcaDeAnulacion()) : null,
+    f.tipoDeFila === "ANULACION"
+      ? celdaDeTexto(marcaDeAnulacion())
+      : f.tipoDeFila === "CONFIRMACION"
+        ? celdaDeTexto(marcaDeConfirmacion())
+        : null,
     celdaDeTexto(textoDeLaClase(f.clase)),
     celdaDeTexto(f.letra),
     celdaEntera(f.puntoDeVenta),

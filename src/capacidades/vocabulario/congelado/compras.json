@@ -2902,6 +2902,19 @@
       "decision": "DEC-COM-071"
     }
   },
+  "compras.libro_iva.marca_de_alta_posterior": {
+    "porDefecto": "Crédito confirmado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "marcaDeConfirmacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-292"
+    }
+  },
   "compras.libro_iva.aviso_otro_tributo_uno": {
     "porDefecto": "Hay 1 importe en «Otro tributo». Revisalo antes de cerrar el mes.",
     "usos": [

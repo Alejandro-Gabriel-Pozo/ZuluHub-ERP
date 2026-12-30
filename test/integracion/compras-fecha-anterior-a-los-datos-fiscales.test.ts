@@ -405,6 +405,24 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
     expect(repetida).toMatchObject({ creditoFiscal: "210.00", yaExistia: true });
     expect(await filas()).toBe(1);
     expect(await fila(m, id)).toEqual({ ...MARCADA, iva: "210.00" });
+    // En el libro el crédito entra en el mes de la confirmación y la anulación lo saca.
+    const credito = async () => {
+      const libro = valorDe(
+        await c.consultas.libroIvaCompras(m.e.gerente, {
+          desde: "2026-01-01",
+          hasta: "2026-12-31",
+        }),
+      );
+      return [libro.filas.map((f) => f.tipoDeFila).sort(), libro.totales.creditoFiscalComputable];
+    };
+    expect(await credito()).toEqual([["COMPROBANTE", "CONFIRMACION"], "210.00"]);
+    valorDe(
+      await c.casos.anularFactura(m.e.gerente, {
+        comprobanteId: id,
+        motivo: "cargada dos veces",
+      }),
+    );
+    expect(await credito()).toEqual([["ANULACION", "COMPROBANTE", "CONFIRMACION"], "0.00"]);
     expect((await c.auditoria(m.e.empresa, "COMPRA_CORREGIDA")).at(-1)).toMatchObject({
       entidad_id: id,
       despues: { tipo: "DATOS_FISCALES_CONFIRMADOS", creditoFiscal: "210.00" },
