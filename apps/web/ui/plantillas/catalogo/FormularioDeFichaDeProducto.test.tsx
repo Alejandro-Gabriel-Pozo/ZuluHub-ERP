@@ -54,12 +54,14 @@ const formulario = (
   accion: AccionDeFormulario = ok,
   puedeGuardar = true,
   controlDeStock: Readonly<{ marcada: boolean; puedeCambiar: boolean }> | null = null,
+  controlDeLote: Readonly<{ marcada: boolean; puedeCambiar: boolean }> | null = null,
 ) => (
   <FormularioDeFichaDeProducto
     ficha={ficha}
     accion={accion}
     puedeGuardar={puedeGuardar}
     controlDeStock={controlDeStock}
+    controlDeLote={controlDeLote}
   />
 );
 const INSUMO: FichaDeLaPantalla = {
@@ -397,6 +399,44 @@ describe("FormularioDeFichaDeProducto", () => {
     await expect.element(guardar()).toBeDisabled();
     tocar(guardar());
     expect(accion).not.toHaveBeenCalled();
+  });
+
+  it("«Controlar por lote»: solo con su control y con el stock tildado; marcada viaja como «on»", async () => {
+    let enviado: FormData | null = null;
+    const accion: AccionDeFormulario = (_previo, datos) => {
+      enviado = datos;
+      return Promise.resolve({ error: null });
+    };
+    const porLote = () => page.getByRole("checkbox", { name: "Controlar por lote" });
+    const ficha = armarLaFicha(INSUMO);
+    const sinControl = await render(
+      formulario(ficha, ok, true, { marcada: true, puedeCambiar: true }),
+    );
+    await expect.element(porLote()).not.toBeInTheDocument();
+    await sinControl.unmount();
+    const sinStock = await render(
+      formulario(
+        ficha,
+        ok,
+        true,
+        { marcada: false, puedeCambiar: true },
+        { marcada: false, puedeCambiar: true },
+      ),
+    );
+    await expect.element(porLote()).not.toBeInTheDocument();
+    await sinStock.unmount();
+    await render(
+      formulario(
+        ficha,
+        accion,
+        true,
+        { marcada: true, puedeCambiar: true },
+        { marcada: false, puedeCambiar: true },
+      ),
+    );
+    await porLote().click();
+    await guardar().click();
+    await expect.poll(() => enviado?.get("controlarPorLote")).toBe("on");
   });
 
   it("«Se controla el stock»: sin control (null) no se dibuja; con control, va marcada o no según lo guardado", async () => {

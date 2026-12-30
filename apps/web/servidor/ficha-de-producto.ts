@@ -13,8 +13,9 @@ import { rutaDeLaFicha } from "../ui/plantillas/catalogo/modelo-de-ficha-de-prod
 import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
-import { fijarElControl } from "./control-de-stock";
+import { fijarElControl, fijarElLote } from "./control-de-stock";
 import { puedeControlarElStock } from "./ofertas-de-catalogo";
+import { puedeEnStock } from "./ofertas-de-stock";
 import { textoDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -30,6 +31,8 @@ import { dependenciasDeSesion } from "./sesion";
  * error de la ficha: no es un estado inválido (el tilde no depende de los datos de la ficha) y repetir «Guardar» es seguro (los dos casos de uso responden «ya estaba» sin escribir). El
  * control solo se toca si la página lo dibujó (`controlVisto !== null`) y la persona puede cambiarlo (`puedeControlarElStock`, calculado de nuevo acá: una casilla apagada no viaja en el
  * formulario y no debe leerse como «desmarcar»). La casilla marcada viaja como `on`; desmarcada no viaja.
+ *
+ * «Controlar por lote» sigue las mismas reglas (`loteVisto`), después del control de stock y solo si el producto sigue controlándolo. El permiso es el de la dirección pedida.
  */
 
 const dependencias: DependenciasDeFichaDeProductoWeb = {
@@ -69,6 +72,7 @@ export async function guardarLaFicha(
   productoId: string,
   versionEsperada: number,
   controlVisto: boolean | null,
+  loteVisto: boolean | null,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   const respuesta = await conLaEmpresa(async (contexto) => {
@@ -82,6 +86,20 @@ export async function guardarLaFicha(
           datos.get("confirmarCuentasAbiertas") === "1",
         );
         if (!control.ok) return control;
+      }
+    }
+    const sigueControlado =
+      controlVisto === true &&
+      (!(await puedeControlarElStock(contexto)) || datos.get("seControlaElStock") === "on");
+    if (
+      loteVisto !== null &&
+      sigueControlado &&
+      (await puedeEnStock(contexto, loteVisto ? "lotes.dejar_de_controlar" : "lotes.controlar"))
+    ) {
+      const pedido = datos.get("controlarPorLote") === "on";
+      if (pedido !== loteVisto) {
+        const lote = await fijarElLote(contexto, productoId, pedido);
+        if (!lote.ok) return lote;
       }
     }
     return guardarLaFichaDeProducto(dependencias, contexto, {
