@@ -59,7 +59,7 @@ function BotonDeGestion({
 
 /**
  * Resincronizar, reintentar y descartar un comprobante trabado. No piden número ni motivo (dueño, 29/12/2026). Mientras una se envía ninguna se puede tocar; descartar se confirma porque no se deshace.
- * Al terminar, bien o mal, la pantalla se vuelve a leer: otra persona pudo actuar antes.
+ * Con respuesta, buena o mala, la pantalla se vuelve a leer (otra persona pudo actuar antes); sin respuesta se avisa y queda como está.
  */
 export function AccionesDelComprobante({
   resincronizar,
@@ -84,12 +84,13 @@ export function AccionesDelComprobante({
       try {
         const r = await accion();
         if (!r.ok) setError(r.error);
+        // Solo con respuesta se vuelve a leer: sin conexión, releer perdería la pantalla.
+        router.refresh();
       } catch {
         setSinRespuesta(true);
       }
       enVuelo.current = false;
       setConfirmando(false);
-      router.refresh();
     });
   }
 

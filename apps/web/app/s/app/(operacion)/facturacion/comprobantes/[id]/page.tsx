@@ -68,11 +68,11 @@ export default async function PaginaDeDetalleDeComprobante({
           resincronizar={await oferta(
             gestiona.resincronizar,
             "series.resincronizar",
-            resincronizarSerieAccion.bind(null, {
-              puntoDeVentaId: dato.puntoDeVentaId,
-              tipo: dato.tipo,
-              ambiente: dato.ambiente,
-            }),
+            resincronizarSerieAccion.bind(
+              null,
+              { puntoDeVentaId: dato.puntoDeVentaId, tipo: dato.tipo, ambiente: dato.ambiente },
+              dato.id,
+            ),
           )}
           reintentar={await oferta(
             gestiona.reintentar,

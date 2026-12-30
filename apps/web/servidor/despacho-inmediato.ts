@@ -67,3 +67,34 @@ export function despacharPorClavesDespuesDeConfirmar(
 export function despacharElEnvioDeUnaInvitacion(empresaId: EmpresaId, invitacionId: string): void {
   despacharPorClavesDespuesDeConfirmar(empresaId, [claveDeEnvioDeInvitacion(invitacionId)]);
 }
+
+/** Cuánto espera a ARCA quien tocó «Reintentar» antes de volver a leer la pantalla; si tarda más, el intento sigue y la pantalla muestra lo que haya. */
+const ESPERA_DE_UN_INTENTO_PEDIDO_EN_MS = 5_000;
+
+/**
+ * El intento que pide una persona («Reintentar», «Resincronizar»): adelanta el trabajo pendiente de ese prefijo de clave (también uno que esperaba su próximo turno), lo intenta con la MISMA lógica del cron y
+ * espera un rato a que termine para que la pantalla muestre el resultado. Si tarda más, sigue corriendo (`after()`). Un solo envío: la toma del trabajo es condicionada.
+ */
+export async function intentarYaYEsperar(empresaId: EmpresaId, prefijo: string): Promise<void> {
+  const intento = (async () => {
+    try {
+      await trabajos
+        .procesador()
+        .despacharYaPorPrefijo(empresaId, prefijo, new Date(), { esperarHastaTerminar: true });
+    } catch (error) {
+      console.error(
+        `[despacho] no se pudo despachar de inmediato (${error instanceof Error ? error.name : "falla que no es un Error"}); queda para el cron`,
+      );
+    }
+  })();
+  after(() => intento);
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const tope = new Promise<void>((listo) => {
+    temporizador = setTimeout(listo, ESPERA_DE_UN_INTENTO_PEDIDO_EN_MS);
+  });
+  try {
+    await Promise.race([intento, tope]);
+  } finally {
+    clearTimeout(temporizador);
+  }
+}

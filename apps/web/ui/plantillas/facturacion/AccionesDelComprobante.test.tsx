@@ -125,4 +125,16 @@ describe("AccionesDelComprobante", () => {
     await userEvent.click(boton("Resincronizar"));
     await expect.element(page.getByText(/no hace falta resincronizar/)).toBeVisible();
   });
+
+  it("con la red cortada avisa que no se puede enviar y NO vuelve a leer la pantalla", async () => {
+    router.refresh.mockReset();
+    const cortada = vi.fn<AccionDeGestion>(() => Promise.reject(new TypeError("Failed to fetch")));
+    await render(
+      <AccionesDelComprobante resincronizar={null} reintentar={oferta(cortada)} descartar={null} />,
+    );
+    await userEvent.click(boton("Reintentar"));
+    await expect.element(page.getByText("No se puede enviar sin conexión.")).toBeVisible();
+    expect(router.refresh).not.toHaveBeenCalled();
+    await expect.element(boton("Reintentar")).toBeEnabled();
+  });
 });
