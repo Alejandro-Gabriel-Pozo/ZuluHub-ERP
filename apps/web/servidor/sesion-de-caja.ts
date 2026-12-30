@@ -9,6 +9,7 @@ import {
 import {
   abrirLaCaja,
   anularElMovimiento,
+  anotarElConteoDeCaja,
   cancelarElCierreDeCaja,
   cerrarLaCaja,
   iniciarElCierreDeCaja,
@@ -130,6 +131,10 @@ export function cancelarElCierreDeLaCaja(pedido: unknown) {
       "sesiones_caja.cancelar_cierre_de_otros",
     ]),
   );
+}
+
+export function anotarElConteoDeLaCaja(pedido: unknown) {
+  return conLaEmpresa((contexto) => anotarElConteoDeCaja(dependencias, contexto, pedido));
 }
 
 export function cerrarLaCajaConElArqueo(pedido: unknown) {

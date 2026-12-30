@@ -160,6 +160,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  anotarConteo: {
+    accion: "sesiones_caja.iniciar_cierre",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/sesion-de-caja-web.test.ts",
+        it: "lo contado se anota mientras se cuenta: una fila por intento y contenido, aunque llegue dos veces a la vez (DEC-CAJ-176)",
+      },
+    },
+  },
   cancelarCierre: {
     accion: "sesiones_caja.cancelar_cierre",
     repeticion: {

@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
+import { abrirElMenuLateral } from "./apoyo/menu";
 import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
 
 /**
@@ -383,6 +384,57 @@ describe.skipIf(base === null)("recorrido: la caja lista sin ayuda", () => {
     await principal().getByText("Salida de dinero").first().waitFor();
     const texto = await principal().innerText();
     expect(texto).not.toMatch(/EGRESO_MANUAL|INGRESO_MANUAL|FONDO_INICIAL|PAGO_A_PROVEEDOR/);
+    pantallaLimpia();
+  });
+
+  it("8. salir de «Contar» por el menú o con «atrás» cancela el cierre y deja lo contado; recargar lo deja anotado (DEC-CAJ-176)", async () => {
+    // Hay cajas abiertas de pruebas anteriores: lo que importa es cuántas quedan «en cierre».
+    const enCierre = () => contar("sesion_caja", "and estado = 'EN_CIERRE'");
+    const constancias = (accion: string) => contar("auditoria_empresa", `and accion = '${accion}'`);
+    const empezarAContar = async () => {
+      await pagina.getByRole("button", { name: "Cerrar caja" }).click();
+      await pagina.getByRole("heading", { name: "Contar" }).waitFor();
+    };
+    // El clic va directo al enlace (cuelga del desplegable de su área), como el toque: navega sin recargar la página.
+    const irPorElMenu = async (selector: string) => {
+      const enlace = (await abrirElMenuLateral(pagina)).locator(selector).first();
+      await enlace.waitFor({ state: "attached" });
+      await enlace.dispatchEvent("click");
+    };
+    await ir("/caja");
+    const cancelados = await constancias("SESION_CAJA_CIERRE_CANCELADO");
+
+    // Por el menú.
+    await empezarAContar();
+    await pagina.getByLabel("$ 1.000", { exact: true }).fill("2");
+    await irPorElMenu('a[href^="/"]:not([href="/"]):not([href^="/caja"])');
+    await pagina.waitForURL((url) => !url.pathname.startsWith("/caja"));
+    await pagina.waitForLoadState("networkidle");
+    await expect.poll(enCierre, { timeout: 30_000 }).toBe(0);
+    expect(await constancias("SESION_CAJA_CIERRE_CANCELADO")).toBe(cancelados + 1);
+    expect(new URL(pagina.url()).pathname.endsWith("/caja")).toBe(false);
+
+    // Con «atrás»: hace lo mismo que «Volver».
+    await ir("/caja");
+    await empezarAContar();
+    await pagina.getByLabel("$ 1.000", { exact: true }).fill("3");
+    await pagina.goBack();
+    await expect.poll(enCierre, { timeout: 30_000 }).toBe(0);
+    expect(await constancias("SESION_CAJA_CIERRE_CANCELADO")).toBe(cancelados + 2);
+    await pagina.getByRole("button", { name: "Cerrar caja" }).waitFor();
+
+    // Recargar no cancela: lo contado ya quedó anotado, una sola vez.
+    await ir("/caja");
+    await empezarAContar();
+    await pagina.getByLabel("$ 1.000", { exact: true }).fill("4");
+    await expect
+      .poll(() => constancias("SESION_CAJA_CONTEO_ANOTADO"), { timeout: 30_000 })
+      .toBeGreaterThan(0);
+    await pagina.reload();
+    await pagina.getByRole("heading", { name: "Contar" }).waitFor();
+    expect(await enCierre()).toBe(1);
+    await pagina.getByRole("button", { name: "Volver" }).click();
+    await expect.poll(enCierre, { timeout: 30_000 }).toBe(0);
     pantallaLimpia();
   });
 });

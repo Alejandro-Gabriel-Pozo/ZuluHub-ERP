@@ -22,6 +22,9 @@ beforeEach(() => {
   cancelarCierre.mockResolvedValue(BIEN);
 });
 
+const router = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 const formulario = (
   cambios: Partial<{
     puedeCerrar: boolean;
@@ -34,6 +37,7 @@ const formulario = (
     mesasAbiertas={cambios.mesasAbiertas}
     cerrar={cerrar}
     cancelarCierre={cancelarCierre}
+    anotarConteo={() => Promise.resolve({ ok: true, dato: null })}
     puedeCerrar={cambios.puedeCerrar ?? true}
     puedeCancelarCierre={cambios.puedeCancelarCierre ?? true}
     largoMaximoDeLaObservacion={30}
@@ -302,8 +306,22 @@ describe("Contar", () => {
     expect(cerrar).not.toHaveBeenCalled();
   });
 
-  it("«Volver» avisa y no cancela el cierre", async () => {
+  it("«Volver» cancela el cierre y manda lo contado hasta ahí; dos toques, un solo pedido (DEC-CAJ-176)", async () => {
     await render(formulario());
+    await userEvent.fill(billete("$ 10.000"), "3");
+    const volver = page.getByRole("button", { name: "Volver" });
+    tocar(volver);
+    tocar(volver);
+    await vi.waitFor(() => expect(alCancelarElCierre).toHaveBeenCalledTimes(1));
+    expect(cancelarCierre).toHaveBeenCalledTimes(1);
+    expect(cancelarCierre.mock.calls[0]?.[0]).toMatchObject({
+      contado: { conteo: { billetes: [{ denominacion: 10000, cantidad: 3 }] }, otros: [] },
+    });
+    expect(alVolver).not.toHaveBeenCalled();
+  });
+
+  it("«Volver» de quien no puede cancelar el cierre de otro solo vuelve", async () => {
+    await render(formulario({ puedeCancelarCierre: false }));
     await userEvent.click(page.getByRole("button", { name: "Volver" }));
     expect(alVolver).toHaveBeenCalledTimes(1);
     expect(cancelarCierre).not.toHaveBeenCalled();
