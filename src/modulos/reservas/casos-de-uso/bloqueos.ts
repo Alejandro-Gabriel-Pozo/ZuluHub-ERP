@@ -1,3 +1,4 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { motivoDeBloqueoDesdeTexto } from "../../../primitivas/texto/motivo-de-bloqueo";
@@ -29,8 +30,11 @@ export type EntradaDeCrearBloqueo = Readonly<{
   /** El primer día libre otra vez (`AAAA-MM-DD`): la noche de ese día NO se bloquea. */
   hasta: string;
   motivo: string;
-  /** Ya vio que hay reservas en esas noches y bloquea igual; sin esto, con reservas es `RECURSO_OCUPADO`. */
-  aceptaReservas?: boolean | undefined;
+  /**
+   * Las reservas que la persona vio en esas noches y sobre las que bloquea igual. Sin esto, con reservas es `RECURSO_OCUPADO`; si hay alguna que no vio (entró mientras tanto),
+   * `RESERVAS_CAMBIARON`.
+   */
+  reservasAceptadas?: readonly string[] | undefined;
 }>;
 export type SalidaDeCrearBloqueo = Readonly<{ bloqueo: Bloqueo; yaExistia: boolean }>;
 
@@ -57,7 +61,7 @@ function mismoPedido(
  * habitación dada de baja en esas noches. El bloqueo y su ocupación de agenda entran juntos y con la constancia, en la misma transacción. Repetición (`CLAVE_DE_IDEMPOTENCIA`, el id que manda
  * la pantalla): el mismo pedido devuelve el bloqueo ya cargado (`yaExistia`) sin escribir ni auditar; el mismo id con otro contenido es `CLAVE_REUTILIZADA`. Concurrencia: la base no deja
  * dos ocupaciones vigentes de la habitación sobre la misma noche; quien llega segundo, aunque pida a la vez, recibe `RECURSO_OCUPADO` y no se guarda nada (nunca se decide leyendo).
- * Con reservas abiertas en esas noches (acta A-112 punto 11) se bloquea solo si el pedido lo acepta: no cancela ni mueve ninguna; sus noches dentro del bloqueo quedan marcadas y la reserva
+ * Con reservas abiertas en esas noches (acta A-112 punto 11) se bloquea solo si el pedido acepta CADA una: no cancela ni mueve ninguna; sus noches dentro del bloqueo quedan marcadas y la reserva
  * pasa a «Para resolver». Orden de candados: estadías (por id), habitación, bloqueo.
  */
 export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
@@ -117,8 +121,14 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
           if (repetido !== null) return repetido;
           const baja = habitacion.valor.inactivoDesde;
           if (baja !== null && baja <= pedido.desde) return err("HABITACION_DADA_DE_BAJA");
-          if (afectadas.length > 0 && entrada.aceptaReservas !== true) {
-            return err("RECURSO_OCUPADO");
+          const vistas = new Set((entrada.reservasAceptadas ?? []).map((v) => v.toLowerCase()));
+          if (afectadas.some((e) => !vistas.has(e.id))) {
+            // Sin poder ver las estadías no hay qué aceptar: se dice qué permiso falta.
+            const ve = await exigirAccion(dependencias.reglas, "estadias.ver", () =>
+              tx.autorizacion.delActor(contexto),
+            );
+            if (!ve.ok) return ve;
+            return err(vistas.size === 0 ? "RECURSO_OCUPADO" : "RESERVAS_CAMBIARON");
           }
           const creado = await tx.bloqueos.insertar(empresaId, {
             id: entrada.id,

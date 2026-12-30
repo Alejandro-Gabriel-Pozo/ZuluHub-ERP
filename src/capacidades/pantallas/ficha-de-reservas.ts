@@ -375,6 +375,18 @@ export const FICHA_DE_BLOQUEOS = {
       fuente: DELEGADO_BLOQUEO_CON_RESERVAS,
     },
     "reservas.reserva.ver_reserva": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
+    "reservas.bloqueos.cambiar_habitacion": {
+      usos: [USO_DEL_MODELO],
+      fuente: DELEGADO_BLOQUEO_CON_RESERVAS,
+    },
+    "reservas.bloqueos.sin_libres": {
+      usos: [USO_DEL_MODELO],
+      fuente: DELEGADO_BLOQUEO_CON_RESERVAS,
+    },
+    "reservas.error.bloqueo_reservas_cambiaron": {
+      usos: [`${USO_DEL_SERVIDOR} (entró una reserva mientras la ventana estaba abierta)`],
+      fuente: DELEGADO_BLOQUEO_CON_RESERVAS,
+    },
     "fiscal.pantalla.listado_rotulo_desde": {
       usos: [USO_DE_LAS_VENTANAS],
       fuente: MAQUETA_DE_BLOQUEOS,

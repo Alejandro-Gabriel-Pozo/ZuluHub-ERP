@@ -12,6 +12,7 @@ import {
 import {
   avisarSiElHuespedYaSeAlojo,
   bloquearLaHabitacionDeReservas,
+  cambiarDeHabitacionDeReservas,
   cambiarElEstadoDelTipo,
   cambiarElTipoDeLaHabitacion,
   cambiarLaCapacidadDelTipo,
@@ -185,6 +186,16 @@ export async function levantarBloqueoAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return levantarElBloqueoDeReservas(bloqueoId);
+}
+
+export async function cambiarDeHabitacionAccion(
+  estadiaId: string,
+  versionEsperada: number,
+  previo: ResultadoDeAccion,
+  datos: FormData,
+): Promise<ResultadoDeAccion> {
+  void previo;
+  return cambiarDeHabitacionDeReservas(estadiaId, versionEsperada, datos);
 }
 
 export async function crearArmadoAccion(

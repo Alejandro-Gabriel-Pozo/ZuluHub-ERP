@@ -102,9 +102,15 @@ const FORMA_DE_CREAR_BLOQUEO = z.object({
   desde: FECHA,
   hasta: FECHA,
   motivo: texto,
-  aceptaReservas: z.enum(["", "si"]).optional(),
+  /** Los ids de las reservas que se mostraron, separados por coma. */
+  reservasAceptadas: texto.optional(),
 });
 const FORMA_DE_UN_BLOQUEO = z.object({ bloqueoId: identificador });
+const FORMA_DE_CAMBIAR_DE_HABITACION = z.object({
+  estadiaId: identificador,
+  versionEsperada: z.number().int().positive(),
+  habitacionId: identificador,
+});
 const FORMA_DE_CREAR_ARMADO = z.object({
   claveDeCreacion: identificador,
   nombre: texto,
@@ -205,7 +211,7 @@ export type PedidoDeCrearBloqueo = Readonly<{
   desde: string;
   hasta: string;
   motivo: string;
-  aceptaReservas: boolean;
+  reservasAceptadas: readonly string[];
 }>;
 export type PedidoDeUnBloqueo = Readonly<{ bloqueoId: string }>;
 
@@ -306,8 +312,24 @@ export function leerElPedidoDeUnaHabitacion(crudo: unknown): Pedido<PedidoDeUnaH
 export function leerElPedidoDeCrearBloqueo(crudo: unknown): Pedido<PedidoDeCrearBloqueo> {
   const forma = conForma(FORMA_DE_CREAR_BLOQUEO, crudo);
   if (!forma.ok) return forma;
-  const { aceptaReservas, ...pedido } = forma.valor;
-  return ok({ ...pedido, aceptaReservas: aceptaReservas === "si" });
+  const { reservasAceptadas, ...pedido } = forma.valor;
+  const ids = (reservasAceptadas ?? "").split(",").filter((v) => v !== "");
+  if (ids.length > 200 || !ids.every((v) => identificador.safeParse(v).success))
+    return err("PEDIDO_INVALIDO");
+  return ok({ ...pedido, reservasAceptadas: ids });
+}
+
+export type PedidoDeCambiarDeHabitacion = Readonly<{
+  estadiaId: string;
+  versionEsperada: number;
+  habitacionId: string;
+}>;
+
+export function leerElPedidoDeCambiarDeHabitacion(
+  crudo: unknown,
+): Pedido<PedidoDeCambiarDeHabitacion> {
+  const forma = conForma(FORMA_DE_CAMBIAR_DE_HABITACION, crudo);
+  return forma.ok ? ok(forma.valor) : forma;
 }
 
 export function leerElPedidoDeUnBloqueo(crudo: unknown): Pedido<PedidoDeUnBloqueo> {

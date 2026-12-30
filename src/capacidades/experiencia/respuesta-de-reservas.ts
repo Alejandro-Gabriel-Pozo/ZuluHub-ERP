@@ -17,6 +17,7 @@ export const CLAVES_DE_ERRORES_DE_RESERVAS = {
   RESERVAS_CLIENTES_DISTINTOS: "reservas.error.clientes_distintos",
   RESERVAS_SENA_SUPERA: "reservas.error.sena_supera",
   RESERVAS_SENA_CAMBIO: "reservas.error.sena_cambio",
+  RESERVAS_BLOQUEO_RESERVAS_CAMBIARON: "reservas.error.bloqueo_reservas_cambiaron",
   RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE: "reservas.error.tipo_de_empresa_ya_existe",
   RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL: "reservas.error.tipo_de_empresa_en_la_sucursal",
   RESERVAS_TIPO_DE_EMPRESA_EN_USO: "reservas.error.tipo_de_empresa_en_uso",

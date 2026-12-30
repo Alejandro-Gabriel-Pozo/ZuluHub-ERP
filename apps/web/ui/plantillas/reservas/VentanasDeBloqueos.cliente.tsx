@@ -109,12 +109,59 @@ export function VentanaDeBloqueo({
           {aviso}
           <ul>
             {afectadas.map((r) => (
-              <li key={r.linea}>{r.linea}</li>
+              <li key={r.id}>{r.linea}</li>
             ))}
           </ul>
         </Aviso>
       )}
-      <input type="hidden" name="aceptaReservas" value={afectadas.length === 0 ? "" : "si"} />
+      <input type="hidden" name="reservasAceptadas" value={afectadas.map((r) => r.id).join(",")} />
+    </VentanaDeReservas>
+  );
+}
+
+/** Cuánto después de levantar un bloqueo no se abre otra ventana: la lista se corre y el tercer toque de quien tocó seguido caería en el bloqueo de al lado. */
+const PAUSA_TRAS_LEVANTAR_MS = 700;
+let levantadoEn = 0;
+
+/** «Cambiar habitación · Ana Pérez»: una de las libres del mismo tipo. */
+export function VentanaDeCambiarHabitacion({
+  abrir,
+  titulo,
+  libres,
+  sinLibres,
+  accion,
+  textos,
+}: Readonly<{
+  abrir: string;
+  titulo: string;
+  libres: Opciones;
+  sinLibres: string;
+  accion: AccionDeFormulario;
+  textos: TextosDeBloqueos;
+}>) {
+  const [habitacionId, setHabitacionId] = useState(libres[0]?.valor ?? "");
+  return (
+    <VentanaDeReservas
+      abrir={abrir}
+      titulo={titulo}
+      accion={accion}
+      confirmar={abrir}
+      cancelar={textos.cancelar}
+      cerrar={textos.cerrar}
+      completo={libres.length > 0 && habitacionId !== ""}
+    >
+      {libres.length === 0 ? (
+        <p className={estilos["detalle"]}>{sinLibres}</p>
+      ) : (
+        <Selector
+          dato="habitacion-del-bloqueo"
+          etiqueta={textos.habitacion}
+          nombre="habitacionId"
+          valor={habitacionId}
+          alCambiar={setHabitacionId}
+          opciones={libres}
+        />
+      )}
     </VentanaDeReservas>
   );
 }
@@ -139,7 +186,12 @@ export function VentanaDeLevantar({
     <VentanaDeReservas
       abrir={abrir}
       titulo={titulo}
-      accion={accion}
+      accion={async (previo, datos) => {
+        const resultado = await accion(previo, datos);
+        if (resultado.error === null) levantadoEn = Date.now();
+        return resultado;
+      }}
+      puedeAbrir={() => Date.now() - levantadoEn > PAUSA_TRAS_LEVANTAR_MS}
       confirmar={textos.levantar}
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}

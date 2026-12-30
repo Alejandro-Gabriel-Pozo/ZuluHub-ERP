@@ -29,4 +29,20 @@ export const TEXTOS_DE_BLOQUEO_CON_RESERVAS = {
     usos: ["DE_FICHA"],
     fuente: DE_BLOQUEO_CON_RESERVAS,
   },
+  "reservas.bloqueos.cambiar_habitacion": {
+    porDefecto: "Cambiar habitación",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+  "reservas.bloqueos.sin_libres": {
+    porDefecto: "No hay habitaciones libres de este tipo.",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+  "reservas.error.bloqueo_reservas_cambiaron": {
+    porDefecto: "Las reservas de esas noches cambiaron. Cerrá y revisalas antes de bloquear.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
 } as const;

@@ -48,7 +48,15 @@ const BLOQUEAR_Y_LEVANTAR = { ...SIN, crearBloqueo: true, levantarBloqueo: true 
 
 const DATOS: DatosDeLaListaDeBloqueos = {
   hoy: "2026-12-11",
-  reservas: [{ habitacionId: "h2", titular: "Ana Paz", desde: "2026-12-16", hasta: "2026-12-18" }],
+  reservas: [
+    {
+      id: "e1",
+      habitacionId: "h2",
+      titular: "Ana Paz",
+      desde: "2026-12-16",
+      hasta: "2026-12-18",
+    },
+  ],
   paraResolver: [
     {
       estadiaId: "e1",
@@ -57,6 +65,7 @@ const DATOS: DatosDeLaListaDeBloqueos = {
       habitacion: "Doble 3",
       desde: "2026-12-16",
       hasta: "2026-12-18",
+      cambio: { versionEsperada: 2, libres: [{ id: "h1", nombre: "Doble 1" }] },
     },
     {
       estadiaId: "e2",
@@ -65,6 +74,7 @@ const DATOS: DatosDeLaListaDeBloqueos = {
       habitacion: "Suite 5",
       desde: "2026-12-20",
       hasta: "2026-12-21",
+      cambio: { versionEsperada: 1, libres: [] },
     },
   ],
   habitaciones: [
@@ -154,6 +164,7 @@ describe("«Bloqueos»: bloquear y el estado vacío", () => {
       manana: "2026-12-12",
       reservas: [
         {
+          id: "e1",
           habitacionId: "h2",
           desde: "2026-12-16",
           hasta: "2026-12-18",
@@ -246,5 +257,19 @@ describe("«Bloqueos»: las reservas que quedan bajo el bloqueo", () => {
     expect(lista?.filas[0]?.enlace?.href).toContain("00000000-0000-4000-8000-000000000001");
     expect(lista?.filas[1]?.enlace).toBeNull();
     expect(armarLosBloqueos({ ...DATOS, paraResolver: [] }, SIN).paraResolver).toBeNull();
+  });
+
+  it("«Cambiar habitación» sale solo con la oferta de reprogramar, con las libres que vinieron", () => {
+    expect(armarLosBloqueos(DATOS, SIN).paraResolver?.filas[0]?.cambiar).toBeNull();
+    const filas = armarLosBloqueos(DATOS, { ...SIN, reprogramarEstadia: true }).paraResolver?.filas;
+    expect(filas?.[0]?.cambiar).toMatchObject({
+      texto: "Cambiar habitación",
+      versionEsperada: 2,
+      libres: [{ valor: "h1", etiqueta: "Doble 1" }],
+    });
+    expect(filas?.[1]?.cambiar).toMatchObject({
+      libres: [],
+      sinLibres: "No hay habitaciones libres de este tipo.",
+    });
   });
 });

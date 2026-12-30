@@ -1045,6 +1045,23 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
       ),
     ).toBe(1);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    // En el Calendario se ven los dos: la reserva y, en su franja, el bloqueo; los dos se pueden tocar.
+    await pagina.goto(`${mundo.url}/reservas/calendario`);
+    await pagina.waitForLoadState("networkidle");
+    const grilla = pagina.getByRole("main").getByRole("region", { name: "Calendario" });
+    for (const barra of [/Humedad/, /Gómez, Luz/]) {
+      await grilla.getByRole("button", { name: barra }).first().click();
+      await pagina.getByRole("dialog").getByRole("button", { name: "Cerrar" }).click();
+    }
+    // «Cambiar habitación» desde «Para resolver», con DOBLE toque: sale de la lista.
+    await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Cambiar habitación" }).click();
+    const cambiar = pagina.getByRole("dialog", { name: "Cambiar habitación · Gómez, Luz" });
+    await cambiar.getByLabel("Habitación", { exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await cambiar.getByRole("button", { name: "Cambiar habitación" }).dblclick();
+    await pagina.getByRole("heading", { name: "Para resolver" }).waitFor({ state: "detached" });
     expect(vigilante.tomar()).toEqual([]);
   });
 

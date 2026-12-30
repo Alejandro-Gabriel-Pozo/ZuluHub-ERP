@@ -7,11 +7,16 @@ import type { ListaDeBloqueosArmada } from "./modelo-de-bloqueos";
 import type { PestanasArmadas } from "./modelo-de-pestanas";
 import { PestanasDeReservas } from "./PestanasDeReservas";
 import estilos from "./Reservas.module.css";
-import { VentanaDeBloqueo, VentanaDeLevantar } from "./VentanasDeBloqueos.cliente";
+import {
+  VentanaDeBloqueo,
+  VentanaDeCambiarHabitacion,
+  VentanaDeLevantar,
+} from "./VentanasDeBloqueos.cliente";
 
 type AccionesDeBloqueos = Readonly<{
   crear: (clave: string) => AccionDeFormulario;
   levantar: (bloqueoId: string) => AccionDeFormulario;
+  cambiarDeHabitacion: (estadiaId: string, versionEsperada: number) => AccionDeFormulario;
 }>;
 
 export type PropsDePantallaDeBloqueos = Readonly<{
@@ -73,13 +78,24 @@ export function PantallaDeBloqueos({
             {lista.paraResolver.filas.map((fila) => (
               <li key={fila.id} className={estilos["fila"]}>
                 <p className={estilos["detalle"]}>{fila.texto}</p>
-                {fila.enlace === null ? null : (
-                  <div className={estilos["acciones"]}>
+                <div className={estilos["acciones"]}>
+                  {fila.cambiar === null ? null : (
+                    <VentanaDeCambiarHabitacion
+                      key={`${fila.id}-${String(fila.cambiar.versionEsperada)}`}
+                      abrir={fila.cambiar.texto}
+                      titulo={fila.cambiar.titulo}
+                      libres={fila.cambiar.libres}
+                      sinLibres={fila.cambiar.sinLibres}
+                      accion={acciones.cambiarDeHabitacion(fila.id, fila.cambiar.versionEsperada)}
+                      textos={textos}
+                    />
+                  )}
+                  {fila.enlace === null ? null : (
                     <EnlaceDeAccion href={fila.enlace.href} variante="secundaria">
                       {fila.enlace.texto}
                     </EnlaceDeAccion>
-                  </div>
-                )}
+                  )}
+                </div>
               </li>
             ))}
           </ul>
