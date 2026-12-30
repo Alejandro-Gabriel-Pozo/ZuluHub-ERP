@@ -4,6 +4,7 @@ import { PARAMETROS_DE_COMPRAS } from "./respuesta-de-compras";
 import { PARAMETROS_DE_FISCAL } from "./respuesta-fiscal";
 import { PARAMETROS_DE_SALON } from "./respuesta-de-salon";
 import { PARAMETROS_DE_STOCK } from "./respuesta-de-stock";
+import { PARAMETROS_DE_VENTAS } from "./respuesta-de-ventas";
 
 const PARAMETROS: Readonly<Partial<Record<string, readonly string[]>>> = {
   ...PARAMETROS_DE_CATALOGO,
@@ -12,6 +13,7 @@ const PARAMETROS: Readonly<Partial<Record<string, readonly string[]>>> = {
   ...PARAMETROS_DE_CAJA,
   ...PARAMETROS_DE_FISCAL,
   ...PARAMETROS_DE_STOCK,
+  ...PARAMETROS_DE_VENTAS,
 };
 
 /** Los parámetros que el código exige (los marcadores de su texto), o `undefined` si no declara ninguno. Un nombre heredado de `Object.prototype` no cuenta. */

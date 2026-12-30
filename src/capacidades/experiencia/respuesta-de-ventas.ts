@@ -31,6 +31,13 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_DEMASIADAS_CORTESIAS: "ventas.cortesias.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
   VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
+  // Quien no puede dar cortesías lee qué permiso le falta (DEC-PAN-138), con el texto ya aprobado.
+  VENTAS_SIN_PERMISO_DE_CORTESIA: "error.sin_permiso_con_nombre",
 } as const satisfies Record<string, ClaveDeTexto>;
+
+/** Los marcadores que exige el texto de cada código. */
+export const PARAMETROS_DE_VENTAS = {
+  VENTAS_SIN_PERMISO_DE_CORTESIA: ["permiso"],
+} as const satisfies Partial<Record<keyof typeof CLAVES_DE_ERRORES_DE_VENTAS, readonly string[]>>;
 
 export type CodigoDeVentas = keyof typeof CLAVES_DE_ERRORES_DE_VENTAS;

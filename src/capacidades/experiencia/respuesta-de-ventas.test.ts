@@ -31,6 +31,7 @@ describe("códigos públicos de ventas", () => {
       VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
       VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
       VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",
+      VENTAS_SIN_PERMISO_DE_CORTESIA: "error.sin_permiso_con_nombre",
       VENTAS_CUENTA_MOSTRADA_CON_IMPORTE: "ventas.error.cuenta_mostrada_con_importe",
     });
     // Nombra el permiso con el mismo nombre que se ve en «Roles».

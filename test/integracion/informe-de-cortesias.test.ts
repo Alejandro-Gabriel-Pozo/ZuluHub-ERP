@@ -83,6 +83,7 @@ describe.skipIf(base === null)("cortesías de ventas", () => {
       empresa: e.empresa,
       sucursal: e.sucursal,
       acciones: [
+        "mesas.ver",
         "ventas.ver",
         "cuentas.abrir",
         "cuentas.agregar_linea",
@@ -104,7 +105,7 @@ describe.skipIf(base === null)("cortesías de ventas", () => {
       opcionIds: [],
       cantidad: "1",
     }));
-  const esperado = { ok: false, error: "SIN_PERMISO" };
+  const esperado = { ok: false, error: "SIN_PERMISO_DE_CORTESIA" };
 
   it("sin el permiso no se deja una línea en $ 0 en el mostrador ni en el salón y no se escribe nada; el operador de fábrica sí", async () => {
     const quien = await sinCortesias();
@@ -233,5 +234,32 @@ describe.skipIf(base === null)("cortesías de ventas", () => {
     const ajena = await m.escenario();
     const r = await reporte(ajena.gerente);
     expect(r.ok ? r.valor.detalle : []).toEqual([]);
+  });
+
+  // Va último: apaga los disparadores para fabricar las filas en esta base (propia del archivo).
+  it("con más de 2000 cortesías no muestra una lista que parezca completa", async () => {
+    const c = await cuenta();
+    valorDe(await m.casos.agregarLinea(e.gerente, linea(c, gratis)));
+    valorDe(await cerrar(c));
+    for (const tabla of ["linea_cuenta", "ejemplar_linea"]) {
+      await m.filas(`alter table ${tabla} disable trigger user`);
+    }
+    const columnasDe = async (tabla: string, sin: readonly string[]) => {
+      const [fila] = await m.filas<{ columnas: string }>(
+        "select string_agg(column_name, ', ' order by ordinal_position) as columnas from information_schema.columns where table_name = $1 and column_name <> all($2) and is_generated = 'NEVER'",
+        [tabla, sin],
+      );
+      return fila?.columnas as string;
+    };
+    const deLinea = await columnasDe("linea_cuenta", ["id", "posicion"]);
+    const deRenglon = await columnasDe("ejemplar_linea", ["id", "linea_cuenta_id"]);
+    await m.filas(
+      `with origen as (select * from linea_cuenta where cuenta_id = $1 limit 1),
+            nuevas as (insert into linea_cuenta (id, posicion, ${deLinea}) select gen_random_uuid(), 1000 + g, ${deLinea} from origen, generate_series(1, 2001) g returning id)
+       insert into ejemplar_linea (linea_cuenta_id, ${deRenglon})
+       select nuevas.id, ${deRenglon} from nuevas, (select * from ejemplar_linea where linea_cuenta_id = (select id from origen) limit 1) r`,
+      [c],
+    );
+    expect(await reporte()).toEqual({ ok: false, error: "DEMASIADAS_CORTESIAS" });
   });
 });

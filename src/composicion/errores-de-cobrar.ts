@@ -16,6 +16,7 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import { rechazoDeCortesia } from "./rechazo-de-cortesia";
 
 /**
  * De un error de cobrar o anular en el mostrador al código público que sale a la pantalla (ADR-016). Regla del dueño (2026-10-30, «mensaje genérico antes
@@ -104,6 +105,7 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
   // Con el día en cierre o cerrado: los dos avisos aprobados (CD-4), no el genérico.
   const delDia = codigoDeJornada(error);
   if (delDia !== null) return { codigo: delDia };
+  if (error === "SIN_PERMISO_DE_CORTESIA") return rechazoDeCortesia();
   // La caja sin abrir o en cierre al cobrar, y el ticket ya anulado (DEC-PAN-122): cada uno dice qué hacer. El `cajaId` y la sesión del error no salen.
   const delCobro = motivoDeCobroCorregible(error);
   if (delCobro !== null) return { codigo: delCobro };

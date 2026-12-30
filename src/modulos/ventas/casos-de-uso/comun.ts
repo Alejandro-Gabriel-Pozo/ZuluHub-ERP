@@ -146,11 +146,12 @@ export const autorizacionDeCortesia =
 export async function exigirPermisoSiEsCortesia(
   precioUnitario: PrecioUnitario,
   opciones: OpcionesDeLaVenta,
-): Promise<Resultado<null, MotivoDeRechazo>> {
+): Promise<Resultado<null, MotivoDeRechazo | "SIN_PERMISO_DE_CORTESIA">> {
   if (!lineaEsACero(precioUnitario)) return ok(null);
-  if (opciones.autorizarCortesia === undefined) return err("SIN_PERMISO");
+  if (opciones.autorizarCortesia === undefined) return err("SIN_PERMISO_DE_CORTESIA");
   const permitido = await opciones.autorizarCortesia();
-  return permitido.ok ? ok(null) : permitido;
+  if (permitido.ok) return ok(null);
+  return permitido.error === "SIN_PERMISO" ? err("SIN_PERMISO_DE_CORTESIA") : permitido;
 }
 
 /**

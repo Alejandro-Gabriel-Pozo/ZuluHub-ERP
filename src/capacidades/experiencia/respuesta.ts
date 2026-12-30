@@ -4,6 +4,7 @@ import { parametrosDeclarados } from "./parametros-de-codigos";
 import { precioDeVentaDesdeTexto } from "../../primitivas/dinero/precio-de-venta";
 import type { MotivoDeRechazo } from "../permisos/guard";
 import type { ClaveDeTexto } from "../vocabulario/catalogo";
+import { texto } from "../vocabulario/vocabulario";
 import { CLAVES_DE_ERRORES_DE_CAJA, type CodigoDeCaja } from "./respuesta-de-caja";
 import { CLAVES_DE_ERRORES_DE_RECETAS, type CodigoDeReceta } from "./respuesta-de-recetas";
 import {
@@ -270,11 +271,16 @@ function esFechaPublica(valor: unknown): valor is string {
 }
 
 function esParametroValido(nombre: string, valor: unknown): valor is string {
+  // El nombre de un permiso es de una lista cerrada, nunca texto libre.
+  if (nombre === "permiso") return NOMBRES_DE_PERMISO_PUBLICOS.includes(valor as string);
   if (PARAMETROS_QUE_SON_FECHA.includes(nombre)) return esFechaPublica(valor);
   if (PARAMETROS_QUE_SON_POSICION.includes(nombre)) return esPosicionPublica(valor);
   if (nombre === "saldo") return typeof valor === "string" && FORMA_DE_SALDO.test(valor);
   return esImporteValido(valor);
 }
+
+/** Los permisos que un código de la tabla puede nombrar, tal como se llaman en «Roles». */
+const NOMBRES_DE_PERMISO_PUBLICOS: readonly string[] = [texto({}, "roles.accion.cortesias.dar")];
 
 /** `saldo` es el único importe que puede ser negativo (lo que quedaría en la caja): pesos con hasta dos decimales y signo opcional. */
 const FORMA_DE_SALDO = /^-?(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/;
