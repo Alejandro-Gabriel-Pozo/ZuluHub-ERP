@@ -319,6 +319,18 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("una compra con factura en dólares muestra en su detalle el total en dólares y la cotización (DEC-COM-274)", async () => {
+    await cargar();
+    await pagina.getByLabel("Tipo").waitFor();
+    await cargarLaFactura("1194", "2420", "FACTURA_A");
+    await pagina.getByLabel("Total en dólares").pressSequentially("2");
+    await pagina.getByLabel("Cotización").pressSequentially("1210");
+    await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
+    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+    await pagina.getByText("Total en dólares: US$ 2,00 · Cotización: 1.210").waitFor();
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("IVA impreso (A-68): fuera de la tolerancia pide el motivo y no guarda nada; con él, un DOBLE CLIC guarda UNA compra con el IVA del papel y el computable en su tope", async () => {
     const compras = await recepciones();
     await cargar();

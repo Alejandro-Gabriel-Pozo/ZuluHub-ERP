@@ -82,6 +82,7 @@ export function PantallaDeDetalleDeFactura({
         <span className={estilos["suave"]}>{f.total.rotulo}</span>
         <span>{f.total.valor}</span>
       </p>
+      {f.enDolares === null ? null : <p className={estilos["suave"]}>{f.enDolares}</p>}
       <ul className={estilos["lista"]}>
         {f.lineas.map((l) => (
           <li key={l.clave} className={estilos["tarjeta"]}>

@@ -149,6 +149,8 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
     numero: number;
     fecha: string | null;
     vencimientoDePago: string | null;
+    /** La anotación de una factura en dólares; `null` si no está en dólares. */
+    enDolares: Readonly<{ totalOriginal: string; cotizacion: string }> | null;
     totalSegunLaFactura: Importe;
     /** Lo que se paga: el total menos lo que acreditan sus notas de crédito (lo calcula el servidor). */
     netoAPagar: Importe;
@@ -282,6 +284,7 @@ export function fichaDeLaCompra(
               numero: f.comprobante.numero,
               fecha: f.comprobante.fecha,
               vencimientoDePago: f.comprobante.vencimientoDePago,
+              enDolares: f.comprobante.enDolares === null ? null : { ...f.comprobante.enDolares },
               totalSegunLaFactura: { moneda: MONEDA, monto: f.comprobante.totalSegunFactura },
               netoAPagar: { moneda: MONEDA, monto: f.comprobante.netoAPagar },
             }

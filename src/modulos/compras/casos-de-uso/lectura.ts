@@ -158,6 +158,7 @@ export type FichaDeCompra = Readonly<{
     numero: number | null;
     fecha: string | null;
     vencimientoDePago: string | null;
+    enDolares: Readonly<{ totalOriginal: string; cotizacion: string }> | null;
     netoGravado: string;
     iva: string;
     tributosTotal: string;
