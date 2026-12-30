@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Al cancelar con menos de 48 h se propone retener la seña entera; al centavo, mitad hacia arriba. Dejarla a favor es apartarse de lo propuesto: pide el permiso y un motivo.",
-  "que_cambia": "SUPUESTOS a confirmar. La política por sucursal llega con la 0313. El nombre del permiso es nuevo y va a la hoja del dueño.",
-  "donde": "src/modulos/reservas/dominio/cancelacion.ts; DEC-RES-130 y 135; acta A-104 punto 2."
+  "decision": "Al cancelar, cada tramo propone retener o dejar a favor lo no devuelto; confirmarlo lo hace recepción y cambiarlo pide permiso y motivo. De fábrica, con menos de 48 h se retiene entera.",
+  "que_cambia": "El dueño, 30/12, vía Padre: «Que quede como crédito para otra reserva, o se gestione esa información si se le puede devolver». Destino por tramo, % sobre lo depositado y redondeo: SUPUESTOS a confirmar.",
+  "donde": "src/modulos/reservas/dominio/cancelacion.ts; migración 0313; DEC-RES-130 y 135; acta A-104 punto 2."
 }
