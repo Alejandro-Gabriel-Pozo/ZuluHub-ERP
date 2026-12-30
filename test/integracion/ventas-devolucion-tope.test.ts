@@ -106,6 +106,8 @@ describe.skipIf(base === null)("ventas: tope de lo que se puede devolver de un t
       condicionDeVenta: ["CONTADO"],
       puntoDeVentaId: e.pv,
       clave: nuevaClaveDeFactura(),
+      // La venta a cuenta tiene un cliente con documento: sin él se factura solo confirmándolo.
+      sinElClientePropuesto: true,
     });
 
   /** El ticket de $1.000 cobrado en la caja y facturado, con sus acciones. */

@@ -13,9 +13,10 @@ import estilos from "./PantallaDeEmitirFactura.module.css";
 import { ErrorDelDetalle } from "../../patrones/ErrorDelDetalle";
 import {
   camposDelClienteInvalidos,
-  clienteInicial,
-  clienteParaIdentificar,
+  clienteDelPropuesto,
+  clienteTrasElRechazo,
   esElAvisoDelTope,
+  faltaLaCondicion,
   type ClienteEscrito,
 } from "./eleccion-de-emision";
 import { direccionDelDetalle } from "./filtros-del-listado";
@@ -37,6 +38,7 @@ import {
 } from "./pedido-de-emision-de-un-ticket";
 import { PasoDeRevisar, PasoDelCliente, type CamposConError } from "./PasosDeEmision";
 import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
+import { ConfirmarSinCliente } from "./ConfirmarSinCliente.cliente";
 import { condicionDeVentaVisible, vistaDeCondicionDeVenta } from "./condicion-de-venta";
 import { useEnvioDeLaEmision, type EmitirLaFactura } from "./useEnvioDeLaEmision.cliente";
 
@@ -79,7 +81,9 @@ export function PantallaDeEmitirDesdeUnTicket({
   const [paso, setPaso] = useState<1 | 2>(1);
   const [intentoElCliente, setIntentoElCliente] = useState(false);
   const [bloqueos, setBloqueos] = useState(0);
-  const [cliente, setCliente] = useState<ClienteEscrito>(clienteInicial);
+  const propuesto = ticket.clientePropuesto ?? null;
+  const [cliente, setCliente] = useState<ClienteEscrito>(() => clienteDelPropuesto(propuesto));
+  const [preguntando, setPreguntando] = useState(false);
   const [puntoElegido, setPuntoElegido] = useState("");
   // DEC-FIS-045: se tilda al facturar, sin ninguna marcada de entrada; no se deduce de cómo se cobró la venta.
   const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>([]);
@@ -98,13 +102,20 @@ export function PantallaDeEmitirDesdeUnTicket({
   // El servidor pidió identificar a quien compra (el total llega al tope): aparecen los campos (tipo «DNI») y el aviso aprobado va debajo, sin perder lo escrito.
   const avisoDelTope =
     estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
-  const clienteElegido = avisoDelTope === null ? cliente : clienteParaIdentificar(cliente);
+  const clienteElegido = clienteTrasElRechazo(
+    cliente,
+    propuesto,
+    campoRechazado,
+    avisoDelTope !== null,
+  );
   const invalidos = intentoElCliente ? camposDelClienteInvalidos(clienteElegido) : null;
   const camposConError: CamposConError = {
     numero: campoRechazado === "receptor.documento" || invalidos?.numero === true,
     nombre: campoRechazado === "receptor.nombre" || invalidos?.nombre === true,
     domicilio: campoRechazado === "receptor.domicilio" || invalidos?.domicilio === true,
-    condicion: campoRechazado === "receptor.condicionIva",
+    condicion:
+      campoRechazado === "receptor.condicionIva" ||
+      (intentoElCliente && faltaLaCondicion(clienteElegido)),
   };
   const condicionConError =
     campoRechazado === "condicionDeVenta" || (intentoElCliente && condicionDeVenta.length === 0);
@@ -153,21 +164,37 @@ export function PantallaDeEmitirDesdeUnTicket({
   function seguirDelCliente(): void {
     if (
       Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean) ||
+      faltaLaCondicion(clienteElegido) ||
       condicionDeVenta.length === 0
     ) {
       setIntentoElCliente(true);
       setBloqueos((n) => n + 1);
       return;
     }
+    // Lo que se ve es lo que queda: el cliente repuesto tras un rechazo no se pierde al seguir.
+    setCliente(clienteElegido);
     editado();
     setPaso(2);
   }
 
+  const sacaAlCliente = propuesto !== null && clienteElegido.documento === "SIN_IDENTIFICAR";
+
   function tocarEmitir(): void {
     if (!editable || elegido === null) return;
-    emitirFactura(
-      armarElPedidoDelTicket(clienteElegido, ticket.ticketId, elegido.id, condicionDeVenta),
-    );
+    if (sacaAlCliente) {
+      setPreguntando(true);
+      return;
+    }
+    enviar();
+  }
+
+  function enviar(): void {
+    setPreguntando(false);
+    if (!editable || elegido === null) return;
+    emitirFactura({
+      ...armarElPedidoDelTicket(clienteElegido, ticket.ticketId, elegido.id, condicionDeVenta),
+      ...(sacaAlCliente ? { sinElClientePropuesto: true as const } : {}),
+    });
   }
 
   return (
@@ -308,6 +335,15 @@ export function PantallaDeEmitirDesdeUnTicket({
           </div>
         </div>
       </section>
+      {propuesto === null ? null : (
+        <ConfirmarSinCliente
+          abierta={preguntando}
+          cliente={propuesto.nombre}
+          alVolver={() => setPreguntando(false)}
+          alConfirmar={enviar}
+          diccionario={diccionario}
+        />
+      )}
     </div>
   );
 }

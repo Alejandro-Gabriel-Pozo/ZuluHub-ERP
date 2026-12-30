@@ -181,7 +181,7 @@ describe.skipIf(base === null)("recorrido de compras: reemplazar el comprobante"
       await pagina.getByRole("option", { name: /Bife de chorizo/ }).click();
     }
     await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
-    await pagina.getByLabel("Punto de venta").fill("1");
+    await pagina.getByLabel("Punto de venta").selectOption("1");
     await pagina.getByLabel("Número").fill(String(numero));
     await pagina.getByLabel("Fecha de la factura").fill("2026-11-12");
     if (conProducto) await pagina.getByLabel("Cantidad facturada").pressSequentially("10");
@@ -286,7 +286,7 @@ describe.skipIf(base === null)("recorrido de compras: reemplazar el comprobante"
     const original = await facturaDeLaEmpresa();
     await ir(`/compras/facturas/${original}/notas/nueva?clase=credito`);
     await pagina.getByLabel("Tipo").selectOption("NOTA_CREDITO_C");
-    await pagina.getByLabel("Punto de venta").fill("1");
+    await pagina.getByLabel("Punto de venta").selectOption("1");
     await pagina.getByLabel("Número").fill(String(numeroUnico()));
     await pagina.getByLabel("Fecha").fill("2026-11-12");
     await pagina.getByLabel("Neto").pressSequentially("100,00");

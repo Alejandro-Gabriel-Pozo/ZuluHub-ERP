@@ -1,3 +1,4 @@
+import type { ClientePropuestoParaLaPantalla } from "./eleccion-de-emision";
 import {
   texto,
   type DiccionarioResuelto,
@@ -40,6 +41,7 @@ export type TicketParaLaPantalla = Readonly<{
     alicuota: string;
     importe: string;
   }>[];
+  clientePropuesto?: ClientePropuestoParaLaPantalla | null;
 }>;
 
 /** «Producto · tamaño · opción · opción»: el mismo texto que se factura (separador « · » de `venta-rapida.html:421`). */

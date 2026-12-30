@@ -13,6 +13,10 @@ import {
   cotizarCompraAccion,
 } from "../../../../acciones-de-comprar";
 import { registrarRecepcionAccion } from "../../../../acciones-de-recepciones";
+import {
+  darDeAltaPuntoDeVentaAccion,
+  puntosDeVentaDelProveedorAccion,
+} from "../../../../acciones-de-punto-de-venta";
 
 // `/compras/recepciones/recibir`: cargar lo que llegó a la sucursal (maqueta `compra-recibir.html`, estado `recibir`). La empresa, la persona y la sucursal las decide el servidor: del navegador solo salen lo que se
 // escribe (proveedor, renglones, remito) y la clave del envío. SIN precio: lo recibido queda «sin costo» hasta tomar el costo de la factura. Sin permiso para registrar la pantalla no se abre (el genérico): nace
@@ -35,6 +39,10 @@ export default async function PaginaDeRecibir({
       if (deLaOrden !== null && !deLaOrden.ok) return <ErrorDelDetalle error={deLaOrden.error} />;
       return (
         <PantallaDeNuevaCompra
+          puntosDeVenta={{
+            cargar: puntosDeVentaDelProveedorAccion,
+            darDeAlta: darDeAltaPuntoDeVentaAccion,
+          }}
           hoy={hoyEnArgentina(new Date())}
           modo="RECEPCION"
           textos={textosDeNuevaCompra()}
