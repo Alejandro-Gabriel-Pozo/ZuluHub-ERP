@@ -23,6 +23,13 @@ BEGIN
   END IF;
 END
 $$;
+DO $$
+BEGIN
+  IF to_regclass('public.devolucion_de_cobro_de_reserva') IS NOT NULL THEN
+    DROP TRIGGER devolucion_de_a_pago ON public.devolucion_de_cobro_de_reserva;
+  END IF;
+END
+$$;
 DROP TRIGGER cobro_de_reserva_tipo ON public.cobro_de_reserva;
 DROP FUNCTION public.cobro_de_reserva_poner_tipo();
 DROP FUNCTION public.pago_de_estadia_no_es_sena();

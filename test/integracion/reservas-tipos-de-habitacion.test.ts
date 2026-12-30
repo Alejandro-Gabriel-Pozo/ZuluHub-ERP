@@ -801,6 +801,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "anulacion_de_cobro_de_reserva_con_devoluciones",
       "factura_de_sena_de_un_pago",
       "sena_descontada_de_un_pago",
+      "devolucion_de_cobro_de_reserva_de_un_pago",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {

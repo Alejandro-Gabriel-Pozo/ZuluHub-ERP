@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
+import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import { cobrosDeSenaDeLaEstadiaEnTx } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
@@ -162,6 +163,56 @@ export function casosDelPagoAlSalir(): void {
           ),
         ).rejects.toMatchObject({ constraint: `${tabla}_de_un_pago` });
       }
+    });
+
+    it("el día de salida, con el huésped adentro: doble clic deja un solo pago, dos a la vez no pasan el tope y un pago no se devuelve", async () => {
+      const estadiaId = await salida();
+      const luego = { ...e.gerente, ahora: new Date(e.gerente.ahora.getTime() + 2 * 86_400_000) };
+      const deLuego = await m.cajaAbierta(e, { contexto: luego, fondo: "500.00" });
+      const enLuego = (monto: string, id = randomUUID()) =>
+        cobro.registrarCobroDeEstadia(luego, {
+          id,
+          estadiaId,
+          cajaId: deLuego.cajaId,
+          cobros: [
+            {
+              medioDePagoId: deLuego.medios.EFECTIVO as string,
+              cuentaDeCobroId: null,
+              importe: { moneda: "ARS", monto },
+            },
+          ],
+        });
+      const id = randomUUID();
+      const dos = await Promise.all([enLuego("80.00", id), enLuego("80.00", id)]);
+      expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
+      const resto = await Promise.all([enLuego("120.00"), enLuego("120.00")]);
+      expect(resto.map((r) => (r.ok ? "ok" : r.error)).sort()).toEqual([
+        "COBRO_SUPERA_EL_SALDO",
+        "ok",
+      ]);
+      expect(await tipos(estadiaId)).toEqual(["PAGO", "PAGO"]);
+      expect(await creditoDelCliente(estadiaId)).toBe("0.00");
+      const devuelta = await crearDevolucionDeCobroDeReservas({
+        transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+        reglas: m.reglas,
+      }).devolverCobroDeEstadia(luego, {
+        id: randomUUID(),
+        estadiaId,
+        cobroId: id,
+        cajaId: deLuego.cajaId,
+        medioDePagoId: deLuego.medios.EFECTIVO as string,
+        cuentaDeCobroId: null,
+        importe: { moneda: "ARS", monto: "10.00" },
+        motivo: "No corresponde",
+      });
+      expect(devuelta.ok).toBe(false);
+      expect(JSON.stringify(devuelta)).toContain("devolucion_de_cobro_de_reserva_de_un_pago");
+      expect(
+        await m.contar(
+          "select count(*) as n from movimiento_de_dinero where empresa_id = $1 and categoria = 'DEVOLUCION_DE_UN_COBRO' and sucursal_id = $2 and motivo = 'No corresponde'",
+          [e.empresa, e.sucursal],
+        ),
+      ).toBe(0);
     });
 
     it("0311 no se revierte con pagos", async () => {
