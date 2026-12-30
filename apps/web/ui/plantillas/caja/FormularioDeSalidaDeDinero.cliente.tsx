@@ -111,6 +111,20 @@ export function FormularioDeSalidaDeDinero({
     (valores.cuentaDeCobroId !== "" &&
       medio?.cuentas.some((c) => c.cuentaDeCobroId === valores.cuentaDeCobroId) !== true);
   const aviso = useAvisoDeEfectivoNegativo(rechazo, valores);
+  // El rechazo que llegó porque lo elegido se desactivó se dice así (DEC-CAJ-180) hasta el próximo envío; volver a elegir lo quita.
+  const [porDesactivado, setPorDesactivado] = useState<typeof rechazo>(null);
+  if (seDesactivo && rechazo !== null && porDesactivado !== rechazo) setPorDesactivado(rechazo);
+  // Si lo desactivado fue la cuenta, el medio que tenga cuentas exige elegir una: no sale «sin cuenta» por inercia.
+  const [exigeCuenta, setExigeCuenta] = useState(false);
+  if (seDesactivo && valores.cuentaDeCobroId !== "" && !exigeCuenta) setExigeCuenta(true);
+  const faltaLaCuenta =
+    exigeCuenta && (medio?.cuentas.length ?? 0) > 0 && valores.cuentaDeCobroId === "";
+  const rechazoQueSeMuestra =
+    rechazo === null || porDesactivado !== rechazo
+      ? aviso.rechazo
+      : seDesactivo
+        ? { ...rechazo, clave: "caja.salida.medio_no_activo" as const }
+        : null;
   const cambiar = (cambio: Partial<ValoresDeLaSalida>) => {
     setValores((anteriores) => ({ ...anteriores, ...cambio }));
   };
@@ -124,7 +138,10 @@ export function FormularioDeSalidaDeDinero({
         aviso.activo ? aviso.textoDeRegistrarIgual : texto({}, "caja.salida.registrar")
       }
       puedeEnviar={
-        puedeRegistrarLaSalida(valores, categoriasConRubro) && !envio.bloqueado && !seDesactivo
+        puedeRegistrarLaSalida(valores, categoriasConRubro) &&
+        !envio.bloqueado &&
+        !seDesactivo &&
+        !faltaLaCuenta
       }
       textoDeCancelar={aviso.activo ? aviso.textoDeCorregir : texto({}, "caja.accion.cancelar")}
       alCancelar={() => {
@@ -135,7 +152,7 @@ export function FormularioDeSalidaDeDinero({
       enCurso={envio.enCurso}
       incierto={envio.estado.tipo === "incierto"}
       referenciaIncierta={referenciaIncierta}
-      rechazo={aviso.rechazo}
+      rechazo={rechazoQueSeMuestra}
       despuesDelRechazo={aviso.indicacion}
       motivoQueNoPuede={envio.motivoQueNoPuede}
       conCambiosSinGuardar={hayCambios(valores, vacia)}
