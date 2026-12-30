@@ -1,7 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { saldoDeLaEstadia } from "../dominio/precio-pactado";
 import { cargosPorFacturar } from "../dominio/cargos-por-facturar";
-import { saldoDeLaEstadia } from "../dominio/precio-pactado";
 import type { Cargo } from "../persistencia/repositorio-de-cuenta";
 import type { AltaDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
 import type { AltaDeFacturaDeSena } from "../persistencia/repositorio-de-senas";
