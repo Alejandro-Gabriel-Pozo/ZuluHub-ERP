@@ -736,6 +736,36 @@ describe("Nuevo gasto", () => {
     });
   });
 
+  it("por porcentaje: viaja el neto a repartir y el porcentaje de cada rubro, sin netos calculados en la pantalla; un doble toque es UN pedido", async () => {
+    const servidor = servidorFalso();
+    await render(pantalla(servidor));
+    await cargarElGasto();
+    await userEvent.selectOptions(page.getByLabelText("Repartir por"), "PORCENTAJE");
+    await expect.element(boton("Guardar")).toBeDisabled();
+    await userEvent.type(page.getByLabelText("Neto a repartir"), "10000");
+    await userEvent.click(boton("Agregar rubro"));
+    await userEvent.selectOptions(page.getByLabelText("Rubro 2"), RUBRO_GAS);
+    await userEvent.type(page.getByLabelText("Porcentaje", { exact: true }).nth(0), "70");
+    await userEvent.type(page.getByLabelText("Porcentaje", { exact: true }).nth(1), "30");
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    tocar(boton("Guardar"));
+    tocar(boton("Guardar"));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    const pedido = servidor.pedidos[0] as { gasto: Record<string, unknown> };
+    expect(pedido.gasto["netoARepartir"]).toBe("10000.00");
+    expect(pedido.gasto["renglones"]).toEqual([
+      { rubroId: RUBRO_LUZ, porcentaje: "70", alicuota: "21" },
+      { rubroId: RUBRO_GAS, porcentaje: "30", alicuota: "21" },
+    ]);
+    expect(servidor.cotizadas.at(-1)).toMatchObject({
+      netoARepartir: "10000.00",
+      lineas: [
+        { cantidadFacturada: "1", porcentaje: "70", alicuota: "21" },
+        { cantidadFacturada: "1", porcentaje: "30", alicuota: "21" },
+      ],
+    });
+  });
+
   it("percepciones (PERCEP-1): los seis campos por tipo; sale la lista por tipo con el cargo; «otro tributo» sin descripción deja «Guardar» apagado", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));

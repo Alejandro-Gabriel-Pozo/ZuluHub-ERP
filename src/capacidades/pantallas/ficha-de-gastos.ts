@@ -10,6 +10,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *
  * SIN MAQUETA (el diseño de Gastos y compra de servicios no trae una): la pantalla reutiliza lo ya aprobado y suma solo el inventario de textos §6 del diseño (DEC-COM-028):
  *  1. El comprobante es el bloque de la factura de «Nueva compra»: sus campos y textos son los mismos (cada dato registrado con el gasto como consumidor nuevo).
+ *  Los rubros se cargan por importe (el neto de cada uno) o por porcentaje de un neto a repartir (DEC-COM-293); los netos los calcula el servidor.
  *  2. El reparto es una fila por sucursal (rotulada con su nombre) más «Sin sucursal (administración central)», cada una con «Porcentaje»: no hay botón de agregar sucursal; que los porcentajes sumen 100 lo decide
  *     el servidor, y si no, el motivo es «Los porcentajes tienen que sumar 100» (aceptado por el orquestador, DEC-COM-029, igual que «Agregar rubro»). Todo otro error sale con el genérico.
  *  3. El estado es «A pagar» o «Anulado» (el de Caja, ya aprobado). «Anular» (con el motivo de siempre) y «Ajustar imputación» son de GS-3 y se ofrecen solo con su permiso y con el gasto sin anular; pagar y «Pagar ahora» no están acá.
@@ -42,6 +43,12 @@ export type FichaDeGastos = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DEL_REPARTO_EN_RUBROS: FuenteDeTexto = {
+  decidio:
+    "el dueño pidió repartir en rubros por importe o por porcentaje (29/12/2026); los rótulos son de la sesión, a confirmar",
+  donde:
+    "Pedernal-docs brief compras/00-estado-vigente.md; arquitectura/decisiones/registro/DEC-COM-277.json y DEC-COM-293.json",
+};
 const DEL_DUENO_Y_DEL_ORQUESTADOR: FuenteDeTexto = {
   decidio:
     "el dueño (03/12/2026, diseño de Gastos y compra de servicios, relayado por el orquestador) y el orquestador por la delegación del 15/11/2026 (fila 173) para los textos de DEC-COM-028",
@@ -199,6 +206,18 @@ export const FICHA_DE_GASTOS = {
         "título del reparto y rótulo de la imputación en la ficha",
       ],
       fuente: DEL_DUENO_Y_DEL_ORQUESTADOR,
+    },
+    "compras.gasto.repartir_por": {
+      usos: [`${USO}textos-de-gastos.ts`, "selector de cómo se reparte el gasto entre rubros"],
+      fuente: DEL_REPARTO_EN_RUBROS,
+    },
+    "ventas.cobro.importe": {
+      usos: [`${USO}textos-de-gastos.ts`, "opción «por importe» del selector del reparto"],
+      fuente: DEL_REPARTO_EN_RUBROS,
+    },
+    "compras.gasto.neto_a_repartir": {
+      usos: [`${USO}textos-de-gastos.ts`, "el neto del gasto que se reparte por porcentaje"],
+      fuente: DEL_REPARTO_EN_RUBROS,
     },
     "compras.gasto.sin_sucursal": {
       usos: [`${USO}textos-de-gastos.ts`, "fila del reparto y de la imputación sin sucursal"],

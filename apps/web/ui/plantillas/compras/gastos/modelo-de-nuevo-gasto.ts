@@ -35,8 +35,12 @@ export type RenglonDeGastoEscrito = Readonly<{
   id: number;
   rubroId: string;
   neto: string;
+  /** Solo «por porcentaje»: su parte del neto a repartir. */
+  porcentaje: string;
   alicuota: string;
 }>;
+
+export type FormaDeReparto = "IMPORTE" | "PORCENTAJE";
 
 /** Lo escrito en la pantalla. `porcentajes` va por sucursal (el id) o `SIN_SUCURSAL`: una fila por sucursal, sin botón de «agregar sucursal». */
 export type GastoEscrito = Readonly<{
@@ -58,6 +62,11 @@ export type GastoEscrito = Readonly<{
   /** El período del gasto para los informes (una fecha; solo importa el mes); vacío = el del IVA. */
   periodoDelGasto: string;
   enDolares: EnDolaresEscrito;
+  /** Cómo se reparte entre rubros: el neto de cada uno, o un neto y el porcentaje de cada uno (A-117). */
+  forma: FormaDeReparto;
+  netoARepartir: string;
+  /** La alícuota del neto a repartir (una sola para todos los rubros). */
+  alicuotaARepartir: string;
   renglones: readonly RenglonDeGastoEscrito[];
   porcentajes: Readonly<Record<string, string>>;
 }>;
@@ -69,6 +78,7 @@ export const renglonDeGastoNuevo = (id: number): RenglonDeGastoEscrito => ({
   id,
   rubroId: "",
   neto: "",
+  porcentaje: "",
   alicuota: ALICUOTA_INICIAL,
 });
 
@@ -87,6 +97,9 @@ export const GASTO_VACIO: GastoEscrito = {
   ivaImpreso: IVA_IMPRESO_VACIO,
   periodoDelGasto: "",
   enDolares: EN_DOLARES_VACIO,
+  forma: "IMPORTE",
+  netoARepartir: "",
+  alicuotaARepartir: ALICUOTA_INICIAL,
   renglones: [renglonDeGastoNuevo(1)],
   porcentajes: {},
 };
@@ -103,8 +116,25 @@ export const conRenglon = (
 export const idSiguienteDeRenglon = (renglones: readonly RenglonDeGastoEscrito[]): number =>
   renglones.reduce((mayor, r) => Math.max(mayor, r.id), 0) + 1;
 
-const aLaAlicuota = (gasto: GastoEscrito, r: RenglonDeGastoEscrito): string | null =>
-  discriminaIva(gasto.tipo) ? r.alicuota : null;
+const aLaAlicuota = (gasto: GastoEscrito, r: RenglonDeGastoEscrito): string | null => {
+  if (!discriminaIva(gasto.tipo)) return null;
+  return gasto.forma === "PORCENTAJE" ? gasto.alicuotaARepartir : r.alicuota;
+};
+
+/** Lo que dice cada renglón de su neto: el escrito o su porcentaje del neto a repartir (el importe lo calcula el servidor). */
+const delRenglon = (
+  gasto: GastoEscrito,
+  r: RenglonDeGastoEscrito,
+  campoDelNeto: "neto" | "precioNeto",
+) => (gasto.forma === "PORCENTAJE" ? { porcentaje: r.porcentaje } : { [campoDelNeto]: r.neto });
+
+const delReparto = (gasto: GastoEscrito) =>
+  gasto.forma === "PORCENTAJE" ? { netoARepartir: gasto.netoARepartir } : {};
+
+const faltaElNeto = (gasto: GastoEscrito): boolean =>
+  gasto.forma === "PORCENTAJE"
+    ? gasto.netoARepartir === "" || gasto.renglones.some((r) => r.porcentaje === "")
+    : gasto.renglones.some((r) => r.neto === "");
 
 /** Las partes del reparto: cada sucursal (o «sin sucursal») con un porcentaje escrito; las que se dejaron en blanco no entran. */
 const imputacionesEscritas = (gasto: GastoEscrito) =>
@@ -128,15 +158,16 @@ export function gastoParaCotizar(gasto: GastoEscrito) {
     gasto.tipo === "" ||
     gasto.totalSegunFactura === "" ||
     gasto.renglones.length === 0 ||
-    gasto.renglones.some((r) => r.neto === "")
+    faltaElNeto(gasto)
   ) {
     return null;
   }
   return {
     tipo: gasto.tipo,
+    ...delReparto(gasto),
     lineas: gasto.renglones.map((r) => ({
       cantidadFacturada: "1",
-      precioNeto: r.neto,
+      ...delRenglon(gasto, r, "precioNeto"),
       alicuota: aLaAlicuota(gasto, r),
     })),
     percepciones: percepcionesParaElServidor(gasto.percepciones),
@@ -194,9 +225,10 @@ export function armarElPedidoDelGasto(
       fecha: gasto.fecha,
       vencimientoDePago: gasto.vencimientoDePago === "" ? null : gasto.vencimientoDePago,
       periodo: periodoParaElServidor(gasto.periodo),
+      ...delReparto(gasto),
       renglones: gasto.renglones.map((r) => ({
         rubroId: r.rubroId,
-        neto: r.neto,
+        ...delRenglon(gasto, r, "neto"),
         alicuota: aLaAlicuota(gasto, r),
       })),
       percepciones: percepcionesParaElServidor(gasto.percepciones),

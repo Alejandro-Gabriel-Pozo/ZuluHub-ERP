@@ -74,10 +74,12 @@ describe("ficha de las pantallas de «Gastos»", () => {
       "compras.gasto.historial_de_imputacion",
       "compras.gasto.imputacion_cambio",
       "compras.gasto.motivo_del_ajuste",
+      "compras.gasto.neto_a_repartir",
       "compras.gasto.nuevo",
       "compras.gasto.periodo",
       "compras.gasto.periodo_del_gasto",
       "compras.gasto.porcentaje",
+      "compras.gasto.repartir_por",
       "compras.gasto.rubro",
       "compras.gasto.sin_sucursal",
       "compras.gasto.suma_de_porcentajes",
@@ -85,23 +87,25 @@ describe("ficha de las pantallas de «Gastos»", () => {
     ]);
     for (const clave of propios) {
       const decision =
-        clave === "compras.gasto.agregar_rubro" || clave === "compras.gasto.suma_de_porcentajes"
-          ? "DEC-COM-029"
-          : clave === "compras.gasto.aviso_salida_de_caja"
-            ? "DEC-COM-067"
-            : clave === "compras.gasto.ajuste_no_cambia_deuda"
-              ? "DEC-COM-035"
-              : [
-                    "compras.gasto.ajustar_imputacion",
-                    "compras.gasto.motivo_del_ajuste",
-                    "compras.gasto.historial_de_imputacion",
-                    "compras.gasto.imputacion_cambio",
-                  ].includes(clave)
-                ? "DEC-COM-036"
-                : clave === "compras.gasto.periodo_del_gasto" ||
-                    clave === "compras.gasto.aviso_periodo_del_gasto"
-                  ? "DEC-COM-280"
-                  : "DEC-COM-028";
+        clave === "compras.gasto.repartir_por" || clave === "compras.gasto.neto_a_repartir"
+          ? "DEC-COM-293"
+          : clave === "compras.gasto.agregar_rubro" || clave === "compras.gasto.suma_de_porcentajes"
+            ? "DEC-COM-029"
+            : clave === "compras.gasto.aviso_salida_de_caja"
+              ? "DEC-COM-067"
+              : clave === "compras.gasto.ajuste_no_cambia_deuda"
+                ? "DEC-COM-035"
+                : [
+                      "compras.gasto.ajustar_imputacion",
+                      "compras.gasto.motivo_del_ajuste",
+                      "compras.gasto.historial_de_imputacion",
+                      "compras.gasto.imputacion_cambio",
+                    ].includes(clave)
+                  ? "DEC-COM-036"
+                  : clave === "compras.gasto.periodo_del_gasto" ||
+                      clave === "compras.gasto.aviso_periodo_del_gasto"
+                    ? "DEC-COM-280"
+                    : "DEC-COM-028";
       expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
         fuente: { decision },
       });

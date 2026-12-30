@@ -89,6 +89,11 @@ export function BloqueDeGasto({
     alCambiar({ ...gasto, ...cambios });
   };
   const discrimina = discriminaIva(gasto.tipo);
+  const porPorcentaje = gasto.forma === "PORCENTAJE";
+  const alicuotas = ALICUOTAS_PARA_ELEGIR.map((a) => ({
+    valor: a,
+    etiqueta: textos.alicuotas[a] ?? a,
+  }));
   const repartir = (clave: string, porcentaje: string) => {
     cambiar({ porcentajes: { ...gasto.porcentajes, [clave]: porcentaje } });
   };
@@ -186,6 +191,43 @@ export function BloqueDeGasto({
             }}
           />
         ) : null}
+        <Selector
+          dato="forma-de-reparto-del-gasto"
+          etiqueta={deGastos.repartirPor}
+          valor={gasto.forma}
+          alCambiar={(forma) => {
+            cambiar({ forma: forma === "PORCENTAJE" ? "PORCENTAJE" : "IMPORTE" });
+          }}
+          opciones={[
+            { valor: "IMPORTE", etiqueta: deGastos.importe },
+            { valor: "PORCENTAJE", etiqueta: deGastos.porcentaje },
+          ]}
+        />
+        {porPorcentaje ? (
+          <>
+            <CampoImporte
+              dato="neto-a-repartir-del-gasto"
+              etiqueta={deGastos.netoARepartir}
+              valor={gasto.netoARepartir}
+              alCambiar={(netoARepartir) => {
+                cambiar({ netoARepartir });
+              }}
+            />
+            {discrimina ? (
+              <Selector
+                dato="alicuota-de-linea"
+                etiqueta={textos.iva}
+                valor={gasto.alicuotaARepartir}
+                alCambiar={(alicuotaARepartir) => {
+                  cambiar({ alicuotaARepartir });
+                }}
+                opciones={alicuotas}
+              />
+            ) : gasto.tipo === "" ? null : (
+              <Texto>{textos.sinIvaDiscriminado}</Texto>
+            )}
+          </>
+        ) : null}
         {gasto.renglones.map((r, i) => (
           <section
             key={r.id}
@@ -203,15 +245,27 @@ export function BloqueDeGasto({
               textoDeElegir={textos.sinElegir}
               opciones={rubros.map((rubro) => ({ valor: rubro.id, etiqueta: rubro.nombre }))}
             />
-            <CampoImporte
-              dato="neto-del-renglon-de-gasto"
-              etiqueta={textos.netoDeLaLinea}
-              valor={r.neto}
-              alCambiar={(neto) => {
-                alCambiar(conRenglon(gasto, r.id, { neto }));
-              }}
-            />
-            {discrimina ? (
+            {porPorcentaje ? (
+              <CampoNumero
+                dato="porcentaje-del-rubro"
+                etiqueta={deGastos.porcentaje}
+                valor={r.porcentaje}
+                alCambiar={(porcentaje) => {
+                  alCambiar(conRenglon(gasto, r.id, { porcentaje }));
+                }}
+                regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
+              />
+            ) : (
+              <CampoImporte
+                dato="neto-del-renglon-de-gasto"
+                etiqueta={textos.netoDeLaLinea}
+                valor={r.neto}
+                alCambiar={(neto) => {
+                  alCambiar(conRenglon(gasto, r.id, { neto }));
+                }}
+              />
+            )}
+            {porPorcentaje ? null : discrimina ? (
               <Selector
                 dato="alicuota-de-linea"
                 etiqueta={textos.iva}
@@ -220,10 +274,7 @@ export function BloqueDeGasto({
                 alCambiar={(alicuota) => {
                   alCambiar(conRenglon(gasto, r.id, { alicuota }));
                 }}
-                opciones={ALICUOTAS_PARA_ELEGIR.map((a) => ({
-                  valor: a,
-                  etiqueta: textos.alicuotas[a] ?? a,
-                }))}
+                opciones={alicuotas}
               />
             ) : gasto.tipo === "" ? null : (
               <Texto>{textos.sinIvaDiscriminado}</Texto>

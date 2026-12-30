@@ -407,6 +407,46 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
     ]).toEqual([1, 1, 2, 1, 1]);
   });
 
+  it("por porcentaje: el servidor calcula los netos al centavo; dos envíos a la vez con la misma clave dejan UN gasto; 99 % no guarda nada", async () => {
+    const m = await armar();
+    const gas = valorDe(
+      await c.casos.crearRubroDeGasto(m.e.gerente, { id: randomUUID(), nombre: "Gas" }),
+    ).rubro.id;
+    const porPorcentaje = (a: string, b: string) =>
+      pedido(m, nuevoId(), {
+        netoARepartir: "100.01",
+        renglones: [
+          { rubroId: m.rubro, porcentaje: a, alicuota: "21" },
+          { rubroId: gas, porcentaje: b, alicuota: "21" },
+        ],
+        totalSegunFactura: "121.01",
+      });
+    expect(codigoDe(await registrar(m, porPorcentaje("60", "39")))).toBe("IMPUTACION_INVALIDA");
+    await nada(m);
+    const p = porPorcentaje("66.67", "33.33");
+    c.armarBarrera(2);
+    try {
+      const rs = await Promise.all([registrar(m, p), registrar(m, p, m.e.administrador)]);
+      expect(rs.filter((r) => r.ok && r.valor.yaExistia)).toHaveLength(1);
+      expect(new Set(rs.map((r) => valorDe(r).comprobanteId)).size).toBe(1);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(
+      await c.filas(
+        "select concepto_id, neto_de_linea::text as neto from linea_de_comprobante where empresa_id = $1 and concepto_id is not null order by numero",
+        [m.e.empresa],
+      ),
+    ).toEqual([
+      { concepto_id: m.rubro, neto: "66.68" },
+      { concepto_id: gas, neto: "33.33" },
+    ]);
+    expect([await gastos(m), await auditorias(m), await cargos(m)]).toEqual([1, 1, 1]);
+    expect(codigoDe(await registrar(m, porPorcentaje("50", "50"), m.e.operador))).toBe(
+      "SIN_PERMISO",
+    );
+  });
+
   it("CONCURRENCIA: el MISMO comprobante con claves distintas a la vez: uno gana y el otro recibe COMPROBANTE_YA_REGISTRADO con el id del ganador; queda un solo gasto", async () => {
     const m = await armar();
     const base = pedido(m);

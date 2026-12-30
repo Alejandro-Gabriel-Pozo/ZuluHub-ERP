@@ -7,6 +7,7 @@ import {
   conceptosDelComprobante,
   huellaDelGasto,
   leerGasto,
+  renglonesConSuNeto,
   periodoDelGasto,
   repartoDelCargoDelGasto,
 } from "./gasto";
@@ -448,5 +449,42 @@ describe("el cargo del gasto con la regla nueva de centavos (DEC-COM-218)", () =
         { sucursalId: A, porcentaje: "50" },
       ]),
     ).toEqual([`${A}:6050.01`, `${B}:6050.00`]);
+  });
+});
+
+describe("repartir un gasto en rubros por porcentaje (DEC-COM-277)", () => {
+  const renglones = (...porcentajes: string[]) =>
+    porcentajes.map((porcentaje) => ({ porcentaje, alicuota: "21" }));
+  const netos = (total: string, ...porcentajes: string[]) => {
+    const r = renglonesConSuNeto(total, renglones(...porcentajes), "neto");
+    return r.ok ? r.valor.map((x) => x["neto"]) : r.error;
+  };
+
+  it("reparte al centavo: mayor resto y, si empatan, el de mayor importe; suma exacto", () => {
+    expect(netos("100.01", "33.33", "33.33", "33.34")).toEqual(["33.33", "33.33", "33.35"]);
+    expect(netos("0.05", "50", "50")).toEqual(["0.03", "0.02"]);
+    expect(netos("1000", "60", "40")).toEqual(["600.00", "400.00"]);
+  });
+
+  it("rechaza porcentajes que no suman 100, vacíos o mal escritos", () => {
+    expect(netos("100", "60", "39.99")).toBe("IMPUTACION_INVALIDA");
+    expect(netos("100", "100", "0")).toBe("IMPUTACION_INVALIDA");
+    expect(netos("100", "50.001", "49.999")).toBe("IMPUTACION_INVALIDA");
+  });
+
+  it("no mezcla las dos formas ni alícuotas distintas, y el neto a repartir es mayor que cero", () => {
+    const de = (neto: unknown, filas: unknown[]) => {
+      const r = renglonesConSuNeto(neto, filas, "neto");
+      return r.ok ? "ok" : r.error;
+    };
+    expect(de("100", [{ porcentaje: "100", neto: "1" }])).toBe("RENGLONES_INVALIDOS");
+    expect(de(undefined, [{ porcentaje: "100" }])).toBe("RENGLONES_INVALIDOS");
+    expect(de("0", [{ porcentaje: "100" }])).toBe("RENGLONES_INVALIDOS");
+    expect(
+      de("100", [
+        { porcentaje: "50", alicuota: "21" },
+        { porcentaje: "50", alicuota: "10.5" },
+      ]),
+    ).toBe("RENGLONES_INVALIDOS");
   });
 });
