@@ -166,7 +166,7 @@ describe.skipIf(base === null)("stock: exportación a Excel", () => {
       codigoDe(
         await armarExportarExistencias(dependencias, 1)(e.gerente, { sucursalId: e.sucursal }),
       ),
-    ).toBe("EXPORTACION_DEMASIADO_GRANDE");
+    ).toBe("EXPORTACION_DE_STOCK_DEMASIADO_GRANDE");
     expect(
       codigoDe(
         await armarExportarMovimientos(dependencias, 1)(e.gerente, {
@@ -175,7 +175,7 @@ describe.skipIf(base === null)("stock: exportación a Excel", () => {
           hasta: hoy,
         }),
       ),
-    ).toBe("EXPORTACION_DEMASIADO_GRANDE");
+    ).toBe("EXPORTACION_DE_STOCK_DEMASIADO_GRANDE");
     expect(await c.auditoria(e.empresa, "EXISTENCIAS_DE_STOCK_EXPORTADAS")).toHaveLength(0);
     expect(await c.auditoria(e.empresa, "MOVIMIENTOS_DE_STOCK_EXPORTADOS")).toHaveLength(0);
   });

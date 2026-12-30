@@ -112,6 +112,13 @@ export const FICHA_DE_MOVIMIENTOS = {
     "stock.motivo.vencimiento": { usos: [USO_DE_LA_TARJETA], fuente: MAQUETA_DE_STOCK },
     "stock.motivo.otra_salida": { usos: [USO_DE_LA_TARJETA], fuente: MAQUETA_DE_STOCK },
     "stock.motivo.correccion": { usos: [USO_DE_LA_TARJETA], fuente: MAQUETA_DE_STOCK },
+    "stock.carga_a_mano.fecha_pasada": {
+      usos: ["modelo-de-movimientos.ts (marca de una carga con fecha pasada, con las dos fechas)"],
+      fuente: {
+        decidio: "el dueño, 29/12/2026 (punto 58; DEC-STK-042)",
+        donde: "arquitectura/decisiones/registro/DEC-STK-042.json",
+      },
+    },
     "fiscal.pantalla.config_cert_siguiente": {
       usos: [
         "PantallaDeMovimientos.tsx (enlace a la página que sigue; se reutiliza el aprobado en fiscal)",

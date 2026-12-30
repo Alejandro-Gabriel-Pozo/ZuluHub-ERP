@@ -121,7 +121,9 @@ export function exportarLasExistencias(
       const r = await d.casos().exportarExistenciasDeStock(contexto, { sucursalId });
       // Las existencias no tienen período que acortar: el aviso de «demasiado grande» (que habla del período) acá es el genérico.
       if (!r.ok) {
-        return r.error === "EXPORTACION_DEMASIADO_GRANDE" ? err("STOCK_ACCION_NO_PERMITIDA") : r;
+        return r.error === "EXPORTACION_DE_STOCK_DEMASIADO_GRANDE"
+          ? err("STOCK_ACCION_NO_PERMITIDA")
+          : r;
       }
       const sucursal = (await d.sucursales(contexto)).get(sucursalId) ?? "";
       return ok(await d.escritor.escribir([hojaDeExistencias(r.valor, sucursal)]));

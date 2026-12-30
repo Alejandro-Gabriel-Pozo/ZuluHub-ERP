@@ -88,7 +88,7 @@ export function armarExportarExistencias(
           alcance: [sucursal],
           limite: filasMaximas + 1,
         });
-        if (filas.length > filasMaximas) return err("EXPORTACION_DEMASIADO_GRANDE");
+        if (filas.length > filasMaximas) return err("EXPORTACION_DE_STOCK_DEMASIADO_GRANDE");
         const depositos = new Map(
           (
             await tx.depositos.listar(empresa, {
@@ -176,7 +176,7 @@ export function armarExportarMovimientos(
           hasta: entrada.hasta,
           limite: filasMaximas + 1,
         });
-        if (movimientos.length > filasMaximas) return err("EXPORTACION_DEMASIADO_GRANDE");
+        if (movimientos.length > filasMaximas) return err("EXPORTACION_DE_STOCK_DEMASIADO_GRANDE");
         await tx.auditoria.registrar({
           empresaId: contexto.empresaId,
           actorPersonaId: persona,

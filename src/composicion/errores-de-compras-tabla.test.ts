@@ -237,6 +237,13 @@ describe("cada error de compras sale con su código", () => {
     });
   });
 
+  it.each([
+    ["REPARTO_EN_RUBROS_INVALIDO", "COMPRAS_GASTO_IMPUTACION_INVALIDA"],
+    ["RUBRO_SIN_IMPORTE", "COMPRAS_GASTO_RUBRO_SIN_IMPORTE"],
+  ])("%s sale como %s, marcado en los rubros", (error, codigo) => {
+    expect(traducirErrorDeCompras(error)).toEqual({ codigo, campo: "rubros" });
+  });
+
   it.each(POR_OBJETO)("{ error: %s } → %s", (error, codigo) => {
     expect(traducirErrorDeCompras({ error, otroDato: "no sale" })).toEqual({ codigo });
   });

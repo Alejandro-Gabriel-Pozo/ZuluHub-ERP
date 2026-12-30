@@ -144,7 +144,7 @@ describe("la descarga de stock en la web", () => {
   });
 
   it("demasiadas filas: en movimientos dice que se acorte el período; en existencias, el genérico; nunca un archivo", async () => {
-    const grande = () => Promise.resolve(err("EXPORTACION_DEMASIADO_GRANDE"));
+    const grande = () => Promise.resolve(err("EXPORTACION_DE_STOCK_DEMASIADO_GRANDE"));
     const d = dependencias({
       exportarMovimientosDeStock: grande,
       exportarExistenciasDeStock: grande,

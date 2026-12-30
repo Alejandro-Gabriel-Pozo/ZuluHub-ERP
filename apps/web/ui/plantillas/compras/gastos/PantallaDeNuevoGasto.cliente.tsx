@@ -138,6 +138,12 @@ export function PantallaDeNuevoGasto({
     envio.reiniciar();
   };
 
+  // Un solo rechazo a la vez (el del envío o, si no, el de la cuenta) y en un solo lugar: junto a los rubros, junto a las sucursales o abajo.
+  const error = estado.tipo === "rechazado" ? conElImporteEnPesos(estado.rechazo) : cuentas.error;
+  const errorDeRubros = error?.campo === "rubros" ? error : null;
+  const errorDeSucursales =
+    errorDeRubros === null && error?.codigo === "COMPRAS_GASTO_IMPUTACION_INVALIDA" ? error : null;
+
   const opcionesDeProveedor = (proveedores.dato ?? []).map((p) => ({
     valor: p.id,
     etiqueta: p.nombre,
@@ -214,14 +220,13 @@ export function PantallaDeNuevoGasto({
         deGastos={deGastos}
         hoy={hoy}
         deshabilitado={!editable}
+        errorDeRubros={errorDeRubros}
+        errorDeSucursales={errorDeSucursales}
       />
 
-      {estado.tipo === "rechazado" ? (
-        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
-      ) : null}
-      {estado.tipo !== "rechazado" && cuentas.error !== null ? (
-        <ErrorDelDetalle error={cuentas.error} />
-      ) : null}
+      {error === null || errorDeRubros !== null || errorDeSucursales !== null ? null : (
+        <ErrorDelDetalle error={error} />
+      )}
       {incierto ? (
         <Aviso
           tono="aviso"

@@ -1,12 +1,14 @@
 import { TEXTOS_DE_STOCK_COBERTURA } from "./textos-de-cobertura-de-stock";
-import { TEXTOS_DE_LOTE_VENCIDO } from "./textos-de-lote-vencido";
 import { TEXTOS_DE_EXPORTACION_DE_STOCK } from "./textos-de-exportacion-de-stock";
+import { TEXTOS_DE_CARGA_A_MANO } from "./textos-de-carga-a-mano";
 /**
- * Los textos del módulo `stock` (prefijo `stock.`, E5 §10). Ninguno es nuevo: todos salen de la lista que el dueño aprobó el 09/11/2026 en el prototipo `stock.html`, sección «Textos nuevos» (decisión D125), que es la fuente de cada grupo de
- * abajo (`10-ux-ui/prototipos-gastronomia/stock.html:266`, repositorio de documentos, una fila por grupo). Lo que esa lista no trae no se agrega acá: los errores sin texto aprobado (`STOCK_SIN_DEPOSITO_DE_VENTA`, `CONTEO_SIN_REGISTROS`,
- * `CLAVE_REUTILIZADA`, `*_DESACTUALIZADA` salvo el del depósito, `ARTICULO_NO_CONTROLADO`, `CLASE_NO_CONTROLABLE`, `MOVIMIENTO_NO_ANULABLE`, `MOVIMIENTO_YA_ANULADO`, `FUNCION_NO_INCLUIDA`…) se muestran con el mensaje genérico que ya existe, y
- * el aviso «falta receta» no tiene pantalla (contrato `excepciones`; D175). Cada clave de motivo es el código del motivo sembrado en minúsculas (`COMPRA` → `stock.motivo.compra`) y cada clave de uso de depósito, el código del uso
- * (`CUARENTENA` → `stock.deposito.cuarentena`).
+ * Los textos del módulo `stock` (prefijo `stock.`, E5 §10). Ninguno es nuevo: todos salen de la lista que el dueño aprobó el 09/11/2026 en el
+ * prototipo `stock.html`, sección «Textos nuevos» (decisión D125), que es la fuente de cada grupo de abajo (`10-ux-ui/prototipos-gastronomia/
+ * stock.html:266`, repositorio de documentos, una fila por grupo). Lo que esa lista no trae no se agrega acá: los errores sin texto aprobado
+ * (`STOCK_SIN_DEPOSITO_DE_VENTA`, `CONTEO_SIN_REGISTROS`, `CLAVE_REUTILIZADA`, `*_DESACTUALIZADA` salvo el del depósito, `ARTICULO_NO_CONTROLADO`, `CLASE_NO_CONTROLABLE`,
+ * `MOVIMIENTO_NO_ANULABLE`, `MOVIMIENTO_YA_ANULADO`, `FUNCION_NO_INCLUIDA`…) se muestran con el mensaje genérico que ya
+ * existe, y el aviso «falta receta» no tiene pantalla (contrato `excepciones`; D175). Cada clave de motivo es el código del motivo sembrado en
+ * minúsculas (`COMPRA` → `stock.motivo.compra`) y cada clave de uso de depósito, el código del uso (`CUARENTENA` → `stock.deposito.cuarentena`).
  */
 /** Lo común a los textos de «Ventas sin descontar». */
 const DE_LA_LISTA = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-030" } } as const;
@@ -373,5 +375,5 @@ export const TEXTOS_DE_STOCK = {
     fuente: { decision: "DEC-STK-023" },
   },
   ...TEXTOS_DE_STOCK_COBERTURA,
-  ...TEXTOS_DE_LOTE_VENCIDO,
+  ...TEXTOS_DE_CARGA_A_MANO,
 } as const;
