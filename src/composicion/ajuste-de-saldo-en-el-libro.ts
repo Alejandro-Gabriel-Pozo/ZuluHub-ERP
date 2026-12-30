@@ -3,6 +3,7 @@ import { ARS } from "../primitivas/dinero/moneda";
 import { esUuidCanonico } from "../primitivas/identificadores/marca";
 import {
   CLASE_DEL_AJUSTE_DE_SALDO,
+  CLASE_DEL_REINTEGRO,
   ORIGEN_DEL_AJUSTE_DE_SALDO,
   claveDelEspejoDelAjuste,
   idDelAjusteDeSaldo,
@@ -94,6 +95,14 @@ export function crearLibroDelAjusteDeSaldo(): Parte {
         original.origenTipo !== ORIGEN_DEL_AJUSTE_DE_SALDO
       ) {
         return { ok: false, error: "AJUSTE_NO_ENCONTRADO" };
+      }
+      // Con un reintegro vigente sobre su saldo, primero se anula el reintegro (dueño, 29/12/2026, DEC-COM-279): anular el asiento deshacería la imputación y el reintegro quedaría suelto. La lectura y la anulación van en
+      // la misma transacción `serializable`: un reintegro que entra a la vez hace fallar y repetir a una de las dos.
+      for (const par of await tx2.imputaciones.paresVigentesDe(contexto.empresaId, original.id)) {
+        const saldado = await tx2.asientos.obtener(contexto.empresaId, par.saldadoId);
+        if (saldado?.clase === CLASE_DEL_REINTEGRO) {
+          return { ok: false, error: "AJUSTE_CON_REINTEGRO" };
+        }
       }
       const espejo = await anularAsientoEnTx(tx2, contexto, {
         asientoId: original.id,

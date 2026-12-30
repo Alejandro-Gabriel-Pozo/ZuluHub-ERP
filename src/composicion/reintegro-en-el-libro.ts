@@ -58,7 +58,11 @@ export function crearLibroDeReintegros(): LibroDeReintegros {
         ) {
           return { ok: false, error: "CREDITO_NO_ENCONTRADO" };
         }
-        if (!esCreditoReintegrable({ origenTipo: asiento.origenTipo, clase: asiento.clase })) {
+        // El saldo a favor es el asiento que resta: un ajuste «Debemos más» tiene la misma clase y no es un crédito.
+        if (
+          !esCreditoReintegrable({ origenTipo: asiento.origenTipo, clase: asiento.clase }) ||
+          asiento.importe.unidades >= 0n
+        ) {
           return { ok: false, error: "CREDITO_NO_REINTEGRABLE" };
         }
         const estado = await tx2.saldos.estadoDeAsiento(empresaId, asiento.id);
