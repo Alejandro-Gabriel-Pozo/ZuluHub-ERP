@@ -262,6 +262,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0332_iva_impreso.sql",
         "0333_datos_fiscales_sin_confirmar.sql",
         "0334_dolares_y_periodo_del_gasto.sql",
+        "0335_confirmacion_de_datos_fiscales.sql",
         "0342_anular_con_producto_oculto.sql",
         "0360_carga_por_script_sin_autor.sql",
       ]);
@@ -507,6 +508,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0332_iva_impreso.sql",
           "0333_datos_fiscales_sin_confirmar.sql",
           "0334_dolares_y_periodo_del_gasto.sql",
+          "0335_confirmacion_de_datos_fiscales.sql",
           "0342_anular_con_producto_oculto.sql",
           "0360_carga_por_script_sin_autor.sql",
         ],
@@ -859,6 +861,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0332_iva_impreso.sql",
         "0333_datos_fiscales_sin_confirmar.sql",
         "0334_dolares_y_periodo_del_gasto.sql",
+        "0335_confirmacion_de_datos_fiscales.sql",
         "0342_anular_con_producto_oculto.sql",
         "0360_carga_por_script_sin_autor.sql",
       ]);

@@ -326,4 +326,35 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
       await aparte.destruir();
     }
   });
+
+  it("la reversión de 0335 deshace en una base limpia, se puede repetir y vuelve a aplicarse", async () => {
+    const sql = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0335_revertir_confirmacion_de_datos_fiscales.sql"),
+      "utf8",
+    );
+    const consulta =
+      "select to_regclass('public.confirmacion_fiscal_de_comprobante') is not null as hay";
+    const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+    try {
+      const limpio = new pg.Client({ connectionString: aparte.base.dueno });
+      await limpio.connect();
+      try {
+        await limpio.query(sql);
+        await limpio.query(sql);
+        expect((await limpio.query(consulta)).rows[0]).toEqual({ hay: false });
+      } finally {
+        await limpio.end();
+      }
+      await reaplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+      const vuelta = new pg.Client({ connectionString: aparte.base.dueno });
+      await vuelta.connect();
+      try {
+        expect((await vuelta.query(consulta)).rows[0]).toEqual({ hay: true });
+      } finally {
+        await vuelta.end();
+      }
+    } finally {
+      await aparte.destruir();
+    }
+  });
 });
