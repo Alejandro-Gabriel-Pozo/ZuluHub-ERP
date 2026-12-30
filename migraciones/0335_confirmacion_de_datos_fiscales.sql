@@ -1,7 +1,7 @@
 -- 0335_confirmacion_de_datos_fiscales: «confirmar» una factura que se cargó con los datos fiscales sin confirmar (0333; DEC-COM-272): quién, cuándo, con qué condición y qué crédito fiscal se toma. La factura NO se toca.
 -- ADITIVA: una tabla nueva. No cambia ni borra ningún dato.
 --  * Solo inserción (ni el dueño la modifica ni la borra); una sola confirmación por comprobante; la clave de idempotencia es única por empresa.
---  * El crédito entra en el MES DE LA CONFIRMACIÓN (`periodo`), no en el de la factura: no se mete crédito en un libro ya usado (SUPUESTO, pendiente del dueño y del contador).
+--  * El crédito entra en el MES DE LA CONFIRMACIÓN (`periodo`, que la base deriva de `confirmado_en` en hora de Argentina; la aplicación no escribe ninguno de los dos), no en el de la factura: no se mete crédito en un libro ya usado (SUPUESTO, pendiente del dueño y del contador).
 --  * No recalcula el costo del stock: se corrige a mano («Corregir»).
 --  * Aislamiento: RLS forzada por empresa. Privilegios mínimos: la aplicación lee e inserta por columna.
 -- Reversión aparte: `migraciones/reversiones/0335_revertir_confirmacion_de_datos_fiscales.sql` (FRENA si hay confirmaciones).
@@ -27,6 +27,7 @@ CREATE TABLE confirmacion_fiscal_de_comprobante (
   confirmado_en         timestamptz NOT NULL DEFAULT now(),
   clave_idempotencia    text NOT NULL CONSTRAINT confirmacion_fiscal_clave_ck CHECK (clave_idempotencia ~ '^[A-Za-z0-9_-]{16,128}$'),
   huella                text NOT NULL CONSTRAINT confirmacion_fiscal_huella_ck CHECK (huella ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT confirmacion_fiscal_credito_solo_inscripto_ck CHECK (condicion_de_iva = 'RESPONSABLE_INSCRIPTO' OR credito_fiscal = 0),
   CONSTRAINT confirmacion_fiscal_de_comprobante_pkey PRIMARY KEY (empresa_id, comprobante_id),
   CONSTRAINT confirmacion_fiscal_de_comprobante_clave_uk UNIQUE (empresa_id, clave_idempotencia),
   CONSTRAINT confirmacion_fiscal_de_comprobante_comprobante_fkey FOREIGN KEY (comprobante_id, empresa_id) REFERENCES comprobante_de_proveedor (id, empresa_id)
@@ -49,6 +50,8 @@ BEGIN
   IF NEW.credito_fiscal > v_iva THEN
     RAISE EXCEPTION 'el crédito no puede pasar el IVA de la factura' USING ERRCODE = '23514', CONSTRAINT = 'confirmacion_fiscal_credito_iva_ck';
   END IF;
+  -- Un solo reloj: el período sale del momento de la confirmación, en hora de Argentina (como la fecha de negocio de las tablas vecinas, que la pone la base).
+  NEW.periodo := date_trunc('month', NEW.confirmado_en AT TIME ZONE 'America/Argentina/Buenos_Aires')::date;
   RETURN NEW;
 END
 $$;
@@ -59,7 +62,7 @@ CREATE TRIGGER confirmacion_fiscal_sin_truncate BEFORE TRUNCATE ON confirmacion_
 
 REVOKE ALL ON confirmacion_fiscal_de_comprobante FROM PUBLIC;
 GRANT SELECT ON confirmacion_fiscal_de_comprobante TO pedernal_app;
-GRANT INSERT (empresa_id, comprobante_id, condicion_de_iva, credito_fiscal, periodo, confirmado_por, clave_idempotencia, huella) ON confirmacion_fiscal_de_comprobante TO pedernal_app;
+GRANT INSERT (empresa_id, comprobante_id, condicion_de_iva, credito_fiscal, confirmado_por, clave_idempotencia, huella) ON confirmacion_fiscal_de_comprobante TO pedernal_app;
 
 ALTER TABLE confirmacion_fiscal_de_comprobante ENABLE ROW LEVEL SECURITY;
 ALTER TABLE confirmacion_fiscal_de_comprobante FORCE ROW LEVEL SECURITY;

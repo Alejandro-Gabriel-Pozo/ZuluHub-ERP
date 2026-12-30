@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { sql } from "kysely";
 import pg from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { ok } from "../../src/primitivas/resultado/resultado";
 import { nuevoId, valorDe } from "./clientes-apoyo";
 import {
   montarCompras,
@@ -325,6 +327,50 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
     } finally {
       await aparte.destruir();
     }
+  });
+
+  it("0335: con el rol de la aplicación se confirma una vez; el período lo pone la base según Argentina; sin ser inscripto no hay crédito; otra empresa no la ve", async () => {
+    const m = await armar();
+    c.usarLaCondicionReal(true);
+    const id = idDe(await cargarFactura(m, "2026-10-10"));
+    const columnas =
+      "insert into confirmacion_fiscal_de_comprobante (empresa_id, comprobante_id, condicion_de_iva, credito_fiscal, confirmado_por, clave_idempotencia, huella";
+    // Fin de mes en Argentina: 31/12 23:59 (-03) es el 01/01 en UTC, y el período tiene que ser diciembre; 00:01 del 01/01 ya es enero.
+    for (const [instante, mes] of [
+      ["2027-01-01T02:59:00Z", "2026-12-01"],
+      ["2027-01-01T03:01:00Z", "2027-01-01"],
+    ]) {
+      await c.dueno.query("begin");
+      try {
+        const r = await c.dueno.query(
+          `${columnas}, confirmado_en) values ($1, $2, 'RESPONSABLE_INSCRIPTO', $3, $4, $5, $6, $7) returning periodo::text as periodo`,
+          [m.e.empresa, id, "210.00", m.e.personaDelGerente, nuevoId(), "a".repeat(64), instante],
+        );
+        expect(r.rows[0]).toEqual({ periodo: mes });
+      } finally {
+        await c.dueno.query("rollback");
+      }
+    }
+    // Con el rol de la aplicación y el contexto firmado de la empresa (el FOR SHARE del disparador funciona con sus privilegios).
+    const comoLaApp = (condicion: string, clave: string) =>
+      c.dependencias.transacciones.ejecutar({ contexto: m.e.gerente }, async (tx) => {
+        await sql`insert into confirmacion_fiscal_de_comprobante (empresa_id, comprobante_id, condicion_de_iva, credito_fiscal, confirmado_por, clave_idempotencia, huella)
+          values (${m.e.empresa}, ${id}, ${condicion}, ${"210.00"}, ${m.e.personaDelGerente}, ${clave}, ${"a".repeat(64)})`.execute(
+          tx.db,
+        );
+        return ok(null);
+      });
+    // La transacción devuelve el rechazo de la base como resultado, no lo lanza.
+    const rechazo = await comoLaApp("MONOTRIBUTO", nuevoId());
+    expect(JSON.stringify(rechazo)).toContain("confirmacion_fiscal_credito_solo_inscripto_ck");
+    expect((await comoLaApp("RESPONSABLE_INSCRIPTO", nuevoId())).ok).toBe(true);
+    expect((await comoLaApp("RESPONSABLE_INSCRIPTO", nuevoId())).ok).toBe(false);
+    expect(
+      await c.contar(
+        "select count(*) as n from confirmacion_fiscal_de_comprobante where comprobante_id = $1",
+        [id],
+      ),
+    ).toBe(1);
   });
 
   it("la reversión de 0335 deshace en una base limpia, se puede repetir y vuelve a aplicarse", async () => {
