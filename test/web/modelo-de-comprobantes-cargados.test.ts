@@ -37,6 +37,7 @@ const fila = (parcial: Partial<FilaDeLaListaParaLaPantalla> = {}): FilaDeLaLista
   motivoDeAnulacion: null,
   reemplazadaPor: null,
   sobreLaFactura: null,
+  sinCobroVinculado: false,
   ...parcial,
 });
 const lista = (filas: readonly FilaDeLaListaParaLaPantalla[]): ListaParaLaPantalla => ({
@@ -207,6 +208,9 @@ const detalle = (parcial: Partial<DetalleParaLaPantalla> = {}): DetalleParaLaPan
     ],
     registradoPor: "ana@ejemplo.com",
     registradoEn: "2026-12-12T14:02:00.000Z",
+    cobrosVinculados: [],
+    enCuentaCorriente: false,
+    sinCobroVinculado: false,
     completadoPor: null,
     completadoEn: null,
     anuladoPor: null,

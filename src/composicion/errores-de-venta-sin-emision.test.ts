@@ -31,6 +31,15 @@ describe("traducirErrorDeVentaSinEmision", () => {
     expect(traducirErrorDeVentaSinEmision(error)).toEqual({ codigo });
   });
 
+  it.each(["COBRO_ANULADO", "COBRO_DEVUELTO", "COBRO_EXCEDIDO", "COBRO_EXCEDE_EL_TOTAL"])(
+    "%s: el cobro cambió mientras se miraba, y lo dice",
+    (error) => {
+      expect(traducirErrorDeVentaSinEmision(error)).toEqual({
+        codigo: "FISCAL_VERSION_DESACTUALIZADA",
+      });
+    },
+  );
+
   it.each([
     "PUNTO_YA_EXISTE",
     "PUNTO_NUMERO_INVALIDO",
@@ -42,7 +51,6 @@ describe("traducirErrorDeVentaSinEmision", () => {
     "LIMITE_INVALIDO",
     "CURSOR_INVALIDO",
     "FILTRO_INVALIDO",
-    "COBRO_ANULADO",
   ])("%s sale como el genérico", (error) => {
     expect(traducirErrorDeVentaSinEmision(error)).toEqual(GENERICO);
   });
