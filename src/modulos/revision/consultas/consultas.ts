@@ -3,8 +3,10 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
-import { FORMA_DEL_NUMERO_DE_AUDITORIA } from "../dominio/numero-de-auditoria";
-import type { ExcepcionParaRevisar } from "../persistencia/lecturas-para-revisar";
+import {
+  FORMA_DEL_NUMERO_DE_AUDITORIA,
+  type ExcepcionParaRevisar,
+} from "../persistencia/lecturas-para-revisar";
 import type { DependenciasDeConsultasDeRevision } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 

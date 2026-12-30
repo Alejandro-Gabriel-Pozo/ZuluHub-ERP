@@ -29,6 +29,9 @@ export const TIPO_DE_CADA_CONTROL = {
   "ventas.cobro_de_ticket_sin_identificar": "SIN_IDENTIFICAR",
 } as const satisfies Record<string, TipoParaRevisar>;
 
+/** El número de un registro de auditoría (cursor de la lista y clave de una revisión): entero positivo que entra en `bigint`. */
+export const FORMA_DEL_NUMERO_DE_AUDITORIA = /^[1-9][0-9]{0,17}$/;
+
 export type ExcepcionParaRevisar = Readonly<{
   /** El número del registro de auditoría: orden estable, cursor de la página y clave de la revisión. */
   id: string;

@@ -12,8 +12,10 @@ import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa, type LecturaDeEstados } from "../../empresas/publico";
-import { FORMA_DEL_NUMERO_DE_AUDITORIA } from "../dominio/numero-de-auditoria";
-import type { LecturasParaRevisar } from "../persistencia/lecturas-para-revisar";
+import {
+  FORMA_DEL_NUMERO_DE_AUDITORIA,
+  type LecturasParaRevisar,
+} from "../persistencia/lecturas-para-revisar";
 import type { RepositorioDeRevisiones } from "../persistencia/repositorio-de-revisiones";
 import { DECLARACIONES_DE_REVISION } from "./declaraciones";
 
