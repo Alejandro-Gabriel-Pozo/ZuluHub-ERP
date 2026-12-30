@@ -3,7 +3,12 @@ import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import { cajaParaCompras } from "../modulos/caja/publico";
 import type { ErrorAlAnularEgreso, ErrorAlEgresar, TxDeCaja } from "../modulos/caja/publico";
-import type { CodigoDeEgresoDeCaja, EgresoDeCaja, TxDeCompras } from "../modulos/compras/publico";
+import type {
+  AvisoDeCajaBajoCero,
+  CodigoDeEgresoDeCaja,
+  EgresoDeCaja,
+  TxDeCompras,
+} from "../modulos/compras/publico";
 
 /**
  * El egreso de efectivo de caja para compras (E9 T10b, D-E9-7): compras declara el puerto y esta composición lo implementa con caja, que compras no puede
@@ -22,10 +27,9 @@ export function comoTxDeCaja(tx: TxDeCompras): TxDeCaja {
   return tx as unknown as TxDeCaja;
 }
 
-function codigoDeEgreso(error: ErrorAlEgresar): CodigoDeEgresoDeCaja {
+function codigoDeEgreso(error: ErrorAlEgresar): CodigoDeEgresoDeCaja | AvisoDeCajaBajoCero {
   if (typeof error === "object") {
-    // El aviso de efectivo en negativo solo sale cuando quien llama manda `confirmaciones`: compras todavía no las manda (bloquea como siempre).
-    if (error.codigo === "CONTROL_REQUIERE_CONFIRMACION") return "CAJA_SIN_EFECTIVO_SUFICIENTE";
+    if (error.codigo === "CONTROL_REQUIERE_CONFIRMACION") return error;
     return error.codigo === "SIN_SESION_ABIERTA" ? "SIN_SESION_ABIERTA" : "CAJA_EN_CIERRE";
   }
   switch (error) {
@@ -94,6 +98,8 @@ export function crearEgresoDeCaja(reglas: Pick<ReglasDeEmpresa, "catalogo">): Eg
         origen: { tipo: "PAGO_A_PROVEEDOR", id: entrada.pagoId },
         importe: { moneda: "ARS", monto: entrada.importe },
         motivo: entrada.motivo,
+        // Con la lista (aunque vacía) Caja avisa en vez de bloquear; si la empresa puso el control en «bloquear», sigue bloqueando.
+        confirmaciones: entrada.confirmaciones ?? [],
       });
       return r.ok
         ? { ok: true, valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia } }

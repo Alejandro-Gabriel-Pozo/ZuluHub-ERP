@@ -1,3 +1,4 @@
+import type { AvisoDeCajaBajoCero } from "./puertos-de-caja";
 import type { DiferenciaSinConfirmar } from "../dominio/diferencia-del-total";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
@@ -224,6 +225,7 @@ export type ErrorDeCompras =
   | EmpresaNoOpera
   | ErrorDePersistencia
   | CodigoDeErrorDeCompras
+  | AvisoDeCajaBajoCero
   | ErrorDeLinea
   | ErrorDeComprobante
   | ErrorDeFactura

@@ -51,3 +51,13 @@ export function useAvisoDeEfectivoNegativo(
     textoDeRegistrarIgual: texto({}, "caja.accion.registrar_igual"),
   };
 }
+
+/**
+ * Para los formularios que mandan `FormData`: confirma SOLO si la persona estaba viendo el aviso al apretar (lo decide lo que se pintó, no un campo que pueda aparecer a mitad del envío).
+ */
+export const enviarConfirmando =
+  (aviso: AvisoDeEfectivoNegativo, enviar: (datos: FormData) => void) => (datos: FormData) => {
+    if (!aviso.alEnviar()) return;
+    if (aviso.activo) datos.set("confirmaEfectivoNegativo", "si");
+    enviar(datos);
+  };

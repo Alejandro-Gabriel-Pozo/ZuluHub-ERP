@@ -1,6 +1,7 @@
 "use client";
 
 import { Boton } from "../../../componentes/Boton.cliente";
+import type { AvisoDeEfectivoNegativo } from "../../caja/efectivo-negativo";
 import type { FormularioConReintento } from "../../../patrones/useFormularioConReintento";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
@@ -12,6 +13,11 @@ export type PropsDeBotonesDeGuardarConReintento = Readonly<{
   /** Ya salió bien y la pantalla está navegando a la ficha. */
   navegando: boolean;
   alCancelar: () => void;
+  /** El aviso de la caja en negativo: con él activo, los botones son «Corregir» y «Registrar igual». */
+  aviso?: Pick<
+    AvisoDeEfectivoNegativo,
+    "activo" | "corregir" | "textoDeCorregir" | "textoDeRegistrarIgual"
+  >;
   textos: Pick<
     TextosDeCuenta,
     "cancelar" | "guardar" | "reintentar" | "verificando" | "noSePuedeEnviar"
@@ -28,12 +34,13 @@ export function BotonesDeGuardarConReintento({
   navegando,
   alCancelar,
   textos,
+  aviso,
 }: PropsDeBotonesDeGuardarConReintento) {
   const { incierto, enLinea } = envio;
   return (
     <>
-      <Boton variante="secundaria" alTocar={alCancelar}>
-        {textos.cancelar}
+      <Boton variante="secundaria" alTocar={aviso?.activo ? aviso.corregir : alCancelar}>
+        {aviso?.activo ? aviso.textoDeCorregir : textos.cancelar}
       </Boton>
       {incierto ? (
         <Boton
@@ -50,7 +57,7 @@ export function BotonesDeGuardarConReintento({
         deshabilitado={!listo || incierto || !enLinea}
         motivo={!enLinea ? textos.noSePuedeEnviar : incierto ? textos.verificando : undefined}
       >
-        {textos.guardar}
+        {aviso?.activo ? aviso.textoDeRegistrarIgual : textos.guardar}
       </Boton>
     </>
   );

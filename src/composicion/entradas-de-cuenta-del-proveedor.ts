@@ -1,3 +1,4 @@
+import { confirmacionDeEfectivoNegativo } from "./errores-de-caja";
 import { z } from "zod";
 import { MEDIOS_DE_PAGO, TIPOS_DE_RETENCION } from "../modulos/compras/publico";
 import type { Resultado } from "../primitivas/resultado/resultado";
@@ -37,6 +38,7 @@ const COMUN = {
   retenciones: z.array(RETENCION).max(20).optional(),
   cajaId: identificador.nullish(),
   motivo: texto.nullish(),
+  confirmaEfectivoNegativo: z.boolean().optional(),
 };
 
 type Retenciones = readonly Record<string, unknown>[];
@@ -45,8 +47,14 @@ function armar(v: {
   cajaId?: string | null | undefined;
   motivo?: string | null | undefined;
   retenciones?: readonly Record<string, unknown>[] | undefined;
-}): Readonly<{ retenciones?: Retenciones; salidaDeCaja?: { cajaId: string; motivo: string } }> {
+  confirmaEfectivoNegativo?: boolean | undefined;
+}): Readonly<{
+  retenciones?: Retenciones;
+  salidaDeCaja?: { cajaId: string; motivo: string };
+  confirmaciones?: readonly string[];
+}> {
   return {
+    ...confirmacionDeEfectivoNegativo(v.confirmaEfectivoNegativo),
     ...(v.retenciones === undefined || v.retenciones.length === 0
       ? {}
       : { retenciones: v.retenciones.map(sinVacios) }),
@@ -71,6 +79,7 @@ export type EntradaWebDePagoACuenta = Readonly<{
     | undefined;
   avisado?: string | undefined;
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
+  confirmaciones?: readonly string[];
 }>;
 
 /** Lo contestado a «¿Este pago es el del pedido…?», una respuesta por pedido. */
@@ -106,12 +115,20 @@ export function entradaDePagoACuenta(
 ): Resultado<EntradaWebDePagoACuenta, ErrorDeEntrada> {
   const leida = leer(FORMA_DE_PAGAR, crudo);
   if (!leida.ok) return leida;
-  const { cajaId, motivo, retenciones, imputaciones, loMasAntiguo, ...resto } = leida.valor;
+  const {
+    cajaId,
+    motivo,
+    retenciones,
+    imputaciones,
+    loMasAntiguo,
+    confirmaEfectivoNegativo,
+    ...resto
+  } = leida.valor;
   return {
     ok: true,
     valor: {
       ...resto,
-      ...armar({ cajaId, motivo, retenciones }),
+      ...armar({ cajaId, motivo, retenciones, confirmaEfectivoNegativo }),
       ...(imputaciones === undefined ? {} : { imputaciones }),
       ...(loMasAntiguo === undefined ? {} : { loMasAntiguo }),
     },
@@ -126,6 +143,7 @@ export type EntradaWebDeAnticipo = Readonly<{
   retenciones?: Retenciones;
   reparto?: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
+  confirmaciones?: readonly string[];
 }>;
 
 const FORMA_DE_ANTICIPO = z.strictObject({
@@ -139,12 +157,12 @@ const FORMA_DE_ANTICIPO = z.strictObject({
 export function entradaDeAnticipo(crudo: unknown): Resultado<EntradaWebDeAnticipo, ErrorDeEntrada> {
   const leida = leer(FORMA_DE_ANTICIPO, crudo);
   if (!leida.ok) return leida;
-  const { cajaId, motivo, retenciones, reparto, ...resto } = leida.valor;
+  const { cajaId, motivo, retenciones, reparto, confirmaEfectivoNegativo, ...resto } = leida.valor;
   return {
     ok: true,
     valor: {
       ...resto,
-      ...armar({ cajaId, motivo, retenciones }),
+      ...armar({ cajaId, motivo, retenciones, confirmaEfectivoNegativo }),
       ...(reparto === undefined ? {} : { reparto }),
     },
   };

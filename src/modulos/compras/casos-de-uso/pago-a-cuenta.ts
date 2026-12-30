@@ -42,6 +42,8 @@ export type EntradaDeDeclararPagoACuenta = Comun &
     retenciones?: readonly Readonly<Record<string, unknown>>[];
     /** Obligatoria si hay una línea en efectivo (la plata de esa línea sale de esta caja abierta); sin efectivo no se admite. */
     salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
+    /** «Registrar igual» ante el aviso de la caja en negativo. */
+    confirmaciones?: readonly string[] | undefined;
     /** Una respuesta por cada pedido activo cuyas facturas el pago imputa: «¿Este pago es el del pedido…?». */
     delPedido?: readonly RespuestaSobreUnPedido[] | undefined;
     /** Lo que la pantalla mostraba de cada factura, para avisar si otro la pagó mientras tanto. */
@@ -102,6 +104,7 @@ export function armarDeclararPagoACuenta(dependencias: DependenciasDeCompras) {
       transferido: pedido.valor.transferido,
       retenciones: pedido.valor.retenciones,
       salida: salida.valor,
+      confirmaciones: entrada.confirmaciones,
     };
     return traducir(
       await dependencias.transacciones.ejecutar(
@@ -203,6 +206,8 @@ export type EntradaDeRegistrarAnticipo = Comun &
     medios: readonly Readonly<{ medio: string; importe: string }>[];
     retenciones?: readonly Readonly<Record<string, unknown>>[];
     salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
+    /** «Registrar igual» ante el aviso de la caja en negativo. */
+    confirmaciones?: readonly string[] | undefined;
     /** Las sucursales del anticipo (una o varias); sin ninguna es «sin sucursal» y solo opera quien tiene alcance sobre TODAS (D3). */
     sucursalIds?: readonly string[];
     /** El reparto a mano por sucursal, igual que el de un gasto (suma 100); sin él, partes iguales entre `sucursalIds`. */
@@ -245,6 +250,7 @@ export function armarRegistrarAnticipoAProveedor(dependencias: DependenciasDeCom
       transferido: pedido.valor.transferido,
       retenciones: pedido.valor.retenciones,
       salida: salida.valor,
+      confirmaciones: entrada.confirmaciones,
     };
     return traducir(
       await dependencias.transacciones.ejecutar(
