@@ -22,6 +22,7 @@ const PROPOSITO_DE_COBRAR_DEUDA = (para: string): Proposito => ({
     "Pedernal-docs/11-especificaciones/briefs/cuenta-corriente/PR-CC-1-ficha-del-cliente-y-clases-a-cobrar.md (cobrar lo que el cliente debe); la pantalla la decidió el dueño el 25/12/2026: arquitectura/decisiones/registro/DEC-CCL-030.json",
 });
 const COBRAR_LA_ESTADIA = "apps/web/ui/plantillas/reservas/HojaDelCobroDeLaEstadia.cliente.tsx";
+const DEVOLVER_LA_SENA = "apps/web/ui/plantillas/reservas/DevolverLaSena.cliente.tsx";
 const VENDER = "apps/web/ui/plantillas/cobrar/HojaDeVenderACuenta.cliente.tsx";
 const SALDO_A_FAVOR = "apps/web/ui/plantillas/cuenta-corriente/PantallaDeSaldoAFavor.cliente.tsx";
 const ANULAR_COBRANZA =
@@ -171,9 +172,25 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
         fuente:
           "Pedernal-docs/11-especificaciones/briefs/reservas/00-cadena-del-dinero-v3.md (revisión 3: todo cobro entra en el turno abierto de quien lo carga) y la maqueta T1b-2 «Cobrar a cuenta»; arquitectura/decisiones/registro/DEC-CCL-011.json",
       },
+      {
+        para: "Caja abierta de la sucursal de trabajo de donde sale la devolución de una seña (pantalla «Cuenta de la estadía»), cuando hay más de una abierta.",
+        fuente:
+          "arquitectura/decisiones/registro/DEC-RES-121.json (la devolución de alojamiento usa lo que ya existe en Caja)",
+      },
     ],
-    consumidores: [COBRAR_A_CUENTA, COBRANZA_A_CUENTA, COBRAR_DEUDA, COBRAR_LA_ESTADIA],
-    ponerPor: ["tickets.cobrar", "cuenta_corriente.cobrar_a_cuenta", "reservas.registrar_cobro"],
+    consumidores: [
+      COBRAR_A_CUENTA,
+      COBRANZA_A_CUENTA,
+      COBRAR_DEUDA,
+      COBRAR_LA_ESTADIA,
+      DEVOLVER_LA_SENA,
+    ],
+    ponerPor: [
+      "tickets.cobrar",
+      "cuenta_corriente.cobrar_a_cuenta",
+      "reservas.registrar_cobro",
+      "devoluciones.registrar",
+    ],
     requiere: { modulo: "caja", estadoDeEmpresa: ["ACTIVE"] },
   },
   "saldo-a-favor-a-aplicar": {
