@@ -139,6 +139,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "stock.verificar_saldos"
       | "stock.ver_cobertura_de_consumo"
       | "costos.ver"
+      | "stock.exportar"
       | "stock.registrar_entrada"
       | "stock.registrar_salida"
       | "stock.transferir"

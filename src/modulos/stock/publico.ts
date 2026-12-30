@@ -24,6 +24,13 @@ export type {
   SalidaDeEditarDeposito,
   SalidaDeCambiarActivoDeDeposito,
 } from "./casos-de-uso/depositos";
+export type {
+  EntradaDeExportarExistencias,
+  EntradaDeExportarMovimientos,
+  SalidaDeExportarExistencias,
+  SalidaDeExportarMovimientos,
+} from "./casos-de-uso/exportaciones";
+export type { FilaDeMovimientoParaExportar } from "./persistencia/lecturas-para-exportar";
 export { CONFIRMACION_DE_CUENTAS_ABIERTAS } from "./casos-de-uso/articulos";
 export type { CuentasAbiertasConElProducto } from "./casos-de-uso/contrato";
 export type {

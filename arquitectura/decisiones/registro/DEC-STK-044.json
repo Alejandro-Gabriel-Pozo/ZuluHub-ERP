@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-044",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO. Bajar el stock a Excel tiene permiso propio (stock.exportar): gerente y administrador por defecto, delegable a un rol propio. En «Roles» se llama «Exportar el stock a Excel».",
+  "que_cambia": "Quién puede llevarse las existencias y los movimientos en una planilla.",
+  "donde": "Padre 30/12/2026; src/capacidades/permisos/permisos-de-stock.ts"
+}

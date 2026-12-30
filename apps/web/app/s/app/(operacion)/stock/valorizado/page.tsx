@@ -1,10 +1,12 @@
 import { texto } from "../../../../../../../../src/capacidades/vocabulario/vocabulario";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
+import { puedeEnStock } from "../../../../../../servidor/ofertas-de-stock";
 import { cargarElValorizado } from "../../../../../../servidor/valorizado-de-stock";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { leerLaLectura } from "../../../../../../ui/plantillas/stock/lectura/modelo-de-lectura";
 import { pestanasDeStock } from "../../../../../../ui/plantillas/stock/pestanas-de-stock";
 import { PestanasDeStock } from "../../../../../../ui/plantillas/stock/PestanasDeStock";
+import { RUTAS_DE_EXPORTAR_STOCK } from "../../../../../../ui/plantillas/stock/rutas-de-stock";
 import { armarElValorizado } from "../../../../../../ui/plantillas/stock/valorizado/modelo-de-valorizado";
 import { PantallaDeValorizado } from "../../../../../../ui/plantillas/stock/valorizado/PantallaDeValorizado";
 
@@ -19,10 +21,17 @@ export default async function PaginaDeValorizado({ searchParams }: PropsDePagina
   return pantallaDeOperacion({ titulo: "stock.valorizado.pantalla" }, async ({ contexto }) => {
     const cargado = await cargarElValorizado(contexto, leerLaLectura(params));
     if (!cargado.ok) return <ErrorDelDetalle error={cargado.error} />;
+    const exportar = (await puedeEnStock(contexto, "stock.exportar"))
+      ? {
+          href: RUTAS_DE_EXPORTAR_STOCK.existencias,
+          texto: texto({}, "compras.exportacion.exportar"),
+        }
+      : null;
     return (
       <>
         <PestanasDeStock pestanas={pestanasDeStock("valorizado", true)} />
         <PantallaDeValorizado
+          exportar={exportar}
           vista={armarElValorizado(cargado.dato)}
           textos={{
             depositos: texto({}, "stock.pantalla.depositos"),

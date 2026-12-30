@@ -8,6 +8,7 @@ import {
 } from "../../../primitivas/dinero/monto-exacto";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { precioUnitarioDesdeTexto } from "../../../primitivas/dinero/precio-unitario";
+import { valorDelPar } from "../casos-de-uso/valor-del-par";
 import { POLITICA_VIGENTE, redondear } from "../../../primitivas/dinero/redondeo";
 import { esUuid } from "../persistencia/filas";
 import { LARGO_MAXIMO_DEL_NOMBRE_DE_PRODUCTO } from "../../../primitivas/texto/nombre-de-producto";
@@ -92,17 +93,6 @@ export type UltimoCostoDeCompra = Readonly<{
  * respetan el alcance de sucursales del actor. Sin pantalla aprobada todavía: devuelven datos exactos y cada pantalla decide cómo mostrarlos.
  * Un id mal formado da el resultado vacío (nada se adivina), igual que las demás consultas de stock.
  */
-/** El valor de las unidades con costo de un par: costo unitario × cantidad valorizada, redondeado una sola vez (`MITAD_SUBE_SIMETRICA`). */
-const valorDelPar = (costoUnitario: string, cantidadValorizada: string) =>
-  redondear(
-    multiplicarPrecioPorCantidad(
-      ARS,
-      precioUnitarioDesdeTexto(costoUnitario),
-      cantidadDesdeTexto(cantidadValorizada),
-    ),
-    POLITICA_VIGENTE,
-  );
-
 const VACIO: ExistenciasValorizadas = {
   moneda: "ARS",
   valorTotal: importeATexto(importeCero(ARS)),

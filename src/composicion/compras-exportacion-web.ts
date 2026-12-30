@@ -1,7 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { HojaDePlanilla } from "../primitivas/planilla/celda";
-import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
+import { ok } from "../primitivas/resultado/resultado";
 import {
   armarCabecera,
   armarDetalle,
@@ -11,6 +11,7 @@ import {
 } from "../modulos/compras/publico";
 import type { EscritorDePlanilla } from "../puertos/escritor-de-planilla";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
+import { correosDe } from "./correos-de-personas";
 import { entradaDeExportarCompras } from "./entradas-de-compras";
 import { accionDeCompras } from "./errores-de-compras";
 import {
@@ -38,36 +39,6 @@ export type DependenciasDeExportacionWeb = Readonly<{
 }>;
 
 export type ArchivoDeCompras = Readonly<{ nombre: string; contenido: Uint8Array }>;
-
-const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
-  "MODULO_EN_DESARROLLO",
-  "MODULO_NO_ACTIVO",
-  "MODULO_EN_SOLO_LECTURA",
-  "SIN_CAPACIDAD",
-  "SIN_PERMISO",
-]);
-/** Cuántos ids acepta `personasParaMostrar` por pedido (su tope). */
-const PERSONAS_POR_PEDIDO = 200;
-
-async function correosDe(
-  d: DependenciasDeExportacionWeb,
-  contexto: ContextoOperativo,
-  ids: readonly string[],
-): Promise<Resultado<ReadonlyMap<string, string>, unknown>> {
-  const correos = new Map<string, string>();
-  for (let i = 0; i < ids.length; i += PERSONAS_POR_PEDIDO) {
-    const r = await d
-      .consultasDeIdentidad()
-      .personasParaMostrar(contexto, { ids: ids.slice(i, i + PERSONAS_POR_PEDIDO) });
-    if (!r.ok) {
-      // Sin permiso para ver personas, las celdas salen vacías; cualquier otro fallo (base, entrada) no se esconde.
-      if (typeof r.error === "string" && MOTIVOS_DE_RECHAZO.has(r.error)) return ok(new Map());
-      return err(r.error);
-    }
-    for (const [id, correo] of r.valor) correos.set(id, correo);
-  }
-  return ok(correos);
-}
 
 function hojasDe(
   salida: SalidaDeExportarCompras,
@@ -119,7 +90,7 @@ export function exportarLasCompras(
       const registradores = [
         ...new Set(r.valor.compras.filter((c) => c.enCabecera).map((c) => c.registradoPor)),
       ];
-      const correos = await correosDe(d, contexto, registradores);
+      const correos = await correosDe(d.consultasDeIdentidad, contexto, registradores);
       if (!correos.ok) return correos;
       return ok({
         salida: r.valor,

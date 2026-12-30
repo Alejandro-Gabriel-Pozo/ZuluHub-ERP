@@ -4,7 +4,7 @@ import type { FichaDePantalla } from "./ficha-de-mesas";
  * LA FICHA DE LA PESTAÑA «VALORIZADO» DE STOCK (lectura; DEC-STK-009; DDD:174: toda pantalla tiene su ficha). Declara lo que la pantalla ofrece: ruta y archivos, el acceso, los botones, los estados y cada texto
  * con SU uso y SU fuente. Misma forma que `ficha-de-mesas.ts` y la comprueba `ficha-de-existencias-y-movimientos.test.ts` contra el catálogo de textos.
  * Muestra el stock valorizado de HOY del depósito elegido de la sucursal elegida: el total y, por artículo, su existencia, su costo por unidad y su valor (existencia × costo). Lo que no tiene costo sale con «Sin costo»
- * y sus unidades aparte, nunca como cero ni dentro del total; con unidades sin costo el total lleva la misma marca. Sin botones: solo lectura. La pestaña se ofrece solo con `costos.ver` (gerente y administrador) y el servidor
+ * y sus unidades aparte, nunca como cero ni dentro del total; con unidades sin costo el total lleva la misma marca. Solo lectura; con `stock.exportar`, el enlace «Exportar» baja las existencias de la sucursal a Excel. La pestaña se ofrece solo con `costos.ver` (gerente y administrador) y el servidor
  * lo vuelve a exigir en la consulta. El depósito se elige con enlaces (DEC-1023) y la sucursal la fija el servidor. Los importes son texto decimal en pesos: la pantalla no suma ni redondea.
  * Previene: un texto que nadie aprobó, un costo que ve quien no debe, o un artículo sin costo contado como valor cero.
  */
@@ -39,6 +39,11 @@ const SIGUIENTE_YA_APROBADO = {
   donde:
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (03/11/2026, «Siguiente»); arquitectura/decisiones/registro/DEC-1023.json",
 } as const;
+const DESCARGA_A_EXCEL = {
+  decidio:
+    "textos ya aprobados por el dueño que se reutilizan para la descarga a Excel (DEC-STK-045, pendiente de su OK)",
+  donde: "arquitectura/decisiones/registro/DEC-STK-045.json",
+} as const;
 const USO_DE_LA_PANTALLA = "PantallaDeValorizado.tsx";
 
 export const FICHA_DE_VALORIZADO_DE_STOCK = {
@@ -52,9 +57,20 @@ export const FICHA_DE_VALORIZADO_DE_STOCK = {
   rutas: ["/stock/valorizado"],
   titulo: "stock.valorizado.pantalla",
   acceso: "costos.ver",
-  botones: [],
+  botones: [
+    {
+      id: "exportar",
+      texto: "compras.exportacion.exportar",
+      hace: { navega: "/stock/valorizado/exportar" },
+      sinPermiso: "AUSENTE",
+    },
+  ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
+    "compras.exportacion.exportar": {
+      usos: ["enlace que baja las existencias valorizadas a Excel (solo con `stock.exportar`)"],
+      fuente: DESCARGA_A_EXCEL,
+    },
     "stock.valorizado.pantalla": {
       usos: ["título de la pantalla y de la pestaña"],
       fuente: VALORIZADO_DEL_DUENO,

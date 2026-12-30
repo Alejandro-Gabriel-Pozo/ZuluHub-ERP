@@ -38,6 +38,8 @@ export const PERMISOS_DE_STOCK = {
   "stock.ver_cobertura_de_consumo": ["GERENTE", "ADMINISTRADOR"],
   // E5-T10 (P-1, DECIDIDO: e5-stock-especificacion §8): ver costos, de gerente y administrador; el operador no los ve nunca.
   "costos.ver": ["GERENTE", "ADMINISTRADOR"],
+  // DEC-STK-044: bajar el stock a Excel, de gerente y administrador; delegable a un rol propio.
+  "stock.exportar": ["GERENTE", "ADMINISTRADOR"],
 } as const satisfies Record<
   keyof (typeof CATALOGO_DE_MODULOS)["stock"]["acciones"],
   readonly RolDeEmpresa[]

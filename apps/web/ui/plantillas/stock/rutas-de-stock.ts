@@ -40,3 +40,9 @@ export const PESTANAS_CONSTRUIDAS = [
 
 /** Una pestaña de Stock: adónde lleva, su texto ya resuelto y si es la pantalla actual. */
 export type PestanaDeStock = Readonly<{ href: string; texto: string; actual: boolean }>;
+
+/** Las descargas de stock a Excel. */
+export const RUTAS_DE_EXPORTAR_STOCK = {
+  existencias: `${RUTAS_DE_STOCK.valorizado}/exportar`,
+  movimientos: `${RUTAS_DE_STOCK.movimientos}/exportar`,
+} as const;

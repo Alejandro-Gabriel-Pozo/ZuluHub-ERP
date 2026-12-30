@@ -18,6 +18,7 @@ import { DATOS_DE_COMPRAS_CORRECCION_DE_RECIBIDO } from "./registro-de-compras-c
 import { DATOS_DE_COMPRAS_GASTO_POR_RUBRO } from "./registro-de-compras-gasto-por-rubro";
 import { DATOS_DE_COMPRAS_LIBRO_IVA } from "./registro-de-compras-libro-iva";
 import { DATOS_DE_COMPRAS_ORDENES } from "./registro-de-compras-ordenes";
+import { DATOS_DE_STOCK_EXPORTACION } from "./registro-de-stock-exportacion";
 import { DATOS_DE_COMPRAS_GASTOS } from "./registro-de-compras-gastos";
 import { DATOS_DE_COMPRAS_RUBROS } from "./registro-de-compras-rubros";
 import { DATOS_DE_CONSUMO_DE_OPCION } from "./registro-de-consumo";
@@ -102,6 +103,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   "compras-ordenes": DATOS_DE_COMPRAS_ORDENES,
   "compras-rubros": DATOS_DE_COMPRAS_RUBROS,
   "compras-gastos": DATOS_DE_COMPRAS_GASTOS,
+  "stock-exportacion": DATOS_DE_STOCK_EXPORTACION,
   consumo: DATOS_DE_CONSUMO_DE_OPCION,
   "cuenta-corriente": DATOS_DE_CUENTA_CORRIENTE,
   familias: DATOS_DE_FAMILIAS,
@@ -158,6 +160,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_COMPRAS_ORDENES,
   ...DATOS_DE_COMPRAS_RUBROS,
   ...DATOS_DE_COMPRAS_GASTOS,
+  ...DATOS_DE_STOCK_EXPORTACION,
   ...DATOS_DE_CONSUMO_DE_OPCION,
   ...DATOS_DE_CUENTA_CORRIENTE,
   ...DATOS_DE_FAMILIAS,

@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
+import { leerZipComoTextos } from "../../src/adaptadores/xlsx/leer-zip-de-prueba";
 import { articuloDeBase } from "../integracion/stock-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -99,6 +101,37 @@ describe.skipIf(base === null || !stockAbierto)("recorrido del valorizado de sto
         .getByRole("link", { name: "Valorizado" })
         .getAttribute("aria-current"),
     ).toBe("page");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  const bajar = async (clic: () => Promise<void>) => {
+    const [descarga] = await Promise.all([pagina.waitForEvent("download"), clic()]);
+    const zip = leerZipComoTextos(new Uint8Array(readFileSync(await descarga.path())));
+    for (const [nombre, xml] of zip)
+      if (nombre.startsWith("xl/worksheets/")) expect(xml).not.toContain("<f");
+    return { nombre: descarga.suggestedFilename(), libro: zip.get("xl/workbook.xml") ?? "" };
+  };
+
+  it("«Exportar» baja las existencias a Excel y, en «Movimientos», el período elegido; repetir la descarga anda igual", async () => {
+    await pagina.goto(`${mundo.url}/stock/valorizado`);
+    await pagina.waitForLoadState("networkidle");
+    const enlace = pagina.getByRole("link", { name: "Exportar" });
+    for (let vez = 0; vez < 2; vez += 1) {
+      const existencias = await bajar(() => enlace.click());
+      expect(existencias.nombre).toMatch(/^Existencias_\d{4}-\d{2}-\d{2}\.xlsx$/);
+      expect(existencias.libro).toContain('name="Existencias"');
+    }
+
+    await pagina.goto(`${mundo.url}/stock/movimientos`);
+    await pagina.waitForLoadState("networkidle");
+    const hoy = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const ayer = new Date(Date.now() - 27 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    await pagina.getByLabel("Desde").fill(ayer);
+    await pagina.getByLabel("Hasta").fill(hoy);
+    const movimientos = await bajar(() => pagina.getByRole("button", { name: "Exportar" }).click());
+    expect(movimientos.nombre).toBe(`Movimientos_${ayer}_${hoy}.xlsx`);
+    expect(movimientos.libro).toContain('name="Movimientos"');
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });

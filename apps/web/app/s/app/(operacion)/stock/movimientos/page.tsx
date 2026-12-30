@@ -9,6 +9,7 @@ import { armarLosMovimientos } from "../../../../../../ui/plantillas/stock/movim
 import { PantallaDeMovimientos } from "../../../../../../ui/plantillas/stock/movimientos/PantallaDeMovimientos";
 import { pestanasDeStock } from "../../../../../../ui/plantillas/stock/pestanas-de-stock";
 import { PestanasDeStock } from "../../../../../../ui/plantillas/stock/PestanasDeStock";
+import { FormularioDeExportarMovimientos } from "../../../../../../ui/plantillas/stock/movimientos/FormularioDeExportarMovimientos.cliente";
 
 type PropsDePagina = Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -26,6 +27,15 @@ export default async function PaginaDeMovimientos({ searchParams }: PropsDePagin
         <PestanasDeStock
           pestanas={pestanasDeStock("movimientos", await puedeEnStock(contexto, "costos.ver"))}
         />
+        {(await puedeEnStock(contexto, "stock.exportar")) ? (
+          <FormularioDeExportarMovimientos
+            textos={{
+              desde: texto({}, "fiscal.pantalla.listado_rotulo_desde"),
+              hasta: texto({}, "fiscal.pantalla.listado_rotulo_hasta"),
+              exportar: texto({}, "compras.exportacion.exportar"),
+            }}
+          />
+        ) : null}
         <PantallaDeMovimientos
           vista={armarLosMovimientos(cargado.dato, (clave) => texto({}, clave))}
           textos={{

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-045",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "COMERCIAL",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO. El Excel de stock es de la sucursal elegida: existencias de todos sus depósitos y movimientos de hasta 12 meses, con un tope de 20.000 filas que rechaza el pedido entero con un aviso que pide un período más corto. Cada descarga queda registrada.",
+  "que_cambia": "Qué trae la planilla y qué se ve cuando el período es demasiado grande.",
+  "donde": "Padre 30/12/2026; src/modulos/stock/casos-de-uso/exportaciones.ts"
+}

@@ -232,6 +232,7 @@
     "sesiones_caja.iniciar_cierre": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "stock.ajustar": ["ADMINISTRADOR", "GERENTE"],
     "stock.anular": ["ADMINISTRADOR", "GERENTE"],
+    "stock.exportar": ["ADMINISTRADOR", "GERENTE"],
     "stock.registrar_entrada": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "stock.registrar_salida": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "stock.transferir": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

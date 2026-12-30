@@ -15,6 +15,8 @@ export const MODULO_DE_STOCK = {
     "stock.ver_cobertura_de_consumo": { capacidad: null, efecto: "LECTURA" },
     // E5-T10 (P-1, DECIDIDO): quien puede ver costos es el gerente y el administrador; sin esta acción cualquiera con `stock.ver` los vería.
     "costos.ver": { capacidad: null, efecto: "LECTURA" },
+    // Bajar a Excel las existencias y los movimientos: mirar y auditar, no mueve stock. Gerente y administrador (DEC-STK-044).
+    "stock.exportar": { capacidad: null, efecto: "LECTURA" },
     "stock.registrar_entrada": { capacidad: null, efecto: "CREA_AMPLIA" },
     "stock.registrar_salida": { capacidad: null, efecto: "CREA_AMPLIA" },
     "stock.transferir": { capacidad: null, efecto: "CREA_AMPLIA" },

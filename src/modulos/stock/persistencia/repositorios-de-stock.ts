@@ -28,6 +28,7 @@ import {
   crearLecturasDeCoberturaDeConsumo,
   type LecturasDeCoberturaDeConsumo,
 } from "./lecturas-de-cobertura-de-consumo";
+import { crearLecturasParaExportar, type LecturasParaExportar } from "./lecturas-para-exportar";
 import { crearLecturasDeLotes, type LecturasDeLotes } from "./lecturas-de-lotes";
 import { crearLecturasDeRecetas, type LecturasDeRecetas } from "./lecturas-de-recetas";
 import {
@@ -52,6 +53,8 @@ export type RepositoriosDeStock = Readonly<{
   conteosDeStock: RepositorioDeConteos;
   composicionesDeStock: RepositorioDeComposiciones;
   costosDeStock: RepositorioDeCostos;
+  /** Lo que lee la exportación a Excel (solo lectura). */
+  exportacionDeStock: LecturasParaExportar;
   /** E6 (0032): lotes, control de lote y lotes de cada renglón del libro. */
   lotesDeStock: RepositorioDeLotes & LecturasDeLotes & RepositorioDeReasignaciones;
   productosParaStock: ProductosParaStock;
@@ -76,6 +79,7 @@ export function crearRepositoriosDeStock(db: {
     conteosDeStock: crearRepositorioDeConteos(conexion),
     composicionesDeStock: crearRepositorioDeComposiciones(conexion),
     costosDeStock: crearRepositorioDeCostos(conexion),
+    exportacionDeStock: crearLecturasParaExportar(conexion),
     lotesDeStock: {
       ...crearRepositorioDeLotes(conexion),
       ...crearLecturasDeLotes(conexion),

@@ -260,4 +260,32 @@ export const DECLARACIONES = {
       },
     },
   },
+  // ---- exportaciones a Excel ----
+  // Exportar es leer y auditar: además de la acción propia exige mirar stock (y los costos, el archivo valorizado).
+  exportarExistenciasDeStock: {
+    accion: "stock.exportar",
+    tambien: ["stock.ver", "costos.ver"],
+    repeticion: {
+      regla: "NO_APLICA",
+      motivo:
+        "Es una lectura: repetirla devuelve lo mismo y no mueve stock ni costos; cada exportación deja su propio registro de auditoría (quién, cuándo, sucursal y cantidad de filas).",
+      prueba: {
+        archivo: "test/integracion/stock-exportacion.test.ts",
+        it: "I6: exportar dos veces las existencias da las mismas filas, deja dos registros de auditoría sin los datos y no cambia el stock",
+      },
+    },
+  },
+  exportarMovimientosDeStock: {
+    accion: "stock.exportar",
+    tambien: ["stock.ver"],
+    repeticion: {
+      regla: "NO_APLICA",
+      motivo:
+        "Es una lectura: repetirla devuelve lo mismo y no mueve stock; cada exportación deja su propio registro de auditoría (quién, cuándo, sucursal, período y cantidad de filas).",
+      prueba: {
+        archivo: "test/integracion/stock-exportacion.test.ts",
+        it: "I6: exportar dos veces los movimientos da las mismas filas, deja dos registros de auditoría sin los datos y no cambia el libro",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;
