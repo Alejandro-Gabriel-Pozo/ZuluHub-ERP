@@ -12,10 +12,16 @@ import {
  */
 vi.mock("server-only", () => ({}));
 const estado = vi.hoisted(
-  (): { cabeceras: Record<string, string>; llamadas: unknown[]; respuesta: unknown } => ({
+  (): {
+    cabeceras: Record<string, string>;
+    llamadas: unknown[];
+    respuesta: unknown;
+    acciones: readonly string[];
+  } => ({
     cabeceras: {},
     llamadas: [],
     respuesta: null,
+    acciones: [],
   }),
 );
 vi.mock("next/headers", () => ({
@@ -32,6 +38,12 @@ vi.mock("../../apps/web/servidor/con-la-empresa", () => ({
 }));
 vi.mock("../../apps/web/servidor/stock", () => ({
   laSucursalDeStock: () => Promise.resolve({ ok: true, dato: "sucursal-elegida" }),
+}));
+vi.mock("../../apps/web/servidor/permisos-de-la-persona", () => ({
+  errorConElPermisoQueFalta: (_c: unknown, error: unknown, acciones: readonly string[]) => {
+    estado.acciones = acciones;
+    return Promise.resolve(error);
+  },
 }));
 vi.mock("../../apps/web/servidor/sucursal-elegida", () => ({
   sucursalesParaElegir: () => Promise.resolve({ ok: true, dato: [] }),
@@ -109,5 +121,16 @@ describe("lo que se lee del pedido", () => {
     expect(estado.llamadas).toEqual([
       { sucursalId: "sucursal-elegida", desde: "2026-07-01", hasta: "2026-09-30" },
     ]);
+  });
+});
+
+describe("el rechazo por permiso", () => {
+  it.each([
+    ["valorizado", ["stock.exportar", "stock.ver", "costos.ver"]],
+    ["movimientos", ["stock.exportar", "stock.ver"]],
+  ])("«%s» busca cuál de sus permisos falta", async (pestana, acciones) => {
+    estado.respuesta = { ok: false, error: errorDeCodigo("SIN_PERMISO") };
+    await pedir(pestana);
+    expect(estado.acciones).toEqual(acciones);
   });
 });

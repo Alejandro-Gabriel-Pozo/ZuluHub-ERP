@@ -145,16 +145,14 @@ describe.skipIf(base === null)("stock: exportación a Excel", () => {
     expect(valorDe(await movimientos(b.e.gerente, a.e.sucursal, hoy, hoy)).movimientos).toEqual([]);
   });
 
-  it("período: más de 12 meses, al revés o mal formado se rechaza sin auditar", async () => {
+  it("período: cada error dice qué corregir y no queda auditado", async () => {
     const { e } = await armar();
-    for (const [desde, hasta] of [
-      ["2026-01-01", "2027-01-01"],
-      ["2026-02-01", "2026-01-01"],
-      ["2026-13-01", "2026-13-02"],
+    for (const [desde, hasta, codigo] of [
+      ["2026-01-01", "2027-01-01", "PERIODO_DE_EXPORTACION_DEMASIADO_LARGO"],
+      ["2026-02-01", "2026-01-01", "PERIODO_DE_EXPORTACION_AL_REVES"],
+      ["2026-13-01", "2026-13-02", "PERIODO_DE_EXPORTACION_INVALIDO"],
     ] as const) {
-      expect(codigoDe(await movimientos(e.gerente, e.sucursal, desde, hasta))).toBe(
-        "PERIODO_DE_EXPORTACION_INVALIDO",
-      );
+      expect(codigoDe(await movimientos(e.gerente, e.sucursal, desde, hasta))).toBe(codigo);
     }
     expect((await movimientos(e.gerente, e.sucursal, "2026-01-01", "2026-12-31")).ok).toBe(true);
     expect(await c.auditoria(e.empresa, "MOVIMIENTOS_DE_STOCK_EXPORTADOS")).toHaveLength(1);

@@ -33,6 +33,7 @@ export const CLAVES_DE_ERRORES_DE_STOCK = {
   STOCK_ACCION_NO_PERMITIDA: "stock.error.sin_permiso",
   // La descarga a Excel trae más filas que el tope de un archivo (DEC-STK-048).
   STOCK_EXPORTACION_DEMASIADO_GRANDE: "stock.error.exportacion_demasiado_grande",
+  STOCK_EXPORTACION_PERIODO_LARGO: "stock.error.exportacion_periodo_largo",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeStock = keyof typeof CLAVES_DE_ERRORES_DE_STOCK;

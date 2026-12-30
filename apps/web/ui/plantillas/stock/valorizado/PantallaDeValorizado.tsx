@@ -26,17 +26,19 @@ export type PropsDePantallaDeValorizado = Readonly<{
 export function PantallaDeValorizado({ vista, textos, exportar }: PropsDePantallaDeValorizado) {
   return (
     <div className={estilos["raiz"]}>
-      {exportar === null ? null : (
-        <EnlaceDeAccion href={exportar.href} variante="secundaria">
-          {exportar.texto}
-        </EnlaceDeAccion>
-      )}
       <SelectorDeDeposito rotulo={textos.depositos} opciones={vista.opciones} />
       <p className={estilos["total"]}>
         <span>{textos.total}</span>
         <strong className={estilos["importe"]}>{vista.total}</strong>
         {vista.totalIncompleto ? <Insignia tono="peligro">{textos.sinCosto}</Insignia> : null}
       </p>
+      {exportar === null ? null : (
+        <div>
+          <EnlaceDeAccion href={exportar.href} variante="secundaria">
+            {exportar.texto}
+          </EnlaceDeAccion>
+        </div>
+      )}
       <ul className={estilos["lista"]}>
         {vista.filas.map((fila) => (
           <li key={fila.id} className={estilos["tarjeta"]}>

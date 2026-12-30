@@ -28,9 +28,12 @@ describe("códigos públicos de stock", () => {
       STOCK_SIN_DEPOSITO_DE_VENTA: "stock.error.sin_deposito_de_venta",
       STOCK_ACCION_NO_PERMITIDA: "stock.error.sin_permiso",
       STOCK_EXPORTACION_DEMASIADO_GRANDE: "stock.error.exportacion_demasiado_grande",
+      STOCK_EXPORTACION_PERIODO_LARGO: "stock.error.exportacion_periodo_largo",
     });
     const textos = {
       "stock.error.control_avisa": "Va a quedar en negativo. ¿Confirmás?",
+      "fiscal.pantalla.listado_error_fechas_invertidas": "La fecha «desde» es posterior a «hasta».",
+      "stock.error.exportacion_periodo_largo": "El período puede tener hasta 12 meses.",
       "stock.error.exportacion_demasiado_grande":
         "Hay demasiadas filas para un solo archivo: elegí un período más corto.",
       "stock.error.transferencia_al_mismo_deposito":

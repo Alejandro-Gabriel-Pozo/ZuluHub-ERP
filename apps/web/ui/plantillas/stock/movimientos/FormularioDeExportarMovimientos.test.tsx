@@ -12,9 +12,16 @@ describe("FormularioDeExportarMovimientos", () => {
         textos={{ desde: "Desde", hasta: "Hasta", exportar: "Exportar" }}
       />,
     );
-    await page.getByLabelText("Desde").fill("2026-11-01");
-    await page.getByLabelText("Hasta").fill("2026-11-30");
+    // Plegado: las fechas no se ven hasta tocar «Exportar», para que no parezcan un filtro de la lista.
+    await expect.element(page.getByLabelText("Desde")).not.toBeVisible();
+    await page.getByText("Exportar", { exact: true }).first().click();
     const boton = page.getByRole("button", { name: "Exportar" });
+    // Sin las dos fechas no se puede exportar.
+    await expect.element(boton).toBeDisabled();
+    await page.getByLabelText("Desde").fill("2026-11-01");
+    await expect.element(boton).toBeDisabled();
+    await page.getByLabelText("Hasta").fill("2026-11-30");
+    await expect.element(boton).toBeEnabled();
     await expect.element(boton).toHaveAttribute("type", "submit");
     const formulario = boton.element().closest("form") as HTMLFormElement;
     expect(formulario.method).toBe("get");

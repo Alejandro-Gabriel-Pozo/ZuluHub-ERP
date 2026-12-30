@@ -157,4 +157,18 @@ describe("la descarga de stock en la web", () => {
     expect(m.ok ? null : m.error.codigo).toBe("STOCK_EXPORTACION_DEMASIADO_GRANDE");
     expect(e.ok ? null : e.error.codigo).toBe("STOCK_ACCION_NO_PERMITIDA");
   });
+
+  it.each([
+    ["PERIODO_DE_EXPORTACION_AL_REVES", "La fecha «desde» es posterior a «hasta»."],
+    ["PERIODO_DE_EXPORTACION_DEMASIADO_LARGO", "El período puede tener hasta 12 meses."],
+  ])("%s sale con su texto y sin archivo", async (motivo, esperado) => {
+    const d = dependencias({
+      exportarMovimientosDeStock: () => Promise.resolve(err(motivo)),
+    });
+    const r = await exportarLosMovimientos(d, CONTEXTO, "s1", {
+      desde: "2026-11-30",
+      hasta: "2026-11-01",
+    });
+    expect(r.ok ? null : texto({}, r.error.clave)).toBe(esperado);
+  });
 });

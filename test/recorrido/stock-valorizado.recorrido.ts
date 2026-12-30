@@ -127,6 +127,7 @@ describe.skipIf(base === null || !stockAbierto)("recorrido del valorizado de sto
     await pagina.waitForLoadState("networkidle");
     const hoy = new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const ayer = new Date(Date.now() - 27 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    await pagina.locator("summary", { hasText: "Exportar" }).click();
     await pagina.getByLabel("Desde").fill(ayer);
     await pagina.getByLabel("Hasta").fill(hoy);
     const movimientos = await bajar(() => pagina.getByRole("button", { name: "Exportar" }).click());

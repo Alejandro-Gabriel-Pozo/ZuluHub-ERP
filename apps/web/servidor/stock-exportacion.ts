@@ -8,9 +8,11 @@ import {
   type ArchivoDeStock,
   type DependenciasDeExportacionDeStock,
 } from "../../../src/composicion/stock-exportacion-web";
+import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { laSucursalDeStock } from "./stock";
 import { sucursalesParaElegir } from "./sucursal-elegida";
@@ -40,6 +42,7 @@ const dependencias: DependenciasDeExportacionDeStock = {
 const ORIGENES_PERMITIDOS: ReadonlySet<string> = new Set(["same-origin", "none"]);
 
 async function conLaSucursal(
+  acciones: readonly ClaveAccion[],
   descargar: (
     contexto: ContextoOperativo,
     sucursalId: string,
@@ -51,18 +54,23 @@ async function conLaSucursal(
   }
   return conLaEmpresa(async (contexto) => {
     const sucursal = await laSucursalDeStock(contexto);
-    return sucursal.ok ? descargar(contexto, sucursal.dato) : sucursal;
+    if (!sucursal.ok) return sucursal;
+    const archivo = await descargar(contexto, sucursal.dato);
+    // El rechazo por permiso dice cuál falta, para saber a quién pedírselo (DEC-PAN-138).
+    return archivo.ok
+      ? archivo
+      : { ok: false, error: await errorConElPermisoQueFalta(contexto, archivo.error, acciones) };
   });
 }
 
 export const exportarElArchivoDeExistencias = (): Promise<Respuesta<ArchivoDeStock>> =>
-  conLaSucursal((contexto, sucursalId) =>
+  conLaSucursal(["stock.exportar", "stock.ver", "costos.ver"], (contexto, sucursalId) =>
     exportarLasExistencias(dependencias, contexto, sucursalId),
   );
 
 export const exportarElArchivoDeMovimientos = (
   parametros: unknown,
 ): Promise<Respuesta<ArchivoDeStock>> =>
-  conLaSucursal((contexto, sucursalId) =>
+  conLaSucursal(["stock.exportar", "stock.ver"], (contexto, sucursalId) =>
     exportarLosMovimientos(dependencias, contexto, sucursalId, parametros),
   );

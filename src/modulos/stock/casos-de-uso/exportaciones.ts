@@ -150,12 +150,13 @@ export function armarExportarMovimientos(
     if (persona === null) return err("SIN_PERMISO");
     if (!esUuid(entrada.sucursalId)) return err("IDENTIFICADOR_INVALIDO");
     const sucursal = sucursalId(entrada.sucursalId);
-    if (
-      !fechaCivilDesdeTexto(entrada.desde).ok ||
-      !fechaCivilDesdeTexto(entrada.hasta).ok ||
-      !periodoDeLaExportacionValido(entrada.desde, entrada.hasta)
-    ) {
+    if (!fechaCivilDesdeTexto(entrada.desde).ok || !fechaCivilDesdeTexto(entrada.hasta).ok) {
       return err("PERIODO_DE_EXPORTACION_INVALIDO");
+    }
+    // Cada caso dice qué corregir (DEC-PAN-138). `AAAA-MM-DD` ya validado: el orden del texto es el del calendario.
+    if (entrada.desde > entrada.hasta) return err("PERIODO_DE_EXPORTACION_AL_REVES");
+    if (!periodoDeLaExportacionValido(entrada.desde, entrada.hasta)) {
+      return err("PERIODO_DE_EXPORTACION_DEMASIADO_LARGO");
     }
     return dependencias.transacciones.ejecutar(
       { contexto, aislamiento: "serializable" },
