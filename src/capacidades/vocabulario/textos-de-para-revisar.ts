@@ -51,6 +51,12 @@ export const TEXTOS_DE_PARA_REVISAR = {
     usos: USOS,
     fuente: DESCRIPTIVOS,
   },
+  "para_revisar.marcar": { porDefecto: "Marcar como revisado", usos: USOS, fuente: DESCRIPTIVOS },
+  "para_revisar.desmarcar": { porDefecto: "Desmarcar", usos: USOS, fuente: DESCRIPTIVOS },
+  "para_revisar.revisado_por": { porDefecto: "Revisado por", usos: USOS, fuente: DESCRIPTIVOS },
+  "roles.accion.para_revisar.marcar": nombreDeAccionDeRol("Marcar como revisado", undefined, {
+    decision: "DEC-AUD-018",
+  }),
   "roles.accion.para_revisar.ver": nombreDeAccionDeRol("Ver lo que hay para revisar", undefined, {
     decision: "DEC-AUD-018",
   }),

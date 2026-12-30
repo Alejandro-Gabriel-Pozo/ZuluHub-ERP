@@ -2947,6 +2947,10 @@
       "tramo": "CVC-3c-3: aviso del tope de consumidor final en la pantalla de carga (hoy sin aviso: DEC-CVC-047).",
       "vence": "2027-03-05"
     },
+    "revision.marcarRevisada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/para-revisar"
+    },
     "revision.paraRevisar": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/para-revisar"

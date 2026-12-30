@@ -1,12 +1,17 @@
-import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { TipoParaRevisar } from "../modulos/revision/publico";
 import { personaId } from "../primitivas/identificadores/marca";
 import { ok } from "../primitivas/resultado/resultado";
-import type { DependenciasDeRespuesta } from "./a-respuesta";
+import {
+  aRespuesta,
+  aRespuestaDeExcepcion,
+  errDelRechazo,
+  type DependenciasDeRespuesta,
+} from "./a-respuesta";
 import { personasDe, type DependenciasDeAnulacionesWeb } from "./anulaciones-web";
-import { entradaDeParaRevisar } from "./entradas-de-para-revisar";
-import { accionDeCobrar } from "./errores-de-cobrar";
+import { entradaDeMarcarRevisada, entradaDeParaRevisar } from "./entradas-de-para-revisar";
+import { accionDeCobrar, traducirErrorDeCobrar } from "./errores-de-cobrar";
 import type { Web } from "./web";
 
 /**
@@ -28,6 +33,12 @@ export type ParaRevisarEnLaPantalla = Readonly<{
     cuando: string;
     detalle: string | null;
     ticket: number | null;
+    numeroDeRevision: number;
+    /** Quién la marcó, si está revisada (`revisada` lo dice aunque no se pueda nombrar). */
+    revisada: boolean;
+    revisadaPor: string | null;
+    /** La hizo quien mira: no la puede marcar ni desmarcar (8b). */
+    propia: boolean;
   }>[];
   siguiente: string | null;
 }>;
@@ -45,7 +56,11 @@ export function paraRevisarParaLaPantalla(
       const pagina = await d.consultas().paraRevisar(contexto, entrada);
       if (!pagina.ok) return pagina;
       const personas = await personasDe(d, contexto, [
-        ...new Set(pagina.valor.filas.flatMap((f) => f.actorPersonaId ?? [])),
+        ...new Set(
+          pagina.valor.filas.flatMap((f) =>
+            [f.actorPersonaId, f.revisadaPor].filter((p) => p !== null),
+          ),
+        ),
       ]);
       if (!personas.ok) return personas;
       return ok({
@@ -62,8 +77,44 @@ export function paraRevisarParaLaPantalla(
         cuando: f.cuando.toISOString(),
         detalle: f.detalle,
         ticket: f.ticket,
+        numeroDeRevision: f.numeroDeRevision,
+        revisada: f.revisadaPor !== null,
+        revisadaPor: personaDe(f.revisadaPor),
+        propia: f.actorPersonaId !== null && f.actorPersonaId === contexto.personaId,
       })),
       siguiente: pagina.siguiente,
     }),
   );
+}
+
+export type DependenciasDeMarcarWeb = Readonly<{
+  casos: () => Pick<ReturnType<Web["casosDeUsoDeRevision"]>, "marcarRevisada">;
+  respuesta: DependenciasDeRespuesta;
+}>;
+
+/** Lo que la persona puede entender de un rechazo: que otro la cambió mientras la miraba. Lo demás, como cualquier acción. */
+const traducirErrorDeMarcar = (error: unknown): unknown =>
+  error === "LA_MARCA_CAMBIO"
+    ? { codigo: "FISCAL_VERSION_DESACTUALIZADA" }
+    : traducirErrorDeCobrar(error);
+
+export async function marcarRevisadaDesdeLaPantalla(
+  d: DependenciasDeMarcarWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<null>> {
+  const entrada = entradaDeMarcarRevisada(crudo);
+  if (!entrada.ok) return { ok: false, error: errorDeCodigo("CAJA_ACCION_NO_PERMITIDA") };
+  try {
+    const resultado = await d.casos().marcarRevisada(contexto, entrada.valor);
+    return aRespuesta(
+      resultado.ok
+        ? resultado
+        : errDelRechazo(d.respuesta, "revision", resultado.error, traducirErrorDeMarcar),
+      d.respuesta,
+      () => null,
+    );
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
 }

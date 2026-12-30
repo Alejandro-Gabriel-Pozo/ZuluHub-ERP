@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { Aviso } from "../../componentes/Aviso";
+import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
+import { BotonDeRevision } from "./BotonDeRevision.cliente";
 import { FiltroDeParaRevisar } from "./FiltroDeParaRevisar.cliente";
 import { RUTA_DE_PARA_REVISAR } from "./ruta-de-para-revisar";
 import type { TextosDeParaRevisar } from "./textos-de-para-revisar";
@@ -16,6 +18,10 @@ type PaginaParaDibujar = Readonly<{
     cuando: string;
     detalle: string | null;
     ticket: number | null;
+    numeroDeRevision: number;
+    revisada: boolean;
+    revisadaPor: string | null;
+    propia: boolean;
   }>[];
   siguiente: string | null;
 }>;
@@ -28,6 +34,8 @@ export type PropsDePantallaDeParaRevisar = Readonly<{
   /** El rechazo del servidor, ya dibujado. */
   error?: ReactNode;
   textos: TextosDeParaRevisar;
+  /** La acción de cada botón, ya ligada por la página; `null` si la persona no puede marcar. */
+  marcar: ((id: string, revisada: boolean, numeroVisto: number) => AccionDeFormulario) | null;
 }>;
 
 /** «Para revisar»: las excepciones de una sucursal, las más nuevas primero. Solo lectura; el `h1` lo pone el armazón. */
@@ -37,6 +45,7 @@ export function PantallaDeParaRevisar({
   pagina,
   error,
   textos,
+  marcar,
 }: PropsDePantallaDeParaRevisar) {
   return (
     <div className={estilos["cuerpo"]}>
@@ -75,6 +84,7 @@ export function PantallaDeParaRevisar({
                 <th scope="col" className={estilos["persona"]}>
                   {textos.persona}
                 </th>
+                <th scope="col">{textos.revisadoPor}</th>
               </tr>
             </thead>
             <tbody>
@@ -84,6 +94,15 @@ export function PantallaDeParaRevisar({
                   <td>{textos.tipos[f.tipo]}</td>
                   <td>{f.ticket === null ? f.detalle : `${textos.ticket} ${f.ticket}`}</td>
                   <td className={estilos["persona"]}>{f.persona}</td>
+                  <td className={estilos["persona"]}>
+                    {f.revisada ? <p>{f.revisadaPor}</p> : null}
+                    {marcar === null || f.propia ? null : (
+                      <BotonDeRevision
+                        accion={marcar(f.id, !f.revisada, f.numeroDeRevision)}
+                        texto={f.revisada ? textos.desmarcar : textos.marcar}
+                      />
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

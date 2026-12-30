@@ -70,11 +70,23 @@ describe.skipIf(base === null)("recorrido de «Para revisar»: del menú a la li
        values ($1, $2, 'TICKET_ANULADO', 'ticket', $3)`,
       [mundo.empresa, persona, ticket],
     );
+    // Una del sistema (sin persona): la puede marcar quien mira. La de arriba es suya y no.
+    await c.query(
+      `insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id) values ($1, 'TICKET_ANULADO', 'ticket', $2)`,
+      [mundo.empresa, ticket],
+    );
     await c.query("commit");
 
     await pagina.reload();
-    await pagina.getByRole("cell", { name: "A cuenta corriente", exact: true }).waitFor();
-    await pagina.getByRole("cell", { name: "Ticket 7", exact: true }).waitFor();
+    await pagina.getByRole("cell", { name: "A cuenta corriente", exact: true }).first().waitFor();
+    await pagina.getByRole("cell", { name: "Ticket 7", exact: true }).first().waitFor();
+    const marcar = pagina.getByRole("button", { name: "Marcar como revisado", exact: true });
+    expect(await marcar.count()).toBe(1);
+    await marcar.click();
+    const desmarcar = pagina.getByRole("button", { name: "Desmarcar", exact: true });
+    await desmarcar.waitFor();
+    await desmarcar.click();
+    await marcar.waitFor();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });

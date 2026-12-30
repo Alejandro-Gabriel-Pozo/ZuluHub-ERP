@@ -19,3 +19,14 @@ export {
   type LecturasParaRevisar,
   type TipoParaRevisar,
 } from "./persistencia/lecturas-para-revisar";
+export {
+  armarMarcarRevisada,
+  type DependenciasDeRevision,
+  type EntradaDeMarcarRevisada,
+  type TxDeRevision,
+} from "./casos-de-uso/marcar-revisada";
+export { DECLARACIONES_DE_REVISION } from "./casos-de-uso/declaraciones";
+export {
+  crearRepositorioDeRevisiones,
+  type RepositorioDeRevisiones,
+} from "./persistencia/repositorio-de-revisiones";

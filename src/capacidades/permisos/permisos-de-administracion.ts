@@ -30,6 +30,7 @@ export const PERMISOS_DE_ADMINISTRACION = {
   "motivos.administrar": ["GERENTE", "ADMINISTRADOR"],
   // «Para revisar» (A-94 p.19: aviso al gerente). SUPUESTO (DEC-AUD-018): gerente y administrador, delegable.
   "para_revisar.ver": ["GERENTE", "ADMINISTRADOR"],
+  "para_revisar.marcar": ["GERENTE", "ADMINISTRADOR"],
   "permisos.ver_propios": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // H7 fiscal §C (T5), DECIDIDO (C11): la configuración fiscal es solo del gerente, igual que certificados. El
   // administrador y el operador ni confirman datos fiscales ni activan puntos de venta.

@@ -3,15 +3,13 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { esUuidCanonico, sucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok } from "../../../primitivas/resultado/resultado";
+import { FORMA_DEL_NUMERO_DE_AUDITORIA } from "../dominio/numero-de-auditoria";
 import type { ExcepcionParaRevisar } from "../persistencia/lecturas-para-revisar";
 import type { DependenciasDeConsultasDeRevision } from "./contrato";
 import { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
 
 /** Cuántas filas trae cada página. */
 export const FILAS_POR_PAGINA = 50;
-
-/** El cursor es el número de un registro de auditoría: entero positivo que entra en `bigint`. */
-const FORMA_DEL_CURSOR = /^[1-9][0-9]{0,17}$/;
 
 export type EntradaDeParaRevisar = Readonly<{
   sucursalId: string;
@@ -49,7 +47,7 @@ export function crearConsultasDeRevision(dependencias: DependenciasDeConsultasDe
           );
           if (!alcance.ok) return alcance;
           const antesDe = entrada.antesDe ?? null;
-          if (antesDe !== null && !FORMA_DEL_CURSOR.test(antesDe)) {
+          if (antesDe !== null && !FORMA_DEL_NUMERO_DE_AUDITORIA.test(antesDe)) {
             return err("IDENTIFICADOR_INVALIDO" as const);
           }
           const filas = await tx.paraRevisar.pagina(contexto.empresaId, {

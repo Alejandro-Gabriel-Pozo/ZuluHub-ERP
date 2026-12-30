@@ -1,12 +1,17 @@
 import "server-only";
+import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  marcarRevisadaDesdeLaPantalla,
   paraRevisarParaLaPantalla,
   type DependenciasDeParaRevisarWeb,
   type ParaRevisarEnLaPantalla,
 } from "../../../src/composicion/para-revisar-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import { RUTA_DE_PARA_REVISAR } from "../ui/plantillas/para-revisar/ruta-de-para-revisar";
+import type { ResultadoDeAccion } from "./acciones";
 import { web } from "./composicion";
+import { conLaEmpresa } from "./con-la-empresa";
 import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
@@ -59,4 +64,28 @@ export async function paraRevisarDeLaPagina(
             },
     },
   };
+}
+
+/** La clave de idempotencia de cada botón, creada por vista: un doble clic o un reintento son una sola marca. */
+export const nuevaClaveDeRevision = (): string => crypto.randomUUID();
+
+export async function marcarRevisada(
+  pedido: Readonly<{
+    sucursalId: string;
+    id: string;
+    revisada: boolean;
+    numeroVisto: number;
+    claveIdempotencia: string;
+  }>,
+): Promise<ResultadoDeAccion> {
+  const respuesta = await conLaEmpresa((contexto) =>
+    marcarRevisadaDesdeLaPantalla(
+      { casos: web.casosDeUsoDeRevision, respuesta: dependenciasDeSesion.respuesta },
+      contexto,
+      pedido,
+    ),
+  );
+  // También si no salió: la lista se vuelve a pedir para que se vea cómo quedó.
+  revalidatePath(RUTA_DE_PARA_REVISAR);
+  return respuesta.ok ? { error: null } : { error: respuesta.error };
 }

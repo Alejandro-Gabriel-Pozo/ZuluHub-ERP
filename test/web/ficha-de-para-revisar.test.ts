@@ -9,7 +9,7 @@ import {
 import { PERMISOS_DE_ADMINISTRACION } from "../../src/capacidades/permisos/permisos-de-administracion";
 import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
 
-/** La ficha de «Para revisar» no se desfasa: sus archivos existen, sus textos están en el catálogo, es solo lectura y la fila del menú coincide. */
+/** La ficha de «Para revisar» no se desfasa: sus archivos existen, sus textos están en el catálogo, solo envía marcar y la fila del menú coincide. */
 const FICHA: FichaDeParaRevisar = FICHA_DE_PARA_REVISAR;
 
 describe("ficha de la pantalla «Para revisar»", () => {
@@ -32,8 +32,12 @@ describe("ficha de la pantalla «Para revisar»", () => {
     for (const clave of propios) expect(Object.keys(FICHA.textos)).toContain(clave);
   });
 
-  it("es solo lectura y la ven el gerente y el administrador", () => {
-    for (const b of FICHA.botones) expect("navega" in b.hace).toBe(true);
+  it("lo único que envía es marcar y desmarcar; de fábrica, gerente y administrador", () => {
+    expect(FICHA.botones.flatMap((b) => ("envia" in b.hace ? [b.hace.envia] : []))).toEqual([
+      "para_revisar.marcar",
+      "para_revisar.marcar",
+    ]);
+    expect(PERMISOS_DE_ADMINISTRACION["para_revisar.marcar"]).toEqual(["GERENTE", "ADMINISTRADOR"]);
     expect(PERMISOS_DE_ADMINISTRACION["para_revisar.ver"]).toEqual(["GERENTE", "ADMINISTRADOR"]);
   });
 

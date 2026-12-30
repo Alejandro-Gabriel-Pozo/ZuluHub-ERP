@@ -55,6 +55,7 @@ export const MODULO_DE_ADMINISTRACION = {
     "motivos.administrar": { capacidad: null, efecto: "CREA_AMPLIA" },
     // «Para revisar» (dueño 29/12/2026, A-94 p.15 y p.19): las excepciones que quedan en la auditoría. Vale con cualquier plan: no es un módulo comercial.
     "para_revisar.ver": { capacidad: null, efecto: "LECTURA" },
+    "para_revisar.marcar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "permisos.ver_propios": { capacidad: null, efecto: "LECTURA" },
     // H7 fiscal §C (T5): la configuración fiscal del gerente. Vive acá y no en `facturacion` porque son los
     // `datosRequeridos` de la facturación: si dependieran de ella (que cada empresa tiene que activar), el gerente nunca podría

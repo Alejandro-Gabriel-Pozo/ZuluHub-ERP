@@ -38,6 +38,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["modulos.ver", ["GERENTE", "ADMINISTRADOR"]],
   ["motivos.administrar", ["GERENTE", "ADMINISTRADOR"]], // DEC-IDE-014
   ["para_revisar.ver", ["GERENTE", "ADMINISTRADOR"]], // DEC-AUD-018
+  ["para_revisar.marcar", ["GERENTE", "ADMINISTRADOR"]], // DEC-AUD-018
   ["permisos.ver_propios", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["datos_fiscales.editar", ["GERENTE"]],
   ["datos_fiscales.confirmar", ["GERENTE"]],

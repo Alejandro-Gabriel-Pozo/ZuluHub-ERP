@@ -3,7 +3,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 
 /**
  * LA FICHA DE LA PANTALLA «PARA REVISAR» (DDD:174). Una ruta (`/para-revisar`): el filtro de sucursal, la tabla (fecha y hora, tipo, detalle y
- * persona), las más nuevas primero, y «Ver más». SOLO LECTURA. Nunca hay «todas» las sucursales. La comprueba
+ * persona), las más nuevas primero, con «Marcar como revisado» / «Desmarcar» en cada una, y «Ver más». Nunca hay «todas» las sucursales. La comprueba
  * `test/web/ficha-de-para-revisar.test.ts`.
  */
 type FuenteDeTexto = Readonly<{ decidio: string; donde: string }>;
@@ -51,6 +51,8 @@ const de = (fuente: FuenteDeTexto, donde: string): TextoDeFicha => ({
 export const FICHA_DE_PARA_REVISAR = {
   archivos: [
     "apps/web/app/s/app/(operacion)/para-revisar/page.tsx",
+    "apps/web/app/s/app/acciones-de-revision.ts",
+    "apps/web/ui/plantillas/para-revisar/BotonDeRevision.cliente.tsx",
     "apps/web/servidor/para-revisar.ts",
     "apps/web/ui/plantillas/para-revisar/FiltroDeParaRevisar.cliente.tsx",
     "apps/web/ui/plantillas/para-revisar/PantallaDeParaRevisar.tsx",
@@ -67,6 +69,18 @@ export const FICHA_DE_PARA_REVISAR = {
       id: "aplicar-filtros",
       texto: "fiscal.pantalla.listado_aplicar",
       hace: { navega: "/para-revisar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "marcar",
+      texto: "para_revisar.marcar",
+      hace: { envia: "para_revisar.marcar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "desmarcar",
+      texto: "para_revisar.desmarcar",
+      hace: { envia: "para_revisar.marcar" },
       sinPermiso: "AUSENTE",
     },
     {
@@ -101,6 +115,9 @@ export const FICHA_DE_PARA_REVISAR = {
     "para_revisar.tipo.sin_identificar": de(DESCRIPTIVO, "tipo"),
     "para_revisar.tipo.limite_superado": de(DESCRIPTIVO, "tipo"),
     "para_revisar.tipo.medio_corregido": de(DEL_PADRE, "tipo"),
+    "para_revisar.marcar": de(DESCRIPTIVO, "botón de la fila"),
+    "para_revisar.desmarcar": de(DESCRIPTIVO, "botón de la fila ya revisada"),
+    "para_revisar.revisado_por": de(DESCRIPTIVO, "columna"),
     "para_revisar.vacio": de(DESCRIPTIVO, "estado vacío"),
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

@@ -15,6 +15,9 @@ export function textosDeParaRevisar() {
     detalle: texto({}, "stock.accion.detalle"),
     ticket: texto({}, "ventas.anulaciones.ticket"),
     verMas: texto({}, "presupuestos.lista.siguientes"),
+    marcar: texto({}, "para_revisar.marcar"),
+    desmarcar: texto({}, "para_revisar.desmarcar"),
+    revisadoPor: texto({}, "para_revisar.revisado_por"),
     tipos: {
       STOCK_NEGATIVO: texto({}, "para_revisar.tipo.stock_negativo"),
       LOTE_VENCIDO: texto({}, "para_revisar.tipo.lote_vencido"),

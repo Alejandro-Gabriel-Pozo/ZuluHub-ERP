@@ -1,5 +1,7 @@
 import { pantallaDeOperacion } from "../../../../../pantallas/operacion";
-import { paraRevisarDeLaPagina } from "../../../../../servidor/para-revisar";
+import { nuevaClaveDeRevision, paraRevisarDeLaPagina } from "../../../../../servidor/para-revisar";
+import { puedeLaAccion } from "../../../../../servidor/permisos-de-la-persona";
+import { marcarRevisadaAccion } from "../../acciones-de-revision";
 import { ErrorDelDetalle } from "../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeParaRevisar } from "../../../../../ui/plantillas/para-revisar/PantallaDeParaRevisar";
 import { textosDeParaRevisar } from "../../../../../ui/plantillas/para-revisar/textos-de-para-revisar";
@@ -24,12 +26,27 @@ export default async function PaginaDeParaRevisar({
       });
       if (!leida.ok) return <ErrorDelDetalle error={leida.error} />;
       const { pagina, ...filtros } = leida.dato;
+      // Solo ayuda a no ofrecer el botón: el servidor vuelve a pedir el permiso al marcar.
+      const puedeMarcar = await puedeLaAccion(contexto, "para_revisar.marcar");
       return (
         <PantallaDeParaRevisar
           {...filtros}
           pagina={pagina?.ok ? pagina.dato : null}
           error={pagina?.ok === false ? <ErrorDelDetalle error={pagina.error} /> : null}
           textos={textosDeParaRevisar()}
+          marcar={
+            puedeMarcar
+              ? (id, revisada, numeroVisto) =>
+                  marcarRevisadaAccion.bind(
+                    null,
+                    filtros.sucursalId,
+                    id,
+                    revisada,
+                    numeroVisto,
+                    nuevaClaveDeRevision(),
+                  )
+              : null
+          }
         />
       );
     },

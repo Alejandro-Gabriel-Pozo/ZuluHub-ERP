@@ -80,6 +80,7 @@ const CLAVES_DE_WEB = [
   "consultasDeCatalogo",
   "consultasDeCierre",
   "consultasDeRevision",
+  "casosDeUsoDeRevision",
   "consultasDeClientes",
   "consultasDeComandas",
   "consultasDeCompras",

@@ -47,7 +47,12 @@ import {
 import { armarTxDeSaldos } from "./libro-de-saldos";
 import { crearRepositoriosDeProduccion } from "../modulos/produccion/publico";
 import { crearRepositoriosDeStock } from "../modulos/stock/publico";
-import { crearLecturasParaRevisar, type LecturasParaRevisar } from "../modulos/revision/publico";
+import {
+  crearLecturasParaRevisar,
+  crearRepositorioDeRevisiones,
+  type LecturasParaRevisar,
+  type RepositorioDeRevisiones,
+} from "../modulos/revision/publico";
 import { crearRepositoriosDeVentas, type SaldadoDeVentas } from "../modulos/ventas/publico";
 import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-de-ventas";
 
@@ -86,7 +91,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   /** El portal de la vidriera de la empresa (0078): lo usan su caso de uso de guardar y su consulta, sobre la misma conexión (la cuenta de la imagen se anota en esa misma transacción). */
   Readonly<{ portales: RepositorioDePortales }> &
   /** La bandeja «Para revisar»: solo lectura sobre la auditoría. */
-  Readonly<{ paraRevisar: LecturasParaRevisar }> &
+  Readonly<{ paraRevisar: LecturasParaRevisar; revisiones: RepositorioDeRevisiones }> &
   /** Los motivos de negocio de la empresa (0290). */
   Readonly<{ motivos: RepositorioDeMotivos }> &
   /** El tope de consumidor final sin identificar (0153; PR-VFCP-TOPE-CF): un dato global de la plataforma que fiscal solo LEE al emitir una factura sin identificar. */
@@ -125,6 +130,7 @@ export function armarPiezasDeModulosEnTx(
     hostsPropios: crearLecturaDeHostsPropios(db.withTables<HostsPropiosDb>()),
     portales: crearRepositorioDePortales(db.withTables<PortalDb>()),
     paraRevisar: crearLecturasParaRevisar(db),
+    revisiones: crearRepositorioDeRevisiones(db),
     motivos: crearRepositorioDeMotivos(db.withTables<MotivosDb>()),
     topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
