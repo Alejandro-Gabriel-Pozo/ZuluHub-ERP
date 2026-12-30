@@ -340,7 +340,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     expect(await esperado(m)).toBe("1250.50");
   });
 
-  it("devolver sin efectivo suficiente en la caja: avisa con su propio texto y no escribe", async () => {
+  it("devolver sin efectivo suficiente en la caja: avisa con cuánto quedaría y no escribe", async () => {
     const { m, sesion, devolucion, salidas } = await conIngreso();
     const retiro = await d.casosDeUso().registrarMovimientoManual(ctx(m, 9), {
       claveDeIdempotencia: clave(),
@@ -351,7 +351,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     });
     expect(retiro.ok).toBe(true);
     const r = await devolverElIngresoDeDinero(d, ctx(m, 10), devolucion());
-    expect(codigoDe(r)).toBe("CAJA_SIN_EFECTIVO_SUFICIENTE");
+    expect(codigoDe(r)).toBe("CAJA_EFECTIVO_NEGATIVO_AVISA");
     expect(await salidas()).toBe(0);
   });
 

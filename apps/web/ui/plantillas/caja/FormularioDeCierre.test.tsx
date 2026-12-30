@@ -214,6 +214,24 @@ describe("Contar", () => {
     await expect.element(pedido()).not.toBeInTheDocument();
   });
 
+  it("el pedido de explicar la diferencia también se va si se corrige el conteo y ya no hay diferencia", async () => {
+    cerrar.mockResolvedValue({
+      ok: false,
+      error: errorDeCodigo("CAJA_FALTA_EXPLICAR_LA_DIFERENCIA"),
+    } as never);
+    await render(formulario());
+    await userEvent.fill(billete("$ 100"), "1");
+    await userEvent.click(page.getByRole("button", { name: "Cerrar caja" }));
+    const pedido = () => page.getByText("Explicá la diferencia para cerrar.");
+    await expect.element(pedido()).toBeVisible();
+    // Lo esperado ($ 50.900), como en la prueba de la respuesta de un toque.
+    await userEvent.fill(billete("$ 20.000"), "2");
+    await userEvent.fill(billete("$ 2.000"), "5");
+    await userEvent.fill(billete("$ 500"), "1");
+    await userEvent.fill(billete("$ 100"), "4");
+    await expect.element(pedido()).not.toBeInTheDocument();
+  });
+
   it("la observación no pasa del largo que dice su dato", async () => {
     await render(formulario());
     await userEvent.fill(page.getByLabelText("Observación (opcional)"), "y".repeat(50));

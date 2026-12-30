@@ -7,6 +7,7 @@ import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Selector } from "../../componentes/Selector";
 import { CuerpoDeFormularioDeCaja } from "./CuerpoDeFormularioDeCaja";
+import { useAvisoDeEfectivoNegativo } from "./efectivo-negativo";
 import {
   DEVOLUCION_VACIA,
   armarElPedidoDeDevolucionDeIngreso,
@@ -37,12 +38,17 @@ export function HojaDeDevolverElIngreso({
   alCancelar: () => void;
 }>) {
   const [valores, setValores] = useState<ValoresDeLaDevolucion>(DEVOLUCION_VACIA);
-  const { envio, enviarCon, rechazo, referenciaIncierta, ocupado } =
-    useEnvioDeCaja<ValoresDeLaDevolucion>(
-      (enviado, clave) =>
-        devolver(armarElPedidoDeDevolucionDeIngreso(clave, cajaId, ingresoId, enviado)),
-      alDevolver,
-    );
+  const { envio, enviarCon, rechazo, referenciaIncierta, ocupado } = useEnvioDeCaja<
+    Readonly<{ valores: ValoresDeLaDevolucion; confirma: boolean }>
+  >(
+    (enviado, clave) =>
+      devolver({
+        ...armarElPedidoDeDevolucionDeIngreso(clave, cajaId, ingresoId, enviado.valores),
+        ...(enviado.confirma ? { confirmaEfectivoNegativo: true } : {}),
+      }),
+    alDevolver,
+  );
+  const aviso = useAvisoDeEfectivoNegativo(rechazo, valores);
   const cambiar = (cambio: Partial<ValoresDeLaDevolucion>) => {
     setValores((anteriores) => ({ ...anteriores, ...cambio }));
   };
@@ -50,17 +56,21 @@ export function HojaDeDevolverElIngreso({
   return (
     <CuerpoDeFormularioDeCaja
       alEnviar={() => {
-        enviarCon(valores);
+        if (!aviso.alEnviar()) return;
+        enviarCon({ valores, confirma: aviso.activo });
       }}
-      textoDeEnviar={texto({}, "ventas.ticket.devolver")}
+      textoDeEnviar={
+        aviso.activo ? aviso.textoDeRegistrarIgual : texto({}, "ventas.ticket.devolver")
+      }
       puedeEnviar={puedeDevolverElIngreso(valores) && !envio.bloqueado}
-      textoDeCancelar={texto({}, "caja.accion.cancelar")}
-      alCancelar={alCancelar}
+      textoDeCancelar={aviso.activo ? aviso.textoDeCorregir : texto({}, "caja.accion.cancelar")}
+      alCancelar={aviso.activo ? aviso.corregir : alCancelar}
       ocupado={ocupado}
       enCurso={envio.enCurso}
       incierto={envio.estado.tipo === "incierto"}
       referenciaIncierta={referenciaIncierta}
-      rechazo={rechazo}
+      rechazo={aviso.rechazo}
+      despuesDelRechazo={aviso.indicacion}
       motivoQueNoPuede={envio.motivoQueNoPuede}
       enfocarAlAbrir
     >

@@ -252,5 +252,27 @@ describe.skipIf(base === null)(
       await sinViolacionesDeAxe();
       expect(vigilante.tomar()).toEqual([]);
     });
+
+    it("C10: una salida mayor a lo que hay avisa con cuánto quedaría y no escribe; «Registrar igual» con DOBLE TOQUE la registra una sola vez y deja quién siguió", async () => {
+      const salidas = () => contar("movimiento_caja", "and clase = 'EGRESO_MANUAL'");
+      const antes = await salidas();
+      await pagina.goto(`${mundo.url}/caja/salida-de-dinero`);
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByLabel("Categoría").selectOption("RETIRO_DEL_DUENO");
+      await pagina.getByRole("textbox", { name: "Importe" }).fill("1500");
+      await pagina.getByLabel("Motivo").fill("Retiro");
+      await pagina.getByRole("button", { name: "Registrar salida" }).click();
+      await pagina.getByText("La caja va a quedar en -$ 500,00 en efectivo").waitFor();
+      await pagina.getByText("Revisá el importe antes de seguir").waitFor();
+      expect(await salidas()).toBe(antes);
+      await sinViolacionesDeAxe();
+      // La espera del aviso: antes de medio segundo un toque no cuenta (un doble toque no confirma lo que nadie leyó).
+      await pagina.waitForTimeout(600);
+      await pagina.getByRole("button", { name: "Registrar igual" }).dblclick();
+      await pagina.getByText("Salida registrada").waitFor();
+      expect(await salidas()).toBe(antes + 1);
+      expect(await contar("auditoria_empresa", "and accion = 'CONTROL_EXCEPCION'")).toBe(1);
+      expect(vigilante.tomar()).toEqual([]);
+    });
   },
 );

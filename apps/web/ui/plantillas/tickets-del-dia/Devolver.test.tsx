@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
+import { pasarLaEsperaDelAviso, sostenerEnter } from "../../pruebas/tecla-sostenida";
 import {
   errorDeCodigo,
   type Respuesta,
@@ -193,6 +194,66 @@ describe("«Devolver» en la ficha del ticket", () => {
     await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
     await expect.element(page.getByText("Escribí el motivo")).toBeVisible();
     expect(devolver).not.toHaveBeenCalled();
+  });
+
+  it("la caja quedaría en negativo: avisa, «Corregir» no cierra la hoja y «Registrar igual» reenvía confirmando", async () => {
+    const aviso: Respuesta<DevolucionHecha> = {
+      ok: false,
+      error: {
+        codigo: "CAJA_EFECTIVO_NEGATIVO_AVISA",
+        clave: "caja.error.efectivo_negativo_avisa",
+        presentacion: "AVISO",
+        parametros: { saldo: "-1000.00" },
+      },
+    };
+    const confirma = (p: unknown) =>
+      (p as { confirmaEfectivoNegativo?: boolean }).confirmaEfectivoNegativo === true;
+    const { devolver, elemento } = armar(HOJA, {
+      devolver: (p) => Promise.resolve(confirma(p) ? HECHA : aviso),
+    });
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "6000");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    await expect.element(hoja.getByText(/La caja va a quedar en .* en efectivo/)).toBeVisible();
+    await pasarLaEsperaDelAviso();
+    await userEvent.click(hoja.getByRole("button", { name: "Corregir", exact: true }));
+    await expect.element(hoja.getByRole("textbox", { name: "Efectivo" })).toHaveValue("6.000,00");
+    await userEvent.click(hoja.getByRole("button", { name: "Devolver", exact: true }));
+    await pasarLaEsperaDelAviso();
+    await userEvent.click(hoja.getByRole("button", { name: "Registrar igual", exact: true }));
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(devolver.mock.calls.map(([p]) => confirma(p))).toEqual([false, false, true]);
+  });
+
+  it("la caja quedaría en negativo: un Enter sostenido sobre «Devolver» avisa y no confirma", async () => {
+    const aviso: Respuesta<DevolucionHecha> = {
+      ok: false,
+      error: {
+        codigo: "CAJA_EFECTIVO_NEGATIVO_AVISA",
+        clave: "caja.error.efectivo_negativo_avisa",
+        presentacion: "AVISO",
+        parametros: { saldo: "-1000.00" },
+      },
+    };
+    const confirma = (p: unknown) =>
+      (p as { confirmaEfectivoNegativo?: boolean }).confirmaEfectivoNegativo === true;
+    const { devolver, elemento } = armar(HOJA, {
+      devolver: (p) => Promise.resolve(confirma(p) ? HECHA : aviso),
+    });
+    await render(elemento(FICHA));
+    await userEvent.click(boton("Devolver"));
+    const hoja = page.getByRole("dialog");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Efectivo" }), "6000");
+    await userEvent.fill(hoja.getByRole("textbox", { name: "Motivo" }), "Cobro de más");
+    (hoja.getByRole("button", { name: "Devolver", exact: true }).element() as HTMLElement).focus();
+    await sostenerEnter();
+    await expect.element(hoja.getByText(/La caja va a quedar en .* en efectivo/)).toBeVisible();
+    expect(devolver.mock.calls.map(([p]) => confirma(p))).toEqual([false]);
   });
 
   it("manda solo los medios con importe, con el motivo, y devuelto cierra la hoja y vuelve a leer la ficha", async () => {

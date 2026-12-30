@@ -52,6 +52,8 @@ export type EntradaDeDevolverDinero = Readonly<{
   /** De 1 a 10 líneas, una por par (medio, cuenta): cada una es un egreso de caja y su acto. Todas o ninguna. */
   lineas: readonly LineaDeDevolucionEntrada[];
   motivo: string;
+  /** C10: lo que la persona confirmó (`caja.efectivo_negativo`). No entra en la huella de idempotencia. */
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 export type SalidaDeDevolverDinero = Readonly<{
@@ -222,6 +224,7 @@ function armarLaDevolucion({ transacciones, reglas }: DependenciasDeCaja, sinNot
             motivo: motivo.valor,
             lineas: decidida.lineas,
             total: decidida.total,
+            confirmaciones: entrada.confirmaciones ?? [],
           });
           if (!escrita.ok) return escrita;
           const { actos } = escrita.valor;
