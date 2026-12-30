@@ -260,6 +260,33 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
     ).toBe(1);
   });
 
+  it("dos cargas a la vez de la misma factura dejan una, marcada; y un pedido que quiera apagar la marca no la apaga", async () => {
+    const m = await armar();
+    c.usarLaCondicionReal(true);
+    // El pedido intenta mandar la marca apagada: el servidor no la lee de ahí, la decide con los datos fiscales.
+    const pedido = { ...factura(m, "2026-10-10"), datosFiscalesSinConfirmar: false };
+    const cargar = () =>
+      c.casos.registrarFactura(m.e.operador, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        factura: pedido,
+      });
+    c.armarBarrera(2);
+    let rs;
+    try {
+      rs = await Promise.all([cargar(), cargar()]);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(rs.filter((r) => r.ok)).toHaveLength(1);
+    expect(
+      await c.filas(
+        "select datos_fiscales_sin_confirmar as marca, credito_fiscal_computable::text as credito from comprobante_de_proveedor where empresa_id = $1 and numero = $2",
+        [m.e.empresa, pedido.numero],
+      ),
+    ).toEqual([{ marca: true, credito: "0.00" }]);
+  });
+
   it("la reversión de 0333 FRENA con comprobantes marcados; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
     const sql = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0333_revertir_datos_fiscales_sin_confirmar.sql"),
