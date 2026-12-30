@@ -120,4 +120,17 @@ describe("PantallaDeEmitirFactura a cuenta corriente", () => {
     });
     expect(servidor.pedidos[0]).not.toHaveProperty("receptorParteId");
   });
+
+  it("sin fecha de corte, «Revisar» lo vuelve a avisar donde se toca «Emitir factura»", async () => {
+    const servidor = servidorFalso();
+    await render(enArmazon({ emitir: servidor.emitir, directorio: null }));
+    await userEvent.click(page.getByRole("checkbox", { name: /^cuenta corriente$/i }));
+    await userEvent.click(boton("Siguiente"));
+    await escribirRenglon(1, { descripcion: "Alojamiento", precio: "1000", iva: "21" });
+    await userEvent.click(boton("Siguiente"));
+    await expect
+      .element(page.getByText("Esta factura no suma deuda en la cuenta del cliente."))
+      .toBeVisible();
+    await expect.element(boton("Emitir factura")).toBeEnabled();
+  });
 });
