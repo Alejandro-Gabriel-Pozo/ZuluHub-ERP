@@ -222,6 +222,24 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     expect(await marcas()).toBe(1);
   });
 
+  it("0336: el texto para descargar lo lee solo quien pide pagos de esa empresa, sin escribir, y no sale de un pedido anulado", async () => {
+    const m = await armarMundo(c);
+    const factura = await gastoDe(c, m, "10000.00", "12100.00");
+    const pedidoId = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+      .pedidos[0]?.pedidoId as string;
+    const leer = (quien = m.e.gerente) => c.casos.leerPedidoParaDescargar(quien, { pedidoId });
+    const texto = valorDe(await leer()).texto;
+    expect(texto).toContain("PP-000001");
+    expect(texto).toContain("$ 100,00");
+    expect(valorDe(await leer(m.e.administrador)).texto).toBe(texto);
+    expect(codigoDe(await leer(m.e.operador))).toBe("SIN_PERMISO");
+    const ajeno = await armarMundo(c);
+    expect(codigoDe(await leer(ajeno.e.gerente))).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+    expect(await trabajos(m)).toBe(0);
+    valorDe(await c.casos.anularPedidoDePago(m.e.gerente, { pedidoId, motivo: "Mal armado" }));
+    expect(codigoDe(await leer())).toBe("PEDIDO_DE_PAGO_NO_ENCONTRADO");
+  });
+
   it("I2: enviar el mismo pedido dos veces (misma clave, también a la vez) deja un pedido, un trabajo y una auditoría y devuelve yaExistia; con otro contenido, PEDIDO_DE_PAGO_CLAVE_REUTILIZADA", async () => {
     const { m, factura } = await listo();
     const clave = nuevoId().replaceAll("-", "");

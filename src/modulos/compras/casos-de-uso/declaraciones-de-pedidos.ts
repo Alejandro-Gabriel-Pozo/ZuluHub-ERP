@@ -48,6 +48,18 @@ export const DECLARACIONES_DE_PEDIDOS = {
       },
     },
   },
+  // Bajar el pedido lleva el CBU: es de quien pide pagos.
+  leerPedidoParaDescargar: {
+    accion: "pedidos_de_pago.enviar",
+    repeticion: {
+      regla: "NO_APLICA",
+      motivo: "solo lee: no escribe nada, repetir devuelve el mismo texto",
+      prueba: {
+        archivo: ARCHIVO_DE_PEDIDOS,
+        it: "0336: el texto para descargar lo lee solo quien pide pagos de esa empresa, sin escribir, y no sale de un pedido anulado",
+      },
+    },
+  },
   // DEC-COM-205: cerrar un pedido usa el permiso de anular (gerente y administrador).
   cerrarPedidoDePago: {
     accion: "pedidos_de_pago.anular",

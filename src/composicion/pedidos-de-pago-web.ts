@@ -18,6 +18,7 @@ export type DependenciasDePedidosDePagoWeb = Readonly<{
     ReturnType<Web["casosDeUsoDeCompras"]>,
     | "cerrarPedidoDePago"
     | "reenviarPedidoDePago"
+    | "marcarPedidoPorOtroMedio"
     | "enviarDatosDeTransferencia"
     | "reintentarAvisoDeCambio"
   >;
@@ -189,6 +190,21 @@ export function reenviarElPedidoDePago(
     crudo,
     (entrada) => leer(formaDeReenviar, entrada),
     (entrada) => d.casosDeUso().reenviarPedidoDePago(contexto, entrada),
+    (salida) => ({ yaEstaba: salida.yaExistia }),
+  );
+}
+
+/** «Marcar enviado por otro medio» (DEC-COM-276). Tocar dos veces deja una sola marca. */
+export function marcarElPedidoPorOtroMedio(
+  d: DependenciasDePedidosDePagoWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    crudo,
+    (entrada) => leer(z.strictObject({ pedidoId: identificador }), entrada),
+    (entrada) => d.casosDeUso().marcarPedidoPorOtroMedio(contexto, entrada),
     (salida) => ({ yaEstaba: salida.yaExistia }),
   );
 }
