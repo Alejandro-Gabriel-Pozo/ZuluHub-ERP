@@ -618,6 +618,28 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     ).toBe(0);
   });
 
+  it("estadía de $30.000 con seña de $4.000 facturada y final de $26.000: la seña de $6.000 ya no se factura, ni con doble clic", async () => {
+    const p = await preparar("29000"); // más el consumo de $1.000
+    const vieja = await cobrarSena(p, "6000.00");
+    await senaFacturada(p, "4000.00");
+    const final = valorDe(await emitir(p.alFacturar, p.entrada()));
+    const [c] = await m.filas("select total::text as total from comprobante where id = $1", [
+      final.comprobanteId,
+    ]);
+    expect(c).toEqual({ total: "26000.00" });
+    const clave = randomUUID();
+    const dos = await Promise.all([
+      facturarSena(p, vieja, { facturacionId: clave }),
+      facturarSena(p, vieja, { facturacionId: clave }),
+    ]);
+    expect(dos.map(error)).toEqual(["SENA_SUPERA_LO_POR_FACTURAR", "SENA_SUPERA_LO_POR_FACTURAR"]);
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(1);
+  });
+
   it("dos señas facturadas a la vez no pasan lo que queda por facturar: entra una sola", async () => {
     const p = await preparar();
     const grande = await cobrarSena(p, "2000.00");
