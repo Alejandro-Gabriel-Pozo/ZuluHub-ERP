@@ -254,7 +254,7 @@ const esImporteValido = (valor: unknown): valor is string =>
   typeof valor === "string" && precioDeVentaDesdeTexto(valor).ok;
 
 /** Los parámetros que son una fecha civil ya armada por el servidor (`dd/mm/aaaa`, hora de Argentina), no un importe: su forma la decide esta lista y la comprobación de calendario de abajo. */
-const PARAMETROS_QUE_SON_FECHA: readonly string[] = ["fecha"];
+const PARAMETROS_QUE_SON_FECHA: readonly string[] = ["fecha", "desde", "hasta"];
 const FORMA_DE_FECHA_PUBLICA = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
 /**
@@ -276,8 +276,14 @@ function esParametroValido(nombre: string, valor: unknown): valor is string {
   if (PARAMETROS_QUE_SON_FECHA.includes(nombre)) return esFechaPublica(valor);
   if (PARAMETROS_QUE_SON_POSICION.includes(nombre)) return esPosicionPublica(valor);
   if (nombre === "saldo") return typeof valor === "string" && FORMA_DE_SALDO.test(valor);
+  if (nombre === "cantidadDeStock") {
+    return typeof valor === "string" && FORMA_DE_CANTIDAD.test(valor);
+  }
   return esImporteValido(valor);
 }
+
+/** Una cantidad de stock: texto decimal sin signo, con hasta cuatro decimales (la escala del libro). */
+const FORMA_DE_CANTIDAD = /^(0|[1-9][0-9]{0,13})(\.[0-9]{1,4})?$/;
 
 /** Los permisos que un código de la tabla puede nombrar, tal como se llaman en «Roles». */
 const NOMBRES_DE_PERMISO_PUBLICOS: readonly string[] = [texto({}, "roles.accion.cortesias.dar")];
