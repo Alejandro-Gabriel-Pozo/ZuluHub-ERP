@@ -11,7 +11,7 @@ import { HojaDeDevolverElIngreso } from "./HojaDeDevolverElIngreso.cliente";
 import {
   mediosDelIngresoListado,
   tieneDevoluciones,
-  tieneEfectivo,
+  pideDevolver,
   type IngresoListado,
   type MedioDelIngreso,
 } from "./modelo-de-ingreso-de-dinero";
@@ -30,7 +30,6 @@ export function ListaDeIngresos({
   anular,
   devolver,
   alCambiar,
-  motivoYaEscritoEn,
 }: Readonly<{
   cajaId: string;
   medios: readonly MedioDelIngreso[];
@@ -39,8 +38,6 @@ export function ListaDeIngresos({
   devolver: (pedido: unknown) => Promise<Respuesta<unknown>>;
   /** Se anuló o se devolvió: quien la usa vuelve a leer. */
   alCambiar: () => void;
-  /** El id del motivo que ya se escribió arriba (el resultado recién registrado): la lista no lo repite y sus botones se describen con él. */
-  motivoYaEscritoEn?: string | undefined;
 }>) {
   const [abierta, setAbierta] = useState<Readonly<{
     id: string;
@@ -48,8 +45,7 @@ export function ListaDeIngresos({
   }> | null>(null);
   const permisoDeDevolver = usePermisoDeDevolver();
   const foco = useFocoAlCerrarLaHoja();
-  const idPropio = useId();
-  const idDelMotivo = motivoYaEscritoEn ?? idPropio;
+  const idDelMotivo = useId();
   if (ingresos.length === 0) return null;
   const cerrar = () => {
     setAbierta(null);
@@ -102,9 +98,9 @@ export function ListaDeIngresos({
               </Boton>
               <Boton
                 variante="secundaria"
-                // Anular un ingreso en efectivo pide el mismo permiso que devolver (DEC-CAJ-143).
-                deshabilitado={!permisoDeDevolver.permitida && tieneEfectivo(ingreso)}
-                descritoPor={motivo !== null && tieneEfectivo(ingreso) ? idDelMotivo : undefined}
+                // Anular un ingreso en efectivo pide el mismo permiso que devolver (DEC-CAJ-143), salvo el propio del día (DEC-CAJ-160).
+                deshabilitado={!permisoDeDevolver.permitida && pideDevolver(ingreso)}
+                descritoPor={motivo !== null && pideDevolver(ingreso) ? idDelMotivo : undefined}
                 alTocar={() => {
                   setAbierta({ id: ingreso.id, hoja: "anular" });
                 }}
@@ -141,7 +137,7 @@ export function ListaDeIngresos({
               }}
             />
           )}
-          {motivo !== null && motivoYaEscritoEn === undefined && ingreso.id === primero ? (
+          {motivo !== null && ingreso.id === primero ? (
             <p id={idDelMotivo} className={estilos["motivoDelPermiso"]} data-motivo-del-permiso>
               {motivo}
             </p>

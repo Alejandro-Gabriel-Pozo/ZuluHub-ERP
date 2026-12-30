@@ -1,3 +1,4 @@
+import { esPropioDeHoy } from "../propio-de-hoy";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
@@ -121,6 +122,7 @@ export function armarAnularIngresoDeDinero({ transacciones, reglas }: Dependenci
           return anularIngresoDeDineroEnTx(tx, contexto, previo.valor.persona, entrada, {
             puedeAnularDeOtros,
             puedeDevolver,
+            admiteElPropioDeHoy: true,
             desdeElLibro: false,
           });
         },
@@ -147,6 +149,8 @@ export async function anularIngresoDeDineroEnTx(
     puedeAnularDeOtros: boolean;
     /** Tiene el permiso de devolver: sin él no se anula un ingreso en efectivo (DEC-CAJ-143). */
     puedeDevolver: boolean;
+    /** Solo la puerta de Caja: lo propio del día en efectivo se anula sin el permiso de devolver (DEC-CAJ-160). Las señas y la cuenta corriente no. */
+    admiteElPropioDeHoy?: boolean;
     desdeElLibro: boolean;
   }>,
 ): Promise<
@@ -219,9 +223,16 @@ export async function anularIngresoDeDineroEnTx(
     if (!sinAsiento.ok) return sinAsiento;
   }
 
-  // Anular un ingreso en efectivo saca plata de la caja en los papeles: pide el permiso de devolver, sin excepción por error de carga (DEC-CAJ-143). Antes de escribir.
+  // Anular un ingreso en efectivo saca plata de la caja en los papeles: pide el permiso de devolver (DEC-CAJ-143), salvo lo que la misma persona cargó hoy (DEC-CAJ-160). Antes de escribir.
   if (!opciones.puedeDevolver && (await tieneEfectivo(tx, empresaId, originales))) {
-    return err("SIN_PERMISO");
+    const sesion =
+      opciones.admiteElPropioDeHoy === true
+        ? await tx.sesiones.obtener(empresaId, acto.sesionId)
+        : null;
+    const cargado = { por: acto.registradoPor, en: acto.registradoEn };
+    if (sesion === null || !esPropioDeHoy(cargado, persona, contexto.ahora, sesion)) {
+      return err("SIN_PERMISO");
+    }
   }
 
   const { puedeAnularDeOtros } = opciones;

@@ -496,47 +496,42 @@ describe.skipIf(base === null)("caja: ingreso de dinero sin ticket", () => {
     });
   });
 
-  it("DEC-CAJ-143: un ingreso en efectivo (también mixto) solo lo anula quien puede devolver; sin el permiso no escribe, se carga el correcto y lo anula otro; uno sin efectivo lo anula quien lo cargó", async () => {
+  it("DEC-CAJ-160: el operador anula SOLO lo suyo en efectivo y en el día, aunque no pueda devolver; lo de otro o lo de ayer pide el permiso de devolver y no escribe (DEC-CAJ-143)", async () => {
     const m = await mundo();
     await abrir(m);
-    const operador = await sumarPersona(dueno, m, "OPERADOR", true);
-    const como = (minutos: number) => conAhora(operador(), en(minutos));
-    const enEfectivo = await exito<{ movimientoDeDineroId: string }>(ingresar(m, {}, como(5)));
+    const uno = await sumarPersona(dueno, m, "OPERADOR", true);
+    const otro = await sumarPersona(dueno, m, "OPERADOR", true);
+    const como = (quien: typeof uno, minutos: number) => conAhora(quien(), en(minutos));
+    const propio = await exito<{ movimientoDeDineroId: string }>(ingresar(m, {}, como(uno, 5)));
     const mixto = await exito<{ movimientoDeDineroId: string }>(
-      ingresar(m, { cobros: dosMedios(m) }, como(5)),
+      ingresar(m, { cobros: dosMedios(m) }, como(uno, 5)),
     );
     const antes = await foto(m);
-    for (const equivocado of [enEfectivo, mixto]) {
-      expect(await anular(m, equivocado.movimientoDeDineroId, {}, como(10))).toEqual({
-        ok: false,
-        error: "SIN_PERMISO",
-      });
-    }
+    expect(await anular(m, propio.movimientoDeDineroId, {}, como(otro, 10))).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    // La misma sesión sigue abierta al día siguiente: lo de ayer ya no es «del día».
+    const manana = conAhora(uno(), en(10 + 24 * 60));
+    expect(await anular(m, propio.movimientoDeDineroId, {}, manana)).toEqual({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
     expect(await foto(m)).toBe(antes);
-    // Sigue atendiendo: carga el correcto.
-    await exito(ingresar(m, {}, como(11)));
-    const soloTransferencia = await exito<{ movimientoDeDineroId: string }>(
-      ingresar(
-        m,
-        {
-          cobros: [
-            {
-              medioDePagoId: m.medios.TRANSFERENCIA,
-              cuentaDeCobroId: m.cuentas.banco,
-              importe: pesos("300.00"),
-            },
-          ],
-        },
-        como(12),
-      ),
-    );
-    expect((await anular(m, soloTransferencia.movimientoDeDineroId, {}, como(13))).ok).toBe(true);
-    // El equivocado lo anula alguien con el permiso, con la caja abierta.
-    expect((await anular(m, enEfectivo.movimientoDeDineroId)).ok).toBe(true);
-    expect((await anular(m, mixto.movimientoDeDineroId)).ok).toBe(true);
+    // Lo propio de hoy sí; repetido con la misma clave devuelve lo hecho.
+    const pedido = { claveDeIdempotencia: claveNueva() };
+    expect((await anular(m, propio.movimientoDeDineroId, pedido, como(uno, 11))).ok).toBe(true);
+    expect(await anular(m, propio.movimientoDeDineroId, pedido, como(uno, 12))).toMatchObject({
+      ok: true,
+      valor: { yaExistia: true },
+    });
+    // El que puede devolver anula el de otra persona, también al día siguiente.
+    expect(
+      (await anular(m, mixto.movimientoDeDineroId, {}, conAhora(m.ctx(), en(24 * 60)))).ok,
+    ).toBe(true);
   });
 
-  it("DEC-CAJ-143: el permiso es delegable: un rol propio con anular y devolver anula su ingreso en efectivo; sin devolver, no", async () => {
+  it("DEC-CAJ-143: el permiso es delegable: un rol propio con anular y devolver anula el ingreso en efectivo de ayer; sin devolver, no (DEC-CAJ-160: el propio de hoy no lo pide)", async () => {
     const m = await mundo();
     await abrir(m);
     const empleado = (acciones: readonly string[]) =>
@@ -556,12 +551,13 @@ describe.skipIf(base === null)("caja: ingreso de dinero sin ticket", () => {
     const deSin = await exito<{ movimientoDeDineroId: string }>(ingresar(m, {}, sin));
     const deCon = await exito<{ movimientoDeDineroId: string }>(ingresar(m, {}, con));
     const antes = await foto(m);
-    expect(await anular(m, deSin.movimientoDeDineroId, {}, sin)).toEqual({
+    const alDiaSiguiente = (quien: typeof sin) => conAhora(quien, en(24 * 60));
+    expect(await anular(m, deSin.movimientoDeDineroId, {}, alDiaSiguiente(sin))).toEqual({
       ok: false,
       error: "SIN_PERMISO",
     });
     expect(await foto(m)).toBe(antes);
-    expect((await anular(m, deCon.movimientoDeDineroId, {}, con)).ok).toBe(true);
+    expect((await anular(m, deCon.movimientoDeDineroId, {}, alDiaSiguiente(con))).ok).toBe(true);
   });
 
   it("CONCURRENCIA (DEC-CAJ-143): anular y devolver el mismo ingreso a la vez, en los dos órdenes: entra una sola", async () => {
