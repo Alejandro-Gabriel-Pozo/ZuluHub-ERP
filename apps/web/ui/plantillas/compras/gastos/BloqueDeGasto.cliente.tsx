@@ -1,5 +1,6 @@
 "use client";
 
+import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { REGLA_DE_PORCENTAJE_DE_LA_PARTE } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
@@ -8,6 +9,7 @@ import { CampoImporte } from "../../../componentes/CampoImporte";
 import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
+import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { Texto } from "../../../primitivas/Texto";
 import { CamposEnDolares } from "../CamposEnDolares.cliente";
 import { CamposDelIvaImpreso } from "../CamposDelIvaImpreso.cliente";
@@ -60,6 +62,9 @@ export type PropsDeBloqueDeGasto = Readonly<{
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
   deshabilitado: boolean;
+  /** El rechazo del servidor sobre los rubros o sobre las sucursales: cada uno se muestra junto a lo que hay que corregir. */
+  errorDeRubros?: ErrorPublico | null;
+  errorDeSucursales?: ErrorPublico | null;
   /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
   puntosDeVenta: AccionesDePuntoDeVenta;
   proveedorId: string | null;
@@ -82,6 +87,8 @@ export function BloqueDeGasto({
   deGastos,
   hoy,
   deshabilitado,
+  errorDeRubros = null,
+  errorDeSucursales = null,
   puntosDeVenta,
   proveedorId,
 }: PropsDeBloqueDeGasto) {
@@ -314,6 +321,7 @@ export function BloqueDeGasto({
         >
           {deGastos.agregarRubro}
         </Boton>
+        {errorDeRubros === null ? null : <ErrorDelDetalle error={errorDeRubros} />}
         <CamposDePercepciones
           valor={gasto.percepciones}
           alCambiar={(percepciones) => {
@@ -368,7 +376,7 @@ export function BloqueDeGasto({
         />
       </fieldset>
       <fieldset className={estilos["remito"]} disabled={deshabilitado}>
-        <legend>{deGastos.porcentaje}</legend>
+        <legend>{`${deGastos.porcentaje} · ${deGastos.sucursal}`}</legend>
         {sucursales.map((s) => (
           <CampoNumero
             key={s.id}
@@ -390,6 +398,7 @@ export function BloqueDeGasto({
           }}
           regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
         />
+        {errorDeSucursales === null ? null : <ErrorDelDetalle error={errorDeSucursales} />}
       </fieldset>
     </>
   );

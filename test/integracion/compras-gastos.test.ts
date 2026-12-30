@@ -421,7 +421,10 @@ describe.skipIf(base === null)("compras: registrar un gasto «a pagar»", () => 
         ],
         totalSegunFactura: "121.01",
       });
-    expect(codigoDe(await registrar(m, porPorcentaje("60", "39")))).toBe("IMPUTACION_INVALIDA");
+    expect(codigoDe(await registrar(m, porPorcentaje("60", "39")))).toBe(
+      "REPARTO_EN_RUBROS_INVALIDO",
+    );
+    expect(codigoDe(await registrar(m, porPorcentaje("100", "0")))).toBe("RUBRO_SIN_IMPORTE");
     await nada(m);
     const p = porPorcentaje("66.67", "33.33");
     c.armarBarrera(2);

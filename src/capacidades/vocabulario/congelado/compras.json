@@ -1552,6 +1552,14 @@
       "decision": "DEC-COM-296"
     }
   },
+  "compras.gasto.rubro_sin_importe": {
+    "porDefecto": "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-COM-296"
+    }
+  },
   "compras.gasto.sin_sucursal": {
     "porDefecto": "Sin sucursal (administración central)",
     "usos": [

@@ -766,6 +766,47 @@ describe("Nuevo gasto", () => {
     });
   });
 
+  it.each([
+    ["rubros", { codigo: "COMPRAS_GASTO_IMPUTACION_INVALIDA", campo: "rubros" }, "Agregar rubro"],
+    [
+      "rubros en cero",
+      { codigo: "COMPRAS_GASTO_RUBRO_SIN_IMPORTE", campo: "rubros" },
+      "Agregar rubro",
+    ],
+    [
+      "sucursales",
+      { codigo: "COMPRAS_GASTO_IMPUTACION_INVALIDA" },
+      "Sin sucursal (administración central)",
+    ],
+  ] as const)(
+    "el aviso de porcentajes de %s sale junto a lo que hay que corregir",
+    async (_caso, de, junto) => {
+      const error = errorDeCodigo(de.codigo);
+      const servidor = servidorFalso(() =>
+        Promise.resolve({
+          ok: false,
+          error: "campo" in de ? { ...error, campo: de.campo } : error,
+        }),
+      );
+      await render(pantalla(servidor));
+      await cargarElGasto();
+      tocar(boton("Guardar"));
+      const texto =
+        de.codigo === "COMPRAS_GASTO_RUBRO_SIN_IMPORTE"
+          ? "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes."
+          : "Los porcentajes tienen que sumar 100";
+      await expect.element(page.getByText(texto)).toBeVisible();
+      const aviso = page.getByText(texto).element();
+      const ancla = (
+        junto === "Agregar rubro" ? boton(junto) : page.getByLabelText(junto)
+      ).element();
+      // Está después de lo que hay que corregir y en su mismo grupo.
+      expect(aviso.closest("fieldset")).toBe(ancla.closest("fieldset"));
+      expect(ancla.compareDocumentPosition(aviso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    },
+  );
+
   it("percepciones (PERCEP-1): los seis campos por tipo; sale la lista por tipo con el cargo; «otro tributo» sin descripción deja «Guardar» apagado", async () => {
     const servidor = servidorFalso();
     await render(pantalla(servidor));

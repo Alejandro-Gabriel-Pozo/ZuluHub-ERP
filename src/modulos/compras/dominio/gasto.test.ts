@@ -467,9 +467,15 @@ describe("repartir un gasto en rubros por porcentaje (DEC-COM-277)", () => {
   });
 
   it("rechaza porcentajes que no suman 100, vacíos o mal escritos", () => {
-    expect(netos("100", "60", "39.99")).toBe("IMPUTACION_INVALIDA");
-    expect(netos("100", "100", "0")).toBe("IMPUTACION_INVALIDA");
-    expect(netos("100", "50.001", "49.999")).toBe("IMPUTACION_INVALIDA");
+    expect(netos("100", "60", "39.99")).toBe("REPARTO_EN_RUBROS_INVALIDO");
+    expect(netos("100", "50.001", "49.999")).toBe("REPARTO_EN_RUBROS_INVALIDO");
+  });
+
+  it("un rubro en cero (por porcentaje o porque su parte da $ 0,00) se avisa aparte", () => {
+    expect(netos("100", "100", "0")).toBe("RUBRO_SIN_IMPORTE");
+    expect(netos("100", "100", "0.00")).toBe("RUBRO_SIN_IMPORTE");
+    expect(netos("10", "99.99", "0.01")).toBe("RUBRO_SIN_IMPORTE");
+    expect(netos("0.01", "50", "50")).toBe("RUBRO_SIN_IMPORTE");
   });
 
   it("no mezcla las dos formas ni alícuotas distintas, y el neto a repartir es mayor que cero", () => {

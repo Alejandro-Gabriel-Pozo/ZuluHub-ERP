@@ -58,14 +58,20 @@ export type GastoPedido = Readonly<{
   imputaciones: readonly ImputacionPedida[];
 }>;
 
-export type ErrorDeGasto = ErrorDeFactura | "RUBRO_DE_GASTO_NO_ENCONTRADO" | "IMPUTACION_INVALIDA";
+export type ErrorDeGasto =
+  ErrorDeFactura | "RUBRO_DE_GASTO_NO_ENCONTRADO" | "IMPUTACION_INVALIDA" | ErrorDelRepartoEnRubros;
 
 const comoRegistro = (valor: unknown): Record<string, unknown> =>
   typeof valor === "object" && valor !== null && !Array.isArray(valor)
     ? (valor as Record<string, unknown>)
     : {};
 
-export type ErrorDelRepartoEnRubros = "IMPUTACION_INVALIDA" | "RENGLONES_INVALIDOS";
+/** Los errores del reparto en rubros son propios (no el de las sucursales): la pantalla muestra cada aviso junto a lo que hay que corregir (DEC-PAN-138). */
+export type ErrorDelRepartoEnRubros =
+  "REPARTO_EN_RUBROS_INVALIDO" | "RUBRO_SIN_IMPORTE" | "RENGLONES_INVALIDOS";
+
+/** Un porcentaje que es cero, escrito como se escriba. */
+const PORCENTAJE_EN_CERO = /^0+(?:\.0*)?$/;
 
 /**
  * «Repartir por porcentaje» (A-117, DEC-COM-277): con `netoARepartir`, cada renglón trae su porcentaje en lugar de su neto y el SERVIDOR calcula los netos (`repartirPorPorcentaje`), que suman exactamente lo repartido. Sin
@@ -95,11 +101,14 @@ export function renglonesConSuNeto(
   const porcentajes: string[] = [];
   for (const r of registros) {
     const porcentaje = r["porcentaje"];
-    if (typeof porcentaje !== "string") return err("IMPUTACION_INVALIDA");
+    if (typeof porcentaje !== "string") return err("REPARTO_EN_RUBROS_INVALIDO");
+    if (PORCENTAJE_EN_CERO.test(porcentaje)) return err("RUBRO_SIN_IMPORTE");
     porcentajes.push(porcentaje);
   }
   const partes = repartirPorPorcentaje(importeDesdeTexto(ARS, textoDeImporte(total)), porcentajes);
-  if (partes === null) return err("IMPUTACION_INVALIDA");
+  if (partes === null) return err("REPARTO_EN_RUBROS_INVALIDO");
+  // Con un neto chico, un porcentaje chico puede dar $ 0,00: ese rubro no lleva nada del gasto.
+  if (partes.some((parte) => parte.unidades === 0n)) return err("RUBRO_SIN_IMPORTE");
   return ok(
     registros.map((r, i) => {
       const resto = { ...r };

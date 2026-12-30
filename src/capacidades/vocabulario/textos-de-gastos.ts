@@ -14,7 +14,7 @@ const FUENTE_DEL_AVISO = { decision: "DEC-COM-035" } as const;
 const FUENTE_DEL_AJUSTE = { decision: "DEC-COM-036" } as const;
 /** GS-MARCA: los dos textos de «Esa salida ya tiene factura» los aprobó el dueño el 04/12/2026 (DEC-COM-067). */
 const FUENTE_DE_LA_MARCA = { decision: "DEC-COM-067" } as const;
-/** «Repartir por porcentaje» en rubros (dueño, 29/12: A-117 y DEC-COM-277); los dos rótulos los aceptó el orquestador (DEC-COM-296). */
+/** «Repartir por porcentaje» en rubros (dueño, 29/12: A-117 y DEC-COM-277); los dos rótulos y el aviso del rubro en cero los aceptó el orquestador (DEC-COM-296). */
 const FUENTE_DEL_REPARTO = { decision: "DEC-COM-296" } as const;
 const textos = [{ como: "FUNCION", archivo: ARCHIVO_DE_TEXTOS, nombre: "textosDeGastos" }] as const;
 
@@ -50,6 +50,12 @@ export const TEXTOS_DE_GASTOS = {
   "compras.gasto.neto_a_repartir": {
     porDefecto: "Neto a repartir",
     usos: textos,
+    fuente: FUENTE_DEL_REPARTO,
+  },
+  "compras.gasto.rubro_sin_importe": {
+    porDefecto: "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
     fuente: FUENTE_DEL_REPARTO,
   },
   "compras.gasto.sin_sucursal": {

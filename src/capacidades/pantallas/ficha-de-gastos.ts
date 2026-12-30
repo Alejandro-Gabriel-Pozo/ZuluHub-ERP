@@ -47,7 +47,7 @@ const DEL_REPARTO_EN_RUBROS: FuenteDeTexto = {
   decidio:
     "el dueño pidió repartir en rubros por importe o por porcentaje (29/12/2026); los rótulos los aceptó el orquestador",
   donde:
-    "Pedernal-docs brief compras/00-estado-vigente.md; arquitectura/decisiones/registro/DEC-COM-277.json, DEC-COM-293.json y DEC-COM-296.json",
+    "Pedernal-docs brief compras/00-estado-vigente.md; arquitectura/decisiones/registro/DEC-COM-277.json, DEC-COM-298.json y DEC-COM-296.json",
 };
 const DEL_DUENO_Y_DEL_ORQUESTADOR: FuenteDeTexto = {
   decidio:
@@ -217,6 +217,10 @@ export const FICHA_DE_GASTOS = {
     },
     "compras.gasto.neto_a_repartir": {
       usos: [`${USO}textos-de-gastos.ts`, "el neto del gasto que se reparte por porcentaje"],
+      fuente: DEL_REPARTO_EN_RUBROS,
+    },
+    "compras.gasto.rubro_sin_importe": {
+      usos: ["el reparto por porcentaje cuando a un rubro le quedaría $ 0,00 (junto a los rubros)"],
       fuente: DEL_REPARTO_EN_RUBROS,
     },
     "compras.gasto.sin_sucursal": {
