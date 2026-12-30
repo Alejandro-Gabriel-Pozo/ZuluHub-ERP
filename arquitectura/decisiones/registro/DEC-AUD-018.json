@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-018",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El permiso de anular un consumo de habitación lo tienen de fábrica los tres roles, y los roles propios que hoy anulan tickets lo reciben: quien hoy puede sigue pudiendo.",
+  "que_cambia": "Si se corrige, se saca el permiso a recepción o a un rol propio desde la pantalla de roles.",
+  "donde": "migraciones/0271_anular_consumo_de_habitacion.sql; src/capacidades/permisos/permisos-de-reservas.ts"
+}

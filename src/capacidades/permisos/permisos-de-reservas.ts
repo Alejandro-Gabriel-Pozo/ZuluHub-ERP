@@ -34,6 +34,8 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.marcar_no_show_anticipado": ["GERENTE"],
   // Apartarse de lo que propone la política con la seña de una cancelada (DEC-RES-135): de fábrica gerencia y administración.
   "estadias.cambiar_destino_de_sena": ["GERENTE", "ADMINISTRADOR"],
+  // La política de cancelación de una sucursal (0313): nace cerrada en gerente y administrador, delegable.
+  "estadias.configurar_cancelacion": ["GERENTE", "ADMINISTRADOR"],
   "armados.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "camas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "armados.crear": ["GERENTE", "ADMINISTRADOR"],
@@ -61,6 +63,8 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.liquidar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Cargar consumos a la habitación (DEC-RES-104; dueño): recepción u operador, gerente y administrador, delegable.
   "estadias.cargar_consumo": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Anular un consumo cargado a una habitación (dueño, 29/12/2026, DEC-AUD-014): permiso propio y delegable; de fábrica los tres roles, porque quien hoy puede sigue pudiendo (DEC-AUD-018).
+  "consumos.anular": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Volver a «sí» en «Permite cargar consumos a la habitación» (dueño, 25/12/2026); pasarlo a «no» va con `estadias.editar`. Delegable.
   "estadias.habilitar_consumos": ["GERENTE", "ADMINISTRADOR"],
   // Cobrar la seña de una estadía (acta A-94, punto 10): recepción u operador, gerente y administrador, delegable. Además exige el permiso de Caja.
