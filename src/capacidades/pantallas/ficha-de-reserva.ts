@@ -203,6 +203,14 @@ export const FICHA_DE_RESERVA = {
   textos: {
     "reservas.reserva.titulo": de("título de la pantalla (con el número de la reserva)"),
     "reservas.reserva.ver_reserva": de(USO_DEL_CALENDARIO),
+    "reservas.reserva.sena_pendiente": {
+      usos: ["aviso junto a «Ver cuenta» en una cancelada (enlace-a-la-cuenta.ts)"],
+      fuente: {
+        decidio: "el dueño, 29/12/2026: textos al cancelar una reserva con seña (DEC-RES-134)",
+        donde:
+          "Pedernal-docs; arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-103 punto 7",
+      },
+    },
     "reservas.reserva.ficha_desactivada": {
       usos: [USO_DEL_MODELO, "el documento es de una ficha desactivada"],
       fuente: FICHA_DESACTIVADA,

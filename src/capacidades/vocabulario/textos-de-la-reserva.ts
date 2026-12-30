@@ -64,6 +64,11 @@ export const TEXTOS_DE_LA_RESERVA = {
   "reservas.reserva.reprogramar": deModificar("Reprogramar"),
   "reservas.reserva.cambiar_producto": deModificar("Cambiar producto"),
   "reservas.reserva.vincular_cliente": deModificar("Vincular cliente"),
+  "reservas.reserva.sena_pendiente": {
+    porDefecto: "Pendiente de resolver",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-RES-134" },
+  },
   "reservas.reserva.ficha_desactivada": {
     porDefecto:
       "Esta persona ya tiene una ficha desactivada. Pedile a quien administra los clientes que la active.",
