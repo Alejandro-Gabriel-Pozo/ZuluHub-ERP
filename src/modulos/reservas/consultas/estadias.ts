@@ -8,11 +8,11 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
-import { unirTramos } from "../dominio/bloqueos";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import {
   esEstadoDeEstadia,
+  unirTramos,
   type EstadiaDeLaLista,
   type EstadiaParaResolver,
   type EstadoDeEstadia,

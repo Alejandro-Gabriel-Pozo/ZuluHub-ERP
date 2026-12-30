@@ -1,0 +1,32 @@
+import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
+
+/** Bloquear una habitación con reservas y «Para resolver» (acta A-112 punto 11): DEC-RES-160. */
+const DE_BLOQUEO_CON_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-160" };
+
+export const TEXTOS_DE_BLOQUEO_CON_RESERVAS = {
+  "reservas.bloqueos.afectadas": {
+    porDefecto:
+      "Hay {n} reservas en esas noches. Quedan en «Para resolver» hasta cambiarlas de habitación.",
+    marcadores: ["n"],
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+  "reservas.bloqueos.afectada": {
+    porDefecto:
+      "Hay 1 reserva en esas noches. Queda en «Para resolver» hasta cambiarla de habitación.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+  "reservas.bloqueos.bloquear_igual": {
+    porDefecto: "Bloquear igual",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+  "reservas.bloqueos.para_resolver": {
+    porDefecto: "Para resolver",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+} as const;

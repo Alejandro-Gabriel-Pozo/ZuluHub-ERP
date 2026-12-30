@@ -306,15 +306,8 @@ export function leerElPedidoDeUnaHabitacion(crudo: unknown): Pedido<PedidoDeUnaH
 export function leerElPedidoDeCrearBloqueo(crudo: unknown): Pedido<PedidoDeCrearBloqueo> {
   const forma = conForma(FORMA_DE_CREAR_BLOQUEO, crudo);
   if (!forma.ok) return forma;
-  const { claveDeCreacion, habitacionId, desde, hasta, motivo, aceptaReservas } = forma.valor;
-  return ok({
-    claveDeCreacion,
-    habitacionId,
-    desde,
-    hasta,
-    motivo,
-    aceptaReservas: aceptaReservas === "si",
-  });
+  const { aceptaReservas, ...pedido } = forma.valor;
+  return ok({ ...pedido, aceptaReservas: aceptaReservas === "si" });
 }
 
 export function leerElPedidoDeUnBloqueo(crudo: unknown): Pedido<PedidoDeUnBloqueo> {

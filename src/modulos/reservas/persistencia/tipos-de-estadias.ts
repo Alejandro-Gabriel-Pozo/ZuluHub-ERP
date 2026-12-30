@@ -125,12 +125,32 @@ export type EstadiaDeLaLista = Estadia &
     noches: number;
   }>;
 
+/** Las estadías frente a los bloqueos (0314). */
+export interface RepositorioDeEstadiasBloqueos {
+  /** Las estadías abiertas con alguna noche de `[desde, hasta)` en esa habitación, por id ascendente (el orden en que se toman). */
+  abiertasConNochesEn(
+    empresa: EmpresaId,
+    habitacionId: string,
+    desde: string,
+    hasta: string,
+  ): Promise<readonly string[]>;
+  /** Las estadías con noches marcadas por ese bloqueo, por id ascendente. */
+  marcadasPorElBloqueo(empresa: EmpresaId, bloqueoId: string): Promise<readonly string[]>;
+  /** Las de `sucursales` (`null` = todas) con noches bajo un bloqueo desde `hoy`, por primera noche. */
+  paraResolver(
+    empresa: EmpresaId,
+    sucursales: readonly string[] | null,
+    hoy: string,
+  ): Promise<readonly EstadiaParaResolver[]>;
+}
+
 /**
  * Las estadías y la ocupación de agenda que las respalda (0173). El alta es `INSERT ... ON CONFLICT DO NOTHING` sobre el id que manda la pantalla. La base impide que dos ocupaciones vigentes de
  * una habitación se superpongan (exclusión) y que una estadía quede sin sus noches o con otras (control diferido al confirmar): quien inserta una ocupación sobre noches ocupadas recibe esa
  * violación, no una lectura previa. Cada cambio de estado es un `UPDATE` condicionado al estado de partida (0 filas = ya no estaba así, nunca un éxito); no se borra nada.
  */
-export interface RepositorioDeEstadias extends RepositorioDeEstadiasCliente {
+export interface RepositorioDeEstadias
+  extends RepositorioDeEstadiasCliente, RepositorioDeEstadiasBloqueos {
   /** Cuándo se canceló; `null` si no está cancelada. */
   canceladaEn(empresa: EmpresaId, id: string): Promise<Date | null>;
   /** `undefined` si ya había una estadía con ese id. */
@@ -147,21 +167,6 @@ export interface RepositorioDeEstadias extends RepositorioDeEstadiasCliente {
     empresa: EmpresaId,
     estadiaId: string,
   ): Promise<readonly OcupacionDeEstadia[]>;
-  /** Las estadías abiertas con alguna noche de `[desde, hasta)` en esa habitación, por id ascendente (el orden en que se toman). */
-  abiertasConNochesEn(
-    empresa: EmpresaId,
-    habitacionId: string,
-    desde: string,
-    hasta: string,
-  ): Promise<readonly string[]>;
-  /** Las estadías con noches marcadas por ese bloqueo, por id ascendente. */
-  marcadasPorElBloqueo(empresa: EmpresaId, bloqueoId: string): Promise<readonly string[]>;
-  /** Las de `sucursales` (`null` = todas) con noches bajo un bloqueo desde `hoy`, por primera noche. */
-  paraResolver(
-    empresa: EmpresaId,
-    sucursales: readonly string[] | null,
-    hoy: string,
-  ): Promise<readonly EstadiaParaResolver[]>;
   /** Pasa a liberadas todas las ocupaciones vigentes de la estadía; devuelve cuántas. */
   liberarOcupaciones(
     empresa: EmpresaId,

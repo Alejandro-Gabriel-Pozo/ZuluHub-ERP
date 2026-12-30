@@ -1,9 +1,11 @@
 import { sql, type Kysely, type UpdateObject } from "kysely";
+import { unirTramos } from "../dominio/bloqueos";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { esEstadoDeEstadia, type EstadoDeEstadia } from "../dominio/estadias";
 import type { ReservasDb } from "./esquema";
+import { crearRepositorioDeEstadiasBloqueos } from "./repositorio-de-estadias-bloqueos";
 import { crearRepositorioDeEstadiasCliente } from "./repositorio-de-estadias-cliente";
-import type { Estadia, EstadiaParaResolver, RepositorioDeEstadias } from "./tipos-de-estadias";
+import type { Estadia, RepositorioDeEstadias } from "./tipos-de-estadias";
 
 export type {
   AltaDeEstadia,
@@ -22,6 +24,8 @@ export type {
 
 /** El conjunto de estados de una estadía, para quien filtra sin importar el dominio (las consultas no lo importan). */
 export { esEstadoDeEstadia, type EstadoDeEstadia };
+/** Los tramos como se muestran (la marca de bloqueo los parte solo por dentro); para las consultas, que no importan el dominio. */
+export { unirTramos };
 
 const COLUMNAS = [
   "id",
@@ -163,6 +167,7 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
   };
   return {
     ...crearRepositorioDeEstadiasCliente(db),
+    ...crearRepositorioDeEstadiasBloqueos(db),
     async insertar(empresa, alta) {
       const fila = await db
         .insertInto("estadia")
@@ -242,74 +247,6 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
         desde: f.desde,
         hasta: f.hasta,
         bajoBloqueoId: f.bajo_bloqueo_id,
-      }));
-    },
-    async abiertasConNochesEn(empresa, habitacionId, desde, hasta) {
-      const filas = await db
-        .selectFrom("ocupacion_de_agenda as o")
-        .innerJoin("estadia as e", (join) =>
-          join.onRef("e.id", "=", "o.estadia_id").onRef("e.empresa_id", "=", "o.empresa_id"),
-        )
-        .select("e.id as id")
-        .distinct()
-        .where("o.empresa_id", "=", empresa)
-        .where("o.recurso_id", "=", habitacionId)
-        .where("o.vigente", "=", true)
-        .where("e.estado", "in", ["CONFIRMADA", "EN_CASA"])
-        .where(sql<boolean>`o.noches && daterange(${desde}::date, ${hasta}::date, '[)')`)
-        .orderBy("e.id")
-        .execute();
-      return filas.map((f) => f.id);
-    },
-    async marcadasPorElBloqueo(empresa, bloqueoId) {
-      const filas = await db
-        .selectFrom("ocupacion_de_agenda")
-        .select("estadia_id")
-        .distinct()
-        .where("empresa_id", "=", empresa)
-        .where("bajo_bloqueo_id", "=", bloqueoId)
-        .where("vigente", "=", true)
-        .orderBy("estadia_id")
-        .execute();
-      return filas.flatMap((f) => (f.estadia_id === null ? [] : [f.estadia_id]));
-    },
-    async paraResolver(empresa, sucursales, hoy): Promise<readonly EstadiaParaResolver[]> {
-      if (sucursales !== null && sucursales.length === 0) return [];
-      let consulta = db
-        .selectFrom("ocupacion_de_agenda as o")
-        .innerJoin("estadia as e", (join) =>
-          join.onRef("e.id", "=", "o.estadia_id").onRef("e.empresa_id", "=", "o.empresa_id"),
-        )
-        .innerJoin("recurso as r", (join) =>
-          join.onRef("r.id", "=", "o.recurso_id").onRef("r.empresa_id", "=", "o.empresa_id"),
-        )
-        .select([
-          "e.id as estadia_id",
-          "e.reserva_id as reserva_id",
-          "e.titular as titular",
-          "r.nombre as habitacion",
-          sql<string>`min(lower(o.noches))::text`.as("desde"),
-          sql<string>`max(upper(o.noches))::text`.as("hasta"),
-        ])
-        .where("o.empresa_id", "=", empresa)
-        .where("o.vigente", "=", true)
-        .where("o.bajo_bloqueo_id", "is not", null)
-        .where("e.estado", "in", ["CONFIRMADA", "EN_CASA"])
-        .where(sql<boolean>`upper(o.noches) > ${hoy}::date`);
-      if (sucursales !== null) consulta = consulta.where("e.sucursal_id", "in", sucursales);
-      const filas = await consulta
-        .groupBy(["e.id", "e.reserva_id", "e.titular", "r.id", "r.nombre"])
-        .orderBy(sql`min(lower(o.noches))`)
-        .orderBy(sql`lower(r.nombre)`)
-        .orderBy("e.id")
-        .execute();
-      return filas.map((f) => ({
-        estadiaId: f.estadia_id,
-        reservaId: f.reserva_id,
-        titular: f.titular,
-        habitacion: f.habitacion,
-        desde: f.desde,
-        hasta: f.hasta,
       }));
     },
     async liberarOcupaciones(empresa, estadiaId, motivo, en) {
