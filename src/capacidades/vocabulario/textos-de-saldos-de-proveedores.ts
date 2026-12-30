@@ -51,6 +51,13 @@ export const TEXTOS_DE_SALDOS_DE_PROVEEDORES = {
     usos: textos,
     fuente: { decision: "DEC-COM-116" },
   },
+  // El motivo de no poder anular un ajuste que ya se reintegró (dueño, 29/12: «el mensaje lo dice»; el texto es de la sesión).
+  "compras.cuenta.error_ajuste_con_reintegro": {
+    porDefecto: "Este ajuste tiene un reintegro. Primero anulá el reintegro.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-COM-294" },
+  },
   "compras.cuenta.registrar_reintegro": {
     porDefecto: "Registrar reintegro",
     usos: textos,
