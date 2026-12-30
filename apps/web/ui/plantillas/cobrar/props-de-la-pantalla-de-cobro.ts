@@ -38,6 +38,8 @@ export type PropsDePantallaDeCobro = Readonly<{
   registro?: RegistroDelCobro | undefined;
   /** La venta que quedó registrada antes de recargar: la vista abre en su resultado. */
   recuperada?: CobroRecuperado | undefined;
+  /** La caja que eligió la persona cuando hay dos: al cambiarla se saca el rechazo del intento anterior. */
+  eleccion?: string | undefined;
   /**
    * Cobrar una cuenta que YA existe (SAL-D, la mesa del salón; DEC-1039: la hoja de Cobrar se reutiliza, no se duplica): el id de la cuenta lo fija la página y el pedido no lleva líneas (las lee el servidor de la
    * cuenta). Tras cobrar se ofrece «Anular» como en el mostrador (SAL-C2; la mesa no se reabre) y el botón del resultado vuelve al salón en vez de empezar una venta nueva.
