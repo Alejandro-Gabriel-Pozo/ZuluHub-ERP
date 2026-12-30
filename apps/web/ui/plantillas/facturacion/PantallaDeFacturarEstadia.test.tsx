@@ -1,3 +1,4 @@
+import { errorDeCodigo } from "../../../../../src/capacidades/experiencia/respuesta";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -111,6 +112,119 @@ describe("facturar una estadía", () => {
       noches: ["2026-12-20"],
       consumos: [CARGO],
     });
+  });
+
+  it("propone el cliente; al sacarlo pregunta antes de emitir, «Volver» no emite y confirmar lo dice en el pedido", async () => {
+    const servidor = servidorFalso();
+    const conCliente: EstadiaParaFacturar = {
+      ...VISTA,
+      clientePropuesto: {
+        nombre: "Ana Pérez",
+        documento: { tipo: "DNI", numero: "30111222" },
+        condicionIva: "CONSUMIDOR_FINAL",
+      },
+    };
+    await render(
+      pantalla({
+        estadia: conCliente,
+        emitir: servidor.emitir,
+        verVista: () => Promise.resolve({ ok: true, dato: conCliente }),
+      }),
+    );
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /documento/i }),
+      "SIN_IDENTIFICAR",
+    );
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    await userEvent.click(boton("Emitir factura"));
+    const pregunta = page.getByRole("dialog");
+    await expect.element(pregunta).toBeVisible();
+    await expect
+      .element(pregunta.getByText("Ana Pérez. ¿La facturás", { exact: false }))
+      .toBeVisible();
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
+    await userEvent.click(pregunta.getByRole("button", { name: "Volver" }));
+    expect(servidor.pedidos).toHaveLength(0);
+    await userEvent.click(boton("Emitir factura"));
+    // Pasada la espera del doble toque, confirmar emite.
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.click(pregunta.getByRole("button", { name: "Emitir factura" }));
+    await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(1));
+    expect(servidor.pedidos[0]).toMatchObject({ sinElClientePropuesto: true });
+  });
+
+  const conPropuesto = (condicionIva: string | null): EstadiaParaFacturar => ({
+    ...VISTA,
+    clientePropuesto: {
+      nombre: "Ana Pérez",
+      documento: { tipo: condicionIva === null ? "CUIT" : "DNI", numero: "20111111112" },
+      condicionIva,
+    },
+  });
+
+  it("un doble toque en el celular no salta la pregunta: la hoja queda abierta y no se emite", async () => {
+    await page.viewport(360, 740);
+    const servidor = servidorFalso();
+    const estadia = conPropuesto("CONSUMIDOR_FINAL");
+    await render(
+      pantalla({
+        estadia,
+        emitir: servidor.emitir,
+        verVista: () => Promise.resolve({ ok: true, dato: estadia }),
+      }),
+    );
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /documento/i }),
+      "SIN_IDENTIFICAR",
+    );
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    tocar(boton("Emitir factura"));
+    await new Promise((r) => setTimeout(r, 150));
+    tocar(page.getByRole("dialog").getByRole("button", { name: "Emitir factura" }));
+    await new Promise((r) => setTimeout(r, 200));
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    expect(servidor.pedidos).toHaveLength(0);
+  });
+
+  it("si el servidor no deja sacar a un exento, vuelve el cliente y marca el documento, no la condición", async () => {
+    const estadia = conPropuesto("EXENTO");
+    await render(
+      pantalla({
+        estadia,
+        verVista: () => Promise.resolve({ ok: true, dato: estadia }),
+        emitir: () =>
+          Promise.resolve({
+            ok: false,
+            error: { ...errorDeCodigo("FISCAL_DATOS_INVALIDOS"), campo: "receptor.documento" },
+          }),
+      }),
+    );
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /documento/i }),
+      "SIN_IDENTIFICAR",
+    );
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    await userEvent.click(boton("Emitir factura"));
+    await new Promise((r) => setTimeout(r, 600));
+    await userEvent.click(page.getByRole("dialog").getByRole("button", { name: "Emitir factura" }));
+    await expect
+      .element(page.getByRole("textbox", { name: "DNI" }))
+      .toHaveAttribute("aria-invalid", "true");
+    await expect
+      .element(page.getByRole("combobox", { name: /condición/i }))
+      .not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("con CUIT y sin condición cargada no pasa de paso: marca la condición", async () => {
+    await render(pantalla({ estadia: conPropuesto(null) }));
+    await tildarLaCondicionSiHaceFalta();
+    await userEvent.click(boton("Siguiente"));
+    await expect
+      .element(page.getByRole("combobox", { name: /condición/i }))
+      .toHaveAttribute("aria-invalid", "true");
   });
 
   it("sin nada elegido no pasa a Revisar; accesible en los dos anchos", async () => {

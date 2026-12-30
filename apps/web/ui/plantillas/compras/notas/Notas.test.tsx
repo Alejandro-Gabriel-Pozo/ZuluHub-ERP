@@ -22,6 +22,7 @@ import {
   type NotasParaLaPantalla,
 } from "./modelo-de-notas";
 import { textosDeNotas } from "./textos-de-notas";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * Las pantallas de notas del proveedor en Chromium (NOTAS-2c-1; maqueta `servicios-y-bienes-de-uso.html`, pantallas 9 y 10). «Notas de la factura»: lo que dice el servidor sin sumar nada, los botones solo con el permiso de
@@ -55,6 +56,7 @@ const TODO: AccionesDeLasNotas = {
   anularDebito: true,
 };
 const DATOS: NotasParaLaPantalla = {
+  proveedorId: "proveedor-de-prueba",
   alicuotasDeLaFactura: ["21"],
   facturaId: FACTURA,
   tipo: "FACTURA_A",
@@ -219,6 +221,8 @@ const formulario = (
   extra: Partial<Parameters<typeof FormularioDeCargarNota>[0]> = {},
 ) => (
   <FormularioDeCargarNota
+    puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
+    proveedorId="proveedor-de-prueba"
     hoy="2026-10-11"
     clase="credito"
     facturaId={FACTURA}
@@ -233,7 +237,7 @@ const formulario = (
 
 async function completar() {
   await userEvent.selectOptions(page.getByLabelText("Tipo"), "NOTA_CREDITO_A");
-  await userEvent.fill(page.getByLabelText("Punto de venta"), "3");
+  await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "3");
   await userEvent.fill(page.getByLabelText("Número"), "77");
   await userEvent.fill(page.getByLabelText("Fecha"), "2026-11-27");
   await userEvent.fill(page.getByLabelText("Neto"), "100000,00");
@@ -301,7 +305,7 @@ describe("«Cargar una nota del proveedor»", () => {
     await expect
       .element(page.getByText("Sin IVA discriminado: es un comprobante B o C", { exact: true }))
       .toBeVisible();
-    await userEvent.fill(page.getByLabelText("Punto de venta"), "3");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "3");
     await userEvent.fill(page.getByLabelText("Número"), "77");
     await userEvent.fill(page.getByLabelText("Fecha"), "2026-11-27");
     await userEvent.fill(page.getByLabelText("Neto"), "100000,00");
@@ -520,7 +524,7 @@ describe("«Cargar una nota del proveedor»", () => {
     await expect.element(aviso).toBeVisible();
     expect(periodo()).toBe("2026-09-01");
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "NOTA_CREDITO_A");
-    await userEvent.fill(page.getByLabelText("Punto de venta"), "3");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "3");
     await userEvent.fill(page.getByLabelText("Número"), "77");
     await userEvent.fill(page.getByLabelText("Neto"), "100000,00");
     await userEvent.fill(page.getByLabelText("Total de la nota"), "121000,00");
@@ -581,6 +585,7 @@ describe("«Cargar una nota del proveedor»", () => {
 
 describe("el enlace «Notas de crédito» del detalle de la factura", () => {
   const FICHA: FichaDeFacturaParaLaPantalla = {
+    proveedorId: "proveedor-de-prueba",
     productosConCostoTomado: [],
     comprobanteId: FACTURA,
     proveedor: "Distribuidora Central",

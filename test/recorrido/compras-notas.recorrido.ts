@@ -158,7 +158,7 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     // El enlace carga la página entera: lo escrito antes de que la pantalla responda no le llega y «Guardar» queda apagado.
     await pagina.waitForLoadState("networkidle");
     await pagina.getByLabel("Tipo").selectOption("NOTA_CREDITO_C");
-    await pagina.getByLabel("Punto de venta").fill("1");
+    await pagina.getByLabel("Punto de venta").selectOption("1");
     await pagina.getByLabel("Número").fill(String(numeroUnico()));
     await pagina.getByLabel("Fecha").fill("2026-11-12");
     await pagina.getByLabel("Neto").pressSequentially(total.replace(".", ","));
@@ -277,7 +277,7 @@ describe.skipIf(base === null)("recorrido de compras: notas del proveedor de una
     const abrir = async (id: string) => {
       await ir(`/compras/facturas/${id}/notas/nueva?clase=credito`);
       await pagina.getByLabel("Tipo").selectOption("NOTA_CREDITO_A");
-      await pagina.getByLabel("Punto de venta").fill("1");
+      await pagina.getByLabel("Punto de venta").selectOption("1");
       await pagina.getByLabel("Número").fill(String(numeroUnico()));
       await pagina.getByLabel("Fecha").fill("2026-11-12");
       await pagina.getByLabel("Neto").pressSequentially("200");

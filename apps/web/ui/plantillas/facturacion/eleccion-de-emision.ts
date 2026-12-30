@@ -65,6 +65,50 @@ export const clienteInicial: ClienteEscrito = {
   condicionIva: "",
 };
 
+/** El cliente que la factura propone (el de la venta o la estadía), tal como lo manda el servidor. */
+export type ClientePropuestoParaLaPantalla = Readonly<{
+  nombre: string;
+  documento: Readonly<{ tipo: string; numero: string }>;
+  condicionIva: string | null;
+}>;
+
+/** Los campos del paso «Cliente» ya completados con el propuesto; el domicilio no se propone. */
+export function clienteDelPropuesto(c: ClientePropuestoParaLaPantalla | null): ClienteEscrito {
+  const documento = c === null ? null : documentoElegidoDe(c.documento.tipo);
+  return c === null || documento === null
+    ? clienteInicial
+    : {
+        documento,
+        numero: c.documento.numero,
+        nombre: c.nombre,
+        domicilio: "",
+        // SUPUESTO (DEC-FIS-115): con DNI y sin condición cargada en la ficha, consumidor final; con otro documento la elige quien factura.
+        condicionIva: c.condicionIva ?? (documento === "DNI" ? "CONSUMIDOR_FINAL" : ""),
+      };
+}
+
+/** Con un documento, la condición frente al IVA hay que elegirla: se marca antes de pasar de paso, no recién al emitir. */
+export const faltaLaCondicion = (c: ClienteEscrito): boolean =>
+  c.documento !== "SIN_IDENTIFICAR" && c.condicionIva === "";
+
+/**
+ * El cliente que se muestra cuando el servidor no aceptó sacarle el nombre al propuesto (por el tope, o porque es exento o no alcanzado): vuelve entero, para que se vea qué revisar.
+ * La marca queda en el documento, nunca en la condición: la de un exento es correcta y marcarla invita a facturar con otra.
+ */
+export function clienteTrasElRechazo(
+  cliente: ClienteEscrito,
+  propuesto: ClientePropuestoParaLaPantalla | null,
+  campoRechazado: string | null,
+  porElTope: boolean,
+): ClienteEscrito {
+  const rechazaronSacarlo =
+    propuesto !== null &&
+    cliente.documento === "SIN_IDENTIFICAR" &&
+    (porElTope || campoRechazado === "receptor.documento");
+  if (rechazaronSacarlo) return clienteDelPropuesto(propuesto);
+  return porElTope ? clienteParaIdentificar(cliente) : cliente;
+}
+
 export function conDocumento(c: ClienteEscrito, documento: DocumentoElegido): ClienteEscrito {
   // Cada tipo escribe y da formato distinto a su número: al cambiar de tipo se limpia (recortar un CUIT a DNI dejaría un documento válido pero equivocado).
   return { ...c, documento, numero: "" };

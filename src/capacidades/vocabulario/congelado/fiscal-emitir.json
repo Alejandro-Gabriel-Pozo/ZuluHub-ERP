@@ -86,6 +86,11 @@
     "porDefecto": "Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.",
     "largoMaximo": 120
   },
+  "fiscal.pantalla.validar_sin_cliente": {
+    "porDefecto": "Esta venta es de {cliente}. ¿La facturás sin nombre?",
+    "marcadores": ["cliente"],
+    "largoMaximo": 160
+  },
   "fiscal.pantalla.pendientes_titulo": {
     "porDefecto": "Pendientes de facturar"
   },

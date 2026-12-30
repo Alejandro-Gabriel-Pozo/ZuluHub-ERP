@@ -9,7 +9,7 @@ import { CampoImporte } from "../../../componentes/CampoImporte";
 import { Casilla } from "../../../componentes/Casilla";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
 import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
-import { formatearImporte } from "../../../patrones/formato-fiscal";
+import { formatearImporteSinCortes } from "../../../patrones/formato-fiscal";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
 import { useFormularioConReintento } from "../../../patrones/useFormularioConReintento";
 import { Pila } from "../../../primitivas/Pila";
@@ -107,7 +107,7 @@ export function FormularioDePedirPago({
             <Pila key={f.comprobanteId} separacion={2}>
               <Casilla
                 dato="factura-elegida-del-pedido-de-pago"
-                etiqueta={`${f.nombre} · ${textos.pendiente} ${formatearImporte(f.pendiente)}${f.vence === null ? "" : ` · ${textos.vence} ${f.vence}`}`}
+                etiqueta={`${f.nombre} · ${textos.pendiente} ${formatearImporteSinCortes(f.pendiente)}${f.vence === null ? "" : ` · ${textos.vence} ${f.vence}`}`}
                 marcada={elegidas[f.comprobanteId] === true}
                 alCambiar={(marcada) => {
                   setElegidas((actuales) => ({ ...actuales, [f.comprobanteId]: marcada }));
@@ -137,7 +137,7 @@ export function FormularioDePedirPago({
             autoComplete="off"
           />
           <Texto>
-            {textos.total}: {formatearImporte(sumaDeImportes(marcadas.map(importeDe)))}
+            {textos.total}: {formatearImporteSinCortes(sumaDeImportes(marcadas.map(importeDe)))}
           </Texto>
           {marcadas.map((f) =>
             f.pedidoCerrado == null ? null : (

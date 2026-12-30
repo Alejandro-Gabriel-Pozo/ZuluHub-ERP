@@ -43,6 +43,10 @@ export type TextosDeNuevaCompra = Readonly<{
   total: string;
   remitoDelProveedor: string;
   puntoDeVenta: string;
+  darDeAltaOtroPuntoDeVenta: string;
+  agregarPuntoDeVenta: string;
+  numeroDelPuntoDeVenta: string;
+  sinConexion: string;
   numero: string;
   fechaDelRemito: string;
   deposito: string;
@@ -119,6 +123,10 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     total: texto({}, "fiscal.pantalla.rotulo_total"),
     remitoDelProveedor: texto({}, "compras.recepcion.remito_del_proveedor"),
     puntoDeVenta: texto({}, "fiscal.pantalla.rotulo_punto_de_venta"),
+    darDeAltaOtroPuntoDeVenta: texto({}, "compras.factura.dar_de_alta_otro_punto_de_venta"),
+    agregarPuntoDeVenta: texto({}, "compras.ficha.agregar_punto_de_venta"),
+    numeroDelPuntoDeVenta: texto({}, "compras.ficha.numero_del_punto_de_venta"),
+    sinConexion: texto({}, "conexion.no_se_puede_enviar"),
     numero: texto({}, "compras.recepcion.numero"),
     fechaDelRemito: texto({}, "compras.recepcion.fecha_del_remito"),
     deposito: texto({}, "compras.compra.deposito"),

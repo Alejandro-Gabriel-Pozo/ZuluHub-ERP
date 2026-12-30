@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-115",
+  "fecha": "2026-12-29",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La factura no propone a un cliente sin documento que ARCA admita. Si tiene DNI y la ficha no dice su condición de IVA, propone consumidor final; con otro documento la elige quien factura.",
+  "que_cambia": "Supuesto de la sesión. Si se corrige: proponer el nombre igual y pedir el documento, o no proponer condición y que se elija siempre.",
+  "donde": "src/composicion/cliente-propuesto.ts y apps/web/ui/plantillas/facturacion/eleccion-de-emision.ts"
+}

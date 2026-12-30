@@ -13,6 +13,10 @@ import { PantallaDeReemplazo } from "../../../../../../../../ui/plantillas/compr
 import { textosDeReemplazo } from "../../../../../../../../ui/plantillas/compras/reemplazo/textos-de-reemplazo";
 import { buscarProductosAccion, cotizarFacturaAccion } from "../../../../../acciones-de-comprar";
 import { reemplazarFacturaAccion } from "../../../../../acciones-de-reemplazo";
+import {
+  darDeAltaPuntoDeVentaAccion,
+  puntosDeVentaDelProveedorAccion,
+} from "../../../../../acciones-de-punto-de-venta";
 
 // `/compras/facturas/[id]/reemplazar`: «Reemplazar el comprobante» de una factura que llega sola (N3/N4; maqueta de Diseño 2, pantalla 11). El id es lo único que viene de la dirección; la empresa, la persona, el proveedor
 // de la factura nueva (el de la original) y el alcance los decide el servidor. Nace cerrada: sin el permiso de reemplazar no hay pantalla (y el servidor lo vuelve a verificar al enviar). «Qué hay que deshacer antes» sale
@@ -42,6 +46,11 @@ export default async function PaginaDeReemplazarUnaFactura({
       return (
         <PantallaDeReemplazo pasos={pasos} textos={textos}>
           <FormularioDeReemplazar
+            puntosDeVenta={{
+              cargar: puntosDeVentaDelProveedorAccion,
+              darDeAlta: darDeAltaPuntoDeVentaAccion,
+            }}
+            proveedorId={ficha.dato.proveedorId}
             hoy={hoyEnArgentina(new Date())}
             textos={textos}
             que={{ tipo: "FACTURA", comprobanteId: id }}
