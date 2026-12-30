@@ -388,6 +388,9 @@ const RESTRICCIONES_DE_DISPARADORES = [
   "empresa_zona_horaria_ck",
   "tenant_instalacion_single",
   "sucursal_ultima_activa", // 0005
+  "interruptor_de_empresa_persona_del_contexto", // 0322
+  "interruptor_de_empresa_momento", // 0322
+  "interruptor_de_empresa_numero_invalido", // 0322
   "tenant_marca_inmutable", // 0007
 ];
 
@@ -4986,11 +4989,11 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
     it("toda restricción de las tablas de un módulo tiene su traducción declarada, y no sobra ninguna", async () => {
       const restricciones = await filas<{ nombre: string }>(
         `select conname as nombre from pg_constraint
-         where conrelid = any(array['public.tenant','public.empresa','public.sucursal']::regclass[])
+         where conrelid = any(array['public.tenant','public.empresa','public.sucursal','public.interruptor_de_empresa']::regclass[])
            and contype in ('p', 'u', 'c', 'f', 'x')
          union
          select indexname as nombre from pg_indexes
-         where schemaname = 'public' and tablename in ('tenant', 'empresa', 'sucursal')
+         where schemaname = 'public' and tablename in ('tenant', 'empresa', 'sucursal', 'interruptor_de_empresa')
            and indexdef like 'CREATE UNIQUE INDEX%' and indexname not like '%pkey' and indexname not like '%_key'`,
       );
       const declaradas = new Set([

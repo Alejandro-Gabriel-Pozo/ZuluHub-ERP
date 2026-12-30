@@ -131,8 +131,8 @@ function armarCambiarInterruptor({ transacciones, reglas }: DependenciasDeConfig
             accion: entrada.encendido ? "FUNCION_ENCENDIDA" : "FUNCION_APAGADA",
             entidad: "empresa",
             entidadId: empresaId,
-            antes: { clave, encendido: !entrada.encendido },
-            despues: { clave, encendido: entrada.encendido },
+            antes: { funcion: clave, encendido: !entrada.encendido },
+            despues: { funcion: clave, encendido: entrada.encendido },
           });
           return ok({ numero: numero + 1, yaEstaba: false });
         },
