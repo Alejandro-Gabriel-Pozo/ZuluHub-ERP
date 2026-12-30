@@ -13,6 +13,9 @@ import {
   aPercepcionesWeb,
   formaDeLasPercepciones,
   motivoDeLaDiferencia,
+  formaDeIvaImpreso,
+  ivaImpresoQueSale,
+  type IvaImpresoWeb,
   formaDeConfirmado,
   confirmadoQueSale,
   type PercepcionWeb,
@@ -53,6 +56,7 @@ const formaDelGasto = z.strictObject({
   cuitDelProveedor: texto.nullish(),
   condicionIva: texto.nullish(),
   motivoDeLaDiferencia: motivoDeLaDiferencia.nullish(),
+  ivaImpreso: formaDeIvaImpreso.nullish(),
   confirmado: formaDeConfirmado.nullish(),
   imputaciones: z.array(formaDeLaImputacion).min(1),
 });
@@ -79,6 +83,7 @@ export type EntradaWebDeRegistrarGasto = Readonly<{
     cuitDelProveedor: string | null;
     condicionIva: string | null;
     motivoDeLaDiferencia: string | null;
+    ivaImpreso?: IvaImpresoWeb;
     confirmado?: Readonly<{ diferencia?: string }>;
     imputaciones: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[];
   }>;
@@ -110,6 +115,7 @@ export function entradaDeRegistrarGasto(
       cuitDelProveedor: enBlancoEsNada(g.cuitDelProveedor),
       condicionIva: enBlancoEsNada(g.condicionIva),
       motivoDeLaDiferencia: g.motivoDeLaDiferencia ?? null,
+      ...ivaImpresoQueSale(g.ivaImpreso),
       ...confirmadoQueSale(g.confirmado),
       imputaciones: g.imputaciones.map((i) => ({
         sucursalId: i.sucursalId ?? null,

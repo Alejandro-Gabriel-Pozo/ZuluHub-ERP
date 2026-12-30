@@ -634,4 +634,55 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       await aparte.destruir();
     }
   });
+
+  // El IVA impreso (A-68, migración 0332): en los cinco caminos de carga. `calculado` es el total con el IVA calculado; el papel trae $ 5 más de IVA.
+  const masCinco = (n: string) => sumar(n, "5");
+  const ivaDe = (calculado: string) =>
+    sumar(String(Number(calculado) - Number(calculado) / 1.21), "0");
+
+  it.each(caminos.map((x) => [x.nombre, x] as const))(
+    "IVA impreso en %s: sin motivo no carga; con él guarda el papel, el computable y el excedente, y repetir no duplica",
+    async (_n, camino) => {
+      const m = await armar(camino.nivel);
+      const previo = await camino.preparar(m);
+      const impreso = masCinco(ivaDe(camino.calculado));
+      const ivaImpreso = (motivo: string | null) => ({
+        importes: [{ alicuota: "21", importe: impreso }],
+        motivo,
+      });
+      const clave = nuevoId();
+      const sinMotivo = await camino.cargar(
+        m,
+        previo,
+        masCinco(camino.calculado),
+        { ivaImpreso: ivaImpreso(null) },
+        clave,
+      );
+      expect(codigoDe(sinMotivo)).toBe("IVA_IMPRESO_SIN_MOTIVO");
+      const extra = { ivaImpreso: ivaImpreso("Así está el papel") };
+      const primera = await camino.cargar(m, previo, masCinco(camino.calculado), extra, clave);
+      const id = camino.id(primera);
+      const [fila] = await c.filas<Record<string, string>>(
+        `select i.iva::text as iva, i.iva_computable::text as computable, i.iva_no_computable::text as excedente,
+                p.iva::text as total_iva, p.credito_fiscal_computable::text as credito, p.motivo_de_iva_impreso as motivo
+           from importe_por_alicuota i join comprobante_de_proveedor p on p.id = i.comprobante_id and p.empresa_id = i.empresa_id
+          where i.comprobante_id = $1`,
+        [id],
+      );
+      expect(fila).toEqual({
+        iva: impreso,
+        computable: ivaDe(camino.calculado),
+        excedente: "5.00",
+        total_iva: impreso,
+        credito: ivaDe(camino.calculado),
+        motivo: "Así está el papel",
+      });
+      await camino.cargar(m, previo, masCinco(camino.calculado), extra, clave);
+      expect(
+        await c.contar("select count(*) as n from importe_por_alicuota where comprobante_id = $1", [
+          id,
+        ]),
+      ).toBe(1);
+    },
+  );
 });
