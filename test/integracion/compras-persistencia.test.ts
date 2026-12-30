@@ -178,11 +178,7 @@ describe.skipIf(base === null)("compras: la persistencia contra el esquema real"
       "utf8",
     );
     const confirmacionFiscal = await readFile(
-      join(
-        import.meta.dirname,
-        "../../migraciones",
-        "0335_confirmacion_de_datos_fiscales.sql",
-      ),
+      join(import.meta.dirname, "../../migraciones", "0335_confirmacion_de_datos_fiscales.sql"),
       "utf8",
     );
     const fijas = [
