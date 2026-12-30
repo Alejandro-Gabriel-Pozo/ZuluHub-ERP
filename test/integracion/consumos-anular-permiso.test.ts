@@ -1,10 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { aplicarMigraciones } from "../../src/adaptadores/postgres/migraciones";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
 import { crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba } from "./entorno";
 import { crearPersonaDeBase } from "./fixtures-identidad";
+import { baseConMigraciones, carpetaCon } from "./marcas-apoyo";
+import { sembrarMarcaPrincipalDePrueba } from "./marcas-de-prueba";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { sufijoUnico } from "./unicos";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
@@ -107,6 +111,8 @@ describe.skipIf(base === null)("anular un consumo de habitación: permiso propio
     const dueno = new pg.Client({ connectionString: propia.base.dueno });
     await dueno.connect();
     const entorno = crearEntornoDePrueba(propia.base);
+    // Los roles son del servidor entero, no de la base: se borra al terminar.
+    const sinEvadir = `duenio_${sufijoUnico()}`;
     try {
       const { empresa } = await crearEmpresaActiva(entorno);
       const persona = (await crearPersonaDeBase(dueno)).id;
@@ -129,7 +135,6 @@ describe.skipIf(base === null)("anular un consumo de habitación: permiso propio
       await dueno.query("delete from migracion where nombre like '0271%'");
 
       // El dueño de la base en Neon NO evade RLS: sin soltar la fuerza, la migración no vería ninguna fila y no haría nada, sin error.
-      const sinEvadir = `duenio_${sufijoUnico()}`;
       await dueno.query(`create role ${sinEvadir} nosuperuser nobypassrls`);
       await dueno.query(`alter table version_de_rol owner to ${sinEvadir}`);
       await dueno.query(`alter table piso_de_plataforma owner to ${sinEvadir}`);
@@ -175,6 +180,86 @@ describe.skipIf(base === null)("anular un consumo de habitación: permiso propio
       await entorno.cerrar();
       await dueno.end();
       await propia.destruir();
+      const admin = new pg.Client({ connectionString: base!.admin });
+      await admin.connect();
+      await admin.query(`drop role if exists ${sinEvadir}`);
+      await admin.end();
+    }
+  });
+
+  it("con el ejecutor real: si falla después de soltar la fuerza de RLS no queda nada hecho; y al aplicar, la fecha de la versión es la del registro", async () => {
+    const todas = (await readdir(new URL("../../migraciones/", import.meta.url)))
+      .filter((n) => n.endsWith(".sql"))
+      .sort();
+    const MIA = "0271_anular_consumo_de_habitacion.sql";
+    const previas = todas.filter((n) => n < MIA);
+    const previa = await baseConMigraciones(base!, previas);
+    const rota = await carpetaCon(previas);
+    const sana = await carpetaCon([...previas, MIA]);
+    const entorno = crearEntornoDePrueba(previa.aparte.base);
+    try {
+      await sembrarMarcaPrincipalDePrueba(previa.aparte.base.dueno);
+      const { empresa } = await crearEmpresaActiva(entorno);
+      const persona = (await crearPersonaDeBase(previa.cliente)).id;
+      const rol = randomUUID();
+      await previa.cliente.query(
+        "insert into rol_de_empresa (id, empresa_id, nombre, nombre_clave) values ($1, $2, $3, $3)",
+        [rol, empresa, rol],
+      );
+      await previa.cliente.query(
+        `insert into version_de_rol (empresa_id, rol_id, numero, acciones, creado_por, creado_en)
+         values ($1, $2, 1, $3::text[], $4, now() - interval '1 day')`,
+        [empresa, rol, [...PISOS, "tickets.corregir"], persona],
+      );
+      const forzadas = async () =>
+        (
+          await previa.cliente.query<{ relname: string; relforcerowsecurity: boolean }>(
+            "select relname, relforcerowsecurity from pg_class where relname in ('version_de_rol', 'piso_de_plataforma') order by relname",
+          )
+        ).rows;
+      const estado = async () =>
+        (
+          await previa.cliente.query<{ versiones: string; registrada: boolean }>(
+            `select (select count(*) from version_de_rol where rol_id = $1) as versiones,
+                    exists (select 1 from migracion where nombre = $2) as registrada`,
+            [rol, MIA],
+          )
+        ).rows[0];
+
+      // La falla va DESPUÉS de soltar la fuerza y de insertar, antes de restituirla.
+      const sql = await readFile(MIGRACION, "utf8");
+      const marca = "ALTER TABLE piso_de_plataforma FORCE ROW LEVEL SECURITY;";
+      expect(sql).toContain(marca);
+      await writeFile(join(rota, MIA), sql.replace(marca, `SELECT 1 / 0;\n${marca}`));
+      await expect(aplicarMigraciones(previa.aparte.base.dueno, rota)).rejects.toThrow(
+        /division by zero/,
+      );
+      const lasDos = [
+        { relname: "piso_de_plataforma", relforcerowsecurity: true },
+        { relname: "version_de_rol", relforcerowsecurity: true },
+      ];
+      expect(await forzadas()).toEqual(lasDos);
+      expect(await estado()).toEqual({ versiones: "1", registrada: false });
+
+      await aplicarMigraciones(previa.aparte.base.dueno, sana);
+      expect(await forzadas()).toEqual(lasDos);
+      expect(await estado()).toEqual({ versiones: "2", registrada: true });
+      const coincide = await previa.cliente.query(
+        `select 1 from version_de_rol v join migracion m on m.nombre = $2 and m.aplicada_en = v.creado_en
+          where v.rol_id = $1 and v.numero = 2`,
+        [rol, MIA],
+      );
+      expect(coincide.rowCount).toBe(1);
+
+      await previa.cliente.query("begin");
+      await previa.cliente.query(await readFile(REVERSION, "utf8"));
+      await previa.cliente.query("commit");
+      expect(await estado()).toEqual({ versiones: "1", registrada: false });
+    } finally {
+      await entorno.cerrar();
+      await rm(rota, { recursive: true, force: true });
+      await rm(sana, { recursive: true, force: true });
+      await previa.cerrar();
     }
   });
 });
