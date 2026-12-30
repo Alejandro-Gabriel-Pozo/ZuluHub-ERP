@@ -1,3 +1,4 @@
+import type { TextosDeUnPlatoACero } from "./useConfirmarPlatoACero.cliente";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { armarLosTextosDeImprimir } from "../../patrones/papel/textos-de-imprimir";
 import type { CotizacionDeLaVenta } from "../venta/modelo-de-la-cuenta";
@@ -49,6 +50,7 @@ export type PropsDePantallaDeLaMesa = Readonly<{
     productos: readonly ProductoDeLaVenta[];
     textos: TextosDeLaVenta;
     cotizar: (pedido: unknown) => Promise<Respuesta<CotizacionDeLaVenta>>;
+    textosDeCero: TextosDeUnPlatoACero;
     promociones?: PromocionesDeLaMesa;
   }> | null;
 }>;

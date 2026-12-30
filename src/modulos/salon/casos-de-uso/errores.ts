@@ -45,6 +45,7 @@ export type ErrorDeSalon =
   | "CUENTA_NO_ES_DE_MESA"
   | "SUCURSAL_DISTINTA"
   | "HAY_PLATOS_SIN_ENVIAR"
+  | "CUENTA_MOSTRADA_CON_IMPORTE"
   /** Los platos de la cuenta ya no son los que vio quien la quiere cerrar sin consumo. */
   | "CUENTA_CAMBIO"
   /** Una cuenta sin ningún plato no se imprime. */

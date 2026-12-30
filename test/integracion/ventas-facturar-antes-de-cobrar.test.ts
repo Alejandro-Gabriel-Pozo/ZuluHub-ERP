@@ -447,4 +447,31 @@ describe.skipIf(base === null)("ventas: facturar antes de cobrar (R-05a)", () =>
       ),
     ).rejects.toMatchObject({ constraint: "documento_ticket_no_facturable" });
   });
+
+  it("el control del cierre «pendientes de facturar» suma los EMITIDO sin comprobante solo con la perilla encendida (DEC-1243)", async () => {
+    const p = await preparar(true);
+    const facturado = await emitido(p.e);
+    const sinFacturar = await emitido(p.e);
+    valorDe(await facturar(p.e, facturado.ticketId));
+    const fecha = (
+      await m.filas<Fila>("select fecha_negocio::text as f from ticket where id = $1", [
+        sinFacturar.ticketId,
+      ])
+    )[0]?.["f"] as string;
+    const control = async () =>
+      valorDe(
+        await m.consultasDeCierre.controlesDeLaJornada(ctx(p.e), {
+          sucursalId: p.e.sucursal,
+          fechaDeNegocio: fecha,
+        }),
+      ).controles.find((c) => c.clave === "ventas.pendientes_de_facturar");
+
+    expect(await control()).toMatchObject({
+      severidad: "INFORMA",
+      cantidad: 1,
+      referencias: [`ventas.ticket:${sinFacturar.ticketId}`],
+    });
+    await perilla(p.e, false);
+    expect((await control())?.cantidad).toBe(0);
+  });
 });
