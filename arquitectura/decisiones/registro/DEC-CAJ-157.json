@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "El cierre del día muestra las mesas abiertas; lo que se cobre después entra en la caja que esté abierta en ese momento.",
-  "que_cambia": "Sin construir.",
+  "que_cambia": "Construido 30/12: la caja se cuenta y cierra con mesas abiertas y las muestra; lo cobrado después entra en la caja abierta en ese momento.",
   "donde": "Dueño 29/12/2026, acta A-112, punto 22."
 }

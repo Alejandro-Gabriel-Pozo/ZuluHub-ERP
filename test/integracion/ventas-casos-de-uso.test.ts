@@ -1668,28 +1668,47 @@ describe.skipIf(base === null)("ventas: casos de uso", () => {
     valorDe(await anularTicket(mañana, ticket));
   });
 
-  it("P26: una cuenta abierta BLOQUEA el inicio de la auditoría (ventas.cuentas_abiertas) hasta que se resuelve", async () => {
+  it("P26: una cuenta abierta AVISA y deja cerrar el día; se cobra al día siguiente en la jornada de ese momento (DEC-CAJ-168)", async () => {
     const e = await m.escenario();
     const { cuenta } = await cuentaConLinea(m, e);
     const entrada = { sucursalId: e.sucursal, ...jornada };
-    const bloqueada = falla(await m.cierre.iniciarAuditoria(e.gerente, entrada));
-    expect(bloqueada).toMatchObject({
-      codigo: "JORNADA_CON_IMPEDIMENTOS",
-      impedimentos: [{ modulo: "ventas", clave: "ventas.cuentas_abiertas", cantidad: 1 }],
-    });
-    // Los controles en vivo lo muestran como BLOQUEA.
-    const controles = valorDe(await m.consultasDeCierre.controlesDeLaJornada(e.gerente, entrada));
-    expect(controles.controles.find((c) => c.clave === "ventas.cuentas_abiertas")).toMatchObject({
-      severidad: "BLOQUEA",
-      cantidad: 1,
-    });
-    // Una cuenta CERRADA o ANULADA no bloquea: se sale cerrando (con su ticket) o anulando.
-    valorDe(await cerrar(e.gerente, cuenta));
-    const otra = await cuentaConLinea(m, e);
-    valorDe(await m.casos.anularCuenta(e.gerente, { cuentaId: otra.cuenta, motivo: "Se fue" }));
     expect(valorDe(await m.cierre.iniciarAuditoria(e.gerente, entrada))).toEqual({
       yaEstabaEnAuditoria: false,
     });
+    const controles = valorDe(await m.consultasDeCierre.controlesDeLaJornada(e.gerente, entrada));
+    expect(controles.controles.find((c) => c.clave === "ventas.cuentas_abiertas")).toMatchObject({
+      severidad: "RECONOCIBLE",
+      cantidad: 1,
+    });
+    // Sin reconocerlo no cierra; reconocido (quién y por qué), sí.
+    const sinReconocer = {
+      ...entrada,
+      huellaVista: controles.huella,
+      observacion: null,
+      reconocimientos: [],
+    };
+    expect(falla(await m.cierre.cerrarJornada(e.gerente, sinReconocer))).toMatchObject({
+      codigo: "CONTROLES_SIN_RECONOCER",
+    });
+    valorDe(
+      await m.cierre.cerrarJornada(e.gerente, {
+        ...sinReconocer,
+        reconocimientos: [
+          { modulo: "ventas", clave: "ventas.cuentas_abiertas", texto: "Queda para mañana" },
+        ],
+      }),
+    );
+    // Lo que quedó abierto se ve y se cobra al día siguiente: el ticket es de esa jornada.
+    const mañana = en(e.gerente, "2026-11-10T15:00:00Z");
+    expect(valorDe(await cerrar(mañana, cuenta))).toMatchObject({ fechaNegocio: "2026-11-10" });
+  });
+
+  it("los controles de Ventas son deterministas y el ticket sin cobrar se reconoce", async () => {
+    const e = await m.escenario();
+    const { cuenta } = await cuentaConLinea(m, e);
+    const entrada = { sucursalId: e.sucursal, ...jornada };
+    valorDe(await cerrar(e.gerente, cuenta));
+    valorDe(await m.cierre.iniciarAuditoria(e.gerente, entrada));
     // El ticket EMITIDO sin cobrar se reconoce al cerrar: no impide empezar.
     const reconocibles = valorDe(
       await m.consultasDeCierre.controlesDeLaJornada(e.gerente, entrada),

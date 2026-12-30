@@ -99,6 +99,8 @@ export interface DevolucionDeSenaParaReservas<Tx, E> {
       cuentaDeCobroId: string | null;
       importe: ImporteJson;
       motivo: string;
+      /** Los avisos de la caja que la persona ya confirmó. */
+      confirmaciones?: readonly string[] | undefined;
     }>,
   ): Promise<Resultado<DevolucionDeSena, E>>;
   /** Traduce los choques de Caja y vuelve a correr UNA vez lo que chocó con otro pedido igual hecho a la vez. */

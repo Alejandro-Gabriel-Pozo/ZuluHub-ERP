@@ -332,6 +332,7 @@ const DEL_ADMINISTRADOR_DE_CUENTA_CORRIENTE = [
   "cuenta_corriente.anular_cobranza_a_cuenta",
   // C (dueño, 18/12/2026): compensar las dos cuentas de una parte.
   "cuenta_corriente.compensar",
+  "cuenta_corriente.cargar_saldo_inicial",
 ] as const;
 
 /** CC-2 (brief PR-CC-2 §1.6, DEC-CCL-001): cerrar una cuenta a nombre de un cliente lo hacen los tres roles (los que hoy cierran cuentas). */
@@ -423,6 +424,8 @@ const SOLO_DEL_GERENTE = [
   // La plantilla del presupuesto lleva el CBU que se imprime (piso SOLO_GERENTE de 0223; DEC-VEN-126).
   "presupuestos.configurar_documento",
   "presupuestos.cambiar_datos_de_cobro",
+  // «No se presentó» en la jornada de la entrada (DEC-RES-140; dueño: «antes, solo gerencia»), sin piso: delegable.
+  "estadias.marcar_no_show_anticipado",
 ] as const;
 
 /** Presupuestos (P2; SUPUESTO (DEC-VEN-117)): gerente y administrador. */
@@ -482,9 +485,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 289 acciones (1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 46 de reservas (1 del cobro de la seña): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 45 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 10 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
+  it("hay 291 acciones (1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 47 de reservas (1 del cobro de la seña, 1 de «no se presentó» antes de hora): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 45 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio, una de C2 y tres sobre lo de otra persona), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 11 de cuenta corriente (una del saldo inicial) (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(289);
+    expect(todas).toHaveLength(291);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect(porPrefijo("presupuestos")).toBe(8);
     expect([
@@ -911,7 +914,7 @@ describe("el guard con las reglas reales", () => {
 
   it("un módulo en desarrollo (cuenta_corriente en una copia del catálogo) da MODULO_EN_DESARROLLO a todos los roles, también sin rol, con el módulo activado", () => {
     const todosActivos = new Set<ClaveModulo>(Object.keys(CATALOGO_DE_MODULOS) as ClaveModulo[]);
-    expect(ACCIONES_DE_CUENTA_CORRIENTE).toHaveLength(10);
+    expect(ACCIONES_DE_CUENTA_CORRIENTE).toHaveLength(11);
     for (const rol of [...ROLES_DE_EMPRESA, null]) {
       for (const accion of ACCIONES_DE_CUENTA_CORRIENTE) {
         expect(
@@ -962,6 +965,7 @@ describe("el guard con las reglas reales", () => {
       "cuenta_corriente.deshacer_saldo_a_favor": ["GERENTE", "ADMINISTRADOR"],
       "cuenta_corriente.anular_cobranza_a_cuenta": ["GERENTE", "ADMINISTRADOR"],
       "cuenta_corriente.compensar": ["GERENTE", "ADMINISTRADOR"],
+      "cuenta_corriente.cargar_saldo_inicial": ["GERENTE", "ADMINISTRADOR"],
     };
     const activos = new Set<ClaveModulo>(["administracion", "clientes", "cuenta_corriente"]);
     const sinElModulo = new Set<ClaveModulo>(["administracion", "clientes"]);

@@ -103,6 +103,19 @@
       "decision": "DEC-RES-037"
     }
   },
+  "roles.accion.estadias.marcar_no_show_anticipado": {
+    "porDefecto": "Marcar que no se presentaron el mismo día de la entrada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-140"
+    }
+  },
   "roles.accion.estadias.pactar_precio": {
     "porDefecto": "Pactar el precio con la tarifa",
     "usos": [
@@ -400,6 +413,19 @@
     ],
     "fuente": {
       "decision": "DEC-CCL-023"
+    }
+  },
+  "roles.accion.cuenta_corriente.cargar_saldo_inicial": {
+    "porDefecto": "Cargar el saldo inicial de un cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-054"
     }
   },
   "roles.accion.caja_fuerte.ver": {

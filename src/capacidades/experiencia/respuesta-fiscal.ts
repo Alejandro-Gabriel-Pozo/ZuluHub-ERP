@@ -27,6 +27,7 @@ export const CLAVES_DE_ERRORES_FISCALES = {
   FISCAL_ASOCIADO_DE_OTRO_AMBIENTE: "error.fiscal_asociado_de_otro_ambiente",
   FISCAL_ASOCIADO_NO_ASOCIABLE: "error.fiscal_asociado_no_asociable",
   FISCAL_NOTA_EN_TRAMITE: "error.fiscal_nota_en_tramite",
+  FISCAL_SENA_EN_TRAMITE: "error.fiscal_sena_en_tramite",
   FISCAL_NOTA_SUPERA_LO_FACTURADO: "error.fiscal_nota_supera_lo_facturado",
   FISCAL_MOTIVO_INVALIDO: "error.fiscal_motivo_invalido",
   FISCAL_RECEPTOR_INVALIDO: "error.fiscal_receptor_invalido",

@@ -2,6 +2,7 @@ import { TEXTOS_DE_COBRANZA_A_CUENTA } from "./textos-de-cobranza-a-cuenta";
 import { TEXTOS_DE_COBRAR_DEUDA } from "./textos-de-cobrar-deuda";
 import { TEXTOS_DE_COBRO_A_CUENTA } from "./textos-de-cobro-a-cuenta";
 import { TEXTOS_DE_COMPENSAR } from "./textos-de-compensar";
+import { TEXTOS_DE_SALDO_INICIAL } from "./textos-de-saldo-inicial";
 import { TEXTOS_DE_EXPORTACION_DE_CUENTA_CORRIENTE } from "./textos-de-exportacion-de-cuenta-corriente";
 import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
 
@@ -310,4 +311,5 @@ export const TEXTOS_DE_CUENTA_CORRIENTE = {
   ...TEXTOS_DE_COBRANZA_A_CUENTA,
   ...TEXTOS_DE_COBRAR_DEUDA,
   ...TEXTOS_DE_COMPENSAR,
+  ...TEXTOS_DE_SALDO_INICIAL,
 } as const;

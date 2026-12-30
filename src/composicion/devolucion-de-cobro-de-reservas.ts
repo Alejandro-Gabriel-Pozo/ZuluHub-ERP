@@ -43,6 +43,7 @@ export const devolucionDeSenaParaReservas: DevolucionDeSenaParaReservas<
         cuentaDeCobroId: entrada.cuentaDeCobroId,
         importe: entrada.importe,
         motivo: entrada.motivo,
+        confirmaciones: entrada.confirmaciones,
       },
       { desdeElLibro: true },
     );

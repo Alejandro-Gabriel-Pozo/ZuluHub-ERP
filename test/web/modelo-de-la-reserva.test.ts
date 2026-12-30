@@ -242,6 +242,15 @@ describe("armarLaReserva", () => {
     expect(textos).toEqual(["Registrar entrada", "No se presentó", "Cancelar", "Registrar salida"]);
   });
 
+  it("«No se presentó» no se ofrece antes del día de la entrada", () => {
+    const acciones = (hoy: string) =>
+      armarLaReserva({ ...DATOS, hoy }, TODAS)
+        .habitaciones.tarjetas.find((t) => t.id === "e1")
+        ?.botones.map((b) => b.accion);
+    expect(acciones("2026-12-11")).toEqual(["entrada", "cancelar"]);
+    expect(acciones("2026-12-12")).toContain("no_show");
+  });
+
   it("cada botón sale solo con el permiso de SU acción", () => {
     expect(botonesDe({ registrarEntrada: true }, "e1")).toEqual(["entrada"]);
     expect(botonesDe({ noSePresento: true }, "e1")).toEqual(["no_show"]);

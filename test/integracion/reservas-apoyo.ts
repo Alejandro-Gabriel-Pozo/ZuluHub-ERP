@@ -18,7 +18,11 @@ import {
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/empresas/publico";
+import {
+  crearRepositorioDeEmpresas,
+  crearRepositorioDeSucursales,
+  type EmpresasDb,
+} from "../../src/modulos/empresas/publico";
 import {
   crearCasosDeUsoDeReservas,
   crearConsultasDeReservas,
@@ -81,6 +85,7 @@ export function crearEntornoDeReservas(
       db,
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
+      sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeReservas(db),
       movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
       ...crearRepositoriosDeClientes(db),

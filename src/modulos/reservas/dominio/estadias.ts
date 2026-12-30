@@ -155,12 +155,16 @@ export function puedeRegistrarEntrada(
   return ok(null);
 }
 
-/** «No se presentó» recién cuando llegó el día de la entrada (antes sería una cancelación). */
+/**
+ * «No se presentó» (DEC-RES-140): desde la jornada siguiente a la de la entrada lo marca quien tiene el permiso común; en la jornada de la entrada, solo quien tiene el de antes de hora; antes de
+ * ella no se puede (sería una cancelación). `jornada` es el día de negocio con la hora de corte de la sucursal (DEC-CAJ-172), no el día calendario: a las 02:00 todavía es la noche anterior.
+ */
 export function puedeMarcarNoShow(
-  hoy: FechaCivil,
+  jornada: FechaCivil,
   entrada: FechaCivil,
-): Resultado<null, "NO_SHOW_ANTICIPADO"> {
-  return hoy < entrada ? err("NO_SHOW_ANTICIPADO") : ok(null);
+): Resultado<"DE_HORA" | "ANTES_DE_HORA", "NO_SHOW_ANTICIPADO"> {
+  if (jornada < entrada) return err("NO_SHOW_ANTICIPADO");
+  return ok(jornada === entrada ? "ANTES_DE_HORA" : "DE_HORA");
 }
 
 /**

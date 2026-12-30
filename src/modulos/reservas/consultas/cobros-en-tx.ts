@@ -3,6 +3,7 @@ import {
   importeAJson,
   importeCero,
   importeDesdeJson,
+  importeDesdeTexto,
   restar,
   sumar,
   type ImporteJson,
@@ -32,6 +33,8 @@ export type CobroDeSenaConHistoria = CobroDeSena &
     anulado: boolean;
     cajaCerrada: boolean;
     devuelto: ImporteJson;
+    /** Parte de lo que sigue cobrado ya se descontó (de una factura o una deuda): ni se devuelve ni se anula. */
+    descontado: boolean;
     tipo: "SENA" | "PAGO";
   }>;
 
@@ -116,6 +119,12 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
     }
     leidos.push({
       devuelto: importeAJson(devuelto),
+      descontado:
+        !c.anulado &&
+        restar(
+          restar(ingreso.importe, devuelto),
+          importeDesdeTexto(devuelto.moneda, c.libreEnLaCuenta),
+        ).unidades > 0n,
       cobroId: c.id,
       estadiaId: c.estadiaId,
       reservaId: estadia.reservaId,
@@ -133,4 +142,18 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
     });
   }
   return leidos;
+}
+
+/** ¿El cobro tiene parte ya descontada? Para rechazar antes de tocar la caja; la base lo frena igual por el tope del saldo. */
+export async function estaDescontado(
+  tx: TxDeLecturaDeCobros,
+  contexto: ContextoOperativo,
+  estadia: Readonly<{ id: string; sucursalId: string }>,
+  cobroId: string,
+): Promise<boolean> {
+  const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
+    estadiaId: estadia.id,
+    sucursalId: estadia.sucursalId,
+  });
+  return (todos ?? []).some((c) => c.cobroId === cobroId && c.descontado);
 }

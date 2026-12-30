@@ -1311,6 +1311,18 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/compensar"
     },
+    "cuenta_corriente.anularSaldoInicial": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-inicial"
+    },
+    "cuenta_corriente.cargarSaldoInicial": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-inicial"
+    },
+    "cuenta_corriente.hojaDelSaldoInicial": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-inicial"
+    },
     "cuenta_corriente.compensarCuentas": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/compensar"
@@ -3180,10 +3192,8 @@
       "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.devolverCobroDeEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Devolver una seña: el servidor; la acción en la lista «Cobros» va en el siguiente.",
-      "tramo": "Segundo PR: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.registrarCobroDeEstadia": {
       "estado": "CON_PANTALLA",

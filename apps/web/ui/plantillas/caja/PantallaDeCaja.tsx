@@ -23,6 +23,8 @@ export type PropsDePantallaDeCaja = Readonly<{
   largoMaximoDelTexto: number;
   /** ¿Puede crear cajas (`cajas.crear`)? Solo decide si, sin ninguna caja, se ofrece el enlace a «Cajas» o se dice a quién pedírselo. Por omisión `false`: ante la duda no se ofrece. */
   puedeCrearCajas?: boolean;
+  /** Rótulos de las mesas con cuenta abierta: se muestran al contar (DEC-CAJ-157). */
+  mesasAbiertas?: readonly string[];
 }>;
 
 /**
@@ -36,6 +38,7 @@ export function PantallaDeCaja({
   acciones,
   largoMaximoDelTexto,
   puedeCrearCajas = false,
+  mesasAbiertas,
 }: PropsDePantallaDeCaja) {
   if (cajas.length === 0) {
     return (
@@ -63,6 +66,7 @@ export function PantallaDeCaja({
       {cajas.map((c) => (
         <BloqueDeCaja
           key={c.caja.cajaId}
+          mesasAbiertas={mesasAbiertas}
           caja={c.caja}
           conteo={c.conteo}
           errorDelConteo={c.errorDelConteo}

@@ -60,6 +60,8 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
       | "NOTA_DE_CREDITO"
       | "COMPENSACION"
       | "COMPROBANTE_ANULADO"
+      | "SALDO_INICIAL"
+      | "SALDO_INICIAL_ANULADO"
       | "OTRO";
     vence: string | null;
     vencida: boolean;
@@ -250,6 +252,8 @@ export function armarLaFichaDeLaCuenta(
       });
     }
     if (tipo === "SALDO_A_FAVOR") return t.saldoAFavor;
+    if (tipo === "SALDO_INICIAL") return t.saldoInicial;
+    if (tipo === "SALDO_INICIAL_ANULADO") return t.anulacion;
     if (tipo === "COBRANZA_ANULADA" || tipo === "COMPROBANTE_ANULADO") return t.anulacion;
     if (tipo === "FACTURA_A_CUENTA") return t.factura;
     if (tipo === "NOTA_DE_CREDITO") return t.notaDeCredito;

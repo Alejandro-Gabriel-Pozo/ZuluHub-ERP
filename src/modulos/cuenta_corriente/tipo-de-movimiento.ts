@@ -11,6 +11,7 @@ import {
 import { CLASE_DEL_CARGO_DE_FACTURA } from "./dominio/cargo-de-factura";
 import { CLASE_DE_LA_COMPENSACION } from "./dominio/compensacion";
 import { CLASE_DE_LA_NOTA_DE_CREDITO_DE_VENTA } from "./dominio/nota-de-credito-de-venta";
+import { CLASE_DEL_SALDO_INICIAL } from "./dominio/saldo-inicial";
 
 /**
  * Qué es un movimiento de la cuenta del cliente, para mostrarlo (CC-5). Vive en un archivo neutro porque lo usan las consultas, que no importan el dominio (regla `consultas-sin-dominio`, ADR-005).
@@ -26,6 +27,8 @@ export const TIPOS_DE_MOVIMIENTO = [
   "NOTA_DE_CREDITO",
   "COMPENSACION",
   "COMPROBANTE_ANULADO",
+  "SALDO_INICIAL",
+  "SALDO_INICIAL_ANULADO",
   "OTRO",
 ] as const;
 export type TipoDeMovimiento = (typeof TIPOS_DE_MOVIMIENTO)[number];
@@ -48,6 +51,7 @@ export function tipoDeMovimiento(
   if (clase === CLASE_DE_LA_COMPENSACION) {
     return anulado ? "COMPROBANTE_ANULADO" : "COMPENSACION";
   }
+  if (clase === CLASE_DEL_SALDO_INICIAL) return anulado ? "SALDO_INICIAL_ANULADO" : "SALDO_INICIAL";
   return "OTRO";
 }
 
