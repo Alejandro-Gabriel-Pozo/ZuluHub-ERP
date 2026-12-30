@@ -203,7 +203,7 @@ describe("el pedido de cada pantalla lleva el motivo solo cuando corresponde", (
     numero: "123",
     fecha: "2026-10-15",
     totalSegunFactura: "12100.00",
-    renglones: [{ id: 1, rubroId: "r", neto: "10000.00", alicuota: "21" }],
+    renglones: [{ id: 1, rubroId: "r", neto: "10000.00", porcentaje: "", alicuota: "21" }],
     porcentajes: { s: "100" },
   };
   it("gasto: sale fuera del tope y escrito; dentro del tope no; con otro total se descarta", () => {

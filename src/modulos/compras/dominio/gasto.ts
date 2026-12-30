@@ -11,6 +11,7 @@ import { exactoDeImporte } from "../../../primitivas/dinero/monto-exacto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { RepartoDelCargo } from "./cargo-de-factura";
 import type { ImportePorAlicuota, ComprobanteCalculado } from "./comprobante";
+import { leerImporte, textoDeImporte } from "./decimal";
 import { camposDeHuellaDeFactura, leerFactura } from "./factura";
 import type { ErrorDeFactura, FacturaPedida } from "./factura";
 import { huellaDeComando } from "./huella";
@@ -19,6 +20,7 @@ import { leerPeriodo, periodoDeLaFecha } from "./periodo";
 import {
   REGLA_VIGENTE,
   repartoDelGasto,
+  repartirPorPorcentaje,
   repartirSegunRegla,
   type ConceptoDelGasto,
   type ImputacionPedida,
@@ -56,21 +58,76 @@ export type GastoPedido = Readonly<{
   imputaciones: readonly ImputacionPedida[];
 }>;
 
-export type ErrorDeGasto = ErrorDeFactura | "RUBRO_DE_GASTO_NO_ENCONTRADO" | "IMPUTACION_INVALIDA";
+export type ErrorDeGasto =
+  ErrorDeFactura | "RUBRO_DE_GASTO_NO_ENCONTRADO" | "IMPUTACION_INVALIDA" | ErrorDelRepartoEnRubros;
 
 const comoRegistro = (valor: unknown): Record<string, unknown> =>
   typeof valor === "object" && valor !== null && !Array.isArray(valor)
     ? (valor as Record<string, unknown>)
     : {};
 
+/** Los errores del reparto en rubros son propios (no el de las sucursales): la pantalla muestra cada aviso junto a lo que hay que corregir (DEC-PAN-138). */
+export type ErrorDelRepartoEnRubros =
+  "REPARTO_EN_RUBROS_INVALIDO" | "RUBRO_SIN_IMPORTE" | "RENGLONES_INVALIDOS";
+
+/** Un porcentaje que es cero, escrito como se escriba. */
+const PORCENTAJE_EN_CERO = /^0+(?:\.0*)?$/;
+
+/**
+ * «Repartir por porcentaje» (A-117, DEC-COM-277): con `netoARepartir`, cada renglón trae su porcentaje en lugar de su neto y el SERVIDOR calcula los netos (`repartirPorPorcentaje`), que suman exactamente lo repartido. Sin
+ * `netoARepartir`, los renglones salen como vinieron. No se mezclan las dos formas y, por porcentaje, todos los renglones llevan la misma alícuota (un solo neto no dice cuánto va a cada IVA). Se guardan los netos, no los
+ * porcentajes. Devuelve el neto de cada renglón en el campo `campo`.
+ */
+export function renglonesConSuNeto(
+  netoARepartir: unknown,
+  renglones: readonly unknown[],
+  campo: "neto" | "precioNeto",
+): Resultado<readonly Record<string, unknown>[], ErrorDelRepartoEnRubros> {
+  const registros = renglones.map(comoRegistro);
+  if (netoARepartir === undefined || netoARepartir === null) {
+    return registros.some((r) => r["porcentaje"] !== undefined)
+      ? err("RENGLONES_INVALIDOS")
+      : ok(registros);
+  }
+  const total = typeof netoARepartir === "string" ? leerImporte(netoARepartir) : null;
+  if (
+    total === null ||
+    total <= 0n ||
+    registros.some((r) => r[campo] !== undefined) ||
+    new Set(registros.map((r) => r["alicuota"] ?? null)).size > 1
+  ) {
+    return err("RENGLONES_INVALIDOS");
+  }
+  const porcentajes: string[] = [];
+  for (const r of registros) {
+    const porcentaje = r["porcentaje"];
+    if (typeof porcentaje !== "string") return err("REPARTO_EN_RUBROS_INVALIDO");
+    if (PORCENTAJE_EN_CERO.test(porcentaje)) return err("RUBRO_SIN_IMPORTE");
+    porcentajes.push(porcentaje);
+  }
+  const partes = repartirPorPorcentaje(importeDesdeTexto(ARS, textoDeImporte(total)), porcentajes);
+  if (partes === null) return err("REPARTO_EN_RUBROS_INVALIDO");
+  // Con un neto chico, un porcentaje chico puede dar $ 0,00: ese rubro no lleva nada del gasto.
+  if (partes.some((parte) => parte.unidades === 0n)) return err("RUBRO_SIN_IMPORTE");
+  return ok(
+    registros.map((r, i) => {
+      const resto = { ...r };
+      delete resto["porcentaje"];
+      return { ...resto, [campo]: importeATexto(partes[i] ?? importeCero(ARS)) };
+    }),
+  );
+}
+
 export function leerGasto(valor: unknown): Resultado<GastoPedido, ErrorDeGasto> {
   const g = comoRegistro(valor);
-  const renglones = g["renglones"];
-  if (!Array.isArray(renglones) || renglones.length === 0) return err("LINEAS_REQUERIDAS");
+  const crudos = g["renglones"];
+  if (!Array.isArray(crudos) || crudos.length === 0) return err("LINEAS_REQUERIDAS");
+  const conNeto = renglonesConSuNeto(g["netoARepartir"], crudos, "neto");
+  if (!conNeto.ok) return conNeto;
+  const renglones = conNeto.valor;
   const rubros: string[] = [];
   const lineas: unknown[] = [];
-  for (const [i, crudo] of (renglones as unknown[]).entries()) {
-    const r = comoRegistro(crudo);
+  for (const [i, r] of renglones.entries()) {
     const rubro = r["rubroId"];
     // Un renglón sin un rubro con forma de identificador es un rubro que no existe (el servidor lo busca después); el neto y la alícuota los valida `leerFactura`.
     if (typeof rubro !== "string" || !esUuid(rubro)) return err("RUBRO_DE_GASTO_NO_ENCONTRADO");
@@ -83,7 +140,7 @@ export function leerGasto(valor: unknown): Resultado<GastoPedido, ErrorDeGasto> 
     });
   }
   // El período del gasto lo lee este archivo (`periodo` del pedido, no de la factura): así la factura del gasto no lo trae y su huella no cambia.
-  const factura = leerFactura({ ...g, lineas, periodo: undefined });
+  const factura = leerFactura({ ...g, lineas, periodo: undefined, netoARepartir: undefined });
   if (!factura.ok) return factura;
   const periodo = leerPeriodo(g["periodo"]);
   if (periodo === undefined) return err("PERIODO_INVALIDO");

@@ -59,7 +59,7 @@ export function armarVincularCobros(dependencias: DependenciasDeVentaSinEmision)
             tx,
             empresaId,
             previo.valor.persona,
-            comprobante.id,
+            comprobante,
             cobros.valor,
           );
           if (!vinculados.ok) return vinculados;
