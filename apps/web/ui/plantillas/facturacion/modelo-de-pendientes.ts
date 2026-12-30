@@ -2,14 +2,18 @@ import {
   texto,
   type DiccionarioResuelto,
 } from "../../../../../src/capacidades/vocabulario/vocabulario";
-import { direccionDeEmitirDesdeUnTicket, direccionDePendientes } from "./filtros-del-listado";
+import {
+  direccionDeEmitirDesdeUnTicket,
+  direccionDeFacturarLaSena,
+  direccionDePendientes,
+} from "./filtros-del-listado";
 import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
 import { rutaDeFacturarLaEstadia, rutaDeLaCuenta } from "../reservas/rutas-de-reservas";
 
 /**
  * El modelo de vista de «Pendientes de facturar» (E1 §3.6; acta A-103): las ventas sin comprobante vigente y, después, las estadías con algo sin facturar y las señas sin factura, de la sucursal con
  * la que trabaja la persona. Es una lista blanca: de cada fila solo sale qué es, de cuándo, cuánto y el motivo (columna «Motivo», DEC-FIS-087). La venta lleva a Emitir desde su ticket; la estadía, a
- * facturarla o a su cuenta si todavía hay noches sin pasar; la seña, a la cuenta. Ningún importe se calcula acá. Chequeo: `test/web/pendientes-modelo.test.ts`.
+ * facturarla o a su cuenta si todavía hay noches sin pasar; la seña, a facturarla. Ningún importe se calcula acá. Chequeo: `test/web/pendientes-modelo.test.ts`.
  */
 
 /** Lo que la lista necesita de `PendientesDeFacturarParaLaPantalla`: un subconjunto estructural (la UI no importa la composición). */
@@ -116,7 +120,7 @@ function filasDeLaEstadia(
   for (const s of e.senas) {
     filas.push({
       id: s.cobroId,
-      href: rutaDeLaCuenta(e.estadiaId, reservaId),
+      href: direccionDeFacturarLaSena(e.estadiaId, s.cobroId),
       titulo: e.titular,
       detalle: [habitacion, formatearFecha(s.fecha)],
       total: formatearImporte(s.importe),

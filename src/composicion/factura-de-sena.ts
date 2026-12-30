@@ -32,7 +32,11 @@ import {
   registrarFacturaDeSenaEnTx,
   senasDeLaEstadiaEnTx,
 } from "../modulos/reservas/publico";
-import { clientePropuestoEnTx, esExentoONoAlcanzado } from "./cliente-propuesto";
+import {
+  clientePropuestoEnTx,
+  esExentoONoAlcanzado,
+  type ClientePropuesto,
+} from "./cliente-propuesto";
 import type { TxDeApp } from "./conexiones";
 import { receptorDeEntrada } from "./entradas-de-facturacion";
 import type { DependenciasDeFacturaDeEstadia } from "./factura-de-estadia";
@@ -52,7 +56,8 @@ export type EntradaDeFacturaDeSena = Readonly<{
   puntoDeVentaId: string;
   receptor: Readonly<Record<string, unknown>>;
   condicionDeVenta: readonly string[];
-  alicuota: NonNullable<RenglonDeOrigen["alicuota"]>;
+  /** `null`: el emisor no discrimina IVA (letra C). En letra A o B fiscal la exige (`FALTA_ALICUOTA`). */
+  alicuota: RenglonDeOrigen["alicuota"];
 }>;
 
 export type ErrorDeFacturaDeSena =
@@ -78,7 +83,7 @@ const huellaDe = (e: EntradaDeFacturaDeSena): string =>
       e.sucursalId,
       e.cobroId,
       e.puntoDeVentaId,
-      e.alicuota,
+      e.alicuota ?? "",
       JSON.stringify(enOrden(e.receptor as Record<string, string>)),
       JSON.stringify([...e.condicionDeVenta].sort()),
     ],
@@ -189,7 +194,8 @@ async function enTx(
     estadiaId: entrada.estadiaId,
     cobroId: entrada.cobroId,
     comprobanteId: emitida.valor.comprobanteId,
-    alicuota: entrada.alicuota,
+    // En letra C el comprobante sale sin alícuota: guardar la elegida haría que la final no descuente la seña (solo descuenta de su misma alícuota) y la facture otra vez.
+    alicuota: emitida.valor.tipo === "FACTURA_C" ? null : entrada.alicuota,
     huella,
     hechaPor: contexto.personaId,
     hechaEn: contexto.ahora,
@@ -242,4 +248,55 @@ export async function emitirFacturaDeSena(
     resultado = await unIntento();
   }
   return resultado;
+}
+
+/** Lo que se ve antes de facturar una seña. No escribe; pide lo mismo que facturarla. El importe lo pone el servidor desde el cobro. */
+export type SenaPorFacturar = Readonly<{
+  total: string;
+  descripcion: string;
+  clientePropuesto: ClientePropuesto | null;
+}>;
+
+export async function verSenaPorFacturar(
+  { transacciones, reglas }: DependenciasDeFacturaDeEstadia,
+  contexto: ContextoOperativo,
+  entrada: Readonly<{ estadiaId: string; sucursalId: string; cobroId: string }>,
+): Promise<Resultado<SenaPorFacturar, ErrorDeFacturaDeSena>> {
+  if (![entrada.estadiaId, entrada.sucursalId, entrada.cobroId].every((x) => ES_UUID.test(x))) {
+    return err("IDENTIFICADOR_INVALIDO");
+  }
+  return transacciones.ejecutar(
+    { contexto, soloLectura: true },
+    async (tx): Promise<Resultado<SenaPorFacturar, ErrorDeFacturaDeSena>> => {
+      const permiso = await exigirAccion(reglas, "comprobantes.emitir", () =>
+        tx.autorizacion.delActor(contexto),
+      );
+      if (!permiso.ok) return permiso;
+      const alcance = exigirSucursal(
+        await tx.autorizacion.sucursalesDelActor(contexto),
+        sucursalId(entrada.sucursalId),
+      );
+      if (!alcance.ok) return alcance;
+      const cobros = await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, entrada);
+      const cobro = cobros?.find((c) => c.cobroId === entrada.cobroId);
+      if (cobro === undefined) return err("COBRO_NO_ENCONTRADO");
+      const senas = await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId);
+      if (senas.some((s) => s.cobroId === cobro.cobroId && s.factura !== null)) {
+        return err("SENA_YA_FACTURADA");
+      }
+      const desde = fecha(cobro.entrada);
+      const hasta = fecha(cobro.salida);
+      if (desde === null || hasta === null)
+        throw new RangeError("la estadía no tiene un período válido");
+      return ok({
+        total: importeATexto(importeDesdeJson(cobro.total)),
+        descripcion: descripcionDeSena(desde, hasta),
+        clientePropuesto: await clientePropuestoEnTx(
+          tx,
+          contexto.empresaId,
+          await clienteDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId),
+        ),
+      });
+    },
+  );
 }

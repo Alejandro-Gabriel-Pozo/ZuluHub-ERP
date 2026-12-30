@@ -157,6 +157,9 @@ export const FICHA_DE_LISTADO_DE_COMPROBANTES = {
   archivos: [
     "apps/web/app/s/app/(operacion)/facturacion/comprobantes/page.tsx",
     "apps/web/app/s/app/(operacion)/facturacion/comprobantes/pendientes/page.tsx",
+    "apps/web/app/s/app/(operacion)/facturacion/comprobantes/pendientes/sena/page.tsx",
+    "apps/web/ui/plantillas/facturacion/PantallaDeFacturarSena.cliente.tsx",
+    "apps/web/ui/plantillas/facturacion/modelo-de-factura-de-sena.ts",
     "apps/web/ui/plantillas/facturacion/PantallaDeListadoDeComprobantes.tsx",
     "apps/web/ui/plantillas/facturacion/PantallaDePendientesDeFacturar.tsx",
     "apps/web/ui/plantillas/facturacion/FormularioDeFiltros.cliente.tsx",
@@ -165,7 +168,11 @@ export const FICHA_DE_LISTADO_DE_COMPROBANTES = {
     "apps/web/ui/plantillas/facturacion/modelo-de-pendientes.ts",
     "apps/web/ui/plantillas/facturacion/filtros-del-listado.ts",
   ],
-  rutas: ["/facturacion/comprobantes", "/facturacion/comprobantes/pendientes"],
+  rutas: [
+    "/facturacion/comprobantes",
+    "/facturacion/comprobantes/pendientes",
+    "/facturacion/comprobantes/pendientes/sena",
+  ],
   titulo: "fiscal.pantalla.listado_titulo",
   acceso: "comprobantes.ver",
   botones: [

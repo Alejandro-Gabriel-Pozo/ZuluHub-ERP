@@ -153,7 +153,7 @@ describe("las estadías y las señas", () => {
     );
   });
 
-  it("cada seña es una fila, con la fecha del cobro y el enlace a la cuenta", () => {
+  it("cada seña es una fila, con la fecha del cobro y el enlace a facturarla", () => {
     const m = armar({
       porFacturar: null,
       senas: [{ cobroId: COBRO, fecha: "2026-12-20", importe: "500.00" }],
@@ -161,7 +161,7 @@ describe("las estadías y las señas", () => {
     expect(m.filas).toEqual([
       {
         id: COBRO,
-        href: `/reservas/cuenta?estadia=${ESTADIA}&reserva=`,
+        href: `/facturacion/comprobantes/pendientes/sena?estadia=${ESTADIA}&cobro=${COBRO}`,
         titulo: "Ana Pérez",
         detalle: ["Habitación 101", "20/12/2026"],
         total: "$ 500,00",

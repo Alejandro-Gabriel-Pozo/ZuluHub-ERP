@@ -146,6 +146,8 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     usos: "pendiente",
     fuente: { decision: "DEC-FIS-137" },
   },
+  // La seña es mayor que lo que queda por facturar. El genérico ya aprobado; el texto propio está pendiente del dueño.
+  "error.fiscal_sena_supera_lo_pendiente": { porDefecto: "Esta acción no está permitida." },
   "error.fiscal_nota_en_tramite": {
     porDefecto: "Hay una nota de crédito de {importe} en trámite en ARCA.",
     largoMaximo: 160,
