@@ -6,11 +6,8 @@ import {
   type GastoDeLista,
 } from "../casos-de-uso/lectura-de-gastos";
 import type { PaginaDe } from "../casos-de-uso/lectura-separada";
-import {
-  cotizarFacturaDentro,
-  type EntradaDeCotizarFactura,
-  type FacturaCotizada,
-} from "../casos-de-uso/lectura-para-comprar";
+import { cotizarElGastoDentro, type EntradaDeCotizarGasto } from "../casos-de-uso/cotizar-gasto";
+import type { FacturaCotizada } from "../casos-de-uso/lectura-para-comprar";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../persistencia/filas";
@@ -29,10 +26,10 @@ export function armarConsultasDeGastos(leer: Lector) {
      */
     async cotizarGasto(
       contexto: Parameters<Lector>[0],
-      entrada: EntradaDeCotizarFactura,
+      entrada: EntradaDeCotizarGasto,
     ): Promise<Resultado<FacturaCotizada, ErrorDeCompras | RError>> {
       const r = await leer(contexto, ["gastos.registrar"], () =>
-        Promise.resolve(cotizarFacturaDentro(entrada)),
+        Promise.resolve(cotizarElGastoDentro(entrada)),
       );
       return r.ok ? r.valor : r;
     },
