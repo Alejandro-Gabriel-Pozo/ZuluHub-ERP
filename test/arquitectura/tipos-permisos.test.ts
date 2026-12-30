@@ -135,6 +135,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "vidrieras.retirar_de_linea"
       | "vidrieras.administrar_portal"
       | "vidrieras.administrar_cuentas_de_imagen"
+      | "cuentas.anular_mostrada"
       | "stock.ver"
       | "stock.verificar_saldos"
       | "stock.ver_cobertura_de_consumo"

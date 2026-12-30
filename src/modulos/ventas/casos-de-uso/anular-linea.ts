@@ -2,9 +2,10 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { exigirPermisoSiEstaMostrada, type QuienSaca } from "./cuenta-mostrada";
 import { decidirAnularLinea } from "../dominio/decisiones";
 import { cuentaId, lineaId } from "../dominio/identificadores";
-import { motivoAGuardar, type MotivoDeQuienAnula } from "../dominio/motivo";
+import { motivoAGuardar } from "../dominio/motivo";
 import { aJson, calcularLasLineas } from "./calculo";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
@@ -34,7 +35,7 @@ export async function anularLineaEnTx(
   tx: TxDeVentas,
   contexto: ContextoOperativo,
   persona: PersonaId,
-  entrada: Readonly<{ cuentaId: string; lineaId: string }> & MotivoDeQuienAnula,
+  entrada: Readonly<{ cuentaId: string; lineaId: string }> & QuienSaca,
 ): Promise<R<SalidaDeAnularLinea>> {
   const { empresaId } = contexto;
   const ids = exigirUuid(entrada.cuentaId, entrada.lineaId);
@@ -57,6 +58,10 @@ export async function anularLineaEnTx(
   if (decision.valor === "YA_ESTABA_ANULADA") {
     const lineas = await tx.cuentas.lineasDeCuenta(empresaId, cuenta.id);
     return ok({ yaEstabaAnulada: true, totalProvisorio: aJson(calcularLasLineas(lineas)) });
+  }
+  if (entrada.reglas !== undefined) {
+    const autorizada = await exigirPermisoSiEstaMostrada(tx, entrada.reglas, contexto, cuenta.id);
+    if (!autorizada.ok) return autorizada;
   }
   const anulada = await tx.cuentas.anularLinea(
     empresaId,
@@ -99,7 +104,12 @@ async function anular(
   if (!persona.ok) return persona;
   // Se arma con lo declarado: lo que llega de afuera nunca trae un motivo «del sistema».
   const { cuentaId: cuenta, lineaId: linea, motivo } = entrada;
-  return anularLineaEnTx(tx, contexto, persona.valor, { cuentaId: cuenta, lineaId: linea, motivo });
+  return anularLineaEnTx(tx, contexto, persona.valor, {
+    cuentaId: cuenta,
+    lineaId: linea,
+    motivo,
+    reglas: dependencias.reglas,
+  });
 }
 
 export function armarAnularLinea(dependencias: DependenciasDeVentas) {

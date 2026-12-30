@@ -2365,6 +2365,19 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.cuentas.anular_mostrada": {
+    "porDefecto": "Quitar algo de una cuenta ya mostrada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
   "roles.accion.tickets.cobrar": {
     "porDefecto": "Cobrar un ticket",
     "usos": [

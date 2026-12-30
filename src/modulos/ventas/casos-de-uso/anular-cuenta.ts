@@ -1,9 +1,10 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import { exigirPermisoSiEstaMostrada, type QuienSaca } from "./cuenta-mostrada";
 import { decidirAnularCuenta } from "../dominio/decisiones";
 import { cuentaId } from "../dominio/identificadores";
-import { motivoAGuardar, type MotivoDeQuienAnula } from "../dominio/motivo";
+import { motivoAGuardar } from "../dominio/motivo";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
@@ -23,7 +24,7 @@ export async function anularCuentaEnTx(
   tx: TxDeVentas,
   contexto: ContextoOperativo,
   persona: PersonaId,
-  entrada: Readonly<{ cuentaId: string }> & MotivoDeQuienAnula,
+  entrada: Readonly<{ cuentaId: string }> & QuienSaca,
 ): Promise<R<SalidaDeAnularCuenta>> {
   const { empresaId } = contexto;
   const ids = exigirUuid(entrada.cuentaId);
@@ -39,6 +40,14 @@ export async function anularCuentaEnTx(
   const decision = decidirAnularCuenta(cuenta.estado);
   if (!decision.ok) return decision;
   if (decision.valor === "YA_ESTABA_ANULADA") return ok({ yaEstabaAnulada: true });
+  // Con todo ya anulado no saca nada: es la salida de la «cuenta con todo anulado».
+  if (
+    entrada.reglas !== undefined &&
+    (await tx.cuentas.lineasDeCuenta(empresaId, cuenta.id)).some((l) => l.estado === "VIGENTE")
+  ) {
+    const autorizada = await exigirPermisoSiEstaMostrada(tx, entrada.reglas, contexto, cuenta.id);
+    if (!autorizada.ok) return autorizada;
+  }
   const anulada = await tx.cuentas.anular(
     empresaId,
     cuenta.id,
@@ -75,7 +84,11 @@ async function anular(
   if (!persona.ok) return persona;
   // Se arma con lo declarado: lo que llega de afuera nunca trae un motivo «del sistema».
   const { cuentaId: cuenta, motivo } = entrada;
-  return anularCuentaEnTx(tx, contexto, persona.valor, { cuentaId: cuenta, motivo });
+  return anularCuentaEnTx(tx, contexto, persona.valor, {
+    cuentaId: cuenta,
+    motivo,
+    reglas: dependencias.reglas,
+  });
 }
 
 export function armarAnularCuenta(dependencias: DependenciasDeVentas) {

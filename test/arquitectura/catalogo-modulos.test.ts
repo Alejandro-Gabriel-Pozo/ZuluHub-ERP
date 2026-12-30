@@ -152,6 +152,8 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["reservas", "presupuestos
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
+  // Solo se pide cuando lo que se saca es de una cuenta ya mostrada (DEC-CAJ-181).
+  "cuentas.anular_mostrada": "src/modulos/ventas/casos-de-uso/cuenta-mostrada.ts",
   // Solo se pide cuando «no se presentó» se marca en la jornada de la entrada (DEC-RES-140).
   "estadias.marcar_no_show_anticipado": "src/modulos/reservas/casos-de-uso/estadias-ciclo.ts",
   // Solo se pide cuando el ticket que se anula está cargado a una habitación (DEC-AUD-014); la pide `anularTicket`, de ventas.

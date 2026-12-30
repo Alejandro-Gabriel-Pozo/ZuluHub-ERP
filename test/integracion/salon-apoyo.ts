@@ -30,7 +30,7 @@ import {
  * ACTIVOS para la empresa (los módulos reales están en desarrollo: se inyectan `reglas` con ambos disponibles; el ROL y el ALCANCE salen de la base,
  * como siempre) y los repositorios del salón sobre la MISMA conexión de la transacción. Lo que se prueba pasa por el rol real.
  */
-const reglasDeSalon = (base: ReglasDeEmpresa): ReglasDeEmpresa => ({
+export const reglasDeSalon = (base: ReglasDeEmpresa): ReglasDeEmpresa => ({
   ...base,
   catalogo: {
     ...base.catalogo,

@@ -1,4 +1,5 @@
 import "server-only";
+import { conElPermisoDeQuitar } from "./permiso-de-quitar";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   anularUnItemEnviado,
@@ -72,7 +73,9 @@ export const pedirQueSalgaLoQueEspera = (crudo: unknown) =>
 
 /** Anular un ítem ya enviado (`{ cuentaId, lineaId, cantidad, motivo, avisoId }`). */
 export const anularElItemEnviado = (crudo: unknown) =>
-  enLaSucursal((c, s) => anularUnItemEnviado(dependencias, c, s, crudo));
+  enLaSucursal((c, s) =>
+    conElPermisoDeQuitar(c, "cuentas.anular_linea", anularUnItemEnviado(dependencias, c, s, crudo)),
+  );
 
 /** «Sale ahora» / «Sale después» de un plato no enviado (`{ cuentaId, lineaId, salida }`). */
 export const cambiarElOrdenDeSalida = (crudo: unknown) =>
@@ -84,7 +87,13 @@ export const cambiarLaNotaDelPlato = (crudo: unknown) =>
 
 /** Quitar un plato que todavía no se envió (`{ cuentaId, lineaId }`): sin motivo y sin papel. */
 export const quitarElPlatoSinEnviar = (crudo: unknown) =>
-  enLaSucursal((c, s) => quitarUnPlatoSinEnviar(dependencias, c, s, crudo));
+  enLaSucursal((c, s) =>
+    conElPermisoDeQuitar(
+      c,
+      "cuentas.anular_linea",
+      quitarUnPlatoSinEnviar(dependencias, c, s, crudo),
+    ),
+  );
 
 /** Las impresoras de la sucursal de trabajo. */
 export const cargarLasImpresoras = (contexto: ContextoOperativo) =>

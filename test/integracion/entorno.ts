@@ -1,3 +1,8 @@
+import {
+  crearRepositorioDeCuentasMostradas,
+  type RepositorioDeCuentasMostradas,
+} from "../../src/modulos/salon/persistencia/repositorio-de-cuentas-mostradas";
+import type { SalonDb } from "../../src/modulos/salon/persistencia/esquema";
 import { facturacionSinCobrarEnTx } from "../../src/composicion/facturacion-sin-cobrar";
 import { afterAll } from "vitest";
 import { randomBytes } from "node:crypto";
@@ -199,6 +204,7 @@ export type TxDePrueba = Readonly<{
   sucursalBloqueada: LecturaDeSucursalBloqueada;
   /** Ventas (E4, 0028). */
   cuentas: RepositorioDeCuentas;
+  cuentasMostradas: RepositorioDeCuentasMostradas;
   lineasDeConjunto: RepositorioDeLineasDeConjunto;
   /** El servicio de la sucursal (0119). */
   servicios: RepositorioDeServicios;
@@ -285,6 +291,7 @@ export function crearEntornoDePrueba(
       facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
+      cuentasMostradas: crearRepositorioDeCuentasMostradas(db.withTables<SalonDb>()),
       lineasDeConjunto: crearRepositorioDeLineasDeConjunto(db.withTables<VentasDb>()),
       servicios: crearRepositorioDeServicios(db.withTables<VentasDb>()),
       hayServicioAbierto: hayServicioPorCerrar(

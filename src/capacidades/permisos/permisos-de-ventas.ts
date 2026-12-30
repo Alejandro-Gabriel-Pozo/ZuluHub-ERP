@@ -12,6 +12,8 @@ export const PERMISOS_DE_VENTAS = {
   "cuentas.cerrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.anular_linea": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.anular": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Dueño, 30/12/2026 (DEC-CAJ-181): con la cuenta mostrada, quitar lo hace quien tiene este permiso; el operador no.
+  "cuentas.anular_mostrada": ["GERENTE", "ADMINISTRADOR"],
   "tickets.cobrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "tickets.corregir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // El servicio de la sucursal (dueño 30/11/2026, DEC-VEN-009): el operador abre y cierra, como el gerente y el administrador; los tres lo ven. Sin piso, delegable.

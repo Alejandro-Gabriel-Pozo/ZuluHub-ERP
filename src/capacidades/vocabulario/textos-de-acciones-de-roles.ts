@@ -8,8 +8,7 @@ import { TEXTOS_DE_ACCIONES_DE_TIPOS_DE_EMPRESA } from "./textos-de-acciones-de-
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 /**
  * Los nombres que ve el gerente para cada acción del catálogo de módulos, en las casillas de la pantalla «Roles» (prefijo `roles.accion.<id de la acción>`). Una acción, un nombre: el id es el de `src/capacidades/modulos/catalogo.ts` y `textos-de-acciones-de-roles.test.ts` falla si el catálogo y este archivo no coinciden (acción sin nombre o nombre sin acción).
- * Fuente: el dueño aprobó la tabla completa el 26/11/2026 (Excel de roles propios, hoja Acciones: «esta aprobado todo el excel y las decisiones»), con la corrección de que las cinco de
- * `transformaciones.*` dicen «orden de producción» y `composiciones.editar` dice «Editar las recetas»; DEC-IDE-002 lo asienta.
+ * Fuente: el dueño aprobó la tabla completa el 26/11/2026 (Excel de roles propios, hoja Acciones: «esta aprobado todo el excel y las decisiones»), con la corrección de que las cinco de `transformaciones.*` dicen «orden de producción» y `composiciones.editar` dice «Editar las recetas»; DEC-IDE-002 lo asienta.
  * La clave de las tres acciones «confirmar» dice «validar» porque el catálogo rechaza todo nombre que contenga «firma» (`NOMBRE_DE_SECRETO`, como `compras.*` y `ventas.*`): `claveDelNombreDeLaAccion` (`nombre-de-la-accion.ts`) es el único lugar que lo sabe.
  */
 const FUENTE: FuenteDeTexto = { decision: "DEC-IDE-002" };
@@ -168,6 +167,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.cuentas.cerrar": nombre("Cerrar una cuenta"),
   "roles.accion.cuentas.anular_linea": nombre("Anular un renglón de una cuenta"),
   "roles.accion.cuentas.anular": nombre("Anular una cuenta"),
+  "roles.accion.cuentas.anular_mostrada": nombre("Quitar algo de una cuenta ya mostrada"),
   "roles.accion.tickets.cobrar": nombre("Cobrar un ticket"),
   "roles.accion.tickets.corregir": nombre("Corregir un ticket"),
   "roles.accion.comandas.ver": nombre("Ver las comandas"),

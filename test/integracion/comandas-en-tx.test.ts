@@ -16,7 +16,13 @@ import { anularLineaEnTx, copiarLineaEnTx } from "../../src/modulos/ventas/publi
 import { personaId } from "../../src/primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../src/primitivas/resultado/resultado";
 import { montarComandas, type MundoDeComandas } from "./comandas-apoyo";
-import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
+import {
+  REGLAS_DE_PRUEBA,
+  nuevaClave,
+  nuevoId,
+  valorDe,
+  type EscenarioDeVentas,
+} from "./ventas-apoyo";
 
 /**
  * E7-T5: lo que el salón usa de comandas DENTRO de su transacción (registrar la línea, el estado de cada plato, los platos pendientes que frenan el cobro,
@@ -216,14 +222,20 @@ describe.skipIf(base === null)("comandas: las funciones EnTx del salón", () => 
           claveIdempotencia: nuevaClave(),
         });
         if (!salida.ok) return salida;
-        const anulado = await anularItemEnviadoEnTx(tx, e.gerente, persona, {
-          cuentaId: cuenta,
-          lineaId: a,
-          cantidad: "1",
-          motivo: "Error del mozo",
-          avisoId,
-          rotulo: "Mesa 12",
-        });
+        const anulado = await anularItemEnviadoEnTx(
+          tx,
+          e.gerente,
+          persona,
+          {
+            cuentaId: cuenta,
+            lineaId: a,
+            cantidad: "1",
+            motivo: "Error del mozo",
+            avisoId,
+            rotulo: "Mesa 12",
+          },
+          REGLAS_DE_PRUEBA,
+        );
         return anulado.ok
           ? ok({ envio: envio.valor, salida: salida.valor, anulado: anulado.valor })
           : anulado;

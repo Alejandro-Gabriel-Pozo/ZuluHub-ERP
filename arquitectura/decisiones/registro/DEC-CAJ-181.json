@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-181",
+  "fecha": "2026-12-30",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "La versión mínima va antes de migrar: con la cuenta mostrada, quitar algo pide el permiso «Quitar algo de una cuenta ya mostrada» (gerente y administrador; delegable).",
+  "que_cambia": "Construye DEC-AUD-009 sin clave personal. SUPUESTO: pide permiso sacar cualquier plato, también de $ 0 o agregado después de mostrarla; el nombre del permiso es propuesta.",
+  "donde": "Dueño 30/12/2026 (vía Padre): «Sí, la mínima antes de migrar»; ventas/casos-de-uso/cuenta-mostrada.ts"
+}

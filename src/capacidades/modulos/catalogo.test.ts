@@ -233,6 +233,7 @@ describe("el catálogo comercial de módulos", () => {
           "cuentas.cerrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "cuentas.anular_linea": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "cuentas.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+          "cuentas.anular_mostrada": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "tickets.cobrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "tickets.corregir": { capacidad: null, efecto: "COMPLETA_CIERRA" },
           "servicio.ver": { capacidad: null, efecto: "LECTURA" },
@@ -501,12 +502,12 @@ describe("el catálogo comercial de módulos", () => {
     ]);
   });
 
-  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 49 de caja, cierre y ventas (33 + 4 + 12) y 56 de clientes y compras (9 + 47), sin repetir ninguna", () => {
+  it("el catálogo tiene 46 acciones de catálogo, carta y stock (8 + 12 + 26), 50 de caja, cierre y ventas (33 + 4 + 13) y 56 de clientes y compras (9 + 47), sin repetir ninguna", () => {
     const cuantas = (
       m: "catalogo" | "vidriera" | "stock" | "caja" | "cierre" | "ventas" | "clientes" | "compras",
     ) => Object.keys(CATALOGO_DE_MODULOS[m].acciones).length;
     expect([cuantas("catalogo"), cuantas("vidriera"), cuantas("stock")]).toEqual([8, 12, 26]);
-    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([33, 4, 12]);
+    expect([cuantas("caja"), cuantas("cierre"), cuantas("ventas")]).toEqual([33, 4, 13]);
     expect([cuantas("clientes"), cuantas("compras")]).toEqual([9, 47]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     // 32 de administración (1 de motivos, DEC-IDE-014; 19 de usuarios, sucursales, gerencia y permisos, 5 de roles propios y su asignación de H4b T4, y 7 de la configuración fiscal de H7 T5),
@@ -516,7 +517,10 @@ describe("el catálogo comercial de módulos", () => {
     // Las 2 de consumos: cargar consumos a la habitación y volver a permitirlos (DEC-RES-101 y 110). Y 1 del cobro de la seña de una estadía (DEC-RES-129).
     // Y 4 de presupuestos (P2) 1 del precio de sus renglones (DEC-VEN-124) 1 de su plantilla (DEC-VEN-126) 1 de firmarlo (DEC-VEN-127) y 1 de cambiar el CBU y el alias (DEC-VEN-135).
     // Y 3 sobre lo que hizo otra persona en la caja (DEC-CAJ-173) y 1 de anular un consumo de habitación (DEC-AUD-014).
-    expect(todas).toHaveLength(32 + 10 + 46 + 43 + 56 + 17 + 5 + 11 + 10 + 49 + 8 + 2 + 1 + 3 + 1);
+    // Y 1 de quitar algo de una cuenta ya mostrada (DEC-CAJ-181).
+    expect(todas).toHaveLength(
+      32 + 10 + 46 + 43 + 56 + 17 + 5 + 11 + 10 + 49 + 8 + 2 + 1 + 3 + 1 + 1,
+    );
     expect(new Set(todas).size).toBe(todas.length);
   });
 
@@ -878,6 +882,7 @@ const EFECTOS_DE_EMPRESA = {
     "conteos.registrar",
     "cuentas.anular",
     "cuentas.anular_linea",
+    "cuentas.anular_mostrada",
     "cuentas.cerrar",
     "cuentas_de_cobro.desactivar",
     "datos_fiscales.confirmar",

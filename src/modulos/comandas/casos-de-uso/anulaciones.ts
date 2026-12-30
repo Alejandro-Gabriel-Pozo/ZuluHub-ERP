@@ -1,3 +1,4 @@
+import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
   cantidadATexto,
@@ -87,6 +88,7 @@ export async function anularItemEnviadoEnTx(
   contexto: ContextoOperativo,
   personaId: PersonaId,
   entrada: EntradaDeAnularItemEnviado,
+  reglas: ReglasDeEmpresa,
 ): Promise<R<SalidaDeAnularItemEnviado>> {
   const { empresaId } = contexto;
   const persona = { valor: personaId };
@@ -161,6 +163,7 @@ export async function anularItemEnviadoEnTx(
       cuentaId: cuenta.id,
       lineaId: linea.id,
       motivo: entrada.motivo,
+      reglas,
     });
     if (!soloLaParte.ok) return soloLaParte;
     if (soloLaParte.valor.yaEstabaAnulada) return err("LINEA_NO_VIGENTE");
@@ -175,6 +178,7 @@ export async function anularItemEnviadoEnTx(
     cuentaId: cuenta.id,
     lineaId: linea.id,
     motivo: entrada.motivo,
+    reglas,
   });
   if (!anulacion.ok) return anulacion;
   if (anulacion.valor.yaEstabaAnulada) return err("LINEA_NO_VIGENTE");
@@ -338,7 +342,9 @@ async function quitar(
   const anulada = await anularLineaEnTx(tx, contexto, persona.valor, {
     cuentaId: cuenta.id,
     lineaId: linea.id,
-    ...(mostrada ? { motivo: escrito } : { motivoDelSistema: MOTIVO_SIN_ENVIAR }),
+    ...(mostrada
+      ? { motivo: escrito, reglas: dependencias.reglas }
+      : { motivoDelSistema: MOTIVO_SIN_ENVIAR }),
   });
   if (!anulada.ok) return anulada;
   return ok({ yaEstabaQuitada: anulada.valor.yaEstabaAnulada });

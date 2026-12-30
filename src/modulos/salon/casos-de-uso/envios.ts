@@ -88,7 +88,14 @@ export function armarEnvios(dependencias: DependenciasDeSalon) {
         const rotulo = await cuentaYRotulo(tx, contexto, entrada.cuentaId);
         if (!rotulo.ok) return rotulo;
         const pedido = { ...entrada, rotulo: rotulo.valor };
-        return anularYRegistrarEnTx(tx, contexto, persona, dependencias.stock, pedido);
+        return anularYRegistrarEnTx(
+          tx,
+          contexto,
+          persona,
+          dependencias.stock,
+          pedido,
+          dependencias.reglas,
+        );
       },
     ),
   };

@@ -34,6 +34,10 @@
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
     },
+    "cuentas.anular_mostrada": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
     "tickets.cobrar": {
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
