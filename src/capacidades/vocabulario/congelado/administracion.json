@@ -233,6 +233,19 @@
       "decision": "DEC-RES-104"
     }
   },
+  "roles.accion.consumos.anular": {
+    "porDefecto": "Anular un consumo cargado a una habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-153"
+    }
+  },
   "roles.accion.estadias.habilitar_consumos": {
     "porDefecto": "Volver a permitir consumos a la habitación",
     "usos": [
@@ -4440,7 +4453,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-AUD-018"
+      "decision": "DEC-AUD-020"
     }
   }
 }

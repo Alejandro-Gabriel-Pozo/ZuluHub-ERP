@@ -74,6 +74,10 @@ vi.mock("../../apps/web/app/s/app/acciones-de-anular-sena", () => ({
 vi.mock("../../apps/web/app/s/app/acciones-de-devolver-sena", () => ({
   devolverSenaAccion: () => undefined,
 }));
+vi.mock("../../apps/web/app/s/app/acciones-de-resolver-sena", () => ({
+  resolverSenaAccion: () => undefined,
+  anularResolucionDeSenaAccion: () => undefined,
+}));
 vi.mock("../../apps/web/app/s/app/acciones-de-cuenta-de-estadia", () => ({
   pasarNochesAccion: () => undefined,
 }));

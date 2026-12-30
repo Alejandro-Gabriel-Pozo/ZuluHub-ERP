@@ -1,6 +1,9 @@
 "use client";
 
-import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
+import type {
+  ErrorPublico,
+  CodigoPublico,
+} from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
@@ -80,3 +83,7 @@ export function ResumenDelCobro({
     </ul>
   );
 }
+
+/** El genérico al que el servidor traduce todo rechazo de negocio del cobro (`errores-de-cobrar.ts`): el único que la maqueta dibuja como «No se pudo cobrar». */
+export const esElRechazoGenerico = (error: ErrorPublico): boolean =>
+  error.codigo === ("CAJA_ACCION_NO_PERMITIDA" satisfies CodigoPublico);

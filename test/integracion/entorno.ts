@@ -1,3 +1,4 @@
+import { facturacionSinCobrarEnTx } from "../../src/composicion/facturacion-sin-cobrar";
 import { afterAll } from "vitest";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -160,7 +161,11 @@ import {
   crearLecturasParaRevisar,
   type LecturasParaRevisar,
 } from "../../src/modulos/revision/publico";
-import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "../../src/composicion/tx-de-caja";
+import {
+  armarDerechosEnTx,
+  armarPiezasDeCajaEnTx,
+  type PiezasDeCajaEnTx,
+} from "../../src/composicion/tx-de-caja";
 import {
   armarTicketsConComprobanteCargado,
   type TicketsConComprobanteCargado,
@@ -255,6 +260,7 @@ export type TxDePrueba = Readonly<{
   /** Los tickets con un cobro vinculado a un comprobante cargado (CVC-4a): «Pendientes de facturar» de ventas los descarta. */
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   TxDeIdentidad;
 
 /**
@@ -283,6 +289,7 @@ export function crearEntornoDePrueba(
       paraRevisar: crearLecturasParaRevisar(db),
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       saldadoDeVentas: armarSaldadoDeVentas(db),
+      facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       lineasDeConjunto: crearRepositorioDeLineasDeConjunto(db.withTables<VentasDb>()),

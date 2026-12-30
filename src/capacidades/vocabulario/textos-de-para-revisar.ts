@@ -52,6 +52,6 @@ export const TEXTOS_DE_PARA_REVISAR = {
     fuente: DESCRIPTIVOS,
   },
   "roles.accion.para_revisar.ver": nombreDeAccionDeRol("Ver lo que hay para revisar", undefined, {
-    decision: "DEC-AUD-018",
+    decision: "DEC-AUD-020",
   }),
 } as const;
