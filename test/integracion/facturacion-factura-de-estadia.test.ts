@@ -651,6 +651,69 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       ]);
     });
 
+    const devolver = async (p: Preparada, cobroId: string, monto: string) => {
+      const caja = await m.cajaAbierta(p.e, { fondo: "500.00" });
+      return await crearDevolucionDeCobroDeReservas({
+        transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+        reglas: m.reglas,
+      }).devolverCobroDeEstadia(p.alFacturar, {
+        id: randomUUID(),
+        estadiaId: p.estadiaId,
+        cobroId,
+        cajaId: caja.cajaId,
+        medioDePagoId: caja.medios.EFECTIVO as string,
+        cuentaDeCobroId: null,
+        importe: { moneda: "ARS", monto },
+        motivo: "Se devuelve",
+      });
+    };
+
+    it("lo cobrado al salir (un PAGO) se descuenta como cualquier cobro", async () => {
+      const p = await preparar();
+      valorDe(await h.casos.registrarSalida(p.e.gerente, { estadiaId: p.estadiaId }));
+      const cobroId = await cobrarSena(p, "500.00");
+      const [cobro] = await m.filas("select tipo from cobro_de_reserva where id = $1", [cobroId]);
+      expect(cobro?.["tipo"]).toBe("PAGO");
+      const parte = await huesped(p);
+      await habilitar(p, parte);
+      await cargar(p, await emitida(p, aCuenta(p, parte)));
+      expect(await cargoYSena(parte)).toEqual([
+        { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "500.00" },
+        { clase: "SENA", tope: "500.00", aplicado: "500.00" },
+      ]);
+    });
+
+    it("una seña con devolución parcial no se descuenta y la factura se carga igual, por el total", async () => {
+      const p = await preparar();
+      const cobroId = await cobrarSena(p, "500.00");
+      expect(await devolver(p, cobroId, "200.00")).toMatchObject({ ok: true });
+      const parte = await huesped(p);
+      await habilitar(p, parte);
+      await cargar(p, await emitida(p, aCuenta(p, parte)));
+      expect(await cargoYSena(parte)).toEqual([
+        { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "0.00" },
+        { clase: "SENA", tope: "500.00", aplicado: "200.00" },
+      ]);
+    });
+
+    it("devolver una seña ya descontada de la factura dice por qué no se puede y no mueve la caja", async () => {
+      const p = await preparar();
+      const cobroId = await cobrarSena(p, "500.00");
+      const parte = await huesped(p);
+      await habilitar(p, parte);
+      await cargar(p, await emitida(p, aCuenta(p, parte)));
+      expect(await devolver(p, cobroId, "500.00")).toEqual({
+        ok: false,
+        error: "COBRO_YA_DESCONTADO",
+      });
+      expect(
+        await m.filas(
+          "select count(*)::int as n from devolucion_de_cobro_de_reserva where cobro_id = $1",
+          [cobroId],
+        ),
+      ).toEqual([{ n: 0 }]);
+    });
+
     it("con un cobro registrado no se puede declarar un importe a cuenta", async () => {
       const p = await preparar();
       await cobrarSena(p, "500.00");

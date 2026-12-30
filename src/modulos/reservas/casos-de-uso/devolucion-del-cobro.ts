@@ -65,7 +65,8 @@ const huellaDelPedido = (e: EntradaDeDevolverCobro, motivo: string): string =>
 export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
   d: DependenciasDeDevolucionDeCobro<Tx, E>,
 ) {
-  type Fallo = ErrorDeReservas | ErrorPrevio | "COBRO_CON_FACTURA_VINCULADA" | E;
+  type Fallo =
+    ErrorDeReservas | ErrorPrevio | "COBRO_CON_FACTURA_VINCULADA" | "COBRO_YA_DESCONTADO" | E;
   return async function devolverCobroDeEstadia(
     contexto: ContextoOperativo,
     entrada: EntradaDeDevolverCobro,
@@ -149,6 +150,17 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
           return ok({ cobroId, yaEstaba: false });
         },
       );
-    return traducirErrores(await d.devolucion.repetirSiOtroGano(correr), ["CLAVE_REUTILIZADA"]);
+    const hecho = await d.devolucion.repetirSiOtroGano(correr);
+    // La devolución consume el saldo de la seña en la cuenta: si ya se descontó de una deuda, la base la frena por su tope.
+    if (
+      !hecho.ok &&
+      typeof hecho.error === "object" &&
+      hecho.error !== null &&
+      "restriccion" in hecho.error &&
+      hecho.error.restriccion === "saldo_de_asiento_tope_ck"
+    ) {
+      return err("COBRO_YA_DESCONTADO");
+    }
+    return traducirErrores(hecho, ["CLAVE_REUTILIZADA"]);
   };
 }
