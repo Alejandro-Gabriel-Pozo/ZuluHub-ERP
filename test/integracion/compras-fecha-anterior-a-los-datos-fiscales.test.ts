@@ -429,6 +429,44 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
     });
   });
 
+  it("confirmar contra una factura anulada no escribe nada; anular mientras se confirma nunca deja crédito en el libro", async () => {
+    const m = await armar();
+    c.usarLaCondicionReal(true);
+    const anulada = idDe(await cargarFactura(m, "2026-10-10"));
+    const enCarrera = idDe(await cargarFactura(m, "2026-10-11"));
+    await sembrarVersion(m, 1, "2026-01-01T03:00:00Z", "2025-12-20T12:00:00Z");
+    const confirmar = (comprobanteId: string) =>
+      c.casos.confirmarDatosFiscales(m.e.gerente, { clave: nuevoId(), comprobanteId });
+    const anular = (comprobanteId: string) =>
+      c.casos.anularFactura(m.e.administrador, { comprobanteId, motivo: "cargada dos veces" });
+    const filas = (id: string) =>
+      c.contar(
+        "select count(*) as n from confirmacion_fiscal_de_comprobante where comprobante_id = $1",
+        [id],
+      );
+
+    valorDe(await anular(anulada));
+    expect(codigoDe(await confirmar(anulada))).toBe("COMPROBANTE_ANULADO");
+    expect(await filas(anulada)).toBe(0);
+
+    c.armarBarrera(2);
+    let rs;
+    try {
+      rs = await Promise.all([confirmar(enCarrera), anular(enCarrera)]);
+    } finally {
+      c.soltarBarrera();
+    }
+    const [confirmacion, anulacion] = rs;
+    valorDe(anulacion);
+    // Gane quien gane: o no se confirmó, o se confirmó antes y la fila de anulación saca el crédito.
+    if (!confirmacion.ok) expect(codigoDe(confirmacion)).toBe("COMPROBANTE_ANULADO");
+    expect(await filas(enCarrera)).toBe(confirmacion.ok ? 1 : 0);
+    const libro = valorDe(
+      await c.consultas.libroIvaCompras(m.e.gerente, { desde: "2026-01-01", hasta: "2026-12-31" }),
+    );
+    expect(libro.totales.creditoFiscalComputable).toBe("0.00");
+  });
+
   it("la reversión de 0335 deshace en una base limpia, se puede repetir y vuelve a aplicarse", async () => {
     const sql = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0335_revertir_confirmacion_de_datos_fiscales.sql"),
