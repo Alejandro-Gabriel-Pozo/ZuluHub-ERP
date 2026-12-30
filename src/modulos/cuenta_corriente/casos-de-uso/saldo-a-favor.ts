@@ -20,6 +20,7 @@ import {
   type ErrorDelLibro,
 } from "../../saldos_de_partes/publico";
 import { claveDeLaAplicacion, creditoAplicable } from "../dominio/cobranza-a-cuenta";
+import { asientoVisible } from "./cargos-para-el-reparto";
 import type { DependenciasDeCobranzaACuenta, TxDeCobranzaACuenta } from "./cobranza-a-cuenta";
 import { prepararCaso, repetirSiOtroGano } from "./comun";
 import { DECLARACIONES_DE_COBRANZA_A_CUENTA } from "./declaraciones-de-cobranza-a-cuenta";
@@ -108,6 +109,12 @@ export function armarAplicarSaldoAFavor<Tx extends TxDeCobranzaACuenta>(
                 return err("CARGO_NO_ENCONTRADO");
               }
               if (cargo.parteId !== credito.parteId) return err("CLIENTES_DISTINTOS");
+              // Solo lo de sus sucursales (recepción no ve las demás): lo ajeno se responde como si no existiera.
+              if (!(await asientoVisible(tx, contexto, credito.id))) {
+                return err("CREDITO_NO_ENCONTRADO");
+              }
+              if (!(await asientoVisible(tx, contexto, cargo.id)))
+                return err("CARGO_NO_ENCONTRADO");
 
               const r =
                 operacion === "APLICAR"

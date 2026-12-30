@@ -28,7 +28,6 @@ const FUENTE_DE_AJUSTE_DE_SALDO: FuenteDeTexto = { decision: "DEC-COM-075" }; //
 /** Un nombre de acción con su uso y su fuente (los mismos para las 188; los de gastos traen la suya). */
 const nombre = (porDefecto: string, largoMaximo?: number, fuente: FuenteDeTexto = FUENTE) =>
   nombreDeAccionDeRol(porDefecto, largoMaximo, fuente);
-
 export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   ...TEXTOS_DE_ACCIONES_DE_ESTADIAS,
   ...TEXTOS_DE_ACCIONES_DE_TIPOS_DE_EMPRESA,
@@ -391,6 +390,7 @@ export const TEXTOS_DE_ACCIONES_DE_ROLES = {
   "roles.accion.cuenta_corriente.aplicar_saldo_a_favor": nombre(
     "Aplicar el saldo a favor de un cliente",
   ),
+  "roles.accion.cuenta_corriente.deshacer_saldo_a_favor": nombre("Deshacer un saldo aplicado"),
   "roles.accion.cuenta_corriente.anular_cobranza_a_cuenta": nombre("Anular una cobranza a cuenta"),
   "roles.accion.transformaciones.ver": nombre("Ver las órdenes de producción"),
   "roles.accion.transformaciones.abrir": nombre("Abrir una orden de producción"),

@@ -155,18 +155,21 @@ export const avisoDeConsumoSinCobertura = (insumos: readonly string[]): string =
 
 /** Con muchos productos el aviso empujaba «Nueva venta» fuera de la pantalla del teléfono: se nombran estos y el resto se cuenta. */
 const NOMBRES_EN_EL_AVISO = 5;
-
-/** «No se descontó stock de: Milanesa. …» (dueño, 29/12/2026): qué pasó, qué se puede hacer y quién lo resuelve. */
-export const avisoDeStockNoDescontado = (productos: readonly string[]): string => {
+const losPrimerosYElResto = (productos: readonly string[]): string => {
   const primeros = productos.slice(0, NOMBRES_EN_EL_AVISO).join(", ");
   const resto = productos.length - NOMBRES_EN_EL_AVISO;
-  return texto({}, "stock.cobertura.no_descontado", {
-    productos:
-      resto > 0
-        ? `${primeros} ${texto({}, "stock.cobertura.y_mas", { cantidad: String(resto) })}`
-        : primeros,
-  });
+  return resto > 0
+    ? `${primeros} ${texto({}, "stock.cobertura.y_mas", { cantidad: String(resto) })}`
+    : primeros;
 };
+
+/** «No se descontó stock de: Milanesa. …» (dueño, 29/12/2026): qué pasó, qué se puede hacer y quién lo resuelve. */
+export const avisoDeStockNoDescontado = (productos: readonly string[]): string =>
+  texto({}, "stock.cobertura.no_descontado", { productos: losPrimerosYElResto(productos) });
+
+/** «El stock volvió a productos ocultos: Milanesa. …» (DEC-STK-041): sirve para uno o varios. */
+export const avisoDeStockAOcultos = (productos: readonly string[]): string =>
+  texto({}, "ventas.ticket.stock_a_oculto", { productos: losPrimerosYElResto(productos) });
 
 /** El rótulo de un dato: «Cupón (opcional)», como en la maqueta de los datos del cobro (el texto «(opcional)» ya lleva sus paréntesis). */
 export const rotuloDeUnDato = (dato: string, opcional: string): string => `${dato} ${opcional}`;

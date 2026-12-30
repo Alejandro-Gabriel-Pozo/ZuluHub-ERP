@@ -1,3 +1,4 @@
+import type { Importe, TicketAnuladoParaLaPantalla } from "./ticket-anulado-para-la-pantalla";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import type { OpcionesDeCobro } from "../modulos/caja/publico";
@@ -37,8 +38,6 @@ export type DependenciasDeCobrarWeb = Readonly<{
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
-
-type Importe = Readonly<{ moneda: string; monto: string }>;
 
 import { sinAusentes } from "./sin-ausentes";
 
@@ -308,23 +307,7 @@ export function presentarLaVentaCobrada(venta: {
 // Anular desde el resultado
 // ---------------------------------------------------------------------------------------------------------------
 
-export type TicketAnuladoParaLaPantalla = Readonly<{
-  ticketId: string;
-  numero: number;
-  estado: "ANULADO";
-  numeroDeCorreccion: number;
-  /** Lo que el servidor devolvió en caja al anular un ticket cobrado (por medio); `null` si el ticket no estaba cobrado. */
-  devolucion: Readonly<{
-    devolucionId: string | null;
-    total: Importe;
-    lineas: readonly Readonly<{
-      medioDePagoId: string;
-      cuentaDeCobroId: string | null;
-      importe: Importe;
-    }>[];
-  }> | null;
-  yaExistia: boolean;
-}>;
+export type { TicketAnuladoParaLaPantalla };
 
 /**
  * Anula el ticket recién cobrado (decisión 172: «anular todo» con motivo). Idempotente por la clave y el `ejemplarNuevoId` de la pantalla. La sucursal la fija el servidor y la valida el caso de uso: un ticket de otra sucursal
@@ -360,6 +343,7 @@ export function anularElTicket(
               })),
             },
       yaExistia: anulado.yaExistia,
+      productosOcultos: anulado.productosOcultos,
     }),
   );
 }

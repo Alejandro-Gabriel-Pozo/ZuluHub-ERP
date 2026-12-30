@@ -3,7 +3,9 @@ import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import {
   RUTA_DE_LA_CUENTA_CORRIENTE,
   rutaDeLaFichaDeCuenta,
+  RUTA_DE_COBRAR_DEUDA,
 } from "../../apps/web/ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
+import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { sembrarTicketsACuenta, type TicketsACuentaSembrados } from "./apoyo/tickets-a-cuenta";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
@@ -158,6 +160,111 @@ describe.skipIf(base === null)(
       await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/saldo-a-favor`);
       await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/anular-cobranza/${ingresoId}`);
       expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("recepción (A-119): menú → «Cobrar deuda» → «Aplicar saldo a favor»; aplica, no puede deshacer y no se le ofrece la cuenta", async () => {
+      const c = sembrado.clienteId;
+      // El gerente deja $500 a favor y una deuda nueva: las tres de antes suman $3.000.
+      await ir(`${RUTA_DE_LA_CUENTA_CORRIENTE}/${c}/cobrar-a-cuenta`);
+      await pagina.getByRole("textbox", { name: "Importe" }).fill("3500");
+      await pagina.getByRole("button", { name: "Cobrar $ 3.500,00", exact: true }).click();
+      await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
+      await sembrarTicketsACuenta(mundo, {
+        precio: "1000.00",
+        cantidad: 1,
+        mismoCliente: { clienteId: c, clienteNombre: sembrado.clienteNombre },
+      });
+      const imputadoAntes = Number(await imputadoAFavor());
+
+      // Desde acá la persona es OPERADOR de la sucursal.
+      const [fila] = await consulta<{ persona_id: string; sucursal: string }>(
+        `select m.persona_id, s.id as sucursal from membresia m join sucursal s on s.empresa_id = m.empresa_id
+          where m.empresa_id = $1 limit 1`,
+        [mundo.empresa],
+      );
+      const dueno = mundo.mundo.dueno;
+      await dueno.query("begin");
+      await dueno.query("set local session_replication_role = replica");
+      await dueno.query(
+        "update membresia set rol = 'OPERADOR' where empresa_id = $1 and persona_id = $2",
+        [mundo.empresa, fila?.persona_id],
+      );
+      await dueno.query("commit");
+      await crearAsignacionDeBase(
+        dueno,
+        mundo.empresa,
+        fila?.persona_id as string,
+        fila?.sucursal as string,
+      );
+
+      await releerEnOtraPestana();
+      await ir(RUTA_DE_COBRAR_DEUDA);
+      await pagina.getByRole("searchbox", { name: "Buscar cliente" }).fill("agencia");
+      await pagina.getByRole("button", { name: "Buscar", exact: true }).click();
+      await pagina.getByRole("link", { name: sembrado.clienteNombre, exact: true }).click();
+      await pagina.getByRole("link", { name: "Aplicar saldo a favor", exact: true }).click();
+      await pagina.waitForURL(`**${RUTA_DE_COBRAR_DEUDA}/${c}/saldo-a-favor`);
+      await pagina.waitForLoadState("networkidle");
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      expect(await pagina.getByRole("link", { name: "Ver cuenta" }).count()).toBe(0);
+      const saldoAFavor = pagina.getByRole("combobox", { name: "Saldo a favor", exact: true });
+      const unico = pagina.getByRole("option", { name: /^\d{2}\/\d{2}\/\d{4} · \$ 500,00$/ });
+      await saldoAFavor.selectOption((await unico.getAttribute("value")) ?? "");
+      const deuda = pagina.getByRole("combobox", { name: "Deuda a la que se aplica" });
+      await deuda.selectOption({ index: 1 });
+      await pagina.getByRole("textbox", { name: "Importe a aplicar" }).fill("300");
+      await pagina.getByRole("button", { name: "Aplicar", exact: true }).dblclick();
+      await pagina.getByText("$ 200,00", { exact: true }).waitFor();
+      await expect.poll(async () => Number(await imputadoAFavor())).toBe(imputadoAntes + 300);
+      expect(
+        await pagina.getByRole("button", { name: "Deshacer", exact: true }).first().isDisabled(),
+      ).toBe(true);
+      // «Volver» regresa a la hoja de ese cliente (no a la ficha, que no puede ver) y ahí se cobra el resto.
+      await pagina.getByRole("link", { name: "Volver", exact: true }).click();
+      await pagina.waitForURL(`**${RUTA_DE_COBRAR_DEUDA}/${c}`);
+      await pagina.getByText("Total que debe", { exact: true }).waitFor();
+      await pagina.waitForLoadState("networkidle");
+      await pagina.getByRole("textbox", { name: "Importe" }).fill("100");
+      await pagina.getByRole("button", { name: "Cobrar $ 100,00", exact: true }).click();
+      const otraVez = pagina.getByRole("button", { name: "Sí, cobrar", exact: true });
+      await otraVez
+        .or(pagina.getByText("Cobro registrado", { exact: true }))
+        .first()
+        .waitFor();
+      if (await otraVez.isVisible()) await otraVez.click();
+      await pagina.getByText("Cobro registrado", { exact: true }).waitFor();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("dos pestañas: la segunda pide más de lo que quedó; el rechazo queda a la vista con el saldo nuevo y lo elegido", async () => {
+      const ruta = `${RUTA_DE_COBRAR_DEUDA}/${sembrado.clienteId}/saldo-a-favor`;
+      const elegirYEscribir = async (p: Page, monto: string) => {
+        const combo = p.getByRole("combobox", { name: "Saldo a favor", exact: true });
+        await combo.selectOption({ index: 1 });
+        await p
+          .getByRole("combobox", { name: "Deuda a la que se aplica" })
+          .selectOption({ index: 1 });
+        await p.getByRole("textbox", { name: "Importe a aplicar" }).fill(monto);
+      };
+      // Quedan $200 a favor; las dos pestañas se abren con ese saldo.
+      await ir(ruta);
+      const segunda = await contexto.newPage();
+      await segunda.goto(`${mundo.url}${ruta}`);
+      await segunda.waitForLoadState("networkidle");
+      await elegirYEscribir(segunda, "200");
+      await elegirYEscribir(pagina, "150");
+      await pagina.getByRole("button", { name: "Aplicar", exact: true }).click();
+      await pagina.getByText("$ 50,00", { exact: true }).waitFor();
+      const imputado = await imputadoAFavor();
+
+      await segunda.getByRole("button", { name: "Aplicar", exact: true }).click();
+      await segunda.getByText("$ 50,00", { exact: true }).waitFor();
+      await segunda.getByRole("alert").first().waitFor();
+      expect(
+        await segunda.getByRole("textbox", { name: "Importe a aplicar" }).inputValue(),
+      ).toContain("200");
+      expect(await imputadoAFavor()).toBe(imputado);
+      await segunda.close();
     });
   },
 );

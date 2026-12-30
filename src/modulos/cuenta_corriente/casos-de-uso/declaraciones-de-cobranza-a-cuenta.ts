@@ -49,7 +49,7 @@ export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
     },
   },
   deshacerAplicacionDeSaldoAFavor: {
-    accion: "cuenta_corriente.aplicar_saldo_a_favor",
+    accion: "cuenta_corriente.deshacer_saldo_a_favor",
     repeticion: {
       regla: "CLAVE_DE_IDEMPOTENCIA",
       prueba: {
@@ -64,6 +64,8 @@ export const DECLARACIONES_DE_COBRANZA_A_CUENTA = {
 export const DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA = {
   previsualizarCobranzaACuenta: { accion: "cuenta_corriente.cobrar_a_cuenta" },
   saldoAFavorDelCliente: { accion: "cuenta_corriente.ver" },
+  // La hoja de «Aplicar saldo a favor» pide la acción de aplicar, no la de ver la cuenta (recepción, A-119): solo deudas abiertas y saldo a favor de sus sucursales.
+  hojaParaAplicarSaldo: { accion: "cuenta_corriente.aplicar_saldo_a_favor" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
 
 /** «Cobrar deuda» (DEC-CCL-030): buscar quién debe y ver su hoja piden la acción de cobrar a cuenta, no la de ver la cuenta. */
