@@ -171,6 +171,7 @@ async function registrarSalidaDeLoPedido(
     unidadDeVentaId: l.unidadDeVentaId,
     variante: l.varianteId === null ? null : (elegidas.valor.variantes.get(l.varianteId) ?? null),
     opciones: l.opcionIds.map((id) => elegidas.valor.opciones.get(id) as OpcionElegida),
+    ...(l.renglon === undefined ? {} : { renglon: l.renglon }),
   }));
   const posible = explotarLoQueSePueda({
     lineas: aVender,
@@ -188,6 +189,12 @@ async function registrarSalidaDeLoPedido(
     }
   }
   const { explosion } = posible.valor;
+  const [noSale] = posible.valor.sinDescontar;
+  if (entrada.exigirTodo === true && noSale !== undefined) {
+    return err(
+      noSale.motivo === "SIN_DEPOSITO_DE_VENTA" ? "DEPOSITO_NO_ENCONTRADO" : noSale.motivo,
+    );
+  }
   // Un plato compartido sale aparte: sus avisos se juntan en el ejemplar de la venta.
   const deLaVenta = "ejemplarDeLaVenta" in entrada ? leerId(entrada.ejemplarDeLaVenta) : null;
   // «Avisa y cobra»: lo que la receta no deja descontar queda anotado, en la misma transacción.

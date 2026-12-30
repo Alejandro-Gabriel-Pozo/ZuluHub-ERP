@@ -216,6 +216,8 @@ export type CobroDeLaFicha = Readonly<{
 
 export type FichaDelTicketDelDia = Readonly<{
   ticketId: string;
+  /** Facturado y devuelto por encima de sus notas de crédito (DEC-CAJ-165). */
+  notaDeCreditoPendiente?: true;
   sucursalId: string;
   /** La mesa de la que es el ticket (entera o una parte); `null` si no es de una mesa. */
   mesa: MesaDeLaCuenta;
@@ -279,6 +281,10 @@ export async function fichaDelTicketDelDia(
   const anticipo = await anticipoDeLaAnulacion(tx, contexto, t, ficha.cobranza?.id ?? null);
   const facturados = await facturadosDe(tx, contexto, dependencias, [t.id]);
   if (!facturados.ok) return facturados;
+  const faltaLaNota =
+    ficha.cobranza !== null &&
+    facturados.valor.has(t.id) &&
+    (await tx.notaDeCreditoPendiente(contexto.empresaId, ficha.cobranza.id));
   const clientes = await clientesDe(tx, contexto, [
     { ticketId: t.id, cargadoAParteId: t.cargadoAParteId },
   ]);
@@ -322,6 +328,7 @@ export async function fichaDelTicketDelDia(
     numero: t.numero,
     numeroDeCorreccion: numeroDeCorreccion(t.ejemplarVigente),
     estado: t.estado,
+    ...(faltaLaNota ? { notaDeCreditoPendiente: true as const } : {}),
     fechaNegocio: t.fechaNegocio,
     ejemplarVigenteId: vigente.id,
     totalOriginal: importe(original.total),

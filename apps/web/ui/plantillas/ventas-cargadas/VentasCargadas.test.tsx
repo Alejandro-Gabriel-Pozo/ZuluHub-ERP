@@ -31,12 +31,14 @@ const SOLO_VER = {
   exportar: false,
   anular: false,
   corregir: false,
+  vincularCobros: false,
 };
 const NADA = {
   ver: false,
   cargar: false,
   anular: false,
   corregir: false,
+  vincularCobros: false,
   administrarPuntos: false,
   administrarConceptos: false,
   importar: false,

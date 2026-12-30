@@ -1,6 +1,7 @@
 import "server-only";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
+  fijarElControlDeLote,
   fijarElControlDeStock,
   verElControlDeStock,
   verLaExistenciaPropia,
@@ -28,7 +29,7 @@ const dependencias: DependenciasDeControlDeStockWeb = {
 export function cargarElControlDeStock(
   contexto: ContextoOperativo,
   productoId: string,
-): Promise<Respuesta<Readonly<{ controlado: boolean }>>> {
+): Promise<Respuesta<Readonly<{ controlado: boolean; porLote: boolean }>>> {
   return verElControlDeStock(dependencias, contexto, productoId);
 }
 
@@ -44,6 +45,11 @@ export function fijarElControl(
     controlado,
     ...(confirmarCuentasAbiertas ? { confirmarCuentasAbiertas } : {}),
   });
+}
+
+/** Fija (no alterna) el control por lote del producto; repetirlo no duplica nada. */
+export function fijarElLote(contexto: ContextoOperativo, productoId: string, porLote: boolean) {
+  return fijarElControlDeLote(dependencias, contexto, { productoId, porLote });
 }
 
 /** La existencia propia de un producto con stock propio, o `null` si no se pudo saber (la franja no muestra número). Solo lectura. */

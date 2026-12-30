@@ -3,7 +3,13 @@ import {
   crearRepositorioDeNotasAplicadas,
   type CuentaDelClienteDb,
 } from "../modulos/cuenta_corriente/publico";
-import type { FacturacionDeLaCobranza } from "../modulos/caja/publico";
+import {
+  crearRepositorioDeMovimientosDeDinero,
+  devueltoDeLaCobranza,
+  quedaNotaDeCreditoPendiente,
+  type CajaDb,
+  type FacturacionDeLaCobranza,
+} from "../modulos/caja/publico";
 import {
   crearLecturasDeComprobantes,
   facturacionDeComprobantes,
@@ -48,5 +54,19 @@ export function armarFacturacionDeLaCobranza(
       acreditadoFirme: f.acreditadoFirme,
       puestoAFavor: asignado,
     };
+  };
+}
+
+/** Para la ficha del ticket: si de esta cobranza falta la nota de crédito. Es una lectura, con lo mismo que mira el tope al devolver. */
+export function armarNotaDeCreditoPendiente(
+  db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
+): (empresa: EmpresaId, cobranzaId: string) => Promise<boolean> {
+  const facturacion = armarFacturacionDeLaCobranza(db);
+  const movimientosDeDinero = crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>());
+  return async (empresa, cobranzaId) => {
+    const f = await facturacion(empresa, cobranzaId);
+    if (f === null || !f.facturado) return false;
+    const { total } = await devueltoDeLaCobranza({ movimientosDeDinero }, empresa, cobranzaId);
+    return quedaNotaDeCreditoPendiente({ ...f, devuelto: total });
   };
 }

@@ -474,7 +474,7 @@ describe.skipIf(base === null)(
       await conRol("GERENTE");
     });
 
-    it("el detalle: tipo y número, fecha, cliente, sucursal, total, conceptos, notas e historia con el correo; el anulado dice por cuál se reemplazó; sin botones", async () => {
+    it("el detalle: tipo y número, fecha, cliente, sucursal, total, conceptos, notas e historia con el correo; el anulado dice por cuál se reemplazó; solo «Elegir cobros»", async () => {
       await ir(`/ventas-cargadas/${facturaNueva}`);
       expect(await pagina.getByRole("heading", { level: 1 }).allTextContents()).toEqual([
         "Factura A 00007-00000430",
@@ -492,7 +492,10 @@ describe.skipIf(base === null)(
       }
       await pagina.getByText("Corregido por", { exact: false }).first().waitFor();
       await pagina.getByText("Motivo: El número del papel es el 430", { exact: false }).waitFor();
-      expect(await pagina.getByRole("main").getByRole("button").count()).toBe(0);
+      // El único botón es «Elegir cobros» (CVC-3): la factura no tiene ningún cobro vinculado.
+      expect(await pagina.getByRole("main").getByRole("button").allTextContents()).toEqual([
+        "Elegir cobros",
+      ]);
       await sinViolacionesDeAxe();
       // Desde la lista se llega a este mismo detalle con un toque.
       await ir("/ventas-cargadas");

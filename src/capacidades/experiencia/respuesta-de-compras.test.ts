@@ -21,6 +21,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
       COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
       COMPRAS_RESULTADO_DEMASIADO_GRANDE: "compras.exportacion.demasiado_grande",
+      COMPRAS_GASTO_RUBRO_SIN_IMPORTE: "compras.gasto.rubro_sin_importe",
       COMPRAS_AJUSTE_CON_REINTEGRO: "compras.cuenta.error_ajuste_con_reintegro",
       COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
       COMPRAS_CUIT_REQUERIDO: "compras.error.cuit_requerido",
@@ -99,6 +100,9 @@ describe("códigos públicos de compras", () => {
     );
     expect(texto("COMPRAS_RESULTADO_DEMASIADO_GRANDE")).toBe(
       "El resultado es demasiado grande y no se generó. Elegí un período más corto.",
+    );
+    expect(texto("COMPRAS_GASTO_RUBRO_SIN_IMPORTE")).toBe(
+      "Cada rubro tiene que llevar algo del gasto. Revisá los porcentajes.",
     );
     expect(texto("COMPRAS_AJUSTE_CON_REINTEGRO")).toBe(
       "Este ajuste tiene un reintegro. Primero anulá el reintegro.",
