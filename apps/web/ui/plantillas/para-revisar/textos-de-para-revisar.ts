@@ -23,6 +23,7 @@ export function textosDeParaRevisar() {
       LIMITE_SUPERADO: texto({}, "para_revisar.tipo.limite_superado"),
       A_CUENTA_CORRIENTE: texto({}, "ventas.anulaciones.a_cuenta_corriente"),
       CUENTA_MOSTRADA: texto({}, "ventas.anulaciones.cuenta_mostrada"),
+      MEDIO_CORREGIDO: texto({}, "para_revisar.tipo.medio_corregido"),
     },
   } as const;
 }

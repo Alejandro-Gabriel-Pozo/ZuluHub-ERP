@@ -30,6 +30,10 @@ const DEL_DUENO: FuenteDeTexto = {
   decidio: "el dueño (29/12/2026): la lista «Para revisar»",
   donde: "acta A-94, punto 15 (DEC-AUD-008)",
 };
+const DEL_PADRE: FuenteDeTexto = {
+  decidio: "el orquestador, por delegación del dueño (29/12/2026)",
+  donde: "DEC-AUD-016 (acta A-97)",
+};
 const DESCRIPTIVO: FuenteDeTexto = {
   decidio: "la sesión: rótulo descriptivo, pendiente de OK",
   donde: "DEC-AUD-019",
@@ -96,6 +100,7 @@ export const FICHA_DE_PARA_REVISAR = {
     "para_revisar.tipo.efectivo_negativo": de(DESCRIPTIVO, "tipo"),
     "para_revisar.tipo.sin_identificar": de(DESCRIPTIVO, "tipo"),
     "para_revisar.tipo.limite_superado": de(DESCRIPTIVO, "tipo"),
+    "para_revisar.tipo.medio_corregido": de(DEL_PADRE, "tipo"),
     "para_revisar.vacio": de(DESCRIPTIVO, "estado vacío"),
   },
   estadoDeLaFicha: "EN_CONSTRUCCION",

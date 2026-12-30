@@ -15,6 +15,7 @@ export const TIPOS_PARA_REVISAR = [
   "LIMITE_SUPERADO",
   "A_CUENTA_CORRIENTE",
   "CUENTA_MOSTRADA",
+  "MEDIO_CORREGIDO",
 ] as const;
 export type TipoParaRevisar = (typeof TIPOS_PARA_REVISAR)[number];
 
@@ -118,9 +119,16 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
               and coalesce(a.despues ->> 'motivo', '') <> all(${MOTIVOS_QUE_NO_SON_ANULACION}::text[])
               and exists (select 1 from cuenta_mostrada v
                            where v.empresa_id = c.empresa_id and v.cuenta_id = c.id and v.mostrada_en < c.resuelta_en)
+           union all
+           -- Un cobro en efectivo pasado a otro medio (A-94 p.20 y A-112 p.23): el motivo es obligatorio al corregir.
+           select 'MEDIO_CORREGIDO', r.motivo, null, r.sucursal_id
+             from correccion_de_medio r
+             join medio_de_pago p on p.empresa_id = r.empresa_id and p.id = r.medio_antes_id
+            where a.accion = 'CORRECCION_DE_MEDIO_REGISTRADA' and r.empresa_id = a.empresa_id and r.id = a.entidad_id::uuid
+              and p.tipo = 'EFECTIVO'
          ) x
          where a.empresa_id = ${empresa}
-           and a.accion in ('CONTROL_EXCEPCION', 'cuenta_corriente.aprobar_exceso', 'TICKET_ANULADO', 'LINEA_ANULADA', 'CUENTA_ANULADA')
+           and a.accion in ('CONTROL_EXCEPCION', 'cuenta_corriente.aprobar_exceso', 'TICKET_ANULADO', 'LINEA_ANULADA', 'CUENTA_ANULADA', 'CORRECCION_DE_MEDIO_REGISTRADA')
            and x.sucursal_id = ${sucursal} and x.tipo is not null
            and (${antesDe}::bigint is null or a.id < ${antesDe}::bigint)
          order by a.id desc

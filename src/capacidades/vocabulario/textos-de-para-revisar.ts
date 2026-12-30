@@ -41,6 +41,11 @@ export const TEXTOS_DE_PARA_REVISAR = {
     usos: USOS,
     fuente: DESCRIPTIVOS,
   },
+  "para_revisar.tipo.medio_corregido": {
+    porDefecto: "Cobro en efectivo cambiado a otro medio",
+    usos: USOS,
+    fuente: { decision: "DEC-AUD-016" },
+  },
   "para_revisar.vacio": {
     porDefecto: "No hay nada para revisar.",
     usos: USOS,

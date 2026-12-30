@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearConsultasDeRevision, FILAS_POR_PAGINA } from "../../src/modulos/revision/publico";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
-import { nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
+import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
 /**
  * «Para revisar» contra una base real. Previene: una bandeja que muestre lo de otra empresa o de una sucursal sin permiso, que la vea quien no
@@ -24,9 +24,7 @@ describe.skipIf(base === null)("Para revisar", () => {
     otraEmpresa = await m.escenario();
     await m.cajaAbierta(e);
     consultas = crearConsultasDeRevision({
-      transacciones: m.entorno as unknown as Parameters<
-        typeof crearConsultasDeRevision
-      >[0]["transacciones"],
+      transacciones: m.entorno,
       reglas: m.reglas,
     });
   });
@@ -89,14 +87,45 @@ describe.skipIf(base === null)("Para revisar", () => {
     );
     const despues = { ...e.gerente, ahora: new Date(e.gerente.ahora.getTime() + 60_000) };
     valorDe(await m.casos.anularLinea(despues, { cuentaId, lineaId, motivo: "Se arrepintió" }));
+    // Un cobro en efectivo pasado a otro medio: la corrección se siembra sin disparadores (su caso de uso se prueba en caja).
+    const efectivo = await uno(
+      "select id from medio_de_pago where empresa_id = $1 and tipo = 'EFECTIVO' limit 1",
+      [e.empresa],
+    );
+    const correccion = randomUUID();
+    await m.dueno.query("begin");
+    await m.dueno.query("set local session_replication_role = replica");
+    await m.dueno.query(
+      `insert into correccion_de_medio (id, empresa_id, cobro_id, secuencia, sucursal_id, fecha_negocio, medio_antes_id, medio_despues_id,
+         motivo, corregido_en, corregido_por, clave_idempotencia, huella)
+       values ($1, $2, gen_random_uuid(), 1, $3, current_date, $4, gen_random_uuid(), 'Era con tarjeta', now(), $5, $6, $7)`,
+      [
+        correccion,
+        e.empresa,
+        e.sucursal,
+        efectivo,
+        e.gerente.personaId,
+        nuevaClave(),
+        "a".repeat(64),
+      ],
+    );
+    await m.dueno.query("commit");
+    await auditar(
+      e.empresa,
+      "CORRECCION_DE_MEDIO_REGISTRADA",
+      "correccion_de_medio",
+      correccion,
+      {},
+    );
+
     // Un registro cuyo documento no existe no se muestra: no se puede saber de qué sucursal es.
     await auditar(e.empresa, "CONTROL_EXCEPCION", "movimiento_de_dinero", randomUUID(), {
       control: "caja.salida_sin_identificar",
     });
 
     const pagina = valorDe(await consultas.paraRevisar(e.gerente, { sucursalId: e.sucursal }));
-    expect(pagina.filas.map((f) => f.tipo)).toEqual(["CUENTA_MOSTRADA"]);
-    expect(pagina.filas[0]?.actorPersonaId).toBe(e.gerente.personaId);
+    expect(pagina.filas.map((f) => f.tipo)).toEqual(["MEDIO_CORREGIDO", "CUENTA_MOSTRADA"]);
+    expect(pagina.filas[1]?.actorPersonaId).toBe(e.gerente.personaId);
     expect(pagina.siguiente).toBeNull();
 
     const enLaOtra = valorDe(
@@ -143,7 +172,7 @@ describe.skipIf(base === null)("Para revisar", () => {
         antesDe: primera.siguiente as string,
       }),
     );
-    expect(segunda.filas.map((f) => f.tipo)).toEqual(["CUENTA_MOSTRADA"]);
+    expect(segunda.filas.map((f) => f.tipo)).toEqual(["MEDIO_CORREGIDO", "CUENTA_MOSTRADA"]);
     expect(segunda.siguiente).toBeNull();
   });
 });
