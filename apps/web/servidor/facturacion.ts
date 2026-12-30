@@ -2,6 +2,7 @@ import "server-only";
 import { buscarClientesDelDirectorio } from "./directorio";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import { aRespuestaDeExcepcion } from "../../../src/composicion/a-respuesta";
 import { logoDeImpresion, type FormatoDelLogo } from "../../../src/composicion/logo-de-impresion";
@@ -117,9 +118,18 @@ export function emitirLaFactura(entrada: unknown) {
 }
 
 export function emitirLaNotaDeCredito(entrada: unknown) {
-  return conLaEmpresa(async (contexto) =>
-    conIntentoInmediato(contexto, await emitirNotaDeCredito(dependencias, contexto, entrada)),
-  );
+  return conLaEmpresa(async (contexto) => {
+    const emitida = await emitirNotaDeCredito(dependencias, contexto, entrada);
+    if (emitida.ok) return conIntentoInmediato(contexto, emitida);
+    // Sin permiso se dice cuál falta (DEC-PAN-138).
+    return {
+      ok: false,
+      error: await errorConElPermisoQueFalta(contexto, emitida.error, [
+        "notas_de_credito.emitir",
+        "comprobantes.ver",
+      ]),
+    } as const;
+  });
 }
 
 export function emitirLaNotaDeDebito(entrada: unknown) {

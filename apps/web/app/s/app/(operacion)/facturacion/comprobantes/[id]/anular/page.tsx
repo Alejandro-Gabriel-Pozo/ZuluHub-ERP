@@ -4,6 +4,7 @@ import { FORMA_DE_ID } from "../../../../../../../../pantallas/comprobante-por-i
 import { pantallaDeOperacion } from "../../../../../../../../pantallas/operacion";
 import { verElComprobante } from "../../../../../../../../servidor/facturacion";
 import { puedeEmitirNotasDeCredito } from "../../../../../../../../servidor/modulos";
+import { errorConElPermisoQueFalta } from "../../../../../../../../servidor/permisos-de-la-persona";
 import { ErrorDelDetalle } from "../../../../../../../../ui/patrones/ErrorDelDetalle";
 import { aFacturaParaAnular } from "../../../../../../../../ui/plantillas/facturacion/eleccion-de-anulacion";
 import { AvisoDeNotaEnTramite } from "../../../../../../../../ui/plantillas/facturacion/AvisoDeNotaEnTramite";
@@ -33,10 +34,20 @@ export default async function PaginaDeAnularComprobante({
       return <ErrorDelDetalle error={errorDeCodigo("FISCAL_COMPROBANTE_NO_ENCONTRADO")} />;
     }
     if (!(await puedeEmitirNotasDeCredito(contexto))) {
-      return <ErrorDelDetalle error={errorDeCodigo("SIN_PERMISO")} />;
+      const sinPermiso = errorDeCodigo("SIN_PERMISO");
+      return (
+        <ErrorDelDetalle
+          error={await errorConElPermisoQueFalta(contexto, sinPermiso, ["notas_de_credito.emitir"])}
+        />
+      );
     }
     const respuesta = await verElComprobante({ comprobanteId: id });
-    if (!respuesta.ok) return <ErrorDelDetalle error={respuesta.error} />;
+    if (!respuesta.ok) {
+      const error = await errorConElPermisoQueFalta(contexto, respuesta.error, [
+        "comprobantes.ver",
+      ]);
+      return <ErrorDelDetalle error={error} />;
+    }
     const noSeAnula = porQueNoSeAnula(respuesta.dato);
     if (noSeAnula !== null) return <ErrorDelDetalle error={errorDeCodigo(noSeAnula)} />;
     // Todo lo que falta ya está en trámite en ARCA: no se pide otra nota (dueño, 29/12/2026).

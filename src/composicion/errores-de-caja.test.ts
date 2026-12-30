@@ -81,7 +81,6 @@ describe("traducirErrorDeCaja", () => {
     "SIN_COBRO_PARA_DEVOLVER",
     "LINEAS_INVALIDAS",
     "LINEA_REPETIDA",
-    "DEVOLUCION_SUPERA_LO_COBRADO",
     "DEVOLUCION_NO_ENCONTRADA",
     "DEVOLUCION_YA_ANULADA",
     "DEVOLUCION_DE_TICKET_ANULADO",
@@ -108,6 +107,7 @@ describe("traducirErrorDeCaja", () => {
   it.each([
     ["SERVICIO_ABIERTO", "CAJA_SERVICIO_ABIERTO"],
     ["CAJA_SIN_EFECTIVO_SUFICIENTE", "CAJA_SIN_EFECTIVO_SUFICIENTE"],
+    ["DEVOLUCION_SUPERA_LO_COBRADO", "CAJA_DEVOLUCION_SUPERA_LO_COBRADO"],
   ])("%s sale con su texto propio (%s)", (error, codigo) => {
     expect(traducirErrorDeCaja(error)).toEqual({ codigo });
   });

@@ -1,4 +1,5 @@
 import "server-only";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ErrorPublico, Respuesta } from "../../../src/capacidades/experiencia/respuesta";
@@ -372,13 +373,19 @@ export async function anularElComprobanteDeLaPantalla(
   versionEsperada: number,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
-  const respuesta = await conLaEmpresa((contexto) =>
-    anularUnComprobante(dependencias, contexto, {
+  const respuesta = await conLaEmpresa(async (contexto) => {
+    const anulado = await anularUnComprobante(dependencias, contexto, {
       comprobanteId,
       versionEsperada,
       motivo: textoDe(datos, "motivo"),
-    }),
-  );
+    });
+    if (anulado.ok) return anulado;
+    // Sin permiso se dice cuál falta (DEC-PAN-138).
+    return {
+      ok: false,
+      error: await errorConElPermisoQueFalta(contexto, anulado.error, ["ventas_cargadas.anular"]),
+    } as const;
+  });
   if (!respuesta.ok) return { error: respuesta.error };
   revalidatePath(RUTA_DE_VENTAS_CARGADAS);
   redirect(rutaDelComprobanteCargado(comprobanteId));

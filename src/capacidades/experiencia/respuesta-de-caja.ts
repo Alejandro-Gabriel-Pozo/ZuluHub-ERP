@@ -29,6 +29,7 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
   // Dueño, 28/12/2026: al llegar al tope del ticket dice cuánto se puede devolver y por qué.
   CAJA_DEVOLUCION_SUPERA_EL_TOPE: "caja.error.devolucion_supera_el_tope",
+  CAJA_DEVOLUCION_SUPERA_LO_COBRADO: "caja.error.devolucion_supera_lo_cobrado",
   // Ingreso de dinero sin decir quién pagó: la pantalla ofrece confirmarlo. Reusa el texto aprobado «Sin identificar».
   CAJA_INGRESO_SIN_IDENTIFICAR: "caja.salida.sin_identificar",
 } as const satisfies Record<string, ClaveDeTexto>;

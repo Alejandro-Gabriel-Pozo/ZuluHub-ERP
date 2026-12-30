@@ -23,6 +23,7 @@ describe("códigos públicos de la configuración de caja", () => {
       CAJA_FUERTE_SALDO_CAMBIO: "caja.fuerte.error.saldo_cambio",
       CAJA_DEVOLUCION_REQUIERE_NOTA_DE_CREDITO: "caja.error.devolucion_requiere_nota_de_credito",
       CAJA_DEVOLUCION_SUPERA_EL_TOPE: "caja.error.devolucion_supera_el_tope",
+      CAJA_DEVOLUCION_SUPERA_LO_COBRADO: "caja.error.devolucion_supera_lo_cobrado",
       CAJA_EFECTIVO_NEGATIVO_AVISA: "caja.error.efectivo_negativo_avisa",
       CAJA_INGRESO_SIN_IDENTIFICAR: "caja.salida.sin_identificar",
     });

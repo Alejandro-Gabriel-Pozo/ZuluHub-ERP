@@ -168,6 +168,20 @@
       "decision": "DEC-CAJ-151"
     }
   },
+  "caja.error.devolucion_supera_lo_cobrado": {
+    "porDefecto": "El importe supera lo que se puede devolver.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-181"
+    }
+  },
   "caja.arqueo.explicacion_de_la_diferencia": {
     "porDefecto": "¿Por qué hay diferencia?"
   },

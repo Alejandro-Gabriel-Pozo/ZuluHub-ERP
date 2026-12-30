@@ -42,7 +42,11 @@ export async function consultarComprobanteDelTicket(
   const facturador = dependencias.facturador;
   if (facturador === undefined) return err("FACTURACION_NO_DISPONIBLE");
   const vigencia = await facturador.vigenciaEnTx(tx, contexto, [delPuntero.comprobanteId]);
-  if (!vigencia.ok) return err({ error: "FACTURACION_FALLIDA", causa: vigencia.error });
+  if (!vigencia.ok) {
+    // La falta de permiso sale como tal, para poder decir cuál falta.
+    if (vigencia.error === "SIN_PERMISO") return err("SIN_PERMISO");
+    return err({ error: "FACTURACION_FALLIDA", causa: vigencia.error });
+  }
   const estado = vigencia.valor.find((v) => v.comprobanteId === delPuntero.comprobanteId);
   // El puntero es una clave foránea hacia fiscal: un comprobante que fiscal no reconoce es una inconsistencia grave, no un caso de negocio.
   if (estado === undefined) {

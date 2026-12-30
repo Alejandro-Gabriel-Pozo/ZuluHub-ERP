@@ -375,13 +375,15 @@ describe("devolver lo cobrado", () => {
     }
   });
 
-  it("cada rechazo del negocio sale como el genérico: pasarse del tope, otra sucursal, clave reutilizada, sesión en cierre", async () => {
-    for (const rechazo of [
-      "DEVOLUCION_SUPERA_LO_COBRADO",
-      "COBRANZA_DE_OTRA_SUCURSAL",
-      "CLAVE_REUTILIZADA",
-      "SESION_EN_CIERRE",
-    ]) {
+  it("devolver más de lo que queda lo dice, sin el genérico", async () => {
+    const { d } = armar({ devolver: err("DEVOLUCION_SUPERA_LO_COBRADO") });
+    expect(codigo(await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido()))).toBe(
+      "CAJA_DEVOLUCION_SUPERA_LO_COBRADO",
+    );
+  });
+
+  it("cada rechazo del negocio sale como el genérico: otra sucursal, clave reutilizada, sesión en cierre", async () => {
+    for (const rechazo of ["COBRANZA_DE_OTRA_SUCURSAL", "CLAVE_REUTILIZADA", "SESION_EN_CIERRE"]) {
       const { d } = armar({ devolver: err(rechazo) });
       expect(codigo(await devolverLoCobrado(d, CONTEXTO, SUCURSAL, pedido()))).toBe(GENERICO);
     }

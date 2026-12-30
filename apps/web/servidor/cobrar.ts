@@ -163,6 +163,7 @@ export function anularElTicketDelMostrador(
         "tickets.corregir",
         "devoluciones.registrar",
         "consumos.anular",
+        "comprobantes.ver",
       ]),
     };
   });

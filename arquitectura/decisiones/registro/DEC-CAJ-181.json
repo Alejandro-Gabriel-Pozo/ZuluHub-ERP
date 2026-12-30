@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-181",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Devolver de un medio más de lo que queda dice «El importe supera lo que se puede devolver.»",
+  "que_cambia": "En vez del genérico, dice por qué no se puede.",
+  "donde": "Orquestador 30/12/2026. src/capacidades/vocabulario/textos-del-tope-de-devolucion.ts"
+}
