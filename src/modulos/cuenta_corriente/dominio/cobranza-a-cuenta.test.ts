@@ -12,6 +12,9 @@ import {
   ORDEN_DE_LA_DEVOLUCION_DE_LA_SENA,
   ORIGEN_DE_LA_DEVOLUCION_DE_LA_SENA,
   claveDeLaImputacionDeLaDevolucionDeSena,
+  claveDeLaImputacionDeLaRetencionDeSena,
+  ORDEN_DE_LA_RETENCION_DE_LA_SENA,
+  ORIGEN_DE_LA_RETENCION_DE_LA_SENA,
   claveDeLaAnulacionDeLaCobranzaACuenta,
   claveDeLaAplicacion,
   claveDeLaImputacionDeLaCobranzaACuenta,
@@ -327,6 +330,21 @@ describe("la devolución de una seña en el libro (0310)", () => {
     );
     expect(claveDeLaImputacionDeLaDevolucionDeSena("k")).not.toBe(
       claveDeLaImputacionDeLaDevolucionDeSena("j"),
+    );
+  });
+});
+
+describe("lo retenido de una seña en el libro (0312)", () => {
+  it("su origen, su orden y la clave de su imputación son fijos: cambiarlos reescribiría la identidad de lo ya asentado", () => {
+    expect([ORIGEN_DE_LA_RETENCION_DE_LA_SENA, ORDEN_DE_LA_RETENCION_DE_LA_SENA]).toEqual([
+      "reservas.retencion_de_sena",
+      5,
+    ]);
+    expect(claveDeLaImputacionDeLaRetencionDeSena("k")).toBe(
+      "a1389299-aa37-5613-8bee-bf9bce356e9b",
+    );
+    expect(claveDeLaImputacionDeLaRetencionDeSena("k")).not.toBe(
+      claveDeLaImputacionDeLaRetencionDeSena("j"),
     );
   });
 });

@@ -1,3 +1,4 @@
+import { fechaCivilDesdeTexto } from "../src/primitivas/tiempo/fecha-civil";
 import { ocultarSecretos } from "../src/adaptadores/postgres/describir-falla-de-base";
 import { PEDERNAL_CLAVE_CONTEXTO } from "../src/adaptadores/postgres/contexto-firmado";
 import { leerPedidoDeVercel } from "../src/adaptadores/vercel/plan-de-variables";
@@ -83,6 +84,8 @@ export type DominioDeCliente = Readonly<{
 export type PaqueteDeCliente = Readonly<{
   adminEmail: string;
   vigenteDesde: string;
+  /** Desde qué día (`AAAA-MM-DD`, Argentina) las facturas a cuenta corriente suman deuda (DEC-CCL-047): paso obligatorio del alta de quien tiene el módulo; `null` sin él. */
+  fechaDeCorte: string | null;
   marca: Readonly<{
     codigo: string;
     nombreVisible: string;
@@ -175,7 +178,16 @@ export function leerPaqueteDeCliente(
     problemas,
   );
   for (const campo of Object.keys(json)) {
-    if (!["adminEmail", "vigenteDesde", "marca", "plan", "dominios", "empresa"].includes(campo)) {
+    const CAMPOS = [
+      "adminEmail",
+      "vigenteDesde",
+      "fechaDeCorte",
+      "marca",
+      "plan",
+      "dominios",
+      "empresa",
+    ];
+    if (!CAMPOS.includes(campo)) {
       problemas.push(`${campo}: no se esperaba este campo`);
     }
   }
@@ -208,6 +220,19 @@ export function leerPaqueteDeCliente(
         "plan.modulos: tiene que ser una lista de textos (o no ir: entonces son todos los disponibles)",
       );
     }
+  }
+  // La fecha de corte es de la cuenta corriente: se pide solo a quien tiene el módulo (que la tenga o no lo decide el negocio).
+  const conCuentaCorriente = modulos.includes("cuenta_corriente");
+  const fechaDeCorte = json["fechaDeCorte"] ?? null;
+  if (conCuentaCorriente && fechaDeCorte === null) {
+    problemas.push("fechaDeCorte: falta (obligatoria con el módulo cuenta_corriente)");
+  } else if (!conCuentaCorriente && fechaDeCorte !== null) {
+    problemas.push("fechaDeCorte: no se esperaba este campo sin el módulo cuenta_corriente");
+  } else if (
+    conCuentaCorriente &&
+    (typeof fechaDeCorte !== "string" || !fechaCivilDesdeTexto(fechaDeCorte).ok)
+  ) {
+    problemas.push("fechaDeCorte: tiene que ser una fecha AAAA-MM-DD");
   }
   if (!esObjeto(planCrudo?.["perillas"])) problemas.push("plan.perillas: tiene que ser un objeto");
   for (const campo of Object.keys(planCrudo ?? {})) {
@@ -271,6 +296,7 @@ export function leerPaqueteDeCliente(
     paquete: {
       adminEmail: raiz["adminEmail"] as string,
       vigenteDesde: raiz["vigenteDesde"] as string,
+      fechaDeCorte: fechaDeCorte as string | null,
       marca: marca as PaqueteDeCliente["marca"],
       plan: {
         ...(planBase as { codigo: string; nombreComercial: string }),
@@ -311,6 +337,8 @@ export function problemasDelSecretoPersonal(texto: string | undefined): readonly
 export const MINUTOS_HASTA_QUE_RIGE_LA_MARCA = 6;
 
 const CAMPOS_DEL_ARCHIVO = ["marca", "plan", "dominios", "zonaHoraria", "moneda"] as const;
+/** Va o no según los módulos del plan: lo decide `leerPaqueteDeCliente`. */
+const CAMPO_DE_LA_CUENTA_CORRIENTE = "fechaDeCorte";
 
 /**
  * Arma el paquete COMPLETO del alta con tres fuentes: el secreto (solo lo personal), el archivo versionado del cliente (marca, plan, perillas, módulos, dominios, zona horaria y moneda) y el reloj de la
@@ -343,7 +371,10 @@ export function armarPaqueteDeCliente(
   const problemas: string[] = [];
   const datos = leerSeccion(personal, nombre, CAMPOS_PERSONALES, [], problemas);
   for (const campo of Object.keys(archivo)) {
-    if (!(CAMPOS_DEL_ARCHIVO as readonly string[]).includes(campo)) {
+    if (
+      campo !== CAMPO_DE_LA_CUENTA_CORRIENTE &&
+      !(CAMPOS_DEL_ARCHIVO as readonly string[]).includes(campo)
+    ) {
       problemas.push(`archivo del cliente: ${campo}: no se esperaba este campo`);
     }
   }
@@ -371,6 +402,7 @@ export function armarPaqueteDeCliente(
     JSON.stringify({
       adminEmail: datos["adminEmail"],
       vigenteDesde,
+      fechaDeCorte: archivo["fechaDeCorte"],
       marca: archivo["marca"],
       plan: archivo["plan"],
       dominios: dominiosDelArchivo.map((d) => ({ ...(d as Objeto), verificadoEn: instante })),
@@ -397,6 +429,7 @@ type Contexto = {
   /** El id del dominio de cada host, a medida que se agregan. */
   dominioIds: Record<string, string>;
   empresaId: string;
+  tenantId: string;
 };
 
 type Paso = Readonly<{
@@ -561,8 +594,10 @@ export function pasosDeAltaDeCliente(p: PaqueteDeCliente, codigo: string): reado
     }),
     leer: (d, c) => {
       const id = idDe(d, "empresaId");
-      if (id === null) return false;
+      const tenant = idDe(d, "tenantId");
+      if (id === null || tenant === null) return false;
       c.empresaId = id;
+      c.tenantId = tenant;
       return true;
     },
   });
@@ -576,6 +611,33 @@ export function pasosDeAltaDeCliente(p: PaqueteDeCliente, codigo: string): reado
         modulo,
       }),
     });
+  }
+  // DEC-CCL-047: la llave encendida y la fecha desde la que las facturas a cuenta suman deuda, como ajustes de la empresa (no del plan: así no cambia un plan ya publicado).
+  if (p.fechaDeCorte !== null) {
+    const corte = Number(p.fechaDeCorte.replaceAll("-", ""));
+    const ajustes = [
+      ["cargar_facturas_a_cuenta", { tipo: "INTERRUPTOR", encendida: true }],
+      ["corte_de_cargo_de_facturas", { tipo: "LIMITE", limite: corte }],
+    ] as const;
+    for (const [perilla, valor] of ajustes) {
+      const nombre = `ajustar-${perilla.replaceAll("_", "-")}`;
+      pasos.push({
+        nombre,
+        caso: "ajustarPerilla",
+        json: (c) => ({
+          claveDeIdempotencia: clave(nombre),
+          tenantId: c.tenantId,
+          empresaId: c.empresaId,
+          perilla,
+          valor,
+          vigenteDesde: p.vigenteDesde,
+          motivo: MOTIVO,
+          numeroEsperado: null,
+          reemplazaProgramada: false,
+        }),
+        delInstante: true,
+      });
+    }
   }
   return pasos;
 }
@@ -711,6 +773,7 @@ export async function altaDeCliente(entrada: EntradaDeAltaDeCliente): Promise<nu
     versionDelBorradorDeMarca: 1,
     dominioIds: Object.fromEntries(paquete.dominios.map((d) => [d.host, ID_DE_RELLENO])),
     empresaId: ID_DE_RELLENO,
+    tenantId: ID_DE_RELLENO,
   };
   const problemasDeForma: string[] = [];
   if (!emailDesdeTexto(paquete.adminEmail).ok)

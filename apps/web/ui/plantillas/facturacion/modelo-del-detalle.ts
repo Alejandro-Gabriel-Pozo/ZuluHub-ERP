@@ -72,6 +72,7 @@ export type DetalleParaMostrar = Readonly<{
   }>;
   asociado: Readonly<{ tipo: TipoVisible; numero: string; fecha: string }> | null;
   motivoDeDescarte: string | null;
+  serie?: Readonly<{ estado: "LIBRE" | "EN_CURSO" | "BLOQUEADA" }> | null;
   notasQueLoCitan: readonly Readonly<{
     id: string;
     tipo: TipoVisible;
@@ -227,7 +228,11 @@ function avisoDe(d: DiccionarioResuelto, detalle: DetalleParaMostrar): DetalleAr
       return {
         tono: "peligro",
         titulo: texto(d, "fiscal.pantalla.aviso_conflicto_titulo"),
-        lineas: [texto(d, "fiscal.pantalla.aviso_conflicto_detalle")],
+        // Con la numeración ya libre, decir que quedó bloqueada sería falso.
+        lineas:
+          detalle.serie?.estado === "LIBRE"
+            ? []
+            : [texto(d, "fiscal.pantalla.aviso_conflicto_detalle")],
       };
     case "DESCARTADO":
       return detalle.motivoDeDescarte === null

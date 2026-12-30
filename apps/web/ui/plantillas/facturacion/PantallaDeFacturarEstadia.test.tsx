@@ -428,3 +428,15 @@ describe("facturar una estadía a cuenta corriente", () => {
     });
   });
 });
+
+describe("facturar una estadía sin fecha de corte (DEC-CCL-047)", () => {
+  it("avisa en «Revisar», donde se toca «Emitir factura», y deja seguir", async () => {
+    await render(pantalla({ directorio: null }));
+    await userEvent.click(page.getByRole("checkbox", { name: /^cuenta corriente$/i }));
+    await userEvent.click(boton("Siguiente"));
+    await expect.element(boton("Emitir factura")).toBeEnabled();
+    await expect
+      .element(page.getByText("Esta factura no suma deuda en la cuenta del cliente."))
+      .toBeVisible();
+  });
+});

@@ -169,6 +169,19 @@ export function crearColaDePostgres(db: Kysely<ColaDb>): ColaDeTrabajos {
       return filas.map((f) => f.id);
     },
 
+    async causaPendiente(ids) {
+      if (ids.length === 0) return null;
+      const fila = await db
+        .selectFrom("trabajo")
+        .select("ultimo_error")
+        .where("id", "in", [...ids])
+        .where("estado", "in", ["PENDIENTE", "FALLIDO"])
+        .where("ultimo_error", "is not", null)
+        .limit(1)
+        .executeTakeFirst();
+      return fila?.ultimo_error ?? null;
+    },
+
     async idsPorClaves(empresa, claves) {
       if (claves.length === 0) return [];
       const filas = await db
