@@ -280,3 +280,12 @@ describe("devoluciones, ingresos de dinero y caja fuerte: cada error con su cód
     expect(traducirErrorDeCaja(error)).toEqual({ codigo });
   });
 });
+
+describe("la caja que no está abierta al devolver", () => {
+  it.each([
+    ["CAJA_EN_CIERRE", "VENTAS_CAJA_EN_CIERRE"],
+    ["SIN_SESION_ABIERTA", "VENTAS_CAJA_CERRADA"],
+  ])("%s sale con su texto ya aprobado, no como inesperado", (interno, codigo) => {
+    expect(traducirErrorDeCaja({ codigo: interno, cajaId: "c" })).toEqual({ codigo });
+  });
+});
