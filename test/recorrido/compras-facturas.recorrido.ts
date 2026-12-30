@@ -321,6 +321,24 @@ describe.skipIf(base === null)(
       expect(vigilante.tomar()).toEqual([]);
     });
 
+    it("«Corregir» el costo tomado: pide precio y motivo, un DOBLE CLIC real corrige UNA vez y la línea muestra el precio nuevo", async () => {
+      await ir(pagina, `/compras/facturas/${facturaId}`);
+      await pagina.getByRole("button", { name: "Corregir", exact: true }).click();
+      const hoja = pagina.getByRole("dialog");
+      await hoja.getByRole("textbox", { name: "Precio neto" }).fill("1,50");
+      await hoja.getByRole("textbox", { name: "Motivo" }).fill("El precio estaba mal cargado");
+      await sinViolacionesDeAxe();
+      await hoja.getByRole("button", { name: "Corregir", exact: true }).dblclick();
+      await pagina.getByText(/· Precio neto: \$\s1,50/).waitFor();
+      expect(
+        await contar(
+          "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'COMPRA_CORREGIDA' and despues->>'tipo' = 'COSTO_CORREGIDO'",
+          [mundo.empresa],
+        ),
+      ).toBe(1);
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
     it("«Anular conciliación» no pide motivo, devuelve el saldo y la factura vuelve a «Conciliada en parte»; una factura de otra empresa o un id inválido es el genérico", async () => {
       await ir(pagina, `/compras/facturas/${facturaId}`);
       await pagina.getByRole("button", { name: "Anular conciliación" }).first().click();
