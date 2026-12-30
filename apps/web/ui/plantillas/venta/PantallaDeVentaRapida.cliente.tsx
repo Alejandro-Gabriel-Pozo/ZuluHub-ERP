@@ -8,7 +8,7 @@ import { Campo } from "../../componentes/Campo";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
 import { formatearImporte } from "../../patrones/formato-fiscal";
-import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
+import { PantallaDeCobroConCaja } from "../cobrar/PantallaDeCobroConCaja.cliente";
 import type { CobroDeLaVentaRapida } from "../cobrar/props-de-la-pantalla-de-cobro";
 import { CuentaDeLaVenta } from "./CuentaDeLaVenta.cliente";
 import { useAperturaDelCobro } from "./useAperturaDelCobro.cliente";
@@ -151,7 +151,7 @@ export function PantallaDeVentaRapida({
   if (cobro !== undefined && (cobrando || cero.venta !== null) && cotizacion !== null) {
     return (
       <div className={estilos["pantalla"]}>
-        <PantallaDeCobro
+        <PantallaDeCobroConCaja
           cuenta={cuenta}
           total={cotizacion.total}
           preparado={cobro.preparado}
@@ -309,7 +309,7 @@ export function PantallaDeVentaRapida({
           <div ref={envolturaDeCobrar} className={estilos["envolturaDeCobrar"]}>
             <Boton
               deshabilitado={
-                preparado?.estado !== "LISTO" ||
+                (preparado?.estado !== "LISTO" && preparado?.estado !== "ELEGIR_CAJA") ||
                 cotizacion === null ||
                 !FORMA_DEL_IMPORTE.test(cotizacion.total.monto)
               }

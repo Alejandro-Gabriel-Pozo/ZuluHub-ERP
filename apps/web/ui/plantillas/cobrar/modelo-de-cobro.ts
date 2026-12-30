@@ -1,3 +1,4 @@
+import type { CobroPreparadoDe } from "./modelo-de-la-caja-del-cobro";
 import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/catalogo";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { MAXIMO_DE_CUOTAS, cuotasDesdeTexto } from "../../../../../src/primitivas/cantidad/cuotas";
@@ -55,10 +56,7 @@ export type OpcionesParaCobrar = Readonly<{
  * Lo que la página resuelve ANTES de abrir la hoja (el servidor decide, la pantalla solo lo muestra): `LISTO` con la caja y sus opciones; `ABRIR_LA_CAJA` si la sucursal tiene caja pero ninguna
  * sesión abierta; `SIN_CAJA_CREADA` si la sucursal no tiene ninguna caja (con el día abierto); `NO_PERMITIDO` en cualquier otro caso (el día en cierre o cerrado, la caja en cierre, más de una abierta, una lectura que falló): nunca se asume nada.
  */
-export type CobroPreparado =
-  | Readonly<{ estado: "LISTO"; cajaId: string; opciones: OpcionesParaCobrar }>
-  | Readonly<{ estado: "ABRIR_LA_CAJA" | "SIN_CAJA_CREADA" }>
-  | Readonly<{ estado: "NO_PERMITIDO"; jornadaAbierta: boolean }>;
+export type CobroPreparado = CobroPreparadoDe<OpcionesParaCobrar>;
 
 // ─── Los datos opcionales de un cobro ──────────────────────────────────────────────────────────────────
 

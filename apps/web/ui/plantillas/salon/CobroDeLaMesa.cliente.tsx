@@ -6,7 +6,7 @@ import { Aviso } from "../../componentes/Aviso";
 import { ImprimirCuenta, type ImpresionDeCuentas } from "./ImprimirCuenta.cliente";
 import { useCuentaMostrada } from "./useCuentaMostrada.cliente";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
-import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
+import { PantallaDeCobroConCaja } from "../cobrar/PantallaDeCobroConCaja.cliente";
 import { ConLoPendiente } from "../cobrar/LoPendiente.cliente";
 import { useCobroRegistrado, type PreguntarPorLaVenta } from "../cobrar/useCobroRegistrado.cliente";
 import { FranjaDeCaja } from "../venta/FranjaDeCaja.cliente";
@@ -107,7 +107,7 @@ export function CobroDeLaMesa({
         router.refresh();
       }}
     >
-      <PantallaDeCobro
+      <PantallaDeCobroConCaja
         cuenta={[]}
         total={total}
         preparado={preparado}

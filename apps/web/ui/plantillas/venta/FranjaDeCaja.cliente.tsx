@@ -22,7 +22,7 @@ export function FranjaDeCaja({
   ventaRapida?: boolean | undefined;
 }>) {
   const hayHabitaciones = useHayCargaALaHabitacion();
-  if (preparado.estado === "LISTO") return null;
+  if (preparado.estado === "LISTO" || preparado.estado === "ELEGIR_CAJA") return null;
   return (
     <div className={estilos["franjaDeCaja"]}>
       {preparado.estado === "ABRIR_LA_CAJA" ? (
