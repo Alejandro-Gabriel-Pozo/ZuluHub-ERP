@@ -41,7 +41,10 @@ END
 $$;
 
 DROP TRIGGER anulacion_con_resolucion ON anulacion_de_cobro_de_reserva;
+DROP TRIGGER devolucion_de_sena_a_favor ON devolucion_de_cobro_de_reserva;
+DROP FUNCTION devolucion_de_sena_a_favor();
 DROP TABLE anulacion_de_resolucion_de_sena;
+DROP FUNCTION sena_dejada_a_favor(uuid, uuid);
 DROP TABLE resolucion_de_sena;
 DROP FUNCTION anulacion_de_resolucion_de_sena_validar_alta();
 DROP FUNCTION resolucion_de_sena_validar_alta();

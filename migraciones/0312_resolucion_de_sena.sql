@@ -4,14 +4,16 @@
 --  * El cobro NO se toca. Solo alta: cada resolución es una fila, con quién, cuándo, cuánto se había propuesto y el motivo si se apartó. Anularla es otra fila.
 --  * RETENCION: un cargo `PENALIDAD_DE_RESERVA` en la cuenta del cliente, imputado contra la seña, por el mismo importe y en la MISMA transacción: no suma deuda. El tope (la seña libre) lo impone el libro.
 --  * A_FAVOR: la plata ya está a favor del cliente en su cuenta; no mueve nada, solo deja dicho que no queda pendiente.
+--  * Retenido + a favor nunca pasa la seña: lo frenan el alta (en los dos órdenes) y la devolución (no se devuelve lo que se dejó a favor: antes se anula esa resolución).
 --  * Una vigente por cobro y tipo. La estadía se toma: dos personas a la vez, o retener mientras se devuelve o se factura, se turnan.
 --  * RLS activa y FORZADA; nadie recibe UPDATE, DELETE ni TRUNCATE. Claves foráneas compuestas con la empresa. `id` lo manda la app (idempotencia).
 --  * Reversión: `migraciones/reversiones/0312_revertir_resolucion_de_sena.sql`. FRENA (55000) si hay resoluciones.
 
 DO $$
 BEGIN
-  IF to_regclass('public.devolucion_de_cobro_de_reserva') IS NULL OR to_regclass('public.saldo_de_imputacion') IS NULL OR to_regclass('public.clase_de_asiento') IS NULL THEN
-    RAISE EXCEPTION '0312 requiere 0092 y 0310 aplicadas antes' USING ERRCODE = '55000';
+  IF to_regclass('public.devolucion_de_cobro_de_reserva') IS NULL OR to_regclass('public.saldo_de_imputacion') IS NULL OR to_regclass('public.clase_de_asiento') IS NULL
+     OR NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('public.cobro_de_reserva') AND attname = 'tipo' AND NOT attisdropped) THEN
+    RAISE EXCEPTION '0312 requiere 0092, 0310 y 0311 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.resolucion_de_sena') IS NOT NULL THEN
     RAISE EXCEPTION 'la tabla de 0312 ya existe: hay que revisarla antes de migrar' USING ERRCODE = '55000';
@@ -77,6 +79,15 @@ CREATE TABLE anulacion_de_resolucion_de_sena (
   CONSTRAINT anulacion_de_resolucion_de_sena_motivo_ck CHECK (motivo = btrim(motivo) AND char_length(motivo) BETWEEN 1 AND 500)
 );
 
+-- Lo dejado a favor y vigente de un cobro. Con los permisos de quien llama (RLS por empresa).
+CREATE FUNCTION sena_dejada_a_favor(p_empresa uuid, p_cobro uuid) RETURNS numeric LANGUAGE sql STABLE
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+  SELECT COALESCE(sum(r.importe), 0) FROM public.resolucion_de_sena r
+   WHERE r.empresa_id = p_empresa AND r.cobro_id = p_cobro AND r.tipo = 'A_FAVOR'
+     AND NOT EXISTS (SELECT 1 FROM public.anulacion_de_resolucion_de_sena x WHERE x.empresa_id = r.empresa_id AND x.resolucion_id = r.id)
+$$;
+
 CREATE FUNCTION resolucion_de_sena_validar_alta() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
@@ -84,7 +95,6 @@ DECLARE
   v_cobro public.cobro_de_reserva%ROWTYPE;
   v_estado text;
   v_libre numeric;
-  v_a_favor numeric;
 BEGIN
   IF current_setting('transaction_isolation') <> 'serializable' THEN
     RAISE EXCEPTION 'resolver una seña exige una transacción serializable' USING ERRCODE = '25000', CONSTRAINT = 'resolucion_de_sena_aislamiento';
@@ -116,6 +126,12 @@ BEGIN
          AND a.importe = NEW.importe AND i.importe = NEW.importe
     ) THEN
       RAISE EXCEPTION 'lo retenido queda en la cuenta del cliente, imputado a su seña' USING ERRCODE = '23514', CONSTRAINT = 'resolucion_de_sena_libro';
+    END IF;
+    -- Ya imputada la retención, lo dejado a favor tiene que seguir cabiendo en lo que queda libre.
+    IF public.sena_dejada_a_favor(NEW.empresa_id, NEW.cobro_id) > (
+      SELECT s.tope - s.importe_imputado FROM public.saldo_de_asiento s WHERE s.empresa_id = NEW.empresa_id AND s.asiento_id = v_cobro.asiento_id
+    ) THEN
+      RAISE EXCEPTION 'retenido y a favor no pasan la seña' USING ERRCODE = '23514', CONSTRAINT = 'resolucion_de_sena_tope';
     END IF;
   ELSE
     SELECT s.tope - s.importe_imputado INTO v_libre FROM public.saldo_de_asiento s WHERE s.empresa_id = NEW.empresa_id AND s.asiento_id = v_cobro.asiento_id;
@@ -167,6 +183,23 @@ BEGIN
 END
 $$;
 
+-- No se devuelve lo que se dejó a favor: al anotar la devolución (ya imputada en la cuenta) lo dejado a favor tiene que seguir cabiendo en lo libre.
+CREATE FUNCTION devolucion_de_sena_a_favor() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+BEGIN
+  PERFORM 1 FROM public.estadia e WHERE e.id = NEW.estadia_id AND e.empresa_id = NEW.empresa_id FOR UPDATE;
+  IF public.sena_dejada_a_favor(NEW.empresa_id, NEW.cobro_id) > (
+    SELECT s.tope - s.importe_imputado FROM public.cobro_de_reserva c
+      JOIN public.saldo_de_asiento s ON s.empresa_id = c.empresa_id AND s.asiento_id = c.asiento_id
+     WHERE c.empresa_id = NEW.empresa_id AND c.id = NEW.cobro_id
+  ) THEN
+    RAISE EXCEPTION 'esa plata se dejó a favor del cliente: antes se anula esa resolución' USING ERRCODE = '23514', CONSTRAINT = 'devolucion_de_cobro_de_reserva_a_favor';
+  END IF;
+  RETURN NEW;
+END
+$$;
+
 -- El tope de 0310, sin lo retenido.
 CREATE OR REPLACE FUNCTION cobro_de_reserva_verificar_tope() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
@@ -198,6 +231,8 @@ END
 $$;
 
 CREATE TRIGGER anulacion_con_resolucion BEFORE INSERT ON anulacion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION anulacion_de_sena_resuelta();
+-- Después de la validación de 0310 (los disparadores corren en orden alfabético).
+CREATE TRIGGER devolucion_de_sena_a_favor BEFORE INSERT ON devolucion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION devolucion_de_sena_a_favor();
 CREATE TRIGGER resolucion_de_sena_alta BEFORE INSERT ON resolucion_de_sena FOR EACH ROW EXECUTE FUNCTION resolucion_de_sena_validar_alta();
 CREATE TRIGGER resolucion_de_sena_solo_insercion BEFORE UPDATE ON resolucion_de_sena FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER resolucion_de_sena_sin_borrado BEFORE DELETE ON resolucion_de_sena FOR EACH ROW EXECUTE FUNCTION sin_borrado();
@@ -208,7 +243,9 @@ CREATE TRIGGER anulacion_de_resolucion_de_sena_sin_borrado BEFORE DELETE ON anul
 CREATE TRIGGER anulacion_de_resolucion_de_sena_sin_truncate BEFORE TRUNCATE ON anulacion_de_resolucion_de_sena FOR EACH STATEMENT EXECUTE FUNCTION sin_borrado();
 
 REVOKE ALL ON resolucion_de_sena, anulacion_de_resolucion_de_sena FROM PUBLIC;
-REVOKE ALL ON FUNCTION resolucion_de_sena_validar_alta(), anulacion_de_resolucion_de_sena_validar_alta(), anulacion_de_sena_resuelta() FROM PUBLIC;
+REVOKE ALL ON FUNCTION sena_dejada_a_favor(uuid, uuid), resolucion_de_sena_validar_alta(), anulacion_de_resolucion_de_sena_validar_alta(), anulacion_de_sena_resuelta(),
+  devolucion_de_sena_a_favor() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION sena_dejada_a_favor(uuid, uuid) TO pedernal_app;
 GRANT SELECT ON resolucion_de_sena, anulacion_de_resolucion_de_sena TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, estadia_id, cobro_id, tipo, importe, propuesto, motivo, asiento_id, huella, resuelto_por, resuelto_en) ON resolucion_de_sena TO pedernal_app;
 GRANT INSERT (id, empresa_id, resolucion_id, asiento_id, motivo, anulado_por, anulado_en) ON anulacion_de_resolucion_de_sena TO pedernal_app;
