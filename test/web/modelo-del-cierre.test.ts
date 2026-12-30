@@ -334,6 +334,8 @@ describe("los controles", () => {
           cuentasConAnclaAbiertas: vacio,
         },
         saldadoDeVentas: { deLosTickets: () => Promise.resolve(new Map()) },
+        facturacionSinCobrar: { encendida: () => Promise.resolve(false) },
+        documentos: { vigentesDe: vacio },
       },
       { empresaId: "e", sucursalId: "s", fechaDeNegocio: "2026-11-09" } as never,
     );

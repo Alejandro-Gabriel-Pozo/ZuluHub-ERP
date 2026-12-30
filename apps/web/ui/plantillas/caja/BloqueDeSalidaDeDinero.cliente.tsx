@@ -1,5 +1,6 @@
 "use client";
 
+import type { MedioDelIngreso } from "./modelo-de-ingreso-de-dinero";
 import { useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
@@ -25,6 +26,7 @@ export type PropsDeBloqueDeSalidaDeDinero = Readonly<{
   cajaId: string;
   nombreDeLaCaja: string;
   medioDePagoId: string;
+  medios?: readonly MedioDelIngreso[] | undefined;
   categorias: readonly string[];
   categoriasConRubro: readonly string[];
   rubros: readonly OpcionDeImputacion[] | null;
@@ -48,6 +50,7 @@ export function BloqueDeSalidaDeDinero({
   cajaId,
   nombreDeLaCaja,
   medioDePagoId,
+  medios,
   categorias,
   categoriasConRubro,
   rubros,
@@ -66,6 +69,7 @@ export function BloqueDeSalidaDeDinero({
         <FormularioDeSalidaDeDinero
           cajaId={cajaId}
           medioDePagoId={medioDePagoId}
+          medios={medios}
           categorias={categorias}
           categoriasConRubro={categoriasConRubro}
           rubros={rubros}

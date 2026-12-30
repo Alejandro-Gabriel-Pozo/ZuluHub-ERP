@@ -1,3 +1,4 @@
+import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { restaurarConexion, simularConexion } from "../../pruebas/ayudas";
 import { render } from "vitest-browser-react";
@@ -237,6 +238,7 @@ const conCatalogo = {
   secciones: [],
   productos,
   textos: textosDeLaVenta(),
+  textosDeCero: textosDeCobrar(),
   cotizar: vi.fn(() =>
     Promise.resolve({
       ok: true as const,
