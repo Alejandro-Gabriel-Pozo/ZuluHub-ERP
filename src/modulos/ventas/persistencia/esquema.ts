@@ -174,6 +174,8 @@ export type VentasDb = ServicioDb &
       emitido_en: Date;
       /** 0107 (R2 mínimo): el cliente al que se le cargó la venta al cerrar; nace con el ticket y no cambia. */
       cargado_a_parte_id: string | null;
+      /** 0254: la estadía a cuya habitación se cargó la venta; nace con el ticket y no cambia. */
+      cargado_a_estadia_id: string | null;
       /** 0119: el servicio con el que se abrió la cuenta de la que sale el ticket; nace con el ticket y no cambia. */
       servicio_id: string | null;
       creado_en: Generated<Date>;
@@ -361,6 +363,7 @@ export const COLUMNAS_DE_VENTAS = {
     // Al final: la columna se agregó con 0107 y el orden es el físico de la tabla.
     "cargado_a_parte_id",
     "servicio_id", // 0119
+    "cargado_a_estadia_id", // 0254
   ],
   ticket_correccion: [
     "id",

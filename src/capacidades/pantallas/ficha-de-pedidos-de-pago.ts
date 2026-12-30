@@ -119,7 +119,6 @@ export const FICHA_DE_PEDIDOS_DE_PAGO = {
     },
     "ventas.servicio.cerrado": texto("marca de cerrado"),
     "compras.pedidos_de_pago.cerrar": texto("botón y título de la confirmación"),
-    "compras.pedidos_de_pago.cerrar_aviso": texto("confirmación de cerrar"),
     "catalogo.accion.cancelar": texto("salir de la confirmación sin cerrar"),
     "vidriera.producto.cerrar": texto("nombre accesible del cierre de la hoja"),
     "catalogo.lista.sin_resultados": texto("lista vacía"),

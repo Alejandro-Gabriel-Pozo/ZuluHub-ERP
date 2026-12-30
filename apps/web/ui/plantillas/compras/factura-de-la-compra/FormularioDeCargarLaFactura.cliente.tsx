@@ -28,12 +28,18 @@ import { useEnvioDeLaCompra } from "../nueva/useEnvioDeLaCompra.cliente";
 import { useLecturaDemorada } from "../nueva/useLecturaDemorada";
 import { rutaDeLaCompra } from "../rutas-de-compras";
 import type { TextosDeFacturaDeLaCompra } from "./textos-de-factura-de-la-compra";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
+import type { AccionesDePuntoDeVenta } from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDeFormularioDeCargarLaFactura = Readonly<{
   textos: TextosDeFacturaDeLaCompra;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor). */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
+  /** El proveedor del comprobante: sus puntos de venta. */
+  proveedorId: string | null;
   recepcionId: string;
   /** Los renglones recibidos: el producto y la cantidad vienen precargados; el precio lo escribe la persona de la factura. */
   renglones: readonly RenglonEscrito[];
@@ -61,6 +67,8 @@ const SIN_COTIZADOS: ReadonlyMap<string, RenglonCotizado> = new Map();
 export function FormularioDeCargarLaFactura({
   textos,
   hoy,
+  puntosDeVenta,
+  proveedorId,
   recepcionId,
   renglones,
   pideCuit,
@@ -91,6 +99,7 @@ export function FormularioDeCargarLaFactura({
   const completa = facturaParaElServidor(factura, renglones, SIN_COTIZADOS, pideCuit, cuentas.dato);
 
   const { estado } = envio;
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -101,7 +110,8 @@ export function FormularioDeCargarLaFactura({
 
   const tocar = () => {
     if (!editable || completa === null) return;
-    comprar({ recepcionId, factura: completa });
+    const pedido = { recepcionId, factura: completa };
+    confirmar(recepcionId, (c) => comprar(conConfirmado(pedido, "factura", c)));
   };
 
   return (
@@ -116,6 +126,8 @@ export function FormularioDeCargarLaFactura({
         }
       />
       <BloqueDeFactura
+        puntosDeVenta={puntosDeVenta}
+        proveedorId={proveedorId}
         factura={factura}
         alCambiar={(nueva) => {
           setFactura(nueva);
@@ -135,8 +147,8 @@ export function FormularioDeCargarLaFactura({
       {avisos.dato?.masCantidad === true ? <Aviso tono="aviso">{textos.masCantidad}</Aviso> : null}
       {avisos.dato?.otroPrecio === true ? <Aviso tono="aviso">{textos.otroPrecio}</Aviso> : null}
 
-      {estado.tipo === "rechazado" && !pideElMotivo ? (
-        <ErrorDelDetalle error={estado.rechazo} />
+      {estado.tipo === "rechazado" ? (
+        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (
         <ErrorDelDetalle error={cuentas.error} />

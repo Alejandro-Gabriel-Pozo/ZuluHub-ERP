@@ -7,6 +7,7 @@ import type { FuenteDeTexto, UsoDeTexto } from "./uso-y-fuente-de-texto";
 const FUENTE: FuenteDeTexto = { decision: "DEC-CCL-032" };
 const DEL_AVISO: FuenteDeTexto = { decision: "DEC-CCL-034" };
 const DE_LA_NOCHE: FuenteDeTexto = { decision: "DEC-CCL-035" };
+const DE_QUIEN_APLICA: FuenteDeTexto = { decision: "DEC-CCL-053" };
 const DE: UsoDeTexto = {
   como: "FUNCION",
   archivo: "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
@@ -33,6 +34,12 @@ export const TEXTOS_DE_COBRAR_DEUDA = {
     largoMaximo: 120,
     usos: [DE] as const,
     fuente: FUENTE,
+  },
+  "cuenta_corriente.cobrar_deuda.saldo_a_favor_para_aplicar": {
+    porDefecto: "Este cliente tiene saldo a favor.",
+    largoMaximo: 120,
+    usos: [DE] as const,
+    fuente: DE_QUIEN_APLICA,
   },
   "cuenta_corriente.cobrar_deuda.tope": {
     porDefecto: "No podés cobrar más de lo que debe: {importe}.",

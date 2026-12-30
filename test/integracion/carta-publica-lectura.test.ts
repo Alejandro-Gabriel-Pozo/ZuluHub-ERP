@@ -261,6 +261,13 @@ describe.skipIf(base === null)("lectura pública de la carta (0044) con el rol r
       const otorgado = Object.fromEntries(filas.rows.map((f) => [f.tabla, f.columnas.split(",")]));
       const ordenadas = (...columnas: string[]) => [...columnas].sort();
       expect(otorgado).toEqual({
+        // La puerta del aviso de rebote (0281): solo la fila del identificador que la lectura fija.
+        envio_de_pedido: ordenadas(
+          "empresa_id",
+          "id_del_proveedor",
+          "numero_de_envio",
+          "pedido_id",
+        ),
         // La puerta de marcas (resolución de host y aspecto): no es la carta.
         dominio: ordenadas(
           "duenio_empresa_id",

@@ -226,6 +226,7 @@ describe.skipIf(base === null)("compras: ingesta de respuestas a pedidos de pago
     // La autenticidad se devuelve tal cual; la que llegó sin dato es DESCONOCIDA, nunca confiable.
     expect(r.valor.map((x) => x.autenticidad)).toEqual(["DUDOSA", "DESCONOCIDA"]);
     expect(Object.keys(r.valor[0] ?? {}).sort()).toEqual([
+      "adjuntos",
       "asunto",
       "autenticidad",
       "cuerpo",
@@ -259,35 +260,25 @@ describe.skipIf(base === null)("compras: ingesta de respuestas a pedidos de pago
     c.alcances.delete(m.e.personaDelGerente);
   });
 
-  it("un pedido CERRADO descarta lo que llega (sin fila ni auditoría de respuesta), también si el cierre y la respuesta van a la vez; reabrir no existe; otro pedido no se afecta", async () => {
+  it("un pedido CERRADO también guarda lo que llega (dueño, 25/12/2026): queda la fila y la auditoría, el mismo correo no se duplica y cerrar a la vez no pierde nada", async () => {
     const m = await armarMundo(c);
     const cerrado = await pedido(m);
-    const abierto = await pedido(m);
     const ingesta = ingerir();
-    // Antes de cerrar, recibe.
-    expect((await ingesta(sistema(m), entrada(cerrado))).ok).toBe(true);
     valorDe(await c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId: cerrado }));
-    expect(await ingesta(sistema(m), entrada(cerrado))).toEqual({
-      ok: false,
-      error: "PEDIDO_CERRADO",
-    });
-    expect((await ingesta(sistema(m), entrada(abierto))).ok).toBe(true);
+    const una = entrada(cerrado);
+    expect((await ingesta(sistema(m), una)).ok).toBe(true);
+    const repetida = await ingesta(sistema(m), una);
+    expect(repetida.ok && repetida.valor.yaExistia).toBe(true);
     expect(await filas(m, `pedido_id = '${cerrado}'`)).toHaveLength(1);
-    expect(await filas(m, `pedido_id = '${abierto}'`)).toHaveLength(1);
-    expect(await c.auditoria(m.e.empresa, "RESPUESTA_DE_PEDIDO_RECIBIDA")).toHaveLength(2);
-    // A la vez: o la respuesta entra antes del cierre o se descarta; nunca una fila DESPUÉS de cerrado.
     const x = await pedido(m);
-    const [cierre, a, b] = await Promise.all([
+    const [cierre, a2, b2] = await Promise.all([
       c.casos.cerrarPedidoDePago(m.e.gerente, { pedidoId: x }),
       ingesta(sistema(m), entrada(x)),
       ingesta(sistema(m), entrada(x)),
     ]);
-    expect(cierre.ok).toBe(true);
-    for (const r of [a, b]) expect(r.ok || r.error === "PEDIDO_CERRADO").toBe(true);
-    // Lo guardado coincide con lo que se dijo: una fila por cada respuesta aceptada (distinta), ninguna por las descartadas.
-    const aceptadas = [a, b].filter((r) => r.ok && !r.valor.yaExistia).length;
-    expect(await filas(m, `pedido_id = '${x}'`)).toHaveLength(aceptadas);
-    // Ya cerrado, cualquier respuesta nueva se descarta.
-    expect(await ingesta(sistema(m), entrada(x))).toEqual({ ok: false, error: "PEDIDO_CERRADO" });
+    expect(cierre.ok && a2.ok && b2.ok).toBe(true);
+    expect(await c.auditoria(m.e.empresa, "RESPUESTA_DE_PEDIDO_RECIBIDA")).toHaveLength(
+      (await filas(m, `pedido_id in ('${cerrado}', '${x}')`)).length,
+    );
   });
 });

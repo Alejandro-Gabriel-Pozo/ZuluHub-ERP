@@ -280,6 +280,8 @@ export type FacturaAbiertaDelProveedor = Readonly<{
   /** Texto decimal en pesos. */
   total: string;
   pendiente: string;
+  /** Los pagos a cuenta que ya tenía imputados al leerla: si al pagar hay otros, se avisa (dueño, 26/12/2026). */
+  pagosImputados: readonly string[];
 }>;
 
 /**
@@ -302,7 +304,12 @@ export async function facturasAbiertasDelProveedorDentro(
     const c = await tx.comprobantesDeProveedor.obtener(contexto.empresaId, cargo.comprobanteId);
     if (c === null || c.proveedorId !== entrada.proveedorId || c.estado === "ANULADO") continue;
     if (!(await exigirAlcanceDelComprobante(tx, contexto, c.id)).ok) continue;
+    const pagos = await libro.pagosACuentaImputadosAlComprobante(tx, contexto, {
+      comprobanteId: c.id,
+    });
+    if (!pagos.ok) throw new Error("no se pudieron leer los pagos de la factura");
     filas.push({
+      pagosImputados: pagos.valor,
       comprobanteId: c.id,
       tipo: c.tipo,
       puntoDeVenta: c.puntoDeVenta,

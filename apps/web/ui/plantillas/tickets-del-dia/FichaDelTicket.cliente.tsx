@@ -12,11 +12,14 @@ import { formatearImporte } from "../../patrones/formato-fiscal";
 import type { AccesoALaNota } from "../cobrar/acceso-a-la-nota";
 import { AnularElTicket } from "../cobrar/AnularElTicket.cliente";
 import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
+import { useSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
 import { TicketDelCliente } from "../cobrar/TicketDelCliente.cliente";
 import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
+import { avisoDeStockAOcultos } from "../cobrar/textos-de-cobrar";
 import { rotuloDelTicket, type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { RUTA_DE_TICKETS_DEL_DIA } from "../venta/rutas-de-venta";
 import {
@@ -60,9 +63,7 @@ export type PropsDeFichaDelTicket = Readonly<{
 }>;
 
 /**
- * La ficha de un ticket de la jornada (maqueta `tickets-del-dia.html`, `vFicha`): la franja de estado, la jornada, cuándo y quién (el correo; si falta, no se dibuja la línea), los renglones tal como los entrega el servidor
- * (el anulado, los del original), el «Total» (el original), los «Cobros» con su medio, su cuenta y el nombre de la caja, y el pie: «Imprimir ticket» solo si el servidor dice que se puede y «Anular» en todo lo que no está anulado.
- * La pantalla NO esconde «Anular» por permiso, factura ni día cerrado (Interfaz sobria): el servidor responde y la respuesta se muestra dentro de la hoja.
+ * La ficha de un ticket de la jornada (maqueta `tickets-del-dia.html`, `vFicha`): la franja de estado, la jornada, cuándo y quién (el correo; si falta, no se dibuja la línea), los renglones tal como los entrega el servidor (el anulado, los del original), el «Total» (el original), los «Cobros» con su medio, su cuenta y el nombre de la caja, y el pie: «Imprimir ticket» solo si el servidor dice que se puede y «Anular» en todo lo que no está anulado. La pantalla NO esconde «Anular» por permiso, factura ni día cerrado (Interfaz sobria): el servidor responde y la respuesta se muestra dentro de la hoja.
  *  - «Imprimir ticket»: pide el papel y muestra «Ticket del cliente» (la vista de la venta rápida) con su «Volver» a la ficha. Guarda síncrona: un doble toque pide el papel una sola vez.
  *  - «Anular»: abre la hoja compartida con el ejemplar VIGENTE como base (idempotente por intento, como en el resultado del cobro). Anulado, la hoja se cierra y la ficha se vuelve a leer del servidor.
  *  - Ante CUALQUIER rechazo se vuelve a leer la ficha (no se adivina el motivo): si volvió anulada (otra persona ya lo anuló), la hoja se cierra y arriba queda el aviso genérico; si no, la hoja sigue abierta con su error.
@@ -84,9 +85,11 @@ export function FichaDelTicket({
 }: PropsDeFichaDelTicket) {
   const router = useRouter();
   const [anulando, setAnulando] = useState(false);
+  const sinConfirmar = useSinConfirmar(`anulacion:${ficha.ticketId}`);
   const [devolviendo, setDevolviendo] = useState(false);
   const [anulandoLaDevolucion, setAnulandoLaDevolucion] = useState<string | null>(null);
   const [huboRechazo, setHuboRechazo] = useState(false);
+  const [aOcultos, setAOcultos] = useState<readonly string[]>([]);
   const [papel, setPapel] = useState<PapelDeTicket | null>(null);
   const [pidiendoElPapel, setPidiendoElPapel] = useState(false);
   const [errorDelPapel, setErrorDelPapel] = useState<ErrorPublico | null>(null);
@@ -172,6 +175,9 @@ export function FichaDelTicket({
         }
       >
         {huboRechazo && estaAnulado ? <Aviso tono="peligro">{textos.noPermitido}</Aviso> : null}
+        {aOcultos.length === 0 ? null : (
+          <Aviso tono="aviso">{avisoDeStockAOcultos(aOcultos)}</Aviso>
+        )}
         {estaAnulado && ficha.anulacion !== null ? (
           <Aviso tono="info" titulo={textoDelEstadoEscrito}>
             <span data-motivo-anulado>{ficha.anulacion.motivo}</span>
@@ -307,7 +313,7 @@ export function FichaDelTicket({
                 setAnulando(true);
               }}
             >
-              {textos.anular}
+              {sinConfirmar ? rotuloDeSinConfirmar() : textos.anular}
             </Boton>
           </div>
         </div>
@@ -320,6 +326,7 @@ export function FichaDelTicket({
             numero: ficha.numero,
           }}
           textos={textosDeCobrar}
+          deLaMesa={ficha.deLaMesa}
           quedaAFavor={ficha.quedaAFavorAlAnular}
           yaPagado={ficha.yaPagadoAlAnular}
           accesoACompensar={accesoACompensar}
@@ -336,7 +343,8 @@ export function FichaDelTicket({
           alCancelar={() => {
             setAnulando(false);
           }}
-          alAnulado={() => {
+          alAnulado={(ticket) => {
+            setAOcultos(ticket.productosOcultos ?? []);
             setHuboRechazo(false);
             setAnulando(false);
             router.refresh();

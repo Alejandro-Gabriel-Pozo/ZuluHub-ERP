@@ -24,6 +24,7 @@ const linea = (extra: Partial<LineaDeLaFichaDeLaPantalla> & { lineaId: string })
   importe: "19000.00",
   nota: null,
   compartida: false,
+  quedaOtraParte: false,
   comanda: "PARA_ENVIAR",
   numeroDeEnvio: null,
   envioId: null,
@@ -35,6 +36,7 @@ const ficha = (extra: Partial<FichaDeLaMesaDeLaPantalla> = {}): FichaDeLaMesaDeL
   numero: 7,
   estado: "EN_PEDIDO",
   unidaAMesa: null,
+  cuentaDeLaDivision: null,
   cuentas: [
     {
       cuentaId: "c1",

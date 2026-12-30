@@ -43,13 +43,20 @@ import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import { rutaDeLaFactura } from "../rutas-de-compras";
 import { comoRegistro } from "./apoyo-de-facturas";
 import { armarElPedidoDeFactura } from "./modelo-de-cargar-factura";
+import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
+import type { AccionesDePuntoDeVenta } from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDePantallaDeCargarFactura = Readonly<{
+  /** 0281: avisa si el proveedor elegido no tiene CBU cargado. */
+  avisoDeCbu?: AvisoDeCbu | null | undefined;
   /** Los textos del formulario de la factura (los mismos de «Nueva compra»: la factura es el mismo bloque). */
   textos: TextosDeNuevaCompra;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
   /** El texto del botón («Cargar factura»). */
   textoDelBoton: string;
   buscarProductos: (texto: string) => Promise<Respuesta<ProductosParaElegir>>;
@@ -77,9 +84,11 @@ const SIN_COTIZADOS: ReadonlyMap<string, RenglonCotizado> = new Map();
 export function PantallaDeCargarFactura({
   textos,
   hoy,
+  puntosDeVenta,
   textoDelBoton,
   buscarProductos,
   buscarProveedores,
+  avisoDeCbu,
   cotizarFactura,
   registrar,
   irA = irAPorDefecto,
@@ -115,6 +124,7 @@ export function PantallaDeCargarFactura({
       : armarElPedidoDeFactura(proveedor.id, factura, renglones, pideCuit, cuentas.dato);
 
   const { estado } = envio;
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -145,7 +155,7 @@ export function PantallaDeCargarFactura({
 
   const tocar = () => {
     if (!editable || pedido === null) return;
-    comprar(pedido);
+    confirmar(proveedor?.id ?? "", (c) => comprar(conConfirmado(pedido, "factura", c)));
   };
 
   const sinGuardar =
@@ -178,6 +188,7 @@ export function PantallaDeCargarFactura({
           anuncio={anuncioDeResultados(opcionesDeProveedor.length, textos.sinResultados)}
           deshabilitado={!editable}
         />
+        <AvisoDeCbuFaltante proveedorId={proveedor?.id} aviso={avisoDeCbu} />
       </div>
 
       <BuscadorEnLista
@@ -205,6 +216,8 @@ export function PantallaDeCargarFactura({
       />
 
       <BloqueDeFactura
+        puntosDeVenta={puntosDeVenta}
+        proveedorId={proveedor?.id ?? null}
         factura={factura}
         alCambiar={(nueva) => {
           setFactura(nueva);
@@ -235,8 +248,8 @@ export function PantallaDeCargarFactura({
         </Boton>
       ))}
 
-      {estado.tipo === "rechazado" && !pideElMotivo ? (
-        <ErrorDelDetalle error={estado.rechazo} />
+      {estado.tipo === "rechazado" ? (
+        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && (cuentas.error ?? productos.error) !== null ? (
         <ErrorDelDetalle error={(cuentas.error ?? productos.error)!} />

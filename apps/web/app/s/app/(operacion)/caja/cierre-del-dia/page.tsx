@@ -8,6 +8,8 @@ import {
   esErrorDelModelo,
 } from "../../../../../../ui/plantillas/cierre/modelo-del-cierre";
 import { PantallaDelCierre } from "../../../../../../ui/plantillas/cierre/PantallaDelCierre.cliente";
+import { ProveedorDeCargadoAHabitaciones } from "../../../../../../ui/plantillas/cierre/CargadoAHabitaciones.cliente";
+import { cargadoAHabitacionesDeLaPagina } from "../../../../../../servidor/cargar-a-la-habitacion";
 import {
   cancelarElCierreAccion,
   cerrarElDiaAccion,
@@ -29,19 +31,22 @@ export default async function PaginaDelCierreDelDia() {
     if (esErrorDelModelo(modelo)) {
       return <ErrorDelDetalle error={errorDeCodigo("CIERRE_ACCION_NO_PERMITIDA")} />;
     }
+    const cargado = await cargadoAHabitacionesDeLaPagina(contexto, cierre.dato.fechaDeNegocio);
     return (
-      <PantallaDelCierre
-        modelo={modelo}
-        servidor={{
-          empezar: empezarElCierreAccion,
-          cancelar: cancelarElCierreAccion,
-          cerrar: cerrarElDiaAccion,
-          corregir: corregirElMedioAccion,
-          declarar: declararElTotalAccion,
-          conforme: darElConformeAccion,
-          diferencia: registrarDiferenciaAccion,
-        }}
-      />
+      <ProveedorDeCargadoAHabitaciones total={cargado}>
+        <PantallaDelCierre
+          modelo={modelo}
+          servidor={{
+            empezar: empezarElCierreAccion,
+            cancelar: cancelarElCierreAccion,
+            cerrar: cerrarElDiaAccion,
+            corregir: corregirElMedioAccion,
+            declarar: declararElTotalAccion,
+            conforme: darElConformeAccion,
+            diferencia: registrarDiferenciaAccion,
+          }}
+        />
+      </ProveedorDeCargadoAHabitaciones>
     );
   });
 }

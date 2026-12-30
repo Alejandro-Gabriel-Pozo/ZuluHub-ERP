@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-074",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Aprobados los textos de la noche facturada: «Esta noche ya está facturada en (factura). Para cambiarla, hacé antes la nota de crédito de esa factura.»",
+  "que_cambia": "También «Facturada en (factura)» con «Ver factura», el motivo «Lista para facturar» y «Estos cargos ya se están facturando. Mirá la factura en la lista de comprobantes.» El alcance es supuesto del orquestador. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre): «Sí, bloquear. Y aprobado textos». Acta A-89."
+}

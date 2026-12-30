@@ -54,9 +54,11 @@ export async function sePuedeFacturarAhora(
     saldadoDeVentas: SaldadoDeVentas;
   }>,
   contexto: ContextoOperativo,
-  ticket: Readonly<{ id: string; estado: EstadoDeTicket }>,
+  ticket: Readonly<{ id: string; estado: EstadoDeTicket; cargadoAEstadiaId: string | null }>,
   bloquear?: "bloquear",
 ): Promise<boolean> {
+  // Cargado a una habitación (DEC-RES-101): no se factura por separado mientras siga cargado, con la perilla o sin ella.
+  if (ticket.cargadoAEstadiaId !== null) return false;
   const antesDeCobrar = await facturarAntesDeCobrarEncendida(tx, contexto);
   if (ticketSeFactura(ticket.estado, antesDeCobrar, undefined)) return true;
   if (ticket.estado !== "EMITIDO") return false;

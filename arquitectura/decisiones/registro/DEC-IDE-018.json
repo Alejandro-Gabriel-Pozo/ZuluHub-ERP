@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-018",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "El nombre para mostrar admite hasta 40 caracteres, con al menos una letra; vacío es sin nombre. Va por persona en cada empresa.",
+  "que_cambia": "Si el tope o la forma no sirven, se cambian la primitiva y la restricción de la base.",
+  "donde": "Dueño 26/12/2026 (vía Padre): «2a, 2b, 2c y 2d: sí». src/primitivas/texto/nombre-para-mostrar.ts y migración 0291."
+}

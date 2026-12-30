@@ -132,6 +132,7 @@ describe.skipIf(base === null)("cuenta de mesa de la web", () => {
         "pasoDeCantidad",
         "posicion",
         "precioUnitario",
+        "quedaOtraParte",
         "varianteNombre",
       ].sort(),
     );

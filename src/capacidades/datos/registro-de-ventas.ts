@@ -14,6 +14,7 @@ const PRUEBA_DEL_GRUPO = "apps/web/ui/componentes/GrupoDeOpciones.test.tsx";
 const CONTROL_DE_CANTIDAD = "apps/web/ui/plantillas/venta/ControlDeCantidad.cliente.tsx";
 // SAL-C: anular un ítem ya enviado desde la ficha de la mesa del salón (cantidad y motivo).
 const ANULAR_UN_ITEM_ENVIADO = "apps/web/ui/plantillas/salon/HojaDeAnularItem.cliente.tsx";
+const QUITAR_CON_MOTIVO = "apps/web/ui/plantillas/salon/HojaDeQuitarConMotivo.cliente.tsx";
 const CERRAR_SIN_CONSUMO = "apps/web/ui/plantillas/salon/HojaDeCerrarSinConsumo.cliente.tsx";
 const FUENTE_DE_ANULAR_UN_ITEM =
   "Pedernal-docs/11-especificaciones/briefs/salon/SAL-C-cocina-e-impresion.md §1 y §3 (S6, anular un ítem ya enviado con motivo obligatorio y cantidad), decisión 155 de 11-especificaciones/decisiones-del-dueno-2026-11.md (con todo auditado: quién, cuándo y por qué) y la maqueta `salon.html` (carpeta de prototipos de Pedernal-docs 10-ux-ui, aprobada el 09/11/2026)";
@@ -33,7 +34,37 @@ const FUENTE_DEL_COBRO =
   "Pedernal-docs/11-especificaciones/conceptos/pantalla-cobrar.md y servidor-del-mostrador-minimo.md §7; la maqueta de venta rápida `venta-rapida-v4.html` (zona cobro, carpeta de prototipos de Pedernal-docs 10-ux-ui); decisión 129 (datos opcionales del cobro) y filas 171, 172 y 175 de 11-especificaciones/decisiones-del-dueno-2026-11.md";
 const PROPOSITO_DEL_COBRO = (para: string): Proposito => ({ para, fuente: FUENTE_DEL_COBRO });
 
+// El informe de anulaciones: los tres filtros (DEC-IDE-015). Qué sucursal y qué período valen lo decide la consulta.
+const FORMULARIO_DE_ANULACIONES =
+  "apps/web/ui/plantillas/anulaciones/FormularioDeAnulaciones.cliente.tsx";
+const DE_ANULACIONES = (ficha: string, para: string) =>
+  ({
+    ficha,
+    propositos: [
+      {
+        para,
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-75 (el informe de anulaciones, aprobado por el dueño el 25/12/2026; DEC-IDE-015 y DEC-IDE-016); quién: informe_de_anulaciones.ver (gerente y administrador)",
+      },
+    ],
+    consumidores: [FORMULARIO_DE_ANULACIONES],
+    ponerPor: ["informe_de_anulaciones.ver"],
+    requiere: REQUIERE_VENTAS,
+  }) as const;
+
 export const DATOS_DE_VENTAS = {
+  "sucursal-del-informe-de-anulaciones": DE_ANULACIONES(
+    "src/modulos/ventas/consultas/informe-de-anulaciones.ts",
+    "Sucursal cuyo informe de anulaciones se mira: una sola, de las que el alcance de la persona deja ver; por defecto la elegida en el dispositivo.",
+  ),
+  "fecha-desde-del-informe-de-anulaciones": DE_ANULACIONES(
+    "src/primitivas/tiempo/fecha-civil.ts",
+    "Primer día (inclusive) del período del informe de anulaciones.",
+  ),
+  "fecha-hasta-del-informe-de-anulaciones": DE_ANULACIONES(
+    "src/primitivas/tiempo/fecha-civil.ts",
+    "Último día (inclusive) del período del informe de anulaciones; el período más largo lo impone el servidor.",
+  ),
   "cantidad-de-venta": {
     ficha: "src/primitivas/cantidad/cantidad.ts",
     propositos: [
@@ -161,8 +192,22 @@ export const DATOS_DE_VENTAS = {
           "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-69 (dueño 24/12/2026, hoja 8, punto 6 «6 A»; DEC-SAL-021)",
       },
     ],
-    consumidores: [ANULAR_EL_TICKET, ANULAR_UN_ITEM_ENVIADO, CERRAR_SIN_CONSUMO],
+    consumidores: [ANULAR_EL_TICKET, ANULAR_UN_ITEM_ENVIADO, QUITAR_CON_MOTIVO, CERRAR_SIN_CONSUMO],
     ponerPor: ["tickets.corregir", "cuentas.anular_linea", "salon.cerrar_sin_consumo"],
+    requiere: REQUIERE_VENTAS,
+  },
+  // Plan B (dueño, 25/12/2026; DEC-VEN-151): lista cerrada de dos opciones; el servidor la vuelve a validar (`anulacion-registrada.ts`) y la base también (0260).
+  "destino-de-lo-anulado": {
+    ficha: "src/modulos/comandas/casos-de-uso/anulacion-registrada.ts",
+    propositos: [
+      {
+        para: "Qué pasó con el producto que se anula después de enviado: volvió al stock o no se preparó, o se perdió o se consumió (solo lo segundo se descuenta).",
+        fuente:
+          "arquitectura/propuestas/plan-b-anulaciones/plan.md (dueño 25/12/2026, plan B, textos aprobados; DEC-VEN-151)",
+      },
+    ],
+    consumidores: [ANULAR_UN_ITEM_ENVIADO, CERRAR_SIN_CONSUMO],
+    ponerPor: ["cuentas.anular_linea", "salon.cerrar_sin_consumo"],
     requiere: REQUIERE_VENTAS,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

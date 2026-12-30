@@ -151,3 +151,36 @@
   flex-wrap: wrap;
   gap: var(--espacio-2);
 }
+
+/* «¿Qué pasó con el producto?»: rótulo y opciones como un campo más. */
+.pregunta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.rotuloDeLaPregunta {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+/* Las dos respuestas, de la misma altura aunque una ocupe dos renglones. */
+.pregunta label {
+  display: flex;
+}
+
+.pregunta label > span {
+  flex: 1;
+}
+
+/* «Imprimir cuenta» (DEC-VEN-150). */
+.imprimirCuenta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-width: 0;
+}
+
+.imprimirCuenta:has(section) {
+  flex-basis: 100%;
+  width: 100%;
+}

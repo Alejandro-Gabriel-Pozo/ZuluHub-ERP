@@ -22,11 +22,15 @@ import {
 } from "./modelo-de-anular";
 import { type TicketAnulado, type VentaCobrada } from "./modelo-de-cobro";
 import { avisoDeLoQueQuedaAFavor, type TextosDeCobrar } from "./textos-de-cobrar";
+import { leerPendiente } from "../../patrones/pendientes-de-confirmar";
 import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
 
 export type PropsDeAnularElTicket = Readonly<{
   venta: Pick<VentaCobrada, "ticketId" | "ejemplarId" | "numero">;
   textos: TextosDeCobrar;
+  /** El ticket es de una mesa (entera o una parte): se avisa antes de confirmar que desde ella no se vuelve a cobrar (DEC-VEN-156). */
+  deLaMesa?:
+    Readonly<{ forma: "PARTE" | "ENTERA"; conPlatoCompartido: boolean }> | null | undefined;
   /**
    * VFCP-9: el ticket está COBRADO y anular devuelve el dinero en la misma operación. Todo lo que muestra viene del servidor (lo que se devuelve por medio, lo ya devuelto, la única caja abierta);
    * del pedido solo viaja la caja. Ausente o `null`: se anula como siempre (ticket sin cobrar, o sin nada por devolver).
@@ -59,6 +63,7 @@ export type PropsDeAnularElTicket = Readonly<{
 export function AnularElTicket({
   venta,
   textos,
+  deLaMesa = null,
   devolucion,
   quedaAFavor,
   yaPagado,
@@ -74,14 +79,27 @@ export function AnularElTicket({
   const cobrado = devolucion !== undefined && devolucion !== null;
   // Sin una caja abierta no se anula un ticket cobrado: la hoja lo dice y solo ofrece «Cancelar» (el servidor lo rechazaría igual: la pantalla no replica la regla, solo no ofrece lo que no puede).
   const sinCaja = cobrado && devolucion.caja === null;
-  const [motivo, setMotivo] = useState("");
+  const idPendiente = `anulacion:${venta.ticketId}`;
+  // Reabierta sin confirmar: lo que se mandó, tal cual (DEC-VEN-171).
+  const [mandado] = useState(() => leerPendiente(idPendiente)?.pedido);
+  const [motivo, setMotivo] = useState(
+    typeof mandado?.["motivo"] === "string" ? mandado["motivo"] : "",
+  );
   const [sinMotivo, setSinMotivo] = useState(false);
   const [destinos, setDestinos] = useState<Readonly<Record<string, Destino>>>({});
-  const ejemplarNuevoId = useRef<string | null>(null);
+  const ejemplarNuevoId = useRef<string | null>(
+    typeof mandado?.["ejemplarNuevoId"] === "string" ? mandado["ejemplarNuevoId"] : null,
+  );
   const { envio, enviar, inesperado } = useEnvioDelPedido<TicketAnulado>({
     mandar: anular,
     textos: { sinConexion: textos.noSePuedeEnviar, verificando: textos.verificando },
     esperaEntreVerificacionesMs,
+    recordar: {
+      id: idPendiente,
+      operacion: "cobro",
+      rotulo: cobrado ? textos.anularYDevolver : textos.anular,
+      total: "",
+    },
   });
   const congelado = envio.enCurso || envio.estado.tipo === "incierto";
 
@@ -127,10 +145,17 @@ export function AnularElTicket({
       titulo={cobrado ? textos.anularYDevolver : textos.anular}
       proposito="confirmar"
       alCerrar={alCancelar}
-      cerrable={!congelado}
+      cerrable={!congelado || envio.puedeDejarlo}
       etiquetaDeCerrar={textos.cerrar}
     >
       <div className={estilos["cuerpo"]}>
+        {deLaMesa === null ? null : (
+          <Aviso tono="aviso">
+            {deLaMesa.forma === "PARTE" ? textos.anularParteDividida : textos.anularMesaEntera}
+            {/* Con un plato compartido no se sugiere la venta nueva: duplicaría el descuento y cobraría el plato entero. */}
+            {` ${deLaMesa.conPlatoCompartido ? textos.platoCompartidoStock : textos.paraVolverACobrarla}`}
+          </Aviso>
+        )}
         {cobrado ? (
           sinCaja ? (
             <Aviso tono="aviso">{textos.abrirLaCajaParaDevolver}</Aviso>
@@ -220,21 +245,22 @@ export function AnularElTicket({
           />
         )}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+        {envio.sinRespuesta ? <Aviso tono="aviso">{textos.anularSinRespuesta}</Aviso> : null}
         <div className={estilos["acciones"]}>
           <Boton
             variante="secundaria"
             ancho="completo"
-            deshabilitado={congelado}
+            deshabilitado={congelado && !envio.puedeDejarlo}
             alTocar={alCancelar}
           >
-            {textos.cancelar}
+            {envio.estado.tipo === "incierto" ? textos.volver : textos.cancelar}
           </Boton>
           {sinCaja ? null : (
             <Boton
               variante="peligro"
               ancho="completo"
-              deshabilitado={envio.bloqueado}
-              motivo={envio.motivoQueNoPuede}
+              deshabilitado={envio.apagado}
+              motivo={envio.motivoDelBoton}
               enviando={envio.enCurso}
               textoEnviando={textos.enviando}
               alTocar={alAnular}

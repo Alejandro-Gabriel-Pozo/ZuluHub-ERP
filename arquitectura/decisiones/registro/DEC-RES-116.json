@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-116",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Sin cliente vinculado: botón apagado y, al lado, «Para pasar las noches, primero vinculá un cliente.», con el acceso «Vincular cliente».»",
+  "que_cambia": "Sin permiso para vincular, dice a quién pedírselo; el servidor lo controla igual.",
+  "donde": "Dueño 28/12/2026, tanda 18:31 (vía Padre). Acta A-84."
+}

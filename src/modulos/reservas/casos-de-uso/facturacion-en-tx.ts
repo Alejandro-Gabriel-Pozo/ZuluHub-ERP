@@ -1,0 +1,120 @@
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { saldoDeLaEstadia } from "../dominio/precio-pactado";
+import { cargosPorFacturar } from "../dominio/cargos-por-facturar";
+import type { Cargo } from "../persistencia/repositorio-de-cuenta";
+import type { AltaDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
+import type { AltaDeFacturaDeSena } from "../persistencia/repositorio-de-senas";
+import type { TxDeReservas } from "./contrato";
+
+/**
+ * Lo que Reservas presta a quien factura una estadía, DENTRO de su transacción. Sin guard (lo exige quien llama); sí el filtro por empresa y sucursal. Va junto a `habitacionPorNocheEnTx`.
+ */
+export type TxDeFacturacionDeEstadia = Pick<
+  TxDeReservas,
+  "estadias" | "cuentasDeEstadia" | "facturacionDeEstadia" | "renglonesPactados"
+>;
+
+export type CargosAFacturar = Readonly<{
+  cuentaId: string;
+  entrada: string;
+  salida: string;
+  /** Los cargos vivos (ni inversos ni anulados) que no están en ninguna factura que siga valiendo. */
+  pendientes: readonly Cargo[];
+  /** El cliente de la estadía: el responsable de la cuenta y, si no tiene, el de la estadía. */
+  clienteParteId: string | null;
+  /** La operación entera (lo cargado, facturado o no, más las noches sin pasar), sin descontar cobros: es lo que se mira para el tope de consumidor final. */
+  totalDeLaEstadia: string;
+}>;
+
+/**
+ * Los cargos por facturar de la estadía, con la cuenta tomada `FOR UPDATE`: dos que facturan a la vez se ponen en fila sobre ella. `null`: la estadía no existe en la empresa, es de otra
+ * sucursal o todavía no tiene cuenta.
+ */
+export async function cargosAFacturarEnTx(
+  tx: TxDeFacturacionDeEstadia,
+  contexto: ContextoOperativo,
+  dato: Readonly<{ estadiaId: string; sucursalId: string }>,
+): Promise<CargosAFacturar | null> {
+  const { empresaId } = contexto;
+  const estadia = await tx.estadias.porId(empresaId, dato.estadiaId);
+  if (estadia === null || estadia.sucursalId !== dato.sucursalId) return null;
+  const principal = await tx.cuentasDeEstadia.principalDe(empresaId, estadia.id);
+  if (principal === null) return null;
+  const cuenta = await tx.cuentasDeEstadia.bloquear(empresaId, principal.id);
+  if (cuenta === null) return null;
+  const facturados = await tx.facturacionDeEstadia.cargosConFactura(empresaId, cuenta.id);
+  const cargos = await tx.cuentasDeEstadia.cargos(empresaId, cuenta.id);
+  const renglones = await tx.renglonesPactados.vigentes(empresaId, estadia.id);
+  return {
+    cuentaId: cuenta.id,
+    clienteParteId: cuenta.responsableParteId ?? estadia.parteId,
+    totalDeLaEstadia: saldoDeLaEstadia(
+      await tx.cuentasDeEstadia.sumaDeLosCargos(empresaId, cuenta.id),
+      renglones.filter((r) => r.liquidacionId === null),
+    ),
+    entrada: estadia.entrada,
+    salida: estadia.salida,
+    pendientes: cargosPorFacturar(cargos, estadia.id, facturados),
+  };
+}
+
+/**
+ * Lo que de la estadía todavía no está en ninguna factura de estadía: los cargos por facturar (con la cuenta tomada) y las noches pactadas sin pasar. No descuenta las señas facturadas.
+ */
+export async function porFacturarDeLaEstadiaEnTx(
+  tx: TxDeFacturacionDeEstadia,
+  contexto: ContextoOperativo,
+  dato: Readonly<{ estadiaId: string; sucursalId: string }>,
+): Promise<string> {
+  const cuenta = await cargosAFacturarEnTx(tx, contexto, dato);
+  const renglones = await tx.renglonesPactados.vigentes(contexto.empresaId, dato.estadiaId);
+  return saldoDeLaEstadia("0.00", [
+    ...(cuenta?.pendientes ?? []),
+    ...renglones.filter((r) => r.liquidacionId === null),
+  ]);
+}
+
+/** La facturación ya hecha con esa clave, o `null`. */
+export function facturacionDeEstadiaEnTx(
+  tx: Pick<TxDeFacturacionDeEstadia, "facturacionDeEstadia">,
+  contexto: ContextoOperativo,
+  id: string,
+) {
+  return tx.facturacionDeEstadia.porId(contexto.empresaId, id);
+}
+
+/** Anota la factura y sus cargos, en la misma transacción en la que se emitió. */
+export function registrarFacturacionDeEstadiaEnTx(
+  tx: Pick<TxDeFacturacionDeEstadia, "facturacionDeEstadia">,
+  contexto: ContextoOperativo,
+  alta: AltaDeFacturacionDeEstadia,
+): Promise<void> {
+  return tx.facturacionDeEstadia.insertar(contexto.empresaId, alta);
+}
+
+/** Las señas de la estadía con lo facturado y lo ya descontado de cada una. */
+export function senasDeLaEstadiaEnTx(
+  tx: Pick<TxDeReservas, "senasFacturadas">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+) {
+  return tx.senasFacturadas.deLaEstadia(contexto.empresaId, estadiaId);
+}
+
+/** La factura de seña ya hecha con esa clave, o `null`. */
+export function facturaDeSenaEnTx(
+  tx: Pick<TxDeReservas, "senasFacturadas">,
+  contexto: ContextoOperativo,
+  id: string,
+) {
+  return tx.senasFacturadas.porId(contexto.empresaId, id);
+}
+
+/** Anota la factura de una seña, en la misma transacción en la que se emitió. */
+export function registrarFacturaDeSenaEnTx(
+  tx: Pick<TxDeReservas, "senasFacturadas">,
+  contexto: ContextoOperativo,
+  alta: AltaDeFacturaDeSena,
+): Promise<void> {
+  return tx.senasFacturadas.insertar(contexto.empresaId, alta);
+}

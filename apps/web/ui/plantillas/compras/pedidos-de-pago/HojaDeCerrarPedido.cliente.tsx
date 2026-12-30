@@ -10,19 +10,18 @@ import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
 import { Superposicion } from "../../../patrones/Superposicion";
 import { Pila } from "../../../primitivas/Pila";
-import { Texto } from "../../../primitivas/Texto";
 
 export type ResultadoDeCerrarPedido = Readonly<{ error: ErrorPublico | null }>;
 
 type Props = Readonly<{
   /** La acción con el pedido ya ligado (`.bind`): el id no viaja en el formulario. Si sale bien vuelve a pedir la página. */
   accion: (previo: ResultadoDeCerrarPedido, datos: FormData) => Promise<ResultadoDeCerrarPedido>;
-  textos: Readonly<{ cerrarPedido: string; aviso: string; cancelar: string; cerrarHoja: string }>;
+  textos: Readonly<{ cerrarPedido: string; cancelar: string; cerrarHoja: string }>;
 }>;
 
 const SIN_ERROR: ResultadoDeCerrarPedido = { error: null };
 
-/** «Cerrar pedido»: no se deshace, por eso pide confirmación y dice qué pasa con las respuestas. Un doble toque es un envío y repetir es seguro en el servidor. Mostrar no es autorizar. */
+/** «Cerrar pedido»: no se deshace, por eso pide confirmación (lo que llegue después se guarda igual: DEC-COM-247). Un doble toque es un envío y repetir es seguro en el servidor. Mostrar no es autorizar. */
 export function HojaDeCerrarPedido({ accion, textos }: Props) {
   const [abierta, setAbierta] = useState(false);
   const [resultado, enviar, enviando] = useActionState(accion, SIN_ERROR);
@@ -48,7 +47,6 @@ export function HojaDeCerrarPedido({ accion, textos }: Props) {
         <form action={enviar} onReset={sinReiniciar}>
           <ProveedorDeEnvioDeFormulario value={enviando}>
             <Pila separacion={3}>
-              <Texto>{textos.aviso}</Texto>
               {resultado.error === null ? null : <ErrorDeRespuesta error={resultado.error} />}
               <Boton variante="secundaria" alTocar={() => setAbierta(false)}>
                 {textos.cancelar}

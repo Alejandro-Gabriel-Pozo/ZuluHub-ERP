@@ -25,10 +25,29 @@ const texto = (v: unknown): string => String(v);
 const numero = (v: unknown): number => Number(v);
 const fecha = (v: unknown): Date => v as Date;
 
+/** La venta de una cuenta tal como quedó: su ticket, el ejemplar vigente y los cobros que guardó la cobranza. */
+export type VentaDeUnaCuentaLeida = Readonly<{
+  ticketId: string;
+  numero: number;
+  estado: EstadoDeTicket;
+  sucursalId: string;
+  cargadoAParteId: string | null;
+  cargadoAEstadiaId: string | null;
+  ejemplarId: string;
+  total: string;
+  cobros: readonly Readonly<{
+    medioDePagoId: string;
+    cuentaDeCobroId: string | null;
+    importe: Readonly<{ moneda: string; monto: string }>;
+  }>[];
+}>;
+
 /** Las lecturas de UN ticket (E4 §3.12 y §3.13): la ficha con su historial de ejemplares y el ticket listo para facturar. Solo lectura. */
 export interface LecturasDeTicket {
   ticketParaFacturar(empresa: EmpresaId, ticket: string): Promise<TicketParaFacturar | null>;
   fichaDeTicket(empresa: EmpresaId, ticket: string): Promise<FichaDeTicketLeida | null>;
+  /** La venta de esa cuenta de la empresa, o `null` si no tiene ticket. */
+  ventaDeLaCuenta(empresa: EmpresaId, cuenta: string): Promise<VentaDeUnaCuentaLeida | null>;
   /** El resumen de esos tickets de la empresa (uno que no es de la empresa no figura), en una sola lectura. */
   resumenDeTickets(empresa: EmpresaId, tickets: readonly string[]): Promise<ResumenDeTicket[]>;
 }
@@ -88,11 +107,36 @@ export function crearLecturasDeTicket(db: Kysely<VentasDb>): LecturasDeTicket {
       }));
     },
 
+    async ventaDeLaCuenta(empresa, cuenta) {
+      if (!esUuid(cuenta)) return null;
+      const filas = await sql<Fila>`
+        select t.id, t.numero, t.estado, t.sucursal_id, t.cargado_a_parte_id, t.cargado_a_estadia_id,
+               ev.id as ejemplar_id, ev.total::text as total, k.resultado -> 'cobros' as cobros
+          from ticket t
+          join ticket_ejemplar ev on ev.empresa_id = t.empresa_id and ev.ticket_id = t.id and ev.numero_de_ejemplar = t.ejemplar_vigente
+          left join cobranza_de_ticket k on k.empresa_id = t.empresa_id and k.ticket_id = t.id
+         where t.empresa_id = ${empresa} and t.cuenta_id = ${cuenta}`.execute(db);
+      const f = filas.rows[0];
+      if (f === undefined) return null;
+      return {
+        ticketId: texto(f["id"]),
+        numero: numero(f["numero"]),
+        estado: f["estado"] as EstadoDeTicket,
+        sucursalId: texto(f["sucursal_id"]),
+        cargadoAParteId: f["cargado_a_parte_id"] === null ? null : texto(f["cargado_a_parte_id"]),
+        cargadoAEstadiaId:
+          f["cargado_a_estadia_id"] === null ? null : texto(f["cargado_a_estadia_id"]),
+        ejemplarId: texto(f["ejemplar_id"]),
+        total: texto(f["total"]),
+        cobros: (f["cobros"] ?? []) as VentaDeUnaCuentaLeida["cobros"],
+      };
+    },
+
     async ticketParaFacturar(empresa, ticketId) {
       if (!esUuid(ticketId)) return null;
       const t = await sql<Fila>`
         select t.id, t.sucursal_id, t.cuenta_id, t.numero, t.fecha_negocio::text as fecha_negocio, t.estado, t.total::text as total,
-               t.sesion_de_caja_id, t.ejemplar_vigente, t.emitido_por, t.emitido_en, t.cargado_a_parte_id, t.version, ev.id as ejemplar_vigente_id,
+               t.sesion_de_caja_id, t.ejemplar_vigente, t.emitido_por, t.emitido_en, t.cargado_a_parte_id, t.cargado_a_estadia_id, t.version, ev.id as ejemplar_vigente_id,
                ev.total::text as total_vigente
           from ticket t
           join ticket_ejemplar ev on ev.empresa_id = t.empresa_id and ev.ticket_id = t.id and ev.numero_de_ejemplar = t.ejemplar_vigente
@@ -111,7 +155,7 @@ export function crearLecturasDeTicket(db: Kysely<VentasDb>): LecturasDeTicket {
       if (!esUuid(ticketId)) return null;
       const t = await sql<Fila>`
         select t.id, t.sucursal_id, t.cuenta_id, t.numero, t.fecha_negocio::text as fecha_negocio, t.estado, t.total::text as total,
-               t.sesion_de_caja_id, t.ejemplar_vigente, t.emitido_por, t.emitido_en, t.cargado_a_parte_id, t.version
+               t.sesion_de_caja_id, t.ejemplar_vigente, t.emitido_por, t.emitido_en, t.cargado_a_parte_id, t.cargado_a_estadia_id, t.version
           from ticket t where t.empresa_id = ${empresa} and t.id = ${ticketId}`.execute(db);
       const f = t.rows[0];
       if (f === undefined) return null;
@@ -191,6 +235,7 @@ function aTicketDeFila(f: Fila): Ticket {
     emitidoPor: texto(f["emitido_por"]) as Ticket["emitidoPor"],
     emitidoEn: fecha(f["emitido_en"]),
     cargadoAParteId: f["cargado_a_parte_id"] === null ? null : texto(f["cargado_a_parte_id"]),
+    cargadoAEstadiaId: f["cargado_a_estadia_id"] === null ? null : texto(f["cargado_a_estadia_id"]),
     version: numero(f["version"]),
   };
 }

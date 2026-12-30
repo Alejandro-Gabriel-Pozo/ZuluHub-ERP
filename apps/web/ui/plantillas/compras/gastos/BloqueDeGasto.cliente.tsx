@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { REGLA_DE_PORCENTAJE_DE_LA_PARTE } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
@@ -8,7 +7,6 @@ import { CampoDeDocumento } from "../../../componentes/CampoDeDocumento";
 import { CampoImporte } from "../../../componentes/CampoImporte";
 import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
-import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
@@ -27,7 +25,6 @@ import {
 import type { TextosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
 import {
   SIN_SUCURSAL,
-  conElImporteEnPesos,
   conRenglon,
   huellaDelGasto,
   idSiguienteDeRenglon,
@@ -36,6 +33,10 @@ import {
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
 import estilos from "../nueva/NuevaCompra.module.css";
+import {
+  SelectorDePuntoDeVenta,
+  type AccionesDePuntoDeVenta,
+} from "../SelectorDePuntoDeVenta.cliente";
 
 export type RubroParaElegir = Readonly<{ id: string; nombre: string }>;
 export type SucursalParaElegir = Readonly<{ id: string; nombre: string }>;
@@ -47,10 +48,8 @@ export type PropsDeBloqueDeGasto = Readonly<{
   sucursales: readonly SucursalParaElegir[];
   /** Las cuentas que hizo el servidor con lo escrito (`cotizarGasto`); `null` mientras falta algo. La pantalla no suma ni redondea. */
   cuentas: FacturaCotizada | null;
-  /** El servidor rechazó el último intento por falta del motivo de la diferencia con el total del papel (COM-02b): el campo aparece aunque la cotización todavía no lo avise. */
+  /** El servidor avisó la diferencia con el total del papel en el último intento: el campo aparece aunque la cotización todavía no lo avise. */
   pideElMotivo?: boolean;
-  /** El intento que el alta rechazó con el mismo aviso que está junto al total: cada rechazo nuevo lo trae a la vista. `null` si no hubo. */
-  rechazadoPorRepartir?: object | null;
   /** El proveedor elegido todavía no tiene CUIT: el primer gasto lo pide acá y queda guardado en su ficha. */
   pideCuit: boolean;
   textos: TextosDeNuevaCompra;
@@ -58,6 +57,9 @@ export type PropsDeBloqueDeGasto = Readonly<{
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
   deshabilitado: boolean;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
+  proveedorId: string | null;
 }>;
 
 /**
@@ -72,22 +74,18 @@ export function BloqueDeGasto({
   sucursales,
   cuentas,
   pideElMotivo = false,
-  rechazadoPorRepartir = null,
   pideCuit,
   textos,
   deGastos,
   hoy,
   deshabilitado,
+  puntosDeVenta,
+  proveedorId,
 }: PropsDeBloqueDeGasto) {
   const cambiar = (cambios: Partial<GastoEscrito>) => {
     alCambiar({ ...gasto, ...cambios });
   };
   const discrimina = discriminaIva(gasto.tipo);
-  // Con varias sucursales «Guardar» queda lejos del aviso: sin esto el botón parece no andar. `nearest` no mueve nada si ya se ve entero.
-  const aviso = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (rechazadoPorRepartir !== null) aviso.current?.scrollIntoView({ block: "nearest" });
-  }, [rechazadoPorRepartir]);
   const repartir = (clave: string, porcentaje: string) => {
     cambiar({ porcentajes: { ...gasto.porcentajes, [clave]: porcentaje } });
   };
@@ -108,16 +106,16 @@ export function BloqueDeGasto({
             etiqueta: textos.tiposDeFactura[t] ?? t,
           }))}
         />
-        <div className={estilos["fila"]}>
-          <Campo
-            dato="punto-de-venta-de-factura"
-            etiqueta={textos.puntoDeVenta}
-            inputMode="numeric"
-            autoComplete="off"
+        <>
+          <SelectorDePuntoDeVenta
+            acciones={puntosDeVenta}
+            proveedorId={proveedorId}
             valor={gasto.puntoDeVenta}
             alCambiar={(puntoDeVenta) => {
               cambiar({ puntoDeVenta });
             }}
+            textos={textos}
+            deshabilitado={deshabilitado}
           />
           <Campo
             dato="numero-de-factura"
@@ -129,7 +127,7 @@ export function BloqueDeGasto({
               cambiar({ numero });
             }}
           />
-        </div>
+        </>
         <Campo
           dato="fecha-de-factura"
           etiqueta={textos.fechaDeLaFactura}
@@ -272,23 +270,16 @@ export function BloqueDeGasto({
         {cuentas === null ? null : (
           <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
         )}
-        {cuentas?.rechazo ? (
-          <div ref={aviso}>
-            <ErrorDelDetalle error={conElImporteEnPesos(cuentas.rechazo)} />
-          </div>
-        ) : (
-          <CampoDelMotivoDeLaDiferencia
-            motivo={gasto.motivo}
-            huella={huellaDelGasto(gasto)}
-            estado={cuentas?.diferenciaDelTotal.estado ?? null}
-            pideElServidor={pideElMotivo}
-            alCambiar={(motivo) => {
-              cambiar({ motivo });
-            }}
-            etiqueta={textos.motivoDeLaDiferencia}
-            textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
-          />
-        )}
+        <CampoDelMotivoDeLaDiferencia
+          motivo={gasto.motivo}
+          huella={huellaDelGasto(gasto)}
+          estado={cuentas?.diferenciaDelTotal.estado ?? null}
+          pideElServidor={pideElMotivo}
+          alCambiar={(motivo) => {
+            cambiar({ motivo });
+          }}
+          etiqueta={textos.motivoDeLaDiferencia}
+        />
       </fieldset>
       <fieldset className={estilos["remito"]} disabled={deshabilitado}>
         <legend>{deGastos.porcentaje}</legend>

@@ -40,14 +40,20 @@ export const MOTIVOS_QUE_NO_SON_ANULACION: readonly MotivoDelSistema[] = [
   MOTIVO_DEL_SISTEMA.DIVISION_COBRADA,
 ];
 
+const esMotivoDelSistema = (motivo: string): boolean =>
+  (Object.values(MOTIVO_DEL_SISTEMA) as readonly string[]).includes(motivo);
+
+/** El motivo que se le MUESTRA a una persona: un código del sistema no es un texto para nadie y se muestra vacío. */
+export const motivoParaMostrar = (motivo: string): string =>
+  esMotivoDelSistema(motivo) ? "" : motivo;
+
 /** El motivo que escribe una PERSONA: las reglas de siempre y, además, ninguno de los códigos del sistema. */
 export function motivoEscritoDeAnulacion(
   texto: string | null | undefined,
 ): Resultado<string, ErrorDeMotivo> {
   const motivo = motivoDeAnulacion(texto);
   if (!motivo.ok) return motivo;
-  const reservados: readonly string[] = Object.values(MOTIVO_DEL_SISTEMA);
-  return reservados.includes(motivo.valor) ? err("MOTIVO_INVALIDO") : motivo;
+  return esMotivoDelSistema(motivo.valor) ? err("MOTIVO_INVALIDO") : motivo;
 }
 
 /** Con qué motivo se anula dentro de una transacción: el que escribió una persona, o el código con el que anula el sistema. */

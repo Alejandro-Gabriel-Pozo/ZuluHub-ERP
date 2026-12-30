@@ -12,8 +12,16 @@ import {
   TIPOS_DE_DOCUMENTO as TIPOS_QUE_SE_OFRECEN,
   type DatosDeCargarReserva,
 } from "./modelo-de-cargar-reserva";
-import { precioDe, type OfertasDelPrecio, type PrecioLeido } from "./modelo-del-precio";
+import {
+  loQueSePuedeConElPrecio,
+  precioDe,
+  type OfertasDelPrecio,
+  type PrecioLeido,
+} from "./modelo-del-precio";
 import { puede, type OfertasDeLaPantalla } from "./modelo-de-reservas";
+import { cobroDeLaTarjeta, enlaceALaCuenta, type OfertaDeCobro } from "./enlace-a-la-cuenta";
+import { consumosDe } from "./consumos-de-la-habitacion";
+import { avisoAlRegistrarLaSalida, cuantasNoches } from "./noches-sin-precio";
 import { rutaParaVolverDeClientes } from "./rutas-de-reservas";
 import { diaDespues } from "./tarjetas-de-cargar-reserva";
 import type {
@@ -70,6 +78,12 @@ export type DatosDeLaReserva = Readonly<{
     menores: number;
     motivoDeCancelacion: string | null;
     conCliente: boolean;
+    /** «Permite cargar consumos a la habitación»; ausente se lee como «no» (no se ofrece prender nada sin dato). */
+    permiteConsumos?: boolean | undefined;
+    /** Por qué hoy no se le puede cargar, con la regla del servidor; ausente o `null`: no se avisa nada. */
+    motivoSinConsumos?: string | null | undefined;
+    avisarDocumento?: boolean | undefined;
+    porCobrar?: boolean | undefined;
     version: number;
     habitacionId: string;
     titular: string;
@@ -81,6 +95,8 @@ export type DatosDeLaReserva = Readonly<{
     camaId: string | null;
     parteId: string | null;
     precio: PrecioLeido | null;
+    /** En la casa: la salida que queda si se registra hoy (la calcula el servidor). */
+    salidaSiSaleHoy?: string | null | undefined;
   }>[];
 }>;
 
@@ -88,6 +104,8 @@ export type DatosDeLaReserva = Readonly<{
 export type ExtrasDeLaReserva = Readonly<{
   productos: DatosDeCargarReserva["habitaciones"] | null;
   clientes: readonly Readonly<{ id: string; nombre: string; activo: boolean }>[] | null;
+  /** Si puede registrar cobros; ausente: no se ofrece. */
+  cobro?: OfertaDeCobro | null;
   /** La ficha que ya tiene el documento del titular. */
   fichaDelTitular?: Readonly<{ id: string; nombre: string; activo: boolean }> | null;
 }>;
@@ -120,11 +138,6 @@ const TIPOS_DE_DOCUMENTO: Readonly<Record<string, ClaveDeTexto>> = {
   CDI: "fiscal.pantalla.documento_cdi",
   PASAPORTE: "fiscal.pantalla.documento_pasaporte",
 };
-
-const cuantasNoches = (n: number, d: DiccionarioResuelto): string =>
-  n === 1
-    ? texto(d, "reservas.calendario.noche")
-    : texto(d, "reservas.calendario.noches", { n: String(n) });
 
 const conValor = (rotulo: string, valor: string | null): DatoDelHuesped[] =>
   valor === null || valor === "" ? [] : [{ rotulo, valor }];
@@ -237,6 +250,7 @@ function tarjetaDe(
   const cliente = e.parteId === null ? undefined : extras.clientes?.find((c) => c.id === e.parteId);
   const estado = ESTADOS[e.estado];
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
+  const botones = botonesDe(e, ofertas, d);
   return {
     id: e.id,
     titulo: tituloDeLaHabitacion(e.habitacion, d),
@@ -254,7 +268,8 @@ function tarjetaDe(
       e.estado === "CANCELADA" && e.motivoDeCancelacion !== null
         ? `${texto(d, "stock.accion.motivo")}: ${e.motivoDeCancelacion}`
         : null,
-    botones: botonesDe(e, ofertas, d),
+    botones,
+    avisoDeSalida: avisoAlRegistrarLaSalida(e, botones, d),
     titular:
       e.titular === datos.huesped.titular
         ? null
@@ -263,17 +278,11 @@ function tarjetaDe(
       cliente === undefined
         ? null
         : `${texto(d, "fiscal.pantalla.rotulo_cliente")}: ${cliente.nombre}`,
+    consumos: ABIERTA.has(e.estado) ? consumosDe(e, ofertas, d) : null,
+    cuenta: enlaceALaCuenta(e, datos.id, ofertas.verCuenta, d),
+    cobro: cobroDeLaTarjeta(e, datos.id, extras.cobro, d),
     version: e.version,
-    precio: precioDe(
-      e.precio,
-      {
-        ajustar: ABIERTA.has(e.estado) && puede(ofertas.ajustarPrecio),
-        copiar: ABIERTA.has(e.estado) && puede(ofertas.copiarPrecio),
-        cortesia: ABIERTA.has(e.estado) && puede(ofertas.darCortesia),
-        abierta: ABIERTA.has(e.estado),
-      },
-      d,
-    ),
+    precio: precioDe(e.precio, loQueSePuedeConElPrecio(e.estado, ofertas), d),
     modificar: modificarDe(e, datos.hoy, ofertas, extras, d),
   };
 }

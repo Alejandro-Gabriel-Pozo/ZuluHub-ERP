@@ -10,14 +10,17 @@ import { useEnvioConClave, type EnvioConClave } from "../../patrones/useEnvioCon
 import type { PedidoDeEmision } from "./pedido-de-emision";
 
 /** La acción del servidor que emite la factura. Recibe el pedido con la clave; devuelve la respuesta ya traducida. */
-export type EmitirLaFactura = (
+export type EmitirLaFactura<C extends string | null = string> = (
   entrada: unknown,
-) => Promise<Respuesta<Readonly<{ comprobanteId: string }>>>;
+) => Promise<Respuesta<Readonly<{ comprobanteId: C }>>>;
 
-type FacturaEmitida = Readonly<{ comprobanteId: string }>;
+type FacturaEmitida<C extends string | null> = Readonly<{ comprobanteId: C }>;
 
-export type EnvioDeLaEmision<P extends object = PedidoDeEmision> = Readonly<{
-  envio: EnvioConClave<FacturaEmitida, ErrorPublico>;
+export type EnvioDeLaEmision<
+  P extends object = PedidoDeEmision,
+  C extends string | null = string,
+> = Readonly<{
+  envio: EnvioConClave<FacturaEmitida<C>, ErrorPublico>;
   /**
    * Manda la factura con este pedido. En el PRIMER envío del intento el pedido se FIJA junto con la clave y se reusa, igual, en cada
    * reintento (doble toque, corte de red): un reintento con otros valores y la misma clave sería `FISCAL_PEDIDO_REPETIDO`; con otros
@@ -28,8 +31,8 @@ export type EnvioDeLaEmision<P extends object = PedidoDeEmision> = Readonly<{
   inesperado: ErrorPublico | null;
 }>;
 
-type Opciones = Readonly<{
-  accion: EmitirLaFactura;
+type Opciones<C extends string | null> = Readonly<{
+  accion: EmitirLaFactura<C>;
   diccionario: DiccionarioResuelto;
   esperaEntreVerificacionesMs?: number | undefined;
 }>;
@@ -45,16 +48,15 @@ type Opciones = Readonly<{
  * Previene: dos facturas por un doble toque o un reintento (una factura emitida no se borra, se anula). Chequeo:
  * `PantallaDeEmitirFactura.envio.test.tsx` (doble toque, dos envíos simultáneos, corte de red, inesperado).
  */
-export function useEnvioDeLaEmision<P extends object = PedidoDeEmision>({
-  accion,
-  diccionario,
-  esperaEntreVerificacionesMs,
-}: Opciones): EnvioDeLaEmision<P> {
+export function useEnvioDeLaEmision<
+  P extends object = PedidoDeEmision,
+  C extends string | null = string,
+>({ accion, diccionario, esperaEntreVerificacionesMs }: Opciones<C>): EnvioDeLaEmision<P, C> {
   const delToque = useRef<P | null>(null);
   const fijado = useRef<P | null>(null);
   const [inesperado, setInesperado] = useState<ErrorPublico | null>(null);
 
-  const envio = useEnvioConClave<FacturaEmitida, ErrorPublico>({
+  const envio = useEnvioConClave<FacturaEmitida<C>, ErrorPublico>({
     textos: {
       sinConexion: texto(diccionario, "conexion.no_se_puede_enviar"),
       verificando: texto(diccionario, "conexion.verificando"),

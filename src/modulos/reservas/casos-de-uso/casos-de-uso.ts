@@ -21,6 +21,7 @@ import { armarCrearEstadia, armarEditarEstadia } from "./estadias";
 import { armarCambiarArmadoDeLaEstadia } from "./estadias-armado";
 import { armarVincularEstadiaConCliente, armarVincularReservaConCliente } from "./estadias-cliente";
 import { armarAbrirCuentaDeLaEstadia, armarPasarNochesALaCuenta } from "./cuenta";
+import { armarNoPermitirConsumos, armarVolverAPermitirConsumos } from "./permiso-de-consumos";
 import { armarCrearReserva } from "./reservas";
 import { armarAjustarPrecio, armarPactarPrecio, armarQuitarRenglones } from "./precio";
 import { armarCopiarPrecioPactado } from "./precio-copia";
@@ -70,6 +71,8 @@ export function crearCasosDeUsoDeReservas(dependencias: DependenciasDeReservas) 
     reprogramarEstadia: armarReprogramarEstadia(dependencias),
     registrarEntrada: armarRegistrarEntrada(dependencias),
     registrarSalida: armarRegistrarSalida(dependencias),
+    noPermitirConsumos: armarNoPermitirConsumos(dependencias),
+    volverAPermitirConsumos: armarVolverAPermitirConsumos(dependencias),
     cancelarEstadia: armarCancelarEstadia(dependencias),
     marcarNoShow: armarMarcarNoShow(dependencias),
     crearReserva: armarCrearReserva(dependencias),

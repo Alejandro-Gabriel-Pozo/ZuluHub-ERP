@@ -48,6 +48,8 @@ export type TicketDelServicio = Readonly<{
   /** Lo cobrado de verdad: la suma de las aplicaciones de cobro de su cobranza. */
   totalCobrado: string;
   emitidoEn: Date;
+  /** La estadía a la que se cargó, si se cargó a una habitación. */
+  cargadoAEstadiaId: string | null;
 }>;
 
 /** Una cuenta con ancla (una mesa, una parte de una mesa dividida) todavía ABIERTA: lo que impide cerrar el servicio. */
@@ -242,7 +244,7 @@ export function crearRepositorioDeServicios(db: Kysely<VentasDb>): RepositorioDe
     async ticketsDelServicio(empresa, servicioId, despuesDe, limite) {
       if (!esUuid(servicioId)) return [];
       const filas = await sql<Record<string, unknown>>`
-        select t.id, t.numero, t.estado, t.emitido_en,
+        select t.id, t.numero, t.estado, t.emitido_en, t.cargado_a_estadia_id,
                (case when t.estado = 'ANULADO' then 0::numeric(18,2) else ev.total end)::text as total_vigente,
                coalesce((select sum(a.importe) from aplicacion_de_cobro a where a.empresa_id = t.empresa_id and a.cobranza_id = c.id), 0::numeric(18,2))::text as total_cobrado
           from ticket t
@@ -259,6 +261,8 @@ export function crearRepositorioDeServicios(db: Kysely<VentasDb>): RepositorioDe
         totalVigente: String(f["total_vigente"]),
         totalCobrado: String(f["total_cobrado"]),
         emitidoEn: f["emitido_en"] as Date,
+        // La columna es `uuid`: el controlador la entrega como texto o `null`.
+        cargadoAEstadiaId: f["cargado_a_estadia_id"] as string | null,
       }));
     },
 

@@ -47,6 +47,7 @@ import {
 } from "../../src/modulos/venta_sin_emision/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
+  DECLARACIONES_DE_COBRO_DE_RESERVAS,
   DECLARACIONES_DE_RESERVAS,
 } from "../../src/modulos/reservas/publico";
 import {
@@ -78,11 +79,13 @@ import {
   DECLARACIONES_DE_EMPRESAS,
   DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS,
 } from "../../src/modulos/empresas/publico";
+import { DECLARACIONES_DE_MOTIVOS } from "../../src/modulos/listas/publico";
 import {
   DECLARACIONES_DE_CONFIGURACION_FISCAL,
   DECLARACIONES_DE_CONSULTAS_DE_FISCAL,
   DECLARACIONES_DE_CERTIFICADOS,
   DECLARACIONES_DE_FACTURACION,
+  DECLARACIONES_DE_FACTURA_T,
   DECLARACIONES_DE_FISCAL,
 } from "../../src/modulos/fiscal/publico";
 import {
@@ -147,6 +150,10 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["reservas", "presupuestos
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
+  // Solo se piden cuando lo que se toca es de otra persona (DEC-CAJ-173).
+  "sesiones_caja.cerrar_de_otros": "src/modulos/caja/casos-de-uso/cerrar-sesion.ts",
+  "sesiones_caja.cancelar_cierre_de_otros": "src/modulos/caja/casos-de-uso/cancelar-cierre.ts",
+  "cobros.corregir_medio_de_otros": "src/modulos/caja/casos-de-uso/corregir-medio-de-cobro.ts",
   "vidrieras.ocultar_en_empresa": "src/modulos/carta/casos-de-uso/ocultar-producto.ts",
   "vidrieras.crear": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
   "vidrieras.publicar_en_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
@@ -330,6 +337,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_EMPRESAS,
       DECLARACIONES_DE_CONSULTAS_DE_EMPRESAS,
     ),
+    "modulos/listas": accionesDe(DECLARACIONES_DE_MOTIVOS),
     "modulos/catalogo": accionesDe(
       DECLARACIONES_DE_CATALOGO,
       DECLARACIONES_DE_CONSULTAS_DE_CATALOGO,
@@ -370,6 +378,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       DECLARACIONES_DE_FISCAL,
       DECLARACIONES_DE_CONSULTAS_DE_FISCAL,
       DECLARACIONES_DE_FACTURACION,
+      DECLARACIONES_DE_FACTURA_T,
       DECLARACIONES_DE_CERTIFICADOS,
       DECLARACIONES_DE_CONFIGURACION_FISCAL,
     ),
@@ -379,6 +388,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
     ),
     "modulos/reservas": accionesDe(
       DECLARACIONES_DE_RESERVAS,
+      DECLARACIONES_DE_COBRO_DE_RESERVAS,
       DECLARACIONES_DE_CONSULTAS_DE_RESERVAS,
     ),
     "modulos/presupuestos": accionesDe(
@@ -404,6 +414,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       "usuarios.apagar",
       "usuarios.asignar_rol",
       "usuarios.asignar_sucursales",
+      "usuarios.editar_nombre",
       "usuarios.invitar",
       "usuarios.reenviar_invitacion",
       "usuarios.revocar_invitacion",
@@ -443,6 +454,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       "series.resincronizar",
       "puntos_de_venta.cambiar_ambiente",
       "puntos_de_venta.crear",
+      "comprobantes.quitar_factura_t",
       "datos_fiscales.confirmar",
       "puntos_de_venta.activar",
       "puntos_de_venta.desactivar",
@@ -687,6 +699,7 @@ describe("P6: el catálogo REAL cumple los cruces", () => {
       "X1: la acción emisores.confirmar_regla no la exige ningún caso de uso",
       "X1: la acción comprobantes.emitir no la exige ningún caso de uso",
       "X1: la acción comprobantes.ver no la exige ningún caso de uso",
+      "X1: la acción comprobantes.quitar_factura_t no la exige ningún caso de uso",
       "X1: la acción comprobantes.emitir_manual no la exige ningún caso de uso",
       "X1: la acción notas_de_credito.emitir no la exige ningún caso de uso",
       "X1: la acción comprobantes.descartar no la exige ningún caso de uso",

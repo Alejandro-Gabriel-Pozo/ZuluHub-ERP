@@ -110,6 +110,7 @@ describe.skipIf(base === null)("D3: la comanda lleva el nombre de cocina", () =>
         lineaId: linea,
         cantidad: "1",
         motivo: "El cliente se arrepintió",
+        destino: "VOLVIO_O_NO_SE_PREPARO",
         avisoId,
         rotulo: "Mesa 5",
       }),

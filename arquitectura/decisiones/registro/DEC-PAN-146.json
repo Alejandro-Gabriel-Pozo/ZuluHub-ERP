@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-146",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "En el informe de anulaciones, los errores que la persona puede corregir dicen qué hacer: período de más de 92 días, demasiadas anulaciones y no tener ninguna sucursal asignada.",
+  "que_cambia": "Tres avisos nuevos, aprobados tal cual por el dueño.",
+  "donde": "Dueño 25/12/2026 (noche), transmitido por el orquestador: «5. Sí a los tres.» Los había propuesto el dictamen de Diseño sobre el pull request 1429."
+}

@@ -25,7 +25,11 @@ import {
 import type { CondicionIva } from "../dominio/emisor";
 import { letraParaFactura } from "../dominio/letra-de-comprobante";
 import { ingresosBrutosDeclarados } from "../dominio/datos-fiscales";
-import { evaluarTopeDeConsumidorFinal, topeVigente } from "../dominio/tope-de-consumidor-final";
+import {
+  evaluarTopeDeConsumidorFinal,
+  faltaIdentificarAlExento,
+  topeVigente,
+} from "../dominio/tope-de-consumidor-final";
 import { versionVigente } from "../dominio/vigencia";
 import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprobantes";
 import { traducirErroresDeFiscal } from "../persistencia/traducir";
@@ -53,23 +57,14 @@ import {
 } from "./sucursales-al-emitir";
 
 /**
- * Emitir a mano (spec H7 facturación §B.4.1 y §B.4.3): una factura (`emitirComprobanteManual`), una nota de crédito
- * (`emitirNotaDeCredito`) o una de débito (`emitirNotaDeDebito`). Cada uno exige SU acción al guard (§C: la NC es
- * `notas_de_credito.emitir`; la factura y la ND, `comprobantes.emitir_manual`), y comparten el cuerpo, en UNA transacción SERIALIZABLE:
- *
- *  1. Guard. 2. La empresa opera. 3. Repetición: un comprobante con origen `(MANUAL, clave)` en CUALQUIER estado con la misma
- *     huella del pedido devuelve ese (`yaExistia`, sin escribir ni auditar); con otra huella, `CLAVE_REUTILIZADA`. 4. El punto de
- *     venta (activo, emisor activo), los datos fiscales VIGENTES del emisor, sus domicilios y un certificado `VIGENTE` y no vencido
- *     para (emisor, ambiente del punto de venta). 5. El dominio arma el contenido (letra, receptor, cálculo). 6. Alta `PENDIENTE`
- *     con renglones y alícuotas. 7. Auditoría `COMPROBANTE_CREADO` (sin nombre ni documento del receptor). 8. Encola
+ * Emitir a mano (spec H7 facturación §B.4.1 y §B.4.3): una factura (`emitirComprobanteManual`), una nota de crédito (`emitirNotaDeCredito`) o una de débito (`emitirNotaDeDebito`). Cada uno exige SU acción al guard (§C: la NC es
+ * `notas_de_credito.emitir`; la factura y la ND, `comprobantes.emitir_manual`), y comparten el cuerpo, en UNA transacción SERIALIZABLE: 1. Guard. 2. La empresa opera. 3. Repetición: un comprobante con origen `(MANUAL, clave)` en CUALQUIER estado con la misma
+ *     huella del pedido devuelve ese (`yaExistia`, sin escribir ni auditar); con otra huella, `CLAVE_REUTILIZADA`. 4. El punto de venta (activo, emisor activo), los datos fiscales VIGENTES del emisor, sus domicilios y un certificado `VIGENTE` y no vencido
+ *     para (emisor, ambiente del punto de venta). 5. El dominio arma el contenido (letra, receptor, cálculo). 6. Alta `PENDIENTE` con renglones y alícuotas. 7. Auditoría `COMPROBANTE_CREADO` (sin nombre ni documento del receptor). 8. Encola
  *     `fiscal.validar_comprobante` (`fiscal.validar:<id>:1`).
  *
- * Las sucursales (D-41, D-50 y D-51): el alcance de la persona se mira ANTES de la repetición y que la del punto de venta esté
- * abierta DESPUÉS, junto al punto de venta activo (repetir da lo mismo aunque se cierre); la base lo impone con bloqueo (0017).
- * Los datos fiscales vigentes tienen que declarar Ingresos Brutos, el número o «No contribuyente» (D-115): si no, no se emite.
- * El `id` del comprobante ES la clave de la pantalla (un uuid): una clave nunca da dos comprobantes, ni después de un rechazo
- * (corregir es otro pedido con otra clave). Dos emisiones simultáneas con la misma clave: SERIALIZABLE y las únicas de la base
- * dejan pasar una; la otra repite, la encuentra y devuelve `yaExistia`.
+ * Las sucursales (D-41, D-50 y D-51): el alcance de la persona se mira ANTES de la repetición y que la del punto de venta esté abierta DESPUÉS, junto al punto de venta activo (repetir da lo mismo aunque se cierre); la base lo impone con bloqueo (0017).
+ * Los datos fiscales vigentes tienen que declarar Ingresos Brutos, el número o «No contribuyente» (D-115): si no, no se emite. El `id` del comprobante ES la clave de la pantalla (un uuid): una clave nunca da dos comprobantes, ni después de un rechazo (corregir es otro pedido con otra clave). Dos emisiones simultáneas con la misma clave: SERIALIZABLE y las únicas de la base dejan pasar una; la otra repite, la encuentra y devuelve `yaExistia`.
  *
  * Nada se pide a ARCA acá (ADR-007): lo hace el trabajo de validación después de confirmar. */
 
@@ -97,8 +92,7 @@ type Contexto = ContextoOperativo &
   Readonly<{ personaId: NonNullable<ContextoOperativo["personaId"]> }>;
 
 /**
- * La letra C no discrimina IVA: ningún renglón lleva alícuota (`ALICUOTA_EN_LETRA_C`). Quien factura un documento ya armado (que trae la
- * alícuota de cada renglón) no sabe qué letra va a salir; la descarta fiscal, que sí lo sabe (SUPUESTO (DEC-0054) S-2 de E1).
+ * La letra C no discrimina IVA: ningún renglón lleva alícuota (`ALICUOTA_EN_LETRA_C`). Quien factura un documento ya armado (que trae la alícuota de cada renglón) no sabe qué letra va a salir; la descarta fiscal, que sí lo sabe (SUPUESTO (DEC-0054) S-2 de E1).
  */
 function sinAlicuotaEnLetraC(
   entrada: EntradaDeComprobanteManual,
@@ -148,6 +142,13 @@ export async function emitirEnTx(
   const previo = previos[0];
   if (previo !== undefined) {
     return esElMismo(previo) ? ok(salidaDe(previo, true)) : err("CLAVE_REUTILIZADA");
+  }
+
+  // El cliente nombrado tiene que ser uno activo de ESTA empresa (la base no lo exige). Va después de la repetición: repetir no depende de cómo quedó el cliente.
+  const parteId = pedido.clase === "FACTURA" ? pedido.entrada.receptorParteId : undefined;
+  if (parteId !== undefined) {
+    const parte = UUID.test(parteId) ? await tx.partes.obtener(empresaId, parteId) : null;
+    if (parte === null || parte.estado !== "ACTIVA") return err("RECEPTOR_NO_ENCONTRADO");
   }
 
   // 4. El punto de venta (activo, de una sucursal abierta), el emisor, sus datos y su certificado.
@@ -257,8 +258,7 @@ export async function emitirEnTx(
     );
   }
   if (!contenido.ok) return contenido;
-  // Guarda de integridad: se cobró X, no se factura Y. Dos implementaciones de la misma regla (la de quien cobra y esta) no pueden diferir
-  // ni un centavo; si difieren, no se escribe nada.
+  // Guarda de integridad: se cobró X, no se factura Y. Dos implementaciones de la misma regla (la de quien cobra y esta) no pueden diferir ni un centavo; si difieren, no se escribe nada.
   if (deOrigen !== null && !importesIguales(contenido.valor.total, deOrigen.totalEsperado)) {
     return err("TOTAL_NO_COINCIDE");
   }
@@ -267,15 +267,18 @@ export async function emitirEnTx(
   if (pedido.clase === "FACTURA" && contenido.valor.receptor.documento.tipo === "SIN_IDENTIFICAR") {
     const tope = topeVigente(await tx.topeDeConsumidorFinal.versiones(), hoy.valor);
     if (tope === null) return err("TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE");
+    const operacion = deOrigen?.totalDeLaOperacion.unidades ?? 0n; // de a partes se mira la estadía entera
     const medido = evaluarTopeDeConsumidorFinal(
       contenido.valor.receptor,
       pedido.clase,
-      contenido.valor.total.unidades,
+      operacion > contenido.valor.total.unidades ? operacion : contenido.valor.total.unidades,
       tope,
     );
     if (medido === "HAY_QUE_IDENTIFICAR") return err("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
   }
 
+  if (faltaIdentificarAlExento(contenido.valor, deOrigen?.clienteExentoONoAlcanzado))
+    return err({ codigo: "RECEPTOR_INVALIDO", campo: "documento" });
   // El tope de las notas de crédito de una FACTURA (dueño, 29/12/2026). SERIALIZABLE: de dos a la vez, una se repite y ve a la otra.
   if (pedido.clase === "NOTA_CREDITO" && asociado?.clase === "FACTURA") {
     const notas = await tx.lecturas.notasQueCitanA(empresaId, [asociado.id]);
@@ -301,6 +304,7 @@ export async function emitirEnTx(
     huella,
     versionDeRepresentacion: VERSION_DE_REPRESENTACION_ACTUAL,
     creadoPor: contexto.personaId,
+    receptorParteId: parteId ?? null,
   });
   // El id es la clave y no había comprobante con esa clave: otro id en uso es otro comprobante con ese uuid.
   if (!alta.ok) return err("CLAVE_REUTILIZADA");

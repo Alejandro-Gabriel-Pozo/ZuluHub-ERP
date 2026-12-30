@@ -12,12 +12,21 @@ export const CLAVES_DE_ERRORES_DE_VENTAS = {
   VENTAS_TICKET_CON_FACTURA_VIGENTE: "ventas.error.ticket_con_factura_vigente",
   VENTAS_TICKET_CON_NOTA_PARCIAL: "ventas.error.ticket_con_nota_parcial",
   VENTAS_TICKET_EN_FACTURA_CARGADA: "ventas.error.ticket_en_factura",
+  VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",
   VENTAS_VENTA_A_CERO_A_CUENTA: "ventas.error.venta_a_cero_a_cuenta",
   // Motivos que la persona puede corregir (DEC-PAN-122).
   VENTAS_CAJA_CERRADA: "ventas.error.caja_cerrada",
   VENTAS_CAJA_EN_CIERRE: "ventas.error.caja_en_cierre",
   VENTAS_TICKET_YA_ANULADO: "ventas.error.ticket_ya_anulado",
   VENTAS_VENTA_CON_PAGOS_EN_CUENTA: "ventas.error.venta_con_pagos_en_cuenta",
+  // Cargar a la habitación (DEC-RES-101 y 112). El de la salida nombra la habitación y lo escribe la hoja, que sabe cuál se eligió; en cualquier otro lugar este código cae en el genérico.
+  VENTAS_HABITACION_SIN_CONSUMOS: "ventas.habitacion.sin_consumos",
+  VENTAS_HABITACION_YA_SALIO: "ventas.error.habitacion_ya_salio",
+  VENTAS_FECHA_DESDE_INVALIDA: "fiscal.pantalla.listado_error_fecha_desde_no_existe",
+  VENTAS_FECHA_HASTA_INVALIDA: "fiscal.pantalla.listado_error_fecha_hasta_no_existe",
+  VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
+  VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
+  VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
   VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
   VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
 } as const satisfies Record<string, ClaveDeTexto>;

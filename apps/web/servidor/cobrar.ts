@@ -27,6 +27,11 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { sucursalDeTrabajo } from "./salon";
+import {
+  verLaVentaDeLaCuenta,
+  type DependenciasDeVentaDeLaCuentaWeb,
+  type VentaDeLaCuentaParaLaPantalla,
+} from "../../../src/composicion/venta-de-la-cuenta-web";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -39,6 +44,7 @@ import { sucursalDelPedido } from "./sucursal-elegida";
  */
 
 export type {
+  VentaDeLaCuentaParaLaPantalla,
   PapelDelTicketParaLaPantalla,
   TicketAnuladoParaLaPantalla,
   VentaCobradaParaLaPantalla,
@@ -50,6 +56,11 @@ const dependencias: DependenciasDeCobrarWeb = {
   respuesta: dependenciasDeSesion.respuesta,
 };
 
+const dependenciasDeLaVenta: DependenciasDeVentaDeLaCuentaWeb = {
+  consultas: web.consultasDeVentas,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
 const dependenciasDeLaMesa: DependenciasDeCobrarMesaWeb = {
   casosDeUso: web.casosDeUsoDeSalon,
   respuesta: dependenciasDeSesion.respuesta,
@@ -57,8 +68,11 @@ const dependenciasDeLaMesa: DependenciasDeCobrarMesaWeb = {
 
 // El aviso «quedó stock en negativo en…» (DEC-STK-025): lo decide la consulta de stock con el permiso `stock.ver` de quien cobra; no cambia el cobro.
 const avisoDeNegativo = { consultas: web.consultasDeStock };
-// El aviso «no descontó stock de …» (DEC-STK-026): lo decide la consulta de stock con el permiso `stock.ver_cobertura_de_consumo` de quien cobra, o sea gerente y administrador (DEC-STK-027); no cambia el cobro.
-const avisoDeCobertura = { consultas: web.consultasDeStock };
+// Dos avisos de la venta nueva, ninguno cambia el cobro: «sin artículo ni receta» (DEC-STK-026, gerente y administrador) y «no se descontó» (DEC-STK-030, todo el que cobra: DEC-STK-034).
+const avisoDeCobertura = {
+  consultas: web.consultasDeStock,
+  noDescontado: web.consultaDeStockNoDescontado,
+};
 
 /** Lo que sale de cobrar: la venta y, solo para quien mira stock y si la venta es nueva, qué quedó en negativo. */
 export type VentaCobradaConAvisoParaLaPantalla = VentaCobradaParaLaPantalla &
@@ -143,4 +157,15 @@ export function papelDelTicketDelMostrador(
   pedido: unknown,
 ): Promise<Respuesta<PapelDelTicketParaLaPantalla>> {
   return conLaEmpresa((contexto) => papelDelTicket(dependencias, contexto, pedido));
+}
+
+/** «¿Entró el cobro de esta cuenta?»: lo que pregunta la pantalla de cobro al recargarse. Lectura; la sucursal la fija el servidor. */
+export function laVentaDeLaCuenta(
+  pedido: unknown,
+): Promise<Respuesta<VentaDeLaCuentaParaLaPantalla>> {
+  return conLaEmpresa(async (contexto) => {
+    const sucursal = await laSucursal(contexto);
+    if (!sucursal.ok) return sucursal;
+    return verLaVentaDeLaCuenta(dependenciasDeLaVenta, contexto, sucursal.dato, pedido);
+  });
 }

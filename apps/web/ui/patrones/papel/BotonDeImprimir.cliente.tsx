@@ -212,6 +212,8 @@ export function BotonDeImprimir({
   };
 
   const imprimiendo = fase === "imprimiendo";
+  // El papel guardado que no se puede armar no se arregla volviendo a pedirlo: ni «Ver en pantalla» ni «Reintentar» (DEC-VEN-163).
+  const noSeArma = error?.codigo === "SALON_PAPEL_DE_LA_CUENTA";
   return (
     <Pila separacion={3}>
       {fase === "imprimiendo" ? (
@@ -224,7 +226,8 @@ export function BotonDeImprimir({
           <Texto>{textos.impresa}</Texto>
         </Aviso>
       ) : null}
-      {fase === "fallida" ? (
+      {/* La precuenta que no se arma dice qué hacer con su propio texto: no se le suma otro aviso encima (DEC-VEN-163). */}
+      {fase === "fallida" && !noSeArma ? (
         <Aviso tono="peligro">
           <Texto>{textos.noSePudo}</Texto>
         </Aviso>
@@ -247,12 +250,12 @@ export function BotonDeImprimir({
             {textos.imprimir}
           </Boton>
         ) : null}
-        {fase === "fallida" || fase === "sinImpresora" ? (
+        {(fase === "fallida" || fase === "sinImpresora") && !noSeArma ? (
           <Boton variante="secundaria" alTocar={() => void verEnPantalla()}>
             {textos.verEnPantalla}
           </Boton>
         ) : null}
-        {fase === "fallida" ? (
+        {fase === "fallida" && !noSeArma ? (
           <Boton alTocar={() => void correr()} deshabilitado={deshabilitado}>
             {textos.reintentar}
           </Boton>

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 import { restaurarConexion, simularConexion, violacionesDeAccesibilidad } from "../pruebas/ayudas";
+import { useMarcarSinConfirmar } from "./envios-sin-confirmar";
 import { FranjaSinConexion } from "./FranjaSinConexion";
 
 afterEach(restaurarConexion);
@@ -31,5 +32,21 @@ describe("FranjaSinConexion", () => {
     simularConexion(false);
     await render(<FranjaSinConexion texto="Sin conexión." />);
     await expect.element(page.getByRole("status")).toHaveTextContent("Sin conexión.");
+  });
+
+  it("con algo mandado sin confirmar dice que está sin confirmar, no que no se envió nada", async () => {
+    const vieja = "Sin conexión. Cuando vuelva, podés seguir: no se envió nada.";
+    const nueva =
+      "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.";
+    const Pantalla = ({ pendiente }: Readonly<{ pendiente: boolean }>) => {
+      useMarcarSinConfirmar(pendiente);
+      return <FranjaSinConexion texto={vieja} />;
+    };
+    simularConexion(false);
+    const vista = await render(<Pantalla pendiente />);
+    await expect.element(page.getByText(nueva)).toBeVisible();
+    await expect.element(page.getByText(vieja)).not.toBeInTheDocument();
+    await vista.rerender(<Pantalla pendiente={false} />);
+    await expect.element(page.getByText(vieja)).toBeVisible();
   });
 });

@@ -1,4 +1,5 @@
 import { horaParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
 import { rutaDeLaFichaDelTicket } from "../venta/rutas-de-venta";
 import {
@@ -7,6 +8,7 @@ import {
   textoDelEstado,
   type TicketsDelDiaParaLaPantalla,
 } from "./modelo-de-tickets-del-dia";
+import { sinCorte } from "./texto-del-saldado";
 import { jornadaParaMostrar, type TextosDeTicketsDelDia } from "./textos-de-tickets-del-dia";
 import estilos from "./TicketsDelDia.module.css";
 
@@ -38,16 +40,24 @@ export function ListaDeTickets({ lista, textos }: PropsDeListaDeTickets) {
                   aria-label={nombreAccesibleDeLaFila(t, textos)}
                 >
                   <span className={estilos["numero"]}>{rotuloDelTicket(t.numero)}</span>{" "}
-                  <span className={estilos["estado"]}>{textoDelEstado(t, textos)}</span>{" "}
-                  <span className={estilos["hora"]}>{horaParaMostrar(t.emitidoEn)}</span>{" "}
+                  <span className={estilos["estado"]}>
+                    {textoDelEstado(t, textos)} · {horaParaMostrar(t.emitidoEn)}
+                  </span>{" "}
                   <span className={estilos["importe"]}>
-                    {importe.tachado ? <s>{importe.monto}</s> : importe.monto}
+                    {importe.tachado ? <s>{sinCorte(importe.monto)}</s> : sinCorte(importe.monto)}
                   </span>
                 </a>
               </li>
             );
           })}
         </ul>
+      )}
+      {lista.cargadoAHabitaciones == null ? null : (
+        // Aparte: no es plata en la caja ni algo que el bar tenga por cobrar.
+        <p className={estilos["jornada"]}>
+          {textos.cargadoAHabitaciones}{" "}
+          {sinCorte(formatearImporte(lista.cargadoAHabitaciones.monto))}
+        </p>
       )}
     </div>
   );

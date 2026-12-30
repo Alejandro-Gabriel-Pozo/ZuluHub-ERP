@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-181",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un cobro sin confirmar queda aparte, marcado «Sin confirmar», y se puede seguir vendiendo; esa venta no se vuelve a cobrar hasta saber si entró o descartar el envío en el servidor.",
+  "que_cambia": "Recargar o cambiar de pantalla no lo pierde. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-113, punto 38 (enunciado del orquestador)."
+}

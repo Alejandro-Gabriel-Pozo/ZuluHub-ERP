@@ -53,6 +53,12 @@ export const TEXTOS_DE_SALON = {
   "salon.texto.mesa_la_mesa_no_tiene_pedido": { porDefecto: "La mesa no tiene pedido" },
   "salon.texto.mesa_liberar_mesa": { porDefecto: "Liberar mesa" },
   "salon.texto.mesa_cambiar_de_mesa": { porDefecto: "Cambiar de mesa" },
+  // La precuenta (dueño, 25/12/2026; DEC-VEN-150): textos dictados y aprobados por él.
+  "salon.texto.cuenta_imprimir_cuenta": { porDefecto: "Imprimir cuenta" },
+  "salon.texto.cuenta_toda_la_mesa": { porDefecto: "Toda la mesa" },
+  "salon.texto.cuenta_cambio_desde_la_impresion": {
+    porDefecto: "La cuenta cambió desde que se imprimió. Imprimila de nuevo antes de cobrar.",
+  },
   // Dueño, 23/12/2026 (acta A-66 punto B5) y texto reemplazado el 24/12/2026 (DEC-SAL-017): se lee junto a «Cobrar» apagado cuando hay platos «Para enviar».
   "salon.texto.mesa_enviar_antes_de_cobrar": {
     porDefecto: "Hay productos sin enviar. Envialos o sacalos para poder cobrar.",
@@ -209,6 +215,13 @@ export const TEXTOS_DE_SALON = {
   "salon.error.cuenta_cambio": {
     porDefecto: "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.",
     largoMaximo: 80,
+  },
+
+  // Dueño, 26/12/2026 (acta A-78, 5a; DEC-VEN-163): la precuenta que no se puede armar.
+  "salon.error.no_se_pudo_armar_el_papel": {
+    porDefecto:
+      "No se pudo armar el papel. Mostrá la cuenta en pantalla y avisale a quien administra el sistema.",
+    largoMaximo: 100,
   },
 
   // Dueño, 24/12/2026, hoja 8 punto 6 (DEC-SAL-021): «Cerrar cuenta sin consumo».

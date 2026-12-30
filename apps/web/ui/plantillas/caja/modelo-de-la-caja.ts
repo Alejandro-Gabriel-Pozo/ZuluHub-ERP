@@ -54,6 +54,8 @@ export type MovimientoDeLaCaja = Readonly<{
 
 type SesionDeLaCaja = Readonly<{
   sesionId: string;
+  abiertaPorOtraPersona: boolean;
+  cierreDeOtraPersona: boolean;
   fechaDeNegocio: string;
   horaDeCorte: string;
   lineas: readonly LineaEsperada[];
@@ -75,6 +77,12 @@ export type CajaDeLaPantalla = Readonly<{
   estado: string;
   sesion: SesionDeLaCaja | null;
   ultimaSesion: UltimaSesionDeLaCaja | null;
+}>;
+
+/** Lo que no se puede hacer sobre la caja que abrió (o el cierre que inició) OTRA persona, con a quién pedírselo (DEC-PAN-138). `null`: se puede. */
+export type BloqueosDeLaCaja = Readonly<{
+  cerrar: Readonly<{ motivo: string | null }> | null;
+  cancelarCierre: Readonly<{ motivo: string | null }> | null;
 }>;
 
 export const ESTADOS_DE_CAJA = {

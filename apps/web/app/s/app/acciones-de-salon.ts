@@ -18,6 +18,8 @@ import {
   agregarPromocionAlPedidoDeLaMesaDelSalon,
   cambiarDeMesaLaCuentaDelSalon,
   cerrarSinConsumoLaCuentaDelSalon,
+  imprimirLaCuentaDelSalon,
+  registrarLaCuentaMostradaDelSalon,
   corregirLosComensalesDeLaCuentaDelSalon,
   dividirLaCuentaDelSalon,
   guardarElPlanoDelSalon,
@@ -112,4 +114,12 @@ export async function declararImpresionAccion(pedido: unknown) {
 /** El papel de un documento para que el navegador lo imprima: es una lectura (`comandas.ver`), repetirla no cambia nada. */
 export async function papelDelDocumentoAccion(pedido: unknown) {
   return cargarElPapelDelDocumento(pedido);
+}
+
+export async function imprimirCuentaAccion(pedido: unknown) {
+  return imprimirLaCuentaDelSalon(pedido);
+}
+
+export async function registrarCuentaMostradaAccion(pedido: unknown) {
+  return registrarLaCuentaMostradaDelSalon(pedido);
 }

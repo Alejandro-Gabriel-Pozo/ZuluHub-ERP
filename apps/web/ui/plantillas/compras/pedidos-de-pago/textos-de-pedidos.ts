@@ -7,7 +7,8 @@ export type CausaDeNoEnviado =
   | "SE_REINTENTA"
   | "ARCHIVOS"
   | "FACTURA_ANULADA"
-  | "DEUDA_CAMBIADA";
+  | "DEUDA_CAMBIADA"
+  | "SIN_DATOS";
 
 /** Los textos de «Pedidos de pago» (lista y detalle). Los de anular son los de la factura. */
 export type TextosDePedidos = Readonly<{
@@ -21,14 +22,22 @@ export type TextosDePedidos = Readonly<{
   enviado: string;
   sinEnviar: string;
   noSePudoEnviar: string;
+  noLlego: string;
+  reenviar: string;
+  enviarDatos: string;
+  elegirDestinatario: string;
+  paraResolver: string;
   causas: Readonly<Record<CausaDeNoEnviado, string>>;
   cerrado: string;
   cerrarPedido: string;
-  avisoDeCerrar: string;
   cancelar: string;
   cerrarHoja: string;
   sinResultados: string;
   respuestas: string;
+  /** Con los marcadores `{pagado}` y `{pendiente}`. */
+  pagadoPendiente: string;
+  /** Con los marcadores `{n}` y `{total}`. */
+  pagadas: string;
 }>;
 
 export function textosDePedidos(): TextosDePedidos {
@@ -50,13 +59,20 @@ export function textosDePedidos(): TextosDePedidos {
       ARCHIVOS: texto({}, "compras.pedidos_de_pago.causa_archivos"),
       FACTURA_ANULADA: texto({}, "compras.pedidos_de_pago.causa_factura_anulada"),
       DEUDA_CAMBIADA: texto({}, "compras.pedidos_de_pago.causa_deuda_cambiada"),
+      SIN_DATOS: texto({}, "compras.cuentas.pendiente"),
     },
+    noLlego: texto({}, "compras.cuentas.no_llego"),
+    reenviar: texto({}, "compras.cuentas.reenviar"),
+    enviarDatos: texto({}, "compras.cuentas.enviar_los_datos"),
+    elegirDestinatario: texto({}, "roles.accion.pedidos_de_pago.configurar"),
+    paraResolver: texto({}, "compras.cuentas.para_resolver"),
     cerrado: texto({}, "ventas.servicio.cerrado"),
     cerrarPedido: texto({}, "compras.pedidos_de_pago.cerrar"),
-    avisoDeCerrar: texto({}, "compras.pedidos_de_pago.cerrar_aviso"),
     cancelar: texto({}, "catalogo.accion.cancelar"),
     cerrarHoja: texto({}, "vidriera.producto.cerrar"),
     sinResultados: texto({}, "catalogo.lista.sin_resultados"),
     respuestas: texto({}, "compras.pedidos_de_pago.respuestas_titulo"),
+    pagadoPendiente: texto({}, "compras.pedidos_de_pago.pagado_pendiente"),
+    pagadas: texto({}, "compras.pedidos_de_pago.pagadas"),
   };
 }

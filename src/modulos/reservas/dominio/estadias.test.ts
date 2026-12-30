@@ -7,6 +7,7 @@ import {
   esEstadoDeEstadia,
   ESTADOS_DE_ESTADIA,
   estaAbierta,
+  admitePrecioNuevo,
   importePactadoDeLaEstadia,
   importeSueltoEnCero,
   MAXIMO_DE_NOCHES_DE_UNA_ESTADIA,
@@ -183,5 +184,15 @@ describe("importe suelto en cero", () => {
     expect(importeSueltoEnCero("0.01")).toBe(false);
     expect(importeSueltoEnCero("10.00")).toBe(false);
     expect(importeSueltoEnCero(null)).toBe(false);
+  });
+});
+
+describe("admitePrecioNuevo", () => {
+  it("las abiertas y la finalizada; nunca la cancelada ni la que no se presentó", () => {
+    expect(
+      (["CONFIRMADA", "EN_CASA", "FINALIZADA", "CANCELADA", "NO_SHOW"] as const).map(
+        admitePrecioNuevo,
+      ),
+    ).toEqual([true, true, true, false, false]);
   });
 });

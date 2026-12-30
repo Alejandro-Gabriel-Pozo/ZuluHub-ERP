@@ -13,6 +13,20 @@ export const RUTA_DE_TARIFAS = "/reservas/tarifas";
 export const RUTA_DE_LA_TARIFA = "/reservas/tarifas/tarifa";
 export const RUTA_DE_CORTESIAS = "/reservas/cortesias";
 export const RUTA_DE_SIN_PRECIO = "/reservas/sin-precio";
+export const RUTA_DE_LA_CUENTA = "/reservas/cuenta";
+
+/** La cuenta de una estadía; `reservaId` es a dónde vuelve. La página valida los dos. */
+export const rutaDeLaCuenta = (estadiaId: string, reservaId: string): string =>
+  `${RUTA_DE_LA_CUENTA}?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
+
+const RUTA_DEL_COBRO = "/reservas/cobro";
+
+/** «Registrar cobro» de una estadía; `reservaId` es a dónde se vuelve. La página valida los dos. */
+export const rutaDelCobro = (estadiaId: string, reservaId: string): string =>
+  `${RUTA_DEL_COBRO}?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
+/** Facturar la estadía desde su cuenta; lleva lo mismo que la cuenta para poder volver a ella. */
+export const rutaDeFacturarLaEstadia = (estadiaId: string, reservaId: string): string =>
+  `${RUTA_DE_LA_CUENTA}/facturar?estadia=${encodeURIComponent(estadiaId)}&reserva=${encodeURIComponent(reservaId)}`;
 
 /** La dirección de la tarifa con ese id. La página lo valida. */
 export const rutaDeLaTarifa = (tarifaId: string): string =>

@@ -43,13 +43,22 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_CAJA_NO_DISPONIBLE: "compras.error.caja_no_disponible",
   // Crédito fiscal por fecha (COM-03b, DEC-COM-136): la condición de IVA a la fecha del comprobante es distinta de la del período elegido y falta el motivo.
   COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
-  // Tope de la diferencia con el total del papel (COM-02, DEC-COM-121): la diferencia pasa del tope y falta el motivo.
-  COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO: "compras.error.motivo_de_diferencia_requerido",
-  // Gasto repartido entre 2+ sucursales con la diferencia fuera del tope (DEC-COM-232): no se reparte; el texto lleva la diferencia.
-  COMPRAS_DIFERENCIA_NO_SE_REPARTE: "compras.error.diferencia_no_se_reparte",
+  // Aviso que se confirma: la diferencia con el total del papel fuera del tope (DEC-COM-287).
+  COMPRAS_DIFERENCIA_SIN_CONFIRMAR: "compras.error.diferencia_a_revisar",
   // Datos fiscales (COM-03b, decisión del dueño del 06/12/2026): la fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (lleva la fecha), o la empresa no cargó ninguno.
   COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: "compras.error.fecha_anterior_a_los_datos_fiscales",
   COMPRAS_DATOS_FISCALES_SIN_CARGAR: "compras.error.datos_fiscales_sin_cargar",
+  COMPRAS_CBU_INVALIDO: "compras.cuentas.cbu_invalido",
+  COMPRAS_CUIT_DEL_TITULAR_INVALIDO: "compras.cuentas.cuit_del_titular_invalido",
+  COMPRAS_ALIAS_INVALIDO: "compras.cuentas.alias_invalido",
+  COMPRAS_CBU_CAMBIADO: "compras.cuentas.cbu_cambiado",
+  COMPRAS_CBU_CON_PROBLEMA: "compras.cuentas.con_problema_bloquea",
+  COMPRAS_CONTACTO_RECIEN_CAMBIADO: "compras.cuentas.contacto_bloqueado",
+  COMPRAS_PAGO_EL_PEDIDO_CAMBIO: "compras.pagos.el_pedido_cambio",
+  COMPRAS_ANTICIPO_EL_PEDIDO_CAMBIO: "compras.anticipos.el_pedido_cambio",
+  COMPRAS_OTRO_PAGO_REGISTRADO: "compras.pagos.otro_pago_mientras_mirabas",
+  // Anular una compra ya pagada (DEC-COM-286): primero se anula el pago.
+  COMPRAS_ANULAR_COMPRA_PAGADA: "compras.error.anular_compra_pagada",
   COMPRAS_ACCION_NO_PERMITIDA: "compras.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 
@@ -59,5 +68,6 @@ export type CodigoDeCompras = keyof typeof CLAVES_DE_ERRORES_DE_COMPRAS;
 export const PARAMETROS_DE_COMPRAS: Readonly<Partial<Record<CodigoDeCompras, readonly string[]>>> =
   {
     COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: ["fecha"],
-    COMPRAS_DIFERENCIA_NO_SE_REPARTE: ["importe"],
+    COMPRAS_DIFERENCIA_SIN_CONFIRMAR: ["importe"],
+    COMPRAS_OTRO_PAGO_REGISTRADO: ["importe"],
   };

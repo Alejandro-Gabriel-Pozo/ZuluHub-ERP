@@ -17,7 +17,11 @@ describe.skipIf(base === null)("respuestas de pedidos: composición web", () => 
 
   it("el gerente la lee (vacía) y el empleado recibe el rechazo", async () => {
     const e = await c.escenario();
-    const d = { consultas: () => c.consultas, respuesta: { registrar: () => undefined } };
+    const d = {
+      consultas: () => c.consultas,
+      casosDeUso: () => c.casos,
+      respuesta: { registrar: () => undefined },
+    };
     expect(await listarLasRespuestasDePedidos(d, e.gerente)).toEqual({ ok: true, dato: [] });
     expect(await listarLasRespuestasDePedidos(d, e.operador)).toMatchObject({
       ok: false,

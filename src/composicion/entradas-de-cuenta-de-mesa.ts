@@ -54,6 +54,10 @@ const FORMA_DE_CORREGIR_COMENSALES = z.object({
   versionEsperada: z.number().int().min(1).max(1_000_000).optional(),
 });
 const FORMA_DE_UNA_CUENTA = z.object({ cuentaId: identificador });
+const FORMA_DE_IMPRIMIR_CUENTA = z.object({
+  cuentaId: identificador,
+  claveIdempotencia: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
+});
 const FORMA_DE_CAMBIAR_DE_MESA = z.object({
   cuentaId: identificador,
   mesaDestinoId: identificador,
@@ -96,6 +100,7 @@ const FORMA_DE_CERRAR_SIN_CONSUMO = z.object({
   cuentaId: identificador,
   motivo: texto,
   lineasVistas: z.array(identificador).max(MAXIMO_DE_LINEAS_A_DIVIDIR),
+  destino: z.enum(["VOLVIO_O_NO_SE_PREPARO", "SE_PERDIO"]).optional(),
 });
 
 const FORMA_DE_AGREGAR_AL_PEDIDO = z.object({
@@ -147,6 +152,10 @@ export const leerElPedidoDeTomarPedido = (crudo: unknown): Pedido<PedidoDeTomarP
 export const leerElPedidoDeCorregirComensales = (
   crudo: unknown,
 ): Pedido<PedidoDeCorregirComensales> => leer(FORMA_DE_CORREGIR_COMENSALES, crudo);
+
+export const leerElPedidoDeImprimirCuenta = (
+  crudo: unknown,
+): Pedido<z.output<typeof FORMA_DE_IMPRIMIR_CUENTA>> => leer(FORMA_DE_IMPRIMIR_CUENTA, crudo);
 
 export const leerElPedidoDeUnaCuenta = (crudo: unknown): Pedido<PedidoDeUnaCuenta> =>
   leer(FORMA_DE_UNA_CUENTA, crudo);

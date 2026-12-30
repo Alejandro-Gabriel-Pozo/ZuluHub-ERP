@@ -301,7 +301,7 @@ describe.skipIf(base === null)("compras: respuestas por correo, aislamiento entr
     }
   });
 
-  it("4 y 8) a un pedido anulado el espejo no le suma destino, a uno cerrado se descarta, y del descarte no queda ni el contenido ni el destinatario", async () => {
+  it("4 y 8) a un pedido anulado el espejo no le suma destino, a uno cerrado se guarda en SU empresa, y del descarte no queda ni el contenido ni el destinatario", async () => {
     const lado = await armarLado();
     valorDe(await c.casos.cerrarPedidoDePago(lado.m.e.gerente, { pedidoId: lado.pedidoId }));
     const anulado = await armarLado();
@@ -317,18 +317,16 @@ describe.skipIf(base === null)("compras: respuestas por correo, aislamiento entr
         [anulado.m.e.empresa],
       ),
     ).toBe(0);
+    const privado = { cuerpo: SECRETO, asunto: SECRETO };
+    const antesDelCerrado = await total();
+    await recibir()(correo([direccion(lado.token)], { cuerpo: "Para el cerrado" }));
+    expect(await total()).toBe(antesDelCerrado + 1);
     const antes = await total();
     descartes.length = 0;
-    const privado = { cuerpo: SECRETO, asunto: SECRETO };
-    await recibir()(correo([direccion(lado.token)], privado));
     await recibir()(correo([direccion("f".repeat(32))], privado));
     await recibir()(correo(["alguien@hotel.test"], privado));
     // Un solo dato por descarte: el motivo.
-    expect(descartes).toEqual([
-      ["PEDIDO_CERRADO"],
-      ["TOKEN_DESCONOCIDO"],
-      ["SIN_DIRECCION_DE_RESPUESTA"],
-    ]);
+    expect(descartes).toEqual([["TOKEN_DESCONOCIDO"], ["SIN_DIRECCION_DE_RESPUESTA"]]);
     expect(await total()).toBe(antes);
     expect(
       await c.contar(

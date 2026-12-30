@@ -1,3 +1,6 @@
+import type { RepositorioDeSenasFacturadas } from "../persistencia/repositorio-de-senas";
+import type { RepositorioDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
+import type { RepositorioDeFacturaT } from "../persistencia/repositorio-de-factura-t";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { RepositorioDeProductos } from "../../catalogo/publico";
 import type { TxDeClientes } from "../../clientes/publico";
@@ -10,6 +13,9 @@ import type { RepositorioDeArmados } from "../persistencia/repositorio-de-armado
 import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reservas";
 import type { RepositorioDeEstadias } from "../persistencia/repositorio-de-estadias";
 import type { RepositorioDeCuenta } from "../persistencia/repositorio-de-cuenta";
+import type { RepositorioDeCobros } from "../persistencia/repositorio-de-cobros";
+import type { RepositorioDePendientesDeFacturar } from "../persistencia/repositorio-de-pendientes-de-facturar";
+import type { LecturaDeIngresos } from "./puertos-de-cobro";
 import type { RepositorioDePrecio } from "../persistencia/repositorio-de-precio";
 import type { TiposPorSucursal, TxDeTarifas } from "../../tarifas/publico";
 import type { RepositorioDeDisponibilidad } from "../persistencia/repositorio-de-disponibilidad";
@@ -33,6 +39,15 @@ export type TxDeReservas = LecturaDeEstados &
     disponibilidad: RepositorioDeDisponibilidad;
     renglonesPactados: RepositorioDePrecio;
     cuentasDeEstadia: RepositorioDeCuenta;
+    cobrosDeEstadia: RepositorioDeCobros;
+    /** Los ingresos de dinero de Caja: de ahí sale el importe de cada cobro. */
+    movimientosDeDinero: LecturaDeIngresos;
+    /** Qué cargos están en qué factura (0301): lo usa quien factura una estadía. */
+    facturacionDeEstadia: RepositorioDeFacturacionDeEstadia;
+    /** El prefiltro de «Pendientes de facturar». */
+    pendientesDeFacturar: RepositorioDePendientesDeFacturar;
+    facturasT: RepositorioDeFacturaT;
+    senasFacturadas: RepositorioDeSenasFacturadas;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];
     /** Lo implementa este módulo para `tarifas` (vincular sucursales). */

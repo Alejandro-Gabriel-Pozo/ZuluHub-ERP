@@ -154,7 +154,7 @@ export type OpcionesDelLectorDeCorreoRecibido = Readonly<{
 }>;
 
 /** Lee la respuesta hasta el tope de bytes; `null` si lo pasa (no se sigue leyendo). */
-async function leerConTope(respuesta: Response, tope: number): Promise<string | null> {
+export async function leerConTope(respuesta: Response, tope: number): Promise<string | null> {
   const declarado = Number(respuesta.headers.get("content-length") ?? "0");
   if (declarado > tope) return null;
   if (respuesta.body === null) return "";

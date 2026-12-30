@@ -42,6 +42,7 @@ export type DetalleDelServicioParaLaPantalla = Readonly<{
     totalCobrado: Importe;
     emitidoEn: string;
     saldado?: SaldadoParaLaPantalla;
+    cargadoAHabitacion?: Readonly<{ habitacion: string | null }>;
   }>[];
   siguiente: Readonly<{ emitidoEn: string; id: string }> | null;
 }>;

@@ -5,6 +5,7 @@ import {
   traducirMovimiento,
   type ErrorDeStock,
 } from "../modulos/stock/publico";
+import type { LecturaDeStockNoDescontado } from "../modulos/ventas/publico";
 import type {
   ErrorDelStock,
   ExistenciaNegativaSinConfirmar,
@@ -52,6 +53,17 @@ function comoErrorDeVentas(error: unknown): ErrorDelStock | ExistenciaNegativaSi
   return error as ErrorDelStock;
 }
 
+/** Los nombres de lo que la venta no descontó, para la consulta de ventas que se lo dice a quien cobra (DEC-STK-034). */
+export function crearLecturaDeStockNoDescontado(
+  reglas: ReglasDeEmpresa,
+): LecturaDeStockNoDescontado {
+  const puertos = crearPuertosDeStock({ reglas });
+  return {
+    nombresNoDescontadosEnTx: (tx, contexto, entrada) =>
+      puertos.consumoDeStock.nombresNoDescontadosEnTx(comoTxDeApp(tx), contexto, entrada),
+  };
+}
+
 export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<object> {
   const puertos = crearPuertosDeStock({ reglas });
   return {
@@ -75,6 +87,34 @@ export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<objec
         valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia },
       };
     },
+    registrarSinDescontarEnTx: (tx, contexto, entrada) =>
+      puertos.consumoDeStock.registrarSinDescontarEnTx(comoTxDeApp(tx), contexto, {
+        origen: {
+          entidad:
+            entrada.origen.tipo === "EJEMPLAR_DE_TICKET"
+              ? "ejemplar_de_ticket"
+              : "anulacion_de_item",
+          id: entrada.origen.id,
+        },
+        sucursalId: entrada.sucursalId,
+        renglones: entrada.renglones.map((r) => ({
+          productoId: r.productoId,
+          cantidad: r.cantidad,
+          motivo: "SIN_DEPOSITO_DE_VENTA" as const,
+        })),
+      }),
+    async registrarPerdidaEnTx(tx, contexto, entrada) {
+      const r = await puertos.consumoDeStock.registrarSalidaPorPerdidaEnTx(
+        comoTxDeApp(tx),
+        contexto,
+        { ...entrada, confirmaciones: [CONTROL_DE_NEGATIVO] },
+      );
+      if (!r.ok) return err(comoErrorDeVentas(r.error));
+      return {
+        ok: true,
+        valor: { movimientoId: r.valor.movimientoId, yaExistia: r.valor.yaExistia },
+      };
+    },
     async revertirSalidaEnTx(tx, contexto, entrada) {
       const r = await puertos.reversionDeStock.revertirPorOrigen(
         comoTxDeApp(tx),
@@ -82,9 +122,22 @@ export function crearStockDeVentas(reglas: ReglasDeEmpresa): StockDeVentas<objec
         entrada,
       );
       if (!r.ok) return err(r.error as ErrorDelStock);
+      const { anulacionId, habiaSalida, yaExistia } = r.valor;
+      const devueltoAOcultos =
+        anulacionId === null || yaExistia
+          ? []
+          : await puertos.reversionDeStock.ocultosQueRecibieron(
+              comoTxDeApp(tx),
+              contexto,
+              anulacionId,
+            );
       return {
         ok: true,
-        valor: { habiaSalida: r.valor.habiaSalida, yaExistia: r.valor.yaExistia },
+        valor: {
+          habiaSalida,
+          yaExistia,
+          ...(devueltoAOcultos.length === 0 ? {} : { devueltoAOcultos }),
+        },
       };
     },
     traducirFalla(error) {

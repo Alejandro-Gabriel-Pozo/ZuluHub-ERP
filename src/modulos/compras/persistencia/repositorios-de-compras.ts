@@ -36,6 +36,14 @@ import {
   type RepositorioDeRespuestas,
 } from "./repositorio-de-respuestas";
 import {
+  crearRepositorioDeAdjuntosDeRespuesta,
+  type RepositorioDeAdjuntosDeRespuesta,
+} from "./repositorio-de-adjuntos-de-respuesta";
+import {
+  crearRepositorioDeCorreosSinPedido,
+  type RepositorioDeCorreosSinPedido,
+} from "./repositorio-de-correos-sin-pedido";
+import {
   crearRepositorioDeReintegros,
   type RepositorioDeReintegros,
 } from "./repositorio-de-reintegros";
@@ -108,6 +116,14 @@ import {
   crearRepositorioDeTolerancias,
   type RepositorioDeTolerancias,
 } from "./repositorio-de-tolerancias";
+import {
+  crearRepositorioDeCuentasBancarias,
+  type RepositorioDeCuentasBancarias,
+} from "./repositorio-de-cuentas-bancarias";
+import {
+  crearRepositorioDeAvisosDeCambio,
+  type RepositorioDeAvisosDeCambio,
+} from "./repositorio-de-avisos-de-cambio";
 
 /**
  * Los repositorios de compras, armados sobre la MISMA conexión de la transacción. La composición los junta con los de los demás módulos en UNA sola `Tx`:
@@ -134,10 +150,16 @@ export type RepositoriosDeCompras = Readonly<{
   adjuntosDeCompras: RepositorioDeAdjuntos;
   /** Los pedidos de pago a Administración y sus envíos por correo (0196), de solo inserción. */
   pedidosDePago: RepositorioDePedidos;
+  cuentasBancarias: RepositorioDeCuentasBancarias;
+  avisosDeCambio: RepositorioDeAvisosDeCambio;
   /** Lecturas del rastro de una factura (pedidos con sus correos y actos de conciliación con su persona): solo lectura. */
   rastroDeCompras: RepositorioDeRastro;
   /** Las respuestas por correo a un pedido de pago (0206): de solo inserción, idempotentes por el id del correo. */
   respuestasDePedido: RepositorioDeRespuestas;
+  /** Los adjuntos de esas respuestas (0280): guardados o rechazados, de solo inserción. */
+  adjuntosDeRespuesta: RepositorioDeAdjuntosDeRespuesta;
+  /** El correo que llegó sin pedido (0280): de solo inserción, idempotente por el id del correo. */
+  correosSinPedido: RepositorioDeCorreosSinPedido;
   /** El cierre de un pedido de pago (0207): deja de recibir respuestas; de solo inserción. */
   cierresDePedido: RepositorioDeCierres;
   reintegrosDeProveedor: RepositorioDeReintegros;
@@ -182,8 +204,12 @@ export function crearRepositoriosDeCompras(db: {
     pagosACuentaDeProveedor: crearRepositorioDePagosACuenta(conexion),
     adjuntosDeCompras: crearRepositorioDeAdjuntos(conexion),
     pedidosDePago: crearRepositorioDePedidos(conexion),
+    cuentasBancarias: crearRepositorioDeCuentasBancarias(conexion),
+    avisosDeCambio: crearRepositorioDeAvisosDeCambio(conexion),
     rastroDeCompras: crearRepositorioDeRastro(conexion),
     respuestasDePedido: crearRepositorioDeRespuestas(conexion),
+    adjuntosDeRespuesta: crearRepositorioDeAdjuntosDeRespuesta(conexion),
+    correosSinPedido: crearRepositorioDeCorreosSinPedido(conexion),
     cierresDePedido: crearRepositorioDeCierres(conexion),
     reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
     retencionesDePago: crearRepositorioDeRetenciones(conexion),

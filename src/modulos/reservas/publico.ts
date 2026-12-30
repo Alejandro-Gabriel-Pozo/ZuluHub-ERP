@@ -15,6 +15,46 @@ export {
 export type { ReservasDb } from "./persistencia/esquema";
 export type { DependenciasDeReservas, TxDeReservas } from "./casos-de-uso/contrato";
 export type { ErrorDeReservas } from "./casos-de-uso/errores";
+export {
+  anularConsumoEnTx,
+  cargarConsumoEnTx,
+  habitacionDeLaEstadiaEnTx,
+  prepararConsumoEnTx,
+  type ErrorDelConsumo,
+  type TxDeConsumo,
+} from "./casos-de-uso/consumos-en-tx";
+export {
+  habitacionPorNocheEnTx,
+  type HabitacionDeLaNoche,
+} from "./casos-de-uso/habitacion-por-noche-en-tx";
+export {
+  armarRegistrarCobroDeEstadia,
+  type DependenciasDeCobroDeReservas,
+  type EntradaDeRegistrarCobro,
+  type SalidaDeRegistrarCobro,
+} from "./casos-de-uso/cobro-de-la-estadia";
+export { DECLARACIONES_DE_COBRO as DECLARACIONES_DE_COBRO_DE_RESERVAS } from "./casos-de-uso/declaraciones-de-cobro";
+export type { MedioDelCobro, SenaParaReservas } from "./casos-de-uso/puertos-de-cobro";
+export { cobrosDeSenaDeLaEstadiaEnTx, type CobroDeSena } from "./consultas/cobros-en-tx";
+export {
+  cargosAFacturarEnTx,
+  facturacionDeEstadiaEnTx,
+  registrarFacturacionDeEstadiaEnTx,
+  senasDeLaEstadiaEnTx,
+  facturaDeSenaEnTx,
+  porFacturarDeLaEstadiaEnTx,
+  registrarFacturaDeSenaEnTx,
+  type CargosAFacturar,
+  type TxDeFacturacionDeEstadia,
+} from "./casos-de-uso/facturacion-en-tx";
+export { estadiasPendientesDeFacturarEnTx } from "./consultas/pendientes-de-facturar";
+export type { EstadiaPendiente, EstadiasPendientes } from "./consultas/pendientes-de-facturar";
+export type { OrigenDelTipoFacturado } from "./persistencia/repositorio-de-facturacion";
+export type {
+  MotivoDeQuitarFacturaT,
+  RepositorioDeFacturaT,
+} from "./persistencia/repositorio-de-factura-t";
+export type { SenaDeLaEstadia } from "./persistencia/repositorio-de-senas";
 export { crearCasosDeUsoDeReservas, type CasosDeUsoDeReservas } from "./casos-de-uso/casos-de-uso";
 export { DECLARACIONES as DECLARACIONES_DE_RESERVAS } from "./casos-de-uso/declaraciones";
 export { crearConsultasDeReservas, type ConsultasDeReservas } from "./consultas/listas";
@@ -23,6 +63,11 @@ export type {
   EntradaDelHuespedRecurrente,
   HuespedRecurrente,
 } from "./consultas/huesped-recurrente";
+export type {
+  EntradaDeHabitacionesParaCargar,
+  HabitacionParaCargar,
+} from "./consultas/para-cargar";
+export type { MotivoSinConsumos } from "./casos-de-uso/motivo-sin-consumos";
 export type { BloqueoParaLaLista, EntradaDeLaListaDeBloqueos } from "./consultas/bloqueos";
 export type {
   EntradaDeLaFichaDeEstadia,
@@ -64,7 +109,7 @@ export type {
 export type { Habitacion, TipoDeLaHabitacion } from "./persistencia/repositorio-de-habitaciones";
 export type { CapacidadVigente, TipoDeHabitacion } from "./persistencia/repositorio-de-tipos";
 export type { TipoDeEmpresa } from "./persistencia/repositorio-de-tipos-de-empresa";
-export { ESTADOS_DE_ESTADIA, type EstadoDeEstadia } from "./dominio/estadias";
+export { ESTADOS_DE_ESTADIA, salidaAcortada, type EstadoDeEstadia } from "./dominio/estadias";
 export { HABITACIONES_DE_UNA_RESERVA } from "./dominio/reservas";
 export {
   ENCUADRES_DE_TIPO,
@@ -74,3 +119,9 @@ export {
   type Capacidad,
   type EncuadreDeTipo,
 } from "./dominio/habitaciones";
+export {
+  armarAnularCobroDeEstadia,
+  type EntradaDeAnularCobro,
+  type SalidaDeAnularCobro,
+} from "./casos-de-uso/anulacion-del-cobro";
+export type { AnulacionDeSenaParaReservas } from "./casos-de-uso/puertos-de-cobro";

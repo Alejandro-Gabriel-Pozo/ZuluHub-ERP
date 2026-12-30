@@ -258,6 +258,7 @@ describe.skipIf(base === null)("recorrido del salón: del mapa a la mesa", () =>
     const hoja = pagina.getByRole("dialog");
     expect(await hoja.getByRole("button", { name: "Anular" }).isDisabled()).toBe(true);
     await hoja.getByLabel("Motivo", { exact: true }).fill("Se cayó al piso");
+    await hoja.getByRole("radio", { name: "Se perdió o se consumió" }).check();
     await hoja.getByRole("button", { name: "Anular" }).click();
     await pagina.getByText("Impresa").waitFor();
     expect(await filas("aviso_de_anulacion")).toBe(1);

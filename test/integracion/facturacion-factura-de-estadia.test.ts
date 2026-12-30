@@ -1,0 +1,1155 @@
+import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
+import { verFacturaDeEstadia } from "../../src/composicion/factura-de-estadia-web";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import pg from "pg";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import {
+  puntoDeVentaId,
+  type ComprobanteId,
+  type EntradaDeFacturaDeOrigen,
+} from "../../src/modulos/fiscal/publico";
+import { cantidadDesdeTexto } from "../../src/primitivas/cantidad/cantidad";
+import { importeDesdeTexto } from "../../src/primitivas/dinero/importe";
+import { ARS } from "../../src/primitivas/dinero/moneda";
+import { precioUnitarioDesdeTexto } from "../../src/primitivas/dinero/precio-unitario";
+import { sucursalId } from "../../src/primitivas/identificadores/marca";
+import { fechaCivilDesdeTexto, sumarDiasCiviles } from "../../src/primitivas/tiempo/fecha-civil";
+import { EmisionFalsa } from "../utilidades/emision-falsa";
+import { consumidorFinal, receptorInscripto } from "../utilidades/facturacion";
+import { crearBaseAparte } from "./entorno";
+import { crearComprobante } from "./facturacion-apoyo";
+import {
+  RelojDePrueba,
+  casosDeFacturacion,
+  crearEntornoDeFacturacion,
+  crearEscenarioDeCasos,
+  notaManual,
+  type EscenarioDeCasos,
+} from "./facturacion-casos-apoyo";
+import {
+  emitirFacturaDeEstadia,
+  type EntradaDeFacturaDeEstadia,
+} from "../../src/composicion/factura-de-estadia";
+import { previsualizarFacturaDeEstadia } from "../../src/composicion/vista-previa-de-la-factura-de-estadia";
+import type { TxDeApp } from "../../src/composicion/conexiones";
+import type { ContextoOperativo } from "../../src/contexto/contexto";
+import type { Transacciones } from "../../src/puertos/transacciones";
+import { ayudantesDeHabitaciones } from "./consumos-apoyo";
+import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
+import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
+import { escenarioFacturable, receptorConsumidorFinal } from "./ventas-facturar-apoyo";
+import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
+import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
+import { comoEmpresa } from "./entorno";
+import { FECHA_DE_NEGOCIO, nuevoId, valorDe } from "./ventas-apoyo";
+
+/**
+ * La factura del alojamiento de una estadía (PR 1): la puerta de «un documento ajeno» con origen `ESTADIA`, concepto SERVICIOS y su período. Con la base real, el rol limitado de la
+ * aplicación y ARCA siempre falsa. Cubre: A y B con $200.000 en 3 noches (IVA incluido: la suma da exacta), dos a la vez sobre la misma estadía (una sola factura), repetir, el período
+ * obligatorio para la estadía y prohibido para los demás orígenes, el origen desconocido que la base sigue rechazando, ARCA sin respuesta (ni se libera ni toma otro número por
+ * antigüedad: la «guarda de 10 días») y el rechazo (la reemisión usa otro origen y sale una sola); la reversión frena con datos.
+ */
+
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 120_000 });
+
+const fecha = (texto: string) => {
+  const r = fechaCivilDesdeTexto(texto);
+  if (!r.ok) throw new Error(r.error);
+  return r.valor;
+};
+const exito = <T>(r: { ok: true; valor: T } | { ok: false; error: unknown }): T => {
+  if (!r.ok) throw new Error(`tenía que ser un éxito: ${JSON.stringify(r.error)}`);
+  return r.valor;
+};
+
+describe.skipIf(base === null)("factura del alojamiento de una estadía", () => {
+  let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
+  let dueno: pg.Client;
+  let entorno: ReturnType<typeof crearEntornoDeFacturacion>;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    propia = await crearBaseAparte(base);
+    entorno = crearEntornoDeFacturacion(propia.base, 16);
+    dueno = new pg.Client({ connectionString: propia.base.dueno });
+    await dueno.connect();
+  });
+  afterAll(async () => {
+    await dueno.end();
+    await entorno.cerrar();
+    await propia.destruir();
+  });
+
+  async function preparar() {
+    const e = await crearEscenarioDeCasos(dueno, propia.base);
+    const reloj = new RelojDePrueba(new Date());
+    const falsa = new EmisionFalsa();
+    const casos = casosDeFacturacion(
+      entorno,
+      { HOMOLOGACION: falsa, PRODUCCION: new EmisionFalsa() },
+      reloj,
+    );
+    const como = () => e.como(reloj.ahora());
+    const validar = (id: ComprobanteId) =>
+      casos.validarComprobante(e.sistema(reloj.ahora()), { comprobanteId: id });
+    const reconciliar = () => casos.reconciliarComprobantes(e.sistema(reloj.ahora()));
+    return { e, reloj, falsa, casos, como, validar, reconciliar };
+  }
+
+  /** $200.000,00 en 3 noches con IVA incluido (21 %): el reparto de centavos da 66.666,67 + 66.666,67 + 66.666,66. */
+  const noches = ["66666.67", "66666.67", "66666.66"];
+  const deEstadia = (
+    e: EscenarioDeCasos,
+    cambios: Partial<EntradaDeFacturaDeOrigen> = {},
+  ): EntradaDeFacturaDeOrigen => ({
+    condicionDeVenta: ["CONTADO"],
+    origen: { tipo: "ESTADIA", id: randomUUID() },
+    comprobanteId: randomUUID(),
+    puntoDeVentaId: puntoDeVentaId(e.pv),
+    sucursalEsperadaId: sucursalId(e.sucursal),
+    receptor: consumidorFinal,
+    renglones: noches.map((precio, i) => ({
+      descripcion: `Alojamiento, noche ${i + 1}`,
+      cantidad: cantidadDesdeTexto("1"),
+      unidad: null,
+      codigo: null,
+      precioUnitario: precioUnitarioDesdeTexto(precio),
+      alicuota: "21",
+    })),
+    totalEsperado: importeDesdeTexto(ARS, "200000.00"),
+    servicio: {
+      desde: fecha("2026-12-01"),
+      hasta: fecha("2026-12-04"),
+      vencimientoDePago: fecha("2099-12-31"),
+    },
+    ...cambios,
+  });
+
+  const delOrigen = async (e: EscenarioDeCasos, id: string) =>
+    (
+      await dueno.query<{ id: string; estado: string }>(
+        "select id, estado from comprobante where empresa_id = $1 and origen_tipo = 'ESTADIA' and origen_id = $2 order by creado_en",
+        [e.empresa, id],
+      )
+    ).rows;
+
+  it.each([
+    ["B", consumidorFinal, "FACTURA_B"],
+    ["A", receptorInscripto, "FACTURA_A"],
+  ] as const)(
+    "letra %s: nace como servicio con su período y la suma da exacta ($200.000 en 3 noches)",
+    async (_letra, receptor, tipo) => {
+      const p = await preparar();
+      const entrada = deEstadia(p.e, { receptor });
+      const salida = exito(await p.casos.emitirFacturaDeOrigen(p.como(), entrada));
+      expect(salida).toMatchObject({ tipo, total: "200000.00", yaExistia: false });
+      const fila = (
+        await dueno.query<Record<string, string>>(
+          `select concepto, modo_de_precio, to_char(servicio_desde, 'YYYY-MM-DD') as desde, to_char(servicio_hasta, 'YYYY-MM-DD') as hasta,
+                  (neto_gravado + iva)::text as neto_mas_iva, total::text as total,
+                  (select sum(importe)::text from comprobante_linea l where l.comprobante_id = c.id) as lineas
+             from comprobante c where id = $1`,
+          [entrada.comprobanteId],
+        )
+      ).rows[0];
+      expect(fila).toEqual({
+        concepto: "SERVICIOS",
+        modo_de_precio: "IVA_INCLUIDO",
+        desde: "2026-12-01",
+        hasta: "2026-12-04",
+        neto_mas_iva: "200000.00",
+        total: "200000.00",
+        lineas: "200000.00",
+      });
+    },
+  );
+
+  it("dos personas facturan la misma estadía a la vez (con ids distintos): una sola factura y las dos reciben la misma", async () => {
+    for (let ronda = 0; ronda < 15; ronda += 1) {
+      const p = await preparar();
+      const entrada = deEstadia(p.e);
+      const [uno, dos] = await Promise.all([
+        p.casos.emitirFacturaDeOrigen(p.como(), entrada),
+        p.casos.emitirFacturaDeOrigen(p.como(), { ...entrada, comprobanteId: randomUUID() }),
+      ]);
+      expect(exito(uno).comprobanteId).toBe(exito(dos).comprobanteId);
+      expect(await delOrigen(p.e, entrada.origen.id)).toHaveLength(1);
+    }
+  });
+
+  it("repetir el mismo pedido da yaExistia sin escribir; con otro período, CLAVE_REUTILIZADA", async () => {
+    const p = await preparar();
+    const entrada = deEstadia(p.e);
+    exito(await p.casos.emitirFacturaDeOrigen(p.como(), entrada));
+    expect(exito(await p.casos.emitirFacturaDeOrigen(p.como(), entrada)).yaExistia).toBe(true);
+    expect(
+      await p.casos.emitirFacturaDeOrigen(p.como(), {
+        ...entrada,
+        servicio: {
+          desde: fecha("2026-12-01"),
+          hasta: fecha("2026-12-05"),
+          vencimientoDePago: fecha("2099-12-31"),
+        },
+      }),
+    ).toEqual({ ok: false, error: "CLAVE_REUTILIZADA" });
+    expect(await delOrigen(p.e, entrada.origen.id)).toHaveLength(1);
+  });
+
+  it("la estadía exige período y los demás orígenes no lo admiten: ORIGEN_INVALIDO sin escribir", async () => {
+    const p = await preparar();
+    const conPeriodo = deEstadia(p.e);
+    const sinPeriodo: EntradaDeFacturaDeOrigen = {
+      origen: conPeriodo.origen,
+      comprobanteId: conPeriodo.comprobanteId,
+      puntoDeVentaId: conPeriodo.puntoDeVentaId,
+      sucursalEsperadaId: conPeriodo.sucursalEsperadaId,
+      receptor: conPeriodo.receptor,
+      renglones: conPeriodo.renglones,
+      condicionDeVenta: conPeriodo.condicionDeVenta,
+      totalEsperado: conPeriodo.totalEsperado,
+    };
+    const ticketConPeriodo = deEstadia(p.e, {
+      origen: { tipo: "EJEMPLAR_DE_TICKET", id: randomUUID() },
+    });
+    for (const entrada of [sinPeriodo, ticketConPeriodo]) {
+      expect(await p.casos.emitirFacturaDeOrigen(p.como(), entrada)).toEqual({
+        ok: false,
+        error: "ORIGEN_INVALIDO",
+      });
+    }
+    expect(await delOrigen(p.e, sinPeriodo.origen.id)).toEqual([]);
+  });
+
+  it("la base sigue rechazando un origen que no está en la lista", async () => {
+    const p = await preparar();
+    await expect(crearComprobante(dueno, p.e, { origen_tipo: "RESERVA" })).rejects.toThrow(
+      /comprobante_origen_tipo_ck/,
+    );
+  });
+
+  it("ARCA sin respuesta: queda confirmando y NADA lo libera ni toma otro número por antigüedad (11 días)", async () => {
+    const p = await preparar();
+    const entrada = deEstadia(p.e);
+    exito(await p.casos.emitirFacturaDeOrigen(p.como(), entrada));
+    p.falsa.programar("INCIERTO");
+    p.falsa.consultaCaida = true;
+    await p.validar(entrada.comprobanteId as ComprobanteId);
+    const [antes] = await delOrigen(p.e, entrada.origen.id);
+    expect(antes?.estado).toBe("INCIERTO");
+    p.reloj.avanzar(11 * 24 * 60);
+    await p.reconciliar();
+    expect(await delOrigen(p.e, entrada.origen.id)).toEqual([antes]);
+    // La repetición del cobro devuelve la misma, y otra estadía de la misma serie no puede pedir número mientras esta esté en vuelo.
+    expect(exito(await p.casos.emitirFacturaDeOrigen(p.como(), entrada)).yaExistia).toBe(true);
+    const otra = deEstadia(p.e);
+    exito(await p.casos.emitirFacturaDeOrigen(p.como(), otra));
+    await p.validar(otra.comprobanteId as ComprobanteId);
+    expect((await delOrigen(p.e, otra.origen.id))[0]?.estado).toBe("PENDIENTE");
+    expect(p.falsa.pedidos).toHaveLength(1);
+  });
+
+  it("ARCA rechaza: ese origen queda con su rechazada; la reemisión usa otro origen y sale UNA sola, también de a dos", async () => {
+    const p = await preparar();
+    const entrada = deEstadia(p.e);
+    exito(await p.casos.emitirFacturaDeOrigen(p.como(), entrada));
+    p.falsa.programar("RECHAZA");
+    await p.validar(entrada.comprobanteId as ComprobanteId);
+    expect((await delOrigen(p.e, entrada.origen.id))[0]?.estado).toBe("RECHAZADO");
+    // El mismo origen no crea otra: devuelve la rechazada.
+    const repetida = exito(
+      await p.casos.emitirFacturaDeOrigen(p.como(), { ...entrada, comprobanteId: randomUUID() }),
+    );
+    expect(repetida).toMatchObject({ yaExistia: true, estado: "RECHAZADO" });
+    const reemision = {
+      ...entrada,
+      origen: { tipo: "REEMISION_DE_ESTADIA" as const, id: randomUUID() },
+      comprobanteId: randomUUID(),
+    };
+    const [uno, dos] = await Promise.all([
+      p.casos.emitirFacturaDeOrigen(p.como(), reemision),
+      p.casos.emitirFacturaDeOrigen(p.como(), { ...reemision, comprobanteId: randomUUID() }),
+    ]);
+    expect(exito(uno).comprobanteId).toBe(exito(dos).comprobanteId);
+    const todas = await dueno.query<{ origen_tipo: string; estado: string }>(
+      "select origen_tipo, estado from comprobante where empresa_id = $1 order by creado_en",
+      [p.e.empresa],
+    );
+    expect(todas.rows).toEqual([
+      { origen_tipo: "ESTADIA", estado: "RECHAZADO" },
+      { origen_tipo: "REEMISION_DE_ESTADIA", estado: "PENDIENTE" },
+    ]);
+  });
+
+  it("la reversión de 0300 frena si hay facturas de estadía", async () => {
+    const p = await preparar();
+    exito(await p.casos.emitirFacturaDeOrigen(p.como(), deEstadia(p.e)));
+    const sql = readFileSync("migraciones/reversiones/0300_revertir_origen_estadia.sql", "utf8");
+    await dueno.query("begin");
+    await expect(dueno.query(sql)).rejects.toThrow(/hay facturas de estadía/);
+    await dueno.query("rollback");
+  });
+});
+
+/** La emisión desde la cuenta (P2): previene una noche o un consumo en dos facturas, una factura que no dice lo de la cuenta y facturar la estadía de otra empresa. */
+const error = (r: Readonly<{ ok: boolean; error?: unknown }>) => (r.ok ? null : r.error);
+const dia = (n: number): string => {
+  const r = sumarDiasCiviles(FECHA_DE_NEGOCIO as never, n);
+  if (!r.ok) throw new Error(r.error);
+  return r.valor;
+};
+
+describe.skipIf(base === null)("emitir la factura de una estadía (noches y consumos)", () => {
+  let m: MundoDeSalon;
+  let h: ReturnType<typeof ayudantesDeHabitaciones>;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    m = await montarSalon(base, {
+      conexiones: 16,
+      cuentaCorriente: true,
+      habitaciones: true,
+      facturacion: true,
+    });
+    h = ayudantesDeHabitaciones(m);
+  });
+  afterAll(async () => {
+    if (base !== null) await m.cerrar();
+  });
+
+  /** Una estadía de dos noches de $1000, en la casa, con las dos noches pasadas a la cuenta y un consumo de $1000. */
+  async function preparar(precioDeLasDosNoches = "2000") {
+    const e = await escenarioFacturable(m);
+    const habitacionId = await h.habitacion(e.gerente, e.sucursal);
+    const estadiaId = randomUUID();
+    valorDe(
+      await h.casos.crearEstadia(e.gerente, {
+        id: estadiaId,
+        habitacionId,
+        entrada: FECHA_DE_NEGOCIO,
+        salida: dia(2),
+        titular: "Ana Pérez",
+        adultos: 2,
+        menores: 0,
+        precio: {
+          id: randomUUID(),
+          productoId: e.producto,
+          total: precioDeLasDosNoches,
+          ...(precioDeLasDosNoches === "0" ? { motivoDeCortesia: "Atención" } : {}),
+        },
+      }),
+    );
+    const parte = await m.dueno.query<{ id: string }>(
+      `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por, documento_tipo, documento_numero)
+       values (gen_random_uuid(), $1, gen_random_uuid(), 'HUMANA', 'Huésped', $2, 'DNI', $3) returning id`,
+      [
+        e.empresa,
+        e.gerente.personaId,
+        String(200_000_000 + Math.floor(ahoraDeLaCorrida().getTime() % 1_000_000)),
+      ],
+    );
+    await m.dueno.query(
+      "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+      [e.empresa, parte.rows[0]?.id],
+    );
+    valorDe(
+      await h.casos.vincularEstadiaConCliente(e.gerente, {
+        estadiaId,
+        parteId: parte.rows[0]?.id as string,
+      }),
+    );
+    valorDe(await h.casos.registrarEntrada(e.gerente, { estadiaId }));
+    const venta = valorDe(
+      await m.casos.venderALaHabitacion(e.gerente, {
+        cuentaId: nuevoId(),
+        ejemplarId: nuevoId(),
+        sucursalId: e.sucursal,
+        lineas: [{ lineaId: nuevoId(), productoId: e.producto, opcionIds: [], cantidad: "1" }],
+        totalEsperado: { moneda: "ARS", monto: "1000.00" },
+        estadiaId,
+      }),
+    );
+    // Pasados dos días se pueden pasar las dos noches.
+    const luego: ContextoOperativo = {
+      ...e.gerente,
+      ahora: new Date(e.gerente.ahora.getTime() + 2 * 86_400_000),
+    };
+    const precio = valorDe(await h.consultas.precioDeLaEstadia(luego, { estadiaId }));
+    valorDe(
+      await h.casos.pasarNochesALaCuenta(luego, {
+        id: randomUUID(),
+        estadiaId,
+        renglonIds: precio.renglones.map((r) => r.id),
+      }),
+    );
+    const cargos = await m.filas(
+      "select id, origen from cargo_de_folio where estadia_id = $1 and anula_cargo_id is null order by origen",
+      [estadiaId],
+    );
+    const consumo = cargos.find((c) => c["origen"] === "CONSUMO")?.["id"] as string;
+    const entrada = (
+      cambios: Partial<EntradaDeFacturaDeEstadia> = {},
+    ): EntradaDeFacturaDeEstadia => ({
+      facturacionId: randomUUID(),
+      estadiaId,
+      sucursalId: e.sucursal,
+      puntoDeVentaId: e.pv,
+      receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
+      noches: [FECHA_DE_NEGOCIO, dia(1)],
+      consumos: [consumo],
+      // La estadía tiene un cliente con documento: sin él se factura solo confirmándolo.
+      sinElClientePropuesto: true,
+      ...cambios,
+    });
+    // Facturar es después de que rigen los datos fiscales del escenario.
+    const alFacturar: ContextoOperativo = {
+      ...e.gerente,
+      ahora: new Date(ahoraDeLaCorrida().getTime() + 60_000),
+    };
+    return { e, estadiaId, consumo, venta, entrada, alFacturar };
+  }
+
+  const emitir = (contexto: ContextoOperativo, entrada: EntradaDeFacturaDeEstadia) =>
+    emitirFacturaDeEstadia(
+      { transacciones: m.entorno as unknown as Transacciones<TxDeApp>, reglas: m.reglas },
+      contexto,
+      entrada,
+    );
+  const comprobantesDe = (empresa: string) =>
+    m.contar("select count(*) as n from comprobante where empresa_id = $1", [empresa]);
+
+  const dependencias = () => ({
+    transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+    reglas: m.reglas,
+  });
+  type Preparada = Awaited<ReturnType<typeof preparar>>;
+
+  /** Cobra una seña en caja y devuelve el id del cobro. */
+  async function cobrarSena(p: Preparada, monto: string): Promise<string> {
+    // El cobro de señas nace apagado por empresa (#1515): la prueba lo enciende, fechado antes del reloj de las pruebas.
+    await m.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+       select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1
+         and not exists (select 1 from ajuste_de_perilla x where x.empresa_id = $1 and x.perilla = 'cobro_de_senas')`,
+      [p.e.empresa, "2020-01-01T00:00:00Z"],
+    );
+    const caja = await m.cajaAbierta(p.e, { fondo: "0.00" });
+    return valorDe(
+      await crearCobroDeReservas(dependencias()).registrarCobroDeEstadia(p.e.gerente, {
+        id: randomUUID(),
+        estadiaId: p.estadiaId,
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios.EFECTIVO as string,
+            cuentaDeCobroId: null,
+            importe: { moneda: "ARS", monto },
+          },
+        ],
+      }),
+    ).cobroId;
+  }
+  const facturarSena = (
+    p: Preparada,
+    cobroId: string,
+    cambios: Partial<Parameters<typeof emitirFacturaDeSena>[2]> = {},
+  ) =>
+    emitirFacturaDeSena(dependencias(), p.alFacturar, {
+      facturacionId: randomUUID(),
+      estadiaId: p.estadiaId,
+      sucursalId: p.e.sucursal,
+      cobroId,
+      puntoDeVentaId: p.e.pv,
+      receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
+      alicuota: "21",
+      ...cambios,
+    });
+
+  /** La ARCA falsa autoriza ese comprobante. */
+  async function autorizar(p: Preparada, comprobanteId: string): Promise<void> {
+    const entornoFiscal = crearEntornoDeFacturacion(m.propia.base, 2);
+    try {
+      const casos = casosDeFacturacion(
+        entornoFiscal,
+        { HOMOLOGACION: new EmisionFalsa(), PRODUCCION: new EmisionFalsa() },
+        new RelojDePrueba(p.alFacturar.ahora),
+      );
+      await casos.validarComprobante(
+        {
+          ...comoEmpresa(p.e.gerente.empresaId, null),
+          personaId: null,
+          marcaDeEntrada: null,
+          ahora: p.alFacturar.ahora,
+        },
+        { comprobanteId: comprobanteId as ComprobanteId },
+      );
+    } finally {
+      await entornoFiscal.cerrar();
+    }
+    const [c] = await m.filas("select estado from comprobante where id = $1", [comprobanteId]);
+    expect(c?.["estado"]).toBe("AUTORIZADO");
+  }
+
+  /** Una seña cobrada, facturada y autorizada. */
+  async function senaFacturada(p: Preparada, monto: string) {
+    const cobroId = await cobrarSena(p, monto);
+    const factura = valorDe(await facturarSena(p, cobroId));
+    await autorizar(p, factura.comprobanteId);
+    return { cobroId, comprobanteId: factura.comprobanteId };
+  }
+
+  const descontado = async (p: Preparada) =>
+    (
+      await m.filas(
+        "select coalesce(sum(importe), 0)::numeric(18,2)::text as t from sena_descontada where empresa_id = $1",
+        [p.e.empresa],
+      )
+    )[0]?.["t"];
+
+  it("la seña se factura una sola vez por lo cobrado; mientras ARCA no la autoriza la final espera, salvo que se la deje afuera", async () => {
+    const p = await preparar();
+    const cobroId = await cobrarSena(p, "500.00");
+    const clave = randomUUID();
+    const [uno, dos] = await Promise.all([
+      facturarSena(p, cobroId, { facturacionId: clave }),
+      facturarSena(p, cobroId, { facturacionId: clave }),
+    ]);
+    expect(valorDe(uno).comprobanteId).toBe(valorDe(dos).comprobanteId);
+    expect(error(await facturarSena(p, cobroId))).toBe("SENA_YA_FACTURADA");
+    const [c] = await m.filas(
+      "select total::text as total, concepto, origen_tipo from comprobante where id = $1",
+      [valorDe(uno).comprobanteId],
+    );
+    expect(c).toEqual({ total: "500.00", concepto: "SERVICIOS", origen_tipo: "SENA_DE_ESTADIA" });
+    expect(error(await emitir(p.alFacturar, p.entrada()))).toBe("SENA_EN_TRAMITE");
+    valorDe(await emitir(p.alFacturar, p.entrada({ senas: [] })));
+    expect(await descontado(p)).toBe("0.00");
+  });
+
+  it("la factura final sale por el saldo: renglones netos, lo descontado anotado y la vista previa igual; repetir no descuenta dos veces", async () => {
+    const p = await preparar();
+    const sena = await senaFacturada(p, "500.00");
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+        estadiaId: p.estadiaId,
+        sucursalId: p.e.sucursal,
+      }),
+    );
+    expect(vista.total).toBe("2500.00");
+    expect(vista.descontado).toEqual([{ cobroId: sena.cobroId, importe: "500.00" }]);
+    const entrada = p.entrada();
+    const salida = valorDe(await emitir(p.alFacturar, entrada));
+    const [c] = await m.filas(
+      `select total::text as total, (select sum(importe)::text from comprobante_linea l where l.comprobante_id = c.id) as lineas
+         from comprobante c where id = $1`,
+      [salida.comprobanteId],
+    );
+    expect(c).toEqual({ total: "2500.00", lineas: "2500.00" });
+    expect(await descontado(p)).toBe("500.00");
+    expect(valorDe(await emitir(p.alFacturar, entrada)).yaExistia).toBe(true);
+    expect(await descontado(p)).toBe("500.00");
+  });
+
+  it("la pantalla abre sin receptor: la primera lectura manda solo la estadía", async () => {
+    const p = await preparar();
+    const respuesta = await verFacturaDeEstadia(
+      {
+        factura: () => dependencias(),
+        consultasDeVentas: () => m.consultas,
+        respuesta: { registrar: () => undefined },
+      },
+      p.alFacturar,
+      p.e.sucursal,
+      { estadiaId: p.estadiaId },
+    );
+    expect(respuesta).toMatchObject({ ok: true, dato: { renglones: { length: 2 } } });
+  });
+
+  const anular = (p: Preparada, cobroId: string) =>
+    crearAnulacionDeCobroDeReservas({
+      transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+      reglas: m.reglas,
+    }).anularCobroDeEstadia(p.alFacturar, {
+      id: randomUUID(),
+      estadiaId: p.estadiaId,
+      cobroId,
+      motivo: "Se cargó mal el importe",
+    });
+  const vivos = async (p: Preparada) => ({
+    facturas: await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+      p.e.empresa,
+    ]),
+    anuladas: await m.contar(
+      "select count(*) as n from anulacion_de_cobro_de_reserva where empresa_id = $1",
+      [p.e.empresa],
+    ),
+  });
+
+  it("una seña facturada no se anula y una anulada no se factura; las dos cosas a la vez dejan una sola", async () => {
+    const p = await preparar();
+    const facturada = await senaFacturada(p, "500.00");
+    expect((await anular(p, facturada.cobroId)).ok).toBe(false);
+    expect(await vivos(p)).toEqual({ facturas: 1, anuladas: 0 });
+
+    const q = await preparar();
+    const cobroId = await cobrarSena(q, "400.00");
+    valorDe(await anular(q, cobroId));
+    expect((await facturarSena(q, cobroId)).ok).toBe(false);
+    expect(await vivos(q)).toEqual({ facturas: 0, anuladas: 1 });
+
+    const r = await preparar();
+    const otro = await cobrarSena(r, "300.00");
+    const [a, f] = await Promise.all([anular(r, otro), facturarSena(r, otro)]);
+    expect([a.ok, f.ok].filter(Boolean)).toHaveLength(1);
+    const quedo = await vivos(r);
+    expect(quedo.facturas + quedo.anuladas).toBe(1);
+  });
+
+  it("no se factura de más: con la estadía ya facturada, una seña sin factura no se factura", async () => {
+    const p = await preparar();
+    const vieja = await cobrarSena(p, "600.00");
+    valorDe(await emitir(p.alFacturar, p.entrada()));
+    expect(error(await facturarSena(p, vieja))).toBe("SENA_SUPERA_LO_POR_FACTURAR");
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(0);
+  });
+
+  it("estadía de $30.000 con seña de $4.000 facturada y final de $26.000: la seña de $6.000 ya no se factura, ni con doble clic", async () => {
+    const p = await preparar("29000"); // más el consumo de $1.000
+    const vieja = await cobrarSena(p, "6000.00");
+    await senaFacturada(p, "4000.00");
+    const final = valorDe(await emitir(p.alFacturar, p.entrada()));
+    const [c] = await m.filas("select total::text as total from comprobante where id = $1", [
+      final.comprobanteId,
+    ]);
+    expect(c).toEqual({ total: "26000.00" });
+    const clave = randomUUID();
+    const dos = await Promise.all([
+      facturarSena(p, vieja, { facturacionId: clave }),
+      facturarSena(p, vieja, { facturacionId: clave }),
+    ]);
+    expect(dos.map(error)).toEqual(["SENA_SUPERA_LO_POR_FACTURAR", "SENA_SUPERA_LO_POR_FACTURAR"]);
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(1);
+  });
+
+  /**
+   * Dos facturas de seña cruzadas a propósito: la primera se frena ya insertada y sin confirmar; la segunda arranca y queda esperando el candado; recién ahí se suelta la primera.
+   */
+  async function cruzadas(
+    p: Preparada,
+    primera: Readonly<{ cobroId: string; facturacionId?: string }>,
+    segunda: Readonly<{ cobroId: string; facturacionId?: string }>,
+  ) {
+    const reales = m.entorno as unknown as Transacciones<TxDeApp>;
+    let soltar = (): void => undefined;
+    const compuerta = new Promise<void>((r) => (soltar = r));
+    let avisar = (): void => undefined;
+    const insertada = new Promise<void>((r) => (avisar = r));
+    const frenada: Transacciones<TxDeApp> = {
+      ejecutar: (opciones, trabajo) =>
+        reales.ejecutar(opciones, (tx) =>
+          trabajo({
+            ...tx,
+            senasFacturadas: {
+              ...tx.senasFacturadas,
+              insertar: async (empresa, alta) => {
+                await tx.senasFacturadas.insertar(empresa, alta);
+                avisar();
+                await compuerta;
+              },
+            },
+          }),
+        ),
+    };
+    const entrada = (e: typeof primera) => ({
+      facturacionId: e.facturacionId ?? randomUUID(),
+      estadiaId: p.estadiaId,
+      sucursalId: p.e.sucursal,
+      cobroId: e.cobroId,
+      puntoDeVentaId: p.e.pv,
+      receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
+      alicuota: "21" as const,
+    });
+    const a = emitirFacturaDeSena(
+      { transacciones: frenada, reglas: m.reglas },
+      p.alFacturar,
+      entrada(primera),
+    );
+    await insertada;
+    const b = facturarSena(p, segunda.cobroId, entrada(segunda));
+    await vi.waitFor(async () => {
+      expect(
+        await m.contar(
+          "select count(*) as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'",
+          [],
+        ),
+      ).toBeGreaterThan(0);
+    });
+    soltar();
+    return Promise.all([a, b]);
+  }
+
+  it("cruzadas a propósito: dos señas que juntas pasan lo que queda, entra la primera sola", async () => {
+    const p = await preparar();
+    const grande = await cobrarSena(p, "2000.00");
+    const chica = await cobrarSena(p, "1000.00");
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO], consumos: [] })));
+    const [a, b] = await cruzadas(p, { cobroId: grande }, { cobroId: chica });
+    expect(a.ok).toBe(true);
+    expect(error(b)).toBe("SENA_SUPERA_LO_POR_FACTURAR");
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(1);
+  });
+
+  it("cruzadas a propósito: la misma seña dos veces da una sola factura (misma clave: la repite; otra clave: ya facturada)", async () => {
+    for (const mismaClave of [true, false]) {
+      const p = await preparar();
+      const cobroId = await cobrarSena(p, "500.00");
+      const clave = randomUUID();
+      const [a, b] = await cruzadas(
+        p,
+        { cobroId, facturacionId: clave },
+        { cobroId, facturacionId: mismaClave ? clave : randomUUID() },
+      );
+      expect(a.ok).toBe(true);
+      if (mismaClave) expect(valorDe(b).comprobanteId).toBe(valorDe(a).comprobanteId);
+      else expect(error(b)).toBe("SENA_YA_FACTURADA");
+      expect(await comprobantesDe(p.e.empresa)).toBe(1);
+    }
+  });
+
+  it("dos señas facturadas a la vez no pasan lo que queda por facturar: entra una sola", async () => {
+    const p = await preparar();
+    const grande = await cobrarSena(p, "2000.00");
+    const chica = await cobrarSena(p, "1000.00");
+    // Se factura una noche (1000): quedan 2000 por facturar.
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO], consumos: [] })));
+    const dos = await Promise.all([facturarSena(p, grande), facturarSena(p, chica)]);
+    expect(dos.filter((r) => r.ok)).toHaveLength(1);
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(1);
+  });
+
+  it("la seña se descuenta solo al mismo receptor: la del huésped no baja la factura de la empresa, y dos finales a la vez no la descuentan dos veces", async () => {
+    const p = await preparar();
+    const sena = await senaFacturada(p, "500.00"); // al huésped, consumidor final
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+        estadiaId: p.estadiaId,
+        sucursalId: p.e.sucursal,
+        receptor: receptorInscripto,
+      }),
+    );
+    expect(vista.descontado).toEqual([]);
+    const empresa = valorDe(
+      await emitir(
+        p.alFacturar,
+        p.entrada({ receptor: receptorInscripto, noches: [FECHA_DE_NEGOCIO], consumos: [] }),
+      ),
+    );
+    expect(await descontado(p)).toBe("0.00");
+    const [c] = await m.filas("select total::text as total from comprobante where id = $1", [
+      empresa.comprobanteId,
+    ]);
+    expect(c).toEqual({ total: "1000.00" });
+    // La del huésped sí la descuenta, una sola vez aunque entren dos a la vez.
+    const resto = { noches: [dia(1)], consumos: [p.consumo] };
+    const [uno, dos] = await Promise.all([
+      emitir(p.alFacturar, p.entrada(resto)),
+      emitir(p.alFacturar, p.entrada(resto)),
+    ]);
+    expect([uno.ok, dos.ok].filter(Boolean)).toHaveLength(1);
+    expect(await descontado(p)).toBe("500.00");
+    expect(
+      await m.filas("select cobro_id from sena_descontada where empresa_id = $1", [p.e.empresa]),
+    ).toEqual([{ cobro_id: sena.cobroId }]);
+  });
+
+  it("si la seña cubre todo lo elegido no hay factura: los cargos quedan facturados y lo que sobra descuenta la siguiente", async () => {
+    const p = await preparar();
+    await senaFacturada(p, "2500.00");
+    const antes = await comprobantesDe(p.e.empresa);
+    const soloNoches = p.entrada({ consumos: [] });
+    expect(valorDe(await emitir(p.alFacturar, soloNoches))).toEqual({
+      comprobanteId: null,
+      yaExistia: false,
+    });
+    expect(valorDe(await emitir(p.alFacturar, soloNoches)).yaExistia).toBe(true);
+    expect(await comprobantesDe(p.e.empresa)).toBe(antes);
+    expect(await descontado(p)).toBe("2000.00");
+    expect(error(await emitir(p.alFacturar, p.entrada({ consumos: [] })))).toBe(
+      "CARGOS_NO_PENDIENTES",
+    );
+    const resto = valorDe(await emitir(p.alFacturar, p.entrada({ noches: [] })));
+    const [c] = await m.filas("select total::text as total from comprobante where id = $1", [
+      resto.comprobanteId,
+    ]);
+    expect(c).toEqual({ total: "500.00" });
+    expect(await descontado(p)).toBe("2500.00");
+  });
+
+  it("dos facturas finales a la vez no descuentan lo mismo", async () => {
+    for (let ronda = 0; ronda < 3; ronda += 1) {
+      const p = await preparar();
+      await senaFacturada(p, "600.00");
+      const resultados = await Promise.all([
+        emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO], consumos: [] })),
+        emitir(p.alFacturar, p.entrada({ noches: [dia(1)], consumos: [] })),
+      ]);
+      resultados.forEach((r) => valorDe(r));
+      expect(await descontado(p)).toBe("600.00");
+      const totales = await m.filas(
+        "select total::text as total from comprobante where empresa_id = $1 and origen_tipo = 'ESTADIA' order by total",
+        [p.e.empresa],
+      );
+      expect(totales).toEqual([{ total: "1000.00" }, { total: "400.00" }]);
+    }
+  });
+
+  it("una seña de otra alícuota no se descuenta; y elegir un cobro que no es de la estadía no escribe nada", async () => {
+    const p = await preparar();
+    const cobroId = await cobrarSena(p, "500.00");
+    await autorizar(p, valorDe(await facturarSena(p, cobroId, { alicuota: "10.5" })).comprobanteId);
+    expect(error(await emitir(p.alFacturar, p.entrada({ senas: [randomUUID()] })))).toBe(
+      "SELECCION_INVALIDA",
+    );
+    const salida = valorDe(await emitir(p.alFacturar, p.entrada()));
+    const [c] = await m.filas("select total::text as total from comprobante where id = $1", [
+      salida.comprobanteId,
+    ]);
+    expect(c).toEqual({ total: "3000.00" });
+    expect(await descontado(p)).toBe("0.00");
+  });
+
+  /** Una nota de crédito de `monto` sobre la factura de una seña, por el caso de uso de siempre. */
+  async function acreditar(p: Preparada, comprobanteId: string, monto: string) {
+    const entornoFiscal = crearEntornoDeFacturacion(m.propia.base, 2);
+    try {
+      const casos = casosDeFacturacion(
+        entornoFiscal,
+        { HOMOLOGACION: new EmisionFalsa(), PRODUCCION: new EmisionFalsa() },
+        new RelojDePrueba(p.alFacturar.ahora),
+      );
+      return await casos.emitirNotaDeCredito(
+        p.alFacturar,
+        notaManual(comprobanteId as ComprobanteId, {
+          concepto: "SERVICIOS",
+          servicio: {
+            desde: fecha(FECHA_DE_NEGOCIO),
+            hasta: fecha(dia(2)),
+            vencimientoDePago: fecha("2099-12-31"),
+          },
+          renglones: [
+            {
+              descripcion: "Devolución de seña",
+              cantidad: cantidadDesdeTexto("1"),
+              unidad: null,
+              codigo: null,
+              precioUnitario: precioUnitarioDesdeTexto(monto),
+              descuento: null,
+              alicuota: "21",
+            },
+          ],
+        }),
+      );
+    } finally {
+      await entornoFiscal.cerrar();
+    }
+  }
+
+  it("la nota de crédito de una seña no puede llevarse lo que ya descontó una factura; lo no descontado sí", async () => {
+    const p = await preparar();
+    const sena = await senaFacturada(p, "500.00");
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches: [], senas: [sena.cobroId] })));
+    // El consumo es de 1000: descontó los 500 enteros, así que no queda nada para acreditar.
+    const notasAntes = await comprobantesDe(p.e.empresa);
+    const rechazada = await acreditar(p, sena.comprobanteId, "0.01");
+    expect(rechazada.ok).toBe(false);
+    expect(JSON.stringify(rechazada)).toContain("nota_de_sena_hasta_lo_no_descontado");
+    expect(await comprobantesDe(p.e.empresa)).toBe(notasAntes);
+
+    const q = await preparar();
+    const otra = await senaFacturada(q, "1500.00");
+    valorDe(await emitir(q.alFacturar, q.entrada({ noches: [] })));
+    // Descontó 1000 de 1500: quedan 500 para devolver, ni un centavo más.
+    expect((await acreditar(q, otra.comprobanteId, "500.01")).ok).toBe(false);
+    expect((await acreditar(q, otra.comprobanteId, "500.00")).ok).toBe(true);
+    // Con la nota en trámite, esa parte ya no está disponible para descontar.
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(dependencias(), q.alFacturar, {
+        estadiaId: q.estadiaId,
+        sucursalId: q.e.sucursal,
+      }),
+    );
+    expect(vista.descontado).toEqual([]);
+  });
+
+  it("de otra empresa no se factura ni se descuenta la seña, y sin permiso no se factura", async () => {
+    const p = await preparar();
+    const ajena = await preparar();
+    const cobroId = await cobrarSena(p, "500.00");
+    expect(error(await facturarSena(ajena, cobroId))).toBe("COBRO_NO_ENCONTRADO");
+    expect(
+      error(
+        await emitirFacturaDeSena(dependencias(), ajena.alFacturar, {
+          facturacionId: randomUUID(),
+          estadiaId: p.estadiaId,
+          sucursalId: p.e.sucursal,
+          cobroId,
+          puntoDeVentaId: p.e.pv,
+          receptor: receptorConsumidorFinal(),
+          condicionDeVenta: ["CONTADO"],
+          alicuota: "21",
+        }),
+      ),
+    ).not.toBeNull();
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where cobro_id = $1", [cobroId]),
+    ).toBe(0);
+  });
+
+  it("noches y consumo en una factura pendiente, como productos y servicios, con sus renglones y la auditoría; repetir no factura de nuevo", async () => {
+    const p = await preparar();
+    const entrada = p.entrada();
+    const salida = valorDe(await emitir(p.alFacturar, entrada));
+    expect(salida.yaExistia).toBe(false);
+    const [c] = await m.filas(
+      `select estado, concepto, total::text as total, to_char(servicio_desde, 'YYYY-MM-DD') as desde, to_char(servicio_hasta, 'YYYY-MM-DD') as hasta
+         from comprobante where id = $1`,
+      [salida.comprobanteId],
+    );
+    expect(c).toEqual({
+      estado: "PENDIENTE",
+      concepto: "PRODUCTOS_Y_SERVICIOS",
+      total: "3000.00",
+      desde: FECHA_DE_NEGOCIO,
+      hasta: dia(2),
+    });
+    const lineas = await m.filas(
+      "select descripcion, importe::text as importe from comprobante_linea where comprobante_id = $1 order by importe desc",
+      [salida.comprobanteId],
+    );
+    expect(lineas.map((l) => l["importe"])).toEqual(["2000.00", "1000.00"]);
+    expect(lineas[0]?.["descripcion"]).toContain("Noche de alojamiento, 1 habitación tipo ");
+    expect(
+      await m.contar("select count(*) as n from cargo_facturado where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(3);
+    expect(
+      await m.contar(
+        "select count(*) as n from auditoria_empresa where accion = 'ESTADIA_FACTURADA' and entidad_id = $1",
+        [entrada.facturacionId],
+      ),
+    ).toBe(1);
+
+    expect(valorDe(await emitir(p.alFacturar, entrada))).toEqual({
+      comprobanteId: salida.comprobanteId,
+      yaExistia: true,
+    });
+    expect(error(await emitir(p.alFacturar, { ...entrada, noches: [FECHA_DE_NEGOCIO] }))).toBe(
+      "CLAVE_REUTILIZADA",
+    );
+    expect(error(await emitir(p.alFacturar, p.entrada()))).toBe("CARGOS_NO_PENDIENTES");
+    expect(await comprobantesDe(p.e.empresa)).toBe(1);
+  });
+
+  it("propone el cliente de la estadía; sacarlo sin confirmar no escribe nada y, confirmado, queda quién en la auditoría", async () => {
+    const p = await preparar();
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(
+        { transacciones: m.entorno as unknown as Transacciones<TxDeApp>, reglas: m.reglas },
+        p.alFacturar,
+        { estadiaId: p.estadiaId, sucursalId: p.e.sucursal },
+      ),
+    );
+    expect(vista.clientePropuesto).toMatchObject({ nombre: "Huésped", documento: { tipo: "DNI" } });
+    expect(error(await emitir(p.alFacturar, p.entrada({ sinElClientePropuesto: false })))).toEqual({
+      codigo: "RECEPTOR_INVALIDO",
+    });
+    expect(await comprobantesDe(p.e.empresa)).toBe(0);
+    const entrada = p.entrada();
+    const [uno, dos] = await Promise.all([
+      emitir(p.alFacturar, entrada),
+      emitir(p.alFacturar, entrada),
+    ]);
+    expect(valorDe(uno).comprobanteId).toBe(valorDe(dos).comprobanteId);
+    expect(await comprobantesDe(p.e.empresa)).toBe(1);
+    const auditado = await m.filas(
+      "select actor_persona_id, despues from auditoria_empresa where empresa_id = $1 and accion = 'ESTADIA_FACTURADA'",
+      [p.e.empresa],
+    );
+    expect(auditado).toHaveLength(1);
+    expect(auditado[0]?.["actor_persona_id"]).toBe(p.e.gerente.personaId);
+    expect(auditado[0]?.["despues"]).toHaveProperty("sinElClientePropuesto");
+  });
+
+  it("con una seña facturada no propone cliente: sale a consumidor final sin preguntar y descuenta la seña", async () => {
+    const p = await preparar();
+    await senaFacturada(p, "500.00");
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+        estadiaId: p.estadiaId,
+        sucursalId: p.e.sucursal,
+      }),
+    );
+    expect(vista.clientePropuesto).toBeNull();
+    valorDe(await emitir(p.alFacturar, p.entrada({ sinElClientePropuesto: false })));
+    expect(await descontado(p)).toBe("500.00");
+  });
+
+  it("el tope de consumidor final se mira sobre toda la estadía: facturar una sola noche tampoco sale sin identificar", async () => {
+    const p = await preparar("12000000");
+    expect(
+      error(await emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO], consumos: [] }))),
+    ).toBe("CONSUMIDOR_FINAL_SOBRE_EL_TOPE");
+    expect(await comprobantesDe(p.e.empresa)).toBe(0);
+  });
+
+  it("un cliente exento no se saca: en letra B hay que identificarlo", async () => {
+    const p = await preparar();
+    await m.dueno.query("update parte set condicion_iva = 'EXENTO' where empresa_id = $1", [
+      p.e.empresa,
+    ]);
+    expect(error(await emitir(p.alFacturar, p.entrada()))).toEqual({
+      codigo: "RECEPTOR_INVALIDO",
+      campo: "documento",
+    });
+    expect(await comprobantesDe(p.e.empresa)).toBe(0);
+  });
+
+  it("la vista previa dice lo mismo que se emite y no escribe; sin elegir, propone todo lo pendiente", async () => {
+    const p = await preparar();
+    const previa = (cambios: Readonly<{ noches?: string[]; consumos?: string[] }> = {}) =>
+      previsualizarFacturaDeEstadia(
+        { transacciones: m.entorno as unknown as Transacciones<TxDeApp>, reglas: m.reglas },
+        p.alFacturar,
+        { estadiaId: p.estadiaId, sucursalId: p.e.sucursal, ...cambios },
+      );
+    const todo = valorDe(await previa());
+    expect(todo.seleccion).toEqual({ noches: [FECHA_DE_NEGOCIO, dia(1)], consumos: [p.consumo] });
+    expect(todo.total).toBe("3000.00");
+    expect(await comprobantesDe(p.e.empresa)).toBe(0);
+    valorDe(await emitir(p.alFacturar, p.entrada()));
+    const lineas = await m.filas(
+      "select descripcion from comprobante_linea where empresa_id = $1",
+      [p.e.empresa],
+    );
+    expect(lineas.map((l) => l["descripcion"]).sort()).toEqual(
+      todo.renglones.map((r) => r.descripcion).sort(),
+    );
+    const despues = valorDe(await previa());
+    expect(despues.pendientes).toEqual({ noches: [], consumos: [] });
+    expect(despues.total).toBe("0.00");
+    expect(error(await previa({ noches: [FECHA_DE_NEGOCIO], consumos: [] }))).toBe(
+      "CARGOS_NO_PENDIENTES",
+    );
+  });
+
+  it("las noches en cero (cortesía) no se ofrecen para facturar; queda lo que sí tiene importe", async () => {
+    const p = await preparar("0");
+    const vista = valorDe(
+      await previsualizarFacturaDeEstadia(
+        { transacciones: m.entorno as unknown as Transacciones<TxDeApp>, reglas: m.reglas },
+        p.alFacturar,
+        { estadiaId: p.estadiaId, sucursalId: p.e.sucursal },
+      ),
+    );
+    expect(vista.pendientes.noches).toEqual([]);
+    expect(vista.pendientes.consumos.map((c) => c.cargoId)).toEqual([p.consumo]);
+    expect(vista.total).toBe("1000.00");
+  });
+
+  it("de a partes: una noche en una factura y el resto en otra", async () => {
+    const p = await preparar();
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO], consumos: [] })));
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches: [dia(1)] })));
+    expect(await comprobantesDe(p.e.empresa)).toBe(2);
+    const totales = await m.filas(
+      "select total::text as total, concepto from comprobante where empresa_id = $1 order by total",
+      [p.e.empresa],
+    );
+    expect(totales).toEqual([
+      { total: "1000.00", concepto: "SERVICIOS" },
+      { total: "2000.00", concepto: "PRODUCTOS_Y_SERVICIOS" },
+    ]);
+  });
+
+  it("el mismo pedido dos veces a la vez da una sola factura", async () => {
+    for (let ronda = 0; ronda < 3; ronda += 1) {
+      const p = await preparar();
+      const entrada = p.entrada();
+      const [a, b] = await Promise.all([
+        emitir(p.alFacturar, entrada),
+        emitir(p.alFacturar, entrada),
+      ]);
+      expect(valorDe(a).comprobanteId).toBe(valorDe(b).comprobanteId);
+      expect(await comprobantesDe(p.e.empresa)).toBe(1);
+    }
+  });
+
+  it("dos facturas a la vez con cargos superpuestos: entra una y la otra no deja nada", async () => {
+    for (let ronda = 0; ronda < 5; ronda += 1) {
+      const p = await preparar();
+      const [a, b] = await Promise.all([
+        emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO, dia(1)], consumos: [] })),
+        emitir(p.alFacturar, p.entrada({ noches: [dia(1)] })),
+      ]);
+      expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
+      expect(error(a.ok ? b : a)).toBe("CARGOS_NO_PENDIENTES");
+      expect(await comprobantesDe(p.e.empresa)).toBe(1);
+      expect(
+        await m.contar("select count(*) as n from facturacion_de_estadia where empresa_id = $1", [
+          p.e.empresa,
+        ]),
+      ).toBe(1);
+    }
+  });
+
+  it("sin permiso, de otra empresa, elegido mal o ya anulado: no escribe nada", async () => {
+    const p = await preparar();
+    const otra = await preparar();
+    expect(error(await emitir(otra.alFacturar, p.entrada()))).not.toBeNull();
+    expect(error(await emitir(p.alFacturar, p.entrada({ noches: [], consumos: [] })))).toBe(
+      "SELECCION_INVALIDA",
+    );
+    expect(error(await emitir(p.alFacturar, p.entrada({ noches: [dia(5)], consumos: [] })))).toBe(
+      "CARGOS_NO_PENDIENTES",
+    );
+    expect(
+      error(await emitir(p.alFacturar, p.entrada({ noches: [], consumos: [randomUUID()] }))),
+    ).toBe("CARGOS_NO_PENDIENTES");
+    valorDe(
+      await m.casos.anularTicket(p.e.gerente, {
+        ticketId: p.venta.ticketId,
+        ejemplarBaseId: (
+          await m.filas("select id from ticket_ejemplar where ticket_id = $1", [p.venta.ticketId])
+        )[0]?.["id"] as string,
+        ejemplarNuevoId: nuevoId(),
+        motivo: "Cargado a otra mesa",
+        claveIdempotencia: randomUUID(),
+        sucursalDeTrabajo: p.e.sucursal,
+      }),
+    );
+    expect(error(await emitir(p.alFacturar, p.entrada()))).toBe("CARGOS_NO_PENDIENTES");
+    expect(await comprobantesDe(p.e.empresa)).toBe(0);
+    expect(await comprobantesDe(otra.e.empresa)).toBe(0);
+  });
+});

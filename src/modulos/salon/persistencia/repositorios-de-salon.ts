@@ -4,6 +4,10 @@ import {
   crearRepositorioDeCierresSinConsumo,
   type RepositorioDeCierresSinConsumo,
 } from "./repositorio-de-cierres-sin-consumo";
+import {
+  crearRepositorioDeCuentasMostradas,
+  type RepositorioDeCuentasMostradas,
+} from "./repositorio-de-cuentas-mostradas";
 import { crearRepositorioDeFiguras, type RepositorioDeFiguras } from "./repositorio-de-figuras";
 import { crearRepositorioDeMesas, type RepositorioDeMesas } from "./repositorio-de-mesas";
 import {
@@ -22,6 +26,7 @@ export type RepositoriosDeSalon = Readonly<{
   ocupaciones: RepositorioDeOcupaciones;
   unionesYDivisiones: RepositorioDeUnionesYDivisiones;
   cierresSinConsumo: RepositorioDeCierresSinConsumo;
+  cuentasMostradas: RepositorioDeCuentasMostradas;
 }>;
 
 export function crearRepositoriosDeSalon(db: {
@@ -34,5 +39,6 @@ export function crearRepositoriosDeSalon(db: {
     ocupaciones: crearRepositorioDeOcupaciones(conexion),
     unionesYDivisiones: crearRepositorioDeUnionesYDivisiones(conexion),
     cierresSinConsumo: crearRepositorioDeCierresSinConsumo(conexion),
+    cuentasMostradas: crearRepositorioDeCuentasMostradas(conexion),
   };
 }

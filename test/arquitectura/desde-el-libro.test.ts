@@ -17,6 +17,8 @@ const RAIZ = join(import.meta.dirname, "../..");
 const PERMITIDOS: Readonly<Record<string, number>> = {
   // Anular una cobranza a cuenta (T1b): anula el ingreso y espeja el libro en la misma transacción. Para DEVOLVER no hay ninguno.
   "src/composicion/caja-para-cuenta-corriente.ts": 1,
+  // Anular una seña (T7a): anula el ingreso y espeja la seña en el libro en la misma transacción, con los permisos reales de la persona (decisión de Padre 29/12, con DEC-RES-125 y 126).
+  "src/composicion/anulacion-de-cobro-de-reservas.ts": 1,
 };
 
 function usos(ruta: string, texto: string): number {

@@ -29,8 +29,13 @@ export type DependenciasDeTicketsDelDiaWeb = Readonly<{
 type Importe = Readonly<{ moneda: string; monto: string }>;
 const importe = (i: Importe): Importe => ({ moneda: i.moneda, monto: i.monto });
 
+type CargadoAHabitacion = Readonly<{ habitacion: string | null }>;
+const cargado = (c: CargadoAHabitacion | undefined) =>
+  c === undefined ? {} : { cargadoAHabitacion: { habitacion: c.habitacion } };
+
 export type TicketsDelDiaParaLaPantalla = Readonly<{
   fechaNegocio: string;
+  cargadoAHabitaciones: Importe | null;
   tickets: readonly Readonly<{
     ticketId: string;
     numero: number;
@@ -40,6 +45,7 @@ export type TicketsDelDiaParaLaPantalla = Readonly<{
     totalVigente: Importe;
     emitidoEn: string;
     facturado: boolean;
+    cargadoAHabitacion?: CargadoAHabitacion;
     saldado?: SaldadoParaMostrar;
   }>[];
 }>;
@@ -57,6 +63,8 @@ export function ticketsDelDiaParaLaPantalla(
     () => d.consultas().ticketsDelDia(contexto, { sucursalId }),
     (lista) => ({
       fechaNegocio: lista.fechaNegocio,
+      cargadoAHabitaciones:
+        lista.cargadoAHabitaciones === null ? null : importe(lista.cargadoAHabitaciones),
       tickets: lista.tickets.map((t) => ({
         ticketId: t.ticketId,
         numero: t.numero,
@@ -66,6 +74,7 @@ export function ticketsDelDiaParaLaPantalla(
         totalVigente: importe(t.totalVigente),
         emitidoEn: t.emitidoEn,
         facturado: t.facturado,
+        ...cargado(t.cargadoAHabitacion),
         ...(t.saldado === undefined ? {} : { saldado: t.saldado }),
       })),
     }),
@@ -110,6 +119,9 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   }>[];
   anulacion: Readonly<{ motivo: string; hechaPor: string | null; hechaEn: string }> | null;
   imprimible: boolean;
+  cargadoAHabitacion?: CargadoAHabitacion;
+  /** El ticket es de una mesa (entera o una parte): anularlo pide avisar antes (DEC-VEN-156). */
+  deLaMesa: Readonly<{ forma: "PARTE" | "ENTERA"; conPlatoCompartido: boolean }> | null;
   /** El cliente al que se cargó la venta: con él la pantalla arma el acceso a sus compensaciones. */
   clienteId?: string;
   saldado?: SaldadoParaMostrar;
@@ -125,6 +137,9 @@ const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
   "SIN_CAPACIDAD",
   "SIN_PERMISO",
 ]);
+
+const esRechazo = (error: unknown): boolean =>
+  typeof error === "string" && MOTIVOS_DE_RECHAZO.has(error);
 
 /** La ficha de un ticket de la sucursal de quien pide: renglones, cobros con su medio, caja, quién y cuándo, y el motivo si está anulado. */
 export function fichaDelTicketParaLaPantalla(
@@ -147,11 +162,7 @@ export function fichaDelTicketParaLaPantalla(
       ];
       const personas = await d.consultasDeIdentidad().personasParaMostrar(contexto, { ids });
       // Sin permiso para ver personas, la ficha sale con el correo en `null`; cualquier otro fallo (base, entrada) no se esconde.
-      if (
-        !personas.ok &&
-        !(typeof personas.error === "string" && MOTIVOS_DE_RECHAZO.has(personas.error))
-      )
-        return err(personas.error);
+      if (!personas.ok && !esRechazo(personas.error)) return err(personas.error);
       const correos = personas.ok ? personas.valor : new Map<string, string>();
       return ok({
         ficha: ficha.valor,
@@ -159,6 +170,7 @@ export function fichaDelTicketParaLaPantalla(
       });
     },
     ({ ficha: f, correoDe }) => ({
+      deLaMesa: f.mesa,
       ticketId: f.ticketId,
       numero: f.numero,
       numeroDeCorreccion: f.numeroDeCorreccion,
@@ -204,6 +216,7 @@ export function fichaDelTicketParaLaPantalla(
         datosPendientes: [...c.datosPendientes],
       })),
       imprimible: f.imprimible,
+      ...cargado(f.cargadoAHabitacion),
       ...(f.cliente === undefined ? {} : { clienteId: f.cliente.id }),
       anulacion:
         f.anulacion === null

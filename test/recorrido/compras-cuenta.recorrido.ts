@@ -247,6 +247,38 @@ describe.skipIf(base === null)("recorrido de compras: la cuenta del proveedor", 
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("dos pestañas abiertas: la segunda avisa que entró otro pago, con su importe, y el mismo «Guardar» registra igual", async () => {
+    await facturaAbierta();
+    const pagosAntes = await pagosDelProveedor();
+    const otraPestana = await contexto.newPage();
+    const otroVigilante = await vigilar(otraPestana, HOST_DEL_RECORRIDO);
+    const cargar = async (p: Page) => {
+      await p.getByRole("button", { name: "Pagar a cuenta" }).click();
+      const panel = p.getByRole("dialog");
+      await panel.getByLabel("Medio 1").selectOption("TRANSFERENCIA");
+      await panel.getByLabel("Importe transferido 1").fill("100");
+      return panel;
+    };
+    await ir(`/compras/proveedores/${proveedor}`);
+    await ir(`/compras/proveedores/${proveedor}`, otraPestana);
+    const primero = await cargar(pagina);
+    const segundo = await cargar(otraPestana);
+    await primero.getByRole("button", { name: "Guardar" }).click();
+    await expect.poll(pagosDelProveedor).toBe(pagosAntes + 1);
+    await segundo.getByRole("button", { name: "Guardar" }).click();
+    await segundo
+      .getByText("Se registró otro pago de esta factura mientras mirabas la pantalla: $ 100,00.")
+      .waitFor();
+    expect(await pagosDelProveedor()).toBe(pagosAntes + 1);
+    expect(await violacionesGravesDeAxe(otraPestana)).toEqual([]);
+    await segundo.getByRole("button", { name: "Guardar" }).click();
+    await expect.poll(pagosDelProveedor).toBe(pagosAntes + 2);
+    await otraPestana.getByRole("dialog").waitFor({ state: "detached" });
+    expect(vigilante.tomar()).toEqual([]);
+    expect(otroVigilante.tomar()).toEqual([]);
+    await otraPestana.close();
+  });
+
   it("una ficha de un proveedor que no existe responde sin la sección de pagos", async () => {
     await ir("/compras/proveedores/0b0b0b0b-1111-4222-8333-444444444444");
     expect(await pagina.getByRole("button", { name: "Pagar a cuenta" }).count()).toBe(0);

@@ -30,3 +30,21 @@ export {
   type ValorGuardado,
 } from "./persistencia/repositorio-de-listas";
 export { errorDeListasDeRestriccion, traducirErroresDeListas } from "./persistencia/traducir";
+export {
+  LARGO_MAXIMO_DEL_TEXTO_DE_MOTIVO,
+  TIPOS_DE_MOTIVO,
+  type ListaDeMotivos,
+} from "./dominio/motivo";
+export {
+  crearRepositorioDeMotivos,
+  type MotivoDeEmpresa,
+  type MotivosDb,
+  type RepositorioDeMotivos,
+} from "./persistencia/repositorio-de-motivos";
+export {
+  crearCasosDeUsoDeMotivos,
+  type DependenciasDeMotivos,
+  type ErrorDeMotivos,
+  type TxDeMotivos,
+} from "./casos-de-uso/motivos";
+export { DECLARACIONES_DE_MOTIVOS } from "./casos-de-uso/declaraciones";

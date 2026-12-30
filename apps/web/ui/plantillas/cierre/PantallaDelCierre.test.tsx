@@ -1,5 +1,7 @@
+import { ProveedorDeCargadoAHabitaciones } from "./CargadoAHabitaciones.cliente";
+import { ControlesQueSoloInforman } from "./GrupoDeControles";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
+import { cleanup, render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import {
   errorDeCodigo,
@@ -1103,5 +1105,20 @@ describe("de qué ticket es cada cobro (hoja 7, punto 3)", () => {
     await render(pantalla(conTickets(false)));
     await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
     expect(page.getByRole("link", { name: /Ticket/ }).elements()).toHaveLength(0);
+  });
+});
+
+describe("«Cargado a habitaciones» (DEC-RES-112)", () => {
+  it("se muestra aparte con el total del servidor, y sin total no aparece", async () => {
+    await render(
+      <ProveedorDeCargadoAHabitaciones total={{ moneda: "ARS", monto: "1500.00" }}>
+        <ControlesQueSoloInforman controles={[]} />
+      </ProveedorDeCargadoAHabitaciones>,
+    );
+    await expect.element(page.getByText("Cargado a habitaciones")).toBeVisible();
+    await expect.element(page.getByText(/1\.500,00/)).toBeVisible();
+    await cleanup();
+    await render(<ControlesQueSoloInforman controles={[]} />);
+    await expect.element(page.getByText("Cargado a habitaciones")).not.toBeInTheDocument();
   });
 });

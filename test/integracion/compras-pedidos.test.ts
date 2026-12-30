@@ -439,6 +439,8 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       "destinatario",
       "nota",
       "numero",
+      "numeroDeEnvio",
+      "paraResolver",
       "pedidoId",
       "proveedorId",
       "proveedorNombre",
@@ -522,8 +524,10 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       expect(correo.enviados()).toHaveLength(1);
       const mensaje = correo.enviados()[0]?.mensaje;
       expect(mensaje?.para).toBe("administracion@hotel.com");
-      expect(mensaje?.asunto).toContain("Pedido de pago ·");
-      expect(mensaje?.texto).toContain("Pedido PP-000001. Al pagar, respondé este correo");
+      expect(mensaje?.asunto).toMatch(/^Solicitud de pago PP-000001 · .+ · \$ 100,00$/);
+      expect(mensaje?.texto).toContain("Total a pagar: $ 100,00\n");
+      expect(mensaje?.texto).toContain("Al pagar, respondé este correo");
+      expect(mensaje?.html).toContain(">$\u00a0100,00</td></tr></table>");
       expect(mensaje?.texto).toContain("Nota: Pagar esta semana");
       expect(mensaje?.respondeA).toMatch(/^p-[0-9a-f]{32}@respuestas\.ejemplo\.test$/);
       // Repetir y a la vez: nada nuevo.
@@ -681,13 +685,14 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       const p = valorDe(await enviar(m, [{ comprobanteId: factura, importe }])).pedidos[0];
       return { m, factura, pedidoId: p?.pedidoId ?? "" };
     };
-    const pagarEntera = async (m: MundoDePagos, factura: string) =>
+    const pagarEntera = async (m: MundoDePagos, factura: string, pedidoId: string) =>
       valorDe(
         await c.casos.declararPago(m.e.gerente, {
           clave: nuevoId(),
           comprobanteId: factura,
           fechaDePago: "2026-10-11",
           medio: "TRANSFERENCIA",
+          delPedido: { pedidoId, esElPago: true },
         }),
       );
     const constanciaDeDeudaCambiada = {
@@ -699,7 +704,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
     it("con la factura pagada mientras el correo estaba en cola no sale: UNA constancia y UNA auditoría aunque el trabajo se repita, también a la vez", async () => {
       const { m, factura, pedidoId } = await pedidoPorTodo();
-      await pagarEntera(m, factura);
+      await pagarEntera(m, factura, pedidoId);
       const correo = crearCorreoFalso();
       const manejador = manejadorCon(correo);
       expect(
@@ -715,25 +720,31 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     });
 
     it("con un pago parcial que deja menos deuda que lo pedido no sale (no se manda otro importe); si todavía se debe lo pedido tampoco sale, porque hubo un pago después del pedido", async () => {
-      const pagarParte = async (m: MundoDePagos, factura: string, importe: string) =>
+      const pagarParte = async (
+        m: MundoDePagos,
+        factura: string,
+        importe: string,
+        pedidoId: string,
+      ) =>
         valorDe(
           await c.casos.declararPagoACuenta(
             m.e.gerente,
             pagoACuenta(m, {
               medios: [{ medio: "TRANSFERENCIA", importe }],
               imputaciones: [{ comprobanteId: factura, importe }],
+              delPedido: [{ pedidoId, esElPago: true }],
             }) as never,
           ),
         );
       const corto = await pedidoPorTodo();
-      await pagarParte(corto.m, corto.factura, "2000.00");
+      await pagarParte(corto.m, corto.factura, "2000.00", corto.pedidoId);
       const correo = crearCorreoFalso();
       const manejador = manejadorCon(correo);
       expect(await manejador(trabajoDe(corto.m, corto.pedidoId), ahora)).toEqual(omitidoPorDeuda);
       expect(correo.enviados()).toHaveLength(0);
 
       const alcanza = await pedidoPorTodo("100.00");
-      await pagarParte(alcanza.m, alcanza.factura, "2000.00");
+      await pagarParte(alcanza.m, alcanza.factura, "2000.00", alcanza.pedidoId);
       const trabajo = trabajoDe(alcanza.m, alcanza.pedidoId);
       expect(await Promise.all([manejador(trabajo, ahora), manejador(trabajo, ahora)])).toEqual([
         omitidoPorDeuda,
@@ -748,12 +759,13 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
     it("un reintento tras un fallo pasajero, con un pago posterior, no manda el correo; un pago ANTERIOR al pedido no lo frena", async () => {
       const antes = await listo();
-      const pagar = (m: MundoDePagos, factura: string, importe: string) =>
+      const pagar = (m: MundoDePagos, factura: string, importe: string, pedidoId?: string) =>
         c.casos.declararPagoACuenta(
           m.e.gerente,
           pagoACuenta(m, {
             medios: [{ medio: "TRANSFERENCIA", importe }],
             imputaciones: [{ comprobanteId: factura, importe }],
+            ...(pedidoId === undefined ? {} : { delPedido: [{ pedidoId, esElPago: true }] }),
           }) as never,
         );
       valorDe(await pagar(antes.m, antes.factura, "500.00"));
@@ -776,7 +788,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       // El pago anterior no frenó el primer intento (llegó al proveedor de correo).
       expect((await manejador(trabajo, ahora)).tipo).toBe("ERROR");
       expect(llamadas).toBe(1);
-      valorDe(await pagar(antes.m, antes.factura, "500.00"));
+      valorDe(await pagar(antes.m, antes.factura, "500.00", p?.pedidoId));
       expect(await manejador(trabajo, ahora)).toEqual(omitidoPorDeuda);
       expect(llamadas).toBe(1);
       expect(base.enviados()).toHaveLength(0);
@@ -791,7 +803,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         transacciones: {
           ejecutar: async (opciones, trabajo) => {
             transacciones += 1;
-            if (transacciones === 2) await pagarEntera(m, factura);
+            if (transacciones === 2) await pagarEntera(m, factura, pedidoId);
             return c.entorno.ejecutar(opciones, trabajo);
           },
         },
@@ -823,6 +835,8 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
           pagoId: anticipo.pagoId,
           comprobanteId: factura,
           importe: "500.00",
+          // La factura está pedida: se contesta que no es el pago del pedido (DEC-COM-259).
+          delPedido: [{ pedidoId: p?.pedidoId ?? "", esElPago: false }],
         }),
       );
       const correo = crearCorreoFalso();
@@ -834,7 +848,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
 
     it("un pago ANULADO no cuenta: pagada entera y anulado el pago antes del envío, el correo sale", async () => {
       const { m, factura, pedidoId } = await pedidoPorTodo();
-      const pago = await pagarEntera(m, factura);
+      const pago = await pagarEntera(m, factura, pedidoId);
       valorDe(
         await c.casos.anularPago(m.e.gerente, { pagoId: pago.pagoId, motivo: "Se cargó mal" }),
       );
@@ -851,6 +865,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
           pagoACuenta(m, {
             medios: [{ medio: "TRANSFERENCIA", importe: "2000.00" }],
             imputaciones: [{ comprobanteId: factura, importe: "2000.00" }],
+            delPedido: [{ pedidoId, esElPago: true }],
           }) as never,
         ),
       );
@@ -874,6 +889,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
           pagoACuenta(m, {
             medios: [{ medio: "TRANSFERENCIA", importe: "2000.00" }],
             imputaciones: [{ comprobanteId: factura, importe: "2000.00" }],
+            delPedido: [{ pedidoId, esElPago: true }],
           }) as never,
         ),
       );
@@ -980,11 +996,53 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         tipo: "HECHO",
       });
       const adjuntos = correo.enviados()[0]?.mensaje.adjuntos ?? [];
-      expect(adjuntos.map((a) => [a.nombre, a.tipoDeContenido])).toEqual([
-        ["Factura 4512.pdf", "application/pdf"],
-      ]);
+      // El nombre sale del proveedor, el número y la sucursal, no del que tenía el archivo.
+      expect(adjuntos.map((a) => a.tipoDeContenido)).toEqual(["application/pdf"]);
+      expect(adjuntos[0]?.nombre).toMatch(/^.+ - A \d{4}-\d{8} - .+\.pdf$/);
       expect(adjuntos[0]?.contenido).toEqual(bytes);
-      expect(correo.enviados()[0]?.mensaje.texto).toContain("\nFactura 4512.pdf\n");
+      const texto = correo.enviados()[0]?.mensaje.texto;
+      expect(texto).toContain("\nSe adjunta la factura.\n");
+      expect(texto).toContain("Saldo de una factura de $ ");
+    });
+
+    it("con dos facturas y una sola con archivo, el correo (texto y HTML) nombra la que falta y el total es la suma", async () => {
+      const { m, factura } = await listo();
+      const otra = await gastoDe(c, m, "1000.00", "1210.00");
+      const bytes = new TextEncoder().encode("contenido de una factura");
+      const subidaId = nuevoId();
+      valorDe(
+        await c.casos.pedirSubidaDeAdjunto(m.e.gerente, {
+          subidaId,
+          objetivo: { tipo: "COMPROBANTE", id: factura },
+          nombre: "foto.pdf",
+          tipo: "application/pdf",
+          tamanoEnBytes: bytes.length,
+          huellaSha256: createHash("sha256").update(bytes).digest("hex"),
+        }),
+      );
+      c.almacen.subir(`pendientes/${m.e.empresa}/${subidaId}`, bytes, "application/pdf");
+      valorDe(await c.casos.confirmarSubidaDeAdjunto(m.e.gerente, { subidaId }));
+      const pedido = valorDe(
+        await enviar(m, [
+          { comprobanteId: factura, importe: "100.10" },
+          { comprobanteId: otra, importe: "1210.00" },
+        ]),
+      ).pedidos[0];
+      const correo = crearCorreoFalso();
+      expect(await manejadorCon(correo)(trabajoDe(m, pedido?.pedidoId ?? ""), ahora)).toEqual({
+        tipo: "HECHO",
+      });
+      const mensaje = correo.enviados()[0]?.mensaje;
+      expect(mensaje?.asunto.endsWith("$ 1.310,10")).toBe(true);
+      expect(mensaje?.texto).toContain("Total a pagar: $ 1.310,10\n");
+      expect(mensaje?.html).toContain(">$\u00a01.310,10</td></tr></table>");
+      for (const salida of [mensaje?.texto, mensaje?.html]) {
+        expect(salida).toContain(
+          "Se adjunta 1 de 2 facturas. Faltan los archivos de estas facturas:",
+        );
+        expect(salida).toContain("CBU pendiente");
+      }
+      expect(mensaje?.adjuntos).toHaveLength(1);
     });
 
     it("un pedido de otra empresa no se manda: el trabajo falla sin enviar", async () => {

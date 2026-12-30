@@ -7,3 +7,6 @@ export const RUTA_DE_TICKETS_DEL_DIA = "/ventas/tickets-del-dia";
 /** La ficha de un ticket. El id va codificado: nunca arma una ruta con lo que no es un id. */
 export const rutaDeLaFichaDelTicket = (ticketId: string): string =>
   `${RUTA_DE_TICKETS_DEL_DIA}/${encodeURIComponent(ticketId)}`;
+
+/** El informe de anulaciones (módulo y pantalla). La sucursal y el período viajan en la dirección. */
+export const RUTA_DE_ANULACIONES = "/ventas/anulaciones";

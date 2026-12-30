@@ -53,6 +53,7 @@ const montar = (
         puedeCobrar={puedeCobrar}
         ocupado={ocupado}
         alCobrar={alCobrar}
+        imprimir={(c) => <button type="button">{`Imprimir ${c.titulo}`}</button>}
       />
     ),
   };
@@ -67,6 +68,12 @@ describe("CuentasDeLaMesaDividida", () => {
     await expect.element(page.getByText("Cuenta 3 · $ 100,00 · Pendiente")).toBeVisible();
     expect(page.getByRole("button", { name: "Cobrar" }).elements()).toHaveLength(1);
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("«Imprimir cuenta» va en cada cuenta sin cobrar que tiene platos, no en una cobrada", async () => {
+    await render(montar().vista);
+    await expect.element(page.getByRole("button", { name: "Imprimir Cuenta 2" })).toBeVisible();
+    expect(page.getByRole("button", { name: "Imprimir Cuenta 1" }).elements()).toHaveLength(0);
   });
 
   it("cada cuenta muestra lo que lleva (H11): cantidad, plato, importe y su nota; una sin platos no muestra lista", async () => {

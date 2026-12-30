@@ -3,6 +3,7 @@ import estilos from "../Compras.module.css";
 import { HojaDeAnularEnLaCuenta } from "./HojaDeAnularEnLaCuenta.cliente";
 import { HojaDeAplicarAnticipo } from "./HojaDeAplicarAnticipo.cliente";
 import { anticiposParaAplicar, type AsientoDeAnticipo } from "./modelo-de-anticipos";
+import type { PedidoDeLasFacturas } from "./PreguntasDelPedido.cliente";
 import type { PermisosDeLaCuenta } from "./SeccionDeCuenta";
 import type { ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
@@ -16,6 +17,8 @@ export type PropsDeSeccionDeAnticiposDelComprobante = Readonly<{
   aplicaciones: readonly Readonly<{ pagoId: string; fechaDePago: string; aplicado: string }>[];
   /** Los asientos abiertos de los anticipos del proveedor (uno por el anticipo y uno por cada retención abierta). */
   anticipos: readonly AsientoDeAnticipo[];
+  /** El pedido activo de este comprobante, si tiene. */
+  pedidos: readonly PedidoDeLasFacturas[];
   acciones: Readonly<{
     /** «Aplicar anticipo» con el comprobante y la clave ya ligados. */
     aplicar: Accion;
@@ -35,6 +38,7 @@ export function SeccionDeAnticiposDelComprobante({
   pendiente,
   aplicaciones,
   anticipos,
+  pedidos,
   acciones,
   textos,
 }: PropsDeSeccionDeAnticiposDelComprobante) {
@@ -52,6 +56,7 @@ export function SeccionDeAnticiposDelComprobante({
             disponible: a.pendiente,
           }))}
           tope={pendiente}
+          pedidos={pedidos}
           textos={textos}
         />
       )}

@@ -81,6 +81,8 @@
   justify-content: space-between;
   gap: var(--espacio-1) var(--espacio-3);
   margin: 0;
+  /* Un CBU de 22 cifras con la letra grande en un celular angosto se parte en vez de correr la página. */
+  overflow-wrap: anywhere;
 }
 
 .tarjeta {
@@ -138,6 +140,8 @@
 
 .total {
   display: flex;
+  /* Con la letra grande en un celular angosto el importe baja en vez de correr la página. */
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--espacio-3);
   margin: 0;
@@ -169,4 +173,11 @@
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* El renglón que abre lo plegado: alto para el dedo, como los botones. */
+.plegable > summary {
+  min-height: 48px;
+  align-content: center;
+  cursor: pointer;
 }

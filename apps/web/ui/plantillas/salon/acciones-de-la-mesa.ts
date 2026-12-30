@@ -1,3 +1,4 @@
+import type { PrecuentaImpresa } from "./ImprimirCuenta.cliente";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { AccionesDeImpresion } from "./ImpresionDelDocumento.cliente";
 import type { CierreHecho } from "./useCerrarSinConsumo.cliente";
@@ -20,4 +21,5 @@ export type AccionesDelServidorDeLaMesa = AccionesDeLaCocina &
     unir: Accion;
     dividir: Accion;
     cerrarSinConsumo: (pedido: unknown) => Promise<Respuesta<CierreHecho>>;
+    imprimirCuenta: (pedido: unknown) => Promise<Respuesta<PrecuentaImpresa>>;
   }>;

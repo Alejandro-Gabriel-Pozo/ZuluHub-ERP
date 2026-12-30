@@ -239,6 +239,14 @@ export async function editarParteDentro(
   if (ocupado !== null) return err(ocupado);
   const editada = await tx.partes.actualizar(empresaId, actual.id, actual.version, datos.valor);
   if (editada === null) return err("VERSION_DESACTUALIZADA");
+  // Lo que la ficha tenía antes de cambiar el teléfono o el correo, en la misma transacción (0281).
+  const cambiados = camposCambiados(actual, datos.valor);
+  await tx.partes.anotarContactoAnterior(empresaId, actual.id, [
+    ...(cambiados.includes("email") ? [{ medio: "EMAIL" as const, valor: actual.email }] : []),
+    ...(cambiados.includes("telefono")
+      ? [{ medio: "TELEFONO" as const, valor: actual.telefono }]
+      : []),
+  ]);
   const posiblesDuplicados = await buscarDuplicados(tx, contexto, datos.valor, actual.id);
   await tx.auditoria.registrar({
     empresaId,
@@ -246,7 +254,7 @@ export async function editarParteDentro(
     accion: "PARTE_EDITADA",
     entidad: "parte",
     entidadId: actual.id,
-    despues: { campos: camposCambiados(actual, datos.valor) },
+    despues: { campos: cambiados },
   });
   return ok({ version: editada.version, yaEstaba: false, posiblesDuplicados });
 }

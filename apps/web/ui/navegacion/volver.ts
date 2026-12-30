@@ -13,6 +13,7 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/caja/cajas/nuevo": "/caja/cajas",
   "/caja/cuenta-corriente/[parteId]": "/caja/cuenta-corriente",
   "/caja/cobrar-deuda/[clienteId]": "/caja/cobrar-deuda",
+  "/caja/cobrar-deuda/[clienteId]/saldo-a-favor": "/caja/cobrar-deuda/[clienteId]",
   "/caja/cuenta-corriente/[parteId]/cobrar": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta": "/caja/cuenta-corriente/[parteId]",
   "/caja/cuenta-corriente/[parteId]/condiciones": "/caja/cuenta-corriente/[parteId]",
@@ -133,6 +134,12 @@ export const YA_VUELVEN: readonly string[] = [
   "/facturacion/comprobantes/emitir/venta/[ticketId]",
   "/clientes/[id]",
   "/clientes/nuevo",
+  // La cuenta de la estadía trae su «Volver» a la reserva desde la que se abrió (la dirección pide el id de la reserva, que no está en la ruta).
+  "/reservas/cuenta",
+  // Igual que la cuenta: trae su «Volver» a la reserva desde la que se abrió.
+  "/reservas/cobro",
+  // Facturar la estadía trae su «Volver» a la cuenta, con la misma dirección (la flecha común no puede saber de qué estadía venía).
+  "/reservas/cuenta/facturar",
   "/compras/[id]",
   "/compras/devoluciones/[id]",
   "/compras/diferencias/tolerancias",

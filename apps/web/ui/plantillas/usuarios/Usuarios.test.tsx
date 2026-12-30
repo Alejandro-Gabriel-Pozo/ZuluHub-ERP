@@ -5,6 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { ArmazonDeOperacion } from "../sesion/ArmazonDeOperacion";
 import {
+  armarElEditorDeNombre,
   armarElEditorDeSucursales,
   armarLaFichaDeUsuario,
   armarLaListaDeUsuarios,
@@ -332,5 +333,47 @@ describe("ficha de usuario: un solo botón lleno", () => {
     await expect
       .element(page.getByRole("button", { name: "Guardar" }))
       .toHaveAttribute("data-variante", "primaria");
+  });
+});
+
+describe("el campo «Nombre para mostrar» de la ficha", () => {
+  const empleado = lista.usuarios[3] as (typeof lista.usuarios)[number];
+
+  it("muestra lo guardado, envía lo escrito y no admite más largo que la primitiva; sin violaciones de accesibilidad", async () => {
+    const envios: unknown[] = [];
+    const accion: AccionDeFormulario = (_previo, datos) => {
+      envios.push(datos.get("nombre"));
+      return Promise.resolve({ error: null });
+    };
+    const ficha = armarLaFichaDeUsuario(empleado);
+    await render(
+      conArmazon(
+        ficha.email,
+        <PantallaDeFichaDeUsuario
+          ficha={ficha}
+          nombre={{ editor: armarElEditorDeNombre({ nombre: "Ana", version: 2 }), accion }}
+        />,
+      ),
+    );
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    const campo = page.getByRole("textbox", { name: "Nombre para mostrar" });
+    await expect.element(campo).toHaveValue("Ana");
+    await expect.element(campo).toHaveAttribute("maxlength", "40");
+    await userEvent.fill(campo, "Ana Paz");
+    await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+    await expect.poll(() => envios).toEqual(["Ana Paz"]);
+    // El formulario no se reinicia al terminar: queda lo escrito. Se mira DESPUÉS de que llegó la respuesta (el botón vuelve a estar libre).
+    await expect.element(page.getByRole("button", { name: "Guardar" })).toBeEnabled();
+    await new Promise((r) => setTimeout(r, 100));
+    await expect.element(campo).toHaveValue("Ana Paz");
+    // Y en la forma en que queda guardado: sin espacios de más.
+    await userEvent.fill(campo, "  Ana   Sol ");
+    await userEvent.click(page.getByRole("button", { name: "Guardar" }));
+    await expect.element(campo).toHaveValue("Ana Sol");
+  });
+
+  it("sin él la ficha no tiene campo", async () => {
+    await render(<PantallaDeFichaDeUsuario ficha={armarLaFichaDeUsuario(empleado)} />);
+    expect(page.getByRole("textbox").elements()).toHaveLength(0);
   });
 });

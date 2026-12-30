@@ -1,4 +1,7 @@
+import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { DependenciasDeConsultasDeCompras } from "../casos-de-uso/contrato";
+import type { MotivoDeRechazoDelAdjunto } from "../persistencia/repositorio-de-adjuntos-de-respuesta";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
 import { esUuid } from "../persistencia/filas";
 import type {
@@ -12,7 +15,8 @@ import { type Lector } from "./comun";
  */
 export type RespuestaDeLista = Readonly<{
   respuestaId: string;
-  pedidoId: string;
+  /** `null`: llegó sin dirección de pedido. */
+  pedidoId: string | null;
   numeroDelPedido: number | null;
   /** `ASIGNADA`: la mandó el destinatario del pedido; `SIN_ASIGNAR`: otra dirección (dudosa). */
   estado: EstadoDeRespuesta;
@@ -22,7 +26,21 @@ export type RespuestaDeLista = Readonly<{
   asunto: string | null;
   cuerpo: string | null;
   recibidaEn: string;
+  /** Los archivos que traía el correo (0280). Solo para quien tiene el permiso de pagos (dueño, 25/12/2026: los comprobantes los ve quien paga); para los demás, vacío. */
+  adjuntos: readonly AdjuntoDeRespuestaDeLista[];
 }>;
+
+export type AdjuntoDeRespuestaDeLista = Readonly<{
+  adjuntoId: string;
+  nombre: string;
+  /** Venía dentro del cuerpo del correo (logos de la firma, una foto pegada). */
+  incrustado: boolean;
+  /** `null` si se guardó; si no, por qué no. */
+  motivo: MotivoDeRechazoDelAdjunto | null;
+}>;
+
+/** Lo que además se pide para VER los archivos recibidos (bajarlos es un caso de uso: deja registro). */
+const ACCION_DE_PAGOS = ["comprobantes_de_proveedor.pagar"] as const;
 
 const ACCION = ["pedidos_de_pago.ver"] as const;
 /**
@@ -38,7 +56,10 @@ const MILISEGUNDOS_POR_DIA = 86_400_000;
  * Las respuestas por correo de los pedidos de pago de la empresa, de la más nueva a la más vieja, de los últimos `DIAS_DE_RESPUESTAS_A_LA_VISTA` días (hasta 100), con el filtro opcional de un pedido. Pide `pedidos_de_pago.ver` (gerente y administrador) y
  * alcance sobre TODAS las sucursales (falla cerrado: un rol propio con alcance parcial no las ve, como el resto de los pedidos). Las SIN_ASIGNAR salen para esos mismos roles. Nada sale de otra empresa.
  */
-export function armarConsultasDeRespuestasDePedidos(leer: Lector) {
+export function armarConsultasDeRespuestasDePedidos(
+  leer: Lector,
+  d: DependenciasDeConsultasDeCompras,
+) {
   return {
     listarRespuestasDePedidos(
       contexto: Parameters<Lector>[0],
@@ -62,25 +83,57 @@ export function armarConsultasDeRespuestasDePedidos(leer: Lector) {
             desde,
             MAXIMO_DE_RESPUESTAS_EN_LA_LISTA,
           );
-          const filtradas =
+          // Lo que llegó sin pedido solo se muestra en la lista general, junto con las respuestas, de lo más nuevo a lo más viejo.
+          const sueltos =
+            entrada.pedidoId === undefined
+              ? await tx.correosSinPedido.recibidosDesde(
+                  contexto.empresaId,
+                  desde,
+                  MAXIMO_DE_RESPUESTAS_EN_LA_LISTA,
+                )
+              : [];
+          const deLosPedidos =
             entrada.pedidoId === undefined
               ? recibidas
               : recibidas.filter((r) => r.pedidoId === entrada.pedidoId);
+          const filtradas = [
+            ...deLosPedidos,
+            ...sueltos.map((x) => ({ ...x, pedidoId: null, estado: "SIN_ASIGNAR" as const })),
+          ]
+            .sort((a, b) => b.recibidaEn.getTime() - a.recibidaEn.getTime())
+            .slice(0, MAXIMO_DE_RESPUESTAS_EN_LA_LISTA);
           const numeros = new Map<string, number | null>();
-          for (const id of new Set(filtradas.map((r) => r.pedidoId))) {
+          for (const id of new Set(filtradas.flatMap((r) => (r.pedidoId ? [r.pedidoId] : [])))) {
             numeros.set(id, (await tx.pedidosDePago.porId(contexto.empresaId, id))?.numero ?? null);
           }
+          const puedePagar = await exigirAcciones(d.reglas, ACCION_DE_PAGOS, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          const adjuntos = puedePagar.ok
+            ? await tx.adjuntosDeRespuesta.deLosOrigenes(
+                contexto.empresaId,
+                filtradas.map((r) => r.id),
+              )
+            : [];
           return ok(
             filtradas.map((r) => ({
               respuestaId: r.id,
               pedidoId: r.pedidoId,
-              numeroDelPedido: numeros.get(r.pedidoId) ?? null,
+              numeroDelPedido: r.pedidoId === null ? null : (numeros.get(r.pedidoId) ?? null),
               estado: r.estado,
               remitente: r.remitente,
               autenticidad: r.autenticidad,
               asunto: r.asunto,
               cuerpo: r.cuerpo,
               recibidaEn: r.recibidaEn.toISOString(),
+              adjuntos: adjuntos
+                .filter((a) => a.origenId === r.id)
+                .map((a) => ({
+                  adjuntoId: a.id,
+                  nombre: a.nombre,
+                  incrustado: a.incrustado,
+                  motivo: a.motivo,
+                })),
             })),
           );
         },

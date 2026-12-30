@@ -17,6 +17,7 @@ import {
   type PropsDePantallaDeNuevaCompra,
 } from "./PantallaDeNuevaCompra.cliente";
 import { textosDeNuevaCompra } from "./textos-de-nueva-compra";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * «Nueva compra» en Chromium (Compras PR 6b): elegir proveedor, agregar productos, ver lo que calcula el servidor, el remito y «Comprar y recibir». El envío es idempotente por intento (una
@@ -120,6 +121,7 @@ const pantalla = (
   extra: Partial<PropsDePantallaDeNuevaCompra> = {},
 ) => (
   <PantallaDeNuevaCompra
+    puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
     hoy="2026-10-11"
     textos={textosDeNuevaCompra()}
     {...servidor.props}
@@ -527,7 +529,7 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
 
   async function llenarElComprobante() {
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
-    await userEvent.type(page.getByLabelText("Punto de venta").nth(1), "5");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta").nth(1), "5");
     await userEvent.type(page.getByLabelText("Número").nth(1), "1187");
     await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-11-20");
   }
@@ -616,12 +618,13 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
 
   describe("el motivo de la diferencia (COM-02b)", () => {
     const REQUERIDO = {
-      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
-      clave: "compras.error.motivo_de_diferencia_requerido",
+      codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR",
+      clave: "compras.error.diferencia_a_revisar",
+      parametros: { importe: "50.00" },
       presentacion: "AVISO",
     } as const;
     const TEXTO_DEL_REQUERIDO =
-      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+      "La diferencia con el total de la factura es de $\u00a050,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
     const MOTIVO = "El proveedor redondeó el total a mano";
     const campo = () => page.getByLabelText("Motivo de la diferencia");
 
@@ -658,11 +661,16 @@ describe("Nueva compra «Con factura» (Compras PR 7)", () => {
       tocar(boton("Comprar y recibir"));
       await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
       expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
-      expect(document.body.textContent).not.toContain("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect(document.body.textContent).not.toContain("DIFERENCIA_SIN_CONFIRMAR");
       expect((page.getByLabelText("Número").nth(1).element() as HTMLInputElement).value).toBe(
         "1187",
       );
       await userEvent.fill(campo(), MOTIVO);
+      // El aviso recién apareció: un toque a los 300 ms no manda nada (DEC-COM-287).
+      await new Promise((r) => setTimeout(r, 300));
+      tocar(boton("Comprar y recibir"));
+      expect(servidor.pedidos).toHaveLength(1);
+      await new Promise((r) => setTimeout(r, 300));
       tocar(boton("Comprar y recibir"));
       await vi.waitFor(() => expect(servidor.pedidos.length).toBe(2));
       expect(servidor.pedidos[0]?.["factura"]).not.toHaveProperty("motivoDeLaDiferencia");

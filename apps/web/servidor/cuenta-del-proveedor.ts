@@ -30,6 +30,7 @@ import {
   hoyParaElPago,
 } from "./pago-de-factura";
 import { dependenciasDeSesion } from "./sesion";
+import { loQueSeVioDe, respuestasSobrePedidosDe } from "./respuestas-sobre-pedidos";
 
 /**
  * La cuenta del proveedor (Compras CP-2c-1): «Pagar a cuenta», «Registrar anticipo» y anular un pago o una retención. Finas a propósito (ADR-015, punto 2): la empresa y quién actúa salen de la SESIÓN, nunca del formulario ni de
@@ -83,6 +84,7 @@ export async function cargarLoDeLaCuenta(contexto: ContextoOperativo, proveedorI
     pagos: cuenta.dato.pagos,
     anticipos: cuenta.dato.anticipos,
     facturas: cuenta.dato.facturas,
+    pedidos: cuenta.dato.pedidos,
     conDiferencias: permisos.pagar
       ? await facturasConDiferenciasSinResolver(
           contexto,
@@ -204,6 +206,8 @@ export async function pagarACuentaDelProveedor(
         medios: mediosDe(datos),
         retenciones: retencionesDe(datos),
         ...cajaDe(datos),
+        ...respuestasSobrePedidosDe(datos),
+        ...loQueSeVioDe(datos),
         ...(modo === "ELEGIR" ? { imputaciones: facturasDe(datos) } : { loMasAntiguo: true }),
       }),
     ),
@@ -367,6 +371,7 @@ export async function aplicarElAnticipoDelProveedor(
         pagoId: fijo.pagoId ?? textoDe(datos, "pagoId"),
         comprobanteId: fijo.comprobanteId ?? textoDe(datos, "comprobanteId"),
         importe: textoDe(datos, "importe"),
+        ...respuestasSobrePedidosDe(datos),
       }),
     ),
     ruta,

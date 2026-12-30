@@ -19,6 +19,8 @@ export type TextosDeCobrar = Readonly<{
   sobran: string;
   importeNoValido: string;
   abrirLaCaja: string;
+  /** El mostrador de un hotel sin caja abierta. */
+  abrirLaCajaConHabitaciones: string;
   /** «Todavía no hay una caja en esta sucursal.» (DEC-CAJ-105): la sucursal no tiene ninguna caja creada. */
   sinCaja: string;
   agregarOtroMedio: string;
@@ -27,6 +29,10 @@ export type TextosDeCobrar = Readonly<{
   volverALaCuenta: string;
   resultado: string;
   noSePudo: string;
+  ultimoNoFigura: string;
+  noSePudoRevisar: string;
+  reintentar: string;
+  ticketsDelDia: string;
   volverAlCobro: string;
   abrirCaja: string;
   cupon: string;
@@ -38,6 +44,11 @@ export type TextosDeCobrar = Readonly<{
   anular: string;
   /** VFCP-9: la hoja de anular un ticket COBRADO (anula y devuelve el dinero en la misma operación). */
   anularYDevolver: string;
+  anularParteDividida: string;
+  anularSinRespuesta: string;
+  anularMesaEntera: string;
+  paraVolverACobrarla: string;
+  platoCompartidoStock: string;
   reversoEnPosnet: string;
   devueltoEnParteAntes: string;
   ventaCompensadaConAcceso: string;
@@ -78,6 +89,7 @@ export function textosDeCobrar(): TextosDeCobrar {
     sobran: texto({}, "ventas.cobro.sobran"),
     importeNoValido: texto({}, "ventas.cobro.importe_no_valido"),
     abrirLaCaja: texto({}, "ventas.cobro.abri_la_caja"),
+    abrirLaCajaConHabitaciones: texto({}, "ventas.habitacion.abri_la_caja"),
     sinCaja: texto({}, "caja.configuracion.falta_caja"),
     agregarOtroMedio: texto({}, "ventas.cobro.agregar_otro_medio"),
     quitar: texto({}, "ventas.venta.quitar"),
@@ -85,6 +97,10 @@ export function textosDeCobrar(): TextosDeCobrar {
     volverALaCuenta: texto({}, "ventas.cobro.volver_a_la_cuenta"),
     resultado: texto({}, "ventas.cobro.resultado"),
     noSePudo: texto({}, "ventas.cobro.no_se_pudo"),
+    ultimoNoFigura: texto({}, "ventas.cobro.ultimo_no_figura"),
+    noSePudoRevisar: texto({}, "ventas.cobro.no_se_pudo_revisar"),
+    reintentar: texto({}, "estado.reintentar"),
+    ticketsDelDia: texto({}, "ventas.tickets.titulo"),
     volverAlCobro: texto({}, "ventas.cobro.volver_al_cobro"),
     abrirCaja: texto({}, "caja.sesion.abrir"),
     cupon: texto({}, "ventas.cobro.dato.cupon"),
@@ -95,6 +111,11 @@ export function textosDeCobrar(): TextosDeCobrar {
     opcional: texto({}, "ventas.cobro.dato.opcional"),
     anular: texto({}, "ventas.ticket.anular"),
     anularYDevolver: texto({}, "ventas.ticket.anular_y_devolver"),
+    anularParteDividida: texto({}, "ventas.ticket.anular_parte_dividida"),
+    anularSinRespuesta: texto({}, "ventas.ticket.anular_sin_respuesta"),
+    anularMesaEntera: texto({}, "ventas.ticket.anular_mesa_entera"),
+    paraVolverACobrarla: texto({}, "ventas.ticket.para_volver_a_cobrarla"),
+    platoCompartidoStock: texto({}, "ventas.ticket.plato_compartido_stock"),
     devueltoEnParteAntes: texto({}, "ventas.ticket.devuelto_en_parte_antes"),
     ventaCompensadaConAcceso: texto({}, "ventas.ticket.venta_compensada_con_acceso"),
     seDevuelveEnCaja: texto({}, "ventas.ticket.se_devuelve_en_caja"),
@@ -131,6 +152,24 @@ export const avisoDeExistenciaNegativa = (articulos: readonly string[]): string 
 /** «No descontó stock de: Salsa casera (sin artículo ni receta)» (DEC-STK-026): los nombres tal como los dio el servidor, separados por comas. */
 export const avisoDeConsumoSinCobertura = (insumos: readonly string[]): string =>
   texto({}, "stock.cobertura.al_vender", { insumos: insumos.join(", ") });
+
+/** Con muchos productos el aviso empujaba «Nueva venta» fuera de la pantalla del teléfono: se nombran estos y el resto se cuenta. */
+const NOMBRES_EN_EL_AVISO = 5;
+const losPrimerosYElResto = (productos: readonly string[]): string => {
+  const primeros = productos.slice(0, NOMBRES_EN_EL_AVISO).join(", ");
+  const resto = productos.length - NOMBRES_EN_EL_AVISO;
+  return resto > 0
+    ? `${primeros} ${texto({}, "stock.cobertura.y_mas", { cantidad: String(resto) })}`
+    : primeros;
+};
+
+/** «No se descontó stock de: Milanesa. …» (dueño, 29/12/2026): qué pasó, qué se puede hacer y quién lo resuelve. */
+export const avisoDeStockNoDescontado = (productos: readonly string[]): string =>
+  texto({}, "stock.cobertura.no_descontado", { productos: losPrimerosYElResto(productos) });
+
+/** «El stock volvió a productos ocultos: Milanesa. …» (DEC-STK-041): sirve para uno o varios. */
+export const avisoDeStockAOcultos = (productos: readonly string[]): string =>
+  texto({}, "ventas.ticket.stock_a_oculto", { productos: losPrimerosYElResto(productos) });
 
 /** El rótulo de un dato: «Cupón (opcional)», como en la maqueta de los datos del cobro (el texto «(opcional)» ya lleva sus paréntesis). */
 export const rotuloDeUnDato = (dato: string, opcional: string): string => `${dato} ${opcional}`;

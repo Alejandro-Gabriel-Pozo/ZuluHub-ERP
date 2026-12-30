@@ -9,6 +9,8 @@ export type ContactoDeLaSucursal = Readonly<{
   telefono: string | null;
   correo: string | null;
   web: string | null;
+  /** `HH:MM`: desde qué hora empieza el día de la sucursal. Siempre hay una. */
+  horaDeCorte: string;
 }>;
 
 export type CampoDeContacto = keyof ContactoDeLaSucursal;
@@ -16,13 +18,14 @@ export type CampoDeContacto = keyof ContactoDeLaSucursal;
 /** Lo que la persona escribe, tal cual: todo texto, vacío si no hay nada. */
 export type ValoresDeContacto = Readonly<Record<CampoDeContacto, string>>;
 
-const CAMPOS_DE_CONTACTO: readonly CampoDeContacto[] = ["telefono", "correo", "web"];
+const CAMPOS_DE_CONTACTO: readonly CampoDeContacto[] = ["telefono", "correo", "web", "horaDeCorte"];
 
 /** Los valores con los que abre el formulario: el contacto guardado, y vacío donde no hay nada. */
 export const valoresDelContacto = (contacto: ContactoDeLaSucursal): ValoresDeContacto => ({
   telefono: contacto.telefono ?? "",
   correo: contacto.correo ?? "",
   web: contacto.web ?? "",
+  horaDeCorte: contacto.horaDeCorte,
 });
 
 /** Lo que identifica a la sucursal y a lo que se vio de ella: el pedido lleva la versión que vio la pantalla (control optimista). */

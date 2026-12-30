@@ -11,6 +11,11 @@ const CONTACTO_PROPOSITO: Proposito = {
   fuente:
     "Pedernal-docs/11-especificaciones/diseno-contacto-de-la-sucursal.md §4 (casos de uso) y D-98",
 };
+const CORTE_PROPOSITO: Proposito = {
+  para: "Desde qué hora empieza el día de la sucursal (caja, ventas y cierre del día).",
+  fuente:
+    "arquitectura/propuestas/auditoria-invariantes/00-mapa.md (la hora de corte de la sucursal) y DEC-CAJ-172 (dueño, 29/12/2026)",
+};
 const INVITAR = "apps/web/ui/plantillas/usuarios/FormularioDeInvitacion.cliente.tsx";
 const INVITAR_PROPOSITO: Proposito = {
   para: "Invitar por mail a una persona a la empresa, con su rol y, si es Empleado, sus sucursales (pantalla «Usuarios», tramo U2).",
@@ -28,6 +33,13 @@ const ASIGNAR_SUCURSALES_PROPOSITO: Proposito = {
   para: "Las sucursales en las que trabaja un empleado: el conjunto final de casillas de su ficha, vacío permitido (pantalla «Usuarios», tramo U4).",
   fuente:
     "Pedernal-docs/11-especificaciones/plan-de-pantallas-usuarios-2026-11-23.md §2 (flujo 6) y §9 (pregunta 8); maqueta usuarios.html (vUsuario)",
+};
+
+const NOMBRE_DE_USUARIO = "apps/web/ui/plantillas/usuarios/FormularioDeNombreDeUsuario.cliente.tsx";
+const NOMBRE_PARA_MOSTRAR_PROPOSITO: Proposito = {
+  para: "Cómo se nombra a una persona de la empresa en «Atiende» y en los informes (campo opcional de su ficha, pantalla «Usuarios»).",
+  fuente:
+    "Pedido del dueño del 25/12/2026, citado literal en DEC-IDE-017; a asentar en Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md",
 };
 
 const ALTA_DE_SUCURSAL = "apps/web/ui/plantillas/sucursales/FormularioDeAltaDeSucursal.cliente.tsx";
@@ -66,6 +78,13 @@ export const DATOS_DE_ADMINISTRACION = {
     ponerPor: ["sucursales.editar"],
     requiere: REQUIERE_ADMINISTRACION,
   },
+  "hora-de-corte-de-la-sucursal": {
+    ficha: "src/modulos/empresas/dominio/sucursal.ts",
+    propositos: [CORTE_PROPOSITO],
+    consumidores: [CONTACTO],
+    ponerPor: ["sucursales.editar"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
   web: {
     ficha: "src/primitivas/contacto/web.ts",
     propositos: [CONTACTO_PROPOSITO],
@@ -93,6 +112,13 @@ export const DATOS_DE_ADMINISTRACION = {
     propositos: [INVITAR_PROPOSITO, ASIGNAR_SUCURSALES_PROPOSITO],
     consumidores: [INVITAR, FICHA_DE_USUARIO],
     ponerPor: ["usuarios.invitar", "usuarios.asignar_sucursales"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
+  "nombre-para-mostrar": {
+    ficha: "src/primitivas/texto/nombre-para-mostrar.ts",
+    propositos: [NOMBRE_PARA_MOSTRAR_PROPOSITO],
+    consumidores: [NOMBRE_DE_USUARIO],
+    ponerPor: ["usuarios.editar_nombre"],
     requiere: REQUIERE_ADMINISTRACION,
   },
   // Lo piden dos pantallas: el alta de un rol y su ficha.

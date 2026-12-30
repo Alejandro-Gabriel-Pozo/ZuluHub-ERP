@@ -1,0 +1,60 @@
+import { redirect } from "next/navigation";
+import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
+import {
+  discriminaIvaParaEmitir,
+  puntosDeVentaParaEmitirDe,
+} from "../../../../../../../servidor/facturacion";
+import {
+  cargarLaFacturaDeLaEstadia,
+  sinPendientes,
+} from "../../../../../../../servidor/factura-de-estadia";
+import { sucursalDeTrabajo } from "../../../../../../../servidor/reservas";
+import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
+import { PantallaDeFacturarEstadia } from "../../../../../../../ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente";
+import { rutaDeLaCuenta } from "../../../../../../../ui/plantillas/reservas/rutas-de-reservas";
+import { VolverALaReserva } from "../../../../../../../ui/plantillas/reservas/VolverALaReserva.cliente";
+import {
+  emitirFacturaDeEstadiaAccion,
+  verFacturaDeEstadiaAccion,
+} from "../../../../acciones-de-factura-de-estadia";
+
+// La misma espera a ARCA que las otras emisiones (ver `emitir/page.tsx`).
+export const maxDuration = 90;
+
+const unico = (v: string | string[] | undefined): string => (typeof v === "string" ? v : "");
+
+// `/reservas/cuenta/facturar?estadia=<id>`: emitir la factura de una estadía. Pide «Emitir comprobantes»: lo vuelve a decidir el servidor en cada paso.
+export default async function PaginaDeFacturarLaEstadia({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const consulta = await searchParams;
+  const estadiaId = unico(consulta["estadia"]);
+  const volver = rutaDeLaCuenta(estadiaId, unico(consulta["reserva"]));
+  return pantallaDeOperacion({ titulo: "fiscal.pantalla.emitir_titulo" }, async ({ contexto }) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    if (!sucursal.ok) return <ErrorDelDetalle error={sucursal.error} />;
+    const vista = await cargarLaFacturaDeLaEstadia(contexto, { estadiaId });
+    if (!vista.ok) return <ErrorDelDetalle error={vista.error} />;
+    if (sinPendientes(vista.dato)) redirect(volver);
+    const discrimina = await discriminaIvaParaEmitir(contexto);
+    if (!discrimina.ok) return <ErrorDelDetalle error={discrimina.error} />;
+    const puntos = await puntosDeVentaParaEmitirDe(contexto, sucursal.dato);
+    if (!puntos.ok) return <ErrorDelDetalle error={puntos.error} />;
+    return (
+      <>
+        <VolverALaReserva href={volver} />
+        <PantallaDeFacturarEstadia
+          estadiaId={estadiaId}
+          cuenta={volver}
+          estadia={vista.dato}
+          discriminaIva={discrimina.dato.discriminaIva}
+          puntosDeVenta={puntos.dato.items}
+          verVista={verFacturaDeEstadiaAccion}
+          emitir={emitirFacturaDeEstadiaAccion}
+        />
+      </>
+    );
+  });
+}

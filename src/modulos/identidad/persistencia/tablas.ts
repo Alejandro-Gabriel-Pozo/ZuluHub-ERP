@@ -25,6 +25,8 @@ export type IdentidadDb = {
     actualizado_en: Generated<Date>;
     version: Generated<number>;
     rol_propio_id: string | null;
+    /** 0291. */
+    nombre_para_mostrar: Generated<string | null>;
   };
   asignacion_sucursal: {
     empresa_id: string;

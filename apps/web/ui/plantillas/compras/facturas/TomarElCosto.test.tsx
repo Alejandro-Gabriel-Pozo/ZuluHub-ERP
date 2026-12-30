@@ -46,6 +46,7 @@ afterEach(async () => {
 });
 
 const FICHA: FichaDeFacturaParaLaPantalla = {
+  proveedorId: "proveedor-de-prueba",
   productosConCostoTomado: [],
   comprobanteId: ID,
   proveedor: "Distribuidora Central",

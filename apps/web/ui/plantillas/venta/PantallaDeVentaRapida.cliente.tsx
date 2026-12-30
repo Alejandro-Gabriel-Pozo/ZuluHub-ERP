@@ -9,14 +9,7 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { Superposicion } from "../../patrones/Superposicion";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { PantallaDeCobro } from "../cobrar/PantallaDeCobro.cliente";
-import {
-  type CobroPreparado,
-  type TicketAnulado,
-  type VentaCobrada,
-} from "../cobrar/modelo-de-cobro";
-import type { VentaACuentaDelCobro } from "../cobrar/modelo-de-vender-a-cuenta";
-import type { PapelDeTicket } from "../cobrar/PapelDelTicket.cliente";
-import { type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
+import type { CobroDeLaVentaRapida } from "../cobrar/props-de-la-pantalla-de-cobro";
 import { CuentaDeLaVenta } from "./CuentaDeLaVenta.cliente";
 import { useAperturaDelCobro } from "./useAperturaDelCobro.cliente";
 import { useHojaDelProducto } from "./useHojaDelProducto.cliente";
@@ -70,19 +63,7 @@ export type PropsDePantallaDeVentaRapida = Readonly<{
    * Cobrar la cuenta (pantalla «Cobrar», `../cobrar/`). Sin esto la pantalla solo arma la cuenta: lo que no se declara no se ofrece. La página lo resuelve en el servidor (qué caja, qué opciones o por qué
    * no se puede cobrar); las acciones son las de servidor de cobrar y anular.
    */
-  cobro?:
-    | Readonly<{
-        preparado: CobroPreparado;
-        textos: TextosDeCobrar;
-        cobrar: (pedido: unknown) => Promise<Respuesta<VentaCobrada>>;
-        anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
-        imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
-        /** Adónde lleva «Abrir caja» cuando no hay caja abierta (`RUTA_DE_LA_CAJA`); `null` si la persona no puede abrirla: entonces el aviso va sin botón (DEC-0502). */
-        rutaParaAbrirLaCaja: string | null;
-        /** «Vender a cuenta corriente» (CC-5 B1b): ausente si la persona no puede cargar a cuenta o no hay clientes con cuenta. */
-        aCuenta?: VentaACuentaDelCobro | undefined;
-      }>
-    | undefined;
+  cobro?: CobroDeLaVentaRapida | undefined;
 }>;
 
 const DURACION_DEL_AVISO_MS = 2500;
@@ -179,6 +160,7 @@ export function PantallaDeVentaRapida({
           anular={cobro.anular}
           imprimir={cobro.imprimir}
           aCuenta={cobro.aCuenta}
+          registro={cobro.registro}
           esperaAlAbrir={esperaAlAbrirElCobro}
           ventaCobrada={cero.venta ?? undefined}
           confirmoCero={cero.confirmoCero}
@@ -309,7 +291,7 @@ export function PantallaDeVentaRapida({
 
       <div className={estilos["barra"]}>
         {cobro === undefined || preparado === undefined ? null : (
-          <FranjaDeCaja preparado={preparado} cobro={cobro} />
+          <FranjaDeCaja preparado={preparado} cobro={cobro} ventaRapida />
         )}
         <button
           type="button"

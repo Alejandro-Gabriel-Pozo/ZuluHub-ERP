@@ -9,6 +9,14 @@ type Calculada<T> = ColumnType<T, never, never>;
  * el catálogo de la base (`clientes-persistencia.test.ts`).
  */
 export type ClientesDb = {
+  /** 0281: el teléfono o el correo que la ficha tenía antes de cada cambio; anonimizar lo vacía. */
+  contacto_anterior_de_parte: {
+    empresa_id: string;
+    parte_id: ColumnType<string, string, never>;
+    medio: ColumnType<"TELEFONO" | "EMAIL", "TELEFONO" | "EMAIL", never>;
+    valor_anterior: ColumnType<string | null, string | null, null>;
+    cambiado_en: ColumnType<Date, never, never>;
+  };
   rol_de_parte: { codigo: string; descripcion: string };
   tipo_de_vinculo: {
     codigo: string;

@@ -36,6 +36,12 @@ export type EntradaDeSalidaDeStock = Readonly<{
   confirmoExistenciaNegativa?: boolean | undefined;
 }>;
 
+export type EntradaDePerdidaDeStock = Omit<
+  EntradaDeSalidaDeStock,
+  "origen" | "confirmoExistenciaNegativa" | "fechaDeNegocio"
+> &
+  Readonly<{ origen: Readonly<{ tipo: "ANULACION_DE_ITEM"; id: string }> }>;
+
 /**
  * El rechazo de la salida porque quedaría existencia en negativo y no se confirmó (control en `AVISAR`): tipo PROPIO de ventas, que la composición arma
  * desde el error de stock. Lleva qué artículos quedarían en negativo (el detalle sale al registro y a quien decide, no a la pantalla).
@@ -68,6 +74,14 @@ export type SalidaDeReversionDeStock = Readonly<{
   habiaSalida: boolean;
   /** `true`: la salida ya estaba revertida. */
   yaExistia: boolean;
+  /** Los productos OCULTOS que recibieron el stock devuelto ahora (DEC-STK-041); ausente si ninguno. */
+  devueltoAOcultos?: readonly string[] | undefined;
+}>;
+
+export type EntradaDeSinDeposito = Readonly<{
+  origen: Readonly<{ tipo: "EJEMPLAR_DE_TICKET" | "ANULACION_DE_ITEM"; id: string }>;
+  sucursalId: string;
+  renglones: readonly RenglonDeSalidaDeStock[];
 }>;
 
 /** Un error de stock, ya traducido por la composición: ventas lo devuelve tal cual dentro de `STOCK_FALLIDO`. */
@@ -96,6 +110,18 @@ export type StockDeVentas<Tx = never> = Readonly<{
     tx: Tx,
     contexto: ContextoOperativo,
     entrada: EntradaDeSalidaDeStock,
+  ): Promise<Resultado<SalidaDeStockDeVenta, ErrorDelStock | ExistenciaNegativaSinConfirmar>>;
+  /** Deja constancia de lo vendido que no se pudo descontar porque la sucursal no tiene depósito de venta (dueño, 29/12/2026: «Avisa y cobra»). */
+  registrarSinDescontarEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: EntradaDeSinDeposito,
+  ): Promise<Readonly<{ yaEstaba: boolean }>>;
+  /** Descuenta lo anulado que se perdió o se consumió (una salida por anulación). No frena por existencia negativa: el producto ya no está. */
+  registrarPerdidaEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    entrada: EntradaDePerdidaDeStock,
   ): Promise<Resultado<SalidaDeStockDeVenta, ErrorDelStock | ExistenciaNegativaSinConfirmar>>;
   /** Anula la salida de un ejemplar (anular el ticket). No exige el módulo activo: devolver lo ya descontado siempre se puede. */
   revertirSalidaEnTx(

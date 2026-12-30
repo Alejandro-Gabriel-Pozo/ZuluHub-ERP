@@ -50,7 +50,6 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   MOTIVO_DE_CONDICION_REQUERIDO: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
   DATOS_FISCALES_SIN_CARGAR: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
   MOTIVO_DE_CONDICION_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
-  MOTIVO_DE_DIFERENCIA_REQUERIDO: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
   MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPUTACION_CAMBIO: "COMPRAS_GASTO_IMPUTACION_CAMBIO",
   RUBRO_DE_GASTO_INACTIVO: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -196,6 +195,20 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   PEDIDO_DE_PAGO_ARCHIVOS_EXCEDEN: "COMPRAS_ACCION_NO_PERMITIDA",
   DESTINATARIO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   DESTINATARIO_NO_CONFIGURADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  CBU_INVALIDO: "COMPRAS_CBU_INVALIDO",
+  CUIT_DEL_TITULAR_INVALIDO: "COMPRAS_CUIT_DEL_TITULAR_INVALIDO",
+  ALIAS_INVALIDO: "COMPRAS_ALIAS_INVALIDO",
+  CUENTA_INVALIDA: "COMPRAS_ACCION_NO_PERMITIDA",
+  CUENTA_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
+  CUENTA_CAMBIADA: "COMPRAS_CBU_CAMBIADO",
+  CUENTA_CON_PROBLEMA: "COMPRAS_CBU_CON_PROBLEMA",
+  CONTACTO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
+  CONTACTO_RECIEN_CAMBIADO: "COMPRAS_CONTACTO_RECIEN_CAMBIADO",
+  PEDIDO_DE_PAGO_NO_REBOTADO: "COMPRAS_ACCION_NO_PERMITIDA",
+  PEDIDO_DE_PAGO_SIN_DATOS_PENDIENTES: "COMPRAS_ACCION_NO_PERMITIDA",
+  PAGO_PIDE_RESPUESTA_DEL_PEDIDO: "COMPRAS_PAGO_EL_PEDIDO_CAMBIO",
+  PAGO_EL_PEDIDO_CAMBIO: "COMPRAS_PAGO_EL_PEDIDO_CAMBIO",
+  ANTICIPO_EL_PEDIDO_CAMBIO: "COMPRAS_ANTICIPO_EL_PEDIDO_CAMBIO",
   PEDIDO_NO_ENCONTRADO: "COMPRAS_ACCION_NO_PERMITIDA",
   PEDIDO_YA_PENDIENTE: "COMPRAS_ACCION_NO_PERMITIDA",
   PEDIDO_YA_RESUELTO: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -252,6 +265,10 @@ const GENERICO = { codigo: "COMPRAS_ACCION_NO_PERMITIDA" satisfies CodigoDeCompr
 /** El error del caso de uso o de la consulta tal como lo entiende `aRespuesta`: un código público de compras o, si no es de compras, el mismo error. */
 export function traducirErrorDeCompras(error: unknown): unknown {
   if (typeof error === "string") {
+    // Los archivos de un pedido pasan lo que admite un correo (DEC-COM-271): es el genérico, marcado con su campo para que «Pedir el pago» muestre sus dos salidas.
+    if (error === ("PEDIDO_DE_PAGO_ARCHIVOS_EXCEDEN" satisfies ErrorPropio)) {
+      return { ...GENERICO, campo: "archivos" };
+    }
     if (Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
       return { codigo: CODIGO_DE_ERROR_PROPIO[error as ErrorPropio] };
     }
@@ -270,10 +287,16 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         parametros: { fecha: (error as { fecha?: unknown }).fecha },
       };
     }
-    if (nombre === "DIFERENCIA_DEL_TOTAL_NO_SE_REPARTE") {
+    if (nombre === "OTRO_PAGO_REGISTRADO") {
+      return {
+        codigo: "COMPRAS_OTRO_PAGO_REGISTRADO" satisfies CodigoDeCompras,
+        parametros: { importe: (error as { importe?: unknown }).importe },
+      };
+    }
+    if (nombre === "DIFERENCIA_DEL_TOTAL_SIN_CONFIRMAR") {
       // El importe lo calculó el servidor (texto decimal exacto); el núcleo de respuestas lo valida y, si no tiene la forma, cae al genérico.
       return {
-        codigo: "COMPRAS_DIFERENCIA_NO_SE_REPARTE" satisfies CodigoDeCompras,
+        codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR" satisfies CodigoDeCompras,
         parametros: { importe: (error as { importe?: unknown }).importe },
       };
     }

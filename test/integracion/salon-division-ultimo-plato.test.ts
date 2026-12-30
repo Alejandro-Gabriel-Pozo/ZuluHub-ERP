@@ -113,6 +113,7 @@ describe.skipIf(base === null)("salón: una cuenta dividida no queda sin platos"
       lineaId,
       cantidad,
       motivo: "se arrepintió",
+      destino: "VOLVIO_O_NO_SE_PREPARO",
       avisoId,
     });
   const cobrar = (cuentaId: string, total: string) =>

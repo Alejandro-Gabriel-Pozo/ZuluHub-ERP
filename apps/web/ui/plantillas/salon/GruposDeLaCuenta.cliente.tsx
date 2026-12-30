@@ -1,11 +1,13 @@
 "use client";
 
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
+import { useState } from "react";
+import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { Boton } from "../../componentes/Boton.cliente";
 import type { AccionesDelServidorDeLaMesa } from "./acciones-de-la-mesa";
 import type { TextosDeLaMesa } from "./modelo-de-la-mesa";
 import { tituloDelEnvio, type GrupoArmado, type PlatoArmado } from "./modelo-de-platos";
 import estilos from "./PantallaDeLaMesa.module.css";
+import { HojaDeQuitarConMotivo } from "./HojaDeQuitarConMotivo.cliente";
 import { PlatoDeLaMesa } from "./PlatoDeLaMesa.cliente";
 import type { useCocinaDeLaMesa } from "./useCocinaDeLaMesa.cliente";
 
@@ -15,6 +17,9 @@ export type PropsDeGruposDeLaCuenta = Readonly<{
   grupos: readonly GrupoArmado[];
   textos: TextosDeLaMesa;
   ocupado: boolean;
+  /** El último rechazo de la ficha: la hoja de «Quitar» lo muestra. */
+  error: ErrorPublico | null;
+  largoMaximoDelMotivo: number;
   /** Quien puede enviar a cocina ve «Enviar a cocina» y «Pedir que salga» (el servidor decide). */
   puedeEnviar: boolean;
   /** «Anular» un plato enviado; sin este aviso no se ofrece. */
@@ -35,6 +40,8 @@ export function GruposDeLaCuenta({
   grupos,
   textos,
   ocupado,
+  error,
+  largoMaximoDelMotivo,
   puedeEnviar,
   alAnular,
   acciones,
@@ -42,7 +49,17 @@ export function GruposDeLaCuenta({
   ejecutar,
   recargar,
 }: PropsDeGruposDeLaCuenta) {
-  return grupos.map((g) => (
+  // El plato que no se pudo quitar sin decir por qué (la cuenta ya se mostró).
+  const [pideMotivo, setPideMotivo] = useState<PlatoArmado | null>(null);
+  const quitar = (plato: PlatoArmado, motivo?: string) => {
+    const pedido = { cuentaId, lineaId: plato.id, ...(motivo === undefined ? {} : { motivo }) };
+    void ejecutar(acciones.quitar, pedido, (dato) => {
+      const falta = typeof dato === "object" && dato !== null && "faltaElMotivo" in dato;
+      setPideMotivo(falta ? plato : null);
+      if (!falta) recargar();
+    });
+  };
+  const secciones = grupos.map((g) => (
     <section key={g.comanda} className={estilos["grupo"]}>
       <h3 className={estilos["subtitulo"]}>{g.titulo}</h3>
       <ul className={estilos["platos"]}>
@@ -60,7 +77,7 @@ export function GruposDeLaCuenta({
               void ejecutar(acciones.cambiarNota, { cuentaId, lineaId: p.id, nota }, recargar);
             }}
             alQuitar={() => {
-              void ejecutar(acciones.quitar, { cuentaId, lineaId: p.id }, recargar);
+              quitar(p);
             }}
             alPedirQueSalga={() => {
               cocina.pedirQueSalga([p.id], tituloDelEnvio);
@@ -99,4 +116,24 @@ export function GruposDeLaCuenta({
       ) : null}
     </section>
   ));
+  return (
+    <>
+      {secciones}
+      {pideMotivo === null ? null : (
+        <HojaDeQuitarConMotivo
+          nombreDelPlato={pideMotivo.nombre}
+          textos={textos}
+          largoMaximoDelMotivo={largoMaximoDelMotivo}
+          ocupado={ocupado}
+          error={error}
+          alQuitar={(motivo) => {
+            quitar(pideMotivo, motivo);
+          }}
+          alCancelar={() => {
+            setPideMotivo(null);
+          }}
+        />
+      )}
+    </>
+  );
 }

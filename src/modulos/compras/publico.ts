@@ -18,6 +18,13 @@ export {
   autenticidadDeLaRespuesta,
   type AutenticidadDeRespuesta,
 } from "./dominio/autenticidad-de-respuesta";
+export { crearIngestaDeCorreoSinPedido } from "./casos-de-uso/ingerir-correo-sin-pedido";
+export { crearIngestaDeRebote } from "./casos-de-uso/ingerir-rebote-de-pedido";
+export {
+  claveDelGuardadoDeAdjuntos,
+  crearManejadorDeGuardarAdjuntos,
+  TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
+} from "./casos-de-uso/guardar-adjuntos-de-respuesta";
 export { TRABAJO_ENVIAR_PEDIDO_DE_PAGO } from "./casos-de-uso/enviar-pedido-de-pago";
 export {
   CLASE_DE_LA_NOTA_DE_CREDITO,
@@ -256,3 +263,16 @@ export {
 } from "./persistencia/lector-publico-de-pedido";
 export { etiquetaDelPedido } from "./dominio/mensaje-del-pedido";
 export { MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "./casos-de-uso/pedibilidad";
+export type { CuentaBancariaDelProveedor, EstadoDeLaCuenta } from "./consultas/cuentas-bancarias";
+export type {
+  EntradaDeCargarCuenta,
+  EntradaDeConfirmarCuenta,
+  EntradaDeMarcarProblema,
+} from "./casos-de-uso/cuentas-bancarias";
+export type { EntradaDeReenviarPedido } from "./casos-de-uso/reenviar-pedido-de-pago";
+export {
+  crearRepasoDeFacturasCambiadas,
+  TRABAJO_AVISAR_CAMBIO_DE_FACTURA,
+} from "./casos-de-uso/detectar-cambios-de-pedidos";
+export { crearManejadorDeAvisarCambio } from "./casos-de-uso/enviar-aviso-de-cambio";
+export { lineaDelCambio } from "./dominio/aviso-de-cambio";

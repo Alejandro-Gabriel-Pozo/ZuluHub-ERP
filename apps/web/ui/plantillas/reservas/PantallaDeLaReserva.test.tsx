@@ -172,6 +172,34 @@ describe("PantallaDeLaReserva", () => {
     expect(a.cancelar).not.toHaveBeenCalled();
   });
 
+  it("avisa las noches sin precio junto a «Registrar salida» y no la traba: un doble toque manda una sola", async () => {
+    const a = acciones();
+    const sinPrecio = (total: string | null): DatosDeLaReserva => ({
+      ...DATOS,
+      habitaciones: DATOS.habitaciones.map((h) =>
+        h.habitacion === "102"
+          ? {
+              ...h,
+              salidaSiSaleHoy: "2026-12-15",
+              precio: {
+                noches: [{ noche: "2026-12-12", total, regalable: true, conceptos: [] }],
+                total,
+              },
+            }
+          : h,
+      ),
+    });
+    const aviso = "El saldo no incluye 1 noche sin precio.";
+    const conPrecio = await render(pantalla(TODAS, a, sinPrecio("100.00")));
+    expect(tarjeta("102").getByText(aviso).query()).toBeNull();
+    await conPrecio.unmount();
+    await render(pantalla(TODAS, a, sinPrecio(null)));
+    await expect.element(tarjeta("102").getByText(aviso)).toBeVisible();
+    expect(tarjeta("101").getByText(aviso).query()).toBeNull();
+    await userEvent.dblClick(tarjeta("102").getByRole("button", { name: "Registrar salida" }));
+    await vi.waitFor(() => expect(a.salida).toHaveBeenCalledTimes(1));
+  });
+
   it("un rechazo del servidor sale con el mensaje general y deja la tarjeta como estaba", async () => {
     const a = acciones({ error: GENERICO });
     await render(pantalla(TODAS, a));
@@ -581,6 +609,28 @@ describe("PantallaDeLaReserva", () => {
       expect(Object.fromEntries(enviados[0] as FormData)).toEqual({ tarifaId: "t1" });
     });
 
+    it("después de la salida pide el motivo: sin él «Guardar» queda apagado, y viaja con el pedido (DEC-RES-123 y 124)", async () => {
+      enviados.length = 0;
+      const datos = conOpciones({ faltaParaLasTarifas: null, tarifas: [RACK], hayConcepto: true });
+      await mostrar(
+        {
+          ...datos,
+          habitaciones: datos.habitaciones.map((h) => ({ ...h, estado: "FINALIZADA" as const })),
+        },
+        { ajustarPrecio: true },
+      );
+      const ventana = await abrir();
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeDisabled();
+      await userEvent.fill(ventana.getByLabelText("Motivo"), "Faltaba cargarla");
+      await userEvent.click(guardar);
+      await expect.element(ventana).not.toBeInTheDocument();
+      expect(Object.fromEntries(enviados[0] as FormData)).toEqual({
+        tarifaId: "t1",
+        motivo: "Faltaba cargarla",
+      });
+    });
+
     it("a mano muestra el reparto antes de dejar guardar, y viaja lo que se vio", async () => {
       enviados.length = 0;
       await mostrar(conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }), {
@@ -612,6 +662,52 @@ describe("PantallaDeLaReserva", () => {
         total: "80000.00",
         visto: JSON.stringify([{ noche: "2026-12-12", total: "80000.00" }]),
       });
+    });
+
+    it("si el rechazo y el reparto dicen lo mismo (otra pestaña ganó), el aviso sale una sola vez", async () => {
+      const error = {
+        codigo: "FISCAL_VERSION_DESACTUALIZADA",
+        clave: "error.fiscal_version_desactualizada",
+        presentacion: "AVISO",
+      } satisfies ErrorPublico;
+      let guardado = false;
+      const rechaza = vi.fn(() => {
+        guardado = true;
+        return Promise.resolve({ error });
+      });
+      const reparto = vi.fn(() =>
+        Promise.resolve(
+          guardado
+            ? ({ tipo: "ERROR", error } as const)
+            : ({
+                tipo: "REPARTO",
+                noches: [{ fecha: "12/12/2026", importe: "$ 1,00" }],
+                totalParaMostrar: "$ 1,00",
+                visto: [{ noche: "2026-12-12", total: "1.00" }],
+              } as const),
+        ),
+      );
+      await render(
+        <PantallaDeLaReserva
+          reserva={armarLaReserva(
+            conOpciones({ faltaParaLasTarifas: null, tarifas: [], hayConcepto: true }),
+            { ajustarPrecio: true },
+          )}
+          acciones={{}}
+          poner={{ e1: rechaza }}
+          repartos={{ e1: reparto }}
+        />,
+      );
+      const ventana = await abrir();
+      await userEvent.fill(ventana.getByLabelText("Total de las noches sin precio"), "1");
+      const guardar = ventana.getByRole("button", { name: "Guardar" });
+      await expect.element(guardar).toBeEnabled();
+      await userEvent.click(guardar);
+      await vi.waitFor(() => expect(reparto).toHaveBeenCalledTimes(2));
+      await expect
+        .element(ventana.getByText("Los datos cambiaron", { exact: false }))
+        .toBeVisible();
+      expect(ventana.getByText("Los datos cambiaron", { exact: false }).all()).toHaveLength(1);
     });
 
     it("si el servidor rechaza, el aviso recibe el foco y queda a la vista", async () => {
@@ -895,5 +991,121 @@ describe("PantallaDeLaReserva", () => {
       await expect.element(aviso()).toBeVisible();
       expect(document.body.textContent).not.toContain("Crear cliente");
     });
+  });
+});
+
+describe("«Permite cargar consumos a la habitación»", () => {
+  const NOMBRE = "Permite cargar consumos a la habitación";
+  const FALTA = "Todavía no se pueden cargar consumos: falta el documento del cliente.";
+  const PEDIR =
+    "No tenés permiso para hacer esto. Pedíselo a alguien con el permiso «Volver a permitir consumos a la habitación».";
+  const datos = (h: Partial<DatosDeLaReserva["habitaciones"][number]>): DatosDeLaReserva => ({
+    ...DATOS,
+    habitaciones: [habitacion({ estado: "EN_CASA", ...h })],
+  });
+  const casilla = () => page.getByRole("checkbox", { name: NOMBRE });
+  const conConsumos = (
+    d: DatosDeLaReserva,
+    accion: AccionDeFormulario | undefined,
+    ofertas: Partial<OfertasDeLaPantalla> = { editarEstadia: true },
+  ) => (
+    <PantallaDeLaReserva
+      reserva={armarLaReserva(d, ofertas)}
+      acciones={{}}
+      consumos={accion === undefined ? {} : { e1: accion }}
+      motivoDeConsumos={PEDIR}
+    />
+  );
+
+  it("encendido pero sin ficha dice qué falta; con la ficha completa, no", async () => {
+    const accion = vi.fn<AccionDeFormulario>(() => Promise.resolve({ error: null }));
+    const sin = await render(
+      conConsumos(datos({ permiteConsumos: true, motivoSinConsumos: "SIN_CLIENTE" }), accion),
+    );
+    await expect.element(casilla()).toBeChecked();
+    await expect.element(page.getByText(FALTA)).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await sin.unmount();
+    await render(conConsumos(datos({ permiteConsumos: true, motivoSinConsumos: null }), accion));
+    await expect.element(page.getByText(FALTA)).not.toBeInTheDocument();
+  });
+
+  it("al apagarlo quien no puede volver a prenderlo, se lee a quién pedirlo y el foco no se pierde; un doble toque manda una", async () => {
+    let soltar: () => void = () => undefined;
+    const accion = vi.fn<AccionDeFormulario>(
+      () =>
+        new Promise((resolver) => {
+          soltar = () => {
+            resolver({ error: null });
+          };
+        }),
+    );
+    const antes = datos({ permiteConsumos: true });
+    const vista = await render(conConsumos(antes, accion));
+    await userEvent.dblClick(casilla());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(1));
+    soltar();
+    // La página vuelve a pedir la ficha: apagado y sin acción para quien no puede prenderlo.
+    await vista.rerender(conConsumos(datos({ permiteConsumos: false }), undefined));
+    await expect.element(casilla()).toBeDisabled();
+    await expect.element(casilla()).not.toBeChecked();
+    await expect.element(page.getByText(PEDIR)).toBeVisible();
+    await expect.element(casilla()).toHaveAccessibleDescription(PEDIR);
+    expect(document.activeElement).not.toBe(document.body);
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("sin documento, la línea lleva a la ficha del cliente; sin permiso para editarlo, dice a quién pedirlo", async () => {
+    const d = datos({ permiteConsumos: true, motivoSinConsumos: "SIN_DOCUMENTO", parteId: "c-1" });
+    const puede = await render(
+      conConsumos(d, undefined, { editarEstadia: true, editarCliente: true }),
+    );
+    await expect
+      .element(page.getByRole("link", { name: FALTA }))
+      .toHaveAttribute("href", "/clientes/c-1");
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await puede.unmount();
+    await render(
+      <PantallaDeLaReserva
+        reserva={armarLaReserva(d, { editarEstadia: true })}
+        acciones={{}}
+        motivoDeCompletar="Pedilo a quien edita clientes."
+      />,
+    );
+    await expect.element(page.getByText(FALTA)).toBeVisible();
+    await expect.element(page.getByRole("link", { name: FALTA })).not.toBeInTheDocument();
+    await expect.element(page.getByText("Pedilo a quien edita clientes.")).toBeVisible();
+  });
+});
+
+describe("«Registrar cobro» en la tarjeta", () => {
+  const datos: DatosDeLaReserva = {
+    ...DATOS,
+    habitaciones: [
+      habitacion({ porCobrar: true }),
+      habitacion({ id: "e2", habitacion: "102", porCobrar: false }),
+    ],
+  };
+  const con = (cobro: { permitida: boolean; motivo: string | null }) => (
+    <PantallaDeLaReserva
+      reserva={armarLaReserva(datos, {}, { productos: null, clientes: null, cobro })}
+      acciones={{}}
+    />
+  );
+
+  it("sale solo en la habitación con saldo y lleva a su cobro", async () => {
+    await render(con({ permitida: true, motivo: null }));
+    await expect
+      .element(tarjeta("101").getByRole("link", { name: "Registrar cobro" }))
+      .toHaveAttribute("href", expect.stringContaining("/reservas/cobro?estadia=e1"));
+    expect(tarjeta("102").getByRole("link", { name: "Registrar cobro" }).query()).toBeNull();
+  });
+
+  it("sin permiso sale apagado y dice cuál pedir", async () => {
+    await render(con({ permitida: false, motivo: "Pedí el permiso (Registrar cobros)." }));
+    await expect
+      .element(tarjeta("101").getByRole("button", { name: "Registrar cobro" }))
+      .toBeDisabled();
+    await expect.element(page.getByText("Pedí el permiso (Registrar cobros).")).toBeVisible();
   });
 });

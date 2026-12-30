@@ -35,6 +35,7 @@ const COMPLETO: FuenteDeEntorno = {
   PEDERNAL_RESEND_WEBHOOK_SECRET: "secreto-del-webhook-de-prueba",
   PEDERNAL_DOMINIO_DE_RESPUESTAS: "respuestas.ejemplo.test",
   PEDERNAL_SERVIDOR_DE_AUTENTICACION: "receptor.ejemplo.test",
+  PEDERNAL_EMPRESA_DE_RECEPCION: "0190a000-0000-7000-8000-000000000001",
   PEDERNAL_URL_BASE: "https://app.ejemplo.test",
   PEDERNAL_DB_APP: "postgres://usuario:clave@host.test:5432/base",
   PEDERNAL_DB_TRABAJOS: "postgresql://usuario:clave@host.test/base",
@@ -85,6 +86,7 @@ const PIEZAS: Record<Pieza, string[]> = {
   ],
   // Opcional a propósito: pieza propia para que su ausencia no impida recibir.
   "autenticidad-del-correo": ["PEDERNAL_SERVIDOR_DE_AUTENTICACION"],
+  "empresa-de-recepcion": ["PEDERNAL_EMPRESA_DE_RECEPCION"],
 };
 
 const sin = (fuente: FuenteDeEntorno, nombre: string): FuenteDeEntorno => {
@@ -111,6 +113,7 @@ describe("NOMBRES_DE_ENTORNO (P-13: la lista de nombres)", () => {
         "PEDERNAL_DB_PUBLICO",
         "PEDERNAL_DB_TRABAJOS",
         "PEDERNAL_DOMINIO_DE_RESPUESTAS",
+        "PEDERNAL_EMPRESA_DE_RECEPCION",
         "PEDERNAL_NOMBRE_DE_MARCA",
         "PEDERNAL_R2_ACCESS_KEY_ID",
         "PEDERNAL_R2_BUCKET",

@@ -4,6 +4,7 @@ import type { ClaveDeTexto } from "../../../../../src/capacidades/vocabulario/ca
 import { Boton } from "../../componentes/Boton.cliente";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Texto } from "../../primitivas/Texto";
+import { CargadoAHabitaciones } from "./CargadoAHabitaciones.cliente";
 import type { ControlVisto } from "./modelo-del-cierre";
 import estilos from "./PantallaDelCierre.module.css";
 
@@ -118,20 +119,23 @@ export function GrupoDeControles({
 export function ControlesQueSoloInforman({
   controles,
 }: Readonly<{ controles: readonly ControlVisto[] }>) {
-  if (controles.length === 0) return null;
+  if (controles.length === 0) return <CargadoAHabitaciones />;
   return (
-    <details className={estilos["plegable"]}>
-      <summary>
-        {texto({}, TITULO.informa)} · {controles.length}
-      </summary>
-      <div className={estilos["plegableCuerpo"]}>
-        {controles.map((control) => (
-          <div key={control.clave} className={estilos["renglon"]}>
-            <span>{control.rotulo}</span>
-            <strong className={estilos["monto"]}>{control.cantidad}</strong>
-          </div>
-        ))}
-      </div>
-    </details>
+    <>
+      <CargadoAHabitaciones />
+      <details className={estilos["plegable"]}>
+        <summary>
+          {texto({}, TITULO.informa)} · {controles.length}
+        </summary>
+        <div className={estilos["plegableCuerpo"]}>
+          {controles.map((control) => (
+            <div key={control.clave} className={estilos["renglon"]}>
+              <span>{control.rotulo}</span>
+              <strong className={estilos["monto"]}>{control.cantidad}</strong>
+            </div>
+          ))}
+        </div>
+      </details>
+    </>
   );
 }

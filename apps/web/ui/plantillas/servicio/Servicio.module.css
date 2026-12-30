@@ -75,6 +75,11 @@
   text-decoration: none;
 }
 
+/* El estado va en su propio renglón, a todo el ancho: con letra grande no queda en una columna angosta ni empuja el importe. */
+.estadoDelTicket {
+  grid-column: 1 / -1;
+}
+
 .fila:focus-visible {
   outline: var(--borde-grosor-fuerte) solid var(--accion-primaria-fondo);
   outline-offset: var(--espacio-1);

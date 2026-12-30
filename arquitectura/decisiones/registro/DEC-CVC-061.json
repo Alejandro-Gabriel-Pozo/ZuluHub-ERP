@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CVC-061",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Un cobro repartido en varias facturas queda como está por ahora: a lo sumo vinculado a un comprobante vigente; no es una regla definitiva.",
+  "que_cambia": "Nada cambia en el sistema (índice vcvc_cobro_vigente_uk, migración 0157).",
+  "donde": "Dueño 28/12/2026 (vía Padre), punto 8. Cita literal: acta A-82."
+}

@@ -6,6 +6,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
+import { resolverPendiente } from "../../patrones/pendientes-de-confirmar";
 import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
@@ -26,6 +27,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => router }));
 beforeEach(() => {
   router.push.mockReset();
   router.refresh.mockReset();
+  // Lo «sin confirmar» vive en la memoria de la página (DEC-VEN-171): un envío que un test deja en vuelo no pasa al siguiente.
+  resolverPendiente(`anulacion:${UUID}`, "HECHO");
 });
 afterEach(() => {
   restaurarConexion();
@@ -57,6 +60,7 @@ const FICHA: FichaDelTicketParaLaPantalla = {
   cobros: [],
   anulacion: null,
   imprimible: true,
+  deLaMesa: null,
 };
 
 const HOJA: HojaDeDevolver = {
@@ -163,6 +167,70 @@ describe("anular un ticket cobrado: la hoja de la ficha", () => {
       nombres.indexOf("Anular y devolver el dinero"),
     );
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  const PARTE =
+    "Es una parte de una mesa dividida. Si la anulás, no vas a poder volver a cobrarla desde la mesa.";
+  const ENTERA = "Si anulás este cobro, la mesa no se vuelve a abrir.";
+  const RECOBRAR = "Para volver a cobrarla, hacé una venta nueva en Venta rápida.";
+
+  const COMPARTIDO =
+    "Es parte de un plato compartido. Si lo volvés a vender, avisale a quien controla el stock: puede descontarse dos veces.";
+
+  it.each([
+    ["PARTE", false, `${PARTE} ${RECOBRAR}`],
+    ["ENTERA", false, `${ENTERA} ${RECOBRAR}`],
+    ["PARTE", true, `${PARTE} ${COMPARTIDO}`],
+  ] as const)(
+    "el ticket de una mesa (%s, plato compartido: %s) avisa ANTES de confirmar; con plato compartido no manda a venderlo de nuevo",
+    async (forma, conPlatoCompartido, aviso) => {
+      const { anular, elemento } = armar(HOJA, {
+        ...FICHA,
+        deLaMesa: { forma, conPlatoCompartido },
+      });
+      await render(elemento);
+      await userEvent.click(boton("Anular"));
+      await expect.element(hoja().getByText(aviso, { exact: true })).toBeVisible();
+      expect(hoja().getByText(RECOBRAR, { exact: false }).elements()).toHaveLength(
+        conPlatoCompartido ? 0 : 1,
+      );
+      expect(anular).not.toHaveBeenCalled();
+      expect(await violacionesDeAccesibilidad()).toEqual([]);
+    },
+  );
+
+  it("si el stock volvió a un producto oculto, anulado el ticket lo avisa en la ficha (DEC-STK-041)", async () => {
+    const { anular, elemento } = armar(HOJA);
+    anular.mockResolvedValueOnce({
+      ok: true,
+      dato: {
+        ticketId: UUID,
+        numero: 14,
+        estado: "ANULADO",
+        productosOcultos: ["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete"],
+      },
+    });
+    await render(elemento);
+    await userEvent.click(boton("Anular"));
+    await userEvent.fill(hoja().getByRole("textbox", { name: "Motivo" }), "Se cobró mal");
+    await userEvent.click(delCuadro("Anular y devolver el dinero"));
+    await expect
+      .element(
+        page.getByText(
+          "El stock volvió a productos ocultos: Uno, Dos, Tres, Cuatro, Cinco y 2 más.",
+          {
+            exact: false,
+          },
+        ),
+      )
+      .toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("un ticket que no es de una mesa no avisa nada de mesas", async () => {
+    await render(armar(HOJA).elemento);
+    await userEvent.click(boton("Anular"));
+    expect(hoja().getByText("Venta rápida", { exact: false }).elements()).toHaveLength(0);
   });
 
   it("sin motivo no manda nada; con motivo manda SOLO la caja (nunca importes, medios ni líneas) y, anulado, cierra y vuelve a leer la ficha", async () => {

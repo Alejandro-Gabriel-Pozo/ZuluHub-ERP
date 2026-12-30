@@ -20,6 +20,7 @@ export type LineaDeLaFichaDeLaPantalla = Readonly<{
   importe: string;
   nota: string | null;
   compartida: boolean;
+  quedaOtraParte: boolean;
   comanda: string;
   numeroDeEnvio: number | null;
   envioId: string | null;
@@ -57,6 +58,8 @@ export type PlatoArmado = Readonly<{
   quitable: boolean;
   /** La parte de un ítem repartido entre cuentas: no se anula desde una cuenta. */
   compartida: boolean;
+  /** Al anularlo se pregunta qué pasó con el producto: siempre, salvo la parte de un plato que se sigue haciendo. */
+  preguntarQuePaso: boolean;
   /** La cantidad tal como la guarda la cuenta, como texto decimal sin ceros de más («2», «1.5»): es lo que se propone al anular. */
   cantidad: string;
   /** El envío en que salió; `null` si todavía no se envió. */
@@ -91,6 +94,7 @@ function armarElPlato(d: DiccionarioResuelto, l: LineaDeLaFichaDeLaPantalla): Pl
     salida: enviado ? null : l.comanda === "ESPERA" ? "DESPUES" : "AHORA",
     quitable: !enviado,
     compartida: l.compartida,
+    preguntarQuePaso: !l.quedaOtraParte,
     cantidad: sinCerosDeMas(l.cantidad),
     envioId: l.envioId,
     notaDeCocina: l.nota,

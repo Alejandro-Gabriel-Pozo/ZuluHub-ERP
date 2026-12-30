@@ -41,6 +41,8 @@ export type HojaDeCobrarDeuda = Readonly<{
   deudas: readonly DeudaDeLaPantalla[];
   hayDeudaEnOtraSucursal: boolean;
   tieneSaldoAFavor: boolean;
+  /** El saldo a favor está en una sucursal que ve quien cobra: es el que se puede aplicar desde acá. */
+  tieneSaldoAFavorAplicable: boolean;
   sucursal: string | null;
   cajas: readonly Readonly<{
     cajaId: string;

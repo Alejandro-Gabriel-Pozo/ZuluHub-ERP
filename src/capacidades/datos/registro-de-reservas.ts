@@ -299,6 +299,19 @@ export const DATOS_DE_RESERVAS = {
     ponerPor: ["camas.desactivar", "camas.reactivar"],
     requiere: REQUIERE_RESERVAS,
   },
+  "estadia-permite-consumos": {
+    ficha: "src/modulos/reservas/casos-de-uso/permiso-de-consumos.ts",
+    propositos: [
+      {
+        para: "Si a la habitación se le pueden cargar consumos del bar (sí o no, por estadía).",
+        fuente:
+          "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md (dueño, 24 y 25/12/2026; DEC-RES-103 y 110); quién: Recepción lo apaga y volver a prenderlo pide un permiso delegable",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/reservas/AccionesDeLaHabitacion.cliente.tsx"],
+    ponerPor: ["estadias.editar", "estadias.habilitar_consumos"],
+    requiere: REQUIERE_RESERVAS,
+  },
   "armados-de-la-habitacion": {
     ficha: DOMINIO_DE_ARMADOS,
     propositos: [

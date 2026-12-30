@@ -11,6 +11,7 @@ import { sinReiniciar } from "../../../patrones/sin-reinicio";
 import { Superposicion } from "../../../patrones/Superposicion";
 import { Pila } from "../../../primitivas/Pila";
 import { importeDeAplicacionListo, importeSugerido } from "./modelo-de-anticipos";
+import { PreguntasDelPedido, type PedidoDeLasFacturas } from "./PreguntasDelPedido.cliente";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./resultado-de-cuenta";
 import type { TextosDeCuenta } from "./textos-de-cuenta";
 
@@ -33,6 +34,8 @@ export type PropsDeHojaDeAplicarAnticipo = Readonly<{
   opciones: readonly OpcionParaAplicar[];
   /** Lo que tiene lo que ya está fijo (lo que le falta al comprobante, o lo que tiene el anticipo): tope de lo que se sugiere. Texto decimal canónico. */
   tope: string;
+  /** Los pedidos activos: desde un comprobante, el suyo; desde un anticipo, los de las facturas abiertas. Se pregunta por el de la factura donde se aplica. */
+  pedidos: readonly PedidoDeLasFacturas[];
   textos: TextosDeCuenta;
 }>;
 
@@ -47,6 +50,7 @@ export function HojaDeAplicarAnticipo({
   elegir,
   opciones,
   tope,
+  pedidos,
   textos,
 }: PropsDeHojaDeAplicarAnticipo) {
   const router = useRouter();
@@ -56,6 +60,9 @@ export function HojaDeAplicarAnticipo({
   const [importe, setImporte] = useState(
     primera === undefined ? "" : importeSugerido(primera.disponible, tope),
   );
+  const [respuestas, setRespuestas] = useState<Readonly<Record<string, string>>>({});
+  const aPreguntar =
+    elegir === "ANTICIPO" ? pedidos : pedidos.filter((p) => p.comprobanteIds.includes(elegida));
   const [resultado, enviar, enviando] = useActionState(accion, CUENTA_INICIAL);
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";
@@ -120,6 +127,14 @@ export function HojaDeAplicarAnticipo({
                 valor={importe}
                 alCambiar={setImporte}
               />
+              <PreguntasDelPedido
+                pedidos={aPreguntar}
+                respuestas={respuestas}
+                alCambiar={(pedidoId, valor) => {
+                  setRespuestas((actuales) => ({ ...actuales, [pedidoId]: valor }));
+                }}
+                textos={textos}
+              />
               {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
               <Boton
                 variante="secundaria"
@@ -132,7 +147,11 @@ export function HojaDeAplicarAnticipo({
               <Boton
                 tipo="submit"
                 enviando={enviando || ruta !== null}
-                deshabilitado={elegida === "" || !importeDeAplicacionListo(importe)}
+                deshabilitado={
+                  elegida === "" ||
+                  !importeDeAplicacionListo(importe) ||
+                  aPreguntar.some((p) => (respuestas[p.pedidoId] ?? "") === "")
+                }
               >
                 {textos.aplicarAnticipo}
               </Boton>

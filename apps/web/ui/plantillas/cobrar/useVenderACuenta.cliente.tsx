@@ -1,5 +1,6 @@
 "use client";
 
+import type { RegistroDelCobro } from "./useCobroRegistrado.cliente";
 import { useState, type ReactNode } from "react";
 import { Boton } from "../../componentes/Boton.cliente";
 import type { LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
@@ -15,7 +16,9 @@ import {
 import type { TextosDeCobrar } from "./textos-de-cobrar";
 import type { VentaCobrada } from "./modelo-de-cobro";
 
-type Entrada = Readonly<{
+export type EntradaDeVentaSinCobro = Readonly<{
+  /** Para olvidar lo anotado si el servidor rechaza (DEC-VEN-165). */
+  registro?: RegistroDelCobro | undefined;
   aCuenta: VentaACuentaDelCobro | undefined;
   total: Readonly<{ moneda: string; monto: string }>;
   textosDelCobro: TextosDeCobrar;
@@ -50,7 +53,7 @@ export function useVenderACuenta({
   confirmoCero,
   idsDeLaVenta,
   esperaEntreVerificacionesMs,
-}: Entrada): VentaACuentaDelCobroEnCurso {
+}: EntradaDeVentaSinCobro): VentaACuentaDelCobroEnCurso {
   const [abierta, setAbierta] = useState(false);
   const [vendida, setVendida] = useState<VentaACuenta | null>(null);
   const hoja =

@@ -2,7 +2,11 @@ import { errorDeCodigo } from "../../../../../../../../src/capacidades/experienc
 import { FranjaDelServicioDeLaPagina } from "../../../../../../pantallas/franja-del-servicio";
 import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { cobroDeLaPagina } from "../../../../../../servidor/cobrar";
+import { sucursalDelPedido } from "../../../../../../servidor/sucursal-elegida";
 import { clientesParaVenderDeLaPagina } from "../../../../../../servidor/vender-a-cuenta";
+import { venderLaVentaALaHabitacionAccion } from "../../../acciones-de-cargar-a-la-habitacion";
+import { cargaDeLaPagina } from "../../../../../../servidor/cargar-a-la-habitacion";
+import { ProveedorDeCargaALaHabitacion } from "../../../../../../ui/plantillas/cobrar/useVentaSinCobro.cliente";
 import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-de-la-persona";
 import { ProveedorDelPermisoDeDevolver } from "../../../../../../ui/patrones/PermisoDeDevolver.cliente";
 import { accionesDeLaPantallaDeCaja } from "../../../../../../servidor/ofertas-de-caja";
@@ -16,11 +20,12 @@ import { textosDeCobrar } from "../../../../../../ui/plantillas/cobrar/textos-de
 import { textosDeVenderACuenta } from "../../../../../../ui/plantillas/cobrar/textos-de-vender-a-cuenta";
 import { textosDeLaVenta } from "../../../../../../ui/plantillas/venta/modelo-de-venta-rapida";
 import { textosDeVentaDePromocion } from "../../../../../../ui/plantillas/venta/textos-de-venta-de-promocion";
-import { PantallaDeVentaRapida } from "../../../../../../ui/plantillas/venta/PantallaDeVentaRapida.cliente";
+import { VentaRapidaConRecuperacion } from "../../../../../../ui/plantillas/venta/VentaRapidaConRecuperacion.cliente";
 import {
   anularElTicketAccion,
   cobrarLaVentaAccion,
   papelDelTicketAccion,
+  verLaVentaDeLaCuentaAccion,
 } from "../../../acciones-de-cobrar";
 import {
   venderLaVentaACuentaAccion,
@@ -44,41 +49,47 @@ export default async function PaginaDeLaVentaRapida() {
     // «Vender a cuenta corriente»: solo si la persona puede cargar a cuenta (lo decide el servidor: sin el permiso, o con el módulo cerrado, la lectura sale en el genérico) y hay clientes que elegir.
     const clientes = await clientesParaVenderDeLaPagina(contexto);
     const permisoDeDevolver = await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
+    const carga = await cargaDeLaPagina(contexto, venderLaVentaALaHabitacionAccion);
+    const sucursal = await sucursalDelPedido(contexto);
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
-        <FranjaDelServicioDeLaPagina contexto={contexto} conOtraAccionPrincipal />
-        <PantallaDeVentaRapida
-          secciones={venta.dato.secciones}
-          productos={venta.dato.productos}
-          textos={textosDeLaVenta()}
-          promociones={
-            promociones.ok
-              ? { lista: promociones.dato, textos: textosDeVentaDePromocion() }
-              : undefined
-          }
-          cotizar={cotizarElCarritoAccion}
-          cobro={{
-            // Si la lectura falla, la venta se arma igual y cobrar queda cerrado (la jornada se asume abierta: no se apaga la venta por una lectura caída).
-            preparado: cobro.ok ? cobro.dato : { estado: "NO_PERMITIDO", jornadaAbierta: true },
-            textos: textosDeCobrar(),
-            cobrar: cobrarLaVentaAccion,
-            anular: anularElTicketAccion,
-            imprimir: papelDelTicketAccion,
-            aCuenta:
-              clientes.ok && clientes.dato.clientes.length > 0
-                ? {
-                    clientes: clientes.dato.clientes,
-                    verCliente: verElClienteParaVenderAccion,
-                    confirmar: venderLaVentaACuentaAccion,
-                    textos: textosDeVenderACuenta(),
-                  }
-                : undefined,
-            // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
-            rutaParaAbrirLaCaja: (await accionesDeLaPantallaDeCaja(contexto)).abrir
-              ? RUTA_DE_LA_CAJA
-              : null,
-          }}
-        />
+        <ProveedorDeCargaALaHabitacion carga={carga}>
+          <FranjaDelServicioDeLaPagina contexto={contexto} conOtraAccionPrincipal />
+          <VentaRapidaConRecuperacion
+            quien={`${contexto.personaId ?? ""}:${sucursal.ok ? sucursal.dato.efectiva : ""}`}
+            preguntar={verLaVentaDeLaCuentaAccion}
+            secciones={venta.dato.secciones}
+            productos={venta.dato.productos}
+            textos={textosDeLaVenta()}
+            promociones={
+              promociones.ok
+                ? { lista: promociones.dato, textos: textosDeVentaDePromocion() }
+                : undefined
+            }
+            cotizar={cotizarElCarritoAccion}
+            cobro={{
+              // Si la lectura falla, la venta se arma igual y cobrar queda cerrado (la jornada se asume abierta: no se apaga la venta por una lectura caída).
+              preparado: cobro.ok ? cobro.dato : { estado: "NO_PERMITIDO", jornadaAbierta: true },
+              textos: textosDeCobrar(),
+              cobrar: cobrarLaVentaAccion,
+              anular: anularElTicketAccion,
+              imprimir: papelDelTicketAccion,
+              aCuenta:
+                clientes.ok && clientes.dato.clientes.length > 0
+                  ? {
+                      clientes: clientes.dato.clientes,
+                      verCliente: verElClienteParaVenderAccion,
+                      confirmar: venderLaVentaACuentaAccion,
+                      textos: textosDeVenderACuenta(),
+                    }
+                  : undefined,
+              // «Abrir caja» solo a quien puede abrirla (DEC-0502); la pantalla de Caja vuelve a autorizar.
+              rutaParaAbrirLaCaja: (await accionesDeLaPantallaDeCaja(contexto)).abrir
+                ? RUTA_DE_LA_CAJA
+                : null,
+            }}
+          />
+        </ProveedorDeCargaALaHabitacion>
       </ProveedorDelPermisoDeDevolver>
     );
   });

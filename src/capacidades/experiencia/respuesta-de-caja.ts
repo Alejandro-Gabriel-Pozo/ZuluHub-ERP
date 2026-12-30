@@ -16,7 +16,7 @@ export const CLAVES_DE_ERRORES_DE_CAJA = {
   CAJA_ACCION_NO_PERMITIDA: "caja.error.accion_no_permitida",
   // Motivo que la persona puede corregir (DEC-PAN-122).
   CAJA_SERVICIO_ABIERTO: "caja.error.servicio_abierto",
-  // DEC-CAJ-154: cerrar con diferencia pide decir por qué.
+  // DEC-CAJ-170: cerrar con diferencia pide decir por qué.
   CAJA_FALTA_EXPLICAR_LA_DIFERENCIA: "caja.error.falta_explicar_la_diferencia",
   CAJA_SIN_EFECTIVO_SUFICIENTE: "caja.error.sin_efectivo_suficiente",
   // C10 (dueño, 29/12): la caja quedaría bajo cero; la pantalla ofrece «Registrar igual».

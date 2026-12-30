@@ -1,0 +1,10 @@
+{
+  "id": "DEC-IDE-017",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "El nombre para mostrar se edita con un permiso propio, de fábrica de gerente y administrador; nadie edita ni el propio sin él. En la precuenta va solo el nombre; en el informe, nombre y correo.",
+  "que_cambia": "Se agrega el permiso «Editar el nombre para mostrar» y el campo en la ficha del usuario. El informe y la precuenta se cambian aparte.",
+  "donde": "Dueño 25/12/2026 (vía Padre): «NOMBRE PARA MOSTRAR. Sí, lo quiero: campo opcional en la ficha del usuario» y «6. a) Permiso propio, para gerente y administrador. b) No. c) Sí, nombre y correo en el informe. En la precuenta, solo el nombre.»"
+}

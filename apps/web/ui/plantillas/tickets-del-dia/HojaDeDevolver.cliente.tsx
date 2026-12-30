@@ -7,6 +7,8 @@ import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
 import { Casilla } from "../../componentes/Casilla";
 import { Selector } from "../../componentes/Selector";
+import { Aviso } from "../../componentes/Aviso";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { Superposicion } from "../../patrones/Superposicion";
@@ -90,6 +92,17 @@ export function HojaDeDevolver({
     if (rechazo.codigo !== CODIGO_DE_AVISO_DE_EFECTIVO) alRechazado?.();
   }, [rechazo, alRechazado]);
 
+  // ¿Sale plata en mano? Algún importe escrito en un medio en efectivo, de los del cobro o de los sumados.
+  const saleEfectivo =
+    hoja.lineas.some(
+      (l) => l.medioTipo === "EFECTIVO" && importeEscrito(importes[claveDeLaLinea(l)] ?? ""),
+    ) ||
+    otras.some(
+      (o) =>
+        importeEscrito(o.importe) &&
+        hoja.medios.some((m) => m.medioDePagoId === o.medioId && m.medioTipo === "EFECTIVO"),
+    );
+
   const alDevolver = () => {
     const escrito = motivo.trim();
     const lineas = hoja.lineas.flatMap((l) => {
@@ -138,6 +151,7 @@ export function HojaDeDevolver({
       etiquetaDeCerrar={textosDeCobrar.cerrar}
     >
       <div className={estilosDeCobrar["cuerpo"]}>
+        <Aviso tono="aviso">{textos.devolucionSinStock}</Aviso>
         {hoja.lineas.map((l) => (
           <CampoImporte
             key={claveDeLaLinea(l)}
@@ -256,6 +270,7 @@ export function HojaDeDevolver({
         {aviso.rechazo === null ? null : <ErrorDeRespuesta error={aviso.rechazo} />}
         {aviso.indicacion}
         {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
+        <AvisoDeEnvio operacion="devolucion" envio={envio} enEfectivo={saleEfectivo} />
         <div className={estilosDeCobrar["acciones"]}>
           <Boton
             variante="secundaria"
@@ -267,8 +282,8 @@ export function HojaDeDevolver({
           </Boton>
           <Boton
             ancho="completo"
-            deshabilitado={envio.bloqueado}
-            motivo={envio.motivoQueNoPuede}
+            deshabilitado={envio.apagado}
+            motivo={envio.motivoDelBoton}
             enviando={envio.enCurso}
             textoEnviando={textosDeCobrar.enviando}
             alTocar={alDevolver}

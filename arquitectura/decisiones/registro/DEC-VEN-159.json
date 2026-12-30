@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-159",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "En la precuenta, solo en los renglones donde el precio por unidad no da exacto no sale «c/u»; salen la cantidad y el importe, y la suma coincide con el total y con el ticket.",
+  "que_cambia": "Se corrige a redondear el precio por unidad o a mostrar más de dos decimales.",
+  "donde": "Dueño 26/12/2026 (vía orquestador), punto 4; «no da exacto» = más de dos decimales. Acta A-78. src/primitivas/dinero/importe-para-mostrar.ts"
+}

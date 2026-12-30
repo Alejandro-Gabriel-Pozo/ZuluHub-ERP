@@ -6,6 +6,8 @@ import {
   marcarQueNoSePresento,
   registrarLaEntrada,
   registrarLaSalida,
+  noPermitirLosConsumos,
+  volverAPermitirLosConsumos,
   verLaReserva,
   type ReservaParaLaPantalla,
 } from "../../../src/composicion/reserva-web";
@@ -69,6 +71,22 @@ export function registrarLaEntradaDeLaEstadia(estadiaId: string): Promise<Result
 export function registrarLaSalidaDeLaEstadia(estadiaId: string): Promise<ResultadoDeAccion> {
   return enLaSucursal(
     (contexto, sucursalId) => registrarLaSalida(dependencias, contexto, sucursalId, { estadiaId }),
+    POR_UNA_ESTADIA,
+  );
+}
+
+export function cambiarElPermisoDeConsumosDeLaEstadia(
+  estadiaId: string,
+  permite: boolean,
+): Promise<ResultadoDeAccion> {
+  return enLaSucursal(
+    (contexto, sucursalId) =>
+      (permite ? volverAPermitirLosConsumos : noPermitirLosConsumos)(
+        dependencias,
+        contexto,
+        sucursalId,
+        { estadiaId },
+      ),
     POR_UNA_ESTADIA,
   );
 }
@@ -339,6 +357,7 @@ export function ponerElPrecioDeLaEstadia(
       ponerElPrecio(dependencias, contexto, sucursalId, {
         estadiaId,
         id: clave,
+        ...(textoDe(datos, "motivo") === "" ? {} : { motivo: textoDe(datos, "motivo") }),
         ...(tarifa === undefined
           ? { total: textoDe(datos, "total"), visto: repartoVisto(textoDe(datos, "visto")) }
           : { tarifaId: tarifa.tarifaId, visto: tarifa.visto }),

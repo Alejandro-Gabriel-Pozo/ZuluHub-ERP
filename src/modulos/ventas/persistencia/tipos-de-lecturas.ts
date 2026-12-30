@@ -24,6 +24,8 @@ export type TicketDeJornada = Readonly<{
   emitidoEn: Date;
   /** El cliente al que se le cargó la venta (0107); `null` si no hay. */
   cargadoAParteId: string | null;
+  /** La estadía a cuya habitación se cargó (0254). */
+  cargadoAEstadiaId: string | null;
 }>;
 
 export type TicketPorCobranza = Readonly<{

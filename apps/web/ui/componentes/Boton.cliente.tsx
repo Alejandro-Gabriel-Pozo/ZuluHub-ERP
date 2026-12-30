@@ -22,6 +22,8 @@ export type PropsDeBoton = Readonly<{
   ancho?: "auto" | "completo";
   /** Un botón que se enciende y se apaga («Conforme»): dice su estado al lector de pantalla (`aria-pressed`). Sin él, es un botón común. */
   presionado?: boolean | undefined;
+  /** Lo que dice el lector de pantalla cuando el texto a la vista se repite en varias filas («Descargar» + el archivo). Empieza con ese mismo texto. */
+  nombreAccesible?: string | undefined;
 }>;
 
 export function Boton({
@@ -37,6 +39,7 @@ export function Boton({
   textoEnviando,
   ancho = "auto",
   presionado,
+  nombreAccesible,
 }: PropsDeBoton) {
   const idPropio = useId();
   const idDelMotivo = idPedido ?? idPropio;
@@ -52,6 +55,7 @@ export function Boton({
         aria-disabled={enviando ? "true" : undefined}
         aria-busy={enviando ? "true" : undefined}
         aria-pressed={presionado}
+        aria-label={nombreAccesible}
         aria-describedby={hayMotivo ? idDelMotivo : descritoPor}
         onClick={(evento) => {
           if (enviando) {

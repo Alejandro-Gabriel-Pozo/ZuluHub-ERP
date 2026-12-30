@@ -212,13 +212,16 @@ export function cambiarLaNota(
   );
 }
 
-/** Quita un plato que todavía no se envió a cocina: sin motivo, sin papel. Repetir devuelve `yaEstabaQuitada`; uno ya enviado es el genérico (para eso, anular el ítem enviado). */
+/**
+ * Quita un plato que todavía no se envió a cocina, sin papel. Con la cuenta ya mostrada pide motivo (`faltaElMotivo`, sin escribir nada). Repetir devuelve `yaEstabaQuitada`; uno ya enviado es el
+ * genérico (para eso, anular el ítem enviado).
+ */
 export function quitarUnPlatoSinEnviar(
   d: Dependencias,
   contexto: ContextoOperativo,
   sucursalId: string,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ yaEstabaQuitada: boolean }>>> {
+): Promise<Respuesta<Readonly<{ yaEstabaQuitada: boolean; faltaElMotivo?: true }>>> {
   return accionDelSalon(
     d.respuesta,
     sucursalId,
@@ -228,6 +231,9 @@ export function quitarUnPlatoSinEnviar(
       conLaCuenta(d, contexto, sucursalId, pedido.cuentaId, () =>
         d.casosDeUso().quitarSinEnviar(contexto, pedido),
       ),
-    (s) => ({ yaEstabaQuitada: s.yaEstabaQuitada }),
+    (s) => ({
+      yaEstabaQuitada: s.yaEstabaQuitada,
+      ...(s.faltaElMotivo === undefined ? {} : { faltaElMotivo: true as const }),
+    }),
   );
 }

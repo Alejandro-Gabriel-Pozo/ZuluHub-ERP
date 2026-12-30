@@ -138,7 +138,12 @@ describe("el ticket del cliente en el papel", () => {
   });
 
   it("los textos son los aprobados del papel", () => {
-    expect(TEXTOS_DEL_TICKET).toEqual({ ticket: "Ticket N.º", total: "Total" });
+    expect(TEXTOS_DEL_TICKET).toEqual({
+      ticket: "Ticket N.º",
+      total: "Total",
+      habitacion: "Habitación",
+      firma: "Firma",
+    });
   });
 
   it("el borde: la descripción llena justo el lugar que deja el importe ya formateado", () => {

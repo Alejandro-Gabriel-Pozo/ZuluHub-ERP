@@ -1,4 +1,5 @@
-import type { Generated } from "kysely";
+import type { ColumnType, Generated } from "kysely";
+import type { FotoDePrecuenta } from "../dominio/precuenta";
 
 /**
  * Las tablas de comandas (0038, E7). Los decimales llegan como TEXTO (`numeric` de Postgres): nunca se pasan por `number` (ADR-006).
@@ -89,7 +90,7 @@ export type ComandasDb = {
     empresa_id: string;
     sucursal_id: string;
     impresora_id: string | null;
-    documento_tipo: "COMANDA" | "ANULACION" | "TICKET";
+    documento_tipo: "COMANDA" | "ANULACION" | "TICKET" | "PRECUENTA";
     documento_id: string;
     es_copia: Generated<boolean>;
     estado: Generated<"PENDIENTE" | "IMPRESA" | "FALLIDA">;
@@ -102,6 +103,23 @@ export type ComandasDb = {
     actualizado_en: Generated<Date>;
     version: Generated<number>;
   };
+  precuenta: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    cuenta_id: string;
+    numero: number;
+    jornada: Generated<Date>;
+    moneda: Generated<string>;
+    total: string;
+    pagado: string;
+    huella: string;
+    foto: ColumnType<FotoDePrecuenta, string, never>;
+    clave: string;
+    solicitada_por: string;
+    solicitada_en: Date;
+    creado_en: Generated<Date>;
+  };
   intento_de_impresion: {
     empresa_id: string;
     trabajo_id: string;
@@ -111,10 +129,48 @@ export type ComandasDb = {
     declarado_en: Date;
     creado_en: Generated<Date>;
   };
+  anulacion_posterior: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    cuenta_id: string;
+    linea_id: string;
+    aviso_id: string | null;
+    jornada: Generated<string>;
+    cantidad: string;
+    moneda: string;
+    importe: string;
+    motivo: string;
+    destino: string;
+    movimiento_de_stock_id: string | null;
+    anulada_por: string;
+    anulada_en: Date;
+    requiere_autorizacion: Generated<boolean>;
+    autorizada_por: string | null;
+    autorizada_en: Date | null;
+    creado_en: Generated<Date>;
+  };
 };
 
 /** Tablas y columnas del módulo, en el orden de la base; un test las compara con el catálogo. */
 export const COLUMNAS_DE_COMANDAS = {
+  precuenta: [
+    "id",
+    "empresa_id",
+    "sucursal_id",
+    "cuenta_id",
+    "numero",
+    "jornada",
+    "moneda",
+    "total",
+    "pagado",
+    "huella",
+    "foto",
+    "clave",
+    "solicitada_por",
+    "solicitada_en",
+    "creado_en",
+  ],
   contador_de_envios: [
     "empresa_id",
     "cuenta_id",
@@ -216,6 +272,27 @@ export const COLUMNAS_DE_COMANDAS = {
     "resultado",
     "declarado_por",
     "declarado_en",
+    "creado_en",
+  ],
+  anulacion_posterior: [
+    "id",
+    "empresa_id",
+    "sucursal_id",
+    "cuenta_id",
+    "linea_id",
+    "aviso_id",
+    "jornada",
+    "cantidad",
+    "moneda",
+    "importe",
+    "motivo",
+    "destino",
+    "movimiento_de_stock_id",
+    "anulada_por",
+    "anulada_en",
+    "requiere_autorizacion",
+    "autorizada_por",
+    "autorizada_en",
     "creado_en",
   ],
 } as const;

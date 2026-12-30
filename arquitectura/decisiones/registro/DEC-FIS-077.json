@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-077",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "La factura de la estadía lleva noches y consumos en un solo comprobante por defecto; no aplica con varias señas o pagos parciales ni con extranjeros (T el alojamiento y B los consumos).",
+  "que_cambia": "Lo que no quedó facturado va en otra. La lectura de esos límites es SUPUESTO del orquestador hasta que Fiscal conteste cómo se arma. Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre). Cita literal: acta A-90."
+}

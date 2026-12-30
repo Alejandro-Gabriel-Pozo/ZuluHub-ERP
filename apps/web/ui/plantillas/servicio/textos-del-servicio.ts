@@ -23,7 +23,14 @@ export type TextosDelServicio = Readonly<{
   volver: string;
   noPermitido: string;
   /** Los estados de un ticket, con los mismos textos que «Tickets del día». */
-  ticket: Readonly<{ cobrado: string; anulado: string; cortesia: string; porCobrar: string }>;
+  ticket: Readonly<{
+    cobrado: string;
+    anulado: string;
+    cortesia: string;
+    porCobrar: string;
+    /** Con `{habitacion}` para el número. */
+    cargadoALaHabitacion: string;
+  }>;
 }>;
 
 export function textosDelServicio(): TextosDelServicio {
@@ -48,6 +55,9 @@ export function textosDelServicio(): TextosDelServicio {
       anulado: texto({}, "ventas.ticket.anulado"),
       cortesia: texto({}, "ventas.ticket.estado.cortesia"),
       porCobrar: texto({}, "ventas.ticket.estado.por_cobrar"),
+      cargadoALaHabitacion: texto({}, "ventas.ticket.estado.cargado_a_la_habitacion", {
+        habitacion: "{habitacion}",
+      }),
     },
   };
 }

@@ -7,6 +7,8 @@ import type { Proposito } from "./tipos-de-datos";
  */
 
 export const PANEL_DE_CUENTA = "apps/web/ui/plantillas/compras/cuenta/PanelDeCuenta.cliente.tsx";
+export const FACTURAS_A_ELEGIR =
+  "apps/web/ui/plantillas/compras/cuenta/FacturasAElegir.cliente.tsx";
 export const FILA_DE_RETENCION =
   "apps/web/ui/plantillas/compras/cuenta/FilaDeRetencionDelPanel.cliente.tsx";
 export const HOJA_DE_APLICAR_ANTICIPO =

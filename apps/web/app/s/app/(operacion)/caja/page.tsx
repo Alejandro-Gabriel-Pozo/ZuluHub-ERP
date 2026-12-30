@@ -1,3 +1,4 @@
+import { ofertaConNombreDelPermiso } from "../../../../../servidor/permisos-de-la-persona";
 import { LARGO_MAXIMO_DE_LA_EXPLICACION } from "../../../../../../../src/modulos/cierre/publico";
 import { pantallaDeOperacion } from "../../../../../pantallas/operacion";
 import {
@@ -27,15 +28,35 @@ export default async function PaginaDeLaCaja() {
   return pantallaDeOperacion({ titulo: "caja.pantalla.titulo" }, async ({ contexto }) => {
     const lectura = await cargarLaCajaDeLaSucursal(contexto);
     if (!lectura.ok) return <ErrorDelDetalle error={lectura.error} />;
+    // DEC-CAJ-173 y DEC-PAN-138: sobre lo de otra persona, el botón sale apagado diciendo a quién pedírselo. Solo una ayuda: el servidor lo vuelve a exigir.
+    const cerrarDeOtros = await ofertaConNombreDelPermiso(
+      contexto,
+      "sesiones_caja.cerrar_de_otros",
+    );
+    const cancelarDeOtros = await ofertaConNombreDelPermiso(
+      contexto,
+      "sesiones_caja.cancelar_cierre_de_otros",
+    );
+    const bloqueosDe = (sesion: (typeof lectura.dato.cajas)[number]["sesion"]) => ({
+      cerrar:
+        sesion?.abiertaPorOtraPersona && !cerrarDeOtros.permitida
+          ? { motivo: cerrarDeOtros.motivo }
+          : null,
+      cancelarCierre:
+        sesion?.cierreDeOtraPersona && !cancelarDeOtros.permitida
+          ? { motivo: cancelarDeOtros.motivo }
+          : null,
+    });
     const cajas: readonly CajaParaDibujar[] = await Promise.all(
       lectura.dato.cajas.map(async (caja): Promise<CajaParaDibujar> => {
+        const bloqueos = bloqueosDe(caja.sesion);
         if (caja.estado !== ESTADOS_DE_CAJA.enCierre || caja.sesion === null) {
-          return { caja, conteo: null, errorDelConteo: null };
+          return { caja, conteo: null, errorDelConteo: null, bloqueos };
         }
         const conteo = await cargarElConteoDeLaCaja(contexto, { sesionId: caja.sesion.sesionId });
         return conteo.ok
-          ? { caja, conteo: conteo.dato, errorDelConteo: null }
-          : { caja, conteo: null, errorDelConteo: conteo.error };
+          ? { caja, conteo: conteo.dato, errorDelConteo: null, bloqueos }
+          : { caja, conteo: null, errorDelConteo: conteo.error, bloqueos };
       }),
     );
     return (

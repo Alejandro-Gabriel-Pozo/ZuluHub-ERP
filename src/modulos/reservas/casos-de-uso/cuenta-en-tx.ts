@@ -3,7 +3,7 @@ import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { importeInverso } from "../dominio/precio-pactado";
+import { importeInverso, laNocheSePuedePasar } from "../dominio/precio-pactado";
 import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
@@ -71,6 +71,7 @@ export async function cargarLasNochesEnTx(
       estadiaId: dato.estadia.id,
       renglonId: r.id,
       productoId: r.productoId,
+      ticketId: null,
       origen: r.noDormidaPorPactoId === null ? "NOCHE_LIQUIDADA" : "NOCHE_NO_DORMIDA",
       importe: r.importe,
       cargadoPor: persona,
@@ -101,6 +102,7 @@ export async function anularLosCargosEnTx(
       estadiaId: estadia.id,
       renglonId: r.id,
       productoId: cargo.productoId,
+      ticketId: null,
       origen: cargo.origen,
       importe: importeInverso(cargo.importe),
       cargadoPor: persona,
@@ -113,3 +115,27 @@ export async function anularLosCargosEnTx(
   }
   return ok(null);
 }
+
+/**
+ * ¿Este renglón se puede pasar HOY a la cuenta? Solo de una estadía en casa o finalizada, y solo noches que una salida anticipada ya no puede sacar. La usan el pase y la pantalla de la cuenta.
+ */
+export function elRenglonSePuedePasar(
+  renglon: Readonly<{ noche: string; noDormidaPorPactoId: string | null }>,
+  estadia: Readonly<{ estado: string; entrada: string }>,
+  hoy: string,
+): boolean {
+  if (estadia.estado !== "EN_CASA" && estadia.estado !== "FINALIZADA") return false;
+  return laNocheSePuedePasar(renglon.noche, hoy, estadia.entrada, {
+    noDormida: renglon.noDormidaPorPactoId !== null,
+    finalizada: estadia.estado === "FINALIZADA",
+  });
+}
+
+/** El saldo lo calcula el dominio; las consultas lo toman de acá (no importan el dominio). */
+export { saldoDeLaEstadia, superaElSaldo } from "../dominio/precio-pactado";
+
+/** Las noches de la estadía sin precio cargado (no están en el saldo); también del dominio. */
+export { nochesSinPrecio } from "../dominio/precio-pactado";
+
+/** Qué cargo está por facturar; del dominio. */
+export { cargosPorFacturar } from "../dominio/cargos-por-facturar";

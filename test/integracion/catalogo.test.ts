@@ -107,6 +107,22 @@ const TABLAS_DE_NEGOCIO = [
   "envio_de_pedido", // 0196
   "respuesta_de_pedido", // 0206
   "cierre_de_pedido", // 0207
+  "correo_sin_pedido", // 0280
+  "adjunto_de_respuesta", // 0280
+  "revision_de_adjuntos", // 0280
+  "cuenta_bancaria_del_proveedor", // 0281
+  "confirmacion_de_cuenta", // 0281
+  "problema_de_cuenta", // 0281
+  "contacto_anterior_de_parte", // 0281
+  "pedido_cuenta", // 0281
+  "pago_cuenta", // 0281
+  "rebote_de_pedido", // 0281
+  "reenvio_de_pedido", // 0281
+  "envio_de_aviso", // 0281
+  "respuesta_de_pago_sobre_pedido", // 0281
+  "respuesta_de_pago_a_cuenta_sobre_pedido", // 0281
+  "respuesta_de_aplicacion_sobre_pedido", // 0282
+  "aviso_de_cambio", // 0281
   "devolucion_cubierta_por_nota", // 0221
   "devolucion_sin_nota_de_credito", // 0197
   "nota_de_credito_aplicada_a_cuenta", // 0199
@@ -204,6 +220,9 @@ const TABLAS_DE_NEGOCIO = [
   "renglon_de_envio",
   "linea_de_comanda",
   "aviso_de_anulacion",
+  "anulacion_posterior", // 0260
+  "cuenta_mostrada", // 0261
+  "precuenta", // 0261
   "impresora",
   "trabajo_de_impresion",
   "intento_de_impresion",
@@ -222,6 +241,9 @@ const TABLAS_DE_NEGOCIO = [
   "motivo_de_diferencia",
   "conteo_diferencia",
   "conteo_marca",
+  // Motivos por empresa (0290): `motivo_tipo` es el catálogo global del sistema (sin `empresa_id`)
+  "motivo_tipo",
+  "motivo",
   // Stock, costos (0031_stock_costos)
   "costo_de_articulo",
   "costo_de_renglon",
@@ -300,6 +322,15 @@ const TABLAS_DE_NEGOCIO = [
   "vinculo_folio_estadia", // la cuenta de la estadía
   "liquidacion", // la cuenta de la estadía
   "cargo_de_folio", // la cuenta de la estadía
+  "facturacion_de_estadia", // 0301
+  "cargo_facturado", // 0301
+  "cobro_de_reserva", // 0259
+  "factura_t_de_estadia", // 0302
+  "noche_en_factura_t", // 0302
+  "quita_de_factura_t", // 0302
+  "anulacion_de_cobro_de_reserva", // 0288
+  "factura_de_sena", // 0303
+  "sena_descontada", // 0303
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -616,12 +647,17 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "renglon_de_envio:SELECT", // 0038
           "linea_de_comanda:SELECT", // 0038
           "aviso_de_anulacion:SELECT", // 0038
+          "anulacion_posterior:SELECT", // 0260
+          "cuenta_mostrada:SELECT", // 0261
+          "precuenta:SELECT", // 0261
           "impresora:SELECT", // 0038
           "trabajo_de_impresion:SELECT", // 0038
           "intento_de_impresion:SELECT", // 0038
           "deposito:SELECT", // 0030
           "articulo_de_stock:SELECT", // 0030
           "motivo_de_movimiento:SELECT", // 0030
+          "motivo:SELECT", // 0290
+          "motivo_tipo:SELECT", // 0290
           "movimiento_de_stock:SELECT", // 0030
           "renglon_de_movimiento:SELECT", // 0030
           "saldo_de_stock:SELECT", // 0030
@@ -703,6 +739,15 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "vinculo_folio_estadia:SELECT", // la cuenta de la estadía
           "liquidacion:SELECT", // la cuenta de la estadía
           "cargo_de_folio:SELECT", // la cuenta de la estadía
+          "facturacion_de_estadia:SELECT", // 0301
+          "cargo_facturado:SELECT", // 0301
+          "cobro_de_reserva:SELECT", // 0259
+          "factura_t_de_estadia:SELECT", // 0302
+          "noche_en_factura_t:SELECT", // 0302
+          "quita_de_factura_t:SELECT", // 0302
+          "anulacion_de_cobro_de_reserva:SELECT", // 0288
+          "factura_de_sena:SELECT", // 0303
+          "sena_descontada:SELECT", // 0303
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -785,6 +830,22 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "envio_de_pedido:SELECT", // 0196
           "respuesta_de_pedido:SELECT", // 0206
           "cierre_de_pedido:SELECT", // 0207
+          "correo_sin_pedido:SELECT", // 0280
+          "adjunto_de_respuesta:SELECT", // 0280
+          "revision_de_adjuntos:SELECT", // 0280
+          "cuenta_bancaria_del_proveedor:SELECT", // 0281
+          "confirmacion_de_cuenta:SELECT", // 0281
+          "problema_de_cuenta:SELECT", // 0281
+          "contacto_anterior_de_parte:SELECT", // 0281
+          "pedido_cuenta:SELECT", // 0281
+          "pago_cuenta:SELECT", // 0281
+          "rebote_de_pedido:SELECT", // 0281
+          "reenvio_de_pedido:SELECT", // 0281
+          "envio_de_aviso:SELECT", // 0281
+          "respuesta_de_pago_sobre_pedido:SELECT", // 0281
+          "respuesta_de_pago_a_cuenta_sobre_pedido:SELECT", // 0281
+          "respuesta_de_aplicacion_sobre_pedido:SELECT", // 0282
+          "aviso_de_cambio:SELECT", // 0281
           "devolucion_cubierta_por_nota:SELECT", // 0221
           "devolucion_sin_nota_de_credito:SELECT", // 0197
           "nota_de_credito_aplicada_a_cuenta:SELECT", // 0199
@@ -834,6 +895,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "marca:SELECT", // 0007
           "membresia_tenant:SELECT",
           "modulo_de_empresa:SELECT", // 0007
+          "motivo_tipo:SELECT", // 0290
           "persona:SELECT",
           "plan:SELECT", // 0007
           "plan_de_tenant:SELECT", // 0007
@@ -926,6 +988,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:invitacion.reemplazada_por",
           "pedernal_app:invitacion.revocada_en",
           "pedernal_app:membresia.activo",
+          "pedernal_app:membresia.nombre_para_mostrar", // 0291
           // `rol` desde 0005: solo cambia al aceptar un traspaso (política + disparador `membresia_cambio`)
           "pedernal_app:membresia.rol",
           "pedernal_app:membresia.rol_propio_id",
@@ -1090,6 +1153,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["armado_id", "cama_id"].map((c) => `pedernal_app:estadia.${c}`),
           // 0178: la estadía se vincula una vez con un cliente y se anonimiza una vez
           ...["parte_id", "anonimizada_en"].map((c) => `pedernal_app:estadia.${c}`),
+          // 0254: recepción apaga y quien tiene el permiso vuelve a prender los consumos a la habitación
+          "pedernal_app:estadia.permite_consumos",
           // Renglones pactados: lo único que cambia es que se anulan o se marcan como no dormidos
           ...[
             "estado",
@@ -1269,6 +1334,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:oferta_de_proveedor.ultimo_precio",
           "pedernal_app:oferta_de_proveedor.unidad_de_precio_id",
           "pedernal_app:oferta_de_proveedor.vigente",
+          // 0281: anonimizar una parte vacía los contactos que tuvo antes.
+          "pedernal_app:contacto_anterior_de_parte.valor_anterior",
           "pedernal_app:pago_de_comprobante.anulado_en",
           "pedernal_app:pago_de_comprobante.anulado_por",
           "pedernal_app:pago_de_comprobante.estado",
@@ -1387,6 +1454,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "pedernal_app:miembro_de_familia.nombre_en_familia_clave", // 0159
           "pedernal_app:miembro_de_familia.quitado_en", // 0079
           "pedernal_app:miembro_de_familia.quitado_por", // 0079
+          ...["texto", "activo", "orden"].map((c) => `pedernal_app:motivo.${c}`), // 0290
           "pedernal_app:seccion_de_carta.orden_de_renglones", // 0081
           "pedernal_app:seccion_de_carta.version_del_orden", // 0081
           "pedernal_app:presentacion_de_producto.activa",
@@ -1670,6 +1738,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "version_de_representacion",
           "creado_por",
           "condicion_de_venta", // 0188 (DEC-FIS-045): la elige quien emite
+          "importe_a_cuenta", // 0276: lo que va a la cuenta cuando es menos que el total
         ].map((c) => `comprobante.${c}`),
         ...[
           "empresa_id",
@@ -2168,6 +2237,117 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
         ].map((c) => `respuesta_de_pedido.${c}`),
         // 0207: el cierre de un pedido de pago (solo inserción)
         ...["cerrado_por", "empresa_id", "id", "pedido_id"].map((c) => `cierre_de_pedido.${c}`),
+        // 0280: el correo sin pedido, los adjuntos recibidos y su marca de revisión (solo inserción)
+        ...[
+          "asunto",
+          "autenticidad",
+          "cuerpo",
+          "empresa_id",
+          "id",
+          "mensaje_externo",
+          "recibida_en",
+          "remitente",
+        ].map((c) => `correo_sin_pedido.${c}`),
+        ...[
+          "clave_del_objeto",
+          "correo_id",
+          "empresa_id",
+          "huella_sha256",
+          "id",
+          "id_externo",
+          "incrustado",
+          "motivo_de_rechazo",
+          "nombre",
+          "respuesta_id",
+          "resultado",
+          "tamano_en_bytes",
+          "tipo_de_contenido",
+        ].map((c) => `adjunto_de_respuesta.${c}`),
+        // 0281: la cuenta bancaria del proveedor, el candado, los rebotes y los reenvíos
+        "contacto_anterior_de_parte.id",
+        "contacto_anterior_de_parte.empresa_id",
+        "contacto_anterior_de_parte.parte_id",
+        "contacto_anterior_de_parte.medio",
+        "contacto_anterior_de_parte.valor_anterior",
+        "cuenta_bancaria_del_proveedor.id",
+        "cuenta_bancaria_del_proveedor.empresa_id",
+        "cuenta_bancaria_del_proveedor.proveedor_id",
+        "cuenta_bancaria_del_proveedor.moneda",
+        "cuenta_bancaria_del_proveedor.version",
+        "cuenta_bancaria_del_proveedor.titular",
+        "cuenta_bancaria_del_proveedor.cuit_titular",
+        "cuenta_bancaria_del_proveedor.banco",
+        "cuenta_bancaria_del_proveedor.cbu",
+        "cuenta_bancaria_del_proveedor.alias",
+        "cuenta_bancaria_del_proveedor.cargado_por",
+        "confirmacion_de_cuenta.empresa_id",
+        "confirmacion_de_cuenta.cuenta_id",
+        "confirmacion_de_cuenta.medio",
+        "confirmacion_de_cuenta.contacto",
+        "confirmacion_de_cuenta.como",
+        "confirmacion_de_cuenta.atendio",
+        "confirmacion_de_cuenta.hablado_el",
+        "confirmacion_de_cuenta.origen_del_contacto",
+        "confirmacion_de_cuenta.contacto_anterior",
+        "confirmacion_de_cuenta.confirmado_por",
+        "problema_de_cuenta.empresa_id",
+        "problema_de_cuenta.cuenta_id",
+        "problema_de_cuenta.avisado_por",
+        "problema_de_cuenta.detalle",
+        "problema_de_cuenta.registrado_por",
+        "pedido_cuenta.empresa_id",
+        "pedido_cuenta.pedido_id",
+        "pedido_cuenta.numero_de_envio",
+        "pedido_cuenta.cuenta_id",
+        "pago_cuenta.empresa_id",
+        "pago_cuenta.pago_id",
+        "pago_cuenta.cuenta_id",
+        "rebote_de_pedido.empresa_id",
+        "rebote_de_pedido.pedido_id",
+        "rebote_de_pedido.numero_de_envio",
+        "reenvio_de_pedido.empresa_id",
+        "reenvio_de_pedido.pedido_id",
+        "reenvio_de_pedido.numero_de_envio",
+        "reenvio_de_pedido.motivo",
+        "reenvio_de_pedido.destinatario",
+        "reenvio_de_pedido.pedido_por",
+        "envio_de_pedido.numero_de_envio",
+        "aviso_de_cambio.empresa_id",
+        "aviso_de_cambio.pedido_id",
+        "aviso_de_cambio.comprobante_id",
+        "aviso_de_cambio.tipo",
+        "aviso_de_cambio.firma",
+        "aviso_de_cambio.importe",
+        "aviso_de_cambio.nuevo",
+        "aviso_de_cambio.total",
+        "aviso_de_cambio.con_respuesta",
+        "envio_de_aviso.empresa_id",
+        "envio_de_aviso.aviso_id",
+        "envio_de_aviso.intento",
+        "envio_de_aviso.resultado",
+        "envio_de_pedido.asunto",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.empresa_id",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.pago_id",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.comprobante_id",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.pedido_id",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.es_del_pedido",
+        "respuesta_de_pago_a_cuenta_sobre_pedido.respondido_por",
+        "respuesta_de_aplicacion_sobre_pedido.empresa_id",
+        "respuesta_de_aplicacion_sobre_pedido.clave",
+        "respuesta_de_aplicacion_sobre_pedido.pago_id",
+        "respuesta_de_aplicacion_sobre_pedido.comprobante_id",
+        "respuesta_de_aplicacion_sobre_pedido.pedido_id",
+        "respuesta_de_aplicacion_sobre_pedido.es_del_pedido",
+        "respuesta_de_aplicacion_sobre_pedido.respondido_por",
+        "respuesta_de_pago_sobre_pedido.empresa_id",
+        "respuesta_de_pago_sobre_pedido.pago_id",
+        "respuesta_de_pago_sobre_pedido.pedido_id",
+        "respuesta_de_pago_sobre_pedido.es_del_pedido",
+        "respuesta_de_pago_sobre_pedido.respondido_por",
+        "confirmacion_de_cuenta.detalle_del_origen",
+        ...["cantidad", "correo_id", "empresa_id", "respuesta_id"].map(
+          (c) => `revision_de_adjuntos.${c}`,
+        ),
         // 0221: la marca de «Nota de crédito pendiente» y el vínculo devolución-nota (solo inserción)
         "devolucion_a_proveedor.nota_pendiente",
         ...["devolucion_id", "empresa_id", "nota_id", "registrado_por"].map(
@@ -2302,6 +2482,10 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_app")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          // 0290: motivos por empresa (ni `activo` ni `fijo` ni `version` se cargan a mano)
+          ...["id", "empresa_id", "lista", "tipo", "texto", "orden", "creado_por"].map(
+            (c) => `motivo.${c}`,
+          ),
           // 0225: orden de compra y expediente
           "referencia_de_presupuesto.id",
           "referencia_de_presupuesto.empresa_id",
@@ -2786,6 +2970,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "origen_del_precio",
             "motivo_de_cortesia",
             "no_dormida_por_pacto_id",
+            "tipo_vendido_id", // 0289
           ].map((c) => `renglon_pactado.${c}`),
           ...[
             "id",
@@ -2822,6 +3007,97 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "cargado_en",
             "anula_cargo_id",
           ].map((c) => `cargo_de_folio.${c}`),
+          "cargo_de_folio.ticket_id", // 0254
+          // 0301
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "estadia_id",
+            "comprobante_id",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `facturacion_de_estadia.${c}`),
+          ...[
+            "empresa_id",
+            "sucursal_id",
+            "facturacion_id",
+            "folio_id",
+            "estadia_id",
+            "cargo_id",
+            "origen_del_tipo",
+          ].map((c) => `cargo_facturado.${c}`),
+          // 0259: el cobro de la seña de una estadía
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cliente_parte_id",
+            "ingreso_id",
+            "asiento_id",
+            "huella",
+            "cobrado_por",
+            "cobrado_en",
+          ].map((c) => `cobro_de_reserva.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "folio_id",
+            "estadia_id",
+            "comprobante_cargado_id",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `factura_t_de_estadia.${c}`), // 0302
+          ...["empresa_id", "sucursal_id", "vinculo_id", "folio_id", "estadia_id", "cargo_id"].map(
+            (c) => `noche_en_factura_t.${c}`,
+          ), // 0302
+          ...[
+            "empresa_id",
+            "vinculo_id",
+            "folio_id",
+            "estadia_id",
+            "motivo",
+            "quitada_por",
+            "quitada_en",
+          ].map((c) => `quita_de_factura_t.${c}`), // 0302
+          // 0288: la anulación de un cobro de seña
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "motivo",
+            "anulado_por",
+            "anulado_en",
+          ].map((c) => `anulacion_de_cobro_de_reserva.${c}`),
+          // 0303: la factura de la seña y lo que cada factura final le descontó (`vuelta` la pone la base).
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "comprobante_id",
+            "alicuota",
+            "huella",
+            "hecha_por",
+            "hecha_en",
+          ].map((c) => `factura_de_sena.${c}`),
+          ...[
+            "empresa_id",
+            "facturacion_id",
+            "folio_id",
+            "estadia_id",
+            "cobro_id",
+            "posicion",
+            "importe",
+          ].map((c) => `sena_descontada.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",
@@ -3277,6 +3553,46 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "quedan",
             "rotulo",
           ].map((c) => `aviso_de_anulacion.${c}`),
+          ...[
+            "anulada_en",
+            "anulada_por",
+            "aviso_id",
+            "cantidad",
+            "cuenta_id",
+            "destino",
+            "empresa_id",
+            "id",
+            "importe",
+            "linea_id",
+            "moneda",
+            "motivo",
+            "movimiento_de_stock_id",
+            "sucursal_id",
+          ].map((c) => `anulacion_posterior.${c}`), // 0260
+          ...[
+            "cuenta_id",
+            "empresa_id",
+            "heredada_de",
+            "mostrada_en",
+            "mostrada_por",
+            "origen",
+            "sucursal_id",
+          ].map((c) => `cuenta_mostrada.${c}`), // 0261
+          ...[
+            "clave",
+            "cuenta_id",
+            "empresa_id",
+            "foto",
+            "huella",
+            "id",
+            "moneda",
+            "numero",
+            "pagado",
+            "solicitada_en",
+            "solicitada_por",
+            "sucursal_id",
+            "total",
+          ].map((c) => `precuenta.${c}`), // 0261
           ...["cuenta_id", "empresa_id"].map((c) => `contador_de_envios.${c}`),
           ...[
             "cuenta_madre_id",
@@ -3426,6 +3742,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "emitido_por",
             "emitido_en",
             "cargado_a_parte_id", // 0107
+            "cargado_a_estadia_id", // 0254
             "servicio_id", // 0119
           ].map((c) => `ticket.${c}`),
           ...[
@@ -4034,6 +4351,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
       expect(porRol("pedernal_plataforma")).toEqual(
         [
           ...auditoriaDeEmpresa,
+          ...["empresa_id", "lista", "tipo", "texto", "fijo"].map((c) => `motivo.${c}`), // 0290: solo siembra «Otro»
           ...["actor", "accion", "entidad", "entidad_id", "antes", "despues"].map(
             (c) => `auditoria_plataforma.${c}`,
           ),

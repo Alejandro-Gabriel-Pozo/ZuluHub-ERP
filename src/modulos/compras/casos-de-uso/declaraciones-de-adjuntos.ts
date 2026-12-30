@@ -37,4 +37,17 @@ export const DECLARACIONES_DE_ADJUNTOS = {
       },
     },
   },
+  descargarAdjuntoRecibido: {
+    accion: "pedidos_de_pago.ver",
+    tambien: ["comprobantes_de_proveedor.pagar"],
+    repeticion: {
+      regla: "NO_APLICA",
+      motivo:
+        "Bajar un archivo no cambia ningún dato: cada pedido es un hecho y queda registrado quién y cuándo (`descargar-adjunto-recibido.ts`).",
+      prueba: {
+        archivo: "test/integracion/compras-adjuntos-de-respuestas.test.ts",
+        it: "cada descarga queda registrada con quién la pidió; una rechazada no registra nada",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

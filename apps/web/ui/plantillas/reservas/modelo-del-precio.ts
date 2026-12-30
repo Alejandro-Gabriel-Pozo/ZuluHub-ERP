@@ -33,6 +33,7 @@ export type PrecioLeido = Readonly<{
       total: string;
     }>[];
     hayConcepto: boolean;
+    sinProductoPropio?: boolean | undefined;
   }> | null;
 }>;
 
@@ -40,7 +41,8 @@ export type PrecioLeido = Readonly<{
  * Qué se ofrece para las noches sin precio. Sin opciones leídas, nada. Si no hay con qué (ni una tarifa ni precio a mano), se dice quién lo resuelve (DEC-PAN-138) nombrando un permiso que ALCANCE:
  * «Ajustar el precio pactado» basta solo para escribirlo a mano; el de tarifa no (pide además verlas). Sin concepto de dónde tomarlo, o viendo las tarifas y que ninguna sirva, hace falta una tarifa.
  */
-function ponerDe(
+/** Si «Poner precio» se ofrece (ventana) o qué falta para poder (aviso). La usa también «Cuenta de la estadía». */
+export function ponerDe(
   precio: PrecioLeido,
   sinPrecio: number,
   ajustar: boolean,
@@ -48,7 +50,7 @@ function ponerDe(
   d: DiccionarioResuelto,
 ): PonerPrecioDeLaTarjeta | null {
   const opciones = precio.opciones ?? null;
-  if (opciones === null) return null;
+  if (opciones === null || opciones.sinProductoPropio === true) return null;
   const conPermiso = (permiso: ClaveDeTexto) =>
     texto(d, "error.sin_permiso_con_nombre", { permiso: texto(d, permiso) });
   const { tarifas, faltaParaLasTarifas: falta } = opciones;
@@ -100,9 +102,41 @@ function ponerDe(
   };
 }
 
+/** «Poner precio» de la tarjeta: abierta, como siempre; finalizada, pidiendo el motivo. */
+function ponerEnLaTarjeta(
+  precio: PrecioLeido,
+  sinPrecio: number,
+  puede: Readonly<{
+    ajustar: boolean;
+    cortesia: boolean;
+    abierta: boolean;
+    finalizada?: boolean;
+  }>,
+  d: DiccionarioResuelto,
+): PonerPrecioDeLaTarjeta | null {
+  const tarde = puede.finalizada === true;
+  if (sinPrecio === 0 || !(puede.abierta || tarde)) return null;
+  const poner = ponerDe(precio, sinPrecio, puede.ajustar, puede.cortesia, d);
+  return tarde && poner?.tipo === "VENTANA" ? { ...poner, pideMotivo: true } : poner;
+}
+
+/** Qué se ofrece sobre el precio según el estado de la habitación y los permisos (finalizada: DEC-RES-123 y 124, sin copiar). El servidor vuelve a decidir. */
+export function loQueSePuedeConElPrecio(estado: string, ofertas: Partial<OfertasDelPrecio>) {
+  const abierta = estado === "CONFIRMADA" || estado === "EN_CASA";
+  const finalizada = estado === "FINALIZADA";
+  const conPrecio = abierta || finalizada;
+  return {
+    ajustar: conPrecio && ofertas.ajustarPrecio === true,
+    copiar: abierta && ofertas.copiarPrecio === true,
+    cortesia: conPrecio && ofertas.darCortesia === true,
+    abierta,
+    finalizada,
+  };
+}
+
 /**
  * El precio de una habitación en la ficha (DEC-RES-082): cada noche con su importe o «Sin precio», y el total. Solo da formato; no suma ni calcula. Con un importe suelto no hay noches, solo el total.
- * «Editar» y «Quitar» van en una noche con precio de una habitación abierta, con `ajustar`; «Copiar», además, solo si hay noches sin precio, con `copiar`; «Dar una noche de cortesía», en una noche sin
+ * «Editar» y «Quitar» van en una noche con precio de una habitación abierta, con `ajustar` (finalizada, DEC-RES-123 y 124: «Editar», cortesía de una noche con precio y «Poner precio» con motivo; no «Quitar» ni «Copiar»); «Copiar», además, solo si hay noches sin precio, con `copiar`; «Dar una noche de cortesía», en una noche sin
  * precio o que cobra algo, con `cortesia`. El servidor vuelve a decidir.
  */
 export function precioDe(
@@ -114,6 +148,8 @@ export function precioDe(
     cortesia: boolean;
     /** La habitación está confirmada o en la casa. */
     abierta: boolean;
+    /** Ya se registró la salida. */
+    finalizada?: boolean;
   }>,
   d: DiccionarioResuelto,
 ): PrecioDeLaTarjeta | null {
@@ -140,10 +176,10 @@ export function precioDe(
           importe: c.importe,
         })),
         editar: conPrecio && puede.ajustar,
-        quitar: conPrecio && puede.ajustar,
+        quitar: conPrecio && puede.ajustar && puede.finalizada !== true,
         copiar: conPrecio && faltan && puede.copiar,
         // Una noche que ya está en cero no se vuelve a regalar; lo decide el servidor.
-        cortesia: puede.cortesia && n.regalable,
+        cortesia: puede.cortesia && n.regalable && (conPrecio || puede.finalizada !== true),
       };
     }),
     total: {
@@ -154,8 +190,7 @@ export function precioDe(
       ),
       importe: mostrar(precio.total),
     },
-    poner:
-      faltan && puede.abierta ? ponerDe(precio, sinPrecio, puede.ajustar, puede.cortesia, d) : null,
+    poner: ponerEnLaTarjeta(precio, sinPrecio, puede, d),
     textos: {
       editar: texto(d, "catalogo.accion.editar"),
       quitar: texto(d, "catalogo.accion.quitar"),

@@ -1,6 +1,9 @@
+import { TEXTOS_DE_CONSUMOS } from "./textos-de-consumos";
 import type { UsosDeTexto } from "./uso-y-fuente-de-texto";
 import { TEXTOS_DE_ANULAR_UN_TICKET_COBRADO } from "./textos-de-anular-un-ticket-cobrado";
+import { TEXTOS_DE_VENTAS_DEL_ENVIO } from "./textos-del-envio-sin-confirmar";
 import { TEXTOS_DEL_SERVICIO } from "./textos-del-servicio-de-la-sucursal";
+import { TEXTOS_DEL_INFORME_DE_ANULACIONES } from "./textos-del-informe-de-anulaciones";
 /**
  * Los textos del módulo `ventas` (prefijo `ventas.`). Nació vacío (E0-T4): cada etapa que construye el módulo suma acá los suyos, cada uno con su
  * fuente verificable, sin tocar `catalogo.ts` (que ya lo incluye). Existe aparte para que E2, E3 y E4 no editen el mismo archivo.
@@ -138,6 +141,62 @@ export const TEXTOS_DE_VENTAS = {
     usos: [USO_DE_TEXTOS_DE_COBRAR],
     fuente: FUENTE_DE_COBRAR_COMO_LA_MAQUETA,
   },
+  ...TEXTOS_DE_VENTAS_DEL_ENVIO,
+  // Dueño, 28/12/2026 («Si» a la pregunta del orquestador; DEC-VEN-167): venta rápida recargada con un cobro sin respuesta que no figura.
+  "ventas.cobro.ultimo_no_figura": {
+    porDefecto: "El último cobro no figura. Antes de cobrar de nuevo, revisalo en Tickets del día.",
+    largoMaximo: 100,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-167" },
+  },
+  // Dueño, 28/12/2026 (textos de Diseño, B, E4 y E5; DEC-VEN-169): la pantalla de cobro recargada.
+  "ventas.cobro.no_se_pudo_revisar": {
+    porDefecto: "No se pudo revisar si entró. Probá de nuevo cuando haya conexión.",
+    largoMaximo: 80,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
+  },
+  // Dueño, 28/12/2026 (texto E8, «Si traba»; DEC-VEN-172).
+  "ventas.cobro.mesa_con_platos_sin_enviar": {
+    porDefecto:
+      "Esta mesa tiene platos sin enviar o en espera: {platos}. Envialos o sacalos antes de cobrar.",
+    largoMaximo: 130,
+    marcadores: ["platos"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx",
+        nombre: "MesaConPlatosSinEnviar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-172" },
+  },
+  "ventas.cobro.volver_a_la_mesa": {
+    porDefecto: "Volver a la mesa",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/salon/MesaConPlatosSinEnviar.tsx",
+        nombre: "MesaConPlatosSinEnviar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-172" },
+  },
+  "ventas.cobro.mesa_sin_cuenta": {
+    porDefecto:
+      "Esta mesa no tiene una cuenta para cobrar. Si la acabás de cobrar, buscá el ticket en Tickets del día antes de cobrar de nuevo.",
+    largoMaximo: 140,
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
+  },
+  "ventas.cobro.mesa_sin_cuenta_sin_permiso": {
+    porDefecto:
+      "Esta mesa no tiene una cuenta para cobrar. Si la acabás de cobrar, pedile a alguien con el permiso «{permiso}» que busque el ticket antes de cobrar de nuevo.",
+    largoMaximo: 170,
+    marcadores: ["permiso"],
+    usos: [USO_DE_TEXTOS_DE_COBRAR],
+    fuente: { decision: "DEC-VEN-169" },
+  },
   "ventas.cobro.volver_al_cobro": {
     porDefecto: "Volver al cobro",
     usos: [USO_DE_TEXTOS_DE_COBRAR],
@@ -210,6 +269,12 @@ export const TEXTOS_DE_VENTAS = {
   "ventas.ticket.cobros": { porDefecto: "Cobros" },
   // Devolver lo cobrado de un ticket desde su ficha (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026; la maqueta M3 es de otra cosa). «Devolver» figura «A CONFIRMAR» en M3 y «Devoluciones» es la sección de la ficha:
   // los dos esperan la aceptación del orquestador por delegación (filas 173 y 174). El motivo, «Cancelar», «Anular», «Anulado» y el genérico reusan las claves aprobadas.
+  // Dueño, respuesta 47: la hoja de devolver avisa que el stock no cambia.
+  "ventas.ticket.devolucion_sin_stock": {
+    porDefecto: "La devolución no devuelve el producto al stock.",
+    usos: [USO_DE_TEXTOS_DE_TICKETS_DEL_DIA],
+    fuente: { decision: "DEC-STK-032" },
+  },
   "ventas.ticket.devolver": {
     porDefecto: "Devolver",
     usos: [
@@ -249,6 +314,14 @@ export const TEXTOS_DE_VENTAS = {
     fuente: { decision: "DEC-PAN-122" },
   },
   // 0242: un ticket incluido en una factura cargada no se anula (DEC-VEN-131).
+  // 0275 (dueño, 29/12/2026): no se factura por ARCA lo que ya está cargado a mano.
+  "ventas.error.cobro_en_factura_cargada": {
+    porDefecto:
+      "El cobro está en una factura cargada a mano. Desvinculalo ahí o pedíselo a quien cargue ventas.",
+    largoMaximo: 160,
+    usos: "pendiente",
+    fuente: { decision: "DEC-CVC-064" },
+  },
   "ventas.error.ticket_en_factura": {
     porDefecto: "El ticket está en una factura. Primero anulá la factura.",
     usos: AL_TRADUCIR_UN_COBRO,
@@ -300,4 +373,6 @@ export const TEXTOS_DE_VENTAS = {
     fuente: { decision: "DEC-VEN-003" },
   },
   ...TEXTOS_DEL_SERVICIO,
+  ...TEXTOS_DE_CONSUMOS,
+  ...TEXTOS_DEL_INFORME_DE_ANULACIONES,
 } as const;

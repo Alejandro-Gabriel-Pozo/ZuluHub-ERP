@@ -10,6 +10,7 @@ import { FormularioDeReemplazar, type QueSeReemplaza } from "./FormularioDeReemp
 import { PantallaDeReemplazo } from "./PantallaDeReemplazo";
 import { renglonesDeLaCompra, type PasoPrevio } from "./modelo-de-reemplazo";
 import { textosDeReemplazo } from "./textos-de-reemplazo";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * «Reemplazar el comprobante» en Chromium (NOTAS-2c-2; pantalla 11): «Qué hay que deshacer antes» en el orden del servidor con enlaces solo donde hay permiso; el formulario del comprobante nuevo con el motivo precargado
@@ -146,6 +147,8 @@ describe("FormularioDeReemplazar", () => {
     extra: Partial<Parameters<typeof FormularioDeReemplazar>[0]> = {},
   ) => (
     <FormularioDeReemplazar
+      puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
+      proveedorId="proveedor-de-prueba"
       hoy="2026-10-11"
       textos={textos}
       que={DE_FACTURA}
@@ -167,7 +170,7 @@ describe("FormularioDeReemplazar", () => {
       await userEvent.click(page.getByRole("option", { name: /Harina 000/ }));
     }
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "FACTURA_A");
-    await userEvent.type(page.getByLabelText("Punto de venta"), "4");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "4");
     await userEvent.type(page.getByLabelText("Número"), "5678");
     await userEvent.fill(page.getByLabelText("Fecha de la factura"), "2026-11-20");
     // En la compra (N1/N2) la cantidad ya viene precargada con lo que entró al stock.
@@ -211,12 +214,13 @@ describe("FormularioDeReemplazar", () => {
 
   describe("el motivo de la diferencia (COM-02b), distinto del motivo del reemplazo", () => {
     const REQUERIDO = {
-      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
-      clave: "compras.error.motivo_de_diferencia_requerido",
+      codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR",
+      clave: "compras.error.diferencia_a_revisar",
+      parametros: { importe: "50.00" },
       presentacion: "AVISO",
     } as const;
     const TEXTO_DEL_REQUERIDO =
-      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+      "La diferencia con el total de la factura es de $\u00a050,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
     const MOTIVO_DE_LA_DIFERENCIA = "El proveedor redondeó el total a mano";
     const campo = () => page.getByLabelText("Motivo de la diferencia");
     const motivoDelReemplazo = () => page.getByLabelText("Motivo", { exact: true });
@@ -266,6 +270,8 @@ describe("FormularioDeReemplazar", () => {
       await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
       expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
       await userEvent.fill(campo(), MOTIVO_DE_LA_DIFERENCIA);
+      // El aviso recién apareció: un toque inmediato no cuenta; pasado el medio segundo, sí.
+      await new Promise((r) => setTimeout(r, 550));
       tocar(boton("Reemplazar"));
       await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
       const segundo = servidor.pedidos[1] as { motivo: string; factura: object };
@@ -441,6 +447,8 @@ describe("Reemplazar: el buscador de producto con el campo vacío", () => {
     };
     await render(
       <FormularioDeReemplazar
+        puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
+        proveedorId="proveedor-de-prueba"
         hoy="2026-10-11"
         textos={textos}
         que={{ tipo: "FACTURA", comprobanteId: FACTURA }}

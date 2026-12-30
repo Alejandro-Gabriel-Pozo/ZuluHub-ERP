@@ -1,7 +1,7 @@
 import type { DependenciasDeSalon } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarCambioDeMesa } from "./cambio-de-mesa";
-import { armarCerrarMesaACuenta } from "./cerrar-mesa-a-cuenta";
+import { armarCerrarMesaACuenta, armarCerrarMesaALaHabitacion } from "./cerrar-mesa-a-cuenta";
 import { armarCobro } from "./cobro";
 import { armarDivision } from "./dividir";
 import { armarEnvios } from "./envios";
@@ -9,6 +9,7 @@ import { armarFiguras } from "./figuras";
 import { armarMesas } from "./mesas";
 import { armarOcupacion } from "./ocupacion";
 import { armarPedido } from "./pedido";
+import { armarPrecuenta } from "./precuenta";
 import { armarSinConsumo } from "./sin-consumo";
 import { armarUnion } from "./unir";
 
@@ -25,10 +26,12 @@ export function crearCasosDeUsoDeSalon(dependencias: DependenciasDeSalon) {
     ...armarCambioDeMesa(dependencias),
     ...armarCobro(dependencias),
     ...armarCerrarMesaACuenta(dependencias),
+    ...armarCerrarMesaALaHabitacion(dependencias),
     ...armarEnvios(dependencias),
     ...armarUnion(dependencias),
     ...armarDivision(dependencias),
     ...armarSinConsumo(dependencias),
+    ...armarPrecuenta(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;
 }
 

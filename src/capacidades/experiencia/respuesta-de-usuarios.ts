@@ -15,6 +15,8 @@ export const CLAVES_DE_ERRORES_DE_USUARIOS = {
   // Invitar (tramo U2): los únicos dos rechazos con texto propio de este módulo, porque a quien invita le importa saber cuál fue (plan §4). El resto sigue siendo el genérico.
   USUARIOS_YA_ES_MIEMBRO: "usuarios.error.ya_es_miembro",
   USUARIOS_YA_HABIA_INVITACION: "usuarios.invitar.ya_habia",
+  USUARIOS_NOMBRE_INVALIDO: "usuarios.error.nombre_invalido",
+  USUARIOS_NOMBRE_CAMBIADO: "usuarios.error.nombre_cambiado",
 } as const satisfies Record<string, ClaveDeTexto>;
 
 export type CodigoDeUsuarios = keyof typeof CLAVES_DE_ERRORES_DE_USUARIOS;

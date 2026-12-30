@@ -38,6 +38,8 @@ export type DatosDelRenglon = Readonly<{
   motivoDeCortesia: string | null;
   /** El pacto que la marcó como no dormida (se cobra igual, no es ocupación); `null` en una noche dormida o por dormir. */
   noDormidaPorPactoId: string | null;
+  /** El tipo de habitación que se vendió esa noche (DEC-RES-132); `null` en las noches anteriores a que se guardara. */
+  tipoVendidoId: string | null;
 }>;
 
 export type Renglon = DatosDelRenglon &
@@ -99,6 +101,8 @@ export interface RepositorioDePrecio {
   ): Promise<number>;
   /** El producto del último concepto cobrable que tuvo la estadía y ya se anuló (ni incluido ni menor incluido); `null` si no hubo. */
   productoAnulado(empresa: EmpresaId, estadiaId: string): Promise<string | null>;
+  /** Todos los productos que alguna vez tuvo cargados la estadía, vigentes o anulados. */
+  productosQueTuvo(empresa: EmpresaId, estadiaId: string): Promise<readonly string[]>;
   /** Las estadías abiertas de la sucursal con alguna noche sin precio (y sin importe suelto), por fecha de entrada. */
   estadiasSinPrecio(empresa: EmpresaId, sucursalId: string): Promise<readonly EstadiaSinPrecio[]>;
   /** Las noches sin cargo otorgadas (a mano o por ajuste) en las sucursales dadas entre dos jornadas, con quién y cuándo. */

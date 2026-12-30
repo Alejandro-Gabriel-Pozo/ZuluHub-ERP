@@ -740,6 +740,8 @@ describe.skipIf(base === null)(
             rolPropioNombre: null,
             rolPropioId: null,
             activo: true,
+            nombreParaMostrar: null,
+            version: 1,
             sucursales: [],
           },
           {
@@ -749,6 +751,8 @@ describe.skipIf(base === null)(
             rolPropioNombre: null,
             rolPropioId: null,
             activo: false,
+            nombreParaMostrar: null,
+            version: 1,
             sucursales: [],
           },
           {
@@ -758,6 +762,8 @@ describe.skipIf(base === null)(
             rolPropioNombre: null,
             rolPropioId: null,
             activo: true,
+            nombreParaMostrar: null,
+            version: 1,
             sucursales: [],
           },
           {
@@ -767,6 +773,8 @@ describe.skipIf(base === null)(
             rolPropioNombre: null,
             rolPropioId: null,
             activo: true,
+            nombreParaMostrar: null,
+            version: 1,
             sucursales: [e.sucursal],
           },
         ].sort((a, b) => (a.email < b.email ? -1 : 1));

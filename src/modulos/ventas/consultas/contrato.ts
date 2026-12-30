@@ -1,3 +1,5 @@
+import type { HabitacionDelTicket } from "../casos-de-uso/puertos-de-habitacion";
+import type { MesaDelTicket } from "../casos-de-uso/puertos-de-mesa";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
@@ -49,4 +51,8 @@ export type DependenciasDeConsultasDeVentas = Readonly<{
   reglas: ReglasDeEmpresa;
   /** Quien dice si un comprobante sigue valiendo (lo arma la composición con fiscal): lo necesita «Pendientes de facturar» para tickets ya facturados. */
   facturador?: FacturadorDeTickets<never, TxDeConsultasDeVentas> | undefined;
+  /** La habitación de un ticket cargado (DEC-RES-101), para su papel. Sin ella el papel sale sin esas líneas. */
+  habitacionDelTicket?: HabitacionDelTicket<TxDeConsultasDeVentas> | undefined;
+  /** La mesa de un ticket, para avisar antes de anular. Sin ella la ficha sale sin ese dato. */
+  mesaDelTicket?: MesaDelTicket<TxDeConsultasDeVentas> | undefined;
 }>;

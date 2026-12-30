@@ -61,6 +61,9 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
+      | "sesiones_caja.cerrar_de_otros"
+      | "sesiones_caja.cancelar_cierre_de_otros"
+      | "cobros.corregir_medio_de_otros"
       | "presupuestos.ver"
       | "presupuestos.preparar"
       | "presupuestos.ajustar_precio"
@@ -69,11 +72,14 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos.emitir"
       | "presupuestos.registrar_respuesta"
       | "presupuestos.anular"
+      | "motivos.administrar"
+      | "informe_de_anulaciones.ver"
       | "usuarios.invitar"
       | "usuarios.reenviar_invitacion"
       | "usuarios.apagar"
       | "usuarios.ver"
       | "usuarios.asignar_sucursales"
+      | "usuarios.editar_nombre"
       | "usuarios.revocar_invitacion"
       | "roles.ver"
       | "roles.crear"
@@ -101,6 +107,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "emisores.confirmar_regla"
       | "comprobantes.emitir"
       | "comprobantes.ver"
+      | "comprobantes.quitar_factura_t"
       | "comprobantes.emitir_manual"
       | "notas_de_credito.emitir"
       | "comprobantes.descartar"
@@ -228,6 +235,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "cuenta_corriente.consultar_al_vender"
       | "cuenta_corriente.cobrar_a_cuenta"
       | "cuenta_corriente.aplicar_saldo_a_favor"
+      | "cuenta_corriente.deshacer_saldo_a_favor"
       | "cuenta_corriente.anular_cobranza_a_cuenta"
       | "cuenta_corriente.compensar"
       | "partes.ver"
@@ -285,6 +293,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "pedidos_de_pago.ver"
       | "pedidos_de_pago.anular"
       | "pedidos_de_pago.configurar"
+      | "cuentas_bancarias.gestionar"
       | "ventas_cargadas.ver"
       | "ventas_cargadas.cargar"
       | "ventas_cargadas.completar"
@@ -338,6 +347,9 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "folios.ver"
       | "folios.abrir"
       | "estadias.liquidar"
+      | "estadias.cargar_consumo"
+      | "estadias.habilitar_consumos"
+      | "reservas.registrar_cobro"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.
     expectTypeOf<ClaveCapacidad>().toEqualTypeOf<never>();

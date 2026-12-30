@@ -448,3 +448,8 @@
 .envolturaDeCobrar {
   display: contents;
 }
+
+/* Un aviso encima del mostrador: con el espacio de siempre hasta el buscador. */
+.sobreLaVenta {
+  margin-bottom: var(--espacio-4);
+}

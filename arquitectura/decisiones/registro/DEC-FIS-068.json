@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-068",
+  "fecha": "2026-12-28",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Falta el tipo de habitación de (N noche(s)). Podés elegirlo de la lista; si no, la factura sale sin el tipo.»",
+  "que_cambia": "Texto 1 de la factura de estadía y «Pendientes de facturar». Sin construir.",
+  "donde": "Dueño 28/12/2026 (vía Padre): «Aprobados los cuatro textos de la factura»; texto de la hoja, según el orquestador. Acta A-84."
+}

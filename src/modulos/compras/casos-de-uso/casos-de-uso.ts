@@ -3,6 +3,17 @@ import {
   armarConfirmarSubidaDeAdjunto,
   armarPedirSubidaDeAdjunto,
 } from "./adjuntos";
+import {
+  armarCargarCuentaBancaria,
+  armarConfirmarCuentaBancaria,
+  armarMarcarCuentaConProblema,
+} from "./cuentas-bancarias";
+import { armarReintentarAvisoDeCambio } from "./enviar-aviso-de-cambio";
+import {
+  armarEnviarDatosDeTransferencia,
+  armarReenviarPedidoDePago,
+} from "./reenviar-pedido-de-pago";
+import { armarDescargarAdjuntoRecibido } from "./descargar-adjunto-recibido";
 import { armarAnularCompra } from "./anular-compra";
 import { armarEnviarPedidoDePago } from "./enviar-pedido-de-pago";
 import {
@@ -134,8 +145,15 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     pedirSubidaDeAdjunto: armarPedirSubidaDeAdjunto(dependencias),
     confirmarSubidaDeAdjunto: armarConfirmarSubidaDeAdjunto(dependencias),
     anularAdjunto: armarAnularAdjunto(dependencias),
+    descargarAdjuntoRecibido: armarDescargarAdjuntoRecibido(dependencias),
     configurarDestinatarioDePedidos: armarConfigurarDestinatarioDePedidos(dependencias),
     enviarPedidoDePago: armarEnviarPedidoDePago(dependencias),
+    cargarCuentaBancaria: armarCargarCuentaBancaria(dependencias),
+    confirmarCuentaBancaria: armarConfirmarCuentaBancaria(dependencias),
+    marcarCuentaConProblema: armarMarcarCuentaConProblema(dependencias),
+    reenviarPedidoDePago: armarReenviarPedidoDePago(dependencias),
+    enviarDatosDeTransferencia: armarEnviarDatosDeTransferencia(dependencias),
+    reintentarAvisoDeCambio: armarReintentarAvisoDeCambio(dependencias),
     anularPedidoDePago: armarAnularPedidoDePago(dependencias),
     cerrarPedidoDePago: armarCerrarPedidoDePago(dependencias),
   } satisfies Record<keyof typeof DECLARACIONES, unknown>;

@@ -223,3 +223,13 @@ export {
   type VersionDelTope,
   type VersionParaInsertar,
 } from "../dominio/tope-de-consumidor-final";
+export {
+  renglonesDeAlojamiento,
+  type ConceptoDeLaNoche,
+  type ErrorDeRenglonesDeAlojamiento,
+  type NocheDeAlojamiento,
+  type NocheSinTipoPropio,
+  type OpcionesDeRenglonesDeAlojamiento,
+  type RenglonDeAlojamiento,
+  type RenglonesDeAlojamiento,
+} from "../dominio/renglones-de-alojamiento";

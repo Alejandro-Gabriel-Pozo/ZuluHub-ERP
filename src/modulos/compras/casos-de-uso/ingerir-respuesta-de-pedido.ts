@@ -1,7 +1,8 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
+import type { Trabajos } from "../../../puertos/trabajos";
+import type { Transacciones } from "../../../puertos/transacciones";
 import type { AutenticidadDeRespuesta } from "../dominio/autenticidad-de-respuesta";
 import { esUuid } from "../dominio/identificadores";
 import {
@@ -11,6 +12,10 @@ import {
   remitenteDesdeCabecera,
 } from "../dominio/respuesta-recibida";
 import type { TxDeCompras } from "./contrato";
+import {
+  claveDelGuardadoDeAdjuntos,
+  TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
+} from "./guardar-adjuntos-de-respuesta";
 import type { EstadoDeRespuesta } from "../persistencia/repositorio-de-respuestas";
 
 /**
@@ -36,16 +41,14 @@ export type EntradaDeLaIngesta = Readonly<{
 
 export type SalidaDeLaIngesta = Readonly<{ estado: EstadoDeRespuesta; yaExistia: boolean }>;
 export type ErrorDeLaIngesta =
-  | "ID_DEL_CORREO_INVALIDO"
-  | "REMITENTE_INVALIDO"
-  | "PEDIDO_NO_ENCONTRADO"
-  | "PEDIDO_CERRADO"
-  | "BASE_NO_DISPONIBLE";
+  "ID_DEL_CORREO_INVALIDO" | "REMITENTE_INVALIDO" | "PEDIDO_NO_ENCONTRADO" | "BASE_NO_DISPONIBLE";
 
 export type TxDeLaIngesta = Pick<
   TxDeCompras,
-  "pedidosDePago" | "respuestasDePedido" | "cierresDePedido" | "auditoria"
->;
+  "pedidosDePago" | "respuestasDePedido" | "correosSinPedido" | "auditoria"
+> &
+  /** La cola viene en la transacción, como en el resto; sin ella, el repaso del cron encarga los adjuntos después. */
+  Readonly<{ trabajos?: Trabajos | undefined }>;
 export type DependenciasDeLaIngesta = Readonly<{ transacciones: Transacciones<TxDeLaIngesta> }>;
 
 export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
@@ -64,15 +67,11 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
     const autenticidad: AutenticidadDeRespuesta = entrada.autenticidad ?? "DESCONOCIDA";
     const r = await d.transacciones.ejecutar(
       { contexto },
-      async (
-        tx,
-      ): Promise<Resultado<SalidaDeLaIngesta, "PEDIDO_NO_ENCONTRADO" | "PEDIDO_CERRADO">> => {
+      async (tx): Promise<Resultado<SalidaDeLaIngesta, "PEDIDO_NO_ENCONTRADO">> => {
         const pedido = await tx.pedidosDePago.porId(empresaId, entrada.pedidoId);
         // SUPUESTO (DEC-COM-204): un pedido ANULADO (su original) todavía recibe respuestas; solo el espejo de la anulación no es un pedido al que responder. Costo de revertir: bajo.
         if (pedido === null || pedido.anulaA !== null) return err("PEDIDO_NO_ENCONTRADO");
-        // Un pedido CERRADO (DEC-COM-205) ya no recibe respuestas: se descartan y se cuentan, sin guardar nada. Se mira dentro de la misma transacción que el alta: cerrar y recibir a la vez se serializan.
-        if ((await tx.cierresDePedido.de(empresaId, pedido.id)) !== null)
-          return err("PEDIDO_CERRADO");
+        // Un pedido CERRADO también guarda lo que llega (dueño, 25/12/2026, DEC-COM-247: reemplaza el descarte de DEC-COM-205): nada se pierde.
         const estado: EstadoDeRespuesta =
           remitente.valor === pedido.destinatario ? "ASIGNADA" : "SIN_ASIGNAR";
         const hecho = await tx.respuestasDePedido.insertar(empresaId, {
@@ -85,7 +84,14 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
           autenticidad,
           recibidaEn: entrada.recibidaEn,
         });
-        if (!hecho.creada) return ok({ estado, yaExistia: true });
+        if (!hecho.creada || hecho.id === null) return ok({ estado, yaExistia: true });
+        // Los adjuntos se bajan después, fuera de esta transacción; el encargo queda junto con la respuesta (o no queda ninguno).
+        await tx.trabajos?.encolar({
+          empresaId,
+          tipo: TRABAJO_GUARDAR_ADJUNTOS_DE_RESPUESTA,
+          datos: { origen: "RESPUESTA", id: hecho.id },
+          claveDeIdempotencia: claveDelGuardadoDeAdjuntos(hecho.id, contexto.ahora),
+        });
         await tx.auditoria.registrar({
           empresaId,
           actorPersonaId: null,
@@ -98,12 +104,6 @@ export function crearIngestaDeRespuestaDePedido(d: DependenciasDeLaIngesta) {
       },
     );
     if (r.ok) return r;
-    return err(esDeNegocio(r.error) ? r.error : "BASE_NO_DISPONIBLE");
+    return err(r.error === "PEDIDO_NO_ENCONTRADO" ? r.error : "BASE_NO_DISPONIBLE");
   };
-}
-
-function esDeNegocio(
-  e: ErrorDePersistencia | "PEDIDO_NO_ENCONTRADO" | "PEDIDO_CERRADO",
-): e is "PEDIDO_NO_ENCONTRADO" | "PEDIDO_CERRADO" {
-  return e === "PEDIDO_NO_ENCONTRADO" || e === "PEDIDO_CERRADO";
 }

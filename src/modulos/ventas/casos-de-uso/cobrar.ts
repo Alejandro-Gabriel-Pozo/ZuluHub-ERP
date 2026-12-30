@@ -138,6 +138,8 @@ export async function cobrarTicketEnTx(
   });
   if (!decision.ok) return decision.error === "TICKET_YA_COBRADO" ? yaCobrado() : decision;
   // Un ticket cargado a la cuenta de un cliente (CC-2) se cobra con su cobranza en el libro (CC-3): sin el puerto no se cobra, porque quedaría el cargo en el libro Y el cobro en la caja sin saldarlo.
+  // Cargado a una habitación (DEC-RES-101): no es plata del bar; se cobra con la estadía.
+  if (ticket.cargadoAEstadiaId !== null) return err("TICKET_CARGADO_A_HABITACION");
   if (ticket.cargadoAParteId !== null && opciones.cuentaCorriente === undefined) {
     return err("CUENTA_CORRIENTE_NO_DISPONIBLE");
   }

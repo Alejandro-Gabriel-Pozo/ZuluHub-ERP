@@ -171,7 +171,7 @@ export type LibroDeProveedores = Readonly<{
   ): Promise<Resultado<readonly (string | null)[], CodigoDelLibroDeProveedores>>;
   /** Los pagos a cuenta VIGENTES (con algo imputado) contra el cargo del comprobante: lo que impide pagarlo por el atajo de la factura completa o anularlo. Vacío si ninguno. */
   pagosACuentaImputadosAlComprobante(
-    tx: TxDeCompras,
+    tx: TxDeCompras | TxDeConsultasDeCompras,
     contexto: ContextoOperativo,
     entrada: Readonly<{ comprobanteId: string }>,
   ): Promise<Resultado<readonly string[], CodigoDelLibroDeProveedores>>;
@@ -340,7 +340,10 @@ export type DependenciasDeConsultasDeCompras = Readonly<{
   /** La lectura de los saldos a favor del libro (CP-2a-2): la composición la arma con `saldos_de_partes`. */
   libroDeProveedores: Pick<
     LibroDeProveedores,
-    "creditosAbiertosDelProveedor" | "cargosAbiertosDelProveedor" | "aplicacionesAlComprobante"
+    | "creditosAbiertosDelProveedor"
+    | "cargosAbiertosDelProveedor"
+    | "aplicacionesAlComprobante"
+    | "pagosACuentaImputadosAlComprobante"
   >;
   /** Las salidas de caja candidatas a marcarse contra un gasto (GS-MARCA): la composición lo arma con caja. Sin él no se ofrece ninguna. */
   salidasDeCaja?: Pick<SalidasParaCompras, "candidatas" | "obtener"> | undefined;

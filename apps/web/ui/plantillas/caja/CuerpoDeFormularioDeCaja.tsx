@@ -17,6 +17,8 @@ export type PropsDeCuerpoDeFormularioDeCaja = Readonly<{
   alCancelar: () => void;
   /** «Cancelar» sale apagado (el servidor no deja cancelar hoy). Solo una ayuda: el guard decide. */
   cancelarApagado?: boolean;
+  /** Por qué «Cancelar» está apagado. */
+  motivoDeCancelar?: string | undefined;
   /** Hay un pedido en vuelo o verificándose: los dos botones ignoran el toque. */
   ocupado: boolean;
   enCurso: boolean;
@@ -45,6 +47,7 @@ export function CuerpoDeFormularioDeCaja({
   textoDeCancelar,
   alCancelar,
   cancelarApagado = false,
+  motivoDeCancelar,
   ocupado,
   enCurso,
   incierto,
@@ -84,6 +87,7 @@ export function CuerpoDeFormularioDeCaja({
               enviando={ocupado}
               deshabilitado={cancelarApagado && !ocupado}
               alTocar={alCancelar}
+              motivo={motivoDeCancelar}
             >
               {textoDeCancelar}
             </Boton>

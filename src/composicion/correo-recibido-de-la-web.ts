@@ -1,6 +1,7 @@
 import { crearLectorDeCorreoRecibido } from "../adaptadores/correo/correo-recibido";
 import {
   leerConfiguracionDeRecepcion,
+  leerEmpresaDeRecepcion,
   leerServidorDeAutenticacion,
 } from "./configuracion-de-recepcion";
 import type { Conexiones } from "./conexiones";
@@ -12,7 +13,7 @@ import {
   type FuenteDeEntorno,
 } from "./entorno";
 import { perezoso } from "./perezoso";
-import { crearRecepcionDeCorreoDeRespuesta } from "./respuestas-de-pedidos";
+import { crearRecepcionDeCorreoDeRespuesta, crearRecepcionDeRebote } from "./respuestas-de-pedidos";
 
 /**
  * La recepción de las respuestas por correo vista desde la web (tramo 4, C4): junta el secreto del webhook, el lector de la API de Resend, la puerta pública (buscar el pedido por token) y la ingesta con el contexto de sistema. Nada se lee al importar: cada pieza valida sus
@@ -46,10 +47,18 @@ export function armarCorreoRecibido(
       publica: () => conexiones.transaccionesPublicas(),
       ingesta: { transacciones: conexiones.transaccionesDeApp() },
       dominioDeRespuestas: configuracion().dominioDeRespuestas,
+      empresaDeRecepcion: empresaDeRecepcion(),
       ahora,
       alDescartar: (motivo) => {
         registrar(`[correo-recibido] correo descartado: ${motivo}`);
       },
+    }),
+  );
+  const rebote = perezoso(() =>
+    crearRecepcionDeRebote({
+      publica: () => conexiones.transaccionesPublicas(),
+      ingesta: { transacciones: conexiones.transaccionesDeApp() },
+      ahora,
     }),
   );
   /** Nunca lanza: sin servidor configurado (o con uno que no sirve) la autenticidad queda DESCONOCIDA. */
@@ -60,12 +69,21 @@ export function armarCorreoRecibido(
       return null;
     }
   };
+  /** Nunca lanza: sin declararla (o mal escrita) el correo sin pedido se descarta. */
+  const empresaDeRecepcion = (): string | null => {
+    try {
+      return leerEmpresaDeRecepcion(valoresDeLaPieza(fuente(), "empresa-de-recepcion"));
+    } catch {
+      return null;
+    }
+  };
   return {
     atender: (pedido: Request): Promise<Response> =>
       atenderCorreoRecibido(pedido, {
         secreto: () => configuracion().secretoDelWebhook,
         lector,
         recibir,
+        rebote,
         servidorDeAutenticacion,
         ahora,
         registrar,

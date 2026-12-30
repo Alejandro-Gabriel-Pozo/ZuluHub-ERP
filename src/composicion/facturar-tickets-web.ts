@@ -1,3 +1,4 @@
+import type { ClientePropuesto } from "./cliente-propuesto";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
@@ -28,6 +29,11 @@ export type DependenciasDeFacturarTicketsWeb = Readonly<{
   casosDeUso: () => ReturnType<Web["casosDeUsoDeVentas"]>;
   consultas: () => ReturnType<Web["consultasDeVentas"]>;
   respuesta: DependenciasDeRespuesta;
+  /** El cliente que la factura propone (el de la venta). */
+  clientePropuesto: (
+    contexto: ContextoOperativo,
+    parteId: string | null,
+  ) => Promise<ClientePropuesto | null>;
 }>;
 
 type ErrorDeVentasDeFacturar = Readonly<{ error: string; causa?: unknown }>;
@@ -43,6 +49,10 @@ const esFallida = (e: unknown): e is ErrorDeVentasDeFacturar & Readonly<{ causa:
  * empresa que no opera con su texto, lo demás como inesperado. `FACTURACION_FALLIDA` en sí no es un texto: la persona ve lo que fiscal dijo.
  */
 function aErrorDeFacturar(error: unknown): unknown {
+  // La venta ya está cargada a mano: se dice qué hacer (0275).
+  if ((error as { error?: unknown } | string) === "COBRO_EN_FACTURA_CARGADA") {
+    return { codigo: "VENTAS_COBRO_EN_FACTURA_CARGADA" };
+  }
   return traducirErrorFiscal(esFallida(error) ? error.causa : error);
 }
 
@@ -135,6 +145,7 @@ export type TicketParaEmitirParaLaPantalla = Readonly<{
     alicuota: string;
     importe: string;
   }>[];
+  clientePropuesto: ClientePropuesto | null;
 }>;
 
 export function ticketParaEmitir(
@@ -146,8 +157,16 @@ export function ticketParaEmitir(
     d.respuesta,
     crudo,
     entradaDeTicketParaEmitir,
-    async (entrada) => alResultado(await d.consultas().ticketParaFacturar(contexto, entrada)),
+    async (entrada) => {
+      const r = await d.consultas().ticketParaFacturar(contexto, entrada);
+      if (!r.ok) return err(aErrorDeFacturar(r.error));
+      return ok({
+        ...r.valor,
+        clientePropuesto: await d.clientePropuesto(contexto, r.valor.clienteParteId),
+      });
+    },
     (t) => ({
+      clientePropuesto: t.clientePropuesto,
       ticketId: t.ticketId,
       numero: t.numero,
       numeroDeCorreccion: t.numeroDeCorreccion,

@@ -16,6 +16,10 @@ export type { ErrorDeConsultaDeComandas } from "./consultas/consultas";
 export { enviarACocinaEnTx, pedirQueSalgaEnTx } from "./casos-de-uso/envios";
 export { exigirClave } from "./casos-de-uso/comun";
 export { anularItemEnviadoEnTx } from "./casos-de-uso/anulaciones";
+export {
+  anularYRegistrarEnTx,
+  type EntradaDeAnularConRegistro,
+} from "./casos-de-uso/anulacion-registrada";
 export type {
   EntradaDeEnviarACocina,
   EntradaDePedirQueSalga,
@@ -61,3 +65,13 @@ export {
 } from "./persistencia/repositorios-de-comandas";
 export type { RepositorioDeEnvios } from "./persistencia/repositorio-de-envios";
 export type { RepositorioDeImpresion } from "./persistencia/repositorio-de-impresion";
+
+// La precuenta imprimible (plan B): el salón arma la foto y comandas la guarda y la imprime como cualquier otro documento.
+export {
+  registrarPrecuentaEnTx,
+  type EntradaDeRegistrarPrecuenta,
+  type SalidaDeRegistrarPrecuenta,
+} from "./casos-de-uso/precuentas";
+export type { FotoDePrecuenta, LineaDeLaFoto } from "./dominio/precuenta";
+export { huellaDeFotoDePrecuenta, huellaDeRenglones } from "./dominio/huella";
+export { detalleDeCocinaDeConjunto } from "./dominio/envio";

@@ -417,6 +417,7 @@ describe.skipIf(base === null)("comandas e impresión de la web", () => {
       lineaId: lineas[0] as string,
       cantidad: "1",
       motivo: "Error del mozo",
+      destino: "VOLVIO_O_NO_SE_PREPARO",
       avisoId: nuevoId(),
     };
     const primero = await anularUnItemEnviado(d, e.gerente, e.sucursal, pedido);

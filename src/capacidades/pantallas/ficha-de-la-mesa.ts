@@ -1,8 +1,9 @@
+import { TEXTOS_DE_ANULAR_DE_LA_MESA } from "./textos-de-anular-de-la-mesa";
 import { TEXTOS_DE_COBRAR_DE_LA_MESA } from "./textos-de-cobrar-de-la-mesa";
 import { TEXTOS_DE_VOLVER_DE_LA_MESA } from "./textos-de-volver-de-la-mesa";
 import type { FichaDePantalla } from "./ficha-de-mesas";
 import { TEXTOS_DE_CAPACIDAD } from "./textos-de-capacidad-de-la-mesa";
-import { SIN_CONSUMO } from "./textos-de-cerrar-sin-consumo";
+import { ACCIONES_DE_LA_CUENTA } from "./textos-de-acciones-de-la-cuenta";
 
 /**
  * LA FICHA DE LA PANTALLA «MESA» (SAL-B, la ficha de una mesa del salón; DDD:174: toda pantalla nueva nace con ficha). Declara lo que la pantalla ofrece: ruta y archivos, el acceso, los botones con la acción de permiso que cada uno envía, los estados y cada texto con SU uso y SU fuente. Misma forma que `ficha-de-mesas.ts` (el tipo se importa de ahí: una regla, un lugar) y la comprueba `ficha-de-la-mesa.test.ts` contra el catálogo de textos, el de permisos y el modelo, para que no se desfase. No crea acciones ni permisos: declara los que ya existen (`cuentas.*`, `comandas.enviar`, `salon.cambiar_mesa`). La hoja de producto y el buscador son los de la venta rápida (`apps/web/ui/plantillas/venta/`, con `textosDeLaVenta`); no se duplican acá. Enviar a cocina, imprimir, anular un ítem enviado, cobrar, unir y dividir son de los PR que siguen (SAL-C a SAL-E2): cuando lleguen suman sus botones a esta ficha. Sin textos pendientes: «Hay platos sin pedir» (la franja sobre «Cobrar») es de SAL-D. Previene: un botón o un texto que nadie aprobó, y una ruta que se mueve sin que la ficha lo note.
@@ -70,6 +71,7 @@ export const FICHA_DE_LA_MESA = {
     "apps/web/ui/plantillas/salon/ImpresionDelDocumento.cliente.tsx",
     "apps/web/ui/plantillas/salon/HojaDeAnularItem.cliente.tsx",
     "apps/web/ui/plantillas/salon/AnularEnLaMesa.cliente.tsx",
+    "apps/web/ui/plantillas/salon/HojaDeQuitarConMotivo.cliente.tsx",
     "apps/web/ui/plantillas/salon/useAgregarAlPedido.cliente.tsx",
     "apps/web/ui/plantillas/salon/AbrirLaMesa.cliente.tsx",
     "apps/web/ui/plantillas/salon/ComensalesDeLaCuenta.cliente.tsx",
@@ -82,7 +84,7 @@ export const FICHA_DE_LA_MESA = {
     "apps/web/ui/plantillas/salon/CobroDeLaMesa.cliente.tsx",
     "apps/web/app/s/app/(operacion)/salon/cuenta/[mesaId]/cobrar/page.tsx",
     "apps/web/ui/patrones/papel/BotonDeImprimir.cliente.tsx",
-    ...SIN_CONSUMO.archivos,
+    ...ACCIONES_DE_LA_CUENTA.archivos,
   ],
   rutas: ["/salon/cuenta/[mesaId]", "/salon/cuenta/[mesaId]/cobrar"],
   titulo: "salon.texto.admin_mesa_numero",
@@ -178,7 +180,7 @@ export const FICHA_DE_LA_MESA = {
       hace: { envia: "cuentas.anular" },
       sinPermiso: "APAGADO",
     },
-    SIN_CONSUMO.boton,
+    ...ACCIONES_DE_LA_CUENTA.botones,
     {
       id: "cambiar-de-mesa",
       texto: "salon.texto.mesa_cambiar_de_mesa",
@@ -189,7 +191,7 @@ export const FICHA_DE_LA_MESA = {
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
   textos: {
     ...TEXTOS_DE_CAPACIDAD,
-    ...SIN_CONSUMO.textos,
+    ...ACCIONES_DE_LA_CUENTA.textos,
     "salon.texto.admin_mesa_numero": {
       usos: ["título de la pantalla («Mesa 7»)", USO_DEL_MODELO],
       fuente: {
@@ -330,14 +332,7 @@ export const FICHA_DE_LA_MESA = {
     },
     "comandas.texto.anulacion_anular": { usos: [USO_DE_LA_PANTALLA], fuente: COMANDA_APROBADA },
     "comandas.texto.anulacion_motivo": { usos: [USO_DE_LA_PANTALLA], fuente: COMANDA_APROBADA },
-    "ventas.venta.cantidad": {
-      usos: ["cantidad que se anula (hoja de anular un ítem enviado)"],
-      fuente: {
-        decidio: "el dueño, 09/11/2026 (aprobó la maqueta de la venta rápida; D115)",
-        donde:
-          "Pedernal-docs 10-ux-ui, maqueta venta-rapida-v4.html (hoja de producto, campo de cantidad)",
-      },
-    },
+    ...TEXTOS_DE_ANULAR_DE_LA_MESA,
     "comandas.texto.imprimir_se_imprime_una_copia_con_la_hora_del_envio_origina": {
       usos: ["hoja que confirma una copia del papel"],
       fuente: COPIA_APROBADA,

@@ -1,5 +1,6 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { clientePropuestoEnTx, esExentoONoAlcanzado } from "./cliente-propuesto";
 import { ErrorDeValor } from "../primitivas/cantidad/errores";
 import { cantidadDesdeTexto } from "../primitivas/cantidad/cantidad";
 import { importeDesdeTexto } from "../primitivas/dinero/importe";
@@ -52,7 +53,10 @@ function comoTxDeApp(tx: object): TxDeApp {
   return tx as TxDeApp;
 }
 
-function aRenglon(r: RenglonDeFactura): Resultado<RenglonDeOrigen, "DATO_DE_FACTURA_INVALIDO"> {
+/** Lo usa también la factura de la estadía (sus consumos son renglones de ticket). */
+export function aRenglonDeOrigen(
+  r: RenglonDeFactura,
+): Resultado<RenglonDeOrigen, "DATO_DE_FACTURA_INVALIDO"> {
   if (!(CODIGOS_DE_ALICUOTA as readonly string[]).includes(r.alicuota)) {
     return err("DATO_DE_FACTURA_INVALIDO");
   }
@@ -78,7 +82,7 @@ function aEntradaDeFiscal(
   if (!receptor.ok) return err({ codigo: "RECEPTOR_INVALIDO" });
   const renglones: RenglonDeOrigen[] = [];
   for (const r of entrada.renglones) {
-    const convertido = aRenglon(r);
+    const convertido = aRenglonDeOrigen(r);
     if (!convertido.ok) return convertido;
     renglones.push(convertido.valor);
   }
@@ -113,10 +117,19 @@ export function crearFacturadorDeTickets(reglas: ReglasDeEmpresa): FacturadorDeT
     async emitirEnTx(tx, contexto, entrada) {
       const deFiscal = aEntradaDeFiscal(entrada);
       if (!deFiscal.ok) return deFiscal;
+      const cliente = await clientePropuestoEnTx(
+        comoTxDeApp(tx),
+        contexto.empresaId,
+        entrada.clienteParteId,
+      );
+      const sinElCliente =
+        cliente !== null && deFiscal.valor.receptor.documento.tipo === "SIN_IDENTIFICAR";
+      if (sinElCliente && !entrada.sinElClientePropuesto)
+        return err({ codigo: "RECEPTOR_INVALIDO" });
       const r = await emitirFacturaDeOrigenEnTx(
         comoTxDeApp(tx),
         conPersona(contexto),
-        deFiscal.valor,
+        { ...deFiscal.valor, clienteExentoONoAlcanzado: esExentoONoAlcanzado(cliente) },
         reglas,
       );
       if (!r.ok) return err(r.error as ErrorDelFacturador);
@@ -124,6 +137,7 @@ export function crearFacturadorDeTickets(reglas: ReglasDeEmpresa): FacturadorDeT
         comprobanteId: r.valor.comprobanteId,
         estado: r.valor.estado,
         yaExistia: r.valor.yaExistia,
+        ...(sinElCliente ? { sinElClienteDe: entrada.clienteParteId as string } : {}),
       });
     },
 

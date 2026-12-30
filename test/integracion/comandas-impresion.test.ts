@@ -471,6 +471,7 @@ describe.skipIf(base === null)("comandas: impresoras e impresión", () => {
         lineaId: lineas[0] as string,
         cantidad: "1",
         motivo: "Error del mozo",
+        destino: "VOLVIO_O_NO_SE_PREPARO",
         avisoId,
         rotulo: "Mesa 9",
       }),

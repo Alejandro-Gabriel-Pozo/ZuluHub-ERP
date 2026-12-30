@@ -33,6 +33,7 @@ const linea = (lineaId: string, comanda: string, descripcion: string) => ({
   importe: "100.00",
   nota: null,
   compartida: false,
+  quedaOtraParte: false,
   comanda,
   numeroDeEnvio: comanda === "ENVIADA" ? 1 : null,
   envioId: comanda === "ENVIADA" ? "e1" : null,
@@ -50,6 +51,7 @@ const dividida: FichaDeLaMesaDeLaPantalla = {
   numero: 7,
   estado: "OCUPADA",
   unidaAMesa: null,
+  cuentaDeLaDivision: null,
   cuentas: [
     cuenta(1, [linea("a", "ENVIADA", "Milanesa")]),
     cuenta(2, [linea("b", "ENVIADA", "Flan"), linea("c", "PARA_ENVIAR", "Café")]),
@@ -110,7 +112,15 @@ const acciones = () => ({
   imprimir: accion(),
   reimprimir: accion(),
   declarar: accion(),
-  papel: accion(),
+  papel: vi.fn<(pedido: unknown) => Promise<Respuesta<never>>>(() =>
+    Promise.resolve({ ok: true, dato: { ancho: 80, lineas: [] } as never }),
+  ),
+  imprimirCuenta: vi.fn(() =>
+    Promise.resolve({
+      ok: true as const,
+      dato: { precuentaId: "pre-1", numero: 1, trabajoId: "t-1", sinImpresora: true },
+    }),
+  ),
 });
 
 const pantalla = (
@@ -138,6 +148,7 @@ const pantalla = (
     }}
     rutaDeImpresoras={null}
     mesasParaUnir={null}
+    largoMaximoDelMotivo={500}
     capacidad={armarLaCapacidadDeLaMesa({ sillas: 4, ocupacion: null }, [])}
     catalogo={catalogo}
     {...extra}
@@ -181,7 +192,7 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
           cuentas: [
             cuenta(1, [
               linea("a", "ENVIADA", "Milanesa"),
-              { ...linea("s", "ENVIADA", "Picada"), compartida: true },
+              { ...linea("s", "ENVIADA", "Picada"), compartida: true, quedaOtraParte: true },
             ]),
             cuenta(2, [linea("b", "ENVIADA", "Flan")]),
           ],
@@ -206,6 +217,73 @@ describe("mesa dividida: a qué cuenta se escribe", () => {
         motivo: "se arrepintió",
       }),
     );
+  });
+
+  it("la ÚLTIMA parte en pie de un plato compartido pregunta qué pasó con el producto y manda la respuesta; mientras quede otra, no pregunta", async () => {
+    const con = async (quedaOtraParte: boolean) => {
+      const a = acciones();
+      const vista = await render(
+        pantalla(
+          a,
+          {},
+          {
+            ...dividida,
+            cuentas: [
+              cuenta(1, [
+                linea("a", "ENVIADA", "Milanesa"),
+                { ...linea("s", "ENVIADA", "Picada"), compartida: true, quedaOtraParte },
+              ]),
+              cuenta(2, [linea("b", "ENVIADA", "Flan")]),
+            ],
+          },
+        ),
+      );
+      await userEvent.click(cuentaN(1));
+      await userEvent.click(page.getByRole("button", { name: "Anular" }).nth(1));
+      await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se cayó");
+      return { a, vista, hoja: page.getByRole("dialog") };
+    };
+
+    const conOtra = await con(true);
+    expect(conOtra.hoja.getByRole("radiogroup").elements()).toHaveLength(0);
+    await userEvent.click(conOtra.hoja.getByRole("button", { name: "Anular" }));
+    expect(conOtra.a.anular).toHaveBeenCalledWith(expect.objectContaining({ destino: "" }));
+    await conOtra.vista.unmount();
+
+    const ultima = await con(false);
+    const confirmar = ultima.hoja.getByRole("button", { name: "Anular" });
+    await expect.element(confirmar).toBeDisabled();
+    await userEvent.click(ultima.hoja.getByLabelText("Se perdió o se consumió"));
+    await userEvent.click(confirmar);
+    expect(ultima.a.anular).toHaveBeenCalledWith(expect.objectContaining({ destino: "SE_PERDIO" }));
+  });
+
+  it("al reabrir la hoja de «Anular» no sigue el aviso de la apertura anterior (la cuenta cambió, u otro rechazo)", async () => {
+    const CAMBIO = "La cuenta cambió mientras la mirabas. Revisala y volvé a intentar.";
+    const a = acciones();
+    a.anular.mockResolvedValueOnce({ ok: false, error: errorDeCodigo("SALON_CUENTA_CAMBIO") });
+    await render(pantalla(a));
+    await userEvent.click(cuentaN(1));
+    const abrir = () => userEvent.click(page.getByRole("button", { name: "Anular" }).first());
+    const hoja = page.getByRole("dialog");
+    await abrir();
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "se cayó");
+    await userEvent.click(hoja.getByLabelText("Se perdió o se consumió"));
+    await userEvent.click(hoja.getByRole("button", { name: "Anular" }));
+    // La hoja se cierra y el motivo queda en la pantalla.
+    await expect.element(page.getByText(CAMBIO)).toBeInTheDocument();
+    expect(hoja.elements()).toHaveLength(0);
+    await abrir();
+    await expect.element(hoja).toBeInTheDocument();
+    expect(page.getByText(CAMBIO).elements()).toHaveLength(0);
+
+    // Un rechazo que deja la hoja abierta: al cancelarla y volver a abrirla tampoco sigue.
+    a.anular.mockResolvedValueOnce({ ok: false, error: errorDeCodigo("SALON_CUENTA_CAMBIO") });
+    await userEvent.fill(hoja.getByLabelText("Motivo"), "se cayó");
+    await userEvent.click(hoja.getByLabelText("Se perdió o se consumió"));
+    await userEvent.click(hoja.getByRole("button", { name: "Anular" }));
+    await abrir();
+    expect(hoja.getByText(CAMBIO).elements()).toHaveLength(0);
   });
 
   it("«Quitar» y «Enviar a cocina» van a la cuenta elegida", async () => {
@@ -313,6 +391,7 @@ describe.each([390, 1280])("cerrar sin consumo en una mesa dividida (%i px)", (a
       await userEvent.click(cuentaN(2));
       await userEvent.click(page.getByRole("button", { name: "Cerrar cuenta sin consumo" }));
       await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se fueron");
+      await userEvent.click(page.getByRole("radio", { name: "Volvió al stock o no se preparó" }));
       await userEvent.click(page.getByRole("button", { name: "Cerrar sin cobrar" }));
       const aviso = page.getByRole("region", { name: "Ítem anulado" });
       await expect.element(aviso).toBeInTheDocument();
@@ -349,6 +428,7 @@ describe.each([390, 1280])("cerrar sin consumo cuando la cuenta cambió (%i px)"
     const cerrar = async () => {
       await userEvent.click(page.getByRole("button", { name: "Cerrar cuenta sin consumo" }));
       await userEvent.fill(page.getByRole("dialog").getByLabelText("Motivo"), "se fueron");
+      await userEvent.click(page.getByRole("radio", { name: "Volvió al stock o no se preparó" }));
       await userEvent.click(page.getByRole("button", { name: "Cerrar sin cobrar" }));
     };
     await userEvent.click(cuentaN(2));
@@ -422,5 +502,37 @@ describe("mesa sin dividir", () => {
     );
     await expect.element(page.getByRole("heading", { name: "Agregar", exact: true })).toBeVisible();
     expect(page.getByRole("heading", { name: /Cuenta/ }).elements()).toHaveLength(0);
+  });
+});
+
+describe("mesa dividida: imprimir cuentas", () => {
+  const conToda: FichaDeLaMesaDeLaPantalla = { ...dividida, cuentaDeLaDivision: "madre" };
+  const papeles = (nombre: string) => page.getByRole("region", { name: nombre }).elements();
+
+  it("«Imprimir cuenta» en la tarjeta de cada cuenta y «Toda la mesa» aparte; al cambiar una cuenta se cierran su papel y el de la mesa, no el de la otra", async () => {
+    const a = acciones();
+    const vista = await render(pantalla(a, {}, conToda));
+    const deCuenta = () => page.getByRole("button", { name: "Imprimir cuenta" }).elements();
+    expect(deCuenta()).toHaveLength(2);
+    await userEvent.click(deCuenta()[0] as HTMLElement);
+    await userEvent.click(deCuenta()[1] as HTMLElement);
+    await userEvent.click(page.getByRole("button", { name: "Toda la mesa" }));
+    await vi.waitFor(() => {
+      expect(papeles("Imprimir cuenta")).toHaveLength(2);
+      expect(papeles("Toda la mesa")).toHaveLength(1);
+    });
+    expect(
+      a.imprimirCuenta.mock.calls.map(([p]: unknown[]) => (p as { cuentaId: string }).cuentaId),
+    ).toEqual(["c1", "c2", "madre"]);
+    const cambiada: FichaDeLaMesaDeLaPantalla = {
+      ...conToda,
+      cuentas: [
+        cuenta(1, [linea("a", "ENVIADA", "Milanesa")]),
+        cuenta(2, [linea("b", "ENVIADA", "Flan"), linea("d", "PARA_ENVIAR", "Café")]),
+      ],
+    };
+    await vista.rerender(pantalla(a, {}, cambiada));
+    expect(papeles("Imprimir cuenta")).toHaveLength(1);
+    expect(papeles("Toda la mesa")).toHaveLength(0);
   });
 });

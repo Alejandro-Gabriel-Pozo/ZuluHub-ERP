@@ -1,0 +1,10 @@
+{
+  "id": "DEC-PAN-147",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "El detalle del informe de anulaciones dice «Qué pasó con el producto»: volvió al stock o no se preparó, o se perdió o se consumió.",
+  "que_cambia": "Columna solo en los productos. Una anulación enviada sin ese registro dice «Sin dato»; lo quitado sin enviar y la parte de un plato que sigue en cocina quedan vacíos (criterio aceptado por el orquestador).",
+  "donde": "Dueño 25/12/2026 14:22 (autorizaciones-del-dueno.md, A-75); criterio de «Sin dato»: orquestador, 26/12/2026."
+}

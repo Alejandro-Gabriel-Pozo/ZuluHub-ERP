@@ -184,9 +184,42 @@ describe.skipIf(base === null)(
       expect(await cuentasAbiertas()).toBe(0);
       expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
 
+      // Recargar con el cobro hecho: se ve lo que quedó, no «no permitida», y no hay con qué cobrar de nuevo (DEC-VEN-165).
+      await pagina.reload();
+      await pagina.getByText("Cobrado", { exact: true }).waitFor();
+      await pagina.getByText("Ticket N.º 1").waitFor();
+      expect(await pagina.getByRole("button", { name: "Cobrar", exact: true }).count()).toBe(0);
+      expect(await contar("ticket")).toBe(1);
+
       await pagina.getByRole("button", { name: "Volver", exact: true }).click();
       await pagina.waitForURL(`${mundo.url}/salon`);
       await pagina.getByText("Libre", { exact: true }).first().waitFor();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("IMPRIMIR CUENTA: doble toque es UNA precuenta que no cobra ni cierra; al abrir el cobro queda como mostrada y, si se agrega algo, avisa que la cuenta cambió", async () => {
+      const antes = await contar("precuenta");
+      await mesaConPedido(20, 9, 6);
+      await enviarYRecargar();
+      await pagina.getByRole("button", { name: "Imprimir cuenta" }).dblclick();
+      // Sin impresora de tickets en este mundo: se ofrece verla en pantalla.
+      await pagina.getByText("No hay impresoras").waitFor();
+      await pagina.getByRole("button", { name: "Ver en pantalla" }).click();
+      await pagina.getByText("No válido como factura").first().waitFor();
+      expect(await contar("precuenta")).toBe(antes + 1);
+      expect(await cuentasAbiertas()).toBeGreaterThan(0);
+
+      await agregarOtroProducto(/^Café/);
+      await pagina.getByRole("heading", { name: "Para enviar" }).waitFor();
+      await enviarYRecargar();
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.waitForURL(/\/cobrar$/);
+      await pagina
+        .getByText("La cuenta cambió desde que se imprimió. Imprimila de nuevo antes de cobrar.")
+        .waitFor();
+      expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.getByText("Cobrado", { exact: true }).waitFor();
       expect(vigilante.tomar()).toEqual([]);
     });
 
@@ -262,6 +295,10 @@ describe.skipIf(base === null)(
       const movimientos = await contar("movimiento_caja");
       await pagina.getByRole("button", { name: "Anular", exact: true }).click();
       const cuadro = pagina.getByRole("dialog");
+      // Antes de confirmar se avisa que la mesa no se vuelve a abrir (DEC-VEN-156).
+      await cuadro
+        .getByText("Si anulás este cobro, la mesa no se vuelve a abrir.", { exact: false })
+        .waitFor();
       await cuadro
         .getByRole("button", { name: "Anular y devolver el dinero", exact: true })
         .click();
@@ -320,6 +357,17 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
       await pagina.getByText("Cobrado", { exact: true }).waitFor();
       expect(await pagina.getByText("Mesa cobrada").count()).toBe(0);
+      // Recargar la parte recién cobrada: sigue su ticket y no se ofrece cobrarla de nuevo; la otra parte sigue pendiente (DEC-VEN-165).
+      await pagina.reload();
+      await pagina.getByText("Cobrado", { exact: true }).waitFor();
+      expect(await pagina.getByRole("button", { name: "Cobrar", exact: true }).count()).toBe(0);
+      // Anular una parte avisa antes de confirmar (DEC-VEN-156); se cancela y no se anula nada.
+      await pagina.getByRole("button", { name: "Anular", exact: true }).click();
+      await pagina
+        .getByRole("dialog")
+        .getByText("Es una parte de una mesa dividida.", { exact: false })
+        .waitFor();
+      await pagina.getByRole("dialog").getByRole("button", { name: "Cancelar" }).click();
       await pagina.getByRole("button", { name: "Volver a las cuentas", exact: true }).click();
       await pagina.getByText("Cuenta 1 · $ 800,00 · Cobrada").waitFor();
       await pagina.getByText("Cuenta 2 · $ 500,00 · Pendiente").waitFor();
@@ -440,6 +488,7 @@ describe.skipIf(base === null)(
       await pagina.getByRole("button", { name: "Anular" }).click();
       const anular = pagina.getByRole("dialog");
       await anular.getByLabel("Motivo", { exact: true }).fill("Se arrepintió");
+      await anular.getByRole("radio", { name: "Volvió al stock o no se preparó" }).check();
       await anular.getByRole("button", { name: "Anular" }).click();
       await anular
         .getByText(
@@ -459,6 +508,10 @@ describe.skipIf(base === null)(
       const confirmar = cierre.getByRole("button", { name: "Cerrar sin cobrar" });
       expect(await confirmar.isDisabled()).toBe(true);
       await cierre.getByLabel("Motivo", { exact: true }).fill("Se fueron sin comer");
+      // El plato ya fue a cocina: hay que decir qué pasó (como al anular uno).
+      expect(await confirmar.isDisabled()).toBe(true);
+      await cierre.getByRole("radio", { name: "Volvió al stock o no se preparó" }).check();
+      await expect.poll(() => confirmar.isDisabled()).toBe(false);
       for (const tamano of [CELULAR, { width: 1280, height: 900 }]) {
         await pagina.setViewportSize(tamano);
         expect(await violacionesGravesDeAxe(pagina)).toEqual([]);

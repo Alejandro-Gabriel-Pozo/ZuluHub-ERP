@@ -28,19 +28,25 @@ import {
 import {
   GASTO_VACIO,
   armarElPedidoDelGasto,
-  conElImporteEnPesos,
   gastoParaCotizar,
   type GastoEscrito,
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
+import { AvisoDeCbuFaltante, type AvisoDeCbu } from "../proveedor/AvisoDeCbuFaltante";
+import { conConfirmado, conElImporteEnPesos, useConfirmaciones } from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
+import type { AccionesDePuntoDeVenta } from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDePantallaDeNuevoGasto = Readonly<{
+  /** 0281: avisa si el proveedor elegido no tiene CBU cargado. */
+  avisoDeCbu?: AvisoDeCbu | null | undefined;
   /** Los textos de la factura (los mismos de «Nueva compra»: el comprobante es el mismo bloque). */
   textos: TextosDeNuevaCompra;
   deGastos: TextosDeGastos;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
   /** Los rubros ACTIVOS de la empresa (`gastos.registrar`) y las sucursales que se pueden elegir para repartir. */
   rubros: readonly RubroParaElegir[];
   sucursales: readonly SucursalParaElegir[];
@@ -72,9 +78,11 @@ export function PantallaDeNuevoGasto({
   textos,
   deGastos,
   hoy,
+  puntosDeVenta,
   rubros,
   sucursales,
   buscarProveedores,
+  avisoDeCbu,
   agregarProveedor,
   puedeAgregarProveedor,
   cotizarGasto,
@@ -110,10 +118,8 @@ export function PantallaDeNuevoGasto({
     proveedor === null ? null : armarElPedidoDelGasto(proveedor.id, gasto, pideCuit, cuentas.dato);
 
   const { estado } = envio;
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
-  // El rechazo por repartir ya se ve junto al total: abajo no se repite y el aviso se trae a la vista.
-  const porRepartir =
-    estado.tipo === "rechazado" && estado.rechazo.codigo === cuentas.dato?.rechazo?.codigo;
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
   const editable = !envio.enCurso && !incierto && !hecho;
@@ -139,7 +145,7 @@ export function PantallaDeNuevoGasto({
 
   const tocar = () => {
     if (!editable || pedido === null) return;
-    comprar(pedido);
+    confirmar(pedido.proveedorId, (c) => comprar(conConfirmado(pedido, "gasto", c)));
   };
 
   // Lo escrito contra la pantalla recién abierta; ni que el período se haya tocado a mano ni las marcas internas del motivo son datos (solo su texto). Guardado, se apaga antes de salir a la ficha.
@@ -176,6 +182,7 @@ export function PantallaDeNuevoGasto({
           anuncio={anuncioDeResultados(opcionesDeProveedor.length, textos.sinResultados)}
           deshabilitado={!editable}
         />
+        <AvisoDeCbuFaltante proveedorId={proveedor?.id} aviso={avisoDeCbu} />
         {puedeAgregarProveedor ? (
           <Boton
             ancho="completo"
@@ -191,6 +198,8 @@ export function PantallaDeNuevoGasto({
       </div>
 
       <BloqueDeGasto
+        puntosDeVenta={puntosDeVenta}
+        proveedorId={proveedor?.id ?? null}
         gasto={gasto}
         alCambiar={(nuevo) => {
           setGasto(nuevo);
@@ -200,7 +209,6 @@ export function PantallaDeNuevoGasto({
         sucursales={sucursales}
         cuentas={cuentas.dato}
         pideElMotivo={pideElMotivo}
-        rechazadoPorRepartir={porRepartir ? estado : null}
         pideCuit={pideCuit}
         textos={textos}
         deGastos={deGastos}
@@ -208,7 +216,7 @@ export function PantallaDeNuevoGasto({
         deshabilitado={!editable}
       />
 
-      {estado.tipo === "rechazado" && !pideElMotivo && !porRepartir ? (
+      {estado.tipo === "rechazado" ? (
         <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {estado.tipo !== "rechazado" && cuentas.error !== null ? (

@@ -10,6 +10,10 @@
       "capacidad": null,
       "efecto": "LECTURA"
     },
+    "informe_de_anulaciones.ver": {
+      "capacidad": null,
+      "efecto": "LECTURA"
+    },
     "cuentas.abrir": {
       "capacidad": null,
       "efecto": "CREA_AMPLIA"

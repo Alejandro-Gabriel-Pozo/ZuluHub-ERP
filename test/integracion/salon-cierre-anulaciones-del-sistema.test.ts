@@ -189,6 +189,7 @@ describe.skipIf(base === null)("cierre: lo que anula el sistema no es una anulac
         cantidad: "1",
         motivo: "Se cayó el plato",
         avisoId: nuevoId(),
+        destino: "VOLVIO_O_NO_SE_PREPARO",
       }),
     );
     expect(await anulaciones()).toBe(1);
@@ -212,6 +213,7 @@ describe.skipIf(base === null)("cierre: lo que anula el sistema no es una anulac
           cantidad: "1",
           motivo,
           avisoId: nuevoId(),
+          destino: "VOLVIO_O_NO_SE_PREPARO",
         }),
         await m.salon.cerrarSinConsumo(e.gerente, {
           sucursalDeTrabajo: e.sucursal,

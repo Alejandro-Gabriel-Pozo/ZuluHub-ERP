@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { DocumentoAImprimir } from "./ImpresionDelDocumento.cliente";
+import type { PedidoDeAnular } from "./HojaDeAnularItem.cliente";
 
 type Accion<R> = (pedido: unknown) => Promise<Respuesta<R>>;
 
@@ -102,14 +103,20 @@ export function useCocinaDeLaMesa(
       );
     },
     /** Anular un ítem ya enviado: el aviso a cocina sale por el mismo camino de impresión. */
-    anular: (
-      pedido: Readonly<{ lineaId: string; cantidad: string; motivo: string }>,
-      titulo: string,
-      alTerminar: () => void,
-    ) => {
+    anular: (pedido: PedidoDeAnular, titulo: string, alTerminar: () => void) => {
       if (cuentaId === null) return;
       const i = intento(intentoDelAviso, JSON.stringify(pedido));
-      void ejecutar(acciones.anular, { cuentaId, ...pedido, avisoId: i.id }, (dato) => {
+      // La cuenta cambió (la otra mitad del plato se anuló mientras tanto): se cierra la hoja y se recarga, así vuelve a abrirse preguntando.
+      const anular: typeof acciones.anular = async (p) => {
+        const respuesta = await acciones.anular(p);
+        if (!respuesta.ok && respuesta.error.codigo === "SALON_CUENTA_CAMBIO") {
+          intentoDelAviso.current = null;
+          alTerminar();
+          recargar();
+        }
+        return respuesta;
+      };
+      void ejecutar(anular, { cuentaId, ...pedido, avisoId: i.id }, (dato) => {
         intentoDelAviso.current = null;
         alTerminar();
         if (!dato.yaExistia && dato.trabajoId !== "") {

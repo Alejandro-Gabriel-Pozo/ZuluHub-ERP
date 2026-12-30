@@ -6,16 +6,16 @@ import {
   calcularLasLineas,
   cuentasAbiertasPorAncla,
   esUuid,
+  quedaOtraParteEnPie,
   type CuentaAbiertaDeAncla,
 } from "../../ventas/publico";
 import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
 import { ANCLA_DE_MESA } from "../casos-de-uso/cuenta-de-mesa";
 import { estadoDeMesa, type EstadoDeMesa } from "../dominio/estado-de-mesa";
-import type { CuentaDeLaFicha, FichaDeMesa, LineaDeLaFicha } from "./ficha-de-mesa";
+import { armarLineaDeLaFicha, type CuentaDeLaFicha, type FichaDeMesa } from "./ficha-de-mesa";
 import type { FiguraDeSalon } from "../persistencia/repositorio-de-figuras";
 import type { Mesa } from "../persistencia/repositorio-de-mesas";
-import { crearConsultaDeCapacidad } from "./capacidad";
-import { crearConsultaDeCerradasSinConsumo } from "./sin-consumo";
+import { crearConsultasSueltas } from "./consultas-sueltas";
 import { previo, type ErrorDeConsultaDeSalon } from "./previo";
 import type { DependenciasDeConsultasDeSalon } from "./contrato";
 import {
@@ -68,8 +68,7 @@ export type EntradaDeListarMesas = Readonly<{
 
 export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSalon) {
   return {
-    ...crearConsultaDeCapacidad(dependencias),
-    ...crearConsultaDeCerradasSinConsumo(dependencias),
+    ...crearConsultasSueltas(dependencias),
     /** La lista de administración de las mesas de la sucursal, por número (sin las desactivadas salvo que se pidan). */
     listarMesas: (contexto: ContextoOperativo, entrada: EntradaDeListarMesas): Promise<R<Mesa[]>> =>
       dependencias.transacciones.ejecutar<Mesa[], ErrorDeConsultaDeSalon>(
@@ -257,7 +256,6 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           return ok(filas.filter(pasa));
         },
       ),
-
     /**
      * La ficha de una mesa: su cuenta (o las cuentas hijas de una división) con, por línea vigente, su estado de comanda (para enviar, espera o enviada
      * con su número de envío) y «De la mesa N» si el ítem vino de una unión. Los importes salen de la MISMA función pura que calcula el ticket.
@@ -329,32 +327,20 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
             [...unidas.values()].map((u) => u.mesaOrigenId),
           );
           const numeroDeOrigen = new Map(mesasDeOrigen.map((x) => [x.id, x.numero]));
-          const lineasFicha: LineaDeLaFicha[] = vigentes.map((l) => {
-            const f = filas.get(l.id);
-            const enviada = f?.envioId !== undefined && f.envioId !== null;
-            return {
-              lineaId: l.id,
-              posicion: l.posicion,
-              descripcion: l.descripcion,
-              varianteNombre: l.varianteNombre,
-              cantidad: l.cantidad,
-              precioUnitario: l.precioUnitario,
-              pasoDeCantidad: l.pasoDeCantidad,
+          const platos = await tx.cuentas.partesCompartidas(
+            empresaId,
+            vigentes.map((l) => l.id),
+          );
+          const lineasFicha = vigentes.map((l) =>
+            armarLineaDeLaFicha(l, {
+              comanda: filas.get(l.id),
               importe: importes.get(l.id) ?? "0.00",
-              nota: f?.nota ?? null,
-              compartida: l.importeFijo !== null,
-              comanda: enviada
-                ? "ENVIADA"
-                : (f?.salida ?? "AHORA") === "DESPUES"
-                  ? "ESPERA"
-                  : "PARA_ENVIAR",
-              numeroDeEnvio: f?.numeroDeEnvio ?? null,
-              envioId: f?.envioId ?? null,
+              quedaOtraParte: quedaOtraParteEnPie(platos.get(l.id), l.id),
               deLaMesa: unidas.has(l.id)
                 ? (numeroDeOrigen.get(unidas.get(l.id)?.mesaOrigenId ?? "") ?? null)
                 : null,
-            };
-          });
+            }),
+          );
           const enviadas = lineasFicha.filter((x) => x.comanda === "ENVIADA").length;
           if (!c.cobrada) {
             paraElEstado.push({ pendientes: lineasFicha.length - enviadas, envios: enviadas });
@@ -382,6 +368,7 @@ export function crearConsultasDeSalon(dependencias: DependenciasDeConsultasDeSal
           estado,
           unidaAMesa,
           cuentas,
+          cuentaDeLaDivision: cuentas.some((c) => c.parte !== null) ? (abierta?.id ?? null) : null,
           sillas: mesa.sillas,
           ocupacion:
             ocupacion === null

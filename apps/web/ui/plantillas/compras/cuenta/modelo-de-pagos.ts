@@ -108,6 +108,8 @@ export type FacturaAbiertaDeLaConsulta = Readonly<{
   numero: number | null;
   vencimientoDePago: string | null;
   pendiente: string;
+  pagosImputados?: readonly string[] | undefined;
+  pedidoCerrado?: string | null | undefined;
 }>;
 
 /** Las facturas abiertas con el nombre armado («Factura A 0001-00000123») y el vencimiento con formato; lo que no tiene tipo o número se nombra con una raya (nunca se inventa). */
@@ -120,5 +122,7 @@ export function facturasParaElegir(facturas: readonly FacturaAbiertaDeLaConsulta
         : nombreDe({}, f.tipo as TipoVisible, numeroImpreso(f.puntoDeVenta, f.numero)),
     vence: f.vencimientoDePago === null ? null : formatearFecha(f.vencimientoDePago),
     pendiente: f.pendiente,
+    pagosImputados: f.pagosImputados,
+    pedidoCerrado: f.pedidoCerrado ?? null,
   }));
 }

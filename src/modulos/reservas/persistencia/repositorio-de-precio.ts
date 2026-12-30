@@ -20,6 +20,7 @@ const COLUMNAS = [
   "motivo_de_cortesia",
   "liquidacion_id",
   "no_dormida_por_pacto_id",
+  "tipo_vendido_id",
 ] as const;
 
 type Fila = {
@@ -36,6 +37,7 @@ type Fila = {
   motivo_de_cortesia: string | null;
   liquidacion_id: string | null;
   no_dormida_por_pacto_id: string | null;
+  tipo_vendido_id: string | null;
 };
 
 const aRenglon = (f: Fila): Renglon => ({
@@ -53,6 +55,7 @@ const aRenglon = (f: Fila): Renglon => ({
   motivoDeCortesia: f.motivo_de_cortesia,
   liquidacionId: f.liquidacion_id,
   noDormidaPorPactoId: f.no_dormida_por_pacto_id,
+  tipoVendidoId: f.tipo_vendido_id,
 });
 
 export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDePrecio {
@@ -114,6 +117,7 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
             origen_del_precio: r.origenDelPrecio,
             motivo_de_cortesia: r.motivoDeCortesia,
             no_dormida_por_pacto_id: r.noDormidaPorPactoId,
+            tipo_vendido_id: r.tipoVendidoId,
           })),
         )
         .returning(COLUMNAS)
@@ -176,6 +180,17 @@ export function crearRepositorioDePrecio(db: Kysely<ReservasDb>): RepositorioDeP
         .execute();
       return filas.length;
     },
+    async productosQueTuvo(empresa, estadiaId) {
+      const filas = await db
+        .selectFrom("renglon_pactado")
+        .select("producto_id")
+        .distinct()
+        .where("empresa_id", "=", empresa)
+        .where("estadia_id", "=", estadiaId)
+        .execute();
+      return filas.map((f) => f.producto_id);
+    },
+
     async productoAnulado(empresa, estadiaId) {
       const f = await db
         .selectFrom("renglon_pactado")

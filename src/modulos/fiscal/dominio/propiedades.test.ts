@@ -322,7 +322,7 @@ type Evento =
   | { tipo: "CERRAR"; solicitud: 1 | 2; desenlace: DesenlaceDeAutorizacion }
   | { tipo: "RECONCILIAR"; informa: -1 | 0 | 1 | 2 | 3; vencida: boolean }
   /** `desfase`: cuánto se aleja el último de ARCA del que la serie tiene, hacia atrás o hacia adelante. */
-  | { tipo: "RESINCRONIZAR"; desfase: -2 | -1 | 0 | 1 | 7; viejo: boolean };
+  | { tipo: "RESINCRONIZAR"; desfase: -2 | -1 | 0 | 1 | 7 };
 
 const evento: fc.Arbitrary<Evento> = fc.oneof(
   fc.record({
@@ -347,7 +347,6 @@ const evento: fc.Arbitrary<Evento> = fc.oneof(
   fc.record({
     tipo: fc.constant("RESINCRONIZAR" as const),
     desfase: fc.constantFrom(-2 as const, -1 as const, 0 as const, 1 as const, 7 as const),
-    viejo: fc.boolean(),
   }),
 );
 
@@ -386,9 +385,9 @@ describe("numeración: propiedades", () => {
             }
           } else {
             const deArca = antes.ultimoNumero + BigInt(e.desfase);
-            const r = resincronizarSerie(antes, e.viejo ? deArca - 1n : deArca, deArca);
-            // Solo sale una bloqueada, con el dato fresco, y nunca hacia atrás.
-            expect(r.ok).toBe(antes.estado === "BLOQUEADA" && !e.viejo && e.desfase >= 0);
+            const r = resincronizarSerie(antes, deArca);
+            // Solo sale una bloqueada y nunca hacia atrás.
+            expect(r.ok).toBe(antes.estado === "BLOQUEADA" && e.desfase >= 0);
             if (r.ok) {
               serie = r.valor;
               expect(verificarSecuencia(desde, numeros).ok).toBe(true);

@@ -1,0 +1,190 @@
+import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
+import { exigirPerilla, type ErrorDePerilla } from "../../../capacidades/planes/derechos";
+import type { ClavePerilla } from "../../../capacidades/planes/perillas";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { importeAJson, importeATexto, type ImporteJson } from "../../../primitivas/dinero/importe";
+import { huellaDeComando } from "../../../primitivas/libro/publico";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { LecturaDeDerechosDeUso } from "../../../puertos/derechos-de-uso";
+import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
+import {
+  dejarConstancia,
+  ES_UUID,
+  exigirLaSucursal,
+  prepararCaso,
+  type ErrorPrevio,
+} from "./comun";
+import type { TxDeReservas } from "./contrato";
+import { bloquearCuentaYEstadia, saldoDeLaEstadia, superaElSaldo } from "./cuenta-en-tx";
+import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
+import type { ErrorDeReservas } from "./errores";
+import type { MedioDelCobro, SenaParaReservas } from "./puertos-de-cobro";
+import { traducirErrores } from "./traducir";
+
+export type EntradaDeRegistrarCobro = Readonly<{
+  /** Lo genera la pantalla por intento: es el id del cobro y la clave de idempotencia. */
+  id: string;
+  estadiaId: string;
+  /** La caja abierta donde entra la plata. */
+  cajaId: string;
+  cobros: readonly MedioDelCobro[];
+}>;
+
+export type SalidaDeRegistrarCobro = Readonly<{
+  cobroId: string;
+  ingresoId: string;
+  total: ImporteJson;
+  yaEstaba: boolean;
+}>;
+
+/** La transacción del cobro, además, lee lo que el plan enciende. */
+export type TxDeCobroDeReservas = TxDeReservas &
+  Readonly<{ derechos: Pick<LecturaDeDerechosDeUso, "deLaEmpresa"> }>;
+
+export type DependenciasDeCobroDeReservas<Tx extends TxDeCobroDeReservas, E> = Readonly<{
+  transacciones: Transacciones<Tx>;
+  reglas: ReglasDeEmpresa;
+  sena: SenaParaReservas<Tx, E>;
+}>;
+
+/** Qué se pidió, para reconocer la repetición: la misma clave con otro pedido es `CLAVE_REUTILIZADA`. */
+const huellaDelPedido = (e: EntradaDeRegistrarCobro): string =>
+  huellaDeComando(
+    "COBRO_DE_ESTADIA",
+    [e.estadiaId.toLowerCase(), e.cajaId.toLowerCase()],
+    e.cobros.map((c) => [
+      c.medioDePagoId.toLowerCase(),
+      c.cuentaDeCobroId?.toLowerCase() ?? "",
+      c.importe.monto,
+      c.importe.moneda,
+      c.datos?.cupon ?? "",
+      c.datos?.ultimos4 ?? "",
+      c.datos?.marcaDeTarjetaId ?? "",
+      String(c.datos?.cuotas ?? ""),
+      c.datos?.dni ?? "",
+    ]),
+  );
+
+/**
+ * Cobrar la seña de una estadía (guard `reservas.registrar_cobro`, y el de Caja `ingresos_de_dinero.registrar` que exige la pieza de la seña; la sucursal en el alcance; la caja abierta): la plata
+ * entra a la caja, queda como seña del cliente y atada a la estadía, todo junto o nada. No se cobra una estadía cancelada o que no se presentó, ni sin cliente, ni más que el saldo (una noche sin
+ * precio no se cobra), y solo si el plan de la empresa enciende `cobro_de_senas`. Repetición (`YA_ESTABA`): el mismo id con el mismo pedido devuelve lo hecho. Concurrencia: la cuenta y la estadía se toman `FOR UPDATE`; dos cobros a la vez se serializan.
+ */
+export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
+  d: DependenciasDeCobroDeReservas<Tx, E>,
+) {
+  type Fallo = ErrorDeReservas | ErrorPrevio | ErrorDePerilla<ClavePerilla> | E;
+  return async function registrarCobroDeEstadia(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeRegistrarCobro,
+  ): Promise<Resultado<SalidaDeRegistrarCobro, Fallo | ErrorDePersistencia>> {
+    if (![entrada.id, entrada.estadiaId, entrada.cajaId].every((v) => ES_UUID.test(v))) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
+    const id = entrada.id.toLowerCase();
+    const huella = huellaDelPedido(entrada);
+    const correr = () =>
+      d.transacciones.ejecutar(
+        { contexto },
+        async (tx): Promise<Resultado<SalidaDeRegistrarCobro, Fallo>> => {
+          const previo = await prepararCaso(
+            tx,
+            contexto,
+            d.reglas,
+            DECLARACIONES_DE_COBRO.registrarCobroDeEstadia.accion,
+          );
+          if (!previo.ok) return previo;
+          const persona = previo.valor.persona;
+          const tomadas = await bloquearCuentaYEstadia(tx, contexto, entrada.estadiaId);
+          if (!tomadas.ok) return err(tomadas.error as ErrorDeReservas);
+          const { estadia, cuenta } = tomadas.valor;
+          const alcance = await exigirLaSucursal(tx, contexto, estadia.sucursalId);
+          if (!alcance.ok) return alcance;
+          const hecho = await tx.cobrosDeEstadia.porId(contexto.empresaId, id);
+          if (hecho !== null) {
+            if (hecho.huella !== huella) return err("CLAVE_REUTILIZADA");
+            const ingreso = await tx.movimientosDeDinero.obtener(
+              contexto.empresaId,
+              hecho.ingresoId,
+            );
+            if (ingreso === null) throw new Error("un cobro sin su ingreso de dinero");
+            return ok({
+              cobroId: id,
+              ingresoId: hecho.ingresoId,
+              total: importeAJson(ingreso.importe),
+              yaEstaba: true,
+            });
+          }
+          // Después de reconocer la repetición: apagarlo no impide saber que un cobro ya hecho entró.
+          const incluido = exigirPerilla(
+            await tx.derechos.deLaEmpresa(contexto),
+            "cobro_de_senas",
+            { empresaId: contexto.empresaId },
+          );
+          if (!incluido.ok) return incluido;
+          if (estadia.estado === "CANCELADA" || estadia.estado === "NO_SHOW") {
+            return err("ESTADIA_CERRADA");
+          }
+          if (estadia.parteId === null) return err("CLIENTE_NO_IDENTIFICADO");
+          // Lo que falta pagar, ANTES de cobrar: la cuenta más las noches pactadas sin pasar, menos lo ya cobrado.
+          const enLaCuenta =
+            cuenta === null
+              ? "0.00"
+              : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
+          const sinPasar = (
+            await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id)
+          ).filter((r) => r.liquidacionId === null);
+          const cobrados: string[] = [];
+          for (const c of await tx.cobrosDeEstadia.deLaEstadia(contexto.empresaId, estadia.id)) {
+            if (c.anulado) continue;
+            const ingreso = await tx.movimientosDeDinero.obtener(contexto.empresaId, c.ingresoId);
+            if (ingreso === null) throw new Error("un cobro sin su ingreso de dinero");
+            cobrados.push(importeATexto(ingreso.importe));
+          }
+          const saldo = saldoDeLaEstadia(enLaCuenta, sinPasar, cobrados);
+          const sena = await d.sena.registrarEnTx(tx, contexto, persona, {
+            clave: id,
+            clienteId: estadia.parteId,
+            cajaId: entrada.cajaId,
+            cobros: entrada.cobros,
+          });
+          if (!sena.ok) return sena;
+          const s = sena.valor;
+          // Sin fila propia pero con el ingreso hecho: esa clave ya se usó para otro cobro.
+          if (s.yaExistia) return err("CLAVE_REUTILIZADA");
+          if (s.sucursalId !== estadia.sucursalId) return err("SUCURSAL_FUERA_DE_ALCANCE");
+          const total = importeATexto(s.total);
+          // La plata ya está en esta transacción: al devolver el error se deshace entera.
+          if (superaElSaldo(saldo, total)) return err("COBRO_SUPERA_EL_SALDO");
+          await tx.cobrosDeEstadia.insertar(contexto.empresaId, {
+            id,
+            sucursalId: estadia.sucursalId,
+            estadiaId: estadia.id,
+            clienteId: estadia.parteId,
+            ingresoId: s.ingresoId,
+            asientoId: s.asientoId,
+            huella,
+            cobradoPor: persona,
+            cobradoEn: contexto.ahora,
+          });
+          await dejarConstancia(tx, contexto, persona, {
+            accion: "COBRO_DE_ESTADIA_REGISTRADO",
+            entidad: "estadia",
+            entidadId: estadia.id,
+            despues: { cobroId: id, ingresoId: s.ingresoId, total },
+          });
+          return ok({
+            cobroId: id,
+            ingresoId: s.ingresoId,
+            total: importeAJson(s.total),
+            yaEstaba: false,
+          });
+        },
+      );
+    return traducirErrores(await d.sena.repetirSiOtroGano(correr), [
+      "CLAVE_REUTILIZADA",
+      "ESTADIA_CERRADA",
+      "COBRO_SUPERA_EL_SALDO",
+    ]);
+  };
+}

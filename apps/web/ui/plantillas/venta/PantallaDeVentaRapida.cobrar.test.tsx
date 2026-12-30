@@ -8,6 +8,8 @@ import {
   type TicketAnulado,
   type VentaCobrada,
 } from "../cobrar/modelo-de-cobro";
+import { textosDeCargarALaHabitacion } from "../cobrar/textos-de-cargar-a-la-habitacion";
+import { ProveedorDeCargaALaHabitacion } from "../cobrar/useVentaSinCobro.cliente";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { PantallaDeVentaRapida } from "./PantallaDeVentaRapida.cliente";
 import type { CotizacionDeLaVenta } from "./modelo-de-la-cuenta";
@@ -78,31 +80,37 @@ async function pantalla(
     total?: string;
     preparado?: CobroPreparado;
     rutaParaAbrirLaCaja?: string | null;
+    conHabitaciones?: boolean;
   } = {},
 ) {
   const cobrar = vi.fn<(p: unknown) => Promise<Respuesta<VentaCobrada>>>(() =>
     Promise.resolve({ ok: true, dato: VENTA }),
   );
   const anular = vi.fn<(p: unknown) => Promise<Respuesta<TicketAnulado>>>();
+  const carga = opciones.conHabitaciones
+    ? { habitaciones: [], confirmar: vi.fn(), textos: textosDeCargarALaHabitacion() }
+    : undefined;
   await render(
-    <PantallaDeVentaRapida
-      secciones={secciones}
-      productos={[medialuna]}
-      textos={textosDeLaVenta()}
-      cotizar={() => Promise.resolve({ ok: true, dato: cotizacion(opciones.total ?? "800.00") })}
-      cobro={
-        opciones.conCobro === false
-          ? undefined
-          : {
-              preparado: opciones.preparado ?? LISTO,
-              textos: textosDeCobrar(),
-              cobrar,
-              anular,
-              imprimir: vi.fn(),
-              rutaParaAbrirLaCaja: opciones.rutaParaAbrirLaCaja ?? null,
-            }
-      }
-    />,
+    <ProveedorDeCargaALaHabitacion carga={carga}>
+      <PantallaDeVentaRapida
+        secciones={secciones}
+        productos={[medialuna]}
+        textos={textosDeLaVenta()}
+        cotizar={() => Promise.resolve({ ok: true, dato: cotizacion(opciones.total ?? "800.00") })}
+        cobro={
+          opciones.conCobro === false
+            ? undefined
+            : {
+                preparado: opciones.preparado ?? LISTO,
+                textos: textosDeCobrar(),
+                cobrar,
+                anular,
+                imprimir: vi.fn(),
+                rutaParaAbrirLaCaja: opciones.rutaParaAbrirLaCaja ?? null,
+              }
+        }
+      />
+    </ProveedorDeCargaALaHabitacion>,
   );
   return { cobrar };
 }
@@ -177,6 +185,25 @@ describe("VentaRapida con cobro", () => {
     await expect
       .element(page.getByRole("link", { name: "Abrir caja" }))
       .toHaveAttribute("href", "/caja");
+    await expect.element(cobrarBoton()).toBeDisabled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("en un hotel, sin caja la venta rápida no carga a la habitación y lo dice: se hace desde una mesa", async () => {
+    await pantalla({
+      preparado: { estado: "ABRIR_LA_CAJA" },
+      rutaParaAbrirLaCaja: "/caja",
+      conHabitaciones: true,
+    });
+    await agregarUna();
+    await expect
+      .element(
+        page.getByText(
+          "Para cobrar, primero abrí la caja. Si es para una habitación, cargalo desde una mesa.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(page.getByText("Abrí la caja para cobrar")).not.toBeInTheDocument();
     await expect.element(cobrarBoton()).toBeDisabled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });

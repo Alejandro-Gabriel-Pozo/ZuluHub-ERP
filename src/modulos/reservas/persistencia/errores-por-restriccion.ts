@@ -1,3 +1,6 @@
+import { ERRORES_DE_FACTURA_T } from "./errores-de-factura-t";
+import { ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION } from "./errores-de-facturacion-por-restriccion";
+
 /**
  * Restricción de la base → error de negocio (ADR-004) de los tipos de habitación y las habitaciones (0168, 0172, 0173 y 0175). Una prueba compara este mapa con las restricciones reales de las once
  * tablas y con las que lanzan sus disparadores: no puede faltar ni sobrar ninguna. `NO_TRADUCIDA`: red de seguridad sin error de negocio (la decide antes el dominio o el caso de uso);
@@ -318,11 +321,52 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   cargo_persona_del_contexto: "NO_TRADUCIDA",
   cargo_nace_vivo: "NO_TRADUCIDA",
   cargo_cuenta_cerrada: "CUENTA_CERRADA",
+  // 0254: los consumos a la habitación (quien carga es ventas; su mapa traduce los suyos).
+  cargo_ticket_fkey: "NO_TRADUCIDA",
+  cargo_forma_ck: "NO_TRADUCIDA",
+  cargo_por_ticket_uk: "NO_TRADUCIDA",
+  cargo_estadia_no_en_casa: "NO_TRADUCIDA",
+  cargo_de_su_ticket: "NO_TRADUCIDA",
+  consumo_cargo_coherente: "NO_TRADUCIDA",
   cargo_de_su_renglon: "NO_TRADUCIDA",
   cargo_inverso_exacto: "NO_TRADUCIDA",
   cargo_inmutable: "NO_TRADUCIDA",
   cargo_coherente: "NO_TRADUCIDA",
   renglon_cargado_coherente: "NO_TRADUCIDA",
+  ...ERRORES_DE_FACTURA_T,
+  // La factura de la estadía y de la seña (0301 y 0303).
+  ...ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION,
+  // El cobro de la seña de una estadía (0259).
+  cobro_de_reserva_pkey: "CLAVE_REUTILIZADA",
+  cobro_de_reserva_ingreso_uk: "NO_TRADUCIDA",
+  cobro_de_reserva_asiento_uk: "NO_TRADUCIDA",
+  cobro_de_reserva_empresa_fkey: "NO_TRADUCIDA",
+  cobro_de_reserva_estadia_fkey: "NO_TRADUCIDA",
+  cobro_de_reserva_cliente_fkey: "NO_TRADUCIDA",
+  cobro_de_reserva_ingreso_fkey: "NO_TRADUCIDA",
+  cobro_de_reserva_asiento_fkey: "NO_TRADUCIDA",
+  cobro_de_reserva_cobrado_por_fkey: "NO_TRADUCIDA",
+  cobro_de_reserva_huella_ck: "NO_TRADUCIDA",
+  cobro_de_reserva_aislamiento: "NO_TRADUCIDA",
+  cobro_de_reserva_persona_del_contexto: "NO_TRADUCIDA",
+  cobro_de_reserva_estadia_viva: "ESTADIA_CERRADA",
+  cobro_de_reserva_cliente_de_la_estadia: "NO_TRADUCIDA",
+  cobro_de_reserva_ingreso_de_la_sucursal: "NO_TRADUCIDA",
+  cobro_de_reserva_sena_de_su_ingreso: "NO_TRADUCIDA",
+  cobro_de_reserva_tope: "COBRO_SUPERA_EL_SALDO",
+  cobro_de_reserva_con_tope: "COBRO_SUPERA_EL_SALDO",
+  cobro_de_reserva_id_empresa_estadia_uk: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_pkey: "CLAVE_REUTILIZADA",
+  anulacion_de_cobro_de_reserva_cobro_uk: "COBRO_YA_ANULADO",
+  anulacion_de_cobro_de_reserva_empresa_fkey: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_cobro_fkey: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_anulado_por_fkey: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_motivo_ck: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_aislamiento: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_persona_del_contexto: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_caja: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_libro: "NO_TRADUCIDA",
+  renglon_pactado_tipo_vendido_fkey: "NO_TRADUCIDA",
   estadia_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
   ocupacion_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
 };

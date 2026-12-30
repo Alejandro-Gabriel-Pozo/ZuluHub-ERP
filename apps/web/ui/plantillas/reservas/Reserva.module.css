@@ -109,6 +109,14 @@
   color: var(--color-texto-suave);
 }
 
+/* El «sí o no» de consumos con lo que haya que saber debajo. */
+.consumos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+}
+
 .acciones {
   display: flex;
   flex-wrap: wrap;
@@ -228,4 +236,63 @@
 /* La lista de «Vincular cliente»: sin el margen del navegador, separada como el resto de la ventana. */
 .habitaciones-a-vincular {
   margin: 0;
+}
+
+/* La cuenta de la estadía. Un renglón: la fecha a la izquierda y el importe a la derecha; si no entran, el importe baja y sigue a la derecha. La descripción va debajo. */
+.renglon {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espacio-2);
+  overflow-wrap: anywhere;
+}
+
+.importe {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.detalle {
+  flex-basis: 100%;
+  color: var(--color-texto-suave);
+}
+
+.encabezado {
+  margin: 0;
+  font-size: var(--tipo-tamano-grande);
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.ahora {
+  font-weight: var(--tipo-peso-fuerte);
+}
+
+.ahora .detalle {
+  font-weight: normal;
+}
+
+.despues {
+  color: var(--color-texto-suave);
+}
+
+.separadas {
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-borde);
+}
+
+.saldo {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espacio-2);
+  margin: 0;
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-borde);
+  font-size: var(--tipo-tamano-grande);
+}
+
+/* Cuando el renglón del saldo mide menos que un importe de millones (letra muy grande en un celular angosto), el importe pasa a la letra base en vez de partirse entre sus cifras o correr la pantalla. */
+@container (max-width: 9.5em) {
+  .saldo > .importe {
+    font-size: var(--tipo-tamano-base);
+  }
 }

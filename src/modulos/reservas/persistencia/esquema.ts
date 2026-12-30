@@ -1,11 +1,12 @@
 import type { Generated } from "kysely";
+import type { EsquemaDeFacturaT } from "./esquema-de-factura-t";
 
 /**
  * Las tablas de los tipos de habitación y las habitaciones (Reservas, PR-1; migración 0168), de los bloqueos con su ocupación de agenda (migración 0172) de las estadías (migración 0173) y de los armados y las camas (migración 0175). En la base se llaman por su forma general (`categoria_de_recurso`, `recurso`) porque
  * la reserva de otros recursos (una cabaña, una sala) va a reusarlas; acá el módulo las nombra como las ve el hotel. Las fechas (`date`) y las horas (`time`) se leen como texto
  * (`::text`): la conexión no tiene intérprete para esos tipos y una fecha civil nunca pasa por `Date`. La versión, la hora de cambio y la identidad las cuidan los disparadores.
  */
-export type ReservasDb = {
+export type ReservasDb = EsquemaDeFacturaT & {
   categoria_de_recurso: {
     id: string;
     empresa_id: string;
@@ -109,6 +110,8 @@ export type ReservasDb = {
   estadia: {
     id: string;
     empresa_id: string;
+    /** 0254: se puede cargar consumos del bar a la habitación (viene en sí). */
+    permite_consumos: Generated<boolean>;
     sucursal_id: string;
     recurso_id: string;
     entrada: string;
@@ -249,6 +252,7 @@ export type ReservasDb = {
     anulado_por_pacto_id: string | null;
     motivo_de_anulacion: string | null;
     no_dormida_por_pacto_id: string | null;
+    tipo_vendido_id: string | null;
     liquidacion_id: Generated<string | null>;
     creado_en: Generated<Date>;
   };
@@ -292,8 +296,11 @@ export type ReservasDb = {
     folio_id: string;
     origen: string;
     estadia_id: string;
-    renglon_id: string;
-    producto_id: string;
+    /** Los dos van en las noches y son nulos en un consumo (`cargo_forma_ck`). */
+    renglon_id: string | null;
+    producto_id: string | null;
+    /** Solo en un consumo: el ticket del bar (0254). */
+    ticket_id: string | null;
     /** `numeric(18,2)`: se lee como texto (`::text`). */
     importe: string;
     moneda: Generated<string>;
@@ -303,6 +310,87 @@ export type ReservasDb = {
     cargado_en: Date;
     anula_cargo_id: string | null;
     anulado_por_id: string | null;
+    creado_en: Generated<Date>;
+  };
+  /** 0301: una factura pedida desde una estadía y los cargos que cubre. Solo alta. */
+  facturacion_de_estadia: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    folio_id: string;
+    estadia_id: string;
+    /** Nulo cuando las señas facturadas cubren todo: no hay factura en cero (0303). */
+    comprobante_id: string | null;
+    huella: string;
+    hecha_por: string;
+    hecha_en: Date;
+    creado_en: Generated<Date>;
+  };
+  factura_de_sena: {
+    id: Generated<string>;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    comprobante_id: string;
+    alicuota: string | null;
+    /** La fija la base. */
+    vuelta: Generated<number>;
+    huella: string;
+    hecha_por: string;
+    hecha_en: Date;
+    creado_en: Generated<Date>;
+  };
+  sena_descontada: {
+    empresa_id: string;
+    facturacion_id: string;
+    folio_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    /** El renglón del comprobante que se redujo; 0 si la facturación no tiene comprobante. */
+    posicion: number;
+    importe: string;
+    /** La fija la base. */
+    vuelta: Generated<number>;
+    creado_en: Generated<Date>;
+  };
+  cargo_facturado: {
+    empresa_id: string;
+    sucursal_id: string;
+    facturacion_id: string;
+    folio_id: string;
+    estadia_id: string;
+    cargo_id: string;
+    /** La fija la base. */
+    vuelta: Generated<number>;
+    /** Nulo en un consumo. */
+    origen_del_tipo: string | null;
+    creado_en: Generated<Date>;
+  };
+  /** 0259: el vínculo de cada cobro de seña con su estadía. El importe es el del ingreso de Caja. */
+  cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cliente_parte_id: string;
+    ingreso_id: string;
+    asiento_id: string;
+    huella: string;
+    cobrado_por: string;
+    cobrado_en: Date;
+    creado_en: Generated<Date>;
+  };
+  /** 0288: la anulación de un cobro de seña (solo alta; una por cobro). */
+  anulacion_de_cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    motivo: string;
+    anulado_por: string;
+    anulado_en: Date;
     creado_en: Generated<Date>;
   };
 };

@@ -108,6 +108,18 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     marcadores: ["numero"],
   },
   // Encargo S5 (`orquestacion-ola-1.md`), decisión 57 (`catalogo-y-niveles-maqueta.md:1333`) y el prototipo `listado.html` (`index.html:11`): el título de la lista y el enlace que lleva a ella.
+  // Dueño, 25/12/2026 (textos de la factura de la estadía, texto 7), elegido para este caso el 29/12/2026 (respuestas 13 d y e; acta A-94, DEC-FIS-084).
+  "fiscal.pantalla.estadia_ya_facturada": {
+    porDefecto:
+      "Otra persona ya facturó o está facturando esta estadía. Mirá la factura en la lista de comprobantes.",
+    largoMaximo: 120,
+  },
+  // Dueño, 29/12/2026 (acta A-111, D3; DEC-FIS-098): al sacar al cliente que la factura proponía. La clave dice «validar» porque el catálogo rechaza todo nombre que contenga «firma».
+  "fiscal.pantalla.validar_sin_cliente": {
+    porDefecto: "Esta venta es de {cliente}. ¿La facturás sin nombre?",
+    marcadores: ["cliente"],
+    largoMaximo: 160,
+  },
   "fiscal.pantalla.pendientes_titulo": { porDefecto: "Pendientes de facturar" },
   // Decisión 175 (lo menos posible) y el patrón del aviso vacío de `listado.html`; el vacío de comprobantes («Todavía no emitiste comprobantes») sería falso acá.
   "fiscal.pantalla.pendientes_vacio": { porDefecto: "No hay ventas pendientes de facturar" },
@@ -125,5 +137,17 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
     marcadores: ["importe"],
     usos: "pendiente",
     fuente: { decision: "DEC-FIS-094" },
+  },
+  // La columna «Motivo» de «Pendientes de facturar» y «Lista para facturar»: dueño 29/12/2026, punto 13 c (acta A-94; DEC-FIS-074 y DEC-FIS-087).
+  "fiscal.pantalla.pendientes_rotulo_motivo": { porDefecto: "Motivo" },
+  "fiscal.pantalla.pendientes_lista_para_facturar": { porDefecto: "Lista para facturar" },
+  // Dueño 29/12/2026, acta A-103 punto 1 (DEC-FIS-083).
+  "fiscal.pantalla.pendientes_sena_sin_facturar": { porDefecto: "Seña sin facturar" },
+  // Dueño 28/12/2026, texto 2 de la factura de la estadía (acta A-84; DEC-FIS-069).
+  "fiscal.pantalla.pendientes_falta_pasar": {
+    porDefecto:
+      "Falta pasar a la cuenta: {noches}. La factura de la estadía espera esa carga. Pasalas vos, o pedíselo a alguien con el permiso «Pasar las noches a la cuenta».",
+    marcadores: ["noches"],
+    largoMaximo: 200,
   },
 } as const;

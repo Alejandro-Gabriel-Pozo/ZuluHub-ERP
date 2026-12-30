@@ -37,7 +37,11 @@ const EXTENSION = /\.([A-Za-z0-9]{1,5})$/;
  * `LARGO_MAXIMO_DEL_NOMBRE_DE_ARCHIVO` conservando la extensión y, si queda vacío o sin letras, es un nombre neutro derivado del tipo («Archivo.pdf»). Siempre devuelve un nombre que la base acepta.
  */
 export function nombreDeArchivoParaMostrar(nombre: string, tipo: TipoDeArchivo): string {
-  const neutro = `Archivo.${EXTENSION_POR_TIPO[tipo]}`;
+  return nombreNormalizado(nombre, `Archivo.${EXTENSION_POR_TIPO[tipo]}`);
+}
+
+/** La misma limpieza para cualquier archivo (también el que llega por correo y se rechaza, que no tiene tipo): con `neutro` si no queda un nombre. */
+export function nombreNormalizado(nombre: string, neutro: string): string {
   const limpio = Array.from(nombre.normalize("NFC"), (c) =>
     soloCaracteresPermitidosDeCatalogo(c) && c !== " " ? c : " ",
   )

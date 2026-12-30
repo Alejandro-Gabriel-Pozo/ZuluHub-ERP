@@ -22,7 +22,13 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
  * Textos: «Ticket N.º» y «Total» son los aprobados del papel (E7 §10, `imprimir.html:298/300`, decisión 120), antes en `comandas/dominio/documento.ts`.
  * Falla cerrada: una cantidad que no se puede mostrar (un tercio) o una fecha o un importe que no se pueden mostrar no sacan un papel a medias.
  */
-export const TEXTOS_DEL_TICKET = { ticket: "Ticket N.º", total: "Total" } as const;
+export const TEXTOS_DEL_TICKET = {
+  ticket: "Ticket N.º",
+  total: "Total",
+  // Un ticket cargado a una habitación (dueño, 25/12/2026, DEC-RES-112): «Habitación {habitación} · {titular}» y «Firma». La firma es respaldo, no requisito.
+  habitacion: "Habitación",
+  firma: "Firma",
+} as const;
 
 export type ErrorDelPapelDelTicket =
   "CANTIDAD_NO_MOSTRABLE" | "FECHA_INVALIDA" | "IMPORTE_NO_MOSTRABLE";
@@ -46,6 +52,8 @@ export type FichaParaElTicket = Readonly<{
   fechaNegocio: FechaCivil;
   lineas: readonly RenglonParaElTicket[];
   total: string;
+  /** Solo si el ticket se cargó a una habitación. */
+  habitacion?: Readonly<{ habitacion: string; titular: string }> | undefined;
 }>;
 
 export function documentoDeTicket(
@@ -90,6 +98,18 @@ export function documentoDeTicket(
   lineas.push(SEPARADOR);
   for (const l of dosColumnas(TEXTOS_DEL_TICKET.total, total.valor)) {
     lineas.push({ ...l, estilo: "NEGRITA" });
+  }
+  if (ficha.habitacion !== undefined) {
+    const { habitacion, titular } = ficha.habitacion;
+    lineas.push(
+      SEPARADOR,
+      ...envolver(`${TEXTOS_DEL_TICKET.habitacion} ${habitacion} · ${titular}`, columnas, "NORMAL"),
+      // Dos renglones en blanco para firmar, la raya y la palabra.
+      { texto: " ", estilo: "NORMAL" },
+      { texto: " ", estilo: "NORMAL" },
+      SEPARADOR,
+      ...envolver(TEXTOS_DEL_TICKET.firma, columnas, "NORMAL"),
+    );
   }
   return ok({ ancho: opciones.ancho, lineas });
 }

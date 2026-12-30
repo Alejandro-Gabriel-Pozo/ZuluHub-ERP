@@ -1,13 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
 /**
- * El archivo `"use server"` de «Usuarios» (`apps/web/app/s/app/acciones-de-usuarios.ts`, tramos U2 y U3): fino a propósito. Exporta seis funciones asíncronas y delega en `servidor/usuarios.ts`.
+ * El archivo `"use server"` de «Usuarios» (`apps/web/app/s/app/acciones-de-usuarios.ts`, tramos U2 y U3): fino a propósito. Exporta siete funciones asíncronas y delega en `servidor/usuarios.ts`.
  * El id de la invitación o de la persona llega del `.bind` (Next lo cifra), NO del formulario: aunque el formulario traiga otro, se usa el ligado. Las de invitaciones no redirigen; desactivar tampoco
  * (se queda en la pantalla y vuelve a pedirla) y no acepta ni rol ni email del navegador.
  */
 vi.mock("server-only", () => ({}));
 const delegadas = vi.hoisted(() => ({ llamadas: [] as unknown[][] }));
 vi.mock("../../apps/web/servidor/usuarios", () => ({
+  guardarElNombreDeUnUsuario: (...args: unknown[]) => {
+    delegadas.llamadas.push(["nombre", ...args]);
+    return Promise.resolve({ error: null });
+  },
   invitarAUnUsuario: (...args: unknown[]) => {
     delegadas.llamadas.push(["invitar", ...args]);
     return Promise.resolve({ estado: "HECHO" });
@@ -44,10 +48,11 @@ import * as acciones from "../../apps/web/app/s/app/acciones-de-usuarios";
 const INICIAL = { estado: "INICIAL" } as const;
 
 describe("las acciones de servidor de «Usuarios» expuestas a Next", () => {
-  it("exporta solo las seis, asíncronas", () => {
+  it("exporta solo las siete, asíncronas", () => {
     expect(Object.keys(acciones).sort()).toEqual([
       "asignarSucursalesAccion",
       "desactivarUsuarioAccion",
+      "editarNombreAccion",
       "invitarUsuarioAccion",
       "reactivarUsuarioAccion",
       "reenviarInvitacionAccion",
@@ -80,6 +85,14 @@ describe("las acciones de servidor de «Usuarios» expuestas a Next", () => {
       ["reenviar", "el-ligado"],
       ["revocar", "el-ligado"],
     ]);
+  });
+
+  it("el nombre para mostrar usa la persona y la versión que ligó la página, no las del formulario", async () => {
+    delegadas.llamadas.length = 0;
+    const datos = new FormData();
+    datos.set("personaId", "la-del-formulario");
+    await acciones.editarNombreAccion("persona-1", 3, { error: null }, datos);
+    expect(delegadas.llamadas).toEqual([["nombre", "persona-1", 3, datos]]);
   });
 
   it("desactivar delega SOLO con el id que ligó la página, sin el estado anterior", async () => {

@@ -5,6 +5,8 @@ export const PERMISOS_DE_VENTAS = {
   // Ventas (e4 §3.14, tabla exacta de S4). Anular línea, anular cuenta y corregir ticket: decisión 155, el operador
   // puede, todo auditado.
   "ventas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Dueño, 25/12/2026 (DEC-IDE-015): aparte de `ventas.ver`; el operador no.
+  "informe_de_anulaciones.ver": ["GERENTE", "ADMINISTRADOR"],
   "cuentas.abrir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.agregar_linea": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.cerrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],

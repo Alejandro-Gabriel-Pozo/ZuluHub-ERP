@@ -17,13 +17,14 @@ export const MODULO_DE_ADMINISTRACION = {
   requiere: [],
   usaSiExiste: [],
   datosRequeridos: [],
-  implementadoPor: ["modulos/identidad", "modulos/empresas", "modulos/fiscal"],
+  implementadoPor: ["modulos/identidad", "modulos/empresas", "modulos/fiscal", "modulos/listas"],
   acciones: {
     "usuarios.invitar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "usuarios.reenviar_invitacion": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "usuarios.apagar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "usuarios.ver": { capacidad: null, efecto: "LECTURA" },
     "usuarios.asignar_sucursales": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "usuarios.editar_nombre": { capacidad: null, efecto: "CREA_AMPLIA" },
     "usuarios.revocar_invitacion": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     // H4b T4 (roles propios): solo el gerente (piso SOLO_GERENTE de 0097). Crear y editar un rol crean o amplían; archivar cierra; reactivar es una opción de editar (pide `roles.editar`).
     // `usuarios.asignar_rol` llega con el caso de uso que asigna (T4b-2); su piso ya está en 0097.
@@ -44,6 +45,8 @@ export const MODULO_DE_ADMINISTRACION = {
     "gerencia.aceptar_traspaso": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "gerencia.rechazar_traspaso": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "modulos.ver": { capacidad: null, efecto: "LECTURA" },
+    // Los motivos de negocio de la empresa (0290): la lista la adapta cada empresa; no depende de un plan.
+    "motivos.administrar": { capacidad: null, efecto: "CREA_AMPLIA" },
     "permisos.ver_propios": { capacidad: null, efecto: "LECTURA" },
     // H7 fiscal §C (T5): la configuración fiscal del gerente. Vive acá y no en `facturacion` porque son los
     // `datosRequeridos` de la facturación: si dependieran de ella (que cada empresa tiene que activar), el gerente nunca podría

@@ -27,7 +27,7 @@ describe("ficha de la pantalla «Usuarios»", () => {
       expect(t.usos.length).toBeGreaterThan(0);
       expect(t.fuente.decidio).toMatch(/dueño/);
       expect(t.fuente.decidio).not.toMatch(/orquestador|SIN_APROBAR/i);
-      expect(t.fuente.donde).toMatch(/Pedernal-docs|DDD/);
+      expect(t.fuente.donde).toMatch(/Pedernal-docs|DDD|DEC-IDE-\d{3}/);
     }
   });
 
@@ -37,12 +37,12 @@ describe("ficha de la pantalla «Usuarios»", () => {
       expect(def.usos).not.toBe("pendiente");
       expect(def.usos.length).toBeGreaterThan(0);
       expect(def.fuente).toMatchObject({
-        decision: expect.stringMatching(/^DEC-\d{4}$/) as string,
+        decision: expect.stringMatching(/^DEC-(\d{4}|IDE-\d{3})$/) as string,
       });
     }
   });
 
-  it("sus botones son los de invitar, enviar, reenviar, revocar, desactivar (que abre un cuadro y lo confirma), reactivar (un enlace al formulario de invitar), guardar sucursales y guardar el rol, cada uno con su permiso, y sin permiso ninguno se dibuja; los dos estados son el mensaje genérico", () => {
+  it("sus botones son los de invitar, enviar, reenviar, revocar, desactivar (que abre un cuadro y lo confirma), reactivar (un enlace al formulario de invitar), guardar el nombre, las sucursales y el rol, cada uno con su permiso, y sin permiso ninguno se dibuja; los dos estados son el mensaje genérico", () => {
     const botones: readonly Readonly<{ id: string; hace: unknown; sinPermiso: string }>[] =
       FICHA_DE_USUARIOS.botones;
     expect(botones.map((b) => [b.id, b.hace, b.sinPermiso])).toEqual([
@@ -53,6 +53,7 @@ describe("ficha de la pantalla «Usuarios»", () => {
       ["desactivar", "abre-el-cuadro", "AUSENTE"],
       ["confirmar-desactivar", { envia: "usuarios.apagar" }, "AUSENTE"],
       ["reactivar", { navega: "/cuenta/usuarios/invitar" }, "AUSENTE"],
+      ["guardar-nombre", { envia: "usuarios.editar_nombre" }, "AUSENTE"],
       ["guardar-sucursales", { envia: "usuarios.asignar_sucursales" }, "AUSENTE"],
       ["guardar-rol", { envia: "usuarios.asignar_rol" }, "AUSENTE"],
     ]);

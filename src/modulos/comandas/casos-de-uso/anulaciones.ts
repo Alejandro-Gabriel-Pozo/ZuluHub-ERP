@@ -18,6 +18,7 @@ import {
   cuentaPorId,
   idDerivado,
   lineaPorId,
+  quedaOtraParteEnPie,
   MOTIVO_DEL_SISTEMA,
 } from "../../ventas/publico";
 import { rotuloDeEnvio } from "../dominio/envio";
@@ -37,9 +38,6 @@ import { accionesDeCaso } from "../../../capacidades/permisos/declaracion";
 import { DECLARACIONES } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeComandas>;
-
-/** Hasta cuántos conflictos de serialización se repite una anulación (el repetido es seguro: ids derivados). */
-const REINTENTOS_AL_ANULAR = 10;
 
 /** Los motivos INTERNOS (códigos de máquina, no son textos de pantalla; E7 S-5): quitar un ítem que todavía no se mandó a cocina. */
 export const MOTIVO_SIN_ENVIAR = MOTIVO_DEL_SISTEMA.SIN_ENVIAR;
@@ -124,9 +122,7 @@ export async function anularItemEnviadoEnTx(
 
   // Un plato compartido: mientras quede otra parte en pie, anular una no avisa a cocina (el plato se sigue haciendo).
   const plato = (await tx.cuentas.partesCompartidas(empresaId, [linea.id])).get(linea.id);
-  const quedaOtraParte = (plato?.partes ?? []).some(
-    (p) => p.lineaId !== linea.id && p.lineaEstado === "VIGENTE" && p.cuentaEstado !== "ANULADA",
-  );
+  const quedaOtraParte = quedaOtraParteEnPie(plato, linea.id);
   // Repetir la anulación de una parte que no dejó aviso: la línea ya está anulada con este motivo.
   if (plato !== undefined && linea.motivoDeAnulacion === entrada.motivo.trim()) {
     return ok(sinAviso(entrada.avisoId, true));
@@ -263,19 +259,8 @@ const exigirLoDeclarado = (
   tx: TxDeComandas,
   contexto: ContextoOperativo,
   dependencias: DependenciasDeComandas,
-  caso: "anularItemEnviado" | "quitarSinEnviar",
+  caso: "quitarSinEnviar",
 ) => prepararComando(tx, contexto, dependencias.reglas, accionesDeCaso(DECLARACIONES[caso]));
-
-async function anularItem(
-  tx: TxDeComandas,
-  dependencias: DependenciasDeComandas,
-  contexto: ContextoOperativo,
-  entrada: EntradaDeAnularItemEnviado,
-): Promise<R<SalidaDeAnularItemEnviado>> {
-  const persona = await exigirLoDeclarado(tx, contexto, dependencias, "anularItemEnviado");
-  if (!persona.ok) return persona;
-  return anularItemEnviadoEnTx(tx, contexto, persona.valor, entrada);
-}
 
 /** La línea con el resto de una anulación parcial ya hecha (para devolverla al repetir): la que se derivó del aviso. */
 async function buscarResto(
@@ -294,36 +279,33 @@ async function renglonDeSalidaDe(
   empresaId: ContextoOperativo["empresaId"],
   lineaId: string,
 ): Promise<Renglon | null> {
-  let actual = lineaId;
-  for (let i = 0; i < 20; i++) {
-    const encontrado = await tx.envios.renglonDeSalida(empresaId, actual);
+  for (const origen of await tx.cuentas.ascendenciaDe(empresaId, lineaId as never)) {
+    const encontrado = await tx.envios.renglonDeSalida(empresaId, origen);
     if (encontrado !== null) return encontrado.renglon;
-    const copia = await tx.cuentas.copiaDe(empresaId, actual as never);
-    if (copia === null) return null;
-    actual = copia.lineaOrigenId;
   }
   return null;
 }
 
-export function armarAnularItemEnviado(dependencias: DependenciasDeComandas) {
-  return async function anularItemEnviado(
-    contexto: ContextoOperativo,
-    entrada: EntradaDeAnularItemEnviado,
-  ): Promise<R<SalidaDeAnularItemEnviado>> {
-    const resultado = await dependencias.transacciones.ejecutar(
-      { contexto, reintentos: REINTENTOS_AL_ANULAR },
-      (tx) => anularItem(tx, dependencias, contexto, entrada),
-    );
-    return traducir(resultado);
-  };
-}
+export type EntradaDeQuitarSinEnviar = Readonly<{
+  cuentaId: string;
+  lineaId: string;
+  /** Solo hace falta si la cuenta ya se mostró. */
+  motivo?: string | undefined;
+}>;
+/** `faltaElMotivo`: la cuenta ya se mostró y no vino el motivo; no se escribió nada. */
+export type SalidaDeQuitarSinEnviar = Readonly<{
+  yaEstabaQuitada: boolean;
+  faltaElMotivo?: true;
+}>;
 
-export type EntradaDeQuitarSinEnviar = Readonly<{ cuentaId: string; lineaId: string }>;
-export type SalidaDeQuitarSinEnviar = Readonly<{ yaEstabaQuitada: boolean }>;
+const DEL_SISTEMA: readonly string[] = Object.values(MOTIVO_DEL_SISTEMA);
+const seQuitoAMano = (motivo: string | null): boolean =>
+  motivo === MOTIVO_SIN_ENVIAR || (motivo !== null && !DEL_SISTEMA.includes(motivo));
 
 /**
  * `quitarSinEnviar` (E7 §3.5, D114): quitar un plato que todavía no se mandó a cocina se hace sin trámite (no se pide texto: el motivo es el código
- * interno `SIN_ENVIAR`) y no imprime nada. Con el plato ya enviado, `LINEA_YA_ENVIADA` (para eso, `anularItemEnviado`). Repetir devuelve `yaEstabaQuitada`.
+ * interno `SIN_ENVIAR`) y no imprime nada. Con la cuenta ya MOSTRADA (impresa o abierto el cobro, DEC-VEN-150) baja lo que el cliente vio: pide el motivo de una persona (dueño, 29/12/2026,
+ * DEC-SAL-028). Con el plato ya enviado, `LINEA_YA_ENVIADA` (para eso, `anularItemEnviado`). Repetir devuelve `yaEstabaQuitada`.
  */
 async function quitar(
   tx: TxDeComandas,
@@ -344,15 +326,19 @@ async function quitar(
   if (linea === null || linea.cuentaId !== cuenta.id) return err("LINEA_NO_ENCONTRADA");
   const fila = await tx.envios.filaDeComanda(empresaId, linea.id);
   if (fila !== null && fila.envioId !== null) return err("LINEA_YA_ENVIADA");
+  const escrito = entrada.motivo?.trim() ?? "";
   if (linea.estado !== "VIGENTE") {
-    return linea.motivoDeAnulacion === MOTIVO_SIN_ENVIAR
+    // Sin enviar y ya sacado por una persona (otra pantalla, u otro intento que sí entró): ya está quitado, y la pantalla relee. Lo que movió el sistema (unir, dividir, trasladar) no cuenta.
+    return seQuitoAMano(linea.motivoDeAnulacion)
       ? ok({ yaEstabaQuitada: true })
       : err("LINEA_NO_VIGENTE");
   }
+  const mostrada = await tx.cuentasMostradas.estaMostrada(empresaId, cuenta.id);
+  if (mostrada && escrito === "") return ok({ yaEstabaQuitada: false, faltaElMotivo: true });
   const anulada = await anularLineaEnTx(tx, contexto, persona.valor, {
     cuentaId: cuenta.id,
     lineaId: linea.id,
-    motivoDelSistema: MOTIVO_SIN_ENVIAR,
+    ...(mostrada ? { motivo: escrito } : { motivoDelSistema: MOTIVO_SIN_ENVIAR }),
   });
   if (!anulada.ok) return anulada;
   return ok({ yaEstabaQuitada: anulada.valor.yaEstabaAnulada });

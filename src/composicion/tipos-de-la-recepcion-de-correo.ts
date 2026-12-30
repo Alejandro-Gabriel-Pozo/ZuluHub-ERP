@@ -14,7 +14,7 @@ export type CorreoRecibido = Readonly<{
 }>;
 
 export type MotivoDeDescarte =
-  "SIN_DIRECCION_DE_RESPUESTA" | "TOKEN_DESCONOCIDO" | "PEDIDO_CERRADO" | "CORREO_ILEGIBLE";
+  "SIN_DIRECCION_DE_RESPUESTA" | "TOKEN_DESCONOCIDO" | "CORREO_ILEGIBLE";
 
 export type ResultadoDeLaRecepcion =
   | Readonly<{ tipo: "RECIBIDA"; estado: "ASIGNADA" | "SIN_ASIGNAR"; yaExistia: boolean }>

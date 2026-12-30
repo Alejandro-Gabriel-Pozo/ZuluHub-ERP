@@ -2,7 +2,8 @@ import { horaParaMostrar } from "../../../../../src/primitivas/tiempo/instante-p
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { rotuloDelTicket } from "../cobrar/textos-de-cobrar";
-import { textoDelSaldado } from "../tickets-del-dia/texto-del-saldado";
+import { rotuloDeCargadoALaHabitacion } from "../tickets-del-dia/modelo-de-tickets-del-dia";
+import { sinCorte, textoDelSaldado } from "../tickets-del-dia/texto-del-saldado";
 import { rutaDeLaFichaDelTicket } from "../venta/rutas-de-venta";
 import {
   RUTA_DE_SERVICIOS,
@@ -22,7 +23,10 @@ export type PropsDeDetalleDelServicio = Readonly<{
 }>;
 
 /** El estado de un ticket con los textos de «Tickets del día»; uno que no se conoce lanza (nunca se muestra crudo). */
-function estadoDelTicket(estado: string, textos: TextosDelServicio["ticket"]): string {
+function estadoDelTicket(
+  { estado, cargadoAHabitacion }: DetalleDelServicioParaLaPantalla["tickets"][number],
+  textos: TextosDelServicio["ticket"],
+): string {
   switch (estado) {
     case "COBRADO":
       return textos.cobrado;
@@ -31,7 +35,9 @@ function estadoDelTicket(estado: string, textos: TextosDelServicio["ticket"]): s
     case "CORTESIA":
       return textos.cortesia;
     case "EMITIDO":
-      return textos.porCobrar;
+      return cargadoAHabitacion === undefined
+        ? textos.porCobrar
+        : rotuloDeCargadoALaHabitacion(textos.cargadoALaHabitacion, cargadoAHabitacion.habitacion);
     default:
       throw new RangeError(`servicio: estado de ticket desconocido «${estado}»`);
   }
@@ -57,7 +63,7 @@ export function DetalleDelServicio({ detalle, textos }: PropsDeDetalleDelServici
           : ` · ${textos.cerro} ${horaParaMostrar(s.cerradoEn)}${s.cerradoPor === null ? "" : ` · ${s.cerradoPor}`}`}
       </p>
       <p className={estilos["total"]}>
-        {textos.totalCobrado} {formatearImporte(detalle.totalCobrado.monto)}
+        {textos.totalCobrado} {sinCorte(formatearImporte(detalle.totalCobrado.monto))}
       </p>
       {detalle.tickets.length === 0 ? (
         <p className={estilos["vacio"]}>{textos.vacioDeTickets}</p>
@@ -68,11 +74,11 @@ export function DetalleDelServicio({ detalle, textos }: PropsDeDetalleDelServici
               <a className={estilos["fila"]} href={rutaDeLaFichaDelTicket(t.ticketId)}>
                 <span className={estilos["titulo"]}>{rotuloDelTicket(t.numero)}</span>
                 <span className={estilos["importe"]}>
-                  {t.estado === "ANULADO" ? "" : formatearImporte(t.totalVigente.monto)}
+                  {t.estado === "ANULADO" ? "" : sinCorte(formatearImporte(t.totalVigente.monto))}
                 </span>
-                <span className={estilos["suave"]}>
+                <span className={`${estilos["suave"] ?? ""} ${estilos["estadoDelTicket"] ?? ""}`}>
                   {t.saldado === undefined
-                    ? estadoDelTicket(t.estado, textos.ticket)
+                    ? estadoDelTicket(t, textos.ticket)
                     : textoDelSaldado(t.saldado)}{" "}
                   · {horaParaMostrar(t.emitidoEn)}
                 </span>

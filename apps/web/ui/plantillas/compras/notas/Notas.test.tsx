@@ -22,6 +22,7 @@ import {
   type NotasParaLaPantalla,
 } from "./modelo-de-notas";
 import { textosDeNotas } from "./textos-de-notas";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * Las pantallas de notas del proveedor en Chromium (NOTAS-2c-1; maqueta `servicios-y-bienes-de-uso.html`, pantallas 9 y 10). «Notas de la factura»: lo que dice el servidor sin sumar nada, los botones solo con el permiso de
@@ -55,6 +56,7 @@ const TODO: AccionesDeLasNotas = {
   anularDebito: true,
 };
 const DATOS: NotasParaLaPantalla = {
+  proveedorId: "proveedor-de-prueba",
   alicuotasDeLaFactura: ["21"],
   facturaId: FACTURA,
   tipo: "FACTURA_A",
@@ -219,6 +221,8 @@ const formulario = (
   extra: Partial<Parameters<typeof FormularioDeCargarNota>[0]> = {},
 ) => (
   <FormularioDeCargarNota
+    puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
+    proveedorId="proveedor-de-prueba"
     hoy="2026-10-11"
     clase="credito"
     facturaId={FACTURA}
@@ -233,7 +237,7 @@ const formulario = (
 
 async function completar() {
   await userEvent.selectOptions(page.getByLabelText("Tipo"), "NOTA_CREDITO_A");
-  await userEvent.fill(page.getByLabelText("Punto de venta"), "3");
+  await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "3");
   await userEvent.fill(page.getByLabelText("Número"), "77");
   await userEvent.fill(page.getByLabelText("Fecha"), "2026-11-27");
   await userEvent.fill(page.getByLabelText("Neto"), "100000,00");
@@ -301,7 +305,7 @@ describe("«Cargar una nota del proveedor»", () => {
     await expect
       .element(page.getByText("Sin IVA discriminado: es un comprobante B o C", { exact: true }))
       .toBeVisible();
-    await userEvent.fill(page.getByLabelText("Punto de venta"), "3");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "3");
     await userEvent.fill(page.getByLabelText("Número"), "77");
     await userEvent.fill(page.getByLabelText("Fecha"), "2026-11-27");
     await userEvent.fill(page.getByLabelText("Neto"), "100000,00");
@@ -368,12 +372,13 @@ describe("«Cargar una nota del proveedor»", () => {
 
   describe("el motivo de la diferencia (COM-02b): la nota no cotiza, el campo aparece cuando el servidor rechaza", () => {
     const REQUERIDO = {
-      codigo: "COMPRAS_MOTIVO_DE_DIFERENCIA_REQUERIDO",
-      clave: "compras.error.motivo_de_diferencia_requerido",
+      codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR",
+      clave: "compras.error.diferencia_a_revisar",
+      parametros: { importe: "50.00" },
       presentacion: "AVISO",
     } as const;
     const TEXTO_DEL_REQUERIDO =
-      "La diferencia con el total de la factura es mayor que la permitida. Escribí el motivo.";
+      "La diferencia con el total de la factura es de $\u00a050,00. Podés escribir el motivo. Si está bien, volvé a tocar el botón.";
     const MOTIVO = "El proveedor redondeó el total a mano";
     const campo = () => page.getByLabelText("Motivo de la diferencia");
     /** El servidor rechaza sin el motivo (sin escribir nada) y carga con él. */
@@ -414,10 +419,12 @@ describe("«Cargar una nota del proveedor»", () => {
       await expect.element(campo()).toBeVisible();
       await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
       expect(document.body.textContent?.split(TEXTO_DEL_REQUERIDO).length).toBe(2);
-      expect(document.body.textContent).not.toContain("MOTIVO_DE_DIFERENCIA_REQUERIDO");
+      expect(document.body.textContent).not.toContain("DIFERENCIA_SIN_CONFIRMAR");
       expect((page.getByLabelText("Número").element() as HTMLInputElement).value).toBe("77");
       await expect.element(page.getByLabelText("Motivo de la diferencia")).toHaveFocus();
       await userEvent.fill(campo(), MOTIVO);
+      // El aviso recién apareció: un toque inmediato no cuenta; pasado el medio segundo, sí.
+      await new Promise((r) => setTimeout(r, 550));
       tocar(boton("Guardar"));
       await vi.waitFor(() => expect(irA).toHaveBeenCalledTimes(1));
       expect(servidor.pedidos).toHaveLength(2);
@@ -437,6 +444,8 @@ describe("«Cargar una nota del proveedor»", () => {
       await completar();
       tocar(boton("Guardar"));
       await expect.element(campo()).toBeVisible();
+      // El aviso recién apareció: un toque inmediato no cuenta; pasado el medio segundo, sí.
+      await new Promise((r) => setTimeout(r, 550));
       tocar(boton("Guardar"));
       await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
       await expect.element(page.getByText(TEXTO_DEL_REQUERIDO)).toBeVisible();
@@ -477,6 +486,8 @@ describe("«Cargar una nota del proveedor»", () => {
       tocar(boton("Guardar"));
       await expect.element(campo()).toBeVisible();
       await userEvent.fill(campo(), MOTIVO);
+      // El aviso recién apareció: un toque inmediato no cuenta; pasado el medio segundo, sí.
+      await new Promise((r) => setTimeout(r, 550));
       tocar(boton("Guardar"));
       tocar(boton("Guardar"));
       await vi.waitFor(() => expect(servidor.pedidos).toHaveLength(2));
@@ -513,7 +524,7 @@ describe("«Cargar una nota del proveedor»", () => {
     await expect.element(aviso).toBeVisible();
     expect(periodo()).toBe("2026-09-01");
     await userEvent.selectOptions(page.getByLabelText("Tipo"), "NOTA_CREDITO_A");
-    await userEvent.fill(page.getByLabelText("Punto de venta"), "3");
+    await userEvent.selectOptions(page.getByLabelText("Punto de venta"), "3");
     await userEvent.fill(page.getByLabelText("Número"), "77");
     await userEvent.fill(page.getByLabelText("Neto"), "100000,00");
     await userEvent.fill(page.getByLabelText("Total de la nota"), "121000,00");
@@ -574,6 +585,7 @@ describe("«Cargar una nota del proveedor»", () => {
 
 describe("el enlace «Notas de crédito» del detalle de la factura", () => {
   const FICHA: FichaDeFacturaParaLaPantalla = {
+    proveedorId: "proveedor-de-prueba",
     productosConCostoTomado: [],
     comprobanteId: FACTURA,
     proveedor: "Distribuidora Central",

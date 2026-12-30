@@ -72,6 +72,23 @@ const FICHA_DESACTIVADA = {
   donde:
     "Pedernal-docs: por asentar; arquitectura/decisiones/registro/DEC-RES-109.json del repositorio de código",
 } as const;
+const CONSUMOS = {
+  decidio:
+    "el dueño, 24 y 25/12/2026: el «sí o no» por estadía de cargar consumos a la habitación; recepción lo pasa a «no» y volver a «sí» pide un permiso delegable (DEC-RES-103 y 110)",
+  donde:
+    "Pedernal-docs: acta A-69; arquitectura/decisiones/registro/DEC-RES-110.json del repositorio de código",
+} as const;
+const SIN_DOCUMENTO = {
+  decidio:
+    "el dueño, 26/12/2026: las noches se pasan aunque falte el documento, con este aviso al abrir la cuenta y al salir, sin trabar (DEC-RES-118)",
+  donde:
+    "Pedernal-docs: tanda del 26/12; arquitectura/decisiones/registro/DEC-RES-118.json del repositorio de código",
+} as const;
+const VER_CUENTA = {
+  decidio: "el dueño aprobó «Ver cuenta» el 09/11 para el mostrador; se reusa tal cual",
+  donde:
+    "Pedernal-docs: textos-mostrador-pendientes.md §4; src/capacidades/vocabulario/catalogo-ventas.ts",
+} as const;
 const de = (...usos: string[]) => ({ usos, fuente: MAQUETA_V1 }) as const;
 const alModificar = (...usos: string[]) => ({ usos, fuente: MODIFICAR }) as const;
 
@@ -204,6 +221,30 @@ export const FICHA_DE_RESERVA = {
       "estado de una habitación",
     ),
     "reservas.reserva.cancelada": de(USO_DEL_MODELO, "estado de una habitación"),
+    "reservas.consumos.permite": {
+      usos: [USO_DEL_MODELO, USO_DE_LAS_ACCIONES],
+      fuente: CONSUMOS,
+    },
+    "reservas.consumos.falta_documento": {
+      usos: [USO_DEL_MODELO],
+      fuente: CONSUMOS,
+    },
+    "reservas.reserva.registrar_cobro": {
+      usos: ["botón de la habitación con saldo (enlace-a-la-cuenta.ts)"],
+      fuente: {
+        decidio: "el dueño, 29/12/2026, sobre los textos de la seña (acta A-94, punto 10)",
+        donde:
+          "Pedernal-docs: textos del 28/12; arquitectura/decisiones/registro/DEC-RES-129.json del repositorio de código",
+      },
+    },
+    "ventas.venta.ver_cuenta": {
+      usos: ["enlace a la cuenta de la estadía (enlace-a-la-cuenta.ts)"],
+      fuente: VER_CUENTA,
+    },
+    "reservas.cuenta.falta_documento": {
+      usos: ["aviso junto a «Ver cuenta» (enlace-a-la-cuenta.ts)"],
+      fuente: SIN_DOCUMENTO,
+    },
     "reservas.reserva.crear_cliente": {
       usos: [USO_DEL_AVISO, "acción del aviso: lleva a Clientes con el formulario precargado"],
       fuente: CREAR_CLIENTE,
@@ -264,6 +305,7 @@ export const FICHA_DE_RESERVA = {
     "reservas.calendario.finalizada": de(USO_DEL_MODELO, "estado de una habitación"),
     "reservas.calendario.noche": de(USO_DEL_MODELO, "línea de la habitación"),
     "reservas.calendario.noches": de(USO_DEL_MODELO, "línea de la habitación"),
+    "reservas.cuenta.saldo_sin_noches": de(USO_DEL_MODELO, "aviso junto a «Registrar salida»"),
     "fiscal.pantalla.config_cert_titular": de(USO_DEL_MODELO, "dato del huésped"),
     "fiscal.pantalla.listado_rotulo_documento": de(USO_DEL_MODELO, "dato del huésped"),
     "fiscal.pantalla.documento_dni": de(USO_DEL_MODELO, "tipo del documento del titular"),

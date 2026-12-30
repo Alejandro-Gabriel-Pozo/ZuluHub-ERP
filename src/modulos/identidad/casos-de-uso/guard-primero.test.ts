@@ -94,6 +94,12 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeIdentidad) => Promise<unkn
   cancelarTraspaso: (c) => c.cancelarTraspaso(contexto, {}),
   aceptarTraspaso: (c) => c.aceptarTraspaso(contexto, { traspasoId: "t-1" }),
   rechazarTraspaso: (c) => c.rechazarTraspaso(contexto, { traspasoId: "t-1" }),
+  editarNombreParaMostrar: (c) =>
+    c.editarNombreParaMostrar(contexto, {
+      personaId: personaId("p-2"),
+      nombre: "Ana",
+      versionEsperada: 1,
+    }),
   crearRol: (c) =>
     c.crearRol(contexto, { rolId: "r-1", nombre: "Cajero", origen: { tipo: "VACIO" } }),
   editarRol: (c) => c.editarRol(contexto, { rolId: "r-1", nombre: "Cajera" }),
@@ -140,6 +146,7 @@ describe("P7: el guard va primero en cada caso de uso", () => {
       "asignarSucursales",
       "cancelarTraspaso",
       "crearRol",
+      "editarNombreParaMostrar",
       "editarRol",
       "invitarUsuario",
       "proponerTraspaso",
@@ -385,6 +392,8 @@ describe("P7: el guard va primero en cada consulta de identidad", () => {
     traspasoEnCurso: (c) => c.traspasoEnCurso(contexto),
     personasParaMostrar: (c) =>
       c.personasParaMostrar(contexto, { ids: ["00000000-0000-4000-8000-000000000001"] }),
+    nombresDePersonas: (c) =>
+      c.nombresDePersonas(contexto, { ids: ["00000000-0000-4000-8000-000000000001"] }),
     listarRoles: (c) => c.listarRoles(contexto),
     verRol: (c) => c.verRol(contexto, { rolId: "r-1" }),
     historialDelRol: (c) => c.historialDelRol(contexto, { rolId: "r-1" }),
@@ -405,6 +414,7 @@ describe("P7: el guard va primero en cada consulta de identidad", () => {
       "listarInvitacionesPendientes",
       "listarMiembros",
       "listarRoles",
+      "nombresDePersonas",
       "personasParaMostrar",
       "rolesAsignables",
       "traspasoEnCurso",

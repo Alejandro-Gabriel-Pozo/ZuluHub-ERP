@@ -20,6 +20,11 @@ import {
   type DependenciasDeSinConsumoWeb,
 } from "../../../src/composicion/sin-consumo-web";
 import {
+  imprimirLaCuenta,
+  registrarLaCuentaMostrada,
+  type DependenciasDePrecuentaWeb,
+} from "../../../src/composicion/precuenta-web";
+import {
   dividirLaCuenta,
   type DependenciasDeDividirCuentaWeb,
 } from "../../../src/composicion/dividir-cuenta-web";
@@ -80,6 +85,11 @@ const dependenciasDeLaCuenta: DependenciasDeCuentaDeMesaWeb = {
 };
 
 const dependenciasDeSinConsumo: DependenciasDeSinConsumoWeb = {
+  casosDeUso: web.casosDeUsoDeSalon,
+  respuesta: dependenciasDeSesion.respuesta,
+};
+
+const dependenciasDePrecuenta: DependenciasDePrecuentaWeb = {
   casosDeUso: web.casosDeUsoDeSalon,
   respuesta: dependenciasDeSesion.respuesta,
 };
@@ -271,6 +281,18 @@ export const liberarLaMesaDelSalon = (crudo: unknown) =>
 export const cerrarSinConsumoLaCuentaDelSalon = (crudo: unknown) =>
   enLaSucursal((contexto, sucursal) =>
     cerrarLaCuentaSinConsumo(dependenciasDeSinConsumo, contexto, sucursal, crudo),
+  );
+
+/** «Imprimir cuenta» (`{ cuentaId, claveIdempotencia }`). */
+export const imprimirLaCuentaDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) =>
+    imprimirLaCuenta(dependenciasDePrecuenta, contexto, sucursal, crudo),
+  );
+
+/** La pantalla de cobro de una cuenta se abrió (`{ cuentaId }`): queda como mostrada y avisa si cambió desde la última impresión. */
+export const registrarLaCuentaMostradaDelSalon = (crudo: unknown) =>
+  enLaSucursal((contexto, sucursal) =>
+    registrarLaCuentaMostrada(dependenciasDePrecuenta, contexto, sucursal, crudo),
   );
 
 /** «Cambiar de mesa» (`{ cuentaId, mesaDestinoId }`). */

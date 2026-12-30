@@ -63,4 +63,24 @@ export const PRECIO_Y_CUENTA = {
       },
     },
   },
+  noPermitirConsumos: {
+    accion: "estadias.editar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/consumos-a-la-habitacion.test.ts",
+        it: "C3: pasar a «no» dos veces: la segunda devuelve yaEstaba y no escribe ni audita",
+      },
+    },
+  },
+  volverAPermitirConsumos: {
+    accion: "estadias.habilitar_consumos",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/consumos-a-la-habitacion.test.ts",
+        it: "C4: volver a «sí» pide su permiso, y repetido devuelve yaEstaba",
+      },
+    },
+  },
 } as const;

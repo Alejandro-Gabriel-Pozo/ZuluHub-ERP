@@ -43,6 +43,18 @@ export const TEXTOS_DE_CIERRE = {
   "cierre.control.conciliacion_por_medio": { porDefecto: "Conciliación por medio" },
   "cierre.control.cobrado_contra_ticket": { porDefecto: "Cobrado contra el ticket" },
   "cierre.control.tickets_por_cobrar": { porDefecto: "Tickets por cobrar" },
+  // Palabra del dueño (25/12/2026): «El cierre del bar muestra aparte el total «Cargado a habitaciones». No entra en el arqueo.»
+  "cierre.cargado_a_habitaciones": {
+    porDefecto: "Cargado a habitaciones",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/cierre/CargadoAHabitaciones.cliente.tsx",
+        nombre: "CargadoAHabitaciones",
+      },
+    ],
+    fuente: { decision: "DEC-RES-112" },
+  },
   "cierre.control.cortesias": { porDefecto: "Cortesías" },
   "cierre.control.anulaciones": { porDefecto: "Anulaciones" },
   "cierre.control.correcciones": { porDefecto: "Correcciones" },

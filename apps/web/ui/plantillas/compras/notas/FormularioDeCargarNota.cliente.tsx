@@ -36,7 +36,17 @@ import {
   type NotaEscrita,
 } from "./modelo-de-pedido-de-nota";
 import type { TextosDeNotas } from "./textos-de-notas";
+import {
+  conConfirmado,
+  conElImporteEnPesos,
+  esAvisoConfirmable,
+  useConfirmaciones,
+} from "../confirmaciones-de-carga";
 import estilos from "../nueva/NuevaCompra.module.css";
+import {
+  SelectorDePuntoDeVenta,
+  type AccionesDePuntoDeVenta,
+} from "../SelectorDePuntoDeVenta.cliente";
 
 export type PropsDeFormularioDeCargarNota = Readonly<{
   /** La clase que pide la dirección: la de la acción es otra función (`registrarNotaDeCredito` o `…Debito`), así que la clase no viaja en el pedido. */
@@ -48,6 +58,10 @@ export type PropsDeFormularioDeCargarNota = Readonly<{
   textos: TextosDeNotas;
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la nota es de un mes anterior. */
   hoy: string;
+  /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
+  puntosDeVenta: AccionesDePuntoDeVenta;
+  /** El proveedor del comprobante: sus puntos de venta. */
+  proveedorId: string | null;
   /** Solo en una nota de crédito: lo que la factura todavía puede acreditar, tal cual lo leyó el servidor al abrir (texto decimal). El servidor lo revalida al guardar, bajo el bloqueo de la factura. */
   todaviaSePuedeAcreditar: string | null;
   /** Solo en una nota de crédito: las devoluciones del proveedor que esperan nota («Devolución · fecha»); sin ninguna no se muestra nada. */
@@ -71,6 +85,8 @@ export function FormularioDeCargarNota({
   facturaId,
   textos,
   hoy,
+  puntosDeVenta,
+  proveedorId,
   todaviaSePuedeAcreditar,
   devolucionesPorCubrir = [],
   registrar,
@@ -83,12 +99,13 @@ export function FormularioDeCargarNota({
     accion: comoRegistro(registrar, (n) => n.comprobanteId),
     diccionario: {},
     esperaEntreVerificacionesMs,
-    // Sin motivo el servidor no escribe nada ni consume la clave: el reenvío con el motivo usa la MISMA clave (una sola nota aunque se repita o se mande a la vez).
-    conservarLaClaveSi: esPedidoDelMotivo,
+    // Con un aviso el servidor no escribe nada ni consume la clave: el reenvío confirmado usa la MISMA clave (una sola nota aunque se repita o se mande a la vez).
+    conservarLaClaveSi: esAvisoConfirmable,
   });
   const [cubiertas, setCubiertas] = useState<readonly string[]>([]);
   const pedido = armarElPedidoDeNota(facturaId, nota, cubiertas);
   const { estado } = envio;
+  const confirmar = useConfirmaciones(envio.estado);
   const pideElMotivo = estado.tipo === "rechazado" && esPedidoDelMotivo(estado.rechazo);
   const hecho = estado.tipo === "hecho";
   const incierto = estado.tipo === "incierto";
@@ -136,16 +153,16 @@ export function FormularioDeCargarNota({
             etiqueta: nombreDelTipo(t),
           }))}
         />
-        <div className={estilos["fila"]}>
-          <Campo
-            dato="punto-de-venta-de-factura"
-            etiqueta={textos.puntoDeVenta}
-            inputMode="numeric"
-            autoComplete="off"
+        <>
+          <SelectorDePuntoDeVenta
+            acciones={puntosDeVenta}
+            proveedorId={proveedorId}
             valor={nota.puntoDeVenta}
             alCambiar={(puntoDeVenta) => {
               cambiar({ puntoDeVenta });
             }}
+            textos={textos}
+            deshabilitado={!editable}
           />
           <Campo
             dato="numero-de-factura"
@@ -157,7 +174,7 @@ export function FormularioDeCargarNota({
               cambiar({ numero });
             }}
           />
-        </div>
+        </>
         <Campo
           dato="fecha-de-factura"
           etiqueta={textos.fecha}
@@ -225,7 +242,6 @@ export function FormularioDeCargarNota({
             setNota({ ...nota, motivo });
           }}
           etiqueta={textos.motivoDeLaDiferencia}
-          textoDelRechazo={textos.motivoDeLaDiferenciaRequerido}
         />
         {devolucionesPorCubrir.length === 0 ? null : (
           <>
@@ -256,8 +272,8 @@ export function FormularioDeCargarNota({
           <span className={estilos["importe"]}>{formatearImporte(todaviaSePuedeAcreditar)}</span>
         </p>
       ) : null}
-      {estado.tipo === "rechazado" && !pideElMotivo ? (
-        <ErrorDelDetalle error={estado.rechazo} />
+      {estado.tipo === "rechazado" ? (
+        <ErrorDelDetalle error={conElImporteEnPesos(estado.rechazo)} />
       ) : null}
       {incierto ? (
         <Aviso
@@ -277,7 +293,8 @@ export function FormularioDeCargarNota({
       <Boton
         ancho="completo"
         alTocar={() => {
-          if (editable && pedido !== null) comprar(pedido);
+          if (!editable || pedido === null) return;
+          confirmar(facturaId, (c) => comprar(conConfirmado(pedido, "nota", c)));
         }}
         enviando={envio.enCurso || hecho}
         textoEnviando={textos.enviando}

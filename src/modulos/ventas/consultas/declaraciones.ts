@@ -11,6 +11,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   documentoDelTicket: { accion: "ventas.ver" },
   fichaDeCuenta: { accion: "ventas.ver" },
   fichaDeTicket: { accion: "ventas.ver" },
+  ventaDeLaCuenta: { accion: "ventas.ver" },
   ticketsDelDia: { accion: "ventas.ver" },
   fichaDelTicketDelDia: { accion: "ventas.ver" },
   listarTickets: { accion: "ventas.ver" },
@@ -22,4 +23,10 @@ export const DECLARACIONES_DE_CONSULTAS = {
   anulacionesDeLaJornada: { accion: "ventas.ver" },
   correccionesDeLaJornada: { accion: "ventas.ver" },
   cortesiasDeLaJornada: { accion: "ventas.ver" },
+  informeDeAnulaciones: { accion: "informe_de_anulaciones.ver" },
+} as const satisfies Record<string, DeclaracionDeCaso>;
+
+/** El aviso de lo que no se descontó al cobrar (`consultas/stock-no-descontado.ts`, pieza aparte): lo ve quien cierra la cuenta, sin permiso de stock (DEC-STK-034). */
+export const DECLARACIONES_DE_STOCK_NO_DESCONTADO = {
+  stockNoDescontadoDeUnaVenta: { accion: "cuentas.cerrar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;

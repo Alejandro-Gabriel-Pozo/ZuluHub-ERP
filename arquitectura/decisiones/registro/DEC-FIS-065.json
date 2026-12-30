@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-065",
+  "fecha": "2026-12-26",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Para facturar falta (el documento, la condición de IVA o el domicilio) del cliente. Completalo en su ficha, o pedíselo a alguien con el permiso «Editar clientes y proveedores».»",
+  "que_cambia": "Con el acceso «Abrir ficha del cliente». Se pide solo lo que esa factura necesita (DEC-FIS-061). Sin construir.",
+  "donde": "Dueño 26/12/2026 (vía Padre), punto 4b («4b Sí al texto, pero pide solo lo que esa factura necesita.»); el enunciado de la opción, texto del orquestador. Acta A-76."
+}

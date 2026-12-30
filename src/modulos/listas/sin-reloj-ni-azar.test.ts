@@ -16,7 +16,7 @@ const nombres = fuentes.map((ruta) => ruta.slice(ruta.lastIndexOf("/") + 1));
 
 describe("el dominio de las listas del sistema no usa reloj ni aleatoriedad", () => {
   it("encuentra los archivos a revisar", () => {
-    expect(nombres.sort()).toEqual(["valor-de-lista.ts"]);
+    expect(nombres.sort()).toEqual(["motivo.ts", "valor-de-lista.ts"]);
   });
 
   it.each(fuentes)("%s no usa reloj ni aleatoriedad", (ruta) => {

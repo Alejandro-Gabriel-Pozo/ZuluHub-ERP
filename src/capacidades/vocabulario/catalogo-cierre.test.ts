@@ -24,6 +24,7 @@ describe("catalogo-cierre: los textos aprobados, exactamente", () => {
       "cierre.control.conciliacion_por_medio": "Conciliación por medio",
       "cierre.control.cobrado_contra_ticket": "Cobrado contra el ticket",
       "cierre.control.tickets_por_cobrar": "Tickets por cobrar",
+      "cierre.cargado_a_habitaciones": "Cargado a habitaciones",
       "cierre.control.cortesias": "Cortesías",
       "cierre.control.anulaciones": "Anulaciones",
       "cierre.control.correcciones": "Correcciones",

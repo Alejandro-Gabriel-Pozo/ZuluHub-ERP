@@ -93,6 +93,7 @@ describe("fichaDeContactoDeSucursal", () => {
         id: ID,
         nombre: "Casa central",
         contacto: { telefono: "+54 11 4321-0000", correo: null, web: null },
+        horaDeCorte: "00:00",
         version: 3,
       },
     });
@@ -166,7 +167,7 @@ describe("fichaDeContactoDeSucursal", () => {
 });
 
 describe("editarContactoDeSucursal", () => {
-  it("manda al caso de uso el nombre que leyó el servidor y los datos pedidos; el nombre, la empresa y la hora del navegador se descartan", async () => {
+  it("manda al caso de uso el nombre que leyó el servidor y los datos pedidos; el nombre y la empresa del navegador se descartan; la hora de corte viaja", async () => {
     const { d, llamadas } = con();
     const r = await editarContactoDeSucursal(d, contexto, {
       sucursalId: ID,
@@ -186,6 +187,7 @@ describe("editarContactoDeSucursal", () => {
         telefono: "+54 11 4321-9999",
         correo: null,
         web: undefined,
+        horaDeCorte: "05:00",
       },
     ]);
   });

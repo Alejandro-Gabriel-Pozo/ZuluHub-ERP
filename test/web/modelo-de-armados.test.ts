@@ -17,6 +17,7 @@ import type {
  */
 
 const SIN: OfertasDeLaPantalla = {
+  habilitarConsumos: false,
   editarTiposDeEmpresa: false,
   crearTipo: false,
   editarTipo: false,
@@ -43,6 +44,8 @@ const SIN: OfertasDeLaPantalla = {
   cancelarEstadia: false,
   editarEstadia: false,
   crearCliente: false,
+  editarCliente: false,
+  verCuenta: false,
   reprogramarEstadia: false,
 };
 const TODAS = Object.fromEntries(Object.keys(SIN).map((k) => [k, true])) as OfertasDeLaPantalla;

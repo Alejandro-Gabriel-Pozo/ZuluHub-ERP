@@ -43,6 +43,10 @@ export type TextosDeNuevaCompra = Readonly<{
   total: string;
   remitoDelProveedor: string;
   puntoDeVenta: string;
+  darDeAltaOtroPuntoDeVenta: string;
+  agregarPuntoDeVenta: string;
+  numeroDelPuntoDeVenta: string;
+  sinConexion: string;
   numero: string;
   fechaDelRemito: string;
   deposito: string;
@@ -82,7 +86,6 @@ export type TextosDeNuevaCompra = Readonly<{
   totalNoCoincide: string;
   /** La etiqueta del campo del motivo de la diferencia con el total del papel y el rechazo aprobado cuando falta (COM-02b). */
   motivoDeLaDiferencia: string;
-  motivoDeLaDiferenciaRequerido: string;
   cuit: string;
   /** El texto de cada tipo de factura y de cada alícuota, por su valor. Son datos y no funciones: los textos viajan de una página de servidor a un componente de cliente. */
   tiposDeFactura: Readonly<Record<string, string>>;
@@ -120,6 +123,10 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     total: texto({}, "fiscal.pantalla.rotulo_total"),
     remitoDelProveedor: texto({}, "compras.recepcion.remito_del_proveedor"),
     puntoDeVenta: texto({}, "fiscal.pantalla.rotulo_punto_de_venta"),
+    darDeAltaOtroPuntoDeVenta: texto({}, "compras.factura.dar_de_alta_otro_punto_de_venta"),
+    agregarPuntoDeVenta: texto({}, "compras.ficha.agregar_punto_de_venta"),
+    numeroDelPuntoDeVenta: texto({}, "compras.ficha.numero_del_punto_de_venta"),
+    sinConexion: texto({}, "conexion.no_se_puede_enviar"),
     numero: texto({}, "compras.recepcion.numero"),
     fechaDelRemito: texto({}, "compras.recepcion.fecha_del_remito"),
     deposito: texto({}, "compras.compra.deposito"),
@@ -156,7 +163,6 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     totalCoincide: texto({}, "compras.error.total_coincide"),
     totalNoCoincide: texto({}, "compras.error.total_no_coincide"),
     motivoDeLaDiferencia: texto({}, "compras.factura.motivo_de_la_diferencia"),
-    motivoDeLaDiferenciaRequerido: texto({}, "compras.error.motivo_de_diferencia_requerido"),
     cuit: texto({}, "compras.ficha.cuit"),
     tiposDeFactura: Object.fromEntries(
       TIPOS_DE_FACTURA.map((t) => [t, texto({}, CLAVE_DE_TEXTO_DEL_TIPO[t])]),

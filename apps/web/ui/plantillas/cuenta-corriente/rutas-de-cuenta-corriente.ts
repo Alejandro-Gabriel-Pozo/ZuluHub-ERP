@@ -54,3 +54,7 @@ export const RUTA_DE_COBRAR_DEUDA = "/caja/cobrar-deuda";
 
 export const rutaDeLaDeuda = (clienteId: string): string =>
   `${RUTA_DE_COBRAR_DEUDA}/${encodeURIComponent(clienteId)}`;
+
+/** «Aplicar saldo a favor» entrando por «Cobrar deuda»: la misma pantalla, colgada de ahí para que «Volver» no lleve a la ficha (que quien cobra puede no ver). */
+export const rutaDelSaldoAFavorAlCobrar = (clienteId: string): string =>
+  `${rutaDeLaDeuda(clienteId)}/saldo-a-favor`;

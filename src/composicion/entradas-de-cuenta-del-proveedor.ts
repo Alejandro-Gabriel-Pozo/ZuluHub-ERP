@@ -65,8 +65,19 @@ export type EntradaWebDePagoACuenta = Readonly<{
   retenciones?: Retenciones;
   imputaciones?: readonly Readonly<{ comprobanteId: string; importe: string }>[];
   loMasAntiguo?: true;
+  delPedido?: readonly Readonly<{ pedidoId: string; esElPago: boolean }>[] | undefined;
+  vistas?:
+    | readonly Readonly<{ comprobanteId: string; pendiente: string; pagos: readonly string[] }>[]
+    | undefined;
+  avisado?: string | undefined;
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
 }>;
+
+/** Lo contestado a «¿Este pago es el del pedido…?», una respuesta por pedido. */
+const DEL_PEDIDO = z
+  .array(z.strictObject({ pedidoId: identificador, esElPago: z.boolean() }))
+  .max(100)
+  .optional();
 
 const FORMA_DE_PAGAR = z.strictObject({
   ...COMUN,
@@ -75,6 +86,19 @@ const FORMA_DE_PAGAR = z.strictObject({
     .max(100)
     .optional(),
   loMasAntiguo: z.literal(true).optional(),
+  vistas: z
+    .array(
+      z.strictObject({
+        comprobanteId: identificador,
+        pendiente: texto,
+        // fuente-unica: ajeno — cantidad de pagos de una factura que la pantalla mostraba, no es el largo de un texto
+        pagos: z.array(identificador).max(200),
+      }),
+    )
+    .max(1000)
+    .optional(),
+  avisado: texto.optional(),
+  delPedido: DEL_PEDIDO,
 });
 
 export function entradaDePagoACuenta(
@@ -228,12 +252,14 @@ export type EntradaWebDeAplicarAnticipo = Readonly<{
   pagoId: string;
   comprobanteId: string;
   importe: string;
+  delPedido?: readonly Readonly<{ pedidoId: string; esElPago: boolean }>[] | undefined;
 }>;
 const FORMA_DE_APLICAR = z.strictObject({
   clave: identificador,
   pagoId: identificador,
   comprobanteId: identificador,
   importe: texto,
+  delPedido: DEL_PEDIDO,
 });
 export function entradaDeAplicarAnticipo(
   crudo: unknown,

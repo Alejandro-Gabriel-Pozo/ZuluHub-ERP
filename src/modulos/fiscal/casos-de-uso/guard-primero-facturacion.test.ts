@@ -166,8 +166,6 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeFacturacion) => Promise<un
       puntoDeVentaId: PV,
       tipo: "FACTURA_B",
       ambiente: "HOMOLOGACION",
-      ultimoVistoEnArca: 7n,
-      motivo: "otro sistema usó el punto de venta",
     }),
   cambiarAmbienteDePuntoDeVenta: (c) =>
     c.cambiarAmbienteDePuntoDeVenta(contexto, {

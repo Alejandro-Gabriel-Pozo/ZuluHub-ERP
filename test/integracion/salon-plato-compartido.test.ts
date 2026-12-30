@@ -137,6 +137,7 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
       lineaId,
       cantidad: "1",
       motivo: "se arrepintió",
+      destino: "VOLVIO_O_NO_SE_PREPARO",
       avisoId,
     });
   const cobrar = ({ e, caja }: Mundo, cuentaId: string, total: string) =>
@@ -216,11 +217,25 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
     expect(await avisos(w)).toBe(1);
   });
 
-  it("dos personas cobran las dos cuentas a la vez: el compartido sale una sola vez", async () => {
-    const w = await dividida();
-    const r = await Promise.all([cobrar(w, w.uno, "150.00"), cobrar(w, w.dos, "150.00")]);
-    expect(r.map((x) => x.ok)).toEqual([true, true]);
-    expect(await existencia(w)).toBe("7.0000");
+  it("dos personas cobran las dos cuentas a la vez: el compartido sale una sola vez (cruzadas de verdad, 20 rondas)", async () => {
+    for (let ronda = 0; ronda < 20; ronda++) {
+      const w = await dividida();
+      const orden = ronda % 2 === 0 ? [w.uno, w.dos] : [w.dos, w.uno];
+      // La barrera obliga a que las dos transacciones hayan leído antes de que cualquiera escriba.
+      m.armarBarrera(2);
+      let r;
+      try {
+        r = await Promise.all(orden.map((cuentaId) => cobrar(w, cuentaId, "150.00")));
+      } finally {
+        m.soltarBarrera();
+      }
+      expect(
+        r.map((x) => x.ok),
+        `ronda ${ronda}`,
+      ).toEqual([true, true]);
+      // La entera de cada cuenta y el compartido una sola vez: 10 − 3.
+      expect(await existencia(w), `ronda ${ronda}`).toBe("7.0000");
+    }
   });
 
   it("anular en parte la parte de un compartido se rechaza sin escribir", async () => {
@@ -230,6 +245,7 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
       lineaId: w.parteUno,
       cantidad: "0.5",
       motivo: "se arrepintió",
+      destino: "VOLVIO_O_NO_SE_PREPARO",
       avisoId: nuevoId(),
     });
     expect(r.ok).toBe(false);
@@ -263,6 +279,7 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
         motivo: "se fueron",
         lineasVistas: vistas,
         sucursalDeTrabajo: w.e.sucursal,
+        destino: "VOLVIO_O_NO_SE_PREPARO",
       }),
     );
     // Solo la gaseosa propia de la cuenta avisa; la compartida sigue en la otra.
@@ -365,6 +382,35 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
     // La entera de la cuenta 2 y el compartido.
     expect(await existencia(w)).toBe("8.0000");
   });
+
+  it.each([
+    ["se perdió", "SE_PERDIO", "8.0000"],
+    ["volvió o no se preparó", "VOLVIO_O_NO_SE_PREPARO", "9.0000"],
+  ] as const)(
+    "anulado el ticket que descontó y después la última mitad (%s): el plato sale a lo sumo una vez",
+    async (_, destino, queda) => {
+      const w = await dividida();
+      valorDe(await cobrar(w, w.uno, "150.00"));
+      valorDe((await anularElTicket(w, w.uno)).hecho);
+      expect(await existencia(w)).toBe("10.0000");
+      const avisoId = nuevoId();
+      const pedido = {
+        cuentaId: w.dos,
+        lineaId: w.parteDos,
+        cantidad: "1",
+        motivo: "se arrepintió",
+        destino,
+        avisoId,
+      };
+      valorDe(await m.salon.anularItemEnviado(w.e.gerente, pedido));
+      // Repetir (doble clic o reintento) no descuenta otra vez.
+      valorDe(await m.salon.anularItemEnviado(w.e.gerente, pedido));
+      // Perdido: sale el plato una vez. Si volvió, no sale. Lo que falta de la cuenta 2 (su gaseosa) todavía no se cobró.
+      expect(await existencia(w)).toBe(destino === "SE_PERDIO" ? "9.0000" : "10.0000");
+      valorDe(await cobrar(w, w.dos, "100.00"));
+      expect(await existencia(w)).toBe(queda);
+    },
+  );
 
   it("una mitad cobrada y la otra anulada antes de cobrarse: ni vuelve el plato entero ni se descuenta dos veces", async () => {
     const w = await dividida();

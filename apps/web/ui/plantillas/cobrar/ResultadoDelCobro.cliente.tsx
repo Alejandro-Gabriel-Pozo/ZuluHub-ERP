@@ -8,6 +8,8 @@ import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
 import { formatearImporte } from "../../patrones/formato-fiscal";
 import { AnularElTicket } from "./AnularElTicket.cliente";
 import { usePermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
+import { useSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilos from "./Cobrar.module.css";
 import type { PapelDeTicket } from "./PapelDelTicket.cliente";
 import { TicketDelCliente } from "./TicketDelCliente.cliente";
@@ -22,7 +24,9 @@ import {
 import { esImporteEnCero } from "../venta/modelo-de-la-cuenta";
 import {
   avisoDeConsumoSinCobertura,
+  avisoDeStockNoDescontado,
   avisoDeExistenciaNegativa,
+  avisoDeStockAOcultos,
   rotuloDelTicket,
   type TextosDeCobrar,
 } from "./textos-de-cobrar";
@@ -33,6 +37,7 @@ export type VentaCobradaConAviso = VentaCobrada &
     existenciaNegativa?: readonly string[] | undefined;
     /** Los insumos de opciones que esta venta llevó sin artículo ni receta (no descontaron nada; DEC-STK-026). */
     consumoSinCobertura?: readonly string[] | undefined;
+    stockNoDescontado?: readonly string[] | undefined;
   }>;
 
 export type PropsDeResultadoDelCobro = Readonly<{
@@ -53,8 +58,12 @@ export type PropsDeResultadoDelCobro = Readonly<{
   deLaMesa?: boolean | undefined;
   /** La venta quedó cargada a la cuenta de un cliente (CC-5 B1b): no entró plata a la caja, así que el aviso es solo el número del ticket (sin «Cobrado»), como el de una venta a $ 0. «Imprimir» y «Anular» siguen. */
   aCuenta?: boolean | undefined;
+  /** La venta quedó cargada a una habitación (con `aCuenta`): «Cargado a la habitación 12.». */
+  cargadoA?: string | undefined;
   /** Solo al cobrar una cuenta de una mesa dividida (SAL-E2): el botón dice «Volver a las cuentas» y, si era la última, el resultado avisa «Mesa cobrada» (la mesa quedó libre). */
-  deLaDivision?: Readonly<{ rotuloDeVolver: string; mesaCobrada: string | null }> | undefined;
+  deLaDivision?:
+    | Readonly<{ rotuloDeVolver: string; mesaCobrada: string | null; conPlatoCompartido?: boolean }>
+    | undefined;
   nuevoId: () => string;
   esperaEntreVerificacionesMs?: number | undefined;
 }>;
@@ -77,11 +86,13 @@ export function ResultadoDelCobro({
   alNuevaVenta,
   deLaMesa = false,
   aCuenta = false,
+  cargadoA,
   deLaDivision,
   nuevoId,
   esperaEntreVerificacionesMs,
 }: PropsDeResultadoDelCobro) {
   const [anulando, setAnulando] = useState(false);
+  const sinConfirmar = useSinConfirmar(`anulacion:${venta.ticketId}`);
   const permisoDeDevolver = usePermisoDeDevolver();
   const [anulado, setAnulado] = useState<Readonly<{
     ticket: TicketAnulado;
@@ -121,6 +132,9 @@ export function ResultadoDelCobro({
           <div data-ticket>{rotuloDelTicket(anulado.ticket.numero)}</div>
           <div data-motivo-anulado>{anulado.motivo}</div>
         </Aviso>
+        {anulado.ticket.productosOcultos === undefined ? null : (
+          <Aviso tono="aviso">{avisoDeStockAOcultos(anulado.ticket.productosOcultos)}</Aviso>
+        )}
         <Boton ancho="completo" alTocar={alNuevaVenta}>
           {rotuloFinal}
         </Boton>
@@ -149,6 +163,13 @@ export function ResultadoDelCobro({
         <AnularElTicket
           venta={venta}
           textos={textos}
+          deLaMesa={
+            deLaDivision !== undefined
+              ? { forma: "PARTE", conPlatoCompartido: deLaDivision.conPlatoCompartido === true }
+              : deLaMesa
+                ? { forma: "ENTERA", conPlatoCompartido: false }
+                : null
+          }
           devolucion={
             venta.estado === "COBRADO" && !aCuenta
               ? devolucionAlAnularDeLaVenta(venta, medios, cajaId ?? null)
@@ -170,12 +191,16 @@ export function ResultadoDelCobro({
         {...(aCero || aCuenta ? {} : { titulo: textos.cobrado })}
       >
         <span data-ticket>{rotuloDelTicket(venta.numero)}</span>
+        {cargadoA === undefined ? null : <span data-habitacion>{cargadoA}</span>}
       </Aviso>
       {venta.existenciaNegativa === undefined || venta.existenciaNegativa.length === 0 ? null : (
         <Aviso tono="aviso">{avisoDeExistenciaNegativa(venta.existenciaNegativa)}</Aviso>
       )}
       {venta.consumoSinCobertura === undefined || venta.consumoSinCobertura.length === 0 ? null : (
         <Aviso tono="aviso">{avisoDeConsumoSinCobertura(venta.consumoSinCobertura)}</Aviso>
+      )}
+      {venta.stockNoDescontado === undefined || venta.stockNoDescontado.length === 0 ? null : (
+        <Aviso tono="aviso">{avisoDeStockNoDescontado(venta.stockNoDescontado)}</Aviso>
       )}
       {deLaDivision?.mesaCobrada == null ? null : (
         <Aviso tono="info">{deLaDivision.mesaCobrada}</Aviso>
@@ -222,7 +247,7 @@ export function ResultadoDelCobro({
               setAnulando(true);
             }}
           >
-            {textos.anular}
+            {sinConfirmar ? rotuloDeSinConfirmar() : textos.anular}
           </Boton>
         </div>
         <Boton ancho="completo" alTocar={alNuevaVenta}>

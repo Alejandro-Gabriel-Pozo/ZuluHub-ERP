@@ -1,3 +1,4 @@
+import type { ClientesDb } from "../../src/modulos/clientes/persistencia/esquema";
 import { randomUUID } from "node:crypto";
 import type { Kysely } from "kysely";
 import type pg from "pg";
@@ -99,6 +100,17 @@ export function crearEntornoDeFacturacion(
         datosFiscales: crearRepositorioDeDatosFiscales(fiscal),
         domicilios: crearRepositorioDeDomicilios(fiscal),
         topeDeConsumidorFinal: crearLecturaDelTope(db.withTables<TopesDb>()),
+        // Solo lo que emitir lee del cliente: traer el repositorio entero del directorio colgaría sus piezas de casi todas las pruebas.
+        partes: {
+          obtener: async (empresa, id) =>
+            (await db
+              .withTables<ClientesDb>()
+              .selectFrom("parte")
+              .select("estado")
+              .where("empresa_id", "=", empresa)
+              .where("id", "=", id)
+              .executeTakeFirst()) ?? null,
+        },
         trabajos: crearTrabajosDePostgres(db.withTables<TrabajosDb>()),
         auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
         autorizacion: conFacturacion(crearAutorizacionDePostgres(db.withTables<AutorizacionDb>())),

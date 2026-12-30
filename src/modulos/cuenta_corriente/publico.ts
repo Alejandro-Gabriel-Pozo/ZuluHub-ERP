@@ -199,6 +199,10 @@ export type {
   SalidaDeAnularCobranzaACuenta,
   ErrorAlAnularCobranzaACuenta,
 } from "./casos-de-uso/anular-cobranza-a-cuenta";
+export {
+  anularLaSenaEnElLibroEnTx,
+  type ErrorAlAnularLaSenaEnElLibro,
+} from "./casos-de-uso/anular-sena-en-el-libro";
 export type {
   EntradaDeAplicarSaldoAFavor,
   SalidaDeAplicarSaldoAFavor,
@@ -242,3 +246,6 @@ export type {
   SalidaDeAnularCompensacion,
 } from "./casos-de-uso/anular-compensacion";
 export type { CobroReciente } from "./casos-de-uso/cobro-reciente";
+
+export { repetirSiOtroGano } from "./casos-de-uso/comun";
+export type { QuienPuedeCobrarse } from "./casos-de-uso/cliente-del-cobro";

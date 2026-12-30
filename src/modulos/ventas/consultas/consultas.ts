@@ -44,6 +44,8 @@ import {
   type ErrorDeTicketsDelDia,
 } from "./tickets-del-dia";
 import type { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
+import { consultaDeInforme, type ErrorDeFiltro } from "./informe-de-anulaciones";
+import { ventaDeLaCuenta, type EntradaDeVentaDeLaCuenta } from "./venta-de-la-cuenta";
 
 export type ErrorDeConsultaDeVentas =
   | MotivoDeRechazo
@@ -59,6 +61,7 @@ export type ErrorDeConsultaDeVentas =
   | "IDENTIFICADOR_INVALIDO"
   | "ENTRADA_INVALIDA"
   | "FECHA_INVALIDA"
+  | ErrorDeFiltro
   | "CANTIDAD_INVALIDA"
   | "PRODUCTO_SIN_PRECIO"
   | "PRECIO_ABIERTO_NO_PERMITIDO"
@@ -178,9 +181,12 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
     opcionesParaCobrar: (contexto: ContextoOperativo, entrada: Readonly<{ cajaId: string }>) =>
       leer(contexto, (tx, p) => opcionesParaCobrar(tx, contexto, p.alcance, entrada)),
 
+    ventaDeLaCuenta: (contexto: ContextoOperativo, entrada: EntradaDeVentaDeLaCuenta) =>
+      leer(contexto, (tx, p) => ventaDeLaCuenta(tx, contexto, p.alcance, entrada, dependencias)),
+
     /** El papel del ticket para imprimir (K6). Ver `documento-del-ticket.ts`. */
     documentoDelTicket: (contexto: ContextoOperativo, entrada: EntradaDeDocumentoDelTicket) =>
-      leer(contexto, (tx, p) => documentoDelTicket(tx, contexto, p.alcance, entrada)),
+      leer(contexto, (tx, p) => documentoDelTicket(tx, contexto, p.alcance, entrada, dependencias)),
 
     fichaDeCuenta: (contexto: ContextoOperativo, entrada: Readonly<{ cuentaId: string }>) =>
       leer(contexto, async (tx, p) => {
@@ -231,6 +237,9 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
           pendienteDeFacturar: await sePuedeFacturarAhora(tx, contexto, t),
         });
       }),
+
+    /** Lo anulado en un período por una sucursal. Permiso propio: ver `informe-de-anulaciones.ts`. */
+    informeDeAnulaciones: consultaDeInforme(dependencias),
 
     ticketsDelDia: (contexto: ContextoOperativo, entrada: Readonly<{ sucursalId: string }>) =>
       leer(contexto, (tx, p) => ticketsDelDia(tx, contexto, dependencias, p.alcance, entrada)),
@@ -378,10 +387,10 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
           numero: t.ticket.numero,
           numeroDeCorreccion: numeroDeCorreccion(t.ticket.ejemplarVigente),
           sucursalId: t.ticket.sucursalId,
+          clienteParteId: t.ticket.cargadoAParteId,
           ejemplarVigenteId: t.ejemplarVigenteId,
           total: importe(t.total),
-          totalVigente: importe(t.total),
-          // `unidadImpresa`: la unidad que se factura (`null` para la unidad base): la misma regla que usa `emitirComprobanteDeTicket`.
+          totalVigente: importe(t.total), // `unidadImpresa`, abajo: la unidad que se factura (`null` para la base), como en `emitirComprobanteDeTicket`.
           lineas: t.renglones.map((r) => ({ ...r, unidadImpresa: unidadDelRenglon(r) })),
         });
       }),

@@ -121,6 +121,19 @@ export const DATOS_DE_FACTURACION = {
     ponerPor: ["comprobantes.emitir"],
     requiere: REQUIERE_FACTURACION,
   },
+  "cargos-a-facturar-de-estadia": {
+    ficha: "src/composicion/factura-de-estadia-tipos.ts",
+    propositos: [
+      {
+        para: "Qué noches y consumos de la cuenta de una estadía entran en la factura que se emite (casillas, todas marcadas de entrada).",
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, acta A-79 (facturación de la estadía); dueño 28/12/2026, vía orquestador: facturar después, eligiendo.",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/facturacion/PantallaDeFacturarEstadia.cliente.tsx"],
+    ponerPor: ["comprobantes.emitir"],
+    requiere: REQUIERE_FACTURACION,
+  },
   "condicion-de-venta": {
     ficha: "src/primitivas/comprobante-fiscal/condicion-de-venta.ts",
     propositos: [

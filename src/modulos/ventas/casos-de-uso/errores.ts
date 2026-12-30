@@ -14,6 +14,7 @@ import type {
 } from "../dominio/decisiones";
 import type { ErrorDelFacturador } from "./puertos-de-facturacion";
 import type { ErrorDelCargoACuenta } from "./puertos-de-cuenta-corriente";
+import type { ErrorDelCargoALaHabitacion } from "./puertos-de-habitacion";
 import type { ErrorDelStock, ExistenciaNegativaSinConfirmar } from "./puertos-de-stock";
 import type { ErrorDeDepartamento } from "../dominio/departamento";
 import type { ErrorDeMotivo } from "../dominio/motivo";
@@ -89,6 +90,8 @@ export type ErrorDeVentas =
   | "TICKET_NO_FACTURABLE"
   /** 0242: el ticket está incluido en una factura cargada vigente: primero se anula la factura. */
   | "TICKET_EN_FACTURA_CARGADA"
+  /** 0275: un cobro del ticket está vinculado a una factura cargada a mano: primero se desvincula. */
+  | "COBRO_EN_FACTURA_CARGADA"
   | "IDENTIFICADOR_INVALIDO"
   | "CLAVE_INVALIDA"
   | "CLAVE_REUTILIZADA"
@@ -120,6 +123,12 @@ export type ErrorDeVentas =
   | ErrorDelCargoACuenta
   /** CC-2: sin el puerto de la cuenta corriente, cerrar a nombre de un cliente se rechaza (nace cerrado). */
   | "CUENTA_CORRIENTE_NO_DISPONIBLE"
+  /** DEC-RES-101: la habitación no deja cargar (ver `ErrorDelCargoALaHabitacion`). */
+  | ErrorDelCargoALaHabitacion
+  /** Sin el puerto de la cuenta de la estadía no se carga ni se anula (nace cerrado). */
+  | "CARGO_A_HABITACION_NO_DISPONIBLE"
+  /** Un ticket cargado a una habitación no se cobra en la caja del bar. */
+  | "TICKET_CARGADO_A_HABITACION"
   /** Las notas de crédito aplicadas cubren solo una parte de lo que la anulación desharía: no se anula. */
   | "ANULACION_CON_NOTA_PARCIAL"
   /** La venta tiene una compensación aplicada: primero se anula la compensación. */

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-093",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "«Esta estadía tiene una seña ya facturada de (importe). Si facturás el total, el IVA se declara dos veces.»",
+  "que_cambia": "Aviso antes de emitir mientras la factura final no sepa descontar la seña. Lo aprobó el dueño, no el orquestador. Sin construir.",
+  "donde": "Dueño 29/12/2026, acta A-103 punto 3."
+}

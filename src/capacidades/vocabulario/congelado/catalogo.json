@@ -269,6 +269,19 @@
   "catalogo.forma.paso": {
     "porDefecto": "Paso mínimo"
   },
+  "catalogo.ficha.unidad_mal_titulo": {
+    "porDefecto": "¿La unidad está mal?",
+    "fuente": {
+      "decision": "DEC-STK-033"
+    }
+  },
+  "catalogo.ficha.unidad_mal_pasos": {
+    "porDefecto": "No se cambia. Dejá su existencia en cero, sacalo de las recetas, cambiale el nombre, vaciale los códigos, desactivalo y creá otro. Lo hace quien administra el catálogo y el stock.",
+    "largoMaximo": 200,
+    "fuente": {
+      "decision": "DEC-STK-033"
+    }
+  },
   "catalogo.opciones.descripcion": {
     "porDefecto": "Descripción",
     "usos": [

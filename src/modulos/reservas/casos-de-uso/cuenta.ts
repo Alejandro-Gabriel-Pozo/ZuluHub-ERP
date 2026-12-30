@@ -2,13 +2,13 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
-import { laNocheSePuedePasar } from "../dominio/precio-pactado";
+import {} from "../dominio/precio-pactado";
 import type { Cuenta } from "../persistencia/repositorio-de-cuenta";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
 import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
-import { bloquearCuentaYEstadia, cargarLasNochesEnTx } from "./cuenta-en-tx";
+import { bloquearCuentaYEstadia, cargarLasNochesEnTx, elRenglonSePuedePasar } from "./cuenta-en-tx";
 import type { ErrorDeReservas } from "./errores";
 import { exigirElPermiso } from "./precio-en-tx";
 import { traducirErrores } from "./traducir";
@@ -18,7 +18,7 @@ type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
 const DE_LA_BASE = ["CLIENTE_NO_IDENTIFICADO", "CUENTA_CERRADA"] as const;
 
 /** Abre la cuenta principal de la estadía (tomada y sin cuenta) con su constancia. */
-async function abrirEnTx(
+export async function abrirEnTx(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   persona: Parameters<typeof cargarLasNochesEnTx>[2],
@@ -133,7 +133,8 @@ export type EntradaDePasarNoches = Readonly<{
 export type SalidaDePasarNoches = Readonly<{
   cuentaId: string;
   /** La suma de los cargos de la cuenta (texto decimal). */
-  saldo: string;
+  /** Lo que ya está en la cuenta. NO es el saldo de la estadía, que además cuenta las noches sin pasar. */
+  sumaDeLosCargos: string;
   yaEstaba: boolean;
 }>;
 
@@ -176,8 +177,11 @@ export function armarPasarNochesALaCuenta(dependencias: DependenciasDeReservas) 
           const hecha = await tx.cuentasDeEstadia.liquidacionPorId(contexto.empresaId, entrada.id);
           if (hecha !== null) {
             if (hecha.huella !== huella || cuenta === null) return err("CLAVE_REUTILIZADA");
-            const saldo = await tx.cuentasDeEstadia.saldo(contexto.empresaId, cuenta.id);
-            return ok({ cuentaId: cuenta.id, saldo, yaEstaba: true });
+            const sumaDeLosCargos = await tx.cuentasDeEstadia.sumaDeLosCargos(
+              contexto.empresaId,
+              cuenta.id,
+            );
+            return ok({ cuentaId: cuenta.id, sumaDeLosCargos, yaEstaba: true });
           }
           if (estadia.estado !== "EN_CASA" && estadia.estado !== "FINALIZADA") {
             return err("TRANSICION_NO_PERMITIDA");
@@ -188,11 +192,7 @@ export function armarPasarNochesALaCuenta(dependencias: DependenciasDeReservas) 
             const r = vigentes.find((v) => v.id === id);
             if (r === undefined) return err("RENGLON_NO_ENCONTRADO");
             if (r.liquidacionId !== null) return err("NOCHE_YA_PASADA");
-            const noDormida = r.noDormidaPorPactoId !== null;
-            const finalizada = estadia.estado === "FINALIZADA";
-            if (
-              !laNocheSePuedePasar(r.noche, hoy.valor, estadia.entrada, { noDormida, finalizada })
-            ) {
+            if (!elRenglonSePuedePasar(r, estadia, hoy.valor)) {
               return err("NOCHE_TODAVIA_NO_SE_PUEDE_PASAR");
             }
             pedidos.push(r);
@@ -219,7 +219,10 @@ export function armarPasarNochesALaCuenta(dependencias: DependenciasDeReservas) 
             huella,
           });
           if (!cargadas.ok) return cargadas;
-          const saldo = await tx.cuentasDeEstadia.saldo(contexto.empresaId, cuenta.id);
+          const sumaDeLosCargos = await tx.cuentasDeEstadia.sumaDeLosCargos(
+            contexto.empresaId,
+            cuenta.id,
+          );
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "NOCHES_PASADAS_A_LA_CUENTA",
             entidad: "folio",
@@ -228,10 +231,10 @@ export function armarPasarNochesALaCuenta(dependencias: DependenciasDeReservas) 
               estadiaId: estadia.id,
               sucursalId: estadia.sucursalId,
               noches: pedidos.map((r) => r.noche),
-              saldo,
+              sumaDeLosCargos,
             },
           });
-          return ok({ cuentaId: cuenta.id, saldo, yaEstaba: false });
+          return ok({ cuentaId: cuenta.id, sumaDeLosCargos, yaEstaba: false });
         },
       ),
       DE_LA_BASE,

@@ -48,8 +48,7 @@ export type ErrorDeNumeracion =
   | "NUMERO_INVALIDO";
 
 /** Por qué no se puede sacar a una serie de `BLOQUEADA` (`resincronizarSerie`). */
-export type ErrorDeResincronizacion =
-  "SERIE_NO_BLOQUEADA" | "ULTIMO_DISTINTO_DEL_DE_ARCA" | "DESFASE_HACIA_ATRAS";
+export type ErrorDeResincronizacion = "SERIE_NO_BLOQUEADA" | "DESFASE_HACIA_ATRAS";
 
 /**
  * Valores configurables.
@@ -292,19 +291,16 @@ export function reconciliarSerie(
 
 /**
  * Saca a una serie de `BLOQUEADA` (QF1): vuelve a `LIBRE` con el último número que informa ARCA, que
- * puede saltar hacia adelante (los números del medio los emitió otro sistema) y NUNCA bajar. La
- * persona confirmó `ultimoVistoEnArca` mirando la pantalla y `ultimoDeArca` es lo que ARCA informa
- * ahora: si son distintos, algo cambió mientras miraba y no se resincroniza con un dato viejo.
- * Errores: `SERIE_NO_BLOQUEADA`; `ULTIMO_DISTINTO_DEL_DE_ARCA`; `DESFASE_HACIA_ATRAS` (ARCA informa
+ * puede saltar hacia adelante (los números del medio los emitió otro sistema) y NUNCA bajar.
+ * `ultimoDeArca` es lo que ARCA informa ahora.
+ * Errores: `SERIE_NO_BLOQUEADA`; `DESFASE_HACIA_ATRAS` (ARCA informa
  * menos de lo que la serie ya usó: no hay salida automática, lo ve soporte).
  */
 export function resincronizarSerie(
   serie: Serie,
-  ultimoVistoEnArca: bigint,
   ultimoDeArca: bigint,
 ): Resultado<SerieLibre, ErrorDeResincronizacion> {
   if (serie.estado !== "BLOQUEADA") return err("SERIE_NO_BLOQUEADA");
-  if (ultimoDeArca !== ultimoVistoEnArca) return err("ULTIMO_DISTINTO_DEL_DE_ARCA");
   if (ultimoDeArca < serie.ultimoNumero) return err("DESFASE_HACIA_ATRAS");
   return ok(serieLibreDesde(serie, ultimoDeArca));
 }

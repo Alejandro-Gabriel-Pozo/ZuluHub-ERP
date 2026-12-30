@@ -111,6 +111,8 @@ export type PonerPrecioDeLaTarjeta =
       cero: string;
       /** Que no hay tarifa que sirva y que se puede escribir a mano. */
       nota: string | null;
+      /** Después de la salida se exige el porqué (DEC-RES-123 y 124). */
+      pideMotivo?: boolean;
     }>;
 
 export type TextosDelPrecio = Readonly<{
@@ -134,7 +136,29 @@ export type PrecioDeLaTarjeta = Readonly<{
   total: Readonly<{ rotulo: string; importe: string }>;
 }>;
 
+/** El «sí o no» de cargar consumos: cómo está y adónde lo puede llevar esta persona (`null`: solo lo ve). */
+export type ConsumosDeLaTarjeta = Readonly<{
+  texto: string;
+  permite: boolean;
+  cambio: "no_permitir" | "permitir" | null;
+  /** Encendido pero todavía sin poder cargar: qué falta completar (lo decide el servidor). */
+  falta: Readonly<{
+    texto: string;
+    /** La ficha del cliente, para completar el documento; `null` si no hay cliente o la persona no puede editarlo. */
+    href: string | null;
+    /** Hay cliente pero la persona no puede editarlo: se dice a quién pedirlo. */
+    sinPermiso: boolean;
+  }> | null;
+}>;
+
 export type TarjetaDeLaReserva = Readonly<{
+  /** Solo en una estadía abierta y para quien puede cambiarlo en algún sentido. */
+  consumos?: ConsumosDeLaTarjeta | null | undefined;
+  /** «Ver cuenta», con su dirección; `null` si no se ofrece. */
+  cuenta?: Readonly<{ texto: string; href: string; aviso?: string | null }> | null | undefined;
+  /** «Registrar cobro»: con `href` lleva a la hoja; sin él va apagado con el `motivo`. */
+  cobro?:
+    Readonly<{ texto: string; href: string | null; motivo: string | null }> | null | undefined;
   precio: PrecioDeLaTarjeta | null;
   /** El id de la estadía. */
   id: string;
@@ -151,6 +175,8 @@ export type TarjetaDeLaReserva = Readonly<{
   motivo: string | null;
   /** Solo las acciones que la persona puede hacer y que el estado permite. */
   botones: readonly BotonDeLaHabitacion[];
+  /** «El saldo no incluye {noches} sin precio.», junto a «Registrar salida»; avisa y no traba. */
+  avisoDeSalida?: string | null | undefined;
   /** «Titular: …» si el de esta habitación no es el de la primera (el del grupo «Huésped»); si no, `null`. */
   titular: string | null;
   /** «Cliente: …» si la habitación tiene un cliente vinculado que se pudo nombrar; si no, `null`. */

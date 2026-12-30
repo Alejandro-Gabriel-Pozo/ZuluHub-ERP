@@ -37,6 +37,9 @@ export type PropsDeFormularioDeCierre = Readonly<{
   /** Lo que el servidor deja hacer hoy (solo una ayuda: el guard decide al enviar). */
   puedeCerrar: boolean;
   puedeCancelarCierre: boolean;
+  /** Por qué no puede, cuando la caja es de otra persona y falta el permiso. */
+  motivoDeCerrar?: string | undefined;
+  motivoDeCancelar?: string | undefined;
   /** El largo máximo de la observación: lo dice la primitiva del dato, la pantalla lo recibe. */
   largoMaximoDeLaObservacion: number;
   alCerrar: () => void;
@@ -61,6 +64,8 @@ export function FormularioDeCierre({
   alCerrar,
   alCancelarElCierre,
   alVolver,
+  motivoDeCerrar,
+  motivoDeCancelar,
 }: PropsDeFormularioDeCierre) {
   const vista = vistaDelConteo(conteo);
   const [estado, setEstado] = useState<EstadoDelConteo>(CONTEO_EN_BLANCO);
@@ -122,7 +127,8 @@ export function FormularioDeCierre({
       }
       referenciaIncierta={cierre.referenciaIncierta ?? cancelacion.referenciaIncierta}
       rechazo={yaResuelta ? null : rechazo}
-      motivoQueNoPuede={cierre.envio.motivoQueNoPuede}
+      motivoQueNoPuede={motivoDeCerrar ?? cierre.envio.motivoQueNoPuede}
+      motivoDeCancelar={motivoDeCancelar}
     >
       <div>
         <Boton variante="secundaria" alTocar={alVolver} enviando={ocupado}>

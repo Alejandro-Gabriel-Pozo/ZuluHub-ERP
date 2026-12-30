@@ -29,7 +29,7 @@ import {
 } from "../../saldos_de_partes/publico";
 import { asientosDeLaCobranza } from "./cobrar-al-cliente-en-tx";
 import { repartoDeLaDeuda } from "./reparto-de-la-deuda";
-import { cargosParaElReparto } from "./cargos-para-el-reparto";
+import { asientoVisible, cargosParaElReparto } from "./cargos-para-el-reparto";
 import type { TxDeCobranzaACuenta } from "./cobranza-a-cuenta";
 import { DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA } from "./declaraciones-de-cobranza-a-cuenta";
 import type { ApoyoDeLaCompensacion, DocumentoDeUnCargo } from "./puertos-de-compensacion";
@@ -63,6 +63,8 @@ export type HojaDeLaDeuda = Readonly<{
   deudas: readonly DeudaParaCobrarDelCliente[];
   hayDeudaEnOtraSucursal: boolean;
   tieneSaldoAFavor: boolean;
+  /** Hay saldo a favor en una sucursal que ve quien cobra (la misma regla que la hoja de «Aplicar»). */
+  tieneSaldoAFavorAplicable: boolean;
   /** El nombre de la sucursal pedida (rotula cada caja); `null` si no existe. */
   sucursal: string | null;
 }>;
@@ -147,6 +149,10 @@ export function armarDeudaParaCobrar<Tx extends TxDeCobranzaACuenta>(
         });
         const documentos = await d.apoyo.documentosDeLosCargos(tx, empresa, enOrden);
         const creditos = await creditosAbiertos(tx, contexto, entrada.clienteId, "A_COBRAR");
+        const aplicables = creditos.filter((c) => creditoAplicable(c.clase));
+        let aplicableAca = false;
+        for (const c of aplicables)
+          aplicableAca ||= await asientoVisible(tx, contexto, c.asientoId);
         const datos = await datosDeLosClientes(tx, empresa, [entrada.clienteId]);
         const sucursal = await d.nombreDeLaSucursal(tx, empresa, sucursalId(entrada.sucursalId));
         return ok({
@@ -163,7 +169,8 @@ export function armarDeudaParaCobrar<Tx extends TxDeCobranzaACuenta>(
             ticketId: c.origenTipo === ORIGEN_DEL_CARGO_DE_VENTA ? c.origenId : null,
           })),
           hayDeudaEnOtraSucursal: todos.length > enOrden.length,
-          tieneSaldoAFavor: creditos.some((c) => creditoAplicable(c.clase)),
+          tieneSaldoAFavor: aplicables.length > 0,
+          tieneSaldoAFavorAplicable: aplicableAca,
           sucursal,
         });
       },

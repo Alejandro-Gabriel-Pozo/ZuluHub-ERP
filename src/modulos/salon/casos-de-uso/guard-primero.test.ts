@@ -33,12 +33,15 @@ const LLAMADAS: Record<keyof typeof DECLARACIONES, (c: Casos) => Promise<unknown
   cambiarDeMesa: (c) => c.cambiarDeMesa(contextoDeParidad, ENTRADA),
   cobrarMesa: (c) => c.cobrarMesa(contextoDeParidad, ENTRADA),
   cerrarMesaACuenta: (c) => c.cerrarMesaACuenta(contextoDeParidad, ENTRADA),
+  cerrarMesaALaHabitacion: (c) => c.cerrarMesaALaHabitacion(contextoDeParidad, ENTRADA),
   enviarACocina: (c) => c.enviarACocina(contextoDeParidad, ENTRADA),
   pedirQueSalga: (c) => c.pedirQueSalga(contextoDeParidad, ENTRADA),
   anularItemEnviado: (c) => c.anularItemEnviado(contextoDeParidad, ENTRADA),
   unirMesas: (c) => c.unirMesas(contextoDeParidad, ENTRADA),
   dividirCuenta: (c) => c.dividirCuenta(contextoDeParidad, ENTRADA),
   cerrarSinConsumo: (c) => c.cerrarSinConsumo(contextoDeParidad, ENTRADA),
+  imprimirCuenta: (c) => c.imprimirCuenta(contextoDeParidad, ENTRADA),
+  registrarCuentaMostrada: (c) => c.registrarCuentaMostrada(contextoDeParidad, ENTRADA),
 };
 
 const llamar = (nombre: keyof typeof DECLARACIONES, puede: readonly string[]) => {

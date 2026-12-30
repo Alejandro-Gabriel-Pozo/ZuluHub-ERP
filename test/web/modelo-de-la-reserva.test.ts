@@ -23,6 +23,8 @@ const TODAS: Partial<OfertasDeLaPantalla> = {
   cancelarEstadia: true,
   editarEstadia: true,
   crearCliente: true,
+  editarCliente: true,
+  verCuenta: true,
 };
 const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
   id: "e1",
@@ -83,6 +85,72 @@ const botonesDe = (ofertas: Partial<OfertasDeLaPantalla>, id: string) =>
     ?.botones.map((b) => b.accion);
 
 describe("armarLaReserva", () => {
+  it("el aviso del documento sale junto a «Ver cuenta» solo en la habitación que lo trae y solo a quien ve cuentas (DEC-RES-118)", () => {
+    const datos = {
+      ...DATOS,
+      habitaciones: [habitacion({ estado: "EN_CASA", avisarDocumento: true })],
+    };
+    const cuenta = (ofertas: Partial<OfertasDeLaPantalla>) =>
+      armarLaReserva(datos, ofertas).habitaciones.tarjetas[0]?.cuenta;
+    expect(cuenta(TODAS)?.aviso).toBe(
+      "Falta el documento del cliente. Puede hacer falta para facturar.",
+    );
+    expect(cuenta({ ...TODAS, verCuenta: false })).toBeNull();
+    expect(armarLaReserva(DATOS, TODAS).habitaciones.tarjetas[1]?.cuenta?.aviso).toBeNull();
+  });
+
+  describe("aviso al registrar la salida: noches sin precio (dueño, 29/12)", () => {
+    const noche = (total: string | null, n: string) => ({
+      noche: n,
+      total,
+      regalable: true,
+      conceptos: [],
+    });
+    const conNoches = (estado: "EN_CASA" | "CONFIRMADA", ...totales: (string | null)[]) => ({
+      ...DATOS,
+      habitaciones: [
+        habitacion({
+          estado,
+          salidaSiSaleHoy: "2026-12-15",
+          precio: {
+            noches: totales.map((t, i) => noche(t, `2026-12-1${String(2 + i)}`)),
+            total: null,
+          },
+        }),
+      ],
+    });
+    const aviso = (datos: DatosDeLaReserva, ofertas = TODAS) =>
+      armarLaReserva(datos, ofertas).habitaciones.tarjetas[0]?.avisoDeSalida;
+
+    it("dice cuántas, en singular y plural, y no sale si todas tienen precio (también $ 0)", () => {
+      expect(aviso(conNoches("EN_CASA", "100.00", null))).toBe(
+        "El saldo no incluye 1 noche sin precio.",
+      );
+      expect(aviso(conNoches("EN_CASA", null, null))).toBe(
+        "El saldo no incluye 2 noches sin precio.",
+      );
+      expect(aviso(conNoches("EN_CASA", "100.00", "0.00"))).toBeNull();
+    });
+
+    it("si se va antes, cuenta solo las sin precio que quedan en la estadía", () => {
+      const datos = conNoches("EN_CASA", null, null, null);
+      const hasta = (salidaSiSaleHoy: string) =>
+        aviso({
+          ...datos,
+          habitaciones: datos.habitaciones.map((h) => ({ ...h, salidaSiSaleHoy })),
+        });
+      expect(hasta("2026-12-13")).toBe("El saldo no incluye 1 noche sin precio.");
+      expect(hasta("2026-12-14")).toBe("El saldo no incluye 2 noches sin precio.");
+      expect(hasta("2026-12-12")).toBeNull();
+    });
+
+    it("solo junto a «Registrar salida»: sin ese botón no sale, ni sin el precio leído", () => {
+      expect(aviso(conNoches("CONFIRMADA", null))).toBeNull();
+      expect(aviso(conNoches("EN_CASA", null), { ...TODAS, registrarSalida: false })).toBeNull();
+      expect(aviso({ ...DATOS, habitaciones: [habitacion({ estado: "EN_CASA" })] })).toBeNull();
+    });
+  });
+
   it("el título lleva el número y el huésped muestra sus datos con los textos del catálogo", () => {
     const r = armarLaReserva(DATOS, TODAS);
     expect(r.titulo).toBe("Reserva N.º 17");
@@ -484,5 +552,68 @@ describe("modificar una habitación (DEC-RES-049)", () => {
       producto: "Producto",
       cama: "Cama",
     });
+  });
+});
+
+describe("«Permite cargar consumos a la habitación» (DEC-RES-110)", () => {
+  const de = (
+    permiteConsumos: boolean,
+    ofertas: Partial<OfertasDeLaPantalla>,
+    estado = "EN_CASA",
+  ) =>
+    armarLaReserva(
+      {
+        ...DATOS,
+        habitaciones: [{ ...habitacion({}), permiteConsumos, estado: estado as "EN_CASA" }],
+      },
+      ofertas,
+    ).habitaciones.tarjetas[0]?.consumos ?? null;
+
+  it("en «sí» lo apaga quien edita estadías; en «no» solo lo prende quien tiene el permiso propio", () => {
+    expect(de(true, { editarEstadia: true })).toEqual({
+      texto: "Permite cargar consumos a la habitación",
+      permite: true,
+      cambio: "no_permitir",
+      falta: null,
+    });
+    expect(de(false, { editarEstadia: true })).toMatchObject({ permite: false, cambio: null });
+    expect(de(false, { editarEstadia: true, habilitarConsumos: true })).toMatchObject({
+      cambio: "permitir",
+    });
+    expect(de(true, { habilitarConsumos: true })).toMatchObject({ cambio: null });
+  });
+
+  it("dice que falta el documento solo si lo que impide cargar es el cliente; lleva a su ficha a quien puede editarlo", () => {
+    const falta = (motivoSinConsumos: string | null, ofertas: Partial<OfertasDeLaPantalla> = {}) =>
+      armarLaReserva(
+        {
+          ...DATOS,
+          habitaciones: [
+            {
+              ...habitacion({}),
+              permiteConsumos: true,
+              motivoSinConsumos,
+              parteId: motivoSinConsumos === "SIN_CLIENTE" ? null : "c-1",
+              estado: "EN_CASA" as const,
+            },
+          ],
+        },
+        { editarEstadia: true, ...ofertas },
+      ).habitaciones.tarjetas[0]?.consumos?.falta ?? null;
+    const texto = "Todavía no se pueden cargar consumos: falta el documento del cliente.";
+    expect(falta("SIN_CLIENTE")).toEqual({ texto, href: null, sinPermiso: false });
+    expect(falta("SIN_DOCUMENTO")).toEqual({ texto, href: null, sinPermiso: true });
+    expect(falta("SIN_DOCUMENTO", { editarCliente: true })).toEqual({
+      texto,
+      href: "/clientes/c-1",
+      sinPermiso: false,
+    });
+    expect(falta("NO_ES_DEL_HUESPED")).toBeNull();
+    expect(falta(null)).toBeNull();
+  });
+
+  it("no se muestra sin permiso para ninguno de los dos sentidos ni en una estadía cerrada", () => {
+    expect(de(true, {})).toBeNull();
+    expect(de(true, { editarEstadia: true, habilitarConsumos: true }, "FINALIZADA")).toBeNull();
   });
 });

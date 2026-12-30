@@ -36,10 +36,10 @@ export type TxDeFacturaACuenta = Pick<
   Readonly<{ facturasCargadas: RepositorioDeFacturasCargadas }>;
 
 export type EntradaDeCargarFactura = Readonly<{
-  /** La factura AUTORIZADA, de origen MANUAL, que la composición ya leyó (el disparador de la base lo vuelve a comprobar al marcarla). */
+  /** La factura AUTORIZADA (a mano o de estadía, a cuenta corriente) que la composición ya leyó (el disparador de la base lo vuelve a comprobar al marcarla). */
   comprobanteId: string;
   clienteId: string;
-  /** El total de la factura (pesos). */
+  /** Lo que va a la cuenta (pesos): el total, o lo que falta cobrar si la factura lo dice (0276). */
   total: Importe;
   /** La sucursal del comprobante: el centro de costo del cargo (todo el total a ella). */
   sucursalId: string;
@@ -62,7 +62,7 @@ export type ErrorAlCargarFactura =
 export type FacturaCargada = Readonly<{ asientoId: string; yaExistia: boolean }>;
 
 /**
- * Carga a la cuenta del cliente una factura emitida a mano (A; dueño, 18/12/2026: «Un cargo en cuenta corriente»), DENTRO de la transacción de quien llama (la composición: el trabajo del barrido, con el contexto
+ * Carga a la cuenta del cliente una factura hecha a mano o de estadía (A; dueño, 18/12/2026: «Un cargo en cuenta corriente»), DENTRO de la transacción de quien llama (la composición: el trabajo del barrido, con el contexto
  * de la persona que emitió la factura). Orden:
  *  1. Guard `cuenta_corriente.cargar_a_cuenta` y actor: sin persona en el contexto, `ACTOR_REQUERIDO`.
  *  2. La ficha del cliente se toma `FOR UPDATE` ANTES de leer nada más (como el cargo de un ticket): dos cargas al mismo cliente se turnan y quien suspende la cuenta espera. Sin ficha, `CLIENTE_SIN_CUENTA_HABILITADA`; suspendida,

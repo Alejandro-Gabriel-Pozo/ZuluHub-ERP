@@ -1,26 +1,26 @@
 "use client";
 
 import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type {
   CodigoPublico,
   ErrorPublico,
-  Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/dinero/limites-de-cobro";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
+import { AvisoDeEnvio } from "../../patrones/AvisoDeEnvio";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { RevisarSiEntro } from "../../patrones/revisar-si-entro";
+import { useEnLinea } from "../../patrones/useEnLinea";
 import { FranjaSinConexion } from "../../patrones/FranjaSinConexion.cliente";
 import { formatearImporte } from "../../patrones/formato-fiscal";
-import type { LineaDeLaVenta } from "../venta/modelo-de-la-cuenta";
 import estilos from "./Cobrar.module.css";
 import { FilaDeCobro } from "./FilaDeCobro.cliente";
 import { HojaDeDividirEnElCobro } from "./HojaDeDividirEnElCobro.cliente";
 import { LineaDelEstado } from "./LineaDelEstado";
 import { filasDelReparto } from "./modelo-de-reparto-en-el-cobro";
-import type { PapelDeTicket } from "./PapelDelTicket.cliente";
 import { RechazoDelCobro, ResumenDelCobro } from "./RechazoDelCobro.cliente";
 import { confirmacionesDeLaVenta } from "./confirmaciones-de-la-venta";
 import { ResultadoDelCobro } from "./ResultadoDelCobro.cliente";
@@ -31,61 +31,15 @@ import {
   pagoAdicional,
   pagoNuevo,
   pedidoDeCobro,
-  type CobroPreparado,
   type IdsDeLaVenta,
   type PagoEnEdicion,
-  type TicketAnulado,
   type VentaCobrada,
 } from "./modelo-de-cobro";
-import { type VentaACuentaDelCobro } from "./modelo-de-vender-a-cuenta";
-import { type TextosDeCobrar } from "./textos-de-cobrar";
-import type { TextosDeDividirEnElCobro } from "./textos-de-dividir-en-el-cobro";
-import { useEnvioDelPedido } from "./useEnvioDelPedido.cliente";
-import { useVenderACuenta } from "./useVenderACuenta.cliente";
-
-export type PropsDePantallaDeCobro = Readonly<{
-  /** La cuenta que armó la venta rápida: lo elegido, no lo que cuesta. */
-  cuenta: readonly LineaDeLaVenta[];
-  /** El total que el servidor cotizó para ESTA cuenta (`cotizarElCarrito`): es el `totalEsperado` del cobro. */
-  total: Readonly<{ moneda: string; monto: string }>;
-  /** Lo que la página resolvió en el servidor: la caja y las opciones, o por qué no se puede cobrar. */
-  preparado: CobroPreparado;
-  textos: TextosDeCobrar;
-  /** Las acciones de servidor (`acciones-de-cobrar.ts`). Cobrar mueve dinero y stock: la clave de idempotencia la pone la pantalla por intento. */
-  cobrar: (pedido: unknown) => Promise<Respuesta<VentaCobrada>>;
-  anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
-  /** El papel del ticket cobrado (lectura): «Imprimir ticket» del resultado. */
-  imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
-  /** Vuelve a la cuenta (la flecha «‹» de la barra; solo antes de cobrar). */
-  alVolver: () => void;
-  /** Termina la venta (tras cobrar o anular): la pantalla de venta empieza una cuenta vacía. */
-  alNuevaVenta: () => void;
-  /** Genera un identificador. Por defecto, un UUID del navegador. Las pruebas pasan uno propio. */
-  nuevoId?: () => string;
-  esperaEntreVerificacionesMs?: number | undefined;
-  /** Una venta ya cerrada sin cobro (a $ 0, confirmada en la venta): la vista abre directo en el resultado. */
-  ventaCobrada?: VentaCobrada | undefined;
-  /** La persona confirmó en la venta una línea a $ 0: el cobro manda «VENTA_A_CERO» (y solo entonces). */
-  confirmoCero?: boolean | undefined;
-  /**
-   * Cobrar una cuenta que YA existe (SAL-D, la mesa del salón; DEC-1039: la hoja de Cobrar se reutiliza, no se duplica): el id de la cuenta lo fija la página y el pedido no lleva líneas (las lee el servidor de la
-   * cuenta). Tras cobrar se ofrece «Anular» como en el mostrador (SAL-C2; la mesa no se reabre) y el botón del resultado vuelve al salón en vez de empezar una venta nueva.
-   */
-  cuentaExistente?: Readonly<{ cuentaId: string }> | undefined;
-  /** Solo al cobrar una cuenta de una mesa dividida (SAL-E2): el rótulo del botón del resultado y, si es la última cuenta, el aviso «Mesa cobrada». */
-  deLaDivision?: Readonly<{ rotuloDeVolver: string; mesaCobrada: string | null }> | undefined;
-  /** Solo al cobrar una cuenta de una mesa (SAL-E3): los textos de «Dividir la cuenta» por porcentaje; sin ellos, no se ofrece. Dividir es UN ticket con varios cobros: la hoja solo carga las filas de cobro. */
-  dividirPorPorcentaje?: TextosDeDividirEnElCobro | undefined;
-  /**
-   * «Vender a cuenta corriente» (CC-5 B1b): los clientes que se pueden elegir y las acciones de servidor; ausente si la persona no puede cargar a cuenta o no hay clientes (el cobro no ofrece la hoja). La venta queda
-   * cargada a la cuenta del cliente sin pasar por la caja: el resultado es un ticket sin cobros.
-   */
-  aCuenta?: VentaACuentaDelCobro | undefined;
-  /** Por qué no se puede cobrar y qué hacer, para quien entra acá sin pasar por la venta (la mesa): va bajo el total. */
-  aviso?: ReactNode;
-  /** Vale `true` durante los primeros instantes tras abrir la vista (lo maneja la pantalla de venta): un toque en «Cobrar» entonces se ignora. */
-  esperaAlAbrir?: Readonly<{ current: boolean }>;
-}>;
+import { useEnvioDelPedido, VentaEnCurso } from "./useEnvioDelPedido.cliente";
+import { useRevisarSiEntro } from "./useRevisarSiEntro.cliente";
+import { useVentaSinCobro } from "./useVentaSinCobro.cliente";
+import type { PropsDePantallaDeCobro } from "./props-de-la-pantalla-de-cobro";
+import { olvidandoElRechazo, useOlvidarAlSalirDelResultado } from "./useCobroRegistrado.cliente";
 
 const uuid = (): string => crypto.randomUUID();
 
@@ -118,6 +72,8 @@ export function PantallaDeCobro({
   dividirPorPorcentaje,
   aCuenta,
   aviso,
+  registro,
+  recuperada,
 }: PropsDePantallaDeCobro) {
   const medios = preparado.estado === "LISTO" ? preparado.opciones.medios : [];
   const [pagos, setPagos] = useState<readonly PagoEnEdicion[]>(() => {
@@ -130,12 +86,21 @@ export function PantallaDeCobro({
     lineas: Map<string, string>;
   } | null>(null);
 
-  const { envio, enviar, inesperado } = useEnvioDelPedido<VentaCobrada>({
-    mandar: cobrar,
+  const { envio, enviar, inesperado, resolver } = useEnvioDelPedido<VentaCobrada>({
+    mandar: olvidandoElRechazo(cobrar, registro),
     textos: { sinConexion: textos.noSePuedeEnviar, verificando: textos.verificando },
     esperaEntreVerificacionesMs,
+    recordar: {
+      operacion: "cobro",
+      rotulo: textos.cobrar,
+      total: total.monto,
+      llave: registro?.llave,
+    },
   });
 
+  // En la mesa salir es ir a otra página: sin conexión daría la página de error del navegador y se perdería lo sin confirmar.
+  const enLinea = useEnLinea();
+  const sePuedeIr = cuentaExistente === undefined || enLinea;
   const [dividiendo, setDividiendo] = useState(false);
   const idDelTitulo = useId();
   // Con el ticket del cliente a la vista, la barra es la suya (`TicketDelCliente`): esta no se dibuja.
@@ -151,12 +116,17 @@ export function PantallaDeCobro({
     for (const linea of cuenta) {
       if (!ids.current.lineas.has(linea.clave)) ids.current.lineas.set(linea.clave, nuevoId());
     }
+    registro?.anotar(ids.current.cuentaId, ids.current.ejemplarId, "0.00");
     return ids.current;
   };
 
   const estado = estadoDelCobro(total, pagos, medios);
-  const aCuentaVendida = useVenderACuenta({
-    aCuenta,
+  const aCuentaVendida = useVentaSinCobro({
+    registro,
+    aCuenta:
+      aCuenta === undefined
+        ? undefined
+        : { ...aCuenta, confirmar: olvidandoElRechazo(aCuenta.confirmar, registro) },
     total,
     textosDelCobro: textos,
     cuenta,
@@ -165,11 +135,22 @@ export function PantallaDeCobro({
     idsDeLaVenta,
     esperaEntreVerificacionesMs,
   });
+  const { revisar, encontrada } = useRevisarSiEntro(
+    () =>
+      ids.current === null ? null : { ...ids.current, vuelto: estado.vuelto?.vuelto ?? "0.00" },
+    resolver,
+  );
+  // Lo registrado que se conoce por preguntar: al recargar (DEC-VEN-165) o con «Ver si entró» (DEC-VEN-170).
+  const registrada = recuperada ?? encontrada;
   const ventaHecha =
+    registrada?.venta ??
     ventaCobrada ??
     (envio.estado.tipo === "hecho" ? envio.estado.valor : null) ??
     aCuentaVendida.venta;
   const hecho = ventaHecha !== null;
+  useOlvidarAlSalirDelResultado(hecho, registro);
+  // Sin caja lista solo se muestra el resultado de lo que no movió la caja o de lo que ya estaba registrado.
+  const sinCobroEnCaja = aCuentaVendida.venta !== null || registrada !== undefined;
   // Con un envío en curso, incierto o hecho nada se edita ni se vuelve: otro pedido con la misma clave sería un error, y con otra clave podría cobrar dos veces.
   const congelado = envio.enCurso || envio.estado.tipo === "incierto" || hecho;
 
@@ -178,8 +159,10 @@ export function PantallaDeCobro({
     // Los primeros instantes tras abrir la vista un toque se ignora: el segundo toque de un doble toque en «Cobrar» de la venta no cobra (decisión 171).
     if (esperaAlAbrir?.current === true) return;
     if (preparado.estado !== "LISTO" || !estado.listo || estado.vuelto === null) return;
+    const idsDelIntento = idsDeLaVenta();
+    registro?.anotar(idsDelIntento.cuentaId, idsDelIntento.ejemplarId, estado.vuelto.vuelto);
     const pedido = pedidoDeCobro({
-      ids: idsDeLaVenta(),
+      ids: idsDelIntento,
       cajaId: preparado.cajaId,
       cuenta,
       total,
@@ -194,7 +177,6 @@ export function PantallaDeCobro({
   const alCobrar = () => {
     cobrarConfirmando(false);
   };
-
   // «Usar en el cobro»: una fila por parte con su importe y un medio distinto si hay (se cambia en cada fila); no cobra nada.
   const usarElReparto = (importes: readonly string[]) => {
     const filas = filasDelReparto(importes, medios, nuevoId);
@@ -213,8 +195,7 @@ export function PantallaDeCobro({
       ? envio.estado.rechazo
       : null;
   const enResultado =
-    (hecho && (preparado.estado === "LISTO" || aCuentaVendida.venta !== null)) ||
-    rechazoDelCobro !== null;
+    (hecho && (preparado.estado === "LISTO" || sinCobroEnCaja)) || rechazoDelCobro !== null;
   const titulo = enResultado ? textos.resultado : textos.titulo;
 
   // El foco va al título al abrir la vista y cada vez que cambia de «Cobro» a «Resultado» (y al revés).
@@ -224,18 +205,22 @@ export function PantallaDeCobro({
   }, [enResultado, viendoElTicket]);
 
   const cuerpo =
-    ventaHecha !== null && (preparado.estado === "LISTO" || aCuentaVendida.venta !== null) ? (
+    ventaHecha !== null && (preparado.estado === "LISTO" || sinCobroEnCaja) ? (
       <ResultadoDelCobro
         venta={ventaHecha}
         medios={preparado.estado === "LISTO" ? preparado.opciones.medios : []}
         cajaId={preparado.estado === "LISTO" ? preparado.cajaId : null}
-        aCuenta={aCuentaVendida.venta !== null}
-        vuelto={estado.vuelto?.vuelto ?? "0.00"}
+        aCuenta={registrada?.venta.aCuenta ?? aCuentaVendida.venta !== null}
+        cargadoA={registrada === undefined ? aCuentaVendida.cargadoA : registrada.cargadoA}
+        vuelto={registrada?.vuelto ?? estado.vuelto?.vuelto ?? "0.00"}
         textos={textos}
         anular={anular}
         imprimir={imprimir}
         alCambiarLaVista={setViendoElTicket}
-        alNuevaVenta={alNuevaVenta}
+        alNuevaVenta={() => {
+          registro?.olvidar();
+          alNuevaVenta();
+        }}
         deLaMesa={cuentaExistente !== undefined}
         deLaDivision={deLaDivision}
         nuevoId={nuevoId}
@@ -337,10 +322,13 @@ export function PantallaDeCobro({
           {inesperado === null ? null : <ErrorDeRespuesta error={inesperado} />}
         </div>
         <div className={estilos["pie"]}>
+          <RevisarSiEntro value={revisar}>
+            <AvisoDeEnvio operacion="cobro" envio={envio} />
+          </RevisarSiEntro>
           <Boton
             ancho="completo"
-            deshabilitado={preparado.estado !== "LISTO" || !estado.listo || envio.bloqueado}
-            motivo={envio.motivoQueNoPuede}
+            deshabilitado={preparado.estado !== "LISTO" || !estado.listo || envio.apagado}
+            motivo={envio.motivoDelBoton}
             enviando={envio.enCurso}
             textoEnviando={textos.enviando}
             alTocar={alCobrar}
@@ -351,7 +339,17 @@ export function PantallaDeCobro({
       </>
     );
 
-  if (aCuentaVendida.hoja !== null) return aCuentaVendida.hoja;
+  if (aCuentaVendida.hoja !== null && encontrada === undefined) {
+    return (
+      <RevisarSiEntro value={revisar}>
+        <VentaEnCurso
+          value={registro && { llave: registro.llave, salir: sePuedeIr ? alVolver : null }}
+        >
+          {aCuentaVendida.hoja}
+        </VentaEnCurso>
+      </RevisarSiEntro>
+    );
+  }
 
   if (dividiendo && dividirPorPorcentaje !== undefined) {
     return (
@@ -379,7 +377,9 @@ export function PantallaDeCobro({
           {enResultado ? null : (
             <VolverConPalabra
               etiqueta={textos.volverALaCuenta}
-              deshabilitado={congelado}
+              deshabilitado={
+                congelado && !(envio.puedeDejarlo && registro !== undefined && sePuedeIr)
+              }
               alTocar={alVolver}
             />
           )}

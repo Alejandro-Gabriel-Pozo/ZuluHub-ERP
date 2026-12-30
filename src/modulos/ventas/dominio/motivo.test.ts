@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { motivoDeAnulacion } from "./motivo";
+import { MOTIVO_DEL_SISTEMA, motivoDeAnulacion, motivoParaMostrar } from "./motivo";
 
 describe("motivo de una anulación (decisión 155)", () => {
   it("obligatorio: ausente, vacío o en blanco es MOTIVO_OBLIGATORIO", () => {
@@ -19,5 +19,13 @@ describe("motivo de una anulación (decisión 155)", () => {
     for (const malo of ["<b>x</b>", "uno\ndos", "con 😀", "a‮b"]) {
       expect(motivoDeAnulacion(malo)).toEqual({ ok: false, error: "MOTIVO_INVALIDO" });
     }
+  });
+});
+
+describe("motivoParaMostrar", () => {
+  it("un código del sistema se muestra vacío; lo que escribió una persona, tal cual", () => {
+    for (const codigo of Object.values(MOTIVO_DEL_SISTEMA))
+      expect(motivoParaMostrar(codigo)).toBe("");
+    expect(motivoParaMostrar("Se cayó el plato")).toBe("Se cayó el plato");
   });
 });

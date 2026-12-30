@@ -1035,6 +1035,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago"
     },
+    "compras.descargarAdjuntoRecibido": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
+    },
     "compras.listarRespuestasDePedidos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/pedidos-de-pago/respuestas"
@@ -1343,6 +1347,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
     },
+    "cuenta_corriente.hojaParaAplicarSaldo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-a-favor"
+    },
     "cuenta_corriente.saldoAFavorDelCliente": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/cobrar-a-cuenta"
@@ -1404,6 +1412,18 @@
     "empresas.sucursalesElegibles": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app"
+    },
+    "fiscal.quitarFacturaT": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de la factura T de la estadía va en el PR siguiente (0302, PR C), que depende de la factura de estadía con señas.",
+      "tramo": "0302, PR C: pantalla para vincular y quitar la factura T.",
+      "vence": "2027-02-15"
+    },
+    "fiscal.vincularFacturaT": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "La pantalla de la factura T de la estadía va en el PR siguiente (0302, PR C), que depende de la factura de estadía con señas.",
+      "tramo": "0302, PR C: pantalla para vincular y quitar la factura T.",
+      "vence": "2027-02-15"
     },
     "fiscal.activarPuntoDeVenta": {
       "estado": "CON_PANTALLA",
@@ -1475,11 +1495,8 @@
       "ruta": "web:/s/app"
     },
     "fiscal.emitirFacturaDeOrigen": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Sin pantalla ni consumidor en apps ni en la composición al activarse el registro (censo del 30/11/2026).",
-      "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
-      "vence": "2027-02-26",
-      "legada": true
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta/facturar"
     },
     "fiscal.emitirNotaDeCredito": {
       "estado": "CON_PANTALLA",
@@ -1622,6 +1639,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/cuenta/roles"
     },
+    "identidad.editarNombreParaMostrar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/cuenta/usuarios"
+    },
     "identidad.asignarSucursales": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/cuenta/usuarios"
@@ -1660,6 +1681,10 @@
     "identidad.listarRoles": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/cuenta/roles"
+    },
+    "identidad.nombresDePersonas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/anulaciones"
     },
     "identidad.personasParaMostrar": {
       "estado": "CON_PANTALLA",
@@ -1701,6 +1726,30 @@
     "identidad.verRol": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/cuenta/roles"
+    },
+    "listas.activarMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.corregirMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.crearMotivo": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
+    },
+    "listas.ordenarMotivos": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Base de los motivos por empresa (M0): el servidor queda listo y la pantalla de Configuración va en el PR siguiente.",
+      "tramo": "M0, pantalla «Motivos» en Configuración.",
+      "vence": "2027-02-28"
     },
     "plataforma.activarDominio": {
       "estado": "CON_PANTALLA",
@@ -2071,6 +2120,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon"
     },
+    "salon.imprimirCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]"
+    },
+    "salon.registrarCuentaMostrada": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "salon.cambiarDeMesa": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/salon/cuenta/[mesaId]"
@@ -2080,6 +2137,10 @@
       "motivo": "Capacidad operativa del salón, PR-1 servidor (dueño 02/12/2026, «Sí, corregir comensales; aprobado»): la pantalla se construye en el PR-2 sobre este.",
       "tramo": "PR-2 de capacidad del salón: capacidad y ocupación en la lista de mesas.",
       "vence": "2027-01-29"
+    },
+    "salon.cerrarMesaALaHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
     "salon.cerrarMesaACuenta": {
       "estado": "CON_PANTALLA",
@@ -2200,6 +2261,10 @@
     "stock.coberturaDeInsumos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
+    },
+    "ventas.stockNoDescontadoDeUnaVenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
     },
     "stock.coberturaDeUnaVenta": {
       "estado": "CON_PANTALLA",
@@ -2627,6 +2692,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia"
     },
+    "ventas.informeDeAnulaciones": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/anulaciones"
+    },
     "ventas.listarTickets": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cierre-del-dia"
@@ -2661,6 +2730,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "ventas.ventaDeLaCuenta": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "ventas.ticketsDelDia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/ventas/tickets-del-dia"
@@ -2675,6 +2748,10 @@
       "tramo": "Por agendar: decidir si se construye la pantalla o se declara definitivamente solo de servidor.",
       "vence": "2027-02-26",
       "legada": true
+    },
+    "ventas.venderALaHabitacion": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/ventas/venta-rapida"
     },
     "ventas.venderACuenta": {
       "estado": "CON_PANTALLA",
@@ -2848,17 +2925,25 @@
       "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
       "vence": "2027-03-10"
     },
+    "reservas.habitacionesParaCargar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/salon/cuenta/[mesaId]/cobrar"
+    },
     "reservas.cuentaDeLaEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.pasarNochesALaCuenta": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "T4 de Reservas (21/12/2026): el servidor de la cuenta de la estadía va primero; la pantalla es un tramo aparte, con su ficha y su recorrido.",
-      "tramo": "T4 pantalla: «Cuenta de la estadía» en la ficha.",
-      "vence": "2027-03-10"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
+    },
+    "reservas.noPermitirConsumos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
+    "reservas.volverAPermitirConsumos": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.ajustarPrecio": {
       "estado": "CON_PANTALLA",
@@ -3086,6 +3171,20 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
     },
+    "reservas.anularCobroDeEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "T7, PR 1 (anular una seña): el servidor; el botón en la lista «Cobros» va en el siguiente.",
+      "tramo": "T7, segundo PR: la pantalla.",
+      "vence": "2027-03-15"
+    },
+    "reservas.registrarCobroDeEstadia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cobro"
+    },
+    "reservas.cobroDeLaClave": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cobro"
+    },
     "carta.ocultarProducto": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos"
@@ -3188,6 +3287,50 @@
     "catalogo.productosVendibles": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tarifas"
+    },
+    "compras.cargarCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.confirmarCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.marcarCuentaConProblema": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.cuentaBancariaDelProveedor": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.estadoDeLaCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.proveedoresConCuentaBancaria": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/nueva"
+    },
+    "compras.pedidosActivosDeLasFacturas": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/proveedores/[id]"
+    },
+    "compras.pedidoActivoDeLaFactura": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/[id]/pago"
+    },
+    "compras.reenviarPedidoDePago": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
+    "compras.enviarDatosDeTransferencia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
+    },
+    "compras.reintentarAvisoDeCambio": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/pedidos-de-pago/[id]"
     }
   }
 }

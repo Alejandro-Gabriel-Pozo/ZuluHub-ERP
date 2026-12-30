@@ -21,6 +21,10 @@ export type MiembroDeLista = Readonly<{
   rolPropioId: string | null;
   /** `false`: la membresía está apagada (la persona sigue figurando). */
   activo: boolean;
+  /** El nombre para mostrar en esta empresa; `null` si no tiene. */
+  nombreParaMostrar: string | null;
+  /** La versión de la membresía: quien la edita la devuelve para no pisar un cambio que no vio. */
+  version: number;
   /** Las sucursales de la asignación efectiva: asignación activa Y sucursal activa. */
   sucursales: readonly SucursalId[];
 }>;
@@ -56,7 +60,7 @@ export function armarListarMiembros({ transacciones, reglas }: DependenciasDeCon
         const activas = new Set((await tx.sucursales.listarActivas(empresaId)).map((s) => s.id));
         return ok(
           miembros
-            .map(({ membresia, email }) => ({
+            .map(({ membresia, email, nombreParaMostrar }) => ({
               personaId: membresia.personaId,
               email,
               rol: membresia.rol,
@@ -66,6 +70,8 @@ export function armarListarMiembros({ transacciones, reglas }: DependenciasDeCon
                   ? null
                   : (nombresDeRoles.get(membresia.rolPropioId) ?? null),
               activo: membresia.activo,
+              nombreParaMostrar,
+              version: membresia.version,
               sucursales: asignaciones
                 .filter((a) => a.personaId === membresia.personaId && activas.has(a.sucursalId))
                 .map((a) => a.sucursalId),

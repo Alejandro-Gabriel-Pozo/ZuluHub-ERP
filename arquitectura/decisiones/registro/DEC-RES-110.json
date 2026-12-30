@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-110",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "PERMISOS",
+  "estado": "CONFIRMADA",
+  "decision": "«Permite cargar consumos a la habitación»: recepción puede pasarlo a «no»; volver a «sí» pide un permiso delegable, de fábrica de gerente y administrador. Queda quién y cuándo.",
+  "que_cambia": "Pasarlo a «no» no toca lo cargado; si cambia mientras el mozo confirma, pasa una sola cosa, garantizado por la base. Permiso nuevo estadias.habilitar_consumos (nombre aceptado por el orquestador).",
+  "donde": "Dueño 25/12/2026, consumos a la habitación (vía Padre)."
+}

@@ -23,6 +23,7 @@ import {
   importeDeLaCajaParaMostrar,
   totalesPorMedio,
   type TotalParaMostrar,
+  type BloqueosDeLaCaja,
 } from "./modelo-de-la-caja";
 import type { ConteoDeLaCaja } from "./modelo-de-conteo-de-caja";
 import { armarElPedidoDeSesion } from "./pedidos-de-caja";
@@ -42,6 +43,7 @@ export type PropsDeBloqueDeCaja = Readonly<{
   /** Lo que hay que contar, solo con la sesión en cierre; `null` si no la hay o no se pudo leer (entonces va `errorDelConteo`). */
   conteo: ConteoDeLaCaja | null;
   errorDelConteo: ErrorPublico | null;
+  bloqueos?: BloqueosDeLaCaja | undefined;
   permisos: AccionesDeLaPantallaDeCaja;
   acciones: AccionesDelServidorDeCaja;
   /** El largo máximo de la observación: lo dice la primitiva del dato, la pantalla lo recibe. */
@@ -83,6 +85,7 @@ export function BloqueDeCaja({
   caja,
   conteo,
   errorDelConteo,
+  bloqueos,
   permisos,
   acciones,
   largoMaximoDelTexto,
@@ -134,8 +137,10 @@ export function BloqueDeCaja({
             conteo={conteo}
             cerrar={acciones.cerrar}
             cancelarCierre={acciones.cancelarCierre}
-            puedeCerrar={permisos.cerrar}
-            puedeCancelarCierre={permisos.cancelarCierre}
+            puedeCerrar={permisos.cerrar && !bloqueos?.cerrar}
+            puedeCancelarCierre={permisos.cancelarCierre && !bloqueos?.cancelarCierre}
+            motivoDeCerrar={bloqueos?.cerrar?.motivo ?? undefined}
+            motivoDeCancelar={bloqueos?.cancelarCierre?.motivo ?? undefined}
             largoMaximoDeLaObservacion={largoMaximoDelTexto}
             alCerrar={alVolverAlInicio}
             alCancelarElCierre={alCambiarElCierre}
@@ -244,11 +249,11 @@ export function BloqueDeCaja({
               <div>
                 <Boton
                   enviando={cierre.ocupado}
-                  deshabilitado={!botones.cerrar && !cierre.ocupado}
+                  deshabilitado={(!botones.cerrar || !!bloqueos?.cerrar) && !cierre.ocupado}
                   alTocar={() => {
                     cierre.enviarCon({});
                   }}
-                  motivo={cierre.envio.motivoQueNoPuede}
+                  motivo={bloqueos?.cerrar?.motivo ?? cierre.envio.motivoQueNoPuede}
                 >
                   {texto({}, "caja.sesion.cerrar")}
                 </Boton>

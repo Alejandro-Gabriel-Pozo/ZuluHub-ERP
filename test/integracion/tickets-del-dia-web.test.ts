@@ -111,6 +111,7 @@ describe.skipIf(base === null)("composición web: tickets del día", () => {
     expect(r.dato.emitidoPor).toBe(correo);
     expect(JSON.stringify(r.dato)).not.toContain(e.gerente.personaId as string);
     expect(r.dato.anulacion).toBeNull();
+    expect(r.dato.deLaMesa).toBeNull();
     expect(r.dato.cobros).toHaveLength(1);
     expect(r.dato.cobros[0]?.datosPendientes).toEqual([]);
   });

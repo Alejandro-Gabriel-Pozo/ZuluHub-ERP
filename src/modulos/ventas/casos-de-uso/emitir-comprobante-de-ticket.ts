@@ -26,6 +26,8 @@ export type EntradaDeEmitirComprobanteDeTicket = Readonly<{
   puntoDeVentaId: string;
   /** La clave de la pantalla, un uuid por intento (idempotencia). */
   clave: string;
+  /** Quien factura confirmó sacar al cliente que se le proponía. */
+  sinElClientePropuesto?: boolean;
 }>;
 
 export type SalidaDeEmitirComprobanteDeTicket = Readonly<{
@@ -89,7 +91,7 @@ async function emitir(
   // Con la fila tomada se vuelve a leer: lo que sigue es lo que vale mientras dure la transacción.
   const actual = await tx.tickets.obtener(empresaId, ticket.id);
   // COBRADO siempre; EMITIDO con la perilla encendida (leída con la fila tomada: apagarla en medio de la emisión se ve acá) o saldada con plata o compensación. ANULADO y CORTESIA, nunca.
-  // El cargo de la cuenta se toma después del ticket (el orden de siempre).
+  // Cargado a una habitación (DEC-RES-101): no se factura por separado. El cargo de la cuenta se toma después del ticket (el orden de siempre).
   if (actual === null || !(await sePuedeFacturarAhora(tx, contexto, actual, "bloquear"))) {
     return err("TICKET_NO_FACTURABLE");
   }
@@ -129,6 +131,8 @@ async function emitir(
     renglones: renglonesDeLaFactura(datos.renglones, facturador.largoMaximoDeLaDescripcion),
     totalEsperado: datos.total,
     periodoDeServicio: periodo.valor,
+    clienteParteId: actual.cargadoAParteId,
+    sinElClientePropuesto: entrada.sinElClientePropuesto === true,
   });
   if (!salida.ok) return err({ error: "FACTURACION_FALLIDA", causa: salida.error });
 
@@ -155,6 +159,9 @@ async function emitir(
       intento,
       comprobanteId: salida.valor.comprobanteId,
       origen: origen.tipo,
+      ...(salida.valor.sinElClienteDe === undefined
+        ? {}
+        : { sinElClientePropuesto: salida.valor.sinElClienteDe }),
     },
   });
   return ok({

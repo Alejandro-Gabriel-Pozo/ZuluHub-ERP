@@ -23,7 +23,7 @@ export type AccionesDeImpresion = Readonly<{
 export type DocumentoAImprimir = Readonly<{
   /** Cambia con cada documento: el botón empieza de cero (un papel, un botón). */
   clave: string;
-  tipo: "COMANDA" | "ANULACION";
+  tipo: "COMANDA" | "ANULACION" | "PRECUENTA";
   documentoId: string;
   /** El trabajo que ya creó el envío o la anulación; no hay uno si es una copia (se crea al pedirla). */
   trabajoId: string | null;

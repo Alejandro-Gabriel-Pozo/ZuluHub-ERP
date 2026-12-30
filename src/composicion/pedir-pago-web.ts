@@ -1,7 +1,8 @@
+import type { EstadoDeLaCuenta } from "../modulos/compras/publico";
 import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
-import { MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "../modulos/compras/publico";
+import { etiquetaDelPedido, MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "../modulos/compras/publico";
 import { err } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador, leer, texto } from "./entradas-de-facturacion";
@@ -22,6 +23,8 @@ export type DependenciasDePedirPagoWeb = Readonly<{
 export type LoPedibleParaLaPantalla = Readonly<{
   proveedorNombre: string | null;
   hayDestinatario: boolean;
+  /** Cómo está el CBU del proveedor, sin números: avisa antes de pedir. */
+  cuentaBancaria: EstadoDeLaCuenta;
   facturas: readonly Readonly<{
     comprobanteId: string;
     tipo: string | null;
@@ -29,6 +32,8 @@ export type LoPedibleParaLaPantalla = Readonly<{
     numero: number | null;
     vencimientoDePago: string | null;
     pendiente: string;
+    /** La etiqueta del pedido cerrado en el que ya se pidió («PP-000001»), o `null`. */
+    pedidoCerrado: string | null;
   }>[];
 }>;
 
@@ -38,6 +43,7 @@ const forma = z.strictObject({
   facturas: z
     .array(z.strictObject({ comprobanteId: identificador, importe: texto }))
     .max(MAXIMO_DE_FACTURAS_DEL_PEDIDO),
+  sinArchivosDe: z.array(identificador).max(1).optional(),
 });
 
 export function leerLoPedible(
@@ -56,6 +62,7 @@ export function leerLoPedible(
     (salida) => ({
       proveedorNombre: salida.proveedorNombre,
       hayDestinatario: salida.hayDestinatario,
+      cuentaBancaria: salida.cuentaBancaria,
       facturas: salida.facturas.map((f) => ({
         comprobanteId: f.comprobanteId,
         tipo: f.tipo,
@@ -63,6 +70,7 @@ export function leerLoPedible(
         numero: f.numero,
         vencimientoDePago: f.vencimientoDePago,
         pendiente: f.pendiente,
+        pedidoCerrado: f.pedidoCerrado === null ? null : etiquetaDelPedido(f.pedidoCerrado),
       })),
     }),
   );

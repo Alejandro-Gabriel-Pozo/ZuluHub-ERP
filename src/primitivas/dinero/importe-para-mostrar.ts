@@ -12,9 +12,41 @@ export type ErrorDeImporteParaMostrar = "IMPORTE_NO_MOSTRABLE";
 
 export function importeParaMostrar(texto: string): Resultado<string, ErrorDeImporteParaMostrar> {
   if (!FORMA_DEL_IMPORTE.test(texto)) return err("IMPORTE_NO_MOSTRABLE");
+  return ok(conMilesYCentavos(texto));
+}
+
+/** Lo que entra en una columna de dinero de la base (`numeric(18,2)`): hasta 16 enteros y 2 decimales, sin signo. */
+const FORMA_DEL_IMPORTE_GUARDADO = /^[0-9]{1,16}(\.[0-9]{1,2})?$/;
+
+/**
+ * Lo mismo para un importe que ya está GUARDADO y puede ser más grande que lo que se tipea en una venta: la factura de un proveedor o un pedido de pago de miles de millones.
+ * Previene: un correo que no se arma porque el total no entra en el tope de lo que se tipea.
+ */
+export function importeGuardadoParaMostrar(
+  texto: string,
+): Resultado<string, ErrorDeImporteParaMostrar> {
+  if (!FORMA_DEL_IMPORTE_GUARDADO.test(texto)) return err("IMPORTE_NO_MOSTRABLE");
+  return ok(conMilesYCentavos(texto));
+}
+
+function conMilesYCentavos(texto: string): string {
   const punto = texto.indexOf(".");
   const enteros = punto === -1 ? texto : texto.slice(0, punto);
   const decimales = punto === -1 ? "" : texto.slice(punto + 1);
   const conMiles = enteros.replace(/\B(?=(\d{3})+$)/g, ".");
-  return ok(`${conMiles},${decimales.padEnd(2, "0")}`);
+  return `${conMiles},${decimales.padEnd(2, "0")}`;
+}
+
+/** Un precio unitario trae hasta 6 decimales (`numeric(18,6)`): como lo guarda la base, «500.000000». */
+const PRECIO_CON_MAS_DE_DOS_DECIMALES = /^\d+\.\d{2}\d*[1-9]$/;
+
+/**
+ * UN PRECIO UNITARIO PARA EL PAPEL: se quitan SOLO los ceros que sobran y NUNCA se redondea. Si de verdad tiene más de 2 decimales no hay forma fiel de escribirlo
+ * y es `null`: quien arma el papel no pone ese renglón. Previene: un papel que no sale porque la base guarda «500.000000», y un precio redondeado que no multiplica.
+ */
+export function precioUnitarioParaMostrar(
+  texto: string,
+): Resultado<string | null, ErrorDeImporteParaMostrar> {
+  const sinCeros = /\.\d+$/.test(texto) ? texto.replace(/0+$/, "").replace(/\.$/, "") : texto;
+  return PRECIO_CON_MAS_DE_DOS_DECIMALES.test(sinCeros) ? ok(null) : importeParaMostrar(sinCeros);
 }

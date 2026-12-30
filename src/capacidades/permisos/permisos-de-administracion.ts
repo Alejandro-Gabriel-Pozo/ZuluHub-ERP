@@ -7,6 +7,7 @@ export const PERMISOS_DE_ADMINISTRACION = {
   "usuarios.apagar": ["GERENTE", "ADMINISTRADOR"],
   "usuarios.ver": ["GERENTE", "ADMINISTRADOR"],
   "usuarios.asignar_sucursales": ["GERENTE", "ADMINISTRADOR"],
+  "usuarios.editar_nombre": ["GERENTE", "ADMINISTRADOR"],
   "usuarios.revocar_invitacion": ["GERENTE", "ADMINISTRADOR"],
   // H4b T4: los roles propios son solo del gerente (decisión del dueño, 14/11 y 25/11/2026; pisos SOLO_GERENTE en 0097).
   "roles.ver": ["GERENTE"],
@@ -25,6 +26,8 @@ export const PERMISOS_DE_ADMINISTRACION = {
   "gerencia.aceptar_traspaso": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "gerencia.rechazar_traspaso": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "modulos.ver": ["GERENTE", "ADMINISTRADOR"],
+  // Dueño, 25/12/2026: administran los motivos el gerente y el administrador.
+  "motivos.administrar": ["GERENTE", "ADMINISTRADOR"],
   "permisos.ver_propios": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // H7 fiscal §C (T5), DECIDIDO (C11): la configuración fiscal es solo del gerente, igual que certificados. El
   // administrador y el operador ni confirman datos fiscales ni activan puntos de venta.

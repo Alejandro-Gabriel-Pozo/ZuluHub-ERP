@@ -127,6 +127,17 @@ export const DECLARACIONES = {
       },
     },
   },
+  venderALaHabitacion: {
+    // Como `venderACuenta`: se declara `cuentas.cerrar`; el caso exige además `cuentas.abrir`, `cuentas.agregar_linea` y `estadias.cargar_consumo`.
+    accion: "cuentas.cerrar",
+    repeticion: {
+      regla: "CLAVE_DE_IDEMPOTENCIA",
+      prueba: {
+        archivo: "test/integracion/consumos-a-la-habitacion.test.ts",
+        it: "C1: repetir venderALaHabitacion con la misma cuenta deja una venta, un ticket y un cargo, y devuelve yaEstabaCerrada",
+      },
+    },
+  },
   abrirServicio: {
     accion: "servicio.abrir",
     repeticion: {

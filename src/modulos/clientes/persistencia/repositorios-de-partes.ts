@@ -7,6 +7,11 @@ import type { TipoDeVinculo } from "../dominio/vinculos";
 import { normalizarParaBusqueda, nombreCompletoDeParte } from "../dominio/busqueda";
 import { digitosDeTelefono } from "../dominio/duplicados";
 import type { ClientesDb } from "./esquema";
+import {
+  anotarContactoAnterior,
+  contactosCambiadosDesde,
+  type CambioDeContacto,
+} from "./cambios-de-contacto";
 import { anonimizarParteEnDb, apagarRelacionesEnDb } from "./anonimizacion-de-partes";
 import { aParte, aRol, aVinculo, esUuid } from "./filas";
 import type { Parte, RolGuardadoDeParte, VinculoGuardado } from "./modelo";
@@ -68,6 +73,18 @@ export interface RepositorioDePartes {
   obtener(empresa: EmpresaId, id: string): Promise<Parte | null>;
   /** Las partes de la empresa con esos ids (activas o no), en UNA consulta; los ids que no son UUID, repetidos o de otra empresa no devuelven fila. */
   obtenerVarias(empresa: EmpresaId, ids: readonly string[]): Promise<readonly Parte[]>;
+  /** Qué pasó con cada contacto de la parte desde esa fecha (ver `CambioDeContacto`). */
+  contactosCambiadosDesde(
+    empresa: EmpresaId,
+    parteId: string,
+    desde: Date,
+  ): Promise<Readonly<{ email: CambioDeContacto; telefono: CambioDeContacto }>>;
+  /** Guarda lo que la ficha tenía antes de un cambio de teléfono o de correo (0281). */
+  anotarContactoAnterior(
+    empresa: EmpresaId,
+    parteId: string,
+    anteriores: readonly Readonly<{ medio: "TELEFONO" | "EMAIL"; valor: string | null }>[],
+  ): Promise<void>;
   /** La parte con `SELECT … FOR UPDATE`: serializa editar, desactivar y cambiar roles de la misma parte. `null` si no existe o es de otra empresa. */
   bloquear(empresa: EmpresaId, id: string): Promise<Parte | null>;
   porIdempotencia(empresa: EmpresaId, idempotencia: string): Promise<Parte | null>;
@@ -150,6 +167,12 @@ export function crearRepositorioDePartes(db: Kysely<ClientesDb>): RepositorioDeP
         .where("id", "=", id)
         .executeTakeFirst();
       return fila === undefined ? null : aParte(fila);
+    },
+    async contactosCambiadosDesde(empresa, parteId, desde) {
+      return contactosCambiadosDesde(db, empresa, parteId, desde);
+    },
+    async anotarContactoAnterior(empresa, parteId, anteriores) {
+      await anotarContactoAnterior(db, empresa, parteId, anteriores);
     },
     async obtenerVarias(empresa, ids) {
       const validos = [...new Set(ids.filter(esUuid))];

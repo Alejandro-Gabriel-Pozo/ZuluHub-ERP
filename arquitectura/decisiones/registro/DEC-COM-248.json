@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-248",
+  "fecha": "2026-12-25",
+  "quien": "dueño",
+  "tipo": "DATOS",
+  "estado": "CONFIRMADA",
+  "decision": "Los archivos que llegan por correo se guardan, también Word (.docx) sin macros; para verlo alcanza con descargarlo",
+  "que_cambia": "Amplía DEC-COM-194 solo para lo recibido por correo. Un archivo con macros no se recibe y se dice",
+  "donde": "Dueño 25/12/2026 (vía Padre), plan de pagos, respuesta 4 y textos 19 y 20; adjunto-recibido.ts"
+}

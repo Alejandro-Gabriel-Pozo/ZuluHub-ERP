@@ -1,6 +1,9 @@
 "use client";
 
 import { Boton } from "../../componentes/Boton.cliente";
+import { useSinConfirmar } from "../../patrones/pendientes-de-confirmar";
+import { useEnLinea } from "../../patrones/useEnLinea";
+import { rotuloDeSinConfirmar } from "../../patrones/rotulo-de-sin-confirmar";
 import estilos from "./PantallaDeLaMesa.module.css";
 
 export type PropsDeAccionesDeLaMesa = Readonly<{
@@ -21,6 +24,8 @@ export type PropsDeAccionesDeLaMesa = Readonly<{
   faltaEnviar: boolean;
   /** Hay platos en espera: si no falta enviar, se lee que hay que pedirlos o sacarlos (DEC-SAL-020). */
   faltaPedir: boolean;
+  /** La cuenta que se cobra: con algo suyo sin confirmar, «Cobrar» es «Sin confirmar» y vuelve a la hoja (DEC-VEN-171). */
+  cuentaId: string | null;
   alCobrar: () => void;
   /** «Liberar mesa» solo en una mesa sin platos. */
   sinPlatos: boolean;
@@ -38,27 +43,33 @@ export function AccionesDeLaMesa({
   cobrarApagado,
   faltaEnviar,
   faltaPedir,
+  cuentaId,
   alCobrar,
   sinPlatos,
   alLiberar,
   puedeCambiarDeMesa,
   alCambiarDeMesa,
 }: PropsDeAccionesDeLaMesa) {
+  const sinConfirmar = useSinConfirmar(cuentaId);
+  // Volver a la hoja es ir a otra página: sin conexión daría la del navegador y se perdería lo sin confirmar, igual que «Volver» (DEC-VEN-171).
+  const enLinea = useEnLinea();
   return (
     <div className={estilos["acciones"]}>
       {puedeCobrar ? (
         <Boton
-          deshabilitado={ocupado || cobrarApagado}
+          deshabilitado={ocupado || (sinConfirmar ? !enLinea : cobrarApagado)}
           motivo={
-            faltaEnviar
-              ? textos.enviarAntesDeCobrar
-              : faltaPedir
-                ? textos.pedirAntesDeCobrar
-                : undefined
+            sinConfirmar
+              ? undefined
+              : faltaEnviar
+                ? textos.enviarAntesDeCobrar
+                : faltaPedir
+                  ? textos.pedirAntesDeCobrar
+                  : undefined
           }
           alTocar={alCobrar}
         >
-          {textos.cobrar}
+          {sinConfirmar ? rotuloDeSinConfirmar() : textos.cobrar}
         </Boton>
       ) : null}
       {sinPlatos ? (

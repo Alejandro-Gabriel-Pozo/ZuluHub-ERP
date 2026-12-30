@@ -142,14 +142,14 @@ describe("ajustar las perillas de un cliente", () => {
     expect(await ajustarPerillasDeCliente(t.entrada)).toBe(0);
     expect(t.casos).toEqual([]);
     expect(t.texto()).toContain("falta ajustar");
-    expect(t.texto()).toContain("faltan 12 de 12");
+    expect(t.texto()).toContain("faltan 11 de 11");
   });
 
   it("`aplicar` ajusta TODAS las que faltan, una vez, con la clave de la perilla y del valor, desde ahora y sin programadas", async () => {
     const t = armar();
     expect(await ajustarPerillasDeCliente(t.entrada)).toBe(0);
-    expect(t.casos).toHaveLength(12);
-    expect(new Set(t.casos.map((c) => c.json["claveDeIdempotencia"])).size).toBe(12);
+    expect(t.casos).toHaveLength(11);
+    expect(new Set(t.casos.map((c) => c.json["claveDeIdempotencia"])).size).toBe(11);
     for (const c of t.casos) {
       expect(c.caso).toBe("ajustarPerilla");
       expect(c.json).toMatchObject({
@@ -187,7 +187,7 @@ describe("ajustar las perillas de un cliente", () => {
     const t = armar({ estado: { ...VACIO, ajustes } });
     expect(await ajustarPerillasDeCliente(t.entrada)).toBe(0);
     expect(t.casos).toEqual([]);
-    expect(t.texto()).toContain("ya estaban 12");
+    expect(t.texto()).toContain("ya estaban 11");
   });
 
   it("si la última decisión de una perilla fue otra, la corrige con el número visto (espera optimista)", async () => {

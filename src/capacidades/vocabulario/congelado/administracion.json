@@ -181,6 +181,45 @@
       "decision": "DEC-RES-063"
     }
   },
+  "roles.accion.estadias.cargar_consumo": {
+    "porDefecto": "Cargar consumos a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-104"
+    }
+  },
+  "roles.accion.estadias.habilitar_consumos": {
+    "porDefecto": "Volver a permitir consumos a la habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-110"
+    }
+  },
+  "roles.accion.reservas.registrar_cobro": {
+    "porDefecto": "Registrar cobros de reservas",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-129"
+    }
+  },
   "roles.accion.tipos_de_empresa.editar": {
     "porDefecto": "Editar los tipos de la empresa",
     "usos": [
@@ -192,6 +231,19 @@
     ],
     "fuente": {
       "decision": "DEC-RES-084"
+    }
+  },
+  "roles.accion.comprobantes.quitar_factura_t": {
+    "porDefecto": "Quitar la T vinculada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-FIS-130"
     }
   },
   "roles.accion.armados.ver": {
@@ -322,6 +374,19 @@
     ],
     "fuente": {
       "decision": "DEC-RES-038"
+    }
+  },
+  "roles.accion.informe_de_anulaciones.ver": {
+    "porDefecto": "Ver el informe de anulaciones",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-015"
     }
   },
   "roles.accion.cuenta_corriente.compensar": {
@@ -478,6 +543,32 @@
     ],
     "fuente": {
       "decision": "DEC-VEN-137"
+    }
+  },
+  "roles.accion.motivos.administrar": {
+    "porDefecto": "Administrar los motivos",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-014"
+    }
+  },
+  "roles.accion.usuarios.editar_nombre": {
+    "porDefecto": "Editar el nombre para mostrar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-017"
     }
   },
   "roles.accion.usuarios.invitar": {
@@ -1247,6 +1338,45 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.sesiones_caja.cerrar_de_otros": {
+    "porDefecto": "Cerrar la caja de otra persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-173"
+    }
+  },
+  "roles.accion.sesiones_caja.cancelar_cierre_de_otros": {
+    "porDefecto": "Cancelar el cierre de otra persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-173"
+    }
+  },
+  "roles.accion.cobros.corregir_medio_de_otros": {
+    "porDefecto": "Corregir el medio de pago de un cobro de otra persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-173"
+    }
+  },
   "roles.accion.stock.ver": {
     "porDefecto": "Ver el stock",
     "usos": [
@@ -1336,6 +1466,19 @@
     ],
     "fuente": {
       "decision": "DEC-COM-196"
+    }
+  },
+  "roles.accion.cuentas_bancarias.gestionar": {
+    "porDefecto": "Ver, cargar y confirmar el CBU de los proveedores",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-251"
     }
   },
   "roles.accion.costos.ver": {
@@ -3511,6 +3654,19 @@
   },
   "roles.accion.cuenta_corriente.aplicar_saldo_a_favor": {
     "porDefecto": "Aplicar el saldo a favor de un cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-IDE-002"
+    }
+  },
+  "roles.accion.cuenta_corriente.deshacer_saldo_a_favor": {
+    "porDefecto": "Deshacer un saldo aplicado",
     "usos": [
       {
         "como": "FUNCION",

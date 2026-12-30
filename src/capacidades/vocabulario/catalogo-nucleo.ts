@@ -96,6 +96,12 @@ export const TEXTOS_DEL_NUCLEO = {
     porDefecto: "No se puede enviar sin conexión.",
     largoMaximo: 80, // fuente-unica: ajeno — el largo de un texto del vocabulario es otro dato que el nombre de cocina
   },
+  // Dueño, 28/12/2026 (vía orquestador; DEC-VEN-166): la red se cortó y no se sabe si lo último entró.
+  "error.envio_sin_respuesta": {
+    porDefecto:
+      "Sin conexión. Lo último que enviaste está sin confirmar. Cuando vuelva, revisá si entró antes de hacerlo de nuevo por otro lado.",
+    largoMaximo: 140,
+  },
   "conexion.enviando": { porDefecto: "Enviando…" },
   "conexion.verificando": { porDefecto: "Verificando si se registró…" },
   "sesion.aviso_titulo": { porDefecto: "¿Seguís ahí?" },

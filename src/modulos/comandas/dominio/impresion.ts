@@ -16,7 +16,7 @@ export type ResultadoDeIntento = (typeof RESULTADOS_DE_INTENTO)[number];
 export const USOS_DE_IMPRESORA = ["COMANDA", "TICKET"] as const;
 export type UsoDeImpresora = (typeof USOS_DE_IMPRESORA)[number];
 
-export const TIPOS_DE_DOCUMENTO = ["COMANDA", "ANULACION", "TICKET"] as const;
+export const TIPOS_DE_DOCUMENTO = ["COMANDA", "ANULACION", "TICKET", "PRECUENTA"] as const;
 export type TipoDeDocumento = (typeof TIPOS_DE_DOCUMENTO)[number];
 
 // El ancho del rollo es de `primitivas/papel` (lo comparte el ticket de ventas); se reexporta con los mismos nombres.
@@ -53,7 +53,7 @@ export function tipoDeDocumento(texto: string): Resultado<TipoDeDocumento, "DOCU
   return tipo === undefined ? err("DOCUMENTO_INVALIDO") : ok(tipo);
 }
 
-/** Qué impresora sirve a cada documento: la comanda y el aviso de anulación van a la de cocina; el ticket, a la del cliente. */
+/** Qué impresora sirve a cada documento: la comanda y el aviso de anulación van a la de cocina; el ticket y la precuenta, a la del cliente. */
 export function usoParaElDocumento(tipo: TipoDeDocumento): UsoDeImpresora {
-  return tipo === "TICKET" ? "TICKET" : "COMANDA";
+  return tipo === "TICKET" || tipo === "PRECUENTA" ? "TICKET" : "COMANDA";
 }

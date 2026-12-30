@@ -346,6 +346,12 @@ describe.skipIf(base === null)("autorización por marca de entrada contra una ba
           personaId: e.otra,
           sucursales: [sucursalId(e.sucursal)],
         }),
+      editarNombreParaMostrar: (e, ctx) =>
+        ops.identidad.editarNombreParaMostrar(ctx, {
+          personaId: e.otra,
+          nombre: "Ana",
+          versionEsperada: 1,
+        }),
       proponerTraspaso: (e, ctx) =>
         ops.identidad.proponerTraspaso(ctx, { entrantePersonaId: e.otra }),
       cancelarTraspaso: (_e, ctx) => ops.identidad.cancelarTraspaso(ctx, {}),
@@ -377,6 +383,8 @@ describe.skipIf(base === null)("autorización por marca de entrada contra una ba
       traspasoEnCurso: (_e, ctx) => ops.consultasDeIdentidad.traspasoEnCurso(ctx),
       personasParaMostrar: (e, ctx) =>
         ops.consultasDeIdentidad.personasParaMostrar(ctx, { ids: [e.otra] }),
+      nombresDePersonas: (e, ctx) =>
+        ops.consultasDeIdentidad.nombresDePersonas(ctx, { ids: [e.otra] }),
       listarRoles: (_e, ctx) => ops.consultasDeIdentidad.listarRoles(ctx),
       verRol: (_e, ctx) => ops.consultasDeIdentidad.verRol(ctx, { rolId: randomUUID() }),
       historialDelRol: (_e, ctx) =>

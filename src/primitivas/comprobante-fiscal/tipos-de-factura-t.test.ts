@@ -49,7 +49,7 @@ describe("la ficha única de la Factura T (DEC-FIS-036)", () => {
       letra,
       clase,
       codigo,
-      cargaManual: false,
+      cargaManual: true,
     });
     expect(TIPOS_DE_VENTA_CARGADA).toContain("FACTURA_T");
     expect(TIPOS_DE_VENTA_CARGADA).not.toContain("NOTA_DEBITO_T");

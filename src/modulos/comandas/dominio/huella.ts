@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { TipoDeDocumento } from "./impresion";
+import type { FotoDePrecuenta } from "./precuenta";
 import type { TipoDeEnvio } from "./envio";
 
 /**
@@ -42,5 +43,35 @@ export function huellaDeImpresion(
     entrada.documentoId,
     entrada.impresoraId,
     entrada.esCopia,
+  ]);
+}
+
+/** Lo que dicen unos renglones de precuenta: también compara UNA parte sola de una mesa dividida (DEC-VEN-153). */
+const renglones = (lineas: FotoDePrecuenta["partes"][number]["lineas"]) =>
+  lineas.map((l) => [l.cantidad, l.descripcion, l.detalle, l.importe]);
+
+export function huellaDeRenglones(lineas: FotoDePrecuenta["partes"][number]["lineas"]): string {
+  return sha(renglones(lineas));
+}
+
+/** La huella de LO QUE DICE una precuenta (renglones, total, lo pagado y lo cargado a cuenta; sin fecha ni quién): si la de la cuenta de hoy es otra, «La cuenta cambió». */
+export function huellaDeFotoDePrecuenta(
+  foto: Readonly<{
+    partes: FotoDePrecuenta["partes"];
+    total: string;
+    pagado: string;
+    aCuenta?: string | undefined;
+    aHabitaciones?: FotoDePrecuenta["aHabitaciones"];
+  }>,
+): string {
+  return sha([
+    foto.partes.flatMap((p) => renglones(p.lineas)),
+    foto.total,
+    foto.pagado,
+    // Solo si lo hay: la huella de una foto sin nada a cuenta es la de siempre.
+    ...(foto.aCuenta === undefined ? [] : [foto.aCuenta]),
+    ...(foto.aHabitaciones === undefined
+      ? []
+      : [foto.aHabitaciones.map((h) => [h.habitacion, h.importe])]),
   ]);
 }

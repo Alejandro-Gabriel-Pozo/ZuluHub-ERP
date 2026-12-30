@@ -20,6 +20,8 @@ type R<S> = Resultado<S, ErrorDeCompras>;
 /** El nombre del trabajo que manda el mail del pedido (lo ejecuta el procesador de la cola; ver `src/composicion/trabajos.ts`). */
 export const TRABAJO_ENVIAR_PEDIDO_DE_PAGO = "enviar_pedido_de_pago";
 /** La clave de idempotencia del trabajo: UNO por pedido. */
+export const claveDelReenvioDelPedido = (pedidoId: string, numeroDeEnvio: number): string =>
+  `${claveDelEnvioDelPedido(pedidoId)}:${String(numeroDeEnvio)}`;
 export const claveDelEnvioDelPedido = (pedidoId: string): string =>
   `compras.enviar_pedido_de_pago:${pedidoId}`;
 
@@ -29,13 +31,15 @@ export const claveDelEnvioDelPedido = (pedidoId: string): string =>
  */
 export type ConEnvioDePedidos = Readonly<{ tokenDeRespuesta?: (() => string) | undefined }>;
 type DependenciasDeCompras = DependenciasBase & ConEnvioDePedidos;
-type TxConTrabajos = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
+export type TxConTrabajos = TxDeCompras & Readonly<{ trabajos?: Trabajos | undefined }>;
 
 export type EntradaDeEnviarPedido = Readonly<{
   /** La clave de la pantalla (una por clic): letras, números, `_` y `-`, de 16 a 90. Con varios proveedores, cada pedido deriva la suya. */
   clave: string;
   nota?: string | undefined;
   facturas: readonly Readonly<{ comprobanteId: string; importe: string }>[];
+  /** Los proveedores cuyo pedido sale SIN archivos porque la persona lo eligió (dueño: cuando pasan el tope del correo). */
+  sinArchivosDe?: readonly string[] | undefined;
 }>;
 export type PedidoCreado = Readonly<{
   pedidoId: string;
@@ -56,7 +60,7 @@ const claveDelPedido = (clave: string, proveedorId: string): string =>
  * deja el trabajo que manda el correo en la cola y audita; el correo sale después, fuera de la transacción. Guard `pedidos_de_pago.enviar` y alcance sobre TODAS las sucursales (SUPUESTO (DEC-COM-196): la deuda es de la
  * empresa; falla cerrado). Las facturas se bloquean por id ascendente (el mismo orden que el pago: dos pedidos o un pago con las mismas facturas no se traban) y el saldo se lee bajo ese bloqueo. Una factura se puede pedir si
  * no está anulada, es pagable, no tiene un pago vigente, no tiene OTRO pedido vigente (SUPUESTO (DEC-COM-197): se anula para volver a pedir) y lo pedido no pasa de lo que se debe. Repetir la misma clave con lo mismo devuelve lo hecho (`yaExistia`) sin
- * escribir; con otra cosa, `PEDIDO_DE_PAGO_CLAVE_REUTILIZADA`. Los archivos que viajan son los adjuntos vigentes de las facturas (hasta 28 MB en total). Dinero: centavos enteros, nunca `number`.
+ * escribir; con otra cosa, `PEDIDO_DE_PAGO_CLAVE_REUTILIZADA`. Los archivos que viajan son los adjuntos vigentes de las facturas (hasta 28 MB en total; si pasan, no se crea nada y la persona elige sacar facturas o mandar sin archivos: con esa elección no se anota ningún archivo). Dinero: centavos enteros, nunca `number`.
  */
 export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
   return async function enviarPedidoDePago(
@@ -88,6 +92,8 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
       if (!leida.ok) return err("PEDIDO_DE_PAGO_INVALIDO");
       nota = leida.valor;
     }
+    const sinArchivosDe = new Set(entrada.sinArchivosDe ?? []);
+    if (![...sinArchivosDe].every(esUuid)) return err("PEDIDO_DE_PAGO_INVALIDO");
     const generarToken = dependencias.tokenDeRespuesta;
     if (generarToken === undefined) return err("PEDIDO_DE_PAGO_INVALIDO");
     const ids = [...pedidas.keys()].sort();
@@ -126,9 +132,11 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
               importe: textoDeImporte(pedidas.get(id) ?? 0n),
             }));
             const clave = claveDelPedido(entrada.clave, proveedorId);
+            const sinArchivos = sinArchivosDe.has(proveedorId);
+            // La elección es parte del pedido: la misma clave con otra elección no devuelve lo hecho. Sin elegirla, la huella es la de siempre.
             const huella = huellaDeComando(
               "enviar_pedido_de_pago",
-              [proveedorId, nota],
+              sinArchivos ? [proveedorId, nota, "SIN_ARCHIVOS"] : [proveedorId, nota],
               lineas.map((l) => [l.comprobanteId, l.importe]),
             );
             // La repetición va ANTES de mirar el estado de hoy (saldo, destinatario): el mismo pedido devuelve lo hecho.
@@ -169,10 +177,10 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
               const pedido = pedidas.get(id) ?? 0n;
               if (pedido > pendiente) return err("PEDIDO_DE_PAGO_EXCEDE_EL_SALDO");
               total += pedido;
-              for (const adjunto of await tx.adjuntosDeCompras.vigentesDe(empresaId, {
-                tipo: "COMPROBANTE",
-                id,
-              })) {
+              const adjuntos = sinArchivos
+                ? []
+                : await tx.adjuntosDeCompras.vigentesDe(empresaId, { tipo: "COMPROBANTE", id });
+              for (const adjunto of adjuntos) {
                 if (archivos.has(adjunto.id)) continue;
                 archivos.set(adjunto.id, {
                   adjuntoId: adjunto.id,
@@ -214,6 +222,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
                 total: textoDeImporte(total),
                 facturas: lineas.length,
                 archivos: archivos.size,
+                ...(sinArchivos ? { sinArchivosPorEleccion: true } : {}),
               },
             });
             creados.push({

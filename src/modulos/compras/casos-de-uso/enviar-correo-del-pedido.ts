@@ -1,8 +1,6 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { estadoEfectivo } from "../../../contexto/estados";
-import { importeDesdeTexto, importeATexto } from "../../../primitivas/dinero/importe";
-import { ARS } from "../../../primitivas/dinero/moneda";
-import { sucursalId, type EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ManejadorDeTrabajo, ResultadoDeManejador } from "../../../puertos/cola-de-trabajos";
 import type { AlmacenDeArchivos } from "../../../puertos/almacen-de-archivos";
 import {
@@ -13,20 +11,16 @@ import {
 import type { Transacciones } from "../../../puertos/transacciones";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../dominio/identificadores";
-import {
-  armarMensajeDelPedido,
-  nombreDelTipoDeComprobante,
-  type DatosDelMensaje,
-  type FacturaDelMensaje,
-} from "../dominio/mensaje-del-pedido";
+import type { MensajeDelPedido } from "../dominio/mensaje-del-pedido";
+import { armarCorreoDelPedido } from "./armar-correo-del-pedido";
+import { puedeSalirEnElMail } from "../dominio/cuenta-bancaria";
 import { MOTIVOS_DEL_ENVIO } from "../dominio/motivos-del-envio";
-import { REGLA_VIGENTE, type ReglaDeReparto } from "../dominio/reparto-del-gasto";
-import { repartoDelPedido, type FacturaDelPedido } from "../dominio/reparto-del-pedido";
 import type { TxDeCompras } from "./contrato";
 import {
-  dejarConstancia,
+  registrar,
+  sigueValiendo,
+  dejarDeMandar,
   descartarSiYaNoCorresponde,
-  type Intento,
   type LibroDelEnvioDelPedido,
 } from "./descarte-del-envio-del-pedido";
 
@@ -57,9 +51,6 @@ export type DependenciasDelEnvioDelPedido = Readonly<{
   maximoDeIntentos: number;
 }>;
 
-/** Lo que se lee cuando una factura no tiene sucursal (va a la administración central): la palabra ya aprobada, sin textos nuevos. */
-const SIN_SUCURSAL = "Administración";
-
 const falloDefinitivo = (error: string): ResultadoDeManejador => ({
   tipo: "ERROR",
   error,
@@ -75,12 +66,13 @@ type Preparado =
   | Readonly<{ tipo: "OMITIDO"; nota: string }>
   | Readonly<{
       tipo: "ENVIAR";
+      cuentaId: string | null;
       pedidoId: string;
       proveedorId: string;
       registradoEn: Date;
       para: string;
       token: string;
-      mensaje: Readonly<{ asunto: string; texto: string }>;
+      mensaje: MensajeDelPedido;
       archivos: readonly Readonly<{
         clave: string;
         nombre: string;
@@ -90,7 +82,10 @@ type Preparado =
     }>;
 
 /** Un identificador propio y estable del envío (el proveedor no devuelve el `Message-ID` del correo): lo exige el formato de la base. */
-const idDelMensaje = (pedidoId: string): string => `<pedido-de-pago-${pedidoId}@pedernal>`;
+const idDelMensaje = (pedidoId: string, numeroDeEnvio: number): string =>
+  numeroDeEnvio === 1
+    ? `<pedido-de-pago-${pedidoId}@pedernal>`
+    : `<pedido-de-pago-${pedidoId}-${String(numeroDeEnvio)}@pedernal>`;
 
 export function crearManejadorDeEnviarPedidoDePago(
   d: DependenciasDelEnvioDelPedido,
@@ -104,6 +99,12 @@ export function crearManejadorDeEnviarPedidoDePago(
       return falloDefinitivo("el trabajo no tiene empresa: no se sabe con qué contexto ejecutarlo");
     }
     const empresaId: EmpresaId = trabajo.empresaId;
+    // 0281: un reenvío trae su número; el primer envío no trae ninguno.
+    const numeroCrudo = trabajo.datos["numeroDeEnvio"] ?? 1;
+    if (typeof numeroCrudo !== "number" || !Number.isInteger(numeroCrudo) || numeroCrudo < 1) {
+      return falloDefinitivo("los datos del trabajo no traen un número de envío válido");
+    }
+    const numeroDeEnvio = numeroCrudo;
     const contexto: ContextoOperativo = {
       tipo: "OPERATIVO",
       empresaId,
@@ -131,22 +132,36 @@ export function crearManejadorDeEnviarPedidoDePago(
 
         await tx.pedidosDePago.bloquearElPedido(empresaId, pedido.id);
         const envios = await tx.pedidosDePago.enviosDe(empresaId, pedido.id);
-        if (envios.some((e) => e.resultado === "ENVIADO")) {
+        const deEste = envios.filter((e) => e.numeroDeEnvio === numeroDeEnvio);
+        if (deEste.some((e) => e.resultado === "ENVIADO")) {
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: YA_ENVIADO" });
         }
         if ((await tx.pedidosDePago.espejoDe(empresaId, pedido.id)) !== null) {
-          if (!envios.some((e) => e.resultado === "FALLO_DEFINITIVO")) {
-            await tx.pedidosDePago.registrarEnvio(empresaId, {
-              pedidoId: pedido.id,
-              resultado: "FALLO_DEFINITIVO",
-              idDelProveedor: null,
-              messageId: null,
-              motivo: MOTIVOS_DEL_ENVIO.PEDIDO_ANULADO,
-            });
-          }
+          await dejarDeMandar(tx, empresaId, pedido.id, deEste, {
+            numeroDeEnvio,
+            motivo: MOTIVOS_DEL_ENVIO.PEDIDO_ANULADO,
+          });
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: ANULADO" });
         }
         if (pedido.tokenDeRespuesta === null) return err("INCOMPLETO");
+        const reenvio =
+          numeroDeEnvio === 1
+            ? null
+            : ((await tx.pedidosDePago.reenviosDe(empresaId, pedido.id)).find(
+                (r) => r.numeroDeEnvio === numeroDeEnvio,
+              ) ?? null);
+        if (numeroDeEnvio > 1 && reenvio === null) return err("INCOMPLETO");
+        // El número sale solo si la cuenta VIGENTE está confirmada y sin problema. Se lee entera de una versión (no cambian): nunca un mail con datos mezclados.
+        const vigente = await tx.cuentasBancarias.vigente(empresaId, pedido.proveedorId);
+        const cuenta = vigente !== null && puedeSalirEnElMail(vigente) ? vigente : null;
+        // El envío de los datos de transferencia sin datos no dice nada nuevo: no sale.
+        if (reenvio?.motivo === "DATOS_DE_TRANSFERENCIA" && cuenta === null) {
+          await dejarDeMandar(tx, empresaId, pedido.id, deEste, {
+            numeroDeEnvio,
+            motivo: MOTIVOS_DEL_ENVIO.SIN_DATOS,
+          });
+          return ok({ tipo: "OMITIDO", nota: "OMITIDO: SIN_DATOS" });
+        }
 
         const lineas = await tx.pedidosDePago.lineasDe(empresaId, pedido.id);
         const descarte = await descartarSiYaNoCorresponde(
@@ -154,100 +169,26 @@ export function crearManejadorDeEnviarPedidoDePago(
           contexto,
           d.libroDeProveedores,
           pedido,
+          { numeroDeEnvio },
         );
         if (!descarte.ok) return descarte;
         if (descarte.valor !== null) return ok({ tipo: "OMITIDO", nota: descarte.valor });
-        const nombres = new Map<string, string>();
-        const nombreDe = async (id: string | null): Promise<string> => {
-          if (id === null) return SIN_SUCURSAL;
-          const conocido = nombres.get(id);
-          if (conocido !== undefined) return conocido;
-          const fila = await tx.sucursales.obtener(empresaId, sucursalId(id));
-          const nombre = fila?.nombre ?? SIN_SUCURSAL;
-          nombres.set(id, nombre);
-          return nombre;
-        };
-        const facturasDelReparto: FacturaDelPedido[] = [];
-        const facturasDelMensaje: FacturaDelMensaje[] = [];
-        let proveedor: DatosDelMensaje["proveedor"] | null = null;
-        for (const linea of lineas) {
-          const c = await tx.comprobantesDeProveedor.obtener(empresaId, linea.comprobanteId);
-          if (c === null) return err("INCOMPLETO");
-          proveedor ??= { razonSocial: c.proveedorRazonSocial, cuit: c.proveedorCuit };
-          let imputaciones: { sucursalId: string | null; porcentaje: string }[];
-          // Solo un gasto reparte entre varias sucursales; el resto va al 100 % y la regla no cambia nada.
-          let regla: ReglaDeReparto = REGLA_VIGENTE;
-          if ((await tx.gastos.periodoDe(empresaId, c.id)) !== null) {
-            const vigente = await tx.gastos.imputacionVigenteDe(empresaId, c.id);
-            regla = vigente.regla;
-            imputaciones = vigente.filas.map((f) => ({
-              sucursalId: f.sucursalId,
-              porcentaje: f.porcentaje,
-            }));
-          } else {
-            const recepcionId = await tx.comprobantesDeProveedor.recepcionIdDe(empresaId, c.id);
-            const recepcion =
-              recepcionId === null ? null : await tx.recepciones.obtener(empresaId, recepcionId);
-            imputaciones = [{ sucursalId: recepcion?.sucursalId ?? null, porcentaje: "100" }];
-          }
-          facturasDelReparto.push({
-            comprobanteId: c.id,
-            pedido: importeDesdeTexto(ARS, linea.importe),
-            imputaciones,
-            regla,
-          });
-          const repartida = imputaciones.length > 1;
-          facturasDelMensaje.push({
-            nombreDelTipo: nombreDelTipoDeComprobante(c.tipo),
-            puntoDeVenta: c.puntoDeVenta,
-            numero: c.numero,
-            fecha: c.fechaDelComprobante,
-            reparto: repartida
-              ? await Promise.all(
-                  imputaciones.map(async (i) => ({
-                    sucursal: await nombreDe(i.sucursalId),
-                    porcentaje: i.porcentaje.includes(".") ? i.porcentaje : `${i.porcentaje}.00`,
-                  })),
-                )
-              : null,
-            importe: linea.importe,
-          });
-        }
-        if (proveedor === null) return err("INCOMPLETO");
-        const reparto = repartoDelPedido(facturasDelReparto);
-        if (!reparto.ok) return err("INCOMPLETO");
-        const porSucursal = await Promise.all(
-          reparto.valor.map(async (p) => ({
-            sucursal: await nombreDe(p.sucursalId),
-            total: importeATexto(p.total),
-          })),
+        const correo = await armarCorreoDelPedido(
+          tx,
+          empresaId,
+          { ...pedido, numero: pedido.numero },
+          lineas,
+          cuenta,
         );
-        const archivos: { clave: string; nombre: string; tipo: string; tamano: number }[] = [];
-        for (const a of await tx.pedidosDePago.archivosDe(empresaId, pedido.id)) {
-          const adjunto = await tx.adjuntosDeCompras.porId(empresaId, a.adjuntoId);
-          if (adjunto === null) return err("INCOMPLETO");
-          archivos.push({
-            clave: adjunto.claveDelObjeto,
-            nombre: adjunto.nombre,
-            tipo: adjunto.tipo,
-            tamano: adjunto.tamanoEnBytes,
-          });
-        }
-        const mensaje = armarMensajeDelPedido({
-          numeroDelPedido: pedido.numero,
-          proveedor,
-          facturas: facturasDelMensaje,
-          total: pedido.total,
-          porSucursal,
-          nota: pedido.nota,
-          archivos: archivos.map((a) => a.nombre),
-        });
+        if (!correo.ok) return correo;
+        const { mensaje, archivos } = correo.valor;
         return ok({
           tipo: "ENVIAR",
+          cuentaId: cuenta?.id ?? null,
           pedidoId: pedido.id,
           proveedorId: pedido.proveedorId,
           registradoEn: pedido.registradoEn,
-          para: pedido.destinatario,
+          para: reenvio?.destinatario ?? pedido.destinatario,
           token: pedido.tokenDeRespuesta,
           mensaje,
           archivos,
@@ -279,6 +220,7 @@ export function crearManejadorDeEnviarPedidoDePago(
       if (leido.tipo !== "LEIDO") {
         const ultimo = trabajo.intentos >= d.maximoDeIntentos;
         await registrar(d, contexto, empresaId, listo.pedidoId, {
+          numeroDeEnvio,
           resultado: ultimo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
           motivo: MOTIVOS_DEL_ENVIO.ARCHIVOS,
         });
@@ -292,60 +234,70 @@ export function crearManejadorDeEnviarPedidoDePago(
     // Leer los archivos tarda: las facturas se vuelven a mirar justo antes de enviar.
     const ultimaMirada = await d.transacciones.ejecutar({ contexto }, async (tx) => {
       await tx.pedidosDePago.bloquearElPedido(empresaId, listo.pedidoId);
-      return descartarSiYaNoCorresponde(tx, contexto, d.libroDeProveedores, {
-        id: listo.pedidoId,
-        proveedorId: listo.proveedorId,
-        registradoEn: listo.registradoEn,
-      });
+      return descartarSiYaNoCorresponde(
+        tx,
+        contexto,
+        d.libroDeProveedores,
+        {
+          id: listo.pedidoId,
+          proveedorId: listo.proveedorId,
+          registradoEn: listo.registradoEn,
+        },
+        { numeroDeEnvio },
+      );
     });
     if (!ultimaMirada.ok) return falloReintentable("no se pudo revisar las facturas del pedido");
     if (ultimaMirada.valor !== null) return { tipo: "HECHO", nota: ultimaMirada.valor };
+    // Justo antes de enviar: si la cuenta que iba dejó de ser la vigente y confirmada (la cambiaron o la marcaron mientras se armaba), no sale así; el reintento arma el mail de nuevo.
+    if (listo.cuentaId !== null && !(await sigueValiendo(d, contexto, listo))) {
+      const ultimo = trabajo.intentos >= d.maximoDeIntentos;
+      await registrar(d, contexto, empresaId, listo.pedidoId, {
+        numeroDeEnvio,
+        resultado: ultimo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
+        motivo: MOTIVOS_DEL_ENVIO.SE_REINTENTA,
+      });
+      return ultimo
+        ? falloDefinitivo("la cuenta del proveedor cambió mientras se enviaba")
+        : falloReintentable("la cuenta del proveedor cambió mientras se enviaba");
+    }
     const envio = await d.correo.enviar(
       {
         para: listo.para,
         asunto: listo.mensaje.asunto,
         texto: listo.mensaje.texto,
+        html: listo.mensaje.html,
         respondeA: `p-${listo.token}@${d.dominioDeRespuestas}`,
         adjuntos,
       },
-      `pedido-de-pago:${listo.pedidoId}`,
+      numeroDeEnvio === 1
+        ? `pedido-de-pago:${listo.pedidoId}`
+        : `pedido-de-pago:${listo.pedidoId}:${String(numeroDeEnvio)}`,
     );
 
     // 3. Dejar constancia.
     if (envio.tipo === "FALLO") {
       const definitivo = envio.definitivo || trabajo.intentos >= d.maximoDeIntentos;
       await registrar(d, contexto, empresaId, listo.pedidoId, {
+        numeroDeEnvio,
         resultado: definitivo ? "FALLO_DEFINITIVO" : "FALLO_REINTENTABLE",
         motivo: definitivo ? MOTIVOS_DEL_ENVIO.PROVEEDOR_DE_CORREO : MOTIVOS_DEL_ENVIO.SE_REINTENTA,
       });
       return { tipo: "ERROR", error: `correo: ${envio.motivo}`, definitivo };
     }
     const constancia = await registrar(d, contexto, empresaId, listo.pedidoId, {
+      numeroDeEnvio,
+      cuentaId: listo.cuentaId,
       resultado: "ENVIADO",
+      asunto: listo.mensaje.asunto,
       idDelProveedor:
         envio.idDelProveedor !== null && /^[A-Za-z0-9_-]{1,100}$/.test(envio.idDelProveedor)
           ? envio.idDelProveedor
           : null,
-      messageId: idDelMensaje(listo.pedidoId),
+      messageId: idDelMensaje(listo.pedidoId, numeroDeEnvio),
     });
     // El mail ya salió: al reintentar, la clave de idempotencia evita el duplicado y el ENVIADO ya registrado corta el reintento.
     return constancia
       ? { tipo: "HECHO" }
       : falloReintentable("el correo salió pero no se pudo dejar constancia");
   };
-}
-
-/** Deja la constancia del intento bajo el bloqueo del pedido, en su propia transacción. `false` si no se pudo guardar. */
-async function registrar(
-  d: DependenciasDelEnvioDelPedido,
-  contexto: ContextoOperativo,
-  empresaId: EmpresaId,
-  pedidoId: string,
-  hecho: Intento,
-): Promise<boolean> {
-  const r = await d.transacciones.ejecutar({ contexto }, async (tx) => {
-    await dejarConstancia(tx, empresaId, pedidoId, hecho);
-    return ok(null);
-  });
-  return r.ok;
 }

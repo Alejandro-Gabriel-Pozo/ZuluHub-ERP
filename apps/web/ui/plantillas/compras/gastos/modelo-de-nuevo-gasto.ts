@@ -1,5 +1,3 @@
-import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
-import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { periodoParaElServidor } from "../modelo-de-periodo";
 import {
   PERCEPCIONES_VACIAS,
@@ -116,15 +114,12 @@ export function gastoParaCotizar(gasto: GastoEscrito) {
     })),
     percepciones: percepcionesParaElServidor(gasto.percepciones),
     totalSegunFactura: gasto.totalSegunFactura,
-    // Solo cuando se reparte: el servidor contesta entonces si la diferencia se puede guardar así.
-    ...(imputacionesEscritas(gasto).length > 1 ? { seReparte: true } : {}),
   };
 }
 
 /** La huella de lo que entra en la cuenta del gasto (lo mismo que se cotiza): con otro contenido el motivo de la diferencia ya no vale. */
 export const huellaDelGasto = (gasto: GastoEscrito): string =>
-  // Cómo se reparte no cambia la diferencia: el motivo escrito sigue valiendo.
-  huellaDelContenido(gastoParaCotizar({ ...gasto, porcentajes: {} }));
+  huellaDelContenido(gastoParaCotizar(gasto));
 
 export type PedidoDeGasto = Readonly<{ proveedorId: string; gasto: unknown }>;
 
@@ -182,18 +177,4 @@ export function armarElPedidoDelGasto(
       imputaciones,
     },
   };
-}
-
-/** El importe de un rechazo llega como texto decimal («1234.50»; DEC-COM-232): se muestra «1.234,50», sin símbolo porque el texto ya lo trae. Sin importe, el error queda igual. */
-export function conElImporteEnPesos(error: ErrorPublico): ErrorPublico {
-  const importe = error.parametros?.["importe"];
-  return importe === undefined
-    ? error
-    : {
-        ...error,
-        parametros: {
-          ...error.parametros,
-          importe: formatearImporte(importe).slice("$ ".length),
-        },
-      };
 }
