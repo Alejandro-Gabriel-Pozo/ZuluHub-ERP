@@ -93,7 +93,16 @@ export function armarCrearBloqueo(dependencias: DependenciasDeReservas) {
             pedido.desde,
             pedido.hasta,
           );
-          const afectadas = await estadiasTomadas(tx, contexto, enEsasNoches);
+          // Con la estadía tomada se vuelve a mirar: cancelarla o mudarla a la vez pudo sacarla de estas noches.
+          const afectadas = await conNochesEn(
+            tx,
+            contexto,
+            await estadiasTomadas(tx, contexto, enEsasNoches),
+            (t) =>
+              t.habitacionId === pedido.habitacionId &&
+              t.desde < pedido.hasta &&
+              t.hasta > pedido.desde,
+          );
           // La habitación se toma FOR UPDATE: darla de baja a la vez espera, y después se ve.
           const habitacion = await habitacionBloqueada(tx, contexto, pedido.habitacionId);
           if (!habitacion.ok) return habitacion;
@@ -186,6 +195,21 @@ async function estadiasTomadas(
     if (estadia !== null) tomadas.push(estadia);
   }
   return tomadas;
+}
+
+/** De las estadías tomadas, las que hoy tienen alguna noche que cumple `toca`. */
+async function conNochesEn(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  estadias: readonly Estadia[],
+  toca: (tramo: TramoDeNoches) => boolean,
+): Promise<readonly Estadia[]> {
+  const quedan: Estadia[] = [];
+  for (const e of estadias) {
+    const tramos = await tx.estadias.ocupacionesVigentes(contexto.empresaId, e.id);
+    if (tramos.some(toca)) quedan.push(e);
+  }
+  return quedan;
 }
 
 /** Libera las noches de la estadía y las vuelve a ocupar partidas como diga `partir` (mismas noches y habitaciones; cambia qué está bajo un bloqueo). */
@@ -281,7 +305,12 @@ export function armarLevantarBloqueo(dependencias: DependenciasDeReservas) {
             });
           }
           // Lo marcado desde que queda libre vuelve a ser una ocupación normal, en la misma transacción (la base no confirma lo contrario).
-          for (const e of marcadas) {
+          for (const e of await conNochesEn(
+            tx,
+            contexto,
+            marcadas,
+            (t) => t.bajoBloqueoId === b.id && t.hasta > desdeCuando,
+          )) {
             await reocupar(tx, contexto, e, "BLOQUEO_RETIRADO", (tramos) =>
               tramos.flatMap((t) =>
                 t.bajoBloqueoId === b.id
@@ -289,6 +318,12 @@ export function armarLevantarBloqueo(dependencias: DependenciasDeReservas) {
                   : [t],
               ),
             );
+            await dejarConstancia(tx, contexto, previo.valor.persona, {
+              accion: "ESTADIA_BLOQUEO_RETIRADO",
+              entidad: "estadia",
+              entidadId: e.id,
+              despues: { bloqueoId: b.id, desde: desdeCuando, hasta: b.hasta },
+            });
           }
           await dejarConstancia(tx, contexto, previo.valor.persona, {
             accion: "BLOQUEO_LEVANTADO",

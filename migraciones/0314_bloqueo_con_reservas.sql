@@ -9,6 +9,9 @@
 --  * El recreo de la exclusión toma la tabla en exclusiva mientras arma el índice.
 --  * Ninguna función SECURITY DEFINER; `search_path` fijo. Reversión: `migraciones/reversiones/0314_revertir_bloqueo_con_reservas.sql`. FRENA (55000) si hay algo marcado.
 
+-- Primera sentencia: los dos candados en el orden en que escribe la aplicación (`bloqueo` y después `ocupacion_de_agenda`), para no cruzarse con el tráfico.
+LOCK TABLE public.bloqueo, public.ocupacion_de_agenda IN ACCESS EXCLUSIVE MODE;
+
 DO $$
 BEGIN
   IF to_regclass('public.ocupacion_de_agenda') IS NULL OR to_regclass('public.estadia') IS NULL
@@ -73,11 +76,6 @@ BEGIN
     END IF;
   ELSE
     SELECT e.estado INTO v_estado FROM public.estadia e WHERE e.id = NEW.estadia_id AND e.empresa_id = NEW.empresa_id;
-    v_ya_la_tenia := COALESCE((
-      SELECT range_agg(o.noches) @> NEW.noches FROM public.ocupacion_de_agenda o
-       WHERE o.empresa_id = NEW.empresa_id AND o.estadia_id = NEW.estadia_id AND o.recurso_id = NEW.recurso_id
-         AND (o.vigente OR o.liberada_en = NEW.creada_en)
-    ), false);
     IF v_estado IS NULL OR NOT (v_estado IN ('CONFIRMADA', 'EN_CASA') OR (v_estado = 'FINALIZADA' AND COALESCE((
       SELECT range_agg(o.noches) @> NEW.noches FROM public.ocupacion_de_agenda o
        WHERE o.empresa_id = NEW.empresa_id AND o.estadia_id = NEW.estadia_id AND o.recurso_id = NEW.recurso_id
@@ -86,9 +84,16 @@ BEGIN
       RAISE EXCEPTION 'la ocupación es de una estadía abierta'
         USING ERRCODE = '23514', CONSTRAINT = 'ocupacion_de_la_estadia';
     END IF;
-    IF NEW.bajo_bloqueo_id IS NOT NULL AND NOT v_ya_la_tenia THEN
-      RAISE EXCEPTION 'una noche bloqueada solo la conserva quien ya la tenía'
-        USING ERRCODE = '23514', CONSTRAINT = 'ocupacion_bajo_bloqueo_sin_noche_previa';
+    IF NEW.bajo_bloqueo_id IS NOT NULL THEN
+      v_ya_la_tenia := COALESCE((
+        SELECT range_agg(o.noches) @> NEW.noches FROM public.ocupacion_de_agenda o
+         WHERE o.empresa_id = NEW.empresa_id AND o.estadia_id = NEW.estadia_id AND o.recurso_id = NEW.recurso_id
+           AND (o.vigente OR o.liberada_en = NEW.creada_en)
+      ), false);
+      IF NOT v_ya_la_tenia THEN
+        RAISE EXCEPTION 'una noche bloqueada solo la conserva quien ya la tenía'
+          USING ERRCODE = '23514', CONSTRAINT = 'ocupacion_bajo_bloqueo_sin_noche_previa';
+      END IF;
     END IF;
   END IF;
   RETURN NEW;

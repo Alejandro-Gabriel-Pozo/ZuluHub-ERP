@@ -207,6 +207,47 @@ describe.skipIf(base === null)("reservas: bloquear con reservas", () => {
       }
     });
 
+    it("bloquear contra cancelar la misma reserva a la vez: sin estado a medias, y sin aceptarlo solo entra si la cancelación ganó", async () => {
+      for (const acepta of [true, false]) {
+        const hab = await habitacion();
+        const e = valor(await reservar(hab, 5, 8)).estadia;
+        const [b, c] = await Promise.all([
+          bloquear(hab, 5, 8, acepta),
+          casos.cancelarEstadia(m.ctx(), { estadiaId: e.id, motivo: "No viene" }),
+        ]);
+        expect(c.ok).toBe(true);
+        if (acepta) expect(b.ok).toBe(true);
+        if (!b.ok) expect(b.error).toBe("RECURSO_OCUPADO");
+        expect(await tramos(e.id)).toEqual([]);
+        expect(await paraResolver(e.id)).toBeUndefined();
+        await invariantes(hab);
+      }
+    });
+
+    it("bloquear contra mudar de habitación la misma reserva a la vez: queda en la nueva y sin marca, o no se bloqueó", async () => {
+      for (const acepta of [true, false]) {
+        const [hab, libre] = [await habitacion(), await habitacion()];
+        const e = valor(await reservar(hab, 5, 8)).estadia;
+        const vista = valor(await consultas.verEstadia(m.ctx(), { estadiaId: e.id })).estadia;
+        const [b, mudanza] = await Promise.all([
+          bloquear(hab, 5, 8, acepta),
+          casos.reprogramarEstadia(m.ctx(), {
+            estadiaId: e.id,
+            versionEsperada: vista.version,
+            habitacionId: libre,
+            entrada: dia(5),
+            salida: dia(8),
+          }),
+        ]);
+        expect(mudanza.ok).toBe(true);
+        if (acepta) expect(b.ok).toBe(true);
+        if (!b.ok) expect(b.error).toBe("RECURSO_OCUPADO");
+        expect(await tramos(e.id)).toEqual([rango(5, 8)]);
+        expect(await paraResolver(e.id)).toBeUndefined();
+        await invariantes(hab);
+      }
+    });
+
     it("dos bloqueos a la vez sobre la misma reserva: entra uno", async () => {
       const hab = await habitacion();
       valor(await reservar(hab, 5, 10));
@@ -225,6 +266,14 @@ describe.skipIf(base === null)("reservas: bloquear con reservas", () => {
       expect(valor(await casos.levantarBloqueo(m.ctx(), { bloqueoId: b.id })).yaEstaba).toBe(true);
       expect(await tramos(e.id)).toEqual([rango(5, 6), rango(6, 8), rango(8, 10)]);
       expect(await paraResolver(e.id)).toBeUndefined();
+      const { rows } = await dueno.query<{ accion: string }>(
+        "select accion from auditoria_empresa where entidad_id = $1 and accion like 'ESTADIA%BLOQUEO%' order by accion",
+        [e.id],
+      );
+      expect(rows.map((f) => f.accion)).toEqual([
+        "ESTADIA_BAJO_BLOQUEO",
+        "ESTADIA_BLOQUEO_RETIRADO",
+      ]);
       expect(error(await reservar(hab, 6, 7))).toBe("RECURSO_OCUPADO");
       await invariantes(hab);
     });
@@ -335,6 +384,33 @@ describe.skipIf(base === null)("reservas: bloquear con reservas", () => {
       expect(await enTransaccion(() => marcar(e.id, hab, b.id, 5, 8))).toBe(
         "ocupacion_bajo_bloqueo_sin_noche_previa",
       );
+    });
+
+    it("dos reservas marcadas no comparten habitación y noche, y un bloqueo no lleva marca", async () => {
+      const hab = await habitacion();
+      const e = valor(await reservar(hab, 5, 8)).estadia;
+      const b = valor(await bloquear(hab, 5, 8)).bloqueo;
+      const otra = valor(await reservar(await habitacion(), 5, 8)).estadia;
+      // La marcada de otra estadía sobre las mismas noches: la frena la segunda exclusión (se apaga el control de «ya la tenía» para llegar a ella).
+      await dueno.query("alter table ocupacion_de_agenda disable trigger ocupacion_alta");
+      try {
+        expect(await enTransaccion(() => marcar(otra.id, hab, b.id, 6, 7))).toBe(
+          "ocupacion_bajo_bloqueo_sin_superposicion",
+        );
+        expect(
+          await enTransaccion(() =>
+            dueno.query(
+              `insert into ocupacion_de_agenda (empresa_id, sucursal_id, recurso_id, noches, bloqueo_id, bajo_bloqueo_id, creada_en)
+               values ($1, $2, $3, daterange($4, $5), $6, $6, now())`,
+              [m.empresa, m.sucursal, hab, dia(20), dia(21), b.id],
+            ),
+          ),
+        ).toBe("ocupacion_bajo_bloqueo_de_estadia_ck");
+      } finally {
+        await dueno.query("alter table ocupacion_de_agenda enable trigger ocupacion_alta");
+      }
+      expect(await tramos(e.id)).toEqual([`${rango(5, 8)} marcado`]);
+      await invariantes(hab);
     });
 
     it("no se levanta un bloqueo sin desmarcar, ni queda una marca fuera de sus noches", async () => {

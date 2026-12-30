@@ -624,6 +624,10 @@ describe.skipIf(base === null)(
             join(CARPETA_DE_MIGRACIONES, "0234_tipos_de_habitacion_de_empresa.sql"),
             "utf8",
           );
+          const deLasMarcas = (archivo: string) =>
+            readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
+          // Las marcas de bloqueo (0314) cuelgan de los bloqueos y de las estadías: se revierten primero y se vuelven a aplicar al final.
+          await c.query(await deLasMarcas("reversiones/0314_revertir_bloqueo_con_reservas.sql"));
           await c.query(await revertirLaCompartida());
           await c.query(reversionDeTiposDeEmpresa);
           // Los presupuestos (0218) también apuntan a tarifas y tipos de habitación.
@@ -655,6 +659,7 @@ describe.skipIf(base === null)(
           await c.query(await aplicarLosPresupuestos());
           await c.query(tiposDeEmpresa);
           await c.query(await aplicarLaCompartida());
+          await c.query(await deLasMarcas("0314_bloqueo_con_reservas.sql"));
         } finally {
           await c.end();
           await aparte.destruir();
