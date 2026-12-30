@@ -120,7 +120,7 @@ const formaDeNota = z.object({
 
 const formaDeDescartar = z.object({
   comprobanteId: identificador,
-  motivo: texto,
+  motivo: texto.optional(),
   versionEsperada: entero,
 });
 
@@ -130,9 +130,6 @@ const formaDeResincronizar = z.object({
   puntoDeVentaId: identificador,
   tipo: z.enum(TIPOS_DE_COMPROBANTE),
   ambiente: z.enum(AMBIENTES),
-  /** El último número que la persona vio en la pantalla (lo que informaba ARCA): texto de dígitos. */
-  ultimoVistoEnArca: z.string().regex(/^(0|[1-9]\d{0,7})$/),
-  motivo: texto,
 });
 
 const formaDeCambiarAmbiente = z.object({
@@ -300,7 +297,7 @@ export function entradaDeDescartar(
   const d = forma.valor;
   return ok({
     comprobanteId: comprobanteId(d.comprobanteId),
-    motivo: d.motivo,
+    ...(d.motivo === undefined ? {} : { motivo: d.motivo }),
     versionEsperada: d.versionEsperada,
   });
 }
@@ -322,8 +319,6 @@ export function entradaDeResincronizar(
     puntoDeVentaId: puntoDeVentaId(r.puntoDeVentaId),
     tipo: r.tipo,
     ambiente: r.ambiente,
-    ultimoVistoEnArca: BigInt(r.ultimoVistoEnArca),
-    motivo: r.motivo,
   });
 }
 

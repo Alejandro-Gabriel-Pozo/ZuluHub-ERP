@@ -17,12 +17,8 @@ export type EntradaDeResincronizarSerie = Readonly<{
   puntoDeVentaId: PuntoDeVentaId;
   tipo: TipoDeComprobante;
   ambiente: Ambiente;
-  /** El último número que la persona vio en la pantalla y confirmó. */
-  ultimoVistoEnArca: bigint;
   /** El último número que ARCA informa ahora (`ultimoAutorizado`, consultado FUERA de la transacción). */
   ultimoDeArca: bigint;
-  /** Por qué se resincroniza: queda en la auditoría. */
-  motivo: string;
 }>;
 
 export type SalidaDeResincronizarSerie = Readonly<{ ultimoNumero: bigint }>;
@@ -33,7 +29,7 @@ export type ErrorPropioAlResincronizar = "SERIE_NO_ENCONTRADA" | ErrorDeResincro
  * Sacar una serie de `BLOQUEADA` (spec H7 facturación §B.4.6, QF1): `BLOQUEADA → LIBRE` con el último
  * número de ARCA, nunca hacia atrás (`resincronizarSerie` del dominio decide). Los números entre el
  * viejo y el nuevo los emitió otro sistema: no son huecos de Pedernal y la auditoría
- * `SERIE_RESINCRONIZADA` los explica (antes, después y motivo), en la misma transacción.
+ * `SERIE_RESINCRONIZADA` los explica (antes y después), en la misma transacción.
  *
  * Es solo el cuerpo transaccional: el permiso (`series.resincronizar`), la consulta a ARCA fuera de
  * la transacción y el reencolado de los comprobantes `PENDIENTE` de la serie son del caso de uso que
@@ -55,7 +51,7 @@ export async function resincronizarEnTx(
     entrada.ambiente,
   );
   if (serie === null) return err("SERIE_NO_ENCONTRADA");
-  const libre = resincronizarSerie(serie, entrada.ultimoVistoEnArca, entrada.ultimoDeArca);
+  const libre = resincronizarSerie(serie, entrada.ultimoDeArca);
   if (!libre.ok) return libre;
   const guardada = await tx.series.guardar(libre.valor);
   if (guardada === null) throw new Error("la serie cambió dentro de la transacción");
@@ -66,11 +62,7 @@ export async function resincronizarEnTx(
     entidad: "serie_comprobante",
     entidadId: entidadDeSerie(entrada.puntoDeVentaId, entrada.tipo, entrada.ambiente),
     antes: datosDeSerie(serie),
-    despues: {
-      ...datosDeSerie(guardada),
-      ultimoVistoEnArca: entrada.ultimoVistoEnArca.toString(),
-      motivo: entrada.motivo,
-    },
+    despues: datosDeSerie(guardada),
   });
   return ok({ ultimoNumero: guardada.ultimoNumero });
 }

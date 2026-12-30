@@ -1,3 +1,4 @@
+import { fechaDeNegocio } from "../../src/primitivas/tiempo/fecha-de-negocio";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
@@ -77,6 +78,7 @@ describe.skipIf(base === null)(
       casos = crearCasosDeUsoDeEmpresas({
         transacciones: entorno,
         reglas: REGLAS_DE_EMPRESA,
+        fechaDeNegocio,
         ganchosDeSucursal: [],
         ganchosAlDesactivarSucursal: [],
       });
@@ -424,6 +426,33 @@ describe.skipIf(base === null)(
             despues: { nombre: "Casa matriz" },
           },
         ]);
+      });
+
+      // Dueño, 29/12/2026 (DEC-CAJ-172): el corte nuevo rige desde la jornada siguiente.
+      it("el corte cambia si hoy sigue siendo el mismo día; si lo cambiaría, no se guarda; repetirlo no suma", async () => {
+        const e = await escenario();
+        const pedido = {
+          sucursalId: e.sucursal,
+          versionEsperada: 1,
+          nombre: "Casa central",
+          horaDeCorte: "04:00",
+        };
+        // 02:00 en Argentina: con corte 00:00 ya es el día nuevo; con 04:00 seguiría siendo el anterior.
+        const deMadrugada = { ...e.ctx, ahora: new Date("2026-12-10T05:00:00Z") };
+        expect(await casos.editarSucursal(deMadrugada, pedido)).toEqual({
+          ok: false,
+          error: "CORTE_CAMBIARIA_EL_DIA",
+        });
+        expect(await sucursal(e.sucursal)).toMatchObject({ version: 1 });
+        const deDia = { ...e.ctx, ahora: new Date("2026-12-10T15:00:00Z") };
+        expect(await casos.editarSucursal(deDia, pedido)).toEqual({
+          ok: true,
+          valor: { version: 2 },
+        });
+        expect(await casos.editarSucursal(deMadrugada, pedido)).toEqual({
+          ok: true,
+          valor: { version: 2 },
+        });
       });
 
       it("el administrador también edita", async () => {

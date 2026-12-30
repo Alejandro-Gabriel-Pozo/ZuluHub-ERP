@@ -125,7 +125,7 @@ describe.skipIf(base === null)("caja: la devolución en el cierre del día", () 
       conteo: conteoDe("11000.00"),
       otros: [],
       conformeGeneral: true,
-      observacion: null,
+      observacion: "No sé de dónde sale",
     });
     expect(cerrada.ok, JSON.stringify(cerrada)).toBe(true);
     await empezarElCierre(cierre, j);
@@ -266,7 +266,7 @@ describe.skipIf(base === null)("caja: la devolución en el cierre del día", () 
       conteo: conteoDe("6000.00"),
       otros: [],
       conformeGeneral: true,
-      observacion: null,
+      observacion: "No sé de dónde sale",
     });
     await empezarElCierre(cierre, dia1);
     const cerrado = await cerrarElDia(cierre, dia1);
@@ -301,7 +301,7 @@ describe.skipIf(base === null)("caja: la devolución en el cierre del día", () 
       conteo: conteoDe(esperado),
       otros: [],
       conformeGeneral: true,
-      observacion: null,
+      observacion: "No sé de dónde sale",
     });
     expect(cerrada.ok, JSON.stringify(cerrada)).toBe(true);
     await empezarElCierre(cierre, j);
@@ -401,7 +401,7 @@ describe.skipIf(base === null)("caja: la devolución en el cierre del día", () 
             conteo: conteoDe("6000.00"),
             otros: [],
             conformeGeneral: true,
-            observacion: null,
+            observacion: "No sé de dónde sale",
           })
         ).ok,
       ).toBe(true);
@@ -517,7 +517,7 @@ describe.skipIf(base === null)("caja: la devolución en el cierre del día", () 
           conteo: conteoDe("3000.00"),
           otros: [],
           conformeGeneral: true,
-          observacion: null,
+          observacion: "No sé de dónde sale",
         });
       const devolverYa = () =>
         caja.casos.devolverDinero(j.ctx(10), {

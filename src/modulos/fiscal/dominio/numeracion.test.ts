@@ -323,59 +323,44 @@ describe("serieLibreDesde y serieBloqueadaDesde", () => {
 describe("resincronizarSerie: la salida de BLOQUEADA", () => {
   const bloqueada = serieBloqueada(7n, "desfase");
 
-  it("con lo que la persona vio igual a lo que ARCA informa, vuelve a LIBRE con el último de ARCA", () => {
-    expect(resincronizarSerie(bloqueada, 12n, 12n)).toEqual({ ok: true, valor: serieLibre(12n) });
+  it("vuelve a LIBRE con el último de ARCA", () => {
+    expect(resincronizarSerie(bloqueada, 12n)).toEqual({ ok: true, valor: serieLibre(12n) });
   });
 
   it("puede saltar hacia adelante (los números del medio los emitió otro sistema) o quedarse donde estaba", () => {
-    expect(resincronizarSerie(bloqueada, 8n, 8n)).toEqual({ ok: true, valor: serieLibre(8n) });
-    expect(resincronizarSerie(bloqueada, 7n, 7n)).toEqual({ ok: true, valor: serieLibre(7n) });
-    expect(resincronizarSerie(bloqueada, 99_999_999n, 99_999_999n).ok).toBe(true);
+    expect(resincronizarSerie(bloqueada, 8n)).toEqual({ ok: true, valor: serieLibre(8n) });
+    expect(resincronizarSerie(bloqueada, 7n)).toEqual({ ok: true, valor: serieLibre(7n) });
+    expect(resincronizarSerie(bloqueada, 99_999_999n).ok).toBe(true);
   });
 
   it("nunca hacia atrás: si ARCA informa menos de lo que la serie ya usó, no hay salida automática", () => {
-    expect(resincronizarSerie(bloqueada, 6n, 6n)).toEqual({
+    expect(resincronizarSerie(bloqueada, 6n)).toEqual({
       ok: false,
       error: "DESFASE_HACIA_ATRAS",
     });
-    expect(resincronizarSerie(bloqueada, 0n, 0n)).toEqual({
+    expect(resincronizarSerie(bloqueada, 0n)).toEqual({
       ok: false,
       error: "DESFASE_HACIA_ATRAS",
     });
   });
 
-  it("si ARCA cambió mientras la persona miraba, no se resincroniza con un dato viejo", () => {
-    expect(resincronizarSerie(bloqueada, 12n, 13n)).toEqual({
-      ok: false,
-      error: "ULTIMO_DISTINTO_DEL_DE_ARCA",
-    });
-    expect(resincronizarSerie(bloqueada, 13n, 12n)).toEqual({
-      ok: false,
-      error: "ULTIMO_DISTINTO_DEL_DE_ARCA",
-    });
-  });
-
-  it("el orden de los errores: primero el estado, después que sea el mismo dato, después que no baje", () => {
-    expect(resincronizarSerie(serieLibre(7n), 1n, 2n)).toEqual({
+  it("el orden de los errores: primero el estado, después que no baje", () => {
+    expect(resincronizarSerie(serieLibre(7n), 2n)).toEqual({
       ok: false,
       error: "SERIE_NO_BLOQUEADA",
-    });
-    expect(resincronizarSerie(bloqueada, 1n, 2n)).toEqual({
-      ok: false,
-      error: "ULTIMO_DISTINTO_DEL_DE_ARCA",
     });
   });
 
   it("solo sale una bloqueada: una libre o en curso no se resincroniza", () => {
     for (const serie of [serieLibre(7n), serieEnCurso(7n, HASTA)]) {
-      expect(resincronizarSerie(serie, 8n, 8n)).toEqual({ ok: false, error: "SERIE_NO_BLOQUEADA" });
+      expect(resincronizarSerie(serie, 8n)).toEqual({ ok: false, error: "SERIE_NO_BLOQUEADA" });
     }
   });
 
   it("conserva la identidad y la versión, con el ambiente, y es una transición válida y consistente", () => {
     for (const ambiente of ["HOMOLOGACION", "PRODUCCION"] as const) {
       const antes: Serie = { ...bloqueada, ambiente };
-      const r = resincronizarSerie(antes, 12n, 12n);
+      const r = resincronizarSerie(antes, 12n);
       expect(r.ok && r.valor).toMatchObject({ ...IDENTIDAD_DE_SERIE, ambiente });
       if (!r.ok) continue;
       expect(serieEsConsistente(r.valor)).toBe(true);
@@ -384,7 +369,7 @@ describe("resincronizarSerie: la salida de BLOQUEADA", () => {
   });
 
   it("después de resincronizar se vuelve a reservar desde el número de ARCA", () => {
-    const libre = resincronizarSerie(bloqueada, 12n, 12n);
+    const libre = resincronizarSerie(bloqueada, 12n);
     if (!libre.ok) throw new Error("no resincronizó");
     const reserva = reservarNumero(libre.valor, SOLICITUD_1, AHORA);
     expect(reserva.ok && reserva.valor.tipo === "RESERVADA" && reserva.valor.numero).toBe(13n);
@@ -558,7 +543,7 @@ describe("cerrarSerieFueraDeSecuencia: el 10016 y lo que ARCA informa", () => {
   it("tras bloquear por un 10016, la resincronización la lleva al último de ARCA y se reserva el siguiente", () => {
     const r = cerrarSerieFueraDeSecuencia(enCurso, SOLICITUD_1, 12n);
     if (!r.ok) throw new Error("no cerró");
-    const libre = resincronizarSerie(r.valor.serie, 12n, 12n);
+    const libre = resincronizarSerie(r.valor.serie, 12n);
     if (!libre.ok) throw new Error("no resincronizó");
     const reserva = reservarNumero(libre.valor, SOLICITUD_2, AHORA);
     expect(reserva.ok && reserva.valor.tipo === "RESERVADA" && reserva.valor.numero).toBe(13n);

@@ -407,8 +407,6 @@ describe.skipIf(base === null)("web: las acciones de servidor del facturador", (
         puntoDeVentaId: e.pv,
         tipo: "FACTURA_B",
         ambiente: "HOMOLOGACION",
-        ultimoVistoEnArca: "5",
-        motivo: "Otro sistema",
       }),
     ).toMatchObject({
       ok: false,

@@ -62,6 +62,8 @@ export type VigenciaDeFactura = Readonly<{
   motivoNoVigente: string | null;
   /** Vigente con notas de crédito autorizadas por una parte. */
   acreditadoEnParte?: true;
+  /** Vigente, sin resto por acreditar y con notas en trámite en ARCA: cuánto es (texto decimal). */
+  restoEnTramite?: string;
 }>;
 
 /** Un error de fiscal, ya traducido por la composición: ventas lo devuelve tal cual dentro de `FACTURACION_FALLIDA`. */

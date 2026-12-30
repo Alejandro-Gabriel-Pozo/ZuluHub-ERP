@@ -216,7 +216,7 @@ describe.skipIf(base === null)("puerto de cobrar: la caja para ventas", () => {
             conteo: BILLETE_DE_MIL,
             otros: [],
             conformeGeneral: false,
-            observacion: null,
+            observacion: "No sé de dónde sale",
           })
         ).ok,
       ).toBe(true);
@@ -329,7 +329,7 @@ describe.skipIf(base === null)("puerto de cobrar: la caja para ventas", () => {
             conteo: BILLETE_DE_MIL,
             otros: [],
             conformeGeneral: false,
-            observacion: null,
+            observacion: "No sé de dónde sale",
           })
         ).ok,
       ).toBe(true);
@@ -353,7 +353,7 @@ describe.skipIf(base === null)("puerto de cobrar: la caja para ventas", () => {
             ...entradaDeJornada,
             huellaVista: (await import("../../src/modulos/cierre/publico")).huellaDeControles([]),
             reconocimientos: [],
-            observacion: null,
+            observacion: "No sé de dónde sale",
           })
         ).ok,
       ).toBe(true);
@@ -701,7 +701,7 @@ describe.skipIf(base === null)("puerto de cobrar: la caja para ventas", () => {
               conteo: BILLETE_DE_MIL,
               otros: [],
               conformeGeneral: false,
-              observacion: null,
+              observacion: "No sé de dónde sale",
             })
           ).ok,
         ).toBe(true);
@@ -1185,7 +1185,7 @@ describe.skipIf(base === null)("puerto de cobrar: la caja para ventas", () => {
             conteo: BILLETE_DE_MIL,
             otros: [],
             conformeGeneral: false,
-            observacion: null,
+            observacion: "No sé de dónde sale",
           });
           expect(cierre.ok).toBe(true);
         },
@@ -1385,7 +1385,7 @@ describe.skipIf(base === null)("puerto de cobrar: la caja para ventas", () => {
             conteo: BILLETE_DE_MIL,
             otros: [],
             conformeGeneral: false,
-            observacion: null,
+            observacion: "No sé de dónde sale",
           })
         ).ok,
       ).toBe(true);

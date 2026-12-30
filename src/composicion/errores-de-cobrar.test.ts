@@ -112,6 +112,17 @@ describe("traducirErrorDeCobrar", () => {
         acreditadoEnParte: true,
       }),
     ).toEqual({ codigo: "VENTAS_TICKET_CON_NOTA_PARCIAL" });
+    // Con el resto ya en trámite no se pide otra nota, haya o no una parte autorizada.
+    for (const extra of [{}, { acreditadoEnParte: true }]) {
+      expect(
+        traducirErrorDeCobrar({
+          error: "TICKET_CON_COMPROBANTE_VIGENTE",
+          comprobanteId: "c",
+          restoEnTramite: "100.00",
+          ...extra,
+        }),
+      ).toEqual({ codigo: "FISCAL_NOTA_EN_TRAMITE", parametros: { importe: "100.00" } });
+    }
     expect(JSON.stringify(salida)).not.toContain(ID);
     for (const error of ["OTRO_INVENTADO", { error: "OTRO_INVENTADO", comprobanteId: ID }]) {
       expect(traducirErrorDeCobrar(error)).toEqual(GENERICO);

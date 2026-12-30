@@ -60,6 +60,7 @@ export type CodigoDeNegocio =
   | "YA_ES_MIEMBRO"
   | "ROL_DISTINTO_AL_ANTERIOR"
   | "EMPRESA_NO_OPERA"
+  | "CORTE_CAMBIARIA_EL_DIA"
   | CodigoFiscal
   | CodigoDeCaja
   | CodigoDeCatalogo
@@ -171,6 +172,8 @@ export const CODIGOS_PUBLICOS: Readonly<Record<CodigoPublico, DefinicionDeCodigo
   YA_ES_MIEMBRO: aviso("error.ya_es_miembro"),
   ROL_DISTINTO_AL_ANTERIOR: aviso("error.rol_distinto_al_anterior"),
   EMPRESA_NO_OPERA: motivo("error.empresa_no_opera", 422),
+  // «Contacto de la sucursal»: el corte nuevo cambiaría qué día es hoy (DEC-CAJ-172).
+  CORTE_CAMBIARIA_EL_DIA: motivo("error.corte_cambiaria_el_dia", 422),
   ...AVISOS_FISCALES,
   ...AVISOS_DE_CAJA,
   ...AVISOS_DE_CATALOGO,

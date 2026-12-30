@@ -25,6 +25,7 @@ import {
   prepararComando,
   traducir,
   type OpcionesDeLaVenta,
+  autorizacionDePrecioAbierto,
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
@@ -239,6 +240,7 @@ async function vender(
     stock: dependencias.stock,
     cuentaCorriente: dependencias.cuentaCorriente,
     cuentaDeEstadia: dependencias.cuentaDeEstadia,
+    autorizarPrecioAbierto: autorizacionDePrecioAbierto(tx, contexto, dependencias.reglas),
   };
   const abierta = await abrirCuentaEnTx(
     tx,

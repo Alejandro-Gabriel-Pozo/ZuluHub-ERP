@@ -22,7 +22,7 @@ import { leerConsolaDeCliente } from "../src/adaptadores/vercel/consolas-de-clie
  *     `comprobarUltimoDespliegue`, que ata el dominio a ESTE despliegue (el último de producción es el recién hecho y está READY): si no puede atarlo, no se verifica.
  *     Resultado: LISTO (200 con `{"ok":true}`), NO VERIFICADO (cualquier redirección 3xx, 401 o 403: no se reintenta y NO es un OK) o FALLA.
  *
- * Dos SUPERFICIES (lista cerrada; dueño, 14/12/2026, «Si»: consola de HDN de solo lectura, DEC-CI-004): `web` (la app del cliente, como siempre: proyecto por id de `PROYECTOS_DE_VERCEL_DE_CLIENTES`,
+ * Dos SUPERFICIES (lista cerrada; dueño, 14/12/2026, «Si»: consola del hotel de solo lectura, DEC-CI-004): `web` (la app del cliente, como siempre: proyecto por id de `PROYECTOS_DE_VERCEL_DE_CLIENTES`,
  * token `PEDERNAL_VERCEL_TOKEN`, salud en `/api/salud` del dominio APP) y `consola` (la consola de plataforma dedicada del cliente: proyecto por NOMBRE de `leerConsolaDeCliente`, confirmado en la API
  * de Vercel por nombre y equipo; token PROPIO `PEDERNAL_VERCEL_TOKEN_CONSOLA`, con alcance solo a ese proyecto; verificación en `/ingreso` del host de la consola, que responde sin sesión).
  *

@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): una mesa pide 2 milanesas de nalga y elige la guarnición «papas rústicas». La milanesa lleva su receta (200 g de nalga) y la
+ * SITUACIÓN REAL (restaurante del hotel): una mesa pide 2 milanesas de nalga y elige la guarnición «papas rústicas». La milanesa lleva su receta (200 g de nalga) y la
  * guarnición, en «Qué consume», VARIAS líneas de productos directos (200 g de papa y 15 ml de aceite de girasol). Al vender 2 bajan, además de la receta, la papa y el aceite en la
  * cantidad exacta y en su unidad base. Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
  *

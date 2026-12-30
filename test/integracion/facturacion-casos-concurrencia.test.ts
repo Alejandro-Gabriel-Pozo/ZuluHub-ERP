@@ -199,8 +199,6 @@ describe.skipIf(base === null)("facturación F5: concurrencia de los casos de us
           puntoDeVentaId: puntoDeVentaId(e.pv),
           tipo: "FACTURA_B",
           ambiente: "HOMOLOGACION",
-          ultimoVistoEnArca: 0n,
-          motivo: "carrera",
         }),
       );
       expect(rs.filter((r) => r.ok)).toHaveLength(1);

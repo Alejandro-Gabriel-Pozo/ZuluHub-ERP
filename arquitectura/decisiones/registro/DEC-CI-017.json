@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CI-017",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "INFRAESTRUCTURA",
+  "estado": "CONFIRMADA",
+  "decision": "La sesión no decide por el negocio: cita lo ya decidido, separa decidido de supuesto y pregunta si falta una regla de negocio o si dos decisiones chocan sin que el dueño lo supiera.",
+  "que_cambia": "La guía suma «Quién decide»; «Negocio vs aplicación» deja flexible solo lo que la app no impone; se ajustan la decisión posterior y el supuesto para no contradecirla.",
+  "donde": "CLAUDE.md §1 y §3; dueño, 29/12/2026, acta A-103 punto 8, y acta A-108 («Sí a las tres») sobre el límite de lo flexible."
+}

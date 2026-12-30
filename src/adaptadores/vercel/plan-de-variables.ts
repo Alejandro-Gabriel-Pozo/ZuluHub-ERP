@@ -81,7 +81,7 @@ export function leerDestino(texto: string | undefined): Destino | null {
  * acá no resuelve a ningún proyecto (falla cerrado) y un id repetido o igual al de la web o la consola tampoco.
  */
 export const PROYECTOS_DE_VERCEL_DE_CLIENTES: Readonly<Record<string, string>> = {
-  // Hoteles del Neuquén (`pedernal-hdn`, sin conectar a Git). NUNCA el `hdn` viejo de Motor2.
+  // El hotel (`pedernal-hdn`, sin conectar a Git). NUNCA el `hdn` viejo de Motor2.
   "cliente-hdn": "prj_7FCPV72lnTupGoEB6gDka1ZQIfOg",
 };
 

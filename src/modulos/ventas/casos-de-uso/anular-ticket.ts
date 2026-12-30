@@ -80,11 +80,7 @@ function devolucionGuardada(
     return null;
   }
   if (!Array.isArray(lineas)) return null;
-  return {
-    devolucionId,
-    total,
-    lineas: lineas as DevolucionDeLaAnulacion["lineas"],
-  };
+  return { devolucionId, total, lineas: lineas as DevolucionDeLaAnulacion["lineas"] };
 }
 
 /**
@@ -230,6 +226,9 @@ async function anular(
       ...(comprobante.valor.vigente.acreditadoEnParte === true
         ? { acreditadoEnParte: true as const }
         : {}),
+      ...(comprobante.valor.vigente.restoEnTramite === undefined
+        ? {}
+        : { restoEnTramite: comprobante.valor.vigente.restoEnTramite }),
     });
   }
 

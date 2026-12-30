@@ -165,6 +165,18 @@ export function PantallaDeContactoDeLaSucursal({
           error={errorEn("web")}
           deshabilitado={bloqueado}
         />
+        <Campo
+          dato="hora-de-corte-de-la-sucursal"
+          etiqueta={texto({}, "sucursal.hora_de_corte")}
+          nombre="horaDeCorte"
+          tipo="time"
+          valor={valores.horaDeCorte}
+          alCambiar={(v) => {
+            poner("horaDeCorte", v);
+          }}
+          error={errorEn("horaDeCorte")}
+          deshabilitado={bloqueado}
+        />
         <div className={estilos["botones"]}>
           <Boton
             tipo="submit"

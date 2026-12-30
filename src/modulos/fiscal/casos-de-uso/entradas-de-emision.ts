@@ -17,6 +17,7 @@ import type {
 } from "../dominio/comprobante-nuevo";
 import type { EstadoDeComprobanteArca } from "../dominio/estados-de-comprobante";
 import type { ComprobanteId, PuntoDeVentaId } from "../dominio/identificadores";
+import type { NotaQueSupera } from "../dominio/acreditacion";
 import type { ErrorDeNota } from "../dominio/nota-asociada";
 import type { Receptor } from "../dominio/receptor";
 import type { ErrorDeSucursalCerrada } from "../dominio/sucursales-de-la-emision";
@@ -91,7 +92,8 @@ export type ErrorPropioAlEmitir =
   | "COMPROBANTE_ALTA_INVALIDA"
   | "COMPROBANTE_ASOCIADO_INVALIDO"
   | ErrorDeComprobanteNuevo
-  | ErrorDeNota;
+  | ErrorDeNota
+  | NotaQueSupera;
 
 export type ErrorAlEmitir =
   ErrorPropioAlEmitir | MotivoDeRechazo | EmpresaNoOpera | ErrorDePersistencia;

@@ -61,7 +61,7 @@ export type SalidaDeReconciliarComprobantes = Readonly<{
 export type ErrorAlReconciliarComprobantes = EmpresaNoOpera | ErrorDePersistencia;
 
 /** Lo que la reconciliación compara de un comprobante guardado (los importes están en `importes`). */
-function contenidoEnVuelo(c: ComprobanteGuardado): ContenidoEnVuelo {
+export function contenidoEnVuelo(c: ComprobanteGuardado): ContenidoEnVuelo {
   return {
     empresaId: c.empresaId,
     emisorId: c.emisorId,
