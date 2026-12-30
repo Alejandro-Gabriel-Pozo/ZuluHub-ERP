@@ -110,6 +110,8 @@ export type FichaDeCuentaParaLaPantalla = Readonly<{
       | "NOTA_DE_CREDITO"
       | "COMPENSACION"
       | "COMPROBANTE_ANULADO"
+      | "SALDO_INICIAL"
+      | "SALDO_INICIAL_ANULADO"
       | "OTRO";
     vence: string | null;
     vencida: boolean;

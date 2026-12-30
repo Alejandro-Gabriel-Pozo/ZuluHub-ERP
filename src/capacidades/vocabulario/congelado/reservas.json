@@ -1675,5 +1675,12 @@
     "fuente": {
       "decision": "DEC-RES-063"
     }
+  },
+  "reservas.cuenta.devuelto": {
+    "porDefecto": "Devuelto",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-134"
+    }
   }
 }

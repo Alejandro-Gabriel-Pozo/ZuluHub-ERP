@@ -548,6 +548,21 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     );
     expect(c).toEqual({ total: "500.00", concepto: "SERVICIOS", origen_tipo: "SENA_DE_ESTADIA" });
     expect(error(await emitir(p.alFacturar, p.entrada()))).toBe("SENA_EN_TRAMITE");
+    // En la pantalla se lee qué pasa y qué hacer, no un error genérico.
+    const enPantalla = await verFacturaDeEstadia(
+      {
+        factura: () => dependencias(),
+        consultasDeVentas: () => m.consultas,
+        respuesta: { registrar: () => undefined },
+      },
+      p.alFacturar,
+      p.e.sucursal,
+      { estadiaId: p.estadiaId },
+    );
+    expect(enPantalla).toMatchObject({
+      ok: false,
+      error: { codigo: "FISCAL_SENA_EN_TRAMITE", clave: "error.fiscal_sena_en_tramite" },
+    });
     valorDe(await emitir(p.alFacturar, p.entrada({ senas: [] })));
     expect(await descontado(p)).toBe("0.00");
   });

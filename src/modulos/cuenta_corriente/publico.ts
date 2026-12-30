@@ -224,6 +224,12 @@ export {
   DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION,
 } from "./casos-de-uso/declaraciones-de-compensacion";
 export { crearConsultasDeCompensacion } from "./consultas/consultas-de-compensacion";
+// 0277: lo que un cliente ya debía al empezar a usar el sistema (dueño, 29/12/2026, A-115).
+export { crearCasosDeSaldoInicial } from "./casos-de-uso/saldo-inicial";
+export {
+  DECLARACIONES_DE_SALDO_INICIAL,
+  DECLARACIONES_DE_CONSULTAS_DE_SALDO_INICIAL,
+} from "./casos-de-uso/declaraciones-de-saldo-inicial";
 export {
   COMPENSACIONES_MAXIMAS_EN_LA_HOJA,
   type CargoDeLaHoja,

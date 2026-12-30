@@ -19,7 +19,7 @@ import {
  * Previene: confiar en una caja, una sucursal o una moneda del navegador, y un signo mal puesto que invierta una devolución.
  */
 
-const montoDeLaPantalla = decimal.regex(/^[0-9]+(\.[0-9]+)?$/);
+export const montoDeLaPantalla = decimal.regex(/^[0-9]+(\.[0-9]+)?$/);
 
 /** Una devolución lleva de 1 a 10 líneas (el dominio rechaza el resto); esta cota solo evita un pedido desmesurado. */
 const MAXIMO_DE_LINEAS_DECLARADAS = 100;

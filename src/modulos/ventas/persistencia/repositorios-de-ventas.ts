@@ -32,7 +32,7 @@ export type RepositoriosDeVentas = Readonly<{
   lineasDeConjunto: RepositorioDeLineasDeConjunto;
   /** 0119: el servicio de la sucursal (abrir y cerrar el servicio). */
   servicios: RepositorioDeServicios;
-  /** SAL-SRV (D6): lo único que caja mira del servicio, con la forma que caja espera (`TxDeCaja.hayServicioAbierto`). */
+  /** SAL-SRV (D6): lo único que caja mira del servicio (`TxDeCaja.hayServicioAbierto`): si queda uno que SE PUEDA cerrar. Con mesas abiertas no se puede (0119) y la caja se cierra igual (DEC-CAJ-157). */
   hayServicioAbierto: (empresa: EmpresaId, sucursal: SucursalId) => Promise<boolean>;
   tickets: RepositorioDeTickets;
   /** VFCP-10: toma el ticket de una cobranza `FOR UPDATE` (`TxDeCaja.bloquearTicketDeLaCobranza`), para que dos devoluciones del mismo ticket se turnen. */
@@ -51,6 +51,13 @@ export type RepositoriosDeVentas = Readonly<{
   pendientesDelCliente: LecturaDePendientesDelCliente;
 }>;
 
+/** La pregunta de caja sobre el servicio, en un solo lugar (también la usa el arnés de las pruebas): ¿queda uno abierto que se pueda cerrar? */
+export const hayServicioPorCerrar =
+  (servicios: ReturnType<typeof crearRepositorioDeServicios>) =>
+  async (empresa: EmpresaId, sucursal: SucursalId): Promise<boolean> =>
+    (await servicios.abiertoDeLaSucursal(empresa, sucursal, "VER")) !== null &&
+    (await servicios.cuentasConAnclaAbiertas(empresa, sucursal)).length === 0;
+
 export function crearRepositoriosDeVentas(db: {
   withTables<T extends object>(): Kysely<T & VentasDb>;
 }): RepositoriosDeVentas {
@@ -61,8 +68,7 @@ export function crearRepositoriosDeVentas(db: {
     cuentas: crearRepositorioDeCuentas(conexion),
     lineasDeConjunto: crearRepositorioDeLineasDeConjunto(conexion),
     servicios,
-    hayServicioAbierto: async (empresa, sucursal) =>
-      (await servicios.abiertoDeLaSucursal(empresa, sucursal, "VER")) !== null,
+    hayServicioAbierto: hayServicioPorCerrar(servicios),
     tickets,
     bloquearTicketDeLaCobranza: (empresa, cobranza) =>
       tickets.bloquearTicketDeLaCobranza(empresa, cobranza),

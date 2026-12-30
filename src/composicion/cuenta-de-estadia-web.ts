@@ -56,6 +56,9 @@ export type CuentaDeEstadiaParaLaPantalla = Readonly<{
     importe: string;
     anulado: boolean;
     sePuedeAnular: boolean;
+    sePuedeDevolver: boolean;
+    /** Lo devuelto hasta ahora (texto decimal); `"0.00"` si nada. */
+    devuelto: string;
   }>[];
   cargos: readonly Readonly<{
     id: string;
@@ -128,6 +131,8 @@ export async function verLaCuentaDeLaEstadia(
           id: x.cobroId,
           anulado: x.anulado,
           sePuedeAnular: x.sePuedeAnular,
+          sePuedeDevolver: x.sePuedeDevolver,
+          devuelto: x.devuelto.monto,
           fecha: diaCivilEnArgentina(x.creadoEn),
           importe: x.total.monto,
         })),

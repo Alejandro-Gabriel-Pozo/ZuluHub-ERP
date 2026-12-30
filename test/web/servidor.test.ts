@@ -101,6 +101,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "consultasDeVentaSinEmision",
       "consultasDeVentas",
       "cuentaDelProveedor",
+      "devolucionDeCobroDeReservas",
       "editarFotoDeProductoEnTx",
       "editarProductoEnTx",
       "editarSeccionDeCartaDeProductoEnTx",
@@ -116,6 +117,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "raizPublicaDelPortal",
       "reglasDeCatalogo",
       "resolucionDeHost",
+      "saldoInicial",
       "transaccionesDeCatalogo",
       "vidrieraPublica",
     ]);

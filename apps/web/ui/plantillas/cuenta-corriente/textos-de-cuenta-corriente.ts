@@ -56,6 +56,11 @@ export type TextosDeCuentaCorriente = Readonly<{
   saldoAFavor: string;
   factura: string;
   notaDeCredito: string;
+  saldoInicial: string;
+  cargarSaldoInicial: string;
+  anularSaldoInicial: string;
+  saldoInicialConCobros: string;
+  saldoInicialCambio: string;
   compensacion: string;
   aplicarSaldoAFavor: string;
   anularCobranza: string;
@@ -114,6 +119,11 @@ export function textosDeCuentaCorriente(): TextosDeCuentaCorriente {
     saldoAFavor: texto({}, "compras.cuenta.saldo_a_favor"),
     factura: texto({}, "fiscal.pantalla.tipo_factura"),
     notaDeCredito: texto({}, "fiscal.pantalla.tipo_nota_de_credito"),
+    saldoInicial: texto({}, "cuenta_corriente.saldo_inicial.titulo"),
+    cargarSaldoInicial: texto({}, "cuenta_corriente.saldo_inicial.cargar"),
+    anularSaldoInicial: texto({}, "cuenta_corriente.saldo_inicial.anular"),
+    saldoInicialConCobros: texto({}, "cuenta_corriente.saldo_inicial.con_cobros"),
+    saldoInicialCambio: texto({}, "cuenta_corriente.saldo_inicial.cambio"),
     compensacion: texto({}, "cuenta_corriente.movimiento.compensacion"),
     aplicarSaldoAFavor: texto({}, "cuenta_corriente.saldo_a_favor.aplicar_titulo"),
     anularCobranza: texto({}, "cuenta_corriente.cobro_a_cuenta.anular"),
