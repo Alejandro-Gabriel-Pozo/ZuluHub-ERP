@@ -3,6 +3,10 @@ import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
+import {
+  devolverElCobroDeLaEstadia,
+  type DependenciasDeDevolverElCobroWeb,
+} from "../../src/composicion/devolver-cobro-de-la-estadia-web";
 import type { TxDeApp } from "../../src/composicion/conexiones";
 import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
@@ -369,6 +373,67 @@ export function casosDeDevolverElCobroDeEstadia(): void {
           [e.empresa],
         );
       }
+    });
+
+    it("desde la pantalla: el doble toque es una sola devolución, otra sucursal no entra y la caja que quedaría en negativo avisa y se confirma", async () => {
+      const d: DependenciasDeDevolverElCobroWeb = {
+        casosDeUso: () => h.casos,
+        consultas: () => h.consultas,
+        respuesta: { registrar: () => undefined },
+        devolucion: () => devolucion,
+        cajas: () => {
+          throw new Error("devolver no lee las cajas");
+        },
+        medios: () => {
+          throw new Error("devolver no lee los medios");
+        },
+      };
+      const s = await conSena();
+      const pedido = {
+        estadiaId: s.estadiaId,
+        claveDeIdempotencia: randomUUID(),
+        ingresoId: s.cobroId,
+        cajaId: caja.cajaId,
+        medioDePagoId: caja.medios.EFECTIVO as string,
+        cuentaDeCobroId: null,
+        importe: "40.00",
+        motivo: "El huesped pidio una parte",
+      };
+      const enviar = (
+        crudo: unknown = pedido,
+        contexto = e.gerente,
+        sucursal: string = e.sucursal,
+      ) => devolverElCobroDeLaEstadia(d, contexto, sucursal, crudo);
+      const sePuede = async () => (await cuenta(s.estadiaId)).cobros.map((c) => c.sePuedeDevolver);
+      expect(await sePuede()).toEqual([true]);
+      const ajenos = await sinEscribir(() =>
+        Promise.all([
+          enviar(pedido, e.gerente, randomUUID()),
+          enviar(pedido, otra.gerente, otra.sucursal),
+          enviar({ ...pedido, sucursalId: e.sucursal }),
+          enviar({ ...pedido, importe: "-40.00" }),
+        ]),
+      );
+      expect(ajenos.map((r) => r.ok)).toEqual([false, false, false, false]);
+      const antes = await escrito();
+      const dos = await Promise.all([enviar(), enviar()]);
+      expect(dos.map((r) => (r.ok ? r.dato.yaEstaba : null)).sort()).toEqual([false, true]);
+      expect(await escrito()).toEqual(unaMas(antes));
+      expect(await sePuede()).toEqual([true]);
+
+      const vacia = await m.cajaAbierta(e, { fondo: "0.00" });
+      const enRojo = {
+        ...pedido,
+        claveDeIdempotencia: randomUUID(),
+        cajaId: vacia.cajaId,
+        medioDePagoId: vacia.medios.EFECTIVO as string,
+        importe: "60.00",
+      };
+      const aviso = await sinEscribir(() => enviar(enRojo));
+      expect(aviso.ok ? "ok" : aviso.error.codigo).toBe("CAJA_EFECTIVO_NEGATIVO_AVISA");
+      expect((await enviar({ ...enRojo, confirmaEfectivoNegativo: true })).ok).toBe(true);
+      expect(await retenido(s)).toBe("0.00");
+      expect(await sePuede()).toEqual([false]);
     });
 
     it("con la caja en cierre no sale la plata y no queda nada a medias", async () => {

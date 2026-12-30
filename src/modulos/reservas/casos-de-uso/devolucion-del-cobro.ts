@@ -31,6 +31,8 @@ export type EntradaDeDevolverCobro = Readonly<{
   cuentaDeCobroId: string | null;
   importe: ImporteJson;
   motivo: string;
+  /** Lo que la persona confirmó (la caja quedaría en negativo). No entra en la huella: confirmar no es otro pedido. */
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 export type SalidaDeDevolverCobro = Readonly<{ cobroId: string; yaEstaba: boolean }>;
@@ -119,6 +121,7 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
             cuentaDeCobroId: entrada.cuentaDeCobroId,
             importe: entrada.importe,
             motivo: motivo.valor,
+            confirmaciones: entrada.confirmaciones,
           });
           if (!devuelta.ok) return devuelta;
           // Sin fila propia pero con la plata ya devuelta con esta clave: la clave se usó para otra cosa.

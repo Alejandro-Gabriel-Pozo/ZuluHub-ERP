@@ -49,7 +49,7 @@ export type CuentaDeLaEstadia = Readonly<{
   saldo: string;
   /** Los cobros de seña de la estadía, en el orden en que se hicieron; uno anulado sigue en la lista y no cuenta en el saldo. */
   cobros: readonly (Omit<CobroDeSenaConHistoria, "cajaCerrada"> &
-    Readonly<{ sePuedeAnular: boolean }>)[];
+    Readonly<{ sePuedeAnular: boolean; sePuedeDevolver: boolean }>)[];
   /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
   sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
   /** El encabezado: qué habitación, de quién y cuándo. */
@@ -211,7 +211,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
 }
 
 /**
- * Los cobros de la cuenta, con si «Anular» tiene sentido: no con la seña ya anulada, con la caja de ese cobro cerrada, con algo ya devuelto ni con una factura que siga valiendo (antes va su nota de crédito). Es lo que
+ * Los cobros de la cuenta, con si «Anular» y «Devolver» tienen sentido. Devolver: una seña (no un pago) sin anular, sin factura y con algo sin devolver. Anular: no con la seña ya anulada, con la caja de ese cobro cerrada, con algo ya devuelto ni con una factura que siga valiendo (antes va su nota de crédito). Es lo que
  * se OFRECE: el servidor y la base lo vuelven a decidir al anular.
  */
 async function cobrosConSuOferta(
@@ -236,5 +236,10 @@ async function cobrosConSuOferta(
       !cajaCerrada &&
       !facturadas.has(c.cobroId) &&
       importeDesdeJson(c.devuelto).unidades === 0n,
+    sePuedeDevolver:
+      !c.anulado &&
+      c.tipo === "SENA" &&
+      !facturadas.has(c.cobroId) &&
+      importeDesdeJson(loQueSigueCobrado(c)).unidades > 0n,
   }));
 }

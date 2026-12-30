@@ -25,6 +25,8 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "apps/web/ui/plantillas/reservas/PantallaDeLaCuenta.tsx",
     "apps/web/ui/plantillas/reservas/HojaDeAnularLaSena.cliente.tsx",
     "apps/web/app/s/app/acciones-de-anular-sena.ts",
+    "apps/web/ui/plantillas/reservas/DevolverLaSena.cliente.tsx",
+    "apps/web/app/s/app/acciones-de-devolver-sena.ts",
     "apps/web/ui/plantillas/reservas/BotonDePasarNoches.cliente.tsx",
     "apps/web/ui/plantillas/reservas/VolverALaReserva.cliente.tsx",
     "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts",
@@ -74,6 +76,13 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "caja.accion.cancelar": de(YA_APROBADO),
     "vidriera.producto.cerrar": de(YA_APROBADO),
     "conexion.no_se_puede_enviar": de(YA_APROBADO),
+    // «Devolver» una seña (dueño 29/12): la hoja es la de devolver un ingreso de Caja, con sus textos.
+    "reservas.cuenta.devuelto": de(DEL_DUENO),
+    "ventas.ticket.devolver": de(YA_APROBADO),
+    "cuenta_corriente.cobro.caja": de(YA_APROBADO),
+    "cuenta_corriente.cobro.sin_caja": de(YA_APROBADO),
+    "caja.sesion.abrir": de(YA_APROBADO),
+    "catalogo.dato.sin_elegir": de(YA_APROBADO),
     "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),
     "fiscal.pantalla.estadia_ya_facturada": {
       usos: ["apps/web/ui/plantillas/facturacion/useLecturaDeLaEstadia.cliente.tsx"],
