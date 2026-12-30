@@ -20,7 +20,6 @@ import type { ResultadoDeClientes, ResultadoDeTickets } from "./modelo-de-client
 import { BuscadorDeFacturaDeLaNota } from "./BuscadorDeFacturaDeLaNota.cliente";
 import {
   CLASES_DE_LA_CARGA,
-  COBRO_CONSERVADO,
   letraDelTipo,
   letrasDelPunto,
   numeroSugerido,
