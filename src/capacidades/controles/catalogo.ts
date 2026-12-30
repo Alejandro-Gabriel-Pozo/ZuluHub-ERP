@@ -51,6 +51,11 @@ export const CATALOGO_DE_CONTROLES = {
   "ventas.cobro_de_ticket_sin_identificar": {
     descripcion: "El cobro de un ticket sin receptor y sin nadie identificado",
   },
+  // caja (C10; dueño, 29/12): una salida, devolución o pago en efectivo que dejaría la caja bajo cero avisa y deja seguir. No alcanza a la caja fuerte, los ajustes ni las anulaciones.
+  "caja.efectivo_negativo": {
+    descripcion: "Una salida de efectivo que deja la caja por debajo de cero",
+    nivelDeNacimiento: "AVISAR",
+  },
   "caja.salida_sin_identificar": {
     descripcion: "Una salida de dinero sin compra sin decir quién la recibió",
   },

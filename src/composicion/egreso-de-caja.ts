@@ -24,6 +24,8 @@ export function comoTxDeCaja(tx: TxDeCompras): TxDeCaja {
 
 function codigoDeEgreso(error: ErrorAlEgresar): CodigoDeEgresoDeCaja {
   if (typeof error === "object") {
+    // El aviso de efectivo en negativo solo sale cuando quien llama manda `confirmaciones`: compras todavía no las manda (bloquea como siempre).
+    if (error.codigo === "CONTROL_REQUIERE_CONFIRMACION") return "CAJA_SIN_EFECTIVO_SUFICIENTE";
     return error.codigo === "SIN_SESION_ABIERTA" ? "SIN_SESION_ABIERTA" : "CAJA_EN_CIERRE";
   }
   switch (error) {

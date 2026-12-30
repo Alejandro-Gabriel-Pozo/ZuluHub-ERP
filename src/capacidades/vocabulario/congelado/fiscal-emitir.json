@@ -91,6 +91,11 @@
     "marcadores": ["cliente"],
     "largoMaximo": 160
   },
+  "fiscal.pantalla.sena_con_otros_datos": {
+    "porDefecto": "Hay {importe} de seña facturados con otros datos de cliente: esta factura no los descuenta. Para descontarlos, facturá con los mismos datos que la seña.",
+    "marcadores": ["importe"],
+    "largoMaximo": 200
+  },
   "fiscal.pantalla.pendientes_titulo": {
     "porDefecto": "Pendientes de facturar"
   },

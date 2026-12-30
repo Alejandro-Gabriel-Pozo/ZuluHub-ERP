@@ -1,5 +1,6 @@
 "use client";
 
+import { useAvisoDeEfectivoNegativo } from "./efectivo-negativo";
 import { useRef, useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
@@ -50,6 +51,8 @@ export type PropsDeFormularioDeSalidaDeDinero = Readonly<{
   alRegistrar: (salida: SalidaRegistrada) => void;
 }>;
 
+type Envio = Readonly<{ valores: ValoresDeLaSalida; confirma: boolean }>;
+
 /** Lo mínimo que se lee de la respuesta del servidor: el id del movimiento y si quedó sin identificar. */
 function leerLaRespuesta(dato: unknown): { movimientoId: string; sinIdentificar: boolean } | null {
   if (typeof dato !== "object" || dato === null) return null;
@@ -80,39 +83,44 @@ export function FormularioDeSalidaDeDinero({
   const vacia: ValoresDeLaSalida = { ...SALIDA_VACIA, sucursalImputadaId: sucursalDeLaCajaId };
   const [valores, setValores] = useState<ValoresDeLaSalida>(vacia);
   const ultima = useRef<SalidaRegistrada | null>(null);
-  const { envio, enviarCon, rechazo, referenciaIncierta, ocupado } =
-    useEnvioDeCaja<ValoresDeLaSalida>(
-      async (enviados, clave) => {
-        const respuesta = await registrar(
-          armarElPedidoDeSalida(clave, cajaId, medioDePagoId, enviados, categoriasConRubro),
-        );
-        const leida = respuesta.ok ? leerLaRespuesta(respuesta.dato) : null;
-        if (leida !== null) ultima.current = { ...leida, valores: enviados };
-        return respuesta;
-      },
-      () => {
-        if (ultima.current !== null) alRegistrar(ultima.current);
-      },
-    );
+  const { envio, enviarCon, rechazo, referenciaIncierta, ocupado } = useEnvioDeCaja<Envio>(
+    async ({ valores: enviados, confirma }, clave) => {
+      const respuesta = await registrar(
+        armarElPedidoDeSalida(clave, cajaId, medioDePagoId, enviados, categoriasConRubro, confirma),
+      );
+      const leida = respuesta.ok ? leerLaRespuesta(respuesta.dato) : null;
+      if (leida !== null) ultima.current = { ...leida, valores: enviados };
+      return respuesta;
+    },
+    () => {
+      if (ultima.current !== null) alRegistrar(ultima.current);
+    },
+  );
+  const aviso = useAvisoDeEfectivoNegativo(rechazo, valores);
   const cambiar = (cambio: Partial<ValoresDeLaSalida>) => {
     setValores((anteriores) => ({ ...anteriores, ...cambio }));
   };
   return (
     <CuerpoDeFormularioDeCaja
       alEnviar={() => {
-        enviarCon(valores);
+        if (!aviso.alEnviar()) return;
+        enviarCon({ valores, confirma: aviso.activo });
       }}
-      textoDeEnviar={texto({}, "caja.salida.registrar")}
+      textoDeEnviar={
+        aviso.activo ? aviso.textoDeRegistrarIgual : texto({}, "caja.salida.registrar")
+      }
       puedeEnviar={puedeRegistrarLaSalida(valores, categoriasConRubro) && !envio.bloqueado}
-      textoDeCancelar={texto({}, "caja.accion.cancelar")}
+      textoDeCancelar={aviso.activo ? aviso.textoDeCorregir : texto({}, "caja.accion.cancelar")}
       alCancelar={() => {
-        setValores(vacia);
+        if (aviso.activo) aviso.corregir();
+        else setValores(vacia);
       }}
       ocupado={ocupado}
       enCurso={envio.enCurso}
       incierto={envio.estado.tipo === "incierto"}
       referenciaIncierta={referenciaIncierta}
-      rechazo={rechazo}
+      rechazo={aviso.rechazo}
+      despuesDelRechazo={aviso.indicacion}
       motivoQueNoPuede={envio.motivoQueNoPuede}
       conCambiosSinGuardar={hayCambios(valores, vacia)}
     >

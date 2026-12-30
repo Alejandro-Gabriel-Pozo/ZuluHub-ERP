@@ -25,6 +25,12 @@ import {
  *    sesión cae en ella aunque el corte cambie o el reloj pase la medianoche; los bordes exactos; cambiar el corte no toca lo existente.
  */
 
+/** C10: la salida o devolución que dejaría la caja bajo cero no escribe: avisa. */
+const AVISO_DE_CAJA_EN_NEGATIVO = expect.objectContaining({
+  codigo: "CONTROL_REQUIERE_CONFIRMACION",
+  control: "caja.efectivo_negativo",
+}) as unknown;
+
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000 });
 
@@ -160,7 +166,7 @@ describe.skipIf(base === null)("arqueo exacto y corte de día", () => {
                 });
                 // El piso de cero (DEC-CAJ-100): un egreso que dejaría el efectivo por debajo de cero se bloquea y no cuenta; el oráculo lo sabe con la misma aritmética de enteros.
                 if (op.tipo === "egreso" && esperado.efectivo + centavos < 0n) {
-                  expect(r).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+                  expect(r).toEqual({ ok: false, error: AVISO_DE_CAJA_EN_NEGATIVO });
                   continue;
                 }
                 if (!r.ok) throw new Error(`no registró: ${JSON.stringify(r.error)}`);

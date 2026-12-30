@@ -11,11 +11,7 @@ import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { calcularRenglones } from "../modulos/fiscal/publico";
 import { cargosAFacturarEnTx, type CargosAFacturar } from "../modulos/reservas/publico";
 import { hayCobrosDeLaEstadiaEnTx } from "./senas-de-la-factura-a-cuenta";
-import {
-  clientePropuestoEnTx,
-  propuestoEnLaEstadiaEnTx,
-  type ClientePropuesto,
-} from "./cliente-propuesto";
+import { clientePropuestoEnTx, type ClientePropuesto } from "./cliente-propuesto";
 import {
   armarLaFacturaEnTx,
   consumosElegidos,
@@ -58,6 +54,8 @@ export type VistaPreviaDeEstadia = Readonly<{
   clientePropuesto: ClientePropuesto | null;
   /** La estadía tiene cobros que siguen valiendo: a cuenta va el total y lo cobrado se descuenta solo (no se pregunta importe). */
   hayCobros: boolean;
+  /** Lo facturado de señas a otros datos de cliente, que no se descuenta: se avisa (texto decimal) o `null`. */
+  senaConOtrosDatos: string | null;
 }>;
 
 function pendientesDe(cuenta: CargosAFacturar): VistaPreviaDeEstadia["pendientes"] {
@@ -113,11 +111,10 @@ async function enTx(
     noches: entrada.noches ?? pendientes.noches.map((n) => n.noche),
     consumos: entrada.consumos ?? pendientes.consumos.map((c) => c.cargoId),
   };
-  const clientePropuesto = await propuestoEnLaEstadiaEnTx(
+  const clientePropuesto = await clientePropuestoEnTx(
     tx,
-    contexto,
-    entrada.estadiaId,
-    await clientePropuestoEnTx(tx, contexto.empresaId, cuenta.clienteParteId),
+    contexto.empresaId,
+    cuenta.clienteParteId,
   );
   const hayCobros = await hayCobrosDeLaEstadiaEnTx(tx, contexto, {
     estadiaId: entrada.estadiaId,
@@ -132,6 +129,7 @@ async function enTx(
     total: "0.00",
     descontado: [],
     avisos: null,
+    senaConOtrosDatos: null,
   };
   if (seleccion.noches.length + seleccion.consumos.length === 0) return ok(nada);
   const consumos = consumosElegidos(cuenta, seleccion.consumos);
@@ -175,6 +173,10 @@ async function enTx(
       ),
     })),
     avisos: armada.valor.alojamiento,
+    senaConOtrosDatos:
+      armada.valor.senaConOtrosDatos.unidades > 0n
+        ? importeATexto(armada.valor.senaConOtrosDatos)
+        : null,
   });
 }
 

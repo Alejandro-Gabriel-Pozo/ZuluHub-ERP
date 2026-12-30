@@ -17,7 +17,7 @@ type DesempateDeRestos = "ORDEN" | "MAYOR_IMPORTE";
  * techo (en centavos) de su parte exacta, las partes suman exactamente `total` y, ante un empate de
  * restos, gana el que está primero en la lista (ADR-006). Con `desempate: "MAYOR_IMPORTE"` (DEC-COM-218) ante un empate de restos gana
  * primero el de mayor peso (el de mayor importe) y recién entre pesos iguales el que está primero: quien llama pasa la lista en su orden fijo.
- * Lo fiscal, el ticket y los combos no la usan (DEC-COM-219).
+ * Los combos la usan (DEC-COM-288); lo fiscal y el ticket, no (DEC-COM-219).
  *
  * Supuestos de v1: el total no es negativo; con todos los pesos en cero y un total distinto de cero
  * es `PESOS_INVALIDOS`; con total cero devuelve ceros.

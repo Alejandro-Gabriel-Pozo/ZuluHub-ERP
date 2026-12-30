@@ -11,7 +11,11 @@ import {
 } from "../../../../../src/primitivas/dinero/importe";
 import { ARS } from "../../../../../src/primitivas/dinero/moneda";
 import type { TonoDeEstado } from "../../componentes/Insignia";
-import { formatearFecha, formatearImporte } from "../../patrones/formato-fiscal";
+import {
+  formatearFecha,
+  formatearImporte,
+  formatearImporteSinCortes,
+} from "../../patrones/formato-fiscal";
 import type { AccionesDeLaPantallaDeCaja } from "./lista-de-caja";
 import { nombreDelTipo } from "./modelo-de-medios-de-pago";
 
@@ -261,11 +265,12 @@ export function resumenDeLaUltimaSesion(u: UltimaSesionDeLaCaja): Readonly<{
   observacion: string | null;
 }> {
   const filas = u.arqueo.map((l) => {
-    const esperado = `${texto({}, "caja.arqueo.esperado")} ${importeDeLaCajaParaMostrar(l.esperado)}`;
+    // Sin cortes entre «$» y la cifra: a 360 px el renglón se parte entre los dos datos, no dentro de un importe.
+    const esperado = `${texto({}, "caja.arqueo.esperado")} ${formatearImporteSinCortes(l.esperado.monto)}`;
     const dif =
       l.conforme || l.diferencia === null
         ? null
-        : `${texto({}, "caja.arqueo.diferencia")} ${importeDeLaCajaParaMostrar(l.diferencia)}`;
+        : `${texto({}, "caja.arqueo.diferencia")} ${formatearImporteSinCortes(l.diferencia.monto)}`;
     return {
       clave: `${l.medioDePagoId}|${l.cuentaDeCobroId ?? ""}`,
       titulo: rotuloDelMedio(l.medioTipo, l.medioNombre),

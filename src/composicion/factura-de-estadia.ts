@@ -1,10 +1,6 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import { hayCobrosDeLaEstadiaEnTx } from "./senas-de-la-factura-a-cuenta";
-import {
-  clientePropuestoEnTx,
-  esExentoONoAlcanzado,
-  propuestoEnLaEstadiaEnTx,
-} from "./cliente-propuesto";
+import { clientePropuestoEnTx, esExentoONoAlcanzado } from "./cliente-propuesto";
 import { exigirAccion } from "../capacidades/permisos/exigir";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
 import type { ContextoOperativo } from "../contexto/contexto";
@@ -208,8 +204,7 @@ async function enTx(
   if (!receptor.ok) return err({ codigo: "RECEPTOR_INVALIDO" });
   const cliente = await clientePropuestoEnTx(tx, contexto.empresaId, cuenta.clienteParteId);
   // Sacar al cliente propuesto se confirma (la pantalla pregunta antes) y queda en la auditoría quién lo hizo.
-  const propuesto = await propuestoEnLaEstadiaEnTx(tx, contexto, entrada.estadiaId, cliente);
-  if (propuesto !== null && receptor.valor.documento.tipo === "SIN_IDENTIFICAR") {
+  if (cliente !== null && receptor.valor.documento.tipo === "SIN_IDENTIFICAR") {
     if (entrada.sinElClientePropuesto !== true) return err({ codigo: "RECEPTOR_INVALIDO" });
     sinElCliente = cuenta.clienteParteId;
   }
