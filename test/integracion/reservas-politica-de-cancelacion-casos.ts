@@ -74,7 +74,7 @@ export function casosDeLaPoliticaDeCancelacion(): void {
     /** Una escritura cruda con el rol de la aplicación, en el contexto dado. */
     const comoLaApp = async (contexto: ContextoOperativo, consulta: ReturnType<typeof sql>) => {
       try {
-        const r = await transacciones.ejecutar({ contexto }, async (tx) => {
+        const r = await m.entorno.ejecutar({ contexto }, async (tx) => {
           await consulta.execute(tx.db);
           return { ok: true as const, valor: null };
         });
