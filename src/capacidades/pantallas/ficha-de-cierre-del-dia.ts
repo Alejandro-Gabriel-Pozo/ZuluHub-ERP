@@ -47,7 +47,8 @@ export type FichaDeCierreDelDia = Readonly<{
       | "RECHAZO_DE_NEGOCIO"
       | "CONTROLES_CAMBIARON"
       | "FALTA_RECONOCER"
-      | "CAJA_EN_CIERRE",
+      | "CAJA_EN_CIERRE"
+      | "DATOS_CAMBIARON",
       ClaveDeTexto
     >
   >;
@@ -224,6 +225,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     CONTROLES_CAMBIARON: "cierre.error.controles_cambiaron",
     FALTA_RECONOCER: "cierre.error.falta_reconocer",
     CAJA_EN_CIERRE: "cierre.error.caja_en_cierre",
+    DATOS_CAMBIARON: "cierre.error.datos_cambiaron",
   },
   textos: {
     "cierre.titulo": { usos: ["título de la pantalla y fila del menú «Caja»"], fuente: DEL_DUENO },
@@ -313,6 +315,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     "cierre.error.falta_reconocer": {
       usos: ["aviso al cerrar sin reconocer todo"],
       fuente: FALTA_RECONOCER,
+    },
+    "cierre.error.datos_cambiaron": {
+      usos: ["aviso al corregir un cobro que cambió o se anuló con la hoja abierta"],
+      fuente: CAJA_EN_CIERRE,
     },
     "cierre.error.caja_en_cierre": {
       usos: ["aviso al corregir un medio con la caja del cobro contándose"],

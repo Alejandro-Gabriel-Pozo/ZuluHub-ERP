@@ -298,6 +298,33 @@ describe.skipIf(base === null)("corregir el medio con la jornada abierta", () =>
     }
   });
 
+  it("dos personas viendo el mismo medio corrigen a la vez: una sola entra y la otra recibe que cambió; la lista de movimientos nombra el medio corregido", async () => {
+    const x = await escena();
+    const visto = { medioDePagoId: x.m.medios.EFECTIVO, cuentaDeCobroId: null };
+    const pedir = (medio: "TARJETA_DEBITO" | "TARJETA_CREDITO") =>
+      caja.casos.corregirMedioDeCobro(x.j.ctx(12), {
+        claveDeIdempotencia: claveNueva(),
+        cobroId: x.cobroId,
+        medioDestinoId: x.m.medios[medio],
+        cuentaDestinoId: x.m.cuentas.terminal,
+        medioVisto: visto,
+        motivo: "Era tarjeta",
+      });
+    const salidas = await Promise.all([pedir("TARJETA_DEBITO"), pedir("TARJETA_CREDITO")]);
+    expect(salidas.filter((r) => r.ok)).toHaveLength(1);
+    expect(salidas.find((r) => !r.ok)).toMatchObject({
+      error: { codigo: "MEDIO_DEL_COBRO_CAMBIO" },
+    });
+    expect((await x.corregir(13)).ok).toBe(true);
+    const lista = await caja.consultas.movimientosDeSesion(x.j.ctx(14), {
+      sesionId: x.j.sesionId,
+    });
+    if (!lista.ok) throw new Error(`no hay lista: ${JSON.stringify(lista.error)}`);
+    expect(
+      lista.valor.movimientos.filter((m) => m.clase === "COBRO").map((m) => m.medioTipo),
+    ).toEqual(["TRANSFERENCIA"]);
+  });
+
   it("la vista respeta el aislamiento: otra empresa no ve ninguna fila de esta", async () => {
     const x = await escena();
     const otra = await escena();

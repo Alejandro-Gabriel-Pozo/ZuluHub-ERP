@@ -1191,12 +1191,18 @@ describe("las acciones: la sucursal es la del servidor, nunca la del pedido", ()
       cobroId: "0b9f6a1e-2c3d-4e5f-8a7b-9c0d1e2f3a4b",
       medioDestinoId: "1c0a7b2f-3d4e-4f60-9b8c-0d1e2f3a4b5c",
       cuentaDestinoId: null,
+      medioVistoId: "2d1b8c30-4e5f-4a71-8c9d-1e2f3a4b5c6d",
+      cuentaVistaId: null,
       motivo: "Era débito",
     };
     expect(
       await corregirElMedio(d, CONTEXTO, { ...pedidoDeCorreccion, sucursalId: "otra" }),
     ).toEqual({ ok: true, dato: { yaExistia: true } });
-    expect(f.corregirMedioDeCobro).toHaveBeenCalledWith(CONTEXTO, pedidoDeCorreccion);
+    const { medioVistoId, cuentaVistaId, ...resto } = pedidoDeCorreccion;
+    expect(f.corregirMedioDeCobro).toHaveBeenCalledWith(CONTEXTO, {
+      ...resto,
+      medioVisto: { medioDePagoId: medioVistoId, cuentaDeCobroId: cuentaVistaId },
+    });
   });
 
   it("declarar el total manda la sucursal del servidor y el importe en pesos como texto", async () => {

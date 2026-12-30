@@ -608,6 +608,8 @@ describe("«Corregir medio» (paso 1)", () => {
       cobroId: "cobro-1",
       medioDestinoId: "de",
       cuentaDestinoId: null,
+      medioVistoId: "cr",
+      cuentaVistaId: "t1",
       motivo: "Se cobró con crédito y era débito",
     });
     expect(String(pedido["claveDeIdempotencia"])).toMatch(/^[0-9a-f-]{36}$/);
@@ -645,7 +647,8 @@ describe("«Corregir medio» (paso 1)", () => {
     await dialogo.getByLabelText("Motivo").fill("Era débito");
     await dialogo.getByRole("button", { name: "Guardar" }).click();
     await expect.element(dialogo.getByText(GENERICO)).toBeVisible();
-    expect(router.refresh).not.toHaveBeenCalled();
+    // La pantalla de atrás se vuelve a leer: el rechazo puede ser porque el cobro cambió.
+    expect(router.refresh).toHaveBeenCalled();
     await dialogo.getByRole("button", { name: "Cancelar" }).click();
     expect(page.getByRole("dialog").elements()).toHaveLength(0);
     await page

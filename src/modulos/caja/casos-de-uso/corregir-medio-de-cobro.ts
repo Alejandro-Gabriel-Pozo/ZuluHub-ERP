@@ -38,6 +38,11 @@ export type EntradaDeCorregirMedioDeCobro = Readonly<{
   medioDestinoId: string;
   cuentaDestinoId: string | null;
   motivo: string;
+  /**
+   * El medio y la cuenta que la persona estaba viendo al pedir la corrección: si el vigente ya es otro, se rechaza (`MEDIO_DEL_COBRO_CAMBIO`) en vez de pisar lo que hizo otra persona.
+   * La pantalla lo manda siempre (la entrada web lo exige).
+   */
+  medioVisto?: ParDeCobro | undefined;
 }>;
 
 export type SalidaDeCorregirMedioDeCobro = Readonly<{
@@ -174,6 +179,12 @@ export function armarCorregirMedioDeCobro({ transacciones, reglas }: Dependencia
           if (cobro.efecto !== "VIGENTE") return err("COBRO_SIN_EFECTO");
 
           const vigente = parVigenteDelCobro(cobro.original, cobro.correcciones);
+          if (
+            entrada.medioVisto !== undefined &&
+            llaveDelPar(entrada.medioVisto) !== llaveDelPar(vigente)
+          ) {
+            return err({ codigo: "MEDIO_DEL_COBRO_CAMBIO", vigente });
+          }
           if (vigenteAlEmpezar === null) vigenteAlEmpezar = llaveDelPar(vigente);
           else if (vigenteAlEmpezar !== llaveDelPar(vigente)) {
             return err({ codigo: "MEDIO_DEL_COBRO_CAMBIO", vigente });
