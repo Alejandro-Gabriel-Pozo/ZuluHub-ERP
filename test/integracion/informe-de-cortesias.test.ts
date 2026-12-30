@@ -115,6 +115,7 @@ describe.skipIf(base === null)("cortesías de ventas", () => {
     const dia = await jornada();
     expect(r.porPersona).toEqual(
       [e.administrador.personaId, e.gerente.personaId]
+        .map(String)
         .sort((x, y) => x.localeCompare(y))
         .map((quien) => ({ dia, quien, cortesias: 1 })),
     );
