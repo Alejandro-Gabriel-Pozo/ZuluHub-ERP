@@ -9,6 +9,9 @@ import {
   ORDEN_DE_LA_COBRANZA,
   ORDEN_DEL_EXCEDENTE,
   ORIGEN_DE_LA_COBRANZA_A_CUENTA,
+  ORDEN_DE_LA_DEVOLUCION_DE_LA_SENA,
+  ORIGEN_DE_LA_DEVOLUCION_DE_LA_SENA,
+  claveDeLaImputacionDeLaDevolucionDeSena,
   claveDeLaAnulacionDeLaCobranzaACuenta,
   claveDeLaAplicacion,
   claveDeLaImputacionDeLaCobranzaACuenta,
@@ -310,5 +313,20 @@ describe("repartirLaCobranza con deudas marcadas (DEC-CCL-030: primero lo marcad
     expect(ab).not.toBe(sin);
     expect(claveDeLaImputacionDeLaCobranzaACuenta("ingreso", ["b", "a"])).not.toBe(ab);
     expect(claveDeLaImputacionDeLaCobranzaACuenta("ingreso", ["a", "b"])).toBe(ab);
+  });
+});
+
+describe("la devolución de una seña en el libro (0310)", () => {
+  it("su origen, su orden y la clave de su imputación son fijos: cambiarlos reescribiría la identidad de lo ya asentado", () => {
+    expect([ORIGEN_DE_LA_DEVOLUCION_DE_LA_SENA, ORDEN_DE_LA_DEVOLUCION_DE_LA_SENA]).toEqual([
+      "reservas.devolucion_de_sena",
+      4,
+    ]);
+    expect(claveDeLaImputacionDeLaDevolucionDeSena("k")).toBe(
+      "8506bb61-09bc-5553-8894-5e45a684ba7f",
+    );
+    expect(claveDeLaImputacionDeLaDevolucionDeSena("k")).not.toBe(
+      claveDeLaImputacionDeLaDevolucionDeSena("j"),
+    );
   });
 });
