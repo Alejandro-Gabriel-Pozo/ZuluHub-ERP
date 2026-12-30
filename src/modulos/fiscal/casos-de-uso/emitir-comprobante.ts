@@ -130,11 +130,10 @@ export async function emitirEnTx(
   const sucursales = await puntoDeVentaYSucursalesDelPedido(tx, contexto, entrada);
   if (!sucursales.ok) return sucursales;
   const { pv, asociado } = sucursales.valor;
-  // 3. Repetición: la clave de la pantalla (o el origen del documento), en cualquier estado y de cualquier clase.
   const origen: OrigenDeComprobante =
     deOrigen === null ? { tipo: "MANUAL", id: origenId(entrada.clave) } : deOrigen.origen;
   const huella = deOrigen === null ? huellaDelPedido(pedido) : deOrigen.huella;
-  // P9 (DEC-FIS-045): un comprobante guardado antes de 0188 no tiene condición y su huella es la de antes; repetir ese pedido es el mismo pedido.
+  // 3. Repetición: clave de la pantalla u origen, en cualquier estado y clase. P9 (DEC-FIS-045): un comprobante guardado antes de 0188 no tiene condición y su huella es la de antes; repetir ese pedido es el mismo pedido.
   const huellaSinCondicion =
     deOrigen === null ? huellaDelPedido(pedido, false) : deOrigen.huellaSinCondicion;
   const esElMismo = (c: ComprobanteGuardado): boolean =>
@@ -158,7 +157,6 @@ export async function emitirEnTx(
   if (deOrigen !== null && pv.sucursalId !== deOrigen.sucursalEsperadaId) {
     return err("PUNTO_DE_VENTA_DE_OTRA_SUCURSAL");
   }
-  // D-50 (la base lo vuelve a imponer, con bloqueo, al dar de alta).
   const abierta = await sucursalDelPuntoDeVentaAbierta(tx, empresaId, pv);
   if (!abierta.ok) return abierta;
   const emisor = await tx.emisores.obtener(empresaId, pv.emisorId);
@@ -169,7 +167,7 @@ export async function emitirEnTx(
   if (!ingresosBrutosDeclarados(datos)) return err("INGRESOS_BRUTOS_SIN_DECLARAR");
   const domicilioFiscal = await tx.domicilios.obtener(empresaId, datos.domicilioFiscalId);
   if (domicilioFiscal === null) throw new Error("el domicilio fiscal confirmado no es visible");
-  // Un punto de venta sin domicilio propio emite con el fiscal (ASUMIDO; la base pide un texto siempre).
+  // Sin domicilio propio emite con el fiscal (ASUMIDO; la base pide un texto siempre). D-50: la base repite el control, con bloqueo, al dar de alta.
   const domicilioDelPv =
     pv.domicilioId === null
       ? domicilioFiscal
