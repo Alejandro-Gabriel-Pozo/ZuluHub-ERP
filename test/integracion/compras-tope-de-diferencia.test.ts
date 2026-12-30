@@ -686,6 +686,28 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
     },
   );
 
+  it.each(caminos.map((x) => [x.nombre, x] as const))(
+    "IVA impreso en cero en %s, con un motivo escrito: se guarda con IVA cero y sin motivo, sin trabar a nadie",
+    async (_n, camino) => {
+      const m = await armar(camino.nivel);
+      const previo = await camino.preparar(m);
+      const neto = sumar(camino.calculado, `-${ivaDe(camino.calculado)}`);
+      const r = await camino.cargar(
+        m,
+        previo,
+        neto,
+        { ivaImpreso: { importes: [{ alicuota: "21", importe: "0" }], motivo: "No trae IVA" } },
+        nuevoId(),
+      );
+      expect(
+        await c.filas(
+          "select iva::text as iva, credito_fiscal_computable::text as credito, motivo_de_iva_impreso as motivo from comprobante_de_proveedor where id = $1",
+          [camino.id(r)],
+        ),
+      ).toEqual([{ iva: "0.00", credito: "0.00", motivo: null }]);
+    },
+  );
+
   it("la reversión de 0332 FRENA si hay excedente o motivo guardado; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
     const sql = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0332_revertir_iva_impreso.sql"),

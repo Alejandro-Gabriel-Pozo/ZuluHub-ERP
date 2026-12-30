@@ -2,7 +2,7 @@
 
 import { AreaDeTexto } from "../../componentes/AreaDeTexto";
 import { CampoImporte } from "../../componentes/CampoImporte";
-import type { IvaImpresoEscrito } from "./modelo-de-iva-impreso";
+import { pideMotivoDelIva, type IvaImpresoEscrito } from "./modelo-de-iva-impreso";
 
 /**
  * «IVA según la factura» (A-68): un importe por alícuota del comprobante, opcional, y el motivo en cuanto hay uno escrito. La pantalla no compara ni suma: la tolerancia y el motivo obligatorio los
@@ -19,7 +19,6 @@ export function CamposDelIvaImpreso({
   alCambiar: (valor: IvaImpresoEscrito) => void;
   textos: Readonly<{ ivaImpreso: Readonly<Record<string, string>>; motivo: string }>;
 }>) {
-  const hayAlguno = alicuotas.some((a) => (valor.importes[a] ?? "") !== "");
   return (
     <>
       {alicuotas.map((alicuota) => (
@@ -33,7 +32,7 @@ export function CamposDelIvaImpreso({
           }}
         />
       ))}
-      {hayAlguno ? (
+      {pideMotivoDelIva(valor, alicuotas) ? (
         <AreaDeTexto
           dato="motivo-de-iva-impreso"
           etiqueta={textos.motivo}
