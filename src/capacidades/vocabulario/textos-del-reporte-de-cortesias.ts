@@ -1,4 +1,4 @@
-/** El único texto propio del reporte de cortesías; los demás se reutilizan (ver su ficha). SUPUESTO (DEC-VEN-192): es descriptivo y calca el de «Anulaciones». */
+/** El único texto propio del reporte de cortesías; los demás se reutilizan (ver su ficha). SUPUESTO (DEC-VEN-194): es descriptivo y calca el de «Anulaciones». */
 export const TEXTOS_DEL_REPORTE_DE_CORTESIAS = {
   "ventas.cortesias.demasiadas": {
     porDefecto: "Hay demasiadas cortesías en este período. Elegí menos días.",
@@ -10,6 +10,6 @@ export const TEXTOS_DEL_REPORTE_DE_CORTESIAS = {
         nombre: "textosDeCortesias",
       },
     ],
-    fuente: { decision: "DEC-VEN-192" },
+    fuente: { decision: "DEC-VEN-194" },
   },
 } as const;

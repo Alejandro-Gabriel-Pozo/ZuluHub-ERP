@@ -9,7 +9,7 @@ export const PERMISOS_DE_VENTAS = {
   "informe_de_anulaciones.ver": ["GERENTE", "ADMINISTRADOR"],
   // Dueño, 17/12 y 29/12/2026 (DEC-VEN-182 y 192): permiso propio. De fábrica lo tiene quien hoy puede vender (a nadie se le corta, A-112 punto 23); cada empresa lo saca.
   "cortesias.dar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
-  // Ver quién regaló qué: aparte de darlas. SUPUESTO (DEC-VEN-192): el operador no.
+  // Ver quién regaló qué: aparte de darlas. SUPUESTO (DEC-VEN-194): el operador no.
   "informe_de_cortesias.ver": ["GERENTE", "ADMINISTRADOR"],
   "cuentas.abrir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.agregar_linea": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],

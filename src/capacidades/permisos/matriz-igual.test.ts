@@ -141,8 +141,8 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["jornadas.cerrar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["ventas.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["informe_de_anulaciones.ver", ["GERENTE", "ADMINISTRADOR"]], // DEC-IDE-015
-  ["cortesias.dar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]], // DEC-VEN-192
-  ["informe_de_cortesias.ver", ["GERENTE", "ADMINISTRADOR"]], // DEC-VEN-192
+  ["cortesias.dar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]], // DEC-VEN-194
+  ["informe_de_cortesias.ver", ["GERENTE", "ADMINISTRADOR"]], // DEC-VEN-194
   ["cuentas.abrir", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["cuentas.agregar_linea", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["cuentas.cerrar", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],

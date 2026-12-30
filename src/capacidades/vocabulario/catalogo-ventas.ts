@@ -370,6 +370,18 @@ export const TEXTOS_DE_VENTAS = {
     fuente: { decision: "DEC-CCL-041" },
   },
   // Venta a cuenta corriente de total 0 (`venderACuenta`, CC-5): texto propio aprobado por el dueño el 26/11/2026 («Apruebo el texto», sobre el aviso de ventas en $0; DEC-VEN-003).
+  // Cerrar en $ 0 una cuenta que el cliente ya vio con importe (DEC-VEN-193): texto propuesto por el orquestador.
+  "ventas.error.cuenta_mostrada_con_importe": {
+    porDefecto: "La cuenta ya se mostró con importe. Pedile a gerencia que la cierre.",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/composicion/errores-de-cobrar.ts",
+        nombre: "traducirErrorDeCobrar",
+      },
+    ],
+    fuente: { decision: "DEC-VEN-193" },
+  },
   "ventas.error.venta_a_cero_a_cuenta": {
     porDefecto: "No se puede cargar a cuenta una venta de $0.",
     usos: [

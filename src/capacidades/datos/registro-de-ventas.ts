@@ -60,7 +60,7 @@ const DE_CORTESIAS = (ficha: string, para: string) =>
       {
         para,
         fuente:
-          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-117 (permiso propio, quién la hizo y reporte por usuario y día; DEC-VEN-182 y DEC-VEN-192); quién: informe_de_cortesias.ver",
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-117 (permiso propio, quién la hizo y reporte por usuario y día; DEC-VEN-182 y DEC-VEN-194); quién: informe_de_cortesias.ver",
       },
     ],
     consumidores: ["apps/web/ui/plantillas/cortesias/FormularioDeCortesiasDeVentas.cliente.tsx"],

@@ -86,7 +86,8 @@ describe.skipIf(base === null)("alta rápida de un producto de la cocina", () =>
       nombre: "Harina 000",
     });
     expect(await articulos(p.claveDeCreacion)).toBe(1);
-    expect(await auditorias()).toBe(antes + 2);
+    // Producto y artículo, más el depósito «De venta» de cada sucursal que no tenía ninguno.
+    expect(await auditorias()).toBe(antes + 4);
   });
 
   it("una reventa también queda controlando stock; un elaborado se da de alta sin artículo (aparece solo como ingrediente)", async () => {

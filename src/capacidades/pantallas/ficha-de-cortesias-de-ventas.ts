@@ -10,8 +10,8 @@ const YA_EXISTENTE = {
     "Pedernal-docs, catálogo de textos aprobados (las claves de cada fila, en src/capacidades/vocabulario/)",
 } as const;
 const PROPIO = {
-  decidio: "pendiente del dueño (DEC-VEN-192): aviso descriptivo que calca el de «Anulaciones»",
-  donde: "arquitectura/decisiones/registro/DEC-VEN-192.json",
+  decidio: "pendiente del dueño (DEC-VEN-194): aviso descriptivo que calca el de «Anulaciones»",
+  donde: "arquitectura/decisiones/registro/DEC-VEN-194.json",
 } as const;
 const USO = "apps/web/ui/plantillas/cortesias/textos-de-cortesias.ts";
 const reusado = (donde: string) => ({ usos: [USO, donde], fuente: YA_EXISTENTE });

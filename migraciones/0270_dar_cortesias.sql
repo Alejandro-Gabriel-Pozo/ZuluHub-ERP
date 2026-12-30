@@ -1,4 +1,4 @@
--- 0270_dar_cortesias: cargar algo a $ 0 pasa a tener permiso propio, `cortesias.dar` (dueño, 17/12 y 29/12/2026, DEC-VEN-182 y DEC-VEN-192).
+-- 0270_dar_cortesias: cargar algo a $ 0 pasa a tener permiso propio, `cortesias.dar` (dueño, 17/12 y 29/12/2026, DEC-VEN-182 y DEC-VEN-194).
 -- Las plantillas de la plataforma (gerente, administrador y operador) lo reciben solas: es una acción NUEVA y la sincronización la suma. Los roles PROPIOS de cada empresa no se sincronizan:
 -- sin esta migración, quien hoy vende con un rol propio dejaría de poder vender lo que está en $ 0. A cada rol propio cuya versión vigente tiene «agregar a una cuenta» (`cuentas.agregar_linea`)
 -- se le agrega una versión con el permiso nuevo. A las empresas que ya existen no se les cambia lo que pueden hacer (dueño, 29/12/2026, A-112 punto 23).

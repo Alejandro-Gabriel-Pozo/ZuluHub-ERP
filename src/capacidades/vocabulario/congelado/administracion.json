@@ -451,7 +451,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-VEN-192"
+      "decision": "DEC-VEN-194"
     }
   },
   "roles.accion.informe_de_cortesias.ver": {
@@ -464,7 +464,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-VEN-192"
+      "decision": "DEC-VEN-194"
     }
   },
   "roles.accion.cuenta_corriente.compensar": {

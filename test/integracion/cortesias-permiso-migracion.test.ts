@@ -11,7 +11,7 @@ import { sembrarMarcaPrincipalDePrueba } from "./marcas-de-prueba";
 import { sufijoUnico } from "./unicos";
 
 /**
- * La 0270 (DEC-VEN-192): al migrar, un rol propio que hoy vende no deja de poder vender lo que está en $ 0; corre con un dueño que no evade RLS (como en Neon), es atómica y se revierte.
+ * La 0270 (DEC-VEN-194): al migrar, un rol propio que hoy vende no deja de poder vender lo que está en $ 0; corre con un dueño que no evade RLS (como en Neon), es atómica y se revierte.
  */
 const base = inject("baseDePruebas");
 const MIGRACION = new URL("../../migraciones/0270_dar_cortesias.sql", import.meta.url);
