@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { OperacionEnviada } from "../../patrones/AvisoDeEnvio";
 import {
@@ -121,4 +121,19 @@ export function useEnvioDelPedido<R>({
       envio.enviar();
     },
   };
+}
+
+/** Cuando la persona cambia `eleccion` (la caja), el rechazo del intento anterior ya no corresponde y se saca. Lo incierto y lo hecho no se tocan. */
+export function useOlvidarElRechazo<R>(
+  eleccion: string | undefined,
+  envio: EnvioConClave<R, ErrorPublico>,
+): void {
+  const anterior = useRef(eleccion);
+  const rechazado = envio.estado.tipo === "rechazado";
+  const { reiniciar } = envio;
+  useEffect(() => {
+    if (anterior.current === eleccion) return;
+    anterior.current = eleccion;
+    if (rechazado) reiniciar();
+  }, [eleccion, rechazado, reiniciar]);
 }
