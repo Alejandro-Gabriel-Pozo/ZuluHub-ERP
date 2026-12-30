@@ -28,7 +28,8 @@ export type CodigoDelLibroDeProveedores =
   | "IMPORTE_DE_APLICACION_INVALIDO"
   | "MOTIVO_REQUERIDO"
   | "AJUSTE_NO_ENCONTRADO"
-  | "AJUSTE_YA_ANULADO";
+  | "AJUSTE_YA_ANULADO"
+  | "AJUSTE_CON_REINTEGRO";
 
 /**
  * El puerto del libro de saldos que declara compras y IMPLEMENTA la composición con `saldos_de_partes` (L1: compras no importa el libro). Corre en la transacción de la factura y NO autoriza

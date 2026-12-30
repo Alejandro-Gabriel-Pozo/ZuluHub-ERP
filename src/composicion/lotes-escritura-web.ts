@@ -23,6 +23,12 @@ import type { Web } from "./web";
  *    el mismo clic repetido es una sola reasignación y la misma clave con otro contenido se rechaza. La cantidad es texto decimal exacto, mayor que cero y, salvo en «Sin asignar», no pasa del saldo del lote.
  */
 
+/** Cómo se enciende el control por lote desde una pantalla (FP-STK-13): la persona no elige modo ni calidad. Lo usan «Lotes» y la ficha del producto. */
+export const CONTROL_DE_LOTE_DE_LA_PANTALLA = {
+  modo: "LOTE_Y_VENCIMIENTO",
+  conCalidad: false,
+} as const;
+
 export type DependenciasDeLotesEscrituraWeb = Readonly<{
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeStock"]>,
@@ -65,8 +71,7 @@ export function controlarElLoteDelArticulo(
       if (!producto.ok) return producto;
       const hecho = await d.casosDeUso().controlarLote(contexto, {
         productoId: producto.valor,
-        modo: "LOTE_Y_VENCIMIENTO",
-        conCalidad: false,
+        ...CONTROL_DE_LOTE_DE_LA_PANTALLA,
       });
       return hecho.ok ? ok({ yaExistia: hecho.valor.yaExistia }) : hecho;
     },

@@ -417,7 +417,9 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // Los 2 del pago de un pedido (DEC-COM-270), el de la factura de un pedido cerrado (DEC-COM-264) y los 3 de los archivos que pesan demasiado (DEC-COM-271).
     // Anular una compra pagada (DEC-COM-286, +1) y el aviso de la diferencia, sin el del motivo obligatorio ni el de no repartir (DEC-COM-287, +1 −2).
     // «+ Dar de alta otro» del selector de punto de venta (DEC-COM-289).
-    expect(Object.keys(de("compras"))).toHaveLength(494);
+    // «Repartir por» y «Neto a repartir» del gasto en rubros (DEC-COM-296) y el aviso del rubro en cero.
+    // El ajuste de saldo con un reintegro vigente (DEC-COM-297).
+    expect(Object.keys(de("compras"))).toHaveLength(498);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",
@@ -507,7 +509,7 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     });
   });
 
-  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 el del cobro sin depósito de venta de DEC-STK-016 los diecinueve de Diferencias observadas de DEC-STK-023 y el aviso de venta sin descontar de DEC-STK-030 y los cuatro del lote vencido de DEC-STK-039 y el título del listado de platos compartidos de DEC-STK-031), y ninguno más", () => {
+  it("los textos de stock son exactamente los que el dueño aprobó (el 09/11/2026 en stock.html «Textos nuevos», D125, los seis del conteo con hora el 14/11/2026 y los tres errores de gestión de depósitos el 25/11/2026, los cuatro textos del libro de Movimientos de DEC-1022 los tres de los formularios de movimientos de DEC-STK-001 los siete de la pestaña Lotes de DEC-STK-002, el de la pestaña Valorizado de DEC-STK-009 los siete de la carga inicial de DEC-STK-003 el del cobro sin depósito de venta de DEC-STK-016 los diecinueve de Diferencias observadas de DEC-STK-023 y el aviso de venta sin descontar de DEC-STK-030 y los cuatro del lote vencido de DEC-STK-039 y el título del listado de platos compartidos de DEC-STK-031 y los trece de Ventas sin descontar de DEC-STK-030), y ninguno más", () => {
     expect(
       Object.fromEntries(
         claves
@@ -627,6 +629,20 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
       "stock.cobertura.y_mas": "y {cantidad} más",
       "stock.cobertura.no_descontado":
         "Se cobró, pero no se descontó stock de: {productos}. Revisá el depósito «De venta» y la receta, o avisale a quien administra el stock.",
+      "stock.error.pendiente_ya_resuelto": "Ya estaba resuelto",
+      "stock.sin_descontar.pantalla": "Ventas sin descontar",
+      "stock.sin_descontar.descontar": "Descontar",
+      "stock.sin_descontar.ya_ajustado": "Ya lo ajusté",
+      "stock.sin_descontar.vacio": "No hay ventas sin descontar",
+      "stock.sin_descontar.hay_mas": "Hay más pendientes",
+      "stock.sin_descontar.motivo_sin_deposito": "Falta el depósito «De venta»",
+      "stock.sin_descontar.motivo_unidad": "La unidad de la receta no corresponde",
+      "stock.sin_descontar.motivo_conversion": "La cantidad de la receta no se puede convertir",
+      "stock.sin_descontar.motivo_niveles": "La receta tiene demasiados niveles",
+      "stock.sin_descontar.motivo_por_peso": "Opción en un producto por peso",
+      "stock.sin_descontar.motivo_sin_detalle":
+        "No se puede recalcular: se anotó sin el detalle de la venta",
+      "stock.sin_descontar.conteo": "Hay un conteo del {fecha}. Puede que esto ya esté contado.",
       "stock.excepciones.vacio": "Sin excepciones en el día",
       "stock.excepciones.platos_compartidos": "Platos compartidos de tickets anulados",
       "stock.carga.valor": "Valor",

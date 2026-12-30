@@ -73,6 +73,8 @@ export type CuentaDelComprobante = Readonly<{
       exceptoComprobanteId: string | null;
     }>,
   ): Promise<readonly TicketParaIncluir[]>;
+  /** Si la factura está asentada en la cuenta corriente del cliente: entonces se cobra por ahí y no lleva cobros de caja. */
+  estaEnLaCuenta(contexto: ContextoOperativo, comprobanteId: string): Promise<boolean>;
   /** Los tickets que ese comprobante incluye hoy. */
   ticketsIncluidos(contexto: ContextoOperativo, comprobanteId: string): Promise<readonly string[]>;
   /** Revierte el cargo, si lo hubo. */

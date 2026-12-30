@@ -1,3 +1,5 @@
+import { texto } from "../../../../../../../../../src/capacidades/vocabulario/vocabulario";
+import { direccionDelDetalle } from "../../../../../../../ui/plantillas/facturacion/filtros-del-listado";
 import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   ofertaConNombreDelPermiso,
@@ -56,6 +58,12 @@ export default async function PaginaDeLaFichaDelTicket({
             await ofertaConNombreDelPermiso(contexto, "notas_de_credito.emitir"),
             facturaId,
           );
+    const enlaceAlComprobante =
+      ficha.dato.notaDeCreditoPendiente &&
+      facturaId !== undefined &&
+      (await puedeLaAccion(contexto, "comprobantes.ver"))
+        ? { href: direccionDelDetalle(facturaId), texto: texto({}, "fiscal.pantalla.titulo") }
+        : undefined;
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <FichaDelTicket
@@ -69,6 +77,7 @@ export default async function PaginaDeLaFichaDelTicket({
           anular={anularElTicketAccion}
           accesoACompensar={accesoACompensar}
           accesoALaNota={accesoALaNota}
+          enlaceAlComprobante={enlaceAlComprobante}
           imprimir={papelDelTicketAccion}
         />
       </ProveedorDelPermisoDeDevolver>

@@ -1,3 +1,4 @@
+import { AvisoDeNotaPendiente } from "./AvisoDeNotaPendiente";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -279,6 +280,30 @@ describe("«Devolver» en la ficha del ticket", () => {
       }),
     );
     expect(page.getByRole("dialog").elements()).toHaveLength(0);
+  });
+
+  it("la ficha dice «Nota de crédito pendiente» solo cuando el servidor lo marca (DEC-CAJ-179)", async () => {
+    const pantalla = await render(armar(HOJA).elemento(FICHA));
+    expect(page.getByText("Nota de crédito pendiente").elements()).toHaveLength(0);
+    await pantalla.unmount();
+    await render(armar(HOJA).elemento({ ...FICHA, notaDeCreditoPendiente: true }));
+    await expect.element(page.getByText("Nota de crédito pendiente")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
+  it("el aviso de la nota pendiente lleva al comprobante solo si la página da el enlace", async () => {
+    const sin = await render(<AvisoDeNotaPendiente texto="Nota de crédito pendiente" />);
+    expect(page.getByRole("link").elements()).toHaveLength(0);
+    await sin.unmount();
+    await render(
+      <AvisoDeNotaPendiente
+        texto="Nota de crédito pendiente"
+        enlace={{ href: "/facturacion/comprobantes/c-1", texto: "Comprobante" }}
+      />,
+    );
+    await expect
+      .element(page.getByRole("link", { name: "Comprobante" }))
+      .toHaveAttribute("href", "/facturacion/comprobantes/c-1");
   });
 
   it("C2: sin el permiso la casilla «Devolver sin nota de crédito» no está; con el permiso aparece desmarcada y sin marcar el pedido no la lleva; es accesible", async () => {

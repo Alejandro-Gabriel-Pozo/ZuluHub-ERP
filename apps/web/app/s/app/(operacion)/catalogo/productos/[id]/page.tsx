@@ -13,6 +13,7 @@ import {
   puedeCambiarElEstadoDelProducto,
   puedeControlarElStock,
 } from "../../../../../../../servidor/ofertas-de-catalogo";
+import { lotesEncendidos, puedeEnStock } from "../../../../../../../servidor/ofertas-de-stock";
 import {
   puedeEditarProductos,
   puedeOcultarEnElLocal,
@@ -88,6 +89,13 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
         ? await cargarElControlDeStock(contexto, ficha.id)
         : null;
     const controlVisto = control?.ok === true ? control.dato.controlado : null;
+    // «Controlar por lote»: solo con el stock ya controlado, y con la función `lotes` encendida o el control ya puesto (para poder sacarlo).
+    const loteVisto =
+      control?.ok === true &&
+      control.dato.controlado &&
+      (control.dato.porLote || (await lotesEncendidos(contexto)))
+        ? control.dato.porLote
+        : null;
     // La franja de stock propio (TP-4 y TP-5): con el control encendido, la existencia propia; apagado, que descuenta sus ingredientes. Sin lectura, sin franja.
     const existenciaPropia =
       conStockPropio && controlVisto === true
@@ -109,13 +117,24 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
       <Pila separacion={5}>
         {guardado ? <AvisoDeGuardado texto={texto({}, "catalogo.ficha.guardada")} /> : null}
         <FormularioDeFichaDeProducto
-          key={`${ficha.id}-${String(ficha.version)}-${String(controlVisto)}`}
+          key={`${ficha.id}-${String(ficha.version)}-${String(controlVisto)}-${String(loteVisto)}`}
           ficha={ficha}
-          accion={guardarFichaAccion.bind(null, ficha.id, ficha.version, controlVisto)}
+          accion={guardarFichaAccion.bind(null, ficha.id, ficha.version, controlVisto, loteVisto)}
           controlDeStock={
             controlVisto === null
               ? null
               : { marcada: controlVisto, puedeCambiar: await puedeControlarElStock(contexto) }
+          }
+          controlDeLote={
+            loteVisto === null
+              ? null
+              : {
+                  marcada: loteVisto,
+                  puedeCambiar: await puedeEnStock(
+                    contexto,
+                    loteVisto ? "lotes.dejar_de_controlar" : "lotes.controlar",
+                  ),
+                }
           }
           puedeGuardar={puedeEditar}
         />

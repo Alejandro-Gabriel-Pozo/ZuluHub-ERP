@@ -35,6 +35,8 @@ export const CLAVES_DE_ERRORES_DE_STOCK = {
   STOCK_LOTE_CON_OTRA_FECHA: "stock.error.lote_con_otra_fecha",
   // Cobrar un producto que controla stock en una sucursal sin depósito «de venta» (DEC-STK-016): el motivo, para que se pueda corregir.
   STOCK_SIN_DEPOSITO_DE_VENTA: "stock.error.sin_deposito_de_venta",
+  // «Ventas sin descontar» (DEC-STK-030): otra persona (o la anulación del ticket) ya lo cerró.
+  STOCK_PENDIENTE_YA_RESUELTO: "stock.error.pendiente_ya_resuelto",
   STOCK_ACCION_NO_PERMITIDA: "stock.error.sin_permiso",
 } as const satisfies Record<string, ClaveDeTexto>;
 

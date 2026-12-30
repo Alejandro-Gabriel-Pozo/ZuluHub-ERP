@@ -44,6 +44,12 @@ const DEL_DUENO: FuenteDeTexto = {
     "el dueño, 09/11/2026 y 12/11/2026 (aprobó la maqueta de productos y su tabla «Textos nuevos»), con la regla «manda la maqueta»; decisiones-del-dueno-2026-11.md filas 100 y 104; por delegación (fila 173) el orquestador acepta los textos ya aprobados",
   donde: "Pedernal-docs 10-ux-ui, maqueta productos.html (vDatos, tabla Textos nuevos); DEC-0797",
 };
+const DEL_DUENO_LOTE: FuenteDeTexto = {
+  decidio:
+    "el dueño, 25/11/2026 (aprobó «Controlar por lote», fila 449) y 17/11/2026 (STK-3: se marca con un tilde en la ficha del producto)",
+  donde:
+    "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md; arquitectura/decisiones/registro/DEC-STK-005.json del repositorio de código",
+};
 const DEL_DUENO_FOTO: FuenteDeTexto = {
   decidio:
     "el dueño: maqueta aprobada el 11/12/2026 (artifact 2BAMQKgAeMMJvrpFQg2uZy, foto por plato) y decisión de Cloudinary el 12/12/2026; por delegación (fila 173) el orquestador aceptó el checkbox «Mostrar en la carta» el 13/12/2026",
@@ -123,6 +129,7 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
     alicuota: "catalogo.dato.alicuota_de_iva",
     seccionDeCartaId: "catalogo.dato.seccion_de_la_carta",
     seControlaElStock: "catalogo.dato.se_controla_el_stock",
+    controlarPorLote: "stock.lotes.controlar",
     foto: "catalogo.carta.direccion_de_la_imagen",
     fotoVisible: "catalogo.producto.foto_visible_en_la_carta",
   },
@@ -203,6 +210,12 @@ export const FICHA_DE_FICHA_DE_PRODUCTO = {
         "rótulo de la casilla, antes de «Guardar», solo si el producto admite control de stock",
       ],
       fuente: DEL_DUENO,
+    },
+    "stock.lotes.controlar": {
+      usos: [
+        "rótulo de la casilla, debajo de la del stock, solo en un producto que ya lo controla",
+      ],
+      fuente: DEL_DUENO_LOTE,
     },
     "catalogo.control_de_stock.activar": {
       usos: ["cuerpo del diálogo que confirma al tildar «Se controla el stock»"],
