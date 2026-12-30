@@ -310,6 +310,35 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("un gasto en dólares con otro «Período del gasto»: avisa, y un doble clic real deja UNO con la cotización y el período anotados", async () => {
+    const antes = await gastos();
+    await ir("/compras/gastos/nuevo");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Luz del Norte");
+    await pagina.getByRole("option", { name: /Luz del Norte/ }).click();
+    await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
+    await pagina.getByLabel("Punto de venta").selectOption("5");
+    await pagina.getByLabel("Número").fill(String(numeroUnico()));
+    await pagina.getByLabel("Fecha de la factura").fill("2026-10-15");
+    await pagina.getByLabel("Rubro 1", { exact: true }).selectOption({ label: "Electricidad" });
+    await pagina.getByLabel("Neto de la línea").pressSequentially("7000");
+    await pagina.getByLabel("Total según la factura").pressSequentially("7000");
+    await pagina.getByLabel("Total en dólares").pressSequentially("5");
+    await pagina.getByLabel("Cotización").pressSequentially("1400");
+    await pagina.getByLabel("Período del gasto").fill("2026-08-01");
+    await pagina.getByText("El período del gasto no es el del comprobante.").waitFor();
+    await pagina.getByLabel("Casa central").pressSequentially("100");
+    await sinViolacionesDeAxe();
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).dblclick();
+    await pagina.waitForURL(/\/compras\/gastos\/[0-9a-f-]{36}$/);
+    expect(await gastos()).toBe(antes + 1);
+    expect(
+      await contar(
+        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and moneda_original = 'USD' and total_original = 5 and cotizacion = 1400 and periodo_del_gasto = '2026-08-01'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+  });
+
   it("el operador no ve «Gastos» en el menú y la lista y la alta salen cerradas", async () => {
     await crearAsignacionDeBase(mundo.mundo.dueno, mundo.empresa, persona, sucursal);
     const idDeUnGasto = (

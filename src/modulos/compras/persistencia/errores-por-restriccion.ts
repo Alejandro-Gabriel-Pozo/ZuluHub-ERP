@@ -103,6 +103,11 @@ export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>
   cp_credito_ck: "NO_TRADUCIDA",
   // La lanzaba la base de comparación de 0146; desde 0332 ya no se levanta (el nombre sigue en el texto de 0146 y de la reversión).
   diferencia_iva_parcial: "NO_TRADUCIDA",
+  cp_cotizacion_ck: "NO_TRADUCIDA",
+  cp_moneda_original_ck: "NO_TRADUCIDA",
+  cp_moneda_original_completa_ck: "NO_TRADUCIDA",
+  cp_periodo_del_gasto_ck: "NO_TRADUCIDA",
+  cp_total_original_ck: "NO_TRADUCIDA",
   cp_motivo_iva_impreso_ck: "NO_TRADUCIDA",
   cp_motivo_iva_impreso_hay_ck: "NO_TRADUCIDA",
   cp_duplicado_uk: "COMPROBANTE_YA_REGISTRADO",

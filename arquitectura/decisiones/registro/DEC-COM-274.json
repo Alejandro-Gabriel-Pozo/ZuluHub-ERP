@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Una factura en dólares se carga en pesos con la cotización de la factura, anotando la moneda, el importe original y la cotización.",
-  "que_cambia": "Falta informar si hoy hay dónde anotarlo. Sin construir.",
+  "que_cambia": "Construido en la migración 0334: se anotan el total en dólares y la cotización junto al comprobante. No hay conversión: la deuda, el libro de IVA y el costo salen de los pesos cargados.",
   "donde": "Dueño 29/12/2026, acta A-116, punto 53."
 }

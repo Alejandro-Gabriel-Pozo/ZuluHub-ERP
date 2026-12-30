@@ -8,6 +8,7 @@ import {
   type PercepcionWeb,
   ivaImpresoQueSale,
   type IvaImpresoWeb,
+  type EnDolaresWeb,
 } from "./entradas-de-comprar";
 import { entradaDeListarRecepciones } from "./entradas-de-recepciones";
 import {
@@ -72,6 +73,7 @@ export type EntradaWebDeRegistrarFactura = Readonly<{
     condicionIva: string | null;
     motivoDeLaDiferencia: string | null;
     ivaImpreso?: IvaImpresoWeb;
+    enDolares?: EnDolaresWeb;
     confirmado?: Readonly<{ diferencia?: string }>;
   }>;
 }>;
@@ -100,6 +102,7 @@ export const aFacturaSeparadaWeb = (
   condicionIva: enBlancoEsNada(f.condicionIva),
   motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
   ...ivaImpresoQueSale(f.ivaImpreso),
+  ...(f.enDolares ? { enDolares: f.enDolares } : {}),
   ...confirmadoQueSale(f.confirmado),
 });
 

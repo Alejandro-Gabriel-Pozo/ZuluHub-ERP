@@ -1,5 +1,6 @@
 "use client";
 
+import { CamposEnDolares } from "../CamposEnDolares.cliente";
 import { CamposDelIvaImpreso } from "../CamposDelIvaImpreso.cliente";
 import { alicuotasConIva } from "../modelo-de-iva-impreso";
 import { REGLA_DE_CANTIDAD } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
@@ -242,6 +243,13 @@ export function BloqueDeFactura({
       {cuentas === null ? null : (
         <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
       )}
+      <CamposEnDolares
+        valor={factura.enDolares}
+        alCambiar={(enDolares) => {
+          cambiar({ enDolares });
+        }}
+        textos={textos}
+      />
       <CampoDelMotivoDeLaDiferencia
         motivo={factura.motivo}
         huella={huellaDeLaFactura(factura, renglones, cotizados)}

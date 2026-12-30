@@ -46,6 +46,17 @@ export const TEXTOS_DE_GASTOS = {
     fuente: FUENTE,
   },
   "compras.gasto.periodo": { porDefecto: "Período", usos: textos, fuente: FUENTE },
+  // El período del gasto, para los informes (dueño, 29/12).
+  "compras.gasto.periodo_del_gasto": {
+    porDefecto: "Período del gasto",
+    usos: textos,
+    fuente: { decision: "DEC-COM-280" },
+  },
+  "compras.gasto.aviso_periodo_del_gasto": {
+    porDefecto: "El período del gasto no es el del comprobante.",
+    usos: textos,
+    fuente: { decision: "DEC-COM-280" },
+  },
   "compras.gasto.a_pagar": { porDefecto: "A pagar", usos: textos, fuente: FUENTE },
   "compras.gasto.aviso_repetido": {
     porDefecto: "Ya hay un gasto del mismo proveedor por el mismo importe en los últimos 7 días",
