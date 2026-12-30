@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-161",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Recepción deshace lo propio de la jornada sin movimientos; lo demás, gerencia o administración con motivo, permiso «Deshacer lo de otra persona o con movimientos».",
+  "que_cambia": "SUPUESTO el nombre del permiso, que con la cuenta cerrada no deshace nadie, que cobros y facturas no se tocan y que la seña resuelta se anula antes.",
+  "donde": "Dueño, acta A-112 punto 5; orquestador 30/12/2026."
+}

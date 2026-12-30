@@ -328,6 +328,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "estadias.registrar_salida"
       | "estadias.marcar_no_show"
       | "estadias.marcar_no_show_anticipado"
+      | "estadias.deshacer"
       | "estadias.cambiar_destino_de_sena"
       | "estadias.configurar_cancelacion"
       | "armados.ver"

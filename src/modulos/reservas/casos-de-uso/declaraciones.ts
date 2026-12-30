@@ -227,6 +227,16 @@ export const DECLARACIONES = {
       },
     },
   },
+  deshacerCambioDeEstadia: {
+    accion: "estadias.ver",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/reservas-estadias-deshacer.test.ts",
+        it: "doble clic en deshacer: una sola anotación, la segunda es yaEstaba",
+      },
+    },
+  },
   cancelarEstadia: {
     accion: "estadias.cancelar",
     repeticion: {

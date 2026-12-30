@@ -166,3 +166,39 @@ export async function volverADormir(
     totalAntes,
   });
 }
+
+/**
+ * Al deshacer: los renglones vuelven a estar vigentes, sin la marca de no dormida ni pasados a la cuenta. `anulados` ya no rigen (se cargan de nuevo, al mismo precio); `vigentes` se anulan
+ * primero. Los cargos de los que estaban pasados se invierten ANTES de llamar a esto.
+ */
+export async function restaurarRenglones(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  persona: PersonaId,
+  estadia: Estadia,
+  dato: Readonly<{ anulados: readonly Renglon[]; vigentes: readonly Renglon[] }>,
+): Promise<void> {
+  const todos = [...dato.anulados, ...dato.vigentes];
+  if (todos.length === 0) return;
+  const totalAntes = await tx.renglonesPactados.total(contexto.empresaId, estadia.id);
+  const pactoId = await pactoDelCambio(tx, contexto, persona, estadia, {
+    tipo: "POR_CAMBIO_DE_ESTADIA",
+    huella: huellaDeComando("DESHACER_PRECIO", [estadia.id], [todos.map((r) => r.id)]),
+    motivo: null,
+  });
+  if (dato.vigentes.length > 0) {
+    await anular(tx, contexto, estadia, dato.vigentes, pactoId, "REPROGRAMADA");
+  }
+  await tx.renglonesPactados.insertarRenglones(
+    contexto.empresaId,
+    estadia,
+    pactoId,
+    todos.map((r) => ({ ...r, noDormidaPorPactoId: null })),
+  );
+  await constanciaDePrecio(tx, contexto, persona, {
+    accion: "PRECIO_RESTAURADO_AL_DESHACER",
+    pactoId,
+    estadia,
+    totalAntes,
+  });
+}

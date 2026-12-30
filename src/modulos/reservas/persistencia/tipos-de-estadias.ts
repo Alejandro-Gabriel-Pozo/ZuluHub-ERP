@@ -1,6 +1,14 @@
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { EstadoDeEstadia } from "../dominio/estadias";
 import type { RepositorioDeEstadiasCliente } from "./tipos-de-estadias-cliente";
+import type { RepositorioDeEstadiasDeshacer } from "./tipos-de-estadias-deshacer";
+
+export type {
+  AccionDeshacible,
+  AccionHecha,
+  AltaDeDeshacer,
+  RepositorioDeEstadiasDeshacer,
+} from "./tipos-de-estadias-deshacer";
 
 export type {
   RepositorioDeEstadiasCliente,
@@ -150,7 +158,10 @@ export interface RepositorioDeEstadiasBloqueos {
  * violación, no una lectura previa. Cada cambio de estado es un `UPDATE` condicionado al estado de partida (0 filas = ya no estaba así, nunca un éxito); no se borra nada.
  */
 export interface RepositorioDeEstadias
-  extends RepositorioDeEstadiasCliente, RepositorioDeEstadiasBloqueos {
+  extends
+    RepositorioDeEstadiasCliente,
+    RepositorioDeEstadiasBloqueos,
+    RepositorioDeEstadiasDeshacer {
   /** Cuándo se canceló; `null` si no está cancelada. */
   canceladaEn(empresa: EmpresaId, id: string): Promise<Date | null>;
   /** `undefined` si ya había una estadía con ese id. */

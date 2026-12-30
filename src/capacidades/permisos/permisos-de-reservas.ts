@@ -32,6 +32,8 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.marcar_no_show": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Marcarlo en la misma jornada de la entrada (DEC-RES-140; dueño: «antes, solo gerencia»): solo el gerente, cerrado por defecto y delegable en un rol propio (sin piso `SOLO_GERENTE`).
   "estadias.marcar_no_show_anticipado": ["GERENTE"],
+  // Deshacer lo de otra persona, de otra jornada o con movimientos después (acta A-112 punto 5: «gerencia o administración»), delegable. Deshacer lo propio va con el permiso de la acción.
+  "estadias.deshacer": ["GERENTE", "ADMINISTRADOR"],
   // Apartarse de lo que propone la política con la seña de una cancelada (DEC-RES-135): de fábrica gerencia y administración.
   "estadias.cambiar_destino_de_sena": ["GERENTE", "ADMINISTRADOR"],
   // La política de cancelación de una sucursal (0313): nace cerrada en gerente y administrador, delegable.

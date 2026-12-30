@@ -429,6 +429,7 @@ const SOLO_DEL_GERENTE = [
   "presupuestos.cambiar_datos_de_cobro",
   // «No se presentó» en la jornada de la entrada (DEC-RES-140; dueño: «antes, solo gerencia»), sin piso: delegable.
   "estadias.marcar_no_show_anticipado",
+  "estadias.deshacer",
 ] as const;
 
 /** Presupuestos (P2; SUPUESTO (DEC-VEN-117)): gerente y administrador. */

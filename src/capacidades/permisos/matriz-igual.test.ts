@@ -280,6 +280,7 @@ const MATRIZ_CONGELADA: readonly (readonly [string, readonly RolDeEmpresa[]])[] 
   ["estadias.registrar_salida", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.marcar_no_show", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
   ["estadias.marcar_no_show_anticipado", ["GERENTE"]],
+  ["estadias.deshacer", ["GERENTE", "ADMINISTRADOR"]],
   ["estadias.cambiar_destino_de_sena", ["GERENTE", "ADMINISTRADOR"]],
   ["estadias.configurar_cancelacion", ["GERENTE", "ADMINISTRADOR"]],
   ["armados.ver", ["GERENTE", "ADMINISTRADOR", "OPERADOR"]],
