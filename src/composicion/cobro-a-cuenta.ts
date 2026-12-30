@@ -105,20 +105,22 @@ export function crearCobroACuenta(d: DependenciasDeCobroACuenta) {
       return leer(
         contexto,
         async (tx) => {
-          // Un cliente desactivado sigue pudiendo pagar lo que debe (DEC-CCL-056); uno anonimizado o de otra empresa no existe.
-          const cliente = await directorio.datosParaReceptor(
+          // El desactivado sigue pudiendo pagar lo que debe (DEC-CCL-056); quien no es cliente, está anonimizado o es de otra empresa no muestra nada.
+          const cliente = await directorio.parteParaOperacion(
             tx,
             contexto.empresaId,
             entrada.clienteId,
+            "CUSTOMER",
+            { admiteDeBaja: true },
           );
-          if (cliente === null) return ok(null);
+          if (!cliente.ok) return ok(null);
           const hoy = hoyEnArgentina(contexto.ahora);
           if (!hoy.ok) throw new Error("el «hoy» de Argentina no se pudo calcular");
           // El libro del cliente (con el origen de cada asiento: de ahí sale el ticket). Cargo abierto = el original de un ticket, sin anular y con algo por saldar.
           const libro = await movimientosDeLasPartes(
             tx,
             contexto,
-            [entrada.clienteId],
+            [cliente.valor.id],
             "A_COBRAR",
             MOVIMIENTOS_MAXIMOS_DEL_CLIENTE,
           );
@@ -159,7 +161,7 @@ export function crearCobroACuenta(d: DependenciasDeCobroACuenta) {
               : abiertos.find((c) => c.origenId === entrada.ticketId);
           if (cargo === undefined) return ok(null);
           const nombres = await directorio.nombresParaMostrar(tx, contexto.empresaId, [
-            entrada.clienteId,
+            cliente.valor.id,
           ]);
           return ok({
             asientoId: cargo.asientoId,
@@ -167,7 +169,7 @@ export function crearCobroACuenta(d: DependenciasDeCobroACuenta) {
             venceEl: cargo.venceEl,
             vencida: estaVencida(cargo.venceEl, hoy.valor),
             pendiente: importeAJson(cargo.pendiente),
-            cliente: { id: entrada.clienteId, nombre: nombres.get(entrada.clienteId) ?? null },
+            cliente: { id: cliente.valor.id, nombre: nombres.get(cliente.valor.id) ?? null },
             tickets: visibles.map((v) => ({
               ticketId: v.ticket.id,
               numero: v.ticket.numero,
@@ -203,14 +205,16 @@ export function crearCobroACuenta(d: DependenciasDeCobroACuenta) {
     ): Promise<Resultado<ImporteJson | null, ErrorDeCobroACuenta>> {
       if (!UUID.test(entrada.clienteId)) return Promise.resolve(err("IDENTIFICADOR_INVALIDO"));
       return leer(contexto, async (tx) => {
-        // Un cliente desactivado sigue pudiendo pagar lo que debe (DEC-CCL-056); uno anonimizado o de otra empresa no existe.
-        const cliente = await directorio.datosParaReceptor(
+        // El desactivado sigue pudiendo pagar lo que debe (DEC-CCL-056); quien no es cliente, está anonimizado o es de otra empresa no muestra nada.
+        const cliente = await directorio.parteParaOperacion(
           tx,
           contexto.empresaId,
           entrada.clienteId,
+          "CUSTOMER",
+          { admiteDeBaja: true },
         );
-        if (cliente === null) return ok(null);
-        return ok(importeAJson(await saldoDeParte(tx, contexto, entrada.clienteId, "A_COBRAR")));
+        if (!cliente.ok) return ok(null);
+        return ok(importeAJson(await saldoDeParte(tx, contexto, cliente.valor.id, "A_COBRAR")));
       });
     },
   };

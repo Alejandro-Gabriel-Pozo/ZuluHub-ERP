@@ -289,6 +289,16 @@ describe.skipIf(base === null)("composición web: cobrar un ticket a cuenta (CC-
     ).toBe("INACTIVA");
   });
 
+  it("una parte sin el rol de cliente (un proveedor) no muestra cargos ni saldo por esta vía", async () => {
+    const c = await cliente();
+    await aCuenta(c);
+    await m.dueno.query("update parte_rol set activo = false where parte_id = $1", [c]);
+    expect(await ticketACobrarDelCliente(d, e.gerente, { clienteId: c })).toEqual({
+      ok: true,
+      dato: null,
+    });
+  });
+
   it("el importe sale del ticket: un pedido con importe, sucursal o cliente de más se rechaza entero y no cobra nada", async () => {
     const c = await cliente();
     const t = await aCuenta(c);
