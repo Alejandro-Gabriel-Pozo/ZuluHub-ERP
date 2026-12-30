@@ -108,6 +108,8 @@ async function enTx(
       : err("CLAVE_REUTILIZADA");
   }
 
+  // Primero lo que toma la cuenta (`FOR UPDATE`): dos que facturan la misma estadía se ponen en fila antes de leer señas y cobros.
+  const porFacturar = await porFacturarDeLaEstadiaEnTx(tx, contexto, entrada);
   const cobros = await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, entrada);
   const cobro = cobros?.find((c) => c.cobroId === entrada.cobroId);
   if (cobro === undefined) return err("COBRO_NO_ENCONTRADO");
@@ -116,7 +118,6 @@ async function enTx(
     return err("SENA_YA_FACTURADA");
   }
   // No se factura de más: la seña entra solo en lo que de la estadía todavía no tiene factura, descontado lo que ya tienen reservado las otras señas facturadas.
-  const porFacturar = await porFacturarDeLaEstadiaEnTx(tx, contexto, entrada);
   const reservado = senas
     .filter((s) => s.factura !== null)
     .reduce(

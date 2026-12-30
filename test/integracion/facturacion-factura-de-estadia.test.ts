@@ -640,6 +640,96 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     ).toBe(1);
   });
 
+  /**
+   * Dos facturas de seña cruzadas a propósito: la primera se frena ya insertada y sin confirmar; la segunda arranca y queda esperando el candado; recién ahí se suelta la primera.
+   */
+  async function cruzadas(
+    p: Preparada,
+    primera: Readonly<{ cobroId: string; facturacionId?: string }>,
+    segunda: Readonly<{ cobroId: string; facturacionId?: string }>,
+  ) {
+    const reales = m.entorno as unknown as Transacciones<TxDeApp>;
+    let soltar = (): void => undefined;
+    const compuerta = new Promise<void>((r) => (soltar = r));
+    let avisar = (): void => undefined;
+    const insertada = new Promise<void>((r) => (avisar = r));
+    const frenada: Transacciones<TxDeApp> = {
+      ejecutar: (opciones, trabajo) =>
+        reales.ejecutar(opciones, (tx) =>
+          trabajo({
+            ...tx,
+            senasFacturadas: {
+              ...tx.senasFacturadas,
+              insertar: async (empresa, alta) => {
+                await tx.senasFacturadas.insertar(empresa, alta);
+                avisar();
+                await compuerta;
+              },
+            },
+          }),
+        ),
+    };
+    const entrada = (e: typeof primera) => ({
+      facturacionId: e.facturacionId ?? randomUUID(),
+      estadiaId: p.estadiaId,
+      sucursalId: p.e.sucursal,
+      cobroId: e.cobroId,
+      puntoDeVentaId: p.e.pv,
+      receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
+      alicuota: "21" as const,
+    });
+    const a = emitirFacturaDeSena(
+      { transacciones: frenada, reglas: m.reglas },
+      p.alFacturar,
+      entrada(primera),
+    );
+    await insertada;
+    const b = facturarSena(p, segunda.cobroId, entrada(segunda));
+    await vi.waitFor(async () => {
+      expect(
+        await m.contar(
+          "select count(*) as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'",
+          [],
+        ),
+      ).toBeGreaterThan(0);
+    });
+    soltar();
+    return Promise.all([a, b]);
+  }
+
+  it("cruzadas a propósito: dos señas que juntas pasan lo que queda, entra la primera sola", async () => {
+    const p = await preparar();
+    const grande = await cobrarSena(p, "2000.00");
+    const chica = await cobrarSena(p, "1000.00");
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO], consumos: [] })));
+    const [a, b] = await cruzadas(p, { cobroId: grande }, { cobroId: chica });
+    expect(a.ok).toBe(true);
+    expect(error(b)).toBe("SENA_SUPERA_LO_POR_FACTURAR");
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(1);
+  });
+
+  it("cruzadas a propósito: la misma seña dos veces da una sola factura (misma clave: la repite; otra clave: ya facturada)", async () => {
+    for (const mismaClave of [true, false]) {
+      const p = await preparar();
+      const cobroId = await cobrarSena(p, "500.00");
+      const clave = randomUUID();
+      const [a, b] = await cruzadas(
+        p,
+        { cobroId, facturacionId: clave },
+        { cobroId, facturacionId: mismaClave ? clave : randomUUID() },
+      );
+      expect(a.ok).toBe(true);
+      if (mismaClave) expect(valorDe(b).comprobanteId).toBe(valorDe(a).comprobanteId);
+      else expect(error(b)).toBe("SENA_YA_FACTURADA");
+      expect(await comprobantesDe(p.e.empresa)).toBe(1);
+    }
+  });
+
   it("dos señas facturadas a la vez no pasan lo que queda por facturar: entra una sola", async () => {
     const p = await preparar();
     const grande = await cobrarSena(p, "2000.00");
