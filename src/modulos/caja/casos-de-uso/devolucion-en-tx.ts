@@ -63,6 +63,8 @@ type ActoDeDevolucion = Readonly<{
   huella: string;
   motivo: string;
   linea: LineaDeDevolucion;
+  /** C10: ausente = una caja sin efectivo bloquea (p. ej. al anular un ticket cobrado). */
+  confirmaciones?: readonly string[] | undefined;
   /** A qué se ata el acto: la cobranza de un ticket (0114) o un ingreso de dinero (0091). */
   devuelve: Pick<MovimientoDeDineroNuevo, "devuelveA"> &
     Partial<Pick<MovimientoDeDineroNuevo, "devuelveOrigen">>;
@@ -94,6 +96,7 @@ async function escribirActoDeDevolucionEnTx(
       cuentaDeCobroId: a.linea.cuentaDeCobroId,
       tiposAdmitidos: MEDIOS_ADMITIDOS_POR_CATEGORIA.DEVOLUCION_DE_UN_COBRO,
     },
+    confirmaciones: a.confirmaciones,
   });
   if (!egreso.ok) return egreso;
   // El egreso es de ESTE pedido (su clave sale de la del pedido): si ya existía sin acto, la base estaría rota (el acto y el egreso nacen juntos).
@@ -134,6 +137,7 @@ export type DevolucionDeIngresoParaEscribir = Readonly<{
   huella: string;
   motivo: string;
   linea: LineaDeDevolucion;
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 /**
@@ -182,6 +186,7 @@ export type DevolucionParaEscribir = Readonly<{
   /** Ya validadas por quien llama (forma y tope), EN ORDEN: la línea `n` lleva la clave `n`. */
   lineas: readonly LineaDeDevolucion[];
   total: Importe;
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 export type DevolucionEscrita = Readonly<{
@@ -216,6 +221,7 @@ export async function escribirDevolucionEnTx(
       huella: d.huella,
       motivo: d.motivo,
       linea,
+      confirmaciones: d.confirmaciones,
       devuelve: {
         devuelveA: null,
         devuelveOrigen: {

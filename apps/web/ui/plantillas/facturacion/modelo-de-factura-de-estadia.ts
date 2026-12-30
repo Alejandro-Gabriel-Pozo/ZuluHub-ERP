@@ -36,6 +36,8 @@ export type EstadiaParaFacturar = Readonly<{
   }>[];
   total: string;
   clientePropuesto?: ClientePropuestoParaLaPantalla | null;
+  senaConOtrosDatos?: string | null;
+  senaARehacer?: boolean;
 }>;
 
 export type Seleccion = Readonly<{ noches: readonly string[]; consumos: readonly string[] }>;
@@ -116,5 +118,17 @@ export function vistaDeLaRevisionDeLaEstadia(
       total: formatearImporte(estadia.total),
     },
     puntoDeVenta: puntoDeVentaDeLaRevision(d, datos.puntos, datos.puntoElegido),
+    avisoDeSena:
+      (estadia.senaConOtrosDatos ?? null) === null
+        ? null
+        : texto(
+            d,
+            estadia.senaARehacer === true
+              ? "fiscal.pantalla.sena_a_rehacer"
+              : "fiscal.pantalla.sena_con_otros_datos",
+            {
+              importe: formatearImporte(estadia.senaConOtrosDatos as string),
+            },
+          ),
   };
 }

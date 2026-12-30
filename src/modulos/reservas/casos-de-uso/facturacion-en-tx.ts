@@ -58,6 +58,18 @@ export async function cargosAFacturarEnTx(
   };
 }
 
+/** A quién se le factura una estadía: el responsable de su cuenta o, sin eso (todavía sin cuenta), el cliente de la estadía. */
+export async function clienteDeLaEstadiaEnTx(
+  tx: TxDeFacturacionDeEstadia,
+  { empresaId }: ContextoOperativo,
+  estadiaId: string,
+): Promise<string | null> {
+  const estadia = await tx.estadias.porId(empresaId, estadiaId);
+  if (estadia === null) return null;
+  const principal = await tx.cuentasDeEstadia.principalDe(empresaId, estadia.id);
+  return principal?.responsableParteId ?? estadia.parteId;
+}
+
 /**
  * Lo que de la estadía todavía no está en ninguna factura de estadía: los cargos por facturar (con la cuenta tomada) y las noches pactadas sin pasar. No descuenta las señas facturadas.
  */

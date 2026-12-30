@@ -1,6 +1,11 @@
 import "server-only";
+import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
+import {
+  anularElCobroDeLaEstadia,
+  type DependenciasDeAnularElCobroWeb,
+} from "../../../src/composicion/anular-cobro-de-la-estadia-web";
 import {
   pasarLasNochesALaCuenta,
   verLaCuentaDeLaEstadia,
@@ -9,6 +14,8 @@ import {
 } from "../../../src/composicion/cuenta-de-estadia-web";
 import { RUTA_DE_LA_CUENTA, RUTA_DE_RESERVA } from "../ui/plantillas/reservas/rutas-de-reservas";
 import type { ResultadoDeAccion } from "./acciones";
+import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { web } from "./composicion";
 import { dependencias, enLaSucursal, sucursalDeTrabajo } from "./reservas";
 
@@ -16,6 +23,11 @@ import { dependencias, enLaSucursal, sucursalDeTrabajo } from "./reservas";
 const deLaCuenta: DependenciasDeCuentaDeEstadiaWeb = {
   ...dependencias,
   consultasDeVentas: web.consultasDeVentas,
+};
+
+const deAnular: DependenciasDeAnularElCobroWeb = {
+  ...dependencias,
+  anulacion: web.anulacionDeCobroDeReservas,
 };
 
 export async function cargarLaCuentaDeLaEstadia(
@@ -39,4 +51,35 @@ export function pasarLasNochesDeLaEstadia(
       pasarLasNochesALaCuenta(deLaCuenta, contexto, sucursalId, { estadiaId, clave, renglonIds }),
     [RUTA_DE_LA_CUENTA, RUTA_DE_RESERVA],
   );
+}
+
+/** La estadía, el cobro y la clave los ligó la página; del formulario solo viene el motivo. */
+export function anularLaSenaDeLaEstadia(
+  estadiaId: string,
+  cobroId: string,
+  claveIdempotencia: string,
+  motivo: string,
+): Promise<Respuesta<Readonly<{ yaEstaba: boolean }>>> {
+  return conLaEmpresa(async (contexto) => {
+    const sucursal = await sucursalDeTrabajo(contexto);
+    if (!sucursal.ok) return sucursal;
+    const hecho = await anularElCobroDeLaEstadia(deAnular, contexto, sucursal.dato, {
+      estadiaId,
+      cobroId,
+      claveIdempotencia,
+      motivo,
+    });
+    if (hecho.ok) {
+      revalidatePath(RUTA_DE_LA_CUENTA);
+      revalidatePath(RUTA_DE_RESERVA);
+      return hecho;
+    }
+    return {
+      ok: false,
+      error: await errorConElPermisoQueFalta(contexto, hecho.error, [
+        "movimientos_caja.anular",
+        "devoluciones.registrar",
+      ]),
+    };
+  });
 }

@@ -9,10 +9,14 @@ import { precioUnitarioATexto } from "../primitivas/dinero/precio-unitario";
 import { sucursalId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { calcularRenglones } from "../modulos/fiscal/publico";
-import { cargosAFacturarEnTx, type CargosAFacturar } from "../modulos/reservas/publico";
+import {
+  cargosAFacturarEnTx,
+  senasDeLaEstadiaEnTx,
+  type CargosAFacturar,
+} from "../modulos/reservas/publico";
 import {
   clientePropuestoEnTx,
-  propuestoEnLaEstadiaEnTx,
+  esExentoONoAlcanzado,
   type ClientePropuesto,
 } from "./cliente-propuesto";
 import {
@@ -55,6 +59,10 @@ export type VistaPreviaDeEstadia = Readonly<{
   descontado: readonly Readonly<{ cobroId: string; importe: string }>[];
   avisos: FacturaArmadaDeEstadia["alojamiento"];
   clientePropuesto: ClientePropuesto | null;
+  /** Lo facturado de señas a otros datos de cliente, que no se descuenta: se avisa (texto decimal) o `null`. */
+  senaConOtrosDatos: string | null;
+  /** Esa seña salió sin identificar y el receptor de esta factura es exento o no alcanzado: no hay datos con los que descontarla, se rehace con una nota de crédito. */
+  senaARehacer: boolean;
 }>;
 
 function pendientesDe(cuenta: CargosAFacturar): VistaPreviaDeEstadia["pendientes"] {
@@ -110,11 +118,10 @@ async function enTx(
     noches: entrada.noches ?? pendientes.noches.map((n) => n.noche),
     consumos: entrada.consumos ?? pendientes.consumos.map((c) => c.cargoId),
   };
-  const clientePropuesto = await propuestoEnLaEstadiaEnTx(
+  const clientePropuesto = await clientePropuestoEnTx(
     tx,
-    contexto,
-    entrada.estadiaId,
-    await clientePropuestoEnTx(tx, contexto.empresaId, cuenta.clienteParteId),
+    contexto.empresaId,
+    cuenta.clienteParteId,
   );
   const nada = {
     clientePropuesto,
@@ -124,6 +131,8 @@ async function enTx(
     total: "0.00",
     descontado: [],
     avisos: null,
+    senaConOtrosDatos: null,
+    senaARehacer: false,
   };
   if (seleccion.noches.length + seleccion.consumos.length === 0) return ok(nada);
   const consumos = consumosElegidos(cuenta, seleccion.consumos);
@@ -145,7 +154,15 @@ async function enTx(
     POLITICA_VIGENTE,
   );
   if (!calculo.ok && armada.valor.total.unidades > 0n) return err("SIN_NADA_QUE_FACTURAR");
+  const senaARehacer =
+    armada.valor.senaConOtrosDatos.unidades > 0n &&
+    // Lo decide el RECEPTOR de esta factura: si va a una empresa que no es exenta, no hay nada que rehacer para ella.
+    esExentoONoAlcanzado({ condicionIva: entrada.receptor?.["condicionIva"] }) &&
+    (await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId)).some(
+      (s) => s.factura?.documento.tipo === "SIN_IDENTIFICAR",
+    );
   return ok({
+    senaARehacer,
     clientePropuesto,
     pendientes,
     seleccion,
@@ -166,6 +183,10 @@ async function enTx(
       ),
     })),
     avisos: armada.valor.alojamiento,
+    senaConOtrosDatos:
+      armada.valor.senaConOtrosDatos.unidades > 0n
+        ? importeATexto(armada.valor.senaConOtrosDatos)
+        : null,
   });
 }
 

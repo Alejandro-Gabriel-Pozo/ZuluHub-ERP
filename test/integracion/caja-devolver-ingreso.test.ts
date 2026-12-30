@@ -17,6 +17,12 @@ import { personaConRolPropio } from "./roles-propios-apoyo";
  * la CONCURRENCIA (dos devoluciones a la vez que juntas pasan lo cobrado: entra una, nunca las dos), la IDEMPOTENCIA (la misma clave en serie y a la vez; otra huella), el ingreso anulado, anular la
  * devolución por su puerta (y no por la genérica), los permisos, el aislamiento por empresa y sucursal, los ids que no son un ingreso, sin turno abierto, el piso de efectivo y la atomicidad.
  */
+/** C10: la salida o devolución que dejaría la caja bajo cero no escribe: avisa. */
+const AVISO_DE_CAJA_EN_NEGATIVO = expect.objectContaining({
+  codigo: "CONTROL_REQUIERE_CONFIRMACION",
+  control: "caja.efectivo_negativo",
+}) as unknown;
+
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 120_000 });
 
@@ -489,7 +495,7 @@ describe.skipIf(base === null)("caja: devolver un ingreso de dinero", () => {
         medioDePagoId: m.medios.EFECTIVO,
         cuentaDeCobroId: null,
       }),
-    ).toEqual({ ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" });
+    ).toEqual({ ok: false, error: AVISO_DE_CAJA_EN_NEGATIVO });
     expect(await foto(m)).toBe(antes);
     expect((await exito(devolver(m, ingreso, "500.00"))).quedaPorDevolver).toEqual(
       pesos("4500.00"),
