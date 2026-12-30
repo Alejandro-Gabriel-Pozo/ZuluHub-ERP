@@ -218,6 +218,11 @@ export function crearRepositorioDeEstadias(db: Kysely<ReservasDb>): RepositorioD
       const filas = await base(empresa).where("reserva_id", "=", reservaId).orderBy("id").execute();
       return filas.map(aEstadia);
     },
+    async bloquearLasDeLaReserva(empresa, reservaId) {
+      if (!ES_UUID.test(reservaId)) return;
+      // Por id, como `vincularLasDeLaReserva`: dos a la vez se serializan sin trabarse.
+      await base(empresa).where("reserva_id", "=", reservaId).orderBy("id").forUpdate().execute();
+    },
     async porId(empresa, id) {
       if (!ES_UUID.test(id)) return null;
       const fila = await base(empresa).where("id", "=", id).executeTakeFirst();

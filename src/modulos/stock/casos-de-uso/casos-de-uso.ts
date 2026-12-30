@@ -9,6 +9,7 @@ import { armarGuardarComposicionPropia, armarVolverALaCentral } from "./composic
 import type { DependenciasDeStock } from "./contrato";
 import type { DECLARACIONES } from "./declaraciones";
 import { armarAnularMovimiento } from "./anulaciones";
+import { armarAjustarPendiente, armarDescontarPendiente } from "./pendientes";
 import {
   armarAjustar,
   armarRegistrarEntrada,
@@ -41,6 +42,9 @@ export function crearCasosDeUsoDeStock(dependencias: DependenciasDeStock) {
     transferir: armarTransferir(dependencias),
     ajustar: armarAjustar(dependencias),
     anularMovimiento: armarAnularMovimiento(dependencias),
+    // «Ventas sin descontar» (DEC-STK-030)
+    descontarPendiente: armarDescontarPendiente(dependencias),
+    ajustarPendiente: armarAjustarPendiente(dependencias),
     // conteo físico (E5-T6)
     abrirConteo: armarAbrirConteo(dependencias),
     registrarConteo: armarRegistrarConteo(dependencias),

@@ -271,7 +271,13 @@ describe.skipIf(base === null)(
     it("una compra de una materia prima NUEVA mueve el stock: entra la cantidad y la existencia la muestra", async () => {
       const p = pedido({ nombre: nombreAlAzarDeProducto() });
       await crearElProducto(d, e.gerente, p);
-      const deposito = await c.deposito(e);
+      // El depósito es el «De venta» que nació solo al controlar la primera materia prima: la compra entra ahí sin que nadie lo cargue.
+      const deposito = (
+        await c.filas<{ id: string }>(
+          "select id from deposito where sucursal_id = $1 and de_venta",
+          [e.sucursal],
+        )
+      )[0]?.id as string;
       const proveedor = await c.proveedor(e.operador);
       const articulo = (
         await c.filas<{ id: string }>("select id from articulo_de_stock where producto_id = $1", [

@@ -14,6 +14,7 @@ import type {
   TxParaCajaPorDefecto,
 } from "../../src/modulos/caja/publico";
 import { ganchoDeSucursalDeCaja } from "../../src/modulos/caja/publico";
+import { crearGanchoDeSucursalDeStock } from "../../src/modulos/stock/publico";
 import type {
   TxDeCierre,
   TxDeConsultasDeCierre,
@@ -106,6 +107,7 @@ describe("la Tx compuesta de la composición contiene la Tx angosta de cada mód
     expectTypeOf<TxDeApp>().toExtend<TxDeEmpresas & TxParaCajaPorDefecto>();
     // El gancho de caja entra en la lista que arma la composición (`GanchosDeSucursal<TxDeEmpresas>`).
     expectTypeOf(ganchoDeSucursalDeCaja).toExtend<GanchoDeSucursal<TxDeEmpresas>>();
+    expectTypeOf(crearGanchoDeSucursalDeStock).returns.toExtend<GanchoDeSucursal<TxDeEmpresas>>();
     // Obligatorio (e3 §3.2.1): `[]` explícito si no hay ninguno; omitirlo no compila.
     expectTypeOf<DependenciasDeEmpresas>().toHaveProperty("ganchosDeSucursal");
     expectTypeOf<undefined>().not.toExtend<DependenciasDeEmpresas["ganchosDeSucursal"]>();

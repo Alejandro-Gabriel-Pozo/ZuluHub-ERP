@@ -5,7 +5,12 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  simularConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
 import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
 import type {
@@ -71,7 +76,10 @@ let contador = 0;
 const nuevoId = () => `id-${String(++contador)}`;
 type Cobrar = (pedido: unknown) => Promise<Respuesta<VentaCobrada>>;
 
-async function hojaDeLaMesa(cobrar: Cobrar = () => Promise.resolve({ ok: true, dato: VENTA })) {
+async function hojaDeLaMesa(
+  cobrar: Cobrar = () => Promise.resolve({ ok: true, dato: VENTA }),
+  total: typeof TOTAL = TOTAL,
+) {
   const alCobrar = vi.fn<Cobrar>(cobrar);
   const anular = vi.fn<(pedido: unknown) => Promise<Respuesta<TicketAnulado>>>();
   const alNuevaVenta = vi.fn();
@@ -79,7 +87,7 @@ async function hojaDeLaMesa(cobrar: Cobrar = () => Promise.resolve({ ok: true, d
   await render(
     <PantallaDeCobro
       cuenta={[]}
-      total={TOTAL}
+      total={total}
       preparado={LISTO}
       textos={textosDeCobrar()}
       cobrar={alCobrar}
@@ -105,6 +113,41 @@ afterEach(() => {
 });
 
 describe("PantallaDeCobro: modo cuenta existente (cobrar la mesa)", () => {
+  it("mesa en $ 0 (DEC-VEN-192): sin medios de pago; «Cobrar» avisa, «Confirmar» con doble toque cierra UNA vez y sin cobros", async () => {
+    const { alCobrar } = await hojaDeLaMesa(undefined, { moneda: "ARS", monto: "0.00" });
+    expect(importes().elements()).toHaveLength(0);
+    expect(boton("Agregar otro medio").elements()).toHaveLength(0);
+    await userEvent.click(boton("Cobrar"));
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    expect(alCobrar).not.toHaveBeenCalled();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.dblClick(boton("Confirmar"));
+    await vi.waitFor(() => {
+      expect(alCobrar).toHaveBeenCalledTimes(1);
+    });
+    expect(pedidoDe(alCobrar, 0)).toMatchObject({
+      cuentaId: "cuenta-de-la-mesa",
+      totalEsperado: { moneda: "ARS", monto: "0.00" },
+      cobros: [],
+      confirmaciones: ["VENTA_A_CERO"],
+    });
+  });
+
+  it("mesa en $ 0 sin conexión: «Confirmar» del aviso queda apagado y no manda nada", async () => {
+    const { alCobrar } = await hojaDeLaMesa(undefined, { moneda: "ARS", monto: "0.00" });
+    await userEvent.click(boton("Cobrar"));
+    simularConexion(false);
+    await expect.element(boton("Confirmar")).toBeDisabled();
+    expect(alCobrar).not.toHaveBeenCalled();
+  });
+
+  it("mesa en $ 0: «Cancelar» no manda nada", async () => {
+    const { alCobrar } = await hojaDeLaMesa(undefined, { moneda: "ARS", monto: "0.00" });
+    await userEvent.click(boton("Cobrar"));
+    await userEvent.click(boton("Cancelar"));
+    expect(alCobrar).not.toHaveBeenCalled();
+  });
+
   it("el pedido lleva la cuenta de la mesa, el total que se vio y los cobros; NO lleva líneas ni propina; sin violaciones de accesibilidad", async () => {
     const { alCobrar } = await hojaDeLaMesa();
     expect(page.getByText("Propina").elements()).toHaveLength(0);

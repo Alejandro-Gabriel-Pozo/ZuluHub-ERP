@@ -40,6 +40,8 @@ export type OpcionVendida = Readonly<{ versionDeOpcionId: string }>;
 export type RenglonDeVenta = Readonly<{
   /** La posición de la línea en el ticket (entero desde 1, sin repetir): a ella se refieren las excepciones. */
   posicion: number;
+  /** `<línea de la cuenta>:<unidad>`: acompaña a lo que no se pueda descontar, para volver a calcularlo (no interviene en la salida). */
+  renglon?: string | undefined;
   productoId: string;
   /** Texto decimal exacto (hasta 4 decimales), en `unidadDeVentaId`. */
   cantidad: string;
@@ -61,6 +63,8 @@ export type EntradaDeSalidaPorVenta = Readonly<{
   /** La jornada del TICKET (la fija ventas): stock nunca la deriva de `hechoEn`. */
   fechaDeNegocio: FechaCivil;
   renglones: readonly RenglonDeVenta[];
+  /** Al descontar un pendiente: si algo no se puede calcular, falla con ese motivo en vez de anotarlo de nuevo (todo o nada). */
+  exigirTodo?: boolean | undefined;
   /** `["stock.existencia_negativa"]` cuando la persona confirmó que va a quedar en negativo (nivel `AVISAR`). */
   confirmaciones?: readonly string[] | undefined;
 }>;
