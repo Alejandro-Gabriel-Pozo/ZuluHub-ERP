@@ -16,7 +16,10 @@ vi.mock("../../apps/web/pantallas/operacion", () => ({
   pantallaDeOperacion: (_datos: unknown, armar: (p: { contexto: unknown }) => unknown) =>
     armar({ contexto: {} }),
 }));
-const mundo = vi.hoisted((): { devolucion: unknown } => ({ devolucion: null }));
+const mundo = vi.hoisted((): { devolucion: unknown; sinPermiso: string | null } => ({
+  devolucion: null,
+  sinPermiso: null,
+}));
 vi.mock("../../apps/web/servidor/cuenta-de-estadia", () => ({
   cargarLaCuentaDeLaEstadia: () =>
     Promise.resolve({
@@ -57,7 +60,12 @@ vi.mock("../../apps/web/servidor/factura-de-estadia", () => ({
   quedaAlgoPorFacturar: () => Promise.resolve(false),
 }));
 vi.mock("../../apps/web/servidor/permisos-de-la-persona", () => ({
-  ofertaConNombreDelPermiso: () => Promise.resolve({ permitida: true, motivo: null }),
+  ofertaConNombreDelPermiso: (_c: unknown, accion: string) =>
+    Promise.resolve(
+      accion === "devoluciones.registrar" && mundo.sinPermiso !== null
+        ? { permitida: false, motivo: mundo.sinPermiso }
+        : { permitida: true, motivo: null },
+    ),
 }));
 vi.mock("../../apps/web/servidor/reservas", () => ({ nuevaClaveDeReservas: () => "clave" }));
 vi.mock("../../apps/web/app/s/app/acciones-de-anular-sena", () => ({
@@ -100,5 +108,12 @@ describe("la página de la cuenta de la estadía", () => {
     expect(sinCajas).toContain("Ana Ruiz");
     expect(sinCajas).toContain("150,00");
     expect(sinCajas).not.toContain("Devolver");
+  });
+
+  it("sin el permiso de devolver, «Devolver» sale apagado y dice a quién pedírselo", async () => {
+    mundo.sinPermiso = "Pedíselo a alguien con el permiso «Devolver dinero de un cobro».";
+    const sinPermiso = await pagina();
+    expect(sinPermiso).toContain("Devolver");
+    expect(sinPermiso).toContain("Pedíselo a alguien con el permiso");
   });
 });

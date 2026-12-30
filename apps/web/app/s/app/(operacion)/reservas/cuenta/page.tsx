@@ -10,7 +10,10 @@ import { ofertaConNombreDelPermiso } from "../../../../../../servidor/permisos-d
 import { nuevaClaveDeReservas } from "../../../../../../servidor/reservas";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
 import { textosDeCobrar } from "../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
-import { DevolverLaSena } from "../../../../../../ui/plantillas/reservas/DevolverLaSena.cliente";
+import {
+  DevolverLaSena,
+  DevolverSinPermiso,
+} from "../../../../../../ui/plantillas/reservas/DevolverLaSena.cliente";
 import { armarLaCuenta } from "../../../../../../ui/plantillas/reservas/modelo-de-la-cuenta";
 import { PantallaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/PantallaDeLaCuenta";
 import { HojaDeAnularLaSena } from "../../../../../../ui/plantillas/reservas/HojaDeAnularLaSena.cliente";
@@ -93,10 +96,23 @@ export default async function PaginaDeLaCuenta({
     }
     // «Devolver» una seña: se ofrece a quien puede devolver; el tope, la caja y el estado del cobro los decide el servidor al enviar.
     let devolver: ((cobroId: string, junto: ReactNode) => ReactNode) | undefined;
-    if (
-      cuenta.cobros !== null &&
-      (await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar")).permitida
-    ) {
+    const paraDevolver =
+      cuenta.cobros === null
+        ? null
+        : await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar");
+    if (cuenta.cobros !== null && paraDevolver !== null && !paraDevolver.permitida) {
+      const devolvibles = new Set(cuenta.cobros.devolvibles);
+      const motivo = paraDevolver.motivo;
+      const sinPermiso = (cobroId: string, junto: ReactNode): ReactNode => (
+        <>
+          {motivo !== null && devolvibles.has(cobroId) ? (
+            <DevolverSinPermiso motivo={motivo} />
+          ) : null}
+          {junto}
+        </>
+      );
+      devolver = sinPermiso;
+    } else if (cuenta.cobros !== null) {
       // Sin permiso para ver cajas o medios no se ofrece; la cuenta se muestra igual.
       const hoja = await cargarLaDevolucionDeSena(contexto);
       if (hoja.ok) {
