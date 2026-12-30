@@ -74,4 +74,20 @@ export type EsquemaDeCobros = {
     anulado_en: Date;
     creado_en: Generated<Date>;
   };
+  /** 0313: la política de cancelación de una sucursal (solo alta) y sus tramos. */
+  politica_de_cancelacion: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    texto: string | null;
+    creada_por: string;
+    creada_en: Generated<Date>;
+  };
+  tramo_de_cancelacion: {
+    empresa_id: string;
+    politica_id: string;
+    horas_antes: number;
+    porcentaje_que_devuelve: number;
+    destino_de_lo_no_devuelto: "RETENCION" | "A_FAVOR";
+  };
 };
