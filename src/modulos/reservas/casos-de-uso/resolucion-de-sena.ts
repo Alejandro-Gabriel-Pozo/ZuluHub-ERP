@@ -3,6 +3,7 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
   importeATexto,
+  importeCero,
   importeDesdeTexto,
   importesIguales,
   restar,
@@ -12,14 +13,10 @@ import {
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { huellaDeComando } from "../../../primitivas/libro/publico";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
-import { horaDelDiaDesdeTexto, minutosDelDia } from "../../../primitivas/tiempo/hora-del-dia";
-import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
 import type { ErrorDePersistencia, Transacciones } from "../../../puertos/transacciones";
 import { motivoObligatorio } from "../../caja/publico";
 import { todosLosCobrosDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import { loDelCliente } from "../consultas/cuenta";
-import { POLITICA_DE_CANCELACION_DE_FABRICA, retencionPropuesta } from "../dominio/cancelacion";
-import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import {
   dejarConstancia,
   ES_UUID,
@@ -31,10 +28,11 @@ import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
+import { propuestaDeLaSena, type TipoDeResolucion } from "./propuesta-de-sena";
 import type { RetencionDeSenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
 
-export type TipoDeResolucion = "RETENCION" | "A_FAVOR";
+export type { TipoDeResolucion };
 
 export type EntradaDeResolverSena = Readonly<{
   /** Lo genera la pantalla por intento: es el id de la resolución y la clave de idempotencia. */
@@ -43,6 +41,8 @@ export type EntradaDeResolverSena = Readonly<{
   cobroId: string;
   tipo: TipoDeResolucion;
   importe: ImporteJson;
+  /** Lo que quedaba de la seña cuando se abrió la hoja: si ya no es eso, se avisa que cambió. */
+  libreVisto?: string | undefined;
   /** Obligatorio si se aparta de lo propuesto. */
   motivo?: string | undefined;
 }>;
@@ -66,31 +66,12 @@ type ErrorDeResolucion =
   | "COBRO_NO_ENCONTRADO"
   | "COBRO_YA_ANULADO"
   | "IMPORTE_SUPERA_LA_SENA"
+  | "SENA_CAMBIO"
   | "CLIENTE_SIN_IDENTIFICAR"
   | "SENA_YA_RESUELTA"
   | "RESOLUCION_NO_ENCONTRADA"
   | "RESOLUCION_YA_ANULADA"
   | "CLAVE_REUTILIZADA";
-
-const HORA_EN_MS = 60 * 60 * 1000;
-
-/** Las horas de aviso: de la cancelación a la hora de entrada de la habitación, en hora de Argentina. No presentarse no avisó nada. */
-async function horasDeAviso(
-  tx: TxDeReservas,
-  contexto: ContextoOperativo,
-  estadia: Estadia,
-): Promise<number> {
-  if (estadia.estado !== "CANCELADA") return 0;
-  const cancelada = await tx.estadias.canceladaEn(contexto.empresaId, estadia.id);
-  const habitacion = await tx.habitaciones.porId(contexto.empresaId, estadia.habitacionId);
-  const hora = habitacion === null ? null : horaDelDiaDesdeTexto(habitacion.horaEntrada);
-  if (cancelada === null || hora === null || !hora.ok) {
-    throw new Error("invariante rota: una cancelada sin cuándo o sin hora de entrada");
-  }
-  const entrada =
-    inicioDelDiaEnArgentina(estadia.entrada).getTime() + minutosDelDia(hora.valor) * 60_000;
-  return (entrada - cancelada.getTime()) / HORA_EN_MS;
-}
 
 const importeValido = (importe: ImporteJson): Importe | null => {
   if (importe.moneda !== ARS) return null;
@@ -104,8 +85,8 @@ const importeValido = (importe: ImporteJson): Importe | null => {
 
 /**
  * Qué se hace con la seña de una cancelada o no presentada, además de devolverla: RETENER (penalidad en la cuenta del cliente, imputada a la seña) o DEJARLA A FAVOR (no mueve nada: deja de estar
- * pendiente). El sistema propone según la política y la persona confirma (DEC-RES-135): retener exactamente lo propuesto pide solo `estadias.cancelar`; apartarse pide además
- * `estadias.cambiar_destino_de_sena` y un motivo. Dejar a favor es apartarse (SUPUESTO (DEC-RES-150)) y pide un cliente identificado. Todo junto o nada; una vigente por cobro y tipo.
+ * pendiente). El sistema propone según la política y la persona confirma (DEC-RES-135): registrar exactamente lo propuesto (retener o dejar a favor, según el tramo) pide solo `estadias.cancelar`; apartarse pide además
+ * `estadias.cambiar_destino_de_sena` y un motivo. Dejar a favor pide un cliente identificado. Todo junto o nada; una vigente por cobro y tipo.
  */
 export function armarResolverSenaDeEstadia<Tx extends TxDeReservas, E>(
   d: DependenciasDeResolucionDeSena<Tx, E>,
@@ -181,13 +162,14 @@ export function armarResolverSenaDeEstadia<Tx extends TxDeReservas, E>(
             importeDesdeTexto(ARS, guardado.libreEnLaCuenta),
             importeDesdeTexto(ARS, cobro.aFavor.monto),
           );
+          if (entrada.libreVisto !== undefined && entrada.libreVisto !== importeATexto(libre)) {
+            return err("SENA_CAMBIO");
+          }
           if (importe.unidades > libre.unidades) return err("IMPORTE_SUPERA_LA_SENA");
-          const propuesto = retencionPropuesta(
-            POLITICA_DE_CANCELACION_DE_FABRICA,
-            await horasDeAviso(tx, contexto, estadia),
-            libre,
-          );
-          if (entrada.tipo === "A_FAVOR" || !importesIguales(importe, propuesto)) {
+          const sugerido = await propuestaDeLaSena(tx, contexto, estadia, cobro, libre);
+          // De este tipo, lo propuesto es eso solo si es el destino del tramo; si no, cero.
+          const propuesto = sugerido.destino === entrada.tipo ? sugerido.importe : importeCero(ARS);
+          if (!importesIguales(importe, propuesto)) {
             const cambia = await exigir("estadias.cambiar_destino_de_sena");
             if (!cambia.ok) return cambia;
             if (motivo === null) return err("MOTIVO_INVALIDO");

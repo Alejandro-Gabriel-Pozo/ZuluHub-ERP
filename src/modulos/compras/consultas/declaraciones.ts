@@ -76,6 +76,8 @@ export const DECLARACIONES_DE_CONSULTAS = {
   listarRubrosParaGasto: { accion: "gastos.registrar" },
   salidasCandidatasParaUnGasto: { accion: "gastos.ver" },
   cotizarGasto: { accion: "gastos.registrar" },
+  // Pendientes de datos fiscales: solo quien puede confirmarlos.
+  comprobantesSinConfirmar: { accion: "compras.corregir" },
   // El libro lleva importes y se baja a Excel: además de la propia exige `costos.ver` (la consulta la pide con `leer`), como la exportación de compras.
   libroIvaCompras: { accion: "compras.exportar" },
   // El informe de gasto lleva importes: además de la propia exige `costos.ver` (la consulta la pide con el lector). El Excel suma `compras.exportar`.

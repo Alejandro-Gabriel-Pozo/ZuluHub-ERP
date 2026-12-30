@@ -1,3 +1,4 @@
+import { facturacionSinCobrarEnTx } from "../../src/composicion/facturacion-sin-cobrar";
 import { afterAll } from "vitest";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -157,7 +158,11 @@ import {
   type RepositorioDePresentaciones,
   type RepositorioDeProductos,
 } from "../../src/modulos/catalogo/publico";
-import { armarPiezasDeCajaEnTx, type PiezasDeCajaEnTx } from "../../src/composicion/tx-de-caja";
+import {
+  armarDerechosEnTx,
+  armarPiezasDeCajaEnTx,
+  type PiezasDeCajaEnTx,
+} from "../../src/composicion/tx-de-caja";
 import {
   armarTicketsConComprobanteCargado,
   type TicketsConComprobanteCargado,
@@ -251,6 +256,7 @@ export type TxDePrueba = Readonly<{
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
   Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
+  Readonly<{ facturacionSinCobrar: ReturnType<typeof facturacionSinCobrarEnTx> }> &
   TxDeIdentidad;
 
 /**
@@ -279,6 +285,7 @@ export function crearEntornoDePrueba(
       ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
       saldadoDeVentas: armarSaldadoDeVentas(db),
       notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
+      facturacionSinCobrar: facturacionSinCobrarEnTx(armarDerechosEnTx(db), contexto),
       ...crearRepositoriosDeClientes(db),
       cuentas: crearRepositorioDeCuentas(db.withTables<VentasDb>()),
       lineasDeConjunto: crearRepositorioDeLineasDeConjunto(db.withTables<VentasDb>()),

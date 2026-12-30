@@ -28,6 +28,7 @@ import {
  *  - Un comprobante figura en el mes de su período (`periodo`; si no tiene, el de la fecha del comprobante) y SIGUE figurando ahí aunque después se anule: un mes ya presentado no cambia.
  *  - Su anulación es un registro NUEVO en el mes en que se anula (hora de Argentina), con los importes del original y el signo contrario: la suma de las dos filas da cero.
  *  - Una nota de crédito sale en negativo.
+ *  - El crédito confirmado después (0335, DEC-COM-292) es una fila NUEVA en el mes de la confirmación, con el comprobante del que viene y solo el crédito; anularlo lo saca.
  *  - El crédito fiscal computable se lee tal como está guardado (lo calcula `calcularComprobante`); acá no se recalcula.
  * Chequeo: `armar-libro.test.ts`.
  */
@@ -84,8 +85,9 @@ function filaDe(
   // Stryker disable next-line ArithmeticOperator: equivalente; el signo es 1n o -1n, y dividir por él da lo mismo que multiplicar.
   const con = (texto: string): string => textoDeImporte(centavos(texto) * signo);
   const ficha = FICHA_DE_TIPO_DE_COMPROBANTE[c.tipo];
+  const confirmado = c.confirmacion?.creditoFiscal ?? "0.00";
   const anulacion = tipoDeFila === "ANULACION";
-  return {
+  const fila: FilaDelLibro = {
     comprobanteId: c.id,
     tipoDeFila,
     mes,
@@ -118,10 +120,30 @@ function filaDe(
     }),
     tributosTotal: con(c.tributosTotal),
     total: con(c.totalCalculado),
-    creditoFiscalComputable: con(c.creditoFiscalComputable),
+    // La anulación saca también lo confirmado después.
+    creditoFiscalComputable: textoDeImporte(
+      (centavos(c.creditoFiscalComputable) + (anulacion ? centavos(confirmado) : 0n)) * signo,
+    ),
     // Stryker disable next-line ConditionalExpression: equivalente; una fila de anulación solo se arma con el instante ya verificado (`filasDeUnComprobante` falla antes).
     anuladoEl: anulacion && c.anuladoEn !== null ? diaCivilEnArgentina(c.anuladoEn) : null,
     motivoDeAnulacion: anulacion ? c.motivoDeAnulacion : null,
+    confirmadoEl: null,
+  };
+  if (tipoDeFila !== "CONFIRMACION" || c.confirmacion === null) return fila;
+  // Solo el crédito: el neto, el IVA y el total ya figuran en la fila del comprobante y no se suman dos veces.
+  const cero = textoDeImporte(0n);
+  return {
+    ...fila,
+    porAlicuota: [],
+    netoGravado: cero,
+    noGravado: cero,
+    exento: cero,
+    iva: cero,
+    tributos: [],
+    tributosTotal: cero,
+    total: cero,
+    creditoFiscalComputable: con(confirmado),
+    confirmadoEl: diaCivilEnArgentina(c.confirmacion.confirmadoEn),
   };
 }
 
@@ -138,6 +160,12 @@ export function filasDeUnComprobante(
   const filas: FilaDelLibro[] = [];
   const mes = mesDelComprobante(c);
   if (mes >= mesDesde && mes <= mesHasta) filas.push(filaDe(c, "COMPROBANTE", mes, signo));
+  if (c.confirmacion !== null && centavos(c.confirmacion.creditoFiscal) !== 0n) {
+    const mesDeLaConfirmacion = c.confirmacion.periodo.slice(0, 7);
+    if (mesDeLaConfirmacion >= mesDesde && mesDeLaConfirmacion <= mesHasta) {
+      filas.push(filaDe(c, "CONFIRMACION", mesDeLaConfirmacion, signo));
+    }
+  }
   if (c.estado === "ANULADO") {
     if (c.anuladoEn === null) {
       throw new Error(`El comprobante ${c.id} está anulado y no tiene el instante de la anulación`);
@@ -154,6 +182,8 @@ const comparar = (a: string | number | null, b: string | number | null): number 
   // Stryker disable next-line EqualityOperator: equivalente para `a <= b`; los iguales ya se devolvieron antes.
   a === b ? 0 : a === null ? 1 : b === null ? -1 : a < b ? -1 : 1;
 
+const ORDEN_DE_LAS_FILAS = { COMPROBANTE: 0, CONFIRMACION: 1, ANULACION: 2 } as const;
+
 /** El orden del libro: por mes, fecha del comprobante, tipo, punto de venta y número; la anulación después de su comprobante. Estable y sin azar. */
 export function ordenarElLibro(filas: readonly FilaDelLibro[]): readonly FilaDelLibro[] {
   return [...filas].sort(
@@ -164,7 +194,7 @@ export function ordenarElLibro(filas: readonly FilaDelLibro[]): readonly FilaDel
       comparar(a.puntoDeVenta, b.puntoDeVenta) ||
       comparar(a.numero, b.numero) ||
       comparar(a.comprobanteId, b.comprobanteId) ||
-      comparar(a.tipoDeFila === "COMPROBANTE" ? 0 : 1, b.tipoDeFila === "COMPROBANTE" ? 0 : 1),
+      comparar(ORDEN_DE_LAS_FILAS[a.tipoDeFila], ORDEN_DE_LAS_FILAS[b.tipoDeFila]),
   );
 }
 

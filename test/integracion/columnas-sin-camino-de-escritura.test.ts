@@ -47,6 +47,11 @@ const SIN_CAMINO_DE_ESCRITURA: Readonly<Record<string, Entrada>> = {
     motivo:
       "la fecha de negocio la calcula el disparador de alta con la zona y el corte de la sucursal",
   },
+  "confirmacion_fiscal_de_comprobante.periodo": {
+    tipo: "LLENADA_POR_LA_BASE",
+    motivo:
+      "el mes del crédito confirmado lo deriva el disparador de alta del momento de la confirmación en hora de Argentina (0335)",
+  },
   "devolucion_a_proveedor.numero": {
     tipo: "LLENADA_POR_LA_BASE",
     motivo: "el número consecutivo de la devolución lo asigna el disparador de alta (0084)",

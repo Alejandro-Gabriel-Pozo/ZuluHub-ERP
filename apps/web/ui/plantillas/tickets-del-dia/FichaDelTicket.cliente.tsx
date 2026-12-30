@@ -22,6 +22,7 @@ import { nombreDelTipo } from "../caja/modelo-de-medios-de-pago";
 import type { TicketAnulado } from "../cobrar/modelo-de-cobro";
 import { avisoDeStockAOcultos } from "../cobrar/textos-de-cobrar";
 import { rotuloDelTicket, type TextosDeCobrar } from "../cobrar/textos-de-cobrar";
+import { AvisoDeNotaPendiente } from "./AvisoDeNotaPendiente";
 import { RUTA_DE_TICKETS_DEL_DIA } from "../venta/rutas-de-venta";
 import {
   estadoEscrito,
@@ -49,6 +50,8 @@ export type PropsDeFichaDelTicket = Readonly<{
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;
   /** Solo si quien mira puede compensar (lo decide la página): ver `AnularElTicket`. */
   accesoALaNota?: AccesoALaNota | undefined;
+  /** Con la nota de crédito pendiente, adónde ir a hacerla; falta si la persona no puede ver comprobantes. */
+  enlaceAlComprobante?: Readonly<{ href: string; texto: string }> | undefined;
   accesoACompensar?: Readonly<{ href: string; texto: string }> | undefined;
   /** El papel del ticket (lectura: repetirla no cambia nada ni deja registro). */
   imprimir: (pedido: unknown) => Promise<Respuesta<PapelDeTicket>>;
@@ -76,6 +79,7 @@ export function FichaDelTicket({
   anular,
   accesoACompensar,
   accesoALaNota,
+  enlaceAlComprobante,
   imprimir,
   hojaDeDevolver,
   ofreceSinNota,
@@ -176,7 +180,10 @@ export function FichaDelTicket({
       >
         {huboRechazo && estaAnulado ? <Aviso tono="peligro">{textos.noPermitido}</Aviso> : null}
         {ficha.notaDeCreditoPendiente && (
-          <Aviso tono="aviso">{textos.notaDeCreditoPendiente}</Aviso>
+          <AvisoDeNotaPendiente
+            texto={textos.notaDeCreditoPendiente}
+            enlace={enlaceAlComprobante}
+          />
         )}
         {aOcultos.length === 0 ? null : (
           <Aviso tono="aviso">{avisoDeStockAOcultos(aOcultos)}</Aviso>
