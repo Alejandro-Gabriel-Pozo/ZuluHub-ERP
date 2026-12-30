@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CajasParaCobrarParaLaPantalla } from "./cobrar-web";
-import { decidirLaCaja } from "./decidir-la-caja";
+import { decidirLaCaja, decidirLaCajaParaCobrar } from "./decidir-la-caja";
 
 type Caja = CajasParaCobrarParaLaPantalla["cajas"][number];
 
@@ -92,5 +92,33 @@ describe("decidirLaCaja (DEC-0502: nace cerrado, nunca se asume una caja)", () =
         jornadaAbierta: false,
       });
     }
+  });
+});
+
+describe("decidirLaCajaParaCobrar (DEC-CAJ-175)", () => {
+  it("una abierta no pregunta, aunque sea de una jornada anterior; con dos se elige", () => {
+    expect(decidirLaCajaParaCobrar(estado([caja("c1", "ABIERTA", true)]))).toEqual({
+      tipo: "LISTA",
+      cajaId: "c1",
+    });
+    expect(
+      decidirLaCajaParaCobrar(estado([caja("c1", "ABIERTA"), caja("c2", "ABIERTA", true)])),
+    ).toEqual({ tipo: "ELEGIR", cajaIds: ["c1", "c2"] });
+  });
+
+  it("sin abierta o con el día en cierre o cerrado, igual que decidirLaCaja", () => {
+    for (const e of [
+      estado([caja("c1", "SIN_SESION")]),
+      estado([caja("c1", "EN_CIERRE")]),
+      estado([]),
+      estado([caja("c1", "ABIERTA"), caja("c2", "ABIERTA")], "EN_AUDITORIA"),
+      estado([caja("c1", "ABIERTA")], "CERRADA"),
+    ]) {
+      expect(decidirLaCajaParaCobrar(e)).toEqual(decidirLaCaja(e));
+    }
+  });
+
+  it("devolver no cambia: con dos abiertas o una de otra jornada sigue cerrado", () => {
+    expect(decidirLaCaja(estado([caja("c1", "ABIERTA", true)])).tipo).toBe("NO_PERMITIDO");
   });
 });
