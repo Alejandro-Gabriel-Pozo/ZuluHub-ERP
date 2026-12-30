@@ -84,6 +84,7 @@ export type DatosDeLaReserva = Readonly<{
     motivoSinConsumos?: string | null | undefined;
     avisarDocumento?: boolean | undefined;
     porCobrar?: boolean | undefined;
+    senaPendiente?: boolean | undefined;
     version: number;
     habitacionId: string;
     titular: string;
@@ -95,8 +96,7 @@ export type DatosDeLaReserva = Readonly<{
     camaId: string | null;
     parteId: string | null;
     precio: PrecioLeido | null;
-    /** En la casa: la salida que queda si se registra hoy (la calcula el servidor). */
-    salidaSiSaleHoy?: string | null | undefined;
+    salidaSiSaleHoy?: string | null | undefined; // La calcula el servidor.
   }>[];
 }>;
 
