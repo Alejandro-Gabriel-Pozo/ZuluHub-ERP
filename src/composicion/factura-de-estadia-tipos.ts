@@ -20,6 +20,10 @@ export type EntradaDeFacturaDeEstadia = Readonly<{
   nombresEnEstaFactura?: Readonly<Record<string, string>>;
   /** Quien factura confirmó sacar al cliente que se le proponía. */
   sinElClientePropuesto?: boolean;
+  /** A cuenta de quién queda la factura (solo con «Cuenta Corriente»). */
+  receptorParteId?: string;
+  /** Cuánto queda a cuenta, solo cuando la estadía no tiene ningún cobro registrado (A-119 h); con cobros va el total y lo cobrado se descuenta solo. */
+  importeACuenta?: string;
 }>;
 
 export type ErrorDeFacturaDeEstadia =

@@ -14,6 +14,7 @@ import {
   senasDeLaEstadiaEnTx,
   type CargosAFacturar,
 } from "../modulos/reservas/publico";
+import { hayCobrosDeLaEstadiaEnTx } from "./senas-de-la-factura-a-cuenta";
 import {
   clientePropuestoEnTx,
   esExentoONoAlcanzado,
@@ -59,6 +60,8 @@ export type VistaPreviaDeEstadia = Readonly<{
   descontado: readonly Readonly<{ cobroId: string; importe: string }>[];
   avisos: FacturaArmadaDeEstadia["alojamiento"];
   clientePropuesto: ClientePropuesto | null;
+  /** La estadía tiene cobros que siguen valiendo: a cuenta va el total y lo cobrado se descuenta solo (no se pregunta importe). */
+  hayCobros: boolean;
   /** Lo facturado de señas a otros datos de cliente, que no se descuenta: se avisa (texto decimal) o `null`. */
   senaConOtrosDatos: string | null;
   /** Esa seña salió sin identificar y el receptor de esta factura es exento o no alcanzado: no hay datos con los que descontarla, se rehace con una nota de crédito. */
@@ -123,8 +126,13 @@ async function enTx(
     contexto.empresaId,
     cuenta.clienteParteId,
   );
+  const hayCobros = await hayCobrosDeLaEstadiaEnTx(tx, contexto, {
+    estadiaId: entrada.estadiaId,
+    sucursalId: entrada.sucursalId,
+  });
   const nada = {
     clientePropuesto,
+    hayCobros,
     pendientes,
     seleccion,
     renglones: [],
@@ -164,6 +172,7 @@ async function enTx(
   return ok({
     senaARehacer,
     clientePropuesto,
+    hayCobros,
     pendientes,
     seleccion,
     renglones: armada.valor.renglones.map((r, i) => ({

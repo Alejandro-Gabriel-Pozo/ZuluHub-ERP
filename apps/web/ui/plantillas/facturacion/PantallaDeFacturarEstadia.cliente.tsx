@@ -1,11 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
-import {
-  texto,
-  type DiccionarioResuelto,
-} from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { GrupoDeOpciones } from "../../componentes/GrupoDeOpciones";
@@ -33,48 +29,25 @@ import {
   puntoDeVentaElegido,
   vistaDeLosPasos,
   vistaDelCliente,
-  type PuntoParaEmitir,
 } from "./modelo-de-emision";
 import {
   idsElegidos,
   opcionesDeLaEstadia,
   seleccionDe,
   vistaDeLaRevisionDeLaEstadia,
-  type EstadiaParaFacturar,
 } from "./modelo-de-factura-de-estadia";
 import estilos from "./PantallaDeEmitirFactura.module.css";
+import type {
+  PedidoDeFacturaDeEstadia,
+  PropsDePantallaDeFacturarEstadia,
+} from "./tipos-de-facturar-estadia";
+
+export type { PedidoDeFacturaDeEstadia, PropsDePantallaDeFacturarEstadia };
 import { PasoDeRevisar, PasoDelCliente, type CamposConError } from "./PasosDeEmision";
-import { receptorDe, type PedidoDeEmision } from "./pedido-de-emision";
-import { useEnvioDeLaEmision, type EmitirLaFactura } from "./useEnvioDeLaEmision.cliente";
+import { receptorDe } from "./pedido-de-emision";
+import { useEnvioDeLaEmision } from "./useEnvioDeLaEmision.cliente";
 import { useLecturaDeLaEstadia } from "./useLecturaDeLaEstadia.cliente";
-
-/** Lo que viaja al facturar: la selección, el punto de venta, el receptor y la condición. Ningún importe: los pone el servidor desde la cuenta. */
-export type PedidoDeFacturaDeEstadia = Readonly<{
-  estadiaId: string;
-  puntoDeVentaId: string;
-  receptor: PedidoDeEmision["receptor"];
-  condicionDeVenta: readonly string[];
-  noches: readonly string[];
-  consumos: readonly string[];
-  /** Se confirmó sacar al cliente que la factura proponía. */
-  sinElClientePropuesto?: true;
-}>;
-
-export type PropsDePantallaDeFacturarEstadia = Readonly<{
-  estadiaId: string;
-  /** La cuenta de la estadía: adonde se vuelve si no hubo factura porque la seña cubrió todo. */
-  cuenta: string;
-  /** La vista previa de todo lo pendiente. */
-  estadia: EstadiaParaFacturar;
-  discriminaIva: boolean;
-  puntosDeVenta: readonly PuntoParaEmitir[];
-  /** La vista previa de lo elegido: el servidor arma los renglones y el total. */
-  verVista: (entrada: unknown) => Promise<Respuesta<EstadiaParaFacturar>>;
-  emitir: EmitirLaFactura<string | null>;
-  irA?: (ruta: string) => void;
-  esperaEntreVerificacionesMs?: number;
-  diccionario?: DiccionarioResuelto;
-}>;
+import { useACuentaDeLaFactura } from "./useACuentaDeLaFactura.cliente";
 
 const irAPorDefecto = (ruta: string): void => {
   window.location.assign(ruta);
@@ -95,6 +68,7 @@ export function PantallaDeFacturarEstadia({
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
   diccionario = {},
+  directorio = null,
 }: PropsDePantallaDeFacturarEstadia) {
   const puntos = aPuntosParaEmitir(puntosDeVenta);
   const [paso, setPaso] = useState<1 | 2>(1);
@@ -160,6 +134,16 @@ export function PantallaDeFacturarEstadia({
   const vistaDeLaCondicion = vistaDeCondicionDeVenta(diccionario);
   const nadaElegido = seleccion.noches.length + seleccion.consumos.length === 0;
   const avisoDeCampo = vistaDelCliente(diccionario, clienteElegido).campoInvalido;
+  const aCuenta = useACuentaDeLaFactura({
+    directorio,
+    condicionDeVenta,
+    total: vista.total,
+    diccionario,
+    error: avisoDeCampo,
+    deshabilitado: !editable,
+    alCambiar: editado,
+    ofrecerImporte: vista.hayCobros !== true,
+  });
 
   useEffect(() => {
     if (estado.tipo !== "hecho") return;
@@ -202,7 +186,7 @@ export function PantallaDeFacturarEstadia({
   const sacaAlCliente = propuesto !== null && clienteElegido.documento === "SIN_IDENTIFICAR";
 
   function tocarEmitir(): void {
-    if (!editable || elegido === null) return;
+    if (!editable || elegido === null || !aCuenta.valido) return;
     if (sacaAlCliente) {
       setPreguntando(true);
       return;
@@ -212,7 +196,7 @@ export function PantallaDeFacturarEstadia({
 
   function enviar(): void {
     setPreguntando(false);
-    if (!editable || elegido === null) return;
+    if (!editable || elegido === null || !aCuenta.valido) return;
     emitirFactura({
       estadiaId,
       puntoDeVentaId: elegido.id,
@@ -220,6 +204,7 @@ export function PantallaDeFacturarEstadia({
       condicionDeVenta: condicionDeVentaDelPedido(condicionDeVenta),
       noches: seleccion.noches,
       consumos: seleccion.consumos,
+      ...aCuenta.pedido,
       ...(sacaAlCliente ? { sinElClientePropuesto: true as const } : {}),
     });
   }
@@ -290,6 +275,7 @@ export function PantallaDeFacturarEstadia({
                 editado();
               }}
             />
+            {aCuenta.cliente}
             {errorDeLaVista === null ? null : (
               <ErrorDelDetalle error={errorDeLaVista} diccionario={diccionario} />
             )}
@@ -315,6 +301,7 @@ export function PantallaDeFacturarEstadia({
                 valor: condicionDeVentaVisible(diccionario, condicionDeVenta),
               }}
             />
+            {aCuenta.importe}
             {estado.tipo === "rechazado" ? (
               <ErrorDelDetalle error={estado.rechazo} diccionario={diccionario} />
             ) : null}
@@ -364,7 +351,11 @@ export function PantallaDeFacturarEstadia({
                 alTocar={tocarEmitir}
                 enviando={envio.enCurso || hecho}
                 textoEnviando={pasos.botones.enviando}
-                deshabilitado={!envio.enCurso && !hecho && (elegido === null || envio.bloqueado)}
+                deshabilitado={
+                  !envio.enCurso &&
+                  !hecho &&
+                  (elegido === null || !aCuenta.valido || envio.bloqueado)
+                }
                 motivo={incierto ? undefined : envio.motivoQueNoPuede}
               >
                 {pasos.botones.emitir}

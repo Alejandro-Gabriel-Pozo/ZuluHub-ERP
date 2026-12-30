@@ -1,4 +1,5 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
+import { hayCobrosDeLaEstadiaEnTx } from "./senas-de-la-factura-a-cuenta";
 import { clientePropuestoEnTx, esExentoONoAlcanzado } from "./cliente-propuesto";
 import { exigirAccion } from "../capacidades/permisos/exigir";
 import { exigirSucursal } from "../capacidades/permisos/alcance";
@@ -79,7 +80,12 @@ function validar(e: EntradaDeFacturaDeEstadia): ErrorDeFacturaDeEstadia | null {
     !noches.every((n) => fecha(n) !== null) ||
     !consumos.every((c) => ES_UUID.test(c)) ||
     !(e.senas === undefined || (sinRepetir(e.senas) && e.senas.every((c) => ES_UUID.test(c)))) ||
-    !Object.keys(e.tiposElegidos ?? {}).every((n) => noches.includes(n))
+    !Object.keys(e.tiposElegidos ?? {}).every((n) => noches.includes(n)) ||
+    !(
+      e.receptorParteId === undefined ||
+      (ES_UUID.test(e.receptorParteId) && e.condicionDeVenta.includes("CUENTA_CORRIENTE"))
+    ) ||
+    !(e.importeACuenta === undefined || e.receptorParteId !== undefined)
   ) {
     return "SELECCION_INVALIDA";
   }
@@ -95,6 +101,8 @@ const huellaDe = (e: EntradaDeFacturaDeEstadia): string =>
       e.puntoDeVentaId,
       JSON.stringify(enOrden(e.receptor as Record<string, string>)),
       JSON.stringify([...e.condicionDeVenta].sort()),
+      // La cuenta entra solo si viene: la huella de los pedidos ya guardados no cambia.
+      ...(e.receptorParteId === undefined ? [] : [e.receptorParteId, e.importeACuenta ?? ""]),
     ],
     [
       [...e.noches].sort(),
@@ -200,6 +208,18 @@ async function enTx(
     if (entrada.sinElClientePropuesto !== true) return err({ codigo: "RECEPTOR_INVALIDO" });
     sinElCliente = cuenta.clienteParteId;
   }
+  let importeACuenta: Importe | undefined;
+  if (entrada.importeACuenta !== undefined) {
+    const estadia = { estadiaId: entrada.estadiaId, sucursalId: entrada.sucursalId };
+    if (await hayCobrosDeLaEstadiaEnTx(tx, contexto, estadia)) {
+      return err({ codigo: "IMPORTE_A_CUENTA_INVALIDO" });
+    }
+    try {
+      importeACuenta = importeDesdeTexto(ARS, entrada.importeACuenta);
+    } catch {
+      return err({ codigo: "IMPORTE_A_CUENTA_INVALIDO" });
+    }
+  }
   const hoy = hoyEnArgentina(contexto.ahora);
   if (!hoy.ok) throw new RangeError(`no hay fecha de hoy: ${hoy.error}`);
   const emitida = await emitirFacturaDeOrigenEnTx(
@@ -218,6 +238,10 @@ async function enTx(
       incluyeProductos: consumos.length > 0,
       totalDeLaOperacion: importeDesdeTexto(ARS, cuenta.totalDeLaEstadia),
       clienteExentoONoAlcanzado: esExentoONoAlcanzado(cliente),
+      ...(entrada.receptorParteId === undefined
+        ? {}
+        : { receptorParteId: entrada.receptorParteId }),
+      ...(importeACuenta === undefined ? {} : { importeACuenta }),
     },
     reglas,
   );
