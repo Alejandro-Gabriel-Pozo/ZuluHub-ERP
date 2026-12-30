@@ -209,7 +209,7 @@ describe.skipIf(base === null)("producción: concurrencia y atomicidad (E6-T8)",
     await c.fijarNivel(e.empresa, "AVISAR");
   });
 
-  it("C12: anular una orden mientras otra sesión usa el producto: o se anula entera o PRODUCTO_YA_USADO; nunca queda el producto en negativo", async () => {
+  it("C12: anular una orden mientras otra sesión usa el producto: o se anula entera o avisa que quedaría en negativo; sin confirmar, nunca queda el producto en negativo", async () => {
     for (let ronda = 0; ronda < RONDAS; ronda += 1) {
       const p = await con("100", "50");
       await c.fijarNivel(e.empresa, "AVISAR");
@@ -248,7 +248,10 @@ describe.skipIf(base === null)("producción: concurrencia y atomicidad (E6-T8)",
         ).toBe(true);
       } else {
         expect(masa).toBe("5.0000");
-        expect(rs.find((r) => !r.ok)).toEqual({ ok: false, error: "PRODUCTO_YA_USADO" });
+        expect(rs.find((r) => !r.ok)).toMatchObject({
+          ok: false,
+          error: { error: "CONTROL_REQUIERE_CONFIRMACION" },
+        });
       }
       expect(Number(masa)).toBeGreaterThanOrEqual(0);
     }

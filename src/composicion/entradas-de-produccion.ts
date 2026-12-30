@@ -28,10 +28,19 @@ export function leerLaEntradaDeLaListaDeOrdenes(
 }
 
 const formaDeOrden = z.object({ ordenId: identificador });
-const formaDeMotivo = z.object({ ordenId: identificador, motivo: texto });
+const formaDeMotivo = z.object({
+  ordenId: identificador,
+  motivo: texto,
+  /** La persona vio «Va a quedar en negativo» al anular y confirmó. */
+  confirmar: z.enum(["", "1"]).optional(),
+});
 
 export type EntradaWebDeOrden = Readonly<{ ordenId: string }>;
-export type EntradaWebDeMotivo = Readonly<{ ordenId: string; motivo: string }>;
+export type EntradaWebDeMotivo = Readonly<{
+  ordenId: string;
+  motivo: string;
+  confirmar?: boolean;
+}>;
 
 export function entradaDeOrden(crudo: unknown): Resultado<EntradaWebDeOrden, ErrorDeEntrada> {
   const forma = leer(formaDeOrden, crudo);
@@ -43,5 +52,11 @@ export function entradaDeMotivoDeOrden(
   crudo: unknown,
 ): Resultado<EntradaWebDeMotivo, ErrorDeEntrada> {
   const forma = leer(formaDeMotivo, crudo);
-  return forma.ok ? ok({ ordenId: forma.valor.ordenId, motivo: forma.valor.motivo }) : forma;
+  return forma.ok
+    ? ok({
+        ordenId: forma.valor.ordenId,
+        motivo: forma.valor.motivo,
+        ...(forma.valor.confirmar === "1" ? { confirmar: true } : {}),
+      })
+    : forma;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import type { CodigoDeStock } from "../../../../../src/capacidades/experiencia/respuesta-de-stock";
 import { Campo } from "../../componentes/Campo";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import {
@@ -28,17 +30,23 @@ export type PropsDeHojaDeMotivo = Readonly<{
 
 const INICIAL: ResultadoDeHoja = { estado: "INICIAL" };
 
+const CODIGO_DE_AVISO = "STOCK_CONTROL_AVISA" satisfies CodigoDeStock;
+
 /**
  * La hoja de motivo de la ficha de una orden de producción (maqueta `produccion.html`, hoja «Anular la orden», 09/11/2026; decisión del 15/11/2026: cancelar usa la misma hoja): el envío, el error, el foco y
  * el motivo en blanco son los de `HojaDeAccionConMotivo`; acá solo el campo «Motivo» con su explicación y el paso de la acción de la orden (que redirige al salir bien y devuelve solo el error) a esa hoja.
  * El servidor vuelve a validar el motivo (largo y caracteres) y el permiso. Repetir el envío no duplica: cancelar y anular deciden por estado (`yaEstaba`).
  */
 export function HojaDeMotivo({ accion, boton, titulo, textos }: PropsDeHojaDeMotivo) {
+  // Tras «Va a quedar en negativo», el siguiente envío lo confirma (al anular con parte usada).
+  const avisado = useRef(false);
   const alServidor = async (
     _previo: ResultadoDeHoja,
     datos: FormData,
   ): Promise<ResultadoDeHoja> => {
+    if (avisado.current) datos.set("confirmar", "1");
     const { error } = await accion({ error: null }, datos);
+    avisado.current = error?.codigo === CODIGO_DE_AVISO;
     return error === null ? INICIAL : { estado: "ERROR", error };
   };
   return (

@@ -1,3 +1,4 @@
+import { TEXTOS_DE_ERRORES_DE_ORDEN } from "./textos-de-errores-de-orden";
 import { TEXTOS_DE_ELECCIONES_DE_LA_RECETA } from "./textos-de-elecciones-de-la-receta";
 
 /**
@@ -138,17 +139,7 @@ export const TEXTOS_DE_PRODUCCION = {
     ],
     fuente: { decision: "DEC-PRO-103" },
   },
-  "produccion.error.conciliacion_invalida": {
-    porDefecto: "Escribí cuánto quedó, con el 0 si no queda nada, o elegí «No sé».",
-    usos: [
-      {
-        como: "FUNCION",
-        archivo: "src/capacidades/experiencia/respuesta-de-produccion.ts",
-        nombre: "CLAVES_DE_ERRORES_DE_PRODUCCION",
-      },
-    ],
-    fuente: { decision: "DEC-PRO-106" },
-  },
+  ...TEXTOS_DE_ERRORES_DE_ORDEN,
   "produccion.error.unidad_de_la_conciliacion": {
     porDefecto: "Cargá lo que quedó en la unidad del producto.",
     usos: [

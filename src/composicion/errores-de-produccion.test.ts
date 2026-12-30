@@ -5,13 +5,18 @@ import { traducirErrorDeProduccion } from "./errores-de-produccion";
 const GENERICO = { codigo: "PRODUCCION_ACCION_NO_PERMITIDA" };
 
 describe("traducirErrorDeProduccion", () => {
+  it("lo producido que ya se usó (con lote) sale diciendo qué pasó y quién lo resuelve", () => {
+    expect(traducirErrorDeProduccion("PRODUCTO_YA_USADO")).toEqual({
+      codigo: "PRODUCCION_PRODUCTO_YA_USADO",
+    });
+  });
+
   it.each([
     "ORDEN_NO_ENCONTRADA",
     "ORDEN_CANCELADA",
     "ORDEN_ANULADA",
     "ORDEN_YA_CERRADA",
     "ORDEN_NO_CERRADA",
-    "PRODUCTO_YA_USADO",
     "MOTIVO_REQUERIDO",
     "DEPOSITO_NO_ENCONTRADO",
     "SUCURSAL_FUERA_DE_ALCANCE",

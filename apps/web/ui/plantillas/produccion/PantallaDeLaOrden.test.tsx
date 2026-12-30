@@ -263,6 +263,35 @@ describe("la hoja de motivo", () => {
     expect(await violacionesDeAccesibilidad(hoja.element())).toEqual([]);
   });
 
+  it("anular con parte usada: el primer envío muestra «Va a quedar en negativo» y el segundo confirma (DEC-STK-040)", async () => {
+    const anular = vi.fn((_previo: unknown, datos: FormData) => {
+      void datos;
+      return Promise.resolve(
+        anular.mock.calls.length === 1
+          ? {
+              error: {
+                codigo: "STOCK_CONTROL_AVISA" as const,
+                clave: "stock.error.control_avisa" as const,
+                presentacion: "AVISO" as const,
+              },
+            }
+          : { error: null },
+      );
+    });
+    await render(pantalla(cerrada, PUEDE, ok, anular));
+    tocar(page.getByRole("button", { name: "Anular la orden" }));
+    const hoja = page.getByRole("dialog", { name: "Anular la orden 14" });
+    await userEvent.fill(page.getByLabelText("Motivo"), "x");
+    const confirmar = hoja.getByRole("button", { name: "Anular la orden" });
+    tocar(confirmar);
+    await expect.element(hoja.getByText("Va a quedar en negativo. ¿Confirmás?")).toBeVisible();
+    expect(anular.mock.calls[0]?.[1].get("confirmar")).toBeNull();
+    await expect.element(confirmar).not.toHaveAttribute("aria-busy", "true");
+    tocar(confirmar);
+    await vi.waitFor(() => expect(anular).toHaveBeenCalledTimes(2));
+    expect(anular.mock.calls[1]?.[1].get("confirmar")).toBe("1");
+  });
+
   it("«Cancelar» y Escape cierran la hoja, borran lo escrito y el foco vuelve al botón que la abrió", async () => {
     await render(pantalla(cerrada));
     const abrir = page.getByRole("button", { name: "Anular la orden" });

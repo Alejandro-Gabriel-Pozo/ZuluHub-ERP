@@ -107,7 +107,12 @@ export async function anularLaOrdenDeLaFicha(
 ): Promise<ResultadoDeAccion> {
   return aLaFicha(
     await conLaEmpresa((contexto) =>
-      anularLaOrden(dependencias, contexto, { ordenId, motivo: textoDe(datos, "motivo") }),
+      anularLaOrden(dependencias, contexto, {
+        ordenId,
+        motivo: textoDe(datos, "motivo"),
+        // La confirmación de «Va a quedar en negativo»: sin ella el aviso volvería sin fin.
+        confirmar: textoDe(datos, "confirmar"),
+      }),
     ),
     ordenId,
   );

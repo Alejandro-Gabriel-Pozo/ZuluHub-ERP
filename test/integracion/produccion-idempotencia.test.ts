@@ -236,7 +236,7 @@ describe.skipIf(base === null)("producción: idempotencia y anulación (E6-T8)",
       expect(await movimientos(a.ordenId)).toBe(4);
     });
 
-    it("D11: entero, el espejo es exacto (mismo costo congelado y mismos lotes); con una parte ya usada, PRODUCTO_YA_USADO y no se toca nada", async () => {
+    it("D11: entero, el espejo es exacto (mismo costo congelado y mismos lotes); con una parte ya usada avisa y, confirmado, deja en negativo (DEC-STK-040)", async () => {
       const p = await lista();
       const a = valorDe(await abrir(p));
       valorDe(await cerrar(a.ordenId, p));
@@ -259,8 +259,17 @@ describe.skipIf(base === null)("producción: idempotencia y anulación (E6-T8)",
           renglones: [{ productoId: p.masa.producto, cantidad: "3", unidadId: "KILOGRAMO" }],
         }),
       );
-      expect(await anular(a.ordenId)).toEqual({ ok: false, error: "PRODUCTO_YA_USADO" });
+      await c.fijarNivel(e.empresa, "AVISAR");
+      expect(await anular(a.ordenId)).toEqual({
+        ok: false,
+        error: {
+          error: "CONTROL_REQUIERE_CONFIRMACION",
+          control: "stock.existencia_negativa",
+          detalle: [],
+        },
+      });
       expect(await movimientos(a.ordenId)).toBe(2);
+      expect(await c.existencia(p.destino, p.masa.articulo)).toBe("12.0000");
       expect(
         (
           await c.filas<{ estado: string }>(
@@ -269,9 +278,16 @@ describe.skipIf(base === null)("producción: idempotencia y anulación (E6-T8)",
           )
         )[0]?.estado,
       ).toBe("CERRADA");
-      // Se repone y se anula: el espejo de la salida lleva el mismo costo.
-      await c.comprar(e, p.destino, p.masa.producto, "3", "10");
-      expect(valorDe(await anular(a.ordenId))).toEqual({ yaEstaba: false });
+      // Confirmado, dos veces a la vez: se anula UNA sola vez y queda en negativo.
+      const confirmado = { confirmaciones: ["stock.existencia_negativa"] };
+      const [uno, otro] = await Promise.all([
+        anular(a.ordenId, confirmado),
+        anular(a.ordenId, confirmado),
+      ]);
+      expect([valorDe(uno).yaEstaba, valorDe(otro).yaEstaba].sort()).toEqual([false, true]);
+      expect(await movimientos(a.ordenId)).toBe(4);
+      expect(await c.existencia(p.destino, p.masa.articulo)).toBe("-3.0000");
+      expect(await c.existencia(p.origen, p.harina.articulo)).toBe("100.0000");
       const espejo = (
         await c.filas<Record<string, string>>(
           "select anulacion_de_consumo_id as m from orden_de_produccion where id = $1",
@@ -284,6 +300,34 @@ describe.skipIf(base === null)("producción: idempotencia y anulación (E6-T8)",
           [espejo?.["m"]],
         ),
       ).toEqual(costosOriginales);
+    });
+
+    it("D11 con lote: si el lote ya no tiene lo que entró, no se anula ni confirmando y no se toca nada (un lote no queda en negativo)", async () => {
+      const p = await lista();
+      c.encenderPerilla("lotes");
+      valorDe(
+        await c.casos.controlarLote(e.gerente, {
+          productoId: p.masa.producto,
+          modo: "LOTE",
+          conCalidad: false,
+        }),
+      );
+      const a = valorDe(await abrir(p));
+      valorDe(await cerrar(a.ordenId, p));
+      valorDe(
+        await c.casos.registrarSalida(e.gerente, {
+          clave: nuevoId(),
+          depositoId: p.destino,
+          motivo: "CONSUMO_INTERNO",
+          renglones: [{ productoId: p.masa.producto, cantidad: "3", unidadId: "KILOGRAMO" }],
+        }),
+      );
+      expect(await anular(a.ordenId, { confirmaciones: ["stock.existencia_negativa"] })).toEqual({
+        ok: false,
+        error: "PRODUCTO_YA_USADO",
+      });
+      expect(await movimientos(a.ordenId)).toBe(2);
+      expect(await c.existencia(p.destino, p.masa.articulo)).toBe("12.0000");
     });
 
     it("D13: el ingrediente vencido después del cierre vuelve a su lote original al anular (anular no se bloquea por fecha)", async () => {
