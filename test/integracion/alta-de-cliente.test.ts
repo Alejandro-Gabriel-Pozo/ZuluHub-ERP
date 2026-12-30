@@ -66,6 +66,8 @@ describe.skipIf(base === null)("alta de un cliente de punta a punta", () => {
     // Dominios de prueba (el archivo real trae los del hotel: acá se cambian solo los hosts).
     const archivo = {
       ...archivoReal,
+      // La fecha de corte del hotel todavía no está decidida: acá va una de prueba.
+      fechaDeCorte: "2026-12-01",
       dominios: archivoReal.dominios.map((d, i) => ({
         ...d,
         host: `${i === 0 ? "app" : "carta"}.e2e-alta.test`,
@@ -272,10 +274,18 @@ describe.skipIf(base === null)("alta de un cliente de punta a punta", () => {
         ).n,
       );
 
+    // El alta ya dejó sus dos: la llave de cargar facturas a cuenta y la fecha de corte (DEC-CCL-047).
+    const delAlta = await dueno.query(
+      "select perilla, valor from ajuste_de_perilla order by perilla",
+    );
+    expect(delAlta.rows).toEqual([
+      { perilla: "cargar_facturas_a_cuenta", valor: "1" },
+      { perilla: "corte_de_cargo_de_facturas", valor: "20261201" },
+    ]);
     expect(await correr("ver"), salida.join("\n")).toBe(0);
-    expect(await ajustes()).toBe(0);
+    expect(await ajustes()).toBe(2);
     expect(await correr("aplicar"), salida.join("\n")).toBe(0);
-    expect(await ajustes()).toBe(11);
+    expect(await ajustes()).toBe(13);
     const encendidas = (
       await dueno.query<{ perilla: string; valor: string }>(
         "select perilla, valor from ajuste_de_perilla order by perilla",
@@ -288,6 +298,6 @@ describe.skipIf(base === null)("alta de un cliente de punta a punta", () => {
     expect(encendidas.some((a) => a.perilla === "calidad_de_lote")).toBe(false);
     // Repetir: no cambia nada.
     expect(await correr("aplicar"), salida.join("\n")).toBe(0);
-    expect(await ajustes()).toBe(11);
+    expect(await ajustes()).toBe(13);
   });
 });

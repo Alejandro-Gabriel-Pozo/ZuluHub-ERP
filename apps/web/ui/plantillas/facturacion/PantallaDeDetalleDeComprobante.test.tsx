@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { violacionesDeAccesibilidad } from "../../pruebas/ayudas";
-import { accionDeImprimirDelDetalle, type DetalleParaMostrar } from "./modelo-del-detalle";
+import {
+  accionDeImprimirDelDetalle,
+  armarElDetalle,
+  type DetalleParaMostrar,
+} from "./modelo-del-detalle";
 import { PantallaDeDetalleDeComprobante } from "./PantallaDeDetalleDeComprobante";
 
 /**
@@ -158,4 +162,13 @@ describe("detalle de un comprobante en el celular", () => {
       }
     },
   );
+});
+
+describe("«Requiere revisión» con la numeración ya libre", () => {
+  it("no dice que el punto de venta quedó bloqueado; bloqueada, sí", () => {
+    const lineas = (estado: "LIBRE" | "BLOQUEADA") =>
+      armarElDetalle({ ...autorizada, estado: "CONFLICTO", serie: { estado } }, {}).aviso?.lineas;
+    expect(lineas("BLOQUEADA")).toEqual(["El punto de venta quedó bloqueado hasta resincronizar."]);
+    expect(lineas("LIBRE")).toEqual([]);
+  });
 });

@@ -341,6 +341,13 @@ export const TEXTOS_DE_FISCAL_PANTALLAS = {
   "fiscal.pantalla.detalle_anular": { porDefecto: "Anular con nota de crédito" },
   // Aprobado por el dueño el 2026-10-29 (cuestionario en la sesión web del carril web; fuente D-10 y D-70): el motivo del botón
   // apagado en el Detalle de una factura o una nota de débito que no está Autorizada.
+  // Dueño, 29/12/2026 (DEC-CCL-047, texto literal): a cuenta corriente sin fecha de corte, la factura no suma deuda y se dice.
+  "fiscal.pantalla.aviso_no_suma_deuda": {
+    porDefecto: "Esta factura no suma deuda en la cuenta del cliente.",
+    largoMaximo: 120,
+    usos: "pendiente",
+    fuente: { decision: "DEC-CCL-047" },
+  },
   // Dueño, 29/12/2026 (D1 b y C4): los botones del detalle de un comprobante trabado, con sus palabras. «Reintentar» es `estado.reintentar`.
   "fiscal.pantalla.accion_resincronizar": {
     porDefecto: "Resincronizar",

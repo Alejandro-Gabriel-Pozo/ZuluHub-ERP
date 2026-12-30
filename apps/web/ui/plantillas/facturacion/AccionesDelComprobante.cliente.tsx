@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import {
   texto,
@@ -15,8 +15,12 @@ import { Pila } from "../../primitivas/Pila";
 
 /** Una acción ya ligada a su comprobante: del navegador no viaja nada. */
 export type AccionDeGestion = () => Promise<
-  Readonly<{ ok: true }> | Readonly<{ ok: false; error: ErrorPublico }>
+  | Readonly<{ ok: true; enProceso?: boolean | undefined }>
+  | Readonly<{ ok: false; error: ErrorPublico }>
 >;
+
+/** Si ARCA tarda más de lo que se espera al tocar, la pantalla se vuelve a leer sola una vez, pasado el tope de una autorización. */
+const RELECTURA_DE_LO_QUE_SIGUE_EN_PROCESO_EN_MS = 25_000;
 
 /** Lo que se ofrece: permitida, o apagada con a quién pedírselo (DEC-PAN-138). */
 export type OfertaDeGestion = Readonly<{
@@ -74,6 +78,8 @@ export function AccionesDelComprobante({
   const [sinRespuesta, setSinRespuesta] = useState(false);
   // Varios toques seguidos caen antes de que la pantalla se vuelva a dibujar: el freno no puede ser solo el estado.
   const enVuelo = useRef(false);
+  const relectura = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(relectura.current), []);
 
   function enviar(accion: AccionDeGestion): void {
     if (enVuelo.current) return;
@@ -84,6 +90,13 @@ export function AccionesDelComprobante({
       try {
         const r = await accion();
         if (!r.ok) setError(r.error);
+        else if (r.enProceso === true) {
+          clearTimeout(relectura.current);
+          relectura.current = setTimeout(() => {
+            // Sin conexión no se relee: se perdería la pantalla (igual que al tocar).
+            if (navigator.onLine) router.refresh();
+          }, RELECTURA_DE_LO_QUE_SIGUE_EN_PROCESO_EN_MS);
+        }
         // Solo con respuesta se vuelve a leer: sin conexión, releer perdería la pantalla.
         router.refresh();
       } catch {
