@@ -3,7 +3,6 @@ import type { ContextoOperativo } from "../../../contexto/contexto";
 import { negarConSigno } from "../../../primitivas/cantidad/con-signo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { huellaDeComando } from "../dominio/huella";
-import type { RenglonDeLibro } from "../dominio/movimiento";
 import { buscarMotivo, motivoExigeAjustar, motivoManualPermitido } from "../dominio/motivos";
 import { autorizar } from "./comun";
 import type { DependenciasDeStock } from "./contrato";
