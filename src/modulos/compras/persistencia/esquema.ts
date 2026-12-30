@@ -192,6 +192,7 @@ export type ComprasDb = {
     condicion_de_iva_a_la_fecha: string | null;
     motivo_de_condicion_distinta: string | null;
     motivo_de_diferencia_de_total: string | null;
+    motivo_de_iva_impreso: string | null;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;
@@ -229,6 +230,8 @@ export type ComprasDb = {
     alicuota: string;
     neto: string;
     iva: string;
+    /** 0332: solo con IVA impreso. */
+    iva_computable: Generated<string | null>;
     registrado_en: DeLaBase<Date>;
   };
   tributo_de_comprobante: {

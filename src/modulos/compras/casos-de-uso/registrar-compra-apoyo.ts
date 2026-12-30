@@ -143,6 +143,7 @@ export async function prepararFactura(
     })),
     tributos: tributosDeLaPantalla(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
+    ivaImpreso: factura.ivaImpreso,
     condicionDeLaEmpresa: credito.valor.condicion,
   });
   if (!calculado.ok) return calculado;

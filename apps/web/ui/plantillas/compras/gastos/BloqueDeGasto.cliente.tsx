@@ -9,6 +9,7 @@ import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
+import { CamposDelIvaImpreso } from "../CamposDelIvaImpreso.cliente";
 import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
 import { CampoDelMotivoDeLaDiferencia } from "../CampoDelMotivoDeLaDiferencia.cliente";
 import {
@@ -30,6 +31,7 @@ import {
   idSiguienteDeRenglon,
   renglonDeGastoNuevo,
   type GastoEscrito,
+  alicuotasDelGasto,
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
 import estilos from "../nueva/NuevaCompra.module.css";
@@ -253,6 +255,16 @@ export function BloqueDeGasto({
           }}
           textos={textos}
         />
+        {discrimina ? (
+          <CamposDelIvaImpreso
+            alicuotas={alicuotasDelGasto(gasto)}
+            valor={gasto.ivaImpreso}
+            alCambiar={(ivaImpreso) => {
+              cambiar({ ivaImpreso });
+            }}
+            textos={textos}
+          />
+        ) : null}
         {cuentas === null ? null : (
           <p className={estilos["total"]}>
             <span>{textos.totalCalculado}</span>{" "}

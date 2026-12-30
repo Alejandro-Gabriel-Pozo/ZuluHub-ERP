@@ -4036,6 +4036,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.letra_no_esperada",
           "comprobante_de_proveedor.motivo_de_condicion_distinta", // 0137
           "comprobante_de_proveedor.motivo_de_diferencia_de_total", // 0142
+          "comprobante_de_proveedor.motivo_de_iva_impreso", // 0332
           "comprobante_de_proveedor.neto_gravado",
           "comprobante_de_proveedor.nivel",
           "comprobante_de_proveedor.naturaleza", // 0130
@@ -4215,6 +4216,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "importe_por_alicuota.comprobante_id",
           "importe_por_alicuota.empresa_id",
           "importe_por_alicuota.iva",
+          "importe_por_alicuota.iva_computable", // 0332
           "importe_por_alicuota.neto",
           "linea_de_comprobante.alicuota",
           "linea_de_comprobante.cantidad_facturada",

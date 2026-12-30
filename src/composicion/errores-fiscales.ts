@@ -98,6 +98,7 @@ export const FISCAL_POR_ERROR_DE_TEXTO: Readonly<
   CLAVE_INVALIDA: "FISCAL_PEDIDO_SIN_IDENTIFICAR",
   CLAVE_REUTILIZADA: "FISCAL_PEDIDO_REPETIDO",
   RECEPTOR_NO_ENCONTRADO: "FISCAL_DATOS_INVALIDOS",
+  IMPORTE_A_CUENTA_INVALIDO: "FISCAL_DATOS_INVALIDOS",
   PUNTO_DE_VENTA_NO_ENCONTRADO: "FISCAL_PUNTO_DE_VENTA_NO_ENCONTRADO",
   // «Activar facturación» (DEC-FIS-049) de un punto de venta que ya está en producción: no hay nada que activar; se reutiliza el texto aprobado de
   // «no vuelve a pruebas» (interfaz sobria: sin texto nuevo). La página ni llega acá: manda al detalle.

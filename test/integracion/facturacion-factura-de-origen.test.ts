@@ -797,6 +797,57 @@ describe.skipIf(base === null)("facturación E1-T2: facturar un documento de ori
       expect(await delComprobante(p.e.empresa)).toEqual([]);
     });
 
+    it("importe a cuenta: el menor que el total queda guardado, igual al total no se guarda, y dos envíos a la vez dan uno solo", async () => {
+      const p = await preparar();
+      const uno = await cliente(p.e);
+      const aCuenta = (receptorParteId: string, monto?: string) =>
+        facturaManual(p.e, {
+          receptorParteId,
+          condicionDeVenta: ["CUENTA_CORRIENTE"],
+          ...(monto === undefined ? {} : { importeACuenta: importeDesdeTexto(ARS, monto) }),
+        });
+      const pedido = aCuenta(uno, "1.00");
+      const dos = await Promise.all([
+        p.casos.emitirComprobanteManual(p.como(), pedido),
+        p.casos.emitirComprobanteManual(p.como(), pedido),
+      ]);
+      expect(dos.map((r) => r.ok)).toEqual([true, true]);
+      expect(
+        await p.casos.emitirComprobanteManual(p.como(), {
+          ...pedido,
+          importeACuenta: importeDesdeTexto(ARS, "2.00"),
+        }),
+      ).toEqual({ ok: false, error: "CLAVE_REUTILIZADA" });
+      const guardados = () =>
+        filas<{ id: string; a: string | null; total: string }>(
+          "select id, importe_a_cuenta::text as a, total::text as total from comprobante where empresa_id = $1 order by creado_en",
+          [p.e.empresa],
+        );
+      const [primero] = await guardados();
+      expect([primero?.id, primero?.a]).toEqual([pedido.clave, "1.00"]);
+      const porElTotal = aCuenta(uno, primero?.total);
+      expect((await p.casos.emitirComprobanteManual(p.como(), porElTotal)).ok).toBe(true);
+      expect((await guardados()).map((c) => c.a)).toEqual(["1.00", null]);
+    });
+
+    it("importe a cuenta: cero, más que el total, sin cliente o sin «cuenta corriente» no escriben nada", async () => {
+      const p = await preparar();
+      const uno = await cliente(p.e);
+      const monto = (v: string) => importeDesdeTexto(ARS, v);
+      const cc = { receptorParteId: uno, condicionDeVenta: ["CUENTA_CORRIENTE"] };
+      for (const cambios of [
+        { ...cc, importeACuenta: monto("0.00") },
+        { ...cc, importeACuenta: monto("999999999.00") },
+        { condicionDeVenta: ["CUENTA_CORRIENTE"], importeACuenta: monto("1.00") },
+        { receptorParteId: uno, condicionDeVenta: ["CONTADO"], importeACuenta: monto("1.00") },
+      ]) {
+        expect(
+          await p.casos.emitirComprobanteManual(p.como(), facturaManual(p.e, cambios)),
+        ).toEqual({ ok: false, error: "IMPORTE_A_CUENTA_INVALIDO" });
+      }
+      expect(await delComprobante(p.e.empresa)).toEqual([]);
+    });
+
     it("emitido, el receptor no se cambia: la aplicación no tiene permiso de escribirlo", async () => {
       const [fila] = await filas<{ puede: boolean }>(
         "select has_column_privilege('pedernal_app', 'comprobante', 'receptor_parte_id', 'UPDATE') as puede",

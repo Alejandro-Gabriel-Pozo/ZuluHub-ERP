@@ -975,6 +975,52 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
   });
 
   // ===============================================================================================
+  describe("10016: el envío anterior entró tarde en ARCA", () => {
+    /** El primer envío no llega (incierto), la reconciliación libera y el original entra justo antes del reenvío: ARCA rechaza el reenvío con 10016. */
+    async function conElOriginalTarde(
+      despuesDeEntrar: (falsa: EmisionFalsa) => void = () => undefined,
+    ) {
+      const p = await preparar();
+      const autorizar = p.falsa.autorizar.bind(p.falsa);
+      let original: Parameters<typeof autorizar>[0] | null = null;
+      p.falsa.autorizar = async (solicitud) => {
+        if (original === null) original = solicitud;
+        else {
+          await autorizar(original);
+          despuesDeEntrar(p.falsa);
+        }
+        return autorizar(solicitud);
+      };
+      const { comprobanteId: id } = await p.emitir();
+      p.falsa.programar("INCIERTO");
+      await p.validar(id);
+      p.reloj.avanzar(6);
+      await p.casos.reconciliarComprobantes(p.sistema());
+      return { ...p, id };
+    }
+
+    it("se consulta ese número y, si es el nuestro, queda autorizado con su CAE: no se libera la venta", async () => {
+      const p = await conElOriginalTarde();
+      const dos = await Promise.all([p.validar(p.id), p.validar(p.id)]);
+      expect(dos.every((r) => r.ok)).toBe(true);
+      const c = await comprobante(p.id);
+      expect(c).toMatchObject({ estado: "AUTORIZADO" });
+      expect(c?.["cae"]).not.toBeNull();
+      expect((await serie(p.e))?.["estado"]).toBe("LIBRE");
+    });
+
+    it("sin respuesta a la consulta no se rechaza: queda en validación y la reconciliación lo autoriza", async () => {
+      // La consulta se cae recién después de que entró el original: la de antes de enviar sí respondió.
+      const p = await conElOriginalTarde((falsa) => (falsa.consultaCaida = true));
+      await p.validar(p.id);
+      expect(await comprobante(p.id)).toMatchObject({ estado: "EN_VALIDACION" });
+      p.falsa.consultaCaida = false;
+      p.reloj.avanzar(6);
+      await p.casos.reconciliarComprobantes(p.sistema());
+      expect(await comprobante(p.id)).toMatchObject({ estado: "AUTORIZADO" });
+    });
+  });
+
   describe("descartar y reintentar", () => {
     it("descartar un PENDIENTE con motivo; dos veces «ya estaba»; el trabajo después no envía", async () => {
       const p = await preparar();

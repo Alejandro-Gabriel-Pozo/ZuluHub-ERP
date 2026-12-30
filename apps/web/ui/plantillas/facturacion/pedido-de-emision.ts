@@ -41,6 +41,9 @@ export type PedidoDeEmision = Readonly<{
   renglones: readonly RenglonDelPedido[];
   /** Los códigos tildados, en el orden de RCEL (DEC-FIS-045). */
   condicionDeVenta: readonly string[];
+  /** El cliente del directorio y lo que va a su cuenta si es menos que el total (`a-cuenta.ts`). */
+  receptorParteId?: string;
+  importeACuenta?: string;
 }>;
 
 /** El consumidor final no lleva documento ni nombre; su condición frente al IVA es siempre la misma (D-24). */
@@ -70,8 +73,10 @@ export function armarElPedido(
   puntoDeVentaId: string,
   discriminaIva: boolean,
   condicionDeVenta: readonly string[],
+  aCuenta: Readonly<{ receptorParteId?: string; importeACuenta?: string }> = {},
 ): PedidoDeEmision {
   return {
+    ...aCuenta,
     puntoDeVentaId,
     concepto: "PRODUCTOS",
     servicio: null,

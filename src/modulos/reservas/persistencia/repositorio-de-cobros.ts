@@ -16,7 +16,12 @@ export type CobroDeEstadia = Readonly<{
 }>;
 
 /** Un cobro como se lee: con si fue anulado (el cobro no se toca: la anulación es otra fila). */
-export type CobroDeEstadiaLeido = CobroDeEstadia & Readonly<{ anulado: boolean }>;
+export type CobroDeEstadiaLeido = CobroDeEstadia &
+  Readonly<{
+    anulado: boolean;
+    /** `PAGO`: cobrado al salir; no es una seña (0311). */
+    tipo: "SENA" | "PAGO";
+  }>;
 
 export type AnulacionDeCobro = Readonly<{
   /** El que mandó la pantalla: la clave de idempotencia. */
@@ -88,11 +93,13 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
         "huella",
         "cobrado_por",
         "cobrado_en",
+        "tipo",
       ])
       .where("empresa_id", "=", empresa);
   type Fila = Awaited<ReturnType<ReturnType<typeof base>["execute"]>>[number];
   const aCobro = (f: Fila): CobroDeEstadiaLeido => ({
     anulado: f.anulado,
+    tipo: f.tipo,
     id: f.id,
     sucursalId: f.sucursal_id,
     estadiaId: f.estadia_id,
