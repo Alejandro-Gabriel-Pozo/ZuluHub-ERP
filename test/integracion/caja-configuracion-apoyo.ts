@@ -27,6 +27,7 @@ import {
   type CierreDb,
   type TxDeCierre,
 } from "../../src/modulos/cierre/publico";
+import { crearRepositoriosDeReservas } from "../../src/modulos/reservas/publico";
 import { armarTxDeSaldos } from "../../src/composicion/libro-de-saldos";
 import { armarFacturacionDeLaCobranza } from "../../src/composicion/facturacion-de-la-cobranza";
 import { rubrosParaCaja } from "../../src/composicion/tx-de-caja";
@@ -182,6 +183,8 @@ export function crearEntornoDeCaja(
       cobrosConVinculoVigente: (empresa, cobroIds) =>
         cobrosConVinculoVigente(crearRepositoriosDeVentaSinEmision(db), empresa, cobroIds),
       // T1b (DEC-CCL-013): como la composición, con la lectura pública del libro de saldos.
+      ingresosDeReserva: (empresa, ingresoIds) =>
+        crearRepositoriosDeReservas(db).cobrosDeEstadia.ingresosConCobro(empresa, ingresoIds),
       ingresosConAsientoVigente: (empresa, ingresoIds) =>
         armarTxDeSaldos(db).asientos.origenesConAsientoVigente(
           empresa,

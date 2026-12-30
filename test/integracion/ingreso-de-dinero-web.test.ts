@@ -214,6 +214,29 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
     expect(await contar("movimiento_caja", m, "and clase = 'ANULACION'")).toBe(2);
   });
 
+  it("devolver con la caja en cierre responde con su motivo (no queda como inesperado) y no escribe nada", async () => {
+    const { m, efectivo, pedido } = await armar();
+    const hecho = await registrarElIngresoDeDinero(d, ctx(m, 5), pedido());
+    if (!hecho.ok) throw new Error(JSON.stringify(hecho.error));
+    const sesion = (
+      await filas<{ id: string }>("select id from sesion_caja where empresa_id = $1", [m.empresa])
+    )[0]?.id as string;
+    const cierre = await d.casosDeUso().iniciarCierre(ctx(m, 6), { sesionId: sesion });
+    expect(cierre.ok).toBe(true);
+    const antes = await contar("movimiento_caja", m);
+    const r = await devolverElIngresoDeDinero(d, ctx(m, 7), {
+      claveDeIdempotencia: randomUUID(),
+      ingresoId: hecho.dato.movimientoDeDineroId,
+      cajaId: m.cajaId,
+      medioDePagoId: efectivo,
+      cuentaDeCobroId: null,
+      importe: "100.00",
+      motivo: "Se devuelve",
+    });
+    expect(codigoDe(r)).toBe("VENTAS_CAJA_EN_CIERRE");
+    expect(await contar("movimiento_caja", m)).toBe(antes);
+  });
+
   it("PERMISOS y empresas: el operador con alcance registra, sin alcance no; otra empresa no usa esta caja ni anula este ingreso", async () => {
     const { m, pedido } = await armar();
     const sinAlcance = await sumarPersona(dueno, m, "OPERADOR", false);
@@ -383,6 +406,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
         quienPago: null,
         anulado: false,
         propioDeHoy: true,
+        deReserva: false,
         devuelto: { moneda: "ARS", monto: "0.00" },
         medios: [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }],
       },
@@ -393,6 +417,7 @@ describe.skipIf(base === null)("pantalla «Ingreso de dinero» de la caja", () =
         quienPago: "Persona de ejemplo",
         anulado: true,
         propioDeHoy: true,
+        deReserva: false,
         devuelto: { moneda: "ARS", monto: "0.00" },
         medios: [{ medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null }],
       },

@@ -1,3 +1,4 @@
+import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
@@ -40,6 +41,11 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
       | "ingresosDeLaSesion"
       | "datosDeIngresos"
     >;
+    /** Qué ingresos son cobros de una estadía (lo implementa la composición con Reservas): desde Caja no se anulan ni se devuelven. */
+    ingresosDeReserva: (
+      empresa: EmpresaId,
+      ingresoIds: readonly string[],
+    ) => Promise<ReadonlySet<string>>;
     arqueos: Pick<RepositorioDeArqueos, "deLaSesion" | "ultimoEfectivoContadoDeLaCaja">;
     mediosDePago: Pick<RepositorioDeMediosDePago, "listar">;
     cuentasDeCobro: Pick<RepositorioDeCuentasDeCobro, "listar">;

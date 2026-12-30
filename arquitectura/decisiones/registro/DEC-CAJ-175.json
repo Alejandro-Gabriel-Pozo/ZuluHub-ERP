@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-175",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Al cobrar: con una caja abierta no se pregunta; con dos se elige; si la sesión es de una jornada anterior se avisa antes en qué caja entra. El servidor controla que se pueda usar.",
+  "que_cambia": "Antes con dos cajas o una de otra jornada no se podía cobrar. Construido en el cobro del mostrador y la mesa; devolver plata no cambia.",
+  "donde": "Dueño 29/12/2026, respuestas de Ventas, punto 29, asentadas en arquitectura/decisiones/autorizaciones-del-dueno.md."
+}
