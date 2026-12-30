@@ -1,3 +1,4 @@
+import type { RepositorioDeSaldos } from "../../saldos_de_partes/publico";
 import type { RepositorioDeSenasFacturadas } from "../persistencia/repositorio-de-senas";
 import type { RepositorioDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
 import type { RepositorioDeFacturaT } from "../persistencia/repositorio-de-factura-t";
@@ -48,6 +49,8 @@ export type TxDeReservas = LecturaDeEstados &
     pendientesDeFacturar: RepositorioDePendientesDeFacturar;
     facturasT: RepositorioDeFacturaT;
     senasFacturadas: RepositorioDeSenasFacturadas;
+    /** Cuánto de una seña ya se descontó en la cuenta del cliente: una descontada no se ofrece anular. */
+    saldos: Pick<RepositorioDeSaldos, "estadoDeAsiento">;
     /** La lista de precios (módulo `tarifas`), para que el precio por tarifa lo calcule el servidor en la misma transacción (`cotizarEnTx`). */
     tarifas: TxDeTarifas["tarifas"];
     /** Lo implementa este módulo para `tarifas` (vincular sucursales). */

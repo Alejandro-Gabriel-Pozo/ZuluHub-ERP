@@ -25,6 +25,10 @@ import {
   crearRepositoriosDeReservas,
   type TxDeReservas,
 } from "../../src/modulos/reservas/publico";
+import {
+  crearRepositorioDeSaldos,
+  type SaldosDb,
+} from "../../src/modulos/saldos_de_partes/publico";
 import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
 import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
 import {
@@ -88,6 +92,7 @@ export function crearEntornoDeReservas(
       tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
       productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
+      saldos: crearRepositorioDeSaldos(db.withTables<SaldosDb>()),
       autorizacion,
     });
   return crearTransacciones<TxDeReservasDePrueba>({

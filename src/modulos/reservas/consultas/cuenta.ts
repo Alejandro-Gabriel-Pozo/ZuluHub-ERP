@@ -229,12 +229,19 @@ async function cobrosConSuOferta(
       .filter((s) => s.factura !== null)
       .map((s) => s.cobroId),
   );
+  // Una seña ya descontada de una deuda de la cuenta no se puede anular (el servidor la rechaza): no se ofrece.
+  const descontadas = new Set<string>();
+  for (const c of todos) {
+    const estado = await tx.saldos.estadoDeAsiento(contexto.empresaId, c.asientoId);
+    if (estado !== null && estado.imputado.unidades !== 0n) descontadas.add(c.cobroId);
+  }
   return todos.map(({ cajaCerrada, ...c }) => ({
     ...c,
     sePuedeAnular:
       !c.anulado &&
       !cajaCerrada &&
       !facturadas.has(c.cobroId) &&
+      !descontadas.has(c.cobroId) &&
       importeDesdeJson(c.devuelto).unidades === 0n,
   }));
 }

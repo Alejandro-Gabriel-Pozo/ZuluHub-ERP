@@ -526,7 +526,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
           [p.e.empresa],
         )
       )[0]?.["id"] as string;
-    const habilitar = async (p: Preparada, parteId: string) => {
+    const habilitar = async (p: Preparada, parteId: string, plazoDias = 30) => {
       // El trabajo autoriza con las reglas reales: la empresa necesita el módulo en su plan.
       const modulos = ["cuenta_corriente", "facturacion", "reservas", "caja", "ventas", "clientes"];
       const { version } = await crearPlanPublicado(m.dueno, { modulos, perillas: {} });
@@ -542,8 +542,8 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       await m.dueno.query("set local session_replication_role = replica");
       await m.dueno.query(
         `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, clave_idempotencia, huella, habilitada_por)
-         values ($1, $2, 30, '1000000.00', gen_random_uuid(), repeat('a', 64), $3)`,
-        [p.e.empresa, parteId, p.e.gerente.personaId],
+         values ($1, $2, $4, '1000000.00', gen_random_uuid(), repeat('a', 64), $3)`,
+        [p.e.empresa, parteId, p.e.gerente.personaId, plazoDias],
       );
       await m.dueno.query("commit");
     };
@@ -707,6 +707,11 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       const parte = await huesped(p);
       await habilitar(p, parte);
       await cargar(p, await emitida(p, aCuenta(p, parte)));
+      // Descontada, la cuenta de la estadía ya no la ofrece anular.
+      const cuenta = valorDe(
+        await h.consultas.cuentaDeLaEstadia(p.e.gerente, { estadiaId: p.estadiaId }),
+      );
+      expect(cuenta.cobros.map((c) => c.sePuedeAnular)).toEqual([false]);
       expect(await devolver(p, cobroId, "500.00")).toEqual({
         ok: false,
         error: "COBRO_YA_DESCONTADO",
@@ -718,6 +723,25 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         ),
       ).toEqual([{ n: 0 }]);
     });
+
+    it.each([1, 30])(
+      "en la cuenta la factura vence a los %i días del plazo del cliente, no el día que se emite",
+      async (plazo) => {
+        const p = await preparar();
+        const parte = await huesped(p);
+        await habilitar(p, parte, plazo);
+        const comprobante = await emitida(p, aCuenta(p, parte));
+        await cargar(p, comprobante);
+        expect(
+          await m.filas(
+            `select (a.vence_el - coalesce(c.fecha_emision, (c.creado_en at time zone 'America/Argentina/Buenos_Aires')::date))::int as dias
+               from asiento_de_saldo a
+               join comprobante c on c.id = $2 where a.parte_id = $1 and a.clase = 'CARGO_DE_FACTURA_A_CUENTA'`,
+            [parte, comprobante],
+          ),
+        ).toEqual([{ dias: plazo }]);
+      },
+    );
 
     it("con un cobro registrado no se puede declarar un importe a cuenta", async () => {
       const p = await preparar();
