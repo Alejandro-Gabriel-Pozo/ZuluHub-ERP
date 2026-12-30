@@ -1,6 +1,3 @@
-import { exigirAccion } from "../../../capacidades/permisos/exigir";
-import { importeDesdeJson } from "../../../primitivas/dinero/importe";
-import { precioUnitarioDesdeTexto } from "../../../primitivas/dinero/precio-unitario";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
@@ -10,13 +7,13 @@ import {
   anularCuentaEnTx,
   cerrarYCobrarEnTx,
   cuentaPorId,
-  lineasDeCuenta,
   REINTENTOS_AL_COBRAR,
   type EntradaDeCobrar,
   type SalidaDeVenderYCobrar,
 } from "../../ventas/publico";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
+import { autorizarElCierreEnCero } from "./cierre-en-cero";
 import {
   claseDeCuenta,
   exigirCuentaUsable,
@@ -79,34 +76,6 @@ export async function liberarLoQueDepende(
     }
   }
   return ok(null);
-}
-
-/**
- * Cerrar en $ 0 una cuenta que el cliente ya vio con importe (se le sacó algo después de mostrarla) pide quien pueda cambiar precios (gerente y administrador de fábrica, delegable): dueño,
- * «si la cuenta ya se le mostró al cliente con importe […] pide autorización» (A-113 p. 33). SUPUESTO de quién autoriza (DEC-VEN-193), hasta que exista la autorización del 25/12 (DEC-AUD-009).
- */
-async function autorizarElCierreEnCero(
-  tx: TxDeSalon,
-  dependencias: DependenciasDeSalon,
-  contexto: ContextoOperativo,
-  entrada: EntradaDeCobrarMesa,
-): Promise<R<null>> {
-  if (importeDesdeJson(entrada.totalEsperado).unidades !== 0n) return ok(null);
-  const { empresaId } = contexto;
-  const vista = await tx.cuentasMostradas.primeraVez(empresaId, entrada.cuentaId);
-  if (vista === null) return ok(null);
-  const lineas = await lineasDeCuenta(tx, empresaId, entrada.cuentaId);
-  const seSacoConImporte = lineas.some(
-    (l) =>
-      l.anuladaEn !== null &&
-      l.anuladaEn >= vista &&
-      precioUnitarioDesdeTexto(l.precioUnitario).unidades > 0n,
-  );
-  if (!seSacoConImporte) return ok(null);
-  const permiso = await exigirAccion(dependencias.reglas, "productos.cambiar_precio", () =>
-    tx.autorizacion.delActor(contexto),
-  );
-  return permiso.ok ? ok(null) : err("CUENTA_MOSTRADA_CON_IMPORTE");
 }
 
 /**

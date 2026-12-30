@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
+import { ESPERA_ANTES_DE_CONFIRMAR_MS } from "../../patrones/useEsperaTrasElAviso";
 import { type Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { restaurarConexion, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
 import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
@@ -63,6 +64,10 @@ describe("CatalogoDeLaMesa: un plato a $ 0", () => {
     await expect.element(confirmar()).toBeVisible();
     expect(alAgregar).not.toHaveBeenCalled();
     expect(await violacionesDeAccesibilidad()).toEqual([]);
+    // El toque rápido de quien venía tocando «Agregar» no confirma lo que nadie leyó.
+    await userEvent.click(confirmar());
+    expect(alAgregar).not.toHaveBeenCalled();
+    await new Promise((listo) => setTimeout(listo, ESPERA_ANTES_DE_CONFIRMAR_MS + 100));
     await userEvent.dblClick(confirmar());
     expect(alAgregar).toHaveBeenCalledTimes(1);
     expect(alAgregar.mock.calls[0]?.[0]).toMatchObject({ productoId: "p-1", confirmaCero: true });

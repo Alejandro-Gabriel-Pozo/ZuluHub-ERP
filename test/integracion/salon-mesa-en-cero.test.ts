@@ -169,4 +169,120 @@ describe.skipIf(base === null)("cerrar una mesa en $ 0", () => {
     await x.sacar(deOchocientos);
     expect((await m.salon.cobrarMesa(x.e.operador, x.cerrar())).ok).toBe(true);
   });
+
+  /** Una mesa mostrada a la que se le sacó el plato de $ 800: quedan los de $ 0. */
+  const mostradaYBajada = async (gratis: number) => {
+    const x = await mundo();
+    const lineas: string[] = [];
+    for (let i = 0; i < gratis; i++) lineas.push(await x.agregar(x.gratis.producto));
+    const deOchocientos = await x.agregar(x.paga.producto);
+    await x.enviar();
+    valorDe(
+      await m.salon.imprimirCuenta(x.e.gerente, {
+        cuentaId: x.cuenta,
+        claveIdempotencia: nuevaClave(),
+        sucursalDeTrabajo: x.e.sucursal,
+      }),
+    );
+    await x.sacar(deOchocientos);
+    return { ...x, lineas };
+  };
+
+  it("dividir no borra lo anulado: la cuenta hija tampoco la cierra en $ 0 el operador", async () => {
+    const x = await mostradaYBajada(2);
+    const division = valorDe(
+      await m.salon.dividirCuenta(x.e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: x.cuenta,
+        partes: 2,
+        asignaciones: x.lineas.map((lineaId, i) => ({
+          lineaId,
+          forma: "ENTERO" as const,
+          parte: i + 1,
+        })),
+        sucursalDeTrabajo: x.e.sucursal,
+      }),
+    );
+    const hija = { ...x.cerrar(), cuentaId: division.cuentas[0]?.cuentaId as string };
+    expect(await m.salon.cobrarMesa(x.e.operador, hija)).toEqual({
+      ok: false,
+      error: "CUENTA_MOSTRADA_CON_IMPORTE",
+    });
+    expect((await m.salon.cobrarMesa(x.e.gerente, hija)).ok).toBe(true);
+  });
+
+  it("unir no borra lo anulado: la mesa que queda, que estaba en $ 0, tampoco la cierra el operador", async () => {
+    const origen = await mostradaYBajada(1);
+    const { e } = origen;
+    const mesaId = nuevoId();
+    const numero = ++proxima;
+    valorDe(
+      await m.salon.crearMesa(e.gerente, {
+        mesaId,
+        sucursalId: e.sucursal,
+        numero,
+        forma: "CUADRADA",
+        tamano: "CHICA",
+        sillas: 4,
+        columna: 1 + ((numero - 1) % 7) * 2,
+        fila: 3,
+      }),
+    );
+    const destino = valorDe(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+    ).cuentaId;
+    valorDe(
+      await m.salon.agregarAlPedido(e.gerente, {
+        cuentaId: destino,
+        lineaId: nuevoId(),
+        productoId: origen.gratis.producto,
+        opcionIds: [],
+        cantidad: "1",
+        confirmaciones: ["VENTA_A_CERO"],
+      }),
+    );
+    valorDe(
+      await m.salon.enviarACocina(e.gerente, {
+        envioId: nuevoId(),
+        cuentaId: destino,
+        claveIdempotencia: nuevaClave(),
+      }),
+    );
+    const cerrarDestino = () => ({ ...origen.cerrar(), cuentaId: destino });
+    valorDe(
+      await m.salon.unirMesas(origen.e.gerente, {
+        unionId: nuevoId(),
+        cuentaDestinoId: destino,
+        cuentaOrigenId: origen.cuenta,
+        clave: nuevaClave(),
+        sucursalDeTrabajo: origen.e.sucursal,
+      }),
+    );
+    expect(await m.salon.cobrarMesa(origen.e.operador, cerrarDestino())).toEqual({
+      ok: false,
+      error: "CUENTA_MOSTRADA_CON_IMPORTE",
+    });
+    expect((await m.salon.cobrarMesa(origen.e.gerente, cerrarDestino())).ok).toBe(true);
+  });
+
+  it("una mesa que siempre estuvo en $ 0 la cierra el operador, también dividida", async () => {
+    const x = await mundo();
+    const uno = await x.agregar(x.gratis.producto);
+    const dos = await x.agregar(x.gratis.producto);
+    await x.enviar();
+    const division = valorDe(
+      await m.salon.dividirCuenta(x.e.gerente, {
+        divisionId: nuevoId(),
+        cuentaId: x.cuenta,
+        partes: 2,
+        asignaciones: [
+          { lineaId: uno, forma: "ENTERO", parte: 1 },
+          { lineaId: dos, forma: "ENTERO", parte: 2 },
+        ],
+        sucursalDeTrabajo: x.e.sucursal,
+      }),
+    );
+    const hija = { ...x.cerrar(), cuentaId: division.cuentas[0]?.cuentaId as string };
+    expect((await m.salon.cobrarMesa(x.e.operador, hija)).ok).toBe(true);
+  });
 });

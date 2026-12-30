@@ -408,6 +408,8 @@ describe.skipIf(base === null)(
       await pagina.getByText("La mesa no tiene pedido").waitFor();
       await pagina.getByRole("button", { name: /^Cortesía/ }).click();
       await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
+      // El toque rápido no confirma lo que nadie leyó: la espera del aviso.
+      await pagina.waitForTimeout(600);
       await pagina.getByRole("button", { name: "Confirmar", exact: true }).click();
       await pagina.getByRole("heading", { name: "Para enviar" }).waitFor();
       await enviarYRecargar();

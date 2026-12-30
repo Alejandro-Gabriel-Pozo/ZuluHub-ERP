@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { useEnLinea } from "../../patrones/useEnLinea";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import type { TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { ConfirmarVentaACero } from "../venta/ConfirmarVentaACero.cliente";
 import type { LineaElegida } from "../venta/HojaDeProducto.cliente";
@@ -39,6 +40,8 @@ export function useConfirmarPlatoACero(
     nombre: string;
     total: string;
   }> | null>(null);
+  // «Confirmar» aparece donde se estaba tocando «Agregar»: la espera del cobro ignora el toque rápido de quien todavía no leyó el aviso.
+  const recienAbierto = useEsperaTrasElAviso(porConfirmar);
 
   const elegir = (producto: ProductoDeLaVenta, linea: LineaElegida) => {
     if (!puedeSerACero(producto)) {
@@ -65,6 +68,7 @@ export function useConfirmarPlatoACero(
         lineasACero={[{ lineaId: "plato", nombre: porConfirmar.nombre }]}
         textos={textos}
         alConfirmar={() => {
+          if (recienAbierto()) return;
           setPorConfirmar(null);
           agregar({ ...porConfirmar.linea, confirmaCero: true });
         }}
