@@ -1,20 +1,12 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
-import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import {
   definirLosArmadosDeLaHabitacion,
   verLosArmadosDeLasHabitaciones,
   type ArmadosDeLasHabitacionesParaLaPantalla,
 } from "../../../src/composicion/armados-web";
-import {
-  bloquearLaHabitacion,
-  cambiarDeHabitacion,
-  levantarElBloqueo,
-  verLosBloqueos,
-  type BloqueosParaLaPantalla,
-} from "../../../src/composicion/bloqueos-web";
 import {
   crearLaReserva,
   verLaCargaDeReserva,
@@ -44,7 +36,6 @@ import {
 } from "../../../src/composicion/reservas-web";
 import {
   RUTA_DE_ARMADOS,
-  RUTA_DE_BLOQUEOS,
   RUTA_DE_CALENDARIO,
   RUTA_DE_HABITACIONES,
   RUTA_DE_TIPOS_DE_HABITACION,
@@ -54,7 +45,6 @@ import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { pedidoDeLaReserva } from "./pedido-de-reserva";
 import { textoDe, textosDe } from "./formularios-de-caja";
-import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -96,14 +86,6 @@ export async function cargarLasHabitaciones(
   return sucursal.ok ? verLasHabitaciones(dependencias, contexto, sucursal.dato) : sucursal;
 }
 
-/** Los bloqueos de la sucursal de trabajo (vigentes y levantados) y las habitaciones que se ofrecen para bloquear. */
-export async function cargarLosBloqueos(
-  contexto: ContextoOperativo,
-): Promise<Respuesta<BloqueosParaLaPantalla>> {
-  const sucursal = await sucursalDeTrabajo(contexto);
-  return sucursal.ok ? verLosBloqueos(dependencias, contexto, sucursal.dato) : sucursal;
-}
-
 /** El calendario de la sucursal de trabajo para el rango del pedido (la semana o el mes; sin pedido, el de hoy). Del pedido solo se toman la vista y el día: el rango lo fija la composición. */
 export async function cargarElCalendario(
   contexto: ContextoOperativo,
@@ -141,7 +123,10 @@ const CAMPOS_DE_LA_CAPACIDAD = [
 ] as const;
 
 /** Solo los campos nombrados, como texto (lo que falta queda vacío y lo rechaza la composición). */
-const campos = (datos: FormData | undefined, nombres: readonly string[]): Record<string, string> =>
+export const campos = (
+  datos: FormData | undefined,
+  nombres: readonly string[],
+): Record<string, string> =>
   Object.fromEntries(
     nombres.map((nombre) => [nombre, datos === undefined ? "" : textoDe(datos, nombre)]),
   );
@@ -161,20 +146,6 @@ export async function enLaSucursal(
   if (!respuesta.ok) return { error: respuesta.error };
   for (const ruta of rutas) revalidatePath(ruta);
   return { error: null };
-}
-
-/** Como `enLaSucursal`, pero un rechazo por permiso dice cuál de esos falta. */
-function nombrandoElPermiso(
-  acciones: readonly ClaveAccion[],
-  hacer: (contexto: ContextoOperativo, sucursalId: string) => Promise<Respuesta<unknown>>,
-  rutas: readonly string[],
-): Promise<ResultadoDeAccion> {
-  return enLaSucursal(async (contexto, sucursalId) => {
-    const r = await hacer(contexto, sucursalId);
-    return r.ok
-      ? r
-      : { ok: false, error: await errorConElPermisoQueFalta(contexto, r.error, acciones) };
-  }, rutas);
 }
 
 export function darDeAltaElTipo(
@@ -296,48 +267,6 @@ export function reactivarLaHabitacionDeReservas(
 ): Promise<ResultadoDeAccion> {
   return enLaSucursal((contexto, sucursalId) =>
     reactivarLaHabitacion(dependencias, contexto, sucursalId, { habitacionId, versionEsperada }),
-  );
-}
-
-/** Bloquea una habitación de la sucursal por noches; la clave de creación la fija la página. */
-export function bloquearLaHabitacionDeReservas(
-  claveDeCreacion: string,
-  datos: FormData,
-): Promise<ResultadoDeAccion> {
-  return nombrandoElPermiso(
-    ["bloqueos.crear", "estadias.ver"],
-    (contexto, sucursalId) =>
-      bloquearLaHabitacion(dependencias, contexto, sucursalId, {
-        claveDeCreacion,
-        ...campos(datos, ["habitacionId", "desde", "hasta", "motivo", "reservasAceptadas"]),
-      }),
-    [RUTA_DE_BLOQUEOS],
-  );
-}
-
-/** Levanta el bloqueo desde hoy; repetirlo es éxito sin escribir. */
-export function levantarElBloqueoDeReservas(bloqueoId: string): Promise<ResultadoDeAccion> {
-  return nombrandoElPermiso(
-    ["bloqueos.levantar"],
-    (contexto, sucursalId) => levantarElBloqueo(dependencias, contexto, sucursalId, { bloqueoId }),
-    [RUTA_DE_BLOQUEOS],
-  );
-}
-
-/** Cambia de habitación una reserva que quedó bajo un bloqueo; la estadía y la versión las ligó la página. */
-export function cambiarDeHabitacionDeReservas(
-  estadiaId: string,
-  versionEsperada: number,
-  datos: FormData,
-): Promise<ResultadoDeAccion> {
-  return enLaSucursal(
-    (contexto, sucursalId) =>
-      cambiarDeHabitacion(dependencias, contexto, sucursalId, {
-        estadiaId,
-        versionEsperada,
-        ...campos(datos, ["habitacionId"]),
-      }),
-    [RUTA_DE_BLOQUEOS],
   );
 }
 

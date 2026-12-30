@@ -450,18 +450,19 @@
   height: calc(var(--fila) - 26px);
 }
 
-.pista[data-con-franja="si"] .barra:not([data-bloqueo]) .linea-dos {
-  display: none;
-}
-
 .pista[data-con-franja="si"] .barra[data-bloqueo="si"] {
   top: calc(var(--fila) - 21px);
   height: 19px;
   font-size: var(--tipo-tamano-chico);
 }
 
-.pista[data-con-franja="si"] .barra[data-bloqueo="si"] .linea-dos {
-  display: none;
+/* La segunda línea no entra: no se ve, pero se sigue leyendo. */
+.pista[data-con-franja="si"] .barra .linea-dos {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .barra[data-apagada="si"] {

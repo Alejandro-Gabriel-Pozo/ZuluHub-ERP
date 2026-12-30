@@ -8,8 +8,6 @@ import {
   leerElPedidoDeLosArmadosDeLaHabitacion,
   leerElPedidoDeUnaCama,
   leerElPedidoDeUnArmado,
-  leerElPedidoDeCrearBloqueo,
-  leerElPedidoDeUnBloqueo,
   leerElPedidoDeCrearHabitacion,
   leerElPedidoDeCrearTipo,
   leerElPedidoDeDarDeBaja,
@@ -19,6 +17,7 @@ import {
   leerElPedidoDeUnaHabitacion,
   leerElPedidoDeUnTipo,
 } from "./entradas-de-reservas";
+import { leerElPedidoDeCrearBloqueo, leerElPedidoDeUnBloqueo } from "./entradas-de-bloqueos";
 
 const UNO = "11111111-1111-4111-8111-111111111111";
 const DOS = "22222222-2222-4222-8222-222222222222";

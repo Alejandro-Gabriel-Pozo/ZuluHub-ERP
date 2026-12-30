@@ -11,8 +11,6 @@ import {
 } from "../../../servidor/armados-de-reservas";
 import {
   avisarSiElHuespedYaSeAlojo,
-  bloquearLaHabitacionDeReservas,
-  cambiarDeHabitacionDeReservas,
   cambiarElEstadoDelTipo,
   cambiarElTipoDeLaHabitacion,
   cambiarLaCapacidadDelTipo,
@@ -23,7 +21,6 @@ import {
   definirLosArmadosDeLaHabitacionDeReservas,
   guardarElTipo,
   guardarLaHabitacion,
-  levantarElBloqueoDeReservas,
   reactivarLaHabitacionDeReservas,
 } from "../../../servidor/reservas";
 import {
@@ -169,33 +166,6 @@ export async function reactivarHabitacionAccion(
 ): Promise<ResultadoDeAccion> {
   void previo;
   return reactivarLaHabitacionDeReservas(habitacionId, versionEsperada);
-}
-
-export async function crearBloqueoAccion(
-  claveDeCreacion: string,
-  previo: ResultadoDeAccion,
-  datos: FormData,
-): Promise<ResultadoDeAccion> {
-  void previo;
-  return bloquearLaHabitacionDeReservas(claveDeCreacion, datos);
-}
-
-export async function levantarBloqueoAccion(
-  bloqueoId: string,
-  previo: ResultadoDeAccion,
-): Promise<ResultadoDeAccion> {
-  void previo;
-  return levantarElBloqueoDeReservas(bloqueoId);
-}
-
-export async function cambiarDeHabitacionAccion(
-  estadiaId: string,
-  versionEsperada: number,
-  previo: ResultadoDeAccion,
-  datos: FormData,
-): Promise<ResultadoDeAccion> {
-  void previo;
-  return cambiarDeHabitacionDeReservas(estadiaId, versionEsperada, datos);
 }
 
 export async function crearArmadoAccion(

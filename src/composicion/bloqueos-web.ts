@@ -6,7 +6,7 @@ import {
   leerElPedidoDeCambiarDeHabitacion,
   leerElPedidoDeCrearBloqueo,
   leerElPedidoDeUnBloqueo,
-} from "./entradas-de-reservas";
+} from "./entradas-de-bloqueos";
 import {
   accionDeReservas,
   respuestaGenericaDeReservas,
