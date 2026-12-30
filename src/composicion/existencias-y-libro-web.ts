@@ -57,6 +57,8 @@ export type MovimientoParaLaPantalla = Readonly<{
   clase: string;
   motivo: string;
   hechoEn: string;
+  /** Solo si se cargó con fecha pasada: cuándo se registró (DEC-STK-042). `null` en el resto. */
+  registradoConFechaPasada: string | null;
   /** Correo de quien lo registró; `null` si identidad no deja verlo. */
   quien: string | null;
   articuloId: string;
@@ -255,6 +257,7 @@ export function movimientosDelDeposito(
         clase: m.clase,
         motivo: m.motivo,
         hechoEn: m.hechoEn.toISOString(),
+        registradoConFechaPasada: m.fechaPasada ? m.registradoEn.toISOString() : null,
         quien: correos.get(m.registradoPor) ?? null,
         articuloId: m.articuloId,
         nombre: m.nombre,

@@ -273,8 +273,14 @@ function esParametroValido(nombre: string, valor: unknown): valor is string {
   if (PARAMETROS_QUE_SON_FECHA.includes(nombre)) return esFechaPublica(valor);
   if (PARAMETROS_QUE_SON_POSICION.includes(nombre)) return esPosicionPublica(valor);
   if (nombre === "saldo") return typeof valor === "string" && FORMA_DE_SALDO.test(valor);
+  if (nombre === "cantidadDeStock") {
+    return typeof valor === "string" && FORMA_DE_CANTIDAD.test(valor);
+  }
   return esImporteValido(valor);
 }
+
+/** Una cantidad de stock: texto decimal sin signo, con hasta cuatro decimales (la escala del libro). */
+const FORMA_DE_CANTIDAD = /^(0|[1-9][0-9]{0,13})(\.[0-9]{1,4})?$/;
 
 /** `saldo` es el único importe que puede ser negativo (lo que quedaría en la caja): pesos con hasta dos decimales y signo opcional. */
 const FORMA_DE_SALDO = /^-?(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/;

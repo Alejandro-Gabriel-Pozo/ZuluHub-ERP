@@ -123,6 +123,9 @@ describe("registrarElMovimiento", () => {
         entrada: {
           clave: CLAVE,
           depositoId: D1,
+          avisarParecida: true,
+          confirmaFechaPasada: false,
+          confirmaParecida: false,
           motivo: "COMPRA",
           detalle: undefined,
           renglones: [

@@ -78,6 +78,10 @@ export type ErrorDeStock =
   | Readonly<{ error: "LOTE_VENCIDO_SIN_CONFIRMAR"; fecha: string }>
   /** La carga inicial sobre un depósito que ya tiene existencia: es un AVISO (nada se escribió); confirmar con `confirmaExistenciaPrevia` la registra igual (P-8). */
   | Readonly<{ error: "YA_HAY_EXISTENCIA" }>
+  /** La carga a mano es de un día anterior (DEC-STK-042): AVISO (nada se escribió); se confirma con `confirmaFechaPasada`. `conteo`: el día del último conteo aplicado desde ese día, o `null`. */
+  | Readonly<{ error: "FECHA_PASADA_SIN_CONFIRMAR"; conteo: string | null }>
+  /** Hay una entrada reciente del mismo artículo (DEC-STK-036): AVISO; se confirma con `confirmaParecida`. */
+  | Readonly<{ error: "ENTRADA_PARECIDA"; cantidad: string; fecha: string }>
   // conteos
   | "CONTEO_NO_ENCONTRADO"
   | "CONTEO_EN_CURSO"

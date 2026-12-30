@@ -928,6 +928,19 @@
       "decision": "DEC-CCL-041"
     }
   },
+  "ventas.error.cuenta_mostrada_con_importe": {
+    "porDefecto": "La cuenta ya se mostró con importe. Pedile a gerencia que la cierre.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-cobrar.ts",
+        "nombre": "traducirErrorDeCobrar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-193"
+    }
+  },
   "ventas.error.venta_a_cero_a_cuenta": {
     "porDefecto": "No se puede cargar a cuenta una venta de $0.",
     "usos": [

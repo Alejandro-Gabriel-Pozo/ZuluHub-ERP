@@ -202,6 +202,16 @@ export async function haySenaSinResolver(
   });
 }
 
+/** ¿La estadía tiene alguna retención o «a favor» vigente? Se anulan desde su cuenta: tiene que seguir teniendo acceso. */
+export async function haySenaResuelta(
+  tx: Pick<TxDeReservas, "cobrosDeEstadia">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<boolean> {
+  const todas = await tx.cobrosDeEstadia.resolucionesDeLaEstadia(contexto.empresaId, estadiaId);
+  return todas.some((r) => !r.anulada);
+}
+
 /** ¿El cobro tiene una retención o un «a favor» vigente? Con eso no se anula. */
 export async function tieneResolucion(
   tx: Pick<TxDeReservas, "cobrosDeEstadia">,

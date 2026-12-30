@@ -66,6 +66,10 @@ export async function registrarEntradaOSalidaDeStock(
           "confirmar",
           // «Cargar igual» del aviso de lote vencido (DEC-STK-039): sin este campo el aviso volvería una y otra vez.
           "confirmarVencido",
+          // La fecha y la confirmación de sus avisos (DEC-STK-042 y DEC-STK-036): sin ellas la carga quedaría con la fecha de hoy en silencio.
+          "fecha",
+          "confirmarFecha",
+          "confirmarParecida",
         ]),
       });
     }),

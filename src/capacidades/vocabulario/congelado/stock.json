@@ -634,5 +634,49 @@
     "fuente": {
       "decision": "DEC-STK-039"
     }
+  },
+  "stock.formulario.fecha": {
+    "porDefecto": "Fecha",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-045"
+    }
+  },
+  "stock.carga_a_mano.fecha_pasada": {
+    "porDefecto": "Cargado con fecha pasada",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-042"
+    }
+  },
+  "stock.carga_a_mano.conteo_posterior": {
+    "porDefecto": "Hay un conteo del {fecha}. Puede que esto ya esté contado.",
+    "marcadores": ["fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-042"
+    }
+  },
+  "stock.carga_a_mano.parecida": {
+    "porDefecto": "Ya hay una entrada parecida: {cantidadDeStock} el {fecha}.",
+    "marcadores": ["cantidadDeStock", "fecha"],
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-045"
+    }
+  },
+  "stock.carga_a_mano.suman_solos": {
+    "porDefecto": "Recibir la compra y anular el ticket ya suman solos.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-036"
+    }
+  },
+  "stock.carga_a_mano.registrar_igual": {
+    "porDefecto": "Registrar igual",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-045"
+    }
   }
 }

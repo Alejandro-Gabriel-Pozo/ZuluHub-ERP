@@ -22,6 +22,7 @@ import {
   type ValoresDeLaSalida,
 } from "./modelo-de-salida-de-dinero";
 import { useEnvioDeCaja } from "./useEnvioDeCaja";
+import { nombreDelMedioDelIngreso, type MedioDelIngreso } from "./modelo-de-ingreso-de-dinero";
 
 /** Lo que el servidor devolvió al registrar: con eso se arma el resultado y se ofrece anular. */
 export type SalidaRegistrada = Readonly<{
@@ -34,6 +35,8 @@ export type PropsDeFormularioDeSalidaDeDinero = Readonly<{
   cajaId: string;
   /** El medio efectivo de la sesión abierta (sale de las líneas de la sesión: lo valida el servidor). */
   medioDePagoId: string;
+  /** Los medios activos con las cuentas de la sucursal que admiten; vacío: solo el efectivo de la caja. */
+  medios?: readonly MedioDelIngreso[] | undefined;
   /** Los códigos de categoría que el dominio deja elegir (la página los lee; acá solo se les pone su texto). */
   categorias: readonly string[];
   /** Las categorías que llevan rubro y sucursal imputada (la página las lee del dominio): con ellas aparecen «Rubro» y «Sucursal»; con las otras, no. */
@@ -64,13 +67,13 @@ function leerLaRespuesta(dato: unknown): { movimientoId: string; sinIdentificar:
 
 /**
  * «Salida de dinero» (maqueta M2 `salida-de-dinero.html`): categoría, importe, motivo, quién recibió (un nombre, opcional) y referencia (opcional); con una categoría de gasto, además el rubro
- * (obligatorio) y la sucursal a la que se imputa (precargada con la de la caja; DEC-COM-053). Sin rubros cargados el selector queda vacío y el botón apagado, con el aviso «Todavía no hay rubros de gasto.» (solo si puede verlos) y, si puede administrarlos, el enlace «Agregar rubro» a Compras (DEC-CAJ-119): no se crean rubros desde acá. Solo efectivo (SUPUESTO, DEC-VEN-008: la maqueta no trae otro
- * medio). Registra y advierte; no impide: si supera el efectivo se registra igual, sin tope dibujado. El envío es idempotente por intento (ver `useEnvioDeCaja`): el doble toque en «Registrar salida» es
+ * (obligatorio) y la sucursal a la que se imputa (precargada con la de la caja; DEC-COM-053). Sin rubros cargados el selector queda vacío y el botón apagado, con el aviso «Todavía no hay rubros de gasto.» (solo si puede verlos) y, si puede administrarlos, el enlace «Agregar rubro» a Compras (DEC-CAJ-119): no se crean rubros desde acá. Sale por cualquier medio activo (DEC-CAJ-166); de entrada, el efectivo de la caja. Registra y advierte; no impide: si supera el efectivo se registra igual, sin tope dibujado. El envío es idempotente por intento (ver `useEnvioDeCaja`): el doble toque en «Registrar salida» es
  * una sola salida. El servidor decide el permiso, la caja abierta y la categoría; su rechazo se muestra como viene (el genérico).
  */
 export function FormularioDeSalidaDeDinero({
   cajaId,
   medioDePagoId,
+  medios = [],
   categorias,
   categoriasConRubro,
   rubros,
@@ -96,6 +99,8 @@ export function FormularioDeSalidaDeDinero({
       if (ultima.current !== null) alRegistrar(ultima.current);
     },
   );
+  const medioElegido = valores.medioDePagoId === "" ? medioDePagoId : valores.medioDePagoId;
+  const medio = medios.find((m) => m.medioDePagoId === medioElegido);
   const aviso = useAvisoDeEfectivoNegativo(rechazo, valores);
   const cambiar = (cambio: Partial<ValoresDeLaSalida>) => {
     setValores((anteriores) => ({ ...anteriores, ...cambio }));
@@ -124,6 +129,35 @@ export function FormularioDeSalidaDeDinero({
       motivoQueNoPuede={envio.motivoQueNoPuede}
       conCambiosSinGuardar={hayCambios(valores, vacia)}
     >
+      {medios.length > 1 ? (
+        <Selector
+          dato="medio-de-cobro"
+          etiqueta={texto({}, "ventas.cobro.medio")}
+          valor={medioElegido}
+          alCambiar={(nuevo) => {
+            cambiar({ medioDePagoId: nuevo, cuentaDeCobroId: "" });
+          }}
+          opciones={medios.map((m) => ({
+            valor: m.medioDePagoId,
+            etiqueta: nombreDelMedioDelIngreso(m),
+          }))}
+          textoDeElegir={texto({}, "selector.elegir_una_opcion")}
+          deshabilitado={ocupado}
+        />
+      ) : null}
+      {medio === undefined || medio.cuentas.length === 0 ? null : (
+        <Selector
+          dato="cuenta-de-cobro"
+          etiqueta={texto({}, "ventas.cobro.cuenta_de_cobro")}
+          valor={valores.cuentaDeCobroId}
+          alCambiar={(cuentaDeCobroId) => {
+            cambiar({ cuentaDeCobroId });
+          }}
+          opciones={medio.cuentas.map((c) => ({ valor: c.cuentaDeCobroId, etiqueta: c.nombre }))}
+          textoDeElegir={texto({}, "selector.elegir_una_opcion")}
+          deshabilitado={ocupado}
+        />
+      )}
       <Selector
         dato="categoria-de-salida-de-dinero"
         etiqueta={texto({}, "caja.salida.campo.categoria")}

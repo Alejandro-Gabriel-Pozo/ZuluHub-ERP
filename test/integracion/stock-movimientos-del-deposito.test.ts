@@ -193,11 +193,13 @@ describe.skipIf(base === null)("stock: movimientos de un depósito", () => {
       "cantidad",
       "clase",
       "esAnulacion",
+      "fechaPasada",
       "hechoEn",
       "motivo",
       "movimientoId",
       "nombre",
       "numero",
+      "registradoEn",
       "registradoPor",
       "unidadId",
     ]);
