@@ -1478,7 +1478,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-STK-044"
+      "decision": "DEC-STK-047"
     }
   },
   "roles.accion.pedidos_de_pago.enviar": {

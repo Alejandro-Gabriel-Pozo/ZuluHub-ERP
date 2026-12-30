@@ -31,7 +31,7 @@ export const CLAVES_DE_ERRORES_DE_STOCK = {
   // Cobrar un producto que controla stock en una sucursal sin depósito «de venta» (DEC-STK-016): el motivo, para que se pueda corregir.
   STOCK_SIN_DEPOSITO_DE_VENTA: "stock.error.sin_deposito_de_venta",
   STOCK_ACCION_NO_PERMITIDA: "stock.error.sin_permiso",
-  // La descarga a Excel trae más filas que el tope de un archivo (DEC-STK-045).
+  // La descarga a Excel trae más filas que el tope de un archivo (DEC-STK-048).
   STOCK_EXPORTACION_DEMASIADO_GRANDE: "stock.error.exportacion_demasiado_grande",
 } as const satisfies Record<string, ClaveDeTexto>;
 

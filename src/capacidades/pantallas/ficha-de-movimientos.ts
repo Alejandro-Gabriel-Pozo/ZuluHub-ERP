@@ -27,8 +27,8 @@ const SIGUIENTE_YA_APROBADO = {
 } as const;
 const DESCARGA_A_EXCEL = {
   decidio:
-    "textos ya aprobados por el dueño que se reutilizan para la descarga a Excel (DEC-STK-045, pendiente de su OK)",
-  donde: "arquitectura/decisiones/registro/DEC-STK-045.json",
+    "textos ya aprobados por el dueño que se reutilizan para la descarga a Excel (DEC-STK-048, pendiente de su OK)",
+  donde: "arquitectura/decisiones/registro/DEC-STK-048.json",
 } as const;
 const USO_DE_LA_TARJETA = "modelo-de-movimientos.ts (rótulo de la tarjeta)";
 

@@ -7,7 +7,7 @@ import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
  */
 const FUENTE = { decision: "DEC-IDE-002" } as const;
 const FUENTE_DE_LA_COBERTURA = { decision: "DEC-STK-027" } as const;
-const FUENTE_DE_LA_EXPORTACION = { decision: "DEC-STK-044" } as const;
+const FUENTE_DE_LA_EXPORTACION = { decision: "DEC-STK-047" } as const;
 
 export const TEXTOS_DE_ACCIONES_DE_STOCK = {
   "roles.accion.stock.ver": nombreDeAccionDeRol("Ver el stock", undefined, FUENTE),

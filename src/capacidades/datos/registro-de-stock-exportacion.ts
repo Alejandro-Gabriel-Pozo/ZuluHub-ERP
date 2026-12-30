@@ -9,7 +9,7 @@ const EXPORTAR_EL_STOCK = ["stock.exportar", "stock.ver"] as const;
 const DE_LA_DESCARGA = (para: string): Proposito => ({
   para,
   fuente:
-    "Pedernal-docs/11-especificaciones/informes-de-caja-y-ventas-exportables.md §9 (rama diseno/informes-de-caja-y-ventas: períodos de hasta 12 meses, como Compras) y DEC-STK-045 (movimientos de stock); quién: stock.exportar (gerente y administrador, DEC-STK-044); «Desde» y «Hasta» son las claves genéricas de listados",
+    "Pedernal-docs/11-especificaciones/informes-de-caja-y-ventas-exportables.md §9 (rama diseno/informes-de-caja-y-ventas: períodos de hasta 12 meses, como Compras) y DEC-STK-048 (movimientos de stock); quién: stock.exportar (gerente y administrador, DEC-STK-047); «Desde» y «Hasta» son las claves genéricas de listados",
 });
 
 export const DATOS_DE_STOCK_EXPORTACION = {
