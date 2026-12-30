@@ -835,5 +835,345 @@
     "fuente": {
       "decision": "DEC-CVC-039"
     }
+  },
+  "ventas_cargadas.cobros.titulo": {
+    "porDefecto": "Cobros de esta factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.elegir": {
+    "porDefecto": "Elegir cobros",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.para_vincular": {
+    "porDefecto": "Cobros para vincular",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.vincular": {
+    "porDefecto": "Vincular",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.tipo": {
+    "porDefecto": "Tipo de cobro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.ingreso_de_dinero": {
+    "porDefecto": "Ingreso de dinero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.ticket": {
+    "porDefecto": "Ticket",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.ticket_numero": {
+    "porDefecto": "Ticket {numero}",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    },
+    "marcadores": ["numero"]
+  },
+  "ventas_cargadas.cobros.ya_esta_en": {
+    "porDefecto": "Ya está en la factura {numero}",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    },
+    "marcadores": ["numero"]
+  },
+  "ventas_cargadas.cobros.buscar": {
+    "porDefecto": "Buscar por número o importe",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.sin_cobros": {
+    "porDefecto": "Sin cobros vinculados: elegí el medio de pago.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.queda_sin_cobro": {
+    "porDefecto": "Esta factura queda sin cobro vinculado hasta que se registre el cobro.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-015"
+    }
+  },
+  "ventas_cargadas.cobros.medio_derivado": {
+    "porDefecto": "Sale de los cobros vinculados.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.diferencia_contra_la_caja": {
+    "porDefecto": "Diferencia contra la caja",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.vinculados": {
+    "porDefecto": "Cobros vinculados",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.cobros.seleccionado": {
+    "porDefecto": "Seleccionado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.cobros.total_de_la_factura": {
+    "porDefecto": "Total de la factura",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.cobros.diferencia": {
+    "porDefecto": "Diferencia",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.cobros.desvincular": {
+    "porDefecto": "Desvincular",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.cobros.suma": {
+    "porDefecto": "Suma de cobros",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.cobros.vacio": {
+    "porDefecto": "No hay cobros para vincular.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.cobros.unico_sin_corregir": {
+    "porDefecto": "Para cambiar el único cobro, anulá el comprobante y cargalo de nuevo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.lista.sin_cobro_vinculado": {
+    "porDefecto": "Sin cobro vinculado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-comprobantes-cargados.ts",
+        "nombre": "textosDeComprobantesCargados"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-012"
+    }
+  },
+  "ventas_cargadas.error.cobro_ya_vinculado": {
+    "porDefecto": "Ese cobro ya está en otra factura. Elegí otro.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.error.cobro_en_nota_de_credito": {
+    "porDefecto": "A una nota de crédito no se le vinculan cobros. Vinculalo a la factura.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
+  "ventas_cargadas.error.unico_cobro": {
+    "porDefecto": "Para cambiar el único cobro, corregí la factura.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
   }
 }

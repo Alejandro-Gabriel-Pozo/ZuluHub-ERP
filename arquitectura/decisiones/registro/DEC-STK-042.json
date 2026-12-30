@@ -5,6 +5,6 @@
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
   "decision": "Cargar con fecha pasada avisa y deja, marcado «Cargado con fecha pasada», con las dos fechas; si hay un conteo posterior: «Hay un conteo del (fecha). Puede que esto ya esté contado.»",
-  "que_cambia": "No cambia conteos aplicados ni costos ya calculados. Sin construir.",
+  "que_cambia": "No cambia conteos aplicados ni costos ya calculados. Construido en Entrada y Salida a mano (SUPUESTO: Transferir, Ajustar y la carga inicial siguen con la fecha del momento; sin límite de antigüedad; un conteo del mismo día también avisa).",
   "donde": "Dueño 29/12/2026, acta A-118, 58."
 }

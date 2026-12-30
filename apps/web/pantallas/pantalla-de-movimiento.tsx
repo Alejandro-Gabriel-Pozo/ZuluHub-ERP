@@ -12,6 +12,8 @@ import {
 import { cargarLasOpcionesDeMovimiento } from "../servidor/movimientos-de-stock";
 import { puedeEnStock } from "../servidor/ofertas-de-stock";
 import { ErrorDelDetalle } from "../ui/patrones/ErrorDelDetalle";
+import { RUTA_DE_RECIBIR } from "../ui/plantillas/compras/rutas-de-compras";
+import { RUTA_DE_TICKETS_DEL_DIA } from "../ui/plantillas/venta/rutas-de-venta";
 import { FormularioDeMovimiento } from "../ui/plantillas/stock/movimientos/FormularioDeMovimiento.cliente";
 import {
   opcionesDeArticulo,
@@ -83,6 +85,7 @@ export function pantallaDeMovimiento(tipo: TipoDeMovimiento, movimientoId: strin
             lote: textoDe("lotes.lote.lote"),
             vence: textoDe("stock.lotes.vence"),
             detalle: textoDe("stock.accion.detalle"),
+            fecha: textoDe("stock.formulario.fecha"),
             enviar: textoDe(tipo === "ANULAR" ? "stock.accion.anular" : "stock.accion.registrar"),
             cancelar: textoDe("catalogo.accion.cancelar"),
           }}
@@ -93,6 +96,19 @@ export function pantallaDeMovimiento(tipo: TipoDeMovimiento, movimientoId: strin
             textoDe,
           )}
           sentidos={opcionesDeSentido(textoDe)}
+          aviso={{
+            sumanSolos: textoDe("stock.carga_a_mano.suman_solos"),
+            corregirLaFecha: textoDe("stock.lote_vencido.corregir"),
+            confirmar: textoDe(
+              tipo === "SALIDA"
+                ? "stock.carga_a_mano.registrar_igual"
+                : "stock.lote_vencido.cargar",
+            ),
+            accesos: [
+              { href: RUTA_DE_RECIBIR, etiqueta: textoDe("compras.recepcion.recibir") },
+              { href: RUTA_DE_TICKETS_DEL_DIA, etiqueta: textoDe("ventas.tickets.menu") },
+            ],
+          }}
           hrefDeCancelar={RUTAS_DE_MOVIMIENTOS.lista}
           puedeEnviar={await puedeEnStock(contexto, permiso)}
         />
