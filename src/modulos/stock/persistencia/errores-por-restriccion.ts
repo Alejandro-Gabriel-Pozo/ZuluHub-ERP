@@ -16,6 +16,7 @@ export const ERRORES_DE_STOCK_POR_RESTRICCION: Readonly<Record<string, string>> 
   deposito_de_venta_ck: "USO_NO_VENDIBLE",
   deposito_nombre_uk: "NOMBRE_DUPLICADO",
   deposito_de_venta_uk: "YA_HAY_DEPOSITO_DE_VENTA",
+  auditoria_empresa_sin_descontar_resuelto_uk: "PENDIENTE_YA_RESUELTO",
   deposito_identidad_inmutable: "NO_TRADUCIDA",
   deposito_uso_inmutable: "NO_TRADUCIDA",
   deposito_con_existencia: "DEPOSITO_CON_EXISTENCIA",

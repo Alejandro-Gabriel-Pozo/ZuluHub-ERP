@@ -24,6 +24,7 @@ import { TEXTOS_DE_RESERVAS } from "./catalogo-reservas";
 import { TEXTOS_DE_SALON } from "./catalogo-salon";
 import { TEXTOS_DE_SESION_Y_EMPRESA } from "./catalogo-sesion-y-empresa";
 import { TEXTOS_DE_STOCK } from "./catalogo-stock";
+import { TEXTOS_DE_STOCK_SIN_DESCONTAR } from "./catalogo-stock-sin-descontar";
 import { TEXTOS_DE_ADMINISTRACION } from "./catalogo-administracion";
 import { TEXTOS_DE_USUARIOS } from "./catalogo-usuarios";
 import { TEXTOS_DE_VENTAS } from "./catalogo-ventas";
@@ -56,6 +57,7 @@ const PARTES: ReadonlyArray<readonly [string, object]> = [
   ["venta_sin_emision", TEXTOS_DE_VENTA_SIN_EMISION],
   ["venta_sin_emision-importar", TEXTOS_DE_VENTA_SIN_EMISION_IMPORTAR],
   ["stock", TEXTOS_DE_STOCK],
+  ["stock-sin-descontar", TEXTOS_DE_STOCK_SIN_DESCONTAR],
   ["produccion", TEXTOS_DE_PRODUCCION],
   ["cuenta_corriente", TEXTOS_DE_CUENTA_CORRIENTE],
   ["lotes", TEXTOS_DE_LOTES],
