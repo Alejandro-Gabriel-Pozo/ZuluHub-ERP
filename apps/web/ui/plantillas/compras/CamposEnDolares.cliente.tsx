@@ -1,6 +1,7 @@
 "use client";
 
-import { REGLA_DE_CANTIDAD } from "../../../../../src/capacidades/experiencia/reglas-de-cantidad";
+import { REGLA_DE_COSTO_UNITARIO } from "../../../../../src/capacidades/experiencia/reglas-de-cantidad";
+import { CampoImporte } from "../../componentes/CampoImporte";
 import { CampoNumero } from "../../componentes/CampoNumero";
 import type { EnDolaresEscrito } from "./modelo-en-dolares";
 
@@ -16,14 +17,14 @@ export function CamposEnDolares({
 }>) {
   return (
     <>
-      <CampoNumero
+      <CampoImporte
         dato="total-en-dolares-de-factura"
         etiqueta={textos.totalEnDolares}
+        simbolo="US$"
         valor={valor.totalOriginal}
         alCambiar={(totalOriginal) => {
           alCambiar({ ...valor, totalOriginal });
         }}
-        regla={REGLA_DE_CANTIDAD}
       />
       <CampoNumero
         dato="cotizacion-de-factura"
@@ -32,7 +33,7 @@ export function CamposEnDolares({
         alCambiar={(cotizacion) => {
           alCambiar({ ...valor, cotizacion });
         }}
-        regla={REGLA_DE_CANTIDAD}
+        regla={REGLA_DE_COSTO_UNITARIO}
       />
     </>
   );
