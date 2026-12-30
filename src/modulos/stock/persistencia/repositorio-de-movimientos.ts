@@ -3,6 +3,7 @@ import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/m
 import type { ClaseDeMovimiento } from "../dominio/movimiento";
 import type { StockDb } from "./esquema";
 import { aMovimiento, aRenglon, esUuid } from "./filas";
+import { crearLecturasDeCargaAMano, type LecturasDeCargaAMano } from "./lecturas-de-carga-a-mano";
 import { crearLecturasDelLibro, type LecturasDelLibro } from "./lecturas-del-libro";
 import {
   claseDeMovimientoGuardada,
@@ -102,10 +103,14 @@ export interface MovimientosYSaldos {
 }
 
 /** El libro de movimientos: escritura y lectura de movimientos y saldos más las lecturas de las consultas (`lecturas-del-libro.ts`). */
-export type RepositorioDeMovimientos = MovimientosYSaldos & LecturasDelLibro;
+export type RepositorioDeMovimientos = MovimientosYSaldos & LecturasDelLibro & LecturasDeCargaAMano;
 
 export function crearRepositorioDeMovimientos(db: Kysely<StockDb>): RepositorioDeMovimientos {
-  return { ...crearMovimientosYSaldos(db), ...crearLecturasDelLibro(db) };
+  return {
+    ...crearMovimientosYSaldos(db),
+    ...crearLecturasDelLibro(db),
+    ...crearLecturasDeCargaAMano(db),
+  };
 }
 
 function crearMovimientosYSaldos(db: Kysely<StockDb>): MovimientosYSaldos {

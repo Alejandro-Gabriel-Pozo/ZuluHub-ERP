@@ -14,6 +14,10 @@ export const CLAVES_DE_ERRORES_DE_STOCK = {
   // No es un fallo: entra mercadería ya vencida y la pantalla pide confirmar (DEC-STK-039).
   STOCK_LOTE_VENCIDO_AVISA: "stock.lote_vencido.titulo",
   STOCK_YA_HAY_EXISTENCIA: "stock.carga.ya_hay_existencia",
+  // No son fallos: la carga a mano avisa y deja confirmar (DEC-STK-042 y DEC-STK-036).
+  STOCK_FECHA_PASADA_AVISA: "stock.carga_a_mano.fecha_pasada",
+  STOCK_CONTEO_POSTERIOR_AVISA: "stock.carga_a_mano.conteo_posterior",
+  STOCK_ENTRADA_PARECIDA_AVISA: "stock.carga_a_mano.parecida",
   STOCK_TRANSFERENCIA_AL_MISMO_DEPOSITO: "stock.error.transferencia_al_mismo_deposito",
   STOCK_DETALLE_REQUERIDO: "stock.error.detalle_requerido",
   STOCK_CANTIDAD_INVALIDA: "stock.error.cantidad_invalida",
@@ -38,4 +42,6 @@ export type CodigoDeStock = keyof typeof CLAVES_DE_ERRORES_DE_STOCK;
 /** Los marcadores que cada código exige en su texto. */
 export const PARAMETROS_DE_STOCK: Readonly<Partial<Record<CodigoDeStock, readonly string[]>>> = {
   STOCK_LOTE_VENCIDO_AVISA: ["fecha"],
+  STOCK_CONTEO_POSTERIOR_AVISA: ["fecha"],
+  STOCK_ENTRADA_PARECIDA_AVISA: ["cantidadDeStock", "fecha"],
 };

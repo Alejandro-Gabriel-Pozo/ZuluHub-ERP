@@ -1,6 +1,6 @@
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { negarConSigno, type CantidadConSigno } from "../../../primitivas/cantidad/con-signo";
+import { negarConSigno } from "../../../primitivas/cantidad/con-signo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { huellaDeComando } from "../dominio/huella";
 import type { RenglonDeLibro } from "../dominio/movimiento";
@@ -8,18 +8,24 @@ import { buscarMotivo, motivoExigeAjustar, motivoManualPermitido } from "../domi
 import { autorizar } from "./comun";
 import type { DependenciasDeStock } from "./contrato";
 import type { DetalleDeNegativo, ErrorDeStock } from "./errores";
+import {
+  avisoDeCargaAMano,
+  hechoEnDelPedido,
+  resolverCuando,
+  type PedidoDeCargaAMano,
+} from "./carga-a-mano";
 import { costosDeclaradosDe } from "./costos";
 import { buscarRepeticion, registrarMovimientoEnTx } from "./movimiento-en-tx";
 import {
   hayQueAvisarLaCarga,
   cargarDeposito,
-  comprobarFecha,
   leerClave,
   leerConfirmaciones,
   leerDetalle,
   leerRenglones,
   lotesDeLaEntrada,
   renglonDeLibro,
+  renglonesDe,
   renglonesDeHuella,
   resolverRenglones,
   traducirMovimiento,
@@ -27,25 +33,25 @@ import {
 } from "./movimientos-comun";
 
 type R<S> = Resultado<S, ErrorDeStock>;
-
-export type EntradaDeRegistrarEntrada = Readonly<{
-  /** UUID que genera la pantalla (idempotencia, D136): el mismo con el mismo contenido es el mismo pedido. */
-  clave: string;
-  depositoId: string;
-  /** `COMPRA`, `CARGA_INICIAL`, `DEVOLUCION_DE_CLIENTE` u `OTRA_ENTRADA`. */
-  motivo: string;
-  detalle?: string | undefined;
-  /** Cuándo ocurrió; sin él, el `ahora` del contexto. No puede ser anterior al inicio de la jornada vigente (S-2). */
-  hechoEn?: Date | undefined;
-  renglones: readonly RenglonPedido[];
-  /**
-   * Solo para `CARGA_INICIAL` (P-8): la persona vio el aviso «este depósito ya tiene existencia» y confirmó. Sin él (y con existencia previa) no se escribe y vuelve `YA_HAY_EXISTENCIA`. No entra a la huella:
-   * repetir la misma clave devuelve lo hecho, con o sin confirmación.
-   */
-  confirmaExistenciaPrevia?: boolean | undefined;
-  /** Lo que la persona confirmó (nivel `AVISAR`): en una entrada, `stock.lote_vencido`; en una salida, `stock.existencia_negativa`. */
-  confirmaciones?: readonly string[] | undefined;
-}>;
+export type EntradaDeRegistrarEntrada = PedidoDeCargaAMano &
+  Readonly<{
+    /** UUID que genera la pantalla (idempotencia, D136): el mismo con el mismo contenido es el mismo pedido. */
+    clave: string;
+    depositoId: string;
+    /** `COMPRA`, `CARGA_INICIAL`, `DEVOLUCION_DE_CLIENTE` u `OTRA_ENTRADA`. */
+    motivo: string;
+    detalle?: string | undefined;
+    /** Cuándo ocurrió; sin él (ni `fecha`), el `ahora` del contexto. Un día anterior avisa y deja (DEC-STK-042). */
+    hechoEn?: Date | undefined;
+    renglones: readonly RenglonPedido[];
+    /**
+     * Solo para `CARGA_INICIAL` (P-8): la persona vio el aviso «este depósito ya tiene existencia» y confirmó. Sin él (y con existencia previa) no se escribe y vuelve `YA_HAY_EXISTENCIA`. No entra a la huella:
+     * repetir la misma clave devuelve lo hecho, con o sin confirmación.
+     */
+    confirmaExistenciaPrevia?: boolean | undefined;
+    /** Lo que la persona confirmó (nivel `AVISAR`): en una entrada, `stock.lote_vencido`; en una salida, `stock.existencia_negativa`. */
+    confirmaciones?: readonly string[] | undefined;
+  }>;
 export type SalidaDeRegistrarEntrada = Readonly<{ movimientoId: string; yaExistia: boolean }>;
 
 export type EntradaDeRegistrarSalida = Readonly<
@@ -79,20 +85,6 @@ export type EntradaDeAjustar = Readonly<{
   renglones: readonly RenglonDeAjuste[];
 }>;
 export type SalidaDeAjustar = SalidaDeRegistrarEntrada;
-
-/** `hechoEn` entra a la huella SOLO si la persona lo mandó: el `ahora` del contexto no es parte del pedido (si no, un reintento daría otra huella). */
-const hechoEnDelPedido = (hechoEn: unknown): string | null =>
-  hechoEn instanceof Date && !Number.isNaN(hechoEn.getTime()) ? hechoEn.toISOString() : null;
-
-/** Los pares (artículo, cantidad) del libro, sin composición. */
-const renglonesDe = (
-  depositoId: string,
-  resueltos: readonly Readonly<{ articuloId: string; cantidad: CantidadConSigno }>[],
-  signo: 1 | -1,
-): RenglonDeLibro[] =>
-  resueltos.map((r) =>
-    renglonDeLibro(depositoId, r.articuloId, signo === 1 ? r.cantidad : negarConSigno(r.cantidad)),
-  );
 
 /**
  * Entrada y salida de un depósito comparten todo salvo el signo, el permiso, los motivos y el control de existencia negativa: una sola
@@ -140,7 +132,12 @@ function armarEntradaOSalida<S extends SalidaDeRegistrarEntrada | SalidaDeRegist
 
         const huella = huellaDeComando(
           entrada ? "entrada" : "salida",
-          [deposito.valor.id, pedido.motivo, detalle.valor, hechoEnDelPedido(pedido.hechoEn)],
+          [
+            deposito.valor.id,
+            pedido.motivo,
+            detalle.valor,
+            pedido.fecha ?? hechoEnDelPedido(pedido.hechoEn),
+          ],
           renglonesDeHuella(leidos.valor),
         );
         const repetido = await buscarRepeticion(tx, contexto, {
@@ -153,14 +150,22 @@ function armarEntradaOSalida<S extends SalidaDeRegistrarEntrada | SalidaDeRegist
         if (repetido.valor !== null) return ok(conSalida(repetido.valor.id, true, []));
 
         if (!deposito.valor.activo) return err("DEPOSITO_INACTIVO");
-        const hechoEn = await comprobarFecha(tx, contexto, deposito.valor, pedido.hechoEn);
-        if (!hechoEn.ok) return hechoEn;
+        const cuando = await resolverCuando(tx, contexto, deposito.valor, pedido);
+        if (!cuando.ok) return cuando;
         const resueltos = await resolverRenglones(tx, contexto, leidos.valor);
         if (!resueltos.ok) return resueltos;
         // P-8: la carga inicial sobre un depósito con existencia se AVISA, después de validar todo (la repetición ya volvió arriba).
         if (await hayQueAvisarLaCarga(tx, contexto, pedido, deposito.valor.id)) {
           return err({ error: "YA_HAY_EXISTENCIA" });
         }
+        const aviso = await avisoDeCargaAMano(tx, contexto, {
+          deposito: deposito.valor,
+          renglones: resueltos.valor,
+          cuando: cuando.valor,
+          entrada,
+          pedido,
+        });
+        if (aviso !== null) return err(aviso);
 
         const lotes = await lotesDeLaEntrada(tx, contexto, deposito.valor.id, resueltos.valor);
         if (!lotes.ok) return lotes;
@@ -176,7 +181,7 @@ function armarEntradaOSalida<S extends SalidaDeRegistrarEntrada | SalidaDeRegist
           conteoId: null,
           clave: clave.valor,
           huella,
-          hechoEn: hechoEn.valor,
+          hechoEn: cuando.valor.hechoEn,
           fechaDeNegocio: null,
           renglones: renglonesDe(deposito.valor.id, resueltos.valor, entrada ? 1 : -1),
           confirmaciones: confirmaciones.valor,

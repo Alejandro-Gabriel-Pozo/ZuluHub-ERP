@@ -113,6 +113,12 @@ const CODIGO_DE_ERROR_DE_OBJETO: Readonly<Record<string, CodigoDeStock>> = {
   FUNCION_NO_INCLUIDA: GENERICO,
 };
 
+/** «6.0000» se muestra «6». */
+const sinCerosDeSobra = (cantidad: unknown): string =>
+  typeof cantidad === "string" && cantidad.includes(".")
+    ? cantidad.replace(/\.?0+$/, "")
+    : String(cantidad);
+
 /** El error del caso de uso tal como lo entiende `aRespuesta`: un código público de stock o, si no es de stock, el mismo error. Del error con forma de objeto NO sale ningún dato (ni el detalle de los saldos). */
 export function traducirErrorDeStock(error: unknown): unknown {
   if (typeof error === "string" && Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
@@ -126,6 +132,24 @@ export function traducirErrorDeStock(error: unknown): unknown {
       return {
         codigo: "STOCK_LOTE_VENCIDO_AVISA" satisfies CodigoDeStock,
         parametros: { fecha: fechaParaMostrar(fecha as FechaCivil) },
+      };
+    }
+    if (nombre === "FECHA_PASADA_SIN_CONFIRMAR") {
+      const conteo = (error as { conteo?: unknown }).conteo;
+      return typeof conteo === "string"
+        ? {
+            codigo: "STOCK_CONTEO_POSTERIOR_AVISA" satisfies CodigoDeStock,
+            parametros: { fecha: fechaParaMostrar(conteo as FechaCivil) },
+          }
+        : { codigo: "STOCK_FECHA_PASADA_AVISA" satisfies CodigoDeStock };
+    }
+    if (nombre === "ENTRADA_PARECIDA" && typeof fecha === "string") {
+      return {
+        codigo: "STOCK_ENTRADA_PARECIDA_AVISA" satisfies CodigoDeStock,
+        parametros: {
+          cantidadDeStock: sinCerosDeSobra((error as { cantidad?: unknown }).cantidad),
+          fecha: fechaParaMostrar(fecha as FechaCivil),
+        },
       };
     }
     if (typeof nombre === "string" && Object.hasOwn(CODIGO_DE_ERROR_DE_OBJETO, nombre)) {
