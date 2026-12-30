@@ -250,6 +250,12 @@ export async function montarCompras(
           if (falla === "oferta") throw new Error("falla inyectada en la oferta");
           return repos.ofertasDeProveedor.registrar(...argumentos);
         },
+        corregirPrecioDeCompra: async (
+          ...argumentos: Parameters<typeof repos.ofertasDeProveedor.corregirPrecioDeCompra>
+        ) => {
+          if (falla === "oferta") throw new Error("falla inyectada en la oferta");
+          return repos.ofertasDeProveedor.corregirPrecioDeCompra(...argumentos);
+        },
       },
       recepciones: {
         ...repos.recepciones,
