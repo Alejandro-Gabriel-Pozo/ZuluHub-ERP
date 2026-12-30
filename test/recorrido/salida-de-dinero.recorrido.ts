@@ -266,6 +266,8 @@ describe.skipIf(base === null)(
       await pagina.getByText("Revisá el importe antes de seguir").waitFor();
       expect(await salidas()).toBe(antes);
       await sinViolacionesDeAxe();
+      // La espera del aviso: antes de medio segundo un toque no cuenta (un doble toque no confirma lo que nadie leyó).
+      await pagina.waitForTimeout(600);
       await pagina.getByRole("button", { name: "Registrar igual" }).dblclick();
       await pagina.getByText("Salida registrada").waitFor();
       expect(await salidas()).toBe(antes + 1);

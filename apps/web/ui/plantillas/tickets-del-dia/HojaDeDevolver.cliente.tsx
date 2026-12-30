@@ -131,7 +131,7 @@ export function HojaDeDevolver({
       setSinMotivo(true);
       return;
     }
-    aviso.alEnviar();
+    if (!aviso.alEnviar()) return;
     enviar({
       ...(aviso.activo ? { confirmaEfectivoNegativo: true } : {}),
       cobranzaId: hoja.cobranzaId,

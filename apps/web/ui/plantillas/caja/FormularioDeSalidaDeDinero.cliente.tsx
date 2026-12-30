@@ -103,7 +103,7 @@ export function FormularioDeSalidaDeDinero({
   return (
     <CuerpoDeFormularioDeCaja
       alEnviar={() => {
-        aviso.alEnviar();
+        if (!aviso.alEnviar()) return;
         enviarCon({ valores, confirma: aviso.activo });
       }}
       textoDeEnviar={

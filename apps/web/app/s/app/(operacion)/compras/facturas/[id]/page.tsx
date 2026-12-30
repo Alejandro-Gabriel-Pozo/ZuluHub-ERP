@@ -33,6 +33,7 @@ import {
   anularConciliacionAccion,
   anularFacturaAccion,
   tomarElCostoAccion,
+  corregirElCostoAccion,
 } from "../../../../acciones-de-facturas";
 
 // `/compras/facturas/[id]`: el detalle de una factura de la empresa (maqueta `compra-conciliar.html`, estados «Falta conciliar» y «Conciliada en parte»). El id es lo único que viene de la URL: la empresa, la persona
@@ -93,6 +94,7 @@ export default async function PaginaDelDetalleDeFactura({
           sucursales={await cargarLasSucursalesConNombre(contexto)}
           acciones={acciones}
           tomarElCosto={tomarElCostoAccion}
+          corregirElCosto={corregirElCostoAccion}
           anticipos={await anticiposDelComprobante(
             contexto,
             ficha.dato.comprobanteId,

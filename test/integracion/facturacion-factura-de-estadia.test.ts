@@ -1,3 +1,4 @@
+import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
 import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
 import { verFacturaDeEstadia } from "../../src/composicion/factura-de-estadia-web";
 import { randomUUID } from "node:crypto";
@@ -586,6 +587,46 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       "select count(*) as n from anulacion_de_cobro_de_reserva where empresa_id = $1",
       [p.e.empresa],
     ),
+  });
+
+  it("una seña facturada no se devuelve y una con algo devuelto no se factura; a la vez entra una sola", async () => {
+    const devolver = async (p: Preparada, cobroId: string) => {
+      const caja = await m.cajaAbierta(p.e, { fondo: "500.00" });
+      return crearDevolucionDeCobroDeReservas({
+        transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+        reglas: m.reglas,
+      }).devolverCobroDeEstadia(p.alFacturar, {
+        id: randomUUID(),
+        estadiaId: p.estadiaId,
+        cobroId,
+        cajaId: caja.cajaId,
+        medioDePagoId: caja.medios.EFECTIVO as string,
+        cuentaDeCobroId: null,
+        importe: { moneda: "ARS", monto: "100.00" },
+        motivo: "El huésped pidió la seña",
+      });
+    };
+    const devueltas = (p: Preparada) =>
+      m.contar("select count(*) as n from devolucion_de_cobro_de_reserva where empresa_id = $1", [
+        p.e.empresa,
+      ]);
+
+    const p = await preparar();
+    const facturada = await senaFacturada(p, "500.00");
+    expect(error(await devolver(p, facturada.cobroId))).toBe("COBRO_CON_FACTURA_VINCULADA");
+    expect(await devueltas(p)).toBe(0);
+
+    const q = await preparar();
+    const cobroId = await cobrarSena(q, "400.00");
+    valorDe(await devolver(q, cobroId));
+    expect((await facturarSena(q, cobroId)).ok).toBe(false);
+    expect(await vivos(q)).toEqual({ facturas: 0, anuladas: 0 });
+
+    const r = await preparar();
+    const otro = await cobrarSena(r, "300.00");
+    const [d, f] = await Promise.all([devolver(r, otro), facturarSena(r, otro)]);
+    expect([d.ok, f.ok].filter(Boolean)).toHaveLength(1);
+    expect((await devueltas(r)) + (await vivos(r)).facturas).toBe(1);
   });
 
   it("una seña facturada no se anula y una anulada no se factura; las dos cosas a la vez dejan una sola", async () => {

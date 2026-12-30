@@ -125,3 +125,12 @@ export {
   type SalidaDeAnularCobro,
 } from "./casos-de-uso/anulacion-del-cobro";
 export type { AnulacionDeSenaParaReservas } from "./casos-de-uso/puertos-de-cobro";
+export {
+  armarDevolverCobroDeEstadia,
+  type EntradaDeDevolverCobro,
+  type SalidaDeDevolverCobro,
+} from "./casos-de-uso/devolucion-del-cobro";
+export type {
+  DevolucionDeSena,
+  DevolucionDeSenaParaReservas,
+} from "./casos-de-uso/puertos-de-cobro";

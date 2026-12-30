@@ -56,7 +56,7 @@ export function HojaDeDevolverElIngreso({
   return (
     <CuerpoDeFormularioDeCaja
       alEnviar={() => {
-        aviso.alEnviar();
+        if (!aviso.alEnviar()) return;
         enviarCon({ valores, confirma: aviso.activo });
       }}
       textoDeEnviar={
