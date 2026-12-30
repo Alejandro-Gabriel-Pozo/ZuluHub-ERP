@@ -42,7 +42,10 @@ import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { escenarioFacturable, receptorConsumidorFinal } from "./ventas-facturar-apoyo";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
+import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
+import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
 import { comoEmpresa } from "./entorno";
+import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 import { FECHA_DE_NEGOCIO, nuevoId, valorDe } from "./ventas-apoyo";
 
 /**
@@ -509,6 +512,153 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         [p.e.empresa],
       )
     )[0]?.["t"];
+
+  describe("a cuenta corriente: lo cobrado se descuenta en la misma transacción que el cargo (0276)", () => {
+    const huesped = async (p: Preparada) =>
+      (
+        await m.filas(
+          "select id from parte where empresa_id = $1 and nombre = 'Huésped' order by creado_en desc limit 1",
+          [p.e.empresa],
+        )
+      )[0]?.["id"] as string;
+    const habilitar = async (p: Preparada, parteId: string) => {
+      // El trabajo autoriza con las reglas reales: la empresa necesita el módulo en su plan.
+      const modulos = ["cuenta_corriente", "facturacion", "reservas", "caja", "ventas", "clientes"];
+      const { version } = await crearPlanPublicado(m.dueno, { modulos, perillas: {} });
+      const [empresa] = await m.filas("select tenant_id from empresa where id = $1", [p.e.empresa]);
+      await asignarPlan(m.dueno, empresa?.["tenant_id"] as string, version, { desdeSegundos: -1 });
+      for (const modulo of modulos) {
+        await m.dueno.query(
+          "insert into modulo_de_empresa (empresa_id, modulo) values ($1, $2) on conflict do nothing",
+          [p.e.empresa, modulo],
+        );
+      }
+      await m.dueno.query("begin");
+      await m.dueno.query("set local session_replication_role = replica");
+      await m.dueno.query(
+        `insert into cuenta_del_cliente (empresa_id, parte_id, plazo_dias, limite, clave_idempotencia, huella, habilitada_por)
+         values ($1, $2, 30, '1000000.00', gen_random_uuid(), repeat('a', 64), $3)`,
+        [p.e.empresa, parteId, p.e.gerente.personaId],
+      );
+      await m.dueno.query("commit");
+    };
+    const empresaCliente = async (p: Preparada) => {
+      const { rows } = await m.dueno.query<{ id: string }>(
+        `insert into parte (id, empresa_id, idempotencia_alta, naturaleza, nombre, creado_por)
+         values (gen_random_uuid(), $1, gen_random_uuid(), 'JURIDICA', 'Agencia', $2) returning id`,
+        [p.e.empresa, p.e.gerente.personaId],
+      );
+      const id = rows[0]?.id as string;
+      await m.dueno.query(
+        "insert into parte_rol (empresa_id, parte_id, rol, activo) values ($1, $2, 'CUSTOMER', true)",
+        [p.e.empresa, id],
+      );
+      return id;
+    };
+    const aCuenta = (p: Preparada, receptorParteId: string) =>
+      p.entrada({ condicionDeVenta: ["CUENTA_CORRIENTE"], receptorParteId });
+    let conexiones: Conexiones | undefined;
+    const delApp = (): Conexiones => {
+      const fuente = {
+        PEDERNAL_CLAVE_CONTEXTO: `${m.propia.base.clave.kid}:${m.propia.base.clave.secreto.toString("hex")}`,
+        PEDERNAL_DB_APP: m.propia.base.app,
+        PEDERNAL_DB_TRABAJOS: m.propia.base.trabajos,
+      };
+      conexiones ??= armarConexiones({ fuente: () => fuente, registrar: () => undefined });
+      return conexiones;
+    };
+    const cargar = (p: Preparada, comprobanteId: string) =>
+      crearManejadorDeCargarFacturaACuenta(delApp())(
+        { empresaId: p.e.empresa, datos: { comprobanteId } } as unknown as Parameters<
+          ReturnType<typeof crearManejadorDeCargarFacturaACuenta>
+        >[0],
+        p.alFacturar.ahora,
+      );
+    const cargoYSena = async (parteId: string) =>
+      await m.filas(
+        `select a.clase, s.tope::text, s.importe_imputado::text as aplicado
+           from asiento_de_saldo a join saldo_de_asiento s on s.asiento_id = a.id
+          where a.parte_id = $1 and a.clase in ('CARGO_DE_FACTURA_A_CUENTA', 'SENA') order by a.clase`,
+        [parteId],
+      );
+    const emitida = async (p: Preparada, entrada: EntradaDeFacturaDeEstadia) => {
+      const { comprobanteId } = valorDe(await emitir(p.alFacturar, entrada));
+      await autorizar(p, comprobanteId as string);
+      return comprobanteId as string;
+    };
+
+    it("a quien dejó la seña: el cargo es por el total y la seña se aplica una sola vez, aunque el trabajo corra dos veces a la vez", async () => {
+      const p = await preparar();
+      await cobrarSena(p, "500.00");
+      const parte = await huesped(p);
+      await habilitar(p, parte);
+      const factura = await emitida(p, aCuenta(p, parte));
+      await Promise.all([cargar(p, factura), cargar(p, factura)]);
+      await cargar(p, factura);
+      expect(await cargoYSena(parte)).toEqual([
+        { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "500.00" },
+        { clase: "SENA", tope: "500.00", aplicado: "500.00" },
+      ]);
+    });
+
+    it("paga otro (una empresa): debe el total y la seña sigue siendo del huésped", async () => {
+      const p = await preparar();
+      await cobrarSena(p, "500.00");
+      const agencia = await empresaCliente(p);
+      await habilitar(p, agencia);
+      await cargar(p, await emitida(p, aCuenta(p, agencia)));
+
+      expect(await cargoYSena(agencia)).toEqual([
+        { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "0.00" },
+      ]);
+      expect(await cargoYSena(await huesped(p))).toEqual([
+        { clase: "SENA", tope: "500.00", aplicado: "0.00" },
+      ]);
+    });
+
+    it("devolver la seña y cargar la factura a la vez: la plata se usa una sola vez", async () => {
+      const p = await preparar();
+      const cobroId = await cobrarSena(p, "500.00");
+      const parte = await huesped(p);
+      await habilitar(p, parte);
+      const factura = await emitida(p, aCuenta(p, parte));
+      const caja = await m.cajaAbierta(p.e, { fondo: "500.00" });
+      const [, devolucion] = await Promise.all([
+        cargar(p, factura),
+        crearDevolucionDeCobroDeReservas({
+          transacciones: m.entorno as unknown as Transacciones<TxDeApp>,
+          reglas: m.reglas,
+        }).devolverCobroDeEstadia(p.alFacturar, {
+          id: randomUUID(),
+          estadiaId: p.estadiaId,
+          cobroId,
+          cajaId: caja.cajaId,
+          medioDePagoId: caja.medios.EFECTIVO as string,
+          cuentaDeCobroId: null,
+          importe: { moneda: "ARS", monto: "500.00" },
+          motivo: "Se devuelve",
+        }),
+      ]);
+      await cargar(p, factura);
+      // La plata se usa UNA vez: o baja la deuda de la factura o se devuelve, nunca las dos.
+      expect(await cargoYSena(parte)).toEqual([
+        {
+          clase: "CARGO_DE_FACTURA_A_CUENTA",
+          tope: "3000.00",
+          aplicado: devolucion.ok ? "0.00" : "500.00",
+        },
+        { clase: "SENA", tope: "500.00", aplicado: "500.00" },
+      ]);
+    });
+
+    it("con un cobro registrado no se puede declarar un importe a cuenta", async () => {
+      const p = await preparar();
+      await cobrarSena(p, "500.00");
+      const parte = await huesped(p);
+      const r = await emitir(p.alFacturar, { ...aCuenta(p, parte), importeACuenta: "100.00" });
+      expect(r).toMatchObject({ ok: false, error: { codigo: "IMPORTE_A_CUENTA_INVALIDO" } });
+    });
+  });
 
   it("la seña se factura una sola vez por lo cobrado; mientras ARCA no la autoriza la final espera, salvo que se la deje afuera", async () => {
     const p = await preparar();

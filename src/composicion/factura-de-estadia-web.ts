@@ -52,6 +52,8 @@ const formaDeEmitir = z.object({
   noches,
   consumos,
   sinElClientePropuesto: z.boolean().optional(),
+  receptorParteId: identificador.optional(),
+  importeACuenta: z.string().optional(),
   senas: senas.optional(),
 });
 
@@ -139,6 +141,12 @@ export function emitirDesdeEstadia(
           consumos: entrada.consumos,
           ...(entrada.sinElClientePropuesto === true ? { sinElClientePropuesto: true } : {}),
           ...(entrada.senas === undefined ? {} : { senas: entrada.senas }),
+          ...(entrada.receptorParteId === undefined
+            ? {}
+            : { receptorParteId: entrada.receptorParteId }),
+          ...(entrada.importeACuenta === undefined
+            ? {}
+            : { importeACuenta: entrada.importeACuenta }),
         }),
       ),
     (s) => ({ comprobanteId: s.comprobanteId, yaExistia: s.yaExistia }),

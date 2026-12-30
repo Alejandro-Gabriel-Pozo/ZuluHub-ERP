@@ -10,6 +10,7 @@ import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
 import { barrerLasFacturasDeUnaEmpresa } from "./barrido-de-facturas-a-cuenta";
 import type { Conexiones } from "./conexiones";
 import { marcaDeLaEmpresaEnTx } from "./marca-de-la-empresa";
+import { aplicarLoCobradoEnTx, tomarLaEstadiaDeLaFactura } from "./senas-de-la-factura-a-cuenta";
 import { contextoDeTrabajoDeUnaPersona } from "./contextos";
 import { tipoDeFalla } from "./tipo-de-falla";
 
@@ -105,6 +106,11 @@ export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): Ma
         if (actual === null || actual.estado !== "AUTORIZADO" || actual.aCuenta === null) {
           return err("FACTURA_CAMBIO" as const);
         }
+        // Una factura de estadía toma la cuenta y la estadía antes de cargar, para aplicar lo cobrado en la misma transacción.
+        const estadia =
+          actual.origenTipo === "ESTADIA"
+            ? await tomarLaEstadiaDeLaFactura(tx, contexto, actual.origenId)
+            : null;
         const r = await cargarFacturaEnTx(tx, contexto, REGLAS_DE_EMPRESA, {
           comprobanteId: comprobante,
           clienteId,
@@ -113,7 +119,24 @@ export function crearManejadorDeCargarFacturaACuenta(conexiones: Conexiones): Ma
           fechaDeEmision: actual.fecha,
           vencimientoDePago: actual.vencimientoDePago,
         });
-        return r.ok ? ok(r.valor) : err(r.error);
+        if (!r.ok) return err(r.error);
+        // Con un importe a cuenta declarado lo cobrado ya está contado: no se descuenta dos veces.
+        if (estadia !== null && !r.valor.yaExistia && actual.aCuentaEsElTotal) {
+          const aplicado = await aplicarLoCobradoEnTx(
+            tx,
+            contexto,
+            {
+              comprobanteId: comprobante,
+              facturacionId: actual.origenId,
+              clienteId,
+              creadoEn: actual.creadoEn,
+            },
+            estadia,
+            r.valor.asientoId,
+          );
+          if (!aplicado.ok) return err(aplicado.error);
+        }
+        return ok(r.valor);
       }),
     );
     if (cargada.ok) {

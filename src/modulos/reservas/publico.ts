@@ -35,7 +35,12 @@ export {
 } from "./casos-de-uso/cobro-de-la-estadia";
 export { DECLARACIONES_DE_COBRO as DECLARACIONES_DE_COBRO_DE_RESERVAS } from "./casos-de-uso/declaraciones-de-cobro";
 export type { MedioDelCobro, SenaParaReservas } from "./casos-de-uso/puertos-de-cobro";
-export { cobrosDeSenaDeLaEstadiaEnTx, type CobroDeSena } from "./consultas/cobros-en-tx";
+export {
+  cobrosDeSenaDeLaEstadiaEnTx,
+  todosLosCobrosDeLaEstadiaEnTx,
+  type CobroDeSena,
+} from "./consultas/cobros-en-tx";
+export { bloquearCuentaYEstadia } from "./casos-de-uso/cuenta-en-tx";
 export {
   cargosAFacturarEnTx,
   facturacionDeEstadiaEnTx,
