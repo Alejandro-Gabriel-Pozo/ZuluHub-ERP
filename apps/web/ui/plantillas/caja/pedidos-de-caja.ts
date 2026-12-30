@@ -48,3 +48,18 @@ export function armarElPedidoDeCierre(
     observacion,
   };
 }
+
+/**
+ * El pedido de salir del conteo («Volver» y «Cancelar cierre»): la sesión y, si había algo escrito, lo contado hasta ahí, con la misma forma que el cierre (DEC-CAJ-176). No mueve nada: queda en la auditoría.
+ */
+export function armarElPedidoDeCancelacion(
+  sesionId: string,
+  denominaciones: readonly number[],
+  filas: readonly FilaDeMedio[],
+  estado: EstadoDelConteo,
+) {
+  const { conteo, otros } = armarElPedidoDeCierre(sesionId, denominaciones, filas, estado, "");
+  return conteo === null && otros.length === 0
+    ? armarElPedidoDeSesion(sesionId)
+    : { ...armarElPedidoDeSesion(sesionId), contado: { conteo, otros } };
+}

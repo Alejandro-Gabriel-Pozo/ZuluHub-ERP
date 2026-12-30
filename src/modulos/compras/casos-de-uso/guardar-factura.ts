@@ -58,6 +58,7 @@ export async function guardarFactura(
     nivel: datos.nivel,
     // Sin período informado va nulo (= el mes de la fecha del comprobante).
     periodo: factura.periodo ?? null,
+    ...(factura.enDolares === undefined ? {} : { enDolares: factura.enDolares }),
     ...columnasDeLosControles(preparada),
     esAtajo: datos.recepcionId !== null,
     clave: datos.clave,

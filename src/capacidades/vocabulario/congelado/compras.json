@@ -1552,6 +1552,32 @@
       "decision": "DEC-COM-028"
     }
   },
+  "compras.gasto.periodo_del_gasto": {
+    "porDefecto": "Período del gasto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-280"
+    }
+  },
+  "compras.gasto.aviso_periodo_del_gasto": {
+    "porDefecto": "El período del gasto no es el del comprobante.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-280"
+    }
+  },
   "compras.gasto.a_pagar": {
     "porDefecto": "A pagar",
     "usos": [

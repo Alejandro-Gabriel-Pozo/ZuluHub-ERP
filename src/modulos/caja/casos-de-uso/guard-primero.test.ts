@@ -135,6 +135,8 @@ const LLAMADAS: Record<ConAccion, (casos: CasosDeUsoDeCaja) => Promise<unknown>>
       fondoInicial: { moneda: "ARS", monto: "1000.00" },
     }),
   iniciarCierre: (c) => c.iniciarCierre(contexto, { sesionId: UUID }),
+  anotarConteo: (c) =>
+    c.anotarConteo(contexto, { sesionId: UUID, contado: { conteo: null, otros: [] } }),
   cancelarCierre: (c) => c.cancelarCierre(contexto, { sesionId: UUID }),
   cerrarSesion: (c) =>
     c.cerrarSesion(contexto, {
@@ -368,7 +370,7 @@ const todos: Entrada[] = [...casos, ...consultas];
 describe("P7: el guard va primero en cada caso de uso y consulta de caja", () => {
   it("hay casos de uso y consultas con acción que probar, uno por cada declarado", () => {
     expect(casos).toHaveLength(Object.keys(DECLARACIONES).length);
-    expect(casos).toHaveLength(36);
+    expect(casos).toHaveLength(37);
     expect(consultas.map((c) => c.nombre).sort()).toEqual([
       "cobradoPorOrigenDeLaJornada",
       "cobrosDeLaJornada",
@@ -483,7 +485,9 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
         c.nombre !== "anularIngresoDeDinero" &&
         c.nombre !== "arrancarCajaFuerte" &&
         c.nombre !== "contarCajaFuerte" &&
-        c.nombre !== "anularTraspasoDeCajaFuerte",
+        c.nombre !== "anularTraspasoDeCajaFuerte" &&
+        // Comparte el permiso de quien empieza a contar (DEC-CAJ-176).
+        c.nombre !== "anotarConteo",
     );
     expect(new Set(sinLosCompartidos.map((c) => c.accion)).size).toBe(sinLosCompartidos.length);
     expect(casos.find((c) => c.nombre === "darConformeGeneral")?.accion).toBe(
@@ -519,6 +523,7 @@ describe("cada caso de uso y cada consulta exigen SU acción (no la de otro)", (
       reactivarCuentaDeCobro: "cuentas_de_cobro.reactivar",
       abrirSesion: "sesiones_caja.abrir",
       iniciarCierre: "sesiones_caja.iniciar_cierre",
+      anotarConteo: "sesiones_caja.iniciar_cierre",
       cancelarCierre: "sesiones_caja.cancelar_cierre",
       cerrarSesion: "sesiones_caja.cerrar",
       registrarMovimientoManual: "movimientos_caja.registrar_manual",

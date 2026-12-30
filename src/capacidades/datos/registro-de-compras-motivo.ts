@@ -39,6 +39,13 @@ const DEL_IVA_IMPRESO = (para: string): Proposito => ({
     "Decisión del dueño (acta A-68 en `arquitectura/decisiones/autorizaciones-del-dueno.md`, DEC-COM-290); quién: los mismos permisos de cada carga de un comprobante del proveedor",
 });
 
+const CAMPOS_EN_DOLARES = "apps/web/ui/plantillas/compras/CamposEnDolares.cliente.tsx";
+const DE_DOLARES = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Decisión del dueño (DEC-COM-274, acta A-116 en `arquitectura/decisiones/autorizaciones-del-dueno.md`); quién: los mismos permisos de cada carga de una factura",
+});
+
 export const DATOS_DE_COMPRAS_MOTIVO = {
   "motivo-de-la-diferencia": {
     // La regla del motivo vive UNA vez en el dominio; que corresponda (pasa de $ 1 por alícuota) lo decide el servidor. Un componente de campo para las cinco pantallas.
@@ -90,6 +97,33 @@ export const DATOS_DE_COMPRAS_MOTIVO = {
     ],
     consumidores: [CAMPOS_DEL_IVA_IMPRESO],
     ponerPor: QUIEN_CARGA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "total-en-dolares-de-factura": {
+    ficha: "src/modulos/compras/dominio/en-dolares.ts",
+    propositos: [DE_DOLARES("El total original en dólares de una factura cargada en pesos.")],
+    consumidores: [CAMPOS_EN_DOLARES],
+    ponerPor: QUIEN_CARGA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "cotizacion-de-factura": {
+    ficha: "src/modulos/compras/dominio/en-dolares.ts",
+    propositos: [DE_DOLARES("La cotización del dólar que figura en la factura.")],
+    consumidores: [CAMPOS_EN_DOLARES],
+    ponerPor: QUIEN_CARGA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "periodo-para-informes-del-gasto": {
+    ficha: "src/modulos/compras/dominio/gasto.ts",
+    propositos: [
+      {
+        para: "Mes al que pertenece el gasto para los informes, si no es el del IVA; el día que se elige no se usa.",
+        fuente:
+          "Decisión del dueño (DEC-COM-280, acta A-117 en `arquitectura/decisiones/autorizaciones-del-dueno.md`); quién: el mismo permiso de registrar un gasto",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/compras/gastos/BloqueDeGasto.cliente.tsx"],
+    ponerPor: REGISTRAR_UN_GASTO,
     requiere: REQUIERE_COMPRAS,
   },
 } as const satisfies Record<string, DefinicionDeDato>;

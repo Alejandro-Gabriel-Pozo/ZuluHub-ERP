@@ -57,6 +57,10 @@ export async function guardarGasto(
     nivel: SELLO_DE_NIVEL_DEL_GASTO,
     naturaleza: "GASTO",
     periodo: periodoDelGasto(gasto),
+    ...(gasto.periodoDeInformes === undefined
+      ? {}
+      : { periodoDeInformes: gasto.periodoDeInformes }),
+    ...(gasto.factura.enDolares === undefined ? {} : { enDolares: gasto.factura.enDolares }),
     reglaDeReparto: REGLA_VIGENTE,
     ...columnasDeLosControles(preparada),
     esAtajo: false,

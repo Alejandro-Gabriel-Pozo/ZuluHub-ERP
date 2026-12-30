@@ -4,6 +4,7 @@ import {
   type CasosDeUsoDeStock,
   type TxDeStock,
 } from "../../src/modulos/stock/publico";
+import { crearConsultaDePlatosCompartidosAnulados } from "../../src/modulos/ventas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { articuloDeBase, depositoDeBase, existenciaDe } from "./stock-apoyo";
@@ -411,6 +412,67 @@ describe.skipIf(base === null)("salón: plato compartido", () => {
       expect(await existencia(w)).toBe(queda);
     },
   );
+
+  const casos = () =>
+    crearConsultaDePlatosCompartidosAnulados({
+      transacciones: m.entorno,
+      reglas: REGLAS_DE_PRUEBA_CON_STOCK,
+    });
+  const listados = async (w: Mundo, fecha?: string) => {
+    const [k] = await m.filas<{ fecha: string }>(
+      "select fecha_negocio::text as fecha from ticket_correccion where empresa_id = $1 limit 1",
+      [w.e.empresa],
+    );
+    return casos().platosCompartidosAnulados(w.e.gerente, {
+      sucursalId: w.e.sucursal,
+      fecha: fecha ?? (k?.fecha as string),
+    });
+  };
+
+  it("el listado: un ticket anulado con la otra mitad en pie figura una vez; anulada también la otra, ya no", async () => {
+    const w = await cobradas("uno");
+    valorDe((await anularElTicket(w, w.uno)).hecho);
+    expect(valorDe(await listados(w))).toEqual([
+      expect.objectContaining({
+        ticketId: expect.any(String) as string,
+        producto: expect.any(String) as string,
+      }),
+    ]);
+    // Otro día no lo muestra.
+    expect(valorDe(await listados(w, "2020-01-01"))).toEqual([]);
+    valorDe((await anularElTicket(w, w.dos)).hecho);
+    expect(valorDe(await listados(w))).toEqual([]);
+  });
+
+  it("el listado: con la otra mitad todavía sin cobrar también figura", async () => {
+    const w = await dividida();
+    valorDe(await cobrar(w, w.uno, "150.00"));
+    valorDe((await anularElTicket(w, w.uno)).hecho);
+    expect(valorDe(await listados(w))).toHaveLength(1);
+  });
+
+  it("el listado: otra empresa no lo ve, ni pidiendo esa sucursal", async () => {
+    const w = await cobradas("uno");
+    valorDe((await anularElTicket(w, w.uno)).hecho);
+    const ajena = await m.escenario();
+    const propia = await listados(w);
+    expect(valorDe(propia)).toHaveLength(1);
+    const [k] = await m.filas<{ fecha: string }>(
+      "select fecha_negocio::text as fecha from ticket_correccion where empresa_id = $1 limit 1",
+      [w.e.empresa],
+    );
+    const pedido = { sucursalId: w.e.sucursal, fecha: k?.fecha as string };
+    // El gerente ajeno tiene alcance «todas» en SU empresa: la sucursal ajena no le trae nada, porque todo filtra por empresa.
+    expect(valorDe(await casos().platosCompartidosAnulados(ajena.gerente, pedido))).toEqual([]);
+    expect(
+      (
+        await casos().platosCompartidosAnulados(w.e.operador, {
+          ...pedido,
+          sucursalId: w.e.otraSucursal,
+        })
+      ).ok,
+    ).toBe(false);
+  });
 
   it("una mitad cobrada y la otra anulada antes de cobrarse: ni vuelve el plato entero ni se descuenta dos veces", async () => {
     const w = await dividida();

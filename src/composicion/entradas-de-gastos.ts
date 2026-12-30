@@ -16,6 +16,8 @@ import {
   formaDeIvaImpreso,
   ivaImpresoQueSale,
   type IvaImpresoWeb,
+  formaEnDolares,
+  type EnDolaresWeb,
   formaDeConfirmado,
   confirmadoQueSale,
   type PercepcionWeb,
@@ -50,6 +52,8 @@ const formaDelGasto = z.strictObject({
   fecha: texto,
   vencimientoDePago: texto.nullish(),
   periodo: texto.nullish(),
+  periodoDelGasto: texto.nullish(),
+  enDolares: formaEnDolares.nullish(),
   renglones: z.array(formaDelRenglon).min(1),
   percepciones: formaDeLasPercepciones,
   totalSegunFactura: decimal,
@@ -77,6 +81,8 @@ export type EntradaWebDeRegistrarGasto = Readonly<{
     fecha: string;
     vencimientoDePago: string | null;
     periodo: string | null;
+    periodoDelGasto?: string;
+    enDolares?: EnDolaresWeb;
     renglones: readonly Readonly<{ rubroId: string; neto: string; alicuota: string | null }>[];
     percepciones: readonly PercepcionWeb[];
     totalSegunFactura: string;
@@ -105,6 +111,8 @@ export function entradaDeRegistrarGasto(
       fecha: g.fecha,
       vencimientoDePago: enBlancoEsNada(g.vencimientoDePago),
       periodo: enBlancoEsNada(g.periodo),
+      ...(g.periodoDelGasto ? { periodoDelGasto: g.periodoDelGasto } : {}),
+      ...(g.enDolares ? { enDolares: g.enDolares } : {}),
       renglones: g.renglones.map((r) => ({
         rubroId: r.rubroId,
         neto: r.neto,

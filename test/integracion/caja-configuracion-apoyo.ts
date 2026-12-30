@@ -2,6 +2,7 @@ import type pg from "pg";
 import type { Kysely } from "kysely";
 import {
   crearAuditoriaDePostgres,
+  crearConstanciaSinRepetirDePostgres,
   type AuditoriaDb,
 } from "../../src/adaptadores/postgres/auditoria";
 import {
@@ -205,6 +206,7 @@ export function crearEntornoDeCaja(
         catalogoDePerillas: CATALOGO_DE_PERILLAS,
       }),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
+      constancias: crearConstanciaSinRepetirDePostgres(db.withTables<AuditoriaDb>()),
       autorizacion,
     });
   return crearTransacciones<TxDeCajaDePrueba>({

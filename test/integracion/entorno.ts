@@ -84,6 +84,7 @@ import {
 } from "../../src/adaptadores/postgres/autorizacion";
 import {
   crearAuditoriaDePostgres,
+  crearConstanciaSinRepetirDePostgres,
   type AuditoriaDb,
 } from "../../src/adaptadores/postgres/auditoria";
 import {
@@ -115,6 +116,7 @@ import {
   type SesionDb,
 } from "../../src/adaptadores/postgres/sesion";
 import type { AdminsDePlataforma } from "../../src/puertos/admins-de-plataforma";
+import type { ConstanciaSinRepetir } from "../../src/puertos/auditoria";
 import type { AuditoriaDePlataforma } from "../../src/puertos/auditoria-de-plataforma";
 import type { CargaDeAutorizacionDePlataforma } from "../../src/puertos/autorizacion-de-plataforma";
 import type { CargaDeAutorizacion } from "../../src/puertos/autorizacion";
@@ -180,6 +182,7 @@ import { OPCIONES_DE_BASE, fijarLaZonaDeLaBase } from "./opciones-de-base";
  */
 
 export type TxDePrueba = Readonly<{
+  constancias: ConstanciaSinRepetir;
   /** Consultas de verificación sin tipar. */
   db: Kysely<SinTablas>;
   tenants: RepositorioDeTenants;
@@ -302,6 +305,7 @@ export function crearEntornoDePrueba(
       roles: crearRepositorioDeRoles(db.withTables<IdentidadDb>()),
       trabajos: crearTrabajosDePostgres(db.withTables<TrabajosDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
+      constancias: crearConstanciaSinRepetirDePostgres(db.withTables<AuditoriaDb>()),
       cola: crearColaDePostgres(db.withTables<ColaDb>()),
       auditoriaDePlataforma: crearAuditoriaDePlataformaDePostgres(
         db.withTables<AuditoriaDePlataformaDb>(),

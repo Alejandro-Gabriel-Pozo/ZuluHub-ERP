@@ -1,4 +1,10 @@
 import {
+  EN_DOLARES_VACIO,
+  enDolaresParaElServidor,
+  faltaUnoDeLosDos,
+  type EnDolaresEscrito,
+} from "../modelo-en-dolares";
+import {
   alicuotasConIva,
   IVA_IMPRESO_VACIO,
   ivaImpresoParaElServidor,
@@ -92,6 +98,8 @@ export type FacturaEscrita = Readonly<{
   motivo: MotivoEscrito;
   /** El IVA tal como está impreso, si la persona lo escribe (A-68). */
   ivaImpreso: IvaImpresoEscrito;
+  /** La anotación de una factura en dólares (DEC-COM-274). */
+  enDolares: EnDolaresEscrito;
   /** Por el id del renglón de la compra. */
   lineas: Readonly<Record<number, LineaDeFacturaEscrita>>;
 }>;
@@ -109,6 +117,7 @@ export const FACTURA_VACIA: FacturaEscrita = {
   cuit: "",
   motivo: MOTIVO_VACIO,
   ivaImpreso: IVA_IMPRESO_VACIO,
+  enDolares: EN_DOLARES_VACIO,
   lineas: {},
 };
 
@@ -272,7 +281,8 @@ export function facturaParaElServidor(
     factura.numero === "" ||
     factura.fecha === "" ||
     (pideCuit && factura.cuit === "") ||
-    faltaLaDescripcion(factura.percepciones)
+    faltaLaDescripcion(factura.percepciones) ||
+    faltaUnoDeLosDos(factura.enDolares)
   ) {
     return null;
   }
@@ -293,6 +303,7 @@ export function facturaParaElServidor(
     totalSegunFactura: factura.totalSegunFactura,
     cuitDelProveedor: pideCuit ? factura.cuit : null,
     ...ivaImpresoDeLaFactura(factura, lineas),
+    ...enDolaresParaElServidor(factura.enDolares),
     ...(motivo === null ? {} : { motivoDeLaDiferencia: motivo }),
   };
 }
