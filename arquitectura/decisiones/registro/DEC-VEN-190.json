@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-190",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "COMERCIAL",
+  "estado": "CONFIRMADA",
+  "decision": "Con el día en cierre, la venta rápida deja armar la cuenta; «Cobrar» no cobra.",
+  "que_cambia": "Los productos y promociones no se apagan con el día en cierre; con el día cerrado sí. El servidor sigue rechazando cobrar. Qué hace el botón: DEC-VEN-191. Revertir: un PR.",
+  "donde": "autorizaciones-del-dueno.md, respuestas del 29/12/2026, punto 37 «a»"
+}

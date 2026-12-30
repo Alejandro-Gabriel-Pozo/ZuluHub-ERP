@@ -66,6 +66,9 @@ export type TextosDeCobrar = Readonly<{
   cancelar: string;
   confirmar: string;
   noPermitido: string;
+  cajaEnCierre: string;
+  diaEnCierre: string;
+  diaCerrado: string;
   enviando: string;
   sinConexion: string;
   noSePuedeEnviar: string;
@@ -133,6 +136,9 @@ export function textosDeCobrar(): TextosDeCobrar {
     cancelar: texto({}, "ventas.venta.cancelar"),
     confirmar: texto({}, "ventas.venta.validar"),
     noPermitido: texto({}, "ventas.error.accion_no_permitida"),
+    cajaEnCierre: texto({}, "ventas.error.caja_en_cierre"),
+    diaEnCierre: texto({}, "cierre.error.en_cierre"),
+    diaCerrado: texto({}, "cierre.error.cerrada"),
     enviando: texto({}, "conexion.enviando"),
     sinConexion: texto({}, "conexion.sin_conexion"),
     noSePuedeEnviar: texto({}, "conexion.no_se_puede_enviar"),
