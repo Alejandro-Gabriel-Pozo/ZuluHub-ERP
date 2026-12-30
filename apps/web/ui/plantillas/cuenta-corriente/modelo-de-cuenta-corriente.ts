@@ -198,6 +198,28 @@ const medio = (tipo: string | null): string =>
     ? texto({}, CLAVE_DEL_MEDIO[tipo] as Parameters<typeof texto>[1])
     : SIN_DATO;
 
+/**
+ * En qué renglón va «Anular cobranza», una vez por cobranza: en el de la deuda que pagó o, si quedó entera como saldo a favor, en ese. Una cobranza ya anulada no lo ofrece.
+ */
+function conElRenglonQueAnula<M extends Readonly<{ tipo: string; ingresoId: string | null }>>(
+  movimientos: readonly M[],
+): readonly (M & Readonly<{ llevaElEnlace: boolean }>)[] {
+  const de = (tipo: string) =>
+    new Set(movimientos.filter((m) => m.tipo === tipo).map((m) => m.ingresoId));
+  const anuladas = de("COBRANZA_ANULADA");
+  const conDeuda = de("COBRANZA");
+  const yaPuesto = new Set<string>();
+  return movimientos.map((m) => {
+    const toca =
+      m.ingresoId !== null &&
+      !anuladas.has(m.ingresoId) &&
+      !yaPuesto.has(m.ingresoId) &&
+      (m.tipo === "COBRANZA" || (m.tipo === "SALDO_A_FAVOR" && !conDeuda.has(m.ingresoId)));
+    if (toca) yaPuesto.add(m.ingresoId as string);
+    return { ...m, llevaElEnlace: toca };
+  });
+}
+
 /** Los medios de una cobranza: uno, su nombre; varios (T1b), «Efectivo + Transferencia» en el orden del cobro (forma aceptada por el orquestador, 14/12/2026); ninguno, «—». */
 const medios = (unico: string | null, todos: readonly string[]): string =>
   todos.length > 1 ? todos.map((t) => medio(t)).join(" + ") : medio(unico ?? todos[0] ?? null);
@@ -309,7 +331,7 @@ export function armarLaFichaDeLaCuenta(
       vence: t.vence,
       importe: t.importe,
     },
-    movimientos: ficha.movimientos.map((m, i) => ({
+    movimientos: conElRenglonQueAnula(ficha.movimientos).map((m, i) => ({
       clave: `${i}-${m.fecha}`,
       fecha: formatearFecha(m.fecha),
       movimiento: nombreDelMovimiento(m.tipo, m.medioDePago, m.mediosDePago),
@@ -318,7 +340,7 @@ export function armarLaFichaDeLaCuenta(
       vencida: m.vencida ? t.vencida : null,
       importe: importe(m.importe),
       anular:
-        m.tipo === "COBRANZA" && m.ingresoId !== null
+        m.ingresoId !== null && m.llevaElEnlace
           ? { href: rutaDeAnularLaCobranza(ficha.parteId, m.ingresoId), texto: t.anularCobranza }
           : null,
     })),
