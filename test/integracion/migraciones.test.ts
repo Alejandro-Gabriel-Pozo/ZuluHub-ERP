@@ -259,6 +259,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0310_devolucion_de_cobro_de_reserva.sql",
         "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         "0332_iva_impreso.sql",
+        "0334_dolares_y_periodo_del_gasto.sql",
         "0342_anular_con_producto_oculto.sql",
         "0360_carga_por_script_sin_autor.sql",
       ]);
@@ -501,6 +502,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0310_devolucion_de_cobro_de_reserva.sql",
           "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
           "0332_iva_impreso.sql",
+          "0334_dolares_y_periodo_del_gasto.sql",
           "0342_anular_con_producto_oculto.sql",
           "0360_carga_por_script_sin_autor.sql",
         ],
@@ -850,6 +852,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0310_devolucion_de_cobro_de_reserva.sql",
         "0330_pedir_de_nuevo_lo_de_un_pedido_cerrado.sql",
         "0332_iva_impreso.sql",
+        "0334_dolares_y_periodo_del_gasto.sql",
         "0342_anular_con_producto_oculto.sql",
         "0360_carga_por_script_sin_autor.sql",
       ]);
