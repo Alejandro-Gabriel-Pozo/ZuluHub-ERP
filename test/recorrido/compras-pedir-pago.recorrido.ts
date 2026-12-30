@@ -437,4 +437,61 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await pagina.getByRole("dialog").waitFor({ state: "detached" });
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("sin destinatario: avisa, «Guardar» con DOBLE CLIC arma UN pedido sin correo; se baja en PDF y se marca enviado por otro medio una vez (DEC-COM-276)", async () => {
+    const c = mundo.mundo.dueno;
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("delete from destinatario_de_pedidos where empresa_id = $1", [mundo.empresa]);
+    await c.query("commit");
+    const sinCorreo = () =>
+      contar(
+        "select count(*) as n from pedido_de_pago where empresa_id = $1 and destinatario is null",
+      );
+    await ir("/compras/gastos/nuevo");
+    await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Distribuidora");
+    await pagina.getByRole("option", { name: /Distribuidora Central/ }).click();
+    await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
+    await pagina.getByLabel("Punto de venta").selectOption("5");
+    await pagina.getByLabel("Número").fill("2003");
+    await pagina.getByLabel("Fecha de la factura").fill("2026-11-20");
+    await pagina.getByLabel("Rubro 1", { exact: true }).selectOption({ label: "Electricidad" });
+    await pagina.getByLabel("Neto de la línea").pressSequentially("700");
+    await pagina.getByLabel("Total según la factura").pressSequentially("700");
+    await pagina.getByLabel("Casa central").pressSequentially("100");
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).click();
+    await pagina.waitForURL(/\/compras\/gastos\/[0-9a-f-]{36}/);
+
+    await ir(`/compras/proveedores/${proveedor}/pedir-pago`);
+    await pagina.getByText("Falta el destinatario").waitFor();
+    await pagina.getByRole("checkbox", { name: /00005-00002003/ }).check();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("button", { name: "Guardar", exact: true }).dblclick();
+    await pagina.waitForURL(new RegExp(`/compras/proveedores/${proveedor}$`));
+    expect(await sinCorreo()).toBe(1);
+
+    const id =
+      (
+        await c.query<{ id: string }>(
+          "select id from pedido_de_pago where empresa_id = $1 and destinatario is null",
+          [mundo.empresa],
+        )
+      ).rows[0]?.id ?? "";
+    await ir(`/compras/pedidos-de-pago/${id}`);
+    await pagina.getByText("Sin enviar").waitFor();
+    // Se baja desde la propia página: el host del recorrido solo lo resuelve el navegador.
+    const href = await pagina.getByRole("link", { name: "Descargar" }).getAttribute("href");
+    const pdf = await pagina.evaluate(async (ruta) => {
+      const r = await fetch(ruta);
+      const inicio = new TextDecoder().decode((await r.arrayBuffer()).slice(0, 5));
+      return { estado: r.status, tipo: r.headers.get("content-type"), inicio };
+    }, href ?? "");
+    expect(pdf).toEqual({ estado: 200, tipo: "application/pdf", inicio: "%PDF-" });
+    await pagina.getByRole("button", { name: "Marcar enviado por otro medio" }).dblclick();
+    await pagina.getByText("Enviado por otro medio", { exact: true }).waitFor();
+    expect(
+      await contar("select count(*) as n from envio_por_otro_medio where empresa_id = $1"),
+    ).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });
