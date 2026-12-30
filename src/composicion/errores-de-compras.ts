@@ -14,6 +14,7 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import { traducirErrorDeCaja } from "./errores-de-caja";
 
 /**
  * De un error de compras (N1 a N4) al código público que sale a la pantalla (ADR-016). Siete respuestas con texto propio, las seis que las maquetas aprobadas del 09/11/2026 redactan
@@ -50,6 +51,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   MOTIVO_DE_CONDICION_REQUERIDO: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
   DATOS_FISCALES_SIN_CARGAR: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
   MOTIVO_DE_CONDICION_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
+  IVA_IMPRESO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
+  IVA_IMPRESO_SIN_MOTIVO: "COMPRAS_IVA_IMPRESO_SIN_MOTIVO",
   MOTIVO_DE_DIFERENCIA_NO_CORRESPONDE: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPUTACION_CAMBIO: "COMPRAS_GASTO_IMPUTACION_CAMBIO",
   RUBRO_DE_GASTO_INACTIVO: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -109,7 +112,6 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   // El pago en efectivo que dejaría la caja por debajo de cero (DEC-CAJ-100): el código público de caja, con su texto aprobado (una clave, un texto).
   CAJA_SIN_EFECTIVO_SUFICIENTE: "CAJA_SIN_EFECTIVO_SUFICIENTE",
   EGRESO_DE_CAJA_RECHAZADO: "COMPRAS_ACCION_NO_PERMITIDA",
-  FACTURA_CON_CREDITO_FISCAL_PARCIAL: "COMPRAS_ACCION_NO_PERMITIDA",
   FACTURA_NO_CORRESPONDE_AL_NIVEL: "COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL",
   FACTURA_REQUERIDA: "COMPRAS_FACTURA_REQUERIDA",
   FECHA_INVALIDA: "COMPRAS_FECHA_INVALIDA",
@@ -299,6 +301,11 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR" satisfies CodigoDeCompras,
         parametros: { importe: (error as { importe?: unknown }).importe },
       };
+    }
+    // La caja quedaría bajo cero al pagar en efectivo: el mismo aviso, con «Registrar igual», que en la pantalla de Caja.
+    if ((error as { codigo?: unknown }).codigo === "CONTROL_REQUIERE_CONFIRMACION") {
+      const aviso = traducirErrorDeCaja(error);
+      return aviso === error ? GENERICO : aviso;
     }
     if (typeof nombre === "string") {
       return Object.hasOwn(OBJETO_CON_TEXTO_PROPIO, nombre)

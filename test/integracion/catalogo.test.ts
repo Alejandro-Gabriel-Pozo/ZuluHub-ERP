@@ -331,6 +331,7 @@ const TABLAS_DE_NEGOCIO = [
   "anulacion_de_cobro_de_reserva", // 0288
   "factura_de_sena", // 0303
   "sena_descontada", // 0303
+  "devolucion_de_cobro_de_reserva", // 0310
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -748,6 +749,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "anulacion_de_cobro_de_reserva:SELECT", // 0288
           "factura_de_sena:SELECT", // 0303
           "sena_descontada:SELECT", // 0303
+          "devolucion_de_cobro_de_reserva:SELECT", // 0310
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -3098,6 +3100,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "posicion",
             "importe",
           ].map((c) => `sena_descontada.${c}`),
+          // 0310: la devolución de un cobro de seña
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "movimiento_de_dinero_id",
+            "asiento_id",
+            "motivo",
+            "huella",
+            "devuelto_por",
+            "devuelto_en",
+          ].map((c) => `devolucion_de_cobro_de_reserva.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",
@@ -4020,6 +4036,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "comprobante_de_proveedor.letra_no_esperada",
           "comprobante_de_proveedor.motivo_de_condicion_distinta", // 0137
           "comprobante_de_proveedor.motivo_de_diferencia_de_total", // 0142
+          "comprobante_de_proveedor.motivo_de_iva_impreso", // 0332
           "comprobante_de_proveedor.neto_gravado",
           "comprobante_de_proveedor.nivel",
           "comprobante_de_proveedor.naturaleza", // 0130
@@ -4199,6 +4216,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "importe_por_alicuota.comprobante_id",
           "importe_por_alicuota.empresa_id",
           "importe_por_alicuota.iva",
+          "importe_por_alicuota.iva_computable", // 0332
           "importe_por_alicuota.neto",
           "linea_de_comprobante.alicuota",
           "linea_de_comprobante.cantidad_facturada",

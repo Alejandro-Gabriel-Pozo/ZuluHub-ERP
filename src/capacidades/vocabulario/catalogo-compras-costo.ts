@@ -164,6 +164,38 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-287" },
   },
+  // El IVA impreso en el papel fuera de la tolerancia (A-68, DEC-COM-290): qué pasó, qué puede hacer la persona.
+  "compras.error.iva_impreso_sin_motivo": {
+    porDefecto:
+      "El IVA del papel no coincide con el neto y la alícuota. Revisalo; si está así, escribí el motivo.",
+    largoMaximo: 200,
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "src/capacidades/experiencia/respuesta-de-compras.ts",
+        nombre: "CLAVES_DE_ERRORES_DE_COMPRAS",
+      },
+    ],
+    fuente: { decision: "DEC-COM-290" },
+  },
+  // El rótulo del IVA impreso de cada alícuota (A-68).
+  "compras.factura.iva_impreso": {
+    porDefecto: "IVA {alicuota} según la factura",
+    marcadores: ["alicuota"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        nombre: "textosDeNuevaCompra",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        nombre: "textosDeNotas",
+      },
+    ],
+    fuente: { decision: "DEC-COM-290" },
+  },
   // El selector de punto de venta (dueño, 29/12: «elegir o dar de alta»).
   "compras.factura.dar_de_alta_otro_punto_de_venta": {
     porDefecto: "+ Dar de alta otro",

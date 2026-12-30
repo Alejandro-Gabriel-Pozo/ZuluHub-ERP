@@ -35,6 +35,8 @@ export type EntradaDeDeclararPago = Readonly<{
    * (`SALIDA_DE_CAJA_INVALIDA`); sin efectivo no se admite. Sin sesión abierta en esa caja, el pago NO se declara (falla con su código) y se puede volver a pedir por otro medio.
    */
   salidaDeCaja?: Readonly<{ cajaId: string; motivo: string }>;
+  /** «Registrar igual» ante el aviso de la caja en negativo. */
+  confirmaciones?: readonly string[] | undefined;
   /**
    * Obligatorio si la factura está en un pedido de pago activo, y solo entonces (dueño, 25/12/2026): el pedido que la pantalla mostró y si este pago es el de ese pedido. Si el pedido cambió entre la pregunta y el
    * guardado, `PAGO_EL_PEDIDO_CAMBIO`.
@@ -188,6 +190,7 @@ export function armarDeclararPago(dependencias: DependenciasDeCompras) {
               pagoId,
               importe: efectivo(lineas.valor),
               motivo: salida.valor.motivo,
+              confirmaciones: entrada.confirmaciones,
             });
             if (!egreso.ok) return err(egreso.error);
           }

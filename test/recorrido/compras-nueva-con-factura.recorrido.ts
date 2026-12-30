@@ -298,6 +298,34 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("IVA impreso (A-68): fuera de la tolerancia pide el motivo y no guarda nada; con él, un DOBLE CLIC guarda UNA compra con el IVA del papel y el computable en su tope", async () => {
+    const compras = await recepciones();
+    await cargar();
+    await pagina.getByLabel("Tipo").waitFor();
+    await cargarLaFactura("1193", "2425", "FACTURA_A");
+    await pagina.getByText("$ 2.420,00").first().waitFor();
+    await pagina.getByLabel("IVA 21 % según la factura").pressSequentially("425");
+    const comprar = pagina.getByRole("button", { name: "Comprar y recibir" });
+    await comprar.click();
+    await pagina
+      .getByText(/El IVA del papel no coincide/)
+      .first()
+      .waitFor();
+    expect(await recepciones()).toBe(compras);
+    await pagina.getByLabel("Motivo", { exact: true }).fill("Así está el papel");
+    await pagina.getByText("El total coincide con la factura").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await comprar.dblclick();
+    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+    expect(await recepciones()).toBe(compras + 1);
+    expect(
+      await contar(
+        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and numero = 1193 and iva = 425 and credito_fiscal_computable = 420 and motivo_de_iva_impreso = 'Así está el papel'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+  });
+
   it("el IVA de la línea arranca con el de la ficha del producto y así se guarda (10,5 %)", async () => {
     const compras = await recepciones();
     await ir("/compras/nueva");

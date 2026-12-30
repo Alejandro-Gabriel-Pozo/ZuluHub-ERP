@@ -45,8 +45,10 @@ describe("apps/web/servidor/composicion.ts", () => {
     vi.resetModules();
     const { web } = await import("../../apps/web/servidor/composicion");
     expect(Object.keys(web).sort()).toEqual([
+      "anulacionDeCobroDeReservas",
       "autenticacion",
       "barridoDeAutenticacion",
+      "cargaDeFacturas",
       "casosDeUsoDeCaja",
       "casosDeUsoDeCarta",
       "casosDeUsoDeCatalogo",

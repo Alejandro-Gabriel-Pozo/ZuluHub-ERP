@@ -11,6 +11,7 @@ import { err, ok } from "../primitivas/resultado/resultado";
 import type { ManejadorDeTrabajo } from "../puertos/cola-de-trabajos";
 import type { Conexiones, TxDeApp } from "./conexiones";
 import { contextoDeTrabajoDeUnaPersona } from "./contextos";
+import { marcaDeLaEmpresaEnTx } from "./marca-de-la-empresa";
 import { rutaDeLaNotaSobreFactura } from "./ruta-de-nota-sobre-factura";
 import { tipoDeFalla } from "./tipo-de-falla";
 
@@ -135,10 +136,13 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
     const lectura = await conexiones
       .transaccionesDeApp()
       .ejecutar({ contexto: contextoDeSistema(empresaDelTrabajo, ahora) }, async (tx) =>
-        ok(await tx.lecturasDeNotasDeCredito.deLaNota(empresaDelTrabajo, comprobante)),
+        ok({
+          nota: await tx.lecturasDeNotasDeCredito.deLaNota(empresaDelTrabajo, comprobante),
+          marca: await marcaDeLaEmpresaEnTx(tx, empresaDelTrabajo),
+        }),
       );
     if (!lectura.ok) return { tipo: "ERROR", error: lectura.error.tipo, definitivo: false };
-    const nota = lectura.valor;
+    const { nota, marca } = lectura.valor;
     if (nota === null) return { tipo: "HECHO", nota: "NOTA_INEXISTENTE" };
     if (nota.estado === "RECHAZADO" || nota.estado === "DESCARTADO") {
       return { tipo: "HECHO", nota: "NOTA_SIN_EFECTO" };
@@ -147,9 +151,11 @@ export function crearManejadorDeAplicarNotaDeCredito(conexiones: Conexiones): Ma
       return { tipo: "ERROR", error: "NOTA_TODAVIA_NO_AUTORIZADA", definitivo: false };
     }
 
+    if (marca === null) return { tipo: "ERROR", error: "EMPRESA_SIN_MARCA", definitivo: false };
     const contexto = contextoDeTrabajoDeUnaPersona({
       empresaId: empresaDelTrabajo,
       personaId: nota.emitidaPor,
+      marcaDeEntrada: marca,
       ahora,
     });
     const aplicada = await repetirSiLaNotaYaSeAplico(() =>

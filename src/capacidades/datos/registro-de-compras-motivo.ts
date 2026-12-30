@@ -26,6 +26,19 @@ const DE_LA_DIFERENCIA = (para: string): Proposito => ({
     "Decisión del dueño del 07/12/2026 (DEC-COM-175; el tope y el texto del error, DEC-COM-120 a DEC-COM-122) y maqueta `compras-motivo-de-la-diferencia.html` (aprobada el 07/12/2026); brief `PR-COM-02b-motivo-de-la-diferencia-en-pantalla.md` de Compras; quién: los mismos permisos de cada carga (comprobantes_de_proveedor.registrar, reemplazar y las notas)",
 });
 
+const QUIEN_CARGA = [
+  ...REGISTRAR_COMPRA_CON_FACTURA,
+  ...R.accion,
+  ...REGISTRAR_UNA_NOTA,
+  ...REGISTRAR_UN_GASTO,
+] as const;
+const CAMPOS_DEL_IVA_IMPRESO = "apps/web/ui/plantillas/compras/CamposDelIvaImpreso.cliente.tsx";
+const DEL_IVA_IMPRESO = (para: string): Proposito => ({
+  para,
+  fuente:
+    "Decisión del dueño (acta A-68 en `arquitectura/decisiones/autorizaciones-del-dueno.md`, DEC-COM-290); quién: los mismos permisos de cada carga de un comprobante del proveedor",
+});
+
 export const DATOS_DE_COMPRAS_MOTIVO = {
   "motivo-de-la-diferencia": {
     // La regla del motivo vive UNA vez en el dominio; que corresponda (pasa de $ 1 por alícuota) lo decide el servidor. Un componente de campo para las cinco pantallas.
@@ -54,6 +67,29 @@ export const DATOS_DE_COMPRAS_MOTIVO = {
       ...REGISTRAR_UNA_NOTA,
       ...REGISTRAR_UN_GASTO,
     ],
+    requiere: REQUIERE_COMPRAS,
+  },
+  "iva-impreso-de-factura": {
+    // Qué es válido (no negativo, de una alícuota presente), la tolerancia y el crédito computable viven en el dominio.
+    ficha: "src/modulos/compras/dominio/iva-impreso.ts",
+    propositos: [
+      DEL_IVA_IMPRESO(
+        "El IVA de una alícuota tal como está impreso en la factura, el gasto o la nota del proveedor; opcional.",
+      ),
+    ],
+    consumidores: [CAMPOS_DEL_IVA_IMPRESO],
+    ponerPor: QUIEN_CARGA,
+    requiere: REQUIERE_COMPRAS,
+  },
+  "motivo-de-iva-impreso": {
+    ficha: "src/modulos/compras/dominio/iva-impreso.ts",
+    propositos: [
+      DEL_IVA_IMPRESO(
+        "Motivo de que el IVA impreso se aparte del calculado; obligatorio solo fuera de la tolerancia.",
+      ),
+    ],
+    consumidores: [CAMPOS_DEL_IVA_IMPRESO],
+    ponerPor: QUIEN_CARGA,
     requiere: REQUIERE_COMPRAS,
   },
 } as const satisfies Record<string, DefinicionDeDato>;

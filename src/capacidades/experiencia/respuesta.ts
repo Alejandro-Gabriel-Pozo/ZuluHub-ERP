@@ -272,8 +272,12 @@ function esFechaPublica(valor: unknown): valor is string {
 function esParametroValido(nombre: string, valor: unknown): valor is string {
   if (PARAMETROS_QUE_SON_FECHA.includes(nombre)) return esFechaPublica(valor);
   if (PARAMETROS_QUE_SON_POSICION.includes(nombre)) return esPosicionPublica(valor);
+  if (nombre === "saldo") return typeof valor === "string" && FORMA_DE_SALDO.test(valor);
   return esImporteValido(valor);
 }
+
+/** `saldo` es el único importe que puede ser negativo (lo que quedaría en la caja): pesos con hasta dos decimales y signo opcional. */
+const FORMA_DE_SALDO = /^-?(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/;
 
 /** De lo que trae el error, solo los parámetros que el código declara y que tienen forma de decimal. */
 function parametrosDe(codigo: CodigoPublico, crudo: unknown): Record<string, string> | undefined {

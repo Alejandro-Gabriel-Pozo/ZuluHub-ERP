@@ -634,4 +634,119 @@ describe.skipIf(base === null)("compras: tope de la diferencia del total", () =>
       await aparte.destruir();
     }
   });
+
+  // El IVA impreso (A-68, migración 0332): en los cinco caminos de carga. `calculado` es el total con el IVA calculado; el papel trae $ 5 más de IVA.
+  const masCinco = (n: string) => sumar(n, "5");
+  const ivaDe = (calculado: string) =>
+    sumar(String(Number(calculado) - Number(calculado) / 1.21), "0");
+
+  it.each(caminos.map((x) => [x.nombre, x] as const))(
+    "IVA impreso en %s: sin motivo no carga; con él guarda el papel, el computable y el excedente, y repetir no duplica",
+    async (_n, camino) => {
+      const m = await armar(camino.nivel);
+      const previo = await camino.preparar(m);
+      const impreso = masCinco(ivaDe(camino.calculado));
+      const ivaImpreso = (motivo: string | null) => ({
+        importes: [{ alicuota: "21", importe: impreso }],
+        motivo,
+      });
+      const clave = nuevoId();
+      const sinMotivo = await camino.cargar(
+        m,
+        previo,
+        masCinco(camino.calculado),
+        { ivaImpreso: ivaImpreso(null) },
+        clave,
+      );
+      expect(codigoDe(sinMotivo)).toBe("IVA_IMPRESO_SIN_MOTIVO");
+      const extra = { ivaImpreso: ivaImpreso("Así está el papel") };
+      const primera = await camino.cargar(m, previo, masCinco(camino.calculado), extra, clave);
+      const id = camino.id(primera);
+      const [fila] = await c.filas<Record<string, string>>(
+        `select i.iva::text as iva, i.iva_computable::text as computable, i.iva_no_computable::text as excedente,
+                p.iva::text as total_iva, p.credito_fiscal_computable::text as credito, p.motivo_de_iva_impreso as motivo
+           from importe_por_alicuota i join comprobante_de_proveedor p on p.id = i.comprobante_id and p.empresa_id = i.empresa_id
+          where i.comprobante_id = $1`,
+        [id],
+      );
+      expect(fila).toEqual({
+        iva: impreso,
+        computable: ivaDe(camino.calculado),
+        excedente: "5.00",
+        total_iva: impreso,
+        credito: ivaDe(camino.calculado),
+        motivo: "Así está el papel",
+      });
+      await camino.cargar(m, previo, masCinco(camino.calculado), extra, clave);
+      expect(
+        await c.contar("select count(*) as n from importe_por_alicuota where comprobante_id = $1", [
+          id,
+        ]),
+      ).toBe(1);
+    },
+  );
+
+  it.each(caminos.map((x) => [x.nombre, x] as const))(
+    "IVA impreso en cero en %s, con un motivo escrito: se guarda con IVA cero y sin motivo, sin trabar a nadie",
+    async (_n, camino) => {
+      const m = await armar(camino.nivel);
+      const previo = await camino.preparar(m);
+      const neto = sumar(camino.calculado, `-${ivaDe(camino.calculado)}`);
+      const r = await camino.cargar(
+        m,
+        previo,
+        neto,
+        { ivaImpreso: { importes: [{ alicuota: "21", importe: "0" }], motivo: "No trae IVA" } },
+        nuevoId(),
+      );
+      expect(
+        await c.filas(
+          "select iva::text as iva, credito_fiscal_computable::text as credito, motivo_de_iva_impreso as motivo from comprobante_de_proveedor where id = $1",
+          [camino.id(r)],
+        ),
+      ).toEqual([{ iva: "0.00", credito: "0.00", motivo: null }]);
+    },
+  );
+
+  it("la reversión de 0332 FRENA si hay excedente o motivo guardado; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
+    const sql = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0332_revertir_iva_impreso.sql"),
+      "utf8",
+    );
+    const consulta =
+      "select (select count(*)::int from information_schema.columns where table_name = 'importe_por_alicuota' and column_name in ('iva_computable', 'iva_no_computable')) as n, (select count(*)::int from migracion where nombre = '0332_iva_impreso.sql') as m";
+    const conDatos = new pg.Client({ connectionString: c.propia.base.dueno });
+    await conDatos.connect();
+    try {
+      await conDatos.query("begin");
+      await expect(conDatos.query(sql)).rejects.toMatchObject({ code: "55000" });
+      await conDatos.query("rollback");
+      expect((await conDatos.query(consulta)).rows[0]).toEqual({ n: 2, m: 1 });
+    } finally {
+      await conDatos.end();
+    }
+
+    const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+    try {
+      const limpio = new pg.Client({ connectionString: aparte.base.dueno });
+      await limpio.connect();
+      try {
+        await limpio.query(sql);
+        await limpio.query(sql);
+        expect((await limpio.query(consulta)).rows[0]).toEqual({ n: 0, m: 0 });
+      } finally {
+        await limpio.end();
+      }
+      await reaplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+      const vuelta = new pg.Client({ connectionString: aparte.base.dueno });
+      await vuelta.connect();
+      try {
+        expect((await vuelta.query(consulta)).rows[0]).toEqual({ n: 2, m: 1 });
+      } finally {
+        await vuelta.end();
+      }
+    } finally {
+      await aparte.destruir();
+    }
+  });
 });

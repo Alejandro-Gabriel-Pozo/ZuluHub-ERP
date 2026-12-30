@@ -26,6 +26,12 @@ import {
  * medio que no es efectivo), el aislamiento por empresa y sucursal, las validaciones, el control de «sin identificar», la atomicidad con falla inyectada, la caja cerrada o en cierre y
  * la anulación con registro nuevo. La jornada cerrada la comparte con el egreso de compras (`registrarEgresoEnTx`, ya probado ahí).
  */
+/** C10: la salida o devolución que dejaría la caja bajo cero no escribe: avisa. */
+const AVISO_DE_CAJA_EN_NEGATIVO = expect.objectContaining({
+  codigo: "CONTROL_REQUIERE_CONFIRMACION",
+  control: "caja.efectivo_negativo",
+}) as unknown;
+
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 90_000 });
 
@@ -345,7 +351,7 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
     expect(await auditorias(m, "SALIDA_DE_DINERO_REGISTRADA")).toBe(1);
   });
 
-  it("CONCURRENCIA: dos salidas distintas a la vez que juntas superan el efectivo: pasa exactamente una, la otra recibe CAJA_SIN_EFECTIVO_SUFICIENTE y el efectivo no queda en negativo", async () => {
+  it("CONCURRENCIA: dos salidas distintas a la vez que juntas superan el efectivo: pasa exactamente una, la otra recibe el aviso de caja en negativo y el efectivo no queda en negativo", async () => {
     const m = await mundo();
     await abrir(m, "1000.00");
     const rs = await Promise.all([
@@ -353,7 +359,9 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
       salida(m, { importe: pesos("900.00"), categoria: "PROPINA_ENTREGADA" }),
     ]);
     expect(rs.filter((r) => r.ok)).toHaveLength(1);
-    expect(rs.filter((r) => !r.ok && r.error === "CAJA_SIN_EFECTIVO_SUFICIENTE")).toHaveLength(1);
+    expect(
+      rs.filter((r) => !r.ok && typeof r.error === "object" && "control" in r.error),
+    ).toHaveLength(1);
     expect(await egresos(m)).toHaveLength(1);
     expect(await actos(m)).toHaveLength(1);
     expect(await esperadoEn(m, await efectivoDe(m))).toBe("100.00");
@@ -369,9 +377,9 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
       importe: pesos(importe),
       motivo: "Retiro",
     });
-  const SIN_EFECTIVO = { ok: false, error: "CAJA_SIN_EFECTIVO_SUFICIENTE" };
+  const SIN_EFECTIVO = { ok: false, error: AVISO_DE_CAJA_EN_NEGATIVO };
 
-  it("PISO DE CERO (DEC-CAJ-100): fondo 10.000 y una salida de 30.000 en efectivo se BLOQUEA y no cambia nada; por el egreso manual, igual; justo 10.000 pasa y deja la caja en cero", async () => {
+  it("PISO DE CERO (DEC-CAJ-100): fondo 10.000 y una salida de 30.000 en efectivo avisa sin escribir; por el egreso manual, igual; justo 10.000 pasa y deja la caja en cero", async () => {
     const m = await mundo();
     const sesion = await abrir(m, "10000.00");
     const efectivo = await efectivoDe(m);
@@ -386,6 +394,75 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
     expect(await salida(m, { importe: pesos("0.01") })).toEqual(SIN_EFECTIVO);
     expect(await manual(m, sesion, "0.01")).toEqual(SIN_EFECTIVO);
     expect(await auditorias(m, "EGRESO_SUPERA_EFECTIVO")).toBe(0);
+  });
+
+  const CONFIRMA = ["caja.efectivo_negativo"] as const;
+  const excepciones = (m: MundoDeOperacion) =>
+    filas<{ despues: unknown; actor_persona_id: string }>(
+      "select despues, actor_persona_id from auditoria_empresa where empresa_id = $1 and accion = 'CONTROL_EXCEPCION'",
+      [m.empresa],
+    );
+
+  it("C10: el aviso dice cuánto quedaría; confirmado, registra y deja quién siguió; repetido con la misma clave (también a la vez) es UNA salida y UN registro", async () => {
+    const m = await mundo();
+    await abrir(m, "100.00");
+    const clave = claveNueva();
+    const pedido = { claveDeIdempotencia: clave, importe: pesos("130.00") };
+    expect(await salida(m, pedido)).toEqual({
+      ok: false,
+      error: expect.objectContaining({ parametros: { saldo: "-30.00" } }) as unknown,
+    });
+    const confirmado = { ...pedido, confirmaciones: CONFIRMA };
+    const [a, b] = await Promise.all([salida(m, confirmado), salida(m, confirmado)]);
+    expect(a.ok && b.ok).toBe(true);
+    // El doble toque tarde (ya registrada) y sin la confirmación: la confirmación no es parte del pedido.
+    const tarde = await salida(m, pedido);
+    expect(tarde.ok && tarde.valor.yaExistia).toBe(true);
+    expect(await egresos(m)).toHaveLength(1);
+    expect(await actos(m)).toHaveLength(1);
+    expect(await esperadoEn(m, await efectivoDe(m))).toBe("-30.00");
+    const registros = await excepciones(m);
+    expect(registros.map((r) => r.despues)).toEqual([
+      { control: "caja.efectivo_negativo", nivel: "AVISAR", avisoAceptado: true },
+    ]);
+    expect(registros[0]?.actor_persona_id).toBeTruthy();
+  });
+
+  it("C10 CONCURRENCIA: dos salidas confirmadas a la vez pasan las dos, con un registro cada una y el esperado exacto", async () => {
+    const m = await mundo();
+    await abrir(m, "1000.00");
+    const rs = await Promise.all([
+      salida(m, { importe: pesos("900.00"), confirmaciones: CONFIRMA }),
+      salida(m, {
+        importe: pesos("900.00"),
+        categoria: "PROPINA_ENTREGADA",
+        confirmaciones: CONFIRMA,
+      }),
+    ]);
+    expect(rs.map((r) => r.ok)).toEqual([true, true]);
+    expect(await esperadoEn(m, await efectivoDe(m))).toBe("-800.00");
+    // La primera no dejaba la caja en negativo: solo la segunda es una excepción.
+    expect(await excepciones(m)).toHaveLength(1);
+  });
+
+  it("C10: una caja que quedó en negativo se puede cerrar (se cuenta cero y la diferencia queda a favor)", async () => {
+    const m = await mundo();
+    const sesion = await abrir(m, "100.00");
+    expect((await salida(m, { importe: pesos("130.00"), confirmaciones: CONFIRMA })).ok).toBe(true);
+    const cierre = await casos().cerrarSesion(ctxEn(m, 30), {
+      sesionId: sesion,
+      conteo: { billetes: [{ denominacion: 100, cantidad: 0 }], monedas: pesos("0.00") },
+      otros: [],
+      conformeGeneral: true,
+      observacion: "Salida mayor al efectivo, confirmada",
+    });
+    expect(cierre.ok).toBe(true);
+    expect(
+      await filas(
+        "select esperado::text, contado::text, diferencia::text from arqueo_caja where sesion_id = $1",
+        [sesion],
+      ),
+    ).toEqual([{ esperado: "-30.00", contado: "0.00", diferencia: "30.00" }]);
   });
 
   it("PISO POR SESIÓN (DEC-CAJ-104): el efectivo de otra empresa no cuenta ni se bloquea; sin efectivo propio no se saca aunque otra caja tenga", async () => {
@@ -412,7 +489,7 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
     expect(await esperadoEn(m, await efectivoDe(m))).toBe("0.00");
   });
 
-  it("CONCURRENCIA (50 rondas): fondo 10.000 y dos salidas de 6.000 a la vez: exactamente una se registra, la otra recibe CAJA_SIN_EFECTIVO_SUFICIENTE y el esperado final es 4.000, nunca negativo", async () => {
+  it("CONCURRENCIA (50 rondas): fondo 10.000 y dos salidas de 6.000 a la vez: exactamente una se registra, la otra recibe el aviso de caja en negativo y el esperado final es 4.000, nunca negativo", async () => {
     for (let i = 0; i < 50; i += 1) {
       const m = await mundo();
       await abrir(m, "10000.00");
@@ -424,7 +501,9 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
         rs.filter((r) => r.ok),
         `ronda ${i}`,
       ).toHaveLength(1);
-      expect(rs.filter((r) => !r.ok && r.error === "CAJA_SIN_EFECTIVO_SUFICIENTE")).toHaveLength(1);
+      expect(
+        rs.filter((r) => !r.ok && typeof r.error === "object" && "control" in r.error),
+      ).toHaveLength(1);
       expect(await esperadoEn(m, await efectivoDe(m)), `ronda ${i}`).toBe("4000.00");
       expect(await egresos(m)).toHaveLength(1);
       expect(await actos(m)).toHaveLength(1);
@@ -443,7 +522,9 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
         rs.filter((r) => r.ok),
         `ronda ${i}`,
       ).toHaveLength(1);
-      expect(rs.filter((r) => !r.ok && r.error === "CAJA_SIN_EFECTIVO_SUFICIENTE")).toHaveLength(1);
+      expect(
+        rs.filter((r) => !r.ok && typeof r.error === "object" && "control" in r.error),
+      ).toHaveLength(1);
       expect(await esperadoEn(m, await efectivoDe(m)), `ronda ${i}`).toBe("4000.00");
     }
   });
@@ -469,7 +550,7 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
     expect(await esperadoEn(m2, await efectivoDe(m2))).toBe("4000.00");
   });
 
-  it("CERRADURA: el segundo egreso ESPERA al que tiene tomada la sesión y, cuando entra, ve su egreso: con fondo 10.000 y dos de 6.000 pasa el primero y el segundo recibe CAJA_SIN_EFECTIVO_SUFICIENTE", async () => {
+  it("CERRADURA: el segundo egreso ESPERA al que tiene tomada la sesión y, cuando entra, ve su egreso: con fondo 10.000 y dos de 6.000 pasa el primero y el segundo recibe el aviso de caja en negativo", async () => {
     const m = await mundo();
     await abrir(m, "10000.00");
     let tomada: () => void = () => undefined;

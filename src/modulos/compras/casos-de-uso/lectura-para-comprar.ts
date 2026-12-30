@@ -1,3 +1,4 @@
+import type { EntradaDeIvaImpreso } from "../dominio/iva-impreso";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { CLASES_COMPRABLES, productoId } from "../../catalogo/publico";
@@ -206,6 +207,8 @@ export type EntradaDeCotizarFactura = Readonly<{
     precioNeto: string;
     alicuota: string | null;
   }>[];
+  /** El IVA tal como está impreso (A-68), si la persona lo escribió. */
+  ivaImpreso?: EntradaDeIvaImpreso | null;
   /** Las percepciones por tipo (PERCEP-1), tal como las manda la pantalla: las lee la misma `leerPercepciones` del alta. */
   percepciones:
     readonly Readonly<{ tipo: string; importe: string; descripcion?: string | null }>[] | null;
@@ -240,6 +243,7 @@ export function cotizarFacturaDentro(
     lineas: entrada.lineas,
     tributos: tributosDeLaPantalla(percepciones),
     totalSegunFactura: entrada.totalSegunFactura,
+    ivaImpreso: entrada.ivaImpreso,
     condicionDeLaEmpresa: "RESPONSABLE_INSCRIPTO",
   });
   if (!calculado.ok) return calculado;

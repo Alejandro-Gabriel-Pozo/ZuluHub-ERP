@@ -166,24 +166,34 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     }
   });
 
-  it("PISO DE CERO (DEC-CAJ-100): pagar 2420 en efectivo con 1000 en la caja se BLOQUEA y el comprobante, su saldo, la caja y la auditoría quedan intactos; con 2420 justos pasa y deja la caja en cero", async () => {
+  it("CAJA BAJO CERO (DEC-CAJ-169): pagar 2420 con 1000 en la caja avisa sin escribir nada; confirmando registra una sola vez, aunque se repita, y deja constancia", async () => {
     const m = await armar();
-    const justa = await c.cajaAbierta(m.e, "1000.00");
+    const corta = await c.cajaAbierta(m.e, "1000.00");
     const antes = await c.contar("select count(*) as n from movimiento_caja");
     const auditoriaAntes = (await c.auditoria(m.e.empresa, "PAGO_DECLARADO")).length;
-    expect(await c.casos.declararPago(m.e.gerente, pedido(m, justa.cajaId))).toEqual({
+    const unico = pedido(m, corta.cajaId);
+    expect(await c.casos.declararPago(m.e.gerente, unico)).toEqual({
       ok: false,
-      error: "CAJA_SIN_EFECTIVO_SUFICIENTE",
+      error: {
+        codigo: "CONTROL_REQUIERE_CONFIRMACION",
+        control: "caja.efectivo_negativo",
+        parametros: { saldo: "-1420.00" },
+      },
     });
     expect(await pagos(m.comprobanteId)).toBe(0);
     expect(await c.contar("select count(*) as n from movimiento_caja")).toBe(antes);
-    expect(await esperado(justa.sesionId)).toBe("1000.00");
+    expect(await esperado(corta.sesionId)).toBe("1000.00");
     expect((await c.auditoria(m.e.empresa, "PAGO_DECLARADO")).length).toBe(auditoriaAntes);
-    // Con la caja que alcanza justo (2420 de fondo) el mismo comprobante se paga y queda en cero.
-    const alcanza = await c.cajaAbierta(m.e, "2420.00");
-    valorDe(await c.casos.declararPago(m.e.gerente, pedido(m, alcanza.cajaId)));
-    expect(await esperado(alcanza.sesionId)).toBe("0.00");
+    // «Registrar igual»: la misma clave, confirmada, y dos veces a la vez.
+    const confirmado = { ...unico, confirmaciones: ["caja.efectivo_negativo"] };
+    await Promise.all([
+      c.casos.declararPago(m.e.gerente, confirmado),
+      c.casos.declararPago(m.e.gerente, confirmado),
+    ]);
+    valorDe(await c.casos.declararPago(m.e.gerente, confirmado));
     expect(await pagos(m.comprobanteId)).toBe(1);
+    expect(await esperado(corta.sesionId)).toBe("-1420.00");
+    expect((await c.auditoria(m.e.empresa, "PAGO_DECLARADO")).length).toBe(auditoriaAntes + 1);
   });
 
   it("CONCURRENCIA: un pago a proveedor en efectivo y una salida de dinero a la vez que juntos superan el efectivo: pasa uno solo y la caja no queda en negativo", async () => {

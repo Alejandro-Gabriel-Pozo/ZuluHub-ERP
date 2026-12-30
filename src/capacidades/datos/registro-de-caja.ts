@@ -1,6 +1,7 @@
 import { DATOS_DE_CAJA_FUERTE } from "./datos-de-la-caja-fuerte";
 import { DATOS_DEL_INGRESO_DE_DINERO, DEV_INGRESO, INGRESO } from "./datos-del-ingreso-de-dinero";
 import { DATOS_DE_DEVOLVER_SIN_NOTA } from "./datos-de-devolver-sin-nota";
+import { HOJAS_DE_ANULAR_UN_INGRESO } from "./hojas-de-anular-un-ingreso";
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
 /**
@@ -369,12 +370,11 @@ export const DATOS_DE_CAJA = {
         "Motivo, obligatorio, al anular un movimiento de dinero de la caja (registro espejo, el mismo día): nada se borra.",
       ),
     ],
-    consumidores: [ANULAR_SALIDA, "apps/web/ui/plantillas/caja/HojaDeAnularElIngreso.cliente.tsx"],
+    consumidores: [ANULAR_SALIDA, ...HOJAS_DE_ANULAR_UN_INGRESO],
     ponerPor: ["movimientos_caja.anular", "movimientos_caja.anular_de_otros"],
     requiere: REQUIERE_CAJA,
   },
-  // La hoja «Devolver» de la ficha del ticket y la de anular una devolución (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026: devolver lo cobrado de un ticket por el medio con que se cobró). El importe
-  // se tipea sin signo (`CampoImporte`), uno por medio cobrado, y viaja como texto decimal; el tope por cobranza, el efectivo que no alcanza y el motivo los decide el dominio de caja y la base.
+  // La hoja «Devolver» de la ficha del ticket y la de anular una devolución (SUPUESTO (DEC-VEN-005) de Padre del 30/11/2026: devolver lo cobrado de un ticket por el medio con que se cobró). El importe se tipea sin signo (`CampoImporte`), uno por medio cobrado, y viaja como texto decimal; el tope por cobranza, el efectivo que no alcanza y el motivo los decide el dominio de caja y la base.
   "importe-de-devolucion": {
     ficha: "src/modulos/caja/dominio/importes.ts",
     propositos: [

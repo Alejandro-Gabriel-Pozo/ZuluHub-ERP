@@ -1,3 +1,4 @@
+import type { AvisoDeCajaBajoCero } from "./puertos-de-caja";
 import type { DiferenciaSinConfirmar } from "../dominio/diferencia-del-total";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
@@ -136,7 +137,6 @@ export const CODIGOS_DE_ERROR_DE_COMPRAS = [
   "DIFERENCIA_NO_ENCONTRADA",
   "DIFERENCIA_YA_RESUELTA",
   "DIFERENCIA_ANULADA",
-  "FACTURA_CON_CREDITO_FISCAL_PARCIAL",
   "DIFERENCIA_NO_ESPERA_DOCUMENTO",
   "DIFERENCIA_SIN_IMPORTE",
   "DIFERENCIA_CON_DOCUMENTO_VINCULADO",
@@ -225,6 +225,7 @@ export type ErrorDeCompras =
   | EmpresaNoOpera
   | ErrorDePersistencia
   | CodigoDeErrorDeCompras
+  | AvisoDeCajaBajoCero
   | ErrorDeLinea
   | ErrorDeComprobante
   | ErrorDeFactura

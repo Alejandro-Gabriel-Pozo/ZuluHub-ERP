@@ -105,6 +105,7 @@ export { crearConsultasDeCompras, type ConsultasDeCompras } from "./consultas/co
 export { causaDelEnvio, type CausaDelEnvio } from "./dominio/motivos-del-envio";
 export type { ControlDeStockParaComprar } from "./casos-de-uso/control-de-stock-para-comprar";
 export type {
+  AvisoDeCajaBajoCero,
   CodigoDeEgresoDeCaja,
   CodigoDelLibroDeProveedores,
   LibroDeProveedores,

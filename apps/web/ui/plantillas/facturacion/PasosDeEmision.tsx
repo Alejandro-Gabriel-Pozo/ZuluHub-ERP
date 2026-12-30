@@ -263,6 +263,9 @@ export function PasoDeRevisar({
             <dd className={estilos["importe"]}>{renglones.total}</dd>
           </div>
         </dl>
+        {(vista.avisoDeSena ?? null) === null ? null : (
+          <Aviso tono="aviso">{vista.avisoDeSena}</Aviso>
+        )}
       </section>
       <section className={estilos["tarjeta"]} aria-label={puntoDeVenta.rotulo}>
         {puntoDeVenta.modo === "varios" ? (

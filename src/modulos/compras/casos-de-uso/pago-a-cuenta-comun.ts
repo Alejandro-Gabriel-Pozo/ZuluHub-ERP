@@ -60,6 +60,7 @@ export type Leido = Readonly<{
   transferido: bigint;
   retenciones: Parameters<typeof huellaDelPagoACuenta>[1]["retenciones"];
   salida: Readonly<{ cajaId: string; motivo: string }> | null;
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 /**
@@ -127,6 +128,7 @@ export async function escribirElPago(
       pagoId,
       importe: efectivo(leido.medios),
       motivo: leido.salida.motivo,
+      confirmaciones: leido.confirmaciones,
     });
     if (!egreso.ok) return err(egreso.error);
   }

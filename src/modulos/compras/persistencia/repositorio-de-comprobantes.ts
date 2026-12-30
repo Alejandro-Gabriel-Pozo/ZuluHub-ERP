@@ -48,6 +48,7 @@ export type AltaDeComprobante = Readonly<{
   motivoDeCondicionDistinta?: string | null;
   /** El motivo de una diferencia con el total del papel fuera del tope (COM-02); ausente no se escribe. */
   motivoDeDiferenciaDeTotal?: string | null;
+  motivoDeIvaImpreso?: string | null;
   esAtajo: boolean;
   clave: string;
   huella: string;
@@ -302,6 +303,9 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           ...(alta.motivoDeDiferenciaDeTotal == null
             ? {}
             : { motivo_de_diferencia_de_total: alta.motivoDeDiferenciaDeTotal }),
+          ...(alta.motivoDeIvaImpreso == null
+            ? {}
+            : { motivo_de_iva_impreso: alta.motivoDeIvaImpreso }),
           es_atajo: alta.esAtajo,
           clave_idempotencia: alta.clave,
           huella: alta.huella,

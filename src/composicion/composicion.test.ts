@@ -725,6 +725,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   // PR-RES-1: tipos de habitación y habitaciones; cada caso y consulta exige su acción de `reservas` dentro de su transacción.
   casosDeUsoDeReservas: { conGuard: DECLARACIONES_DE_RESERVAS },
   cobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
+  anulacionDeCobroDeReservas: { conGuard: DECLARACIONES_DE_COBRO_DE_RESERVAS },
   consultasDeReservas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_RESERVAS },
   // T2 de Reservas: las tarifas; cada caso y consulta exige su acción de `reservas` (módulo interno, D-32) dentro de su transacción.
   casosDeUsoDeTarifas: { conGuard: DECLARACIONES_DE_TARIFAS },
@@ -736,6 +737,10 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeLaCobranzaACuenta: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COBRANZA_A_CUENTA },
   lecturasDeCobrarDeuda: { conGuard: DECLARACIONES_DE_LECTURAS_DE_COBRAR_DEUDA },
   compensacion: { conGuard: DECLARACIONES_DE_COMPENSACION },
+  cargaDeFacturas: {
+    sinGuard:
+      "Solo dice si la empresa carga sola las facturas a cuenta (un sí o no de sus ajustes); no lee ni escribe datos.",
+  },
   consultasDeLaCompensacion: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION },
   cuentaDelProveedor: { conGuard: DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR },
   casosDeUsoDeIdentidad: {

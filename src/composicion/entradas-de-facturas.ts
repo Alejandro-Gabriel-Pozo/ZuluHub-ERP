@@ -6,6 +6,8 @@ import {
   confirmadoQueSale,
   formaDeFactura,
   type PercepcionWeb,
+  ivaImpresoQueSale,
+  type IvaImpresoWeb,
 } from "./entradas-de-comprar";
 import { entradaDeListarRecepciones } from "./entradas-de-recepciones";
 import {
@@ -69,6 +71,7 @@ export type EntradaWebDeRegistrarFactura = Readonly<{
     cuitDelProveedor: string | null;
     condicionIva: string | null;
     motivoDeLaDiferencia: string | null;
+    ivaImpreso?: IvaImpresoWeb;
     confirmado?: Readonly<{ diferencia?: string }>;
   }>;
 }>;
@@ -96,6 +99,7 @@ export const aFacturaSeparadaWeb = (
   cuitDelProveedor: enBlancoEsNada(f.cuitDelProveedor),
   condicionIva: enBlancoEsNada(f.condicionIva),
   motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
+  ...ivaImpresoQueSale(f.ivaImpreso),
   ...confirmadoQueSale(f.confirmado),
 });
 
@@ -169,6 +173,27 @@ export function entradaDeTomarElCosto(
   crudo: unknown,
 ): Resultado<EntradaWebDeTomarElCosto, ErrorDeEntrada> {
   return leer(formaDeTomarElCosto, crudo);
+}
+
+const formaDeCorregirElCosto = z.strictObject({
+  clave: identificador,
+  recepcionId: identificador,
+  linea: z.number().int(),
+  correccionesVistas: z.number().int(),
+  precio: z.string(),
+  motivo: z.string(),
+});
+
+export type EntradaWebDeCorregirElCosto = Readonly<z.infer<typeof formaDeCorregirElCosto>>;
+
+/**
+ * «Corregir» el costo de lo recibido: la clave del envío, la recepción, la línea, las correcciones que se vieron, el precio (texto decimal) y el motivo. La empresa, la persona, la sucursal y la
+ * unidad del precio no se leen del pedido; que el precio y el motivo sean válidos lo decide el caso de uso.
+ */
+export function entradaDeCorregirElCosto(
+  crudo: unknown,
+): Resultado<EntradaWebDeCorregirElCosto, ErrorDeEntrada> {
+  return leer(formaDeCorregirElCosto, crudo);
 }
 
 const formaDeLaFicha = z.strictObject({ comprobanteId: identificador });

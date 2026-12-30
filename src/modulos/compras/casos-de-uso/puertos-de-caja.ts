@@ -25,6 +25,13 @@ export type CodigoDeEgresoDeCaja =
   | "MODULO_NO_ACTIVO"
   | "MODULO_EN_SOLO_LECTURA";
 
+/** La caja quedaría bajo cero: no se escribió nada y se puede repetir confirmando (DEC-CAJ-169). El control y su nivel los decide Caja. */
+export type AvisoDeCajaBajoCero = Readonly<{
+  codigo: "CONTROL_REQUIERE_CONFIRMACION";
+  control: string;
+  parametros: Readonly<{ saldo: string }>;
+}>;
+
 /**
  * El puerto de egreso de efectivo que declara compras y IMPLEMENTA la composición con caja (E9 T10b, D-E9-7: compras no importa caja). Corre en la transacción del
  * pago y NO autoriza (el permiso es el de la acción de compras que paga o anula el pago). `registrar` saca el importe de la caja abierta indicada; `anular` devuelve
@@ -45,9 +52,14 @@ export type EgresoDeCaja = Readonly<{
       /** Texto decimal en pesos (`"2420.00"`). */
       importe: string;
       motivo: string;
+      /** Lo que la persona confirmó al ver el aviso. No entra en la huella del pago. */
+      confirmaciones?: readonly string[] | undefined;
     }>,
   ): Promise<
-    Resultado<Readonly<{ movimientoId: string; yaExistia: boolean }>, CodigoDeEgresoDeCaja>
+    Resultado<
+      Readonly<{ movimientoId: string; yaExistia: boolean }>,
+      CodigoDeEgresoDeCaja | AvisoDeCajaBajoCero
+    >
   >;
   anular(
     tx: TxDeCompras,

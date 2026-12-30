@@ -25,6 +25,8 @@ export type ImporteGuardadoPorAlicuota = Readonly<{
   alicuota: AlicuotaDeCompra;
   neto: string;
   iva: string;
+  /** Solo al guardar un IVA impreso. */
+  ivaComputable?: string;
 }>;
 
 export type TributoGuardado = Readonly<{
@@ -109,6 +111,7 @@ export function crearRepositorioDeDetalleDeComprobantes(
             comprobante_id: comprobanteId,
             alicuota: i.alicuota,
             neto: i.neto,
+            ...(i.ivaComputable === undefined ? {} : { iva_computable: i.ivaComputable }),
             iva: i.iva,
           })),
         )

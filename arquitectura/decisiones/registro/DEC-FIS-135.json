@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-135",
+  "fecha": "2026-12-29",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al facturar a cuenta corriente se elige el cliente. Revisar muestra a la cuenta de quién va y el importe. Se avisa si ese cliente no tiene cuenta habilitada.",
+  "que_cambia": "Textos nuevos para la hoja del dueño: el rótulo del importe y el aviso de cuenta no habilitada. Cambiarlos es solo de la pantalla.",
+  "donde": "Pedido del orquestador (29/12/2026); PR 1555."
+}

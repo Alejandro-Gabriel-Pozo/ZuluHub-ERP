@@ -25,6 +25,8 @@ export type PropsDeCuerpoDeFormularioDeCaja = Readonly<{
   incierto: boolean;
   referenciaIncierta: string | undefined;
   rechazo: ErrorPublico | null;
+  /** Lo que se puede hacer ante el rechazo, debajo de él. */
+  despuesDelRechazo?: ReactNode;
   /** Por qué no se puede enviar ahora (sin conexión o verificando). */
   motivoQueNoPuede: string | undefined;
   /** Hay datos escritos sin guardar: salir de la pantalla avisa (`AvisoDeCambiosSinGuardar`). Sin decirlo, no avisa. */
@@ -51,6 +53,7 @@ export function CuerpoDeFormularioDeCaja({
   incierto,
   referenciaIncierta,
   rechazo,
+  despuesDelRechazo,
   motivoQueNoPuede,
   conCambiosSinGuardar = false,
   enfocarAlAbrir = false,
@@ -77,6 +80,7 @@ export function CuerpoDeFormularioDeCaja({
             referenciaIncierta={referenciaIncierta}
             rechazo={rechazo}
           />
+          {despuesDelRechazo}
           <div className={estilos["botones"]}>
             <Boton
               variante="secundaria"

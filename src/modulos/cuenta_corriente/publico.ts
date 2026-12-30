@@ -203,6 +203,10 @@ export {
   anularLaSenaEnElLibroEnTx,
   type ErrorAlAnularLaSenaEnElLibro,
 } from "./casos-de-uso/anular-sena-en-el-libro";
+export {
+  devolverLaSenaEnElLibroEnTx,
+  type ErrorAlDevolverLaSenaEnElLibro,
+} from "./casos-de-uso/devolver-sena-en-el-libro";
 export type {
   EntradaDeAplicarSaldoAFavor,
   SalidaDeAplicarSaldoAFavor,
