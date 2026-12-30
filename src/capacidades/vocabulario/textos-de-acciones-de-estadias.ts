@@ -16,6 +16,11 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
   "roles.accion.estadias.registrar_salida": nombre("Registrar salidas"),
   "roles.accion.estadias.marcar_no_show": nombre("Marcar que no se presentaron"),
   // Texto nuevo, para la hoja del dueño: el permiso de «antes, solo gerencia».
+  "roles.accion.estadias.configurar_cancelacion": nombreDeAccionDeRol(
+    "Cargar la política de cancelación",
+    undefined,
+    { decision: "DEC-RES-130" },
+  ),
   "roles.accion.estadias.cambiar_destino_de_sena": nombreDeAccionDeRol(
     "Cambiar lo propuesto sobre la seña al cancelar",
     undefined,
