@@ -1,4 +1,12 @@
--- Reversión de 0314. FRENA si algo quedó marcado (o se marcó alguna vez): volver a la exclusión de 0173 dejaría dos cosas en la misma habitación y noche.
+-- Reversión de 0314. FRENA (55000) si algo quedó marcado (o se marcó alguna vez): volver a la exclusión de 0173 dejaría dos cosas en la misma habitación y noche.
+-- Se corre en UNA sola transacción, con el dueño de la base (evade RLS: sin eso el conteo no vería las filas de las empresas y la reversión pasaría con datos). Repetirla ya revertida avisa
+-- (55000) y no cambia nada.
+--
+--     BEGIN;
+--     \i migraciones/reversiones/0314_revertir_bloqueo_con_reservas.sql
+--     COMMIT;
+--
+-- No usa CASCADE. Borra solo la fila de 0314 del registro `migracion` para poder volver a aplicarla.
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('public.ocupacion_de_agenda') AND attname = 'bajo_bloqueo_id' AND NOT attisdropped) THEN
@@ -7,6 +15,7 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
     RAISE EXCEPTION 'la reversión necesita que el rol que la corre evada RLS (superusuario o BYPASSRLS)' USING ERRCODE = '55000';
   END IF;
+  LOCK TABLE public.bloqueo, public.ocupacion_de_agenda IN ACCESS EXCLUSIVE MODE;
   IF EXISTS (SELECT 1 FROM public.ocupacion_de_agenda
               WHERE bajo_bloqueo_id IS NOT NULL OR motivo_de_liberacion IN ('BLOQUEO_CARGADO', 'BLOQUEO_RETIRADO')) THEN
     RAISE EXCEPTION 'hay reservas bajo un bloqueo: 0314 no se revierte sin decisión del dueño' USING ERRCODE = '55000';
@@ -14,12 +23,12 @@ BEGIN
 END
 $$;
 
-DROP TRIGGER bloqueo_cubre_lo_marcado ON bloqueo;
-DROP TRIGGER ocupacion_bajo_bloqueo_cubierta ON ocupacion_de_agenda;
-DROP FUNCTION ocupacion_verificar_bajo_bloqueo();
+DROP TRIGGER bloqueo_cubre_lo_marcado ON public.bloqueo;
+DROP TRIGGER ocupacion_bajo_bloqueo_cubierta ON public.ocupacion_de_agenda;
+DROP FUNCTION public.ocupacion_verificar_bajo_bloqueo();
 
 -- Las dos funciones vuelven a ser las de 0173.
-CREATE OR REPLACE FUNCTION ocupacion_validar_alta() RETURNS trigger LANGUAGE plpgsql
+CREATE OR REPLACE FUNCTION public.ocupacion_validar_alta() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 BEGIN
@@ -49,7 +58,7 @@ BEGIN
 END
 $$;
 
-CREATE OR REPLACE FUNCTION ocupacion_validar_cambio() RETURNS trigger LANGUAGE plpgsql
+CREATE OR REPLACE FUNCTION public.ocupacion_validar_cambio() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
 BEGIN
@@ -68,22 +77,28 @@ BEGIN
 END
 $$;
 
-DROP INDEX ocupacion_bajo_bloqueo_idx;
-ALTER TABLE ocupacion_de_agenda DROP CONSTRAINT ocupacion_bajo_bloqueo_sin_superposicion;
-ALTER TABLE ocupacion_de_agenda DROP CONSTRAINT ocupacion_de_agenda_sin_superposicion;
-ALTER TABLE ocupacion_de_agenda
+DROP INDEX public.ocupacion_bajo_bloqueo_idx;
+ALTER TABLE public.ocupacion_de_agenda DROP CONSTRAINT ocupacion_bajo_bloqueo_sin_superposicion;
+ALTER TABLE public.ocupacion_de_agenda DROP CONSTRAINT ocupacion_de_agenda_sin_superposicion;
+ALTER TABLE public.ocupacion_de_agenda
   ADD CONSTRAINT ocupacion_de_agenda_sin_superposicion EXCLUDE USING gist (
     empresa_id WITH =, recurso_id WITH =, noches WITH &&
   ) WHERE (vigente);
-ALTER TABLE ocupacion_de_agenda DROP CONSTRAINT ocupacion_liberacion_ck;
-ALTER TABLE ocupacion_de_agenda
+ALTER TABLE public.ocupacion_de_agenda DROP CONSTRAINT ocupacion_liberacion_ck;
+ALTER TABLE public.ocupacion_de_agenda
   ADD CONSTRAINT ocupacion_liberacion_ck CHECK (
     vigente = (liberada_en IS NULL AND motivo_de_liberacion IS NULL)
     AND (motivo_de_liberacion IS NULL
          OR (bloqueo_id IS NOT NULL AND motivo_de_liberacion = 'BLOQUEO_LEVANTADO')
          OR (estadia_id IS NOT NULL AND motivo_de_liberacion IN ('ESTADIA_CANCELADA', 'NO_SHOW', 'SALIDA_ANTICIPADA', 'ESTADIA_REPROGRAMADA')))
   );
-ALTER TABLE ocupacion_de_agenda DROP CONSTRAINT ocupacion_bajo_bloqueo_de_estadia_ck;
-ALTER TABLE ocupacion_de_agenda DROP CONSTRAINT ocupacion_bajo_bloqueo_fkey;
-ALTER TABLE ocupacion_de_agenda DROP COLUMN bajo_bloqueo_id;
-DELETE FROM public.migracion WHERE nombre = '0314_bloqueo_con_reservas.sql';
+ALTER TABLE public.ocupacion_de_agenda DROP CONSTRAINT ocupacion_bajo_bloqueo_de_estadia_ck;
+ALTER TABLE public.ocupacion_de_agenda DROP CONSTRAINT ocupacion_bajo_bloqueo_fkey;
+ALTER TABLE public.ocupacion_de_agenda DROP COLUMN bajo_bloqueo_id;
+DO $$
+BEGIN
+  IF to_regclass('public.migracion') IS NOT NULL THEN
+    DELETE FROM public.migracion WHERE nombre = '0314_bloqueo_con_reservas.sql';
+  END IF;
+END
+$$;

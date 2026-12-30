@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-152",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al cobrar sin cliente: con documento argentino se crea la ficha (si ya es de otra, se pide vincularla); sin documento o con pasaporte se crea con nombre y contacto, sin buscar parecidos.",
+  "que_cambia": "SUPUESTO a confirmar: «busca» queda en el documento; por nombre o teléfono no se vincula solo, y puede quedar una ficha repetida si no se usa antes «Vincular cliente».",
+  "donde": "src/modulos/reservas/casos-de-uso/ficha-del-huesped.ts; DEC-RES-138."
+}

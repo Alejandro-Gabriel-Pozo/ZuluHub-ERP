@@ -85,8 +85,9 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   ocupacion_bajo_bloqueo_fkey: "NO_TRADUCIDA",
   ocupacion_bajo_bloqueo_de_estadia_ck: "NO_TRADUCIDA",
   ocupacion_bajo_bloqueo_cubierta: "NO_TRADUCIDA",
-  ocupacion_bajo_bloqueo_sin_noche_previa: "NO_TRADUCIDA",
+  // Nombre del disparador: su error sale como `ocupacion_bajo_bloqueo_cubierta`.
   bloqueo_cubre_lo_marcado: "NO_TRADUCIDA",
+  ocupacion_bajo_bloqueo_sin_noche_previa: "NO_TRADUCIDA",
   // Los lanzan los disparadores del bloqueo y de la ocupación.
   bloqueo_persona_del_contexto: "NO_TRADUCIDA",
   bloqueo_nace_vigente: "NO_TRADUCIDA",

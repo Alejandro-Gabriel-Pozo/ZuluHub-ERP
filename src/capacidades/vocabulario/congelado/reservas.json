@@ -1721,6 +1721,22 @@
       "decision": "DEC-RES-134"
     }
   },
+  "reservas.error.ficha_con_ese_documento": {
+    "porDefecto": "Ya hay una ficha con ese documento. Usá «Vincular cliente».",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-153"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.error.clientes_distintos": {
+    "porDefecto": "Las habitaciones de esta reserva tienen clientes distintos. Vinculá el de esta antes de cobrar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-153"
+    },
+    "largoMaximo": 120
+  },
   "reservas.sena.titulo": {
     "porDefecto": "Seña de la reserva cancelada",
     "usos": ["DE_FICHA"],

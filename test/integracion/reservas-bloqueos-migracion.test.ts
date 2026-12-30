@@ -553,6 +553,10 @@ describe.skipIf(base === null)(
             "reversiones/0175_revertir_armados_y_camas.sql",
             "reversiones/0173_revertir_estadias.sql",
           ];
+          const deLasMarcas = (archivo: string) =>
+            readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
+          // Las marcas de bloqueo (0314) cuelgan de los bloqueos y de las estadías: se revierten primero y se vuelven a aplicar al final.
+          await c.query(await deLasMarcas("reversiones/0314_revertir_bloqueo_con_reservas.sql"));
           await c.query(await revertirLosRenglones());
           for (const r of reversionesPosteriores) {
             await c.query(await readFile(join(CARPETA_DE_MIGRACIONES, r), "utf8"));
@@ -573,6 +577,7 @@ describe.skipIf(base === null)(
             await c.query(await readFile(join(CARPETA_DE_MIGRACIONES, `${n}.sql`), "utf8"));
           }
           await c.query(await aplicarLosRenglones());
+          await c.query(await deLasMarcas("0314_bloqueo_con_reservas.sql"));
         } finally {
           await c.end();
           await aparte.destruir();
