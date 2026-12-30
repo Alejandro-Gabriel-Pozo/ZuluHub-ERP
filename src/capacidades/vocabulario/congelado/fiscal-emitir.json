@@ -91,5 +91,19 @@
   },
   "fiscal.pantalla.pendientes_vacio": {
     "porDefecto": "No hay ventas pendientes de facturar"
+  },
+  "fiscal.pantalla.pendientes_rotulo_motivo": {
+    "porDefecto": "Motivo"
+  },
+  "fiscal.pantalla.pendientes_lista_para_facturar": {
+    "porDefecto": "Lista para facturar"
+  },
+  "fiscal.pantalla.pendientes_sena_sin_facturar": {
+    "porDefecto": "Seña sin facturar"
+  },
+  "fiscal.pantalla.pendientes_falta_pasar": {
+    "porDefecto": "Falta pasar a la cuenta: {noches}. La factura de la estadía espera esa carga. Pasalas vos, o pedíselo a alguien con el permiso «Pasar las noches a la cuenta».",
+    "marcadores": ["noches"],
+    "largoMaximo": 200
   }
 }

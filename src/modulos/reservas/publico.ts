@@ -47,6 +47,8 @@ export {
   type CargosAFacturar,
   type TxDeFacturacionDeEstadia,
 } from "./casos-de-uso/facturacion-en-tx";
+export { estadiasPendientesDeFacturarEnTx } from "./consultas/pendientes-de-facturar";
+export type { EstadiaPendiente, EstadiasPendientes } from "./consultas/pendientes-de-facturar";
 export type { OrigenDelTipoFacturado } from "./persistencia/repositorio-de-facturacion";
 export type {
   MotivoDeQuitarFacturaT,
