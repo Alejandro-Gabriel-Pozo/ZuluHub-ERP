@@ -75,6 +75,7 @@ export function HojaDeResolverLaSena({
       tono="neutro"
       sinAbrir={!ofrecida}
       motivoOpcional={comoSePropone}
+      incompleto={!/[1-9]/.test(importe)}
       titulo={textos.titulo}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
       sinConexion={textos.sinConexion}
@@ -120,34 +121,39 @@ export function HojaDeAnularLaResolucion({
   if (sinPermiso !== null) {
     return (
       <div className={estilos["hoja"]}>
+        <Texto>{detalle}</Texto>
         <Boton variante="secundaria" deshabilitado motivo={sinPermiso}>
           {textos.anular}
         </Boton>
       </div>
     );
   }
+  // Cada «Anular» va junto a lo que anula: con retención y saldo a favor en la misma seña salían dos iguales.
   return (
-    <HojaDeAccionConMotivo
-      accion={accion}
-      inicial={{ estado: "INICIAL" }}
-      botonDeAbrir={textos.anular}
-      botonDeConfirmar={textos.anular}
-      varianteDeAbrir="secundaria"
-      titulo={textos.titulo}
-      textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
-      sinConexion={textos.sinConexion}
-      campo={({ valor, alCambiar }) => (
-        <>
-          <Texto>{detalle}</Texto>
-          <Campo
-            dato="motivo-de-resolucion-de-sena"
-            etiqueta={textos.motivo}
-            nombre="motivo"
-            valor={valor}
-            alCambiar={alCambiar}
-          />
-        </>
-      )}
-    />
+    <div className={estilos["hoja"]}>
+      <Texto>{detalle}</Texto>
+      <HojaDeAccionConMotivo
+        accion={accion}
+        inicial={{ estado: "INICIAL" }}
+        botonDeAbrir={textos.anular}
+        botonDeConfirmar={textos.anular}
+        varianteDeAbrir="secundaria"
+        titulo={textos.titulo}
+        textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
+        sinConexion={textos.sinConexion}
+        campo={({ valor, alCambiar }) => (
+          <>
+            <Texto>{detalle}</Texto>
+            <Campo
+              dato="motivo-de-resolucion-de-sena"
+              etiqueta={textos.motivo}
+              nombre="motivo"
+              valor={valor}
+              alCambiar={alCambiar}
+            />
+          </>
+        )}
+      />
+    </div>
   );
 }

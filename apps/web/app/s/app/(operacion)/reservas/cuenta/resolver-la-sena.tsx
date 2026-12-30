@@ -8,6 +8,7 @@ import {
   HojaDeAnularLaResolucion,
   HojaDeResolverLaSena,
 } from "../../../../../../ui/plantillas/reservas/ResolverLaSena.cliente";
+import estilos from "../../../../../../ui/plantillas/reservas/Reserva.module.css";
 import {
   anularResolucionDeSenaAccion,
   resolverSenaAccion,
@@ -71,7 +72,7 @@ export async function resolverDeLaCuenta(
       return oferta.permitida ? null : oferta.motivo;
     };
     return (
-      <>
+      <div className={estilos["hoja"]}>
         {/* Las dos hojas quedan montadas aunque ya no se ofrezcan: si otra persona resolvió con la hoja abierta, el rechazo tiene que verse. */}
         <HojaDeResolverLaSena
           {...comunes}
@@ -82,6 +83,7 @@ export async function resolverDeLaCuenta(
             cobroId,
             "RETENCION",
             clave.retener,
+            p?.libre ?? "0.00",
             ruta,
           )}
           ofrecida={p?.retener === true}
@@ -90,7 +92,15 @@ export async function resolverDeLaCuenta(
         <HojaDeResolverLaSena
           {...comunes}
           tipo="A_FAVOR"
-          accion={resolverSenaAccion.bind(null, estadiaId, cobroId, "A_FAVOR", clave.aFavor, ruta)}
+          accion={resolverSenaAccion.bind(
+            null,
+            estadiaId,
+            cobroId,
+            "A_FAVOR",
+            clave.aFavor,
+            p?.libre ?? "0.00",
+            ruta,
+          )}
           ofrecida={p?.aFavor === true}
           sinPermiso={sinPermisoPara("A_FAVOR")}
         />
@@ -109,7 +119,7 @@ export async function resolverDeLaCuenta(
             sinPermiso={cambiar.permitida ? null : cambiar.motivo}
           />
         ))}
-      </>
+      </div>
     );
   };
   return hojas;

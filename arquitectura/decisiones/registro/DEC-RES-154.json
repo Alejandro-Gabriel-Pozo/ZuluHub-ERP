@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "La cuenta de una cancelada muestra lo ya resuelto de la seña con las palabras de su botón: «Retener» o «Dejar a favor del cliente» y el importe.",
-  "que_cambia": "SUPUESTO hasta que el dueño elija otras palabras (se propone «Retenido» y «Dejado a favor»). Los textos de los botones ya los aprobó (DEC-RES-134).",
+  "decision": "Lo resuelto de una seña se lee «Retenido» o «Dejado a favor del cliente»; dos rechazos dicen que el importe supera lo que queda o que la seña cambió.",
+  "que_cambia": "SUPUESTO del orquestador hasta que el dueño apruebe las palabras (hoja del dueño).",
   "donde": "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts; src/capacidades/vocabulario/textos-de-cuenta-de-estadia.ts."
 }

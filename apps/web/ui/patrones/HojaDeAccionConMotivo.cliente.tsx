@@ -52,6 +52,8 @@ export type PropsDeHojaDeAccionConMotivo<R extends ResultadoDeHoja> = Readonly<{
   proposito?: PropositoDeSuperposicion;
   /** Lo que se dice sin conexión; si se pasa, la confirmación sale apagada sin conexión (no hay modo sin conexión). */
   sinConexion?: string | undefined;
+  /** Falta algo del campo de quien usa la hoja: la confirmación sale apagada. */
+  incompleto?: boolean | undefined;
   /** Se puede confirmar sin motivo (confirmar lo que propone el sistema). El servidor decide si hacía falta. */
   motivoOpcional?: boolean | undefined;
   /**
@@ -82,6 +84,7 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   proposito = "editar",
   sinConexion,
   motivoOpcional,
+  incompleto,
   esUnAvisoQueConfirma,
 }: PropsDeHojaDeAccionConMotivo<R>) {
   const router = useRouter();
@@ -133,7 +136,9 @@ export function HojaDeAccionConMotivo<R extends ResultadoDeHoja>({
   }
 
   const apagada =
-    (motivoOpcional !== true && motivo.trim() === "") || (sinConexion !== undefined && !enLinea);
+    incompleto === true ||
+    (motivoOpcional !== true && motivo.trim() === "") ||
+    (sinConexion !== undefined && !enLinea);
   return (
     <>
       {sinAbrir === true ? null : (

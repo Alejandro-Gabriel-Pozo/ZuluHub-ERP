@@ -17,6 +17,7 @@ export async function resolverSenaAccion(
   cobroId: string,
   tipo: "RETENCION" | "A_FAVOR",
   clave: string,
+  libreVisto: string,
   ruta: string,
   previo: ResultadoDeHoja,
   datos: FormData,
@@ -27,6 +28,7 @@ export async function resolverSenaAccion(
     tipo,
     claveIdempotencia: clave,
     importe: campo(datos, "importe"),
+    libreVisto,
     motivo: campo(datos, "motivo"),
   });
   return hecho.ok ? { estado: "HECHO", ruta } : { estado: "ERROR", error: hecho.error };

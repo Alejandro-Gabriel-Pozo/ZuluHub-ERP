@@ -41,6 +41,8 @@ export type EntradaDeResolverSena = Readonly<{
   cobroId: string;
   tipo: TipoDeResolucion;
   importe: ImporteJson;
+  /** Lo que quedaba de la seña cuando se abrió la hoja: si ya no es eso, se avisa que cambió. */
+  libreVisto?: string | undefined;
   /** Obligatorio si se aparta de lo propuesto. */
   motivo?: string | undefined;
 }>;
@@ -64,6 +66,7 @@ type ErrorDeResolucion =
   | "COBRO_NO_ENCONTRADO"
   | "COBRO_YA_ANULADO"
   | "IMPORTE_SUPERA_LA_SENA"
+  | "SENA_CAMBIO"
   | "CLIENTE_SIN_IDENTIFICAR"
   | "SENA_YA_RESUELTA"
   | "RESOLUCION_NO_ENCONTRADA"
@@ -159,6 +162,9 @@ export function armarResolverSenaDeEstadia<Tx extends TxDeReservas, E>(
             importeDesdeTexto(ARS, guardado.libreEnLaCuenta),
             importeDesdeTexto(ARS, cobro.aFavor.monto),
           );
+          if (entrada.libreVisto !== undefined && entrada.libreVisto !== importeATexto(libre)) {
+            return err("SENA_CAMBIO");
+          }
           if (importe.unidades > libre.unidades) return err("IMPORTE_SUPERA_LA_SENA");
           const sugerido = await propuestaDeLaSena(tx, contexto, estadia, cobro, libre);
           // De este tipo, lo propuesto es eso solo si es el destino del tramo; si no, cero.

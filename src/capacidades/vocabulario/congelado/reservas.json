@@ -1717,5 +1717,35 @@
     "fuente": {
       "decision": "DEC-RES-134"
     }
+  },
+  "reservas.sena.retenido": {
+    "porDefecto": "Retenido",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-154"
+    }
+  },
+  "reservas.sena.dejado_a_favor": {
+    "porDefecto": "Dejado a favor del cliente",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-154"
+    }
+  },
+  "reservas.error.sena_supera": {
+    "porDefecto": "El importe supera lo que queda de la seña.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-154"
+    },
+    "largoMaximo": 120
+  },
+  "reservas.error.sena_cambio": {
+    "porDefecto": "La seña cambió mientras la mirabas. Revisala y volvé a intentar.",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-154"
+    },
+    "largoMaximo": 120
   }
 }

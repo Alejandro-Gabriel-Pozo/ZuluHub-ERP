@@ -26,6 +26,7 @@ const formaDeResolver = z.strictObject({
   claveIdempotencia: identificador,
   tipo: z.enum(["RETENCION", "A_FAVOR"]),
   importe: montoDeLaPantalla,
+  libreVisto: montoDeLaPantalla,
   motivo: texto,
 });
 
@@ -76,6 +77,7 @@ export async function resolverLaSenaDeLaEstadia(
       cobroId: e.cobroId,
       tipo: e.tipo,
       importe: { moneda: ARS, monto: e.importe },
+      libreVisto: e.libreVisto,
       motivo: e.motivo,
     }),
   );

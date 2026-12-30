@@ -235,6 +235,26 @@ export function casosDeRetenerLaSena(): void {
       expect(await fallo(resolver(viva, "RETENCION", "100.00"))).toBe("TRANSICION_NO_PERMITIDA");
     });
 
+    it("si la seña cambió con la hoja abierta lo dice, y si el importe supera lo que queda también; nada queda escrito", async () => {
+      const s = await conSena();
+      const pedir = (monto: string, libreVisto: string) =>
+        fallo(
+          resolucion.resolverSenaDeEstadia(e.gerente, {
+            id: randomUUID(),
+            ...s,
+            tipo: "RETENCION",
+            importe: { moneda: "ARS", monto },
+            libreVisto,
+            motivo: "Acordado",
+          }),
+        );
+      expect(await pedir("150.00", "100.00")).toBe("IMPORTE_SUPERA_LA_SENA");
+      valorDe(await devolver(s, "30.00"));
+      expect(await pedir("100.00", "100.00")).toBe("SENA_CAMBIO");
+      expect(await resoluciones(s)).toBe(0);
+      expect(await pedir("70.00", "70.00")).toBe("ok");
+    });
+
     it("desde la pantalla: la cuenta propone y ofrece, el doble toque es una sola, otra sucursal no entra y anular vuelve a ofrecer", async () => {
       const dePantalla: DependenciasDeResolverLaSenaWeb = {
         casosDeUso: () => h.casos,
@@ -250,7 +270,13 @@ export function casosDeRetenerLaSena(): void {
         return { porResolver: c?.porResolver, resoluciones: c?.resoluciones };
       };
       expect(await enLaCuenta()).toEqual({
-        porResolver: { propuesto: "100.00", destino: "RETENCION", retener: true, aFavor: true },
+        porResolver: {
+          propuesto: "100.00",
+          destino: "RETENCION",
+          libre: "100.00",
+          retener: true,
+          aFavor: true,
+        },
         resoluciones: [],
       });
       const pedido = {
@@ -259,6 +285,7 @@ export function casosDeRetenerLaSena(): void {
         claveIdempotencia: randomUUID(),
         tipo: "RETENCION",
         importe: "100.00",
+        libreVisto: "100.00",
         motivo: "",
       };
       const enviar = (
@@ -293,7 +320,13 @@ export function casosDeRetenerLaSena(): void {
         anularLaResolucionDeSena(dePantalla, e.gerente, e.sucursal, anulacionPedida);
       expect((await Promise.all([anular(), anular()])).map((r) => r.ok)).toEqual([true, true]);
       expect(await enLaCuenta()).toEqual({
-        porResolver: { propuesto: "100.00", destino: "RETENCION", retener: true, aFavor: true },
+        porResolver: {
+          propuesto: "100.00",
+          destino: "RETENCION",
+          libre: "100.00",
+          retener: true,
+          aFavor: true,
+        },
         resoluciones: [],
       });
     });

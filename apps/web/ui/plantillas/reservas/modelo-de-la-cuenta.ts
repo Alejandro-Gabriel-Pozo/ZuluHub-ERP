@@ -50,6 +50,7 @@ export type CuentaLeida = Readonly<{
         porResolver?: Readonly<{
           propuesto: string;
           destino: "RETENCION" | "A_FAVOR";
+          libre: string;
           retener: boolean;
           aFavor: boolean;
         }> | null;
@@ -132,19 +133,19 @@ type SenaPorResolver = Readonly<{
     propuesto: string;
     destino: "RETENCION" | "A_FAVOR";
     propuestoConFormato: string;
+    libre: string;
     retener: boolean;
     aFavor: boolean;
   }> | null;
   resoluciones: readonly Readonly<{ id: string; detalle: string }>[];
 }>;
 
-/** «Retener $ x» o «Dejar a favor del cliente $ x»: lo ya resuelto, con las palabras de su botón. */
+/** «Retenido $ x» o «Dejado a favor del cliente $ x»: lo ya resuelto (SUPUESTO (DEC-RES-154)). */
 function detalleDeResolucion(
   r: Readonly<{ tipo: "RETENCION" | "A_FAVOR"; importe: string }>,
   d: DiccionarioResuelto,
 ): string {
-  // SUPUESTO (DEC-RES-154)
-  const clave = r.tipo === "RETENCION" ? "reservas.sena.retener" : "reservas.sena.dejar_a_favor";
+  const clave = r.tipo === "RETENCION" ? "reservas.sena.retenido" : "reservas.sena.dejado_a_favor";
   return `${texto(d, clave)} ${formatearImporte(r.importe)}`;
 }
 

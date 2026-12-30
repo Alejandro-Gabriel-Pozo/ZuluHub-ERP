@@ -98,6 +98,17 @@ describe("resolver la seña de una cancelada", () => {
     expect(accion.mock.calls[0]?.[1].get("importe")).toBe("100.00");
   });
 
+  it("sin importe o en $ 0 la confirmación sale apagada", async () => {
+    await render(hoja(envio()));
+    await userEvent.click(boton("Retener"));
+    await userEvent.fill(motivo(), "Acordado");
+    for (const monto of ["", "0"]) {
+      await userEvent.fill(importe(), monto);
+      await userEvent.tab();
+      await expect.element(confirmar()).toBeDisabled();
+    }
+  });
+
   it("sin permiso el botón va apagado y dice a quién pedírselo", async () => {
     await render(hoja(envio(), "A_FAVOR", "Pedíselo a alguien con el permiso."));
     await expect.element(boton("Dejar a favor del cliente")).toBeDisabled();

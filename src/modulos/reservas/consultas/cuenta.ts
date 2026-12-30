@@ -83,6 +83,8 @@ type ResolucionDeUnCobro = Readonly<{
   porResolver: Readonly<{
     propuesto: string;
     destino: TipoDeResolucion;
+    /** Lo que queda de la seña sin usar ni dejar a favor. */
+    libre: string;
     retener: boolean;
     aFavor: boolean;
   }> | null;
@@ -273,7 +275,13 @@ async function cobrosConSuOferta(
     const aFavor = clienteIdentificado && !vigente("A_FAVOR");
     if (!retener && !aFavor) return null;
     const { importe, destino } = await propuestaDeLaSena(tx, contexto, estadia, c, libre);
-    return { propuesto: importeATexto(importe), destino, retener, aFavor };
+    return {
+      propuesto: importeATexto(importe),
+      destino,
+      libre: importeATexto(libre),
+      retener,
+      aFavor,
+    };
   };
   const porResolver = new Map<string, ResolucionDeUnCobro["porResolver"]>();
   // De a una: la transacción no admite consultas a la vez.
