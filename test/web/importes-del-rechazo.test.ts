@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { errorDeCodigo } from "../../src/capacidades/experiencia/respuesta";
-import { conImportesDeLaPantalla } from "../../apps/web/ui/patrones/importes-del-rechazo";
+import { CODIGOS_PUBLICOS, errorDeCodigo } from "../../src/capacidades/experiencia/respuesta";
+import { CATALOGO_DE_TEXTOS } from "../../src/capacidades/vocabulario/catalogo";
+import {
+  conImportesDeLaPantalla,
+  SON_IMPORTES,
+} from "../../apps/web/ui/patrones/importes-del-rechazo";
 
 /**
  * Los parámetros de un rechazo: solo los que son plata se escriben como importe. Previene: «…el permiso «$ Devolver dinero de un cobro».».
@@ -22,5 +26,19 @@ describe("los importes de un rechazo", () => {
     expect(parametros?.["importe"]?.replace(/\s/g, " ")).toBe("$ 1.500,00");
     expect(parametros?.["saldo"]).toContain("20,00");
     expect(parametros?.["saldo"]).toContain("$");
+  });
+
+  it("cada marcador de un texto de rechazo está clasificado como plata o como otra cosa", () => {
+    const otraCosa = new Set(["fecha", "lugar", "numero", "plato", "permiso"]);
+    const sinClasificar = Object.values(CODIGOS_PUBLICOS).flatMap((d) => {
+      const texto = (CATALOGO_DE_TEXTOS as Record<string, { porDefecto: string } | undefined>)[
+        d.clave
+      ];
+      return [...(texto?.porDefecto.matchAll(/\{([a-zA-Z_]+)\}/g) ?? [])]
+        .map((m) => m[1] as string)
+        .filter((m) => !SON_IMPORTES.has(m) && !otraCosa.has(m))
+        .map((m) => `${d.clave}: {${m}}`);
+    });
+    expect(sinClasificar).toEqual([]);
   });
 });
