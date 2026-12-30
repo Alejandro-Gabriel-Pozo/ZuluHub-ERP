@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import {
   texto,
@@ -32,6 +32,30 @@ export type PropsDeAccionesDelComprobante = Readonly<{
   descartar: OfertaDeGestion | null;
   diccionario?: DiccionarioResuelto;
 }>;
+
+function BotonDeGestion({
+  oferta,
+  rotulo,
+  variante,
+  enviando,
+  alTocar,
+}: Readonly<{
+  oferta: OfertaDeGestion;
+  rotulo: string;
+  variante: "primaria" | "peligro";
+  enviando: boolean;
+  alTocar: () => void;
+}>) {
+  return oferta.permitida ? (
+    <Boton variante={variante} deshabilitado={enviando} alTocar={alTocar}>
+      {rotulo}
+    </Boton>
+  ) : (
+    <Boton variante={variante} deshabilitado motivo={oferta.motivo ?? undefined}>
+      {rotulo}
+    </Boton>
+  );
+}
 
 /**
  * Resincronizar, reintentar y descartar un comprobante trabado. No piden número ni motivo (dueño, 29/12/2026). Mientras una se envía ninguna se puede tocar; descartar se confirma porque no se deshace.
@@ -69,22 +93,6 @@ export function AccionesDelComprobante({
     });
   }
 
-  const boton = (
-    oferta: OfertaDeGestion | null,
-    rotulo: string,
-    alTocar: (accion: AccionDeGestion) => void,
-    variante: "primaria" | "secundaria" | "peligro",
-  ): ReactNode =>
-    oferta === null ? null : oferta.permitida ? (
-      <Boton variante={variante} deshabilitado={enviando} alTocar={() => alTocar(oferta.accion)}>
-        {rotulo}
-      </Boton>
-    ) : (
-      <Boton variante={variante} deshabilitado motivo={oferta.motivo ?? undefined}>
-        {rotulo}
-      </Boton>
-    );
-
   if (resincronizar === null && reintentar === null && descartar === null) return null;
   const rotuloDeDescartar = texto(diccionario, "fiscal.pantalla.accion_descartar");
   return (
@@ -93,14 +101,33 @@ export function AccionesDelComprobante({
       {sinRespuesta ? (
         <Aviso tono="aviso">{texto(diccionario, "conexion.no_se_puede_enviar")}</Aviso>
       ) : null}
-      {boton(
-        resincronizar,
-        texto(diccionario, "fiscal.pantalla.accion_resincronizar"),
-        enviar,
-        "primaria",
+      {resincronizar === null ? null : (
+        <BotonDeGestion
+          oferta={resincronizar}
+          rotulo={texto(diccionario, "fiscal.pantalla.accion_resincronizar")}
+          variante="primaria"
+          enviando={enviando}
+          alTocar={() => enviar(resincronizar.accion)}
+        />
       )}
-      {boton(reintentar, texto(diccionario, "estado.reintentar"), enviar, "primaria")}
-      {boton(descartar, rotuloDeDescartar, () => setConfirmando(true), "peligro")}
+      {reintentar === null ? null : (
+        <BotonDeGestion
+          oferta={reintentar}
+          rotulo={texto(diccionario, "estado.reintentar")}
+          variante="primaria"
+          enviando={enviando}
+          alTocar={() => enviar(reintentar.accion)}
+        />
+      )}
+      {descartar === null ? null : (
+        <BotonDeGestion
+          oferta={descartar}
+          rotulo={rotuloDeDescartar}
+          variante="peligro"
+          enviando={enviando}
+          alTocar={() => setConfirmando(true)}
+        />
+      )}
       {descartar === null ? null : (
         <Superposicion
           abierta={confirmando}
