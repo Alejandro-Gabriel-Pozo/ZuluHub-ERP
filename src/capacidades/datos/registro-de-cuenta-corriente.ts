@@ -175,7 +175,7 @@ export const DATOS_DE_CUENTA_CORRIENTE = {
       {
         para: "Caja abierta de la sucursal de trabajo de donde sale la devolución de una seña (pantalla «Cuenta de la estadía»), cuando hay más de una abierta.",
         fuente:
-          "arquitectura/decisiones/registro/DEC-RES-121.json (la devolución de alojamiento usa lo que ya existe en Caja)",
+          "arquitectura/decisiones/autorizaciones-del-dueno.md (dueño, 28/12/2026, acta A-85: se devuelve con lo que ya existe en Caja); arquitectura/decisiones/registro/DEC-RES-121.json",
       },
     ],
     consumidores: [
