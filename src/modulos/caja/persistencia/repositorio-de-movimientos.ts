@@ -1,3 +1,4 @@
+import { esperadoPorLineaDeLaSesion } from "./lecturas-de-esperado";
 import { sql, type Kysely } from "kysely";
 import { importeATexto, importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -300,48 +301,7 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
       }));
     },
 
-    async esperadoPorLinea(empresa, sesionId) {
-      const filas = await db
-        .selectFrom("importe_de_sesion_por_medio as m")
-        .innerJoin("medio_de_pago as md", (unir) =>
-          unir
-            .onRef("md.id", "=", "m.medio_de_pago_id")
-            .onRef("md.empresa_id", "=", "m.empresa_id"),
-        )
-        .leftJoin("cuenta_de_cobro as cu", (unir) =>
-          unir
-            .onRef("cu.id", "=", "m.cuenta_de_cobro_id")
-            .onRef("cu.empresa_id", "=", "m.empresa_id"),
-        )
-        .select([
-          "m.medio_de_pago_id as medio_de_pago_id",
-          "md.tipo as medio_tipo",
-          "md.nombre as medio_nombre",
-          "m.cuenta_de_cobro_id as cuenta_de_cobro_id",
-          "cu.nombre as cuenta_nombre",
-          sql<string>`sum(m.importe)::text`.as("esperado"),
-        ])
-        .where("m.empresa_id", "=", empresa)
-        .where("m.sesion_id", "=", sesionId)
-        .groupBy([
-          "m.medio_de_pago_id",
-          "md.tipo",
-          "md.nombre",
-          "m.cuenta_de_cobro_id",
-          "cu.nombre",
-        ])
-        .orderBy("m.medio_de_pago_id")
-        .orderBy("m.cuenta_de_cobro_id")
-        .execute();
-      return filas.map((fila) => ({
-        medioDePagoId: fila.medio_de_pago_id,
-        medioTipo: fila.medio_tipo,
-        medioNombre: fila.medio_nombre,
-        cuentaDeCobroId: fila.cuenta_de_cobro_id,
-        cuentaNombre: fila.cuenta_nombre,
-        esperado: importeDesdeTexto(ARS, fila.esperado),
-      }));
-    },
+    esperadoPorLinea: (empresa, sesionId) => esperadoPorLineaDeLaSesion(db, empresa, sesionId),
 
     async pagina(empresa, sesionId, despuesDe, limite) {
       let consulta = seleccionar()

@@ -8,6 +8,7 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { jornadaDeSucursal, type ErrorDeJornadaNoEnAuditoria } from "../../cierre/publico";
 import { decidirCorreccionDeMedio, parVigenteDelCobro } from "../dominio/correccion";
+import { dejarConstanciaSiLaCorreccionDejaNegativo } from "../egreso/saldo-bajo-cero";
 import { decidirPorHuella } from "../dominio/huella";
 import {
   exigirClave,
@@ -231,6 +232,14 @@ export function armarCorregirMedioDeCobro({ transacciones, reglas }: Dependencia
               motivo: motivo.valor,
             },
           });
+          // Sacar un cobro del efectivo de una caja abierta puede dejarla bajo cero: se registra y se sigue (no se traba).
+          if (cobro.estadoDeSesion === "ABIERTA") {
+            await dejarConstanciaSiLaCorreccionDejaNegativo(tx, contexto, previo.valor.persona, {
+              sucursalId: cobro.sucursalId,
+              sesionId: cobro.sesionId,
+              correccionId,
+            });
+          }
           return ok({ correccionId, secuencia, yaExistia: false });
         },
       );

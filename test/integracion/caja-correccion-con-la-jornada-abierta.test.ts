@@ -107,6 +107,27 @@ describe.skipIf(base === null)("corregir el medio con la jornada abierta", () =>
     { tipo: "TRANSFERENCIA", total: "2500.00" },
   ];
 
+  const resumen = async (x: Awaited<ReturnType<typeof escena>>) => {
+    const r = await caja.consultas.resumenDeSesion(x.j.ctx(50), { sesionId: x.j.sesionId });
+    if (!r.ok) throw new Error(`no hay resumen: ${JSON.stringify(r.error)}`);
+    return r.valor.lineas.map((l) => [l.medioTipo, l.esperado.monto]).sort();
+  };
+
+  it("con correcciones hechas antes (en auditoría, caja cerrada), aplicar la 0267 no cambia ningún arqueo ni lo que muestra", async () => {
+    // Va primero: la reversión exige una base sin correcciones en cajas abiertas, que las demás pruebas dejan.
+    const x = await escena();
+    expect((await x.cerrar("3500.00", null)).ok).toBe(true);
+    expect((await x.corregir(40)).ok).toBe(true);
+    const antes = { arqueo: await x.arqueo(), resumen: await resumen(x) };
+    const leer = (archivo: string) => readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
+    // Se baja y se vuelve a aplicar sobre esos datos: la reversión deja porque ningún arqueo las contó.
+    await dueno.query(await leer(REVERSION));
+    await dueno.query("begin");
+    await dueno.query(await leer("0267_corregir_medio_con_la_jornada_abierta.sql"));
+    await dueno.query("commit");
+    expect({ arqueo: await x.arqueo(), resumen: await resumen(x) }).toEqual(antes);
+  });
+
   it("con la caja abierta, lo esperado sigue al medio corregido y el arqueo cierra sin diferencia; repetir la clave no lo mueve dos veces", async () => {
     const x = await escena();
     const clave = claveNueva();
@@ -161,20 +182,133 @@ describe.skipIf(base === null)("corregir el medio con la jornada abierta", () =>
     expect(await x.arqueo()).toEqual(antes);
   });
 
+  it("una caja ya cerrada no cambia lo que muestra: corregir después no toca el resumen ni lo preparado", async () => {
+    const x = await escena();
+    expect((await x.cerrar("3500.00", null)).ok).toBe(true);
+    const antes = await resumen(x);
+    expect(antes).toEqual([["EFECTIVO", "3500.00"]]);
+    expect((await x.corregir(40)).ok).toBe(true);
+    expect(await resumen(x)).toEqual(antes);
+  });
+
+  it("cadena de correcciones: lo esperado sigue siempre a la última, y volver al medio original deja todo como al principio", async () => {
+    const x = await escena();
+    const corregirA = (medio: "TARJETA_DEBITO" | "EFECTIVO", minutos: number) =>
+      caja.casos.corregirMedioDeCobro(x.j.ctx(minutos), {
+        claveDeIdempotencia: claveNueva(),
+        cobroId: x.cobroId,
+        medioDestinoId: x.m.medios[medio],
+        cuentaDestinoId: medio === "EFECTIVO" ? null : x.m.cuentas.terminal,
+        motivo: "Otra vez",
+      });
+    expect((await x.corregir(12)).ok).toBe(true);
+    expect((await corregirA("TARJETA_DEBITO", 13)).ok).toBe(true);
+    expect(await x.esperado()).toEqual([
+      { tipo: "EFECTIVO", total: "1000.00" },
+      { tipo: "TARJETA_DEBITO", total: "2500.00" },
+      { tipo: "TRANSFERENCIA", total: "0.00" },
+    ]);
+    expect((await corregirA("EFECTIVO", 14)).ok).toBe(true);
+    expect((await x.esperado()).map((f) => [f.tipo, f.total])).toEqual([
+      ["EFECTIVO", "3500.00"],
+      ["TARJETA_DEBITO", "0.00"],
+      ["TRANSFERENCIA", "0.00"],
+    ]);
+  });
+
+  it("sacar el efectivo de la caja por debajo de cero no se traba: queda la excepción «efectivo negativo» para revisar, una sola vez", async () => {
+    const x = await escena();
+    const egreso = await caja.casos.registrarMovimientoManual(x.j.ctx(11), {
+      claveDeIdempotencia: claveNueva(),
+      sesionId: x.j.sesionId,
+      sentido: "EGRESO",
+      importe: { moneda: "ARS", monto: "3000.00" },
+      motivo: "Retiro",
+    });
+    expect(egreso.ok).toBe(true);
+    const excepciones = async () =>
+      (
+        await dueno.query(
+          `select despues->>'control' as control, despues->>'avisoAceptado' as aceptado from auditoria_empresa
+            where empresa_id = $1 and accion = 'CONTROL_EXCEPCION' and entidad = 'correccion_de_medio'`,
+          [x.m.empresa],
+        )
+      ).rows;
+    const clave = claveNueva();
+    expect((await x.corregir(12, clave)).ok).toBe(true);
+    expect((await x.corregir(13, clave)).ok).toBe(true);
+    expect(await excepciones()).toEqual([{ control: "caja.efectivo_negativo", aceptado: "false" }]);
+  });
+
+  /** Un ingreso de $600 con tarjeta de crédito, que se puede anular desde la caja. */
+  const conIngreso = async () => {
+    const x = await escena();
+    const ingreso = await caja.casos.registrarIngresoDeDinero(x.j.ctx(10), {
+      claveDeIdempotencia: claveNueva(),
+      cajaId: x.m.cajaId,
+      tercero: { nombre: "Persona de ejemplo" },
+      cobros: [
+        {
+          medioDePagoId: x.m.medios.TARJETA_CREDITO,
+          cuentaDeCobroId: x.m.cuentas.terminal,
+          importe: { moneda: "ARS", monto: "600.00" },
+        },
+      ],
+    });
+    if (!ingreso.ok) throw new Error(`no ingresó: ${JSON.stringify(ingreso.error)}`);
+    const cobroId = (
+      await dueno.query<{ movimiento_id: string }>(
+        "select movimiento_id from cobro where origen_id = $1",
+        [ingreso.valor.movimientoDeDineroId],
+      )
+    ).rows[0]?.movimiento_id as string;
+    const corregir = () =>
+      caja.casos.corregirMedioDeCobro(x.j.ctx(12), {
+        claveDeIdempotencia: claveNueva(),
+        cobroId,
+        medioDestinoId: x.m.medios.TARJETA_DEBITO,
+        cuentaDestinoId: x.m.cuentas.terminal,
+        motivo: "Era débito",
+      });
+    const anular = () =>
+      caja.casos.anularIngresoDeDinero(x.j.ctx(14), {
+        claveDeIdempotencia: claveNueva(),
+        movimientoDeDineroId: ingreso.valor.movimientoDeDineroId,
+        motivo: "Error de carga",
+      });
+    const deTarjetas = async () =>
+      (await x.esperado()).filter((f) => f.tipo.startsWith("TARJETA")).map((f) => f.total);
+    return { ...x, corregir, anular, deTarjetas };
+  };
+
+  it("anular un cobro ya corregido revierte también el traslado, y el arqueo cierra sin él", async () => {
+    const x = await conIngreso();
+    expect((await x.corregir()).ok).toBe(true);
+    expect(await x.deTarjetas()).toEqual(["0.00", "600.00"]);
+    expect((await x.anular()).ok).toBe(true);
+    expect(await x.deTarjetas()).toEqual(["0.00"]);
+  });
+
+  it("corregir y anular a la vez: en cualquier orden no queda plata en ninguna tarjeta", async () => {
+    for (let ronda = 0; ronda < 4; ronda += 1) {
+      const x = await conIngreso();
+      const [, anulada] = await Promise.all([x.corregir(), x.anular()]);
+      expect(anulada.ok).toBe(true);
+      expect((await x.deTarjetas()).every((t) => t === "0.00")).toBe(true);
+    }
+  });
+
   it("la vista respeta el aislamiento: otra empresa no ve ninguna fila de esta", async () => {
     const x = await escena();
     const otra = await escena();
     const ver = (m: MundoDeCobro) =>
-      conAppDe(
-        propia.base,
-        m,
-        async (s) =>
-          (
-            await s.intentar("select 1 from importe_de_sesion_por_medio where sesion_id = $1", [
-              x.j.sesionId,
-            ])
-          ).filas,
-      );
+      conAppDe(propia.base, m, async (s) => {
+        const r = await s.intentar(
+          "select 1 from importe_de_sesion_por_medio where sesion_id = $1",
+          [x.j.sesionId],
+        );
+        return r.ok ? r.filas : null;
+      });
     expect(await ver(x.m)).toBeGreaterThan(0);
     expect(await ver(otra.m)).toBe(0);
   });
@@ -183,7 +317,7 @@ describe.skipIf(base === null)("corregir el medio con la jornada abierta", () =>
     const x = await escena();
     expect((await x.corregir()).ok).toBe(true);
     const sql = await readFile(join(CARPETA_DE_MIGRACIONES, REVERSION), "utf8");
-    await expect(dueno.query(sql)).rejects.toThrow(/caja abierta/);
+    await expect(dueno.query(sql)).rejects.toThrow(/correcciones que cuentan/);
     await dueno.query("rollback").catch(() => undefined);
 
     const limpia = await crearBaseAparte(base!);

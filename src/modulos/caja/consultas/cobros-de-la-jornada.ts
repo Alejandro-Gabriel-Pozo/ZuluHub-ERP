@@ -150,7 +150,7 @@ export function armarCobrosDeLaJornada({ transacciones, reglas }: DependenciasDe
             )
           )
             .filter((s) => s.estado === "EN_CIERRE")
-            .map((s) => s.id as string),
+            .map((s) => s.id),
         );
 
         // Una fila de más: si vuelve, hay otra página.

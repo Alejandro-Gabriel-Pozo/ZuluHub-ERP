@@ -1,5 +1,5 @@
 -- 0267_revertir: vuelve a corregir el medio solo con la jornada en auditoría y a que lo esperado sea la suma de los movimientos.
--- FRENA (55000) si hay alguna corrección hecha antes de que su caja se cerrara (o con la caja todavía abierta): su arqueo la cuenta y sin la 0267 no cuadraría.
+-- FRENA (55000) si hay correcciones que cuentan en una caja sin cerrar o en un arqueo ya guardado: sin la 0267 no cuadrarían.
 -- Se corre a mano, en UNA sola transacción y con el dueño de la base (evade RLS).
 --
 --     BEGIN;
@@ -20,13 +20,20 @@ LOCK TABLE public.sesion_caja, public.correccion_de_medio IN SHARE ROW EXCLUSIVE
 
 DO $$
 BEGIN
+  -- Sin relojes: frena si hay correcciones en una caja sin cerrar (su arqueo las va a contar) o si algún arqueo guardado no es la suma de los movimientos de su caja (las contó).
   IF EXISTS (
     SELECT 1 FROM public.correccion_de_medio k
       JOIN public.movimiento_caja m ON m.id = k.cobro_id AND m.empresa_id = k.empresa_id
       JOIN public.sesion_caja s ON s.id = m.sesion_id AND s.empresa_id = m.empresa_id
-     WHERE s.cerrada_en IS NULL OR k.corregido_en < s.cerrada_en
+     WHERE s.estado <> 'CERRADA'
+  ) OR EXISTS (
+    SELECT 1 FROM public.arqueo_caja a
+     WHERE a.esperado IS DISTINCT FROM (
+             SELECT coalesce(sum(m.importe), 0) FROM public.movimiento_caja m
+              WHERE m.empresa_id = a.empresa_id AND m.sesion_id = a.sesion_id AND m.medio_de_pago_id = a.medio_de_pago_id
+                AND m.cuenta_de_cobro_id IS NOT DISTINCT FROM a.cuenta_de_cobro_id)
   ) THEN
-    RAISE EXCEPTION 'hay correcciones hechas con la caja abierta: no se revierte sin decisión del dueño' USING ERRCODE = '55000';
+    RAISE EXCEPTION 'hay correcciones que cuentan en una caja abierta o en un arqueo: no se revierte sin decisión del dueño' USING ERRCODE = '55000';
   END IF;
 END
 $$;
