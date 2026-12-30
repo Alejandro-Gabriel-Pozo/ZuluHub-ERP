@@ -2,7 +2,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 /** La espera desde el último cambio antes de anotar lo contado: una constancia por número terminado de escribir, no por tecla. */
-const ESPERA_PARA_ANOTAR_EL_CONTEO_MS = 1200;
+const ESPERA_PARA_ANOTAR_EL_CONTEO_MS = 500;
 /** Lo máximo que un enlace espera la respuesta antes de navegar igual: sin conexión nadie queda atrapado en la pantalla. */
 const ESPERA_MAXIMA_AL_SALIR_MS = 4000;
 const MARCA_EN_LA_HISTORIA = "contandoLaCaja";
@@ -93,11 +93,20 @@ export function useSalidaDelConteo({
   const contado = pedido.contado === undefined ? null : JSON.stringify(pedido);
   useEffect(() => {
     if (contado === null) return;
-    const pasado = setTimeout(() => {
+    const anotarYa = () => {
       void actual.current.anotar(actual.current.pedido).catch(() => undefined);
-    }, ESPERA_PARA_ANOTAR_EL_CONTEO_MS);
+    };
+    // Al ocultarse la página (cambiar de pestaña, cerrar, recargar) no se espera: puede no haber otra ocasión. Repetido no suma constancias.
+    const alOcultarse = () => {
+      if (document.visibilityState === "hidden") anotarYa();
+    };
+    const pasado = setTimeout(anotarYa, ESPERA_PARA_ANOTAR_EL_CONTEO_MS);
+    document.addEventListener("visibilitychange", alOcultarse);
+    window.addEventListener("pagehide", anotarYa);
     return () => {
       clearTimeout(pasado);
+      document.removeEventListener("visibilitychange", alOcultarse);
+      window.removeEventListener("pagehide", anotarYa);
     };
   }, [contado]);
 
