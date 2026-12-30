@@ -3,7 +3,6 @@ import { z } from "zod";
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { etiquetaDelPedido, MAXIMO_DE_FACTURAS_DEL_PEDIDO } from "../modulos/compras/publico";
-import { err } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador, leer, texto } from "./entradas-de-facturacion";
 import { accionDeCompras } from "./errores-de-compras";
@@ -11,7 +10,7 @@ import type { Web } from "./web";
 
 /**
  * «Pedir el pago de facturas a Administración» desde la web: leer lo que se puede pedir de un proveedor y enviarlo. El permiso, el alcance, lo pedible, los importes y la repetición segura (la clave del intento) los
- * decide `enviarPedidoDePago`. Acá solo: sin el correo y la recepción configurados NO se ofrece ni se acepta (falla cerrado), y del navegador salen solo la clave ligada, la nota y las facturas con su importe.
+ * decide `enviarPedidoDePago`. Acá solo: sin el correo y la recepción configurados el pedido se arma sin mandarlo (DEC-COM-276), y del navegador salen solo la clave ligada, la nota y las facturas con su importe.
  */
 export type DependenciasDePedirPagoWeb = Readonly<{
   casosDeUso: () => Pick<ReturnType<Web["casosDeUsoDeCompras"]>, "enviarPedidoDePago">;
@@ -23,6 +22,8 @@ export type DependenciasDePedirPagoWeb = Readonly<{
 export type LoPedibleParaLaPantalla = Readonly<{
   proveedorNombre: string | null;
   hayDestinatario: boolean;
+  /** `false`: el pedido se arma y no sale ningún correo. */
+  porCorreo: boolean;
   /** Cómo está el CBU del proveedor, sin números: avisa antes de pedir. */
   cuentaBancaria: EstadoDeLaCuenta;
   facturas: readonly Readonly<{
@@ -55,12 +56,11 @@ export function leerLoPedible(
     d.respuesta,
     { proveedorId },
     (crudo) => leer(z.strictObject({ proveedorId: identificador }), crudo),
-    async (entrada) =>
-      d.envioConfigurado()
-        ? d.consultas().facturasPediblesDelProveedor(contexto, entrada)
-        : err("PEDIDO_DE_PAGO_INVALIDO" as const),
+    async (entrada) => d.consultas().facturasPediblesDelProveedor(contexto, entrada),
     (salida) => ({
       proveedorNombre: salida.proveedorNombre,
+      // Sin destinatario o sin correo el pedido se arma igual y no se manda.
+      porCorreo: salida.hayDestinatario && d.envioConfigurado(),
       hayDestinatario: salida.hayDestinatario,
       cuentaBancaria: salida.cuentaBancaria,
       facturas: salida.facturas.map((f) => ({
@@ -85,10 +85,9 @@ export function pedirElPago(
     d.respuesta,
     crudo,
     (entrada) => leer(forma, entrada),
+    // `sinCorreo` lo pone el servidor: el formulario no puede mandarlo (la forma es estricta).
     async (entrada) =>
-      d.envioConfigurado()
-        ? d.casosDeUso().enviarPedidoDePago(contexto, entrada)
-        : err("PEDIDO_DE_PAGO_INVALIDO" as const),
+      d.casosDeUso().enviarPedidoDePago(contexto, { ...entrada, sinCorreo: !d.envioConfigurado() }),
     (salida) => ({ pedidos: salida.pedidos.length }),
   );
 }

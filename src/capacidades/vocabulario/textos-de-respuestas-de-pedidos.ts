@@ -104,6 +104,11 @@ export const TEXTOS_DE_RESPUESTAS_DE_PEDIDOS = {
     usos: USO_DE_PEDIDOS,
     fuente: { decision: "DEC-COM-276" },
   },
+  "compras.pedidos_de_pago.falta_destinatario": {
+    porDefecto: "Falta el destinatario",
+    usos: USO_DE_PEDIDOS,
+    fuente: { decision: "DEC-COM-276" },
+  },
   "compras.pedidos_de_pago.no_se_pudo_enviar": {
     porDefecto: "No se pudo enviar",
     usos: USO_DE_PEDIDOS,
