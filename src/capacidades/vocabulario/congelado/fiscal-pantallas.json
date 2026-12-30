@@ -384,6 +384,14 @@
   "fiscal.pantalla.detalle_anular": {
     "porDefecto": "Anular con nota de crédito"
   },
+  "fiscal.pantalla.aviso_no_suma_deuda": {
+    "porDefecto": "Esta factura no suma deuda en la cuenta del cliente.",
+    "largoMaximo": 120,
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-CCL-047"
+    }
+  },
   "fiscal.pantalla.accion_resincronizar": {
     "porDefecto": "Resincronizar",
     "usos": "pendiente",

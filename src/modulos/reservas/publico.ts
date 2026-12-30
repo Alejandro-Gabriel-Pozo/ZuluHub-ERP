@@ -136,7 +136,15 @@ export {
   type EntradaDeDevolverCobro,
   type SalidaDeDevolverCobro,
 } from "./casos-de-uso/devolucion-del-cobro";
+export {
+  armarAnularResolucionDeSena,
+  armarResolverSenaDeEstadia,
+  type EntradaDeAnularResolucion,
+  type EntradaDeResolverSena,
+  type SalidaDeResolucion,
+} from "./casos-de-uso/resolucion-de-sena";
 export type {
   DevolucionDeSena,
   DevolucionDeSenaParaReservas,
+  RetencionDeSenaParaReservas,
 } from "./casos-de-uso/puertos-de-cobro";

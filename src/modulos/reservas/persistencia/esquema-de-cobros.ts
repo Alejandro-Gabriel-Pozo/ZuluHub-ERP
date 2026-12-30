@@ -45,4 +45,33 @@ export type EsquemaDeCobros = {
     devuelto_en: Date;
     creado_en: Generated<Date>;
   };
+  /** 0312: retener o dejar a favor la seña de una cancelada o no presentada (solo alta). */
+  resolucion_de_sena: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    tipo: "RETENCION" | "A_FAVOR";
+    importe: string;
+    moneda: Generated<string>;
+    propuesto: string;
+    motivo: string | null;
+    asiento_id: string | null;
+    huella: string;
+    resuelto_por: string;
+    resuelto_en: Date;
+    creado_en: Generated<Date>;
+  };
+  /** 0312: la anulación de una resolución (solo alta; una por resolución). */
+  anulacion_de_resolucion_de_sena: {
+    id: string;
+    empresa_id: string;
+    resolucion_id: string;
+    asiento_id: string | null;
+    motivo: string;
+    anulado_por: string;
+    anulado_en: Date;
+    creado_en: Generated<Date>;
+  };
 };

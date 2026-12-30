@@ -1,6 +1,10 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { ReservasDb } from "./esquema";
+import {
+  crearRepositorioDeResoluciones,
+  type RepositorioDeResoluciones,
+} from "./repositorio-de-resoluciones";
 
 export type CobroDeEstadia = Readonly<{
   /** El que mandó la pantalla: la clave de idempotencia. */
@@ -53,7 +57,7 @@ export type DevolucionDeCobro = Readonly<{
   devueltoEn: Date;
 }>;
 
-export interface RepositorioDeCobros {
+export interface RepositorioDeCobros extends RepositorioDeResoluciones {
   porId(empresa: EmpresaId, id: string): Promise<CobroDeEstadiaLeido | null>;
   /** Los cobros de una estadía, en el orden en que se hicieron. */
   deLaEstadia(empresa: EmpresaId, estadiaId: string): Promise<readonly CobroDeEstadiaLeido[]>;
@@ -160,6 +164,7 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
     devueltoEn: f.devuelto_en,
   });
   return {
+    ...crearRepositorioDeResoluciones(db),
     async ingresosConCobro(empresa, ingresoIds) {
       if (ingresoIds.length === 0) return new Set<string>();
       const filas = await db

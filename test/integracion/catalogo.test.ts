@@ -333,6 +333,8 @@ const TABLAS_DE_NEGOCIO = [
   "factura_de_sena", // 0303
   "sena_descontada", // 0303
   "devolucion_de_cobro_de_reserva", // 0310
+  "resolucion_de_sena", // 0312
+  "anulacion_de_resolucion_de_sena", // 0312
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -751,6 +753,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "factura_de_sena:SELECT", // 0303
           "sena_descontada:SELECT", // 0303
           "devolucion_de_cobro_de_reserva:SELECT", // 0310
+          "resolucion_de_sena:SELECT", // 0312
+          "anulacion_de_resolucion_de_sena:SELECT", // 0312
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -3135,6 +3139,30 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "devuelto_por",
             "devuelto_en",
           ].map((c) => `devolucion_de_cobro_de_reserva.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "tipo",
+            "importe",
+            "propuesto",
+            "motivo",
+            "asiento_id",
+            "huella",
+            "resuelto_por",
+            "resuelto_en",
+          ].map((c) => `resolucion_de_sena.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "resolucion_id",
+            "asiento_id",
+            "motivo",
+            "anulado_por",
+            "anulado_en",
+          ].map((c) => `anulacion_de_resolucion_de_sena.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

@@ -27,6 +27,29 @@ export const DECLARACIONES_DE_COBRO = {
       },
     },
   },
+  // Retener la seña de una cancelada o dejarla a favor (DEC-RES-130 y 135): quien cancela confirma lo propuesto; apartarse pide el permiso propio, que se exige adentro.
+  resolverSenaDeEstadia: {
+    accion: "estadias.cancelar",
+    tambien: ["folios.ver"],
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/reservas-retener-sena-casos.ts",
+        it: "el mismo pedido dos veces, una después de otra y a la vez, deja una sola penalidad",
+      },
+    },
+  },
+  anularResolucionDeSena: {
+    accion: "estadias.cambiar_destino_de_sena",
+    tambien: ["folios.ver"],
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/reservas-retener-sena-casos.ts",
+        it: "anular la retención es un registro nuevo, la seña vuelve a quedar pendiente y repetirlo no anula de nuevo",
+      },
+    },
+  },
   // Devolver una seña, total o en partes (dueño 29/12): el permiso de devolver y ver la cuenta; tampoco pide el módulo Cuenta corriente.
   devolverCobroDeEstadia: {
     accion: "folios.ver",

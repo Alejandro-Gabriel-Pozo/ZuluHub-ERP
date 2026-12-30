@@ -16,7 +16,7 @@ const ESPERADO: Readonly<Record<string, readonly [TipoDeMovimiento, TipoDeMovimi
   SALDO_INICIAL: ["SALDO_INICIAL", "SALDO_INICIAL_ANULADO"],
 };
 /** Sin nombre aprobado todavía. */
-const SIN_NOMBRE = ["AJUSTE_DE_SALDO", "SENA", "DEVOLUCION_DE_SENA"];
+const SIN_NOMBRE = ["AJUSTE_DE_SALDO", "SENA", "DEVOLUCION_DE_SENA", "PENALIDAD_DE_RESERVA"];
 
 describe("tipo de movimiento de la cuenta del cliente", () => {
   const aCobrar = CLASES_DE_ASIENTO.filter((c) => c.sentido === "A_COBRAR").map((c) => c.clase);

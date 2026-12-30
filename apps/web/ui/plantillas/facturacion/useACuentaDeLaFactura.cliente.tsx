@@ -36,7 +36,7 @@ export function useACuentaDeLaFactura({
   alCambiar,
   ofrecerImporte = true,
 }: Readonly<{
-  /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada. */
+  /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada y, a cuenta corriente, se avisa que no suma deuda. */
   directorio: DirectorioParaLaCuenta | null;
   condicionDeVenta: readonly string[];
   total: string;
@@ -79,11 +79,17 @@ export function useACuentaDeLaFactura({
         {`${texto(diccionario, "fiscal.pantalla.condicion_de_venta_cuenta_corriente")}: ${texto(diccionario, "cuenta_corriente.estado.suspendida")}`}
       </Aviso>
     ) : null;
+  // DEC-CCL-047: la empresa todavía no carga las facturas a cuenta (sin fecha de corte). Avisa y deja seguir, al elegir la condición y otra vez al emitir.
+  const noSumaDeuda =
+    directorio === null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
+      <Aviso tono="aviso">{texto(diccionario, "fiscal.pantalla.aviso_no_suma_deuda")}</Aviso>
+    ) : null;
   return {
     valido: aCuenta.valido,
     pedido: aCuenta.pedido,
     cliente:
-      directorio !== null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
+      noSumaDeuda ??
+      (directorio !== null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
         <>
           <ElegirClienteDelDirectorio
             buscar={directorio.buscar}
@@ -101,9 +107,10 @@ export function useACuentaDeLaFactura({
           />
           {aviso}
         </>
-      ) : null,
+      ) : null),
     importe:
-      aCuenta.importe === null || elegido === null ? null : (
+      noSumaDeuda ??
+      (aCuenta.importe === null || elegido === null ? null : (
         <section className={estilos["tarjeta"]} aria-label={rotuloDeLaCuenta}>
           <p className={estilos["rotulo"]}>{rotuloDeLaCuenta}</p>
           <p className={estilos["dato"]}>{nombreConDocumento(elegido)}</p>
@@ -122,6 +129,6 @@ export function useACuentaDeLaFactura({
             />
           ) : null}
         </section>
-      ),
+      )),
   };
 }

@@ -1,4 +1,4 @@
-import { importeDesdeJson } from "../../../primitivas/dinero/importe";
+import { importeDesdeJson, restar } from "../../../primitivas/dinero/importe";
 import { senasDeLaEstadiaEnTx } from "../casos-de-uso/facturacion-en-tx";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
@@ -67,7 +67,7 @@ export type CuentaDeLaEstadia = Readonly<{
   delCliente: "SIN_CLIENTE" | "SIN_DOCUMENTO" | null;
 }>;
 
-async function loDelCliente(
+export async function loDelCliente(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   parteId: string | null,
@@ -236,12 +236,14 @@ async function cobrosConSuOferta(
       !descontado &&
       !cajaCerrada &&
       !facturadas.has(c.cobroId) &&
-      importeDesdeJson(c.devuelto).unidades === 0n,
+      importeDesdeJson(c.devuelto).unidades === 0n &&
+      importeDesdeJson(c.retenido).unidades === 0n &&
+      importeDesdeJson(c.aFavor).unidades === 0n,
     sePuedeDevolver:
       !c.anulado &&
       !descontado &&
       c.tipo === "SENA" &&
       !facturadas.has(c.cobroId) &&
-      importeDesdeJson(loQueSigueCobrado(c)).unidades > 0n,
+      restar(importeDesdeJson(loQueSigueCobrado(c)), importeDesdeJson(c.aFavor)).unidades > 0n,
   }));
 }

@@ -103,6 +103,19 @@
       "decision": "DEC-RES-037"
     }
   },
+  "roles.accion.estadias.cambiar_destino_de_sena": {
+    "porDefecto": "Cambiar lo propuesto sobre la seña al cancelar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-135"
+    }
+  },
   "roles.accion.estadias.marcar_no_show_anticipado": {
     "porDefecto": "Marcar que no se presentaron el mismo día de la entrada",
     "usos": [
