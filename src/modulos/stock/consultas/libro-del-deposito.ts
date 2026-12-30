@@ -31,6 +31,9 @@ export type MovimientoDeDeposito = Readonly<{
   clase: Movimiento["clase"];
   motivo: string;
   hechoEn: Date;
+  registradoEn: Date;
+  /** Cargado a mano con un día anterior (DEC-STK-042). */
+  fechaPasada: boolean;
   registradoPor: PersonaId;
   articuloId: string;
   nombre: string;
@@ -125,6 +128,8 @@ export function armarConsultasDelLibroDelDeposito(leer: Lector) {
               clase: f.clase,
               motivo: f.motivo,
               hechoEn: f.hechoEn,
+              registradoEn: f.registradoEn,
+              fechaPasada: f.fechaPasada,
               registradoPor: f.registradoPor,
               articuloId: f.articuloId,
               nombre: f.nombre,
