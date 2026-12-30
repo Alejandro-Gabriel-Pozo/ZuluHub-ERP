@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { importeDesdeTexto } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
-import { decidirContraElTope, type DatosDelTope } from "./tope-de-devolucion";
+import {
+  decidirContraElTope,
+  quedaNotaDeCreditoPendiente,
+  type DatosDelTope,
+} from "./tope-de-devolucion";
 
 const ars = (monto: string) => importeDesdeTexto(ARS, monto);
 
@@ -95,5 +99,25 @@ describe("el tope de lo que se devuelve de un ticket", () => {
     ],
   ])("%s", (_, caso, esperado) => {
     expect(decidir(caso)).toEqual(esperado);
+  });
+});
+
+describe("quedaNotaDeCreditoPendiente", () => {
+  it.each([
+    ["sin factura nunca falta", false, "500.00", "0.00", "0.00", false],
+    ["sin devolución no falta", true, "0.00", "0.00", "0.00", false],
+    ["devuelto sin nota", true, "500.00", "0.00", "0.00", true],
+    ["la nota cubre justo", true, "500.00", "0.00", "500.00", false],
+    ["un centavo sin cubrir", true, "500.01", "0.00", "500.00", true],
+    ["la nota ya quedó a favor y además se devolvió", true, "100.00", "500.00", "500.00", true],
+  ])("%s", (_caso, facturado, devuelto, aFavor, acreditado, falta) => {
+    expect(
+      quedaNotaDeCreditoPendiente({
+        facturado,
+        devuelto: ars(devuelto),
+        puestoAFavor: ars(aFavor),
+        acreditadoFirme: ars(acreditado),
+      }),
+    ).toBe(falta);
   });
 });

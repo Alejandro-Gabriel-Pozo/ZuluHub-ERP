@@ -43,7 +43,7 @@ describe.skipIf(base === null)("stock: depósito «De venta» automático", () =
     c.casos.controlarArticulo(e.gerente, { productoId });
   const automatico = (sucursal: string) => ({
     sucursal_id: sucursal,
-    nombre: "Depósito de venta",
+    nombre: "De venta",
     uso: "NORMAL",
     de_venta: true,
   });
@@ -138,7 +138,9 @@ describe.skipIf(base === null)("stock: depósito «De venta» automático", () =
         );
         expect(deLaSucursal.filter((d) => d.de_venta)).toHaveLength(1);
         expect(deLaSucursal).toHaveLength(1);
-        expect(deLaSucursal[0]?.nombre).toBe(manual.ok ? nombre : "Depósito de venta");
+        expect(deLaSucursal[0]?.nombre).toBe(manual.ok ? nombre : "De venta");
+        // La carga a mano que pierde recibe el error de negocio, nunca el de la base.
+        if (!manual.ok) expect(manual.error).toBe("YA_HAY_DEPOSITO_DE_VENTA");
       }
     });
   });
@@ -157,6 +159,23 @@ describe.skipIf(base === null)("stock: depósito «De venta» automático", () =
 
         expect(ids[0]).toBe(ids[1]);
         expect(await depositos(e.empresa)).toEqual([automatico(ids[0] as string)]);
+      }
+    });
+
+    it("dos sucursales creadas a la vez: cada una con su «De venta», sin error", async () => {
+      for (let ronda = 0; ronda < RONDAS; ronda++) {
+        const e = await c.escenario();
+        const [uno, dos] = [nombreDeDeposito("Este"), nombreDeDeposito("Oeste")];
+        c.armarBarrera(2);
+        const resultados = await Promise.all(
+          [uno, dos].map((nombre) =>
+            firme(() => sucursales().crearSucursal(e.gerente, { nombre })),
+          ),
+        );
+        c.soltarBarrera();
+        const ids = resultados.map((r) => valorDe(r).sucursalId);
+
+        expect(await depositos(e.empresa)).toEqual(porSucursal(ids.map((id) => automatico(id))));
       }
     });
 

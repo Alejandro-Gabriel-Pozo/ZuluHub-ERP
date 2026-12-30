@@ -1,7 +1,8 @@
 import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
 
-/** Los datos de los formularios de escritura de «Lotes» (Corregir y Reasignar; STK-E1), en su propio archivo (uno por pantalla de stock). `registro.ts` los junta con el resto. */
+/** Los datos de lotes: el tilde de la ficha del producto y los formularios de escritura de «Lotes» (Corregir y Reasignar; STK-E1), en su propio archivo (uno por pantalla de stock). `registro.ts` los junta con el resto. */
 
+const FICHA_DE_PRODUCTO = "apps/web/ui/plantillas/catalogo/FormularioDeFichaDeProducto.cliente.tsx";
 const CORREGIR = "apps/web/ui/plantillas/stock/lotes/FormularioDeCorregirLote.cliente.tsx";
 const ENTRADA = "apps/web/ui/plantillas/stock/movimientos/FormularioDeMovimiento.cliente.tsx";
 const CARGA = "apps/web/ui/plantillas/stock/carga-inicial/FormularioDeCargaInicial.cliente.tsx";
@@ -45,6 +46,20 @@ export const DATOS_DE_STOCK_LOTES = {
     ],
     consumidores: [REASIGNAR],
     ponerPor: ["lotes.reasignar"],
+    requiere: REQUIERE_STOCK,
+  },
+  "control-de-lote-de-producto": {
+    // Es el control de lote activo del artículo de stock del producto (`control_de_lote`).
+    ficha: "src/modulos/stock/casos-de-uso/lotes.ts",
+    propositos: [
+      {
+        para: "Si el stock de este producto se lleva por lote, con vencimiento.",
+        fuente:
+          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila del 17/11/2026 (STK-3: «el control de lote y vencimiento se marca con un tilde en la ficha del producto»); DEC-STK-005",
+      },
+    ],
+    consumidores: [FICHA_DE_PRODUCTO],
+    ponerPor: ["lotes.controlar", "lotes.dejar_de_controlar"],
     requiere: REQUIERE_STOCK,
   },
 } as const satisfies Readonly<Record<string, DefinicionDeDato>>;

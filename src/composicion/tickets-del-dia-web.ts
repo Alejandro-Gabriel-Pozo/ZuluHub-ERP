@@ -128,6 +128,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   quedaAFavorAlAnular?: Importe;
   yaPagadoAlAnular?: Importe;
   sinDevolucionAlAnular?: true;
+  notaDeCreditoPendiente?: true;
 }>;
 
 const MOTIVOS_DE_RECHAZO: ReadonlySet<string> = new Set([
@@ -171,6 +172,7 @@ export function fichaDelTicketParaLaPantalla(
     },
     ({ ficha: f, correoDe }) => ({
       deLaMesa: f.mesa,
+      ...(f.notaDeCreditoPendiente === true ? { notaDeCreditoPendiente: true as const } : {}),
       ticketId: f.ticketId,
       numero: f.numero,
       numeroDeCorreccion: f.numeroDeCorreccion,

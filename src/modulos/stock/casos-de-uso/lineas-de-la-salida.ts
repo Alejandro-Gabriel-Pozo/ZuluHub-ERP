@@ -11,6 +11,7 @@ import type { TxDeLecturaDeStock } from "./tipos-de-puertos";
 type R<S> = Resultado<S, ErrorDeStock>;
 
 export type LineaLeida = Readonly<{
+  renglon?: string | undefined;
   posicion: number;
   productoId: string;
   cantidad: ReturnType<typeof cantidadDesdeTexto>;
@@ -23,6 +24,12 @@ export type LineaLeida = Readonly<{
  * Las líneas del ticket con su forma comprobada: 1 a `MAXIMO_DE_RENGLONES`, posición entera desde 1 sin repetir, producto y versiones UUID,
  * cantidad mayor que cero, unidad conocida y ninguna opción repetida en la línea. `RENGLONES_INVALIDOS` si la lista o una posición no sirve.
  */
+/** `<id de la línea de la cuenta>:<unidad>` (la unidad distingue las de un combo; una línea común es la 0). */
+const esRenglon = (texto: string): boolean => {
+  const [linea, unidad, ...resto] = texto.split(":");
+  return resto.length === 0 && leerId(linea) !== null && /^[0-9]{1,4}$/.test(unidad ?? "");
+};
+
 export function leerLineas(valor: unknown): R<readonly LineaLeida[]> {
   if (!Array.isArray(valor) || valor.length === 0 || valor.length > MAXIMO_DE_RENGLONES) {
     return err("RENGLONES_INVALIDOS");
@@ -71,7 +78,12 @@ export function leerLineas(valor: unknown): R<readonly LineaLeida[]> {
       opcionIds.push(id);
     }
     if (new Set(opcionIds).size !== opcionIds.length) return err("RENGLONES_INVALIDOS");
+    const renglon = linea["renglon"];
+    if (renglon !== undefined && (typeof renglon !== "string" || !esRenglon(renglon))) {
+      return err("RENGLONES_INVALIDOS");
+    }
     lineas.push({
+      ...(renglon === undefined ? {} : { renglon }),
       posicion,
       productoId,
       cantidad: cantidad.valor,
