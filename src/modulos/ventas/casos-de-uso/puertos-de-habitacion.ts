@@ -14,7 +14,9 @@ export type ErrorDelCargoALaHabitacion =
   | "ESTADIA_NO_EN_CASA"
   /** Apagado, o la cuenta no puede ser del huésped (sin ficha, agencia o empresa): el texto es el mismo. */
   | "ESTADIA_SIN_CONSUMOS"
-  | "CARGO_A_HABITACION_RECHAZADO";
+  | "CARGO_A_HABITACION_RECHAZADO"
+  /** Al anular: el consumo ya está en una factura de la estadía vigente; primero la nota de crédito. */
+  | "CONSUMO_FACTURADO";
 
 export interface CuentaDeEstadiaDeVentas<Tx> {
   /** Toma la cuenta y la estadía y comprueba que se pueda cargar; abre la cuenta si no existe. No escribe nada del ticket. */

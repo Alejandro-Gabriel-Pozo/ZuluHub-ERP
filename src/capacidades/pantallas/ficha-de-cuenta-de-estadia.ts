@@ -14,6 +14,10 @@ const YA_APROBADO = {
   donde:
     "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md; src/capacidades/vocabulario",
 } as const;
+const A_CONFIRMAR = {
+  decidio: "orquestador, 30/12/2026: a confirmar por el dueño (DEC-RES-154)",
+  donde: "arquitectura/decisiones/registro/DEC-RES-154.json",
+} as const;
 const USO = "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts";
 const de = <F>(fuente: F) => ({ usos: [USO], fuente });
 
@@ -27,6 +31,10 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "apps/web/app/s/app/acciones-de-anular-sena.ts",
     "apps/web/ui/plantillas/reservas/DevolverLaSena.cliente.tsx",
     "apps/web/app/s/app/acciones-de-devolver-sena.ts",
+    "apps/web/app/s/app/(operacion)/reservas/cuenta/resolver-la-sena.tsx",
+    "apps/web/ui/plantillas/reservas/ResolverLaSena.cliente.tsx",
+    "apps/web/app/s/app/acciones-de-resolver-sena.ts",
+    "apps/web/servidor/resolucion-de-sena.ts",
     "apps/web/ui/plantillas/reservas/BotonDePasarNoches.cliente.tsx",
     "apps/web/ui/plantillas/reservas/VolverALaReserva.cliente.tsx",
     "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts",
@@ -83,6 +91,16 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "ventas.error.caja_cerrada": de(YA_APROBADO),
     "caja.sesion.abrir": de(YA_APROBADO),
     "catalogo.dato.sin_elegir": de(YA_APROBADO),
+    // La seña de una cancelada: «Retener», «Dejar a favor del cliente» y anular eso (DEC-RES-134).
+    "reservas.sena.titulo": de(DEL_DUENO),
+    "reservas.sena.retener": de(DEL_DUENO),
+    "reservas.sena.dejar_a_favor": de(DEL_DUENO),
+    "reservas.sena.propuesto": de(DEL_DUENO),
+    "reservas.sena.retenido": de(A_CONFIRMAR),
+    "reservas.sena.dejado_a_favor": de(A_CONFIRMAR),
+    "reservas.error.sena_supera": de(A_CONFIRMAR),
+    "reservas.error.sena_cambio": de(A_CONFIRMAR),
+    "ventas.cobro.importe": de(YA_APROBADO),
     "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),
     "fiscal.pantalla.aviso_no_suma_deuda": de({
       decidio:

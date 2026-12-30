@@ -257,6 +257,19 @@ describe("armarLaReserva", () => {
     expect(de(true, false)).toBeNull();
   });
 
+  it("con toda la seña retenida o a favor se sigue entrando a la cuenta (ahí se anula), sin el aviso de pendiente", () => {
+    const tarjeta = armarLaReserva(
+      {
+        ...DATOS,
+        habitaciones: [
+          habitacion({ estado: "CANCELADA", senaPendiente: false, senaResuelta: true }),
+        ],
+      },
+      { ...TODAS, verCuenta: true },
+    ).habitaciones.tarjetas[0]?.cuenta;
+    expect(tarjeta).toMatchObject({ texto: "Ver cuenta", aviso: null });
+  });
+
   it("«No se presentó» no se ofrece antes del día de la entrada", () => {
     const acciones = (hoy: string) =>
       armarLaReserva({ ...DATOS, jornada: hoy }, TODAS)

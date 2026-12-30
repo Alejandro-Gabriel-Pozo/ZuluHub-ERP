@@ -13,7 +13,7 @@ import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import type { EstadiaDeLaLista } from "../persistencia/repositorio-de-estadias";
 import type { Reserva } from "../persistencia/repositorio-de-reservas";
-import { haySenaSinResolver } from "./cobros-en-tx";
+import { haySenaResuelta, haySenaSinResolver } from "./cobros-en-tx";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -28,6 +28,8 @@ export type HabitacionDeLaFicha = EstadiaDeLaLista &
     motivoSinConsumos: MotivoSinConsumos | null;
     /** Cancelada o no presentada con seña sin resolver. */
     senaPendiente: boolean;
+    /** Cancelada o no presentada con seña retenida o dejada a favor. */
+    senaResuelta: boolean;
   }>;
 
 export type FichaDeReserva = Readonly<{
@@ -83,6 +85,9 @@ export function crearConsultasDeLaReserva(dependencias: DependenciasDeReservas) 
               senaPendiente:
                 (fila.estado === "CANCELADA" || fila.estado === "NO_SHOW") &&
                 (await haySenaSinResolver(tx, contexto, fila.id)),
+              senaResuelta:
+                (fila.estado === "CANCELADA" || fila.estado === "NO_SHOW") &&
+                (await haySenaResuelta(tx, contexto, fila.id)),
             });
           }
           const jornada = await jornadaDeHoy(tx, contexto, reserva.sucursalId);
