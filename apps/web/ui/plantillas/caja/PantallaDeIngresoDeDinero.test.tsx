@@ -537,6 +537,7 @@ describe("una seña de reserva en la lista de ingresos", () => {
   it("se muestra sin «Devolver» ni «Anular»; los demás ingresos los conservan", async () => {
     const ingresos = [
       listado({ id: "sena", concepto: "Seña de la estadía", deReserva: true }),
+      listado({ id: "cuenta", concepto: "Cobranza", deCuentaCorriente: true }),
       listado({ id: "comun" }),
     ];
     await render(pantalla(armar().acciones, [{ ...CAJA, ingresos }]));
