@@ -1526,6 +1526,32 @@
       "decision": "DEC-COM-028"
     }
   },
+  "compras.gasto.repartir_por": {
+    "porDefecto": "Repartir por",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-293"
+    }
+  },
+  "compras.gasto.neto_a_repartir": {
+    "porDefecto": "Neto a repartir",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-293"
+    }
+  },
   "compras.gasto.sin_sucursal": {
     "porDefecto": "Sin sucursal (administración central)",
     "usos": [
