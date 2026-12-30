@@ -32,7 +32,7 @@ const LIMITE_POR_OMISION = 50;
 const LIMITE_MAXIMO = 100;
 const MAXIMO_DE_TRAMOS = 500;
 /** El mayor `integer` de la base: un número de ticket no pasa de ahí. */
-const MAYOR_NUMERO_DE_TICKET = 2147483647;
+export const MAYOR_NUMERO_DE_TICKET = 2147483647;
 
 /** El límite pedido (1 a 100; 50 si no viene); cualquier otra cosa se rechaza. */
 function limiteValido(limite: number | undefined): Resultado<number, "LIMITE_INVALIDO"> {

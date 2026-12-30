@@ -1,7 +1,10 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import { interpretarImporteTipeado } from "../capacidades/experiencia/importe-tipeado";
 import type { ContextoOperativo } from "../contexto/contexto";
-import type { CobroParaVincular } from "../modulos/venta_sin_emision/publico";
+import {
+  MAYOR_NUMERO_DE_TICKET,
+  type CobroParaVincular,
+} from "../modulos/venta_sin_emision/publico";
 import { centavosDeUnImporte } from "../primitivas/comprobante-fiscal/desglose";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
@@ -68,8 +71,6 @@ const aCobro = (c: CobroParaVincular): CobroParaLaPantalla => ({
           numero: c.vinculadoA.numero,
         },
 });
-
-const MAYOR_NUMERO_DE_TICKET = 2147483647;
 
 /** Lo escrito en «Buscar por número o importe»: solo dígitos es las dos cosas; con coma o puntos, un importe como se escribe en Argentina. `null`: no se entiende, no coincide nada. */
 export function busquedaEscrita(
