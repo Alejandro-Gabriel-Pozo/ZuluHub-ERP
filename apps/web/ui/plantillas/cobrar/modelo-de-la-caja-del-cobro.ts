@@ -16,4 +16,7 @@ export type CobroPreparadoDe<OpcionesParaCobrar> =
       }>[];
     }>
   | Readonly<{ estado: "ABRIR_LA_CAJA" | "SIN_CAJA_CREADA" }>
-  | Readonly<{ estado: "NO_PERMITIDO"; jornadaAbierta: boolean }>;
+  | Readonly<{
+      estado: "NO_PERMITIDO";
+      motivo?: "DIA_EN_CIERRE" | "DIA_CERRADO" | "CAJA_EN_CIERRE";
+    }>;

@@ -63,6 +63,8 @@ export type PropsDePantallaDeCobro = Readonly<{
 /** Lo que la venta rápida recibe para cobrar. */
 export type CobroDeLaVentaRapida = Readonly<{
   preparado: CobroPreparado;
+  /** Vuelve a preguntar por la caja y el día sin releer la página (con el día o la caja en cierre se arma la cuenta y no se cobra, DEC-VEN-190). */
+  releer?: (() => Promise<Respuesta<CobroPreparado>>) | undefined;
   textos: TextosDeCobrar;
   cobrar: (pedido: unknown) => Promise<Respuesta<VentaCobrada>>;
   anular: (pedido: unknown) => Promise<Respuesta<TicketAnulado>>;

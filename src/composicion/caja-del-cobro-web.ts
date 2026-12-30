@@ -1,5 +1,9 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
-import { decidirLaCajaParaCobrar, type EstadoDeLasCajas } from "./decidir-la-caja";
+import {
+  type MotivoDeNoCobrar,
+  decidirLaCajaParaCobrar,
+  type EstadoDeLasCajas,
+} from "./decidir-la-caja";
 
 type CajasConNombre = Readonly<{
   cajas: readonly (EstadoDeLasCajas["cajas"][number] &
@@ -25,7 +29,7 @@ export type CobroPreparadoDeLaCaja<O> =
     }>
   | Readonly<{ estado: "ELEGIR_CAJA"; cajas: readonly CajaParaElegirAlCobrar<O>[] }>
   | Readonly<{ estado: "ABRIR_LA_CAJA" | "SIN_CAJA_CREADA" }>
-  | Readonly<{ estado: "NO_PERMITIDO"; jornadaAbierta: boolean }>;
+  | Readonly<{ estado: "NO_PERMITIDO"; motivo?: MotivoDeNoCobrar }>;
 
 /** De las cajas de la sucursal, qué muestra la hoja de cobro: la única, cuáles elegir o por qué no se puede. Si una lectura de opciones falla, el error sale tal cual. */
 export async function armarElCobroPreparado<O>(
@@ -34,9 +38,10 @@ export async function armarElCobroPreparado<O>(
 ): Promise<Respuesta<CobroPreparadoDeLaCaja<O>>> {
   const decision = decidirLaCajaParaCobrar(estado);
   if (decision.tipo === "NO_PERMITIDO") {
+    const { motivo } = decision;
     return {
       ok: true,
-      dato: { estado: "NO_PERMITIDO", jornadaAbierta: decision.jornadaAbierta },
+      dato: { estado: "NO_PERMITIDO", ...(motivo === undefined ? {} : { motivo }) },
     };
   }
   if (decision.tipo !== "LISTA" && decision.tipo !== "ELEGIR") {

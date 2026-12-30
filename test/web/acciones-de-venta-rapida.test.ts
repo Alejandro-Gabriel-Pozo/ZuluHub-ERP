@@ -16,12 +16,28 @@ vi.mock("../../apps/web/servidor/venta-rapida", () => ({
   },
 }));
 
+vi.mock("../../apps/web/servidor/cobrar", () => ({
+  leerElCobroDeLaVenta: () => Promise.resolve({ ok: true, dato: { estado: "ABRIR_LA_CAJA" } }),
+}));
+
 import * as acciones from "../../apps/web/app/s/app/acciones-de-venta-rapida";
 
 describe("la acción de servidor de la venta rápida expuesta a Next", () => {
-  it("exporta solo cotizarElCarritoAccion, asíncrona", () => {
-    expect(Object.keys(acciones)).toEqual(["cotizarElCarritoAccion"]);
+  it("exporta solo la lectura del cobro y la cotización, asíncronas", () => {
+    expect(Object.keys(acciones).sort()).toEqual([
+      "cotizarElCarritoAccion",
+      "verElCobroDeLaVentaAccion",
+    ]);
     expect(acciones.cotizarElCarritoAccion.constructor.name).toBe("AsyncFunction");
+    expect(acciones.verElCobroDeLaVentaAccion.constructor.name).toBe("AsyncFunction");
+  });
+
+  it("la lectura del cobro no recibe nada del navegador y devuelve lo que dice el servidor", async () => {
+    expect(acciones.verElCobroDeLaVentaAccion).toHaveLength(0);
+    expect(await acciones.verElCobroDeLaVentaAccion()).toEqual({
+      ok: true,
+      dato: { estado: "ABRIR_LA_CAJA" },
+    });
   });
 
   it("delega con el pedido tal cual (sin completar ni agregar nada) y devuelve la respuesta", async () => {
