@@ -168,7 +168,7 @@ export const FILAS_DE_VENTAS = [
     etiqueta: "cierre.titulo",
     departamento: null,
   },
-  // «Para revisar» (A-94 p.15 y p.19): las excepciones de una sucursal. SUPUESTO (DEC-AUD-018): junto a «Cierre del día»; permiso propio, nace cerrada.
+  // «Para revisar» (A-94 p.15 y p.19): las excepciones de una sucursal. SUPUESTO (DEC-AUD-020): junto a «Cierre del día»; permiso propio, nace cerrada.
   {
     tipo: "pantalla",
     clave: "para-revisar",

@@ -71,7 +71,7 @@ export const DATOS_DE_ADMINISTRACION = {
       {
         para: "Sucursal cuya lista «Para revisar» se mira: una sola, de las que el alcance de la persona deja ver; por defecto la elegida en el dispositivo.",
         fuente:
-          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-94 p.15 (DEC-AUD-008); quién: para_revisar.ver (DEC-AUD-018)",
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-94 p.15 (DEC-AUD-008); quién: para_revisar.ver (DEC-AUD-020)",
       },
     ],
     consumidores: [PARA_REVISAR],

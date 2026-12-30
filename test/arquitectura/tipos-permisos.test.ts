@@ -355,6 +355,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "estadias.liquidar"
       | "estadias.cargar_consumo"
       | "estadias.habilitar_consumos"
+      | "consumos.anular"
       | "reservas.registrar_cobro"
     >();
     // Hoy ninguna acción exige una capacidad de sucursal.

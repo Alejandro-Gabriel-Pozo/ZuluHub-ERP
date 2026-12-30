@@ -233,6 +233,19 @@
       "decision": "DEC-RES-104"
     }
   },
+  "roles.accion.consumos.anular": {
+    "porDefecto": "Anular un consumo cargado a una habitación",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-153"
+    }
+  },
   "roles.accion.estadias.habilitar_consumos": {
     "porDefecto": "Volver a permitir consumos a la habitación",
     "usos": [
@@ -4324,6 +4337,216 @@
     ],
     "fuente": {
       "decision": "DEC-IDE-006"
+    }
+  },
+  "para_revisar.titulo": {
+    "porDefecto": "Para revisar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-008"
+    }
+  },
+  "para_revisar.tipo.stock_negativo": {
+    "porDefecto": "Existencia en negativo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.lote_vencido": {
+    "porDefecto": "Mercadería vencida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.efectivo_negativo": {
+    "porDefecto": "Efectivo bajo cero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.sin_identificar": {
+    "porDefecto": "Sin identificar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.limite_superado": {
+    "porDefecto": "Límite de crédito superado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.medio_corregido": {
+    "porDefecto": "Cobro en efectivo cambiado a otro medio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-016"
+    }
+  },
+  "para_revisar.vacio": {
+    "porDefecto": "No hay nada para revisar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.la_revisa_otra_persona": {
+    "porDefecto": "La revisa otra persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.sin_revisar": {
+    "porDefecto": "Sin revisar: {cantidad}",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.sin_revisar_propias": {
+    "porDefecto": "Tuyas sin revisar: {cantidad}",
+    "marcadores": ["cantidad"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.marcar": {
+    "porDefecto": "Marcar como revisado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.desmarcar": {
+    "porDefecto": "Desmarcar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.revisado_por": {
+    "porDefecto": "Revisado por",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "roles.accion.para_revisar.marcar": {
+    "porDefecto": "Marcar como revisado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-020"
+    }
+  },
+  "roles.accion.para_revisar.ver": {
+    "porDefecto": "Ver lo que hay para revisar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-020"
     }
   }
 }

@@ -2290,6 +2290,22 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
     },
+    "ventas.ticketsDeLosEjemplares": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.pendientesDeDescontar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.descontarPendiente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
+    "stock.ajustarPendiente": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/sin-descontar"
+    },
     "ventas.platosCompartidosAnulados": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/stock/excepciones"
@@ -3212,8 +3228,12 @@
       "ruta": "web:/s/app/reservas/reserva"
     },
     "reservas.anularResolucionDeSena": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
+    },
+    "reservas.cargarPoliticaDeCancelacion": {
       "estado": "SOLO_SERVIDOR",
-      "motivo": "Anular una retención de seña o un «a favor»: el servidor; la pantalla es el tramo 3.",
+      "motivo": "Cargar la política de cancelación de la sucursal: el servidor; la pantalla es el tramo 3.",
       "tramo": "Tramo 3: la pantalla.",
       "vence": "2027-03-15"
     },
@@ -3236,10 +3256,8 @@
       "ruta": "web:/s/app/reservas/cobro"
     },
     "reservas.resolverSenaDeEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Retener la seña de una cancelada o dejarla a favor: el servidor; la pantalla es el tramo 3.",
-      "tramo": "Tramo 3: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.cobroDeLaClave": {
       "estado": "CON_PANTALLA",

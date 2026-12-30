@@ -23,7 +23,6 @@ import { armarWebDeCompras } from "./web-de-compras";
 import { armarWebDeVentaSinEmision } from "./web-de-venta_sin_emision";
 import { armarWebDePresupuestos } from "./web-de-presupuestos";
 import { armarWebDeReservas } from "./web-de-reservas";
-import { armarWebDeRevision } from "./web-de-revision";
 import { armarWebDeCuentaCorriente } from "./web-de-cuenta_corriente";
 import { armarWebDeEmpresas } from "./web-de-empresas";
 import { armarWebDeFiscal } from "./web-de-fiscal";
@@ -87,7 +86,6 @@ export function armarWeb(conexiones: Conexiones, opciones: OpcionesDeWeb = {}) {
     ...armarWebDeCompras(base),
     ...armarWebDeVentaSinEmision(base),
     ...armarWebDeReservas(base),
-    ...armarWebDeRevision(base),
     ...armarWebDePresupuestos(base),
     ...armarWebDeCuentaCorriente(base),
     ...armarWebDeIdentidad(base),

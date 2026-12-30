@@ -17,7 +17,7 @@ import type {
 
 /**
  * Los saldos a favor de un proveedor que se pueden REINTEGRAR (Compras CP-4a): lo que el proveedor puede devolver. Sale del libro con la MISMA regla que el caso de uso (`esCreditoReintegrable`: anticipo y excedente de un pago,
- * y nota de crédito sin aplicar; nunca una retención ni un ajuste manual), así que la lectura no ofrece lo que el caso de uso rechazaría. Solo lo que tiene algo abierto, del más antiguo al más nuevo (la propuesta de la
+ * nota de crédito sin aplicar y ajuste manual a favor; nunca una retención), así que la lectura no ofrece lo que el caso de uso rechazaría. Solo lo que tiene algo abierto, del más antiguo al más nuevo (la propuesta de la
  * pantalla), con lo abierto como texto decimal en pesos. Guard `comprobantes_de_proveedor.pagar` y alcance sobre TODAS las sucursales, como el resto de las lecturas de la cuenta (DEC-COM-079); un proveedor que no existe, que
  * es de otra empresa o que no es proveedor sale `null`. Chequeo: `test/integracion/compras-reintegro-lectura.test.ts`.
  */

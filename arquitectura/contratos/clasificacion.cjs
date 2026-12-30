@@ -16,7 +16,6 @@
  */
 const { compilar } = require("./globs.cjs");
 const { enArchivo, enTexto } = require("./ubicacion.cjs");
-
 const CLASES = Object.freeze([
   "frontend",
   "backend",

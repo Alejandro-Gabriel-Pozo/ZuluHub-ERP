@@ -28,7 +28,7 @@ export const PERMISOS_DE_ADMINISTRACION = {
   "modulos.ver": ["GERENTE", "ADMINISTRADOR"],
   // Dueño, 25/12/2026: administran los motivos el gerente y el administrador.
   "motivos.administrar": ["GERENTE", "ADMINISTRADOR"],
-  // «Para revisar» (A-94 p.19: aviso al gerente). SUPUESTO (DEC-AUD-018): gerente y administrador, delegable.
+  // «Para revisar» (A-94 p.19: aviso al gerente). SUPUESTO (DEC-AUD-020): gerente y administrador, delegable.
   "para_revisar.ver": ["GERENTE", "ADMINISTRADOR"],
   "para_revisar.marcar": ["GERENTE", "ADMINISTRADOR"],
   "permisos.ver_propios": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],

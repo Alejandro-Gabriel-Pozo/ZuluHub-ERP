@@ -134,7 +134,7 @@ export function HojaDelCobroDeLaEstadia({
     envio.enCurso || envio.estado.tipo === "incierto" || envio.estado.tipo === "hecho";
   const linea = lineaDeEstado(calculo.vuelto);
   const fecha = cajas.find((c) => c.cajaId === cajaId)?.fecha;
-  const puede = motivoSinPermiso === null && conCliente && cajaId !== "" && seCobra !== null;
+  const puede = motivoSinPermiso === null && cajaId !== "" && seCobra !== null;
 
   const alCobrar = () => {
     if (!puede || congelado) {

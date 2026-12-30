@@ -241,6 +241,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0259_cobro_de_reserva.sql",
         "0260_anulacion_posterior.sql",
         "0261_precuenta_y_cuenta_mostrada.sql",
+        "0271_anular_consumo_de_habitacion.sql",
         "0274_revision_de_excepciones.sql",
         "0275_ticket_en_una_sola_factura.sql",
         "0276_cargo_de_factura_de_estadia_a_cuenta.sql",
@@ -268,6 +269,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0334_dolares_y_periodo_del_gasto.sql",
         "0335_confirmacion_de_datos_fiscales.sql",
         "0342_anular_con_producto_oculto.sql",
+        "0343_ventas_sin_descontar.sql",
         "0360_carga_por_script_sin_autor.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
@@ -491,6 +493,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0259_cobro_de_reserva.sql",
           "0260_anulacion_posterior.sql",
           "0261_precuenta_y_cuenta_mostrada.sql",
+          "0271_anular_consumo_de_habitacion.sql",
           "0274_revision_de_excepciones.sql",
           "0275_ticket_en_una_sola_factura.sql",
           "0276_cargo_de_factura_de_estadia_a_cuenta.sql",
@@ -518,6 +521,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0334_dolares_y_periodo_del_gasto.sql",
           "0335_confirmacion_de_datos_fiscales.sql",
           "0342_anular_con_producto_oculto.sql",
+          "0343_ventas_sin_descontar.sql",
           "0360_carga_por_script_sin_autor.sql",
         ],
       });
@@ -848,6 +852,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0259_cobro_de_reserva.sql",
         "0260_anulacion_posterior.sql",
         "0261_precuenta_y_cuenta_mostrada.sql",
+        "0271_anular_consumo_de_habitacion.sql",
         "0274_revision_de_excepciones.sql",
         "0275_ticket_en_una_sola_factura.sql",
         "0276_cargo_de_factura_de_estadia_a_cuenta.sql",
@@ -875,6 +880,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0334_dolares_y_periodo_del_gasto.sql",
         "0335_confirmacion_de_datos_fiscales.sql",
         "0342_anular_con_producto_oculto.sql",
+        "0343_ventas_sin_descontar.sql",
         "0360_carga_por_script_sin_autor.sql",
       ]);
     } finally {

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-020",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Para revisar»: gerente y administrador, delegable. Permisos «Ver lo que hay para revisar» y «Marcar como revisado».",
+  "que_cambia": "Acciones para_revisar.ver y para_revisar.marcar. Cambiarlo es la matriz de permisos y un texto.",
+  "donde": "Acta A-94, puntos 15 y 19; src/capacidades/permisos/permisos-de-administracion.ts"
+}
