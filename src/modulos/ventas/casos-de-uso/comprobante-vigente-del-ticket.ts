@@ -16,6 +16,7 @@ export type ComprobanteDelTicket = Readonly<{
     documentoId: string;
     comprobanteId: string;
     acreditadoEnParte?: true;
+    restoEnTramite?: string;
   }> | null;
   caido: DocumentoDeTicket | null;
 }>;
@@ -56,6 +57,7 @@ export async function consultarComprobanteDelTicket(
           documentoId: delPuntero.id,
           comprobanteId: delPuntero.comprobanteId,
           ...(estado.acreditadoEnParte === true ? { acreditadoEnParte: true as const } : {}),
+          ...(estado.restoEnTramite === undefined ? {} : { restoEnTramite: estado.restoEnTramite }),
         },
         caido: null,
       })

@@ -1,5 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { importeAJson, type ImporteJson } from "../../../primitivas/dinero/importe";
+import { importeAJson, type ImporteJson, restar } from "../../../primitivas/dinero/importe";
 import { anulacionSegunNotas } from "../casos-de-uso/anulacion-con-notas";
 import { estaSaldado, type SaldadoDeVentas } from "../casos-de-uso/saldado-del-ticket";
 
@@ -40,7 +40,7 @@ export const conSaldado = (saldado: SaldadoParaMostrar | undefined) =>
 
 /**
  * Lo que se anticipa ANTES de anular una venta a cuenta (dueño, 26/12/2026):
- * - `quedaAFavorAlAnular`: lo que el cliente ya pagó y le queda a favor. Cobrada en la caja, lo que las notas dejaron a favor; si no, lo pagado desde la cuenta. No sale si las notas cubren solo una parte (la
+ * - `quedaAFavorAlAnular`: lo que le queda a favor. Cobrada en la caja, lo que las notas dejaron a favor; si no, lo pagado desde la cuenta; menos lo que ya se usó de ese saldo (entonces sale además `yaPagadoAlAnular`, DEC-VEN-174). No sale si las notas cubren solo una parte (la
  *   anulación se rechaza) ni si ese saldo a favor ya se usó entero, ni con una compensación vigente (anular pide deshacerla antes).
  * - `sinDevolucionAlAnular`: cobrada en la caja y con notas en la cuenta, anular no devuelve plata (ya está a favor, o se rechaza), aunque el aviso no salga.
  */
@@ -49,7 +49,7 @@ export async function anticipoDeLaAnulacion(
   contexto: ContextoOperativo,
   ticket: Readonly<{ id: string; estado: string; cargadoAParteId: string | null }>,
   cobranzaId: string | null,
-): Promise<Readonly<{ quedaAFavorAlAnular?: ImporteJson; sinDevolucionAlAnular?: true }>> {
+) {
   if (ticket.cargadoAParteId === null || ticket.estado === "ANULADO") return {};
   const cobrado = ticket.estado === "COBRADO";
   const notas = await tx.saldadoDeVentas.notasParaAnular(
@@ -60,10 +60,9 @@ export async function anticipoDeLaAnulacion(
   const segun = anulacionSegunNotas(notas.asignado, notas.porCancelar);
   const sinDevolucion =
     cobrado && segun !== "SIN_NOTAS" ? { sinDevolucionAlAnular: true as const } : {};
-  const usado =
-    segun === "YA_CANCELADA" &&
-    notas.creditoSinUsar !== null &&
-    importeAJson(notas.creditoSinUsar).monto === CERO;
+  // Solo con las notas ya aplicadas existe un saldo a favor que se pudo haber usado.
+  const sinUsar = segun === "YA_CANCELADA" ? notas.creditoSinUsar : null;
+  const usado = sinUsar !== null && importeAJson(sinUsar).monto === CERO;
   if (segun === "PARCIAL" || usado) return sinDevolucion;
   const saldado = (await tx.saldadoDeVentas.deLosTickets(contexto.empresaId, [ticket.id])).get(
     ticket.id,
@@ -73,6 +72,13 @@ export async function anticipoDeLaAnulacion(
   if (segun === "SIN_NOTAS" && compensada) return sinDevolucion;
   const importe = cobrado ? notas.asignado : saldado?.cobrado;
   if (importe === undefined) return sinDevolucion;
-  const json = importeAJson(importe);
-  return json.monto === CERO ? sinDevolucion : { ...sinDevolucion, quedaAFavorAlAnular: json };
+  const pagado = importeAJson(importe);
+  if (pagado.monto === CERO) return sinDevolucion;
+  return sinUsar !== null && restar(sinUsar, importe).unidades < 0n
+    ? {
+        ...sinDevolucion,
+        quedaAFavorAlAnular: importeAJson(sinUsar),
+        yaPagadoAlAnular: pagado,
+      }
+    : { ...sinDevolucion, quedaAFavorAlAnular: pagado };
 }

@@ -127,6 +127,7 @@ describe.skipIf(base === null)("sucursales: contacto de la sucursal elegida (web
       id: e.mundo.sucursal,
       nombre: "Casa central",
       contacto: { telefono: null, correo: null, web: null },
+      horaDeCorte: "00:00",
       version: 1,
     });
 
@@ -148,6 +149,7 @@ describe.skipIf(base === null)("sucursales: contacto de la sucursal elegida (web
       id: e.mundo.sucursal,
       nombre: "Casa central",
       contacto: CONTACTO,
+      horaDeCorte: "00:00",
       version: 2,
     });
     const rastro = await auditorias(e.mundo.empresa);
@@ -425,12 +427,34 @@ describe.skipIf(base === null)("sucursales: contacto de la sucursal elegida (web
     expect(await guardado(e.mundo.sucursal)).toMatchObject({ nombre: "Casa matriz", web: null });
   });
 
-  it("la respuesta es solo la lista blanca: sin empresa, hora de corte, zona horaria ni nada interno", async () => {
+  it("la hora de corte que cambiaría el día se rechaza bajo su campo, con su propio código, y no guarda nada", async () => {
+    const e = await nuevo();
+    // Las 02:00 de Argentina: con corte a las 00:00 es «hoy»; con corte a las 04:00 pasaría a ser ayer.
+    const deMadrugada = { ...e.como(), ahora: new Date("2026-11-10T05:00:00Z") };
+    const r = await editarContactoDeSucursal(d(), deMadrugada, {
+      sucursalId: e.mundo.sucursal,
+      versionEsperada: 1,
+      horaDeCorte: "04:00",
+    });
+    expect(r).toMatchObject({
+      ok: false,
+      error: { codigo: "CORTE_CAMBIARIA_EL_DIA", campo: "horaDeCorte" },
+    });
+    expect(await guardado(e.mundo.sucursal)).toMatchObject({ version: 1 });
+  });
+
+  it("la respuesta es solo la lista blanca: con la hora de corte, sin empresa, zona horaria ni nada interno", async () => {
     const e = await nuevo();
     const ficha = datosDe(
       await fichaDeContactoDeSucursal(d(), e.como(), { sucursalId: e.mundo.sucursal }),
     );
-    expect(Object.keys(ficha).sort()).toEqual(["contacto", "id", "nombre", "version"]);
+    expect(Object.keys(ficha).sort()).toEqual([
+      "contacto",
+      "horaDeCorte",
+      "id",
+      "nombre",
+      "version",
+    ]);
     expect(Object.keys(ficha.contacto).sort()).toEqual(["correo", "telefono", "web"]);
     const salida = datosDe(
       await editarContactoDeSucursal(d(), e.como(), {

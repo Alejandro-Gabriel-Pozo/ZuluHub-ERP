@@ -237,33 +237,67 @@ describe.skipIf(base === null)(
       pantallaLimpia();
     });
 
-    it("Anular por el total: la nota de crédito B sale AUTORIZADA y la factura queda «Anulación total»", async () => {
-      await ir(`/facturacion/comprobantes/${facturaId}`);
-      await pagina.getByRole("link", { name: "Anular con nota de crédito" }).click();
-      await pagina.waitForURL(/\/anular$/);
-      await pagina.getByText("Se anula el total").first().waitFor();
-      await sinViolacionesDeAxe();
+    const notasAutorizadas = async (cuantas: number) => {
+      await expect
+        .poll(
+          async () =>
+            (
+              await dueno().query<{ estado: string }>(
+                "select estado from comprobante where comprobante_asociado_id = $1",
+                [facturaId],
+              )
+            ).rows.filter((r) => r.estado === "AUTORIZADO").length,
+          { timeout: 30_000, message: "la nota de crédito no llegó a autorizarse en 30 s" },
+        )
+        .toBe(cuantas);
+    };
+    const anularLaVentaDesdeSuFicha = async () => {
+      await ir(`/ventas/tickets-del-dia/${ticket.ticketId}`);
+      await pagina.getByRole("button", { name: "Anular", exact: true }).click();
+      const hoja = pagina.getByRole("dialog");
+      await hoja.getByRole("textbox", { name: "Motivo" }).fill("El cliente devolvió la compra");
+      await hoja.getByRole("button", { name: "Anular y devolver el dinero", exact: true }).click();
+      return hoja;
+    };
+
+    it("Anular una parte: con la nota parcial autorizada, anular la venta lo dice y lleva directo a hacer la nota por el resto", async () => {
+      await ir(`/facturacion/comprobantes/${facturaId}/anular`);
+      await pagina.getByRole("button", { name: "Anular solo una parte" }).click();
+      await pagina.getByLabel("Importe a anular (con IVA incluido)").fill("210");
       await pagina.getByRole("button", { name: "Siguiente" }).click();
-      await pagina.getByLabel("Motivo (obligatorio)").fill("El cliente devolvió la compra");
+      await pagina.getByLabel("Motivo (obligatorio)").fill("Devolvió una parte");
       await pagina.getByRole("button", { name: "Anular comprobante" }).click();
       await pagina.waitForURL(new RegExp(`/facturacion/comprobantes/${facturaId}$`));
-      await esperarEnLaBase(
-        "select estado from comprobante where comprobante_asociado_id = $1",
-        [facturaId],
-        "AUTORIZADO",
-      );
+      await notasAutorizadas(1);
+
+      const hoja = await anularLaVentaDesdeSuFicha();
+      await hoja.getByText("Esta venta tiene una nota de crédito por una parte.").waitFor();
+      await sinViolacionesDeAxe();
+      await hoja.getByRole("link", { name: "Anular con nota de crédito" }).click();
+      await pagina.waitForURL(new RegExp(`/facturacion/comprobantes/${facturaId}/anular$`));
+      // Propone lo que falta.
+      await expect
+        .poll(() => pagina.getByLabel("Importe a anular (con IVA incluido)").inputValue())
+        .toMatch(/1\.?000/);
+      await sinViolacionesDeAxe();
+      // El rechazo de la venta es lo esperado; lo demás tiene que seguir limpio.
+      vigilante.tomar();
+    });
+
+    it("Anular el resto: la segunda nota sale AUTORIZADA y la factura queda «Anulación total»", async () => {
+      await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina.getByLabel("Motivo (obligatorio)").fill("Devolvió el resto");
+      await pagina.getByRole("button", { name: "Anular comprobante" }).click();
+      await pagina.waitForURL(new RegExp(`/facturacion/comprobantes/${facturaId}$`));
+      await notasAutorizadas(2);
+      await pagina.reload();
       await pagina.getByText("Anulación total").first().waitFor();
-      // ARCA simulada vio una nota de crédito B (tipo 8) por el total, asociada a la factura B (tipo 6).
-      expect(solicitudes()).toHaveLength(2);
-      const pedido = solicitudes()[1]?.cuerpo ?? "";
+      // ARCA simulada vio las dos notas de crédito B (tipo 8), asociadas a la factura B (tipo 6): 210,00 y 1.000,00.
+      expect(solicitudes()).toHaveLength(3);
+      const pedido = solicitudes()[2]?.cuerpo ?? "";
       expect(pedido).toContain("<ar:CbteTipo>8</ar:CbteTipo>");
-      expect(pedido).toContain("<ar:ImpTotal>1210.00</ar:ImpTotal>");
+      expect(pedido).toContain("<ar:ImpTotal>1000.00</ar:ImpTotal>");
       expect(pedido).toContain("<ar:CbtesAsoc><ar:CbteAsoc><ar:Tipo>6</ar:Tipo>");
-      const { rows } = await dueno().query<{ tipo: string; estado: string; total: string }>(
-        "select tipo_comprobante as tipo, estado, total::text as total from comprobante where comprobante_asociado_id = $1",
-        [facturaId],
-      );
-      expect(rows).toEqual([{ tipo: "NOTA_CREDITO_B", estado: "AUTORIZADO", total: "1210.00" }]);
       await sinViolacionesDeAxe();
       pantallaLimpia();
     });

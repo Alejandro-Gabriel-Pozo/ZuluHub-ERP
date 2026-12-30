@@ -94,6 +94,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   emitidoPor: string | null;
   emitidoEn: string;
   facturado: boolean;
+  facturaId?: string;
   renglones: readonly Readonly<{
     lineaCuentaId: string;
     descripcion: string;
@@ -125,6 +126,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   clienteId?: string;
   saldado?: SaldadoParaMostrar;
   quedaAFavorAlAnular?: Importe;
+  yaPagadoAlAnular?: Importe;
   sinDevolucionAlAnular?: true;
 }>;
 
@@ -180,10 +182,14 @@ export function fichaDelTicketParaLaPantalla(
       emitidoPor: correoDe(f.emitidoPor),
       emitidoEn: f.emitidoEn,
       facturado: f.facturado,
+      ...(f.facturaId === undefined ? {} : { facturaId: f.facturaId }),
       ...(f.saldado === undefined ? {} : { saldado: f.saldado }),
       ...(f.quedaAFavorAlAnular === undefined
         ? {}
         : { quedaAFavorAlAnular: importe(f.quedaAFavorAlAnular) }),
+      ...(f.yaPagadoAlAnular === undefined
+        ? {}
+        : { yaPagadoAlAnular: importe(f.yaPagadoAlAnular) }),
       ...(f.sinDevolucionAlAnular === undefined ? {} : { sinDevolucionAlAnular: true as const }),
       renglones: f.renglones.map((r) => ({
         lineaCuentaId: r.lineaCuentaId,

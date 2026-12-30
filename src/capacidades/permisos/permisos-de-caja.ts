@@ -28,6 +28,9 @@ export const PERMISOS_DE_CAJA = {
   "sesiones_caja.iniciar_cierre": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "sesiones_caja.cancelar_cierre": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "sesiones_caja.cerrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  // Sobre lo de OTRA persona (dueño, 29/12/2026, DEC-CAJ-173): de fábrica no las tiene el operador; delegables.
+  "sesiones_caja.cerrar_de_otros": ["GERENTE", "ADMINISTRADOR"],
+  "sesiones_caja.cancelar_cierre_de_otros": ["GERENTE", "ADMINISTRADOR"],
   // Movimientos manuales (decisión 123): el ajuste es de quien administra o gerencia; el operador anula solo lo suyo
   // (lo valida el caso de uso).
   "movimientos_caja.registrar_manual": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
@@ -36,6 +39,7 @@ export const PERMISOS_DE_CAJA = {
   "movimientos_caja.anular_de_otros": ["GERENTE", "ADMINISTRADOR"],
   // e3b §4.7 y decisión 161: los tres roles.
   "cobros.corregir_medio": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+  "cobros.corregir_medio_de_otros": ["GERENTE", "ADMINISTRADOR"],
   "declaraciones_de_total.registrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Toda salida de dinero sin compra, también en efectivo y el egreso manual (DEC-CAJ-131): gerente y administrador por defecto; un rol propio se la puede dar a un empleado. El ingreso manual sigue con `movimientos_caja.registrar_manual`.
   "salidas_de_dinero.registrar": ["GERENTE", "ADMINISTRADOR"],

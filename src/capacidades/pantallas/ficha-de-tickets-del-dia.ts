@@ -53,6 +53,12 @@ export type FichaDeTicketsDelDia = Readonly<{
   estadoDeLaFicha: "EN_CONSTRUCCION" | "TERMINADA";
 }>;
 
+const DEL_SALDO_USADO_EN_PARTE: FuenteDeTexto = {
+  decidio:
+    "el dueño, 29/12/2026: «El cliente ya pagó {importe} de esta venta. Al anularla, le quedan {disponible} a favor: el resto ya lo usó en otra venta.» (DEC-VEN-174)",
+  donde: "arquitectura/decisiones/registro/DEC-VEN-174.json",
+};
+
 const DE_LA_ANULACION_PAGADA: FuenteDeTexto = {
   decidio:
     "el dueño, 26/12/2026: «El cliente ya pagó {importe} de esta venta. Al anularla, ese importe queda a su favor en la cuenta.» (DEC-CCL-038)",
@@ -233,6 +239,10 @@ export const FICHA_DE_TICKETS_DEL_DIA = {
     "ventas.ticket.anular_queda_a_favor": {
       usos: ["aviso de la hoja «Anular» de una venta a cuenta con pagos"],
       fuente: DE_LA_ANULACION_PAGADA,
+    },
+    "ventas.ticket.anular_queda_a_favor_en_parte": {
+      usos: ["el mismo aviso cuando parte del saldo ya se usó en otra venta"],
+      fuente: DEL_SALDO_USADO_EN_PARTE,
     },
     "ventas.ticket.cobros": { usos: ["encabezado de los cobros de la ficha"], fuente: DEL_DUENO },
     "ventas.cobro.cobrado": { usos: ["estado en la lista y la ficha"], fuente: DEL_DUENO },

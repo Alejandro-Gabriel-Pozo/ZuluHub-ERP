@@ -115,7 +115,7 @@ describe.skipIf(base === null)("pantalla «Caja» del mostrador", () => {
       conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: "" },
       otros: [],
       conformeGeneral: true,
-      observacion: null,
+      observacion: "No sé de dónde sale",
       ...extra,
     });
   const sesiones = (m: MundoDeOperacion) =>
