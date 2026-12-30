@@ -741,6 +741,10 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   saldoInicial: {
     conGuard: { ...DECLARACIONES_DE_SALDO_INICIAL, ...DECLARACIONES_DE_CONSULTAS_DE_SALDO_INICIAL },
   },
+  cargaDeFacturas: {
+    sinGuard:
+      "Solo dice si la empresa carga sola las facturas a cuenta (un sí o no de sus ajustes); no lee ni escribe datos.",
+  },
   consultasDeLaCompensacion: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_COMPENSACION },
   cuentaDelProveedor: { conGuard: DECLARACIONES_DE_CUENTA_DEL_PROVEEDOR },
   casosDeUsoDeIdentidad: {

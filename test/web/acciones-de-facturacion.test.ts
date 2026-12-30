@@ -24,6 +24,7 @@ vi.mock("../../apps/web/servidor/facturacion", () => {
     cambiarElAmbiente: delegada("cambiarElAmbiente"),
     listarLosComprobantes: delegada("listarLosComprobantes"),
     verElComprobante: delegada("verElComprobante"),
+    buscarClientesParaFacturar: delegada("buscarClientesParaFacturar"),
   };
 });
 
@@ -41,6 +42,7 @@ const ESPERADAS = {
   cambiarAmbienteAccion: "cambiarElAmbiente",
   listarComprobantesAccion: "listarLosComprobantes",
   verComprobanteAccion: "verElComprobante",
+  buscarClientesParaFacturarAccion: "buscarClientesParaFacturar",
 } as const;
 
 describe("las acciones de servidor del facturador expuestas a Next", () => {
@@ -49,7 +51,7 @@ describe("las acciones de servidor del facturador expuestas a Next", () => {
     expect(codigo.startsWith('"use server";')).toBe(true);
   });
 
-  it("exporta exactamente las nueve acciones, todas funciones asíncronas", () => {
+  it("exporta exactamente las diez acciones, todas funciones asíncronas", () => {
     expect(Object.keys(acciones).sort()).toEqual(Object.keys(ESPERADAS).sort());
     for (const accion of Object.values(acciones)) {
       expect(accion.constructor.name).toBe("AsyncFunction");

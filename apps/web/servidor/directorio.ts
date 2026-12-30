@@ -81,6 +81,24 @@ export function cargarLasPartes(
   );
 }
 
+/** Los clientes activos del directorio que coinciden con lo escrito (nombre o documento), sin más datos: para elegir a quién va la cuenta. Solo lee; exige `partes.ver`. */
+export async function buscarClientesDelDirectorio(
+  escrito: string,
+): Promise<
+  Respuesta<readonly Readonly<{ id: string; nombre: string; documento: string | null }>[]>
+> {
+  const r = await cargarLasPartes({ texto: String(escrito), rol: "cliente" });
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    dato: r.dato.partes.map((p) => ({
+      id: p.id,
+      nombre: p.nombre,
+      documento: p.documento?.numero ?? null,
+    })),
+  };
+}
+
 export function cargarLaParte(parteId: string): Promise<Respuesta<FichaParaLaPantalla>> {
   return conLaEmpresa((contexto) => fichaDeLaParte(dependencias, contexto, parteId));
 }

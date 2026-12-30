@@ -2,10 +2,15 @@ import { pantallaDeOperacion } from "../../../../../../../pantallas/operacion";
 import {
   discriminaIvaParaEmitir,
   puntosDeVentaParaEmitir,
+  seCarganLasFacturasACuenta,
 } from "../../../../../../../servidor/facturacion";
+import { clientesParaVenderDeLaPagina } from "../../../../../../../servidor/vender-a-cuenta";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeEmitirFactura } from "../../../../../../../ui/plantillas/facturacion/PantallaDeEmitirFactura.cliente";
-import { emitirFacturaAccion } from "../../../../acciones-de-facturacion";
+import {
+  buscarClientesParaFacturarAccion,
+  emitirFacturaAccion,
+} from "../../../../acciones-de-facturacion";
 
 // Tope de la función para la página Y para las Server Actions que aloja (`emitirFacturaAccion`): 90 s. El despacho inmediato (`after()`) espera
 // a ARCA: login de WSAA 20 s + último autorizado 15 s + autorizar 25 s + consulta de validación 15 s = 75 s de peor caso, más 15 s de margen.
@@ -27,11 +32,22 @@ export default async function PaginaDeEmitirFactura() {
     if (!discrimina.ok) return <ErrorDelDetalle error={discrimina.error} />;
     const puntos = await puntosDeVentaParaEmitir(contexto);
     if (!puntos.ok) return <ErrorDelDetalle error={puntos.error} />;
+    // Para avisar al elegir un cliente sin cuenta habilitada o suspendida; si no se puede leer (módulo cerrado), no se avisa y el servidor decide igual.
+    const cuentas = await clientesParaVenderDeLaPagina(contexto);
+    const seCargan = await seCarganLasFacturasACuenta(contexto);
     return (
       <PantallaDeEmitirFactura
         discriminaIva={discrimina.dato.discriminaIva}
         puntosDeVenta={puntos.dato.items}
         emitir={emitirFacturaAccion}
+        directorio={
+          seCargan
+            ? {
+                buscar: buscarClientesParaFacturarAccion,
+                cuentas: cuentas.ok ? cuentas.dato.clientes : null,
+              }
+            : null
+        }
       />
     );
   });
