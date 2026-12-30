@@ -6,6 +6,7 @@ import { pantallaDeOperacion } from "../../../../../../pantallas/operacion";
 import { puedeAdministrarLosRubros } from "../../../../../../servidor/ofertas-de-compras";
 import {
   cargarLaCajaDeLaSucursal,
+  cargarLosMediosParaElIngreso,
   cargarLaImputacionDeLaSalida,
 } from "../../../../../../servidor/sesion-de-caja";
 import { ErrorDelDetalle } from "../../../../../../ui/patrones/ErrorDelDetalle";
@@ -19,7 +20,7 @@ import {
   registrarSalidaDeDineroAccion,
 } from "../../../acciones-de-sesion-de-caja";
 
-// `/caja/salida-de-dinero`: sacar efectivo de la caja sin compra (maqueta M2 `salida-de-dinero.html`). Un bloque por cada caja con sesión abierta de la sucursal elegida; sin ninguna, el aviso «Abrí la caja
+// `/caja/salida-de-dinero`: sacar plata de la caja sin compra, por cualquier medio activo (DEC-CAJ-166) (maqueta M2 `salida-de-dinero.html`). Un bloque por cada caja con sesión abierta de la sucursal elegida; sin ninguna, el aviso «Abrí la caja
 // para cobrar». El medio (el efectivo de la sesión) sale de las líneas de la sesión: el servidor lo vuelve a validar. Sin sucursal elegida no se asume «todas»: sale el genérico. El permiso lo decide el
 // servidor al enviar; la fila del menú solo se ofrece a quien tiene la acción.
 export default async function PaginaDeSalidaDeDinero() {
@@ -37,9 +38,12 @@ export default async function PaginaDeSalidaDeDinero() {
         ? []
         : [{ cajaId: caja.cajaId, nombre: caja.nombre, medioDePagoId: efectivo.medioDePagoId }];
     });
+    const medios = await cargarLosMediosParaElIngreso(contexto);
+    if (!medios.ok) return <ErrorDelDetalle error={medios.error} />;
     return (
       <PantallaDeSalidaDeDinero
         cajas={cajas}
+        medios={medios.dato}
         categorias={CATEGORIAS_ELEGIBLES_DE_SALIDA}
         categoriasConRubro={CATEGORIAS_ELEGIBLES_DE_SALIDA.filter(
           (categoria) => reglaDeLaCategoria(categoria).llevaRubro,
