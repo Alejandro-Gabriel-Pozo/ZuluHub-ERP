@@ -1,13 +1,17 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { motivoDeCancelacionDesdeTexto } from "../../../primitivas/texto/motivo-de-cancelacion-de-estadia";
 import type { FechaCivil } from "../../../primitivas/tiempo/fecha-civil";
+import { fechaDeNegocio } from "../../../primitivas/tiempo/fecha-de-negocio";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { datosDeJornada } from "../../empresas/publico";
 import { diasEntre } from "../dominio/bloqueos";
 import { puedeMarcarNoShow, puedeRegistrarEntrada, salidaAcortada } from "../dominio/estadias";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
-import type { DependenciasDeReservas } from "./contrato";
+import type { DependenciasDeReservas, TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { estadiaBloqueada, resumenParaLaConstancia } from "./estadias";
 import { anularPorCambio, marcarLasNoDormidas } from "./precio-por-cambio";
@@ -245,9 +249,21 @@ export function armarCancelarEstadia(dependencias: DependenciasDeReservas) {
   };
 }
 
+/** El día de negocio de ahora en la sucursal: su zona y su hora de corte, la misma regla que usan Caja y el pago al salir. */
+async function jornadaDeHoy(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  sucursalId: string,
+): Promise<Resultado<FechaCivil, "FECHA_INVALIDA">> {
+  const datos = await datosDeJornada(tx, aSucursalId(sucursalId));
+  if (!datos.ok) throw new Error("invariante rota: una estadía sin su sucursal");
+  const jornada = fechaDeNegocio(contexto.ahora, datos.valor.zonaHoraria, datos.valor.horaDeCorte);
+  return jornada.ok ? ok(jornada.valor) : err("FECHA_INVALIDA");
+}
+
 /**
  * Marcar que el huésped no se presentó (guard `estadias.marcar_no_show`; la sucursal en el alcance) en una estadía confirmada: libera todas las noches en la misma transacción, con la
- * constancia. Recién desde el día de la entrada (`NO_SHOW_ANTICIPADO`; antes sería una cancelación). Repetición (`YA_ESTABA`): una ya marcada devuelve `yaEstaba` sin escribir ni auditar;
+ * constancia. Desde la jornada siguiente a la de la entrada; en la jornada de la entrada pide además `estadias.marcar_no_show_anticipado` (de gerencia); antes, `NO_SHOW_ANTICIPADO` (DEC-RES-140). Repetición (`YA_ESTABA`): una ya marcada devuelve `yaEstaba` sin escribir ni auditar;
  * desde otro estado, `TRANSICION_NO_PERMITIDA`. Concurrencia: la estadía se toma `FOR UPDATE`.
  */
 export function armarMarcarNoShow(dependencias: DependenciasDeReservas) {
@@ -256,8 +272,6 @@ export function armarMarcarNoShow(dependencias: DependenciasDeReservas) {
     entrada: EntradaDeUnaEstadia,
   ): Promise<R<SalidaDeUnCambioDeEstado>> {
     if (!ES_UUID.test(entrada.estadiaId)) return err("IDENTIFICADOR_INVALIDO");
-    const hoy = hoyDelPedido(contexto);
-    if (!hoy.ok) return hoy;
     return traducirErrores(
       await dependencias.transacciones.ejecutar(
         { contexto },
@@ -274,8 +288,18 @@ export function armarMarcarNoShow(dependencias: DependenciasDeReservas) {
           const e = actual.valor;
           if (e.estado === "NO_SHOW") return ok({ estadia: e, yaEstaba: true });
           if (e.estado !== "CONFIRMADA") return err("TRANSICION_NO_PERMITIDA");
-          const puede = puedeMarcarNoShow(hoy.valor, e.entrada as FechaCivil);
+          const jornada = await jornadaDeHoy(tx, contexto, e.sucursalId);
+          if (!jornada.ok) return jornada;
+          const puede = puedeMarcarNoShow(jornada.valor, e.entrada as FechaCivil);
           if (!puede.ok) return puede;
+          if (puede.valor === "ANTES_DE_HORA") {
+            const permiso = await exigirAccion(
+              dependencias.reglas,
+              "estadias.marcar_no_show_anticipado",
+              () => tx.autorizacion.delActor(contexto),
+            );
+            if (!permiso.ok) return permiso;
+          }
           await tx.estadias.liberarOcupaciones(contexto.empresaId, e.id, "NO_SHOW", contexto.ahora);
           await anularPorCambio(tx, contexto, previo.valor.persona, e, null, "NO_SHOW");
           const cambiada = await tx.estadias.marcarNoShow(contexto.empresaId, e.id, {
