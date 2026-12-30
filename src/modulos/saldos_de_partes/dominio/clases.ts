@@ -25,6 +25,9 @@ export const CLASE_DE_LA_SENA = "SENA";
 /** La devolución de una seña (0310): el cargo que se imputa contra la seña por lo que se le devolvió al cliente. */
 export const CLASE_DE_LA_DEVOLUCION_DE_SENA = "DEVOLUCION_DE_SENA";
 
+/** La penalidad por cancelar (0312): el cargo que se imputa contra la seña por lo que el hotel retiene. */
+export const CLASE_DE_LA_PENALIDAD_DE_RESERVA = "PENALIDAD_DE_RESERVA";
+
 /** El ajuste a mano del saldo: no es una factura ni un pago, y no se imputa a ninguno. */
 export const CLASE_DEL_AJUSTE_DE_SALDO = "AJUSTE_DE_SALDO";
 
@@ -128,6 +131,14 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
   {
     sentido: "A_COBRAR",
     clase: "DEVOLUCION_DE_SENA",
+    signo: "+",
+    exigeDetalle: false,
+    admiteVencimiento: false,
+  },
+  // 0312 (dueño 29/12/2026): lo retenido de una seña al cancelar; nace imputado a ella.
+  {
+    sentido: "A_COBRAR",
+    clase: "PENALIDAD_DE_RESERVA",
     signo: "+",
     exigeDetalle: false,
     admiteVencimiento: false,

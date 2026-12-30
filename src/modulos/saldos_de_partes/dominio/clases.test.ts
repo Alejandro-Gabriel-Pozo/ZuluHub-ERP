@@ -63,6 +63,13 @@ describe("las clases de asiento", () => {
       },
       {
         sentido: "A_COBRAR",
+        clase: "PENALIDAD_DE_RESERVA",
+        signo: "+",
+        exigeDetalle: false,
+        admiteVencimiento: false,
+      },
+      {
+        sentido: "A_COBRAR",
         clase: "NOTA_DE_CREDITO_DE_VENTA",
         signo: "-",
         exigeDetalle: false,

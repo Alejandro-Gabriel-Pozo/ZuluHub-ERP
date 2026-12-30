@@ -98,6 +98,10 @@
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
     },
+    "estadias.cambiar_destino_de_sena": {
+      "capacidad": null,
+      "efecto": "COMPLETA_CIERRA"
+    },
     "armados.ver": {
       "capacidad": null,
       "efecto": "LECTURA"

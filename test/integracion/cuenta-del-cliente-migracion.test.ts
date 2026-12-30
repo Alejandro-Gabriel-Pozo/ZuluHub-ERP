@@ -541,6 +541,13 @@ describe("migración 0106: cuenta del cliente", () => {
           exige_detalle: false,
           admite_vencimiento: false,
         },
+        // 0312 siembra la penalidad por cancelar.
+        {
+          clase: "PENALIDAD_DE_RESERVA",
+          signo: "+",
+          exige_detalle: false,
+          admite_vencimiento: false,
+        },
         // 0277 siembra el saldo inicial de un cliente; la prueba `cuenta-corriente-saldo-inicial.test.ts`.
         { clase: "SALDO_INICIAL", signo: "+", exige_detalle: false, admite_vencimiento: true },
         { clase: "SENA", signo: "-", exige_detalle: false, admite_vencimiento: false },

@@ -328,6 +328,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "estadias.registrar_salida"
       | "estadias.marcar_no_show"
       | "estadias.marcar_no_show_anticipado"
+      | "estadias.cambiar_destino_de_sena"
       | "armados.ver"
       | "camas.ver"
       | "armados.crear"

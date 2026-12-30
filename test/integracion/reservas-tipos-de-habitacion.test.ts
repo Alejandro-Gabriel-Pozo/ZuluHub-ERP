@@ -663,6 +663,8 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "factura_de_sena",
       "sena_descontada",
       "devolucion_de_cobro_de_reserva",
+      "resolucion_de_sena",
+      "anulacion_de_resolucion_de_sena",
       "tipo_de_habitacion_de_empresa",
     ];
     const DE_LOS_DISPARADORES = [
@@ -802,6 +804,19 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "factura_de_sena_de_un_pago",
       "sena_descontada_de_un_pago",
       "devolucion_de_cobro_de_reserva_de_un_pago",
+      // 0312: retener la seña o dejarla a favor.
+      "resolucion_de_sena_aislamiento",
+      "resolucion_de_sena_persona_del_contexto",
+      "resolucion_de_sena_estado",
+      "resolucion_de_sena_cobro",
+      "resolucion_de_sena_una_vigente",
+      "resolucion_de_sena_libro",
+      "resolucion_de_sena_tope",
+      "anulacion_de_resolucion_de_sena_aislamiento",
+      "anulacion_de_resolucion_de_sena_persona",
+      "anulacion_de_resolucion_de_sena_libro",
+      "anulacion_de_cobro_de_reserva_resuelta",
+      "devolucion_de_cobro_de_reserva_a_favor",
     ];
 
     it("el mapa tiene exactamente las restricciones, índices únicos y nombres de los disparadores de las tablas de reservas", async () => {
