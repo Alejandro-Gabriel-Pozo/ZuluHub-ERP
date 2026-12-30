@@ -366,6 +366,28 @@ describe.skipIf(base === null)("pantalla «Caja» del mostrador", () => {
       expect(codigoDe(await movimiento(m, sesionId, {}, 10))).toBe("OK");
     });
 
+    it("salir de «Contar» deja en la auditoría lo ya contado, una sola vez aunque el pedido llegue dos veces a la vez (DEC-CAJ-176)", async () => {
+      const m = await mundo();
+      const sesionId = await abrir(m);
+      await iniciarElCierreDeCaja(d, ctx(m, 5), { sesionId });
+      const contado = {
+        conteo: { billetes: [{ denominacion: 1000, cantidad: 3 }], monedas: "50" },
+        otros: [],
+      };
+      const [a, b] = await Promise.all([
+        cancelarElCierreDeCaja(d, ctx(m, 8), { sesionId, contado }),
+        cancelarElCierreDeCaja(d, ctx(m, 8), { sesionId, contado }),
+      ]);
+      expect([a.ok, b.ok]).toEqual([true, true]);
+      expect(await auditorias(m, "SESION_CAJA_CIERRE_CANCELADO")).toBe(1);
+      expect(
+        await filas(
+          "select despues from auditoria_empresa where empresa_id = $1 and accion = 'SESION_CAJA_CIERRE_CANCELADO'",
+          [m.empresa],
+        ),
+      ).toEqual([{ despues: { estado: "ABIERTA", contado } }]);
+    });
+
     it("CONCURRENCIA: dos pedidos de iniciar el cierre a la vez dejan una sola transición y una sola auditoría", async () => {
       const m = await mundo();
       const sesionId = await abrir(m);

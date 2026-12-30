@@ -20,7 +20,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
  *  6. Sin ingreso, egreso, ajuste ni anulación de movimientos: la maqueta los trae y se reemplazan por el acto único de ingreso y salida de dinero (decisión del 18/11): no se construyen con la versión
  *     vieja. La lista de la jornada es solo de lectura y cada movimiento se muestra por su NOMBRE (PR-CAJ-2, F-06): un egreso por su origen (pago a proveedor, salida de dinero, devolución o egreso manual) y el ingreso de un reintegro del proveedor como «Reintegro del proveedor» (texto de Compras, reusado); nunca la clase interna.
  *  7. Cierre con diferencia: el arqueo muestra la diferencia con su signo (en rojo si falta, en aviso si sobra) y deja cerrar, pero pide decir por qué; «No sé de dónde sale» vale (dueño, 29/12/2026, DEC-CAJ-170; reemplaza el SUPUESTO P2, DEC-0768).
- *  8. «Volver» en «Contar» solo vuelve a la vista anterior y no cancela el cierre (SUPUESTO, DEC-0455).
+ *  8. «Volver» en «Contar» cancela el cierre si la persona puede cancelarlo, y deja registrado lo ya contado (DEC-CAJ-176).
  *
  * SUPUESTOS DE ESTE TRAMO (el dueño no los respondió; se declaran con su costo de revertir): P1 (DEC-0766), permisos del cierre = la tabla de a9 (`sesiones_caja.iniciar_cierre`, `cancelar_cierre`, `cerrar`,
  * confirmada por delegación el 15/11; revertir: cambiar la acción de cada botón, sin migración). P3 (DEC-0767), cada caja se abre por separado y tiene su propia sesión (un bloque por caja; revertir: pedir

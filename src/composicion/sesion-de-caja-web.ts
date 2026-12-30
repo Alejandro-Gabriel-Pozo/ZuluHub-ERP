@@ -16,6 +16,7 @@ import {
   entradaDeMovimientoDeCaja,
   entradaDeSalidaDeDinero,
   entradaDeSesionDeCaja,
+  entradaDeCancelacionDeCierre,
 } from "./entradas-de-sesion-de-caja";
 import { accionDeCaja } from "./errores-de-caja";
 import { mediosParaElegir } from "./lectura-del-cierre";
@@ -32,7 +33,7 @@ import type { Web } from "./web";
  *    otro contenido es rechazada); iniciar y cancelar el cierre y cerrar la caja se resuelven por el estado de la sesión (`yaEstabaEnCierre`, `yaEstabaAbierta`, `yaEstabaCerrada`). Dos aperturas
  *    a la vez de la misma caja: una abre y la otra recibe el genérico. Un movimiento o ajuste nunca se borra: se anula con un registro nuevo.
  *  - **Dinero** como texto decimal con moneda (ARS) y sin redondeo; las fechas, de negocio (Argentina) tal como las sella el servidor al abrir.
- * SUPUESTO (DEC-0455): «‹» desde Contar NO cancela el cierre; solo vuelve a la pantalla anterior. Cancelar el cierre es la acción `cancelarElCierreDeCaja`.
+ * «‹» desde Contar cancela el cierre y deja en la auditoría lo ya contado (DEC-CAJ-176).
  */
 
 export type DependenciasDeSesionDeCajaWeb = Readonly<{
@@ -120,8 +121,12 @@ export function cancelarElCierreDeCaja(
   return accionDeCaja(
     d.respuesta,
     crudo,
-    entradaDeSesionDeCaja,
-    (entrada) => d.casosDeUso().cancelarCierre(contexto, { sesionId: entrada.sesionId }),
+    entradaDeCancelacionDeCierre,
+    (entrada) =>
+      d.casosDeUso().cancelarCierre(contexto, {
+        sesionId: entrada.sesionId,
+        contado: entrada.contado,
+      }),
     (salida) => ({ yaEstabaAbierta: salida.yaEstabaAbierta }),
   );
 }
