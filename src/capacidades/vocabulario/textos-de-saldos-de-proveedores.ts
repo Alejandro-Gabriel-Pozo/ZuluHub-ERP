@@ -56,7 +56,7 @@ export const TEXTOS_DE_SALDOS_DE_PROVEEDORES = {
     porDefecto: "Este ajuste tiene un reintegro. Primero anulá el reintegro.",
     largoMaximo: 120,
     usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-COM-294" },
+    fuente: { decision: "DEC-COM-297" },
   },
   "compras.cuenta.registrar_reintegro": {
     porDefecto: "Registrar reintegro",

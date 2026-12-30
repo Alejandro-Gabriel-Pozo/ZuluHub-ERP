@@ -2679,7 +2679,7 @@
     "largoMaximo": 120,
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-COM-294"
+      "decision": "DEC-COM-297"
     }
   },
   "compras.cuenta.registrar_reintegro": {
