@@ -186,7 +186,7 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
       )
     )[0];
   const idDe = (r: unknown): string => {
-    const v = valorDe(r as never) as { comprobanteId: string };
+    const v = valorDe<{ comprobanteId: string }, string>(r as never);
     return v.comprobanteId;
   };
   const MARCADA = { marca: true, credito: "0.00", condicion: null };

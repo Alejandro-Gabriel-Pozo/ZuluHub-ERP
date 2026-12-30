@@ -89,10 +89,11 @@ export function crearRepositorioDeConfirmacionesFiscales(
         .where("c.empresa_id", "=", empresa)
         .where("c.datos_fiscales_sin_confirmar", "=", true)
         .where("c.estado", "=", "REGISTRADO")
-        .where(({ not, exists, selectFrom }) =>
-          not(
-            exists(
-              selectFrom("confirmacion_fiscal_de_comprobante as f")
+        .where((eb) =>
+          eb.not(
+            eb.exists(
+              eb
+                .selectFrom("confirmacion_fiscal_de_comprobante as f")
                 .select("f.comprobante_id")
                 .whereRef("f.empresa_id", "=", "c.empresa_id")
                 .whereRef("f.comprobante_id", "=", "c.id"),
