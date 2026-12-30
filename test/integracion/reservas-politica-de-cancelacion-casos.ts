@@ -5,6 +5,7 @@ import pg from "pg";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
+import { crearDevolucionDeCobroDeReservas } from "../../src/composicion/devolucion-de-cobro-de-reservas";
 import { crearResolucionDeSenaDeReservas } from "../../src/composicion/resolucion-de-sena-de-reservas";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
@@ -59,7 +60,9 @@ export function casosDeLaPoliticaDeCancelacion(): void {
     ): EntradaDeCargarPolitica => ({
       id: randomUUID(),
       sucursalId: e.sucursal,
-      tramos: [{ horasAntes: 0, porcentajeQueSeDevuelve: porcentaje }],
+      tramos: [
+        { horasAntes: 0, porcentajeQueSeDevuelve: porcentaje, destinoDeLoNoDevuelto: "RETENCION" },
+      ],
       texto: "Politica de prueba",
       ...o,
     });
@@ -106,14 +109,17 @@ export function casosDeLaPoliticaDeCancelacion(): void {
 
     it("valida los tramos, pide el permiso y no entra a una sucursal de otra empresa", async () => {
       const antes = await versiones();
+      const t = (horasAntes: number, porcentajeQueSeDevuelve: number, destino = "RETENCION") => ({
+        horasAntes,
+        porcentajeQueSeDevuelve,
+        destinoDeLoNoDevuelto: destino as "RETENCION",
+      });
       for (const tramos of [
         [],
-        [{ horasAntes: 1.5, porcentajeQueSeDevuelve: 10 }],
-        [{ horasAntes: 0, porcentajeQueSeDevuelve: 101 }],
-        [
-          { horasAntes: 24, porcentajeQueSeDevuelve: 10 },
-          { horasAntes: 24, porcentajeQueSeDevuelve: 20 },
-        ],
+        [t(1.5, 10)],
+        [t(0, 101)],
+        [t(0, 10, "REGALAR")],
+        [t(24, 10), t(24, 20)],
       ]) {
         expect(await fallo(cargar(e.gerente, pedido(0, { tramos })))).toBe("POLITICA_INVALIDA");
       }
@@ -136,7 +142,7 @@ export function casosDeLaPoliticaDeCancelacion(): void {
         sql`delete from politica_de_cancelacion where id = ${id}`,
         sql`truncate politica_de_cancelacion cascade`,
         sql`delete from tramo_de_cancelacion where politica_id = ${id}`,
-        sql`insert into tramo_de_cancelacion (empresa_id, politica_id, horas_antes, porcentaje_que_devuelve) values (${e.empresa}, ${id}, 48, 100)`,
+        sql`insert into tramo_de_cancelacion (empresa_id, politica_id, horas_antes, porcentaje_que_devuelve, destino_de_lo_no_devuelto) values (${e.empresa}, ${id}, 48, 100, 'RETENCION')`,
         sql`insert into politica_de_cancelacion (id, empresa_id, sucursal_id, creada_por, creada_en) values (${randomUUID()}, ${e.empresa}, ${e.sucursal}, ${e.gerente.personaId}, '2020-01-01')`,
         sql`insert into politica_de_cancelacion (id, empresa_id, sucursal_id, creada_por) values (${randomUUID()}, ${e.empresa}, ${e.sucursal}, ${e.administrador.personaId})`,
         sql`insert into politica_de_cancelacion (id, empresa_id, sucursal_id, creada_por) values (${randomUUID()}, ${otra.empresa}, ${otra.sucursal}, ${e.gerente.personaId})`,
@@ -200,6 +206,87 @@ export function casosDeLaPoliticaDeCancelacion(): void {
       const nueva = await conSena();
       expect(await propuesto(vieja, "25.00")).toBe("ok");
       expect(await propuesto(nueva, "60.00")).toBe("ok");
+    });
+
+    it("con un tramo que deja a favor, eso es lo propuesto: recepción lo confirma, retener en cambio pide el permiso, y todo sigue sumando la seña", async () => {
+      const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+      const cobro = crearCobroDeReservas({ transacciones, reglas: m.reglas });
+      const resolucion = crearResolucionDeSenaDeReservas({ transacciones, reglas: m.reglas });
+      const devolucion = crearDevolucionDeCobroDeReservas({ transacciones, reglas: m.reglas });
+      // Se devuelve el 70 %; el 30 % restante queda como crédito.
+      valorDe(
+        await cargar(
+          e.gerente,
+          pedido(0, {
+            tramos: [
+              { horasAntes: 0, porcentajeQueSeDevuelve: 70, destinoDeLoNoDevuelto: "A_FAVOR" },
+            ],
+          }),
+        ),
+      );
+      const estadiaId = await h.estadia(e.gerente, e.sucursal, { entrar: false });
+      valorDe(
+        await h.casos.pactarPrecio(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          productoId: e.producto,
+          total: "200",
+        }),
+      );
+      const cobroId = randomUUID();
+      const efectivo = caja.medios.EFECTIVO as string;
+      valorDe(
+        await cobro.registrarCobroDeEstadia(e.gerente, {
+          id: cobroId,
+          estadiaId,
+          cajaId: caja.cajaId,
+          cobros: [
+            {
+              medioDePagoId: efectivo,
+              cuentaDeCobroId: null,
+              importe: { moneda: "ARS", monto: "100.00" },
+            },
+          ],
+        }),
+      );
+      valorDe(await h.casos.cancelarEstadia(e.gerente, { estadiaId, motivo: "No" }));
+      // Devolver antes una parte no achica lo que corresponde dejar a favor.
+      valorDe(
+        await devolucion.devolverCobroDeEstadia(e.gerente, {
+          id: randomUUID(),
+          estadiaId,
+          cobroId,
+          cajaId: caja.cajaId,
+          medioDePagoId: efectivo,
+          cuentaDeCobroId: null,
+          importe: { moneda: "ARS", monto: "70.00" },
+          motivo: "Lo que corresponde",
+        }),
+      );
+      const recepcion = await personaConRolPropio(m.dueno, {
+        empresa: e.empresa,
+        sucursal: e.sucursal,
+        acciones: ["estadias.cancelar", "folios.ver"],
+        ahora: e.gerente.ahora,
+      });
+      const resolver = (tipo: "RETENCION" | "A_FAVOR") =>
+        resolucion.resolverSenaDeEstadia(recepcion, {
+          id: randomUUID(),
+          estadiaId,
+          cobroId,
+          tipo,
+          importe: { moneda: "ARS", monto: "30.00" },
+        });
+      expect(await fallo(resolver("RETENCION"))).toBe("SIN_PERMISO");
+      valorDe(await resolver("A_FAVOR"));
+      const sumas = await m.dueno.query<{ devuelto: string; a_favor: string; propuesto: string }>(
+        `select (select sum(m.importe) from devolucion_de_cobro_de_reserva d join movimiento_de_dinero m on m.id = d.movimiento_de_dinero_id
+                 where d.cobro_id = $1)::text as devuelto,
+                r.importe::text as a_favor, r.propuesto::text as propuesto
+           from resolucion_de_sena r where r.cobro_id = $1`,
+        [cobroId],
+      );
+      expect(sumas.rows).toEqual([{ devuelto: "70.00", a_favor: "30.00", propuesto: "30.00" }]);
     });
 
     it("0313 no se revierte con políticas cargadas y sin ellas revierte y vuelve a aplicar", async () => {

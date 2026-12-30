@@ -55,6 +55,7 @@ export const ERRORES_DE_COBRO_POR_RESTRICCION: Readonly<Record<string, string>> 
   politica_de_cancelacion_pkey: "NO_TRADUCIDA",
   politica_de_cancelacion_sucursal_fkey: "NO_TRADUCIDA",
   politica_de_cancelacion_texto_ck: "NO_TRADUCIDA",
+  tramo_de_cancelacion_destino_ck: "NO_TRADUCIDA",
   tramo_de_cancelacion_empresa_fkey: "NO_TRADUCIDA",
   tramo_de_cancelacion_horas_ck: "NO_TRADUCIDA",
   tramo_de_cancelacion_pkey: "NO_TRADUCIDA",

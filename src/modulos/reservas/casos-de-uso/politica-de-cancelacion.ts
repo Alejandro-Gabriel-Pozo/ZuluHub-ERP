@@ -30,7 +30,10 @@ type Fallo = ErrorDeReservas | ErrorPrevio | "POLITICA_INVALIDA" | "CLAVE_REUTIL
 const igual = (a: readonly TramoDeCancelacion[], b: readonly TramoDeCancelacion[]): boolean => {
   const clave = (t: readonly TramoDeCancelacion[]) =>
     t
-      .map((x) => `${String(x.horasAntes)}:${String(x.porcentajeQueSeDevuelve)}`)
+      .map(
+        (x) =>
+          `${String(x.horasAntes)}:${String(x.porcentajeQueSeDevuelve)}:${x.destinoDeLoNoDevuelto}`,
+      )
       .sort()
       .join(",");
   return clave(a) === clave(b);

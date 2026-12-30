@@ -3170,9 +3170,13 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           ...["id", "empresa_id", "sucursal_id", "texto", "creada_por"].map(
             (c) => `politica_de_cancelacion.${c}`,
           ),
-          ...["empresa_id", "politica_id", "horas_antes", "porcentaje_que_devuelve"].map(
-            (c) => `tramo_de_cancelacion.${c}`,
-          ),
+          ...[
+            "empresa_id",
+            "politica_id",
+            "horas_antes",
+            "porcentaje_que_devuelve",
+            "destino_de_lo_no_devuelto",
+          ].map((c) => `tramo_de_cancelacion.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

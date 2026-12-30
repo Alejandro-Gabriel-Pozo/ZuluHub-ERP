@@ -26,7 +26,7 @@ export function crearRepositorioDePoliticas(db: Kysely<ReservasDb>): Repositorio
     (
       await db
         .selectFrom("tramo_de_cancelacion")
-        .select(["horas_antes", "porcentaje_que_devuelve"])
+        .select(["horas_antes", "porcentaje_que_devuelve", "destino_de_lo_no_devuelto"])
         .where("empresa_id", "=", empresa)
         .where("politica_id", "=", politicaId)
         .orderBy("horas_antes", "desc")
@@ -34,6 +34,7 @@ export function crearRepositorioDePoliticas(db: Kysely<ReservasDb>): Repositorio
     ).map((f) => ({
       horasAntes: f.horas_antes,
       porcentajeQueSeDevuelve: f.porcentaje_que_devuelve,
+      destinoDeLoNoDevuelto: f.destino_de_lo_no_devuelto,
     }));
   return {
     async porId(empresa, id) {
@@ -86,6 +87,7 @@ export function crearRepositorioDePoliticas(db: Kysely<ReservasDb>): Repositorio
             politica_id: p.id,
             horas_antes: t.horasAntes,
             porcentaje_que_devuelve: t.porcentajeQueSeDevuelve,
+            destino_de_lo_no_devuelto: t.destinoDeLoNoDevuelto,
           })),
         )
         .execute();

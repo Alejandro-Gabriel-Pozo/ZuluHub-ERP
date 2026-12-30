@@ -88,5 +88,6 @@ export type EsquemaDeCobros = {
     politica_id: string;
     horas_antes: number;
     porcentaje_que_devuelve: number;
+    destino_de_lo_no_devuelto: "RETENCION" | "A_FAVOR";
   };
 };

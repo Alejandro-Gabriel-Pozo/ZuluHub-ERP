@@ -1,8 +1,9 @@
--- 0313_politica_de_cancelacion: la política de cancelación de cada SUCURSAL (DEC-RES-130; acta A-104 punto 2): tramos de horas antes de la entrada con el porcentaje de la seña que se devuelve.
+-- 0313_politica_de_cancelacion: la política de cancelación de cada SUCURSAL (DEC-RES-130; acta A-104 punto 2): tramos de horas antes de la entrada con el porcentaje de la seña que se devuelve y adónde va lo que no.
 -- ADITIVA: dos tablas nuevas y sus disparadores. Sin fila, rige la de fábrica que está en el código.
 --
 --  * Versiones de solo alta: cambiar la política es cargar otra. Rige la vigente cuando se creó la estadía (A-105), así que una versión no se edita, no se borra ni recibe tramos después.
 --  * `creada_en` lo pone la base (no se antedata). Los tramos entran en la misma transacción que su versión.
+--  * `destino_de_lo_no_devuelto`: lo que el tramo no devuelve se propone retener o dejar a favor del cliente (DEC-RES-150). Sin valor de fábrica en la base: quien carga lo dice.
 --  * `texto` es el que escribe el hotel para mostrar; no lo interpreta nadie.
 --  * RLS activa y FORZADA; nadie recibe UPDATE, DELETE ni TRUNCATE. Claves foráneas compuestas con la empresa.
 --  * Reversión: `migraciones/reversiones/0313_revertir_politica_de_cancelacion.sql`. FRENA (55000) si hay políticas cargadas.
@@ -39,11 +40,13 @@ CREATE TABLE tramo_de_cancelacion (
   politica_id             uuid NOT NULL,
   horas_antes             integer NOT NULL,
   porcentaje_que_devuelve integer NOT NULL,
+  destino_de_lo_no_devuelto text  NOT NULL,
   CONSTRAINT tramo_de_cancelacion_pkey PRIMARY KEY (empresa_id, politica_id, horas_antes),
   CONSTRAINT tramo_de_cancelacion_empresa_fkey FOREIGN KEY (empresa_id) REFERENCES empresa (id),
   CONSTRAINT tramo_de_cancelacion_politica_fkey FOREIGN KEY (politica_id, empresa_id) REFERENCES politica_de_cancelacion (id, empresa_id),
   CONSTRAINT tramo_de_cancelacion_horas_ck CHECK (horas_antes BETWEEN 0 AND 8760),
-  CONSTRAINT tramo_de_cancelacion_porcentaje_ck CHECK (porcentaje_que_devuelve BETWEEN 0 AND 100)
+  CONSTRAINT tramo_de_cancelacion_porcentaje_ck CHECK (porcentaje_que_devuelve BETWEEN 0 AND 100),
+  CONSTRAINT tramo_de_cancelacion_destino_ck CHECK (destino_de_lo_no_devuelto IN ('RETENCION', 'A_FAVOR'))
 );
 
 CREATE FUNCTION politica_de_cancelacion_validar_alta() RETURNS trigger LANGUAGE plpgsql
@@ -85,7 +88,7 @@ REVOKE ALL ON politica_de_cancelacion, tramo_de_cancelacion FROM PUBLIC;
 REVOKE ALL ON FUNCTION politica_de_cancelacion_validar_alta(), tramo_de_cancelacion_validar_alta() FROM PUBLIC;
 GRANT SELECT ON politica_de_cancelacion, tramo_de_cancelacion TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, texto, creada_por) ON politica_de_cancelacion TO pedernal_app;
-GRANT INSERT (empresa_id, politica_id, horas_antes, porcentaje_que_devuelve) ON tramo_de_cancelacion TO pedernal_app;
+GRANT INSERT (empresa_id, politica_id, horas_antes, porcentaje_que_devuelve, destino_de_lo_no_devuelto) ON tramo_de_cancelacion TO pedernal_app;
 
 ALTER TABLE politica_de_cancelacion ENABLE ROW LEVEL SECURITY;
 ALTER TABLE politica_de_cancelacion FORCE ROW LEVEL SECURITY;
