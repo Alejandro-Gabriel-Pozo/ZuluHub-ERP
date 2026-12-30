@@ -52,6 +52,9 @@ export type ValoresDeLaSalida = Readonly<{
   rubroId: string;
   /** La sucursal a la que se imputa el gasto (`""`: ninguna, el servidor toma la de la caja). Solo viaja con una categoría que lleva rubro. */
   sucursalImputadaId: string;
+  /** El medio por el que sale (`""`: el efectivo de la sesión) y su cuenta (`""`: ninguna). */
+  medioDePagoId: string;
+  cuentaDeCobroId: string;
 }>;
 
 export const SALIDA_VACIA: ValoresDeLaSalida = {
@@ -62,6 +65,8 @@ export const SALIDA_VACIA: ValoresDeLaSalida = {
   referencia: "",
   rubroId: "",
   sucursalImputadaId: "",
+  medioDePagoId: "",
+  cuentaDeCobroId: "",
 };
 
 /** Una opción de los selectores de rubro y de sucursal: el id que viaja y el nombre que se ve. */
@@ -104,8 +109,8 @@ export const armarElPedidoDeSalida = (
 ) => ({
   claveDeIdempotencia,
   cajaId,
-  medioDePagoId,
-  cuentaDeCobroId: null,
+  medioDePagoId: valores.medioDePagoId === "" ? medioDePagoId : valores.medioDePagoId,
+  cuentaDeCobroId: valores.cuentaDeCobroId === "" ? null : valores.cuentaDeCobroId,
   categoria: valores.categoria,
   importe: valores.importe,
   motivo: valores.motivo,
