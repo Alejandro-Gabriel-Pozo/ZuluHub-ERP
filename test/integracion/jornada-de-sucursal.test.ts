@@ -57,6 +57,7 @@ describe.skipIf(base === null)("jornada de la sucursal: hora de corte y datosDeJ
     dueno = new pg.Client({ connectionString: propia.base.dueno });
     await dueno.connect();
     casos = crearCasosDeUsoDeEmpresas({
+      fechaDeNegocio,
       transacciones: entorno,
       reglas: REGLAS_DE_EMPRESA,
       ganchosDeSucursal: [],
@@ -289,6 +290,7 @@ describe.skipIf(base === null)("jornada de la sucursal: hora de corte y datosDeJ
       }));
       try {
         const roto = crearCasosDeUsoDeEmpresas({
+          fechaDeNegocio,
           transacciones: falla,
           reglas: REGLAS_DE_EMPRESA,
           ganchosDeSucursal: [],

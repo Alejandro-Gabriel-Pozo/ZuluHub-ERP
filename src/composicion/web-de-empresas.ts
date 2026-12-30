@@ -1,3 +1,4 @@
+import { fechaDeNegocio } from "../primitivas/tiempo/fecha-de-negocio";
 import { ganchoDeSucursalDeCaja } from "../modulos/caja/publico";
 import { crearGanchoDeCierreAlDesactivar } from "../modulos/cierre/publico";
 import { crearCasosDeUsoDeEmpresas, crearConsultasDeEmpresas } from "../modulos/empresas/publico";
@@ -11,6 +12,7 @@ export function armarWebDeEmpresas({ conexiones, reglas }: BaseDeWeb) {
       crearCasosDeUsoDeEmpresas({
         transacciones: conexiones.transaccionesDeApp(),
         reglas,
+        fechaDeNegocio,
         // Lo que nace con cada sucursal (decisión 165): «Caja 1», en la misma transacción que la sucursal.
         ganchosDeSucursal: [ganchoDeSucursalDeCaja],
         // Desactivar una sucursal (decisión 178): no con la jornada en auditoría; abierta sin movimiento se cierra sola; con movimiento

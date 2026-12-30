@@ -23,6 +23,7 @@ import {
   entradaDeVerComprobante,
   type ErrorDeEntrada,
 } from "./entradas-de-facturacion";
+import { conAcreditacion, type LoAcreditado } from "./facturacion-web-acreditacion";
 import { traducirMensajeDeArca, type MensajeDeArcaParaLaPantalla } from "./errores-fiscales";
 import type { Web } from "./web";
 
@@ -334,7 +335,7 @@ export type DetalleParaLaPantalla = Readonly<{
   creadoEn: string;
   version: number;
 }> &
-  Pick<DetalleDeComprobante, "acreditado" | "faltaAcreditar" | "acreditacion">;
+  LoAcreditado;
 
 export function presentarDetalle(c: DetalleDeComprobante): DetalleParaLaPantalla {
   return {
@@ -365,9 +366,7 @@ export function presentarDetalle(c: DetalleDeComprobante): DetalleParaLaPantalla
     motivo: c.motivo,
     motivoDeDescarte: c.motivoDeDescarte,
     notasQueLoCitan: c.notasQueLoCitan,
-    acreditado: c.acreditado,
-    ...(c.faltaAcreditar === undefined ? {} : { faltaAcreditar: c.faltaAcreditar }),
-    acreditacion: c.acreditacion,
+    ...conAcreditacion(c),
     ultimoIntento:
       c.ultimoIntento === null
         ? null

@@ -80,6 +80,8 @@ export const CAJA_ABIERTA: CajaDeLaPantalla = {
   ultimaSesion: null,
   sesion: {
     sesionId: "ses-1",
+    abiertaPorOtraPersona: false,
+    cierreDeOtraPersona: false,
     fechaDeNegocio: "2026-11-09",
     horaDeCorte: "06:00",
     lineas: [

@@ -7,6 +7,7 @@ import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import {
   CUENTA_COMO_ACREDITADA_FIRME,
   acreditacionDe,
+  enTramiteQueCubre,
   motivoDeNoVigencia,
   type MotivoDeNoVigencia,
 } from "../dominio/acreditacion";
@@ -29,6 +30,8 @@ export type VigenciaDeUnComprobante = Readonly<{
   motivoNoVigente: MotivoDeNoVigencia | null;
   /** Sigue vigente y tiene notas de crédito AUTORIZADAS por una parte; solo viaja cuando es así. */
   acreditadoEnParte?: true;
+  /** Factura vigente sin resto por acreditar porque hay notas en trámite en ARCA: cuánto es (`enTramiteQueCubre`). */
+  restoEnTramite?: string;
 }>;
 
 export type ErrorAlPedirLaVigencia =
@@ -87,11 +90,14 @@ export async function vigenciaDeComprobantesEnTx(
       motivo === null &&
       acreditacionDe(comprobante.tipo, comprobante.total, citan, CUENTA_COMO_ACREDITADA_FIRME)
         ?.etiqueta === "PARCIAL";
+    const restoEnTramite =
+      motivo === null ? enTramiteQueCubre(comprobante.tipo, comprobante.total, citan) : null;
     salida.push({
       comprobanteId: id,
       vigente: motivo === null,
       motivoNoVigente: motivo,
       ...(enParte ? { acreditadoEnParte: true as const } : {}),
+      ...(restoEnTramite === null ? {} : { restoEnTramite }),
     });
   }
   return ok(salida);

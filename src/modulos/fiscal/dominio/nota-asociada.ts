@@ -37,8 +37,8 @@ import type { Receptor } from "./receptor";
  * - La nota de CRÉDITO toma el concepto y el período de servicio del asociado y no mira los que lleguen: anula lo que ese comprobante facturó. El vencimiento de pago es el mayor entre el del asociado y el día
  *   de la nota, porque ARCA rechaza uno anterior a la fecha del comprobante (WSFE v4.8, error 10036). SUPUESTO (DEC-FIS-053), a confirmar. La de débito usa los suyos (puede cobrar otra cosa).
  * - Los renglones los da quien emite; fiscal no decide si la nota es total o parcial. El importe
- *   siempre es positivo: la clase da el sentido. Una nota mayor que su asociado se permite (ARCA la
- *   aprueba con la observación 10237, que se muestra): es un control (ADR-008), no una regla.
+ *   siempre es positivo: la clase da el sentido. Que las notas de crédito no pasen lo facturado no se mira
+ *   acá (hacen falta las otras notas): lo hace `excesoDeAcreditacion` al emitir.
  * - A ARCA se le informa el asociado (`CbtesAsoc`, error 10197).
  */
 

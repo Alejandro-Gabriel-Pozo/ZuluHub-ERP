@@ -54,6 +54,9 @@ export type MovimientoParaLaPantalla = Readonly<{
 
 export type SesionAbiertaParaLaPantalla = Readonly<{
   sesionId: string;
+  /** La abrió otra persona / el cierre en curso lo inició otra: la pantalla apaga lo que sin permiso se rechazaría. */
+  abiertaPorOtraPersona: boolean;
+  cierreDeOtraPersona: boolean;
   /** La jornada con que se abrió (no cambia aunque se modifique el corte). */
   fechaDeNegocio: string;
   horaDeCorte: string;
@@ -212,6 +215,11 @@ export function cargarLaCaja(
         ultimaSesion: null,
         sesion: {
           sesionId: c.sesionId,
+          // Solo si es de otra persona: los identificadores no viajan a la pantalla (DEC-CAJ-173).
+          abiertaPorOtraPersona: resumen.valor.sesion.abiertaPor !== contexto.personaId,
+          cierreDeOtraPersona:
+            c.estado === "EN_CIERRE" &&
+            resumen.valor.sesion.cierreIniciadoPor !== contexto.personaId,
           fechaDeNegocio: resumen.valor.sesion.fechaDeNegocio,
           horaDeCorte: ficha.valor.horaDeCorte,
           lineas: resumen.valor.lineas.map(jsonDe),

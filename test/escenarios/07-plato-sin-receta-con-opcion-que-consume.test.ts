@@ -5,7 +5,7 @@ import { armarElDado, type ElDado } from "./dado";
 
 /**
  * CONDUCTA ACTUAL, A REVISAR (documenta lo que hace hoy el sistema; no es una decisión del dueño).
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la «Ensalada mixta» está en la carta sin receta ni artículo de stock, y tiene la opción «Extra queso» que consume 100 g de
+ * SITUACIÓN REAL (restaurante del hotel): la «Ensalada mixta» está en la carta sin receta ni artículo de stock, y tiene la opción «Extra queso» que consume 100 g de
  * queso rallado. Una mesa pide 2 ensaladas con extra queso. La venta pasa y el queso NO baja: `controlaStock` se sella al agregar la línea y el plato no controla stock, así que el cierre no mira sus opciones.
  * Si el dueño decide que la opción debe descontar aunque el plato no tenga receta, este escenario cambia.
  * Repetir el cierre con la misma clave no cambia nada.

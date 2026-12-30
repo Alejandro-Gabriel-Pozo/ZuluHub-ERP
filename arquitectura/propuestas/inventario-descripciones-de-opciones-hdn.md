@@ -1,4 +1,4 @@
-# Inventario de textos propuestos: descripción de las opciones de Salsa y Guarnición (Hoteles del Neuquén)
+# Inventario de textos propuestos: descripción de las opciones de Salsa y Guarnición (el hotel)
 
 **Propuesta: no se carga nada hasta que el dueño la apruebe.** Los textos son del cliente. Cada fila va a la ficha de la opción (una por empresa y por grupo y nombre), con el tope de 120 caracteres y una línea.
 

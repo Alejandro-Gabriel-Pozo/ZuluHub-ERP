@@ -114,7 +114,7 @@ export function jornadaDeLosTickets(estado: EstadoDeCajasParaCobrar): FechaCivil
 }
 
 /**
- * Cuáles de estos tickets tienen un comprobante que fiscal da por vigente. «Facturado» lo decide fiscal, no el puntero (mismo patrón que
+ * Cuáles de estos tickets tienen un comprobante que fiscal da por vigente, y cuál. «Facturado» lo decide fiscal, no el puntero (mismo patrón que
  * `pendientes-de-facturar.ts`): sin documentos, ninguno; con documentos y sin facturador, o si fiscal falla, `FACTURACION_NO_DISPONIBLE`.
  */
 async function facturadosDe(
@@ -122,9 +122,9 @@ async function facturadosDe(
   contexto: ContextoOperativo,
   dependencias: DependenciasDeConsultasDeVentas,
   ticketIds: readonly string[],
-): Promise<Resultado<ReadonlySet<string>, "FACTURACION_NO_DISPONIBLE">> {
+): Promise<Resultado<ReadonlyMap<string, string>, "FACTURACION_NO_DISPONIBLE">> {
   const documentos = await tx.documentos.vigentesDe(contexto.empresaId, ticketIds);
-  if (documentos.length === 0) return ok(new Set());
+  if (documentos.length === 0) return ok(new Map());
   if (dependencias.facturador === undefined) return err("FACTURACION_NO_DISPONIBLE");
   const respuesta = await dependencias.facturador.vigenciaEnTx(
     tx,
@@ -133,7 +133,7 @@ async function facturadosDe(
   );
   if (!respuesta.ok) return err("FACTURACION_NO_DISPONIBLE");
   const vigencia = new Map(respuesta.valor.map((v) => [v.comprobanteId, v.vigente]));
-  const facturados = new Set<string>();
+  const facturados = new Map<string, string>();
   for (const d of documentos) {
     const vale = vigencia.get(d.comprobanteId);
     // El puntero apunta a fiscal por clave foránea: que fiscal no lo conozca es una inconsistencia grave, no «sin comprobante».
@@ -142,7 +142,7 @@ async function facturadosDe(
         `el comprobante ${d.comprobanteId} del ticket ${d.ticketId} no figura en fiscal`,
       );
     }
-    if (vale) facturados.add(d.ticketId);
+    if (vale) facturados.set(d.ticketId, d.comprobanteId);
   }
   return ok(facturados);
 }
@@ -198,6 +198,9 @@ export async function ticketsDelDia(
   });
 }
 
+const conFactura = (facturaId: string | undefined) =>
+  facturaId === undefined ? {} : { facturaId };
+
 const conCliente = (cliente: ClienteDelTicket | undefined) =>
   cliente === undefined ? {} : { cliente };
 
@@ -228,6 +231,8 @@ export type FichaDelTicketDelDia = Readonly<{
   emitidoPor: string;
   emitidoEn: string;
   facturado: boolean;
+  /** El comprobante vigente; la clave falta si no hay. */
+  facturaId?: string;
   /** Lo que se vendió: los del ejemplar vigente o, si el ticket está anulado, los del ORIGINAL (DDD:293, punto 5). */
   renglones: readonly RenglonParaFacturar[];
   caja: Readonly<{ id: string; nombre: string }> | null;
@@ -244,6 +249,8 @@ export type FichaDelTicketDelDia = Readonly<{
   saldado?: SaldadoParaMostrar;
   /** Venta a cuenta con pagos: lo que quedará a favor del cliente al anularla. */
   quedaAFavorAlAnular?: ImporteJson;
+  /** Solo si queda menos que lo pagado (parte del saldo ya se usó): lo pagado. */
+  yaPagadoAlAnular?: ImporteJson;
   /** Cobrada en la caja y con notas de crédito en la cuenta: anular no devuelve plata por la caja. */
   sinDevolucionAlAnular?: true;
 }>;
@@ -322,6 +329,7 @@ export async function fichaDelTicketDelDia(
     emitidoPor: t.emitidoPor,
     emitidoEn: t.emitidoEn.toISOString(),
     facturado: facturados.valor.has(t.id),
+    ...conFactura(facturados.valor.get(t.id)),
     renglones: t.estado === "ANULADO" ? ficha.renglonesDelOriginal : ficha.renglonesDelVigente,
     caja,
     cobranzaId: ficha.cobranza === null ? null : ficha.cobranza.id,

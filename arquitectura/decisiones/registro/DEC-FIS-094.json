@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-094",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Una nota de crédito no supera el total de la factura. Al rechazar: con algo en trámite dice cuánto hay en ARCA; si no, cuánto falta acreditar.",
+  "que_cambia": "Textos: La nota no puede superar lo que falta acreditar de la factura: (importe). / Hay una nota de crédito de (importe) en trámite en ARCA. En trámite cuenta CONFLICTO (D-30). Reemplaza D-11 y D-83. SUPUESTO: sobre nota de débito no hay tope.",
+  "donde": "Dueño 29/12/2026: tope A-94 p.2 (DEC-CCL-043); textos A-109, literal: Apruebi los 2 textos pero de nuevo el segundo texto me parece sobredomiensionar. SUPUESTO de Padre: el segundo va sin frase agregada."
+}

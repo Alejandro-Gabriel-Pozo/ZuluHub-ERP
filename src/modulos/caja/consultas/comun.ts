@@ -79,6 +79,8 @@ export type SesionDeConsulta = Readonly<{
   zonaHoraria: string;
   abiertaEn: string;
   abiertaPor: string;
+  /** Quién inició el cierre en curso; `null` si no hay uno. */
+  cierreIniciadoPor: string | null;
   cerradaEn: string | null;
   cerradaPor: string | null;
 }>;
@@ -94,6 +96,7 @@ export function sesionDeConsulta(sesion: SesionGuardada): SesionDeConsulta {
     zonaHoraria: sesion.zonaHoraria,
     abiertaEn: sesion.abiertaEn.toISOString(),
     abiertaPor: sesion.abiertaPor,
+    cierreIniciadoPor: sesion.cierreIniciadoPor,
     cerradaEn: sesion.cerradaEn === null ? null : sesion.cerradaEn.toISOString(),
     cerradaPor: sesion.cerradaPor,
   };
