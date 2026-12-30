@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Si la seña se facturó con otros datos de cliente, la factura de la estadía no la descuenta y lo avisa al revisar, sin frenar. La pantalla vuelve a proponer al cliente de la estadía. Si ese cliente es exento y la seña salió sin identificar, el aviso manda rehacer la factura de la seña con una nota de crédito; y la seña de un exento ya no se factura sin identificarlo.",
+  "decision": "Seña facturada con otros datos: la final avisa y no la descuenta; vuelve a proponer al cliente. La de un exento exige identificarlo; si salió sin nombre, se rehace con nota de crédito.",
   "que_cambia": "Supuesto de coordinación (29/12) y texto de la sesión. Si se corrige: frenar la emisión, o no proponer cliente cuando hay seña facturada.",
   "donde": "src/composicion/armado-de-la-factura-de-estadia.ts y src/capacidades/vocabulario/catalogo-fiscal-emitir.ts"
 }
