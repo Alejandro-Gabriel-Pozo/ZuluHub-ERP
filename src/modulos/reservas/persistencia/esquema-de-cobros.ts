@@ -1,0 +1,46 @@
+import type { Generated } from "kysely";
+
+/** Las tablas del cobro de la seña y lo que cuelga de él (0259, 0288 y 0310). Parte de `esquema.ts`. */
+export type EsquemaDeCobros = {
+  /** 0259: el vínculo de cada cobro de seña con su estadía. El importe es el del ingreso de Caja. */
+  cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cliente_parte_id: string;
+    ingreso_id: string;
+    asiento_id: string;
+    huella: string;
+    cobrado_por: string;
+    cobrado_en: Date;
+    creado_en: Generated<Date>;
+  };
+  /** 0288: la anulación de un cobro de seña (solo alta; una por cobro). */
+  anulacion_de_cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    motivo: string;
+    anulado_por: string;
+    anulado_en: Date;
+    creado_en: Generated<Date>;
+  };
+  /** 0310: una devolución (total o parcial) de un cobro de seña (solo alta). */
+  devolucion_de_cobro_de_reserva: {
+    id: string;
+    empresa_id: string;
+    sucursal_id: string;
+    estadia_id: string;
+    cobro_id: string;
+    movimiento_de_dinero_id: string;
+    asiento_id: string;
+    motivo: string;
+    huella: string;
+    devuelto_por: string;
+    devuelto_en: Date;
+    creado_en: Generated<Date>;
+  };
+};

@@ -73,3 +73,38 @@ export interface AnulacionDeSenaParaReservas<Tx, E> {
     correr: () => Promise<Resultado<T, F | ErrorDePersistencia>>,
   ): Promise<Resultado<T, F | ErrorDePersistencia>>;
 }
+
+export type DevolucionDeSena = Readonly<{
+  movimientoDeDineroId: string;
+  asientoId: string;
+  /** Lo que todavía se puede devolver de ese ingreso, ya descontado este pedido. */
+  quedaPorDevolver: ImporteJson;
+  yaExistia: boolean;
+}>;
+
+export interface DevolucionDeSenaParaReservas<Tx, E> {
+  /**
+   * Saca la plata de la caja abierta y la asienta en la cuenta del cliente contra su seña, en la transacción de quien llama. Quien llama ya exigió los permisos y que la empresa opere.
+   * Repetir con la misma clave devuelve lo hecho.
+   */
+  devolverEnTx(
+    tx: Tx,
+    contexto: ContextoOperativo,
+    persona: PersonaId,
+    entrada: Readonly<{
+      clave: string;
+      ingresoId: string;
+      cajaId: string;
+      medioDePagoId: string;
+      cuentaDeCobroId: string | null;
+      importe: ImporteJson;
+      motivo: string;
+    }>,
+  ): Promise<Resultado<DevolucionDeSena, E>>;
+  /** Traduce los choques de Caja y vuelve a correr UNA vez lo que chocó con otro pedido igual hecho a la vez. */
+  repetirSiOtroGano<T, F>(
+    correr: () => Promise<Resultado<T, F | ErrorDePersistencia>>,
+  ): Promise<Resultado<T, F | E | ErrorDePersistencia>>;
+  /** Los reintentos que pide la sesión de caja. */
+  reintentos: number;
+}
