@@ -1,3 +1,4 @@
+import { ERRORES_DE_COBRO_POR_RESTRICCION } from "./errores-de-cobro-por-restriccion";
 import { ERRORES_DE_FACTURA_T } from "./errores-de-factura-t";
 import { ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION } from "./errores-de-facturacion-por-restriccion";
 
@@ -336,36 +337,9 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   ...ERRORES_DE_FACTURA_T,
   // La factura de la estadía y de la seña (0301 y 0303).
   ...ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION,
-  // El cobro de la seña de una estadía (0259).
-  cobro_de_reserva_pkey: "CLAVE_REUTILIZADA",
-  cobro_de_reserva_ingreso_uk: "NO_TRADUCIDA",
-  cobro_de_reserva_asiento_uk: "NO_TRADUCIDA",
-  cobro_de_reserva_empresa_fkey: "NO_TRADUCIDA",
-  cobro_de_reserva_estadia_fkey: "NO_TRADUCIDA",
-  cobro_de_reserva_cliente_fkey: "NO_TRADUCIDA",
-  cobro_de_reserva_ingreso_fkey: "NO_TRADUCIDA",
-  cobro_de_reserva_asiento_fkey: "NO_TRADUCIDA",
-  cobro_de_reserva_cobrado_por_fkey: "NO_TRADUCIDA",
-  cobro_de_reserva_huella_ck: "NO_TRADUCIDA",
-  cobro_de_reserva_aislamiento: "NO_TRADUCIDA",
-  cobro_de_reserva_persona_del_contexto: "NO_TRADUCIDA",
-  cobro_de_reserva_estadia_viva: "ESTADIA_CERRADA",
-  cobro_de_reserva_cliente_de_la_estadia: "NO_TRADUCIDA",
-  cobro_de_reserva_ingreso_de_la_sucursal: "NO_TRADUCIDA",
-  cobro_de_reserva_sena_de_su_ingreso: "NO_TRADUCIDA",
-  cobro_de_reserva_tope: "COBRO_SUPERA_EL_SALDO",
-  cobro_de_reserva_con_tope: "COBRO_SUPERA_EL_SALDO",
-  cobro_de_reserva_id_empresa_estadia_uk: "NO_TRADUCIDA",
-  anulacion_de_cobro_de_reserva_pkey: "CLAVE_REUTILIZADA",
-  anulacion_de_cobro_de_reserva_cobro_uk: "COBRO_YA_ANULADO",
-  anulacion_de_cobro_de_reserva_empresa_fkey: "NO_TRADUCIDA",
-  anulacion_de_cobro_de_reserva_cobro_fkey: "NO_TRADUCIDA",
-  anulacion_de_cobro_de_reserva_anulado_por_fkey: "NO_TRADUCIDA",
-  anulacion_de_cobro_de_reserva_motivo_ck: "NO_TRADUCIDA",
-  anulacion_de_cobro_de_reserva_aislamiento: "NO_TRADUCIDA",
-  anulacion_de_cobro_de_reserva_persona_del_contexto: "NO_TRADUCIDA",
-  anulacion_de_cobro_de_reserva_caja: "NO_TRADUCIDA",
-  anulacion_de_cobro_de_reserva_libro: "NO_TRADUCIDA",
+  // El cobro de la seña, su anulación y sus devoluciones (0259, 0288 y 0310).
+  ...ERRORES_DE_COBRO_POR_RESTRICCION,
+  renglon_pactado_tipo_vendido_fkey: "NO_TRADUCIDA",
   estadia_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
   ocupacion_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
 };

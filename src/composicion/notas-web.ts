@@ -40,6 +40,8 @@ export type DependenciasDeNotasWeb = Readonly<{
 
 export type NotasDeLaFacturaParaLaPantalla = Readonly<{
   facturaId: string;
+  /** El proveedor de la factura: con él se eligen sus puntos de venta. */
+  proveedorId: string | null;
   /** Cómo se nombra la factura: tipo, punto de venta y número. */
   tipo: string | null;
   puntoDeVenta: number | null;
@@ -83,6 +85,7 @@ export function notasDeLaFactura(
     },
     (n) => ({
       facturaId: n.facturaId,
+      proveedorId: n.proveedorId,
       tipo: n.tipo,
       puntoDeVenta: n.puntoDeVenta,
       numero: n.numero,

@@ -873,6 +873,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/corregir/[linea]"
     },
+    "compras.corregirCostoRecibido": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
+    },
     "compras.corregirLoRecibido": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
@@ -1346,6 +1350,10 @@
     "cuenta_corriente.reactivarCuentaDelCliente": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja/cuenta-corriente"
+    },
+    "cuenta_corriente.hojaParaAplicarSaldo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja/cuenta-corriente/[parteId]/saldo-a-favor"
     },
     "cuenta_corriente.saldoAFavorDelCliente": {
       "estado": "CON_PANTALLA",
@@ -3170,6 +3178,12 @@
     "reservas.anularCobroDeEstadia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/cuenta"
+    },
+    "reservas.devolverCobroDeEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Devolver una seña: el servidor; la acción en la lista «Cobros» va en el siguiente.",
+      "tramo": "Segundo PR: la pantalla.",
+      "vence": "2027-03-15"
     },
     "reservas.registrarCobroDeEstadia": {
       "estado": "CON_PANTALLA",

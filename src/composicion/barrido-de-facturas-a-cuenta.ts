@@ -5,7 +5,7 @@ import { corteDeFacturas } from "./corte-de-facturas";
 import type { TxDeApp } from "./conexiones";
 
 /**
- * A (dueño, 18/12/2026, «Un cargo en cuenta corriente»; DEC-CCL-021): una factura emitida a mano, AUTORIZADA, a un cliente del directorio con cuenta habilitada deja un cargo en su cuenta corriente. Mismo diseño que las notas de
+ * A (dueño, 18/12/2026, «Un cargo en cuenta corriente»; DEC-CCL-021): una factura AUTORIZADA, hecha a mano o de una estadía (0276), a cuenta corriente y a un cliente del directorio con cuenta habilitada deja un cargo en su cuenta. Mismo diseño que las notas de
  * crédito (DEC-CCL-020): el BARRIDO del cron encola una tarea por factura (clave determinista) y el MANEJADOR la carga en una transacción propia con el contexto de la persona que la emitió; nada corre dentro de la autorización fiscal.
  * Nace APAGADO: cada empresa lo enciende con la perilla `cargar_facturas_a_cuenta` y fija desde cuándo con `corte_de_cargo_de_facturas` (AAAAMMDD); las facturas anteriores al corte NO se cargan solas (regularizarlas cambia saldos reales).
  */
@@ -28,19 +28,23 @@ export type TxDelBarridoDeFacturas = Pick<
 /** El resultado del barrido de una empresa: lo encolado y, aparte y sin datos personales, lo que hoy no se puede cargar. */
 export type ResultadoDelBarridoDeFacturas = Readonly<{ encoladas: number; apagada: boolean }>;
 
+/** Desde cuándo la empresa carga las facturas a cuenta; `null`: apagada o sin fecha de corte. La misma regla para el barrido y para lo que ofrece «Emitir». */
+export function corteDeLaCarga(derechos: Parameters<typeof valorDePerilla>[0]): Date | null {
+  const encendida = valorDePerilla(derechos, "cargar_facturas_a_cuenta");
+  const corte = valorDePerilla(derechos, "corte_de_cargo_de_facturas");
+  if (encendida.tipo !== "INTERRUPTOR" || !encendida.encendida || corte.tipo !== "LIMITE") {
+    return null;
+  }
+  return corteDeFacturas(corte.limite);
+}
+
 /** El barrido de UNA empresa (ver arriba). Con la perilla apagada o sin corte no marca ni encola nada. */
 export async function barrerLasFacturasDeUnaEmpresa(
   tx: TxDelBarridoDeFacturas,
   contexto: ContextoOperativo,
   empresa: EmpresaId,
 ): Promise<ResultadoDelBarridoDeFacturas> {
-  const derechos = await tx.derechos.deLaEmpresa(contexto);
-  const encendida = valorDePerilla(derechos, "cargar_facturas_a_cuenta");
-  const corteBruto = valorDePerilla(derechos, "corte_de_cargo_de_facturas");
-  if (encendida.tipo !== "INTERRUPTOR" || !encendida.encendida || corteBruto.tipo !== "LIMITE") {
-    return { encoladas: 0, apagada: true };
-  }
-  const corte = corteDeFacturas(corteBruto.limite);
+  const corte = corteDeLaCarga(await tx.derechos.deLaEmpresa(contexto));
   if (corte === null) return { encoladas: 0, apagada: true };
   let nuevas = 0;
   let cursor: string | null = null;
@@ -49,7 +53,7 @@ export async function barrerLasFacturasDeUnaEmpresa(
     pagina < PAGINAS_MAXIMAS_POR_PASADA && nuevas < FACTURAS_POR_EMPRESA_Y_PASADA;
     pagina += 1
   ) {
-    const facturas = await tx.lecturasDeFacturasParaCargar.autorizadasManualesDesde(
+    const facturas = await tx.lecturasDeFacturasParaCargar.autorizadasParaCargarDesde(
       empresa,
       corte,
       FACTURAS_POR_PAGINA,

@@ -42,10 +42,13 @@ export {
   registrarFacturacionDeEstadiaEnTx,
   senasDeLaEstadiaEnTx,
   facturaDeSenaEnTx,
+  porFacturarDeLaEstadiaEnTx,
   registrarFacturaDeSenaEnTx,
   type CargosAFacturar,
   type TxDeFacturacionDeEstadia,
 } from "./casos-de-uso/facturacion-en-tx";
+export { estadiasPendientesDeFacturarEnTx } from "./consultas/pendientes-de-facturar";
+export type { EstadiaPendiente, EstadiasPendientes } from "./consultas/pendientes-de-facturar";
 export type { OrigenDelTipoFacturado } from "./persistencia/repositorio-de-facturacion";
 export type {
   MotivoDeQuitarFacturaT,
@@ -122,3 +125,12 @@ export {
   type SalidaDeAnularCobro,
 } from "./casos-de-uso/anulacion-del-cobro";
 export type { AnulacionDeSenaParaReservas } from "./casos-de-uso/puertos-de-cobro";
+export {
+  armarDevolverCobroDeEstadia,
+  type EntradaDeDevolverCobro,
+  type SalidaDeDevolverCobro,
+} from "./casos-de-uso/devolucion-del-cobro";
+export type {
+  DevolucionDeSena,
+  DevolucionDeSenaParaReservas,
+} from "./casos-de-uso/puertos-de-cobro";

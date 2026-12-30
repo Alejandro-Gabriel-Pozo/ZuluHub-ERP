@@ -74,6 +74,8 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
   receptor: Receptor;
   /** El cliente del directorio al que se le emite, si es uno (se valida que sea de la empresa). */
   receptorParteId?: string;
+  /** Lo que va a la cuenta corriente si es menos que el total (solo estadía; `dominio/importe-a-cuenta.ts`). */
+  importeACuenta?: Importe;
   renglones: readonly RenglonDeOrigen[];
   /** La que eligió quien factura el documento, al emitir (DEC-FIS-045): no se deduce del cobro. */
   condicionDeVenta: readonly string[];
@@ -86,6 +88,12 @@ export type EntradaDeFacturaDeOrigen = Readonly<{
   servicio?: PeriodoDeServicio;
   /** Solo para una estadía: la factura lleva además consumos (productos), y sale como «productos y servicios». */
   incluyeProductos?: boolean;
+  /**
+   * La operación entera cuando se factura de a partes: el tope de consumidor final sin identificar se mira sobre el mayor entre esto y el total de la factura (dueño, 29/12/2026). Sin esto, el de la factura.
+   */
+  totalDeLaOperacion?: Importe;
+  /** El cliente de la operación es exento o no alcanzado: en letra B no se puede facturar sin identificarlo (dueño, 29/12/2026). */
+  clienteExentoONoAlcanzado?: boolean;
 }>;
 
 /** Los orígenes que son un servicio con período. */
@@ -139,6 +147,7 @@ export async function emitirFacturaDeOrigenEnTx(
     modoDePrecio: "IVA_INCLUIDO",
     receptor: entrada.receptor,
     ...(entrada.receptorParteId === undefined ? {} : { receptorParteId: entrada.receptorParteId }),
+    ...(entrada.importeACuenta === undefined ? {} : { importeACuenta: entrada.importeACuenta }),
     renglones: entrada.renglones.map((r) => ({ ...r, descuento: null })),
     condicionDeVenta: entrada.condicionDeVenta,
   };
@@ -153,6 +162,8 @@ export async function emitirFacturaDeOrigenEnTx(
       huellaSinCondicion: huellaDeLaFacturaDeOrigen(origen, comoManual, false),
       sucursalEsperadaId: entrada.sucursalEsperadaId,
       totalEsperado: entrada.totalEsperado,
+      totalDeLaOperacion: entrada.totalDeLaOperacion ?? entrada.totalEsperado,
+      clienteExentoONoAlcanzado: entrada.clienteExentoONoAlcanzado === true,
     },
   );
 }

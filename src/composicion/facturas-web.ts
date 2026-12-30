@@ -9,7 +9,6 @@ import {
   entradaDeFichaDeFactura,
   entradaDeListarFacturas,
   entradaDeRegistrarFactura,
-  entradaDeTomarElCosto,
 } from "./entradas-de-facturas";
 import { accionDeCompras } from "./errores-de-compras";
 import type { Web } from "./web";
@@ -34,7 +33,11 @@ export type DependenciasDeFacturasWeb = Readonly<{
   >;
   casosDeUso: () => Pick<
     ReturnType<Web["casosDeUsoDeCompras"]>,
-    "registrarFactura" | "conciliarFactura" | "anularConciliacion" | "tomarElCosto"
+    | "registrarFactura"
+    | "conciliarFactura"
+    | "anularConciliacion"
+    | "tomarElCosto"
+    | "corregirCostoRecibido"
   >;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -88,6 +91,8 @@ export function listarLasFacturas(
 export type FichaDeFacturaParaLaPantalla = Readonly<{
   productosConCostoTomado: readonly string[];
   comprobanteId: string;
+  /** Con él se eligen los puntos de venta al reemplazar el comprobante. */
+  proveedorId: string;
   proveedor: string | null;
   tipo: string | null;
   puntoDeVenta: number | null;
@@ -115,6 +120,7 @@ export type FichaDeFacturaParaLaPantalla = Readonly<{
       recibida: string;
       estado: "SE_PUEDE_TOMAR" | "TOMADO";
       precioNeto: string;
+      correccionesVistas: number;
     }>[];
   }>[];
 }>;
@@ -152,6 +158,7 @@ export function fichaDeLaFactura(
     },
     (f) => ({
       comprobanteId: f.comprobanteId,
+      proveedorId: f.proveedorId,
       proveedor: f.proveedorNombre,
       tipo: f.tipo,
       puntoDeVenta: f.puntoDeVenta,
@@ -346,35 +353,5 @@ export function anularLaConciliacion(
     entradaDeAnularConciliacion,
     (entrada) => d.casosDeUso().anularConciliacion(contexto, entrada),
     () => ({ anulada: true as const }),
-  );
-}
-
-export type CostoTomadoParaLaPantalla = Readonly<{
-  recepcionId: string;
-  linea: number;
-  /** `true`: era el mismo envío de un toque anterior (doble toque, reintento): no se escribió, ni se ajustó el stock, ni se auditó nada de nuevo. */
-  yaExistia: boolean;
-}>;
-
-/**
- * «Tomar el costo de la factura»: toma el precio neto de la línea de la factura que cubre toda la línea recibida y completa su costo (`tomarElCosto`, una transacción: la corrección del precio, el
- * ajuste del promedio del stock y la auditoría). Solo gerente o administrador (`compras.corregir` y `stock.ajustar`) con alcance sobre la sucursal de la recepción. El pedido lleva solo la clave del
- * envío, la recepción y la línea: el precio y el motivo los decide el servidor. Tocar dos veces deja una; todo rechazo sale como el genérico.
- */
-export function tomarElCostoDeLaFactura(
-  d: DependenciasDeFacturasWeb,
-  contexto: ContextoOperativo,
-  crudo: unknown,
-): Promise<Respuesta<CostoTomadoParaLaPantalla>> {
-  return accionDeCompras(
-    d.respuesta,
-    crudo,
-    entradaDeTomarElCosto,
-    (entrada) => d.casosDeUso().tomarElCosto(contexto, entrada),
-    (salida) => ({
-      recepcionId: salida.recepcionId,
-      linea: salida.linea,
-      yaExistia: salida.yaExistia,
-    }),
   );
 }

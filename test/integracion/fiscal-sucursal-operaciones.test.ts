@@ -1142,8 +1142,6 @@ describe.skipIf(base === null)("las operaciones fiscales y la sucursal", () => {
         puntoDeVentaId: pvSur,
         tipo: "FACTURA_B",
         ambiente: "HOMOLOGACION",
-        ultimoVistoEnArca: "5",
-        motivo: "Otro sistema usó el punto de venta",
       };
       expect(await resincronizarSerie(d, comoGerente(e), pedido)).toMatchObject(
         ERROR("FISCAL_SERIE_NO_ENCONTRADA"),

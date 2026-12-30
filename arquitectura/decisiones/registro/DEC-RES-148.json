@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-148",
+  "fecha": "2026-12-30",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Lo cobrado desde el día de salida (o con la estadía finalizada) queda como pago de la estadía y no como seña. Lo decide la base, no quien cobra; antes de ese día sigue siendo seña.",
+  "que_cambia": "Un pago no se factura ni se descuenta como seña y no se devuelve como tal. El día usa el corte de las 04:00 hasta que exista la jornada de Caja.",
+  "donde": "Dueño 30/12/2026 (vía Padre): «Lo que armaste si es mas seguro, lo tomo». Acta A-123. Migración 0311."
+}

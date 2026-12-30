@@ -22,6 +22,9 @@ export type ClaseDeAsiento = Readonly<{
 /** La seña de una reserva (0182): la única clase que no cuenta en el saldo mientras está retenida (`persistencia/sena-retenida.ts`). */
 export const CLASE_DE_LA_SENA = "SENA";
 
+/** La devolución de una seña (0310): el cargo que se imputa contra la seña por lo que se le devolvió al cliente. */
+export const CLASE_DE_LA_DEVOLUCION_DE_SENA = "DEVOLUCION_DE_SENA";
+
 /** El ajuste a mano del saldo: no es una factura ni un pago, y no se imputa a ninguno. */
 export const CLASE_DEL_AJUSTE_DE_SALDO = "AJUSTE_DE_SALDO";
 
@@ -118,6 +121,14 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     sentido: "A_COBRAR",
     clase: "SENA",
     signo: "-",
+    exigeDetalle: false,
+    admiteVencimiento: false,
+  },
+  // 0310 (dueño 29/12/2026): lo que se le devuelve al cliente de una seña; nace imputado a ella.
+  {
+    sentido: "A_COBRAR",
+    clase: "DEVOLUCION_DE_SENA",
+    signo: "+",
     exigeDetalle: false,
     admiteVencimiento: false,
   },

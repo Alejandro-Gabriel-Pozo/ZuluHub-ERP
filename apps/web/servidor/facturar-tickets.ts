@@ -3,13 +3,17 @@ import { errorDeCodigo, type Respuesta } from "../../../src/capacidades/experien
 import { aRespuestaDeExcepcion } from "../../../src/composicion/a-respuesta";
 import {
   emitirDesdeTicket,
-  listarPendientesDeFacturar,
   ticketParaEmitir,
   type DependenciasDeFacturarTicketsWeb,
   type FacturaDeTicketParaLaPantalla,
-  type PendientesDeFacturarParaLaPantalla,
   type TicketParaEmitirParaLaPantalla,
 } from "../../../src/composicion/facturar-tickets-web";
+import { leerClientePropuesto } from "../../../src/composicion/cliente-propuesto";
+import {
+  listarTodoLoPendiente,
+  type DependenciasDePendientesDeFacturarWeb,
+  type TodoLoPendienteParaLaPantalla,
+} from "../../../src/composicion/pendientes-de-facturar-web";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
@@ -28,17 +32,24 @@ const dependencias: DependenciasDeFacturarTicketsWeb = {
   casosDeUso: web.casosDeUsoDeVentas,
   consultas: web.consultasDeVentas,
   respuesta: dependenciasDeSesion.respuesta,
+  clientePropuesto: (contexto, parteId) =>
+    leerClientePropuesto(web.facturaDeEstadia().transacciones, contexto, parteId),
+};
+
+const dependenciasDePendientes: DependenciasDePendientesDeFacturarWeb = {
+  ...dependencias,
+  estadias: web.facturaDeEstadia,
 };
 
 /**
- * Los tickets cobrados pendientes de facturar de la sucursal con la que trabaja la persona (la elegida o la única abierta). Sin una
+ * Las ventas, estadías y señas pendientes de facturar de la sucursal con la que trabaja la persona (la elegida o la única abierta). Sin una
  * sucursal con la que listar NUNCA se asume «todas»: responde que falta elegirla. La sucursal sale del servidor (cookie validada), no del
  * pedido; el resto del pedido (límite, motivo, página) lo lee `entradas-de-facturar-tickets.ts`.
  */
 export async function pendientesDeFacturar(
   contexto: ContextoOperativo,
   pedido?: unknown,
-): Promise<Respuesta<PendientesDeFacturarParaLaPantalla>> {
+): Promise<Respuesta<TodoLoPendienteParaLaPantalla>> {
   try {
     const sucursal = await sucursalDelPedido(contexto);
     if (!sucursal.ok) return sucursal;
@@ -46,7 +57,7 @@ export async function pendientesDeFacturar(
       return { ok: false, error: errorDeCodigo("FISCAL_SUCURSAL_NO_ELEGIDA") };
     }
     const resto = typeof pedido === "object" && pedido !== null ? pedido : {};
-    return await listarPendientesDeFacturar(dependencias, contexto, {
+    return await listarTodoLoPendiente(dependenciasDePendientes, contexto, {
       ...resto,
       sucursalId: sucursal.dato.efectiva,
     });

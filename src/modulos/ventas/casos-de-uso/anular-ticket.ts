@@ -9,7 +9,6 @@ import { huellaDeAnulacion } from "../dominio/huella-de-anulacion";
 import { ejemplarId, ticketId, type EjemplarId, type TicketId } from "../dominio/identificadores";
 import { motivoDeAnulacion } from "../dominio/motivo";
 import { numeroDeCorreccion } from "../dominio/rotulo";
-import { detalleDeLaDevolucionDeStock } from "../dominio/stock-de-la-venta";
 import { anulacionSegunNotas, type AnulacionSegunNotas } from "./anulacion-con-notas";
 import { consultarComprobanteDelTicket } from "./comprobante-vigente-del-ticket";
 import {
@@ -22,7 +21,7 @@ import {
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
 import type { ErrorDeVentas } from "./errores";
-import { platosADevolver } from "./platos-compartidos";
+import { devolverStockDelTicket } from "./devolver-stock-del-ticket";
 
 type R<S> = Resultado<S, ErrorDeVentas>;
 
@@ -61,6 +60,7 @@ export type SalidaDeAnularTicket = Readonly<{
   /** Lo devuelto en caja; `null` si el ticket no estaba cobrado. */
   devolucion: DevolucionDeLaAnulacion | null;
   yaExistia: boolean;
+  productosOcultos?: readonly string[] | undefined;
 }>;
 
 const FORMA_DE_IMPORTE = (v: unknown): v is ImporteJson =>
@@ -80,11 +80,7 @@ function devolucionGuardada(
     return null;
   }
   if (!Array.isArray(lineas)) return null;
-  return {
-    devolucionId,
-    total,
-    lineas: lineas as DevolucionDeLaAnulacion["lineas"],
-  };
+  return { devolucionId, total, lineas: lineas as DevolucionDeLaAnulacion["lineas"] };
 }
 
 /**
@@ -230,6 +226,9 @@ async function anular(
       ...(comprobante.valor.vigente.acreditadoEnParte === true
         ? { acreditadoEnParte: true as const }
         : {}),
+      ...(comprobante.valor.vigente.restoEnTramite === undefined
+        ? {}
+        : { restoEnTramite: comprobante.valor.vigente.restoEnTramite }),
     });
   }
 
@@ -330,19 +329,18 @@ async function anular(
     });
     if (!espejo.ok) return espejo;
   }
+  let aOcultos: readonly string[] = [];
   if (dependencias.stock !== undefined) {
     const original = await tx.tickets.ejemplarDeNumero(empresaId, ticket.id, 1);
     if (original === null) throw new Error("el ticket no tiene su ejemplar original");
-    // Lo propio del ticket y, aparte, los platos compartidos que ya no le quedan cobrados a ninguna otra cuenta.
-    const platos = await platosADevolver(tx, empresaId, ticket.cuentaId);
-    for (const id of [original.id, ...platos]) {
-      const devuelto = await dependencias.stock.revertirSalidaEnTx(tx, contexto, {
-        origen: { tipo: "EJEMPLAR_DE_TICKET", id },
-        accion: "tickets.corregir",
-        detalle: detalleDeLaDevolucionDeStock(ticket.numero),
-      });
-      if (!devuelto.ok) return err({ error: "STOCK_FALLIDO", causa: devuelto.error });
-    }
+    const devuelto = await devolverStockDelTicket(tx, contexto, dependencias.stock, {
+      empresaId,
+      cuentaId: ticket.cuentaId,
+      numero: ticket.numero,
+      originalId: original.id,
+    });
+    if (!devuelto.ok) return devuelto;
+    aOcultos = devuelto.valor;
   }
   await tx.auditoria.registrar({
     empresaId,
@@ -383,6 +381,7 @@ async function anular(
     numeroDeCorreccion: numeroDeCorreccion(ticket.ejemplarVigente + 1),
     devolucion,
     yaExistia: false,
+    ...(aOcultos.length === 0 ? {} : { productosOcultos: aOcultos }),
   });
 }
 

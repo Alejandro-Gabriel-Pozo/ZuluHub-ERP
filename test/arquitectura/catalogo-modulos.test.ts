@@ -150,6 +150,10 @@ const CERRADOS_HASTA_LA_PANTALLA: readonly string[] = ["reservas", "presupuestos
 const ACCIONES_PEDIDAS_DENTRO_DEL_CASO: Readonly<Record<string, string>> = {
   "variantes.editar": "src/modulos/catalogo/casos-de-uso/editar-opciones.ts",
   "movimientos_caja.anular_de_otros": "src/modulos/caja/casos-de-uso/anular-movimiento.ts",
+  // Solo se piden cuando lo que se toca es de otra persona (DEC-CAJ-173).
+  "sesiones_caja.cerrar_de_otros": "src/modulos/caja/casos-de-uso/cerrar-sesion.ts",
+  "sesiones_caja.cancelar_cierre_de_otros": "src/modulos/caja/casos-de-uso/cancelar-cierre.ts",
+  "cobros.corregir_medio_de_otros": "src/modulos/caja/casos-de-uso/corregir-medio-de-cobro.ts",
   "vidrieras.ocultar_en_empresa": "src/modulos/carta/casos-de-uso/ocultar-producto.ts",
   "vidrieras.crear": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",
   "vidrieras.publicar_en_linea": "src/modulos/carta/casos-de-uso/guardar-carta-publica.ts",

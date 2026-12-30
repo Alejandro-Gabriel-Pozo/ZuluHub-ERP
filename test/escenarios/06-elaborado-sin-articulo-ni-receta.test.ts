@@ -6,7 +6,7 @@ import { productoDeBase } from "../integracion/catalogo-apoyo";
 
 /**
  * CONDUCTA ACTUAL, A REVISAR (documenta lo que hace hoy el sistema; no es una decisión del dueño).
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): la carta tiene la opción «Salsa casera» cargada sobre la salsa de tomate, que es un elaborado que nadie dio de alta en stock
+ * SITUACIÓN REAL (restaurante del hotel): la carta tiene la opción «Salsa casera» cargada sobre la salsa de tomate, que es un elaborado que nadie dio de alta en stock
  * (sin artículo y sin receta). Una mesa pide 2 milanesas de nalga (receta: 200 g de nalga) con esa salsa. La venta pasa y baja solo la receta del plato: el elaborado no baja nada. Stock avisa `INSUMO_SIN_ARTICULO`, pero el cierre de la
  * cuenta descarta los avisos de stock (`cerrar-cuenta.ts`), así que la persona no se entera. Si el dueño decide hacerlo visible o frenarlo, este escenario cambia.
  * Repetir el cierre con la misma clave no descuenta dos veces.

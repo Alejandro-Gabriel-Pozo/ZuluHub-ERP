@@ -42,6 +42,7 @@ vi.mock("../../apps/web/servidor/composicion", () => ({
   },
 }));
 vi.mock("../../apps/web/servidor/facturacion", () => ({
+  seCarganLasFacturasACuenta: () => Promise.resolve(true),
   discriminaIvaParaEmitir: (contexto: unknown) => {
     mundo.lecturas.push({ cual: "discriminaIva", contexto });
     return Promise.resolve(mundo.discrimina);
@@ -53,6 +54,10 @@ vi.mock("../../apps/web/servidor/facturacion", () => ({
 }));
 vi.mock("../../apps/web/app/s/app/acciones-de-facturacion", () => ({
   emitirFacturaAccion: () => Promise.reject(new Error("la página no emite nada")),
+  buscarClientesParaFacturarAccion: () => Promise.reject(new Error("la página no busca nada")),
+}));
+vi.mock("../../apps/web/servidor/vender-a-cuenta", () => ({
+  clientesParaVenderDeLaPagina: () => Promise.resolve({ ok: true, dato: { clientes: [] } }),
 }));
 const CONTEXTO = { id: "contexto-de-la-empresa" };
 vi.mock("../../apps/web/servidor/sesion", () => ({

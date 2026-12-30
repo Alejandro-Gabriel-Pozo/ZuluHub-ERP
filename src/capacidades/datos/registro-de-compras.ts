@@ -117,7 +117,10 @@ export const DATOS_DE_COMPRAS = {
         "Precio nuevo de una línea de una compra ya hecha, en el mismo «precio por» de la línea.",
       ),
     ],
-    consumidores: [FORMULARIO_DE_CORREGIR],
+    consumidores: [
+      FORMULARIO_DE_CORREGIR,
+      "apps/web/ui/plantillas/compras/facturas/CorregirElCosto.cliente.tsx",
+    ],
     ponerPor: CORREGIR_COMPRA,
     requiere: REQUIERE_COMPRAS,
   },
@@ -125,7 +128,10 @@ export const DATOS_DE_COMPRAS = {
     // La regla del motivo (1 a 500 caracteres, de una línea, con una letra) vive UNA vez en el dominio: corregir y anular usan la misma `motivoDeAnulacionDesdeTexto`.
     ficha: "src/modulos/compras/dominio/registrar-compra.ts",
     propositos: [DE_CORREGIR_Y_ANULAR("Motivo obligatorio de corregir el precio de una línea.")],
-    consumidores: [FORMULARIO_DE_CORREGIR],
+    consumidores: [
+      FORMULARIO_DE_CORREGIR,
+      "apps/web/ui/plantillas/compras/facturas/CorregirElCosto.cliente.tsx",
+    ],
     ponerPor: CORREGIR_COMPRA,
     requiere: REQUIERE_COMPRAS,
   },
@@ -169,7 +175,10 @@ export const DATOS_DE_COMPRAS = {
         "Número del punto de venta que se agrega a la ficha de un proveedor o que se pide agregar (el pedido lo aprueba quien administra).",
       ),
     ],
-    consumidores: [HOJA_DE_LA_FICHA],
+    consumidores: [
+      HOJA_DE_LA_FICHA,
+      "apps/web/ui/plantillas/compras/SelectorDePuntoDeVenta.cliente.tsx",
+    ],
     ponerPor: EDITAR_O_PEDIR_FICHA,
     requiere: REQUIERE_COMPRAS,
   },

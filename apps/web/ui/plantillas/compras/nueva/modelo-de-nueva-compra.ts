@@ -378,3 +378,7 @@ export const opcionesDeLosProductos = (
     etiqueta: p.nombre,
     detalle: nombreDeUnidad(p.unidadBase),
   }));
+
+export const opcionesDeLosProveedores = (
+  proveedores: readonly Readonly<{ id: string; nombre: string }>[],
+) => proveedores.map((p) => ({ valor: p.id, etiqueta: p.nombre }));

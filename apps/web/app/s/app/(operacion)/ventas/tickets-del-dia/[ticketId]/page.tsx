@@ -4,6 +4,7 @@ import {
   puedeLaAccion,
 } from "../../../../../../../servidor/permisos-de-la-persona";
 import { ProveedorDelPermisoDeDevolver } from "../../../../../../../ui/patrones/PermisoDeDevolver.cliente";
+import { accesoALaNotaDeCredito } from "../../../../../../../ui/plantillas/cobrar/acceso-a-la-nota";
 import { puedeCompensar } from "../../../../../../../servidor/compensacion";
 import { rutaDeCompensar } from "../../../../../../../ui/plantillas/cuenta-corriente/rutas-de-cuenta-corriente";
 import { textosDeCompensar } from "../../../../../../../ui/plantillas/cuenta-corriente/textos-de-compensar";
@@ -46,6 +47,15 @@ export default async function PaginaDeLaFichaDelTicket({
       clienteId !== undefined && (await puedeCompensar(contexto))
         ? { href: rutaDeCompensar(clienteId), texto: textosDeCompensar().titulo }
         : undefined;
+    // Con la factura acreditada en parte, el acceso directo a la nota por el resto; sin permiso, a quién pedírselo (DEC-PAN-138).
+    const { facturaId } = ficha.dato;
+    const accesoALaNota =
+      facturaId === undefined
+        ? undefined
+        : accesoALaNotaDeCredito(
+            await ofertaConNombreDelPermiso(contexto, "notas_de_credito.emitir"),
+            facturaId,
+          );
     return (
       <ProveedorDelPermisoDeDevolver permiso={permisoDeDevolver}>
         <FichaDelTicket
@@ -58,6 +68,7 @@ export default async function PaginaDeLaFichaDelTicket({
           textosDeCobrar={textosDeCobrar()}
           anular={anularElTicketAccion}
           accesoACompensar={accesoACompensar}
+          accesoALaNota={accesoALaNota}
           imprimir={papelDelTicketAccion}
         />
       </ProveedorDelPermisoDeDevolver>

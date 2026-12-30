@@ -306,8 +306,9 @@ describe.skipIf(base === null)("operación de caja: concurrencia e idempotencia"
               cajaId: m.cajaId,
               fondoInicial: pesos("100.00"),
             }),
+          // Hora fija: con la real, entre las 00:00 y las 06:00 este corte cambiaría qué día es hoy y el cambio se rechaza (DEC-CAJ-172).
           () =>
-            empresas.editarSucursal(m.ctx(), {
+            empresas.editarSucursal(conAhora(m.ctx(), en(1, 0, "10:00")), {
               sucursalId: m.sucursal,
               versionEsperada: sucursal?.version as number,
               nombre: sucursal?.nombre as string,
@@ -352,7 +353,7 @@ describe.skipIf(base === null)("operación de caja: concurrencia e idempotencia"
           conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: CERO },
           otros: [],
           conformeGeneral: false,
-          observacion: null,
+          observacion: "No sé de dónde sale",
         };
         const rs = await aLaVez([
           () => casos().cerrarSesion(ctxEn(m, 1, 30), pedido),
@@ -385,7 +386,7 @@ describe.skipIf(base === null)("operación de caja: concurrencia e idempotencia"
           conteo: { billetes: [{ denominacion: 1000, cantidad }], monedas: CERO },
           otros: [],
           conformeGeneral: false,
-          observacion: null,
+          observacion: "No sé de dónde sale",
         });
         const rs = await aLaVez([
           () => casos().cerrarSesion(ctxEn(m, 1, 30), conBilletes(1)),
@@ -445,7 +446,7 @@ describe.skipIf(base === null)("operación de caja: concurrencia e idempotencia"
               conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: CERO },
               otros: [],
               conformeGeneral: false,
-              observacion: null,
+              observacion: "No sé de dónde sale",
             }),
           ...Array.from({ length: 5 }, () => () => ingreso(m, sesion)),
         ] as const);

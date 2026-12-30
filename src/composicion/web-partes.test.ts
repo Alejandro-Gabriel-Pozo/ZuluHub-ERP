@@ -71,6 +71,7 @@ const CLAVES_DE_WEB = [
   "lecturasDeCobrarDeuda",
   "consultasDeLaCobranzaACuenta",
   "compensacion",
+  "cargaDeFacturas",
   "consultasDeLaCompensacion",
   "configuracionPublicaDeHost",
   "consultasDeCaja",

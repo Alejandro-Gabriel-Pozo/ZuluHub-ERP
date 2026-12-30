@@ -1,5 +1,6 @@
 import type { ReglasDeEmpresa } from "../capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../contexto/contexto";
+import { clientePropuestoEnTx, esExentoONoAlcanzado } from "./cliente-propuesto";
 import { ErrorDeValor } from "../primitivas/cantidad/errores";
 import { cantidadDesdeTexto } from "../primitivas/cantidad/cantidad";
 import { importeDesdeTexto } from "../primitivas/dinero/importe";
@@ -116,10 +117,19 @@ export function crearFacturadorDeTickets(reglas: ReglasDeEmpresa): FacturadorDeT
     async emitirEnTx(tx, contexto, entrada) {
       const deFiscal = aEntradaDeFiscal(entrada);
       if (!deFiscal.ok) return deFiscal;
+      const cliente = await clientePropuestoEnTx(
+        comoTxDeApp(tx),
+        contexto.empresaId,
+        entrada.clienteParteId,
+      );
+      const sinElCliente =
+        cliente !== null && deFiscal.valor.receptor.documento.tipo === "SIN_IDENTIFICAR";
+      if (sinElCliente && !entrada.sinElClientePropuesto)
+        return err({ codigo: "RECEPTOR_INVALIDO" });
       const r = await emitirFacturaDeOrigenEnTx(
         comoTxDeApp(tx),
         conPersona(contexto),
-        deFiscal.valor,
+        { ...deFiscal.valor, clienteExentoONoAlcanzado: esExentoONoAlcanzado(cliente) },
         reglas,
       );
       if (!r.ok) return err(r.error as ErrorDelFacturador);
@@ -127,6 +137,7 @@ export function crearFacturadorDeTickets(reglas: ReglasDeEmpresa): FacturadorDeT
         comprobanteId: r.valor.comprobanteId,
         estado: r.valor.estado,
         yaExistia: r.valor.yaExistia,
+        ...(sinElCliente ? { sinElClienteDe: entrada.clienteParteId as string } : {}),
       });
     },
 
@@ -144,6 +155,7 @@ export function crearFacturadorDeTickets(reglas: ReglasDeEmpresa): FacturadorDeT
           vigente: v.vigente,
           motivoNoVigente: v.motivoNoVigente,
           ...(v.acreditadoEnParte === true ? { acreditadoEnParte: true as const } : {}),
+          ...(v.restoEnTramite === undefined ? {} : { restoEnTramite: v.restoEnTramite }),
         })),
       );
     },

@@ -19,6 +19,8 @@ const PERMITIDOS: Readonly<Record<string, number>> = {
   "src/composicion/caja-para-cuenta-corriente.ts": 1,
   // Anular una seña (T7a): anula el ingreso y espeja la seña en el libro en la misma transacción, con los permisos reales de la persona (decisión de Padre 29/12, con DEC-RES-125 y 126).
   "src/composicion/anulacion-de-cobro-de-reservas.ts": 1,
+  // Devolver una seña: saca la plata y deja el cargo imputado a la seña en la misma transacción (decisión de Padre 29/12, con DEC-RES-125).
+  "src/composicion/devolucion-de-cobro-de-reservas.ts": 1,
 };
 
 function usos(ruta: string, texto: string): number {

@@ -1,3 +1,6 @@
+import type { ContextoOperativo } from "../contexto/contexto";
+import { ok } from "../primitivas/resultado/resultado";
+import { corteDeLaCarga } from "./barrido-de-facturas-a-cuenta";
 import {
   crearCasosDeUsoDeCuentaCorriente,
   crearConsultasDeCuentaCorriente,
@@ -87,6 +90,16 @@ export function armarWebDeCuentaCorriente({ conexiones, reglas }: BaseDeWeb) {
         anularCompensacion: casos.anularCompensacion,
       };
     }),
+    /** ¿Una factura emitida hoy se cargaría sola a la cuenta? Sin eso, «Emitir» no ofrece cuenta ni importe. */
+    cargaDeFacturas: perezoso(() => ({
+      seCargan: async (contexto: ContextoOperativo): Promise<boolean> => {
+        const r = await conexiones.transaccionesDeApp().ejecutar({ contexto }, async (tx) => {
+          const corte = corteDeLaCarga(await tx.derechos.deLaEmpresa(contexto));
+          return ok(corte !== null && corte <= contexto.ahora);
+        });
+        return r.ok && r.valor;
+      },
+    })),
     consultasDeLaCompensacion: perezoso(() =>
       crearConsultasDeLaCompensacion({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),

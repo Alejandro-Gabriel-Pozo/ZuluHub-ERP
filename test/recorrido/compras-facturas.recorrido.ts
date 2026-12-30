@@ -170,7 +170,7 @@ describe.skipIf(base === null)(
       await pagina.getByRole("combobox", { name: "Agregar producto" }).pressSequentially("Harina");
       await pagina.getByRole("option", { name: /Harina 000/ }).click();
       await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
-      await pagina.getByLabel("Punto de venta").fill("5");
+      await pagina.getByLabel("Punto de venta").selectOption("5");
       await pagina.getByLabel("Número").fill("1187");
       await pagina.getByLabel("Fecha de la factura").fill("2026-11-20");
       await pagina.getByLabel("CUIT").fill(cuit);
@@ -318,6 +318,24 @@ describe.skipIf(base === null)(
       // Con el costo tomado, «Anular conciliación» se sigue ofreciendo (DEC-0941).
       await pagina.getByRole("button", { name: "Anular conciliación" }).first().waitFor();
       await sinViolacionesDeAxe();
+      expect(vigilante.tomar()).toEqual([]);
+    });
+
+    it("«Corregir» el costo tomado: pide precio y motivo, un DOBLE CLIC real corrige UNA vez y la línea muestra el precio nuevo", async () => {
+      await ir(pagina, `/compras/facturas/${facturaId}`);
+      await pagina.getByRole("button", { name: "Corregir", exact: true }).click();
+      const hoja = pagina.getByRole("dialog");
+      await hoja.getByRole("textbox", { name: "Precio neto" }).fill("1,50");
+      await hoja.getByRole("textbox", { name: "Motivo" }).fill("El precio estaba mal cargado");
+      await sinViolacionesDeAxe();
+      await hoja.getByRole("button", { name: "Corregir", exact: true }).dblclick();
+      await pagina.getByText(/· Precio neto: \$\s1,50/).waitFor();
+      expect(
+        await contar(
+          "select count(*) as n from auditoria_empresa where empresa_id = $1 and accion = 'COMPRA_CORREGIDA' and despues->>'tipo' = 'COSTO_CORREGIDO'",
+          [mundo.empresa],
+        ),
+      ).toBe(1);
       expect(vigilante.tomar()).toEqual([]);
     });
 

@@ -1130,6 +1130,20 @@
       "decision": "DEC-CCL-016"
     }
   },
+  "cuenta_corriente.saldo_a_favor.tope": {
+    "porDefecto": "No podés aplicar más que el saldo a favor: {importe}.",
+    "marcadores": ["importe"],
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "topeDelSaldoAFavor"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-053"
+    }
+  },
   "cuenta_corriente.saldo_a_favor.deshacer": {
     "porDefecto": "Deshacer",
     "usos": [
@@ -1317,6 +1331,20 @@
     ],
     "fuente": {
       "decision": "DEC-CCL-032"
+    }
+  },
+  "cuenta_corriente.cobrar_deuda.saldo_a_favor_para_aplicar": {
+    "porDefecto": "Este cliente tiene saldo a favor.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
+        "nombre": "textosDeCobrarDeuda"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-053"
     }
   },
   "cuenta_corriente.cobrar_deuda.tope": {

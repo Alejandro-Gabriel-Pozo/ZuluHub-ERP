@@ -459,7 +459,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
             conteo: BILLETE_DE_MIL,
             otros: [],
             conformeGeneral: false,
-            observacion: null,
+            observacion: "No sé de dónde sale",
           })
         ).ok,
       ).toBe(true);
@@ -494,7 +494,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
           conteo: BILLETE_DE_MIL,
           otros: [],
           conformeGeneral: false,
-          observacion: null,
+          observacion: "No sé de dónde sale",
         }),
       ).toEqual(fuera);
       expect(
@@ -676,7 +676,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
             conteo: { billetes: [{ denominacion: 100, cantidad: 1 }], monedas: CERO },
             otros: [],
             conformeGeneral: false,
-            observacion: null,
+            observacion: "No sé de dónde sale",
           })
         ).ok,
       ).toBe(true);
@@ -939,7 +939,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
               conteo: BILLETE_DE_MIL,
               otros: [],
               conformeGeneral: false,
-              observacion: null,
+              observacion: "No sé de dónde sale",
             })
           ).ok,
         ).toBe(true);
@@ -1070,7 +1070,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         conteo: BILLETE_DE_MIL,
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       const antes = await foto(m);
       expect(await casos().iniciarCierre(ctxEn(m), { sesionId: sesion })).toEqual({
@@ -1120,9 +1120,62 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         conteo: BILLETE_DE_MIL,
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
         ...resto,
       });
+
+    // Dueño, 29/12/2026 (DEC-CAJ-173): lo de otra persona pide permiso propio.
+    it("el operador no cierra ni cancela el cierre de la caja que abrió o empezó a cerrar otra persona, y no escribe nada; el gerente sí", async () => {
+      const m = await mundo();
+      const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+      const sesion = await abrir(m);
+      const comoOperador = () => conAhora(operador(), en(1, 70));
+      const pedido = {
+        sesionId: sesion,
+        conteo: BILLETE_DE_MIL,
+        otros: [],
+        conformeGeneral: false,
+        observacion: "No sé de dónde sale",
+      };
+      expect(await casos().cerrarSesion(comoOperador(), pedido)).toEqual({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+      await casos().iniciarCierre(ctxEn(m, 1, 10), { sesionId: sesion });
+      expect(await casos().cancelarCierre(comoOperador(), { sesionId: sesion })).toEqual({
+        ok: false,
+        error: "SIN_PERMISO",
+      });
+      expect(await filas("select estado from sesion_caja where id = $1", [sesion])).toEqual([
+        { estado: "EN_CIERRE" },
+      ]);
+      expect((await cerrar(m, sesion)).ok).toBe(true);
+    });
+
+    it("sin el permiso, el operador tampoco INICIA el cierre de la caja que abrió otra persona: queda abierta y sin auditoría; quien puede la inicia una sola vez", async () => {
+      const m = await mundo();
+      const operador = await sumarPersona(dueno, m, "OPERADOR", true);
+      const sesion = await abrir(m);
+      const estado = () => filas("select estado from sesion_caja where id = $1", [sesion]);
+      const iniciados = () =>
+        filas(
+          "select id from auditoria_empresa where empresa_id = $1 and accion = 'SESION_CAJA_CIERRE_INICIADO'",
+          [m.empresa],
+        );
+      expect(
+        await casos().iniciarCierre(conAhora(operador(), en(1, 70)), { sesionId: sesion }),
+      ).toEqual({ ok: false, error: "SIN_PERMISO" });
+      expect(await estado()).toEqual([{ estado: "ABIERTA" }]);
+      expect(await iniciados()).toHaveLength(0);
+
+      const [a, b] = await Promise.all([
+        casos().iniciarCierre(ctxEn(m, 1, 80), { sesionId: sesion }),
+        casos().iniciarCierre(ctxEn(m, 1, 80), { sesionId: sesion }),
+      ]);
+      expect(a.ok && b.ok).toBe(true);
+      expect(await estado()).toEqual([{ estado: "EN_CIERRE" }]);
+      expect(await iniciados()).toHaveLength(1);
+    });
 
     it("cierra con el arqueo calculado en la transacción: estado, billetes, monedas, línea de efectivo y auditoría", async () => {
       const m = await mundo();
@@ -1217,7 +1270,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         conteo: BILLETE_DE_MIL,
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       expect(r.ok).toBe(true);
       const [fila] = await filas<Fila>(
@@ -1230,6 +1283,44 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         cerrada_en: en(1, 20),
       });
       expect(fila?.cerrada_por).not.toBe(m.persona);
+    });
+
+    // Auditoría de plata, punto 18 (dueño, 29/12/2026, DEC-CAJ-170).
+    const CORTO = { billetes: [{ denominacion: 500, cantidad: 1 }], monedas: pesos("0.00") };
+
+    it("con diferencia y sin explicación no cierra ni escribe nada; «No sé de dónde sale» alcanza; repetir ya cerrada no la pide", async () => {
+      const m = await mundo();
+      const sesion = await abrir(m, { fondo: "1000.00" });
+      for (const observacion of [null, "   "]) {
+        expect(await cerrar(m, sesion, { conteo: CORTO, observacion })).toEqual({
+          ok: false,
+          error: "FALTA_EXPLICAR_LA_DIFERENCIA",
+        });
+      }
+      expect(await filas("select estado from sesion_caja where id = $1", [sesion])).toEqual([
+        { estado: "ABIERTA" },
+      ]);
+      expect(await filas("select 1 from arqueo_caja where sesion_id = $1", [sesion])).toEqual([]);
+      expect((await cerrar(m, sesion, { conteo: CORTO })).ok).toBe(true);
+      const repetido = await cerrar(m, sesion, { conteo: CORTO, observacion: null });
+      expect(repetido.ok && repetido.valor.yaEstabaCerrada).toBe(true);
+    });
+
+    it("CONCURRENCIA: un cierre con explicación y otro sin ella a la vez: se cierra una vez y queda la explicación", async () => {
+      for (let ronda = 0; ronda < 3; ronda++) {
+        const m = await mundo();
+        const sesion = await abrir(m, { fondo: "1000.00" });
+        const [con, sin] = await Promise.all([
+          cerrar(m, sesion, { conteo: CORTO }),
+          cerrar(m, sesion, { conteo: CORTO, observacion: null }),
+        ]);
+        expect(con.ok, `ronda ${String(ronda)}`).toBe(true);
+        // El que no explicó: o llegó antes y se le pidió, o llegó después y es la repetición del cierre ya hecho.
+        if (!sin.ok) expect(sin.error).toBe("FALTA_EXPLICAR_LA_DIFERENCIA");
+        expect(await filas("select observacion from sesion_caja where id = $1", [sesion])).toEqual([
+          { observacion: "No sé de dónde sale" },
+        ]);
+      }
     });
 
     it("una línea contada que difiere de lo esperado deja la entrada CIERRE_CON_DIFERENCIA, y nadie aprueba el arqueo", async () => {
@@ -1652,7 +1743,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: pesos("10.00") },
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       const antes = await foto(m);
       expect(await manual(m, sesion, entrada, 40)).toEqual(
@@ -1689,7 +1780,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         },
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       const otra = await abrir(m, { dias: 1, minutos: 120 });
       expect(await manual(m, otra, entrada, 130)).toEqual({
@@ -1983,7 +2074,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         conteo: BILLETE_DE_MIL,
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       expect(await ajuste(m, sesion, { medioDePagoId: efectivo })).toEqual({
         ok: false,
@@ -2002,7 +2093,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
           conteo: BILLETE_DE_MIL,
           otros: [],
           conformeGeneral: false,
-          observacion: null,
+          observacion: "No sé de dónde sale",
         });
         const jornada = { sucursalId: m.sucursal as string, fechaDeNegocio: fechaLocal(en(1)) };
         await cerrarLaJornada(cierreDelDia, ctxEn(m, 1, 120), jornada);
@@ -2153,7 +2244,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: CERO },
         otros: [],
         conformeGeneral: true,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       expect(cierre.ok && cierre.valor.arqueo.map((l) => l.esperado.monto).sort()).toEqual([
         "0.00",
@@ -2194,7 +2285,7 @@ describe.skipIf(base === null)("operación de caja: casos de uso y consultas", (
         conteo: BILLETE_DE_MIL,
         otros: [],
         conformeGeneral: false,
-        observacion: null,
+        observacion: "No sé de dónde sale",
       });
       expect(await anular(m, ingreso, entrada, ctxEn(m, 1, 40))).toEqual(
         ok({ anulacionId: primera.ok ? primera.valor.anulacionId : "", yaExistia: true }),

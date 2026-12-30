@@ -335,7 +335,7 @@ describe("conteo de billetes y total contado", () => {
 
   it("la vista trae el esperado del efectivo, los billetes con su rótulo y una fila por cada otro medio", () => {
     const v = vistaDelConteo(conteo);
-    expect(v.efectivo).toEqual({ esperado: "18400.00", esperadoParaMostrar: "$ 18.400,00" });
+    expect(v.efectivo).toEqual({ esperado: "18400.00", esperadoParaMostrar: "$\u00a018.400,00" });
     expect(v.billetes.map((b) => b.etiqueta)).toEqual([
       "$ 20.000",
       "$ 10.000",
@@ -354,7 +354,7 @@ describe("conteo de billetes y total contado", () => {
         titulo: "Tarjeta de débito",
         cuenta: "Posnet 1",
         esperado: "52300.00",
-        esperadoParaMostrar: "$ 52.300,00",
+        esperadoParaMostrar: "$\u00a052.300,00",
       },
       {
         clave: "m-qr|",
@@ -363,7 +363,7 @@ describe("conteo de billetes y total contado", () => {
         titulo: "QR",
         cuenta: "Sin cuenta",
         esperado: "9500.00",
-        esperadoParaMostrar: "$ 9.500,00",
+        esperadoParaMostrar: "$\u00a09.500,00",
       },
     ]);
   });
@@ -406,14 +406,17 @@ describe("conteo de billetes y total contado", () => {
   it("la diferencia del efectivo: vacía sin total, con signo y tono si hay", () => {
     expect(diferenciaDelEfectivo(null, "18400.00")).toEqual({ texto: "", tono: null });
     expect(diferenciaDelEfectivo("18300.00", "18400.00")).toEqual({
-      texto: "-$ 100,00",
+      texto: "-$\u00a0100,00",
       tono: "peligro",
     });
     expect(diferenciaDelEfectivo("18500.00", "18400.00")).toEqual({
-      texto: "$ 100,00",
+      texto: "$\u00a0100,00",
       tono: "aviso",
     });
-    expect(diferenciaDelEfectivo("18400.00", "18400.00")).toEqual({ texto: "$ 0,00", tono: null });
+    expect(diferenciaDelEfectivo("18400.00", "18400.00")).toEqual({
+      texto: "$\u00a00,00",
+      tono: null,
+    });
   });
 
   it("la diferencia de un medio: «Conforme», «Sin declarar» o contado menos esperado", () => {
@@ -421,9 +424,12 @@ describe("conteo de billetes y total contado", () => {
     expect(diferenciaDeUnMedio(fila, "", true)).toEqual({ texto: "Conforme", tono: null });
     expect(diferenciaDeUnMedio(fila, "52300.00", true)).toEqual({ texto: "Conforme", tono: null });
     expect(diferenciaDeUnMedio(fila, "", false)).toEqual({ texto: "Sin declarar", tono: null });
-    expect(diferenciaDeUnMedio(fila, "52300.00", false)).toEqual({ texto: "$ 0,00", tono: null });
+    expect(diferenciaDeUnMedio(fila, "52300.00", false)).toEqual({
+      texto: "$\u00a00,00",
+      tono: null,
+    });
     expect(diferenciaDeUnMedio(fila, "18400.00", false)).toEqual({
-      texto: "-$ 33.900,00",
+      texto: "-$\u00a033.900,00",
       tono: "peligro",
     });
   });

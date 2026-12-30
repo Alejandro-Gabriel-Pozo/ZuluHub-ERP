@@ -447,14 +447,14 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
       const v = await dueno.query<{ clave: string; numero: number; autor: string }>(
         "select clave, numero, autor from version_de_plantilla order by clave, numero",
       );
-      // El gerente no tiene versiones; la versión 1 de cada otra plantilla es de la migración; toda versión posterior es de la sincronización (la semilla sellada no se toca: lo declarado después llega por ahí).
+      // El gerente no tiene versiones; la versión 1 de cada otra plantilla es de la migración; toda versión posterior es de la sincronización o de la 0278, que sumó a recepción una acción ya existente (la semilla sellada no se toca).
       expect([...new Set(v.rows.map((r) => r.clave))]).toEqual(["ADMINISTRADOR", "OPERADOR"]);
       for (const clave of ["ADMINISTRADOR", "OPERADOR"]) {
         const propias = v.rows.filter((r) => r.clave === clave);
         expect(propias.map((r) => r.numero)).toEqual(propias.map((_, i) => i + 1));
         expect(propias[0]?.autor).toBe("migracion:0094");
         for (const posterior of propias.slice(1)) {
-          expect(posterior.autor).toBe(AUTOR_DE_LA_SINCRONIZACION);
+          expect([AUTOR_DE_LA_SINCRONIZACION, "migracion:0278"]).toContain(posterior.autor);
         }
       }
     });
@@ -1107,6 +1107,14 @@ describe.skipIf(base === null)("migración 0094: permisos configurables (T1 de H
         const e2 = await crearEmpresaActiva(entorno2);
         await entorno2.cerrar();
         const p2 = (await crearPersonaDeBase(c)).id;
+        // Esta prueba es de 0094 sola: se saca la versión que dejó la 0278 (con ella puesta, la reversión de 0094 frena, como con cualquier versión posterior a la semilla).
+        await c.query(
+          "alter table version_de_plantilla disable trigger version_de_plantilla_solo_insercion",
+        );
+        await c.query("delete from version_de_plantilla where autor = 'migracion:0278'");
+        await c.query(
+          "alter table version_de_plantilla enable trigger version_de_plantilla_solo_insercion",
+        );
         // Con un rol propio (y su versión) frena y no toca nada.
         const rol = randomUUID();
         await c.query(

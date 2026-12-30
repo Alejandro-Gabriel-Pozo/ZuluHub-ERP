@@ -1,3 +1,4 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { MotivoDeRechazo } from "../../../capacidades/permisos/guard";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -56,6 +57,13 @@ export function armarIniciarCierre({ transacciones, reglas }: DependenciasDeCaja
         const decision = decidirIniciarCierre(sesion.valor.estado);
         if (!decision.ok) return decision;
         if (decision.valor === "YA_ESTABA") return ok({ yaEstabaEnCierre: true });
+        // La caja que abrió OTRA persona pide el permiso de cerrarla ya acá (DEC-CAJ-173): sin él no queda en cierre ni se cuenta para que la rechacen al final.
+        if (sesion.valor.abiertaPor !== previo.valor.persona) {
+          const deOtros = await exigirAccion(reglas, "sesiones_caja.cerrar_de_otros", () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!deOtros.ok) return deOtros;
+        }
         // SAL-SRV (D6): con un servicio abierto en la sucursal no se inicia el cierre de la caja. La apertura de un servicio mira a su vez las sesiones EN_CIERRE: dos que se pisan, una pierde.
         if (await tx.hayServicioAbierto?.(empresaId, sesion.valor.sucursalId)) {
           return err("SERVICIO_ABIERTO");

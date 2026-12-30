@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): un sábado a la noche se acaba la nalga y la mesa pide 2 milanesas (400 g) cuando quedan 300 g y 1 huevo. Qué pasa depende
+ * SITUACIÓN REAL (restaurante del hotel): un sábado a la noche se acaba la nalga y la mesa pide 2 milanesas (400 g) cuando quedan 300 g y 1 huevo. Qué pasa depende
  * de la política de la empresa para el stock negativo: en AVISAR el cierre se frena sin escribir nada hasta que alguien confirma, y la confirmación deja la excepción auditada con quién y
  * cuándo; en PERMITIR la venta pasa y el stock queda en negativo. Repetir el cierre confirmado no descuenta dos veces.
  *

@@ -551,4 +551,134 @@ describe.skipIf(base === null)("compras N3: tomar el costo de la factura", () =>
     expect(Number(estado?.valorizada)).toBeLessThanOrEqual(Number(await existencia(m)));
     expect(estado?.valorizada).toBe("1500.0000");
   });
+
+  /** Una línea con el costo ya tomado ($ 1 el gramo, 2000 g) y la forma de corregirlo. */
+  const tomada = async (m: M) => {
+    const hecha = await conciliada(m);
+    valorDe(await tomar(m, hecha.r));
+    return hecha;
+  };
+  const corregir = (
+    m: M,
+    recepcionId: string,
+    precio: string,
+    extra: Readonly<{ vistas?: number; quien?: M["e"]["gerente"]; clave?: string }> = {},
+  ) =>
+    c.casos.corregirCostoRecibido(extra.quien ?? m.e.gerente, {
+      clave: extra.clave ?? nuevoId(),
+      recepcionId,
+      linea: 1,
+      correccionesVistas: extra.vistas ?? 1,
+      precio,
+      motivo: "El precio de la factura estaba mal",
+    });
+
+  it("corregir el costo: fila nueva con el precio de antes y el de ahora, el promedio del depósito cambia y queda auditado", async () => {
+    const m = await armar();
+    const { r } = await tomada(m);
+    expect(valorDe(await corregir(m, r, "1.50"))).toEqual({
+      recepcionId: r,
+      linea: 1,
+      numero: 2,
+      yaExistia: false,
+    });
+    expect(await promedio(m)).toEqual({ costo: "1.500000", valorizada: "2000.0000" });
+    expect((await c.auditoria(m.e.empresa, "COMPRA_CORREGIDA")).at(-1)).toMatchObject({
+      entidad_id: r,
+      antes: { precio: "1.000000", costoPorUnidad: "1.000000" },
+      despues: { tipo: "COSTO_CORREGIDO", numero: 2, precio: "1.500000" },
+    });
+    // Se puede volver a corregir, y el mismo precio no es una corrección.
+    expect(codigoDe(await corregir(m, r, "1.50", { vistas: 2 }))).toBe("SIN_CAMBIOS");
+    valorDe(await corregir(m, r, "2", { vistas: 2 }));
+    expect(await promedio(m)).toEqual({ costo: "2.000000", valorizada: "2000.0000" });
+  });
+
+  it("I1: corregir el costo dos veces (misma clave) deja una sola corrección y un solo ajuste y devuelve yaExistia; con otro contenido, CLAVE_REUTILIZADA", async () => {
+    const m = await armar();
+    const { r } = await tomada(m);
+    const clave = nuevoId();
+    valorDe(await corregir(m, r, "1.50", { clave }));
+    const antes = await ajustes(m);
+    expect(valorDe(await corregir(m, r, "1.50", { clave }))).toMatchObject({ yaExistia: true });
+    expect(codigoDe(await corregir(m, r, "3", { clave }))).toBe("CLAVE_REUTILIZADA");
+    expect(await tomas(r)).toBe(2);
+    expect(await ajustes(m)).toBe(antes);
+  });
+
+  it("C1 (corregir): dos personas a la vez dejan una sola corrección; la otra es CORRECCION_DESACTUALIZADA", async () => {
+    const m = await armar();
+    const { r } = await tomada(m);
+    c.armarBarrera(2);
+    let rs;
+    try {
+      rs = await Promise.all([
+        corregir(m, r, "2"),
+        corregir(m, r, "3", { quien: m.e.administrador }),
+      ]);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(rs.filter((x) => x.ok)).toHaveLength(1);
+    expect(rs.filter((x) => !x.ok).map((x) => (x.ok ? "" : x.error))).toEqual([
+      "CORRECCION_DESACTUALIZADA",
+    ]);
+    expect(await tomas(r)).toBe(2);
+  });
+
+  it("corregir: solo gerente o administrador de esa sucursal y empresa, solo una línea con costo tomado, y una falla no deja nada a medias", async () => {
+    const m = await armar();
+    const { r } = await tomada(m);
+    expect(codigoDe(await corregir(m, r, "2", { quien: m.e.operador }))).toBe("SIN_PERMISO");
+    const otra = await c.escenario();
+    expect(codigoDe(await corregir(m, r, "2", { quien: otra.gerente }))).toBe(
+      "RECEPCION_NO_ENCONTRADA",
+    );
+    c.alcances.set(m.e.personaDelGerente, [m.e.otraSucursal]);
+    try {
+      expect(codigoDe(await corregir(m, r, "2"))).toBe("SUCURSAL_FUERA_DE_ALCANCE");
+    } finally {
+      c.alcances.set(m.e.personaDelGerente, [m.e.sucursal]);
+    }
+    const sinCosto = await conciliada(m);
+    expect(codigoDe(await corregir(m, sinCosto.r, "2", { vistas: 0 }))).toBe(
+      "COSTO_SIN_FACTURA_UNICA",
+    );
+    const antes = await promedio(m);
+    c.inyectarFalla("oferta");
+    try {
+      await expect(corregir(m, r, "2")).rejects.toThrow(/falla inyectada/);
+    } finally {
+      c.inyectarFalla(null);
+    }
+    expect(await tomas(r)).toBe(1);
+    expect(await promedio(m)).toEqual(antes);
+  });
+
+  it("corregir el costo: lo ya consumido conserva el suyo, y lo que llega de más después entra al costo corregido", async () => {
+    const m = await armar();
+    const { r, conciliacionId } = await tomada(m);
+    valorDe(
+      await c.stockCasos.registrarSalida(m.e.gerente, {
+        clave: nuevoId(),
+        depositoId: m.deposito,
+        motivo: "CONSUMO_INTERNO",
+        renglones: [{ productoId: m.harina.producto, cantidad: "1000", unidadId: "GRAMO" }],
+      }),
+    );
+    valorDe(await corregir(m, r, "2"));
+    expect(await promedio(m)).toEqual({ costo: "2.000000", valorizada: "1000.0000" });
+    valorDe(await c.casos.anularConciliacion(m.e.gerente, { conciliacionId }));
+    valorDe(
+      await c.casos.corregirLoRecibido(m.e.gerente, {
+        clave: nuevoId(),
+        recepcionId: r,
+        linea: 1,
+        correccionesVistas: 0,
+        cantidad: "2500",
+        causa: "REPARTO_INTERNO",
+      }),
+    );
+    expect(await promedio(m)).toEqual({ costo: "2.000000", valorizada: "1500.0000" });
+  });
 });

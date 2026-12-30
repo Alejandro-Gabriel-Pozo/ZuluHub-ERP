@@ -331,6 +331,7 @@ const TABLAS_DE_NEGOCIO = [
   "anulacion_de_cobro_de_reserva", // 0288
   "factura_de_sena", // 0303
   "sena_descontada", // 0303
+  "devolucion_de_cobro_de_reserva", // 0310
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -748,6 +749,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "anulacion_de_cobro_de_reserva:SELECT", // 0288
           "factura_de_sena:SELECT", // 0303
           "sena_descontada:SELECT", // 0303
+          "devolucion_de_cobro_de_reserva:SELECT", // 0310
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -1738,6 +1740,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "version_de_representacion",
           "creado_por",
           "condicion_de_venta", // 0188 (DEC-FIS-045): la elige quien emite
+          "importe_a_cuenta", // 0276: lo que va a la cuenta cuando es menos que el total
         ].map((c) => `comprobante.${c}`),
         ...[
           "empresa_id",
@@ -2969,6 +2972,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "origen_del_precio",
             "motivo_de_cortesia",
             "no_dormida_por_pacto_id",
+            "tipo_vendido_id", // 0289
           ].map((c) => `renglon_pactado.${c}`),
           ...[
             "id",
@@ -3096,6 +3100,20 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "posicion",
             "importe",
           ].map((c) => `sena_descontada.${c}`),
+          // 0310: la devolución de un cobro de seña
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "cobro_id",
+            "movimiento_de_dinero_id",
+            "asiento_id",
+            "motivo",
+            "huella",
+            "devuelto_por",
+            "devuelto_en",
+          ].map((c) => `devolucion_de_cobro_de_reserva.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

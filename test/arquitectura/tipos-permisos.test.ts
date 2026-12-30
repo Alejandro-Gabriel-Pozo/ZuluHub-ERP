@@ -61,6 +61,9 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "presupuestos"
     >();
     expectTypeOf<ClaveAccion>().toEqualTypeOf<
+      | "sesiones_caja.cerrar_de_otros"
+      | "sesiones_caja.cancelar_cierre_de_otros"
+      | "cobros.corregir_medio_de_otros"
       | "presupuestos.ver"
       | "presupuestos.preparar"
       | "presupuestos.ajustar_precio"
@@ -232,6 +235,7 @@ describe("tipos cerrados derivados del catálogo", () => {
       | "cuenta_corriente.consultar_al_vender"
       | "cuenta_corriente.cobrar_a_cuenta"
       | "cuenta_corriente.aplicar_saldo_a_favor"
+      | "cuenta_corriente.deshacer_saldo_a_favor"
       | "cuenta_corriente.anular_cobranza_a_cuenta"
       | "cuenta_corriente.compensar"
       | "partes.ver"

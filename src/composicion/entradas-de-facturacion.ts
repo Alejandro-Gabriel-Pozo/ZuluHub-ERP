@@ -21,6 +21,8 @@ import {
   type EntradaDeResincronizarSerie,
   type PedidoDeListado,
 } from "../modulos/fiscal/publico";
+import { importeDesdeTexto } from "../primitivas/dinero/importe";
+import { ARS } from "../primitivas/dinero/moneda";
 import { cantidadDesdeTexto } from "../primitivas/cantidad/cantidad";
 import { porcentajeDesdeTexto } from "../primitivas/cantidad/porcentaje";
 import { precioUnitarioDesdeTexto } from "../primitivas/dinero/precio-unitario";
@@ -104,6 +106,7 @@ const formaDeFactura = z.object({
   puntoDeVentaId: identificador,
   receptor,
   receptorParteId: identificador.optional(),
+  importeACuenta: texto.optional(),
 });
 
 const formaDeNota = z.object({
@@ -117,7 +120,7 @@ const formaDeNota = z.object({
 
 const formaDeDescartar = z.object({
   comprobanteId: identificador,
-  motivo: texto,
+  motivo: texto.optional(),
   versionEsperada: entero,
 });
 
@@ -127,9 +130,6 @@ const formaDeResincronizar = z.object({
   puntoDeVentaId: identificador,
   tipo: z.enum(TIPOS_DE_COMPROBANTE),
   ambiente: z.enum(AMBIENTES),
-  /** El último número que la persona vio en la pantalla (lo que informaba ARCA): texto de dígitos. */
-  ultimoVistoEnArca: z.string().regex(/^(0|[1-9]\d{0,7})$/),
-  motivo: texto,
 });
 
 const formaDeCambiarAmbiente = z.object({
@@ -221,6 +221,11 @@ export function entradaDeFactura(
   if (!renglones.ok) return renglones;
   const periodo = aServicio(f.servicio);
   if (!periodo.ok) return periodo;
+  const aCuenta =
+    f.importeACuenta === undefined
+      ? ok(undefined)
+      : convertir("importeACuenta", () => importeDesdeTexto(ARS, f.importeACuenta ?? ""));
+  if (!aCuenta.ok) return aCuenta;
   return ok({
     clave: f.clave,
     puntoDeVentaId: puntoDeVentaId(f.puntoDeVentaId),
@@ -229,6 +234,7 @@ export function entradaDeFactura(
     modoDePrecio: f.modoDePrecio,
     receptor: f.receptor,
     ...(f.receptorParteId === undefined ? {} : { receptorParteId: f.receptorParteId }),
+    ...(aCuenta.valor === undefined ? {} : { importeACuenta: aCuenta.valor }),
     renglones: renglones.valor,
     condicionDeVenta: f.condicionDeVenta,
   });
@@ -291,7 +297,7 @@ export function entradaDeDescartar(
   const d = forma.valor;
   return ok({
     comprobanteId: comprobanteId(d.comprobanteId),
-    motivo: d.motivo,
+    ...(d.motivo === undefined ? {} : { motivo: d.motivo }),
     versionEsperada: d.versionEsperada,
   });
 }
@@ -313,8 +319,6 @@ export function entradaDeResincronizar(
     puntoDeVentaId: puntoDeVentaId(r.puntoDeVentaId),
     tipo: r.tipo,
     ambiente: r.ambiente,
-    ultimoVistoEnArca: BigInt(r.ultimoVistoEnArca),
-    motivo: r.motivo,
   });
 }
 

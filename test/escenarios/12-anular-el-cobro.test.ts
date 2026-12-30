@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): se cobraron 2 milanesas ($3000 en efectivo y $1000 con tarjeta) y el cajero se equivocó de mesa: anula el ticket cobrado.
+ * SITUACIÓN REAL (restaurante del hotel): se cobraron 2 milanesas ($3000 en efectivo y $1000 con tarjeta) y el cajero se equivocó de mesa: anula el ticket cobrado.
  * La caja devuelve cada medio por su importe (contraasiento: el esperado vuelve a cero), el stock se repone entero una sola vez y quedan registrados quién y cuándo. Anular de nuevo
  * (doble clic o reintento) no devuelve nada más.
  *

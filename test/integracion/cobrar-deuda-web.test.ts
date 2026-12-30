@@ -142,13 +142,18 @@ describe.skipIf(base === null)("composición web: cobrar deuda", () => {
       "opciones",
       "sucursal",
       "tieneSaldoAFavor",
+      "tieneSaldoAFavorAplicable",
       "total",
     ]);
     expect(hoja.dato.total).toEqual({ moneda: "ARS", monto: "1000.00" });
     expect(hoja.dato.deudas).toMatchObject([
       { documento: { tipo: "TICKET" }, ticketId: ticket.ticketId },
     ]);
-    expect([hoja.dato.hayDeudaEnOtraSucursal, hoja.dato.tieneSaldoAFavor]).toEqual([false, false]);
+    expect(hoja.dato).toMatchObject({
+      hayDeudaEnOtraSucursal: false,
+      tieneSaldoAFavor: false,
+      tieneSaldoAFavorAplicable: false,
+    });
     expect((await hojaDeCobrarDeuda(d, e.operador, e.otraSucursal, c)).ok).toBe(false);
     const ajeno = await cliente(`Ajeno ${sufijoUnico()}`, otra);
     expect((await hojaDeCobrarDeuda(d, e.operador, e.sucursal, ajeno)).ok).toBe(false);

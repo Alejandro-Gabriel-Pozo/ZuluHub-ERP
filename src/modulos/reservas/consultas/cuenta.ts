@@ -1,3 +1,4 @@
+import { importeDesdeJson } from "../../../primitivas/dinero/importe";
 import { senasDeLaEstadiaEnTx } from "../casos-de-uso/facturacion-en-tx";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
@@ -23,7 +24,11 @@ import {
 } from "../casos-de-uso/cuenta-en-tx";
 import type { Renglon } from "../persistencia/repositorio-de-precio";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
-import { todosLosCobrosDeLaEstadiaEnTx, type CobroDeSena } from "./cobros-en-tx";
+import {
+  loQueSigueCobrado,
+  todosLosCobrosDeLaEstadiaEnTx,
+  type CobroDeSenaConHistoria,
+} from "./cobros-en-tx";
 import { nombresDeLoCobrado } from "./precio";
 
 type R<S> = Resultado<S, ErrorDeReservas | ErrorDePersistencia>;
@@ -43,7 +48,8 @@ export type CuentaDeLaEstadia = Readonly<{
   /** Lo que falta pagar: la cuenta más las noches sin pasar menos lo cobrado (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
   saldo: string;
   /** Los cobros de seña de la estadía, en el orden en que se hicieron; uno anulado sigue en la lista y no cuenta en el saldo. */
-  cobros: readonly (CobroDeSena & Readonly<{ anulado: boolean; sePuedeAnular: boolean }>)[];
+  cobros: readonly (Omit<CobroDeSenaConHistoria, "cajaCerrada"> &
+    Readonly<{ sePuedeAnular: boolean }>)[];
   /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
   sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
   /** El encabezado: qué habitación, de quién y cuándo. */
@@ -178,7 +184,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
             saldo: saldoDeLaEstadia(
               enLaCuenta,
               sinPasar,
-              cobros.filter((c) => !c.anulado).map((c) => c.total.monto),
+              cobros.filter((c) => !c.anulado).map((c) => loQueSigueCobrado(c).monto),
             ),
             cobros,
             sinPasar,
@@ -205,7 +211,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
 }
 
 /**
- * Los cobros de la cuenta, con si «Anular» tiene sentido: no con la seña ya anulada, con la caja de ese cobro cerrada ni con una factura que siga valiendo (antes va su nota de crédito). Es lo que
+ * Los cobros de la cuenta, con si «Anular» tiene sentido: no con la seña ya anulada, con la caja de ese cobro cerrada, con algo ya devuelto ni con una factura que siga valiendo (antes va su nota de crédito). Es lo que
  * se OFRECE: el servidor y la base lo vuelven a decidir al anular.
  */
 async function cobrosConSuOferta(
@@ -225,6 +231,10 @@ async function cobrosConSuOferta(
   );
   return todos.map(({ cajaCerrada, ...c }) => ({
     ...c,
-    sePuedeAnular: !c.anulado && !cajaCerrada && !facturadas.has(c.cobroId),
+    sePuedeAnular:
+      !c.anulado &&
+      !cajaCerrada &&
+      !facturadas.has(c.cobroId) &&
+      importeDesdeJson(c.devuelto).unidades === 0n,
   }));
 }

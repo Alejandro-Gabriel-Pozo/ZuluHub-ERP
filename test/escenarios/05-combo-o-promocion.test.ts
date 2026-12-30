@@ -8,7 +8,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, bar / parador): el «Combo hamburguesa + 2 bebidas» a $5000 (por separado serían $4000 + 2 × $1000 = $6000). Al cerrar la cuenta el ticket sale por
+ * SITUACIÓN REAL (bar / parador): el «Combo hamburguesa + 2 bebidas» a $5000 (por separado serían $4000 + 2 × $1000 = $6000). Al cerrar la cuenta el ticket sale por
  * el precio de la promoción y baja el stock de cada componente (lo que lleva la receta de la hamburguesa y las 2 gaseosas ELEGIDAS), nunca el combo, que no tiene artículo ni receta.
  * Anular el ticket devuelve todo el stock una sola vez (aunque se anule dos veces). Repetir el cierre con la misma clave no descuenta dos veces y otra empresa no ve ni cambia ese stock.
  *

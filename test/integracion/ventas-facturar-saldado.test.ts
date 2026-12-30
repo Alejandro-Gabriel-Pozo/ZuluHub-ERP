@@ -253,6 +253,8 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       condicionDeVenta: ["CONTADO"],
       puntoDeVentaId: e.pv,
       clave,
+      // La venta tiene un cliente con documento: sin él se factura solo confirmándolo.
+      sinElClientePropuesto: true,
     });
   const vigentes = (ticketId: string) =>
     m.contar("select count(*) as n from documento_de_ticket where ticket_id = $1 and vigente", [
@@ -301,6 +303,27 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     expect(await vigentes(ticketId)).toBe(1);
     expect(await estado(ticketId)).toBe("EMITIDO");
     expect(await pendientes()).not.toContain(ticketId);
+  });
+
+  it("la venta a cuenta propone su cliente: sacarlo sin confirmar no escribe nada y, confirmado, queda quién en la auditoría", async () => {
+    const v = await venta();
+    await pagar(v.clienteId, "1000.00");
+    const sinConfirmar = await m.casos.emitirComprobanteDeTicket(ctx(), {
+      ticketId: v.ticketId,
+      receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
+      puntoDeVentaId: e.pv,
+      clave: nuevaClaveDeFactura(),
+    });
+    expect(sinConfirmar.ok).toBe(false);
+    expect(await vigentes(v.ticketId)).toBe(0);
+    valorDe(await facturar(v.ticketId));
+    const auditado = await m.filas<{ actor_persona_id: string; despues: unknown }>(
+      "select actor_persona_id, despues from auditoria_empresa where empresa_id = $1 and accion = 'DOCUMENTO_DE_TICKET_CREADO' and despues->>'ticketId' = $2",
+      [e.empresa, v.ticketId],
+    );
+    expect(auditado).toHaveLength(1);
+    expect(auditado[0]?.despues).toHaveProperty("sinElClientePropuesto", v.clienteId);
   });
 
   it("saldada por compensación se factura y no es plata; anulada la compensación, deja de ofrecerse", async () => {
@@ -721,6 +744,14 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       ok: false,
       error: { ...conFactura, acreditadoEnParte: true },
     });
+    // La ficha da la factura, para ir a hacer la nota por el resto.
+    expect((await delDia(ticketId)).facturaId).toBe(f.comprobanteId);
+    // Pedida la nota por el resto y sin respuesta de ARCA: se dice cuánto hay en trámite.
+    await fiscal.notaDeCredito(e, f.comprobanteId, "600.00");
+    expect(await m.casos.anularTicket(e.gerente, pedido)).toEqual({
+      ok: false,
+      error: { ...conFactura, acreditadoEnParte: true, restoEnTramite: "600.00" },
+    });
     expect(await estado(ticketId)).toBe("EMITIDO");
   });
 
@@ -743,9 +774,9 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
   };
 
   it.each([
-    ["600.00", "1000.00"],
-    ["1000.00", undefined],
-  ])("con %s del saldo a favor ya usados, el aviso es %s", async (usado, aviso) => {
+    ["600.00", "400.00", "1000.00"],
+    ["1000.00", undefined, undefined],
+  ])("con %s del saldo a favor ya usados, queda %s de %s", async (usado, aviso, pagado) => {
     for (const enCaja of [false, true]) {
       const { clienteId, ticketId } = await venta();
       if (enCaja) await cobrarEnCaja(ticketId);
@@ -755,8 +786,33 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       await usarElCredito(clienteId, ticketId, usado);
       const ficha = await delDia(ticketId);
       expect(ficha.quedaAFavorAlAnular?.monto).toBe(aviso);
+      // Lo pagado solo viaja cuando queda menos: la pantalla elige el texto con eso.
+      expect(ficha.yaPagadoAlAnular?.monto).toBe(pagado);
       // Cobrada en la caja, anular sigue sin devolver plata aunque el aviso no salga.
       expect(ficha.sinDevolucionAlAnular).toBe(enCaja ? true : undefined);
+    }
+  });
+
+  it("una caja anula mientras otra usa parte del saldo: las dos quedan enteras y el saldo no se usa dos veces", async () => {
+    for (let ronda = 0; ronda < 4; ronda++) {
+      const { clienteId, ticketId } = await venta();
+      await pagar(clienteId, "1000.00");
+      valorDe(await aplicarALaCuenta(await notaTotalAutorizada(ticketId), ticketId));
+      expect((await delDia(ticketId)).yaPagadoAlAnular).toBeUndefined();
+      const pedido = await pedidoDeAnulacion(ticketId);
+      const [anulada, uso] = await Promise.allSettled([
+        m.casos.anularTicket(e.gerente, pedido),
+        usarElCredito(clienteId, ticketId, "600.00"),
+      ]);
+      // La que pierde por un conflicto entra entera al repetirla: nada queda a medias.
+      if (anulada.status === "rejected" || !anulada.value.ok)
+        valorDe(await m.casos.anularTicket(e.gerente, pedido));
+      if (uso.status === "rejected") await usarElCredito(clienteId, ticketId, "600.00");
+      expect(await estado(ticketId), `ronda ${String(ronda)}`).toBe("ANULADO");
+      // -1000 pagados a favor + 1000 del cargo de la otra venta (600 saldados con ese crédito).
+      expect(await saldoDe(clienteId), `ronda ${String(ronda)}`).toBe("0.00");
+      expect(valorDe(await m.casos.anularTicket(e.gerente, pedido)).yaExistia).toBe(true);
+      expect(await saldoDe(clienteId), `ronda ${String(ronda)}`).toBe("0.00");
     }
   });
 

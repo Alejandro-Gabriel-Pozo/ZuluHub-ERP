@@ -813,15 +813,11 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
         puntoDeVentaId: puntoDeVentaId(p.e.pv),
         tipo: "FACTURA_B" as const,
         ambiente: "HOMOLOGACION" as const,
-        motivo: "otro sistema usó el punto de venta",
       };
-      // La persona vio 0, pero ARCA dice 1: cambió mientras miraba.
-      expect(
-        await p.casos.resincronizarSerie(p.como(), { ...resincronizar, ultimoVistoEnArca: 0n }),
-      ).toEqual({ ok: false, error: "ULTIMO_DISTINTO_DEL_DE_ARCA" });
-      expect(
-        await p.casos.resincronizarSerie(p.como(), { ...resincronizar, ultimoVistoEnArca: 1n }),
-      ).toEqual({ ok: true, valor: { ultimoNumero: 1n, reencolados: 0 } });
+      expect(await p.casos.resincronizarSerie(p.como(), resincronizar)).toEqual({
+        ok: true,
+        valor: { ultimoNumero: 1n, reencolados: 0, registrados: 0 },
+      });
       expect(await serie(p.e)).toMatchObject({ estado: "LIBRE", ultimo: "1" });
       // Repetirla: la serie ya está LIBRE, se rechaza con su nombre y no escribe ni audita de nuevo.
       const resincronizaciones = () =>
@@ -830,9 +826,10 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
           [p.e.empresa],
         );
       const antesDeRepetir = { serie: await serie(p.e), auditorias: await resincronizaciones() };
-      expect(
-        await p.casos.resincronizarSerie(p.como(), { ...resincronizar, ultimoVistoEnArca: 1n }),
-      ).toEqual({ ok: false, error: "SERIE_NO_BLOQUEADA" });
+      expect(await p.casos.resincronizarSerie(p.como(), resincronizar)).toEqual({
+        ok: false,
+        error: "SERIE_NO_BLOQUEADA",
+      });
       expect({ serie: await serie(p.e), auditorias: await resincronizaciones() }).toEqual(
         antesDeRepetir,
       );
@@ -891,10 +888,8 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
           puntoDeVentaId: puntoDeVentaId(p.e.pv),
           tipo: "FACTURA_B",
           ambiente: "HOMOLOGACION",
-          ultimoVistoEnArca: 5n,
-          motivo: "desfase con ARCA",
         }),
-      ).toEqual({ ok: true, valor: { ultimoNumero: 5n, reencolados: 1 } });
+      ).toEqual({ ok: true, valor: { ultimoNumero: 5n, reencolados: 1, registrados: 0 } });
       expect((await trabajos(id)).filter((t) => t.estado === "PENDIENTE")).toHaveLength(1);
       expect(await serie(p.e)).toMatchObject({ estado: "LIBRE", ultimo: "5" });
     });
@@ -980,6 +975,52 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
   });
 
   // ===============================================================================================
+  describe("10016: el envío anterior entró tarde en ARCA", () => {
+    /** El primer envío no llega (incierto), la reconciliación libera y el original entra justo antes del reenvío: ARCA rechaza el reenvío con 10016. */
+    async function conElOriginalTarde(
+      despuesDeEntrar: (falsa: EmisionFalsa) => void = () => undefined,
+    ) {
+      const p = await preparar();
+      const autorizar = p.falsa.autorizar.bind(p.falsa);
+      let original: Parameters<typeof autorizar>[0] | null = null;
+      p.falsa.autorizar = async (solicitud) => {
+        if (original === null) original = solicitud;
+        else {
+          await autorizar(original);
+          despuesDeEntrar(p.falsa);
+        }
+        return autorizar(solicitud);
+      };
+      const { comprobanteId: id } = await p.emitir();
+      p.falsa.programar("INCIERTO");
+      await p.validar(id);
+      p.reloj.avanzar(6);
+      await p.casos.reconciliarComprobantes(p.sistema());
+      return { ...p, id };
+    }
+
+    it("se consulta ese número y, si es el nuestro, queda autorizado con su CAE: no se libera la venta", async () => {
+      const p = await conElOriginalTarde();
+      const dos = await Promise.all([p.validar(p.id), p.validar(p.id)]);
+      expect(dos.every((r) => r.ok)).toBe(true);
+      const c = await comprobante(p.id);
+      expect(c).toMatchObject({ estado: "AUTORIZADO" });
+      expect(c?.["cae"]).not.toBeNull();
+      expect((await serie(p.e))?.["estado"]).toBe("LIBRE");
+    });
+
+    it("sin respuesta a la consulta no se rechaza: queda en validación y la reconciliación lo autoriza", async () => {
+      // La consulta se cae recién después de que entró el original: la de antes de enviar sí respondió.
+      const p = await conElOriginalTarde((falsa) => (falsa.consultaCaida = true));
+      await p.validar(p.id);
+      expect(await comprobante(p.id)).toMatchObject({ estado: "EN_VALIDACION" });
+      p.falsa.consultaCaida = false;
+      p.reloj.avanzar(6);
+      await p.casos.reconciliarComprobantes(p.sistema());
+      expect(await comprobante(p.id)).toMatchObject({ estado: "AUTORIZADO" });
+    });
+  });
+
   describe("descartar y reintentar", () => {
     it("descartar un PENDIENTE con motivo; dos veces «ya estaba»; el trabajo después no envía", async () => {
       const p = await preparar();
@@ -992,10 +1033,6 @@ describe.skipIf(base === null)("facturación F5: casos de uso contra una base re
       expect(
         await p.casos.descartarComprobante(p.como(), { ...pedido, versionEsperada: 7 }),
       ).toEqual({ ok: false, error: "VERSION_DESACTUALIZADA" });
-      expect(await p.casos.descartarComprobante(p.como(), { ...pedido, motivo: "  " })).toEqual({
-        ok: false,
-        error: "MOTIVO_DE_DESCARTE_INVALIDO",
-      });
       expect(await p.casos.descartarComprobante(p.como(), pedido)).toEqual({
         ok: true,
         valor: { yaEstaba: false },

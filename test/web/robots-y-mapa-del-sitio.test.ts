@@ -16,7 +16,7 @@ const MARCA = "00000e01-0000-4000-8000-0000000000aa";
 const EMPRESA_A = "00000e01-0000-4000-8000-0000000000bb";
 const HOST_DE_A = "carta.cliente-a.test";
 const HOST_COMPARTIDO = "carta.plataforma.test";
-/** El dominio propio que el alta del cliente dedicado registró a nombre de su MARCA (como HDN), con una sola empresa (DEC-CAT-051). */
+/** El dominio propio que el alta del cliente dedicado registró a nombre de su MARCA (como el hotel cliente), con una sola empresa (DEC-CAT-051). */
 const HOST_DE_MARCA_DE_A = "carta.marca-de-a.test";
 const MARCA_DE_A = "00000e01-0000-4000-8000-0000000000dd";
 const HOST_DE_APP = "app.cliente-a.test";

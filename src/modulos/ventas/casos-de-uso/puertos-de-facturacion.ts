@@ -42,12 +42,18 @@ export type EntradaDeFacturaDeTicket = Readonly<{
    * civil `AAAA-MM-DD`; `null` si ningún renglón lo trae (el ticket de siempre). Ventas no sabe qué hace fiscal con él: es un dato opaco que la composición traduce.
    */
   periodoDeServicio: Readonly<{ desde: string; hasta: string; encuadre: string }> | null;
+  /** El cliente al que se cargó la venta, si lo hay: es el que la factura propone. */
+  clienteParteId: string | null;
+  /** Quien factura confirmó sacar al cliente propuesto. */
+  sinElClientePropuesto: boolean;
 }>;
 
 export type SalidaDeFactura = Readonly<{
   comprobanteId: string;
   estado: string;
   yaExistia: boolean;
+  /** Salió sin el cliente que se proponía: su id, para la auditoría. */
+  sinElClienteDe?: string;
 }>;
 
 export type VigenciaDeFactura = Readonly<{
@@ -56,6 +62,8 @@ export type VigenciaDeFactura = Readonly<{
   motivoNoVigente: string | null;
   /** Vigente con notas de crédito autorizadas por una parte. */
   acreditadoEnParte?: true;
+  /** Vigente, sin resto por acreditar y con notas en trámite en ARCA: cuánto es (texto decimal). */
+  restoEnTramite?: string;
 }>;
 
 /** Un error de fiscal, ya traducido por la composición: ventas lo devuelve tal cual dentro de `FACTURACION_FALLIDA`. */

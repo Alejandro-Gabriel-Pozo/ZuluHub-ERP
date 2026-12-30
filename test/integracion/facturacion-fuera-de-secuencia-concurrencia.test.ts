@@ -219,7 +219,7 @@ describe.skipIf(base === null)(
         { accion: "NUMERO_DE_COMPROBANTE_RESERVADO", n: "1" },
         { accion: "SERIE_BLOQUEADA", n: "1" },
       ]);
-      // Un solo intento de autorizar y una sola consulta del último autorizado.
+      // Un solo intento de autorizar, una sola consulta de ese número y una sola del último autorizado.
       expect(
         await filas(
           `select operacion, desenlace, count(*)::text as n from intento_arca where empresa_id = $1
@@ -229,6 +229,7 @@ describe.skipIf(base === null)(
         contexto,
       ).toEqual([
         { operacion: "AUTORIZAR", desenlace: "RECHAZADO", n: "1" },
+        { operacion: "CONSULTAR", desenlace: "ENCONTRADO", n: "1" },
         { operacion: "ULTIMO_AUTORIZADO", desenlace: "RESPONDIDO", n: "1" },
       ]);
     }
@@ -380,8 +381,6 @@ describe.skipIf(base === null)(
             puntoDeVentaId: puntoDeVentaId(p.e.pv),
             tipo: "FACTURA_B",
             ambiente: "HOMOLOGACION",
-            ultimoVistoEnArca: ARCA_ADELANTE,
-            motivo: "otro sistema usó el punto de venta",
           });
         const rs = await juntas(2, () => resincronizar(p.casos));
         expect(rs.filter((r) => r.ok)).toHaveLength(1);
