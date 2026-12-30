@@ -22,6 +22,7 @@ const formaDeEmitir = z.object({
   clave: identificador,
   receptor: z.unknown(),
   condicionDeVenta,
+  sinElClientePropuesto: z.boolean().optional(),
 });
 
 export type EntradaWebDeEmitirDesdeTicket = Readonly<{
@@ -30,6 +31,7 @@ export type EntradaWebDeEmitirDesdeTicket = Readonly<{
   clave: string;
   receptor: Readonly<Record<string, unknown>>;
   condicionDeVenta: readonly string[];
+  sinElClientePropuesto?: boolean;
 }>;
 
 export function entradaDeEmitirDesdeTicket(
@@ -45,6 +47,7 @@ export function entradaDeEmitirDesdeTicket(
     clave: forma.valor.clave,
     receptor: receptor.valor,
     condicionDeVenta: forma.valor.condicionDeVenta,
+    ...(forma.valor.sinElClientePropuesto === true ? { sinElClientePropuesto: true } : {}),
   });
 }
 

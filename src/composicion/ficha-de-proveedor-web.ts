@@ -264,3 +264,23 @@ export function resolverUnPedido(
     aHecho,
   );
 }
+
+/** Los puntos de venta ACTIVOS de la ficha, para elegirlos al cargar un comprobante (dueño, 29/12: «elegir o dar de alta»). Lectura: no escribe ni audita. */
+export function leerLosPuntosDeVenta(
+  d: Pick<DependenciasDeFichaDeProveedorWeb, "consultas" | "respuesta">,
+  contexto: ContextoOperativo,
+  parteId: string,
+): Promise<Respuesta<Readonly<{ puntos: readonly number[] }>>> {
+  return accionDeCompras(
+    d.respuesta,
+    { parteId },
+    entradaDeProveedor,
+    (entrada) => d.consultas().fichaDelProveedorParaCompras(contexto, entrada),
+    (ficha) => ({
+      puntos: ficha.puntosDeVenta
+        .filter((p) => p.activo)
+        .map((p) => p.numero)
+        .sort((a, b) => a - b),
+    }),
+  );
+}

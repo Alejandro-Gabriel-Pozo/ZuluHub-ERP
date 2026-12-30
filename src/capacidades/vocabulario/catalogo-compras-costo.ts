@@ -164,6 +164,23 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-287" },
   },
+  // El selector de punto de venta (dueño, 29/12: «elegir o dar de alta»).
+  "compras.factura.dar_de_alta_otro_punto_de_venta": {
+    porDefecto: "+ Dar de alta otro",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        nombre: "textosDeNuevaCompra",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        nombre: "textosDeNotas",
+      },
+    ],
+    fuente: { decision: "DEC-COM-289" },
+  },
   // Campo del motivo de la diferencia con el total del papel (COM-02b): la etiqueta la aprobó el dueño el 07/12/2026 (DEC-COM-175); es el único texto nuevo de ese cambio.
   "compras.factura.motivo_de_la_diferencia": {
     porDefecto: "Motivo de la diferencia",

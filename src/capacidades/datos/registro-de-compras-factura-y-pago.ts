@@ -18,6 +18,8 @@ const DE_PAGAR_UNA_FACTURA = (para: string): Proposito => ({
     "Pedernal-docs, brief `PR-8-pago-de-una-factura.md` de Compras (rama de planificación de la Ola 1) y maqueta `compra-pago.html` (aceptada por delegación, DDD:187 y 188); quién: gerente y administrador (comprobantes_de_proveedor.pagar y anular_pago); el efectivo siempre sale de una caja abierta (dueño, 16/11/2026, 3A)",
 });
 
+const SELECTOR_DE_PUNTO_DE_VENTA =
+  "apps/web/ui/plantillas/compras/SelectorDePuntoDeVenta.cliente.tsx";
 const BLOQUE_DE_FACTURA = "apps/web/ui/plantillas/compras/nueva/BloqueDeFactura.cliente.tsx";
 const REGISTRAR_COMPRA_CON_FACTURA = [
   "recepciones.registrar",
@@ -138,7 +140,7 @@ export const DATOS_DE_COMPRAS_FACTURA_Y_PAGO = {
         "Punto de venta impreso en la factura del gasto; tiene que estar declarado en la ficha del proveedor (lo valida el servidor).",
       ),
     ],
-    consumidores: [BLOQUE_DE_FACTURA, FORMULARIO_DE_NOTA, NUEVO_GASTO],
+    consumidores: [SELECTOR_DE_PUNTO_DE_VENTA],
     ponerPor: [...REGISTRAR_COMPRA_CON_FACTURA, ...REGISTRAR_UNA_NOTA, ...REGISTRAR_UN_GASTO],
     requiere: REQUIERE_COMPRAS,
   },

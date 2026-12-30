@@ -15,6 +15,10 @@ import {
   registrarNotaDeCreditoAccion,
   registrarNotaDeDebitoAccion,
 } from "../../../../../../acciones-de-notas";
+import {
+  darDeAltaPuntoDeVentaAccion,
+  puntosDeVentaDelProveedorAccion,
+} from "../../../../../../acciones-de-punto-de-venta";
 
 type PropsDePagina = Readonly<{
   params: Promise<{ id: string }>;
@@ -42,6 +46,11 @@ export default async function PaginaDeCargarUnaNota({ params, searchParams }: Pr
         clase === "credito" ? await cargarLasDevolucionesPorCubrir(contexto, id) : [];
       return (
         <FormularioDeCargarNota
+          puntosDeVenta={{
+            cargar: puntosDeVentaDelProveedorAccion,
+            darDeAlta: darDeAltaPuntoDeVentaAccion,
+          }}
+          proveedorId={previo.dato.proveedorId}
           devolucionesPorCubrir={porCubrir.map((d) => ({
             devolucionId: d.devolucionId,
             etiqueta: `${textosDeDevoluciones().devolucion} ${String(d.numero)} · ${formatearFecha(d.fechaNegocio)}`,

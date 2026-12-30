@@ -159,7 +159,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await pagina.getByRole("combobox", { name: "Agregar producto" }).pressSequentially("Harina");
     await pagina.getByRole("option", { name: /Harina/ }).click();
     await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
-    await pagina.getByLabel("Punto de venta").fill("5");
+    await pagina.getByLabel("Punto de venta").selectOption("5");
     await pagina.getByLabel("Número").fill("1187");
     await pagina.getByLabel("Fecha de la factura").fill("2026-11-20");
     await pagina.getByLabel("CUIT").fill(cuit);
@@ -395,7 +395,7 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Distribuidora");
     await pagina.getByRole("option", { name: /Distribuidora Central/ }).click();
     await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
-    await pagina.getByLabel("Punto de venta").fill("5");
+    await pagina.getByLabel("Punto de venta").selectOption("5");
     await pagina.getByLabel("Número").fill("2001");
     await pagina.getByLabel("Fecha de la factura").fill("2026-11-22");
     await pagina.getByLabel("Rubro 1", { exact: true }).selectOption({ label: "Electricidad" });

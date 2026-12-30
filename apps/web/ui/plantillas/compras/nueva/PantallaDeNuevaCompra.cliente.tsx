@@ -18,6 +18,7 @@ import {
   conRenglon,
   idSiguiente,
   opcionesDeLosProductos,
+  opcionesDeLosProveedores,
   renglonNuevo,
   renglonesParaCotizar,
   resumenDeRenglon,
@@ -54,6 +55,7 @@ export type { PropsDePantallaDeNuevaCompra };
 export function PantallaDeNuevaCompra({
   textos,
   hoy,
+  puntosDeVenta,
   buscarProductos,
   buscarProveedores,
   avisoDeCbu,
@@ -134,14 +136,9 @@ export function PantallaDeNuevaCompra({
   }, [recepcionId, irA, recepcion]);
 
   /** Cualquier cambio de lo escrito descarta el resultado anterior (un rechazo): el próximo toque es otro intento. */
-  const editado = () => {
-    envio.reiniciar();
-  };
+  const editado = () => envio.reiniciar();
 
-  const opcionesDeProveedor = (proveedores.dato?.proveedores ?? []).map((p) => ({
-    valor: p.id,
-    etiqueta: p.nombre,
-  }));
+  const opcionesDeProveedor = opcionesDeLosProveedores(proveedores.dato?.proveedores ?? []);
   const opcionesDeProducto = useMemo(
     () => opcionesDeLosProductos(productos.dato?.productos ?? [], renglones),
     [productos.dato, renglones],
@@ -322,6 +319,8 @@ export function PantallaDeNuevaCompra({
 
       {conFactura ? (
         <BloqueDeFactura
+          puntosDeVenta={puntosDeVenta}
+          proveedorId={proveedor?.id ?? null}
           factura={factura}
           alCambiar={(nueva) => {
             setFactura(nueva);

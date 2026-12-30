@@ -19,6 +19,7 @@ import {
   type DatosDeDocumento,
   type DocumentoDeParte,
 } from "./dominio/documento";
+import type { DatosParaReceptor } from "./dominio/receptor-sugerido";
 import type { NaturalezaDeParte } from "./dominio/estados";
 import type { RolDeParte } from "./dominio/roles";
 import type { CambioDeContacto } from "./persistencia/cambios-de-contacto";
@@ -82,6 +83,12 @@ export interface DirectorioDePartes {
     parteId: string,
     cambiadosDesde: Date,
   ): Promise<ContactosDeParte | null>;
+  /** Los datos para proponer a esa parte como receptora de una factura, o `null` si no existe en la empresa. No exige rol ni permiso, que es de quien llama. */
+  datosParaReceptor(
+    tx: Pick<TxDeClientes, "partes">,
+    empresa: EmpresaId,
+    parteId: string,
+  ): Promise<DatosParaReceptor | null>;
   /** La parte de la empresa, activa y con el rol que se exige, o el motivo por el que no sirve. */
   parteParaOperacion(
     tx: Pick<TxDeClientes, "partes">,
@@ -121,6 +128,18 @@ export function crearDirectorioDePartes(): DirectorioDePartes {
         email: parte.email,
         telefono: parte.telefono,
         cambios: await tx.partes.contactosCambiadosDesde(empresa, parte.id, cambiadosDesde),
+      };
+    },
+    async datosParaReceptor(tx, empresa, parteId) {
+      if (!esUuid(parteId)) return null;
+      const p = await tx.partes.obtener(empresa, parteId);
+      if (p === null || p.estado === "ANONIMIZADA") return null;
+      return {
+        naturaleza: p.naturaleza,
+        nombre: p.nombre,
+        apellido: p.apellido,
+        documento: p.documento,
+        condicionIva: p.condicionIva,
       };
     },
     async parteParaOperacion(tx, empresa, parteId, exigirRol) {
