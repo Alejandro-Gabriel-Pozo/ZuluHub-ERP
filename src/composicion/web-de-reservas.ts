@@ -1,3 +1,4 @@
+import { crearResolucionDeSenaDeReservas } from "./resolucion-de-sena-de-reservas";
 import {
   armarCargarPoliticaDeCancelacion,
   crearCasosDeUsoDeReservas,
@@ -30,6 +31,10 @@ export function armarWebDeReservas({ conexiones, reglas }: BaseDeWeb) {
     /** Devolver una seña, total o en partes, desde la cuenta de la estadía. */
     devolucionDeCobroDeReservas: perezoso(() =>
       crearDevolucionDeCobroDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    /** Retener la seña de una cancelada o dejarla a favor, y anular esa resolución. */
+    resolucionDeSenaDeReservas: perezoso(() =>
+      crearResolucionDeSenaDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
     /** La política de cancelación de una sucursal (0313): cargar una versión nueva. */
     politicaDeCancelacion: perezoso(() => ({
