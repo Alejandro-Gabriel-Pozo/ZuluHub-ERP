@@ -68,6 +68,8 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     ).default as { dominios: Array<{ host: string }>; plan: Record<string, unknown> };
     const archivo = {
       ...archivoReal,
+      // La fecha de corte del hotel todavía no está decidida: acá va una de prueba (el alta lleva cuenta corriente).
+      fechaDeCorte: "2026-12-01",
       // El alta corre ANTES de que el módulo exista en el plan: todos los disponibles menos los que se piden (y los que dependen de ellos).
       plan: {
         ...archivoReal.plan,
@@ -240,7 +242,8 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     expect(await auditorias()).toBe(auditoriasPrevias);
     expect(await versiones()).toBe(versionesAntes);
     expect(await asignaciones()).toBe(asignacionesAntes);
-    expect(await ajustes()).toBe(0);
+    // Solo los dos que dejó el alta (llave de cargar facturas a cuenta y fecha de corte): «activar» no suma ninguno.
+    expect(await ajustes()).toBe(2);
     const PREFIJO = "Para confirmar, corré «aplicar» con los módulos: ";
     const seleccion = salida.find((l) => l.startsWith(PREFIJO))?.slice(PREFIJO.length) ?? "";
     expect(seleccion, salida.join("\n")).not.toBe("");
@@ -256,12 +259,12 @@ describe.skipIf(base === null)("activar módulos de un cliente de punta a punta"
     expect(await n("select count(*) as n from modulo_de_empresa where activo")).toBe(
       listaCerradaDeModulos().length,
     );
-    expect(await ajustes()).toBe(0);
+    expect(await ajustes()).toBe(2);
     // Con todo activo, «todo» y «ver» siguen sin escribir.
     const auditoriasFinales = await auditorias();
     expect(await correr("todo", "")).toBe(0);
     expect(await correr("ver", ""), salida.join("\n")).toBe(0);
     expect(await auditorias()).toBe(auditoriasFinales);
-    expect(await ajustes()).toBe(0);
+    expect(await ajustes()).toBe(2);
   });
 });
