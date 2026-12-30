@@ -193,4 +193,14 @@ export const TEXTOS_DE_EMITIR_Y_ANULAR: Readonly<Partial<Record<ClaveDeTexto, Te
     [`${PLANTILLAS}useACuentaDeLaFactura.cliente.tsx`],
     ["fiscal.pantalla.emitir_importe_a_cuenta", "fiscal.pantalla.emitir_sin_cuenta_corriente"],
   ),
+  ...declarar(
+    {
+      decidio:
+        "el dueño, 29/12/2026 (DEC-CCL-047): «Esta factura no suma deuda en la cuenta del cliente.»",
+      donde:
+        "Pedernal-docs, acta A-111, C10 (copia en arquitectura/decisiones/autorizaciones-del-dueno.md)",
+    },
+    [`${PLANTILLAS}useACuentaDeLaFactura.cliente.tsx`],
+    ["fiscal.pantalla.aviso_no_suma_deuda"],
+  ),
 };
