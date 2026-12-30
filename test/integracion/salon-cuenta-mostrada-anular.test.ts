@@ -11,7 +11,7 @@ import {
   type EscenarioDeVentas,
 } from "./ventas-apoyo";
 
-/** DEC-CAJ-181: con la cuenta ya mostrada, sacar algo pide `cuentas.anular_mostrada` (gerente y administrador); la regla vive en el servidor. */
+/** DEC-CAJ-182: con la cuenta ya mostrada, sacar algo pide `cuentas.anular_mostrada` (gerente y administrador); la regla vive en el servidor. */
 const base = inject("baseDePruebas");
 
 describe.skipIf(base === null)("sacar algo de una cuenta ya mostrada", () => {

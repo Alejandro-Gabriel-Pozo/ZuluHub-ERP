@@ -12,7 +12,7 @@ export const PERMISOS_DE_VENTAS = {
   "cuentas.cerrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.anular_linea": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.anular": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
-  // Dueño, 30/12/2026 (DEC-CAJ-181): con la cuenta mostrada, quitar lo hace quien tiene este permiso; el operador no.
+  // Dueño, 30/12/2026 (DEC-CAJ-182): con la cuenta mostrada, quitar lo hace quien tiene este permiso; el operador no.
   "cuentas.anular_mostrada": ["GERENTE", "ADMINISTRADOR"],
   "tickets.cobrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "tickets.corregir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],

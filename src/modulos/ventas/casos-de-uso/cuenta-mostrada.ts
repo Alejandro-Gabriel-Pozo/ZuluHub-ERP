@@ -17,7 +17,7 @@ export type QuienSaca =
   | Readonly<{ motivoDelSistema: MotivoDelSistema; motivo?: never; reglas?: never }>;
 
 /**
- * Con la cuenta ya mostrada, sacar algo pide `cuentas.anular_mostrada` (DEC-AUD-009, DEC-CAJ-181). La pregunta se hace DENTRO de la transacción serializable que anula: mostrarla a la vez no se cuela. Lo que
+ * Con la cuenta ya mostrada, sacar algo pide `cuentas.anular_mostrada` (DEC-AUD-009, DEC-CAJ-182). La pregunta se hace DENTRO de la transacción serializable que anula: mostrarla a la vez no se cuela. Lo que
  * mueve el sistema (unir, dividir, liberar) no pasa por acá.
  */
 export async function exigirPermisoSiEstaMostrada(

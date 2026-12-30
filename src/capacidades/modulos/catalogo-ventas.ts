@@ -21,7 +21,7 @@ export const MODULO_DE_VENTAS = {
     "cuentas.cerrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "cuentas.anular_linea": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "cuentas.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
-    // Con la cuenta ya mostrada, sacar algo pide este permiso además (DEC-CAJ-181).
+    // Con la cuenta ya mostrada, sacar algo pide este permiso además (DEC-CAJ-182).
     "cuentas.anular_mostrada": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "tickets.cobrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "tickets.corregir": { capacidad: null, efecto: "COMPLETA_CIERRA" },

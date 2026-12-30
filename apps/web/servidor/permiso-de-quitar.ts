@@ -4,7 +4,7 @@ import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 
-/** Sacar algo de una cuenta ya mostrada sin el permiso se dice con su nombre, para saber a quién pedírselo (DEC-PAN-138, DEC-CAJ-181). `accion` es la propia de la operación. */
+/** Sacar algo de una cuenta ya mostrada sin el permiso se dice con su nombre, para saber a quién pedírselo (DEC-PAN-138, DEC-CAJ-182). `accion` es la propia de la operación. */
 export async function conElPermisoDeQuitar<D>(
   contexto: ContextoOperativo,
   accion: ClaveAccion,
