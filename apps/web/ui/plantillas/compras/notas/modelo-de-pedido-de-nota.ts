@@ -1,3 +1,9 @@
+import {
+  alicuotasConIva,
+  IVA_IMPRESO_VACIO,
+  ivaImpresoParaElServidor,
+  type IvaImpresoEscrito,
+} from "../modelo-de-iva-impreso";
 import { periodoParaElServidor } from "../modelo-de-periodo";
 import {
   MOTIVO_VACIO,
@@ -31,6 +37,8 @@ export type NotaEscrita = Readonly<{
   totalSegunNota: string;
   /** El motivo de la diferencia con el total del papel (COM-02b): la nota no cotiza, así que el campo aparece cuando el servidor lo pide al guardar. */
   motivo: MotivoEscrito;
+  /** El IVA tal como está impreso, si la persona lo escribe (A-68). */
+  ivaImpreso: IvaImpresoEscrito;
 }>;
 
 /**
@@ -48,8 +56,13 @@ export function notaVacia(alicuotasDeLaFactura: readonly string[]): NotaEscrita 
     importes: [{ id: 1, alicuota: otras.length === 0 ? (unica ?? "") : "", neto: "" }],
     totalSegunNota: "",
     motivo: MOTIVO_VACIO,
+    ivaImpreso: IVA_IMPRESO_VACIO,
   };
 }
+
+/** Las alícuotas con IVA de los importes de la nota; una B o C no discrimina. */
+export const alicuotasDeLaNota = (nota: NotaEscrita): readonly string[] =>
+  discriminaIvaLaNota(nota.tipo) ? alicuotasConIva(nota.importes.map((i) => i.alicuota)) : [];
 
 /** La huella de lo que entra en la cuenta de la nota (tipo, importes y total): con otro contenido el motivo de la diferencia ya no vale. */
 export const huellaDeLaNota = (nota: NotaEscrita): string =>
@@ -75,6 +88,7 @@ export type PedidoDeNota = Readonly<{
     totalSegunNota: string;
     /** Solo cuando el servidor ya lo pidió para este contenido y la persona lo escribió. */
     motivoDeLaDiferencia?: string;
+    ivaImpreso?: ReturnType<typeof ivaImpresoParaElServidor>["ivaImpreso"];
   }>;
 }>;
 
@@ -112,6 +126,7 @@ export function armarElPedidoDeNota(
         neto: i.neto,
       })),
       totalSegunNota: nota.totalSegunNota,
+      ...ivaImpresoParaElServidor(nota.ivaImpreso, alicuotasDeLaNota(nota)),
       ...(motivo === null ? {} : { motivoDeLaDiferencia: motivo }),
     },
   };

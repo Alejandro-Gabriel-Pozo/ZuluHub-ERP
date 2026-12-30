@@ -16,6 +16,7 @@ import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
 import { comoRegistro } from "../facturas/apoyo-de-facturas";
+import { CamposDelIvaImpreso } from "../CamposDelIvaImpreso.cliente";
 import { CampoDelMotivoDeLaDiferencia } from "../CampoDelMotivoDeLaDiferencia.cliente";
 import { esPedidoDelMotivo } from "../modelo-del-motivo-de-la-diferencia";
 import {
@@ -31,6 +32,7 @@ import {
   ALICUOTAS_DE_LA_NOTA,
   notaVacia,
   armarElPedidoDeNota,
+  alicuotasDeLaNota,
   discriminaIvaLaNota,
   huellaDeLaNota,
   type NotaEscrita,
@@ -225,6 +227,14 @@ export function FormularioDeCargarNota({
         ) : (
           <Texto>{textos.sinIvaDiscriminado}</Texto>
         )}
+        <CamposDelIvaImpreso
+          alicuotas={alicuotasDeLaNota(nota)}
+          valor={nota.ivaImpreso}
+          alCambiar={(ivaImpreso) => {
+            cambiar({ ivaImpreso });
+          }}
+          textos={textos}
+        />
         <CampoImporte
           dato="total-segun-la-factura"
           etiqueta={textos.totalDeLaNota}

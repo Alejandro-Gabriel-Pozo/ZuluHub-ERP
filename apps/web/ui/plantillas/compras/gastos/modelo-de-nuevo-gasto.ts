@@ -1,3 +1,9 @@
+import {
+  alicuotasConIva,
+  IVA_IMPRESO_VACIO,
+  ivaImpresoParaElServidor,
+  type IvaImpresoEscrito,
+} from "../modelo-de-iva-impreso";
 import { periodoParaElServidor } from "../modelo-de-periodo";
 import {
   PERCEPCIONES_VACIAS,
@@ -41,6 +47,8 @@ export type GastoEscrito = Readonly<{
   cuit: string;
   /** El motivo de la diferencia con el total del papel (COM-02b): solo se ve y sale cuando el servidor lo pide. */
   motivo: MotivoEscrito;
+  /** El IVA tal como está impreso, si la persona lo escribe (A-68). */
+  ivaImpreso: IvaImpresoEscrito;
   renglones: readonly RenglonDeGastoEscrito[];
   porcentajes: Readonly<Record<string, string>>;
 }>;
@@ -67,6 +75,7 @@ export const GASTO_VACIO: GastoEscrito = {
   totalSegunFactura: "",
   cuit: "",
   motivo: MOTIVO_VACIO,
+  ivaImpreso: IVA_IMPRESO_VACIO,
   renglones: [renglonDeGastoNuevo(1)],
   porcentajes: {},
 };
@@ -95,6 +104,13 @@ const imputacionesEscritas = (gasto: GastoEscrito) =>
       porcentaje,
     }));
 
+/** Las alícuotas con IVA de los renglones del gasto. */
+export const alicuotasDelGasto = (gasto: GastoEscrito): readonly string[] =>
+  alicuotasConIva(gasto.renglones.map((r) => aLaAlicuota(gasto, r)));
+
+const ivaImpresoDelGasto = (gasto: GastoEscrito) =>
+  ivaImpresoParaElServidor(gasto.ivaImpreso, alicuotasDelGasto(gasto));
+
 /** Lo que se manda a `cotizarGasto`; `null` mientras falta algo (nada que mostrar todavía). Las percepciones sin importe no salen. */
 export function gastoParaCotizar(gasto: GastoEscrito) {
   if (
@@ -114,6 +130,7 @@ export function gastoParaCotizar(gasto: GastoEscrito) {
     })),
     percepciones: percepcionesParaElServidor(gasto.percepciones),
     totalSegunFactura: gasto.totalSegunFactura,
+    ...ivaImpresoDelGasto(gasto),
   };
 }
 
@@ -173,6 +190,7 @@ export function armarElPedidoDelGasto(
       percepciones: percepcionesParaElServidor(gasto.percepciones),
       totalSegunFactura: gasto.totalSegunFactura,
       cuitDelProveedor: pideCuit ? gasto.cuit : null,
+      ...ivaImpresoDelGasto(gasto),
       ...(motivo === null ? {} : { motivoDeLaDiferencia: motivo }),
       imputaciones,
     },

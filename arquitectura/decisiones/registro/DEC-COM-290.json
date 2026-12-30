@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-290",
+  "fecha": "2026-12-30",
+  "quien": "dueño",
+  "tipo": "DINERO",
+  "estado": "CONFIRMADA",
+  "decision": "Se guarda siempre el IVA impreso y la deuda es el total del papel; si se aparta del calculado más que la tolerancia, avisa, pide motivo y deja seguir.",
+  "que_cambia": "Tolerancia por alícuota: un peso o un diez milésimo, lo mayor. Se computa hasta el neto por la alícuota; el resto es no computable. Provisorio, sujeto al contador.",
+  "donde": "Actas A-68 (respuesta provisoria del 25/12) y A-116 52a; Padre 29/12: «IVA impreso se construye»."
+}

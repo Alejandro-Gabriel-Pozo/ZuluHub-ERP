@@ -219,7 +219,7 @@ describe.skipIf(base === null)(
         { accion: "NUMERO_DE_COMPROBANTE_RESERVADO", n: "1" },
         { accion: "SERIE_BLOQUEADA", n: "1" },
       ]);
-      // Un solo intento de autorizar y una sola consulta del último autorizado.
+      // Un solo intento de autorizar, una sola consulta de ese número y una sola del último autorizado.
       expect(
         await filas(
           `select operacion, desenlace, count(*)::text as n from intento_arca where empresa_id = $1
@@ -229,6 +229,7 @@ describe.skipIf(base === null)(
         contexto,
       ).toEqual([
         { operacion: "AUTORIZAR", desenlace: "RECHAZADO", n: "1" },
+        { operacion: "CONSULTAR", desenlace: "ENCONTRADO", n: "1" },
         { operacion: "ULTIMO_AUTORIZADO", desenlace: "RESPONDIDO", n: "1" },
       ]);
     }

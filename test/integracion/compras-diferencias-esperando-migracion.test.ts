@@ -141,7 +141,7 @@ describe.skipIf(base === null)(
       }
     });
 
-    it("una factura con crédito fiscal parcial no puede dar una diferencia: la conciliación se rechaza con iva_parcial (no cae en NETO en silencio)", async () => {
+    it("una factura con crédito fiscal parcial (IVA impreso mayor que el computable, 0332) da la diferencia comparando el neto", async () => {
       const x = await armar();
       const r = valorDe(
         await x.m.casos.registrarRecepcion(x.e.operador, {
@@ -189,7 +189,7 @@ describe.skipIf(base === null)(
           },
         }),
       ).comprobanteId;
-      // El crédito parcial no se puede cargar por la aplicación: se fuerza por SQL del dueño.
+      // El crédito parcial se fuerza por SQL del dueño: acá solo se mira la base de comparación.
       await x.m.dueno.query(
         "alter table comprobante_de_proveedor disable trigger comprobante_estado",
       );
@@ -210,13 +210,13 @@ describe.skipIf(base === null)(
           { lineaDeFactura: 1, recepcionId: r.recepcionId, lineaDeRecepcion: 1, cantidad: "9600" },
         ],
       });
-      // Un error explícito y tipado, no un 500 genérico (límite conocido: esa factura no se puede conciliar hasta decidir cómo se mide su crédito parcial).
-      expect(r2).toEqual({ ok: false, error: "FACTURA_CON_CREDITO_FISCAL_PARCIAL" });
+      expect(r2.ok).toBe(true);
       expect(
-        await x.m.contar("select count(*) as n from diferencia_de_compra where empresa_id = $1", [
-          x.e.empresa,
-        ]),
-      ).toBe(0);
+        await x.m.filas<{ base: string }>(
+          "select base_de_comparacion as base from diferencia_de_compra where empresa_id = $1",
+          [x.e.empresa],
+        ),
+      ).toEqual([{ base: "NETO" }, { base: "NETO" }]);
     });
 
     it("las transiciones: con documento solo por «esperando», esperando no resuelve sin cubrir, lo resuelto no se reabre y lo pedido solo cambia sin vínculo", async () => {

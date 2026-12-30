@@ -1,3 +1,8 @@
+import {
+  camposDeHuellaDelIvaImpreso,
+  leerIvaImpreso,
+  type EntradaDeIvaImpreso,
+} from "./iva-impreso";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
@@ -58,11 +63,14 @@ export type FacturaPedida = Readonly<{
   motivoDeCondicionDistinta?: string;
   /** El motivo de la diferencia con el total del papel (COM-02): solo lo trae lo que informó la persona; el servidor decide si corresponde (el tope de la diferencia). */
   motivoDeLaDiferencia?: string;
+  /** El IVA tal como está impreso, por alícuota; solo si la persona lo escribió. */
+  ivaImpreso?: EntradaDeIvaImpreso;
   /** Lo que la persona confirmó tras un aviso; no entra en la huella. */
   confirmado?: ConfirmacionesDeCarga;
 }>;
 
 export type ErrorDeFactura =
+  | "IVA_IMPRESO_INVALIDO"
   | "TIPO_DE_COMPROBANTE_INVALIDO"
   | "PUNTO_DE_VENTA_INVALIDO"
   | "NUMERO_DE_COMPROBANTE_INVALIDO"
@@ -148,6 +156,8 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
   if (motivo === undefined) return err("MOTIVO_REQUERIDO");
   const motivoDif = leerMotivoDeLaDiferencia(f["motivoDeLaDiferencia"]);
   if (motivoDif === undefined) return err("MOTIVO_REQUERIDO");
+  const ivaImpreso = leerIvaImpreso(f["ivaImpreso"]);
+  if (ivaImpreso === undefined) return err("IVA_IMPRESO_INVALIDO");
   const confirmado = leerConfirmaciones(f["confirmado"]);
   if (confirmado === undefined) return err("RENGLONES_INVALIDOS");
   return ok({
@@ -164,6 +174,7 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
     ...(periodo === null ? {} : { periodo }),
     ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
     ...(motivoDif === null ? {} : { motivoDeLaDiferencia: motivoDif }),
+    ...(ivaImpreso === null ? {} : { ivaImpreso }),
     ...(confirmado === null ? {} : { confirmado }),
   });
 }
@@ -234,6 +245,7 @@ export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuell
     ...(f.motivoDeLaDiferencia === undefined
       ? []
       : [`motivo-de-diferencia:${f.motivoDeLaDiferencia}`]),
+    ...camposDeHuellaDelIvaImpreso(f.ivaImpreso),
   ];
 }
 
