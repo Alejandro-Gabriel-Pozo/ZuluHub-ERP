@@ -51,6 +51,16 @@ vi.mock("../../apps/web/servidor/facturacion", () => ({
     return Promise.resolve(lectura.respuesta);
   },
 }));
+// Los botones de un comprobante trabado (resincronizar, reintentar, descartar): sus acciones son de servidor y el ruteo es del navegador.
+vi.mock("../../apps/web/app/s/app/acciones-de-facturacion", () => ({
+  descartarComprobanteAccion: vi.fn(),
+  reintentarComprobanteAccion: vi.fn(),
+  resincronizarSerieAccion: vi.fn(),
+}));
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 // La guarda real (`pantallaDeOperacion`) y el armazón real: solo se simula lo externo, la sesión, la puerta y la empresa.
 vi.mock("../../apps/web/servidor/sesion", () => ({
   // Sin lecturas compartidas: cada consulta abre la suya (la página las pide igual).
@@ -252,4 +262,38 @@ describe("la página del detalle: el botón «Anular con nota de crédito»", ()
       expect(await html(ID)).not.toContain(BOTON);
     },
   );
+});
+
+describe("los botones de un comprobante trabado (dueño, 29/12/2026)", () => {
+  const boton = (marcado: string, nombre: string) =>
+    [...marcado.matchAll(/<button\b[^>]*>(?:(?!<\/button>).)*<\/button>/g)]
+      .map((m) => m[0])
+      .find((b) => b.replace(/<[^>]+>/g, "") === nombre);
+  const conDetalle = (cambios: Partial<typeof base>) => {
+    lectura.respuesta = { ok: true, dato: { ...base, ...cambios } };
+    return html(ID);
+  };
+
+  it("pendiente y con los permisos: «Reintentar» y «Descartar», sin «Resincronizar»", async () => {
+    permisos.acciones = ["comprobantes.ver", "comprobantes.reintentar", "comprobantes.descartar"];
+    const marcado = await conDetalle({ estado: "PENDIENTE" });
+    expect(boton(marcado, "Reintentar")).not.toContain("disabled");
+    expect(boton(marcado, "Descartar")).not.toContain("disabled");
+    expect(boton(marcado, "Resincronizar")).toBeUndefined();
+  });
+
+  it("sin el permiso, apagados y diciendo cuál pedir", async () => {
+    permisos.acciones = ["comprobantes.ver"];
+    const marcado = await conDetalle({ estado: "PENDIENTE" });
+    expect(boton(marcado, "Descartar")).toContain("disabled");
+    expect(marcado).toContain("permiso");
+  });
+
+  it("autorizado: ninguno", async () => {
+    permisos.acciones = ["comprobantes.ver", "comprobantes.reintentar", "comprobantes.descartar"];
+    const marcado = await conDetalle({ estado: "AUTORIZADO" });
+    for (const nombre of ["Reintentar", "Descartar", "Resincronizar"]) {
+      expect(boton(marcado, nombre)).toBeUndefined();
+    }
+  });
 });

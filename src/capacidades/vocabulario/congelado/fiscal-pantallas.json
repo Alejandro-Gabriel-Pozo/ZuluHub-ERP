@@ -384,6 +384,20 @@
   "fiscal.pantalla.detalle_anular": {
     "porDefecto": "Anular con nota de crédito"
   },
+  "fiscal.pantalla.accion_resincronizar": {
+    "porDefecto": "Resincronizar",
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-FIS-138"
+    }
+  },
+  "fiscal.pantalla.accion_descartar": {
+    "porDefecto": "Descartar",
+    "usos": "pendiente",
+    "fuente": {
+      "decision": "DEC-FIS-138"
+    }
+  },
   "fiscal.pantalla.detalle_anular_motivo": {
     "porDefecto": "Solo se anula una factura o una nota de débito Autorizada.",
     "largoMaximo": 120

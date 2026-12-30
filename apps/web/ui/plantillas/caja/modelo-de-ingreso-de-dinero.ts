@@ -32,6 +32,8 @@ export type IngresoListado = Readonly<{
   propioDeHoy?: boolean;
   /** Es el cobro de una estadía: se gestiona desde la cuenta de la estadía, acá no se ofrece nada. */
   deReserva?: boolean;
+  /** Está en la cuenta de un cliente: se anula desde ahí. */
+  deCuentaCorriente?: boolean;
   /** Lo devuelto hasta ahora; `"0.00"` si nada. */
   devuelto: Readonly<{ monto: string }>;
   medios: readonly Readonly<{
@@ -111,6 +113,10 @@ export const tieneEfectivo = (ingreso: IngresoListado): boolean =>
 /** Anularlo pide el permiso de devolver: efectivo que no cargó hoy quien mira (DEC-CAJ-143 y DEC-CAJ-160). */
 export const pideDevolver = (ingreso: IngresoListado): boolean =>
   tieneEfectivo(ingreso) && ingreso.propioDeHoy !== true;
+
+/** Lo gestiona otra pantalla (la cuenta de la estadía o la del cliente): la lista no ofrece nada, porque el servidor lo rechazaría. */
+export const seGestionaAfuera = (ingreso: IngresoListado): boolean =>
+  ingreso.deReserva === true || ingreso.deCuentaCorriente === true;
 
 /** Si hay algo devuelto para mostrar. */
 export const tieneDevoluciones = (ingreso: IngresoListado): boolean =>

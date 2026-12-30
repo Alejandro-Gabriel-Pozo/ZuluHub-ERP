@@ -46,6 +46,10 @@ export type TxDeConsultasDeCaja = TxDeLecturaDeLaJornada &
       empresa: EmpresaId,
       ingresoIds: readonly string[],
     ) => Promise<ReadonlySet<string>>;
+    /** Qué ingresos respaldan un asiento vigente de cuenta corriente: desde Caja no se anulan ni se devuelven. */
+    ingresosConAsientoVigente?:
+      | ((empresa: EmpresaId, ingresoIds: readonly string[]) => Promise<ReadonlySet<string>>)
+      | undefined;
     arqueos: Pick<RepositorioDeArqueos, "deLaSesion" | "ultimoEfectivoContadoDeLaCaja">;
     mediosDePago: Pick<RepositorioDeMediosDePago, "listar">;
     cuentasDeCobro: Pick<RepositorioDeCuentasDeCobro, "listar">;

@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { ticketsPorCobranzaDeLaComposicion } from "../../src/composicion/cierre-de-caja";
+import { crearConsultasDeCaja } from "../../src/modulos/caja/publico";
 import { crearCajaParaCuentaCorriente } from "../../src/composicion/caja-para-cuenta-corriente";
 import { crearCobranzaACuenta } from "../../src/composicion/cobranza-a-cuenta";
 import { crearLecturaDeOrigenesDeCobros } from "../../src/composicion/origenes-de-cobros";
@@ -632,6 +634,23 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
       await m.dueno.query("alter table movimiento_caja enable trigger movimiento_caja_alta");
     }
     expect(await foto(e)).toBe(antes);
+  });
+
+  it("la cobranza a cuenta aparece en la lista de ingresos de Caja marcada: desde ahí no se anula ni se devuelve", async () => {
+    const c = await cliente();
+    await deuda(c);
+    const caja = await m.cajaAbierta(e, { fondo: "0.00" });
+    const r = valorDe(await cobrar(c, ["1000.00"], { caja }));
+    const lista = valorDe(
+      await crearConsultasDeCaja({
+        transacciones: m.entorno,
+        reglas: m.reglas,
+        tickets: ticketsPorCobranzaDeLaComposicion,
+      }).ingresosDeLaSesion(e.gerente, { sesionId: caja.sesionId }),
+    );
+    expect(lista.ingresos.map((i) => [i.id, i.deCuentaCorriente, i.deReserva])).toEqual([
+      [r.ingresoId, true, false],
+    ]);
   });
 
   it("la anulación común de Caja no toca el cobro de una cobranza a cuenta: MOVIMIENTO_CON_ORIGEN y no cambia nada", async () => {
