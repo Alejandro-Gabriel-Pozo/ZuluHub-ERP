@@ -43,6 +43,7 @@ export {
 export { bloquearCuentaYEstadia } from "./casos-de-uso/cuenta-en-tx";
 export {
   cargosAFacturarEnTx,
+  clienteDeLaEstadiaEnTx,
   facturacionDeEstadiaEnTx,
   registrarFacturacionDeEstadiaEnTx,
   senasDeLaEstadiaEnTx,

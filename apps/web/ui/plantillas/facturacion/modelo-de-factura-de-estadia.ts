@@ -39,6 +39,7 @@ export type EstadiaParaFacturar = Readonly<{
   /** La estadía ya tiene cobros: a cuenta corriente va lo que falta cobrar, sin preguntar el importe. */
   hayCobros?: boolean;
   senaConOtrosDatos?: string | null;
+  senaARehacer?: boolean;
 }>;
 
 export type Seleccion = Readonly<{ noches: readonly string[]; consumos: readonly string[] }>;
@@ -122,8 +123,14 @@ export function vistaDeLaRevisionDeLaEstadia(
     avisoDeSena:
       (estadia.senaConOtrosDatos ?? null) === null
         ? null
-        : texto(d, "fiscal.pantalla.sena_con_otros_datos", {
-            importe: formatearImporte(estadia.senaConOtrosDatos as string),
-          }),
+        : texto(
+            d,
+            estadia.senaARehacer === true
+              ? "fiscal.pantalla.sena_a_rehacer"
+              : "fiscal.pantalla.sena_con_otros_datos",
+            {
+              importe: formatearImporte(estadia.senaConOtrosDatos as string),
+            },
+          ),
   };
 }

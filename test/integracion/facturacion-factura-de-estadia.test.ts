@@ -472,13 +472,18 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       ...cambios,
     });
 
+  /** Una ARCA falsa por escenario: recuerda lo que ya autorizó, así el segundo comprobante de una serie sigue su número. */
+  const arcaDe = new WeakMap<Preparada, EmisionFalsa>();
+
   /** La ARCA falsa autoriza ese comprobante. */
   async function autorizar(p: Preparada, comprobanteId: string): Promise<void> {
+    const falsa = arcaDe.get(p) ?? new EmisionFalsa();
+    arcaDe.set(p, falsa);
     const entornoFiscal = crearEntornoDeFacturacion(m.propia.base, 2);
     try {
       const casos = casosDeFacturacion(
         entornoFiscal,
-        { HOMOLOGACION: new EmisionFalsa(), PRODUCCION: new EmisionFalsa() },
+        { HOMOLOGACION: falsa, PRODUCCION: falsa },
         new RelojDePrueba(p.alFacturar.ahora),
       );
       await casos.validarComprobante(
@@ -802,6 +807,11 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     ),
   });
 
+  const ofrecidas = async (p: Preparada) =>
+    valorDe(
+      await h.consultas.cuentaDeLaEstadia(p.alFacturar, { estadiaId: p.estadiaId }),
+    ).cobros.map((c) => c.sePuedeAnular);
+
   it("una seña facturada no se devuelve y una con algo devuelto no se factura; a la vez entra una sola", async () => {
     const devolver = async (p: Preparada, cobroId: string) => {
       const caja = await m.cajaAbierta(p.e, { fondo: "500.00" });
@@ -845,12 +855,16 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
   it("una seña facturada no se anula y una anulada no se factura; las dos cosas a la vez dejan una sola", async () => {
     const p = await preparar();
     const facturada = await senaFacturada(p, "500.00");
+    // Con factura, la cuenta no ofrece «Anular».
+    expect(await ofrecidas(p)).toEqual([false]);
     expect((await anular(p, facturada.cobroId)).ok).toBe(false);
     expect(await vivos(p)).toEqual({ facturas: 1, anuladas: 0 });
 
     const q = await preparar();
     const cobroId = await cobrarSena(q, "400.00");
+    expect(await ofrecidas(q)).toEqual([true]);
     valorDe(await anular(q, cobroId));
+    expect(await ofrecidas(q)).toEqual([false]);
     expect((await facturarSena(q, cobroId)).ok).toBe(false);
     expect(await vivos(q)).toEqual({ facturas: 0, anuladas: 1 });
 
@@ -1154,6 +1168,65 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       }),
     );
     expect(vista.descontado).toEqual([]);
+  });
+
+  const volverExento = (p: Preparada) =>
+    m.dueno.query("update parte set condicion_iva = 'EXENTO' where empresa_id = $1", [p.e.empresa]);
+  const huespedExento = {
+    nombre: "Huésped",
+    documento: { tipo: "CUIT", numero: "20304050609" },
+    condicionIva: "EXENTO",
+    domicilio: "San Martín 1",
+  };
+
+  it("la seña de un huésped exento no se factura sin identificarlo: así no queda una seña que la factura final no pueda descontar", async () => {
+    const p = await preparar();
+    await volverExento(p);
+    const cobroId = await cobrarSena(p, "500.00");
+    const antes = await comprobantesDe(p.e.empresa);
+    const [uno, dos] = await Promise.all([facturarSena(p, cobroId), facturarSena(p, cobroId)]);
+    for (const r of [uno, dos]) {
+      expect(error(r)).toEqual({ codigo: "RECEPTOR_INVALIDO", campo: "documento" });
+    }
+    expect(await comprobantesDe(p.e.empresa)).toBe(antes);
+    valorDe(await facturarSena(p, cobroId, { receptor: huespedExento }));
+    expect(await comprobantesDe(p.e.empresa)).toBe(antes + 1);
+  });
+
+  it("si el huésped resulta exento con la seña ya facturada sin nombre, se acredita entera y se factura de nuevo a su nombre", async () => {
+    const p = await preparar();
+    const sena = await senaFacturada(p, "500.00");
+    await volverExento(p);
+    const previa = () =>
+      previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+        estadiaId: p.estadiaId,
+        sucursalId: p.e.sucursal,
+        receptor: huespedExento,
+      });
+    expect(valorDe(await previa())).toMatchObject({
+      senaConOtrosDatos: "500.00",
+      senaARehacer: true,
+    });
+    // A una empresa identificada (no exenta) no se le pide rehacer nada: solo se avisa que no la descuenta.
+    expect(
+      valorDe(
+        await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+          estadiaId: p.estadiaId,
+          sucursalId: p.e.sucursal,
+          receptor: receptorInscripto,
+        }),
+      ),
+    ).toMatchObject({ senaConOtrosDatos: "500.00", senaARehacer: false });
+    expect((await acreditar(p, sena.comprobanteId, "500.00")).ok).toBe(true);
+    const [nota] = await m.filas(
+      "select id from comprobante where empresa_id = $1 and estado = 'PENDIENTE'",
+      [p.e.empresa],
+    );
+    await autorizar(p, nota?.["id"] as string);
+    const otra = valorDe(await facturarSena(p, sena.cobroId, { receptor: huespedExento }));
+    await autorizar(p, otra.comprobanteId);
+    valorDe(await emitir(p.alFacturar, p.entrada({ receptor: huespedExento })));
+    expect(await descontado(p)).toBe("500.00");
   });
 
   it("de otra empresa no se factura ni se descuenta la seña, y sin permiso no se factura", async () => {

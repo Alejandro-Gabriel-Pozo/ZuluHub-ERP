@@ -96,6 +96,11 @@
     "marcadores": ["importe"],
     "largoMaximo": 200
   },
+  "fiscal.pantalla.sena_a_rehacer": {
+    "porDefecto": "Hay {importe} de seña facturados sin identificar y este cliente tiene que ir identificado. Anulá la factura de la seña con una nota de crédito y facturala de nuevo a su nombre.",
+    "marcadores": ["importe"],
+    "largoMaximo": 200
+  },
   "fiscal.pantalla.pendientes_titulo": {
     "porDefecto": "Pendientes de facturar"
   },

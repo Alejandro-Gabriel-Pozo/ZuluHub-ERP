@@ -222,13 +222,21 @@ describe.skipIf(base === null)("composición web: declarar y anular el pago de u
     expect(await saldo(m.caja.sesionId)).toBe("7580.00");
   });
 
-  it("PISO DE CERO (DEC-CAJ-100): pagar en efectivo más de lo que hay en la caja llega a la pantalla con su motivo (CAJA_SIN_EFECTIVO_SUFICIENTE) y no deja pago ni egreso", async () => {
+  it("CAJA BAJO CERO (DEC-CAJ-169): pagar en efectivo más de lo que hay llega a la pantalla como aviso con el saldo, sin escribir; «Registrar igual» lo registra", async () => {
     const m = await armar();
-    const justa = await c.cajaAbierta(m.e, "1000.00");
-    const r = await declararElPago(d, m.e.gerente, enEfectivo(m.comprobanteId, justa.cajaId));
-    expect(r).toMatchObject({ ok: false, error: { codigo: "CAJA_SIN_EFECTIVO_SUFICIENTE" } });
+    const corta = await c.cajaAbierta(m.e, "1000.00");
+    const envio = enEfectivo(m.comprobanteId, corta.cajaId);
+    const r = await declararElPago(d, m.e.gerente, envio);
+    expect(r).toMatchObject({
+      ok: false,
+      error: { codigo: "CAJA_EFECTIVO_NEGATIVO_AVISA", parametros: { saldo: "-1420.00" } },
+    });
     expect(await pagos(m.comprobanteId)).toBe(0);
-    expect(await saldo(justa.sesionId)).toBe("1000.00");
+    expect(await saldo(corta.sesionId)).toBe("1000.00");
+    const confirmado = { ...envio, confirmaEfectivoNegativo: true };
+    expect(await declararElPago(d, m.e.gerente, confirmado)).toMatchObject({ ok: true });
+    expect(await pagos(m.comprobanteId)).toBe(1);
+    expect(await saldo(corta.sesionId)).toBe("-1420.00");
   });
 
   it("IDEMPOTENCIA: el mismo envío dos veces seguidas y también a la vez (doble toque) deja UN pago, UN egreso y UNA auditoría", async () => {

@@ -276,6 +276,10 @@ export function casosDeDevolverElCobroDeEstadia(): void {
         ),
       ).toBe("SENA_YA_APLICADA");
       expect(await retenido(devuelta)).toBe("90.00");
+      // La cuenta no ofrece «Anular» sobre lo que ya tiene algo devuelto.
+      expect((await cuenta(devuelta.estadiaId)).cobros.map((c) => c.sePuedeAnular)).toEqual([
+        false,
+      ]);
       // La base lo frena por sí misma, sin depender del libro ni del caso de uso.
       await expect(
         m.dueno.query(

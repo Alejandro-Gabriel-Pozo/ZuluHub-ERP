@@ -45,5 +45,6 @@ export function leerClientePropuesto(
 }
 
 /** ¿La norma obliga a identificar a ese cliente sin mirar el importe? (en letra B; lo decide fiscal). */
-export const esExentoONoAlcanzado = (cliente: ClientePropuesto | null): boolean =>
-  cliente?.condicionIva === "EXENTO" || cliente?.condicionIva === "IVA_NO_ALCANZADO";
+export const esExentoONoAlcanzado = (
+  cliente: Readonly<{ condicionIva?: unknown }> | null,
+): boolean => cliente?.condicionIva === "EXENTO" || cliente?.condicionIva === "IVA_NO_ALCANZADO";
