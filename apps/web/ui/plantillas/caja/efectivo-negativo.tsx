@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { CodigoDeCaja } from "../../../../../src/capacidades/experiencia/respuesta-de-caja";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { useEsperaTrasElAviso } from "../../patrones/useEsperaTrasElAviso";
 import { conImportesDeLaPantalla } from "../../patrones/importes-del-rechazo";
 import { Texto } from "../../primitivas/Texto";
 
@@ -10,8 +11,8 @@ export const CODIGO_DE_AVISO_DE_EFECTIVO = "CAJA_EFECTIVO_NEGATIVO_AVISA" satisf
 export type AvisoDeEfectivoNegativo = Readonly<{
   /** El servidor avisó sobre lo que sigue escrito: los botones son «Corregir» y «Registrar igual», y el próximo envío confirma. */
   activo: boolean;
-  /** Se llama en cada envío: lo que se confirma es lo que se vio. */
-  alEnviar: () => void;
+  /** Se llama en cada envío: lo que se confirma es lo que se vio. `false`: el aviso recién apareció y este toque no cuenta; no se envía. */
+  alEnviar: () => boolean;
   corregir: () => void;
   /** El rechazo a mostrar, con el importe como el resto de la pantalla; `null` si el aviso ya no corresponde. */
   rechazo: ErrorPublico | null;
@@ -32,13 +33,17 @@ export function useAvisoDeEfectivoNegativo(
   const [visto, setVisto] = useState<string | null>(null);
   const esDelAviso = rechazo?.codigo === CODIGO_DE_AVISO_DE_EFECTIVO;
   const activo = esDelAviso && visto === actual;
+  // Un doble toque o un Enter sostenido no confirma ni descarta lo que nadie llegó a leer (la misma espera de los demás avisos).
+  const enEspera = useEsperaTrasElAviso(activo ? rechazo : null);
   return {
     activo,
     alEnviar: () => {
+      if (activo && enEspera()) return false;
       setVisto(actual);
+      return true;
     },
     corregir: () => {
-      setVisto(null);
+      if (!enEspera()) setVisto(null);
     },
     rechazo: rechazo === null || (esDelAviso && !activo) ? null : conImportesDeLaPantalla(rechazo),
     indicacion: activo ? <Texto>{texto({}, "caja.aviso.revisa_el_importe")}</Texto> : null,
