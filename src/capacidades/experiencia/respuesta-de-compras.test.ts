@@ -38,6 +38,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_CAJA_NO_DISPONIBLE: "compras.error.caja_no_disponible",
       COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
       COMPRAS_DIFERENCIA_SIN_CONFIRMAR: "compras.error.diferencia_a_revisar",
+      COMPRAS_IVA_IMPRESO_SIN_MOTIVO: "compras.error.iva_impreso_sin_motivo",
       COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES:
         "compras.error.fecha_anterior_a_los_datos_fiscales",
       COMPRAS_DATOS_FISCALES_SIN_CARGAR: "compras.error.datos_fiscales_sin_cargar",
