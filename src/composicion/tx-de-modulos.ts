@@ -5,6 +5,11 @@ import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/trans
 import { armarAnonimizacionDePartesEnTx } from "./anonimizacion-de-partes";
 import { crearRepositoriosDeCatalogo } from "../modulos/catalogo/publico";
 import {
+  crearRepositorioDeInterruptores,
+  type EmpresasDb,
+  type RepositorioDeInterruptores,
+} from "../modulos/empresas/publico";
+import {
   crearRepositorioDeMotivos,
   type MotivosDb,
   type RepositorioDeMotivos,
@@ -60,6 +65,7 @@ import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-d
  * `Tx` angosta de cada módulo. Vive en su archivo para que `conexiones.ts` no pase el tope de líneas; cada módulo nuevo suma el suyo acá.
  */
 export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo> &
+  Readonly<{ interruptoresDeEmpresa: RepositorioDeInterruptores }> &
   Readonly<{ tiposPorSucursal: TiposPorSucursal }> &
   ReturnType<typeof crearRepositoriosDeVentas> &
   ReturnType<typeof crearRepositoriosDeStock> &
@@ -107,6 +113,7 @@ export function armarPiezasDeModulosEnTx(
   const catalogo = crearRepositoriosDeCatalogo(db);
   return {
     ...catalogo,
+    interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),
     roles: crearRepositorioDeRoles(db.withTables<IdentidadDb>()),
     ...crearRepositoriosDeVentas(db),
     ...crearRepositoriosDeStock(db),
