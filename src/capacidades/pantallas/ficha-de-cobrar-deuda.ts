@@ -20,10 +20,21 @@ const NOCHE: FuenteDeTexto = {
   donde: "arquitectura/decisiones/registro/DEC-CCL-035.json",
 };
 
+const RECEPCION: FuenteDeTexto = {
+  decidio: "el dueño, 29/12/2026 (A-119: «Que recepción aplique el saldo a favor»)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-052.json",
+};
+
+const DE_DISENO: FuenteDeTexto = {
+  decidio: "el orquestador, 29/12/2026 (dictamen de Diseño; va a la hoja del dueño)",
+  donde: "arquitectura/decisiones/registro/DEC-CCL-053.json",
+};
+
 export const FICHA_DE_COBRAR_DEUDA = {
   archivos: [
     "apps/web/app/s/app/(operacion)/caja/cobrar-deuda/page.tsx",
     "apps/web/app/s/app/(operacion)/caja/cobrar-deuda/[clienteId]/page.tsx",
+    "apps/web/app/s/app/(operacion)/caja/cobrar-deuda/[clienteId]/saldo-a-favor/page.tsx",
     "apps/web/app/s/app/acciones-de-cobrar-deuda.ts",
     "apps/web/servidor/cobrar-deuda.ts",
     "apps/web/ui/plantillas/cuenta-corriente/BuscadorDeDeudores.cliente.tsx",
@@ -35,7 +46,11 @@ export const FICHA_DE_COBRAR_DEUDA = {
     "apps/web/ui/plantillas/cuenta-corriente/textos-de-cobrar-deuda.ts",
     "apps/web/ui/plantillas/cuenta-corriente/useCobroDeDeuda.cliente.ts",
   ],
-  rutas: ["/caja/cobrar-deuda", "/caja/cobrar-deuda/[clienteId]"],
+  rutas: [
+    "/caja/cobrar-deuda",
+    "/caja/cobrar-deuda/[clienteId]",
+    "/caja/cobrar-deuda/[clienteId]/saldo-a-favor",
+  ],
   titulo: "cuenta_corriente.cobrar_deuda.titulo",
   acceso: "cuenta_corriente.cobrar_a_cuenta",
   botones: [
@@ -50,6 +65,12 @@ export const FICHA_DE_COBRAR_DEUDA = {
       texto: "cuenta_corriente.cobrar_deuda.titulo",
       hace: { envia: "cuenta_corriente.cobrar_a_cuenta" },
       sinPermiso: "APAGADO",
+    },
+    {
+      id: "aplicar-saldo-a-favor",
+      texto: "cuenta_corriente.saldo_a_favor.aplicar_titulo",
+      hace: { navega: "/caja/cobrar-deuda/[clienteId]/saldo-a-favor" },
+      sinPermiso: "AUSENTE",
     },
   ],
   estados: { ERROR: "GENERICO", SIN_PERMISO: "GENERICO" },
@@ -81,6 +102,18 @@ export const FICHA_DE_COBRAR_DEUDA = {
     "cuenta_corriente.cobrar_deuda.saldo_a_favor": {
       usos: ["aviso: el cliente tiene saldo a favor"],
       fuente: COBRAR_DEUDA,
+    },
+    "cuenta_corriente.saldo_a_favor.aplicar_titulo": {
+      usos: ["enlace a «Aplicar saldo a favor» cuando el cliente tiene saldo y se puede aplicar"],
+      fuente: RECEPCION,
+    },
+    "cuenta_corriente.cobrar_deuda.saldo_a_favor_para_aplicar": {
+      usos: ["aviso de saldo a favor para quien lo puede aplicar"],
+      fuente: DE_DISENO,
+    },
+    "cuenta_corriente.saldo_a_favor.tope": {
+      usos: ["aviso al aplicar: el importe pasa lo que queda del saldo a favor elegido"],
+      fuente: DE_DISENO,
     },
     "cuenta_corriente.cobrar_deuda.tope": {
       usos: ["modelo-de-cobrar-deuda.ts: se quiere cobrar más de lo que debe"],

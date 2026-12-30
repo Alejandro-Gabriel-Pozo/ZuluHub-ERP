@@ -11,6 +11,19 @@ import {
 } from "../../saldos_de_partes/publico";
 import type { TxDeCuentaCorriente } from "./contrato";
 
+/** Si quien actúa ve ese asiento: todas las sucursales de su distribución están en su alcance (lo que no es de ninguna sucursal, sí). La regla de visibilidad, una vez. */
+export async function asientoVisible(
+  tx: TxDeCuentaCorriente & TxDeSaldos,
+  contexto: ContextoOperativo,
+  asientoId: string,
+): Promise<boolean> {
+  const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+  const distribucion = await tx.asientos.distribucionDe(contexto.empresaId, asientoId);
+  return distribucion.every(
+    (r) => r.centroDeCosto === null || exigirSucursal(alcance, sucursalId(r.centroDeCosto)).ok,
+  );
+}
+
 /** Qué pasa con la deuda de sucursales que quien cobra no ve. Lo fija el código que llama, nunca un pedido. */
 export type AlcanceDeLaDeuda = "TODA_O_NADA" | "SOLO_LO_VISIBLE";
 

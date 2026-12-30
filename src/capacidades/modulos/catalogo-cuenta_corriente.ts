@@ -26,6 +26,7 @@ export const MODULO_DE_CUENTA_CORRIENTE = {
     // T1b (CC-013 del dueño, DEC-CCL-014): cobrar a cuenta cualquier importe (lo que sobra queda a favor), aplicar o deshacer un saldo a favor y anular una cobranza a cuenta.
     "cuenta_corriente.cobrar_a_cuenta": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuenta_corriente.aplicar_saldo_a_favor": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "cuenta_corriente.deshacer_saldo_a_favor": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuenta_corriente.anular_cobranza_a_cuenta": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuenta_corriente.compensar": { capacidad: null, efecto: "CREA_AMPLIA" },
   },

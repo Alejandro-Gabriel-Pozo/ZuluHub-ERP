@@ -324,8 +324,8 @@ const DEL_ADMINISTRADOR_DE_CUENTA_CORRIENTE = [
   "cuenta_corriente.ver",
   "cuenta_corriente.administrar",
   "cuenta_corriente.aprobar_exceso",
-  // T1b (CC-013 del dueño): aplicar o deshacer un saldo a favor y anular una cobranza a cuenta.
-  "cuenta_corriente.aplicar_saldo_a_favor",
+  // T1b (CC-013 del dueño): deshacer la aplicación de un saldo a favor y anular una cobranza a cuenta.
+  "cuenta_corriente.deshacer_saldo_a_favor",
   "cuenta_corriente.anular_cobranza_a_cuenta",
   // C (dueño, 18/12/2026): compensar las dos cuentas de una parte.
   "cuenta_corriente.compensar",
@@ -337,6 +337,8 @@ const DEL_OPERADOR_DE_CUENTA_CORRIENTE = [
   "cuenta_corriente.consultar_al_vender",
   // T1b (CC-013 del dueño): cobrar a cuenta lo hace también quien está en la caja.
   "cuenta_corriente.cobrar_a_cuenta",
+  // A-119 (dueño, 29/12/2026): recepción aplica el saldo a favor.
+  "cuenta_corriente.aplicar_saldo_a_favor",
 ] as const;
 
 /** E7 (spec §3.13, PP-2): los tres roles unen, dividen, cambian de mesa, envían a cocina e imprimen; el operador también mira mesas e impresoras. */
@@ -477,9 +479,9 @@ describe("la matriz rol → acciones (roles fijos, decisión 18)", () => {
     });
   });
 
-  it("hay 285 acciones (1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 46 de reservas (1 del cobro de la seña): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 42 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 9 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 3 de T1b y 1 de compensar de C)", () => {
+  it("hay 286 acciones (1 de quitar la factura T, 8 de presupuestos, 3 de la caja fuerte, 46 de reservas (1 del cobro de la seña): 10 del PR-1 de Reservas, 1 de la lista de tipos de la empresa, 3 de bloqueos, 8 de estadías, 3 del precio pactado, 3 de la cuenta de la estadía, 2 de consumos a la habitación, 10 de armados y camas y 5 de tarifas): 41 de empresa (5 de roles propios y su asignación, 1 de motivos), configuración fiscal y facturación, 46 de catálogo, carta y stock (34 de T0, 1 de CE0, 6 de lotes de E6 y 1 de los avisos de cobertura de consumo), 42 de caja, cierre y ventas (una de PR-S2, una de PR-E1, tres del servicio y una de C2), 50 de clientes y compras (una de tolerancias de las diferencias, una de rubros de gasto de GS-1, una de ver los rubros de GS-CAJA, tres de gastos de GS-2 una de GS-3 y una de la cuenta del proveedor de CP-5 y una de la cuenta bancaria del proveedor de 0281) y 17 de salón y comandas (una de cerrar una cuenta sin consumo) y 10 de cuenta corriente (2 de CC-1, 2 de CC-2, 1 de CC-5, 4 de T1b y 1 de compensar de C)", () => {
     const todas = Object.keys(PERMISOS_DE_EMPRESA);
-    expect(todas).toHaveLength(285);
+    expect(todas).toHaveLength(286);
     const porPrefijo = (prefijo: string) => todas.filter((a) => a.startsWith(`${prefijo}.`)).length;
     expect(porPrefijo("presupuestos")).toBe(8);
     expect([
@@ -906,7 +908,7 @@ describe("el guard con las reglas reales", () => {
 
   it("un módulo en desarrollo (cuenta_corriente en una copia del catálogo) da MODULO_EN_DESARROLLO a todos los roles, también sin rol, con el módulo activado", () => {
     const todosActivos = new Set<ClaveModulo>(Object.keys(CATALOGO_DE_MODULOS) as ClaveModulo[]);
-    expect(ACCIONES_DE_CUENTA_CORRIENTE).toHaveLength(9);
+    expect(ACCIONES_DE_CUENTA_CORRIENTE).toHaveLength(10);
     for (const rol of [...ROLES_DE_EMPRESA, null]) {
       for (const accion of ACCIONES_DE_CUENTA_CORRIENTE) {
         expect(
@@ -953,7 +955,8 @@ describe("el guard con las reglas reales", () => {
       "cuenta_corriente.cargar_a_cuenta": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
       "cuenta_corriente.consultar_al_vender": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
       "cuenta_corriente.cobrar_a_cuenta": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
-      "cuenta_corriente.aplicar_saldo_a_favor": ["GERENTE", "ADMINISTRADOR"],
+      "cuenta_corriente.aplicar_saldo_a_favor": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
+      "cuenta_corriente.deshacer_saldo_a_favor": ["GERENTE", "ADMINISTRADOR"],
       "cuenta_corriente.anular_cobranza_a_cuenta": ["GERENTE", "ADMINISTRADOR"],
       "cuenta_corriente.compensar": ["GERENTE", "ADMINISTRADOR"],
     };
@@ -1123,5 +1126,22 @@ describe("el guard con catálogo, carta y stock como si estuvieran disponibles (
         ).toEqual(esperado);
       }
     }
+  });
+});
+
+describe("rol propio guardado con la acción vieja de saldo a favor (A-119)", () => {
+  it("conserva aplicar y pierde deshacer, que ahora es una acción aparte", () => {
+    const datos = {
+      rol: "OPERADOR" as const,
+      modulosActivos: new Set<ClaveModulo>(Object.keys(CATALOGO_DE_MODULOS) as ClaveModulo[]),
+      capacidadesDeSucursal: null,
+      accionesDelActor: new Set(["cuenta_corriente.aplicar_saldo_a_favor"]),
+    };
+    expect(
+      evaluarGuard(REGLAS_DE_EMPRESA, "cuenta_corriente.aplicar_saldo_a_favor", datos).ok,
+    ).toBe(true);
+    expect(
+      evaluarGuard(REGLAS_DE_EMPRESA, "cuenta_corriente.deshacer_saldo_a_favor", datos),
+    ).toEqual({ ok: false, error: "SIN_PERMISO" });
   });
 });
