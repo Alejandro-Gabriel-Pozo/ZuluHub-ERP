@@ -704,11 +704,18 @@ describe.skipIf(base === null)("cierre del día de la web", () => {
       abierta.devolver("2500.00", 12),
       abierta.corregir(12),
     ]);
-    // Entra primero uno de los dos; si fue la devolución, la corrección se rechaza.
-    expect(devuelta.ok).toBe(true);
-    expect(["OK", GENERICO]).toContain(codigoDe(corregida));
-    expect(await abierta.correcciones()).toBe(codigoDe(corregida) === "OK" ? 1 : 0);
-    expect(codigoDe(await abierta.corregir(13))).toBe(GENERICO);
+    // Entra primero uno de los dos. La devolución: la corrección se rechaza. La corrección: el efectivo ya no está en la caja y devolverlo en efectivo avisa «efectivo bajo cero» (no se hace solo).
+    if (codigoDe(corregida) === "OK") {
+      expect(devuelta).toMatchObject({
+        ok: false,
+        error: { codigo: "CONTROL_REQUIERE_CONFIRMACION", control: "caja.efectivo_negativo" },
+      });
+      expect(await abierta.correcciones()).toBe(1);
+    } else {
+      expect([devuelta.ok, codigoDe(corregida)]).toEqual([true, GENERICO]);
+      expect(await abierta.correcciones()).toBe(0);
+      expect(codigoDe(await abierta.corregir(13))).toBe(GENERICO);
+    }
 
     const hecha = await conVentaEnEfectivo();
     await hecha.cerrarLaSesion("3500.00");
