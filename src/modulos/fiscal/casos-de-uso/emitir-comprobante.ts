@@ -7,6 +7,7 @@ import { importeATexto, importesIguales } from "../../../primitivas/dinero/impor
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { hoyEnArgentina } from "../../../primitivas/tiempo/fecha-civil-hasta-hoy";
+import { importeACuentaAGuardar } from "../dominio/importe-a-cuenta";
 import { excesoDeAcreditacion } from "../dominio/acreditacion";
 import type { OrigenDeComprobante } from "../dominio/comprobante-emitido";
 import {
@@ -129,11 +130,10 @@ export async function emitirEnTx(
   const sucursales = await puntoDeVentaYSucursalesDelPedido(tx, contexto, entrada);
   if (!sucursales.ok) return sucursales;
   const { pv, asociado } = sucursales.valor;
-  // 3. Repetición: la clave de la pantalla (o el origen del documento), en cualquier estado y de cualquier clase.
   const origen: OrigenDeComprobante =
     deOrigen === null ? { tipo: "MANUAL", id: origenId(entrada.clave) } : deOrigen.origen;
   const huella = deOrigen === null ? huellaDelPedido(pedido) : deOrigen.huella;
-  // P9 (DEC-FIS-045): un comprobante guardado antes de 0188 no tiene condición y su huella es la de antes; repetir ese pedido es el mismo pedido.
+  // 3. Repetición: clave de la pantalla u origen, en cualquier estado y clase. P9 (DEC-FIS-045): un comprobante guardado antes de 0188 no tiene condición y su huella es la de antes; repetir ese pedido es el mismo pedido.
   const huellaSinCondicion =
     deOrigen === null ? huellaDelPedido(pedido, false) : deOrigen.huellaSinCondicion;
   const esElMismo = (c: ComprobanteGuardado): boolean =>
@@ -157,11 +157,9 @@ export async function emitirEnTx(
   if (deOrigen !== null && pv.sucursalId !== deOrigen.sucursalEsperadaId) {
     return err("PUNTO_DE_VENTA_DE_OTRA_SUCURSAL");
   }
-  // D-50 (la base lo vuelve a imponer, con bloqueo, al dar de alta).
   const abierta = await sucursalDelPuntoDeVentaAbierta(tx, empresaId, pv);
   if (!abierta.ok) return abierta;
   const emisor = await tx.emisores.obtener(empresaId, pv.emisorId);
-  // La clave foránea compuesta garantiza que el emisor del punto de venta existe y es de la empresa.
   if (emisor === null) throw new Error(`el emisor ${pv.emisorId} del punto de venta no existe`);
   if (!emisor.activo) return err("EMISOR_INACTIVO");
   const datos = versionVigente(await tx.datosFiscales.confirmadas(empresaId, emisor.id), ahora);
@@ -169,7 +167,7 @@ export async function emitirEnTx(
   if (!ingresosBrutosDeclarados(datos)) return err("INGRESOS_BRUTOS_SIN_DECLARAR");
   const domicilioFiscal = await tx.domicilios.obtener(empresaId, datos.domicilioFiscalId);
   if (domicilioFiscal === null) throw new Error("el domicilio fiscal confirmado no es visible");
-  // Un punto de venta sin domicilio propio emite con el fiscal (ASUMIDO; la base pide un texto siempre).
+  // Sin domicilio propio emite con el fiscal (ASUMIDO; la base pide un texto siempre). D-50: la base repite el control, con bloqueo, al dar de alta.
   const domicilioDelPv =
     pv.domicilioId === null
       ? domicilioFiscal
@@ -258,12 +256,11 @@ export async function emitirEnTx(
     );
   }
   if (!contenido.ok) return contenido;
-  // Guarda de integridad: se cobró X, no se factura Y. Dos implementaciones de la misma regla (la de quien cobra y esta) no pueden diferir ni un centavo; si difieren, no se escribe nada.
+  // Guarda de integridad: se cobró X, no se factura Y. La regla de quien cobra y esta no pueden diferir ni un centavo; si difieren, no se escribe nada.
   if (deOrigen !== null && !importesIguales(contenido.valor.total, deOrigen.totalEsperado)) {
     return err("TOTAL_NO_COINCIDE");
   }
-  // El tope de consumidor final sin identificar (RG 5700/2025): ya con el receptor válido y el total FINAL calculado, y ANTES del alta, para que un rechazo no deje comprobante,
-  // auditoría, trabajo ni número, ni consuma la clave. Solo se lee el tope cuando hay algo que decidir (una factura sin identificar): una con documento no lo toca.
+  // Tope de consumidor final sin identificar (RG 5700/2025): con el receptor válido y el total FINAL, ANTES del alta, para que un rechazo no deje comprobante, auditoría, trabajo ni número, ni consuma la clave.
   if (pedido.clase === "FACTURA" && contenido.valor.receptor.documento.tipo === "SIN_IDENTIFICAR") {
     const tope = topeVigente(await tx.topeDeConsumidorFinal.versiones(), hoy.valor);
     if (tope === null) return err("TOPE_DE_CONSUMIDOR_FINAL_NO_DISPONIBLE");
@@ -290,6 +287,8 @@ export async function emitirEnTx(
     if (exceso !== null) return err(exceso);
   }
 
+  const aCuenta = importeACuentaAGuardar(pedido, origen.tipo, contenido.valor);
+  if (!aCuenta.ok) return aCuenta;
   // 6. Alta.
   const alta = await tx.comprobantes.crear({
     id: deOrigen === null ? comprobanteId(entrada.clave) : deOrigen.comprobanteId,
@@ -305,6 +304,7 @@ export async function emitirEnTx(
     versionDeRepresentacion: VERSION_DE_REPRESENTACION_ACTUAL,
     creadoPor: contexto.personaId,
     receptorParteId: parteId ?? null,
+    importeACuenta: aCuenta.valor,
   });
   // El id es la clave y no había comprobante con esa clave: otro id en uso es otro comprobante con ese uuid.
   if (!alta.ok) return err("CLAVE_REUTILIZADA");

@@ -15,6 +15,8 @@ export type EsquemaDeCobros = {
     cobrado_por: string;
     cobrado_en: Date;
     creado_en: Generated<Date>;
+    /** 0311: lo pone la base según el estado y la salida de la estadía al cobrar. */
+    tipo: Generated<"SENA" | "PAGO">;
   };
   /** 0288: la anulación de un cobro de seña (solo alta; una por cobro). */
   anulacion_de_cobro_de_reserva: {

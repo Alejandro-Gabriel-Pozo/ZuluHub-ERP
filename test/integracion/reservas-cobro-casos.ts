@@ -454,7 +454,8 @@ export function casosDelCobroDeEstadia(): void {
         };
         const reversion = await migracion("reversiones/0259_revertir_cobro_de_reserva.sql");
         expect(await existe()).toBe(true);
-        // 0310 cuelga de 0303 y de 0288, y 0288 de 0259: salen en ese orden.
+        // 0311 cuelga de 0310; 0310 de 0303 y de 0288, y 0288 de 0259: salen en ese orden.
+        await enUnaTransaccion(await migracion("reversiones/0311_revertir_pago_de_la_estadia.sql"));
         await enUnaTransaccion(
           await migracion("reversiones/0310_revertir_devolucion_de_cobro_de_reserva.sql"),
         );
@@ -469,6 +470,7 @@ export function casosDelCobroDeEstadia(): void {
         await enUnaTransaccion(await migracion("0288_anulacion_de_cobro_de_reserva.sql"));
         await enUnaTransaccion(await migracion("0303_sena_en_la_factura.sql"));
         await enUnaTransaccion(await migracion("0310_devolucion_de_cobro_de_reserva.sql"));
+        await enUnaTransaccion(await migracion("0311_pago_de_la_estadia.sql"));
         expect(await existe()).toBe(true);
       } finally {
         await d.end();

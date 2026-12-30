@@ -17,7 +17,7 @@ import {
 import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia, saldoDeLaEstadia, superaElSaldo } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
-import { cobrosDeSenaDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
+import { cobrosVigentesDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import type { ErrorDeReservas } from "./errores";
 import type { MedioDelCobro, SenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
@@ -135,8 +135,8 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
           const sinPasar = (
             await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id)
           ).filter((r) => r.liquidacionId === null);
-          // Lo que sigue cobrado: sin lo anulado y sin lo devuelto (la misma regla que lee la facturación).
-          const vigentes = await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, {
+          // Lo que sigue cobrado, señas y pagos: sin lo anulado y sin lo devuelto.
+          const vigentes = await cobrosVigentesDeLaEstadiaEnTx(tx, contexto, {
             estadiaId: estadia.id,
             sucursalId: estadia.sucursalId,
           });

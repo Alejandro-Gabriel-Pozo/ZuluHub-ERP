@@ -1,6 +1,7 @@
 "use server";
 
 import {
+  buscarClientesParaFacturar,
   cambiarElAmbiente,
   descartarElComprobante,
   emitirLaFactura,
@@ -17,6 +18,10 @@ import {
 // (que empieza con `server-only`). Reciben el pedido tal como lo arma la pantalla (sin tipo: se lee y se valida en el
 // servidor) y devuelven la respuesta ya traducida (ADR-016). Se llaman con el contenido del comprobante: la empresa, el
 // emisor y quién actúa no viajan, los decide el servidor.
+
+export async function buscarClientesParaFacturarAccion(escrito: string) {
+  return buscarClientesParaFacturar(escrito);
+}
 
 export async function emitirFacturaAccion(entrada: unknown) {
   return emitirLaFactura(entrada);

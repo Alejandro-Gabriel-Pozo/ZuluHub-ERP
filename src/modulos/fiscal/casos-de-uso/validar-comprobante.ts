@@ -10,6 +10,7 @@ import type {
 import { comprobanteId, intentoId, type ComprobanteId } from "../dominio/identificadores";
 import { esFueraDeSecuencia } from "../dominio/numeracion";
 import type { ContextoDeSistema } from "./contrato";
+import { consultarElRechazado, registrarSiEraNuestroEnTx } from "./consultar-ante-10016";
 import { registrarSiArcaYaLoTiene } from "./registrar-antes-de-reenviar";
 import {
   contextoDeSistema,
@@ -53,7 +54,7 @@ import { tomarYReservar } from "./validar-comprobante-toma";
  *     con tiempo límite. Nunca adentro de una transacción (ADR-007).
  *  4. TXb: si el comprobante sigue `EN_VALIDACION` con ese número, cierra la serie (`cerrarEnTx`) y lo mueve
  *     según el desenlace (§B.2.2), con su auditoría. Si ya no (lo resolvió la reconciliación), no toca nada.
- *     Un 10016 queda `RECHAZADO` (terminal, sin CAE: el número nunca se usó) y la serie se decide en ESA misma
+ *     Antes se consulta ese número: si es nuestro, queda `AUTORIZADO`. Si no, un 10016 queda `RECHAZADO` (terminal, sin CAE) y la serie se decide en ESA misma
  *     transacción con lo que ARCA informó (`cerrarFueraDeSecuenciaEnTx`): en el último número de la serie,
  *     `LIBRE` como cualquier rechazo; en otro, o sin respuesta, `BLOQUEADA` por desfase hasta que el gerente la
  *     resincronice (QF1). Sin eso, con otro sistema usando el punto de venta cada comprobante nuevo sería un
@@ -73,7 +74,7 @@ export type SalidaDeValidarComprobante =
   | Readonly<{ tipo: "SERIE_OCUPADA" }>
   /** La serie está bloqueada: el comprobante sigue `PENDIENTE` hasta resincronizarla. */
   | Readonly<{ tipo: "SERIE_BLOQUEADA" }>
-  /** ARCA ya tenía un pedido anterior como nuestro: quedó autorizado con ese número y no se envió nada. */
+  /** ARCA ya tenía un pedido anterior como nuestro (antes de enviar, o al rechazar el número): quedó autorizado con ese número. */
   | Readonly<{ tipo: "REGISTRADO_SIN_ENVIAR"; numero: bigint }>
   /**
    * Se pidió la autorización. `cerrado`: TXb movió el comprobante (si es `false`, otro ya lo había resuelto).
@@ -190,6 +191,18 @@ export function armarValidarComprobante(dependencias: DependenciasDeFacturacion)
     //     rechazo suelto o un desfase (otro sistema usó el punto de venta). Si no responde, `ultimo` es un error
     //     y la serie NO se libera (queda bloqueada hasta resincronizarla): liberarla sería apostar a que no hay desfase.
     const fueraDeSecuencia = esFueraDeSecuencia(resultado);
+    // Antes de darlo por rechazado, qué tiene ARCA en ese número (`consultar-ante-10016.ts`). Sin respuesta queda en validación y lo resuelve la reconciliación.
+    const delNumero = fueraDeSecuencia
+      ? await consultarElRechazado(
+          dependencias,
+          contextoDelCierre,
+          comprobante,
+          puntoDeVenta,
+          numero,
+        )
+      : null;
+    if (delNumero !== null && !delNumero.ok)
+      return ok({ tipo: "ENVIADO", numero, desenlace: resultado.tipo, cerrado: false });
     let consultaDelUltimo: ConsultaDelUltimo | null = null;
     if (fueraDeSecuencia) {
       const desde = reloj.ahora();
@@ -209,8 +222,8 @@ export function armarValidarComprobante(dependencias: DependenciasDeFacturacion)
         tx,
       ): Promise<
         Resultado<
-          Readonly<{ cerrado: boolean; serieBloqueada: boolean }>,
-          ErrorPropioAlCerrar | EmpresaNoOpera
+          Readonly<{ cerrado: boolean; serieBloqueada: boolean; registrado?: true }>,
+          ErrorPropioAlCerrar | EmpresaNoOpera | "VERSION_DESACTUALIZADA"
         >
       > => {
         // La evidencia de la consulta va primero (es idempotente): queda aunque otro haya resuelto el comprobante.
@@ -226,6 +239,17 @@ export function armarValidarComprobante(dependencias: DependenciasDeFacturacion)
           actual.numeroReservado !== numero
         ) {
           return ok({ cerrado: false, serieBloqueada: false });
+        }
+        if (delNumero !== null) {
+          const nuestro = await registrarSiEraNuestroEnTx(
+            tx,
+            contextoDelCierre,
+            actual,
+            solicitud.solicitud,
+            delNumero.valor,
+          );
+          if (!nuestro.ok) return nuestro;
+          if (nuestro.valor) return ok({ cerrado: true, serieBloqueada: false, registrado: true });
         }
         const entradaDeSerie = {
           puntoDeVentaId: actual.puntoDeVentaId,
@@ -274,6 +298,7 @@ export function armarValidarComprobante(dependencias: DependenciasDeFacturacion)
       },
     );
     if (!cierre.ok) return cierre;
+    if (cierre.valor.registrado === true) return ok({ tipo: "REGISTRADO_SIN_ENVIAR", numero });
     return ok({
       tipo: "ENVIADO",
       numero,
