@@ -61,7 +61,7 @@ export type VistaPreviaDeEstadia = Readonly<{
   clientePropuesto: ClientePropuesto | null;
   /** Lo facturado de señas a otros datos de cliente, que no se descuenta: se avisa (texto decimal) o `null`. */
   senaConOtrosDatos: string | null;
-  /** Esa seña salió sin identificar y el cliente es exento o no alcanzado: no hay datos con los que descontarla, se rehace con una nota de crédito. */
+  /** Esa seña salió sin identificar y el receptor de esta factura es exento o no alcanzado: no hay datos con los que descontarla, se rehace con una nota de crédito. */
   senaARehacer: boolean;
 }>;
 
@@ -156,7 +156,8 @@ async function enTx(
   if (!calculo.ok && armada.valor.total.unidades > 0n) return err("SIN_NADA_QUE_FACTURAR");
   const senaARehacer =
     armada.valor.senaConOtrosDatos.unidades > 0n &&
-    esExentoONoAlcanzado(clientePropuesto) &&
+    // Lo decide el RECEPTOR de esta factura: si va a una empresa que no es exenta, no hay nada que rehacer para ella.
+    esExentoONoAlcanzado({ condicionIva: entrada.receptor?.["condicionIva"] }) &&
     (await senasDeLaEstadiaEnTx(tx, contexto, entrada.estadiaId)).some(
       (s) => s.factura?.documento.tipo === "SIN_IDENTIFICAR",
     );

@@ -985,6 +985,16 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       senaConOtrosDatos: "500.00",
       senaARehacer: true,
     });
+    // A una empresa identificada (no exenta) no se le pide rehacer nada: solo se avisa que no la descuenta.
+    expect(
+      valorDe(
+        await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+          estadiaId: p.estadiaId,
+          sucursalId: p.e.sucursal,
+          receptor: receptorInscripto,
+        }),
+      ),
+    ).toMatchObject({ senaConOtrosDatos: "500.00", senaARehacer: false });
     expect((await acreditar(p, sena.comprobanteId, "500.00")).ok).toBe(true);
     const [nota] = await m.filas(
       "select id from comprobante where empresa_id = $1 and estado = 'PENDIENTE'",
