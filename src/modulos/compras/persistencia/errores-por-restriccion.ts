@@ -119,6 +119,7 @@ export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>
   cp_cotizacion_ck: "NO_TRADUCIDA",
   envio_por_otro_medio_pedido_fkey: "NO_TRADUCIDA",
   envio_por_otro_medio_pkey: "NO_TRADUCIDA",
+  envio_por_otro_medio_sin_correo_ck: "NO_TRADUCIDA",
   envio_por_otro_medio_vigente_ck: "NO_TRADUCIDA",
   envio_por_otro_medio_empresa_id_fkey: "NO_TRADUCIDA",
   envio_por_otro_medio_registrado_por_fkey: "NO_TRADUCIDA",

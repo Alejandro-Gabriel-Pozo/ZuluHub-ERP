@@ -45,9 +45,18 @@ export function armarMarcarPedidoPorOtroMedio(dependencias: DependenciasDeCompra
             return ok({ marcado: true, yaExistia: true });
           }
           if (pedido.destinatario !== null) {
-            const envios = await tx.pedidosDePago.enviosDe(empresaId, pedido.id);
-            const fallo = envios.at(-1)?.resultado === "FALLO_DEFINITIVO";
-            if (!fallo) return err("PEDIDO_DE_PAGO_INVALIDO");
+            // Cuenta el último envío PEDIDO, no el último registrado: un reenvío en cola todavía no tiene fila y saldría igual.
+            const numero =
+              (await tx.pedidosDePago.reenviosDe(empresaId, pedido.id)).at(-1)?.numeroDeEnvio ?? 1;
+            const deEse = (await tx.pedidosDePago.enviosDe(empresaId, pedido.id)).filter(
+              (e) => e.numeroDeEnvio === numero,
+            );
+            if (
+              !deEse.some((e) => e.resultado === "FALLO_DEFINITIVO") ||
+              deEse.some((e) => e.resultado === "ENVIADO")
+            ) {
+              return err("PEDIDO_DE_PAGO_INVALIDO");
+            }
           }
           const nueva = await tx.pedidosDePago.anotarOtroMedio(empresaId, pedido.id, personaId);
           if (nueva) {

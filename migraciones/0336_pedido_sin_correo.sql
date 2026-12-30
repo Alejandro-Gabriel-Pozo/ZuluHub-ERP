@@ -30,6 +30,9 @@ CREATE TABLE envio_por_otro_medio (
 CREATE FUNCTION envio_por_otro_medio_validar_alta() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
 $$
+DECLARE
+  v_destinatario text;
+  v_numero integer;
 BEGIN
   IF NEW.registrado_por IS DISTINCT FROM public.app_persona_id() THEN
     RAISE EXCEPTION 'la marca la registra la persona del contexto' USING ERRCODE = '42501';
@@ -38,6 +41,15 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.pedido_de_pago p WHERE p.id = NEW.pedido_id AND p.empresa_id = NEW.empresa_id AND p.anula_a IS NULL)
      OR EXISTS (SELECT 1 FROM public.pedido_de_pago e WHERE e.empresa_id = NEW.empresa_id AND e.anula_a = NEW.pedido_id) THEN
     RAISE EXCEPTION 'solo se marca un pedido original y sin anular' USING ERRCODE = '23514', CONSTRAINT = 'envio_por_otro_medio_vigente_ck';
+  END IF;
+  -- Solo lo que el sistema no manda: armado sin correo, o el último envío PEDIDO (un reenvío en cola todavía no tiene fila) falló en forma definitiva.
+  SELECT p.destinatario INTO v_destinatario FROM public.pedido_de_pago p WHERE p.id = NEW.pedido_id AND p.empresa_id = NEW.empresa_id;
+  IF v_destinatario IS NOT NULL THEN
+    SELECT COALESCE(max(r.numero_de_envio), 1) INTO v_numero FROM public.reenvio_de_pedido r WHERE r.empresa_id = NEW.empresa_id AND r.pedido_id = NEW.pedido_id;
+    IF NOT EXISTS (SELECT 1 FROM public.envio_de_pedido e WHERE e.empresa_id = NEW.empresa_id AND e.pedido_id = NEW.pedido_id AND e.numero_de_envio = v_numero AND e.resultado = 'FALLO_DEFINITIVO')
+       OR EXISTS (SELECT 1 FROM public.envio_de_pedido e WHERE e.empresa_id = NEW.empresa_id AND e.pedido_id = NEW.pedido_id AND e.numero_de_envio = v_numero AND e.resultado = 'ENVIADO') THEN
+      RAISE EXCEPTION 'solo se marca lo que el sistema no manda' USING ERRCODE = '23514', CONSTRAINT = 'envio_por_otro_medio_sin_correo_ck';
+    END IF;
   END IF;
   RETURN NEW;
 END

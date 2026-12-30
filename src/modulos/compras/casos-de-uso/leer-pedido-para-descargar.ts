@@ -54,7 +54,7 @@ export function armarLeerPedidoParaDescargar(dependencias: DependenciasDeCompras
             vigente !== null && puedeSalirEnElMail(vigente) ? vigente : null,
           );
           if (!correo.ok) return err("PEDIDO_DE_PAGO_INVALIDO");
-          return ok({ numero: pedido.numero, texto: correo.valor.mensaje.texto });
+          return ok({ numero: pedido.numero, texto: correo.valor.textoParaDescargar });
         },
       ),
     );

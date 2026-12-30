@@ -143,6 +143,9 @@ export function crearManejadorDeEnviarPedidoDePago(
           });
           return ok({ tipo: "OMITIDO", nota: "OMITIDO: ANULADO" });
         }
+        if ((await tx.pedidosDePago.otroMedioDe(empresaId, pedido.id)) !== null) {
+          return ok({ tipo: "OMITIDO", nota: "OMITIDO: ENVIADO_POR_OTRO_MEDIO" });
+        }
         if (pedido.tokenDeRespuesta === null) return err("INCOMPLETO");
         const reenvio =
           numeroDeEnvio === 1

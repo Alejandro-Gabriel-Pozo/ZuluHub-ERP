@@ -11,6 +11,13 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = current_user AND (rolsuper OR rolbypassrls)) THEN
     RAISE EXCEPTION 'la reversión se corre con el rol dueño de la base (sin él no se pueden contar las filas)' USING ERRCODE = '42501';
   END IF;
+  -- Los bloqueos duran hasta el fin de la transacción: nada se inserta entre el conteo y el borrado.
+  IF to_regclass('public.pedido_de_pago') IS NOT NULL THEN
+    LOCK TABLE public.pedido_de_pago IN SHARE ROW EXCLUSIVE MODE;
+  END IF;
+  IF to_regclass('public.envio_por_otro_medio') IS NOT NULL THEN
+    LOCK TABLE public.envio_por_otro_medio IN ACCESS EXCLUSIVE MODE;
+  END IF;
   IF to_regclass('public.pedido_de_pago') IS NOT NULL THEN
     EXECUTE 'SELECT count(*) FROM public.pedido_de_pago WHERE destinatario IS NULL' INTO v_sin_destinatario;
   END IF;

@@ -44,7 +44,11 @@ export default async function PaginaDelPedidoDePago({
       const reenviar =
         correo === "REBOTADO" && !anulado && !cerrado && (await puedeReenviarPedidos(contexto));
       const enviarDatos =
-        pedido.dato.faltanLosDatos && !anulado && !cerrado && (await puedeEnviarLosDatos(contexto));
+        pedido.dato.faltanLosDatos &&
+        !anulado &&
+        !cerrado &&
+        correo !== "OTRO_MEDIO" &&
+        (await puedeEnviarLosDatos(contexto));
       const reintentarAvisos = await puedeReenviarPedidos(contexto);
       // Lo que el sistema no manda (sin correo, o el correo falló) se baja y se marca a mano; bajarlo sirve siempre que no esté anulado.
       const puedeMandarAMano = !anulado && reintentarAvisos;

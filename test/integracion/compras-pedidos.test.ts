@@ -1,4 +1,12 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { sql } from "kysely";
+import pg from "pg";
+import { ok } from "../../src/primitivas/resultado/resultado";
+import { crearBaseAparte } from "./entorno";
+import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { crearLibroDeProveedores } from "../../src/composicion/libro-de-proveedores";
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
@@ -231,6 +239,9 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
     const texto = valorDe(await leer()).texto;
     expect(texto).toContain("PP-000001");
     expect(texto).toContain("$ 100,00");
+    // Bajado no hay adjuntos ni correo que responder.
+    expect(texto).not.toContain("respondé este correo");
+    expect(texto).not.toMatch(/adjunt/i);
     expect(valorDe(await leer(m.e.administrador)).texto).toBe(texto);
     expect(codigoDe(await leer(m.e.operador))).toBe("SIN_PERMISO");
     const ajeno = await armarMundo(c);
@@ -586,6 +597,132 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
         "select resultado, message_id, motivo from envio_de_pedido where empresa_id = $1 order by intento",
         [m.e.empresa],
       );
+
+    const marcar = (m: MundoDePagos, pedidoId: string) =>
+      c.casos.marcarPedidoPorOtroMedio(m.e.gerente, { pedidoId });
+    const filaDeEnvio = (m: MundoDePagos, pedidoId: string, resultado: string) =>
+      c.dueno.query(
+        "insert into envio_de_pedido (empresa_id, pedido_id, intento, resultado, motivo) values ($1, $2, 1, $3, 'prueba')",
+        [m.e.empresa, pedidoId, resultado],
+      );
+
+    it("0336: tras un fallo definitivo se marca, y el trabajo que corra después no manda ningún correo", async () => {
+      const { m, pedidoId } = await nuevoPedido();
+      expect(codigoDe(await marcar(m, pedidoId))).toBe("PEDIDO_DE_PAGO_INVALIDO");
+      await filaDeEnvio(m, pedidoId, "FALLO_DEFINITIVO");
+      expect(valorDe(await marcar(m, pedidoId)).yaExistia).toBe(false);
+      const correo = crearCorreoFalso();
+      expect((await manejadorCon(correo)(trabajoDe(m, pedidoId), ahora)).tipo).toBe("HECHO");
+      expect(correo.enviados()).toHaveLength(0);
+      expect((await envios(m)).rows.filter((e) => e.resultado === "ENVIADO")).toHaveLength(0);
+    });
+
+    it("0336: un reenvío pedido y todavía sin fila de envío impide marcar, en el caso de uso y en la base", async () => {
+      const { m, pedidoId } = await nuevoPedido();
+      await filaDeEnvio(m, pedidoId, "FALLO_DEFINITIVO");
+      // El reenvío encolado, puesto a mano sin sus disparadores: solo importa que existe y no tiene fila de envío.
+      await c.dueno.query("begin");
+      await c.dueno.query("set local session_replication_role = replica");
+      await c.dueno.query(
+        "insert into reenvio_de_pedido (empresa_id, pedido_id, numero_de_envio, motivo, destinatario, pedido_por) values ($1, $2, 2, 'REBOTE', 'administracion@hotel.com', $3)",
+        [m.e.empresa, pedidoId, m.e.personaDelGerente],
+      );
+      await c.dueno.query("commit");
+      expect(codigoDe(await marcar(m, pedidoId))).toBe("PEDIDO_DE_PAGO_INVALIDO");
+      const directo = await c.dependencias.transacciones.ejecutar(
+        { contexto: m.e.gerente },
+        async (tx) => {
+          await tx.pedidosDePago.anotarOtroMedio(
+            comoEmpresaId(m.e.empresa),
+            pedidoId,
+            m.e.gerente.personaId as NonNullable<typeof m.e.gerente.personaId>,
+          );
+          return ok(null);
+        },
+      );
+      expect(JSON.stringify(directo)).toContain("envio_por_otro_medio_sin_correo_ck");
+    });
+
+    it("0336: marcar y anular a la vez deja un solo espejo y a lo sumo una marca, sin error suelto", async () => {
+      const m = await armarMundo(c);
+      const factura = await gastoDe(c, m, "10000.00", "12100.00");
+      const pedidoId = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+        .pedidos[0]?.pedidoId as string;
+      c.armarBarrera(2);
+      let rs;
+      try {
+        rs = await Promise.all([
+          marcar(m, pedidoId),
+          c.casos.anularPedidoDePago(m.e.administrador, { pedidoId, motivo: "Mal armado" }),
+        ]);
+      } finally {
+        c.soltarBarrera();
+      }
+      const [marca, anulacion] = rs;
+      expect(codigoDe(anulacion)).toBe("ok");
+      if (!marca.ok) expect(codigoDe(marca)).toBe("PEDIDO_DE_PAGO_YA_ANULADO");
+      expect(await pedidos(m, "anula_a is not null")).toBe(1);
+    });
+
+    it("0336: con el rol de la aplicación la marca no se cambia ni se borra, no vale con otra persona ni con un pedido de otra empresa", async () => {
+      const m = await armarMundo(c);
+      const factura = await gastoDe(c, m, "10000.00", "12100.00");
+      const pedidoId = valorDe(await enviar(m, [{ comprobanteId: factura, importe: "100.00" }]))
+        .pedidos[0]?.pedidoId as string;
+      valorDe(await marcar(m, pedidoId));
+      const comoLaApp = async (quien: MundoDePagos, orden: ReturnType<typeof sql>) =>
+        JSON.stringify(
+          await c.dependencias.transacciones.ejecutar({ contexto: quien.e.gerente }, async (tx) => {
+            await orden.execute(tx.db);
+            return ok(null);
+          }),
+        );
+      expect(
+        await comoLaApp(m, sql`update envio_por_otro_medio set registrado_en = now()`),
+      ).toContain('"ok":false');
+      expect(await comoLaApp(m, sql`delete from envio_por_otro_medio`)).toContain('"ok":false');
+      const otra = await armarMundo(c);
+      expect(
+        await comoLaApp(
+          otra,
+          sql`insert into envio_por_otro_medio (empresa_id, pedido_id, registrado_por) values (${otra.e.empresa}, ${pedidoId}, ${otra.e.personaDelGerente})`,
+        ),
+      ).toContain('"ok":false');
+      expect(
+        await comoLaApp(
+          m,
+          sql`insert into envio_por_otro_medio (empresa_id, pedido_id, registrado_por) values (${m.e.empresa}, ${pedidoId}, ${otra.e.personaDelGerente})`,
+        ),
+      ).toContain('"ok":false');
+      expect(
+        await c.contar("select count(*) as n from envio_por_otro_medio where empresa_id = $1", [
+          m.e.empresa,
+        ]),
+      ).toBe(1);
+    });
+
+    it("0336: la reversión FRENA con datos guardados; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
+      const reversion = await readFile(
+        join(CARPETA_DE_MIGRACIONES, "reversiones/0336_revertir_pedido_sin_correo.sql"),
+        "utf8",
+      );
+      // Con las filas que dejaron las pruebas anteriores de este archivo.
+      await expect(c.dueno.query(reversion)).rejects.toThrow(/no se revierte 0336/);
+      const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+      try {
+        const limpio = new pg.Client({ connectionString: aparte.base.dueno });
+        await limpio.connect();
+        try {
+          await limpio.query(reversion);
+          await limpio.query(reversion);
+        } finally {
+          await limpio.end();
+        }
+        await reaplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+      } finally {
+        await aparte.destruir();
+      }
+    });
 
     it("manda UN correo con el texto del pedido; repetir el trabajo (también a la vez) no manda otro ni registra otro ENVIADO", async () => {
       const { m, pedidoId } = await nuevoPedido();
