@@ -65,10 +65,10 @@ describe("ficha de las pantallas de «Gastos»", () => {
     const propios = Object.keys(CATALOGO_DE_TEXTOS).filter((c) => c.startsWith("compras.gasto."));
     expect(propios.sort()).toEqual([
       "compras.gasto.a_pagar",
-      "compras.gasto.aviso_periodo_del_gasto",
       "compras.gasto.agregar_rubro",
       "compras.gasto.ajustar_imputacion",
       "compras.gasto.ajuste_no_cambia_deuda",
+      "compras.gasto.aviso_periodo_del_gasto",
       "compras.gasto.aviso_repetido",
       "compras.gasto.aviso_salida_de_caja",
       "compras.gasto.historial_de_imputacion",
