@@ -36,7 +36,7 @@ export function useACuentaDeLaFactura({
   alCambiar,
   ofrecerImporte = true,
 }: Readonly<{
-  /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada. */
+  /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada y, a cuenta corriente, se avisa que no suma deuda. */
   directorio: DirectorioParaLaCuenta | null;
   condicionDeVenta: readonly string[];
   total: string;
@@ -83,7 +83,10 @@ export function useACuentaDeLaFactura({
     valido: aCuenta.valido,
     pedido: aCuenta.pedido,
     cliente:
-      directorio !== null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
+      directorio === null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
+        // DEC-CCL-047: la empresa todavía no carga las facturas a cuenta (sin fecha de corte). Avisa y deja seguir.
+        <Aviso tono="aviso">{texto(diccionario, "fiscal.pantalla.aviso_no_suma_deuda")}</Aviso>
+      ) : directorio !== null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
         <>
           <ElegirClienteDelDirectorio
             buscar={directorio.buscar}

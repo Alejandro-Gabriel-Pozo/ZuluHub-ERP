@@ -82,6 +82,7 @@ const PROHIBIDOS = [
 const PAQUETE = {
   adminEmail: PERSONALES.adminEmail,
   vigenteDesde: "2026-11-27T12:00:00-03:00",
+  fechaDeCorte: "2026-11-27",
   marca: { codigo: "hdn", nombreVisible: "Hotel Ejemplo" },
   plan: {
     codigo: "hdn-completo",
@@ -131,12 +132,13 @@ function casosFalsos(cambios: Partial<Record<string, Respuesta>> = {}) {
     verificarDominio: ok({ estado: "VERIFICADO", yaEstaba: false }),
     activarDominio: ok({ estado: "ACTIVO", yaEstaba: false }),
     altaDeEmpresa: ok({
-      tenantId: "t-1",
+      tenantId: "7e9a1c2d-3b4f-4a5e-8c6d-9f0a1b2c3d4e",
       empresaId: EMPRESA,
       invitacionId: "i-1",
       yaExistia: false,
     }),
     activarModuloDeEmpresa: ok({ yaEstabaActivo: false }),
+    ajustarPerilla: ok({ numero: 1 }),
   };
   const respuestas = { ...porDefecto, ...cambios };
   const casos = Object.fromEntries(
@@ -165,6 +167,7 @@ const SECRETO = {
 };
 /** Lo que no es personal: el contenido del archivo versionado del cliente (la carta primero a propósito: la aplicación tiene que ir antes igual). */
 const ARCHIVO = {
+  fechaDeCorte: PAQUETE.fechaDeCorte,
   marca: PAQUETE.marca,
   plan: PAQUETE.plan,
   dominios: PAQUETE.dominios.map(({ host, superficie, titular }) => ({
@@ -267,8 +270,15 @@ describe("alta de un cliente: el camino feliz", () => {
       "activarDominio",
       "altaDeEmpresa",
       ...modulos.map(() => "activarModuloDeEmpresa"),
+      "ajustarPerilla",
+      "ajustarPerilla",
     ]);
     const por = (caso: string) => t.llamadas.filter((l) => l.caso === caso).map((l) => l.entrada);
+    // DEC-CCL-047: la llave y la fecha de corte quedan ajustadas en la empresa recién creada.
+    expect(por("ajustarPerilla").map((a) => [a["perilla"], a["valor"]])).toEqual([
+      ["cargar_facturas_a_cuenta", { tipo: "INTERRUPTOR", encendida: true }],
+      ["corte_de_cargo_de_facturas", { tipo: "LIMITE", limite: 20261127 }],
+    ]);
     expect(por("guardarBorradorDePlan")[0]).toMatchObject({ planId: PLAN, versionEsperada: null });
     expect(por("guardarBorradorDeMarca")[0]).toMatchObject({
       marcaId: MARCA,
@@ -340,7 +350,7 @@ describe("alta de un cliente: el camino feliz", () => {
         crearPlan: ok({ planId: PLAN, yaExistia: true }),
         crearMarca: ok({ marcaId: MARCA, yaExistia: true }),
         altaDeEmpresa: ok({
-          tenantId: "t-1",
+          tenantId: "7e9a1c2d-3b4f-4a5e-8c6d-9f0a1b2c3d4e",
           empresaId: EMPRESA,
           invitacionId: "i-1",
           yaExistia: true,
@@ -458,11 +468,15 @@ describe("alta de un cliente: el secreto solo trae lo personal y el archivo lo d
     expect(problemas(SECRETO, "no es un objeto")).toContain("archivo del cliente");
   });
 
-  it("el archivo real de hdn (scripts/clientes/hdn.json) es válido con un secreto de relleno", () => {
+  it("el archivo real de hdn: solo le falta la fecha de corte, que todavía no está decidida (DEC-CCL-047: sin ella no hay alta)", () => {
     const archivo: unknown = JSON.parse(
       readFileSync(join(import.meta.dirname, "../../scripts/clientes/hdn.json"), "utf8"),
     );
-    expect(problemas(SECRETO, archivo)).toEqual([]);
+    expect(problemas(SECRETO, archivo)).toBe("archivo del cliente: fechaDeCorte: falta");
+    expect(problemas(SECRETO, { ...(archivo as object), fechaDeCorte: "2026-12-01" })).toEqual([]);
+    expect(problemas(SECRETO, { ...(archivo as object), fechaDeCorte: "1/12/2026" })).toContain(
+      "fechaDeCorte: tiene que ser una fecha AAAA-MM-DD",
+    );
   });
 });
 
@@ -657,9 +671,13 @@ describe("alta de un cliente: nada sensible sale", () => {
  * que es obligatorio, paró el alta en el paso 6) se descubre acá, sin tocar ninguna base.
  */
 describe("alta de un cliente: los datos del hotel pasan los validadores reales", () => {
-  const archivo = JSON.parse(
-    readFileSync(join(import.meta.dirname, "../../scripts/clientes/hdn.json"), "utf8"),
-  ) as typeof ARCHIVO;
+  // La fecha de corte del hotel todavía no está decidida: acá va una de prueba.
+  const archivo = {
+    ...(JSON.parse(
+      readFileSync(join(import.meta.dirname, "../../scripts/clientes/hdn.json"), "utf8"),
+    ) as typeof ARCHIVO),
+    fechaDeCorte: "2026-12-01",
+  };
   const leido = armarPaqueteDeCliente(JSON.stringify(SECRETO), archivo, new Date());
   if (!leido.ok) throw new Error("el archivo de hdn no arma un paquete");
   const { paquete } = leido;

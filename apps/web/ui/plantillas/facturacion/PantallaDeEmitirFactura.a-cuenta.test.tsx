@@ -102,8 +102,13 @@ describe("PantallaDeEmitirFactura a cuenta corriente", () => {
 
   it("con la carga a cuenta apagada para la empresa no se ofrece cliente ni importe", async () => {
     await render(enArmazon({ directorio: null }));
+    const aviso = () => page.getByText("Esta factura no suma deuda en la cuenta del cliente.");
+    expect(aviso().query()).toBeNull();
     await userEvent.click(page.getByRole("checkbox", { name: /^cuenta corriente$/i }));
     expect(page.getByRole("textbox", { name: "Cliente" }).query()).toBeNull();
+    // DEC-CCL-047: sin fecha de corte se avisa y se deja seguir.
+    await expect.element(aviso()).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Siguiente" })).toBeEnabled();
   });
 
   it("sin elegir cliente no se pide importe ni viaja nada de la cuenta", async () => {

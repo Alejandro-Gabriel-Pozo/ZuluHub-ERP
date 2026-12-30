@@ -1,3 +1,4 @@
+import { fechaCivilDesdeTexto } from "../src/primitivas/tiempo/fecha-civil";
 import { ocultarSecretos } from "../src/adaptadores/postgres/describir-falla-de-base";
 import { PEDERNAL_CLAVE_CONTEXTO } from "../src/adaptadores/postgres/contexto-firmado";
 import { leerPedidoDeVercel } from "../src/adaptadores/vercel/plan-de-variables";
@@ -83,6 +84,8 @@ export type DominioDeCliente = Readonly<{
 export type PaqueteDeCliente = Readonly<{
   adminEmail: string;
   vigenteDesde: string;
+  /** Desde qué día (`AAAA-MM-DD`, Argentina) las facturas a cuenta corriente suman deuda (DEC-CCL-047): paso obligatorio del alta. */
+  fechaDeCorte: string;
   marca: Readonly<{
     codigo: string;
     nombreVisible: string;
@@ -168,14 +171,27 @@ export function leerPaqueteDeCliente(
 
   const problemas: string[] = [];
   const raiz = leerSeccion(
-    { adminEmail: json["adminEmail"], vigenteDesde: json["vigenteDesde"] },
+    {
+      adminEmail: json["adminEmail"],
+      vigenteDesde: json["vigenteDesde"],
+      fechaDeCorte: json["fechaDeCorte"],
+    },
     "(raíz)",
-    ["adminEmail", "vigenteDesde"],
+    ["adminEmail", "vigenteDesde", "fechaDeCorte"],
     [],
     problemas,
   );
   for (const campo of Object.keys(json)) {
-    if (!["adminEmail", "vigenteDesde", "marca", "plan", "dominios", "empresa"].includes(campo)) {
+    const CAMPOS = [
+      "adminEmail",
+      "vigenteDesde",
+      "fechaDeCorte",
+      "marca",
+      "plan",
+      "dominios",
+      "empresa",
+    ];
+    if (!CAMPOS.includes(campo)) {
       problemas.push(`${campo}: no se esperaba este campo`);
     }
   }
@@ -208,6 +224,14 @@ export function leerPaqueteDeCliente(
         "plan.modulos: tiene que ser una lista de textos (o no ir: entonces son todos los disponibles)",
       );
     }
+  }
+  if (typeof raiz["fechaDeCorte"] === "string" && !fechaCivilDesdeTexto(raiz["fechaDeCorte"]).ok) {
+    problemas.push("fechaDeCorte: tiene que ser una fecha AAAA-MM-DD");
+  }
+  if (!modulos.includes("cuenta_corriente")) {
+    problemas.push(
+      "plan.modulos: falta cuenta_corriente (la fecha de corte es de la cuenta corriente)",
+    );
   }
   if (!esObjeto(planCrudo?.["perillas"])) problemas.push("plan.perillas: tiene que ser un objeto");
   for (const campo of Object.keys(planCrudo ?? {})) {
@@ -271,6 +295,7 @@ export function leerPaqueteDeCliente(
     paquete: {
       adminEmail: raiz["adminEmail"] as string,
       vigenteDesde: raiz["vigenteDesde"] as string,
+      fechaDeCorte: raiz["fechaDeCorte"] as string,
       marca: marca as PaqueteDeCliente["marca"],
       plan: {
         ...(planBase as { codigo: string; nombreComercial: string }),
@@ -310,7 +335,14 @@ export function problemasDelSecretoPersonal(texto: string | undefined): readonly
 /** Cuánto después de la corrida empieza a regir la marca (la corrida espera ese tiempo antes del alta de la empresa). */
 export const MINUTOS_HASTA_QUE_RIGE_LA_MARCA = 6;
 
-const CAMPOS_DEL_ARCHIVO = ["marca", "plan", "dominios", "zonaHoraria", "moneda"] as const;
+const CAMPOS_DEL_ARCHIVO = [
+  "marca",
+  "plan",
+  "dominios",
+  "zonaHoraria",
+  "moneda",
+  "fechaDeCorte",
+] as const;
 
 /**
  * Arma el paquete COMPLETO del alta con tres fuentes: el secreto (solo lo personal), el archivo versionado del cliente (marca, plan, perillas, módulos, dominios, zona horaria y moneda) y el reloj de la
@@ -371,6 +403,7 @@ export function armarPaqueteDeCliente(
     JSON.stringify({
       adminEmail: datos["adminEmail"],
       vigenteDesde,
+      fechaDeCorte: archivo["fechaDeCorte"],
       marca: archivo["marca"],
       plan: archivo["plan"],
       dominios: dominiosDelArchivo.map((d) => ({ ...(d as Objeto), verificadoEn: instante })),
@@ -397,6 +430,7 @@ type Contexto = {
   /** El id del dominio de cada host, a medida que se agregan. */
   dominioIds: Record<string, string>;
   empresaId: string;
+  tenantId: string;
 };
 
 type Paso = Readonly<{
@@ -561,8 +595,10 @@ export function pasosDeAltaDeCliente(p: PaqueteDeCliente, codigo: string): reado
     }),
     leer: (d, c) => {
       const id = idDe(d, "empresaId");
-      if (id === null) return false;
+      const tenant = idDe(d, "tenantId");
+      if (id === null || tenant === null) return false;
       c.empresaId = id;
+      c.tenantId = tenant;
       return true;
     },
   });
@@ -575,6 +611,33 @@ export function pasosDeAltaDeCliente(p: PaqueteDeCliente, codigo: string): reado
         empresaId: c.empresaId,
         modulo,
       }),
+    });
+  }
+  // DEC-CCL-047: la llave encendida y la fecha desde la que las facturas a cuenta suman deuda, como ajustes de la empresa (no del plan: así no cambia un plan ya publicado).
+  const ajustes = [
+    ["cargar_facturas_a_cuenta", { tipo: "INTERRUPTOR", encendida: true }],
+    [
+      "corte_de_cargo_de_facturas",
+      { tipo: "LIMITE", limite: Number(p.fechaDeCorte.replaceAll("-", "")) },
+    ],
+  ] as const;
+  for (const [perilla, valor] of ajustes) {
+    const nombre = `ajustar-${perilla.replaceAll("_", "-")}`;
+    pasos.push({
+      nombre,
+      caso: "ajustarPerilla",
+      json: (c) => ({
+        claveDeIdempotencia: clave(nombre),
+        tenantId: c.tenantId,
+        empresaId: c.empresaId,
+        perilla,
+        valor,
+        vigenteDesde: p.vigenteDesde,
+        motivo: MOTIVO,
+        numeroEsperado: null,
+        reemplazaProgramada: false,
+      }),
+      delInstante: true,
     });
   }
   return pasos;
@@ -711,6 +774,7 @@ export async function altaDeCliente(entrada: EntradaDeAltaDeCliente): Promise<nu
     versionDelBorradorDeMarca: 1,
     dominioIds: Object.fromEntries(paquete.dominios.map((d) => [d.host, ID_DE_RELLENO])),
     empresaId: ID_DE_RELLENO,
+    tenantId: ID_DE_RELLENO,
   };
   const problemasDeForma: string[] = [];
   if (!emailDesdeTexto(paquete.adminEmail).ok)
