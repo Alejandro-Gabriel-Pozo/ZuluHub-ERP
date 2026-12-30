@@ -28,7 +28,7 @@ export type CobroDeSena = Readonly<{
 
 /** Un cobro con su historia: si se anuló y cuánto se devolvió. */
 export type CobroDeSenaConHistoria = CobroDeSena &
-  Readonly<{ anulado: boolean; devuelto: ImporteJson }>;
+  Readonly<{ anulado: boolean; devuelto: ImporteJson; tipo: "SENA" | "PAGO" }>;
 
 const soloElCobro = (c: CobroDeSenaConHistoria): CobroDeSena => ({
   cobroId: c.cobroId,
@@ -51,20 +51,31 @@ type TxDeLecturaDeCobros = Pick<
 type Donde = Readonly<{ estadiaId: string; sucursalId: string }>;
 
 /**
- * Los cobros de seña VIGENTES de una estadía, por lo que de ellos SIGUE cobrado (quien factura no puede contar plata anulada ni devuelta), DENTRO de la transacción de quien los lee: acá no hay
- * guard (lo exige quien llama); sí el filtro por empresa y la sucursal. `null`: la estadía no existe en la empresa o es de otra sucursal.
+ * Todo lo que SIGUE cobrado de una estadía, señas y pagos (sin lo anulado ni lo devuelto), DENTRO de la transacción de quien lee: acá no hay guard (lo exige quien llama); sí el filtro por
+ * empresa y la sucursal. `null`: la estadía no existe en la empresa o es de otra sucursal. Es para saber lo que falta pagar.
  */
+export async function cobrosVigentesDeLaEstadiaEnTx(
+  tx: TxDeLecturaDeCobros,
+  contexto: ContextoOperativo,
+  dato: Donde,
+): Promise<readonly (CobroDeSena & Readonly<{ tipo: "SENA" | "PAGO" }>)[] | null> {
+  const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, dato);
+  if (todos === null) return null;
+  return todos
+    .filter((c) => !c.anulado)
+    .map((c) => ({ ...soloElCobro(c), total: loQueSigueCobrado(c), tipo: c.tipo }))
+    .filter((c) => importeDesdeJson(c.total).unidades > 0n);
+}
+
+/** Las SEÑAS que siguen cobradas: lo que lee quien factura. Un pago de la estadía no es una seña (0311). */
 export async function cobrosDeSenaDeLaEstadiaEnTx(
   tx: TxDeLecturaDeCobros,
   contexto: ContextoOperativo,
   dato: Donde,
 ): Promise<readonly CobroDeSena[] | null> {
-  const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, dato);
-  if (todos === null) return null;
-  return todos
-    .filter((c) => !c.anulado)
-    .map((c) => ({ ...soloElCobro(c), total: loQueSigueCobrado(c) }))
-    .filter((c) => importeDesdeJson(c.total).unidades > 0n);
+  const vigentes = await cobrosVigentesDeLaEstadiaEnTx(tx, contexto, dato);
+  if (vigentes === null) return null;
+  return vigentes.filter((c) => c.tipo === "SENA").map(({ tipo: _tipo, ...c }) => c);
 }
 
 /** Lo cobrado menos lo devuelto. */
@@ -112,6 +123,7 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
       entrada: estadia.entrada,
       salida: estadia.salida,
       anulado: c.anulado,
+      tipo: c.tipo,
     });
   }
   return leidos;
