@@ -98,7 +98,10 @@ describe("ficha de las pantallas de «Gastos»", () => {
                     "compras.gasto.imputacion_cambio",
                   ].includes(clave)
                 ? "DEC-COM-036"
-                : "DEC-COM-028";
+                : clave === "compras.gasto.periodo_del_gasto" ||
+                    clave === "compras.gasto.aviso_periodo_del_gasto"
+                  ? "DEC-COM-280"
+                  : "DEC-COM-028";
       expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
         fuente: { decision },
       });
