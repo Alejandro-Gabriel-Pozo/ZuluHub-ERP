@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Repartir un gasto en rubros por porcentaje: se escribe un neto y una alícuota, el porcentaje de cada rubro (suman 100) y el servidor calcula los netos; se guardan los netos, no los porcentajes. Con alícuotas distintas se carga por importe.",
+  "decision": "Gasto en rubros por porcentaje: un neto y una alícuota, % por rubro (suman 100) y el servidor calcula los netos; se guardan los netos. Con alícuotas distintas se carga por importe.",
   "que_cambia": "«Nuevo gasto» suma «Repartir por» y «Neto a repartir». Construye DEC-COM-277. Centavos: mayor resto; si empatan, mayor importe. Sin migración; guardar los porcentajes pediría una columna.",
   "donde": "src/modulos/compras/dominio/gasto.ts (renglonesConSuNeto); supuesto de la sesión sobre el dueño 29/12/2026, actas A-116 y A-117."
 }

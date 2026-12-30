@@ -6,48 +6,15 @@ import {
   type GastoDeLista,
 } from "../casos-de-uso/lectura-de-gastos";
 import type { PaginaDe } from "../casos-de-uso/lectura-separada";
-import {
-  cotizarFacturaDentro,
-  type EntradaDeCotizarFactura,
-  type FacturaCotizada,
-} from "../casos-de-uso/lectura-para-comprar";
+import { cotizarElGastoDentro, type EntradaDeCotizarGasto } from "../casos-de-uso/cotizar-gasto";
+import type { FacturaCotizada } from "../casos-de-uso/lectura-para-comprar";
 import type { ErrorDeCompras } from "../casos-de-uso/errores";
-import { renglonesConSuNeto } from "../dominio/gasto";
 import type { Resultado } from "../../../primitivas/resultado/resultado";
 import { esUuid } from "../persistencia/filas";
 import { err } from "../../../primitivas/resultado/resultado";
 import { type Lector, type RDeConsulta } from "./comun";
 
 export type { EntradaDeListarGastos, FichaDeGasto, GastoDeLista };
-
-/** Lo que se cotiza de un gasto: la factura, con cada renglón por su neto o, con `netoARepartir`, por su porcentaje. */
-export type EntradaDeCotizarGasto = Omit<EntradaDeCotizarFactura, "lineas"> &
-  Readonly<{
-    netoARepartir?: string;
-    lineas: readonly Readonly<{
-      cantidadFacturada: string;
-      precioNeto?: string;
-      porcentaje?: string;
-      alicuota: string | null;
-    }>[];
-  }>;
-
-/** La cuenta del alta: por porcentaje, primero los netos de cada renglón con la misma función que usa al guardar. */
-function cotizarElGastoDentro(
-  entrada: EntradaDeCotizarGasto,
-): ReturnType<typeof cotizarFacturaDentro> {
-  const { netoARepartir, lineas, ...factura } = entrada;
-  const conNeto = renglonesConSuNeto(netoARepartir, lineas, "precioNeto");
-  if (!conNeto.ok) return conNeto;
-  return cotizarFacturaDentro({
-    ...factura,
-    lineas: lineas.map((l, i) => ({
-      cantidadFacturada: l.cantidadFacturada,
-      precioNeto: String(conNeto.valor[i]?.["precioNeto"] ?? ""),
-      alicuota: l.alicuota,
-    })),
-  });
-}
 
 type RError = Extract<Awaited<ReturnType<Lector>>, { ok: false }>["error"];
 
