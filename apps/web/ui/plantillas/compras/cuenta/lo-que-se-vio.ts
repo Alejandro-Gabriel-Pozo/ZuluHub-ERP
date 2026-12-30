@@ -32,7 +32,7 @@ export const conLoQueSeVio =
   (
     accion: (previo: ResultadoDeCuenta, datos: FormData) => Promise<ResultadoDeCuenta>,
     facturas: readonly FacturaAbiertaParaElegir[],
-    avisado: { current: LoAvisado },
+    memoria: LoAvisado,
   ) =>
   (previo: ResultadoDeCuenta, datos: FormData): Promise<ResultadoDeCuenta> => {
     for (const f of facturas) {
@@ -41,7 +41,6 @@ export const conLoQueSeVio =
         datos.set(campo, `${f.pendiente}|${(f.pagosImputados ?? []).join(",")}`);
     }
     const escrito = loEscrito(datos);
-    const memoria = avisado.current;
     if (previo.estado === "ERROR" && esElAvisoDeOtroPago(previo))
       memoria.visto = {
         importe: String(previo.error.parametros?.["importe"]),

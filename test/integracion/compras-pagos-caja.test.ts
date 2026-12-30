@@ -174,11 +174,11 @@ describe.skipIf(base === null)("compras: pago en efectivo desde la caja", () => 
     const unico = pedido(m, corta.cajaId);
     expect(await c.casos.declararPago(m.e.gerente, unico)).toEqual({
       ok: false,
-      error: expect.objectContaining({
+      error: {
         codigo: "CONTROL_REQUIERE_CONFIRMACION",
         control: "caja.efectivo_negativo",
         parametros: { saldo: "-1420.00" },
-      }),
+      },
     });
     expect(await pagos(m.comprobanteId)).toBe(0);
     expect(await c.contar("select count(*) as n from movimiento_caja")).toBe(antes);
