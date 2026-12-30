@@ -245,7 +245,14 @@ describe.skipIf(base === null)("reserva de la web", () => {
   it("LECTURA: la reserva con el huésped y una tarjeta por habitación (tipo, armado, noches, personas y precio); nada de más", async () => {
     const r = await reservar(2);
     const v: ReservaParaLaPantalla = dato(await ver(r.reservaId));
-    expect(Object.keys(v).sort()).toEqual(["habitaciones", "hoy", "huesped", "id", "numero"]);
+    expect(Object.keys(v).sort()).toEqual([
+      "habitaciones",
+      "hoy",
+      "huesped",
+      "id",
+      "jornada",
+      "numero",
+    ]);
     expect(v.hoy).toBe(dia(0));
     expect(v.id).toBe(r.reservaId);
     expect(v.numero).toBe(r.numero);
@@ -287,6 +294,7 @@ describe.skipIf(base === null)("reserva de la web", () => {
       "precio",
       "salida",
       "salidaSiSaleHoy",
+      "senaPendiente",
       "telefono",
       "tipo",
       "titular",
