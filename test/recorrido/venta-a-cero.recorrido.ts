@@ -4,11 +4,12 @@ import { precioDeBase, productoDeBase } from "../integracion/catalogo-apoyo";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { fijarElCorteDelRecorrido } from "./apoyo/corte-de-jornada";
+import { abrirAreaDelMenu } from "./apoyo/menu";
 
 /**
  * La VENTA A $ 0 (cortesía, decisión 155) de punta a punta en la app REAL: «Cobrar» con total $ 0 pide la confirmación; «Cancelar» no crea nada; «Confirmar» (con DOBLE TOQUE) deja UN ticket
  * `CORTESIA` sin cobro ni movimiento de caja y el resultado dice «Ticket N.º» sin «Cobrado»; con una línea a $ 0 dentro de un total mayor «Confirmar» pasa al cobro normal. La sesión de caja se
- * siembra en la base (abrirla es otra pantalla). Los módulos en desarrollo se leen «disponibles» SOLO en el proceso de la app.
+ * siembra en la base (abrirla es otra pantalla). Después, desde el menú de «Ventas», «Cortesías» muestra lo regalado por persona y en detalle (DEC-VEN-182). Los módulos en desarrollo se leen «disponibles» SOLO en el proceso de la app.
  */
 const base = inject("baseDePruebas");
 const DESDE = "2026-01-01T00:00:00.000Z";
@@ -152,6 +153,21 @@ describe.skipIf(base === null)("recorrido de la venta a $ 0", () => {
     await pagina.getByText("Cobrado", { exact: true }).first().waitFor();
     expect(await contar("ticket")).toBe(2);
     expect(await contar("cobro")).toBe(1);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
+  it("del menú «Ventas» a «Cortesías»: las dos líneas a $ 0 en «Por persona» y en «Detalle»", async () => {
+    await ir("/ventas/tickets-del-dia");
+    await abrirAreaDelMenu(pagina, "Ventas");
+    await pagina.getByRole("link", { name: "Cortesías", exact: true }).click();
+    await pagina.getByRole("heading", { name: "Por persona", level: 2 }).waitFor();
+    expect(new URL(pagina.url()).pathname).toBe("/ventas/cortesias");
+    const porPersona = pagina.getByRole("region", { name: "Por persona" });
+    await porPersona.getByRole("cell", { name: "2", exact: true }).waitFor();
+    const detalle = pagina.getByRole("region", { name: "Detalle" });
+    expect(await detalle.getByRole("cell", { name: "Cortesía de la casa" }).count()).toBe(2);
+    await detalle.getByRole("cell", { name: "Ticket N.º 1", exact: true }).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
   });
 });

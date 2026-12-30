@@ -53,6 +53,7 @@
     "conteos.aplicar": ["ADMINISTRADOR", "GERENTE"],
     "conteos.cancelar": ["ADMINISTRADOR", "GERENTE"],
     "conteos.registrar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "cortesias.dar": ["ADMINISTRADOR", "GERENTE"],
     "costos.ver": ["ADMINISTRADOR", "GERENTE"],
     "cuenta_corriente.administrar": ["ADMINISTRADOR", "GERENTE"],
     "cuenta_corriente.anular_cobranza_a_cuenta": ["ADMINISTRADOR", "GERENTE"],

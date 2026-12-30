@@ -232,4 +232,4 @@ export {
   type SaldadoDeVentas,
 } from "./casos-de-uso/saldado-del-ticket";
 export type { SaldadoParaMostrar } from "./consultas/saldados";
-export { autorizacionDePrecioAbierto } from "./casos-de-uso/comun";
+export { autorizacionDeCortesia, autorizacionDePrecioAbierto } from "./casos-de-uso/comun";

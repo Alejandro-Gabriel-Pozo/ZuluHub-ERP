@@ -128,6 +128,13 @@
     "apps/web/servidor/gastos.ts",
     "apps/web/ui/plantillas/compras/gastos/*"
   ],
+  "test/web/ficha-de-cortesias-de-ventas.test.ts": [
+    "apps/web/app/s/app/(operacion)/ventas/cortesias/**",
+    "apps/web/servidor/cortesias-de-ventas.ts",
+    "apps/web/ui/navegacion/menu*",
+    "apps/web/ui/plantillas/cortesias/*",
+    "apps/web/ui/plantillas/venta/rutas-de-venta.ts"
+  ],
   "test/web/ficha-de-anulaciones.test.ts": [
     "apps/web/app/s/app/(operacion)/ventas/anulaciones/**",
     "apps/web/servidor/anulaciones.ts",

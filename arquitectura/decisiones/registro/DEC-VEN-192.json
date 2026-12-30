@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-192",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Dar cortesías» (cortesias.dar): de fábrica gerente y administrador, delegable; lo exige el servidor al agregar una línea a $ 0 y es el mismo que abre el reporte.",
+  "que_cambia": "El operador deja de vender a $ 0. Textos nuevos para la hoja del dueño: «Dar cortesías» y «Hay demasiadas cortesías en este período. Elegí menos días.». Revertir: sumar OPERADOR en la plantilla (sin SQL).",
+  "donde": "Caja 3, punto 41; dueño 17/12 y 29/12/2026 (A-117): permiso propio, quién la hizo y reporte por usuario y día."
+}

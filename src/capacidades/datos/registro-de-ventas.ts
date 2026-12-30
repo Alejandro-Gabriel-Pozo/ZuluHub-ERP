@@ -52,7 +52,35 @@ const DE_ANULACIONES = (ficha: string, para: string) =>
     requiere: REQUIERE_VENTAS,
   }) as const;
 
+// El reporte de cortesías de ventas: los mismos tres filtros. Qué sucursal y qué período valen lo decide la consulta.
+const DE_CORTESIAS = (ficha: string, para: string) =>
+  ({
+    ficha,
+    propositos: [
+      {
+        para,
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-117 (permiso propio, quién la hizo y reporte por usuario y día; DEC-VEN-182 y DEC-VEN-192); quién: cortesias.dar",
+      },
+    ],
+    consumidores: ["apps/web/ui/plantillas/cortesias/FormularioDeCortesiasDeVentas.cliente.tsx"],
+    ponerPor: ["cortesias.dar"],
+    requiere: REQUIERE_VENTAS,
+  }) as const;
+
 export const DATOS_DE_VENTAS = {
+  "sucursal-del-reporte-de-cortesias": DE_CORTESIAS(
+    "src/modulos/ventas/consultas/informe-de-cortesias.ts",
+    "Sucursal cuyas cortesías se miran: una sola, de las que el alcance de la persona deja ver; por defecto la elegida en el dispositivo.",
+  ),
+  "fecha-desde-del-reporte-de-cortesias": DE_CORTESIAS(
+    "src/primitivas/tiempo/fecha-civil.ts",
+    "Primer día (inclusive) del período del reporte de cortesías.",
+  ),
+  "fecha-hasta-del-reporte-de-cortesias": DE_CORTESIAS(
+    "src/primitivas/tiempo/fecha-civil.ts",
+    "Último día (inclusive) del período del reporte de cortesías; el período más largo lo impone el servidor.",
+  ),
   "sucursal-del-informe-de-anulaciones": DE_ANULACIONES(
     "src/modulos/ventas/consultas/informe-de-anulaciones.ts",
     "Sucursal cuyo informe de anulaciones se mira: una sola, de las que el alcance de la persona deja ver; por defecto la elegida en el dispositivo.",

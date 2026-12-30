@@ -27,6 +27,7 @@ describe("códigos públicos de ventas", () => {
       VENTAS_PERIODO_INVERTIDO: "fiscal.pantalla.listado_error_fechas_invertidas",
       VENTAS_PERIODO_DEMASIADO_LARGO: "ventas.anulaciones.periodo_largo",
       VENTAS_DEMASIADAS_ANULACIONES: "ventas.anulaciones.demasiadas",
+      VENTAS_DEMASIADAS_CORTESIAS: "ventas.cortesias.demasiadas",
       VENTAS_DEUDA_CAMBIO: "ventas.error.deuda_cambio",
       VENTAS_VENTA_COMPENSADA: "ventas.error.venta_compensada",
       VENTAS_COBRO_EN_FACTURA_CARGADA: "ventas.error.cobro_en_factura_cargada",

@@ -24,6 +24,7 @@ export const DECLARACIONES_DE_CONSULTAS = {
   correccionesDeLaJornada: { accion: "ventas.ver" },
   cortesiasDeLaJornada: { accion: "ventas.ver" },
   informeDeAnulaciones: { accion: "informe_de_anulaciones.ver" },
+  informeDeCortesias: { accion: "cortesias.dar" },
 } as const satisfies Record<string, DeclaracionDeCaso>;
 
 /** El aviso de lo que no se descontó al cobrar (`consultas/stock-no-descontado.ts`, pieza aparte): lo ve quien cierra la cuenta, sin permiso de stock (DEC-STK-034). */

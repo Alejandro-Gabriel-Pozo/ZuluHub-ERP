@@ -27,7 +27,9 @@ import {
   type OpcionesDeLaVenta,
   exigirUuid,
   prepararComando,
+  autorizacionDeCortesia,
   autorizacionDePrecioAbierto,
+  exigirPermisoSiEsCortesia,
   traducir,
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
@@ -242,6 +244,8 @@ export async function agregarLineaConMarcaEnTx(
     const permitido = await ventaOpciones.autorizarPrecioAbierto();
     if (!permitido.ok) return permitido;
   }
+  const cortesia = await exigirPermisoSiEsCortesia(precioUnitario, ventaOpciones);
+  if (!cortesia.ok) return cortesia;
   const decision = decidirAgregarLinea({
     estadoDeLaCuenta: cuenta.estado,
     precioUnitario,
@@ -364,6 +368,7 @@ async function agregar(
   return agregarLineaEnTx(tx, contexto, persona.valor, entrada, {
     stock: dependencias.stock,
     autorizarPrecioAbierto: autorizacionDePrecioAbierto(tx, contexto, dependencias.reglas),
+    autorizarCortesia: autorizacionDeCortesia(tx, contexto, dependencias.reglas),
   });
 }
 

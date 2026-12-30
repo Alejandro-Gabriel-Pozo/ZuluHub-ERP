@@ -1429,5 +1429,19 @@
     "fuente": {
       "decision": "DEC-IDE-015"
     }
+  },
+  "ventas.cortesias.demasiadas": {
+    "porDefecto": "Hay demasiadas cortesías en este período. Elegí menos días.",
+    "largoMaximo": 120,
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cortesias/textos-de-cortesias.ts",
+        "nombre": "textosDeCortesias"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-192"
+    }
   }
 }

@@ -7,6 +7,8 @@ export const PERMISOS_DE_VENTAS = {
   "ventas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   // Dueño, 25/12/2026 (DEC-IDE-015): aparte de `ventas.ver`; el operador no.
   "informe_de_anulaciones.ver": ["GERENTE", "ADMINISTRADOR"],
+  // Dueño, 17/12 y 29/12/2026 (DEC-VEN-182): permiso propio. SUPUESTO: de fábrica gerente y administrador, delegable.
+  "cortesias.dar": ["GERENTE", "ADMINISTRADOR"],
   "cuentas.abrir": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.agregar_linea": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "cuentas.cerrar": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],

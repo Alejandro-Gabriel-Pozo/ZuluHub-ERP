@@ -16,6 +16,7 @@ import { RUTA_DEL_LISTADO } from "../plantillas/facturacion/filtros-del-listado"
 import { RUTA_DE_SERVICIOS } from "../plantillas/servicio/modelo-del-servicio";
 import {
   RUTA_DE_ANULACIONES,
+  RUTA_DE_CORTESIAS_DE_VENTAS,
   RUTA_DE_LA_VENTA,
   RUTA_DE_TICKETS_DEL_DIA,
 } from "../plantillas/venta/rutas-de-venta";
@@ -62,6 +63,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DE_ANULACIONES,
     etiqueta: "cierre.control.anulaciones",
+    departamento: null,
+  },
+  // «Cortesías» (DEC-VEN-182 y 192): lo regalado por usuario y día. Permiso propio (gerente y administrador): nace cerrada.
+  {
+    tipo: "pantalla",
+    clave: "cortesias-de-ventas",
+    area: "ventas",
+    grupo: "mostrador",
+    modulo: "ventas",
+    accion: "cortesias.dar",
+    perilla: null,
+    href: RUTA_DE_CORTESIAS_DE_VENTAS,
+    etiqueta: "cierre.control.cortesias",
     departamento: null,
   },
   // Los servicios de la sucursal (SAL-SRV, D9): la lista y, desde ahí, el detalle. SUPUESTO (DEC-VEN-009): en el grupo «Mostrador», con `servicio.ver` (los tres roles).

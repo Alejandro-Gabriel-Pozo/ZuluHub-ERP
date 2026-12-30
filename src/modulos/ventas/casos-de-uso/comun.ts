@@ -1,4 +1,6 @@
 import type { ClaveAccion } from "../../../capacidades/modulos/catalogo";
+import type { PrecioUnitario } from "../../../primitivas/dinero/precio-unitario";
+import { lineaEsACero } from "../dominio/cortesia";
 import { exigirSucursal, type ErrorDeAlcance } from "../../../capacidades/permisos/alcance";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import { exigirAcciones } from "../../../capacidades/permisos/exigir";
@@ -126,7 +128,30 @@ export type OpcionesDeLaVenta = Readonly<{
   cuentaDeEstadia?: CuentaDeEstadiaDeVentas<TxDeVentas> | undefined;
   /** ¿Quien vende puede escribir un precio? (`autorizacionDePrecioAbierto`). Sin pasarlo, ningún precio abierto entra (denegar por defecto). */
   autorizarPrecioAbierto?: (() => Promise<Resultado<unknown, MotivoDeRechazo>>) | undefined;
+  /** ¿Quien vende puede regalar? (`autorizacionDeCortesia`). Sin pasarlo, ninguna línea a $0 entra (denegar por defecto). */
+  autorizarCortesia?: (() => Promise<Resultado<unknown, MotivoDeRechazo>>) | undefined;
 }>;
+
+/** Una línea a $0 es una cortesía y exige `cortesias.dar` (dueño, 17/12 y 29/12/2026, DEC-VEN-182). Se consulta solo si el precio es cero. */
+export const autorizacionDeCortesia =
+  (
+    tx: Readonly<{ autorizacion: TxDeVentas["autorizacion"] }>,
+    contexto: ContextoOperativo,
+    reglas: ReglasDeEmpresa,
+  ) =>
+  () =>
+    exigirAcciones(reglas, ["cortesias.dar"], () => tx.autorizacion.delActor(contexto));
+
+/** La barrera de toda alta de línea: la llaman `agregarLineaEnTx` y la del combo, antes de reservar la posición. */
+export async function exigirPermisoSiEsCortesia(
+  precioUnitario: PrecioUnitario,
+  opciones: OpcionesDeLaVenta,
+): Promise<Resultado<null, MotivoDeRechazo>> {
+  if (!lineaEsACero(precioUnitario)) return ok(null);
+  if (opciones.autorizarCortesia === undefined) return err("SIN_PERMISO");
+  const permitido = await opciones.autorizarCortesia();
+  return permitido.ok ? ok(null) : permitido;
+}
 
 /**
  * Vender un producto sin precio escribiendo el importe es ponerle precio: exige `productos.cambiar_precio` (gerente y administrador de fábrica, delegable; dueño, 14/11/2026 y 29/12/2026,

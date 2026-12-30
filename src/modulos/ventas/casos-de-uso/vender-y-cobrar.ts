@@ -30,6 +30,7 @@ import {
   exigirUuid,
   prepararComando,
   traducir,
+  autorizacionDeCortesia,
   autorizacionDePrecioAbierto,
 } from "./comun";
 import type { DependenciasDeVentas, TxDeVentas } from "./contrato";
@@ -143,6 +144,7 @@ async function vender(
     sesionDeCajaId: caja.valor.sesionId,
     stock: dependencias.stock,
     autorizarPrecioAbierto: autorizacionDePrecioAbierto(tx, contexto, dependencias.reglas),
+    autorizarCortesia: autorizacionDeCortesia(tx, contexto, dependencias.reglas),
   };
   const jornada = await exigirJornadaAbierta(tx, contexto, sucursal, opciones.jornada);
   if (!jornada.ok) return jornada;

@@ -428,6 +428,19 @@
       "decision": "DEC-IDE-015"
     }
   },
+  "roles.accion.cortesias.dar": {
+    "porDefecto": "Dar cortesías",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-192"
+    }
+  },
   "roles.accion.cuenta_corriente.compensar": {
     "porDefecto": "Compensar las cuentas de una parte",
     "usos": [

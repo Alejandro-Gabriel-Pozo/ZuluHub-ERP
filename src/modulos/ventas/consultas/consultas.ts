@@ -44,7 +44,9 @@ import {
   type ErrorDeTicketsDelDia,
 } from "./tickets-del-dia";
 import type { DECLARACIONES_DE_CONSULTAS } from "./declaraciones";
-import { consultaDeInforme, type ErrorDeFiltro } from "./informe-de-anulaciones";
+import { consultaDeInforme } from "./informe-de-anulaciones";
+import { consultaDeCortesias } from "./informe-de-cortesias";
+import type { ErrorDePeriodo } from "./periodo-del-informe";
 import { ventaDeLaCuenta, type EntradaDeVentaDeLaCuenta } from "./venta-de-la-cuenta";
 
 export type ErrorDeConsultaDeVentas =
@@ -61,7 +63,9 @@ export type ErrorDeConsultaDeVentas =
   | "IDENTIFICADOR_INVALIDO"
   | "ENTRADA_INVALIDA"
   | "FECHA_INVALIDA"
-  | ErrorDeFiltro
+  | ErrorDePeriodo
+  | "DEMASIADAS_ANULACIONES"
+  | "DEMASIADAS_CORTESIAS"
   | "CANTIDAD_INVALIDA"
   | "PRODUCTO_SIN_PRECIO"
   | "PRECIO_ABIERTO_NO_PERMITIDO"
@@ -240,6 +244,7 @@ export function crearConsultasDeVentas(dependencias: DependenciasDeConsultasDeVe
 
     /** Lo anulado en un período por una sucursal. Permiso propio: ver `informe-de-anulaciones.ts`. */
     informeDeAnulaciones: consultaDeInforme(dependencias),
+    informeDeCortesias: consultaDeCortesias(dependencias),
 
     ticketsDelDia: (contexto: ContextoOperativo, entrada: Readonly<{ sucursalId: string }>) =>
       leer(contexto, (tx, p) => ticketsDelDia(tx, contexto, dependencias, p.alcance, entrada)),
