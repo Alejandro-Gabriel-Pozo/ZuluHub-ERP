@@ -9,7 +9,7 @@ import estilos from "./VentaRapida.module.css";
 
 /**
  * El aviso de la caja en la barra de la venta (maqueta `franjaCaja`, DDD:294), encima de «Ver cuenta»: sin caja abierta, «Abrí la caja para cobrar» con «Abrir caja» solo para quien puede abrirla (DEC-0502);
- * sin ninguna caja creada, «Todavía no hay una caja en esta sucursal.» (texto aprobado en DEC-CAJ-105); sin permiso o con el día en cierre, el genérico. Con la caja lista no hay aviso. «Cobrar» queda apagado en los dos casos (lo decide la pantalla de venta).
+ * sin ninguna caja creada, «Todavía no hay una caja en esta sucursal.» (texto aprobado en DEC-CAJ-105); con la caja contándose, que hay que cancelar el cierre para seguir; sin permiso o con el día en cierre, el genérico. Con la caja lista no hay aviso. «Cobrar» queda apagado en los dos casos (lo decide la pantalla de venta).
  */
 export function FranjaDeCaja({
   preparado,
@@ -45,7 +45,11 @@ export function FranjaDeCaja({
       ) : preparado.estado === "SIN_CAJA_CREADA" ? (
         <Aviso tono="aviso">{cobro.textos.sinCaja}</Aviso>
       ) : (
-        <Aviso tono="peligro">{cobro.textos.noPermitido}</Aviso>
+        <Aviso tono="peligro">
+          {preparado.estado === "NO_PERMITIDO" && preparado.cajaEnCierre === true
+            ? cobro.textos.cajaEnCierre
+            : cobro.textos.noPermitido}
+        </Aviso>
       )}
     </div>
   );

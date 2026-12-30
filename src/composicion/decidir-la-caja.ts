@@ -14,7 +14,7 @@ export type DecisionDeLaCaja =
   /** La sucursal no tiene ninguna caja creada (con la jornada abierta): la pantalla lo dice con el texto aprobado de «Todavía no hay una caja en esta sucursal». */
   | Readonly<{ tipo: "SIN_CAJA_CREADA" }>
   /** `jornadaCerrada`: con el día de hoy ya cerrado la venta ni arma la cuenta; con el día en cierre se arma y no se cobra (DEC-VEN-190). */
-  | Readonly<{ tipo: "NO_PERMITIDO"; jornadaCerrada: boolean }>;
+  | Readonly<{ tipo: "NO_PERMITIDO"; jornadaCerrada: boolean; cajaEnCierre?: true }>;
 
 /**
  * En qué caja se cobra, a partir de las cajas de la sucursal y la jornada de hoy. Nace cerrado (DEC-0502): se cobra solo con UNA caja abierta, de la jornada de hoy, con la jornada abierta. Sin ninguna
@@ -32,7 +32,10 @@ export function decidirLaCaja(estado: EstadoDeLasCajas): DecisionDeLaCaja {
     return unica.jornadaVencida ? noPermitido : { tipo: "LISTA", cajaId: unica.cajaId };
   }
   if (estado.cajas.length === 0) return { tipo: "SIN_CAJA_CREADA" };
-  if (estado.cajas.some((c) => c.estado === "EN_CIERRE")) return noPermitido;
+  // Con la jornada abierta y la caja contándose, la venta rápida dice cómo salir: cancelar el cierre.
+  if (estado.cajas.some((c) => c.estado === "EN_CIERRE")) {
+    return { ...noPermitido, cajaEnCierre: true };
+  }
   return { tipo: "ABRIR_LA_CAJA" };
 }
 

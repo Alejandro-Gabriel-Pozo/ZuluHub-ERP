@@ -231,6 +231,17 @@ describe("VentaRapida con cobro", () => {
     await expect.element(cobrarBoton()).toBeDisabled();
   });
 
+  it("con la caja en cierre dice que hay que cancelar el cierre, y se puede armar la cuenta", async () => {
+    await pantalla({
+      preparado: { estado: "NO_PERMITIDO", jornadaCerrada: false, cajaEnCierre: true },
+    });
+    await expect
+      .element(page.getByText("La caja está en cierre. Cancelá el cierre para seguir vendiendo."))
+      .toBeVisible();
+    await expect.element(cobrarBoton()).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: /Medialuna/ })).toBeEnabled();
+  });
+
   it("con el día cerrado las tarjetas de producto quedan apagadas", async () => {
     await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaCerrada: true } });
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();

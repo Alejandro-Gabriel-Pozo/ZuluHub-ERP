@@ -25,7 +25,7 @@ export type CobroPreparadoDeLaCaja<O> =
     }>
   | Readonly<{ estado: "ELEGIR_CAJA"; cajas: readonly CajaParaElegirAlCobrar<O>[] }>
   | Readonly<{ estado: "ABRIR_LA_CAJA" | "SIN_CAJA_CREADA" }>
-  | Readonly<{ estado: "NO_PERMITIDO"; jornadaCerrada: boolean }>;
+  | Readonly<{ estado: "NO_PERMITIDO"; jornadaCerrada: boolean; cajaEnCierre?: true }>;
 
 /** De las cajas de la sucursal, qué muestra la hoja de cobro: la única, cuáles elegir o por qué no se puede. Si una lectura de opciones falla, el error sale tal cual. */
 export async function armarElCobroPreparado<O>(
@@ -36,7 +36,11 @@ export async function armarElCobroPreparado<O>(
   if (decision.tipo === "NO_PERMITIDO") {
     return {
       ok: true,
-      dato: { estado: "NO_PERMITIDO", jornadaCerrada: decision.jornadaCerrada },
+      dato: {
+        estado: "NO_PERMITIDO",
+        jornadaCerrada: decision.jornadaCerrada,
+        ...(decision.cajaEnCierre === true ? { cajaEnCierre: true } : {}),
+      },
     };
   }
   if (decision.tipo !== "LISTA" && decision.tipo !== "ELEGIR") {

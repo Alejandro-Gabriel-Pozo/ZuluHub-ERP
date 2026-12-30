@@ -54,10 +54,12 @@ describe("decidirLaCaja (DEC-0502: nace cerrado, nunca se asume una caja)", () =
     expect(decidirLaCaja(estado([caja("c1", "EN_CIERRE")]))).toEqual({
       tipo: "NO_PERMITIDO",
       jornadaCerrada: false,
+      cajaEnCierre: true,
     });
     expect(decidirLaCaja(estado([caja("c1", "EN_CIERRE"), caja("c2", "SIN_SESION")]))).toEqual({
       tipo: "NO_PERMITIDO",
       jornadaCerrada: false,
+      cajaEnCierre: true,
     });
   });
 
