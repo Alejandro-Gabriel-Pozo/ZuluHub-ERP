@@ -20,7 +20,7 @@ import { RenglonesDeLaSeccion } from "./RenglonesDeLaSeccion.cliente";
 import { SeccionesDeLaVenta } from "./SeccionesDeLaVenta.cliente";
 import { HojaDeProducto, type LineaElegida } from "./HojaDeProducto.cliente";
 import estilos from "./VentaRapida.module.css";
-import { useCajaAlDia } from "./useCajaAlDia.cliente";
+import { useCajaAlDia } from "./useCajaAlDia";
 import { useCotizacionDeLaCuenta } from "./useCotizacionDeLaCuenta.cliente";
 import { useVentaACero } from "./useVentaACero.cliente";
 import type { PromocionElegida, PromocionParaLaVenta } from "./modelo-de-venta-de-promocion";
