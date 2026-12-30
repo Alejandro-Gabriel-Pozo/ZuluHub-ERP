@@ -823,7 +823,10 @@ describe("Nuevo gasto", () => {
       const caja = page.getByText(texto).element().getBoundingClientRect();
       expect(caja.top).toBeGreaterThanOrEqual(0);
       expect(caja.bottom).toBeLessThanOrEqual(window.innerHeight);
+      // Y el foco queda en el aviso, no en «Guardar».
+      expect(document.activeElement?.hasAttribute("data-aviso-del-reparto")).toBe(true);
     });
+    expect(await violacionesDeAccesibilidad(document.body)).toEqual([]);
   });
 
   it("percepciones (PERCEP-1): los seis campos por tipo; sale la lista por tipo con el cargo; «otro tributo» sin descripción deja «Guardar» apagado", async () => {

@@ -144,13 +144,14 @@ export function PantallaDeNuevoGasto({
   const errorDeSucursales =
     errorDeRubros === null && error?.codigo === "COMPRAS_GASTO_IMPUTACION_INVALIDA" ? error : null;
 
-  // Al rechazar «Guardar», el aviso de los porcentajes puede quedar arriba de lo que se ve en el celular: se lleva la vista hasta él. No al cotizar mientras se escribe.
+  // Al rechazar «Guardar», el aviso de los porcentajes puede quedar arriba de lo que se ve en el celular: se llevan la vista y el foco hasta él. No al cotizar mientras se escribe.
   const pantalla = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (estado.tipo !== "rechazado") return;
-    pantalla.current
-      ?.querySelector("[data-aviso-del-reparto]")
-      ?.scrollIntoView({ block: "center" });
+    const aviso = pantalla.current?.querySelector<HTMLElement>("[data-aviso-del-reparto]");
+    aviso?.scrollIntoView({ block: "center" });
+    // El foco también va al aviso: se quedaba en «Guardar», que ya no está a la vista.
+    aviso?.focus({ preventScroll: true });
   }, [estado]);
 
   const opcionesDeProveedor = (proveedores.dato ?? []).map((p) => ({

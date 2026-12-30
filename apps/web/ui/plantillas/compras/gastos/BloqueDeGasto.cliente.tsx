@@ -292,7 +292,7 @@ export function BloqueDeGasto({
           {deGastos.agregarRubro}
         </Boton>
         {errorDeRubros === null ? null : (
-          <div data-aviso-del-reparto>
+          <div data-aviso-del-reparto tabIndex={-1}>
             <ErrorDelDetalle error={errorDeRubros} />
           </div>
         )}
@@ -373,7 +373,7 @@ export function BloqueDeGasto({
           regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
         />
         {errorDeSucursales === null ? null : (
-          <div data-aviso-del-reparto>
+          <div data-aviso-del-reparto tabIndex={-1}>
             <ErrorDelDetalle error={errorDeSucursales} />
           </div>
         )}
