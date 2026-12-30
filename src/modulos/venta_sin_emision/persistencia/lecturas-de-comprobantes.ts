@@ -1,4 +1,6 @@
 import { sql, type Kysely } from "kysely";
+import { SIN_COBRO_VINCULADO } from "./lecturas-de-cobros";
+import { claveDeOrden, columnasDeOrden, ordenarPor } from "./orden-de-los-comprobantes";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
 import type { VentaSinEmisionDb } from "./esquema";
 
@@ -57,6 +59,8 @@ export type FilaDeLaListaDeComprobantes = Readonly<{
   reemplazadaPor: ReferenciaAComprobante | null;
   /** La factura sobre la que está una nota. */
   sobreLaFactura: ReferenciaAComprobante | null;
+  /** Una factura registrada sin ningún cobro de caja vinculado (la marca de la lista). */
+  sinCobroVinculado: boolean;
 }>;
 
 export type LineaDelDetalle = Readonly<{
@@ -154,6 +158,7 @@ type FilaSql = {
   fac_tipo: string | null;
   fac_punto: number | null;
   fac_numero: number | null;
+  sin_cobro_vinculado: boolean;
 };
 
 const referencia = (
@@ -183,34 +188,16 @@ const aFila = (f: FilaSql): FilaDeLaListaDeComprobantes => ({
   motivoDeAnulacion: f.estado === "ANULADO" ? f.motivo_de_anulacion : null,
   reemplazadaPor: referencia(f.reemp_id, f.reemp_tipo, f.reemp_punto, f.reemp_numero),
   sobreLaFactura: referencia(f.fac_id, f.fac_tipo, f.fac_punto, f.fac_numero),
+  sinCobroVinculado: f.sin_cobro_vinculado,
 });
-
-/**
- * Las columnas del orden de la lista, en orden: la fecha, la clase (factura, nota de débito, nota de crédito, tique), la letra del tipo (el tique no lleva), el punto de venta, el número y el id (único). `alias` es el del
- * comprobante y `punto` el de su punto de venta.
- */
-const columnasDelOrden = (alias: string, punto: string) => [
-  sql`${sql.ref(`${alias}.fecha_del_comprobante`)}`,
-  sql`CASE ${sql.ref(`${alias}.clase`)} WHEN 'FACTURA' THEN 1 WHEN 'NOTA_DE_DEBITO' THEN 2 WHEN 'NOTA_DE_CREDITO' THEN 3 WHEN 'TIQUE' THEN 4 ELSE 9 END`,
-  sql`(CASE WHEN ${sql.ref(`${alias}.tipo`)} = 'TIQUE' THEN '' ELSE right(${sql.ref(`${alias}.tipo`)}, 1) END COLLATE "C")`,
-  sql`${sql.ref(`${punto}.numero`)}`,
-  sql`${sql.ref(`${alias}.numero`)}`,
-  sql`${sql.ref(`${alias}.id`)}`,
-];
-const columnasDeOrden = (alias: string, punto: string) => sql.join(columnasDelOrden(alias, punto));
-const claveDeOrden = (alias: string, punto: string) => sql`(${columnasDeOrden(alias, punto)})`;
-/** `ORDER BY` con el mismo orden total en el sentido pedido. */
-const ordenarPor = (alias: string, punto: string, descendente: boolean) =>
-  sql.join(
-    columnasDelOrden(alias, punto).map((c) => (descendente ? sql`${c} DESC` : sql`${c} ASC`)),
-  );
 
 /** Las columnas y los cruces que comparten la lista y el detalle (el comprobante, su punto, el que lo reemplazó y la factura de una nota). */
 const COLUMNAS = sql`
   c.id, c.tipo, c.clase, p.numero AS punto_numero, c.numero, c.fecha_del_comprobante::text AS fecha, c.total::text AS total,
   c.cliente_id, pc.nombre AS cliente_nombre, c.receptor_nombre, c.receptor_documento, c.sucursal_id, c.estado, c.motivo_de_anulacion,
   r.id AS reemp_id, r.tipo AS reemp_tipo, rp.numero AS reemp_punto, r.numero AS reemp_numero,
-  f.id AS fac_id, f.tipo AS fac_tipo, fp.numero AS fac_punto, f.numero AS fac_numero`;
+  f.id AS fac_id, f.tipo AS fac_tipo, fp.numero AS fac_punto, f.numero AS fac_numero,
+  (c.clase = 'FACTURA' AND c.estado = 'REGISTRADO' AND ${SIN_COBRO_VINCULADO}) AS sin_cobro_vinculado`;
 const CRUCES = sql`
   FROM comprobante_de_venta_cargado c
   JOIN punto_de_venta_externo p ON p.empresa_id = c.empresa_id AND p.id = c.punto_de_venta_externo_id

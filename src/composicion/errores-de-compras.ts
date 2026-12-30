@@ -47,6 +47,8 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   DOCUMENTO_SIN_SALDO: "COMPRAS_ACCION_NO_PERMITIDA",
   DOCUMENTO_YA_VINCULADO: "COMPRAS_ACCION_NO_PERMITIDA",
   IMPUTACION_INVALIDA: "COMPRAS_GASTO_IMPUTACION_INVALIDA",
+  REPARTO_EN_RUBROS_INVALIDO: "COMPRAS_GASTO_IMPUTACION_INVALIDA",
+  RUBRO_SIN_IMPORTE: "COMPRAS_GASTO_RUBRO_SIN_IMPORTE",
   PERIODO_INVALIDO: "COMPRAS_ACCION_NO_PERMITIDA",
   MOTIVO_DE_CONDICION_REQUERIDO: "COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO",
   DATOS_FISCALES_SIN_CARGAR: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
@@ -254,6 +256,12 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   VINCULO_SUPERA_LO_DEVUELTO: "COMPRAS_ACCION_NO_PERMITIDA",
 };
 
+/** Los rechazos del reparto de un gasto en rubros: llevan su campo. */
+const ERRORES_DE_LOS_RUBROS: ReadonlySet<string> = new Set([
+  "REPARTO_EN_RUBROS_INVALIDO",
+  "RUBRO_SIN_IMPORTE",
+] satisfies ErrorPropio[]);
+
 /** La cantidad la rechazan compras y stock con el mismo nombre y el mismo sentido: un solo texto, el aprobado. */
 const NOMBRE_DE_LA_CANTIDAD = "CANTIDAD_INVALIDA";
 
@@ -273,7 +281,9 @@ export function traducirErrorDeCompras(error: unknown): unknown {
       return { ...GENERICO, campo: "archivos" };
     }
     if (Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
-      return { codigo: CODIGO_DE_ERROR_PROPIO[error as ErrorPropio] };
+      const codigo = CODIGO_DE_ERROR_PROPIO[error as ErrorPropio];
+      // Los del reparto en rubros van marcados: la pantalla los muestra junto a los rubros y no junto a las sucursales (DEC-PAN-138).
+      return ERRORES_DE_LOS_RUBROS.has(error) ? { codigo, campo: "rubros" } : { codigo };
     }
     if (error === NOMBRE_DE_LA_CANTIDAD) {
       return { codigo: "COMPRAS_CANTIDAD_INVALIDA" satisfies CodigoDeCompras };
