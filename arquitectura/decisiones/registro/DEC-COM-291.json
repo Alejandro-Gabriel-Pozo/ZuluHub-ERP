@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-291",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Sin datos fiscales confirmados de la empresa, el IVA de una factura de compra no entra al costo del stock.",
+  "que_cambia": "Si la empresa resulta monotributista o exenta, el costo se corrige a mano desde «Corregir». No se recalcula solo al confirmar los datos.",
+  "donde": "Indicación de Padre del 30/12 hasta que responda el dueño; src/modulos/compras/casos-de-uso/condicion-del-credito.ts, condicionParaElCosto."
+}

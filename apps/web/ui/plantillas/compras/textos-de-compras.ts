@@ -28,6 +28,8 @@ export type TextosDeCompras = Readonly<{
   costoPorUnidadDeStock: string;
   total: string;
   vence: string;
+  totalEnDolares: string;
+  cotizacion: string;
   noPermitido: string;
   corregir: string;
   antes: string;
@@ -82,6 +84,8 @@ export function textosDeCompras(): TextosDeCompras {
     costoPorUnidadDeStock: texto({}, "compras.compra.costo_por_unidad_de_stock"),
     total: texto({}, "fiscal.pantalla.rotulo_total"),
     vence: texto({}, "compras.control.vence"),
+    totalEnDolares: texto({}, "compras.factura.total_en_dolares"),
+    cotizacion: texto({}, "compras.factura.cotizacion"),
     noPermitido: texto({}, "compras.error.sin_permiso"),
     corregir: texto({}, "compras.correccion.corregir"),
     antes: texto({}, "compras.correccion.antes"),

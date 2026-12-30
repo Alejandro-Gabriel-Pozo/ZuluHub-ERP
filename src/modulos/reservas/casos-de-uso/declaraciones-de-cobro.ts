@@ -50,6 +50,17 @@ export const DECLARACIONES_DE_COBRO = {
       },
     },
   },
+  // La política de cancelación de la sucursal (0313): configurar, de fábrica gerencia y administración.
+  cargarPoliticaDeCancelacion: {
+    accion: "estadias.configurar_cancelacion",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/reservas-politica-de-cancelacion-casos.ts",
+        it: "la misma carga dos veces, una después de otra y a la vez, deja una sola versión",
+      },
+    },
+  },
   // Devolver una seña, total o en partes (dueño 29/12): el permiso de devolver y ver la cuenta; tampoco pide el módulo Cuenta corriente.
   devolverCobroDeEstadia: {
     accion: "folios.ver",

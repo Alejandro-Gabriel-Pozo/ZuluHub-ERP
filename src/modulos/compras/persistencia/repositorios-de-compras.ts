@@ -1,5 +1,9 @@
 import type { Kysely } from "kysely";
 import type { ComprasDb } from "./esquema";
+import {
+  crearRepositorioDeConfirmacionesFiscales,
+  type RepositorioDeConfirmacionesFiscales,
+} from "./repositorio-de-confirmaciones-fiscales";
 import { crearProductosParaCompras, type ProductosParaCompras } from "./productos-para-compras";
 import {
   crearRepositorioDeConfiguracionDeCompras,
@@ -165,6 +169,7 @@ export type RepositoriosDeCompras = Readonly<{
   reintegrosDeProveedor: RepositorioDeReintegros;
   retencionesDePago: RepositorioDeRetenciones;
   correccionesDeCompra: RepositorioDeCorrecciones;
+  confirmacionesFiscales: RepositorioDeConfirmacionesFiscales;
   correccionesDeLoRecibido: RepositorioDeCorreccionesDeLoRecibido;
   ordenesDeCompra: RepositorioDeOrdenes;
   /** DEC-CLI-001: si el proveedor tiene órdenes pedidas o en borrador (impiden anonimizarlo). */
@@ -214,6 +219,7 @@ export function crearRepositoriosDeCompras(db: {
     reintegrosDeProveedor: crearRepositorioDeReintegros(conexion),
     retencionesDePago: crearRepositorioDeRetenciones(conexion),
     correccionesDeCompra: crearRepositorioDeCorrecciones(conexion),
+    confirmacionesFiscales: crearRepositorioDeConfirmacionesFiscales(conexion),
     correccionesDeLoRecibido: crearRepositorioDeCorreccionesDeLoRecibido(conexion),
     ordenesDeCompra: crearRepositorioDeOrdenes(conexion),
     ordenesPorEstado: crearLecturaDeOrdenesPorEstado(conexion),

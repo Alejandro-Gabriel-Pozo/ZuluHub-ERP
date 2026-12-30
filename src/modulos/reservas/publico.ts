@@ -143,6 +143,11 @@ export {
   type EntradaDeResolverSena,
   type SalidaDeResolucion,
 } from "./casos-de-uso/resolucion-de-sena";
+export {
+  armarCargarPoliticaDeCancelacion,
+  type EntradaDeCargarPolitica,
+  type SalidaDeCargarPolitica,
+} from "./casos-de-uso/politica-de-cancelacion";
 export type {
   DevolucionDeSena,
   DevolucionDeSenaParaReservas,

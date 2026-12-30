@@ -873,6 +873,14 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
     },
+    "compras.comprobantesSinConfirmar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/sin-confirmar"
+    },
+    "compras.confirmarDatosFiscales": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/sin-confirmar"
+    },
     "compras.corregirCompra": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/corregir/[linea]"
@@ -3198,6 +3206,12 @@
     "reservas.anularResolucionDeSena": {
       "estado": "SOLO_SERVIDOR",
       "motivo": "Anular una retención de seña o un «a favor»: el servidor; la pantalla es el tramo 3.",
+      "tramo": "Tramo 3: la pantalla.",
+      "vence": "2027-03-15"
+    },
+    "reservas.cargarPoliticaDeCancelacion": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Cargar la política de cancelación de la sucursal: el servidor; la pantalla es el tramo 3.",
       "tramo": "Tramo 3: la pantalla.",
       "vence": "2027-03-15"
     },
