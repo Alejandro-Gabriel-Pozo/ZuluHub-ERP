@@ -281,10 +281,10 @@ describe("guardarLaFicha", () => {
     });
   });
 
-  it("dos pestañas: la que llega con la versión vieja recibe el genérico y no vuelve a la ficha", async () => {
+  it("dos pestañas: la que llega con la versión vieja lee que los datos cambiaron y no vuelve a la ficha", async () => {
     mundo.resultado = err("VERSION_DESACTUALIZADA");
     const r = await guardarLaFicha(ID, 3, null, null, formulario(COMPLETO));
-    expect(r.error?.codigo).toBe("CATALOGO_ACCION_NO_PERMITIDA");
+    expect(r.error?.codigo).toBe("FISCAL_VERSION_DESACTUALIZADA");
     expect(mundo.ediciones[0]).toMatchObject({ versionEsperada: 3 });
   });
 

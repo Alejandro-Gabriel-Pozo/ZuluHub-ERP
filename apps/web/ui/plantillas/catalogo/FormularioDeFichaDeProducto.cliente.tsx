@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { leerDireccionPegada } from "../../../../../src/capacidades/activos/direccion-externa";
 import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import type { CodigoDeProduccion } from "../../../../../src/capacidades/experiencia/respuesta-de-produccion";
@@ -18,7 +18,15 @@ import { Pila } from "../../primitivas/Pila";
 import estilosDeCobrar from "../cobrar/Cobrar.module.css";
 import estilos from "./FormularioDeFichaDeProducto.module.css";
 import type { FichaArmada } from "./modelo-de-ficha-de-producto";
+import { PorQueNoPuedo } from "../../patrones/PorQueNoPuedo";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
+
+/** Una casilla de control de la ficha: su estado, si se puede cambiar y, si no, por qué (`motivo`, con el nombre del permiso que falta; DEC-PAN-138). */
+export type ControlDeLaFicha = Readonly<{
+  marcada: boolean;
+  puedeCambiar: boolean;
+  motivo?: string | null;
+}>;
 
 export type PropsDeFormularioDeFichaDeProducto = Readonly<{
   ficha: FichaArmada;
@@ -30,12 +38,12 @@ export type PropsDeFormularioDeFichaDeProducto = Readonly<{
    * El tilde «Se controla el stock»: `null` si no se dibuja (clase que no se controla, producto desactivado, módulo `stock` sin activar o sin poder leerlo). Con `puedeCambiar` en `false`
    * (sin `articulos.controlar`) se ve apagada, con su estado real.
    */
-  controlDeStock: Readonly<{ marcada: boolean; puedeCambiar: boolean }> | null;
+  controlDeStock: ControlDeLaFicha | null;
   /**
    * El tilde «Controlar por lote»: `null` si no se dibuja (el producto no controla stock todavía, o la función `lotes` está apagada y no está encendido). Se muestra mientras «Se controla el
    * stock» siga tildado.
    */
-  controlDeLote: Readonly<{ marcada: boolean; puedeCambiar: boolean }> | null;
+  controlDeLote: ControlDeLaFicha | null;
 }>;
 
 /** Los campos del formulario a los que un error puede apuntarse (los que muestran su propio error). */
@@ -96,6 +104,8 @@ export function FormularioDeFichaDeProducto({
   const [seccion, setSeccion] = useState(ficha.seccion?.valor ?? "");
   const [controlado, setControlado] = useState(controlDeStock?.marcada ?? false);
   const [porLote, setPorLote] = useState(controlDeLote?.marcada ?? false);
+  const idDelMotivoDeStock = useId();
+  const idDelMotivoDeLote = useId();
   const fotoMalEscrita = foto.trim() !== "" && !leerDireccionPegada(foto).ok;
   // El valor que la persona pidió y espera confirmación; `null` sin diálogo. La casilla no cambia hasta confirmar.
   const [porConfirmar, setPorConfirmar] = useState<boolean | null>(null);
@@ -264,8 +274,12 @@ export function FormularioDeFichaDeProducto({
                   }
                 }}
                 apagada={!controlDeStock.puedeCambiar}
+                descritaPor={controlDeStock.motivo ? idDelMotivoDeStock : undefined}
               />
             )}
+            {controlDeStock?.motivo && ficha.etiquetaDelControlDeStock !== null ? (
+              <PorQueNoPuedo id={idDelMotivoDeStock} texto={controlDeStock.motivo} />
+            ) : null}
             {controlDeLote === null ||
             !controlado ||
             ficha.etiquetaDelControlDeLote === null ? null : (
@@ -276,8 +290,12 @@ export function FormularioDeFichaDeProducto({
                 marcada={porLote}
                 alCambiar={setPorLote}
                 apagada={!controlDeLote.puedeCambiar}
+                descritaPor={controlDeLote.motivo ? idDelMotivoDeLote : undefined}
               />
             )}
+            {controlDeLote?.motivo && controlado ? (
+              <PorQueNoPuedo id={idDelMotivoDeLote} texto={controlDeLote.motivo} />
+            ) : null}
             {sinCampo ? <ErrorDeRespuesta error={error} /> : null}
             {puedeGuardar && !fotoMalEscrita ? (
               <BotonDeEnvio>

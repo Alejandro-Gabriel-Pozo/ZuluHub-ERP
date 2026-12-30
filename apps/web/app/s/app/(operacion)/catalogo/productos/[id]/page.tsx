@@ -11,9 +11,9 @@ import {
   fraccionesEncendidas,
   produccionEncendida,
   puedeCambiarElEstadoDelProducto,
-  puedeControlarElStock,
 } from "../../../../../../../servidor/ofertas-de-catalogo";
-import { lotesEncendidos, puedeEnStock } from "../../../../../../../servidor/ofertas-de-stock";
+import { lotesEncendidos } from "../../../../../../../servidor/ofertas-de-stock";
+import { ofertaConNombreDelPermiso } from "../../../../../../../servidor/permisos-de-la-persona";
 import {
   puedeEditarProductos,
   puedeOcultarEnElLocal,
@@ -58,6 +58,18 @@ type PropsDePagina = Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>;
 
+/** El estado de una casilla de control y, si el permiso no alcanza, el motivo que nombra cuál pedir. Ocultar no es autorizar: guardar vuelve a pasar por el guard. */
+async function casillaDeControl(
+  contexto: Parameters<typeof ofertaConNombreDelPermiso>[0],
+  marcada: boolean,
+  accion: Parameters<typeof ofertaConNombreDelPermiso>[1],
+) {
+  const oferta = await ofertaConNombreDelPermiso(contexto, accion);
+  return oferta.permitida
+    ? { marcada, puedeCambiar: true, motivo: null }
+    : { marcada, puedeCambiar: false, motivo: oferta.motivo };
+}
+
 // `/catalogo/productos/[id]`: los datos de un producto (maqueta `productos.html`, solapa «Datos», 12/11/2026). El id de la dirección es lo único que viene del navegador: se busca entre
 // los productos de la empresa; uno que no está ahí (ajeno, inexistente, mal escrito) sale como el genérico y no dice cuál de los casos es. La acción lleva la versión que se vio; si
 // otra persona guardó antes, el servidor rechaza. Se llega desde la lista de productos (el nombre de cada tarjeta enlaza acá). El permiso (`productos.ver`) y el módulo en desarrollo los decide la consulta.
@@ -96,6 +108,19 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
       (control.dato.porLote || (await lotesEncendidos(contexto)))
         ? control.dato.porLote
         : null;
+    // Una casilla apagada por permiso dice cuál falta (DEC-PAN-138); la del lote pide el permiso de la dirección en la que se cambiaría.
+    const controlDeStock =
+      controlVisto === null
+        ? null
+        : await casillaDeControl(contexto, controlVisto, "articulos.controlar");
+    const controlDeLote =
+      loteVisto === null
+        ? null
+        : await casillaDeControl(
+            contexto,
+            loteVisto,
+            loteVisto ? "lotes.dejar_de_controlar" : "lotes.controlar",
+          );
     // La franja de stock propio (TP-4 y TP-5): con el control encendido, la existencia propia; apagado, que descuenta sus ingredientes. Sin lectura, sin franja.
     const existenciaPropia =
       conStockPropio && controlVisto === true
@@ -120,22 +145,8 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
           key={`${ficha.id}-${String(ficha.version)}-${String(controlVisto)}-${String(loteVisto)}`}
           ficha={ficha}
           accion={guardarFichaAccion.bind(null, ficha.id, ficha.version, controlVisto, loteVisto)}
-          controlDeStock={
-            controlVisto === null
-              ? null
-              : { marcada: controlVisto, puedeCambiar: await puedeControlarElStock(contexto) }
-          }
-          controlDeLote={
-            loteVisto === null
-              ? null
-              : {
-                  marcada: loteVisto,
-                  puedeCambiar: await puedeEnStock(
-                    contexto,
-                    loteVisto ? "lotes.dejar_de_controlar" : "lotes.controlar",
-                  ),
-                }
-          }
+          controlDeStock={controlDeStock}
+          controlDeLote={controlDeLote}
           puedeGuardar={puedeEditar}
         />
         {franja === null ? null : <Texto variante="suave">{franja}</Texto>}

@@ -647,6 +647,9 @@ describe("el tilde «Se controla el stock» en la página de la ficha (PR-3)", (
     expect(casillaDeLote(await html())).toMatch(/checked/);
     conStock(["productos.ver", "stock.ver"]);
     expect(casillaDeLote(await html())).toMatch(/disabled/);
+    const dicho = await texto();
+    expect(dicho).toContain("«Dejar de controlar lotes de un artículo»");
+    expect(dicho).toContain("«Controlar el stock de un artículo»");
   });
 
   it("si la lectura falla (módulo sin activar, sin permiso) no se dibuja nada: ni casilla ni aviso", async () => {
