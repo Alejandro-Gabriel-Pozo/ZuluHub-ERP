@@ -339,6 +339,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   ...ERRORES_DE_FACTURACION_DE_ESTADIA_POR_RESTRICCION,
   // El cobro de la seña, su anulación y sus devoluciones (0259, 0288 y 0310).
   ...ERRORES_DE_COBRO_POR_RESTRICCION,
+  renglon_pactado_tipo_vendido_fkey: "NO_TRADUCIDA",
   estadia_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
   ocupacion_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
 };

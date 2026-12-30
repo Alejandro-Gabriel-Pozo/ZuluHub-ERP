@@ -6,7 +6,7 @@ import {
   type PendientesParaMostrar,
 } from "../../apps/web/ui/plantillas/facturacion/modelo-de-pendientes";
 
-/** El modelo de vista de «Pendientes de facturar»: solo el número de la venta, el día y el total; el cursor viaja por la dirección y se valida de nuevo. */
+/** El modelo de vista de «Pendientes de facturar»: qué es, de cuándo, cuánto y el motivo; el cursor viaja por la dirección y se valida de nuevo. */
 
 const T1 = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 const SUCURSAL = "5c4b3a29-1807-4f6e-9d5c-4b3a29180716";
@@ -30,16 +30,17 @@ describe("armarLosPendientes", () => {
       {
         id: T1,
         href: `/facturacion/comprobantes/emitir/venta/${T1}`,
-        venta: "Venta N.º 124",
-        fecha: "09/11/2026",
+        titulo: "Venta N.º 124",
+        detalle: ["09/11/2026"],
         total: "$ 12.000,00",
+        motivo: "Lista para facturar",
       },
     ]);
     expect(m.vacio).toBeNull();
     expect(m.siguiente?.texto).toBe("Página siguiente");
   });
 
-  it("solo sale lo aprobado: nada más que esas cinco cosas por fila (ni motivo, ni sucursal, ni cuenta)", () => {
+  it("solo sale lo aprobado: nada más que esas cinco cosas por fila (ni sucursal, ni cuenta, ni el motivo interno)", () => {
     const fila = armarLosPendientes(
       {},
       {
@@ -53,13 +54,21 @@ describe("armarLosPendientes", () => {
         ],
       },
     ).filas[0];
-    expect(Object.keys(fila ?? {}).sort()).toEqual(["fecha", "href", "id", "total", "venta"]);
+    expect(Object.keys(fila ?? {}).sort()).toEqual([
+      "detalle",
+      "href",
+      "id",
+      "motivo",
+      "titulo",
+      "total",
+    ]);
   });
 
   it("sin tickets: el aviso «No hay ventas pendientes de facturar», sin filas ni página siguiente", () => {
     const m = armarLosPendientes({}, { tickets: [], siguiente: null });
     expect(m).toEqual({
       filas: [],
+      rotuloDelMotivo: "Motivo",
       vacio: "No hay ventas pendientes de facturar",
       siguiente: null,
     });
@@ -96,5 +105,81 @@ describe("pedidoDeLosPendientes", () => {
         despuesSucursal: [SUCURSAL],
       }),
     ).toEqual({ despuesDe: { fechaNegocio: "2026-11-09", numero: "3", sucursalId: SUCURSAL } });
+  });
+});
+
+describe("las estadías y las señas", () => {
+  const ESTADIA = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
+  const COBRO = "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e";
+  const base = {
+    estadiaId: ESTADIA,
+    reservaId: null,
+    titular: "Ana Pérez",
+    habitacion: "101",
+    entrada: "2026-12-25",
+    salida: "2026-12-27",
+    porFacturar: "3000.00",
+    sinPasar: [],
+    senas: [],
+  };
+  const armar = (estadia: object) =>
+    armarLosPendientes({}, { tickets: [], siguiente: null, estadias: [{ ...base, ...estadia }] });
+
+  it("con todo en la cuenta: lleva a facturar la estadía, con el total del servidor", () => {
+    expect(armar({}).filas).toEqual([
+      {
+        id: ESTADIA,
+        href: `/reservas/cuenta/facturar?estadia=${ESTADIA}&reserva=`,
+        titulo: "Ana Pérez",
+        detalle: ["Habitación 101", "25/12/2026 – 27/12/2026"],
+        total: "$ 3.000,00",
+        motivo: "Lista para facturar",
+      },
+    ]);
+  });
+
+  it("con noches sin pasar: el texto aprobado y el enlace a la cuenta; sin nada en la cuenta, sin importe", () => {
+    const [fila] = armar({
+      porFacturar: null,
+      sinPasar: [
+        { noche: "2026-12-25", productos: ["Alojamiento"] },
+        { noche: "2026-12-26", productos: ["Alojamiento", "Desayuno"] },
+      ],
+    }).filas;
+    expect(fila?.href).toBe(`/reservas/cuenta?estadia=${ESTADIA}&reserva=`);
+    expect(fila?.total).toBeNull();
+    expect(fila?.motivo).toBe(
+      "Falta pasar a la cuenta: 25/12 (Alojamiento) y 26/12 (Alojamiento, Desayuno). La factura de la estadía espera esa carga. Pasalas vos, o pedíselo a alguien con el permiso «Pasar las noches a la cuenta».",
+    );
+  });
+
+  it("cada seña es una fila, con la fecha del cobro y el enlace a la cuenta", () => {
+    const m = armar({
+      porFacturar: null,
+      senas: [{ cobroId: COBRO, fecha: "2026-12-20", importe: "500.00" }],
+    });
+    expect(m.filas).toEqual([
+      {
+        id: COBRO,
+        href: `/reservas/cuenta?estadia=${ESTADIA}&reserva=`,
+        titulo: "Ana Pérez",
+        detalle: ["Habitación 101", "20/12/2026"],
+        total: "$ 500,00",
+        motivo: "Seña sin facturar",
+      },
+    ]);
+    expect(m.vacio).toBeNull();
+  });
+
+  it("el cursor de las estadías viaja por la dirección y se vuelve a leer igual", () => {
+    const cursor = { entrada: "2026-12-25", estadiaId: ESTADIA };
+    const m = armarLosPendientes(
+      {},
+      { tickets: [], siguiente: null, estadias: [], siguienteDeEstadias: cursor },
+    );
+    const params = Object.fromEntries(
+      new URL(m.siguiente?.href ?? "", "https://x.test").searchParams,
+    );
+    expect(pedidoDeLosPendientes(params)).toEqual({ despuesDeEstadia: cursor });
   });
 });

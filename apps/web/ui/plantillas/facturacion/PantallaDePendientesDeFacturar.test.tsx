@@ -57,6 +57,31 @@ const lista = armarLosPendientes(
   },
 );
 
+/** Con estadías y señas, y el motivo más largo (noches sin pasar): el caso que más empuja el ancho. */
+const conEstadias = armarLosPendientes(
+  {},
+  {
+    tickets: [],
+    siguiente: null,
+    estadias: [
+      {
+        estadiaId: T1,
+        reservaId: null,
+        titular: "Ana Pérez",
+        habitacion: "101",
+        entrada: "2026-11-09",
+        salida: "2026-11-12",
+        porFacturar: "1234567890.12",
+        sinPasar: [
+          { noche: "2026-11-09", productos: ["Alojamiento"] },
+          { noche: "2026-11-10", productos: ["Alojamiento", "Desayuno"] },
+        ],
+        senas: [{ cobroId: T2, fecha: "2026-11-01", importe: "50000.00" }],
+      },
+    ],
+  },
+);
+
 afterEach(async () => {
   await page.viewport(390, 844);
 });
@@ -131,4 +156,65 @@ describe("pendientes de facturar", () => {
       await unmount();
     }
   });
+
+  it("estadías y señas: cada una con su motivo y su enlace, sin desborde en 360 px", async () => {
+    await page.viewport(360, 1600);
+    await render(enArmazon(<PantallaDePendientesDeFacturar pendientes={conEstadias} />));
+    await expect.element(page.getByText("Seña sin facturar")).toBeVisible();
+    await expect.element(page.getByText(/^Falta pasar a la cuenta: 09\/11/)).toBeVisible();
+    expect(document.querySelectorAll('a[href^="/reservas/cuenta?"]').length).toBe(2);
+    expect(await violacionesDeAccesibilidad(document.body, { pagina: true })).toEqual([]);
+    legibleYTocable();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+  });
+
+  it.each([
+    ["system-ui", 24],
+    ["system-ui", 28],
+    ['"DejaVu Sans"', 24],
+    ['"DejaVu Sans"', 28],
+  ])(
+    "a 360 px con fuente %s de %i px: el importe entero y adentro, y los datos sin aplastar",
+    async (fuente, letra) => {
+      document.documentElement.style.setProperty("--tipo-familia-cuerpo", fuente);
+      document.documentElement.style.fontSize = `${String(letra)}px`;
+      await page.viewport(360, 3000);
+      try {
+        await render(enArmazon(<PantallaDePendientesDeFacturar pendientes={conEstadias} />));
+        await expect.element(page.getByText("Seña sin facturar")).toBeVisible();
+        expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(360);
+        for (const tarjeta of document.querySelectorAll('a[href^="/reservas/"]')) {
+          const [datos, cifras] = tarjeta.children;
+          const estilo = getComputedStyle(tarjeta);
+          const util =
+            tarjeta.clientWidth -
+            Number.parseFloat(estilo.paddingLeft) -
+            Number.parseFloat(estilo.paddingRight);
+          // Los datos toman al menos 8rem o todo el ancho útil de la tarjeta.
+          expect(datos?.getBoundingClientRect().width).toBeGreaterThanOrEqual(
+            Math.min(8 * letra, util) - 1,
+          );
+          // La primera cifra queda dentro de la tarjeta y de la pantalla: un importe cortado por la izquierda se lee como otro número.
+          const texto = document.createRange();
+          texto.selectNodeContents(cifras?.firstElementChild as Element);
+          for (const r of texto.getClientRects()) {
+            expect(r.left).toBeGreaterThanOrEqual(tarjeta.getBoundingClientRect().left);
+            expect(r.left).toBeGreaterThanOrEqual(0);
+          }
+          // El importe no se sale de la tarjeta.
+          expect(cifras?.getBoundingClientRect().right).toBeLessThanOrEqual(
+            tarjeta.getBoundingClientRect().right,
+          );
+        }
+        // Un importe corriente queda en un solo renglón (el de la seña).
+        const corriente = page.getByText("$ 50.000,00").element();
+        const rango = document.createRange();
+        rango.selectNodeContents(corriente);
+        expect(new Set([...rango.getClientRects()].map((r) => Math.round(r.top))).size).toBe(1);
+      } finally {
+        document.documentElement.style.fontSize = "";
+        document.documentElement.style.removeProperty("--tipo-familia-cuerpo");
+      }
+    },
+  );
 });

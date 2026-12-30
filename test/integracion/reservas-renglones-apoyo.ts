@@ -37,6 +37,7 @@ const REVERSION_DE_LA_SENA = archivoDe("reversiones", "_revertir_sena_en_la_fact
 
 // Con el número: `_cobro_de_reserva.sql` es también el final de la anulación (0288).
 const MIGRACION_DEL_COBRO = archivoDe(".", "0259_cobro_de_reserva.sql");
+const MIGRACION_DEL_TIPO_VENDIDO = archivoDe(".", "_tipo_vendido_en_la_noche.sql");
 const REVERSION_DEL_COBRO = archivoDe("reversiones", "_revertir_cobro_de_reserva.sql");
 const MIGRACION_DE_LA_ANULACION = archivoDe(".", "_anulacion_de_cobro_de_reserva.sql");
 const REVERSION_DE_LA_ANULACION = archivoDe(
@@ -92,7 +93,7 @@ export const aplicarLosIncluidosCopiados = () => leer(MIGRACION_DE_INCLUIDOS);
 export const revertirLosRenglones = async () =>
   `${await revertirElCobro()}\n${await leer(REVERSION_DE_LA_NOCHE_SIN_CARGO)}\n${await revertirLosIncluidosCopiados()}\n${await leer(REVERSION_DE_CONCEPTOS)}\n${await revertirLaCuenta()}\n${await leer(REVERSION_DE_RENGLONES)}`;
 export const aplicarLosRenglones = async () =>
-  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}\n${await leer(MIGRACION_DE_LA_ANULACION)}\n${await aplicarLaSena()}\n${await leer(MIGRACION_DE_LA_DEVOLUCION)}`;
+  `${await leer(MIGRACION_DE_RENGLONES)}\n${await aplicarLaCuenta()}\n${await leer(MIGRACION_DE_CONCEPTOS)}\n${await aplicarLosIncluidosCopiados()}\n${await leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO)}\n${await leer(MIGRACION_DEL_COBRO)}\n${await leer(MIGRACION_DE_LA_ANULACION)}\n${await aplicarLaSena()}\n${await leer(MIGRACION_DE_LA_DEVOLUCION)}\n${await leer(MIGRACION_DEL_TIPO_VENDIDO)}`;
 
 /** La cuenta de la estadía cuelga de los renglones: se quita antes y se pone después. */
 // Los consumos a la habitación (0254), las noches facturadas (0301) y la factura T (0302) cuelgan de la cuenta: se quitan antes y se vuelven a poner después.

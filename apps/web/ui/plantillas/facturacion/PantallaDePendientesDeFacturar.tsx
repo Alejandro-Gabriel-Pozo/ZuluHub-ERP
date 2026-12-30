@@ -11,9 +11,8 @@ export type PropsDePantallaDePendientesDeFacturar = Readonly<{
 }>;
 
 /**
- * «Pendientes de facturar»: una tarjeta por venta cobrada sin comprobante (el número, el día y el total); toda la tarjeta es el enlace a
- * Emitir desde ese ticket. Las mismas tarjetas del Listado (6A) en celular y escritorio. Sin filtros ni acciones propias: la sucursal es la
- * que la persona eligió en el Listado y el `h1` lo pone el armazón.
+ * «Pendientes de facturar»: una tarjeta por pendiente (venta, estadía o seña) con qué es, de cuándo, cuánto y el motivo; toda la tarjeta es el enlace a donde se factura. Las mismas tarjetas del
+ * Listado (6A) en celular y escritorio. Sin filtros ni acciones propias: la sucursal es la que la persona eligió en el Listado y el `h1` lo pone el armazón.
  */
 export function PantallaDePendientesDeFacturar({
   pendientes,
@@ -30,12 +29,20 @@ export function PantallaDePendientesDeFacturar({
             <li key={fila.id}>
               <a className={estilos["tarjeta"]} href={fila.href}>
                 <span className={estilos["datos"]}>
-                  <span className={estilos["cliente"]}>{fila.venta}</span>
-                  <span className={estilos["secundario"]}>{fila.fecha}</span>
+                  <span className={estilos["cliente"]}>{fila.titulo}</span>
+                  {fila.detalle.map((dato) => (
+                    <span key={dato} className={estilos["secundario"]}>
+                      {dato}
+                    </span>
+                  ))}
+                  <span className={estilos["secundario"]}>{pendientes.rotuloDelMotivo}</span>
+                  <span>{fila.motivo}</span>
                 </span>
-                <span className={estilos["cifras"]}>
-                  <span className={estilos["importe"]}>{fila.total}</span>
-                </span>
+                {fila.total === null ? null : (
+                  <span className={estilos["cifras"]}>
+                    <span className={estilos["importe"]}>{fila.total}</span>
+                  </span>
+                )}
               </a>
             </li>
           ))}

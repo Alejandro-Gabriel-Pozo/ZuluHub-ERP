@@ -136,3 +136,6 @@ export { saldoDeLaEstadia, superaElSaldo } from "../dominio/precio-pactado";
 
 /** Las noches de la estadía sin precio cargado (no están en el saldo); también del dominio. */
 export { nochesSinPrecio } from "../dominio/precio-pactado";
+
+/** Qué cargo está por facturar; del dominio. */
+export { cargosPorFacturar } from "../dominio/cargos-por-facturar";
