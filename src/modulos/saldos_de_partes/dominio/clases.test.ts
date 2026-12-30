@@ -17,7 +17,7 @@ describe("las clases de asiento", () => {
       expect(c.exigeDetalle).toBe(true);
   });
 
-  it("las clases de A_COBRAR son las tres de v1 (+ cargo, − cobranza, ± ajuste con detalle) y las dos de 0182 (crédito a favor que admite vencimiento y seña que no); y la de la nota de crédito de venta, que abre 0198 (C1: baja la deuda, no vence)", () => {
+  it("las clases de A_COBRAR son las tres de v1 (+ cargo, − cobranza, ± ajuste con detalle) y las dos de 0182 (crédito a favor que admite vencimiento y seña que no); y la de la nota de crédito de venta, que abre 0198 (C1: baja la deuda, no vence); y la devolución de una seña, que abre 0310", () => {
     expect(CLASES_DE_ASIENTO.filter((c) => c.sentido === "A_COBRAR")).toEqual([
       {
         sentido: "A_COBRAR",
@@ -51,6 +51,13 @@ describe("las clases de asiento", () => {
         sentido: "A_COBRAR",
         clase: "SENA",
         signo: "-",
+        exigeDetalle: false,
+        admiteVencimiento: false,
+      },
+      {
+        sentido: "A_COBRAR",
+        clase: "DEVOLUCION_DE_SENA",
+        signo: "+",
         exigeDetalle: false,
         admiteVencimiento: false,
       },

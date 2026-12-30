@@ -22,6 +22,8 @@ export type CobroACorregir = Readonly<{
   /** La jornada de la SESIÓN del cobro: la copia sellada que lleva cada corrección. */
   fechaDeNegocio: FechaCivil;
   importe: Importe;
+  /** Quién registró el cobro. */
+  registradoPor: PersonaId;
   /** Si su plata sigue ahí (`efecto-del-cobro.ts`). */
   efecto: EfectoDelCobro;
   /** El medio y la cuenta con que se cobró. */
@@ -103,6 +105,7 @@ export function crearRepositorioDeCorrecciones(db: Kysely<CajaDb>): RepositorioD
         .select([
           "co.movimiento_id as cobro_id",
           "c.sucursal_id as sucursal_id",
+          "m.registrado_por as registrado_por",
           sql<string>`s.fecha_negocio::text`.as("fecha_negocio"),
           sql<string>`m.importe::text`.as("importe"),
           "m.medio_de_pago_id as medio_de_pago_id",
@@ -125,6 +128,7 @@ export function crearRepositorioDeCorrecciones(db: Kysely<CajaDb>): RepositorioD
         sucursalId: sucursalId(cobro.sucursal_id),
         fechaDeNegocio: cobro.fecha_negocio as FechaCivil,
         importe: importeDesdeTexto(ARS, cobro.importe),
+        registradoPor: personaId(cobro.registrado_por),
         efecto: efectoDeLaFila(cobro),
         original: {
           medioDePagoId: cobro.medio_de_pago_id,

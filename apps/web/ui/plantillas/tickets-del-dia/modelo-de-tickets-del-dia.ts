@@ -47,6 +47,8 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   totalVigente: Importe;
   emitidoPor: string | null;
   emitidoEn: string;
+  /** El comprobante vigente del ticket, para ir a hacer su nota de crédito. */
+  facturaId?: string | undefined;
   facturado: boolean;
   renglones: readonly Readonly<{
     lineaCuentaId: string;
@@ -73,6 +75,7 @@ export type FichaDelTicketParaLaPantalla = Readonly<{
   /** El ticket es de una mesa: entera o una parte de una dividida (DEC-VEN-156). */
   deLaMesa: Readonly<{ forma: "PARTE" | "ENTERA"; conPlatoCompartido: boolean }> | null;
   quedaAFavorAlAnular?: Importe;
+  yaPagadoAlAnular?: Importe;
   sinDevolucionAlAnular?: true;
 }>;
 

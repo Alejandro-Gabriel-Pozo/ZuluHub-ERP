@@ -7,6 +7,7 @@ import {
   conciliarLaFacturaDelFormulario,
   registrarLaFacturaDelFormulario,
   tomarElCostoDelFormulario,
+  corregirElCostoDelFormulario,
 } from "../../../servidor/facturas";
 import type {
   CostoTomadoParaLaPantalla,
@@ -49,6 +50,13 @@ export async function tomarElCostoAccion(
   pedido: unknown,
 ): Promise<Respuesta<CostoTomadoParaLaPantalla>> {
   return tomarElCostoDelFormulario(pedido);
+}
+
+/** «Corregir» el costo de lo recibido: el pedido lleva su clave de idempotencia, la línea, las correcciones que se vieron, el precio y el motivo. */
+export async function corregirElCostoAccion(
+  pedido: unknown,
+): Promise<Respuesta<CostoTomadoParaLaPantalla>> {
+  return corregirElCostoDelFormulario(pedido);
 }
 
 export async function anularFacturaAccion(

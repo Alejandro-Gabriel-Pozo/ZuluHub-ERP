@@ -1,3 +1,4 @@
+import type { fechaDeNegocio } from "../../../primitivas/tiempo/fecha-de-negocio";
 import type { ReglasDeEmpresa } from "../../../capacidades/permisos/empresa";
 import type { EstadoDeTenant } from "../../../contexto/estados";
 import type { TenantId } from "../../../primitivas/identificadores/marca";
@@ -36,6 +37,8 @@ export type DependenciasDeEmpresas = Readonly<{
   transacciones: Transacciones<TxDeEmpresas>;
   /** El catálogo y la matriz rol → acciones con los que el guard autoriza (los pasa la composición). */
   reglas: ReglasDeEmpresa;
+  /** La fecha de negocio (`primitivas/tiempo`), para saber si un corte nuevo cambiaría qué día es hoy (DEC-CAJ-172). La pasa la composición: así empresas, que casi todo importa, no arrastra esa primitiva. */
+  fechaDeNegocio?: typeof fechaDeNegocio | undefined;
   /**
    * Lo que nace junto con una sucursal (decisión 165). OBLIGATORIO: la composición lo declara siempre (`[]` si no hay ninguno), para que
    * nadie arme los casos de uso de empresas y olvide registrar «Caja 1» (una sucursal sin caja no puede cobrar); no compila sin él.

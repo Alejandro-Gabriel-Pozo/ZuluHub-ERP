@@ -27,4 +27,16 @@ export const DECLARACIONES_DE_COBRO = {
       },
     },
   },
+  // Devolver una seña, total o en partes (dueño 29/12): el permiso de devolver y ver la cuenta; tampoco pide el módulo Cuenta corriente.
+  devolverCobroDeEstadia: {
+    accion: "folios.ver",
+    tambien: ["devoluciones.registrar"],
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: "test/integracion/reservas-devolver-cobro-casos.ts",
+        it: "la misma clave dos veces, una después de otra y a la vez, devuelve una sola vez",
+      },
+    },
+  },
 } as const satisfies Record<string, DeclaracionDeCasoDeUso>;

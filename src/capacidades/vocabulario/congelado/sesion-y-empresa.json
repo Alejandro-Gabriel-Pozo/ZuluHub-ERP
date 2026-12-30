@@ -195,6 +195,9 @@
   "sucursal.web": {
     "porDefecto": "Web"
   },
+  "sucursal.hora_de_corte": {
+    "porDefecto": "Hora de corte de la jornada"
+  },
   "sesion.estado_activa": {
     "porDefecto": "Sesión activa"
   },
@@ -297,6 +300,10 @@
   },
   "error.rol_distinto_al_anterior": {
     "porDefecto": "Ya tuviste otro rol en esta empresa. Pedile al gerente que lo resuelva.",
+    "largoMaximo": 160
+  },
+  "error.corte_cambiaria_el_dia": {
+    "porDefecto": "Si se cambia ahora, cambia qué día es hoy. Guardalo más tarde, cuando hayan pasado las dos horas de corte.",
     "largoMaximo": 160
   },
   "error.empresa_no_opera": {

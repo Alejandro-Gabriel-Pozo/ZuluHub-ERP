@@ -467,7 +467,7 @@ describe.skipIf(base === null)("resolución de host por la puerta pública", () 
       return { marca, host: dominio.host };
     }
 
-    it("una marca de cliente con UNA empresa: el host de carta la trae (como HDN)", async () => {
+    it("una marca de cliente con UNA empresa: el host de carta la trae (como el hotel cliente)", async () => {
       const m = await marcaDeCliente();
       const mundo = await crearMundoDeMarca(dueno, { marca: m.marca });
       expect(await empresaUnica(m.host)).toBe(empresaId(mundo.empresa));

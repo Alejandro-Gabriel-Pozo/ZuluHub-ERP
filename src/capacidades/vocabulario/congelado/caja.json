@@ -168,6 +168,25 @@
       "decision": "DEC-CAJ-151"
     }
   },
+  "caja.arqueo.explicacion_de_la_diferencia": {
+    "porDefecto": "¿Por qué hay diferencia?"
+  },
+  "caja.arqueo.no_se_de_donde_sale": {
+    "porDefecto": "No sé de dónde sale"
+  },
+  "caja.error.falta_explicar_la_diferencia": {
+    "porDefecto": "Explicá la diferencia para cerrar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/errores-de-caja.ts",
+        "nombre": "traducirErrorDeCaja"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-170"
+    }
+  },
   "caja.fuerte.titulo": {
     "porDefecto": "Caja fuerte",
     "usos": [

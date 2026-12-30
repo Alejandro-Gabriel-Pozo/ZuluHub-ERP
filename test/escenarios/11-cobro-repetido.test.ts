@@ -5,7 +5,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): el mozo toca dos veces «Cobrar» o se corta la conexión y la pantalla reenvía el mismo pedido. Hay un solo cobro en la caja, un
+ * SITUACIÓN REAL (restaurante del hotel): el mozo toca dos veces «Cobrar» o se corta la conexión y la pantalla reenvía el mismo pedido. Hay un solo cobro en la caja, un
  * solo ticket y un solo descuento de stock, tanto si el segundo pedido llega después (reintento) como si llega a la vez (doble clic).
  *
  * FUENTE: `venderYCobrar` repetido devuelve el mismo ticket (`yaExistia`; `ventas-stock.test.ts`, «venderYCobrar descuenta … y repetirlo … deja una sola salida») y la repetición de la mesa

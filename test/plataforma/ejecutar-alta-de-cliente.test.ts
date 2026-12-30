@@ -82,10 +82,10 @@ const PROHIBIDOS = [
 const PAQUETE = {
   adminEmail: PERSONALES.adminEmail,
   vigenteDesde: "2026-11-27T12:00:00-03:00",
-  marca: { codigo: "hdn", nombreVisible: "Hoteles del Neuquén" },
+  marca: { codigo: "hdn", nombreVisible: "Hotel Ejemplo" },
   plan: {
     codigo: "hdn-completo",
-    nombreComercial: "Plan Hoteles del Neuquén",
+    nombreComercial: "Plan Hotel Ejemplo",
     perillas: {
       vidriera_por_qr: { tipo: "INTERRUPTOR", encendida: true },
       vidriera_modelo_libro: { tipo: "INTERRUPTOR", encendida: true },

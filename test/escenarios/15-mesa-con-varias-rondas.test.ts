@@ -4,7 +4,7 @@ import { ESCENARIOS } from "./catalogo";
 import { armarElDado, type ElDado } from "./dado";
 
 /**
- * SITUACIÓN REAL (Hoteles del Neuquén, restaurante del hotel): una mesa pide en tres momentos. Primera ronda: 2 milanesas. Segunda ronda: 1 milanesa y, por error, otra más que el mozo
+ * SITUACIÓN REAL (restaurante del hotel): una mesa pide en tres momentos. Primera ronda: 2 milanesas. Segunda ronda: 1 milanesa y, por error, otra más que el mozo
  * anula antes de cobrar. Se cobra todo junto en efectivo: el total es el de las 3 milanesas vigentes ($6000), el stock baja solo por ellas (600 g de nalga y 3 huevos) y una sola vez aunque el
  * cobro se repita.
  *

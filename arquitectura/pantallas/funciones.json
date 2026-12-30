@@ -873,6 +873,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/[id]/corregir/[linea]"
     },
+    "compras.corregirCostoRecibido": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/[id]"
+    },
     "compras.corregirLoRecibido": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
@@ -3187,6 +3191,12 @@
       "estado": "SOLO_SERVIDOR",
       "motivo": "T7, PR 1 (anular una seña): el servidor; el botón en la lista «Cobros» va en el siguiente.",
       "tramo": "T7, segundo PR: la pantalla.",
+      "vence": "2027-03-15"
+    },
+    "reservas.devolverCobroDeEstadia": {
+      "estado": "SOLO_SERVIDOR",
+      "motivo": "Devolver una seña: el servidor; la acción en la lista «Cobros» va en el siguiente.",
+      "tramo": "Segundo PR: la pantalla.",
       "vence": "2027-03-15"
     },
     "reservas.registrarCobroDeEstadia": {

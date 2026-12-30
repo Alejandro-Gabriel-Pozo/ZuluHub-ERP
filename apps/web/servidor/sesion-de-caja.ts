@@ -27,6 +27,8 @@ import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { laSucursal } from "./cajas";
 import { conLaEmpresa } from "./con-la-empresa";
+import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { cargarLosRubrosActivos } from "./rubros-de-gasto";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalesAbiertasParaElegir } from "./sucursal-elegida";
@@ -101,16 +103,42 @@ export function abrirLaCajaDeLaSucursal(pedido: unknown) {
   });
 }
 
+/** El rechazo por permiso sale con su nombre, para saber a quién pedírselo (DEC-PAN-138). */
+async function diciendoElPermiso<D>(
+  contexto: ContextoOperativo,
+  respuesta: Respuesta<D>,
+  acciones: readonly ClaveAccion[],
+): Promise<Respuesta<D>> {
+  return respuesta.ok
+    ? respuesta
+    : { ...respuesta, error: await errorConElPermisoQueFalta(contexto, respuesta.error, acciones) };
+}
+
 export function iniciarElCierreDeLaCaja(pedido: unknown) {
-  return conLaEmpresa((contexto) => iniciarElCierreDeCaja(dependencias, contexto, pedido));
+  return conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(contexto, await iniciarElCierreDeCaja(dependencias, contexto, pedido), [
+      "sesiones_caja.iniciar_cierre",
+      "sesiones_caja.cerrar_de_otros",
+    ]),
+  );
 }
 
 export function cancelarElCierreDeLaCaja(pedido: unknown) {
-  return conLaEmpresa((contexto) => cancelarElCierreDeCaja(dependencias, contexto, pedido));
+  return conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(contexto, await cancelarElCierreDeCaja(dependencias, contexto, pedido), [
+      "sesiones_caja.cancelar_cierre",
+      "sesiones_caja.cancelar_cierre_de_otros",
+    ]),
+  );
 }
 
 export function cerrarLaCajaConElArqueo(pedido: unknown) {
-  return conLaEmpresa((contexto) => cerrarLaCaja(dependencias, contexto, pedido));
+  return conLaEmpresa(async (contexto) =>
+    diciendoElPermiso(contexto, await cerrarLaCaja(dependencias, contexto, pedido), [
+      "sesiones_caja.cerrar",
+      "sesiones_caja.cerrar_de_otros",
+    ]),
+  );
 }
 
 export function registrarElMovimientoDeCaja(pedido: unknown) {

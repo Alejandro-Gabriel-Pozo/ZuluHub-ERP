@@ -168,11 +168,6 @@ export const TEXTOS_DE_FISCAL = {
     porDefecto: "La numeración ya no está bloqueada: no hace falta resincronizar.",
     largoMaximo: 160,
   },
-  "error.fiscal_ultimo_distinto_del_de_arca": {
-    porDefecto:
-      "ARCA informa otro último número que el que viste. Revisá el dato y confirmá de nuevo.",
-    largoMaximo: 160,
-  },
   "error.fiscal_desfase_hacia_atras": {
     porDefecto:
       "ARCA informa un número menor que el registrado y no se puede corregir desde acá. Consultá a soporte.",

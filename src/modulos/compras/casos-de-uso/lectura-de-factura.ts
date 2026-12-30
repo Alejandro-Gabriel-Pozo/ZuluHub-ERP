@@ -32,6 +32,8 @@ export type CostoDeLineaRecibida = Readonly<{
   estado: "SE_PUEDE_TOMAR" | "TOMADO";
   /** El precio neto de la línea de la factura (la que cubre esta línea recibida); si ya se tomó, el que se tomó. */
   precioNeto: string;
+  /** Cuántas correcciones del costo tiene la línea (la versión que hay que mandar para corregirlo); 0 si todavía no se tomó. */
+  correccionesVistas: number;
 }>;
 
 export type LineaDeFacturaSeparada = Readonly<{
@@ -137,7 +139,10 @@ export async function fichaDeFacturaSeparadaDentro(
   const tomas = new Map(
     (await tx.correccionesDeCompra.ultimasDeVarias(contexto.empresaId, recepcionIds))
       .filter((k) => k.precioNuevo !== null)
-      .map((k) => [`${k.recepcionId}:${k.linea}`, k.precioNuevo as string]),
+      .map((k) => [
+        `${k.recepcionId}:${k.linea}`,
+        { precio: k.precioNuevo as string, numero: k.numero },
+      ]),
   );
 
   const base = (r: (typeof recibidas)[number]) => ({
@@ -189,10 +194,24 @@ export async function fichaDeFacturaSeparadaDentro(
           unica.valor.comprobanteId === fila.id &&
           unica.valor.lineaDeFactura === l.numero;
         if (tomado !== undefined) {
-          return [{ ...base(r), estado: "TOMADO", precioNeto: tomado }];
+          return [
+            {
+              ...base(r),
+              estado: "TOMADO",
+              precioNeto: tomado.precio,
+              correccionesVistas: tomado.numero,
+            },
+          ];
         }
         return cubreEsta
-          ? [{ ...base(r), estado: "SE_PUEDE_TOMAR", precioNeto: l.precioNeto }]
+          ? [
+              {
+                ...base(r),
+                estado: "SE_PUEDE_TOMAR",
+                precioNeto: l.precioNeto,
+                correccionesVistas: 0,
+              },
+            ]
           : [];
       }),
       recibidoPorSucursal: [...porSucursal.entries()].map(([sucursalId, v]) => ({

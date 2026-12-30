@@ -326,7 +326,7 @@ describe.skipIf(base === null)("caja: salida de dinero por cualquier medio", () 
       conteo: { billetes: [{ denominacion: 1000, cantidad: 1 }], monedas: pesos("0.00") },
       otros: [],
       conformeGeneral: false,
-      observacion: null,
+      observacion: "No sé de dónde sale",
     });
     expect(cierre.ok).toBe(true);
     const repetida = await salida(m, entrada, ctxEn(m, 40));

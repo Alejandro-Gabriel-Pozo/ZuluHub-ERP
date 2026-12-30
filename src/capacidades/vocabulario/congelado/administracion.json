@@ -1351,6 +1351,45 @@
       "decision": "DEC-IDE-002"
     }
   },
+  "roles.accion.sesiones_caja.cerrar_de_otros": {
+    "porDefecto": "Cerrar la caja de otra persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-173"
+    }
+  },
+  "roles.accion.sesiones_caja.cancelar_cierre_de_otros": {
+    "porDefecto": "Cancelar el cierre de otra persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-173"
+    }
+  },
+  "roles.accion.cobros.corregir_medio_de_otros": {
+    "porDefecto": "Corregir el medio de pago de un cobro de otra persona",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CAJ-173"
+    }
+  },
   "roles.accion.stock.ver": {
     "porDefecto": "Ver el stock",
     "usos": [

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-170",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "estado": "CONFIRMADA",
+  "tipo": "CLIENTE",
+  "decision": "Al cerrar la caja con diferencia se pide decir por qué, sin impedir el cierre: «No sé de dónde sale» es una respuesta válida. Una explicación por cierre.",
+  "que_cambia": "Antes se podía cerrar con diferencia sin escribir nada.",
+  "donde": "Dueño 29/12/2026, auditoría de plata punto 18; textos por delegación (acta A-97); src/modulos/caja/casos-de-uso/cerrar-sesion.ts"
+}
