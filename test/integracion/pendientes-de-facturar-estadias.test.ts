@@ -140,6 +140,8 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
       sucursalId: e.sucursal,
       puntoDeVentaId: e.pv,
       receptor: receptorConsumidorFinal(),
+      // La estadía tiene un cliente con documento: sin él se factura solo confirmándolo.
+      sinElClientePropuesto: true,
       condicionDeVenta: ["CONTADO"],
       noches: vista.seleccion.noches,
       consumos: vista.seleccion.consumos,
@@ -355,6 +357,7 @@ describe.skipIf(base === null)("pendientes de facturar: estadías y señas", () 
       consultas: () => m.consultas,
       estadias: () => ({ transacciones: transacciones(), reglas: m.reglas }),
       respuesta: { registrar: () => undefined },
+      clientePropuesto: () => Promise.resolve(null),
     };
     const leer = async (pedido: Record<string, unknown>) => {
       const r = await listarTodoLoPendiente(d, e.gerente, { sucursalId: e.sucursal, ...pedido });

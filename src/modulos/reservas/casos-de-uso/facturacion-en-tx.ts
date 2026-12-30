@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { saldoDeLaEstadia } from "../dominio/precio-pactado";
 import { cargosPorFacturar } from "../dominio/cargos-por-facturar";
 import type { Cargo } from "../persistencia/repositorio-de-cuenta";
 import type { AltaDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
@@ -10,7 +11,7 @@ import type { TxDeReservas } from "./contrato";
  */
 export type TxDeFacturacionDeEstadia = Pick<
   TxDeReservas,
-  "estadias" | "cuentasDeEstadia" | "facturacionDeEstadia"
+  "estadias" | "cuentasDeEstadia" | "facturacionDeEstadia" | "renglonesPactados"
 >;
 
 export type CargosAFacturar = Readonly<{
@@ -19,6 +20,10 @@ export type CargosAFacturar = Readonly<{
   salida: string;
   /** Los cargos vivos (ni inversos ni anulados) que no están en ninguna factura que siga valiendo. */
   pendientes: readonly Cargo[];
+  /** El cliente de la estadía: el responsable de la cuenta y, si no tiene, el de la estadía. */
+  clienteParteId: string | null;
+  /** La operación entera (lo cargado, facturado o no, más las noches sin pasar), sin descontar cobros: es lo que se mira para el tope de consumidor final. */
+  totalDeLaEstadia: string;
 }>;
 
 /**
@@ -39,8 +44,14 @@ export async function cargosAFacturarEnTx(
   if (cuenta === null) return null;
   const facturados = await tx.facturacionDeEstadia.cargosConFactura(empresaId, cuenta.id);
   const cargos = await tx.cuentasDeEstadia.cargos(empresaId, cuenta.id);
+  const renglones = await tx.renglonesPactados.vigentes(empresaId, estadia.id);
   return {
     cuentaId: cuenta.id,
+    clienteParteId: cuenta.responsableParteId ?? estadia.parteId,
+    totalDeLaEstadia: saldoDeLaEstadia(
+      await tx.cuentasDeEstadia.sumaDeLosCargos(empresaId, cuenta.id),
+      renglones.filter((r) => r.liquidacionId === null),
+    ),
     entrada: estadia.entrada,
     salida: estadia.salida,
     pendientes: cargosPorFacturar(cargos, estadia.id, facturados),
