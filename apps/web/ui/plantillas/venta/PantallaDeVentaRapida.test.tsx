@@ -10,9 +10,6 @@ import { PantallaDeVentaRapida } from "./PantallaDeVentaRapida.cliente";
 import { textosDeLaVenta, type ProductoDeLaVenta } from "./modelo-de-venta-rapida";
 import { type CotizacionDeLaVenta } from "./modelo-de-la-cuenta";
 
-const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
-
 const base = {
   codigo: null,
   codigoDeBarras: null,

@@ -244,6 +244,17 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
     await caja.close();
 
     const cobrar = pagina.getByRole("button", { name: "Cobrar", exact: true });
+    // Sin red, tocar «Cobrar» y volver a la pestaña no pierden la cuenta ni rompen la pantalla.
+    await contexto.setOffline(true);
+    await cobrar.click();
+    await pagina.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+    await pagina.waitForTimeout(4000);
+    await pagina.getByText("La caja está en cierre").waitFor();
+    expect(await total().textContent()).toContain("800,00");
+    await contexto.setOffline(false);
+    // Los pedidos cortados a propósito quedan en el vigilante: no son de la pantalla.
+    vigilante.tomar();
+
     await cobrar.click();
     await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor({ timeout: 30_000 });
     await expect

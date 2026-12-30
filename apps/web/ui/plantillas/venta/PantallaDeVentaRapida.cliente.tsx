@@ -154,7 +154,7 @@ export function PantallaDeVentaRapida({
     if (pide.tipo === "NINGUNA" || (pide.tipo === "LINEA" && cero.confirmoCero)) abrirElCobro();
     else cero.abrir(pide);
   };
-  const cajaAlDia = useCajaAlDia(cobro?.preparado, cobrarAhora);
+  const cajaAlDia = useCajaAlDia(cobro?.preparado, cobro?.releer, cobrarAhora);
 
   // El cobro es una vista de la pantalla (maqueta `vCobro`, DDD:294): mientras está abierto no se dibuja la venta; al volver, la cuenta sigue como estaba.
   if (cobro !== undefined && (cobrando || cero.venta !== null) && cotizacion !== null) {
@@ -163,7 +163,7 @@ export function PantallaDeVentaRapida({
         <PantallaDeCobroConCaja
           cuenta={cuenta}
           total={cotizacion.total}
-          preparado={cobro.preparado}
+          preparado={cajaAlDia.preparado ?? cobro.preparado}
           textos={cobro.textos}
           cobrar={cobro.cobrar}
           anular={cobro.anular}
@@ -190,7 +190,7 @@ export function PantallaDeVentaRapida({
   }
 
   // Sin caja abierta, o sin permiso, se avisa en la barra y «Cobrar» queda apagado; con el día en cierre la cuenta se arma (DEC-VEN-190) y con el día cerrado tampoco (maqueta `franjaCaja` y `bloqueaAgregar`).
-  const preparado = cobro?.preparado;
+  const preparado = cajaAlDia.preparado;
   const sinJornada = preparado?.estado === "NO_PERMITIDO" && preparado.motivo === "DIA_CERRADO";
   /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la cuenta es siempre el producto, con su nombre completo. */
   const tarjeta = (p: ProductoDeLaVenta, etiqueta: string, enFamilia: boolean) => {
@@ -325,7 +325,7 @@ export function PantallaDeVentaRapida({
                 !FORMA_DEL_IMPORTE.test(cotizacion.total.monto)
               }
               enviando={cajaAlDia.releyendo}
-              alTocar={cajaAlDia.enCierre ? cajaAlDia.releer : cobrarAhora}
+              alTocar={cajaAlDia.enCierre ? cajaAlDia.cobrarReleyendo : cobrarAhora}
             >
               {cobro.textos.cobrar}
             </Boton>
@@ -348,7 +348,7 @@ export function PantallaDeVentaRapida({
           confirmacion={cero.abierta}
           cuenta={cuenta}
           total={cotizacion.total}
-          preparado={cobro.preparado}
+          preparado={cajaAlDia.preparado ?? cobro.preparado}
           textos={cobro.textos}
           cobrar={cobro.cobrar}
           alCancelar={cero.cerrar}

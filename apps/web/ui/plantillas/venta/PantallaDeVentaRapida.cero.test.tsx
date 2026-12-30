@@ -16,9 +16,6 @@ import { PantallaDeVentaRapida } from "./PantallaDeVentaRapida.cliente";
 import type { CotizacionDeLaVenta } from "./modelo-de-la-cuenta";
 import { textosDeLaVenta, type ProductoDeLaVenta } from "./modelo-de-venta-rapida";
 
-const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
-
 /**
  * La venta a $ 0 (PR-6, decisión 155, maqueta `venta-rapida-v4.html:915-918,1029-1033`): con total $ 0 «Cobrar» abre el diálogo y «Confirmar» cierra la venta sin cobro; con una línea a $ 0 dentro de un
  * total mayor «Confirmar» pasa al cobro normal; cualquier cambio de la cuenta pierde la confirmación; un doble toque es un solo envío.

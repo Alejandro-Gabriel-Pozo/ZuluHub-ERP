@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
@@ -16,12 +15,6 @@ import { PantallaDeVentaRapida } from "./PantallaDeVentaRapida.cliente";
 import type { CotizacionDeLaVenta } from "./modelo-de-la-cuenta";
 import { textosDeLaVenta, type ProductoDeLaVenta } from "./modelo-de-venta-rapida";
 import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "./useAperturaDelCobro.cliente";
-
-beforeEach(() => {
-  router.refresh.mockReset();
-});
-const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 /**
  * La unión entre armar la cuenta y cobrarla: «Cobrar» solo existe si la página lo declara, se apaga sin cuenta o con total en cero, abre la hoja con el total que cotizó el servidor para ESTA cuenta y, al
@@ -100,40 +93,36 @@ async function pantalla(
     ? { habitaciones: [], confirmar: vi.fn(), textos: textosDeCargarALaHabitacion() }
     : undefined;
   const lecturas = [...(opciones.alReleer ?? [])];
-  const inicial = opciones.preparado ?? LISTO;
-  const Envuelta = () => {
-    const [preparado, setPreparado] = useState<CobroPreparado>(inicial);
-    router.refresh.mockImplementation(() => {
-      const leido = lecturas.shift();
-      if (leido !== undefined) setPreparado(leido);
-    });
-    return (
-      <ProveedorDeCargaALaHabitacion carga={carga}>
-        <PantallaDeVentaRapida
-          secciones={secciones}
-          productos={[medialuna]}
-          textos={textosDeLaVenta()}
-          cotizar={() =>
-            Promise.resolve({ ok: true, dato: cotizacion(opciones.total ?? "800.00") })
-          }
-          cobro={
-            opciones.conCobro === false
-              ? undefined
-              : {
-                  preparado,
-                  textos: textosDeCobrar(),
-                  cobrar,
-                  anular,
-                  imprimir: vi.fn(),
-                  rutaParaAbrirLaCaja: opciones.rutaParaAbrirLaCaja ?? null,
-                }
-          }
-        />
-      </ProveedorDeCargaALaHabitacion>
-    );
-  };
-  await render(<Envuelta />);
-  return { cobrar };
+  const releer = vi.fn<() => Promise<Respuesta<CobroPreparado>>>(() => {
+    const leido = lecturas.shift();
+    return leido === undefined
+      ? Promise.reject(new TypeError("Failed to fetch"))
+      : Promise.resolve({ ok: true, dato: leido });
+  });
+  await render(
+    <ProveedorDeCargaALaHabitacion carga={carga}>
+      <PantallaDeVentaRapida
+        secciones={secciones}
+        productos={[medialuna]}
+        textos={textosDeLaVenta()}
+        cotizar={() => Promise.resolve({ ok: true, dato: cotizacion(opciones.total ?? "800.00") })}
+        cobro={
+          opciones.conCobro === false
+            ? undefined
+            : {
+                preparado: opciones.preparado ?? LISTO,
+                releer,
+                textos: textosDeCobrar(),
+                cobrar,
+                anular,
+                imprimir: vi.fn(),
+                rutaParaAbrirLaCaja: opciones.rutaParaAbrirLaCaja ?? null,
+              }
+        }
+      />
+    </ProveedorDeCargaALaHabitacion>,
+  );
+  return { cobrar, releer };
 }
 
 // Un producto simple se suma con un toque (DEC-VEN-111).
@@ -272,10 +261,10 @@ describe("VentaRapida con cobro", () => {
 
   it("si al tocar «Cobrar» sigue en cierre, queda el motivo y la cuenta no se pierde", async () => {
     const sigue: CobroPreparado = { estado: "NO_PERMITIDO", motivo: "CAJA_EN_CIERRE" };
-    const { cobrar } = await pantalla({ preparado: sigue, alReleer: [sigue] });
+    const { cobrar, releer } = await pantalla({ preparado: sigue, alReleer: [sigue] });
     await agregarUna();
     await userEvent.click(cobrarBoton());
-    expect(router.refresh).toHaveBeenCalledTimes(1);
+    expect(releer).toHaveBeenCalledTimes(1);
     await expect
       .element(page.getByText("La caja está en cierre. Cancelá el cierre para seguir vendiendo."))
       .toBeVisible();
@@ -285,7 +274,7 @@ describe("VentaRapida con cobro", () => {
   });
 
   it("al volver a la pestaña vuelve a preguntar solo si está en cierre", async () => {
-    await pantalla({
+    const { releer } = await pantalla({
       preparado: { estado: "NO_PERMITIDO", motivo: "DIA_EN_CIERRE" },
       alReleer: [LISTO],
     });
@@ -294,7 +283,28 @@ describe("VentaRapida con cobro", () => {
       .element(page.getByText("El día está en cierre. Cancelá el cierre para seguir"))
       .not.toBeInTheDocument();
     document.dispatchEvent(new Event("visibilitychange"));
-    expect(router.refresh).toHaveBeenCalledTimes(1);
+    expect(releer).toHaveBeenCalledTimes(1);
+  });
+
+  it("SIN RED: tocar «Cobrar» y volver a la pestaña no pierden la cuenta ni el motivo", async () => {
+    const { cobrar, releer } = await pantalla({
+      preparado: { estado: "NO_PERMITIDO", motivo: "DIA_EN_CIERRE" },
+    });
+    await agregarUna();
+    await userEvent.click(cobrarBoton());
+    await vi.waitFor(() => {
+      expect(releer).toHaveBeenCalledTimes(1);
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => {
+      expect(releer).toHaveBeenCalledTimes(2);
+    });
+    await expect
+      .element(page.getByText("El día está en cierre. Cancelá el cierre para seguir"))
+      .toBeVisible();
+    await expect.element(cobrarBoton()).toBeEnabled();
+    expect(document.querySelector("[data-total]")?.textContent).toBe("$ 800,00");
+    expect(cobrar).not.toHaveBeenCalled();
   });
 
   it("con el día cerrado dice por qué y las tarjetas de producto quedan apagadas", async () => {

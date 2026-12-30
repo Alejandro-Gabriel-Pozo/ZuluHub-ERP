@@ -31,7 +31,10 @@ import {
   venderLaVentaACuentaAccion,
   verElClienteParaVenderAccion,
 } from "../../../acciones-de-vender-a-cuenta";
-import { cotizarElCarritoAccion } from "../../../acciones-de-venta-rapida";
+import {
+  cotizarElCarritoAccion,
+  verElCobroDeLaVentaAccion,
+} from "../../../acciones-de-venta-rapida";
 
 // `/ventas/venta-rapida`: la venta rápida del mostrador (maqueta `venta-rapida-v4.html`): armar la cuenta y cobrarla (hoja de cobro, `ui/plantillas/cobrar/`). Muestra lo que el servidor ofrece en la sucursal elegida en este
 // dispositivo (`productos.ver`, dentro del alcance de la persona); la cuenta se cotiza en el servidor (`ventas.ver`). Cuando hay más productos que los que una carga trae (`incompleta`) no se
@@ -70,6 +73,7 @@ export default async function PaginaDeLaVentaRapida() {
             cobro={{
               // Si la lectura falla, la venta se arma igual y cobrar queda cerrado (la jornada se asume abierta: no se apaga la venta por una lectura caída).
               preparado: cobro.ok ? cobro.dato : { estado: "NO_PERMITIDO" },
+              releer: verElCobroDeLaVentaAccion,
               textos: textosDeCobrar(),
               cobrar: cobrarLaVentaAccion,
               anular: anularElTicketAccion,

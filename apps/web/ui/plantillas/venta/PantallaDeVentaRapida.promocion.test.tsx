@@ -12,9 +12,6 @@ import { textosDeLaVenta, type ProductoDeLaVenta } from "./modelo-de-venta-rapid
 import { textosDeVentaDePromocion } from "./textos-de-venta-de-promocion";
 import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "./useAperturaDelCobro.cliente";
 
-const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
-
 /**
  * La venta de una promoción en el MOSTRADOR (E8-T10, PR-E2b), con las mismas piezas del salón: la sección «Promociones» al final, la hoja, la línea en la cuenta (el nombre del combo, sus platos
  * debajo y el importe que cotiza el servidor), lo que viaja al cotizar y al cobrar (el combo y sus elecciones, nunca un precio) y el doble toque en «Agregar» y en «Cobrar».
