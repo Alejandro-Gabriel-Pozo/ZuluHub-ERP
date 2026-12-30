@@ -10,6 +10,7 @@ import {
   violacionesDeAccesibilidad,
 } from "../../../pruebas/ayudas";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
 import { PantallaDeCargarFactura } from "./PantallaDeCargarFactura.cliente";
 import { PantallaDeConciliar } from "./PantallaDeConciliar.cliente";
 import { PantallaDeDetalleDeFactura } from "./PantallaDeDetalleDeFactura";

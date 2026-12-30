@@ -27,6 +27,12 @@ export const ORDEN_DE_LA_COBRANZA = 1;
 export const ORDEN_DEL_EXCEDENTE = 2;
 /** La seña tiene su propio orden: así `anularCobranzaACuenta`, que solo mira 1 y 2, no la encuentra. Quién la anula o la devuelve es de la reserva (T7). */
 export const ORDEN_DE_LA_SENA = 3;
+/**
+ * El origen del cargo por una seña devuelta: el id es el de la salida de caja que la devolvió. No es `caja.movimiento_de_dinero` porque ese origen es el de un cobro (la base exige que tenga sus
+ * cobros y le da la jornada de su caja); este cargo cae en el día calendario, como el resto de la cuenta corriente (dueño 29/12).
+ */
+export const ORIGEN_DE_LA_DEVOLUCION_DE_LA_SENA = "reservas.devolucion_de_sena";
+export const ORDEN_DE_LA_DEVOLUCION_DE_LA_SENA = 4;
 /** A dónde va lo cobrado: a la deuda (lo que sobra queda a favor) o entero como seña, sin imputar. */
 export type DestinoDelCobro = "A_DEUDA" | "SENA";
 /** Los textos del espejo al anular: códigos, no textos que vea el cliente (el motivo queda en la auditoría). */
@@ -188,6 +194,10 @@ export const claveDeLaImputacionDeLaCobranzaACuenta = (
 /** La clave del espejo del asiento `orden` al anular la cobranza con el pedido `clave`. */
 export const claveDeLaAnulacionDeLaCobranzaACuenta = (clave: string, orden: number): string =>
   uuidV5DeLista(ESPACIO_DE_LA_ANULACION, [clave, String(orden)]);
+
+/** La clave de la imputación del cargo de una devolución contra su seña. */
+export const claveDeLaImputacionDeLaDevolucionDeSena = (movimientoId: string): string =>
+  uuidV5DeLista(ESPACIO_DE_LA_IMPUTACION, [movimientoId, "DEVOLUCION_DE_SENA"]);
 
 /** La clave de una aplicación (o de deshacerla) del saldo a favor: derivada de la clave del pedido. */
 export const claveDeLaAplicacion = (clave: string): string =>
