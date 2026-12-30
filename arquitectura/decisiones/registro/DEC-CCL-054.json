@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CCL-054",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "El saldo inicial se carga de a un cliente, en pantalla. Lo cargan y anulan gerente y administrador. Vence a hoy más el plazo de la cuenta.",
+  "que_cambia": "Sumar recepción es cambiar el permiso. Una planilla es una pantalla más. Los textos van a la hoja del dueño.",
+  "donde": "Pedido del orquestador (30/12/2026); migración 0277 y modulos/cuenta_corriente/casos-de-uso/saldo-inicial.ts."
+}

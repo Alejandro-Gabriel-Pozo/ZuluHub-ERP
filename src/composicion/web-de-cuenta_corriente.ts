@@ -13,6 +13,7 @@ import {
 } from "./cobranza-a-cuenta";
 import { crearCobroACuenta } from "./cobro-a-cuenta";
 import { crearCompensacion, crearConsultasDeLaCompensacion } from "./compensacion";
+import { crearSaldoInicial } from "./saldo-inicial";
 import { crearCuentasDeConsumoParaVender } from "./cuentas-de-consumo-para-vender";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
@@ -90,6 +91,10 @@ export function armarWebDeCuentaCorriente({ conexiones, reglas }: BaseDeWeb) {
         anularCompensacion: casos.anularCompensacion,
       };
     }),
+    /** El saldo inicial de un cliente (0277): cargar y anular (`cuenta_corriente.cargar_saldo_inicial`). */
+    saldoInicial: perezoso(() =>
+      crearSaldoInicial({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
     /** ¿Una factura emitida hoy se cargaría sola a la cuenta? Sin eso, «Emitir» no ofrece cuenta ni importe. */
     cargaDeFacturas: perezoso(() => ({
       seCargan: async (contexto: ContextoOperativo): Promise<boolean> => {
