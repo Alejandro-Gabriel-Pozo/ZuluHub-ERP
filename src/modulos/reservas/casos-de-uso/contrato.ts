@@ -14,6 +14,7 @@ import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reser
 import type { RepositorioDeEstadias } from "../persistencia/repositorio-de-estadias";
 import type { RepositorioDeCuenta } from "../persistencia/repositorio-de-cuenta";
 import type { RepositorioDeCobros } from "../persistencia/repositorio-de-cobros";
+import type { RepositorioDePoliticas } from "../persistencia/repositorio-de-politicas";
 import type { RepositorioDePendientesDeFacturar } from "../persistencia/repositorio-de-pendientes-de-facturar";
 import type { LecturaDeIngresos } from "./puertos-de-cobro";
 import type { RepositorioDePrecio } from "../persistencia/repositorio-de-precio";
@@ -40,6 +41,7 @@ export type TxDeReservas = LecturaDeEstados &
     renglonesPactados: RepositorioDePrecio;
     cuentasDeEstadia: RepositorioDeCuenta;
     cobrosDeEstadia: RepositorioDeCobros;
+    politicasDeCancelacion: RepositorioDePoliticas;
     /** Los ingresos de dinero de Caja: de ahí sale el importe de cada cobro. */
     movimientosDeDinero: LecturaDeIngresos;
     /** Qué cargos están en qué factura (0301): lo usa quien factura una estadía. */
