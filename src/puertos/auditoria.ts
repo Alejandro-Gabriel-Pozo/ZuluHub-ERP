@@ -19,3 +19,11 @@ export type RegistroDeAuditoria = Readonly<{
 export interface Auditoria {
   registrar(registro: RegistroDeAuditoria): Promise<void>;
 }
+
+export interface ConstanciaSinRepetir {
+  /**
+   * Deja la constancia salvo que ya haya otra igual de esta semana (misma empresa, acción, entidad y `despues`): para lo que la pantalla vuelve a mandar solo. No es un candado por sí solo:
+   * quien llama corre en una transacción serializable, así que de dos iguales a la vez una se repite y ya ve la otra.
+   */
+  registrarSiNoConsta(registro: RegistroDeAuditoria): Promise<void>;
+}

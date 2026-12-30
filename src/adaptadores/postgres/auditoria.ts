@@ -1,5 +1,5 @@
-import type { Generated, Kysely } from "kysely";
-import type { Auditoria } from "../../puertos/auditoria";
+import { sql, type Generated, type Kysely } from "kysely";
+import type { Auditoria, ConstanciaSinRepetir } from "../../puertos/auditoria";
 import { exigirSinSecretos } from "../../puertos/sin-secretos";
 
 /**
@@ -38,6 +38,27 @@ export function crearAuditoriaDePostgres(db: Kysely<AuditoriaDb>): Auditoria {
           despues: despues === null ? null : JSON.stringify(despues),
         })
         .execute();
+    },
+  };
+}
+
+export function crearConstanciaSinRepetirDePostgres(db: Kysely<AuditoriaDb>): ConstanciaSinRepetir {
+  const auditoria = crearAuditoriaDePostgres(db);
+  return {
+    async registrarSiNoConsta(registro) {
+      const ya = await db
+        .selectFrom("auditoria_empresa")
+        .select("id")
+        .where("empresa_id", "=", registro.empresaId)
+        .where("accion", "=", registro.accion)
+        .where("entidad", "=", registro.entidad)
+        .where("entidad_id", "=", registro.entidadId)
+        .where("despues", "=", JSON.stringify(registro.despues ?? null))
+        // El reloj es el de la base, el mismo que sella `creado_en`; acota lo que se recorre.
+        .where(sql<boolean>`creado_en > now() - interval '7 days'`)
+        .limit(1)
+        .executeTakeFirst();
+      if (ya === undefined) await auditoria.registrar(registro);
     },
   };
 }

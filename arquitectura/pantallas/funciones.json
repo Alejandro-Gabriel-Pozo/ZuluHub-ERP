@@ -23,6 +23,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "caja.anotarConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
     "caja.cancelarCierre": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"

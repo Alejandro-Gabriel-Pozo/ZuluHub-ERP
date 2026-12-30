@@ -42,6 +42,7 @@ export type DependenciasDeSesionDeCajaWeb = Readonly<{
     | "abrirSesion"
     | "iniciarCierre"
     | "cancelarCierre"
+    | "anotarConteo"
     | "cerrarSesion"
     | "registrarMovimientoManual"
     | "registrarSalidaDeDinero"
@@ -128,6 +129,24 @@ export function cancelarElCierreDeCaja(
         contado: entrada.contado,
       }),
     (salida) => ({ yaEstabaAbierta: salida.yaEstabaAbierta }),
+  );
+}
+
+/** Lo que se lleva contado, mientras se cuenta: sin nada escrito no hay qué anotar (DEC-CAJ-176). */
+export function anotarElConteoDeCaja(
+  d: DependenciasDeSesionDeCajaWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<null>> {
+  return accionDeCaja(
+    d.respuesta,
+    crudo,
+    entradaDeCancelacionDeCierre,
+    ({ sesionId, contado }) =>
+      contado === undefined
+        ? Promise.resolve(ok(null))
+        : d.casosDeUso().anotarConteo(contexto, { sesionId, contado }),
+    () => null,
   );
 }
 

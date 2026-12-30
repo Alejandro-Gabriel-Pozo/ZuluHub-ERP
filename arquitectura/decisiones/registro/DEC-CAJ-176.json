@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Al volver desde «Contar» se cancela el cierre y se puede cobrar. Lo ya contado queda registrado, para que salir y volver a entrar no sirva para ver la diferencia y corregir el conteo.",
-  "que_cambia": "Reemplaza el supuesto DEC-0455. Construido: «Volver» cancela y lo escrito va a la auditoría; quien no puede cancelar el cierre de otro solo vuelve.",
+  "que_cambia": "«Volver», «atrás» y salir por un enlace cancelan el cierre; lo contado queda en la auditoría, también mientras se cuenta. Sin permiso para cancelar, solo se anota. Revertir: un PR.",
   "donde": "Dueño 29/12/2026, auditoría de Ventas, punto 36, arquitectura/decisiones/autorizaciones-del-dueno.md."
 }

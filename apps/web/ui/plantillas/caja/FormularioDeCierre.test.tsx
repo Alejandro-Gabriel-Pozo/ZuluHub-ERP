@@ -22,6 +22,9 @@ beforeEach(() => {
   cancelarCierre.mockResolvedValue(BIEN);
 });
 
+const router = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 const formulario = (
   cambios: Partial<{
     puedeCerrar: boolean;
@@ -34,6 +37,7 @@ const formulario = (
     mesasAbiertas={cambios.mesasAbiertas}
     cerrar={cerrar}
     cancelarCierre={cancelarCierre}
+    anotarConteo={() => Promise.resolve({ ok: true, dato: null })}
     puedeCerrar={cambios.puedeCerrar ?? true}
     puedeCancelarCierre={cambios.puedeCancelarCierre ?? true}
     largoMaximoDeLaObservacion={30}

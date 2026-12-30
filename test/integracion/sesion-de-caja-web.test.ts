@@ -5,6 +5,7 @@ import { cargarElConteo, cargarLaCaja } from "../../src/composicion/lecturas-de-
 import {
   abrirLaCaja,
   anularElMovimiento,
+  anotarElConteoDeCaja,
   cancelarElCierreDeCaja,
   cerrarLaCaja,
   iniciarElCierreDeCaja,
@@ -386,6 +387,49 @@ describe.skipIf(base === null)("pantalla «Caja» del mostrador", () => {
           [m.empresa],
         ),
       ).toEqual([{ despues: { estado: "ABIERTA", contado } }]);
+    });
+
+    it("lo contado se anota mientras se cuenta: una fila por intento y contenido, aunque llegue dos veces a la vez (DEC-CAJ-176)", async () => {
+      const m = await mundo();
+      const sesionId = await abrir(m);
+      const anotar = (cantidad: number) =>
+        anotarElConteoDeCaja(d, ctx(m, 6), {
+          sesionId,
+          contado: {
+            conteo: { billetes: [{ denominacion: 1000, cantidad }], monedas: "" },
+            otros: [],
+          },
+        });
+      const filasAnotadas = () => auditorias(m, "SESION_CAJA_CONTEO_ANOTADO");
+      // Fuera de «en cierre» no se anota nada.
+      await anotar(1);
+      expect(await filasAnotadas()).toBe(0);
+      await iniciarElCierreDeCaja(d, ctx(m, 5), { sesionId });
+      const [a, b] = await Promise.all([anotar(3), anotar(3)]);
+      expect([a.ok, b.ok]).toEqual([true, true]);
+      await anotar(3);
+      expect(await filasAnotadas()).toBe(1);
+      await anotar(4);
+      expect(await filasAnotadas()).toBe(2);
+      // Otro intento de cierre vuelve a anotar el mismo número.
+      await cancelarElCierreDeCaja(d, ctx(m, 7), { sesionId });
+      await iniciarElCierreDeCaja(d, ctx(m, 8), { sesionId });
+      await anotar(3);
+      expect(await filasAnotadas()).toBe(3);
+    });
+
+    it("otra empresa no anota sobre mi sesión, y sin nada escrito no se anota", async () => {
+      const m = await mundo();
+      const otra = await mundo();
+      const sesionId = await abrir(m);
+      await iniciarElCierreDeCaja(d, ctx(m, 5), { sesionId });
+      const contado = { conteo: { billetes: [], monedas: "10" }, otros: [] };
+      expect(codigoDe(await anotarElConteoDeCaja(d, ctx(otra, 6), { sesionId, contado }))).toBe(
+        GENERICO,
+      );
+      expect((await anotarElConteoDeCaja(d, ctx(m, 6), { sesionId })).ok).toBe(true);
+      expect(await auditorias(m, "SESION_CAJA_CONTEO_ANOTADO")).toBe(0);
+      expect(await auditorias(otra, "SESION_CAJA_CONTEO_ANOTADO")).toBe(0);
     });
 
     it("CONCURRENCIA: dos pedidos de iniciar el cierre a la vez dejan una sola transición y una sola auditoría", async () => {
