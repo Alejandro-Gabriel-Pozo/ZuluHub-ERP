@@ -84,6 +84,7 @@ import {
   type SucursalId,
   type TenantId,
 } from "../../src/primitivas/identificadores/marca";
+import { fechaDeNegocio } from "../../src/primitivas/tiempo/fecha-de-negocio";
 import type { BaseDePruebas } from "./global";
 import { comoEmpresa, crearEmpresaActiva, type TxDePrueba } from "./entorno";
 import {
@@ -243,6 +244,7 @@ export function armarEmpresasConGanchos(
     reglas,
     ganchosDeSucursal,
     ganchosAlDesactivarSucursal,
+    fechaDeNegocio,
   });
 }
 
