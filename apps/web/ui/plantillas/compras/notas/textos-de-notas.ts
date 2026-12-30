@@ -43,6 +43,7 @@ export type TextosDeNotas = Readonly<{
   totalDeLaNota: string;
   /** La etiqueta del campo del motivo de la diferencia con el total de la nota y el rechazo aprobado cuando falta (COM-02b). */
   motivoDeLaDiferencia: string;
+  ivaImpreso: Readonly<Record<string, string>>;
   guardar: string;
   enviando: string;
   reintentar: string;
@@ -92,6 +93,12 @@ export function textosDeNotas(): TextosDeNotas {
     neto: texto({}, "receta.ficha.neto"),
     totalDeLaNota: texto({}, "compras.notas.total_de_la_nota"),
     motivoDeLaDiferencia: texto({}, "compras.factura.motivo_de_la_diferencia"),
+    ivaImpreso: Object.fromEntries(
+      ["2.5", "5", "10.5", "21", "27"].map((a) => [
+        a,
+        texto({}, "compras.factura.iva_impreso", { alicuota: `${a.replace(".", ",")} %` }),
+      ]),
+    ),
     guardar: texto({}, "catalogo.accion.guardar"),
     enviando: texto({}, "conexion.enviando"),
     reintentar: texto({}, "estado.reintentar"),

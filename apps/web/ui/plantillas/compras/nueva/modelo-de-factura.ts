@@ -1,3 +1,9 @@
+import {
+  alicuotasConIva,
+  IVA_IMPRESO_VACIO,
+  ivaImpresoParaElServidor,
+  type IvaImpresoEscrito,
+} from "../modelo-de-iva-impreso";
 import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
 import type { ClaveDeTexto } from "../../../../../../src/capacidades/vocabulario/catalogo";
 import { periodoParaElServidor } from "../modelo-de-periodo";
@@ -84,6 +90,8 @@ export type FacturaEscrita = Readonly<{
   cuit: string;
   /** El motivo de la diferencia con el total del papel (COM-02b): solo se ve y sale cuando el servidor lo pide. */
   motivo: MotivoEscrito;
+  /** El IVA tal como está impreso, si la persona lo escribe (A-68). */
+  ivaImpreso: IvaImpresoEscrito;
   /** Por el id del renglón de la compra. */
   lineas: Readonly<Record<number, LineaDeFacturaEscrita>>;
 }>;
@@ -100,6 +108,7 @@ export const FACTURA_VACIA: FacturaEscrita = {
   totalSegunFactura: "",
   cuit: "",
   motivo: MOTIVO_VACIO,
+  ivaImpreso: IVA_IMPRESO_VACIO,
   lineas: {},
 };
 
@@ -205,6 +214,10 @@ export function lineasParaAvisar(
   );
 }
 
+/** El IVA impreso que sale: de las alícuotas que las líneas tienen (solo una A las tiene). */
+const ivaImpresoDeLaFactura = (factura: FacturaEscrita, lineas: readonly LineaParaElServidor[]) =>
+  ivaImpresoParaElServidor(factura.ivaImpreso, alicuotasConIva(lineas.map((l) => l.alicuota)));
+
 /** La factura está completa para cotizar: tipo, total según la factura y cantidad y precio de cada línea. */
 function lista(factura: FacturaEscrita, lineas: readonly LineaParaElServidor[]): boolean {
   return (
@@ -232,6 +245,7 @@ export function facturaParaCotizar(
     })),
     percepciones: percepcionesParaElServidor(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
+    ...ivaImpresoDeLaFactura(factura, lineas),
   };
 }
 
@@ -278,6 +292,7 @@ export function facturaParaElServidor(
     percepciones: percepcionesParaElServidor(factura.percepciones),
     totalSegunFactura: factura.totalSegunFactura,
     cuitDelProveedor: pideCuit ? factura.cuit : null,
+    ...ivaImpresoDeLaFactura(factura, lineas),
     ...(motivo === null ? {} : { motivoDeLaDiferencia: motivo }),
   };
 }

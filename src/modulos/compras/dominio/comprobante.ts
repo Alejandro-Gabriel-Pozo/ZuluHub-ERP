@@ -344,23 +344,11 @@ export function calcularComprobante(entrada: EntradaDeComprobante): R<Comprobant
   const segun = leerImporte(entrada.totalSegunFactura);
   if (segun === null || segun < 0n) return err("TOTAL_INVALIDO");
 
-  let motivoDeIvaImpreso: string | null = null;
-  const impresos = new Map<string, Readonly<{ iva: bigint; computable: bigint }>>();
-  if (entrada.ivaImpreso !== undefined && entrada.ivaImpreso !== null) {
-    const presentes = new Map(
-      [...porAlicuota].flatMap(([alicuota, suma]) =>
-        alicuota === null || porcentajeDeAlicuota(alicuota) === 0n
-          ? []
-          : [[alicuota, { ...suma, tope: ivaDeLinea(suma.neto, alicuota) }] as const],
-      ),
-    );
-    const aplicado = aplicarIvaImpreso(entrada.ivaImpreso, presentes);
-    if (!aplicado.ok) return aplicado;
-    motivoDeIvaImpreso = aplicado.valor.motivo;
-    for (const [alicuota, importes] of aplicado.valor.porAlicuota) {
-      impresos.set(alicuota, importes);
-    }
-  }
+  const delPapel = aplicarIvaImpreso(entrada.ivaImpreso, porAlicuota, (alicuota, neto) =>
+    alicuota === null || porcentajeDeAlicuota(alicuota) === 0n ? null : ivaDeLinea(neto, alicuota),
+  );
+  if (!delPapel.ok) return delPapel;
+  const { porAlicuota: impresos, motivo: motivoDeIvaImpreso } = delPapel.valor;
   // El IVA del comprobante es el del papel; el crédito computable nunca pasa del tope.
   let excedente = 0n;
   for (const [alicuota, importes] of impresos) {

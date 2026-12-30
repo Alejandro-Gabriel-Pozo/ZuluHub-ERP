@@ -178,6 +178,24 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-290" },
   },
+  // El rótulo del IVA impreso de cada alícuota (A-68).
+  "compras.factura.iva_impreso": {
+    porDefecto: "IVA {alicuota} según la factura",
+    marcadores: ["alicuota"],
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        nombre: "textosDeNuevaCompra",
+      },
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        nombre: "textosDeNotas",
+      },
+    ],
+    fuente: { decision: "DEC-COM-290" },
+  },
   // El selector de punto de venta (dueño, 29/12: «elegir o dar de alta»).
   "compras.factura.dar_de_alta_otro_punto_de_venta": {
     porDefecto: "+ Dar de alta otro",

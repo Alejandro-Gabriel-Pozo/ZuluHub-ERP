@@ -25,6 +25,7 @@ const completa = (cambios: Partial<NotaEscrita> = {}): NotaEscrita => ({
   importes: [{ id: 1, alicuota: "21", neto: "100000.00" }],
   totalSegunNota: "121000.00",
   motivo: MOTIVO_VACIO,
+  ivaImpreso: { importes: {}, motivo: "" },
   ...cambios,
 });
 
@@ -60,6 +61,7 @@ describe("el pedido de «Cargar una nota del proveedor»", () => {
       importes: [{ id: 1, alicuota: "21", neto: "" }],
       totalSegunNota: "",
       motivo: MOTIVO_VACIO,
+      ivaImpreso: { importes: {}, motivo: "" },
     });
     expect(armarElPedidoDeNota(FACTURA, notaVacia(["21"]))).toBeNull();
   });

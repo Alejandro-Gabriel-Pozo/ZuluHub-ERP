@@ -23,7 +23,7 @@ export type EntradaDeIvaImpreso = Readonly<{
 export type ErrorDeIvaImpreso = "IVA_IMPRESO_INVALIDO" | "IVA_IMPRESO_SIN_MOTIVO";
 
 /** Lo que dice el sistema de una alícuota presente en el comprobante: el neto, el IVA calculado y el tope (neto × alícuota), en centavos. */
-export type AlicuotaConIva = Readonly<{ neto: bigint; iva: bigint; tope: bigint }>;
+type AlicuotaConIva = Readonly<{ neto: bigint; iva: bigint; tope: bigint }>;
 
 export type IvaImpresoAplicado = Readonly<{
   porAlicuota: ReadonlyMap<string, Readonly<{ iva: bigint; computable: bigint }>>;
@@ -38,11 +38,22 @@ export function toleranciaDelIvaImpreso(calculado: bigint): bigint {
     : TOLERANCIA_DEL_IVA_IMPRESO_EN_CENTAVOS;
 }
 
-/** `presentes`: solo las alícuotas con porcentaje mayor que cero del comprobante; un IVA escrito para otra, o repetido, o negativo, es inválido (nunca se ignora en silencio). */
-export function aplicarIvaImpreso(
-  entrada: EntradaDeIvaImpreso,
-  presentes: ReadonlyMap<string, AlicuotaConIva>,
+/**
+ * Aplica lo impreso sobre las sumas del comprobante. `tope` dice neto × alícuota, o `null` si esa alícuota no lleva IVA: un IVA escrito para una así, para una que no está, repetido o negativo, es
+ * inválido (nunca se ignora en silencio).
+ */
+export function aplicarIvaImpreso<A extends string | null>(
+  entrada: EntradaDeIvaImpreso | null | undefined,
+  sumas: ReadonlyMap<A, Readonly<{ neto: bigint; iva: bigint }>>,
+  tope: (alicuota: A, neto: bigint) => bigint | null,
 ): Resultado<IvaImpresoAplicado, ErrorDeIvaImpreso> {
+  if (entrada === null || entrada === undefined)
+    return ok({ porAlicuota: new Map(), motivo: null });
+  const presentes = new Map<string, AlicuotaConIva>();
+  for (const [alicuota, suma] of sumas) {
+    const maximo = tope(alicuota, suma.neto);
+    if (alicuota !== null && maximo !== null) presentes.set(alicuota, { ...suma, tope: maximo });
+  }
   const porAlicuota = new Map<string, Readonly<{ iva: bigint; computable: bigint }>>();
   let fuera = false;
   for (const { alicuota, importe } of entrada.importes) {
