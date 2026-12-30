@@ -301,6 +301,7 @@ export async function fichaDeCompraDentro(
             numero: factura.numero,
             fecha: factura.fechaDelComprobante,
             vencimientoDePago: factura.fechaDeVencimientoDePago,
+            enDolares: factura.enDolares,
             netoGravado: factura.netoGravado,
             iva: factura.iva,
             tributosTotal: factura.tributosTotal,
