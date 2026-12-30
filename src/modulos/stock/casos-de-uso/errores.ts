@@ -41,6 +41,10 @@ export type ErrorDeStock =
   | "YA_HAY_DEPOSITO_DE_VENTA"
   | "ES_EL_DE_VENTA"
   | "DEPOSITO_NO_ENCONTRADO"
+  /** «Ventas sin descontar»: ya lo cerró otra persona (o se anuló su ticket). */
+  | "PENDIENTE_YA_RESUELTO"
+  | "PENDIENTE_NO_RECALCULABLE"
+  | "PENDIENTE_SIN_NADA_QUE_DESCONTAR"
   | "DEPOSITO_DESACTUALIZADO"
   | "DEPOSITO_CON_EXISTENCIA"
   | "DEPOSITO_CON_CONTEO_ABIERTO"
