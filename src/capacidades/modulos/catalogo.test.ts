@@ -29,6 +29,7 @@ describe("el catálogo comercial de módulos", () => {
           "modulos/empresas",
           "modulos/fiscal",
           "modulos/listas",
+          "modulos/revision",
         ],
         acciones: {
           "usuarios.invitar": { capacidad: null, efecto: "CREA_AMPLIA" },

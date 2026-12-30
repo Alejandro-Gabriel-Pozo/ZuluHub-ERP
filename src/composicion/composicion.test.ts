@@ -1,3 +1,4 @@
+import { DECLARACIONES_DE_CONSULTAS as DECLARACIONES_DE_CONSULTAS_DE_REVISION } from "../modulos/revision/publico";
 import {
   DECLARACIONES_DE_CONSULTAS_DE_VENTA_SIN_EMISION,
   DECLARACIONES_DE_VENTA_SIN_EMISION,
@@ -699,6 +700,7 @@ const DECISIONES_DE_WEB: Record<keyof ReturnType<typeof armarWeb>, Decision> = {
   consultasDeCaja: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CAJA },
   casosDeUsoDeCierre: { conGuard: DECLARACIONES_DE_CIERRE },
   consultasDeCierre: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_CIERRE },
+  consultasDeRevision: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_REVISION },
   casosDeUsoDeVentas: { conGuard: DECLARACIONES_DE_VENTAS },
   consultasDeVentas: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_VENTAS },
   consultasDeServicio: { conGuard: DECLARACIONES_DE_CONSULTAS_DE_SERVICIO },

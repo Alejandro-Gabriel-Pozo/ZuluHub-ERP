@@ -1,0 +1,52 @@
+import { nombreDeAccionDeRol } from "./nombre-de-accion-de-rol";
+
+/**
+ * Los textos de «Para revisar». El nombre de la pantalla es el del dueño (A-94 p.15: «la misma lista "Para revisar"»); los rótulos de cada tipo que
+ * no existían son descriptivos (DEC-AUD-019). «A cuenta corriente», «Con la cuenta ya mostrada» y las columnas reutilizan claves ya aprobadas.
+ */
+const USOS = [
+  {
+    como: "FUNCION",
+    archivo: "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+    nombre: "textosDeParaRevisar",
+  },
+] as const;
+const DEL_DUENO = { decision: "DEC-AUD-008" } as const;
+const DESCRIPTIVOS = { decision: "DEC-AUD-019" } as const;
+
+export const TEXTOS_DE_PARA_REVISAR = {
+  "para_revisar.titulo": { porDefecto: "Para revisar", usos: USOS, fuente: DEL_DUENO },
+  "para_revisar.tipo.stock_negativo": {
+    porDefecto: "Existencia en negativo",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.tipo.lote_vencido": {
+    porDefecto: "Mercadería vencida",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.tipo.efectivo_negativo": {
+    porDefecto: "Efectivo bajo cero",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.tipo.sin_identificar": {
+    porDefecto: "Sin identificar",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.tipo.limite_superado": {
+    porDefecto: "Límite de crédito superado",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.vacio": {
+    porDefecto: "No hay nada para revisar.",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "roles.accion.para_revisar.ver": nombreDeAccionDeRol("Ver lo que hay para revisar", undefined, {
+    decision: "DEC-AUD-018",
+  }),
+} as const;

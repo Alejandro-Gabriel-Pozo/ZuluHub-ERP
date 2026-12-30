@@ -1,0 +1,30 @@
+import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+
+/** Los textos de «Para revisar» ya resueltos. */
+export function textosDeParaRevisar() {
+  return {
+    sucursal: texto({}, "sucursal.etiqueta"),
+    elegirSucursal: texto({}, "sucursal.elegir"),
+    aplicar: texto({}, "fiscal.pantalla.listado_aplicar"),
+    sinSucursal: texto({}, "ventas.anulaciones.sin_sucursal"),
+    titulo: texto({}, "para_revisar.titulo"),
+    vacio: texto({}, "para_revisar.vacio"),
+    fechaYHora: texto({}, "ventas.anulaciones.fecha_y_hora"),
+    persona: texto({}, "clientes.lista.persona"),
+    tipo: texto({}, "caja.campo.tipo"),
+    detalle: texto({}, "stock.accion.detalle"),
+    ticket: texto({}, "ventas.anulaciones.ticket"),
+    verMas: texto({}, "presupuestos.lista.siguientes"),
+    tipos: {
+      STOCK_NEGATIVO: texto({}, "para_revisar.tipo.stock_negativo"),
+      LOTE_VENCIDO: texto({}, "para_revisar.tipo.lote_vencido"),
+      EFECTIVO_NEGATIVO: texto({}, "para_revisar.tipo.efectivo_negativo"),
+      SIN_IDENTIFICAR: texto({}, "para_revisar.tipo.sin_identificar"),
+      LIMITE_SUPERADO: texto({}, "para_revisar.tipo.limite_superado"),
+      A_CUENTA_CORRIENTE: texto({}, "ventas.anulaciones.a_cuenta_corriente"),
+      CUENTA_MOSTRADA: texto({}, "ventas.anulaciones.cuenta_mostrada"),
+    },
+  } as const;
+}
+
+export type TextosDeParaRevisar = ReturnType<typeof textosDeParaRevisar>;

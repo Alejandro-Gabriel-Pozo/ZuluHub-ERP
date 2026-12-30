@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-019",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Rótulos descriptivos de «Para revisar»: «Existencia en negativo», «Mercadería vencida», «Efectivo bajo cero», «Sin identificar», «Límite de crédito superado» y «No hay nada para revisar.».",
+  "que_cambia": "Solo textos de la pantalla. Cambiarlos no toca datos.",
+  "donde": "src/capacidades/vocabulario/textos-de-para-revisar.ts"
+}

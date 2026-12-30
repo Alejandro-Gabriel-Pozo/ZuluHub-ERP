@@ -233,3 +233,5 @@ export {
 } from "./casos-de-uso/saldado-del-ticket";
 export type { SaldadoParaMostrar } from "./consultas/saldados";
 export { autorizacionDePrecioAbierto } from "./casos-de-uso/comun";
+// Lo que no es una anulación de una persona: lo usa también «Para revisar».
+export { MOTIVOS_QUE_NO_SON_ANULACION } from "./dominio/motivo";

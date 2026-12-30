@@ -6,6 +6,7 @@ import { RUTA_DE_LA_CAJA_FUERTE } from "../plantillas/caja/modelo-de-caja-fuerte
 import { RUTA_DE_INGRESO_DE_DINERO } from "../plantillas/caja/modelo-de-ingreso-de-dinero";
 import { RUTA_DE_SALIDA_DE_DINERO } from "../plantillas/caja/modelo-de-salida-de-dinero";
 import { RUTA_DE_CLIENTES } from "../plantillas/clientes/modelo-de-directorio";
+import { RUTA_DE_PARA_REVISAR } from "../plantillas/para-revisar/ruta-de-para-revisar";
 import { RUTA_DEL_CIERRE } from "../plantillas/cierre/ruta-del-cierre";
 import { RUTA_DE_IMPRESORAS } from "../plantillas/salon/modelo-de-impresoras";
 import { RUTA_DE_LA_COCINA } from "../plantillas/salon/modelo-de-la-cocina";
@@ -165,6 +166,19 @@ export const FILAS_DE_VENTAS = [
     perilla: null,
     href: RUTA_DEL_CIERRE,
     etiqueta: "cierre.titulo",
+    departamento: null,
+  },
+  // «Para revisar» (A-94 p.15 y p.19): las excepciones de una sucursal. SUPUESTO (DEC-AUD-018): junto a «Cierre del día»; permiso propio, nace cerrada.
+  {
+    tipo: "pantalla",
+    clave: "para-revisar",
+    area: "ventas",
+    grupo: "caja",
+    modulo: "administracion",
+    accion: "para_revisar.ver",
+    perilla: null,
+    href: RUTA_DE_PARA_REVISAR,
+    etiqueta: "para_revisar.titulo",
     departamento: null,
   },
   // «Cuenta corriente» (CC-5, A1; maqueta `cuenta-corriente-ficha-listado-y-cobro.html`, «Caja → Cuenta corriente»): el listado de clientes con cuenta. Módulo `cuenta_corriente` y la acción de su lectura (`cuenta_corriente.ver`,

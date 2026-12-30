@@ -1,0 +1,95 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import type { ParaRevisarEnLaPantalla } from "../../../../../src/composicion/para-revisar-web";
+import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
+import { Aviso } from "../../componentes/Aviso";
+import { FiltroDeParaRevisar } from "./FiltroDeParaRevisar.cliente";
+import { RUTA_DE_PARA_REVISAR } from "./ruta-de-para-revisar";
+import type { TextosDeParaRevisar } from "./textos-de-para-revisar";
+import estilos from "./ParaRevisar.module.css";
+
+export type PropsDePantallaDeParaRevisar = Readonly<{
+  sucursales: readonly Readonly<{ id: string; nombre: string }>[];
+  sucursalId: string;
+  /** `null`: no hay página que mostrar (sin sucursal elegida, o el servidor la rechazó). */
+  pagina: ParaRevisarEnLaPantalla | null;
+  /** El rechazo del servidor, ya dibujado. */
+  error?: ReactNode;
+  textos: TextosDeParaRevisar;
+}>;
+
+/** «Para revisar»: las excepciones de una sucursal, las más nuevas primero. Solo lectura; el `h1` lo pone el armazón. */
+export function PantallaDeParaRevisar({
+  sucursales,
+  sucursalId,
+  pagina,
+  error,
+  textos,
+}: PropsDePantallaDeParaRevisar) {
+  return (
+    <div className={estilos["cuerpo"]}>
+      <FiltroDeParaRevisar
+        key={sucursalId}
+        accion={RUTA_DE_PARA_REVISAR}
+        sucursales={sucursales}
+        sucursalId={sucursalId}
+        textos={{
+          sucursal: textos.sucursal,
+          elegirSucursal: textos.elegirSucursal,
+          aplicar: textos.aplicar,
+        }}
+      />
+      {sucursales.length === 0 ? (
+        <Aviso tono="info">
+          <p>{textos.sinSucursal}</p>
+        </Aviso>
+      ) : null}
+      {error}
+      {pagina === null ? null : pagina.filas.length === 0 ? (
+        <p>{textos.vacio}</p>
+      ) : (
+        <div
+          className={estilos["contenedor"]}
+          role="region"
+          aria-label={textos.titulo}
+          tabIndex={0}
+        >
+          <table className={estilos["tabla"]}>
+            <thead>
+              <tr>
+                <th scope="col">{textos.fechaYHora}</th>
+                <th scope="col">{textos.tipo}</th>
+                <th scope="col">{textos.detalle}</th>
+                <th scope="col" className={estilos["persona"]}>
+                  {textos.persona}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {pagina.filas.map((f) => (
+                <tr key={f.id}>
+                  <td>{fechaYHoraParaMostrar(f.cuando)}</td>
+                  <td>{textos.tipos[f.tipo]}</td>
+                  <td>{f.ticket === null ? f.detalle : `${textos.ticket} ${f.ticket}`}</td>
+                  <td className={estilos["persona"]}>{f.persona}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {pagina?.siguiente ? (
+        <p>
+          <Link
+            href={{
+              pathname: RUTA_DE_PARA_REVISAR,
+              query: { sucursal: sucursalId, antesDe: pagina.siguiente },
+            }}
+          >
+            {textos.verMas}
+          </Link>
+        </p>
+      ) : null}
+    </div>
+  );
+}

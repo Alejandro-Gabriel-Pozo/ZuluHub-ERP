@@ -1,0 +1,10 @@
+{
+  "id": "DEC-AUD-018",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "«Para revisar» la ve, de fábrica, gerente y administrador; es delegable. El permiso se llama «Ver lo que hay para revisar».",
+  "que_cambia": "Acción para_revisar.ver. Cambiarlo es la matriz de permisos y un texto.",
+  "donde": "Acta A-94, puntos 15 y 19; src/capacidades/permisos/permisos-de-administracion.ts"
+}

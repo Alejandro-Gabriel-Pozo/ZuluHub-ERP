@@ -6,6 +6,7 @@ import type { DefinicionDeDato, Proposito } from "./tipos-de-datos";
  */
 
 const CONTACTO = "apps/web/ui/plantillas/sesion/PantallaDeContactoDeLaSucursal.cliente.tsx";
+const PARA_REVISAR = "apps/web/ui/plantillas/para-revisar/FiltroDeParaRevisar.cliente.tsx";
 const CONTACTO_PROPOSITO: Proposito = {
   para: "Contacto de la sucursal que la factura impresa muestra (pantalla de contacto de la sucursal).",
   fuente:
@@ -64,6 +65,19 @@ const ROLES_PROPOSITO: Proposito = {
 };
 
 export const DATOS_DE_ADMINISTRACION = {
+  "sucursal-de-para-revisar": {
+    ficha: "src/modulos/revision/consultas/consultas.ts",
+    propositos: [
+      {
+        para: "Sucursal cuya lista «Para revisar» se mira: una sola, de las que el alcance de la persona deja ver; por defecto la elegida en el dispositivo.",
+        fuente:
+          "arquitectura/decisiones/autorizaciones-del-dueno.md, A-94 p.15 (DEC-AUD-008); quién: para_revisar.ver (DEC-AUD-018)",
+      },
+    ],
+    consumidores: [PARA_REVISAR],
+    ponerPor: ["para_revisar.ver"],
+    requiere: REQUIERE_ADMINISTRACION,
+  },
   correo: {
     ficha: "src/primitivas/contacto/email.ts",
     propositos: [CONTACTO_PROPOSITO],

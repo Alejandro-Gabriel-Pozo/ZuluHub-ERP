@@ -444,6 +444,7 @@ const DEL_ADMINISTRADOR = [
   ...DEL_OPERADOR,
   "modulos.ver",
   "motivos.administrar",
+  "para_revisar.ver",
   "sucursales.crear",
   "sucursales.editar",
   "sucursales.ver",

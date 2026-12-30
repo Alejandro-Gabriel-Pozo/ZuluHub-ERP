@@ -1,0 +1,149 @@
+import { randomUUID } from "node:crypto";
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { crearConsultasDeRevision, FILAS_POR_PAGINA } from "../../src/modulos/revision/publico";
+import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
+import { nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
+
+/**
+ * «Para revisar» contra una base real. Previene: una bandeja que muestre lo de otra empresa o de una sucursal sin permiso, que la vea quien no
+ * puede, o que deje afuera una excepción porque no supo de qué sucursal es.
+ */
+const base = inject("baseDePruebas");
+vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
+
+describe.skipIf(base === null)("Para revisar", () => {
+  let m: MundoDeSalon;
+  let e: EscenarioDeVentas;
+  let otraEmpresa: EscenarioDeVentas;
+  let consultas: ReturnType<typeof crearConsultasDeRevision>;
+
+  beforeAll(async () => {
+    if (base === null) return;
+    m = await montarSalon(base, {});
+    e = await m.escenario();
+    otraEmpresa = await m.escenario();
+    await m.cajaAbierta(e);
+    consultas = crearConsultasDeRevision({
+      transacciones: m.entorno as unknown as Parameters<
+        typeof crearConsultasDeRevision
+      >[0]["transacciones"],
+      reglas: m.reglas,
+    });
+  });
+  afterAll(async () => {
+    if (base !== null) await m.cerrar();
+  });
+
+  const auditar = async (
+    empresa: string,
+    accion: string,
+    entidad: string,
+    entidadId: string,
+    despues: Readonly<Record<string, unknown>>,
+  ) => {
+    await m.dueno.query(
+      `insert into auditoria_empresa (empresa_id, accion, entidad, entidad_id, despues) values ($1, $2, $3, $4, $5::jsonb)`,
+      [empresa, accion, entidad, entidadId, JSON.stringify(despues)],
+    );
+  };
+
+  const uno = async (sql: string, valores: unknown[]) => {
+    const [fila] = await m.filas<{ id: string }>(sql, valores);
+    if (fila === undefined) throw new Error("la prueba esperaba una fila");
+    return fila.id;
+  };
+
+  it("muestra cada excepción con su tipo, solo de la sucursal pedida y de la empresa del contexto", async () => {
+    // Un ticket anulado que estaba a cuenta corriente y uno que no: se anota el hecho sobre el ticket real.
+    const mesaId = nuevoId();
+    valorDe(
+      await m.salon.crearMesa(e.gerente, {
+        mesaId,
+        sucursalId: e.sucursal,
+        numero: 1,
+        forma: "CUADRADA",
+        tamano: "CHICA",
+        sillas: 4,
+        columna: 1,
+        fila: 1,
+      }),
+    );
+    const { cuentaId } = valorDe(
+      await m.salon.tomarPedido(e.gerente, { comensales: 2, cuentaId: nuevoId(), mesaId }),
+    );
+    const lineaId = nuevoId();
+    valorDe(
+      await m.salon.agregarAlPedido(e.gerente, {
+        cuentaId,
+        lineaId,
+        productoId: e.producto,
+        opcionIds: [],
+        cantidad: "1",
+      }),
+    );
+    valorDe(
+      await m.salon.registrarCuentaMostrada(e.gerente, {
+        cuentaId,
+        sucursalDeTrabajo: e.sucursal,
+      }),
+    );
+    const despues = { ...e.gerente, ahora: new Date(e.gerente.ahora.getTime() + 60_000) };
+    valorDe(await m.casos.anularLinea(despues, { cuentaId, lineaId, motivo: "Se arrepintió" }));
+    // Un registro cuyo documento no existe no se muestra: no se puede saber de qué sucursal es.
+    await auditar(e.empresa, "CONTROL_EXCEPCION", "movimiento_de_dinero", randomUUID(), {
+      control: "caja.salida_sin_identificar",
+    });
+
+    const pagina = valorDe(await consultas.paraRevisar(e.gerente, { sucursalId: e.sucursal }));
+    expect(pagina.filas.map((f) => f.tipo)).toEqual(["CUENTA_MOSTRADA"]);
+    expect(pagina.filas[0]?.actorPersonaId).toBe(e.gerente.personaId);
+    expect(pagina.siguiente).toBeNull();
+
+    const enLaOtra = valorDe(
+      await consultas.paraRevisar(e.gerente, { sucursalId: e.otraSucursal }),
+    );
+    expect(enLaOtra.filas).toEqual([]);
+
+    // Desde otra empresa, con la sucursal de esta, no sale nada de esta.
+    const ajena = await consultas.paraRevisar(otraEmpresa.gerente, { sucursalId: e.sucursal });
+    expect(ajena.ok ? ajena.valor.filas : []).toEqual([]);
+    const propia = valorDe(
+      await consultas.paraRevisar(otraEmpresa.gerente, { sucursalId: otraEmpresa.sucursal }),
+    );
+    expect(propia.filas).toEqual([]);
+  });
+
+  it("el operador no la ve, y una sucursal fuera del alcance se rechaza", async () => {
+    expect(await consultas.paraRevisar(e.operador, { sucursalId: e.sucursal })).toMatchObject({
+      ok: false,
+      error: "SIN_PERMISO",
+    });
+    expect(
+      await consultas.paraRevisar(e.gerente, { sucursalId: e.sucursal, antesDe: "1 or 1=1" }),
+    ).toMatchObject({ ok: false, error: "IDENTIFICADOR_INVALIDO" });
+  });
+
+  it("pagina de a tope, sin repetir ni saltear", async () => {
+    // El fondo inicial de la caja abierta: un movimiento real de la sucursal principal.
+    const movimiento = await uno("select id from movimiento_caja where empresa_id = $1 limit 1", [
+      e.empresa,
+    ]);
+    for (let i = 0; i < FILAS_POR_PAGINA; i += 1) {
+      await auditar(e.empresa, "CONTROL_EXCEPCION", "movimiento_caja", movimiento, {
+        control: "caja.efectivo_negativo",
+      });
+    }
+
+    const primera = valorDe(await consultas.paraRevisar(e.gerente, { sucursalId: e.sucursal }));
+    expect(primera.filas).toHaveLength(FILAS_POR_PAGINA);
+    expect(primera.filas.every((f) => f.tipo === "EFECTIVO_NEGATIVO")).toBe(true);
+    const segunda = valorDe(
+      await consultas.paraRevisar(e.gerente, {
+        sucursalId: e.sucursal,
+        antesDe: primera.siguiente as string,
+      }),
+    );
+    expect(segunda.filas.map((f) => f.tipo)).toEqual(["CUENTA_MOSTRADA"]);
+    expect(segunda.siguiente).toBeNull();
+  });
+});
