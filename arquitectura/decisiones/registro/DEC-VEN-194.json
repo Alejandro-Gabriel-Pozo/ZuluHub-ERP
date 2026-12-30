@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "PERMISOS",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "«Dar cortesías» (cortesias.dar): lo tienen de fábrica los roles que hoy venden (gerente, administrador y operador); la 0270 lo suma a los roles propios que agregan a una cuenta. Ver el reporte es otro permiso, de gerente y administrador.",
+  "decision": "«Dar cortesías» lo tienen de fábrica quienes hoy venden (los tres roles; la 0270 lo suma a los roles propios). Ver el reporte es otro permiso, de gerente y administrador.",
   "que_cambia": "A nadie se le corta vender a $ 0; cada empresa puede sacar el permiso. Textos nuevos para la hoja del dueño: «Dar cortesías», «Ver el informe de cortesías» y «Hay demasiadas cortesías en este período. Elegí menos días.». Revertir: cambiar la plantilla y la reversión de la 0270.",
   "donde": "Caja 3, punto 41; dueño 17/12 y 29/12/2026 (A-117) y 29/12 (A-112 punto 23: no cambiar nada a las empresas que ya existen)."
 }
