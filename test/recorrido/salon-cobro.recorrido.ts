@@ -104,6 +104,13 @@ describe.skipIf(base === null)(
         precio: "500.00",
         desde: DESDE,
       });
+      const cortesia = await productoDeBase(c, mundo.empresa, { nombre: "Cortesía" });
+      await precioDeBase(c, {
+        empresa: mundo.empresa,
+        producto: cortesia,
+        precio: "0.00",
+        desde: DESDE,
+      });
       // La caja con su sesión abierta de hoy (abrirla es otra pantalla) y el efectivo.
       const sucursal = (
         await consulta<{ id: string }>("select id from sucursal where empresa_id = $1 limit 1", [
@@ -385,6 +392,37 @@ describe.skipIf(base === null)(
       await pagina.waitForURL(`${mundo.url}/salon`);
       expect(vigilante.tomar()).toEqual([]);
     });
+    it("MESA EN $ 0 (DEC-VEN-192): tocar el plato gratis avisa; confirmado, se envía, «Cobrar» avisa y con doble toque en «Confirmar» queda un ticket de cortesía y la mesa libre", async () => {
+      await ir(pagina, "/salon/mesas/nueva");
+      await pagina.getByLabel("Número", { exact: true }).fill("30");
+      await pagina.getByLabel(/^Columna/).fill("13");
+      await pagina.getByLabel(/^Fila/).fill("6");
+      await pagina.getByLabel(/^Sillas/).fill("4");
+      await pagina.getByRole("button", { name: "Guardar" }).click();
+      await pagina.waitForURL("**/salon/mesas");
+      await ir(pagina, "/salon");
+      await pagina.getByRole("link", { name: "Mesa 30" }).click();
+      await pagina.waitForURL(/\/salon\/cuenta\/[0-9a-f-]{36}$/);
+      await pagina.getByLabel("Comensales", { exact: true }).fill("2");
+      await pagina.getByRole("button", { name: "Tomar pedido" }).click();
+      await pagina.getByText("La mesa no tiene pedido").waitFor();
+      await pagina.getByRole("button", { name: /^Cortesía/ }).click();
+      await pagina.getByRole("button", { name: /^Agregar( ·|$)/ }).click();
+      await pagina.getByRole("button", { name: "Confirmar", exact: true }).click();
+      await pagina.getByRole("heading", { name: "Para enviar" }).waitFor();
+      await enviarYRecargar();
+      const tickets = await contar("ticket");
+      const cobros = await contar("cobro");
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.waitForURL(/\/cobrar$/);
+      await pagina.getByRole("button", { name: "Cobrar", exact: true }).click();
+      await pagina.getByRole("button", { name: "Confirmar", exact: true }).dblclick();
+      await pagina.getByRole("heading", { name: "Resultado", level: 2 }).waitFor();
+      expect(await contar("ticket")).toBe(tickets + 1);
+      expect(await contar("cobro")).toBe(cobros);
+      expect(await cuentasAbiertas()).toBe(0);
+    });
+
     it("POR PORCENTAJE: la mesa 13 se cobra dividiendo la cuenta en dos partes: «Usar en el cobro» carga dos filas con medios distintos, un doble toque en «Cobrar» deja UN ticket con DOS cobros y la mesa queda libre", async () => {
       // Un segundo medio para que cada parte pueda llevar el suyo (la hoja de cobro lo lee del servidor al abrirse).
       await mundo.mundo.dueno.query(

@@ -335,6 +335,7 @@ export function PantallaDeCobro({
             deshabilitado={preparado.estado !== "LISTO" || !estado.listo || envio.apagado}
             motivo={envio.motivoDelBoton}
             enviando={envio.enCurso}
+            sinConexion={envio.bloqueado ? envio.motivoQueNoPuede : undefined}
             alCobrar={alCobrar}
           />
         </div>

@@ -1,3 +1,6 @@
+import { exigirAccion } from "../../../capacidades/permisos/exigir";
+import { importeDesdeJson } from "../../../primitivas/dinero/importe";
+import { precioUnitarioDesdeTexto } from "../../../primitivas/dinero/precio-unitario";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
@@ -7,6 +10,7 @@ import {
   anularCuentaEnTx,
   cerrarYCobrarEnTx,
   cuentaPorId,
+  lineasDeCuenta,
   REINTENTOS_AL_COBRAR,
   type EntradaDeCobrar,
   type SalidaDeVenderYCobrar,
@@ -78,6 +82,34 @@ export async function liberarLoQueDepende(
 }
 
 /**
+ * Cerrar en $ 0 una cuenta que el cliente ya vio con importe (se le sacó algo después de mostrarla) pide quien pueda cambiar precios (gerente y administrador de fábrica, delegable): dueño,
+ * «si la cuenta ya se le mostró al cliente con importe […] pide autorización» (A-113 p. 33). SUPUESTO de quién autoriza (DEC-VEN-193), hasta que exista la autorización del 25/12 (DEC-AUD-009).
+ */
+async function autorizarElCierreEnCero(
+  tx: TxDeSalon,
+  dependencias: DependenciasDeSalon,
+  contexto: ContextoOperativo,
+  entrada: EntradaDeCobrarMesa,
+): Promise<R<null>> {
+  if (importeDesdeJson(entrada.totalEsperado).unidades !== 0n) return ok(null);
+  const { empresaId } = contexto;
+  const vista = await tx.cuentasMostradas.primeraVez(empresaId, entrada.cuentaId);
+  if (vista === null) return ok(null);
+  const lineas = await lineasDeCuenta(tx, empresaId, entrada.cuentaId);
+  const seSacoConImporte = lineas.some(
+    (l) =>
+      l.anuladaEn !== null &&
+      l.anuladaEn >= vista &&
+      precioUnitarioDesdeTexto(l.precioUnitario).unidades > 0n,
+  );
+  if (!seSacoConImporte) return ok(null);
+  const permiso = await exigirAccion(dependencias.reglas, "productos.cambiar_precio", () =>
+    tx.autorizacion.delActor(contexto),
+  );
+  return permiso.ok ? ok(null) : err("CUENTA_MOSTRADA_CON_IMPORTE");
+}
+
+/**
  * `cobrarMesa` (E7 §3.7): cobra la cuenta de una mesa (o de una hija de una división) en UNA transacción serializable, atómica: o se cobra y la mesa
  * queda libre, o no pasa nada. Guard de TODAS las acciones que usa por dentro (`cuentas.cerrar`, `tickets.cobrar`, `cuentas.anular`). Regla D86 y D114: si
  * queda algún plato vigente sin enviar o en espera, `HAY_PLATOS_SIN_ENVIAR` y no se escribe nada (la pantalla lo comunica con el estado del botón; el
@@ -107,6 +139,8 @@ async function cobrar(
   if (cuenta.estado === "ABIERTA") {
     const pendientes = await platosPendientesEnTx(tx, empresaId, cuenta.id);
     if (pendientes.paraEnviar > 0 || pendientes.enEspera > 0) return err("HAY_PLATOS_SIN_ENVIAR");
+    const autorizada = await autorizarElCierreEnCero(tx, dependencias, contexto, entrada);
+    if (!autorizada.ok) return autorizada;
   }
   const vendida = await cerrarYCobrarEnTx(
     tx,

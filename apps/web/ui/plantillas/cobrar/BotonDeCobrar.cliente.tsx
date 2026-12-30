@@ -15,6 +15,7 @@ export function BotonDeCobrar({
   deshabilitado,
   motivo,
   enviando,
+  sinConexion,
   alCobrar,
 }: Readonly<{
   /** El total (texto decimal) cuando hay que avisar que se cierra en cero; `null` si hay algo que cobrar. */
@@ -23,6 +24,8 @@ export function BotonDeCobrar({
   deshabilitado: boolean;
   motivo: string | undefined;
   enviando: boolean;
+  /** El motivo si no hay conexión: «Confirmar» del aviso queda apagado, como en la venta rápida. */
+  sinConexion: string | undefined;
   alCobrar: () => void;
 }>) {
   const [avisando, setAvisando] = useState(false);
@@ -57,6 +60,8 @@ export function BotonDeCobrar({
             setAvisando(false);
           }}
           ocupado={enviando}
+          bloqueado={sinConexion !== undefined}
+          motivo={sinConexion}
         />
       ) : null}
     </>

@@ -5,7 +5,12 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../../../../src/capacidades/experiencia/respuesta";
-import { restaurarConexion, tocar, violacionesDeAccesibilidad } from "../../pruebas/ayudas";
+import {
+  restaurarConexion,
+  simularConexion,
+  tocar,
+  violacionesDeAccesibilidad,
+} from "../../pruebas/ayudas";
 import { ProveedorDelPermisoDeDevolver } from "../../patrones/PermisoDeDevolver.cliente";
 import { PantallaDeCobro } from "./PantallaDeCobro.cliente";
 import type {
@@ -126,6 +131,14 @@ describe("PantallaDeCobro: modo cuenta existente (cobrar la mesa)", () => {
       cobros: [],
       confirmaciones: ["VENTA_A_CERO"],
     });
+  });
+
+  it("mesa en $ 0 sin conexión: «Confirmar» del aviso queda apagado y no manda nada", async () => {
+    const { alCobrar } = await hojaDeLaMesa(undefined, { moneda: "ARS", monto: "0.00" });
+    await userEvent.click(boton("Cobrar"));
+    simularConexion(false);
+    await expect.element(boton("Confirmar")).toBeDisabled();
+    expect(alCobrar).not.toHaveBeenCalled();
   });
 
   it("mesa en $ 0: «Cancelar» no manda nada", async () => {
