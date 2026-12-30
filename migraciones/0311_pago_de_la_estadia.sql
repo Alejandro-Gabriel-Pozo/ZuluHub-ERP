@@ -1,7 +1,7 @@
 -- 0311_pago_de_la_estadia: distinguir la SEÑA del PAGO de la estadía hecho AL SALIR (el día de la salida o después, o ya finalizada).
 -- ADITIVA: una columna con su CHECK y tres disparadores. Las filas que ya existen quedan como SEÑA por el valor por defecto: no se reescriben.
 --
---  * SUPUESTO (a confirmar): todo cobro anterior al día de salida sigue siendo seña, también con el huésped adentro. El día es el de corte 04:00 en la zona de la empresa.
+--  * A confirmar por el dueño: todo cobro anterior al día de salida sigue siendo seña, también con el huésped adentro. El día es el de corte 04:00 en la zona de la empresa.
 --  * El tipo lo pone la BASE según el estado y la salida de la estadía al cobrar (una sola regla, un solo lugar): no lo manda la aplicación ni la pantalla.
 --  * El asiento en la cuenta del cliente no cambia (no suma ni resta: no queda saldo a favor). El tope de lo cobrado cuenta los dos tipos.
 --  * Un PAGO no se factura como seña ni se descuenta como seña de la factura final. Se anula igual que una seña.

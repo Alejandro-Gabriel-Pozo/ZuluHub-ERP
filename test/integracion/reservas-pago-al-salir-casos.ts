@@ -22,7 +22,6 @@ export function casosDelPagoAlSalir(): void {
     let m: MundoDeVentas;
     let h: ReturnType<typeof ayudantesDeHabitaciones>;
     let e: EscenarioDeVentas;
-    let otra: EscenarioDeVentas;
     let caja: Awaited<ReturnType<MundoDeVentas["cajaAbierta"]>>;
     let cobro: ReturnType<typeof crearCobroDeReservas>;
     let anulacion: ReturnType<typeof crearAnulacionDeCobroDeReservas>;
@@ -32,7 +31,6 @@ export function casosDelPagoAlSalir(): void {
       m = await montarVentas(base, { conexiones: 16, cuentaCorriente: true, habitaciones: true });
       h = ayudantesDeHabitaciones(m);
       e = await m.escenario();
-      otra = await m.escenario();
       await m.dueno.query(
         `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
          select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
@@ -48,21 +46,6 @@ export function casosDelPagoAlSalir(): void {
       await m.cerrar();
     });
 
-    /** Una estadía de dos noches por 200, con un cobro de `monto` hecho por el gerente. */
-    const conSena = async (monto = "100.00", enCaja = caja) => {
-      const estadiaId = await h.estadia(e.gerente, e.sucursal);
-      valorDe(
-        await h.casos.pactarPrecio(e.gerente, {
-          id: randomUUID(),
-          estadiaId,
-          productoId: e.producto,
-          total: "200",
-        }),
-      );
-      const cobroId = randomUUID();
-      valorDe(await cobrar(estadiaId, monto, cobroId, enCaja));
-      return { estadiaId, cobroId };
-    };
     const cobrar = (estadiaId: string, monto: string, id = randomUUID(), enCaja = caja) =>
       cobro.registrarCobroDeEstadia(e.gerente, {
         id,

@@ -30,7 +30,7 @@ export type CobroDeSena = Readonly<{
 export type CobroDeSenaConHistoria = CobroDeSena &
   Readonly<{ anulado: boolean; devuelto: ImporteJson; tipo: "SENA" | "PAGO" }>;
 
-const soloElCobro = (c: CobroDeSenaConHistoria): CobroDeSena => ({
+const soloElCobro = (c: CobroDeSena): CobroDeSena => ({
   cobroId: c.cobroId,
   estadiaId: c.estadiaId,
   reservaId: c.reservaId,
@@ -75,7 +75,7 @@ export async function cobrosDeSenaDeLaEstadiaEnTx(
 ): Promise<readonly CobroDeSena[] | null> {
   const vigentes = await cobrosVigentesDeLaEstadiaEnTx(tx, contexto, dato);
   if (vigentes === null) return null;
-  return vigentes.filter((c) => c.tipo === "SENA").map(({ tipo: _tipo, ...c }) => c);
+  return vigentes.filter((c) => c.tipo === "SENA").map(soloElCobro);
 }
 
 /** Lo cobrado menos lo devuelto. */
