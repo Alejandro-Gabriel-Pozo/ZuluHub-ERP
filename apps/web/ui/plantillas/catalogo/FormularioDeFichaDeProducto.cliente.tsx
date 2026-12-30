@@ -34,6 +34,8 @@ export type PropsDeFormularioDeFichaDeProducto = Readonly<{
   accion: AccionDeFormulario;
   /** Si el servidor deja guardar hoy: si no, «Guardar» sale apagado (solo una ayuda: el guard decide; DEC-0346). */
   puedeGuardar: boolean;
+  /** Si «Guardar» sale apagado por permiso, cuál pedir (DEC-PAN-138). */
+  motivoDeGuardar?: string | null;
   /**
    * El tilde «Se controla el stock»: `null` si no se dibuja (clase que no se controla, producto desactivado, módulo `stock` sin activar o sin poder leerlo). Con `puedeCambiar` en `false`
    * (sin `articulos.controlar`) se ve apagada, con su estado real.
@@ -76,6 +78,7 @@ export function FormularioDeFichaDeProducto({
   ficha,
   accion,
   puedeGuardar,
+  motivoDeGuardar = null,
   controlDeStock,
   controlDeLote,
 }: PropsDeFormularioDeFichaDeProducto) {
@@ -302,7 +305,9 @@ export function FormularioDeFichaDeProducto({
                 {avisado && confirmacion !== null ? confirmacion.confirmar : ficha.guardar}
               </BotonDeEnvio>
             ) : (
-              <Boton deshabilitado>{ficha.guardar}</Boton>
+              <Boton deshabilitado motivo={motivoDeGuardar ?? undefined}>
+                {ficha.guardar}
+              </Boton>
             )}
           </Pila>
         </ProveedorDeEnvioDeFormulario>

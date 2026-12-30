@@ -58,6 +58,15 @@ type PropsDePagina = Readonly<{
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>;
 
+/** Por qué no se puede (con el nombre del permiso que falta), o `null`. */
+async function motivoSinPermiso(
+  contexto: Parameters<typeof ofertaConNombreDelPermiso>[0],
+  accion: Parameters<typeof ofertaConNombreDelPermiso>[1],
+) {
+  const oferta = await ofertaConNombreDelPermiso(contexto, accion);
+  return oferta.permitida ? null : oferta.motivo;
+}
+
 /** El estado de una casilla de control y, si el permiso no alcanza, el motivo que nombra cuál pedir. Ocultar no es autorizar: guardar vuelve a pasar por el guard. */
 async function casillaDeControl(
   contexto: Parameters<typeof ofertaConNombreDelPermiso>[0],
@@ -112,7 +121,11 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
     const controlDeStock =
       controlVisto === null
         ? null
-        : await casillaDeControl(contexto, controlVisto, "articulos.controlar");
+        : await casillaDeControl(
+            contexto,
+            controlVisto,
+            controlVisto ? "articulos.dejar_de_controlar" : "articulos.controlar",
+          );
     const controlDeLote =
       loteVisto === null
         ? null
@@ -144,10 +157,20 @@ export default async function PaginaDeLaFichaDeUnProducto({ params, searchParams
         <FormularioDeFichaDeProducto
           key={`${ficha.id}-${String(ficha.version)}-${String(controlVisto)}-${String(loteVisto)}`}
           ficha={ficha}
-          accion={guardarFichaAccion.bind(null, ficha.id, ficha.version, controlVisto, loteVisto)}
+          accion={guardarFichaAccion.bind(
+            null,
+            ficha.id,
+            ficha.version,
+            // Solo viaja lo que la casilla deja cambiar: una apagada no manda nada.
+            controlDeStock?.puedeCambiar === true ? controlVisto : null,
+            controlDeLote?.puedeCambiar === true ? loteVisto : null,
+          )}
           controlDeStock={controlDeStock}
           controlDeLote={controlDeLote}
           puedeGuardar={puedeEditar}
+          motivoDeGuardar={
+            puedeEditar ? null : await motivoSinPermiso(contexto, "productos.editar")
+          }
         />
         {franja === null ? null : <Texto variante="suave">{franja}</Texto>}
         {clasificacion.ok ? (
