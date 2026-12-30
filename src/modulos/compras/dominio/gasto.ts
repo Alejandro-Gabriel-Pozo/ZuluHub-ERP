@@ -45,6 +45,8 @@ export type RenglonDeGastoPedido = Readonly<{
 }>;
 
 export type GastoPedido = Readonly<{
+  /** El período del gasto para los informes, si no es el del IVA. */
+  periodoDeInformes?: string;
   /** La factura con una línea por renglón (cantidad 1, precio = neto): la forma que ya usan el cálculo y la huella de Compras. */
   factura: FacturaPedida;
   /** El rubro de cada línea de la factura, en el mismo orden. */
@@ -85,11 +87,20 @@ export function leerGasto(valor: unknown): Resultado<GastoPedido, ErrorDeGasto> 
   if (!factura.ok) return factura;
   const periodo = leerPeriodo(g["periodo"]);
   if (periodo === undefined) return err("PERIODO_INVALIDO");
+  // El período del GASTO (para los informes) es libre: cualquier mes, antes o después (DEC-COM-280); no mueve el del IVA.
+  const periodoDeInformes = leerPeriodo(g["periodoDelGasto"]);
+  if (periodoDeInformes === undefined) return err("PERIODO_INVALIDO");
   const imputaciones = leerImputaciones(g["imputaciones"]);
   if (imputaciones === null) return err("IMPUTACION_INVALIDA");
   // La suma, la forma y la repetición de las filas las revisa el reparto con cero conceptos (la misma lectura que usa para repartir: una regla, un lugar).
   if (!repartoDelGasto([], imputaciones).ok) return err("IMPUTACION_INVALIDA");
-  return ok({ factura: factura.valor, rubros, periodo, imputaciones });
+  return ok({
+    factura: factura.valor,
+    rubros,
+    periodo,
+    imputaciones,
+    ...(periodoDeInformes === null ? {} : { periodoDeInformes }),
+  });
 }
 
 /** Las filas de imputación que manda la pantalla, como lista de permitidos (sucursal con forma de identificador o `null`, porcentaje como texto); `null` si algo no cumple. La suma y la repetición las revisa `repartoDelGasto`. */
@@ -124,6 +135,9 @@ export function huellaDelGasto(proveedorId: string, gasto: GastoPedido): string 
       JSON.stringify(gasto.rubros),
       gasto.periodo,
       JSON.stringify(imputaciones),
+      ...(gasto.periodoDeInformes === undefined
+        ? []
+        : [`periodo-del-gasto:${gasto.periodoDeInformes}`]),
     ],
     [],
   );

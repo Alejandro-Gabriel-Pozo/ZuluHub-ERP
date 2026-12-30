@@ -13,7 +13,7 @@ import { esUuid } from "./filas";
  * `rubro_de_gasto`; no hay tabla ni columna nuevas. Toda consulta filtra por la empresa. El alcance de sucursales NO se filtra acá: lo aplica el armado del informe sobre el reparto.
  *
  * Los gastos entran por UNA sola sentencia (renglones e imputación vigente adentro, como JSON): un gasto que se anula o se ajusta a mitad de la lectura no puede dejar sus renglones de un estado y su imputación de otro. El mes es el
- * de `periodo` o, si no tiene, el de la fecha del comprobante (último recurso, la fecha de negocio): la misma regla que el libro de IVA.
+ * de `periodo_del_gasto` (DEC-COM-280); si no tiene, el de `periodo` (el del IVA; el libro de IVA no mira el del gasto) o, el de la fecha del comprobante (último recurso, la fecha de negocio): la misma regla que el libro de IVA.
  */
 
 export interface RepositorioDeGastoPorRubro {
@@ -87,7 +87,7 @@ export function crearRepositorioDeGastoPorRubro(db: Kysely<ComprasDb>): Reposito
         regla: number;
       }>`
         select c.id,
-               to_char(date_trunc('month', coalesce(c.periodo, c.fecha_del_comprobante, c.fecha_negocio)), 'YYYY-MM') as mes,
+               to_char(date_trunc('month', coalesce(c.periodo_del_gasto, c.periodo, c.fecha_del_comprobante, c.fecha_negocio)), 'YYYY-MM') as mes,
                (c.iva - c.credito_fiscal_computable)::text as iva_no_computable,
                coalesce((select jsonb_agg(jsonb_build_object('rubro', l.concepto_id, 'alicuota', l.alicuota, 'neto', l.neto_de_linea::text, 'iva', l.iva_de_linea::text) order by l.numero)
                            from linea_de_comprobante l
@@ -104,7 +104,7 @@ export function crearRepositorioDeGastoPorRubro(db: Kysely<ComprasDb>): Reposito
                coalesce((select a.regla_de_reparto from ajuste_de_imputacion a where a.empresa_id = c.empresa_id and a.comprobante_id = c.id order by a.numero desc limit 1), c.regla_de_reparto) as regla
           from comprobante_de_proveedor c
          where c.empresa_id = ${empresa}::uuid and c.naturaleza = 'GASTO' and c.clase = 'FACTURA' and c.estado = 'REGISTRADO'
-           and date_trunc('month', coalesce(c.periodo, c.fecha_del_comprobante, c.fecha_negocio))::date between ${desde}::date and ${hasta}::date
+           and date_trunc('month', coalesce(c.periodo_del_gasto, c.periodo, c.fecha_del_comprobante, c.fecha_negocio))::date between ${desde}::date and ${hasta}::date
          order by c.id
          limit ${limite}::integer`.execute(db);
       return rows.map((f): GastoParaElInforme => ({
