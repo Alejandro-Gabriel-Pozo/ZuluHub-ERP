@@ -143,6 +143,7 @@ function detalleDeResolucion(
   r: Readonly<{ tipo: "RETENCION" | "A_FAVOR"; importe: string }>,
   d: DiccionarioResuelto,
 ): string {
+  // SUPUESTO (DEC-RES-154)
   const clave = r.tipo === "RETENCION" ? "reservas.sena.retener" : "reservas.sena.dejar_a_favor";
   return `${texto(d, clave)} ${formatearImporte(r.importe)}`;
 }

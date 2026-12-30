@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-154",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La cuenta de una cancelada muestra lo ya resuelto de la seña con las palabras de su botón: «Retener» o «Dejar a favor del cliente» y el importe.",
+  "que_cambia": "SUPUESTO hasta que el dueño elija otras palabras (se propone «Retenido» y «Dejado a favor»). Los textos de los botones ya los aprobó (DEC-RES-134).",
+  "donde": "apps/web/ui/plantillas/reservas/modelo-de-la-cuenta.ts; src/capacidades/vocabulario/textos-de-cuenta-de-estadia.ts."
+}
