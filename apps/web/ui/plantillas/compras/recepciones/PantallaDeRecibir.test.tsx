@@ -13,6 +13,7 @@ import {
   type PropsDePantallaDeNuevaCompra,
 } from "../nueva/PantallaDeNuevaCompra.cliente";
 import { textosDeNuevaCompra } from "../nueva/textos-de-nueva-compra";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 /**
  * «Recibir» en Chromium (Compras 4; maqueta `compra-recibir.html`, estado `recibir`): el formulario de «Nueva compra» en su modo «recepción»: SIN precio, sin factura, sin cotización y sin depósito, con el botón «Recibir».
@@ -80,6 +81,7 @@ const pantalla = (
   extra: Partial<PropsDePantallaDeNuevaCompra> = {},
 ) => (
   <PantallaDeNuevaCompra
+    puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
     hoy="2026-10-11"
     modo="RECEPCION"
     textos={textosDeNuevaCompra()}

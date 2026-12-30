@@ -103,6 +103,7 @@ describe("notasDeLaFactura", () => {
       ok: true,
       dato: {
         facturaId: FACTURA,
+        proveedorId: PROVEEDOR,
         tipo: "FACTURA_A",
         puntoDeVenta: 3,
         numero: 12345,

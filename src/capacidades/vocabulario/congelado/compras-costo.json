@@ -1536,6 +1536,24 @@
       "decision": "DEC-COM-287"
     }
   },
+  "compras.factura.dar_de_alta_otro_punto_de_venta": {
+    "porDefecto": "+ Dar de alta otro",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        "nombre": "textosDeNuevaCompra"
+      },
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/notas/textos-de-notas.ts",
+        "nombre": "textosDeNotas"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-289"
+    }
+  },
   "compras.factura.motivo_de_la_diferencia": {
     "porDefecto": "Motivo de la diferencia",
     "usos": [

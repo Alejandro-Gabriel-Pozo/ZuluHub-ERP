@@ -74,7 +74,7 @@ describe.skipIf(base === null)("recorrido de «Gastos»", () => {
     await pagina.getByRole("combobox", { name: "Proveedor" }).pressSequentially("Luz del Norte");
     await pagina.getByRole("option", { name: /Luz del Norte/ }).click();
     await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
-    await pagina.getByLabel("Punto de venta").fill("5");
+    await pagina.getByLabel("Punto de venta").selectOption("5");
     await pagina.getByLabel("Número").fill(String(numeroUnico()));
     await pagina.getByLabel("Fecha de la factura").fill("2026-10-15");
     // El CUIT lo pide solo la primera vez: después queda en la ficha del proveedor.

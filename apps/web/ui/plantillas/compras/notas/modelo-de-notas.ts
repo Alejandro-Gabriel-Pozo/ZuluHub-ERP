@@ -11,6 +11,7 @@ import type { TextosDeNotas } from "./textos-de-notas";
 /** Lo que devuelve la lectura de las notas de una factura (la misma forma que `NotasDeLaFacturaParaLaPantalla` de la composición: la interfaz no importa la composición). */
 export type NotasParaLaPantalla = Readonly<{
   facturaId: string;
+  proveedorId: string | null;
   tipo: string | null;
   puntoDeVenta: number | null;
   numero: number | null;
