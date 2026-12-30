@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import type { CodigoFiscal } from "../../../../../../src/capacidades/experiencia/respuesta-fiscal";
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
 import { AvisoDeCargaAMano } from "../AvisoDeCargaAMano.cliente";
 import { tituloDeLoteVencido } from "../AvisoDeLoteVencido.cliente";
@@ -14,6 +15,9 @@ import {
   type AccionDeFormulario,
 } from "../../../patrones/FormularioDeAccion.cliente";
 import estilos from "./FormularioDeLote.module.css";
+
+/** El código con que el servidor dice que otra persona cambió el lote. */
+const CODIGO_DE_CAMBIO = "FISCAL_VERSION_DESACTUALIZADA" satisfies CodigoFiscal;
 
 export type PropsDeFormularioDeCorregirLote = Readonly<{
   /** La acción de servidor con el artículo, el lote y la VERSIÓN que se vio ya ligados (`bind`): si otra persona lo corrigió antes, no se pisa. */
@@ -42,11 +46,18 @@ export function FormularioDeCorregirLote({
   const [vence, setVence] = useState(venceActual);
   const [detalle, setDetalle] = useState("");
   const [vencido, setVencido] = useState<string | null>(null);
-  /** La persona aceptó el aviso para ESTA fecha: cambiarla lo descarta. */
-  const confirmado = useRef(false);
+  /** La fecha para la que la persona aceptó el aviso: con otra fecha, o si otra persona cambió el lote, no vale. */
+  const confirmadaPara = useRef<string | null>(null);
+  // Si la página trae otra fecha vigente (otra persona corrigió el lote), se muestra esa: nunca se pisa algo que no se vio.
+  const [vigente, setVigente] = useState(venceActual);
+  if (vigente !== venceActual) {
+    setVigente(venceActual);
+    setVence(venceActual);
+  }
   const conRecarga: AccionDeFormulario = async (previo, datos) => {
-    if (confirmado.current) datos.set("confirmarVencido", "1");
+    if (confirmadaPara.current === datos.get("vence")) datos.set("confirmarVencido", "1");
     const resultado = await accion(previo, datos);
+    if (resultado?.error?.codigo === CODIGO_DE_CAMBIO) confirmadaPara.current = null;
     const titulo = tituloDeLoteVencido(resultado?.error);
     setVencido(titulo);
     // Cuando sale bien, Next redirige y el pedido no devuelve valor; si no, se vuelve a pedir el lote (puede haber cambiado de versión). El aviso de vencido no es un rechazo: no recarga.
@@ -63,10 +74,7 @@ export function FormularioDeCorregirLote({
           nombre="vence"
           tipo="date"
           valor={vence}
-          alCambiar={(valor) => {
-            confirmado.current = false;
-            setVence(valor);
-          }}
+          alCambiar={setVence}
         />
         <AreaDeTexto
           dato="detalle-de-movimiento-de-stock"
@@ -85,8 +93,9 @@ export function FormularioDeCorregirLote({
               accesos: [],
             }}
             alConfirmar={() => {
-              confirmado.current = true;
+              confirmadaPara.current = vence;
             }}
+            campoDeFecha="vence"
             alCerrar={() => {
               setVencido(null);
             }}

@@ -59,12 +59,15 @@ export function AvisoDeCargaAMano({
   textos,
   alCerrar,
   alConfirmar,
+  campoDeFecha = "fecha",
 }: Readonly<{
   aviso: AvisoDeCarga;
   textos: TextosDeAvisoDeCarga;
   alCerrar: () => void;
   /** Se llama al tocar el botón de confirmar, ANTES de que el formulario se envíe. */
   alConfirmar: () => void;
+  /** El `name` del campo de fecha al que vuelve el foco con «Corregir la fecha». */
+  campoDeFecha?: string;
 }>) {
   // El botón de confirmar aparece donde estaba «Registrar»: la misma espera del cobro ignora el segundo toque de un doble toque (nadie leyó el aviso todavía).
   const { esperaAlAbrirElCobro: recienAbierto, abrirElCobro: empezarLaEspera } =
@@ -75,12 +78,21 @@ export function AvisoDeCargaAMano({
   }, []);
   const esParecida = aviso.confirmacion === "confirmarParecida";
   const conDetalle = esParecida || aviso.confirmacion === "confirmarVencido";
+  /** Cierra y, si era por la fecha, deja el foco en ella y no en el botón de guardar. */
+  const volver = () => {
+    alCerrar();
+    if (!esParecida) {
+      requestAnimationFrame(() => {
+        document.querySelector<HTMLInputElement>(`input[name="${campoDeFecha}"]`)?.focus();
+      });
+    }
+  };
   return (
     <Superposicion
       abierta
       titulo={aviso.titulo}
       proposito="confirmar"
-      alCerrar={alCerrar}
+      alCerrar={volver}
       cerrable
       etiquetaDeCerrar={texto({}, "catalogo.accion.cancelar")}
     >
@@ -98,7 +110,7 @@ export function AvisoDeCargaAMano({
           </>
         ) : null}
         <div className={estilosDeCobrar["acciones"]}>
-          <Boton variante="secundaria" ancho="completo" alTocar={alCerrar}>
+          <Boton variante="secundaria" ancho="completo" alTocar={volver}>
             {esParecida ? texto({}, "catalogo.accion.cancelar") : textos.corregirLaFecha}
           </Boton>
           <div

@@ -80,6 +80,59 @@ describe("FormularioDeCorregirLote", () => {
     expect(accion.mock.calls[1]?.[1].get("confirmarVencido")).toBe("1");
   });
 
+  it("otra persona corrige el lote con el aviso abierto: se muestra su fecha, se descarta la confirmación y «Corregir la fecha» deja el foco en la fecha", async () => {
+    const vencido = {
+      error: {
+        ...errorDeCodigo("STOCK_CONTROL_AVISA"),
+        codigo: "STOCK_LOTE_VENCIDO_AVISA" as const,
+        parametros: { fecha: "01/12/2026" },
+      },
+    };
+    const respuestas = [
+      vencido,
+      { error: errorDeCodigo("FISCAL_VERSION_DESACTUALIZADA") },
+      { error: null },
+    ];
+    const accion = vi.fn((_previo: unknown, datos: FormData) => {
+      void datos;
+      return Promise.resolve(respuestas[accion.mock.calls.length - 1] ?? { error: null });
+    });
+    const pantalla = await render(corregir(accion));
+    await userEvent.fill(page.getByLabelText("Fecha de vencimiento"), "2026-12-01");
+    await userEvent.fill(page.getByLabelText("Detalle"), "se cargó mal");
+    tocar(guardar());
+    await new Promise((r) => setTimeout(r, ESPERA_AL_ABRIR_EL_COBRO_MS + 50));
+    tocar(page.getByRole("dialog").getByRole("button", { name: "Registrar igual" }));
+    await expect
+      .element(page.getByText("Los datos cambiaron mientras los mirabas.", { exact: false }))
+      .toBeVisible();
+    // La página vuelve a pedir el lote y llega con la fecha de la otra persona.
+    await pantalla.rerender(corregir(accion, true, "2099-07-01"));
+    await expect.element(page.getByLabelText("Fecha de vencimiento")).toHaveValue("2099-07-01");
+    await userEvent.fill(page.getByLabelText("Fecha de vencimiento"), "2026-12-01");
+    tocar(guardar());
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
+    expect(accion.mock.calls[2]?.[1].get("confirmarVencido")).toBeNull();
+  });
+
+  it("«Corregir la fecha» cierra el aviso y deja el foco en la fecha", async () => {
+    const accion: AccionDeFormulario = () =>
+      Promise.resolve({
+        error: {
+          ...errorDeCodigo("STOCK_CONTROL_AVISA"),
+          codigo: "STOCK_LOTE_VENCIDO_AVISA" as const,
+          parametros: { fecha: "01/12/2026" },
+        },
+      });
+    await render(corregir(accion));
+    await userEvent.fill(page.getByLabelText("Detalle"), "x");
+    tocar(guardar());
+    await userEvent.click(
+      page.getByRole("dialog").getByRole("button", { name: "Corregir la fecha" }),
+    );
+    await expect.element(page.getByLabelText("Fecha de vencimiento")).toHaveFocus();
+  });
+
   it("sin permiso sale apagado aunque todo esté completo", async () => {
     await render(corregir(ok, false));
     await userEvent.fill(page.getByLabelText("Detalle"), "x");
