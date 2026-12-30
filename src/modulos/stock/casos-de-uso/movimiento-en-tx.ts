@@ -37,7 +37,7 @@ import {
   saldoComoCantidad,
 } from "./constancia-del-negativo";
 import type { TxDeStock } from "./contrato";
-import type { DetalleDeNegativo, ErrorDeStock } from "./errores";
+import type { ControlDeStock, DetalleDeNegativo, ErrorDeStock } from "./errores";
 
 export { CONTROL_DE_NEGATIVO, saldoComoCantidad };
 

@@ -35,7 +35,7 @@ const mov = (c: Record<string, unknown> = {}) => ({
   ...c,
 });
 const armar = (movimientos: readonly ReturnType<typeof mov>[], siguiente: string | null = null) =>
-  armarLosMovimientos({ depositos: D, depositoId: "d2", movimientos, siguiente }, (clave) =>
+  armarLosMovimientos({ depositos: D, depositoId: "d2", movimientos, siguiente, ocultos: [] }, (clave) =>
     texto({}, clave),
   );
 

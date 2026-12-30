@@ -284,7 +284,7 @@ describe("ajustarElStock", () => {
 
 describe("anularElMovimiento", () => {
   it("anula con la clave de la página y el detalle; repetir devuelve yaExistia; un pedido mal formado es el genérico", async () => {
-    const { d, llamadas } = montar({ caso: () => ok({ anulacionId: MOV, yaExistia: true }) });
+    const { d, llamadas } = montar({ caso: () => ok({ anulacionId: MOV, depositoId: CLAVE, yaExistia: true }) });
     expect(
       await anularElMovimiento(d, contexto, {
         clave: CLAVE,
@@ -293,7 +293,7 @@ describe("anularElMovimiento", () => {
       }),
     ).toEqual({
       ok: true,
-      dato: { yaExistia: true },
+      dato: { yaExistia: true, anulacionId: MOV, depositoId: CLAVE },
     });
     expect(llamadas[0]).toEqual({
       que: "anular",

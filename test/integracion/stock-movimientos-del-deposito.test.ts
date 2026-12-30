@@ -161,7 +161,7 @@ describe.skipIf(base === null)("stock: movimientos de un depósito", () => {
     ["un depósito que no existe", () => nuevoId()],
     ["un identificador que no es un UUID", () => "no-es-un-uuid"],
   ])("%s da una página vacía", async (_caso, id) => {
-    expect(await pagina(id())).toEqual({ movimientos: [], siguiente: null });
+    expect(await pagina(id())).toEqual({ movimientos: [], siguiente: null, ocultos: [] });
   });
 
   it("un cursor roto da una página vacía: nada se adivina", async () => {
@@ -172,7 +172,7 @@ describe.skipIf(base === null)("stock: movimientos de un depósito", () => {
       { hechoEn: new Date().toISOString(), movimientoId: "x", numero: 1 },
       { hechoEn: new Date().toISOString(), movimientoId: nuevoId(), numero: 0 },
     ]) {
-      expect(await pagina(a.dep, e.gerente, cursor)).toEqual({ movimientos: [], siguiente: null });
+      expect(await pagina(a.dep, e.gerente, cursor)).toEqual({ movimientos: [], siguiente: null, ocultos: [] });
     }
   });
 

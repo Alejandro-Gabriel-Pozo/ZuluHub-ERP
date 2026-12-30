@@ -113,14 +113,19 @@ export async function anularElMovimientoDeLaSucursal(
   movimientoId: string,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
-  return aLaLista(
-    await conLaEmpresa((contexto) =>
-      anularElMovimiento(dependencias, contexto, {
-        clave,
-        movimientoId,
-        detalle: textoDe(datos, "detalle"),
-      }),
-    ),
-    RUTAS_DE_MOVIMIENTOS.lista,
+  const respuesta = await conLaEmpresa((contexto) =>
+    anularElMovimiento(dependencias, contexto, {
+      clave,
+      movimientoId,
+      detalle: textoDe(datos, "detalle"),
+    }),
   );
+  // La lista avisa si el stock volvió a un producto oculto (DEC-STK-041); la dirección solo lleva ids.
+  const lista = respuesta.ok
+    ? `${RUTAS_DE_MOVIMIENTOS.lista}?${new URLSearchParams({
+        deposito: respuesta.dato.depositoId,
+        anulacion: respuesta.dato.anulacionId,
+      }).toString()}`
+    : RUTAS_DE_MOVIMIENTOS.lista;
+  return aLaLista(respuesta, lista);
 }
