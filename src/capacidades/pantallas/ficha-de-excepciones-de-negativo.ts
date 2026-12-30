@@ -26,6 +26,11 @@ const YA_APROBADOS = {
   donde:
     "arquitectura/decisiones/registro/DEC-STK-025.json; Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md",
 } as const;
+const DE_PLATOS_COMPARTIDOS = {
+  decidio:
+    "el dueño, 26/12/2026 (acta A-79 punto 7) y 29/12 (A-118 R1: «El aviso y el listado entran ya»); DEC-STK-031. El título y la reutilización de «Ticket N.º» están por mostrarse al dueño",
+  donde: "arquitectura/decisiones/registro/DEC-STK-031.json",
+} as const;
 const PANTALLA = "PantallaDeExcepciones.tsx";
 
 export const FICHA_DE_EXCEPCIONES_DE_NEGATIVO = {
@@ -55,6 +60,14 @@ export const FICHA_DE_EXCEPCIONES_DE_NEGATIVO = {
     "stock.excepciones.vacio": {
       usos: [PANTALLA + " (el día no tiene excepciones)"],
       fuente: DEL_DUENO,
+    },
+    "stock.excepciones.platos_compartidos": {
+      usos: [PANTALLA + " (título del listado; solo si hay casos)"],
+      fuente: DE_PLATOS_COMPARTIDOS,
+    },
+    "ventas.ticket.numero": {
+      usos: ["cada caso del listado de platos compartidos; enlaza a la ficha del ticket"],
+      fuente: DE_PLATOS_COMPARTIDOS,
     },
     "stock.excepciones.aviso": {
       usos: [
