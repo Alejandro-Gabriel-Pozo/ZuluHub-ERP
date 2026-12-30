@@ -283,4 +283,23 @@ describe.skipIf(base === null)("recorrido de compras: la cuenta del proveedor", 
     await ir("/compras/proveedores/0b0b0b0b-1111-4222-8333-444444444444");
     expect(await pagina.getByRole("button", { name: "Pagar a cuenta" }).count()).toBe(0);
   });
+
+  it("la ficha del proveedor no se pasa de ancho a 360 px con la letra en 28 px", async () => {
+    await pagina.setViewportSize({ width: 360, height: 780 });
+    try {
+      await ir(`/compras/proveedores/${proveedor}`);
+      await pagina.evaluate(`document.documentElement.style.fontSize = "28px"`);
+      const sobran = await pagina.evaluate(
+        `[...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5).map((e) => e.tagName + "." + e.className + " " + Math.round(e.getBoundingClientRect().right) + " " + (e.textContent || "").slice(0, 40)).slice(0, 25)`,
+      );
+      expect(sobran).toEqual([]);
+      expect(
+        await pagina.evaluate(
+          "document.documentElement.scrollWidth - document.documentElement.clientWidth",
+        ),
+      ).toBeLessThanOrEqual(0);
+    } finally {
+      await pagina.setViewportSize({ width: 1280, height: 720 });
+    }
+  });
 });
