@@ -36,7 +36,7 @@ const CAMPOS_DEL_IVA_IMPRESO = "apps/web/ui/plantillas/compras/CamposDelIvaImpre
 const DEL_IVA_IMPRESO = (para: string): Proposito => ({
   para,
   fuente:
-    "Decisión del dueño (acta A-68, DEC-COM-290); quién: los mismos permisos de cada carga de un comprobante del proveedor",
+    "Decisión del dueño (acta A-68 en `arquitectura/decisiones/autorizaciones-del-dueno.md`, DEC-COM-290); quién: los mismos permisos de cada carga de un comprobante del proveedor",
 });
 
 export const DATOS_DE_COMPRAS_MOTIVO = {
