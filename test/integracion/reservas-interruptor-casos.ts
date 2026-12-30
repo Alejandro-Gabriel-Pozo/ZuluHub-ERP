@@ -145,26 +145,86 @@ export function casosDelInterruptor(): void {
       expect(valorDe(await config.estaEncendida(otra.gerente, "cobro_de_senas"))).toBe(true);
     });
 
-    it("0322 no se revierte con cambios hechos y sin ellos revierte y vuelve a aplicar", async () => {
-      const leer = (nombre: string) =>
-        readFile(new URL(`../../migraciones/${nombre}`, import.meta.url), "utf8");
-      const reversion = await leer("reversiones/0322_revertir_interruptor_de_empresa.sql");
-      await m.dueno.query("begin");
+    const leerMigracion = (nombre: string) =>
+      readFile(new URL(`../../migraciones/${nombre}`, import.meta.url), "utf8");
+    const REVERSION = "reversiones/0322_revertir_interruptor_de_empresa.sql";
+
+    it("0322 no se revierte con cambios hechos y sin ellos revierte, se puede repetir y vuelve a aplicar", async () => {
+      const reversion = await leerMigracion(REVERSION);
       await expect(m.dueno.query(reversion)).rejects.toThrow(/sin decisión del dueño/);
-      await m.dueno.query("rollback");
       const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
       const c = new pg.Client({ connectionString: aparte.base.dueno });
       await c.connect();
       try {
+        const hay = async () =>
+          (
+            await c.query<{ tabla: string | null; renglones: string }>(
+              `select to_regclass('interruptor_de_empresa') as tabla,
+                      (select count(*) from migracion where nombre = '0322_interruptor_de_empresa.sql') as renglones`,
+            )
+          ).rows[0];
         await c.query(reversion);
-        await c.query(await leer("0322_interruptor_de_empresa.sql"));
-        const hay = await c.query<{ t: string | null }>(
-          "select to_regclass('interruptor_de_empresa') as t",
-        );
-        expect(hay.rows[0]?.t).not.toBeNull();
+        await c.query(reversion);
+        expect(await hay()).toEqual({ tabla: null, renglones: "0" });
+        await c.query(await leerMigracion("0322_interruptor_de_empresa.sql"));
+        expect((await hay())?.tabla).not.toBeNull();
       } finally {
         await c.end();
         await aparte.destruir();
+      }
+    });
+
+    it("un cambio que se está guardando mientras corre la reversión queda, y la reversión frena", async () => {
+      const nuevo = await montarVentas(base as NonNullable<typeof base>, {
+        conexiones: 4,
+        habitaciones: true,
+      });
+      const url = new URL((base as NonNullable<typeof base>).dueno);
+      url.pathname = `/${(await nuevo.dueno.query<{ d: string }>("select current_database() as d")).rows[0]?.d}`;
+      const traba = new pg.Client({ connectionString: url.toString() });
+      await traba.connect();
+      // La reversión va por su propia conexión: `nuevo.dueno` queda libre para mirar quién espera.
+      const deshace = new pg.Client({ connectionString: url.toString() });
+      await deshace.connect();
+      try {
+        const x = await nuevo.escenario();
+        await nuevo.dueno.query(
+          `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+           select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+          [x.empresa, "2020-01-01T00:00:00Z"],
+        );
+        const esperando = async (cuantos: number) => {
+          await expect
+            .poll(async () =>
+              nuevo.contar(
+                "select count(*) as n from pg_stat_activity where datname = current_database() and wait_event_type = 'Lock'",
+                [],
+              ),
+            )
+            .toBe(cuantos);
+        };
+        // La constancia en la auditoría va después del alta: trabándola, el cambio queda escrito y sin confirmar.
+        await traba.query("begin");
+        await traba.query("lock table auditoria_empresa in access exclusive mode");
+        const guardado = configuracionDePrueba(nuevo).cambiarInterruptor(x.gerente, {
+          clave: "cobro_de_senas",
+          encendido: true,
+          numeroVisto: 0,
+        });
+        await esperando(1);
+        const revertida = deshace.query(await leerMigracion(REVERSION)).then(
+          () => "revirtió",
+          (error: Error) => error.message,
+        );
+        await esperando(2);
+        await traba.query("commit");
+        expect(valorDe(await guardado)).toEqual({ numero: 1, yaEstaba: false });
+        expect(await revertida).toMatch(/sin decisión del dueño/);
+        expect(await nuevo.contar("select count(*) as n from interruptor_de_empresa", [])).toBe(1);
+      } finally {
+        await traba.end();
+        await deshace.end();
+        await nuevo.cerrar();
       }
     });
   });
