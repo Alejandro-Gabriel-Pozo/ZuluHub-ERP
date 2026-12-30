@@ -1,7 +1,12 @@
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { PaginaSiguiente } from "../../../patrones/PaginaSiguiente";
 import type { TextosDeCompras } from "../textos-de-compras";
-import { direccionDeExportar, RUTA_DE_COMPRAS, RUTA_DE_NUEVA_COMPRA } from "../rutas-de-compras";
+import {
+  direccionDeExportar,
+  RUTA_DE_COMPRAS,
+  RUTA_DE_NUEVA_COMPRA,
+  RUTA_DE_SIN_CONFIRMAR,
+} from "../rutas-de-compras";
 import { FormularioDeFiltrosDeCompras } from "./FormularioDeFiltrosDeCompras.cliente";
 import { armarLaLista, type ListaDeComprasParaLaPantalla } from "./modelo-de-lista-de-compras";
 import estilos from "../Compras.module.css";
@@ -13,6 +18,8 @@ export type PropsDePantallaDeListaDeCompras = Readonly<{
   puedeCargarUnaCompra?: boolean;
   /** La persona puede exportar (`compras.exportar` y `costos.ver`): sin permiso no hay enlace. Solo ayuda: la descarga vuelve a pedir todos los permisos en el servidor. */
   puedeExportar?: boolean;
+  /** El rótulo del enlace a lo cargado sin datos fiscales confirmados; solo viene si hay algo y la persona puede confirmarlo. */
+  sinConfirmar?: string | undefined;
 }>;
 
 /**
@@ -25,6 +32,7 @@ export function PantallaDeListaDeCompras({
   textos,
   puedeCargarUnaCompra = false,
   puedeExportar = false,
+  sinConfirmar,
 }: PropsDePantallaDeListaDeCompras) {
   const armada = armarLaLista(lista, textos);
   // Sin permiso, o sin el período completo aplicado, no hay enlace (el estado del control dice el motivo; no se suma ningún texto).
@@ -34,6 +42,11 @@ export function PantallaDeListaDeCompras({
       {puedeCargarUnaCompra ? (
         <EnlaceDeAccion href={RUTA_DE_NUEVA_COMPRA}>{textos.nuevaCompra}</EnlaceDeAccion>
       ) : null}
+      {sinConfirmar === undefined ? null : (
+        <EnlaceDeAccion href={RUTA_DE_SIN_CONFIRMAR} variante="secundaria">
+          {sinConfirmar}
+        </EnlaceDeAccion>
+      )}
       {direccionDeLaExportacion === null ? null : (
         <EnlaceDeAccion href={direccionDeLaExportacion} variante="secundaria">
           {textos.exportar}

@@ -28,6 +28,7 @@ import { validarElPeriodoDelComprobante } from "../dominio/periodo";
 import {
   errorDeCondicionNoDisponible,
   resolverLaCondicionDelCredito,
+  condicionParaElCosto,
 } from "./condicion-del-credito";
 import { resolverElTopeDeLaDiferencia } from "./tope-de-la-diferencia";
 import { claveDelPagoDeLaCompra, type RenglonDeCompra } from "../dominio/registrar-compra";
@@ -259,7 +260,7 @@ export async function leerCondicionDeIva(
   factura: FacturaPedida | null,
 ): Promise<R<CondicionDeIvaDeLaEmpresa | null>> {
   if (factura === null || !discriminaIva(factura.tipo)) return ok(null);
-  const condicion = await dependencias.ivaDeLaEmpresa.condicion(tx, contexto);
+  const condicion = await condicionParaElCosto(tx, contexto, dependencias);
   return condicion === null
     ? err(await errorDeCondicionNoDisponible(tx, contexto, dependencias, null))
     : ok(condicion);

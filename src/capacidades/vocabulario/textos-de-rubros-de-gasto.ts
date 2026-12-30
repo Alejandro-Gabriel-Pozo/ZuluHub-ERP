@@ -14,6 +14,7 @@ import { TEXTOS_DE_SALDOS_DE_PROVEEDORES } from "./textos-de-saldos-de-proveedor
 import { TEXTOS_DE_PERCEPCIONES } from "./textos-de-percepciones";
 import { TEXTOS_DEL_GASTO_POR_RUBRO } from "./textos-del-gasto-por-rubro";
 import { TEXTOS_DEL_LIBRO_IVA } from "./textos-del-libro-iva";
+import { TEXTOS_DE_SIN_DATOS_FISCALES } from "./textos-de-sin-datos-fiscales";
 import { TEXTOS_DEL_PERIODO } from "./textos-del-periodo";
 
 const ARCHIVO_DE_TEXTOS = "apps/web/ui/plantillas/compras/rubros/textos-de-rubros-de-gasto.ts";
@@ -32,6 +33,7 @@ export const TEXTOS_DE_RUBROS_DE_GASTO = {
   ...TEXTOS_DEL_PERIODO,
   ...TEXTOS_DE_PERCEPCIONES,
   ...TEXTOS_DEL_LIBRO_IVA,
+  ...TEXTOS_DE_SIN_DATOS_FISCALES,
   ...TEXTOS_DEL_GASTO_POR_RUBRO,
   "compras.rubro.titulo": {
     porDefecto: "Rubros de gasto",

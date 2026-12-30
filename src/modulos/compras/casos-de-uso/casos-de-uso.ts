@@ -24,6 +24,7 @@ import {
 import { armarCorregirCompra } from "./correcciones";
 import { armarCorregirLoRecibido } from "./corregir-lo-recibido";
 import { armarTomarElCosto } from "./tomar-el-costo";
+import { armarConfirmarDatosFiscales } from "./confirmar-datos-fiscales";
 import { armarCorregirCostoRecibido } from "./corregir-costo-recibido";
 import { armarExportarCompras } from "./exportar-compras";
 import { armarAnularPago, armarDeclararPago } from "./pagos";
@@ -136,6 +137,7 @@ export function crearCasosDeUsoDeCompras(dependencias: DependenciasDeReintegros)
     corregirLoRecibido: armarCorregirLoRecibido(dependencias),
     tomarElCosto: armarTomarElCosto(dependencias),
     corregirCostoRecibido: armarCorregirCostoRecibido(dependencias),
+    confirmarDatosFiscales: armarConfirmarDatosFiscales(dependencias),
     exportarCompras: armarExportarCompras(dependencias),
     crearRubroDeGasto: armarCrearRubroDeGasto(dependencias),
     desactivarRubroDeGasto: armarDesactivarRubroDeGasto(dependencias),

@@ -36,6 +36,7 @@ const base: ComprobanteParaElLibro = {
   estado: "REGISTRADO",
   anuladoEn: null,
   motivoDeAnulacion: null,
+  confirmacion: null,
 };
 const con = (c: Partial<ComprobanteParaElLibro>): ComprobanteParaElLibro => ({ ...base, ...c });
 
@@ -418,5 +419,58 @@ describe("el libro completo", () => {
       ["2026-10", "COMPROBANTE"],
       ["2026-11", "ANULACION"],
     ]);
+  });
+});
+
+describe("el crédito confirmado después", () => {
+  const confirmada: ComprobanteParaElLibro = {
+    ...base,
+    creditoFiscalComputable: "0.00",
+    confirmacion: {
+      periodo: "2027-01-01",
+      creditoFiscal: "210.00",
+      // 31/12 a las 23:59 de Argentina ya es enero en UTC: el mes lo trae la base.
+      confirmadoEn: new Date("2027-01-05T12:00:00Z"),
+    },
+  };
+  const filas = (c: ComprobanteParaElLibro) => filasDeUnComprobante(c, "0000-01", "9999-12");
+
+  it("es una fila en su mes, con el comprobante y solo el crédito", () => {
+    const [propia, despues] = filas(confirmada);
+    expect(propia).toMatchObject({ tipoDeFila: "COMPROBANTE", creditoFiscalComputable: "0.00" });
+    expect(despues).toMatchObject({
+      tipoDeFila: "CONFIRMACION",
+      mes: "2027-01",
+      numero: base.numero,
+      creditoFiscalComputable: "210.00",
+      confirmadoEl: "2027-01-05",
+      netoGravado: "0.00",
+      iva: "0.00",
+      total: "0.00",
+      porAlicuota: [],
+      tributos: [],
+    });
+  });
+
+  it("anular la factura confirmada saca su crédito: la suma del libro da cero", () => {
+    const todas = filas({
+      ...confirmada,
+      estado: "ANULADO",
+      anuladoEn: new Date("2027-02-10T12:00:00Z"),
+      motivoDeAnulacion: "error",
+    });
+    expect(todas.map((f) => f.tipoDeFila)).toEqual(["COMPROBANTE", "CONFIRMACION", "ANULACION"]);
+    expect(totalesDelLibro(todas, [], []).creditoFiscalComputable).toBe("0.00");
+    expect(todas[2]?.creditoFiscalComputable).toBe("-210.00");
+  });
+
+  it("una nota de crédito confirmada resta, y sin crédito no hay fila", () => {
+    const [, nc] = filas({ ...confirmada, clase: "NOTA_DE_CREDITO" });
+    expect(nc?.creditoFiscalComputable).toBe("-210.00");
+    const sinCredito = filas({
+      ...confirmada,
+      confirmacion: { ...confirmada.confirmacion!, creditoFiscal: "0.00" },
+    });
+    expect(sinCredito).toHaveLength(1);
   });
 });

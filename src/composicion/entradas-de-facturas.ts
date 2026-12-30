@@ -178,6 +178,19 @@ export function entradaDeTomarElCosto(
   return leer(formaDeTomarElCosto, crudo);
 }
 
+const formaDeConfirmarDatosFiscales = z.strictObject({
+  clave: identificador,
+  comprobanteId: identificador,
+});
+export type EntradaWebDeConfirmarDatosFiscales = z.infer<typeof formaDeConfirmarDatosFiscales>;
+
+/** «Confirmar datos fiscales»: la clave del envío y el comprobante. La condición de IVA y el crédito los decide el servidor. */
+export function entradaDeConfirmarDatosFiscales(
+  crudo: unknown,
+): Resultado<EntradaWebDeConfirmarDatosFiscales, ErrorDeEntrada> {
+  return leer(formaDeConfirmarDatosFiscales, crudo);
+}
+
 const formaDeCorregirElCosto = z.strictObject({
   clave: identificador,
   recepcionId: identificador,

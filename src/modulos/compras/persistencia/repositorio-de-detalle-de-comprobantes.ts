@@ -176,7 +176,7 @@ export function crearRepositorioDeDetalleDeComprobantes(
       if (!esUuid(comprobanteId)) return [];
       const filas = await db
         .selectFrom("importe_por_alicuota")
-        .select(["alicuota", "neto", "iva"])
+        .select(["alicuota", "neto", "iva", "iva_computable"])
         .where("empresa_id", "=", empresa)
         .where("comprobante_id", "=", comprobanteId)
         .orderBy("alicuota")
@@ -184,7 +184,12 @@ export function crearRepositorioDeDetalleDeComprobantes(
       return filas.map((f) => {
         const alicuota = alicuotaGuardada(f.alicuota);
         if (alicuota === null) throw new RangeError("importe por alícuota sin alícuota");
-        return { alicuota, neto: f.neto, iva: f.iva };
+        return {
+          alicuota,
+          neto: f.neto,
+          iva: f.iva,
+          ...(f.iva_computable === null ? {} : { ivaComputable: f.iva_computable }),
+        };
       });
     },
     async tributosDe(empresa, comprobanteId) {
