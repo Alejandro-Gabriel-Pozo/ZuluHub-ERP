@@ -639,7 +639,7 @@
     "porDefecto": "Fecha",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-STK-042"
+      "decision": "DEC-STK-044"
     }
   },
   "stock.carga_a_mano.fecha_pasada": {
@@ -662,7 +662,7 @@
     "marcadores": ["cantidadDeStock", "fecha"],
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-STK-036"
+      "decision": "DEC-STK-044"
     }
   },
   "stock.carga_a_mano.suman_solos": {
@@ -676,7 +676,7 @@
     "porDefecto": "Registrar igual",
     "usos": ["DE_FICHA"],
     "fuente": {
-      "decision": "DEC-STK-042"
+      "decision": "DEC-STK-044"
     }
   }
 }

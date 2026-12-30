@@ -167,4 +167,37 @@ describe.skipIf(base === null)("stock: carga a mano con avisos", () => {
       }),
     );
   });
+
+  it("cargar atrasado no recalcula: los renglones anteriores, su costo y el costo promedio quedan idénticos (DEC-STK-042)", async () => {
+    const n = await nuevo();
+    const primera = valorDe(
+      await entrar(n, {
+        renglones: [
+          { productoId: n.producto, cantidad: "6", unidadId: "UNIDAD", costoUnitario: "10.5" },
+        ],
+      }),
+    );
+    const anteriores = () =>
+      c.filas("select * from renglon_de_movimiento where movimiento_id = $1", [
+        primera.movimientoId,
+      ]);
+    const promedio = () =>
+      c.filas(
+        "select costo_unitario::text as costo from costo_de_articulo where deposito_id = $1",
+        [n.dep],
+      );
+    const antes = { renglones: await anteriores(), promedio: await promedio() };
+    valorDe(await entrar(n, { fecha: AYER_PASADO, confirmaFechaPasada: true }));
+    expect({ renglones: await anteriores(), promedio: await promedio() }).toEqual(antes);
+  });
+
+  it("dos personas a la vez cargan atrasado lo mismo: entran las dos y la existencia es la suma exacta", async () => {
+    const n = await nuevo();
+    const pedido = { fecha: AYER_PASADO, confirmaFechaPasada: true };
+    const [a, b] = await Promise.all([entrar(n, pedido), entrar(n, pedido)]);
+    valorDe(a);
+    valorDe(b);
+    expect(await movimientosDe(n.dep)).toBe(2);
+    expect(await c.existencia(n.dep, n.articulo)).toBe("12.0000");
+  });
 });
