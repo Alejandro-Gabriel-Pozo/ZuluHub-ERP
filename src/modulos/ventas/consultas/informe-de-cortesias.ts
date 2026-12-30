@@ -17,7 +17,7 @@ export type EntradaDeInformeDeCortesias = Readonly<{
 }>;
 
 /**
- * El reporte de cortesías por usuario y día (dueño, 17/12 y 29/12/2026, DEC-VEN-182 y 192). Exige `cortesias.dar` (de fábrica gerente y administrador) y solo la sucursal pedida, que tiene que
+ * El reporte de cortesías por usuario y día (dueño, 17/12 y 29/12/2026, DEC-VEN-182 y 192). Exige `informe_de_cortesias.ver` (de fábrica gerente y administrador) y solo la sucursal pedida, que tiene que
  * estar en el alcance de quien pide (sin sucursal nunca se asumen todas). Solo lee.
  */
 export async function informeDeCortesias(
@@ -26,7 +26,7 @@ export async function informeDeCortesias(
   dependencias: DependenciasDeConsultasDeVentas,
   entrada: EntradaDeInformeDeCortesias,
 ) {
-  const permiso = await exigirAccion(dependencias.reglas, "cortesias.dar", () =>
+  const permiso = await exigirAccion(dependencias.reglas, "informe_de_cortesias.ver", () =>
     tx.autorizacion.delActor(contexto),
   );
   if (!permiso.ok) return permiso;

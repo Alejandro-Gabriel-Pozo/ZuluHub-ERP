@@ -24,7 +24,7 @@ describe("ficha de «Cortesías» de ventas", () => {
 
   it("es solo lectura, la ve quien da cortesías y la fila del menú coincide", () => {
     for (const b of FICHA.botones) expect("navega" in b.hace).toBe(true);
-    expect(PERMISOS_DE_VENTAS["cortesias.dar"]).toEqual(["GERENTE", "ADMINISTRADOR"]);
+    expect(PERMISOS_DE_VENTAS["informe_de_cortesias.ver"]).toEqual(["GERENTE", "ADMINISTRADOR"]);
     expect(FICHA.rutas).toEqual([RUTA_DE_CORTESIAS_DE_VENTAS]);
     expect(FILAS_DEL_MENU.find((f) => f.clave === "cortesias-de-ventas")).toMatchObject({
       area: "ventas",

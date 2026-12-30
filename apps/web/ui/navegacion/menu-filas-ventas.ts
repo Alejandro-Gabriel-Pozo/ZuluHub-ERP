@@ -72,7 +72,7 @@ export const FILAS_DE_VENTAS = [
     area: "ventas",
     grupo: "mostrador",
     modulo: "ventas",
-    accion: "cortesias.dar",
+    accion: "informe_de_cortesias.ver",
     perilla: null,
     href: RUTA_DE_CORTESIAS_DE_VENTAS,
     etiqueta: "cierre.control.cortesias",

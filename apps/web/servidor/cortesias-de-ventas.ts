@@ -66,7 +66,9 @@ export async function cortesiasDeVentasDeLaPagina(
           ? cortesias
           : {
               ok: false,
-              error: await errorConElPermisoQueFalta(contexto, cortesias.error, ["cortesias.dar"]),
+              error: await errorConElPermisoQueFalta(contexto, cortesias.error, [
+                "informe_de_cortesias.ver",
+              ]),
             },
     },
   };

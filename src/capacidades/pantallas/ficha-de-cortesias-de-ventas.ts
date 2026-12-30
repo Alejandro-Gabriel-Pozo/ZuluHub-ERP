@@ -2,7 +2,7 @@ import type { FichaDeAnulaciones } from "./ficha-de-anulaciones";
 
 /**
  * LA FICHA DE «CORTESÍAS» DE VENTAS (DEC-VEN-182 y 192). Una ruta (`/ventas/cortesias`): los filtros (Sucursal, Desde, Hasta y «Aplicar filtros»), «Por persona» (una fila por día y persona) y «Detalle». SOLO LECTURA. Nunca hay
- * «todas» las sucursales. Solo quien tiene `cortesias.dar`. La comprueba `test/web/ficha-de-cortesias-de-ventas.test.ts`. Previene: un texto que nadie aprobó y una fila de menú que se mueve sin que la ficha lo note.
+ * «todas» las sucursales. Solo quien tiene `informe_de_cortesias.ver`. La comprueba `test/web/ficha-de-cortesias-de-ventas.test.ts`. Previene: un texto que nadie aprobó y una fila de menú que se mueve sin que la ficha lo note.
  */
 const YA_EXISTENTE = {
   decidio: "el dueño: texto ya aprobado y en uso en otras pantallas (se reutiliza, no se duplica)",
@@ -28,7 +28,7 @@ export const FICHA_DE_CORTESIAS_DE_VENTAS = {
   ],
   rutas: ["/ventas/cortesias"],
   titulo: "cierre.control.cortesias",
-  acceso: "cortesias.dar",
+  acceso: "informe_de_cortesias.ver",
   botones: [
     {
       id: "aplicar-filtros",

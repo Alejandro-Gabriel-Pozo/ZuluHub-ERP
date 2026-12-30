@@ -259,7 +259,7 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "ventas",
         "mostrador",
         "ventas",
-        "cortesias.dar",
+        "informe_de_cortesias.ver",
         "/ventas/cortesias",
         "cierre.control.cortesias",
       ],

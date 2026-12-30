@@ -9,7 +9,7 @@ import { accionDeCobrar } from "./errores-de-cobrar";
 import type { Web } from "./web";
 
 /**
- * El reporte de cortesías de ventas para la pantalla. Solo lee. El permiso (`cortesias.dar`), el alcance, el período y el tope los decide la consulta. Los ids de persona NO salen: en su lugar va el nombre con el correo, igual que en
+ * El reporte de cortesías de ventas para la pantalla. Solo lee. El permiso (`informe_de_cortesias.ver`), el alcance, el período y el tope los decide la consulta. Los ids de persona NO salen: en su lugar va el nombre con el correo, igual que en
  * «Anulaciones» (DEC-IDE-017). La entrada (sucursal y dos fechas) es la misma que la de ese informe.
  */
 export type DependenciasDeCortesiasDeVentasWeb = Readonly<{

@@ -5,7 +5,7 @@ import { PantallaDeCortesiasDeVentas } from "../../../../../../ui/plantillas/cor
 import { textosDeCortesias } from "../../../../../../ui/plantillas/cortesias/textos-de-cortesias";
 
 // `/ventas/cortesias?sucursal=&desde=&hasta=`: lo regalado por usuario y día en una sucursal (DEC-VEN-182), solo lectura. Sin datos en la dirección: la sucursal elegida en este dispositivo y los últimos 30 días. El permiso
-// (`cortesias.dar`), el alcance y el tope del período los decide la consulta.
+// (`informe_de_cortesias.ver`), el alcance y el tope del período los decide la consulta.
 const primero = (v: string | string[] | undefined): string | undefined =>
   typeof v === "string" ? v : undefined;
 

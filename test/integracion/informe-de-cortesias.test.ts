@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
+import { personaConRolPropio } from "./roles-propios-apoyo";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
+import { ayudantesDeCuentaCorriente } from "./ventas-a-cuenta-apoyo";
 import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
 /**
@@ -17,7 +19,7 @@ describe.skipIf(base === null)("cortesías de ventas", () => {
 
   beforeAll(async () => {
     if (base === null) return;
-    m = await montarSalon(base);
+    m = await montarSalon(base, { conexiones: 8, cuentaCorriente: true });
     e = await m.escenario();
     gratis = await m.productoVendible(e.empresa, "0");
   });
@@ -75,16 +77,84 @@ describe.skipIf(base === null)("cortesías de ventas", () => {
   const lineas = (cuentaId: string) =>
     m.filas("select id from linea_cuenta where cuenta_id = $1", [cuentaId]);
 
-  it("el operador no puede dejar una línea en $ 0 (mostrador, salón ni combinada con una paga) y no se escribe nada", async () => {
-    const c = await cuenta(e.operador);
-    const esperado = { ok: false, error: "SIN_PERMISO" };
-    expect(await m.casos.agregarLinea(e.operador, linea(c, gratis))).toEqual(esperado);
+  /** Vende como el operador, pero con un rol propio al que la empresa no le dio `cortesias.dar`. */
+  const sinCortesias = () =>
+    personaConRolPropio(m.dueno, {
+      empresa: e.empresa,
+      sucursal: e.sucursal,
+      acciones: [
+        "ventas.ver",
+        "cuentas.abrir",
+        "cuentas.agregar_linea",
+        "cuentas.cerrar",
+        "tickets.cobrar",
+        "cuenta_corriente.cargar_a_cuenta",
+      ],
+      ahora: e.gerente.ahora,
+    });
+  const escrito = async (cuentaId: string) =>
+    m.contar(
+      "select (select count(*) from cuenta_consumo where id = $1) + (select count(*) from linea_cuenta where cuenta_id = $1) as n",
+      [cuentaId],
+    );
+  const lineasDe = (productos: readonly string[]) =>
+    productos.map((productoId) => ({
+      lineaId: nuevoId(),
+      productoId,
+      opcionIds: [],
+      cantidad: "1",
+    }));
+  const esperado = { ok: false, error: "SIN_PERMISO" };
+
+  it("sin el permiso no se deja una línea en $ 0 en el mostrador ni en el salón y no se escribe nada; el operador de fábrica sí", async () => {
+    const quien = await sinCortesias();
+    const c = await cuenta(quien);
+    expect(await m.casos.agregarLinea(quien, linea(c, gratis))).toEqual(esperado);
     const deMesa = await mesa();
-    expect(await m.salon.agregarAlPedido(e.operador, linea(deMesa, gratis))).toEqual(esperado);
+    expect(await m.salon.agregarAlPedido(quien, linea(deMesa, gratis))).toEqual(esperado);
     expect(await lineas(c)).toEqual([]);
     expect(await lineas(deMesa)).toEqual([]);
     // Lo que tiene precio lo sigue cargando como siempre.
-    valorDe(await m.casos.agregarLinea(e.operador, linea(c, e.producto)));
+    valorDe(await m.casos.agregarLinea(quien, linea(c, e.producto)));
+    valorDe(await m.casos.agregarLinea(e.operador, linea(await cuenta(e.operador), gratis)));
+  });
+
+  it("venta rápida y venta a cuenta: con una línea a $ 0 entre las pagas se rechaza entera", async () => {
+    const quien = await sinCortesias();
+    const caja = await m.cajaAbierta(e);
+    const total = { moneda: "ARS", monto: "1000.00" };
+    const rapida = {
+      claveIdempotencia: nuevaClave(),
+      cuentaId: nuevoId(),
+      ejemplarId: nuevoId(),
+      sucursalId: e.sucursal,
+      lineas: lineasDe([e.producto, gratis]),
+      totalEsperado: total,
+      confirmaciones: ["VENTA_A_CERO"],
+      cobro: {
+        cajaId: caja.cajaId,
+        cobros: [
+          {
+            medioDePagoId: caja.medios["EFECTIVO"] as string,
+            cuentaDeCobroId: null,
+            importe: total,
+          },
+        ],
+      },
+    };
+    expect(await m.casos.venderYCobrar(quien, rapida)).toEqual(esperado);
+    expect(await escrito(rapida.cuentaId)).toBe(0);
+    const aCuenta = {
+      cuentaId: nuevoId(),
+      ejemplarId: nuevoId(),
+      sucursalId: e.sucursal,
+      lineas: lineasDe([e.producto, gratis]),
+      totalEsperado: total,
+      confirmaciones: ["VENTA_A_CERO"],
+      clienteId: await ayudantesDeCuentaCorriente(m).cliente(e),
+    };
+    expect(await m.casos.venderACuenta(quien, aCuenta)).toEqual(esperado);
+    expect(await escrito(aCuenta.cuentaId)).toBe(0);
   });
 
   it("gerente y administrador regalan; repetir el pedido o el cierre, o mandarlo dos veces a la vez, no duplica la cortesía", async () => {

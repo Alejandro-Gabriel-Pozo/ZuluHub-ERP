@@ -16,8 +16,9 @@ export const MODULO_DE_VENTAS = {
     "ventas.ver": { capacidad: null, efecto: "LECTURA" },
     // El informe de anulaciones (totales por persona): permiso aparte de `ventas.ver` (dueño, 25/12/2026).
     "informe_de_anulaciones.ver": { capacidad: null, efecto: "LECTURA" },
-    // Dar una cortesía (vender algo a $ 0) y ver su reporte: permiso propio (dueño, 17/12 y 29/12/2026, DEC-VEN-182).
+    // Cortesías (vender algo a $ 0): darlas y ver su reporte, cada cosa con su permiso (DEC-VEN-182 y 192).
     "cortesias.dar": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "informe_de_cortesias.ver": { capacidad: null, efecto: "LECTURA" },
     "cuentas.abrir": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuentas.agregar_linea": { capacidad: null, efecto: "CREA_AMPLIA" },
     "cuentas.cerrar": { capacidad: null, efecto: "COMPLETA_CIERRA" },

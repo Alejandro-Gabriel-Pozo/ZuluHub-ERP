@@ -454,6 +454,19 @@
       "decision": "DEC-VEN-192"
     }
   },
+  "roles.accion.informe_de_cortesias.ver": {
+    "porDefecto": "Ver el informe de cortesías",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-VEN-192"
+    }
+  },
   "roles.accion.cuenta_corriente.compensar": {
     "porDefecto": "Compensar las cuentas de una parte",
     "usos": [
