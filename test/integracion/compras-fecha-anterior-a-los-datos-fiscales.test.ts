@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { confirmarLosDatosFiscales } from "../../src/composicion/datos-fiscales-web";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { sql } from "kysely";
@@ -465,6 +466,23 @@ describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados
       await c.consultas.libroIvaCompras(m.e.gerente, { desde: "2026-01-01", hasta: "2026-12-31" }),
     );
     expect(libro.totales.creditoFiscalComputable).toBe("0.00");
+  });
+
+  it("al confirmar con datos que rigen desde después no se manda a cambiar la fecha: sale el genérico", async () => {
+    const m = await armar();
+    await desdeMarzo(m);
+    c.usarLaCondicionReal(true);
+    const id = idDe(await cargarFactura(m, "2026-02-10"));
+    const r = await confirmarLosDatosFiscales(
+      {
+        consultas: () => c.consultas,
+        casosDeUso: () => c.casos,
+        respuesta: { registrar: () => undefined },
+      },
+      m.e.gerente,
+      { clave: nuevoId(), comprobanteId: id },
+    );
+    expect(r).toMatchObject({ ok: false, error: { codigo: "COMPRAS_ACCION_NO_PERMITIDA" } });
   });
 
   it("la reversión de 0335 deshace en una base limpia, se puede repetir y vuelve a aplicarse", async () => {

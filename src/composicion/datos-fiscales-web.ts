@@ -1,4 +1,4 @@
-import type { Respuesta } from "../capacidades/experiencia/respuesta";
+import { errorDeCodigo, type Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import { ok } from "../primitivas/resultado/resultado";
 import type { DependenciasDeRespuesta } from "./a-respuesta";
@@ -37,16 +37,20 @@ export function listarSinConfirmar(
 }
 
 /** Tocar dos veces o confirmar entre dos personas deja una sola confirmación; todo rechazo sale como el genérico. */
-export function confirmarLosDatosFiscales(
+export async function confirmarLosDatosFiscales(
   d: DependenciasDeDatosFiscalesWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
 ): Promise<Respuesta<Readonly<{ comprobanteId: string; yaExistia: boolean }>>> {
-  return accionDeCompras(
+  const r = await accionDeCompras(
     d.respuesta,
     crudo,
     entradaDeConfirmarDatosFiscales,
     (entrada) => d.casosDeUso().confirmarDatosFiscales(contexto, entrada),
     (salida) => ({ comprobanteId: salida.comprobanteId, yaExistia: salida.yaExistia }),
   );
+  // Ese mensaje manda a cambiar la fecha de la factura, y al confirmar no se puede: sale el genérico.
+  return !r.ok && r.error.codigo === "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES"
+    ? { ok: false, error: errorDeCodigo("COMPRAS_ACCION_NO_PERMITIDA") }
+    : r;
 }

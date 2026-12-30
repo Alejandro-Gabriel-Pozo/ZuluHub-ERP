@@ -82,6 +82,20 @@ describe("hojaDelLibroIva", () => {
     expect(anul?.at(-1)).toEqual({ tipo: "texto", valor: "Duplicada" });
     expect(comprobante?.[6]).toBeNull();
   });
+  it("la fila del crédito confirmado lleva su marca en «Motivo», no en la columna «Anulación»", () => {
+    const confirmada = {
+      ...base,
+      confirmacion: {
+        periodo: "2026-10-01",
+        creditoFiscal: "210.00",
+        confirmadoEn: new Date("2026-10-20T15:00:00Z"),
+      },
+    };
+    const [, despues] = hojaDelLibroIva(armarElLibro([confirmada], rango)).filas;
+    expect(despues?.[1]).toBeNull();
+    expect(despues?.at(-1)).toEqual({ tipo: "texto", valor: "Crédito confirmado" });
+  });
+
   it("sin comprobantes solo queda la fila de totales en cero", () => {
     const vacia = hojaDelLibroIva(armarElLibro([], rango));
     expect(vacia.filas).toHaveLength(1);

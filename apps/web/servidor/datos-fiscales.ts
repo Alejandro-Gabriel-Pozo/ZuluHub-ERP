@@ -9,6 +9,7 @@ import {
 import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 
 const dependencias: DependenciasDeDatosFiscalesWeb = {
@@ -26,5 +27,14 @@ export function cargarLoSinConfirmar(
 export function confirmarLosDatosFiscalesDelFormulario(
   pedido: unknown,
 ): ReturnType<typeof confirmarLosDatosFiscales> {
-  return conLaEmpresa((contexto) => confirmarLosDatosFiscales(dependencias, contexto, pedido));
+  return conLaEmpresa(async (contexto) => {
+    const r = await confirmarLosDatosFiscales(dependencias, contexto, pedido);
+    // Sin el permiso (lo perdió con la hoja abierta) se nombra cuál falta (DEC-PAN-138).
+    return r.ok
+      ? r
+      : {
+          ok: false,
+          error: await errorConElPermisoQueFalta(contexto, r.error, ["compras.corregir"]),
+        };
+  });
 }

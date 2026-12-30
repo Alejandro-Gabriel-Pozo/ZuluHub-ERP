@@ -74,11 +74,7 @@ export function hojaDelLibroIva(libro: LibroIvaCompras): HojaDePlanilla {
   ];
   const filas = libro.filas.map((f): readonly Celda[] => [
     celdaDeFecha(f.fechaDelComprobante),
-    f.tipoDeFila === "ANULACION"
-      ? celdaDeTexto(marcaDeAnulacion())
-      : f.tipoDeFila === "CONFIRMACION"
-        ? celdaDeTexto(marcaDeConfirmacion())
-        : null,
+    f.tipoDeFila === "ANULACION" ? celdaDeTexto(marcaDeAnulacion()) : null,
     celdaDeTexto(textoDeLaClase(f.clase)),
     celdaDeTexto(f.letra),
     celdaEntera(f.puntoDeVenta),
@@ -99,7 +95,8 @@ export function hojaDelLibroIva(libro: LibroIvaCompras): HojaDePlanilla {
     }),
     dinero(f.total),
     dinero(f.creditoFiscalComputable),
-    celdaDeTexto(f.motivoDeAnulacion),
+    // La marca del crédito confirmado va en «Motivo»: en la columna «Anulación» se leería como una anulación.
+    celdaDeTexto(f.tipoDeFila === "CONFIRMACION" ? marcaDeConfirmacion() : f.motivoDeAnulacion),
   ]);
   const t = libro.totales;
   const totales: readonly Celda[] = [
