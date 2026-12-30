@@ -306,8 +306,9 @@ describe.skipIf(base === null)("operación de caja: concurrencia e idempotencia"
               cajaId: m.cajaId,
               fondoInicial: pesos("100.00"),
             }),
+          // Hora fija: con la real, entre las 00:00 y las 06:00 este corte cambiaría qué día es hoy y el cambio se rechaza (DEC-CAJ-172).
           () =>
-            empresas.editarSucursal(m.ctx(), {
+            empresas.editarSucursal(conAhora(m.ctx(), en(1, 0, "10:00")), {
               sucursalId: m.sucursal,
               versionEsperada: sucursal?.version as number,
               nombre: sucursal?.nombre as string,
