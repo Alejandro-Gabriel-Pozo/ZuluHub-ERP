@@ -178,6 +178,20 @@ export const confirmadoQueSale = (c: z.infer<typeof formaDeConfirmado> | null | 
         confirmado: c.diferencia === undefined ? {} : { diferencia: c.diferencia },
       };
 
+/** El IVA tal como está impreso en el papel, por alícuota (A-68): texto decimal; el motivo solo si queda fuera de la tolerancia. Qué es válido lo decide el dominio (`calcularComprobante`). */
+export const formaDeIvaImpreso = z.strictObject({
+  importes: z
+    .array(z.strictObject({ alicuota: z.enum(ALICUOTAS_DE_COMPRA), importe: decimal }))
+    .max(ALICUOTAS_DE_COMPRA.length),
+  motivo: texto.nullish(),
+});
+
+/** El IVA impreso que vino, sin claves en `undefined`; nada si no se escribió ninguno. */
+export const ivaImpresoQueSale = (i: z.infer<typeof formaDeIvaImpreso> | null | undefined) =>
+  i === undefined || i === null || i.importes.length === 0
+    ? {}
+    : { ivaImpreso: { importes: i.importes, motivo: i.motivo ?? null } };
+
 export const formaDeFactura = z.strictObject({
   tipo: z.enum(TIPOS_DE_COMPROBANTE_DE_PROVEEDOR),
   puntoDeVenta: entero,
@@ -192,10 +206,17 @@ export const formaDeFactura = z.strictObject({
   cuitDelProveedor: texto.nullish(),
   condicionIva: texto.nullish(),
   motivoDeLaDiferencia: motivoDeLaDiferencia.nullish(),
+  ivaImpreso: formaDeIvaImpreso.nullish(),
   confirmado: formaDeConfirmado.nullish(),
 });
 
+export type IvaImpresoWeb = Readonly<{
+  importes: readonly Readonly<{ alicuota: string; importe: string }>[];
+  motivo: string | null;
+}>;
+
 export type FacturaWebDeRegistrarCompra = Readonly<{
+  ivaImpreso?: IvaImpresoWeb;
   tipo: (typeof TIPOS_DE_COMPROBANTE_DE_PROVEEDOR)[number];
   puntoDeVenta: number;
   numero: number;
@@ -235,6 +256,7 @@ export const aFacturaWeb = (f: z.infer<typeof formaDeFactura>): FacturaWebDeRegi
   cuitDelProveedor: enBlancoEsNada(f.cuitDelProveedor),
   condicionIva: enBlancoEsNada(f.condicionIva),
   motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
+  ...ivaImpresoQueSale(f.ivaImpreso),
   ...confirmadoQueSale(f.confirmado),
 });
 
@@ -247,6 +269,7 @@ const formaDeCotizarFactura = z.strictObject({
   lineas: z.array(formaDeLineaDeFactura.omit({ renglon: true })).min(1),
   percepciones: formaDeLasPercepciones,
   totalSegunFactura: decimal,
+  ivaImpreso: formaDeIvaImpreso.nullish(),
 });
 
 export type EntradaWebDeCotizarFactura = Readonly<{
@@ -258,6 +281,7 @@ export type EntradaWebDeCotizarFactura = Readonly<{
   }>[];
   percepciones: readonly PercepcionWeb[];
   totalSegunFactura: string;
+  ivaImpreso?: IvaImpresoWeb;
 }>;
 
 export function entradaDeCotizarFactura(
@@ -274,6 +298,7 @@ export function entradaDeCotizarFactura(
     })),
     percepciones: aPercepcionesWeb(forma.valor.percepciones),
     totalSegunFactura: forma.valor.totalSegunFactura,
+    ...ivaImpresoQueSale(forma.valor.ivaImpreso),
   });
 }
 

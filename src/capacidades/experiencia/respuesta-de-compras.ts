@@ -45,6 +45,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_MOTIVO_DE_CONDICION_REQUERIDO: "compras.error.motivo_de_condicion_requerido",
   // Aviso que se confirma: la diferencia con el total del papel fuera del tope (DEC-COM-287).
   COMPRAS_DIFERENCIA_SIN_CONFIRMAR: "compras.error.diferencia_a_revisar",
+  // El IVA impreso fuera de la tolerancia (A-68).
+  COMPRAS_IVA_IMPRESO_SIN_MOTIVO: "compras.error.iva_impreso_sin_motivo",
   // Datos fiscales (COM-03b, decisión del dueño del 06/12/2026): la fecha del comprobante es anterior a la vigencia más antigua de los datos fiscales (lleva la fecha), o la empresa no cargó ninguno.
   COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES: "compras.error.fecha_anterior_a_los_datos_fiscales",
   COMPRAS_DATOS_FISCALES_SIN_CARGAR: "compras.error.datos_fiscales_sin_cargar",

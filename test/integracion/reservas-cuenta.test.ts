@@ -27,6 +27,7 @@ import { crearParte } from "./reservas-estadia-cliente-apoyo";
 import { casosDeAnularElCobroDeEstadia } from "./reservas-anular-cobro-casos";
 import { casosDelCobroDeEstadia } from "./reservas-cobro-casos";
 import { casosDeDevolverElCobroDeEstadia } from "./reservas-devolver-cobro-casos";
+import { casosDelPagoAlSalir } from "./reservas-pago-al-salir-casos";
 import { nombreUnico } from "./unicos";
 
 /**
@@ -870,3 +871,4 @@ describe.skipIf(base === null)("reservas: cuenta de la estadía", () => {
 casosDelCobroDeEstadia();
 casosDeAnularElCobroDeEstadia();
 casosDeDevolverElCobroDeEstadia();
+casosDelPagoAlSalir();

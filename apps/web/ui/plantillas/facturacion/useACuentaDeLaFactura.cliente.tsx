@@ -1,0 +1,122 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import {
+  texto,
+  type DiccionarioResuelto,
+} from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { Aviso } from "../../componentes/Aviso";
+import { CampoImporte } from "../../componentes/CampoImporte";
+import { aCuentaDeLaFactura } from "./a-cuenta";
+import {
+  ElegirClienteDelDirectorio,
+  nombreConDocumento,
+  type BuscarClientesDelDirectorio,
+  type ClienteDelDirectorio,
+} from "./ClienteDelDirectorio.cliente";
+import estilos from "./PantallaDeEmitirFactura.module.css";
+
+/** El directorio para elegir a quién va la deuda, y el estado de las cuentas que ya existen (`null`: no se pudo leer, no se afirma nada). */
+export type DirectorioParaLaCuenta = Readonly<{
+  buscar: BuscarClientesDelDirectorio;
+  cuentas: readonly Readonly<{ parteId: string; estado: "HABILITADA" | "SUSPENDIDA" }>[] | null;
+}>;
+
+/**
+ * La factura a cuenta corriente de un cliente del directorio (0276): el cliente, en el paso 1 (solo con «Cuenta corriente» tildada), y el importe a cuenta, en «Revisar» (completado con el total).
+ * Guarda lo elegido y devuelve qué viaja en el pedido; lo que valida de verdad lo decide el servidor.
+ */
+export function useACuentaDeLaFactura({
+  directorio,
+  condicionDeVenta,
+  total,
+  diccionario,
+  error,
+  deshabilitado,
+  alCambiar,
+}: Readonly<{
+  /** `null`: la empresa no carga las facturas a cuenta; no se ofrece nada. */
+  directorio: DirectorioParaLaCuenta | null;
+  condicionDeVenta: readonly string[];
+  total: string;
+  diccionario: DiccionarioResuelto;
+  /** El aviso genérico de un campo mal escrito. */
+  error: string;
+  deshabilitado: boolean;
+  /** Cualquier cambio descarta el resultado anterior: el próximo toque es otro intento. */
+  alCambiar: () => void;
+}>): Readonly<{
+  cliente: ReactNode;
+  importe: ReactNode;
+  valido: boolean;
+  pedido: Readonly<{ receptorParteId?: string; importeACuenta?: string }>;
+}> {
+  const [elegido, setElegido] = useState<ClienteDelDirectorio | null>(null);
+  // `null`: sigue al total; recién queda fijo cuando la persona lo cambia.
+  const [escrito, setEscrito] = useState<string | null>(null);
+  const aCuenta = aCuentaDeLaFactura({
+    condicionDeVenta,
+    clienteId: elegido?.id ?? null,
+    escrito,
+    total,
+  });
+  const rotuloDeLaCuenta = texto(
+    diccionario,
+    "fiscal.pantalla.condicion_de_venta_cuenta_corriente",
+  );
+  const cuenta = directorio?.cuentas?.find((c) => c.parteId === elegido?.id);
+  const aviso =
+    elegido === null || directorio === null || directorio.cuentas === null ? null : cuenta ===
+      undefined ? (
+      <Aviso tono="aviso">
+        {texto(diccionario, "fiscal.pantalla.emitir_sin_cuenta_corriente")}
+      </Aviso>
+    ) : cuenta.estado === "SUSPENDIDA" ? (
+      <Aviso tono="aviso">
+        {`${texto(diccionario, "fiscal.pantalla.condicion_de_venta_cuenta_corriente")}: ${texto(diccionario, "cuenta_corriente.estado.suspendida")}`}
+      </Aviso>
+    ) : null;
+  return {
+    valido: aCuenta.valido,
+    pedido: aCuenta.pedido,
+    cliente:
+      directorio !== null && condicionDeVenta.includes("CUENTA_CORRIENTE") ? (
+        <>
+          <ElegirClienteDelDirectorio
+            buscar={directorio.buscar}
+            elegido={elegido}
+            textos={{
+              cliente: texto(diccionario, "fiscal.pantalla.rotulo_cliente"),
+              cuenta: rotuloDeLaCuenta,
+              sinElegir: texto(diccionario, "catalogo.dato.sin_elegir"),
+            }}
+            alElegir={(nuevo) => {
+              setElegido(nuevo);
+              setEscrito(null);
+              alCambiar();
+            }}
+          />
+          {aviso}
+        </>
+      ) : null,
+    importe:
+      aCuenta.importe === null || elegido === null ? null : (
+        <section className={estilos["tarjeta"]} aria-label={rotuloDeLaCuenta}>
+          <p className={estilos["rotulo"]}>{rotuloDeLaCuenta}</p>
+          <p className={estilos["dato"]}>{nombreConDocumento(elegido)}</p>
+          {aviso}
+          <CampoImporte
+            dato="importe-a-cuenta-de-la-factura"
+            etiqueta={texto(diccionario, "fiscal.pantalla.emitir_importe_a_cuenta")}
+            valor={aCuenta.importe}
+            error={aCuenta.valido ? undefined : error}
+            deshabilitado={deshabilitado}
+            alCambiar={(valor) => {
+              setEscrito(valor);
+              alCambiar();
+            }}
+          />
+        </section>
+      ),
+  };
+}

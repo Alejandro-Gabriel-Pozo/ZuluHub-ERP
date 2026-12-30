@@ -1,3 +1,8 @@
+import {
+  camposDeHuellaDelIvaImpreso,
+  leerIvaImpreso,
+  type EntradaDeIvaImpreso,
+} from "./iva-impreso";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import {
   claseDeTipoDeComprobante,
@@ -40,11 +45,14 @@ export type NotaPedida = Readonly<{
   motivoDeCondicionDistinta?: string;
   /** El motivo de la diferencia con el total del papel (COM-02); solo si la persona lo informó. */
   motivoDeLaDiferencia?: string;
+  /** El IVA tal como está impreso, por alícuota; solo si la persona lo escribió. */
+  ivaImpreso?: EntradaDeIvaImpreso;
   /** Lo que la persona confirmó tras un aviso; no entra en la huella. */
   confirmado?: ConfirmacionesDeCarga;
 }>;
 
 export type ErrorDeNota =
+  | "IVA_IMPRESO_INVALIDO"
   | "TIPO_DE_COMPROBANTE_INVALIDO"
   | "PUNTO_DE_VENTA_INVALIDO"
   | "NUMERO_DE_COMPROBANTE_INVALIDO"
@@ -105,6 +113,8 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
   if (motivo === undefined) return err("MOTIVO_REQUERIDO");
   const motivoDif = leerMotivoDeLaDiferencia(n["motivoDeLaDiferencia"]);
   if (motivoDif === undefined) return err("MOTIVO_REQUERIDO");
+  const ivaImpreso = leerIvaImpreso(n["ivaImpreso"]);
+  if (ivaImpreso === undefined) return err("IVA_IMPRESO_INVALIDO");
   const confirmado = leerConfirmaciones(n["confirmado"]);
   if (confirmado === undefined) return err("RENGLONES_INVALIDOS");
   return ok({
@@ -117,6 +127,7 @@ export function leerNota(valor: unknown, clase: ClaseDeNota): Resultado<NotaPedi
     ...(periodo === null ? {} : { periodo }),
     ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
     ...(motivoDif === null ? {} : { motivoDeLaDiferencia: motivoDif }),
+    ...(ivaImpreso === null ? {} : { ivaImpreso }),
     ...(confirmado === null ? {} : { confirmado }),
   });
 }
@@ -153,6 +164,7 @@ export function huellaDeLaNota(
       ...(nota.motivoDeLaDiferencia === undefined
         ? []
         : [`motivo-de-diferencia:${nota.motivoDeLaDiferencia}`]),
+      ...camposDeHuellaDelIvaImpreso(nota.ivaImpreso),
       // Qué devoluciones cubre: con la misma clave y otros tildes es OTRO pedido (0221).
       ...devoluciones.map((d) => `devolucion:${d}`),
     ],

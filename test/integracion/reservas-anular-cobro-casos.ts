@@ -274,7 +274,16 @@ export function casosDeAnularElCobroDeEstadia(): void {
       const antes = await escrito();
       expect(antes.anulaciones).toBeGreaterThan(0);
       await m.dueno.query("begin");
-      // 0310 cuelga de 0288: sale primero (acá sin devoluciones).
+      // 0311 y 0310 cuelgan de 0288: salen primero (acá sin pagos ni devoluciones).
+      await m.dueno.query(
+        await readFile(
+          new URL(
+            "../../migraciones/reversiones/0311_revertir_pago_de_la_estadia.sql",
+            import.meta.url,
+          ),
+          "utf8",
+        ),
+      );
       await m.dueno.query(
         await readFile(
           new URL(

@@ -153,6 +153,8 @@ export type AltaDeComprobante = Readonly<{
   creadoPor: PersonaId;
   /** El cliente del directorio; ausente o `null`: el receptor solo queda congelado en sus columnas. */
   receptorParteId?: string | null;
+  /** Lo que va a la cuenta corriente cuando es menos que el total; ausente o `null`: el total. Sin UPDATE. */
+  importeACuenta?: Importe | null;
 }>;
 
 /**

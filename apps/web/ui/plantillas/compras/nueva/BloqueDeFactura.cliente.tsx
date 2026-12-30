@@ -1,5 +1,7 @@
 "use client";
 
+import { CamposDelIvaImpreso } from "../CamposDelIvaImpreso.cliente";
+import { alicuotasConIva } from "../modelo-de-iva-impreso";
 import { REGLA_DE_CANTIDAD } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Campo } from "../../../componentes/Campo";
 import { CampoDeDocumento } from "../../../componentes/CampoDeDocumento";
@@ -213,6 +215,16 @@ export function BloqueDeFactura({
         }}
         textos={textos}
       />
+      {discrimina ? (
+        <CamposDelIvaImpreso
+          alicuotas={alicuotasConIva(renglones.map((r) => alicuotaDeLaLinea(factura, r)))}
+          valor={factura.ivaImpreso}
+          alCambiar={(ivaImpreso) => {
+            cambiar({ ivaImpreso });
+          }}
+          textos={textos}
+        />
+      ) : null}
       {cuentas === null ? null : (
         <p className={estilos["total"]}>
           <span>{textos.totalCalculado}</span>{" "}
