@@ -115,7 +115,7 @@ describe.skipIf(base === null)("compras: la lectura de saldos a favor reintegrab
     });
   });
 
-  it("NO ofrece la retención, lo que pagó facturas, un ajuste manual a favor ni lo agotado", async () => {
+  it("ofrece el anticipo y el saldo a favor de un ajuste; NO la retención, lo que pagó facturas ni lo agotado", async () => {
     const m = await armarMundo(c);
     const f = await gastoDe(c, m, "100.00", "121.00");
     await anticipo(m, { retenciones: [retencion({ importe: "100.00" })] });
@@ -149,12 +149,15 @@ describe.skipIf(base === null)("compras: la lectura de saldos a favor reintegrab
         motivo: "El proveedor devolvió el anticipo",
       }),
     );
-    // El saldo a favor total es mucho mayor, pero nada de eso es reintegrable.
-    expect((await leer(m)).creditos.map((x) => x.id)).toEqual([
-      expect.stringMatching(/^[0-9a-f-]{36}$/),
+    // El saldo a favor total es mayor, pero solo el anticipo y el ajuste se reintegran.
+    expect(
+      (await leer(m)).creditos
+        .map((x) => [x.tipo, x.abierto])
+        .sort((x, y) => String(x[0]).localeCompare(String(y[0]))),
+    ).toEqual([
+      ["AJUSTE_DE_SALDO", "500.00"],
+      ["PAGO_A_CUENTA", "1000.00"],
     ]);
-    const solo = (await leer(m)).creditos[0];
-    expect(solo).toMatchObject({ tipo: "PAGO_A_CUENTA", orden: 1, abierto: "1000.00" });
   });
 
   it("sin créditos devuelve una lista vacía, y un proveedor de otra empresa o inexistente es null", async () => {
