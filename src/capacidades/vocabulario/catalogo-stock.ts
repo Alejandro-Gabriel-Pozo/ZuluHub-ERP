@@ -151,69 +151,6 @@ export const TEXTOS_DE_STOCK = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-009" },
   },
-  // Lotes (STK-E, lectura): «Lotes» (L-01) lo aprobó el dueño el 25/11/2026 (fila 449) y el resto de los rótulos (L-03, L-04, L-10, L-11, L-12, L-16) los aceptó el orquestador por delegación (fila 173); DEC-STK-002.
-  "stock.lotes.pantalla": {
-    porDefecto: "Lotes",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.vence": {
-    porDefecto: "Vence",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.sin_asignar": {
-    porDefecto: "Sin asignar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.vencimientos": {
-    porDefecto: "Vencimientos",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.vencido": {
-    porDefecto: "Vencido",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.vence_hoy": {
-    porDefecto: "Vence hoy",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  "stock.lotes.dias": {
-    porDefecto: "Vence en los próximos {dias} días",
-    marcadores: ["dias"],
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-002" },
-  },
-  // Lotes (STK-E1, escritura): Controlar por lote (L-05), Dejar de controlar (L-06), Reasignar (L-07), Corregir (L-08) y «El lote no tiene tanta existencia» (L-15) los aprobó el dueño el 25/11/2026 (fila 449); «Fecha de vencimiento» (L-09), el orquestador por delegación (fila 173); DEC-STK-005.
-  "stock.lotes.controlar": {
-    porDefecto: "Controlar por lote",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
-  "stock.lotes.dejar_de_controlar": {
-    porDefecto: "Dejar de controlar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
-  "stock.lotes.reasignar": {
-    porDefecto: "Reasignar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
-  "stock.lotes.corregir": {
-    porDefecto: "Corregir",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
-  "stock.lotes.fecha_de_vencimiento": {
-    porDefecto: "Fecha de vencimiento",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-005" },
-  },
   "stock.error.vencimiento_pasado": {
     porDefecto: "La fecha de vencimiento ya pasó",
     usos: ["DE_FICHA"],
@@ -288,6 +225,68 @@ export const TEXTOS_DE_STOCK = {
     porDefecto: "Platos compartidos de tickets anulados",
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-STK-031" },
+  },
+  // «Ventas sin descontar» (DEC-STK-030): los textos los aceptó el orquestador (30/12/2026); el nombre de la lista es del dueño.
+  "stock.sin_descontar.pantalla": {
+    porDefecto: "Ventas sin descontar",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.descontar": {
+    porDefecto: "Descontar",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.ya_ajustado": {
+    porDefecto: "Ya lo ajusté",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.vacio": {
+    porDefecto: "No hay ventas sin descontar",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.hay_mas": {
+    porDefecto: "Hay más pendientes",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.motivo_sin_deposito": {
+    porDefecto: "Falta el depósito «De venta»",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.motivo_unidad": {
+    porDefecto: "La unidad de la receta no corresponde",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.motivo_conversion": {
+    porDefecto: "La cantidad de la receta no se puede convertir",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.motivo_niveles": {
+    porDefecto: "La receta tiene demasiados niveles",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.motivo_por_peso": {
+    porDefecto: "Opción en un producto por peso",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.motivo_sin_detalle": {
+    porDefecto: "No se puede recalcular: se anotó sin el detalle de la venta",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
+  },
+  "stock.sin_descontar.conteo": {
+    porDefecto: "Hay un conteo del {fecha}. Puede que esto ya esté contado.",
+    marcadores: ["fecha"],
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-030" },
   },
   "stock.excepciones.vacio": {
     porDefecto: "Sin excepciones en el día",

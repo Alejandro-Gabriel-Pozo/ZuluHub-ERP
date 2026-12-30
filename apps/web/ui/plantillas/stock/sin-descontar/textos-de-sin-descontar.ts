@@ -6,7 +6,7 @@ export function textosDeSinDescontar() {
     pantalla: texto({}, "stock.sin_descontar.pantalla"),
     vacio: texto({}, "stock.sin_descontar.vacio"),
     hayMas: texto({}, "stock.sin_descontar.hay_mas"),
-    cantidad: texto({}, "stock.sin_descontar.cantidad"),
+    cantidad: texto({}, "stock.accion.cantidad"),
     descontar: texto({}, "stock.sin_descontar.descontar"),
     yaAjustado: texto({}, "stock.sin_descontar.ya_ajustado"),
     confirmar: texto({}, "ventas.venta.validar"),

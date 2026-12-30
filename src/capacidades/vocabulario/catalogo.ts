@@ -38,7 +38,6 @@ import { TEXTOS_DE_PRESUPUESTOS } from "./catalogo-presupuestos";
 import { TEXTOS_DE_RESERVAS } from "./catalogo-reservas";
 import { TEXTOS_DE_SALON } from "./catalogo-salon";
 import { TEXTOS_DE_STOCK } from "./catalogo-stock";
-import { TEXTOS_DE_STOCK_SIN_DESCONTAR } from "./catalogo-stock-sin-descontar";
 import { TEXTOS_DE_ADMINISTRACION } from "./catalogo-administracion";
 import { TEXTOS_DE_USUARIOS } from "./catalogo-usuarios";
 import { TEXTOS_DE_VENTAS } from "./catalogo-ventas";
@@ -81,7 +80,6 @@ export const CATALOGO_DE_TEXTOS = {
   ...TEXTOS_DE_VENTA_SIN_EMISION,
   ...TEXTOS_DE_VENTA_SIN_EMISION_IMPORTAR,
   ...TEXTOS_DE_STOCK,
-  ...TEXTOS_DE_STOCK_SIN_DESCONTAR,
   ...TEXTOS_DE_PRODUCCION,
   ...TEXTOS_DE_CUENTA_CORRIENTE,
   ...TEXTOS_DE_LOTES,

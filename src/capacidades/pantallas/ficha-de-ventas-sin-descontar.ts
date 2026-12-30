@@ -54,7 +54,7 @@ export const FICHA_DE_VENTAS_SIN_DESCONTAR = {
     "stock.sin_descontar.ya_ajustado": dePadre(TARJETA + " (botón)"),
     "stock.sin_descontar.vacio": dePadre("no hay pendientes"),
     "stock.sin_descontar.hay_mas": dePadre("hay más pendientes que los que se muestran"),
-    "stock.sin_descontar.cantidad": dePadre(TARJETA + " (rótulo de la cantidad vendida)"),
+    "stock.accion.cantidad": dePadre(TARJETA + " (rótulo de la cantidad vendida)"),
     "stock.sin_descontar.motivo_sin_deposito": dePadre("motivo de un pendiente"),
     "stock.sin_descontar.motivo_unidad": dePadre("motivo de un pendiente"),
     "stock.sin_descontar.motivo_conversion": dePadre("motivo de un pendiente"),
