@@ -25,8 +25,18 @@ describe("ficha de las pantallas «Cierre del día»", () => {
     for (const [clave, t] of Object.entries(FICHA_DE_CIERRE_DEL_DIA.textos)) {
       expect(Object.keys(CATALOGO_DE_TEXTOS)).toContain(clave);
       expect(t.usos.length).toBeGreaterThan(0);
-      expect(t.fuente.decidio).toMatch(/dueño/);
-      expect(t.fuente.donde).toMatch(/Pedernal-docs/);
+      // La fuente es una decisión del dueño o la aceptación del orquestador asentada en un DEC con `quien: "padre"` (CLAUDE.md §4).
+      expect(t.fuente.decidio).toMatch(/dueño|orquestador/);
+      if (t.fuente.decidio.includes("dueño")) {
+        expect(t.fuente.donde).toMatch(/Pedernal-docs/);
+      } else {
+        const registro = /arquitectura\/decisiones\/registro\/DEC-[A-Z]+-\d+\.json/.exec(
+          t.fuente.donde,
+        )?.[0];
+        expect(registro, clave).toBeDefined();
+        const decision = JSON.parse(readFileSync(registro as string, "utf8")) as { quien: string };
+        expect(decision.quien).toBe("padre");
+      }
     }
   });
 
