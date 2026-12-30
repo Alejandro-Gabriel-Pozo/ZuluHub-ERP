@@ -180,6 +180,8 @@ export type VistaDeLaRevision = Readonly<{
     /** El aviso de pruebas, solo si el punto de venta elegido es de pruebas (D-87). */
     avisoDePruebas: string | null;
   }>;
+  /** Algo de una seña que esta factura no toma en cuenta: se muestra con los renglones, sin bloquear. */
+  avisoDeSena?: string | null;
 }>;
 
 export const vistaDeLosPasos = (d: DiccionarioResuelto): VistaDeLosPasos => ({

@@ -1,0 +1,10 @@
+{
+  "id": "DEC-FIS-136",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si la seña se facturó con otros datos de cliente, la factura de la estadía no la descuenta y lo avisa al revisar, sin frenar. La pantalla vuelve a proponer al cliente de la estadía.",
+  "que_cambia": "Supuesto de coordinación (29/12) y texto de la sesión. Si se corrige: frenar la emisión, o no proponer cliente cuando hay seña facturada.",
+  "donde": "src/composicion/armado-de-la-factura-de-estadia.ts y src/capacidades/vocabulario/catalogo-fiscal-emitir.ts"
+}
