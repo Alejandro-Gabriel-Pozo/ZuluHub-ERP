@@ -9,6 +9,9 @@ import { TEXTOS_DE_LOTE_VENCIDO } from "./textos-de-lote-vencido";
  * existe, y el aviso «falta receta» no tiene pantalla (contrato `excepciones`; D175). Cada clave de motivo es el código del motivo sembrado en
  * minúsculas (`COMPRA` → `stock.motivo.compra`) y cada clave de uso de depósito, el código del uso (`CUARENTENA` → `stock.deposito.cuarentena`).
  */
+/** Lo común a los textos de «Ventas sin descontar». */
+const DE_LA_LISTA = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-030" } } as const;
+
 export const TEXTOS_DE_STOCK = {
   // stock.html «Textos nuevos» (D125), fila «Pantallas».
   "stock.pantalla.stock": { porDefecto: "Stock" },
@@ -70,6 +73,7 @@ export const TEXTOS_DE_STOCK = {
   "stock.error.transferencia_al_mismo_deposito": {
     porDefecto: "El origen y el destino no pueden ser el mismo",
   },
+  "stock.error.pendiente_ya_resuelto": { porDefecto: "Ya estaba resuelto", ...DE_LA_LISTA },
   "stock.error.detalle_requerido": { porDefecto: "Escribí el detalle" },
   "stock.error.cantidad_invalida": { porDefecto: "La cantidad tiene que ser mayor que cero" },
   "stock.error.conteo_en_curso": { porDefecto: "Ya hay un conteo abierto en este depósito" },
@@ -227,60 +231,34 @@ export const TEXTOS_DE_STOCK = {
     fuente: { decision: "DEC-STK-031" },
   },
   // «Ventas sin descontar» (DEC-STK-030): los textos los aceptó el orquestador (30/12/2026); el nombre de la lista es del dueño.
-  "stock.sin_descontar.pantalla": {
-    porDefecto: "Ventas sin descontar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
-  },
-  "stock.sin_descontar.descontar": {
-    porDefecto: "Descontar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
-  },
-  "stock.sin_descontar.ya_ajustado": {
-    porDefecto: "Ya lo ajusté",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
-  },
-  "stock.sin_descontar.vacio": {
-    porDefecto: "No hay ventas sin descontar",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
-  },
-  "stock.sin_descontar.hay_mas": {
-    porDefecto: "Hay más pendientes",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
-  },
+  "stock.sin_descontar.pantalla": { porDefecto: "Ventas sin descontar", ...DE_LA_LISTA },
+  "stock.sin_descontar.descontar": { porDefecto: "Descontar", ...DE_LA_LISTA },
+  "stock.sin_descontar.ya_ajustado": { porDefecto: "Ya lo ajusté", ...DE_LA_LISTA },
+  "stock.sin_descontar.vacio": { porDefecto: "No hay ventas sin descontar", ...DE_LA_LISTA },
+  "stock.sin_descontar.hay_mas": { porDefecto: "Hay más pendientes", ...DE_LA_LISTA },
   "stock.sin_descontar.motivo_sin_deposito": {
     porDefecto: "Falta el depósito «De venta»",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
+    ...DE_LA_LISTA,
   },
   "stock.sin_descontar.motivo_unidad": {
     porDefecto: "La unidad de la receta no corresponde",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
+    ...DE_LA_LISTA,
   },
   "stock.sin_descontar.motivo_conversion": {
     porDefecto: "La cantidad de la receta no se puede convertir",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
+    ...DE_LA_LISTA,
   },
   "stock.sin_descontar.motivo_niveles": {
     porDefecto: "La receta tiene demasiados niveles",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
+    ...DE_LA_LISTA,
   },
   "stock.sin_descontar.motivo_por_peso": {
     porDefecto: "Opción en un producto por peso",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
+    ...DE_LA_LISTA,
   },
   "stock.sin_descontar.motivo_sin_detalle": {
     porDefecto: "No se puede recalcular: se anotó sin el detalle de la venta",
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-STK-030" },
+    ...DE_LA_LISTA,
   },
   "stock.sin_descontar.conteo": {
     porDefecto: "Hay un conteo del {fecha}. Puede que esto ya esté contado.",

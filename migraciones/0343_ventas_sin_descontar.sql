@@ -14,4 +14,5 @@ CREATE INDEX auditoria_empresa_stock_sin_descontar_ix
 
 CREATE UNIQUE INDEX auditoria_empresa_sin_descontar_resuelto_uk
   ON auditoria_empresa (empresa_id, entidad, entidad_id, (coalesce(despues ->> 'renglon', '')), (despues ->> 'productoId'), (despues ->> 'motivo'))
+  NULLS NOT DISTINCT
   WHERE accion = 'STOCK_SIN_DESCONTAR_RESUELTO';

@@ -129,6 +129,8 @@ describe.skipIf(base === null)("stock: ventas sin descontar", () => {
       const pedir = () => firme(() => stock.descontarPendiente(v.e.gerente, { pendienteId }));
       const juntas = await Promise.all([pedir(), pedir()]);
       expect(juntas.filter((r) => r.ok).length, `ronda ${ronda}`).toBeGreaterThanOrEqual(1);
+      // El que llega segundo recibe «hecho» o «ya estaba resuelto», nunca un error crudo de la base.
+      for (const r of juntas) if (!r.ok) expect(r.error).toBe("PENDIENTE_YA_RESUELTO");
       expect(valorDe(await pedir())).toEqual({ yaEstaba: true });
       expect(await v.existencia(), `ronda ${ronda}`).toBe("8.0000");
       expect(await marcas(v.e.empresa)).toBe(1);
@@ -142,6 +144,7 @@ describe.skipIf(base === null)("stock: ventas sin descontar", () => {
     const pedir = () => firme(() => stock.ajustarPendiente(v.e.gerente, { pendienteId }));
     const juntas = await Promise.all([pedir(), pedir()]);
     expect(juntas.filter((r) => r.ok).length).toBeGreaterThanOrEqual(1);
+    for (const r of juntas) if (!r.ok) expect(r.error).toBe("PENDIENTE_YA_RESUELTO");
     expect(valorDe(await pedir())).toEqual({ yaEstaba: true });
     expect(await marcas(v.e.empresa)).toBe(1);
     expect(await v.existencia()).toBe("10.0000");
@@ -149,6 +152,21 @@ describe.skipIf(base === null)("stock: ventas sin descontar", () => {
     expect(await stock.descontarPendiente(v.e.gerente, { pendienteId })).toEqual({
       ok: false,
       error: "PENDIENTE_YA_RESUELTO",
+    });
+  });
+
+  it("la base deja resolver una sola vez aunque a la constancia le falte un campo", async () => {
+    const v = await vendidoSinDeposito();
+    const resolver = () =>
+      m.dueno.query(
+        `insert into auditoria_empresa (empresa_id, actor_persona_id, accion, entidad, entidad_id, despues)
+         select empresa_id, actor_persona_id, 'STOCK_SIN_DESCONTAR_RESUELTO', entidad, entidad_id, '{"como":"AJUSTADO_A_MANO"}'::jsonb
+           from auditoria_empresa where empresa_id = $1 and accion = 'STOCK_NO_DESCONTADO' limit 1`,
+        [v.e.empresa],
+      );
+    await resolver();
+    await expect(resolver()).rejects.toMatchObject({
+      constraint: "auditoria_empresa_sin_descontar_resuelto_uk",
     });
   });
 

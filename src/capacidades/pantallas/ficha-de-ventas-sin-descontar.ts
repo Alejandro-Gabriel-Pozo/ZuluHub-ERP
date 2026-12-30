@@ -69,6 +69,7 @@ export const FICHA_DE_VENTAS_SIN_DESCONTAR = {
         donde: "arquitectura/decisiones/autorizaciones-del-dueno.md (A-118)",
       },
     },
+    "stock.error.pendiente_ya_resuelto": dePadre("otra persona ya lo resolvió"),
     "ventas.ticket.numero": dePadre("el ticket de cada pendiente; enlaza a su ficha"),
     "ventas.venta.validar": dePadre("segundo toque de «Ya lo ajusté»"),
   },
