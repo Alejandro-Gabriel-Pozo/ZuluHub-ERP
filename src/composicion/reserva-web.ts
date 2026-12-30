@@ -199,7 +199,7 @@ export async function verLaReserva(
     // De a una: cada lectura abre su transacción.
     for (const e of habitaciones) {
       if (e.estado === "CANCELADA" || e.estado === "NO_SHOW") continue;
-      if (e.parteId !== null) {
+      {
         const cuenta = await parte(d, () =>
           d.consultas().cuentaDeLaEstadia(contexto, { estadiaId: e.id }),
         );

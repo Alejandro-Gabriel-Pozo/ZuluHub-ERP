@@ -215,14 +215,10 @@ export function casosDelCobroDeEstadia(): void {
       expect((await cuenta(id)).saldo).toBe("50.00");
     });
 
-    it("no se cobra una noche sin precio, una estadía sin cliente o cancelada, ni con la caja cerrada", async () => {
+    it("no se cobra una noche sin precio, una estadía cancelada, ni con la caja cerrada", async () => {
       const sinPrecio = await estadia(null);
       expect(await sinEscribir(() => fallo(cobrar(sinPrecio, "1.00")))).toBe(
         "COBRO_SUPERA_EL_SALDO",
-      );
-      const sinCliente = await estadia("200", { conFicha: false });
-      expect(await sinEscribir(() => fallo(cobrar(sinCliente, "1.00")))).toBe(
-        "CLIENTE_NO_IDENTIFICADO",
       );
       const cancelada = await estadia("200", { entrar: false });
       valorDe(
@@ -239,6 +235,38 @@ export function casosDelCobroDeEstadia(): void {
       expect(await sinEscribir(() => fallo(cobrar(id, "1.00", { cajaId: sinTurno })))).toBe(
         "SIN_SESION_ABIERTA",
       );
+    });
+
+    it("sin cliente, el cobro arma la ficha y la vincula: una sola aunque llegue dos veces, y ninguna si el cobro no entra", async () => {
+      const fichas = () =>
+        m.contar("select count(*) as n from parte where empresa_id = $1", [e.empresa]);
+      const cliente = async (estadiaId: string) => (await cuenta(estadiaId)).estadia.parteId;
+      const rechazada = await estadia("200", { conFicha: false });
+      const antes = await fichas();
+      expect(await sinEscribir(() => fallo(cobrar(rechazada, "500.00")))).toBe(
+        "COBRO_SUPERA_EL_SALDO",
+      );
+      expect(await fichas()).toBe(antes);
+      expect(await cliente(rechazada)).toBeNull();
+
+      const id = await estadia("200", { conFicha: false });
+      const clave = randomUUID();
+      const dos = await Promise.all([
+        cobrar(id, "50.00", { id: clave }),
+        cobrar(id, "50.00", { id: clave }),
+      ]);
+      expect(dos.map((r) => valorDe(r).yaEstaba).sort()).toEqual([false, true]);
+      expect(await fichas()).toBe(antes + 1);
+      expect(await cliente(id)).not.toBeNull();
+
+      // Dos cobros distintos a la vez sobre la misma estadía: también una sola ficha.
+      const otraSinFicha = await estadia("200", { conFicha: false });
+      const juntos = await Promise.all([
+        cobrar(otraSinFicha, "10.00"),
+        cobrar(otraSinFicha, "20.00"),
+      ]);
+      expect(juntos.map((r) => r.ok)).toEqual([true, true]);
+      expect(await fichas()).toBe(antes + 2);
     });
 
     it("al huésped de alta rápida, sin rol de cliente, se le puede cobrar la seña (acta A-94, punto 11)", async () => {

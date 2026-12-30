@@ -16,6 +16,7 @@ import {
 } from "./comun";
 import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia, saldoDeLaEstadia, superaElSaldo } from "./cuenta-en-tx";
+import { fichaParaCobrarEnTx } from "./ficha-del-huesped";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import { cobrosVigentesDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import type { ErrorDeReservas } from "./errores";
@@ -68,7 +69,7 @@ const huellaDelPedido = (e: EntradaDeRegistrarCobro): string =>
 
 /**
  * Cobrar la seña de una estadía (guard `reservas.registrar_cobro`, y el de Caja `ingresos_de_dinero.registrar` que exige la pieza de la seña; la sucursal en el alcance; la caja abierta): la plata
- * entra a la caja, queda como seña del cliente y atada a la estadía, todo junto o nada. No se cobra una estadía cancelada o que no se presentó, ni sin cliente, ni más que el saldo (una noche sin
+ * entra a la caja, queda como seña del cliente y atada a la estadía, todo junto o nada. Sin cliente vinculado, arma la ficha del huésped en la misma transacción (DEC-RES-138). No se cobra una estadía cancelada o que no se presentó, ni más que el saldo (una noche sin
  * precio no se cobra), y solo si el plan de la empresa enciende `cobro_de_senas`. Repetición (`YA_ESTABA`): el mismo id con el mismo pedido devuelve lo hecho. Concurrencia: la cuenta y la estadía se toman `FOR UPDATE`; dos cobros a la vez se serializan.
  */
 export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
@@ -126,7 +127,17 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
           if (estadia.estado === "CANCELADA" || estadia.estado === "NO_SHOW") {
             return err("ESTADIA_CERRADA");
           }
-          if (estadia.parteId === null) return err("CLIENTE_NO_IDENTIFICADO");
+          // Sin cliente, el cobro arma la ficha ahí mismo (DEC-RES-138), en esta transacción.
+          let clienteId = estadia.parteId;
+          if (clienteId === null) {
+            const ficha = await fichaParaCobrarEnTx(tx, contexto, d.reglas, persona, estadia);
+            if (ficha.estado === "SIN_FICHA" && ficha.motivo === "SIN_PERMISO") {
+              return err("SIN_PERMISO");
+            }
+            // El documento ya es de una ficha (hay que vincularla) o los datos no alcanzan.
+            if (ficha.estado !== "VINCULADA") return err("CLIENTE_NO_IDENTIFICADO");
+            clienteId = ficha.parteId;
+          }
           // Lo que falta pagar, ANTES de cobrar: la cuenta más las noches pactadas sin pasar, menos lo ya cobrado.
           const enLaCuenta =
             cuenta === null
@@ -144,7 +155,7 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
           const saldo = saldoDeLaEstadia(enLaCuenta, sinPasar, cobrados);
           const sena = await d.sena.registrarEnTx(tx, contexto, persona, {
             clave: id,
-            clienteId: estadia.parteId,
+            clienteId,
             cajaId: entrada.cajaId,
             cobros: entrada.cobros,
           });
@@ -160,7 +171,7 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
             id,
             sucursalId: estadia.sucursalId,
             estadiaId: estadia.id,
-            clienteId: estadia.parteId,
+            clienteId,
             ingresoId: s.ingresoId,
             asientoId: s.asientoId,
             huella,

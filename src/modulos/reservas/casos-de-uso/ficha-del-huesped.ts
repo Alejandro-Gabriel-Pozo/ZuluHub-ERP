@@ -44,6 +44,21 @@ export async function fichaDelHuespedEnTx(
   if (documentoTipo === null || documentoNumero === null) return sinFicha("SIN_DOCUMENTO");
   // La estadía no guarda el país, y un pasaporte se identifica por país y número: se crea desde «Crear cliente», donde se carga el país.
   if (documentoTipo === "PASAPORTE") return sinFicha("FALTA_PAIS");
+  return crearYVincular(tx, contexto, reglas, persona, estadia, {
+    tipo: documentoTipo,
+    numero: documentoNumero,
+  });
+}
+
+/** El alta del huésped en el directorio y su vínculo con la estadía. La clave del alta es la estadía: repetirlo no crea otra ficha. */
+async function crearYVincular(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  persona: PersonaId,
+  estadia: Estadia,
+  documento: Readonly<{ tipo: string; numero: string }> | null,
+): Promise<FichaDelHuesped> {
   // Vincular es «editar la estadía»; el alta de la ficha exige además `partes.crear` (lo pide el puerto).
   const puede = await prepararCaso(tx, contexto, reglas, "estadias.editar");
   if (!puede.ok) return sinFicha("SIN_PERMISO");
@@ -55,7 +70,7 @@ export async function fichaDelHuespedEnTx(
     nombre: estadia.titular,
     telefono: estadia.telefono,
     email: estadia.email,
-    documento: { tipo: documentoTipo, numero: documentoNumero },
+    ...(documento === null ? {} : { documento }),
   });
   if (!alta.ok) {
     const error = alta.error;
@@ -82,6 +97,28 @@ export async function fichaDelHuespedEnTx(
     despues: { parteId, sucursalId: estadia.sucursalId },
   });
   return { estado: "VINCULADA", parteId, nueva: true };
+}
+
+/**
+ * La ficha para cobrarle a quien todavía no tiene cliente (DEC-RES-138): con documento argentino, la regla de siempre (`fichaDelHuespedEnTx`); sin documento o con pasaporte se crea acá con lo mínimo
+ * (nombre, teléfono y correo), sin buscar por esos datos: atarle plata a la ficha de otra persona por un parecido es peor que una ficha repetida (SUPUESTO; «Vincular cliente» antes de cobrar la evita).
+ * Si el documento ya es de otra ficha no la vincula sola: la propone. Va en la transacción del cobro: si el cobro no entra, no queda ficha.
+ */
+export async function fichaParaCobrarEnTx(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  reglas: DependenciasDeReservas["reglas"],
+  persona: PersonaId,
+  estadia: Estadia,
+): Promise<FichaDelHuesped> {
+  const conDocumento = await fichaDelHuespedEnTx(tx, contexto, reglas, persona, estadia);
+  if (
+    conDocumento.estado !== "SIN_FICHA" ||
+    (conDocumento.motivo !== "SIN_DOCUMENTO" && conDocumento.motivo !== "FALTA_PAIS")
+  ) {
+    return conDocumento;
+  }
+  return crearYVincular(tx, contexto, reglas, persona, estadia, null);
 }
 
 /**
