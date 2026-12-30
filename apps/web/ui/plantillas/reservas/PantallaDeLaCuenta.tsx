@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { BotonDePasarNoches } from "./BotonDePasarNoches.cliente";
@@ -8,7 +9,13 @@ import estilos from "./Reserva.module.css";
 function Filas({
   renglones,
   clase,
-}: Readonly<{ renglones: readonly RenglonArmado[]; clase?: string | undefined }>) {
+  accion,
+}: Readonly<{
+  renglones: readonly RenglonArmado[];
+  clase?: string | undefined;
+  /** Lo que acompaña a un renglón (anular una seña). */
+  accion?: ((id: string) => ReactNode) | undefined;
+}>) {
   if (renglones.length === 0) return null;
   return (
     <ul className={`${estilos["lista"] ?? ""} ${clase ?? ""}`}>
@@ -20,6 +27,7 @@ function Filas({
             <span className={estilos["detalle"]}>{r.descripcion}</span>
           )}
           {r.desde === null ? null : <span className={estilos["detalle"]}>{r.desde}</span>}
+          {accion === undefined ? null : accion(r.id)}
         </li>
       ))}
     </ul>
@@ -28,14 +36,17 @@ function Filas({
 
 /**
  * «Cuenta de la estadía»: UNA lista de lo que se compró (lo que ya está en la cuenta y las noches sin pasar), con su botón pegado a las noches que pasa, y UN saldo al final, que calcula el servidor. No
- * cobra, no anula ni cambia precios. `pasar` falta cuando no hay nada que pasar hoy. Sin estado ni hooks: es una página de servidor.
+ * cobra ni cambia precios. `pasar` falta cuando no hay nada que pasar hoy. Sin estado ni hooks: es una página de servidor (la hoja de anular una seña la trae quien la llama).
  */
 export function PantallaDeLaCuenta({
   cuenta,
   pasar,
+  anular,
 }: Readonly<{
   cuenta: CuentaArmada;
   pasar?: Readonly<{ accion: AccionDeFormulario | undefined; motivo: string | null }> | undefined;
+  /** «Anular» de cada seña que todavía se puede anular; ausente: no se ofrece. */
+  anular?: ((cobroId: string) => ReactNode) | undefined;
 }>) {
   const { ahora, despues } = cuenta.noches;
   const conNoches = ahora.length + despues.length > 0;
@@ -109,7 +120,7 @@ export function PantallaDeLaCuenta({
       {cuenta.cobros === null ? null : (
         <section aria-label={cuenta.cobros.titulo} className={estilos["seccion"]}>
           <h2 className={estilos["subtitulo"]}>{cuenta.cobros.titulo}</h2>
-          <Filas renglones={cuenta.cobros.renglones} />
+          <Filas renglones={cuenta.cobros.renglones} accion={anular} />
         </section>
       )}
       {cuenta.facturar === null ? null : (

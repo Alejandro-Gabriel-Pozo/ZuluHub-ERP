@@ -1,3 +1,5 @@
+import { importeDesdeJson } from "../../../primitivas/dinero/importe";
+import { senasDeLaEstadiaEnTx } from "../casos-de-uso/facturacion-en-tx";
 import { exigirSucursal } from "../../../capacidades/permisos/alcance";
 import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
@@ -46,7 +48,8 @@ export type CuentaDeLaEstadia = Readonly<{
   /** Lo que falta pagar: la cuenta más las noches sin pasar menos lo cobrado (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
   saldo: string;
   /** Los cobros de seña de la estadía, en el orden en que se hicieron; uno anulado sigue en la lista y no cuenta en el saldo. */
-  cobros: readonly CobroDeSenaConHistoria[];
+  cobros: readonly (Omit<CobroDeSenaConHistoria, "cajaCerrada"> &
+    Readonly<{ sePuedeAnular: boolean }>)[];
   /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
   sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
   /** El encabezado: qué habitación, de quién y cuándo. */
@@ -165,11 +168,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
             cuenta === null
               ? "0.00"
               : await tx.cuentasDeEstadia.sumaDeLosCargos(contexto.empresaId, cuenta.id);
-          const cobros =
-            (await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
-              estadiaId: estadia.id,
-              sucursalId: estadia.sucursalId,
-            })) ?? [];
+          const cobros = await cobrosConSuOferta(tx, contexto, estadia);
           return ok({
             cuenta,
             cargos,
@@ -209,4 +208,33 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
       );
     },
   };
+}
+
+/**
+ * Los cobros de la cuenta, con si «Anular» tiene sentido: no con la seña ya anulada, con la caja de ese cobro cerrada, con algo ya devuelto ni con una factura que siga valiendo (antes va su nota de crédito). Es lo que
+ * se OFRECE: el servidor y la base lo vuelven a decidir al anular.
+ */
+async function cobrosConSuOferta(
+  tx: TxDeReservas,
+  contexto: ContextoOperativo,
+  estadia: Readonly<{ id: string; sucursalId: string }>,
+) {
+  const todos = await todosLosCobrosDeLaEstadiaEnTx(tx, contexto, {
+    estadiaId: estadia.id,
+    sucursalId: estadia.sucursalId,
+  });
+  if (todos === null) return [];
+  const facturadas = new Set(
+    (await senasDeLaEstadiaEnTx(tx, contexto, estadia.id))
+      .filter((s) => s.factura !== null)
+      .map((s) => s.cobroId),
+  );
+  return todos.map(({ cajaCerrada, ...c }) => ({
+    ...c,
+    sePuedeAnular:
+      !c.anulado &&
+      !cajaCerrada &&
+      !facturadas.has(c.cobroId) &&
+      importeDesdeJson(c.devuelto).unidades === 0n,
+  }));
 }

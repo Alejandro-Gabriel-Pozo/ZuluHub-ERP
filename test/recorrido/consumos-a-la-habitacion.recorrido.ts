@@ -438,5 +438,22 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     ).toBe(1);
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     expect(vigilante.tomar()).toEqual([]);
+
+    // La gerencia anula esa seña mal cargada desde la cuenta: queda «Anulado» y el saldo vuelve.
+    await c.query("begin");
+    await c.query("set local session_replication_role = replica");
+    await c.query("update membresia set rol = 'GERENTE' where empresa_id = $1", [mundo.empresa]);
+    await c.query("commit");
+    await pagina.reload();
+    await pagina.getByRole("button", { name: "Anular" }).click();
+    await pagina.getByRole("dialog").getByLabel("Motivo").fill("Se cargo mal el importe");
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    await pagina.getByRole("dialog").getByRole("button", { name: "Anular" }).dblclick();
+    await pagina.getByText("Anulado").waitFor({ timeout: 30_000 });
+    expect(
+      await contar(
+        "select count(*)::text as n from anulacion_de_cobro_de_reserva where empresa_id = $1",
+      ),
+    ).toBe(1);
   });
 });
