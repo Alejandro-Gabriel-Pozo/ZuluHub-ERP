@@ -215,7 +215,7 @@ function conElRenglonQueAnula<M extends Readonly<{ tipo: string; ingresoId: stri
       !anuladas.has(m.ingresoId) &&
       !yaPuesto.has(m.ingresoId) &&
       (m.tipo === "COBRANZA" || (m.tipo === "SALDO_A_FAVOR" && !conDeuda.has(m.ingresoId)));
-    if (toca) yaPuesto.add(m.ingresoId as string);
+    if (toca) yaPuesto.add(m.ingresoId);
     return { ...m, llevaElEnlace: toca };
   });
 }

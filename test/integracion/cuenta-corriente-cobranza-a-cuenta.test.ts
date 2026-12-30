@@ -643,7 +643,7 @@ describe.skipIf(base === null)("cuenta corriente: cobranza a cuenta y saldo a fa
     const r = valorDe(await cobrar(c, ["1000.00"], { caja }));
     const lista = valorDe(
       await crearConsultasDeCaja({
-        transacciones: m.entorno as never,
+        transacciones: m.entorno,
         reglas: m.reglas,
         tickets: ticketsPorCobranzaDeLaComposicion,
       }).ingresosDeLaSesion(e.gerente, { sesionId: caja.sesionId }),
