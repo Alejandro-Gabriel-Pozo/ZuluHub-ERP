@@ -61,6 +61,11 @@ export const TEXTOS_DE_VENTA_SIN_EMISION_COBROS = {
   "ventas_cargadas.cobros.desvincular": delSelector("Desvincular", DEL_SELECTOR),
   "ventas_cargadas.cobros.suma": delSelector("Suma de cobros", DEL_SELECTOR),
   "ventas_cargadas.cobros.vacio": delSelector("No hay cobros para vincular.", DEL_SELECTOR),
+  // SUPUESTO (DEC-CVC-065), a la hoja del dueño: la nota de débito, el tique y la factura T no se corrigen.
+  "ventas_cargadas.cobros.unico_sin_corregir": delSelector(
+    "Para cambiar el único cobro, anulá el comprobante y cargalo de nuevo.",
+    DEL_SELECTOR,
+  ),
   "ventas_cargadas.lista.sin_cobro_vinculado": {
     porDefecto: "Sin cobro vinculado",
     usos: usoDeLaLista,

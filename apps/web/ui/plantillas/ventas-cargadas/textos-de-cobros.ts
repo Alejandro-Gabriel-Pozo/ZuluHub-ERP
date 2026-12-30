@@ -37,6 +37,7 @@ export type TextosDeCobros = Readonly<{
   suma: string;
   vacio: string;
   unicoCobro: string;
+  unicoCobroSinCorregir: string;
   quitar: string;
 }>;
 
@@ -72,6 +73,7 @@ export function textosDeCobros(): TextosDeCobros {
     suma: texto({}, "ventas_cargadas.cobros.suma"),
     vacio: texto({}, "ventas_cargadas.cobros.vacio"),
     unicoCobro: texto({}, "ventas_cargadas.error.unico_cobro"),
+    unicoCobroSinCorregir: texto({}, "ventas_cargadas.cobros.unico_sin_corregir"),
     quitar: texto({}, "catalogo.accion.quitar"),
   };
 }

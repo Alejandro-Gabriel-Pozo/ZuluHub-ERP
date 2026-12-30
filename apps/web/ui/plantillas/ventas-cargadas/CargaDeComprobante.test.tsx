@@ -172,9 +172,9 @@ describe("PantallaDeCargaDeComprobante", () => {
     await userEvent.selectOptions(page.getByLabelText("Letra"), "B");
     await expect.element(page.getByLabelText("Importe con IVA")).toBeVisible();
     await userEvent.fill(page.getByLabelText("Importe con IVA"), "121,00");
-    expect(document.body.textContent).toContain("Total: 121.00");
-    expect(document.body.textContent).toContain("Neto gravado: 100.00");
-    expect(document.body.textContent).toContain("IVA: 21.00");
+    expect(document.body.textContent).toContain("Total: $ 121,00");
+    expect(document.body.textContent).toContain("Neto gravado: $ 100,00");
+    expect(document.body.textContent).toContain("IVA: $ 21,00");
     expect(page.getByRole("button", { name: "Guardar" }).element()).toBeDisabled();
     await userEvent.selectOptions(page.getByLabelText("Medio de pago"), "PENDIENTE");
     // Para la letra B el servidor no sugiere número (sin cargados ni inicial): se escribe el del papel.

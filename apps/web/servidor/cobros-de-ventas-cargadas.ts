@@ -1,11 +1,14 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   desvincularCobroDeUnComprobante,
   leerLosCobrosParaVincular,
   vincularCobrosDelComprobante,
   type DependenciasDeCobrosDelComprobanteWeb,
 } from "../../../src/composicion/cobros-del-comprobante-web";
+import type { ClaveAccion } from "../../../src/capacidades/modulos/catalogo";
+import type { ContextoOperativo } from "../../../src/contexto/contexto";
 import type {
   Cubierto,
   FiltroDelSelector,
@@ -19,6 +22,7 @@ import {
 } from "../ui/plantillas/ventas-cargadas/rutas-de-ventas-cargadas";
 import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { textosDe } from "./formularios-de-caja";
 import { dependenciasDeSesion } from "./sesion";
 
@@ -50,6 +54,21 @@ export async function buscarLosCobrosDeLaPantalla(
   return { error: null, ...respuesta.dato };
 }
 
+/** La escritura con la empresa de la sesión; un rechazo por permiso sale con el nombre del que falta (DEC-PAN-138). */
+const escribir = (
+  accion: ClaveAccion,
+  correr: (contexto: ContextoOperativo) => Promise<Respuesta<unknown>>,
+) =>
+  conLaEmpresa(async (contexto) => {
+    const respuesta = await correr(contexto);
+    return respuesta.ok
+      ? respuesta
+      : {
+          ...respuesta,
+          error: await errorConElPermisoQueFalta(contexto, respuesta.error, [accion]),
+        };
+  });
+
 const refrescar = (comprobanteId: string): void => {
   revalidatePath(rutaDelComprobanteCargado(comprobanteId));
   revalidatePath(RUTA_DE_VENTAS_CARGADAS);
@@ -59,7 +78,7 @@ export async function vincularLosCobrosDeLaPantalla(
   comprobanteId: string,
   cobros: readonly Cubierto[],
 ): Promise<ResultadoDeVinculo> {
-  const respuesta = await conLaEmpresa((contexto) =>
+  const respuesta = await escribir("ventas_cargadas.vincular_cobros", (contexto) =>
     vincularCobrosDelComprobante(dependencias, contexto, { comprobanteId, cobros }),
   );
   // También ante un rechazo: otra persona pudo cambiar lo que se está mirando.
@@ -72,7 +91,7 @@ export async function desvincularElCobroDeLaPantalla(
   cobroId: string,
   motivo: string,
 ): Promise<ResultadoDeVinculo> {
-  const respuesta = await conLaEmpresa((contexto) =>
+  const respuesta = await escribir("ventas_cargadas.corregir", (contexto) =>
     desvincularCobroDeUnComprobante(dependencias, contexto, { comprobanteId, cobroId, motivo }),
   );
   refrescar(comprobanteId);

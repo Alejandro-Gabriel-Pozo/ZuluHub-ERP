@@ -9,6 +9,7 @@ import { OpcionesExcluyentes } from "../../componentes/OpcionesExcluyentes";
 import { Selector } from "../../componentes/Selector";
 import { BotonDeEnvio } from "../../patrones/BotonDeEnvio.cliente";
 import { ErrorDeRespuesta } from "../../patrones/ErrorDeRespuesta";
+import { formatearImporte } from "../../patrones/formato-fiscal";
 import { ProveedorDeEnvioDeFormulario } from "../../patrones/EnvioDeFormulario.cliente";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 import { Pila } from "../../primitivas/Pila";
@@ -331,9 +332,9 @@ export function FormularioDeCargaDeComprobante({
             ) : null}
             {totales === null ? null : (
               <Pila separacion={1}>
-                <Texto>{`${textos.netoGravado}: ${totales.neto}`}</Texto>
-                <Texto>{`${textos.iva}: ${totales.iva}`}</Texto>
-                <Texto>{`${textos.total}: ${totales.total}`}</Texto>
+                <Texto>{`${textos.netoGravado}: ${formatearImporte(totales.neto)}`}</Texto>
+                <Texto>{`${textos.iva}: ${formatearImporte(totales.iva)}`}</Texto>
+                <Texto>{`${textos.total}: ${formatearImporte(totales.total)}`}</Texto>
               </Pila>
             )}
             {cobroDeLaCarga.seccion}

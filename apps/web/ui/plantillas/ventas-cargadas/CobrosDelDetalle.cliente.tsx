@@ -47,7 +47,7 @@ export type PropsDeCobrosDelDetalle = Readonly<{
 
 /**
  * «Cobros vinculados» en el detalle (CVC-3): cada cobro con lo que cubre, la suma y la diferencia contra el total; «Elegir cobros» vincula en el momento y «Desvincular» pide el motivo (queda quién, cuándo y
- * por qué; no se borra). El último cobro de una factura cuyo medio sale de ellos no se desvincula: se cambia corrigiendo la factura. Mientras envía no se vuelve a mandar; repetir el pedido no duplica
+ * por qué; no se borra). El último cobro de un comprobante cuyo medio sale de ellos no se desvincula: la factura se corrige; lo que no se puede corregir, se anula y se carga de nuevo. Mientras envía no se vuelve a mandar; repetir el pedido no duplica
  * (lo resuelve el servidor). Mostrar no es autorizar: el servidor valida todo.
  */
 export function CobrosDelDetalle({
@@ -71,6 +71,10 @@ export function CobrosDelDetalle({
   const falta = loQueFalta(total, suma);
   const esElUnico = medioDerivado && cobros.length === 1;
   const seOfreceElegir = vinculo !== null && centavos(falta) > 0n;
+  // Si el rechazo quitó el botón con el que se mandó (se perdió el permiso), el aviso queda igual a la vista y no parece hecho.
+  const avisoSinHoja = eligiendo && vinculo !== null ? null : rechazoDelVinculo;
+  const enElRenglon = desvincular !== null && cobros.some((c) => c.cobroId === quitando);
+  const avisoSinRenglon = enElRenglon ? null : rechazo;
 
   const vincular = (elegidos: readonly CobroElegido[]) => {
     if (vinculo === null || enviando) return;
@@ -94,7 +98,8 @@ export function CobrosDelDetalle({
     });
   };
 
-  if (cobros.length === 0 && !seOfreceElegir && !marcarSinCobro) return null;
+  const sinAvisos = avisoSinHoja === null && avisoSinRenglon === null;
+  if (cobros.length === 0 && !seOfreceElegir && !marcarSinCobro && sinAvisos) return null;
   return (
     <Pila separacion={2}>
       <h2>{textos.vinculados}</h2>
@@ -160,11 +165,15 @@ export function CobrosDelDetalle({
           {centavos(falta) === 0n ? null : (
             <p>{`${textos.diferencia}: ${formatearImporte(falta)}`}</p>
           )}
-          {desvincular !== null && esElUnico && corregible ? (
-            <p className={estilos["suave"]}>{textos.unicoCobro}</p>
+          {desvincular !== null && esElUnico ? (
+            <p className={estilos["suave"]}>
+              {corregible ? textos.unicoCobro : textos.unicoCobroSinCorregir}
+            </p>
           ) : null}
         </>
       )}
+      {avisoSinHoja === null ? null : <ErrorDeRespuesta error={avisoSinHoja} />}
+      {avisoSinRenglon === null ? null : <ErrorDeRespuesta error={avisoSinRenglon} />}
       {seOfreceElegir ? (
         <Boton
           variante="secundaria"

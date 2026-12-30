@@ -83,6 +83,99 @@ describe("los cobros del detalle", () => {
     await expect.element(vincular).toBeDisabled();
   });
 
+  const RECHAZO = {
+    codigo: "SIN_PERMISO",
+    clave: "error.sin_permiso_con_nombre",
+    parametros: { permiso: "Vincular cobros" },
+    presentacion: "AVISO",
+  } as never;
+
+  it("tras un rechazo se desmarca todo: un cobro que se anuló no queda contado sin forma de sacarlo", async () => {
+    let cobros = [A];
+    await render(
+      <CobrosDelDetalle
+        cobros={[]}
+        total="1210.00"
+        textos={textos}
+        vinculo={{
+          buscar: () => Promise.resolve({ error: null, cobros, siguiente: null }),
+          vincular: () => {
+            cobros = [B];
+            return Promise.resolve({ error: RECHAZO });
+          },
+        }}
+        desvincular={null}
+        medioDerivado={false}
+        corregible
+        marcarSinCobro
+      />,
+    );
+    await userEvent.click(page.getByRole("button", { name: "Elegir cobros" }));
+    await userEvent.click(page.getByRole("checkbox", { name: /Ticket 1 · Caja 1/ }));
+    await userEvent.click(page.getByRole("button", { name: "Vincular" }));
+    await expect.element(page.getByRole("checkbox", { name: /Ticket 2 · Caja 1/ })).toBeVisible();
+    expect(document.body.textContent).toContain("Seleccionado: $ 0,00");
+    await expect.element(page.getByRole("button", { name: "Vincular" })).toBeDisabled();
+  });
+
+  it("si el rechazo se lleva los botones (se perdió el permiso), el aviso queda a la vista", async () => {
+    const pantalla = await render(detalle([], [], true));
+    await userEvent.click(page.getByRole("button", { name: "Desvincular" }));
+    await userEvent.fill(page.getByLabelText("Motivo"), "Era otro");
+    const sinPermisos = (
+      <CobrosDelDetalle
+        cobros={[{ ...B, importeCubierto: "600.00", disponible: "600.00" }]}
+        total="1210.00"
+        textos={textos}
+        vinculo={null}
+        desvincular={null}
+        medioDerivado={false}
+        corregible
+        marcarSinCobro={false}
+      />
+    );
+    let responder: (r: { error: never }) => void = () => undefined;
+    await pantalla.rerender(
+      <CobrosDelDetalle
+        cobros={[{ ...B, importeCubierto: "600.00", disponible: "600.00" }]}
+        total="1210.00"
+        textos={textos}
+        vinculo={null}
+        desvincular={() => new Promise((resolver) => (responder = resolver))}
+        medioDerivado={false}
+        corregible
+        marcarSinCobro={false}
+      />,
+    );
+    await userEvent.click(page.getByRole("button", { name: "Desvincular" }));
+    await pantalla.rerender(sinPermisos);
+    responder({ error: RECHAZO });
+    await expect
+      .element(page.getByText(/Pedíselo a alguien con el permiso «Vincular cobros»/))
+      .toBeVisible();
+  });
+
+  it("el único cobro de un comprobante que no se corrige dice que se anula y se carga de nuevo", async () => {
+    await render(
+      <CobrosDelDetalle
+        cobros={[{ ...B, importeCubierto: "600.00", disponible: "600.00" }]}
+        total="600.00"
+        textos={textos}
+        vinculo={null}
+        desvincular={() => Promise.resolve({ error: null })}
+        medioDerivado
+        corregible={false}
+        marcarSinCobro={false}
+      />,
+    );
+    await expect
+      .element(
+        page.getByText("Para cambiar el único cobro, anulá el comprobante y cargalo de nuevo."),
+      )
+      .toBeVisible();
+    expect(page.getByRole("button", { name: "Desvincular" }).elements()).toHaveLength(0);
+  });
+
   it("«Desvincular» pide el motivo y está apagado hasta escribirlo", async () => {
     const quitados: string[][] = [];
     await render(detalle([], quitados, true));

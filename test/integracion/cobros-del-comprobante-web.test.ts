@@ -146,7 +146,25 @@ describe.skipIf(base === null)("venta sin emisión: frontera web del selector de
       dato(
         await leerLaListaDeComprobantesCargados(listaWeb, ctx(), { sucursalElegida: e.sucursal }),
       ).filas.find((f) => f.id === comprobanteId)?.sinCobroVinculado;
+    const anularElTicket = async () => {
+      const [fila] = await m.filas<{ id: string }>(
+        "select id from ticket_ejemplar where ticket_id = $1 order by numero_de_ejemplar desc limit 1",
+        [ticketId],
+      );
+      valorDe(
+        await m.casos.anularTicket(e.gerente, {
+          claveIdempotencia: randomUUID(),
+          ticketId,
+          ejemplarBaseId: fila?.id as string,
+          ejemplarNuevoId: randomUUID(),
+          motivo: "Error del cajero",
+          sucursalDeTrabajo: e.sucursal,
+          cajaId: caja.cajaId,
+        }),
+      );
+    };
     return {
+      anularElTicket,
       e,
       ctx,
       cargar,
@@ -198,6 +216,16 @@ describe.skipIf(base === null)("venta sin emisión: frontera web del selector de
       "VENTA_SIN_EMISION_COBRO_YA_VINCULADO",
     ]);
     expect(await q.vinculos()).toBe(1);
+  });
+
+  it("el ticket se anula con el selector abierto: «Vincular» dice que los datos cambiaron (no «no está permitida») y no queda vínculo", async () => {
+    const p = await preparado();
+    const factura = await p.cargar();
+    expect(dato(await p.buscar()).cobros.map((c) => c.cobroId)).toContain(p.cobroId);
+    await p.anularElTicket();
+    expect(codigo(await p.vincular(factura.id))).toBe("FISCAL_VERSION_DESACTUALIZADA");
+    expect(dato(await p.buscar()).cobros.map((c) => c.cobroId)).not.toContain(p.cobroId);
+    expect(await p.vinculos()).toBe(0);
   });
 
   it("los cobros de una sucursal fuera del alcance no se ven, y de otra empresa no hay nada que ver ni que vincular", async () => {

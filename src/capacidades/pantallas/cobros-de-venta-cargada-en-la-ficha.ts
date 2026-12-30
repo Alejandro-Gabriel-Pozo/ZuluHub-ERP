@@ -67,6 +67,9 @@ export const TEXTOS_DE_LOS_COBROS = {
   "ventas_cargadas.cobros.desvincular": delSelector("botón del detalle"),
   "ventas_cargadas.cobros.suma": delSelector("suma de los cobros del detalle"),
   "ventas_cargadas.cobros.vacio": delSelector("hoja sin cobros"),
+  "ventas_cargadas.cobros.unico_sin_corregir": delSelector(
+    "el último cobro de un comprobante que no se corrige",
+  ),
   "ventas_cargadas.lista.sin_cobro_vinculado": delSelector("marca de una factura sin cobro"),
   "ventas_cargadas.error.cobro_ya_vinculado": delSelector("rechazo al vincular un cobro tomado"),
   "ventas_cargadas.error.cobro_en_nota_de_credito": delSelector("rechazo en una nota de crédito"),

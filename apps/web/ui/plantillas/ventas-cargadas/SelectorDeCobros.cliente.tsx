@@ -72,6 +72,12 @@ export function SelectorDeCobros({
     () => new Map(elegidos.map((c) => [c.cobroId, c])),
   );
   const clave = JSON.stringify(filtro);
+  // Ante un rechazo al vincular se desmarca todo: uno anulado o devuelto ya no está en la lista y no habría cómo sacarlo. Se vuelve a marcar sobre lo que se ve ahora.
+  const [rechazoVisto, setRechazoVisto] = useState(rechazo);
+  if (rechazo !== rechazoVisto) {
+    setRechazoVisto(rechazo);
+    if (rechazo !== null) setMarcados(new Map());
+  }
 
   // Una respuesta de un filtro anterior no pisa a la del que se está mirando.
   useEffect(() => {

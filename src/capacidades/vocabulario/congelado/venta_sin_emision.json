@@ -1111,6 +1111,19 @@
       "decision": "DEC-CVC-065"
     }
   },
+  "ventas_cargadas.cobros.unico_sin_corregir": {
+    "porDefecto": "Para cambiar el único cobro, anulá el comprobante y cargalo de nuevo.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/ventas-cargadas/textos-de-cobros.ts",
+        "nombre": "textosDeCobros"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CVC-065"
+    }
+  },
   "ventas_cargadas.lista.sin_cobro_vinculado": {
     "porDefecto": "Sin cobro vinculado",
     "usos": [
