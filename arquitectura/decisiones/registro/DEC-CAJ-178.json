@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-178",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al corregir un medio con la caja del cobro contándose se dice «La caja se está contando. Cancelá el cierre para corregir el medio.»",
+  "que_cambia": "En vez del genérico, dice qué hacer.",
+  "donde": "Orquestador 30/12/2026, inventario de textos del bloque H, texto 1. src/capacidades/vocabulario/catalogo-cierre.ts"
+}

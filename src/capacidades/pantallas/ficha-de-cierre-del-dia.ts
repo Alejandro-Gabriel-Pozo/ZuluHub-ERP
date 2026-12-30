@@ -46,7 +46,8 @@ export type FichaDeCierreDelDia = Readonly<{
       | "CERRADA"
       | "RECHAZO_DE_NEGOCIO"
       | "CONTROLES_CAMBIARON"
-      | "FALTA_RECONOCER",
+      | "FALTA_RECONOCER"
+      | "CAJA_EN_CIERRE",
       ClaveDeTexto
     >
   >;
@@ -97,6 +98,10 @@ const FALTA_RECONOCER: FuenteDeTexto = {
   decidio: "el dueño, 23/12/2026 (hoja 4, punto B3); DEC-CAJ-144",
   donde:
     "Pedernal-docs: respuesta del dueño del 23/12/2026 transmitida por el orquestador (hoja 4, punto B3) y arquitectura/decisiones/registro/DEC-CAJ-144.json del repositorio de código",
+};
+const CAJA_EN_CIERRE: FuenteDeTexto = {
+  decidio: "el orquestador, 30/12/2026; DEC-CAJ-178",
+  donde: "arquitectura/decisiones/registro/DEC-CAJ-178.json",
 };
 const USO = "apps/web/ui/plantillas/cierre/";
 
@@ -218,6 +223,7 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
     RECHAZO_DE_NEGOCIO: "cierre.error.accion_no_permitida",
     CONTROLES_CAMBIARON: "cierre.error.controles_cambiaron",
     FALTA_RECONOCER: "cierre.error.falta_reconocer",
+    CAJA_EN_CIERRE: "cierre.error.caja_en_cierre",
   },
   textos: {
     "cierre.titulo": { usos: ["título de la pantalla y fila del menú «Caja»"], fuente: DEL_DUENO },
@@ -308,6 +314,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
       usos: ["aviso al cerrar sin reconocer todo"],
       fuente: FALTA_RECONOCER,
     },
+    "cierre.error.caja_en_cierre": {
+      usos: ["aviso al corregir un medio con la caja del cobro contándose"],
+      fuente: CAJA_EN_CIERRE,
+    },
     "caja.estado.abierta": { usos: ["etiqueta de la jornada abierta"], fuente: REUSADO },
     "caja.estado.cerrada": { usos: ["etiqueta y franja de la jornada cerrada"], fuente: REUSADO },
     "caja.sesion.jornada": { usos: ["cabecera «Jornada {fecha}»"], fuente: REUSADO },
@@ -336,7 +346,10 @@ export const FICHA_DE_CIERRE_DEL_DIA = {
       fuente: REUSADO,
     },
     "caja.arqueo.observacion_opcional": { usos: ["campo de la hoja «Reconocer»"], fuente: REUSADO },
-    "ventas.ticket.cobros": { usos: ["título del paso 1 y del bloque plegado"], fuente: REUSADO },
+    "ventas.ticket.cobros": {
+      usos: ["título del paso 1, de la lista con el día abierto y del bloque plegado"],
+      fuente: REUSADO,
+    },
     "ventas.ticket.motivo": { usos: ["campo de la hoja «Corregir medio»"], fuente: REUSADO },
     "ventas.ticket.volver": {
       usos: [

@@ -138,7 +138,20 @@ export function armarCobrosDeLaJornada({ transacciones, reglas }: DependenciasDe
               tx.autorizacion.delActor(contexto),
             )
           ).ok;
-        const correccionPosible = estado === "EN_AUDITORIA" && puedeCorregir;
+        const correccionPosible =
+          (estado === "ABIERTA" || estado === "EN_AUDITORIA") && puedeCorregir;
+        // La caja que se está contando no admite correcciones (la base y el caso de uso lo exigen).
+        const enConteo = new Set(
+          (
+            await tx.sesiones.deLaJornada(
+              contexto.empresaId,
+              jornada.valor.sucursal,
+              jornada.valor.fecha,
+            )
+          )
+            .filter((s) => s.estado === "EN_CIERRE")
+            .map((s) => s.id as string),
+        );
 
         // Una fila de más: si vuelve, hay otra página.
         const filas = await tx.cobrosDeLaJornada.cobros(
@@ -170,7 +183,8 @@ export function armarCobrosDeLaJornada({ transacciones, reglas }: DependenciasDe
               ...k,
               corregidaEn: k.corregidaEn.toISOString(),
             })),
-            correccionPosible: correccionPosible && c.efecto === "VIGENTE",
+            correccionPosible:
+              correccionPosible && c.efecto === "VIGENTE" && !enConteo.has(c.sesionId),
           })),
           siguiente:
             filas.length > limite && ultimo !== undefined

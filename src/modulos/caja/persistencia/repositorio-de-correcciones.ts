@@ -1,3 +1,4 @@
+import type { EstadoDeSesion } from "../estados";
 import { sql, type Kysely } from "kysely";
 import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -24,6 +25,8 @@ export type CobroACorregir = Readonly<{
   importe: Importe;
   /** Quién registró el cobro. */
   registradoPor: PersonaId;
+  /** El estado de la caja (sesión) del cobro: mientras se cuenta no se corrige. */
+  estadoDeSesion: EstadoDeSesion;
   /** Si su plata sigue ahí (`efecto-del-cobro.ts`). */
   efecto: EfectoDelCobro;
   /** El medio y la cuenta con que se cobró. */
@@ -106,6 +109,7 @@ export function crearRepositorioDeCorrecciones(db: Kysely<CajaDb>): RepositorioD
           "co.movimiento_id as cobro_id",
           "c.sucursal_id as sucursal_id",
           "m.registrado_por as registrado_por",
+          "s.estado as estado_de_sesion",
           sql<string>`s.fecha_negocio::text`.as("fecha_negocio"),
           sql<string>`m.importe::text`.as("importe"),
           "m.medio_de_pago_id as medio_de_pago_id",
@@ -129,6 +133,7 @@ export function crearRepositorioDeCorrecciones(db: Kysely<CajaDb>): RepositorioD
         fechaDeNegocio: cobro.fecha_negocio as FechaCivil,
         importe: importeDesdeTexto(ARS, cobro.importe),
         registradoPor: personaId(cobro.registrado_por),
+        estadoDeSesion: cobro.estado_de_sesion,
         efecto: efectoDeLaFila(cobro),
         original: {
           medioDePagoId: cobro.medio_de_pago_id,
@@ -199,6 +204,10 @@ export function crearRepositorioDeCorrecciones(db: Kysely<CajaDb>): RepositorioD
         .where("k.empresa_id", "=", empresa)
         .where("k.sucursal_id", "=", sucursal)
         .where(sql<boolean>`k.fecha_negocio = ${fecha}::date`)
+        // Una corrección de un cobro después anulado no traslada nada: la anulación es el espejo del medio original (misma regla que la base, 0267).
+        .where(
+          sql<boolean>`not exists (select 1 from movimiento_caja a where a.empresa_id = k.empresa_id and a.anula_a = k.cobro_id and a.clase = 'ANULACION')`,
+        )
         .orderBy("k.cobro_id")
         .orderBy("k.secuencia")
         .execute();

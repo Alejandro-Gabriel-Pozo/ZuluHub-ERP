@@ -18,6 +18,7 @@ import type { ClaveDeTexto } from "../vocabulario/catalogo";
 export const CLAVES_DE_ERRORES_DE_CIERRE = {
   CIERRE_CONTROLES_CAMBIARON: "cierre.error.controles_cambiaron",
   CIERRE_FALTA_RECONOCER: "cierre.error.falta_reconocer",
+  CIERRE_CAJA_EN_CIERRE: "cierre.error.caja_en_cierre",
   CIERRE_ACCION_NO_PERMITIDA: "cierre.error.accion_no_permitida",
   CIERRE_DIA_EN_CIERRE: "cierre.error.en_cierre",
   CIERRE_DIA_CERRADO: "cierre.error.cerrada",

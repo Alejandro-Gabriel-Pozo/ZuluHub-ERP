@@ -131,6 +131,19 @@ describe("jornada abierta", () => {
     expect(document.querySelector("ol")).toBeNull();
   });
 
+  it("con cobros para corregir los muestra con «Corregir medio», sin conciliación; sin nada corregible queda solo «Empezar el cierre»", async () => {
+    const conCobros = (acciones = TODO_PERMITIDO) =>
+      modeloDe({ estado: "ABIERTA", conciliacion: null }, acciones);
+    const vista = await render(pantalla(conCobros()));
+    await expect.element(page.getByRole("heading", { name: "Cobros" })).toBeVisible();
+    expect(page.getByRole("button", { name: /Corregir medio/ }).elements()).toHaveLength(2);
+    await expect.element(boton("Empezar el cierre")).toBeVisible();
+    expect(document.body.textContent).not.toContain("Conciliación");
+    await vista.unmount();
+    await render(pantalla(conCobros({ ...TODO_PERMITIDO, corregirMedio: false })));
+    expect(page.getByRole("button").elements()).toHaveLength(1);
+  });
+
   it("«Empezar el cierre» manda la jornada, el doble toque es un solo envío y al terminar vuelve a leer el día", async () => {
     const abierta_ = puerta();
     servidor.empezar.mockReturnValue(abierta_.espera);

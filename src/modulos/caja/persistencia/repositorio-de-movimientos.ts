@@ -284,7 +284,7 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
     altasDe: (empresa, ids) => altasDeLosMovimientos(db, empresa, ids),
     async paraSumar(empresa, sesionId) {
       const filas = await db
-        .selectFrom("movimiento_caja")
+        .selectFrom("importe_de_sesion_por_medio")
         .select([
           "medio_de_pago_id",
           "cuenta_de_cobro_id",
@@ -302,7 +302,7 @@ export function crearRepositorioDeMovimientos(db: Kysely<CajaDb>): RepositorioDe
 
     async esperadoPorLinea(empresa, sesionId) {
       const filas = await db
-        .selectFrom("movimiento_caja as m")
+        .selectFrom("importe_de_sesion_por_medio as m")
         .innerJoin("medio_de_pago as md", (unir) =>
           unir
             .onRef("md.id", "=", "m.medio_de_pago_id")
