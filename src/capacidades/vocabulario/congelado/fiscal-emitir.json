@@ -116,7 +116,8 @@
     }
   },
   "error.fiscal_sena_supera_lo_pendiente": {
-    "porDefecto": "Esta acción no está permitida."
+    "porDefecto": "La seña es mayor que lo que queda por facturar de la estadía. Revisá sus facturas en la lista de comprobantes.",
+    "largoMaximo": 160
   },
   "error.fiscal_nota_en_tramite": {
     "porDefecto": "Hay una nota de crédito de {importe} en trámite en ARCA.",
