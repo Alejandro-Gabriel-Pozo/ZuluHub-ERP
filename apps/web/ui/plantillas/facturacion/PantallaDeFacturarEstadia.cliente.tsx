@@ -18,11 +18,13 @@ import {
   condicionDeVentaVisible,
   vistaDeCondicionDeVenta,
 } from "./condicion-de-venta";
+import { ConfirmarSinCliente } from "./ConfirmarSinCliente.cliente";
 import {
   camposDelClienteInvalidos,
-  clienteInicial,
-  clienteParaIdentificar,
+  clienteDelPropuesto,
+  clienteTrasElRechazo,
   esElAvisoDelTope,
+  faltaLaCondicion,
   type ClienteEscrito,
 } from "./eleccion-de-emision";
 import { direccionDelDetalle } from "./filtros-del-listado";
@@ -54,6 +56,8 @@ export type PedidoDeFacturaDeEstadia = Readonly<{
   condicionDeVenta: readonly string[];
   noches: readonly string[];
   consumos: readonly string[];
+  /** Se confirmó sacar al cliente que la factura proponía. */
+  sinElClientePropuesto?: true;
 }>;
 
 export type PropsDePantallaDeFacturarEstadia = Readonly<{
@@ -95,7 +99,9 @@ export function PantallaDeFacturarEstadia({
   const puntos = aPuntosParaEmitir(puntosDeVenta);
   const [paso, setPaso] = useState<1 | 2>(1);
   const [intento, setIntento] = useState(false);
-  const [cliente, setCliente] = useState<ClienteEscrito>(clienteInicial);
+  const propuesto = estadia.clientePropuesto ?? null;
+  const [cliente, setCliente] = useState<ClienteEscrito>(() => clienteDelPropuesto(propuesto));
+  const [preguntando, setPreguntando] = useState(false);
   const [puntoElegido, setPuntoElegido] = useState("");
   const [condicionDeVenta, setCondicionDeVenta] = useState<readonly string[]>([]);
   const {
@@ -123,13 +129,19 @@ export function PantallaDeFacturarEstadia({
   const campoRechazado = estado.tipo === "rechazado" ? (estado.rechazo.campo ?? null) : null;
   const avisoDelTope =
     estado.tipo === "rechazado" && esElAvisoDelTope(estado.rechazo) ? estado.rechazo : null;
-  const clienteElegido = avisoDelTope === null ? cliente : clienteParaIdentificar(cliente);
+  const clienteElegido = clienteTrasElRechazo(
+    cliente,
+    propuesto,
+    campoRechazado,
+    avisoDelTope !== null,
+  );
   const invalidos = intento ? camposDelClienteInvalidos(clienteElegido) : null;
   const camposConError: CamposConError = {
     numero: campoRechazado === "receptor.documento" || invalidos?.numero === true,
     nombre: campoRechazado === "receptor.nombre" || invalidos?.nombre === true,
     domicilio: campoRechazado === "receptor.domicilio" || invalidos?.domicilio === true,
-    condicion: campoRechazado === "receptor.condicionIva",
+    condicion:
+      campoRechazado === "receptor.condicionIva" || (intento && faltaLaCondicion(clienteElegido)),
   };
   const rechazoDelPaso1 = [
     "receptor.documento",
@@ -175,16 +187,31 @@ export function PantallaDeFacturarEstadia({
     if (
       nadaElegido ||
       condicionDeVenta.length === 0 ||
-      Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean)
+      Object.values(camposDelClienteInvalidos(clienteElegido)).some(Boolean) ||
+      faltaLaCondicion(clienteElegido)
     ) {
       setIntento(true);
       return;
     }
+    // Lo que se ve es lo que queda: el cliente repuesto tras un rechazo no se pierde al seguir.
+    setCliente(clienteElegido);
     editado();
     if (await lectura.previsualizar(receptorDe(clienteElegido))) setPaso(2);
   }
 
+  const sacaAlCliente = propuesto !== null && clienteElegido.documento === "SIN_IDENTIFICAR";
+
   function tocarEmitir(): void {
+    if (!editable || elegido === null) return;
+    if (sacaAlCliente) {
+      setPreguntando(true);
+      return;
+    }
+    enviar();
+  }
+
+  function enviar(): void {
+    setPreguntando(false);
     if (!editable || elegido === null) return;
     emitirFactura({
       estadiaId,
@@ -193,6 +220,7 @@ export function PantallaDeFacturarEstadia({
       condicionDeVenta: condicionDeVentaDelPedido(condicionDeVenta),
       noches: seleccion.noches,
       consumos: seleccion.consumos,
+      ...(sacaAlCliente ? { sinElClientePropuesto: true as const } : {}),
     });
   }
 
@@ -356,6 +384,15 @@ export function PantallaDeFacturarEstadia({
           </div>
         </div>
       </section>
+      {propuesto === null ? null : (
+        <ConfirmarSinCliente
+          abierta={preguntando}
+          cliente={propuesto.nombre}
+          alVolver={() => setPreguntando(false)}
+          alConfirmar={enviar}
+          diccionario={diccionario}
+        />
+      )}
     </div>
   );
 }
