@@ -57,7 +57,7 @@ export function useAvisoDeEfectivoNegativo(
  */
 export const enviarConfirmando =
   (aviso: AvisoDeEfectivoNegativo, enviar: (datos: FormData) => void) => (datos: FormData) => {
+    if (!aviso.alEnviar()) return;
     if (aviso.activo) datos.set("confirmaEfectivoNegativo", "si");
-    aviso.alEnviar();
     enviar(datos);
   };
