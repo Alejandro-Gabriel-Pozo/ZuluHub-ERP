@@ -56,6 +56,24 @@ export type CuentaDelClienteDb = {
     cargada_en: Date;
     creado_en: Generated<Date>;
   };
+  /** 0277: lo que el cliente ya debía al empezar. Una sola vigente por cliente; solo se anula. */
+  saldo_inicial_del_cliente: {
+    id: Generated<string>;
+    empresa_id: string;
+    parte_id: string;
+    sucursal_id: string;
+    importe: string;
+    moneda: Generated<string>;
+    asiento_id: string;
+    clave_idempotencia: string;
+    cargado_por: string;
+    cargado_en: Date;
+    anulado_por: Generated<string | null>;
+    anulado_en: Generated<Date | null>;
+    anulacion_asiento_id: Generated<string | null>;
+    anulacion_clave: Generated<string | null>;
+    motivo_de_anulacion: Generated<string | null>;
+  };
   comprobante_cargado_a_cuenta: {
     id: Generated<string>;
     empresa_id: string;

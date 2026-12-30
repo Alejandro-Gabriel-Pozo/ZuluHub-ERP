@@ -48,6 +48,7 @@ export type PropsDeBloqueDeCaja = Readonly<{
   acciones: AccionesDelServidorDeCaja;
   /** El largo máximo de la observación: lo dice la primitiva del dato, la pantalla lo recibe. */
   largoMaximoDelTexto: number;
+  mesasAbiertas?: readonly string[] | undefined;
 }>;
 
 type Vista = "inicio" | "abrir";
@@ -89,6 +90,7 @@ export function BloqueDeCaja({
   permisos,
   acciones,
   largoMaximoDelTexto,
+  mesasAbiertas,
 }: PropsDeBloqueDeCaja) {
   const router = useRouter();
   const [, empezarTransicion] = useTransition();
@@ -135,6 +137,7 @@ export function BloqueDeCaja({
           {encabezado(texto({}, "caja.sesion.contar"))}
           <FormularioDeCierre
             conteo={conteo}
+            mesasAbiertas={mesasAbiertas}
             cerrar={acciones.cerrar}
             cancelarCierre={acciones.cancelarCierre}
             puedeCerrar={permisos.cerrar && !bloqueos?.cerrar}

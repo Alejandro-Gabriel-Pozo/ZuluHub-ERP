@@ -83,6 +83,14 @@ describe("las clases de asiento", () => {
         exigeDetalle: false,
         admiteVencimiento: false,
       },
+      // 0277: lo que el cliente ya debía al empezar.
+      {
+        sentido: "A_COBRAR",
+        clase: "SALDO_INICIAL",
+        signo: "+",
+        exigeDetalle: false,
+        admiteVencimiento: true,
+      },
     ]);
     expect(claseDe("A_PAGAR", "COMPENSACION")).toEqual({
       sentido: "A_PAGAR",

@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "El día se puede cerrar con cuentas abiertas: avisa y deja cerrar; lo que quede abierto se ve al día siguiente.",
-  "que_cambia": "Reemplaza la regla de que no se cierra con cuentas abiertas; va con DEC-CAJ-155 y DEC-CAJ-157. Sin construir.",
+  "que_cambia": "Reemplaza la regla de que no se cierra con cuentas abiertas; va con DEC-CAJ-155 y DEC-CAJ-157. Construido 30/12: en el cierre del día las cuentas abiertas piden reconocimiento; un servicio con mesas abiertas ya no traba.",
   "donde": "Dueño 29/12/2026, acta A-113, punto 44 (enunciado del orquestador)."
 }
