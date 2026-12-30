@@ -17,6 +17,7 @@ import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
+import { senasDeLaEstadiaEnTx } from "./facturacion-en-tx";
 import type { DevolucionDeSenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
 
@@ -59,12 +60,12 @@ const huellaDelPedido = (e: EntradaDeDevolverCobro, motivo: string): string =>
 /**
  * Devolver toda o parte de una seña (dueño 29/12): la plata sale de una caja abierta de la sucursal, queda asentada en la cuenta del cliente contra la seña y queda quién, cuándo y por qué, todo
  * junto o nada. El cobro no se borra. Pide `devoluciones.registrar` y `folios.ver` y la sucursal en el alcance; no pide el módulo de Cuenta corriente ni mira `cobro_de_senas`. No se devuelve una
- * seña anulada ni más de lo que queda de ella (lo imponen la base de Caja y la del libro, también con dos devoluciones a la vez). Con un comprobante vinculado, Caja la rechaza.
+ * seña anulada, ni una facturada, ni más de lo que queda de ella (lo imponen la base de Caja y la del libro, también con dos devoluciones a la vez). Con un comprobante vinculado en Caja, Caja la rechaza.
  */
 export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
   d: DependenciasDeDevolucionDeCobro<Tx, E>,
 ) {
-  type Fallo = ErrorDeReservas | ErrorPrevio | E;
+  type Fallo = ErrorDeReservas | ErrorPrevio | "COBRO_CON_FACTURA_VINCULADA" | E;
   return async function devolverCobroDeEstadia(
     contexto: ContextoOperativo,
     entrada: EntradaDeDevolverCobro,
@@ -105,6 +106,11 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
           const cobro = await tx.cobrosDeEstadia.porId(contexto.empresaId, cobroId);
           if (cobro === null || cobro.estadiaId !== estadia.id) return err("COBRO_NO_ENCONTRADO");
           if (cobro.anulado) return err("COBRO_YA_ANULADO");
+          // La misma regla con la que 0303 no deja anularla: con una factura que sigue valiendo, antes va su nota de crédito (la base también lo frena).
+          const senas = await senasDeLaEstadiaEnTx(tx, contexto, estadia.id);
+          if (senas.some((s) => s.cobroId === cobroId && s.factura !== null)) {
+            return err("COBRO_CON_FACTURA_VINCULADA");
+          }
           const devuelta = await d.devolucion.devolverEnTx(tx, contexto, persona, {
             clave: id,
             ingresoId: cobro.ingresoId,

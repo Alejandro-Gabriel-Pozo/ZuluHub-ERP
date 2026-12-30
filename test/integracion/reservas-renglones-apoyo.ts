@@ -77,7 +77,7 @@ const aplicarLaSena = () => leer(MIGRACION_DE_LA_SENA);
 
 /** 0259, 0288 y 0303 apuntan a la estadía, al ingreso de Caja y al libro: las pruebas que revierten algo de eso las quitan primero. */
 export const revertirElCobro = async () =>
-  `${await revertirLaSena()}\n${await leer(REVERSION_DE_LA_DEVOLUCION)}\n${await leer(REVERSION_DE_LA_ANULACION)}\n${await leer(REVERSION_DEL_COBRO)}`;
+  `${await leer(REVERSION_DE_LA_DEVOLUCION)}\n${await revertirLaSena()}\n${await leer(REVERSION_DE_LA_ANULACION)}\n${await leer(REVERSION_DEL_COBRO)}`;
 
 export const revertirLaNocheSinCargo = () => leer(REVERSION_DE_LA_NOCHE_SIN_CARGO);
 export const aplicarLaNocheSinCargo = () => leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO);

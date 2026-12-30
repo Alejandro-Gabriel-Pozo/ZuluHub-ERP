@@ -4,6 +4,8 @@
 --  * El cobro NO se borra ni se cambia: cada devolución es otra fila, con quién, cuándo y por qué. Solo alta. No guarda el importe (es del acto de Caja).
 --  * La plata sale por Caja (`movimiento_de_dinero`, DEVOLUCION_DE_UN_COBRO) y en la cuenta del cliente queda un cargo `DEVOLUCION_DE_SENA` imputado contra la seña, por el mismo importe,
 --    todo en la MISMA transacción. El tope lo imponen la base de Caja (no se devuelve más de lo que entró) y la del libro (no se imputa más que la seña), además de este vínculo uno a uno.
+--  * Una seña con factura que sigue valiendo (0301, la misma regla que usa 0303 para anular) no se devuelve, y una seña con algo devuelto no se factura: la factura sería por todo lo cobrado.
+--    Con la nota de crédito total la factura deja de valer y se puede devolver.
 --  * `clase_de_asiento` es global, de solo inserción y con RLS FORZADA: como en 0182, se suelta la fuerza solo mientras se siembra y se restituye en la misma transacción.
 --  * RLS activa y FORZADA; nadie recibe UPDATE, DELETE ni TRUNCATE. Claves foráneas compuestas con la empresa. `id` lo manda la app (idempotencia).
 --  * Reversión: `migraciones/reversiones/0310_revertir_devolucion_de_cobro_de_reserva.sql`. FRENA (55000) si hay devoluciones.
@@ -12,8 +14,8 @@ DO $$
 BEGIN
   IF to_regclass('public.cobro_de_reserva') IS NULL OR to_regclass('public.anulacion_de_cobro_de_reserva') IS NULL OR to_regclass('public.clase_de_asiento') IS NULL
      OR to_regclass('public.saldo_de_imputacion') IS NULL OR to_regclass('public.movimiento_de_dinero') IS NULL
-     OR to_regprocedure('public.cobro_de_reserva_verificar_tope()') IS NULL THEN
-    RAISE EXCEPTION '0310 requiere 0091, 0092, 0259 y 0288 aplicadas antes' USING ERRCODE = '55000';
+     OR to_regprocedure('public.cobro_de_reserva_verificar_tope()') IS NULL OR to_regclass('public.factura_de_sena') IS NULL THEN
+    RAISE EXCEPTION '0310 requiere 0091, 0092, 0259, 0288 y 0303 aplicadas antes' USING ERRCODE = '55000';
   END IF;
   IF to_regclass('public.devolucion_de_cobro_de_reserva') IS NOT NULL THEN
     RAISE EXCEPTION 'la tabla de 0310 ya existe: hay que revisarla antes de migrar' USING ERRCODE = '55000';
@@ -72,6 +74,12 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.anulacion_de_cobro_de_reserva a WHERE a.empresa_id = NEW.empresa_id AND a.cobro_id = NEW.cobro_id) THEN
     RAISE EXCEPTION 'una seña anulada no se devuelve' USING ERRCODE = '23514', CONSTRAINT = 'devolucion_de_cobro_de_reserva_cobro_anulado';
   END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.factura_de_sena f
+     WHERE f.empresa_id = NEW.empresa_id AND f.cobro_id = NEW.cobro_id AND public.factura_de_estadia_sigue_valiendo(f.empresa_id, f.comprobante_id)
+  ) THEN
+    RAISE EXCEPTION 'la seña tiene una factura: antes va su nota de crédito' USING ERRCODE = '23514', CONSTRAINT = 'devolucion_de_cobro_de_reserva_con_factura';
+  END IF;
   SELECT m.importe INTO v_importe FROM public.movimiento_de_dinero m
    WHERE m.empresa_id = NEW.empresa_id AND m.id = NEW.movimiento_de_dinero_id AND m.sentido = 'SALIDA' AND m.categoria = 'DEVOLUCION_DE_UN_COBRO'
      AND m.devuelve_a = v_cobro.ingreso_id AND m.sucursal_id = NEW.sucursal_id;
@@ -86,6 +94,19 @@ BEGIN
        AND a.importe = v_importe AND i.importe = v_importe
   ) THEN
     RAISE EXCEPTION 'la devolución queda en la cuenta del cliente, imputada a su seña' USING ERRCODE = '23514', CONSTRAINT = 'devolucion_de_cobro_de_reserva_libro';
+  END IF;
+  RETURN NEW;
+END
+$$;
+
+-- La otra mitad de la regla: con algo devuelto, la seña no se factura. La estadía se toma en las dos, así que a la vez se turnan.
+CREATE FUNCTION factura_de_sena_devuelta() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+BEGIN
+  PERFORM 1 FROM public.estadia e WHERE e.id = NEW.estadia_id AND e.empresa_id = NEW.empresa_id FOR UPDATE;
+  IF EXISTS (SELECT 1 FROM public.devolucion_de_cobro_de_reserva d WHERE d.empresa_id = NEW.empresa_id AND d.cobro_id = NEW.cobro_id) THEN
+    RAISE EXCEPTION 'no se factura una seña con devoluciones' USING ERRCODE = '23514', CONSTRAINT = 'factura_de_sena_cobro_devuelto';
   END IF;
   RETURN NEW;
 END
@@ -117,13 +138,14 @@ BEGIN
 END
 $$;
 
+CREATE TRIGGER factura_de_sena_devuelta BEFORE INSERT ON factura_de_sena FOR EACH ROW EXECUTE FUNCTION factura_de_sena_devuelta();
 CREATE TRIGGER devolucion_de_cobro_de_reserva_alta BEFORE INSERT ON devolucion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION devolucion_de_cobro_de_reserva_validar_alta();
 CREATE TRIGGER devolucion_de_cobro_de_reserva_solo_insercion BEFORE UPDATE ON devolucion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION solo_insercion();
 CREATE TRIGGER devolucion_de_cobro_de_reserva_sin_borrado BEFORE DELETE ON devolucion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION sin_borrado();
 CREATE TRIGGER devolucion_de_cobro_de_reserva_sin_truncate BEFORE TRUNCATE ON devolucion_de_cobro_de_reserva FOR EACH STATEMENT EXECUTE FUNCTION sin_borrado();
 
 REVOKE ALL ON devolucion_de_cobro_de_reserva FROM PUBLIC;
-REVOKE ALL ON FUNCTION devolucion_de_cobro_de_reserva_validar_alta() FROM PUBLIC;
+REVOKE ALL ON FUNCTION devolucion_de_cobro_de_reserva_validar_alta(), factura_de_sena_devuelta() FROM PUBLIC;
 GRANT SELECT ON devolucion_de_cobro_de_reserva TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, estadia_id, cobro_id, movimiento_de_dinero_id, asiento_id, motivo, huella, devuelto_por, devuelto_en) ON devolucion_de_cobro_de_reserva TO pedernal_app;
 
