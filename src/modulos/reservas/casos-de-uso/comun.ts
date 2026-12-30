@@ -66,6 +66,7 @@ type Constancia = Readonly<{
     | "habitacion"
     | "bloqueo"
     | "estadia"
+    | "politica_de_cancelacion"
     | "armado"
     | "cama"
     | "reserva"
