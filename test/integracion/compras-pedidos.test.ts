@@ -965,6 +965,58 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       );
     });
 
+    it("C2: actualizar el importe dos veces (también a la vez) anula el viejo una vez y crea un solo pedido; si el nuevo no entra, el viejo queda como estaba", async () => {
+      const { m, factura, pedidoId } = await pedidoPorTodo("100.00");
+      const clave = nuevoId().replaceAll("-", "");
+      const actualizar = (importe: string, quien = m.e.gerente, otraClave = clave) =>
+        c.casos.actualizarPedidoDePago(quien, {
+          pedidoId,
+          clave: otraClave,
+          facturas: [{ comprobanteId: factura, importe }],
+        });
+      // Mientras el correo pueda salir no se reemplaza.
+      expect(codigoDe(await actualizar("100.00"))).toBe("PEDIDO_DE_PAGO_INVALIDO");
+      valorDe(
+        await c.casos.declararPagoACuenta(
+          m.e.gerente,
+          pagoACuenta(m, {
+            medios: [{ medio: "TRANSFERENCIA", importe: "2000.00" }],
+            imputaciones: [{ comprobanteId: factura, importe: "2000.00" }],
+            delPedido: [{ pedidoId, esElPago: true }],
+          }) as never,
+        ),
+      );
+      await manejadorCon(crearCorreoFalso())(trabajoDe(m, pedidoId), ahora);
+      expect(codigoDe(await actualizar("100.00", m.e.operador))).toBe("SIN_PERMISO");
+      const ajeno = await armarMundo(c);
+      expect(codigoDe(await actualizar("100.00", ajeno.e.gerente))).toBe(
+        "PEDIDO_DE_PAGO_NO_ENCONTRADO",
+      );
+      // Más de lo que se debe: no entra, y el viejo sigue sin anular.
+      expect(codigoDe(await actualizar("999999.00"))).toBe("PEDIDO_DE_PAGO_EXCEDE_EL_SALDO");
+      expect(await pedidos(m, "anula_a is not null")).toBe(0);
+      c.armarBarrera(2);
+      let dos;
+      try {
+        dos = await Promise.all([actualizar("80.00"), actualizar("80.00")]);
+      } finally {
+        c.soltarBarrera();
+      }
+      expect(dos.map((r) => valorDe(r).yaExistia).sort()).toEqual([false, true]);
+      expect(await pedidos(m, "anula_a is not null")).toBe(1);
+      expect(await pedidos(m, "anula_a is null")).toBe(2);
+      expect(await c.auditoria(m.e.empresa, "PEDIDO_DE_PAGO_ANULADO")).toHaveLength(1);
+      // Con otra clave ya no hay nada que reemplazar.
+      expect(codigoDe(await actualizar("80.00", m.e.gerente, `${clave}-otra`))).toBe(
+        "PEDIDO_DE_PAGO_YA_ANULADO",
+      );
+      // El nuevo sale: el pago es anterior a él.
+      const nuevo = valorDe(await actualizar("80.00")).pedidoId;
+      const correo = crearCorreoFalso();
+      await manejadorCon(correo)(trabajoDe(m, nuevo), ahora);
+      expect(correo.enviados()).toHaveLength(1);
+    });
+
     it("un reintento tras un fallo pasajero, con un pago posterior, no manda el correo; un pago ANTERIOR al pedido no lo frena", async () => {
       const antes = await listo();
       const pagar = (m: MundoDePagos, factura: string, importe: string, pedidoId?: string) =>
