@@ -37,6 +37,7 @@ const REVERSION_0209_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0209_revertir_cargo_de_factura_a_cuenta.sql";
 const REVERSION_0242_QUE_CUELGA_DEL_LIBRO =
   "reversiones/0242_revertir_comprobante_cargado_a_cuenta.sql";
+const REVERSION_DE_0277 = "reversiones/0277_revertir_saldo_inicial_del_cliente.sql";
 const AHORA = "2026-11-09T22:00:00Z";
 const AISLAMIENTOS = ["read committed", "serializable"] as const;
 type Aislamiento = (typeof AISLAMIENTOS)[number];
@@ -1475,6 +1476,8 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
             f !== "0275_ticket_en_una_sola_factura.sql" &&
             // 0276 (factura de estadía a cuenta) cuelga de 0209 y de 0210.
             f !== "0276_cargo_de_factura_de_estadia_a_cuenta.sql" &&
+            // 0277 (saldo inicial de un cliente) cuelga del libro.
+            f !== "0277_saldo_inicial_del_cliente.sql" &&
             // 0242 (factura cargada a mano a la cuenta) cuelga del libro y de 0209.
             f !== "0242_comprobante_cargado_a_cuenta.sql"
           )
@@ -1587,6 +1590,11 @@ describe.skipIf(base === null)("migración 0092: libro de saldos (SQL directo)",
         };
         // El cobro de la seña (0259) apunta a un asiento del libro: se quita antes de tocarlo.
         expect(await correr(await revertirElCobro())).toBeNull();
+        const reversionDe0277 = await readFile(
+          join(CARPETA_DE_MIGRACIONES, REVERSION_DE_0277),
+          "utf8",
+        );
+        expect(await correr(reversionDe0277)).toBeNull();
         const original = await esquema();
         expect(await hay()).toBe(true);
         // 0211 (compensación entre cuentas) cuelga del libro: se revierte antes que todas, sin filas no frena.

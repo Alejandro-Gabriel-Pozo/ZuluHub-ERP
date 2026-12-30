@@ -59,6 +59,7 @@
     "cuenta_corriente.aplicar_saldo_a_favor": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuenta_corriente.aprobar_exceso": ["ADMINISTRADOR", "GERENTE"],
     "cuenta_corriente.cargar_a_cuenta": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
+    "cuenta_corriente.cargar_saldo_inicial": ["ADMINISTRADOR", "GERENTE"],
     "cuenta_corriente.cobrar_a_cuenta": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "cuenta_corriente.compensar": ["ADMINISTRADOR", "GERENTE"],
     "cuenta_corriente.consultar_al_vender": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
