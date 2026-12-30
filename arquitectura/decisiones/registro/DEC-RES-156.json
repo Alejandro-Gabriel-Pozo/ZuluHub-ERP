@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-156",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La pantalla «Configuración» (en Cuenta) muestra cada función que la persona puede encender o apagar, con su estado; lo que el plan no incluye no se puede encender.",
+  "que_cambia": "SUPUESTO los textos «Configuración», «Encendido», «Apagado», «Encender» y «Apagar», y que la pantalla se llega desde Cuenta. Otras funciones se suman como filas de la misma pantalla.",
+  "donde": "apps/web/ui/plantillas/configuracion/; src/capacidades/vocabulario/catalogo-sesion-y-empresa.ts."
+}

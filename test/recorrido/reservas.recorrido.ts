@@ -1027,4 +1027,39 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     await pagina.waitForURL(/\/reservas\/reserva\?id=/);
     expect(vigilante.tomar()).toEqual([]);
   });
+
+  it("«Configuración»: desde Cuenta, el gerente ve «Cobro de señas» sin el plan y no puede encenderlo; con el plan lo enciende con DOBLE toque (UN cambio) y lo apaga", async () => {
+    const cambios = () =>
+      contar("select count(*)::text as n from interruptor_de_empresa where empresa_id = $1", [
+        mundo.empresa,
+      ]);
+    await pagina.goto(`${mundo.url}/cuenta`);
+    await pagina.getByRole("link", { name: "Configuración", exact: true }).first().click();
+    await pagina.waitForURL(`${mundo.url}/configuracion`);
+    await pagina.waitForLoadState("networkidle");
+    const principal = pagina.getByRole("main");
+    await principal.getByText("Apagado", { exact: true }).waitFor();
+    expect(await principal.getByRole("button", { name: "Encender" }).isDisabled()).toBe(true);
+    await principal.getByText("Esta función no está incluida en el plan de la empresa.").waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+
+    // La plataforma se la da a la empresa: recién ahí el negocio puede encenderla.
+    await mundo.mundo.dueno.query(
+      `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
+       select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1`,
+      [mundo.empresa, "2020-01-01T00:00:00Z"],
+    );
+    await pagina.reload();
+    await pagina.waitForLoadState("networkidle");
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await principal.getByRole("button", { name: "Encender" }).dblclick();
+    await respuesta;
+    await principal.getByText("Encendido", { exact: true }).waitFor();
+    expect(await cambios()).toBe(1);
+
+    await principal.getByRole("button", { name: "Apagar" }).click();
+    await principal.getByText("Apagado", { exact: true }).waitFor();
+    expect(await cambios()).toBe(2);
+    expect(vigilante.tomar()).toEqual([]);
+  });
 });
