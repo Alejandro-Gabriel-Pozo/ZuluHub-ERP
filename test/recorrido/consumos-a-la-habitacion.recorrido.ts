@@ -238,7 +238,7 @@ describe.skipIf(base === null)("recorrido de cargar consumos a la habitación", 
     await pagina.waitForLoadState("networkidle");
     const menu = await abrirAreaDelMenu(pagina, "Ventas");
     await menu.getByRole("link", { name: "Política de cancelación", exact: true }).click();
-    await pagina.waitForURL("**/reservas/politica-de-cancelacion");
+    await pagina.waitForURL(`${mundo.url}/reservas/politica-de-cancelacion`);
     await pagina.waitForLoadState("networkidle");
     const dias = pagina.getByRole("textbox", { name: "Días antes de la entrada" });
     expect(await dias.first().inputValue()).toBe("2");
