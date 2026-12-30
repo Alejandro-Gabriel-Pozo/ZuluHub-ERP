@@ -4325,5 +4325,122 @@
     "fuente": {
       "decision": "DEC-IDE-006"
     }
+  },
+  "para_revisar.titulo": {
+    "porDefecto": "Para revisar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-008"
+    }
+  },
+  "para_revisar.tipo.stock_negativo": {
+    "porDefecto": "Existencia en negativo",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.lote_vencido": {
+    "porDefecto": "Mercadería vencida",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.efectivo_negativo": {
+    "porDefecto": "Efectivo bajo cero",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.sin_identificar": {
+    "porDefecto": "Sin identificar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.limite_superado": {
+    "porDefecto": "Límite de crédito superado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "para_revisar.tipo.medio_corregido": {
+    "porDefecto": "Cobro en efectivo cambiado a otro medio",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-016"
+    }
+  },
+  "para_revisar.vacio": {
+    "porDefecto": "No hay nada para revisar.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/para-revisar/textos-de-para-revisar.ts",
+        "nombre": "textosDeParaRevisar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-019"
+    }
+  },
+  "roles.accion.para_revisar.ver": {
+    "porDefecto": "Ver lo que hay para revisar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-AUD-018"
+    }
   }
 }

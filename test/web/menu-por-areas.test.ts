@@ -319,6 +319,15 @@ describe("la tabla real: lo declarado por pantalla", () => {
         "cierre.titulo",
       ],
       [
+        "para-revisar",
+        "ventas",
+        "caja",
+        "administracion",
+        "para_revisar.ver",
+        "/para-revisar",
+        "para_revisar.titulo",
+      ],
+      [
         "cuenta-corriente",
         "ventas",
         "caja",
@@ -1000,6 +1009,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
     "ingreso-de-dinero",
     "caja-fuerte",
     "cierre-del-dia",
+    "para-revisar",
     "cuenta-corriente",
     "cobrar-deuda",
     "salon",
@@ -1095,6 +1105,7 @@ describe("las claves de las filas salen de la tabla (E-5)", () => {
             ["pantalla", "ingreso-de-dinero", "/caja/ingreso-de-dinero", "caja.ingreso.titulo"],
             ["pantalla", "caja-fuerte", "/caja/caja-fuerte", "caja.fuerte.titulo"],
             ["pantalla", "cierre-del-dia", "/caja/cierre-del-dia", "cierre.titulo"],
+            ["pantalla", "para-revisar", "/para-revisar", "para_revisar.titulo"],
             [
               "pantalla",
               "cuenta-corriente",
