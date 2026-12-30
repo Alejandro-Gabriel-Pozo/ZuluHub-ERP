@@ -1131,6 +1131,33 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(await descontado(p)).toBe("2500.00");
   });
 
+  it("anular un consumo ya facturado en la estadía pide la nota de crédito y no escribe nada, ni repitiendo ni de a dos", async () => {
+    const p = await preparar();
+    valorDe(await emitir(p.alFacturar, p.entrada()));
+    const [ejemplar] = await m.filas("select id from ticket_ejemplar where ticket_id = $1", [
+      p.venta.ticketId,
+    ]);
+    const anular = () =>
+      m.casos.anularTicket(p.e.gerente, {
+        ticketId: p.venta.ticketId,
+        ejemplarBaseId: ejemplar?.["id"] as string,
+        ejemplarNuevoId: nuevoId(),
+        motivo: "Cargado a otra mesa",
+        claveIdempotencia: randomUUID(),
+        sucursalDeTrabajo: p.e.sucursal,
+      });
+    const rechazos = [...(await Promise.all([anular(), anular()])), await anular()];
+    expect(rechazos.map(error)).toEqual(Array(3).fill("CONSUMO_FACTURADO"));
+    expect(await m.filas("select estado from ticket where id = $1", [p.venta.ticketId])).toEqual([
+      { estado: "EMITIDO" },
+    ]);
+    expect(
+      await m.contar("select count(*) as n from cargo_de_folio where anula_cargo_id = $1", [
+        p.consumo,
+      ]),
+    ).toBe(0);
+  });
+
   it("dos facturas finales a la vez no descuentan lo mismo", async () => {
     for (let ronda = 0; ronda < 3; ronda += 1) {
       const p = await preparar();

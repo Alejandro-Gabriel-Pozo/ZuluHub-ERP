@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-193",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "PERMISOS",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Cerrar en $ 0 una mesa que ya se mostró con importe lo hace solo quien puede cambiar precios (gerente y administrador, delegable); el resto lee a quién pedírselo.",
+  "que_cambia": "SUPUESTO hasta que exista la autorización del 25/12 (DEC-AUD-009); es lo que el dueño exceptuó en A-113 p. 33. Sin permiso nuevo. Revertir: un PR.",
+  "donde": "Orquestador 30/12/2026 sobre el dictamen de Diseño del PR 1593; salon/casos-de-uso/cobro.ts"
+}

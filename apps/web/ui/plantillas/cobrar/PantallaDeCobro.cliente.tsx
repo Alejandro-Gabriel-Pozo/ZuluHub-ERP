@@ -2,10 +2,7 @@
 
 import { SucursalDelTotal } from "../../patrones/SucursalDelArmazon.cliente";
 import { useEffect, useId, useRef, useState } from "react";
-import type {
-  CodigoPublico,
-  ErrorPublico,
-} from "../../../../../src/capacidades/experiencia/respuesta";
+import type { ErrorPublico } from "../../../../../src/capacidades/experiencia/respuesta";
 import { MAXIMO_DE_COBROS_POR_TICKET } from "../../../../../src/primitivas/dinero/limites-de-cobro";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
@@ -21,7 +18,9 @@ import { FilaDeCobro } from "./FilaDeCobro.cliente";
 import { HojaDeDividirEnElCobro } from "./HojaDeDividirEnElCobro.cliente";
 import { LineaDelEstado } from "./LineaDelEstado";
 import { filasDelReparto } from "./modelo-de-reparto-en-el-cobro";
-import { RechazoDelCobro, ResumenDelCobro } from "./RechazoDelCobro.cliente";
+import { esElRechazoGenerico, RechazoDelCobro, ResumenDelCobro } from "./RechazoDelCobro.cliente";
+import { BotonDeCobrar } from "./BotonDeCobrar.cliente";
+import { esImporteEnCero } from "../venta/modelo-de-la-cuenta";
 import { confirmacionesDeLaVenta } from "./confirmaciones-de-la-venta";
 import { ResultadoDelCobro } from "./ResultadoDelCobro.cliente";
 import {
@@ -77,9 +76,11 @@ export function PantallaDeCobro({
   eleccion,
 }: PropsDePantallaDeCobro) {
   const medios = preparado.estado === "LISTO" ? preparado.opciones.medios : [];
+  // La mesa con total $ 0 no lleva medios de pago: se cierra con el aviso (DEC-VEN-192).
+  const aCero = cuentaExistente !== undefined && esImporteEnCero(total.monto);
   const [pagos, setPagos] = useState<readonly PagoEnEdicion[]>(() => {
     const inicial = medioInicial(medios);
-    return inicial === null ? [] : [pagoNuevo(nuevoId(), inicial.id, total.monto)];
+    return inicial === null || aCero ? [] : [pagoNuevo(nuevoId(), inicial.id, total.monto)];
   });
   const ids = useRef<{
     cuentaId: string;
@@ -171,7 +172,7 @@ export function PantallaDeCobro({
       pagos,
       medios: preparado.opciones.medios,
       vuelto: estado.vuelto,
-      confirmaciones: confirmacionesDeLaVenta(confirmoCero, confirmaElNegativo),
+      confirmaciones: confirmacionesDeLaVenta(confirmoCero || aCero, confirmaElNegativo),
       sinLineas: cuentaExistente !== undefined,
     });
     if (pedido !== null) enviar(pedido);
@@ -278,7 +279,7 @@ export function PantallaDeCobro({
                 />
               ))
             : null}
-          {preparado.estado === "LISTO" && pagos.length < MAXIMO_DE_COBROS_POR_TICKET ? (
+          {preparado.estado === "LISTO" && !aCero && pagos.length < MAXIMO_DE_COBROS_POR_TICKET ? (
             <Boton
               variante="secundaria"
               deshabilitado={congelado}
@@ -296,6 +297,7 @@ export function PantallaDeCobro({
             </Boton>
           ) : null}
           {preparado.estado === "LISTO" &&
+          !aCero &&
           dividirPorPorcentaje !== undefined &&
           cuentaExistente !== undefined ? (
             <Boton
@@ -327,16 +329,15 @@ export function PantallaDeCobro({
           <RevisarSiEntro value={revisar}>
             <AvisoDeEnvio operacion="cobro" envio={envio} />
           </RevisarSiEntro>
-          <Boton
-            ancho="completo"
+          <BotonDeCobrar
+            totalACero={aCero ? total.monto : null}
+            textos={textos}
             deshabilitado={preparado.estado !== "LISTO" || !estado.listo || envio.apagado}
             motivo={envio.motivoDelBoton}
             enviando={envio.enCurso}
-            textoEnviando={textos.enviando}
-            alTocar={alCobrar}
-          >
-            {textos.cobrar}
-          </Boton>
+            sinConexion={envio.bloqueado ? envio.motivoQueNoPuede : undefined}
+            alCobrar={alCobrar}
+          />
         </div>
       </>
     );
@@ -394,7 +395,3 @@ export function PantallaDeCobro({
     </section>
   );
 }
-
-/** El genérico al que el servidor traduce todo rechazo de negocio del cobro (`errores-de-cobrar.ts`): el único que la maqueta dibuja como «No se pudo cobrar». */
-const esElRechazoGenerico = (error: ErrorPublico): boolean =>
-  error.codigo === ("CAJA_ACCION_NO_PERMITIDA" satisfies CodigoPublico);

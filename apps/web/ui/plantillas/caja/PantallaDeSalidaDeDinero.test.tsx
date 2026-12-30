@@ -443,3 +443,65 @@ describe("el importe queda a la derecha", () => {
     importesAlLadoYALaDerecha();
   });
 });
+
+describe("Salida de dinero por cualquier medio (DEC-CAJ-166)", () => {
+  const MEDIOS = [
+    { medioDePagoId: "medio-ef", tipo: "EFECTIVO", nombre: null, cuentas: [] },
+    {
+      medioDePagoId: "medio-tr",
+      tipo: "TRANSFERENCIA",
+      nombre: null,
+      cuentas: [{ cuentaDeCobroId: "cuenta-1", nombre: "Banco Río" }],
+    },
+  ];
+  const conMedios = async (medios: typeof MEDIOS) => {
+    const { acciones, registrar } = armar();
+    await render(
+      <PantallaDeSalidaDeDinero
+        cajas={[CAJA]}
+        medios={medios}
+        categorias={CATEGORIAS}
+        categoriasConRubro={CON_RUBRO}
+        rubros={RUBROS}
+        puedeAdministrarRubros={false}
+        sucursales={SUCURSALES}
+        sucursalDeLaCajaId="suc-centro"
+        acciones={acciones}
+      />,
+    );
+    return registrar;
+  };
+  const registrarBoton = () => page.getByRole("button", { name: "Registrar salida" });
+
+  it("de entrada sale en efectivo, sin cuenta", async () => {
+    const registrar = await conMedios(MEDIOS);
+    await cargar();
+    await userEvent.click(registrarBoton());
+    expect(registrar.mock.calls[0]?.[0]).toMatchObject({
+      medioDePagoId: "medio-ef",
+      cuentaDeCobroId: null,
+    });
+  });
+
+  it("eligiendo transferencia y su cuenta, con doble toque sale una vez con ese medio", async () => {
+    const registrar = await conMedios(MEDIOS);
+    registrar.mockImplementation(() => new Promise(() => undefined));
+    await userEvent.selectOptions(page.getByLabelText("Medio"), "medio-tr");
+    await userEvent.selectOptions(page.getByLabelText("Cuenta de cobro"), "cuenta-1");
+    await cargar();
+    tocar(registrarBoton());
+    tocar(registrarBoton());
+    await vi.waitFor(() => {
+      expect(registrar).toHaveBeenCalledTimes(1);
+    });
+    expect(registrar.mock.calls[0]?.[0]).toMatchObject({
+      medioDePagoId: "medio-tr",
+      cuentaDeCobroId: "cuenta-1",
+    });
+  });
+
+  it("con un solo medio no hay nada que elegir", async () => {
+    await conMedios(MEDIOS.slice(0, 1));
+    expect(page.getByLabelText("Medio").elements()).toHaveLength(0);
+  });
+});
