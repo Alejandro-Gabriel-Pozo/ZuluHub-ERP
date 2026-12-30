@@ -20,4 +20,4 @@ ALTER TABLE public.clase_de_asiento DISABLE TRIGGER clase_de_asiento_solo_inserc
 DELETE FROM public.clase_de_asiento WHERE sentido = 'A_COBRAR' AND clase = 'SALDO_INICIAL';
 ALTER TABLE public.clase_de_asiento ENABLE TRIGGER clase_de_asiento_solo_insercion;
 ALTER TABLE clase_de_asiento FORCE ROW LEVEL SECURITY;
-DELETE FROM public.migracion WHERE archivo = '0277_saldo_inicial_del_cliente.sql';
+DELETE FROM public.migracion WHERE nombre = '0277_saldo_inicial_del_cliente.sql';
