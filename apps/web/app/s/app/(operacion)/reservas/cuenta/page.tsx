@@ -21,6 +21,7 @@ import { rutaDeLaCuenta } from "../../../../../../ui/plantillas/reservas/rutas-d
 import { anularSenaAccion } from "../../../acciones-de-anular-sena";
 import { devolverSenaAccion } from "../../../acciones-de-devolver-sena";
 import { pasarNochesAccion } from "../../../acciones-de-cuenta-de-estadia";
+import { resolverDeLaCuenta } from "./resolver-la-sena";
 
 const unico = (v: string | string[] | undefined): string => (typeof v === "string" ? v : "");
 
@@ -152,9 +153,21 @@ export default async function PaginaDeLaCuenta({
         devolver = hojaDe;
       }
     }
+    const resolver = await resolverDeLaCuenta(
+      contexto,
+      cuenta.cobros,
+      estadiaId,
+      rutaDeLaCuenta(estadiaId, unico(consulta["reserva"])),
+    );
     return conTitulo(
       cuenta.titulo,
-      <PantallaDeLaCuenta cuenta={cuenta} pasar={pasar} anular={anular} devolver={devolver} />,
+      <PantallaDeLaCuenta
+        cuenta={cuenta}
+        pasar={pasar}
+        anular={anular}
+        devolver={devolver}
+        resolver={resolver}
+      />,
     );
   });
 }

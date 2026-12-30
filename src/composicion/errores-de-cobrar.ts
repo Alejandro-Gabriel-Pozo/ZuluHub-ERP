@@ -131,6 +131,8 @@ export function traducirErrorDeCobrar(error: unknown): unknown {
       ? CON_NOTA_PARCIAL
       : CON_FACTURA_VIGENTE;
   }
+  // El consumo de habitación que ya está en la factura de la estadía: el mismo aviso aprobado (DEC-CAJ-153).
+  if (error === "CONSUMO_FACTURADO") return CON_FACTURA_VIGENTE;
   if (typeof error === "string" && INESPERADOS_DEL_MODULO.has(error)) return error;
   if (
     typeof error === "object" &&
