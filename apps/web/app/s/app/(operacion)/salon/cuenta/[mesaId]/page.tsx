@@ -1,3 +1,4 @@
+import { textosDeCobrar } from "../../../../../../../ui/plantillas/cobrar/textos-de-cobrar";
 import { LARGO_MAXIMO_DE_LA_EXPLICACION } from "../../../../../../../../../src/modulos/cierre/publico";
 import { errorDeCodigo } from "../../../../../../../../../src/capacidades/experiencia/respuesta";
 import { FranjaDelServicioDeLaPagina } from "../../../../../../../pantallas/franja-del-servicio";
@@ -95,6 +96,7 @@ export default async function PaginaDeLaMesa({ params }: PropsDePagina) {
             productos: venta.dato.productos,
             textos: textosDeLaVenta(),
             cotizar: cotizarElCarritoAccion,
+            textosDeCero: textosDeCobrar(),
             // Si la lectura de promociones falla, la mesa se arma igual sin ellas (no se apaga la venta por una lectura caída).
             ...(promociones?.ok === true
               ? {

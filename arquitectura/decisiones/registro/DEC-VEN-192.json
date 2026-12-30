@@ -1,0 +1,10 @@
+{
+  "id": "DEC-VEN-192",
+  "fecha": "2026-12-29",
+  "quien": "dueño",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Una mesa en $ 0 se puede cerrar con aviso; queda registrada con quién y cuándo y el stock se descuenta una vez.",
+  "que_cambia": "Antes «Cobrar» quedaba apagado. Pide los permisos de siempre; la autorización por cuenta mostrada del 25/12 (DEC-AUD-009) sigue sin construir. Revertir: un PR.",
+  "donde": "autorizaciones-del-dueno.md, A-113 (29/12/2026), punto 33 «a»"
+}
