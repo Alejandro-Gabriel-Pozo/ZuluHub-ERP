@@ -1,4 +1,5 @@
 import { PARAMETROS_DE_STOCK } from "./respuesta-de-stock";
+import { PARAMETROS_DE_VENTAS } from "./respuesta-de-ventas";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import "../../../test/propiedades/configuracion";
@@ -84,7 +85,8 @@ describe("propiedades del traductor de respuestas", () => {
               Object.hasOwn(PARAMETROS_DE_CAJA, codigo) ||
               Object.hasOwn(PARAMETROS_DE_SALON, codigo) ||
               Object.hasOwn(PARAMETROS_DE_FISCAL, codigo) ||
-              Object.hasOwn(PARAMETROS_DE_STOCK, codigo)
+              Object.hasOwn(PARAMETROS_DE_STOCK, codigo) ||
+              Object.hasOwn(PARAMETROS_DE_VENTAS, codigo)
               ? "CATALOGO_ACCION_NO_PERMITIDA"
               : codigo,
           );
