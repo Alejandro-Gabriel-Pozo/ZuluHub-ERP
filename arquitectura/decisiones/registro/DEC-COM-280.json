@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "El período del gasto, para los informes, puede ser anterior o posterior al comprobante: avisa y deja cargar. Mover el gasto no mueve el IVA.",
-  "que_cambia": "El período del IVA no cambia: va del mes del comprobante al actual (DEC-COM-056). Sin construir.",
+  "que_cambia": "Construido en la migración 0334: campo aparte en el gasto, que usan los informes. El período del IVA no cambia: va del mes del comprobante al actual (DEC-COM-056).",
   "donde": "Dueño 29/12/2026, acta A-117, punto 56."
 }
