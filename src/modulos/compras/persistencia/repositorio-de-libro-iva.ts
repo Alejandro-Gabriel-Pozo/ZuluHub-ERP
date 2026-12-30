@@ -14,7 +14,7 @@ import type { ComprasDb } from "./esquema";
 import { esUuid } from "./filas";
 
 /**
- * La lectura del Libro IVA Compras (PR-LIVA-1). SOLO LEE `comprobante_de_proveedor`, `importe_por_alicuota` y `tributo_de_comprobante`; no hay tabla ni columna nuevas. Toda consulta filtra por la
+ * La lectura del Libro IVA Compras (PR-LIVA-1). SOLO LEE `comprobante_de_proveedor`, `importe_por_alicuota`, `tributo_de_comprobante` y `confirmacion_fiscal_de_comprobante` (0335). Toda consulta filtra por la
  * empresa. El alcance de sucursales NO se filtra acá: el libro es del CUIT de la empresa y quien lo pide tiene que tener alcance sobre TODAS (lo exige la consulta antes de leer).
  *
  * Qué comprobantes entran: los de clase FACTURA, NOTA_DE_DEBITO y NOTA_DE_CREDITO (los `SIN_COMPROBANTE` no) cuyo mes de período cae en el rango, MÁS los ya anulados cuya anulación cae en el rango
@@ -60,8 +60,11 @@ function comprobantesDelLibro(empresa: string, rango: RangoDelLibro) {
     select c.*,
            date_trunc('month', coalesce(c.periodo, c.fecha_del_comprobante, c.fecha_negocio))::date between ${desde}::date and ${hasta}::date as en_su_mes,
            (c.estado = 'ANULADO' and c.anulado_en is not null
-             and date_trunc('month', c.anulado_en at time zone ${ZONA_DE_ARGENTINA})::date between ${desde}::date and ${hasta}::date) as anulado_en_el_rango
+             and date_trunc('month', c.anulado_en at time zone ${ZONA_DE_ARGENTINA})::date between ${desde}::date and ${hasta}::date) as anulado_en_el_rango,
+           f.periodo as confirmacion_periodo, f.credito_fiscal as confirmacion_credito, f.confirmado_en as confirmacion_en,
+           coalesce(f.credito_fiscal <> 0 and f.periodo between ${desde}::date and ${hasta}::date, false) as confirmado_en_el_rango
       from comprobante_de_proveedor c
+      left join confirmacion_fiscal_de_comprobante f on f.empresa_id = c.empresa_id and f.comprobante_id = c.id
      where c.empresa_id = ${empresa}::uuid
        and c.clase in (${sql.join(CLASES_DEL_LIBRO.map((c) => sql.lit(c)))})
        and c.tipo is not null`;
@@ -72,7 +75,8 @@ export function crearRepositorioDeLibroIva(db: Kysely<ComprasDb>): RepositorioDe
     async contar(empresa, rango) {
       const { rows } = await sql<{ filas: number }>`
         with c as (${comprobantesDelLibro(empresa, rango)})
-        select (count(*) filter (where en_su_mes) + count(*) filter (where anulado_en_el_rango))::int as filas
+        select (count(*) filter (where en_su_mes) + count(*) filter (where anulado_en_el_rango)
+                 + count(*) filter (where confirmado_en_el_rango))::int as filas
           from c`.execute(db);
       return rows[0]?.filas ?? 0;
     },
@@ -101,14 +105,18 @@ export function crearRepositorioDeLibroIva(db: Kysely<ComprasDb>): RepositorioDe
         estado: string;
         anulado_en: Date | null;
         motivo_de_anulacion: string | null;
+        confirmacion_periodo: string | null;
+        confirmacion_credito: string | null;
+        confirmacion_en: Date | null;
       }>`
         with c as (${comprobantesDelLibro(empresa, rango)})
         select id, clase, tipo, punto_de_venta, numero, fecha_del_comprobante::text as fecha_del_comprobante, fecha_negocio::text as fecha_negocio,
                periodo::text as periodo, naturaleza, proveedor_cuit, proveedor_razon_social, neto_gravado::text as neto_gravado, no_gravado::text as no_gravado,
                exento::text as exento, iva::text as iva, tributos_total::text as tributos_total, credito_fiscal_computable::text as credito_fiscal_computable,
-               total_calculado::text as total_calculado, estado, anulado_en, motivo_de_anulacion
+               total_calculado::text as total_calculado, estado, anulado_en, motivo_de_anulacion,
+               confirmacion_periodo::text as confirmacion_periodo, confirmacion_credito::text as confirmacion_credito, confirmacion_en
           from c
-         where (en_su_mes or anulado_en_el_rango) and ${siguientes}
+         where (en_su_mes or anulado_en_el_rango or confirmado_en_el_rango) and ${siguientes}
          order by id
          limit ${limite}::integer`.execute(db);
       if (rows.length === 0) return [];
@@ -175,6 +183,16 @@ export function crearRepositorioDeLibroIva(db: Kysely<ComprasDb>): RepositorioDe
           estado: f.estado,
           anuladoEn: f.anulado_en,
           motivoDeAnulacion: f.motivo_de_anulacion,
+          confirmacion:
+            f.confirmacion_periodo === null ||
+            f.confirmacion_credito === null ||
+            f.confirmacion_en === null
+              ? null
+              : {
+                  periodo: f.confirmacion_periodo,
+                  creditoFiscal: f.confirmacion_credito,
+                  confirmadoEn: f.confirmacion_en,
+                },
         };
       });
     },

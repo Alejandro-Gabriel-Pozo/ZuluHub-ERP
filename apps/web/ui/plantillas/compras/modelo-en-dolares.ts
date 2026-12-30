@@ -11,6 +11,17 @@ export const faltaUnoDeLosDos = (dolares: EnDolaresEscrito): boolean =>
   esCero(dolares.totalOriginal) ||
   esCero(dolares.cotizacion);
 
+/** Cuál de los dos campos hay que completar; ninguno si la factura no está en dólares o ya están los dos. */
+export function loQueFaltaEnDolares(
+  dolares: EnDolaresEscrito,
+): Readonly<{ totalOriginal: boolean; cotizacion: boolean }> {
+  const falta = faltaUnoDeLosDos(dolares);
+  return {
+    totalOriginal: falta && (dolares.totalOriginal === "" || esCero(dolares.totalOriginal)),
+    cotizacion: falta && (dolares.cotizacion === "" || esCero(dolares.cotizacion)),
+  };
+}
+
 /** Lo que sale en el pedido: los dos o nada. */
 export const enDolaresParaElServidor = (
   dolares: EnDolaresEscrito,

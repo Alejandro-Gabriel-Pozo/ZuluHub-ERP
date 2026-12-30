@@ -287,15 +287,20 @@ describe.skipIf(base === null)("compras: crédito fiscal por fecha del comproban
     expect(await listaDeControl(m.e.empresa)).toEqual([gasto, factura]);
   });
 
-  it("falla cerrado: sin condición determinable a la fecha del comprobante, FECHA_ANTERIOR_A_LOS_DATOS_FISCALES y cero escrituras", async () => {
+  it("antes de la primera versión, la factura y el gasto se cargan marcados sin crédito fiscal (DEC-COM-272)", async () => {
     c.fijarLineaDeCondiciones(ENERO_RI_MARZO_MONO);
     const m = await armar();
-    const antes = await conteo(m);
-    expect(codigo(await cargarFactura(m, "2025-12-15"))).toBe(
-      "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
-    );
-    expect(codigo(await cargarGasto(m, "2025-12-15"))).toBe("FECHA_ANTERIOR_A_LOS_DATOS_FISCALES");
-    expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
+    expect(codigo(await cargarFactura(m, "2025-12-15"))).toBe("ok");
+    expect(codigo(await cargarGasto(m, "2025-12-15"))).toBe("ok");
+    expect(
+      await c.filas(
+        "select datos_fiscales_sin_confirmar as marca, credito_fiscal_computable::text as credito from comprobante_de_proveedor where empresa_id = $1",
+        [m.e.empresa],
+      ),
+    ).toEqual([
+      { marca: true, credito: "0.00" },
+      { marca: true, credito: "0.00" },
+    ]);
   });
 
   it("una factura B no pide condición ni control, y un motivo que venga se rechaza", async () => {
@@ -609,15 +614,17 @@ describe.skipIf(base === null)("compras: crédito fiscal por fecha del comproban
       expect(await fila(deB)).toMatchObject({ credito: "0.00", condicion: MONO });
     });
 
-    it("sin versión confirmada a la fecha del comprobante (solo una posterior): FECHA_ANTERIOR_A_LOS_DATOS_FISCALES y cero escrituras", async () => {
+    it("sin versión confirmada a la fecha del comprobante (solo una posterior): se carga marcada y sin crédito (DEC-COM-272)", async () => {
       c.usarLaCondicionReal(true);
       const m = await armar();
       await sembrarVersion(m, 1, RI, "2026-06-01T03:00:00Z", "2026-05-20T12:00:00Z");
-      const antes = await conteo(m);
-      expect(codigo(await cargarFactura(m, "2026-02-10"))).toBe(
-        "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
-      );
-      expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
+      expect(codigo(await cargarFactura(m, "2026-02-10"))).toBe("ok");
+      expect(
+        await c.filas(
+          "select datos_fiscales_sin_confirmar as marca, credito_fiscal_computable::text as credito from comprobante_de_proveedor where empresa_id = $1",
+          [m.e.empresa],
+        ),
+      ).toEqual([{ marca: true, credito: "0.00" }]);
     });
 
     it("concurrencia: cargar una nota mientras se confirma una versión de datos fiscales deja un resultado coherente (con una versión o con la otra), nunca un estado a medias", async () => {

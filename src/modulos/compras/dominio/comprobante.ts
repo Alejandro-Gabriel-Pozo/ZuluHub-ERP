@@ -157,7 +157,8 @@ export type EntradaDeComprobante = Readonly<{
   tributos?: readonly EntradaDeTributo[];
   totalSegunFactura: string;
   /** La condición de la empresa frente al IVA, o `null` si no se pudo leer: con IVA discriminado (una A) hace falta (`CONDICION_DE_IVA_NO_DISPONIBLE`). */
-  condicionDeLaEmpresa: CondicionDeIvaDeLaEmpresa | null;
+  /** `SIN_CONFIRMAR`: la empresa no tiene datos fiscales confirmados para esa fecha (DEC-COM-272): se carga igual y sin crédito fiscal. */
+  condicionDeLaEmpresa: CondicionDeIvaDeLaEmpresa | "SIN_CONFIRMAR" | null;
   /** El IVA tal como está impreso en el papel, por alícuota (solo en un comprobante que lo discrimina); sin él, rige el calculado. */
   ivaImpreso?: EntradaDeIvaImpreso | null | undefined;
 }>;

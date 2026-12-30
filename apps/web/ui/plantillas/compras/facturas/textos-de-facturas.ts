@@ -12,6 +12,8 @@ export type TextosDeFacturas = Readonly<{
   proveedor: string;
   recepcion: string;
   totalSegunLaFactura: string;
+  totalEnDolares: string;
+  cotizacion: string;
   conciliar: string;
   validarConciliacion: string;
   facturado: string;
@@ -50,6 +52,8 @@ export function textosDeFacturas(): TextosDeFacturas {
     proveedor: texto({}, "compras.compra.proveedor"),
     recepcion: texto({}, "compras.recepcion.recepcion"),
     totalSegunLaFactura: texto({}, "compras.factura.total_segun_la_factura"),
+    totalEnDolares: texto({}, "compras.factura.total_en_dolares"),
+    cotizacion: texto({}, "compras.factura.cotizacion"),
     conciliar: texto({}, "compras.conciliacion.conciliar"),
     validarConciliacion: texto({}, "compras.conciliacion.validar_conciliacion"),
     facturado: texto({}, "compras.conciliacion.facturado"),

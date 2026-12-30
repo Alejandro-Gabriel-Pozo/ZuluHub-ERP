@@ -94,6 +94,9 @@ export function PantallaDeFichaDeCompra({
             <span>{f.factura.rotuloDelTotal}</span>
             <span className={estilos["importe"]}>{f.factura.total}</span>
           </p>
+          {f.factura.enDolares === null ? null : (
+            <p className={estilos["suave"]}>{f.factura.enDolares}</p>
+          )}
         </section>
       )}
       {f.pagos.length === 0 ? null : (

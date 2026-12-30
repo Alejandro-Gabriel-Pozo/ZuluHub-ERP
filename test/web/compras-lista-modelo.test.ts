@@ -287,6 +287,7 @@ describe("la ficha de una compra", () => {
       fechas: "31/10/2026 · Vence 30/11/2026",
       rotuloDelTotal: "Total",
       total: "$ 29.225.040,00",
+      enDolares: null,
     });
   });
 
