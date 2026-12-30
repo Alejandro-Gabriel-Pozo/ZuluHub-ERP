@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
 import { crearManejadorDeAplicarNotaDeCredito } from "../../src/composicion/notas-de-credito-a-cuenta";
-import type { ComprobanteId } from "../../src/primitivas/identificadores/marca";
+import type { ComprobanteId } from "../../src/modulos/fiscal/publico";
 import { EmisionFalsa } from "../utilidades/emision-falsa";
 import { renglon } from "../utilidades/facturacion";
 import { crearBaseAparte } from "./entorno";
