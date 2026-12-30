@@ -593,7 +593,7 @@ describe.skipIf(base === null)("compras: pedido de pago a Administración", () =
       return { m, factura, pedidoId: p?.pedidoId ?? "" };
     };
     const envios = (m: MundoDePagos) =>
-      c.dueno.query(
+      c.dueno.query<{ resultado: string; message_id: string | null; motivo: string | null }>(
         "select resultado, message_id, motivo from envio_de_pedido where empresa_id = $1 order by intento",
         [m.e.empresa],
       );
