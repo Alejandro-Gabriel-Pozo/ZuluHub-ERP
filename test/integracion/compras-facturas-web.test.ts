@@ -7,9 +7,9 @@ import {
   fichaDeLaFactura,
   listarLasFacturas,
   registrarLaFactura,
-  tomarElCostoDeLaFactura,
   type DependenciasDeFacturasWeb,
 } from "../../src/composicion/facturas-web";
+import { tomarElCostoDeLaFactura } from "../../src/composicion/costo-de-lo-recibido-web";
 import {
   confirmarLaRecepcion,
   registrarLaRecepcion,
@@ -664,6 +664,7 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
           recibida: "1000.0000",
           estado: "SE_PUEDE_TOMAR",
           precioNeto: "1.000000",
+          correccionesVistas: 0,
         },
       ]);
       const hecho = dato(await tomar(x, recepcion));

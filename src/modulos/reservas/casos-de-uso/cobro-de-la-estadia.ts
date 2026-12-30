@@ -17,6 +17,7 @@ import {
 import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia, saldoDeLaEstadia, superaElSaldo } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
+import { cobrosDeSenaDeLaEstadiaEnTx } from "../consultas/cobros-en-tx";
 import type { ErrorDeReservas } from "./errores";
 import type { MedioDelCobro, SenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
@@ -134,13 +135,12 @@ export function armarRegistrarCobroDeEstadia<Tx extends TxDeCobroDeReservas, E>(
           const sinPasar = (
             await tx.renglonesPactados.vigentes(contexto.empresaId, estadia.id)
           ).filter((r) => r.liquidacionId === null);
-          const cobrados: string[] = [];
-          for (const c of await tx.cobrosDeEstadia.deLaEstadia(contexto.empresaId, estadia.id)) {
-            if (c.anulado) continue;
-            const ingreso = await tx.movimientosDeDinero.obtener(contexto.empresaId, c.ingresoId);
-            if (ingreso === null) throw new Error("un cobro sin su ingreso de dinero");
-            cobrados.push(importeATexto(ingreso.importe));
-          }
+          // Lo que sigue cobrado: sin lo anulado y sin lo devuelto (la misma regla que lee la facturación).
+          const vigentes = await cobrosDeSenaDeLaEstadiaEnTx(tx, contexto, {
+            estadiaId: estadia.id,
+            sucursalId: estadia.sucursalId,
+          });
+          const cobrados = (vigentes ?? []).map((c) => c.total.monto);
           const saldo = saldoDeLaEstadia(enLaCuenta, sinPasar, cobrados);
           const sena = await d.sena.registrarEnTx(tx, contexto, persona, {
             clave: id,
