@@ -190,20 +190,6 @@ export const DATOS_DE_PRODUCTOS = {
     ponerPor: ["articulos.controlar", "articulos.dejar_de_controlar"],
     requiere: { modulo: "stock", estadoDeEmpresa: ["ACTIVE"] },
   },
-  "control-de-lote-de-producto": {
-    // Es el control de lote activo del artículo de stock del producto (`control_de_lote`, módulo `stock`).
-    ficha: "src/modulos/stock/casos-de-uso/lotes.ts",
-    propositos: [
-      {
-        para: "Si el stock de este producto se lleva por lote, con vencimiento.",
-        fuente:
-          "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md, fila del 17/11/2026 (STK-3: «el control de lote y vencimiento se marca con un tilde en la ficha del producto»); DEC-STK-005",
-      },
-    ],
-    consumidores: [FICHA_DE_PRODUCTO],
-    ponerPor: ["lotes.controlar", "lotes.dejar_de_controlar"],
-    requiere: { modulo: "stock", estadoDeEmpresa: ["ACTIVE"] },
-  },
   "seccion-de-carta-de-producto": {
     // Una referencia a una sección activa de la carta de la empresa (no hay primitiva de texto: la fuente de las opciones es la consulta de secciones del catálogo).
     ficha: "src/modulos/carta/casos-de-uso/secciones.ts",
