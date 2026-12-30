@@ -36,6 +36,28 @@ const LOTE_APROBADO = {
     "arquitectura/decisiones/registro/DEC-STK-007.json; Pedernal-docs 11-especificaciones/dia-uno-stock-inventario-de-textos-2026-11-25.md (L-02 y L-03)",
 } as const;
 const USO = "FormularioDeMovimiento.cliente.tsx";
+const FECHA_PASADA = {
+  decidio: "el dueño, 29/12/2026 (punto 58; DEC-STK-042)",
+  donde: "arquitectura/decisiones/registro/DEC-STK-042.json",
+} as const;
+const PARECIDA = {
+  decidio: "el dueño, 29/12/2026 (punto 60; DEC-STK-036)",
+  donde: "arquitectura/decisiones/registro/DEC-STK-036.json",
+} as const;
+const REDACCION = {
+  decidio: "por delegación del dueño el orquestador aceptó la redacción (DEC-STK-045)",
+  donde: "arquitectura/decisiones/registro/DEC-STK-045.json",
+} as const;
+/** La fecha de una Entrada o una Salida y sus avisos (no frenan). */
+const DE_LA_CARGA_A_MANO = {
+  "stock.formulario.fecha": { usos: [USO], fuente: REDACCION },
+  "stock.carga_a_mano.fecha_pasada": { usos: ["aviso de fecha pasada"], fuente: FECHA_PASADA },
+  "stock.carga_a_mano.conteo_posterior": {
+    usos: ["aviso de fecha pasada con un conteo posterior"],
+    fuente: FECHA_PASADA,
+  },
+  "stock.lote_vencido.corregir": { usos: ["aviso de fecha pasada (botón)"], fuente: FECHA_PASADA },
+} as const;
 const COMUNES = {
   "stock.accion.cantidad": { usos: [USO], fuente: MAQUETA },
   "stock.accion.registrar": { usos: [USO + " (botón)"], fuente: MAQUETA },
@@ -72,6 +94,15 @@ export const FICHA_DE_ENTRADA = {
       fuente: MAQUETA,
     },
     "catalogo.campo.opcional": { usos: [USO + " (ayuda del costo)"], fuente: YA_APROBADO },
+    ...DE_LA_CARGA_A_MANO,
+    "stock.carga_a_mano.parecida": { usos: ["aviso de entrada parecida"], fuente: REDACCION },
+    "stock.carga_a_mano.suman_solos": { usos: ["aviso de entrada parecida"], fuente: PARECIDA },
+    "stock.lote_vencido.cargar": { usos: ["botón del aviso de la carga"], fuente: PARECIDA },
+    "compras.recepcion.recibir": {
+      usos: ["acceso del aviso de entrada parecida"],
+      fuente: PARECIDA,
+    },
+    "ventas.tickets.menu": { usos: ["acceso del aviso de entrada parecida"], fuente: PARECIDA },
     // Entrada con lote (STK-E2b, FP-STK-15; DEC-STK-007): solo de un artículo controlado por lote. «Lote» (L-02) y «Vence» (L-03) ya estaban aprobados.
     "lotes.lote.lote": {
       usos: [USO + " (rótulo del lote de una ENTRADA de un artículo controlado por lote)"],
@@ -107,6 +138,11 @@ export const FICHA_DE_SALIDA = {
     "stock.accion.articulo": { usos: [USO], fuente: NUEVOS },
     "stock.accion.motivo": { usos: [USO], fuente: MAQUETA },
     "stock.accion.detalle": { usos: [USO], fuente: MAQUETA },
+    ...DE_LA_CARGA_A_MANO,
+    "stock.carga_a_mano.registrar_igual": {
+      usos: ["botón del aviso de la carga"],
+      fuente: REDACCION,
+    },
     "stock.error.control_avisa": {
       usos: [
         "el servidor avisa que va a quedar en negativo (nivel «Avisar»): «Registrar» reenvía confirmando con la misma clave; con «Permitir» no aparece nunca",

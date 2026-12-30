@@ -29,7 +29,7 @@ describe("los importes de un rechazo", () => {
   });
 
   it("cada marcador de un texto de rechazo está clasificado como plata o como otra cosa", () => {
-    const otraCosa = new Set(["fecha", "lugar", "numero", "plato", "permiso"]);
+    const otraCosa = new Set(["fecha", "lugar", "numero", "plato", "permiso", "cantidadDeStock"]);
     const sinClasificar = Object.values(CODIGOS_PUBLICOS).flatMap((d) => {
       const texto = (CATALOGO_DE_TEXTOS as Record<string, { porDefecto: string } | undefined>)[
         d.clave
