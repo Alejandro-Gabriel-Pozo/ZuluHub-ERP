@@ -276,6 +276,15 @@ export function casosDeDevolverElCobroDeEstadia(): void {
         ),
       ).toBe("SENA_YA_APLICADA");
       expect(await retenido(devuelta)).toBe("90.00");
+      // La base lo frena por sí misma, sin depender del libro ni del caso de uso.
+      await expect(
+        m.dueno.query(
+          `insert into anulacion_de_cobro_de_reserva (id, empresa_id, sucursal_id, estadia_id, cobro_id, motivo, anulado_por, anulado_en)
+           select uuidv7(), empresa_id, sucursal_id, estadia_id, cobro_id, 'x', devuelto_por, devuelto_en
+             from devolucion_de_cobro_de_reserva where cobro_id = $1`,
+          [devuelta.cobroId],
+        ),
+      ).rejects.toMatchObject({ constraint: "anulacion_de_cobro_de_reserva_con_devoluciones" });
     });
 
     it("no devuelve quien no tiene el permiso, ni otra empresa, ni con otra estadía, ni sin motivo", async () => {

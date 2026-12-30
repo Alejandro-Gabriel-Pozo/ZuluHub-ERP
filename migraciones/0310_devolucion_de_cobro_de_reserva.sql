@@ -112,6 +112,19 @@ BEGIN
 END
 $$;
 
+-- Con algo devuelto no se anula: la anulación saca el cobro entero de lo cobrado y la devolución seguiría restando, dos veces. La salida es devolver el resto.
+CREATE FUNCTION anulacion_de_sena_devuelta() RETURNS trigger LANGUAGE plpgsql
+  SET search_path = pg_catalog, public, pg_temp AS
+$$
+BEGIN
+  PERFORM 1 FROM public.estadia e WHERE e.id = NEW.estadia_id AND e.empresa_id = NEW.empresa_id FOR UPDATE;
+  IF EXISTS (SELECT 1 FROM public.devolucion_de_cobro_de_reserva d WHERE d.empresa_id = NEW.empresa_id AND d.cobro_id = NEW.cobro_id) THEN
+    RAISE EXCEPTION 'no se anula una seña con devoluciones' USING ERRCODE = '23514', CONSTRAINT = 'anulacion_de_cobro_de_reserva_con_devoluciones';
+  END IF;
+  RETURN NEW;
+END
+$$;
+
 -- El tope de 0288, sin lo devuelto.
 CREATE OR REPLACE FUNCTION cobro_de_reserva_verificar_tope() RETURNS trigger LANGUAGE plpgsql
   SET search_path = pg_catalog, public, pg_temp AS
@@ -138,6 +151,8 @@ BEGIN
 END
 $$;
 
+-- El nombre lo hace correr antes que `anulacion_de_cobro_de_reserva_alta` (los disparadores van en orden alfabético).
+CREATE TRIGGER anulacion_con_devoluciones BEFORE INSERT ON anulacion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION anulacion_de_sena_devuelta();
 CREATE TRIGGER factura_de_sena_devuelta BEFORE INSERT ON factura_de_sena FOR EACH ROW EXECUTE FUNCTION factura_de_sena_devuelta();
 CREATE TRIGGER devolucion_de_cobro_de_reserva_alta BEFORE INSERT ON devolucion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION devolucion_de_cobro_de_reserva_validar_alta();
 CREATE TRIGGER devolucion_de_cobro_de_reserva_solo_insercion BEFORE UPDATE ON devolucion_de_cobro_de_reserva FOR EACH ROW EXECUTE FUNCTION solo_insercion();
@@ -145,7 +160,7 @@ CREATE TRIGGER devolucion_de_cobro_de_reserva_sin_borrado BEFORE DELETE ON devol
 CREATE TRIGGER devolucion_de_cobro_de_reserva_sin_truncate BEFORE TRUNCATE ON devolucion_de_cobro_de_reserva FOR EACH STATEMENT EXECUTE FUNCTION sin_borrado();
 
 REVOKE ALL ON devolucion_de_cobro_de_reserva FROM PUBLIC;
-REVOKE ALL ON FUNCTION devolucion_de_cobro_de_reserva_validar_alta(), factura_de_sena_devuelta() FROM PUBLIC;
+REVOKE ALL ON FUNCTION devolucion_de_cobro_de_reserva_validar_alta(), factura_de_sena_devuelta(), anulacion_de_sena_devuelta() FROM PUBLIC;
 GRANT SELECT ON devolucion_de_cobro_de_reserva TO pedernal_app;
 GRANT INSERT (id, empresa_id, sucursal_id, estadia_id, cobro_id, movimiento_de_dinero_id, asiento_id, motivo, huella, devuelto_por, devuelto_en) ON devolucion_de_cobro_de_reserva TO pedernal_app;
 

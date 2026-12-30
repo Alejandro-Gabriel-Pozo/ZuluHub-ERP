@@ -45,6 +45,8 @@ BEGIN
 END
 $$;
 DROP FUNCTION public.factura_de_sena_devuelta();
+DROP TRIGGER anulacion_con_devoluciones ON public.anulacion_de_cobro_de_reserva;
+DROP FUNCTION public.anulacion_de_sena_devuelta();
 DROP TABLE public.devolucion_de_cobro_de_reserva;
 DROP FUNCTION public.devolucion_de_cobro_de_reserva_validar_alta();
 ALTER TABLE public.clase_de_asiento DISABLE TRIGGER clase_de_asiento_solo_insercion;

@@ -47,4 +47,5 @@ export const ERRORES_DE_COBRO_POR_RESTRICCION: Readonly<Record<string, string>> 
   devolucion_de_cobro_de_reserva_libro: "NO_TRADUCIDA",
   devolucion_de_cobro_de_reserva_con_factura: "NO_TRADUCIDA",
   factura_de_sena_cobro_devuelto: "NO_TRADUCIDA",
+  anulacion_de_cobro_de_reserva_con_devoluciones: "NO_TRADUCIDA",
 };
