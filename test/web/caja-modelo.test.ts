@@ -270,7 +270,7 @@ describe("resumen de la última sesión", () => {
         titulo: "Efectivo",
         cuenta: null,
         principal: "$ 50.800,00",
-        secundaria: "Esperado $ 50.900,00 · Diferencia -$ 100,00",
+        secundaria: "Esperado $\u00a050.900,00 · Diferencia -$\u00a0100,00",
         tonoDeLaDiferencia: "peligro",
       },
       {
@@ -278,7 +278,7 @@ describe("resumen de la última sesión", () => {
         titulo: "Tarjeta de débito",
         cuenta: "Posnet 1",
         principal: "$ 52.300,00",
-        secundaria: "Esperado $ 52.300,00 · Diferencia $ 0,00",
+        secundaria: "Esperado $\u00a052.300,00 · Diferencia $\u00a00,00",
         tonoDeLaDiferencia: null,
       },
       {
@@ -286,7 +286,7 @@ describe("resumen de la última sesión", () => {
         titulo: "QR",
         cuenta: "Sin cuenta",
         principal: "Conforme",
-        secundaria: "Esperado $ 9.500,00",
+        secundaria: "Esperado $\u00a09.500,00",
         tonoDeLaDiferencia: null,
       },
       {
@@ -294,7 +294,7 @@ describe("resumen de la última sesión", () => {
         titulo: "Tarjeta de débito",
         cuenta: "Sin cuenta",
         principal: "Sin declarar",
-        secundaria: "Esperado $ 1,00",
+        secundaria: "Esperado $\u00a01,00",
         tonoDeLaDiferencia: null,
       },
     ]);
