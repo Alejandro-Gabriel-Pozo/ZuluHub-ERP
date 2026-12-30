@@ -13,6 +13,10 @@ describe("códigos públicos de stock", () => {
       STOCK_CONTROL_AVISA: "stock.error.control_avisa",
       STOCK_LOTE_VENCIDO_AVISA: "stock.lote_vencido.titulo",
       STOCK_YA_HAY_EXISTENCIA: "stock.carga.ya_hay_existencia",
+      STOCK_FECHA_PASADA_AVISA: "stock.carga_a_mano.fecha_pasada",
+      STOCK_CONTEO_POSTERIOR_AVISA: "stock.carga_a_mano.conteo_posterior",
+      STOCK_ENTRADA_PARECIDA_AVISA: "stock.carga_a_mano.parecida",
+      STOCK_FECHA_FUERA_DE_RANGO: "stock.error.fecha_fuera_de_rango",
       STOCK_TRANSFERENCIA_AL_MISMO_DEPOSITO: "stock.error.transferencia_al_mismo_deposito",
       STOCK_DETALLE_REQUERIDO: "stock.error.detalle_requerido",
       STOCK_CANTIDAD_INVALIDA: "stock.error.cantidad_invalida",
@@ -26,6 +30,7 @@ describe("códigos públicos de stock", () => {
       STOCK_VENCIMIENTO_PASADO: "stock.error.vencimiento_pasado",
       STOCK_LOTE_CON_OTRA_FECHA: "stock.error.lote_con_otra_fecha",
       STOCK_SIN_DEPOSITO_DE_VENTA: "stock.error.sin_deposito_de_venta",
+      STOCK_PENDIENTE_YA_RESUELTO: "stock.error.pendiente_ya_resuelto",
       STOCK_ACCION_NO_PERMITIDA: "stock.error.sin_permiso",
     });
     const textos = {
@@ -46,6 +51,7 @@ describe("códigos públicos de stock", () => {
       "stock.error.lote_con_otra_fecha":
         "Ese lote ya está cargado con otra fecha de vencimiento. Para cambiarla, usá Corregir.",
       "stock.error.sin_deposito_de_venta": "Falta un depósito de venta.",
+      "stock.error.pendiente_ya_resuelto": "Ya estaba resuelto",
       "stock.error.sin_permiso": "Esta acción no está permitida",
     } as const;
     for (const [clave, texto] of Object.entries(textos)) {
@@ -62,7 +68,13 @@ describe("códigos públicos de stock", () => {
         estadoHttp: 422,
       });
       // El aviso de lote vencido lleva la fecha: sin ella cierra con el genérico (su texto exacto se prueba en `errores-de-stock.test.ts`).
-      if (codigo !== "STOCK_LOTE_VENCIDO_AVISA") {
+      const conDatos = [
+        "STOCK_LOTE_VENCIDO_AVISA",
+        "STOCK_CONTEO_POSTERIOR_AVISA",
+        "STOCK_ENTRADA_PARECIDA_AVISA",
+        "STOCK_FECHA_FUERA_DE_RANGO",
+      ];
+      if (!conDatos.includes(codigo)) {
         expect(errorDeCodigo(codigo as keyof typeof CLAVES_DE_ERRORES_DE_STOCK)).toEqual({
           codigo,
           clave,

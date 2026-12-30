@@ -59,6 +59,20 @@ export type FilaDeLaListaParaLaPantalla = Readonly<{
   motivoDeAnulacion: string | null;
   reemplazadaPor: ReferenciaParaLaPantalla | null;
   sobreLaFactura: ReferenciaParaLaPantalla | null;
+  sinCobroVinculado: boolean;
+}>;
+
+export type CobroVinculadoParaLaPantalla = Readonly<{
+  cobroId: string;
+  tipo: "TICKET" | "INGRESO_DE_DINERO" | "OTRO";
+  ticketNumero: number | null;
+  caja: string;
+  registradoEn: string;
+  medioTipo: string | null;
+  medioNombre: string | null;
+  importe: string;
+  importeCubierto: string;
+  disponible: string | null;
 }>;
 
 export type ListaParaLaPantalla = Readonly<{
@@ -112,6 +126,10 @@ export type DetalleParaLaPantalla = FilaDeLaListaParaLaPantalla &
     /** La historia: los correos (`null` si no se pueden mostrar) y los instantes en ISO UTC. */
     registradoPor: string | null;
     registradoEn: string;
+    /** Los cobros de caja vinculados hoy. */
+    cobrosVinculados: readonly CobroVinculadoParaLaPantalla[];
+    /** En la cuenta corriente del cliente: se cobra por ahí, no con cobros de caja. */
+    enCuentaCorriente: boolean;
     completadoPor: string | null;
     completadoEn: string | null;
     anuladoPor: string | null;
@@ -151,6 +169,7 @@ const aLaFila = (f: ComprobanteDeLaLista): FilaDeLaListaParaLaPantalla => ({
   motivoDeAnulacion: f.motivoDeAnulacion,
   reemplazadaPor: f.reemplazadaPor,
   sobreLaFactura: f.sobreLaFactura,
+  sinCobroVinculado: f.sinCobroVinculado,
 });
 
 const aLaLista = (l: ListaDeComprobantes): ListaParaLaPantalla => ({
@@ -251,6 +270,19 @@ const aDetalle = (x: DetalleDelComprobante, correoDe: Correos): DetalleParaLaPan
   })),
   registradoPor: correoDe(x.registradoPor),
   registradoEn: x.registradoEn.toISOString(),
+  cobrosVinculados: x.cobrosVinculados.map((c) => ({
+    cobroId: c.cobroId,
+    tipo: c.tipo,
+    ticketNumero: c.ticketNumero,
+    caja: c.caja,
+    registradoEn: c.registradoEn.toISOString(),
+    medioTipo: c.medioTipo,
+    medioNombre: c.medioNombre,
+    importe: c.importe,
+    importeCubierto: c.importeCubierto,
+    disponible: c.disponible,
+  })),
+  enCuentaCorriente: x.enCuentaCorriente,
   completadoPor: x.completadoPor === null ? null : correoDe(x.completadoPor),
   completadoEn: x.completadoEn === null ? null : x.completadoEn.toISOString(),
   anuladoPor: x.anuladoPor === null ? null : correoDe(x.anuladoPor),

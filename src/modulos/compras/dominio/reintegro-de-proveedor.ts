@@ -1,4 +1,5 @@
 import { uuidV5DeLista } from "../../../primitivas/identificadores/uuid-determinista";
+import { CLASE_DEL_AJUSTE_DE_SALDO, ORIGEN_DEL_AJUSTE_DE_SALDO } from "./ajuste-de-saldo";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { CLASE_DE_LA_NOTA_DE_CREDITO, ORIGEN_DE_LA_NOTA } from "./cargo-de-factura";
 import { leerImporte, textoDeImporte } from "./decimal";
@@ -21,9 +22,9 @@ import { motivoDeAnulacionDesdeTexto } from "./registrar-compra";
  * `compras.reintegro`, el id del reintegro) por el total, imputado contra cada crédito elegido (el crédito resta, el reintegro suma: lo que se le debe al proveedor vuelve a subir lo que él devolvió). Todo o nada. Puro: sin reloj ni
  * azar, todo en centavos enteros (`bigint`), nunca `number`.
  *
- * Qué crédito se puede reintegrar es UNA sola regla, `esCreditoReintegrable` (lista cerrada; lo que no figura, no): el anticipo y el excedente de un pago (`CREDITO_A_FAVOR` de un pago a cuenta) y lo que sobra de una nota de
- * crédito (`NOTA_DE_CREDITO_DE_COMPRA`). NO lo son: lo que viene de una retención (`RETENCION_PRACTICADA`: no es plata que devuelva el proveedor; decidido por el dueño el 04/12/2026), un ajuste manual del saldo
- * (`AJUSTE_DE_SALDO`: no es plata puesta por la empresa; SUPUESTO de Diseño (DEC-COM-112), se cambia acá y en ningún otro lado) ni lo que no tiene saldo abierto (eso lo dice el libro).
+ * Qué crédito se puede reintegrar es UNA sola regla, `esCreditoReintegrable` (lista cerrada; lo que no figura, no): el anticipo y el excedente de un pago (`CREDITO_A_FAVOR` de un pago a cuenta), lo que sobra de una nota de
+ * crédito (`NOTA_DE_CREDITO_DE_COMPRA`) y el saldo a favor de un ajuste manual (`AJUSTE_DE_SALDO` «Debemos menos»; dueño 29/12/2026, DEC-COM-279). NO lo son: lo que viene de una retención (`RETENCION_PRACTICADA`: no es plata que
+ * devuelva el proveedor; decidido por el dueño el 04/12/2026) ni lo que no tiene saldo abierto (eso lo dice el libro). Que un ajuste sea a favor (importe negativo) lo comprueba quien lo lee del libro.
  *
  * El efectivo entra a una caja abierta (CP-4b): con una línea en efectivo el pedido trae la caja y el motivo del movimiento (la misma lectura que la salida de caja de un pago: `leerSalidaDeCaja`, una sola regla); sin efectivo no
  * puede traerlos. La plata que entra a la caja es SOLO la de la línea en efectivo (`importeEnEfectivo`), no el total.
@@ -55,13 +56,14 @@ export const claveDeLaImputacionDelReintegro = (reintegroId: string, numero: num
 export const claveDelEspejoDelReintegro = (reintegroId: string): string =>
   uuidV5DeLista(ESPACIO_DEL_ESPEJO_DEL_REINTEGRO, [reintegroId]);
 
-/** De dónde sale un crédito: un pago a cuenta (su anticipo o su excedente) o una nota de crédito. */
-export const TIPOS_DE_CREDITO = ["PAGO_A_CUENTA", "NOTA_DE_CREDITO"] as const;
+/** De dónde sale un crédito: un pago a cuenta (su anticipo o su excedente), una nota de crédito o un ajuste manual a favor. */
+export const TIPOS_DE_CREDITO = ["PAGO_A_CUENTA", "NOTA_DE_CREDITO", "AJUSTE_DE_SALDO"] as const;
 export type TipoDeCredito = (typeof TIPOS_DE_CREDITO)[number];
 
 const ORIGEN_DEL_LIBRO_POR_TIPO: Readonly<Record<TipoDeCredito, string>> = {
   PAGO_A_CUENTA: ORIGEN_DEL_PAGO_A_CUENTA,
   NOTA_DE_CREDITO: ORIGEN_DE_LA_NOTA,
+  AJUSTE_DE_SALDO: ORIGEN_DEL_AJUSTE_DE_SALDO,
 };
 
 /** El origen que el libro guarda para un tipo de crédito. */
@@ -84,6 +86,9 @@ export function esCreditoReintegrable(
   }
   if (credito.origenTipo === ORIGEN_DE_LA_NOTA) {
     return credito.clase === CLASE_DE_LA_NOTA_DE_CREDITO;
+  }
+  if (credito.origenTipo === ORIGEN_DEL_AJUSTE_DE_SALDO) {
+    return credito.clase === CLASE_DEL_AJUSTE_DE_SALDO;
   }
   return false;
 }

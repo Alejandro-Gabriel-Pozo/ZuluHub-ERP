@@ -31,6 +31,11 @@ export type PropsDeFormularioDeFichaDeProducto = Readonly<{
    * (sin `articulos.controlar`) se ve apagada, con su estado real.
    */
   controlDeStock: Readonly<{ marcada: boolean; puedeCambiar: boolean }> | null;
+  /**
+   * El tilde «Controlar por lote»: `null` si no se dibuja (el producto no controla stock todavía, o la función `lotes` está apagada y no está encendido). Se muestra mientras «Se controla el
+   * stock» siga tildado.
+   */
+  controlDeLote: Readonly<{ marcada: boolean; puedeCambiar: boolean }> | null;
 }>;
 
 /** Los campos del formulario a los que un error puede apuntarse (los que muestran su propio error). */
@@ -64,6 +69,7 @@ export function FormularioDeFichaDeProducto({
   accion,
   puedeGuardar,
   controlDeStock,
+  controlDeLote,
 }: PropsDeFormularioDeFichaDeProducto) {
   // Con cuentas abiertas que tienen el plato, encender el stock propio vuelve con un aviso: el botón pasa a «Confirmar» y reenvía con `confirmarCuentasAbiertas=1`. Cambiar cualquier dato descarta la confirmación.
   const [avisado, setAvisado] = useState(false);
@@ -89,6 +95,7 @@ export function FormularioDeFichaDeProducto({
   const [alicuota, setAlicuota] = useState(ficha.alicuota?.valor ?? "");
   const [seccion, setSeccion] = useState(ficha.seccion?.valor ?? "");
   const [controlado, setControlado] = useState(controlDeStock?.marcada ?? false);
+  const [porLote, setPorLote] = useState(controlDeLote?.marcada ?? false);
   const fotoMalEscrita = foto.trim() !== "" && !leerDireccionPegada(foto).ok;
   // El valor que la persona pidió y espera confirmación; `null` sin diálogo. La casilla no cambia hasta confirmar.
   const [porConfirmar, setPorConfirmar] = useState<boolean | null>(null);
@@ -257,6 +264,18 @@ export function FormularioDeFichaDeProducto({
                   }
                 }}
                 apagada={!controlDeStock.puedeCambiar}
+              />
+            )}
+            {controlDeLote === null ||
+            !controlado ||
+            ficha.etiquetaDelControlDeLote === null ? null : (
+              <Casilla
+                dato="control-de-lote-de-producto"
+                etiqueta={ficha.etiquetaDelControlDeLote}
+                nombre="controlarPorLote"
+                marcada={porLote}
+                alCambiar={setPorLote}
+                apagada={!controlDeLote.puedeCambiar}
               />
             )}
             {sinCampo ? <ErrorDeRespuesta error={error} /> : null}

@@ -146,6 +146,7 @@ const POR_TEXTO: readonly (readonly [string, string])[] = [
   ["AJUSTE_INVALIDO", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["AJUSTE_NO_ENCONTRADO", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["AJUSTE_YA_ANULADO", "COMPRAS_ACCION_NO_PERMITIDA"],
+  ["AJUSTE_CON_REINTEGRO", "COMPRAS_AJUSTE_CON_REINTEGRO"],
   ["PAGO_YA_ANULADO", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["ADJUNTO_NO_ENCONTRADO", "COMPRAS_ACCION_NO_PERMITIDA"],
   ["ADJUNTO_YA_ANULADO", "COMPRAS_ACCION_NO_PERMITIDA"],
@@ -234,6 +235,13 @@ describe("cada error de compras sale con su código", () => {
       codigo: "COMPRAS_ACCION_NO_PERMITIDA",
       campo: "archivos",
     });
+  });
+
+  it.each([
+    ["REPARTO_EN_RUBROS_INVALIDO", "COMPRAS_GASTO_IMPUTACION_INVALIDA"],
+    ["RUBRO_SIN_IMPORTE", "COMPRAS_GASTO_RUBRO_SIN_IMPORTE"],
+  ])("%s sale como %s, marcado en los rubros", (error, codigo) => {
+    expect(traducirErrorDeCompras(error)).toEqual({ codigo, campo: "rubros" });
   });
 
   it.each(POR_OBJETO)("{ error: %s } → %s", (error, codigo) => {

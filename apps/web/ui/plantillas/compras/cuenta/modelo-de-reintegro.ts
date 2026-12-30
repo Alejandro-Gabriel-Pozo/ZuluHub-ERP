@@ -9,7 +9,7 @@ import { formatearFecha, formatearImporte } from "../../../patrones/formato-fisc
  * lee ACÁ, en un solo lugar (el servidor de la pantalla importa `creditoDelValor`). Chequeo: `test/web/modelo-de-reintegro.test.ts`.
  */
 
-export type TipoDeCreditoParaElegir = "PAGO_A_CUENTA" | "NOTA_DE_CREDITO";
+export type TipoDeCreditoParaElegir = "PAGO_A_CUENTA" | "NOTA_DE_CREDITO" | "AJUSTE_DE_SALDO";
 
 /** Un saldo a favor que se puede reintegrar, como lo entrega el servidor (importes como texto decimal en pesos, fecha civil `AAAA-MM-DD`). */
 export type CreditoParaElegir = Readonly<{
@@ -32,7 +32,7 @@ export const mediosOfrecidos = (cajas: readonly CajaParaElegir[]): readonly Medi
   MEDIOS_DEL_REINTEGRO.filter((m) => m !== "EFECTIVO" || cajas.length > 0);
 
 const FORMA_DEL_VALOR =
-  /^(PAGO_A_CUENTA|NOTA_DE_CREDITO):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):([1-9]\d{0,3})$/;
+  /^(PAGO_A_CUENTA|NOTA_DE_CREDITO|AJUSTE_DE_SALDO):([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}):([1-9]\d{0,3})$/;
 
 /** Lo que viaja en el campo del saldo elegido. */
 export const valorDelCredito = (c: Pick<CreditoParaElegir, "tipo" | "id" | "orden">): string =>
@@ -44,7 +44,7 @@ export function creditoDelValor(
 ): Readonly<{ tipo: TipoDeCreditoParaElegir; id: string; orden: number }> | null {
   const m = FORMA_DEL_VALOR.exec(valor);
   if (m === null) return null;
-  const tipo = m[1] === "NOTA_DE_CREDITO" ? "NOTA_DE_CREDITO" : "PAGO_A_CUENTA";
+  const tipo = m[1] as TipoDeCreditoParaElegir;
   return { tipo, id: m[2] ?? "", orden: Number(m[3]) };
 }
 

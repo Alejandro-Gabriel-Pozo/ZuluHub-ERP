@@ -21,8 +21,12 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
   // Gastos (GS-2, DEC-COM-029): la imputación por sucursal no suma 100.
   COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
+  // Gasto en rubros por porcentaje (DEC-COM-296): a un rubro le quedaría $ 0,00.
+  COMPRAS_GASTO_RUBRO_SIN_IMPORTE: "compras.gasto.rubro_sin_importe",
   // Gastos (GS-3, DEC-COM-036): alguien ajustó la imputación mientras se la miraba.
   COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
+  // Ajuste de saldo con un reintegro vigente (dueño 29/12: «el mensaje lo dice»; DEC-COM-297).
+  COMPRAS_AJUSTE_CON_REINTEGRO: "compras.cuenta.error_ajuste_con_reintegro",
   // Motivos que la persona puede corregir (DEC-PAN-122): cada uno con su texto.
   COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
   COMPRAS_CUIT_REQUERIDO: "compras.error.cuit_requerido",

@@ -84,6 +84,9 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
       ["guardar-punto", "ventas_cargadas.administrar_puntos_de_venta", "AUSENTE"],
       ["guardar-concepto", "ventas_cargadas.administrar_conceptos", "AUSENTE"],
       ["desactivar-concepto", "ventas_cargadas.administrar_conceptos", "AUSENTE"],
+      ["elegir-cobros", "ventas_cargadas.vincular_cobros", "AUSENTE"],
+      ["vincular-cobros", "ventas_cargadas.vincular_cobros", "AUSENTE"],
+      ["desvincular-cobro", "ventas_cargadas.corregir", "AUSENTE"],
     ]);
     const todas = Object.values(CATALOGO_DE_MODULOS).flatMap((m) => Object.keys(m.acciones));
     for (const b of FICHA.botones) expect(todas).toContain(b.permiso);
@@ -136,7 +139,9 @@ describe("ficha de las pantallas de «Comprobantes de venta cargados»", () => {
     const aceptados = Object.keys(CATALOGO_DE_TEXTOS).filter(
       (c) =>
         /^ventas_cargadas\.(lista|detalle|filtro|estado)\./.test(c) &&
-        c !== "ventas_cargadas.detalle.neto_gravado",
+        c !== "ventas_cargadas.detalle.neto_gravado" &&
+        // CVC-3: la marca de una factura sin cobro es de la maqueta v14, no de los diez de 3b.
+        c !== "ventas_cargadas.lista.sin_cobro_vinculado",
     );
     expect(aceptados).toHaveLength(10);
     expect(CATALOGO_DE_TEXTOS["ventas_cargadas.detalle.neto_gravado"]).toMatchObject({
