@@ -89,4 +89,26 @@ describe("cobrar con dos cajas abiertas (DEC-CAJ-175)", () => {
     );
     expect(new Set(claves).size).toBe(1);
   });
+
+  it("el rechazo de una caja se va al elegir la otra", async () => {
+    const cobrar = vi.fn<ComponentProps<typeof PantallaDeCobroConCaja>["cobrar"]>(() =>
+      Promise.resolve({
+        ok: false,
+        error: {
+          codigo: "VENTAS_CAJA_EN_CIERRE",
+          clave: "ventas.error.caja_en_cierre",
+          presentacion: "AVISO",
+        },
+      }),
+    );
+    await render(pantalla(cobrar, { cuentaId: "0b0b0b0b-1111-4222-8333-444444444444" }));
+    await userEvent.selectOptions(page.getByLabelText("Caja"), "c1");
+    await userEvent.click(page.getByRole("button", { name: "Cobrar", exact: true }));
+    await expect.element(page.getByText(/La caja está en cierre/)).toBeVisible();
+    await userEvent.selectOptions(page.getByLabelText("Caja"), "c2");
+    await vi.waitFor(() => {
+      expect(page.getByText(/La caja está en cierre/).elements()).toHaveLength(0);
+    });
+    await expect.element(page.getByRole("button", { name: "Cobrar", exact: true })).toBeEnabled();
+  });
 });
