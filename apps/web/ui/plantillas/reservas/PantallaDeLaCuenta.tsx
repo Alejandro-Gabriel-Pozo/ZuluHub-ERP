@@ -43,6 +43,7 @@ export function PantallaDeLaCuenta({
   pasar,
   anular,
   devolver,
+  resolver,
 }: Readonly<{
   cuenta: CuentaArmada;
   pasar?: Readonly<{ accion: AccionDeFormulario | undefined; motivo: string | null }> | undefined;
@@ -50,6 +51,8 @@ export function PantallaDeLaCuenta({
   anular?: ((cobroId: string) => ReactNode) | undefined;
   /** «Devolver» de cada seña con algo sin devolver; ausente: no se ofrece. */
   devolver?: ((cobroId: string, junto: ReactNode) => ReactNode) | undefined;
+  /** «Retener», «Dejar a favor del cliente» y anular lo resuelto, de la seña de una cancelada; ausente: no se ofrece. */
+  resolver?: ((cobroId: string) => ReactNode) | undefined;
 }>) {
   const { ahora, despues } = cuenta.noches;
   const conNoches = ahora.length + despues.length > 0;
@@ -125,7 +128,12 @@ export function PantallaDeLaCuenta({
           <h2 className={estilos["subtitulo"]}>{cuenta.cobros.titulo}</h2>
           <Filas
             renglones={cuenta.cobros.renglones}
-            accion={(id) => (devolver === undefined ? anular?.(id) : devolver(id, anular?.(id)))}
+            accion={(id) => (
+              <>
+                {devolver === undefined ? anular?.(id) : devolver(id, anular?.(id))}
+                {resolver?.(id)}
+              </>
+            )}
           />
         </section>
       )}

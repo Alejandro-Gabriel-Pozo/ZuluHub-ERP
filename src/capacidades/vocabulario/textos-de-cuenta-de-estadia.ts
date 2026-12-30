@@ -51,4 +51,23 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
     ),
     largoMaximo: 120,
   },
+  "reservas.sena.titulo": texto("Seña de la reserva cancelada", { decision: "DEC-RES-134" }),
+  "reservas.sena.retener": texto("Retener", { decision: "DEC-RES-134" }),
+  "reservas.sena.dejar_a_favor": texto("Dejar a favor del cliente", { decision: "DEC-RES-134" }),
+  "reservas.sena.propuesto": texto("Propuesto según la política del hotel", {
+    decision: "DEC-RES-134",
+  }),
+  // Lo ya resuelto y los dos rechazos: los propuso el orquestador, SUPUESTO (DEC-RES-154).
+  "reservas.sena.retenido": texto("Retenido", { decision: "DEC-RES-154" }),
+  "reservas.sena.dejado_a_favor": texto("Dejado a favor del cliente", { decision: "DEC-RES-154" }),
+  "reservas.error.sena_supera": {
+    ...texto("El importe supera lo que queda de la seña.", { decision: "DEC-RES-154" }),
+    largoMaximo: 120,
+  },
+  "reservas.error.sena_cambio": {
+    ...texto("La seña cambió mientras la mirabas. Revisala y volvé a intentar.", {
+      decision: "DEC-RES-154",
+    }),
+    largoMaximo: 120,
+  },
 } as const;

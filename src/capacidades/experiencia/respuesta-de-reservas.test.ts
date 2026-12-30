@@ -18,6 +18,8 @@ describe("códigos públicos de Reservas", () => {
       RESERVAS_HABITACION_OCUPADA: "reservas.error.habitacion_ocupada",
       RESERVAS_FICHA_CON_ESE_DOCUMENTO: "reservas.error.ficha_con_ese_documento",
       RESERVAS_CLIENTES_DISTINTOS: "reservas.error.clientes_distintos",
+      RESERVAS_SENA_SUPERA: "reservas.error.sena_supera",
+      RESERVAS_SENA_CAMBIO: "reservas.error.sena_cambio",
       RESERVAS_TIPO_DE_EMPRESA_YA_EXISTE: "reservas.error.tipo_de_empresa_ya_existe",
       RESERVAS_TIPO_DE_EMPRESA_EN_LA_SUCURSAL: "reservas.error.tipo_de_empresa_en_la_sucursal",
       RESERVAS_TIPO_DE_EMPRESA_EN_USO: "reservas.error.tipo_de_empresa_en_uso",
