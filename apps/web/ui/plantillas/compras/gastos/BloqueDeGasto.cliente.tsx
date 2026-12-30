@@ -1,5 +1,6 @@
 "use client";
 
+import type { ErrorPublico } from "../../../../../../src/capacidades/experiencia/respuesta";
 import { REGLA_DE_PORCENTAJE_DE_LA_PARTE } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
@@ -8,6 +9,7 @@ import { CampoImporte } from "../../../componentes/CampoImporte";
 import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
+import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { Texto } from "../../../primitivas/Texto";
 import { CamposEnDolares } from "../CamposEnDolares.cliente";
 import { CamposDelIvaImpreso } from "../CamposDelIvaImpreso.cliente";
@@ -35,6 +37,7 @@ import {
   alicuotasDelGasto,
 } from "./modelo-de-nuevo-gasto";
 import type { TextosDeGastos } from "./textos-de-gastos";
+import { FormaDelReparto } from "./FormaDelReparto";
 import estilos from "../nueva/NuevaCompra.module.css";
 import {
   SelectorDePuntoDeVenta,
@@ -60,6 +63,8 @@ export type PropsDeBloqueDeGasto = Readonly<{
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
   deshabilitado: boolean;
+  errorDeRubros?: ErrorPublico | null;
+  errorDeSucursales?: ErrorPublico | null;
   /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
   puntosDeVenta: AccionesDePuntoDeVenta;
   proveedorId: string | null;
@@ -82,6 +87,8 @@ export function BloqueDeGasto({
   deGastos,
   hoy,
   deshabilitado,
+  errorDeRubros = null,
+  errorDeSucursales = null,
   puntosDeVenta,
   proveedorId,
 }: PropsDeBloqueDeGasto) {
@@ -89,6 +96,11 @@ export function BloqueDeGasto({
     alCambiar({ ...gasto, ...cambios });
   };
   const discrimina = discriminaIva(gasto.tipo);
+  const porPorcentaje = gasto.forma === "PORCENTAJE";
+  const alicuotas = ALICUOTAS_PARA_ELEGIR.map((a) => ({
+    valor: a,
+    etiqueta: textos.alicuotas[a] ?? a,
+  }));
   const repartir = (clave: string, porcentaje: string) => {
     cambiar({ porcentajes: { ...gasto.porcentajes, [clave]: porcentaje } });
   };
@@ -186,6 +198,13 @@ export function BloqueDeGasto({
             }}
           />
         ) : null}
+        <FormaDelReparto
+          gasto={gasto}
+          alCambiar={cambiar}
+          alicuotas={alicuotas}
+          textos={textos}
+          deGastos={deGastos}
+        />
         {gasto.renglones.map((r, i) => (
           <section
             key={r.id}
@@ -203,15 +222,27 @@ export function BloqueDeGasto({
               textoDeElegir={textos.sinElegir}
               opciones={rubros.map((rubro) => ({ valor: rubro.id, etiqueta: rubro.nombre }))}
             />
-            <CampoImporte
-              dato="neto-del-renglon-de-gasto"
-              etiqueta={textos.netoDeLaLinea}
-              valor={r.neto}
-              alCambiar={(neto) => {
-                alCambiar(conRenglon(gasto, r.id, { neto }));
-              }}
-            />
-            {discrimina ? (
+            {porPorcentaje ? (
+              <CampoNumero
+                dato="porcentaje-del-rubro"
+                etiqueta={deGastos.porcentaje}
+                valor={r.porcentaje}
+                alCambiar={(porcentaje) => {
+                  alCambiar(conRenglon(gasto, r.id, { porcentaje }));
+                }}
+                regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
+              />
+            ) : (
+              <CampoImporte
+                dato="neto-del-renglon-de-gasto"
+                etiqueta={textos.netoDeLaLinea}
+                valor={r.neto}
+                alCambiar={(neto) => {
+                  alCambiar(conRenglon(gasto, r.id, { neto }));
+                }}
+              />
+            )}
+            {porPorcentaje ? null : discrimina ? (
               <Selector
                 dato="alicuota-de-linea"
                 etiqueta={textos.iva}
@@ -220,10 +251,7 @@ export function BloqueDeGasto({
                 alCambiar={(alicuota) => {
                   alCambiar(conRenglon(gasto, r.id, { alicuota }));
                 }}
-                opciones={ALICUOTAS_PARA_ELEGIR.map((a) => ({
-                  valor: a,
-                  etiqueta: textos.alicuotas[a] ?? a,
-                }))}
+                opciones={alicuotas}
               />
             ) : gasto.tipo === "" ? null : (
               <Texto>{textos.sinIvaDiscriminado}</Texto>
@@ -263,6 +291,7 @@ export function BloqueDeGasto({
         >
           {deGastos.agregarRubro}
         </Boton>
+        {errorDeRubros === null ? null : <ErrorDelDetalle error={errorDeRubros} />}
         <CamposDePercepciones
           valor={gasto.percepciones}
           alCambiar={(percepciones) => {
@@ -317,7 +346,7 @@ export function BloqueDeGasto({
         />
       </fieldset>
       <fieldset className={estilos["remito"]} disabled={deshabilitado}>
-        <legend>{deGastos.porcentaje}</legend>
+        <legend>{`${deGastos.porcentaje} · ${deGastos.sucursal}`}</legend>
         {sucursales.map((s) => (
           <CampoNumero
             key={s.id}
@@ -339,6 +368,7 @@ export function BloqueDeGasto({
           }}
           regla={REGLA_DE_PORCENTAJE_DE_LA_PARTE}
         />
+        {errorDeSucursales === null ? null : <ErrorDelDetalle error={errorDeSucursales} />}
       </fieldset>
     </>
   );

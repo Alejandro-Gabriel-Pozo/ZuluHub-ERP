@@ -57,6 +57,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -71,6 +72,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -85,11 +87,17 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
   });
 
+  it("vincular cobros sale con SU acción (los tres roles), sin arrastrar corregir", async () => {
+    permisos(["ventas_cargadas.ver", "ventas_cargadas.vincular_cobros"]);
+    const o = await ofertas();
+    expect([o.vincularCobros, o.corregir, o.cargar]).toEqual([true, false, false]);
+  });
   it("corregir sale con SU acción (gerente y administrador), aparte de anular", async () => {
     permisos(["ventas_cargadas.ver", "ventas_cargadas.corregir"]);
     expect(await ofertas()).toEqual({
@@ -99,6 +107,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: true,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -113,6 +122,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: true,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -127,6 +137,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: true,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -141,6 +152,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: true,
       administrarConceptos: false,
     });
@@ -152,6 +164,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: true,
     });
@@ -166,6 +179,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: true,
     });
@@ -180,6 +194,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -194,6 +209,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
@@ -205,6 +221,7 @@ describe("ofertasDeVentasCargadas", () => {
       importar: false,
       exportar: false,
       corregir: false,
+      vincularCobros: false,
       administrarPuntos: false,
       administrarConceptos: false,
     });
