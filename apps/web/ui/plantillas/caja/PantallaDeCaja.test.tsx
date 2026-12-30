@@ -342,6 +342,14 @@ describe("cerrar la caja y contar", () => {
     });
   });
 
+  it("al ocultarse la página lo contado se anota en el momento, sin esperar (DEC-CAJ-176)", async () => {
+    const { acciones, mocks } = accionesDelServidor();
+    await render(pantalla(CAJA_EN_CIERRE, { conteo: CONTEO, acciones }));
+    await userEvent.fill(page.getByLabelText("$ 20.000", { exact: true }), "7");
+    window.dispatchEvent(new Event("pagehide"));
+    expect(mocks.anotarConteo).toHaveBeenCalledTimes(1);
+  });
+
   it("«atrás» desde «Contar» hace lo mismo que «Volver»: cancela con lo contado y recarga", async () => {
     const { acciones, mocks } = accionesDelServidor();
     await render(pantalla(CAJA_EN_CIERRE, { conteo: CONTEO, acciones }));
