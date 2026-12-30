@@ -128,6 +128,7 @@ const tarjeta = (parcial: Partial<TarjetaDeComprobante> = {}): TarjetaDeComproba
   anulada: false,
   anulacion: null,
   sobre: null,
+  sinCobro: null,
   ...parcial,
 });
 

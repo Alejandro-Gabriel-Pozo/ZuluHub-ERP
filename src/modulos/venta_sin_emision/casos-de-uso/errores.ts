@@ -78,6 +78,8 @@ export type ErrorDeVentaSinEmision =
   | "COBRO_NO_ENCONTRADO"
   | "COBRO_YA_VINCULADO"
   | "COBRO_DE_OTRA_SUCURSAL"
+  /** A una nota de crédito no se le vincula plata: el ticket figuraría como facturado por una nota que lo descuenta. */
+  | "COBRO_EN_NOTA_DE_CREDITO"
   | "COBRO_ANULADO"
   /** 0216: el ingreso del cobro está asentado en la cuenta de un cliente (cobranza a cuenta o seña). */
   | "COBRO_DE_CUENTA_CORRIENTE"
