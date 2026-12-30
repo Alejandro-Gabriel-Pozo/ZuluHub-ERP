@@ -1,10 +1,10 @@
 import type { FuenteDeTexto } from "./uso-y-fuente-de-texto";
 
 /**
- * Los textos de la pantalla «Política de cancelación» (prefijo `reservas.politica.`). SUPUESTO (DEC-RES-152): los que hablan de plata están pendientes del dueño; los de validación son descriptivos.
+ * Los textos de la pantalla «Política de cancelación» (prefijo `reservas.politica.`). SUPUESTO (DEC-RES-155): los que hablan de plata están pendientes del dueño; los de validación son descriptivos.
  * «Retener» y «Dejar a favor del cliente» los aprobó el dueño (acta A-103 punto 7). Quién los consume lo declara la ficha (`ficha-de-reservas.ts`).
  */
-const DE_POLITICA: FuenteDeTexto = { decision: "DEC-RES-152" };
+const DE_POLITICA: FuenteDeTexto = { decision: "DEC-RES-155" };
 const texto = (porDefecto: string) =>
   ({ porDefecto, usos: ["DE_FICHA"], fuente: DE_POLITICA }) as const;
 

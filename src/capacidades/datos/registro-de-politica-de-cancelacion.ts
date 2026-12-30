@@ -9,7 +9,7 @@ const DE_CANCELACION = (ficha: string, para: string): DefinicionDeDato => ({
     {
       para,
       fuente:
-        "arquitectura/decisiones/autorizaciones-del-dueno.md A-104 punto 2 (la política de cancelación por tramos) y DEC-RES-152; quién: Gerente y Administrador (o el rol al que se delegue)",
+        "arquitectura/decisiones/autorizaciones-del-dueno.md A-104 punto 2 (la política de cancelación por tramos) y DEC-RES-155; quién: Gerente y Administrador (o el rol al que se delegue)",
     },
   ],
   consumidores: [PANTALLA_DE_LA_POLITICA],

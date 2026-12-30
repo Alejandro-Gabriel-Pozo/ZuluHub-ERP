@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-155",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "SUPUESTO: la política se carga en «Días antes de la entrada» y «Porcentaje que se devuelve», con «Lo que no se devuelve» y «Texto para mostrar»; 2 días son 48 horas.",
+  "que_cambia": "Los textos de la pantalla y cargar en días en vez de horas. El permiso para cargarla es el de gerente y administrador, delegable.",
+  "donde": "src/capacidades/vocabulario/textos-de-politica-de-cancelacion.ts; src/composicion/politica-de-cancelacion-web.ts."
+}

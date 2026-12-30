@@ -18,7 +18,7 @@ import { accionDeReservas, traducirErrorDeReservas } from "./errores-de-reservas
 
 /**
  * La pantalla «Política de cancelación» (0313): ver la vigente de la sucursal de trabajo y guardar una versión nueva. En la pantalla el aviso se escribe en DÍAS y el servidor lo guarda en horas
- * (SUPUESTO (DEC-RES-152)). La sucursal la pone el servidor (la del dispositivo); el permiso es del caso de uso y de la consulta. Sin ninguna cargada se muestra la de fábrica, que no se guarda.
+ * (SUPUESTO (DEC-RES-155)). La sucursal la pone el servidor (la del dispositivo); el permiso es del caso de uso y de la consulta. Sin ninguna cargada se muestra la de fábrica, que no se guarda.
  */
 export type DependenciasDePoliticaDeCancelacionWeb = Readonly<{
   consultas: () => Pick<ConsultasDeReservas, "verPoliticaDeCancelacion">;

@@ -1,6 +1,7 @@
 import type { DeclaracionDeCasoDeUso } from "../../../capacidades/permisos/declaracion";
 
 const ARCHIVO_DE_DEPOSITOS = "test/integracion/stock-depositos.test.ts";
+const ARCHIVO_DE_PENDIENTES = "test/integracion/stock-ventas-sin-descontar.test.ts";
 const ARCHIVO_DE_IDEMPOTENCIA = "test/integracion/stock-idempotencia.test.ts";
 const ARCHIVO_DE_CONTEOS = "test/integracion/stock-conteos.test.ts";
 const ARCHIVO_DE_COMPOSICIONES = "test/integracion/stock-composiciones.test.ts";
@@ -257,6 +258,26 @@ export const DECLARACIONES = {
       prueba: {
         archivo: ARCHIVO_DE_LOTES,
         it: "I9: repetir reasignarLote con la misma clave hace una sola reasignación; con otro contenido, CLAVE_REUTILIZADA; a la vez también",
+      },
+    },
+  },
+  descontarPendiente: {
+    accion: "stock.ajustar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PENDIENTES,
+        it: "descontar dos veces el mismo pendiente, seguidas o a la vez, descuenta una sola vez",
+      },
+    },
+  },
+  ajustarPendiente: {
+    accion: "stock.ajustar",
+    repeticion: {
+      regla: "YA_ESTABA",
+      prueba: {
+        archivo: ARCHIVO_DE_PENDIENTES,
+        it: "«Ya lo ajusté» dos veces, seguidas o a la vez, deja una sola constancia y no mueve stock",
       },
     },
   },

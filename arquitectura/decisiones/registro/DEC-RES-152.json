@@ -1,10 +1,10 @@
 {
   "id": "DEC-RES-152",
   "fecha": "2026-12-30",
-  "quien": "padre",
+  "quien": "sesión",
   "tipo": "DINERO",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "SUPUESTO: la política se carga en «Días antes de la entrada» y «Porcentaje que se devuelve», con «Lo que no se devuelve» y «Texto para mostrar»; 2 días son 48 horas.",
-  "que_cambia": "Los textos de la pantalla y cargar en días en vez de horas. El permiso para cargarla es el de gerente y administrador, delegable.",
-  "donde": "src/capacidades/vocabulario/textos-de-politica-de-cancelacion.ts; src/composicion/politica-de-cancelacion-web.ts."
+  "decision": "Al cobrar sin cliente: con documento argentino se crea la ficha (si ya es de otra, se pide vincularla); sin documento o con pasaporte se crea con nombre y contacto, sin buscar parecidos.",
+  "que_cambia": "SUPUESTO a confirmar: «busca» queda en el documento; por nombre o teléfono no se vincula solo, y puede quedar una ficha repetida si no se usa antes «Vincular cliente».",
+  "donde": "src/modulos/reservas/casos-de-uso/ficha-del-huesped.ts; DEC-RES-138."
 }
