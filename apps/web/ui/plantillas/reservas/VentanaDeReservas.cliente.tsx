@@ -80,7 +80,9 @@ export function VentanaDeReservas({
   }, [resultado]);
   const setAbierta = (abrirla: boolean): void => {
     // «Otra persona cambió esta tarifa. Volvé a abrirla.»: al cerrar se piden de nuevo los datos, o al reabrir vería lo viejo y volvería a ser rechazado.
-    if (!abrirla && resultado.error?.codigo === "RESERVAS_TARIFA_CAMBIO") router.refresh();
+    // Y «ya está ocupada o bloqueada» puede ser una reserva que entró después de abrir la página: se piden de nuevo para que se vea cuál.
+    const vieja = ["RESERVAS_TARIFA_CAMBIO", "RESERVAS_HABITACION_OCUPADA"];
+    if (!abrirla && vieja.includes(resultado.error?.codigo ?? "")) router.refresh();
     setConfirmando(false);
     setAbiertaCon(abrirla ? resultado : null);
   };

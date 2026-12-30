@@ -3103,6 +3103,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/habitaciones"
     },
+    "reservas.listarParaResolver": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/bloqueos"
+    },
     "reservas.listarTiposDeHabitacion": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/tipos-de-habitacion"

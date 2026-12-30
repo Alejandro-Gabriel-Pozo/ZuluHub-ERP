@@ -10,6 +10,7 @@ import {
   type OfertasDeLaPantalla,
   type TextosDeLasVentanas,
 } from "./modelo-de-reservas";
+import { rutaDeLaReserva } from "./rutas-de-reservas";
 
 /**
  * El modelo de vista de «Bloqueos» (maqueta v6/v7 del dueño, 12/12/2026; DEC-RES-032 y 034): lo que se ve en cada tarjeta y en cada ventana de la lista de bloqueos de la sucursal. Puro: sin
@@ -34,7 +35,31 @@ export type TextosDeBloqueos = TextosDeLasVentanas &
     levantar: string;
     noche: string;
     noches: string;
+    afectada: string;
+    afectadas: string;
+    bloquearIgual: string;
   }>;
+
+/** Una reserva abierta, para avisar antes de bloquear sobre ella. `linea` ya viene armada. */
+export type ReservaAbierta = Readonly<{
+  habitacionId: string;
+  desde: string;
+  hasta: string;
+  linea: string;
+}>;
+
+/** Las reservas de esa habitación con alguna noche en `[desde, hasta)` (la noche del día `hasta` no se toca). Sin las dos fechas, ninguna. */
+export function reservasEnLasNoches(
+  reservas: readonly ReservaAbierta[],
+  habitacionId: string,
+  desde: string,
+  hasta: string,
+): readonly ReservaAbierta[] {
+  if (desde === "" || hasta === "" || hasta <= desde) return [];
+  return reservas.filter(
+    (r) => r.habitacionId === habitacionId && r.desde < hasta && desde < r.hasta,
+  );
+}
 
 type FilaDeBloqueo = Readonly<{
   id: string;
@@ -59,7 +84,23 @@ type FilaDeBloqueo = Readonly<{
 
 export type ListaDeBloqueosArmada = Readonly<{
   /** «Bloquear habitación» con las habitaciones que se ofrecen y la primera fecha elegible (hoy); `null` sin la oferta o sin habitaciones. */
-  bloquear: Readonly<{ texto: string; habitaciones: Opciones; hoy: string; manana: string }> | null;
+  bloquear: Readonly<{
+    texto: string;
+    habitaciones: Opciones;
+    hoy: string;
+    manana: string;
+    reservas: readonly ReservaAbierta[];
+  }> | null;
+  /** «Para resolver»: las reservas con noches bajo un bloqueo; `null` sin ninguna. */
+  paraResolver: Readonly<{
+    titulo: string;
+    filas: readonly Readonly<{
+      id: string;
+      texto: string;
+      /** «Ver reserva»; `null` en una estadía suelta. */
+      enlace: Readonly<{ href: string; texto: string }> | null;
+    }>[];
+  }> | null;
   verLevantados: string;
   /** «No hay bloqueos vigentes.»; `null` si hay alguno vigente. */
   vacio: string | null;
@@ -80,6 +121,20 @@ export type DatosDeLaListaDeBloqueos = Readonly<{
     levantadoDesde: string | null;
   }>[];
   habitaciones: readonly Readonly<{ id: string; nombre: string }>[];
+  reservas: readonly Readonly<{
+    habitacionId: string;
+    titular: string;
+    desde: string;
+    hasta: string;
+  }>[];
+  paraResolver: readonly Readonly<{
+    estadiaId: string;
+    reservaId: string | null;
+    titular: string;
+    habitacion: string;
+    desde: string;
+    hasta: string;
+  }>[];
 }>;
 
 function textosDeBloqueos(d: DiccionarioResuelto): TextosDeBloqueos {
@@ -92,8 +147,15 @@ function textosDeBloqueos(d: DiccionarioResuelto): TextosDeBloqueos {
     levantar: texto(d, "reservas.bloqueos.levantar"),
     noche: texto(d, "reservas.bloqueos.noche"),
     noches: texto(d, "reservas.bloqueos.noches"),
+    afectada: texto(d, "reservas.bloqueos.afectada"),
+    afectadas: texto(d, "reservas.bloqueos.afectadas"),
+    bloquearIgual: texto(d, "reservas.bloqueos.bloquear_igual"),
   };
 }
+
+/** Cuántas noches hay entre dos fechas civiles (aritmética en UTC: sin zona ni horario de verano). */
+const nochesEntre = (desde: string, hasta: string): number =>
+  Math.round((Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86_400_000);
 
 /** Las fechas de un bloqueo, con el singular de «1 noche». */
 function rango(desde: string, hasta: string, noches: number, d: DiccionarioResuelto): string {
@@ -119,9 +181,7 @@ export function lineaDeLasNoches(
   hasta: string,
 ): string {
   if (desde === "" || hasta === "" || hasta <= desde) return "";
-  const dias = Math.round(
-    (Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / 86_400_000,
-  );
+  const dias = nochesEntre(desde, hasta);
   if (!Number.isInteger(dias) || dias < 1) return "";
   const fecha = fechaDeReservas(hasta);
   return (dias === 1 ? textos.noche : textos.noches)
@@ -145,8 +205,35 @@ export function armarLosBloqueos(
             habitaciones,
             hoy: datos.hoy,
             manana: diaSiguiente(datos.hoy),
+            reservas: datos.reservas.map((r) => ({
+              habitacionId: r.habitacionId,
+              desde: r.desde,
+              hasta: r.hasta,
+              linea: `${r.titular} · ${rango(r.desde, r.hasta, nochesEntre(r.desde, r.hasta), d)}`,
+            })),
           }
         : null,
+    paraResolver:
+      datos.paraResolver.length === 0
+        ? null
+        : {
+            titulo: texto(d, "reservas.bloqueos.para_resolver"),
+            filas: datos.paraResolver.map((r) => ({
+              id: r.estadiaId,
+              texto: [
+                r.titular,
+                r.habitacion,
+                rango(r.desde, r.hasta, nochesEntre(r.desde, r.hasta), d),
+              ].join(" · "),
+              enlace:
+                r.reservaId === null
+                  ? null
+                  : {
+                      href: rutaDeLaReserva(r.reservaId),
+                      texto: texto(d, "reservas.reserva.ver_reserva"),
+                    },
+            })),
+          },
     verLevantados: texto(d, "reservas.bloqueos.ver_levantados"),
     vacio: datos.bloqueos.some((b) => b.estado === "VIGENTE")
       ? null

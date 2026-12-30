@@ -11,6 +11,7 @@ const SINGULARES: FuenteDeTexto = { decision: "DEC-RES-031" };
 /** Los textos de la pantalla «Bloqueos» (maqueta v6/v7 del dueño, 12/12/2026): DEC-RES-034, por aceptar por el orquestador (fila 173). */
 const DE_BLOQUEOS: FuenteDeTexto = { decision: "DEC-RES-034" };
 /** Los textos de «Armados», «Camas» y del botón «Armados» de «Habitaciones» (maqueta v3 del dueño, 12/12/2026): DEC-RES-040, por aceptar por el orquestador (fila 173). */
+const DE_BLOQUEO_CON_RESERVAS: FuenteDeTexto = { decision: "DEC-RES-160" };
 const DE_ARMADOS: FuenteDeTexto = { decision: "DEC-RES-040" };
 
 export const TEXTOS_DE_RESERVAS = {
@@ -288,6 +289,31 @@ export const TEXTOS_DE_RESERVAS = {
     largoMaximo: 120,
     usos: ["DE_FICHA"],
     fuente: DE_BLOQUEOS,
+  },
+  "reservas.bloqueos.afectadas": {
+    porDefecto:
+      "Hay {n} reservas en esas noches. Quedan en «Para resolver» hasta cambiarlas de habitación.",
+    marcadores: ["n"],
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+  "reservas.bloqueos.afectada": {
+    porDefecto:
+      "Hay 1 reserva en esas noches. Queda en «Para resolver» hasta cambiarla de habitación.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+  "reservas.bloqueos.bloquear_igual": {
+    porDefecto: "Bloquear igual",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
+  },
+  "reservas.bloqueos.para_resolver": {
+    porDefecto: "Para resolver",
+    usos: ["DE_FICHA"],
+    fuente: DE_BLOQUEO_CON_RESERVAS,
   },
   "reservas.armados.titulo": {
     porDefecto: "Armados",

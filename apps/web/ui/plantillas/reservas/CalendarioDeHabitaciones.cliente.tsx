@@ -151,20 +151,21 @@ export function CalendarioDeHabitaciones({
             />
           ) : null,
         )}
-        {fila.barras.map((barra) => (
-          <BarraDeEstadia
-            key={barra.id}
-            barra={barra}
-            apagada={!coincideLaBarra(barra, consulta, filtro)}
-            alTocar={() => setVentana({ tipo: "reserva", barra })}
-          />
-        ))}
+        {/* El bloqueo va debajo: una reserva que quedó bajo un bloqueo (0314) se sigue viendo y tocando. */}
         {fila.bloqueos.map((bloqueo) => (
           <BarraDeBloqueo
             key={bloqueo.id}
             bloqueo={bloqueo}
             etiqueta={c.textos.bloqueo}
             alTocar={() => setVentana({ tipo: "bloqueo", bloqueo })}
+          />
+        ))}
+        {fila.barras.map((barra) => (
+          <BarraDeEstadia
+            key={barra.id}
+            barra={barra}
+            apagada={!coincideLaBarra(barra, consulta, filtro)}
+            alTocar={() => setVentana({ tipo: "reserva", barra })}
           />
         ))}
       </div>

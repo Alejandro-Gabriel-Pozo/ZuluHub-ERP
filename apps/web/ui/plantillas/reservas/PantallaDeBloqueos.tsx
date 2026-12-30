@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { EnlaceDeAccion } from "../../componentes/EnlaceDeAccion";
 import { Insignia } from "../../componentes/Insignia";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { FiltroDeLevantados } from "./FiltroDeLevantados.cliente";
@@ -61,8 +62,28 @@ export function PantallaDeBloqueos({
             habitaciones={lista.bloquear.habitaciones}
             hoy={lista.bloquear.hoy}
             manana={lista.bloquear.manana}
+            reservas={lista.bloquear.reservas}
           />
         </div>
+      )}
+      {lista.paraResolver === null ? null : (
+        <section aria-labelledby="para-resolver">
+          <h2 id="para-resolver">{lista.paraResolver.titulo}</h2>
+          <ul className={estilos["lista"]}>
+            {lista.paraResolver.filas.map((fila) => (
+              <li key={fila.id} className={estilos["fila"]}>
+                <p className={estilos["detalle"]}>{fila.texto}</p>
+                {fila.enlace === null ? null : (
+                  <div className={estilos["acciones"]}>
+                    <EnlaceDeAccion href={fila.enlace.href} variante="secundaria">
+                      {fila.enlace.texto}
+                    </EnlaceDeAccion>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {lista.vacio === null ? null : <p className={estilos["detalle"]}>{lista.vacio}</p>}
       <FiltroDeLevantados etiqueta={lista.verLevantados}>

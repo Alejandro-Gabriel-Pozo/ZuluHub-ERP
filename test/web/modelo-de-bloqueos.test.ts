@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   armarLosBloqueos,
   lineaDeLasNoches,
+  reservasEnLasNoches,
   type DatosDeLaListaDeBloqueos,
 } from "../../apps/web/ui/plantillas/reservas/modelo-de-bloqueos";
 import type { OfertasDeLaPantalla } from "../../apps/web/ui/plantillas/reservas/modelo-de-reservas";
@@ -47,6 +48,25 @@ const BLOQUEAR_Y_LEVANTAR = { ...SIN, crearBloqueo: true, levantarBloqueo: true 
 
 const DATOS: DatosDeLaListaDeBloqueos = {
   hoy: "2026-12-11",
+  reservas: [{ habitacionId: "h2", titular: "Ana Paz", desde: "2026-12-16", hasta: "2026-12-18" }],
+  paraResolver: [
+    {
+      estadiaId: "e1",
+      reservaId: "00000000-0000-4000-8000-000000000001",
+      titular: "Ana Paz",
+      habitacion: "Doble 3",
+      desde: "2026-12-16",
+      hasta: "2026-12-18",
+    },
+    {
+      estadiaId: "e2",
+      reservaId: null,
+      titular: "Luis Sosa",
+      habitacion: "Suite 5",
+      desde: "2026-12-20",
+      hasta: "2026-12-21",
+    },
+  ],
   habitaciones: [
     { id: "h1", nombre: "Doble 1" },
     { id: "h2", nombre: "Doble 3" },
@@ -132,6 +152,14 @@ describe("«Bloqueos»: bloquear y el estado vacío", () => {
       ],
       hoy: "2026-12-11",
       manana: "2026-12-12",
+      reservas: [
+        {
+          habitacionId: "h2",
+          desde: "2026-12-16",
+          hasta: "2026-12-18",
+          linea: "Ana Paz · Del 16/12/2026 al 18/12/2026 · 2 noches",
+        },
+      ],
     });
   });
 
@@ -192,5 +220,31 @@ describe("la línea de las noches de la ventana", () => {
     ] as const) {
       expect(lineaDeLasNoches(textos, d, h), `${d} ${h}`).toBe("");
     }
+  });
+});
+
+describe("«Bloqueos»: las reservas que quedan bajo el bloqueo", () => {
+  const reservas = armarLosBloqueos(DATOS, BLOQUEAR_Y_LEVANTAR).bloquear?.reservas ?? [];
+
+  it("son las de la habitación con alguna noche elegida; la noche del día «Hasta» y la de salida no cuentan", () => {
+    const de = (h: string, desde: string, hasta: string): number =>
+      reservasEnLasNoches(reservas, h, desde, hasta).length;
+    expect(de("h2", "2026-12-17", "2026-12-20")).toBe(1);
+    expect(de("h2", "2026-12-14", "2026-12-16")).toBe(0);
+    expect(de("h2", "2026-12-18", "2026-12-20")).toBe(0);
+    expect(de("h1", "2026-12-16", "2026-12-18")).toBe(0);
+    expect(de("h2", "2026-12-16", "")).toBe(0);
+    expect(reservas[0]?.linea).toBe("Ana Paz · Del 16/12/2026 al 18/12/2026 · 2 noches");
+  });
+
+  it("«Para resolver» muestra quién, dónde y cuándo, con enlace a su reserva; sin ninguna no sale", () => {
+    const lista = armarLosBloqueos(DATOS, SIN).paraResolver;
+    expect(lista?.filas.map((f) => f.texto)).toEqual([
+      "Ana Paz · Doble 3 · Del 16/12/2026 al 18/12/2026 · 2 noches",
+      "Luis Sosa · Suite 5 · Del 20/12/2026 al 21/12/2026 · 1 noche",
+    ]);
+    expect(lista?.filas[0]?.enlace?.href).toContain("00000000-0000-4000-8000-000000000001");
+    expect(lista?.filas[1]?.enlace).toBeNull();
+    expect(armarLosBloqueos({ ...DATOS, paraResolver: [] }, SIN).paraResolver).toBeNull();
   });
 });

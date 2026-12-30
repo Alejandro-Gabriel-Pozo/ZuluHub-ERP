@@ -7,12 +7,14 @@ import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
 import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
-import { ES_UUID } from "../casos-de-uso/comun";
+import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
+import { unirTramos } from "../dominio/bloqueos";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
 import {
   esEstadoDeEstadia,
   type EstadiaDeLaLista,
+  type EstadiaParaResolver,
   type EstadoDeEstadia,
   type OcupacionDeEstadia,
 } from "../persistencia/repositorio-de-estadias";
@@ -38,7 +40,7 @@ export type EntradaDeLaFichaDeEstadia = Readonly<{ estadiaId: string }>;
 export type FichaDeEstadia = Readonly<{
   estadia: EstadiaDeLaLista;
   /** Los tramos vigentes por habitación (más de uno si se cambió de habitación con el huésped adentro). */
-  tramos: readonly OcupacionDeEstadia[];
+  tramos: readonly Omit<OcupacionDeEstadia, "bajoBloqueoId">[];
 }>;
 
 /**
@@ -103,6 +105,37 @@ export function crearConsultasDeEstadias(dependencias: DependenciasDeReservas) {
         },
       );
     },
+    /** Las estadías abiertas con noches bajo un bloqueo, de hoy en adelante («Para resolver»; acta A-112 punto 11). */
+    listarParaResolver: async (
+      contexto: ContextoOperativo,
+      entrada: Readonly<{ sucursalId: string }>,
+    ): Promise<R<readonly EstadiaParaResolver[]>> => {
+      if (typeof entrada.sucursalId !== "string" || !ES_UUID.test(entrada.sucursalId)) {
+        return err("IDENTIFICADOR_INVALIDO");
+      }
+      const hoy = hoyDelPedido(contexto);
+      if (!hoy.ok) return hoy;
+      return dependencias.transacciones.ejecutar(
+        { contexto, ...LECTURA },
+        async (tx): Promise<R<readonly EstadiaParaResolver[]>> => {
+          const permiso = await exigirAccion(dependencias.reglas, D.listarParaResolver.accion, () =>
+            tx.autorizacion.delActor(contexto),
+          );
+          if (!permiso.ok) return permiso;
+          const opera = comprobarQueOpera(
+            contexto.empresaId,
+            await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+          );
+          if (!opera.ok) return opera;
+          const alcance = await tx.autorizacion.sucursalesDelActor(contexto);
+          const enAlcance = exigirSucursal(alcance, aSucursalId(entrada.sucursalId));
+          if (!enAlcance.ok) return enAlcance;
+          return ok(
+            await tx.estadias.paraResolver(contexto.empresaId, [entrada.sucursalId], hoy.valor),
+          );
+        },
+      );
+    },
     verEstadia: async (
       contexto: ContextoOperativo,
       entrada: EntradaDeLaFichaDeEstadia,
@@ -128,7 +161,7 @@ export function crearConsultasDeEstadias(dependencias: DependenciasDeReservas) {
           const enAlcance = exigirSucursal(alcance, aSucursalId(estadia.sucursalId));
           if (!enAlcance.ok) return enAlcance;
           const tramos = await tx.estadias.ocupacionesVigentes(contexto.empresaId, estadia.id);
-          return ok({ estadia, tramos });
+          return ok({ estadia, tramos: unirTramos(tramos) });
         },
       );
     },

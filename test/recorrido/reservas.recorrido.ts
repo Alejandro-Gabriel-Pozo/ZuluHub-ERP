@@ -1014,6 +1014,40 @@ describe.skipIf(base === null)("recorrido de tipos de habitación y habitaciones
     expect(vigilante.tomar()).toEqual([]);
   });
 
+  it("bloquea la «301» con una reserva: avisa, «Bloquear igual» con DOBLE toque deja UN bloqueo y la reserva queda «Para resolver»", async () => {
+    const estadia = (
+      await mundo.mundo.dueno.query<{ recurso: string; entrada: string; salida: string }>(
+        `select e.recurso_id as recurso, e.entrada::text as entrada, e.salida::text as salida from estadia e join recurso r on r.id = e.recurso_id
+          where e.empresa_id = $1 and r.nombre = '301'`,
+        [mundo.empresa],
+      )
+    ).rows[0];
+    if (estadia === undefined) throw new Error("falta la reserva de la 301");
+    await pagina.goto(`${mundo.url}/reservas/bloqueos`);
+    await pagina.waitForLoadState("networkidle");
+    await pagina.getByRole("button", { name: "Bloquear habitación" }).click();
+    const alta = pagina.getByRole("dialog");
+    await alta.getByLabel("Habitación", { exact: true }).selectOption(estadia.recurso);
+    await alta.getByLabel("Desde", { exact: true }).fill(estadia.entrada);
+    await alta.getByLabel("Hasta", { exact: true }).fill(estadia.salida);
+    await alta.getByLabel("Motivo", { exact: true }).fill("Humedad");
+    await alta.getByText(/^Hay 1 reserva en esas noches\./).waitFor();
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    const respuesta = pagina.waitForResponse((r) => r.request().method() === "POST");
+    await alta.getByRole("button", { name: "Bloquear igual" }).dblclick();
+    await respuesta;
+    await pagina.getByRole("heading", { name: "Para resolver" }).waitFor();
+    await pagina.getByText(/^Gómez, Luz · 301 · /).waitFor();
+    expect(
+      await contar(
+        "select count(*)::text as n from bloqueo where empresa_id = $1 and motivo = 'Humedad'",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
+    expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
+    expect(vigilante.tomar()).toEqual([]);
+  });
+
   it("«Sin precio»: desde el menú se llega a las habitaciones sin precio y de ahí a la reserva", async () => {
     await pagina.goto(`${mundo.url}/reservas/calendario`);
     await pagina.waitForLoadState("networkidle");

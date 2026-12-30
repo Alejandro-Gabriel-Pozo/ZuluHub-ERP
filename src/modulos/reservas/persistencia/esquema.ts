@@ -103,6 +103,8 @@ export type ReservasDb = EsquemaDeFacturaT &
       noches: string;
       bloqueo_id: string | null;
       estadia_id: string | null;
+      /** La ocupación de estadía que convive con ese bloqueo (0314). */
+      bajo_bloqueo_id: Generated<string | null>;
       vigente: Generated<boolean>;
       liberada_en: Date | null;
       motivo_de_liberacion: string | null;

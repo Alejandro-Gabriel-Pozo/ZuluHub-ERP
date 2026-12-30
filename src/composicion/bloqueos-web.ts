@@ -49,6 +49,22 @@ export type BloqueosParaLaPantalla = Readonly<{
   hoy: string;
   bloqueos: readonly BloqueoParaLaPantalla[];
   habitaciones: readonly Readonly<{ id: string; nombre: string }>[];
+  /** Las reservas abiertas desde hoy, para decir cuáles caen en las noches elegidas; vacío si la persona no puede ver las estadías. */
+  reservas: readonly Readonly<{
+    habitacionId: string;
+    titular: string;
+    desde: string;
+    hasta: string;
+  }>[];
+  /** Con noches bajo un bloqueo; vacío si no hay o si la persona no puede verlas. */
+  paraResolver: readonly Readonly<{
+    estadiaId: string;
+    reservaId: string | null;
+    titular: string;
+    habitacion: string;
+    desde: string;
+    hasta: string;
+  }>[];
 }>;
 
 const aBloqueo = (f: BloqueoParaLaLista): BloqueoParaLaPantalla => ({
@@ -79,9 +95,25 @@ export async function verLosBloqueos(
       .consultas()
       .listarHabitaciones(contexto, { sucursalId, incluirDadasDeBaja: false });
     if (!habitaciones.ok) return conError(habitaciones.error, d);
+    // Lo de las estadías es una parte aparte: sin `estadias.ver` la pantalla de bloqueos sale igual, sin ella (el servidor sigue exigiendo aceptar las reservas al bloquear).
+    const abiertas = await d.consultas().listarEstadias(contexto, {
+      sucursalId,
+      estados: ["CONFIRMADA", "EN_CASA"],
+      desde: hoy.valor,
+    });
+    const paraResolver = await d.consultas().listarParaResolver(contexto, { sucursalId });
     return {
       ok: true,
       dato: {
+        reservas: abiertas.ok
+          ? abiertas.valor.map(({ estadia: e }) => ({
+              habitacionId: e.habitacionId,
+              titular: e.titular,
+              desde: e.entrada,
+              hasta: e.salida,
+            }))
+          : [],
+        paraResolver: paraResolver.ok ? paraResolver.valor : [],
         hoy: hoy.valor,
         bloqueos: bloqueos.valor.map(aBloqueo),
         habitaciones: habitaciones.valor.map((h) => ({
@@ -117,6 +149,7 @@ export function bloquearLaHabitacion(
             desde: p.desde,
             hasta: p.hasta,
             motivo: p.motivo,
+            aceptaReservas: p.aceptaReservas,
           }),
       ),
     (s) => ({ bloqueoId: s.bloqueo.id, yaExistia: s.yaExistia }),

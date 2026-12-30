@@ -102,6 +102,7 @@ const FORMA_DE_CREAR_BLOQUEO = z.object({
   desde: FECHA,
   hasta: FECHA,
   motivo: texto,
+  aceptaReservas: z.enum(["", "si"]).optional(),
 });
 const FORMA_DE_UN_BLOQUEO = z.object({ bloqueoId: identificador });
 const FORMA_DE_CREAR_ARMADO = z.object({
@@ -204,6 +205,7 @@ export type PedidoDeCrearBloqueo = Readonly<{
   desde: string;
   hasta: string;
   motivo: string;
+  aceptaReservas: boolean;
 }>;
 export type PedidoDeUnBloqueo = Readonly<{ bloqueoId: string }>;
 
@@ -304,8 +306,15 @@ export function leerElPedidoDeUnaHabitacion(crudo: unknown): Pedido<PedidoDeUnaH
 export function leerElPedidoDeCrearBloqueo(crudo: unknown): Pedido<PedidoDeCrearBloqueo> {
   const forma = conForma(FORMA_DE_CREAR_BLOQUEO, crudo);
   if (!forma.ok) return forma;
-  const { claveDeCreacion, habitacionId, desde, hasta, motivo } = forma.valor;
-  return ok({ claveDeCreacion, habitacionId, desde, hasta, motivo });
+  const { claveDeCreacion, habitacionId, desde, hasta, motivo, aceptaReservas } = forma.valor;
+  return ok({
+    claveDeCreacion,
+    habitacionId,
+    desde,
+    hasta,
+    motivo,
+    aceptaReservas: aceptaReservas === "si",
+  });
 }
 
 export function leerElPedidoDeUnBloqueo(crudo: unknown): Pedido<PedidoDeUnBloqueo> {

@@ -682,6 +682,7 @@ describe.skipIf(base === null)("reservas: tipos de habitación", () => {
       "bloqueo_ya_levantado",
       "ocupacion_nace_vigente",
       "ocupacion_del_bloqueo",
+  "ocupacion_bajo_bloqueo_sin_noche_previa",
       "ocupacion_inmutable",
       "ocupacion_una_sola_liberacion",
       // Los de las estadías (0173).

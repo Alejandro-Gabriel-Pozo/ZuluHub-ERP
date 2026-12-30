@@ -1,6 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import { conservarLasMarcas } from "../dominio/bloqueos";
 import { nochesDeLaEstadia } from "../dominio/estadias";
 import { exigirQueLaHabitacionAdmita } from "./armado-de-la-estadia";
 import { dejarConstancia, ES_UUID, hoyDelPedido, prepararCaso } from "./comun";
@@ -104,17 +105,25 @@ export function armarReprogramarEstadia(dependencias: DependenciasDeReservas) {
                 desde: t.desde,
                 hasta: t.hasta < desdeCuando ? t.hasta : desdeCuando,
                 creadaEn: contexto.ahora,
+                bajoBloqueoId: t.bajoBloqueoId,
               });
             }
           }
-          await tx.estadias.ocupar(contexto.empresaId, {
-            sucursalId: e.sucursalId,
+          // Lo que ya tenía bajo un bloqueo en esa habitación sigue así (0314); una noche bloqueada que no tenía la rechaza la base.
+          const nuevo = {
             habitacionId: entrada.habitacionId,
-            estadiaId: e.id,
             desde: desdeCuando,
             hasta: pedido.salida,
-            creadaEn: contexto.ahora,
-          });
+            bajoBloqueoId: null,
+          };
+          for (const t of conservarLasMarcas([nuevo], tramos)) {
+            await tx.estadias.ocupar(contexto.empresaId, {
+              ...t,
+              sucursalId: e.sucursalId,
+              estadiaId: e.id,
+              creadaEn: contexto.ahora,
+            });
+          }
           const cambiada = await tx.estadias.reprogramar(contexto.empresaId, e.id, e.version, {
             habitacionId: entrada.habitacionId,
             entrada: pedido.entrada,

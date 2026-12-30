@@ -52,6 +52,7 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
   let propia: Awaited<ReturnType<typeof crearBaseAparte>>;
   let entornoBase: ReturnType<typeof crearEntornoDePrueba>;
   let entorno: ReturnType<typeof crearEntornoDeReservas>;
+  let casosCompletos: ReturnType<typeof armarCasosDeReservas>;
   let dueno: pg.Client;
   let d: DependenciasDeReservasWeb;
   let a: MundoDeReservas;
@@ -65,6 +66,7 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
     entornoBase = crearEntornoDePrueba(propia.base, 4);
     entorno = crearEntornoDeReservas(propia.base, 6);
     const casos = armarCasosDeReservas(entorno);
+    casosCompletos = casos;
     const consultas = armarConsultasDeReservas(entorno);
     d = {
       casosDeUso: () => casos,
@@ -145,12 +147,45 @@ describe.skipIf(base === null)("bloqueos de la web", () => {
       ...parcial,
     });
 
+  it("BLOQUEAR con una reserva: sin aceptarlo es «ocupada»; con «Bloquear igual» entra y la reserva queda «Para resolver»", async () => {
+    const mundo = await crearMundoDeReservas(entornoBase, dueno);
+    const hab = await habitacion(mundo);
+    const estadia = await casosCompletos.crearEstadia(mundo.ctx(), {
+      id: randomUUID(),
+      habitacionId: hab,
+      entrada: dia(5),
+      salida: dia(8),
+      titular: "Ana Paz",
+      adultos: 1,
+      menores: 0,
+    });
+    expect(estadia.ok).toBe(true);
+    const sin = await bloquear(hab, { aceptaReservas: "" }, mundo.ctx, mundo.sucursal);
+    expect(sin.ok ? null : sin.error.codigo).toBe("RESERVAS_HABITACION_OCUPADA");
+    const antes = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
+    expect(antes.reservas).toEqual([
+      { habitacionId: hab, titular: "Ana Paz", desde: dia(5), hasta: dia(8) },
+    ]);
+    expect(antes.paraResolver).toEqual([]);
+    dato(await bloquear(hab, { aceptaReservas: "si" }, mundo.ctx, mundo.sucursal));
+    const despues = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
+    expect(despues.paraResolver).toMatchObject([
+      { titular: "Ana Paz", desde: dia(5), hasta: dia(8) },
+    ]);
+  });
+
   it("LISTA: solo lo declarado, con el día de negocio, los bloqueos con su habitación y las habitaciones que se ofrecen", async () => {
     const mundo = await crearMundoDeReservas(entornoBase, dueno);
     const hab = await habitacion(mundo);
     const { bloqueoId } = dato(await bloquear(hab, {}, mundo.ctx, mundo.sucursal));
     const lista = dato(await verLosBloqueos(d, mundo.ctx(), mundo.sucursal));
-    expect(Object.keys(lista).sort()).toEqual(["bloqueos", "habitaciones", "hoy"]);
+    expect(Object.keys(lista).sort()).toEqual([
+      "bloqueos",
+      "habitaciones",
+      "hoy",
+      "paraResolver",
+      "reservas",
+    ]);
     expect(lista.hoy).toBe(hoyDeNegocio());
     expect(lista.habitaciones.map((h) => Object.keys(h).sort())).toEqual([["id", "nombre"]]);
     const fila = lista.bloqueos.find((x) => x.id === bloqueoId);

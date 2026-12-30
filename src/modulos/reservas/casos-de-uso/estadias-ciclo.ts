@@ -155,6 +155,7 @@ export function armarRegistrarSalida(dependencias: DependenciasDeReservas) {
                 desde: t.desde,
                 hasta,
                 creadaEn: contexto.ahora,
+                bajoBloqueoId: t.bajoBloqueoId,
               });
             }
             nochesLiberadas = diasEntre(acortada, e.salida as FechaCivil);

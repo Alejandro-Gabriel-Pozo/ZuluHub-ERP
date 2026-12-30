@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { Aviso } from "../../componentes/Aviso";
 import { Campo } from "../../componentes/Campo";
 import { Selector } from "../../componentes/Selector";
 import type { AccionDeFormulario } from "../../patrones/FormularioDeAccion.cliente";
 import { diaSiguiente } from "./modelo-de-reservas";
-import { lineaDeLasNoches, type TextosDeBloqueos } from "./modelo-de-bloqueos";
+import {
+  lineaDeLasNoches,
+  reservasEnLasNoches,
+  type ReservaAbierta,
+  type TextosDeBloqueos,
+} from "./modelo-de-bloqueos";
 import estilos from "./Reservas.module.css";
 import { VentanaDeReservas } from "./VentanaDeReservas.cliente";
 
@@ -25,6 +31,7 @@ export function VentanaDeBloqueo({
   habitaciones,
   hoy,
   manana,
+  reservas,
 }: Readonly<{
   abrir: string;
   accion: AccionDeFormulario;
@@ -34,19 +41,26 @@ export function VentanaDeBloqueo({
   hoy: string;
   /** El primer «Hasta» que se ofrece cuando todavía no hay «Desde». */
   manana: string;
+  /** Las reservas abiertas: las que caen en las noches elegidas se listan y el botón pasa a «Bloquear igual». */
+  reservas: readonly ReservaAbierta[];
 }>) {
   const [habitacionId, setHabitacionId] = useState(habitaciones[0]?.valor ?? "");
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
   const [motivo, setMotivo] = useState("");
   const linea = lineaDeLasNoches(textos, desde, hasta);
+  const afectadas = reservasEnLasNoches(reservas, habitacionId, desde, hasta);
+  const aviso =
+    afectadas.length === 1
+      ? textos.afectada
+      : textos.afectadas.replace("{n}", String(afectadas.length));
   return (
     <VentanaDeReservas
       abrir={abrir}
       varianteDeAbrir="primaria"
       titulo={abrir}
       accion={accion}
-      confirmar={textos.guardar}
+      confirmar={afectadas.length === 0 ? textos.guardar : textos.bloquearIgual}
       cancelar={textos.cancelar}
       cerrar={textos.cerrar}
       completo={habitacionId !== "" && linea !== "" && motivo.trim() !== ""}
@@ -90,6 +104,17 @@ export function VentanaDeBloqueo({
         alCambiar={setMotivo}
         autoComplete="off"
       />
+      {afectadas.length === 0 ? null : (
+        <Aviso tono="aviso">
+          {aviso}
+          <ul>
+            {afectadas.map((r) => (
+              <li key={r.linea}>{r.linea}</li>
+            ))}
+          </ul>
+        </Aviso>
+      )}
+      <input type="hidden" name="aceptaReservas" value={afectadas.length === 0 ? "" : "si"} />
     </VentanaDeReservas>
   );
 }

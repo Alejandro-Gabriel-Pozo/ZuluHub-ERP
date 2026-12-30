@@ -291,7 +291,7 @@ export function bloquearLaHabitacionDeReservas(
     (contexto, sucursalId) =>
       bloquearLaHabitacion(dependencias, contexto, sucursalId, {
         claveDeCreacion,
-        ...campos(datos, ["habitacionId", "desde", "hasta", "motivo"]),
+        ...campos(datos, ["habitacionId", "desde", "hasta", "motivo", "aceptaReservas"]),
       }),
     [RUTA_DE_BLOQUEOS],
   );

@@ -29,6 +29,10 @@ const SINGULAR: FuenteDeTexto = {
     "Pedernal-docs 11-especificaciones/decisiones-del-dueno-2026-11.md (fila 173) y arquitectura/decisiones/registro/DEC-RES-031.json del repositorio de código",
 };
 /** Los textos de «Bloqueos» salen de la maqueta v6 del dueño (12/12/2026); los dos de la v7 (la línea de las noches y el estado vacío) los aceptó el orquestador (DEC-RES-034). */
+const PADRE_BLOQUEO_CON_RESERVAS: FuenteDeTexto = {
+  decidio: "el orquestador, 30/12/2026 (DEC-RES-160), sobre el dueño, acta A-112 punto 11",
+  donde: "arquitectura/decisiones/registro/DEC-RES-160.json del repositorio de código",
+};
 const MAQUETA_DE_BLOQUEOS: FuenteDeTexto = {
   decidio:
     "el dueño, 12/12/2026: la maqueta v6 de Reservas con la pantalla «Bloqueos» y sus textos (DEC-RES-032 y DEC-RES-034)",
@@ -352,6 +356,23 @@ export const FICHA_DE_BLOQUEOS = {
       usos: [`${USO_DEL_SERVIDOR} (habitación ocupada esas noches)`],
       fuente: MAQUETA_DE_BLOQUEOS,
     },
+    "reservas.bloqueos.afectadas": {
+      usos: ["aviso de la ventana de alta con varias reservas"],
+      fuente: PADRE_BLOQUEO_CON_RESERVAS,
+    },
+    "reservas.bloqueos.afectada": {
+      usos: ["aviso de la ventana de alta con una reserva"],
+      fuente: PADRE_BLOQUEO_CON_RESERVAS,
+    },
+    "reservas.bloqueos.bloquear_igual": {
+      usos: ["botón de la ventana de alta con reservas"],
+      fuente: PADRE_BLOQUEO_CON_RESERVAS,
+    },
+    "reservas.bloqueos.para_resolver": {
+      usos: [USO_DEL_MODELO],
+      fuente: PADRE_BLOQUEO_CON_RESERVAS,
+    },
+    "reservas.reserva.ver_reserva": { usos: [USO_DEL_MODELO], fuente: MAQUETA_DE_BLOQUEOS },
     "fiscal.pantalla.listado_rotulo_desde": {
       usos: [USO_DE_LAS_VENTANAS],
       fuente: MAQUETA_DE_BLOQUEOS,

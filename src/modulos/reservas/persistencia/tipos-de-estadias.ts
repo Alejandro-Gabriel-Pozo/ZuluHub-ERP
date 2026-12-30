@@ -77,15 +77,35 @@ export type AltaDeOcupacionDeEstadia = Readonly<{
   desde: string;
   hasta: string;
   creadaEn: Date;
+  /** Bajo qué bloqueo conviven estas noches (0314); solo para conservar lo que ya tenía. */
+  bajoBloqueoId?: string | null;
 }>;
 
 export type MotivoDeLiberacionDeEstadia =
-  "ESTADIA_CANCELADA" | "NO_SHOW" | "SALIDA_ANTICIPADA" | "ESTADIA_REPROGRAMADA";
+  | "ESTADIA_CANCELADA"
+  | "NO_SHOW"
+  | "SALIDA_ANTICIPADA"
+  | "ESTADIA_REPROGRAMADA"
+  | "BLOQUEO_CARGADO"
+  | "BLOQUEO_RETIRADO";
 
 /** Un tramo de la estadía: las noches `[desde, hasta)` en una habitación (hay más de uno si se cambió de habitación con el huésped adentro). */
 export type OcupacionDeEstadia = Readonly<{
   habitacionId: string;
   desde: string;
+  hasta: string;
+  bajoBloqueoId: string | null;
+}>;
+
+/** Una estadía abierta con noches bajo un bloqueo, de hoy en adelante: lo que está «Para resolver». */
+export type EstadiaParaResolver = Readonly<{
+  estadiaId: string;
+  reservaId: string | null;
+  titular: string;
+  habitacion: string;
+  /** La primera noche bajo bloqueo. */
+  desde: string;
+  /** El día siguiente a la última. */
   hasta: string;
 }>;
 
@@ -127,6 +147,21 @@ export interface RepositorioDeEstadias extends RepositorioDeEstadiasCliente {
     empresa: EmpresaId,
     estadiaId: string,
   ): Promise<readonly OcupacionDeEstadia[]>;
+  /** Las estadías abiertas con alguna noche de `[desde, hasta)` en esa habitación, por id ascendente (el orden en que se toman). */
+  abiertasConNochesEn(
+    empresa: EmpresaId,
+    habitacionId: string,
+    desde: string,
+    hasta: string,
+  ): Promise<readonly string[]>;
+  /** Las estadías con noches marcadas por ese bloqueo, por id ascendente. */
+  marcadasPorElBloqueo(empresa: EmpresaId, bloqueoId: string): Promise<readonly string[]>;
+  /** Las de `sucursales` (`null` = todas) con noches bajo un bloqueo desde `hoy`, por primera noche. */
+  paraResolver(
+    empresa: EmpresaId,
+    sucursales: readonly string[] | null,
+    hoy: string,
+  ): Promise<readonly EstadiaParaResolver[]>;
   /** Pasa a liberadas todas las ocupaciones vigentes de la estadía; devuelve cuántas. */
   liberarOcupaciones(
     empresa: EmpresaId,

@@ -69,3 +69,62 @@ export function nochesEfectivas(
   const fin = levantadoDesde ?? hasta;
   return fin > desde ? { desde, hasta: fin } : null;
 }
+
+/** Noches `[desde, hasta)` en una habitación; `bajoBloqueoId` dice bajo qué bloqueo conviven (0314), `null` si ninguno. */
+export type TramoDeNoches = Readonly<{
+  habitacionId: string;
+  desde: string;
+  hasta: string;
+  bajoBloqueoId: string | null;
+}>;
+
+/** Parte cada tramo por el rango `[desde, hasta)`: lo de adentro queda con `bloqueoId` y lo de afuera, como estaba. No agrega ni quita noches. */
+export function marcarNoches(
+  tramos: readonly TramoDeNoches[],
+  rango: Readonly<{ desde: string; hasta: string }>,
+  bloqueoId: string | null,
+): readonly TramoDeNoches[] {
+  return tramos.flatMap((t) => {
+    const desde = t.desde > rango.desde ? t.desde : rango.desde;
+    const hasta = t.hasta < rango.hasta ? t.hasta : rango.hasta;
+    if (desde >= hasta) return [t];
+    const partes: TramoDeNoches[] = [];
+    if (t.desde < desde) partes.push({ ...t, hasta: desde });
+    partes.push({ ...t, desde, hasta, bajoBloqueoId: bloqueoId });
+    if (hasta < t.hasta) partes.push({ ...t, desde: hasta });
+    return partes;
+  });
+}
+
+/**
+ * Lo que se vuelve a ocupar conserva las marcas de las noches que la estadía YA tenía en esa habitación: reprogramar o salir antes no la saca de «Para resolver», y una noche bloqueada que no
+ * tenía queda sin marca (la base la rechaza).
+ */
+export function conservarLasMarcas(
+  nuevos: readonly TramoDeNoches[],
+  previos: readonly TramoDeNoches[],
+): readonly TramoDeNoches[] {
+  return previos
+    .filter((p) => p.bajoBloqueoId !== null)
+    .reduce(
+      (tramos, p) =>
+        tramos.flatMap((t) =>
+          t.habitacionId === p.habitacionId ? marcarNoches([t], p, p.bajoBloqueoId) : [t],
+        ),
+      nuevos,
+    );
+}
+
+/** Los tramos como se muestran: seguidos en la misma habitación son uno (la marca de bloqueo los parte solo por dentro). Entran en orden de `desde`. */
+export function unirTramos(
+  tramos: readonly TramoDeNoches[],
+): readonly Readonly<{ habitacionId: string; desde: string; hasta: string }>[] {
+  const unidos: { habitacionId: string; desde: string; hasta: string }[] = [];
+  for (const t of tramos) {
+    const ultimo = unidos.at(-1);
+    if (ultimo !== undefined && ultimo.habitacionId === t.habitacionId && ultimo.hasta === t.desde)
+      ultimo.hasta = t.hasta;
+    else unidos.push({ habitacionId: t.habitacionId, desde: t.desde, hasta: t.hasta });
+  }
+  return unidos;
+}
