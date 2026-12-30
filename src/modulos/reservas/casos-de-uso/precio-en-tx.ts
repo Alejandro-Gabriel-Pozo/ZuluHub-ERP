@@ -25,6 +25,7 @@ import type { TxDeReservas } from "./contrato";
 import type { ErrorDeReservas } from "./errores";
 import { leerElPrecio, type PrecioLeido, type PrecioPedido } from "./leer-precio";
 import { admitePonerPrecio, productosPropios, sumaProductos } from "./precio-tras-la-salida";
+import { conElTipoVendido } from "./tipo-de-la-noche";
 
 /**
  * Lo del precio pactado que se hace DENTRO de una transacción ya abierta y con la estadía tomada: lo usan los casos de uso del precio y el alta de la estadía y de la reserva (alta y precio
@@ -133,6 +134,7 @@ export async function renglonesDeLaTarifa(
         cantidad: r.cantidad,
         importe: r.importe,
         origen: "TARIFA" as const,
+        tipoVendidoId: null,
         tarifaId,
         valorId: r.valorId,
         origenDelPrecio: r.origen,
@@ -259,6 +261,7 @@ export async function pactarEnTx(
       origenDelPrecio: null,
       motivoDeCortesia: n.motivoDeCortesia,
       noDormidaPorPactoId: null,
+      tipoVendidoId: null,
     }));
   }
   const propios = await productosPropios(tx, contexto, estadia);
@@ -282,7 +285,12 @@ export async function pactarEnTx(
   if (pactoId === undefined) return err("CLAVE_REUTILIZADA");
   // Las noches con renglón son la única fuente del total: el importe suelto se vacía.
   await tx.renglonesPactados.quitarImporteSuelto(contexto.empresaId, estadia.id);
-  await tx.renglonesPactados.insertarRenglones(contexto.empresaId, estadia, pactoId, renglones);
+  await tx.renglonesPactados.insertarRenglones(
+    contexto.empresaId,
+    estadia,
+    pactoId,
+    await conElTipoVendido(tx, contexto, estadia.id, renglones),
+  );
   await constanciaDePrecio(tx, contexto, persona, {
     accion: "PRECIO_PACTADO",
     pactoId,

@@ -246,6 +246,7 @@ export function armarAjustarPrecio(dependencias: DependenciasDeReservas) {
                 origenDelPrecio: null,
                 motivoDeCortesia: cambio.cortesia,
                 noDormidaPorPactoId: r.noDormidaPorPactoId,
+                tipoVendidoId: r.tipoVendidoId,
               };
             }),
           });

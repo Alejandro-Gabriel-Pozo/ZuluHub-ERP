@@ -38,6 +38,8 @@ export type DatosDelRenglon = Readonly<{
   motivoDeCortesia: string | null;
   /** El pacto que la marcó como no dormida (se cobra igual, no es ocupación); `null` en una noche dormida o por dormir. */
   noDormidaPorPactoId: string | null;
+  /** El tipo de habitación que se vendió esa noche (DEC-RES-132); `null` en las noches anteriores a que se guardara. */
+  tipoVendidoId: string | null;
 }>;
 
 export type Renglon = DatosDelRenglon &
