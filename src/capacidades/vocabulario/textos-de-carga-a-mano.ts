@@ -24,5 +24,10 @@ export const TEXTOS_DE_CARGA_A_MANO = {
     porDefecto: "Recibir la compra y anular el ticket ya suman solos.",
     ...PARECIDA,
   },
+  "stock.lotes.quedara_vencido": {
+    porDefecto: "Va a quedar marcado «Vencido»: no se usa para vender ni producir",
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-STK-046" },
+  },
   "stock.carga_a_mano.registrar_igual": { porDefecto: "Registrar igual", ...DE_PADRE },
 } as const;

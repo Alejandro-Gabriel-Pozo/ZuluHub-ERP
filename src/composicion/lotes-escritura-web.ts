@@ -116,6 +116,7 @@ export function corregirElLote(
         versionEsperada: e.version,
         fechaDeVencimiento: e.vence,
         detalle: e.detalle,
+        confirmaVencido: e.confirmarVencido === "1",
       }),
     (s) => ({ version: s.version }),
   );

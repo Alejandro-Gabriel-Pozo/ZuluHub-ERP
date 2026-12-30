@@ -1,0 +1,10 @@
+{
+  "id": "DEC-STK-046",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "CONFIRMADA",
+  "decision": "Al corregir un lote a una fecha pasada el aviso dice que va a quedar marcado «Vencido» y que no se usa para vender ni producir, con «Registrar igual».",
+  "que_cambia": "Cómo se avisa que un lote corregido queda vencido.",
+  "donde": "Orquestador (Padre), respuesta al plan de Stock 2 del 30/12/2026."
+}

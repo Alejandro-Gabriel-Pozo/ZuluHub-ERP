@@ -1,3 +1,4 @@
+import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "../../venta/useAperturaDelCobro.cliente";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -45,6 +46,38 @@ describe("FormularioDeCorregirLote", () => {
     await render(corregir(ok, true, ""));
     await userEvent.fill(page.getByLabelText("Detalle"), "x");
     await expect.element(guardar()).toBeDisabled();
+  });
+
+  it("corregir a una fecha pasada avisa; «Registrar igual» reenvía confirmando y cambiar la fecha descarta la confirmación (DEC-STK-039)", async () => {
+    const aviso = {
+      error: {
+        ...errorDeCodigo("STOCK_CONTROL_AVISA"),
+        codigo: "STOCK_LOTE_VENCIDO_AVISA" as const,
+        parametros: { fecha: "01/12/2026" },
+      },
+    };
+    const accion = vi.fn((_previo: unknown, datos: FormData) => {
+      void datos;
+      return Promise.resolve(accion.mock.calls.length === 1 ? aviso : { error: null });
+    });
+    await render(corregir(accion));
+    await userEvent.fill(page.getByLabelText("Fecha de vencimiento"), "2026-12-01");
+    await userEvent.fill(page.getByLabelText("Detalle"), "se cargó mal");
+    tocar(guardar());
+    const cuadro = page.getByRole("dialog");
+    await expect
+      .element(cuadro.getByRole("heading", { name: "Este lote venció el 01/12/2026" }))
+      .toBeVisible();
+    await expect
+      .element(cuadro.getByText("Va a quedar marcado «Vencido»: no se usa para vender ni producir"))
+      .toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    expect(router.refresh).not.toHaveBeenCalled();
+    await new Promise((r) => setTimeout(r, ESPERA_AL_ABRIR_EL_COBRO_MS + 50));
+    tocar(cuadro.getByRole("button", { name: "Registrar igual" }));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(2));
+    expect(accion.mock.calls[0]?.[1].get("confirmarVencido")).toBeNull();
+    expect(accion.mock.calls[1]?.[1].get("confirmarVencido")).toBe("1");
   });
 
   it("sin permiso sale apagado aunque todo esté completo", async () => {

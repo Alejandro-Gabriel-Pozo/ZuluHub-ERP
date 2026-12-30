@@ -672,6 +672,13 @@
       "decision": "DEC-STK-036"
     }
   },
+  "stock.lotes.quedara_vencido": {
+    "porDefecto": "Va a quedar marcado «Vencido»: no se usa para vender ni producir",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-STK-046"
+    }
+  },
   "stock.carga_a_mano.registrar_igual": {
     "porDefecto": "Registrar igual",
     "usos": ["DE_FICHA"],

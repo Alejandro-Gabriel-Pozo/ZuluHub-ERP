@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { texto } from "../../../../../../src/capacidades/vocabulario/vocabulario";
+import { AvisoDeCargaAMano } from "../AvisoDeCargaAMano.cliente";
+import { tituloDeLoteVencido } from "../AvisoDeLoteVencido.cliente";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { Boton } from "../../../componentes/Boton.cliente";
 import { Campo } from "../../../componentes/Campo";
@@ -39,10 +41,16 @@ export function FormularioDeCorregirLote({
   const router = useRouter();
   const [vence, setVence] = useState(venceActual);
   const [detalle, setDetalle] = useState("");
+  const [vencido, setVencido] = useState<string | null>(null);
+  /** La persona aceptó el aviso para ESTA fecha: cambiarla lo descarta. */
+  const confirmado = useRef(false);
   const conRecarga: AccionDeFormulario = async (previo, datos) => {
+    if (confirmado.current) datos.set("confirmarVencido", "1");
     const resultado = await accion(previo, datos);
-    // Cuando sale bien, Next redirige y el pedido no devuelve valor; si no, se vuelve a pedir el lote (puede haber cambiado de versión).
-    if (resultado?.error !== null && resultado !== undefined) router.refresh();
+    const titulo = tituloDeLoteVencido(resultado?.error);
+    setVencido(titulo);
+    // Cuando sale bien, Next redirige y el pedido no devuelve valor; si no, se vuelve a pedir el lote (puede haber cambiado de versión). El aviso de vencido no es un rechazo: no recarga.
+    if (titulo === null && resultado?.error !== null && resultado !== undefined) router.refresh();
     return resultado;
   };
   return (
@@ -55,7 +63,10 @@ export function FormularioDeCorregirLote({
           nombre="vence"
           tipo="date"
           valor={vence}
-          alCambiar={setVence}
+          alCambiar={(valor) => {
+            confirmado.current = false;
+            setVence(valor);
+          }}
         />
         <AreaDeTexto
           dato="detalle-de-movimiento-de-stock"
@@ -64,6 +75,23 @@ export function FormularioDeCorregirLote({
           valor={detalle}
           alCambiar={setDetalle}
         />
+        {vencido === null ? null : (
+          <AvisoDeCargaAMano
+            aviso={{ titulo: vencido, confirmacion: "confirmarVencido" }}
+            textos={{
+              detalleDelAviso: texto({}, "stock.lotes.quedara_vencido"),
+              corregirLaFecha: texto({}, "stock.lote_vencido.corregir"),
+              confirmar: texto({}, "stock.carga_a_mano.registrar_igual"),
+              accesos: [],
+            }}
+            alConfirmar={() => {
+              confirmado.current = true;
+            }}
+            alCerrar={() => {
+              setVencido(null);
+            }}
+          />
+        )}
         <div className={estilos["acciones"]}>
           <a className={estilos["secundario"]} href={hrefDeCancelar}>
             {texto({}, "catalogo.accion.cancelar")}

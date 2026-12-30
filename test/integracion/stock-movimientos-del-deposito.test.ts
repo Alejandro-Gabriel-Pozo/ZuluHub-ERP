@@ -172,7 +172,11 @@ describe.skipIf(base === null)("stock: movimientos de un depósito", () => {
       { hechoEn: new Date().toISOString(), movimientoId: "x", numero: 1 },
       { hechoEn: new Date().toISOString(), movimientoId: nuevoId(), numero: 0 },
     ]) {
-      expect(await pagina(a.dep, e.gerente, cursor)).toEqual({ movimientos: [], siguiente: null, ocultos: [] });
+      expect(await pagina(a.dep, e.gerente, cursor)).toEqual({
+        movimientos: [],
+        siguiente: null,
+        ocultos: [],
+      });
     }
   });
 

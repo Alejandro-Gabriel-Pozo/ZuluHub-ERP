@@ -65,6 +65,8 @@ export async function corregirElLoteDeLaPagina(
         version,
         vence: textoDe(datos, "vence"),
         detalle: textoDe(datos, "detalle"),
+        // La confirmación del aviso de lote vencido: sin ella el aviso volvería sin fin.
+        confirmarVencido: textoDe(datos, "confirmarVencido"),
       }),
     ),
     hrefDeLotes(articuloId),

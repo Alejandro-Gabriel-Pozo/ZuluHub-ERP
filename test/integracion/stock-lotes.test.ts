@@ -628,9 +628,14 @@ describe.skipIf(base === null)("stock: lotes y calidad (E6-T7)", () => {
         "4",
       );
       const a = await lote(n, "L-A");
-      const r = valorDe(
-        await corregir(a, { fechaDeVencimiento: PASADO, fechaDeElaboracion: "2000-01-01" }),
-      );
+      const aVencido = { fechaDeVencimiento: PASADO, fechaDeElaboracion: "2000-01-01" };
+      // Avisa sin escribir (DEC-STK-039); confirmado, deja.
+      expect(await corregir(a, aVencido)).toEqual({
+        ok: false,
+        error: { error: "LOTE_VENCIDO_SIN_CONFIRMAR", fecha: PASADO },
+      });
+      expect((await lote(n, "L-A")).version).toBe(a.version);
+      const r = valorDe(await corregir(a, { ...aVencido, confirmaVencido: true }));
       expect(r.version).toBe(a.version + 1);
       const auditadas = (await c.auditoria(e.empresa, "LOTE_CORREGIDO")).filter(
         (x) => x["entidad_id"] === a.id,

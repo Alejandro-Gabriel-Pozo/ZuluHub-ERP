@@ -17,14 +17,16 @@ const sinAccion = () => undefined;
 
 /** Los campos con los que la persona confirma; el formulario los recuerda y los manda en este envío y en los que siguen. */
 export const CONFIRMACIONES_DE_CARGA = ["confirmarFecha", "confirmarParecida"] as const;
+type Confirmacion = (typeof CONFIRMACIONES_DE_CARGA)[number] | "confirmarVencido";
 
 export type AvisoDeCarga = Readonly<{
   titulo: string;
-  confirmacion: (typeof CONFIRMACIONES_DE_CARGA)[number];
+  confirmacion: Confirmacion;
 }>;
 
 export type TextosDeAvisoDeCarga = Readonly<{
-  sumanSolos: string;
+  /** La segunda línea: «…ya suman solos» en la parecida, o lo que le pasa al lote corregido. */
+  detalleDelAviso: string;
   corregirLaFecha: string;
   confirmar: string;
   accesos: readonly Readonly<{ href: string; etiqueta: string }>[];
@@ -50,7 +52,7 @@ export function avisoDeLaCarga(
 }
 
 /**
- * Fecha pasada (DEC-STK-042) o entrada parecida (DEC-STK-036): va DENTRO del formulario. Confirmar reenvía el mismo formulario (la misma clave: no duplica); cerrar no manda nada.
+ * Fecha pasada (DEC-STK-042), entrada parecida (DEC-STK-036) o un lote que se corrige a vencido (DEC-STK-039): va DENTRO del formulario. Confirmar reenvía el mismo formulario (la misma clave: no duplica); cerrar no manda nada.
  */
 export function AvisoDeCargaAMano({
   aviso,
@@ -72,6 +74,7 @@ export function AvisoDeCargaAMano({
     empezar.current();
   }, []);
   const esParecida = aviso.confirmacion === "confirmarParecida";
+  const conDetalle = esParecida || aviso.confirmacion === "confirmarVencido";
   return (
     <Superposicion
       abierta
@@ -82,9 +85,9 @@ export function AvisoDeCargaAMano({
       etiquetaDeCerrar={texto({}, "catalogo.accion.cancelar")}
     >
       <div className={estilosDeCobrar["cuerpo"]}>
-        {esParecida ? (
+        {conDetalle ? (
           <>
-            <p>{textos.sumanSolos}</p>
+            <p>{textos.detalleDelAviso}</p>
             <div className={estilosDeCobrar["acciones"]}>
               {textos.accesos.map((a) => (
                 <EnlaceDeAccion key={a.href} href={a.href} variante="secundaria">
