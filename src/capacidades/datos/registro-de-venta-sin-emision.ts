@@ -19,6 +19,7 @@ const FORMULARIO_DE_CARGA =
   "apps/web/ui/plantillas/ventas-cargadas/FormularioDeCargaDeComprobante.cliente.tsx";
 const FUENTE_DE_LA_CARGA =
   "Pedernal-docs, `11-especificaciones/briefs/ventas/FICHA-CVC-3c-cargar-comprobante-a-mano.md` §2 (maqueta v14, DEC-CVC-012; DEC-CVC-046); aceptada por delegación de pantallas (fila 174); quién: los tres roles (ventas_cargadas.cargar), el operador en su sucursal";
+const COBRO_DE_LA_CARGA = "apps/web/ui/plantillas/ventas-cargadas/CobrosDelFormulario.cliente.tsx";
 const BUSCADOR_DE_FACTURA =
   "apps/web/ui/plantillas/ventas-cargadas/BuscadorDeFacturaDeLaNota.cliente.tsx";
 const CARGAR = ["ventas_cargadas.cargar"] as const;
@@ -244,7 +245,7 @@ export const DATOS_DE_VENTA_SIN_EMISION = {
         fuente: FUENTE_DE_LA_CARGA,
       },
     ],
-    consumidores: [FORMULARIO_DE_CARGA],
+    consumidores: [COBRO_DE_LA_CARGA],
     ponerPor: CARGAR,
     requiere: REQUIERE,
   },

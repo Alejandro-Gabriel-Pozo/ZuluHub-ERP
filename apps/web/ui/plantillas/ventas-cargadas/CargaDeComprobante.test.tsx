@@ -12,6 +12,7 @@ import type {
 } from "./modelo-de-carga-de-comprobante";
 import { textosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
 import { textosDeVentasCargadas } from "./textos-de-ventas-cargadas";
+import { textosDeCobros } from "./textos-de-cobros";
 
 /**
  * La pantalla «Cargar comprobante» (CVC-3c-2) en un navegador real: el botón de la lista (solo con `cargar`), los dos estados sin datos (sin puntos, sin conceptos), el formulario (solo las letras permitidas, el número
@@ -67,6 +68,8 @@ const cargar = (accion: Accion, datos: DatosDeLaCarga = DATOS, buscar: Busqueda 
     buscar={buscar}
     buscarClientes={() => Promise.resolve({ error: null, clientes: [] })}
     buscarTickets={() => Promise.resolve({ error: null, tickets: [] })}
+    buscarCobros={() => Promise.resolve({ error: null, cobros: [], siguiente: null })}
+    textosDeCobros={textosDeCobros()}
     rutaDeCargar="/ventas-cargadas/cargar"
   />
 );
@@ -83,6 +86,7 @@ describe("el botón «Cargar comprobante» de la lista", () => {
     exportar: false,
     anular: false,
     corregir: false,
+    vincularCobros: false,
   };
   const textosDeLaLista = textosDeVentasCargadas();
   const rutas = {
@@ -168,9 +172,9 @@ describe("PantallaDeCargaDeComprobante", () => {
     await userEvent.selectOptions(page.getByLabelText("Letra"), "B");
     await expect.element(page.getByLabelText("Importe con IVA")).toBeVisible();
     await userEvent.fill(page.getByLabelText("Importe con IVA"), "121,00");
-    expect(document.body.textContent).toContain("Total: 121.00");
-    expect(document.body.textContent).toContain("Neto gravado: 100.00");
-    expect(document.body.textContent).toContain("IVA: 21.00");
+    expect(document.body.textContent).toContain("Total: $ 121,00");
+    expect(document.body.textContent).toContain("Neto gravado: $ 100,00");
+    expect(document.body.textContent).toContain("IVA: $ 21,00");
     expect(page.getByRole("button", { name: "Guardar" }).element()).toBeDisabled();
     await userEvent.selectOptions(page.getByLabelText("Medio de pago"), "PENDIENTE");
     // Para la letra B el servidor no sugiere número (sin cargados ni inicial): se escribe el del papel.

@@ -15,11 +15,12 @@ export async function guardarFichaAccion(
   productoId: string,
   versionEsperada: number,
   controlVisto: boolean | null,
+  loteVisto: boolean | null,
   previo: ResultadoDeAccion,
   datos: FormData,
 ): Promise<ResultadoDeAccion> {
   void previo;
-  return guardarLaFicha(productoId, versionEsperada, controlVisto, datos);
+  return guardarLaFicha(productoId, versionEsperada, controlVisto, loteVisto, datos);
 }
 
 export async function cambiarPrecioAccion(
