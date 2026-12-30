@@ -62,6 +62,17 @@ export const DATOS_DE_STOCK_MOVIMIENTOS = {
     ponerPor: [...TODAS, "lotes.reasignar"],
     requiere: REQUIERE_STOCK,
   },
+  "fecha-de-movimiento-de-stock": {
+    ficha: "src/modulos/stock/casos-de-uso/carga-a-mano.ts",
+    propositos: [
+      PROPOSITO(
+        "Día de negocio (AAAA-MM-DD) de una entrada o una salida a mano: en blanco es hoy; un día anterior avisa y deja (DEC-STK-042); uno futuro se rechaza.",
+      ),
+    ],
+    consumidores: [CARPETA],
+    ponerPor: ENTRADA_Y_SALIDA,
+    requiere: REQUIERE_STOCK,
+  },
   "motivo-de-movimiento-de-stock": {
     ficha: "src/modulos/stock/dominio/motivos.ts",
     propositos: [
