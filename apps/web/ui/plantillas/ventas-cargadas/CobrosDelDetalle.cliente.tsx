@@ -22,7 +22,7 @@ import {
 } from "./modelo-de-cobros";
 import type { TextosDeCobros } from "./textos-de-cobros";
 
-export type CobroDelDetalle = Omit<CobroElegido, "tope"> &
+type CobroDelDetalle = Omit<CobroElegido, "tope"> &
   Readonly<{ importeCubierto: string; disponible: string | null }>;
 
 export type PropsDeCobrosDelDetalle = Readonly<{
