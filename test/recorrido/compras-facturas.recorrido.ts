@@ -170,7 +170,7 @@ describe.skipIf(base === null)(
       await pagina.getByRole("combobox", { name: "Agregar producto" }).pressSequentially("Harina");
       await pagina.getByRole("option", { name: /Harina 000/ }).click();
       await pagina.getByLabel("Tipo").selectOption("FACTURA_C");
-      await pagina.getByLabel("Punto de venta").fill("5");
+      await pagina.getByLabel("Punto de venta").selectOption("5");
       await pagina.getByLabel("Número").fill("1187");
       await pagina.getByLabel("Fecha de la factura").fill("2026-11-20");
       await pagina.getByLabel("CUIT").fill(cuit);

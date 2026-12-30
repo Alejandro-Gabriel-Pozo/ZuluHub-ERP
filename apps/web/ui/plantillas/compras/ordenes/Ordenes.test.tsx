@@ -24,6 +24,7 @@ import {
 } from "./modelo-de-ordenes";
 import type { ResultadoDeLaOrden } from "./resultado-de-orden";
 import { textosDeOrdenes } from "./textos-de-ordenes";
+import { PUNTOS_DE_VENTA_FALSOS } from "../puntos-de-venta-falsos";
 
 // La hoja de anular vuelve a leer la ficha tras un rechazo (`router.refresh`): fuera de la app no hay router.
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
@@ -494,6 +495,7 @@ describe("Recibir contra una orden", () => {
   ) {
     return (
       <PantallaDeNuevaCompra
+        puntosDeVenta={PUNTOS_DE_VENTA_FALSOS}
         hoy="2026-10-11"
         modo="RECEPCION"
         textos={textosDeNuevaCompra()}
