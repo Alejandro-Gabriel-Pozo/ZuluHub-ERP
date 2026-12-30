@@ -75,13 +75,15 @@ const REVERSION_DE_LA_NOCHE_SIN_CARGO = archivoDe(
   "_revertir_noche_sin_cargo_con_motivo.sql",
 );
 
+const REVERSION_DE_LA_RESOLUCION = archivoDe("reversiones", "_revertir_resolucion_de_sena.sql");
+
 /** La seña en la factura (0303) cuelga del cobro (0259), de su anulación (0288) y de la factura de estadía (0301): se quita antes que ellos y se vuelve a poner después. */
 const revertirLaSena = () => leer(REVERSION_DE_LA_SENA);
 const aplicarLaSena = () => leer(MIGRACION_DE_LA_SENA);
 
 /** 0259, 0288 y 0303 apuntan a la estadía, al ingreso de Caja y al libro: las pruebas que revierten algo de eso las quitan primero. */
 export const revertirElCobro = async () =>
-  `${await leer(REVERSION_DEL_PAGO)}\n${await leer(REVERSION_DE_LA_DEVOLUCION)}\n${await revertirLaSena()}\n${await leer(REVERSION_DE_LA_ANULACION)}\n${await leer(REVERSION_DEL_COBRO)}`;
+  `${await leer(REVERSION_DE_LA_RESOLUCION)}\n${await leer(REVERSION_DEL_PAGO)}\n${await leer(REVERSION_DE_LA_DEVOLUCION)}\n${await revertirLaSena()}\n${await leer(REVERSION_DE_LA_ANULACION)}\n${await leer(REVERSION_DEL_COBRO)}`;
 
 export const revertirLaNocheSinCargo = () => leer(REVERSION_DE_LA_NOCHE_SIN_CARGO);
 export const aplicarLaNocheSinCargo = () => leer(MIGRACION_DE_LA_NOCHE_SIN_CARGO);
