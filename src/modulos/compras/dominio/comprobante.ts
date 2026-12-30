@@ -34,6 +34,7 @@ import {
   leerPrecioPositivo,
   textoDeImporte,
 } from "./decimal";
+import { aplicarIvaImpreso, type EntradaDeIvaImpreso, type ErrorDeIvaImpreso } from "./iva-impreso";
 
 /**
  * El comprobante del proveedor (E9 §3.3 y §3.4; `e9-arca-datos-de-compras-panorama.md`): tipos, letras, alícuotas, tributos y las cuentas del Libro
@@ -157,6 +158,8 @@ export type EntradaDeComprobante = Readonly<{
   totalSegunFactura: string;
   /** La condición de la empresa frente al IVA, o `null` si no se pudo leer: con IVA discriminado (una A) hace falta (`CONDICION_DE_IVA_NO_DISPONIBLE`). */
   condicionDeLaEmpresa: CondicionDeIvaDeLaEmpresa | null;
+  /** El IVA tal como está impreso en el papel, por alícuota (solo en un comprobante que lo discrimina); sin él, rige el calculado. */
+  ivaImpreso?: EntradaDeIvaImpreso | null | undefined;
 }>;
 
 export type LineaCalculada = Readonly<{
@@ -168,7 +171,10 @@ export type LineaCalculada = Readonly<{
 export type ImportePorAlicuota = Readonly<{
   alicuota: AlicuotaDeCompra;
   neto: string;
+  /** El IVA del papel: el impreso si se escribió, si no el calculado. */
   iva: string;
+  /** Solo con IVA impreso: el crédito computable de esta alícuota (el resto de `iva` es el excedente no computable). */
+  ivaComputable?: string;
 }>;
 
 export type ComprobanteCalculado = Readonly<{
@@ -186,6 +192,8 @@ export type ComprobanteCalculado = Readonly<{
   totalSegunFactura: string;
   /** `true` si los dos totales difieren a lo sumo en un centavo (la tolerancia del WSFE). */
   totalCoincide: boolean;
+  /** El motivo del IVA impreso fuera de la tolerancia; ausente si no hizo falta. */
+  motivoDeIvaImpreso?: string;
 }>;
 
 export type ErrorDeComprobante =
@@ -199,7 +207,8 @@ export type ErrorDeComprobante =
   | "TRIBUTO_INVALIDO"
   | "TOTAL_INVALIDO"
   | "CONDICION_DE_IVA_NO_DISPONIBLE"
-  | "FUERA_DE_RANGO";
+  | "FUERA_DE_RANGO"
+  | ErrorDeIvaImpreso;
 
 type R<T> = Resultado<T, ErrorDeComprobante>;
 
@@ -335,6 +344,30 @@ export function calcularComprobante(entrada: EntradaDeComprobante): R<Comprobant
   const segun = leerImporte(entrada.totalSegunFactura);
   if (segun === null || segun < 0n) return err("TOTAL_INVALIDO");
 
+  let motivoDeIvaImpreso: string | null = null;
+  const impresos = new Map<string, Readonly<{ iva: bigint; computable: bigint }>>();
+  if (entrada.ivaImpreso !== undefined && entrada.ivaImpreso !== null) {
+    const presentes = new Map(
+      [...porAlicuota].flatMap(([alicuota, suma]) =>
+        alicuota === null || porcentajeDeAlicuota(alicuota) === 0n
+          ? []
+          : [[alicuota, { ...suma, tope: ivaDeLinea(suma.neto, alicuota) }] as const],
+      ),
+    );
+    const aplicado = aplicarIvaImpreso(entrada.ivaImpreso, presentes);
+    if (!aplicado.ok) return aplicado;
+    motivoDeIvaImpreso = aplicado.valor.motivo;
+    for (const [alicuota, importes] of aplicado.valor.porAlicuota) {
+      impresos.set(alicuota, importes);
+    }
+  }
+  // El IVA del comprobante es el del papel; el crédito computable nunca pasa del tope.
+  let excedente = 0n;
+  for (const [alicuota, importes] of impresos) {
+    iva += importes.iva - (porAlicuota.get(alicuota as AlicuotaDeCompra)?.iva ?? 0n);
+    excedente += importes.iva - importes.computable;
+  }
+
   const total = netoGravado + noGravado + exento + iva + tributosTotal;
   if (total > MAXIMO_DE_UNIDADES_EXACTAS) return err("FUERA_DE_RANGO");
   return ok({
@@ -342,9 +375,16 @@ export function calcularComprobante(entrada: EntradaDeComprobante): R<Comprobant
     lineas,
     importesPorAlicuota: ALICUOTAS_DE_COMPRA.flatMap((alicuota) => {
       const suma = porAlicuota.get(alicuota);
-      return suma === undefined
-        ? []
-        : [{ alicuota, neto: textoDeImporte(suma.neto), iva: textoDeImporte(suma.iva) }];
+      if (suma === undefined) return [];
+      const impreso = impresos.get(alicuota);
+      return [
+        {
+          alicuota,
+          neto: textoDeImporte(suma.neto),
+          iva: textoDeImporte(impreso?.iva ?? suma.iva),
+          ...(impreso === undefined ? {} : { ivaComputable: textoDeImporte(impreso.computable) }),
+        },
+      ];
     }),
     netoGravado: textoDeImporte(netoGravado),
     noGravado: textoDeImporte(noGravado),
@@ -354,10 +394,11 @@ export function calcularComprobante(entrada: EntradaDeComprobante): R<Comprobant
     tributosTotal: textoDeImporte(tributosTotal),
     // Crédito fiscal computable (DEC-0322; notas A, dueño 05/12/2026, NV contador): el IVA discriminado (cero en B y C, que no lo discriminan) si la empresa es inscripta; cero si no. Se guarda positivo: el signo lo pone el Libro IVA.
     creditoFiscalComputable: textoDeImporte(
-      entrada.condicionDeLaEmpresa === "RESPONSABLE_INSCRIPTO" ? iva : 0n,
+      entrada.condicionDeLaEmpresa === "RESPONSABLE_INSCRIPTO" ? iva - excedente : 0n,
     ),
     totalCalculado: textoDeImporte(total),
     totalSegunFactura: textoDeImporte(segun),
     totalCoincide: totalCoincide(total, segun),
+    ...(motivoDeIvaImpreso === null ? {} : { motivoDeIvaImpreso }),
   });
 }
