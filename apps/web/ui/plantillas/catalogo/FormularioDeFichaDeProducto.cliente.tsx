@@ -22,7 +22,7 @@ import { PorQueNoPuedo } from "../../patrones/PorQueNoPuedo";
 import { sinReiniciar } from "../../patrones/sin-reinicio";
 
 /** Una casilla de control de la ficha: su estado, si se puede cambiar y, si no, por qué (`motivo`, con el nombre del permiso que falta; DEC-PAN-138). */
-export type ControlDeLaFicha = Readonly<{
+type ControlDeLaFicha = Readonly<{
   marcada: boolean;
   puedeCambiar: boolean;
   motivo?: string | null;
