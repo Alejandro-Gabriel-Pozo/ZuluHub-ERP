@@ -180,6 +180,10 @@ export function crearManejadorDeEnviarPedidoDePago(
         );
         if (!descarte.ok) return descarte;
         if (descarte.valor !== null) return ok({ tipo: "OMITIDO", nota: descarte.valor });
+        // Un número que ya falló del todo no se vuelve a mandar aunque la cola lo entregue de nuevo: con ese fallo el pedido se puede marcar por otro medio (0336).
+        if (deEste.some((e) => e.resultado === "FALLO_DEFINITIVO")) {
+          return ok({ tipo: "OMITIDO", nota: "OMITIDO: YA_FALLO_DEFINITIVO" });
+        }
         const correo = await armarCorreoDelPedido(
           tx,
           empresaId,
