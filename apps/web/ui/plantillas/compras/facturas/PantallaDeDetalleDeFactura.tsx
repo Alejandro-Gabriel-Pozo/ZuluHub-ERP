@@ -106,6 +106,7 @@ export function PantallaDeDetalleDeFactura({
                         linea={k.linea}
                         correccionesVistas={k.correccionesVistas}
                         hoja={k.hoja}
+                        precioVigente={k.precioVigente}
                         corregir={corregirElCosto}
                         textos={{
                           corregir: textos.corregir,

@@ -236,6 +236,8 @@ export type FichaDeFacturaArmada = Readonly<{
       /** Se ofrece «Corregir»: el costo ya se tomó y quien mira tiene el permiso (el mismo de tomarlo). */
       sePuedeCorregir: boolean;
       correccionesVistas: number;
+      /** El precio que rige hoy, sin formato. */
+      precioVigente: string;
       /** Lo que muestra la hoja del botón, ya con el precio de la factura que se va a tomar (no se escribe nada). */
       hoja: Readonly<{ producto: string; sucursalYCantidad: string; precioNeto: string }>;
     }>[];
@@ -301,6 +303,7 @@ export function armarLaFichaDeFactura(
           sePuedeTomar: k.estado === "SE_PUEDE_TOMAR" && acciones.tomarElCosto,
           sePuedeCorregir: k.estado === "TOMADO" && acciones.tomarElCosto,
           correccionesVistas: k.correccionesVistas,
+          precioVigente: k.precioNeto,
           hoja: {
             producto: l.producto ?? SIN_DATO,
             sucursalYCantidad: `${sucursal}: ${cantidadConUnidad(k.recibida, l.unidadDeStockId)}`,

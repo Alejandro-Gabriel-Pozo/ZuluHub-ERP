@@ -15,6 +15,9 @@ import { textosDeFacturas } from "./textos-de-facturas";
  * la MISMA clave con el MISMO pedido, que no lleva precio ni motivo); el rechazo como el genérico; la línea con el costo ya tomado, sin botón; y «Anular conciliación» que sigue ofreciéndose (DEC-0941).
  */
 
+const router = { refresh: vi.fn() };
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const ID = "5d5d5d5d-1111-4222-8333-444444444444";
 const ID_RECEPCION = "9c9c9c9c-1111-4222-8333-444444444444";
@@ -319,6 +322,7 @@ describe("«Corregir» el costo tomado", () => {
         recepcionId={ID_RECEPCION}
         linea={1}
         correccionesVistas={1}
+        precioVigente="1.000000"
         hoja={{
           producto: "Harina 000",
           sucursalYCantidad: "Casa central: 1.200 Gramo",
@@ -349,5 +353,47 @@ describe("«Corregir» el costo tomado", () => {
       "recepcionId",
     ]);
     expect(pedido).toMatchObject({ precio: "1.50", correccionesVistas: 1 });
+  });
+
+  const hojaDeCorregir = (servidor: ReturnType<typeof servidorFalso>) => (
+    <CorregirElCosto
+      comprobanteId={ID}
+      recepcionId={ID_RECEPCION}
+      linea={1}
+      correccionesVistas={1}
+      precioVigente="1.000000"
+      hoja={{ producto: "Harina 000", sucursalYCantidad: "Casa central", precioNeto: "$ 1,00" }}
+      corregir={servidor.tomar}
+      textos={textos}
+      irA={() => undefined}
+    />
+  );
+
+  it("queda apagado con el mismo precio o un motivo sin letras", async () => {
+    const servidor = servidorFalso();
+    await render(hojaDeCorregir(servidor));
+    tocar(boton("Corregir"));
+    const precio = page.getByRole("textbox", { name: "Precio neto" });
+    const motivo = page.getByRole("textbox", { name: "Motivo" });
+    await userEvent.fill(precio, "1");
+    await userEvent.fill(motivo, "Estaba mal");
+    await expect.element(corregirEnLaHoja()).toBeDisabled();
+    await userEvent.fill(precio, "2");
+    await userEvent.fill(motivo, "123 -");
+    await expect.element(corregirEnLaHoja()).toBeDisabled();
+    await userEvent.fill(motivo, "Estaba mal");
+    await expect.element(corregirEnLaHoja()).toBeEnabled();
+  });
+
+  it("si el servidor rechaza, relee la ficha y el rechazo queda a la vista", async () => {
+    router.refresh.mockClear();
+    const servidor = servidorFalso(() => Promise.resolve({ ok: false, error: GENERICO }));
+    await render(hojaDeCorregir(servidor));
+    tocar(boton("Corregir"));
+    await userEvent.fill(page.getByRole("textbox", { name: "Precio neto" }), "2");
+    await userEvent.fill(page.getByRole("textbox", { name: "Motivo" }), "Estaba mal");
+    tocar(corregirEnLaHoja());
+    await vi.waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
+    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
   });
 });
