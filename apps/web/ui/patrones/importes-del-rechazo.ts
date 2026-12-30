@@ -1,6 +1,15 @@
 import type { ErrorPublico } from "../../../../src/capacidades/experiencia/respuesta";
 import { formatearImporteSinCortes } from "./formato-fiscal";
 
+/** Los parámetros de un rechazo que son plata, por nombre. Lo demás (un permiso, un número, una fecha) sale tal cual: uno nuevo con importe se agrega acá. */
+const SON_IMPORTES: ReadonlySet<string> = new Set([
+  "importe",
+  "cobrado",
+  "devuelto",
+  "afavor",
+  "saldo",
+]);
+
 /** Los importes de un rechazo llegan como texto decimal y se muestran como el resto de la pantalla. */
 export const conImportesDeLaPantalla = (error: ErrorPublico): ErrorPublico =>
   error.parametros === undefined
@@ -10,7 +19,7 @@ export const conImportesDeLaPantalla = (error: ErrorPublico): ErrorPublico =>
         parametros: Object.fromEntries(
           Object.entries(error.parametros).map(([nombre, v]) => [
             nombre,
-            formatearImporteSinCortes(v),
+            SON_IMPORTES.has(nombre) ? formatearImporteSinCortes(v) : v,
           ]),
         ),
       };
