@@ -22,6 +22,7 @@ import type {
 import { SelectorDeCobros } from "./SelectorDeCobros.cliente";
 import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-comprobante";
 import {
+  losQueSiguenDisponibles,
   repartir,
   type BuscarCobros,
   medioDeLosCobros,
@@ -141,6 +142,8 @@ export function useCobroDeLaCarga({
   /** Con cobros, al menos uno tiene que aportar algo. */
   alcanza: boolean;
   ponerEnElFormulario: (formData: FormData) => void;
+  /** Tras un rechazo del guardado: saca de los elegidos el que ya no se puede vincular. */
+  revisarLosElegidos: () => Promise<void>;
   seccion: ReactNode;
   hoja: ReactNode;
 }> {
@@ -171,6 +174,18 @@ export function useCobroDeLaCarga({
     for (const c of reparto?.cubiertos ?? []) {
       formData.append("cobroElegido", `${c.cobroId}|${c.importeCubierto}`);
     }
+  };
+  const revisarLosElegidos = async () => {
+    if (!conCobros) return;
+    const r = await buscarCobros(
+      { tipo: "", desde: "", hasta: "", buscar: "", cobroIds: elegidos.map((e) => e.cobroId) },
+      null,
+    );
+    // Sin poder leer no se saca nada: quedan como estaban y el servidor vuelve a decidir al guardar.
+    if (r.error !== null) return;
+    setElegidos((actuales) =>
+      losQueSiguenDisponibles(actuales, r.cobros, correccion?.comprobanteId ?? null),
+    );
   };
   const seElijeElMedio = correccion === undefined || teniaCobros;
   const seccion = (
@@ -239,6 +254,7 @@ export function useCobroDeLaCarga({
     cobroQueViaja,
     alcanza: cobroQueViaja !== "COBROS" || (reparto?.cubiertos.length ?? 0) > 0,
     ponerEnElFormulario,
+    revisarLosElegidos,
     seccion,
     hoja,
   };
