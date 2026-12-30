@@ -18,6 +18,10 @@ import {
   type SeccionDeLaVenta,
   type TextosDeLaVenta,
 } from "../venta/modelo-de-venta-rapida";
+import {
+  useConfirmarPlatoACero,
+  type TextosDeUnPlatoACero,
+} from "./useConfirmarPlatoACero.cliente";
 import { precioDelMiembro, productosVisibles } from "../venta/modelo-de-familias-en-el-pos";
 import type { CotizacionDeLaVenta } from "../venta/modelo-de-la-cuenta";
 import { HojaDePromocion } from "../venta/HojaDePromocion.cliente";
@@ -38,6 +42,8 @@ export type PropsDeCatalogoDeLaMesa = Readonly<{
   /** Hay un pedido en vuelo: no se abre otra hoja ni se agrega nada hasta que vuelva. */
   ocupado: boolean;
   alAgregar: (linea: LineaElegida) => void;
+  /** Los textos del aviso de un plato a $ 0 (los de cobrar). */
+  textosDeCero: TextosDeUnPlatoACero;
   /** El rótulo del campo «Nota para la cocina» de la hoja de producto (la mesa manda a cocina). */
   rotuloDeNota?: string | undefined;
   /** Las promociones que se pueden vender hoy (E8-T10, PR-E1b): la sección «Promociones» y su hoja; sin ellas no se ofrece nada. */
@@ -69,7 +75,9 @@ export function CatalogoDeLaMesa({
   alAgregar,
   rotuloDeNota,
   promociones,
+  textosDeCero,
 }: PropsDeCatalogoDeLaMesa) {
+  const aCero = useConfirmarPlatoACero(cotizar, textosDeCero, alAgregar);
   const [busqueda, setBusqueda] = useState("");
   const [seccionId, setSeccionId] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<ProductoDeLaVenta | null>(null);
@@ -224,13 +232,14 @@ export function CatalogoDeLaMesa({
             rotuloDeNota={rotuloDeNota}
             cotizar={cotizar}
             alAgregar={(linea) => {
-              alAgregar(linea);
+              aCero.elegir(abierto, linea);
               cerrarHoja();
             }}
             alCancelar={cerrarHoja}
           />
         )}
       </Superposicion>
+      {aCero.aviso}
     </div>
   );
 }
