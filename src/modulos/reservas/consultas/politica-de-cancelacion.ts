@@ -9,14 +9,14 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import type { TramoDeCancelacion } from "../dominio/cancelacion";
+import type { PoliticaDeCancelacion } from "../persistencia/repositorio-de-politicas";
 import { DECLARACIONES_DE_CONSULTAS_DE_RESERVAS as D } from "./declaraciones";
 
 /** La política que toman hoy las reservas nuevas de una sucursal. Sin ninguna cargada, `politicaId: null` (rige la de fábrica). */
 export type PoliticaVigente = Readonly<{
   politicaId: string | null;
   texto: string | null;
-  tramos: readonly TramoDeCancelacion[];
+  tramos: PoliticaDeCancelacion["tramos"];
 }>;
 
 /** Guard `estadias.configurar_cancelacion` y la sucursal en el alcance de quien mira; la empresa sale del contexto. Solo lee. */

@@ -38,6 +38,7 @@ import { DATOS_DE_RECETAS } from "./registro-de-recetas";
 import { DATOS_DE_PRESUPUESTOS } from "./registro-de-presupuestos";
 import { DATOS_DEL_PRECIO_DE_RESERVAS } from "./registro-de-precio-de-reservas";
 import { DATOS_DE_RESERVAS } from "./registro-de-reservas";
+import { DATOS_DE_LA_POLITICA_DE_CANCELACION } from "./registro-de-politica-de-cancelacion";
 import { DATOS_DE_TARIFAS } from "./registro-de-tarifas";
 import { DATOS_DE_SALON } from "./registro-de-salon";
 import { DATOS_DE_STOCK_CONTEO } from "./registro-de-stock-conteo";
@@ -120,6 +121,7 @@ export const FRAGMENTOS_DEL_REGISTRO = {
   recetas: DATOS_DE_RECETAS,
   presupuestos: DATOS_DE_PRESUPUESTOS,
   reservas: DATOS_DE_RESERVAS,
+  "politica-de-cancelacion": DATOS_DE_LA_POLITICA_DE_CANCELACION,
   "precio-de-reservas": DATOS_DEL_PRECIO_DE_RESERVAS,
   tarifas: DATOS_DE_TARIFAS,
   "cargar-reserva": DATOS_DE_CARGAR_RESERVA,
@@ -176,6 +178,7 @@ export const REGISTRO_DE_DATOS = {
   ...DATOS_DE_RECETAS,
   ...DATOS_DE_PRESUPUESTOS,
   ...DATOS_DE_RESERVAS,
+  ...DATOS_DE_LA_POLITICA_DE_CANCELACION,
   ...DATOS_DEL_PRECIO_DE_RESERVAS,
   ...DATOS_DE_TARIFAS,
   ...DATOS_DE_CARGAR_RESERVA,
