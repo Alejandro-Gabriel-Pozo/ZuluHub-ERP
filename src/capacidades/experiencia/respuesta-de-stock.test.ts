@@ -27,9 +27,12 @@ describe("códigos públicos de stock", () => {
       STOCK_LOTE_CON_OTRA_FECHA: "stock.error.lote_con_otra_fecha",
       STOCK_SIN_DEPOSITO_DE_VENTA: "stock.error.sin_deposito_de_venta",
       STOCK_ACCION_NO_PERMITIDA: "stock.error.sin_permiso",
+      STOCK_EXPORTACION_DEMASIADO_GRANDE: "stock.error.exportacion_demasiado_grande",
     });
     const textos = {
       "stock.error.control_avisa": "Va a quedar en negativo. ¿Confirmás?",
+      "stock.error.exportacion_demasiado_grande":
+        "Hay demasiadas filas para un solo archivo: elegí un período más corto.",
       "stock.error.transferencia_al_mismo_deposito":
         "El origen y el destino no pueden ser el mismo",
       "stock.error.detalle_requerido": "Escribí el detalle",

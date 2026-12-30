@@ -1455,6 +1455,19 @@
       "decision": "DEC-STK-027"
     }
   },
+  "roles.accion.stock.exportar": {
+    "porDefecto": "Exportar el stock a Excel",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-044"
+    }
+  },
   "roles.accion.pedidos_de_pago.enviar": {
     "porDefecto": "Pedir el pago de facturas a Administración",
     "usos": [

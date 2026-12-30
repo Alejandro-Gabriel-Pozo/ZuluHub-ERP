@@ -1,4 +1,17 @@
 {
+  "stock.error.exportacion_demasiado_grande": {
+    "porDefecto": "Hay demasiadas filas para un solo archivo: elegí un período más corto.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/capacidades/experiencia/respuesta-de-stock.ts",
+        "nombre": "CLAVES_DE_ERRORES_DE_STOCK"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-STK-045"
+    }
+  },
   "stock.pantalla.stock": {
     "porDefecto": "Stock"
   },
