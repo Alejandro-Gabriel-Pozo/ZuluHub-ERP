@@ -402,6 +402,19 @@
       "decision": "DEC-CCL-023"
     }
   },
+  "roles.accion.cuenta_corriente.cargar_saldo_inicial": {
+    "porDefecto": "Cargar el saldo inicial de un cliente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-054"
+    }
+  },
   "roles.accion.caja_fuerte.ver": {
     "porDefecto": "Ver la caja fuerte",
     "usos": [

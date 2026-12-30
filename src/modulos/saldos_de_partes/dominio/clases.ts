@@ -145,6 +145,14 @@ export const CLASES_DE_ASIENTO: readonly ClaseDeAsiento[] = [
     exigeDetalle: false,
     admiteVencimiento: false,
   },
+  // 0277 (dueño 29/12/2026, A-115): lo que el cliente ya debía al empezar a usar el sistema; vence como cualquier cargo.
+  {
+    sentido: "A_COBRAR",
+    clase: "SALDO_INICIAL",
+    signo: "+",
+    exigeDetalle: false,
+    admiteVencimiento: true,
+  },
   {
     sentido: "A_PAGAR",
     clase: "COMPENSACION",

@@ -114,6 +114,7 @@ describe("apps/web/servidor/composicion.ts", () => {
       "raizPublicaDelPortal",
       "reglasDeCatalogo",
       "resolucionDeHost",
+      "saldoInicial",
       "transaccionesDeCatalogo",
       "vidrieraPublica",
     ]);

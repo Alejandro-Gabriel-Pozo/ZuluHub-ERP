@@ -1575,5 +1575,57 @@
     "fuente": {
       "decision": "DEC-CCL-024"
     }
+  },
+  "cuenta_corriente.saldo_inicial.titulo": {
+    "porDefecto": "Saldo inicial",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-054"
+    }
+  },
+  "cuenta_corriente.saldo_inicial.cargar": {
+    "porDefecto": "Cargar saldo inicial",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-054"
+    }
+  },
+  "cuenta_corriente.saldo_inicial.anular": {
+    "porDefecto": "Anular saldo inicial",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-054"
+    }
+  },
+  "cuenta_corriente.saldo_inicial.con_cobros": {
+    "porDefecto": "Este saldo inicial ya tiene cobros. Para anularlo, primero anulá la cobranza.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/cuenta-corriente/textos-de-cuenta-corriente.ts",
+        "nombre": "textosDeCuentaCorriente"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-054"
+    }
   }
 }
