@@ -83,6 +83,8 @@ export async function escribirElPago(
     sucursalIds: readonly string[];
     porcentajes: readonly Readonly<{ sucursalId: string | null; porcentaje: string }>[] | null;
     accion: "PAGO_A_CUENTA_DECLARADO" | "ANTICIPO_REGISTRADO";
+    /** El proveedor está desactivado: solo se paga lo que se debe, sin dejar saldo a favor. */
+    soloLoQueSeDebe?: boolean;
     /** Solo el pago a cuenta: el pedido activo de cada factura candidata y lo contestado. */
     pedidos?: ReadonlyMap<string, string>;
     respuestas?: readonly RespuestaSobreUnPedido[];
@@ -145,6 +147,10 @@ export async function escribirElPago(
     hechoEn: contexto.ahora,
   });
   if (!enElLibro.ok) return err(enElLibro.error);
+  // Al error, la transacción se deshace entera: no queda ni el pago ni la salida de caja.
+  if (datos.soloLoQueSeDebe === true && /[1-9]/.test(enElLibro.valor.excedente)) {
+    return err("PROVEEDOR_NO_ENCONTRADO");
+  }
   if (datos.pedidos !== undefined) {
     const anotadas = await anotarRespuestasDelPagoACuenta(tx, empresaId, {
       pagoId,
