@@ -13,6 +13,8 @@ export type PedidoDeEmisionDeUnTicket = Readonly<{
   puntoDeVentaId: string;
   receptor: PedidoDeEmision["receptor"];
   condicionDeVenta: readonly string[];
+  /** Se confirmó sacar al cliente que la factura proponía. */
+  sinElClientePropuesto?: true;
 }>;
 
 export function armarElPedidoDelTicket(

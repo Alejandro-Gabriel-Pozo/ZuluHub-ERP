@@ -51,6 +51,7 @@ const formaDeEmitir = z.object({
   condicionDeVenta,
   noches,
   consumos,
+  sinElClientePropuesto: z.boolean().optional(),
   senas: senas.optional(),
 });
 
@@ -136,6 +137,7 @@ export function emitirDesdeEstadia(
           condicionDeVenta: entrada.condicionDeVenta,
           noches: entrada.noches,
           consumos: entrada.consumos,
+          ...(entrada.sinElClientePropuesto === true ? { sinElClientePropuesto: true } : {}),
           ...(entrada.senas === undefined ? {} : { senas: entrada.senas }),
         }),
       ),

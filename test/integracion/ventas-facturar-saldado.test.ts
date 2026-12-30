@@ -253,6 +253,8 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
       condicionDeVenta: ["CONTADO"],
       puntoDeVentaId: e.pv,
       clave,
+      // La venta tiene un cliente con documento: sin él se factura solo confirmándolo.
+      sinElClientePropuesto: true,
     });
   const vigentes = (ticketId: string) =>
     m.contar("select count(*) as n from documento_de_ticket where ticket_id = $1 and vigente", [
@@ -301,6 +303,27 @@ describe.skipIf(base === null)("ventas: facturar una venta a cuenta saldada", ()
     expect(await vigentes(ticketId)).toBe(1);
     expect(await estado(ticketId)).toBe("EMITIDO");
     expect(await pendientes()).not.toContain(ticketId);
+  });
+
+  it("la venta a cuenta propone su cliente: sacarlo sin confirmar no escribe nada y, confirmado, queda quién en la auditoría", async () => {
+    const v = await venta();
+    await pagar(v.clienteId, "1000.00");
+    const sinConfirmar = await m.casos.emitirComprobanteDeTicket(ctx(), {
+      ticketId: v.ticketId,
+      receptor: receptorConsumidorFinal(),
+      condicionDeVenta: ["CONTADO"],
+      puntoDeVentaId: e.pv,
+      clave: nuevaClaveDeFactura(),
+    });
+    expect(sinConfirmar.ok).toBe(false);
+    expect(await vigentes(v.ticketId)).toBe(0);
+    valorDe(await facturar(v.ticketId));
+    const auditado = await m.filas<{ actor_persona_id: string; despues: unknown }>(
+      "select actor_persona_id, despues from auditoria_empresa where empresa_id = $1 and accion = 'DOCUMENTO_DE_TICKET_CREADO' and despues->>'ticketId' = $2",
+      [e.empresa, v.ticketId],
+    );
+    expect(auditado).toHaveLength(1);
+    expect(auditado[0]?.despues).toHaveProperty("sinElClientePropuesto", v.clienteId);
   });
 
   it("saldada por compensación se factura y no es plata; anulada la compensación, deja de ofrecerse", async () => {
