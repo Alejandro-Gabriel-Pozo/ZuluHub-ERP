@@ -366,6 +366,7 @@ export const ERRORES_DE_RESERVAS_POR_RESTRICCION: Readonly<Record<string, string
   anulacion_de_cobro_de_reserva_persona_del_contexto: "NO_TRADUCIDA",
   anulacion_de_cobro_de_reserva_caja: "NO_TRADUCIDA",
   anulacion_de_cobro_de_reserva_libro: "NO_TRADUCIDA",
+  renglon_pactado_tipo_vendido_fkey: "NO_TRADUCIDA",
   estadia_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
   ocupacion_con_armado_admitido: "HABITACION_NO_ADMITE_ARMADO",
 };
