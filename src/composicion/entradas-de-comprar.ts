@@ -148,7 +148,7 @@ export const aPercepcionesWeb = (
     descripcion: enBlancoEsNada(p.descripcion),
   }));
 
-const formaDeLineaDeFactura = z.strictObject({
+export const formaDeLineaDeFactura = z.strictObject({
   renglon: entero,
   cantidadFacturada: decimal,
   precioNeto: decimal,
@@ -272,7 +272,7 @@ export const aFacturaWeb = (f: z.infer<typeof formaDeFactura>): FacturaWebDeRegi
  * La frontera de «cotizar la factura» (las cuentas antes de guardar; Compras PR 7): solo lo que entra en la cuenta (el tipo, cada línea con su cantidad, su precio neto y su alícuota, las percepciones y el total según la factura),
  * con las mismas formas y listas que la factura de «Comprar y recibir». Todo como TEXTO decimal. Lo que la cuenta rechaza lo dice el servidor con el mismo error del alta.
  */
-const formaDeCotizarFactura = z.strictObject({
+export const formaDeCotizarFactura = z.strictObject({
   tipo: z.enum(TIPOS_DE_COMPROBANTE_DE_PROVEEDOR),
   lineas: z.array(formaDeLineaDeFactura.omit({ renglon: true })).min(1),
   percepciones: formaDeLasPercepciones,

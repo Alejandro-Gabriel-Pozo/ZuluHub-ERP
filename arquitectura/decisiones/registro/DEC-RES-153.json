@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-153",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Si el cobro no puede elegir cliente, lo dice y manda a «Vincular cliente»: porque el documento ya es de otra ficha o porque las habitaciones de la reserva tienen clientes distintos.",
+  "que_cambia": "Dos textos nuevos, SUPUESTOS hasta que el dueño los apruebe (DEC-PAN-138).",
+  "donde": "src/capacidades/vocabulario/catalogo-reservas.ts; src/modulos/reservas/casos-de-uso/ficha-del-huesped.ts."
+}

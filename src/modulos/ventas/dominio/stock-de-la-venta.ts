@@ -8,6 +8,10 @@ import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado
 
 /** Una línea del ticket tal como está sellada (cantidad y versiones de lo vendido; nada de lo que el catálogo cambie después). */
 export type LineaParaStock = Readonly<{
+  /** La línea de la cuenta. */
+  id: string;
+  /** En un combo, qué unidad sellada es; una línea común no lo trae. */
+  unidad?: number | undefined;
   posicion: number;
   productoId: string;
   cantidad: string;
@@ -18,6 +22,8 @@ export type LineaParaStock = Readonly<{
 }>;
 
 export type RenglonDeSalidaDeStock = Readonly<{
+  /** `<línea de la cuenta>:<unidad>`: identifica lo que no se pueda descontar. */
+  renglon: string;
   posicion: number;
   productoId: string;
   cantidad: string;
@@ -64,7 +70,9 @@ export function lineasParaStockDe(
   unidades: readonly UnidadDeConjuntoParaStock[] | undefined,
 ): LineaParaStock[] {
   if (unidades === undefined) return [linea];
-  return unidades.map((u) => ({
+  return unidades.map((u, unidad) => ({
+    id: linea.id,
+    unidad,
     posicion: linea.posicion,
     productoId: u.productoId,
     cantidad: "1",
@@ -107,6 +115,7 @@ export function renglonesParaStock(
       return err("VARIANTE_SIN_VERSION_SELLADA");
     }
     renglones.push({
+      renglon: `${linea.id}:${linea.unidad ?? 0}`,
       posicion: linea.posicion,
       productoId: linea.productoId,
       cantidad: cantidadATexto(cantidadDesdeTexto(linea.cantidad)),

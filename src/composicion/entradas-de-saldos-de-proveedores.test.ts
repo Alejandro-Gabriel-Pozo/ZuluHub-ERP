@@ -138,13 +138,13 @@ describe("la frontera de «Recuperar saldo a favor»", () => {
   });
 
   it("el saldo es de un tipo de la lista cerrada, con su id y su orden de 1 a 1000", () => {
-    for (const tipo of ["PAGO_A_CUENTA", "NOTA_DE_CREDITO"]) {
+    for (const tipo of ["PAGO_A_CUENTA", "NOTA_DE_CREDITO", "AJUSTE_DE_SALDO"]) {
       expect(entradaDeRegistrarReintegro({ ...reintegro, credito: { ...credito, tipo } }).ok).toBe(
         true,
       );
     }
     for (const malo of [
-      { ...credito, tipo: "AJUSTE_DE_SALDO" },
+      { ...credito, tipo: "RETENCION" },
       { ...credito, tipo: "" },
       { ...credito, id: "x" },
       { ...credito, orden: 0 },

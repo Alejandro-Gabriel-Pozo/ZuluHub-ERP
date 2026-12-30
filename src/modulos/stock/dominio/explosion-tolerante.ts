@@ -29,6 +29,18 @@ export type SinDescontar = Readonly<{
   /** Lo vendido, en la unidad de venta de la línea. */
   cantidad: string;
   motivo: MotivoSinDescontar;
+  /** Qué renglón del ticket es (lo pone quien vende): sin él, lo anotado no se puede recalcular. */
+  renglon?: string | undefined;
+  /** Lo vendido tal como está sellado, para volver a calcularlo con la receta vigente. */
+  venta?: VentaDelRenglon | undefined;
+}>;
+
+export type VentaDelRenglon = Readonly<{
+  /** El producto vendido (distinto del `productoId` del pendiente cuando lo que no se descontó es un insumo de una opción). */
+  productoId: string;
+  unidadDeVentaId: string;
+  varianteVersionDeOpcionId: string | null;
+  opciones: readonly string[];
 }>;
 
 const DE_LA_RECETA: ReadonlySet<ErrorDeExplosion["codigo"]> = new Set([
@@ -41,7 +53,22 @@ const sinDescontar = (
   linea: LineaVendida,
   productoId: string,
   motivo: MotivoSinDescontar,
-): SinDescontar => ({ productoId, cantidad: cantidadATexto(linea.cantidad), motivo });
+): SinDescontar => ({
+  productoId,
+  cantidad: cantidadATexto(linea.cantidad),
+  motivo,
+  ...(linea.renglon === undefined
+    ? {}
+    : {
+        renglon: linea.renglon,
+        venta: {
+          productoId: linea.productoId,
+          unidadDeVentaId: linea.unidadDeVentaId,
+          varianteVersionDeOpcionId: linea.variante?.versionDeOpcionId ?? null,
+          opciones: linea.opciones.map((o) => o.versionDeOpcionId),
+        },
+      }),
+});
 
 export function explotarLoQueSePueda(
   entrada: EntradaDeExplosion,
