@@ -1,6 +1,8 @@
 import { Pila } from "../../primitivas/Pila";
 import { Texto } from "../../primitivas/Texto";
 import { FormularioDeCargaDeComprobante } from "./FormularioDeCargaDeComprobante.cliente";
+import type { BuscarCobros, CobroElegido } from "./modelo-de-cobros";
+import type { TextosDeCobros } from "./textos-de-cobros";
 import type {
   DatosDeLaCarga,
   ResultadoDeLaCarga,
@@ -13,6 +15,11 @@ import type { TextosDeLaCargaDeComprobante } from "./textos-de-la-carga-de-compr
 export type PropsDePantallaDeCorregirComprobante = Readonly<{
   datos: DatosDeLaCarga;
   textos: TextosDeLaCargaDeComprobante;
+  /** Los cobros de caja de la sucursal, para «Elegir cobros» (CVC-3). */
+  buscarCobros: BuscarCobros;
+  textosDeCobros: TextosDeCobros;
+  /** La factura que se corrige y los cobros que tiene hoy. */
+  cobros: Readonly<{ comprobanteId: string; cobros: readonly CobroElegido[]; total: string }>;
   textosDeLaCorreccion: TextosDeLaCorreccion;
   inicial: ValoresInicialesDeLaCarga;
   /** `corregirComprobanteAccion` con el comprobante, la versión que se vio, el id del intento y lo que el formulario no edita ya ligados (`.bind`). */
@@ -25,8 +32,8 @@ export type PropsDePantallaDeCorregirComprobante = Readonly<{
 }>;
 
 /**
- * La pantalla «Corregir» (CVC-3d-2b; maqueta v14, estado 6): el formulario de la carga precargado con lo que dice la factura, más el motivo; sin elegir la clase (es una factura) ni el cobro (el servidor conserva el del
- * anterior). Sin puntos o sin conceptos activos dice por qué no se puede, como la carga. Mostrar no es autorizar: el servidor valida todo.
+ * La pantalla «Corregir» (CVC-3d-2b; maqueta v14, estado 6): el formulario de la carga precargado con lo que dice la factura, más el motivo; sin elegir la clase (es una factura). Sin tocar los cobros ni el total, el servidor conserva el cobro del
+ * anterior; los cobros vinculados se pueden cambiar (CVC-3). Sin puntos o sin conceptos activos dice por qué no se puede, como la carga. Mostrar no es autorizar: el servidor valida todo.
  */
 export function PantallaDeCorregirComprobante({
   datos,
@@ -37,6 +44,9 @@ export function PantallaDeCorregirComprobante({
   rutaDeCargar,
   buscarClientes,
   buscarTickets,
+  buscarCobros,
+  textosDeCobros,
+  cobros,
 }: PropsDePantallaDeCorregirComprobante) {
   if (datos.puntos.length === 0) return <Texto>{textos.sinPuntos}</Texto>;
   if (datos.conceptos.length === 0) return <Texto>{textos.sinConceptos}</Texto>;
@@ -49,7 +59,9 @@ export function PantallaDeCorregirComprobante({
         rutaDeCargar={rutaDeCargar}
         buscarClientes={buscarClientes}
         buscarTickets={buscarTickets}
-        correccion={{ inicial, textos: textosDeLaCorreccion }}
+        buscarCobros={buscarCobros}
+        textosDeCobros={textosDeCobros}
+        correccion={{ inicial, textos: textosDeLaCorreccion, ...cobros }}
       />
     </Pila>
   );

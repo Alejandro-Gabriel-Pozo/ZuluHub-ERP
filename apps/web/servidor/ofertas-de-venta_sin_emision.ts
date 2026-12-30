@@ -26,6 +26,7 @@ export async function ofertasDeVentasCargadas(
     importar: puede("ventas_cargadas.importar"),
     exportar: puede("ventas_cargadas.exportar"),
     anular: puede("ventas_cargadas.anular"),
+    vincularCobros: puede("ventas_cargadas.vincular_cobros"),
     administrarPuntos: puede("ventas_cargadas.administrar_puntos_de_venta"),
     administrarConceptos: puede("ventas_cargadas.administrar_conceptos"),
   };
