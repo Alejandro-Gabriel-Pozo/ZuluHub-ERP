@@ -620,6 +620,57 @@ describe.skipIf(base === null)("compras: gasto por rubro, sucursal y mes (GS-4)"
     expect(celdas(delAnterior)).toHaveLength(1);
   });
 
+  it("factura en dólares: la deuda y el comprobante salen del total en PESOS (la cotización de 6 decimales solo informa), y dos cargas a la vez de la misma factura dejan una", async () => {
+    const m = await armar();
+    const numero = numeroUnico();
+    const cargar = () =>
+      c.casos.registrarGasto(m.e.gerente, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        gasto: {
+          tipo: "FACTURA_A",
+          puntoDeVenta: 5,
+          numero,
+          fecha: m.fecha,
+          vencimientoDePago: null,
+          renglones: [{ rubroId: m.rubro, neto: "10000", alicuota: "21" }],
+          percepciones: null,
+          totalSegunFactura: "12100.00",
+          cuitDelProveedor: m.cuit,
+          imputaciones: [{ sucursalId: m.e.sucursal, porcentaje: "100" }],
+          // 9,99 × 1211,234567 = 12100,233...: no es el total en pesos, y no tiene que importar.
+          enDolares: { totalOriginal: "9.99", cotizacion: "1211.234567" },
+        },
+      });
+    c.armarBarrera(2);
+    let rs;
+    try {
+      rs = await Promise.all([cargar(), cargar()]);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(rs.filter((r) => r.ok)).toHaveLength(1);
+    const comprobantes = await c.filas<Record<string, string>>(
+      "select id, total_segun_factura::text as pesos, total_calculado::text as calculado, total_original::text as original, cotizacion::text as cotizacion from comprobante_de_proveedor where empresa_id = $1 and numero = $2",
+      [m.e.empresa, numero],
+    );
+    expect(comprobantes).toEqual([
+      {
+        id: expect.any(String) as string,
+        pesos: "12100.00",
+        calculado: "12100.00",
+        original: "9.99",
+        cotizacion: "1211.234567",
+      },
+    ]);
+    expect(
+      await c.filas(
+        "select importe::text as importe from asiento_de_saldo where empresa_id = $1 and clase = 'CARGO_DE_FACTURA_DE_COMPRA'",
+        [m.e.empresa],
+      ),
+    ).toEqual([{ importe: "12100.00" }]);
+  });
+
   it("la reversión de 0334 FRENA con datos guardados; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
     const sql = await readFile(
       join(CARPETA_DE_MIGRACIONES, "reversiones/0334_revertir_dolares_y_periodo_del_gasto.sql"),
