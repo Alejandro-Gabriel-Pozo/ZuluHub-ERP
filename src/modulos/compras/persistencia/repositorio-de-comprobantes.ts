@@ -40,6 +40,9 @@ export type AltaDeComprobante = Readonly<{
   naturaleza?: "MERCADERIA" | "GASTO";
   /** El mes de IVA (primer día del mes) elegido; `null` = el mes de la fecha del comprobante. Ausente (`undefined`) no se escribe. */
   periodo?: string | null;
+  periodoDeInformes?: string;
+  datosFiscalesSinConfirmar?: true;
+  enDolares?: Readonly<{ totalOriginal: string; cotizacion: string }>;
   /** Solo un gasto la trae: la regla de centavos de su reparto (0235). */
   reglaDeReparto?: ReglaDeReparto;
   /** La condición de IVA con que se calculó el crédito de un comprobante A (COM-03b); ausente no se escribe. */
@@ -303,6 +306,19 @@ export function crearRepositorioDeComprobantes(db: Kysely<ComprasDb>): Repositor
           ...(alta.motivoDeDiferenciaDeTotal == null
             ? {}
             : { motivo_de_diferencia_de_total: alta.motivoDeDiferenciaDeTotal }),
+          ...(alta.periodoDeInformes === undefined
+            ? {}
+            : { periodo_del_gasto: alta.periodoDeInformes }),
+          ...(alta.datosFiscalesSinConfirmar === undefined
+            ? {}
+            : { datos_fiscales_sin_confirmar: true }),
+          ...(alta.enDolares === undefined
+            ? {}
+            : {
+                moneda_original: "USD",
+                total_original: alta.enDolares.totalOriginal,
+                cotizacion: alta.enDolares.cotizacion,
+              }),
           ...(alta.motivoDeIvaImpreso == null
             ? {}
             : { motivo_de_iva_impreso: alta.motivoDeIvaImpreso }),

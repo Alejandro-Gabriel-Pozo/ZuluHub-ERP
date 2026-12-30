@@ -76,6 +76,8 @@ const VENTA: VentaCobrada = {
 
 async function pantalla(
   opciones: {
+    /** Lo que responde el servidor cada vez que la pantalla vuelve a pedir el estado. */
+    alReleer?: readonly CobroPreparado[];
     conCobro?: boolean;
     total?: string;
     preparado?: CobroPreparado;
@@ -90,6 +92,13 @@ async function pantalla(
   const carga = opciones.conHabitaciones
     ? { habitaciones: [], confirmar: vi.fn(), textos: textosDeCargarALaHabitacion() }
     : undefined;
+  const lecturas = [...(opciones.alReleer ?? [])];
+  const releer = vi.fn<() => Promise<Respuesta<CobroPreparado>>>(() => {
+    const leido = lecturas.shift();
+    return leido === undefined
+      ? Promise.reject(new TypeError("Failed to fetch"))
+      : Promise.resolve({ ok: true, dato: leido });
+  });
   await render(
     <ProveedorDeCargaALaHabitacion carga={carga}>
       <PantallaDeVentaRapida
@@ -102,6 +111,7 @@ async function pantalla(
             ? undefined
             : {
                 preparado: opciones.preparado ?? LISTO,
+                releer,
                 textos: textosDeCobrar(),
                 cobrar,
                 anular,
@@ -112,7 +122,7 @@ async function pantalla(
       />
     </ProveedorDeCargaALaHabitacion>,
   );
-  return { cobrar };
+  return { cobrar, releer };
 }
 
 // Un producto simple se suma con un toque (DEC-VEN-111).
@@ -223,16 +233,83 @@ describe("VentaRapida con cobro", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("no permitido: el genérico y «Cobrar» apagado, pero se puede armar la cuenta; con el día en cierre o cerrado las tarjetas quedan apagadas", async () => {
-    await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaAbierta: true } });
+  it("no permitido sin motivo que decir: el genérico y «Cobrar» apagado, pero se puede armar la cuenta", async () => {
+    await pantalla({ preparado: { estado: "NO_PERMITIDO" } });
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+    await page.getByRole("button", { name: /Medialuna/ }).click();
     await expect.element(cobrarBoton()).toBeDisabled();
-    await expect.element(page.getByRole("button", { name: /Medialuna/ })).toBeEnabled();
   });
 
-  it("con el día en cierre las tarjetas de producto quedan apagadas", async () => {
-    await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaAbierta: false } });
-    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+  it("con el día en cierre: dice cómo salir, «Cobrar» vuelve a preguntar y, cancelado el cierre, cobra la MISMA cuenta una sola vez (DEC-VEN-190)", async () => {
+    const { cobrar } = await pantalla({
+      preparado: { estado: "NO_PERMITIDO", motivo: "DIA_EN_CIERRE" },
+      alReleer: [LISTO],
+    });
+    await expect
+      .element(page.getByText("El día está en cierre. Cancelá el cierre para seguir"))
+      .toBeVisible();
+    await agregarUna();
+    await userEvent.dblClick(cobrarBoton());
+    await expect.element(page.getByRole("heading", { name: "Cobro", level: 2 })).toBeVisible();
+    expect(document.querySelector("[data-total-del-cobro]")?.textContent).toBe("$ 800,00");
+    expect(cobrar).not.toHaveBeenCalled();
+    await new Promise((listo) => setTimeout(listo, ESPERA_AL_ABRIR_EL_COBRO_MS + 100));
+    await userEvent.dblClick(cobrarBoton());
+    await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(1);
+  });
+
+  it("si al tocar «Cobrar» sigue en cierre, queda el motivo y la cuenta no se pierde", async () => {
+    const sigue: CobroPreparado = { estado: "NO_PERMITIDO", motivo: "CAJA_EN_CIERRE" };
+    const { cobrar, releer } = await pantalla({ preparado: sigue, alReleer: [sigue] });
+    await agregarUna();
+    await userEvent.click(cobrarBoton());
+    expect(releer).toHaveBeenCalledTimes(1);
+    await expect
+      .element(page.getByText("La caja está en cierre. Cancelá el cierre para seguir vendiendo."))
+      .toBeVisible();
+    await expect.element(cobrarBoton()).toBeEnabled();
+    expect(document.querySelector("[data-total]")?.textContent).toBe("$ 800,00");
+    expect(cobrar).not.toHaveBeenCalled();
+  });
+
+  it("al volver a la pestaña vuelve a preguntar solo si está en cierre", async () => {
+    const { releer } = await pantalla({
+      preparado: { estado: "NO_PERMITIDO", motivo: "DIA_EN_CIERRE" },
+      alReleer: [LISTO],
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await expect
+      .element(page.getByText("El día está en cierre. Cancelá el cierre para seguir"))
+      .not.toBeInTheDocument();
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(releer).toHaveBeenCalledTimes(1);
+  });
+
+  it("SIN RED: tocar «Cobrar» y volver a la pestaña no pierden la cuenta ni el motivo", async () => {
+    const { cobrar, releer } = await pantalla({
+      preparado: { estado: "NO_PERMITIDO", motivo: "DIA_EN_CIERRE" },
+    });
+    await agregarUna();
+    await userEvent.click(cobrarBoton());
+    await vi.waitFor(() => {
+      expect(releer).toHaveBeenCalledTimes(1);
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await vi.waitFor(() => {
+      expect(releer).toHaveBeenCalledTimes(2);
+    });
+    await expect
+      .element(page.getByText("El día está en cierre. Cancelá el cierre para seguir"))
+      .toBeVisible();
+    await expect.element(cobrarBoton()).toBeEnabled();
+    expect(document.querySelector("[data-total]")?.textContent).toBe("$ 800,00");
+    expect(cobrar).not.toHaveBeenCalled();
+  });
+
+  it("con el día cerrado dice por qué y las tarjetas de producto quedan apagadas", async () => {
+    await pantalla({ preparado: { estado: "NO_PERMITIDO", motivo: "DIA_CERRADO" } });
+    await expect.element(page.getByText("El día ya está cerrado")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /Medialuna/ })).toBeDisabled();
     await expect.element(cobrarBoton()).toBeDisabled();
   });

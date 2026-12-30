@@ -46,9 +46,11 @@ export type ComprobanteParaElLibro = Readonly<{
   estado: "REGISTRADO" | "ANULADO";
   anuladoEn: Date | null;
   motivoDeAnulacion: string | null;
+  /** El crédito que entró al confirmar después los datos fiscales (0335), con su mes (`AAAA-MM-01`). `null` = no hubo confirmación. */
+  confirmacion: Readonly<{ periodo: string; creditoFiscal: string; confirmadoEn: Date }> | null;
 }>;
 
-export type TipoDeFilaDelLibro = "COMPROBANTE" | "ANULACION";
+export type TipoDeFilaDelLibro = "COMPROBANTE" | "CONFIRMACION" | "ANULACION";
 
 /** Una fila del libro. Los importes ya llevan su signo: una nota de crédito sale en negativo y una anulación con el signo contrario al de su original. */
 export type FilaDelLibro = Readonly<{
@@ -82,6 +84,8 @@ export type FilaDelLibro = Readonly<{
   /** Solo en una anulación: el instante de la anulación como fecha civil de Argentina `AAAA-MM-DD`, y el motivo. */
   anuladoEl: string | null;
   motivoDeAnulacion: string | null;
+  /** Solo en una confirmación: el día de Argentina `AAAA-MM-DD` en que se confirmó. */
+  confirmadoEl: string | null;
 }>;
 
 /** Los totales de las columnas del libro, en texto decimal exacto. */

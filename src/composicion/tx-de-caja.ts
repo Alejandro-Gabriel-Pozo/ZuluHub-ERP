@@ -5,6 +5,11 @@ import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/trans
 import { CATALOGO_DE_MODULOS } from "../capacidades/modulos/catalogo";
 import { CATALOGO_DE_PERILLAS } from "../capacidades/planes/perillas";
 import {
+  crearConstanciaSinRepetirDePostgres,
+  type AuditoriaDb,
+} from "../adaptadores/postgres/auditoria";
+import type { ConstanciaSinRepetir } from "../puertos/auditoria";
+import {
   crearRepositorioDeArqueos,
   crearRepositorioDeCajas,
   crearRepositorioDeCajasFuertes,
@@ -61,6 +66,8 @@ import type { LecturaDeDerechosDeUso } from "../puertos/derechos-de-uso";
  * transacción. Vive en su archivo para que `conexiones.ts` no pase el tope de líneas; el cobro suma acá su repositorio.
  */
 export type PiezasDeCajaEnTx = Readonly<{
+  /** Las constancias que no se repiten (lo contado mientras se cuenta, DEC-CAJ-176). */
+  constancias: ConstanciaSinRepetir;
   /** Caja (E3): las cajas, los medios de pago y las cuentas de cobro de la empresa. */
   cajas: RepositorioDeCajas;
   /** La caja fuerte (0215). */
@@ -148,6 +155,7 @@ export function armarPiezasDeCajaEnTx(
   db: Parameters<ConfiguracionDeTransacciones<unknown>["armar"]>[0],
 ): PiezasDeCajaEnTx {
   return {
+    constancias: crearConstanciaSinRepetirDePostgres(db.withTables<AuditoriaDb>()),
     cajas: crearRepositorioDeCajas(db.withTables<CajaDb>()),
     cajasFuertes: crearRepositorioDeCajasFuertes(db.withTables<CajaDb>()),
     mediosDePago: crearRepositorioDeMediosDePago(db.withTables<CajaDb>()),

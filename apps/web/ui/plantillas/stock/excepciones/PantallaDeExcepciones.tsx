@@ -11,11 +11,12 @@ export type PropsDePantallaDeExcepciones = Readonly<{
     deposito: string;
     existencia: string;
     vacio: string;
+    platosCompartidos: string;
   }>;
 }>;
 
 /**
- * «Excepciones» (DEC-STK-025): el día elegido y una tarjeta por artículo que quedó en negativo (cuál, en qué depósito y cuánto existe). Es para mirar: no guarda nada ni cambia el control ni las
+ * «Excepciones» (DEC-STK-025): el día elegido y una tarjeta por artículo que quedó en negativo (cuál, en qué depósito y cuánto existe). Abajo, solo si los hay, los platos compartidos de tickets anulados (DEC-STK-031). Es para mirar: no guarda nada ni cambia el control ni las
  * ventas. Los textos llegan resueltos.
  */
 export function PantallaDeExcepciones({ vista, textos }: PropsDePantallaDeExcepciones) {
@@ -28,7 +29,10 @@ export function PantallaDeExcepciones({ vista, textos }: PropsDePantallaDeExcepc
         textos={{ fecha: textos.fecha, aplicar: textos.aplicar }}
       />
       {vista.filas.length === 0 ? (
-        <p className={estilos["suave"]}>{textos.vacio}</p>
+        // El día está vacío solo si las DOS listas lo están.
+        vista.platosCompartidos.length === 0 ? (
+          <p className={estilos["suave"]}>{textos.vacio}</p>
+        ) : null
       ) : (
         <ul className={estilos["lista"]} aria-label={textos.articulo}>
           {vista.filas.map((fila) => (
@@ -47,6 +51,25 @@ export function PantallaDeExcepciones({ vista, textos }: PropsDePantallaDeExcepc
             </li>
           ))}
         </ul>
+      )}
+      {vista.platosCompartidos.length === 0 ? null : (
+        <section>
+          <h2 className={estilos["titulo"]}>{textos.platosCompartidos}</h2>
+          <ul className={estilos["lista"]} aria-label={textos.platosCompartidos}>
+            {vista.platosCompartidos.map((plato) => (
+              <li key={plato.id} className={estilos["tarjeta"]}>
+                <strong className={estilos["titulo"]}>{plato.producto}</strong>
+                {plato.href === null ? (
+                  <span>{plato.ticket}</span>
+                ) : (
+                  <a className={estilos["enlace"]} href={plato.href}>
+                    {plato.ticket}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

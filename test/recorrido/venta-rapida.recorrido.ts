@@ -211,4 +211,60 @@ describe.skipIf(base === null)("recorrido de la venta rápida: de la lista al to
     expect(await contarEnLaBase("cuenta_consumo")).toBe(0);
     expect(await contarEnLaBase("ticket")).toBe(0);
   });
+
+  it("con la caja en cierre se arma la cuenta y, cancelado el cierre en otra pestaña, «Cobrar» cobra esa MISMA cuenta una sola vez (DEC-VEN-190)", async () => {
+    // La caja y el efectivo, sembrados: lo que se prueba es cobrar, no configurarlos.
+    const c = mundo.mundo.dueno;
+    await c.query(
+      "insert into caja (empresa_id, sucursal_id, nombre) select $1, id, 'Caja 1' from sucursal where empresa_id = $1 order by creado_en limit 1",
+      [mundo.empresa],
+    );
+    await c.query(
+      "insert into medio_de_pago (empresa_id, tipo) values ($1, 'EFECTIVO') on conflict do nothing",
+      [mundo.empresa],
+    );
+    await ir("/caja");
+    await pagina.getByRole("button", { name: "Abrir caja" }).first().click();
+    await pagina.getByLabel("Fondo inicial").fill("1000");
+    await pagina.getByRole("button", { name: "Abrir caja" }).last().click();
+    await pagina.getByText("Abierta").first().waitFor({ timeout: 30_000 });
+    const caja = await contexto.newPage();
+    await caja.goto(`${mundo.url}/caja`);
+    await caja.getByRole("button", { name: "Cerrar caja" }).click();
+    await caja.getByRole("heading", { name: "Contar" }).waitFor();
+
+    await pagina.bringToFront();
+    await ir("/ventas/venta-rapida");
+    await tarjeta("Medialuna").click();
+    await pagina.getByText("La caja está en cierre").waitFor();
+    await expect.poll(() => total().textContent()).toContain("800,00");
+
+    await caja.getByRole("button", { name: "Cancelar cierre" }).click();
+    await caja.getByRole("button", { name: "Cerrar caja" }).waitFor({ timeout: 30_000 });
+    await caja.close();
+
+    const cobrar = pagina.getByRole("button", { name: "Cobrar", exact: true });
+    // Sin red, tocar «Cobrar» y volver a la pestaña no pierden la cuenta ni rompen la pantalla.
+    await contexto.setOffline(true);
+    await cobrar.click();
+    await pagina.evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+    await pagina.waitForTimeout(4000);
+    await pagina.getByText("La caja está en cierre").waitFor();
+    expect(await total().textContent()).toContain("800,00");
+    await contexto.setOffline(false);
+    // Los pedidos cortados a propósito quedan en el vigilante: no son de la pantalla.
+    vigilante.tomar();
+
+    await cobrar.click();
+    await pagina.getByRole("heading", { name: "Cobro", level: 2 }).waitFor({ timeout: 30_000 });
+    await expect
+      .poll(() => pagina.locator("[data-total-del-cobro]").textContent())
+      .toContain("800,00");
+    expect(await contarEnLaBase("cobro")).toBe(0);
+    await pagina.waitForTimeout(1000);
+    await cobrar.dblclick();
+    await pagina.getByRole("heading", { name: "Resultado", level: 2 }).waitFor({ timeout: 30_000 });
+    expect(await contarEnLaBase("cobro")).toBe(1);
+    pantallaLimpia();
+  });
 });

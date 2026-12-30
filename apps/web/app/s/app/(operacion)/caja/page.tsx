@@ -17,6 +17,7 @@ import {
 } from "../../../../../ui/plantillas/caja/PantallaDeCaja";
 import {
   abrirCajaAccion,
+  anotarConteoDeCajaAccion,
   cancelarCierreDeCajaAccion,
   cerrarCajaAccion,
   iniciarCierreDeCajaAccion,
@@ -81,6 +82,7 @@ export default async function PaginaDeLaCaja() {
           iniciarCierre: iniciarCierreDeCajaAccion,
           cancelarCierre: cancelarCierreDeCajaAccion,
           cerrar: cerrarCajaAccion,
+          anotarConteo: anotarConteoDeCajaAccion,
         }}
         largoMaximoDelTexto={LARGO_MAXIMO_DE_LA_EXPLICACION}
         puedeCrearCajas={await puedeCrearCajas(contexto)}

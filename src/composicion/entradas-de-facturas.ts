@@ -8,6 +8,7 @@ import {
   type PercepcionWeb,
   ivaImpresoQueSale,
   type IvaImpresoWeb,
+  type EnDolaresWeb,
 } from "./entradas-de-comprar";
 import { entradaDeListarRecepciones } from "./entradas-de-recepciones";
 import {
@@ -72,6 +73,7 @@ export type EntradaWebDeRegistrarFactura = Readonly<{
     condicionIva: string | null;
     motivoDeLaDiferencia: string | null;
     ivaImpreso?: IvaImpresoWeb;
+    enDolares?: EnDolaresWeb;
     confirmado?: Readonly<{ diferencia?: string }>;
   }>;
 }>;
@@ -100,6 +102,7 @@ export const aFacturaSeparadaWeb = (
   condicionIva: enBlancoEsNada(f.condicionIva),
   motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
   ...ivaImpresoQueSale(f.ivaImpreso),
+  ...(f.enDolares ? { enDolares: f.enDolares } : {}),
   ...confirmadoQueSale(f.confirmado),
 });
 
@@ -173,6 +176,19 @@ export function entradaDeTomarElCosto(
   crudo: unknown,
 ): Resultado<EntradaWebDeTomarElCosto, ErrorDeEntrada> {
   return leer(formaDeTomarElCosto, crudo);
+}
+
+const formaDeConfirmarDatosFiscales = z.strictObject({
+  clave: identificador,
+  comprobanteId: identificador,
+});
+export type EntradaWebDeConfirmarDatosFiscales = z.infer<typeof formaDeConfirmarDatosFiscales>;
+
+/** «Confirmar datos fiscales»: la clave del envío y el comprobante. La condición de IVA y el crédito los decide el servidor. */
+export function entradaDeConfirmarDatosFiscales(
+  crudo: unknown,
+): Resultado<EntradaWebDeConfirmarDatosFiscales, ErrorDeEntrada> {
+  return leer(formaDeConfirmarDatosFiscales, crudo);
 }
 
 const formaDeCorregirElCosto = z.strictObject({

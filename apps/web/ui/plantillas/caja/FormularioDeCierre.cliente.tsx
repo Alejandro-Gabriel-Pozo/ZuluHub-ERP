@@ -25,7 +25,8 @@ import {
   type ConteoDeLaCaja,
   type EstadoDelConteo,
 } from "./modelo-de-conteo-de-caja";
-import { armarElPedidoDeCierre, armarElPedidoDeSesion } from "./pedidos-de-caja";
+import { armarElPedidoDeCancelacion, armarElPedidoDeCierre } from "./pedidos-de-caja";
+import { useSalidaDelConteo } from "./useSalidaDelConteo";
 import { CuerpoDeFormularioDeCaja } from "./CuerpoDeFormularioDeCaja";
 import estilos from "./PantallaDeCaja.module.css";
 import { useEnvioDeCaja } from "./useEnvioDeCaja";
@@ -35,6 +36,8 @@ export type PropsDeFormularioDeCierre = Readonly<{
   /** Las acciones del servidor `cerrarCajaAccion` y `cancelarCierreDeCajaAccion`. */
   cerrar: (pedido: unknown) => Promise<Respuesta<unknown>>;
   cancelarCierre: (pedido: unknown) => Promise<Respuesta<unknown>>;
+  /** La acción del servidor `anotarConteoDeCajaAccion`: lo contado, mientras se cuenta. */
+  anotarConteo: (pedido: unknown) => Promise<Respuesta<unknown>>;
   /** Lo que el servidor deja hacer hoy (solo una ayuda: el guard decide al enviar). */
   puedeCerrar: boolean;
   puedeCancelarCierre: boolean;
@@ -45,7 +48,7 @@ export type PropsDeFormularioDeCierre = Readonly<{
   largoMaximoDeLaObservacion: number;
   alCerrar: () => void;
   alCancelarElCierre: () => void;
-  /** «Volver» solo vuelve a la vista anterior: no cancela el cierre (SUPUESTO, DEC-0455). */
+  /** Solo para quien no puede cancelar el cierre: vuelve a la vista anterior sin tocar nada. */
   alVolver: () => void;
   /** Rótulos de las mesas con cuenta abierta: avisa, no traba. Lo que se cobre después entra en la caja abierta en ese momento (DEC-CAJ-157). */
   mesasAbiertas?: readonly string[] | undefined;
@@ -61,6 +64,7 @@ export function FormularioDeCierre({
   conteo,
   cerrar,
   cancelarCierre,
+  anotarConteo,
   puedeCerrar,
   puedeCancelarCierre,
   largoMaximoDeLaObservacion,
@@ -74,13 +78,31 @@ export function FormularioDeCierre({
   const vista = vistaDelConteo(conteo);
   const [estado, setEstado] = useState<EstadoDelConteo>(CONTEO_EN_BLANCO);
   const [observacion, setObservacion] = useState("");
+  const pedidoDeSalida = armarElPedidoDeCancelacion(
+    conteo.sesionId,
+    conteo.denominaciones,
+    vista.otros,
+    estado,
+  );
+  const salida = useSalidaDelConteo({
+    pedido: pedidoDeSalida,
+    anotar: anotarConteo,
+    cancelar: cancelarCierre,
+    puedeCancelar: puedeCancelarCierre,
+  });
   const cierre = useEnvioDeCaja<ReturnType<typeof armarElPedidoDeCierre>>(
     (pedido) => cerrar(pedido),
-    alCerrar,
+    () => {
+      salida.terminar();
+      alCerrar();
+    },
   );
   const cancelacion = useEnvioDeCaja<object>(
-    () => cancelarCierre(armarElPedidoDeSesion(conteo.sesionId)),
-    alCancelarElCierre,
+    () => cancelarCierre(pedidoDeSalida),
+    () => {
+      salida.terminar();
+      alCancelarElCierre();
+    },
   );
   const ocupado = cierre.ocupado || cancelacion.ocupado;
   const total = totalContadoDelEfectivo(conteo.denominaciones, estado.billetes, estado.monedas);
@@ -140,7 +162,18 @@ export function FormularioDeCierre({
         </Aviso>
       )}
       <div>
-        <Boton variante="secundaria" alTocar={alVolver} enviando={ocupado}>
+        {/* Volver cancela el cierre para poder seguir cobrando (dueño, DEC-CAJ-176); quien no puede cancelarlo (lo empezó otra persona) solo vuelve. */}
+        <Boton
+          variante="secundaria"
+          alTocar={
+            puedeCancelarCierre
+              ? () => {
+                  cancelacion.enviarCon({});
+                }
+              : alVolver
+          }
+          enviando={ocupado}
+        >
           {texto({}, "fiscal.pantalla.anular_volver")}
         </Boton>
       </div>

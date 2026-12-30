@@ -1,4 +1,5 @@
 import type { ColumnType, Generated } from "kysely";
+import type { EsquemaDeConfirmacionesFiscales } from "./esquema-de-confirmaciones-fiscales";
 import type { EsquemaDeDiferencias } from "./esquema-de-diferencias";
 import type { EsquemaDeGastos } from "./esquema-de-gastos";
 import type { EsquemaDeMarcasDeSalida } from "./esquema-de-marcas-de-salida";
@@ -18,7 +19,7 @@ type SoloAlInsertar<T> = ColumnType<T, T, never>;
  * Las tablas de compras (0037) y las del catálogo que compras lee (producto, unidad). Un test compara estas columnas con el catálogo de la base
  * (`compras-persistencia.test.ts`). Los saldos de las líneas los escribe solo la base (disparador): la aplicación nunca los inserta ni los cambia.
  */
-export type ComprasDb = {
+export type ComprasDb = EsquemaDeConfirmacionesFiscales & {
   producto: {
     id: string;
     empresa_id: string;
@@ -193,6 +194,13 @@ export type ComprasDb = {
     motivo_de_condicion_distinta: string | null;
     motivo_de_diferencia_de_total: string | null;
     motivo_de_iva_impreso: string | null;
+    /** 0334: la anotación de una factura en dólares y el período del gasto para los informes. */
+    moneda_original: Generated<string | null>;
+    total_original: Generated<string | null>;
+    cotizacion: Generated<string | null>;
+    periodo_del_gasto: Generated<string | null>;
+    /** 0333: cargada sin datos fiscales confirmados de la empresa. */
+    datos_fiscales_sin_confirmar: Generated<boolean>;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;

@@ -36,6 +36,7 @@ export type AccionesDelServidorDeCaja = Readonly<{
   iniciarCierre: (pedido: unknown) => Promise<Respuesta<unknown>>;
   cancelarCierre: (pedido: unknown) => Promise<Respuesta<unknown>>;
   cerrar: (pedido: unknown) => Promise<Respuesta<unknown>>;
+  anotarConteo: (pedido: unknown) => Promise<Respuesta<unknown>>;
 }>;
 
 export type PropsDeBloqueDeCaja = Readonly<{
@@ -140,6 +141,7 @@ export function BloqueDeCaja({
             mesasAbiertas={mesasAbiertas}
             cerrar={acciones.cerrar}
             cancelarCierre={acciones.cancelarCierre}
+            anotarConteo={acciones.anotarConteo}
             puedeCerrar={permisos.cerrar && !bloqueos?.cerrar}
             puedeCancelarCierre={permisos.cancelarCierre && !bloqueos?.cancelarCierre}
             motivoDeCerrar={bloqueos?.cerrar?.motivo ?? undefined}
@@ -185,7 +187,8 @@ export function BloqueDeCaja({
         <div className={estilos["bloque"]}>
           <div className={estilos["cabecera"]}>
             <h2 className={estilos["titulo"]}>{caja.nombre}</h2>
-            <Insignia tono={estado.tono}>{estado.texto}</Insignia>
+            {/* Con la caja en cierre no está «Abierta» y todavía no hay texto para decirlo: no se muestra cartel. */}
+            {enCierre ? null : <Insignia tono={estado.tono}>{estado.texto}</Insignia>}
           </div>
           {sesion === null ? (
             <>

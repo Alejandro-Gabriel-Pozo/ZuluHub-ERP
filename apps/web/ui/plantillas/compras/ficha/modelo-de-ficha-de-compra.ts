@@ -21,6 +21,7 @@ import {
   numeroImpreso,
   totalParaMostrar,
 } from "../lista/modelo-de-lista-de-compras";
+import { anotacionEnDolares } from "../anotacion-en-dolares";
 import type { TextosDeCompras } from "../textos-de-compras";
 
 /**
@@ -73,6 +74,7 @@ export type FichaDeCompraParaLaPantalla = Readonly<{
     numero: number;
     fecha: string | null;
     vencimientoDePago: string | null;
+    enDolares?: Readonly<{ totalOriginal: string; cotizacion: string }> | null | undefined;
     totalSegunLaFactura: Importe;
     /** Lo que hay que pagar de la factura (total menos las notas de crédito vigentes), tal cual lo calcula el servidor. */
     netoAPagar: Importe;
@@ -170,6 +172,7 @@ export type FichaArmada = Readonly<{
     fechas: string | null;
     rotuloDelTotal: string;
     total: string;
+    enDolares: string | null;
   }> | null;
   /** «correo · 17/11/2026 21:14»; `null` sin correo que mostrar. */
   quien: string | null;
@@ -308,6 +311,7 @@ export function armarLaFicha(
                 .join(" · ") || null,
             rotuloDelTotal: textos.total,
             total: formatearImporte(ficha.factura.totalSegunLaFactura.monto),
+            enDolares: anotacionEnDolares(ficha.factura.enDolares ?? null, textos),
           },
     quien: quien(ficha.registradaPor, ficha.registradaEn),
     volver: { texto: textos.volver, href: RUTA_DE_COMPRAS },

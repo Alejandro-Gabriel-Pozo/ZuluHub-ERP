@@ -196,6 +196,29 @@ export const TEXTOS_DE_COMPRAS_COSTO = {
     ],
     fuente: { decision: "DEC-COM-290" },
   },
+  // Una factura en dólares (dueño, 29/12, DEC-COM-274).
+  "compras.factura.total_en_dolares": {
+    porDefecto: "Total en dólares",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        nombre: "textosDeNuevaCompra",
+      },
+    ],
+    fuente: { decision: "DEC-COM-274" },
+  },
+  "compras.factura.cotizacion": {
+    porDefecto: "Cotización",
+    usos: [
+      {
+        como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/compras/nueva/textos-de-nueva-compra.ts",
+        nombre: "textosDeNuevaCompra",
+      },
+    ],
+    fuente: { decision: "DEC-COM-274" },
+  },
   // El selector de punto de venta (dueño, 29/12: «elegir o dar de alta»).
   "compras.factura.dar_de_alta_otro_punto_de_venta": {
     porDefecto: "+ Dar de alta otro",

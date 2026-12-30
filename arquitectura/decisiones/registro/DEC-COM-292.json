@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-292",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al confirmar los datos fiscales de una factura, su crédito de IVA entra en el libro del mes en que se confirma, no en el de la factura.",
+  "que_cambia": "No se modifica un mes que ya pudo presentarse. Si el contador prefiere rectificar el mes original, se cambia de dónde toma el período el libro.",
+  "donde": "Supuesto de la sesión, a confirmar por el dueño y el contador; migraciones/0335_confirmacion_de_datos_fiscales.sql, columna periodo."
+}

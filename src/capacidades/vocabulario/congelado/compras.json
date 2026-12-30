@@ -1552,6 +1552,32 @@
       "decision": "DEC-COM-028"
     }
   },
+  "compras.gasto.periodo_del_gasto": {
+    "porDefecto": "Período del gasto",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-280"
+    }
+  },
+  "compras.gasto.aviso_periodo_del_gasto": {
+    "porDefecto": "El período del gasto no es el del comprobante.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/gastos/textos-de-gastos.ts",
+        "nombre": "textosDeGastos"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-280"
+    }
+  },
   "compras.gasto.a_pagar": {
     "porDefecto": "A pagar",
     "usos": [
@@ -2876,6 +2902,19 @@
       "decision": "DEC-COM-071"
     }
   },
+  "compras.libro_iva.marca_de_alta_posterior": {
+    "porDefecto": "Crédito confirmado",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "src/composicion/libro-iva-textos.ts",
+        "nombre": "marcaDeConfirmacion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-292"
+    }
+  },
   "compras.libro_iva.aviso_otro_tributo_uno": {
     "porDefecto": "Hay 1 importe en «Otro tributo». Revisalo antes de cerrar el mes.",
     "usos": [
@@ -2901,6 +2940,45 @@
     ],
     "fuente": {
       "decision": "DEC-COM-233"
+    }
+  },
+  "compras.sin_datos_fiscales.titulo": {
+    "porDefecto": "Datos fiscales sin confirmar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts",
+        "nombre": "textosDeSinConfirmar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-272"
+    }
+  },
+  "compras.sin_datos_fiscales.boton": {
+    "porDefecto": "Confirmar datos fiscales",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts",
+        "nombre": "textosDeSinConfirmar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-272"
+    }
+  },
+  "compras.sin_datos_fiscales.vacio": {
+    "porDefecto": "No hay comprobantes pendientes.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts",
+        "nombre": "textosDeSinConfirmar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-272"
     }
   },
   "compras.gasto_por_rubro.titulo": {

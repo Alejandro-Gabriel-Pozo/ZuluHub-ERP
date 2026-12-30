@@ -88,6 +88,9 @@ export type TextosDeNuevaCompra = Readonly<{
   motivoDeLaDiferencia: string;
   motivo: string;
   ivaImpreso: Readonly<Record<string, string>>;
+  totalEnDolares: string;
+  faltaCompletar: string;
+  cotizacion: string;
   cuit: string;
   /** El texto de cada tipo de factura y de cada alícuota, por su valor. Son datos y no funciones: los textos viajan de una página de servidor a un componente de cliente. */
   tiposDeFactura: Readonly<Record<string, string>>;
@@ -166,6 +169,9 @@ export function textosDeNuevaCompra(): TextosDeNuevaCompra {
     totalNoCoincide: texto({}, "compras.error.total_no_coincide"),
     motivoDeLaDiferencia: texto({}, "compras.factura.motivo_de_la_diferencia"),
     motivo: texto({}, "ventas.ticket.motivo"),
+    totalEnDolares: texto({}, "compras.factura.total_en_dolares"),
+    faltaCompletar: texto({}, "catalogo.estado.falta_completar"),
+    cotizacion: texto({}, "compras.factura.cotizacion"),
     ivaImpreso: Object.fromEntries(
       ["2.5", "5", "10.5", "21", "27"].map((a) => [
         a,

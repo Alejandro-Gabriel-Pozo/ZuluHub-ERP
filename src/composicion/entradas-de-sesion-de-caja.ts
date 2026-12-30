@@ -73,6 +73,10 @@ const formaDeCierre = z.object({
   conformeGeneral: z.boolean(),
   observacion: textoOpcional,
 });
+/** «Volver» o «Cancelar cierre»: la sesión y, si había algo escrito, lo contado hasta ahí (queda en la auditoría; DEC-CAJ-176). */
+const formaDeCancelacion = formaDeSesion.extend({
+  contado: formaDeCierre.pick({ conteo: true, otros: true }).optional(),
+});
 const formaDeMovimiento = z.object({
   /** C10: la persona tocó «Registrar igual». */
   confirmaEfectivoNegativo: z.boolean().optional(),
@@ -153,6 +157,7 @@ export type EntradaWebDeApertura = Readonly<{
   fondoInicial: ImporteJson;
 }>;
 export type EntradaWebDeSesionDeCaja = Readonly<{ sesionId: string }>;
+export type EntradaWebDeCancelacionDeCierre = z.infer<typeof formaDeCancelacion>;
 export type EntradaWebDeCierreDeCaja = Readonly<{
   sesionId: string;
   conteo: Readonly<{
@@ -221,6 +226,12 @@ export function entradaDeSesionDeCaja(
 ): Resultado<EntradaWebDeSesionDeCaja, ErrorDeEntrada> {
   const forma = leer(formaDeSesion, crudo);
   return forma.ok ? ok({ sesionId: forma.valor.sesionId }) : forma;
+}
+
+export function entradaDeCancelacionDeCierre(
+  crudo: unknown,
+): Resultado<EntradaWebDeCancelacionDeCierre, ErrorDeEntrada> {
+  return leer(formaDeCancelacion, crudo);
 }
 
 export function entradaDeCierreDeCaja(
