@@ -1,6 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
+import {
+  anularElCobroDeLaEstadia,
+  type DependenciasDeAnularElCobroWeb,
+} from "../../src/composicion/anular-cobro-de-la-estadia-web";
 import { crearAnulacionDeCobroDeReservas } from "../../src/composicion/anulacion-de-cobro-de-reservas";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
 import type { TxDeApp } from "../../src/composicion/conexiones";
@@ -10,6 +14,7 @@ import {
   cobrosDeSenaDeLaEstadiaEnTx,
 } from "../../src/modulos/reservas/publico";
 import type { Transacciones } from "../../src/puertos/transacciones";
+import { conteoDe } from "./caja-cierre-del-dia-apoyo";
 import { ayudantesDeHabitaciones } from "./consumos-apoyo";
 import { personaConRolPropio } from "./roles-propios-apoyo";
 import { montarVentas, valorDe, type EscenarioDeVentas, type MundoDeVentas } from "./ventas-apoyo";
@@ -261,6 +266,54 @@ export function casosDeAnularElCobroDeEstadia(): void {
       );
       expect(r.ok).toBe(false);
       expect(JSON.stringify(r)).toContain("anulacion_de_cobro_de_reserva_caja");
+    });
+
+    it("desde la pantalla: la hoja manda cobro, clave y motivo; el doble envío es una sola anulación y la caja en cierre sale con su mensaje", async () => {
+      const d: DependenciasDeAnularElCobroWeb = {
+        casosDeUso: () => h.casos,
+        consultas: () => h.consultas,
+        respuesta: { registrar: () => undefined },
+        anulacion: () => anulacion,
+      };
+      const s = await conSena();
+      const pedido = { ...s, claveIdempotencia: randomUUID(), motivo: "Se cargo mal" };
+      const antes = await escrito();
+      const enviar = (
+        contexto = e.gerente,
+        sucursal: string = e.sucursal,
+        crudo: unknown = pedido,
+      ) => anularElCobroDeLaEstadia(d, contexto, sucursal, crudo);
+      const ajenos = [
+        enviar(e.gerente, randomUUID()),
+        enviar(otra.gerente, otra.sucursal),
+        enviar(e.gerente, e.sucursal, { ...pedido, sucursalId: e.sucursal }),
+      ];
+      for (const r of await sinEscribir(() => Promise.all(ajenos))) expect(r.ok).toBe(false);
+      const dos = await Promise.all([enviar(), enviar()]);
+      expect(dos.map((r) => (r.ok ? r.dato.yaEstaba : null)).sort()).toEqual([false, true]);
+      expect(await escrito()).toEqual(unaMas(antes));
+    });
+
+    it("la cuenta ofrece «Anular» con la caja del cobro abierta y deja de ofrecerlo cuando cerró", async () => {
+      const aparte = await m.cajaAbierta(e, { fondo: "0.00" });
+      const s = await conSena("150.00", aparte);
+      const ofrecido = async () => (await cuenta(s.estadiaId)).cobros.map((c) => c.sePuedeAnular);
+      expect(await ofrecido()).toEqual([true]);
+      const { rows } = await m.dueno.query<{ id: string }>(
+        "select id from sesion_caja where empresa_id = $1 and caja_id = $2",
+        [e.empresa, aparte.cajaId],
+      );
+      valorDe(
+        await m.caja.cerrarSesion(e.gerente, {
+          sesionId: rows[0]?.id as string,
+          conteo: conteoDe("150.00"),
+          otros: [],
+          conformeGeneral: true,
+          observacion: null,
+        }),
+      );
+      expect(await ofrecido()).toEqual([false]);
+      expect(await sinEscribir(() => fallo(anular(s)))).toBe("SESION_CERRADA");
     });
 
     it("0288 se revierte sin datos y frena con señas anuladas", async () => {
