@@ -22,20 +22,25 @@ const HASH = "a".repeat(64);
 const USUARIO = usuarioAuthId("44444444-4444-4444-8444-444444444444");
 
 describe("contextoDeTrabajoDeUnaPersona", () => {
-  it("arma un contexto operativo con la persona que originó el hecho y SIN marca de entrada", () => {
-    expect(
-      contextoDeTrabajoDeUnaPersona({ empresaId: EMPRESA, personaId: PERSONA, ahora: AHORA }),
-    ).toEqual({
+  it("arma un contexto operativo con la persona que originó el hecho y la marca de su empresa (sin marca no se le leen permisos)", () => {
+    const datos = { empresaId: EMPRESA, personaId: PERSONA, marcaDeEntrada: MARCA, ahora: AHORA };
+    expect(contextoDeTrabajoDeUnaPersona(datos)).toEqual({
       tipo: "OPERATIVO",
       empresaId: EMPRESA,
       personaId: PERSONA,
-      marcaDeEntrada: null,
+      marcaDeEntrada: MARCA,
       ahora: AHORA,
     });
   });
 
   it("solo copia los campos del contexto y rechaza una hora inválida", () => {
-    const datos = { empresaId: EMPRESA, personaId: PERSONA, ahora: AHORA, rol: "ADMIN" };
+    const datos = {
+      empresaId: EMPRESA,
+      personaId: PERSONA,
+      marcaDeEntrada: MARCA,
+      ahora: AHORA,
+      rol: "ADMIN",
+    };
     expect(Object.keys(contextoDeTrabajoDeUnaPersona(datos)).sort()).toEqual([
       "ahora",
       "empresaId",
@@ -47,6 +52,7 @@ describe("contextoDeTrabajoDeUnaPersona", () => {
       contextoDeTrabajoDeUnaPersona({
         empresaId: EMPRESA,
         personaId: PERSONA,
+        marcaDeEntrada: MARCA,
         ahora: new Date("x"),
       }),
     ).toThrow(RangeError);
