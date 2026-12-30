@@ -34,6 +34,8 @@ export const PERMISOS_DE_RESERVAS = {
   "estadias.marcar_no_show_anticipado": ["GERENTE"],
   // Apartarse de lo que propone la política con la seña de una cancelada (DEC-RES-135): de fábrica gerencia y administración.
   "estadias.cambiar_destino_de_sena": ["GERENTE", "ADMINISTRADOR"],
+  // La política de cancelación de una sucursal (0313): nace cerrada en gerente y administrador, delegable.
+  "estadias.configurar_cancelacion": ["GERENTE", "ADMINISTRADOR"],
   "armados.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "camas.ver": ["GERENTE", "ADMINISTRADOR", "OPERADOR"],
   "armados.crear": ["GERENTE", "ADMINISTRADOR"],

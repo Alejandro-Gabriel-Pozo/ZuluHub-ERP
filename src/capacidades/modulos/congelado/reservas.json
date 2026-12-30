@@ -102,6 +102,10 @@
       "capacidad": null,
       "efecto": "COMPLETA_CIERRA"
     },
+    "estadias.configurar_cancelacion": {
+      "capacidad": null,
+      "efecto": "CREA_AMPLIA"
+    },
     "armados.ver": {
       "capacidad": null,
       "efecto": "LECTURA"

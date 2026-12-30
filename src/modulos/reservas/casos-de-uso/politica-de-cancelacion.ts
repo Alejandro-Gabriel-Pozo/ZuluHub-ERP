@@ -1,0 +1,107 @@
+import { exigirSucursal } from "../../../capacidades/permisos/alcance";
+import type { ContextoOperativo } from "../../../contexto/contexto";
+import { sucursalId as aSucursalId } from "../../../primitivas/identificadores/marca";
+import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
+import type { ErrorDePersistencia } from "../../../puertos/transacciones";
+import {
+  LARGO_MAXIMO_DEL_TEXTO_DE_CANCELACION,
+  tramosValidos,
+  type TramoDeCancelacion,
+} from "../dominio/cancelacion";
+import { dejarConstancia, ES_UUID, prepararCaso, type ErrorPrevio } from "./comun";
+import type { DependenciasDeReservas } from "./contrato";
+import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
+import type { ErrorDeReservas } from "./errores";
+import { traducirErrores } from "./traducir";
+
+export type EntradaDeCargarPolitica = Readonly<{
+  /** Lo genera la pantalla por intento: es el id de la versión y la clave de idempotencia. */
+  id: string;
+  sucursalId: string;
+  tramos: readonly TramoDeCancelacion[];
+  /** El que escribe el hotel para mostrar. */
+  texto?: string | undefined;
+}>;
+
+export type SalidaDeCargarPolitica = Readonly<{ politicaId: string; yaEstaba: boolean }>;
+
+type Fallo = ErrorDeReservas | ErrorPrevio | "POLITICA_INVALIDA" | "CLAVE_REUTILIZADA";
+
+const igual = (a: readonly TramoDeCancelacion[], b: readonly TramoDeCancelacion[]): boolean => {
+  const clave = (t: readonly TramoDeCancelacion[]) =>
+    t
+      .map(
+        (x) =>
+          `${String(x.horasAntes)}:${String(x.porcentajeQueSeDevuelve)}:${x.destinoDeLoNoDevuelto}`,
+      )
+      .sort()
+      .join(",");
+  return clave(a) === clave(b);
+};
+
+/**
+ * Cargar la política de cancelación de una sucursal (guard `estadias.configurar_cancelacion`; la sucursal en el alcance). Es una versión nueva: la anterior sigue rigiendo las reservas ya cargadas.
+ * La versión y sus tramos entran juntos o no entra nada.
+ */
+export function armarCargarPoliticaDeCancelacion(dependencias: DependenciasDeReservas) {
+  return async function cargarPoliticaDeCancelacion(
+    contexto: ContextoOperativo,
+    entrada: EntradaDeCargarPolitica,
+  ): Promise<Resultado<SalidaDeCargarPolitica, Fallo | ErrorDePersistencia>> {
+    if (![entrada.id, entrada.sucursalId].every((v) => ES_UUID.test(v))) {
+      return err("IDENTIFICADOR_INVALIDO");
+    }
+    const id = entrada.id.toLowerCase();
+    const sucursal = entrada.sucursalId.toLowerCase();
+    const texto = (entrada.texto ?? "").trim();
+    if (!tramosValidos(entrada.tramos) || texto.length > LARGO_MAXIMO_DEL_TEXTO_DE_CANCELACION) {
+      return err("POLITICA_INVALIDA");
+    }
+    const declaracion = DECLARACIONES_DE_COBRO.cargarPoliticaDeCancelacion;
+    const correr = () =>
+      dependencias.transacciones.ejecutar(
+        { contexto },
+        async (tx): Promise<Resultado<SalidaDeCargarPolitica, Fallo>> => {
+          const previo = await prepararCaso(tx, contexto, dependencias.reglas, declaracion.accion);
+          if (!previo.ok) return previo;
+          const alcance = exigirSucursal(
+            await tx.autorizacion.sucursalesDelActor(contexto),
+            aSucursalId(sucursal),
+          );
+          if (!alcance.ok) return alcance;
+          const hecha = await tx.politicasDeCancelacion.porId(contexto.empresaId, id);
+          if (hecha !== null) {
+            return hecha.sucursalId === sucursal &&
+              (hecha.texto ?? "") === texto &&
+              igual(hecha.tramos, entrada.tramos)
+              ? ok({ politicaId: id, yaEstaba: true })
+              : err("CLAVE_REUTILIZADA");
+          }
+          await tx.politicasDeCancelacion.insertar(contexto.empresaId, {
+            id,
+            sucursalId: sucursal,
+            texto: texto === "" ? null : texto,
+            tramos: entrada.tramos,
+            creadaPor: previo.valor.persona,
+          });
+          await dejarConstancia(tx, contexto, previo.valor.persona, {
+            accion: "POLITICA_DE_CANCELACION_CARGADA",
+            entidad: "politica_de_cancelacion",
+            entidadId: id,
+            despues: {
+              sucursalId: sucursal,
+              tramos: entrada.tramos.map((t) => ({ ...t })),
+              texto,
+            },
+          });
+          return ok({ politicaId: id, yaEstaba: false });
+        },
+      );
+    let hecho = await correr();
+    // El doble clic a la vez: el que perdió relee y devuelve lo hecho.
+    if (!hecho.ok && typeof hecho.error === "object" && "restriccion" in hecho.error) {
+      if (hecho.error.restriccion === "politica_de_cancelacion_pkey") hecho = await correr();
+    }
+    return traducirErrores(hecho, ["CLAVE_REUTILIZADA"]);
+  };
+}
