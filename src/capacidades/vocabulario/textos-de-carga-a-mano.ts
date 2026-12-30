@@ -4,7 +4,7 @@ import { TEXTOS_DE_LOTE_VENCIDO } from "./textos-de-lote-vencido";
 const FECHA = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-042" } } as const;
 const PARECIDA = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-036" } } as const;
 /** Redacción aceptada por el orquestador. */
-const DE_PADRE = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-044" } } as const;
+const DE_PADRE = { usos: ["DE_FICHA"], fuente: { decision: "DEC-STK-045" } } as const;
 
 export const TEXTOS_DE_CARGA_A_MANO = {
   ...TEXTOS_DE_LOTE_VENCIDO,
