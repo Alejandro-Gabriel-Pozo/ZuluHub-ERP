@@ -37,6 +37,7 @@ export const MODULO_DE_RESERVAS = {
     "estadias.marcar_no_show": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "estadias.marcar_no_show_anticipado": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "estadias.cambiar_destino_de_sena": { capacidad: null, efecto: "COMPLETA_CIERRA" },
+    "estadias.configurar_cancelacion": { capacidad: null, efecto: "CREA_AMPLIA" },
     "armados.ver": { capacidad: null, efecto: "LECTURA" },
     "camas.ver": { capacidad: null, efecto: "LECTURA" },
     "armados.crear": { capacidad: null, efecto: "CREA_AMPLIA" },
