@@ -9,11 +9,14 @@ import {
 const dato = (filas: ExcepcionesDeLaComposicion["filas"]): ExcepcionesDeLaComposicion => ({
   fecha: "2026-12-10",
   filas,
+  platosCompartidos: [],
 });
+const armar = (d: ExcepcionesDeLaComposicion) =>
+  armarLasExcepciones(d, (numero) => `Ticket N.º ${numero}`, true);
 
 describe("armarLasExcepciones", () => {
   it("dado dos excepciones, cuando se arma, entonces conserva el orden, el día y la existencia exacta (sin pasar por Number)", () => {
-    const vista = armarLasExcepciones(
+    const vista = armar(
       dato([
         {
           movimientoId: "m1",
@@ -40,14 +43,43 @@ describe("armarLasExcepciones", () => {
   });
 
   it("dado un nombre o un depósito que ya no figuran, cuando se arma, entonces salen vacíos y no 'null'", () => {
-    const [fila] = armarLasExcepciones(
+    const [fila] = armar(
       dato([{ movimientoId: "m1", nombre: null, deposito: null, existenciaResultante: "-1.0000" }]),
     ).filas;
     expect(fila).toMatchObject({ nombre: "", deposito: "" });
   });
 
   it("dado un día sin excepciones, cuando se arma, entonces la lista queda vacía", () => {
-    expect(armarLasExcepciones(dato([])).filas).toEqual([]);
+    expect(armar(dato([])).filas).toEqual([]);
+  });
+});
+
+describe("armarLasExcepciones: platos compartidos", () => {
+  it("dado un plato de un ticket anulado, cuando se arma, entonces lleva su producto y el rótulo del ticket", () => {
+    const vista = armar({
+      ...dato([]),
+      platosCompartidos: [{ id: "c:r", ticketId: "t1", numero: 12, producto: "Gaseosa" }],
+    });
+    expect(vista.platosCompartidos).toEqual([
+      {
+        id: "c:r",
+        producto: "Gaseosa",
+        ticket: "Ticket N.º 12",
+        href: "/ventas/tickets-del-dia/t1",
+      },
+    ]);
+  });
+
+  it("dado quien no puede ver ventas, cuando se arma, entonces el ticket no lleva enlace", () => {
+    const vista = armarLasExcepciones(
+      {
+        ...dato([]),
+        platosCompartidos: [{ id: "c:r", ticketId: "t1", numero: 12, producto: "Gaseosa" }],
+      },
+      (numero) => `Ticket N.º ${numero}`,
+      false,
+    );
+    expect(vista.platosCompartidos.map((p) => p.href)).toEqual([null]);
   });
 });
 

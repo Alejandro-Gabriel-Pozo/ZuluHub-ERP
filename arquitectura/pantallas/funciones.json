@@ -23,6 +23,10 @@
       "vence": "2027-02-26",
       "legada": true
     },
+    "caja.anotarConteo": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/caja"
+    },
     "caja.cancelarCierre": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/caja"
@@ -2277,6 +2281,10 @@
     "stock.coberturaDeInsumos": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/catalogo/productos/[id]/opciones/[grupoId]/consumo"
+    },
+    "ventas.platosCompartidosAnulados": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/stock/excepciones"
     },
     "ventas.stockNoDescontadoDeUnaVenta": {
       "estado": "CON_PANTALLA",

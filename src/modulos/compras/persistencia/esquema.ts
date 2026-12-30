@@ -193,6 +193,11 @@ export type ComprasDb = {
     motivo_de_condicion_distinta: string | null;
     motivo_de_diferencia_de_total: string | null;
     motivo_de_iva_impreso: string | null;
+    /** 0334: la anotación de una factura en dólares y el período del gasto para los informes. */
+    moneda_original: Generated<string | null>;
+    total_original: Generated<string | null>;
+    cotizacion: Generated<string | null>;
+    periodo_del_gasto: Generated<string | null>;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;

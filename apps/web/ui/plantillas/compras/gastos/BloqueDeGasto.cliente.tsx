@@ -9,6 +9,7 @@ import { CampoNumero } from "../../../componentes/CampoNumero";
 import { Selector } from "../../../componentes/Selector";
 import { formatearImporte } from "../../../patrones/formato-fiscal";
 import { Texto } from "../../../primitivas/Texto";
+import { CamposEnDolares } from "../CamposEnDolares.cliente";
 import { CamposDelIvaImpreso } from "../CamposDelIvaImpreso.cliente";
 import { CamposDePercepciones } from "../CamposDePercepciones.cliente";
 import { CampoDelMotivoDeLaDiferencia } from "../CampoDelMotivoDeLaDiferencia.cliente";
@@ -160,6 +161,20 @@ export function BloqueDeGasto({
         {hayAvisoDePeriodoTardio(gasto.fecha, hoy) ? (
           <Texto>{textos.avisoPeriodoTardio}</Texto>
         ) : null}
+        <Campo
+          dato="periodo-para-informes-del-gasto"
+          etiqueta={deGastos.periodoDelGasto}
+          tipo="date"
+          valor={gasto.periodoDelGasto}
+          alCambiar={(periodoDelGasto) => {
+            cambiar({ periodoDelGasto });
+          }}
+        />
+        {gasto.periodoDelGasto !== "" &&
+        gasto.fecha !== "" &&
+        gasto.periodoDelGasto.slice(0, 7) !== gasto.fecha.slice(0, 7) ? (
+          <Texto>{deGastos.avisoPeriodoDelGasto}</Texto>
+        ) : null}
         {pideCuit ? (
           <CampoDeDocumento
             dato="cuit-de-proveedor-nuevo"
@@ -279,9 +294,17 @@ export function BloqueDeGasto({
             cambiar({ totalSegunFactura });
           }}
         />
+
         {cuentas === null ? null : (
           <Texto>{cuentas.totalCoincide ? textos.totalCoincide : textos.totalNoCoincide}</Texto>
         )}
+        <CamposEnDolares
+          valor={gasto.enDolares}
+          alCambiar={(enDolares) => {
+            cambiar({ enDolares });
+          }}
+          textos={textos}
+        />
         <CampoDelMotivoDeLaDiferencia
           motivo={gasto.motivo}
           huella={huellaDelGasto(gasto)}

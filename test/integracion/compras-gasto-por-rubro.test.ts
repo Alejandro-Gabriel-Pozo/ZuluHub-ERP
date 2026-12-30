@@ -1,3 +1,9 @@
+import { crearBaseAparte } from "./entorno";
+import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
+import pg from "pg";
+import { join } from "node:path";
+import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from "vitest";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
@@ -566,5 +572,142 @@ describe.skipIf(base === null)("compras: gasto por rubro, sucursal y mes (GS-4)"
     const despues = await leido(m);
     expect(lugares(despues)).toEqual({ suma: true, aparte: false });
     expect(despues.totales.compras).toBe("0.00");
+  });
+
+  // Dólares y período del gasto (0334, DEC-COM-274 y 280).
+  it("el período del gasto mueve el gasto en el informe y no el del IVA; la factura en dólares queda anotada con su cotización y repetir no duplica", async () => {
+    const m = await armar();
+    const anterior = `${String(Number(m.fecha.slice(0, 4)) - 1)}-05`;
+    const clave = nuevoId();
+    const numero = numeroUnico();
+    const pedido = {
+      clave,
+      proveedorId: m.proveedor,
+      gasto: {
+        tipo: "FACTURA_A",
+        puntoDeVenta: 5,
+        numero,
+        fecha: m.fecha,
+        vencimientoDePago: null,
+        renglones: [{ rubroId: m.rubro, neto: "10000", alicuota: "21" }],
+        percepciones: null,
+        totalSegunFactura: "12100.00",
+        cuitDelProveedor: m.cuit,
+        imputaciones: [{ sucursalId: m.e.sucursal, porcentaje: "100" }],
+        periodoDelGasto: anterior,
+        enDolares: { totalOriginal: "10.00", cotizacion: "1210" },
+      },
+    };
+    const id = valorDe(await c.casos.registrarGasto(m.e.gerente, pedido)).comprobanteId;
+    expect(valorDe(await c.casos.registrarGasto(m.e.gerente, pedido)).comprobanteId).toBe(id);
+    expect(
+      await c.filas(
+        "select moneda, moneda_original, total_original::text as original, cotizacion::text as cotizacion, periodo_del_gasto::text as gasto, to_char(periodo, 'YYYY-MM') as iva from comprobante_de_proveedor where id = $1",
+        [id],
+      ),
+    ).toEqual([
+      {
+        moneda: "ARS",
+        moneda_original: "USD",
+        original: "10.00",
+        cotizacion: "1210.000000",
+        gasto: `${anterior}-01`,
+        iva: m.mes,
+      },
+    ]);
+    expect(celdas(await leido(m))).toEqual([]);
+    const delAnterior = valorDe(await informe(m, m.e.gerente, `${anterior}-01`, `${anterior}-28`));
+    expect(celdas(delAnterior)).toHaveLength(1);
+  });
+
+  it("factura en dólares: la deuda y el comprobante salen del total en PESOS (la cotización de 6 decimales solo informa), y dos cargas a la vez de la misma factura dejan una", async () => {
+    const m = await armar();
+    const numero = numeroUnico();
+    const cargar = () =>
+      c.casos.registrarGasto(m.e.gerente, {
+        clave: nuevoId(),
+        proveedorId: m.proveedor,
+        gasto: {
+          tipo: "FACTURA_A",
+          puntoDeVenta: 5,
+          numero,
+          fecha: m.fecha,
+          vencimientoDePago: null,
+          renglones: [{ rubroId: m.rubro, neto: "10000", alicuota: "21" }],
+          percepciones: null,
+          totalSegunFactura: "12100.00",
+          cuitDelProveedor: m.cuit,
+          imputaciones: [{ sucursalId: m.e.sucursal, porcentaje: "100" }],
+          // 9,99 × 1211,234567 = 12100,233...: no es el total en pesos, y no tiene que importar.
+          enDolares: { totalOriginal: "9.99", cotizacion: "1211.234567" },
+        },
+      });
+    c.armarBarrera(2);
+    let rs;
+    try {
+      rs = await Promise.all([cargar(), cargar()]);
+    } finally {
+      c.soltarBarrera();
+    }
+    expect(rs.filter((r) => r.ok)).toHaveLength(1);
+    const comprobantes = await c.filas<Record<string, string>>(
+      "select id, total_segun_factura::text as pesos, total_calculado::text as calculado, total_original::text as original, cotizacion::text as cotizacion from comprobante_de_proveedor where empresa_id = $1 and numero = $2",
+      [m.e.empresa, numero],
+    );
+    expect(comprobantes).toEqual([
+      {
+        id: expect.any(String) as string,
+        pesos: "12100.00",
+        calculado: "12100.00",
+        original: "9.99",
+        cotizacion: "1211.234567",
+      },
+    ]);
+    expect(
+      await c.filas(
+        "select importe::text as importe from asiento_de_saldo where empresa_id = $1 and clase = 'CARGO_DE_FACTURA_DE_COMPRA'",
+        [m.e.empresa],
+      ),
+    ).toEqual([{ importe: "12100.00" }]);
+  });
+
+  it("la reversión de 0334 FRENA con datos guardados; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
+    const sql = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0334_revertir_dolares_y_periodo_del_gasto.sql"),
+      "utf8",
+    );
+    const consulta =
+      "select (select count(*)::int from information_schema.columns where table_name = 'comprobante_de_proveedor' and column_name in ('moneda_original', 'total_original', 'cotizacion', 'periodo_del_gasto')) as n";
+    const conDatos = new pg.Client({ connectionString: c.propia.base.dueno });
+    await conDatos.connect();
+    try {
+      await conDatos.query("begin");
+      await expect(conDatos.query(sql)).rejects.toMatchObject({ code: "55000" });
+      await conDatos.query("rollback");
+    } finally {
+      await conDatos.end();
+    }
+    const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+    try {
+      const limpio = new pg.Client({ connectionString: aparte.base.dueno });
+      await limpio.connect();
+      try {
+        await limpio.query(sql);
+        await limpio.query(sql);
+        expect((await limpio.query(consulta)).rows[0]).toEqual({ n: 0 });
+      } finally {
+        await limpio.end();
+      }
+      await reaplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+      const vuelta = new pg.Client({ connectionString: aparte.base.dueno });
+      await vuelta.connect();
+      try {
+        expect((await vuelta.query(consulta)).rows[0]).toEqual({ n: 4 });
+      } finally {
+        await vuelta.end();
+      }
+    } finally {
+      await aparte.destruir();
+    }
   });
 });

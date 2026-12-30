@@ -142,7 +142,7 @@ export const CONTEO: ConteoDeLaCaja = {
   cantidadMaximaDeBilletes: 99999,
 };
 
-/** Las cuatro acciones del servidor, simuladas: todas responden bien salvo que la prueba cambie la respuesta. */
+/** Las acciones del servidor, simuladas: todas responden bien salvo que la prueba cambie la respuesta. */
 export function accionesDelServidor() {
   const mocks = {
     abrir: vi.fn<(pedido: unknown) => Promise<Respuesta<unknown>>>(() => Promise.resolve(BIEN)),
@@ -153,6 +153,9 @@ export function accionesDelServidor() {
       Promise.resolve(BIEN),
     ),
     cerrar: vi.fn<(pedido: unknown) => Promise<Respuesta<unknown>>>(() => Promise.resolve(BIEN)),
+    anotarConteo: vi.fn<(pedido: unknown) => Promise<Respuesta<unknown>>>(() =>
+      Promise.resolve(BIEN),
+    ),
   };
   const acciones: AccionesDelServidorDeCaja = mocks;
   return { acciones, mocks };

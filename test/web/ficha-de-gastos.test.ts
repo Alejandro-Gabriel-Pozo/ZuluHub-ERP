@@ -68,6 +68,7 @@ describe("ficha de las pantallas de «Gastos»", () => {
       "compras.gasto.agregar_rubro",
       "compras.gasto.ajustar_imputacion",
       "compras.gasto.ajuste_no_cambia_deuda",
+      "compras.gasto.aviso_periodo_del_gasto",
       "compras.gasto.aviso_repetido",
       "compras.gasto.aviso_salida_de_caja",
       "compras.gasto.historial_de_imputacion",
@@ -75,6 +76,7 @@ describe("ficha de las pantallas de «Gastos»", () => {
       "compras.gasto.motivo_del_ajuste",
       "compras.gasto.nuevo",
       "compras.gasto.periodo",
+      "compras.gasto.periodo_del_gasto",
       "compras.gasto.porcentaje",
       "compras.gasto.rubro",
       "compras.gasto.sin_sucursal",
@@ -96,7 +98,10 @@ describe("ficha de las pantallas de «Gastos»", () => {
                     "compras.gasto.imputacion_cambio",
                   ].includes(clave)
                 ? "DEC-COM-036"
-                : "DEC-COM-028";
+                : clave === "compras.gasto.periodo_del_gasto" ||
+                    clave === "compras.gasto.aviso_periodo_del_gasto"
+                  ? "DEC-COM-280"
+                  : "DEC-COM-028";
       expect(CATALOGO_DE_TEXTOS[clave as keyof typeof CATALOGO_DE_TEXTOS]).toMatchObject({
         fuente: { decision },
       });

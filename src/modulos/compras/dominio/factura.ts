@@ -1,3 +1,4 @@
+import { camposDeHuellaEnDolares, leerEnDolares, type EnDolares } from "./en-dolares";
 import {
   camposDeHuellaDelIvaImpreso,
   leerIvaImpreso,
@@ -65,6 +66,8 @@ export type FacturaPedida = Readonly<{
   motivoDeLaDiferencia?: string;
   /** El IVA tal como está impreso, por alícuota; solo si la persona lo escribió. */
   ivaImpreso?: EntradaDeIvaImpreso;
+  /** La factura estaba en dólares: el total original y la cotización (los importes cargados van en pesos). */
+  enDolares?: EnDolares;
   /** Lo que la persona confirmó tras un aviso; no entra en la huella. */
   confirmado?: ConfirmacionesDeCarga;
 }>;
@@ -158,6 +161,8 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
   if (motivoDif === undefined) return err("MOTIVO_REQUERIDO");
   const ivaImpreso = leerIvaImpreso(f["ivaImpreso"]);
   if (ivaImpreso === undefined) return err("IVA_IMPRESO_INVALIDO");
+  const enDolares = leerEnDolares(f["enDolares"]);
+  if (enDolares === undefined) return err("TOTAL_INVALIDO");
   const confirmado = leerConfirmaciones(f["confirmado"]);
   if (confirmado === undefined) return err("RENGLONES_INVALIDOS");
   return ok({
@@ -175,6 +180,7 @@ export function leerFactura(valor: unknown): Resultado<FacturaPedida, ErrorDeFac
     ...(motivo === null ? {} : { motivoDeCondicionDistinta: motivo }),
     ...(motivoDif === null ? {} : { motivoDeLaDiferencia: motivoDif }),
     ...(ivaImpreso === null ? {} : { ivaImpreso }),
+    ...(enDolares === null ? {} : { enDolares }),
     ...(confirmado === null ? {} : { confirmado }),
   });
 }
@@ -246,6 +252,7 @@ export function camposDeHuellaDeFactura(f: FacturaPedida): readonly CampoDeHuell
       ? []
       : [`motivo-de-diferencia:${f.motivoDeLaDiferencia}`]),
     ...camposDeHuellaDelIvaImpreso(f.ivaImpreso),
+    ...camposDeHuellaEnDolares(f.enDolares),
   ];
 }
 

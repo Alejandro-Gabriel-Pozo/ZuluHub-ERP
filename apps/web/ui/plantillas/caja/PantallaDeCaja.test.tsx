@@ -311,20 +311,50 @@ describe("cerrar la caja y contar", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("«Volver» solo vuelve a la caja (la jornada, sin nada que contar) y no cancela el cierre; «Cerrar caja» la lleva de nuevo a contar con lo escrito", async () => {
+  it("«Volver» cancela el cierre, manda lo ya contado y recarga (DEC-CAJ-176)", async () => {
     const { acciones, mocks } = accionesDelServidor();
     await render(pantalla(CAJA_EN_CIERRE, { conteo: CONTEO, acciones }));
     await userEvent.fill(page.getByLabelText("$ 20.000", { exact: true }), "2");
-    await userEvent.click(page.getByRole("button", { name: "Volver" }));
-    await expect.element(page.getByRole("heading", { name: "Caja 1" })).toBeVisible();
-    expect(mocks.cancelarCierre).not.toHaveBeenCalled();
-    await expect.element(page.getByText("Jornada 09/11/2026 · Corte 06:00")).toBeVisible();
-    tocar(page.getByRole("button", { name: "Cerrar caja" }));
+    tocar(page.getByRole("button", { name: "Volver" }));
     await vi.waitFor(() => {
-      expect(mocks.iniciarCierre).toHaveBeenCalledTimes(1);
+      expect(router.refresh).toHaveBeenCalledTimes(1);
     });
-    await expect.element(page.getByRole("heading", { name: "Contar" })).toBeVisible();
-    await expect.element(page.getByLabelText("$ 20.000", { exact: true })).toHaveValue("2");
+    expect(mocks.cancelarCierre).toHaveBeenCalledTimes(1);
+    expect(mocks.cancelarCierre.mock.calls[0]?.[0]).toMatchObject({
+      sesionId: "ses-1",
+      contado: { conteo: { billetes: [{ denominacion: 20000, cantidad: 2 }] } },
+    });
+  });
+
+  it("lo contado se anota solo, una vez, cuando se deja de escribir (DEC-CAJ-176)", async () => {
+    const { acciones, mocks } = accionesDelServidor();
+    await render(pantalla(CAJA_EN_CIERRE, { conteo: CONTEO, acciones }));
+    await userEvent.fill(page.getByLabelText("$ 20.000", { exact: true }), "12");
+    await vi.waitFor(
+      () => {
+        expect(mocks.anotarConteo).toHaveBeenCalledTimes(1);
+      },
+      { timeout: 4000 },
+    );
+    expect(mocks.anotarConteo.mock.calls[0]?.[0]).toMatchObject({
+      sesionId: "ses-1",
+      contado: { conteo: { billetes: [{ denominacion: 20000, cantidad: 12 }] } },
+    });
+  });
+
+  it("«atrás» desde «Contar» hace lo mismo que «Volver»: cancela con lo contado y recarga", async () => {
+    const { acciones, mocks } = accionesDelServidor();
+    await render(pantalla(CAJA_EN_CIERRE, { conteo: CONTEO, acciones }));
+    await userEvent.fill(page.getByLabelText("$ 20.000", { exact: true }), "2");
+    history.back();
+    await vi.waitFor(() => {
+      expect(router.refresh).toHaveBeenCalledTimes(1);
+    });
+    expect(mocks.cancelarCierre).toHaveBeenCalledTimes(1);
+    expect(mocks.cancelarCierre.mock.calls[0]?.[0]).toMatchObject({
+      sesionId: "ses-1",
+      contado: { conteo: { billetes: [{ denominacion: 20000, cantidad: 2 }] } },
+    });
   });
 
   it("«Cancelar cierre» lo cancela por la sesión y recarga", async () => {

@@ -15,7 +15,23 @@ import {
 import type { DependenciasDeCaja } from "./contrato";
 import { DECLARACIONES } from "./declaraciones";
 
-export type EntradaDeCancelarCierre = Readonly<{ sesionId: string }>;
+export type EntradaDeCancelarCierre = Readonly<{
+  sesionId: string;
+  /** Lo que se llevaba contado al salir: no mueve nada, queda en la auditoría para que salir y volver a entrar no sirva para corregir el conteo sin rastro (DEC-CAJ-176). */
+  contado?: LoContadoAlSalir | undefined;
+}>;
+
+export type LoContadoAlSalir = Readonly<{
+  conteo: Readonly<{
+    billetes: readonly Readonly<{ denominacion: number; cantidad: number }>[];
+    monedas: string;
+  }> | null;
+  otros: readonly Readonly<{
+    medioDePagoId: string;
+    cuentaDeCobroId: string | null;
+    contado: string;
+  }>[];
+}>;
 
 export type SalidaDeCancelarCierre = Readonly<{
   /** `true`: ya estaba abierta; no se escribió nada. */
@@ -76,7 +92,10 @@ export function armarCancelarCierre({ transacciones, reglas }: DependenciasDeCaj
           entidad: "sesion_caja",
           entidadId: sesion.valor.id,
           antes: { estado: "EN_CIERRE" },
-          despues: { estado: "ABIERTA" },
+          despues: {
+            estado: "ABIERTA",
+            ...(entrada.contado === undefined ? {} : { contado: entrada.contado }),
+          },
         });
         return ok({ yaEstabaAbierta: false });
       },

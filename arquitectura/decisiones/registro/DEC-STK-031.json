@@ -4,7 +4,7 @@
   "quien": "dueño",
   "tipo": "CLIENTE",
   "estado": "CONFIRMADA",
-  "decision": "Antes de anular el cobro de una parte con un plato compartido se avisa que volver a venderlo puede descontar el stock dos veces.",
-  "que_cambia": "Un aviso de lectura en la hoja de anular. Revertir: sacar la clave y su línea.",
-  "donde": "Dueño 26/12/2026, acta A-79 punto 7: «Es parte de un plato compartido. Si lo volvés a vender, avisale a quien controla el stock: puede descontarse dos veces.» Orden de construirlo: 29/12, vía Padre."
+  "decision": "Al anular una parte de un plato compartido se avisa que revenderla puede descontar dos veces, y Excepciones lista esos casos del día para corregirlos con un ajuste.",
+  "que_cambia": "Un aviso de lectura en la hoja de anular y una sección de lectura en Excepciones (título «Platos compartidos de tickets anulados», con `stock.ver`). Revertir: sacar las claves, la sección y la consulta.",
+  "donde": "Dueño 26/12/2026: acta A-79 p.7 (aviso, y «listame esos casos para corregirlos con un ajuste») y A-118 R1 («el aviso y el listado entran ya»). Orden de construirlo: 29 y 30/12, vía Padre."
 }

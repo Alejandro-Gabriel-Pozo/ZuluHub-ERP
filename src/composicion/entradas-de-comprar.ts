@@ -192,6 +192,11 @@ export const ivaImpresoQueSale = (i: z.infer<typeof formaDeIvaImpreso> | null | 
     ? {}
     : { ivaImpreso: { importes: i.importes, motivo: i.motivo ?? null } };
 
+/** Una factura en dólares (DEC-COM-274): el total original y la cotización, como texto decimal; los importes cargados van en pesos. */
+export const formaEnDolares = z.strictObject({ totalOriginal: decimal, cotizacion: decimal });
+
+export type EnDolaresWeb = Readonly<{ totalOriginal: string; cotizacion: string }>;
+
 export const formaDeFactura = z.strictObject({
   tipo: z.enum(TIPOS_DE_COMPROBANTE_DE_PROVEEDOR),
   puntoDeVenta: entero,
@@ -207,6 +212,7 @@ export const formaDeFactura = z.strictObject({
   condicionIva: texto.nullish(),
   motivoDeLaDiferencia: motivoDeLaDiferencia.nullish(),
   ivaImpreso: formaDeIvaImpreso.nullish(),
+  enDolares: formaEnDolares.nullish(),
   confirmado: formaDeConfirmado.nullish(),
 });
 
@@ -216,6 +222,7 @@ export type IvaImpresoWeb = Readonly<{
 }>;
 
 export type FacturaWebDeRegistrarCompra = Readonly<{
+  enDolares?: EnDolaresWeb;
   ivaImpreso?: IvaImpresoWeb;
   tipo: (typeof TIPOS_DE_COMPROBANTE_DE_PROVEEDOR)[number];
   puntoDeVenta: number;
@@ -257,6 +264,7 @@ export const aFacturaWeb = (f: z.infer<typeof formaDeFactura>): FacturaWebDeRegi
   condicionIva: enBlancoEsNada(f.condicionIva),
   motivoDeLaDiferencia: f.motivoDeLaDiferencia ?? null,
   ...ivaImpresoQueSale(f.ivaImpreso),
+  ...(f.enDolares ? { enDolares: f.enDolares } : {}),
   ...confirmadoQueSale(f.confirmado),
 });
 

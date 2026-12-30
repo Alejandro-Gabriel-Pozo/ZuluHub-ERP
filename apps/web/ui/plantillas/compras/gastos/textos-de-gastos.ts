@@ -12,6 +12,8 @@ export type TextosDeGastos = Readonly<{
   porcentaje: string;
   sinSucursal: string;
   periodo: string;
+  periodoDelGasto: string;
+  avisoPeriodoDelGasto: string;
   aPagar: string;
   avisoRepetido: string;
   avisoSalidaDeCaja: string;
@@ -42,6 +44,8 @@ export function textosDeGastos(): TextosDeGastos {
     porcentaje: texto({}, "compras.gasto.porcentaje"),
     sinSucursal: texto({}, "compras.gasto.sin_sucursal"),
     periodo: texto({}, "compras.gasto.periodo"),
+    periodoDelGasto: texto({}, "compras.gasto.periodo_del_gasto"),
+    avisoPeriodoDelGasto: texto({}, "compras.gasto.aviso_periodo_del_gasto"),
     aPagar: texto({}, "compras.gasto.a_pagar"),
     avisoRepetido: texto({}, "compras.gasto.aviso_repetido"),
     avisoSalidaDeCaja: texto({}, "compras.gasto.aviso_salida_de_caja"),

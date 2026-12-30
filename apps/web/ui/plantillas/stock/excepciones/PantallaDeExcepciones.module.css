@@ -53,3 +53,11 @@
 .datos dd {
   margin: 0;
 }
+
+.enlace {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--objetivo-minimo);
+  color: inherit;
+}
