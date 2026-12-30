@@ -18,17 +18,17 @@ import {
 import { CATALOGO_DE_MODULOS } from "../../src/capacidades/modulos/catalogo";
 import { PERMISOS_DE_EMPRESA, type ReglasDeEmpresa } from "../../src/capacidades/permisos/empresa";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
-import { crearRepositorioDeEmpresas, type EmpresasDb } from "../../src/modulos/empresas/publico";
+import {
+  crearRepositorioDeEmpresas,
+  crearRepositorioDeSucursales,
+  type EmpresasDb,
+} from "../../src/modulos/empresas/publico";
 import {
   crearCasosDeUsoDeReservas,
   crearConsultasDeReservas,
   crearRepositoriosDeReservas,
   type TxDeReservas,
 } from "../../src/modulos/reservas/publico";
-import {
-  crearRepositorioDeSaldos,
-  type SaldosDb,
-} from "../../src/modulos/saldos_de_partes/publico";
 import { crearRepositoriosDeClientes } from "../../src/modulos/clientes/publico";
 import { crearRepositoriosDeTarifas } from "../../src/modulos/tarifas/publico";
 import {
@@ -85,6 +85,7 @@ export function crearEntornoDeReservas(
       db,
       tenants: crearRepositorioDeTenants(db.withTables<TenantsDb>()),
       empresas: crearRepositorioDeEmpresas(db.withTables<EmpresasDb>()),
+      sucursales: crearRepositorioDeSucursales(db.withTables<EmpresasDb>()),
       ...crearRepositoriosDeReservas(db),
       movimientosDeDinero: crearRepositorioDeMovimientosDeDinero(db.withTables<CajaDb>()),
       ...crearRepositoriosDeClientes(db),
@@ -92,7 +93,6 @@ export function crearEntornoDeReservas(
       tiposPorSucursal: crearRepositoriosDeReservas(db).tiposDeHabitacion,
       productos: crearRepositorioDeProductos(db.withTables<CatalogoDb>()),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
-      saldos: crearRepositorioDeSaldos(db.withTables<SaldosDb>()),
       autorizacion,
     });
   return crearTransacciones<TxDeReservasDePrueba>({

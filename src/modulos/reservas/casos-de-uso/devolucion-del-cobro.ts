@@ -17,6 +17,7 @@ import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
+import { estaDescontado } from "../consultas/cobros-en-tx";
 import { senasDeLaEstadiaEnTx } from "./facturacion-en-tx";
 import type { DevolucionDeSenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
@@ -31,6 +32,8 @@ export type EntradaDeDevolverCobro = Readonly<{
   cuentaDeCobroId: string | null;
   importe: ImporteJson;
   motivo: string;
+  /** Lo que la persona confirmó (la caja quedaría en negativo). No entra en la huella: confirmar no es otro pedido. */
+  confirmaciones?: readonly string[] | undefined;
 }>;
 
 export type SalidaDeDevolverCobro = Readonly<{ cobroId: string; yaEstaba: boolean }>;
@@ -112,6 +115,9 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
           if (senas.some((s) => s.cobroId === cobroId && s.factura !== null)) {
             return err("COBRO_CON_FACTURA_VINCULADA");
           }
+          if (await estaDescontado(tx, contexto, estadia, cobroId)) {
+            return err("COBRO_YA_DESCONTADO");
+          }
           const devuelta = await d.devolucion.devolverEnTx(tx, contexto, persona, {
             clave: id,
             ingresoId: cobro.ingresoId,
@@ -120,6 +126,7 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
             cuentaDeCobroId: entrada.cuentaDeCobroId,
             importe: entrada.importe,
             motivo: motivo.valor,
+            confirmaciones: entrada.confirmaciones,
           });
           if (!devuelta.ok) return devuelta;
           // Sin fila propia pero con la plata ya devuelta con esta clave: la clave se usó para otra cosa.
@@ -150,17 +157,6 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
           return ok({ cobroId, yaEstaba: false });
         },
       );
-    const hecho = await d.devolucion.repetirSiOtroGano(correr);
-    // La devolución consume el saldo de la seña en la cuenta: si ya se descontó de una deuda, la base la frena por su tope.
-    if (
-      !hecho.ok &&
-      typeof hecho.error === "object" &&
-      hecho.error !== null &&
-      "restriccion" in hecho.error &&
-      hecho.error.restriccion === "saldo_de_asiento_tope_ck"
-    ) {
-      return err("COBRO_YA_DESCONTADO");
-    }
-    return traducirErrores(hecho, ["CLAVE_REUTILIZADA"]);
+    return traducirErrores(await d.devolucion.repetirSiOtroGano(correr), ["CLAVE_REUTILIZADA"]);
   };
 }

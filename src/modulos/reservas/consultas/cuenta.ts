@@ -48,8 +48,8 @@ export type CuentaDeLaEstadia = Readonly<{
   /** Lo que falta pagar: la cuenta más las noches sin pasar menos lo cobrado (`saldoDeLaEstadia`). Es el único «saldo» que se muestra. */
   saldo: string;
   /** Los cobros de seña de la estadía, en el orden en que se hicieron; uno anulado sigue en la lista y no cuenta en el saldo. */
-  cobros: readonly (Omit<CobroDeSenaConHistoria, "cajaCerrada"> &
-    Readonly<{ sePuedeAnular: boolean }>)[];
+  cobros: readonly (Omit<CobroDeSenaConHistoria, "cajaCerrada" | "descontado"> &
+    Readonly<{ sePuedeAnular: boolean; sePuedeDevolver: boolean }>)[];
   /** Las noches pactadas que todavía no se pasaron a la cuenta, con si hoy se pueden pasar y, si no, desde qué día. */
   sinPasar: readonly (Renglon & Readonly<{ sePuedePasar: boolean; desde: string | null }>)[];
   /** El encabezado: qué habitación, de quién y cuándo. */
@@ -211,7 +211,7 @@ export function crearConsultasDeCuenta(dependencias: DependenciasDeReservas) {
 }
 
 /**
- * Los cobros de la cuenta, con si «Anular» tiene sentido: no con la seña ya anulada, con la caja de ese cobro cerrada, con algo ya devuelto ni con una factura que siga valiendo (antes va su nota de crédito). Es lo que
+ * Los cobros de la cuenta, con si «Anular» y «Devolver» tienen sentido (ninguno con la seña ya descontada). Devolver: una seña (no un pago) sin anular, sin factura y con algo sin devolver. Anular: no con la seña ya anulada, con la caja de ese cobro cerrada, con algo ya devuelto ni con una factura que siga valiendo (antes va su nota de crédito). Es lo que
  * se OFRECE: el servidor y la base lo vuelven a decidir al anular.
  */
 async function cobrosConSuOferta(
@@ -229,19 +229,19 @@ async function cobrosConSuOferta(
       .filter((s) => s.factura !== null)
       .map((s) => s.cobroId),
   );
-  // Una seña ya descontada de una deuda de la cuenta no se puede anular (el servidor la rechaza): no se ofrece.
-  const descontadas = new Set<string>();
-  for (const c of todos) {
-    const estado = await tx.saldos.estadoDeAsiento(contexto.empresaId, c.asientoId);
-    if (estado !== null && estado.imputado.unidades !== 0n) descontadas.add(c.cobroId);
-  }
-  return todos.map(({ cajaCerrada, ...c }) => ({
+  return todos.map(({ cajaCerrada, descontado, ...c }) => ({
     ...c,
     sePuedeAnular:
       !c.anulado &&
+      !descontado &&
       !cajaCerrada &&
       !facturadas.has(c.cobroId) &&
-      !descontadas.has(c.cobroId) &&
       importeDesdeJson(c.devuelto).unidades === 0n,
+    sePuedeDevolver:
+      !c.anulado &&
+      !descontado &&
+      c.tipo === "SENA" &&
+      !facturadas.has(c.cobroId) &&
+      importeDesdeJson(loQueSigueCobrado(c)).unidades > 0n,
   }));
 }

@@ -75,3 +75,23 @@ describe("modelo de la cuenta: noches sin precio", () => {
     expect(armar({ ...UNA, admitePrecio: false }).sinPrecio?.poner).toBeNull();
   });
 });
+
+describe("modelo de la cuenta: cobros", () => {
+  const cobro = { fecha: "2027-01-10", importe: "100.00" };
+
+  it("con parte devuelta dice cuánto; anulado dice solo «Anulado»; «Devolver» va solo donde lo dice el servidor", () => {
+    const { cobros } = armar({
+      cobros: [
+        { ...cobro, id: "parte", devuelto: "40.00", sePuedeDevolver: true },
+        { ...cobro, id: "entero", devuelto: "0.00", sePuedeDevolver: false },
+        { ...cobro, id: "anulado", anulado: true, devuelto: "0.00" },
+      ],
+    });
+    expect(cobros?.renglones.map((r) => r.descripcion.replace(/\s/g, " "))).toEqual([
+      "Devuelto $ 40,00",
+      "",
+      "Anulado",
+    ]);
+    expect(cobros?.devolvibles).toEqual(["parte"]);
+  });
+});

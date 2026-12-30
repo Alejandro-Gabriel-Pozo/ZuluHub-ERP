@@ -103,6 +103,19 @@
       "decision": "DEC-RES-037"
     }
   },
+  "roles.accion.estadias.marcar_no_show_anticipado": {
+    "porDefecto": "Marcar que no se presentaron el mismo día de la entrada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/roles/modelo-de-roles.ts",
+        "nombre": "textoDeLaAccion"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-RES-140"
+    }
+  },
   "roles.accion.estadias.pactar_precio": {
     "porDefecto": "Pactar el precio con la tarifa",
     "usos": [

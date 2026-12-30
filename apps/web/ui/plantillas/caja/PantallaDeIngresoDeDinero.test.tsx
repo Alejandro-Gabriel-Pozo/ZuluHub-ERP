@@ -514,8 +514,11 @@ describe("«Anular» un ingreso en efectivo sin el permiso de devolver (DEC-CAJ-
     expect(tarjetas[1]?.textContent).toContain(MOTIVO);
   });
 
-  it("recién registrado en efectivo: «Anular» apagado con el motivo, una sola vez aunque haya lista", async () => {
-    const ingresos = [listado({ id: "otro", medios: EFECTIVO })];
+  it("el propio de hoy se anula aunque sea en efectivo, recién registrado o en la lista; el de otro día u otra persona sigue apagado (DEC-CAJ-160)", async () => {
+    const ingresos = [
+      listado({ id: "propio", medios: EFECTIVO, propioDeHoy: true }),
+      listado({ id: "otro", medios: EFECTIVO }),
+    ];
     await render(sinPermiso(armar().acciones, [{ ...CAJA, ingresos }]));
     await userEvent.selectOptions(page.getByLabelText("Medio"), "m-ef");
     await userEvent.fill(page.getByLabelText("Importe"), "800");
@@ -524,11 +527,8 @@ describe("«Anular» un ingreso en efectivo sin el permiso de devolver (DEC-CAJ-
     await userEvent.click(boton("Registrar ingreso"));
     await expect.element(page.getByText("Ingreso registrado")).toBeVisible();
     const anular = page.getByRole("button", { name: "Anular", exact: true }).elements();
-    expect(anular).toHaveLength(2);
-    for (const b of anular) {
-      await expect.element(b as HTMLElement).toBeDisabled();
-      await expect.element(b as HTMLElement).toHaveAccessibleDescription(MOTIVO);
-    }
+    expect(anular.map((b) => (b as HTMLButtonElement).disabled)).toEqual([false, false, true]);
+    await expect.element(anular[2] as HTMLElement).toHaveAccessibleDescription(MOTIVO);
     expect(motivosVisibles()).toHaveLength(1);
   });
 });

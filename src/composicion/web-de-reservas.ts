@@ -2,6 +2,7 @@ import { crearCasosDeUsoDeReservas, crearConsultasDeReservas } from "../modulos/
 import { crearCasosDeUsoDeTarifas, crearConsultasDeTarifas } from "../modulos/tarifas/publico";
 import { crearAnulacionDeCobroDeReservas } from "./anulacion-de-cobro-de-reservas";
 import { crearCobroDeReservas } from "./cobro-de-reservas";
+import { crearDevolucionDeCobroDeReservas } from "./devolucion-de-cobro-de-reservas";
 import { perezoso } from "./perezoso";
 import type { BaseDeWeb } from "./web-base";
 
@@ -21,6 +22,10 @@ export function armarWebDeReservas({ conexiones, reglas }: BaseDeWeb) {
     /** Anular una seña mal cargada, desde la cuenta de la estadía. */
     anulacionDeCobroDeReservas: perezoso(() =>
       crearAnulacionDeCobroDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
+    ),
+    /** Devolver una seña, total o en partes, desde la cuenta de la estadía. */
+    devolucionDeCobroDeReservas: perezoso(() =>
+      crearDevolucionDeCobroDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),
     ),
     consultasDeReservas: perezoso(() =>
       crearConsultasDeReservas({ transacciones: conexiones.transaccionesDeApp(), reglas }),

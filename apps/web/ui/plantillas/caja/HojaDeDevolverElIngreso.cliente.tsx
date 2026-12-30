@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
 import { Campo } from "../../componentes/Campo";
@@ -29,6 +29,7 @@ export function HojaDeDevolverElIngreso({
   devolver,
   alDevolver,
   alCancelar,
+  campoAntes,
 }: Readonly<{
   cajaId: string;
   ingresoId: string;
@@ -36,6 +37,8 @@ export function HojaDeDevolverElIngreso({
   devolver: (pedido: unknown) => Promise<Respuesta<unknown>>;
   alDevolver: () => void;
   alCancelar: () => void;
+  /** Lo que se elige antes que el medio (la caja, desde la cuenta de una estadía). Con `cajaId` vacío no se envía. */
+  campoAntes?: ((ocupado: boolean) => ReactNode) | undefined;
 }>) {
   const [valores, setValores] = useState<ValoresDeLaDevolucion>(DEVOLUCION_VACIA);
   const { envio, enviarCon, rechazo, referenciaIncierta, ocupado } = useEnvioDeCaja<
@@ -48,7 +51,7 @@ export function HojaDeDevolverElIngreso({
       }),
     alDevolver,
   );
-  const aviso = useAvisoDeEfectivoNegativo(rechazo, valores);
+  const aviso = useAvisoDeEfectivoNegativo(rechazo, { ...valores, cajaId });
   const cambiar = (cambio: Partial<ValoresDeLaDevolucion>) => {
     setValores((anteriores) => ({ ...anteriores, ...cambio }));
   };
@@ -62,7 +65,7 @@ export function HojaDeDevolverElIngreso({
       textoDeEnviar={
         aviso.activo ? aviso.textoDeRegistrarIgual : texto({}, "ventas.ticket.devolver")
       }
-      puedeEnviar={puedeDevolverElIngreso(valores) && !envio.bloqueado}
+      puedeEnviar={cajaId !== "" && puedeDevolverElIngreso(valores) && !envio.bloqueado}
       textoDeCancelar={aviso.activo ? aviso.textoDeCorregir : texto({}, "caja.accion.cancelar")}
       alCancelar={aviso.activo ? aviso.corregir : alCancelar}
       ocupado={ocupado}
@@ -74,6 +77,7 @@ export function HojaDeDevolverElIngreso({
       motivoQueNoPuede={envio.motivoQueNoPuede}
       enfocarAlAbrir
     >
+      {campoAntes?.(ocupado)}
       <Selector
         dato="medio-de-cobro"
         etiqueta={texto({}, "ventas.cobro.medio")}
