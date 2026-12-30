@@ -1027,7 +1027,7 @@ describe.skipIf(base === null)("stock: movimientos", () => {
       ).toEqual({ f: "2026-11-09" });
     });
 
-    it("`hechoEn` puede ser de la jornada vigente pero no anterior a su inicio (S-2) ni posterior al ahora", async () => {
+    it("`hechoEn` de la jornada vigente entra; una anterior a su inicio pide confirmar (DEC-STK-042); no posterior al ahora", async () => {
       const sucursal = await sucursalDeBase(c.dueno, e.empresa, { corte: "04:00" });
       const dep = await c.deposito(e, { sucursal });
       const a = await c.articulo(e);
@@ -1041,14 +1041,12 @@ describe.skipIf(base === null)("stock: movimientos", () => {
           hechoEn,
           renglones: [pedido(a.producto, "1")],
         });
-      expect(await con(new Date("2026-11-08T06:59:00Z"))).toEqual({
-        ok: false,
-        error: "FECHA_PASADA_NO_ADMITIDA",
-      });
-      expect(await con(new Date("2026-11-01T12:00:00Z"))).toEqual({
-        ok: false,
-        error: "FECHA_PASADA_NO_ADMITIDA",
-      });
+      for (const anterior of ["2026-11-08T06:59:00Z", "2026-11-01T12:00:00Z"]) {
+        expect(await con(new Date(anterior)), anterior).toEqual({
+          ok: false,
+          error: { error: "FECHA_PASADA_SIN_CONFIRMAR", conteo: null },
+        });
+      }
       expect(await con(new Date("1999-01-01T00:00:00Z"))).toEqual({
         ok: false,
         error: "FECHA_PASADA_NO_ADMITIDA",
