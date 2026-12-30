@@ -43,8 +43,8 @@ export async function reintentarComprobanteAccion(entrada: unknown) {
   return reintentarElComprobante(entrada);
 }
 
-export async function resincronizarSerieAccion(entrada: unknown) {
-  return resincronizarLaSerie(entrada);
+export async function resincronizarSerieAccion(entrada: unknown, comprobanteId?: unknown) {
+  return resincronizarLaSerie(entrada, comprobanteId);
 }
 
 export async function cambiarAmbienteAccion(entrada: unknown) {

@@ -1,6 +1,7 @@
 import type { Respuesta } from "../capacidades/experiencia/respuesta";
 import type { ContextoOperativo } from "../contexto/contexto";
 import {
+  MOTIVO_SIN_ESCRIBIR,
   prefijoDeValidacion,
   type ComprobanteId,
   type DetalleDeComprobante,
@@ -143,6 +144,7 @@ export function emitirNotaDeDebito(
 export const clavesDeLaValidacionInicial = (comprobante: ComprobanteId): readonly string[] => [
   `${prefijoDeValidacion(comprobante)}1`,
 ];
+export { prefijoDeValidacion as prefijoDeLosIntentos };
 
 // ---------------------------------------------------------------------------------------------------------------
 // Descartar, reintentar, resincronizar, cambiar el ambiente
@@ -364,7 +366,7 @@ export function presentarDetalle(c: DetalleDeComprobante): DetalleParaLaPantalla
     receptor: c.receptor,
     asociado: c.asociado,
     motivo: c.motivo,
-    motivoDeDescarte: c.motivoDeDescarte,
+    motivoDeDescarte: c.motivoDeDescarte === MOTIVO_SIN_ESCRIBIR ? null : c.motivoDeDescarte,
     notasQueLoCitan: c.notasQueLoCitan,
     ...conAcreditacion(c),
     ultimoIntento:

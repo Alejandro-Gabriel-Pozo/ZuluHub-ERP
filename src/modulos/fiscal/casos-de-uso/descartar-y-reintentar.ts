@@ -41,7 +41,7 @@ import type { ComprobanteGuardado } from "../persistencia/repositorio-de-comprob
  */
 
 /** Lo que queda como motivo del descarte cuando la persona no escribió ninguno (la base lo exige). */
-const MOTIVO_SIN_ESCRIBIR = "Sin motivo escrito";
+export const MOTIVO_SIN_ESCRIBIR = "Sin motivo escrito";
 
 export type EntradaDeDescartarComprobante = Readonly<{
   comprobanteId: ComprobanteId;

@@ -42,6 +42,7 @@ export type {
   SalidaDeDescartarComprobante,
   SalidaDeReintentarComprobante,
 } from "../casos-de-uso/descartar-y-reintentar";
+export { MOTIVO_SIN_ESCRIBIR } from "../casos-de-uso/descartar-y-reintentar";
 export type {
   EntradaDeCambiarAmbiente,
   EntradaDeResincronizarSerie,

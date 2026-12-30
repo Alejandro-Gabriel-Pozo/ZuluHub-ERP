@@ -341,6 +341,17 @@ export const TEXTOS_DE_FISCAL_PANTALLAS = {
   "fiscal.pantalla.detalle_anular": { porDefecto: "Anular con nota de crédito" },
   // Aprobado por el dueño el 2026-10-29 (cuestionario en la sesión web del carril web; fuente D-10 y D-70): el motivo del botón
   // apagado en el Detalle de una factura o una nota de débito que no está Autorizada.
+  // Dueño, 29/12/2026 (D1 b y C4): los botones del detalle de un comprobante trabado, con sus palabras. «Reintentar» es `estado.reintentar`.
+  "fiscal.pantalla.accion_resincronizar": {
+    porDefecto: "Resincronizar",
+    usos: "pendiente",
+    fuente: { decision: "DEC-FIS-138" },
+  },
+  "fiscal.pantalla.accion_descartar": {
+    porDefecto: "Descartar",
+    usos: "pendiente",
+    fuente: { decision: "DEC-FIS-138" },
+  },
   "fiscal.pantalla.detalle_anular_motivo": {
     porDefecto: "Solo se anula una factura o una nota de débito Autorizada.",
     largoMaximo: 120,
