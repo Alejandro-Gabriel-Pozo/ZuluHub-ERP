@@ -14,7 +14,11 @@ import {
 } from "../modulos/stock/publico";
 import { aRespuestaDeExcepcion, errorAPublico, type DependenciasDeRespuesta } from "./a-respuesta";
 import { identificador } from "./entradas-de-facturacion";
-import { leerElPedidoDeControlDeStock } from "./entradas-de-control-de-stock";
+import {
+  leerElPedidoDeControlDeLote,
+  leerElPedidoDeControlDeStock,
+} from "./entradas-de-control-de-stock";
+import { CONTROL_DE_LOTE_DE_LA_PANTALLA } from "./lotes-escritura-web";
 
 /**
  * El tilde «Se controla el stock» de la ficha del producto (maqueta aprobada `productos.html`, tarjeta «Datos»): ver si el producto lleva existencia y movimientos, y fijarlo. Vive acá, y no en
@@ -26,11 +30,15 @@ import { leerElPedidoDeControlDeStock } from "./entradas-de-control-de-stock";
  *    El caso de uso toma el artículo del producto con `FOR UPDATE`: dos pedidos a la vez se ponen en fila y el último estado pedido gana.
  *  - **Todo nace cerrado.** Ante cualquier error de negocio (clase que no se controla, producto desactivado o ajeno, receta vigente, permiso, alcance) sale el genérico «Esta acción no está permitida», sin
  *    decir cuál. Un fallo inesperado sale sin detalle y con referencia.
- *  - **Nada de más sale.** Lista blanca: solo `controlado`.
+ *  - **Nada de más sale.** Lista blanca: solo `controlado` y `porLote`.
+ *  - **«Controlar por lote»** es el mismo tilde sobre el control de lote del artículo (`fijarElControlDeLote`): los permisos (`lotes.*`), la perilla y el alcance los decide el caso de uso.
  */
 
 export type DependenciasDeControlDeStockWeb = Readonly<{
-  casosDeUso: () => Pick<CasosDeUsoDeStock, "controlarArticulo" | "dejarDeControlar">;
+  casosDeUso: () => Pick<
+    CasosDeUsoDeStock,
+    "controlarArticulo" | "dejarDeControlar" | "controlarLote" | "dejarDeControlarLote"
+  >;
   consultas: () => Pick<ConsultasDeStock, "controlDeStockDelProducto" | "existencias">;
   respuesta: DependenciasDeRespuesta;
 }>;
@@ -57,12 +65,13 @@ export async function verElControlDeStock(
   d: DependenciasDeControlDeStockWeb,
   contexto: ContextoOperativo,
   productoId: string,
-): Promise<Respuesta<Readonly<{ controlado: boolean }>>> {
+): Promise<Respuesta<Readonly<{ controlado: boolean; porLote: boolean }>>> {
   if (!identificador.safeParse(productoId).success) return { ok: false, error: GENERICO };
   try {
     const hecho = await d.consultas().controlDeStockDelProducto(contexto, { productoId });
     if (!hecho.ok) return { ok: false, error: conError(hecho.error, d) };
-    return { ok: true, dato: { controlado: hecho.valor.controlado } };
+    const { controlado, porLote } = hecho.valor;
+    return { ok: true, dato: { controlado, porLote } };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);
   }
@@ -99,6 +108,33 @@ export async function fijarElControlDeStock(
     const hecho = await d.casosDeUso().dejarDeControlar(contexto, { productoId });
     return hecho.ok
       ? { ok: true, dato: { productoId, controlado, yaEstaba: hecho.valor.yaEstaba } }
+      : { ok: false, error: conError(hecho.error, d) };
+  } catch (excepcion) {
+    return aRespuestaDeExcepcion(excepcion, d.respuesta);
+  }
+}
+
+/** Fija (no alterna) el control por lote de un producto que ya controla stock: `true` lo enciende, `false` lo apaga (no borra lotes). */
+export async function fijarElControlDeLote(
+  d: DependenciasDeControlDeStockWeb,
+  contexto: ContextoOperativo,
+  crudo: unknown,
+): Promise<Respuesta<Readonly<{ productoId: string; porLote: boolean; yaEstaba: boolean }>>> {
+  const pedido = leerElPedidoDeControlDeLote(crudo);
+  if (!pedido.ok) return { ok: false, error: GENERICO };
+  const { productoId, porLote } = pedido.valor;
+  try {
+    if (porLote) {
+      const hecho = await d
+        .casosDeUso()
+        .controlarLote(contexto, { productoId, ...CONTROL_DE_LOTE_DE_LA_PANTALLA });
+      return hecho.ok
+        ? { ok: true, dato: { productoId, porLote, yaEstaba: hecho.valor.yaExistia } }
+        : { ok: false, error: conError(hecho.error, d) };
+    }
+    const hecho = await d.casosDeUso().dejarDeControlarLote(contexto, { productoId });
+    return hecho.ok
+      ? { ok: true, dato: { productoId, porLote, yaEstaba: hecho.valor.yaEstaba } }
       : { ok: false, error: conError(hecho.error, d) };
   } catch (excepcion) {
     return aRespuestaDeExcepcion(excepcion, d.respuesta);

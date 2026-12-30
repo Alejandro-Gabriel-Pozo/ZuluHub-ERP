@@ -14,6 +14,7 @@ import {
   registrarSalidaPorPerdida,
   registrarSalidaPorVenta,
 } from "./casos-de-uso/salida-por-venta";
+import { cerrarPendientesDelEjemplar } from "./casos-de-uso/pendientes";
 import { registrarSinDescontar, type OrigenSinDescontar } from "./casos-de-uso/sin-descontar";
 import type { SinDescontar } from "./dominio/explosion-tolerante";
 import { registrarCorreccionDeRecepcion } from "./casos-de-uso/correccion-por-origen";
@@ -95,6 +96,12 @@ export interface ReversionDeStock {
     contexto: ContextoOperativo,
     entrada: EntradaDeReversionPorOrigen,
   ): Promise<R<SalidaDeReversionPorOrigen>>;
+  /** Al anular un ticket: cierra sus «ventas sin descontar» y devuelve los orígenes de las que ya se habían descontado, para revertirlos. No autoriza. */
+  cerrarPendientesDelEjemplar(
+    tx: TxDeStock,
+    contexto: ContextoOperativo,
+    datos: Readonly<{ ejemplarId: string; incluye: (lineaId: string | null) => boolean }>,
+  ): Promise<readonly string[]>;
   /** Los nombres de los productos ocultos a los que esa reversión les devolvió existencia (para avisar). No autoriza. */
   ocultosQueRecibieron(
     tx: TxDeStock,
@@ -205,6 +212,7 @@ export const crearConsumoDeStock = ({ reglas }: DependenciasDePuertosDeStock): C
 
 export const crearReversionDeStock = (): ReversionDeStock => ({
   revertirPorOrigen,
+  cerrarPendientesDelEjemplar,
   ocultosQueRecibieron: (tx, contexto, movimientoId) =>
     tx.movimientosDeStock.ocultosQueRecibieron(contexto.empresaId, movimientoId),
 });
