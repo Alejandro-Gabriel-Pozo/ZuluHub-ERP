@@ -15,11 +15,11 @@ const YA_APROBADO = {
     "Pedernal-docs/11-especificaciones/decisiones-del-dueno-2026-12.md; src/capacidades/vocabulario",
 } as const;
 const PAGINA = "apps/web/app/s/app/(operacion)/reservas/cobro/page.tsx";
-const SUPUESTO = {
-  decidio: "sesión, 30/12/2026: texto SUPUESTO hasta que el dueño lo apruebe (DEC-RES-153)",
+const TEXTO_A_CONFIRMAR = {
+  decidio: "sesión, 30/12/2026: texto a confirmar hasta que el dueño lo apruebe (DEC-RES-153)",
   donde: "arquitectura/decisiones/registro/DEC-RES-153.json",
 } as const;
-const de = (fuente: typeof DEL_29 | typeof YA_APROBADO | typeof SUPUESTO) => ({
+const de = (fuente: typeof DEL_29 | typeof YA_APROBADO | typeof TEXTO_A_CONFIRMAR) => ({
   usos: [PAGINA],
   fuente,
 });
@@ -57,8 +57,8 @@ export const FICHA_DE_COBRO_DE_ESTADIA = {
     "cuenta_corriente.cobro.cobrar": de(YA_APROBADO),
     "ventas.envio.cobro_verificando": de(YA_APROBADO),
     "reservas.reserva.vincular_cliente": de(YA_APROBADO),
-    "reservas.error.ficha_con_ese_documento": de(SUPUESTO),
-    "reservas.error.clientes_distintos": de(SUPUESTO),
+    "reservas.error.ficha_con_ese_documento": de(TEXTO_A_CONFIRMAR),
+    "reservas.error.clientes_distintos": de(TEXTO_A_CONFIRMAR),
     "ventas.venta.ver_cuenta": de(YA_APROBADO),
   },
 } as const satisfies FichaDePantalla;

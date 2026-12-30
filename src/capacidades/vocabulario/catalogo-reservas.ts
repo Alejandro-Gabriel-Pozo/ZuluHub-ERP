@@ -289,19 +289,6 @@ export const TEXTOS_DE_RESERVAS = {
     usos: ["DE_FICHA"],
     fuente: DE_BLOQUEOS,
   },
-  "reservas.error.ficha_con_ese_documento": {
-    porDefecto: "Ya hay una ficha con ese documento. Usá «Vincular cliente».",
-    largoMaximo: 120,
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-RES-153" },
-  },
-  "reservas.error.clientes_distintos": {
-    porDefecto:
-      "Las habitaciones de esta reserva tienen clientes distintos. Vinculá el de esta antes de cobrar.",
-    largoMaximo: 120,
-    usos: ["DE_FICHA"],
-    fuente: { decision: "DEC-RES-153" },
-  },
   "reservas.armados.titulo": {
     porDefecto: "Armados",
     usos: ["DE_FICHA"],
