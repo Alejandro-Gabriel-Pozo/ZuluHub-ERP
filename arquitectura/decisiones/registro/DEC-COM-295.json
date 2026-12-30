@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-295",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Una planilla de Compras que pasa el tope no se genera y lo dice: «El resultado es demasiado grande y no se generó. Elegí un período más corto.»",
+  "que_cambia": "Antes decía «Esta acción no está permitida» (compras, libro IVA y gasto por rubro). La regla es del dueño (DEC-COM-278); el texto es de la sesión.",
+  "donde": "Dueño 29/12/2026, acta A-116, grupo C, punto 5."
+}

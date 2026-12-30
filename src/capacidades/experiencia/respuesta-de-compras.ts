@@ -23,6 +23,8 @@ export const CLAVES_DE_ERRORES_DE_COMPRAS = {
   COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
   // Gastos (GS-3, DEC-COM-036): alguien ajustó la imputación mientras se la miraba.
   COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
+  // La planilla pasa el tope y no se genera: lo dice (dueño, 29/12, DEC-COM-278 y DEC-COM-295).
+  COMPRAS_RESULTADO_DEMASIADO_GRANDE: "compras.exportacion.demasiado_grande",
   // Motivos que la persona puede corregir (DEC-PAN-122): cada uno con su texto.
   COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
   COMPRAS_CUIT_REQUERIDO: "compras.error.cuit_requerido",

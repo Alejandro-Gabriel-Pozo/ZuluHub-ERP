@@ -1464,6 +1464,14 @@
       "decision": "DEC-0920"
     }
   },
+  "compras.exportacion.demasiado_grande": {
+    "porDefecto": "El resultado es demasiado grande y no se generó. Elegí un período más corto.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-COM-295"
+    }
+  },
   "compras.gasto.titulo_lista": {
     "porDefecto": "Gastos",
     "usos": [

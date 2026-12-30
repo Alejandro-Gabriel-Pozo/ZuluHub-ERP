@@ -228,7 +228,7 @@ const CODIGO_DE_ERROR_PROPIO: Readonly<Record<ErrorPropio, CodigoDeCompras | Cod
   PUNTO_DE_VENTA_NO_DECLARADO: "COMPRAS_PUNTO_DE_VENTA_NO_DECLARADO",
   RECEPCION_EXCEDE_LA_ORDEN: "COMPRAS_ACCION_NO_PERMITIDA",
   RECEPCION_EXCEDE_LA_ORDEN_SIN_CONFIRMAR: "COMPRAS_ACCION_NO_PERMITIDA",
-  EXPORTACION_DEMASIADO_GRANDE: "COMPRAS_ACCION_NO_PERMITIDA",
+  EXPORTACION_DEMASIADO_GRANDE: "COMPRAS_RESULTADO_DEMASIADO_GRANDE",
   RECEPCION_NO_ENCONTRADA: "COMPRAS_ACCION_NO_PERMITIDA",
   RECEPCION_SEPARADA_NO_CORRESPONDE_AL_NIVEL: "COMPRAS_NIVEL_SIN_ORDEN_Y_RECEPCION",
   RECEPCION_YA_ANULADA: "COMPRAS_ACCION_NO_PERMITIDA",
@@ -264,6 +264,12 @@ const OBJETO_CON_TEXTO_PROPIO: Readonly<Record<string, CodigoDeCompras>> = {
 
 const GENERICO = { codigo: "COMPRAS_ACCION_NO_PERMITIDA" satisfies CodigoDeCompras } as const;
 
+/** El libro IVA y el informe por rubro pasan el tope como la exportación (son errores de consulta, fuera de la tabla): el mismo aviso (dueño, 29/12: nunca incompleta sin decirlo). */
+const CONSULTAS_QUE_PASAN_EL_TOPE: ReadonlySet<string> = new Set([
+  "LIBRO_DEMASIADO_GRANDE",
+  "INFORME_DEMASIADO_GRANDE",
+]);
+
 /** El error del caso de uso o de la consulta tal como lo entiende `aRespuesta`: un código público de compras o, si no es de compras, el mismo error. */
 export function traducirErrorDeCompras(error: unknown): unknown {
   if (typeof error === "string") {
@@ -273,6 +279,9 @@ export function traducirErrorDeCompras(error: unknown): unknown {
     }
     if (Object.hasOwn(CODIGO_DE_ERROR_PROPIO, error)) {
       return { codigo: CODIGO_DE_ERROR_PROPIO[error as ErrorPropio] };
+    }
+    if (CONSULTAS_QUE_PASAN_EL_TOPE.has(error)) {
+      return { codigo: "COMPRAS_RESULTADO_DEMASIADO_GRANDE" satisfies CodigoDeCompras };
     }
     if (error === NOMBRE_DE_LA_CANTIDAD) {
       return { codigo: "COMPRAS_CANTIDAD_INVALIDA" satisfies CodigoDeCompras };

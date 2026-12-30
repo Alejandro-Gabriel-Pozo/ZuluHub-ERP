@@ -20,6 +20,7 @@ describe("códigos públicos de compras", () => {
       COMPRAS_RUBRO_YA_EXISTE: "compras.rubro.ya_existe",
       COMPRAS_GASTO_IMPUTACION_INVALIDA: "compras.gasto.suma_de_porcentajes",
       COMPRAS_GASTO_IMPUTACION_CAMBIO: "compras.gasto.imputacion_cambio",
+      COMPRAS_RESULTADO_DEMASIADO_GRANDE: "compras.exportacion.demasiado_grande",
       COMPRAS_FACTURA_NO_CORRESPONDE_AL_NIVEL: "compras.error.factura_no_corresponde_al_nivel",
       COMPRAS_CUIT_REQUERIDO: "compras.error.cuit_requerido",
       COMPRAS_CUIT_INVALIDO: "compras.error.cuit_invalido",
@@ -94,6 +95,9 @@ describe("códigos públicos de compras", () => {
     expect(texto("COMPRAS_GASTO_IMPUTACION_INVALIDA")).toBe("Los porcentajes tienen que sumar 100");
     expect(texto("COMPRAS_GASTO_IMPUTACION_CAMBIO")).toBe(
       "La imputación cambió mientras la mirabas; revisá la vigente",
+    );
+    expect(texto("COMPRAS_RESULTADO_DEMASIADO_GRANDE")).toBe(
+      "El resultado es demasiado grande y no se generó. Elegí un período más corto.",
     );
     expect(texto("COMPRAS_PROVEEDOR_NO_ENCONTRADO")).toBe("El proveedor ya no está disponible");
     expect(texto("COMPRAS_ACCION_NO_PERMITIDA")).toBe("Esta acción no está permitida");
