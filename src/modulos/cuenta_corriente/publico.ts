@@ -207,6 +207,10 @@ export {
   devolverLaSenaEnElLibroEnTx,
   type ErrorAlDevolverLaSenaEnElLibro,
 } from "./casos-de-uso/devolver-sena-en-el-libro";
+export {
+  retenerLaSenaEnElLibroEnTx,
+  type ErrorAlRetenerLaSenaEnElLibro,
+} from "./casos-de-uso/retener-sena-en-el-libro";
 export type {
   EntradaDeAplicarSaldoAFavor,
   SalidaDeAplicarSaldoAFavor,

@@ -118,3 +118,14 @@ export function DevolverLaSena({
     </div>
   );
 }
+
+/** «Devolver» a quien no tiene el permiso: apagado y diciendo a quién pedírselo (DEC-PAN-138), como en la lista de ingresos de Caja. */
+export function DevolverSinPermiso({ motivo }: Readonly<{ motivo: string }>) {
+  return (
+    <div className={estilos["hoja"]}>
+      <Boton variante="secundaria" deshabilitado motivo={motivo}>
+        {texto({}, "ventas.ticket.devolver")}
+      </Boton>
+    </div>
+  );
+}

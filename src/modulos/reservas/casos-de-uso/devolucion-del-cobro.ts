@@ -17,7 +17,7 @@ import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
-import { estaDescontado } from "../consultas/cobros-en-tx";
+import { estaDescontado, superaLoQueSePuedeDevolver } from "../consultas/cobros-en-tx";
 import { senasDeLaEstadiaEnTx } from "./facturacion-en-tx";
 import type { DevolucionDeSenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
@@ -69,7 +69,12 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
   d: DependenciasDeDevolucionDeCobro<Tx, E>,
 ) {
   type Fallo =
-    ErrorDeReservas | ErrorPrevio | "COBRO_CON_FACTURA_VINCULADA" | "COBRO_YA_DESCONTADO" | E;
+    | ErrorDeReservas
+    | ErrorPrevio
+    | "COBRO_CON_FACTURA_VINCULADA"
+    | "COBRO_YA_DESCONTADO"
+    | "SENA_DEJADA_A_FAVOR"
+    | E;
   return async function devolverCobroDeEstadia(
     contexto: ContextoOperativo,
     entrada: EntradaDeDevolverCobro,
@@ -117,6 +122,10 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
           }
           if (await estaDescontado(tx, contexto, estadia, cobroId)) {
             return err("COBRO_YA_DESCONTADO");
+          }
+          // Lo dejado a favor del cliente no se devuelve: antes se anula esa resolución (la base también lo frena).
+          if (await superaLoQueSePuedeDevolver(tx, contexto, estadia, cobroId, entrada.importe)) {
+            return err("SENA_DEJADA_A_FAVOR");
           }
           const devuelta = await d.devolucion.devolverEnTx(tx, contexto, persona, {
             clave: id,
