@@ -96,6 +96,18 @@ export const DATOS_DE_VENTAS = {
     ponerPor: ["cuentas.agregar_linea"],
     requiere: REQUIERE_VENTAS,
   },
+  "caja-del-cobro": {
+    // Sin primitiva: es el id de una de las cajas abiertas que ofrece el servidor (lista cerrada); el caso de uso vuelve a exigir que sea de la sucursal y esté abierta.
+    ficha: "src/composicion/decidir-la-caja.ts",
+    propositos: [
+      PROPOSITO_DEL_COBRO(
+        "Con dos o más cajas abiertas, en cuál entra lo que se cobra (dueño, 29/12/2026, DEC-CAJ-175). Con una sola no se pregunta.",
+      ),
+    ],
+    consumidores: ["apps/web/ui/plantillas/cobrar/PantallaDeCobroConCaja.cliente.tsx"],
+    ponerPor: ["tickets.cobrar"],
+    requiere: REQUIERE_VENTAS,
+  },
   "importe-de-cobro": {
     ficha: "src/primitivas/dinero/importe.ts",
     propositos: [

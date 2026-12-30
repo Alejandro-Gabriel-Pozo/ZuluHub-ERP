@@ -111,6 +111,14 @@ export const TEXTOS_DE_VENTAS = {
   // «Abrí la caja para cobrar»: texto del dueño, decisión 145 (V4:414).
   "ventas.cobro.abri_la_caja": { porDefecto: "Abrí la caja para cobrar" },
   // M6 «Agregar otro medio»: aprobado el 15/11/2026 (DDD:171, alcance e; TMP §1, fila M6).
+  // Cobrar en la caja de una sesión de una jornada anterior: se avisa antes en qué caja entra (dueño, 29/12/2026, DEC-CAJ-175).
+  "ventas.cobro.caja_de_otra_jornada": {
+    porDefecto: "La plata entra en {caja}, que sigue abierta desde el {fecha}.",
+    largoMaximo: 160,
+    marcadores: ["caja", "fecha"],
+    usos: "pendiente",
+    fuente: { decision: "DEC-CAJ-175" },
+  },
   "ventas.cobro.agregar_otro_medio": { porDefecto: "Agregar otro medio" },
   // La vista «Cobro» como la maqueta (DDD:294: manda la maqueta): título «Cobro» y «Volver a la cuenta» (`venta-rapida-v4.html:854`), «Resultado» (`:877`), «No se pudo cobrar. No se cobró nada.» (aprobado
   // el 09/11/2026: `textos-por-aprobar.html` n.º 13, `:401`) y «Volver al cobro» (`:880`). Reemplazan al supuesto «Volver» de DEC-0501 (la clave `ventas.cobro.volver` se quitó). Fuente: DEC-0769.

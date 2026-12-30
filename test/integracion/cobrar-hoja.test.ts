@@ -87,13 +87,6 @@ describe.skipIf(base === null)(
       expect(await preparar(sinCajas)).toEqual({ estado: "SIN_CAJA_CREADA" });
     });
 
-    it("con dos cajas abiertas no elige una por la persona (DEC-0502)", async () => {
-      const e = await m.escenario();
-      await m.cajaAbierta(e);
-      await m.cajaAbierta(e);
-      expect(await preparar(e)).toEqual({ estado: "NO_PERMITIDO", jornadaAbierta: true });
-    });
-
     it("con el día en auditoría: no se permite y la lectura dice que la jornada ya no está abierta", async () => {
       const e = await m.escenario();
       await m.cajaAbierta(e);
@@ -163,6 +156,43 @@ describe.skipIf(base === null)(
         }),
       };
     };
+
+    it("con dos cajas abiertas: ELEGIR_CAJA con las dos; se cobra en la elegida y la otra no se mueve (DEC-CAJ-175)", async () => {
+      const e = await m.escenario();
+      const una = await m.cajaAbierta(e);
+      const otra = await m.cajaAbierta(e);
+      const p = await preparar(e);
+      if (p.estado !== "ELEGIR_CAJA") throw new Error(`se esperaba elegir: ${p.estado}`);
+      expect(p.cajas.map((c) => c.cajaId).sort()).toEqual([una.cajaId, otra.cajaId].sort());
+      expect(p.cajas.every((c) => c.fechaAnterior === null)).toBe(true);
+      const elegida = p.cajas.find((c) => c.cajaId === otra.cajaId);
+      if (elegida === undefined) throw new Error("falta la caja");
+      const { respuesta, pedido } = await cobrarComoLaPantalla(
+        e,
+        elegida.opciones,
+        elegida.cajaId,
+        (medio) => [pagoNuevo("a", medio("EFECTIVO"), "1000.00")],
+      );
+      expect(respuesta.ok).toBe(true);
+      // Repetir el mismo envío devuelve lo hecho.
+      expect(pedido.cajaId).toBe(otra.cajaId);
+      const movimientosDe = (sesion: string) =>
+        m.contar("select count(*) as n from movimiento_caja where sesion_id = $1", [sesion]);
+      expect(await movimientosDe(otra.sesionId)).toBeGreaterThan(await movimientosDe(una.sesionId));
+    });
+
+    it("con la caja abierta desde la jornada anterior: avisa en qué caja entra y el ticket queda en esa jornada", async () => {
+      const e = await m.escenario();
+      const ayer = { ...e.gerente, ahora: new Date(e.gerente.ahora.getTime() - 24 * 3_600_000) };
+      const caja = await m.cajaAbierta(e, { contexto: ayer });
+      const p = await preparar(e);
+      if (p.estado !== "LISTO") throw new Error(`se esperaba LISTO: ${p.estado}`);
+      expect(p.deOtraJornada?.fecha).toBe(caja.fechaDeNegocio);
+      const { respuesta } = await cobrarComoLaPantalla(e, p.opciones, p.cajaId, (medio) => [
+        pagoNuevo("a", medio("EFECTIVO"), "1000.00"),
+      ]);
+      expect(respuesta).toMatchObject({ ok: true, dato: { fechaNegocio: caja.fechaDeNegocio } });
+    });
 
     it("efectivo con vuelto: al servidor llega el neto y el ticket queda cobrado por el total", async () => {
       const e = await m.escenario();
