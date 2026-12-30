@@ -62,7 +62,6 @@ export type PropsDeBloqueDeGasto = Readonly<{
   /** El día de hoy en Argentina (`AAAA-MM-DD`, lo calcula el servidor): con él se precarga el período cuando la fecha de la factura es de un mes anterior. */
   hoy: string;
   deshabilitado: boolean;
-  /** El rechazo del servidor sobre los rubros o sobre las sucursales: cada uno se muestra junto a lo que hay que corregir. */
   errorDeRubros?: ErrorPublico | null;
   errorDeSucursales?: ErrorPublico | null;
   /** Los puntos de venta del proveedor: se elige uno de su ficha o se da de alta otro. */
