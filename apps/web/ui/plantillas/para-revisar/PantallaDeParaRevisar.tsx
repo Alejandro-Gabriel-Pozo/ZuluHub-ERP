@@ -24,6 +24,7 @@ type PaginaParaDibujar = Readonly<{
     propia: boolean;
   }>[];
   siguiente: string | null;
+  pendientes: Readonly<{ deOtros: number; propias: number; hayMas: boolean }>;
 }>;
 
 export type PropsDePantallaDeParaRevisar = Readonly<{
@@ -37,6 +38,9 @@ export type PropsDePantallaDeParaRevisar = Readonly<{
   /** La acción de cada botón, ya ligada por la página; `null` si la persona no puede marcar. */
   marcar: ((id: string, revisada: boolean, numeroVisto: number) => AccionDeFormulario) | null;
 }>;
+
+/** Con más de las que se cuentan, se dice con un «+». */
+const cantidadDe = (n: number, hayMas: boolean): string => (hayMas ? `${n}+` : String(n));
 
 /** «Para revisar»: las excepciones de una sucursal, las más nuevas primero. Solo lectura; el `h1` lo pone el armazón. */
 export function PantallaDeParaRevisar({
@@ -66,6 +70,14 @@ export function PantallaDeParaRevisar({
         </Aviso>
       ) : null}
       {error}
+      {pagina === null ? null : (
+        <p>
+          {textos.sinRevisar(cantidadDe(pagina.pendientes.deOtros, pagina.pendientes.hayMas))}
+          {pagina.pendientes.propias === 0
+            ? null
+            : ` · ${textos.sinRevisarPropias(cantidadDe(pagina.pendientes.propias, pagina.pendientes.hayMas))}`}
+        </p>
+      )}
       {pagina === null ? null : pagina.filas.length === 0 ? (
         <p>{textos.vacio}</p>
       ) : (
@@ -96,6 +108,7 @@ export function PantallaDeParaRevisar({
                   <td className={estilos["persona"]}>{f.persona}</td>
                   <td className={estilos["persona"]}>
                     {f.revisada ? <p>{f.revisadaPor}</p> : null}
+                    {f.propia && !f.revisada ? <p>{textos.laRevisaOtraPersona}</p> : null}
                     {marcar === null || f.propia ? null : (
                       <BotonDeRevision
                         accion={marcar(f.id, !f.revisada, f.numeroDeRevision)}

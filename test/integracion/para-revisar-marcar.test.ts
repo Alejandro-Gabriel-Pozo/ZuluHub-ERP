@@ -117,6 +117,22 @@ describe.skipIf(base === null)("Para revisar: marcar y desmarcar", () => {
     expect(await contar(id)).toEqual({ marcas: 0, constancias: 0 });
   });
 
+  it("lo propio se muestra y se cuenta aparte; lo revisado deja de contar", async () => {
+    const pendientes = async () =>
+      valorDe(await consultas.paraRevisar(e.gerente, { sucursalId: e.sucursal })).pendientes;
+    const antes = await pendientes();
+    const propia = await excepcion(e.gerente.personaId);
+    const otra = await excepcion(null);
+    expect(await pendientes()).toEqual({
+      deOtros: antes.deOtros + 1,
+      propias: antes.propias + 1,
+      hayMas: false,
+    });
+    expect(await estado(propia)).toMatchObject({ revisadaPor: null });
+    valorDe(await marcar(e.gerente, pedido(otra)));
+    expect(await pendientes()).toEqual({ ...antes, propias: antes.propias + 1 });
+  });
+
   it("la base no deja editar ni borrar una marca, ni saltear un número", async () => {
     const id = await excepcion(null);
     valorDe(await marcar(e.gerente, pedido(id)));

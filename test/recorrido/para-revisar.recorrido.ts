@@ -80,6 +80,9 @@ describe.skipIf(base === null)("recorrido de «Para revisar»: del menú a la li
     await pagina.reload();
     await pagina.getByRole("cell", { name: "A cuenta corriente", exact: true }).first().waitFor();
     await pagina.getByRole("cell", { name: "Ticket 7", exact: true }).first().waitFor();
+    // La suya se ve en la misma lista, sin botón, diciendo quién la resuelve, y se cuenta aparte.
+    await pagina.getByText("La revisa otra persona", { exact: true }).waitFor();
+    await pagina.getByText("Sin revisar: 1 · Tuyas sin revisar: 1", { exact: true }).waitFor();
     const marcar = pagina.getByRole("button", { name: "Marcar como revisado", exact: true });
     expect(await marcar.count()).toBe(1);
     await marcar.click();

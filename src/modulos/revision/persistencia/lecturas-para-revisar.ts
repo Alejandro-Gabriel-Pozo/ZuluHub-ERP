@@ -52,6 +52,12 @@ export interface LecturasParaRevisar {
     empresa: EmpresaId,
     filtro: Readonly<{ sucursal: SucursalId; antesDe: string | null; cuantas: number }>,
   ): Promise<ExcepcionParaRevisar[]>;
+  /** Quién hizo cada una de las que nadie marcó (las más nuevas, hasta `tope`): para contarlas. */
+  actoresSinRevisar(
+    empresa: EmpresaId,
+    sucursal: SucursalId,
+    tope: number,
+  ): Promise<(string | null)[]>;
   /** Una sola, con la misma regla que la lista: `null` si no es una excepción de esa sucursal de esa empresa. */
   una(empresa: EmpresaId, sucursal: SucursalId, id: string): Promise<ExcepcionParaRevisar | null>;
 }
@@ -75,7 +81,13 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
       id,
       antesDe,
       cuantas,
-    }: Readonly<{ id: string | null; antesDe: string | null; cuantas: number }>,
+      soloSinRevisar = false,
+    }: Readonly<{
+      id: string | null;
+      antesDe: string | null;
+      cuantas: number;
+      soloSinRevisar?: boolean;
+    }>,
   ): Promise<ExcepcionParaRevisar[]> {
     const controles = JSON.stringify(TIPO_DE_CADA_CONTROL);
     // Las acciones van escritas literales: así puede usarlas un índice parcial.
@@ -153,6 +165,7 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
            and x.sucursal_id = ${sucursal} and x.tipo is not null
            and (${antesDe}::bigint is null or a.id < ${antesDe}::bigint)
            and (${id}::bigint is null or a.id = ${id}::bigint)
+           and (not ${soloSinRevisar}::boolean or v.revisada is not true)
          order by a.id desc
          limit ${cuantas}`.execute(db);
     return filas.rows.map((f) => ({
@@ -169,6 +182,15 @@ export function crearLecturasParaRevisar<DB>(db: Kysely<DB>): LecturasParaRevisa
   return {
     pagina: (empresa, { sucursal, antesDe, cuantas }) =>
       leer(empresa, sucursal, { id: null, antesDe, cuantas }),
+    actoresSinRevisar: async (empresa, sucursal, tope) =>
+      (
+        await leer(empresa, sucursal, {
+          id: null,
+          antesDe: null,
+          cuantas: tope,
+          soloSinRevisar: true,
+        })
+      ).map((f) => f.actorPersonaId),
     una: async (empresa, sucursal, id) =>
       (await leer(empresa, sucursal, { id, antesDe: null, cuantas: 1 }))[0] ?? null,
   };

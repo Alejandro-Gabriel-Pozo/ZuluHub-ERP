@@ -51,6 +51,21 @@ export const TEXTOS_DE_PARA_REVISAR = {
     usos: USOS,
     fuente: DESCRIPTIVOS,
   },
+  "para_revisar.la_revisa_otra_persona": {
+    porDefecto: "La revisa otra persona",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.sin_revisar": {
+    porDefecto: "Sin revisar: {cantidad}",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
+  "para_revisar.sin_revisar_propias": {
+    porDefecto: "Tuyas sin revisar: {cantidad}",
+    usos: USOS,
+    fuente: DESCRIPTIVOS,
+  },
   "para_revisar.marcar": { porDefecto: "Marcar como revisado", usos: USOS, fuente: DESCRIPTIVOS },
   "para_revisar.desmarcar": { porDefecto: "Desmarcar", usos: USOS, fuente: DESCRIPTIVOS },
   "para_revisar.revisado_por": { porDefecto: "Revisado por", usos: USOS, fuente: DESCRIPTIVOS },

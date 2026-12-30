@@ -41,6 +41,7 @@ export type ParaRevisarEnLaPantalla = Readonly<{
     propia: boolean;
   }>[];
   siguiente: string | null;
+  pendientes: Readonly<{ deOtros: number; propias: number; hayMas: boolean }>;
 }>;
 
 export function paraRevisarParaLaPantalla(
@@ -83,6 +84,11 @@ export function paraRevisarParaLaPantalla(
         propia: f.actorPersonaId !== null && f.actorPersonaId === contexto.personaId,
       })),
       siguiente: pagina.siguiente,
+      pendientes: {
+        deOtros: pagina.pendientes.deOtros,
+        propias: pagina.pendientes.propias,
+        hayMas: pagina.pendientes.hayMas,
+      },
     }),
   );
 }

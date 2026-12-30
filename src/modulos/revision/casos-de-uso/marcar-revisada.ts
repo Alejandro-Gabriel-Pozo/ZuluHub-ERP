@@ -59,68 +59,77 @@ type Salida = Readonly<{ yaExistia: boolean }>;
  */
 export function armarMarcarRevisada({ transacciones, reglas }: DependenciasDeRevision) {
   return (contexto: ContextoOperativo, entrada: EntradaDeMarcarRevisada) =>
-    transacciones.ejecutar({ contexto, aislamiento: "read committed" }, async (tx): Promise<Resultado<Salida, Fallo>> => {
-      const permiso = await exigirAccion(
-        reglas,
-        DECLARACIONES_DE_REVISION.marcarRevisada.accion,
-        () => tx.autorizacion.delActor(contexto),
-      );
-      if (!permiso.ok) return permiso;
-      const opera = comprobarQueOpera(
-        contexto.empresaId,
-        await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
-      );
-      if (!opera.ok) return opera;
-      const persona = contexto.personaId;
-      if (persona === null) return err("SIN_PERMISO" as const);
-      if (!esUuidCanonico(entrada.sucursalId) || !FORMA_DEL_NUMERO_DE_AUDITORIA.test(entrada.id)) {
-        return err("IDENTIFICADOR_INVALIDO" as const);
-      }
-      const sucursal = sucursalId(entrada.sucursalId);
-      const alcance = exigirSucursal(await tx.autorizacion.sucursalesDelActor(contexto), sucursal);
-      if (!alcance.ok) return alcance;
-      const clave = exigirClave(entrada.claveIdempotencia);
-      if (!clave.ok) return clave;
+    transacciones.ejecutar(
+      { contexto, aislamiento: "read committed" },
+      async (tx): Promise<Resultado<Salida, Fallo>> => {
+        const permiso = await exigirAccion(
+          reglas,
+          DECLARACIONES_DE_REVISION.marcarRevisada.accion,
+          () => tx.autorizacion.delActor(contexto),
+        );
+        if (!permiso.ok) return permiso;
+        const opera = comprobarQueOpera(
+          contexto.empresaId,
+          await cargarEstadosDeLaEmpresa(tx, contexto.empresaId),
+        );
+        if (!opera.ok) return opera;
+        const persona = contexto.personaId;
+        if (persona === null) return err("SIN_PERMISO" as const);
+        if (
+          !esUuidCanonico(entrada.sucursalId) ||
+          !FORMA_DEL_NUMERO_DE_AUDITORIA.test(entrada.id)
+        ) {
+          return err("IDENTIFICADOR_INVALIDO" as const);
+        }
+        const sucursal = sucursalId(entrada.sucursalId);
+        const alcance = exigirSucursal(
+          await tx.autorizacion.sucursalesDelActor(contexto),
+          sucursal,
+        );
+        if (!alcance.ok) return alcance;
+        const clave = exigirClave(entrada.claveIdempotencia);
+        if (!clave.ok) return clave;
 
-      const fila = await tx.paraRevisar.una(contexto.empresaId, sucursal, entrada.id);
-      if (fila === null) return err("EXCEPCION_NO_ENCONTRADA" as const);
-      if (fila.actorPersonaId === persona) return err("NO_PODES_REVISAR_LO_PROPIO" as const);
+        const fila = await tx.paraRevisar.una(contexto.empresaId, sucursal, entrada.id);
+        if (fila === null) return err("EXCEPCION_NO_ENCONTRADA" as const);
+        if (fila.actorPersonaId === persona) return err("NO_PODES_REVISAR_LO_PROPIO" as const);
 
-      const huella = huellaDeCampos([entrada.id, entrada.revisada ? 1 : 0, entrada.numeroVisto]);
-      const decision = decidirPorHuella(
-        await tx.revisiones.huellaDeLaClave(contexto.empresaId, clave.valor),
-        huella,
-      );
-      if (decision === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA" as const);
-      if (decision === "REPETIDA") return ok({ yaExistia: true });
+        const huella = huellaDeCampos([entrada.id, entrada.revisada ? 1 : 0, entrada.numeroVisto]);
+        const decision = decidirPorHuella(
+          await tx.revisiones.huellaDeLaClave(contexto.empresaId, clave.valor),
+          huella,
+        );
+        if (decision === "CLAVE_REUTILIZADA") return err("CLAVE_REUTILIZADA" as const);
+        if (decision === "REPETIDA") return ok({ yaExistia: true });
 
-      // Se marca lo que no está marcado y se desmarca lo que sí: la paridad del número dice cómo está.
-      const estaRevisada = fila.numeroDeRevision % 2 === 1;
-      if (fila.numeroDeRevision !== entrada.numeroVisto || estaRevisada === entrada.revisada) {
-        return err("LA_MARCA_CAMBIO" as const);
-      }
-      const agregada = await tx.revisiones.agregar({
-        empresa: contexto.empresaId,
-        auditoriaId: entrada.id,
-        numero: fila.numeroDeRevision + 1,
-        revisada: entrada.revisada,
-        persona,
-        clave: clave.valor,
-        huella,
-      });
-      if (!agregada) {
-        // Otro pedido ganó mientras tanto: si era este mismo (doble clic), ya está hecho.
-        const guardada = await tx.revisiones.huellaDeLaClave(contexto.empresaId, clave.valor);
-        return guardada === huella ? ok({ yaExistia: true }) : err("LA_MARCA_CAMBIO" as const);
-      }
-      await tx.auditoria.registrar({
-        empresaId: contexto.empresaId,
-        actorPersonaId: persona,
-        accion: entrada.revisada ? "EXCEPCION_REVISADA" : "EXCEPCION_DESMARCADA",
-        entidad: "revision_de_excepcion",
-        entidadId: entrada.id,
-        despues: { numero: fila.numeroDeRevision + 1 },
-      });
-      return ok({ yaExistia: false });
-    });
+        // Se marca lo que no está marcado y se desmarca lo que sí: la paridad del número dice cómo está.
+        const estaRevisada = fila.numeroDeRevision % 2 === 1;
+        if (fila.numeroDeRevision !== entrada.numeroVisto || estaRevisada === entrada.revisada) {
+          return err("LA_MARCA_CAMBIO" as const);
+        }
+        const agregada = await tx.revisiones.agregar({
+          empresa: contexto.empresaId,
+          auditoriaId: entrada.id,
+          numero: fila.numeroDeRevision + 1,
+          revisada: entrada.revisada,
+          persona,
+          clave: clave.valor,
+          huella,
+        });
+        if (!agregada) {
+          // Otro pedido ganó mientras tanto: si era este mismo (doble clic), ya está hecho.
+          const guardada = await tx.revisiones.huellaDeLaClave(contexto.empresaId, clave.valor);
+          return guardada === huella ? ok({ yaExistia: true }) : err("LA_MARCA_CAMBIO" as const);
+        }
+        await tx.auditoria.registrar({
+          empresaId: contexto.empresaId,
+          actorPersonaId: persona,
+          accion: entrada.revisada ? "EXCEPCION_REVISADA" : "EXCEPCION_DESMARCADA",
+          entidad: "revision_de_excepcion",
+          entidadId: entrada.id,
+          despues: { numero: fila.numeroDeRevision + 1 },
+        });
+        return ok({ yaExistia: false });
+      },
+    );
 }
