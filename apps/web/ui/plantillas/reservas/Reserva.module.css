@@ -251,6 +251,15 @@
   white-space: nowrap;
 }
 
+/* La hoja que se abre dentro de un renglón ocupa su línea entera y puede achicarse: con letra grande no corre la pantalla. */
+.hoja {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  flex-basis: 100%;
+  min-width: 0;
+}
+
 .detalle {
   flex-basis: 100%;
   color: var(--color-texto-suave);

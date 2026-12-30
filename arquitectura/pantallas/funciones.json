@@ -3192,10 +3192,8 @@
       "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.devolverCobroDeEstadia": {
-      "estado": "SOLO_SERVIDOR",
-      "motivo": "Devolver una seña: el servidor; la acción en la lista «Cobros» va en el siguiente.",
-      "tramo": "Segundo PR: la pantalla.",
-      "vence": "2027-03-15"
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/cuenta"
     },
     "reservas.registrarCobroDeEstadia": {
       "estado": "CON_PANTALLA",
