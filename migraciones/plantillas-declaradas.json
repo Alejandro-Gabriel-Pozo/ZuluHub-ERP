@@ -92,6 +92,7 @@
     "diferencias_de_compra.ver": ["ADMINISTRADOR", "GERENTE"],
     "emisores.confirmar_regla": ["GERENTE"],
     "estadias.ajustar_precio": ["ADMINISTRADOR", "GERENTE"],
+    "estadias.cambiar_destino_de_sena": ["ADMINISTRADOR", "GERENTE"],
     "estadias.cancelar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.cargar_consumo": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.crear": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

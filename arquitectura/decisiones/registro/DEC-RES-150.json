@@ -1,0 +1,10 @@
+{
+  "id": "DEC-RES-150",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Al cancelar con menos de 48 h se propone retener la seña entera; al centavo, mitad hacia arriba. Dejarla a favor es apartarse de lo propuesto: pide el permiso y un motivo.",
+  "que_cambia": "SUPUESTOS a confirmar. La política por sucursal llega con la 0313. El nombre del permiso es nuevo y va a la hoja del dueño.",
+  "donde": "src/modulos/reservas/dominio/cancelacion.ts; DEC-RES-130 y 135; acta A-104 punto 2."
+}

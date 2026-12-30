@@ -34,6 +34,10 @@ export type CobroDeSenaConHistoria = CobroDeSena &
     anulado: boolean;
     cajaCerrada: boolean;
     devuelto: ImporteJson;
+    /** Lo retenido como penalidad y vigente (0312): ya no es plata del cliente. */
+    retenido: ImporteJson;
+    /** Lo dejado a favor del cliente y vigente: sigue siendo suyo, pero ya no está pendiente ni se devuelve. */
+    aFavor: ImporteJson;
     /** Parte de lo que sigue cobrado ya se descontó (de una factura o una deuda): ni se devuelve ni se anula. */
     descontado: boolean;
     tipo: "SENA" | "PAGO";
@@ -87,10 +91,16 @@ export async function cobrosDeSenaDeLaEstadiaEnTx(
   return vigentes.filter((c) => c.tipo === "SENA").map(soloElCobro);
 }
 
-/** Lo cobrado menos lo devuelto. */
+/** Lo cobrado menos lo devuelto y lo retenido. */
 export const loQueSigueCobrado = (
-  c: Readonly<{ total: ImporteJson; devuelto: ImporteJson }>,
-): ImporteJson => importeAJson(restar(importeDesdeJson(c.total), importeDesdeJson(c.devuelto)));
+  c: Readonly<{ total: ImporteJson; devuelto: ImporteJson; retenido: ImporteJson }>,
+): ImporteJson =>
+  importeAJson(
+    restar(
+      restar(importeDesdeJson(c.total), importeDesdeJson(c.devuelto)),
+      importeDesdeJson(c.retenido),
+    ),
+  );
 
 /** Todos, también los anulados y los devueltos (`total` es lo que se cobró): es para mostrar la historia de la cuenta, no para sumar plata. */
 export async function todosLosCobrosDeLaEstadiaEnTx(
@@ -105,6 +115,9 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
     contexto.empresaId,
     estadia.id,
   );
+  const resoluciones = (
+    await tx.cobrosDeEstadia.resolucionesDeLaEstadia(contexto.empresaId, estadia.id)
+  ).filter((r) => !r.anulada);
   const leidos: CobroDeSenaConHistoria[] = [];
   for (const c of cobros) {
     const ingreso = await tx.movimientosDeDinero.obtener(contexto.empresaId, c.ingresoId);
@@ -118,12 +131,22 @@ export async function todosLosCobrosDeLaEstadiaEnTx(
       if (salida === null) throw new Error("una devolución sin su salida de dinero");
       devuelto = sumar(devuelto, salida.importe);
     }
+    const resuelto = (tipo: "RETENCION" | "A_FAVOR") =>
+      resoluciones
+        .filter((r) => r.cobroId === c.id && r.tipo === tipo)
+        .reduce(
+          (suma, r) => sumar(suma, importeDesdeTexto(ingreso.importe.moneda, r.importe)),
+          importeCero(ingreso.importe.moneda),
+        );
+    const retenido = resuelto("RETENCION");
     leidos.push({
       devuelto: importeAJson(devuelto),
+      retenido: importeAJson(retenido),
+      aFavor: importeAJson(resuelto("A_FAVOR")),
       descontado:
         !c.anulado &&
         restar(
-          restar(ingreso.importe, devuelto),
+          restar(restar(ingreso.importe, devuelto), retenido),
           importeDesdeTexto(devuelto.moneda, c.libreEnLaCuenta),
         ).unidades > 0n,
       cobroId: c.id,
@@ -166,8 +189,15 @@ export async function haySenaSinResolver(
   estadiaId: string,
 ): Promise<boolean> {
   const cobros = await tx.cobrosDeEstadia.deLaEstadia(contexto.empresaId, estadiaId);
-  return cobros.some(
-    (c) =>
-      !c.anulado && c.tipo === "SENA" && importeDesdeTexto(ARS, c.libreEnLaCuenta).unidades > 0n,
+  const resoluciones = await tx.cobrosDeEstadia.resolucionesDeLaEstadia(
+    contexto.empresaId,
+    estadiaId,
   );
+  return cobros.some((c) => {
+    if (c.anulado || c.tipo !== "SENA") return false;
+    const aFavor = resoluciones
+      .filter((r) => !r.anulada && r.cobroId === c.id && r.tipo === "A_FAVOR")
+      .reduce((suma, r) => sumar(suma, importeDesdeTexto(ARS, r.importe)), importeCero(ARS));
+    return restar(importeDesdeTexto(ARS, c.libreEnLaCuenta), aFavor).unidades > 0n;
+  });
 }
