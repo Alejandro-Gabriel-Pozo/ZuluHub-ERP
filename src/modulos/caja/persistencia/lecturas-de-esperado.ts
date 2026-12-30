@@ -1,9 +1,19 @@
 import { sql, type Kysely } from "kysely";
-import { importeDesdeTexto } from "../../../primitivas/dinero/importe";
+import { importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import type { EmpresaId } from "../../../primitivas/identificadores/marca";
+import type { TipoDeMedio } from "../estados";
 import type { CajaDb } from "./esquema";
-import type { EsperadoDeLinea } from "./repositorio-de-movimientos";
+
+/** El esperado de una línea (medio, cuenta) de la sesión: Σ exacta de sus movimientos, con lo que hace falta para mostrarla. */
+export type EsperadoDeLinea = Readonly<{
+  medioDePagoId: string;
+  medioTipo: TipoDeMedio;
+  medioNombre: string | null;
+  cuentaDeCobroId: string | null;
+  cuentaNombre: string | null;
+  esperado: Importe;
+}>;
 
 /** Lo esperado por (medio, cuenta) de una sesión, con sus nombres. */
 export async function esperadoPorLineaDeLaSesion(

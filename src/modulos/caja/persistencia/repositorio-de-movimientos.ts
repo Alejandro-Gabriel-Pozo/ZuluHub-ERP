@@ -1,4 +1,5 @@
-import { esperadoPorLineaDeLaSesion } from "./lecturas-de-esperado";
+import { esperadoPorLineaDeLaSesion, type EsperadoDeLinea } from "./lecturas-de-esperado";
+export type { EsperadoDeLinea };
 import { sql, type Kysely } from "kysely";
 import { importeATexto, importeDesdeTexto, type Importe } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
@@ -63,16 +64,6 @@ export type MovimientoParaSumar = Readonly<{
   medioDePagoId: string;
   cuentaDeCobroId: string | null;
   importe: Importe;
-}>;
-
-/** El esperado de una línea (medio, cuenta) de la sesión: Σ exacta de sus movimientos, con lo que hace falta para mostrarla. */
-export type EsperadoDeLinea = Readonly<{
-  medioDePagoId: string;
-  medioTipo: TipoDeMedio;
-  medioNombre: string | null;
-  cuentaDeCobroId: string | null;
-  cuentaNombre: string | null;
-  esperado: Importe;
 }>;
 
 /** Dónde seguir una lista paginada: el último `(registrado_en, id)` visto. */
