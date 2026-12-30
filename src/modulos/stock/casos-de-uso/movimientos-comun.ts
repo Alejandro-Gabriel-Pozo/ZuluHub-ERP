@@ -3,6 +3,7 @@ import {
   cantidadConSignoATexto,
   cantidadConSignoDesdeCantidad,
   type CantidadConSigno,
+  negarConSigno,
 } from "../../../primitivas/cantidad/con-signo";
 import type { Cantidad } from "../../../primitivas/cantidad/cantidad";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
@@ -382,3 +383,13 @@ export async function lotesDeLaEntrada(
   }
   return ok({ entradas, exigirMismasFechas: true, vencidoSeAvisa: true });
 }
+
+/** Los pares (artículo, cantidad) del libro, sin composición. */
+export const renglonesDe = (
+  depositoId: string,
+  resueltos: readonly Readonly<{ articuloId: string; cantidad: CantidadConSigno }>[],
+  signo: 1 | -1,
+): RenglonDeLibro[] =>
+  resueltos.map((r) =>
+    renglonDeLibro(depositoId, r.articuloId, signo === 1 ? r.cantidad : negarConSigno(r.cantidad)),
+  );

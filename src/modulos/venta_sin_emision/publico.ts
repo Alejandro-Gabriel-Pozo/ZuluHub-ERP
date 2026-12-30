@@ -64,6 +64,7 @@ export type {
 } from "./persistencia/lecturas-de-comprobantes";
 export type {
   CobroParaVincular,
+  CobroVinculado,
   FacturaConDiferencia,
   FacturaSinCobro,
   TipoDeCobro,
@@ -91,6 +92,7 @@ export { TOLERANCIA_DE_CIERRE_DE_IMPORTACION } from "./dominio/importacion/toler
 
 // CVC-3c: los topes de una carga manual (líneas y cobros por comprobante), para que la frontera web acote el pedido con los mismos números.
 export { LINEAS_MAXIMAS_POR_COMPROBANTE } from "./dominio/desglose";
+export { MAYOR_NUMERO_DE_TICKET } from "./consultas/controles";
 export { MAXIMO_DE_COBROS_POR_COMPROBANTE } from "./casos-de-uso/vinculos-en-tx";
 export type {
   SalidaDeConfirmarUnLote,
