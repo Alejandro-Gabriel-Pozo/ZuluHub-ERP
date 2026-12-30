@@ -69,6 +69,11 @@ export const TEXTOS_DE_ACCIONES_DE_ESTADIAS = {
     undefined,
     { decision: "DEC-RES-104" },
   ),
+  "roles.accion.consumos.anular": nombreDeAccionDeRol(
+    "Anular un consumo cargado a una habitación",
+    undefined,
+    { decision: "DEC-CAJ-153" },
+  ),
   "roles.accion.estadias.habilitar_consumos": nombreDeAccionDeRol(
     "Volver a permitir consumos a la habitación",
     undefined,

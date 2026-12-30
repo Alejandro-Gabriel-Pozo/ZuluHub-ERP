@@ -13,6 +13,7 @@ import {
 } from "../../ventas/publico";
 import { exigirAlcance, exigirUuid, prepararComando, traducir } from "./comun";
 import type { DependenciasDeSalon, TxDeSalon } from "./contrato";
+import { autorizarElCierreEnCero } from "./cierre-en-cero";
 import {
   claseDeCuenta,
   exigirCuentaUsable,
@@ -107,6 +108,8 @@ async function cobrar(
   if (cuenta.estado === "ABIERTA") {
     const pendientes = await platosPendientesEnTx(tx, empresaId, cuenta.id);
     if (pendientes.paraEnviar > 0 || pendientes.enEspera > 0) return err("HAY_PLATOS_SIN_ENVIAR");
+    const autorizada = await autorizarElCierreEnCero(tx, dependencias, contexto, entrada);
+    if (!autorizada.ok) return autorizada;
   }
   const vendida = await cerrarYCobrarEnTx(
     tx,
