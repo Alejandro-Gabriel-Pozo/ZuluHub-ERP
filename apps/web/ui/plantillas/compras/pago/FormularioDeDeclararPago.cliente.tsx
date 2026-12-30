@@ -19,6 +19,7 @@ import {
   type FilaDeMedio,
   type MedioDePago,
 } from "./modelo-de-pago";
+import { enviarConfirmando, useAvisoDeEfectivoNegativo } from "../../caja/efectivo-negativo";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
 
 export type PropsDeFormularioDeDeclararPago = Readonly<{
@@ -77,12 +78,18 @@ export function FormularioDeDeclararPago({
   useEffect(() => {
     if (ruta !== null) window.location.assign(ruta);
   }, [ruta]);
+  const aviso = useAvisoDeEfectivoNegativo(resultado.estado === "ERROR" ? resultado.error : null, {
+    fecha,
+    filas,
+    cajaId,
+    motivo,
+  });
   const conEfectivo = hayEfectivo(filas);
   const cambiarFila = (id: number, cambio: Partial<Omit<FilaDeMedio, "id">>) => {
     setFilas((actuales) => actuales.map((f) => (f.id === id ? { ...f, ...cambio } : f)));
   };
   return (
-    <form action={enviar} onReset={sinReiniciar}>
+    <form action={enviarConfirmando(aviso, enviar)} onReset={sinReiniciar}>
       <ProveedorDeEnvioDeFormulario value={enviando}>
         <Pila separacion={3}>
           <Texto>
@@ -185,7 +192,13 @@ export function FormularioDeDeclararPago({
               />
             </>
           ) : null}
-          {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
+          {aviso.rechazo === null ? null : <ErrorDeRespuesta error={aviso.rechazo} />}
+          {aviso.indicacion}
+          {aviso.activo ? (
+            <Boton variante="secundaria" alTocar={aviso.corregir}>
+              {aviso.textoDeCorregir}
+            </Boton>
+          ) : null}
           <Boton
             tipo="submit"
             enviando={enviando || ruta !== null}
@@ -194,7 +207,7 @@ export function FormularioDeDeclararPago({
               (pedido !== null && pedido !== undefined && esDelPedido === "")
             }
           >
-            {textos.declararPago}
+            {aviso.activo ? aviso.textoDeRegistrarIgual : textos.declararPago}
           </Boton>
         </Pila>
       </ProveedorDeEnvioDeFormulario>

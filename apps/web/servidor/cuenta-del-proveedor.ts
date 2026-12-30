@@ -33,8 +33,7 @@ import { dependenciasDeSesion } from "./sesion";
 import { loQueSeVioDe, respuestasSobrePedidosDe } from "./respuestas-sobre-pedidos";
 
 /**
- * La cuenta del proveedor (Compras CP-2c-1): «Pagar a cuenta», «Registrar anticipo» y anular un pago o una retención. Finas a propósito (ADR-015, punto 2): la empresa y quién actúa salen de la SESIÓN, nunca del formulario ni de
- * la dirección; el proveedor, el pago, la retención y la CLAVE del intento (un UUID que fija la página al abrirse) se ligan con `.bind` y no viajan en un campo. Todo lo demás (permiso, alcance, repetición, caja) lo decide el servidor dentro
+ * La cuenta del proveedor (Compras CP-2c-1): «Pagar a cuenta», «Registrar anticipo» y anular un pago o una retención. Finas a propósito (ADR-015, punto 2): la empresa y quién actúa salen de la SESIÓN, nunca del formulario ni de la dirección; el proveedor, el pago, la retención y la CLAVE del intento (un UUID que fija la página al abrirse) se ligan con `.bind` y no viajan en un campo. Todo lo demás (permiso, alcance, repetición, caja) lo decide el servidor dentro
  * del caso de uso. Ninguna redirige: devuelven el resultado y la pantalla recarga la ficha. Leer NO escribe.
  */
 const dependencias: DependenciasDeCuentaDelProveedorWeb = {
@@ -171,12 +170,13 @@ function retencionesDe(datos: FormData): Record<string, string>[] {
 }
 
 /** La caja y el motivo solo viajan con efectivo: ausentes son `undefined` (no «vacío»). */
-function cajaDe(datos: FormData): Record<string, string> {
+function cajaDe(datos: FormData): Record<string, string | boolean> {
   const cajaId = textoOpcionalDe(datos, "cajaId");
   const motivo = textoOpcionalDe(datos, "motivoDeCaja");
   return {
     ...(cajaId === undefined || cajaId === "" ? {} : { cajaId }),
     ...(motivo === undefined || motivo === "" ? {} : { motivo }),
+    ...(datos.get("confirmaEfectivoNegativo") === "si" ? { confirmaEfectivoNegativo: true } : {}),
   };
 }
 

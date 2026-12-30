@@ -5,6 +5,6 @@
   "tipo": "DINERO",
   "estado": "CONFIRMADA",
   "decision": "Un pago a proveedores que deje la caja bajo cero avisa y no se bloquea, igual que las salidas y devoluciones.",
-  "que_cambia": "Extiende DEC-CAJ-154. Sin construir.",
+  "que_cambia": "Extiende DEC-CAJ-154. Construido 30/12: pago de factura, pago a cuenta y anticipo en efectivo avisan y dejan «Registrar igual».",
   "donde": "Dueño 29/12/2026, acta A-116, «FALTA»."
 }
