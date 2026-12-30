@@ -23,10 +23,15 @@ beforeEach(() => {
 });
 
 const formulario = (
-  cambios: Partial<{ puedeCerrar: boolean; puedeCancelarCierre: boolean }> = {},
+  cambios: Partial<{
+    puedeCerrar: boolean;
+    puedeCancelarCierre: boolean;
+    mesasAbiertas: readonly string[];
+  }> = {},
 ) => (
   <FormularioDeCierre
     conteo={CONTEO}
+    mesasAbiertas={cambios.mesasAbiertas}
     cerrar={cerrar}
     cancelarCierre={cancelarCierre}
     puedeCerrar={cambios.puedeCerrar ?? true}
@@ -66,6 +71,14 @@ describe.each([360, 390])("contar en el celular (%i px): la pantalla no se ensan
 });
 
 describe("Contar", () => {
+  it("con mesas con cuenta abierta las muestra y deja cerrar igual; sin ninguna no dice nada (DEC-CAJ-157)", async () => {
+    const { rerender } = await render(formulario({ mesasAbiertas: ["Mesa 3", "Mesa 12"] }));
+    await expect.element(page.getByText("Mesas con cuenta abierta: Mesa 3, Mesa 12")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Cerrar caja" })).toBeEnabled();
+    await rerender(formulario());
+    expect(page.getByText(/Mesas con cuenta abierta/).elements()).toHaveLength(0);
+  });
+
   it("el efectivo muestra lo esperado, una fila por denominación y las monedas; los demás medios, lo esperado y su cuenta; es accesible", async () => {
     await render(formulario());
     await expect.element(medio("Efectivo")).toBeVisible();
