@@ -74,18 +74,26 @@ describe("ficha de las pantallas de «Gastos»", () => {
       "compras.gasto.historial_de_imputacion",
       "compras.gasto.imputacion_cambio",
       "compras.gasto.motivo_del_ajuste",
+      "compras.gasto.neto_a_repartir",
       "compras.gasto.nuevo",
       "compras.gasto.periodo",
       "compras.gasto.periodo_del_gasto",
       "compras.gasto.porcentaje",
+      "compras.gasto.repartir_por",
       "compras.gasto.rubro",
+      "compras.gasto.rubro_sin_importe",
       "compras.gasto.sin_sucursal",
       "compras.gasto.suma_de_porcentajes",
       "compras.gasto.titulo_lista",
     ]);
     for (const clave of propios) {
-      const decision =
-        clave === "compras.gasto.agregar_rubro" || clave === "compras.gasto.suma_de_porcentajes"
+      const decision = [
+        "compras.gasto.repartir_por",
+        "compras.gasto.neto_a_repartir",
+        "compras.gasto.rubro_sin_importe",
+      ].includes(clave)
+        ? "DEC-COM-296"
+        : clave === "compras.gasto.agregar_rubro" || clave === "compras.gasto.suma_de_porcentajes"
           ? "DEC-COM-029"
           : clave === "compras.gasto.aviso_salida_de_caja"
             ? "DEC-COM-067"

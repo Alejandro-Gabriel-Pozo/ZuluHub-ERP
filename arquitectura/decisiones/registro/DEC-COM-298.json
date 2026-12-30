@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-298",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "DINERO",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Gasto en rubros por porcentaje: un neto y una alícuota, % por rubro (suman 100) y el servidor calcula los netos; se guardan los netos. Con alícuotas distintas se carga por importe.",
+  "que_cambia": "Construye DEC-COM-277. Centavos: mayor resto; si empatan, mayor importe. Sin migración; guardar los porcentajes pediría una columna.",
+  "donde": "src/modulos/compras/dominio/gasto.ts (renglonesConSuNeto); supuesto de la sesión sobre el dueño 29/12/2026, actas A-116 y A-117."
+}
