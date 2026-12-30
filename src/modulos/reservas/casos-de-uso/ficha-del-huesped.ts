@@ -101,7 +101,7 @@ async function crearYVincular(
 
 /**
  * La ficha para cobrarle a quien todavía no tiene cliente (DEC-RES-138): con documento argentino, la regla de siempre (`fichaDelHuespedEnTx`); sin documento o con pasaporte se crea acá con lo mínimo
- * (nombre, teléfono y correo), sin buscar por esos datos: atarle plata a la ficha de otra persona por un parecido es peor que una ficha repetida (SUPUESTO; «Vincular cliente» antes de cobrar la evita).
+ * (nombre, teléfono y correo), sin buscar por esos datos: atarle plata a la ficha de otra persona por un parecido es peor que una ficha repetida (SUPUESTO (DEC-RES-152); «Vincular cliente» antes de cobrar la evita).
  * Si el documento ya es de otra ficha no la vincula sola: la propone. Va en la transacción del cobro: si el cobro no entra, no queda ficha.
  */
 export async function fichaParaCobrarEnTx(
