@@ -7,7 +7,7 @@ import type { TxDeClientes } from "../../clientes/publico";
 import type { Auditoria } from "../../../puertos/auditoria";
 import type { CargaDeAutorizacion } from "../../../puertos/autorizacion";
 import type { Transacciones } from "../../../puertos/transacciones";
-import type { LecturaDeEstados } from "../../empresas/publico";
+import type { datosDeJornada, LecturaDeEstados } from "../../empresas/publico";
 import type { RepositorioDeBloqueos } from "../persistencia/repositorio-de-bloqueos";
 import type { RepositorioDeArmados } from "../persistencia/repositorio-de-armados";
 import type { RepositorioDeReservas } from "../persistencia/repositorio-de-reservas";
@@ -56,6 +56,8 @@ export type TxDeReservas = LecturaDeEstados &
     partes: TxDeClientes["partes"];
     /** UN producto por id, para nombrar lo que ya figura en una estadía (DEC-RES-081): nunca el catálogo. */
     productos: Pick<RepositorioDeProductos, "obtener">;
+    /** La zona y la hora de corte de la sucursal (puerto `datosDeJornada` de empresas). */
+    sucursales: Parameters<typeof datosDeJornada>[0]["sucursales"];
     auditoria: Auditoria;
     /** Quién es el actor y qué módulos tiene la empresa, leído dentro de la transacción (sin caché). */
     autorizacion: CargaDeAutorizacion;
