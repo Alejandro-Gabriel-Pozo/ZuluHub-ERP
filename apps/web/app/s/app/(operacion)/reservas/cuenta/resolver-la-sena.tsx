@@ -58,8 +58,17 @@ export async function resolverDeLaCuenta(
     const p = sena.porResolver;
     const comunes = {
       detalle: detalles.get(cobroId) ?? "",
-      propuesto: { importe: p?.propuesto ?? "", conFormato: p?.propuestoConFormato ?? "" },
+      propuesto: {
+        importe: p?.propuesto ?? "",
+        conFormato: p?.propuestoConFormato ?? "",
+        destino: p?.destino ?? "RETENCION",
+      },
       textos,
+    };
+    // Confirmar el destino propuesto es de quien cancela; el otro, de quien puede cambiarlo.
+    const sinPermisoPara = (tipo: "RETENCION" | "A_FAVOR") => {
+      const oferta = (p?.destino ?? "RETENCION") === tipo ? confirmar : cambiar;
+      return oferta.permitida ? null : oferta.motivo;
     };
     return (
       <>
@@ -76,14 +85,14 @@ export async function resolverDeLaCuenta(
             ruta,
           )}
           ofrecida={p?.retener === true}
-          sinPermiso={confirmar.permitida ? null : confirmar.motivo}
+          sinPermiso={sinPermisoPara("RETENCION")}
         />
         <HojaDeResolverLaSena
           {...comunes}
           tipo="A_FAVOR"
           accion={resolverSenaAccion.bind(null, estadiaId, cobroId, "A_FAVOR", clave.aFavor, ruta)}
           ofrecida={p?.aFavor === true}
-          sinPermiso={cambiar.permitida ? null : cambiar.motivo}
+          sinPermiso={sinPermisoPara("A_FAVOR")}
         />
         {sena.resoluciones.map((r) => (
           <HojaDeAnularLaResolucion

@@ -64,7 +64,12 @@ export type CuentaDeEstadiaParaLaPantalla = Readonly<{
       tipo: "RETENCION" | "A_FAVOR";
       importe: string;
     }>[];
-    porResolver: Readonly<{ propuesto: string; retener: boolean; aFavor: boolean }> | null;
+    porResolver: Readonly<{
+      propuesto: string;
+      destino: "RETENCION" | "A_FAVOR";
+      retener: boolean;
+      aFavor: boolean;
+    }> | null;
   }>[];
   cargos: readonly Readonly<{
     id: string;

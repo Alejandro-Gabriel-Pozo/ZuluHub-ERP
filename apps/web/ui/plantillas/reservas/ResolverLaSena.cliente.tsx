@@ -27,8 +27,8 @@ export type TextosDeResolverLaSena = Readonly<{
 type Accion = (previo: ResultadoDeHoja, datos: FormData) => Promise<ResultadoDeHoja>;
 
 /**
- * «Retener» o «Dejar a favor del cliente» la seña de una cancelada (DEC-RES-134 y 135). «Retener» abre con lo que propone la política: confirmarlo tal cual no pide motivo; otro importe, o dejar a
- * favor, sí. La clave del intento la fija la página (un doble toque es UNA sola resolución); permisos, tope y propuesta los vuelve a decidir el servidor.
+ * «Retener» o «Dejar a favor del cliente» la seña de una cancelada (DEC-RES-134 y 135). La hoja del destino que propone la política abre con ese importe: confirmarlo tal cual no pide motivo; otro
+ * importe, o el otro destino, sí. La clave del intento la fija la página (un doble toque es UNA sola resolución); permisos, tope y propuesta los vuelve a decidir el servidor.
  */
 export function HojaDeResolverLaSena({
   accion,
@@ -43,16 +43,19 @@ export function HojaDeResolverLaSena({
   tipo: "RETENCION" | "A_FAVOR";
   /** La fecha y el importe de la seña, como se ven en la lista. */
   detalle: string;
-  /** Lo que propone la política retener (texto decimal y con formato). */
-  propuesto: Readonly<{ importe: string; conFormato: string }>;
+  /** Lo que propone la política (texto decimal y con formato) y con qué destino. */
+  propuesto: Readonly<{ importe: string; conFormato: string; destino: "RETENCION" | "A_FAVOR" }>;
   textos: TextosDeResolverLaSena;
   /** En `false` no hay botón, y una hoja ya abierta sigue mostrando por qué se rechazó. */
   ofrecida: boolean;
   /** A quién pedirlo, si quien mira no puede: el botón sale apagado diciéndolo (DEC-PAN-138). */
   sinPermiso: string | null;
 }>) {
-  const inicial = tipo === "RETENCION" && /[1-9]/.test(propuesto.importe) ? propuesto.importe : "";
-  const [importe, setImporte] = useState(inicial);
+  // Lo propuesto es de un solo destino: el otro abre vacío y confirmar con él es apartarse.
+  const sugerido =
+    tipo === propuesto.destino && /[1-9]/.test(propuesto.importe) ? propuesto.importe : "";
+  const [importe, setImporte] = useState(sugerido);
+  const comoSePropone = sugerido !== "" && importe === sugerido;
   const boton = tipo === "RETENCION" ? textos.retener : textos.dejarAFavor;
   if (sinPermiso !== null) {
     return ofrecida ? (
@@ -71,14 +74,16 @@ export function HojaDeResolverLaSena({
       botonDeConfirmar={boton}
       tono="neutro"
       sinAbrir={!ofrecida}
-      motivoOpcional={tipo === "RETENCION" && importe === propuesto.importe}
+      motivoOpcional={comoSePropone}
       titulo={textos.titulo}
       textos={{ cancelar: textos.cancelar, cerrar: textos.cerrar }}
       sinConexion={textos.sinConexion}
       campo={({ valor, alCambiar }) => (
         <>
           <Texto>{detalle}</Texto>
-          <Texto variante="suave">{`${textos.propuesto}: ${textos.retener} ${propuesto.conFormato}`}</Texto>
+          <Texto variante="suave">{`${textos.propuesto}: ${
+            propuesto.destino === "RETENCION" ? textos.retener : textos.dejarAFavor
+          } ${propuesto.conFormato}`}</Texto>
           <CampoImporte
             dato="importe-de-resolucion-de-sena"
             etiqueta={textos.importe}

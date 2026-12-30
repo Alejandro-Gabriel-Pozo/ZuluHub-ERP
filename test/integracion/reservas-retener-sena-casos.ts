@@ -250,7 +250,7 @@ export function casosDeRetenerLaSena(): void {
         return { porResolver: c?.porResolver, resoluciones: c?.resoluciones };
       };
       expect(await enLaCuenta()).toEqual({
-        porResolver: { propuesto: "100.00", retener: true, aFavor: true },
+        porResolver: { propuesto: "100.00", destino: "RETENCION", retener: true, aFavor: true },
         resoluciones: [],
       });
       const pedido = {
@@ -293,7 +293,7 @@ export function casosDeRetenerLaSena(): void {
         anularLaResolucionDeSena(dePantalla, e.gerente, e.sucursal, anulacionPedida);
       expect((await Promise.all([anular(), anular()])).map((r) => r.ok)).toEqual([true, true]);
       expect(await enLaCuenta()).toEqual({
-        porResolver: { propuesto: "100.00", retener: true, aFavor: true },
+        porResolver: { propuesto: "100.00", destino: "RETENCION", retener: true, aFavor: true },
         resoluciones: [],
       });
     });

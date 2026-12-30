@@ -3,6 +3,7 @@ import { exigirAccion } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import {
   importeATexto,
+  importeCero,
   importeDesdeTexto,
   importesIguales,
   restar,
@@ -27,7 +28,7 @@ import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
-import { propuestaDeRetencion, type TipoDeResolucion } from "./propuesta-de-sena";
+import { propuestaDeLaSena, type TipoDeResolucion } from "./propuesta-de-sena";
 import type { RetencionDeSenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
 
@@ -81,8 +82,8 @@ const importeValido = (importe: ImporteJson): Importe | null => {
 
 /**
  * Qué se hace con la seña de una cancelada o no presentada, además de devolverla: RETENER (penalidad en la cuenta del cliente, imputada a la seña) o DEJARLA A FAVOR (no mueve nada: deja de estar
- * pendiente). El sistema propone según la política y la persona confirma (DEC-RES-135): retener exactamente lo propuesto pide solo `estadias.cancelar`; apartarse pide además
- * `estadias.cambiar_destino_de_sena` y un motivo. Dejar a favor es apartarse (SUPUESTO (DEC-RES-150)) y pide un cliente identificado. Todo junto o nada; una vigente por cobro y tipo.
+ * pendiente). El sistema propone según la política y la persona confirma (DEC-RES-135): registrar exactamente lo propuesto (retener o dejar a favor, según el tramo) pide solo `estadias.cancelar`; apartarse pide además
+ * `estadias.cambiar_destino_de_sena` y un motivo. Dejar a favor pide un cliente identificado. Todo junto o nada; una vigente por cobro y tipo.
  */
 export function armarResolverSenaDeEstadia<Tx extends TxDeReservas, E>(
   d: DependenciasDeResolucionDeSena<Tx, E>,
@@ -159,8 +160,10 @@ export function armarResolverSenaDeEstadia<Tx extends TxDeReservas, E>(
             importeDesdeTexto(ARS, cobro.aFavor.monto),
           );
           if (importe.unidades > libre.unidades) return err("IMPORTE_SUPERA_LA_SENA");
-          const propuesto = await propuestaDeRetencion(tx, contexto, estadia, libre);
-          if (entrada.tipo === "A_FAVOR" || !importesIguales(importe, propuesto)) {
+          const sugerido = await propuestaDeLaSena(tx, contexto, estadia, cobro, libre);
+          // De este tipo, lo propuesto es eso solo si es el destino del tramo; si no, cero.
+          const propuesto = sugerido.destino === entrada.tipo ? sugerido.importe : importeCero(ARS);
+          if (!importesIguales(importe, propuesto)) {
             const cambia = await exigir("estadias.cambiar_destino_de_sena");
             if (!cambia.ok) return cambia;
             if (motivo === null) return err("MOTIVO_INVALIDO");

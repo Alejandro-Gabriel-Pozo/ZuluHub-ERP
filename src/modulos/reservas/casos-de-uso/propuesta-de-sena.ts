@@ -1,12 +1,17 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import type { Importe } from "../../../primitivas/dinero/importe";
+import {
+  importeDesdeJson,
+  sumar,
+  type Importe,
+  type ImporteJson,
+} from "../../../primitivas/dinero/importe";
 import { horaDelDiaDesdeTexto, minutosDelDia } from "../../../primitivas/tiempo/hora-del-dia";
 import { inicioDelDiaEnArgentina } from "../../../primitivas/tiempo/instante-en-argentina";
-import { POLITICA_DE_CANCELACION_DE_FABRICA, retencionPropuesta } from "../dominio/cancelacion";
+import { propuestaDeCancelacion, type DestinoDeLoNoDevuelto } from "../dominio/cancelacion";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import type { TxDeReservas } from "./contrato";
 
-export type TipoDeResolucion = "RETENCION" | "A_FAVOR";
+export type TipoDeResolucion = DestinoDeLoNoDevuelto;
 
 const HORA_EN_MS = 60 * 60 * 1000;
 
@@ -28,16 +33,21 @@ async function horasDeAviso(
   return (entrada - cancelada.getTime()) / HORA_EN_MS;
 }
 
-/** Lo que el sistema propone retener de lo que queda de una seña. Lo usan la pantalla (para mostrarlo) y el caso de uso (para saber si la persona se aparta): una sola cuenta. */
-export async function propuestaDeRetencion(
+/** Lo que el sistema propone con lo que queda de una seña, y adónde va. Lo usan la pantalla (para mostrarlo) y el caso de uso (para saber si la persona se aparta): una sola cuenta. */
+export async function propuestaDeLaSena(
   tx: TxDeReservas,
   contexto: ContextoOperativo,
   estadia: Estadia,
+  sena: Readonly<{ total: ImporteJson; retenido: ImporteJson; aFavor: ImporteJson }>,
   libre: Importe,
-): Promise<Importe> {
-  return retencionPropuesta(
-    POLITICA_DE_CANCELACION_DE_FABRICA,
+): Promise<Readonly<{ importe: Importe; destino: TipoDeResolucion }>> {
+  return propuestaDeCancelacion(
+    await tx.politicasDeCancelacion.tramosDeLaEstadia(contexto.empresaId, estadia.id),
     await horasDeAviso(tx, contexto, estadia),
-    libre,
+    {
+      total: importeDesdeJson(sena.total),
+      yaResuelto: sumar(importeDesdeJson(sena.retenido), importeDesdeJson(sena.aFavor)),
+      libre,
+    },
   );
 }

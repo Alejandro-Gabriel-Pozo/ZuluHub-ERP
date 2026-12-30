@@ -37,12 +37,13 @@ const hoja = (
   accion: ReturnType<typeof envio>,
   tipo: "RETENCION" | "A_FAVOR" = "RETENCION",
   sinPermiso: string | null = null,
+  destino: "RETENCION" | "A_FAVOR" = "RETENCION",
 ) => (
   <HojaDeResolverLaSena
     accion={accion}
     tipo={tipo}
     detalle="26/12 · $ 100,00"
-    propuesto={{ importe: "100.00", conFormato: "$ 100,00" }}
+    propuesto={{ importe: "100.00", conFormato: "$ 100,00", destino }}
     textos={TEXTOS}
     ofrecida
     sinPermiso={sinPermiso}
@@ -82,6 +83,19 @@ describe("resolver la seña de una cancelada", () => {
     await expect
       .element(page.getByRole("dialog").getByRole("button", { name: "Dejar a favor del cliente" }))
       .toBeDisabled();
+  });
+
+  it("si la política propone dejar a favor, confirmarlo no pide motivo", async () => {
+    const accion = envio();
+    await render(hoja(accion, "A_FAVOR", null, "A_FAVOR"));
+    await userEvent.click(boton("Dejar a favor del cliente"));
+    await userEvent.click(
+      page.getByRole("dialog").getByRole("button", { name: "Dejar a favor del cliente" }),
+    );
+    await vi.waitFor(() => {
+      expect(accion).toHaveBeenCalledTimes(1);
+    });
+    expect(accion.mock.calls[0]?.[1].get("importe")).toBe("100.00");
   });
 
   it("sin permiso el botón va apagado y dice a quién pedírselo", async () => {

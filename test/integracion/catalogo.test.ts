@@ -335,6 +335,8 @@ const TABLAS_DE_NEGOCIO = [
   "devolucion_de_cobro_de_reserva", // 0310
   "resolucion_de_sena", // 0312
   "anulacion_de_resolucion_de_sena", // 0312
+  "politica_de_cancelacion", // 0313
+  "tramo_de_cancelacion", // 0313
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
@@ -755,6 +757,8 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "devolucion_de_cobro_de_reserva:SELECT", // 0310
           "resolucion_de_sena:SELECT", // 0312
           "anulacion_de_resolucion_de_sena:SELECT", // 0312
+          "politica_de_cancelacion:SELECT", // 0313
+          "tramo_de_cancelacion:SELECT", // 0313
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
@@ -3163,6 +3167,16 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "anulado_por",
             "anulado_en",
           ].map((c) => `anulacion_de_resolucion_de_sena.${c}`),
+          ...["id", "empresa_id", "sucursal_id", "texto", "creada_por"].map(
+            (c) => `politica_de_cancelacion.${c}`,
+          ),
+          ...[
+            "empresa_id",
+            "politica_id",
+            "horas_antes",
+            "porcentaje_que_devuelve",
+            "destino_de_lo_no_devuelto",
+          ].map((c) => `tramo_de_cancelacion.${c}`),
           // 0172: Reservas (bloqueos y su ocupación de agenda)
           ...[
             "id",

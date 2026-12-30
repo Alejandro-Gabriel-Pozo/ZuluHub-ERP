@@ -22,7 +22,7 @@ import { cargarEstadosDeLaEmpresa } from "../../empresas/publico";
 import { ES_UUID, hoyDelPedido } from "../casos-de-uso/comun";
 import type { DependenciasDeReservas, TxDeReservas } from "../casos-de-uso/contrato";
 import type { ErrorDeReservas } from "../casos-de-uso/errores";
-import { propuestaDeRetencion, type TipoDeResolucion } from "../casos-de-uso/propuesta-de-sena";
+import { propuestaDeLaSena, type TipoDeResolucion } from "../casos-de-uso/propuesta-de-sena";
 import type { Cargo, Cuenta } from "../persistencia/repositorio-de-cuenta";
 import type { Estadia } from "../persistencia/repositorio-de-estadias";
 import {
@@ -80,7 +80,12 @@ type ResolucionDeUnCobro = Readonly<{
   /** Las retenciones y los «a favor» vigentes de la seña. */
   resoluciones: readonly Readonly<{ id: string; tipo: TipoDeResolucion; importe: string }>[];
   /** Con una cancelada o no presentada: lo que falta resolver, lo propuesto retener y qué se ofrece. `null` si no hay nada que resolver. */
-  porResolver: Readonly<{ propuesto: string; retener: boolean; aFavor: boolean }> | null;
+  porResolver: Readonly<{
+    propuesto: string;
+    destino: TipoDeResolucion;
+    retener: boolean;
+    aFavor: boolean;
+  }> | null;
 }>;
 
 export async function loDelCliente(
@@ -267,8 +272,8 @@ async function cobrosConSuOferta(
     const retener = !vigente("RETENCION");
     const aFavor = clienteIdentificado && !vigente("A_FAVOR");
     if (!retener && !aFavor) return null;
-    const propuesto = await propuestaDeRetencion(tx, contexto, estadia, libre);
-    return { propuesto: importeATexto(propuesto), retener, aFavor };
+    const { importe, destino } = await propuestaDeLaSena(tx, contexto, estadia, c, libre);
+    return { propuesto: importeATexto(importe), destino, retener, aFavor };
   };
   const porResolver = new Map<string, ResolucionDeUnCobro["porResolver"]>();
   // De a una: la transacción no admite consultas a la vez.
