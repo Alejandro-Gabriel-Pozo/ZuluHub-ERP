@@ -135,7 +135,6 @@ export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>
   diferencia_estado_ck: "NO_TRADUCIDA",
   diferencia_id_empresa_uk: "NO_TRADUCIDA",
   diferencia_inmutable: "NO_TRADUCIDA",
-  diferencia_iva_parcial: "FACTURA_CON_CREDITO_FISCAL_PARCIAL",
   diferencia_linea_de_comprobante_fkey: "NO_TRADUCIDA",
   diferencia_linea_de_recepcion_fkey: "NO_TRADUCIDA",
   diferencia_motivo_ck: "NO_TRADUCIDA",
