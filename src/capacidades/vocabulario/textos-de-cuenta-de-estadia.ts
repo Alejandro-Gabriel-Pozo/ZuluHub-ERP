@@ -37,6 +37,20 @@ export const TEXTOS_DE_CUENTA_DE_ESTADIA = {
   },
   "reservas.cuenta.pasar": texto("Pasar las noches a la cuenta", { decision: "DEC-RES-063" }),
   "reservas.cuenta.devuelto": texto("Devuelto", { decision: "DEC-RES-134" }),
+  // Los dos de «Registrar cobro» sin cliente (SUPUESTO (DEC-RES-153)); van acá porque el catálogo de Reservas está en su tope de largo.
+  "reservas.error.ficha_con_ese_documento": {
+    ...texto("Ya hay una ficha con ese documento. Usá «Vincular cliente».", {
+      decision: "DEC-RES-153",
+    }),
+    largoMaximo: 120,
+  },
+  "reservas.error.clientes_distintos": {
+    ...texto(
+      "Las habitaciones de esta reserva tienen clientes distintos. Vinculá el de esta antes de cobrar.",
+      { decision: "DEC-RES-153" },
+    ),
+    largoMaximo: 120,
+  },
   "reservas.sena.titulo": texto("Seña de la reserva cancelada", { decision: "DEC-RES-134" }),
   "reservas.sena.retener": texto("Retener", { decision: "DEC-RES-134" }),
   "reservas.sena.dejar_a_favor": texto("Dejar a favor del cliente", { decision: "DEC-RES-134" }),

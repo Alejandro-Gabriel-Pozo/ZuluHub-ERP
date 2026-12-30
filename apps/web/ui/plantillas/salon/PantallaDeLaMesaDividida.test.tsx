@@ -1,3 +1,4 @@
+import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
@@ -80,6 +81,7 @@ const catalogo = {
   secciones: [],
   productos,
   textos: textosDeLaVenta(),
+  textosDeCero: textosDeCobrar(),
   cotizar: vi.fn(() =>
     Promise.resolve({ ok: true as const, dato: { total: ARS("800.00"), lineas: [] } }),
   ),
