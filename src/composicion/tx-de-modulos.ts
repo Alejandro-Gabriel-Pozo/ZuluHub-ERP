@@ -48,6 +48,7 @@ import { armarTxDeSaldos } from "./libro-de-saldos";
 import { crearRepositoriosDeProduccion } from "../modulos/produccion/publico";
 import { crearRepositoriosDeStock } from "../modulos/stock/publico";
 import { crearRepositoriosDeVentas, type SaldadoDeVentas } from "../modulos/ventas/publico";
+import { armarNotaDeCreditoPendiente } from "./facturacion-de-la-cobranza";
 import { armarLecturasDeLaVentaSaldada, armarSaldadoDeVentas } from "./saldado-de-ventas";
 
 /**
@@ -92,6 +93,7 @@ export type PiezasDeModulosEnTx = ReturnType<typeof crearRepositoriosDeCatalogo>
   Readonly<{ ticketsConComprobanteCargado: TicketsConComprobanteCargado }> &
   /** Con qué se saldó cada venta a cuenta (ventas lo usa para facturar y para mostrar el estado). */
   Readonly<{ saldadoDeVentas: SaldadoDeVentas }> &
+  Readonly<{ notaDeCreditoPendiente: ReturnType<typeof armarNotaDeCreditoPendiente> }> &
   /** Lo que «Comprobantes de venta cargados» lee de fiscal (CVC-2b y 2c): los puntos del sistema ACTIVOS (DEC-CVC-014), las letras del emisor en una fecha y el tope de consumidor final. */
   PiezasDeFiscalParaVentaSinEmision;
 
@@ -126,6 +128,7 @@ export function armarPiezasDeModulosEnTx(
     ...armarPiezasDeFiscalParaVentaSinEmision(db),
     ticketsConComprobanteCargado: armarTicketsConComprobanteCargado(db),
     saldadoDeVentas: armarSaldadoDeVentas(db),
+    notaDeCreditoPendiente: armarNotaDeCreditoPendiente(db),
   };
 }
 

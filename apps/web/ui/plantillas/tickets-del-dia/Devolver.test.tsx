@@ -281,6 +281,15 @@ describe("«Devolver» en la ficha del ticket", () => {
     expect(page.getByRole("dialog").elements()).toHaveLength(0);
   });
 
+  it("la ficha dice «Nota de crédito pendiente» solo cuando el servidor lo marca (DEC-CAJ-177)", async () => {
+    const pantalla = await render(armar(HOJA).elemento(FICHA));
+    expect(page.getByText("Nota de crédito pendiente").elements()).toHaveLength(0);
+    await pantalla.unmount();
+    await render(armar(HOJA).elemento({ ...FICHA, notaDeCreditoPendiente: true }));
+    await expect.element(page.getByText("Nota de crédito pendiente")).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+  });
+
   it("C2: sin el permiso la casilla «Devolver sin nota de crédito» no está; con el permiso aparece desmarcada y sin marcar el pedido no la lleva; es accesible", async () => {
     const sin = armar(HOJA);
     const pantalla = await render(sin.elemento(FICHA));

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useId } from "react";
 import type { ErrorPublico, Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
+import { EstadoDeLaFicha } from "./EstadoDeLaFicha";
 import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { VolverConPalabra } from "../../componentes/VolverConPalabra";
@@ -127,7 +128,6 @@ export function FichaDelTicket({
       />
     );
   }
-
   const estado = estadoEscrito(ficha);
   const textoDelEstadoEscrito = textoDelEstado(ficha, textos);
   // Sin permiso para devolver (DEC-PAN-138), el motivo se escribe UNA vez, en el primer botón apagado que haya, y los demás se describen con él.
@@ -175,28 +175,17 @@ export function FichaDelTicket({
         }
       >
         {huboRechazo && estaAnulado ? <Aviso tono="peligro">{textos.noPermitido}</Aviso> : null}
+        {ficha.notaDeCreditoPendiente && (
+          <Aviso tono="aviso">{textos.notaDeCreditoPendiente}</Aviso>
+        )}
         {aOcultos.length === 0 ? null : (
           <Aviso tono="aviso">{avisoDeStockAOcultos(aOcultos)}</Aviso>
         )}
-        {estaAnulado && ficha.anulacion !== null ? (
-          <Aviso tono="info" titulo={textoDelEstadoEscrito}>
-            <span data-motivo-anulado>{ficha.anulacion.motivo}</span>
-            {ficha.anulacion.hechaPor === null ? null : (
-              <span className={estilos["suave"]}> {ficha.anulacion.hechaPor}</span>
-            )}
-            <span className={estilos["suave"]}>
-              {" "}
-              {fechaYHoraParaMostrar(ficha.anulacion.hechaEn)}
-            </span>
-          </Aviso>
-        ) : (
-          <Aviso
-            tono={estado === "COBRADO" || estado === "COBRADO_Y_FACTURADO" ? "exito" : "info"}
-            titulo={textoDelEstadoEscrito}
-          >
-            {null}
-          </Aviso>
-        )}
+        <EstadoDeLaFicha
+          anulacion={estaAnulado ? ficha.anulacion : null}
+          estado={estado}
+          titulo={textoDelEstadoEscrito}
+        />
         <div>
           <p className={estilos["jornada"]}>{jornadaParaMostrar(ficha.fechaNegocio)}</p>
           <p className={estilos["suave"]}>{fechaYHoraParaMostrar(ficha.emitidoEn)}</p>

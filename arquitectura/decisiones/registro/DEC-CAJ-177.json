@@ -1,0 +1,10 @@
+{
+  "id": "DEC-CAJ-177",
+  "fecha": "2026-12-30",
+  "quien": "sesión",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "La ficha del ticket dice «Nota de crédito pendiente» cuando está facturado y ya volvió más plata de la que cubren sus notas de crédito autorizadas.",
+  "que_cambia": "SUPUESTO de dónde y cuándo mostrarlo (punto 39); el texto es el ya aprobado en Compras. Revertir: un PR.",
+  "donde": "autorizaciones-del-dueno.md, A-113 punto 39; DEC-CAJ-165; apps/web ficha del ticket"
+}
