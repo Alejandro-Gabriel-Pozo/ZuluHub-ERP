@@ -90,6 +90,13 @@ const DE_LA_DIFERENCIA: FuenteDeTexto = {
     "Pedernal-docs, brief `PR-COM-02b-motivo-de-la-diferencia-en-pantalla.md` de Compras y maqueta `compras-motivo-de-la-diferencia.html` (10-ux-ui) (commit c430ba2); DEC-COM-175",
 };
 
+const DE_SIN_DATOS_FISCALES: FuenteDeTexto = {
+  decidio:
+    "el dueño, 29/12/2026 (DEC-COM-272): lo cargado sin datos fiscales confirmados va marcado «Datos fiscales sin confirmar», queda en pendientes y se confirma después; el botón y la lista vacía van a su hoja",
+  donde:
+    "Pedernal-docs, acta del dueño A-116 punto 50 (29/12/2026); arquitectura/decisiones/registro/DEC-COM-272.json",
+};
+
 export const FICHA_DE_FACTURAS = {
   archivos: [
     "apps/web/ui/plantillas/compras/CampoDelMotivoDeLaDiferencia.cliente.tsx",
@@ -125,20 +132,41 @@ export const FICHA_DE_FACTURAS = {
     "apps/web/ui/plantillas/compras/facturas/HistorialDeLaFactura.tsx",
     "apps/web/ui/plantillas/compras/facturas/modelo-del-historial.ts",
     "apps/web/ui/plantillas/compras/facturas/textos-del-historial.ts",
+    "apps/web/app/s/app/(operacion)/compras/facturas/sin-confirmar/page.tsx",
+    "apps/web/app/s/app/acciones-de-datos-fiscales.ts",
+    "apps/web/servidor/datos-fiscales.ts",
+    "src/composicion/datos-fiscales-web.ts",
+    "apps/web/ui/plantillas/compras/sin-confirmar/PantallaDeSinConfirmar.tsx",
+    "apps/web/ui/plantillas/compras/sin-confirmar/ConfirmarDatosFiscales.cliente.tsx",
+    "apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts",
   ],
   rutas: [
     "/compras/facturas",
     "/compras/facturas/nueva",
     "/compras/facturas/[id]",
     "/compras/facturas/[id]/conciliar",
+    "/compras/facturas/sin-confirmar",
   ],
   accesos: {
     "/compras/facturas": "comprobantes_de_proveedor.ver",
     "/compras/facturas/nueva": "comprobantes_de_proveedor.registrar",
     "/compras/facturas/[id]": "comprobantes_de_proveedor.ver",
     "/compras/facturas/[id]/conciliar": "conciliaciones.conciliar",
+    "/compras/facturas/sin-confirmar": "compras.corregir",
   },
   botones: [
+    {
+      id: "ver-sin-datos-fiscales",
+      texto: "compras.sin_datos_fiscales.titulo",
+      hace: { navega: "/compras/facturas/sin-confirmar" },
+      sinPermiso: "AUSENTE",
+    },
+    {
+      id: "confirmar-datos-fiscales",
+      texto: "compras.sin_datos_fiscales.boton",
+      hace: { envia: "compras.corregir" },
+      sinPermiso: "AUSENTE",
+    },
     {
       id: "cargar-factura",
       texto: "compras.factura.cargar_factura",
@@ -229,6 +257,18 @@ export const FICHA_DE_FACTURAS = {
     ERROR: "compras.error.sin_permiso",
   },
   textos: {
+    "compras.sin_datos_fiscales.titulo": {
+      usos: ["apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts"],
+      fuente: DE_SIN_DATOS_FISCALES,
+    },
+    "compras.sin_datos_fiscales.boton": {
+      usos: ["apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts"],
+      fuente: DE_SIN_DATOS_FISCALES,
+    },
+    "compras.sin_datos_fiscales.vacio": {
+      usos: ["apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts"],
+      fuente: DE_SIN_DATOS_FISCALES,
+    },
     "compras.factura.cargada_por": {
       usos: [`${USO}textos-del-historial.ts`, "fila de quién cargó la factura, en el historial"],
       fuente: DEL_HISTORIAL,

@@ -2942,6 +2942,45 @@
       "decision": "DEC-COM-233"
     }
   },
+  "compras.sin_datos_fiscales.titulo": {
+    "porDefecto": "Datos fiscales sin confirmar",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts",
+        "nombre": "textosDeSinConfirmar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-272"
+    }
+  },
+  "compras.sin_datos_fiscales.boton": {
+    "porDefecto": "Confirmar datos fiscales",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts",
+        "nombre": "textosDeSinConfirmar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-272"
+    }
+  },
+  "compras.sin_datos_fiscales.vacio": {
+    "porDefecto": "No hay comprobantes pendientes.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/compras/sin-confirmar/textos-de-sin-confirmar.ts",
+        "nombre": "textosDeSinConfirmar"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-COM-272"
+    }
+  },
   "compras.gasto_por_rubro.titulo": {
     "porDefecto": "Gasto por rubro y sucursal",
     "usos": [

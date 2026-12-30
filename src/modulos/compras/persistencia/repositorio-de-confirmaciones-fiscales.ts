@@ -1,6 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import type { EmpresaId, PersonaId } from "../../../primitivas/identificadores/marca";
 import type { ComprasDb } from "./esquema";
+import { comprobanteEnElAlcance } from "./alcance-de-comprobantes";
 
 export type ConfirmacionFiscal = Readonly<{
   comprobanteId: string;
@@ -21,8 +22,26 @@ export type AltaDeConfirmacionFiscal = Readonly<{
 }>;
 
 /** Las confirmaciones de los datos fiscales de una factura (0335): solo alta y lectura; la factura no se toca. */
+export type ComprobanteSinConfirmar = Readonly<{
+  comprobanteId: string;
+  proveedor: string;
+  tipo: string | null;
+  puntoDeVenta: number | null;
+  numero: number | null;
+  fecha: string | null;
+  /** El IVA del papel: el que puede volverse crédito al confirmar. */
+  iva: string;
+}>;
+
 export interface RepositorioDeConfirmacionesFiscales {
   de(empresa: EmpresaId, comprobanteId: string): Promise<ConfirmacionFiscal | null>;
+  /** Los comprobantes vigentes cargados sin datos fiscales y todavía sin confirmar, los más viejos primero, solo los del alcance de quien pide. */
+  pendientes(
+    empresa: EmpresaId,
+    sucursales: "TODAS" | readonly string[],
+    personaId: string | null,
+    limite: number,
+  ): Promise<readonly ComprobanteSinConfirmar[]>;
   /** `false` si ya había una confirmación de ese comprobante o esa clave. */
   insertar(empresa: EmpresaId, alta: AltaDeConfirmacionFiscal): Promise<boolean>;
 }
@@ -53,6 +72,48 @@ export function crearRepositorioDeConfirmacionesFiscales(
             periodo: f.periodo,
             confirmadoPor: f.confirmado_por,
           };
+    },
+    async pendientes(empresa, sucursales, personaId, limite) {
+      if (sucursales !== "TODAS" && sucursales.length === 0) return [];
+      let consulta = db
+        .selectFrom("comprobante_de_proveedor as c")
+        .select([
+          "c.id",
+          "c.proveedor_razon_social",
+          "c.tipo",
+          "c.punto_de_venta",
+          "c.numero",
+          sql<string | null>`c.fecha_del_comprobante::text`.as("fecha"),
+          sql<string>`c.iva::text`.as("iva"),
+        ])
+        .where("c.empresa_id", "=", empresa)
+        .where("c.datos_fiscales_sin_confirmar", "=", true)
+        .where("c.estado", "=", "REGISTRADO")
+        .where(({ not, exists, selectFrom }) =>
+          not(
+            exists(
+              selectFrom("confirmacion_fiscal_de_comprobante as f")
+                .select("f.comprobante_id")
+                .whereRef("f.empresa_id", "=", "c.empresa_id")
+                .whereRef("f.comprobante_id", "=", "c.id"),
+            ),
+          ),
+        )
+        .orderBy("c.fecha_del_comprobante")
+        .orderBy("c.id")
+        .limit(limite);
+      if (sucursales !== "TODAS")
+        consulta = consulta.where(comprobanteEnElAlcance(sucursales, personaId));
+      const filas = await consulta.execute();
+      return filas.map((f) => ({
+        comprobanteId: f.id,
+        proveedor: f.proveedor_razon_social,
+        tipo: f.tipo,
+        puntoDeVenta: f.punto_de_venta,
+        numero: f.numero,
+        fecha: f.fecha,
+        iva: f.iva,
+      }));
     },
     async insertar(empresa, alta) {
       const r = await db

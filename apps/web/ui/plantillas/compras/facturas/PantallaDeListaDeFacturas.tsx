@@ -1,6 +1,6 @@
 import { EnlaceDeAccion } from "../../../componentes/EnlaceDeAccion";
 import { PaginaSiguiente } from "../../../patrones/PaginaSiguiente";
-import { RUTA_DE_CARGAR_FACTURA } from "../rutas-de-compras";
+import { RUTA_DE_CARGAR_FACTURA, RUTA_DE_SIN_CONFIRMAR } from "../rutas-de-compras";
 import { armarLaListaDeFacturas, type ListaDeFacturasParaLaPantalla } from "./modelo-de-facturas";
 import type { TextosDeFacturas } from "./textos-de-facturas";
 import estilos from "../Compras.module.css";
@@ -10,6 +10,8 @@ export type PropsDePantallaDeListaDeFacturas = Readonly<{
   textos: TextosDeFacturas;
   /** La persona puede cargar una factura (`comprobantes_de_proveedor.registrar`): sin permiso no hay enlace. Solo ayuda: la pantalla de destino y su acción vuelven a pedir el permiso. */
   puedeCargar?: boolean;
+  /** El rótulo del enlace a lo cargado sin datos fiscales confirmados; solo viene si hay algo y la persona puede confirmarlo. */
+  sinConfirmar?: string | undefined;
 }>;
 
 /**
@@ -21,6 +23,7 @@ export function PantallaDeListaDeFacturas({
   lista,
   textos,
   puedeCargar = false,
+  sinConfirmar,
 }: PropsDePantallaDeListaDeFacturas) {
   const armada = armarLaListaDeFacturas(lista, textos);
   return (
@@ -28,6 +31,11 @@ export function PantallaDeListaDeFacturas({
       {puedeCargar ? (
         <EnlaceDeAccion href={RUTA_DE_CARGAR_FACTURA}>{textos.cargarFactura}</EnlaceDeAccion>
       ) : null}
+      {sinConfirmar === undefined ? null : (
+        <EnlaceDeAccion href={RUTA_DE_SIN_CONFIRMAR} variante="secundaria">
+          {sinConfirmar}
+        </EnlaceDeAccion>
+      )}
       {armada.vacio === null ? (
         <ul className={estilos["lista"]}>
           {armada.filas.map((fila) => (

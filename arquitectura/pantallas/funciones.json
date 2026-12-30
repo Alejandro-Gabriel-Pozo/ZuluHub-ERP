@@ -869,9 +869,13 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/compras/recepciones"
     },
+    "compras.comprobantesSinConfirmar": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/compras/facturas/sin-confirmar"
+    },
     "compras.confirmarDatosFiscales": {
       "estado": "CON_PANTALLA",
-      "ruta": "web:/s/app/compras/facturas/[id]"
+      "ruta": "web:/s/app/compras/facturas/sin-confirmar"
     },
     "compras.corregirCompra": {
       "estado": "CON_PANTALLA",

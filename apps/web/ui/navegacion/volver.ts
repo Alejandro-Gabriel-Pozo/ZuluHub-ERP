@@ -75,6 +75,7 @@ export const VUELVE_A: Readonly<Record<string, string>> = {
   "/compras/facturas/[id]/notas/nueva": "/compras/facturas/[id]/notas",
   "/compras/facturas/[id]/reemplazar": "/compras/facturas/[id]",
   "/compras/facturas/nueva": "/compras/facturas",
+  "/compras/facturas/sin-confirmar": "/compras/facturas",
   "/compras/gastos/[id]/ajustar": "/compras/gastos/[id]",
   "/compras/gastos/nuevo": "/compras/gastos",
   "/compras/nueva": "/compras",
