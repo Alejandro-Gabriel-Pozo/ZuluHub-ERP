@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { ParaRevisarEnLaPantalla } from "../../../../../src/composicion/para-revisar-web";
 import { fechaYHoraParaMostrar } from "../../../../../src/primitivas/tiempo/instante-para-mostrar";
 import { Aviso } from "../../componentes/Aviso";
 import { FiltroDeParaRevisar } from "./FiltroDeParaRevisar.cliente";
@@ -8,11 +7,24 @@ import { RUTA_DE_PARA_REVISAR } from "./ruta-de-para-revisar";
 import type { TextosDeParaRevisar } from "./textos-de-para-revisar";
 import estilos from "./ParaRevisar.module.css";
 
+/** Lo que entrega el servidor (`para-revisar-web.ts`), en la forma que la pantalla dibuja. */
+type PaginaParaDibujar = Readonly<{
+  filas: readonly Readonly<{
+    id: string;
+    tipo: keyof TextosDeParaRevisar["tipos"];
+    persona: string | null;
+    cuando: string;
+    detalle: string | null;
+    ticket: number | null;
+  }>[];
+  siguiente: string | null;
+}>;
+
 export type PropsDePantallaDeParaRevisar = Readonly<{
   sucursales: readonly Readonly<{ id: string; nombre: string }>[];
   sucursalId: string;
   /** `null`: no hay página que mostrar (sin sucursal elegida, o el servidor la rechazó). */
-  pagina: ParaRevisarEnLaPantalla | null;
+  pagina: PaginaParaDibujar | null;
   /** El rechazo del servidor, ya dibujado. */
   error?: ReactNode;
   textos: TextosDeParaRevisar;

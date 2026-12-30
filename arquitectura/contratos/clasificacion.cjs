@@ -93,6 +93,7 @@ const MODULOS_DE_NEGOCIO = [
   "fiscal",
   "identidad",
   "listas",
+  "revision",
   "marcas",
   "planes",
   "portal",
