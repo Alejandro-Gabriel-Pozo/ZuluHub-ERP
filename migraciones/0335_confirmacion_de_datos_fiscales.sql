@@ -1,7 +1,7 @@
 -- 0335_confirmacion_de_datos_fiscales: «confirmar» una factura que se cargó con los datos fiscales sin confirmar (0333; DEC-COM-272): quién, cuándo, con qué condición y qué crédito fiscal se toma. La factura NO se toca.
 -- ADITIVA: una tabla nueva. No cambia ni borra ningún dato.
 --  * Solo inserción (ni el dueño la modifica ni la borra); una sola confirmación por comprobante; la clave de idempotencia es única por empresa.
---  * El crédito entra en el MES DE LA CONFIRMACIÓN (`periodo`, que la base deriva de `confirmado_en` en hora de Argentina; la aplicación no escribe ninguno de los dos), no en el de la factura: no se mete crédito en un libro ya usado (SUPUESTO, pendiente del dueño y del contador).
+--  * El crédito entra en el MES DE LA CONFIRMACIÓN (`periodo`, que la base deriva de `confirmado_en` en hora de Argentina; la aplicación no escribe ninguno de los dos), no en el de la factura: no se mete crédito en un libro ya usado (SUPUESTO (DEC-COM-292), pendiente del dueño y del contador).
 --  * No recalcula el costo del stock: se corrige a mano («Corregir»).
 --  * Aislamiento: RLS forzada por empresa. Privilegios mínimos: la aplicación lee e inserta por columna.
 -- Reversión aparte: `migraciones/reversiones/0335_revertir_confirmacion_de_datos_fiscales.sql` (FRENA si hay confirmaciones).
