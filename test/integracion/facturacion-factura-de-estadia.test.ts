@@ -430,7 +430,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     await m.dueno.query(
       `insert into ajuste_de_perilla (tenant_id, empresa_id, perilla, numero, valor, vigente_desde, motivo, asignado_por, creado_en)
        select tenant_id, id, 'cobro_de_senas', 1, '1', $2, 'prueba', 'prueba', $2 from empresa where id = $1
-       on conflict do nothing`,
+         and not exists (select 1 from ajuste_de_perilla x where x.empresa_id = $1 and x.perilla = 'cobro_de_senas')`,
       [p.e.empresa, "2020-01-01T00:00:00Z"],
     );
     const caja = await m.cajaAbierta(p.e, { fondo: "0.00" });
@@ -604,6 +604,33 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect([a.ok, f.ok].filter(Boolean)).toHaveLength(1);
     const quedo = await vivos(r);
     expect(quedo.facturas + quedo.anuladas).toBe(1);
+  });
+
+  it("no se factura de más: con la estadía ya facturada, una seña sin factura no se factura", async () => {
+    const p = await preparar();
+    const vieja = await cobrarSena(p, "600.00");
+    valorDe(await emitir(p.alFacturar, p.entrada()));
+    expect(error(await facturarSena(p, vieja))).toBe("SENA_SUPERA_LO_POR_FACTURAR");
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(0);
+  });
+
+  it("dos señas facturadas a la vez no pasan lo que queda por facturar: entra una sola", async () => {
+    const p = await preparar();
+    const grande = await cobrarSena(p, "2000.00");
+    const chica = await cobrarSena(p, "1000.00");
+    // Se factura una noche (1000): quedan 2000 por facturar.
+    valorDe(await emitir(p.alFacturar, p.entrada({ noches: [FECHA_DE_NEGOCIO], consumos: [] })));
+    const dos = await Promise.all([facturarSena(p, grande), facturarSena(p, chica)]);
+    expect(dos.filter((r) => r.ok)).toHaveLength(1);
+    expect(
+      await m.contar("select count(*) as n from factura_de_sena where empresa_id = $1", [
+        p.e.empresa,
+      ]),
+    ).toBe(1);
   });
 
   it("la seña se descuenta solo al mismo receptor: la del huésped no baja la factura de la empresa, y dos finales a la vez no la descuentan dos veces", async () => {

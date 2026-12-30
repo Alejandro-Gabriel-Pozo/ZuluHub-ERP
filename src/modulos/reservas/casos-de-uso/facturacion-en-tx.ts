@@ -1,4 +1,5 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
+import { saldoDeLaEstadia } from "../dominio/precio-pactado";
 import type { Cargo } from "../persistencia/repositorio-de-cuenta";
 import type { AltaDeFacturacionDeEstadia } from "../persistencia/repositorio-de-facturacion";
 import type { AltaDeFacturaDeSena } from "../persistencia/repositorio-de-senas";
@@ -9,7 +10,7 @@ import type { TxDeReservas } from "./contrato";
  */
 export type TxDeFacturacionDeEstadia = Pick<
   TxDeReservas,
-  "estadias" | "cuentasDeEstadia" | "facturacionDeEstadia"
+  "estadias" | "cuentasDeEstadia" | "facturacionDeEstadia" | "renglonesPactados"
 >;
 
 export type CargosAFacturar = Readonly<{
@@ -50,6 +51,22 @@ export async function cargosAFacturarEnTx(
         !facturados.has(c.id),
     ),
   };
+}
+
+/**
+ * Lo que de la estadía todavía no está en ninguna factura de estadía: los cargos por facturar (con la cuenta tomada) y las noches pactadas sin pasar. No descuenta las señas facturadas.
+ */
+export async function porFacturarDeLaEstadiaEnTx(
+  tx: TxDeFacturacionDeEstadia,
+  contexto: ContextoOperativo,
+  dato: Readonly<{ estadiaId: string; sucursalId: string }>,
+): Promise<string> {
+  const cuenta = await cargosAFacturarEnTx(tx, contexto, dato);
+  const renglones = await tx.renglonesPactados.vigentes(contexto.empresaId, dato.estadiaId);
+  return saldoDeLaEstadia("0.00", [
+    ...(cuenta?.pendientes ?? []),
+    ...renglones.filter((r) => r.liquidacionId === null),
+  ]);
 }
 
 /** La facturación ya hecha con esa clave, o `null`. */
