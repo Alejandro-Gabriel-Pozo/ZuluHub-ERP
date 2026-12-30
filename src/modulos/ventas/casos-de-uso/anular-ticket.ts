@@ -1,6 +1,6 @@
 import { exigirAcciones } from "../../../capacidades/permisos/exigir";
 import type { ContextoOperativo } from "../../../contexto/contexto";
-import { importeCero, importesIguales, type ImporteJson } from "../../../primitivas/dinero/importe";
+import { importeCero, importesIguales } from "../../../primitivas/dinero/importe";
 import { ARS } from "../../../primitivas/dinero/moneda";
 import { err, ok, type Resultado } from "../../../primitivas/resultado/resultado";
 import { cajaParaVentas } from "../../caja/publico";
@@ -11,6 +11,9 @@ import { motivoDeAnulacion } from "../dominio/motivo";
 import { numeroDeCorreccion } from "../dominio/rotulo";
 import { anulacionSegunNotas, type AnulacionSegunNotas } from "./anulacion-con-notas";
 import { consultarComprobanteDelTicket } from "./comprobante-vigente-del-ticket";
+import { devolucionGuardada, type DevolucionDeLaAnulacion } from "./devolucion-de-la-anulacion";
+
+export type { DevolucionDeLaAnulacion };
 import {
   exigirAlcance,
   exigirClave,
@@ -45,12 +48,6 @@ export type EntradaDeAnularTicket = Readonly<{
   cambiosDeMedio?: Parameters<typeof cajaParaVentas.devolverElRestoEnTx>[2]["cambios"];
 }>;
 
-/** Lo que se devolvió al anular un ticket cobrado (lo calculó el servidor): `devolucionId: null` si no quedaba nada por devolver (ya se había devuelto todo por «Devolver»). */
-export type DevolucionDeLaAnulacion = Extract<
-  Awaited<ReturnType<typeof cajaParaVentas.devolverElRestoEnTx>>,
-  { ok: true }
->["valor"];
-
 export type SalidaDeAnularTicket = Readonly<{
   ticketId: TicketId;
   numero: number;
@@ -62,26 +59,6 @@ export type SalidaDeAnularTicket = Readonly<{
   yaExistia: boolean;
   productosOcultos?: readonly string[] | undefined;
 }>;
-
-const FORMA_DE_IMPORTE = (v: unknown): v is ImporteJson =>
-  typeof v === "object" &&
-  v !== null &&
-  typeof (v as ImporteJson).moneda === "string" &&
-  typeof (v as ImporteJson).monto === "string";
-
-/** La devolución que quedó guardada en la corrección (la escribió esta misma función); una forma que no es la esperada se lee como «sin devolución». */
-function devolucionGuardada(
-  resultado: Readonly<Record<string, unknown>>,
-): DevolucionDeLaAnulacion | null {
-  const d = resultado["devolucion"];
-  if (typeof d !== "object" || d === null) return null;
-  const { devolucionId, total, lineas } = d as Record<string, unknown>;
-  if ((typeof devolucionId !== "string" && devolucionId !== null) || !FORMA_DE_IMPORTE(total)) {
-    return null;
-  }
-  if (!Array.isArray(lineas)) return null;
-  return { devolucionId, total, lineas: lineas as DevolucionDeLaAnulacion["lineas"] };
-}
 
 /**
  * Qué deja hacer lo que las notas de crédito ya cancelaron en la cuenta del cliente. También corta la venta compensada: deshacer su cargo soltaría la compensación, que se anula entera o nada.
