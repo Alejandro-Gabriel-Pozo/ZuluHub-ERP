@@ -1,0 +1,10 @@
+{
+  "id": "DEC-COM-294",
+  "fecha": "2026-12-30",
+  "quien": "padre",
+  "tipo": "CLIENTE",
+  "estado": "PENDIENTE_DE_OK",
+  "decision": "Un pedido de pago que sale solo dice Pendiente de enviar y uno que no va por correo dice No se envía por correo.",
+  "que_cambia": "Evita que alguien mande a mano uno que todavía va a salir solo y llegue dos veces. Supuesto del orquestador para la hoja del dueño.",
+  "donde": "Indicación de Padre del 30/12 sobre el dictamen de Diseño de la pantalla."
+}

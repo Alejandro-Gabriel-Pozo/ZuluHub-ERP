@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   armarMensajeDelPedido,
+  textoDelPedidoParaDescargar,
   etiquetaDelPedido,
   nombreDelTipoDeComprobante,
   type DatosDelMensaje,
@@ -229,5 +230,30 @@ describe("el correo del pedido de pago (maqueta v3)", () => {
     for (const otro of ["NOTA_CREDITO_A", "FACTURA_D", "X_FACTURA_A", "FACTURA_AB", null]) {
       expect(nombreDelTipoDeComprobante(otro)).toBe("Comprobante");
     }
+  });
+});
+
+describe("el texto para bajar y mandar por otro medio (DEC-COM-276)", () => {
+  it("con archivo cargado no dice que se adjunta nada ni pide responder un correo", () => {
+    const texto = textoDelPedidoParaDescargar({
+      numeroDelPedido: 1,
+      proveedor: { razonSocial: "Distribuidora" },
+      facturas: [
+        {
+          nombreDelTipo: "Factura C",
+          puntoDeVenta: 5,
+          numero: 1,
+          importe: "100.00",
+          totalDeLaFactura: "100.00",
+          sucursales: [{ sucursal: "Casa central", importe: "100.00" }],
+          tieneArchivo: true,
+        },
+      ],
+      total: "100.00",
+      nota: null,
+      cuenta: null,
+    });
+    expect(texto).toContain("Total a pagar: $ 100,00");
+    expect(texto).not.toMatch(/adjunt|respondé este correo/i);
   });
 });

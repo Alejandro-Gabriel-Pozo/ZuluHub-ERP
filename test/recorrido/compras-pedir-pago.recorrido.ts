@@ -467,18 +467,11 @@ describe.skipIf(base === null)("recorrido de «Pedir el pago»", () => {
     await pagina.getByRole("checkbox", { name: /00005-00002003/ }).check();
     expect(await violacionesGravesDeAxe(pagina)).toEqual([]);
     await pagina.getByRole("button", { name: "Guardar", exact: true }).dblclick();
-    await pagina.waitForURL(new RegExp(`/compras/proveedores/${proveedor}$`));
+    // Lleva al pedido, que es donde se baja y se marca.
+    await pagina.waitForURL(/\/compras\/pedidos-de-pago\/[0-9a-f-]{36}$/);
     expect(await sinCorreo()).toBe(1);
 
-    const id =
-      (
-        await c.query<{ id: string }>(
-          "select id from pedido_de_pago where empresa_id = $1 and destinatario is null",
-          [mundo.empresa],
-        )
-      ).rows[0]?.id ?? "";
-    await ir(`/compras/pedidos-de-pago/${id}`);
-    await pagina.getByText("Sin enviar").waitFor();
+    await pagina.getByText("No se envía por correo.").waitFor();
     // Se baja desde la propia página: el host del recorrido solo lo resuelve el navegador.
     const href = await pagina.getByRole("link", { name: "Descargar" }).getAttribute("href");
     const pdf = await pagina.evaluate(async (ruta) => {

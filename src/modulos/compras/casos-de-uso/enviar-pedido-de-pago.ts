@@ -49,6 +49,8 @@ export type PedidoCreado = Readonly<{
   proveedorId: string;
   total: string;
   yaExistia: boolean;
+  /** `false`: se armó sin mandarlo (sin correo o sin destinatario). */
+  porCorreo: boolean;
 }>;
 export type SalidaDeEnviarPedido = Readonly<{ pedidos: readonly PedidoCreado[] }>;
 
@@ -151,6 +153,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
                 proveedorId,
                 total: previo.total,
                 yaExistia: true,
+                porCorreo: previo.destinatario !== null,
               });
               continue;
             }
@@ -237,6 +240,7 @@ export function armarEnviarPedidoDePago(dependencias: DependenciasDeCompras) {
               proveedorId,
               total: textoDeImporte(total),
               yaExistia: false,
+              porCorreo: para !== null,
             });
           }
           return ok({ pedidos: creados });

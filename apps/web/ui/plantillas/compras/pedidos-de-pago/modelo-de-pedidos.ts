@@ -14,10 +14,10 @@ export function estadoDelPedido(p: EstadoDelPedido, t: TextosDePedidos): string 
     ? t.anulado
     : {
         ENVIADO: t.enviado,
-        EN_COLA: t.sinEnviar,
+        EN_COLA: t.pendienteDeEnviar,
         FALLO: t.noSePudoEnviar,
         REBOTADO: t.noSePudoEnviar,
-        SIN_ENVIAR: t.sinEnviar,
+        SIN_ENVIAR: t.noVaPorCorreo,
         OTRO_MEDIO: t.porOtroMedio,
       }[p.correo];
   return [base, p.paraResolver ? t.paraResolver : null, p.cerrado ? t.cerrado : null]

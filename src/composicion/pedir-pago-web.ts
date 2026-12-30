@@ -80,7 +80,7 @@ export function pedirElPago(
   d: DependenciasDePedirPagoWeb,
   contexto: ContextoOperativo,
   crudo: unknown,
-): Promise<Respuesta<Readonly<{ pedidos: number }>>> {
+): Promise<Respuesta<Readonly<{ pedidos: number; pedidoSinCorreo: string | null }>>> {
   return accionDeCompras(
     d.respuesta,
     crudo,
@@ -88,6 +88,10 @@ export function pedirElPago(
     // `sinCorreo` lo pone el servidor: el formulario no puede mandarlo (la forma es estricta).
     async (entrada) =>
       d.casosDeUso().enviarPedidoDePago(contexto, { ...entrada, sinCorreo: !d.envioConfigurado() }),
-    (salida) => ({ pedidos: salida.pedidos.length }),
+    // Uno que no sale por correo se sigue desde su detalle (bajarlo, marcarlo).
+    (salida) => ({
+      pedidos: salida.pedidos.length,
+      pedidoSinCorreo: salida.pedidos.find((p) => !p.porCorreo)?.pedidoId ?? null,
+    }),
   );
 }

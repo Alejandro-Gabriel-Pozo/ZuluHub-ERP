@@ -1,4 +1,5 @@
 import "server-only";
+import { rutaDelPedidoDePago } from "../ui/plantillas/compras/rutas-de-compras";
 import type { Respuesta } from "../../../src/capacidades/experiencia/respuesta";
 import {
   leerLoPedible,
@@ -68,6 +69,12 @@ export async function enviarElPedidoDelFormulario(
     }),
   );
   return r.ok
-    ? { estado: "HECHO", ruta: rutaDeLaFichaDelProveedor(proveedorId) }
+    ? {
+        estado: "HECHO",
+        ruta:
+          r.dato.pedidoSinCorreo === null
+            ? rutaDeLaFichaDelProveedor(proveedorId)
+            : rutaDelPedidoDePago(r.dato.pedidoSinCorreo),
+      }
     : { estado: "ERROR", error: r.error };
 }

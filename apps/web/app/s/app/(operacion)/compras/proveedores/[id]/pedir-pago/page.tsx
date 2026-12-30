@@ -53,7 +53,7 @@ export default async function PaginaDePedirElPago({ params }: { params: Promise<
               {texto(
                 {},
                 hayDestinatario
-                  ? "compras.pedidos_de_pago.sin_enviar"
+                  ? "compras.pedidos_de_pago.no_va_por_correo"
                   : "compras.pedidos_de_pago.falta_destinatario",
               )}
             </Texto>
