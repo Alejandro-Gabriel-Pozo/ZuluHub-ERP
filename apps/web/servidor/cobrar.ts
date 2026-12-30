@@ -32,6 +32,7 @@ import {
   type DependenciasDeVentaDeLaCuentaWeb,
   type VentaDeLaCuentaParaLaPantalla,
 } from "../../../src/composicion/venta-de-la-cuenta-web";
+import { errorConElPermisoQueFalta } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 import { sucursalDelPedido } from "./sucursal-elegida";
 
@@ -153,7 +154,17 @@ export function anularElTicketDelMostrador(
   return conLaEmpresa(async (contexto) => {
     const sucursal = await laSucursal(contexto);
     if (!sucursal.ok) return sucursal;
-    return anularElTicket(dependencias, contexto, sucursal.dato, pedido);
+    const anulado = await anularElTicket(dependencias, contexto, sucursal.dato, pedido);
+    if (anulado.ok) return anulado;
+    // Sin permiso se dice cuál falta (DEC-PAN-138). En el orden en que el caso de uso los pide.
+    return {
+      ok: false,
+      error: await errorConElPermisoQueFalta(contexto, anulado.error, [
+        "tickets.corregir",
+        "devoluciones.registrar",
+        "consumos.anular",
+      ]),
+    };
   });
 }
 
