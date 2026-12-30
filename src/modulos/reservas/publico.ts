@@ -38,6 +38,7 @@ export type { MedioDelCobro, SenaParaReservas } from "./casos-de-uso/puertos-de-
 export { cobrosDeSenaDeLaEstadiaEnTx, type CobroDeSena } from "./consultas/cobros-en-tx";
 export {
   cargosAFacturarEnTx,
+  clienteDeLaEstadiaEnTx,
   facturacionDeEstadiaEnTx,
   registrarFacturacionDeEstadiaEnTx,
   senasDeLaEstadiaEnTx,
