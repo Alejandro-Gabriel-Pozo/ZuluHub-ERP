@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { REGLA_DE_PORCENTAJE_DE_LA_PARTE } from "../../../../../../src/capacidades/experiencia/reglas-de-cantidad";
 import { AreaDeTexto } from "../../../componentes/AreaDeTexto";
 import { Aviso } from "../../../componentes/Aviso";
@@ -44,7 +44,7 @@ import {
   PreguntasDelPedido,
   type PedidoDeLasFacturas,
 } from "./PreguntasDelPedido.cliente";
-import { conLoQueSeVio, esElAvisoDeOtroPago } from "./lo-que-se-vio";
+import { conLoQueSeVio, esElAvisoDeOtroPago, sinNadaAvisado } from "./lo-que-se-vio";
 import { FacturasAElegir } from "./FacturasAElegir.cliente";
 import { FilaDeRetencionDelPanel } from "./FilaDeRetencionDelPanel.cliente";
 import { enviarConfirmando } from "../../caja/efectivo-negativo";
@@ -114,7 +114,8 @@ export function PanelDeCuenta({
       porcentaje: repartoEnPartesIguales(filasDelReparto.length)[i] ?? "",
     })),
   );
-  const envio = useFormularioConReintento(conLoQueSeVio(accion, facturas), CUENTA_INICIAL);
+  const avisado = useRef(sinNadaAvisado());
+  const envio = useFormularioConReintento(conLoQueSeVio(accion, facturas, avisado), CUENTA_INICIAL);
   const resultado = envio.resultado;
   const ruta = resultado.estado === "HECHO" ? resultado.ruta : null;
   const huboError = resultado.estado === "ERROR";

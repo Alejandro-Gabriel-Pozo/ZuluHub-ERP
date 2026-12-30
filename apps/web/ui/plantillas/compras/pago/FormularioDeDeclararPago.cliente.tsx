@@ -7,6 +7,7 @@ import { Campo } from "../../../componentes/Campo";
 import { CampoImporte } from "../../../componentes/CampoImporte";
 import { Selector } from "../../../componentes/Selector";
 import { ProveedorDeEnvioDeFormulario } from "../../../patrones/EnvioDeFormulario.cliente";
+import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
 import { Pila } from "../../../primitivas/Pila";
 import { Texto } from "../../../primitivas/Texto";
@@ -19,7 +20,11 @@ import {
   type FilaDeMedio,
   type MedioDePago,
 } from "./modelo-de-pago";
-import { enviarConfirmando, useAvisoDeEfectivoNegativo } from "../../caja/efectivo-negativo";
+import {
+  CODIGO_DE_AVISO_DE_EFECTIVO,
+  enviarConfirmando,
+  useAvisoDeEfectivoNegativo,
+} from "../../caja/efectivo-negativo";
 import { sinReiniciar } from "../../../patrones/sin-reinicio";
 
 export type PropsDeFormularioDeDeclararPago = Readonly<{
@@ -84,6 +89,8 @@ export function FormularioDeDeclararPago({
     cajaId,
     motivo,
   });
+  // El de la caja es una advertencia (ámbar, como en Caja), no un error.
+  const esElDeCaja = aviso.rechazo?.codigo === CODIGO_DE_AVISO_DE_EFECTIVO;
   const conEfectivo = hayEfectivo(filas);
   const cambiarFila = (id: number, cambio: Partial<Omit<FilaDeMedio, "id">>) => {
     setFilas((actuales) => actuales.map((f) => (f.id === id ? { ...f, ...cambio } : f)));
@@ -192,7 +199,11 @@ export function FormularioDeDeclararPago({
               />
             </>
           ) : null}
-          {aviso.rechazo === null ? null : <ErrorDeRespuesta error={aviso.rechazo} />}
+          {aviso.rechazo === null ? null : esElDeCaja ? (
+            <ErrorDelDetalle error={aviso.rechazo} />
+          ) : (
+            <ErrorDeRespuesta error={aviso.rechazo} />
+          )}
           {aviso.indicacion}
           {aviso.activo ? (
             <Boton variante="secundaria" alTocar={aviso.corregir}>

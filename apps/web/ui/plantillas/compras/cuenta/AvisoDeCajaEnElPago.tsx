@@ -1,4 +1,4 @@
-import { ErrorDeRespuesta } from "../../../patrones/ErrorDeRespuesta";
+import { ErrorDelDetalle } from "../../../patrones/ErrorDelDetalle";
 import {
   CODIGO_DE_AVISO_DE_EFECTIVO,
   useAvisoDeEfectivoNegativo,
@@ -27,7 +27,7 @@ export function RechazoDelPago({
   if (!esElDeCaja) return <ErrorDelPago resultado={resultado} />;
   return (
     <>
-      {aviso.rechazo === null ? null : <ErrorDeRespuesta error={aviso.rechazo} />}
+      {aviso.rechazo === null ? null : <ErrorDelDetalle error={aviso.rechazo} />}
       {aviso.indicacion}
     </>
   );
