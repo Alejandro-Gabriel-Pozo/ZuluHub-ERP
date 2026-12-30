@@ -99,6 +99,7 @@
     "estadias.configurar_cancelacion": ["ADMINISTRADOR", "GERENTE"],
     "estadias.crear": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.dar_cortesia": ["ADMINISTRADOR", "GERENTE"],
+    "estadias.deshacer": ["ADMINISTRADOR", "GERENTE"],
     "estadias.editar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "estadias.habilitar_consumos": ["ADMINISTRADOR", "GERENTE"],
     "estadias.liquidar": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],

@@ -29,10 +29,10 @@ export type EntradaDeDeshacer = Readonly<{
 
 /** El permiso de hacer la acción es el que alcanza para deshacer lo propio. */
 export const PERMISO_DE_LA_ACCION = {
-  ENTRADA: "estadias.registrar_entrada",
-  SALIDA: "estadias.registrar_salida",
-  NO_SHOW: "estadias.marcar_no_show",
-  CANCELACION: "estadias.cancelar",
+  ENTRADA: { accion: "estadias.registrar_entrada" },
+  SALIDA: { accion: "estadias.registrar_salida" },
+  NO_SHOW: { accion: "estadias.marcar_no_show" },
+  CANCELACION: { accion: "estadias.cancelar" },
 } as const;
 
 const CONSTANCIA = {
@@ -115,13 +115,16 @@ export function armarDeshacerCambioDeEstadia(dependencias: DependenciasDeReserva
 
           const directo = await esDeshacerDirecto(tx, contexto, e, hecha, persona);
           if (!directo.ok) return directo;
-          const permiso = await exigirAccion(
-            dependencias.reglas,
-            directo.valor ? PERMISO_DE_LA_ACCION[hecha.accion] : "estadias.deshacer",
-            () => tx.autorizacion.delActor(contexto),
-          );
-          if (!permiso.ok) return directo.valor ? permiso : err("DESHACER_CON_PERMISO");
-          if (!directo.valor && motivo === null) return err("MOTIVO_INVALIDO");
+          const delActor = () => tx.autorizacion.delActor(contexto);
+          if (directo.valor) {
+            const propio = PERMISO_DE_LA_ACCION[hecha.accion];
+            const permiso = await exigirAccion(dependencias.reglas, propio.accion, delActor);
+            if (!permiso.ok) return permiso;
+          } else {
+            const permiso = await exigirAccion(dependencias.reglas, "estadias.deshacer", delActor);
+            if (!permiso.ok) return err("DESHACER_CON_PERMISO");
+            if (motivo === null) return err("MOTIVO_INVALIDO");
+          }
 
           // Las noches que se van a retomar se leen antes de tocar la estadía.
           const liberadas =

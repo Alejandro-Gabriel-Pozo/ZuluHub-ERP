@@ -627,6 +627,7 @@ describe.skipIf(base === null)(
           const deLasMarcas = (archivo: string) =>
             readFile(join(CARPETA_DE_MIGRACIONES, archivo), "utf8");
           // Las marcas de bloqueo (0314) cuelgan de los bloqueos y de las estadías: se revierten primero y se vuelven a aplicar al final.
+          await c.query(await deLasMarcas("reversiones/0315_revertir_deshacer_de_estadia.sql"));
           await c.query(await deLasMarcas("reversiones/0314_revertir_bloqueo_con_reservas.sql"));
           await c.query(await revertirLaCompartida());
           await c.query(reversionDeTiposDeEmpresa);
@@ -660,6 +661,7 @@ describe.skipIf(base === null)(
           await c.query(tiposDeEmpresa);
           await c.query(await aplicarLaCompartida());
           await c.query(await deLasMarcas("0314_bloqueo_con_reservas.sql"));
+          await c.query(await deLasMarcas("0315_deshacer_de_estadia.sql"));
         } finally {
           await c.end();
           await aparte.destruir();

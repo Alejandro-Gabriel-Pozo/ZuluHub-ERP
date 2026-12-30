@@ -3051,6 +3051,10 @@
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"
     },
+    "reservas.deshacerCambioDeEstadia": {
+      "estado": "CON_PANTALLA",
+      "ruta": "web:/s/app/reservas/reserva"
+    },
     "reservas.cancelarEstadia": {
       "estado": "CON_PANTALLA",
       "ruta": "web:/s/app/reservas/reserva"

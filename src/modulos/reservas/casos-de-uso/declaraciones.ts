@@ -233,7 +233,7 @@ export const DECLARACIONES = {
       regla: "YA_ESTABA",
       prueba: {
         archivo: "test/integracion/reservas-estadias-deshacer.test.ts",
-        it: "doble clic en deshacer: una sola anotación, la segunda es yaEstaba",
+        it: "quien la registró la deshace en el día; doble clic en deshacer: una sola anotación, la segunda es yaEstaba",
       },
     },
   },

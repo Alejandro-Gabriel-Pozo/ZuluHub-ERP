@@ -341,6 +341,7 @@ const TABLAS_DE_NEGOCIO = [
   "bloqueo", // 0172
   "ocupacion_de_agenda", // 0172
   "estadia", // 0173
+  "deshacer_de_estadia", // 0315
   "armado", // 0175
   "cama", // 0175
   "armado_cama", // 0175
@@ -764,6 +765,7 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
           "bloqueo:SELECT", // 0172
           "ocupacion_de_agenda:SELECT", // 0172
           "estadia:SELECT", // 0173
+          "deshacer_de_estadia:SELECT", // 0315
           "armado:SELECT", // 0175
           "cama:SELECT", // 0175
           "armado_cama:SELECT", // 0175
@@ -3228,6 +3230,22 @@ describe.skipIf(base === null)("meta-tests sobre el catálogo de la base", () =>
             "creada_por",
             "dado_de_alta_en",
           ].map((c) => `estadia.${c}`),
+          ...[
+            "id",
+            "empresa_id",
+            "sucursal_id",
+            "estadia_id",
+            "accion",
+            "accion_hecha_por",
+            "accion_hecha_en",
+            "motivo_anterior",
+            "salida_anterior",
+            "recurso_anterior",
+            "motivo",
+            "huella",
+            "hecho_por",
+            "hecho_en",
+          ].map((c) => `deshacer_de_estadia.${c}`), // 0315
           ...["id", "empresa_id", "nombre", "plazas", "orden", "creado_por", "dado_de_alta_en"].map(
             (c) => `armado.${c}`,
           ),
