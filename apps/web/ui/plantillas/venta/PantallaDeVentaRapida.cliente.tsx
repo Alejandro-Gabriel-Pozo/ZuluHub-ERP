@@ -180,9 +180,9 @@ export function PantallaDeVentaRapida({
     );
   }
 
-  // Sin caja abierta, o sin permiso, se avisa en la barra y «Cobrar» queda apagado; con el día en cierre o cerrado tampoco se arma la cuenta (maqueta `franjaCaja` y `bloqueaAgregar`).
+  // Sin caja abierta, o sin permiso, se avisa en la barra y «Cobrar» queda apagado; con el día en cierre la cuenta se arma (DEC-VEN-190) y con el día cerrado tampoco (maqueta `franjaCaja` y `bloqueaAgregar`).
   const preparado = cobro?.preparado;
-  const sinJornada = preparado?.estado === "NO_PERMITIDO" && !preparado.jornadaAbierta;
+  const sinJornada = preparado?.estado === "NO_PERMITIDO" && preparado.jornadaCerrada;
   /** La tarjeta de un producto; `etiqueta` es lo que se lee (el nombre en la familia dentro del desplegable). Lo que se agrega a la cuenta es siempre el producto, con su nombre completo. */
   const tarjeta = (p: ProductoDeLaVenta, etiqueta: string, enFamilia: boolean) => {
     const enLaCuenta = cantidadDelProductoEnLaCuenta(cuenta, p.id);

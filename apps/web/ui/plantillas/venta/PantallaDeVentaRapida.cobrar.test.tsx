@@ -223,15 +223,16 @@ describe("VentaRapida con cobro", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("no permitido: el genérico y «Cobrar» apagado, pero se puede armar la cuenta; con el día en cierre o cerrado las tarjetas quedan apagadas", async () => {
-    await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaAbierta: true } });
+  it("no permitido: el genérico y «Cobrar» apagado, pero se puede armar la cuenta, también con el día en cierre (DEC-VEN-190)", async () => {
+    await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaCerrada: false } });
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(cobrarBoton()).toBeDisabled();
-    await expect.element(page.getByRole("button", { name: /Medialuna/ })).toBeEnabled();
+    await page.getByRole("button", { name: /Medialuna/ }).click();
+    await expect.element(cobrarBoton()).toBeDisabled();
   });
 
-  it("con el día en cierre las tarjetas de producto quedan apagadas", async () => {
-    await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaAbierta: false } });
+  it("con el día cerrado las tarjetas de producto quedan apagadas", async () => {
+    await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaCerrada: true } });
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /Medialuna/ })).toBeDisabled();
     await expect.element(cobrarBoton()).toBeDisabled();

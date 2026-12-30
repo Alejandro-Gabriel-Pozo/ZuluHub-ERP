@@ -13,8 +13,8 @@ export type DecisionDeLaCaja =
   | Readonly<{ tipo: "ABRIR_LA_CAJA" }>
   /** La sucursal no tiene ninguna caja creada (con la jornada abierta): la pantalla lo dice con el texto aprobado de «Todavía no hay una caja en esta sucursal». */
   | Readonly<{ tipo: "SIN_CAJA_CREADA" }>
-  /** `jornadaAbierta`: si el día de hoy sigue abierto (con el día en cierre o cerrado la venta ni arma la cuenta; maqueta `venta-rapida-v4.html`, `bloqueaAgregar`). */
-  | Readonly<{ tipo: "NO_PERMITIDO"; jornadaAbierta: boolean }>;
+  /** `jornadaCerrada`: con el día de hoy ya cerrado la venta ni arma la cuenta; con el día en cierre se arma y no se cobra (DEC-VEN-190). */
+  | Readonly<{ tipo: "NO_PERMITIDO"; jornadaCerrada: boolean }>;
 
 /**
  * En qué caja se cobra, a partir de las cajas de la sucursal y la jornada de hoy. Nace cerrado (DEC-0502): se cobra solo con UNA caja abierta, de la jornada de hoy, con la jornada abierta. Sin ninguna
@@ -22,9 +22,9 @@ export type DecisionDeLaCaja =
  * vencida o más de una abierta (no se elige una por la persona) es el genérico. Ante la duda cierra: nunca se asume una caja.
  */
 export function decidirLaCaja(estado: EstadoDeLasCajas): DecisionDeLaCaja {
-  const jornadaAbierta = estado.jornadaActual.estado === "ABIERTA";
-  const noPermitido = { tipo: "NO_PERMITIDO", jornadaAbierta } as const;
-  if (!jornadaAbierta) return noPermitido;
+  const jornada = estado.jornadaActual.estado;
+  const noPermitido = { tipo: "NO_PERMITIDO", jornadaCerrada: jornada === "CERRADA" } as const;
+  if (jornada !== "ABIERTA") return noPermitido;
   const abiertas = estado.cajas.filter((c) => c.estado === "ABIERTA");
   if (abiertas.length > 1) return noPermitido;
   const unica = abiertas[0];

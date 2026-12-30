@@ -82,7 +82,7 @@ describe("CobroDeLaMesa sin la caja lista", () => {
   it("sin ninguna caja creada lo dice; con el día en cierre o sin permiso, el genérico", async () => {
     await mesa({ estado: "SIN_CAJA_CREADA" }, null);
     await expect.element(page.getByText("Todavía no hay una caja en esta sucursal.")).toBeVisible();
-    await mesa({ estado: "NO_PERMITIDO", jornadaAbierta: false }, null);
+    await mesa({ estado: "NO_PERMITIDO", jornadaCerrada: true }, null);
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(cobrar().last()).toBeDisabled();
   });

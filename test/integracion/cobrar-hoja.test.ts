@@ -87,7 +87,7 @@ describe.skipIf(base === null)(
       expect(await preparar(sinCajas)).toEqual({ estado: "SIN_CAJA_CREADA" });
     });
 
-    it("con el día en auditoría: no se permite y la lectura dice que la jornada ya no está abierta", async () => {
+    it("con el día en auditoría: no se permite cobrar y la jornada todavía no está cerrada", async () => {
       const e = await m.escenario();
       await m.cajaAbierta(e);
       const cierre = crearCasosDeUsoDeCierre({
@@ -100,7 +100,7 @@ describe.skipIf(base === null)(
         fechaDeNegocio: FECHA_DE_NEGOCIO,
       });
       expect(auditoria.ok).toBe(true);
-      expect(await preparar(e)).toEqual({ estado: "NO_PERMITIDO", jornadaAbierta: false });
+      expect(await preparar(e)).toEqual({ estado: "NO_PERMITIDO", jornadaCerrada: false });
     });
 
     it("sin permiso o con una persona de otra sucursal, la lectura falla cerrada (no devuelve una caja)", async () => {
