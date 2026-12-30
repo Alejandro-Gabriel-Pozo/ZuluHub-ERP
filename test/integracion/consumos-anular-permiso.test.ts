@@ -6,6 +6,7 @@ import { ayudantesDeHabitaciones } from "./consumos-apoyo";
 import { crearBaseAparte, crearEmpresaActiva, crearEntornoDePrueba } from "./entorno";
 import { crearPersonaDeBase } from "./fixtures-identidad";
 import { personaConRolPropio } from "./roles-propios-apoyo";
+import { sufijoUnico } from "./unicos";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { nuevaClave, nuevoId, valorDe, type EscenarioDeVentas } from "./ventas-apoyo";
 
@@ -128,7 +129,7 @@ describe.skipIf(base === null)("anular un consumo de habitación: permiso propio
       await dueno.query("delete from migracion where nombre like '0271%'");
 
       // El dueño de la base en Neon NO evade RLS: sin soltar la fuerza, la migración no vería ninguna fila y no haría nada, sin error.
-      const sinEvadir = `duenio_${randomUUID().slice(0, 8)}`;
+      const sinEvadir = `duenio_${sufijoUnico()}`;
       await dueno.query(`create role ${sinEvadir} nosuperuser nobypassrls`);
       await dueno.query(`alter table version_de_rol owner to ${sinEvadir}`);
       await dueno.query(`alter table piso_de_plataforma owner to ${sinEvadir}`);
