@@ -156,6 +156,7 @@ function documentoDelTitular(
 
 function botonesDe(
   e: Habitacion,
+  hoy: string,
   ofertas: Partial<OfertasDeLaPantalla & OfertasDelPrecio>,
   d: DiccionarioResuelto,
 ): BotonDeLaHabitacion[] {
@@ -164,7 +165,8 @@ function botonesDe(
       ...(puede(ofertas.registrarEntrada)
         ? [{ accion: "entrada", texto: texto(d, "reservas.reserva.registrar_entrada") } as const]
         : []),
-      ...(puede(ofertas.noSePresento)
+      // Antes del día de la entrada el servidor siempre lo rechaza: no se ofrece.
+      ...(puede(ofertas.noSePresento) && e.entrada <= hoy
         ? [{ accion: "no_show", texto: texto(d, "reservas.reserva.no_se_presento") } as const]
         : []),
       ...(puede(ofertas.cancelarEstadia)
@@ -250,7 +252,7 @@ function tarjetaDe(
   const cliente = e.parteId === null ? undefined : extras.clientes?.find((c) => c.id === e.parteId);
   const estado = ESTADOS[e.estado];
   const producto = [e.tipo, e.armado, e.cama].filter((x): x is string => x !== null);
-  const botones = botonesDe(e, ofertas, d);
+  const botones = botonesDe(e, datos.hoy, ofertas, d);
   return {
     id: e.id,
     titulo: tituloDeLaHabitacion(e.habitacion, d),
