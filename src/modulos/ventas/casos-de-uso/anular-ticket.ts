@@ -166,6 +166,13 @@ async function anular(
     if (!permisoDeDevolver.ok) return permisoDeDevolver;
     puedeDevolver = true;
   }
+  // Anular lo cargado a una habitación pide además su permiso (dueño, 29/12/2026, DEC-AUD-014). Va después del de devolver: la pantalla nombra el primero que falta, en ese orden.
+  if (inicial.cargadoAEstadiaId !== null) {
+    const permisoDelConsumo = await exigirAcciones(dependencias.reglas, ["consumos.anular"], () =>
+      tx.autorizacion.delActor(contexto),
+    );
+    if (!permisoDelConsumo.ok) return permisoDelConsumo;
+  }
 
   const huella = huellaDeAnulacion({
     ticketId: entrada.ticketId,

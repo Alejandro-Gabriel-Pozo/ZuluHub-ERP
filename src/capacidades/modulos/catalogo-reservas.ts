@@ -62,6 +62,7 @@ export const MODULO_DE_RESERVAS = {
     "folios.abrir": { capacidad: null, efecto: "CREA_AMPLIA" },
     "estadias.liquidar": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "estadias.cargar_consumo": { capacidad: null, efecto: "CREA_AMPLIA" },
+    "consumos.anular": { capacidad: null, efecto: "COMPLETA_CIERRA" },
     "estadias.habilitar_consumos": { capacidad: null, efecto: "CREA_AMPLIA" },
     "reservas.registrar_cobro": { capacidad: null, efecto: "CREA_AMPLIA" },
   },
