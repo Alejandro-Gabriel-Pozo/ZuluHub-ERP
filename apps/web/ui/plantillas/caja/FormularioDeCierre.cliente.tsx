@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
+import { Aviso } from "../../componentes/Aviso";
 import { Boton } from "../../componentes/Boton.cliente";
 import { Campo } from "../../componentes/Campo";
 import { CampoImporte } from "../../componentes/CampoImporte";
@@ -46,6 +47,8 @@ export type PropsDeFormularioDeCierre = Readonly<{
   alCancelarElCierre: () => void;
   /** «Volver» solo vuelve a la vista anterior: no cancela el cierre (SUPUESTO, DEC-0455). */
   alVolver: () => void;
+  /** Rótulos de las mesas con cuenta abierta: avisa, no traba. Lo que se cobre después entra en la caja abierta en ese momento (DEC-CAJ-157). */
+  mesasAbiertas?: readonly string[] | undefined;
 }>;
 
 /**
@@ -66,6 +69,7 @@ export function FormularioDeCierre({
   alVolver,
   motivoDeCerrar,
   motivoDeCancelar,
+  mesasAbiertas = [],
 }: PropsDeFormularioDeCierre) {
   const vista = vistaDelConteo(conteo);
   const [estado, setEstado] = useState<EstadoDelConteo>(CONTEO_EN_BLANCO);
@@ -129,6 +133,11 @@ export function FormularioDeCierre({
       motivoQueNoPuede={motivoDeCerrar ?? cierre.envio.motivoQueNoPuede}
       motivoDeCancelar={motivoDeCancelar}
     >
+      {mesasAbiertas.length === 0 ? null : (
+        <Aviso tono="aviso">
+          {texto({}, "ventas.servicio.mesas_abiertas")}: {mesasAbiertas.join(", ")}
+        </Aviso>
+      )}
       <div>
         <Boton variante="secundaria" alTocar={alVolver} enviando={ocupado}>
           {texto({}, "fiscal.pantalla.anular_volver")}

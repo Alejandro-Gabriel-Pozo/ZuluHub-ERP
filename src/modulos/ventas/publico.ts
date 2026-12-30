@@ -204,6 +204,7 @@ export {
 } from "./persistencia/repositorio-de-lecturas";
 export {
   crearRepositoriosDeVentas,
+  hayServicioPorCerrar,
   type RepositoriosDeVentas,
 } from "./persistencia/repositorios-de-ventas";
 export {

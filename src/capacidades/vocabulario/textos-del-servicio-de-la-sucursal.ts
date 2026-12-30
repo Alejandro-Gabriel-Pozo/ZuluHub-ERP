@@ -80,6 +80,11 @@ export const TEXTOS_DEL_SERVICIO = {
     usos: [
       {
         como: "FUNCION",
+        archivo: "apps/web/ui/plantillas/caja/FormularioDeCierre.cliente.tsx",
+        nombre: "FormularioDeCierre",
+      },
+      {
+        como: "FUNCION",
         archivo: "apps/web/ui/plantillas/servicio/textos-del-servicio.ts",
         nombre: "textosDelServicio",
       },
