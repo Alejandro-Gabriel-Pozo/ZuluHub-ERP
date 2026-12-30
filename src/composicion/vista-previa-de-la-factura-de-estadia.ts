@@ -10,11 +10,7 @@ import { sucursalId } from "../primitivas/identificadores/marca";
 import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { calcularRenglones } from "../modulos/fiscal/publico";
 import { cargosAFacturarEnTx, type CargosAFacturar } from "../modulos/reservas/publico";
-import {
-  clientePropuestoEnTx,
-  propuestoEnLaEstadiaEnTx,
-  type ClientePropuesto,
-} from "./cliente-propuesto";
+import { clientePropuestoEnTx, type ClientePropuesto } from "./cliente-propuesto";
 import {
   armarLaFacturaEnTx,
   consumosElegidos,
@@ -55,6 +51,8 @@ export type VistaPreviaDeEstadia = Readonly<{
   descontado: readonly Readonly<{ cobroId: string; importe: string }>[];
   avisos: FacturaArmadaDeEstadia["alojamiento"];
   clientePropuesto: ClientePropuesto | null;
+  /** Lo facturado de señas a otros datos de cliente, que no se descuenta: se avisa (texto decimal) o `null`. */
+  senaConOtrosDatos: string | null;
 }>;
 
 function pendientesDe(cuenta: CargosAFacturar): VistaPreviaDeEstadia["pendientes"] {
@@ -110,11 +108,10 @@ async function enTx(
     noches: entrada.noches ?? pendientes.noches.map((n) => n.noche),
     consumos: entrada.consumos ?? pendientes.consumos.map((c) => c.cargoId),
   };
-  const clientePropuesto = await propuestoEnLaEstadiaEnTx(
+  const clientePropuesto = await clientePropuestoEnTx(
     tx,
-    contexto,
-    entrada.estadiaId,
-    await clientePropuestoEnTx(tx, contexto.empresaId, cuenta.clienteParteId),
+    contexto.empresaId,
+    cuenta.clienteParteId,
   );
   const nada = {
     clientePropuesto,
@@ -124,6 +121,7 @@ async function enTx(
     total: "0.00",
     descontado: [],
     avisos: null,
+    senaConOtrosDatos: null,
   };
   if (seleccion.noches.length + seleccion.consumos.length === 0) return ok(nada);
   const consumos = consumosElegidos(cuenta, seleccion.consumos);
@@ -166,6 +164,10 @@ async function enTx(
       ),
     })),
     avisos: armada.valor.alojamiento,
+    senaConOtrosDatos:
+      armada.valor.senaConOtrosDatos.unidades > 0n
+        ? importeATexto(armada.valor.senaConOtrosDatos)
+        : null,
   });
 }
 

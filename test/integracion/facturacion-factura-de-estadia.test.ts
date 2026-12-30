@@ -799,6 +799,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
       }),
     );
     expect(vista.descontado).toEqual([]);
+    expect(vista.senaConOtrosDatos).toBe("500.00");
     const empresa = valorDe(
       await emitir(
         p.alFacturar,
@@ -1042,7 +1043,7 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
     expect(auditado[0]?.["despues"]).toHaveProperty("sinElClientePropuesto");
   });
 
-  it("con una seña facturada no propone cliente: sale a consumidor final sin preguntar y descuenta la seña", async () => {
+  it("con una seña facturada sin identificar propone igual al cliente y avisa que no la descuenta; sacándolo, la descuenta", async () => {
     const p = await preparar();
     await senaFacturada(p, "500.00");
     const vista = valorDe(
@@ -1051,8 +1052,21 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         sucursalId: p.e.sucursal,
       }),
     );
-    expect(vista.clientePropuesto).toBeNull();
-    valorDe(await emitir(p.alFacturar, p.entrada({ sinElClientePropuesto: false })));
+    expect(vista.clientePropuesto).not.toBeNull();
+    expect(vista.senaConOtrosDatos).toBeNull(); // sin receptor elegido se mira como sin identificar: coincide
+    const conElCliente = valorDe(
+      await previsualizarFacturaDeEstadia(dependencias(), p.alFacturar, {
+        estadiaId: p.estadiaId,
+        sucursalId: p.e.sucursal,
+        receptor: receptorInscripto,
+      }),
+    );
+    expect(conElCliente.senaConOtrosDatos).toBe("500.00");
+    expect(conElCliente.descontado).toEqual([]);
+    expect(error(await emitir(p.alFacturar, p.entrada({ sinElClientePropuesto: false })))).toEqual({
+      codigo: "RECEPTOR_INVALIDO",
+    });
+    valorDe(await emitir(p.alFacturar, p.entrada()));
     expect(await descontado(p)).toBe("500.00");
   });
 
