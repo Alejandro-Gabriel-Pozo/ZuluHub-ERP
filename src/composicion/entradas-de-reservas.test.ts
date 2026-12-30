@@ -221,8 +221,21 @@ describe("entradas de reservas", () => {
         desde: "2026-12-20",
         hasta: "2026-12-23",
         motivo: "Pintura",
+        aceptaReservas: false,
       },
     });
+    const conReservas = (aceptaReservas: string) =>
+      leerElPedidoDeCrearBloqueo({
+        claveDeCreacion: UNO,
+        habitacionId: DOS,
+        desde: "2026-12-20",
+        hasta: "2026-12-23",
+        motivo: "Pintura",
+        aceptaReservas,
+      });
+    expect(conReservas("si")).toMatchObject({ ok: true, valor: { aceptaReservas: true } });
+    expect(conReservas("")).toMatchObject({ ok: true, valor: { aceptaReservas: false } });
+    expect(conReservas("true")).toEqual({ ok: false, error: "PEDIDO_INVALIDO" });
     for (const malo of [
       { desde: "20/12/2026" },
       { hasta: "" },

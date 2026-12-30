@@ -645,6 +645,37 @@
     },
     "largoMaximo": 160
   },
+  "reservas.bloqueos.afectadas": {
+    "porDefecto": "Hay {n} reservas en esas noches. Quedan en «Para resolver» hasta cambiarlas de habitación.",
+    "marcadores": ["n"],
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.bloqueos.afectada": {
+    "porDefecto": "Hay 1 reserva en esas noches. Queda en «Para resolver» hasta cambiarla de habitación.",
+    "largoMaximo": 120,
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.bloqueos.bloquear_igual": {
+    "porDefecto": "Bloquear igual",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
+  "reservas.bloqueos.para_resolver": {
+    "porDefecto": "Para resolver",
+    "usos": ["DE_FICHA"],
+    "fuente": {
+      "decision": "DEC-RES-160"
+    }
+  },
   "reservas.calendario.titulo": {
     "porDefecto": "Calendario",
     "usos": ["DE_FICHA"],
