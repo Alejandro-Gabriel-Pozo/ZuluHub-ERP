@@ -9,6 +9,7 @@ import {
   violacionesDeAccesibilidad,
 } from "../../pruebas/ayudas";
 import { HojaDeAnularEnLaCuenta } from "./cuenta/HojaDeAnularEnLaCuenta.cliente";
+import { pasarLaEsperaDelAviso } from "../../pruebas/tecla-sostenida";
 import { PanelDeCuenta, type PropsDePanelDeCuenta } from "./cuenta/PanelDeCuenta.cliente";
 import { SeccionDeCuenta } from "./cuenta/SeccionDeCuenta";
 import { CUENTA_INICIAL, type ResultadoDeCuenta } from "./cuenta/resultado-de-cuenta";
@@ -107,6 +108,52 @@ describe("PanelDeCuenta · Pagar a cuenta", () => {
     expect(primero?.get("avisado")).toBeNull();
     expect(segundo?.get("avisado")).toBe("1200.00");
     expect(refrescar).not.toHaveBeenCalled();
+  });
+
+  it("los dos avisos juntos (otro pago y caja en negativo) no se pisan: se termina registrando; cambiando lo escrito se vuelve a preguntar (DEC-CAJ-169)", async () => {
+    const error = (codigo: string, clave: string, parametros: Record<string, string>) =>
+      ({ estado: "ERROR", error: { codigo, clave, presentacion: "AVISO", parametros } }) as never;
+    const otroPago = error(
+      "COMPRAS_OTRO_PAGO_REGISTRADO",
+      "compras.pagos.otro_pago_mientras_mirabas",
+      {
+        importe: "100.00",
+      },
+    );
+    const caja = error("CAJA_EFECTIVO_NEGATIVO_AVISA", "caja.error.efectivo_negativo_avisa", {
+      saldo: "-100.00",
+    });
+    // Como el servidor: primero mira el otro pago y después la caja.
+    const accion = vi.fn<Accion>((_previo, datos) =>
+      Promise.resolve(
+        datos.get("avisado") !== "100.00"
+          ? otroPago
+          : datos.get("confirmaEfectivoNegativo") !== "si"
+            ? caja
+            : CUENTA_INICIAL,
+      ),
+    );
+    await render(panel(accion, "PAGO"));
+    const dialogo = await abrir("Pagar a cuenta");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio 1"), "TRANSFERENCIA");
+    await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "100");
+    tocar(guardar(dialogo));
+    await expect.element(dialogo.getByText(/mirabas la pantalla/)).toBeVisible();
+    tocar(guardar(dialogo));
+    const igual = dialogo.getByRole("button", { name: "Registrar igual" });
+    await expect.element(igual).toBeVisible();
+    await pasarLaEsperaDelAviso();
+    tocar(igual);
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(3));
+    const ultimo = accion.mock.calls[2]?.[1];
+    expect(ultimo?.get("avisado")).toBe("100.00");
+    expect(ultimo?.get("confirmaEfectivoNegativo")).toBe("si");
+    // Cambiado el importe, lo visto ya no vale: ninguna de las dos confirmaciones viaja.
+    await userEvent.fill(dialogo.getByLabelText("Importe transferido 1"), "150");
+    tocar(guardar(dialogo));
+    await vi.waitFor(() => expect(accion).toHaveBeenCalledTimes(4));
+    expect(accion.mock.calls[3]?.[1].get("avisado")).toBeNull();
+    expect(accion.mock.calls[3]?.[1].get("confirmaEfectivoNegativo")).toBeNull();
   });
 
   it("«Guardar» queda apagado sin medio e importe; con transferencia viajan la fecha, el modo, el medio y el importe; sin violaciones de accesibilidad", async () => {

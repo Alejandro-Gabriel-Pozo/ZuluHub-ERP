@@ -89,6 +89,7 @@ export async function declararElPagoDeLaFactura(
       ...pedidoDeMedios(textosDe(datos, "medio"), textosDe(datos, "importe")),
       ...(cajaId === undefined ? {} : { cajaId }),
       ...(motivo === undefined ? {} : { motivo }),
+      ...(datos.get("confirmaEfectivoNegativo") === "si" ? { confirmaEfectivoNegativo: true } : {}),
     }),
   );
   return r.ok

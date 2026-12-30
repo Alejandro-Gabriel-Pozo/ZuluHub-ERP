@@ -14,6 +14,7 @@ import {
   type DependenciasDeRespuesta,
 } from "./a-respuesta";
 import type { ErrorDeEntrada } from "./entradas-de-facturacion";
+import { traducirErrorDeCaja } from "./errores-de-caja";
 
 /**
  * De un error de compras (N1 a N4) al código público que sale a la pantalla (ADR-016). Siete respuestas con texto propio, las seis que las maquetas aprobadas del 09/11/2026 redactan
@@ -300,6 +301,11 @@ export function traducirErrorDeCompras(error: unknown): unknown {
         codigo: "COMPRAS_DIFERENCIA_SIN_CONFIRMAR" satisfies CodigoDeCompras,
         parametros: { importe: (error as { importe?: unknown }).importe },
       };
+    }
+    // La caja quedaría bajo cero al pagar en efectivo: el mismo aviso, con «Registrar igual», que en la pantalla de Caja.
+    if ((error as { codigo?: unknown }).codigo === "CONTROL_REQUIERE_CONFIRMACION") {
+      const aviso = traducirErrorDeCaja(error);
+      return aviso === error ? GENERICO : aviso;
     }
     if (typeof nombre === "string") {
       return Object.hasOwn(OBJETO_CON_TEXTO_PROPIO, nombre)

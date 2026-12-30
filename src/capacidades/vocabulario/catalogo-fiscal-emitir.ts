@@ -138,6 +138,14 @@ export const TEXTOS_DE_FISCAL_EMITIR = {
   // Decisión 175 (lo menos posible) y el patrón del aviso vacío de `listado.html`; el vacío de comprobantes («Todavía no emitiste comprobantes») sería falso acá.
   "fiscal.pantalla.pendientes_vacio": { porDefecto: "No hay ventas pendientes de facturar" },
   // El rechazo del tope de las notas de crédito (dueño, 29/12/2026, DEC-FIS-094).
+  // Dueño, 23/12/2026 (DEC-PAN-138): ningún mensaje deja sin salida. Si ARCA rechaza la factura de la seña, la de la estadía vuelve a salir.
+  "error.fiscal_sena_en_tramite": {
+    porDefecto:
+      "La factura de la seña todavía se está autorizando en ARCA. Esperá unos minutos y volvé a intentar; si no cambia, mirala en la lista de comprobantes.",
+    largoMaximo: 160,
+    usos: "pendiente",
+    fuente: { decision: "DEC-FIS-137" },
+  },
   "error.fiscal_nota_en_tramite": {
     porDefecto: "Hay una nota de crédito de {importe} en trámite en ARCA.",
     largoMaximo: 160,
