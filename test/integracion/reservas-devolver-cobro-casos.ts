@@ -165,6 +165,19 @@ export function casosDeDevolverElCobroDeEstadia(): void {
         ),
       );
 
+    const dePantalla = (): DependenciasDeDevolverElCobroWeb => ({
+      casosDeUso: () => h.casos,
+      consultas: () => h.consultas,
+      respuesta: { registrar: () => undefined },
+      devolucion: () => devolucion,
+      cajas: () => {
+        throw new Error("devolver no lee las cajas");
+      },
+      medios: () => {
+        throw new Error("devolver no lee los medios");
+      },
+    });
+
     it("en tres partes que no dividen parejo suma exacto: caja, cuenta del cliente, saldo de la estadía y lo que lee la facturación", async () => {
       const s = await conSena("100.00");
       for (const [monto, saldo, queda] of [
@@ -376,18 +389,7 @@ export function casosDeDevolverElCobroDeEstadia(): void {
     });
 
     it("desde la pantalla: el doble toque es una sola devolución, otra sucursal no entra y la caja que quedaría en negativo avisa y se confirma", async () => {
-      const d: DependenciasDeDevolverElCobroWeb = {
-        casosDeUso: () => h.casos,
-        consultas: () => h.consultas,
-        respuesta: { registrar: () => undefined },
-        devolucion: () => devolucion,
-        cajas: () => {
-          throw new Error("devolver no lee las cajas");
-        },
-        medios: () => {
-          throw new Error("devolver no lee los medios");
-        },
-      };
+      const d = dePantalla();
       const s = await conSena();
       const pedido = {
         estadiaId: s.estadiaId,
@@ -436,6 +438,36 @@ export function casosDeDevolverElCobroDeEstadia(): void {
       expect(await sePuede()).toEqual([false]);
     });
 
+    it("con parte de la seña ya descontada no se ofrece devolver ni anular, y el servidor lo rechaza sin escribir", async () => {
+      const s = await conSena();
+      // El descuento lo escribe una factura a cuenta; acá se deja el saldo como quedaría, sin sus disparadores.
+      await m.dueno.query("set session_replication_role = replica");
+      try {
+        await m.dueno.query(
+          `update saldo_de_asiento set importe_imputado = 30 from cobro_de_reserva c
+            where c.id = $1 and saldo_de_asiento.empresa_id = c.empresa_id and saldo_de_asiento.asiento_id = c.asiento_id`,
+          [s.cobroId],
+        );
+      } finally {
+        await m.dueno.query("set session_replication_role = origin");
+      }
+      expect((await cuenta(s.estadiaId)).cobros).toMatchObject([
+        { sePuedeDevolver: false, sePuedeAnular: false },
+      ]);
+      expect(await sinEscribir(() => fallo(devolver(s, "10.00")))).toBe("COBRO_YA_DESCONTADO");
+      expect(
+        await sinEscribir(() =>
+          fallo(
+            anulacion.anularCobroDeEstadia(e.gerente, {
+              id: randomUUID(),
+              ...s,
+              motivo: "Mal cargada",
+            }),
+          ),
+        ),
+      ).toBe("COBRO_YA_DESCONTADO");
+    });
+
     it("con la caja en cierre no sale la plata y no queda nada a medias", async () => {
       const aparte = await m.cajaAbierta(e, { fondo: "0.00" });
       const s = await conSena("50.00", aparte);
@@ -447,6 +479,20 @@ export function casosDeDevolverElCobroDeEstadia(): void {
       expect(
         await sinEscribir(() => fallo(devolver(s, "10.00", { enCaja: aparte }))),
       ).toMatchObject({ codigo: "CAJA_EN_CIERRE" });
+      // Desde la pantalla es un «no» definitivo: nunca «sin saber si entró».
+      const r = await sinEscribir(() =>
+        devolverElCobroDeLaEstadia(dePantalla(), e.gerente, e.sucursal, {
+          estadiaId: s.estadiaId,
+          claveDeIdempotencia: randomUUID(),
+          ingresoId: s.cobroId,
+          cajaId: aparte.cajaId,
+          medioDePagoId: aparte.medios.EFECTIVO as string,
+          cuentaDeCobroId: null,
+          importe: "10.00",
+          motivo: "Con la caja en cierre",
+        }),
+      );
+      expect(r.ok ? "ok" : r.error.codigo).toBe("CAJA_ACCION_NO_PERMITIDA");
       expect(await retenido(s)).toBe("50.00");
     });
 

@@ -49,7 +49,7 @@ export function PantallaDeLaCuenta({
   /** «Anular» de cada seña que todavía se puede anular; ausente: no se ofrece. */
   anular?: ((cobroId: string) => ReactNode) | undefined;
   /** «Devolver» de cada seña con algo sin devolver; ausente: no se ofrece. */
-  devolver?: ((cobroId: string) => ReactNode) | undefined;
+  devolver?: ((cobroId: string, junto: ReactNode) => ReactNode) | undefined;
 }>) {
   const { ahora, despues } = cuenta.noches;
   const conNoches = ahora.length + despues.length > 0;
@@ -125,12 +125,7 @@ export function PantallaDeLaCuenta({
           <h2 className={estilos["subtitulo"]}>{cuenta.cobros.titulo}</h2>
           <Filas
             renglones={cuenta.cobros.renglones}
-            accion={(id) => (
-              <>
-                {devolver?.(id)}
-                {anular?.(id)}
-              </>
-            )}
+            accion={(id) => (devolver === undefined ? anular?.(id) : devolver(id, anular?.(id)))}
           />
         </section>
       )}

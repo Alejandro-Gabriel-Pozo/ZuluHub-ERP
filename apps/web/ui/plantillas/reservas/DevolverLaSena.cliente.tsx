@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
 import { texto } from "../../../../../src/capacidades/vocabulario/vocabulario";
@@ -11,6 +11,7 @@ import { Selector } from "../../componentes/Selector";
 import { Texto } from "../../primitivas/Texto";
 import { HojaDeDevolverElIngreso } from "../caja/HojaDeDevolverElIngreso.cliente";
 import type { MedioDelIngreso } from "../caja/modelo-de-ingreso-de-dinero";
+import estilos from "./Reserva.module.css";
 
 export type CajaParaDevolver = Readonly<{ cajaId: string; etiqueta: string }>;
 
@@ -19,6 +20,7 @@ export type TextosDeDevolverLaSena = Readonly<{
   sinElegirCaja: string;
   sinCaja: string;
   abrirCaja: string;
+  cancelar: string;
 }>;
 
 /**
@@ -33,6 +35,7 @@ export function DevolverLaSena({
   textos,
   devolver,
   ofrecida,
+  junto,
 }: Readonly<{
   cobroId: string;
   /** La fecha y el importe de la seña, como se ven en la lista. */
@@ -43,6 +46,8 @@ export function DevolverLaSena({
   devolver: (pedido: unknown) => Promise<Respuesta<unknown>>;
   /** Si hoy se puede devolver. En `false` no hay botón, y una hoja ya abierta sigue mostrando por qué se rechazó. */
   ofrecida: boolean;
+  /** Lo demás del renglón («Anular»): se esconde mientras la hoja está abierta. */
+  junto?: ReactNode;
 }>) {
   const router = useRouter();
   const [abierta, setAbierta] = useState(false);
@@ -52,29 +57,37 @@ export function DevolverLaSena({
     setAbierta(false);
   };
   if (!abierta) {
-    return ofrecida ? (
-      <Boton
-        variante="secundaria"
-        alTocar={() => {
-          setAbierta(true);
-        }}
-      >
-        {texto({}, "ventas.ticket.devolver")}
-      </Boton>
-    ) : null;
+    return (
+      <>
+        {ofrecida ? (
+          <Boton
+            variante="secundaria"
+            alTocar={() => {
+              setAbierta(true);
+            }}
+          >
+            {texto({}, "ventas.ticket.devolver")}
+          </Boton>
+        ) : null}
+        {junto}
+      </>
+    );
   }
   if (cajas.length === 0) {
     return (
-      <>
+      <div className={estilos["hoja"]}>
         <Aviso tono="aviso">{textos.sinCaja}</Aviso>
         <EnlaceDeAccion variante="secundaria" href="/caja">
           {textos.abrirCaja}
         </EnlaceDeAccion>
-      </>
+        <Boton variante="secundaria" alTocar={cerrar}>
+          {textos.cancelar}
+        </Boton>
+      </div>
     );
   }
   return (
-    <>
+    <div className={estilos["hoja"]}>
       <Texto>{detalle}</Texto>
       <HojaDeDevolverElIngreso
         cajaId={cajaId}
@@ -102,6 +115,6 @@ export function DevolverLaSena({
               )
         }
       />
-    </>
+    </div>
   );
 }

@@ -92,44 +92,49 @@ export default async function PaginaDeLaCuenta({
       anular = hojaDe;
     }
     // «Devolver» una seña: se ofrece a quien puede devolver; el tope, la caja y el estado del cobro los decide el servidor al enviar.
-    let devolver: ((cobroId: string) => ReactNode) | undefined;
+    let devolver: ((cobroId: string, junto: ReactNode) => ReactNode) | undefined;
     if (
       cuenta.cobros !== null &&
       (await ofertaConNombreDelPermiso(contexto, "devoluciones.registrar")).permitida
     ) {
+      // Sin permiso para ver cajas o medios no se ofrece; la cuenta se muestra igual.
       const hoja = await cargarLaDevolucionDeSena(contexto);
-      if (!hoja.ok) return <ErrorDelDetalle error={hoja.error} />;
-      const cajas =
-        hoja.dato.jornadaActual.estado !== "ABIERTA"
-          ? []
-          : hoja.dato.cajas
-              .filter((c) => c.estado === "ABIERTA" && !c.jornadaVencida)
-              .map((c) => ({ cajaId: c.cajaId, etiqueta: c.nombre }));
-      const d = {};
-      const comunes = textosDeCobrar();
-      const textos = {
-        caja: texto(d, "cuenta_corriente.cobro.caja"),
-        sinElegirCaja: comunes.sinElegir,
-        sinCaja: texto(d, "cuenta_corriente.cobro.sin_caja"),
-        abrirCaja: comunes.abrirCaja,
-      };
-      const devolvibles = new Set(cuenta.cobros.devolvibles);
-      const detalles = new Map(
-        cuenta.cobros.renglones.map((r) => [r.id, `${r.fecha} · ${r.importe}`]),
-      );
-      const accion = devolverSenaAccion.bind(null, estadiaId);
-      const hojaDe = (cobroId: string): ReactNode => (
-        <DevolverLaSena
-          cobroId={cobroId}
-          detalle={detalles.get(cobroId) ?? ""}
-          cajas={cajas}
-          medios={hoja.dato.medios}
-          textos={textos}
-          devolver={accion}
-          ofrecida={devolvibles.has(cobroId)}
-        />
-      );
-      devolver = hojaDe;
+      if (hoja.ok) {
+        const { jornadaActual, cajas: deLaSucursal, medios } = hoja.dato;
+        const cajas =
+          jornadaActual.estado !== "ABIERTA"
+            ? []
+            : deLaSucursal
+                .filter((c) => c.estado === "ABIERTA" && !c.jornadaVencida)
+                .map((c) => ({ cajaId: c.cajaId, etiqueta: c.nombre }));
+        const d = {};
+        const comunes = textosDeCobrar();
+        const textos = {
+          caja: texto(d, "cuenta_corriente.cobro.caja"),
+          sinElegirCaja: comunes.sinElegir,
+          sinCaja: texto(d, "ventas.error.caja_cerrada"),
+          abrirCaja: comunes.abrirCaja,
+          cancelar: texto(d, "caja.accion.cancelar"),
+        };
+        const devolvibles = new Set(cuenta.cobros.devolvibles);
+        const detalles = new Map(
+          cuenta.cobros.renglones.map((r) => [r.id, `${r.fecha} · ${r.importe}`]),
+        );
+        const accion = devolverSenaAccion.bind(null, estadiaId);
+        const hojaDe = (cobroId: string, junto: ReactNode): ReactNode => (
+          <DevolverLaSena
+            cobroId={cobroId}
+            detalle={detalles.get(cobroId) ?? ""}
+            cajas={cajas}
+            medios={medios}
+            textos={textos}
+            devolver={accion}
+            ofrecida={devolvibles.has(cobroId)}
+            junto={junto}
+          />
+        );
+        devolver = hojaDe;
+      }
     }
     return conTitulo(
       cuenta.titulo,

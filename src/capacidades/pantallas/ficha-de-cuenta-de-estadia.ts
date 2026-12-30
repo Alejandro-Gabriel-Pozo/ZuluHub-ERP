@@ -80,7 +80,7 @@ export const FICHA_DE_CUENTA_DE_ESTADIA = {
     "reservas.cuenta.devuelto": de(DEL_DUENO),
     "ventas.ticket.devolver": de(YA_APROBADO),
     "cuenta_corriente.cobro.caja": de(YA_APROBADO),
-    "cuenta_corriente.cobro.sin_caja": de(YA_APROBADO),
+    "ventas.error.caja_cerrada": de(YA_APROBADO),
     "caja.sesion.abrir": de(YA_APROBADO),
     "catalogo.dato.sin_elegir": de(YA_APROBADO),
     "fiscal.pantalla.emitir_titulo": de(YA_APROBADO),

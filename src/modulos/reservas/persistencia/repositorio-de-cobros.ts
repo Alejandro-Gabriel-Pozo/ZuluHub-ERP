@@ -21,6 +21,8 @@ export type CobroDeEstadiaLeido = CobroDeEstadia &
     anulado: boolean;
     /** La caja donde entró la plata ya cerró: ese ingreso no se puede anular. */
     cajaCerrada: boolean;
+    /** Lo que la cuenta del cliente todavía tiene sin usar de este cobro (texto decimal); baja al devolverlo o al descontarlo de una factura o una deuda. */
+    libreEnLaCuenta: string;
     /** `PAGO`: cobrado al salir; no es una seña (0311). */
     tipo: "SENA" | "PAGO";
   }>;
@@ -94,6 +96,10 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
              and k.origen_id = cobro_de_reserva.ingreso_id and sc.estado = 'CERRADA')`.as(
           "caja_cerrada",
         ),
+        sql<string>`(select (s.tope - s.importe_imputado)::text from saldo_de_asiento s
+          where s.empresa_id = cobro_de_reserva.empresa_id and s.asiento_id = cobro_de_reserva.asiento_id)`.as(
+          "libre_en_la_cuenta",
+        ),
         "id",
         "sucursal_id",
         "estadia_id",
@@ -110,6 +116,7 @@ export function crearRepositorioDeCobros(db: Kysely<ReservasDb>): RepositorioDeC
   const aCobro = (f: Fila): CobroDeEstadiaLeido => ({
     anulado: f.anulado,
     cajaCerrada: f.caja_cerrada,
+    libreEnLaCuenta: f.libre_en_la_cuenta,
     tipo: f.tipo,
     id: f.id,
     sucursalId: f.sucursal_id,

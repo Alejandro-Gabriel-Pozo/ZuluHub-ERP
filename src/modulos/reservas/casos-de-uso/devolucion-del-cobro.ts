@@ -17,6 +17,7 @@ import type { TxDeReservas } from "./contrato";
 import { bloquearCuentaYEstadia } from "./cuenta-en-tx";
 import { DECLARACIONES_DE_COBRO } from "./declaraciones-de-cobro";
 import type { ErrorDeReservas } from "./errores";
+import { estaDescontado } from "../consultas/cobros-en-tx";
 import { senasDeLaEstadiaEnTx } from "./facturacion-en-tx";
 import type { DevolucionDeSenaParaReservas } from "./puertos-de-cobro";
 import { traducirErrores } from "./traducir";
@@ -67,7 +68,8 @@ const huellaDelPedido = (e: EntradaDeDevolverCobro, motivo: string): string =>
 export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
   d: DependenciasDeDevolucionDeCobro<Tx, E>,
 ) {
-  type Fallo = ErrorDeReservas | ErrorPrevio | "COBRO_CON_FACTURA_VINCULADA" | E;
+  type Fallo =
+    ErrorDeReservas | ErrorPrevio | "COBRO_CON_FACTURA_VINCULADA" | "COBRO_YA_DESCONTADO" | E;
   return async function devolverCobroDeEstadia(
     contexto: ContextoOperativo,
     entrada: EntradaDeDevolverCobro,
@@ -112,6 +114,9 @@ export function armarDevolverCobroDeEstadia<Tx extends TxDeReservas, E>(
           const senas = await senasDeLaEstadiaEnTx(tx, contexto, estadia.id);
           if (senas.some((s) => s.cobroId === cobroId && s.factura !== null)) {
             return err("COBRO_CON_FACTURA_VINCULADA");
+          }
+          if (await estaDescontado(tx, contexto, estadia, cobroId)) {
+            return err("COBRO_YA_DESCONTADO");
           }
           const devuelta = await d.devolucion.devolverEnTx(tx, contexto, persona, {
             clave: id,

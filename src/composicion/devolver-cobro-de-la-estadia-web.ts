@@ -73,8 +73,18 @@ const forma = z.strictObject({
   confirmaEfectivoNegativo: z.boolean().optional(),
 });
 
+const SIN_TURNO: ReadonlySet<unknown> = new Set(["CAJA_EN_CIERRE", "SIN_SESION_ABIERTA"]);
+
 /** Los rechazos de la Caja (caja cerrada, sin efectivo, el aviso de caja en negativo) con los textos que ya usa Caja; los del cobro, por Reservas. */
 const traducirErrorDeDevolver = (error: unknown): unknown => {
+  // La caja entró en cierre o perdió el turno con la hoja abierta: es un «no» definitivo (como en «Anular»), no un resultado sin saber.
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    SIN_TURNO.has((error as { codigo?: unknown }).codigo)
+  ) {
+    return { codigo: "CAJA_ACCION_NO_PERMITIDA" };
+  }
   const deCaja = traducirErrorDeCaja(error);
   return deCaja === error ? traducirErrorDeReservas(error) : deCaja;
 };
