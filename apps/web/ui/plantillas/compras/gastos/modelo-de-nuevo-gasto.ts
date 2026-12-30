@@ -1,4 +1,10 @@
 import {
+  EN_DOLARES_VACIO,
+  enDolaresParaElServidor,
+  faltaUnoDeLosDos,
+  type EnDolaresEscrito,
+} from "../modelo-en-dolares";
+import {
   alicuotasConIva,
   IVA_IMPRESO_VACIO,
   ivaImpresoParaElServidor,
@@ -49,6 +55,9 @@ export type GastoEscrito = Readonly<{
   motivo: MotivoEscrito;
   /** El IVA tal como está impreso, si la persona lo escribe (A-68). */
   ivaImpreso: IvaImpresoEscrito;
+  /** El período del gasto para los informes (una fecha; solo importa el mes); vacío = el del IVA. */
+  periodoDelGasto: string;
+  enDolares: EnDolaresEscrito;
   renglones: readonly RenglonDeGastoEscrito[];
   porcentajes: Readonly<Record<string, string>>;
 }>;
@@ -76,6 +85,8 @@ export const GASTO_VACIO: GastoEscrito = {
   cuit: "",
   motivo: MOTIVO_VACIO,
   ivaImpreso: IVA_IMPRESO_VACIO,
+  periodoDelGasto: "",
+  enDolares: EN_DOLARES_VACIO,
   renglones: [renglonDeGastoNuevo(1)],
   porcentajes: {},
 };
@@ -161,7 +172,8 @@ export function armarElPedidoDelGasto(
     gasto.renglones.some((r) => r.rubroId === "") ||
     (pideCuit && gasto.cuit === "") ||
     faltaLaDescripcion(gasto.percepciones) ||
-    imputaciones.length === 0
+    imputaciones.length === 0 ||
+    faltaUnoDeLosDos(gasto.enDolares)
   ) {
     return null;
   }
@@ -191,6 +203,10 @@ export function armarElPedidoDelGasto(
       totalSegunFactura: gasto.totalSegunFactura,
       cuitDelProveedor: pideCuit ? gasto.cuit : null,
       ...ivaImpresoDelGasto(gasto),
+      ...enDolaresParaElServidor(gasto.enDolares),
+      ...(gasto.periodoDelGasto === ""
+        ? {}
+        : { periodoDelGasto: periodoParaElServidor(gasto.periodoDelGasto) }),
       ...(motivo === null ? {} : { motivoDeLaDiferencia: motivo }),
       imputaciones,
     },
