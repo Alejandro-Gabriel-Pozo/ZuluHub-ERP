@@ -8,6 +8,7 @@ import {
   type FacturaDeTicketParaLaPantalla,
   type TicketParaEmitirParaLaPantalla,
 } from "../../../src/composicion/facturar-tickets-web";
+import { leerClientePropuesto } from "../../../src/composicion/cliente-propuesto";
 import {
   listarTodoLoPendiente,
   type DependenciasDePendientesDeFacturarWeb,
@@ -31,6 +32,8 @@ const dependencias: DependenciasDeFacturarTicketsWeb = {
   casosDeUso: web.casosDeUsoDeVentas,
   consultas: web.consultasDeVentas,
   respuesta: dependenciasDeSesion.respuesta,
+  clientePropuesto: (contexto, parteId) =>
+    leerClientePropuesto(web.facturaDeEstadia().transacciones, contexto, parteId),
 };
 
 const dependenciasDePendientes: DependenciasDePendientesDeFacturarWeb = {

@@ -11,6 +11,11 @@ import { err, ok, type Resultado } from "../primitivas/resultado/resultado";
 import { calcularRenglones } from "../modulos/fiscal/publico";
 import { cargosAFacturarEnTx, type CargosAFacturar } from "../modulos/reservas/publico";
 import {
+  clientePropuestoEnTx,
+  propuestoEnLaEstadiaEnTx,
+  type ClientePropuesto,
+} from "./cliente-propuesto";
+import {
   armarLaFacturaEnTx,
   consumosElegidos,
   type FacturaArmadaDeEstadia,
@@ -49,6 +54,7 @@ export type VistaPreviaDeEstadia = Readonly<{
   /** La seña ya facturada que esta factura descuenta, por cobro. Los renglones y el total ya vienen netos. */
   descontado: readonly Readonly<{ cobroId: string; importe: string }>[];
   avisos: FacturaArmadaDeEstadia["alojamiento"];
+  clientePropuesto: ClientePropuesto | null;
 }>;
 
 function pendientesDe(cuenta: CargosAFacturar): VistaPreviaDeEstadia["pendientes"] {
@@ -104,7 +110,14 @@ async function enTx(
     noches: entrada.noches ?? pendientes.noches.map((n) => n.noche),
     consumos: entrada.consumos ?? pendientes.consumos.map((c) => c.cargoId),
   };
+  const clientePropuesto = await propuestoEnLaEstadiaEnTx(
+    tx,
+    contexto,
+    entrada.estadiaId,
+    await clientePropuestoEnTx(tx, contexto.empresaId, cuenta.clienteParteId),
+  );
   const nada = {
+    clientePropuesto,
     pendientes,
     seleccion,
     renglones: [],
@@ -133,6 +146,7 @@ async function enTx(
   );
   if (!calculo.ok && armada.valor.total.unidades > 0n) return err("SIN_NADA_QUE_FACTURAR");
   return ok({
+    clientePropuesto,
     pendientes,
     seleccion,
     renglones: armada.valor.renglones.map((r, i) => ({

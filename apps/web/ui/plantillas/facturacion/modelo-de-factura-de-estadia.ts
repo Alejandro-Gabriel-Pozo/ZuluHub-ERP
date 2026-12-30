@@ -1,3 +1,4 @@
+import type { ClientePropuestoParaLaPantalla } from "./eleccion-de-emision";
 import {
   texto,
   type DiccionarioResuelto,
@@ -34,6 +35,7 @@ export type EstadiaParaFacturar = Readonly<{
     importe: string;
   }>[];
   total: string;
+  clientePropuesto?: ClientePropuestoParaLaPantalla | null;
 }>;
 
 export type Seleccion = Readonly<{ noches: readonly string[]; consumos: readonly string[] }>;
