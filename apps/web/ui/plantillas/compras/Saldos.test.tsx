@@ -18,7 +18,8 @@ import { textosDeSaldos } from "./cuenta/textos-de-saldos";
  * doble toque es UN solo envío con todo lo que hay que mandar; la lista entra por la fila con el nombre completo; en el estado de cuenta «Anulado» va solo en el original, el registro nuevo dice «Anulación» y solo un ajuste vigente
  * ofrece «Anular»; sin permiso de ajustar no hay botones. Sin violaciones de accesibilidad (axe).
  */
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+const refrescar = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: refrescar }) }));
 
 type Accion = (previo: ResultadoDeCuenta, datos: FormData) => Promise<ResultadoDeCuenta>;
 const textos = textosDeSaldos();
@@ -563,6 +564,28 @@ describe("HojaDeRecuperarSaldo", () => {
     tocar(recuperar(dialogo));
     await expect.element(dialogo.getByText("Esta acción no está permitida")).toBeVisible();
     await expect.element(dialogo.getByLabelText("Motivo")).toHaveValue("Pide de más");
+  });
+
+  it("ante un rechazo la ficha NO se relee con la hoja abierta (sacaría el botón y la hoja, y parecería registrado): se relee al cerrar", async () => {
+    refrescar.mockClear();
+    const error = {
+      codigo: "COMPRAS_REINTEGRO_SUPERA_EL_SALDO",
+      clave: "compras.cuenta.error_reintegro_supera_el_saldo",
+      presentacion: "AVISO",
+    } as never;
+    const accion = vi.fn<Accion>(() => Promise.resolve({ estado: "ERROR", error }));
+    await render(hojaDeRecuperar(accion));
+    const dialogo = await abrir("Recuperar saldo a favor");
+    await userEvent.selectOptions(dialogo.getByLabelText("Medio"), "TRANSFERENCIA");
+    await userEvent.fill(dialogo.getByLabelText("Importe"), "80000");
+    await userEvent.fill(dialogo.getByLabelText("Motivo"), "Pide de más");
+    tocar(recuperar(dialogo));
+    await expect
+      .element(dialogo.getByText("El importe supera el saldo a favor disponible."))
+      .toBeVisible();
+    expect(refrescar).not.toHaveBeenCalled();
+    await userEvent.click(dialogo.getByRole("button", { name: "Cancelar" }));
+    expect(refrescar).toHaveBeenCalledTimes(1);
   });
 });
 

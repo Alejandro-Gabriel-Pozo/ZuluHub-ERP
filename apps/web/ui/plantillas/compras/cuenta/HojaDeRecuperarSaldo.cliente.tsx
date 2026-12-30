@@ -63,10 +63,12 @@ export function HojaDeRecuperarSaldo({
   useEffect(() => {
     if (ruta !== null) window.location.assign(ruta);
   }, [ruta]);
-  useEffect(() => {
-    // Un rechazo puede ser porque otra persona ya actuó: la ficha de atrás se vuelve a leer (y la clave del intento se renueva).
+  // Un rechazo puede ser porque otra persona ya actuó: la ficha de atrás se vuelve a leer (y la clave del intento se renueva), pero recién al CERRAR. Releer antes sacaba el botón (ya sin saldo, o sin permiso) y
+  // con él la hoja: parecía que se había registrado.
+  const cerrar = () => {
+    setAbierta(false);
     if (huboError) router.refresh();
-  }, [huboError, resultado, router]);
+  };
 
   const listo = reintegroListo({ credito, medio, caja, importe, fecha, motivo }, creditos, cajas);
 
@@ -84,9 +86,7 @@ export function HojaDeRecuperarSaldo({
         abierta={abierta}
         proposito="editar"
         titulo={textos.recuperarSaldoAFavor}
-        alCerrar={() => {
-          setAbierta(false);
-        }}
+        alCerrar={cerrar}
         cerrable={!enviando}
         etiquetaDeCerrar={textos.cerrar}
       >
@@ -148,12 +148,7 @@ export function HojaDeRecuperarSaldo({
                 alCambiar={setMotivo}
               />
               {resultado.estado === "ERROR" ? <ErrorDeRespuesta error={resultado.error} /> : null}
-              <Boton
-                variante="secundaria"
-                alTocar={() => {
-                  setAbierta(false);
-                }}
-              >
+              <Boton variante="secundaria" alTocar={cerrar}>
                 {textos.cancelar}
               </Boton>
               <Boton tipo="submit" enviando={enviando || ruta !== null} deshabilitado={!listo}>

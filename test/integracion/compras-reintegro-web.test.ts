@@ -157,13 +157,15 @@ describe.skipIf(base === null)("composición web: recuperar un saldo a favor", (
     expect(await auditorias(m, "REINTEGRO_DE_PROVEEDOR_REGISTRADO")).toBe(1);
   });
 
-  it("la misma clave con otro contenido, o pedir más de lo que hay, es el genérico y no escribe un segundo reintegro", async () => {
+  it("la misma clave con otro contenido es el genérico, pedir más de lo que queda lo dice, y ninguno escribe un segundo reintegro", async () => {
     const m = await armarMundo(c);
     const a = await anticipo(m);
     const p = pedido(m, a);
     dato(await registrarUnReintegro(d, m.e.gerente, p));
     esGenerico(await registrarUnReintegro(d, m.e.gerente, { ...p, importe: "301.00" }));
-    esGenerico(await registrarUnReintegro(d, m.e.gerente, pedido(m, a, { importe: "800.00" })));
+    expect(
+      await registrarUnReintegro(d, m.e.gerente, pedido(m, a, { importe: "800.00" })),
+    ).toMatchObject({ ok: false, error: { codigo: "COMPRAS_REINTEGRO_SUPERA_EL_SALDO" } });
     expect(await cabeceras(m)).toBe(1);
     expect(await auditorias(m, "REINTEGRO_DE_PROVEEDOR_REGISTRADO")).toBe(1);
   });

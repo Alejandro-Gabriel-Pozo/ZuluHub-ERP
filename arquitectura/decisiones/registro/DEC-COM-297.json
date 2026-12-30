@@ -4,7 +4,7 @@
   "quien": "sesión",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Anular un ajuste de saldo con un reintegro vigente se rechaza con «Este ajuste tiene un reintegro. Primero anulá el reintegro.»",
-  "que_cambia": "La regla es del dueño (DEC-COM-279); el texto es de la sesión. Revertir: cambiar la clave compras.cuenta.error_ajuste_con_reintegro.",
+  "decision": "Rechazos del saldo a favor: «Este ajuste tiene un reintegro. Primero anulá el reintegro.» y, si se pide más de lo que queda, «El importe supera el saldo a favor disponible.»",
+  "que_cambia": "Las reglas son del dueño (DEC-COM-279 y punto 55); los textos son de la sesión (SUPUESTO el segundo). Revertir: sacar las claves compras.cuenta.error_*.",
   "donde": "Dueño 29/12/2026, acta A-117, punto 55: «el mensaje lo dice»."
 }

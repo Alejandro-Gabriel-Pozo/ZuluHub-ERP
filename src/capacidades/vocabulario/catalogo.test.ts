@@ -418,7 +418,8 @@ describe("el catálogo de textos: lo que tiene que traer hoy", () => {
     // Anular una compra pagada (DEC-COM-286, +1) y el aviso de la diferencia, sin el del motivo obligatorio ni el de no repartir (DEC-COM-287, +1 −2).
     // «+ Dar de alta otro» del selector de punto de venta (DEC-COM-289).
     // El ajuste de saldo con un reintegro vigente (DEC-COM-297).
-    expect(Object.keys(de("compras"))).toHaveLength(495);
+    // Reintegro mayor que lo que queda del saldo a favor (DEC-COM-297).
+    expect(Object.keys(de("compras"))).toHaveLength(496);
     expect(de("clientes")).toMatchObject({
       "clientes.lista.clientes_y_proveedores": "Clientes y proveedores",
       "clientes.error.cuit_invalido": "El CUIT no es válido",

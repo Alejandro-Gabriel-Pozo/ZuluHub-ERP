@@ -280,8 +280,8 @@ export function registrarUnReintegro(
     d.respuesta,
     crudo,
     entradaDeRegistrarReintegro,
-    (entrada) =>
-      d.casosDeUso().registrarReintegroDeProveedor(contexto, {
+    async (entrada) => {
+      const r = await d.casosDeUso().registrarReintegroDeProveedor(contexto, {
         clave: entrada.clave,
         proveedorId: entrada.proveedorId,
         fecha: entrada.fecha,
@@ -292,7 +292,12 @@ export function registrarUnReintegro(
         ...(entrada.cajaId === undefined
           ? {}
           : { ingresoDeCaja: { cajaId: entrada.cajaId, motivo: entrada.motivoDeCaja ?? "" } }),
-      }),
+      });
+      // En un reintegro, «no alcanza lo disponible» es algo que la persona puede corregir: se dice (el mismo error al aplicar un anticipo sigue como estaba).
+      return !r.ok && r.error === "APLICACION_EXCEDE_LO_DISPONIBLE"
+        ? err("COMPRAS_REINTEGRO_SUPERA_EL_SALDO")
+        : r;
+    },
     (s) => ({ reintegroId: s.reintegroId, yaExistia: s.yaExistia }),
   );
 }

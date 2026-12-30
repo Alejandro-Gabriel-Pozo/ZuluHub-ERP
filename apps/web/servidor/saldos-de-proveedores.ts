@@ -19,7 +19,7 @@ import { web } from "./composicion";
 import { conLaEmpresa } from "./con-la-empresa";
 import { repartoDe, terminar, textoDe } from "./cuenta-del-proveedor";
 import { cargarLasSucursalesDelGasto } from "./gastos";
-import { permisosDeLaPersona } from "./permisos-de-la-persona";
+import { errorConElPermisoQueFalta, permisosDeLaPersona } from "./permisos-de-la-persona";
 import { dependenciasDeSesion } from "./sesion";
 
 /**
@@ -145,8 +145,8 @@ export async function recuperarElSaldoDelProveedor(
 ): Promise<ResultadoDeCuenta> {
   const cajaId = textoDe(datos, "cajaId");
   return terminar(
-    await conLaEmpresa((contexto) =>
-      registrarUnReintegro(dependencias, contexto, {
+    await conLaEmpresa(async (contexto) => {
+      const r = await registrarUnReintegro(dependencias, contexto, {
         clave,
         proveedorId,
         fecha: textoDe(datos, "fecha"),
@@ -155,8 +155,17 @@ export async function recuperarElSaldoDelProveedor(
         credito: creditoDelValor(textoDe(datos, "credito")),
         motivo: textoDe(datos, "motivo"),
         ...(cajaId === "" ? {} : { cajaId, motivoDeCaja: textosDeSaldos().reintegroDelProveedor }),
-      }),
-    ),
+      });
+      // El rechazo por permiso sale con su nombre, para saber a quién pedírselo (DEC-PAN-138).
+      return r.ok
+        ? r
+        : {
+            ...r,
+            error: await errorConElPermisoQueFalta(contexto, r.error, [
+              "comprobantes_de_proveedor.pagar",
+            ]),
+          };
+    }),
     ruta,
   );
 }

@@ -58,6 +58,13 @@ export const TEXTOS_DE_SALDOS_DE_PROVEEDORES = {
     usos: ["DE_FICHA"],
     fuente: { decision: "DEC-COM-297" },
   },
+  // Pedir más que lo que queda del saldo a favor (también si otra persona lo usó antes). SUPUESTO (DEC-COM-297) para la hoja del dueño.
+  "compras.cuenta.error_reintegro_supera_el_saldo": {
+    porDefecto: "El importe supera el saldo a favor disponible.",
+    largoMaximo: 120,
+    usos: ["DE_FICHA"],
+    fuente: { decision: "DEC-COM-297" },
+  },
   "compras.cuenta.registrar_reintegro": {
     porDefecto: "Registrar reintegro",
     usos: textos,
