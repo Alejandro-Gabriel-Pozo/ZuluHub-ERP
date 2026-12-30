@@ -191,6 +191,6 @@ export const TEXTOS_DE_EMITIR_Y_ANULAR: Readonly<Partial<Record<ClaveDeTexto, Te
   ...declarar(
     DEL_CLIENTE_A_CUENTA,
     [`${PLANTILLAS}useACuentaDeLaFactura.cliente.tsx`],
-    ["fiscal.pantalla.emitir_importe_a_cuenta"],
+    ["fiscal.pantalla.emitir_importe_a_cuenta", "fiscal.pantalla.emitir_sin_cuenta_corriente"],
   ),
 };

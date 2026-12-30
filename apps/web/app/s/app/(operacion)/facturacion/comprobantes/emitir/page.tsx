@@ -3,6 +3,7 @@ import {
   discriminaIvaParaEmitir,
   puntosDeVentaParaEmitir,
 } from "../../../../../../../servidor/facturacion";
+import { clientesParaVenderDeLaPagina } from "../../../../../../../servidor/vender-a-cuenta";
 import { ErrorDelDetalle } from "../../../../../../../ui/patrones/ErrorDelDetalle";
 import { PantallaDeEmitirFactura } from "../../../../../../../ui/plantillas/facturacion/PantallaDeEmitirFactura.cliente";
 import {
@@ -30,12 +31,17 @@ export default async function PaginaDeEmitirFactura() {
     if (!discrimina.ok) return <ErrorDelDetalle error={discrimina.error} />;
     const puntos = await puntosDeVentaParaEmitir(contexto);
     if (!puntos.ok) return <ErrorDelDetalle error={puntos.error} />;
+    // Para avisar al elegir un cliente sin cuenta habilitada o suspendida; si no se puede leer (módulo cerrado), no se avisa y el servidor decide igual.
+    const cuentas = await clientesParaVenderDeLaPagina(contexto);
     return (
       <PantallaDeEmitirFactura
         discriminaIva={discrimina.dato.discriminaIva}
         puntosDeVenta={puntos.dato.items}
         emitir={emitirFacturaAccion}
-        buscarClientes={buscarClientesParaFacturarAccion}
+        directorio={{
+          buscar: buscarClientesParaFacturarAccion,
+          cuentas: cuentas.ok ? cuentas.dato.clientes : null,
+        }}
       />
     );
   });

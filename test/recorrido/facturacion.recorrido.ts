@@ -450,13 +450,17 @@ describe.skipIf(base === null)(
       await ir("/facturacion/comprobantes/emitir");
       await pagina.getByRole("checkbox", { name: "Cuenta Corriente" }).check();
       await pagina.getByRole("textbox", { name: "Cliente" }).fill("agencia");
-      await pagina.getByRole("radio", { name: "Agencia Del Sur SA" }).check();
+      await pagina.getByRole("combobox", { name: "Cuenta Corriente" }).selectOption(cliente ?? "");
       await sinViolacionesDeAxe();
       await pagina.getByRole("button", { name: "Siguiente" }).click();
       await pagina.getByLabel("Descripción").fill("Traslado al aeropuerto");
       await pagina.getByLabel("Precio con IVA").fill("1000,00");
       await pagina.getByLabel("IVA", { exact: true }).selectOption({ label: "IVA 21 %" });
       await pagina.getByRole("button", { name: "Siguiente" }).click();
+      await pagina
+        .getByRole("region", { name: "Cuenta Corriente" })
+        .getByText("Agencia Del Sur SA")
+        .waitFor();
       const importe = pagina.getByRole("textbox", { name: "Importe a cuenta corriente" });
       expect(await importe.inputValue()).toBe("1.000,00");
       await importe.fill("400");

@@ -63,6 +63,11 @@ export const TEXTOS_DE_FISCAL_PANTALLAS = {
   },
   "fiscal.pantalla.rotulo_cliente": { porDefecto: "Cliente" },
   "fiscal.pantalla.emitir_importe_a_cuenta": { porDefecto: "Importe a cuenta corriente" },
+  "fiscal.pantalla.emitir_sin_cuenta_corriente": {
+    porDefecto:
+      "Este cliente no tiene cuenta corriente habilitada. La deuda se carga cuando un gerente o administrador la habilite.",
+    largoMaximo: 120,
+  },
   "fiscal.pantalla.rotulo_punto_de_venta": { porDefecto: "Punto de venta" },
   "fiscal.pantalla.rotulo_renglones": { porDefecto: "Renglones" },
   "fiscal.pantalla.rotulo_total": { porDefecto: "Total" },

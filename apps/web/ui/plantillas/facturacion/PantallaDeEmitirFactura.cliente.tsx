@@ -35,8 +35,10 @@ import {
   type PuntoParaEmitir,
 } from "./modelo-de-emision";
 import { armarElPedido } from "./pedido-de-emision";
-import type { BuscarClientesDelDirectorio } from "./ClienteDelDirectorio.cliente";
-import { useACuentaDeLaFactura } from "./useACuentaDeLaFactura.cliente";
+import {
+  useACuentaDeLaFactura,
+  type DirectorioParaLaCuenta,
+} from "./useACuentaDeLaFactura.cliente";
 import { CampoDeCondicionDeVenta } from "./CampoDeCondicionDeVenta";
 import { condicionDeVentaVisible, vistaDeCondicionDeVenta } from "./condicion-de-venta";
 import {
@@ -54,11 +56,9 @@ export type PropsDePantallaDeEmitirFactura = Readonly<{
   puntosDeVenta: readonly PuntoParaEmitir[];
   /** La acción del servidor que emite la factura (la página pasa `emitirFacturaAccion`). */
   emitir: EmitirLaFactura;
-  /** La búsqueda en el directorio, para una factura a cuenta corriente. */
-  buscarClientes: BuscarClientesDelDirectorio;
-  /** Adónde va al terminar. Por defecto, una navegación completa al detalle del comprobante. */
+  directorio: DirectorioParaLaCuenta;
+  /** Adónde va al terminar (por defecto, al detalle del comprobante) y, para las pruebas, la espera entre verificaciones. */
   irA?: (ruta: string) => void;
-  /** Espera entre las verificaciones automáticas de un envío incierto (para las pruebas). */
   esperaEntreVerificacionesMs?: number;
   diccionario?: DiccionarioResuelto;
 }>;
@@ -78,7 +78,7 @@ export function PantallaDeEmitirFactura({
   discriminaIva,
   puntosDeVenta,
   emitir,
-  buscarClientes,
+  directorio,
   irA = irAPorDefecto,
   esperaEntreVerificacionesMs,
   diccionario = {},
@@ -143,7 +143,7 @@ export function PantallaDeEmitirFactura({
   const calculo = calcularLaEmision(renglones);
   const elegido = puntoDeVentaElegido(puntos, puntoElegido);
   const aCuenta = useACuentaDeLaFactura({
-    buscar: buscarClientes,
+    directorio,
     condicionDeVenta,
     total: calculo?.total ?? "",
     diccionario,

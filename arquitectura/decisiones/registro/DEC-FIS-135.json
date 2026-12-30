@@ -4,7 +4,7 @@
   "quien": "padre",
   "tipo": "CLIENTE",
   "estado": "PENDIENTE_DE_OK",
-  "decision": "Al tildar Cuenta corriente en Emitir se puede elegir el cliente del directorio. En Revisar aparece Importe a cuenta corriente, completado con el total.",
-  "que_cambia": "Texto nuevo para la hoja del dueño. El cliente elegido no rellena los datos del receptor. Cambiarlo es solo de la pantalla.",
+  "decision": "Al facturar a cuenta corriente se elige el cliente. Revisar muestra a la cuenta de quién va y el importe. Se avisa si ese cliente no tiene cuenta habilitada.",
+  "que_cambia": "Textos nuevos para la hoja del dueño: el rótulo del importe y el aviso de cuenta no habilitada. Cambiarlos es solo de la pantalla.",
   "donde": "Pedido del orquestador (29/12/2026); PR 1555."
 }

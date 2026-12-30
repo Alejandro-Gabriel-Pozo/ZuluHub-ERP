@@ -55,6 +55,9 @@ vi.mock("../../apps/web/app/s/app/acciones-de-facturacion", () => ({
   emitirFacturaAccion: () => Promise.reject(new Error("la página no emite nada")),
   buscarClientesParaFacturarAccion: () => Promise.reject(new Error("la página no busca nada")),
 }));
+vi.mock("../../apps/web/servidor/vender-a-cuenta", () => ({
+  clientesParaVenderDeLaPagina: () => Promise.resolve({ ok: true, dato: { clientes: [] } }),
+}));
 const CONTEXTO = { id: "contexto-de-la-empresa" };
 vi.mock("../../apps/web/servidor/sesion", () => ({
   // Sin lecturas compartidas: cada consulta abre la suya (la página las pide igual).

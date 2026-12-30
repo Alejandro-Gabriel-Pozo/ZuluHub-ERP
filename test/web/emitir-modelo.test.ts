@@ -324,6 +324,8 @@ describe("los textos de Emitir: exactamente estos (cada uno con su fuente en el 
       emitir_iva: "IVA",
       emitir_nombre: "Nombre o razón social",
       emitir_importe_a_cuenta: "Importe a cuenta corriente",
+      emitir_sin_cuenta_corriente:
+        "Este cliente no tiene cuenta corriente habilitada. La deuda se carga cuando un gerente o administrador la habilite.",
       emitir_precio: "Precio",
       emitir_renglon_numero: "Renglón {numero}",
       emitir_quitar_renglon: "Quitar renglón {numero}",

@@ -21,7 +21,10 @@ async function hastaRevisar(o: Readonly<{ conCliente: boolean }>) {
   await userEvent.click(page.getByRole("checkbox", { name: /^cuenta corriente$/i }));
   if (o.conCliente) {
     await userEvent.fill(page.getByRole("textbox", { name: "Cliente" }), "agencia");
-    await userEvent.click(page.getByRole("radio", { name: "Agencia Sur S.A. · 30712345671" }));
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /^cuenta corriente$/i }),
+      "cliente-1",
+    );
   }
   await userEvent.click(boton("Siguiente"));
   await escribirRenglon(1, { descripcion: "Alojamiento", precio: "1000", iva: "21" });
@@ -60,6 +63,41 @@ describe("PantallaDeEmitirFactura a cuenta corriente", () => {
       receptorParteId: "cliente-1",
       importeACuenta: "400.00",
     });
+  });
+
+  it("«Revisar» dice a la cuenta de quién va; sin cuenta habilitada se avisa y sin red se dice", async () => {
+    await render(
+      enArmazon({
+        directorio: {
+          buscar: (escrito) =>
+            escrito === "caida"
+              ? Promise.reject(new Error("sin red"))
+              : Promise.resolve({
+                  ok: true,
+                  dato: [{ id: "cliente-2", nombre: "Agencia Norte", documento: "30712345679" }],
+                }),
+          cuentas: [],
+        },
+      }),
+    );
+    await userEvent.click(page.getByRole("checkbox", { name: /^cuenta corriente$/i }));
+    const busqueda = page.getByRole("textbox", { name: "Cliente" });
+    await userEvent.fill(busqueda, "caida");
+    await expect.element(page.getByRole("alert").first()).toBeVisible();
+    await userEvent.fill(busqueda, "agencia");
+    await userEvent.selectOptions(
+      page.getByRole("combobox", { name: /^cuenta corriente$/i }),
+      "cliente-2",
+    );
+    const aviso = page.getByText(/no tiene cuenta corriente habilitada/);
+    await expect.element(aviso).toBeVisible();
+    expect(await violacionesDeAccesibilidad()).toEqual([]);
+    await userEvent.click(boton("Siguiente"));
+    await escribirRenglon(1, { descripcion: "Alojamiento", precio: "1000", iva: "21" });
+    await userEvent.click(boton("Siguiente"));
+    const tarjeta = page.getByRole("region", { name: /^cuenta corriente$/i });
+    await expect.element(tarjeta.getByText("Agencia Norte · 30712345679")).toBeVisible();
+    await expect.element(aviso).toBeVisible();
   });
 
   it("sin elegir cliente no se pide importe ni viaja nada de la cuenta", async () => {
