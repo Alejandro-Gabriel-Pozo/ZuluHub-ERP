@@ -8,6 +8,7 @@ import {
   sumar,
   type ImporteJson,
 } from "../../../primitivas/dinero/importe";
+import { ARS } from "../../../primitivas/dinero/moneda";
 import type { TxDeReservas } from "../casos-de-uso/contrato";
 
 /** Un cobro de seña de una estadía, como lo lee quien factura. */
@@ -156,4 +157,17 @@ export async function estaDescontado(
     sucursalId: estadia.sucursalId,
   });
   return (todos ?? []).some((c) => c.cobroId === cobroId && c.descontado);
+}
+
+/** ¿Queda plata de una seña sin usar en la cuenta del cliente? En una estadía cancelada o no presentada es la seña «Pendiente de resolver». Se deriva: no hay un estado guardado. */
+export async function haySenaSinResolver(
+  tx: Pick<TxDeReservas, "cobrosDeEstadia">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<boolean> {
+  const cobros = await tx.cobrosDeEstadia.deLaEstadia(contexto.empresaId, estadiaId);
+  return cobros.some(
+    (c) =>
+      !c.anulado && c.tipo === "SENA" && importeDesdeTexto(ARS, c.libreEnLaCuenta).unidades > 0n,
+  );
 }

@@ -35,7 +35,7 @@ import {
   type PagoEnEdicion,
   type VentaCobrada,
 } from "./modelo-de-cobro";
-import { useEnvioDelPedido, VentaEnCurso } from "./useEnvioDelPedido.cliente";
+import { useEnvioDelPedido, useOlvidarElRechazo, VentaEnCurso } from "./useEnvioDelPedido.cliente";
 import { useRevisarSiEntro } from "./useRevisarSiEntro.cliente";
 import { useVentaSinCobro } from "./useVentaSinCobro.cliente";
 import type { PropsDePantallaDeCobro } from "./props-de-la-pantalla-de-cobro";
@@ -74,6 +74,7 @@ export function PantallaDeCobro({
   aviso,
   registro,
   recuperada,
+  eleccion,
 }: PropsDePantallaDeCobro) {
   const medios = preparado.estado === "LISTO" ? preparado.opciones.medios : [];
   const [pagos, setPagos] = useState<readonly PagoEnEdicion[]>(() => {
@@ -149,6 +150,7 @@ export function PantallaDeCobro({
     aCuentaVendida.venta;
   const hecho = ventaHecha !== null;
   useOlvidarAlSalirDelResultado(hecho, registro);
+  useOlvidarElRechazo(eleccion, envio);
   // Sin caja lista solo se muestra el resultado de lo que no movió la caja o de lo que ya estaba registrado.
   const sinCobroEnCaja = aCuentaVendida.venta !== null || registrada !== undefined;
   // Con un envío en curso, incierto o hecho nada se edita ni se vuelve: otro pedido con la misma clave sería un error, y con otra clave podría cobrar dos veces.

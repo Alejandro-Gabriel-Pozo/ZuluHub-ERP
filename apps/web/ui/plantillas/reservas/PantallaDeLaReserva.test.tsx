@@ -59,6 +59,7 @@ const habitacion = (h: Partial<DatosDeLaReserva["habitaciones"][number]>) => ({
 const DATOS: DatosDeLaReserva = {
   id: "r1",
   hoy: "2026-12-12",
+  jornada: "2026-12-12",
   numero: 17,
   huesped: {
     titular: "Pérez, Ana",

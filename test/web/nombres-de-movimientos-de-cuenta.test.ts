@@ -54,3 +54,35 @@ describe("nombres de los movimientos de la cuenta del cliente", () => {
     expect(armada.movimientos.map((m) => m.anular)).toEqual([null, null, null, null, null]);
   });
 });
+
+describe("en qué renglón va «Anular cobranza»", () => {
+  const con = (filas: readonly (readonly [Movimiento["tipo"], string | null])[]) =>
+    armarLaFichaDeLaCuenta(
+      {
+        ...ficha,
+        movimientos: filas.map(([tipo, ingresoId]) => ({ ...movimiento(tipo), ingresoId })),
+      },
+      textosDeCuentaCorriente(),
+    ).movimientos.map((m) => m.anular?.href.endsWith("/anular-cobranza/i1") === true);
+
+  it("una cobranza que quedó entera como saldo a favor lo ofrece en ese renglón", () => {
+    expect(con([["SALDO_A_FAVOR", "i1"]])).toEqual([true]);
+  });
+  it("si pagó deuda y dejó saldo, una sola vez, en el renglón de la cobranza", () => {
+    expect(
+      con([
+        ["SALDO_A_FAVOR", "i1"],
+        ["COBRANZA", "i1"],
+        ["COBRANZA", "i1"],
+      ]),
+    ).toEqual([false, true, false]);
+  });
+  it("ya anulada no lo ofrece en ningún renglón", () => {
+    expect(
+      con([
+        ["SALDO_A_FAVOR", "i1"],
+        ["COBRANZA_ANULADA", "i1"],
+      ]),
+    ).toEqual([false, false]);
+  });
+});
