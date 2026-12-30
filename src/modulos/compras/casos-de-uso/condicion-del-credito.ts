@@ -22,7 +22,9 @@ type R<S> = Resultado<S, ErrorDeCompras>;
 /** Con qué condición se calcula el crédito de un comprobante y qué queda registrado del control. */
 export type CondicionDelCredito = Readonly<{
   /** La que recibe `calcularComprobante` (la de la fecha del comprobante); `null` en una B o C, que no discrimina IVA. */
-  condicion: CondicionDeIvaDeLaEmpresa | null;
+  condicion: CondicionDeIvaDeLaEmpresa | "SIN_CONFIRMAR" | null;
+  /** La factura queda marcada «Datos fiscales sin confirmar» (DEC-COM-272). */
+  sinConfirmar?: true;
   /** Lo que se guarda en la fila: la condición con que se calculó el crédito (solo un comprobante A). */
   condicionALaFecha: CondicionDeIvaDeLaEmpresa | null;
   /** El motivo a guardar: solo cuando la condición a la fecha era distinta de la del período. */
@@ -66,7 +68,17 @@ export async function resolverLaCondicionDelCredito(
     finDelDiaEnArgentina(datos.fecha),
   );
   if (aLaFecha === null) {
-    return err(await errorDeCondicionNoDisponible(tx, contexto, dependencias, datos.fecha));
+    const error = await errorDeCondicionNoDisponible(tx, contexto, dependencias, datos.fecha);
+    if (!esFaltaDeDatosFiscales(error)) return err(error);
+    // Sin datos confirmados para esa fecha se carga igual, marcada y sin crédito (DEC-COM-272). No hay condición que comparar: un motivo no corresponde.
+    if (datos.motivo !== null) return err("MOTIVO_DE_CONDICION_NO_CORRESPONDE");
+    return ok({
+      condicion: "SIN_CONFIRMAR",
+      sinConfirmar: true,
+      condicionALaFecha: null,
+      motivoDeCondicionDistinta: null,
+      condicionDelPeriodo: null,
+    });
   }
   const delPeriodo = await dependencias.ivaDeLaEmpresa.condicionEn(
     tx,
@@ -83,10 +95,33 @@ export async function resolverLaCondicionDelCredito(
   });
 }
 
+/** La empresa no tiene datos fiscales, o la fecha es anterior a los que tiene. Las demás causas (sin emisor principal, una condición desconocida) siguen cerrando. */
+const esFaltaDeDatosFiscales = (error: ErrorDeCompras): boolean =>
+  error === "DATOS_FISCALES_SIN_CARGAR" ||
+  (typeof error === "object" &&
+    "error" in error &&
+    error.error === "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES");
+
+/**
+ * La condición de HOY con la que se decide el IVA que entra al costo (DEC-0324). SUPUESTO (DEC-COM-272, pendiente del dueño): sin ningún dato fiscal confirmado el IVA NO entra al costo (como un responsable
+ * inscripto); si la empresa resulta monotributista o exenta, el costo se corrige a mano («Corregir»). Revertirlo: devolver `null` acá.
+ */
+export async function condicionParaElCosto(
+  tx: TxDeCompras,
+  contexto: ContextoOperativo,
+  dependencias: Pick<DependenciasDeCompras, "ivaDeLaEmpresa">,
+): Promise<CondicionDeIvaDeLaEmpresa | null> {
+  const condicion = await dependencias.ivaDeLaEmpresa.condicion(tx, contexto);
+  if (condicion !== null) return condicion;
+  const vigencia = await dependencias.ivaDeLaEmpresa.vigenciaDeLosDatos(tx, contexto);
+  return vigencia.tipo === "SIN_VERSIONES" ? "RESPONSABLE_INSCRIPTO" : null;
+}
+
 /** Lo que el control suma al `despues` de la auditoría: solo cuando hubo motivo (la condición a la fecha, la del período y el motivo). */
 export function auditoriaDelControl(
   c: CondicionDelCredito,
 ): Readonly<Record<string, string | null>> {
+  if (c.sinConfirmar === true) return { datosFiscales: "SIN_CONFIRMAR" };
   return c.motivoDeCondicionDistinta === null
     ? {}
     : {
@@ -98,6 +133,7 @@ export function auditoriaDelControl(
 
 /** Las dos columnas del comprobante que guardan el control (una regla, un lugar: las usan la factura, el gasto y la nota al insertar). */
 export const columnasDelControl = (c: CondicionDelCredito) => ({
+  ...(c.sinConfirmar === true ? { datosFiscalesSinConfirmar: true as const } : {}),
   condicionDeIvaALaFecha: c.condicionALaFecha,
   motivoDeCondicionDistinta: c.motivoDeCondicionDistinta,
 });

@@ -1,30 +1,30 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import pg from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, inject, it, vi } from "vitest";
-import { traducirErrorDeCompras } from "../../src/composicion/errores-de-compras";
 import { nuevoId, valorDe } from "./clientes-apoyo";
 import {
   montarCompras,
   type EscenarioDeCompras,
   type MontajeDeCompras,
 } from "./compras-casos-apoyo";
-import { contarFilasDeLaEmpresa, diferenciaDeConteos } from "./conteo-de-empresa-apoyo";
-import { cuitUnico } from "./entorno";
+import { crearBaseAparte, cuitUnico } from "./entorno";
 import { crearDomicilio } from "./fiscal-apoyo";
 import { numeroUnico } from "./unicos";
+import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+import { reaplicarMigraciones } from "./reaplicar-migraciones";
 
 /**
- * El rechazo por «no hay condición de IVA a la fecha del comprobante» dice la causa (decisión del dueño del 06/12/2026, vía el orquestador): la fecha es anterior a los datos fiscales cargados (con la vigencia más antigua que arma el servidor)
- * o la empresa no tiene datos fiscales cargados. Contra la base real y sus datos fiscales REALES (versiones confirmadas del emisor principal), por cada camino de carga: factura, gasto, nota de crédito, nota de débito, compra con factura y
- * reemplazo. Previene: el genérico «esta acción no está permitida» donde la persona puede arreglarlo sola, un rechazo que escribe algo o consume la clave, y la vigencia de otra empresa filtrada en el texto.
+ * Sin datos fiscales confirmados a la fecha del comprobante, la factura se carga marcada «Datos fiscales sin confirmar», sin crédito fiscal y sin que el IVA entre al costo (DEC-COM-272; antes se rechazaba).
+ * Contra la base real y sus datos fiscales REALES, por cada camino de carga. Previene: un crédito fiscal computado sin datos, una marca que falta en algún camino y la de una empresa decidida por los datos de otra.
  */
 const base = inject("baseDePruebas");
 vi.setConfig({ testTimeout: 300_000 });
 
 const RI = "RESPONSABLE_INSCRIPTO";
-const ANTERIOR = "FECHA_ANTERIOR_A_LOS_DATOS_FISCALES";
-const SIN_CARGAR = "DATOS_FISCALES_SIN_CARGAR";
 
-describe.skipIf(base === null)("compras: rechazo por falta de datos fiscales a la fecha", () => {
+describe.skipIf(base === null)("compras: facturas sin datos fiscales confirmados", () => {
   let c: MontajeDeCompras;
   beforeAll(async () => {
     if (base === null) return;
@@ -79,15 +79,6 @@ describe.skipIf(base === null)("compras: rechazo por falta de datos fiscales a l
   };
   /** Los datos fiscales desde el 01/03/2026 (hora de Argentina). */
   const desdeMarzo = (m: M) => sembrarVersion(m, 1, "2026-03-01T03:00:00Z", "2026-02-15T12:00:00Z");
-
-  const conteo = (m: M) => contarFilasDeLaEmpresa(c.filas, m.e.empresa);
-  /** El código del rechazo y, si lo trae, la fecha que arma el servidor. */
-  const rechazo = (r: { ok: boolean; error?: unknown }) => {
-    if (r.ok) return { codigo: "ok" } as const;
-    if (typeof r.error === "string") return { codigo: r.error } as const;
-    const o = r.error as { error: string; fecha?: string };
-    return { codigo: o.error, fecha: o.fecha } as const;
-  };
 
   const factura = (m: M, fecha: string) => ({
     tipo: "FACTURA_A",
@@ -183,107 +174,129 @@ describe.skipIf(base === null)("compras: rechazo por falta de datos fiscales a l
     return { m, previa };
   };
 
-  it("sin ninguna versión confirmada: DATOS_FISCALES_SIN_CARGAR en factura, gasto, nota de crédito, nota de débito, compra con factura y reemplazo, sin escribir nada", async () => {
+  /** Lo que quedó de un comprobante: la marca y el crédito. */
+  const fila = async (m: M, comprobanteId: string) =>
+    (
+      await c.filas<{ marca: boolean; credito: string; iva: string; condicion: string | null }>(
+        "select datos_fiscales_sin_confirmar as marca, credito_fiscal_computable::text as credito, iva::text as iva, condicion_de_iva_a_la_fecha as condicion from comprobante_de_proveedor where id = $1 and empresa_id = $2",
+        [comprobanteId, m.e.empresa],
+      )
+    )[0];
+  const idDe = (r: unknown): string => {
+    const v = valorDe(r as never) as { comprobanteId: string };
+    return v.comprobanteId;
+  };
+  const MARCADA = { marca: true, credito: "0.00", condicion: null };
+
+  it("sin ninguna versión confirmada: factura, gasto, notas, compra con factura y reemplazo se cargan marcados y sin crédito fiscal (DEC-COM-272)", async () => {
     const { m, previa } = await conFacturaPrevia();
     const compras = await armar("CON_COMPROBANTE");
     c.usarLaCondicionReal(true);
-    const antes = await conteo(m);
-    const antesCompra = await conteo(compras);
-    expect(rechazo(await cargarFactura(m, "2026-10-11"))).toEqual({ codigo: SIN_CARGAR });
-    expect(rechazo(await cargarGasto(m, "2026-10-11"))).toEqual({ codigo: SIN_CARGAR });
-    expect(rechazo(await cargarNC(m, previa, "2026-10-11"))).toEqual({ codigo: SIN_CARGAR });
-    expect(rechazo(await cargarND(m, previa, "2026-10-11"))).toEqual({ codigo: SIN_CARGAR });
-    expect(rechazo(await reemplazar(m, previa, "2026-10-11"))).toEqual({ codigo: SIN_CARGAR });
+    const factura2 = idDe(await cargarFactura(m, "2026-10-11"));
+    expect(await fila(m, factura2)).toEqual({ ...MARCADA, iva: "210.00" });
+    for (const r of [
+      await cargarGasto(m, "2026-10-11"),
+      await cargarNC(m, previa, "2026-10-11"),
+      await cargarND(m, previa, "2026-10-11"),
+      await reemplazar(m, factura2, "2026-10-11"),
+    ]) {
+      expect(await fila(m, idDe(r))).toMatchObject(MARCADA);
+    }
+    const compra = await c.casos.registrarCompraConFactura(
+      compras.e.operador,
+      compraConFactura(compras),
+    );
+    expect(await fila(compras, idDe(compra))).toEqual({ ...MARCADA, iva: "420.00" });
+    // SUPUESTO (DEC-COM-272): sin datos, el IVA no entra al costo (neto: $ 1 el gramo).
     expect(
-      rechazo(
-        await c.casos.registrarCompraConFactura(compras.e.operador, compraConFactura(compras)),
+      await c.filas(
+        "select costo_unitario::text as costo from costo_de_articulo where deposito_id = $1",
+        [compras.deposito],
       ),
-    ).toEqual({ codigo: SIN_CARGAR });
-    expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
-    expect(diferenciaDeConteos(antesCompra, await conteo(compras))).toEqual({});
+    ).toEqual([{ costo: "1.000000" }]);
   });
 
-  it("fecha anterior a la versión más antigua: ANTERIOR con esa vigencia como dd/mm/aaaa en factura, gasto, nota de crédito, nota de débito y reemplazo, sin escribir nada", async () => {
-    const { m, previa } = await conFacturaPrevia();
-    await desdeMarzo(m);
-    c.usarLaCondicionReal(true);
-    const antes = await conteo(m);
-    const esperado = { codigo: ANTERIOR, fecha: "01/03/2026" };
-    expect(rechazo(await cargarFactura(m, "2026-02-28"))).toEqual(esperado);
-    expect(rechazo(await cargarGasto(m, "2026-02-28"))).toEqual(esperado);
-    expect(rechazo(await cargarNC(m, previa, "2026-02-28"))).toEqual(esperado);
-    expect(rechazo(await cargarND(m, previa, "2026-02-28"))).toEqual(esperado);
-    expect(rechazo(await reemplazar(m, previa, "2026-02-28"))).toEqual(esperado);
-    expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
-  });
-
-  it("el día en que rigen los datos ya es válido: el borde es el inicio del día en Argentina", async () => {
+  it("antes de la versión más antigua se carga marcada; desde el día en que rigen, normal con su crédito (el borde es el inicio del día en Argentina)", async () => {
     const m = await armar();
     await desdeMarzo(m);
     c.usarLaCondicionReal(true);
-    expect(rechazo(await cargarFactura(m, "2026-02-28")).codigo).toBe(ANTERIOR);
-    expect(rechazo(await cargarFactura(m, "2026-03-01")).codigo).toBe("ok");
-  });
-
-  it("con varias versiones, la fecha es la de la más antigua", async () => {
-    const m = await armar();
-    await sembrarVersion(m, 1, "2026-03-01T03:00:00Z", "2026-02-15T12:00:00Z");
-    await sembrarVersion(m, 2, "2026-06-01T03:00:00Z", "2026-05-20T12:00:00Z");
-    c.usarLaCondicionReal(true);
-    expect(rechazo(await cargarFactura(m, "2026-02-10"))).toEqual({
-      codigo: ANTERIOR,
-      fecha: "01/03/2026",
+    expect(await fila(m, idDe(await cargarFactura(m, "2026-02-28")))).toEqual({
+      ...MARCADA,
+      iva: "210.00",
+    });
+    expect(await fila(m, idDe(await cargarFactura(m, "2026-03-01")))).toEqual({
+      marca: false,
+      credito: "210.00",
+      iva: "210.00",
+      condicion: RI,
     });
   });
 
-  it("la traducción pública lleva solo la fecha armada por el servidor, y sin versiones no lleva parámetros", async () => {
-    const m = await armar();
-    await desdeMarzo(m);
-    c.usarLaCondicionReal(true);
-    const anterior = await cargarFactura(m, "2026-02-10");
-    expect(!anterior.ok && traducirErrorDeCompras(anterior.error)).toEqual({
-      codigo: "COMPRAS_FECHA_ANTERIOR_A_LOS_DATOS_FISCALES",
-      parametros: { fecha: "01/03/2026" },
-    });
-    const sin = await armar();
-    const sinCargar = await cargarFactura(sin, "2026-02-10");
-    expect(!sinCargar.ok && traducirErrorDeCompras(sinCargar.error)).toEqual({
-      codigo: "COMPRAS_DATOS_FISCALES_SIN_CARGAR",
-    });
-  });
-
-  it("aislamiento: la vigencia de una empresa no aparece en el rechazo de otra", async () => {
+  it("aislamiento: los datos fiscales de una empresa no quitan la marca en otra", async () => {
     const a = await armar();
     const b = await armar();
     await desdeMarzo(a);
     c.usarLaCondicionReal(true);
-    expect(rechazo(await cargarFactura(a, "2026-02-10"))).toEqual({
-      codigo: ANTERIOR,
-      fecha: "01/03/2026",
+    expect(await fila(a, idDe(await cargarFactura(a, "2026-10-11")))).toMatchObject({
+      marca: false,
     });
-    expect(rechazo(await cargarFactura(b, "2026-02-10"))).toEqual({ codigo: SIN_CARGAR });
+    expect(await fila(b, idDe(await cargarFactura(b, "2026-10-11")))).toMatchObject(MARCADA);
   });
 
-  it("idempotencia: repetir el pedido rechazado con la misma clave da el mismo rechazo sin escribir; al cargar los datos, la misma clave registra UNA vez y repetirla no duplica", async () => {
+  it("idempotencia: repetir una carga marcada con la misma clave deja una sola fila", async () => {
     const m = await armar();
     c.usarLaCondicionReal(true);
-    const antes = await conteo(m);
     const clave = nuevoId();
-    const fecha = "2026-10-10";
-    const pedido = factura(m, fecha);
+    const pedido = factura(m, "2026-10-10");
     const enviar = () =>
       c.casos.registrarFactura(m.e.operador, { clave, proveedorId: m.proveedor, factura: pedido });
-    expect(rechazo(await enviar())).toEqual({ codigo: SIN_CARGAR });
-    expect(rechazo(await enviar())).toEqual({ codigo: SIN_CARGAR });
-    expect(diferenciaDeConteos(antes, await conteo(m))).toEqual({});
-    await sembrarVersion(m, 1, "2026-10-01T03:00:00Z", "2026-09-20T12:00:00Z");
-    const primero = valorDe(await enviar());
-    const segundo = valorDe(await enviar());
-    expect(segundo.comprobanteId).toBe(primero.comprobanteId);
-    const filas = await c.filas<{ n: string }>(
-      "select count(*)::text as n from comprobante_de_proveedor where empresa_id = $1 and numero = $2",
-      [m.e.empresa, pedido.numero],
+    const primero = idDe(await enviar());
+    expect(idDe(await enviar())).toBe(primero);
+    expect(
+      await c.contar(
+        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and numero = $2",
+        [m.e.empresa, pedido.numero],
+      ),
+    ).toBe(1);
+  });
+
+  it("la reversión de 0333 FRENA con comprobantes marcados; en una base limpia deshace, se puede repetir y vuelve a aplicarse", async () => {
+    const sql = await readFile(
+      join(CARPETA_DE_MIGRACIONES, "reversiones/0333_revertir_datos_fiscales_sin_confirmar.sql"),
+      "utf8",
     );
-    expect(filas[0]?.n).toBe("1");
+    const consulta =
+      "select (select count(*)::int from information_schema.columns where table_name = 'comprobante_de_proveedor' and column_name = 'datos_fiscales_sin_confirmar') as n";
+    const conDatos = new pg.Client({ connectionString: c.propia.base.dueno });
+    await conDatos.connect();
+    try {
+      await conDatos.query("begin");
+      await expect(conDatos.query(sql)).rejects.toMatchObject({ code: "55000" });
+      await conDatos.query("rollback");
+    } finally {
+      await conDatos.end();
+    }
+    const aparte = await crearBaseAparte(base as NonNullable<typeof base>);
+    try {
+      const limpio = new pg.Client({ connectionString: aparte.base.dueno });
+      await limpio.connect();
+      try {
+        await limpio.query(sql);
+        await limpio.query(sql);
+        expect((await limpio.query(consulta)).rows[0]).toEqual({ n: 0 });
+      } finally {
+        await limpio.end();
+      }
+      await reaplicarMigraciones(aparte.base.dueno, CARPETA_DE_MIGRACIONES);
+      const vuelta = new pg.Client({ connectionString: aparte.base.dueno });
+      await vuelta.connect();
+      try {
+        expect((await vuelta.query(consulta)).rows[0]).toEqual({ n: 1 });
+      } finally {
+        await vuelta.end();
+      }
+    } finally {
+      await aparte.destruir();
+    }
   });
 });

@@ -200,21 +200,21 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await comprobantes()).toBe(1);
   });
 
-  it("una factura A de una empresa SIN datos fiscales cargados se rechaza diciéndolo y la compra no se guarda", async () => {
+  it("una factura A de una empresa SIN datos fiscales cargados se guarda marcada y sin crédito fiscal (DEC-COM-272); un DOBLE CLIC es UNA compra", async () => {
     const compras = await recepciones();
-    const facturas = await comprobantes();
     await cargar();
     await pagina.getByLabel("Tipo").waitFor();
-    await cargarLaFactura("1190", "2420", "FACTURA_A");
+    await cargarLaFactura("1189", "2420", "FACTURA_A");
     await pagina.getByText("Total calculado").waitFor();
-    await pagina.getByRole("button", { name: "Comprar y recibir" }).click();
-    await pagina
-      .getByText(
-        "La empresa todavía no tiene datos fiscales cargados. Pedile a un administrador que los cargue.",
-      )
-      .waitFor();
-    expect(await recepciones()).toBe(compras);
-    expect(await comprobantes()).toBe(facturas);
+    await pagina.getByRole("button", { name: "Comprar y recibir" }).dblclick();
+    await pagina.waitForURL(/\/compras\/[0-9a-f-]{36}$/);
+    expect(await recepciones()).toBe(compras + 1);
+    expect(
+      await contar(
+        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and numero = 1189 and datos_fiscales_sin_confirmar and credito_fiscal_computable = 0",
+        [mundo.empresa],
+      ),
+    ).toBe(1);
   });
 
   const conRol = async (rol: "OPERADOR" | "GERENTE") => {
@@ -291,7 +291,7 @@ describe.skipIf(base === null)("recorrido de «Nueva compra» con factura", () =
     expect(await recepciones()).toBe(compras + 1);
     expect(
       await contar(
-        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and tipo = 'FACTURA_A' and iva = 420 and total_calculado = 2420",
+        "select count(*) as n from comprobante_de_proveedor where empresa_id = $1 and numero = 1190 and tipo = 'FACTURA_A' and iva = 420 and total_calculado = 2420",
         [mundo.empresa],
       ),
     ).toBe(1);

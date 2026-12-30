@@ -108,6 +108,7 @@ export const ERRORES_DE_COMPRAS_POR_RESTRICCION: Readonly<Record<string, string>
   cp_moneda_original_completa_ck: "NO_TRADUCIDA",
   cp_periodo_del_gasto_ck: "NO_TRADUCIDA",
   cp_total_original_ck: "NO_TRADUCIDA",
+  cp_sin_confirmar_sin_credito_ck: "NO_TRADUCIDA",
   cp_motivo_iva_impreso_ck: "NO_TRADUCIDA",
   cp_motivo_iva_impreso_hay_ck: "NO_TRADUCIDA",
   cp_duplicado_uk: "COMPROBANTE_YA_REGISTRADO",

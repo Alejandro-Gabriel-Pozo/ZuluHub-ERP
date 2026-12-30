@@ -198,6 +198,8 @@ export type ComprasDb = {
     total_original: Generated<string | null>;
     cotizacion: Generated<string | null>;
     periodo_del_gasto: Generated<string | null>;
+    /** 0333: cargada sin datos fiscales confirmados de la empresa. */
+    datos_fiscales_sin_confirmar: Generated<boolean>;
     es_atajo: boolean;
     estado: Generated<string>;
     fecha_negocio: DeLaBase<string>;
