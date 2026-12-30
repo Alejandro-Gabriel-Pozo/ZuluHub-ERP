@@ -1,3 +1,4 @@
+import { crearRepositoriosDeReservas } from "../modulos/reservas/publico";
 import { armarFacturacionDeLaCobranza } from "./facturacion-de-la-cobranza";
 import { crearLecturaDeDerechosDeUso } from "../adaptadores/postgres/derechos-de-uso";
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
@@ -85,6 +86,11 @@ export type PiezasDeCajaEnTx = Readonly<{
     empresa: EmpresaId,
     cobroIds: readonly string[],
   ) => Promise<ReadonlySet<string>>;
+  /** Solo lectura, para la lista de ingresos de la pantalla: cuáles son cobros de una estadía. */
+  ingresosDeReserva: (
+    empresa: EmpresaId,
+    ingresoIds: readonly string[],
+  ) => Promise<ReadonlySet<string>>;
   /** T1b (DEC-CCL-013): qué ingresos de dinero respaldan un asiento vigente del libro de saldos (solo lectura, misma conexión): Caja no los anula ni devuelve por su puerta. */
   ingresosConAsientoVigente: (
     empresa: EmpresaId,
@@ -155,6 +161,8 @@ export function armarPiezasDeCajaEnTx(
     cobros: crearRepositorioDeCobros(db.withTables<CajaDb>()),
     cobrosConVinculoVigente: (empresa, cobroIds) =>
       cobrosConVinculoVigente(crearRepositoriosDeVentaSinEmision(db), empresa, cobroIds),
+    ingresosDeReserva: (empresa, ingresoIds) =>
+      crearRepositoriosDeReservas(db).cobrosDeEstadia.ingresosConCobro(empresa, ingresoIds),
     ingresosConAsientoVigente: (empresa, ingresoIds) =>
       armarTxDeSaldos(db).asientos.origenesConAsientoVigente(
         empresa,

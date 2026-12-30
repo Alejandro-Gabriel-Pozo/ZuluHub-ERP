@@ -56,7 +56,9 @@ export function ListaDeIngresos({
   };
   // El motivo se escribe una vez, al pie de la tarjeta del primer ingreso sin anular y sin hoja abierta (pegado a la hoja se leía como de ella; arriba de la lista se leía como si fuera del formulario); con varias cajas solo se ve el de la primera (la hoja de estilo).
   const motivo = permisoDeDevolver.motivo;
-  const primero = ingresos.find((i) => !i.anulado && i.id !== abierta?.id)?.id;
+  const primero = ingresos.find(
+    (i) => !i.anulado && i.deReserva !== true && i.id !== abierta?.id,
+  )?.id;
   return (
     <ul className={estilos["lista"]} aria-label={texto({}, "caja.ingreso.titulo")}>
       {ingresos.map((ingreso) => (
@@ -84,7 +86,8 @@ export function ListaDeIngresos({
           ) : null}
           {ingreso.anulado ? (
             <Insignia tono="aviso">{texto({}, "caja.estado.anulado")}</Insignia>
-          ) : abierta?.id !== ingreso.id ? (
+          ) : ingreso.deReserva === true ? null : abierta?.id !== ingreso.id ? (
+            // Una seña de reserva no ofrece nada acá: se anula o devuelve desde la cuenta de la estadía (DEC-PAN-138: sin botones sin salida).
             <div className={estilos["botones"]}>
               <Boton
                 variante="secundaria"
