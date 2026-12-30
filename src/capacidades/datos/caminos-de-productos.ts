@@ -397,4 +397,13 @@ export const CAMINOS_DE_PRODUCTOS = {
     },
     camposDeError: [],
   },
+  // Productos, ficha: el tilde «Controlar por lote», en el mismo formulario; el servidor lo guarda después del control de stock.
+  "controlar-por-lote-un-producto": {
+    funcion: "Marcar si el stock de un producto se lleva por lote",
+    pantallas: [FORMULARIO_DE_FICHA_DE_PRODUCTO],
+    pasos: [{ id: "control-de-lote", campos: { controlarPorLote: "control-de-lote-de-producto" } }],
+    deriva: [],
+    accion: { clave: "lotes.controlar", requiere: ["control-de-lote-de-producto"], admite: [] },
+    camposDeError: [],
+  },
 } as const satisfies Readonly<Record<string, DefinicionDeCamino>>;
