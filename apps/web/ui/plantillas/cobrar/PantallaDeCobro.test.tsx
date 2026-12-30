@@ -257,7 +257,7 @@ describe("PantallaDeCobro: la vista", () => {
 
   it.each([
     ["sin caja abierta", { estado: "ABRIR_LA_CAJA" }],
-    ["sin permiso o con el día cerrado", { estado: "NO_PERMITIDO", jornadaCerrada: true }],
+    ["sin permiso o con el día cerrado", { estado: "NO_PERMITIDO", motivo: "DIA_CERRADO" }],
   ] as const)(
     "%s la vista no dibuja avisos (la venta ya los dio) y «Cobrar» queda apagado: nace cerrado",
     async (_caso, preparado) => {

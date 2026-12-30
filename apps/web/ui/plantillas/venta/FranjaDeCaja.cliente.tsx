@@ -7,9 +7,17 @@ import type { CobroPreparado } from "../cobrar/modelo-de-cobro";
 import type { TextosDeCobrar } from "../cobrar/textos-de-cobrar";
 import estilos from "./VentaRapida.module.css";
 
+/** Por qué no se puede cobrar: lo que el servidor sabe decir; si no, el genérico. */
+function motivoDe(preparado: CobroPreparado, textos: TextosDeCobrar): string {
+  const motivo = preparado.estado === "NO_PERMITIDO" ? preparado.motivo : undefined;
+  if (motivo === "CAJA_EN_CIERRE") return textos.cajaEnCierre;
+  if (motivo === "DIA_EN_CIERRE") return textos.diaEnCierre;
+  return motivo === "DIA_CERRADO" ? textos.diaCerrado : textos.noPermitido;
+}
+
 /**
  * El aviso de la caja en la barra de la venta (maqueta `franjaCaja`, DDD:294), encima de «Ver cuenta»: sin caja abierta, «Abrí la caja para cobrar» con «Abrir caja» solo para quien puede abrirla (DEC-0502);
- * sin ninguna caja creada, «Todavía no hay una caja en esta sucursal.» (texto aprobado en DEC-CAJ-105); con la caja contándose, que hay que cancelar el cierre para seguir; sin permiso o con el día en cierre, el genérico. Con la caja lista no hay aviso. «Cobrar» queda apagado en los dos casos (lo decide la pantalla de venta).
+ * sin ninguna caja creada, «Todavía no hay una caja en esta sucursal.» (texto aprobado en DEC-CAJ-105); con la caja o el día en cierre, o el día cerrado, su motivo; sin permiso o con otro impedimento, el genérico. Con la caja lista no hay aviso. «Cobrar» queda apagado en los dos casos (lo decide la pantalla de venta).
  */
 export function FranjaDeCaja({
   preparado,
@@ -45,11 +53,7 @@ export function FranjaDeCaja({
       ) : preparado.estado === "SIN_CAJA_CREADA" ? (
         <Aviso tono="aviso">{cobro.textos.sinCaja}</Aviso>
       ) : (
-        <Aviso tono="peligro">
-          {preparado.estado === "NO_PERMITIDO" && preparado.cajaEnCierre === true
-            ? cobro.textos.cajaEnCierre
-            : cobro.textos.noPermitido}
-        </Aviso>
+        <Aviso tono="peligro">{motivoDe(preparado, cobro.textos)}</Aviso>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 import type { Respuesta } from "../../../../../src/capacidades/experiencia/respuesta";
@@ -15,6 +16,12 @@ import { PantallaDeVentaRapida } from "./PantallaDeVentaRapida.cliente";
 import type { CotizacionDeLaVenta } from "./modelo-de-la-cuenta";
 import { textosDeLaVenta, type ProductoDeLaVenta } from "./modelo-de-venta-rapida";
 import { ESPERA_AL_ABRIR_EL_COBRO_MS } from "./useAperturaDelCobro.cliente";
+
+beforeEach(() => {
+  router.refresh.mockReset();
+});
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 
 /**
  * La unión entre armar la cuenta y cobrarla: «Cobrar» solo existe si la página lo declara, se apaga sin cuenta o con total en cero, abre la hoja con el total que cotizó el servidor para ESTA cuenta y, al
@@ -76,6 +83,8 @@ const VENTA: VentaCobrada = {
 
 async function pantalla(
   opciones: {
+    /** Lo que responde el servidor cada vez que la pantalla vuelve a pedir el estado. */
+    alReleer?: readonly CobroPreparado[];
     conCobro?: boolean;
     total?: string;
     preparado?: CobroPreparado;
@@ -90,28 +99,40 @@ async function pantalla(
   const carga = opciones.conHabitaciones
     ? { habitaciones: [], confirmar: vi.fn(), textos: textosDeCargarALaHabitacion() }
     : undefined;
-  await render(
-    <ProveedorDeCargaALaHabitacion carga={carga}>
-      <PantallaDeVentaRapida
-        secciones={secciones}
-        productos={[medialuna]}
-        textos={textosDeLaVenta()}
-        cotizar={() => Promise.resolve({ ok: true, dato: cotizacion(opciones.total ?? "800.00") })}
-        cobro={
-          opciones.conCobro === false
-            ? undefined
-            : {
-                preparado: opciones.preparado ?? LISTO,
-                textos: textosDeCobrar(),
-                cobrar,
-                anular,
-                imprimir: vi.fn(),
-                rutaParaAbrirLaCaja: opciones.rutaParaAbrirLaCaja ?? null,
-              }
-        }
-      />
-    </ProveedorDeCargaALaHabitacion>,
-  );
+  const lecturas = [...(opciones.alReleer ?? [])];
+  const inicial = opciones.preparado ?? LISTO;
+  const Envuelta = () => {
+    const [preparado, setPreparado] = useState<CobroPreparado>(inicial);
+    router.refresh.mockImplementation(() => {
+      const leido = lecturas.shift();
+      if (leido !== undefined) setPreparado(leido);
+    });
+    return (
+      <ProveedorDeCargaALaHabitacion carga={carga}>
+        <PantallaDeVentaRapida
+          secciones={secciones}
+          productos={[medialuna]}
+          textos={textosDeLaVenta()}
+          cotizar={() =>
+            Promise.resolve({ ok: true, dato: cotizacion(opciones.total ?? "800.00") })
+          }
+          cobro={
+            opciones.conCobro === false
+              ? undefined
+              : {
+                  preparado,
+                  textos: textosDeCobrar(),
+                  cobrar,
+                  anular,
+                  imprimir: vi.fn(),
+                  rutaParaAbrirLaCaja: opciones.rutaParaAbrirLaCaja ?? null,
+                }
+          }
+        />
+      </ProveedorDeCargaALaHabitacion>
+    );
+  };
+  await render(<Envuelta />);
   return { cobrar };
 }
 
@@ -223,28 +244,62 @@ describe("VentaRapida con cobro", () => {
     expect(await violacionesDeAccesibilidad()).toEqual([]);
   });
 
-  it("no permitido: el genérico y «Cobrar» apagado, pero se puede armar la cuenta, también con el día en cierre (DEC-VEN-190)", async () => {
-    await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaCerrada: false } });
+  it("no permitido sin motivo que decir: el genérico y «Cobrar» apagado, pero se puede armar la cuenta", async () => {
+    await pantalla({ preparado: { estado: "NO_PERMITIDO" } });
     await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
-    await expect.element(cobrarBoton()).toBeDisabled();
     await page.getByRole("button", { name: /Medialuna/ }).click();
     await expect.element(cobrarBoton()).toBeDisabled();
   });
 
-  it("con la caja en cierre dice que hay que cancelar el cierre, y se puede armar la cuenta", async () => {
-    await pantalla({
-      preparado: { estado: "NO_PERMITIDO", jornadaCerrada: false, cajaEnCierre: true },
+  it("con el día en cierre: dice cómo salir, «Cobrar» vuelve a preguntar y, cancelado el cierre, cobra la MISMA cuenta una sola vez (DEC-VEN-190)", async () => {
+    const { cobrar } = await pantalla({
+      preparado: { estado: "NO_PERMITIDO", motivo: "DIA_EN_CIERRE" },
+      alReleer: [LISTO],
     });
+    await expect
+      .element(page.getByText("El día está en cierre. Cancelá el cierre para seguir"))
+      .toBeVisible();
+    await agregarUna();
+    await userEvent.dblClick(cobrarBoton());
+    await expect.element(page.getByRole("heading", { name: "Cobro", level: 2 })).toBeVisible();
+    expect(document.querySelector("[data-total-del-cobro]")?.textContent).toBe("$ 800,00");
+    expect(cobrar).not.toHaveBeenCalled();
+    await new Promise((listo) => setTimeout(listo, ESPERA_AL_ABRIR_EL_COBRO_MS + 100));
+    await userEvent.dblClick(cobrarBoton());
+    await expect.element(page.getByText("Ticket N.º 7")).toBeVisible();
+    expect(cobrar).toHaveBeenCalledTimes(1);
+  });
+
+  it("si al tocar «Cobrar» sigue en cierre, queda el motivo y la cuenta no se pierde", async () => {
+    const sigue: CobroPreparado = { estado: "NO_PERMITIDO", motivo: "CAJA_EN_CIERRE" };
+    const { cobrar } = await pantalla({ preparado: sigue, alReleer: [sigue] });
+    await agregarUna();
+    await userEvent.click(cobrarBoton());
+    expect(router.refresh).toHaveBeenCalledTimes(1);
     await expect
       .element(page.getByText("La caja está en cierre. Cancelá el cierre para seguir vendiendo."))
       .toBeVisible();
-    await expect.element(cobrarBoton()).toBeDisabled();
-    await expect.element(page.getByRole("button", { name: /Medialuna/ })).toBeEnabled();
+    await expect.element(cobrarBoton()).toBeEnabled();
+    expect(document.querySelector("[data-total]")?.textContent).toBe("$ 800,00");
+    expect(cobrar).not.toHaveBeenCalled();
   });
 
-  it("con el día cerrado las tarjetas de producto quedan apagadas", async () => {
-    await pantalla({ preparado: { estado: "NO_PERMITIDO", jornadaCerrada: true } });
-    await expect.element(page.getByText("Esta acción no está permitida")).toBeVisible();
+  it("al volver a la pestaña vuelve a preguntar solo si está en cierre", async () => {
+    await pantalla({
+      preparado: { estado: "NO_PERMITIDO", motivo: "DIA_EN_CIERRE" },
+      alReleer: [LISTO],
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await expect
+      .element(page.getByText("El día está en cierre. Cancelá el cierre para seguir"))
+      .not.toBeInTheDocument();
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(router.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("con el día cerrado dice por qué y las tarjetas de producto quedan apagadas", async () => {
+    await pantalla({ preparado: { estado: "NO_PERMITIDO", motivo: "DIA_CERRADO" } });
+    await expect.element(page.getByText("El día ya está cerrado")).toBeVisible();
     await expect.element(page.getByRole("button", { name: /Medialuna/ })).toBeDisabled();
     await expect.element(cobrarBoton()).toBeDisabled();
   });

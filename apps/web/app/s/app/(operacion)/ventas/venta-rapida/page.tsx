@@ -69,7 +69,7 @@ export default async function PaginaDeLaVentaRapida() {
             cotizar={cotizarElCarritoAccion}
             cobro={{
               // Si la lectura falla, la venta se arma igual y cobrar queda cerrado (la jornada se asume abierta: no se apaga la venta por una lectura caída).
-              preparado: cobro.ok ? cobro.dato : { estado: "NO_PERMITIDO", jornadaCerrada: false },
+              preparado: cobro.ok ? cobro.dato : { estado: "NO_PERMITIDO" },
               textos: textosDeCobrar(),
               cobrar: cobrarLaVentaAccion,
               anular: anularElTicketAccion,

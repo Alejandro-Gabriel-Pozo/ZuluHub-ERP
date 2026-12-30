@@ -7,6 +7,9 @@ import { PantallaDeVentaRapida } from "./PantallaDeVentaRapida.cliente";
 import { textosDeLaVenta, type ProductoDeLaVenta } from "./modelo-de-venta-rapida";
 import { type CotizacionDeLaVenta } from "./modelo-de-la-cuenta";
 
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 /**
  * La venta rápida en una COMPUTADORA (DEC-VEN-111; 1440 x 900): los productos en tantas columnas como entren y la cuenta fija a la derecha, siempre a la vista, sin «Ver cuenta». El resto de las pruebas
  * corre en el celular de siempre (390 x 844), donde la cuenta se abre con «Ver cuenta».

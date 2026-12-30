@@ -7,6 +7,9 @@ import { textosDeCobrar } from "../cobrar/textos-de-cobrar";
 import { textosDeLaVenta } from "./modelo-de-venta-rapida";
 import { VentaRapidaConRecuperacion } from "./VentaRapidaConRecuperacion.cliente";
 
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 /**
  * La venta rápida recargada con un cobro sin respuesta (DEC-VEN-167). Previene: que la pantalla quede vacía y se cobre dos veces, o que diga que no figura un cobro que sí está.
  */

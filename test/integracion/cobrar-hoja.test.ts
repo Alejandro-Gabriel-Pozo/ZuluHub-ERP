@@ -100,7 +100,7 @@ describe.skipIf(base === null)(
         fechaDeNegocio: FECHA_DE_NEGOCIO,
       });
       expect(auditoria.ok).toBe(true);
-      expect(await preparar(e)).toEqual({ estado: "NO_PERMITIDO", jornadaCerrada: false });
+      expect(await preparar(e)).toEqual({ estado: "NO_PERMITIDO", motivo: "DIA_EN_CIERRE" });
     });
 
     it("sin permiso o con una persona de otra sucursal, la lectura falla cerrada (no devuelve una caja)", async () => {

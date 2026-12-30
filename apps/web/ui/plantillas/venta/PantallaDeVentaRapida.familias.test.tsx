@@ -7,6 +7,9 @@ import { PantallaDeVentaRapida } from "./PantallaDeVentaRapida.cliente";
 import { textosDeLaVenta, type ProductoDeLaVenta } from "./modelo-de-venta-rapida";
 import { type CotizacionDeLaVenta } from "./modelo-de-la-cuenta";
 
+const router = vi.hoisted(() => ({ push: vi.fn(), refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
+
 /**
  * FAM-3: las familias en la venta rápida. UN renglón que se despliega con el nombre de la familia; al abrirlo, cada producto con su nombre en la familia (o el completo); al elegirlo, la hoja y la
  * cuenta llevan el NOMBRE COMPLETO; el despliegue no cambia el precio; un doble toque agrega una sola unidad; con algo escrito en el buscador no se agrupa y se encuentra por nombre completo y corto.
