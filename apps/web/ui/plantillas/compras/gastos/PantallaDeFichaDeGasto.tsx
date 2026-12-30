@@ -86,6 +86,11 @@ export function PantallaDeFichaDeGasto({
       <p className={estilos["suave"]}>
         {[f.proveedor, ...f.fechas, `${textos.periodo}: ${f.periodo}`].join(" · ")}
       </p>
+      {f.anotaciones.map((a) => (
+        <p key={a} className={estilos["suave"]}>
+          {a}
+        </p>
+      ))}
       {f.totalSegunFactura === null ? null : (
         <p className={estilos["renglon"]}>
           <span className={estilos["suave"]}>{deLaFactura.totalSegunLaFactura}</span>

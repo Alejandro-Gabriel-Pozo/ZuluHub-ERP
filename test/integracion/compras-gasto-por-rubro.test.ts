@@ -618,6 +618,13 @@ describe.skipIf(base === null)("compras: gasto por rubro, sucursal y mes (GS-4)"
     expect(celdas(await leido(m))).toEqual([]);
     const delAnterior = valorDe(await informe(m, m.e.gerente, `${anterior}-01`, `${anterior}-28`));
     expect(celdas(delAnterior)).toHaveLength(1);
+    // El detalle del gasto muestra la anotación y el período del gasto.
+    expect(
+      valorDe(await c.consultas.fichaDeGasto(m.e.gerente, { comprobanteId: id })),
+    ).toMatchObject({
+      enDolares: { totalOriginal: "10.00", cotizacion: "1210.000000" },
+      periodoDelGasto: `${anterior}-01`,
+    });
   });
 
   it("factura en dólares: la deuda y el comprobante salen del total en PESOS (la cotización de 6 decimales solo informa), y dos cargas a la vez de la misma factura dejan una", async () => {

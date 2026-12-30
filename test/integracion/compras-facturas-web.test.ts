@@ -209,6 +209,19 @@ describe.skipIf(base === null)("composición web: Facturas y conciliación", () 
         recibidoPorSucursal: [],
       }),
     ]);
+    expect(ficha.enDolares).toBeNull();
+    // Una en dólares: la anotación llega hasta la pantalla.
+    const pedido = pedidoDeFactura(m, 1000);
+    const enUsd = dato(
+      await registrarLaFactura(f, x.operador, {
+        ...pedido,
+        factura: { ...pedido.factura, enDolares: { totalOriginal: "1", cotizacion: "1210" } },
+      }),
+    );
+    expect(dato(await fichaDeLaFactura(f, x.operador, enUsd.comprobanteId)).enDolares).toEqual({
+      totalOriginal: "1.00",
+      cotizacion: "1210.000000",
+    });
   });
 
   it("cargar la factura NO acepta lo que el navegador invente: la empresa, la sucursal, un remito o un renglón sin producto son el genérico y no queda nada", async () => {

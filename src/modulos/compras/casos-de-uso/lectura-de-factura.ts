@@ -75,6 +75,7 @@ export type FichaDeFacturaSeparada = Readonly<{
   numero: number | null;
   fechaNegocio: string;
   totalSegunFactura: string;
+  enDolares: Readonly<{ totalOriginal: string; cotizacion: string }> | null;
   estado: EstadoDeFacturaSeparada;
   lineas: readonly LineaDeFacturaSeparada[];
 }>;
@@ -243,6 +244,7 @@ export async function fichaDeFacturaSeparadaDentro(
     numero: fila.numero,
     fechaNegocio: fila.fechaNegocio,
     totalSegunFactura: fila.totalSegunFactura,
+    enDolares: comprobante.enDolares,
     estado: estadoDeFacturaSeparada(
       fila.estado,
       fila.facturada,

@@ -15,6 +15,7 @@ import {
   rutaDeLasNotas,
   rutaDeReemplazar,
 } from "../rutas-de-compras";
+import { anotacionEnDolares } from "../anotacion-en-dolares";
 import type { TextosDeFacturas } from "./textos-de-facturas";
 
 /**
@@ -51,6 +52,7 @@ export type FichaDeFacturaParaLaPantalla = Readonly<{
   numero: number | null;
   fechaNegocio: string;
   totalSegunFactura: string;
+  enDolares?: Readonly<{ totalOriginal: string; cotizacion: string }> | null | undefined;
   estado: EstadoDeFactura;
   lineas: readonly Readonly<{
     numero: number;
@@ -212,6 +214,8 @@ export type FichaDeFacturaArmada = Readonly<{
   anulada: boolean;
   proveedorYFecha: string;
   total: Readonly<{ rotulo: string; valor: string }>;
+  /** El total en dólares con su cotización; `null` si la factura no está en dólares. */
+  enDolares: string | null;
   lineas: readonly Readonly<{
     clave: string;
     nombre: string;
@@ -273,6 +277,7 @@ export function armarLaFichaDeFactura(
     anulada: ficha.estado === "ANULADA",
     proveedorYFecha: `${ficha.proveedor ?? SIN_DATO} · ${formatearFecha(ficha.fechaNegocio)}`,
     total: { rotulo: textos.totalSegunLaFactura, valor: formatearImporte(ficha.totalSegunFactura) },
+    enDolares: anotacionEnDolares(ficha.enDolares ?? null, textos),
     lineas: ficha.lineas.map((l) => ({
       clave: String(l.numero),
       nombre: l.producto ?? SIN_DATO,
