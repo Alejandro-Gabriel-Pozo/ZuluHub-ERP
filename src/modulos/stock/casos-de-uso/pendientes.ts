@@ -6,6 +6,7 @@ import { fechaCivilDesdeTexto } from "../../../primitivas/tiempo/fecha-civil";
 import { ORIGEN_ANULACION_DE_ITEM, ORIGEN_EJEMPLAR_DE_TICKET } from "../dominio/movimiento";
 import { jornadasDe } from "./lectura-de-lotes";
 import { depositoDeVentaDe } from "./lectura-de-venta";
+import { esErrorDePersistencia } from "../../../puertos/transacciones";
 import type { ComoSeResolvio, PendienteDeDescontar } from "../persistencia/pendientes-de-descontar";
 import { autorizar, exigirAlcanceDeSucursal } from "./comun";
 import type { DependenciasDeStock, TxDeStock } from "./contrato";
@@ -23,6 +24,18 @@ import { registrarSalidaPorPerdida, registrarSalidaPorVenta } from "./salida-por
 export const ACCION_DE_PENDIENTE_RESUELTO = "STOCK_SIN_DESCONTAR_RESUELTO";
 
 type R<S> = Resultado<S, ErrorDeStock>;
+
+/**
+ * El segundo que resuelve el mismo pendiente a la vez choca con el índice único de 0343. No está en la tabla de restricciones de stock porque es de la auditoría, no de una tabla de stock.
+ */
+export function traducirResolucion<S>(resultado: R<S>): R<S> {
+  return !resultado.ok &&
+    esErrorDePersistencia(resultado.error) &&
+    resultado.error.tipo === "Unicidad" &&
+    resultado.error.restriccion === "auditoria_empresa_sin_descontar_resuelto_uk"
+    ? err("PENDIENTE_YA_RESUELTO")
+    : traducirMovimiento(resultado);
+}
 
 /** El origen de la salida de un pendiente: derivado de él, así repetirlo es la misma salida. */
 export const origenDelPendiente = (
@@ -149,7 +162,7 @@ export function armarDescontarPendiente(dependencias: DependenciasDeStock) {
     const r = await dependencias.transacciones.ejecutar({ contexto }, (tx) =>
       descontar(tx, contexto, dependencias.reglas, entrada),
     );
-    return traducirMovimiento(r);
+    return traducirResolucion(r);
   };
 }
 
@@ -173,7 +186,7 @@ export function armarAjustarPendiente(dependencias: DependenciasDeStock) {
         return ok({ yaEstaba: false });
       },
     );
-    return traducirMovimiento(r);
+    return traducirResolucion(r);
   };
 }
 
