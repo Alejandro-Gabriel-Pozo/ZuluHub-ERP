@@ -49,6 +49,7 @@
     "conciliaciones.anular": ["ADMINISTRADOR", "GERENTE"],
     "conciliaciones.conciliar": ["ADMINISTRADOR", "GERENTE"],
     "conciliaciones.ver": ["ADMINISTRADOR", "GERENTE"],
+    "consumos.anular": ["ADMINISTRADOR", "GERENTE", "OPERADOR"],
     "conteos.abrir": ["ADMINISTRADOR", "GERENTE"],
     "conteos.aplicar": ["ADMINISTRADOR", "GERENTE"],
     "conteos.cancelar": ["ADMINISTRADOR", "GERENTE"],
