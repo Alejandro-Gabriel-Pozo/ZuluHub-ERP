@@ -221,7 +221,7 @@ function conElRenglonQueAnula<M extends Readonly<{ tipo: string; ingresoId: stri
 }
 
 /** Los medios de una cobranza: uno, su nombre; varios (T1b), «Efectivo + Transferencia» en el orden del cobro (forma aceptada por el orquestador, 14/12/2026); ninguno, «—». */
-const medios = (unico: string | null, todos: readonly string[]): string =>
+export const medios = (unico: string | null, todos: readonly string[]): string =>
   todos.length > 1 ? todos.map((t) => medio(t)).join(" + ") : medio(unico ?? todos[0] ?? null);
 
 export type FichaArmada = Readonly<{

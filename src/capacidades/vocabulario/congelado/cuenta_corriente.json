@@ -356,6 +356,45 @@
       "decision": "DEC-CCL-027"
     }
   },
+  "cuenta_corriente.factura.titulo": {
+    "porDefecto": "Cuenta corriente",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/modelo-de-cobertura.ts",
+        "nombre": "armarLaCobertura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-059"
+    }
+  },
+  "cuenta_corriente.factura.saldada": {
+    "porDefecto": "Saldada",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/modelo-de-cobertura.ts",
+        "nombre": "armarLaCobertura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-059"
+    }
+  },
+  "cuenta_corriente.factura.sin_movimientos": {
+    "porDefecto": "Todavía no se cobró nada de esta factura.",
+    "usos": [
+      {
+        "como": "FUNCION",
+        "archivo": "apps/web/ui/plantillas/facturacion/modelo-de-cobertura.ts",
+        "nombre": "armarLaCobertura"
+      }
+    ],
+    "fuente": {
+      "decision": "DEC-CCL-059"
+    }
+  },
   "cuenta_corriente.ficha.suspendida": {
     "porDefecto": "Cuenta suspendida:",
     "usos": [
