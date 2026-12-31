@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type pg from "pg";
-import { CARPETA_DE_MIGRACIONES } from "./marcas-apoyo";
+
+/** Sin importar otro apoyo: este lo usan muchas pruebas y no tiene que acercarles el resto del sistema. */
+const CARPETA_DE_MIGRACIONES = fileURLToPath(new URL("../../migraciones", import.meta.url));
 
 /**
  * Apoyo para las pruebas de migraciones anteriores a 0365 (la que renombró «carta» a «vidriera»). Las reversiones van de la última a la primera: antes de revertir una migración vieja, que nombra las tablas y
