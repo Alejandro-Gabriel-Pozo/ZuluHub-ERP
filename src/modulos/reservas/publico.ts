@@ -47,6 +47,7 @@ export {
   facturacionDeEstadiaEnTx,
   registrarFacturacionDeEstadiaEnTx,
   senasDeLaEstadiaEnTx,
+  comprobantesDeLaEstadiaEnTx,
   facturaDeSenaEnTx,
   nochesSinPasarEnTx,
   porFacturarDeLaEstadiaEnTx,

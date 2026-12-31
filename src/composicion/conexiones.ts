@@ -105,6 +105,11 @@ import {
   type RepositorioDeSeries,
 } from "../modulos/fiscal/publico";
 import {
+  crearLecturaDeSaldado,
+  type LecturaDeSaldado,
+  type SaldosDb,
+} from "../modulos/saldos_de_partes/publico";
+import {
   crearRepositorioDeTenants,
   type RepositorioDeTenants,
   type TenantsDb,
@@ -180,6 +185,8 @@ export type TxDeApp = PiezasDeModulosEnTx &
     series: RepositorioDeSeries;
     comprobantes: RepositorioDeComprobantes;
     intentos: RepositorioDeIntentos;
+    /** Con qué se saldó cada cargo del libro (solo `select`). */
+    saldadoDeCargos: LecturaDeSaldado;
     /** Las lecturas del listado y del detalle de comprobantes (solo `select`). */
     lecturas: LecturasDeComprobantes;
     /** Qué certificado cuenta hoy de un emisor en cada ambiente (D-42): solo `select`, sin columnas cifradas. */
@@ -281,6 +288,7 @@ function armarTx(db: ConexionDeTx, c: Contexto, autorizacion: CargaDeAutorizacio
     series: crearRepositorioDeSeries(db.withTables<FiscalDb>()),
     comprobantes: crearRepositorioDeComprobantes(db.withTables<FiscalDb>()),
     intentos: crearRepositorioDeIntentos(db.withTables<FiscalDb>()),
+    saldadoDeCargos: crearLecturaDeSaldado(db.withTables<SaldosDb>()),
     lecturas: crearLecturasDeComprobantes(db.withTables<FiscalDb>()),
     lecturasDeCertificados: crearLecturasDeCertificados(db.withTables<FiscalDb>()),
     certificados: crearRepositorioDeCertificados(db.withTables<FiscalDb>()),

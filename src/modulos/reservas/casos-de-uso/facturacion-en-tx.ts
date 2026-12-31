@@ -98,6 +98,15 @@ export async function nochesSinPasarEnTx(
     .map((r) => ({ productoId: r.productoId, importe: r.importe }));
 }
 
+/** Los comprobantes de la estadía que siguen valiendo. */
+export function comprobantesDeLaEstadiaEnTx(
+  tx: Pick<TxDeFacturacionDeEstadia, "facturacionDeEstadia">,
+  contexto: ContextoOperativo,
+  estadiaId: string,
+): Promise<readonly string[]> {
+  return tx.facturacionDeEstadia.comprobantesDeLaEstadia(contexto.empresaId, estadiaId);
+}
+
 /** La facturación ya hecha con esa clave, o `null`. */
 export function facturacionDeEstadiaEnTx(
   tx: Pick<TxDeFacturacionDeEstadia, "facturacionDeEstadia">,

@@ -43,6 +43,7 @@ import { ahoraDeLaCorrida } from "./reloj-de-la-corrida";
 import { montarSalon, type MundoDeSalon } from "./salon-apoyo";
 import { escenarioFacturable, receptorConsumidorFinal } from "./ventas-facturar-apoyo";
 import { crearCobroDeReservas } from "../../src/composicion/cobro-de-reservas";
+import { importeATexto } from "../../src/primitivas/dinero/importe";
 import { emitirFacturaDeSena } from "../../src/composicion/factura-de-sena";
 import {
   emitirFacturaDeRetencion,
@@ -53,6 +54,7 @@ import { crearResolucionDeSenaDeReservas } from "../../src/composicion/resolucio
 import { listarEstadiasPendientes } from "../../src/composicion/estadias-pendientes-de-facturar";
 import { emitirDesdeSena, verSenaAFacturar } from "../../src/composicion/factura-de-sena-web";
 import { crearManejadorDeCargarFacturaACuenta } from "../../src/composicion/facturas-a-cuenta";
+import { facturasACuentaPendientesEnTx } from "../../src/composicion/facturas-a-cuenta-de-la-estadia";
 import { armarConexiones, type Conexiones } from "../../src/composicion/conexiones";
 import { comoEmpresa } from "./entorno";
 import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
@@ -643,6 +645,41 @@ describe.skipIf(base === null)("emitir la factura de una estadía (noches y cons
         { clase: "CARGO_DE_FACTURA_A_CUENTA", tope: "3000.00", aplicado: "500.00" },
         { clase: "SENA", tope: "500.00", aplicado: "500.00" },
       ]);
+      // La seña ya aplicada baja lo que falta de esa factura.
+      expect(await debeLaEmpresa(p)).toEqual([[factura, parte, "2500.00"]]);
+    });
+
+    const debeLaEmpresa = async (p: Preparada, estadiaId = p.estadiaId) =>
+      valorDe(
+        await delApp()
+          .transaccionesDeApp()
+          .ejecutar({ contexto: p.e.gerente }, async (tx) => ({
+            ok: true as const,
+            valor: (await facturasACuentaPendientesEnTx(tx, p.e.gerente, estadiaId)).map((f) => [
+              f.comprobanteId,
+              f.clienteId,
+              importeATexto(f.pendiente),
+            ]),
+          })),
+      );
+
+    it("la factura a cuenta figura pendiente desde que se emite, cargada o no, y lee igual dos veces; otra empresa no la ve", async () => {
+      const p = await preparar();
+      const agencia = await empresaCliente(p);
+      await habilitar(p, agencia);
+      const factura = await emitida(p, aCuenta(p, agencia));
+      const esperado = [[factura, agencia, "3000.00"]];
+      expect(await debeLaEmpresa(p)).toEqual(esperado);
+      await cargar(p, factura);
+      expect(await debeLaEmpresa(p)).toEqual(esperado);
+      expect(await debeLaEmpresa(p)).toEqual(esperado);
+      expect(await debeLaEmpresa(await preparar(), p.estadiaId)).toEqual([]);
+    });
+
+    it("una factura de contado no figura", async () => {
+      const p = await preparar();
+      await emitida(p, p.entrada());
+      expect(await debeLaEmpresa(p)).toEqual([]);
     });
 
     it("paga otro (una empresa): debe el total y la seña sigue siendo del huésped", async () => {
