@@ -5,6 +5,6 @@
   "tipo": "COMERCIAL",
   "estado": "CONFIRMADA",
   "decision": "El control por lote queda apagado para el hotel; con la perilla apagada no se pide lote.",
-  "que_cambia": "Falta verificar que la regla 36 (lote obligatorio) no lo pida con la perilla apagada.",
+  "que_cambia": "Con la perilla apagada ni los artículos ya marcados piden lote (formularios de movimiento, carga inicial y producción); lo que entra queda como «Sin asignar». Confirmado por el dueño el 31/12/2026 (respuesta «B», relevada por el orquestador).",
   "donde": "Dueño 29/12/2026, acta A-118, 59."
 }

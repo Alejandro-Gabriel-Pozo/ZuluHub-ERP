@@ -10,6 +10,7 @@ import {
   registrarElMovimiento,
   type DependenciasDeMovimientosWeb,
 } from "../../src/composicion/movimientos-web";
+import { asignarPlan, crearPlanPublicado } from "./marcas-apoyo";
 import {
   aLaVez,
   montarStock,
@@ -113,6 +114,98 @@ describe.skipIf(base === null)("entrada con lote de la web", () => {
     expect(await modoDe(otra.gerente)).toBeUndefined();
     valorDe(await c.casos.dejarDeControlarLote(e.gerente, { productoId: con.producto }));
     expect(await modoDe()).toBeNull();
+  });
+
+  it("con la función apagada no se pide lote ni a lo ya marcado: entra sin lote como «sin asignar», con su movimiento y quién lo cargó; encendida vuelve a pedirlo", async () => {
+    const a = await controlado();
+    const otroArticulo = await controlado();
+    const modo = async () => {
+      const r = await opcionesParaMover(d, e.gerente, e.sucursal);
+      return r.ok
+        ? r.dato.articulos.find((x) => x.id === a.articulo)?.controlDeLote
+        : "SIN_OPCIONES";
+    };
+    c.apagarPerillas();
+    try {
+      expect(await modo()).toBeNull();
+      const clave = randomUUID();
+      // El mismo pedido dos veces (doble clic o reintento) es un solo movimiento y un solo renglón de lote.
+      expect(codigoDe(await entrar(a.articulo, { clave }))).toBe("OK");
+      expect(codigoDe(await entrar(a.articulo, { clave }))).toBe("OK");
+      expect(
+        await c.contar(
+          "select count(*) as n from movimiento_de_stock where empresa_id = $1 and clave_idempotencia = $2",
+          [e.empresa, clave],
+        ),
+      ).toBe(1);
+      const renglonesDe = (articulo: string) =>
+        c.contar(
+          `select count(*) as n from renglon_de_lote rl join lote l on l.id = rl.lote_id where l.articulo_id = $1`,
+          [articulo],
+        );
+      expect(await renglonesDe(a.articulo)).toBe(1);
+      expect(await renglonesDe(otroArticulo.articulo)).toBe(0);
+      expect(
+        await c.contar("select count(*) as n from renglon_de_lote where empresa_id = $1", [
+          otra.empresa,
+        ]),
+      ).toBe(0);
+      const lotes = await lotesDe(a.articulo);
+      expect(lotes.map((l) => [l.sinAsignar, l.existencia])).toEqual([[true, "5.0000"]]);
+      await losLotesSuman(a.articulo);
+      // El libro es el registro: quién y cuándo, y el renglón en el lote «sin asignar».
+      const libro = await c.filas<{ registrado_por: string; es_sin_asignar: boolean }>(
+        `select m.registrado_por, l.es_sin_asignar from renglon_de_lote rl
+          join movimiento_de_stock m on m.id = rl.movimiento_id join lote l on l.id = rl.lote_id
+          where l.articulo_id = $1`,
+        [a.articulo],
+      );
+      expect(libro).toEqual([{ registrado_por: e.personaDelGerente, es_sin_asignar: true }]);
+    } finally {
+      c.encenderPerilla("lotes");
+    }
+    expect(await modo()).toBe("LOTE_Y_VENCIMIENTO");
+  });
+
+  it("la función apagada en una empresa no afecta a la que la tiene en su plan", async () => {
+    const marcado = async (escenario: EscenarioDeStock) => {
+      const a = await c.articulo(escenario);
+      valorDe(
+        await c.casos.controlarLote(escenario.gerente, {
+          productoId: a.producto,
+          modo: "LOTE",
+          conCalidad: false,
+        }),
+      );
+      await c.deposito(escenario);
+      return async () => {
+        // El reloj real: la asignación del plan rige desde «ahora» de la base, no desde el reloj fijo de las pruebas.
+        const quien = { ...escenario.gerente, ahora: new Date() };
+        const r = await opcionesParaMover(d, quien, escenario.sucursal);
+        return r.ok ? r.dato.articulos.find((x) => x.id === a.articulo)?.controlDeLote : "SIN";
+      };
+    };
+    const conPlan = await c.escenario();
+    const sinPlan = await c.escenario();
+    const modoConPlan = await marcado(conPlan);
+    const modoSinPlan = await marcado(sinPlan);
+    const { version } = await crearPlanPublicado(c.dueno, {
+      modulos: ["catalogo", "stock"],
+      perillas: { lotes: { tipo: "INTERRUPTOR", encendida: true } },
+    });
+    const tenant = (
+      await c.filas<{ tenant_id: string }>("select tenant_id from empresa where id = $1", [
+        conPlan.empresa,
+      ])
+    )[0]?.tenant_id as string;
+    await asignarPlan(c.dueno, tenant, version);
+    c.apagarPerillas();
+    try {
+      expect(await modoConPlan()).toBe("LOTE");
+      expect(await modoSinPlan()).toBeNull();
+    } finally {
+      c.encenderPerilla("lotes");
+    }
   });
 
   it("la entrada con lote crea el lote con su vencimiento y suma el saldo; el «Sin asignar» no recibe nada", async () => {

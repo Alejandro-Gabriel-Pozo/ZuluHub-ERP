@@ -5,6 +5,7 @@ import {
   errorDeCodigo,
   type Respuesta,
 } from "../../src/capacidades/experiencia/respuesta";
+import { leerLaPaginaDeRechazo } from "../utilidades/pagina-de-rechazo";
 
 /**
  * La descarga del archivo de la cuenta corriente (`/caja/cuenta-corriente/exportar`): solo GET, sin caché, nombre de archivo que arma el servidor, error genérico sin detalle, y un pedido que
@@ -93,9 +94,12 @@ describe("la descarga del archivo de la cuenta corriente", () => {
     expect(r.status).toBe(CODIGOS_PUBLICOS["CLIENTES_ACCION_NO_PERMITIDA"].estadoHttp);
     expect(r.headers.get("Cache-Control")).toBe("private, no-store");
     expect(r.headers.get("Content-Disposition")).toBeNull();
-    expect(r.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
-    const cuerpo = await r.text();
-    expect(cuerpo).toBe(texto({}, errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA").clave));
+    const { html: cuerpo, ...pagina } = await leerLaPaginaDeRechazo(r);
+    expect(pagina).toEqual({
+      titulo: texto({}, "cuenta_corriente.lista.titulo"),
+      volver: "/caja/cuenta-corriente",
+      parrafos: [texto({}, errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA").clave)],
+    });
     expect(cuerpo).not.toContain("CLIENTES_ACCION_NO_PERMITIDA");
   });
 
@@ -104,10 +108,10 @@ describe("la descarga del archivo de la cuenta corriente", () => {
       ok: false,
       error: { ...errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA"), referencia: "PD-ABCD1234" },
     };
-    const cuerpo = await (await pedir()).text();
-    expect(cuerpo).toBe(
-      `${texto({}, errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA").clave)}\nReferencia: PD-ABCD1234`,
-    );
+    expect((await leerLaPaginaDeRechazo(await pedir())).parrafos).toEqual([
+      texto({}, errorDeCodigo("CLIENTES_ACCION_NO_PERMITIDA").clave),
+      "Referencia: PD-ABCD1234",
+    ]);
   });
 
   it.each(["cross-site", "same-site", "", "otra-cosa"])(

@@ -135,7 +135,7 @@ describe.skipIf(base === null)("recorrido de cuenta corriente: exportar a Excel"
     expect(respuesta?.status()).toBeGreaterThanOrEqual(400);
     expect(respuesta?.headers()["content-disposition"]).toBeUndefined();
     expect(respuesta?.headers()["cache-control"]).toBe("private, no-store");
-    expect(respuesta?.headers()["content-type"]).toContain("text/plain");
+    expect(respuesta?.headers()["content-type"]).toContain("text/html");
     const cuerpo = (await respuesta?.text()) ?? "";
     // Una descarga que falla dice el motivo en texto (DEC-PAN-122): ni JSON ni un código técnico a la vista.
     expect(cuerpo.trim()).not.toBe("");

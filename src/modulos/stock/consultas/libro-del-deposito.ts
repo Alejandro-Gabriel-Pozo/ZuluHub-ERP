@@ -1,6 +1,7 @@
 import type { ContextoOperativo } from "../../../contexto/contexto";
 import type { PersonaId } from "../../../primitivas/identificadores/marca";
 import { esAnulable } from "../casos-de-uso/anulaciones";
+import { sePideLote } from "../casos-de-uso/perillas-de-stock";
 import { esUuid } from "../persistencia/filas";
 import type { ArticuloControlado } from "../persistencia/lecturas-del-libro";
 import type { Movimiento } from "../persistencia/modelo";
@@ -88,9 +89,13 @@ export function armarConsultasDelLibroDelDeposito(leer: Lector) {
     articulosControlados: (
       contexto: ContextoOperativo,
     ): Promise<RDeConsulta<readonly ArticuloControlado[]>> =>
-      leer(contexto, DECLARACIONES_DE_CONSULTAS.articulosControlados.accion, (tx) =>
-        tx.movimientosDeStock.articulosControlados(contexto.empresaId),
-      ),
+      leer(contexto, DECLARACIONES_DE_CONSULTAS.articulosControlados.accion, async (tx) => {
+        const articulos = await tx.movimientosDeStock.articulosControlados(contexto.empresaId);
+        // Con la función de lotes apagada no se pide lote a nadie, tampoco al artículo ya marcado (DEC-STK-043).
+        return (await sePideLote(tx, contexto))
+          ? articulos
+          : articulos.map((a) => ({ ...a, controlDeLote: null }));
+      }),
 
     /**
      * El libro de un depósito para la pestaña «Movimientos»: un renglón por tarjeta, del más nuevo al más viejo, de a `TAMANO_DE_PAGINA` por cursor. Guard

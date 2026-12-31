@@ -7,6 +7,7 @@ import { claveDeCompra, huellaAlAzar, proveedorDeBase } from "../integracion/com
 import { crearAsignacionDeBase } from "../integracion/fixtures-identidad";
 import { numeroUnico } from "../integracion/unicos";
 import { HOST_DEL_RECORRIDO, armarMundoDelRecorrido, type MundoDelRecorrido } from "./apoyo/mundo";
+import { verificarLaPaginaDeRechazo } from "./apoyo/pagina-de-rechazo";
 import { vigilar, violacionesGravesDeAxe, type Vigilante } from "./apoyo/vigilante";
 import { abrirAreaDelMenu } from "./apoyo/menu";
 
@@ -220,17 +221,22 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     expect(vigilante.tomar()).toEqual([]);
   });
 
-  it("un período de más de 12 meses no baja ningún archivo: responde el motivo en texto", async () => {
+  it("un período de más de 12 meses no baja ningún archivo: responde la página de rechazo con el motivo", async () => {
     const respuesta = await ir("/compras/libro-iva/exportar?desde=2025-01-01&hasta=2026-12-31");
     expect(respuesta?.status()).toBeGreaterThanOrEqual(400);
     expect(respuesta?.headers()["content-disposition"]).toBeUndefined();
     expect(respuesta?.headers()["cache-control"]).toBe("private, no-store");
-    expect(respuesta?.headers()["content-type"]).toContain("text/plain");
-    const cuerpo = (await respuesta?.text()) ?? "";
-    // Una descarga que falla dice el motivo en texto (DEC-PAN-122): ni JSON ni un código técnico a la vista.
-    expect(cuerpo.trim()).not.toBe("");
-    expect(cuerpo.startsWith("{")).toBe(false);
+    expect(respuesta?.headers()["content-type"]).toContain("text/html");
+    // La página de rechazo dice de dónde salió y el motivo, sin JSON ni códigos, y ofrece volver (DEC-PAN-122).
+    await pagina
+      .getByRole("heading", { level: 1, name: "Libro IVA Compras", exact: true })
+      .waitFor();
+    const cuerpo = await pagina.getByRole("main").innerText();
+    expect(cuerpo).not.toContain("{");
     expect(cuerpo).not.toMatch(/[A-Z]{2,}(?:_[A-Z]+)+/);
+    await verificarLaPaginaDeRechazo(pagina);
+    await pagina.getByRole("link", { name: "Volver", exact: true }).click();
+    await pagina.waitForURL((url) => url.pathname === "/compras/libro-iva");
   });
 
   it("el operador no ve la entrada y, si pide la dirección a mano, no recibe ningún archivo", async () => {
@@ -259,5 +265,15 @@ describe.skipIf(base === null)("recorrido de compras: Libro IVA Compras", () => 
     const respuesta = await ir("/compras/libro-iva/exportar?desde=2026-10-01&hasta=2026-10-31");
     expect(respuesta?.status()).toBeGreaterThanOrEqual(400);
     expect(respuesta?.headers()["content-disposition"]).toBeUndefined();
+    await pagina.getByRole("heading", { level: 1, name: "Libro IVA Compras" }).waitFor();
+    await verificarLaPaginaDeRechazo(pagina);
+    // Lo mismo en una descarga de PDF: sin permiso, la página de rechazo con la vuelta a la ficha de ese pedido.
+    const pedido = randomUUID();
+    const delPdf = await ir(`/compras/pedidos-de-pago/${pedido}/pdf`);
+    expect(delPdf?.status()).toBe(403);
+    await verificarLaPaginaDeRechazo(pagina);
+    expect(
+      await pagina.getByRole("link", { name: "Volver", exact: true }).getAttribute("href"),
+    ).toBe(`/compras/pedidos-de-pago/${pedido}`);
   });
 });

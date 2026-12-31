@@ -122,6 +122,26 @@ describe.skipIf(base === null)("producción: abrir la orden da entrada a la tand
     expect(movs.every((m) => m.hecho_en.getTime() === esc.operador.ahora.getTime())).toBe(true);
   });
 
+  it("con la función de lotes apagada no se pide vencimiento ni a lo ya marcado: la tanda entra como «sin asignar»", async () => {
+    const esc = await c.escenario();
+    const p = await lista(esc);
+    await conLotes(esc, p);
+    c.apagarPerillas();
+    c.encenderPerilla("produccion");
+    try {
+      const r = valorDe(await abrir(p, {}, esc.gerente));
+      const lotes = await c.filas<{ es_sin_asignar: boolean }>(
+        `select l.es_sin_asignar from renglon_de_lote rl join lote l on l.id = rl.lote_id
+          join movimiento_de_stock m on m.id = rl.movimiento_id
+          where m.origen_id = $1 and l.articulo_id = $2`,
+        [(await orden(r.ordenId))["id"], p.masa.articulo],
+      );
+      expect(lotes).toEqual([{ es_sin_asignar: true }]);
+    } finally {
+      c.encenderPerilla("produccion");
+    }
+  });
+
   it("atomicidad: sin vencimiento en un artículo con lote y vencimiento no queda NADA (ni orden, ni movimientos, ni auditoría ni número gastado); con vencimiento entra con el número 1", async () => {
     const esc = await c.escenario();
     const p = await lista(esc);
