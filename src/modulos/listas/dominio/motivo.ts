@@ -18,6 +18,7 @@ export const TIPOS_DE_MOTIVO = {
   ANULAR_TICKET: ["CORRECCION_DE_CARGA", "VOLVIO", "SE_PERDIO"],
   CERRAR_SIN_COBRAR: ["PAGA_DESPUES", "SE_FUE_SIN_PAGAR"],
   DAR_POR_PERDIDA: ["PERDIDA"],
+  CORTESIA: ["CORTESIA"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type ListaDeMotivos = keyof typeof TIPOS_DE_MOTIVO;

@@ -274,6 +274,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0342_anular_con_producto_oculto.sql",
         "0343_ventas_sin_descontar.sql",
         "0360_carga_por_script_sin_autor.sql",
+        "0361_motivos_de_cortesia.sql",
       ]);
       const segunda = await aplicarMigraciones(aparte.base.dueno, CARPETA_REAL);
       expect(segunda).toEqual({
@@ -529,6 +530,7 @@ describe.skipIf(base === null)("migraciones", () => {
           "0342_anular_con_producto_oculto.sql",
           "0343_ventas_sin_descontar.sql",
           "0360_carga_por_script_sin_autor.sql",
+          "0361_motivos_de_cortesia.sql",
         ],
       });
     } finally {
@@ -891,6 +893,7 @@ describe.skipIf(base === null)("migraciones", () => {
         "0342_anular_con_producto_oculto.sql",
         "0343_ventas_sin_descontar.sql",
         "0360_carga_por_script_sin_autor.sql",
+        "0361_motivos_de_cortesia.sql",
       ]);
     } finally {
       await aparte.destruir();

@@ -2519,6 +2519,13 @@ describe.skipIf(base === null)(
           );
           await c.query("begin");
           await c.query(await revertirElCobro()); // apunta a los movimientos de dinero y al libro
+          // La lista de cortesías (0361) siembra motivos que no son «Otro»: se baja antes que la 0290.
+          await c.query(
+            await readFile(
+              join(CARPETA_DE_MIGRACIONES, "reversiones", "0361_revertir_motivos_de_cortesia.sql"),
+              "utf8",
+            ),
+          );
           await c.query(deMotivos);
           await c.query(deCargoEnCuenta);
           await c.query(deCajaFuerte);
