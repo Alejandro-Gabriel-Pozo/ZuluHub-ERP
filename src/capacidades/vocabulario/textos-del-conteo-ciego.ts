@@ -1,4 +1,4 @@
-/** El conteo ciego de la caja (DEC-AUD-015, DEC-AUD-017). «Confirmar conteo» y «Volver a contar» los aprobó el dueño (DEC-CAJ-152); los demás están pendientes de su OK (DEC-CAJ-185). */
+/** El conteo ciego de la caja (DEC-AUD-015, DEC-AUD-017). «Confirmar conteo» y «Volver a contar» los aprobó el dueño (DEC-CAJ-152); los demás están pendientes de su OK (DEC-CAJ-186). */
 const DONDE = [
   {
     como: "FUNCION",
@@ -10,7 +10,7 @@ const DE_UN_RECHAZO = [
   { como: "FUNCION", archivo: "src/composicion/errores-de-caja.ts", nombre: "traducirErrorDeCaja" },
 ] as const;
 const APROBADO = { decision: "DEC-CAJ-152" } as const;
-const PENDIENTE = { decision: "DEC-CAJ-185" } as const;
+const PENDIENTE = { decision: "DEC-CAJ-186" } as const;
 
 export const TEXTOS_DEL_CONTEO_CIEGO = {
   "caja.conteo.declarar": { porDefecto: "Confirmar conteo", usos: DONDE, fuente: APROBADO },

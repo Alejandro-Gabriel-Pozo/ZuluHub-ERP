@@ -291,7 +291,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-185"
+      "decision": "DEC-CAJ-186"
     }
   },
   "caja.error.sin_conteo_declarado": {
@@ -304,7 +304,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-185"
+      "decision": "DEC-CAJ-186"
     }
   },
   "caja.error.conteo_cambio": {
@@ -318,7 +318,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-185"
+      "decision": "DEC-CAJ-186"
     }
   },
   "caja.error.efectivo_negativo_a_ciegas": {
@@ -331,7 +331,7 @@
       }
     ],
     "fuente": {
-      "decision": "DEC-CAJ-185"
+      "decision": "DEC-CAJ-186"
     }
   },
   "caja.fuerte.titulo": {
