@@ -153,7 +153,7 @@ describe("las estadías y las señas", () => {
     );
   });
 
-  it("cada seña es una fila, con la fecha del cobro y el enlace a la cuenta", () => {
+  it("cada seña es una fila, con la fecha del cobro y el enlace a facturarla", () => {
     const m = armar({
       porFacturar: null,
       senas: [{ cobroId: COBRO, fecha: "2026-12-20", importe: "500.00" }],
@@ -161,13 +161,22 @@ describe("las estadías y las señas", () => {
     expect(m.filas).toEqual([
       {
         id: COBRO,
-        href: `/reservas/cuenta?estadia=${ESTADIA}&reserva=`,
+        href: `/facturacion/comprobantes/pendientes/sena?estadia=${ESTADIA}&cobro=${COBRO}`,
         titulo: "Ana Pérez",
         detalle: ["Habitación 101", "20/12/2026"],
         total: "$ 500,00",
         motivo: "Seña sin facturar",
       },
     ]);
+    expect(m.vacio).toBeNull();
+  });
+
+  it("si las estadías no se pudieron mirar por falta de permiso, no afirma que no hay nada pendiente", () => {
+    const m = armarLosPendientes(
+      {},
+      { tickets: [], siguiente: null, estadias: [], estadiasSinPermiso: true },
+    );
+    expect(m.filas).toEqual([]);
     expect(m.vacio).toBeNull();
   });
 
