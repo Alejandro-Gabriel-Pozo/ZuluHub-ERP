@@ -224,6 +224,8 @@ export type TextosDeLaVentanaDeCancelar = Readonly<{
 /** El aviso «Este huésped ya se alojó antes» de la ficha, con la acción de crear el cliente solo si se ofrece (permisos y vínculos); `href` ya lleva el formulario precargado y la ruta de vuelta. */
 export type AvisoDelHuesped = Readonly<{
   texto: string;
+  /** Un segundo renglón, cuando hay dos avisos del huésped. */
+  detalle?: string;
   crearCliente: Readonly<{ texto: string; href: string }> | null;
 }>;
 

@@ -89,6 +89,9 @@
   "clientes.error.dni_invalido": {
     "porDefecto": "El DNI no es válido"
   },
+  "clientes.error.pais_invalido": {
+    "porDefecto": "Escribí el país con sus dos letras en mayúsculas. Ejemplo: BR para Brasil."
+  },
   "clientes.error.empresa_solo_cuit_o_extranjero": {
     "porDefecto": "Una empresa solo admite CUIT o documento extranjero"
   },

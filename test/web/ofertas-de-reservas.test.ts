@@ -63,6 +63,7 @@ const NINGUNA = {
   cancelarEstadia: false,
   editarEstadia: false,
   crearCliente: false,
+  verClientes: false,
   editarCliente: false,
   verCuenta: false,
   reprogramarEstadia: false,
@@ -113,6 +114,7 @@ describe("ofertasDeReservas", () => {
       "estadias.cancelar",
       "estadias.editar",
       "estadias.reprogramar",
+      "partes.ver",
       "partes.crear",
       "partes.editar",
       "folios.ver",
@@ -154,6 +156,7 @@ describe("ofertasDeReservas", () => {
       cancelarEstadia: true,
       editarEstadia: true,
       crearCliente: true,
+      verClientes: true,
       editarCliente: true,
       verCuenta: true,
       reprogramarEstadia: true,
@@ -196,6 +199,8 @@ describe("ofertasDeReservas", () => {
   });
 
   it("«crear cliente» cuelga del permiso de Clientes (`partes.crear`) con su módulo activo, no del de Reservas (DEC-RES-048)", async () => {
+    conPermisos(["partes.ver"], ["reservas", "clientes"]);
+    expect(await ofertas()).toEqual({ ...NINGUNA, verClientes: true });
     conPermisos(["partes.crear"], ["reservas", "clientes"]);
     expect(await ofertas()).toEqual({ ...NINGUNA, crearCliente: true });
     conPermisos(["estadias.editar", "partes.crear"], ["reservas", "clientes"]);
