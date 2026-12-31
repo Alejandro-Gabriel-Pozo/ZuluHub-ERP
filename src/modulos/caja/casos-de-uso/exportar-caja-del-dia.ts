@@ -46,6 +46,11 @@ export type CobroParaExportar = Readonly<{
   cobro: Omit<CobroDeLaJornada, "importe">;
   /** `null` mientras el conteo ciego esconde lo esperado. */
   importe: CobroDeLaJornada["importe"] | null;
+  /**
+   * Lo devuelto de la cobranza o el ingreso de este cobro, en UNA sola de sus filas (la primera) para que la columna se pueda sumar; `null` si
+   * no se devolvió nada, en las demás filas o mientras el conteo ciego esconde lo esperado.
+   */
+  devuelto: CobroDeLaJornada["devueltoDelOrigen"] | null;
   caja: string | null;
   venta: VentaExportada | null;
 }>;
@@ -61,10 +66,15 @@ function cobroParaExportar(
   caja: string | null,
   venta: VentaDeUnCobro | null,
   conImportes: boolean,
+  primeroDeSuOrigen: boolean,
 ): CobroParaExportar {
   return {
     cobro,
     importe: conImportes ? importe : null,
+    devuelto:
+      conImportes && primeroDeSuOrigen && cobro.devueltoDelOrigen.unidades > 0n
+        ? cobro.devueltoDelOrigen
+        : null,
     caja,
     venta:
       venta === null
@@ -188,12 +198,15 @@ export function armarExportarCajaDelDia(
           conciliacion: exportable.conciliacion,
           movimientos: manuales.movimientos,
           // La suma de los cobros da lo esperado: con el conteo ciego sin confirmar no sale ningún importe (la misma regla del resumen).
-          cobros: filas.map((cobro) =>
+          cobros: filas.map((cobro, i) =>
             cobroParaExportar(
               cobro,
               cajas.get(cobro.sesionId) ?? null,
               ventas.get(cobro.cobroId) ?? null,
               exportable.verEsperado,
+              filas.findIndex(
+                (o) => o.origen.tipo === cobro.origen.tipo && o.origen.id === cobro.origen.id,
+              ) === i,
             ),
           ),
         });

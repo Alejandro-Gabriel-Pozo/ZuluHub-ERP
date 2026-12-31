@@ -6,10 +6,14 @@ import type { EmpresaId } from "../../../primitivas/identificadores/marca";
  * qué factura se identifica. Caja DECLARA este puerto (no importa ventas, fiscal ni las facturas cargadas) y la composición lo implementa, en la
  * transacción de quien llama. Solo lectura.
  */
+export type FormaDeSaldado = "COBRADO" | "NOTA_DE_CREDITO" | "COMPENSACION";
+
 export type TicketDeUnCobro = Readonly<{
   id: string;
   numero: number;
   estado: string;
+  /** Solo de una venta a cuenta EMITIDA que ya no debe nada (la misma regla que «Tickets del día»): con qué se saldó; si no, vacío. */
+  saldadoCon: readonly FormaDeSaldado[];
   total: Importe;
 }>;
 

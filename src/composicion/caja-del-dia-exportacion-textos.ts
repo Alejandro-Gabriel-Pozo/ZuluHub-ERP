@@ -26,10 +26,11 @@ export const encabezadosDeLosCobros = (): readonly string[] => [
   t("ventas.cobro.importe"),
   t("compras.exportacion.cabecera.moneda"),
   t("caja.estado.anulado"),
+  t("reservas.cuenta.devuelto"),
   t("cierre.conciliacion.correcciones"),
   t("ventas.anulaciones.ticket"),
-  t("fiscal.pantalla.listado_rotulo_estado"),
-  t("ventas.venta.total"),
+  t("caja.exportacion.estado_del_ticket"),
+  t("caja.exportacion.total_del_ticket"),
   t("fiscal.pantalla.tipo_factura"),
   t("fiscal.pantalla.rotulo_punto_de_venta"),
   t("ventas_cargadas.carga.numero"),
@@ -117,8 +118,20 @@ const ESTADOS_DE_LA_FACTURA_DEL_SISTEMA: Readonly<Record<string, Clave>> = {
   CONFLICTO: "fiscal.pantalla.estado_conflicto",
 };
 
-export const textoDelEstadoDelTicket = (estado: string): string | null =>
-  rotulo(ESTADOS_DEL_TICKET, estado);
+const FORMAS_DE_SALDADO: Readonly<Record<string, Clave>> = {
+  COBRADO: "ventas.cobro.cobrado",
+  NOTA_DE_CREDITO: "ventas.ticket.estado.saldado_con_nota_de_credito",
+  COMPENSACION: "ventas.ticket.estado.saldado_por_compensacion",
+};
+
+/** El estado como lo dice «Tickets del día»: una venta a cuenta ya saldada dice con qué, no «Por cobrar». */
+export const textoDelEstadoDelTicket = (
+  ticket: Readonly<{ estado: string; saldadoCon: readonly string[] }>,
+): string | null => {
+  if (ticket.saldadoCon.length === 0) return rotulo(ESTADOS_DEL_TICKET, ticket.estado);
+  const formas = ticket.saldadoCon.map((f) => rotulo(FORMAS_DE_SALDADO, f));
+  return formas.includes(null) ? null : formas.join(" · ");
+};
 export const textoDelEstadoDeLaFactura = (
   factura: Readonly<{ origen: "SISTEMA" | "CARGADA"; estado: string }>,
 ): string | null =>

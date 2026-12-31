@@ -1,5 +1,10 @@
 import type { ConfiguracionDeTransacciones } from "../adaptadores/postgres/transacciones";
-import type { FacturaDeUnCobro, VentaDeUnCobro, VentasDeLosCobros } from "../modulos/caja/publico";
+import type {
+  FacturaDeUnCobro,
+  FormaDeSaldado,
+  VentaDeUnCobro,
+  VentasDeLosCobros,
+} from "../modulos/caja/publico";
 import {
   ORIGEN_DE_LA_COBRANZA_A_CUENTA,
   crearRepositorioDeComprobantesACuenta,
@@ -18,6 +23,8 @@ import {
   crearLecturaDeTicketsParaCaja,
   type TicketParaLaPlanillaDeCobros,
   type VentasDb,
+  saldadosParaMostrar,
+  type SaldadoParaMostrar,
 } from "../modulos/ventas/publico";
 import { importeDesdeTexto } from "../primitivas/dinero/importe";
 import { ARS } from "../primitivas/dinero/moneda";
@@ -34,7 +41,19 @@ type Tx = Parameters<typeof ticketsDeLasCobranzasACuenta>[0] &
       ): Promise<readonly Readonly<{ cobranzaId: string; ticketId: string }>[]>;
     }>;
     facturasDeLosTickets: ReturnType<typeof armarFacturasDeLosTickets>;
+    saldadoDeVentas: Parameters<typeof saldadosParaMostrar>[0]["saldadoDeVentas"];
   }>;
+
+/** Las formas con las que se saldó, con plata primero (el orden en que las nombra «Tickets del día»). */
+const formasDe = (s: SaldadoParaMostrar | undefined): readonly FormaDeSaldado[] => {
+  if (s === undefined) return [];
+  const partes = [
+    ["COBRADO", s.cobrado.monto],
+    ["NOTA_DE_CREDITO", s.notaDeCredito.monto],
+    ["COMPENSACION", s.compensado.monto],
+  ] as const;
+  return partes.flatMap(([forma, monto]) => (monto === "0.00" ? [] : [forma]));
+};
 
 const cargada = (f: FacturaCargadaDeUnOrigen): FacturaDeUnCobro => ({
   tipo: f.tipo,
@@ -66,7 +85,11 @@ export function armarFacturasDeLosTickets(
 export const ventasDeLosCobrosDeLaComposicion: VentasDeLosCobros = {
   async deLosCobros(transaccion, empresaId, cobros) {
     const tx = transaccion as Partial<Tx>;
-    if (tx.facturasDeLosTickets === undefined || tx.lecturasDeVentas === undefined) {
+    if (
+      tx.facturasDeLosTickets === undefined ||
+      tx.lecturasDeVentas === undefined ||
+      tx.saldadoDeVentas === undefined
+    ) {
       throw new Error("la planilla de cobros se armó sin las lecturas de ventas y facturas");
     }
     const lecturas = tx.facturasDeLosTickets;
@@ -96,6 +119,12 @@ export const ventasDeLosCobrosDeLaComposicion: VentasDeLosCobros = {
 
     const tickets = new Map(
       (await lecturas.tickets.deLosTickets(empresaId, ticketIds)).map((t) => [t.id, t]),
+    );
+    // La misma regla que «Tickets del día»: una venta a cuenta sigue EMITIDA aunque ya esté saldada.
+    const saldados = await saldadosParaMostrar(
+      { saldadoDeVentas: tx.saldadoDeVentas },
+      { empresaId } as Parameters<typeof saldadosParaMostrar>[1],
+      [...tickets.values()].map((t) => ({ ticketId: t.id, estado: t.estado })),
     );
     const delSistema = new Map(
       (
@@ -153,6 +182,7 @@ export const ventasDeLosCobrosDeLaComposicion: VentasDeLosCobros = {
               id: t.id,
               numero: t.numero,
               estado: t.estado,
+              saldadoCon: formasDe(saldados.get(t.id)),
               total: importeDesdeTexto(ARS, t.total),
             })),
             facturas: facturasDe(c.cobroId, suyos),

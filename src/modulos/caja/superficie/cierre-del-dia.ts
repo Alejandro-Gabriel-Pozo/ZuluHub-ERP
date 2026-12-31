@@ -70,6 +70,7 @@ export type { ConciliacionExportada } from "../casos-de-uso/importes-que-se-pued
 export type {
   CobroAIdentificar,
   FacturaDeUnCobro,
+  FormaDeSaldado,
   TicketDeUnCobro,
   VentaDeUnCobro,
   VentasDeLosCobros,

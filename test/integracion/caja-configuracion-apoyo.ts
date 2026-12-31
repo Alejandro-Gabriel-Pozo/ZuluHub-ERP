@@ -42,6 +42,7 @@ import {
   armarFacturasDeLosTickets,
   ventasDeLosCobrosDeLaComposicion,
 } from "../../src/composicion/ventas-de-los-cobros";
+import { armarSaldadoDeVentas } from "../../src/composicion/saldado-de-ventas";
 import type { ContextoOperativo } from "../../src/contexto/contexto";
 import {
   crearRepositorioDeArqueos,
@@ -141,6 +142,7 @@ export type TxDeCajaDePrueba = TxDeCaja &
     asientos: ReturnType<typeof armarTxDeSaldos>["asientos"];
     imputaciones: ReturnType<typeof armarTxDeSaldos>["imputaciones"];
     facturasDeLosTickets: ReturnType<typeof armarFacturasDeLosTickets>;
+    saldadoDeVentas: ReturnType<typeof armarSaldadoDeVentas>;
   }>;
 
 /**
@@ -225,6 +227,7 @@ export function crearEntornoDeCaja(
       asientos: armarTxDeSaldos(db).asientos,
       imputaciones: armarTxDeSaldos(db).imputaciones,
       facturasDeLosTickets: armarFacturasDeLosTickets(db),
+      saldadoDeVentas: armarSaldadoDeVentas(db),
       auditoria: crearAuditoriaDePostgres(db.withTables<AuditoriaDb>()),
       constancias: crearConstanciaSinRepetirDePostgres(db.withTables<AuditoriaDb>()),
       interruptoresDeEmpresa: crearRepositorioDeInterruptores(db.withTables<EmpresasDb>()),

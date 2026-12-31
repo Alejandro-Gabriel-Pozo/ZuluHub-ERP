@@ -38,11 +38,13 @@ const ars100 = (monto: string) => importeDesdeTexto(ARS, monto);
 const COBRO = {
   caja: "Mostrador 1",
   importe: ars100("0.30"),
+  devuelto: null,
   cobro: {
     vigente: { medioTipo: "EFECTIVO", medioNombre: null, cuentaNombre: null },
     registradoEn: new Date("2026-11-10T02:30:00.000Z"),
     registradoPor: "p1",
     efecto: "VIGENTE",
+    movimientoAnulado: false,
     correcciones: [],
   },
 } as unknown as DatosDeLaCajaDelDia["cobros"][number];
@@ -111,6 +113,7 @@ describe("las hojas de la caja del día", () => {
       "0.30",
       "ARS",
       texto({}, "exportacion_de_cuenta_corriente.no"),
+      null,
       texto({}, "exportacion_de_cuenta_corriente.no"),
     ];
     expect(sinVenta).toEqual([
@@ -139,8 +142,8 @@ describe("las hojas de la caja del día", () => {
             ...COBRO,
             venta: {
               tickets: [
-                { id: "t1", numero: 7, estado: "COBRADO", total: ars100("0.10") },
-                { id: "t2", numero: 9, estado: "COBRADO", total: ars100("0.20") },
+                { id: "t1", numero: 7, estado: "COBRADO", saldadoCon: [], total: ars100("0.10") },
+                { id: "t2", numero: 9, estado: "COBRADO", saldadoCon: [], total: ars100("0.20") },
               ],
               facturas: [factura],
             },
@@ -163,6 +166,27 @@ describe("las hojas de la caja del día", () => {
       texto({}, "fiscal.pantalla.estado_autorizado"),
       "ana@ejemplo.com",
     ]);
+  });
+
+  it("cobros: una venta a cuenta saldada dice con qué (nunca «Por cobrar»), la que debe sigue «Por cobrar» y lo devuelto va en su columna, no en «Anulado»", () => {
+    const tickets = [
+      { id: "t1", numero: 1, estado: "EMITIDO", saldadoCon: ["COBRADO"], total: ars100("1.00") },
+      { id: "t2", numero: 2, estado: "EMITIDO", saldadoCon: [], total: ars100("1.00") },
+    ];
+    const fila = valores(
+      {
+        ...DATOS,
+        cobros: [
+          { ...COBRO, devuelto: ars100("0.30"), venta: { tickets, facturas: [] } },
+        ] as unknown as DatosDeLaCajaDelDia["cobros"],
+      },
+      2,
+    );
+    expect(fila?.[8]).toBe(texto({}, "exportacion_de_cuenta_corriente.no"));
+    expect(fila?.[9]).toBe("0.30");
+    expect(fila?.[12]).toBe(
+      `${texto({}, "ventas.cobro.cobrado")} + ${texto({}, "ventas.ticket.estado.por_cobrar")}`,
+    );
   });
 
   it("otra moneda es un defecto: no sale un archivo con importes mezclados", () => {

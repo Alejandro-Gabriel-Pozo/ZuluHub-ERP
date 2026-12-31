@@ -250,6 +250,32 @@ describe.skipIf(base === null)("caja: exportación de la caja del día", () => {
     });
   });
 
+  it("lo devuelto no es anulado: sale en «Devuelto», una sola vez, y «Anulado» queda en no", async () => {
+    const m = await mundo();
+    const j = await listo(m, { sinCerrar: true });
+    const origen = j.origenes[0] as { tipo: string; id: string };
+    const devuelto = await caja.casos.devolverDinero(j.ctx(31), {
+      claveDeIdempotencia: claveNueva(),
+      cajaId: m.cajaId,
+      cobranzaId: origen.id,
+      lineas: [
+        {
+          medioDePagoId: m.medios.EFECTIVO,
+          cuentaDeCobroId: null,
+          importe: pesos("1000.10"),
+        },
+      ],
+      motivo: "Se canceló",
+    });
+    if (!devuelto.ok) throw new Error(JSON.stringify(devuelto.error));
+    const r = await caja.casos.exportarCajaDelDia(j.ctx(40), j.entrada);
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
+    const cobro = r.valor.cobros.find((c) => c.cobro.origen.id === origen.id);
+    expect(cobro?.cobro.movimientoAnulado).toBe(false);
+    expect(cobro?.devuelto).toEqual(importe("1000.10"));
+    expect(r.valor.cobros.filter((c) => c.devuelto !== null)).toHaveLength(1);
+  });
+
   it("tope: por encima no sale un archivo cortado ni queda auditado", async () => {
     const m = await mundo();
     const j = await listo(m);

@@ -70,7 +70,7 @@ const totalDe = (totales: readonly (Importe | null)[]): Celda => {
 };
 
 function filaDelCobro(
-  { cobro, importe, caja, venta }: CobroParaExportar,
+  { cobro, importe, devuelto, caja, venta }: CobroParaExportar,
   datos: DatosDeLaCajaDelDia,
 ): readonly Celda[] {
   const tickets = venta?.tickets ?? [];
@@ -84,10 +84,11 @@ function filaDelCobro(
     celdaDeTexto(cobro.vigente.cuentaNombre),
     importe === null ? null : pesos(importeAJson(importe)),
     celdaDeTexto(ARS),
-    celdaDeTexto(textoDeSiONo(cobro.efecto === "SIN_EFECTO")),
+    celdaDeTexto(textoDeSiONo(cobro.movimientoAnulado)),
+    devuelto === null ? null : pesos(importeAJson(devuelto)),
     celdaDeTexto(textoDeSiONo(cobro.correcciones.length > 0)),
     juntos(tickets.map((t) => String(t.numero))),
-    juntos(tickets.map((t) => textoDelEstadoDelTicket(t.estado))),
+    juntos(tickets.map((t) => textoDelEstadoDelTicket(t))),
     totalDe(tickets.map((t) => t.total)),
     juntos(facturas.map((f) => nombreDelTipoParaElArchivo(f.tipo))),
     juntos(facturas.map((f) => conCeros(f.puntoDeVentaNumero, 5))),
